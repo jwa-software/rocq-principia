@@ -55,7 +55,7 @@ Inductive T : \Universe :=
 #[export]
 Abbreviation Allen := T.
 
-(* The eliminator that [match ... per] takes, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* Interval.Allen.induction *)
 (* [\forall (P : Allen -> \Prop),
  *    P before -> P meets -> P overlaps -> P starts -> P during -> P finishes -> P equals ->
@@ -1304,7 +1304,7 @@ Lemma rank_monotonicity
         -> (composition.rank x ps <= composition.rank y ps)%n0.
 Proof.
   intros A E R O ps x y h.
-  match &ps with | Nil | Cons p (ps' by IH) end per List.induction.
+  match &ps with | Nil | Cons p (ps' by IH) end by List.induction.
   - unfold composition.rank in |- *.
     disj (refl 0%n0).
   - leibniz
@@ -1336,7 +1336,7 @@ Lemma rank_strictness
         -> (composition.rank x ps < composition.rank y ps)%n0.
 Proof.
   intros A E R O ps x y h.
-  match &ps with | Nil | Cons p (ps' by IH) end per List.induction.
+  match &ps with | Nil | Cons p (ps' by IH) end by List.induction.
   - quod est absurdum.
   - intro m.
     unfold List.Contains in &m.
@@ -1399,7 +1399,7 @@ Lemma ranks_widening
       List.Contains n (composition.ranks l) -> List.Contains n (composition.ranks (q :: l)).
 Proof.
   intros B q l.
-  match &l with | Nil | Cons q' (l' by IH) end per List.induction.
+  match &l with | Nil | Cons q' (l' by IH) end by List.induction.
   - intros n h.
     unfold composition.ranks, List.Contains in &h.
     match &h with | e | f end.
@@ -1439,7 +1439,7 @@ Lemma rank_boundedness
       List.Contains (composition.rank x ps) (composition.ranks ps).
 Proof.
   intros A E R O ps x.
-  match &ps with | Nil | Cons p (ps' by IH) end per List.induction.
+  match &ps with | Nil | Cons p (ps' by IH) end by List.induction.
   - ipso ((refl 0%n0) \disj _).
   - leibniz (rank_recurrence &x &p &ps') in |- *.
     match (&p <=> &x) with | Less | Equal | Greater end.

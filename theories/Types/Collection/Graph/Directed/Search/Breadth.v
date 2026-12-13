@@ -335,7 +335,7 @@ Lemma exchange
       List.Bounded n r -> \neg List.Bounded k r -> List.Bounded k q -> List.Bounded n (x :: q)%list.
 Proof.
   intros K r.
-  match &r with | | y r' by IH end per List.induction.
+  match &r with | | y r' by IH end by List.induction.
   - intros n k q x b nb bq.
     ex (&nb \verum) quodlibet.
   - intros n k q x b nb bq.
@@ -365,7 +365,7 @@ Lemma weakening
       List.Bounded n (List.filter q l) -> List.Bounded n (List.filter q' l).
 Proof.
   intros K q q' l.
-  match &l with | | x l' by IH end per List.induction.
+  match &l with | | x l' by IH end by List.induction.
   - intros n s h.
     ipso \verum.
   - intros n s h.
@@ -408,7 +408,7 @@ Lemma shrinking
       List.Bounded n (List.filter q' l).
 Proof.
   intros K q q' l y.
-  match &l with | | x l' by IH end per List.induction.
+  match &l with | | x l' by IH end by List.induction.
   - quod est absurdum.
   - intros n s c qy q'y h.
     leibniz (List.Law.filtering.case.recurrence &q &x &l') in &h.
@@ -458,7 +458,7 @@ Lemma appending
       List.Bounded k a -> List.Bounded (\increment k) (a ++ x :: [])%list.
 Proof.
   intros K a x.
-  match &a with | | y a' by IH end per List.induction.
+  match &a with | | y a' by IH end by List.induction.
   - intros k h.
     match &k with | | p end; ipso \verum.
   - intros k h.
@@ -478,7 +478,7 @@ Lemma reversal
       -> List.Bounded n (List.reverse l).
 Proof.
   intros K l.
-  match &l with | | x l' by IH end per List.induction.
+  match &l with | | x l' by IH end by List.induction.
   - intros n h.
     ipso \verum.
   - intros n h.
@@ -570,7 +570,7 @@ Lemma persistence
       Map.Avl.find v T = Some p -> Map.Avl.find v (\pi_2 (admit g c N T)) = Some p.
 Proof.
   intros K E R O g c.
-  match &c with | | q c' by IH end per List.induction.
+  match &c with | | q c' by IH end by List.induction.
   - ut supra.
   - intros N T v p e.
     match &q with | | y s end.
@@ -616,7 +616,7 @@ Lemma origin
                     \Conjunction Map.Avl.test.member v T = false).
 Proof.
   intros K E R O g c.
-  match &c with | | q c' by IH end per List.induction.
+  match &c with | | q c' by IH end by List.induction.
   - intros N T v p e.
     disj &e, _.
   - intros N T v p e.
@@ -721,7 +721,7 @@ Lemma frontier
                                     \Conjunction Map.Avl.test.member v T = false).
 Proof.
   intros K E R O g c.
-  match &c with | | q0 c' by IH end per List.induction.
+  match &c with | | q0 c' by IH end by List.induction.
   - intros N T q h.
     disj &h, _.
   - intros N T q h.
@@ -786,7 +786,7 @@ Lemma coverage
       Map.Avl.test.member y (\pi_2 (admit g c N T)) = true.
 Proof.
   intros K E R O g c.
-  match &c with | | q0 c' by IH end per List.induction.
+  match &c with | | q0 c' by IH end by List.induction.
   - quod est absurdum.
   - intros N T q y h hd cy.
     match &q0 with | | z s end.
@@ -842,7 +842,7 @@ Lemma retention
       q \in N -> q \in \pi_1 (admit g c N T).
 Proof.
   intros K E R O g c.
-  match &c with | | q0 c' by IH end per List.induction.
+  match &c with | | q0 c' by IH end by List.induction.
   - ut supra.
   - intros N T q h.
     match &q0 with | | y s end.
@@ -868,7 +868,7 @@ Lemma queue
       Map.Avl.test.member v T = false -> p \in \pi_1 (admit g c N T).
 Proof.
   intros K E R O g c.
-  match &c with | | q0 c' by IH end per List.induction.
+  match &c with | | q0 c' by IH end by List.induction.
   - intros N T v p e n.
     let proof mem := modus aequans (layering.membership &v &T), (Exists.introduction &p &e).
     leibniz &n in &mem.
@@ -1350,7 +1350,7 @@ Lemma loop
                       Map.Avl.test.member v (layers g (Nat0.Positive p) F T) = true).
 Proof.
   intros K E R O u g p.
-  match &p with | | p' by IH end per Nat.induction.
+  match &p with | | p' by IH end by Nat.induction.
   - intros F T j s l f near open fuel.
     match &F with | | q0 F' end.
     + leibniz (layering.case.base &g Nat.One &T) in |- *.
@@ -1672,7 +1672,7 @@ Lemma completeness
           -> Map.Avl.test.member v T = true.
 Proof.
   intros K E R O u g T closed start r.
-  match &r with | | x r' by IH end per List.induction.
+  match &r with | | x r' by IH end by List.induction.
   - quod est absurdum.
   - intros v b hr br.
     let proof xv := Option.Law.some.injectivity &hr.

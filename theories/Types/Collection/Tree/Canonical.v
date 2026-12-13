@@ -577,7 +577,7 @@ Lemma loop
       = k (fill fuel n l).
 Proof.
   intros A fuel.
-  match &fuel with | Nil | Cons b (fuel' by IH) end per List.induction;
+  match &fuel with | Nil | Cons b (fuel' by IH) end by List.induction;
     intros n l k; try? [quod idem est].
   match &n : Nat0.Fast with | Zero | Positive p end; try? [quod idem est].
   let proof first := &IH (Nat0.Fast.halve (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1)) &l.
@@ -646,7 +646,7 @@ Proof.
     intros a m.
     ipso (List.Law.length.case.recurrence &a &m).
   }
-  match &fuel with | | b (fuel' by IH) end per List.induction.
+  match &fuel with | | b (fuel' by IH) end by List.induction.
   - intros n l hf hl.
     simpl.
     let proof zero := bottom_uniqueness &n &hf.
@@ -724,7 +724,7 @@ Lemma height
           <= n \add n.
 Proof.
   intros A fuel.
-  match &fuel with | | b (fuel' by IH) end per List.induction.
+  match &fuel with | | b (fuel' by IH) end by List.induction.
   - intros n l hf hl.
     simpl.
     disj (refl Nat0.Fast.Zero), _.

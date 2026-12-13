@@ -556,7 +556,7 @@ Module nat. (* Integer.Law.difference.nat *)
 Lemma reflexivity : \forall (n : \Nat), sub.nat n n = 0.
 Proof.
   intros n.
-  match n with | | n' by IH end per Nat.induction.
+  match n with | | n' by IH end by Nat.induction.
   - quod idem est.
   - simpl.
     ipso IH.
@@ -571,7 +571,7 @@ Lemma addition
   : \forall (k : \Nat) (p : \Nat), sub.nat (k \add p) p = + k.
 Proof.
   intros k p.
-  match p with | | p' by IH end per Nat.induction.
+  match p with | | p' by IH end by Nat.induction.
   - leibniz (Nat.Law.addition.commutativity k Nat.One) in |- *.
     quod idem est.
   - leibniz (Nat.Law.addition.commutativity k (Nat.Successor p')) in |- *.
@@ -592,7 +592,7 @@ Lemma addition
   : \forall (k : \Nat) (p : \Nat), sub.nat p (k \add p) = - k.
 Proof.
   intros k p.
-  match p with | | p' by IH end per Nat.induction.
+  match p with | | p' by IH end by Nat.induction.
   - leibniz (Nat.Law.addition.commutativity k Nat.One) in |- *.
     quod idem est.
   - leibniz (Nat.Law.addition.commutativity k (Nat.Successor p')) in |- *.
@@ -3194,7 +3194,7 @@ Theorem totality : \forall (n : \Integer), Even n \Disjunction Odd n.
 Proof.
   intros n.
   match n with | p | | p end.
-  - match p with | | p' by IH end per Nat.induction.
+  - match p with | | p' by IH end by Nat.induction.
     + lemma side : Odd (- Nat.One).
       {
         unfold Odd in |- *.
@@ -3252,7 +3252,7 @@ Proof.
       per reflexionem divisibility.reflection.
     }
     disj &side, _.
-  - match p with | | p' by IH end per Nat.induction.
+  - match p with | | p' by IH end by Nat.induction.
     + lemma side : Odd (+ Nat.One).
       {
         unfold Odd in |- *.

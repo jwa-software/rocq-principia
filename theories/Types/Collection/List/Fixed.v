@@ -113,7 +113,7 @@ Instance List_Fixed_emptiable
   : \forall {A : \Universe}, Emptiable \List.Fixed[0, A] :=
   \fun (A : \Universe) . ({| Emptiable.empty := List.Fixed.Nil (n := Nat0.Zero) \verum |}).
 
-(* The eliminator that [match ... per] takes, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* List.Fixed.induction *)
 Definition induction
   : \forall (P : \forall (n : \Nat0) (A : \Universe), \List.Fixed[n, A] -> \Prop),
@@ -364,7 +364,7 @@ Lemma loop
       = k (map f x).
 Proof.
   intros m A B f x.
-  match &x with | m' E e | m' E c a (x' by IH) end per List.Fixed.induction;
+  match &x with | m' E e | m' E c a (x' by IH) end by List.Fixed.induction;
     intros n k; try? [quod idem est].
   ipso (trans (&IH _ _ _), (symm (congru &k, (&IH _ _ _)))).
 Qed.
@@ -414,7 +414,7 @@ Lemma loop
       = k (convert.into.list x).
 Proof.
   intros m A x.
-  match &x with | m' E e | m' E c a (x' by IH) end per List.Fixed.induction;
+  match &x with | m' E e | m' E c a (x' by IH) end by List.Fixed.induction;
     intro k; try? [quod idem est].
   ipso (trans (&IH _), (symm (congru &k, (&IH _)))).
 Qed.
@@ -475,7 +475,7 @@ Lemma loop
       = k (convert.from.list m l).
 Proof.
   intros A l.
-  match &l with | Nil | Cons a (l' by IH) end per List.induction;
+  match &l with | Nil | Cons a (l' by IH) end by List.induction;
     intros m n k; match &m with | | j end; try? [quod idem est].
   ipso (trans (&IH _ _ _), (symm (congru &k, (&IH _ _ _)))).
 Qed.
@@ -503,7 +503,7 @@ Theorem retraction
       convert.from.list n (convert.into.list x) = Some x.
 Proof.
   intros n A x.
-  match &x with | m B e | m B c a (x' by IH) end per List.Fixed.induction.
+  match &x with | m B e | m B c a (x' by IH) end by List.Fixed.induction.
   - match &m with | | k end.
     + match &e with | end.
       quod idem est.
@@ -524,7 +524,7 @@ Theorem length
       \cardinality (convert.into.list x) = Nat0.Fast.convert.from.nat0 n.
 Proof.
   intros n A x.
-  match &x with | m B e | m B c a (x' by IH) end per List.Fixed.induction.
+  match &x with | m B e | m B c a (x' by IH) end by List.Fixed.induction.
   - match &m with | | k end.
     + quod idem est.
     + match &e with end.
@@ -556,7 +556,7 @@ Theorem naturality
       convert.into.list (map f x) = f \map (convert.into.list x).
 Proof.
   intros n A B f x.
-  match &x with | m E e | m E c a (x' by IH) end per List.Fixed.induction.
+  match &x with | m E e | m E c a (x' by IH) end by List.Fixed.induction.
   - quod idem est.
   - leibniz
       -> (mapping1.case.recurrence &f &c &a &x'),
@@ -663,7 +663,7 @@ Lemma loop
       = c (replicate.nat j a).
 Proof.
   intros A a j.
-  match &j with | One | Successor (j' by IH) end per Nat.induction;
+  match &j with | One | Successor (j' by IH) end by Nat.induction;
     intros k c; try? [quod idem est].
   ipso (trans (&IH _ _), (symm (congru &c, (&IH _ _)))).
 Qed.
@@ -694,7 +694,7 @@ Lemma conversion
       convert.into.list (replicate.nat k a) = List.replicate.nat k a.
 Proof.
   intros A k a.
-  match k with | | k' by IH end per Nat.induction.
+  match k with | | k' by IH end by Nat.induction.
   - quod idem est.
   - leibniz
       -> (replication.nat.case.recurrence &k' &a),
@@ -788,7 +788,7 @@ Lemma loop
       = k (ap fs x).
 Proof.
   intros m A B x.
-  match &x with | m' E e | m' E c a (x' by IH) end per List.Fixed.induction;
+  match &x with | m' E e | m' E c a (x' by IH) end by List.Fixed.induction;
     intros fs n k; try? [quod idem est].
   match &fs with | e | c' f fs' end; try? [quod idem est].
   ipso (trans (&IH _ _ _), (symm (congru &k, (&IH _ _ _)))).
@@ -824,7 +824,7 @@ Theorem mapping
       map f x = ap (replicate n f) x.
 Proof.
   intros n A B f x.
-  match &x with | m E e | m E c a (x' by IH) end per List.Fixed.induction.
+  match &x with | m E e | m E c a (x' by IH) end by List.Fixed.induction.
   - quod idem est.
   - leibniz (replication.continuation &c &f) in |- *.
     leibniz
@@ -852,7 +852,7 @@ Theorem composition
       = ap u (ap v w).
 Proof.
   intros n A B C u v w.
-  match &w with | m E e | m E c a (w' by IH) end per List.Fixed.induction.
+  match &w with | m E e | m E c a (w' by IH) end by List.Fixed.induction.
   - quod idem est.
   - match &m : Nat0 with | Zero | Positive k end.
     + match &c with end.
@@ -884,7 +884,7 @@ Proof.
   match &n : Nat0 with | Zero | Positive k end.
   - quod idem est.
   - simpl.
-    match &k with | One | Successor (k' by IH) end per Nat.induction.
+    match &k with | One | Successor (k' by IH) end by Nat.induction.
     + quod idem est.
     + leibniz
         -> (replication.nat.case.recurrence &k' &f),
@@ -907,7 +907,7 @@ Proof.
         ap (map h y) (replicate m &a) = map (\fun (d : D) . h d &a) y.
   {
     intros m D y.
-    match &y with | k F e | k F c b (y' by IH) end per List.Fixed.induction.
+    match &y with | k F e | k F c b (y' by IH) end by List.Fixed.induction.
     - intro h.
       leibniz (replication.ending &e &a) in |- *.
       quod idem est.

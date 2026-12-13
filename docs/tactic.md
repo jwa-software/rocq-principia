@@ -56,7 +56,7 @@ Each tactic has a page. A page shows the state before and after the tactic as Ro
 | [`quod est absurdum`](tactics/quod-est-absurdum.md) | Close any goal with the first item of the context that is impossible, the premises of the goal included. |
 | [`per reflexionem`](tactics/per-reflexionem.md) | Close a goal by computing the test that decides it. |
 | [`try`](tactics/try.md) | Close the goal with the first tactic of a list that closes it. |
-| [`match`](tactics/match.md) | Split a proof into cases, one for each constructor. With `per`, an induction. |
+| [`match`](tactics/match.md) | Split a proof into cases, one for each constructor. With `by <eliminator>` after `end`, an induction. |
 | [`divide et impera`](tactics/divide-et-impera.md) | Split a goal whose type has one constructor into one goal for each argument of it. |
 | [`exists`](tactics/exists.md) | Prove a goal `\forsome x, P x` by a value for `x`. |
 | [`conj`, `disj`, `sej`, `abj`](tactics/join.md) | Close a goal with a connective by proofs about its sides. |
@@ -98,7 +98,7 @@ Each tactic has a page. A page shows the state before and after the tactic as Ro
 | `contradiction`, `discriminate` | [`quod est absurdum`](tactics/quod-est-absurdum.md) |
 | `injection h as k` | [<code>exue &amp;h &#124;- k</code>](tactics/exue.md), one constructor at a line |
 | <code>destruct h as [a &#124; b] eqn:e</code> | [<code>match &amp;h with &#124; a &#124; b end &#124;- e</code>](tactics/match.md) |
-| <code>induction n as [&#124; n' IH] using Nat.induction</code> | [<code>match &amp;n with &#124; One &#124; Successor (n' by IH) end per Nat.induction</code>](tactics/match.md) |
+| <code>induction n as [&#124; n' IH] using Nat.induction</code> | [<code>match &amp;n with &#124; One &#124; Successor (n' by IH) end by Nat.induction</code>](tactics/match.md) |
 | <code>rewrite e in h &#124;- *</code> | [<code>leibniz &amp;e in &amp;h &#124;- *</code>](tactics/leibniz.md) |
 | `unfold d in h` | [`unfold d in &h`](tactics/unfold.md) |
 | `simpl in h`, `simpl` | [`simpl &h`, `simpl`](tactics/simpl.md) |
@@ -219,7 +219,7 @@ The page of [`try`](tactics/try.md) shows the twelve goals, the same proof witho
    A step that changes a statement by computing is written out, with `unfold` or `simpl`, or as the term `simpl &h`, which is `&h` with its type reduced: `leibniz (simpl &e) in |- *`.
 2. **Every refusal says what and where**, in the tactic's own words: `unfold: negate does not occur in h`, `rm: the goal depends on n, so it cannot be cleared`.
 3. **A name of the context may be written `&h`**: a hypothesis, a local definition or a type introduced by `intros`. By default the bare name is accepted as well. `Ltac2 Set Local.checking := Strict` makes the mark required: every tactic then refuses a bare name of the context with `<tactic>: h is in the context; write &h`. A name of the library, and a name being introduced, such as the `b` after `as`, never take the mark.
-4. **A type has one eliminator, its `induction`, written by hand.** A file that declares a type opens with `Unset Elimination Schemes.` under `#[local]`, so Rocq generates none of its own: `Nat.T_ind` does not exist, and `match ... per Nat.induction` names the only one there is. The flag is local to the file, so your own types keep the eliminators Rocq generates for them.
+4. **A type has one eliminator, its `induction`, written by hand.** A file that declares a type opens with `Unset Elimination Schemes.` under `#[local]`, so Rocq generates none of its own: `Nat.T_ind` does not exist, and `match ... by Nat.induction` names the only one there is. The flag is local to the file, so your own types keep the eliminators Rocq generates for them.
 
 ---
 
@@ -259,4 +259,4 @@ The page of [`mutatis mutandis`](tactics/mutatis-mutandis.md) shows what moves a
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-13*

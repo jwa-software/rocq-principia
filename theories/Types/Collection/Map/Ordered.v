@@ -338,7 +338,7 @@ Theorem lexicography
       -> List.Sorted (\precedes) l.
 Proof.
   intros K E R O V EV RV OV l.
-  match &l with | | p l' by IH end per List.induction.
+  match &l with | | p l' by IH end by List.induction.
   - intro s.
     ipso \verum.
   - intro s.
@@ -364,7 +364,7 @@ Theorem lower
       List.All (\fun (q : K \Product V) . (k \precedes (\pi_1 q)) = true) l -> find k l = None.
 Proof.
   intros K E R O V k l.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intro a.
     quod idem est.
   - intro a.
@@ -385,7 +385,7 @@ Theorem prefix
       find k m = None -> find k (l ++ m) = find k l.
 Proof.
   intros K E R O V k l m h.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - ipso &h.
   - leibniz (List.Law.concatenation.case.recurrence &q &l' &m) in |- *.
     simpl.
@@ -404,7 +404,7 @@ Theorem suffix
       -> find k (l ++ m) = find k m.
 Proof.
   intros K E R O V k l m.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intro a.
     quod idem est.
   - intro a.
@@ -447,7 +447,7 @@ Lemma loop
           (list.insert p m) r.
 Proof.
   intros K E R O V p m.
-  match &m with | Nil | Cons q (m' by IH) end per List.induction.
+  match &m with | Nil | Cons q (m' by IH) end by List.induction.
   - intro r.
     quod idem est.
   - intro r.
@@ -506,7 +506,7 @@ Theorem retrieval
       find k (insert (k \product v) l) = Some v.
 Proof.
   intros K E R O V k v l.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - simpl.
     leibniz (Ordered.Law.comparison.reflexivity &k) in |- *.
     quod idem est.
@@ -531,7 +531,7 @@ Theorem independence
       \neg (j = k) -> find j (insert (k \product v) l) = find j l.
 Proof.
   intros K E R O V j k v l jk.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - simpl.
     match (&j <=> &k) with | Less | Equal | Greater end |- c.
     + quod idem est.
@@ -574,7 +574,7 @@ Theorem inclusion
       x \in insert p l -> x = p \Disjunction x \in l.
 Proof.
   intros K E R O V p x l.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - simpl.
     ut supra.
   - leibniz (list.insertion.case.recurrence &p &q &l') in |- *.
@@ -606,7 +606,7 @@ Theorem order
           (insert p l).
 Proof.
   intros K E R O V p l.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intro s.
     ipso (\verum \conj \verum).
   - intro s.
@@ -670,7 +670,7 @@ Lemma loop
           (list.remove k m) r.
 Proof.
   intros K E R O V k m.
-  match &m with | Nil | Cons q (m' by IH) end per List.induction.
+  match &m with | Nil | Cons q (m' by IH) end by List.induction.
   - intro r.
     quod idem est.
   - intro r.
@@ -730,7 +730,7 @@ Theorem absence
       -> find k (remove k l) = None.
 Proof.
   intros K E R O V k l.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intro s.
     quod idem est.
   - intro s.
@@ -757,7 +757,7 @@ Theorem independence
       -> \neg (j = k) -> find j (remove k l) = find j l.
 Proof.
   intros K E R O V j k l.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intros s jk.
     quod idem est.
   - intros s jk.
@@ -794,7 +794,7 @@ Theorem inclusion
       x \in remove k l -> x \in l.
 Proof.
   intros K E R O V k x l.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intro h.
     ipso &h.
   - leibniz (list.removal.case.recurrence &k &q &l') in |- *.
@@ -821,7 +821,7 @@ Theorem order
           (remove k l).
 Proof.
   intros K E R O V k l.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intro s.
     ipso \verum.
   - intro s.
@@ -876,7 +876,7 @@ Lemma loop
           (list.merge f l m) r.
 Proof.
   intros K E R O V f l.
-  match &l with | Nil | Cons p (l' by IH) end per List.induction.
+  match &l with | Nil | Cons p (l' by IH) end by List.induction.
   - intros m r.
     quod idem est.
   - intro m.
@@ -885,7 +885,7 @@ Proof.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
-    match &m with | Nil | Cons q (m' by IH2) end per List.induction.
+    match &m with | Nil | Cons q (m' by IH2) end by List.induction.
     + intro r.
       quod idem est.
     + intro r.
@@ -971,11 +971,11 @@ Theorem bound
       -> List.All (\fun (x : K \Product V) . (b \precedes (\pi_1 x)) = true) (merge f l m).
 Proof.
   intros K E R O V f b l.
-  match &l with | | p l' by IH1 end per List.induction.
+  match &l with | | p l' by IH1 end by List.induction.
   - intros m al am.
     ipso &am.
   - intro m.
-    match &m with | | q m' by IH2 end per List.induction.
+    match &m with | | q m' by IH2 end by List.induction.
     + intros al am.
       ipso &al.
     + intros al am.
@@ -1001,11 +1001,11 @@ Theorem order
           (merge f l m).
 Proof.
   intros K E R O V f l.
-  match &l with | | p l' by IH1 end per List.induction.
+  match &l with | | p l' by IH1 end by List.induction.
   - intros m sl sm.
     ipso &sm.
   - intro m.
-    match &m with | | q m' by IH2 end per List.induction.
+    match &m with | | q m' by IH2 end by List.induction.
     + intros sl sm.
       ipso &sl.
     + intros sl sm.
@@ -1056,11 +1056,11 @@ Proof.
     intro o.
     match &o with | | a end; quod idem est.
   }
-  match &l with | | p l' by IH1 end per List.induction.
+  match &l with | | p l' by IH1 end by List.induction.
   - intro m.
     quod idem est.
   - intro m.
-    match &m with | | q m' by IH2 end per List.induction.
+    match &m with | | q m' by IH2 end by List.induction.
     + ipso (symm (&right (find &k (&p :: &l')))).
     + leibniz (list.merging.case.recurrence &f &p &q &l' &m') in |- *.
       match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
@@ -1142,7 +1142,7 @@ Lemma loop
           (list.intersect f l m) r.
 Proof.
   intros K E R O V f l.
-  match &l with | Nil | Cons p (l' by IH) end per List.induction.
+  match &l with | Nil | Cons p (l' by IH) end by List.induction.
   - intros m r.
     quod idem est.
   - intro m.
@@ -1151,7 +1151,7 @@ Proof.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
-    match &m with | Nil | Cons q (m' by IH2) end per List.induction.
+    match &m with | Nil | Cons q (m' by IH2) end by List.induction.
     + intro r.
       quod idem est.
     + intro r.
@@ -1232,11 +1232,11 @@ Theorem bound
       -> List.All (\fun (x : K \Product V) . (b \precedes (\pi_1 x)) = true) (intersect f l m).
 Proof.
   intros K E R O V f b l.
-  match &l with | | p l' by IH1 end per List.induction.
+  match &l with | | p l' by IH1 end by List.induction.
   - intros m al.
     ipso \verum.
   - intro m.
-    match &m with | | q m' by IH2 end per List.induction.
+    match &m with | | q m' by IH2 end by List.induction.
     + intro al.
       ipso \verum.
     + intro al.
@@ -1259,11 +1259,11 @@ Theorem order
           (intersect f l m).
 Proof.
   intros K E R O V f l.
-  match &l with | | p l' by IH1 end per List.induction.
+  match &l with | | p l' by IH1 end by List.induction.
   - intros m sl.
     ipso \verum.
   - intro m.
-    match &m with | | q m' by IH2 end per List.induction.
+    match &m with | | q m' by IH2 end by List.induction.
     + intro sl.
       ipso \verum.
     + intro sl.
@@ -1310,11 +1310,11 @@ Proof.
       leibniz (symm &kp) in &a'.
       ipso (search.lower &k _ &a').
   }
-  match &l with | | p l' by IH1 end per List.induction.
+  match &l with | | p l' by IH1 end by List.induction.
   - intros m sl.
     quod idem est.
   - intro m.
-    match &m with | | q m' by IH2 end per List.induction.
+    match &m with | | q m' by IH2 end by List.induction.
     + intro sl.
       simpl.
       match (&k <=> (\pi_1 &p)) with | Less | Equal | Greater end |- c.
@@ -1437,7 +1437,7 @@ Lemma loop
           (list.push c t) a.
 Proof.
   intros K E R O V t.
-  match &t with | Nil | Cons o (t' by IH) end per List.induction.
+  match &t with | Nil | Cons o (t' by IH) end by List.induction.
   - intros c a.
     quod idem est.
   - intros c a.
@@ -1546,7 +1546,7 @@ Theorem order
 Proof.
   intros K E R O V r s.
   extro &r.
-  match &s with | | o s' by IH end per List.induction.
+  match &s with | | o s' by IH end by List.induction.
   - intros r kr a.
     ipso (&kr \conj \verum).
   - intros r kr a.
@@ -1577,7 +1577,7 @@ Theorem flattening
           (flush s).
 Proof.
   intros K E R O V s.
-  match &s with | | o s' by IH end per List.induction.
+  match &s with | | o s' by IH end by List.induction.
   - intro a.
     ipso \verum.
   - intro a.
@@ -1615,7 +1615,7 @@ Theorem iteration
             s l).
 Proof.
   intros K E R O V l.
-  match &l with | | p l' by IH end per List.induction.
+  match &l with | | p l' by IH end by List.induction.
   - intros s a.
     ipso &a.
   - intros s a.
@@ -1642,7 +1642,7 @@ Proof.
     match &a with | | x end; match &b with | | y end; match &c with | | z end; quod idem est.
   }
   extro &r.
-  match &s with | | o s' by IH end per List.induction.
+  match &s with | | o s' by IH end by List.induction.
   - intro r.
     quod idem est.
   - intro r.
@@ -1711,7 +1711,7 @@ Proof.
       leibniz (symm &kp) in &a.
       ipso (search.lower &k &n &a).
   }
-  match &l with | | p l' by IH end per List.induction.
+  match &l with | | p l' by IH end by List.induction.
   - intro m.
     match &m with | | q m' end.
     + intros sl sm h.
@@ -1798,7 +1798,7 @@ Theorem membership
       Map.Ordered.tree.find k t = Some v -> Tree.Binary.Contains (k \product v) t.
 Proof.
   intros K E R O V k v t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - intro h.
     ex &h quodlibet.
   - match &b with | introduction bk bv end.
@@ -1831,7 +1831,7 @@ Theorem conversion
       -> Map.Ordered.tree.find k t = Map.Ordered.list.find k (Tree.Binary.convert.into.list t).
 Proof.
   intros K E R O V k t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - intro o.
     quod idem est.
   - intro o.
@@ -2493,7 +2493,7 @@ Lemma found
       -> (Map.Ordered.list.find k l = Some v \Biconditional (k \product v) \in l).
 Proof.
   intros K E R O V k v l.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intro s.
     simpl.
     divide et impera; intro h; ex &h quodlibet.
@@ -2562,7 +2562,7 @@ Lemma filtered
              \bind (\fun (v : V) . match p k v with | true => Some v | false => None end).
 Proof.
   intros K E R O V p k l.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intro s.
     quod idem est.
   - intro s.
@@ -2805,7 +2805,7 @@ Lemma lengthened
       -> \cardinality (Map.Ordered.list.insert (k \product v) l) = (\increment (\cardinality l)).
 Proof.
   intros K E R O V k v l.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intro h.
     quod idem est.
   - leibniz (Law1.list.insertion.case.recurrence (&k \product &v) &q &l') in |- *.
@@ -2833,7 +2833,7 @@ Lemma kept
       -> \cardinality (Map.Ordered.list.insert (k \product v) l) = \cardinality l.
 Proof.
   intros K E R O V k v w l.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intro h.
     ex &h quodlibet.
   - leibniz (Law1.list.insertion.case.recurrence (&k \product &v) &q &l') in |- *.
@@ -2861,7 +2861,7 @@ Lemma shortened
       -> (\increment (\cardinality (Map.Ordered.list.remove k l))) = \cardinality l.
 Proof.
   intros K E R O V k w l.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intro h.
     ex &h quodlibet.
   - leibniz (Law1.list.removal.case.recurrence &k &q &l') in |- *.
@@ -2889,7 +2889,7 @@ Lemma unshortened
       -> \cardinality (Map.Ordered.list.remove k l) = \cardinality l.
 Proof.
   intros K E R O V k l.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intro h.
     quod idem est.
   - leibniz (Law1.list.removal.case.recurrence &k &q &l') in |- *.
@@ -3086,7 +3086,7 @@ Theorem absence
 Proof.
   intros K E R O V EV RV OV k m0 l.
   extro &m0.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intros m0 h.
     quod idem est.
   - intros m0 h.
@@ -3137,7 +3137,7 @@ Theorem presence
 Proof.
   intros K E R O V EV RV OV k v m0 l.
   extro &m0.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - quod est absurdum.
   - intros m0 s c.
     match &q with | introduction j w end.
@@ -3824,7 +3824,7 @@ Lemma mapped
       = f \map (Map.Ordered.list.find k l).
 Proof.
   intros K E R O V W f k l.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - quod idem est.
   - unfold (_ \map _) at 1 in |- *.
     unfold List.List_functor in |- *.
@@ -4672,7 +4672,7 @@ Lemma floor_loop
         end.
 Proof.
   intros K E R O V k t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction;
     intro best; try? [quod idem est].
   apply \delta-reduction Map.Ordered.tree.floor to |- *.
   apply \beta-reduction to |- *.
@@ -4726,7 +4726,7 @@ Lemma floor_absence
           \Biconditional (\forall (j : K) (w : V), Map.Ordered.tree.find j t = Some w -> R k j)).
 Proof.
   intros K E R O V k t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - intro o.
     divide et impera.
     + intros n j w h.
@@ -4810,7 +4810,7 @@ Lemma floor_specification
                                   -> Map.Ordered.tree.find j t = None)).
 Proof.
   intros K E R O V k t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - intros o k' v.
     divide et impera.
     + intro e.
@@ -5088,7 +5088,7 @@ Lemma ceiling_loop
         end.
 Proof.
   intros K E R O V k t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction;
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction;
     intro best; try? [quod idem est].
   apply \delta-reduction Map.Ordered.tree.ceiling to |- *.
   apply \beta-reduction to |- *.
@@ -5142,7 +5142,7 @@ Lemma ceiling_absence
           \Biconditional (\forall (j : K) (w : V), Map.Ordered.tree.find j t = Some w -> R j k)).
 Proof.
   intros K E R O V k t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - intro o.
     divide et impera.
     + intros n j w h.
@@ -5226,7 +5226,7 @@ Lemma ceiling_specification
                                   -> Map.Ordered.tree.find j t = None)).
 Proof.
   intros K E R O V k t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end per Tree.Binary.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - intros o k' v.
     divide et impera.
     + intro x.

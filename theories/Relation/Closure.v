@@ -178,7 +178,7 @@ Inductive T {A : \Universe} (R : A -> A -> \Prop) : A -> A -> \Prop :=
 #[export]
 Abbreviation Transitive := T.
 
-(* The eliminator that [match ... per] takes, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* Closure.Transitive.induction *)
 Definition induction
   : \forall (A : \Universe) (R : A -> A -> \Prop) (P : A -> A -> \Prop),

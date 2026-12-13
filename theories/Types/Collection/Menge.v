@@ -373,7 +373,7 @@ Proof.
   match &k with
   | Nil
   | Cons b (k' by IH)
-  end per List.induction.
+  end by List.induction.
   - intro s0.
     divide et impera.
     + intro c.
@@ -659,7 +659,7 @@ Lemma listing
         -> test.member a t = true).
 Proof.
   intros A R D l t.
-  match &l with | Nil | Cons x (l' by IH) end per List.induction.
+  match &l with | Nil | Cons x (l' by IH) end by List.induction.
   - divide et impera.
     + intros h a c.
       ex &c quodlibet.

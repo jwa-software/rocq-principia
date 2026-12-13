@@ -176,7 +176,7 @@ Theorem projection
         Tree.Avl.map \pi_1 (insert k v t) = Tree.Avl.insert k (Tree.Avl.map \pi_1 t).
 Proof.
   intros K V E R O k v t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end by Tree.Avl.induction.
   - unfold insert in |- *.
     leibniz
       (Tree.Avl.Law.mapping.commutation.construction
@@ -239,7 +239,7 @@ Theorem membership
                 \Conjunction (\neg (\pi_1 p = k)))).
 Proof.
   intros K V E R O k v t p.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end by Tree.Avl.induction.
   - intro o.
     unfold insert, Tree.Avl.node in |- *.
     simpl.
@@ -429,7 +429,7 @@ Theorem projection
       Tree.Avl.map \pi_1 (remove k t) = Tree.Avl.remove k (Tree.Avl.map \pi_1 t).
 Proof.
   intros K V E R O k t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction;
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end by Tree.Avl.induction;
     try? [quod idem est].
   simpl.
   match (&k <=> (\pi_1 &b)) with | Less | Equal | Greater end.
@@ -480,7 +480,7 @@ Theorem membership
             \Conjunction (\neg (\pi_1 p = k))).
 Proof.
   intros K V E R O k t p.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end by Tree.Avl.induction.
   - intro o.
     simpl.
     divide et impera.
@@ -645,7 +645,7 @@ Theorem specification
           \Biconditional Tree.Binary.Contains (k \product v) (Tree.Avl.convert.into.tree t)).
 Proof.
   intros K V E R O k v t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end by Tree.Avl.induction.
   - intro o.
     simpl.
     divide et impera.
@@ -1924,7 +1924,7 @@ Proof.
   match &m with | introduction t p end.
   unfold test.member, find, convert.into.avl in |- *.
   rm &p.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction;
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end by Tree.Avl.induction;
     try? [quod idem est].
   simpl.
   match (&k <=> (\pi_1 &b)) with | Less | Equal | Greater end.
@@ -2185,7 +2185,7 @@ Theorem absence
 Proof.
   intros K E V R O k m0 l.
   extro &m0.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intros m0 h.
     quod idem est.
   - intros m0 h.
@@ -2239,7 +2239,7 @@ Theorem presence
 Proof.
   intros K E V R O k v m0 l.
   extro &m0.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - quod est absurdum.
   - intros m0 s c.
     match &q with | introduction j w end.
@@ -2772,7 +2772,7 @@ Proof.
   match &m with | introduction t p end.
   unfold find, map, convert.into.avl in |- *.
   rm &p.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction;
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end by Tree.Avl.induction;
     try? [quod idem est].
   match &b with | introduction bk bv end.
   simpl.
@@ -2936,7 +2936,7 @@ Proof.
                             ((&k \product w) \in l)%list -> &p &k w = true).
   {
     intro l.
-    match &l with | | q l' by IH end per List.induction.
+    match &l with | | q l' by IH end by List.induction.
     - intro acc.
       simpl.
       divide et impera.
@@ -3459,7 +3459,7 @@ Proof.
           = find i acc.
   {
     intros g i l.
-    match &l with | | q l' by IH end per List.induction.
+    match &l with | | q l' by IH end by List.induction.
     - intros acc h.
       quod idem est.
     - intros acc h.
@@ -3510,7 +3510,7 @@ Proof.
           = Some (g i w).
   {
     intros g i w l.
-    match &l with | | q l' by IH end per List.induction.
+    match &l with | | q l' by IH end by List.induction.
     - quod est absurdum.
     - intros acc s c.
       match &q with | introduction j u end.
@@ -3726,7 +3726,7 @@ Proof.
           = find i acc.
   {
     intros i l.
-    match &l with | | q l' by IH end per List.induction.
+    match &l with | | q l' by IH end by List.induction.
     - intros acc h.
       quod idem est.
     - intros acc h.
@@ -3783,7 +3783,7 @@ Proof.
             end.
   {
     intros i w l.
-    match &l with | | q l' by IH end per List.induction.
+    match &l with | | q l' by IH end by List.induction.
     - quod est absurdum.
     - intros acc s c.
       match &q with | introduction j u end.

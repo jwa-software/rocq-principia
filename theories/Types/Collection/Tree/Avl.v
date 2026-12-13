@@ -58,7 +58,7 @@ Abbreviation Avl := T.
 #[local]
 Open Scope principia_nat0_fast_scope.
 
-(* The eliminator that [match ... per] takes, written out. Each hypothesis
+(* The eliminator that [match ... by] takes, written out. Each hypothesis
  * stands right after the subtree it is about.
  *)
 (* Tree.Avl.induction *)
@@ -602,7 +602,7 @@ Theorem specification
     Measured t -> height t = Tree.Binary.height (convert.into.tree t).
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction.
   - intro m.
     quod idem est.
   - intro m.
@@ -626,7 +626,7 @@ Theorem reflection
   : \forall {A : \Universe} (t : Avl A), Assert (test.measured t) \Biconditional Measured t.
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction.
   - simpl.
     ipso (Biconditional.Law.reflexivity _).
   - simpl.
@@ -677,7 +677,7 @@ Proof.
           (Setoid.Decidable.reflection &m &n).
     ipso facto.
   }
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction.
   - simpl.
     ipso (Biconditional.Law.reflexivity _).
   - simpl.
@@ -806,7 +806,7 @@ Proof.
   intros A E R O a t.
   lemma same : test.member &a &t = Tree.Bst.test.member &a (convert.into.tree &t).
   {
-    match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction;
+    match &t with | Leaf | Node (l by IHl) b (r by IHr) h end by Tree.Avl.induction;
       try? [quod idem est].
     simpl.
     match (&a <=> &b) with | Less | Equal | Greater end |- c.
@@ -2202,7 +2202,7 @@ Theorem membership
         \Biconditional b = a \Disjunction Tree.Binary.Contains b (convert.into.tree t).
 Proof.
   intros A E R O a b t.
-  match &t with | Leaf | Node (l by IHl) c (r by IHr) n end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) c (r by IHr) n end by Tree.Avl.induction.
   - simpl.
     divide et impera.
     + intro h.
@@ -2302,7 +2302,7 @@ Theorem measurement
       Measured t -> Measured (insert a t).
 Proof.
   intros A E R O a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end by Tree.Avl.induction.
   - intro m.
     ipso (construction.measurement Tree.Avl.Leaf &a Tree.Avl.Leaf \verum \verum).
   - intro m.
@@ -2324,7 +2324,7 @@ Theorem order
       (a : A) (t : Avl A), Ordered R t -> Ordered R (insert a t).
 Proof.
   intros A E R O a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end by Tree.Avl.induction.
   - intro o.
     unfold Ordered in |- *.
     simpl.
@@ -2425,7 +2425,7 @@ Lemma invariance
                       \Disjunction height (insert a t) = (\increment (height t))).
 Proof.
   intros A E R O a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end by Tree.Avl.induction.
   - intros m bt.
     simpl.
     ipso
@@ -2845,7 +2845,7 @@ Theorem growth
 Proof.
   intros A E R O a t.
   unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in |- *.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) n end by Tree.Avl.induction.
   - intro e.
     quod idem est.
   - intro e.
@@ -2910,7 +2910,7 @@ Theorem invariance
 Proof.
   intros A E R O a t.
   unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in |- *.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) n end by Tree.Avl.induction.
   - quod est absurdum.
   - intro e.
     simpl &e.
@@ -2986,7 +2986,7 @@ Theorem membership
           \Biconditional b = m \Disjunction Tree.Binary.Contains b (convert.into.tree rest).
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) n end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) n end by Tree.Avl.induction.
   - quod est absurdum.
   - intros m rest.
     simpl.
@@ -3061,7 +3061,7 @@ Theorem minimality
         Tree.Binary.All (\fun (b : A) . R m b) (convert.into.tree rest).
 Proof.
   intros A R transitive t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction.
   - quod est absurdum.
   - intros m rest o.
     unfold Ordered in &o.
@@ -3154,7 +3154,7 @@ Theorem order
         Ordered R t -> pop.minimum t = Some (m \product rest) -> Ordered R rest.
 Proof.
   intros A R transitive t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction.
   - quod est absurdum.
   - intros m rest o.
     unfold Ordered in &o.
@@ -3210,7 +3210,7 @@ Theorem measurement
       Measured t -> pop.minimum t = Some (m \product rest) -> Measured rest.
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction.
   - quod est absurdum.
   - intros m rest mt.
     let proof m0 := simpl &mt.
@@ -3247,7 +3247,7 @@ Lemma invariance
         \Conjunction (height rest = height t \Disjunction (\increment (height rest)) = height t).
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction.
   - quod est absurdum.
   - intros m rest mt bt.
     let proof m0 := simpl &mt.
@@ -3344,7 +3344,7 @@ Theorem size
 Proof.
   intros A t.
   unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in |- *.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) n end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) n end by Tree.Avl.induction.
   - quod est absurdum.
   - intros m rest.
     simpl.
@@ -4319,7 +4319,7 @@ Theorem membership
       \Biconditional Tree.Binary.Contains c (convert.into.tree (node l a r)).
 Proof.
   intros A l a r c.
-  match &l with | Leaf | Node (ll by IHll) b (lr by IHlr) h end per Tree.Avl.induction.
+  match &l with | Leaf | Node (ll by IHll) b (lr by IHlr) h end by Tree.Avl.induction.
   - match (strict_decision (\increment (height &r)) 0) with | g | n end.
     + ex (zero_exclusion (height &r) &g) quodlibet.
     + leibniz (link_right_stop Tree.Avl.Leaf &a &r &n) in |- *.
@@ -4349,7 +4349,7 @@ Theorem measurement
       Measured l -> Measured r -> Measured (link.right l a r).
 Proof.
   intros A l a r.
-  match &l with | Leaf | Node (ll by IHll) b (lr by IHlr) h end per Tree.Avl.induction.
+  match &l with | Leaf | Node (ll by IHll) b (lr by IHlr) h end by Tree.Avl.induction.
   - intros ml mr.
     match (strict_decision (\increment (height &r)) 0) with | g | n end.
     + ex (zero_exclusion (height &r) &g) quodlibet.
@@ -4380,7 +4380,7 @@ Lemma invariance
                     \Disjunction height (link.right l a r) = (\increment (height l))).
 Proof.
   intros A l a r.
-  match &l with | Leaf | Node (ll by IHll) b (lr by IHlr) h end per Tree.Avl.induction.
+  match &l with | Leaf | Node (ll by IHll) b (lr by IHlr) h end by Tree.Avl.induction.
   - intros ml mr bl br le.
     match (strict_decision (\increment (height &r)) 0) with | g | n end.
     + ex (zero_exclusion (height &r) &g) quodlibet.
@@ -4414,7 +4414,7 @@ Theorem order
         Ordered R (node l a r) -> Ordered R (link.right l a r).
 Proof.
   intros A R transitive l a r.
-  match &l with | Leaf | Node (ll by IHll) b (lr by IHlr) h end per Tree.Avl.induction.
+  match &l with | Leaf | Node (ll by IHll) b (lr by IHlr) h end by Tree.Avl.induction.
   - intro o.
     match (strict_decision (\increment (height &r)) 0) with | g | n end.
     + ex (zero_exclusion (height &r) &g) quodlibet.
@@ -4476,7 +4476,7 @@ Theorem membership
       \Biconditional Tree.Binary.Contains c (convert.into.tree (node l a r)).
 Proof.
   intros A l a r c.
-  match &r with | Leaf | Node (rl by IHrl) b (rr by IHrr) h end per Tree.Avl.induction.
+  match &r with | Leaf | Node (rl by IHrl) b (rr by IHrr) h end by Tree.Avl.induction.
   - match (strict_decision (\increment (height &l)) 0) with | g | n end.
     + ex (zero_exclusion (height &l) &g) quodlibet.
     + leibniz (link_left_stop &l &a Tree.Avl.Leaf &n) in |- *.
@@ -4507,7 +4507,7 @@ Theorem measurement
       Measured l -> Measured r -> Measured (link.left l a r).
 Proof.
   intros A l a r.
-  match &r with | Leaf | Node (rl by IHrl) b (rr by IHrr) h end per Tree.Avl.induction.
+  match &r with | Leaf | Node (rl by IHrl) b (rr by IHrr) h end by Tree.Avl.induction.
   - intros ml mr.
     match (strict_decision (\increment (height &l)) 0) with | g | n end.
     + ex (zero_exclusion (height &l) &g) quodlibet.
@@ -4536,7 +4536,7 @@ Lemma invariance
                     \Disjunction height (link.left l a r) = (\increment (height r))).
 Proof.
   intros A l a r.
-  match &r with | Leaf | Node (rl by IHrl) b (rr by IHrr) h end per Tree.Avl.induction.
+  match &r with | Leaf | Node (rl by IHrl) b (rr by IHrr) h end by Tree.Avl.induction.
   - intros ml mr bl br le.
     match (strict_decision (\increment (height &l)) 0) with | g | n end.
     + ex (zero_exclusion (height &l) &g) quodlibet.
@@ -4584,7 +4584,7 @@ Theorem order
         Ordered R (node l a r) -> Ordered R (link.left l a r).
 Proof.
   intros A R transitive l a r.
-  match &r with | Leaf | Node (rl by IHrl) b (rr by IHrr) h end per Tree.Avl.induction.
+  match &r with | Leaf | Node (rl by IHrl) b (rr by IHrr) h end by Tree.Avl.induction.
   - intro o.
     match (strict_decision (\increment (height &l)) 0) with | g | n end.
     + ex (zero_exclusion (height &l) &g) quodlibet.
@@ -4770,7 +4770,7 @@ Theorem membership
           \Biconditional Tree.Binary.Contains b (convert.into.tree t) \Conjunction (\neg (b = a))).
 Proof.
   intros A E R O a b t.
-  match &t with | Leaf | Node (l by IHl) c (r by IHr) n end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) c (r by IHr) n end by Tree.Avl.induction.
   - intro o.
     simpl.
     divide et impera.
@@ -4946,7 +4946,7 @@ Theorem order
       (a : A) (t : Avl A), Ordered R t -> Ordered R (remove a t).
 Proof.
   intros A E R O a t.
-  match &t with | Leaf | Node (l by IHl) c (r by IHr) n end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) c (r by IHr) n end by Tree.Avl.induction.
   - intro o.
     ipso \verum.
   - intro o.
@@ -5033,7 +5033,7 @@ Theorem measurement
       Measured t -> Measured (remove a t).
 Proof.
   intros A E R O a t.
-  match &t with | Leaf | Node (l by IHl) c (r by IHr) n end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) c (r by IHr) n end by Tree.Avl.induction.
   - intro m.
     ipso \verum.
   - intro m.
@@ -5063,7 +5063,7 @@ Lemma invariance
                       \Disjunction (\increment (height (remove a t))) = height t).
 Proof.
   intros A E R O a t.
-  match &t with | Leaf | Node (l by IHl) c (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) c (r by IHr) h end by Tree.Avl.induction.
   - intros mt bt.
     ipso (\verum \conj ((refl _) \disj _)).
   - intros mt bt.
@@ -5205,7 +5205,7 @@ Theorem shrinkage
 Proof.
   intros A E R O a t.
   unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in |- *.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) n end by Tree.Avl.induction.
   - quod est absurdum.
   - intro e.
     simpl &e.
@@ -5275,7 +5275,7 @@ Theorem invariance
 Proof.
   intros A E R O a t.
   unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in |- *.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) n end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) n end by Tree.Avl.induction.
   - intro e.
     quod idem est.
   - intro e.
@@ -5470,7 +5470,7 @@ Theorem minimum
       pop.minimum (map f t) = (Product.map f (map f)) \map (pop.minimum t).
 Proof.
   intros A B f t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction;
     try? [quod idem est].
   simpl.
   leibniz &IHl in |- *.
@@ -5508,7 +5508,7 @@ Lemma link_right_mapping
       map f (link.right l a r) = link.right (map f l) (f a) (map f r).
 Proof.
   intros A B f l a r.
-  match &l with | Leaf | Node (ll by IHll) b (lr by IHlr) h end per Tree.Avl.induction.
+  match &l with | Leaf | Node (ll by IHll) b (lr by IHlr) h end by Tree.Avl.induction.
   - match (strict_decision (\increment (height &r)) 0) with | g | n end.
     + ex (zero_exclusion (height &r) &g) quodlibet.
     + lemma n' : \neg ((\increment (height (map &f &r))) < height (map &f (@Tree.Avl.Leaf &A))).
@@ -5565,7 +5565,7 @@ Lemma link_left_mapping
       map f (link.left l a r) = link.left (map f l) (f a) (map f r).
 Proof.
   intros A B f l a r.
-  match &r with | Leaf | Node (rl by IHrl) b (rr by IHrr) h end per Tree.Avl.induction.
+  match &r with | Leaf | Node (rl by IHrl) b (rr by IHrr) h end by Tree.Avl.induction.
   - match (strict_decision (\increment (height &l)) 0) with | g | n end.
     + ex (zero_exclusion (height &l) &g) quodlibet.
     + lemma n' : \neg ((\increment (height (map &f &l))) < height (map &f (@Tree.Avl.Leaf &A))).
@@ -5644,7 +5644,7 @@ Theorem splitting
           (split (\fun (a : A) . key (f a)) k t).
 Proof.
   intros A B K E R O key f k t.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction;
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end by Tree.Avl.induction;
     try? [quod idem est].
   simpl.
   match (&k <=> (&key (&f &x))) with | Less | Equal | Greater end.
@@ -5671,7 +5671,7 @@ Theorem tree
       convert.into.tree (map f t) = f \map (convert.into.tree t).
 Proof.
   intros A B f t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction;
     try? [quod idem est].
   simpl.
   leibniz
@@ -5697,7 +5697,7 @@ Theorem measurement
     Measured t -> Measured (map f t).
 Proof.
   intros A B f t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction.
   - intro m.
     simpl.
     ipso \verum.
@@ -5719,7 +5719,7 @@ Theorem balance
     Balanced t -> Balanced (map f t).
 Proof.
   intros A B f t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction.
   - intro b.
     simpl.
     ipso \verum.
@@ -5768,7 +5768,7 @@ Theorem identity
   : \forall {A : \Universe} (t : Avl A), map (\fun (a : A) . a) t = t.
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction;
     try? [quod idem est].
   simpl.
   leibniz
@@ -5784,7 +5784,7 @@ Theorem composition
       map g (map f t) = map (\fun (a : A) . g (f a)) t.
 Proof.
   intros A B C f g t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction;
     try? [quod idem est].
   simpl.
   leibniz
@@ -5800,7 +5800,7 @@ Theorem extensionality
       (\forall (a : A), f a = g a) -> map f t = map g t.
 Proof.
   intros A B f g t e.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction;
     try? [quod idem est].
   simpl.
   leibniz
@@ -5823,7 +5823,7 @@ Proof.
   intros A C t u.
   divide et impera.
   - extro &u.
-    match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction.
+    match &t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction.
     + intros u e.
       match &u with | | l2 a2 r2 h2 end; try? [quod est absurdum].
       quod idem est.
@@ -5852,7 +5852,7 @@ Proof.
   - intro e.
     leibniz (symm &e) in |- *.
     rm &e.
-    match &t with | Leaf | Node (l by IHl) a (r by IHr) h end per Tree.Avl.induction;
+    match &t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction;
       try? [quod idem est].
     let proof ra
       : (&a == &a) = true \Biconditional &a = &a
@@ -5998,7 +5998,7 @@ Theorem specification
 Proof.
   intros A K E R O key a t.
   extro &a.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end by Tree.Avl.induction.
   - intros a o.
     divide et impera.
     + quod est absurdum.
@@ -6137,7 +6137,7 @@ Theorem specification
 Proof.
   intros A K E R O key a t.
   extro &a.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end by Tree.Avl.induction.
   - intros a o.
     divide et impera.
     + quod est absurdum.
@@ -6251,7 +6251,7 @@ Theorem specification
               -> R k (key a))).
 Proof.
   intros A K E R O key k t.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end by Tree.Avl.induction.
   - intro o.
     divide et impera.
     + quod est absurdum.
@@ -6321,7 +6321,7 @@ Theorem specification
                                 -> R (key a) (key b) -> \neg Closure.Reflexive R (key b) k)).
 Proof.
   intros A K E R O key k a t.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end by Tree.Avl.induction.
   - intro o.
     divide et impera.
     + quod est absurdum.
@@ -6515,7 +6515,7 @@ Theorem specification
               -> R (key a) k)).
 Proof.
   intros A K E R O key k t.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end by Tree.Avl.induction.
   - intro o.
     divide et impera.
     + quod est absurdum.
@@ -6585,7 +6585,7 @@ Theorem specification
                                 -> R (key b) (key a) -> \neg Closure.Reflexive R k (key b))).
 Proof.
   intros A K E R O key k a t.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end by Tree.Avl.induction.
   - intro o.
     divide et impera.
     + quod est absurdum.
@@ -6775,7 +6775,7 @@ Lemma all_mapping
       -> Tree.Binary.All P (convert.into.tree (map f t)).
 Proof.
   intros A B f P t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) b (r by IHr) h end by Tree.Avl.induction.
   - intro every.
     ipso \verum.
   - intro every.
@@ -6805,7 +6805,7 @@ Theorem below
             \Biconditional Tree.Binary.Contains c (convert.into.tree t) \Conjunction R (key c) k).
 Proof.
   intros A K E R O key k t c.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end by Tree.Avl.induction.
   - intro o.
     divide et impera.
     + quod est absurdum.
@@ -6914,7 +6914,7 @@ Theorem middle
             \Biconditional Tree.Binary.Contains b (convert.into.tree t) \Conjunction key b = k).
 Proof.
   intros A K E R O key k t b.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end by Tree.Avl.induction.
   - intro o.
     divide et impera.
     + quod est absurdum.
@@ -7020,7 +7020,7 @@ Theorem above
             \Biconditional Tree.Binary.Contains c (convert.into.tree t) \Conjunction R k (key c)).
 Proof.
   intros A K E R O key k t c.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end by Tree.Avl.induction.
   - intro o.
     divide et impera.
     + quod est absurdum.
@@ -7133,7 +7133,7 @@ Theorem measurement
         \Conjunction Measured (\pi_2 (\pi_2 (split key k t))).
 Proof.
   intros A K E R O key k t.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end by Tree.Avl.induction.
   - intro mt.
     ipso (\verum \conj \verum).
   - intro mt.
@@ -7168,7 +7168,7 @@ Theorem balance
         \Conjunction Balanced (\pi_2 (\pi_2 (split key k t))).
 Proof.
   intros A K E R O key k t.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end by Tree.Avl.induction.
   - intros mt bt.
     ipso (\verum \conj \verum).
   - intros mt bt.
@@ -7213,7 +7213,7 @@ Proof.
   let proof transitive
     : \forall (x : &K) (y : &K) (z : &K), &R x y -> &R y z -> &R x z
     := Ordered.transitivity.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end per Tree.Avl.induction.
+  match &t with | Leaf | Node (l by IHl) x (r by IHr) h end by Tree.Avl.induction.
   - intro o.
     ipso (\verum \conj \verum).
   - intro o.

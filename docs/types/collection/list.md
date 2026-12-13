@@ -57,7 +57,7 @@ Compute (x == x).                                              (* true *)
 - **The operations.** `f \map x` changes every element and keeps the length. `List.Fixed.get i x` gives the element at place `i`, `None` past the end. `List.Fixed.convert.into.list` gives the elements as a `List`, and `List.Fixed.convert.from.list n l` answers `None` for a list of any other length. `\cardinality x` is `n` itself. `==`, `\in`, `Hash` and `\precedes` read the list of the elements.
 - **Written as a tuple.** A value is written `(1, 2, 3)%list_fixed`, one element with a comma after it, `(1, )%list_fixed`, and none `( )%list_fixed`; the type fixes the length.
 - **Place by place.** `List.Fixed.replicate n a` holds `n` copies of `a`, and is `\pure a`: `fs \ap xs` applies each function to the element at its place, an `Applicative` that keeps the length.
-- **Proofs.** `match ... per List.Fixed.induction` goes through a list of any length; a `match` takes apart a list of a given length without solving for it.
+- **Proofs.** `match ... by List.Fixed.induction` goes through a list of any length; a `match` takes apart a list of a given length without solving for it.
 - **`Array`** is its name in `theories/Coding/Structure/Array.v`, which names `List.Fixed.replicate` `Array.make` and adds `Array.set i b x`.
 
 ---

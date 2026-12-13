@@ -49,7 +49,7 @@ Inductive T : \Universe :=
   | Subtraction    : T -> T -> T
   | Multiplication : T -> T -> T.
 
-(* The eliminator that [match ... per] takes, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* Imp.Arithmetic.induction *)
 Definition induction
   : \forall (P : T -> \Prop),
@@ -107,7 +107,7 @@ Inductive T : \Universe :=
   | Conjunction : T -> T -> T
   | Disjunction : T -> T -> T.
 
-(* The eliminator that [match ... per] takes, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* Imp.Boolean.induction *)
 Definition induction
   : \forall (P : T -> \Prop),
@@ -172,7 +172,7 @@ Inductive T : \Universe :=
 #[export]
 Abbreviation Imp := T.
 
-(* The eliminator that [match ... per] takes, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* Imp.induction *)
 Definition induction
   : \forall (P : Imp -> \Prop),
@@ -228,7 +228,7 @@ Inductive T : Imp -> State -> State -> \Prop :=
           Imp.Boolean.evaluate b s = true -> T c s t -> T (Imp.While b c) t u
           -> T (Imp.While b c) s u.
 
-(* The eliminator that [match ... per] takes, written out. Each run of a part
+(* The eliminator that [match ... by] takes, written out. Each run of a part
  * is followed by the hypothesis about it.
  *)
 (* Imp.Execution.induction *)
@@ -312,7 +312,7 @@ Inductive T : Imp \Product State -> Imp \Product State -> \Prop :=
           T ((Imp.While b c) \product s)
             ((Imp.Conditional b (Imp.Sequence c (Imp.While b c)) Imp.Skip) \product s).
 
-(* The eliminator that [match ... per] takes, written out. A step inside a
+(* The eliminator that [match ... by] takes, written out. A step inside a
  * sequence is followed by the hypothesis about it.
  *)
 (* Imp.Step.induction *)
@@ -873,7 +873,7 @@ Inductive T : Assertion -> Imp -> Assertion -> \Prop :=
           (\forall (s : State), p' s -> p s) -> T p c q
           -> (\forall (s : State), q s -> q' s) -> T p' c q'.
 
-(* The eliminator that [match ... per] takes, written out. Each triple a rule
+(* The eliminator that [match ... by] takes, written out. Each triple a rule
  * takes is followed by the hypothesis about it.
  *)
 (* Imp.Hoare.Derivable.induction *)
@@ -977,7 +977,7 @@ Inductive T : \Universe :=
 #[export]
 Abbreviation Annotated := T.
 
-(* The eliminator that [match ... per] takes, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* Imp.Hoare.Annotated.induction *)
 Definition induction
   : \forall (P : Annotated -> \Prop),
@@ -1095,7 +1095,7 @@ Proof.
   | Sequence (c1 by IH1) (c2 by IH2)
   | Conditional b (c1 by IH1) (c2 by IH2)
   | While i b (c1 by IH)
-  end per Imp.Hoare.Annotated.induction;
+  end by Imp.Hoare.Annotated.induction;
     intro k.
   - quod idem est.
   - quod idem est.
@@ -1175,7 +1175,7 @@ Proof.
   | Sequence (c1 by IH1) (c2 by IH2)
   | Conditional b (c1 by IH1) (c2 by IH2)
   | While i b (c1 by IH)
-  end per Imp.Hoare.Annotated.induction.
+  end by Imp.Hoare.Annotated.induction.
   - intros q h.
     ipso (Derivable.skip &q).
   - intros q h.
@@ -1394,7 +1394,7 @@ Proof.
   | Sequence (c1 by IH1) (c2 by IH2)
   | Conditional b (c1 by IH1) (c2 by IH2)
   | While b (c1 by IH)
-  end per Imp.induction.
+  end by Imp.induction.
   - intros q.
     let proof facto
       := Derivable.consequence _ _ _ _ _

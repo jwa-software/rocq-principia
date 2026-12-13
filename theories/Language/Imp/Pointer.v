@@ -60,7 +60,7 @@ Inductive T : \Universe :=
 #[export]
 Abbreviation Pointer := T.
 
-(* The eliminator that [match ... per] takes, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* Imp.Pointer.induction *)
 Definition induction
   : \forall (P : Pointer -> \Prop),
@@ -225,7 +225,7 @@ Inductive T : Pointer -> Imp.State -> Memory.Heap -> Outcome -> \Prop :=
           -> T (Imp.Pointer.Sequence c (Imp.Pointer.While b c)) s h o
           -> T (Imp.Pointer.While b c) s h o.
 
-(* The eliminator that [match ... per] takes, written out. Each run of a part
+(* The eliminator that [match ... by] takes, written out. Each run of a part
  * is followed by the hypothesis about it.
  *)
 (* Imp.Pointer.Execution.induction *)
@@ -1730,7 +1730,7 @@ Inductive T : Assertion -> Pointer -> Assertion -> \Prop :=
           T p c q -> Assertion.Independent r c
           -> T (p ** r) c (q ** r).
 
-(* The eliminator that [match ... per] takes, written out. Each triple a rule
+(* The eliminator that [match ... by] takes, written out. Each triple a rule
  * takes is followed by the hypothesis about it.
  *)
 (* Imp.Pointer.Separation.Derivable.induction *)

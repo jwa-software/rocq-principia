@@ -294,7 +294,7 @@ Lemma absence
       entered g v l = false -> \forall (u : K), u \in l -> \neg Graph.Directed.Edge u v g.
 Proof.
   intros K E R O g v l.
-  match &l with | | x l' by IH end per List.induction.
+  match &l with | | x l' by IH end by List.induction.
   - quod est absurdum.
   - unfold entered in |- *.
     match (Menge.Ordered.test.member &v (Graph.Directed.successors &x &g)) with | | end |- m.
@@ -319,7 +319,7 @@ Lemma presence
       entered g v l = true -> \forsome (u : K), u \in l \Conjunction Graph.Directed.Edge u v g.
 Proof.
   intros K E R O g v l.
-  match &l with | | x l' by IH end per List.induction.
+  match &l with | | x l' by IH end by List.induction.
   - unfold entered in |- *.
     quod est absurdum.
   - unfold entered in |- *.
@@ -351,7 +351,7 @@ Lemma selection
       source g l c = Some s -> s \in c \Conjunction entered g s l = false.
 Proof.
   intros K E R O g l c s.
-  match &c with | | v c' by IH end per List.induction.
+  match &c with | | v c' by IH end by List.induction.
   - unfold source in |- *.
     quod est absurdum.
   - unfold source in |- *.
@@ -379,7 +379,7 @@ Lemma exhaustion
       source g l c = None -> \forall (v : K), v \in c -> entered g v l = true.
 Proof.
   intros K E R O g l c.
-  match &c with | | w c' by IH end per List.induction.
+  match &c with | | w c' by IH end by List.induction.
   - quod est absurdum.
   - unfold source in |- *.
     match (entered &g &w &l) with | | end |- n.
@@ -440,7 +440,7 @@ Lemma strictness
       List.Bounded fuel (others s (x :: l)%list).
 Proof.
   intros K E R O s l.
-  match &l with | | y l' by IH end per List.induction.
+  match &l with | | y l' by IH end by List.induction.
   - intros x fuel c b.
     apply \delta-reduction others to |- *.
     apply \beta-reduction to |- *.
@@ -540,7 +540,7 @@ Lemma loop
         end.
 Proof.
   intros K E R O g p.
-  match &p with | One | Successor (p' by IH) end per Nat.induction;
+  match &p with | One | Successor (p' by IH) end by Nat.induction;
     intros l acc; match &l with | Nil | Cons x l' end; try? [quod idem est];
     apply \delta-reduction arrange to |- *;
     apply \beta-reduction to |- *;
@@ -785,7 +785,7 @@ Proof.
         : @None (\List[&K]) = Some &order
         := &e.
       ex &e' quodlibet.
-  - match &p with | | q by IH end per Nat.induction.
+  - match &p with | | q by IH end by Nat.induction.
     + intros l order.
       match &l with | | x l' end.
       * intro e.
@@ -859,7 +859,7 @@ Lemma cycle
       \forsome (v : K), Closure.Transitive (\fun (x : K) (y : K) . Graph.Directed.Edge x y g) v v.
 Proof.
   intros K E R O g l.
-  match &l with | | x l' by IH end per List.induction.
+  match &l with | | x l' by IH end by List.induction.
   - intros w all.
     match &w with | introduction w' inside end.
     ex &inside quodlibet.
@@ -938,7 +938,7 @@ Proof.
   match &fuel with | | p end.
   - intros l a b e.
     ipso (arranging.finishing.boundedness &l &b &e).
-  - match &p with | | q by IH end per Nat.induction.
+  - match &p with | | q by IH end by Nat.induction.
     + intros l a b.
       match &l with | | x l' end.
       * leibniz (arranging.stepping.case.base &g (Nat0.Positive Nat.One)) in |- *.
@@ -998,7 +998,7 @@ Proof.
         a \in l -> \forsome (q : \List[&K]), \forsome (r : \List[&K]), l = (q ++ a :: r)%list.
   {
     intros a l.
-    match &l with | | y l' by IH end per List.induction.
+    match &l with | | y l' by IH end by List.induction.
     - quod est absurdum.
     - intro c.
       match &c with | same | later end.
@@ -1206,7 +1206,7 @@ Lemma soundness
       fits a b = true -> \forall (n : \Nat0), List.Bounded n b -> List.Bounded n a.
 Proof.
   intros K a.
-  match &a with | | x a' by IH end per List.induction.
+  match &a with | | x a' by IH end by List.induction.
   - intros b h n bb.
     ipso \verum.
   - intros b h n bb.
@@ -1225,7 +1225,7 @@ Lemma totality
   : \forall {K : \Universe} (a : \List[K]) (b : \List[K]), fits a b = false -> fits b a = true.
 Proof.
   intros K a.
-  match &a with | | x a' by IH end per List.induction.
+  match &a with | | x a' by IH end by List.induction.
   - quod est absurdum.
   - intros b h.
     match &b with | | y b' end.
@@ -1279,7 +1279,7 @@ Lemma feeding
                         List.Bounded n (feeder g v done best) -> List.Bounded n q).
 Proof.
   intros K E R O g v done.
-  match &done with | | q0 done' by IH end per List.induction.
+  match &done with | | q0 done' by IH end by List.induction.
   - intro best.
     divide et impera.
     + ipso ((refl &best) \disj _).
@@ -1402,7 +1402,7 @@ Lemma tallness
                       \forall (n : \Nat0), List.Bounded n (tallest done best) -> List.Bounded n q).
 Proof.
   intros K done.
-  match &done with | | q0 done' by IH end per List.induction.
+  match &done with | | q0 done' by IH end by List.induction.
   - intro best.
     divide et impera.
     + ipso ((refl &best) \disj _).
@@ -1512,7 +1512,7 @@ Lemma chaining
                         \forall (n : \Nat0), List.Bounded n q -> List.Bounded n r).
 Proof.
   intros K E R O g order rest.
-  match &rest with | | v rest' by IH end per List.induction.
+  match &rest with | | v rest' by IH end by List.induction.
   - intros P D t e backs entries longest.
     divide et impera.
     + ipso &backs.

@@ -1135,7 +1135,7 @@ Lemma loop
             \map (list.from.literal.bytes (y :: l))).
 Proof.
   intro l.
-  match &l with | Nil | Cons w (l' by IH) end per List.induction.
+  match &l with | Nil | Cons w (l' by IH) end by List.induction.
   - divide et impera.
     + intro r.
       quod idem est.
@@ -1298,7 +1298,7 @@ Proof.
         = Some cs.
   {
     intros cs.
-    match cs with | Nil | Cons c (cs' by IH) end per List.induction.
+    match cs with | Nil | Cons c (cs' by IH) end by List.induction.
     - quod idem est.
     - lemma unfolding
         : List.fold.right
@@ -1364,7 +1364,7 @@ Proof.
   match &d with
   | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
-  end per Literal.DEC.Unsigned.induction;
+  end by Literal.DEC.Unsigned.induction;
     intro r;
     apply \delta-reduction convert.from.dec, convert.into.list to |- *;
     apply \beta-reduction to |- *;
@@ -1549,7 +1549,7 @@ Proof.
   match &d with
   | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
-  end per Literal.DEC.Unsigned.induction.
+  end by Literal.DEC.Unsigned.induction.
   - quod idem est.
   - leibniz (conversion.dec.case.recurrence.zero &d') in |- *.
     ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Zero, &IH)).

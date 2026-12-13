@@ -38,7 +38,7 @@ Abbreviation Queue := T.
 #[local]
 Open Scope principia_list_scope.
 
-(* The eliminator that [match ... per] takes, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* Queue.induction *)
 Definition induction
   : \forall (A : \Universe) (P : Queue A -> \Prop),
@@ -156,7 +156,7 @@ Arguments introduction {A} front rear.
 #[export]
 Abbreviation DE := T.
 
-(* The eliminator that [match ... per] takes, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* Queue.DE.induction *)
 Definition induction
   : \forall (A : \Universe) (P : DE A -> \Prop),

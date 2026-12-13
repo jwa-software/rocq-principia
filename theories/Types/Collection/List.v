@@ -90,7 +90,7 @@ Instance List_emptiable
 #[local]
 Open Scope principia_list_scope.
 
-(* The eliminator that [match ... per] takes, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* List.induction *)
 Definition induction
   : \forall (A : \Universe) (P : \List[A] -> \Prop),
@@ -349,7 +349,7 @@ Theorem generality
 Proof.
   intros A k m l.
   extro &m.
-  match &l with | | a l' by IH end per List.induction.
+  match &l with | | a l' by IH end by List.induction.
   - intro m.
     quod idem est.
   - intro m.
@@ -408,7 +408,7 @@ Theorem generality
 Proof.
   intros A k l.
   extro &k.
-  match &l with | | a l' by IH end per List.induction.
+  match &l with | | a l' by IH end by List.induction.
   - intro k.
     quod idem est.
   - intro k.
@@ -479,7 +479,7 @@ Theorem concatenation
       \cardinality (l1 ++ l2) = \cardinality l1 \add \cardinality l2.
 Proof.
   intros A l1 l2.
-  match &l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
+  match &l1 with | | a l1' by IH end by List.induction; try? [quod idem est].
   lemma shift
     : \increment ((\cardinality &l1') \add (\cardinality &l2))
       = (\increment (\cardinality &l1')) \add (\cardinality &l2).
@@ -518,7 +518,7 @@ Proof.
   {
     intros k m.
     extro &k.
-    match &m with | | b m' by IH end per List.induction.
+    match &m with | | b m' by IH end by List.induction.
     - intro k.
       quod idem est.
     - intro k.
@@ -531,7 +531,7 @@ Proof.
         = fold.left (\fun (n : \Nat0.Fast) (_ : &A) . \increment n)
             (fold.left (\fun (n : \Nat0.Fast) (_ : &A) . \increment n) k m) &l.
   {
-    match &l with | | a l' by IH end per List.induction.
+    match &l with | | a l' by IH end by List.induction.
     - intros k m.
       quod idem est.
     - intros k m.
@@ -1469,7 +1469,7 @@ Theorem associativity
       (l1 ++ l2) ++ l3 = l1 ++ (l2 ++ l3).
 Proof.
   intros A l1 l2 l3.
-  match &l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
+  match &l1 with | | a l1' by IH end by List.induction; try? [quod idem est].
   euclid ((&a :: &l1') ++ &l2) ++ &l3
     = (&a :: (&l1' ++ &l2)) ++ &l3 per concatenation1.case.recurrence &a &l1' &l2
     = &a :: ((&l1' ++ &l2) ++ &l3) per concatenation1.case.recurrence &a (&l1' ++ &l2) &l3
@@ -1492,7 +1492,7 @@ Theorem cancellation
       l ++ l1 = l ++ l2 -> l1 = l2.
 Proof.
   intros A l.
-  match l with | | a l' by IH end per List.induction.
+  match l with | | a l' by IH end by List.induction.
   - intros l1 l2 e.
     ipso &e.
   - intros l1 l2 e.
@@ -1512,7 +1512,7 @@ Module right. (* List.Law.concatenation.right *)
 Lemma identity : \forall {A : \Universe} (l : \List[A]), l ++ [] = l.
 Proof.
   intros A l.
-  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   leibniz
     -> (concatenation1.case.recurrence &a &l' []),
     -> &IH
@@ -1526,7 +1526,7 @@ Lemma proper_extension
   : \forall {A : \Universe} (l : \List[A]) (a : A) (p : \List[A]), \neg (l = a :: (p ++ l)).
 Proof.
   intros A l.
-  match l with | | b l' by IH end per List.induction.
+  match l with | | b l' by IH end by List.induction.
   - intros a p e.
     ex &e quodlibet.
   - intros a p e.
@@ -1549,7 +1549,7 @@ Theorem cancellation
       l1 ++ l = l2 ++ l -> l1 = l2.
 Proof.
   intros A l l1.
-  match l1 with | | a l1' by IH end per List.induction.
+  match l1 with | | a l1' by IH end by List.induction.
   - intros l2 e.
     match &l2 with | | b l2' end.
     + quod idem est.
@@ -1664,7 +1664,7 @@ Theorem generality
 Proof.
   intros A k l.
   extro &k.
-  match &l with | | a l' by IH end per List.induction.
+  match &l with | | a l' by IH end by List.induction.
   - intro k.
     quod idem est.
   - intro k.
@@ -1711,7 +1711,7 @@ Theorem concatenation
       reverse (l1 ++ l2) = reverse l2 ++ reverse l1.
 Proof.
   intros A l1 l2.
-  match l1 with | | a l1' by IH end per List.induction.
+  match l1 with | | a l1' by IH end by List.induction.
   - leibniz
       -> (concatenation.left.identity &l2),
       -> (@reversal1.case.base &A),
@@ -1737,7 +1737,7 @@ Theorem involution
   : \forall {A : \Universe} (l : \List[A]), reverse (reverse l) = l.
 Proof.
   intros A l.
-  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  match l with | | a l' by IH end by List.induction; try? [quod idem est].
   leibniz
     -> (reversal1.case.recurrence &a &l'),
     -> (reversal1.antidistributivity.over.concatenation (reverse &l') (&a :: []))
@@ -1764,7 +1764,7 @@ Theorem concatenation
 Proof.
   intros A B f z l1 l2.
   extro &z.
-  match &l1 with | | a l1' by IH end per List.induction.
+  match &l1 with | | a l1' by IH end by List.induction.
   - intro z.
     quod idem est.
   - intro z.
@@ -1835,7 +1835,7 @@ Theorem concatenation
       fold.right f z (l1 ++ l2) = fold.right f (fold.right f z l2) l1.
 Proof.
   intros A B f z l1 l2.
-  match &l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
+  match &l1 with | | a l1' by IH end by List.induction; try? [quod idem est].
   euclid fold.right &f &z ((&a :: &l1') ++ &l2)
     = fold.right &f &z (&a :: (&l1' ++ &l2))            per concatenation.case.recurrence &a &l1' &l2
     = &f &a (fold.right &f &z (&l1' ++ &l2))
@@ -1872,7 +1872,7 @@ Theorem generality
 Proof.
   intros A p k l.
   extro &k.
-  match &l with | | a l' by IH end per List.induction.
+  match &l with | | a l' by IH end by List.induction.
   - intro k.
     quod idem est.
   - intro k.
@@ -1944,7 +1944,7 @@ Theorem length
         Bounded (Nat0.Fast.convert.into.nat0 (\cardinality l)) l.
 Proof.
   intros A l.
-  match &l with | | x l' by IH end per List.induction.
+  match &l with | | x l' by IH end by List.induction.
   - ipso \verum.
   - lemma step
       : Nat0.Fast.convert.into.nat0 (\cardinality (&x :: &l'))
@@ -1965,7 +1965,7 @@ Theorem extension
 Proof.
   intros A n l.
   extro &n.
-  match &l with | | x l' by IH end per List.induction.
+  match &l with | | x l' by IH end by List.induction.
   - intros n h.
     ipso \verum.
   - intros n h.
@@ -1983,7 +1983,7 @@ Theorem filtering
 Proof.
   intros A p n l.
   extro &n.
-  match &l with | | x l' by IH end per List.induction.
+  match &l with | | x l' by IH end by List.induction.
   - intros n h.
     ipso \verum.
   - intros n h.
@@ -2009,7 +2009,7 @@ Theorem order
 Proof.
   intros A n l.
   extro &n.
-  match &l with | | x l' by IH end per List.induction.
+  match &l with | | x l' by IH end by List.induction.
   - intros n h.
     ipso (Nat0.Law.order.bottom &n).
   - intros n h.
@@ -2052,7 +2052,7 @@ Theorem generality
 Proof.
   intros A B f k l.
   extro &k.
-  match &l with | | a l' by IH end per List.induction.
+  match &l with | | a l' by IH end by List.induction.
   - intro k.
     quod idem est.
   - intro k.
@@ -2109,7 +2109,7 @@ Theorem identity
   : \forall {A : \Universe} (l : \List[A]), map (\fun a . a) l = l.
 Proof.
   intros A l.
-  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   leibniz
     -> (mapping1.case.recurrence (\fun (b : &A) . b) &a &l'),
     -> &IH
@@ -2124,7 +2124,7 @@ Theorem composition
     map g (map f l) = map (\fun a . g (f a)) l.
 Proof.
   intros A B C f g l.
-  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   euclid map &g (map &f (&a :: &l'))
     = map &g (&f &a :: map &f &l')                        per mapping1.case.recurrence &f &a &l'
     = &g (&f &a) :: map &g (map &f &l')
@@ -2142,7 +2142,7 @@ Theorem extensionality
       (\forall (a : A), f a = g a) -> map f l = map g l.
 Proof.
   intros A B f g l h.
-  match &l with | Nil | Cons a (l' by IH) end per List.induction; try? [quod idem est].
+  match &l with | Nil | Cons a (l' by IH) end by List.induction; try? [quod idem est].
   euclid map &f (&a :: &l')
     = &f &a :: map &f &l' per mapping1.case.recurrence &f &a &l'
     = &g &a :: map &g &l' per &h &a, &IH
@@ -2159,7 +2159,7 @@ Theorem concatenation
       map f (l1 ++ l2) = map f l1 ++ map f l2.
 Proof.
   intros A B f l1 l2.
-  match &l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
+  match &l1 with | | a l1' by IH end by List.induction; try? [quod idem est].
   euclid map &f ((&a :: &l1') ++ &l2)
     = map &f (&a :: (&l1' ++ &l2))         per concatenation.case.recurrence &a &l1' &l2
     = &f &a :: map &f (&l1' ++ &l2)        per mapping1.case.recurrence &f &a (&l1' ++ &l2)
@@ -2202,7 +2202,7 @@ Proof.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
-  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   euclid map &f (map &f (&a :: &l'))
     = map &f (&f &a :: map &f &l')      per mapping1.case.recurrence &f &a &l'
     = &f (&f &a) :: map &f (map &f &l') per mapping1.case.recurrence &f (&f &a) (map &f &l')
@@ -2222,7 +2222,7 @@ Proof.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
-  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   leibniz
     -> (mapping1.case.recurrence &f &a &l'),
     -> &IH,
@@ -2246,7 +2246,7 @@ Proof.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
-  match l with | | b l' by IH end per List.induction.
+  match l with | | b l' by IH end by List.induction.
   - leibniz (mapping1.case.base &f) in |- *.
     simpl.
     ut supra.
@@ -2269,7 +2269,7 @@ Theorem length
       \cardinality (f \map l) = \cardinality l.
 Proof.
   intros A B f l.
-  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   euclid \cardinality (&f \map (&a :: &l'))
     = \cardinality (map &f (&a :: &l'))       per definitionem
     = \cardinality (&f &a :: map &f &l')      per mapping1.case.recurrence &f &a &l'
@@ -2298,7 +2298,7 @@ Proof.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   divide et impera.
-  - match l with | | a l' by IH end per List.induction.
+  - match l with | | a l' by IH end by List.induction.
     + leibniz (mapping1.case.base &f) in |- *.
       simpl.
       quod est absurdum.
@@ -2397,7 +2397,7 @@ Theorem identity
   : \forall {A : \Universe} (l : \List[A]), bind l (\fun (a : A) . a :: []) = l.
 Proof.
   intros A l.
-  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  match l with | | a l' by IH end by List.induction; try? [quod idem est].
   leibniz (binding1.case.recurrence &a &l' (\fun (a : &A) . a :: [])) in |- *.
   leibniz IH in |- *.
   quod idem est.
@@ -2415,7 +2415,7 @@ Theorem concatenation
       bind (l1 ++ l2) f = bind l1 f ++ bind l2 f.
 Proof.
   intros A B l1 l2 f.
-  match &l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
+  match &l1 with | | a l1' by IH end by List.induction; try? [quod idem est].
   euclid bind ((&a :: &l1') ++ &l2) &f
     = bind (&a :: (&l1' ++ &l2)) &f            per concatenation.case.recurrence &a &l1' &l2
     = &f &a ++ bind (&l1' ++ &l2) &f           per binding1.case.recurrence &a (&l1' ++ &l2) &f
@@ -2436,7 +2436,7 @@ Theorem associativity
       bind (bind l f) g = bind l (\fun (a : A) . bind (f a) g).
 Proof.
   intros A B C l f g.
-  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  match l with | | a l' by IH end by List.induction; try? [quod idem est].
   leibniz
     -> (binding1.case.recurrence &a &l' &f),
     -> (binding1.case.recurrence &a &l' (\fun (a : &A) . bind (&f a) &g))
@@ -2456,7 +2456,7 @@ Proof.
     : \forall (f : &A -> &B) (l' : \List[&A]), map f l' = bind l' (\fun (a : &A) . f a :: []).
   {
     intros f l'.
-    match &l' with | Nil | Cons a (l'' by IH) end per List.induction; try? [quod idem est].
+    match &l' with | Nil | Cons a (l'' by IH) end by List.induction; try? [quod idem est].
     leibniz
       -> (mapping1.case.recurrence &f &a &l''),
       -> (binding1.case.recurrence &a &l'' (\fun (a : &A) . &f a :: [])),
@@ -2464,7 +2464,7 @@ Proof.
       in |- *.
     quod idem est.
   }
-  match &fs with | Nil | Cons f (fs' by IH) end per List.induction; try? [quod idem est].
+  match &fs with | Nil | Cons f (fs' by IH) end by List.induction; try? [quod idem est].
   leibniz
     -> (application1.case.recurrence &f &fs' &l),
     -> (binding1.case.recurrence &f &fs' (\fun (f : &A -> &B) . bind &l (\fun (a : &A) . f a :: [])))
@@ -2504,7 +2504,7 @@ Theorem concatenation
       ap (fs ++ gs) l = ap fs l ++ ap gs l.
 Proof.
   intros A B fs gs l.
-  match &fs with | Nil | Cons f (fs' by IH) end per List.induction; try? [quod idem est].
+  match &fs with | Nil | Cons f (fs' by IH) end by List.induction; try? [quod idem est].
   euclid ap ((&f :: &fs') ++ &gs) &l
     = ap (&f :: (&fs' ++ &gs)) &l                per concatenation.case.recurrence &f &fs' &gs
     = map &f &l ++ ap (&fs' ++ &gs) &l           per application1.case.recurrence &f (&fs' ++ &gs) &l
@@ -2541,7 +2541,7 @@ Proof.
         ap (map (\fun (f : &A -> &B) (a : &A) . g (f a)) v') &w = map g (ap v' &w).
   {
     intros g v'.
-    match &v' with | Nil | Cons f (v'' by IH) end per List.induction; try? [quod idem est].
+    match &v' with | Nil | Cons f (v'' by IH) end by List.induction; try? [quod idem est].
     leibniz (mapping.case.recurrence (\fun (f' : &A -> &B) (a : &A) . &g (f' a)) &f &v'') in |- *.
     leibniz
       -> (application1.case.recurrence
@@ -2557,7 +2557,7 @@ Proof.
       in |- *.
     quod idem est.
   }
-  match &u with | Nil | Cons g (u' by IH) end per List.induction; try? [quod idem est].
+  match &u with | Nil | Cons g (u' by IH) end by List.induction; try? [quod idem est].
   leibniz
     (mapping.case.recurrence (\fun (g' : &B -> &C) (f : &A -> &B) (a : &A) . g' (f a)) &g &u')
     in |- *.
@@ -2596,7 +2596,7 @@ Theorem interchange
 Proof.
   intros A B u a.
   leibniz (symm (application2.mapping (\fun (f : &A -> &B) . f &a) &u)) in |- *.
-  match &u with | Nil | Cons f (u' by IH) end per List.induction; try? [quod idem est].
+  match &u with | Nil | Cons f (u' by IH) end by List.induction; try? [quod idem est].
   leibniz (mapping.case.recurrence (\fun (f' : &A -> &B) . f' &a) &f &u') in |- *.
   leibniz (application1.case.recurrence &f &u' (&a :: [])) in |- *.
   leibniz &IH in |- *.
@@ -2648,7 +2648,7 @@ Proof.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
-  match &l with | | a l' by IH end per List.induction.
+  match &l with | | a l' by IH end by List.induction.
   - simpl.
     divide et impera.
     + quod est absurdum.
@@ -2665,7 +2665,7 @@ Proof.
       apply \delta-reduction (_ \in _), List_container to |- *.
       apply \beta-reduction to |- *.
       apply \iota-reduction to |- *.
-      match &l1 with | | c l1' by IHc end per List.induction.
+      match &l1 with | | c l1' by IHc end by List.induction.
       - simpl.
         divide et impera.
         + intro h.
@@ -2744,7 +2744,7 @@ Lemma concatenation
       a \in l1 ++ l2 -> a \in l1 \Disjunction a \in l2.
 Proof.
   intros A a l1 l2.
-  match l1 with | | b l1' by IH end per List.induction.
+  match l1 with | | b l1' by IH end by List.induction.
   - simpl.
     intro h.
     ipso (_ \disj h).
@@ -2776,7 +2776,7 @@ Lemma concatenation
       a \in l1 \Disjunction a \in l2 -> a \in l1 ++ l2.
 Proof.
   intros A a l1 l2.
-  match l1 with | | b l1' by IH end per List.induction.
+  match l1 with | | b l1' by IH end by List.induction.
   - simpl.
     intro h.
     match h with | f | h2 end; try? [quod est absurdum].
@@ -2826,7 +2826,7 @@ Proof.
   apply \delta-reduction (_ \in _), List_container to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  match l with | | b l' by IH end per List.induction; try? [quod idem est].
+  match l with | | b l' by IH end by List.induction; try? [quod idem est].
   leibniz (folding1.right.case.recurrence (\fun (c : &A) (rest : \Prop) . &a = c \Disjunction rest) \Falsum &b &l') in |- *.
   simpl.
   leibniz IH in |- *.
@@ -2848,7 +2848,7 @@ Proof.
     ipso facto.
   }
   unfold (_ \in _), List_container in |- *.
-  match &l with | | b l' by IH end per List.induction.
+  match &l with | | b l' by IH end by List.induction.
   - simpl.
     divide et impera.
     + quod est absurdum.
@@ -2875,7 +2875,7 @@ Lemma membership
       a \in reverse l -> a \in l.
 Proof.
   intros A a l.
-  match l with | | b l' by IH end per List.induction.
+  match l with | | b l' by IH end by List.induction.
   - simpl.
     ut supra.
   - leibniz (reversal1.case.recurrence &b &l') in |- *.
@@ -2902,7 +2902,7 @@ Lemma membership
       a \in l -> a \in reverse l.
 Proof.
   intros A a l.
-  match l with | | b l' by IH end per List.induction.
+  match l with | | b l' by IH end by List.induction.
   - simpl.
     ut supra.
   - leibniz (reversal1.case.recurrence &b &l') in |- *.
@@ -2944,7 +2944,7 @@ Theorem length
   : \forall {A : \Universe} (l : \List[A]), \cardinality (reverse l) = \cardinality l.
 Proof.
   intros A l.
-  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   euclid \cardinality (reverse (&a :: &l'))
     = \cardinality (reverse &l' ++ (&a :: []))                   per reversal1.case.recurrence &a &l'
     = (\cardinality (reverse &l')) \add (\cardinality (&a :: []))
@@ -3042,7 +3042,7 @@ Theorem concatenation
       filter p (l1 ++ l2) = filter p l1 ++ filter p l2.
 Proof.
   intros A p l1 l2.
-  match &l1 with | | b l1' by IH end per List.induction; try? [quod idem est].
+  match &l1 with | | b l1' by IH end by List.induction; try? [quod idem est].
   leibniz
     -> (concatenation.case.recurrence &b &l1' &l2),
     -> (filtering1.case.recurrence &p &b (&l1' ++ &l2)),
@@ -3074,7 +3074,7 @@ Theorem catamorphism
                     l.
 Proof.
   intros A p l.
-  match &l with | | b l' by IH end per List.induction; try? [quod idem est].
+  match &l with | | b l' by IH end by List.induction; try? [quod idem est].
   leibniz
     -> (filtering1.case.recurrence &p &b &l'),
     -> &IH,
@@ -3093,7 +3093,7 @@ Lemma specification
       a \in filter p l -> a \in l \Conjunction p a = true.
 Proof.
   intros A p a l.
-  match l with | | b l' by IH end per List.induction.
+  match l with | | b l' by IH end by List.induction.
   - leibniz (filtering1.case.base &p) in |- *.
     simpl.
     quod est absurdum.
@@ -3129,7 +3129,7 @@ Lemma specification
       a \in l \Conjunction p a = true -> a \in filter p l.
 Proof.
   intros A p a l.
-  match l with | | b l' by IH end per List.induction.
+  match l with | | b l' by IH end by List.induction.
   - simpl.
     intro h.
     match h with | f _ end.
@@ -3171,7 +3171,7 @@ Theorem monotonicity
       test.any q (filter p l) = true -> test.any q l = true.
 Proof.
   intros A p q l.
-  match &l with | Nil | Cons a (l' by IH) end per List.induction.
+  match &l with | Nil | Cons a (l' by IH) end by List.induction.
   - intro h.
     ipso &h.
   - let proof o := Bool.Law.or.truth.specification (&q &a) (test.any &q &l').
@@ -3211,7 +3211,7 @@ Lemma concatenation
       All P (l1 ++ l2) -> All P l1 \Conjunction All P l2.
 Proof.
   intros A P l1 l2.
-  match l1 with | | b l1' by IH end per List.induction.
+  match l1 with | | b l1' by IH end by List.induction.
   - simpl.
     intro h.
     divide et impera.
@@ -3237,7 +3237,7 @@ Lemma specification
       All P l -> \forall (a : A), a \in l -> P a.
 Proof.
   intros A P l.
-  match l with | | b l' by IH end per List.induction.
+  match l with | | b l' by IH end by List.induction.
   - simpl.
     quod est absurdum.
   - simpl.
@@ -3264,7 +3264,7 @@ Lemma concatenation
       All P l1 \Conjunction All P l2 -> All P (l1 ++ l2).
 Proof.
   intros A P l1 l2.
-  match l1 with | | b l1' by IH end per List.induction.
+  match l1 with | | b l1' by IH end by List.induction.
   - simpl.
     intro h.
     match h with | _ h2 end.
@@ -3289,7 +3289,7 @@ Lemma specification
       (\forall (a : A), a \in l -> P a) -> All P l.
 Proof.
   intros A P l.
-  match l with | | b l' by IH end per List.induction.
+  match l with | | b l' by IH end by List.induction.
   - simpl.
     intro h.
     ipso \verum.
@@ -3346,7 +3346,7 @@ Theorem reflection
       test.all p l = true \Biconditional All (\fun (a : A) . p a = true) l.
 Proof.
   intros A p l.
-  match &l with | | a l' by IH end per List.induction.
+  match &l with | | a l' by IH end by List.induction.
   - simpl.
     divide et impera.
     + intro t.
@@ -3370,7 +3370,7 @@ Lemma monotonicity
       (\forall (a : A), P a -> Q a) -> All P l -> All Q l.
 Proof.
   intros A P Q l h.
-  match l with | | b l' by IH end per List.induction.
+  match l with | | b l' by IH end by List.induction.
   - simpl.
     ut supra.
   - simpl.
@@ -3385,7 +3385,7 @@ Theorem catamorphism
       All P l = fold.right (\fun (a : A) (rest : \Prop) . P a \Conjunction rest) \Verum l.
 Proof.
   intros A P l.
-  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  match l with | | a l' by IH end by List.induction; try? [quod idem est].
   leibniz (folding1.right.case.recurrence (\fun (b : &A) (rest : \Prop) . &P b \Conjunction rest) \Verum &a &l') in |- *.
   simpl.
   leibniz IH in |- *.
@@ -3409,7 +3409,7 @@ Lemma concatenation
       Any P (l1 ++ l2) -> Any P l1 \Disjunction Any P l2.
 Proof.
   intros A P l1 l2.
-  match l1 with | | b l1' by IH end per List.induction.
+  match l1 with | | b l1' by IH end by List.induction.
   - simpl.
     intro h.
     ipso (_ \disj h).
@@ -3433,7 +3433,7 @@ Lemma specification
       Any P l -> \forsome (a : A), a \in l \Conjunction P a.
 Proof.
   intros A P l.
-  match l with | | b l' by IH end per List.induction.
+  match l with | | b l' by IH end by List.induction.
   - simpl.
     quod est absurdum.
   - simpl.
@@ -3465,7 +3465,7 @@ Lemma concatenation
       Any P l1 \Disjunction Any P l2 -> Any P (l1 ++ l2).
 Proof.
   intros A P l1 l2.
-  match l1 with | | b l1' by IH end per List.induction.
+  match l1 with | | b l1' by IH end by List.induction.
   - simpl.
     intro h.
     match h with | f | h2 end; try? [quod est absurdum].
@@ -3490,7 +3490,7 @@ Lemma specification
       (\forsome (a : A), a \in l \Conjunction P a) -> Any P l.
 Proof.
   intros A P l.
-  match l with | | b l' by IH end per List.induction.
+  match l with | | b l' by IH end by List.induction.
   - simpl.
     intro h.
     match h with | a ha end.
@@ -3551,7 +3551,7 @@ Theorem catamorphism
       Any P l = fold.right (\fun (a : A) (rest : \Prop) . P a \Disjunction rest) \Falsum l.
 Proof.
   intros A P l.
-  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  match l with | | a l' by IH end by List.induction; try? [quod idem est].
   leibniz (folding1.right.case.recurrence (\fun (b : &A) (rest : \Prop) . &P b \Disjunction rest) \Falsum &a &l') in |- *.
   simpl.
   leibniz IH in |- *.
@@ -3564,7 +3564,7 @@ Theorem reflection
       test.any p l = true \Biconditional Any (\fun (a : A) . p a = true) l.
 Proof.
   intros A p l.
-  match &l with | | a l' by IH end per List.induction.
+  match &l with | | a l' by IH end by List.induction.
   - simpl.
     divide et impera.
     + intro t.
@@ -3938,7 +3938,7 @@ Lemma loop
       = fold.left (\fun (s : \List[A \Product B]) (x : A \Product B) . x :: s) (zip m1 m2) r.
 Proof.
   intros A B m1.
-  match &m1 with | Nil | Cons a (m1' by IH) end per List.induction.
+  match &m1 with | Nil | Cons a (m1' by IH) end by List.induction.
   - intros m2 r.
     quod idem est.
   - intros m2 r.
@@ -3999,7 +3999,7 @@ Theorem unzipping
       zip (\pi_1 (unzip l)) (\pi_2 (unzip l)) = l.
 Proof.
   intros A B l.
-  match &l with | | p l' by IH end per List.induction; try? [quod idem est].
+  match &l with | | p l' by IH end by List.induction; try? [quod idem est].
   euclid zip (\pi_1 (unzip (&p :: &l'))) (\pi_2 (unzip (&p :: &l')))
     = zip (map \pi_1 (&p :: &l')) (map \pi_2 (&p :: &l'))           per definitionem
     = zip (\pi_1 &p :: map \pi_1 &l') (\pi_2 &p :: map \pi_2 &l')
@@ -4024,7 +4024,7 @@ Theorem length
       \cardinality (zip l1 l2) = \min (\cardinality l1) (\cardinality l2).
 Proof.
   intros A B l1.
-  match &l1 with | | a l1' by IH end per List.induction.
+  match &l1 with | | a l1' by IH end by List.induction.
   - intros l2.
     match &l2 with | | b l2' end; try? [quod idem est].
     leibniz
@@ -4092,7 +4092,7 @@ Lemma loop
       = fold.left (\fun (s : \List[C]) (x : C) . x :: s) (zip.with' f m1 m2) r.
 Proof.
   intros A B C f m1.
-  match &m1 with | Nil | Cons a (m1' by IH) end per List.induction.
+  match &m1 with | Nil | Cons a (m1' by IH) end by List.induction.
   - intros m2 r.
     quod idem est.
   - intros m2 r.
@@ -4153,7 +4153,7 @@ Theorem associativity
         zip.with' f (zip.with' f l m) n = zip.with' f l (zip.with' f m n).
 Proof.
   intros A f h l.
-  match l with | | a l' by IH end per List.induction.
+  match l with | | a l' by IH end by List.induction.
   - intros m n.
     quod idem est.
   - intros m n.
@@ -4178,7 +4178,7 @@ Theorem commutativity
       \forall (l : \List[A]) (m : \List[A]), zip.with' f l m = zip.with' f m l.
 Proof.
   intros A B f h l.
-  match l with | | a l' by IH end per List.induction.
+  match l with | | a l' by IH end by List.induction.
   - intros m.
     match m with | | b m' end; quod idem est.
   - intros m.
@@ -4204,7 +4204,7 @@ Proof.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
-  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   euclid zip.with' &f (&a :: &l') (&a :: &l')
     = &f &a &a :: zip.with' &f &l' &l' per zipping.with'.case.recurrence &f &a &a &l' &l'
     = &g &a :: map &g &l'              per &h &a, &IH
@@ -4227,7 +4227,7 @@ Proof.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
-  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   euclid zip.with' &f (map &g (&a :: &l')) (&a :: &l')
     = zip.with' &f (&g &a :: map &g &l') (&a :: &l') per mapping.case.recurrence &g &a &l'
     = &f (&g &a) &a :: zip.with' &f (map &g &l') &l'
@@ -4243,7 +4243,7 @@ Theorem distributivity
         zip.with' f l (zip.with' g m n) = zip.with' g (zip.with' f l m) (zip.with' f l n).
 Proof.
   intros A f g h l.
-  match l with | | a l' by IH end per List.induction.
+  match l with | | a l' by IH end by List.induction.
   - intros m n.
     quod idem est.
   - intros m n.
@@ -4278,7 +4278,7 @@ Proof.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
-  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   euclid zip.with' &f (&a :: &l') (map &g (&a :: &l'))
     = zip.with' &f (&a :: &l') (&g &a :: map &g &l') per mapping.case.recurrence &g &a &l'
     = &f &a (&g &a) :: zip.with' &f &l' (map &g &l')
@@ -4294,7 +4294,7 @@ Theorem distributivity
         zip.with' f (zip.with' g m n) l = zip.with' g (zip.with' f m l) (zip.with' f n l).
 Proof.
   intros A f g h m.
-  match m with | | b m' by IH end per List.induction.
+  match m with | | b m' by IH end by List.induction.
   - intros n l.
     quod idem est.
   - intros n l.
@@ -4336,7 +4336,7 @@ Theorem zipping
       \cardinality l1 = \cardinality l2 -> unzip (zip l1 l2) = (l1 \product l2).
 Proof.
   intros A B l1.
-  match l1 with | | a l1' by IH end per List.induction.
+  match l1 with | | a l1' by IH end by List.induction.
   - intros l2 e.
     match l2 with | | b l2' end; try? [quod idem est].
     leibniz
@@ -4436,7 +4436,7 @@ Theorem specification
       = ((filter p l) \product (filter (\fun (a : A) . \not p a) l)).
 Proof.
   intros A p l.
-  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  match l with | | a l' by IH end by List.induction; try? [quod idem est].
   leibniz (partitioning.case.recurrence &p &a &l') in |- *.
   leibniz
     -> &IH,
@@ -4507,7 +4507,7 @@ Lemma specification
 Proof.
   intros A i l.
   extro &i.
-  match l with | | b l' by IH end per List.induction.
+  match l with | | b l' by IH end by List.induction.
   - intros i h.
     match h with | a e end.
     ex e quodlibet.
@@ -4547,7 +4547,7 @@ Lemma specification
 Proof.
   intros A i l.
   extro &i.
-  match l with | | b l' by IH end per List.induction.
+  match l with | | b l' by IH end by List.induction.
   - intros i h.
     leibniz (length.case.base (A := &A)) in &h.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in &h.
@@ -4621,7 +4621,7 @@ Theorem invariance
 Proof.
   intros A i l1 l2.
   extro &i.
-  match l1 with | | b l' by IH end per List.induction.
+  match l1 with | | b l' by IH end by List.induction.
   - intros i h.
     leibniz (length.case.base (A := &A)) in &h.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in &h.
@@ -4654,7 +4654,7 @@ Theorem translation
       nth (\cardinality l1 \add i) (l1 ++ l2) = nth i l2.
 Proof.
   intros A i l1 l2.
-  match l1 with | | a l' by IH end per List.induction; try? [quod idem est].
+  match l1 with | | a l' by IH end by List.induction; try? [quod idem est].
   lemma shift : (\increment (\cardinality &l')) \add &i = (\increment ((\cardinality &l') \add &i)).
   {
     mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
@@ -4716,7 +4716,7 @@ Lemma loop
       = fold.left (\fun (s : \List[A]) (x : A) . x :: s) (take k m) r.
 Proof.
   intros A m.
-  match &m with | Nil | Cons a (m' by IH) end per List.induction.
+  match &m with | Nil | Cons a (m' by IH) end by List.induction.
   - intros k r.
     quod idem est.
   - intros k r.
@@ -4800,7 +4800,7 @@ Theorem length
       \cardinality (take n l) = \min n (\cardinality l).
 Proof.
   intros A l.
-  match l with | | a l' by IH end per List.induction.
+  match l with | | a l' by IH end by List.induction.
   - intros n.
     leibniz (length.case.base (A := &A)) in |- *.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
@@ -4843,7 +4843,7 @@ Qed.
 Theorem identity : \forall {A : \Universe} (l : \List[A]), take (\cardinality l) l = l.
 Proof.
   intros A l.
-  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   euclid take (\cardinality (&a :: &l')) (&a :: &l')
     = take (\increment (\cardinality &l')) (&a :: &l') per length.case.recurrence &a &l'
     = &a :: take (\cardinality &l') &l'               per taking.increment &a &l' (\cardinality &l')
@@ -4883,7 +4883,7 @@ Proof.
     leibniz &back in |- *.
     quod idem est.
   }
-  match l with | | a l' by IH end per List.induction.
+  match l with | | a l' by IH end by List.induction.
   - intros n.
     match &n with | | p end;
       quod idem est.
@@ -4936,7 +4936,7 @@ Theorem suffix
       \forsome (q : \List[A]), l = q ++ drop.while p l.
 Proof.
   intros A p l.
-  match &l with | | a l' by IH end per List.induction.
+  match &l with | | a l' by IH end by List.induction.
   - exists [].
     quod idem est.
   - simpl.
@@ -4962,7 +4962,7 @@ Theorem decomposition
       take n l ++ drop n l = l.
 Proof.
   intros A l.
-  match l with | | a l' by IH end per List.induction.
+  match l with | | a l' by IH end by List.induction.
   - intros n.
     quod idem est.
   - intros n.
@@ -5008,7 +5008,7 @@ Lemma loop
              j r.
 Proof.
   intros A a j.
-  match &j with | One | Successor (j' by IH) end per Nat.induction.
+  match &j with | One | Successor (j' by IH) end by Nat.induction.
   - intro r.
     quod idem est.
   - intro r.
@@ -5060,7 +5060,7 @@ Proof.
         replicate.nat (m \add k) &a = concat (replicate.nat m &a) (replicate.nat k &a).
   {
     intros m k.
-    match m with | One | Successor (m' by IH) end per Nat.induction.
+    match m with | One | Successor (m' by IH) end by Nat.induction.
     - ipso (replication.nat.case.recurrence &k &a).
     - euclid replicate.nat ((Nat.Successor &m') \add &k) &a
         = replicate.nat (Nat.Successor (&m' \add &k)) &a       per definitionem
@@ -5085,7 +5085,7 @@ Proof.
   {
     intro p.
     match p with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end
-      per Nat.Fast.induction.
+      by Nat.Fast.induction.
     - intros m r.
       quod idem est.
     - intros m r.
@@ -5136,7 +5136,7 @@ Proof.
         \cardinality (replicate.nat k &a) = Nat0.Fast.Positive (Nat.Fast.convert.from.nat k).
   {
     intro k.
-    match k with | One | Successor (k' by IH) end per Nat.induction.
+    match k with | One | Successor (k' by IH) end by Nat.induction.
     - quod idem est.
     - leibniz
         -> (replication.nat.case.recurrence &k' &a),
@@ -5173,7 +5173,7 @@ Proof.
   intros l1 l2.
   apply \delta-reduction sum.nat0.fast to |- *.
   apply \beta-reduction to |- *.
-  match l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
+  match l1 with | | a l1' by IH end by List.induction; try? [quod idem est].
   leibniz
     -> (concatenation.case.recurrence &a &l1' &l2),
     -> (folding1.right.case.recurrence (\add) Nat0.Fast.Zero &a (&l1' ++ &l2)),
@@ -5213,7 +5213,7 @@ Proof.
   intros l1 l2.
   apply \delta-reduction product.nat0.fast to |- *.
   apply \beta-reduction to |- *.
-  match l1 with | | a l1' by IH end per List.induction.
+  match l1 with | | a l1' by IH end by List.induction.
   - leibniz (concatenation.left.identity l2) in |- *.
     lemma facto
       : fold.right (\mul) 1 &l2
@@ -5271,7 +5271,7 @@ Proof.
           | false => k
           end) in |- *.
   extro &k.
-  match &l with | | a l' by IH end per List.induction.
+  match &l with | | a l' by IH end by List.induction.
   - intro k.
     quod idem est.
   - intro k.
@@ -5356,7 +5356,7 @@ Theorem specification
   : \forall {A : \Universe} (p : A -> \Bool) (l : \List[A]), count p l = \cardinality (filter p l).
 Proof.
   intros A p l.
-  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  match l with | | a l' by IH end by List.induction; try? [quod idem est].
   leibniz
     -> (counting.case.recurrence &p &a &l'),
     -> (filtering.case.recurrence &p &a &l')
@@ -5380,7 +5380,7 @@ Theorem concatenation
       count p (l1 ++ l2) = count p l1 \add count p l2.
 Proof.
   intros A p l1 l2.
-  match &l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
+  match &l1 with | | a l1' by IH end by List.induction; try? [quod idem est].
   leibniz
     -> (concatenation.case.recurrence &a &l1' &l2),
     -> (counting.case.recurrence &p &a (&l1' ++ &l2)),
@@ -5423,7 +5423,7 @@ Proof.
           count &p (replicate.nat k &a) = Nat0.Fast.Positive (Nat.Fast.convert.from.nat k).
     {
       intro k.
-      match k with | One | Successor (k' by IH) end per Nat.induction.
+      match k with | One | Successor (k' by IH) end by Nat.induction.
       - leibniz
           -> (replication.nat.case.base &a),
           -> (counting.case.recurrence &p &a []),
@@ -5451,7 +5451,7 @@ Proof.
     lemma uncounted : \forall (k : \Nat), count &p (replicate.nat k &a) = 0.
     {
       intro k.
-      match k with | One | Successor (k' by IH) end per Nat.induction.
+      match k with | One | Successor (k' by IH) end by Nat.induction.
       - leibniz
           -> (replication.nat.case.base &a),
           -> (counting.case.recurrence &p &a []),
@@ -5478,7 +5478,7 @@ Theorem specification
       count p l = Nat0.Fast.Zero \Biconditional All (\fun (a : A) . p a = false) l.
 Proof.
   intros A p l.
-  match l with | | a l' by IH end per List.induction.
+  match l with | | a l' by IH end by List.induction.
   - leibniz (counting.case.base &p) in |- *.
     simpl.
     divide et impera.
@@ -5533,7 +5533,7 @@ Theorem concatenation
         Sorted ordering (l ++ a :: m).
 Proof.
   intros A ordering transitive l a m.
-  match &l with | | b l' by IH end per List.induction.
+  match &l with | | b l' by IH end by List.induction.
   - intros sl sm al am.
     simpl.
     conj &am, &sm.
@@ -5573,7 +5573,7 @@ Theorem decomposition
                       \Conjunction All (\fun (b : A) . ordering a b = true) m.
 Proof.
   intros A ordering l a m.
-  match &l with | | b l' by IH end per List.induction.
+  match &l with | | b l' by IH end by List.induction.
   - intro s.
     let proof s0 := simpl &s.
     match &s0 with | am sm end.
@@ -5610,7 +5610,7 @@ Proof.
         All P (map &f k) \Biconditional All (\fun (a : &A) . P (&f a)) k.
   {
     intros P k.
-    match &k with | | a k' by IH end per List.induction.
+    match &k with | | a k' by IH end by List.induction.
     - simpl.
       ipso (Biconditional.Law.reflexivity _).
     - leibniz (mapping.case.recurrence &f &a &k') in |- *.
@@ -5620,7 +5620,7 @@ Proof.
         match &w with | pa rest end;
         ipso (&pa \conj (modus aequans &IH, &rest)).
   }
-  match &l with | | a l' by IH end per List.induction.
+  match &l with | | a l' by IH end by List.induction.
   - simpl.
     ipso (Biconditional.Law.reflexivity _).
   - leibniz (mapping.case.recurrence &f &a &l') in |- *.
@@ -5638,7 +5638,7 @@ Theorem filtering
       Sorted ordering l -> Sorted ordering (filter p l).
 Proof.
   intros A ordering p l.
-  match &l with | | a l' by IH end per List.induction.
+  match &l with | | a l' by IH end by List.induction.
   - ut supra.
   - intro s.
     simpl &s.
@@ -5674,7 +5674,7 @@ Theorem uniqueness
         l1 = l2.
 Proof.
   intros A ordering irreflexive transitive l1.
-  match &l1 with | | a l1' by IH end per List.induction.
+  match &l1 with | | a l1' by IH end by List.induction.
   - intros l2 s1 s2 same.
     match &l2 with | | b l2' end; try? [quod idem est].
     lemma held : &b \in (&b :: &l2').
@@ -5812,7 +5812,7 @@ Proof.
     ipso (Closure.Reflexive.Law.transitivity _ _ _ &h (Closure.Reflexive.Law.inclusion _ _ &g)).
   }
   extro &l.
-  match &m with | Nil | Cons b (m' by IH) end per List.induction.
+  match &m with | Nil | Cons b (m' by IH) end by List.induction.
   - intros l sl sm inside.
     match &l with | Nil | Cons a l' end.
     + ipso (Closure.Reflexive.Law.reflexivity _).
@@ -5915,7 +5915,7 @@ Lemma loop
       = fold.left (\fun (s : \List[A]) (x : A) . x :: s) (insert.by' ordering a m) r.
 Proof.
   intros A ordering a m.
-  match &m with | Nil | Cons b (m' by IH) end per List.induction.
+  match &m with | Nil | Cons b (m' by IH) end by List.induction.
   - intro r.
     quod idem est.
   - intro r.
@@ -5972,7 +5972,7 @@ Lemma all
       P a -> All P l -> All P (insert.by' ordering a l).
 Proof.
   intros A ordering P a l pa.
-  match l with | | b l' by IH end per List.induction.
+  match l with | | b l' by IH end by List.induction.
   - leibniz (insertion.by'.case.base ordering a) in |- *.
     apply \delta-reduction All to |- *.
     apply \iota-reduction to |- *.
@@ -6005,7 +6005,7 @@ Lemma sortedness
         Sorted ordering l -> Sorted ordering (insert.by' ordering a l).
 Proof.
   intros A ordering total transitive a l.
-  match l with | | b l' by IH end per List.induction.
+  match l with | | b l' by IH end by List.induction.
   - leibniz (insertion.by'.case.base ordering a) in |- *.
     simpl.
     intro v.
@@ -6042,7 +6042,7 @@ Lemma membership
       b \in insert.by' ordering a l -> b = a \Disjunction b \in l.
 Proof.
   intros A ordering a b l.
-  match l with | | c l' by IH end per List.induction.
+  match l with | | c l' by IH end by List.induction.
   - leibniz (insertion.by'.case.base ordering a) in |- *.
     apply \delta-reduction (_ \in _), List_container, Contains to |- *.
     apply \beta-reduction to |- *.
@@ -6077,7 +6077,7 @@ Lemma membership
       b = a \Disjunction b \in l -> b \in insert.by' ordering a l.
 Proof.
   intros A ordering a b l.
-  match l with | | c l' by IH end per List.induction.
+  match l with | | c l' by IH end by List.induction.
   - leibniz (insertion.by'.case.base ordering a) in |- *.
     apply \delta-reduction (_ \in _), List_container, Contains to |- *.
     apply \beta-reduction to |- *.
@@ -6120,7 +6120,7 @@ Lemma length
       \cardinality (insert.by' ordering a l) = (\increment \cardinality l).
 Proof.
   intros A ordering a l.
-  match l with | | b l' by IH end per List.induction; try? [quod idem est].
+  match l with | | b l' by IH end by List.induction; try? [quod idem est].
   leibniz (insertion.by'.case.recurrence &ordering &a &b &l') in |- *.
   match (ordering a b) with | | end.
   - leibniz (length.case.recurrence &a (&b :: &l')) in |- *.
@@ -6139,7 +6139,7 @@ Lemma count
       count p (insert.by' ordering a l) = count p (a :: l).
 Proof.
   intros A ordering p a l.
-  match &l with | | b l' by IH end per List.induction; try? [quod idem est].
+  match &l with | | b l' by IH end by List.induction; try? [quod idem est].
   leibniz (insertion.by'.case.recurrence &ordering &a &b &l') in |- *.
   match (&ordering &a &b) with | | end; try? [quod idem est].
   leibniz
@@ -6224,7 +6224,7 @@ Lemma loop
       = fold.left (\fun (s : \List[A]) (x : A) . x :: s) (merge.by' ordering m1 m2) r.
 Proof.
   intros A ordering m1.
-  match &m1 with | Nil | Cons a (m1' by IH) end per List.induction.
+  match &m1 with | Nil | Cons a (m1' by IH) end by List.induction.
   - intros m2 r.
     quod idem est.
   - intro m2.
@@ -6233,7 +6233,7 @@ Proof.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
-    match &m2 with | Nil | Cons b (m2' by IH2) end per List.induction.
+    match &m2 with | Nil | Cons b (m2' by IH2) end by List.induction.
     + intro r.
       quod idem est.
     + intro r.
@@ -6306,7 +6306,7 @@ Theorem membership
       \Biconditional b \in l1 \Disjunction b \in l2.
 Proof.
   intros A ordering l1.
-  match &l1 with | | a l1' by IH1 end per List.induction.
+  match &l1 with | | a l1' by IH1 end by List.induction.
   - intros l2 b.
     simpl.
     divide et impera.
@@ -6316,7 +6316,7 @@ Proof.
       match &h with | f | h' end; try? [quod est absurdum].
       ipso &h'.
   - intros l2.
-    match &l2 with | | c l2' by IH2 end per List.induction.
+    match &l2 with | | c l2' by IH2 end by List.induction.
     + intros b.
       simpl.
       divide et impera.
@@ -6375,11 +6375,11 @@ Theorem length
       \cardinality (merge.by' ordering l1 l2) = \cardinality l1 \add \cardinality l2.
 Proof.
   intros A ordering l1.
-  match &l1 with | | a l1' by IH1 end per List.induction.
+  match &l1 with | | a l1' by IH1 end by List.induction.
   - intros l2.
     quod idem est.
   - intros l2.
-    match &l2 with | | c l2' by IH2 end per List.induction.
+    match &l2 with | | c l2' by IH2 end by List.induction.
     + leibniz (length.case.base (A := &A)) in |- *.
       match (Nat0.Fast.Law.addition.identity (\cardinality (&a :: &l1'))) with | _ r end.
       leibniz &r in |- *.
@@ -6462,11 +6462,11 @@ Proof.
       in |- *.
     ipso (Nat0.Law.addition.left.commutativity (Nat0.Positive Nat.One) &u &v).
   }
-  match &l1 with | | a l1' by IH1 end per List.induction.
+  match &l1 with | | a l1' by IH1 end by List.induction.
   - intros l2.
     quod idem est.
   - intros l2.
-    match &l2 with | | c l2' by IH2 end per List.induction.
+    match &l2 with | | c l2' by IH2 end by List.induction.
     + match (Nat0.Fast.Law.addition.identity (count &p (&a :: &l1'))) with | _ r end.
       ipso &r.
     + leibniz (merging.by'.case.recurrence &ordering &a &c &l1' &l2') in |- *.
@@ -6505,10 +6505,10 @@ Theorem sortedness
         Sorted ordering l1 -> Sorted ordering l2 -> Sorted ordering (merge.by' ordering l1 l2).
 Proof.
   intros A ordering total transitive l1.
-  match &l1 with | | a l1' by IH1 end per List.induction.
+  match &l1 with | | a l1' by IH1 end by List.induction.
   - ut supra.
   - intros l2.
-    match &l2 with | | c l2' by IH2 end per List.induction.
+    match &l2 with | | c l2' by IH2 end by List.induction.
     + ut supra.
     + intros s1 s2.
       let proof s1' := simpl &s1.
@@ -6645,7 +6645,7 @@ Theorem sortedness
       \forall (l : \List[A]), Sorted ordering (sort.insertion.by' ordering l).
 Proof.
   intros A ordering total transitive l.
-  match l with | | a l' by IH end per List.induction.
+  match l with | | a l' by IH end by List.induction.
   - ipso \verum.
   - leibniz (sorting.insertion.by'.case.recurrence &ordering &a &l') in |- *.
     let proof facto := insertion.by'.sortedness
@@ -6663,7 +6663,7 @@ Lemma membership
       a \in sort.insertion.by' ordering l -> a \in l.
 Proof.
   intros A ordering a l.
-  match l with | | b l' by IH end per List.induction.
+  match l with | | b l' by IH end by List.induction.
   - ut supra.
   - leibniz (sorting.insertion.by'.case.recurrence &ordering &b &l') in |- *.
     intro h.
@@ -6687,7 +6687,7 @@ Lemma membership
       a \in l -> a \in sort.insertion.by' ordering l.
 Proof.
   intros A ordering a l.
-  match l with | | b l' by IH end per List.induction.
+  match l with | | b l' by IH end by List.induction.
   - ut supra.
   - leibniz (sorting.insertion.by'.case.recurrence &ordering &b &l') in |- *.
     intro h.
@@ -6725,7 +6725,7 @@ Theorem length
       \cardinality (sort.insertion.by' ordering l) = \cardinality l.
 Proof.
   intros A ordering l.
-  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   euclid \cardinality (sort.insertion.by' &ordering (&a :: &l'))
     = \cardinality (insert.by' &ordering &a (sort.insertion.by' &ordering &l'))
         per sorting.insertion.by'.case.recurrence &ordering &a &l'
@@ -6741,7 +6741,7 @@ Theorem count
       count p (sort.insertion.by' ordering l) = count p l.
 Proof.
   intros A ordering p l.
-  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   leibniz (sorting.insertion.by'.case.recurrence &ordering &a &l') in |- *.
   leibniz (insertion.by'.count &ordering &p &a (sort.insertion.by' &ordering &l')) in |- *.
   leibniz
@@ -6830,7 +6830,7 @@ Lemma loop
           (sort.merge.push.by' ordering c t) r.
 Proof.
   intros A ordering t.
-  match &t with | Nil | Cons m (t' by IH) end per List.induction.
+  match &t with | Nil | Cons m (t' by IH) end by List.induction.
   - intros c r.
     quod idem est.
   - intros c r.
@@ -6915,7 +6915,7 @@ Lemma membership
       \Biconditional b \in l \Disjunction b \in fold.right (List.merge.by' ordering) [] s.
 Proof.
   intros A ordering s.
-  match &s with | | m s' by IH end per List.induction.
+  match &s with | | m s' by IH end by List.induction.
   - intros l b.
     simpl.
     ipso (merging.by'.membership &ordering &l [] &b).
@@ -6966,7 +6966,7 @@ Lemma length
       = \cardinality l \add \cardinality (fold.right (List.merge.by' ordering) [] s).
 Proof.
   intros A ordering s.
-  match &s with | | m s' by IH end per List.induction.
+  match &s with | | m s' by IH end by List.induction.
   - intros l.
     leibniz (sorting.merge.push.by'.case.base &ordering &l) in |- *.
     leibniz
@@ -7011,7 +7011,7 @@ Lemma count
       = count p l \add count p (fold.right (List.merge.by' ordering) [] s).
 Proof.
   intros A ordering p s.
-  match &s with | | m s' by IH end per List.induction.
+  match &s with | | m s' by IH end by List.induction.
   - intros l.
     leibniz (sorting.merge.push.by'.case.base &ordering &l) in |- *.
     leibniz
@@ -7059,7 +7059,7 @@ Lemma sortedness
           -> All (Sorted ordering) (sort.merge.push.by' ordering l s).
 Proof.
   intros A ordering total transitive s.
-  match &s with | | m s' by IH end per List.induction.
+  match &s with | | m s' by IH end by List.induction.
   - intros l sl all.
     simpl.
     ipso (&sl \conj \verum).
@@ -7103,7 +7103,7 @@ Proof.
         (fold.right
           (\fun (a : &A) (s : \List[\List[&A]]) . sort.merge.push.by' &ordering (a :: []) s) [] &l).
   {
-    match &l with | | a l' by IH end per List.induction.
+    match &l with | | a l' by IH end by List.induction.
     - ipso \verum.
     - leibniz
         (folding1.right.case.recurrence
@@ -7123,7 +7123,7 @@ Proof.
         All (Sorted &ordering) s -> Sorted &ordering (fold.right (List.merge.by' &ordering) [] s).
   {
     intros s.
-    match &s with | | m s' by IH end per List.induction.
+    match &s with | | m s' by IH end by List.induction.
     - intro all.
       ipso \verum.
     - intro all.
@@ -7147,7 +7147,7 @@ Proof.
   intros A ordering a l.
   apply \delta-reduction sort.merge.by' to |- *.
   apply \beta-reduction to |- *.
-  match &l with | | b l' by IH end per List.induction.
+  match &l with | | b l' by IH end by List.induction.
   - simpl.
     ut supra.
   - intro h.
@@ -7186,7 +7186,7 @@ Proof.
   intros A ordering a l.
   apply \delta-reduction sort.merge.by' to |- *.
   apply \beta-reduction to |- *.
-  match &l with | | b l' by IH end per List.induction.
+  match &l with | | b l' by IH end by List.induction.
   - simpl.
     ut supra.
   - intro h.
@@ -7268,7 +7268,7 @@ Proof.
   intros A ordering l.
   apply \delta-reduction sort.merge.by' to |- *.
   apply \beta-reduction to |- *.
-  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   leibniz (sort_recurrence &ordering &a &l') in |- *.
   leibniz (sorting.merge.push.by'.length &ordering
             (fold.right
@@ -7296,7 +7296,7 @@ Theorem count
 Proof.
   intros A ordering p l.
   unfold sort.merge.by' in |- *.
-  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   leibniz (sort_recurrence &ordering &a &l') in |- *.
   leibniz (sorting.merge.push.by'.count &ordering &p
             (fold.right
@@ -7385,7 +7385,7 @@ Lemma loop
       = fold.left (\fun (s : \List[A]) (x : A) . x :: s) (sorted.insert a m) r.
 Proof.
   intros A E R O a m.
-  match &m with | Nil | Cons b (m' by IH) end per List.induction.
+  match &m with | Nil | Cons b (m' by IH) end by List.induction.
   - intro r.
     quod idem est.
   - intro r.
@@ -7443,7 +7443,7 @@ Theorem membership
       b \in sorted.insert a l \Biconditional b = a \Disjunction b \in l.
 Proof.
   intros A E R O a b l.
-  match &l with | Nil | Cons c (l' by IH) end per List.induction.
+  match &l with | Nil | Cons c (l' by IH) end by List.induction.
   - simpl.
     ipso (Biconditional.Law.reflexivity _).
   - leibniz (sorted.insertion.case.recurrence &a &c &l') in |- *.
@@ -7488,7 +7488,7 @@ Theorem sortedness
       Sorted (\precedes) l -> Sorted (\precedes) (sorted.insert a l).
 Proof.
   intros A E R O a l.
-  match &l with | Nil | Cons c (l' by IH) end per List.induction.
+  match &l with | Nil | Cons c (l' by IH) end by List.induction.
   - intro s.
     ipso (\verum \conj \verum).
   - intro s.
@@ -7528,7 +7528,7 @@ Theorem growth
       \neg (a \in l) -> \cardinality (sorted.insert a l) = (\increment \cardinality l).
 Proof.
   intros A E R O a l.
-  match &l with | Nil | Cons c (l' by IH) end per List.induction.
+  match &l with | Nil | Cons c (l' by IH) end by List.induction.
   - intro n.
     quod idem est.
   - intro n.
@@ -7567,7 +7567,7 @@ Theorem invariance
       Sorted (\precedes) l -> a \in l -> \cardinality (sorted.insert a l) = \cardinality l.
 Proof.
   intros A E R O a l.
-  match &l with | Nil | Cons c (l' by IH) end per List.induction.
+  match &l with | Nil | Cons c (l' by IH) end by List.induction.
   - intros s h.
     ex &h quodlibet.
   - intros s h.
@@ -7625,7 +7625,7 @@ Lemma loop
       = fold.left (\fun (s : \List[A]) (x : A) . x :: s) (sorted.remove a m) r.
 Proof.
   intros A E R O a m.
-  match &m with | Nil | Cons b (m' by IH) end per List.induction.
+  match &m with | Nil | Cons b (m' by IH) end by List.induction.
   - intro r.
     quod idem est.
   - intro r.
@@ -7684,7 +7684,7 @@ Theorem membership
         -> (b \in sorted.remove a l \Biconditional b \in l \Conjunction (\neg (b = a))).
 Proof.
   intros A E R O a b l.
-  match &l with | Nil | Cons c (l' by IH) end per List.induction.
+  match &l with | Nil | Cons c (l' by IH) end by List.induction.
   - intro s.
     simpl.
     divide et impera.
@@ -7777,7 +7777,7 @@ Theorem sortedness
       Sorted (\precedes) l -> Sorted (\precedes) (sorted.remove a l).
 Proof.
   intros A E R O a l.
-  match &l with | Nil | Cons c (l' by IH) end per List.induction.
+  match &l with | Nil | Cons c (l' by IH) end by List.induction.
   - ut supra.
   - intro s.
     let proof s0 := simpl &s.
@@ -7807,7 +7807,7 @@ Theorem shrinkage
         -> (\increment \cardinality (sorted.remove a l)) = \cardinality l.
 Proof.
   intros A E R O a l.
-  match &l with | Nil | Cons c (l' by IH) end per List.induction.
+  match &l with | Nil | Cons c (l' by IH) end by List.induction.
   - intros s h.
     ex &h quodlibet.
   - intros s h.
@@ -7845,7 +7845,7 @@ Theorem invariance
       \neg (a \in l) -> \cardinality (sorted.remove a l) = \cardinality l.
 Proof.
   intros A E R O a l.
-  match &l with | Nil | Cons c (l' by IH) end per List.induction.
+  match &l with | Nil | Cons c (l' by IH) end by List.induction.
   - intro n.
     quod idem est.
   - intro n.
@@ -7910,7 +7910,7 @@ Lemma loop
       = fold.left (\fun (s : \List[A]) (x : A) . x :: s) (sorted.union l m) r.
 Proof.
   intros A E R O l.
-  match &l with | Nil | Cons a (l' by IH) end per List.induction.
+  match &l with | Nil | Cons a (l' by IH) end by List.induction.
   - intros m r.
     quod idem est.
   - intro m.
@@ -7919,7 +7919,7 @@ Proof.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
-    match &m with | Nil | Cons b (m' by IH2) end per List.induction.
+    match &m with | Nil | Cons b (m' by IH2) end by List.induction.
     + intro r.
       quod idem est.
     + intro r.
@@ -8001,7 +8001,7 @@ Theorem membership
       b \in sorted.union l m \Biconditional b \in l \Disjunction b \in m.
 Proof.
   intros A E R O l.
-  match &l with | Nil | Cons a (l' by IH1) end per List.induction.
+  match &l with | Nil | Cons a (l' by IH1) end by List.induction.
   - intros m b.
     simpl.
     divide et impera.
@@ -8011,7 +8011,7 @@ Proof.
       match &h with | f | h' end; try? [quod est absurdum].
       ipso &h'.
   - intro m.
-    match &m with | Nil | Cons c (m' by IH2) end per List.induction.
+    match &m with | Nil | Cons c (m' by IH2) end by List.induction.
     + intro b.
       simpl.
       divide et impera.
@@ -8094,10 +8094,10 @@ Theorem sortedness
       Sorted (\precedes) l -> Sorted (\precedes) m -> Sorted (\precedes) (sorted.union l m).
 Proof.
   intros A E R O l.
-  match &l with | Nil | Cons a (l' by IH1) end per List.induction.
+  match &l with | Nil | Cons a (l' by IH1) end by List.induction.
   - ut supra.
   - intro m.
-    match &m with | Nil | Cons c (m' by IH2) end per List.induction.
+    match &m with | Nil | Cons c (m' by IH2) end by List.induction.
     + ut supra.
     + intros s1 s2.
       let proof s1' := simpl &s1.
@@ -8185,7 +8185,7 @@ Lemma loop
       = fold.left (\fun (s : \List[A]) (x : A) . x :: s) (sorted.intersection l m) r.
 Proof.
   intros A E R O l.
-  match &l with | Nil | Cons a (l' by IH) end per List.induction.
+  match &l with | Nil | Cons a (l' by IH) end by List.induction.
   - intros m r.
     quod idem est.
   - intro m.
@@ -8194,7 +8194,7 @@ Proof.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
-    match &m with | Nil | Cons b (m' by IH2) end per List.induction.
+    match &m with | Nil | Cons b (m' by IH2) end by List.induction.
     + intro r.
       quod idem est.
     + intro r.
@@ -8273,7 +8273,7 @@ Theorem membership
       -> (b \in sorted.intersection l m \Biconditional b \in l \Conjunction b \in m).
 Proof.
   intros A E R O l.
-  match &l with | Nil | Cons a (l' by IH1) end per List.induction.
+  match &l with | Nil | Cons a (l' by IH1) end by List.induction.
   - intros m b s1 s2.
     simpl.
     divide et impera.
@@ -8282,7 +8282,7 @@ Proof.
       match &h with | f _ end.
       ex &f quodlibet.
   - intro m.
-    match &m with | Nil | Cons c (m' by IH2) end per List.induction.
+    match &m with | Nil | Cons c (m' by IH2) end by List.induction.
     + intros b s1 s2.
       simpl.
       divide et impera.
@@ -8379,11 +8379,11 @@ Theorem sortedness
       -> Sorted (\precedes) (sorted.intersection l m).
 Proof.
   intros A E R O l.
-  match &l with | Nil | Cons a (l' by IH1) end per List.induction.
+  match &l with | Nil | Cons a (l' by IH1) end by List.induction.
   - intros m s1 s2.
     ipso \verum.
   - intro m.
-    match &m with | Nil | Cons c (m' by IH2) end per List.induction.
+    match &m with | Nil | Cons c (m' by IH2) end by List.induction.
     + intros s1 s2.
       ipso \verum.
     + intros s1 s2.
@@ -8437,7 +8437,7 @@ Lemma loop
       = fold.left (\fun (s : \List[A]) (x : A) . x :: s) (sorted.difference l m) r.
 Proof.
   intros A E R O l.
-  match &l with | Nil | Cons a (l' by IH) end per List.induction.
+  match &l with | Nil | Cons a (l' by IH) end by List.induction.
   - intros m r.
     quod idem est.
   - intro m.
@@ -8446,7 +8446,7 @@ Proof.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
-    match &m with | Nil | Cons b (m' by IH2) end per List.induction.
+    match &m with | Nil | Cons b (m' by IH2) end by List.induction.
     + intro r.
       quod idem est.
     + intro r.
@@ -8525,7 +8525,7 @@ Theorem membership
       -> (b \in sorted.difference l m \Biconditional b \in l \Conjunction (\neg (b \in m))).
 Proof.
   intros A E R O l.
-  match &l with | Nil | Cons a (l' by IH1) end per List.induction.
+  match &l with | Nil | Cons a (l' by IH1) end by List.induction.
   - intros m b s1 s2.
     simpl.
     divide et impera.
@@ -8534,7 +8534,7 @@ Proof.
       match &h with | f _ end.
       ex &f quodlibet.
   - intro m.
-    match &m with | Nil | Cons c (m' by IH2) end per List.induction.
+    match &m with | Nil | Cons c (m' by IH2) end by List.induction.
     + intros b s1 s2.
       lemma absent : \neg (&b \in ([] : \List[&A])).
       {
@@ -8667,11 +8667,11 @@ Theorem sortedness
       -> Sorted (\precedes) (sorted.difference l m).
 Proof.
   intros A E R O l.
-  match &l with | Nil | Cons a (l' by IH1) end per List.induction.
+  match &l with | Nil | Cons a (l' by IH1) end by List.induction.
   - intros m s1 s2.
     ipso \verum.
   - intro m.
-    match &m with | Nil | Cons c (m' by IH2) end per List.induction.
+    match &m with | Nil | Cons c (m' by IH2) end by List.induction.
     + ut supra.
     + intros s1 s2.
       let proof s1' := simpl &s1.
@@ -8725,7 +8725,7 @@ Lemma head
 Proof.
   intros A E b t.
   extro &b.
-  match &t with | | c t' by IH end per List.induction.
+  match &t with | | c t' by IH end by List.induction.
   - intro b.
     exists [].
     quod idem est.
@@ -8783,7 +8783,7 @@ Theorem membership
       b \in sorted.deduplicate l \Biconditional b \in l.
 Proof.
   intros A E b l.
-  match &l with | Nil | Cons a (l' by IH) end per List.induction.
+  match &l with | Nil | Cons a (l' by IH) end by List.induction.
   - ipso (Biconditional.Law.reflexivity _).
   - match &l' with | Nil | Cons c k end.
     + ipso (Biconditional.Law.reflexivity _).
@@ -8820,7 +8820,7 @@ Theorem sortedness
       Sorted (\precedes_or_equal_to) l -> Sorted (\precedes) (sorted.deduplicate l).
 Proof.
   intros A E R O l.
-  match &l with | Nil | Cons a (l' by IH) end per List.induction.
+  match &l with | Nil | Cons a (l' by IH) end by List.induction.
   - ut supra.
   - match &l' with | Nil | Cons c k end.
     + intro s.
@@ -8895,7 +8895,7 @@ Theorem respect
       R b c -> test.any (\fun (x : A) . b == x) l = test.any (\fun (x : A) . c == x) l.
 Proof.
   intros A R D b c l r.
-  match &l with | Nil | Cons a (l' by IH) end per List.induction.
+  match &l with | Nil | Cons a (l' by IH) end by List.induction.
   - quod idem est.
   - lemma step
       : \forall (d : &A),
@@ -8988,7 +8988,7 @@ Theorem distinctness
       test.distinct l = true -> test.distinct (filter p l) = true.
 Proof.
   intros A R D p l.
-  match &l with | Nil | Cons a (l' by IH) end per List.induction.
+  match &l with | Nil | Cons a (l' by IH) end by List.induction.
   - intro d.
     ipso &d.
   - intro d.
@@ -9050,7 +9050,7 @@ Theorem membership
       \Biconditional test.any (\fun (x : A) . b == x) l = true \Conjunction p b = true.
 Proof.
   intros A R D p b l respectful.
-  match &l with | Nil | Cons a (l' by IH) end per List.induction.
+  match &l with | Nil | Cons a (l' by IH) end by List.induction.
   - divide et impera.
     + quod est absurdum.
     + intro h.
@@ -9135,7 +9135,7 @@ Lemma walk
         ++ r.
 Proof.
   intros l.
-  match &l with | | u l' by IH end per List.induction.
+  match &l with | | u l' by IH end by List.induction.
   - intros n r.
     quod idem est.
   - intros n r.
@@ -9192,7 +9192,7 @@ Proof.
         = \cardinality l.
   {
     intros l.
-    match &l with | | u l' by IH end per List.induction.
+    match &l with | | u l' by IH end by List.induction.
     - intros n.
       quod idem est.
     - intros n.
@@ -9260,7 +9260,7 @@ Proof.
         \Biconditional n <= j \Conjunction j < n \add \cardinality l.
   {
     intros l.
-    match &l with | | u l' by IH end per List.induction.
+    match &l with | | u l' by IH end by List.induction.
     - intros n j.
       simpl.
       divide et impera.
@@ -9430,7 +9430,7 @@ Proof.
         = \cardinality l \mul ((n \add n) \add \cardinality l).
   {
     intros l.
-    match &l with | | u l' by IH end per List.induction.
+    match &l with | | u l' by IH end by List.induction.
     - intros n.
       quod idem est.
     - intros n.
@@ -9645,7 +9645,7 @@ Theorem reflection
       precedes l m = true \Biconditional Precedes R l m.
 Proof.
   intros A E R O l.
-  match &l with | Nil | Cons a (l' by IH) end per List.induction.
+  match &l with | Nil | Cons a (l' by IH) end by List.induction.
   - intro m.
     match &m with | Nil | Cons b m' end.
     + simpl.
@@ -9709,7 +9709,7 @@ Theorem irreflexivity
       \neg (Precedes R l l).
 Proof.
   intros A E R O l.
-  match &l with | Nil | Cons a (l' by IH) end per List.induction.
+  match &l with | Nil | Cons a (l' by IH) end by List.induction.
   - intro h.
     simpl &h.
     ex &h quodlibet.
@@ -9728,7 +9728,7 @@ Theorem transitivity
       Precedes R l m -> Precedes R m n -> Precedes R l n.
 Proof.
   intros A E R O l.
-  match &l with | Nil | Cons a (l' by IH) end per List.induction.
+  match &l with | Nil | Cons a (l' by IH) end by List.induction.
   - intros m n h1 h2.
     match &m with | Nil | Cons b m' end;
       match &n with | Nil | Cons c n' end;
@@ -9760,7 +9760,7 @@ Theorem trichotomy
       Precedes R l m \Disjunction l = m \Disjunction Precedes R m l.
 Proof.
   intros A E R O l.
-  match &l with | Nil | Cons a (l' by IH) end per List.induction.
+  match &l with | Nil | Cons a (l' by IH) end by List.induction.
   - intro m.
     match &m with | Nil | Cons b m' end.
     + ipso (_ \disj ((refl (@List.Nil &A)) \disj _)).
@@ -9855,7 +9855,7 @@ Theorem bound
         maximum.by' ordering l = Some m -> All (\fun (a : A) . ordering a m = true) l.
 Proof.
   intros A ordering total transitive l.
-  match l with | | a l' by IH end per List.induction.
+  match l with | | a l' by IH end by List.induction.
   - quod est absurdum.
   - intros m e.
     leibniz (maximum.by'.case.recurrence ordering a l') in e.
@@ -9894,7 +9894,7 @@ Theorem membership
       maximum.by' ordering l = Some m -> m \in l.
 Proof.
   intros A ordering l.
-  match l with | | a l' by IH end per List.induction.
+  match l with | | a l' by IH end by List.induction.
   - quod est absurdum.
   - intros m e.
     leibniz (maximum.by'.case.recurrence ordering a l') in e.
@@ -10013,7 +10013,7 @@ Theorem bound
         minimum.by' ordering l = Some m -> All (\fun (a : A) . ordering m a = true) l.
 Proof.
   intros A ordering total transitive l.
-  match l with | | a l' by IH end per List.induction.
+  match l with | | a l' by IH end by List.induction.
   - quod est absurdum.
   - intros m e.
     leibniz (minimum.by'.case.recurrence ordering a l') in e.
@@ -10051,7 +10051,7 @@ Theorem membership
       minimum.by' ordering l = Some m -> m \in l.
 Proof.
   intros A ordering l.
-  match l with | | a l' by IH end per List.induction.
+  match l with | | a l' by IH end by List.induction.
   - quod est absurdum.
   - intros m e.
     leibniz (minimum.by'.case.recurrence ordering a l') in e.
@@ -10211,7 +10211,7 @@ Theorem identity
   : \forall {A : \Universe} (l : \List[A]), convert.from.iterator (I := iterator) l = l.
 Proof.
   intros A l.
-  match &l with | | a l' by IH end per List.induction.
+  match &l with | | a l' by IH end by List.induction.
   - ipso (conversion.iterator.exhaustion (I := iterator) [] (Identity.reflexivity None)).
   - leibniz (conversion.iterator.recurrence (I := iterator) (&a :: &l') &a &l'
               (Identity.reflexivity (Some (&a \product &l')))) in |- *.
@@ -10282,7 +10282,7 @@ Proof.
         = Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator x)).
   {
     intros n.
-    match &n with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end per Nat.Fast.induction.
+    match &n with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end by Nat.Fast.induction.
     - intros y x y' x' e.
       simpl &e.
       match (Iterator.next &x) with | | p end |- en.
@@ -10370,7 +10370,7 @@ Proof.
         Iterator.fold.with'.fuel n &f y x = ((Iterator.fold &f y x) \product None).
   {
     intros n.
-    match &n with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end per Nat.Fast.induction.
+    match &n with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end by Nat.Fast.induction.
     - intros y x hx.
       simpl.
       match (Iterator.next &x) with | | p end |- en.
@@ -10475,7 +10475,7 @@ Theorem reflection
       \forall (m : \List[A]), equal_to tester l m = true \Biconditional l = m.
 Proof.
   intros A tester l.
-  match &l with | | a l' by IH end per List.induction.
+  match &l with | | a l' by IH end by List.induction.
   - intros all m.
     match &m with | | b m' end.
     + apply \delta-reduction equal_to to |- *.
@@ -10576,7 +10576,7 @@ Theorem folding
       fold.left (\fun (acc : A) (x : X) . plus acc (g x)) a l = plus a (fold.map plus zero g l).
 Proof.
   intros X A plus zero M g l.
-  match &l with | | x l' by IH end per List.induction.
+  match &l with | | x l' by IH end by List.induction.
   - intro a.
     simpl.
     match (Monoid.identity &a) with | _ r end.
@@ -10597,7 +10597,7 @@ Theorem vanishing
       fold.map plus zero (\fun (_ : X) . zero) l = zero.
 Proof.
   intros X A plus zero M l.
-  match &l with | | x l' by IH end per List.induction; try? [quod idem est].
+  match &l with | | x l' by IH end by List.induction; try? [quod idem est].
   leibniz (folding2.map.case.recurrence &plus &zero (\fun (_ : &X) . &zero) &x &l') in |- *.
   leibniz &IH in |- *.
   match (Monoid.identity &zero) with | z _ end.
@@ -10612,7 +10612,7 @@ Theorem concatenation
       = plus (fold.map plus zero g l1) (fold.map plus zero g l2).
 Proof.
   intros X A plus zero M g l1 l2.
-  match &l1 with | | x l' by IH end per List.induction.
+  match &l1 with | | x l' by IH end by List.induction.
   - match (Monoid.identity (fold.map &plus &zero &g &l2)) with | z _ end.
     ipso &z.
   - leibniz
@@ -10636,7 +10636,7 @@ Theorem additivity
       = plus (fold.map plus zero g1 l) (fold.map plus zero g2 l).
 Proof.
   intros X A plus zero M g1 g2 l.
-  match &l with | | x l' by IH end per List.induction.
+  match &l with | | x l' by IH end by List.induction.
   - match (Monoid.identity &zero) with | z _ end.
     ipso &z.
   - leibniz
@@ -10661,7 +10661,7 @@ Theorem left
       fold.map plus zero (\fun (x : X) . times c (g x)) l = times c (fold.map plus zero g l).
 Proof.
   intros X A plus zero times one S c g l.
-  match &l with | | x l' by IH end per List.induction.
+  match &l with | | x l' by IH end by List.induction.
   - match (Annihilative.annihilativity &c) with | _ r end.
     ipso &r.
   - leibniz
@@ -10681,7 +10681,7 @@ Theorem right
       fold.map plus zero (\fun (x : X) . times (g x) c) l = times (fold.map plus zero g l) c.
 Proof.
   intros X A plus zero times one S c g l.
-  match &l with | | x l' by IH end per List.induction.
+  match &l with | | x l' by IH end by List.induction.
   - match (Annihilative.annihilativity &c) with | a _ end.
     ipso &a.
   - leibniz
@@ -10703,7 +10703,7 @@ Theorem extensionality
       fold.map plus zero g1 l = fold.map plus zero g2 l.
 Proof.
   intros X A plus zero g1 g2 l.
-  match &l with | | x l' by IH end per List.induction.
+  match &l with | | x l' by IH end by List.induction.
   - intro h.
     quod idem est.
   - intro h.
@@ -10741,7 +10741,7 @@ Theorem interchange
       = fold.map plus zero (\fun (y : Y) . fold.map plus zero (\fun (x : X) . f x y) l1) l2.
 Proof.
   intros X Y A plus zero M f l1 l2.
-  match &l1 with | | x l' by IH end per List.induction.
+  match &l1 with | | x l' by IH end by List.induction.
   - ipso (folding2.map.vanishing &l2).
   - lemma inner
       : fold.map &plus &zero
@@ -10775,7 +10775,7 @@ Theorem homomorphism
 Proof.
   intros X A B plus zero plus' zero' f g l h.
   match &h with | hp hz end.
-  match &l with | | x l' by IH end per List.induction.
+  match &l with | | x l' by IH end by List.induction.
   - ipso &hz.
   - leibniz
       -> (folding2.map.case.recurrence &plus &zero &g &x &l'),
@@ -10800,7 +10800,7 @@ Proof.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
-  match &l with | | x l' by IH end per List.induction; try? [quod idem est].
+  match &l with | | x l' by IH end by List.induction; try? [quod idem est].
   leibniz
     -> (mapping.case.recurrence &phi &x &l'),
     -> (folding2.map.case.recurrence &plus &zero &g (&phi &x) (map &phi &l')),
@@ -10848,7 +10848,7 @@ Theorem selection
       fold.map plus zero (\fun (x : X) . Support.iverson zero (g x) (t x)) l = g y.
 Proof.
   intros X K E R O A plus zero M key u t g l y ht.
-  match &l with | | x l' by IH end per List.induction.
+  match &l with | | x l' by IH end by List.induction.
   - quod est absurdum.
   - intros s c e.
     simpl &s.

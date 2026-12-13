@@ -2052,7 +2052,7 @@ Lemma loop
             \map (list.from.bytes (y :: z :: w :: l))).
 Proof.
   intro l.
-  match &l with | Nil | Cons b (l' by IH) end per List.induction.
+  match &l with | Nil | Cons b (l' by IH) end by List.induction.
   - divide et impera.
     + intro r.
       quod idem est.
@@ -2369,7 +2369,7 @@ Proof.
         = Some cs.
   {
     intros cs.
-    match &cs with | Nil | Cons c (cs' by IH) end per List.induction.
+    match &cs with | Nil | Cons c (cs' by IH) end by List.induction.
     - quod idem est.
     - lemma unfolding
         : List.fold.right
@@ -2455,7 +2455,7 @@ Lemma loop
           \map (list.into.ascii l).
 Proof.
   intro l.
-  match &l with | Nil | Cons c (l' by IH) end per List.induction; intro r.
+  match &l with | Nil | Cons c (l' by IH) end by List.induction; intro r.
   - quod idem est.
   - apply \delta-reduction list.into.ascii to |- *.
     apply \beta-reduction to |- *.
@@ -2514,7 +2514,7 @@ Proof.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
-    match &cs with | Nil | Cons a (cs' by IH) end per List.induction.
+    match &cs with | Nil | Cons a (cs' by IH) end by List.induction.
     - quod idem est.
     - leibniz
         -> (List.Law.mapping.case.recurrence Utf8.convert.from.ascii &a &cs'),
@@ -2552,7 +2552,7 @@ Proof.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
-    match &cs with | Nil | Cons c (cs' by IH) end per List.induction.
+    match &cs with | Nil | Cons c (cs' by IH) end by List.induction.
     - intros bs k.
       leibniz conversion.ascii.string.case.base in &k.
       let proof e := Option.Law.some.injectivity &k.
@@ -2650,7 +2650,7 @@ Proof.
   match &d with
   | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
-  end per Literal.DEC.Unsigned.induction;
+  end by Literal.DEC.Unsigned.induction;
     intro r;
     apply \delta-reduction convert.from.dec, convert.into.list to |- *;
     apply \beta-reduction to |- *;
@@ -2835,7 +2835,7 @@ Proof.
   match &d with
   | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
-  end per Literal.DEC.Unsigned.induction.
+  end by Literal.DEC.Unsigned.induction.
   - quod idem est.
   - leibniz (conversion.dec.case.recurrence.zero &d') in |- *.
     ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Zero, &IH)).

@@ -458,7 +458,7 @@ Lemma fold_absence
       = Map.Avl.find u acc.
 Proof.
   intros A E R O V W f u l.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - intros acc elsewhere absent.
     quod idem est.
   - intros acc elsewhere absent.
@@ -500,7 +500,7 @@ Lemma fold_presence
       = Map.Avl.find u (f acc u v).
 Proof.
   intros A E R O V W f u v l.
-  match &l with | | q l' by IH end per List.induction.
+  match &l with | | q l' by IH end by List.induction.
   - quod est absurdum.
   - intros acc elsewhere here s c.
     simpl &s.
@@ -1453,7 +1453,7 @@ Lemma generality
       = count u x \add List.count (\fun (b : A) . (b == u)) l.
 Proof.
   intros A E R O u l.
-  match &l with | | a l' by IH end per List.induction.
+  match &l with | | a l' by IH end by List.induction.
   - intro x.
     unfold List.fold.left, List.count in |- *.
     match (Nat0.Fast.Law.addition.identity (count &u &x)) with | _ r end.
@@ -1537,7 +1537,7 @@ Proof.
   let proof ps := &ps.
   extro &ps.
   intro ps.
-  match &ps with | | q ps' by IH end per List.induction.
+  match &ps with | | q ps' by IH end by List.induction.
   - quod idem est.
   - match &q with | introduction k n end.
     let proof b

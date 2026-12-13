@@ -31,7 +31,7 @@ Arguments introduction {A} {E} {R} {O} inferior superior.
 #[export]
 Abbreviation Interval := T.
 
-(* The eliminator that [match ... per] takes, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* Interval.induction *)
 Definition induction
   : \forall (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R)

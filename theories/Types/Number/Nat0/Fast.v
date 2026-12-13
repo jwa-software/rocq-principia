@@ -1400,7 +1400,7 @@ Proof.
           \mul Nat0.Positive (two \pow Nat.Fast.convert.into.nat p))%n0.
   {
     intro p.
-    match p with | | p' by IH | p' by IH end per Nat.Fast.induction.
+    match p with | | p' by IH | p' by IH end by Nat.Fast.induction.
     -
       intro m.
       simpl.
@@ -1494,7 +1494,7 @@ Proof.
         = (convert.into.nat0 m \div (two \pow Nat.Fast.convert.into.nat p))%n0.
   {
     intro p.
-    match p with | | p' by IH | p' by IH end per Nat.Fast.induction.
+    match p with | | p' by IH | p' by IH end by Nat.Fast.induction.
     -
       intro m.
       simpl.
@@ -1790,7 +1790,7 @@ Proof.
       -> &remainder
       in |- *.
     rm quotient remainder.
-    match p with | | p' by IH | p' by IH end per Nat.Fast.induction.
+    match p with | | p' by IH | p' by IH end by Nat.Fast.induction.
     +
       lemma unfolding : divide.euclidean.nat.fast Nat.Fast.Unity &d
         = divide.euclidean.step true (0 \product 0) &d.
@@ -2127,7 +2127,7 @@ Proof.
         leibniz (symm &m) in &rec.
         ipso &rec.
   }
-  match fuel with | | f by IH | f by IH end per Nat.Fast.induction.
+  match fuel with | | f by IH | f by IH end by Nat.Fast.induction.
   -
     intros a b h.
     match b with | | q end.
@@ -2305,7 +2305,7 @@ Proof.
     ipso (conversion.appending &b &n).
   }
   intro m.
-  match &m with | | b m' by IH end per Nat0.Fast.induction.
+  match &m with | | b m' by IH end by Nat0.Fast.induction.
   -
     intro n.
     euclid convert.into.nat0 (&f 0 &n)
@@ -2315,7 +2315,7 @@ Proof.
           per conversion.zero.
   -
     intro n.
-    match &n with | | c n' by _ end per Nat0.Fast.induction.
+    match &n with | | c n' by _ end by Nat0.Fast.induction.
     +
       euclid convert.into.nat0 (&f (append.bit &b &m') 0)
         = Nat0.combine.bitwise.rest &keep (convert.into.nat0 (append.bit &b &m'))
@@ -2820,7 +2820,7 @@ Proof.
               \Conjunction Nat0.Divides d (convert.into.nat0 &n).
   {
     intro w.
-    match &w with | | w' by IH | w' by IH end per Nat.Fast.induction.
+    match &w with | | w' by IH | w' by IH end by Nat.Fast.induction.
     -
       ipso &single.
     -
@@ -3889,7 +3889,7 @@ Proof.
                         -> q \mul q \add rho = (+ (c :: 1)%nat_fast) \Conjunction rho <= q \add q).
   {
     intro c.
-    match &c with | | c' by IH | c' by IH end per Nat.Fast.induction.
+    match &c with | | c' by IH | c' by IH end by Nat.Fast.induction.
     - divide et impera.
       + intros q rho e.
         let proof e
@@ -4540,7 +4540,7 @@ Proof.
   match &d with
   | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
-  end per Literal.DEC.Unsigned.induction.
+  end by Literal.DEC.Unsigned.induction.
   - intro a.
     quod idem est.
   - intro a.
@@ -4714,7 +4714,7 @@ Theorem section : \forall (n : Fast), convert.from.dec 0 (convert.into.dec n) = 
 Proof.
   intro n.
   match &n with | | p end; try? [quod idem est].
-  match &p with | | p' by IH | p' by IH end per Nat.Fast.induction.
+  match &p with | | p' by IH | p' by IH end by Nat.Fast.induction.
   - quod idem est.
   - simpl &IH |- *.
     let proof twice := dec.doubling false (Nat.Fast.convert.into.dec &p') 0.

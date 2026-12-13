@@ -1087,7 +1087,7 @@ Proof.
   lemma positive : forall (p : Nat), Accessible &R (Nat0.Positive p).
   {
     intros p.
-    match &p with | One | Successor (m by IH) end per Nat.induction.
+    match &p with | One | Successor (m by IH) end by Nat.induction.
     - lemma below : forall (y : Nat0), &R y (Nat0.Positive Nat.One) -> Accessible &R y.
       {
         intros y r.

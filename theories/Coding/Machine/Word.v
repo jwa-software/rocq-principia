@@ -905,7 +905,7 @@ Proof.
           = Nat0.Fast.shift.left (into b) (Nat0.Fast.Positive n) \modulo W.modulus).
   {
     intro n.
-    match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end per Nat.Fast.induction.
+    match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end by Nat.Fast.induction.
     - ipso &once.
     - intros b.
       lemma unfolding
@@ -1123,7 +1123,7 @@ Proof.
         = Nat0.Fast.shift.right (into b) (Nat0.Fast.Positive n).
   {
     intro n.
-    match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end per Nat.Fast.induction.
+    match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end by Nat.Fast.induction.
     - ipso &once.
     - intros b.
       lemma unfolding
@@ -1206,7 +1206,7 @@ Proof.
         Nat0.Fast.shift.right 0%nat0_fast (Nat0.Fast.Positive j) = 0%nat0_fast.
   {
     intro j.
-    match j with | Unity | AppendZero (j' by IH) | AppendOne (j' by IH) end per Nat.Fast.induction.
+    match j with | Unity | AppendZero (j' by IH) | AppendOne (j' by IH) end by Nat.Fast.induction.
     - quod idem est.
     - lemma twice
         : Nat0.Fast.shift.right 0%nat0_fast (Nat0.Fast.Positive (Nat.Fast.AppendZero &j'))
@@ -1876,7 +1876,7 @@ Proof.
     : \forall (n : \Nat.Fast) (y : W.T), rotate.right.nat.fast (rotate.left.nat.fast y n) n = y.
   {
     intro n.
-    match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end per Nat.Fast.induction.
+    match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end by Nat.Fast.induction.
     - ipso &placed.
     - intros y.
       simpl.
@@ -1943,7 +1943,7 @@ Proof.
     : \forall (n : \Nat.Fast) (y : W.T), rotate.left.nat.fast (rotate.right.nat.fast y n) n = y.
   {
     intro n.
-    match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end per Nat.Fast.induction.
+    match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end by Nat.Fast.induction.
     - ipso &placed.
     - intros y.
       simpl.

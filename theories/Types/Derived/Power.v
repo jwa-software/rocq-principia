@@ -93,7 +93,7 @@ Theorem identity
       nat op k e = e.
 Proof.
   intros A op e M k.
-  match k with | | k' by IH end per Nat.induction.
+  match k with | | k' by IH end by Nat.induction.
   - quod idem est.
   - simpl.
     leibniz &IH in |- *.
@@ -109,7 +109,7 @@ Theorem addition
       op (nat op a x) (nat op b x) = nat op (a \add b) x.
 Proof.
   intros A op Sg x a b.
-  match a with | | a' by IH end per Nat.induction.
+  match a with | | a' by IH end by Nat.induction.
   - quod idem est.
   - simpl.
     leibniz
@@ -125,7 +125,7 @@ Theorem multiplication
       nat op b (nat op a x) = nat op (a \mul b) x.
 Proof.
   intros A op Sg x a b.
-  match b with | | b' by IH end per Nat.induction.
+  match b with | | b' by IH end by Nat.induction.
   - leibniz (Nat.Law.multiplication.commutativity &a Nat.One) in |- *.
     quod idem est.
   - leibniz (Nat.Law.multiplication.commutativity &a (Nat.Successor &b')) in |- *.
@@ -151,7 +151,7 @@ Theorem distributivity
       nat op a (op x y) = op (nat op a x) (nat op a y).
 Proof.
   intros A op Sg C x y a.
-  match a with | | a' by IH end per Nat.induction.
+  match a with | | a' by IH end by Nat.induction.
   - quod idem est.
   - simpl.
     leibniz &IH in |- *.
@@ -164,7 +164,7 @@ Theorem idempotence
       nat op a x = x.
 Proof.
   intros A op I x a.
-  match a with | | a' by IH end per Nat.induction.
+  match a with | | a' by IH end by Nat.induction.
   - quod idem est.
   - simpl.
     leibniz &IH in |- *.
@@ -177,7 +177,7 @@ Theorem replication
       nat op a x = List.fold.right op e (List.replicate.nat a x).
 Proof.
   intros A op e M x a.
-  match a with | | a' by IH end per Nat.induction.
+  match a with | | a' by IH end by Nat.induction.
   - apply \delta-reduction nat to |- *.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
@@ -198,7 +198,7 @@ Theorem specialization
   : \forall (m : \Nat) (k : \Nat), nat (\mul) k m = (m \pow k).
 Proof.
   intros m k.
-  match k with | | k' by IH end per Nat.induction.
+  match k with | | k' by IH end by Nat.induction.
   - quod idem est.
   - simpl.
     leibniz &IH in |- *.
@@ -216,7 +216,7 @@ Theorem conversion
       nat.fast op k x = nat op (Nat.Fast.convert.into.nat k) x.
 Proof.
   intros A op Sg x k.
-  match k with | | k' by IH | k' by IH end per Nat.Fast.induction.
+  match k with | | k' by IH | k' by IH end by Nat.Fast.induction.
   - quod idem est.
   - simpl.
     unfold square in |- *.
@@ -240,7 +240,7 @@ Theorem idempotence
       nat.fast op k x = x.
 Proof.
   intros A op I x k.
-  match k with | | k' by IH | k' by IH end per Nat.Fast.induction.
+  match k with | | k' by IH | k' by IH end by Nat.Fast.induction.
   - quod idem est.
   - simpl.
     unfold square in |- *.
@@ -258,7 +258,7 @@ Theorem specialization
   : \forall (m : \Nat.Fast) (k : \Nat.Fast), nat.fast (\mul) k m = (m \pow k).
 Proof.
   intros m k.
-  match k with | | k' by IH | k' by IH end per Nat.Fast.induction.
+  match k with | | k' by IH | k' by IH end by Nat.Fast.induction.
   - quod idem est.
   - simpl.
     leibniz &IH in |- *.
@@ -403,7 +403,7 @@ Proof.
   - unfold nat0, (_ \pow _) in |- *.
     match m with | | p end.
     + match q with | | q' end; quod idem est.
-    + match q with | | q' by IH end per Nat.induction.
+    + match q with | | q' by IH end by Nat.induction.
       * quod idem est.
       * simpl.
         leibniz &IH in |- *.
@@ -461,13 +461,13 @@ Proof.
   - quod idem est.
   - unfold nat0.fast, (_ \pow _) in |- *.
     match m with | | p end.
-    + match q with | | q' by IH | q' by IH end per Nat.Fast.induction.
+    + match q with | | q' by IH | q' by IH end by Nat.Fast.induction.
       * quod idem est.
       * simpl.
         leibniz &IH in |- *.
         quod idem est.
       * quod idem est.
-    + match q with | | q' by IH | q' by IH end per Nat.Fast.induction.
+    + match q with | | q' by IH | q' by IH end by Nat.Fast.induction.
       * quod idem est.
       * simpl.
         leibniz &IH in |- *.

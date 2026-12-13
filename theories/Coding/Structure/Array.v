@@ -96,7 +96,7 @@ Lemma loop
       = k (set i b x).
 Proof.
   intros m A b x.
-  match &x with | m' E e | m' E c a (x' by IH) end per List.Fixed.induction;
+  match &x with | m' E e | m' E c a (x' by IH) end by List.Fixed.induction;
     intros i n k; try? [quod idem est].
   match &i with | | p end; try? [quod idem est].
   ipso (trans (&IH _ _ _ _), (symm (congru &k, (&IH _ _ _ _)))).
@@ -150,7 +150,7 @@ Proof.
   extro &i.
   apply \delta-reduction get to |- *.
   apply \beta-reduction to |- *.
-  match &x with | m B e | m B c a (x' by IH) end per List.Fixed.induction.
+  match &x with | m B e | m B c a (x' by IH) end by List.Fixed.induction.
   - intros i b.
     quod idem est.
   - intros i b.
@@ -193,7 +193,7 @@ Proof.
     mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
     match (Nat.Fast.convert.into.nat &q) with | | r end; quod idem est.
   }
-  match &x with | m B e | m B c a (x' by IH) end per List.Fixed.induction.
+  match &x with | m B e | m B c a (x' by IH) end by List.Fixed.induction.
   - intros i j b ne.
     quod idem est.
   - intros i j b ne.

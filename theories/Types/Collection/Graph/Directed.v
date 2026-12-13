@@ -1095,7 +1095,7 @@ Proof.
   {
     intro l'.
     unfold (_ \in _), List.List_container in |- *.
-    match &l' with | | p l'' by IH end per List.induction.
+    match &l' with | | p l'' by IH end by List.induction.
     - intro g0.
       simpl.
       divide et impera.
@@ -1167,7 +1167,7 @@ Proof.
               g0 l').
   {
     intro l'.
-    match &l' with | | p l'' by IH end per List.induction.
+    match &l' with | | p l'' by IH end by List.induction.
     - ut supra.
     - intros g0 valid.
       unfold List.fold.left in |- *.
@@ -1268,7 +1268,7 @@ Lemma extension
                         end).
 Proof.
   intros K E R O g r x.
-  match &r with | | v r' by IH end per List.induction.
+  match &r with | | v r' by IH end by List.induction.
   - divide et impera.
     + intro h.
       match &h with | cx _ end.
@@ -1318,7 +1318,7 @@ Theorem reversal
       Walk l g \Biconditional Walk.Reverse (List.reverse l) g.
 Proof.
   intros K E R O g l.
-  match &l with | | x l' by IH end per List.induction.
+  match &l with | | x l' by IH end by List.induction.
   - divide et impera.
     + intro h.
       ipso \verum.

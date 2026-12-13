@@ -41,7 +41,7 @@ Notation "a \coproduct '_'" := (Coproduct.introduction_left a).
 #[global]
 Notation "'_' \coproduct b" := (Coproduct.introduction_right b).
 
-(* The eliminator that [match ... per] takes, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* Coproduct.induction *)
 Definition induction
   : \forall (A : \Universe) (B : \Universe) (P : Coproduct A B -> \Prop),

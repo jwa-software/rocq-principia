@@ -54,7 +54,7 @@ Open Scope principia_nat0_fast_scope.
 #[local]
 Open Scope principia_list_scope.
 
-(* The eliminator that [match ... per] takes, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* Tree.Heap.induction *)
 Definition induction
   : \forall (A : \Universe) (P : Heap A -> \Prop),
@@ -182,7 +182,7 @@ Theorem monotonicity
       (\forall (a : A), P a -> Q a) -> All P h -> All Q h.
 Proof.
   intros A P Q h weaker.
-  match &h with | Leaf | Node (l by IHl) a (r by IHr) k end per Tree.Heap.induction.
+  match &h with | Leaf | Node (l by IHl) a (r by IHr) k end by Tree.Heap.induction.
   - ut supra.
   - intro p.
     let proof p0 := simpl &p.
@@ -213,7 +213,7 @@ Lemma loop
       = k (convert.into.list h ++ acc).
 Proof.
   intros A h.
-  match &h with | Leaf | Node (l by IHl) a (r by IHr) n end per Tree.Heap.induction;
+  match &h with | Leaf | Node (l by IHl) a (r by IHr) n end by Tree.Heap.induction;
     intros acc k; try? [quod idem est].
   lemma text
     : convert.into.list (Node &l &a &r &n)
@@ -609,11 +609,11 @@ Lemma loop
       = k (merge.by' ordering h1 h2).
 Proof.
   intros A ordering h1.
-  match &h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end per Tree.Heap.induction.
+  match &h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end by Tree.Heap.induction.
   - intros h2 k.
     quod idem est.
   - intro h2.
-    match &h2 with | Leaf | Node (l2 by _) a2 (r2 by IH2) k2 end per Tree.Heap.induction;
+    match &h2 with | Leaf | Node (l2 by _) a2 (r2 by IH2) k2 end by Tree.Heap.induction;
       intro k; try? [quod idem est].
     apply \delta-reduction merge.by' to |- *.
     apply \beta-reduction to |- *.
@@ -704,12 +704,12 @@ Theorem quantification
       All P h1 -> All P h2 -> All P (merge.by' ordering h1 h2).
 Proof.
   intros A ordering P h1.
-  match &h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end per Tree.Heap.induction.
+  match &h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end by Tree.Heap.induction.
   - intros h2 p1 p2.
     leibniz (merging.by'.left.identity &ordering &h2) in |- *.
     ipso &p2.
   - intro h2.
-    match &h2 with | Leaf | Node (l2 by _) a2 (r2 by IH2) k2 end per Tree.Heap.induction.
+    match &h2 with | Leaf | Node (l2 by _) a2 (r2 by IH2) k2 end by Tree.Heap.induction.
     + intros p1 p2.
       leibniz (merging.by'.right.identity &ordering (Node &l1 &a1 &r1 &k1)) in |- *.
       ipso &p1.
@@ -744,12 +744,12 @@ Theorem order
           -> Ordered.by' ordering (merge.by' ordering h1 h2).
 Proof.
   intros A ordering total transitive h1.
-  match &h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end per Tree.Heap.induction.
+  match &h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end by Tree.Heap.induction.
   - intros h2 s1 s2.
     leibniz (merging.by'.left.identity &ordering &h2) in |- *.
     ipso &s2.
   - intro h2.
-    match &h2 with | Leaf | Node (l2 by _) a2 (r2 by IH2) k2 end per Tree.Heap.induction.
+    match &h2 with | Leaf | Node (l2 by _) a2 (r2 by IH2) k2 end by Tree.Heap.induction.
     + intros s1 s2.
       leibniz (merging.by'.right.identity &ordering (Node &l1 &a1 &r1 &k1)) in |- *.
       ipso &s1.
@@ -804,12 +804,12 @@ Theorem rank
       Ranked h1 -> Ranked h2 -> Ranked (merge.by' ordering h1 h2).
 Proof.
   intros A ordering h1.
-  match &h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end per Tree.Heap.induction.
+  match &h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end by Tree.Heap.induction.
   - intros h2 g1 g2.
     leibniz (merging.by'.left.identity &ordering &h2) in |- *.
     ipso &g2.
   - intro h2.
-    match &h2 with | Leaf | Node (l2 by _) a2 (r2 by IH2) k2 end per Tree.Heap.induction.
+    match &h2 with | Leaf | Node (l2 by _) a2 (r2 by IH2) k2 end by Tree.Heap.induction.
     + intros g1 g2.
       leibniz (merging.by'.right.identity &ordering (Node &l1 &a1 &r1 &k1)) in |- *.
       ipso &g1.
@@ -841,12 +841,12 @@ Theorem counting
       = List.count p (convert.into.list h1) \add List.count p (convert.into.list h2).
 Proof.
   intros A ordering p h1.
-  match &h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end per Tree.Heap.induction.
+  match &h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end by Tree.Heap.induction.
   - intro h2.
     leibniz (merging.by'.left.identity &ordering &h2) in |- *.
     quod idem est.
   - intro h2.
-    match &h2 with | Leaf | Node (l2 by _) a2 (r2 by IH2) k2 end per Tree.Heap.induction.
+    match &h2 with | Leaf | Node (l2 by _) a2 (r2 by IH2) k2 end by Tree.Heap.induction.
     + leibniz (merging.by'.right.identity &ordering (Node &l1 &a1 &r1 &k1)) in |- *.
       match (Nat0.Fast.Law.addition.identity
         (List.count &p (convert.into.list (Node &l1 &a1 &r1 &k1))))

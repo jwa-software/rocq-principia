@@ -714,7 +714,7 @@ Proof.
   | Unity
   | AppendZero (b' by IH)
   | AppendOne (b' by IH)
-  end per Nat.Fast.induction; try? [quod idem est].
+  end by Nat.Fast.induction; try? [quod idem est].
   simpl.
   leibniz &IH in |- *.
   ipso
@@ -727,7 +727,7 @@ Theorem retraction
   : \forall (n : \Nat), convert.into.nat (convert.from.nat n) = n.
 Proof.
   intro n.
-  match n with | One | Successor (n' by IH) end per Nat.induction; try? [quod idem est].
+  match n with | One | Successor (n' by IH) end by Nat.induction; try? [quod idem est].
   simpl.
   leibniz (conversion.incrementation (convert.from.nat &n')) in |- *.
   leibniz &IH in |- *.
@@ -739,7 +739,7 @@ Lemma doubling
   : \forall (n : \Nat), convert.from.nat (n \add n) = (convert.from.nat n) :: 0.
 Proof.
   intro n.
-  match n with | One | Successor (n' by IH) end per Nat.induction; try? [quod idem est].
+  match n with | One | Successor (n' by IH) end by Nat.induction; try? [quod idem est].
   leibniz (Nat.Law.addition.successor &n' &n') in |- *.
   simpl.
   leibniz &IH in |- *.
@@ -755,7 +755,7 @@ Proof.
   | Unity
   | AppendZero (b' by IH)
   | AppendOne (b' by IH)
-  end per Nat.Fast.induction.
+  end by Nat.Fast.induction.
   -
     quod idem est.
   -
@@ -785,7 +785,7 @@ Proof.
   | Unity
   | AppendZero (a' by IH)
   | AppendOne (a' by IH)
-  end per Nat.Fast.induction.
+  end by Nat.Fast.induction.
   -
     intros carry b.
     match b with
@@ -992,7 +992,7 @@ Proof.
   | Unity
   | AppendZero (a' by IH)
   | AppendOne (a' by IH)
-  end per Nat.Fast.induction.
+  end by Nat.Fast.induction.
   -
     quod idem est.
   -
@@ -1046,7 +1046,7 @@ Proof.
     (x \pow k \mul x \pow l = x \pow (k \add l)).
   {
     intros x k l.
-    match k with | One | Successor (k' by IH') end per Nat.induction; try? [quod idem est].
+    match k with | One | Successor (k' by IH') end by Nat.induction; try? [quod idem est].
     euclid x \pow Nat.Successor k' \mul x \pow l
       = (x \mul x \pow k') \mul x \pow l   per definitionem
       = x
@@ -1059,7 +1059,7 @@ Proof.
   | Unity
   | AppendZero (n' by IH)
   | AppendOne (n' by IH)
-  end per Nat.Fast.induction.
+  end by Nat.Fast.induction.
   -
     quod idem est.
   -
@@ -1263,7 +1263,7 @@ Proof.
   | Unity
   | AppendZero (a' by IH)
   | AppendOne (a' by IH)
-  end per Nat.Fast.induction.
+  end by Nat.Fast.induction.
   -
     intros borrow b.
     match b with
@@ -2041,7 +2041,7 @@ Proof.
     intro c.
     match &c with
     | Unity | AppendZero (c' by IH) | AppendOne (c' by IH)
-    end per Nat.Fast.induction.
+    end by Nat.Fast.induction.
     - ipso (Closure.Reflexive.Law.reflexivity (Unity :: 0)).
     - lemma unfolding : length (&c' :: 0) = (\increment (length &c')).
       {
@@ -2074,7 +2074,7 @@ Proof.
     intro c.
     match &c with
     | Unity | AppendZero (c' by IH) | AppendOne (c' by IH)
-    end per Nat.Fast.induction.
+    end by Nat.Fast.induction.
     - ipso (Closure.Reflexive.Law.reflexivity (Unity :: 0)).
     - lemma unfolding : length (&c' :: 0) = (\increment (length &c')).
       {
@@ -2139,7 +2139,7 @@ Proof.
   intro b.
   match &b with
   | Unity | AppendZero (b' by IH) | AppendOne (b' by IH)
-  end per Nat.Fast.induction.
+  end by Nat.Fast.induction.
   - simpl.
     ipso \verum.
   - simpl.

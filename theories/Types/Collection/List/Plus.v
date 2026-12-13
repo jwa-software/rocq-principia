@@ -104,7 +104,7 @@ Open Scope principia_list_scope.
 #[local]
 Open Scope principia_list_plus_scope.
 
-(* The eliminator that [match ... per] takes, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* List.Plus.induction *)
 Definition induction
   : \forall (A : \Universe) (P : \List.Plus[A] -> \Prop),
@@ -440,7 +440,7 @@ Theorem generality
 Proof.
   intros A k m x.
   extro &m.
-  match &x with | a | a x' by IH end per Plus.induction.
+  match &x with | a | a x' by IH end by Plus.induction.
   - intro m.
     quod idem est.
   - intro m.
@@ -492,7 +492,7 @@ Theorem associativity
       (x ++ y) ++ z = x ++ (y ++ z).
 Proof.
   intros A x y z.
-  match &x with | a | a x' by IH end per Plus.induction.
+  match &x with | a | a x' by IH end by Plus.induction.
   - euclid (Singleton &a ++ &y) ++ &z
       = (&a :: &y) ++ &z      per definitionem
       = &a :: (&y ++ &z)      per concatenation.case.recurrence &a &y &z
@@ -512,7 +512,7 @@ Theorem cancellation
       x ++ y = x ++ z -> y = z.
 Proof.
   intros A x.
-  match x with | a | a x' by IH end per Plus.induction.
+  match x with | a | a x' by IH end by Plus.induction.
   - intros y z e.
     exue &e |- ea er.
     ipso &er.
@@ -535,7 +535,7 @@ Lemma proper_extension
   : \forall {A : \Universe} (x : \List.Plus[A]) (y : \List.Plus[A]), \neg (x = y ++ x).
 Proof.
   intros A x.
-  match x with | b | b x' by IH end per Plus.induction.
+  match x with | b | b x' by IH end by Plus.induction.
   - intros y e.
     match &y with | a | a y' end.
     + ex &e quodlibet.
@@ -562,7 +562,7 @@ Theorem cancellation
       y ++ x = z ++ x -> y = z.
 Proof.
   intros A x y.
-  match y with | a | a y' by IH end per Plus.induction.
+  match y with | a | a y' by IH end by Plus.induction.
   - intros z e.
     match &z with | c | c z' end.
     + exue &e |- ea er.
@@ -617,7 +617,7 @@ Theorem concatenation
 Proof.
   intros A B f z x y.
   extro &z.
-  match &x with | a | a x' by IH end per Plus.induction.
+  match &x with | a | a x' by IH end by Plus.induction.
   - intro z.
     quod idem est.
   - intro z.
@@ -650,7 +650,7 @@ Proof.
   {
     intros k y.
     extro &k.
-    match &y with | b | b y' by IH end per Plus.induction.
+    match &y with | b | b y' by IH end by Plus.induction.
     - intro k.
       quod idem est.
     - intro k.
@@ -673,7 +673,7 @@ Theorem concatenation
       length (x ++ y) = (length x \add length y).
 Proof.
   intros A x y.
-  match &x with | a | a x' by IH end per Plus.induction.
+  match &x with | a | a x' by IH end by Plus.induction.
   - let proof u
       : length (Singleton &a ++ &y) = \increment (length &y)
       := length.case.recurrence &a &y.
@@ -708,7 +708,7 @@ Theorem concatenation
       a \in (x ++ y) \Biconditional a \in x \Disjunction a \in y.
 Proof.
   intros A a x y.
-  match x with | b | b x' by IH end per Plus.induction.
+  match x with | b | b x' by IH end by Plus.induction.
   - let proof u
       : Singleton &b ++ &y = &b :: &y
       := Identity.reflexivity _.
@@ -759,7 +759,7 @@ Proof.
     ipso facto.
   }
   unfold (_ \in _), List_Plus_container in |- *.
-  match &x with | b | b x' by IH end per Plus.induction.
+  match &x with | b | b x' by IH end by Plus.induction.
   - unfold test.member, Plus.Contains in |- *.
     ipso (&head &b).
   - unfold test.member, Plus.Contains in |- *.
@@ -783,7 +783,7 @@ Theorem generality
 Proof.
   intros A y x.
   extro &y.
-  match &x with | a | a x' by IH end per Plus.induction.
+  match &x with | a | a x' by IH end by Plus.induction.
   - intro y.
     quod idem est.
   - intro y.
@@ -823,7 +823,7 @@ Theorem concatenation
       reverse (x ++ y) = reverse y ++ reverse x.
 Proof.
   intros A x y.
-  match &x with | a | a x' by IH end per Plus.induction.
+  match &x with | a | a x' by IH end by Plus.induction.
   - euclid reverse (Singleton &a ++ &y)
       = reverse (&a :: &y)               per definitionem
       = reverse &y ++ Singleton &a       per reversal.case.recurrence &a &y
@@ -846,7 +846,7 @@ Theorem involution
   : \forall {A : \Universe} (x : \List.Plus[A]), reverse (reverse x) = x.
 Proof.
   intros A x.
-  match &x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
+  match &x with | a | a x' by IH end by Plus.induction; try? [quod idem est].
   euclid reverse (reverse (&a :: &x'))
     = reverse (reverse &x' ++ Singleton &a)            per reversal.case.recurrence &a &x'
     = reverse (Singleton &a) ++ reverse (reverse &x')
@@ -869,7 +869,7 @@ Theorem generality
 Proof.
   intros A B f y x.
   extro &y.
-  match &x with | a | a x' by IH end per Plus.induction.
+  match &x with | a | a x' by IH end by Plus.induction.
   - intro y.
     quod idem est.
   - intro y.
@@ -920,7 +920,7 @@ Theorem identity
   : \forall (A : \Universe) (x : \List.Plus[A]), map (\fun (a : A) . a) x = x.
 Proof.
   intros A x.
-  match &x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
+  match &x with | a | a x' by IH end by Plus.induction; try? [quod idem est].
   leibniz
     -> (mapping1.case.recurrence (\fun (b : &A) . b) &a &x'),
     -> &IH
@@ -935,7 +935,7 @@ Theorem composition
       map g (map f x) = map (\fun (a : A) . g (f a)) x.
 Proof.
   intros A B C f g x.
-  match &x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
+  match &x with | a | a x' by IH end by Plus.induction; try? [quod idem est].
   euclid map &g (map &f (&a :: &x'))
     = map &g (&f &a :: map &f &x')                        per mapping1.case.recurrence &f &a &x'
     = &g (&f &a) :: map &g (map &f &x')
@@ -953,7 +953,7 @@ Theorem extensionality
       (\forall (a : A), f a = g a) -> map f x = map g x.
 Proof.
   intros A B f g x h.
-  match &x with | Singleton a | Cons a (x' by IH) end per Plus.induction.
+  match &x with | Singleton a | Cons a (x' by IH) end by Plus.induction.
   - ipso (congru Singleton, (&h &a)).
   - euclid map &f (&a :: &x')
       = &f &a :: map &f &x' per mapping1.case.recurrence &f &a &x'
@@ -971,7 +971,7 @@ Theorem concatenation
       map f (x ++ y) = map f x ++ map f y.
 Proof.
   intros A B f x y.
-  match &x with | Singleton a | Cons a (x' by IH) end per Plus.induction.
+  match &x with | Singleton a | Cons a (x' by IH) end by Plus.induction.
   - euclid map &f (Singleton &a ++ &y)
       = map &f (&a :: &y)                per definitionem
       = &f &a :: map &f &y               per mapping1.case.recurrence &f &a &y
@@ -1018,7 +1018,7 @@ Proof.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
-  match x with | b | b x' by IH end per Plus.induction.
+  match x with | b | b x' by IH end by Plus.induction.
   - simpl.
     intro e.
     leibniz e in |- *.
@@ -1088,7 +1088,7 @@ Theorem identity
   : \forall {A : \Universe} (x : \List.Plus[A]), bind x (\fun (a : A) . [a]) = x.
 Proof.
   intros A x.
-  match &x with | Singleton a | Cons a (x' by IH) end per Plus.induction; try? [quod idem est].
+  match &x with | Singleton a | Cons a (x' by IH) end by Plus.induction; try? [quod idem est].
   leibniz
     -> (binding.case.recurrence &a &x' (\fun (b : &A) . [b])),
     -> &IH
@@ -1109,7 +1109,7 @@ Theorem concatenation
       bind (x ++ y) f = bind x f ++ bind y f.
 Proof.
   intros A B x y f.
-  match &x with | Singleton a | Cons a (x' by IH) end per Plus.induction.
+  match &x with | Singleton a | Cons a (x' by IH) end by Plus.induction.
   - ipso (binding.case.recurrence &a &y &f).
   - euclid bind ((&a :: &x') ++ &y) &f
       = bind (&a :: (&x' ++ &y)) &f              per concatenation.case.recurrence &a &x' &y
@@ -1131,7 +1131,7 @@ Theorem associativity
       bind (bind x f) g = bind x (\fun (a : A) . bind (f a) g).
 Proof.
   intros A B C x f g.
-  match &x with | Singleton a | Cons a (x' by IH) end per Plus.induction; try? [quod idem est].
+  match &x with | Singleton a | Cons a (x' by IH) end by Plus.induction; try? [quod idem est].
   euclid bind (bind (&a :: &x') &f) &g
     = bind (&f &a ++ bind &x' &f) &g               per binding.case.recurrence &a &x' &f
     = bind (&f &a) &g ++ bind (bind &x' &f) &g
@@ -1151,7 +1151,7 @@ Proof.
     : \forall (f : &A -> &B) (x' : \List.Plus[&A]), map f x' = bind x' (\fun (a : &A) . [f a]).
   {
     intros f x'.
-    match &x' with | Singleton a | Cons a (x'' by IH) end per Plus.induction;
+    match &x' with | Singleton a | Cons a (x'' by IH) end by Plus.induction;
       try? [quod idem est].
     leibniz
       -> (mapping.case.recurrence &f &a &x''),
@@ -1160,7 +1160,7 @@ Proof.
       in |- *.
     quod idem est.
   }
-  match &fs with | Singleton f | Cons f (fs' by IH) end per Plus.induction.
+  match &fs with | Singleton f | Cons f (fs' by IH) end by Plus.induction.
   - ipso (&mapped &f &x).
   - let proof IH'
       : bind &fs' (\fun (g : &A -> &B) . map g &x)
@@ -1215,7 +1215,7 @@ Theorem concatenation
       ap (fs ++ gs) x = ap fs x ++ ap gs x.
 Proof.
   intros A B fs gs x.
-  match &fs with | Singleton f | Cons f (fs' by IH) end per Plus.induction.
+  match &fs with | Singleton f | Cons f (fs' by IH) end by Plus.induction.
   - ipso (application.case.recurrence &f &gs &x).
   - leibniz
       -> (concatenation.case.recurrence &f &fs' &gs),
@@ -1258,7 +1258,7 @@ Proof.
         ap (map (\fun (f : &A -> &B) (a : &A) . g (f a)) v') &w = map g (ap v' &w).
   {
     intros g v'.
-    match &v' with | Singleton f | Cons f (v'' by IH) end per Plus.induction.
+    match &v' with | Singleton f | Cons f (v'' by IH) end by Plus.induction.
     - ipso (mapping.composition &A &B &C &f &g &w).
     - leibniz
         -> (mapping.case.recurrence (\fun (f' : &A -> &B) (a : &A) . &g (f' a)) &f &v''),
@@ -1273,7 +1273,7 @@ Proof.
         in |- *.
       quod idem est.
   }
-  match &u with | Singleton g | Cons g (u' by IH) end per Plus.induction.
+  match &u with | Singleton g | Cons g (u' by IH) end by Plus.induction.
   - ipso (&natural &g &v).
   - leibniz
       -> (mapping.case.recurrence (\fun (g' : &B -> &C) (f : &A -> &B) (a : &A) . g' (f a)) &g &u'),
@@ -1308,7 +1308,7 @@ Theorem interchange
 Proof.
   intros A B u a.
   leibniz (symm (application.mapping (\fun (f : &A -> &B) . f &a) &u)) in |- *.
-  match &u with | Singleton f | Cons f (u' by IH) end per Plus.induction; try? [quod idem est].
+  match &u with | Singleton f | Cons f (u' by IH) end by Plus.induction; try? [quod idem est].
   leibniz
     -> (application.case.recurrence &f &u' [&a]),
     -> (mapping.case.recurrence (\fun (g : &A -> &B) . g &a) &f &u'),
@@ -1367,7 +1367,7 @@ Theorem bound
         a \in x -> ordering a (maximum.by' ordering x) = true.
 Proof.
   intros A ordering total transitive x.
-  match x with | b | b x' by IH end per Plus.induction.
+  match x with | b | b x' by IH end by Plus.induction.
   - intros a h.
     simpl h.
     leibniz h in |- *.
@@ -1393,7 +1393,7 @@ Theorem membership
       maximum.by' ordering x \in x.
 Proof.
   intros A ordering x.
-  match x with | b | b x' by IH end per Plus.induction; try? [quod idem est].
+  match x with | b | b x' by IH end by Plus.induction; try? [quod idem est].
   leibniz (maximum.by'.case.recurrence ordering b x') in |- *.
   simpl.
   match (ordering b (maximum.by' ordering x')) with end |- s.
@@ -1469,7 +1469,7 @@ Theorem bound
         a \in x -> ordering (minimum.by' ordering x) a = true.
 Proof.
   intros A ordering total transitive x.
-  match x with | b | b x' by IH end per Plus.induction.
+  match x with | b | b x' by IH end by Plus.induction.
   - intros a h.
     simpl h.
     leibniz h in |- *.
@@ -1495,7 +1495,7 @@ Theorem membership
       minimum.by' ordering x \in x.
 Proof.
   intros A ordering x.
-  match x with | b | b x' by IH end per Plus.induction; try? [quod idem est].
+  match x with | b | b x' by IH end by Plus.induction; try? [quod idem est].
   leibniz (minimum.by'.case.recurrence ordering b x') in |- *.
   simpl.
   match (ordering b (minimum.by' ordering x')) with end |- s.
@@ -1544,7 +1544,7 @@ Proof.
   {
     intros y k.
     extro &k.
-    match &y with | b | b y' by IH end per Plus.induction.
+    match &y with | b | b y' by IH end by Plus.induction.
     - intro k.
       quod idem est.
     - intro k.
@@ -1581,7 +1581,7 @@ Theorem concatenation
       convert.into.list (x ++ y) = List.concat (convert.into.list x) (convert.into.list y).
 Proof.
   intros A x y.
-  match &x with | a | a x' by IH end per Plus.induction.
+  match &x with | a | a x' by IH end by Plus.induction.
   - ipso (conversion.case.recurrence &a &y).
   - euclid convert.into.list ((&a :: &x') ++ &y)%list_plus
     = convert.into.list (&a :: (&x' ++ &y))%list_plus              per concatenation.case.recurrence &a &x' &y
@@ -1603,7 +1603,7 @@ Theorem length
       \cardinality (convert.into.list x) = \cardinality x.
 Proof.
   intros A x.
-  match &x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
+  match &x with | a | a x' by IH end by Plus.induction; try? [quod idem est].
   euclid \cardinality (convert.into.list (&a :: &x'))
     = \cardinality ((&a :: convert.into.list &x')%list) per conversion.case.recurrence &a &x'
     = \increment (\cardinality (convert.into.list &x'))
@@ -1620,7 +1620,7 @@ Theorem membership
       a \in x \Biconditional List.Contains a (convert.into.list x).
 Proof.
   intros A a x.
-  match x with | b | b x' by IH end per Plus.induction.
+  match x with | b | b x' by IH end by Plus.induction.
   - simpl.
     divide et impera.
     + intro e.
@@ -1657,7 +1657,7 @@ Proof.
     - leibniz (conversion.case.recurrence &c &z') in |- *.
       quod est absurdum.
   }
-  match &x with | Singleton a | Cons a (x' by IH) end per Plus.induction.
+  match &x with | Singleton a | Cons a (x' by IH) end by Plus.induction.
   - intros y e.
     match &y with | Singleton b | Cons b y' end.
     + exue &e |- ea er.
@@ -1692,7 +1692,7 @@ Theorem by'
       List.maximum.by' ordering (convert.into.list x) = Some (List.Plus.maximum.by' ordering x).
 Proof.
   intros A ordering x.
-  match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
+  match x with | a | a x' by IH end by Plus.induction; try? [quod idem est].
   leibniz
     -> (conversion.case.recurrence &a &x'),
     -> (maximum.by'.case.recurrence &ordering &a &x')
@@ -1723,7 +1723,7 @@ Theorem by'
       List.minimum.by' ordering (convert.into.list x) = Some (List.Plus.minimum.by' ordering x).
 Proof.
   intros A ordering x.
-  match x with | a | a x' by IH end per Plus.induction; try? [quod idem est].
+  match x with | a | a x' by IH end by Plus.induction; try? [quod idem est].
   leibniz
     -> (conversion.case.recurrence &a &x'),
     -> (minimum.by'.case.recurrence &ordering &a &x')
@@ -1818,7 +1818,7 @@ Proof.
   intros A C x y.
   divide et impera.
   - extro &y.
-    match &x with | Singleton a | Cons a (x' by IH) end per Plus.induction.
+    match &x with | Singleton a | Cons a (x' by IH) end by Plus.induction.
     + intros y e.
       match &y with | b | b y' end; try? [quod est absurdum].
       simpl &e.
@@ -1843,7 +1843,7 @@ Proof.
   - intro e.
     leibniz (symm &e) in |- *.
     rm &e.
-    match &x with | Singleton a | Cons a (x' by IH) end per Plus.induction.
+    match &x with | Singleton a | Cons a (x' by IH) end by Plus.induction.
     + let proof ra
         : (&a == &a) = true \Biconditional &a = &a
         := Setoid.Decidable.reflection &a &a.
