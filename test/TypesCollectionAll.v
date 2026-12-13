@@ -995,6 +995,25 @@ Example types_collection_all_delivers_list_reversal_accumulation
       List.fold.left (fun (r : List A) (a : A) . (a :: r)%list) k l = (List.reverse l ++ k)%list
   := @List.Law.reversal.accumulation.
 
+Example types_collection_all_computes_list_map
+  : List.map Nat0.increment (1%n0 :: 2%n0 :: 3%n0 :: [])%list = (2%n0 :: 3%n0 :: 4%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_delivers_list_mapping_emptiness
+  : forall (A : Type) (B : Type) (f : A -> B), List.map f []%list = []%list
+  := @List.Law.mapping.emptiness.
+
+Example types_collection_all_delivers_list_mapping_unfolding
+  : forall (A : Type) (B : Type) (f : A -> B) (a : A) (l : List A),
+      List.map f (a :: l)%list = (f a :: List.map f l)%list
+  := @List.Law.mapping.unfolding.
+
+Example types_collection_all_delivers_list_mapping_accumulation
+  : forall (A : Type) (B : Type) (f : A -> B) (k : List B) (l : List A),
+      List.fold.left (fun (r : List B) (a : A) . (f a :: r)%list) k l
+      = (List.reverse (List.map f l) ++ k)%list
+  := @List.Law.mapping.accumulation.
+
 Example types_collection_all_delivers_list_counting_replication
   : forall (A : Type) (p : A -> Bool) (n : Nat0.Fast) (a : A),
       List.count p (List.replicate n a) = Support.iverson Nat0.Fast.Zero n (p a)
