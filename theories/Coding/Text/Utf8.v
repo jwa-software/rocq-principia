@@ -1543,39 +1543,41 @@ Module from. (* Utf8.String.list.from *)
  *)
 (* Utf8.String.list.from.bytes *)
 (* [\List[Byte] -> Option (\List[Utf8])] *)
-Fixpoint bytes (l : \List[Byte]) : Option (\List[Utf8]) :=
-  match l with
-  | [] => Some []
-  | x :: l1 =>
-      match Utf8.convert.from.bytes (x :: []) with
-      | Some c => (List.Cons c) \map (bytes l1)
-      | None =>
-          match l1 with
-          | [] => None
-          | y :: l2 =>
-              match Utf8.convert.from.bytes (x :: y :: []) with
-              | Some c => (List.Cons c) \map (bytes l2)
-              | None =>
-                  match l2 with
-                  | [] => None
-                  | z :: l3 =>
-                      match Utf8.convert.from.bytes (x :: y :: z :: []) with
-                      | Some c => (List.Cons c) \map (bytes l3)
-                      | None =>
-                          match l3 with
-                          | [] => None
-                          | w :: l4 =>
-                              match Utf8.convert.from.bytes (x :: y :: z :: w :: []) with
-                              | Some c => (List.Cons c) \map (bytes l4)
-                              | None => None
-                              end
-                          end
-                      end
-                  end
-              end
-          end
-      end
-  end.
+Definition bytes := \fun (l : \List[Byte]) .
+  (fix go (m : \List[Byte]) (r : \List[Utf8]) : Option (\List[Utf8]) :=
+    match m with
+    | [] => Some (List.reverse r)
+    | x :: l1 =>
+        match Utf8.convert.from.bytes (x :: []) with
+        | Some c => go l1 (c :: r)
+        | None =>
+            match l1 with
+            | [] => None
+            | y :: l2 =>
+                match Utf8.convert.from.bytes (x :: y :: []) with
+                | Some c => go l2 (c :: r)
+                | None =>
+                    match l2 with
+                    | [] => None
+                    | z :: l3 =>
+                        match Utf8.convert.from.bytes (x :: y :: z :: []) with
+                        | Some c => go l3 (c :: r)
+                        | None =>
+                            match l3 with
+                            | [] => None
+                            | w :: l4 =>
+                                match Utf8.convert.from.bytes (x :: y :: z :: w :: []) with
+                                | Some c => go l4 (c :: r)
+                                | None => None
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+    end)
+    l [].
 
 End from. (* Utf8.String.list.from *)
 
@@ -1888,6 +1890,316 @@ End list. (* Utf8.String.Law.conversion.list *)
 
 Module bytes. (* Utf8.String.Law.conversion.bytes *)
 
+(* The loop of [list.from.bytes] puts its accumulator, reversed, in front of what
+ * [list.from.bytes] reads; stated at [l] and at one, two and three bytes before [l], since a
+ * character takes one byte to four.
+ *)
+#[local]
+Lemma loop
+  : \forall (l : \List[Byte]),
+      (\forall (r : \List[Utf8]),
+        (fix go (m : \List[Byte]) (r : \List[Utf8]) : Option (\List[Utf8]) :=
+          match m with
+          | [] => Some (List.reverse r)
+          | x :: l1 =>
+              match Utf8.convert.from.bytes (x :: []) with
+              | Some c => go l1 (c :: r)
+              | None =>
+                  match l1 with
+                  | [] => None
+                  | y :: l2 =>
+                      match Utf8.convert.from.bytes (x :: y :: []) with
+                      | Some c => go l2 (c :: r)
+                      | None =>
+                          match l2 with
+                          | [] => None
+                          | z :: l3 =>
+                              match Utf8.convert.from.bytes (x :: y :: z :: []) with
+                              | Some c => go l3 (c :: r)
+                              | None =>
+                                  match l3 with
+                                  | [] => None
+                                  | w :: l4 =>
+                                      match Utf8.convert.from.bytes (x :: y :: z :: w :: []) with
+                                      | Some c => go l4 (c :: r)
+                                      | None => None
+                                      end
+                                  end
+                              end
+                          end
+                      end
+                  end
+              end
+          end)
+          l r
+        = (\fun (k : \List[Utf8]) . List.fold.left (\fun (u : \List[Utf8]) (c : Utf8) . c :: u) k r)
+            \map (list.from.bytes l))
+      \Conjunction
+      (\forall (y : Byte) (r : \List[Utf8]),
+        (fix go (m : \List[Byte]) (r : \List[Utf8]) : Option (\List[Utf8]) :=
+          match m with
+          | [] => Some (List.reverse r)
+          | x :: l1 =>
+              match Utf8.convert.from.bytes (x :: []) with
+              | Some c => go l1 (c :: r)
+              | None =>
+                  match l1 with
+                  | [] => None
+                  | y :: l2 =>
+                      match Utf8.convert.from.bytes (x :: y :: []) with
+                      | Some c => go l2 (c :: r)
+                      | None =>
+                          match l2 with
+                          | [] => None
+                          | z :: l3 =>
+                              match Utf8.convert.from.bytes (x :: y :: z :: []) with
+                              | Some c => go l3 (c :: r)
+                              | None =>
+                                  match l3 with
+                                  | [] => None
+                                  | w :: l4 =>
+                                      match Utf8.convert.from.bytes (x :: y :: z :: w :: []) with
+                                      | Some c => go l4 (c :: r)
+                                      | None => None
+                                      end
+                                  end
+                              end
+                          end
+                      end
+                  end
+              end
+          end)
+          (y :: l) r
+        = (\fun (k : \List[Utf8]) . List.fold.left (\fun (u : \List[Utf8]) (c : Utf8) . c :: u) k r)
+            \map (list.from.bytes (y :: l)))
+      \Conjunction
+      (\forall (y : Byte) (z : Byte) (r : \List[Utf8]),
+        (fix go (m : \List[Byte]) (r : \List[Utf8]) : Option (\List[Utf8]) :=
+          match m with
+          | [] => Some (List.reverse r)
+          | x :: l1 =>
+              match Utf8.convert.from.bytes (x :: []) with
+              | Some c => go l1 (c :: r)
+              | None =>
+                  match l1 with
+                  | [] => None
+                  | y :: l2 =>
+                      match Utf8.convert.from.bytes (x :: y :: []) with
+                      | Some c => go l2 (c :: r)
+                      | None =>
+                          match l2 with
+                          | [] => None
+                          | z :: l3 =>
+                              match Utf8.convert.from.bytes (x :: y :: z :: []) with
+                              | Some c => go l3 (c :: r)
+                              | None =>
+                                  match l3 with
+                                  | [] => None
+                                  | w :: l4 =>
+                                      match Utf8.convert.from.bytes (x :: y :: z :: w :: []) with
+                                      | Some c => go l4 (c :: r)
+                                      | None => None
+                                      end
+                                  end
+                              end
+                          end
+                      end
+                  end
+              end
+          end)
+          (y :: z :: l) r
+        = (\fun (k : \List[Utf8]) . List.fold.left (\fun (u : \List[Utf8]) (c : Utf8) . c :: u) k r)
+            \map (list.from.bytes (y :: z :: l)))
+      \Conjunction
+      (\forall (y : Byte) (z : Byte) (w : Byte) (r : \List[Utf8]),
+        (fix go (m : \List[Byte]) (r : \List[Utf8]) : Option (\List[Utf8]) :=
+          match m with
+          | [] => Some (List.reverse r)
+          | x :: l1 =>
+              match Utf8.convert.from.bytes (x :: []) with
+              | Some c => go l1 (c :: r)
+              | None =>
+                  match l1 with
+                  | [] => None
+                  | y :: l2 =>
+                      match Utf8.convert.from.bytes (x :: y :: []) with
+                      | Some c => go l2 (c :: r)
+                      | None =>
+                          match l2 with
+                          | [] => None
+                          | z :: l3 =>
+                              match Utf8.convert.from.bytes (x :: y :: z :: []) with
+                              | Some c => go l3 (c :: r)
+                              | None =>
+                                  match l3 with
+                                  | [] => None
+                                  | w :: l4 =>
+                                      match Utf8.convert.from.bytes (x :: y :: z :: w :: []) with
+                                      | Some c => go l4 (c :: r)
+                                      | None => None
+                                      end
+                                  end
+                              end
+                          end
+                      end
+                  end
+              end
+          end)
+          (y :: z :: w :: l) r
+        = (\fun (k : \List[Utf8]) . List.fold.left (\fun (u : \List[Utf8]) (c : Utf8) . c :: u) k r)
+            \map (list.from.bytes (y :: z :: w :: l))).
+Proof.
+  intro l.
+  match &l with | Nil | Cons b (l' by IH) end per List.induction.
+  - divide et impera.
+    + intro r.
+      quod idem est.
+    + divide et impera.
+      * intros y r.
+        apply \delta-reduction list.from.bytes to |- *.
+        apply \beta-reduction to |- *.
+        apply \iota-reduction to |- *.
+        apply \beta-reduction to |- *.
+        apply \iota-reduction to |- *.
+        match (Utf8.convert.from.bytes (&y :: [])) with | None | Some c end;
+          quod idem est.
+      * divide et impera.
+        --
+          intros y z r.
+          apply \delta-reduction list.from.bytes to |- *.
+          apply \beta-reduction to |- *.
+          apply \iota-reduction to |- *.
+          apply \beta-reduction to |- *.
+          apply \iota-reduction to |- *.
+          match (Utf8.convert.from.bytes (&y :: [])) with | None | Some c end;
+            match (Utf8.convert.from.bytes (&z :: [])) with | None | Some c' end;
+            match (Utf8.convert.from.bytes (&y :: &z :: [])) with | None | Some c'' end;
+            quod idem est.
+        --
+          intros y z w r.
+          apply \delta-reduction list.from.bytes to |- *.
+          apply \beta-reduction to |- *.
+          apply \iota-reduction to |- *.
+          apply \beta-reduction to |- *.
+          apply \iota-reduction to |- *.
+          match (Utf8.convert.from.bytes (&y :: [])) with | None | Some c end;
+            match (Utf8.convert.from.bytes (&z :: [])) with | None | Some c' end;
+            match (Utf8.convert.from.bytes (&w :: [])) with | None | Some c'' end;
+            match (Utf8.convert.from.bytes (&y :: &z :: [])) with | None | Some d end;
+            match (Utf8.convert.from.bytes (&z :: &w :: [])) with | None | Some d' end;
+            match (Utf8.convert.from.bytes (&y :: &z :: &w :: [])) with | None | Some e end;
+            quod idem est.
+  - match &IH with | h0 rest end.
+    match &rest with | h1 rest' end.
+    match &rest' with | h2 h3 end.
+    divide et impera; try? [ipso (&h1 &b)].
+    divide et impera; try? [ipso (\fun (y : Byte) . &h2 y &b)].
+    divide et impera; try? [ipso (\fun (y : Byte) (z : Byte) . &h3 y z &b)].
+    intros y z w r.
+    apply \delta-reduction list.from.bytes to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    match (Utf8.convert.from.bytes (&y :: [])) with | None | Some c end.
+    + match (Utf8.convert.from.bytes (&y :: &z :: [])) with | None | Some c end.
+      * match (Utf8.convert.from.bytes (&y :: &z :: &w :: [])) with | None | Some c end.
+        --
+          match (Utf8.convert.from.bytes (&y :: &z :: &w :: &b :: [])) with
+          | None
+          | Some c
+          end; try? [quod idem est].
+          leibniz
+            -> (&h0 (&c :: &r)),
+            -> (&h0 (&c :: []))
+            in |- *.
+          match (list.from.bytes &l') with | None | Some k end; quod idem est.
+        --
+          leibniz
+            -> (&h1 &b (&c :: &r)),
+            -> (&h1 &b (&c :: []))
+            in |- *.
+          match (list.from.bytes (&b :: &l')) with | None | Some k end; quod idem est.
+      * leibniz
+          -> (&h2 &w &b (&c :: &r)),
+          -> (&h2 &w &b (&c :: []))
+          in |- *.
+        match (list.from.bytes (&w :: &b :: &l')) with | None | Some k end; quod idem est.
+    + leibniz
+        -> (&h3 &z &w &b (&c :: &r)),
+        -> (&h3 &z &w &b (&c :: []))
+        in |- *.
+      match (list.from.bytes (&z :: &w :: &b :: &l')) with | None | Some k end;
+        quod idem est.
+Qed.
+
+Module case. (* Utf8.String.Law.conversion.bytes.case *)
+
+(* Utf8.String.Law.conversion.bytes.case.base *)
+Theorem base : list.from.bytes [] = Some [].
+Proof.
+  quod idem est.
+Qed.
+
+(* Utf8.String.Law.conversion.bytes.case.recurrence *)
+Theorem recurrence
+  : \forall (x : Byte) (l1 : \List[Byte]),
+      list.from.bytes (x :: l1)
+      = match Utf8.convert.from.bytes (x :: []) with
+        | Some c => (List.Cons c) \map (list.from.bytes l1)
+        | None =>
+            match l1 with
+            | [] => None
+            | y :: l2 =>
+                match Utf8.convert.from.bytes (x :: y :: []) with
+                | Some c => (List.Cons c) \map (list.from.bytes l2)
+                | None =>
+                    match l2 with
+                    | [] => None
+                    | z :: l3 =>
+                        match Utf8.convert.from.bytes (x :: y :: z :: []) with
+                        | Some c => (List.Cons c) \map (list.from.bytes l3)
+                        | None =>
+                            match l3 with
+                            | [] => None
+                            | w :: l4 =>
+                                match Utf8.convert.from.bytes (x :: y :: z :: w :: []) with
+                                | Some c => (List.Cons c) \map (list.from.bytes l4)
+                                | None => None
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end.
+Proof.
+  intros x l1.
+  match (conversion.bytes.loop &l1) with | h1 _ end.
+  apply \delta-reduction list.from.bytes to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  match (Utf8.convert.from.bytes (&x :: [])) with | None | Some c end.
+  - match &l1 with | Nil | Cons y l2 end; try? [quod idem est].
+    match (conversion.bytes.loop &l2) with | h2 _ end.
+    match (Utf8.convert.from.bytes (&x :: &y :: [])) with | None | Some c end.
+    + match &l2 with | Nil | Cons z l3 end; try? [quod idem est].
+      match (conversion.bytes.loop &l3) with | h3 _ end.
+      match (Utf8.convert.from.bytes (&x :: &y :: &z :: [])) with | None | Some c end.
+      * match &l3 with | Nil | Cons w l4 end; try? [quod idem est].
+        match (conversion.bytes.loop &l4) with | h4 _ end.
+        match (Utf8.convert.from.bytes (&x :: &y :: &z :: &w :: [])) with | None | Some c end;
+          try? [quod idem est].
+        ipso (&h4 (&c :: [])).
+      * ipso (&h3 (&c :: [])).
+    + ipso (&h2 (&c :: [])).
+  - ipso (&h1 (&c :: [])).
+Qed.
+
+End case. (* Utf8.String.Law.conversion.bytes.case *)
+
 (* A character's bytes, read off the front of a longer list, give that
  * character and leave the rest to be read.
  *)
@@ -1904,7 +2216,15 @@ Proof.
   - let proof one
       : Assert.guard (Utf8.test.bytes.one &x) (Utf8.OneByte &x) = Some (Utf8.OneByte &x &p)
       := Assert.Law.guarding.evaluation (Utf8.test.bytes.one &x) (Utf8.OneByte &x) &p.
-    simpl.
+    lemma head : Utf8.convert.into.bytes (Utf8.OneByte &x &p) ++ &rest = &x :: &rest.
+    { quod idem est. }
+    leibniz
+      -> &head,
+      -> (conversion.bytes.case.recurrence &x &rest)
+      in |- *.
+    apply \delta-reduction Utf8.convert.from.bytes to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
     leibniz &one in |- *.
     quod idem est.
   (* The first byte, 110xxxxx, reads as no character on its own. *)
@@ -1919,7 +2239,15 @@ Proof.
       : Assert.guard (Utf8.test.bytes.two &x &y) (Utf8.TwoBytes &x &y)
         = Some (Utf8.TwoBytes &x &y &p)
       := Assert.Law.guarding.evaluation (Utf8.test.bytes.two &x &y) (Utf8.TwoBytes &x &y) &p.
-    simpl.
+    lemma head : Utf8.convert.into.bytes (Utf8.TwoBytes &x &y &p) ++ &rest = &x :: &y :: &rest.
+    { quod idem est. }
+    leibniz
+      -> &head,
+      -> (conversion.bytes.case.recurrence &x (&y :: &rest))
+      in |- *.
+    apply \delta-reduction Utf8.convert.from.bytes to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
     leibniz
       -> &one,
       -> &two
@@ -1949,7 +2277,16 @@ Proof.
         = Some (Utf8.ThreeBytes &x &y &z &p)
       := Assert.Law.guarding.evaluation
         (Utf8.test.bytes.three &x &y &z) (Utf8.ThreeBytes &x &y &z) &p.
-    simpl.
+    lemma head
+      : Utf8.convert.into.bytes (Utf8.ThreeBytes &x &y &z &p) ++ &rest = &x :: &y :: &z :: &rest.
+    { quod idem est. }
+    leibniz
+      -> &head,
+      -> (conversion.bytes.case.recurrence &x (&y :: &z :: &rest))
+      in |- *.
+    apply \delta-reduction Utf8.convert.from.bytes to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
     leibniz
       -> &one,
       -> &two,
@@ -1996,7 +2333,17 @@ Proof.
         = Some (Utf8.FourBytes &x &y &z &w &p)
       := Assert.Law.guarding.evaluation
         (Utf8.test.bytes.four &x &y &z &w) (Utf8.FourBytes &x &y &z &w) &p.
-    simpl.
+    lemma head
+      : Utf8.convert.into.bytes (Utf8.FourBytes &x &y &z &w &p) ++ &rest
+        = &x :: &y :: &z :: &w :: &rest.
+    { quod idem est. }
+    leibniz
+      -> &head,
+      -> (conversion.bytes.case.recurrence &x (&y :: &z :: &w :: &rest))
+      in |- *.
+    apply \delta-reduction Utf8.convert.from.bytes to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
     leibniz
       -> &one,
       -> &two,

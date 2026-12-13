@@ -600,6 +600,44 @@ Example coding_text_all_delivers_utf8_string_bytes_injectivity
       -> s = t
   := @Utf8.String.Law.conversion.bytes.injectivity.
 
+Example coding_text_all_delivers_utf8_string_bytes_case_base
+  : Utf8.String.list.from.bytes []%list = Some []%list
+  := Utf8.String.Law.conversion.bytes.case.base.
+
+Example coding_text_all_delivers_utf8_string_bytes_case_recurrence
+  : forall (x : Byte) (l1 : List Byte),
+      Utf8.String.list.from.bytes (x :: l1)%list
+      = match Utf8.convert.from.bytes (x :: [])%list with
+        | Some c => Option.map (List.Cons c) (Utf8.String.list.from.bytes l1)
+        | None =>
+            match l1 with
+            | List.Nil => None
+            | List.Cons y l2 =>
+                match Utf8.convert.from.bytes (x :: y :: [])%list with
+                | Some c => Option.map (List.Cons c) (Utf8.String.list.from.bytes l2)
+                | None =>
+                    match l2 with
+                    | List.Nil => None
+                    | List.Cons z l3 =>
+                        match Utf8.convert.from.bytes (x :: y :: z :: [])%list with
+                        | Some c => Option.map (List.Cons c) (Utf8.String.list.from.bytes l3)
+                        | None =>
+                            match l3 with
+                            | List.Nil => None
+                            | List.Cons w l4 =>
+                                match Utf8.convert.from.bytes (x :: y :: z :: w :: [])%list with
+                                | Some c =>
+                                    Option.map (List.Cons c) (Utf8.String.list.from.bytes l4)
+                                | None => None
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+        end
+  := Utf8.String.Law.conversion.bytes.case.recurrence.
+
 Example coding_text_all_delivers_utf8_string_literal_bytes_section
   : forall (s : Utf8.String),
       Utf8.String.convert.from.literal.bytes
