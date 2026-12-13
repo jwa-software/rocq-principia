@@ -867,7 +867,7 @@ Qed.
 Theorem and
   : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (and x y)
-      = List.zip.with' (\and) (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.avec (\and) (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
   intros e x y.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -879,7 +879,7 @@ Qed.
 Theorem or
   : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (or x y)
-      = List.zip.with' (\or) (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.avec (\or) (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
   intros e x y.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -891,7 +891,7 @@ Qed.
 Theorem xor
   : \forall (e : Endian) (x : T) (y : T),
       convert.into.bytes e (xor x y)
-      = List.zip.with' (\xor) (convert.into.bytes e x) (convert.into.bytes e y).
+      = List.zip.avec (\xor) (convert.into.bytes e x) (convert.into.bytes e y).
 Proof.
   intros e x y.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.

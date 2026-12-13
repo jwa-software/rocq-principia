@@ -285,18 +285,14 @@ Module euclidean. (* Date.divide.euclidean *)
 
 Module clamped. (* Date.divide.euclidean.clamped *)
 
-Module at'. (* Date.divide.euclidean.clamped.at' *)
-
 (* [r] divided by [d], the quotient held at 3: a fourth period may be one day
  * longer than [d], and its last day stays in it.
  *)
-(* Date.divide.euclidean.clamped.at'.three *)
+(* Date.divide.euclidean.clamped.three *)
 (* [\Nat0.Fast -> \Nat.Fast -> \Nat0.Fast \Product \Nat0.Fast] *)
 Definition three := \fun (r : \Nat0.Fast) (d : \Nat.Fast) .
   let quotient := \min (r \div d : \Nat0.Fast) 3 in
   (quotient \product (Nat0.Fast.sub.saturating r (quotient \mul (d : \Nat0.Fast)))).
-
-End at'. (* Date.divide.euclidean.clamped.at' *)
 
 End clamped. (* Date.divide.euclidean.clamped *)
 
@@ -308,9 +304,9 @@ End clamped. (* Date.divide.euclidean.clamped *)
 (* [Days -> \Nat0.Fast \Product Days] *)
 Definition year := \fun (n : Days) .
   let centuries
-    := divide.euclidean.clamped.at'.three (n \modulo days.in'.quadricentennium) days.in'.century in
+    := divide.euclidean.clamped.three (n \modulo days.in'.quadricentennium) days.in'.century in
   let years
-    := divide.euclidean.clamped.at'.three (\pi_2 centuries \modulo days.in'.quadrennium)
+    := divide.euclidean.clamped.three (\pi_2 centuries \modulo days.in'.quadrennium)
       days.in'.year.common in
   ((((years.in'.quadricentennium : \Nat0.Fast) \mul (n \div days.in'.quadricentennium))
     \add ((years.in'.century : \Nat0.Fast) \mul \pi_1 centuries)
@@ -2127,10 +2123,10 @@ Module remainder. (* Date.Law.division.clamped.remainder *)
 Lemma boundedness
   : \forall (r : \Nat0.Fast) (d : \Nat.Fast),
       r < ((4 : \Nat0.Fast) \mul (d : \Nat0.Fast)) \add (1 : \Nat0.Fast)
-      -> \pi_2 (divide.euclidean.clamped.at'.three r d) < d
+      -> \pi_2 (divide.euclidean.clamped.three r d) < d
         \Disjunction (r = (4 : \Nat0.Fast) \mul (d : \Nat0.Fast)
-          \Conjunction \pi_2 (divide.euclidean.clamped.at'.three r d) = d
-          \Conjunction \pi_1 (divide.euclidean.clamped.at'.three r d) = 3).
+          \Conjunction \pi_2 (divide.euclidean.clamped.three r d) = d
+          \Conjunction \pi_1 (divide.euclidean.clamped.three r d) = 3).
 Proof.
   intros r d h.
   lemma discreteness
@@ -2146,7 +2142,7 @@ Proof.
         let proof loop := Closure.Reflexive.Law.left.absorption &after &g.
         ex (Nat0.Law.order.strict.irreflexivity _ &loop) quodlibet.
   }
-  unfold divide.euclidean.clamped.at'.three in |- *.
+  unfold divide.euclidean.clamped.three in |- *.
   unfold \pi_1, \pi_2, (\min) in |- *.
   lemma reconstruction : ((r \div d) \mul (d : \Nat0.Fast)) \add (r \modulo d) = r.
   {
@@ -2267,12 +2263,12 @@ Module dividend. (* Date.Law.division.clamped.dividend *)
 (* Date.Law.division.clamped.dividend.reconstruction *)
 Lemma reconstruction
   : \forall (r : \Nat0.Fast) (d : \Nat.Fast),
-      (\pi_1 (divide.euclidean.clamped.at'.three r d) \mul (d : \Nat0.Fast))
-        \add \pi_2 (divide.euclidean.clamped.at'.three r d)
+      (\pi_1 (divide.euclidean.clamped.three r d) \mul (d : \Nat0.Fast))
+        \add \pi_2 (divide.euclidean.clamped.three r d)
         = r.
 Proof.
   intros r d.
-  unfold divide.euclidean.clamped.at'.three in |- *.
+  unfold divide.euclidean.clamped.three in |- *.
   unfold \pi_1, \pi_2 in |- *.
   let q := \min (r \div d : \Nat0.Fast) 3 in |- *.
   lemma below : q <= r \div d.
@@ -2334,10 +2330,10 @@ Module quotient. (* Date.Law.division.clamped.quotient *)
 
 (* Date.Law.division.clamped.quotient.boundedness *)
 Lemma boundedness
-  : \forall (r : \Nat0.Fast) (d : \Nat.Fast), \pi_1 (divide.euclidean.clamped.at'.three r d) <= 3.
+  : \forall (r : \Nat0.Fast) (d : \Nat.Fast), \pi_1 (divide.euclidean.clamped.three r d) <= 3.
 Proof.
   intros r d.
-  unfold divide.euclidean.clamped.at'.three in |- *.
+  unfold divide.euclidean.clamped.three in |- *.
   unfold \pi_1 in |- *.
   ipso (Ordered.Law.minimum.right.projection (r \div d : \Nat0.Fast) 3).
 Qed.
@@ -2406,19 +2402,19 @@ Proof.
     quod idem est.
   }
   lemma facto
-    : \pi_2 (divide.euclidean.clamped.at'.three
-      (\pi_2 (divide.euclidean.clamped.at'.three (n \modulo 146097) 36524) \modulo 1461) 365)
+    : \pi_2 (divide.euclidean.clamped.three
+      (\pi_2 (divide.euclidean.clamped.three (n \modulo 146097) 36524) \modulo 1461) 365)
       < days.in'.year
           (Nat0.Fast.successor
             (((400 : \Nat0.Fast) \mul (n \div 146097))
                 \add ((100 : \Nat0.Fast)
-                  \mul \pi_1 (divide.euclidean.clamped.at'.three (n \modulo 146097) 36524))
+                  \mul \pi_1 (divide.euclidean.clamped.three (n \modulo 146097) 36524))
                 \add ((4 : \Nat0.Fast)
-                  \mul (\pi_2 (divide.euclidean.clamped.at'.three (n \modulo 146097) 36524)
+                  \mul (\pi_2 (divide.euclidean.clamped.three (n \modulo 146097) 36524)
                     \div 1461))
                 \add \pi_1
-                    (divide.euclidean.clamped.at'.three
-                      (\pi_2 (divide.euclidean.clamped.at'.three (n \modulo 146097) 36524)
+                    (divide.euclidean.clamped.three
+                      (\pi_2 (divide.euclidean.clamped.three (n \modulo 146097) 36524)
                         \modulo 1461)
                       365))).
   {
@@ -2429,7 +2425,7 @@ Proof.
     let proof q400 := &q400.
     let r400 := n \modulo 146097 in &clamped100 |- *.
     let proof r400 := &r400.
-    let C := divide.euclidean.clamped.at'.three r400 36524 in &clamped100 |- *.
+    let C := divide.euclidean.clamped.three r400 36524 in &clamped100 |- *.
     let proof C := &C.
     let r100 := \pi_2 C in &clamped100 |- *.
     let proof r100 := &r100.
@@ -2438,7 +2434,7 @@ Proof.
     let proof e4 := division_dividend_reconstruction &r100 1461%nat_fast_decimal.
     let proof bounded4 := division_remainder_boundedness &r100 1461%nat_fast_decimal.
     let proof clamped4 := division.clamped.remainder.boundedness (r100 \modulo 1461) 365 &bounded4.
-    let Y := divide.euclidean.clamped.at'.three (r100 \modulo 1461) 365 in &clamped4 |- *.
+    let Y := divide.euclidean.clamped.three (r100 \modulo 1461) 365 in &clamped4 |- *.
     let proof Y := &Y.
     let r1 := \pi_2 Y in &clamped4 |- *.
     let proof r1 := &r1.
@@ -2755,10 +2751,10 @@ Proof.
   }
   lemma facto
     : let C
-      := divide.euclidean.clamped.at'.three (n \modulo days.in'.quadricentennium)
+      := divide.euclidean.clamped.three (n \modulo days.in'.quadricentennium)
         days.in'.century in
       let Y
-        := divide.euclidean.clamped.at'.three (\pi_2 C \modulo days.in'.quadrennium)
+        := divide.euclidean.clamped.three (\pi_2 C \modulo days.in'.quadrennium)
           days.in'.year.common in
       days.before.year
         (Nat0.Fast.successor

@@ -1688,13 +1688,13 @@ Definition divides := \fun (d : \Nat0) (n : \Nat0) .
 
 Module Euclid. (* Nat0.Euclid *)
 
-Module with'. (* Nat0.Euclid.with' *)
+Module avec. (* Nat0.Euclid.avec *)
 
 (* Euclid's algorithm with fuel, so that it is structural and evaluates: each
  * call strips a [Successor]. From [gcd] the second argument never exceeds the
  * fuel, so at fuel [One] it is [+ One], and [+ q] is the right answer there.
  *)
-(* Nat0.Euclid.with'.fuel *)
+(* Nat0.Euclid.avec.fuel *)
 (* [\Nat -> \Nat0 -> \Nat0 -> \Nat0] *)
 Fixpoint fuel (bound : \Nat) (a : \Nat0) (b : \Nat0) : \Nat0 :=
   match b with
@@ -1706,7 +1706,7 @@ Fixpoint fuel (bound : \Nat) (a : \Nat0) (b : \Nat0) : \Nat0 :=
       end
   end.
 
-End with'. (* Nat0.Euclid.with' *)
+End avec. (* Nat0.Euclid.avec *)
 
 End Euclid. (* Nat0.Euclid *)
 
@@ -1716,7 +1716,7 @@ End Euclid. (* Nat0.Euclid *)
 Definition gcd := \fun (a : \Nat0) (b : \Nat0) .
   match b with
   | 0   => a
-  | + q => Euclid.with'.fuel q a (+ q)
+  | + q => Euclid.avec.fuel q a (+ q)
   end.
 
 (* Least Common Multiple, [a] times [b] divided by their [gcd], and [0] when both are [0]. *)
@@ -1850,23 +1850,23 @@ End combine. (* Nat0.combine *)
 
 Module and. (* Nat0.and *)
 
-Module with'. (* Nat0.and.with' *)
+Module avec. (* Nat0.and.avec *)
 
 (* Each bit the [and] of the two; no bit of [n] stays above the highest
  * bit of [m].
  *)
-(* Nat0.and.with'.fuel *)
+(* Nat0.and.avec.fuel *)
 (* [\Nat -> \Nat0 -> \Nat0 -> \Nat0] *)
 Definition fuel := combine.bitwise.with_fuel (\and) false.
 
-End with'. (* Nat0.and.with' *)
+End avec. (* Nat0.and.avec *)
 
 End and. (* Nat0.and *)
 
 (* [m] and [n] bit by bit, [m \add 1] serving as the fuel. *)
 (* Nat0.and *)
 (* [\Nat0 -> \Nat0 -> \Nat0] *)
-Definition and := \fun (m : \Nat0) (n : \Nat0) . and.with'.fuel (successor m) m n.
+Definition and := \fun (m : \Nat0) (n : \Nat0) . and.avec.fuel (successor m) m n.
 
 #[export]
 Instance Nat0_and
@@ -1875,20 +1875,20 @@ Instance Nat0_and
 
 Module or. (* Nat0.or *)
 
-Module with'. (* Nat0.or.with' *)
+Module avec. (* Nat0.or.avec *)
 
-(* As [and.with'.fuel], each bit the [or] of the two. *)
-(* Nat0.or.with'.fuel *)
+(* As [and.avec.fuel], each bit the [or] of the two. *)
+(* Nat0.or.avec.fuel *)
 (* [\Nat -> \Nat0 -> \Nat0 -> \Nat0] *)
 Definition fuel := combine.bitwise.with_fuel (\or) true.
 
-End with'. (* Nat0.or.with' *)
+End avec. (* Nat0.or.avec *)
 
 End or. (* Nat0.or *)
 
 (* Nat0.or *)
 (* [\Nat0 -> \Nat0 -> \Nat0] *)
-Definition or := \fun (m : \Nat0) (n : \Nat0) . or.with'.fuel (successor m) m n.
+Definition or := \fun (m : \Nat0) (n : \Nat0) . or.avec.fuel (successor m) m n.
 
 #[export]
 Instance Nat0_or
@@ -1897,20 +1897,20 @@ Instance Nat0_or
 
 Module xor. (* Nat0.xor *)
 
-Module with'. (* Nat0.xor.with' *)
+Module avec. (* Nat0.xor.avec *)
 
-(* As [and.with'.fuel], each bit the [xor] of the two. *)
-(* Nat0.xor.with'.fuel *)
+(* As [and.avec.fuel], each bit the [xor] of the two. *)
+(* Nat0.xor.avec.fuel *)
 (* [\Nat -> \Nat0 -> \Nat0 -> \Nat0] *)
 Definition fuel := combine.bitwise.with_fuel (\xor) true.
 
-End with'. (* Nat0.xor.with' *)
+End avec. (* Nat0.xor.avec *)
 
 End xor. (* Nat0.xor *)
 
 (* Nat0.xor *)
 (* [\Nat0 -> \Nat0 -> \Nat0] *)
-Definition xor := \fun (m : \Nat0) (n : \Nat0) . xor.with'.fuel (successor m) m n.
+Definition xor := \fun (m : \Nat0) (n : \Nat0) . xor.avec.fuel (successor m) m n.
 
 #[export]
 Instance Nat0_xor
@@ -3790,7 +3790,7 @@ Qed.
 Module fuel. (* Nat0.Law.gcd.fuel *)
 
 (* Nat0.Law.gcd.fuel.zero *)
-Lemma zero : \forall (f : \Nat) (a : \Nat0), Euclid.with'.fuel f a 0 = a.
+Lemma zero : \forall (f : \Nat) (a : \Nat0), Euclid.avec.fuel f a 0 = a.
 Proof.
   intros f a.
   match f with | | f' end; quod idem est.
@@ -3846,7 +3846,7 @@ Qed.
 (* Nat0.Law.gcd.fuel.sufficiency *)
 Lemma sufficiency
   : \forall (f : \Nat) (g : \Nat) (a : \Nat0) (b : \Nat0),
-      b <= + f -> b <= + g -> Euclid.with'.fuel f a b = Euclid.with'.fuel g a b.
+      b <= + f -> b <= + g -> Euclid.avec.fuel f a b = Euclid.avec.fuel g a b.
 Proof.
   intros f.
   match f with | | f' by IH end by Nat.induction.
@@ -6375,7 +6375,7 @@ Qed.
 (* Nat0.Law.appending.fuel.and *)
 Lemma and
   : \forall (f : \Nat) (g : \Nat) (m : \Nat0) (n : \Nat0),
-      m <= + f -> m <= + g -> and.with'.fuel f m n = and.with'.fuel g m n.
+      m <= + f -> m <= + g -> and.avec.fuel f m n = and.avec.fuel g m n.
 Proof.
   ipso (appending.fuel.every_operation (\and) false).
 Qed.
@@ -6383,7 +6383,7 @@ Qed.
 (* Nat0.Law.appending.fuel.or *)
 Lemma or
   : \forall (f : \Nat) (g : \Nat) (m : \Nat0) (n : \Nat0),
-      m <= + f -> m <= + g -> or.with'.fuel f m n = or.with'.fuel g m n.
+      m <= + f -> m <= + g -> or.avec.fuel f m n = or.avec.fuel g m n.
 Proof.
   ipso (appending.fuel.every_operation (\or) true).
 Qed.
@@ -6391,7 +6391,7 @@ Qed.
 (* Nat0.Law.appending.fuel.xor *)
 Lemma xor
   : \forall (f : \Nat) (g : \Nat) (m : \Nat0) (n : \Nat0),
-      m <= + f -> m <= + g -> xor.with'.fuel f m n = xor.with'.fuel g m n.
+      m <= + f -> m <= + g -> xor.avec.fuel f m n = xor.avec.fuel g m n.
 Proof.
   ipso (appending.fuel.every_operation (\xor) true).
 Qed.

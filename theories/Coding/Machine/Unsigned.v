@@ -241,12 +241,12 @@ End append. (* Unsigned.Model.append *)
 
 Module add. (* Unsigned.Model.add *)
 
-Module with'. (* Unsigned.Model.add.with' *)
+Module avec. (* Unsigned.Model.add.avec *)
 
 (* The carry out and the sum of [carried \add x \add y]: the carry is set when the
  * sum of the numbers is not below the modulus.
  *)
-(* Unsigned.Model.add.with'.carry *)
+(* Unsigned.Model.add.avec.carry *)
 (* [Bit -> T -> T -> Bit \Product T] *)
 Definition carry := \fun (carried : Bit) (x : T) (y : T) .
   match x, y with
@@ -262,7 +262,7 @@ Definition carry := \fun (carried : Bit) (x : T) (y : T) .
         (Model.introduction (W.convert.from.nat0.fast sum)))
   end.
 
-End with'. (* Unsigned.Model.add.with' *)
+End avec. (* Unsigned.Model.add.avec *)
 
 End add. (* Unsigned.Model.add *)
 
@@ -283,13 +283,13 @@ Instance T_add
 
 Module sub. (* Unsigned.Model.sub *)
 
-Module with'. (* Unsigned.Model.sub.with' *)
+Module avec. (* Unsigned.Model.sub.avec *)
 
 (* The borrow out and the difference of [x \sub y \sub borrowed]: the borrow is set
  * when the number of [x] is below what is taken from it, and the modulus is
  * lent to [x] before the subtraction.
  *)
-(* Unsigned.Model.sub.with'.borrow *)
+(* Unsigned.Model.sub.avec.borrow *)
 (* [Bit -> T -> T -> Bit \Product T] *)
 Definition borrow := \fun (borrowed : Bit) (x : T) (y : T) .
   match x, y with
@@ -307,7 +307,7 @@ Definition borrow := \fun (borrowed : Bit) (x : T) (y : T) .
               (W.convert.into.nat0.fast a \add Nat0.Fast.Positive modulus) taken))))
   end.
 
-End with'. (* Unsigned.Model.sub.with' *)
+End avec. (* Unsigned.Model.sub.avec *)
 
 End sub. (* Unsigned.Model.sub *)
 
@@ -469,13 +469,13 @@ Add Printing Coercion convert.into.nat0.fast.
 
 Module mul. (* Unsigned.Model.mul *)
 
-Module with'. (* Unsigned.Model.mul.with' *)
+Module avec. (* Unsigned.Model.mul.avec *)
 
 (* The flag and the wrapped product: the flag is set when the product of the
  * values is not below the modulus, as the high half of the full product is
  * then not zero.
  *)
-(* Unsigned.Model.mul.with'.overflow *)
+(* Unsigned.Model.mul.avec.overflow *)
 (* [T -> T -> Bit \Product T] *)
 Definition overflow := \fun (x : T) (y : T) .
   (match ((convert.into.nat0.fast x \mul convert.into.nat0.fast y) <=>
@@ -486,7 +486,7 @@ Definition overflow := \fun (x : T) (y : T) .
    end \product
     (x \mul y)).
 
-End with'. (* Unsigned.Model.mul.with' *)
+End avec. (* Unsigned.Model.mul.avec *)
 
 End mul. (* Unsigned.Model.mul *)
 
@@ -622,8 +622,8 @@ Qed.
 Theorem carry
   : \forall (carry : Bit) (x : T) (y : T),
       (Bit.convert.into.nat0.fast carry \add (x : \Nat0.Fast) \add (y : \Nat0.Fast)
-        = (modulus : \Nat0.Fast) \mul Bit.convert.into.nat0.fast (\pi_1 (add.with'.carry carry x y))
-          \add (\pi_2 (add.with'.carry carry x y) : \Nat0.Fast)).
+        = (modulus : \Nat0.Fast) \mul Bit.convert.into.nat0.fast (\pi_1 (add.avec.carry carry x y))
+          \add (\pi_2 (add.avec.carry carry x y) : \Nat0.Fast)).
 Proof.
   intros carry x y.
   match &x with | introduction a end.
@@ -675,7 +675,7 @@ Proof.
       (Nat0.Fast.Positive modulus)
       (Bit.convert.into.nat0.fast
         (\pi_1
-          (add.with'.carry &carry (Model.introduction &a) (Model.introduction &b)))))
+          (add.avec.carry &carry (Model.introduction &a) (Model.introduction &b)))))
     in |- *.
   lemma read
     : \forall (n : \Nat0.Fast),
@@ -692,9 +692,9 @@ Qed.
 Theorem borrow
   : \forall (borrow : Bit) (x : T) (y : T),
       ((x : \Nat0.Fast) \add (modulus : \Nat0.Fast)
-        \mul Bit.convert.into.nat0.fast (\pi_1 (sub.with'.borrow borrow x y))
+        \mul Bit.convert.into.nat0.fast (\pi_1 (sub.avec.borrow borrow x y))
         = (y : \Nat0.Fast) \add Bit.convert.into.nat0.fast borrow
-          \add (\pi_2 (sub.with'.borrow borrow x y) : \Nat0.Fast)).
+          \add (\pi_2 (sub.avec.borrow borrow x y) : \Nat0.Fast)).
 Proof.
   intros borrow x y.
   match &x with | introduction a end.
@@ -730,7 +730,7 @@ Proof.
       (Nat0.Fast.Positive modulus)
       (Bit.convert.into.nat0.fast
         (\pi_1
-          (sub.with'.borrow &borrow (Model.introduction &a) (Model.introduction &b))))),
+          (sub.avec.borrow &borrow (Model.introduction &a) (Model.introduction &b))))),
     -> (Nat0.Fast.Law.addition.commutativity
       (convert.into.nat0.fast (Model.introduction &b)) (Bit.convert.into.nat0.fast &borrow))
     in |- *.
@@ -768,14 +768,14 @@ Theorem subtraction
       ((((x \sub y : T) : \Nat0.Fast) \add (y : \Nat0.Fast)) \modulo modulus = (x : \Nat0.Fast)).
 Proof.
   intros x y.
-  lemma difference : &x \sub &y = (\pi_2 (sub.with'.borrow 0 &x &y)).
+  lemma difference : &x \sub &y = (\pi_2 (sub.avec.borrow 0 &x &y)).
   {
     match &x with | introduction a end.
     match &y with | introduction b end.
     quod idem est.
   }
   lemma witness
-    : (Bit.convert.into.nat0.fast (\pi_1 (sub.with'.borrow 0 &x &y)) \mul (modulus : \Nat0.Fast)
+    : (Bit.convert.into.nat0.fast (\pi_1 (sub.avec.borrow 0 &x &y)) \mul (modulus : \Nat0.Fast)
         \add convert.into.nat0.fast &x
         = convert.into.nat0.fast (&x \sub &y) \add convert.into.nat0.fast &y
       \Conjunction convert.into.nat0.fast &x < modulus)%nat0_fast.
@@ -784,11 +784,11 @@ Proof.
     - leibniz
         -> &difference,
         -> (Nat0.Fast.Law.multiplication.commutativity
-          (Bit.convert.into.nat0.fast (\pi_1 (sub.with'.borrow 0 &x &y)))
+          (Bit.convert.into.nat0.fast (\pi_1 (sub.avec.borrow 0 &x &y)))
           modulus),
         -> (Nat0.Fast.Law.addition.commutativity
           ((modulus : \Nat0.Fast)
-            \mul Bit.convert.into.nat0.fast (\pi_1 (sub.with'.borrow 0 &x &y)))%nat0_fast
+            \mul Bit.convert.into.nat0.fast (\pi_1 (sub.avec.borrow 0 &x &y)))%nat0_fast
           (convert.into.nat0.fast &x)),
         -> (conversion.borrow 0 &x &y),
         -> (Nat0.Fast.Law.addition.commutativity
@@ -800,7 +800,7 @@ Proof.
         -> &left,
         -> (Nat0.Fast.Law.addition.commutativity
           (convert.into.nat0.fast &y)
-          (convert.into.nat0.fast (\pi_2 (sub.with'.borrow 0 &x &y))))
+          (convert.into.nat0.fast (\pi_2 (sub.avec.borrow 0 &x &y))))
         in |- *.
       quod idem est.
     - ipso (conversion.boundedness &x).
@@ -1305,7 +1305,7 @@ Theorem specification
   : \forall (x : T) (y : T),
       (convert.into.nat0.fast x \add convert.into.nat0.fast y
         = Nat0.Fast.Positive modulus
-          \mul Bit.convert.into.nat0.fast (\pi_1 (add.with'.carry 0 x y))
+          \mul Bit.convert.into.nat0.fast (\pi_1 (add.avec.carry 0 x y))
           \add convert.into.nat0.fast (x \add y))%nat0_fast.
 Proof.
   intros x y.
@@ -1324,11 +1324,11 @@ Theorem specification
   : \forall (x : T) (y : T),
       (convert.into.nat0.fast x
         \add Nat0.Fast.Positive modulus
-            \mul Bit.convert.into.nat0.fast (\pi_1 (sub.with'.borrow 0 x y))
+            \mul Bit.convert.into.nat0.fast (\pi_1 (sub.avec.borrow 0 x y))
         = convert.into.nat0.fast y \add convert.into.nat0.fast (x \sub y))%nat0_fast.
 Proof.
   intros x y.
-  lemma difference : &x \sub &y = (\pi_2 (sub.with'.borrow 0 &x &y)).
+  lemma difference : &x \sub &y = (\pi_2 (sub.avec.borrow 0 &x &y)).
   {
     match &x with | introduction a end.
     match &y with | introduction b end.
@@ -1337,9 +1337,9 @@ Proof.
   let proof b
     : (convert.into.nat0.fast &x
         \add Nat0.Fast.Positive modulus
-            \mul Bit.convert.into.nat0.fast (\pi_1 (sub.with'.borrow 0 &x &y))
+            \mul Bit.convert.into.nat0.fast (\pi_1 (sub.avec.borrow 0 &x &y))
       = (convert.into.nat0.fast &y \add 0)
-        \add convert.into.nat0.fast (\pi_2 (sub.with'.borrow 0 &x &y)))%nat0_fast
+        \add convert.into.nat0.fast (\pi_2 (sub.avec.borrow 0 &x &y)))%nat0_fast
     := conversion.borrow 0 &x &y.
   match (Nat0.Fast.Law.addition.identity (convert.into.nat0.fast &y)) with | _ r end.
   leibniz &r in &b.
@@ -1354,7 +1354,7 @@ Module multiplication. (* Unsigned.Model.Law.flag.multiplication *)
 (* Unsigned.Model.Law.flag.multiplication.specification *)
 Theorem specification
   : \forall (x : T) (y : T),
-      mul.with'.overflow x y
+      mul.avec.overflow x y
       = (match ((convert.into.nat0.fast x \mul convert.into.nat0.fast y) <=>
                 (Nat0.Fast.Positive modulus)) with
          | Comparison.Less    => 0%bit
@@ -1498,13 +1498,13 @@ Module addition. (* Unsigned.Model.Law.overflow.addition *)
 (* Unsigned.Model.Law.overflow.addition.specification *)
 Theorem specification
   : \forall (x : T) (y : T),
-      (\pi_1 (add.with'.carry 0 x y)) = 0%bit
+      (\pi_1 (add.avec.carry 0 x y)) = 0%bit
       \Biconditional (convert.into.nat0.fast x \add convert.into.nat0.fast y
           < Nat0.Fast.Positive modulus)%nat0_fast.
 Proof.
   intros x y.
   let proof s := flag.addition.specification &x &y.
-  match ((\pi_1 (add.with'.carry 0 &x &y))) with | Zero | One end |- f.
+  match ((\pi_1 (add.avec.carry 0 &x &y))) with | Zero | One end |- f.
   - let proof t
       : (convert.into.nat0.fast x \add convert.into.nat0.fast y = convert.into.nat0.fast (x \add y))
       := &s.
@@ -1543,7 +1543,7 @@ Qed.
 (* Unsigned.Model.Law.overflow.addition.exactness *)
 Theorem exactness
   : \forall (x : T) (y : T),
-      (\pi_1 (add.with'.carry 0 x y)) = 0%bit
+      (\pi_1 (add.avec.carry 0 x y)) = 0%bit
       ->
         (convert.into.nat0.fast (x \add y)
           = convert.into.nat0.fast x \add convert.into.nat0.fast y).
@@ -1563,8 +1563,8 @@ Qed.
 (* Unsigned.Model.Law.overflow.addition.monotonicity *)
 Theorem monotonicity
   : \forall (x : T) (y : T) (z : T),
-      (\pi_1 (add.with'.carry 0 x y)) = 0%bit
-      -> (\pi_1 (add.with'.carry 0 x z)) = 0%bit
+      (\pi_1 (add.avec.carry 0 x y)) = 0%bit
+      -> (\pi_1 (add.avec.carry 0 x z)) = 0%bit
       -> y < z -> x \add y < x \add z.
 Proof.
   intros x y z fy fz h.
@@ -1598,11 +1598,11 @@ Module subtraction. (* Unsigned.Model.Law.overflow.subtraction *)
 (* Unsigned.Model.Law.overflow.subtraction.specification *)
 Theorem specification
   : \forall (x : T) (y : T),
-      (\pi_1 (sub.with'.borrow 0 x y)) = 0%bit \Biconditional y <= x.
+      (\pi_1 (sub.avec.borrow 0 x y)) = 0%bit \Biconditional y <= x.
 Proof.
   intros x y.
   let proof s := flag.subtraction.specification &x &y.
-  match ((\pi_1 (sub.with'.borrow 0 &x &y))) with | Zero | One end |- f.
+  match ((\pi_1 (sub.avec.borrow 0 &x &y))) with | Zero | One end |- f.
   - let proof t
       : (convert.into.nat0.fast x \add 0
           = convert.into.nat0.fast y \add convert.into.nat0.fast (x \sub y))%nat0_fast
@@ -1662,7 +1662,7 @@ Qed.
 (* Unsigned.Model.Law.overflow.subtraction.exactness *)
 Theorem exactness
   : \forall (x : T) (y : T),
-      (\pi_1 (sub.with'.borrow 0 x y)) = 0%bit
+      (\pi_1 (sub.avec.borrow 0 x y)) = 0%bit
       ->
         (convert.into.nat0.fast y \add convert.into.nat0.fast (x \sub y)
           = convert.into.nat0.fast x).
@@ -1689,7 +1689,7 @@ Module multiplication. (* Unsigned.Model.Law.overflow.multiplication *)
 (* Unsigned.Model.Law.overflow.multiplication.specification *)
 Theorem specification
   : \forall (x : T) (y : T),
-      (\pi_1 (mul.with'.overflow x y)) = 0%bit
+      (\pi_1 (mul.avec.overflow x y)) = 0%bit
       \Biconditional (convert.into.nat0.fast x \mul convert.into.nat0.fast y
           < Nat0.Fast.Positive modulus)%nat0_fast.
 Proof.
@@ -1726,7 +1726,7 @@ Qed.
 (* Unsigned.Model.Law.overflow.multiplication.exactness *)
 Theorem exactness
   : \forall (x : T) (y : T),
-      (\pi_1 (mul.with'.overflow x y)) = 0%bit
+      (\pi_1 (mul.avec.overflow x y)) = 0%bit
       -> (convert.into.nat0.fast (x \mul y)
           = convert.into.nat0.fast x \mul convert.into.nat0.fast y).
 Proof.
@@ -1747,8 +1747,8 @@ Qed.
 (* Unsigned.Model.Law.overflow.multiplication.monotonicity *)
 Theorem monotonicity
   : \forall (x : T) (y : T) (z : T),
-      (\pi_1 (mul.with'.overflow x y)) = 0%bit
-      -> (\pi_1 (mul.with'.overflow x z)) = 0%bit
+      (\pi_1 (mul.avec.overflow x y)) = 0%bit
+      -> (\pi_1 (mul.avec.overflow x z)) = 0%bit
       -> Zero < x -> y < z -> x \mul y < x \mul z.
 Proof.
   intros x y z fy fz hx h.

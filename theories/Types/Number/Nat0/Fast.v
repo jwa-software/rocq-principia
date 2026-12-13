@@ -477,14 +477,14 @@ Definition Divides := \fun (d : Fast) (n : Fast) .
 
 Module Euclid. (* Nat0.Fast.Euclid *)
 
-Module with'. (* Nat0.Fast.Euclid.with' *)
+Module avec. (* Nat0.Fast.Euclid.avec *)
 
 (* Euclid's algorithm on [a] and [b], two steps for each bit of [bound] below
  * its leading one. Two steps at least halve [b], so while [b] is at most
  * [bound] the steps never run out: at [Nat.Fast.Unity], [b] is [0] or [1], and [1]
  * divides [a].
  *)
-(* Nat0.Fast.Euclid.with'.fuel *)
+(* Nat0.Fast.Euclid.avec.fuel *)
 (* [\Nat.Fast -> Fast -> Fast -> Fast] *)
 Fixpoint fuel (bound : \Nat.Fast) (a : Fast) (b : Fast) : Fast :=
   match b with
@@ -500,7 +500,7 @@ Fixpoint fuel (bound : \Nat.Fast) (a : Fast) (b : Fast) : Fast :=
       end
   end.
 
-End with'. (* Nat0.Fast.Euclid.with' *)
+End avec. (* Nat0.Fast.Euclid.avec *)
 
 End Euclid. (* Nat0.Fast.Euclid *)
 
@@ -510,7 +510,7 @@ End Euclid. (* Nat0.Fast.Euclid *)
 Definition gcd := \fun (a : Fast) (b : Fast) .
   match b with
   | 0   => a
-  | + q => Euclid.with'.fuel q a (+ q)
+  | + q => Euclid.avec.fuel q a (+ q)
   end.
 
 (* Whether [a] and [b] share no divisor but one. *)
@@ -1921,7 +1921,7 @@ Module gcd. (* Nat0.Fast.Law.conversion.gcd *)
 Lemma sufficiency
   : \forall (fuel : \Nat.Fast) (a : Fast) (b : Fast),
       (convert.into.nat0 b <= Nat.Fast.convert.into.nat fuel)%n0 ->
-      convert.into.nat0 (Euclid.with'.fuel fuel a b)
+      convert.into.nat0 (Euclid.avec.fuel fuel a b)
       = Nat0.gcd (convert.into.nat0 a) (convert.into.nat0 b).
 Proof.
   intro fuel.
@@ -1934,17 +1934,17 @@ Proof.
     : \forall (f : \Nat.Fast),
         (\forall (a : Fast) (b : Fast),
           (convert.into.nat0 b <= Nat.Fast.convert.into.nat f)%n0 ->
-          convert.into.nat0 (Euclid.with'.fuel f a b)
+          convert.into.nat0 (Euclid.avec.fuel f a b)
           = Nat0.gcd (convert.into.nat0 a) (convert.into.nat0 b)) ->
         \forall (a : Fast) (b : Fast),
           (convert.into.nat0 b <= Nat.Fast.convert.into.nat (f :: 1)%nat_fast)%n0 ->
-          convert.into.nat0 (Euclid.with'.fuel (f :: 1)%nat_fast a b)
+          convert.into.nat0 (Euclid.avec.fuel (f :: 1)%nat_fast a b)
           = Nat0.gcd (convert.into.nat0 a) (convert.into.nat0 b).
   {
     intros f IH a b h.
     match b with | | q end.
     -
-      lemma facto : convert.into.nat0 (Euclid.with'.fuel (&f :: 1)%nat_fast &a 0)
+      lemma facto : convert.into.nat0 (Euclid.avec.fuel (&f :: 1)%nat_fast &a 0)
         = convert.into.nat0 &a.
       {
         quod idem est.
@@ -1957,10 +1957,10 @@ Proof.
     -
       leibniz (&magnitude &q) in &h.
       lemma unfolding
-        : Euclid.with'.fuel (&f :: 1)%nat_fast &a (+ &q)
+        : Euclid.avec.fuel (&f :: 1)%nat_fast &a (+ &q)
           = match &a \modulo &q with
             | 0   => + &q
-            | + r => Euclid.with'.fuel &f (+ r) ((+ &q) \modulo r)
+            | + r => Euclid.avec.fuel &f (+ r) ((+ &q) \modulo r)
             end.
       {
         quod idem est.
@@ -2132,7 +2132,7 @@ Proof.
     intros a b h.
     match b with | | q end.
     +
-      lemma facto : convert.into.nat0 (Euclid.with'.fuel Nat.Fast.Unity &a 0)
+      lemma facto : convert.into.nat0 (Euclid.avec.fuel Nat.Fast.Unity &a 0)
         = convert.into.nat0 &a.
       {
         quod idem est.
@@ -2143,7 +2143,7 @@ Proof.
         in |- *.
       ipso (Nat0.Law.gcd.zero (convert.into.nat0 &a)).
     +
-      lemma unfolding : Euclid.with'.fuel Nat.Fast.Unity &a (+ &q) = + &q.
+      lemma unfolding : Euclid.avec.fuel Nat.Fast.Unity &a (+ &q) = + &q.
       {
         quod idem est.
       }
@@ -2218,8 +2218,8 @@ Proof.
       -
         ipso (_ \disj (Nat0.Law.order.strict.transitivity &less &step)).
     }
-    lemma same : Euclid.with'.fuel (&f :: 0)%nat_fast &a &b
-      = Euclid.with'.fuel (&f :: 1)%nat_fast &a &b.
+    lemma same : Euclid.avec.fuel (&f :: 0)%nat_fast &a &b
+      = Euclid.avec.fuel (&f :: 1)%nat_fast &a &b.
     {
       match b with | | q end; quod idem est.
     }
@@ -4422,7 +4422,7 @@ End bitwise. (* Nat0.Fast.Law.bitwise *)
 
 Module dec. (* Nat0.Fast.Law.dec *)
 
-(* The step of [Nat.Fast.double.dec.with'.carry] at one digit, in four shapes, since
+(* The step of [Nat.Fast.double.dec.avec.carry] at one digit, in four shapes, since
  * [convert.from.dec] adds no term for a digit 0: [u] and [o] are the
  * carries out and in, [k] the digit read and [v] the digit written.
  *)
@@ -4520,7 +4520,7 @@ Qed.
 
 End step. (* Nat0.Fast.Law.dec.step *)
 
-(* [Nat.Fast.double.dec.with'.carry c d] read after the digits [a] stands for is twice [d]
+(* [Nat.Fast.double.dec.avec.carry c d] read after the digits [a] stands for is twice [d]
  * read after them, plus [c]: the carry it returns goes in front.
  *)
 (* Nat0.Fast.Law.dec.doubling *)
@@ -4528,11 +4528,11 @@ Lemma doubling
   : \forall (c : \Bool) (d : Literal.DEC.Unsigned) (a : Fast),
       convert.from.dec
         (a \mul (+ 10%nat_fast)
-          \add match \pi_1 (Nat.Fast.double.dec.with'.carry c d) with
+          \add match \pi_1 (Nat.Fast.double.dec.avec.carry c d) with
             | true  => (+ 1%nat_fast)
             | false => 0
             end)
-        (\pi_2 (Nat.Fast.double.dec.with'.carry c d))
+        (\pi_2 (Nat.Fast.double.dec.avec.carry c d))
       = convert.from.dec a d \mul (+ 10%nat_fast)
         \add match c with | true => (+ 1%nat_fast) | false => 0 end.
 Proof.
@@ -4545,7 +4545,7 @@ Proof.
     quod idem est.
   - intro a.
     simpl.
-    match (Nat.Fast.double.dec.with'.carry &c &d') with | o e end.
+    match (Nat.Fast.double.dec.avec.carry &c &d') with | o e end.
     simpl &IH |- *.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast)))) in |- *.
@@ -4560,7 +4560,7 @@ Proof.
       ipso facto.
   - intro a.
     simpl.
-    match (Nat.Fast.double.dec.with'.carry &c &d') with | o e end.
+    match (Nat.Fast.double.dec.avec.carry &c &d') with | o e end.
     simpl &IH |- *.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 1%nat_fast)))) in |- *.
@@ -4576,7 +4576,7 @@ Proof.
       ipso facto.
   - intro a.
     simpl.
-    match (Nat.Fast.double.dec.with'.carry &c &d') with | o e end.
+    match (Nat.Fast.double.dec.avec.carry &c &d') with | o e end.
     simpl &IH |- *.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 10%nat_fast)))) in |- *.
@@ -4592,7 +4592,7 @@ Proof.
       ipso facto.
   - intro a.
     simpl.
-    match (Nat.Fast.double.dec.with'.carry &c &d') with | o e end.
+    match (Nat.Fast.double.dec.avec.carry &c &d') with | o e end.
     simpl &IH |- *.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 11%nat_fast)))) in |- *.
@@ -4608,7 +4608,7 @@ Proof.
       ipso facto.
   - intro a.
     simpl.
-    match (Nat.Fast.double.dec.with'.carry &c &d') with | o e end.
+    match (Nat.Fast.double.dec.avec.carry &c &d') with | o e end.
     simpl &IH |- *.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 100%nat_fast)))) in |- *.
@@ -4624,7 +4624,7 @@ Proof.
       ipso facto.
   - intro a.
     simpl.
-    match (Nat.Fast.double.dec.with'.carry &c &d') with | o e end.
+    match (Nat.Fast.double.dec.avec.carry &c &d') with | o e end.
     simpl &IH |- *.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 101%nat_fast)))) in |- *.
@@ -4640,7 +4640,7 @@ Proof.
       ipso facto.
   - intro a.
     simpl.
-    match (Nat.Fast.double.dec.with'.carry &c &d') with | o e end.
+    match (Nat.Fast.double.dec.avec.carry &c &d') with | o e end.
     simpl &IH |- *.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 110%nat_fast)))) in |- *.
@@ -4657,7 +4657,7 @@ Proof.
       ipso facto.
   - intro a.
     simpl.
-    match (Nat.Fast.double.dec.with'.carry &c &d') with | o e end.
+    match (Nat.Fast.double.dec.avec.carry &c &d') with | o e end.
     simpl &IH |- *.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 111%nat_fast)))) in |- *.
@@ -4674,7 +4674,7 @@ Proof.
       ipso facto.
   - intro a.
     simpl.
-    match (Nat.Fast.double.dec.with'.carry &c &d') with | o e end.
+    match (Nat.Fast.double.dec.avec.carry &c &d') with | o e end.
     simpl &IH |- *.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 1000%nat_fast)))) in |- *.
@@ -4691,7 +4691,7 @@ Proof.
       ipso facto.
   - intro a.
     simpl.
-    match (Nat.Fast.double.dec.with'.carry &c &d') with | o e end.
+    match (Nat.Fast.double.dec.avec.carry &c &d') with | o e end.
     simpl &IH |- *.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 1001%nat_fast)))) in |- *.
@@ -4718,7 +4718,7 @@ Proof.
   - quod idem est.
   - simpl &IH |- *.
     let proof twice := dec.doubling false (Nat.Fast.convert.into.dec &p') 0.
-    match (Nat.Fast.double.dec.with'.carry false (Nat.Fast.convert.into.dec &p')) with | o e end.
+    match (Nat.Fast.double.dec.avec.carry false (Nat.Fast.convert.into.dec &p')) with | o e end.
     leibniz &IH in &twice.
     match &o with | | end.
     + let proof twice : convert.from.dec (+ 1%nat_fast) &e = + (&p' \mul 10%nat_fast) := &twice.
@@ -4729,7 +4729,7 @@ Proof.
       ipso &twice.
   - simpl &IH |- *.
     let proof twice := dec.doubling true (Nat.Fast.convert.into.dec &p') 0.
-    match (Nat.Fast.double.dec.with'.carry true (Nat.Fast.convert.into.dec &p')) with | o e end.
+    match (Nat.Fast.double.dec.avec.carry true (Nat.Fast.convert.into.dec &p')) with | o e end.
     leibniz &IH in &twice.
     match &o with | | end.
     + let proof twice : convert.from.dec (+ 1%nat_fast) &e

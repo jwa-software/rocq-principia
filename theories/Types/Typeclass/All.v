@@ -15,7 +15,7 @@ From Principia Require Export Core.All.
 (* The types the classes name: [Bool] and [Comparison] for their tests,
  * [Nat0] for [Sized.cardinality], [Assert] for the reflection laws, [Option]
  * and [Product] for [Iterator.next], [WF] and [Accessible] for [Iterator.wf],
- * and [Nat] for the fuel of [Iterator.fold.with'.fuel].
+ * and [Nat] for the fuel of [Iterator.fold.avec.fuel].
  *)
 From Principia Require Export Relation.Accessible.
 From Principia Require Export Relation.WF.

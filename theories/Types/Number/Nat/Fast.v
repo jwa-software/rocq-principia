@@ -149,7 +149,7 @@ Definition bit := \fun (bit : \Bool) (b : Fast) .
   | false => b
   end.
 
-Module with'. (* Nat.Fast.add.with' *)
+Module avec. (* Nat.Fast.add.avec *)
 
 (* Bit by bit from the least significant end, the carry passed on: [a \add b]
  * when [carried] is [false], [a \add b \add 1] when it is [true]. Each bit is read
@@ -166,7 +166,7 @@ Module with'. (* Nat.Fast.add.with' *)
  * would then call [increment] once per digit and a sum would cost the square of
  * its length instead of its length.
  *)
-(* Nat.Fast.add.with'.carry *)
+(* Nat.Fast.add.avec.carry *)
 (* [\Bool -> Fast -> Fast -> Fast] *)
 Fixpoint carry (carried : \Bool) (a : Fast) (b : Fast) : Fast :=
   match a, b with
@@ -181,13 +181,13 @@ Fixpoint carry (carried : \Bool) (a : Fast) (b : Fast) : Fast :=
   | a' :: 1, b' :: 1 => append.bit carried (carry true a' b')
   end.
 
-End with'. (* Nat.Fast.add.with' *)
+End avec. (* Nat.Fast.add.avec *)
 
 End add. (* Nat.Fast.add *)
 
 (* Nat.Fast.add *)
 (* [Fast -> Fast -> Fast] *)
-Definition add := \fun (a : Fast) (b : Fast) . add.with'.carry false a b.
+Definition add := \fun (a : Fast) (b : Fast) . add.avec.carry false a b.
 
 #[export]
 Instance Nat_Fast_add
@@ -286,21 +286,21 @@ Abbreviation Difference := Difference.T.
 
 Module difference. (* Nat.Fast.difference *)
 
-Module with'. (* Nat.Fast.difference.with' *)
+Module avec. (* Nat.Fast.difference.avec *)
 
 (* Bit by bit from the least significant end, the borrow passed on as
- * [add.with'.carry] passes its carry: [a \sub b] when [borrowed] is [false],
+ * [add.avec.carry] passes its carry: [a \sub b] when [borrowed] is [false],
  * [a \sub b \sub 1] when it is [true].
  *
  * Seven of the nine cases answer for both borrows at once, in the shape
  * [Difference.append.bit <this bit> <the rest>] that every case of
- * [add.with'.carry] has. Two cannot. At [Unity] against [Unity] the answer is
+ * [add.avec.carry] has. Two cannot. At [Unity] against [Unity] the answer is
  * [Equal] or [Less], and neither is a bit appended to anything. At [AppendOne]
  * against [Unity] the borrow decides whether the rest is [a'] or [a' \sub 1],
  * which are answers of different shapes rather than one answer under two
  * bits. Those two keep a [match borrowed] of their own.
  *)
-(* Nat.Fast.difference.with'.borrow *)
+(* Nat.Fast.difference.avec.borrow *)
 (* [\Bool -> Fast -> Fast -> Difference] *)
 Fixpoint borrow (borrowed : \Bool) (a : Fast) (b : Fast) : Difference :=
   match a, b with
@@ -323,13 +323,13 @@ Fixpoint borrow (borrowed : \Bool) (a : Fast) (b : Fast) : Difference :=
   | a' :: 1, b' :: 1 => Difference.append.bit borrowed (borrow borrowed a' b')
   end.
 
-End with'. (* Nat.Fast.difference.with' *)
+End avec. (* Nat.Fast.difference.avec *)
 
 End difference. (* Nat.Fast.difference *)
 
 (* Nat.Fast.difference *)
 (* [Fast -> Fast -> Difference] *)
-Definition difference := \fun (a : Fast) (b : Fast) . difference.with'.borrow false a b.
+Definition difference := \fun (a : Fast) (b : Fast) . difference.avec.borrow false a b.
 
 (* Nat.Fast.LessThan *)
 (* [Fast -> Fast -> \Prop] *)
@@ -479,13 +479,13 @@ Module double. (* Nat.Fast.double *)
 
 Module dec. (* Nat.Fast.double.dec *)
 
-Module with'. (* Nat.Fast.double.dec.with' *)
+Module avec. (* Nat.Fast.double.dec.avec *)
 
 (* The carry out and the digits of twice [d] plus [carried], [d] the most
  * significant digit first: [carried] goes in at the lowest digit and each
  * digit passes its own carry up.
  *)
-(* Nat.Fast.double.dec.with'.carry *)
+(* Nat.Fast.double.dec.avec.carry *)
 (* [\Bool -> Literal.DEC.Unsigned -> \Bool \Product Literal.DEC.Unsigned] *)
 Fixpoint carry (carried : \Bool) (d : Literal.DEC.Unsigned) : \Bool \Product Literal.DEC.Unsigned :=
   match d with
@@ -544,7 +544,7 @@ Fixpoint carry (carried : \Bool) (d : Literal.DEC.Unsigned) : \Bool \Product Lit
         (select.digit (\pi_1 r) Literal.DEC.Unsigned.Eight Literal.DEC.Unsigned.Nine (\pi_2 r)))
   end.
 
-End with'. (* Nat.Fast.double.dec.with' *)
+End avec. (* Nat.Fast.double.dec.avec *)
 
 End dec. (* Nat.Fast.double.dec *)
 
@@ -580,8 +580,8 @@ Fixpoint dec (b : Fast) : Literal.DEC.Unsigned :=
       Literal.DEC.Unsigned.One (\pi_2 r)) in
   match b with
   | Unity   => Literal.DEC.Unsigned.One Literal.DEC.Unsigned.End
-  | b' :: 0 => grow (double.dec.with'.carry false (dec b'))
-  | b' :: 1 => grow (double.dec.with'.carry true (dec b'))
+  | b' :: 0 => grow (double.dec.avec.carry false (dec b'))
+  | b' :: 1 => grow (double.dec.avec.carry true (dec b'))
   end.
 
 Module numeral. (* Nat.Fast.convert.into.numeral *)
@@ -773,7 +773,7 @@ Qed.
 (* Nat.Fast.Law.conversion.carry *)
 Lemma carry
   : \forall (carry : \Bool) (a : Fast) (b : Fast),
-      convert.into.nat (add.with'.carry carry a b)
+      convert.into.nat (add.avec.carry carry a b)
       = match carry with
         | true  => Nat.Successor (convert.into.nat a \add convert.into.nat b)
         | false => (convert.into.nat a \add convert.into.nat b)
@@ -837,7 +837,7 @@ Proof.
       *
         simpl.
         let proof e
-          : convert.into.nat (add.with'.carry false &a' &b')
+          : convert.into.nat (add.avec.carry false &a' &b')
             = (convert.into.nat &a' \add convert.into.nat &b')
           := &IH false &b'.
         leibniz &e in |- *.
@@ -848,7 +848,7 @@ Proof.
       *
         simpl.
         let proof e
-          : convert.into.nat (add.with'.carry false &a' &b')
+          : convert.into.nat (add.avec.carry false &a' &b')
             = (convert.into.nat &a' \add convert.into.nat &b')
           := &IH false &b'.
         leibniz &e in |- *.
@@ -861,7 +861,7 @@ Proof.
       *
         simpl.
         let proof e
-          : convert.into.nat (add.with'.carry true &a' &b')
+          : convert.into.nat (add.avec.carry true &a' &b')
             = Nat.Successor (convert.into.nat &a' \add convert.into.nat &b')
           := &IH true &b'.
         leibniz &e in |- *.
@@ -877,7 +877,7 @@ Proof.
       *
         simpl.
         let proof e
-          : convert.into.nat (add.with'.carry false &a' &b')
+          : convert.into.nat (add.avec.carry false &a' &b')
             = (convert.into.nat &a' \add convert.into.nat &b')
           := &IH false &b'.
         leibniz &e in |- *.
@@ -914,7 +914,7 @@ Proof.
       *
         simpl.
         let proof e
-          : convert.into.nat (add.with'.carry true &a' &b')
+          : convert.into.nat (add.avec.carry true &a' &b')
             = Nat.Successor (convert.into.nat &a' \add convert.into.nat &b')
           := &IH true &b'.
         leibniz &e in |- *.
@@ -928,7 +928,7 @@ Proof.
       *
         simpl.
         let proof e
-          : convert.into.nat (add.with'.carry false &a' &b')
+          : convert.into.nat (add.avec.carry false &a' &b')
             = (convert.into.nat &a' \add convert.into.nat &b')
           := &IH false &b'.
         leibniz &e in |- *.
@@ -942,7 +942,7 @@ Proof.
       *
         simpl.
         let proof e
-          : convert.into.nat (add.with'.carry true &a' &b')
+          : convert.into.nat (add.avec.carry true &a' &b')
             = Nat.Successor (convert.into.nat &a' \add convert.into.nat &b')
           := &IH true &b'.
         leibniz &e in |- *.
@@ -958,7 +958,7 @@ Proof.
       *
         simpl.
         let proof e
-          : convert.into.nat (add.with'.carry true &a' &b')
+          : convert.into.nat (add.avec.carry true &a' &b')
             = Nat.Successor (convert.into.nat &a' \add convert.into.nat &b')
           := &IH true &b'.
         leibniz &e in |- *.
@@ -1091,7 +1091,7 @@ Module difference. (* Nat.Fast.Law.conversion.difference *)
 
 (* A difference [d] stands for [m \sub n] when its outcome agrees with [m] and
  * [n]; the lemmas below carry that agreement through the operations
- * [difference.with'.borrow] applies to the difference of the rest.
+ * [difference.avec.borrow] applies to the difference of the rest.
  *)
 (* Nat.Fast.Law.conversion.difference.doubling *)
 Lemma doubling
@@ -1242,14 +1242,14 @@ Lemma borrow
   : \forall (borrow : \Bool) (a : Fast) (b : Fast),
       match borrow with
       | true  =>
-          match difference.with'.borrow true a b with
+          match difference.avec.borrow true a b with
           | Difference.Less      => (convert.into.nat a < Nat.Successor (convert.into.nat b))%n
           | Difference.Equal     => convert.into.nat a = Nat.Successor (convert.into.nat b)
           | Difference.Greater p =>
             (Nat.Successor (convert.into.nat b) \add convert.into.nat p) = convert.into.nat a
           end
       | false =>
-          match difference.with'.borrow false a b with
+          match difference.avec.borrow false a b with
           | Difference.Less      => (convert.into.nat a < convert.into.nat b)%n
           | Difference.Equal     => convert.into.nat a = convert.into.nat b
           | Difference.Greater p =>
@@ -1317,16 +1317,16 @@ Proof.
       match borrow with | true | false end.
       *
         let proof facto := conversion.difference.doubling
-          (difference.with'.borrow false &a' Unity) (convert.into.nat &a') Nat.One
+          (difference.avec.borrow false &a' Unity) (convert.into.nat &a') Nat.One
             (&IH false Unity).
         ipso facto.
       *
         let proof h := conversion.difference.doubling.successor
-                        (difference.with'.borrow false &a' Unity) (convert.into.nat &a') Nat.One
+                        (difference.avec.borrow false &a' Unity) (convert.into.nat &a') Nat.One
                         (&IH false Unity).
         let proof facto := modus aequans
           (conversion.difference.cancellation
-            (Difference.append.one (difference.with'.borrow false &a' Unity))
+            (Difference.append.one (difference.avec.borrow false &a' Unity))
             (convert.into.nat &a' \add convert.into.nat &a') Nat.One),
           &h.
         ipso facto.
@@ -1334,37 +1334,37 @@ Proof.
       match borrow with | true | false end.
       *
         let proof h := conversion.difference.doubling.successor
-                        (difference.with'.borrow true &a' &b') (convert.into.nat &a')
+                        (difference.avec.borrow true &a' &b') (convert.into.nat &a')
                         (Nat.Successor (convert.into.nat &b')) (&IH true &b').
         leibniz (Nat.Law.addition.successor (convert.into.nat &b') (convert.into.nat &b')) in &h.
         let proof facto := modus aequans
           (conversion.difference.cancellation
-            (Difference.append.one (difference.with'.borrow true &a' &b'))
+            (Difference.append.one (difference.avec.borrow true &a' &b'))
             (convert.into.nat &a' \add convert.into.nat &a')
             (Nat.Successor (convert.into.nat &b' \add convert.into.nat &b'))),
           &h.
         ipso facto.
       *
         let proof facto := conversion.difference.doubling
-          (difference.with'.borrow false &a' &b') (convert.into.nat &a') (convert.into.nat &b')
+          (difference.avec.borrow false &a' &b') (convert.into.nat &a') (convert.into.nat &b')
           (&IH false &b').
         ipso facto.
     +
       match borrow with | true | false end.
       *
         let proof h := conversion.difference.doubling
-                        (difference.with'.borrow true &a' &b') (convert.into.nat &a')
+                        (difference.avec.borrow true &a' &b') (convert.into.nat &a')
                         (Nat.Successor (convert.into.nat &b')) (&IH true &b').
         leibniz (Nat.Law.addition.successor (convert.into.nat &b') (convert.into.nat &b')) in &h.
         ipso &h.
       *
         let proof h := conversion.difference.doubling.successor
-                        (difference.with'.borrow true &a' &b') (convert.into.nat &a')
+                        (difference.avec.borrow true &a' &b') (convert.into.nat &a')
                         (Nat.Successor (convert.into.nat &b')) (&IH true &b').
         leibniz (Nat.Law.addition.successor (convert.into.nat &b') (convert.into.nat &b')) in &h.
         let proof facto := modus aequans
           (conversion.difference.cancellation
-            (Difference.append.one (difference.with'.borrow true &a' &b'))
+            (Difference.append.one (difference.avec.borrow true &a' &b'))
             (convert.into.nat &a' \add convert.into.nat &a')
             (Nat.Successor (convert.into.nat &b' \add convert.into.nat &b'))),
           &h.
@@ -1383,7 +1383,7 @@ Proof.
       end; try? [quod idem est].
       let proof facto
         := conversion.difference.doubling.successor
-          (difference.with'.borrow false &a' Unity)
+          (difference.avec.borrow false &a' Unity)
           (convert.into.nat &a')
           Nat.One
           (&IH false Unity).
@@ -1396,21 +1396,21 @@ Proof.
       *
         let proof h
           := conversion.difference.doubling
-            (difference.with'.borrow false &a' &b')
+            (difference.avec.borrow false &a' &b')
             (convert.into.nat &a')
             (convert.into.nat &b')
             (&IH false &b').
         let proof facto
           := modus aequans
               (conversion.difference.cancellation
-                (Difference.append.zero (difference.with'.borrow false &a' &b'))
+                (Difference.append.zero (difference.avec.borrow false &a' &b'))
                 (convert.into.nat &a' \add convert.into.nat &a')
                 (convert.into.nat &b' \add convert.into.nat &b')),
             &h.
         ipso facto.
       *
         let proof facto := conversion.difference.doubling.successor
-          (difference.with'.borrow false &a' &b') (convert.into.nat &a') (convert.into.nat &b')
+          (difference.avec.borrow false &a' &b') (convert.into.nat &a') (convert.into.nat &b')
           (&IH false &b').
         ipso facto.
     +
@@ -1421,7 +1421,7 @@ Proof.
       *
         let proof facto
           := conversion.difference.doubling.successor
-            (difference.with'.borrow true &a' &b')
+            (difference.avec.borrow true &a' &b')
             (convert.into.nat &a')
             (Nat.Successor (convert.into.nat &b'))
             (&IH true &b').
@@ -1430,14 +1430,14 @@ Proof.
       *
         let proof h
           := conversion.difference.doubling
-            (difference.with'.borrow false &a' &b')
+            (difference.avec.borrow false &a' &b')
             (convert.into.nat &a')
             (convert.into.nat &b')
             (&IH false &b').
         let proof facto
           := modus aequans
             (conversion.difference.cancellation
-              (Difference.append.zero (difference.with'.borrow false &a' &b'))
+              (Difference.append.zero (difference.avec.borrow false &a' &b'))
               (convert.into.nat &a' \add convert.into.nat &a')
               (convert.into.nat &b' \add convert.into.nat &b')),
             &h.
@@ -2162,18 +2162,18 @@ Proof.
     + ex &IH quodlibet.
     + ex &IH quodlibet.
     + simpl.
-      match (double.dec.with'.carry false &d) : Product with
+      match (double.dec.avec.carry false &d) : Product with
       | introduction o e
       end.
       match &o with | true | false end; simpl; ipso \verum.
     + simpl.
-      match (double.dec.with'.carry false &d) : Product with | introduction o e end.
+      match (double.dec.avec.carry false &d) : Product with | introduction o e end.
       match &o with | true | false end; simpl; ipso \verum.
     + simpl.
-      match (double.dec.with'.carry false &d) : Product with | introduction o e end.
+      match (double.dec.avec.carry false &d) : Product with | introduction o e end.
       match &o with | true | false end; simpl; ipso \verum.
     + simpl.
-      match (double.dec.with'.carry false &d) : Product with | introduction o e end.
+      match (double.dec.avec.carry false &d) : Product with | introduction o e end.
       match &o with | true | false end; simpl; ipso \verum.
     + simpl.
       ipso \verum.
@@ -2192,13 +2192,13 @@ Proof.
     end.
     + ex &IH quodlibet.
     + ex &IH quodlibet.
-    + simpl. match (double.dec.with'.carry true &d) : Product with | introduction o e end.
+    + simpl. match (double.dec.avec.carry true &d) : Product with | introduction o e end.
       match &o with | true | false end; simpl; ipso \verum.
-    + simpl. match (double.dec.with'.carry true &d) : Product with | introduction o e end.
+    + simpl. match (double.dec.avec.carry true &d) : Product with | introduction o e end.
       match &o with | true | false end; simpl; ipso \verum.
-    + simpl. match (double.dec.with'.carry true &d) : Product with | introduction o e end.
+    + simpl. match (double.dec.avec.carry true &d) : Product with | introduction o e end.
       match &o with | true | false end; simpl; ipso \verum.
-    + simpl. match (double.dec.with'.carry true &d) : Product with | introduction o e end.
+    + simpl. match (double.dec.avec.carry true &d) : Product with | introduction o e end.
       match &o with | true | false end; simpl; ipso \verum.
     + simpl.
       ipso \verum.

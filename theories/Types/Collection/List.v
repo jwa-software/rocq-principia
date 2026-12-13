@@ -667,13 +667,11 @@ Module zip. (* List.zip *)
 (* [f] applied to the elements of [l1] and [l2] in step, the first of each,
  * then the second, and so on; it stops with the shorter list, as [zip].
  *)
-(* List.zip.with' *)
-(* [\forall {A : \Universe} {B : \Universe} {C : \Universe}, (A -> B -> C) -> \List[A] -> \List[B]
- * -> \List[C]]
+(* List.zip.avec *)
+(* [\forall {A : \Universe} {B : \Universe} {C : \Universe}, (A -> B -> C) -> \List[A] -> \List[B] -> \List[C]]
  *)
-Definition with'
-  := \fun {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B -> C) (l1 : \List[A])
-      (l2 : \List[B]) .
+Definition avec
+  := \fun {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B -> C) (l1 : \List[A]) (l2 : \List[B]) .
   (fix go (m1 : \List[A]) (m2 : \List[B]) (r : \List[C]) : \List[C] :=
     match m1, m2 with
     | a :: m1', b :: m2' => go m1' m2' (f a b :: r)
@@ -774,9 +772,9 @@ End drop. (* List.drop *)
 
 Module split. (* List.split *)
 
-(* List.split.at' *)
+(* List.split.index *)
 (* [\forall {A : \Universe}, \Nat0.Fast -> \List[A] -> \List[A] \Product \List[A]] *)
-Definition at' := \fun {A : \Universe} (n : \Nat0.Fast) (l : \List[A]) .
+Definition index := \fun {A : \Universe} (n : \Nat0.Fast) (l : \List[A]) .
   ((take n l) \product (drop n l)).
 
 End split. (* List.split *)
@@ -999,7 +997,7 @@ End sort. (* List.sort *)
 (* Sortedness by the test [r]: every element passes [r] with each that
  * follows it, so [(\precedes)] asks for a strictly increasing list and
  * [(\precedes_or_equal_to)] for a non-decreasing one. Stated with [All]
- * rather than on neighbours, so that [insert] is checked one element at a
+ * rather than on neighbors, so that [insert] is checked one element at a
  * time.
  *)
 (* List.Sorted *)
@@ -1136,7 +1134,7 @@ Definition difference
     end)
     l m [].
 
-(* [l] with each run of equal neighbours kept once, so a list increasing but for repeats
+(* [l] with each run of equal neighbors kept once, so a list increasing but for repeats
  * becomes strictly increasing.
  *)
 (* List.sorted.deduplicate *)
@@ -4071,13 +4069,13 @@ Proof.
           per Nat0.Law.incrementation.specification &x.
 Qed.
 
-(* The laws of [zip.with']: each lifts a law of [f] to lists, element by
+(* The laws of [zip.avec]: each lifts a law of [f] to lists, element by
  * element. Where the lists differ in length, both sides stop with the
  * shortest, so no law asks for lists of one length.
  *)
-Module with'. (* List.Law.zipping.with' *)
+Module avec. (* List.Law.zipping.avec *)
 
-(* The loop of [zip.with'] puts its accumulator, reversed, in front of what [zip.with'] gives. *)
+(* The loop of [zip.avec] puts its accumulator, reversed, in front of what [zip.avec] gives. *)
 #[local]
 Lemma loop
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B -> C) (m1 : \List[A])
@@ -4089,7 +4087,7 @@ Lemma loop
         | _ :: _, []         => reverse r
         end)
         m1 m2 r
-      = fold.left (\fun (s : \List[C]) (x : C) . x :: s) (zip.with' f m1 m2) r.
+      = fold.left (\fun (s : \List[C]) (x : C) . x :: s) (zip.avec f m1 m2) r.
 Proof.
   intros A B C f m1.
   match &m1 with | Nil | Cons a (m1' by IH) end by List.induction.
@@ -4097,7 +4095,7 @@ Proof.
     quod idem est.
   - intros m2 r.
     match &m2 with | Nil | Cons b m2' end; try? [quod idem est].
-    apply \delta-reduction zip.with' to |- *.
+    apply \delta-reduction zip.avec to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
@@ -4109,48 +4107,48 @@ Proof.
     quod idem est.
 Qed.
 
-Module case. (* List.Law.zipping.with'.case *)
+Module case. (* List.Law.zipping.avec.case *)
 
-Module base. (* List.Law.zipping.with'.case.base *)
+Module base. (* List.Law.zipping.avec.case.base *)
 
-(* List.Law.zipping.with'.case.base.left *)
+(* List.Law.zipping.avec.case.base.left *)
 Theorem left
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B -> C) (l2 : \List[B]),
-      zip.with' f [] l2 = [].
+      zip.avec f [] l2 = [].
 Proof.
   intros A B C f l2.
   quod idem est.
 Qed.
 
-(* List.Law.zipping.with'.case.base.right *)
+(* List.Law.zipping.avec.case.base.right *)
 Theorem right
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B -> C) (l1 : \List[A]),
-      zip.with' f l1 [] = [].
+      zip.avec f l1 [] = [].
 Proof.
   intros A B C f l1.
   match &l1 with | Nil | Cons a l1' end; quod idem est.
 Qed.
 
-End base. (* List.Law.zipping.with'.case.base *)
+End base. (* List.Law.zipping.avec.case.base *)
 
-(* List.Law.zipping.with'.case.recurrence *)
+(* List.Law.zipping.avec.case.recurrence *)
 Theorem recurrence
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B -> C) (a : A) (b : B)
       (l1 : \List[A]) (l2 : \List[B]),
-      zip.with' f (a :: l1) (b :: l2) = f a b :: zip.with' f l1 l2.
+      zip.avec f (a :: l1) (b :: l2) = f a b :: zip.avec f l1 l2.
 Proof.
   intros A B C f a b l1 l2.
-  ipso (zipping.with'.loop &f &l1 &l2 (&f &a &b :: [])).
+  ipso (zipping.avec.loop &f &l1 &l2 (&f &a &b :: [])).
 Qed.
 
-End case. (* List.Law.zipping.with'.case *)
+End case. (* List.Law.zipping.avec.case *)
 
-(* List.Law.zipping.with'.associativity *)
+(* List.Law.zipping.avec.associativity *)
 Theorem associativity
   : \forall {A : \Universe} (f : A -> A -> A),
       (\forall (a : A) (b : A) (c : A), f (f a b) c = f a (f b c)) ->
       \forall (l : \List[A]) (m : \List[A]) (n : \List[A]),
-        zip.with' f (zip.with' f l m) n = zip.with' f l (zip.with' f m n).
+        zip.avec f (zip.avec f l m) n = zip.avec f l (zip.avec f m n).
 Proof.
   intros A f h l.
   match l with | | a l' by IH end by List.induction.
@@ -4159,23 +4157,23 @@ Proof.
   - intros m n.
     match m with | | b m' end; try? [quod idem est].
     match n with | | c n' end.
-    + ipso (zipping.with'.case.base.right &f (zip.with' &f (&a :: &l') (&b :: &m'))).
+    + ipso (zipping.avec.case.base.right &f (zip.avec &f (&a :: &l') (&b :: &m'))).
     + leibniz
-        -> (zipping.with'.case.recurrence &f &a &b &l' &m'),
-        -> (zipping.with'.case.recurrence &f &b &c &m' &n'),
-        -> (zipping.with'.case.recurrence &f (&f &a &b) &c (zip.with' &f &l' &m') &n'),
-        -> (zipping.with'.case.recurrence &f &a (&f &b &c) &l' (zip.with' &f &m' &n')),
+        -> (zipping.avec.case.recurrence &f &a &b &l' &m'),
+        -> (zipping.avec.case.recurrence &f &b &c &m' &n'),
+        -> (zipping.avec.case.recurrence &f (&f &a &b) &c (zip.avec &f &l' &m') &n'),
+        -> (zipping.avec.case.recurrence &f &a (&f &b &c) &l' (zip.avec &f &m' &n')),
         -> (&h &a &b &c),
         -> (IH &m' &n')
         in |- *.
       quod idem est.
 Qed.
 
-(* List.Law.zipping.with'.commutativity *)
+(* List.Law.zipping.avec.commutativity *)
 Theorem commutativity
   : \forall {A : \Universe} {B : \Universe} (f : A -> A -> B),
       (\forall (a : A) (b : A), f a b = f b a) ->
-      \forall (l : \List[A]) (m : \List[A]), zip.with' f l m = zip.with' f m l.
+      \forall (l : \List[A]) (m : \List[A]), zip.avec f l m = zip.avec f m l.
 Proof.
   intros A B f h l.
   match l with | | a l' by IH end by List.induction.
@@ -4184,8 +4182,8 @@ Proof.
   - intros m.
     match m with | | b m' end; try? [quod idem est].
     leibniz
-      -> (zipping.with'.case.recurrence &f &a &b &l' &m'),
-      -> (zipping.with'.case.recurrence &f &b &a &m' &l'),
+      -> (zipping.avec.case.recurrence &f &a &b &l' &m'),
+      -> (zipping.avec.case.recurrence &f &b &a &m' &l'),
       -> (&h &a &b),
       -> (IH &m')
       in |- *.
@@ -4193,11 +4191,11 @@ Proof.
 Qed.
 
 (* [f] applied to each element and to that element under [g]. *)
-(* List.Law.zipping.with'.diagonal *)
+(* List.Law.zipping.avec.diagonal *)
 Theorem diagonal
   : \forall {A : \Universe} {B : \Universe} (f : A -> A -> B) (g : A -> B),
       (\forall (a : A), f a a = g a) ->
-      \forall (l : \List[A]), zip.with' f l l = g \map l.
+      \forall (l : \List[A]), zip.avec f l l = g \map l.
 Proof.
   intros A B f g h l.
   apply \delta-reduction (_ \map _), List_functor to |- *.
@@ -4205,22 +4203,22 @@ Proof.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   match &l with | | a l' by IH end by List.induction; try? [quod idem est].
-  euclid zip.with' &f (&a :: &l') (&a :: &l')
-    = &f &a &a :: zip.with' &f &l' &l' per zipping.with'.case.recurrence &f &a &a &l' &l'
+  euclid zip.avec &f (&a :: &l') (&a :: &l')
+    = &f &a &a :: zip.avec &f &l' &l' per zipping.avec.case.recurrence &f &a &a &l' &l'
     = &g &a :: map &g &l'              per &h &a, &IH
     = map &g (&a :: &l')               per mapping.case.recurrence &g &a &l'.
 Qed.
 
-Module left. (* List.Law.zipping.with'.left *)
+Module left. (* List.Law.zipping.avec.left *)
 
 (* With [g a] an identity of [f] on the left of [a], the list under [g]
  * zipped on the left changes nothing.
  *)
-(* List.Law.zipping.with'.left.identity *)
+(* List.Law.zipping.avec.left.identity *)
 Theorem identity
   : \forall {A : \Universe} (f : A -> A -> A) (g : A -> A),
       (\forall (a : A), f (g a) a = a) ->
-      \forall (l : \List[A]), zip.with' f (g \map l) l = l.
+      \forall (l : \List[A]), zip.avec f (g \map l) l = l.
 Proof.
   intros A f g h l.
   apply \delta-reduction (_ \map _), List_functor to |- *.
@@ -4228,19 +4226,19 @@ Proof.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   match &l with | | a l' by IH end by List.induction; try? [quod idem est].
-  euclid zip.with' &f (map &g (&a :: &l')) (&a :: &l')
-    = zip.with' &f (&g &a :: map &g &l') (&a :: &l') per mapping.case.recurrence &g &a &l'
-    = &f (&g &a) &a :: zip.with' &f (map &g &l') &l'
-        per zipping.with'.case.recurrence &f (&g &a) &a (map &g &l') &l'
+  euclid zip.avec &f (map &g (&a :: &l')) (&a :: &l')
+    = zip.avec &f (&g &a :: map &g &l') (&a :: &l') per mapping.case.recurrence &g &a &l'
+    = &f (&g &a) &a :: zip.avec &f (map &g &l') &l'
+        per zipping.avec.case.recurrence &f (&g &a) &a (map &g &l') &l'
     = &a :: &l'                                       per &h &a, &IH.
 Qed.
 
-(* List.Law.zipping.with'.left.distributivity *)
+(* List.Law.zipping.avec.left.distributivity *)
 Theorem distributivity
   : \forall {A : \Universe} (f : A -> A -> A) (g : A -> A -> A),
       (\forall (a : A) (b : A) (c : A), f a (g b c) = g (f a b) (f a c)) ->
       \forall (l : \List[A]) (m : \List[A]) (n : \List[A]),
-        zip.with' f l (zip.with' g m n) = zip.with' g (zip.with' f l m) (zip.with' f l n).
+        zip.avec f l (zip.avec g m n) = zip.avec g (zip.avec f l m) (zip.avec f l n).
 Proof.
   intros A f g h l.
   match l with | | a l' by IH end by List.induction.
@@ -4249,29 +4247,29 @@ Proof.
   - intros m n.
     match m with | | b m' end; try? [quod idem est].
     match n with | | c n' end.
-    + ipso (zipping.with'.case.base.right &g (zip.with' &f (&a :: &l') (&b :: &m'))).
+    + ipso (zipping.avec.case.base.right &g (zip.avec &f (&a :: &l') (&b :: &m'))).
     + leibniz
-        -> (zipping.with'.case.recurrence &g &b &c &m' &n'),
-        -> (zipping.with'.case.recurrence &f &a (&g &b &c) &l' (zip.with' &g &m' &n')),
-        -> (zipping.with'.case.recurrence &f &a &b &l' &m'),
-        -> (zipping.with'.case.recurrence &f &a &c &l' &n'),
-        -> (zipping.with'.case.recurrence &g (&f &a &b) (&f &a &c) (zip.with' &f &l' &m')
-              (zip.with' &f &l' &n')),
+        -> (zipping.avec.case.recurrence &g &b &c &m' &n'),
+        -> (zipping.avec.case.recurrence &f &a (&g &b &c) &l' (zip.avec &g &m' &n')),
+        -> (zipping.avec.case.recurrence &f &a &b &l' &m'),
+        -> (zipping.avec.case.recurrence &f &a &c &l' &n'),
+        -> (zipping.avec.case.recurrence &g (&f &a &b) (&f &a &c) (zip.avec &f &l' &m')
+              (zip.avec &f &l' &n')),
         -> (&h &a &b &c),
         -> (IH &m' &n')
         in |- *.
       quod idem est.
 Qed.
 
-End left. (* List.Law.zipping.with'.left *)
+End left. (* List.Law.zipping.avec.left *)
 
-Module right. (* List.Law.zipping.with'.right *)
+Module right. (* List.Law.zipping.avec.right *)
 
-(* List.Law.zipping.with'.right.identity *)
+(* List.Law.zipping.avec.right.identity *)
 Theorem identity
   : \forall {A : \Universe} (f : A -> A -> A) (g : A -> A),
       (\forall (a : A), f a (g a) = a) ->
-      \forall (l : \List[A]), zip.with' f l (g \map l) = l.
+      \forall (l : \List[A]), zip.avec f l (g \map l) = l.
 Proof.
   intros A f g h l.
   apply \delta-reduction (_ \map _), List_functor to |- *.
@@ -4279,19 +4277,19 @@ Proof.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   match &l with | | a l' by IH end by List.induction; try? [quod idem est].
-  euclid zip.with' &f (&a :: &l') (map &g (&a :: &l'))
-    = zip.with' &f (&a :: &l') (&g &a :: map &g &l') per mapping.case.recurrence &g &a &l'
-    = &f &a (&g &a) :: zip.with' &f &l' (map &g &l')
-        per zipping.with'.case.recurrence &f &a (&g &a) &l' (map &g &l')
+  euclid zip.avec &f (&a :: &l') (map &g (&a :: &l'))
+    = zip.avec &f (&a :: &l') (&g &a :: map &g &l') per mapping.case.recurrence &g &a &l'
+    = &f &a (&g &a) :: zip.avec &f &l' (map &g &l')
+        per zipping.avec.case.recurrence &f &a (&g &a) &l' (map &g &l')
     = &a :: &l'                                       per &h &a, &IH.
 Qed.
 
-(* List.Law.zipping.with'.right.distributivity *)
+(* List.Law.zipping.avec.right.distributivity *)
 Theorem distributivity
   : \forall {A : \Universe} (f : A -> A -> A) (g : A -> A -> A),
       (\forall (a : A) (b : A) (c : A), f (g b c) a = g (f b a) (f c a)) ->
       \forall (m : \List[A]) (n : \List[A]) (l : \List[A]),
-        zip.with' f (zip.with' g m n) l = zip.with' g (zip.with' f m l) (zip.with' f n l).
+        zip.avec f (zip.avec g m n) l = zip.avec g (zip.avec f m l) (zip.avec f n l).
 Proof.
   intros A f g h m.
   match m with | | b m' by IH end by List.induction.
@@ -4299,25 +4297,25 @@ Proof.
     quod idem est.
   - intros n l.
     match n with | | c n' end.
-    + ipso (zipping.with'.case.base.right &g (zip.with' &f (&b :: &m') &l)).
+    + ipso (zipping.avec.case.base.right &g (zip.avec &f (&b :: &m') &l)).
     + match l with | | a l' end.
-      * ipso (zipping.with'.case.base.right &f (zip.with' &g (&b :: &m') (&c :: &n'))).
+      * ipso (zipping.avec.case.base.right &f (zip.avec &g (&b :: &m') (&c :: &n'))).
       * leibniz
-          -> (zipping.with'.case.recurrence &g &b &c &m' &n'),
-          -> (zipping.with'.case.recurrence &f (&g &b &c) &a (zip.with' &g &m' &n') &l'),
-          -> (zipping.with'.case.recurrence &f &b &a &m' &l'),
-          -> (zipping.with'.case.recurrence &f &c &a &n' &l'),
-          -> (zipping.with'.case.recurrence &g (&f &b &a) (&f &c &a) (zip.with' &f &m' &l')
-                (zip.with' &f &n' &l')),
+          -> (zipping.avec.case.recurrence &g &b &c &m' &n'),
+          -> (zipping.avec.case.recurrence &f (&g &b &c) &a (zip.avec &g &m' &n') &l'),
+          -> (zipping.avec.case.recurrence &f &b &a &m' &l'),
+          -> (zipping.avec.case.recurrence &f &c &a &n' &l'),
+          -> (zipping.avec.case.recurrence &g (&f &b &a) (&f &c &a) (zip.avec &f &m' &l')
+                (zip.avec &f &n' &l')),
           -> (&h &a &b &c),
           -> (IH &n' &l')
           in |- *.
         quod idem est.
 Qed.
 
-End right. (* List.Law.zipping.with'.right *)
+End right. (* List.Law.zipping.avec.right *)
 
-End with'. (* List.Law.zipping.with' *)
+End avec. (* List.Law.zipping.avec *)
 
 End zipping. (* List.Law.zipping *)
 
@@ -10226,7 +10224,7 @@ Theorem sufficiency
   : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe}
       (fuel : \Nat.Fast) (f : B -> A -> B) (z : B) (s : S),
       \cardinality (convert.from.iterator s) < fuel ->
-      Iterator.fold.with'.fuel fuel f z s = ((Iterator.fold f z s) \product None).
+      Iterator.fold.avec.fuel fuel f z s = ((Iterator.fold f z s) \product None).
 Proof.
   intros S A I B fuel f z s h.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in &h.
@@ -10276,7 +10274,7 @@ Proof.
   }
   lemma consumption
     : \forall (n : \Nat.Fast) (y : &B) (x : &S) (y' : &B) (x' : &S),
-        Iterator.fold.with'.fuel n &f y x = (y' \product (Some x')) ->
+        Iterator.fold.avec.fuel n &f y x = (y' \product (Some x')) ->
         ((Nat.Fast.convert.into.nat n : \Nat0)
           \add Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator x')))
         = Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator x)).
@@ -10297,7 +10295,7 @@ Proof.
         quod idem est.
     - intros y x y' x' e.
       simpl &e.
-      match (Iterator.fold.with'.fuel &b &f &y &x) with | y1 o end |- e1.
+      match (Iterator.fold.avec.fuel &b &f &y &x) with | y1 o end |- e1.
       match &o with | | x1 end.
       + congru \pi_2, &e |- e'.
         ex &e' quodlibet.
@@ -10324,7 +10322,7 @@ Proof.
       + congru \pi_2, &e |- e'.
         ex &e' quodlibet.
       + match &p with | a x0 end.
-        match (Iterator.fold.with'.fuel &b &f (&f &y &a) &x0) with | y1 o end |- e1.
+        match (Iterator.fold.avec.fuel &b &f (&f &y &a) &x0) with | y1 o end |- e1.
         match &o with | | x1 end.
         * congru \pi_2, &e |- e'.
           ex &e' quodlibet.
@@ -10367,7 +10365,7 @@ Proof.
     : \forall (n : \Nat.Fast) (y : &B) (x : &S),
         (Nat0.Fast.convert.into.nat0 (\cardinality (convert.from.iterator x))
           < Nat.Fast.convert.into.nat n)%n0 ->
-        Iterator.fold.with'.fuel n &f y x = ((Iterator.fold &f y x) \product None).
+        Iterator.fold.avec.fuel n &f y x = ((Iterator.fold &f y x) \product None).
   {
     intros n.
     match &n with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end by Nat.Fast.induction.
@@ -10392,7 +10390,7 @@ Proof.
     - intros y x hx.
       simpl.
       leibniz (&doubling &b) in &hx.
-      match (Iterator.fold.with'.fuel &b &f &y &x) with | y1 o end |- e1.
+      match (Iterator.fold.avec.fuel &b &f &y &x) with | y1 o end |- e1.
       let proof r := Iterator.Law.folding.fuel.resumption &b &f &y &x.
       leibniz &e1 in &r.
       match &o with | | x1 end.
@@ -10425,7 +10423,7 @@ Proof.
                 ((Nat.Fast.convert.into.nat &b : \Nat0) \add (Nat.Fast.convert.into.nat &b : \Nat0))
                 &hx.
         leibniz (Iterator.Law.folding.case.recurrence &f &y &x &a &x0 &en) in |- *.
-        match (Iterator.fold.with'.fuel &b &f (&f &y &a) &x0) with | y1 o end |- e1.
+        match (Iterator.fold.avec.fuel &b &f (&f &y &a) &x0) with | y1 o end |- e1.
         let proof r := Iterator.Law.folding.fuel.resumption &b &f (&f &y &a) &x0.
         leibniz &e1 in &r.
         match &o with | | x1 end.
