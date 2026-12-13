@@ -1588,15 +1588,17 @@ Module into. (* Utf8.String.list.into *)
  *)
 (* Utf8.String.list.into.ascii *)
 (* [\List[Utf8] -> Option (\List[Ascii])] *)
-Fixpoint ascii (l : \List[Utf8]) : Option (\List[Ascii]) :=
-  match l with
-  | [] => Some []
-  | c :: rest =>
-      match Utf8.convert.into.ascii c with
-      | Some a => (List.Cons a) \map (ascii rest)
-      | None => None
-      end
-  end.
+Definition ascii := \fun (l : \List[Utf8]) .
+  (fix go (m : \List[Utf8]) (r : \List[Ascii]) : Option (\List[Ascii]) :=
+    match m with
+    | [] => Some (List.reverse r)
+    | c :: rest =>
+        match Utf8.convert.into.ascii c with
+        | Some a => go rest (a :: r)
+        | None => None
+        end
+    end)
+    l [].
 
 End into. (* Utf8.String.list.into *)
 
@@ -1680,20 +1682,20 @@ End ascii. (* Utf8.String.convert.from.ascii *)
 (* [Literal.DEC.Unsigned -> String] *)
 Definition dec := \fun (d : Literal.DEC.Unsigned) .
   Utf8.String.introduction
-    ((fix go (d : Literal.DEC.Unsigned) : \List[Utf8] :=
+    ((fix go (d : Literal.DEC.Unsigned) (r : \List[Utf8]) : \List[Utf8] :=
         match d with
-        | Literal.DEC.Unsigned.End      => []
-        | Literal.DEC.Unsigned.Zero d'  => "0"%utf8c :: go d'
-        | Literal.DEC.Unsigned.One d'   => "1"%utf8c :: go d'
-        | Literal.DEC.Unsigned.Two d'   => "2"%utf8c :: go d'
-        | Literal.DEC.Unsigned.Three d' => "3"%utf8c :: go d'
-        | Literal.DEC.Unsigned.Four d'  => "4"%utf8c :: go d'
-        | Literal.DEC.Unsigned.Five d'  => "5"%utf8c :: go d'
-        | Literal.DEC.Unsigned.Six d'   => "6"%utf8c :: go d'
-        | Literal.DEC.Unsigned.Seven d' => "7"%utf8c :: go d'
-        | Literal.DEC.Unsigned.Eight d' => "8"%utf8c :: go d'
-        | Literal.DEC.Unsigned.Nine d'  => "9"%utf8c :: go d'
-        end) d).
+        | Literal.DEC.Unsigned.End      => List.reverse r
+        | Literal.DEC.Unsigned.Zero d'  => go d' ("0"%utf8c :: r)
+        | Literal.DEC.Unsigned.One d'   => go d' ("1"%utf8c :: r)
+        | Literal.DEC.Unsigned.Two d'   => go d' ("2"%utf8c :: r)
+        | Literal.DEC.Unsigned.Three d' => go d' ("3"%utf8c :: r)
+        | Literal.DEC.Unsigned.Four d'  => go d' ("4"%utf8c :: r)
+        | Literal.DEC.Unsigned.Five d'  => go d' ("5"%utf8c :: r)
+        | Literal.DEC.Unsigned.Six d'   => go d' ("6"%utf8c :: r)
+        | Literal.DEC.Unsigned.Seven d' => go d' ("7"%utf8c :: r)
+        | Literal.DEC.Unsigned.Eight d' => go d' ("8"%utf8c :: r)
+        | Literal.DEC.Unsigned.Nine d'  => go d' ("9"%utf8c :: r)
+        end) d []).
 
 End from. (* Utf8.String.convert.from *)
 
@@ -2433,6 +2435,70 @@ Module ascii. (* Utf8.String.Law.conversion.ascii *)
 
 Module string. (* Utf8.String.Law.conversion.ascii.string *)
 
+(* The loop of [list.into.ascii] puts its accumulator, reversed, in front of what
+ * [list.into.ascii] gives.
+ *)
+#[local]
+Lemma loop
+  : \forall (l : \List[Utf8]) (r : \List[Ascii]),
+      (fix go (m : \List[Utf8]) (r : \List[Ascii]) : Option (\List[Ascii]) :=
+        match m with
+        | [] => Some (List.reverse r)
+        | c :: rest =>
+            match Utf8.convert.into.ascii c with
+            | Some a => go rest (a :: r)
+            | None => None
+            end
+        end)
+        l r
+      = (\fun (k : \List[Ascii]) . List.fold.left (\fun (u : \List[Ascii]) (a : Ascii) . a :: u) k r)
+          \map (list.into.ascii l).
+Proof.
+  intro l.
+  match &l with | Nil | Cons c (l' by IH) end per List.induction; intro r.
+  - quod idem est.
+  - apply \delta-reduction list.into.ascii to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    match (Utf8.convert.into.ascii &c) with | None | Some a end; try? [quod idem est].
+    leibniz
+      -> (&IH (&a :: &r)),
+      -> (&IH (&a :: []))
+      in |- *.
+    match (list.into.ascii &l') with | None | Some k end; quod idem est.
+Qed.
+
+Module case. (* Utf8.String.Law.conversion.ascii.string.case *)
+
+(* Utf8.String.Law.conversion.ascii.string.case.base *)
+Theorem base : list.into.ascii [] = Some [].
+Proof.
+  quod idem est.
+Qed.
+
+(* Utf8.String.Law.conversion.ascii.string.case.recurrence *)
+Theorem recurrence
+  : \forall (c : Utf8) (rest : \List[Utf8]),
+      list.into.ascii (c :: rest)
+      = match Utf8.convert.into.ascii c with
+        | Some a => (List.Cons a) \map (list.into.ascii rest)
+        | None => None
+        end.
+Proof.
+  intros c rest.
+  apply \delta-reduction list.into.ascii to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  match (Utf8.convert.into.ascii &c) with | None | Some a end; try? [quod idem est].
+  ipso (conversion.ascii.string.loop &rest (&a :: [])).
+Qed.
+
+End case. (* Utf8.String.Law.conversion.ascii.string.case *)
+
 (* Every [Ascii.String] comes back from its [String] form. *)
 (* Utf8.String.Law.conversion.ascii.string.retraction *)
 Theorem retraction : \forall (s : Ascii.String),
@@ -2450,8 +2516,11 @@ Proof.
     apply \beta-reduction to |- *.
     match &cs with | Nil | Cons a (cs' by IH) end per List.induction.
     - quod idem est.
-    - leibniz (List.Law.mapping.case.recurrence Utf8.convert.from.ascii &a &cs') in |- *.
-      simpl.
+    - leibniz
+        -> (List.Law.mapping.case.recurrence Utf8.convert.from.ascii &a &cs'),
+        -> (conversion.ascii.string.case.recurrence
+          (Utf8.convert.from.ascii &a) (List.map Utf8.convert.from.ascii &cs'))
+        in |- *.
       leibniz (Utf8.Law.conversion.ascii.retraction &a) in |- *.
       apply \iota-reduction to |- *.
       leibniz &IH in |- *.
@@ -2485,12 +2554,12 @@ Proof.
     apply \beta-reduction to |- *.
     match &cs with | Nil | Cons c (cs' by IH) end per List.induction.
     - intros bs k.
-      simpl &k.
+      leibniz conversion.ascii.string.case.base in &k.
       let proof e := Option.Law.some.injectivity &k.
       leibniz (symm &e) in |- *.
       quod idem est.
     - intros bs k.
-      simpl &k.
+      leibniz (conversion.ascii.string.case.recurrence &c &cs') in &k.
       match (Utf8.convert.into.ascii &c) with | | a end |- ec.
       + ex &k quodlibet.
       + match (list.into.ascii &cs') with | | bs' end |- ek.
@@ -2554,30 +2623,240 @@ End ascii. (* Utf8.String.Law.conversion.ascii *)
 
 Module dec. (* Utf8.String.Law.conversion.dec *)
 
+(* The loop of [convert.from.dec] puts its accumulator, reversed, in front of the characters
+ * [convert.from.dec] writes.
+ *)
+#[local]
+Lemma loop
+  : \forall (d : Literal.DEC.Unsigned) (r : \List[Utf8]),
+      (fix go (d : Literal.DEC.Unsigned) (r : \List[Utf8]) : \List[Utf8] :=
+        match d with
+        | Literal.DEC.Unsigned.End      => List.reverse r
+        | Literal.DEC.Unsigned.Zero d'  => go d' ("0"%utf8c :: r)
+        | Literal.DEC.Unsigned.One d'   => go d' ("1"%utf8c :: r)
+        | Literal.DEC.Unsigned.Two d'   => go d' ("2"%utf8c :: r)
+        | Literal.DEC.Unsigned.Three d' => go d' ("3"%utf8c :: r)
+        | Literal.DEC.Unsigned.Four d'  => go d' ("4"%utf8c :: r)
+        | Literal.DEC.Unsigned.Five d'  => go d' ("5"%utf8c :: r)
+        | Literal.DEC.Unsigned.Six d'   => go d' ("6"%utf8c :: r)
+        | Literal.DEC.Unsigned.Seven d' => go d' ("7"%utf8c :: r)
+        | Literal.DEC.Unsigned.Eight d' => go d' ("8"%utf8c :: r)
+        | Literal.DEC.Unsigned.Nine d'  => go d' ("9"%utf8c :: r)
+        end) d r
+      = List.fold.left (\fun (u : \List[Utf8]) (c : Utf8) . c :: u)
+          (convert.into.list (convert.from.dec d)) r.
+Proof.
+  intro d.
+  match &d with
+  | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
+  | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
+  end per Literal.DEC.Unsigned.induction;
+    intro r;
+    apply \delta-reduction convert.from.dec, convert.into.list to |- *;
+    apply \beta-reduction to |- *;
+    apply \iota-reduction to |- *;
+    apply \beta-reduction to |- *;
+    apply \iota-reduction to |- *.
+  - quod idem est.
+  - leibniz
+      -> (&IH ("0"%utf8c :: &r)),
+      -> (&IH ("0"%utf8c :: []))
+      in |- *.
+    quod idem est.
+  - leibniz
+      -> (&IH ("1"%utf8c :: &r)),
+      -> (&IH ("1"%utf8c :: []))
+      in |- *.
+    quod idem est.
+  - leibniz
+      -> (&IH ("2"%utf8c :: &r)),
+      -> (&IH ("2"%utf8c :: []))
+      in |- *.
+    quod idem est.
+  - leibniz
+      -> (&IH ("3"%utf8c :: &r)),
+      -> (&IH ("3"%utf8c :: []))
+      in |- *.
+    quod idem est.
+  - leibniz
+      -> (&IH ("4"%utf8c :: &r)),
+      -> (&IH ("4"%utf8c :: []))
+      in |- *.
+    quod idem est.
+  - leibniz
+      -> (&IH ("5"%utf8c :: &r)),
+      -> (&IH ("5"%utf8c :: []))
+      in |- *.
+    quod idem est.
+  - leibniz
+      -> (&IH ("6"%utf8c :: &r)),
+      -> (&IH ("6"%utf8c :: []))
+      in |- *.
+    quod idem est.
+  - leibniz
+      -> (&IH ("7"%utf8c :: &r)),
+      -> (&IH ("7"%utf8c :: []))
+      in |- *.
+    quod idem est.
+  - leibniz
+      -> (&IH ("8"%utf8c :: &r)),
+      -> (&IH ("8"%utf8c :: []))
+      in |- *.
+    quod idem est.
+  - leibniz
+      -> (&IH ("9"%utf8c :: &r)),
+      -> (&IH ("9"%utf8c :: []))
+      in |- *.
+    quod idem est.
+Qed.
+
+Module case. (* Utf8.String.Law.conversion.dec.case *)
+
+(* Utf8.String.Law.conversion.dec.case.base *)
+Theorem base : convert.into.list (convert.from.dec Literal.DEC.Unsigned.End) = [].
+Proof.
+  quod idem est.
+Qed.
+
+Module recurrence. (* Utf8.String.Law.conversion.dec.case.recurrence *)
+
+(* Utf8.String.Law.conversion.dec.case.recurrence.zero *)
+Theorem zero
+  : \forall (d : Literal.DEC.Unsigned),
+      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Zero d))
+      = "0"%utf8c :: convert.into.list (convert.from.dec d).
+Proof.
+  intro d.
+  ipso (conversion.dec.loop &d ("0"%utf8c :: [])).
+Qed.
+
+(* Utf8.String.Law.conversion.dec.case.recurrence.one *)
+Theorem one
+  : \forall (d : Literal.DEC.Unsigned),
+      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.One d))
+      = "1"%utf8c :: convert.into.list (convert.from.dec d).
+Proof.
+  intro d.
+  ipso (conversion.dec.loop &d ("1"%utf8c :: [])).
+Qed.
+
+(* Utf8.String.Law.conversion.dec.case.recurrence.two *)
+Theorem two
+  : \forall (d : Literal.DEC.Unsigned),
+      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Two d))
+      = "2"%utf8c :: convert.into.list (convert.from.dec d).
+Proof.
+  intro d.
+  ipso (conversion.dec.loop &d ("2"%utf8c :: [])).
+Qed.
+
+(* Utf8.String.Law.conversion.dec.case.recurrence.three *)
+Theorem three
+  : \forall (d : Literal.DEC.Unsigned),
+      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Three d))
+      = "3"%utf8c :: convert.into.list (convert.from.dec d).
+Proof.
+  intro d.
+  ipso (conversion.dec.loop &d ("3"%utf8c :: [])).
+Qed.
+
+(* Utf8.String.Law.conversion.dec.case.recurrence.four *)
+Theorem four
+  : \forall (d : Literal.DEC.Unsigned),
+      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Four d))
+      = "4"%utf8c :: convert.into.list (convert.from.dec d).
+Proof.
+  intro d.
+  ipso (conversion.dec.loop &d ("4"%utf8c :: [])).
+Qed.
+
+(* Utf8.String.Law.conversion.dec.case.recurrence.five *)
+Theorem five
+  : \forall (d : Literal.DEC.Unsigned),
+      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Five d))
+      = "5"%utf8c :: convert.into.list (convert.from.dec d).
+Proof.
+  intro d.
+  ipso (conversion.dec.loop &d ("5"%utf8c :: [])).
+Qed.
+
+(* Utf8.String.Law.conversion.dec.case.recurrence.six *)
+Theorem six
+  : \forall (d : Literal.DEC.Unsigned),
+      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Six d))
+      = "6"%utf8c :: convert.into.list (convert.from.dec d).
+Proof.
+  intro d.
+  ipso (conversion.dec.loop &d ("6"%utf8c :: [])).
+Qed.
+
+(* Utf8.String.Law.conversion.dec.case.recurrence.seven *)
+Theorem seven
+  : \forall (d : Literal.DEC.Unsigned),
+      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Seven d))
+      = "7"%utf8c :: convert.into.list (convert.from.dec d).
+Proof.
+  intro d.
+  ipso (conversion.dec.loop &d ("7"%utf8c :: [])).
+Qed.
+
+(* Utf8.String.Law.conversion.dec.case.recurrence.eight *)
+Theorem eight
+  : \forall (d : Literal.DEC.Unsigned),
+      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Eight d))
+      = "8"%utf8c :: convert.into.list (convert.from.dec d).
+Proof.
+  intro d.
+  ipso (conversion.dec.loop &d ("8"%utf8c :: [])).
+Qed.
+
+(* Utf8.String.Law.conversion.dec.case.recurrence.nine *)
+Theorem nine
+  : \forall (d : Literal.DEC.Unsigned),
+      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Nine d))
+      = "9"%utf8c :: convert.into.list (convert.from.dec d).
+Proof.
+  intro d.
+  ipso (conversion.dec.loop &d ("9"%utf8c :: [])).
+Qed.
+
+End recurrence. (* Utf8.String.Law.conversion.dec.case.recurrence *)
+
+End case. (* Utf8.String.Law.conversion.dec.case *)
+
 (* Utf8.String.Law.conversion.dec.retraction *)
 #[local]
 Lemma retraction
   : \forall (d : Literal.DEC.Unsigned), conversion.dec.digits (convert.from.dec d) = d.
 Proof.
   intros d.
-  apply \delta-reduction conversion.dec.digits, convert.from.dec, convert.into.list to |- *.
+  apply \delta-reduction conversion.dec.digits to |- *.
   apply \beta-reduction to |- *.
-  apply \iota-reduction to |- *.
   match &d with
   | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   end per Literal.DEC.Unsigned.induction.
   - quod idem est.
-  - ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Zero, &IH)).
-  - ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.One, &IH)).
-  - ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Two, &IH)).
-  - ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Three, &IH)).
-  - ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Four, &IH)).
-  - ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Five, &IH)).
-  - ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Six, &IH)).
-  - ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Seven, &IH)).
-  - ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Eight, &IH)).
-  - ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Nine, &IH)).
+  - leibniz (conversion.dec.case.recurrence.zero &d') in |- *.
+    ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Zero, &IH)).
+  - leibniz (conversion.dec.case.recurrence.one &d') in |- *.
+    ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.One, &IH)).
+  - leibniz (conversion.dec.case.recurrence.two &d') in |- *.
+    ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Two, &IH)).
+  - leibniz (conversion.dec.case.recurrence.three &d') in |- *.
+    ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Three, &IH)).
+  - leibniz (conversion.dec.case.recurrence.four &d') in |- *.
+    ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Four, &IH)).
+  - leibniz (conversion.dec.case.recurrence.five &d') in |- *.
+    ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Five, &IH)).
+  - leibniz (conversion.dec.case.recurrence.six &d') in |- *.
+    ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Six, &IH)).
+  - leibniz (conversion.dec.case.recurrence.seven &d') in |- *.
+    ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Seven, &IH)).
+  - leibniz (conversion.dec.case.recurrence.eight &d') in |- *.
+    ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Eight, &IH)).
+  - leibniz (conversion.dec.case.recurrence.nine &d') in |- *.
+    ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Nine, &IH)).
 Qed.
 
 (* Two numerals written with the same characters have the same digits. *)

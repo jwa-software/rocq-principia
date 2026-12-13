@@ -615,15 +615,23 @@ Fixpoint literal (w : \List[Utf8]) (l : \List[Utf8])
  *)
 (* Json.read.digits *)
 (* [\List[Utf8] -> Literal.DEC.Unsigned \Product \List[Utf8]] *)
-Fixpoint digits (l : \List[Utf8]) : Literal.DEC.Unsigned \Product \List[Utf8] :=
-  match l with
-  | []      => (Literal.DEC.Unsigned.End \product [])
-  | c :: l' =>
-      match Utf8.convert.into.dec c with
-      | Some digit => Product.map.first digit (digits l')
-      | None       => (Literal.DEC.Unsigned.End \product l)
-      end
-  end.
+Definition digits := \fun (l : \List[Utf8]) .
+  Product.map.first
+    (List.fold.left
+      (\fun (d : Literal.DEC.Unsigned) (digit : Literal.DEC.Unsigned -> Literal.DEC.Unsigned) .
+        digit d)
+      Literal.DEC.Unsigned.End)
+    ((fix go (m : \List[Utf8]) (ds : \List[Literal.DEC.Unsigned -> Literal.DEC.Unsigned])
+        : \List[Literal.DEC.Unsigned -> Literal.DEC.Unsigned] \Product \List[Utf8] :=
+        match m with
+        | []      => (ds \product [])
+        | c :: m' =>
+            match Utf8.convert.into.dec c with
+            | Some digit => go m' (digit :: ds)
+            | None       => (ds \product m)
+            end
+        end)
+      l []).
 
 (* The integer part of a number at the front of [l]: [0] alone, or digits
  * opening with one from 1.
@@ -728,19 +736,19 @@ Module number. (* Json.read.number *)
  *         ((\Nat0.Fast \Product Bin.Signed) \Product \List[Utf8])]
  *)
 Definition unsigned := \fun (l : \List[Utf8]) .
-  let count := fix count (d : Literal.DEC.Unsigned) : \Nat0.Fast :=
+  let count := fix count (d : Literal.DEC.Unsigned) (n : \Nat0.Fast) : \Nat0.Fast :=
     match d with
-    | Literal.DEC.Unsigned.End      => 0%nat0_fast
-    | Literal.DEC.Unsigned.Zero d'  => (count d' \add 1)%nat0_fast
-    | Literal.DEC.Unsigned.One d'   => (count d' \add 1)%nat0_fast
-    | Literal.DEC.Unsigned.Two d'   => (count d' \add 1)%nat0_fast
-    | Literal.DEC.Unsigned.Three d' => (count d' \add 1)%nat0_fast
-    | Literal.DEC.Unsigned.Four d'  => (count d' \add 1)%nat0_fast
-    | Literal.DEC.Unsigned.Five d'  => (count d' \add 1)%nat0_fast
-    | Literal.DEC.Unsigned.Six d'   => (count d' \add 1)%nat0_fast
-    | Literal.DEC.Unsigned.Seven d' => (count d' \add 1)%nat0_fast
-    | Literal.DEC.Unsigned.Eight d' => (count d' \add 1)%nat0_fast
-    | Literal.DEC.Unsigned.Nine d'  => (count d' \add 1)%nat0_fast
+    | Literal.DEC.Unsigned.End      => n
+    | Literal.DEC.Unsigned.Zero d'  => count d' (n \add 1)%nat0_fast
+    | Literal.DEC.Unsigned.One d'   => count d' (n \add 1)%nat0_fast
+    | Literal.DEC.Unsigned.Two d'   => count d' (n \add 1)%nat0_fast
+    | Literal.DEC.Unsigned.Three d' => count d' (n \add 1)%nat0_fast
+    | Literal.DEC.Unsigned.Four d'  => count d' (n \add 1)%nat0_fast
+    | Literal.DEC.Unsigned.Five d'  => count d' (n \add 1)%nat0_fast
+    | Literal.DEC.Unsigned.Six d'   => count d' (n \add 1)%nat0_fast
+    | Literal.DEC.Unsigned.Seven d' => count d' (n \add 1)%nat0_fast
+    | Literal.DEC.Unsigned.Eight d' => count d' (n \add 1)%nat0_fast
+    | Literal.DEC.Unsigned.Nine d'  => count d' (n \add 1)%nat0_fast
     end in
   match read.integer l with
   | Result.Error e => Result.Error e
@@ -759,7 +767,7 @@ Definition unsigned := \fun (l : \List[Utf8]) .
                   Result.Ok
                     (((Nat0.Fast.convert.from.dec
                           (Nat0.Fast.convert.from.dec 0%nat0_fast i) f') \product
-                        (x \sub Bin.Signed.convert.from.nat0.fast (count f'))) \product
+                        (x \sub Bin.Signed.convert.from.nat0.fast (count f' 0%nat0_fast))) \product
                       l3)
               end
           end
@@ -2097,7 +2105,7 @@ End quotation. (* Json.Law.quotation *)
 (* Json.Law.dec_prefix *)
 #[local]
 Lemma dec_prefix
-  : \forall (c : Utf8) (K : Literal.DEC.Unsigned -> Literal.DEC.Unsigned) (k : Literal.DEC.Unsigned)
+  : \forall {c : Utf8} {K : Literal.DEC.Unsigned -> Literal.DEC.Unsigned} {k : Literal.DEC.Unsigned}
         (l : \List[Utf8]),
       Utf8.String.convert.into.list (Utf8.String.convert.from.dec (K k))
       = c :: Utf8.String.convert.into.list (Utf8.String.convert.from.dec k)
@@ -2217,6 +2225,82 @@ End literal. (* Json.Law.reading.literal *)
 
 Module digits. (* Json.Law.reading.digits *)
 
+(* The loop of [read.digits], started with the digits [ds] in hand, gives the digits it reads
+ * with [ds] applied around them.
+ *)
+#[local]
+Lemma loop
+  : \forall (m : \List[Utf8]) (ds : \List[Literal.DEC.Unsigned -> Literal.DEC.Unsigned]),
+      Product.map.first
+        (List.fold.left
+          (\fun (d : Literal.DEC.Unsigned) (digit : Literal.DEC.Unsigned -> Literal.DEC.Unsigned) .
+            digit d)
+          Literal.DEC.Unsigned.End)
+        ((fix go (m : \List[Utf8]) (ds : \List[Literal.DEC.Unsigned -> Literal.DEC.Unsigned])
+            : \List[Literal.DEC.Unsigned -> Literal.DEC.Unsigned] \Product \List[Utf8] :=
+            match m with
+            | []      => (ds \product [])
+            | c :: m' =>
+                match Utf8.convert.into.dec c with
+                | Some digit => go m' (digit :: ds)
+                | None       => (ds \product m)
+                end
+            end)
+          m ds)
+      = Product.map.first
+          (\fun (e : Literal.DEC.Unsigned) .
+            List.fold.left
+              (\fun (d : Literal.DEC.Unsigned) (digit : Literal.DEC.Unsigned -> Literal.DEC.Unsigned) .
+                digit d)
+              e ds)
+          (read.digits m).
+Proof.
+  intro m.
+  match &m with | Nil | Cons c (m' by IH) end per List.induction; intro ds.
+  - quod idem est.
+  - apply \delta-reduction read.digits to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    match (Utf8.convert.into.dec &c) with | None | Some digit end; try? [quod idem est].
+    leibniz
+      -> (&IH (&digit :: &ds)),
+      -> (&IH (&digit :: []))
+      in |- *.
+    match (read.digits &m') with | u v end.
+    quod idem est.
+Qed.
+
+Module case. (* Json.Law.reading.digits.case *)
+
+(* Json.Law.reading.digits.case.base *)
+Theorem base : read.digits [] = (Literal.DEC.Unsigned.End \product []).
+Proof.
+  quod idem est.
+Qed.
+
+(* Json.Law.reading.digits.case.recurrence *)
+Theorem recurrence
+  : \forall (c : Utf8) (l : \List[Utf8]),
+      read.digits (c :: l)
+      = match Utf8.convert.into.dec c with
+        | Some digit => Product.map.first digit (read.digits l)
+        | None       => (Literal.DEC.Unsigned.End \product (c :: l))
+        end.
+Proof.
+  intros c l.
+  apply \delta-reduction read.digits to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  match (Utf8.convert.into.dec &c) with | None | Some digit end; try? [quod idem est].
+  ipso (reading.digits.loop &l (&digit :: [])).
+Qed.
+
+End case. (* Json.Law.reading.digits.case *)
+
 (* [read.digits] reads back the digits [Utf8.String.convert.from.dec] writes,
  * when no digit follows them.
  *)
@@ -2231,29 +2315,49 @@ Proof.
   lemma step
     : \forall (c : Utf8) (k : Literal.DEC.Unsigned),
         read.digits ((c :: Utf8.String.convert.into.list (Utf8.String.convert.from.dec k)) ++ &l)
-        = read.digits (c :: (Utf8.String.convert.into.list (Utf8.String.convert.from.dec k) ++ &l)).
+        = match Utf8.convert.into.dec c with
+          | Some digit =>
+              Product.map.first digit
+                (read.digits (Utf8.String.convert.into.list (Utf8.String.convert.from.dec k) ++ &l))
+          | None =>
+              (Literal.DEC.Unsigned.End
+                \product (c :: (Utf8.String.convert.into.list (Utf8.String.convert.from.dec k) ++ &l)))
+          end.
   {
     intros c k.
+    leibniz
+      (List.Law.concatenation.case.recurrence c
+        (Utf8.String.convert.into.list (Utf8.String.convert.from.dec k)) &l)
+      in |- *.
     ipso
-      (congru read.digits,
-        (List.Law.concatenation.case.recurrence c
-          (Utf8.String.convert.into.list (Utf8.String.convert.from.dec k)) &l)).
+      (reading.digits.case.recurrence c
+        (Utf8.String.convert.into.list (Utf8.String.convert.from.dec k) ++ &l)).
   }
   match &d with
   | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   end per Literal.DEC.Unsigned.induction.
   - ipso &h.
-  - ipso (trans (&step "0"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - ipso (trans (&step "1"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - ipso (trans (&step "2"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - ipso (trans (&step "3"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - ipso (trans (&step "4"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - ipso (trans (&step "5"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - ipso (trans (&step "6"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - ipso (trans (&step "7"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - ipso (trans (&step "8"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - ipso (trans (&step "9"%utf8c &d'), (congru (Product.map.first _), &IH)).
+  - leibniz (Utf8.String.Law.conversion.dec.case.recurrence.zero &d') in |- *.
+    ipso (trans (&step "0"%utf8c &d'), (congru (Product.map.first _), &IH)).
+  - leibniz (Utf8.String.Law.conversion.dec.case.recurrence.one &d') in |- *.
+    ipso (trans (&step "1"%utf8c &d'), (congru (Product.map.first _), &IH)).
+  - leibniz (Utf8.String.Law.conversion.dec.case.recurrence.two &d') in |- *.
+    ipso (trans (&step "2"%utf8c &d'), (congru (Product.map.first _), &IH)).
+  - leibniz (Utf8.String.Law.conversion.dec.case.recurrence.three &d') in |- *.
+    ipso (trans (&step "3"%utf8c &d'), (congru (Product.map.first _), &IH)).
+  - leibniz (Utf8.String.Law.conversion.dec.case.recurrence.four &d') in |- *.
+    ipso (trans (&step "4"%utf8c &d'), (congru (Product.map.first _), &IH)).
+  - leibniz (Utf8.String.Law.conversion.dec.case.recurrence.five &d') in |- *.
+    ipso (trans (&step "5"%utf8c &d'), (congru (Product.map.first _), &IH)).
+  - leibniz (Utf8.String.Law.conversion.dec.case.recurrence.six &d') in |- *.
+    ipso (trans (&step "6"%utf8c &d'), (congru (Product.map.first _), &IH)).
+  - leibniz (Utf8.String.Law.conversion.dec.case.recurrence.seven &d') in |- *.
+    ipso (trans (&step "7"%utf8c &d'), (congru (Product.map.first _), &IH)).
+  - leibniz (Utf8.String.Law.conversion.dec.case.recurrence.eight &d') in |- *.
+    ipso (trans (&step "8"%utf8c &d'), (congru (Product.map.first _), &IH)).
+  - leibniz (Utf8.String.Law.conversion.dec.case.recurrence.nine &d') in |- *.
+    ipso (trans (&step "9"%utf8c &d'), (congru (Product.map.first _), &IH)).
 Qed.
 
 (* Json.Law.reading.digits.consumption *)
@@ -2264,7 +2368,7 @@ Proof.
   match &l with | | c l' by IH end per List.induction.
   - exists [].
     quod idem est.
-  - simpl.
+  - leibniz (reading.digits.case.recurrence &c &l') in |- *.
     match (Utf8.convert.into.dec &c) with | | digit end.
     + exists [].
       quod idem est.
@@ -2392,23 +2496,23 @@ Proof.
   match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
   - ex &positive quodlibet.
   - ex &positive quodlibet.
-  - leibniz (dec_prefix "1"%utf8c Literal.DEC.Unsigned.One &d &l (refl _)) in |- *.
+  - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.one &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix "2"%utf8c Literal.DEC.Unsigned.Two &d &l (refl _)) in |- *.
+  - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.two &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix "3"%utf8c Literal.DEC.Unsigned.Three &d &l (refl _)) in |- *.
+  - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.three &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix "4"%utf8c Literal.DEC.Unsigned.Four &d &l (refl _)) in |- *.
+  - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.four &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix "5"%utf8c Literal.DEC.Unsigned.Five &d &l (refl _)) in |- *.
+  - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.five &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix "6"%utf8c Literal.DEC.Unsigned.Six &d &l (refl _)) in |- *.
+  - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.six &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix "7"%utf8c Literal.DEC.Unsigned.Seven &d &l (refl _)) in |- *.
+  - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.seven &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix "8"%utf8c Literal.DEC.Unsigned.Eight &d &l (refl _)) in |- *.
+  - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.eight &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix "9"%utf8c Literal.DEC.Unsigned.Nine &d &l (refl _)) in |- *.
+  - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.nine &d)) in |- *.
     quod idem est.
 Qed.
 
@@ -2569,7 +2673,9 @@ Proof.
   intros q l hd.
   let proof digits := reading.digits.inversion (Nat.Fast.convert.into.dec &q) &l &hd.
   let proof value := Nat0.Fast.Law.dec.section (Nat0.Fast.Positive &q).
-  simpl &value.
+  apply \delta-reduction Nat0.Fast.convert.into.dec to &value.
+  apply \beta-reduction to &value.
+  apply \iota-reduction to &value.
   let proof positive := Nat.Fast.Law.dec.leading.positivity &q.
   lemma unfolded
     : read.exponent
@@ -2608,23 +2714,23 @@ Proof.
     match (Nat.Fast.convert.into.dec &q) with | | d | d | d | d | d | d | d | d | d | d end.
     - ex &positive quodlibet.
     - ex &positive quodlibet.
-    - leibniz (dec_prefix "1"%utf8c Literal.DEC.Unsigned.One &d &l (refl _)) in |- *.
+    - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.one &d)) in |- *.
       quod idem est.
-    - leibniz (dec_prefix "2"%utf8c Literal.DEC.Unsigned.Two &d &l (refl _)) in |- *.
+    - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.two &d)) in |- *.
       quod idem est.
-    - leibniz (dec_prefix "3"%utf8c Literal.DEC.Unsigned.Three &d &l (refl _)) in |- *.
+    - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.three &d)) in |- *.
       quod idem est.
-    - leibniz (dec_prefix "4"%utf8c Literal.DEC.Unsigned.Four &d &l (refl _)) in |- *.
+    - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.four &d)) in |- *.
       quod idem est.
-    - leibniz (dec_prefix "5"%utf8c Literal.DEC.Unsigned.Five &d &l (refl _)) in |- *.
+    - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.five &d)) in |- *.
       quod idem est.
-    - leibniz (dec_prefix "6"%utf8c Literal.DEC.Unsigned.Six &d &l (refl _)) in |- *.
+    - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.six &d)) in |- *.
       quod idem est.
-    - leibniz (dec_prefix "7"%utf8c Literal.DEC.Unsigned.Seven &d &l (refl _)) in |- *.
+    - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.seven &d)) in |- *.
       quod idem est.
-    - leibniz (dec_prefix "8"%utf8c Literal.DEC.Unsigned.Eight &d &l (refl _)) in |- *.
+    - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.eight &d)) in |- *.
       quod idem est.
-    - leibniz (dec_prefix "9"%utf8c Literal.DEC.Unsigned.Nine &d &l (refl _)) in |- *.
+    - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.nine &d)) in |- *.
       quod idem est.
   }
   leibniz
@@ -2847,23 +2953,23 @@ Proof.
   match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
   - ex &positive quodlibet.
   - ex &positive quodlibet.
-  - leibniz (dec_prefix "1"%utf8c Literal.DEC.Unsigned.One &d &r (refl _)) in |- *.
+  - leibniz (dec_prefix &r (Utf8.String.Law.conversion.dec.case.recurrence.one &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix "2"%utf8c Literal.DEC.Unsigned.Two &d &r (refl _)) in |- *.
+  - leibniz (dec_prefix &r (Utf8.String.Law.conversion.dec.case.recurrence.two &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix "3"%utf8c Literal.DEC.Unsigned.Three &d &r (refl _)) in |- *.
+  - leibniz (dec_prefix &r (Utf8.String.Law.conversion.dec.case.recurrence.three &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix "4"%utf8c Literal.DEC.Unsigned.Four &d &r (refl _)) in |- *.
+  - leibniz (dec_prefix &r (Utf8.String.Law.conversion.dec.case.recurrence.four &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix "5"%utf8c Literal.DEC.Unsigned.Five &d &r (refl _)) in |- *.
+  - leibniz (dec_prefix &r (Utf8.String.Law.conversion.dec.case.recurrence.five &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix "6"%utf8c Literal.DEC.Unsigned.Six &d &r (refl _)) in |- *.
+  - leibniz (dec_prefix &r (Utf8.String.Law.conversion.dec.case.recurrence.six &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix "7"%utf8c Literal.DEC.Unsigned.Seven &d &r (refl _)) in |- *.
+  - leibniz (dec_prefix &r (Utf8.String.Law.conversion.dec.case.recurrence.seven &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix "8"%utf8c Literal.DEC.Unsigned.Eight &d &r (refl _)) in |- *.
+  - leibniz (dec_prefix &r (Utf8.String.Law.conversion.dec.case.recurrence.eight &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix "9"%utf8c Literal.DEC.Unsigned.Nine &d &r (refl _)) in |- *.
+  - leibniz (dec_prefix &r (Utf8.String.Law.conversion.dec.case.recurrence.nine &d)) in |- *.
     quod idem est.
 Qed.
 
@@ -4932,31 +5038,31 @@ Proof.
         -- ex &positive quodlibet.
         -- ex &positive quodlibet.
         --
-          leibniz (dec_prefix "1"%utf8c Literal.DEC.Unsigned.One &d &t (refl _)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.one &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix "2"%utf8c Literal.DEC.Unsigned.Two &d &t (refl _)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.two &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix "3"%utf8c Literal.DEC.Unsigned.Three &d &t (refl _)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.three &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix "4"%utf8c Literal.DEC.Unsigned.Four &d &t (refl _)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.four &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix "5"%utf8c Literal.DEC.Unsigned.Five &d &t (refl _)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.five &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix "6"%utf8c Literal.DEC.Unsigned.Six &d &t (refl _)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.six &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix "7"%utf8c Literal.DEC.Unsigned.Seven &d &t (refl _)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.seven &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix "8"%utf8c Literal.DEC.Unsigned.Eight &d &t (refl _)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.eight &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix "9"%utf8c Literal.DEC.Unsigned.Nine &d &t (refl _)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.nine &d)) in |- *.
           quod idem est.
       * let proof regroup
           : Utf8.String.convert.into.list
@@ -4969,31 +5075,31 @@ Proof.
         -- ex &positive quodlibet.
         -- ex &positive quodlibet.
         --
-          leibniz (dec_prefix "1"%utf8c Literal.DEC.Unsigned.One &d &Y (refl _)) in |- *.
+          leibniz (dec_prefix &Y (Utf8.String.Law.conversion.dec.case.recurrence.one &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix "2"%utf8c Literal.DEC.Unsigned.Two &d &Y (refl _)) in |- *.
+          leibniz (dec_prefix &Y (Utf8.String.Law.conversion.dec.case.recurrence.two &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix "3"%utf8c Literal.DEC.Unsigned.Three &d &Y (refl _)) in |- *.
+          leibniz (dec_prefix &Y (Utf8.String.Law.conversion.dec.case.recurrence.three &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix "4"%utf8c Literal.DEC.Unsigned.Four &d &Y (refl _)) in |- *.
+          leibniz (dec_prefix &Y (Utf8.String.Law.conversion.dec.case.recurrence.four &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix "5"%utf8c Literal.DEC.Unsigned.Five &d &Y (refl _)) in |- *.
+          leibniz (dec_prefix &Y (Utf8.String.Law.conversion.dec.case.recurrence.five &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix "6"%utf8c Literal.DEC.Unsigned.Six &d &Y (refl _)) in |- *.
+          leibniz (dec_prefix &Y (Utf8.String.Law.conversion.dec.case.recurrence.six &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix "7"%utf8c Literal.DEC.Unsigned.Seven &d &Y (refl _)) in |- *.
+          leibniz (dec_prefix &Y (Utf8.String.Law.conversion.dec.case.recurrence.seven &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix "8"%utf8c Literal.DEC.Unsigned.Eight &d &Y (refl _)) in |- *.
+          leibniz (dec_prefix &Y (Utf8.String.Law.conversion.dec.case.recurrence.eight &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix "9"%utf8c Literal.DEC.Unsigned.Nine &d &Y (refl _)) in |- *.
+          leibniz (dec_prefix &Y (Utf8.String.Law.conversion.dec.case.recurrence.nine &d)) in |- *.
           quod idem est.
       * lemma regroup
           : Utf8.String.convert.into.list
@@ -5014,31 +5120,31 @@ Proof.
         -- ex &positive quodlibet.
         -- ex &positive quodlibet.
         --
-          leibniz (dec_prefix "1"%utf8c Literal.DEC.Unsigned.One &d &t (refl _)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.one &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix "2"%utf8c Literal.DEC.Unsigned.Two &d &t (refl _)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.two &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix "3"%utf8c Literal.DEC.Unsigned.Three &d &t (refl _)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.three &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix "4"%utf8c Literal.DEC.Unsigned.Four &d &t (refl _)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.four &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix "5"%utf8c Literal.DEC.Unsigned.Five &d &t (refl _)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.five &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix "6"%utf8c Literal.DEC.Unsigned.Six &d &t (refl _)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.six &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix "7"%utf8c Literal.DEC.Unsigned.Seven &d &t (refl _)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.seven &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix "8"%utf8c Literal.DEC.Unsigned.Eight &d &t (refl _)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.eight &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix "9"%utf8c Literal.DEC.Unsigned.Nine &d &t (refl _)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.nine &d)) in |- *.
           quod idem est.
   - let proof e
       := head_exposure (Utf8.String.convert.into.list (generator.utf8.string (Json.String &s)))
@@ -5176,31 +5282,31 @@ Proof.
       -- ex &positive quodlibet.
       -- ex &positive quodlibet.
       --
-        leibniz (dec_prefix "1"%utf8c Literal.DEC.Unsigned.One &d &t (refl _)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.one &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix "2"%utf8c Literal.DEC.Unsigned.Two &d &t (refl _)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.two &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix "3"%utf8c Literal.DEC.Unsigned.Three &d &t (refl _)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.three &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix "4"%utf8c Literal.DEC.Unsigned.Four &d &t (refl _)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.four &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix "5"%utf8c Literal.DEC.Unsigned.Five &d &t (refl _)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.five &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix "6"%utf8c Literal.DEC.Unsigned.Six &d &t (refl _)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.six &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix "7"%utf8c Literal.DEC.Unsigned.Seven &d &t (refl _)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.seven &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix "8"%utf8c Literal.DEC.Unsigned.Eight &d &t (refl _)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.eight &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix "9"%utf8c Literal.DEC.Unsigned.Nine &d &t (refl _)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.nine &d)) in |- *.
         quod idem est.
     * let proof regroup
         : Utf8.String.convert.into.list
@@ -5213,31 +5319,31 @@ Proof.
       -- ex &positive quodlibet.
       -- ex &positive quodlibet.
       --
-        leibniz (dec_prefix "1"%utf8c Literal.DEC.Unsigned.One &d &l (refl _)) in |- *.
+        leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.one &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix "2"%utf8c Literal.DEC.Unsigned.Two &d &l (refl _)) in |- *.
+        leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.two &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix "3"%utf8c Literal.DEC.Unsigned.Three &d &l (refl _)) in |- *.
+        leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.three &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix "4"%utf8c Literal.DEC.Unsigned.Four &d &l (refl _)) in |- *.
+        leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.four &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix "5"%utf8c Literal.DEC.Unsigned.Five &d &l (refl _)) in |- *.
+        leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.five &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix "6"%utf8c Literal.DEC.Unsigned.Six &d &l (refl _)) in |- *.
+        leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.six &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix "7"%utf8c Literal.DEC.Unsigned.Seven &d &l (refl _)) in |- *.
+        leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.seven &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix "8"%utf8c Literal.DEC.Unsigned.Eight &d &l (refl _)) in |- *.
+        leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.eight &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix "9"%utf8c Literal.DEC.Unsigned.Nine &d &l (refl _)) in |- *.
+        leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.nine &d)) in |- *.
         quod idem est.
     * lemma regroup
         : Utf8.String.convert.into.list
@@ -5258,31 +5364,31 @@ Proof.
       -- ex &positive quodlibet.
       -- ex &positive quodlibet.
       --
-        leibniz (dec_prefix "1"%utf8c Literal.DEC.Unsigned.One &d &t (refl _)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.one &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix "2"%utf8c Literal.DEC.Unsigned.Two &d &t (refl _)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.two &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix "3"%utf8c Literal.DEC.Unsigned.Three &d &t (refl _)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.three &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix "4"%utf8c Literal.DEC.Unsigned.Four &d &t (refl _)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.four &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix "5"%utf8c Literal.DEC.Unsigned.Five &d &t (refl _)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.five &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix "6"%utf8c Literal.DEC.Unsigned.Six &d &t (refl _)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.six &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix "7"%utf8c Literal.DEC.Unsigned.Seven &d &t (refl _)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.seven &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix "8"%utf8c Literal.DEC.Unsigned.Eight &d &t (refl _)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.eight &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix "9"%utf8c Literal.DEC.Unsigned.Nine &d &t (refl _)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.nine &d)) in |- *.
         quod idem est.
 Qed.
 
