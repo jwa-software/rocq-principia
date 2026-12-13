@@ -275,6 +275,81 @@ Example coding_text_all_delivers_ascii_string_conversion_dec_injectivity
       Ascii.String.convert.from.dec d1 = Ascii.String.convert.from.dec d2 -> d1 = d2
   := @Ascii.String.Law.conversion.dec.injectivity.
 
+Example coding_text_all_delivers_ascii_string_conversion_dec_case_base
+  : Ascii.String.convert.into.list (Ascii.String.convert.from.dec Literal.DEC.Unsigned.End)
+    = []%list
+  := Ascii.String.Law.conversion.dec.case.base.
+
+Example coding_text_all_delivers_ascii_string_conversion_dec_case_recurrence_zero
+  : forall (d : Literal.DEC.Unsigned),
+      Ascii.String.convert.into.list (Ascii.String.convert.from.dec (Literal.DEC.Unsigned.Zero d))
+      = (Ascii.convert.from.byte 0x30%byte
+          :: Ascii.String.convert.into.list (Ascii.String.convert.from.dec d))%list
+  := Ascii.String.Law.conversion.dec.case.recurrence.zero.
+
+Example coding_text_all_delivers_ascii_string_conversion_dec_case_recurrence_one
+  : forall (d : Literal.DEC.Unsigned),
+      Ascii.String.convert.into.list (Ascii.String.convert.from.dec (Literal.DEC.Unsigned.One d))
+      = (Ascii.convert.from.byte 0x31%byte
+          :: Ascii.String.convert.into.list (Ascii.String.convert.from.dec d))%list
+  := Ascii.String.Law.conversion.dec.case.recurrence.one.
+
+Example coding_text_all_delivers_ascii_string_conversion_dec_case_recurrence_two
+  : forall (d : Literal.DEC.Unsigned),
+      Ascii.String.convert.into.list (Ascii.String.convert.from.dec (Literal.DEC.Unsigned.Two d))
+      = (Ascii.convert.from.byte 0x32%byte
+          :: Ascii.String.convert.into.list (Ascii.String.convert.from.dec d))%list
+  := Ascii.String.Law.conversion.dec.case.recurrence.two.
+
+Example coding_text_all_delivers_ascii_string_conversion_dec_case_recurrence_three
+  : forall (d : Literal.DEC.Unsigned),
+      Ascii.String.convert.into.list (Ascii.String.convert.from.dec (Literal.DEC.Unsigned.Three d))
+      = (Ascii.convert.from.byte 0x33%byte
+          :: Ascii.String.convert.into.list (Ascii.String.convert.from.dec d))%list
+  := Ascii.String.Law.conversion.dec.case.recurrence.three.
+
+Example coding_text_all_delivers_ascii_string_conversion_dec_case_recurrence_four
+  : forall (d : Literal.DEC.Unsigned),
+      Ascii.String.convert.into.list (Ascii.String.convert.from.dec (Literal.DEC.Unsigned.Four d))
+      = (Ascii.convert.from.byte 0x34%byte
+          :: Ascii.String.convert.into.list (Ascii.String.convert.from.dec d))%list
+  := Ascii.String.Law.conversion.dec.case.recurrence.four.
+
+Example coding_text_all_delivers_ascii_string_conversion_dec_case_recurrence_five
+  : forall (d : Literal.DEC.Unsigned),
+      Ascii.String.convert.into.list (Ascii.String.convert.from.dec (Literal.DEC.Unsigned.Five d))
+      = (Ascii.convert.from.byte 0x35%byte
+          :: Ascii.String.convert.into.list (Ascii.String.convert.from.dec d))%list
+  := Ascii.String.Law.conversion.dec.case.recurrence.five.
+
+Example coding_text_all_delivers_ascii_string_conversion_dec_case_recurrence_six
+  : forall (d : Literal.DEC.Unsigned),
+      Ascii.String.convert.into.list (Ascii.String.convert.from.dec (Literal.DEC.Unsigned.Six d))
+      = (Ascii.convert.from.byte 0x36%byte
+          :: Ascii.String.convert.into.list (Ascii.String.convert.from.dec d))%list
+  := Ascii.String.Law.conversion.dec.case.recurrence.six.
+
+Example coding_text_all_delivers_ascii_string_conversion_dec_case_recurrence_seven
+  : forall (d : Literal.DEC.Unsigned),
+      Ascii.String.convert.into.list (Ascii.String.convert.from.dec (Literal.DEC.Unsigned.Seven d))
+      = (Ascii.convert.from.byte 0x37%byte
+          :: Ascii.String.convert.into.list (Ascii.String.convert.from.dec d))%list
+  := Ascii.String.Law.conversion.dec.case.recurrence.seven.
+
+Example coding_text_all_delivers_ascii_string_conversion_dec_case_recurrence_eight
+  : forall (d : Literal.DEC.Unsigned),
+      Ascii.String.convert.into.list (Ascii.String.convert.from.dec (Literal.DEC.Unsigned.Eight d))
+      = (Ascii.convert.from.byte 0x38%byte
+          :: Ascii.String.convert.into.list (Ascii.String.convert.from.dec d))%list
+  := Ascii.String.Law.conversion.dec.case.recurrence.eight.
+
+Example coding_text_all_delivers_ascii_string_conversion_dec_case_recurrence_nine
+  : forall (d : Literal.DEC.Unsigned),
+      Ascii.String.convert.into.list (Ascii.String.convert.from.dec (Literal.DEC.Unsigned.Nine d))
+      = (Ascii.convert.from.byte 0x39%byte
+          :: Ascii.String.convert.into.list (Ascii.String.convert.from.dec d))%list
+  := Ascii.String.Law.conversion.dec.case.recurrence.nine.
+
 Example coding_text_all_delivers_ascii_string_concatenation_associativity
   : forall (s : Ascii.String) (t : Ascii.String) (u : Ascii.String),
     ((s ++ t) ++ u = s ++ (t ++ u))%a
@@ -650,6 +725,71 @@ Example coding_text_all_delivers_utf8_string_conversion_dec_injectivity
       Utf8.String.convert.from.dec d1 = Utf8.String.convert.from.dec d2 -> d1 = d2
   := @Utf8.String.Law.conversion.dec.injectivity.
 
+Example coding_text_all_delivers_utf8_string_conversion_dec_case_base
+  : Utf8.String.convert.into.list (Utf8.String.convert.from.dec Literal.DEC.Unsigned.End)
+    = []%list
+  := Utf8.String.Law.conversion.dec.case.base.
+
+Example coding_text_all_delivers_utf8_string_conversion_dec_case_recurrence_zero
+  : forall (d : Literal.DEC.Unsigned),
+      Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Literal.DEC.Unsigned.Zero d))
+      = ("0"%utf8c :: Utf8.String.convert.into.list (Utf8.String.convert.from.dec d))%list
+  := Utf8.String.Law.conversion.dec.case.recurrence.zero.
+
+Example coding_text_all_delivers_utf8_string_conversion_dec_case_recurrence_one
+  : forall (d : Literal.DEC.Unsigned),
+      Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Literal.DEC.Unsigned.One d))
+      = ("1"%utf8c :: Utf8.String.convert.into.list (Utf8.String.convert.from.dec d))%list
+  := Utf8.String.Law.conversion.dec.case.recurrence.one.
+
+Example coding_text_all_delivers_utf8_string_conversion_dec_case_recurrence_two
+  : forall (d : Literal.DEC.Unsigned),
+      Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Literal.DEC.Unsigned.Two d))
+      = ("2"%utf8c :: Utf8.String.convert.into.list (Utf8.String.convert.from.dec d))%list
+  := Utf8.String.Law.conversion.dec.case.recurrence.two.
+
+Example coding_text_all_delivers_utf8_string_conversion_dec_case_recurrence_three
+  : forall (d : Literal.DEC.Unsigned),
+      Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Literal.DEC.Unsigned.Three d))
+      = ("3"%utf8c :: Utf8.String.convert.into.list (Utf8.String.convert.from.dec d))%list
+  := Utf8.String.Law.conversion.dec.case.recurrence.three.
+
+Example coding_text_all_delivers_utf8_string_conversion_dec_case_recurrence_four
+  : forall (d : Literal.DEC.Unsigned),
+      Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Literal.DEC.Unsigned.Four d))
+      = ("4"%utf8c :: Utf8.String.convert.into.list (Utf8.String.convert.from.dec d))%list
+  := Utf8.String.Law.conversion.dec.case.recurrence.four.
+
+Example coding_text_all_delivers_utf8_string_conversion_dec_case_recurrence_five
+  : forall (d : Literal.DEC.Unsigned),
+      Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Literal.DEC.Unsigned.Five d))
+      = ("5"%utf8c :: Utf8.String.convert.into.list (Utf8.String.convert.from.dec d))%list
+  := Utf8.String.Law.conversion.dec.case.recurrence.five.
+
+Example coding_text_all_delivers_utf8_string_conversion_dec_case_recurrence_six
+  : forall (d : Literal.DEC.Unsigned),
+      Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Literal.DEC.Unsigned.Six d))
+      = ("6"%utf8c :: Utf8.String.convert.into.list (Utf8.String.convert.from.dec d))%list
+  := Utf8.String.Law.conversion.dec.case.recurrence.six.
+
+Example coding_text_all_delivers_utf8_string_conversion_dec_case_recurrence_seven
+  : forall (d : Literal.DEC.Unsigned),
+      Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Literal.DEC.Unsigned.Seven d))
+      = ("7"%utf8c :: Utf8.String.convert.into.list (Utf8.String.convert.from.dec d))%list
+  := Utf8.String.Law.conversion.dec.case.recurrence.seven.
+
+Example coding_text_all_delivers_utf8_string_conversion_dec_case_recurrence_eight
+  : forall (d : Literal.DEC.Unsigned),
+      Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Literal.DEC.Unsigned.Eight d))
+      = ("8"%utf8c :: Utf8.String.convert.into.list (Utf8.String.convert.from.dec d))%list
+  := Utf8.String.Law.conversion.dec.case.recurrence.eight.
+
+Example coding_text_all_delivers_utf8_string_conversion_dec_case_recurrence_nine
+  : forall (d : Literal.DEC.Unsigned),
+      Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Literal.DEC.Unsigned.Nine d))
+      = ("9"%utf8c :: Utf8.String.convert.into.list (Utf8.String.convert.from.dec d))%list
+  := Utf8.String.Law.conversion.dec.case.recurrence.nine.
+
 Example coding_text_all_delivers_utf8_string_concatenation_associativity
   : forall (s : Utf8.String) (t : Utf8.String) (u : Utf8.String),
     ((s ++ t) ++ u = s ++ (t ++ u))%utf8
@@ -802,6 +942,19 @@ Example coding_text_all_delivers_utf8_string_ascii_string_inversion
       Utf8.String.convert.into.ascii.string t = Some s
       -> Utf8.String.convert.from.ascii.string s = t
   := Utf8.String.Law.conversion.ascii.string.inversion.
+
+Example coding_text_all_delivers_utf8_string_ascii_string_case_base
+  : Utf8.String.list.into.ascii []%list = Some []%list
+  := Utf8.String.Law.conversion.ascii.string.case.base.
+
+Example coding_text_all_delivers_utf8_string_ascii_string_case_recurrence
+  : forall (c : Utf8) (rest : List Utf8),
+      Utf8.String.list.into.ascii (c :: rest)%list
+      = match Utf8.convert.into.ascii c with
+        | Some a => Option.map (List.Cons a) (Utf8.String.list.into.ascii rest)
+        | None => None
+        end
+  := Utf8.String.Law.conversion.ascii.string.case.recurrence.
 
 Example coding_text_all_delivers_utf8_string_ascii_string_length
   : forall (s : Ascii.String),

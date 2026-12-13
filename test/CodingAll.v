@@ -784,6 +784,19 @@ Example coding_all_delivers_json_reading_digits_consumption
       forsome (p : List Utf8), l = (p ++ \pi_2 (Json.read.digits l))%list
   := Json.Law.reading.digits.consumption.
 
+Example coding_all_delivers_json_reading_digits_case_base
+  : Json.read.digits []%list = (Literal.DEC.Unsigned.End \product []%list)
+  := Json.Law.reading.digits.case.base.
+
+Example coding_all_delivers_json_reading_digits_case_recurrence
+  : forall (c : Utf8) (l : List Utf8),
+      Json.read.digits (c :: l)%list
+      = match Utf8.convert.into.dec c with
+        | Some digit => Product.map.first digit (Json.read.digits l)
+        | None       => (Literal.DEC.Unsigned.End \product (c :: l)%list)
+        end
+  := Json.Law.reading.digits.case.recurrence.
+
 Example coding_all_delivers_json_reading_integer_consumption
   : forall (l : List Utf8) (i : Literal.DEC.Unsigned) (r : List Utf8),
       Json.read.integer l = Ok (i \product r) ->
