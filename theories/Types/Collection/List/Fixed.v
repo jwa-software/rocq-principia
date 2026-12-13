@@ -361,6 +361,8 @@ Proof.
   - quod idem est.
   - simpl.
     leibniz (&IH &f) in |- *.
+    unfold (_ \map _), List.List_functor in |- *.
+    leibniz (List.Law.mapping.unfolding &f &a (convert.into.list &x')) in |- *.
     quod idem est.
 Qed.
 

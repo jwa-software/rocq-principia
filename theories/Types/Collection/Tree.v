@@ -574,8 +574,10 @@ Proof.
     -> &IHl,
     -> &IHr
     in |- *.
-  leibniz (List.Law.mapping.distributivity.over.concatenation &f (convert.into.list &l)
-    (&a :: convert.into.list &r))
+  leibniz
+    -> (List.Law.mapping.distributivity.over.concatenation &f (convert.into.list &l)
+          (&a :: convert.into.list &r)),
+    -> (List.Law.mapping.unfolding &f &a (convert.into.list &r))
     in |- *.
   quod idem est.
 Qed.

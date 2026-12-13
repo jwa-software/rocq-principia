@@ -1468,15 +1468,13 @@ Theorem section
       convert.from.literal.byte \map (convert.into.literal.byte \map l) = l.
 Proof.
   intros l.
-  unfold (_ \map _), List.List_functor in |- *.
-  match &l with | Nil | Cons x (l' by IH) end per List.induction.
-  - quod idem est.
-  - simpl.
-    leibniz
-      -> (conversion.literal.byte.section &x),
-      -> &IH
-      in |- *.
-    quod idem est.
+  let proof c
+    := List.Law.mapping.composition convert.into.literal.byte convert.from.literal.byte &l.
+  let proof e
+    := List.Law.mapping.extensionality
+        (\fun (b : Byte) . convert.from.literal.byte (convert.into.literal.byte b))
+        (\fun (b : Byte) . b) &l conversion.literal.byte.section.
+  ipso (trans &c, (trans &e, (List.Law.mapping.identity &l))).
 Qed.
 
 End mapping. (* Byte.Law.conversion.literal.byte.mapping *)

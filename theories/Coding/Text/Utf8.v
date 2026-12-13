@@ -2095,12 +2095,16 @@ Proof.
     : \forall (cs : \List[Ascii]), list.into.ascii (Utf8.convert.from.ascii \map cs) = Some cs.
   {
     intros cs.
-    unfold (_ \map _), List.List_functor in |- *.
+    apply \delta-reduction (_ \map _), List.List_functor to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    apply \beta-reduction to |- *.
     match &cs with | Nil | Cons a (cs' by IH) end per List.induction.
     - quod idem est.
-    - simpl.
-      leibniz (Utf8.Law.conversion.ascii.retraction &a) in |- *.
+    - leibniz (List.Law.mapping.unfolding Utf8.convert.from.ascii &a &cs') in |- *.
       simpl.
+      leibniz (Utf8.Law.conversion.ascii.retraction &a) in |- *.
+      apply \iota-reduction to |- *.
       leibniz &IH in |- *.
       quod idem est.
   }
@@ -2126,7 +2130,10 @@ Proof.
         list.into.ascii cs = Some bs -> Utf8.convert.from.ascii \map bs = cs.
   {
     intros cs.
-    unfold (_ \map _), List.List_functor in |- *.
+    apply \delta-reduction (_ \map _), List.List_functor to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    apply \beta-reduction to |- *.
     match &cs with | Nil | Cons c (cs' by IH) end per List.induction.
     - intros bs k.
       simpl &k.
@@ -2143,25 +2150,32 @@ Proof.
          * too, so its premise is now met by reflexivity.
          *)
         *
-          unfold (_ \map _) in &k.
+          apply \delta-reduction (_ \map _) to &k.
+          apply \beta-reduction to &k.
           simpl &k.
           let proof e := Option.Law.some.injectivity &k.
           leibniz (symm &e) in |- *.
-          simpl.
+          leibniz (List.Law.mapping.unfolding Utf8.convert.from.ascii &a &bs') in |- *.
           leibniz
             -> (Utf8.Law.conversion.ascii.inversion &c &a &ec),
             -> (&IH &bs' (refl _))
             in |- *.
           quod idem est.
   }
-  unfold convert.into.ascii.string, convert.into.list, (_ \map _) in &h.
+  apply \delta-reduction convert.into.ascii.string, convert.into.list, (_ \map _) to &h.
+  apply \beta-reduction to &h.
+  apply \iota-reduction to &h.
   match (list.into.ascii &l) with | | bs end |- e.
   - ex &h quodlibet.
   - simpl &h.
     let proof f := Option.Law.some.injectivity &h.
     congru Ascii.String.convert.into.list, &f |- g.
-    unfold Ascii.String.convert.into.list in &g.
-    unfold convert.from.ascii.string, Ascii.String.convert.into.list in |- *.
+    apply \delta-reduction Ascii.String.convert.into.list to &g.
+    apply \beta-reduction to &g.
+    apply \iota-reduction to &g.
+    apply \delta-reduction convert.from.ascii.string, Ascii.String.convert.into.list to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
     leibniz
       <- &g,
       <- (&characters &l &bs &e)

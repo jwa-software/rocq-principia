@@ -363,7 +363,10 @@ Proof.
   intros A B p g l.
   match &l with | | a l' by IH end per List.induction.
   - quod idem est.
-  - ipso (congru (\fun (b : \Bool) . (&p (&g &a)) \or b), &IH).
+  - ipso
+      (trans
+        (congru (List.test.any &p), (List.Law.mapping.unfolding &g &a &l')),
+        (congru (\fun (b : \Bool) . (&p (&g &a)) \or b), &IH)).
 Qed.
 
 (* A new value for each pair, its key kept, keeps no two keys related. *)
@@ -382,6 +385,10 @@ Proof.
   - intro d.
     quod idem est.
   - intro d.
+    unfold (_ \map _), List.List_functor in |- *.
+    leibniz
+      (List.Law.mapping.unfolding (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) &a &l')
+      in |- *.
     simpl &d.
     modus aequans (Bool.Law.and.truth.specification _ _), &d |- parts.
     match &parts with | n d' end.
@@ -1508,6 +1515,10 @@ Proof.
   - intro m0.
     quod idem est.
   - intro m0.
+    unfold (_ \map _), List.List_functor in |- *.
+    leibniz
+      (List.Law.mapping.unfolding (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) &q &l')
+      in |- *.
     ipso (&IH (insert ((\pi_1 &q) \product (&g &q)) m0)).
 Qed.
 
@@ -2057,7 +2068,13 @@ Proof.
   intros K R D V W f k l.
   match &l with | | q l' by IH end per List.induction.
   - quod idem est.
-  - simpl.
+  - unfold (_ \map _) at 1 in |- *.
+    unfold List.List_functor in |- *.
+    leibniz
+      (List.Law.mapping.unfolding
+        (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) &q &l')
+      in |- *.
+    simpl.
     match (&k == (\pi_1 &q)) with | | end; try? [quod idem est].
     ipso &IH.
 Qed.

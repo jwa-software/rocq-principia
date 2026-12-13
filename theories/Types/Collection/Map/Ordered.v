@@ -3267,7 +3267,13 @@ Proof.
   intros K E R O V W f k l.
   match &l with | | q l' by IH end per List.induction.
   - quod idem est.
-  - simpl.
+  - unfold (_ \map _) at 1 in |- *.
+    unfold List.List_functor in |- *.
+    leibniz
+      (List.Law.mapping.unfolding
+        (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) &q &l')
+      in |- *.
+    simpl.
     match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end; try? [quod idem est].
     ipso &IH.
 Qed.

@@ -207,14 +207,14 @@ Fixpoint Bounded {A : \Universe} (n : \Nat0) (l : \List[A]) {struct l} : \Prop :
       end
   end.
 
-(* [map] applies [f] to every element and keeps the shape. *)
+(* [map] applies [f] to every element and keeps the shape: one pass of
+ * [fold.left] puts the images in front of an accumulator, reversed, and a
+ * second pass reverses them back, without a stack that grows with the list.
+ *)
 (* List.map *)
 (* [\forall {A : \Universe} {B : \Universe}, (A -> B) -> \List[A] -> \List[B]] *)
-Fixpoint map {A : \Universe} {B : \Universe} (f : A -> B) (l : \List[A]) : \List[B] :=
-  match l with
-  | []      => []
-  | a :: l' => f a :: map f l'
-  end.
+Definition map := \fun {A : \Universe} {B : \Universe} (f : A -> B) (l : \List[A]) .
+  reverse (fold.left (\fun (r : \List[B]) (a : A) . f a :: r) [] l).
 
 (* Each element handed to [f], and the lists [f] gives joined in order. *)
 (* List.bind *)
@@ -1665,16 +1665,160 @@ Qed.
 
 End bounding. (* List.Law.bounding *)
 
+Module reversal1. (* List.Law.reversal *)
+
+(* List.Law.reversal.emptiness *)
+Theorem emptiness : \forall {A : \Universe}, reverse (@List.Nil A) = [].
+Proof.
+  intro A.
+  quod idem est.
+Qed.
+
+(* Reversing onto [k] puts the reversed list in front of [k]. *)
+(* List.Law.reversal.accumulation *)
+Theorem accumulation
+  : \forall {A : \Universe} (k : \List[A]) (l : \List[A]),
+      fold.left (\fun (r : \List[A]) (a : A) . a :: r) k l = reverse l ++ k.
+Proof.
+  intros A k l.
+  extro &k.
+  match &l with | | a l' by IH end per List.induction.
+  - intro k.
+    quod idem est.
+  - intro k.
+    euclid fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) &k (&a :: &l')
+      = fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) (&a :: &k) &l' per definitionem
+      = reverse &l' ++ (&a :: &k)                                          per &IH (&a :: &k)
+      = reverse &l' ++ ((&a :: []) ++ &k)                                  per definitionem
+      = (reverse &l' ++ (&a :: [])) ++ &k
+          per concatenation.associativity (reverse &l') (&a :: []) &k
+      = fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) (&a :: []) &l' ++ &k
+          per &IH (&a :: [])
+      = reverse (&a :: &l') ++ &k                                          per definitionem.
+Qed.
+
+(* The reversal of [a :: l] puts [a] after the reversal of [l]. *)
+(* List.Law.reversal.unfolding *)
+Theorem unfolding
+  : \forall {A : \Universe} (a : A) (l : \List[A]), reverse (a :: l) = reverse l ++ a :: [].
+Proof.
+  intros A a l.
+  ipso (reversal1.accumulation (&a :: []) &l).
+Qed.
+
+Module antidistributivity. (* List.Law.reversal.antidistributivity *)
+
+Module over. (* List.Law.reversal.antidistributivity.over *)
+
+(* List.Law.reversal.antidistributivity.over.concatenation *)
+Theorem concatenation
+  : \forall {A : \Universe} (l1 : \List[A]) (l2 : \List[A]),
+      reverse (l1 ++ l2) = reverse l2 ++ reverse l1.
+Proof.
+  intros A l1 l2.
+  match l1 with | | a l1' by IH end per List.induction.
+  - leibniz
+      -> (concatenation.left.identity &l2),
+      -> (@reversal1.emptiness &A),
+      -> (concatenation.right.identity (reverse &l2))
+      in |- *.
+    quod idem est.
+  - leibniz
+      -> (concatenation.unfolding &a &l1' &l2),
+      -> (reversal1.unfolding &a (&l1' ++ &l2)),
+      -> (reversal1.unfolding &a &l1'),
+      -> &IH,
+      -> (concatenation.associativity (reverse &l2) (reverse &l1') (&a :: []))
+      in |- *.
+    quod idem est.
+Qed.
+
+End over. (* List.Law.reversal.antidistributivity.over *)
+
+End antidistributivity. (* List.Law.reversal.antidistributivity *)
+
+(* List.Law.reversal.involution *)
+Theorem involution
+  : \forall {A : \Universe} (l : \List[A]), reverse (reverse l) = l.
+Proof.
+  intros A l.
+  match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  leibniz
+    -> (reversal1.unfolding &a &l'),
+    -> (reversal1.antidistributivity.over.concatenation (reverse &l') (&a :: []))
+    in |- *.
+  leibniz &IH in |- *.
+  quod idem est.
+Qed.
+
+End reversal1. (* List.Law.reversal *)
+
 Module mapping1. (* List.Law.mapping *)
+
+(* List.Law.mapping.emptiness *)
+Theorem emptiness
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B), map f [] = [].
+Proof.
+  intros A B f.
+  quod idem est.
+Qed.
+
+(* Mapping onto [k] puts the images, reversed, in front of [k]. *)
+(* List.Law.mapping.accumulation *)
+Theorem accumulation
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (k : \List[B]) (l : \List[A]),
+      fold.left (\fun (r : \List[B]) (a : A) . f a :: r) k l = reverse (map f l) ++ k.
+Proof.
+  intros A B f k l.
+  extro &k.
+  match &l with | | a l' by IH end per List.induction.
+  - intro k.
+    quod idem est.
+  - intro k.
+    euclid fold.left (\fun (r : \List[&B]) (b : &A) . &f b :: r) &k (&a :: &l')
+      = fold.left (\fun (r : \List[&B]) (b : &A) . &f b :: r) (&f &a :: &k) &l'
+          per definitionem
+      = reverse (map &f &l') ++ (&f &a :: &k)               per &IH (&f &a :: &k)
+      = reverse (map &f &l') ++ ((&f &a :: []) ++ &k)       per definitionem
+      = (reverse (map &f &l') ++ (&f &a :: [])) ++ &k
+          per concatenation.associativity (reverse (map &f &l')) (&f &a :: []) &k
+      = fold.left (\fun (r : \List[&B]) (b : &A) . &f b :: r) (&f &a :: []) &l' ++ &k
+          per &IH (&f &a :: [])
+      = reverse (reverse (fold.left (\fun (r : \List[&B]) (b : &A) . &f b :: r) (&f &a :: []) &l'))
+          ++ &k
+          per reversal1.involution
+                (fold.left (\fun (r : \List[&B]) (b : &A) . &f b :: r) (&f &a :: []) &l')
+      = reverse (map &f (&a :: &l')) ++ &k                  per definitionem.
+Qed.
+
+(* The image of [a :: l] is the image of [a] before the image of [l]. *)
+(* List.Law.mapping.unfolding *)
+Theorem unfolding
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (a : A) (l : \List[A]),
+      map f (a :: l) = f a :: map f l.
+Proof.
+  intros A B f a l.
+  euclid map &f (&a :: &l)
+    = reverse (fold.left (\fun (r : \List[&B]) (b : &A) . &f b :: r) (&f &a :: []) &l)
+        per definitionem
+    = reverse (reverse (map &f &l) ++ (&f &a :: []))
+        per mapping1.accumulation &f (&f &a :: []) &l
+    = reverse (&f &a :: []) ++ reverse (reverse (map &f &l))
+        per reversal1.antidistributivity.over.concatenation (reverse (map &f &l)) (&f &a :: [])
+    = reverse (&f &a :: []) ++ map &f &l                  per reversal1.involution (map &f &l)
+    = &f &a :: map &f &l                                  per definitionem.
+Qed.
 
 (* List.Law.mapping.identity *)
 Theorem identity
   : \forall {A : \Universe} (l : \List[A]), map (\fun a . a) l = l.
 Proof.
   intros A l.
-  match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl.
-  leibniz IH in |- *.
+  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  leibniz
+    -> (mapping1.unfolding (\fun (b : &A) . b) &a &l'),
+    -> &IH
+    in |- *.
   quod idem est.
 Qed.
 
@@ -1685,10 +1829,16 @@ Theorem composition
     map g (map f l) = map (\fun a . g (f a)) l.
 Proof.
   intros A B C f g l.
-  match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl.
-  leibniz IH in |- *.
-  quod idem est.
+  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  euclid map &g (map &f (&a :: &l'))
+    = map &g (&f &a :: map &f &l')                        per mapping1.unfolding &f &a &l'
+    = &g (&f &a) :: map &g (map &f &l')
+        per mapping1.unfolding &g (&f &a) (map &f &l')
+    = &g (&f &a) :: map (\fun (b : &A) . &g (&f b)) &l'   per &IH
+    = (\fun (b : &A) . &g (&f b)) &a :: map (\fun (b : &A) . &g (&f b)) &l'
+        per definitionem
+    = map (\fun (b : &A) . &g (&f b)) (&a :: &l')
+        per mapping1.unfolding (\fun (b : &A) . &g (&f b)) &a &l'.
 Qed.
 
 (* List.Law.mapping.extensionality *)
@@ -1698,12 +1848,10 @@ Theorem extensionality
 Proof.
   intros A B f g l h.
   match &l with | Nil | Cons a (l' by IH) end per List.induction; try? [quod idem est].
-  simpl.
-  leibniz
-    -> (&h &a),
-    -> &IH
-    in |- *.
-  quod idem est.
+  euclid map &f (&a :: &l')
+    = &f &a :: map &f &l' per mapping1.unfolding &f &a &l'
+    = &g &a :: map &g &l' per &h &a, &IH
+    = map &g (&a :: &l')  per mapping1.unfolding &g &a &l'.
 Qed.
 
 Module distributivity. (* List.Law.mapping.distributivity *)
@@ -1719,11 +1867,11 @@ Proof.
   match &l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
   euclid map &f ((&a :: &l1') ++ &l2)
     = map &f (&a :: (&l1' ++ &l2))         per concatenation.unfolding &a &l1' &l2
-    = &f &a :: map &f (&l1' ++ &l2)        per definitionem
+    = &f &a :: map &f (&l1' ++ &l2)        per mapping1.unfolding &f &a (&l1' ++ &l2)
     = &f &a :: (map &f &l1' ++ map &f &l2) per &IH
     = (&f &a :: map &f &l1') ++ map &f &l2
         per concatenation.unfolding (&f &a) (map &f &l1') (map &f &l2)
-    = map &f (&a :: &l1') ++ map &f &l2    per definitionem.
+    = map &f (&a :: &l1') ++ map &f &l2    per mapping1.unfolding &f &a &l1'.
 Qed.
 
 End over. (* List.Law.mapping.distributivity.over *)
@@ -1755,14 +1903,15 @@ Theorem involution
       \forall (l : \List[A]), f \map (f \map l) = l.
 Proof.
   intros A f h l.
-  unfold (_ \map _), List_functor in |- *.
-  match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl.
-  leibniz
-    -> (&h &a),
-    -> IH
-    in |- *.
-  quod idem est.
+  apply \delta-reduction (_ \map _), List_functor to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  euclid map &f (map &f (&a :: &l'))
+    = map &f (&f &a :: map &f &l')      per mapping1.unfolding &f &a &l'
+    = &f (&f &a) :: map &f (map &f &l') per mapping1.unfolding &f (&f &a) (map &f &l')
+    = &a :: &l'                         per &h &a, &IH.
 Qed.
 
 (* List.Law.mapping.catamorphism *)
@@ -1774,10 +1923,15 @@ Theorem catamorphism
                   l.
 Proof.
   intros A B f l.
-  unfold (_ \map _), List_functor in |- *.
-  match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl.
-  leibniz IH in |- *.
+  apply \delta-reduction (_ \map _), List_functor to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  leibniz
+    -> (mapping1.unfolding &f &a &l'),
+    -> &IH
+    in |- *.
   quod idem est.
 Qed.
 
@@ -1792,11 +1946,16 @@ Theorem membership
       a \in l -> f a \in f \map l.
 Proof.
   intros A B f a l.
-  unfold (_ \map _), List_functor in |- *.
+  apply \delta-reduction (_ \map _), List_functor to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
   match l with | | b l' by IH end per List.induction.
-  - simpl.
+  - leibniz (mapping1.emptiness &f) in |- *.
+    simpl.
     ut supra.
-  - simpl.
+  - leibniz (mapping1.unfolding &f &b &l') in |- *.
+    simpl.
     intro h.
     match h with | e | h' end.
     + lemma side : &f &a = &f &b.
@@ -1816,6 +1975,8 @@ Proof.
   intros A B f l.
   match &l with | | a l' by IH end per List.induction; try? [quod idem est].
   euclid \cardinality (&f \map (&a :: &l'))
+    = \cardinality (map &f (&a :: &l'))       per definitionem
+    = \cardinality (&f &a :: map &f &l')      per mapping1.unfolding &f &a &l'
     = \cardinality ((&f &a) :: (&f \map &l')) per definitionem
     = \increment (\cardinality (&f \map &l'))  per length.unfolding (&f &a) (&f \map &l')
     = \increment (\cardinality &l')            per &IH
@@ -1836,12 +1997,17 @@ Theorem specification
       \Biconditional \forsome (a : A), a \in l \Conjunction b = f a.
 Proof.
   intros A B f b l.
-  unfold (_ \map _), List_functor in |- *.
+  apply \delta-reduction (_ \map _), List_functor to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
   divide et impera.
   - match l with | | a l' by IH end per List.induction.
-    + simpl.
+    + leibniz (mapping1.emptiness &f) in |- *.
+      simpl.
       quod est absurdum.
-    + simpl.
+    + leibniz (mapping1.unfolding &f &a &l') in |- *.
+      simpl.
       intro h.
       match h with | e | h' end.
       * exists &a.
@@ -1944,8 +2110,10 @@ Proof.
   {
     intros f l'.
     match &l' with | Nil | Cons a (l'' by IH) end per List.induction; try? [quod idem est].
-    simpl.
-    leibniz &IH in |- *.
+    leibniz
+      -> (mapping1.unfolding &f &a &l''),
+      -> &IH
+      in |- *.
     quod idem est.
   }
   match &fs with | Nil | Cons f (fs' by IH) end per List.induction; try? [quod idem est].
@@ -2020,6 +2188,7 @@ Proof.
   {
     intros g v'.
     match &v' with | Nil | Cons f (v'' by IH) end per List.induction; try? [quod idem est].
+    leibniz (mapping.unfolding (\fun (f' : &A -> &B) (a : &A) . &g (f' a)) &f &v'') in |- *.
     simpl.
     leibniz
       -> &IH,
@@ -2029,6 +2198,9 @@ Proof.
     quod idem est.
   }
   match &u with | Nil | Cons g (u' by IH) end per List.induction; try? [quod idem est].
+  leibniz
+    (mapping.unfolding (\fun (g' : &B -> &C) (f : &A -> &B) (a : &A) . g' (f a)) &g &u')
+    in |- *.
   simpl.
   let proof joined
     := application.distributivity.over.concatenation
@@ -2059,6 +2231,7 @@ Proof.
   intros A B u a.
   leibniz (symm (application.mapping (\fun (f : &A -> &B) . f &a) &u)) in |- *.
   match &u with | Nil | Cons f (u' by IH) end per List.induction; try? [quod idem est].
+  leibniz (mapping.unfolding (\fun (f' : &A -> &B) . f' &a) &f &u') in |- *.
   simpl.
   leibniz &IH in |- *.
   quod idem est.
@@ -2177,49 +2350,6 @@ Qed.
 End binding2. (* List.Law.binding *)
 
 Module binding := binding1 <+ binding2. (* List.Law.binding *)
-
-Module reversal1. (* List.Law.reversal *)
-
-(* List.Law.reversal.emptiness *)
-Theorem emptiness : \forall {A : \Universe}, reverse (@List.Nil A) = [].
-Proof.
-  intro A.
-  quod idem est.
-Qed.
-
-(* Reversing onto [k] puts the reversed list in front of [k]. *)
-(* List.Law.reversal.accumulation *)
-Theorem accumulation
-  : \forall {A : \Universe} (k : \List[A]) (l : \List[A]),
-      fold.left (\fun (r : \List[A]) (a : A) . a :: r) k l = reverse l ++ k.
-Proof.
-  intros A k l.
-  extro &k.
-  match &l with | | a l' by IH end per List.induction.
-  - intro k.
-    quod idem est.
-  - intro k.
-    euclid fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) &k (&a :: &l')
-      = fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) (&a :: &k) &l' per definitionem
-      = reverse &l' ++ (&a :: &k)                                          per &IH (&a :: &k)
-      = reverse &l' ++ ((&a :: []) ++ &k)                                  per definitionem
-      = (reverse &l' ++ (&a :: [])) ++ &k
-          per concatenation.associativity (reverse &l') (&a :: []) &k
-      = fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) (&a :: []) &l' ++ &k
-          per &IH (&a :: [])
-      = reverse (&a :: &l') ++ &k                                          per definitionem.
-Qed.
-
-(* The reversal of [a :: l] puts [a] after the reversal of [l]. *)
-(* List.Law.reversal.unfolding *)
-Theorem unfolding
-  : \forall {A : \Universe} (a : A) (l : \List[A]), reverse (a :: l) = reverse l ++ a :: [].
-Proof.
-  intros A a l.
-  ipso (reversal1.accumulation (&a :: []) &l).
-Qed.
-
-End reversal1. (* List.Law.reversal *)
 
 Module folding. (* List.Law.folding *)
 
@@ -2445,51 +2575,6 @@ Qed.
 End membership. (* List.Law.membership *)
 
 Module reversal2. (* List.Law.reversal *)
-
-Module antidistributivity. (* List.Law.reversal.antidistributivity *)
-
-Module over. (* List.Law.reversal.antidistributivity.over *)
-
-(* List.Law.reversal.antidistributivity.over.concatenation *)
-Theorem concatenation
-  : \forall {A : \Universe} (l1 : \List[A]) (l2 : \List[A]),
-      reverse (l1 ++ l2) = reverse l2 ++ reverse l1.
-Proof.
-  intros A l1 l2.
-  match l1 with | | a l1' by IH end per List.induction.
-  - leibniz
-      -> (concatenation.left.identity &l2),
-      -> (@reversal1.emptiness &A),
-      -> (concatenation.right.identity (reverse &l2))
-      in |- *.
-    quod idem est.
-  - leibniz
-      -> (concatenation.unfolding &a &l1' &l2),
-      -> (reversal1.unfolding &a (&l1' ++ &l2)),
-      -> (reversal1.unfolding &a &l1'),
-      -> &IH,
-      -> (concatenation.associativity (reverse &l2) (reverse &l1') (&a :: []))
-      in |- *.
-    quod idem est.
-Qed.
-
-End over. (* List.Law.reversal.antidistributivity.over *)
-
-End antidistributivity. (* List.Law.reversal.antidistributivity *)
-
-(* List.Law.reversal.involution *)
-Theorem involution
-  : \forall {A : \Universe} (l : \List[A]), reverse (reverse l) = l.
-Proof.
-  intros A l.
-  match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  leibniz
-    -> (reversal1.unfolding &a &l'),
-    -> (reversal2.antidistributivity.over.concatenation (reverse &l') (&a :: []))
-    in |- *.
-  leibniz &IH in |- *.
-  quod idem est.
-Qed.
 
 Module forward. (* List.Law.reversal.forward *)
 
@@ -3545,13 +3630,16 @@ Theorem unzipping
       zip (\pi_1 (unzip l)) (\pi_2 (unzip l)) = l.
 Proof.
   intros A B l.
-  match l with | | p l' by IH end per List.induction; try? [quod idem est].
-  simpl.
-  unfold unzip in IH.
-  simpl IH.
-  leibniz IH in |- *.
-  leibniz (symm (Product.Law.introduction.surjectivity p)) in |- *.
-  quod idem est.
+  match &l with | | p l' by IH end per List.induction; try? [quod idem est].
+  euclid zip (\pi_1 (unzip (&p :: &l'))) (\pi_2 (unzip (&p :: &l')))
+    = zip (map \pi_1 (&p :: &l')) (map \pi_2 (&p :: &l'))           per definitionem
+    = zip (\pi_1 &p :: map \pi_1 &l') (\pi_2 &p :: map \pi_2 &l')
+        per mapping.unfolding \pi_1 &p &l', mapping.unfolding \pi_2 &p &l'
+    = ((\pi_1 &p) \product (\pi_2 &p)) :: zip (\pi_1 (unzip &l')) (\pi_2 (unzip &l'))
+        per definitionem
+    = &p :: zip (\pi_1 (unzip &l')) (\pi_2 (unzip &l'))
+        per Product.Law.introduction.surjectivity &p
+    = &p :: &l'                                                      per &IH.
 Qed.
 
 End inversion. (* List.Law.zipping.inversion *)
@@ -3665,14 +3753,15 @@ Theorem diagonal
       \forall (l : \List[A]), zip.with' f l l = g \map l.
 Proof.
   intros A B f g h l.
-  unfold (_ \map _), List_functor in |- *.
-  match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl.
-  leibniz
-    -> (&h &a),
-    -> IH
-    in |- *.
-  quod idem est.
+  apply \delta-reduction (_ \map _), List_functor to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  euclid zip.with' &f (&a :: &l') (&a :: &l')
+    = &f &a &a :: zip.with' &f &l' &l' per definitionem
+    = &g &a :: map &g &l'              per &h &a, &IH
+    = map &g (&a :: &l')               per mapping.unfolding &g &a &l'.
 Qed.
 
 Module left. (* List.Law.zipping.with'.left *)
@@ -3687,14 +3776,15 @@ Theorem identity
       \forall (l : \List[A]), zip.with' f (g \map l) l = l.
 Proof.
   intros A f g h l.
-  unfold (_ \map _), List_functor in |- *.
-  match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl.
-  leibniz
-    -> (&h &a),
-    -> IH
-    in |- *.
-  quod idem est.
+  apply \delta-reduction (_ \map _), List_functor to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  euclid zip.with' &f (map &g (&a :: &l')) (&a :: &l')
+    = zip.with' &f (&g &a :: map &g &l') (&a :: &l') per mapping.unfolding &g &a &l'
+    = &f (&g &a) &a :: zip.with' &f (map &g &l') &l' per definitionem
+    = &a :: &l'                                       per &h &a, &IH.
 Qed.
 
 (* List.Law.zipping.with'.left.distributivity *)
@@ -3730,14 +3820,15 @@ Theorem identity
       \forall (l : \List[A]), zip.with' f l (g \map l) = l.
 Proof.
   intros A f g h l.
-  unfold (_ \map _), List_functor in |- *.
-  match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl.
-  leibniz
-    -> (&h &a),
-    -> IH
-    in |- *.
-  quod idem est.
+  apply \delta-reduction (_ \map _), List_functor to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  match &l with | | a l' by IH end per List.induction; try? [quod idem est].
+  euclid zip.with' &f (&a :: &l') (map &g (&a :: &l'))
+    = zip.with' &f (&a :: &l') (&g &a :: map &g &l') per mapping.unfolding &g &a &l'
+    = &f &a (&g &a) :: zip.with' &f &l' (map &g &l') per definitionem
+    = &a :: &l'                                       per &h &a, &IH.
 Qed.
 
 (* List.Law.zipping.with'.right.distributivity *)
@@ -3835,8 +3926,12 @@ Proof.
       apply \delta-reduction unzip to |- *.
       apply \beta-reduction to |- *.
       simpl.
-      leibniz e1 in |- *.
-      leibniz e2 in |- *.
+      leibniz
+        -> (mapping.unfolding \pi_1 (&a \product &b) (zip &l1' &l2')),
+        -> (mapping.unfolding \pi_2 (&a \product &b) (zip &l1' &l2')),
+        -> &e1,
+        -> &e2
+        in |- *.
       quod idem est.
 Qed.
 
@@ -4740,7 +4835,10 @@ Theorem mapping
         \Biconditional Sorted (\fun (a : A) (b : A) . ordering (f a) (f b)) l.
 Proof.
   intros A B ordering f l.
-  unfold (_ \map _), List_functor in |- *.
+  apply \delta-reduction (_ \map _), List_functor to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
   lemma under
     : \forall (P : &B -> \Prop) (k : \List[&A]),
         All P (map &f k) \Biconditional All (\fun (a : &A) . P (&f a)) k.
@@ -4749,7 +4847,8 @@ Proof.
     match &k with | | a k' by IH end per List.induction.
     - simpl.
       ipso (Biconditional.Law.reflexivity _).
-    - simpl.
+    - leibniz (mapping.unfolding &f &a &k') in |- *.
+      simpl.
       divide et impera;
         intro w;
         match &w with | pa rest end;
@@ -4758,7 +4857,8 @@ Proof.
   match &l with | | a l' by IH end per List.induction.
   - simpl.
     ipso (Biconditional.Law.reflexivity _).
-  - simpl.
+  - leibniz (mapping.unfolding &f &a &l') in |- *.
+    simpl.
     let proof q := &under (\fun (b : &B) . &ordering (&f &a) b = true) &l'.
     divide et impera;
       intro w;
@@ -8838,8 +8938,12 @@ Theorem mapping
       summation plus zero g (phi \map l) = summation plus zero (\fun (x : X) . g (phi x)) l.
 Proof.
   intros X Y A plus zero g phi l.
-  unfold (_ \map _), List_functor in |- *.
+  apply \delta-reduction (_ \map _), List_functor to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
   match &l with | | x l' by IH end per List.induction; try? [quod idem est].
+  leibniz (mapping.unfolding &phi &x &l') in |- *.
   simpl.
   leibniz &IH in |- *.
   quod idem est.

@@ -895,6 +895,11 @@ Proof.
   - quod idem est.
   - let proof c := not.De.Morgan.and &v (all &l').
     leibniz &IH in &c.
+    apply \delta-reduction (_ \map _), List.List_functor to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    apply \beta-reduction to |- *.
+    leibniz (List.Law.mapping.unfolding (\not) &v &l') in |- *.
     ipso &c.
 Qed.
 
@@ -912,6 +917,11 @@ Proof.
   - let proof c
       := conversion.and &b (List.summation (\and) Bool.true (\fun (b : \Bool) . b) &l').
     leibniz &IH in &c.
+    apply \delta-reduction (_ \map _), List.List_functor to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    apply \beta-reduction to |- *.
+    leibniz (List.Law.mapping.unfolding Kleene3.convert.from.bool &b &l') in |- *.
     ipso &c.
 Qed.
 
@@ -928,6 +938,14 @@ Proof.
     ipso (Kleene3.Law.information.reflexivity Kleene3.true).
   - intro h.
     match &h : Conjunction with | introduction a b end.
+    apply \delta-reduction (_ \map _), List.List_functor to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    apply \beta-reduction to |- *.
+    leibniz
+      -> (List.Law.mapping.unfolding &f &x &l'),
+      -> (List.Law.mapping.unfolding &g &x &l')
+      in |- *.
     ipso (information.monotonicity.and &a (&IH &b)).
 Qed.
 
@@ -1021,6 +1039,11 @@ Proof.
   - quod idem est.
   - let proof c := not.De.Morgan.or &v (any &l').
     leibniz &IH in &c.
+    apply \delta-reduction (_ \map _), List.List_functor to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    apply \beta-reduction to |- *.
+    leibniz (List.Law.mapping.unfolding (\not) &v &l') in |- *.
     ipso &c.
 Qed.
 
@@ -1038,6 +1061,11 @@ Proof.
   - let proof c
       := conversion.or &b (List.summation (\or) Bool.false (\fun (b : \Bool) . b) &l').
     leibniz &IH in &c.
+    apply \delta-reduction (_ \map _), List.List_functor to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    apply \beta-reduction to |- *.
+    leibniz (List.Law.mapping.unfolding Kleene3.convert.from.bool &b &l') in |- *.
     ipso &c.
 Qed.
 
@@ -1054,6 +1082,14 @@ Proof.
     ipso (Kleene3.Law.information.reflexivity Kleene3.false).
   - intro h.
     match &h : Conjunction with | introduction a b end.
+    apply \delta-reduction (_ \map _), List.List_functor to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    apply \beta-reduction to |- *.
+    leibniz
+      -> (List.Law.mapping.unfolding &f &x &l'),
+      -> (List.Law.mapping.unfolding &g &x &l')
+      in |- *.
     ipso (information.monotonicity.or &a (&IH &b)).
 Qed.
 
