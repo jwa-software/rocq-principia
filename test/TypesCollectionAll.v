@@ -982,56 +982,56 @@ Example types_collection_all_computes_list_append
   : List.append 3%n0 (1%n0 :: 2%n0 :: [])%list = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_delivers_list_reversal_emptiness
+Example types_collection_all_delivers_list_reversal_case_base
   : forall (A : Type), List.reverse (@List.Nil A) = []%list
-  := @List.Law.reversal.emptiness.
+  := @List.Law.reversal.case.base.
 
-Example types_collection_all_delivers_list_reversal_unfolding
+Example types_collection_all_delivers_list_reversal_case_recurrence
   : forall (A : Type) (a : A) (l : List A), List.reverse (a :: l)%list = (List.reverse l ++ a :: [])%list
-  := @List.Law.reversal.unfolding.
+  := @List.Law.reversal.case.recurrence.
 
-Example types_collection_all_delivers_list_reversal_accumulation
+Example types_collection_all_delivers_list_reversal_accumulator_generality
   : forall (A : Type) (k : List A) (l : List A),
       List.fold.left (fun (r : List A) (a : A) . (a :: r)%list) k l = (List.reverse l ++ k)%list
-  := @List.Law.reversal.accumulation.
+  := @List.Law.reversal.accumulator.generality.
 
 Example types_collection_all_computes_list_map
   : List.map Nat0.increment (1%n0 :: 2%n0 :: 3%n0 :: [])%list = (2%n0 :: 3%n0 :: 4%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_delivers_list_mapping_emptiness
+Example types_collection_all_delivers_list_mapping_case_base
   : forall (A : Type) (B : Type) (f : A -> B), List.map f []%list = []%list
-  := @List.Law.mapping.emptiness.
+  := @List.Law.mapping.case.base.
 
-Example types_collection_all_delivers_list_mapping_unfolding
+Example types_collection_all_delivers_list_mapping_case_recurrence
   : forall (A : Type) (B : Type) (f : A -> B) (a : A) (l : List A),
       List.map f (a :: l)%list = (f a :: List.map f l)%list
-  := @List.Law.mapping.unfolding.
+  := @List.Law.mapping.case.recurrence.
 
-Example types_collection_all_delivers_list_mapping_accumulation
+Example types_collection_all_delivers_list_mapping_accumulator_generality
   : forall (A : Type) (B : Type) (f : A -> B) (k : List B) (l : List A),
       List.fold.left (fun (r : List B) (a : A) . (f a :: r)%list) k l
       = (List.reverse (List.map f l) ++ k)%list
-  := @List.Law.mapping.accumulation.
+  := @List.Law.mapping.accumulator.generality.
 
 Example types_collection_all_computes_list_filter
   : List.filter Nat0.test.even (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: [])%list = (2%n0 :: 4%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_delivers_list_filtering_emptiness
+Example types_collection_all_delivers_list_filtering_case_base
   : forall (A : Type) (p : A -> Bool), List.filter p []%list = []%list
-  := @List.Law.filtering.emptiness.
+  := @List.Law.filtering.case.base.
 
-Example types_collection_all_delivers_list_filtering_unfolding
+Example types_collection_all_delivers_list_filtering_case_recurrence
   : forall (A : Type) (p : A -> Bool) (a : A) (l : List A),
       List.filter p (a :: l)%list
       = match p a with
         | true  => (a :: List.filter p l)%list
         | false => List.filter p l
         end
-  := @List.Law.filtering.unfolding.
+  := @List.Law.filtering.case.recurrence.
 
-Example types_collection_all_delivers_list_filtering_accumulation
+Example types_collection_all_delivers_list_filtering_accumulator_generality
   : forall (A : Type) (p : A -> Bool) (k : List A) (l : List A),
       List.fold.left
         (fun (r : List A) (a : A) .
@@ -1041,7 +1041,7 @@ Example types_collection_all_delivers_list_filtering_accumulation
           end)
         k l
       = (List.reverse (List.filter p l) ++ k)%list
-  := @List.Law.filtering.accumulation.
+  := @List.Law.filtering.accumulator.generality.
 
 Example types_collection_all_computes_list_fold_right
   : List.fold.right (fun (a : Nat0) (r : List Nat0) . (a :: r)%list) []%list
@@ -1049,14 +1049,14 @@ Example types_collection_all_computes_list_fold_right
     = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_delivers_list_folding_right_emptiness
+Example types_collection_all_delivers_list_folding_right_case_base
   : forall (A : Type) (B : Type) (f : A -> B -> B) (z : B), List.fold.right f z []%list = z
-  := @List.Law.folding.right.emptiness.
+  := @List.Law.folding.right.case.base.
 
-Example types_collection_all_delivers_list_folding_right_unfolding
+Example types_collection_all_delivers_list_folding_right_case_recurrence
   : forall (A : Type) (B : Type) (f : A -> B -> B) (z : B) (a : A) (l : List A),
       List.fold.right f z (a :: l)%list = f a (List.fold.right f z l)
-  := @List.Law.folding.right.unfolding.
+  := @List.Law.folding.right.case.recurrence.
 
 Example types_collection_all_computes_list_plus_in_linear_passes
   : List.Plus.reverse (List.Plus.Cons 1%n0 (List.Plus.Cons 2%n0 (List.Plus.Singleton 3%n0)))
@@ -1071,15 +1071,15 @@ Example types_collection_all_computes_list_plus_in_linear_passes
   := Conjunction.introduction (Identity.reflexivity _) (Conjunction.introduction (Identity.reflexivity _) (Conjunction.introduction (Identity.reflexivity _)
        (Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _)))).
 
-Example types_collection_all_delivers_list_plus_unfolding_laws
+Example types_collection_all_delivers_list_plus_case_recurrence_laws
   : (forall (A : Type) (a : A) (x : List+ A) (y : List+ A),
        List.Plus.concat (List.Plus.Cons a x) y = List.Plus.Cons a (List.Plus.concat x y))
     /\ (forall (A : Type) (B : Type) (f : A -> B) (a : A) (x : List+ A),
        List.Plus.map f (List.Plus.Cons a x) = List.Plus.Cons (f a) (List.Plus.map f x))
     /\ (forall (A : Type) (a : A) (x : List+ A),
        List.Plus.convert.into.list (List.Plus.Cons a x) = (a :: List.Plus.convert.into.list x)%list)
-  := Conjunction.introduction (@List.Plus.Law.concatenation.unfolding)
-       (Conjunction.introduction (@List.Plus.Law.mapping.unfolding) (@List.Plus.Law.conversion.unfolding)).
+  := Conjunction.introduction (@List.Plus.Law.concatenation.case.recurrence)
+       (Conjunction.introduction (@List.Plus.Law.mapping.case.recurrence) (@List.Plus.Law.conversion.case.recurrence)).
 
 Example types_collection_all_delivers_list_counting_replication
   : forall (A : Type) (p : A -> Bool) (n : Nat0.Fast) (a : A),
