@@ -1205,6 +1205,204 @@ Example types_collection_all_delivers_list_folding_map_case_recurrence
       List.fold.map plus zero g (x :: l)%list = plus (g x) (List.fold.map plus zero g l)
   := @List.Law.folding.map.case.recurrence.
 
+Example types_collection_all_delivers_list_zipping_case_base_left
+  : forall (A : Type) (B : Type) (l2 : List B), List.zip (@List.Nil A) l2 = []%list
+  := @List.Law.zipping.case.base.left.
+
+Example types_collection_all_delivers_list_zipping_case_base_right
+  : forall (A : Type) (B : Type) (l1 : List A), List.zip l1 (@List.Nil B) = []%list
+  := @List.Law.zipping.case.base.right.
+
+Example types_collection_all_delivers_list_zipping_case_recurrence
+  : forall (A : Type) (B : Type) (a : A) (b : B) (l1 : List A) (l2 : List B),
+      List.zip (a :: l1)%list (b :: l2)%list = ((a \product b) :: List.zip l1 l2)%list
+  := @List.Law.zipping.case.recurrence.
+
+Example types_collection_all_delivers_list_zipping_with_case_base_left
+  : forall (A : Type) (B : Type) (C : Type) (f : A -> B -> C) (l2 : List B),
+      List.zip.with' f []%list l2 = []%list
+  := @List.Law.zipping.with'.case.base.left.
+
+Example types_collection_all_delivers_list_zipping_with_case_base_right
+  : forall (A : Type) (B : Type) (C : Type) (f : A -> B -> C) (l1 : List A),
+      List.zip.with' f l1 []%list = []%list
+  := @List.Law.zipping.with'.case.base.right.
+
+Example types_collection_all_delivers_list_zipping_with_case_recurrence
+  : forall (A : Type) (B : Type) (C : Type) (f : A -> B -> C) (a : A) (b : B) (l1 : List A)
+      (l2 : List B),
+      List.zip.with' f (a :: l1)%list (b :: l2)%list = (f a b :: List.zip.with' f l1 l2)%list
+  := @List.Law.zipping.with'.case.recurrence.
+
+Example types_collection_all_delivers_list_taking_case_base_left
+  : forall (A : Type) (l : List A), List.take Nat0.Fast.Zero l = []%list
+  := @List.Law.taking.case.base.left.
+
+Example types_collection_all_delivers_list_taking_case_base_right
+  : forall (A : Type) (n : Nat0.Fast), List.take n (@List.Nil A) = []%list
+  := @List.Law.taking.case.base.right.
+
+Example types_collection_all_delivers_list_taking_case_recurrence
+  : forall (A : Type) (p : Nat.Fast) (a : A) (l : List A),
+      List.take (Nat0.Fast.Positive p) (a :: l)%list
+      = (a :: List.take (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1%nat0_fast) l)%list
+  := @List.Law.taking.case.recurrence.
+
+Example types_collection_all_delivers_list_replication_case_base
+  : forall (A : Type) (a : A), List.replicate Nat0.Fast.Zero a = []%list
+  := @List.Law.replication.case.base.
+
+Example types_collection_all_delivers_list_replication_nat_case_base
+  : forall (A : Type) (a : A), List.replicate.nat Nat.One a = (a :: [])%list
+  := @List.Law.replication.nat.case.base.
+
+Example types_collection_all_delivers_list_replication_nat_case_recurrence
+  : forall (A : Type) (k : Nat) (a : A),
+      List.replicate.nat (Nat.Successor k) a = (a :: List.replicate.nat k a)%list
+  := @List.Law.replication.nat.case.recurrence.
+
+Example types_collection_all_delivers_list_insertion_by_case_base
+  : forall (A : Type) (ordering : A -> A -> Bool) (a : A),
+      List.insert.by' ordering a []%list = (a :: [])%list
+  := @List.Law.insertion.by'.case.base.
+
+Example types_collection_all_delivers_list_insertion_by_case_recurrence
+  : forall (A : Type) (ordering : A -> A -> Bool) (a : A) (b : A) (l : List A),
+      List.insert.by' ordering a (b :: l)%list
+      = match ordering a b with
+        | true  => (a :: b :: l)%list
+        | false => (b :: List.insert.by' ordering a l)%list
+        end
+  := @List.Law.insertion.by'.case.recurrence.
+
+Example types_collection_all_delivers_list_merging_by_case_base_left
+  : forall (A : Type) (ordering : A -> A -> Bool) (l2 : List A),
+      List.merge.by' ordering []%list l2 = l2
+  := @List.Law.merging.by'.case.base.left.
+
+Example types_collection_all_delivers_list_merging_by_case_base_right
+  : forall (A : Type) (ordering : A -> A -> Bool) (l1 : List A),
+      List.merge.by' ordering l1 []%list = l1
+  := @List.Law.merging.by'.case.base.right.
+
+Example types_collection_all_delivers_list_merging_by_case_recurrence
+  : forall (A : Type) (ordering : A -> A -> Bool) (a : A) (b : A) (l1 : List A) (l2 : List A),
+      List.merge.by' ordering (a :: l1)%list (b :: l2)%list
+      = match ordering a b with
+        | true  => (a :: List.merge.by' ordering l1 (b :: l2))%list
+        | false => (b :: List.merge.by' ordering (a :: l1) l2)%list
+        end
+  := @List.Law.merging.by'.case.recurrence.
+
+Example types_collection_all_delivers_list_sorting_merge_push_by_case_base
+  : forall (A : Type) (ordering : A -> A -> Bool) (l : List A),
+      List.sort.merge.push.by' ordering l []%list = (l :: [])%list
+  := @List.Law.sorting.merge.push.by'.case.base.
+
+Example types_collection_all_delivers_list_sorting_merge_push_by_case_recurrence
+  : forall (A : Type) (ordering : A -> A -> Bool) (l : List A) (m : List A) (s : List (List A)),
+      List.sort.merge.push.by' ordering l (m :: s)%list
+      = match m with
+        | List.Nil => (l :: s)%list
+        | List.Cons _ _ => ([] :: List.sort.merge.push.by' ordering (List.merge.by' ordering l m) s)%list
+        end
+  := @List.Law.sorting.merge.push.by'.case.recurrence.
+
+Example types_collection_all_delivers_list_sorted_insertion_case_base
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A),
+      List.sorted.insert a []%list = (a :: [])%list
+  := @List.Law.sorted.insertion.case.base.
+
+Example types_collection_all_delivers_list_sorted_insertion_case_recurrence
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A) (b : A)
+      (l : List A),
+      List.sorted.insert a (b :: l)%list
+      = match a <=> b with
+        | Comparison.Less    => (a :: b :: l)%list
+        | Comparison.Equal   => (b :: l)%list
+        | Comparison.Greater => (b :: List.sorted.insert a l)%list
+        end
+  := @List.Law.sorted.insertion.case.recurrence.
+
+Example types_collection_all_delivers_list_sorted_removal_case_base
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A),
+      List.sorted.remove a []%list = []%list
+  := @List.Law.sorted.removal.case.base.
+
+Example types_collection_all_delivers_list_sorted_removal_case_recurrence
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A) (b : A)
+      (l : List A),
+      List.sorted.remove a (b :: l)%list
+      = match a <=> b with
+        | Comparison.Less    => (b :: l)%list
+        | Comparison.Equal   => l
+        | Comparison.Greater => (b :: List.sorted.remove a l)%list
+        end
+  := @List.Law.sorted.removal.case.recurrence.
+
+Example types_collection_all_delivers_list_sorted_union_case_base_left
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (m : List A),
+      List.sorted.union []%list m = m
+  := @List.Law.sorted.union.case.base.left.
+
+Example types_collection_all_delivers_list_sorted_union_case_base_right
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (l : List A),
+      List.sorted.union l []%list = l
+  := @List.Law.sorted.union.case.base.right.
+
+Example types_collection_all_delivers_list_sorted_union_case_recurrence
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A) (b : A)
+      (l : List A) (m : List A),
+      List.sorted.union (a :: l)%list (b :: m)%list
+      = match a <=> b with
+        | Comparison.Less    => (a :: List.sorted.union l (b :: m))%list
+        | Comparison.Equal   => (a :: List.sorted.union l m)%list
+        | Comparison.Greater => (b :: List.sorted.union (a :: l) m)%list
+        end
+  := @List.Law.sorted.union.case.recurrence.
+
+Example types_collection_all_delivers_list_sorted_intersection_case_base_left
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (m : List A),
+      List.sorted.intersection []%list m = []%list
+  := @List.Law.sorted.intersection.case.base.left.
+
+Example types_collection_all_delivers_list_sorted_intersection_case_base_right
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (l : List A),
+      List.sorted.intersection l []%list = []%list
+  := @List.Law.sorted.intersection.case.base.right.
+
+Example types_collection_all_delivers_list_sorted_intersection_case_recurrence
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A) (b : A)
+      (l : List A) (m : List A),
+      List.sorted.intersection (a :: l)%list (b :: m)%list
+      = match a <=> b with
+        | Comparison.Less    => List.sorted.intersection l (b :: m)%list
+        | Comparison.Equal   => (a :: List.sorted.intersection l m)%list
+        | Comparison.Greater => List.sorted.intersection (a :: l)%list m
+        end
+  := @List.Law.sorted.intersection.case.recurrence.
+
+Example types_collection_all_delivers_list_sorted_difference_case_base_left
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (m : List A),
+      List.sorted.difference []%list m = []%list
+  := @List.Law.sorted.difference.case.base.left.
+
+Example types_collection_all_delivers_list_sorted_difference_case_base_right
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (l : List A),
+      List.sorted.difference l []%list = l
+  := @List.Law.sorted.difference.case.base.right.
+
+Example types_collection_all_delivers_list_sorted_difference_case_recurrence
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A) (b : A)
+      (l : List A) (m : List A),
+      List.sorted.difference (a :: l)%list (b :: m)%list
+      = match a <=> b with
+        | Comparison.Less    => (a :: List.sorted.difference l (b :: m))%list
+        | Comparison.Equal   => List.sorted.difference l m
+        | Comparison.Greater => List.sorted.difference (a :: l)%list m
+        end
+  := @List.Law.sorted.difference.case.recurrence.
+
 Example types_collection_all_computes_list_plus_in_linear_passes
   : List.Plus.reverse (List.Plus.Cons 1%n0 (List.Plus.Cons 2%n0 (List.Plus.Singleton 3%n0)))
       = List.Plus.Cons 3%n0 (List.Plus.Cons 2%n0 (List.Plus.Singleton 1%n0))
