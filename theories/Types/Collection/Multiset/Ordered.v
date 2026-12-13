@@ -563,6 +563,13 @@ Proof.
     match &s0 : Conjunction with | introduction above s' end.
     let proof r := &IH &s'.
     simpl.
+    leibniz
+      (List.Law.summation.case.recurrence (\add) Nat0.Fast.Zero
+        (\fun (p : &A \Product Multiplicity) .
+          Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive (\pi_2 p)) ((\pi_1 p) == &u))
+        &q &l')
+      in |- *.
+    apply \beta-reduction to |- *.
     match (&u <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
     + modus aequans (Ordered.Law.comparison.strict.specification &u (\pi_1 &q)), &c |- uq.
       modus aequans (Ordered.reflection &u (\pi_1 &q)), &uq |- uq'.
@@ -660,20 +667,32 @@ Proof.
       ipso (symm &z).
     + simpl.
       match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end.
-      * ipso
+      * leibniz (List.Law.summation.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : &A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q)) &p &l1') in |- *.
+        ipso
+          (trans (List.Law.summation.case.recurrence _ _ _ _ _),
           (trans
             (congru ((\add) (Nat0.Fast.Positive (\pi_2 &p))), (&IH1 (&q :: &l2'))),
-            (symm (Nat0.Fast.Law.addition.associativity _ _ _))).
-      * ipso
+            (symm (Nat0.Fast.Law.addition.associativity _ _ _)))).
+      * leibniz
+          -> (List.Law.summation.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : &A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q)) &p &l1'),
+          -> (List.Law.summation.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : &A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q)) &q &l2')
+          in |- *.
+        ipso
+          (trans (List.Law.summation.case.recurrence (\add) Nat0.Fast.Zero
+                  (\fun (q : &A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q))
+                  ((\pi_1 &p) \product ((\pi_2 &p) \add (\pi_2 &q)))
+                  (Map.Ordered.list.merge (\add) &l1' &l2')),
           (trans
             (congru
               ((\add) (Nat0.Fast.Positive (\pi_2 &p) \add Nat0.Fast.Positive (\pi_2 &q))),
               (&IH1 &l2')),
-            (interchange _ _ _ _)).
-      * ipso
+            (interchange _ _ _ _))).
+      * leibniz (List.Law.summation.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : &A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q)) &q &l2') in |- *.
+        ipso
+          (trans (List.Law.summation.case.recurrence _ _ _ _ _),
           (trans
             (congru ((\add) (Nat0.Fast.Positive (\pi_2 &q))), &IH2),
-            (left_commutativity _ _ _)).
+            (left_commutativity _ _ _))).
 Qed.
 
 Module equality. (* Multiset.Ordered.Law.equality *)
@@ -1376,12 +1395,16 @@ Theorem specification
 Proof.
   intros A E R O x u.
   match &x : T with | introduction m end.
-  unfold count in |- *.
+  apply \delta-reduction count to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
   leibniz (Map.Ordered.Law.conversion.search &u &m) in |- *.
   leibniz
     (expansion &u (Map.Ordered.convert.into.list &m) (Map.Ordered.Law.conversion.order &m))
     in |- *.
-  unfold convert.into.list in |- *.
+  apply \delta-reduction convert.into.list to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
   let ps := Map.Ordered.convert.into.list &m in |- *.
   let proof ps := &ps.
   extro &ps.
@@ -1396,7 +1419,8 @@ Proof.
           ++ (&ps'
               \bind (\fun (p : &A \Product Multiplicity) .
                       List.replicate (Nat0.Fast.Positive (\pi_2 p)) (\pi_1 p)))
-      := Identity.reflexivity _.
+      := List.Law.binding.case.recurrence &q &ps'
+          (\fun (p : &A \Product Multiplicity) . List.replicate (Nat0.Fast.Positive (\pi_2 p)) (\pi_1 p)).
     leibniz &b in |- *.
     leibniz
       (List.Law.counting.additivity.over.concatenation
@@ -1413,7 +1437,7 @@ Proof.
         = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive (\pi_2 &q)) ((\pi_1 &q) == &u)
       := List.Law.counting.replication _ (Nat0.Fast.Positive (\pi_2 &q)) (\pi_1 &q).
     leibniz &r in |- *.
-    quod idem est.
+    ipso (List.Law.summation.case.recurrence _ _ _ _ _).
 Qed.
 
 End into. (* Multiset.Ordered.Law.conversion.into *)

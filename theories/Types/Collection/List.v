@@ -218,22 +218,16 @@ Definition map := \fun {A : \Universe} {B : \Universe} (f : A -> B) (l : \List[A
 (* Each element handed to [f], and the lists [f] gives joined in order. *)
 (* List.bind *)
 (* [\forall {A : \Universe} {B : \Universe}, \List[A] -> (A -> \List[B]) -> \List[B]] *)
-Fixpoint bind {A : \Universe} {B : \Universe} (l : \List[A]) (f : A -> \List[B]) : \List[B] :=
-  match l with
-  | []      => []
-  | a :: l' => f a ++ bind l' f
-  end.
+Definition bind := \fun {A : \Universe} {B : \Universe} (l : \List[A]) (f : A -> \List[B]) .
+  fold.right (\fun (a : A) (r : \List[B]) . f a ++ r) [] l.
 
 (* Each function of [fs] applied to every element of [l], the lists it gives joined in the
  * order of [fs].
  *)
 (* List.ap *)
 (* [\forall {A : \Universe} {B : \Universe}, \List[A -> B] -> \List[A] -> \List[B]] *)
-Fixpoint ap {A : \Universe} {B : \Universe} (fs : \List[A -> B]) (l : \List[A]) : \List[B] :=
-  match fs with
-  | []       => []
-  | f :: fs' => map f l ++ ap fs' l
-  end.
+Definition ap := \fun {A : \Universe} {B : \Universe} (fs : \List[A -> B]) (l : \List[A]) .
+  fold.right (\fun (f : A -> B) (r : \List[B]) . map f l ++ r) [] fs.
 
 (* Membership, defined by recursion into [\Prop]: [Contains a Nil] computes
  * to [\Falsum] and [Contains a (Cons b l)] to [a = b \Disjunction Contains a l], so
@@ -685,25 +679,22 @@ End zip. (* List.zip *)
 Definition unzip := \fun {A : \Universe} {B : \Universe} (l : \List[A \Product B]) .
   ((map \pi_1 l) \product (map \pi_2 l)).
 
-(* Splits a list into the elements [p] accepts and the ones it rejects, in
- * one pass; the recursive result is opened by a [match] so both halves
- * are extended in place.
+(* Splits a list into the elements [p] accepts and the ones it rejects, each half in the order
+ * of [l].
  *)
 (* List.partition *)
 (* [\forall {A : \Universe}, (A -> \Bool) -> \List[A] -> \List[A] \Product \List[A]] *)
-Fixpoint partition {A : \Universe} (p : A -> \Bool) (l : \List[A])
-  : \List[A] \Product \List[A] :=
-  match l with
-  | []      => ([] \product [])
-  | a :: l' =>
-      match partition p l' with
+Definition partition := \fun {A : \Universe} (p : A -> \Bool) (l : \List[A]) .
+  fold.right
+    (\fun (a : A) (s : \List[A] \Product \List[A]) .
+      match s with
       | (yes \product no) =>
           match p a with
           | true  => ((a :: yes) \product no)
           | false => (yes \product (a :: no))
           end
-      end
-  end.
+      end)
+    ([] \product []) l.
 
 (* Indexing from [Nat0.Fast.Zero]: [nth i l] is the element [i] places from
  * the front, [None] past the end. Recursion is on the list; each step down it
@@ -819,12 +810,10 @@ Definition sum := \fun (l : \List[\Nat0.Fast]) . fold.right (\add) Nat0.Fast.Zer
  *)
 (* List.summation *)
 (* [\forall {X : \Universe} {A : \Universe}, (A -> A -> A) -> A -> (X -> A) -> \List[X] -> A] *)
-Fixpoint summation {X : \Universe} {A : \Universe} (plus : A -> A -> A) (zero : A) (g : X -> A)
-  (l : \List[X]) : A :=
-  match l with
-  | []      => zero
-  | x :: l' => plus (g x) (summation plus zero g l')
-  end.
+Definition summation
+  := \fun {X : \Universe} {A : \Universe} (plus : A -> A -> A) (zero : A) (g : X -> A)
+      (l : \List[X]) .
+  fold.right (\fun (x : X) (r : A) . plus (g x) r) zero l.
 
 (* List.product *)
 (* [\List[\Nat0.Fast] -> \Nat0.Fast] *)
@@ -834,15 +823,14 @@ Definition product := \fun (l : \List[\Nat0.Fast]) .
 (* [count p l] is how many elements [p] answers [true] on. *)
 (* List.count *)
 (* [\forall {A : \Universe}, (A -> \Bool) -> \List[A] -> \Nat0.Fast] *)
-Fixpoint count {A : \Universe} (p : A -> \Bool) (l : \List[A]) : \Nat0.Fast :=
-  match l with
-  | []      => Nat0.Fast.Zero
-  | a :: l' =>
+Definition count := \fun {A : \Universe} (p : A -> \Bool) (l : \List[A]) .
+  fold.left
+    (\fun (k : \Nat0.Fast) (a : A) .
       match p a with
-      | true  => \increment count p l'
-      | false => count p l'
-      end
-  end.
+      | true  => \increment k
+      | false => k
+      end)
+    Nat0.Fast.Zero l.
 
 Module insert. (* List.insert *)
 
@@ -917,11 +905,8 @@ Module insertion. (* List.sort.insertion *)
 
 (* List.sort.insertion.by' *)
 (* [\forall {A : \Universe}, (A -> A -> \Bool) -> \List[A] -> \List[A]] *)
-Fixpoint by' {A : \Universe} (ordering : A -> A -> \Bool) (l : \List[A]) : \List[A] :=
-  match l with
-  | []      => []
-  | a :: l' => List.insert.by' ordering a (by' ordering l')
-  end.
+Definition by' := \fun {A : \Universe} (ordering : A -> A -> \Bool) (l : \List[A]) .
+  fold.right (\fun (a : A) (r : \List[A]) . List.insert.by' ordering a r) [] l.
 
 End insertion. (* List.sort.insertion *)
 
@@ -1112,19 +1097,18 @@ Fixpoint difference {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O 
  *)
 (* List.sorted.deduplicate *)
 (* [\forall {A : \Universe} {E : Comparable A}, \List[A] -> \List[A]] *)
-Fixpoint deduplicate {A : \Universe} {E : Comparable A} (l : \List[A]) : \List[A] :=
-  match l with
-  | []      => []
-  | a :: l' =>
-      match l' with
+Definition deduplicate := \fun {A : \Universe} {E : Comparable A} (l : \List[A]) .
+  fold.right
+    (\fun (a : A) (r : \List[A]) .
+      match r with
       | []     => a :: []
       | b :: _ =>
           match (a == b) with
-          | true  => deduplicate l'
-          | false => a :: deduplicate l'
+          | true  => r
+          | false => a :: r
           end
-      end
-  end.
+      end)
+    [] l.
 
 End sorted. (* List.sorted *)
 
@@ -1137,12 +1121,15 @@ Module range. (* List.range *)
 (* List.range.inclusive *)
 (* [\Nat0.Fast -> \Nat0.Fast -> \List[\Nat0.Fast]] *)
 Definition inclusive := \fun (start : \Nat0.Fast) (stop : \Nat0.Fast) .
-  (fix go (l : \List[\Unit]) (n : \Nat0.Fast) : \List[\Nat0.Fast] :=
-    match l with
-    | []      => []
-    | _ :: l' => n :: go l' (\increment n)
-    end)
-    (replicate (Nat0.Fast.sub.saturating (\increment stop) start) Unit.introduction) start.
+  reverse
+    (\pi_2
+      (fold.left
+        (\fun (s : \Nat0.Fast \Product \List[\Nat0.Fast]) (_ : \Unit) .
+          match s with
+          | (k \product r) => ((\increment k) \product (k :: r))
+          end)
+        (start \product [])
+        (replicate (Nat0.Fast.sub.saturating (\increment stop) start) Unit.introduction))).
 
 End range. (* List.range *)
 
@@ -1154,12 +1141,15 @@ End range. (* List.range *)
 (* List.range *)
 (* [\Nat0.Fast -> \Nat0.Fast -> \List[\Nat0.Fast]] *)
 Definition range := \fun (start : \Nat0.Fast) (stop : \Nat0.Fast) .
-  (fix go (l : \List[\Unit]) (n : \Nat0.Fast) : \List[\Nat0.Fast] :=
-    match l with
-    | []      => []
-    | _ :: l' => n :: go l' (\increment n)
-    end)
-    (replicate (Nat0.Fast.sub.saturating stop start) Unit.introduction) start.
+  reverse
+    (\pi_2
+      (fold.left
+        (\fun (s : \Nat0.Fast \Product \List[\Nat0.Fast]) (_ : \Unit) .
+          match s with
+          | (k \product r) => ((\increment k) \product (k :: r))
+          end)
+        (start \product [])
+        (replicate (Nat0.Fast.sub.saturating stop start) Unit.introduction))).
 
 Module maximum. (* List.maximum *)
 
@@ -1169,19 +1159,18 @@ Module maximum. (* List.maximum *)
  *)
 (* List.maximum.by' *)
 (* [\forall {A : \Universe}, (A -> A -> \Bool) -> \List[A] -> Option A] *)
-Fixpoint by' {A : \Universe} (ordering : A -> A -> \Bool) (l : \List[A]) : Option A :=
-  match l with
-  | []      => None
-  | a :: l' =>
-      match by' ordering l' with
+Definition by' := \fun {A : \Universe} (ordering : A -> A -> \Bool) (l : \List[A]) .
+  fold.right
+    (\fun (a : A) (r : Option A) .
+      match r with
       | None   => Some a
       | Some m =>
           match ordering a m with
           | true  => Some m
           | false => Some a
           end
-      end
-  end.
+      end)
+    None l.
 
 End maximum. (* List.maximum *)
 
@@ -1198,19 +1187,18 @@ Module minimum. (* List.minimum *)
 
 (* List.minimum.by' *)
 (* [\forall {A : \Universe}, (A -> A -> \Bool) -> \List[A] -> Option A] *)
-Fixpoint by' {A : \Universe} (ordering : A -> A -> \Bool) (l : \List[A]) : Option A :=
-  match l with
-  | []      => None
-  | a :: l' =>
-      match by' ordering l' with
+Definition by' := \fun {A : \Universe} (ordering : A -> A -> \Bool) (l : \List[A]) .
+  fold.right
+    (\fun (a : A) (r : Option A) .
+      match r with
       | None   => Some a
       | Some m =>
           match ordering a m with
           | true  => Some a
           | false => Some m
           end
-      end
-  end.
+      end)
+    None l.
 
 End minimum. (* List.minimum *)
 
@@ -2294,7 +2282,52 @@ End mapping2. (* List.Law.mapping *)
 
 Module mapping := mapping1 <+ mapping2. (* List.Law.mapping *)
 
+Module application1. (* List.Law.application *)
+
+Module case. (* List.Law.application.case *)
+
+(* List.Law.application.case.base *)
+Theorem base
+  : \forall {A : \Universe} {B : \Universe} (l : \List[A]), ap (@List.Nil (A -> B)) l = [].
+Proof.
+  intros A B l.
+  quod idem est.
+Qed.
+
+(* List.Law.application.case.recurrence *)
+Theorem recurrence
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (fs : \List[A -> B]) (l : \List[A]),
+      ap (f :: fs) l = map f l ++ ap fs l.
+Proof.
+  intros A B f fs l.
+  ipso (folding.right.case.recurrence _ _ &f &fs).
+Qed.
+
+End case. (* List.Law.application.case *)
+
+End application1. (* List.Law.application *)
+
 Module binding1. (* List.Law.binding *)
+
+Module case. (* List.Law.binding.case *)
+
+(* List.Law.binding.case.base *)
+Theorem base : \forall {A : \Universe} {B : \Universe} (f : A -> \List[B]), bind [] f = [].
+Proof.
+  intros A B f.
+  quod idem est.
+Qed.
+
+(* List.Law.binding.case.recurrence *)
+Theorem recurrence
+  : \forall {A : \Universe} {B : \Universe} (a : A) (l : \List[A]) (f : A -> \List[B]),
+      bind (a :: l) f = f a ++ bind l f.
+Proof.
+  intros A B a l f.
+  ipso (folding.right.case.recurrence _ _ &a &l).
+Qed.
+
+End case. (* List.Law.binding.case *)
 
 Module left. (* List.Law.binding.left *)
 
@@ -2303,8 +2336,11 @@ Theorem identity
   : \forall {A : \Universe} {B : \Universe} (a : A) (f : A -> \List[B]), bind (a :: []) f = f a.
 Proof.
   intros A B a f.
-  unfold bind in |- *.
-  leibniz (concatenation.right.identity (&f &a)) in |- *.
+  leibniz
+    -> (binding1.case.recurrence &a [] &f),
+    -> (binding1.case.base &f),
+    -> (concatenation.right.identity (&f &a))
+    in |- *.
   quod idem est.
 Qed.
 
@@ -2318,7 +2354,7 @@ Theorem identity
 Proof.
   intros A l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl.
+  leibniz (binding1.case.recurrence &a &l' (\fun (a : &A) . a :: [])) in |- *.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -2338,11 +2374,11 @@ Proof.
   match &l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
   euclid bind ((&a :: &l1') ++ &l2) &f
     = bind (&a :: (&l1' ++ &l2)) &f            per concatenation.case.recurrence &a &l1' &l2
-    = &f &a ++ bind (&l1' ++ &l2) &f           per definitionem
+    = &f &a ++ bind (&l1' ++ &l2) &f           per binding1.case.recurrence &a (&l1' ++ &l2) &f
     = &f &a ++ (bind &l1' &f ++ bind &l2 &f)   per &IH
     = (&f &a ++ bind &l1' &f) ++ bind &l2 &f
         per concatenation.associativity (&f &a) (bind &l1' &f) (bind &l2 &f)
-    = bind (&a :: &l1') &f ++ bind &l2 &f      per definitionem.
+    = bind (&a :: &l1') &f ++ bind &l2 &f      per binding1.case.recurrence &a &l1' &f.
 Qed.
 
 End over. (* List.Law.binding.distributivity.over *)
@@ -2357,7 +2393,10 @@ Theorem associativity
 Proof.
   intros A B C l f g.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl.
+  leibniz
+    -> (binding1.case.recurrence &a &l' &f),
+    -> (binding1.case.recurrence &a &l' (\fun (a : &A) . bind (&f a) &g))
+    in |- *.
   leibniz (binding1.distributivity.over.concatenation (&f &a) (bind &l' &f) &g) in |- *.
   leibniz IH in |- *.
   quod idem est.
@@ -2376,12 +2415,16 @@ Proof.
     match &l' with | Nil | Cons a (l'' by IH) end per List.induction; try? [quod idem est].
     leibniz
       -> (mapping1.case.recurrence &f &a &l''),
+      -> (binding1.case.recurrence &a &l'' (\fun (a : &A) . &f a :: [])),
       -> &IH
       in |- *.
     quod idem est.
   }
   match &fs with | Nil | Cons f (fs' by IH) end per List.induction; try? [quod idem est].
-  simpl.
+  leibniz
+    -> (application1.case.recurrence &f &fs' &l),
+    -> (binding1.case.recurrence &f &fs' (\fun (f : &A -> &B) . bind &l (\fun (a : &A) . f a :: [])))
+    in |- *.
   leibniz
     -> &IH,
     -> (mapped &f &l)
@@ -2391,15 +2434,18 @@ Qed.
 
 End binding1. (* List.Law.binding *)
 
-Module application. (* List.Law.application *)
+Module application2. (* List.Law.application *)
 
 (* List.Law.application.mapping *)
 Theorem mapping
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l : \List[A]), map f l = ap (f :: []) l.
 Proof.
   intros A B f l.
-  simpl.
-  leibniz (concatenation.right.identity (map &f &l)) in |- *.
+  leibniz
+    -> (application1.case.recurrence &f [] &l),
+    -> (application1.case.base (B := &B) &l),
+    -> (concatenation.right.identity (map &f &l))
+    in |- *.
   quod idem est.
 Qed.
 
@@ -2417,11 +2463,11 @@ Proof.
   match &fs with | Nil | Cons f (fs' by IH) end per List.induction; try? [quod idem est].
   euclid ap ((&f :: &fs') ++ &gs) &l
     = ap (&f :: (&fs' ++ &gs)) &l                per concatenation.case.recurrence &f &fs' &gs
-    = map &f &l ++ ap (&fs' ++ &gs) &l           per definitionem
+    = map &f &l ++ ap (&fs' ++ &gs) &l           per application1.case.recurrence &f (&fs' ++ &gs) &l
     = map &f &l ++ (ap &fs' &l ++ ap &gs &l)     per &IH
     = (map &f &l ++ ap &fs' &l) ++ ap &gs &l
         per concatenation.associativity (map &f &l) (ap &fs' &l) (ap &gs &l)
-    = ap (&f :: &fs') &l ++ ap &gs &l            per definitionem.
+    = ap (&f :: &fs') &l ++ ap &gs &l            per application1.case.recurrence &f &fs' &l.
 Qed.
 
 End over. (* List.Law.application.distributivity.over *)
@@ -2433,7 +2479,7 @@ Theorem identity
   : \forall {A : \Universe} (l : \List[A]), ap ((\fun (a : A) . a) :: []) l = l.
 Proof.
   intros A l.
-  leibniz (symm (application.mapping (\fun (a : &A) . a) &l)) in |- *.
+  leibniz (symm (application2.mapping (\fun (a : &A) . a) &l)) in |- *.
   ipso (mapping.identity &l).
 Qed.
 
@@ -2444,7 +2490,7 @@ Theorem composition
       ap (ap (ap ((\fun (g : B -> C) (f : A -> B) (a : A) . g (f a)) :: []) u) v) w = ap u (ap v w).
 Proof.
   intros A B C u v w.
-  leibniz (symm (application.mapping (\fun (g : &B -> &C) (f : &A -> &B) (a : &A) . g (f a)) &u))
+  leibniz (symm (application2.mapping (\fun (g : &B -> &C) (f : &A -> &B) (a : &A) . g (f a)) &u))
     in |- *.
   lemma natural
     : \forall (g : &B -> &C) (v' : \List[&A -> &B]),
@@ -2453,7 +2499,13 @@ Proof.
     intros g v'.
     match &v' with | Nil | Cons f (v'' by IH) end per List.induction; try? [quod idem est].
     leibniz (mapping.case.recurrence (\fun (f' : &A -> &B) (a : &A) . &g (f' a)) &f &v'') in |- *.
-    simpl.
+    leibniz
+      -> (application1.case.recurrence
+            ((\fun (f' : &A -> &B) (a : &A) . &g (f' a)) &f)
+            (map (\fun (f' : &A -> &B) (a : &A) . &g (f' a)) &v'') &w),
+      -> (application1.case.recurrence &f &v'' &w)
+      in |- *.
+    apply \beta-reduction to |- *.
     leibniz
       -> &IH,
       -> (mapping.distributivity.over.concatenation &g (map &f &w) (ap &v'' &w)),
@@ -2465,9 +2517,15 @@ Proof.
   leibniz
     (mapping.case.recurrence (\fun (g' : &B -> &C) (f : &A -> &B) (a : &A) . g' (f a)) &g &u')
     in |- *.
-  simpl.
+  leibniz
+    -> (application1.case.recurrence
+          ((\fun (g' : &B -> &C) (f : &A -> &B) (a : &A) . g' (f a)) &g)
+          (map (\fun (g' : &B -> &C) (f : &A -> &B) (a : &A) . g' (f a)) &u') &v),
+    -> (application1.case.recurrence &g &u' (ap &v &w))
+    in |- *.
+  apply \beta-reduction to |- *.
   let proof joined
-    := application.distributivity.over.concatenation
+    := application2.distributivity.over.concatenation
         (map (\fun (f : &A -> &B) (a : &A) . &g (f a)) &v)
         (ap (map (\fun (g' : &B -> &C) (f : &A -> &B) (a : &A) . g' (f a)) &u') &v) &w.
   leibniz
@@ -2493,15 +2551,17 @@ Theorem interchange
       ap u (a :: []) = ap ((\fun (f : A -> B) . f a) :: []) u.
 Proof.
   intros A B u a.
-  leibniz (symm (application.mapping (\fun (f : &A -> &B) . f &a) &u)) in |- *.
+  leibniz (symm (application2.mapping (\fun (f : &A -> &B) . f &a) &u)) in |- *.
   match &u with | Nil | Cons f (u' by IH) end per List.induction; try? [quod idem est].
   leibniz (mapping.case.recurrence (\fun (f' : &A -> &B) . f' &a) &f &u') in |- *.
-  simpl.
+  leibniz (application1.case.recurrence &f &u' (&a :: [])) in |- *.
   leibniz &IH in |- *.
   quod idem est.
 Qed.
 
-End application. (* List.Law.application *)
+End application2. (* List.Law.application *)
+
+Module application := application1 <+ application2. (* List.Law.application *)
 
 End Law3. (* List.Law *)
 Import Law3.
@@ -2552,7 +2612,7 @@ Proof.
       match &w with | a c end.
       match &c with | m _ end.
       ex &m quodlibet.
-  - unfold bind in |- *.
+  - leibniz (binding1.case.recurrence &a &l' &f) in |- *.
     lemma joined
       : \forall (l1 : \List[&B]) (l2 : \List[&B]),
           &b \in l1 ++ l2 \Biconditional &b \in l1 \Disjunction &b \in l2.
@@ -4141,6 +4201,33 @@ End unzipping. (* List.Law.unzipping *)
 
 Module partitioning. (* List.Law.partitioning *)
 
+Module case. (* List.Law.partitioning.case *)
+
+(* List.Law.partitioning.case.base *)
+Theorem base : \forall {A : \Universe} (p : A -> \Bool), partition p [] = ([] \product []).
+Proof.
+  intros A p.
+  quod idem est.
+Qed.
+
+(* List.Law.partitioning.case.recurrence *)
+Theorem recurrence
+  : \forall {A : \Universe} (p : A -> \Bool) (a : A) (l : \List[A]),
+      partition p (a :: l)
+      = match partition p l with
+        | (yes \product no) =>
+            match p a with
+            | true  => ((a :: yes) \product no)
+            | false => (yes \product (a :: no))
+            end
+        end.
+Proof.
+  intros A p a l.
+  ipso (folding.right.case.recurrence _ _ &a &l).
+Qed.
+
+End case. (* List.Law.partitioning.case *)
+
 (* List.Law.partitioning.specification *)
 Theorem specification
   : \forall {A : \Universe} (p : A -> \Bool) (l : \List[A]),
@@ -4149,7 +4236,7 @@ Theorem specification
 Proof.
   intros A p l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl.
+  leibniz (partitioning.case.recurrence &p &a &l') in |- *.
   leibniz
     -> &IH,
     -> (filtering.case.recurrence &p &a &l'),
@@ -4787,14 +4874,118 @@ End product. (* List.Law.product *)
 
 Module counting. (* List.Law.counting *)
 
+Module accumulator. (* List.Law.counting.accumulator *)
+
+(* List.Law.counting.accumulator.generality *)
+Theorem generality
+  : \forall {A : \Universe} (p : A -> \Bool) (k : \Nat0.Fast) (l : \List[A]),
+      fold.left
+        (\fun (k : \Nat0.Fast) (a : A) .
+          match p a with
+          | true  => \increment k
+          | false => k
+          end)
+        k l
+      = (count p l) \add k.
+Proof.
+  intros A p k l.
+  let step
+    := (\fun (k : \Nat0.Fast) (a : &A) .
+          match &p a with
+          | true  => \increment k
+          | false => k
+          end) in |- *.
+  extro &k.
+  match &l with | | a l' by IH end per List.induction.
+  - intro k.
+    quod idem est.
+  - intro k.
+    lemma shift
+      : \forall (c : \Nat0.Fast), c \add (&step &k &a) = (c \add (&step Nat0.Fast.Zero &a)) \add &k.
+    { intro c.
+      apply \delta-reduction &step to |- *.
+      apply \beta-reduction to |- *.
+      match (&p &a) with | | end.
+      - mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
+        let x := Nat0.Fast.convert.into.nat0 &c in |- *.
+        let y := Nat0.Fast.convert.into.nat0 &k in |- *.
+        euclid &x \add (\increment &y)
+          = &x \add (1%n0 \add &y)              per Nat0.Law.incrementation.specification &y
+          = (&x \add 1%n0) \add &y              per Nat0.Law.addition.associativity &x 1%n0 &y
+          = (&x \add (1%n0 \add 0%n0)) \add &y  per Nat0.Law.addition.right.identity 1%n0
+          = (&x \add (\increment 0%n0)) \add &y per Nat0.Law.incrementation.specification 0%n0.
+      - mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
+        let x := Nat0.Fast.convert.into.nat0 &c in |- *.
+        let y := Nat0.Fast.convert.into.nat0 &k in |- *.
+        euclid &x \add &y = (&x \add 0%n0) \add &y per Nat0.Law.addition.right.identity &x. }
+    euclid fold.left &step &k (&a :: &l')
+      = fold.left &step (&step &k &a) &l'                         per definitionem
+      = (count &p &l') \add (&step &k &a)                         per &IH (&step &k &a)
+      = ((count &p &l') \add (&step Nat0.Fast.Zero &a)) \add &k  per &shift (count &p &l')
+      = (fold.left &step (&step Nat0.Fast.Zero &a) &l') \add &k   per &IH (&step Nat0.Fast.Zero &a)
+      = (count &p (&a :: &l')) \add &k                            per definitionem.
+Qed.
+
+End accumulator. (* List.Law.counting.accumulator *)
+
+Module case. (* List.Law.counting.case *)
+
+(* List.Law.counting.case.base *)
+Theorem base : \forall {A : \Universe} (p : A -> \Bool), count p [] = Nat0.Fast.Zero.
+Proof.
+  intros A p.
+  quod idem est.
+Qed.
+
+(* List.Law.counting.case.recurrence *)
+Theorem recurrence
+  : \forall {A : \Universe} (p : A -> \Bool) (a : A) (l : \List[A]),
+      count p (a :: l)
+      = match p a with
+        | true  => \increment (count p l)
+        | false => count p l
+        end.
+Proof.
+  intros A p a l.
+  lemma first
+    : count &p (&a :: &l)
+      = fold.left
+          (\fun (k : \Nat0.Fast) (a : &A) .
+            match &p a with
+            | true  => \increment k
+            | false => k
+            end)
+          (match &p &a with
+          | true  => \increment Nat0.Fast.Zero
+          | false => Nat0.Fast.Zero
+          end)
+          &l.
+  { quod idem est. }
+  leibniz &first in |- *.
+  match (&p &a) with | | end.
+  - leibniz (counting.accumulator.generality &p (\increment Nat0.Fast.Zero) &l) in |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
+    let x := Nat0.Fast.convert.into.nat0 (count &p &l) in |- *.
+    euclid &x \add (\increment 0%n0)
+      = &x \add (1%n0 \add 0%n0) per Nat0.Law.incrementation.specification 0%n0
+      = &x \add 1%n0            per Nat0.Law.addition.right.identity 1%n0
+      = 1%n0 \add &x            per Nat0.Law.addition.commutativity &x 1%n0
+      = \increment &x           per Nat0.Law.incrementation.specification &x.
+  - quod idem est.
+Qed.
+
+End case. (* List.Law.counting.case *)
+
 (* List.Law.counting.specification *)
 Theorem specification
   : \forall {A : \Universe} (p : A -> \Bool) (l : \List[A]), count p l = \cardinality (filter p l).
 Proof.
   intros A p l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl.
-  leibniz (filtering.case.recurrence &p &a &l') in |- *.
+  leibniz
+    -> (counting.case.recurrence &p &a &l'),
+    -> (filtering.case.recurrence &p &a &l')
+    in |- *.
   match (p a) with | | end.
   - leibniz
       -> (length.case.recurrence &a (filter &p &l')),
@@ -4815,8 +5006,11 @@ Theorem concatenation
 Proof.
   intros A p l1 l2.
   match &l1 with | | a l1' by IH end per List.induction; try? [quod idem est].
-  leibniz (concatenation.case.recurrence &a &l1' &l2) in |- *.
-  simpl.
+  leibniz
+    -> (concatenation.case.recurrence &a &l1' &l2),
+    -> (counting.case.recurrence &p &a (&l1' ++ &l2)),
+    -> (counting.case.recurrence &p &a &l1')
+    in |- *.
   match (&p &a) with | | end.
   - leibniz &IH in |- *.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
@@ -4846,7 +5040,9 @@ Theorem replication
 Proof.
   intros A p n a.
   match (&p &a) with | | end |- c.
-  - unfold Support.iverson in |- *.
+  - apply \delta-reduction Support.iverson to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
     lemma even
       : \forall (r : \List[A]) (q : \Nat.Fast),
           count &p r = Nat0.Fast.Positive q
@@ -4866,9 +5062,11 @@ Proof.
           -> count &p (&a :: (r ++ r)) = Nat0.Fast.Positive (Nat.Fast.AppendOne q).
     {
       intros r q e.
-      simpl.
-      leibniz &c in |- *.
-      simpl.
+      leibniz
+        -> (counting.case.recurrence &p &a (r ++ r)),
+        -> &c
+        in |- *.
+      apply \iota-reduction to |- *.
       leibniz
         -> (counting.additivity.over.concatenation &p &r &r),
         -> &e
@@ -4880,12 +5078,20 @@ Proof.
     unfold replicate in |- *.
     match k with | Unity | AppendZero (k' by IH) | AppendOne (k' by IH) end
       per Nat.Fast.induction.
-    + simpl.
-      leibniz &c in |- *.
-      quod idem est.
+    + lemma one
+        : count &p (&a :: [])
+          = match &p &a with
+            | true  => \increment (count &p [])
+            | false => count &p []
+            end.
+      { ipso (counting.case.recurrence &p &a []). }
+      leibniz &c in &one.
+      ipso &one.
     + ipso (&even _ _ &IH).
     + ipso (&odd _ _ &IH).
-  - unfold Support.iverson in |- *.
+  - apply \delta-reduction Support.iverson to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
     lemma even
       : \forall (r : \List[A]), count &p r = 0 -> count &p (r ++ r) = 0.
     {
@@ -4900,8 +5106,10 @@ Proof.
       : \forall (r : \List[A]), count &p r = 0 -> count &p (&a :: (r ++ r)) = 0.
     {
       intros r e.
-      simpl.
-      leibniz &c in |- *.
+      leibniz
+        -> (counting.case.recurrence &p &a (r ++ r)),
+        -> &c
+        in |- *.
       leibniz
         -> (counting.additivity.over.concatenation &p &r &r),
         -> &e
@@ -4912,9 +5120,15 @@ Proof.
     unfold replicate in |- *.
     match k with | Unity | AppendZero (k' by IH) | AppendOne (k' by IH) end
       per Nat.Fast.induction.
-    + simpl.
-      leibniz &c in |- *.
-      quod idem est.
+    + lemma one
+        : count &p (&a :: [])
+          = match &p &a with
+            | true  => \increment (count &p [])
+            | false => count &p []
+            end.
+      { ipso (counting.case.recurrence &p &a []). }
+      leibniz &c in &one.
+      ipso &one.
     + ipso (&even _ &IH).
     + ipso (&odd _ &IH).
 Qed.
@@ -4928,13 +5142,15 @@ Theorem specification
 Proof.
   intros A p l.
   match l with | | a l' by IH end per List.induction.
-  - simpl.
+  - leibniz (counting.case.base &p) in |- *.
+    simpl.
     divide et impera.
     + intro e.
       ipso \verum.
     + intro v.
       quod idem est.
-  - simpl.
+  - leibniz (counting.case.recurrence &p &a &l') in |- *.
+    simpl.
     match (p a) with | | end.
     + divide et impera.
       * intro e.
@@ -4943,7 +5159,8 @@ Proof.
         leibniz (Nat0.Law.incrementation.specification &x) in e.
         leibniz (Nat0.Law.addition.commutativity Nat.One &x) in e.
         let proof r := Nat0.Law.addition.right.identity.absence &x Nat.One.
-        unfold (\neg _) in r.
+        apply \delta-reduction (\neg _) to &r.
+        apply \beta-reduction to &r.
         modus ponens r, e |- f.
         ex f quodlibet.
       * intro c.
@@ -5497,9 +5714,13 @@ Proof.
   match &l with | | b l' by IH end per List.induction; try? [quod idem est].
   simpl.
   match (&ordering &a &b) with | | end; try? [quod idem est].
-  simpl.
+  leibniz
+    -> (counting.case.recurrence &p &b (insert.by' &ordering &a &l')),
+    -> (counting.case.recurrence &p &a (&b :: &l')),
+    -> (counting.case.recurrence &p &b &l')
+    in |- *.
   leibniz &IH in |- *.
-  simpl.
+  leibniz (counting.case.recurrence &p &a &l') in |- *.
   match (&p &a) with | | end; match (&p &b) with | | end; quod idem est.
 Qed.
 
@@ -5722,16 +5943,28 @@ Proof.
       ipso &r.
     + simpl.
       match (&ordering &a &c) with | | end.
-      * simpl.
+      * leibniz
+          -> (counting.case.recurrence &p &a (merge.by' &ordering &l1' (&c :: &l2'))),
+          -> (counting.case.recurrence &p &a &l1'),
+          -> (counting.case.recurrence &p &c &l2')
+          in |- *.
         let proof h := &IH1 (&c :: &l2').
-        simpl &h.
+        leibniz (counting.case.recurrence &p &c &l2') in &h.
         leibniz &h in |- *.
         match (&p &a) with | | end; match (&p &c) with | | end;
           try [quod idem est | ipso (&left_incrementation _ _)].
-      * simpl &IH2 |- *.
-        leibniz &IH2 in |- *.
-        match (&p &a) with | | end; match (&p &c) with | | end;
-          try [quod idem est | ipso (&right_incrementation _ _)].
+      * lemma step
+          : count &p (&c :: merge.by' &ordering (&a :: &l1') &l2')
+            = count &p (&a :: &l1') \add count &p (&c :: &l2').
+        { leibniz
+            -> (counting.case.recurrence &p &c (merge.by' &ordering (&a :: &l1') &l2')),
+            -> &IH2,
+            -> (counting.case.recurrence &p &a &l1'),
+            -> (counting.case.recurrence &p &c &l2')
+            in |- *.
+          match (&p &a) with | | end; match (&p &c) with | | end;
+            try [quod idem est | ipso (&right_incrementation _ _)]. }
+        ipso &step.
 Qed.
 
 (* List.Law.merging.by'.sortedness *)
@@ -5854,6 +6087,27 @@ Module insertion. (* List.Law.sorting.insertion *)
 
 Module by'. (* List.Law.sorting.insertion.by' *)
 
+Module case. (* List.Law.sorting.insertion.by'.case *)
+
+(* List.Law.sorting.insertion.by'.case.base *)
+Theorem base
+  : \forall {A : \Universe} (ordering : A -> A -> \Bool), sort.insertion.by' ordering [] = [].
+Proof.
+  intros A ordering.
+  quod idem est.
+Qed.
+
+(* List.Law.sorting.insertion.by'.case.recurrence *)
+Theorem recurrence
+  : \forall {A : \Universe} (ordering : A -> A -> \Bool) (a : A) (l : \List[A]),
+      sort.insertion.by' ordering (a :: l) = insert.by' ordering a (sort.insertion.by' ordering l).
+Proof.
+  intros A ordering a l.
+  ipso (folding.right.case.recurrence _ _ &a &l).
+Qed.
+
+End case. (* List.Law.sorting.insertion.by'.case *)
+
 (* List.Law.sorting.insertion.by'.sortedness *)
 Theorem sortedness
   : \forall {A : \Universe} {ordering : A -> A -> \Bool},
@@ -5864,9 +6118,8 @@ Theorem sortedness
 Proof.
   intros A ordering total transitive l.
   match l with | | a l' by IH end per List.induction.
-  - simpl.
-    ipso \verum.
-  - simpl.
+  - ipso \verum.
+  - leibniz (sorting.insertion.by'.case.recurrence &ordering &a &l') in |- *.
     let proof facto := insertion.by'.sortedness
       total transitive a (sort.insertion.by' ordering l') IH.
     ipso facto.
@@ -5883,9 +6136,8 @@ Lemma membership
 Proof.
   intros A ordering a l.
   match l with | | b l' by IH end per List.induction.
-  - simpl.
-    ut supra.
-  - simpl.
+  - ut supra.
+  - leibniz (sorting.insertion.by'.case.recurrence &ordering &b &l') in |- *.
     intro h.
     let proof h' := insertion.by'.forward.membership h.
     match h' with | e | h'' end.
@@ -5908,9 +6160,8 @@ Lemma membership
 Proof.
   intros A ordering a l.
   match l with | | b l' by IH end per List.induction.
-  - simpl.
-    ut supra.
-  - simpl.
+  - ut supra.
+  - leibniz (sorting.insertion.by'.case.recurrence &ordering &b &l') in |- *.
     intro h.
     lemma facto : &a = &b \Disjunction &a \in sort.insertion.by' &ordering &l'.
     {
@@ -5948,7 +6199,8 @@ Proof.
   intros A ordering l.
   match &l with | | a l' by IH end per List.induction; try? [quod idem est].
   euclid \cardinality (sort.insertion.by' &ordering (&a :: &l'))
-    = \cardinality (insert.by' &ordering &a (sort.insertion.by' &ordering &l')) per definitionem
+    = \cardinality (insert.by' &ordering &a (sort.insertion.by' &ordering &l'))
+        per sorting.insertion.by'.case.recurrence &ordering &a &l'
     = \increment (\cardinality (sort.insertion.by' &ordering &l'))
         per insertion.by'.length &ordering &a (sort.insertion.by' &ordering &l')
     = \increment (\cardinality &l') per &IH
@@ -5962,9 +6214,12 @@ Theorem count
 Proof.
   intros A ordering p l.
   match &l with | | a l' by IH end per List.induction; try? [quod idem est].
-  simpl.
+  leibniz (sorting.insertion.by'.case.recurrence &ordering &a &l') in |- *.
   leibniz (insertion.by'.count &ordering &p &a (sort.insertion.by' &ordering &l')) in |- *.
-  simpl.
+  leibniz
+    -> (counting.case.recurrence &p &a (sort.insertion.by' &ordering &l')),
+    -> (counting.case.recurrence &p &a &l')
+    in |- *.
   leibniz &IH in |- *.
   quod idem est.
 Qed.
@@ -7366,6 +7621,86 @@ End difference. (* List.Law.sorted.difference *)
 
 Module deduplication. (* List.Law.sorted.deduplication *)
 
+(* The deduplication of [b :: t] by one step of its fold: [b] against the head of the rest. *)
+(* List.Law.sorted.deduplication.step *)
+#[local]
+Lemma step
+  : \forall {A : \Universe} {E : Comparable A} (b : A) (t : \List[A]),
+      sorted.deduplicate (b :: t)
+      = match sorted.deduplicate t with
+        | []     => b :: []
+        | c :: _ =>
+            match (b == c) with
+            | true  => sorted.deduplicate t
+            | false => b :: sorted.deduplicate t
+            end
+        end.
+Proof.
+  intros A E b t.
+  ipso (folding.right.case.recurrence _ _ &b &t).
+Qed.
+
+(* The deduplication of a list that starts with [b] starts with [b]. *)
+(* List.Law.sorted.deduplication.head *)
+#[local]
+Lemma head
+  : \forall {A : \Universe} {E : Comparable A} (b : A) (t : \List[A]),
+      \forsome (u : \List[A]), sorted.deduplicate (b :: t) = b :: u.
+Proof.
+  intros A E b t.
+  extro &b.
+  match &t with | | c t' by IH end per List.induction.
+  - intro b.
+    exists [].
+    quod idem est.
+  - intro b.
+    match (&IH &c) with | introduction u e end.
+    leibniz (deduplication.step &b (&c :: &t')) in |- *.
+    leibniz &e in |- *.
+    match (&b == &c) with | | end |- bc.
+    + let proof cb := symm (modus aequans (Comparable.Law.equality.reflection &b &c), &bc).
+      exists &u.
+      leibniz &bc in |- *.
+      leibniz &cb in |- *.
+      quod idem est.
+    + exists (&c :: &u).
+      leibniz &bc in |- *.
+      quod idem est.
+Qed.
+
+Module case. (* List.Law.sorted.deduplication.case *)
+
+(* List.Law.sorted.deduplication.case.base *)
+Theorem base : \forall {A : \Universe} {E : Comparable A}, sorted.deduplicate (@List.Nil A) = [].
+Proof.
+  intros A E.
+  quod idem est.
+Qed.
+
+(* List.Law.sorted.deduplication.case.recurrence *)
+Theorem recurrence
+  : \forall {A : \Universe} {E : Comparable A} (a : A) (l : \List[A]),
+      sorted.deduplicate (a :: l)
+      = match l with
+        | []     => a :: []
+        | b :: _ =>
+            match (a == b) with
+            | true  => sorted.deduplicate l
+            | false => a :: sorted.deduplicate l
+            end
+        end.
+Proof.
+  intros A E a l.
+  leibniz (deduplication.step &a &l) in |- *.
+  match &l with | | b t end.
+  - quod idem est.
+  - match (deduplication.head &b &t) with | introduction u e end.
+    leibniz &e in |- *.
+    quod idem est.
+Qed.
+
+End case. (* List.Law.sorted.deduplication.case *)
+
 (* List.Law.sorted.deduplication.membership *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} (b : A) (l : \List[A]),
@@ -7376,7 +7711,8 @@ Proof.
   - ipso (Biconditional.Law.reflexivity _).
   - match &l' with | Nil | Cons c k end.
     + ipso (Biconditional.Law.reflexivity _).
-    + simpl.
+    + leibniz (deduplication.case.recurrence &a (&c :: &k)) in |- *.
+      simpl.
       match (&a == &c) with | true | false end |- e.
       * modus aequans (Comparable.Law.equality.reflection &a &c), &e |- ac.
         divide et impera.
@@ -7419,10 +7755,12 @@ Proof.
           \Conjunction Sorted (\precedes_or_equal_to) (&c :: &k)
         := &s.
       match &s0 with | al sc end.
-      simpl.
+      leibniz (deduplication.case.recurrence &a (&c :: &k)) in |- *.
       match (&a == &c) with | true | false end |- e.
-      * ipso (&IH &sc).
-      * modus aequans (Setoid.Decidable.Law.equality.refutation &a &c), &e |- ac.
+      * leibniz &e in |- *.
+        ipso (&IH &sc).
+      * leibniz &e in |- *.
+        modus aequans (Setoid.Decidable.Law.equality.refutation &a &c), &e |- ac.
         lemma held : &c \in (&c :: &k).
         {
           simpl.
@@ -7440,7 +7778,8 @@ Proof.
             : (&a \precedes_or_equal_to &x) = true
             := quantification.all.forward.specification &al &x &xm.
           modus aequans (Ordered.Law.order.reflection &a &x), &ax |- ax'.
-          unfold Closure.Reflexive in &ax'.
+          apply \delta-reduction Closure.Reflexive to &ax'.
+          apply \beta-reduction to &ax'.
           match &ax' with | same | less end.
           - leibniz (symm &same) in &xm.
             simpl &xm.
@@ -7698,6 +8037,67 @@ End distinct. (* List.Law.distinct *)
 Module enumeration. (* List.Law.enumeration *)
 
 (* The range walks a list as long as it, so its length is that list's. *)
+(* The numbers the walk of [range] gathers onto [r], read off the walk that counts up from [n]. *)
+(* List.Law.enumeration.walk *)
+#[local]
+Lemma walk
+  : \forall (l : \List[\Unit]) (n : \Nat0.Fast) (r : \List[\Nat0.Fast]),
+      \pi_2
+        (fold.left
+          (\fun (s : \Nat0.Fast \Product \List[\Nat0.Fast]) (_ : \Unit) .
+            match s with
+            | (k \product r) => ((\increment k) \product (k :: r))
+            end)
+          (n \product r) l)
+      = reverse
+          ((fix go (l : \List[\Unit]) (n : \Nat0.Fast) : \List[\Nat0.Fast] :=
+            match l with
+            | []      => []
+            | _ :: l' => n :: go l' (\increment n)
+            end)
+            l n)
+        ++ r.
+Proof.
+  intros l.
+  match &l with | | u l' by IH end per List.induction.
+  - intros n r.
+    quod idem est.
+  - intros n r.
+    lemma shift
+      : \forall (x : \List[\Nat0.Fast]) (m : \Nat0.Fast), reverse x ++ m :: &r = reverse (m :: x) ++ &r.
+    { intros x m.
+      leibniz (reversal.case.recurrence &m &x) in |- *.
+      leibniz (concatenation.associativity (reverse &x) (&m :: []) &r) in |- *.
+      quod idem est. }
+    simpl.
+    leibniz (&IH (\increment &n) (&n :: &r)) in |- *.
+    ipso (&shift _ _).
+Qed.
+
+(* [range start stop] is the walk that counts up from [start] over as many steps as the
+ * difference of the two.
+ *)
+(* List.Law.enumeration.ascent *)
+#[local]
+Lemma ascent
+  : \forall (start : \Nat0.Fast) (stop : \Nat0.Fast),
+      range start stop
+      = (fix go (l : \List[\Unit]) (n : \Nat0.Fast) : \List[\Nat0.Fast] :=
+          match l with
+          | []      => []
+          | _ :: l' => n :: go l' (\increment n)
+          end)
+          (replicate (Nat0.Fast.sub.saturating stop start) Unit.introduction) start.
+Proof.
+  intros start stop.
+  apply \delta-reduction range to |- *.
+  apply \beta-reduction to |- *.
+  leibniz
+    (enumeration.walk (replicate (Nat0.Fast.sub.saturating &stop &start) Unit.introduction) &start [])
+    in |- *.
+  ipso (trans (congru reverse, (concatenation.right.identity _)), (reversal.involution _)).
+Qed.
+
 (* List.Law.enumeration.length *)
 Theorem length
   : \forall (start : \Nat0.Fast) (stop : \Nat0.Fast),
@@ -7724,8 +8124,7 @@ Proof.
       leibniz (symm (&IH (\increment &n))) in |- *.
       ipso (length.case.recurrence &n _).
   }
-  apply \delta-reduction range to |- *.
-  apply \beta-reduction to |- *.
+  leibniz (enumeration.ascent &start &stop) in |- *.
   leibniz (&walk (replicate (Nat0.Fast.sub.saturating &stop &start) Unit.introduction) &start)
     in |- *.
   let proof facto := replication.length (Nat0.Fast.sub.saturating &stop &start) Unit.introduction.
@@ -7835,8 +8234,7 @@ Proof.
           ipso
             (_ \disj (modus aequans (&IH (\increment &n) &j), ((&succession _ _ &lt) \conj &high))).
   }
-  apply \delta-reduction range to |- *.
-  apply \beta-reduction to |- *.
+  leibniz (enumeration.ascent &start &stop) in |- *.
   let proof w
     := &walk (replicate (Nat0.Fast.sub.saturating &stop &start) Unit.introduction) &start &i.
   let proof count := replication.length (Nat0.Fast.sub.saturating &stop &start) Unit.introduction.
@@ -8019,7 +8417,9 @@ Proof.
     mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
     ipso (Nat0.Law.subtraction.saturating.right.identity _).
   }
-  apply \delta-reduction sum, range to |- *.
+  let proof up := enumeration.ascent 0 (\increment &p : \Nat.Fast).
+  leibniz &up in |- *.
+  apply \delta-reduction sum to |- *.
   apply \beta-reduction to |- *.
   leibniz &whole in |- *.
   let proof g := &gauss (replicate (\increment &p : \Nat.Fast) Unit.introduction) 0.
@@ -8320,6 +8720,34 @@ Module maximum. (* List.Law.maximum *)
 
 Module by'. (* List.Law.maximum.by' *)
 
+Module case. (* List.Law.maximum.by'.case *)
+
+(* List.Law.maximum.by'.case.base *)
+Theorem base : \forall {A : \Universe} (ordering : A -> A -> \Bool), maximum.by' ordering [] = None.
+Proof.
+  intros A ordering.
+  quod idem est.
+Qed.
+
+(* List.Law.maximum.by'.case.recurrence *)
+Theorem recurrence
+  : \forall {A : \Universe} (ordering : A -> A -> \Bool) (a : A) (l : \List[A]),
+      maximum.by' ordering (a :: l)
+      = match maximum.by' ordering l with
+        | None   => Some a
+        | Some m =>
+            match ordering a m with
+            | true  => Some m
+            | false => Some a
+            end
+        end.
+Proof.
+  intros A ordering a l.
+  ipso (folding.right.case.recurrence _ _ &a &l).
+Qed.
+
+End case. (* List.Law.maximum.by'.case *)
+
 Module absence. (* List.Law.maximum.by'.absence *)
 
 (* List.Law.maximum.by'.absence.specification *)
@@ -8331,7 +8759,7 @@ Proof.
   divide et impera.
   - intro e.
     match l with | | a l' end; try? [quod idem est].
-    simpl e.
+    leibniz (maximum.by'.case.recurrence ordering a l') in e.
     match (maximum.by' ordering l') with | | m end; try? [quod est absurdum].
     match (ordering a m) with end; ex e quodlibet.
   - intro e.
@@ -8354,7 +8782,7 @@ Proof.
   match l with | | a l' by IH end per List.induction.
   - quod est absurdum.
   - intros m e.
-    simpl e.
+    leibniz (maximum.by'.case.recurrence ordering a l') in e.
     match (maximum.by' ordering l') with | | m' end |- r.
     + modus aequans (maximum.by'.absence.specification ordering l'), r |- en.
       let proof e' := Option.Law.some.injectivity e.
@@ -8393,7 +8821,7 @@ Proof.
   match l with | | a l' by IH end per List.induction.
   - quod est absurdum.
   - intros m e.
-    simpl e.
+    leibniz (maximum.by'.case.recurrence ordering a l') in e.
     match (maximum.by' ordering l') with | | m' end |- r.
     + let proof e' := Option.Law.some.injectivity e.
       simpl.
@@ -8450,6 +8878,34 @@ Module minimum. (* List.Law.minimum *)
 
 Module by'. (* List.Law.minimum.by' *)
 
+Module case. (* List.Law.minimum.by'.case *)
+
+(* List.Law.minimum.by'.case.base *)
+Theorem base : \forall {A : \Universe} (ordering : A -> A -> \Bool), minimum.by' ordering [] = None.
+Proof.
+  intros A ordering.
+  quod idem est.
+Qed.
+
+(* List.Law.minimum.by'.case.recurrence *)
+Theorem recurrence
+  : \forall {A : \Universe} (ordering : A -> A -> \Bool) (a : A) (l : \List[A]),
+      minimum.by' ordering (a :: l)
+      = match minimum.by' ordering l with
+        | None   => Some a
+        | Some m =>
+            match ordering a m with
+            | true  => Some a
+            | false => Some m
+            end
+        end.
+Proof.
+  intros A ordering a l.
+  ipso (folding.right.case.recurrence _ _ &a &l).
+Qed.
+
+End case. (* List.Law.minimum.by'.case *)
+
 Module absence. (* List.Law.minimum.by'.absence *)
 
 (* List.Law.minimum.by'.absence.specification *)
@@ -8461,7 +8917,7 @@ Proof.
   divide et impera.
   - intro e.
     match l with | | a l' end; try? [quod idem est].
-    simpl e.
+    leibniz (minimum.by'.case.recurrence ordering a l') in e.
     match (minimum.by' ordering l') with | | m end; try? [quod est absurdum].
     match (ordering a m) with end; ex e quodlibet.
   - intro e.
@@ -8484,7 +8940,7 @@ Proof.
   match l with | | a l' by IH end per List.induction.
   - quod est absurdum.
   - intros m e.
-    simpl e.
+    leibniz (minimum.by'.case.recurrence ordering a l') in e.
     match (minimum.by' ordering l') with | | m' end |- r.
     + modus aequans (minimum.by'.absence.specification ordering l'), r |- en.
       let proof e' := Option.Law.some.injectivity e.
@@ -8522,7 +8978,7 @@ Proof.
   match l with | | a l' by IH end per List.induction.
   - quod est absurdum.
   - intros m e.
-    simpl e.
+    leibniz (minimum.by'.case.recurrence ordering a l') in e.
     match (minimum.by' ordering l') with | | m' end |- r.
     + let proof e' := Option.Law.some.injectivity e.
       simpl.
@@ -9012,6 +9468,29 @@ End equality. (* List.Law.equality *)
 
 Module summation. (* List.Law.summation *)
 
+Module case. (* List.Law.summation.case *)
+
+(* List.Law.summation.case.base *)
+Theorem base
+  : \forall {X : \Universe} {A : \Universe} (plus : A -> A -> A) (zero : A) (g : X -> A),
+      summation plus zero g [] = zero.
+Proof.
+  intros X A plus zero g.
+  quod idem est.
+Qed.
+
+(* List.Law.summation.case.recurrence *)
+Theorem recurrence
+  : \forall {X : \Universe} {A : \Universe} (plus : A -> A -> A) (zero : A) (g : X -> A) (x : X)
+      (l : \List[X]),
+      summation plus zero g (x :: l) = plus (g x) (summation plus zero g l).
+Proof.
+  intros X A plus zero g x l.
+  ipso (folding.right.case.recurrence _ _ &x &l).
+Qed.
+
+End case. (* List.Law.summation.case *)
+
 (* List.Law.summation.folding *)
 Theorem folding
   : \forall {X : \Universe} {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
@@ -9026,7 +9505,10 @@ Proof.
     ipso &r.
   - intro a.
     simpl.
-    leibniz (&IH (&plus &a (&g &x))) in |- *.
+    leibniz
+      -> (&IH (&plus &a (&g &x))),
+      -> (summation.case.recurrence &plus &zero &g &x &l')
+      in |- *.
     ipso (Associative.associativity &a (&g &x) (summation &plus &zero &g &l')).
 Qed.
 
@@ -9038,7 +9520,7 @@ Theorem vanishing
 Proof.
   intros X A plus zero M l.
   match &l with | | x l' by IH end per List.induction; try? [quod idem est].
-  simpl.
+  leibniz (summation.case.recurrence &plus &zero (\fun (_ : &X) . &zero) &x &l') in |- *.
   leibniz &IH in |- *.
   match (Monoid.identity &zero) with | z _ end.
   ipso &z.
@@ -9053,11 +9535,13 @@ Theorem concatenation
 Proof.
   intros X A plus zero M g l1 l2.
   match &l1 with | | x l' by IH end per List.induction.
-  - simpl.
-    match (Monoid.identity (summation &plus &zero &g &l2)) with | z _ end.
+  - match (Monoid.identity (summation &plus &zero &g &l2)) with | z _ end.
     ipso &z.
-  - leibniz (concatenation.case.recurrence &x &l' &l2) in |- *.
-    simpl.
+  - leibniz
+      -> (concatenation.case.recurrence &x &l' &l2),
+      -> (summation.case.recurrence &plus &zero &g &x (&l' ++ &l2)),
+      -> (summation.case.recurrence &plus &zero &g &x &l')
+      in |- *.
     leibniz &IH in |- *.
     let proof facto
       := Associative.associativity
@@ -9075,10 +9559,13 @@ Theorem additivity
 Proof.
   intros X A plus zero M g1 g2 l.
   match &l with | | x l' by IH end per List.induction.
-  - simpl.
-    match (Monoid.identity &zero) with | z _ end.
+  - match (Monoid.identity &zero) with | z _ end.
     ipso &z.
-  - simpl.
+  - leibniz
+      -> (summation.case.recurrence &plus &zero (\fun (x : &X) . &plus (&g1 x) (&g2 x)) &x &l'),
+      -> (summation.case.recurrence &plus &zero &g1 &x &l'),
+      -> (summation.case.recurrence &plus &zero &g2 &x &l')
+      in |- *.
     leibniz &IH in |- *.
     let proof facto
       := Commutative.Law.interchange
@@ -9097,10 +9584,12 @@ Theorem left
 Proof.
   intros X A plus zero times one S c g l.
   match &l with | | x l' by IH end per List.induction.
-  - simpl.
-    match (Annihilative.annihilativity &c) with | _ r end.
+  - match (Annihilative.annihilativity &c) with | _ r end.
     ipso &r.
-  - simpl.
+  - leibniz
+      -> (summation.case.recurrence &plus &zero (\fun (x : &X) . &times &c (&g x)) &x &l'),
+      -> (summation.case.recurrence &plus &zero &g &x &l')
+      in |- *.
     leibniz &IH in |- *.
     match (Distributive.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | d _ end.
     ipso &d.
@@ -9115,10 +9604,12 @@ Theorem right
 Proof.
   intros X A plus zero times one S c g l.
   match &l with | | x l' by IH end per List.induction.
-  - simpl.
-    match (Annihilative.annihilativity &c) with | a _ end.
+  - match (Annihilative.annihilativity &c) with | a _ end.
     ipso &a.
-  - simpl.
+  - leibniz
+      -> (summation.case.recurrence &plus &zero (\fun (x : &X) . &times (&g x) &c) &x &l'),
+      -> (summation.case.recurrence &plus &zero &g &x &l')
+      in |- *.
     leibniz &IH in |- *.
     match (Distributive.distributivity &c (&g &x) (summation &plus &zero &g &l')) with | _ d end.
     ipso &d.
@@ -9139,7 +9630,10 @@ Proof.
   - intro h.
     quod idem est.
   - intro h.
-    simpl.
+    leibniz
+      -> (summation.case.recurrence &plus &zero &g1 &x &l'),
+      -> (summation.case.recurrence &plus &zero &g2 &x &l')
+      in |- *.
     lemma cx : &x \in (&x :: &l').
     {
       simpl.
@@ -9171,9 +9665,21 @@ Theorem interchange
 Proof.
   intros X Y A plus zero M f l1 l2.
   match &l1 with | | x l' by IH end per List.induction.
-  - simpl.
-    ipso (summation.vanishing &l2).
-  - simpl.
+  - ipso (summation.vanishing &l2).
+  - lemma inner
+      : summation &plus &zero
+          (\fun (y : &Y) . summation &plus &zero (\fun (x0 : &X) . &f x0 y) (&x :: &l')) &l2
+        = summation &plus &zero
+            (\fun (y : &Y) . &plus (&f &x y) (summation &plus &zero (\fun (x0 : &X) . &f x0 y) &l'))
+            &l2.
+    { ipso
+        (summation.extensionality &plus &zero _ _ &l2
+          (\fun (y : &Y) (_ : y \in &l2) .
+            summation.case.recurrence &plus &zero (\fun (x0 : &X) . &f x0 y) &x &l')). }
+    leibniz
+      -> &inner,
+      -> (summation.case.recurrence &plus &zero (\fun (x : &X) . summation &plus &zero (\fun (y : &Y) . &f x y) &l2) &x &l')
+      in |- *.
     leibniz &IH in |- *.
     let proof facto
       := Identity.symmetry
@@ -9193,9 +9699,11 @@ Proof.
   intros X A B plus zero plus' zero' f g l h.
   match &h with | hp hz end.
   match &l with | | x l' by IH end per List.induction.
-  - simpl.
-    ipso &hz.
-  - simpl.
+  - ipso &hz.
+  - leibniz
+      -> (summation.case.recurrence &plus &zero &g &x &l'),
+      -> (summation.case.recurrence &plus' &zero' (\fun (x : &X) . &f (&g x)) &x &l')
+      in |- *.
     leibniz
       -> (&hp (&g &x) (summation &plus &zero &g &l')),
       -> &IH
@@ -9216,8 +9724,11 @@ Proof.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   match &l with | | x l' by IH end per List.induction; try? [quod idem est].
-  leibniz (mapping.case.recurrence &phi &x &l') in |- *.
-  simpl.
+  leibniz
+    -> (mapping.case.recurrence &phi &x &l'),
+    -> (summation.case.recurrence &plus &zero &g (&phi &x) (map &phi &l')),
+    -> (summation.case.recurrence &plus &zero (\fun (x : &X) . &g (&phi x)) &x &l')
+    in |- *.
   leibniz &IH in |- *.
   quod idem est.
 Qed.
@@ -9266,7 +9777,10 @@ Proof.
     simpl &s.
     match &s with | ax sl end.
     simpl &c.
-    simpl.
+    leibniz
+      (summation.case.recurrence &plus &zero (\fun (x : &X) . Support.iverson &zero (&g x) (&t x)) &x &l')
+      in |- *.
+    apply \beta-reduction to |- *.
     match &c with | yx | yl end.
     + leibniz &yx in &e.
       leibniz &yx in |- *.
@@ -9318,10 +9832,6 @@ Theorem catamorphism
       = fold.right (\fun (x : X) (acc : A) . plus (g x) acc) zero l.
 Proof.
   intros X A plus zero g l.
-  match &l with | | x l' by IH end per List.induction; try? [quod idem est].
-  leibniz (folding.right.case.recurrence (\fun (y : &X) (acc : &A) . &plus (&g y) acc) &zero &x &l') in |- *.
-  simpl.
-  leibniz &IH in |- *.
   quod idem est.
 Qed.
 

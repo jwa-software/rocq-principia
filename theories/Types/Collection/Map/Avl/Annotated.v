@@ -701,7 +701,9 @@ Proof.
       simpl.
       leibniz &e in |- *.
       quod idem est.
-    - unfold Support.iverson in |- *.
+    - apply \delta-reduction Support.iverson to |- *.
+      apply \beta-reduction to |- *.
+      apply \iota-reduction to |- *.
       match (Monoid.identity (annotation &zero &u acc)) with | _ r end.
       ipso &r.
   }
@@ -734,6 +736,12 @@ Proof.
                 (&g (\pi_1 &p) (\pi_2 &p))))
               acc).
       leibniz (&step acc (\pi_1 &p) (\pi_2 &p)) in &i.
+      leibniz
+        (List.Law.summation.case.recurrence &plus &zero
+          (\fun (p : &K \Product &V) .
+            Support.iverson &zero (&g (\pi_1 p) (\pi_2 p)) ((&h (\pi_1 p)) == &u))
+          &p &l')
+        in |- *.
       ipso (Identity.transitivity &i (Associative.associativity _ _ _)).
   }
   ipso (&general (Map.Avl.convert.into.list &m) &init).
@@ -805,7 +813,7 @@ Proof.
     : List.summation &plus &zero &f (&x :: &l)%list
       = &plus (&f &x) (List.summation &plus &zero &f &l).
   {
-    quod idem est.
+    ipso (List.Law.summation.case.recurrence &plus &zero &f &x &l).
   }
   leibniz
     -> &step,
@@ -995,13 +1003,13 @@ Proof.
           : List.summation &plus &zero &f ((&k1 \product &v1) :: &l1')%list
             = &plus (&f (&k1 \product &v1)) (List.summation &plus &zero &f &l1').
         {
-          quod idem est.
+          ipso (List.Law.summation.case.recurrence &plus &zero &f (&k1 \product &v1) &l1').
         }
         lemma step2
           : List.summation &plus &zero &f ((&k1 \product &v1) :: &l2')%list
             = &plus (&f (&k1 \product &v1)) (List.summation &plus &zero &f &l2').
         {
-          quod idem est.
+          ipso (List.Law.summation.case.recurrence &plus &zero &f (&k1 \product &v1) &l2').
         }
         leibniz
           -> &step1,
@@ -1878,6 +1886,10 @@ Proof.
         (sum.insertion (plus := &plus) &f (&h (\pi_1 &p))
           (&g (\pi_1 &p) (\pi_2 &p)) acc)
         in &i.
+      leibniz
+        (List.Law.summation.case.recurrence &plus &zero
+          (\fun (p : &K \Product &V) . &times (&f (&h (\pi_1 p))) (&g (\pi_1 p) (\pi_2 p))) &p &l')
+        in |- *.
       let proof facto := Identity.transitivity &i (Associative.associativity (op := &plus) _ _ _).
       ipso facto.
   }
@@ -2013,6 +2025,10 @@ Proof.
             (accumulate &plus &zero (&h (\pi_1 &p))
               (\fun (_ : &K2) (b : &A) . &times (\pi_2 &p) b) &m2 acc).
       leibniz (&step (\pi_1 &p) (\pi_2 &p) acc) in &i.
+      leibniz
+        (List.Law.summation.case.recurrence &plus &zero
+          (\fun (p : &K1 \Product &A) . &times (\pi_2 p) (sum &plus &zero &m2)) &p &l')
+        in |- *.
       let proof facto := Identity.transitivity &i (Associative.associativity (op := &plus) _ _ _).
       ipso facto.
   }
@@ -2100,6 +2116,10 @@ Proof.
         (sum.weighting (plus := &plus) &f (&h (\pi_1 &p))
           (\fun (_ : &K2) (b : &A) . &times (\pi_2 &p) b) &m2 &acc)
         in &i.
+      leibniz
+        (List.Law.summation.case.recurrence &plus &zero
+          (\fun (p1 : &K1 \Product &A) . List.summation &plus &zero (\fun (p2 : &K2 \Product &A) . &times (&f (&h (\pi_1 p1) (\pi_1 p2))) (&times (\pi_2 p1) (\pi_2 p2))) (Map.Avl.convert.into.list &m2)) &p &l')
+        in |- *.
       let proof facto := Identity.transitivity &i (Associative.associativity (op := &plus) _ _ _).
       ipso facto.
   }
@@ -2159,9 +2179,11 @@ Proof.
   {
     intro L.
     match &L with | | k L' by IH end per List.induction.
-    - unfold List.summation in |- *.
-      ipso &base.
-    - unfold List.summation in |- *.
+    - ipso &base.
+    - leibniz
+        -> (List.Law.summation.case.recurrence &plus &zero (\fun (k : &K) . annotation &zero k &m1) &k &L'),
+        -> (List.Law.summation.case.recurrence &plus &zero (\fun (k : &K) . annotation &zero k &m2) &k &L')
+        in |- *.
       let proof facto := &step (annotation &zero &k &m1)
         (List.summation &plus &zero (\fun (j : &K) . annotation &zero j &m1) &L')
         (annotation &zero &k &m2)
@@ -2200,7 +2222,9 @@ Proof.
     - quod est absurdum.
     - intro c.
       unfold (_ \in _), List.List_container, List.Contains in &c.
-      unfold List.summation in |- *.
+      leibniz
+        (List.Law.summation.case.recurrence &plus &zero (\fun (j : &K) . annotation &zero j &m) &j &L')
+        in |- *.
       match &c with | e | c' end.
       + leibniz (symm &e) in |- *.
         let proof s := &step (annotation &zero &k &m) &zero (annotation &zero &k &m)
@@ -2231,8 +2255,10 @@ Proof.
   - ipso (&bounded (Map.Avl.keys.list &m) (&listed &k &present)).
   - lemma vanishing : annotation &zero &k &m = &zero.
     {
-      unfold Map.Avl.test.member in &absent.
-      unfold annotation in |- *.
+      apply \delta-reduction Map.Avl.test.member to &absent.
+      apply \beta-reduction to &absent.
+      apply \delta-reduction annotation to |- *.
+      apply \beta-reduction to |- *.
       match (Map.Avl.find &k &m) with | | a end; try [quod idem est | quod est absurdum].
     }
     leibniz &vanishing in |- *.
@@ -2728,6 +2754,10 @@ Proof.
         (accumulation.specification (plus := &plus) (&h (\pi_1 &p))
           (\fun (_ : &K2) (b : &A) . &times (\pi_2 &p) b) &m2 acc &u)
         in &i.
+      leibniz
+        (List.Law.summation.case.recurrence &plus &zero
+          (\fun (p1 : &K1 \Product &A) . List.summation &plus &zero (\fun (p2 : &K2 \Product &A) . Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2)) ((&h (\pi_1 p1) (\pi_1 p2)) == &u)) (Map.Avl.convert.into.list &m2)) &p &l')
+        in |- *.
       let proof facto := Identity.transitivity &i (Associative.associativity (op := &plus) _ _ _).
       ipso facto.
   }
@@ -2764,11 +2794,15 @@ Proof.
   {
     intros a1 b2 b.
     match &b with | | end.
-    - unfold Support.iverson in |- *.
+    - apply \delta-reduction Support.iverson to |- *.
+      apply \beta-reduction to |- *.
+      apply \iota-reduction to |- *.
       match (Monoid.identity (op := &times) a1) with | o _ end.
       leibniz &o in |- *.
       quod idem est.
-    - unfold Support.iverson in |- *.
+    - apply \delta-reduction Support.iverson to |- *.
+      apply \beta-reduction to |- *.
+      apply \iota-reduction to |- *.
       match (Annihilative.annihilativity a1) with | z _ end.
       leibniz &z in |- *.
       match (Annihilative.annihilativity b2) with | z' _ end.

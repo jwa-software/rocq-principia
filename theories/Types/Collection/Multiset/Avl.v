@@ -1530,7 +1530,9 @@ Proof.
     -> (Map.Avl.Law.mapping.conversion Nat0.Fast.Positive &m),
     -> &s
     in |- *.
-  unfold convert.into.list in |- *.
+  apply \delta-reduction convert.into.list to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
   let ps := Map.Avl.convert.into.list &m in |- *.
   let proof ps := &ps.
   extro &ps.
@@ -1543,7 +1545,8 @@ Proof.
           \bind (\fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))
         = List.replicate n &k
           ++ (&ps' \bind (\fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p)))
-      := Identity.reflexivity _.
+      := List.Law.binding.case.recurrence (&k \product &n) &ps'
+          (\fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p)).
     leibniz &b in |- *.
     leibniz
       (List.Law.counting.additivity.over.concatenation
@@ -1553,7 +1556,7 @@ Proof.
       in |- *.
     leibniz &IH in |- *.
     leibniz (List.Law.counting.replication (\fun (b : &A) . (b == &u)) n &k) in |- *.
-    quod idem est.
+    ipso (List.Law.summation.case.recurrence _ _ _ _ _).
 Qed.
 
 End into. (* Multiset.Avl.Law.conversion.into *)

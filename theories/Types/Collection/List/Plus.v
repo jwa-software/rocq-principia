@@ -1697,7 +1697,7 @@ Proof.
     -> (conversion.case.recurrence &a &x'),
     -> (maximum.by'.case.recurrence &ordering &a &x')
     in |- *.
-  simpl.
+  leibniz (List.Law.maximum.by'.case.recurrence &ordering &a (convert.into.list &x')) in |- *.
   leibniz IH in |- *.
   apply \iota-reduction to |- *.
   match (ordering a (List.Plus.maximum.by' ordering x')) with end |- s; quod idem est.
@@ -1728,7 +1728,7 @@ Proof.
     -> (conversion.case.recurrence &a &x'),
     -> (minimum.by'.case.recurrence &ordering &a &x')
     in |- *.
-  simpl.
+  leibniz (List.Law.minimum.by'.case.recurrence &ordering &a (convert.into.list &x')) in |- *.
   leibniz IH in |- *.
   apply \iota-reduction to |- *.
   match (ordering a (List.Plus.minimum.by' ordering x')) with end |- s; quod idem est.

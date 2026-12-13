@@ -209,14 +209,14 @@ Proof.
             | true  => \increment (List.count &p &l')
             | false => List.count &p &l'
             end
-        := Identity.reflexivity _.
+        := List.Law.counting.case.recurrence &p &a &l'.
       let proof cq
         : List.count &p' (List.Cons &a &l')
           = match &p' &a with
             | true  => \increment (List.count &p' &l')
             | false => List.count &p' &l'
             end
-        := Identity.reflexivity _.
+        := List.Law.counting.case.recurrence &p' &a &l'.
       leibniz
         -> &cp,
         -> &cq
@@ -266,14 +266,14 @@ Proof.
             | true  => \increment (List.count &p &l')
             | false => List.count &p &l'
             end
-        := Identity.reflexivity _.
+        := List.Law.counting.case.recurrence &p &a &l'.
       let proof cq
         : List.count &p' (List.Cons &a &l')
           = match &p' &a with
             | true  => \increment (List.count &p' &l')
             | false => List.count &p' &l'
             end
-        := Identity.reflexivity _.
+        := List.Law.counting.case.recurrence &p' &a &l'.
       leibniz
         -> &cp,
         -> &cq
@@ -329,7 +329,7 @@ Proof.
     - intro c.
       let proof bd
         : (List.Cons &a &l') \bind &f = List.concat (&f &a) (&l' \bind &f)
-        := Identity.reflexivity _.
+        := List.Law.binding.case.recurrence &a &l' &f.
       let proof additivity
         : \cardinality (List.concat (&f &a) (&l' \bind &f))
           = ((\cardinality (&f &a)) \add (\cardinality (&l' \bind &f)))
