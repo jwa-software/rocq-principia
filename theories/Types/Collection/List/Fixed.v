@@ -137,22 +137,45 @@ Definition induction
 (* [\forall {n : \Nat0} {A : \Universe} {B : \Universe}, (A -> B) -> \List.Fixed[n, A] ->
  *   \List.Fixed[n, B]]
  *)
-Fixpoint map {n : \Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (x : \List.Fixed[n, A])
-  {struct x} : \List.Fixed[n, B] :=
-  match x with
-  | Nil e       => Nil e
-  | Cons c a x' => Cons c (f a) (map f x')
-  end.
+Definition map := \fun {n : \Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (x : \List.Fixed[n, A]) .
+  (fix go {m : \Nat0} (x : \List.Fixed[m, A]) (k : \List.Fixed[m, B] -> \List.Fixed[n, B])
+    {struct x} : \List.Fixed[n, B] :=
+    match x with
+    | Nil e       => k (Nil e)
+    | Cons c a x' =>
+        go x' (\fun (y : \List.Fixed[Nat0.decrement.saturating m, B]) . k (Cons c (f a) y))
+    end)
+    n x (\fun (y : \List.Fixed[n, B]) . y).
+
+#[global]
+Arguments map : simpl never.
 
 Module replicate. (* List.Fixed.replicate *)
 
 (* List.Fixed.replicate.nat *)
 (* [\forall {A : \Universe} (k : \Nat), A -> \List.Fixed[Nat0.Positive k, A]] *)
-Fixpoint nat {A : \Universe} (k : \Nat) (a : A) : \List.Fixed[Nat0.Positive k, A] :=
-  match k return \List.Fixed[Nat0.Positive k, A] with
-  | Nat.One          => Cons \verum a (Nil \verum)
-  | Nat.Successor k' => Cons \verum a (nat k' a)
-  end.
+Definition nat := \fun {A : \Universe} (k : \Nat) (a : A) .
+  (fix go (j : \Nat)
+    : (\List.Fixed[Nat0.Positive j, A] -> \List.Fixed[Nat0.Positive k, A])
+      -> \List.Fixed[Nat0.Positive k, A] :=
+    match j
+      return
+        (\List.Fixed[Nat0.Positive j, A] -> \List.Fixed[Nat0.Positive k, A])
+        -> \List.Fixed[Nat0.Positive k, A]
+    with
+    | Nat.One          =>
+        \fun (c : \List.Fixed[Nat0.Positive Nat.One, A] -> \List.Fixed[Nat0.Positive k, A]) .
+          c (Cons \verum a (Nil \verum))
+    | Nat.Successor j' =>
+        \fun (c
+            : \List.Fixed[Nat0.Positive (Nat.Successor j'), A]
+              -> \List.Fixed[Nat0.Positive k, A]) .
+          go j' (\fun (y : \List.Fixed[Nat0.Positive j', A]) . c (Cons \verum a y))
+    end)
+    k (\fun (y : \List.Fixed[Nat0.Positive k, A]) . y).
+
+#[global]
+Arguments nat : simpl never.
 
 End replicate. (* List.Fixed.replicate *)
 
@@ -172,16 +195,24 @@ Definition replicate
 (* [\forall {n : \Nat0} {A : \Universe} {B : \Universe},
  *    \List.Fixed[n, A -> B] -> \List.Fixed[n, A] -> \List.Fixed[n, B]]
  *)
-Fixpoint ap {n : \Nat0} {A : \Universe} {B : \Universe} (fs : \List.Fixed[n, A -> B])
-  (x : \List.Fixed[n, A]) {struct x} : \List.Fixed[n, B] :=
-  match x with
-  | Nil e       => Nil e
-  | Cons c a x' =>
-      match fs with
-      | Nil e        => Nil e
-      | Cons _ f fs' => Cons c (f a) (ap fs' x')
-      end
-  end.
+Definition ap := \fun {n : \Nat0} {A : \Universe} {B : \Universe} (fs : \List.Fixed[n, A -> B])
+    (x : \List.Fixed[n, A]) .
+  (fix go {m : \Nat0} (fs : \List.Fixed[m, A -> B]) (x : \List.Fixed[m, A])
+    (k : \List.Fixed[m, B] -> \List.Fixed[n, B]) {struct x} : \List.Fixed[n, B] :=
+    match x with
+    | Nil e       => k (Nil e)
+    | Cons c a x' =>
+        match fs with
+        | Nil e        => k (Nil e)
+        | Cons _ f fs' =>
+            go fs' x'
+              (\fun (y : \List.Fixed[Nat0.decrement.saturating m, B]) . k (Cons c (f a) y))
+        end
+    end)
+    n fs x (\fun (y : \List.Fixed[n, B]) . y).
+
+#[global]
+Arguments ap : simpl never.
 
 Module convert. (* List.Fixed.convert *)
 
@@ -189,11 +220,16 @@ Module into. (* List.Fixed.convert.into *)
 
 (* List.Fixed.convert.into.list *)
 (* [\forall {n : \Nat0} {A : \Universe}, \List.Fixed[n, A] -> \List[A]] *)
-Fixpoint list {n : \Nat0} {A : \Universe} (x : \List.Fixed[n, A]) {struct x} : \List[A] :=
-  match x with
-  | Nil _       => []
-  | Cons _ a x' => a :: list x'
-  end.
+Definition list := \fun {n : \Nat0} {A : \Universe} (x : \List.Fixed[n, A]) .
+  (fix go {m : \Nat0} (x : \List.Fixed[m, A]) (k : \List[A] -> \List[A]) {struct x} : \List[A] :=
+    match x with
+    | Nil _       => k []
+    | Cons _ a x' => go x' (\fun (l : \List[A]) . k (a :: l))
+    end)
+    n x (\fun (l : \List[A]) . l).
+
+#[global]
+Arguments list : simpl never.
 
 End into. (* List.Fixed.convert.into *)
 
@@ -202,21 +238,32 @@ Module from. (* List.Fixed.convert.from *)
 (* The length is given, since a list of any other length has no answer. *)
 (* List.Fixed.convert.from.list *)
 (* [\forall (n : \Nat0) {A : \Universe}, \List[A] -> Option \List.Fixed[n, A]] *)
-Fixpoint list (n : \Nat0) {A : \Universe} (l : \List[A]) {struct l} : Option \List.Fixed[n, A] :=
-  match n return Option \List.Fixed[n, A] with
-  | Nat0.Zero       =>
-      match l with
-      | [] => Some (Nil (n := Nat0.Zero) \verum)
-      | _  => None
-      end
-  | Nat0.Positive k =>
-      match l with
-      | []      => None
-      | a :: l' =>
-          (Cons (n := Nat0.Positive k) \verum a) \map
-            (list (Nat0.decrement.saturating (Nat0.Positive k)) l')
-      end
-  end.
+Definition list := \fun (n : \Nat0) {A : \Universe} (l : \List[A]) .
+  (fix go (m : \Nat0) (l : \List[A]) (k : Option \List.Fixed[m, A] -> Option \List.Fixed[n, A])
+    {struct l} : Option \List.Fixed[n, A] :=
+    match m
+      return (Option \List.Fixed[m, A] -> Option \List.Fixed[n, A]) -> Option \List.Fixed[n, A]
+    with
+    | Nat0.Zero       =>
+        \fun (c : Option \List.Fixed[Nat0.Zero, A] -> Option \List.Fixed[n, A]) .
+          match l with
+          | [] => c (Some (Nil (n := Nat0.Zero) \verum))
+          | _  => c None
+          end
+    | Nat0.Positive j =>
+        \fun (c : Option \List.Fixed[Nat0.Positive j, A] -> Option \List.Fixed[n, A]) .
+          match l with
+          | []      => c None
+          | a :: l' =>
+              go (Nat0.decrement.saturating (Nat0.Positive j)) l'
+                (\fun (o : Option \List.Fixed[Nat0.decrement.saturating (Nat0.Positive j), A]) .
+                  c ((Cons (n := Nat0.Positive j) \verum a) \map o))
+          end
+    end k)
+    n l (\fun (o : Option \List.Fixed[n, A]) . o).
+
+#[global]
+Arguments list : simpl never.
 
 End from. (* List.Fixed.convert.from *)
 
@@ -299,9 +346,156 @@ Instance List_Fixed_iterable
 
 Module Law. (* List.Fixed.Law *)
 
+Module mapping1. (* List.Fixed.Law.mapping *)
+
+(* The loop of [map] hands the list [map] gives to its continuation. *)
+#[local]
+Lemma loop
+  : \forall {m : \Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (x : \List.Fixed[m, A])
+      (n : \Nat0) (k : \List.Fixed[m, B] -> \List.Fixed[n, B]),
+      (fix go {m : \Nat0} (x : \List.Fixed[m, A]) (k : \List.Fixed[m, B] -> \List.Fixed[n, B])
+        {struct x} : \List.Fixed[n, B] :=
+        match x with
+        | Nil e       => k (Nil e)
+        | Cons c a x' =>
+            go x' (\fun (y : \List.Fixed[Nat0.decrement.saturating m, B]) . k (Cons c (f a) y))
+        end)
+        m x k
+      = k (map f x).
+Proof.
+  intros m A B f x.
+  match &x with | m' E e | m' E c a (x' by IH) end per List.Fixed.induction;
+    intros n k; try? [quod idem est].
+  ipso (trans (&IH _ _ _), (symm (congru &k, (&IH _ _ _)))).
+Qed.
+
+Module case. (* List.Fixed.Law.mapping.case *)
+
+(* List.Fixed.Law.mapping.case.base *)
+Theorem base
+  : \forall {n : \Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (e : Ended n),
+      map f (Nil (A := A) e) = Nil e.
+Proof.
+  intros n A B f e.
+  quod idem est.
+Qed.
+
+(* List.Fixed.Law.mapping.case.recurrence *)
+Theorem recurrence
+  : \forall {n : \Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (c : Continued n) (a : A)
+      (x : \List.Fixed[Nat0.decrement.saturating n, A]),
+      map f (Cons c a x) = Cons c (f a) (map f x).
+Proof.
+  intros n A B f c a x.
+  ipso (mapping1.loop &f &x _ _).
+Qed.
+
+End case. (* List.Fixed.Law.mapping.case *)
+
+End mapping1. (* List.Fixed.Law.mapping *)
+
 Module conversion. (* List.Fixed.Law.conversion *)
 
 Module list. (* List.Fixed.Law.conversion.list *)
+
+Module into. (* List.Fixed.Law.conversion.list.into *)
+
+(* The loop of [convert.into.list] hands the list it gives to its continuation. *)
+#[local]
+Lemma loop
+  : \forall {m : \Nat0} {A : \Universe} (x : \List.Fixed[m, A]) (k : \List[A] -> \List[A]),
+      (fix go {m : \Nat0} (x : \List.Fixed[m, A]) (k : \List[A] -> \List[A]) {struct x}
+        : \List[A] :=
+        match x with
+        | Nil _       => k []
+        | Cons _ a x' => go x' (\fun (l : \List[A]) . k (a :: l))
+        end)
+        m x k
+      = k (convert.into.list x).
+Proof.
+  intros m A x.
+  match &x with | m' E e | m' E c a (x' by IH) end per List.Fixed.induction;
+    intro k; try? [quod idem est].
+  ipso (trans (&IH _), (symm (congru &k, (&IH _)))).
+Qed.
+
+Module case. (* List.Fixed.Law.conversion.list.into.case *)
+
+(* List.Fixed.Law.conversion.list.into.case.base *)
+Theorem base
+  : \forall {n : \Nat0} {A : \Universe} (e : Ended n), convert.into.list (Nil (A := A) e) = [].
+Proof.
+  intros n A e.
+  quod idem est.
+Qed.
+
+(* List.Fixed.Law.conversion.list.into.case.recurrence *)
+Theorem recurrence
+  : \forall {n : \Nat0} {A : \Universe} (c : Continued n) (a : A)
+      (x : \List.Fixed[Nat0.decrement.saturating n, A]),
+      convert.into.list (Cons c a x) = a :: convert.into.list x.
+Proof.
+  intros n A c a x.
+  ipso (conversion.list.into.loop &x _).
+Qed.
+
+End case. (* List.Fixed.Law.conversion.list.into.case *)
+
+End into. (* List.Fixed.Law.conversion.list.into *)
+
+Module from. (* List.Fixed.Law.conversion.list.from *)
+
+(* The loop of [convert.from.list] hands the answer it gives to its continuation. *)
+#[local]
+Lemma loop
+  : \forall {A : \Universe} (l : \List[A]) (m : \Nat0) (n : \Nat0)
+      (k : Option \List.Fixed[m, A] -> Option \List.Fixed[n, A]),
+      (fix go (m : \Nat0) (l : \List[A]) (k : Option \List.Fixed[m, A] -> Option \List.Fixed[n, A])
+        {struct l} : Option \List.Fixed[n, A] :=
+        match m
+          return (Option \List.Fixed[m, A] -> Option \List.Fixed[n, A]) -> Option \List.Fixed[n, A]
+        with
+        | Nat0.Zero       =>
+            \fun (c : Option \List.Fixed[Nat0.Zero, A] -> Option \List.Fixed[n, A]) .
+              match l with
+              | [] => c (Some (Nil (n := Nat0.Zero) \verum))
+              | _  => c None
+              end
+        | Nat0.Positive j =>
+            \fun (c : Option \List.Fixed[Nat0.Positive j, A] -> Option \List.Fixed[n, A]) .
+              match l with
+              | []      => c None
+              | a :: l' =>
+                  go (Nat0.decrement.saturating (Nat0.Positive j)) l'
+                    (\fun (o : Option \List.Fixed[Nat0.decrement.saturating (Nat0.Positive j), A]) .
+                      c ((Cons (n := Nat0.Positive j) \verum a) \map o))
+              end
+        end k)
+        m l k
+      = k (convert.from.list m l).
+Proof.
+  intros A l.
+  match &l with | Nil | Cons a (l' by IH) end per List.induction;
+    intros m n k; match &m with | | j end; try? [quod idem est].
+  ipso (trans (&IH _ _ _), (symm (congru &k, (&IH _ _ _)))).
+Qed.
+
+Module case. (* List.Fixed.Law.conversion.list.from.case *)
+
+(* List.Fixed.Law.conversion.list.from.case.recurrence *)
+Theorem recurrence
+  : \forall {A : \Universe} (j : \Nat) (a : A) (l : \List[A]),
+      convert.from.list (Nat0.Positive j) (a :: l)
+      = (Cons (n := Nat0.Positive j) \verum a)
+          \map (convert.from.list (Nat0.decrement.saturating (Nat0.Positive j)) l).
+Proof.
+  intros A j a l.
+  ipso (conversion.list.from.loop &l _ _ _).
+Qed.
+
+End case. (* List.Fixed.Law.conversion.list.from.case *)
+
+End from. (* List.Fixed.Law.conversion.list.from *)
 
 (* List.Fixed.Law.conversion.list.retraction *)
 Theorem retraction
@@ -317,6 +511,10 @@ Proof.
   - match &m with | | k end.
     + match &c with end.
     + match &c with | end.
+      leibniz
+        -> (conversion.list.into.case.recurrence (n := Nat0.Positive &k) \verum &a &x'),
+        -> (conversion.list.from.case.recurrence &k &a (convert.into.list &x'))
+        in |- *.
       ipso (congru ((\map) (Cons (n := Nat0.Positive &k) \verum &a)), &IH).
 Qed.
 
@@ -330,7 +528,8 @@ Proof.
   - match &m with | | k end.
     + quod idem est.
     + match &e with end.
-  - match &m with | | k end.
+  - leibniz (conversion.list.into.case.recurrence &c &a &x') in |- *.
+    match &m with | | k end.
     + match &c with end.
     + match &k with | | k' end.
       * ipso (trans (List.Law.length.case.recurrence &a (convert.into.list &x')), (congru (\increment), &IH)).
@@ -359,9 +558,16 @@ Proof.
   intros n A B f x.
   match &x with | m E e | m E c a (x' by IH) end per List.Fixed.induction.
   - quod idem est.
-  - simpl.
+  - leibniz
+      -> (mapping1.case.recurrence &f &c &a &x'),
+      -> (conversion.list.into.case.recurrence &c (&f &a) (map &f &x')),
+      -> (conversion.list.into.case.recurrence &c &a &x')
+      in |- *.
     leibniz (&IH &f) in |- *.
-    unfold (_ \map _), List.List_functor in |- *.
+    apply \delta-reduction (_ \map _), List.List_functor to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    apply \beta-reduction to |- *.
     leibniz (List.Law.mapping.case.recurrence &f &a (convert.into.list &x')) in |- *.
     quod idem est.
 Qed.
@@ -384,7 +590,7 @@ Qed.
 
 End membership. (* List.Fixed.Law.membership *)
 
-Module mapping. (* List.Fixed.Law.mapping *)
+Module mapping2. (* List.Fixed.Law.mapping *)
 
 (* List.Fixed.Law.mapping.identity *)
 Theorem identity
@@ -423,11 +629,64 @@ Proof.
   ipso (conversion.list.injectivity _ _ &h).
 Qed.
 
-End mapping. (* List.Fixed.Law.mapping *)
+End mapping2. (* List.Fixed.Law.mapping *)
+
+Module mapping := mapping1 <+ mapping2. (* List.Fixed.Law.mapping *)
 
 Module replication. (* List.Fixed.Law.replication *)
 
 Module nat. (* List.Fixed.Law.replication.nat *)
+
+(* The loop of [replicate.nat] hands the list it gives to its continuation. *)
+#[local]
+Lemma loop
+  : \forall {A : \Universe} (a : A) (j : \Nat) (k : \Nat)
+      (c : \List.Fixed[Nat0.Positive j, A] -> \List.Fixed[Nat0.Positive k, A]),
+      (fix go (j : \Nat)
+        : (\List.Fixed[Nat0.Positive j, A] -> \List.Fixed[Nat0.Positive k, A])
+          -> \List.Fixed[Nat0.Positive k, A] :=
+        match j
+          return
+            (\List.Fixed[Nat0.Positive j, A] -> \List.Fixed[Nat0.Positive k, A])
+            -> \List.Fixed[Nat0.Positive k, A]
+        with
+        | Nat.One          =>
+            \fun (c : \List.Fixed[Nat0.Positive Nat.One, A] -> \List.Fixed[Nat0.Positive k, A]) .
+              c (Cons \verum a (Nil \verum))
+        | Nat.Successor j' =>
+            \fun (c
+                : \List.Fixed[Nat0.Positive (Nat.Successor j'), A]
+                  -> \List.Fixed[Nat0.Positive k, A]) .
+              go j' (\fun (y : \List.Fixed[Nat0.Positive j', A]) . c (Cons \verum a y))
+        end)
+        j c
+      = c (replicate.nat j a).
+Proof.
+  intros A a j.
+  match &j with | One | Successor (j' by IH) end per Nat.induction;
+    intros k c; try? [quod idem est].
+  ipso (trans (&IH _ _), (symm (congru &c, (&IH _ _)))).
+Qed.
+
+Module case. (* List.Fixed.Law.replication.nat.case *)
+
+(* List.Fixed.Law.replication.nat.case.base *)
+Theorem base : \forall {A : \Universe} (a : A), replicate.nat Nat.One a = Cons \verum a (Nil \verum).
+Proof.
+  intros A a.
+  quod idem est.
+Qed.
+
+(* List.Fixed.Law.replication.nat.case.recurrence *)
+Theorem recurrence
+  : \forall {A : \Universe} (k : \Nat) (a : A),
+      replicate.nat (Nat.Successor k) a = Cons \verum a (replicate.nat k a).
+Proof.
+  intros A k a.
+  ipso (replication.nat.loop &a &k _ _).
+Qed.
+
+End case. (* List.Fixed.Law.replication.nat.case *)
 
 (* List.Fixed.Law.replication.nat.conversion *)
 Lemma conversion
@@ -437,12 +696,13 @@ Proof.
   intros A k a.
   match k with | | k' by IH end per Nat.induction.
   - quod idem est.
-  - simpl.
-    leibniz
-      -> &IH,
+  - leibniz
+      -> (replication.nat.case.recurrence &k' &a),
+      -> (conversion.list.into.case.recurrence (n := Nat0.Positive (Nat.Successor &k')) \verum &a
+            (replicate.nat &k' &a)),
       -> (List.Law.replication.nat.case.recurrence &k' &a)
       in |- *.
-    quod idem est.
+    ipso (congru (List.Cons &a), &IH).
 Qed.
 
 End nat. (* List.Fixed.Law.replication.nat *)
@@ -499,12 +759,64 @@ Proof.
   match &n : Nat0 with | Zero | Positive k end.
   - match &c with end.
   - match &c : Verum with | introduction end.
-    match &k with | One | Successor k' end; quod idem est.
+    match &k with | One | Successor k' end; try? [quod idem est].
+    ipso (replication.nat.case.recurrence &k' &a).
 Qed.
 
 End replication. (* List.Fixed.Law.replication *)
 
 Module application. (* List.Fixed.Law.application *)
+
+(* The loop of [ap] hands the list it gives to its continuation. *)
+#[local]
+Lemma loop
+  : \forall {m : \Nat0} {A : \Universe} {B : \Universe} (x : \List.Fixed[m, A])
+      (fs : \List.Fixed[m, A -> B]) (n : \Nat0) (k : \List.Fixed[m, B] -> \List.Fixed[n, B]),
+      (fix go {m : \Nat0} (fs : \List.Fixed[m, A -> B]) (x : \List.Fixed[m, A])
+        (k : \List.Fixed[m, B] -> \List.Fixed[n, B]) {struct x} : \List.Fixed[n, B] :=
+        match x with
+        | Nil e       => k (Nil e)
+        | Cons c a x' =>
+            match fs with
+            | Nil e        => k (Nil e)
+            | Cons _ f fs' =>
+                go fs' x'
+                  (\fun (y : \List.Fixed[Nat0.decrement.saturating m, B]) . k (Cons c (f a) y))
+            end
+        end)
+        m fs x k
+      = k (ap fs x).
+Proof.
+  intros m A B x.
+  match &x with | m' E e | m' E c a (x' by IH) end per List.Fixed.induction;
+    intros fs n k; try? [quod idem est].
+  match &fs with | e | c' f fs' end; try? [quod idem est].
+  ipso (trans (&IH _ _ _), (symm (congru &k, (&IH _ _ _)))).
+Qed.
+
+Module case. (* List.Fixed.Law.application.case *)
+
+(* List.Fixed.Law.application.case.base *)
+Theorem base
+  : \forall {n : \Nat0} {A : \Universe} {B : \Universe} (fs : \List.Fixed[n, A -> B]) (e : Ended n),
+      ap fs (Nil e) = Nil e.
+Proof.
+  intros n A B fs e.
+  quod idem est.
+Qed.
+
+(* List.Fixed.Law.application.case.recurrence *)
+Theorem recurrence
+  : \forall {n : \Nat0} {A : \Universe} {B : \Universe} (c' : Continued n) (f : A -> B)
+      (fs : \List.Fixed[Nat0.decrement.saturating n, A -> B]) (c : Continued n) (a : A)
+      (x : \List.Fixed[Nat0.decrement.saturating n, A]),
+      ap (Cons c' f fs) (Cons c a x) = Cons c (f a) (ap fs x).
+Proof.
+  intros n A B c' f fs c a x.
+  ipso (application.loop &x &fs _ _).
+Qed.
+
+End case. (* List.Fixed.Law.application.case *)
 
 (* List.Fixed.Law.application.mapping *)
 Theorem mapping
@@ -515,6 +827,10 @@ Proof.
   match &x with | m E e | m E c a (x' by IH) end per List.Fixed.induction.
   - quod idem est.
   - leibniz (replication.continuation &c &f) in |- *.
+    leibniz
+      -> (mapping.case.recurrence &f &c &a &x'),
+      -> (application.case.recurrence &c &f (replicate (Nat0.decrement.saturating &m) &f) &c &a &x')
+      in |- *.
     ipso (congru (Cons &c (&f &a)), (&IH &f)).
 Qed.
 
@@ -549,6 +865,13 @@ Proof.
             := replication.continuation &c
                 (\fun (g' : &B -> &C) (f' : &E -> &B) (x : &E) . g' (f' x)).
           leibniz &continued in |- *.
+          leibniz
+            -> (application.case.recurrence &c (\fun (g' : &B -> &C) (f' : &E -> &B) (x : &E) . g' (f' x)) (replicate (Nat0.decrement.saturating (Nat0.Positive &k)) (\fun (g' : &B -> &C) (f' : &E -> &B) (x : &E) . g' (f' x))) &c'' &g &u'),
+            -> (application.case.recurrence &c'' ((\fun (g' : &B -> &C) (f' : &E -> &B) (x : &E) . g' (f' x)) &g) (ap (replicate (Nat0.decrement.saturating (Nat0.Positive &k)) (\fun (g' : &B -> &C) (f' : &E -> &B) (x : &E) . g' (f' x))) &u') &c' &f &v'),
+            -> (application.case.recurrence &c' ((\fun (g' : &B -> &C) (f' : &E -> &B) (x : &E) . g' (f' x)) &g &f) (ap (ap (replicate (Nat0.decrement.saturating (Nat0.Positive &k)) (\fun (g' : &B -> &C) (f' : &E -> &B) (x : &E) . g' (f' x))) &u') &v') &c &a &w'),
+            -> (application.case.recurrence &c' &f &v' &c &a &w'),
+            -> (application.case.recurrence &c'' &g &u' &c (&f &a) (ap &v' &w'))
+            in |- *.
           ipso (congru (Cons &c (&g (&f &a))), (&IH &u' &v')).
 Qed.
 
@@ -563,9 +886,14 @@ Proof.
   - simpl.
     match &k with | One | Successor (k' by IH) end per Nat.induction.
     + quod idem est.
-    + simpl.
-      leibniz &IH in |- *.
-      quod idem est.
+    + leibniz
+        -> (replication.nat.case.recurrence &k' &f),
+        -> (replication.nat.case.recurrence &k' &a),
+        -> (replication.nat.case.recurrence &k' (&f &a)),
+        -> (application.case.recurrence (n := Nat0.Positive (Nat.Successor &k')) \verum &f
+              (replicate.nat &k' &f) \verum &a (replicate.nat &k' &a))
+        in |- *.
+      ipso (congru (Cons (n := Nat0.Positive (Nat.Successor &k')) \verum (&f &a)), &IH).
 Qed.
 
 (* List.Fixed.Law.application.interchange *)
@@ -585,6 +913,12 @@ Proof.
       quod idem est.
     - intro h.
       leibniz (replication.continuation &c &a) in |- *.
+      leibniz
+        -> (mapping.case.recurrence &h &c &b &y'),
+        -> (application.case.recurrence &c (&h &b) (map &h &y') &c &a
+              (replicate (Nat0.decrement.saturating &k) &a)),
+        -> (mapping.case.recurrence (\fun (d : F) . &h d &a) &c &b &y')
+        in |- *.
       ipso (congru (Cons &c (&h &b &a)), (&IH &h)).
   }
   leibniz (symm (application.mapping (\fun (f : &A -> &B) . f &a) &u)) in |- *.
