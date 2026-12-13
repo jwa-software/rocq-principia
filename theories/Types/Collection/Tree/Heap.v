@@ -109,13 +109,12 @@ Module into. (* Tree.Heap.convert.into *)
 (* Tree.Heap.convert.into.list *)
 (* [\forall {A : \Universe}, Heap A -> \List[A]] *)
 Definition list := \fun {A : \Universe} (h : Heap A) .
-  (fix go (h : Heap A) (k : \List[A] -> \List[A]) : \List[A] :=
+  (fix go (h : Heap A) (acc : \List[A]) (k : \List[A] -> \List[A]) : \List[A] :=
     match h with
-    | Leaf         => k []
-    | Node l a r _ =>
-        go l (\fun (xs : \List[A]) . go r (\fun (ys : \List[A]) . k (xs ++ a :: ys)))
+    | Leaf         => k acc
+    | Node l a r _ => go r acc (\fun (ys : \List[A]) . go l (a :: ys) k)
     end)
-    h (\fun (xs : \List[A]) . xs).
+    h [] (\fun (xs : \List[A]) . xs).
 
 #[global]
 Arguments list : simpl never.
@@ -199,25 +198,36 @@ End quantification. (* Tree.Heap.Law.quantification *)
 
 Module conversion. (* Tree.Heap.Law.conversion *)
 
-(* The loop of [convert.into.list] hands the list [convert.into.list] gives to its
- * continuation.
+(* The loop of [convert.into.list] puts the list [convert.into.list] gives before [acc]
+ * and hands it to its continuation.
  *)
 #[local]
 Lemma loop
-  : \forall {A : \Universe} (h : Heap A) (k : \List[A] -> \List[A]),
-      (fix go (h : Heap A) (k : \List[A] -> \List[A]) : \List[A] :=
+  : \forall {A : \Universe} (h : Heap A) (acc : \List[A]) (k : \List[A] -> \List[A]),
+      (fix go (h : Heap A) (acc : \List[A]) (k : \List[A] -> \List[A]) : \List[A] :=
         match h with
-        | Leaf         => k []
-        | Node l a r _ =>
-            go l (\fun (xs : \List[A]) . go r (\fun (ys : \List[A]) . k (xs ++ a :: ys)))
+        | Leaf => k acc
+        | Node l a r _ => go r acc (\fun (ys : \List[A]) . go l (a :: ys) k)
         end)
-        h k
-      = k (convert.into.list h).
+        h acc k
+      = k (convert.into.list h ++ acc).
 Proof.
   intros A h.
   match &h with | Leaf | Node (l by IHl) a (r by IHr) n end per Tree.Heap.induction;
-    intro k; try? [quod idem est].
-  ipso (trans (trans (&IHl _), (&IHr _)), (symm (congru &k, (trans (&IHl _), (&IHr _))))).
+    intros acc k; try? [quod idem est].
+  lemma text
+    : convert.into.list (Node &l &a &r &n)
+      = convert.into.list &l ++ &a :: (convert.into.list &r ++ []).
+  {
+    ipso (trans (&IHr _ _), (&IHl _ _)).
+  }
+  leibniz (List.Law.concatenation.right.identity (convert.into.list &r)) in &text.
+  leibniz &text in |- *.
+  leibniz
+    -> (List.Law.concatenation.associativity (convert.into.list &l) (&a :: convert.into.list &r) &acc),
+    -> (List.Law.concatenation.case.recurrence &a (convert.into.list &r) &acc)
+    in |- *.
+  ipso (trans (&IHr _ _), (&IHl _ _)).
 Qed.
 
 Module case. (* Tree.Heap.Law.conversion.case *)
@@ -235,7 +245,14 @@ Theorem recurrence
       convert.into.list (Node l a r n) = convert.into.list l ++ a :: convert.into.list r.
 Proof.
   intros A l a r n.
-  ipso (trans (conversion.loop &l _), (conversion.loop &r _)).
+  lemma facto
+    : convert.into.list (Node &l &a &r &n)
+      = convert.into.list &l ++ &a :: (convert.into.list &r ++ []).
+  {
+    ipso (trans (conversion.loop &r _ _), (conversion.loop &l _ _)).
+  }
+  leibniz (List.Law.concatenation.right.identity (convert.into.list &r)) in &facto.
+  ipso facto.
 Qed.
 
 End case. (* Tree.Heap.Law.conversion.case *)

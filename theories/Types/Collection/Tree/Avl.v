@@ -924,99 +924,9 @@ Proof.
   apply \delta-reduction rotate.right to |- *.
   apply \beta-reduction to |- *.
   match &l with | Leaf | Node ll c lr hl end; try? [quod idem est].
-  match ((height &lr) == (\increment (height &ll))) with | | end |- t.
-  - match &lr with | Leaf | Node lrl d lrr hlr end; try? [quod idem est].
-    apply \delta-reduction node to |- *.
-    apply \beta-reduction to |- *.
-    simpl.
-    leibniz
-      -> (Tree.Binary.Law.conversion.case.recurrence
-            (Tree.Binary.Node (convert.into.tree &ll) &c (convert.into.tree &lrl)) &d
-            (Tree.Binary.Node (convert.into.tree &lrr) &a (convert.into.tree &r))),
-      -> (Tree.Binary.Law.conversion.case.recurrence
-            (convert.into.tree &ll) &c (convert.into.tree &lrl)),
-      -> (Tree.Binary.Law.conversion.case.recurrence
-            (convert.into.tree &lrr) &a (convert.into.tree &r)),
-      -> (Tree.Binary.Law.conversion.case.recurrence
-            (Tree.Binary.Node (convert.into.tree &ll) &c
-              (Tree.Binary.Node (convert.into.tree &lrl) &d (convert.into.tree &lrr)))
-            &a (convert.into.tree &r)),
-      -> (Tree.Binary.Law.conversion.case.recurrence
-            (convert.into.tree &ll) &c
-            (Tree.Binary.Node (convert.into.tree &lrl) &d (convert.into.tree &lrr))),
-      -> (Tree.Binary.Law.conversion.case.recurrence
-            (convert.into.tree &lrl) &d (convert.into.tree &lrr))
-      in |- *.
-    leibniz
-      (List.Law.concatenation.associativity
-        (Tree.Binary.convert.into.list (convert.into.tree &ll))
-        (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &lrl)))
-        (List.Cons &d
-          (List.concat
-            (Tree.Binary.convert.into.list (convert.into.tree &lrr))
-            (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))))
-      in |- *.
-    leibniz
-      (List.Law.concatenation.associativity
-        (Tree.Binary.convert.into.list (convert.into.tree &ll))
-        (List.Cons &c
-          (List.concat
-            (Tree.Binary.convert.into.list (convert.into.tree &lrl))
-            (List.Cons &d (Tree.Binary.convert.into.list (convert.into.tree &lrr)))))
-        (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
-      in |- *.
-    leibniz
-      (List.Law.concatenation.case.recurrence &c
-        (List.concat
-          (Tree.Binary.convert.into.list (convert.into.tree &lrl))
-          (List.Cons &d (Tree.Binary.convert.into.list (convert.into.tree &lrr))))
-        (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
-      in |- *.
-    leibniz
-      (List.Law.concatenation.associativity
-        (Tree.Binary.convert.into.list (convert.into.tree &lrl))
-        (List.Cons &d (Tree.Binary.convert.into.list (convert.into.tree &lrr)))
-        (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
-      in |- *.
-    leibniz
-      -> (List.Law.concatenation.case.recurrence &c
-            (Tree.Binary.convert.into.list (convert.into.tree &lrl))
-            (List.Cons &d
-              (List.concat
-                (Tree.Binary.convert.into.list (convert.into.tree &lrr))
-                (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r)))))),
-      -> (List.Law.concatenation.case.recurrence &d
-            (Tree.Binary.convert.into.list (convert.into.tree &lrr))
-            (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
-      in |- *.
-    quod idem est.
-  - apply \delta-reduction node to |- *.
-    apply \beta-reduction to |- *.
-    simpl.
-    leibniz
-      -> (Tree.Binary.Law.conversion.case.recurrence
-            (convert.into.tree &ll) &c
-            (Tree.Binary.Node (convert.into.tree &lr) &a (convert.into.tree &r))),
-      -> (Tree.Binary.Law.conversion.case.recurrence
-            (convert.into.tree &lr) &a (convert.into.tree &r)),
-      -> (Tree.Binary.Law.conversion.case.recurrence
-            (Tree.Binary.Node (convert.into.tree &ll) &c (convert.into.tree &lr)) &a
-            (convert.into.tree &r)),
-      -> (Tree.Binary.Law.conversion.case.recurrence
-            (convert.into.tree &ll) &c (convert.into.tree &lr))
-      in |- *.
-    leibniz
-      (List.Law.concatenation.associativity
-        (Tree.Binary.convert.into.list (convert.into.tree &ll))
-        (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &lr)))
-        (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
-      in |- *.
-    leibniz
-      (List.Law.concatenation.case.recurrence &c
-        (Tree.Binary.convert.into.list (convert.into.tree &lr))
-        (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
-      in |- *.
-    quod idem est.
+  match ((height &lr) == (\increment (height &ll))) with | | end.
+  - match &lr with | Leaf | Node lrl d lrr hlr end; quod idem est.
+  - quod idem est.
 Qed.
 
 (* Tree.Avl.Law.rotation.right.membership *)
@@ -1442,84 +1352,9 @@ Proof.
   apply \delta-reduction rotate.left to |- *.
   apply \beta-reduction to |- *.
   match &r with | Leaf | Node rl c rr hr end; try? [quod idem est].
-  match ((height &rl) == (\increment (height &rr))) with | | end |- t.
-  - match &rl with | Leaf | Node rll d rlr hrl end; try? [quod idem est].
-    apply \delta-reduction node to |- *.
-    apply \beta-reduction to |- *.
-    simpl.
-    leibniz
-      -> (Tree.Binary.Law.conversion.case.recurrence
-            (Tree.Binary.Node (convert.into.tree &l) &a (convert.into.tree &rll)) &d
-            (Tree.Binary.Node (convert.into.tree &rlr) &c (convert.into.tree &rr))),
-      -> (Tree.Binary.Law.conversion.case.recurrence
-            (convert.into.tree &l) &a (convert.into.tree &rll)),
-      -> (Tree.Binary.Law.conversion.case.recurrence
-            (convert.into.tree &rlr) &c (convert.into.tree &rr)),
-      -> (Tree.Binary.Law.conversion.case.recurrence
-            (convert.into.tree &l) &a
-            (Tree.Binary.Node
-              (Tree.Binary.Node (convert.into.tree &rll) &d (convert.into.tree &rlr)) &c
-              (convert.into.tree &rr))),
-      -> (Tree.Binary.Law.conversion.case.recurrence
-            (Tree.Binary.Node (convert.into.tree &rll) &d (convert.into.tree &rlr)) &c
-            (convert.into.tree &rr)),
-      -> (Tree.Binary.Law.conversion.case.recurrence
-            (convert.into.tree &rll) &d (convert.into.tree &rlr))
-      in |- *.
-    leibniz
-      (List.Law.concatenation.associativity
-        (Tree.Binary.convert.into.list (convert.into.tree &l))
-        (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &rll)))
-        (List.Cons &d
-          (List.concat
-            (Tree.Binary.convert.into.list (convert.into.tree &rlr))
-            (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))))
-      in |- *.
-    leibniz
-      (List.Law.concatenation.associativity
-        (Tree.Binary.convert.into.list (convert.into.tree &rll))
-        (List.Cons &d (Tree.Binary.convert.into.list (convert.into.tree &rlr)))
-        (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))
-      in |- *.
-    leibniz
-      -> (List.Law.concatenation.case.recurrence &a
-            (Tree.Binary.convert.into.list (convert.into.tree &rll))
-            (List.Cons &d
-              (List.concat
-                (Tree.Binary.convert.into.list (convert.into.tree &rlr))
-                (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr)))))),
-      -> (List.Law.concatenation.case.recurrence &d
-            (Tree.Binary.convert.into.list (convert.into.tree &rlr))
-            (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))
-      in |- *.
-    quod idem est.
-  - apply \delta-reduction node to |- *.
-    apply \beta-reduction to |- *.
-    simpl.
-    leibniz
-      -> (Tree.Binary.Law.conversion.case.recurrence
-            (Tree.Binary.Node (convert.into.tree &l) &a (convert.into.tree &rl)) &c
-            (convert.into.tree &rr)),
-      -> (Tree.Binary.Law.conversion.case.recurrence
-            (convert.into.tree &l) &a (convert.into.tree &rl)),
-      -> (Tree.Binary.Law.conversion.case.recurrence
-            (convert.into.tree &l) &a
-            (Tree.Binary.Node (convert.into.tree &rl) &c (convert.into.tree &rr))),
-      -> (Tree.Binary.Law.conversion.case.recurrence
-            (convert.into.tree &rl) &c (convert.into.tree &rr))
-      in |- *.
-    leibniz
-      (List.Law.concatenation.associativity
-        (Tree.Binary.convert.into.list (convert.into.tree &l))
-        (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &rl)))
-        (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))
-      in |- *.
-    leibniz
-      (List.Law.concatenation.case.recurrence &a
-        (Tree.Binary.convert.into.list (convert.into.tree &rl))
-        (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))
-      in |- *.
-    quod idem est.
+  match ((height &rl) == (\increment (height &rr))) with | | end.
+  - match &rl with | Leaf | Node rll d rlr hrl end; quod idem est.
+  - quod idem est.
 Qed.
 
 (* Tree.Avl.Law.rotation.left.membership *)

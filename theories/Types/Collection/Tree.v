@@ -117,12 +117,12 @@ Module into. (* Tree.Binary.convert.into *)
 (* Tree.Binary.convert.into.list *)
 (* [\forall {A : \Universe}, Binary A -> \List[A]] *)
 Definition list := \fun {A : \Universe} (t : Binary A) .
-  (fix go (t : Binary A) (k : \List[A] -> \List[A]) : \List[A] :=
+  (fix go (t : Binary A) (acc : \List[A]) (k : \List[A] -> \List[A]) : \List[A] :=
     match t with
-    | Leaf       => k []
-    | Node l a r => go l (\fun (xs : \List[A]) . go r (\fun (ys : \List[A]) . k (xs ++ a :: ys)))
+    | Leaf       => k acc
+    | Node l a r => go r acc (\fun (ys : \List[A]) . go l (a :: ys) k)
     end)
-    t (\fun (xs : \List[A]) . xs).
+    t [] (\fun (xs : \List[A]) . xs).
 
 #[global]
 Arguments list : simpl never.
@@ -733,24 +733,36 @@ Module conversion. (* Tree.Binary.Law.conversion *)
  * tree moves to the list of its elements, and a [List] law comes back.
  *)
 
-(* The loop of [convert.into.list] hands the list [convert.into.list] gives to its
- * continuation.
+(* The loop of [convert.into.list] puts the list [convert.into.list] gives before [acc]
+ * and hands it to its continuation.
  *)
 #[local]
 Lemma loop
-  : \forall {A : \Universe} (t : Binary A) (k : \List[A] -> \List[A]),
-      (fix go (t : Binary A) (k : \List[A] -> \List[A]) : \List[A] :=
+  : \forall {A : \Universe} (t : Binary A) (acc : \List[A]) (k : \List[A] -> \List[A]),
+      (fix go (t : Binary A) (acc : \List[A]) (k : \List[A] -> \List[A]) : \List[A] :=
         match t with
-        | Leaf       => k []
-        | Node l a r => go l (\fun (xs : \List[A]) . go r (\fun (ys : \List[A]) . k (xs ++ a :: ys)))
+        | Leaf => k acc
+        | Node l a r => go r acc (\fun (ys : \List[A]) . go l (a :: ys) k)
         end)
-        t k
-      = k (convert.into.list t).
+        t acc k
+      = k (convert.into.list t ++ acc).
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end per Tree.Binary.induction;
-    intro k; try? [quod idem est].
-  ipso (trans (trans (&IHl _), (&IHr _)), (symm (congru &k, (trans (&IHl _), (&IHr _))))).
+    intros acc k; try? [quod idem est].
+  lemma text
+    : convert.into.list (Node &l &a &r)
+      = convert.into.list &l ++ &a :: (convert.into.list &r ++ []).
+  {
+    ipso (trans (&IHr _ _), (&IHl _ _)).
+  }
+  leibniz (List.Law.concatenation.right.identity (convert.into.list &r)) in &text.
+  leibniz &text in |- *.
+  leibniz
+    -> (List.Law.concatenation.associativity (convert.into.list &l) (&a :: convert.into.list &r) &acc),
+    -> (List.Law.concatenation.case.recurrence &a (convert.into.list &r) &acc)
+    in |- *.
+  ipso (trans (&IHr _ _), (&IHl _ _)).
 Qed.
 
 Module case. (* Tree.Binary.Law.conversion.case *)
@@ -768,7 +780,14 @@ Theorem recurrence
       convert.into.list (Node l a r) = convert.into.list l ++ a :: convert.into.list r.
 Proof.
   intros A l a r.
-  ipso (trans (conversion.loop &l _), (conversion.loop &r _)).
+  lemma facto
+    : convert.into.list (Node &l &a &r)
+      = convert.into.list &l ++ &a :: (convert.into.list &r ++ []).
+  {
+    ipso (trans (conversion.loop &r _ _), (conversion.loop &l _ _)).
+  }
+  leibniz (List.Law.concatenation.right.identity (convert.into.list &r)) in &facto.
+  ipso facto.
 Qed.
 
 End case. (* Tree.Binary.Law.conversion.case *)
