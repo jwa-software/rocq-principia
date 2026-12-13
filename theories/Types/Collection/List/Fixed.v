@@ -223,9 +223,9 @@ End from. (* List.Fixed.convert.from *)
 End convert. (* List.Fixed.convert *)
 
 (* List.Fixed.get *)
-(* [\forall {n : \Nat0} {A : \Universe}, \List.Fixed[n, A] -> \Nat0.Fast -> Option A] *)
-Definition get := \fun {n : \Nat0} {A : \Universe} (x : \List.Fixed[n, A]) (i : \Nat0.Fast) .
-  List.nth (convert.into.list x) i.
+(* [\forall {n : \Nat0} {A : \Universe}, \Nat0.Fast -> \List.Fixed[n, A] -> Option A] *)
+Definition get := \fun {n : \Nat0} {A : \Universe} (i : \Nat0.Fast) (x : \List.Fixed[n, A]) .
+  List.nth i (convert.into.list x).
 
 (* List.Fixed.equal_to *)
 (* [\forall {n : \Nat0} {A : \Universe}, (A -> A -> \Bool) -> \List.Fixed[n, A] -> \List.Fixed[n, A]

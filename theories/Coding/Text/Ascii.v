@@ -941,7 +941,7 @@ End case. (* Ascii.String.case *)
  *)
 (* Ascii.String.get *)
 (* [String -> \Nat0.Fast -> Option Ascii] *)
-Definition get := \fun (s : String) (i : \Nat0.Fast) . List.nth (convert.into.list s) i.
+Definition get := \fun (s : String) (i : \Nat0.Fast) . List.nth i (convert.into.list s).
 
 (* The [len] characters of [s] from position [start], fewer where [s] ends
  * sooner.
@@ -1398,7 +1398,7 @@ Proof.
   unfold (\cardinality _), Ascii_String_sized in |- *.
   match &s with | introduction l end.
   unfold get, length, convert.into.list in |- *.
-  ipso (List.Law.indexing.specification &l &i).
+  ipso (List.Law.indexing.specification &i &l).
 Qed.
 
 Module left. (* Ascii.String.Law.indexing.left *)
@@ -1413,7 +1413,7 @@ Proof.
   match &t with | introduction l2 end.
   unfold (\cardinality _), Ascii_String_sized, length, convert.into.list in &h.
   unfold get, concat, convert.into.list in |- *.
-  ipso (List.Law.indexing.left.invariance &l1 &l2 &i &h).
+  ipso (List.Law.indexing.left.invariance &i &l1 &l2 &h).
 Qed.
 
 End left. (* Ascii.String.Law.indexing.left *)
@@ -1430,7 +1430,7 @@ Proof.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
   unfold get, length, concat, convert.into.list in |- *.
-  ipso (List.Law.indexing.right.translation &l1 &l2 &i).
+  ipso (List.Law.indexing.right.translation &i &l1 &l2).
 Qed.
 
 End right. (* Ascii.String.Law.indexing.right *)

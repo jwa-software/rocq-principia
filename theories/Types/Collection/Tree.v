@@ -586,10 +586,9 @@ Proof.
   leibniz (List.Law.reversal.antidistributivity.over.concatenation (convert.into.list &l)
     (&a :: convert.into.list &r))
     in |- *.
-  simpl.
-  unfold List.append in |- *.
   leibniz
-    (List.Law.concatenation.associativity
+    -> (List.Law.reversal.unfolding &a (convert.into.list &r)),
+    -> (List.Law.concatenation.associativity
       (List.reverse (convert.into.list &r)) (&a :: []) (List.reverse (convert.into.list &l)))
     in |- *.
   quod idem est.

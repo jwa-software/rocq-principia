@@ -150,15 +150,15 @@ Instance List_Heterogeneous_emptiable
  * a place where [get] answers [None].
  *)
 (* List.Heterogeneous.Element *)
-(* [\List[\Universe] -> \Nat0 -> \Universe] *)
-Fixpoint Element (types : \List[\Universe]) (i : \Nat0) : \Universe :=
+(* [\Nat0 -> \List[\Universe] -> \Universe] *)
+Fixpoint Element (i : \Nat0) (types : \List[\Universe]) {struct types} : \Universe :=
   match types with
   | []          => \Unit
   | A :: types' =>
       match i with
       | Nat0.Zero                        => A
-      | Nat0.Positive Nat.One            => Element types' Nat0.Zero
-      | Nat0.Positive (Nat.Successor i') => Element types' i'
+      | Nat0.Positive Nat.One            => Element Nat0.Zero types'
+      | Nat0.Positive (Nat.Successor i') => Element i' types'
       end
   end.
 
@@ -166,23 +166,23 @@ Fixpoint Element (types : \List[\Universe]) (i : \Nat0) : \Universe :=
  * [List.nth] peels it.
  *)
 (* List.Heterogeneous.get *)
-(* [\forall {types : \List[\Universe]},
- *    \List.Heterogeneous[types] -> \forall (i : \Nat0), Option (Element types i)]
+(* [\forall {types : \List[\Universe]} (i : \Nat0),
+ *    \List.Heterogeneous[types] -> Option (Element i types)]
  *)
 Fixpoint get {types : \List[\Universe]}
-  : \List.Heterogeneous[types] -> \forall (i : \Nat0), Option (Element types i) :=
-  match types return \List.Heterogeneous[types] -> \forall (i : \Nat0),
-    Option (Element types i) with
-  | []          => \fun (_ : \List.Heterogeneous[]) (i : \Nat0) . None
+  : \forall (i : \Nat0), \List.Heterogeneous[types] -> Option (Element i types) :=
+  match types return \forall (i : \Nat0), \List.Heterogeneous[types] ->
+    Option (Element i types) with
+  | []          => \fun (i : \Nat0) (_ : \List.Heterogeneous[]) . None
   | A :: types' =>
-      \fun (x : \List.Heterogeneous[A :: types']) (i : \Nat0) .
+      \fun (i : \Nat0) (x : \List.Heterogeneous[A :: types']) .
         match x with
         | Nil e     => match e with end
         | Cons a x' =>
-            match i return Option (Element (A :: types') i) with
+            match i return Option (Element i (A :: types')) with
             | Nat0.Zero                        => Some a
-            | Nat0.Positive Nat.One            => get (types := types') x' Nat0.Zero
-            | Nat0.Positive (Nat.Successor i') => get (types := types') x' i'
+            | Nat0.Positive Nat.One            => get (types := types') Nat0.Zero x'
+            | Nat0.Positive (Nat.Successor i') => get (types := types') i' x'
             end
         end
   end.
@@ -404,7 +404,7 @@ Module retrieval. (* List.Heterogeneous.Law.retrieval *)
 (* List.Heterogeneous.Law.retrieval.first *)
 Theorem first
   : \forall {A : \Universe} {types : \List[\Universe]} (a : A) (x : \List.Heterogeneous[types]),
-      get (types := A :: types) (a :: x)%list_heterogeneous Nat0.Zero = Some a.
+      get (types := A :: types) Nat0.Zero (a :: x)%list_heterogeneous = Some a.
 Proof.
   intros A types a x.
   quod idem est.
@@ -413,7 +413,7 @@ Qed.
 (* List.Heterogeneous.Law.retrieval.boundary *)
 Theorem boundary
   : \forall {types : \List[\Universe]} (x : \List.Heterogeneous[types]),
-      get x (Nat0.Fast.convert.into.nat0 (\cardinality types)) = None.
+      get (Nat0.Fast.convert.into.nat0 (\cardinality types)) x = None.
 Proof.
   intro types.
   match types with | | A types' by IH end per List.induction.

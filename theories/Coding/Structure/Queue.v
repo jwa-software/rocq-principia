@@ -62,7 +62,7 @@ Definition empty := \fun {A : \Universe} . Queue.introduction (A := A) [] [].
 (* [\forall {A : \Universe}, Queue A -> Queue A] *)
 Definition balance := \fun {A : \Universe} (q : Queue A) .
   match q with
-  | Queue.introduction [] rear => Queue.introduction (List.reverse.fast rear) []
+  | Queue.introduction [] rear => Queue.introduction (List.reverse rear) []
   | Queue.introduction _ _     => q
   end.
 
@@ -84,7 +84,7 @@ Definition pop := \fun {A : \Universe} (q : Queue A) .
   | Queue.introduction (a :: front) rear =>
       Some (a \product (balance (Queue.introduction front rear)))
   | Queue.introduction [] rear           =>
-      match List.reverse.fast rear with
+      match List.reverse rear with
       | []         => None
       | a :: front => Some (a \product (Queue.introduction front) [])
       end
@@ -96,7 +96,7 @@ Definition pop := \fun {A : \Universe} (q : Queue A) .
 Definition top := \fun {A : \Universe} (q : Queue A) .
   match q with
   | Queue.introduction (a :: _) _ => Some a
-  | Queue.introduction [] rear    => List.head (List.reverse.fast rear)
+  | Queue.introduction [] rear    => List.head (List.reverse rear)
   end.
 
 Module convert. (* Queue.convert *)
@@ -108,7 +108,7 @@ Module into. (* Queue.convert.into *)
 (* [\forall {A : \Universe}, Queue A -> \List[A]] *)
 Definition list := \fun {A : \Universe} (q : Queue A) .
   match q with
-  | Queue.introduction front rear => front ++ List.reverse.fast rear
+  | Queue.introduction front rear => front ++ List.reverse rear
   end.
 
 End into. (* Queue.convert.into *)
@@ -184,10 +184,10 @@ Definition balance := \fun {A : \Universe} (d : DE A) .
       match front, rear with
       | [], _ :: _ :: _ =>
           let k := Nat0.Fast.halve (\cardinality rear) in
-          DE.introduction (List.reverse.fast (List.drop k rear)) (List.take k rear)
+          DE.introduction (List.reverse (List.drop k rear)) (List.take k rear)
       | _ :: _ :: _, [] =>
           let k := Nat0.Fast.halve (\cardinality front) in
-          DE.introduction (List.take k front) (List.reverse.fast (List.drop k front))
+          DE.introduction (List.take k front) (List.reverse (List.drop k front))
       | _, _ => d
       end
   end.
@@ -221,7 +221,7 @@ Definition front := \fun {A : \Universe} (d : DE A) .
   match d return Option (A \Product DE A) with
   | DE.introduction (a :: f) r => Some (a \product (balance (DE.introduction f r)))
   | DE.introduction [] r       =>
-      match List.reverse.fast r with
+      match List.reverse r with
       | []     => None
       | a :: f => Some (a \product (balance (DE.introduction f [])))
       end
@@ -233,7 +233,7 @@ Definition rear := \fun {A : \Universe} (d : DE A) .
   match d return Option (A \Product DE A) with
   | DE.introduction f (a :: r) => Some (a \product (balance (DE.introduction f r)))
   | DE.introduction f []       =>
-      match List.reverse.fast f with
+      match List.reverse f with
       | []     => None
       | a :: r => Some (a \product (balance (DE.introduction [] r)))
       end
@@ -248,7 +248,7 @@ Module top. (* Queue.DE.top *)
 Definition front := \fun {A : \Universe} (d : DE A) .
   match d with
   | DE.introduction (a :: _) _ => Some a
-  | DE.introduction [] r       => List.head (List.reverse.fast r)
+  | DE.introduction [] r       => List.head (List.reverse r)
   end.
 
 (* Queue.DE.top.rear *)
@@ -256,7 +256,7 @@ Definition front := \fun {A : \Universe} (d : DE A) .
 Definition rear := \fun {A : \Universe} (d : DE A) .
   match d with
   | DE.introduction _ (a :: _) => Some a
-  | DE.introduction f []       => List.head (List.reverse.fast f)
+  | DE.introduction f []       => List.head (List.reverse f)
   end.
 
 End top. (* Queue.DE.top *)
@@ -270,7 +270,7 @@ Module into. (* Queue.DE.convert.into *)
 (* [\forall {A : \Universe}, DE A -> \List[A]] *)
 Definition list := \fun {A : \Universe} (d : DE A) .
   match d with
-  | DE.introduction f r => f ++ List.reverse.fast r
+  | DE.introduction f r => f ++ List.reverse r
   end.
 
 End into. (* Queue.DE.convert.into *)
@@ -323,16 +323,11 @@ Module rear. (* Queue.DE.Law.balancing.rear *)
 (* Queue.DE.Law.balancing.rear.conversion *)
 Lemma conversion
   : \forall {A : \Universe} (k : \Nat0.Fast) (l : \List[A]),
-      convert.into.list (DE.introduction (List.reverse.fast (List.drop k l)) (List.take k l))
+      convert.into.list (DE.introduction (List.reverse (List.drop k l)) (List.take k l))
       = convert.into.list (DE.introduction [] l).
 Proof.
   intros A k l.
   simpl.
-  leibniz
-    -> (List.Law.reversal.fast.specification (List.drop &k &l)),
-    -> (List.Law.reversal.fast.specification (List.take &k &l)),
-    -> (List.Law.reversal.fast.specification &l)
-    in |- *.
   let proof r
     := List.Law.reversal.antidistributivity.over.concatenation (List.take &k &l) (List.drop &k &l).
   leibniz (List.Law.splitting.decomposition &l &k) in &r.
@@ -346,23 +341,19 @@ Module front. (* Queue.DE.Law.balancing.front *)
 (* Queue.DE.Law.balancing.front.conversion *)
 Lemma conversion
   : \forall {A : \Universe} (k : \Nat0.Fast) (l : \List[A]),
-      convert.into.list (DE.introduction (List.take k l) (List.reverse.fast (List.drop k l)))
+      convert.into.list (DE.introduction (List.take k l) (List.reverse (List.drop k l)))
       = convert.into.list (DE.introduction l []).
 Proof.
   intros A k l.
   simpl.
   let proof z
-    : List.reverse.fast (@List.Nil &A) = []
+    : List.reverse (@List.Nil &A) = []
     := Identity.reflexivity _.
   leibniz
     -> &z,
     -> (List.Law.concatenation.right.identity &l)
     in |- *.
-  euclid List.take &k &l ++ List.reverse.fast (List.reverse.fast (List.drop &k &l))
-    = List.take &k &l ++ List.reverse.fast (List.reverse (List.drop &k &l))
-      per List.Law.reversal.fast.specification (List.drop &k &l)
-    = List.take &k &l ++ List.reverse (List.reverse (List.drop &k &l))
-      per List.Law.reversal.fast.specification (List.reverse (List.drop &k &l))
+  euclid List.take &k &l ++ List.reverse (List.reverse (List.drop &k &l))
     = List.take &k &l ++ List.drop &k &l per List.Law.reversal.involution (List.drop &k &l)
     = &l                                 per List.Law.splitting.decomposition &l &k.
 Qed.
@@ -416,7 +407,7 @@ Module rear. (* Queue.DE.Law.pushing.rear *)
 (* Queue.DE.Law.pushing.rear.conversion *)
 Theorem conversion
   : \forall {A : \Universe} (a : A) (d : DE A),
-      convert.into.list (push.rear a d) = List.append (convert.into.list d) a.
+      convert.into.list (push.rear a d) = List.append a (convert.into.list d).
 Proof.
   intros A a d.
   match &d with | f r end.
@@ -426,13 +417,11 @@ Proof.
   leibniz &e in |- *.
   leibniz (balancing.conversion (DE.introduction &f (&a :: &r))) in |- *.
   simpl.
-  leibniz
-    -> (List.Law.reversal.fast.specification (&a :: &r)),
-    -> (List.Law.reversal.fast.specification &r)
-    in |- *.
-  simpl.
   unfold List.append in |- *.
-  leibniz (List.Law.concatenation.associativity &f (List.reverse &r) (&a :: [])) in |- *.
+  leibniz
+    -> (List.Law.reversal.unfolding &a &r),
+    -> (List.Law.concatenation.associativity &f (List.reverse &r) (&a :: []))
+    in |- *.
   quod idem est.
 Qed.
 
@@ -455,19 +444,19 @@ Proof.
   match &f with | | a f' end.
   - let proof e
       : pop.front (DE.introduction [] &r)
-        = match List.reverse.fast &r with
+        = match List.reverse &r with
           | []     => None
           | a :: f => Some (a \product (balance (DE.introduction f [])))
           end
       := Identity.reflexivity _.
     let proof e'
-      : convert.into.list (DE.introduction [] &r) = List.reverse.fast &r
+      : convert.into.list (DE.introduction [] &r) = List.reverse &r
       := Identity.reflexivity _.
     leibniz
       -> &e,
       -> &e'
       in |- *.
-    match (List.reverse.fast &r) with | | a f end.
+    match (List.reverse &r) with | | a f end.
     + quod idem est.
     + let proof g
         : (Product.map.second convert.into.list)
@@ -478,7 +467,7 @@ Proof.
       leibniz (balancing.conversion (DE.introduction &f [])) in |- *.
       simpl.
       let proof z
-        : List.reverse.fast (@List.Nil &A) = []
+        : List.reverse (@List.Nil &A) = []
         := Identity.reflexivity _.
       leibniz
         -> &z,
@@ -512,16 +501,16 @@ Proof.
   match &r with | | a r' end.
   - let proof e
       : pop.rear (DE.introduction &f [])
-        = match List.reverse.fast &f with
+        = match List.reverse &f with
           | []     => None
           | a :: r => Some (a \product (balance (DE.introduction [] r)))
           end
       := Identity.reflexivity _.
     let proof e'
-      : convert.into.list (DE.introduction &f []) = &f ++ List.reverse.fast []
+      : convert.into.list (DE.introduction &f []) = &f ++ List.reverse []
       := Identity.reflexivity _.
     let proof z
-      : List.reverse.fast (@List.Nil &A) = []
+      : List.reverse (@List.Nil &A) = []
       := Identity.reflexivity _.
     leibniz
       -> &e,
@@ -529,7 +518,6 @@ Proof.
       -> &z,
       -> (List.Law.concatenation.right.identity &f)
       in |- *.
-    leibniz (List.Law.reversal.fast.specification &f) in |- *.
     match (List.reverse &f) with | | a r end.
     + quod idem est.
     + let proof g
@@ -540,10 +528,7 @@ Proof.
       leibniz &g in |- *.
       leibniz (balancing.conversion (DE.introduction [] &r)) in |- *.
       simpl.
-      leibniz
-        -> (List.Law.reversal.fast.specification &r),
-        -> (List.Law.reversal.involution &r)
-        in |- *.
+      leibniz (List.Law.reversal.involution &r) in |- *.
       quod idem est.
   - let proof g
       : (Product.map.second (\fun (d' : DE &A) . List.reverse (convert.into.list d')))
@@ -553,29 +538,25 @@ Proof.
     leibniz &g in |- *.
     leibniz (balancing.conversion (DE.introduction &f &r')) in |- *.
     let proof h
-      : convert.into.list (DE.introduction &f &r') = &f ++ List.reverse.fast &r'
+      : convert.into.list (DE.introduction &f &r') = &f ++ List.reverse &r'
       := Identity.reflexivity _.
     let proof h'
-      : convert.into.list (DE.introduction &f (&a :: &r')) = &f ++ List.reverse.fast (&a :: &r')
+      : convert.into.list (DE.introduction &f (&a :: &r')) = &f ++ List.reverse (&a :: &r')
       := Identity.reflexivity _.
     leibniz
       -> &h,
       -> &h'
       in |- *.
-    leibniz
-      -> (List.Law.reversal.fast.specification &r'),
-      -> (List.Law.reversal.fast.specification (&a :: &r'))
-      in |- *.
     leibniz (List.Law.reversal.antidistributivity.over.concatenation &f (List.reverse &r')) in |- *.
     let proof s
-      : List.reverse (&a :: &r') = List.append (List.reverse &r') &a
-      := Identity.reflexivity _.
+      : List.reverse (&a :: &r') = List.append &a (List.reverse &r')
+      := List.Law.reversal.unfolding &a &r'.
     leibniz &s in |- *.
     leibniz
       (List.Law.reversal.antidistributivity.over.concatenation
-        &f (List.append (List.reverse &r') &a))
+        &f (List.append &a (List.reverse &r')))
       in |- *.
-    leibniz (List.Law.appending.reversal (List.reverse &r') &a) in |- *.
+    leibniz (List.Law.appending.reversal &a (List.reverse &r')) in |- *.
     leibniz (List.Law.reversal.involution &r') in |- *.
     quod idem est.
 Qed.
@@ -613,13 +594,13 @@ Proof.
   unfold List.last in |- *.
   match &r with | | a r' end.
   - let proof e
-      : top.rear (DE.introduction &f []) = List.head (List.reverse.fast &f)
+      : top.rear (DE.introduction &f []) = List.head (List.reverse &f)
       := Identity.reflexivity _.
     let proof e'
-      : convert.into.list (DE.introduction &f []) = &f ++ List.reverse.fast []
+      : convert.into.list (DE.introduction &f []) = &f ++ List.reverse []
       := Identity.reflexivity _.
     let proof z
-      : List.reverse.fast (@List.Nil &A) = []
+      : List.reverse (@List.Nil &A) = []
       := Identity.reflexivity _.
     leibniz
       -> &e,
@@ -627,30 +608,26 @@ Proof.
       -> &z,
       -> (List.Law.concatenation.right.identity &f)
       in |- *.
-    leibniz (List.Law.reversal.fast.specification &f) in |- *.
     quod idem est.
   - let proof e
       : top.rear (DE.introduction &f (&a :: &r')) = Some &a
       := Identity.reflexivity _.
     let proof e'
-      : convert.into.list (DE.introduction &f (&a :: &r')) = &f ++ List.reverse.fast (&a :: &r')
+      : convert.into.list (DE.introduction &f (&a :: &r')) = &f ++ List.reverse (&a :: &r')
       := Identity.reflexivity _.
     let proof s
-      : List.reverse (&a :: &r') = List.append (List.reverse &r') &a
-      := Identity.reflexivity _.
+      : List.reverse (&a :: &r') = List.append &a (List.reverse &r')
+      := List.Law.reversal.unfolding &a &r'.
     leibniz
       -> &e,
       -> &e',
-      -> (List.Law.reversal.fast.specification (&a :: &r')),
       -> &s
       in |- *.
-    leibniz (List.Law.reversal.fast.specification
-      (&f ++ List.append (List.reverse &r') &a)) in |- *.
     leibniz
       (List.Law.reversal.antidistributivity.over.concatenation
-        &f (List.append (List.reverse &r') &a))
+        &f (List.append &a (List.reverse &r')))
       in |- *.
-    leibniz (List.Law.appending.reversal (List.reverse &r') &a) in |- *.
+    leibniz (List.Law.appending.reversal &a (List.reverse &r')) in |- *.
     quod idem est.
 Qed.
 
@@ -782,9 +759,9 @@ Proof.
   match &q with | front rear end.
   match &front with | | a front' end.
   - simpl.
-    unfold List.reverse.fast at 2 in |- *.
+    unfold List.reverse at 2 in |- *.
     simpl.
-    leibniz (List.Law.concatenation.right.identity (List.reverse.fast &rear)) in |- *.
+    leibniz (List.Law.concatenation.right.identity (List.reverse &rear)) in |- *.
     quod idem est.
   - quod idem est.
 Qed.
@@ -796,7 +773,7 @@ Module pushing. (* Queue.Law.pushing *)
 (* Queue.Law.pushing.conversion *)
 Theorem conversion
   : \forall {A : \Universe} (a : A) (q : Queue A),
-      convert.into.list (push a q) = List.append (convert.into.list q) a.
+      convert.into.list (push a q) = List.append a (convert.into.list q).
 Proof.
   intros A a q.
   match &q with | front rear end.
@@ -807,13 +784,11 @@ Proof.
   leibniz &e in |- *.
   leibniz (balancing.conversion (Queue.introduction &front (&a :: &rear))) in |- *.
   simpl.
-  leibniz
-    -> (List.Law.reversal.fast.specification (&a :: &rear)),
-    -> (List.Law.reversal.fast.specification &rear)
-    in |- *.
-  simpl.
   unfold List.append in |- *.
-  leibniz (List.Law.concatenation.associativity &front (List.reverse &rear) (&a :: [])) in |- *.
+  leibniz
+    -> (List.Law.reversal.unfolding &a &rear),
+    -> (List.Law.concatenation.associativity &front (List.reverse &rear) (&a :: []))
+    in |- *.
   quod idem est.
 Qed.
 
@@ -833,10 +808,10 @@ Proof.
   -
     unfold (_ \map _) in |- *.
     simpl.
-    match (List.reverse.fast &rear) with | | a front end.
+    match (List.reverse &rear) with | | a front end.
     + quod idem est.
     + simpl.
-      unfold List.reverse.fast in |- *.
+      unfold List.reverse in |- *.
       simpl.
       leibniz (List.Law.concatenation.right.identity &front) in |- *.
       quod idem est.

@@ -127,14 +127,21 @@ Fixpoint concat {A : \Universe} (l1 : \List[A]) (l2 : \List[A]) : \List[A] :=
 Notation "l1 ++ l2" := (concat l1 l2)
   : principia_list_scope.
 
-(* The other end from [Cons]: [append l a] puts [a] after everything in
+(* [prepend a l] puts [a] before everything in [l]: [Cons] as a function, the
+ * element first.
+ *)
+(* List.prepend *)
+(* [\forall {A : \Universe}, A -> \List[A] -> \List[A]] *)
+Definition prepend := \fun {A : \Universe} (a : A) (l : \List[A]) . a :: l.
+
+(* The other end from [prepend]: [append a l] puts [a] after everything in
  * [l]. Concatenation with a one-element list rather than a recursion of
  * its own, so [appending.specification] holds by reflexivity and every
  * law of [concat] carries over by unfolding.
  *)
 (* List.append *)
-(* [\forall {A : \Universe}, \List[A] -> A -> \List[A]] *)
-Definition append := \fun {A : \Universe} (l : \List[A]) (a : A) . l ++ (a :: []).
+(* [\forall {A : \Universe}, A -> \List[A] -> \List[A]] *)
+Definition append := \fun {A : \Universe} (a : A) (l : \List[A]) . l ++ (a :: []).
 
 (* List.length *)
 (* [\forall {A : \Universe}, \List[A] -> \Nat0.Fast] *)
@@ -151,8 +158,8 @@ Instance List_sized
 
 (* [l] has at most [n] elements. *)
 (* List.Bounded *)
-(* [\forall {A : \Universe}, \List[A] -> \Nat0 -> \Prop] *)
-Fixpoint Bounded {A : \Universe} (l : \List[A]) (n : \Nat0) : \Prop :=
+(* [\forall {A : \Universe}, \Nat0 -> \List[A] -> \Prop] *)
+Fixpoint Bounded {A : \Universe} (n : \Nat0) (l : \List[A]) {struct l} : \Prop :=
   match l with
   | []      => \Verum
   | _ :: l' =>
@@ -160,11 +167,11 @@ Fixpoint Bounded {A : \Universe} (l : \List[A]) (n : \Nat0) : \Prop :=
       | Nat0.Zero       => \Falsum
       | Nat0.Positive p =>
           Bounded
-            l'
             match p with
             | Nat.One          => Nat0.Zero
             | Nat.Successor n' => Nat0.Positive n'
             end
+            l'
       end
   end.
 
@@ -197,18 +204,6 @@ Fixpoint ap {A : \Universe} {B : \Universe} (fs : \List[A -> B]) (l : \List[A]) 
   | f :: fs' => map f l ++ ap fs' l
   end.
 
-(* [reverse] moves each element to the end of the reversed rest. Quadratic,
- * and the simplest shape for the proofs below; [reverse.fast] is the linear
- * version, proved to agree with it.
- *)
-(* List.reverse *)
-(* [\forall {A : \Universe}, \List[A] -> \List[A]] *)
-Fixpoint reverse {A : \Universe} (l : \List[A]) : \List[A] :=
-  match l with
-  | []      => []
-  | a :: l' => append (reverse l') a
-  end.
-
 Module fold. (* List.fold *)
 
 (* [fold.right f z] replaces every [Cons] by [f] and the final [Nil] by [z],
@@ -235,15 +230,14 @@ Fixpoint left {A : \Universe} {B : \Universe} (f : B -> A -> B) (z : B) (l : \Li
 
 End fold. (* List.fold *)
 
-Module reverse. (* List.reverse *)
-
-(* Each element is put in front of an accumulator, so one pass suffices. *)
-(* List.reverse.fast *)
+(* Each element is put in front of an accumulator, so one pass of
+ * [fold.left] reverses the list, in linear time and without a stack that
+ * grows with the list.
+ *)
+(* List.reverse *)
 (* [\forall {A : \Universe}, \List[A] -> \List[A]] *)
-Definition fast := \fun {A : \Universe} (l : \List[A]) .
+Definition reverse := \fun {A : \Universe} (l : \List[A]) .
   fold.left (\fun (r : \List[A]) (a : A) . a :: r) [] l.
-
-End reverse. (* List.reverse *)
 
 (* Membership, defined by recursion into [\Prop]: [Contains a Nil] computes
  * to [\Falsum] and [Contains a (Cons b l)] to [a = b \Disjunction Contains a l], so
@@ -317,12 +311,12 @@ Definition tail := \fun {A : \Universe} (l : \List[A]) .
 
 (* List.last *)
 (* [\forall {A : \Universe}, \List[A] -> Option A] *)
-Definition last := \fun {A : \Universe} (l : \List[A]) . head (reverse.fast l).
+Definition last := \fun {A : \Universe} (l : \List[A]) . head (reverse l).
 
 (* List.initial *)
 (* [\forall {A : \Universe}, \List[A] -> Option \List[A]] *)
 Definition initial := \fun {A : \Universe} (l : \List[A]) .
-  reverse.fast \map (tail (reverse.fast l)).
+  reverse \map (tail (reverse l)).
 
 (* [head] and [tail] in one answer: [None] on the empty list, else the
  * first element paired with the rest.
@@ -463,19 +457,19 @@ Fixpoint partition {A : \Universe} (p : A -> \Bool) (l : \List[A])
       end
   end.
 
-(* Indexing from [Nat0.Fast.Zero]: [nth l i] is the element [i] places from
+(* Indexing from [Nat0.Fast.Zero]: [nth i l] is the element [i] places from
  * the front, [None] past the end. Recursion is on the list; each step down it
  * takes one from the index, a borrow that stops at its lowest 1 bit.
  *)
 (* List.nth *)
-(* [\forall {A : \Universe}, \List[A] -> \Nat0.Fast -> Option A] *)
-Fixpoint nth {A : \Universe} (l : \List[A]) (i : \Nat0.Fast) : Option A :=
+(* [\forall {A : \Universe}, \Nat0.Fast -> \List[A] -> Option A] *)
+Fixpoint nth {A : \Universe} (i : \Nat0.Fast) (l : \List[A]) {struct l} : Option A :=
   match l with
   | []      => None
   | a :: l' =>
       match i with
       | Nat0.Fast.Zero       => Some a
-      | Nat0.Fast.Positive _ => nth l' (Nat0.Fast.sub.saturating i 1)
+      | Nat0.Fast.Positive _ => nth (Nat0.Fast.sub.saturating i 1) l'
       end
   end.
 
@@ -1429,7 +1423,7 @@ Module bounding. (* List.Law.bounding *)
 (* List.Law.bounding.length *)
 Theorem length
   : \forall {A : \Universe} (l : \List[A]),
-        Bounded l (Nat0.Fast.convert.into.nat0 (\cardinality l)).
+        Bounded (Nat0.Fast.convert.into.nat0 (\cardinality l)) l.
 Proof.
   intros A l.
   match &l with | | x l' by IH end per List.induction.
@@ -1448,9 +1442,10 @@ Qed.
 
 (* List.Law.bounding.extension *)
 Theorem extension
-  : \forall {A : \Universe} (l : \List[A]) (n : \Nat0), Bounded l n -> Bounded l (\increment n).
+  : \forall {A : \Universe} (n : \Nat0) (l : \List[A]), Bounded n l -> Bounded (\increment n) l.
 Proof.
-  intros A l.
+  intros A n l.
+  extro &n.
   match &l with | | x l' by IH end per List.induction.
   - intros n h.
     ipso \verum.
@@ -1464,10 +1459,11 @@ Qed.
 
 (* List.Law.bounding.filtering *)
 Theorem filtering
-  : \forall {A : \Universe} (p : A -> \Bool) (l : \List[A]) (n : \Nat0),
-      Bounded l n -> Bounded (filter p l) n.
+  : \forall {A : \Universe} (p : A -> \Bool) (n : \Nat0) (l : \List[A]),
+      Bounded n l -> Bounded n (filter p l).
 Proof.
-  intros A p l.
+  intros A p n l.
+  extro &n.
   match &l with | | x l' by IH end per List.induction.
   - intros n h.
     ipso \verum.
@@ -1480,19 +1476,20 @@ Proof.
         -- ipso (&IH Nat0.Zero &h).
         -- ipso (&IH (Nat0.Positive &q') &h).
       * match &q with | | q' end.
-        -- ipso (bounding.extension (filter &p &l') Nat0.Zero (&IH Nat0.Zero &h)).
+        -- ipso (bounding.extension Nat0.Zero (filter &p &l') (&IH Nat0.Zero &h)).
         --
           ipso
-          (bounding.extension (filter &p &l') (Nat0.Positive &q')
+          (bounding.extension (Nat0.Positive &q') (filter &p &l')
             (&IH (Nat0.Positive &q') &h)).
 Qed.
 
 (* List.Law.bounding.order *)
 Theorem order
-  : \forall {A : \Universe} (l : \List[A]) (n : \Nat0),
-      Bounded l n -> (Nat0.Fast.convert.into.nat0 (\cardinality l) <= n)%n0.
+  : \forall {A : \Universe} (n : \Nat0) (l : \List[A]),
+      Bounded n l -> (Nat0.Fast.convert.into.nat0 (\cardinality l) <= n)%n0.
 Proof.
-  intros A l.
+  intros A n l.
+  extro &n.
   match &l with | | x l' by IH end per List.induction.
   - intros n h.
     ipso (Nat0.Law.order.bottom &n).
@@ -2021,6 +2018,49 @@ End binding2. (* List.Law.binding *)
 
 Module binding := binding1 <+ binding2. (* List.Law.binding *)
 
+Module reversal1. (* List.Law.reversal *)
+
+(* List.Law.reversal.emptiness *)
+Theorem emptiness : \forall {A : \Universe}, reverse (@List.Nil A) = [].
+Proof.
+  intro A.
+  quod idem est.
+Qed.
+
+(* Reversing onto [k] puts the reversed list in front of [k]. *)
+(* List.Law.reversal.accumulation *)
+Theorem accumulation
+  : \forall {A : \Universe} (k : \List[A]) (l : \List[A]),
+      fold.left (\fun (r : \List[A]) (a : A) . a :: r) k l = reverse l ++ k.
+Proof.
+  intros A k l.
+  extro &k.
+  match &l with | | a l' by IH end per List.induction.
+  - intro k.
+    quod idem est.
+  - intro k.
+    euclid fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) &k (&a :: &l')
+      = fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) (&a :: &k) &l' per definitionem
+      = reverse &l' ++ (&a :: &k)                                          per &IH (&a :: &k)
+      = reverse &l' ++ ((&a :: []) ++ &k)                                  per definitionem
+      = (reverse &l' ++ (&a :: [])) ++ &k
+          per concatenation.associativity (reverse &l') (&a :: []) &k
+      = fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) (&a :: []) &l' ++ &k
+          per &IH (&a :: [])
+      = reverse (&a :: &l') ++ &k                                          per definitionem.
+Qed.
+
+(* The reversal of [a :: l] puts [a] after the reversal of [l]. *)
+(* List.Law.reversal.unfolding *)
+Theorem unfolding
+  : \forall {A : \Universe} (a : A) (l : \List[A]), reverse (a :: l) = reverse l ++ a :: [].
+Proof.
+  intros A a l.
+  ipso (accumulation (&a :: []) &l).
+Qed.
+
+End reversal1. (* List.Law.reversal *)
+
 Module folding. (* List.Law.folding *)
 
 Module right. (* List.Law.folding.right *)
@@ -2088,8 +2128,7 @@ Proof.
   - intro z.
     quod idem est.
   - intro z.
-    simpl.
-    unfold append in |- *.
+    leibniz (reversal1.unfolding &a &l') in |- *.
     leibniz
       (folding.right.composition.over.concatenation
         (\fun (b : &A) (c : &B) . &f c b) &z (reverse &l') (&a :: []))
@@ -2241,7 +2280,7 @@ Qed.
 
 End membership. (* List.Law.membership *)
 
-Module reversal. (* List.Law.reversal *)
+Module reversal2. (* List.Law.reversal *)
 
 Module antidistributivity. (* List.Law.reversal.antidistributivity *)
 
@@ -2255,12 +2294,20 @@ Proof.
   intros A l1 l2.
   match l1 with | | a l1' by IH end per List.induction.
   - simpl.
-    leibniz (concatenation.right.identity (reverse &l2)) in |- *.
+    leibniz
+      -> (@reversal1.emptiness &A),
+      -> (concatenation.right.identity (reverse &l2))
+      in |- *.
     quod idem est.
-  - simpl.
-    unfold append in |- *.
-    leibniz IH in |- *.
-    leibniz (concatenation.associativity (reverse &l2) (reverse &l1') (&a :: [])) in |- *.
+  - lemma c : (&a :: &l1') ++ &l2 = &a :: (&l1' ++ &l2).
+    { quod idem est. }
+    leibniz
+      -> &c,
+      -> (reversal1.unfolding &a (&l1' ++ &l2)),
+      -> (reversal1.unfolding &a &l1'),
+      -> &IH,
+      -> (concatenation.associativity (reverse &l2) (reverse &l1') (&a :: []))
+      in |- *.
     quod idem est.
 Qed.
 
@@ -2274,11 +2321,12 @@ Theorem involution
 Proof.
   intros A l.
   match l with | | a l' by IH end per List.induction; try? [quod idem est].
+  leibniz
+    -> (reversal1.unfolding &a &l'),
+    -> (reversal2.antidistributivity.over.concatenation (reverse &l') (&a :: []))
+    in |- *.
   simpl.
-  unfold append in |- *.
-  leibniz (reversal.antidistributivity.over.concatenation (reverse &l') (&a :: [])) in |- *.
-  simpl.
-  leibniz IH in |- *.
+  leibniz &IH in |- *.
   quod idem est.
 Qed.
 
@@ -2295,7 +2343,8 @@ Proof.
   match l with | | b l' by IH end per List.induction.
   - simpl.
     ut supra.
-  - simpl.
+  - leibniz (reversal1.unfolding &b &l') in |- *.
+    simpl.
     intro h.
     match (membership.forward.distributivity.over.concatenation h) with | h1 | h2 end.
     + ipso (_ \disj (&IH &h1)).
@@ -2321,7 +2370,8 @@ Proof.
   match l with | | b l' by IH end per List.induction.
   - simpl.
     ut supra.
-  - simpl.
+  - leibniz (reversal1.unfolding &b &l') in |- *.
+    simpl.
     intro h.
     lemma facto : &a \in reverse &l' \Disjunction &a \in (&b :: []).
     {
@@ -2350,8 +2400,8 @@ Theorem membership
 Proof.
   intros A a l.
   divide et impera.
-  - ipso (@reversal.forward.preservation.membership  A a l).
-  - ipso (@reversal.backward.preservation.membership A a l).
+  - ipso (@reversal2.forward.preservation.membership  A a l).
+  - ipso (@reversal2.backward.preservation.membership A a l).
 Qed.
 
 (* List.Law.reversal.preservation.length *)
@@ -2360,10 +2410,8 @@ Theorem length
 Proof.
   intros A l.
   match &l with | | a l' by IH end per List.induction; try? [quod idem est].
-  lemma e : reverse (&a :: &l') = reverse &l' ++ &a :: [].
-  { quod idem est. }
   leibniz
-    -> &e,
+    -> (reversal1.unfolding &a &l'),
     -> (length.additivity.over.concatenation (reverse &l') (&a :: [])),
     -> &IH
     in |- *.
@@ -2386,47 +2434,27 @@ Qed.
 
 End preservation. (* List.Law.reversal.preservation *)
 
-Module fast. (* List.Law.reversal.fast *)
+End reversal2. (* List.Law.reversal *)
 
-(* List.Law.reversal.fast.specification *)
-Theorem specification
-  : \forall {A : \Universe} (l : \List[A]), reverse.fast l = reverse l.
-Proof.
-  intros A l.
-  unfold reverse.fast in |- *.
-  leibniz (folding.left.reversal (\fun (r : \List[&A]) (a : &A) . a :: r) [] &l) in |- *.
-  simpl.
-  (* The folded function is [Cons] behind a [fun], and the stated type equates the two. *)
-  let proof c
-    : fold.right (\fun (a : &A) (r : \List[&A]) . a :: r) [] (reverse &l)
-                  = reverse &l ++ []
-    := symm (concatenation.catamorphism (reverse &l) []).
-  leibniz &c in |- *.
-  leibniz (concatenation.right.identity (reverse &l)) in |- *.
-  quod idem est.
-Qed.
-
-End fast. (* List.Law.reversal.fast *)
-
-End reversal. (* List.Law.reversal *)
+Module reversal := reversal1 <+ reversal2. (* List.Law.reversal *)
 
 Module appending. (* List.Law.appending *)
 
 (* List.Law.appending.specification *)
 Theorem specification
-  : \forall {A : \Universe} (l : \List[A]) (a : A), append l a = l ++ (a :: []).
+  : \forall {A : \Universe} (a : A) (l : \List[A]), append a l = l ++ (a :: []).
 Proof.
-  intros A l a.
+  intros A a l.
   quod idem est.
 Qed.
 
 (* List.Law.appending.length *)
 Theorem length
-  : \forall {A : \Universe} (l : \List[A]) (a : A),
-        \cardinality (append l a) = (\increment \cardinality l).
+  : \forall {A : \Universe} (a : A) (l : \List[A]),
+        \cardinality (append a l) = (\increment \cardinality l).
 Proof.
-  intros A l a.
-  leibniz (appending.specification l a) in |- *.
+  intros A a l.
+  leibniz (appending.specification a l) in |- *.
   leibniz (length.additivity.over.concatenation l (a :: [])) in |- *.
   unfold (\cardinality _), List_sized in |- *.
   simpl.
@@ -2439,11 +2467,11 @@ Qed.
 
 (* List.Law.appending.membership *)
 Theorem membership
-  : \forall {A : \Universe} (l : \List[A]) (a : A) (b : A),
-      b \in append l a \Biconditional b = a \Disjunction b \in l.
+  : \forall {A : \Universe} (a : A) (l : \List[A]) (b : A),
+      b \in append a l \Biconditional b = a \Disjunction b \in l.
 Proof.
-  intros A l a b.
-  leibniz (appending.specification l a) in |- *.
+  intros A a l b.
+  leibniz (appending.specification a l) in |- *.
   divide et impera.
   - intro h.
     match (membership.forward.distributivity.over.concatenation h) with | h1 | h2 end.
@@ -2468,10 +2496,10 @@ Qed.
 
 (* List.Law.appending.reversal *)
 Theorem reversal
-  : \forall {A : \Universe} (l : \List[A]) (a : A), reverse (append l a) = a :: reverse l.
+  : \forall {A : \Universe} (a : A) (l : \List[A]), reverse (append a l) = a :: reverse l.
 Proof.
-  intros A l a.
-  leibniz (appending.specification l a) in |- *.
+  intros A a l.
+  leibniz (appending.specification a l) in |- *.
   leibniz (reversal.antidistributivity.over.concatenation l (a :: [])) in |- *.
   quod idem est.
 Qed.
@@ -3125,18 +3153,19 @@ Module forward. (* List.Law.last.forward *)
 (* List.Law.last.forward.specification *)
 Lemma specification
   : \forall {A : \Universe} {a : A} {l : \List[A]},
-      last l = Some a -> \forsome (l' : \List[A]), l = append l' a.
+      last l = Some a -> \forsome (l' : \List[A]), l = append a l'.
 Proof.
   intros A a l.
   unfold last in |- *.
-  leibniz (reversal.fast.specification &l) in |- *.
   intro h.
   match (head.forward.specification h) with | r e end.
   exists (reverse r).
   congru reverse, e |- e'.
-  leibniz (reversal.involution &l) in e'.
-  simpl e'.
-  ipso e'.
+  leibniz
+    -> (reversal.involution &l),
+    -> (reversal.unfolding &a &r)
+    in &e'.
+  ipso &e'.
 Qed.
 
 End forward. (* List.Law.last.forward *)
@@ -3146,16 +3175,15 @@ Module backward. (* List.Law.last.backward *)
 (* List.Law.last.backward.specification *)
 Lemma specification
   : \forall {A : \Universe} {a : A} {l : \List[A]},
-      (\forsome (l' : \List[A]), l = append l' a) -> last l = Some a.
+      (\forsome (l' : \List[A]), l = append a l') -> last l = Some a.
 Proof.
   intros A a l.
   intro h.
   match h with | l' e end.
   unfold last in |- *.
-  euclid head (reverse.fast &l)
-    = head (reverse &l)              per reversal.fast.specification &l
-    = head (reverse (append &l' &a)) per e
-    = head (&a :: reverse &l')       per appending.reversal &l' &a
+  euclid head (reverse &l)
+    = head (reverse (append &a &l')) per e
+    = head (&a :: reverse &l')       per appending.reversal &a &l'
     = Some &a                        per definitionem.
 Qed.
 
@@ -3164,7 +3192,7 @@ End backward. (* List.Law.last.backward *)
 (* List.Law.last.specification *)
 Theorem specification
   : \forall {A : \Universe} (a : A) (l : \List[A]),
-      last l = Some a \Biconditional (\forsome (l' : \List[A]), l = append l' a).
+      last l = Some a \Biconditional (\forsome (l' : \List[A]), l = append a l').
 Proof.
   intros A a l.
   divide et impera.
@@ -3178,7 +3206,6 @@ Theorem reversal
 Proof.
   intros A l.
   unfold last in |- *.
-  leibniz (reversal.fast.specification &l) in |- *.
   quod idem est.
 Qed.
 
@@ -3188,15 +3215,11 @@ Theorem invariance
   : \forall {A : \Universe} (a : A) (b : A) (l : \List[A]), last (a :: b :: l) = last (b :: l).
 Proof.
   intros A a b l.
-  lemma long : reverse (&a :: &b :: &l) = (reverse &l ++ &b :: []) ++ &a :: [].
-  { quod idem est. }
-  lemma short : reverse (&b :: &l) = reverse &l ++ &b :: [].
-  { quod idem est. }
   leibniz
     -> (last.reversal (&a :: &b :: &l)),
     -> (last.reversal (&b :: &l)),
-    -> &long,
-    -> &short
+    -> (reversal.unfolding &a (&b :: &l)),
+    -> (reversal.unfolding &b &l)
     in |- *.
   match (reverse &l) with | | z t end; quod idem est.
 Qed.
@@ -3210,25 +3233,25 @@ Module forward. (* List.Law.initial.forward *)
 (* List.Law.initial.forward.specification *)
 Lemma specification
   : \forall {A : \Universe} {l : \List[A]} {l' : \List[A]},
-      initial l = Some l' -> \forsome (a : A), l = append l' a.
+      initial l = Some l' -> \forsome (a : A), l = append a l'.
 Proof.
   intros A l l'.
   unfold initial in |- *.
-  leibniz (reversal.fast.specification &l) in |- *.
   unfold (_ \map _) in |- *.
   match (reverse l) with | | b r end |- er.
   - simpl.
     quod est absurdum.
   - simpl.
     intro h.
-    leibniz (reversal.fast.specification &r) in &h.
     let proof e' := Option.Law.some.injectivity h.
     exists b.
     congru reverse, er |- er'.
-    leibniz (reversal.involution &l) in er'.
-    simpl er'.
-    leibniz e' in er'.
-    ipso er'.
+    leibniz
+      -> (reversal.involution &l),
+      -> (reversal.unfolding &b &r),
+      -> &e'
+      in &er'.
+    ipso &er'.
 Qed.
 
 End forward. (* List.Law.initial.forward *)
@@ -3238,18 +3261,16 @@ Module backward. (* List.Law.initial.backward *)
 (* List.Law.initial.backward.specification *)
 Lemma specification
   : \forall {A : \Universe} {l : \List[A]} {l' : \List[A]},
-      (\forsome (a : A), l = append l' a) -> initial l = Some l'.
+      (\forsome (a : A), l = append a l') -> initial l = Some l'.
 Proof.
   intros A l l'.
   intro h.
   match h with | a e end.
   unfold initial in |- *.
-  leibniz (reversal.fast.specification &l) in |- *.
   leibniz e in |- *.
-  leibniz (appending.reversal &l' &a) in |- *.
+  leibniz (appending.reversal &a &l') in |- *.
   unfold (_ \map _) in |- *.
   simpl.
-  leibniz (reversal.fast.specification (reverse &l')) in |- *.
   leibniz (reversal.involution &l') in |- *.
   quod idem est.
 Qed.
@@ -3259,7 +3280,7 @@ End backward. (* List.Law.initial.backward *)
 (* List.Law.initial.specification *)
 Theorem specification
   : \forall {A : \Universe} (l : \List[A]) (l' : \List[A]),
-      initial l = Some l' \Biconditional (\forsome (a : A), l = append l' a).
+      initial l = Some l' \Biconditional (\forsome (a : A), l = append a l').
 Proof.
   intros A l l'.
   divide et impera.
@@ -3706,10 +3727,11 @@ Module forward. (* List.Law.indexing.forward *)
 
 (* List.Law.indexing.forward.specification *)
 Lemma specification
-  : \forall {A : \Universe} {l : \List[A]} {i : \Nat0.Fast},
-      (\forsome (a : A), nth l i = Some a) -> i < \cardinality l.
+  : \forall {A : \Universe} {i : \Nat0.Fast} {l : \List[A]},
+      (\forsome (a : A), nth i l = Some a) -> i < \cardinality l.
 Proof.
-  intros A l.
+  intros A i l.
+  extro &i.
   unfold (\cardinality _), List_sized in |- *.
   match l with | | b l' by IH end per List.induction.
   - intros i h.
@@ -3746,10 +3768,11 @@ Module backward. (* List.Law.indexing.backward *)
 
 (* List.Law.indexing.backward.specification *)
 Lemma specification
-  : \forall {A : \Universe} {l : \List[A]} {i : \Nat0.Fast},
-      i < \cardinality l -> \forsome (a : A), nth l i = Some a.
+  : \forall {A : \Universe} {i : \Nat0.Fast} {l : \List[A]},
+      i < \cardinality l -> \forsome (a : A), nth i l = Some a.
 Proof.
-  intros A l.
+  intros A i l.
+  extro &i.
   unfold (\cardinality _), List_sized in |- *.
   match l with | | b l' by IH end per List.induction.
   - intros i h.
@@ -3777,22 +3800,22 @@ End backward. (* List.Law.indexing.backward *)
 
 (* List.Law.indexing.specification *)
 Theorem specification
-  : \forall {A : \Universe} (l : \List[A]) (i : \Nat0.Fast),
-      (\forsome (a : A), nth l i = Some a) \Biconditional i < \cardinality l.
+  : \forall {A : \Universe} (i : \Nat0.Fast) (l : \List[A]),
+      (\forsome (a : A), nth i l = Some a) \Biconditional i < \cardinality l.
 Proof.
-  intros A l i.
+  intros A i l.
   divide et impera.
-  - ipso (@indexing.forward.specification  A l i).
-  - ipso (@indexing.backward.specification A l i).
+  - ipso (@indexing.forward.specification  A i l).
+  - ipso (@indexing.backward.specification A i l).
 Qed.
 
 (* One step past the head is one step of the index. *)
 (* List.Law.indexing.increment *)
 Lemma increment
-  : \forall {A : \Universe} (a : A) (l : \List[A]) (i : \Nat0.Fast),
-        nth (a :: l) (\increment i) = nth l i.
+  : \forall {A : \Universe} (a : A) (i : \Nat0.Fast) (l : \List[A]),
+        nth (\increment i) (a :: l) = nth i l.
 Proof.
-  intros A a l i.
+  intros A a i l.
   lemma back : Nat0.Fast.sub.saturating (\increment &i) 1 = &i.
   {
     mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
@@ -3818,10 +3841,11 @@ Module left. (* List.Law.indexing.left *)
 (* An index below the length of [l1] reads [l1], whatever follows it. *)
 (* List.Law.indexing.left.invariance *)
 Theorem invariance
-  : \forall {A : \Universe} (l1 : \List[A]) (l2 : \List[A]) (i : \Nat0.Fast),
-      i < \cardinality l1 -> nth (l1 ++ l2) i = nth l1 i.
+  : \forall {A : \Universe} (i : \Nat0.Fast) (l1 : \List[A]) (l2 : \List[A]),
+      i < \cardinality l1 -> nth i (l1 ++ l2) = nth i l1.
 Proof.
-  intros A l1 l2.
+  intros A i l1 l2.
+  extro &i.
   unfold (\cardinality _), List_sized in |- *.
   match l1 with | | b l' by IH end per List.induction.
   - intros i h.
@@ -3849,10 +3873,10 @@ Module right. (* List.Law.indexing.right *)
 (* An index past [l1] reads [l2], moved down by the length of [l1]. *)
 (* List.Law.indexing.right.translation *)
 Theorem translation
-  : \forall {A : \Universe} (l1 : \List[A]) (l2 : \List[A]) (i : \Nat0.Fast),
-      nth (l1 ++ l2) (\cardinality l1 \add i) = nth l2 i.
+  : \forall {A : \Universe} (i : \Nat0.Fast) (l1 : \List[A]) (l2 : \List[A]),
+      nth (\cardinality l1 \add i) (l1 ++ l2) = nth i l2.
 Proof.
-  intros A l1 l2 i.
+  intros A i l1 l2.
   unfold (\cardinality _), List_sized in |- *.
   match l1 with | | a l' by IH end per List.induction; try? [quod idem est].
   lemma shift : (\increment length &l') \add &i = (\increment (length &l' \add &i)).
@@ -3866,11 +3890,11 @@ Proof.
         (Nat0.Positive Nat.One) &x &y
       = (\increment (&x \add &y))          per Nat0.Law.incrementation.specification (&x \add &y).
   }
-  lemma facto : nth (&a :: (&l' ++ &l2)) ((\increment length &l') \add &i) = nth &l2 &i.
+  lemma facto : nth ((\increment length &l') \add &i) (&a :: (&l' ++ &l2)) = nth &i &l2.
   {
     leibniz
       -> &shift,
-      -> (indexing.increment a (l' ++ l2) (length l' \add i))
+      -> (indexing.increment a (length l' \add i) (l' ++ l2))
       in |- *.
     ipso &IH.
   }

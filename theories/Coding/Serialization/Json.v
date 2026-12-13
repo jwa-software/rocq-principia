@@ -294,7 +294,7 @@ Definition child := \fun (s : Selector) (j : Json) .
   | Selector.Name name   => member name j
   | Selector.Index index =>
       match j with
-      | Json.Array l => List.nth l index
+      | Json.Array l => List.nth index l
       | _            => None
       end
   end.
@@ -1682,10 +1682,10 @@ Qed.
 (* Json.Law.member.retrieval *)
 Theorem retrieval
   : \forall (name : Utf8.String) (l : \List[Utf8.String \Product Json]) (v : Json),
-      member name (Json.Object (List.append l (name \product v))) = Some v.
+      member name (Json.Object (List.append (name \product v) l)) = Some v.
 Proof.
   intros name l v.
-  leibniz (member.projection &name (List.append &l (&name \product &v))) in |- *.
+  leibniz (member.projection &name (List.append (&name \product &v) &l)) in |- *.
   ipso (Map.Avl.Law.conversion.list.retrieval &l &name &v).
 Qed.
 
@@ -1694,11 +1694,11 @@ Theorem independence
   : \forall (name : Utf8.String) (l : \List[Utf8.String \Product Json])
       (p : Utf8.String \Product Json),
       \neg (name = \pi_1 p) ->
-      member name (Json.Object (List.append l p)) = member name (Json.Object l).
+      member name (Json.Object (List.append p l)) = member name (Json.Object l).
 Proof.
   intros name l p ne.
   leibniz
-    -> (member.projection &name (List.append &l &p)),
+    -> (member.projection &name (List.append &p &l)),
     -> (member.projection &name &l)
     in |- *.
   ipso (Map.Avl.Law.conversion.list.independence &l &p &name &ne).
@@ -1759,11 +1759,11 @@ Qed.
 (* Json.Law.selection.index *)
 Theorem index
   : \forall (i : \Nat0.Fast) (l : \List[Json]),
-      select (Selector.Index i :: []) (Json.Array l) = List.nth l i.
+      select (Selector.Index i :: []) (Json.Array l) = List.nth i l.
 Proof.
   intros i l.
   unfold select, child in |- *.
-  match (List.nth &l &i) with | | k end; quod idem est.
+  match (List.nth &i &l) with | | k end; quod idem est.
 Qed.
 
 End selection. (* Json.Law.selection *)

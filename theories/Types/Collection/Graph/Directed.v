@@ -1318,11 +1318,7 @@ Proof.
       ipso \verum.
     + intro h.
       ipso \verum.
-  - lemma e : List.reverse (&x :: &l')%list = (List.reverse &l' ++ &x :: [])%list.
-    {
-      ipso (List.Law.appending.specification (List.reverse &l') &x).
-    }
-    leibniz &e in |- *.
+  - leibniz (List.Law.reversal.unfolding &x &l') in |- *.
     let proof b := walking.extension &g (List.reverse &l') &x.
     leibniz (walking.head &l') in &b.
     match &l' with | | y l'' end.

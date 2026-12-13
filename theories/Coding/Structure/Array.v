@@ -44,8 +44,8 @@ Module convert := List.Fixed.convert. (* Array.convert *)
  * place [i] is counted down by one at each element passed.
  *)
 (* Array.set *)
-(* [\forall {n : \Nat0} {A : \Universe}, Array n A -> \Nat0.Fast -> A -> Array n A] *)
-Fixpoint set {n : \Nat0} {A : \Universe} (x : Array n A) (i : \Nat0.Fast) (b : A) {struct x}
+(* [\forall {n : \Nat0} {A : \Universe}, \Nat0.Fast -> A -> Array n A -> Array n A] *)
+Fixpoint set {n : \Nat0} {A : \Universe} (i : \Nat0.Fast) (b : A) (x : Array n A) {struct x}
   : Array n A :=
   match x with
   | List.Fixed.Nil e       => List.Fixed.Nil e
@@ -53,7 +53,7 @@ Fixpoint set {n : \Nat0} {A : \Universe} (x : Array n A) (i : \Nat0.Fast) (b : A
       match i with
       | Nat0.Fast.Zero       => List.Fixed.Cons c b x'
       | Nat0.Fast.Positive _ =>
-          List.Fixed.Cons c a (set x' (Nat0.Fast.sub.saturating i 1%nat0_fast) b)
+          List.Fixed.Cons c a (set (Nat0.Fast.sub.saturating i 1%nat0_fast) b x')
       end
   end.
 
@@ -71,10 +71,12 @@ Module setting. (* Array.Law.setting *)
 
 (* Array.Law.setting.retrieval *)
 Theorem retrieval
-  : \forall {n : \Nat0} {A : \Universe} (x : Array n A) (i : \Nat0.Fast) (b : A),
-      get (set x i b) i = (\fun (_ : A) . b) \map (get x i).
+  : \forall {n : \Nat0} {A : \Universe} (i : \Nat0.Fast) (b : A) (x : Array n A),
+      get i (set i b x) = (\fun (_ : A) . b) \map (get i x).
 Proof.
-  intros n A x.
+  intros n A i b x.
+  extro &b.
+  extro &i.
   unfold get in |- *.
   match &x with | m B e | m B c a (x' by IH) end per List.Fixed.induction.
   - intros i b.
@@ -91,10 +93,13 @@ Qed.
  *)
 (* Array.Law.setting.independence *)
 Theorem independence
-  : \forall {n : \Nat0} {A : \Universe} (x : Array n A) (i : \Nat0.Fast) (j : \Nat0.Fast) (b : A),
-      \neg (i = j) -> get (set x i b) j = get x j.
+  : \forall {n : \Nat0} {A : \Universe} (i : \Nat0.Fast) (j : \Nat0.Fast) (b : A) (x : Array n A),
+      \neg (i = j) -> get j (set i b x) = get j x.
 Proof.
-  intros n A x.
+  intros n A i j b x.
+  extro &b.
+  extro &j.
+  extro &i.
   unfold get in |- *.
   lemma step
     : \forall (q : \Nat.Fast),

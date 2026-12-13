@@ -2329,12 +2329,12 @@ Qed.
 Theorem appending
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (l : \List[K \Product V]) (p : K \Product V),
-      convert.from.list (List.append l p) = insert p (convert.from.list l).
+      convert.from.list (List.append p l) = insert p (convert.from.list l).
 Proof.
   intros K R D V l p.
   unfold convert.from.list in |- *.
   leibniz
-    -> (List.Law.appending.specification &l &p),
+    -> (List.Law.appending.specification &p &l),
     -> (List.Law.folding.left.composition.over.concatenation
       (\fun (m : T &K &V) (q : &K \Product &V) . insert q m)
       (\empty) &l (&p :: [])%list)
@@ -2346,7 +2346,7 @@ Qed.
 Theorem retrieval
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (l : \List[K \Product V]) (k : K) (v : V),
-      find k (convert.from.list (List.append l (k \product v))) = Some v.
+      find k (convert.from.list (List.append (k \product v) l)) = Some v.
 Proof.
   intros K R D V l k v.
   leibniz (appending &l (&k \product &v)) in |- *.
@@ -2358,7 +2358,7 @@ Theorem independence
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (l : \List[K \Product V]) (p : K \Product V) (j : K),
       \neg (R j (\pi_1 p)) ->
-      find j (convert.from.list (List.append l p)) = find j (convert.from.list l).
+      find j (convert.from.list (List.append p l)) = find j (convert.from.list l).
 Proof.
   intros K R D V l p j ne.
   leibniz (appending &l &p) in |- *.

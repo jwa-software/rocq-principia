@@ -3576,7 +3576,7 @@ Lemma pushed
       List.fold.left
         (\fun (s : \List[Option (\List[K \Product V])]) (q : K \Product V) .
           Map.Ordered.list.push (q :: []) s)
-        [] (List.append l p)
+        [] (List.append p l)
       = Map.Ordered.list.push (p :: [])
           (List.fold.left
             (\fun (s : \List[Option (\List[K \Product V])]) (q : K \Product V) .
@@ -3585,7 +3585,7 @@ Lemma pushed
 Proof.
   intros K E R O V l p.
   leibniz
-    -> (List.Law.appending.specification &l &p),
+    -> (List.Law.appending.specification &p &l),
     -> (List.Law.folding.left.composition.over.concatenation
       (\fun (s : \List[Option (\List[&K \Product &V])]) (q : &K \Product &V) .
         Map.Ordered.list.push (q :: []) s)
@@ -3619,17 +3619,17 @@ Theorem appending
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (l : \List[K \Product V]) (p : K \Product V),
-      convert.from.list (List.append l p) = insert p (convert.from.list l).
+      convert.from.list (List.append p l) = insert p (convert.from.list l).
 Proof.
   intros K E R O V EV RV OV l p.
   match &p with | introduction j v end.
   lemma same
     : \forall (k : &K),
-        find k (convert.from.list (List.append &l (&j \product &v)))
+        find k (convert.from.list (List.append (&j \product &v) &l))
         = find k (insert (&j \product &v) (convert.from.list &l)).
   {
     intro k.
-    leibniz (stacked &k (List.append &l (&j \product &v))) in |- *.
+    leibniz (stacked &k (List.append (&j \product &v) &l)) in |- *.
     leibniz (pushed &l (&j \product &v)) in |- *.
     leibniz
       (Law1.list.stacking.retrieval &k ((&j \product &v) :: [])
@@ -3687,7 +3687,7 @@ Theorem retrieval
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (l : \List[K \Product V]) (k : K) (v : V),
-      find k (convert.from.list (List.append l (k \product v))) = Some v.
+      find k (convert.from.list (List.append (k \product v) l)) = Some v.
 Proof.
   intros K E R O V EV RV OV l k v.
   leibniz (appending &l (&k \product &v)) in |- *.
@@ -3700,7 +3700,7 @@ Theorem independence
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (l : \List[K \Product V]) (p : K \Product V) (j : K),
       \neg (j = \pi_1 p)
-        -> find j (convert.from.list (List.append l p)) = find j (convert.from.list l).
+        -> find j (convert.from.list (List.append p l)) = find j (convert.from.list l).
 Proof.
   intros K E R O V EV RV OV l p j n.
   leibniz (appending &l &p) in |- *.
