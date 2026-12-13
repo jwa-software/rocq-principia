@@ -665,7 +665,7 @@ Proof.
       | introduction _ z
       end.
       ipso (symm &z).
-    + simpl.
+    + leibniz (Map.Ordered.Law.list.merging.case.recurrence (\add) &p &q &l1' &l2') in |- *.
       match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end.
       * leibniz (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : &A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q)) &p &l1') in |- *.
         ipso

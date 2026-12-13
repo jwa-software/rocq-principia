@@ -788,27 +788,25 @@ Module composition. (* Interval.Allen.composition *)
  *   Ordered R -> Extended A -> \List[Extended A] -> \Nat0]
  *)
 #[local]
-Fixpoint rank {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-  (x : Extended A)
-  (ps : \List[Extended A]) : \Nat0 :=
-  match ps with
-  | []       => 0%n0
-  | p :: ps' =>
+Definition rank
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Extended A)
+      (ps : \List[Extended A]) .
+  List.fold.right
+    (\fun (p : Extended A) (n : \Nat0) .
       match (p <=> x) with
-      | Comparison.Less => (\increment rank x ps')
-      | _               => rank x ps'
-      end
-  end.
+      | Comparison.Less => (\increment n)
+      | _               => n
+      end)
+    0%n0 ps.
 
 (* The ranks a point can take among the elements of [l]: from zero to their number. *)
 (* Interval.Allen.composition.ranks *)
 (* [\forall {B : \Universe}, \List[B] -> \List[\Nat0]] *)
 #[local]
-Fixpoint ranks {B : \Universe} (l : \List[B]) : \List[\Nat0] :=
-  match l with
-  | []      => 0%n0 :: []
-  | _ :: l' => 0%n0 :: ((\fun (n : \Nat0) . (\increment n)) \map (ranks l'))
-  end.
+Definition ranks := \fun {B : \Universe} (l : \List[B]) .
+  List.fold.right
+    (\fun (_ : B) (r : \List[\Nat0]) . 0%n0 :: ((\fun (n : \Nat0) . (\increment n)) \map r))
+    (0%n0 :: []) l.
 
 (* The six ends of three intervals. *)
 (* Interval.Allen.composition.ends *)
@@ -849,16 +847,6 @@ Definition spans := \fun (l : \List[\Nat0]) .
     \bind (\fun (m : \Nat0) .
       (composition.span m) \map (List.filter (\fun (n : \Nat0) . (m \precedes n)) l)).
 
-(* Whether [p] holds at every element of [l]. *)
-(* Interval.Allen.composition.every *)
-(* [\forall {B : \Universe}, (B -> \Bool) -> \List[B] -> \Bool] *)
-#[local]
-Fixpoint every {B : \Universe} (p : B -> \Bool) (l : \List[B]) : \Bool :=
-  match l with
-  | []      => true
-  | b :: l' => (p b \and every p l')
-  end.
-
 (* Whether every three intervals [i], [j] and [k] of [spans l] have the relation of [i] to [k]
  * in [compose] of the relation of [i] to [j] and the relation of [j] to [k].
  *)
@@ -866,11 +854,11 @@ Fixpoint every {B : \Universe} (p : B -> \Bool) (l : \List[B]) : \Bool :=
 (* [\List[\Nat0] -> \Bool] *)
 #[local]
 Definition check := \fun (l : \List[\Nat0]) .
-  composition.every
+  List.test.all
     (\fun (i : Interval \Nat0) .
-      composition.every
+      List.test.all
         (\fun (j : Interval \Nat0) .
-          composition.every
+          List.test.all
             (\fun (k : Interval \Nat0) .
               Menge.Ordered.test.member (relate i k) (compose (relate i j) (relate j k)))
             (composition.spans l))
@@ -883,16 +871,6 @@ Definition check := \fun (l : \List[\Nat0]) .
 #[local]
 Definition places := 0%n0 :: 1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [].
 
-(* Whether [p] holds at some element of [l]. *)
-(* Interval.Allen.composition.any *)
-(* [\forall {B : \Universe}, (B -> \Bool) -> \List[B] -> \Bool] *)
-#[local]
-Fixpoint any {B : \Universe} (p : B -> \Bool) (l : \List[B]) : \Bool :=
-  match l with
-  | []      => false
-  | b :: l' => (p b \or any p l')
-  end.
-
 (* Whether some three intervals [i], [j] and [k] of [spans l] have [i] in relation [r] to [j],
  * [j] in relation [s] to [k] and [i] in relation [t] to [k].
  *)
@@ -900,12 +878,12 @@ Fixpoint any {B : \Universe} (p : B -> \Bool) (l : \List[B]) : \Bool :=
 (* [\List[\Nat0] -> Allen -> Allen -> Allen -> \Bool] *)
 #[local]
 Definition realizable := \fun (l : \List[\Nat0]) (r : Allen) (s : Allen) (t : Allen) .
-  composition.any
+  List.test.any
     (\fun (i : Interval \Nat0) .
-      composition.any
+      List.test.any
         (\fun (j : Interval \Nat0) .
           (((relate i j) == r)
-            \and composition.any
+            \and List.test.any
               (\fun (k : Interval \Nat0) .
                 ((relate j k) == s) \and ((relate i k) == t))
               (composition.spans l)))
@@ -917,7 +895,7 @@ Definition realizable := \fun (l : \List[\Nat0]) (r : Allen) (s : Allen) (t : Al
 (* [Allen -> Allen -> \Bool] *)
 #[local]
 Definition complete := \fun (r : Allen) (s : Allen) .
-  composition.every (composition.realizable composition.places r s)
+  List.test.all (composition.realizable composition.places r s)
     (Menge.Ordered.convert.into.list (compose r s)).
 
 (* The point at place [n] among [q0] to [q5], counted from zero, and [q5] past five. *)
@@ -1291,6 +1269,32 @@ Proof.
   - ipso (Nat0.Law.order.strict.transitivity &l &s).
 Qed.
 
+(* Interval.Allen.Law.composition.rank_recurrence *)
+#[local]
+Lemma rank_recurrence
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : Extended A) (p : Extended A) (ps : \List[Extended A]),
+      composition.rank x (p :: ps)
+      = match (p <=> x) with
+        | Comparison.Less => (\increment composition.rank x ps)
+        | _               => composition.rank x ps
+        end.
+Proof.
+  intros A E R O x p ps.
+  ipso (List.Law.folding.right.case.recurrence _ _ &p &ps).
+Qed.
+
+(* Interval.Allen.Law.composition.ranks_recurrence *)
+#[local]
+Lemma ranks_recurrence
+  : \forall {B : \Universe} (q : B) (l : \List[B]),
+      composition.ranks (q :: l)
+      = 0%n0 :: ((\fun (n : \Nat0) . (\increment n)) \map (composition.ranks l)).
+Proof.
+  intros B q l.
+  ipso (List.Law.folding.right.case.recurrence _ _ &q &l).
+Qed.
+
 (* Interval.Allen.Law.composition.rank_monotonicity *)
 #[local]
 Lemma rank_monotonicity
@@ -1303,7 +1307,10 @@ Proof.
   match &ps with | Nil | Cons p (ps' by IH) end per List.induction.
   - unfold composition.rank in |- *.
     disj (refl 0%n0).
-  - unfold composition.rank in |- *.
+  - leibniz
+      -> (rank_recurrence &x &p &ps'),
+      -> (rank_recurrence &y &p &ps')
+      in |- *.
     match (&p <=> &x) with | Less | Equal | Greater end |- c.
     + let proof py
         : (&p <=> &y) = Comparison.Less
@@ -1333,7 +1340,10 @@ Proof.
   - quod est absurdum.
   - intro m.
     unfold List.Contains in &m.
-    unfold composition.rank in |- *.
+    leibniz
+      -> (rank_recurrence &x &p &ps'),
+      -> (rank_recurrence &y &p &ps')
+      in |- *.
     match &m with | e | m' end.
     + leibniz (symm &e) in |- *.
       leibniz
@@ -1396,6 +1406,8 @@ Proof.
     + ipso (&e \disj _).
     + ex &f quodlibet.
   - intros n h.
+    leibniz (ranks_recurrence &q' &l') in &h.
+    leibniz (ranks_recurrence &q (&q' :: &l')) in |- *.
     let proof h'
       : &n = 0%n0
         \Disjunction List.Contains &n
@@ -1410,9 +1422,12 @@ Proof.
       match &w with | m  d end.
       match &d with | dm e end.
       leibniz &e in |- *.
+      let proof k := IH &m &dm.
+      leibniz (ranks_recurrence &q &l') in &k.
+      leibniz (symm (ranks_recurrence &q' &l')) in &k.
       let proof facto
         := List.Law.mapping.preservation.membership
-          (\fun (m : \Nat0) . (\increment m)) &m (composition.ranks (&q' :: &l')) (IH &m &dm).
+          (\fun (m : \Nat0) . (\increment m)) &m (composition.ranks (&q' :: &l')) &k.
       ipso (_ \disj facto).
 Qed.
 
@@ -1426,9 +1441,10 @@ Proof.
   intros A E R O ps x.
   match &ps with | Nil | Cons p (ps' by IH) end per List.induction.
   - ipso ((refl 0%n0) \disj _).
-  - unfold composition.rank in |- *.
+  - leibniz (rank_recurrence &x &p &ps') in |- *.
     match (&p <=> &x) with | Less | Equal | Greater end.
-    + let proof facto
+    + leibniz (ranks_recurrence &p &ps') in |- *.
+      let proof facto
         := List.Law.mapping.preservation.membership
           (\fun (m : \Nat0) . (\increment m)) _ (composition.ranks &ps') &IH.
       ipso (_ \disj facto).
@@ -1536,19 +1552,11 @@ Qed.
 #[local]
 Lemma every_specification
   : \forall {B : \Universe} (p : B -> \Bool) (l : \List[B]) (x : B),
-      composition.every p l = true -> List.Contains x l -> p x = true.
+      List.test.all p l = true -> List.Contains x l -> p x = true.
 Proof.
-  intros B p l x.
-  match &l with | Nil | Cons b (l' by IH) end per List.induction.
-  - quod est absurdum.
-  - unfold composition.every, List.Contains in |- *.
-    match (&p &b) with | true | false end |- c.
-    + intros h m.
-      match &m with | e | m' end.
-      * leibniz &e in |- *.
-        ipso &c.
-      * ipso (IH &h &m').
-    + quod est absurdum.
+  intros B p l x h m.
+  let proof a := modus aequans (List.Law.quantification.all.reflection &p &l), &h.
+  ipso (List.Law.quantification.all.forward.specification &a &x &m).
 Qed.
 
 (* The ranks of the ends of any three intervals pass [check]. *)
@@ -1624,21 +1632,11 @@ Qed.
 #[local]
 Lemma any_specification
   : \forall {B : \Universe} (p : B -> \Bool) (l : \List[B]),
-      composition.any p l = true -> \forsome (x : B), List.Contains x l \Conjunction p x = true.
+      List.test.any p l = true -> \forsome (x : B), List.Contains x l \Conjunction p x = true.
 Proof.
-  intros B p l.
-  match &l with | Nil | Cons b (l' by IH) end per List.induction.
-  - quod est absurdum.
-  - unfold composition.any in |- *.
-    match (&p &b) with | true | false end |- c.
-    + intro h.
-      exists &b.
-      conj ((refl &b) \disj _), &c.
-    + intro h.
-      match (IH &h) with | x hx end.
-      match &hx with | m e end.
-      exists &x.
-      conj (_ \disj &m), &e.
+  intros B p l h.
+  let proof a := modus aequans (List.Law.quantification.any.reflection &p &l), &h.
+  ipso (List.Law.quantification.any.forward.specification &a).
 Qed.
 
 (* Interval.Allen.Law.composition.spans_inversion *)

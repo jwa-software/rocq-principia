@@ -47,13 +47,83 @@ Definition union := \fun (h1 : Heap) (h2 : Heap) .
 (* The cells [a], [a \add 1], ..., which hold the values of [vs] in order. *)
 (* Memory.Heap.block *)
 (* [\Integer -> \List.Plus[\Integer] -> Heap] *)
-Fixpoint block (a : \Integer) (vs : \List.Plus[\Integer]) : Heap :=
-  match vs with
-  | List.Plus.Singleton v => Map.Avl.insert (a \product v) empty
-  | List.Plus.Cons v vs'   => Map.Avl.insert (a \product v) (block (a \add 1)%z vs')
-  end.
+Definition block := \fun (a : \Integer) (vs : \List.Plus[\Integer]) .
+  List.fold.left
+    (\fun (h : Heap) (c : \Integer \Product \Integer) . Map.Avl.insert c h)
+    empty
+    ((fix go (a : \Integer) (vs : \List.Plus[\Integer]) (r : \List[\Integer \Product \Integer])
+        {struct vs} : \List[\Integer \Product \Integer] :=
+        match vs with
+        | List.Plus.Singleton v => ((a \product v) :: r)%list
+        | List.Plus.Cons v vs'  => go (a \add 1)%z vs' ((a \product v) :: r)%list
+        end)
+      a vs []%list).
 
 Module Law. (* Memory.Heap.Law *)
+
+Module block. (* Memory.Heap.Law.block *)
+
+(* The loop of [block] puts the cells of [vs] from [a], reversed, in front of [r]. *)
+#[local]
+Lemma loop
+  : \forall (vs : \List.Plus[\Integer]) (a : \Integer) (r : \List[\Integer \Product \Integer]),
+      (fix go (a : \Integer) (vs : \List.Plus[\Integer]) (r : \List[\Integer \Product \Integer])
+        {struct vs} : \List[\Integer \Product \Integer] :=
+        match vs with
+        | List.Plus.Singleton v => ((a \product v) :: r)%list
+        | List.Plus.Cons v vs'  => go (a \add 1)%z vs' ((a \product v) :: r)%list
+        end)
+        a vs r
+      = ((fix go (a : \Integer) (vs : \List.Plus[\Integer]) (r : \List[\Integer \Product \Integer])
+           {struct vs} : \List[\Integer \Product \Integer] :=
+           match vs with
+           | List.Plus.Singleton v => ((a \product v) :: r)%list
+           | List.Plus.Cons v vs'  => go (a \add 1)%z vs' ((a \product v) :: r)%list
+           end)
+           a vs []%list
+        ++ r)%list.
+Proof.
+  intro vs.
+  match &vs with | Singleton v | Cons v (vs' by IH) end per List.Plus.induction.
+  - intros a r.
+    quod idem est.
+  - intros a r.
+    leibniz
+      -> (&IH (a \add 1)%z ((&a \product &v) :: &r)%list),
+      -> (&IH (a \add 1)%z ((&a \product &v) :: [])%list)
+      in |- *.
+    ipso (symm (List.Law.concatenation.associativity _ ((&a \product &v) :: [])%list &r)).
+Qed.
+
+Module case. (* Memory.Heap.Law.block.case *)
+
+(* Memory.Heap.Law.block.case.base *)
+Theorem base
+  : \forall (a : \Integer) (v : \Integer),
+      block a (List.Plus.Singleton v) = Map.Avl.insert (a \product v) empty.
+Proof.
+  intros a v.
+  quod idem est.
+Qed.
+
+(* Memory.Heap.Law.block.case.recurrence *)
+Theorem recurrence
+  : \forall (a : \Integer) (v : \Integer) (vs : \List.Plus[\Integer]),
+      block a (List.Plus.Cons v vs) = Map.Avl.insert (a \product v) (block (a \add 1)%z vs).
+Proof.
+  intros a v vs.
+  apply \delta-reduction block to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  leibniz (block.loop &vs (a \add 1)%z ((&a \product &v) :: [])%list) in |- *.
+  ipso (List.Law.folding.left.composition.over.concatenation _ empty _ ((&a \product &v) :: [])%list).
+Qed.
+
+End case. (* Memory.Heap.Law.block.case *)
+
+End block. (* Memory.Heap.Law.block *)
 
 Module disjointness. (* Memory.Heap.Law.disjointness *)
 

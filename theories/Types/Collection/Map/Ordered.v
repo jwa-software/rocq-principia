@@ -82,36 +82,44 @@ Module list. (* Map.Ordered.list *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  * Ordered R -> \forall {V : \Universe}, K \Product V -> \List[K \Product V] -> \List[K \Product V]]
  *)
-Fixpoint insert {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-  {V : \Universe}
-  (p : K \Product V) (l : \List[K \Product V]) : \List[K \Product V] :=
-  match l with
-  | []      => p :: []
-  | q :: l' =>
-      match ((\pi_1 p) <=> (\pi_1 q)) with
-      | Comparison.Less    => p :: l
-      | Comparison.Equal   => p :: l'
-      | Comparison.Greater => q :: insert p l'
-      end
-  end.
+Definition insert
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (p : K \Product V) (l : \List[K \Product V]) .
+  (fix go (m : \List[K \Product V]) (r : \List[K \Product V]) : \List[K \Product V] :=
+    match m with
+    | []      => List.fold.left (\fun (s : \List[K \Product V]) (x : K \Product V) . x :: s) (p :: []) r
+    | q :: m' =>
+        match ((\pi_1 p) <=> (\pi_1 q)) with
+        | Comparison.Less    =>
+            List.fold.left (\fun (s : \List[K \Product V]) (x : K \Product V) . x :: s) (p :: m) r
+        | Comparison.Equal   =>
+            List.fold.left (\fun (s : \List[K \Product V]) (x : K \Product V) . x :: s) (p :: m') r
+        | Comparison.Greater => go m' (q :: r)
+        end
+    end)
+    l [].
 
 (* The pairs of [l] without the one whose key is [k]. *)
 (* Map.Ordered.list.remove *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *    Ordered R -> \forall {V : \Universe}, K -> \List[K \Product V] -> \List[K \Product V]]
  *)
-Fixpoint remove {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-  {V : \Universe}
-  (k : K) (l : \List[K \Product V]) : \List[K \Product V] :=
-  match l with
-  | []      => []
-  | q :: l' =>
-      match (k <=> (\pi_1 q)) with
-      | Comparison.Less    => l
-      | Comparison.Equal   => l'
-      | Comparison.Greater => q :: remove k l'
-      end
-  end.
+Definition remove
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (k : K) (l : \List[K \Product V]) .
+  (fix go (m : \List[K \Product V]) (r : \List[K \Product V]) : \List[K \Product V] :=
+    match m with
+    | []      => List.reverse r
+    | q :: m' =>
+        match (k <=> (\pi_1 q)) with
+        | Comparison.Less    =>
+            List.fold.left (\fun (s : \List[K \Product V]) (x : K \Product V) . x :: s) m r
+        | Comparison.Equal   =>
+            List.fold.left (\fun (s : \List[K \Product V]) (x : K \Product V) . x :: s) m' r
+        | Comparison.Greater => go m' (q :: r)
+        end
+    end)
+    l [].
 
 (* The pairs of [l] and of [m]; at a key of both, [f] merges the value in [l] with the value
  * in [m].
@@ -121,24 +129,28 @@ Fixpoint remove {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Or
  *    Ordered R -> \forall {V : \Universe},
  *    (V -> V -> V) -> \List[K \Product V] -> \List[K \Product V] -> \List[K \Product V]]
  *)
-Fixpoint merge {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-  {V : \Universe}
-  (f : V -> V -> V) (l : \List[K \Product V]) (m : \List[K \Product V]) : \List[K \Product V] :=
-  match l with
-  | []      => m
-  | p :: l' =>
-      (fix go (m : \List[K \Product V]) : \List[K \Product V] :=
-        match m with
-        | []      => l
-        | q :: m' =>
-            match ((\pi_1 p) <=> (\pi_1 q)) with
-            | Comparison.Less    => p :: merge f l' m
-            | Comparison.Equal   => ((\pi_1 p) \product (f (\pi_2 p) (\pi_2 q))) :: merge f l' m'
-            | Comparison.Greater => q :: go m'
-            end
-        end)
-        m
-  end.
+Definition merge
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (f : V -> V -> V) (l : \List[K \Product V]) (m : \List[K \Product V]) .
+  (fix go (l : \List[K \Product V]) (m : \List[K \Product V]) (r : \List[K \Product V])
+    {struct l} : \List[K \Product V] :=
+    match l with
+    | []      => List.fold.left (\fun (s : \List[K \Product V]) (x : K \Product V) . x :: s) m r
+    | p :: l' =>
+        (fix walk (k : \List[K \Product V]) (r : \List[K \Product V]) : \List[K \Product V] :=
+          match k with
+          | []      =>
+              List.fold.left (\fun (s : \List[K \Product V]) (x : K \Product V) . x :: s) l r
+          | q :: k' =>
+              match ((\pi_1 p) <=> (\pi_1 q)) with
+              | Comparison.Less    => go l' k (p :: r)
+              | Comparison.Equal   => go l' k' (((\pi_1 p) \product (f (\pi_2 p) (\pi_2 q))) :: r)
+              | Comparison.Greater => walk k' (q :: r)
+              end
+          end)
+          m r
+    end)
+    l m [].
 
 (* The pairs at the keys of both [l] and [m]; [f] merges the value in [l] with the value in
  * [m].
@@ -148,25 +160,27 @@ Fixpoint merge {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ord
  *    Ordered R -> \forall {V : \Universe},
  *    (V -> V -> V) -> \List[K \Product V] -> \List[K \Product V] -> \List[K \Product V]]
  *)
-Fixpoint intersect {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-  {V : \Universe}
-  (f : V -> V -> V) (l : \List[K \Product V]) (m : \List[K \Product V]) : \List[K \Product V] :=
-  match l with
-  | []      => []
-  | p :: l' =>
-      (fix go (m : \List[K \Product V]) : \List[K \Product V] :=
-        match m with
-        | []      => []
-        | q :: m' =>
-            match ((\pi_1 p) <=> (\pi_1 q)) with
-            | Comparison.Less    => intersect f l' m
-            | Comparison.Equal   =>
-                ((\pi_1 p) \product (f (\pi_2 p) (\pi_2 q))) :: intersect f l' m'
-            | Comparison.Greater => go m'
-            end
-        end)
-        m
-  end.
+Definition intersect
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (f : V -> V -> V) (l : \List[K \Product V]) (m : \List[K \Product V]) .
+  (fix go (l : \List[K \Product V]) (m : \List[K \Product V]) (r : \List[K \Product V])
+    {struct l} : \List[K \Product V] :=
+    match l with
+    | []      => List.reverse r
+    | p :: l' =>
+        (fix walk (k : \List[K \Product V]) (r : \List[K \Product V]) : \List[K \Product V] :=
+          match k with
+          | []      => List.reverse r
+          | q :: k' =>
+              match ((\pi_1 p) <=> (\pi_1 q)) with
+              | Comparison.Less    => go l' k r
+              | Comparison.Equal   => go l' k' (((\pi_1 p) \product (f (\pi_2 p) (\pi_2 q))) :: r)
+              | Comparison.Greater => walk k' r
+              end
+          end)
+          m r
+    end)
+    l m [].
 
 (* The run [r] pushed onto the stack of runs [s]: a full slot merges its run with [r], the
  * value in [r] standing at a key of both, and carries the result to the next slot.
@@ -177,15 +191,25 @@ Fixpoint intersect {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O :
  *    \List[K \Product V] -> \List[Option (\List[K \Product V])]
  *    -> \List[Option (\List[K \Product V])]]
  *)
-Fixpoint push {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-  {V : \Universe}
-  (r : \List[K \Product V]) (s : \List[Option (\List[K \Product V])])
-  : \List[Option (\List[K \Product V])] :=
-  match s with
-  | []             => Some r :: []
-  | None :: s'     => Some r :: s'
-  | Some q :: s'   => None :: push (merge (\right) q r) s'
-  end.
+Definition push
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (r : \List[K \Product V]) (s : \List[Option (\List[K \Product V])]) .
+  (fix go (c : \List[K \Product V]) (t : \List[Option (\List[K \Product V])])
+    (a : \List[Option (\List[K \Product V])]) : \List[Option (\List[K \Product V])] :=
+    match t with
+    | []           =>
+        List.fold.left
+          (\fun (u : \List[Option (\List[K \Product V])]) (x : Option (\List[K \Product V])) .
+            x :: u)
+          (Some c :: []) a
+    | None :: t'   =>
+        List.fold.left
+          (\fun (u : \List[Option (\List[K \Product V])]) (x : Option (\List[K \Product V])) .
+            x :: u)
+          (Some c :: t') a
+    | Some q :: t' => go (merge (\right) q c) t' (None :: a)
+    end)
+    r s [].
 
 (* The runs of [s] merged into one; at a key of two runs, the run nearer the head stands. *)
 (* Map.Ordered.list.flush *)
@@ -193,14 +217,16 @@ Fixpoint push {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Orde
  *    Ordered R -> \forall {V : \Universe},
  *    \List[Option (\List[K \Product V])] -> \List[K \Product V]]
  *)
-Fixpoint flush {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-  {V : \Universe}
-  (s : \List[Option (\List[K \Product V])]) : \List[K \Product V] :=
-  match s with
-  | []           => []
-  | None :: s'   => flush s'
-  | Some r :: s' => merge (\right) (flush s') r
-  end.
+Definition flush
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (s : \List[Option (\List[K \Product V])]) .
+  List.fold.right
+    (\fun (o : Option (\List[K \Product V])) (a : \List[K \Product V]) .
+      match o with
+      | None   => a
+      | Some r => merge (\right) a r
+      end)
+    [] s.
 
 (* The value of the pair of [l] whose key is [k]. *)
 (* Map.Ordered.list.find *)
@@ -393,6 +419,82 @@ End search. (* Map.Ordered.Law.list.search *)
 
 Module insertion. (* Map.Ordered.Law.list.insertion *)
 
+(* The loop of [list.insert] puts its accumulator, reversed, in front of what [list.insert]
+ * gives.
+ *)
+#[local]
+Lemma loop
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (p : K \Product V) (m : \List[K \Product V]) (r : \List[K \Product V]),
+      (fix go (m : \List[K \Product V]) (r : \List[K \Product V]) : \List[K \Product V] :=
+        match m with
+        | []      => List.fold.left (\fun (s : \List[K \Product V]) (x : K \Product V) . x :: s) (p :: []) r
+        | q :: m' =>
+            match ((\pi_1 p) <=> (\pi_1 q)) with
+            | Comparison.Less    =>
+                List.fold.left (\fun (s : \List[K \Product V]) (x : K \Product V) . x :: s) (p :: m) r
+            | Comparison.Equal   =>
+                List.fold.left (\fun (s : \List[K \Product V]) (x : K \Product V) . x :: s) (p :: m') r
+            | Comparison.Greater => go m' (q :: r)
+            end
+        end)
+        m r
+      = List.fold.left (\fun (s : \List[K \Product V]) (x : K \Product V) . x :: s)
+          (list.insert p m) r.
+Proof.
+  intros K E R O V p m.
+  match &m with | Nil | Cons q (m' by IH) end per List.induction.
+  - intro r.
+    quod idem est.
+  - intro r.
+    apply \delta-reduction list.insert to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end; try? [quod idem est].
+    leibniz
+      -> (&IH (&q :: &r)),
+      -> (&IH (&q :: []))
+      in |- *.
+    quod idem est.
+Qed.
+
+Module case. (* Map.Ordered.Law.list.insertion.case *)
+
+(* Map.Ordered.Law.list.insertion.case.base *)
+Theorem base
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (p : K \Product V),
+      list.insert p [] = p :: [].
+Proof.
+  intros K E R O V p.
+  quod idem est.
+Qed.
+
+(* Map.Ordered.Law.list.insertion.case.recurrence *)
+Theorem recurrence
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (p : K \Product V) (q : K \Product V) (l : \List[K \Product V]),
+      list.insert p (q :: l)
+      = match ((\pi_1 p) <=> (\pi_1 q)) with
+        | Comparison.Less    => p :: q :: l
+        | Comparison.Equal   => p :: l
+        | Comparison.Greater => q :: list.insert p l
+        end.
+Proof.
+  intros K E R O V p q l.
+  apply \delta-reduction list.insert to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end; try? [quod idem est].
+  ipso (list.insertion.loop &p &l (&q :: [])).
+Qed.
+
+End case. (* Map.Ordered.Law.list.insertion.case *)
+
 (* Map.Ordered.Law.list.insertion.retrieval *)
 Theorem retrieval
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
@@ -404,7 +506,8 @@ Proof.
   - simpl.
     leibniz (Ordered.Law.comparison.reflexivity &k) in |- *.
     quod idem est.
-  - simpl.
+  - leibniz (list.insertion.case.recurrence (&k \product &v) &q &l') in |- *.
+    simpl.
     match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
     + simpl.
       leibniz (Ordered.Law.comparison.reflexivity &k) in |- *.
@@ -431,7 +534,8 @@ Proof.
     + modus aequans (Ordered.Law.comparison.equality.specification &j &k), &c |- e.
       ex (&jk &e) quodlibet.
     + quod idem est.
-  - simpl.
+  - leibniz (list.insertion.case.recurrence (&k \product &v) &q &l') in |- *.
+    simpl.
     match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
     + simpl.
       match (&j <=> &k) with | Less | Equal | Greater end |- c.
@@ -469,7 +573,8 @@ Proof.
   match &l with | | q l' by IH end per List.induction.
   - simpl.
     ut supra.
-  - simpl.
+  - leibniz (list.insertion.case.recurrence &p &q &l') in |- *.
+    simpl.
     match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
     + simpl.
       ut supra.
@@ -503,7 +608,7 @@ Proof.
   - intro s.
     let proof s0 := simpl &s.
     match &s0 with | ql sl end.
-    simpl.
+    leibniz (list.insertion.case.recurrence &p &q &l') in |- *.
     match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
     + modus aequans (Ordered.Law.comparison.strict.specification (\pi_1 &p) (\pi_1 &q)), &e |- pq.
       modus aequans (Ordered.reflection (\pi_1 &p) (\pi_1 &q)), &pq |- pq'.
@@ -537,6 +642,82 @@ End insertion. (* Map.Ordered.Law.list.insertion *)
 
 Module removal. (* Map.Ordered.Law.list.removal *)
 
+(* The loop of [list.remove] puts its accumulator, reversed, in front of what [list.remove]
+ * gives.
+ *)
+#[local]
+Lemma loop
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (k : K) (m : \List[K \Product V]) (r : \List[K \Product V]),
+      (fix go (m : \List[K \Product V]) (r : \List[K \Product V]) : \List[K \Product V] :=
+        match m with
+        | []      => List.reverse r
+        | q :: m' =>
+            match (k <=> (\pi_1 q)) with
+            | Comparison.Less    =>
+                List.fold.left (\fun (s : \List[K \Product V]) (x : K \Product V) . x :: s) m r
+            | Comparison.Equal   =>
+                List.fold.left (\fun (s : \List[K \Product V]) (x : K \Product V) . x :: s) m' r
+            | Comparison.Greater => go m' (q :: r)
+            end
+        end)
+        m r
+      = List.fold.left (\fun (s : \List[K \Product V]) (x : K \Product V) . x :: s)
+          (list.remove k m) r.
+Proof.
+  intros K E R O V k m.
+  match &m with | Nil | Cons q (m' by IH) end per List.induction.
+  - intro r.
+    quod idem est.
+  - intro r.
+    apply \delta-reduction list.remove to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end; try? [quod idem est].
+    leibniz
+      -> (&IH (&q :: &r)),
+      -> (&IH (&q :: []))
+      in |- *.
+    quod idem est.
+Qed.
+
+Module case. (* Map.Ordered.Law.list.removal.case *)
+
+(* Map.Ordered.Law.list.removal.case.base *)
+Theorem base
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (k : K),
+      list.remove k (@List.Nil (K \Product V)) = [].
+Proof.
+  intros K E R O V k.
+  quod idem est.
+Qed.
+
+(* Map.Ordered.Law.list.removal.case.recurrence *)
+Theorem recurrence
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (k : K) (q : K \Product V) (l : \List[K \Product V]),
+      list.remove k (q :: l)
+      = match (k <=> (\pi_1 q)) with
+        | Comparison.Less    => q :: l
+        | Comparison.Equal   => l
+        | Comparison.Greater => q :: list.remove k l
+        end.
+Proof.
+  intros K E R O V k q l.
+  apply \delta-reduction list.remove to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end; try? [quod idem est].
+  ipso (list.removal.loop &k &l (&q :: [])).
+Qed.
+
+End case. (* Map.Ordered.Law.list.removal.case *)
+
 (* Map.Ordered.Law.list.removal.absence *)
 Theorem absence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
@@ -551,7 +732,7 @@ Proof.
   - intro s.
     let proof s0 := simpl &s.
     match &s0 with | ql sl end.
-    simpl.
+    leibniz (list.removal.case.recurrence &k &q &l') in |- *.
     match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
     + simpl.
       leibniz &e in |- *.
@@ -578,6 +759,7 @@ Proof.
   - intros s jk.
     let proof s0 := simpl &s.
     match &s0 with | ql sl end.
+    leibniz (list.removal.case.recurrence &k &q &l') in |- *.
     simpl.
     match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
     + quod idem est.
@@ -611,7 +793,8 @@ Proof.
   match &l with | | q l' by IH end per List.induction.
   - intro h.
     ipso &h.
-  - simpl.
+  - leibniz (list.removal.case.recurrence &k &q &l') in |- *.
+    simpl.
     match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
     + intro h.
       ipso &h.
@@ -640,7 +823,7 @@ Proof.
   - intro s.
     let proof s0 := simpl &s.
     match &s0 with | ql sl end.
-    simpl.
+    leibniz (list.removal.case.recurrence &k &q &l') in |- *.
     match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
     + ipso &s.
     + ipso &sl.
@@ -657,6 +840,122 @@ Qed.
 End removal. (* Map.Ordered.Law.list.removal *)
 
 Module merging. (* Map.Ordered.Law.list.merging *)
+
+(* The loop of [list.merge] puts its accumulator, reversed, in front of what [list.merge]
+ * gives.
+ *)
+#[local]
+Lemma loop
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (f : V -> V -> V) (l : \List[K \Product V]) (m : \List[K \Product V])
+      (r : \List[K \Product V]),
+      (fix go (l : \List[K \Product V]) (m : \List[K \Product V]) (r : \List[K \Product V])
+        {struct l} : \List[K \Product V] :=
+        match l with
+        | []      => List.fold.left (\fun (s : \List[K \Product V]) (x : K \Product V) . x :: s) m r
+        | p :: l' =>
+            (fix walk (k : \List[K \Product V]) (r : \List[K \Product V]) : \List[K \Product V] :=
+              match k with
+              | []      =>
+                  List.fold.left (\fun (s : \List[K \Product V]) (x : K \Product V) . x :: s) l r
+              | q :: k' =>
+                  match ((\pi_1 p) <=> (\pi_1 q)) with
+                  | Comparison.Less    => go l' k (p :: r)
+                  | Comparison.Equal   => go l' k' (((\pi_1 p) \product (f (\pi_2 p) (\pi_2 q))) :: r)
+                  | Comparison.Greater => walk k' (q :: r)
+                  end
+              end)
+              m r
+        end)
+        l m r
+      = List.fold.left (\fun (s : \List[K \Product V]) (x : K \Product V) . x :: s)
+          (list.merge f l m) r.
+Proof.
+  intros K E R O V f l.
+  match &l with | Nil | Cons p (l' by IH) end per List.induction.
+  - intros m r.
+    quod idem est.
+  - intro m.
+    apply \delta-reduction list.merge to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    match &m with | Nil | Cons q (m' by IH2) end per List.induction.
+    + intro r.
+      quod idem est.
+    + intro r.
+      match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end.
+      * leibniz
+          -> (&IH (&q :: &m') (&p :: &r)),
+          -> (&IH (&q :: &m') (&p :: []))
+          in |- *.
+        quod idem est.
+      * leibniz
+          -> (&IH &m' (((\pi_1 &p) \product (&f (\pi_2 &p) (\pi_2 &q))) :: &r)),
+          -> (&IH &m' (((\pi_1 &p) \product (&f (\pi_2 &p) (\pi_2 &q))) :: []))
+          in |- *.
+        quod idem est.
+      * leibniz
+          -> (&IH2 (&q :: &r)),
+          -> (&IH2 (&q :: []))
+          in |- *.
+        quod idem est.
+Qed.
+
+Module case. (* Map.Ordered.Law.list.merging.case *)
+
+Module base. (* Map.Ordered.Law.list.merging.case.base *)
+
+(* Map.Ordered.Law.list.merging.case.base.left *)
+Theorem left
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (f : V -> V -> V) (m : \List[K \Product V]),
+      list.merge f [] m = m.
+Proof.
+  intros K E R O V f m.
+  quod idem est.
+Qed.
+
+(* Map.Ordered.Law.list.merging.case.base.right *)
+Theorem right
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (f : V -> V -> V) (l : \List[K \Product V]),
+      list.merge f l [] = l.
+Proof.
+  intros K E R O V f l.
+  match &l with | Nil | Cons p l' end; quod idem est.
+Qed.
+
+End base. (* Map.Ordered.Law.list.merging.case.base *)
+
+(* Map.Ordered.Law.list.merging.case.recurrence *)
+Theorem recurrence
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (f : V -> V -> V) (p : K \Product V) (q : K \Product V)
+      (l : \List[K \Product V]) (m : \List[K \Product V]),
+      list.merge f (p :: l) (q :: m)
+      = match ((\pi_1 p) <=> (\pi_1 q)) with
+        | Comparison.Less    => p :: list.merge f l (q :: m)
+        | Comparison.Equal   => ((\pi_1 p) \product (f (\pi_2 p) (\pi_2 q))) :: list.merge f l m
+        | Comparison.Greater => q :: list.merge f (p :: l) m
+        end.
+Proof.
+  intros K E R O V f p q l m.
+  apply \delta-reduction list.merge to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end.
+  - ipso (list.merging.loop &f &l (&q :: &m) (&p :: [])).
+  - ipso (list.merging.loop &f &l &m (((\pi_1 &p) \product (&f (\pi_2 &p) (\pi_2 &q))) :: [])).
+  - ipso (list.merging.loop &f (&p :: &l) &m (&q :: [])).
+Qed.
+
+End case. (* Map.Ordered.Law.list.merging.case *)
 
 (* A key below every key of [l] and of [m] is below every key of their merge. *)
 (* Map.Ordered.Law.list.merging.bound *)
@@ -680,7 +979,7 @@ Proof.
       let proof am0 := simpl &am.
       match &al0 with | bp al' end.
       match &am0 with | bq am' end.
-      simpl.
+      leibniz (list.merging.case.recurrence &f &p &q &l' &m') in |- *.
       match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
       * ipso (&bp \conj (&IH1 (&q :: &m') &al' &am)).
       * ipso (&bp \conj (&IH1 &m' &al' &am')).
@@ -710,7 +1009,7 @@ Proof.
       let proof sm0 := simpl &sm.
       match &sl0 with | pl sl' end.
       match &sm0 with | qm sm' end.
-      simpl.
+      leibniz (list.merging.case.recurrence &f &p &q &l' &m') in |- *.
       match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
       * modus aequans (Ordered.Law.comparison.strict.specification (\pi_1 &p) (\pi_1 &q)), &e
           |- pq.
@@ -759,7 +1058,7 @@ Proof.
   - intro m.
     match &m with | | q m' by IH2 end per List.induction.
     + ipso (symm (&right (find &k (&p :: &l')))).
-    + unfold merge in |- *.
+    + leibniz (list.merging.case.recurrence &f &p &q &l' &m') in |- *.
       match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
       * modus aequans (Ordered.Law.comparison.strict.specification (\pi_1 &p) (\pi_1 &q)), &e
           |- pq.
@@ -809,6 +1108,117 @@ End merging. (* Map.Ordered.Law.list.merging *)
 
 Module intersecting. (* Map.Ordered.Law.list.intersecting *)
 
+(* The loop of [list.intersect] puts its accumulator, reversed, in front of what
+ * [list.intersect] gives.
+ *)
+#[local]
+Lemma loop
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (f : V -> V -> V) (l : \List[K \Product V]) (m : \List[K \Product V])
+      (r : \List[K \Product V]),
+      (fix go (l : \List[K \Product V]) (m : \List[K \Product V]) (r : \List[K \Product V])
+        {struct l} : \List[K \Product V] :=
+        match l with
+        | []      => List.reverse r
+        | p :: l' =>
+            (fix walk (k : \List[K \Product V]) (r : \List[K \Product V]) : \List[K \Product V] :=
+              match k with
+              | []      => List.reverse r
+              | q :: k' =>
+                  match ((\pi_1 p) <=> (\pi_1 q)) with
+                  | Comparison.Less    => go l' k r
+                  | Comparison.Equal   => go l' k' (((\pi_1 p) \product (f (\pi_2 p) (\pi_2 q))) :: r)
+                  | Comparison.Greater => walk k' r
+                  end
+              end)
+              m r
+        end)
+        l m r
+      = List.fold.left (\fun (s : \List[K \Product V]) (x : K \Product V) . x :: s)
+          (list.intersect f l m) r.
+Proof.
+  intros K E R O V f l.
+  match &l with | Nil | Cons p (l' by IH) end per List.induction.
+  - intros m r.
+    quod idem est.
+  - intro m.
+    apply \delta-reduction list.intersect to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    match &m with | Nil | Cons q (m' by IH2) end per List.induction.
+    + intro r.
+      quod idem est.
+    + intro r.
+      match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end.
+      * leibniz
+          -> (&IH (&q :: &m') &r),
+          -> (&IH (&q :: &m') [])
+          in |- *.
+        quod idem est.
+      * leibniz
+          -> (&IH &m' (((\pi_1 &p) \product (&f (\pi_2 &p) (\pi_2 &q))) :: &r)),
+          -> (&IH &m' (((\pi_1 &p) \product (&f (\pi_2 &p) (\pi_2 &q))) :: []))
+          in |- *.
+        quod idem est.
+      * ipso (&IH2 &r).
+Qed.
+
+Module case. (* Map.Ordered.Law.list.intersecting.case *)
+
+Module base. (* Map.Ordered.Law.list.intersecting.case.base *)
+
+(* Map.Ordered.Law.list.intersecting.case.base.left *)
+Theorem left
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (f : V -> V -> V) (m : \List[K \Product V]),
+      list.intersect f [] m = [].
+Proof.
+  intros K E R O V f m.
+  quod idem est.
+Qed.
+
+(* Map.Ordered.Law.list.intersecting.case.base.right *)
+Theorem right
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (f : V -> V -> V) (l : \List[K \Product V]),
+      list.intersect f l [] = [].
+Proof.
+  intros K E R O V f l.
+  match &l with | Nil | Cons p l' end; quod idem est.
+Qed.
+
+End base. (* Map.Ordered.Law.list.intersecting.case.base *)
+
+(* Map.Ordered.Law.list.intersecting.case.recurrence *)
+Theorem recurrence
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (f : V -> V -> V) (p : K \Product V) (q : K \Product V)
+      (l : \List[K \Product V]) (m : \List[K \Product V]),
+      list.intersect f (p :: l) (q :: m)
+      = match ((\pi_1 p) <=> (\pi_1 q)) with
+        | Comparison.Less    => list.intersect f l (q :: m)
+        | Comparison.Equal   => ((\pi_1 p) \product (f (\pi_2 p) (\pi_2 q))) :: list.intersect f l m
+        | Comparison.Greater => list.intersect f (p :: l) m
+        end.
+Proof.
+  intros K E R O V f p q l m.
+  apply \delta-reduction list.intersect to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end.
+  - ipso (list.intersecting.loop &f &l (&q :: &m) []).
+  - ipso (list.intersecting.loop &f &l &m (((\pi_1 &p) \product (&f (\pi_2 &p) (\pi_2 &q))) :: [])).
+  - ipso (list.intersecting.loop &f (&p :: &l) &m []).
+Qed.
+
+End case. (* Map.Ordered.Law.list.intersecting.case *)
+
 (* A key below every key of [l] is below every key of its intersection with [m]. *)
 (* Map.Ordered.Law.list.intersecting.bound *)
 Theorem bound
@@ -828,7 +1238,7 @@ Proof.
     + intro al.
       let proof al0 := simpl &al.
       match &al0 with | bp al' end.
-      simpl.
+      leibniz (list.intersecting.case.recurrence &f &p &q &l' &m') in |- *.
       match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
       * ipso (&IH1 (&q :: &m') &al').
       * ipso (&bp \conj (&IH1 &m' &al')).
@@ -855,7 +1265,7 @@ Proof.
     + intro sl.
       let proof sl0 := simpl &sl.
       match &sl0 with | pl sl' end.
-      simpl.
+      leibniz (list.intersecting.case.recurrence &f &p &q &l' &m') in |- *.
       match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
       * ipso (&IH1 (&q :: &m') &sl').
       * ipso ((bound &f (\pi_1 &p) &l' &m' &pl) \conj (&IH1 &m' &sl')).
@@ -910,6 +1320,7 @@ Proof.
     + intro sl.
       let proof sl0 := simpl &sl.
       match &sl0 with | pl sl' end.
+      leibniz (list.intersecting.case.recurrence &f &p &q &l' &m') in |- *.
       simpl.
       match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
       * modus aequans (Ordered.Law.comparison.strict.specification (\pi_1 &p) (\pi_1 &q)), &e
@@ -992,6 +1403,119 @@ End mapping. (* Map.Ordered.Law.list.mapping *)
 
 Module stacking. (* Map.Ordered.Law.list.stacking *)
 
+(* The loop of [list.push] puts its accumulator, reversed, in front of what [list.push]
+ * gives.
+ *)
+#[local]
+Lemma loop
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (t : \List[Option (\List[K \Product V])]) (c : \List[K \Product V])
+      (a : \List[Option (\List[K \Product V])]),
+      (fix go (c : \List[K \Product V]) (t : \List[Option (\List[K \Product V])])
+        (a : \List[Option (\List[K \Product V])]) : \List[Option (\List[K \Product V])] :=
+        match t with
+        | []           =>
+            List.fold.left
+              (\fun (u : \List[Option (\List[K \Product V])]) (x : Option (\List[K \Product V])) .
+                x :: u)
+              (Some c :: []) a
+        | None :: t'   =>
+            List.fold.left
+              (\fun (u : \List[Option (\List[K \Product V])]) (x : Option (\List[K \Product V])) .
+                x :: u)
+              (Some c :: t') a
+        | Some q :: t' => go (list.merge (\right) q c) t' (None :: a)
+        end)
+        c t a
+      = List.fold.left
+          (\fun (u : \List[Option (\List[K \Product V])]) (x : Option (\List[K \Product V])) .
+            x :: u)
+          (list.push c t) a.
+Proof.
+  intros K E R O V t.
+  match &t with | Nil | Cons o (t' by IH) end per List.induction.
+  - intros c a.
+    quod idem est.
+  - intros c a.
+    match &o with | None | Some q end; try? [quod idem est].
+    apply \delta-reduction list.push to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    leibniz
+      -> (&IH (list.merge (\right) &q &c) (None :: &a)),
+      -> (&IH (list.merge (\right) &q &c) (None :: []))
+      in |- *.
+    quod idem est.
+Qed.
+
+Module push. (* Map.Ordered.Law.list.stacking.push *)
+
+Module case. (* Map.Ordered.Law.list.stacking.push.case *)
+
+(* Map.Ordered.Law.list.stacking.push.case.base *)
+Theorem base
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (r : \List[K \Product V]),
+      list.push r [] = Some r :: [].
+Proof.
+  intros K E R O V r.
+  quod idem est.
+Qed.
+
+(* Map.Ordered.Law.list.stacking.push.case.recurrence *)
+Theorem recurrence
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (r : \List[K \Product V]) (o : Option (\List[K \Product V]))
+      (s : \List[Option (\List[K \Product V])]),
+      list.push r (o :: s)
+      = match o with
+        | None   => Some r :: s
+        | Some q => None :: list.push (list.merge (\right) q r) s
+        end.
+Proof.
+  intros K E R O V r o s.
+  match &o with | None | Some q end; try? [quod idem est].
+  ipso (list.stacking.loop &s (list.merge (\right) &q &r) (None :: [])).
+Qed.
+
+End case. (* Map.Ordered.Law.list.stacking.push.case *)
+
+End push. (* Map.Ordered.Law.list.stacking.push *)
+
+Module flush. (* Map.Ordered.Law.list.stacking.flush *)
+
+Module case. (* Map.Ordered.Law.list.stacking.flush.case *)
+
+(* Map.Ordered.Law.list.stacking.flush.case.base *)
+Theorem base
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe},
+      list.flush (@List.Nil (Option (\List[K \Product V]))) = [].
+Proof.
+  intros K E R O V.
+  quod idem est.
+Qed.
+
+(* Map.Ordered.Law.list.stacking.flush.case.recurrence *)
+Theorem recurrence
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} (o : Option (\List[K \Product V])) (s : \List[Option (\List[K \Product V])]),
+      list.flush (o :: s)
+      = match o with
+        | None   => list.flush s
+        | Some r => list.merge (\right) (list.flush s) r
+        end.
+Proof.
+  intros K E R O V o s.
+  ipso (List.Law.folding.right.case.recurrence _ _ &o &s).
+Qed.
+
+End case. (* Map.Ordered.Law.list.stacking.flush.case *)
+
+End flush. (* Map.Ordered.Law.list.stacking.flush *)
+
 (* Map.Ordered.Law.list.stacking.order *)
 Theorem order
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
@@ -1026,7 +1550,8 @@ Proof.
     match &a with | po as' end.
     match &o with | | q end.
     + conj &kr, &as'.
-    + ipso (\verum \conj (&IH (merge (\right) &q &r)
+    + leibniz (list.stacking.push.case.recurrence &r (Some &q) &s') in |- *.
+      ipso (\verum \conj (&IH (merge (\right) &q &r)
                       (merging.order _ &q &r &po &kr) &as')).
 Qed.
 
@@ -1052,6 +1577,7 @@ Proof.
   - intro a.
     ipso \verum.
   - intro a.
+    leibniz (list.stacking.flush.case.recurrence &o &s') in |- *.
     simpl &a.
     match &a with | po as' end.
     match &o with | | q end.
@@ -1117,8 +1643,20 @@ Proof.
     quod idem est.
   - intro r.
     match &o with | | q end.
-    + ipso (merging.retrieval (\right) &k (flush &s') &r).
-    + let proof ih := &IH (merge (\right) &q &r).
+    + leibniz (list.stacking.push.case.recurrence &r None &s') in |- *.
+      apply \iota-reduction to |- *.
+      leibniz
+        -> (list.stacking.flush.case.recurrence (Some &r) &s'),
+        -> (list.stacking.flush.case.recurrence None &s')
+        in |- *.
+      ipso (merging.retrieval (\right) &k (flush &s') &r).
+    + leibniz (list.stacking.push.case.recurrence &r (Some &q) &s') in |- *.
+      apply \iota-reduction to |- *.
+      leibniz
+        -> (list.stacking.flush.case.recurrence None (push (merge (\right) &q &r) &s')),
+        -> (list.stacking.flush.case.recurrence (Some &q) &s')
+        in |- *.
+      let proof ih := &IH (merge (\right) &q &r).
       let proof m1 := merging.retrieval (\right) &k &q &r.
       let proof m2 := merging.retrieval (\right) &k (flush &s') &q.
       leibniz &m1 in &ih.
@@ -2262,7 +2800,8 @@ Proof.
   match &l with | | q l' by IH end per List.induction.
   - intro h.
     quod idem est.
-  - simpl.
+  - leibniz (Law1.list.insertion.case.recurrence (&k \product &v) &q &l') in |- *.
+    simpl.
     match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
     + intro h.
       ipso (List.Law.length.case.recurrence (&k \product &v) (&q :: &l')).
@@ -2289,7 +2828,8 @@ Proof.
   match &l with | | q l' by IH end per List.induction.
   - intro h.
     ex &h quodlibet.
-  - simpl.
+  - leibniz (Law1.list.insertion.case.recurrence (&k \product &v) &q &l') in |- *.
+    simpl.
     match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
     + intro h.
       ex &h quodlibet.
@@ -2316,7 +2856,8 @@ Proof.
   match &l with | | q l' by IH end per List.induction.
   - intro h.
     ex &h quodlibet.
-  - simpl.
+  - leibniz (Law1.list.removal.case.recurrence &k &q &l') in |- *.
+    simpl.
     match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
     + intro h.
       ex &h quodlibet.
@@ -2343,7 +2884,8 @@ Proof.
   match &l with | | q l' by IH end per List.induction.
   - intro h.
     quod idem est.
-  - simpl.
+  - leibniz (Law1.list.removal.case.recurrence &k &q &l') in |- *.
+    simpl.
     match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
     + intro h.
       quod idem est.
