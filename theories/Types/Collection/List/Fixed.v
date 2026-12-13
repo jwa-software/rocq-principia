@@ -438,7 +438,10 @@ Proof.
   match k with | | k' by IH end per Nat.induction.
   - quod idem est.
   - simpl.
-    leibniz &IH in |- *.
+    leibniz
+      -> &IH,
+      -> (List.Law.replication.nat.case.recurrence &k' &a)
+      in |- *.
     quod idem est.
 Qed.
 
