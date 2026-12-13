@@ -628,12 +628,16 @@ Proof.
               (Setoid.Decidable.reflection &x &y).
         ipso facto.
       }
-      unfold List.fold.right, List.Contains in |- *.
+      leibniz
+        (List.Law.folding.right.case.recurrence (\fun (z : &A) (b : \Bool) . (&x == z) \or b) false &y &l')
+        in |- *.
+      unfold List.Contains in |- *.
       ipso
         (Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
           (Disjunction.Law.congruence &head &IH)).
   }
-  unfold test.member in |- *.
+  apply \delta-reduction test.member to |- *.
+  apply \beta-reduction to |- *.
   let proof facto := Biconditional.Law.transitivity
     (&listed (convert.into.list &r)) (conversion.list.membership &x &r).
   ipso facto.
@@ -869,12 +873,16 @@ Proof.
               (Setoid.Decidable.reflection &x &y).
         ipso facto.
       }
-      unfold List.fold.right, List.Contains in |- *.
+      leibniz
+        (List.Law.folding.right.case.recurrence (\fun (z : &A) (b : \Bool) . (&x == z) \or b) false &y &l')
+        in |- *.
+      unfold List.Contains in |- *.
       ipso
         (Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
           (Disjunction.Law.congruence &head &IH)).
   }
-  unfold test.member in |- *.
+  apply \delta-reduction test.member to |- *.
+  apply \beta-reduction to |- *.
   let proof facto := Biconditional.Law.transitivity
     (&listed (convert.into.list &r)) (conversion.list.membership &x &r).
   ipso facto.

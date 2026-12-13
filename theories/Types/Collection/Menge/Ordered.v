@@ -575,14 +575,18 @@ Qed.
 
 Module list. (* Menge.Ordered.Law.conversion.list *)
 
-(* Menge.Ordered.Law.conversion.list.emptiness *)
-Theorem emptiness
+Module case. (* Menge.Ordered.Law.conversion.list.case *)
+
+(* Menge.Ordered.Law.conversion.list.case.base *)
+Theorem base
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       @convert.from.list A E R O [] = \empty.
 Proof.
   intros A E R O.
   ipso (extensionality (convert.from.list []) \empty (refl ([] : \List[&A]))).
 Qed.
+
+End case. (* Menge.Ordered.Law.conversion.list.case *)
 
 (* Menge.Ordered.Law.conversion.list.membership *)
 Theorem membership
@@ -642,7 +646,7 @@ Qed.
 Theorem appending
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (l : \List[A]) (a : A),
-      convert.from.list (List.append l a) = insert a (convert.from.list l).
+      convert.from.list (List.append a l) = insert a (convert.from.list l).
 Proof.
   intros A E R O l a.
   let proof listed
@@ -651,12 +655,12 @@ Proof.
     := construction_listing _ _.
   lemma same
     : \forall (b : &A),
-        test.member b (convert.from.list (List.append &l &a)) = true
+        test.member b (convert.from.list (List.append &a &l)) = true
         \Biconditional test.member b (insert &a (convert.from.list &l)) = true.
   {
     intro b.
-    let proof left := conversion.list.membership &b (List.append &l &a).
-    let proof appended := List.Law.appending.membership &l &a &b.
+    let proof left := conversion.list.membership &b (List.append &a &l).
+    let proof appended := List.Law.appending.membership &a &l &b.
     let proof right := conversion.membership &b (insert &a (convert.from.list &l)).
     leibniz &listed in &right.
     let proof inserted

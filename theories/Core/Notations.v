@@ -43,6 +43,13 @@ Declare Scope principia_list_heterogeneous_scope.
 #[global]
 Delimit Scope principia_list_heterogeneous_scope with list_heterogeneous.
 
+(* The lists of types a heterogeneous list is written with, [\List.Heterogeneous[types]]:
+ * [A :: types], [ [] ] and [types1 ++ types2].
+ *)
+Declare Scope principia_list_heterogeneous_types_scope.
+#[global]
+Delimit Scope principia_list_heterogeneous_types_scope with list_heterogeneous_types.
+
 (* The values of the list of a fixed length, written as tuples: [(a, b)], [(a, )], [( )]. *)
 Declare Scope principia_list_fixed_scope.
 #[global]

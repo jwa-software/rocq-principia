@@ -789,23 +789,25 @@ Module literal. (* Ascii.String.list.from.literal *)
  *)
 (* Ascii.String.list.from.literal.bytes *)
 (* [\List[Literal.Byte] -> Option (\List[Ascii])] *)
-Fixpoint bytes (l : \List[Literal.Byte]) : Option (\List[Ascii]) :=
-  match l with
-  | [] => Some []
-  | s :: rest =>
-      match Ascii.convert.from.literal.bytes (s :: []) with
-      | Some c => (List.Cons c) \map (bytes rest)
-      | None =>
-          match rest with
-          | [] => None
-          | s2 :: rest' =>
-              match Ascii.convert.from.literal.bytes (s :: s2 :: []) with
-              | Some c => (List.Cons c) \map (bytes rest')
-              | None => None
-              end
-          end
-      end
-  end.
+Definition bytes := \fun (l : \List[Literal.Byte]) .
+  (fix go (m : \List[Literal.Byte]) (r : \List[Ascii]) : Option (\List[Ascii]) :=
+    match m with
+    | [] => Some (List.reverse r)
+    | s :: rest =>
+        match Ascii.convert.from.literal.bytes (s :: []) with
+        | Some c => go rest (c :: r)
+        | None =>
+            match rest with
+            | [] => None
+            | s2 :: rest' =>
+                match Ascii.convert.from.literal.bytes (s :: s2 :: []) with
+                | Some c => go rest' (c :: r)
+                | None => None
+                end
+            end
+        end
+    end)
+    l [].
 
 End literal. (* Ascii.String.list.from.literal *)
 
@@ -861,20 +863,20 @@ End literal. (* Ascii.String.convert.from.literal *)
 (* [Literal.DEC.Unsigned -> String] *)
 Definition dec := \fun (d : Literal.DEC.Unsigned) .
   Ascii.String.introduction
-    ((fix go (d : Literal.DEC.Unsigned) : \List[Ascii] :=
+    ((fix go (d : Literal.DEC.Unsigned) (r : \List[Ascii]) : \List[Ascii] :=
         match d with
-        | Literal.DEC.Unsigned.End      => []
-        | Literal.DEC.Unsigned.Zero d'  => Ascii.convert.from.byte 0x30%byte :: go d'
-        | Literal.DEC.Unsigned.One d'   => Ascii.convert.from.byte 0x31%byte :: go d'
-        | Literal.DEC.Unsigned.Two d'   => Ascii.convert.from.byte 0x32%byte :: go d'
-        | Literal.DEC.Unsigned.Three d' => Ascii.convert.from.byte 0x33%byte :: go d'
-        | Literal.DEC.Unsigned.Four d'  => Ascii.convert.from.byte 0x34%byte :: go d'
-        | Literal.DEC.Unsigned.Five d'  => Ascii.convert.from.byte 0x35%byte :: go d'
-        | Literal.DEC.Unsigned.Six d'   => Ascii.convert.from.byte 0x36%byte :: go d'
-        | Literal.DEC.Unsigned.Seven d' => Ascii.convert.from.byte 0x37%byte :: go d'
-        | Literal.DEC.Unsigned.Eight d' => Ascii.convert.from.byte 0x38%byte :: go d'
-        | Literal.DEC.Unsigned.Nine d'  => Ascii.convert.from.byte 0x39%byte :: go d'
-        end) d).
+        | Literal.DEC.Unsigned.End      => List.reverse r
+        | Literal.DEC.Unsigned.Zero d'  => go d' (Ascii.convert.from.byte 0x30%byte :: r)
+        | Literal.DEC.Unsigned.One d'   => go d' (Ascii.convert.from.byte 0x31%byte :: r)
+        | Literal.DEC.Unsigned.Two d'   => go d' (Ascii.convert.from.byte 0x32%byte :: r)
+        | Literal.DEC.Unsigned.Three d' => go d' (Ascii.convert.from.byte 0x33%byte :: r)
+        | Literal.DEC.Unsigned.Four d'  => go d' (Ascii.convert.from.byte 0x34%byte :: r)
+        | Literal.DEC.Unsigned.Five d'  => go d' (Ascii.convert.from.byte 0x35%byte :: r)
+        | Literal.DEC.Unsigned.Six d'   => go d' (Ascii.convert.from.byte 0x36%byte :: r)
+        | Literal.DEC.Unsigned.Seven d' => go d' (Ascii.convert.from.byte 0x37%byte :: r)
+        | Literal.DEC.Unsigned.Eight d' => go d' (Ascii.convert.from.byte 0x38%byte :: r)
+        | Literal.DEC.Unsigned.Nine d'  => go d' (Ascii.convert.from.byte 0x39%byte :: r)
+        end) d []).
 
 End from. (* Ascii.String.convert.from *)
 
@@ -941,7 +943,7 @@ End case. (* Ascii.String.case *)
  *)
 (* Ascii.String.get *)
 (* [String -> \Nat0.Fast -> Option Ascii] *)
-Definition get := \fun (s : String) (i : \Nat0.Fast) . List.nth (convert.into.list s) i.
+Definition get := \fun (s : String) (i : \Nat0.Fast) . List.nth i (convert.into.list s).
 
 (* The [len] characters of [s] from position [start], fewer where [s] ends
  * sooner.
@@ -1081,6 +1083,138 @@ Module literal. (* Ascii.String.Law.conversion.literal *)
 
 Module bytes. (* Ascii.String.Law.conversion.literal.bytes *)
 
+(* The loop of [list.from.literal.bytes] puts its accumulator, reversed, in front of what
+ * [list.from.literal.bytes] reads; stated at [l] and at one byte before [l], since a character
+ * takes one byte or two.
+ *)
+#[local]
+Lemma loop
+  : \forall (l : \List[Literal.Byte]),
+      (\forall (r : \List[Ascii]),
+        (fix go (m : \List[Literal.Byte]) (r : \List[Ascii]) : Option (\List[Ascii]) :=
+          match m with
+          | [] => Some (List.reverse r)
+          | s :: rest =>
+              match Ascii.convert.from.literal.bytes (s :: []) with
+              | Some c => go rest (c :: r)
+              | None =>
+                  match rest with
+                  | [] => None
+                  | s2 :: rest' =>
+                      match Ascii.convert.from.literal.bytes (s :: s2 :: []) with
+                      | Some c => go rest' (c :: r)
+                      | None => None
+                      end
+                  end
+              end
+          end)
+          l r
+        = (\fun (k : \List[Ascii]) . List.fold.left (\fun (u : \List[Ascii]) (x : Ascii) . x :: u) k r)
+            \map (list.from.literal.bytes l))
+      \Conjunction
+      (\forall (y : Literal.Byte) (r : \List[Ascii]),
+        (fix go (m : \List[Literal.Byte]) (r : \List[Ascii]) : Option (\List[Ascii]) :=
+          match m with
+          | [] => Some (List.reverse r)
+          | s :: rest =>
+              match Ascii.convert.from.literal.bytes (s :: []) with
+              | Some c => go rest (c :: r)
+              | None =>
+                  match rest with
+                  | [] => None
+                  | s2 :: rest' =>
+                      match Ascii.convert.from.literal.bytes (s :: s2 :: []) with
+                      | Some c => go rest' (c :: r)
+                      | None => None
+                      end
+                  end
+              end
+          end)
+          (y :: l) r
+        = (\fun (k : \List[Ascii]) . List.fold.left (\fun (u : \List[Ascii]) (x : Ascii) . x :: u) k r)
+            \map (list.from.literal.bytes (y :: l))).
+Proof.
+  intro l.
+  match &l with | Nil | Cons w (l' by IH) end per List.induction.
+  - divide et impera.
+    + intro r.
+      quod idem est.
+    + intros y r.
+      apply \delta-reduction list.from.literal.bytes to |- *.
+      apply \beta-reduction to |- *.
+      apply \iota-reduction to |- *.
+      apply \beta-reduction to |- *.
+      apply \iota-reduction to |- *.
+      match (Ascii.convert.from.literal.bytes (&y :: [])) with | None | Some c end;
+        quod idem est.
+  - match &IH with | first second end.
+    divide et impera.
+    + intro r.
+      ipso (&second &w &r).
+    + intros y r.
+      apply \delta-reduction list.from.literal.bytes to |- *.
+      apply \beta-reduction to |- *.
+      apply \iota-reduction to |- *.
+      apply \beta-reduction to |- *.
+      apply \iota-reduction to |- *.
+      match (Ascii.convert.from.literal.bytes (&y :: [])) with | None | Some c end.
+      * match (Ascii.convert.from.literal.bytes (&y :: &w :: [])) with | None | Some c end;
+          try? [quod idem est].
+        leibniz
+          -> (&first (&c :: &r)),
+          -> (&first (&c :: []))
+          in |- *.
+        match (list.from.literal.bytes &l') with | None | Some k end; quod idem est.
+      * leibniz
+          -> (&second &w (&c :: &r)),
+          -> (&second &w (&c :: []))
+          in |- *.
+        match (list.from.literal.bytes (&w :: &l')) with | None | Some k end; quod idem est.
+Qed.
+
+Module case. (* Ascii.String.Law.conversion.literal.bytes.case *)
+
+(* Ascii.String.Law.conversion.literal.bytes.case.base *)
+Theorem base : list.from.literal.bytes [] = Some [].
+Proof.
+  quod idem est.
+Qed.
+
+(* Ascii.String.Law.conversion.literal.bytes.case.recurrence *)
+Theorem recurrence
+  : \forall (s : Literal.Byte) (rest : \List[Literal.Byte]),
+      list.from.literal.bytes (s :: rest)
+      = match Ascii.convert.from.literal.bytes (s :: []) with
+        | Some c => (List.Cons c) \map (list.from.literal.bytes rest)
+        | None =>
+            match rest with
+            | [] => None
+            | s2 :: rest' =>
+                match Ascii.convert.from.literal.bytes (s :: s2 :: []) with
+                | Some c => (List.Cons c) \map (list.from.literal.bytes rest')
+                | None => None
+                end
+            end
+        end.
+Proof.
+  intros s rest.
+  match (conversion.literal.bytes.loop &rest) with | first second end.
+  apply \delta-reduction list.from.literal.bytes to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  match (Ascii.convert.from.literal.bytes (&s :: [])) with | None | Some c end.
+  - match &rest with | Nil | Cons s2 rest' end; try? [quod idem est].
+    match (conversion.literal.bytes.loop &rest') with | first' second' end.
+    match (Ascii.convert.from.literal.bytes (&s :: &s2 :: [])) with | None | Some c end;
+      try? [quod idem est].
+    ipso (&first' (&c :: [])).
+  - ipso (&first (&c :: [])).
+Qed.
+
+End case. (* Ascii.String.Law.conversion.literal.bytes.case *)
+
 (* A character's bytes, read off the front of a longer list, give that
  * character and leave the rest to be read.
  *)
@@ -1094,7 +1228,9 @@ Proof.
   match &c with | introduction b end.
   match &b with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
   match &b7 with | Zero | One end.
-  - unfold Ascii.convert.into.literal.bytes in |- *.
+  - apply \delta-reduction Ascii.convert.into.literal.bytes to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
     let x := Byte.convert.into.literal.byte (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0)
       in |- *.
     let proof hx
@@ -1102,10 +1238,18 @@ Proof.
       := Byte.Law.conversion.literal.byte.section
           (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0).
     let proof x := &x.
+    lemma head : (&x :: []) ++ &rest = &x :: &rest.
+    { quod idem est. }
+    leibniz
+      -> &head,
+      -> (conversion.literal.bytes.case.recurrence &x &rest)
+      in |- *.
     simpl.
     leibniz &hx in |- *.
     quod idem est.
-  - unfold Ascii.convert.into.literal.bytes in |- *.
+  - apply \delta-reduction Ascii.convert.into.literal.bytes to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
     let x1 :=
       Byte.convert.into.literal.byte
         (Byte.introduction 1 1 0 0 0 0 1 &b6)
@@ -1123,6 +1267,12 @@ Proof.
           (Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0).
     let proof x1 := &x1.
     let proof x2 := &x2.
+    lemma head : (&x1 :: &x2 :: []) ++ &rest = &x1 :: &x2 :: &rest.
+    { quod idem est. }
+    leibniz
+      -> &head,
+      -> (conversion.literal.bytes.case.recurrence &x1 (&x2 :: &rest))
+      in |- *.
     simpl.
     leibniz
       -> &hx1,
@@ -1161,7 +1311,7 @@ Proof.
                   Ascii.convert.into.literal.bytes c ++ bytes)
                 [] &cs'.
       {
-        quod idem est.
+        ipso (List.Law.folding.right.case.recurrence _ _ _ _).
       }
       leibniz
         -> &unfolding,
@@ -1174,7 +1324,9 @@ Proof.
         in |- *.
       quod idem est.
   }
-  unfold convert.from.literal.bytes, convert.into.literal.bytes, convert.into.list in |- *.
+  apply \delta-reduction convert.from.literal.bytes, convert.into.literal.bytes, convert.into.list to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
   leibniz (&characters &l) in |- *.
   quod idem est.
 Qed.
@@ -1185,28 +1337,240 @@ End literal. (* Ascii.String.Law.conversion.literal *)
 
 Module dec. (* Ascii.String.Law.conversion.dec *)
 
+(* The loop of [convert.from.dec] puts its accumulator, reversed, in front of the characters
+ * [convert.from.dec] writes.
+ *)
+#[local]
+Lemma loop
+  : \forall (d : Literal.DEC.Unsigned) (r : \List[Ascii]),
+      (fix go (d : Literal.DEC.Unsigned) (r : \List[Ascii]) : \List[Ascii] :=
+        match d with
+        | Literal.DEC.Unsigned.End      => List.reverse r
+        | Literal.DEC.Unsigned.Zero d'  => go d' (Ascii.convert.from.byte 0x30%byte :: r)
+        | Literal.DEC.Unsigned.One d'   => go d' (Ascii.convert.from.byte 0x31%byte :: r)
+        | Literal.DEC.Unsigned.Two d'   => go d' (Ascii.convert.from.byte 0x32%byte :: r)
+        | Literal.DEC.Unsigned.Three d' => go d' (Ascii.convert.from.byte 0x33%byte :: r)
+        | Literal.DEC.Unsigned.Four d'  => go d' (Ascii.convert.from.byte 0x34%byte :: r)
+        | Literal.DEC.Unsigned.Five d'  => go d' (Ascii.convert.from.byte 0x35%byte :: r)
+        | Literal.DEC.Unsigned.Six d'   => go d' (Ascii.convert.from.byte 0x36%byte :: r)
+        | Literal.DEC.Unsigned.Seven d' => go d' (Ascii.convert.from.byte 0x37%byte :: r)
+        | Literal.DEC.Unsigned.Eight d' => go d' (Ascii.convert.from.byte 0x38%byte :: r)
+        | Literal.DEC.Unsigned.Nine d'  => go d' (Ascii.convert.from.byte 0x39%byte :: r)
+        end) d r
+      = List.fold.left (\fun (u : \List[Ascii]) (c : Ascii) . c :: u)
+          (convert.into.list (convert.from.dec d)) r.
+Proof.
+  intro d.
+  match &d with
+  | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
+  | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
+  end per Literal.DEC.Unsigned.induction;
+    intro r;
+    apply \delta-reduction convert.from.dec, convert.into.list to |- *;
+    apply \beta-reduction to |- *;
+    apply \iota-reduction to |- *;
+    apply \beta-reduction to |- *;
+    apply \iota-reduction to |- *.
+  - quod idem est.
+  - leibniz
+      -> (&IH (Ascii.convert.from.byte 0x30%byte :: &r)),
+      -> (&IH (Ascii.convert.from.byte 0x30%byte :: []))
+      in |- *.
+    quod idem est.
+  - leibniz
+      -> (&IH (Ascii.convert.from.byte 0x31%byte :: &r)),
+      -> (&IH (Ascii.convert.from.byte 0x31%byte :: []))
+      in |- *.
+    quod idem est.
+  - leibniz
+      -> (&IH (Ascii.convert.from.byte 0x32%byte :: &r)),
+      -> (&IH (Ascii.convert.from.byte 0x32%byte :: []))
+      in |- *.
+    quod idem est.
+  - leibniz
+      -> (&IH (Ascii.convert.from.byte 0x33%byte :: &r)),
+      -> (&IH (Ascii.convert.from.byte 0x33%byte :: []))
+      in |- *.
+    quod idem est.
+  - leibniz
+      -> (&IH (Ascii.convert.from.byte 0x34%byte :: &r)),
+      -> (&IH (Ascii.convert.from.byte 0x34%byte :: []))
+      in |- *.
+    quod idem est.
+  - leibniz
+      -> (&IH (Ascii.convert.from.byte 0x35%byte :: &r)),
+      -> (&IH (Ascii.convert.from.byte 0x35%byte :: []))
+      in |- *.
+    quod idem est.
+  - leibniz
+      -> (&IH (Ascii.convert.from.byte 0x36%byte :: &r)),
+      -> (&IH (Ascii.convert.from.byte 0x36%byte :: []))
+      in |- *.
+    quod idem est.
+  - leibniz
+      -> (&IH (Ascii.convert.from.byte 0x37%byte :: &r)),
+      -> (&IH (Ascii.convert.from.byte 0x37%byte :: []))
+      in |- *.
+    quod idem est.
+  - leibniz
+      -> (&IH (Ascii.convert.from.byte 0x38%byte :: &r)),
+      -> (&IH (Ascii.convert.from.byte 0x38%byte :: []))
+      in |- *.
+    quod idem est.
+  - leibniz
+      -> (&IH (Ascii.convert.from.byte 0x39%byte :: &r)),
+      -> (&IH (Ascii.convert.from.byte 0x39%byte :: []))
+      in |- *.
+    quod idem est.
+Qed.
+
+Module case. (* Ascii.String.Law.conversion.dec.case *)
+
+(* Ascii.String.Law.conversion.dec.case.base *)
+Theorem base : convert.into.list (convert.from.dec Literal.DEC.Unsigned.End) = [].
+Proof.
+  quod idem est.
+Qed.
+
+Module recurrence. (* Ascii.String.Law.conversion.dec.case.recurrence *)
+
+(* Ascii.String.Law.conversion.dec.case.recurrence.zero *)
+Theorem zero
+  : \forall (d : Literal.DEC.Unsigned),
+      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Zero d))
+      = Ascii.convert.from.byte 0x30%byte :: convert.into.list (convert.from.dec d).
+Proof.
+  intro d.
+  ipso (conversion.dec.loop &d (Ascii.convert.from.byte 0x30%byte :: [])).
+Qed.
+
+(* Ascii.String.Law.conversion.dec.case.recurrence.one *)
+Theorem one
+  : \forall (d : Literal.DEC.Unsigned),
+      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.One d))
+      = Ascii.convert.from.byte 0x31%byte :: convert.into.list (convert.from.dec d).
+Proof.
+  intro d.
+  ipso (conversion.dec.loop &d (Ascii.convert.from.byte 0x31%byte :: [])).
+Qed.
+
+(* Ascii.String.Law.conversion.dec.case.recurrence.two *)
+Theorem two
+  : \forall (d : Literal.DEC.Unsigned),
+      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Two d))
+      = Ascii.convert.from.byte 0x32%byte :: convert.into.list (convert.from.dec d).
+Proof.
+  intro d.
+  ipso (conversion.dec.loop &d (Ascii.convert.from.byte 0x32%byte :: [])).
+Qed.
+
+(* Ascii.String.Law.conversion.dec.case.recurrence.three *)
+Theorem three
+  : \forall (d : Literal.DEC.Unsigned),
+      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Three d))
+      = Ascii.convert.from.byte 0x33%byte :: convert.into.list (convert.from.dec d).
+Proof.
+  intro d.
+  ipso (conversion.dec.loop &d (Ascii.convert.from.byte 0x33%byte :: [])).
+Qed.
+
+(* Ascii.String.Law.conversion.dec.case.recurrence.four *)
+Theorem four
+  : \forall (d : Literal.DEC.Unsigned),
+      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Four d))
+      = Ascii.convert.from.byte 0x34%byte :: convert.into.list (convert.from.dec d).
+Proof.
+  intro d.
+  ipso (conversion.dec.loop &d (Ascii.convert.from.byte 0x34%byte :: [])).
+Qed.
+
+(* Ascii.String.Law.conversion.dec.case.recurrence.five *)
+Theorem five
+  : \forall (d : Literal.DEC.Unsigned),
+      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Five d))
+      = Ascii.convert.from.byte 0x35%byte :: convert.into.list (convert.from.dec d).
+Proof.
+  intro d.
+  ipso (conversion.dec.loop &d (Ascii.convert.from.byte 0x35%byte :: [])).
+Qed.
+
+(* Ascii.String.Law.conversion.dec.case.recurrence.six *)
+Theorem six
+  : \forall (d : Literal.DEC.Unsigned),
+      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Six d))
+      = Ascii.convert.from.byte 0x36%byte :: convert.into.list (convert.from.dec d).
+Proof.
+  intro d.
+  ipso (conversion.dec.loop &d (Ascii.convert.from.byte 0x36%byte :: [])).
+Qed.
+
+(* Ascii.String.Law.conversion.dec.case.recurrence.seven *)
+Theorem seven
+  : \forall (d : Literal.DEC.Unsigned),
+      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Seven d))
+      = Ascii.convert.from.byte 0x37%byte :: convert.into.list (convert.from.dec d).
+Proof.
+  intro d.
+  ipso (conversion.dec.loop &d (Ascii.convert.from.byte 0x37%byte :: [])).
+Qed.
+
+(* Ascii.String.Law.conversion.dec.case.recurrence.eight *)
+Theorem eight
+  : \forall (d : Literal.DEC.Unsigned),
+      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Eight d))
+      = Ascii.convert.from.byte 0x38%byte :: convert.into.list (convert.from.dec d).
+Proof.
+  intro d.
+  ipso (conversion.dec.loop &d (Ascii.convert.from.byte 0x38%byte :: [])).
+Qed.
+
+(* Ascii.String.Law.conversion.dec.case.recurrence.nine *)
+Theorem nine
+  : \forall (d : Literal.DEC.Unsigned),
+      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Nine d))
+      = Ascii.convert.from.byte 0x39%byte :: convert.into.list (convert.from.dec d).
+Proof.
+  intro d.
+  ipso (conversion.dec.loop &d (Ascii.convert.from.byte 0x39%byte :: [])).
+Qed.
+
+End recurrence. (* Ascii.String.Law.conversion.dec.case.recurrence *)
+
+End case. (* Ascii.String.Law.conversion.dec.case *)
+
 (* Ascii.String.Law.conversion.dec.retraction *)
 #[local]
 Lemma retraction
   : \forall (d : Literal.DEC.Unsigned), conversion.dec.digits (convert.from.dec d) = d.
 Proof.
   intros d.
-  unfold conversion.dec.digits, convert.from.dec, convert.into.list in |- *.
+  apply \delta-reduction conversion.dec.digits to |- *.
+  apply \beta-reduction to |- *.
   match &d with
   | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   end per Literal.DEC.Unsigned.induction.
   - quod idem est.
-  - simpl. leibniz &IH in |- *. quod idem est.
-  - simpl. leibniz &IH in |- *. quod idem est.
-  - simpl. leibniz &IH in |- *. quod idem est.
-  - simpl. leibniz &IH in |- *. quod idem est.
-  - simpl. leibniz &IH in |- *. quod idem est.
-  - simpl. leibniz &IH in |- *. quod idem est.
-  - simpl. leibniz &IH in |- *. quod idem est.
-  - simpl. leibniz &IH in |- *. quod idem est.
-  - simpl. leibniz &IH in |- *. quod idem est.
-  - simpl. leibniz &IH in |- *. quod idem est.
+  - leibniz (conversion.dec.case.recurrence.zero &d') in |- *.
+    ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Zero, &IH)).
+  - leibniz (conversion.dec.case.recurrence.one &d') in |- *.
+    ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.One, &IH)).
+  - leibniz (conversion.dec.case.recurrence.two &d') in |- *.
+    ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Two, &IH)).
+  - leibniz (conversion.dec.case.recurrence.three &d') in |- *.
+    ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Three, &IH)).
+  - leibniz (conversion.dec.case.recurrence.four &d') in |- *.
+    ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Four, &IH)).
+  - leibniz (conversion.dec.case.recurrence.five &d') in |- *.
+    ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Five, &IH)).
+  - leibniz (conversion.dec.case.recurrence.six &d') in |- *.
+    ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Six, &IH)).
+  - leibniz (conversion.dec.case.recurrence.seven &d') in |- *.
+    ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Seven, &IH)).
+  - leibniz (conversion.dec.case.recurrence.eight &d') in |- *.
+    ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Eight, &IH)).
+  - leibniz (conversion.dec.case.recurrence.nine &d') in |- *.
+    ipso (trans (List.Law.folding.right.case.recurrence _ _ _ _), (congru Literal.DEC.Unsigned.Nine, &IH)).
 Qed.
 
 (* Two numerals written with the same characters have the same digits. *)
@@ -1398,7 +1762,7 @@ Proof.
   unfold (\cardinality _), Ascii_String_sized in |- *.
   match &s with | introduction l end.
   unfold get, length, convert.into.list in |- *.
-  ipso (List.Law.indexing.specification &l &i).
+  ipso (List.Law.indexing.specification &i &l).
 Qed.
 
 Module left. (* Ascii.String.Law.indexing.left *)
@@ -1413,7 +1777,7 @@ Proof.
   match &t with | introduction l2 end.
   unfold (\cardinality _), Ascii_String_sized, length, convert.into.list in &h.
   unfold get, concat, convert.into.list in |- *.
-  ipso (List.Law.indexing.left.invariance &l1 &l2 &i &h).
+  ipso (List.Law.indexing.left.invariance &i &l1 &l2 &h).
 Qed.
 
 End left. (* Ascii.String.Law.indexing.left *)
@@ -1430,7 +1794,7 @@ Proof.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
   unfold get, length, concat, convert.into.list in |- *.
-  ipso (List.Law.indexing.right.translation &l1 &l2 &i).
+  ipso (List.Law.indexing.right.translation &i &l1 &l2).
 Qed.
 
 End right. (* Ascii.String.Law.indexing.right *)

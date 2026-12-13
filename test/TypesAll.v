@@ -568,7 +568,7 @@ Example types_all_delivers_division
 
 Example types_all_delivers_nth
   : Option Bool
-  := List.nth (List.Cons true List.Nil) Nat0.Fast.Zero.
+  := List.nth Nat0.Fast.Zero (List.Cons true List.Nil).
 
 Example types_all_delivers_split_at
   : List Bool \Product List Bool
@@ -578,9 +578,9 @@ Example types_all_delivers_replicate
   : List Bool
   := List.replicate 1%nat0_fast true.
 
-Example types_all_delivers_list_sum
+Example types_all_delivers_list_sum_nat0_fast
   : Nat0.Fast
-  := Nat0.Fast.add (List.sum (List.Cons 1%nat0_fast List.Nil)) (List.product List.Nil).
+  := Nat0.Fast.add (List.sum.nat0.fast (List.Cons 1%nat0_fast List.Nil)) (List.product.nat0.fast List.Nil).
 
 Example types_all_delivers_count
   : Nat0.Fast
@@ -644,7 +644,7 @@ Example types_all_delivers_extrema
     \product (List.minimum (List.Cons Nat0.Zero List.Nil))).
 
 Example types_all_delivers_gauss
-  : Nat0.Fast.mul 2%nat0_fast_decimal (List.sum (List.range Nat0.Fast.Zero 2%nat0_fast_decimal))
+  : Nat0.Fast.mul 2%nat0_fast_decimal (List.sum.nat0.fast (List.range Nat0.Fast.Zero 2%nat0_fast_decimal))
     = Nat0.Fast.mul 1%nat0_fast 2%nat0_fast_decimal
   := List.Law.enumeration.sum.closed.form Nat.Fast.Unity.
 
@@ -1020,7 +1020,7 @@ Example types_all_delivers_kleene3_weak_any_de_morgan
 
 Example types_all_delivers_kleene3_strong_all_conversion
   : forall (l : List Bool),
-      Kleene3.convert.from.bool (List.summation (\and) true (fun (b : Bool) . b) l)
+      Kleene3.convert.from.bool (List.fold.map (\and) true (fun (b : Bool) . b) l)
       = Kleene3.Strong.all (List.map Kleene3.convert.from.bool l)
   := Kleene3.Strong.Law.all.conversion.
 
@@ -1710,10 +1710,14 @@ Example types_all_computes_well_founded_recursion_on_the_length
               Nat0.increment
                 (r l'
                   (Identity.Leibniz
-                    (fun (n : Nat0) . (Nat0.Fast.convert.into.nat0 (List.length l') < n)%n0)
-                    (Identity.symmetry (Nat0.Fast.Law.conversion.incrementation (List.length l')))
-                    (Nat0.Law.incrementation.order.extensivity
-                      (Nat0.Fast.convert.into.nat0 (List.length l')))))
+                    (fun (n : Nat0.Fast) .
+                      (Nat0.Fast.convert.into.nat0 (List.length l') < Nat0.Fast.convert.into.nat0 n)%n0)
+                    (Identity.symmetry (List.Law.length.case.recurrence c l'))
+                    (Identity.Leibniz
+                      (fun (n : Nat0) . (Nat0.Fast.convert.into.nat0 (List.length l') < n)%n0)
+                      (Identity.symmetry (Nat0.Fast.Law.conversion.incrementation (List.length l')))
+                      (Nat0.Law.incrementation.order.extensivity
+                        (Nat0.Fast.convert.into.nat0 (List.length l'))))))
         end recurse)
       (Nat.One :: Nat.One :: Nat.One :: [])%list
     = 3%n0
@@ -2026,6 +2030,42 @@ Example types_all_delivers_kleene3_strong_absorptivity
       Kleene3.Strong.and v1 (Kleene3.Strong.or v1 v2) = v1
       /\ Kleene3.Strong.or v1 (Kleene3.Strong.and v1 v2) = v1
   := Absorptive.absorptivity.
+
+Example types_all_delivers_kleene3_strong_all_case_base
+  : Kleene3.Strong.all List.Nil = Kleene3.true
+  := Kleene3.Strong.Law.all.case.base.
+
+Example types_all_delivers_kleene3_strong_all_case_recurrence
+  : forall (v : Kleene3) (l : List Kleene3),
+      Kleene3.Strong.all (List.Cons v l) = (v \and Kleene3.Strong.all l)%k3_strong
+  := Kleene3.Strong.Law.all.case.recurrence.
+
+Example types_all_delivers_kleene3_strong_any_case_base
+  : Kleene3.Strong.any List.Nil = Kleene3.false
+  := Kleene3.Strong.Law.any.case.base.
+
+Example types_all_delivers_kleene3_strong_any_case_recurrence
+  : forall (v : Kleene3) (l : List Kleene3),
+      Kleene3.Strong.any (List.Cons v l) = (v \or Kleene3.Strong.any l)%k3_strong
+  := Kleene3.Strong.Law.any.case.recurrence.
+
+Example types_all_delivers_kleene3_weak_all_case_base
+  : Kleene3.Weak.all List.Nil = Kleene3.true
+  := Kleene3.Weak.Law.all.case.base.
+
+Example types_all_delivers_kleene3_weak_all_case_recurrence
+  : forall (v : Kleene3) (l : List Kleene3),
+      Kleene3.Weak.all (List.Cons v l) = (v \and Kleene3.Weak.all l)%k3_weak
+  := Kleene3.Weak.Law.all.case.recurrence.
+
+Example types_all_delivers_kleene3_weak_any_case_base
+  : Kleene3.Weak.any List.Nil = Kleene3.false
+  := Kleene3.Weak.Law.any.case.base.
+
+Example types_all_delivers_kleene3_weak_any_case_recurrence
+  : forall (v : Kleene3) (l : List Kleene3),
+      Kleene3.Weak.any (List.Cons v l) = (v \or Kleene3.Weak.any l)%k3_weak
+  := Kleene3.Weak.Law.any.case.recurrence.
 
 Example types_all_delivers_extended_min_abelian_monoid
   : Monoid.Abelian (Ordered.min (A := Extended Nat0)) +inf

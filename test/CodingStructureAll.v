@@ -15,8 +15,8 @@ Example coding_structure_all_delivers_tuple_is_the_heterogeneous_list
   := fun (types : List Type) . Identity.reflexivity (Tuple types).
 
 Example coding_structure_all_delivers_tuple_get
-  : forall (types : List Type) (x : Tuple types) (i : Nat0),
-      Option (Tuple.Element types i)
+  : forall (types : List Type) (i : Nat0) (x : Tuple types),
+      Option (Tuple.Element i types)
   := @Tuple.get.
 
 Example coding_structure_all_delivers_tuple_shared_law
@@ -43,14 +43,37 @@ Example coding_structure_all_delivers_array_making
   := @Array.Law.making.conversion.
 
 Example coding_structure_all_delivers_array_setting_retrieval
-  : forall (n : Nat0) (A : Type) (x : Array n A) (i : Nat0.Fast) (b : A),
-      Array.get (Array.set x i b) i = Option.map (fun (_ : A) . b) (Array.get x i)
+  : forall (n : Nat0) (A : Type) (i : Nat0.Fast) (b : A) (x : Array n A),
+      Array.get i (Array.set i b x) = Option.map (fun (_ : A) . b) (Array.get i x)
   := @Array.Law.setting.retrieval.
 
 Example coding_structure_all_delivers_array_setting_independence
-  : forall (n : Nat0) (A : Type) (x : Array n A) (i : Nat0.Fast) (j : Nat0.Fast) (b : A),
-      ~ (i = j) -> Array.get (Array.set x i b) j = Array.get x j
+  : forall (n : Nat0) (A : Type) (i : Nat0.Fast) (j : Nat0.Fast) (b : A) (x : Array n A),
+      ~ (i = j) -> Array.get j (Array.set i b x) = Array.get j x
   := @Array.Law.setting.independence.
+
+Example coding_structure_all_delivers_array_setting_case_base_nil
+  : forall (n : Nat0) (A : Type) (i : Nat0.Fast) (b : A) (e : List.Fixed.Ended n),
+      Array.set i b (List.Fixed.Nil e) = List.Fixed.Nil e
+  := @Array.Law.setting.case.base.nil.
+
+Example coding_structure_all_delivers_array_setting_case_base_zero
+  : forall (n : Nat0) (A : Type) (b : A) (c : List.Fixed.Continued n) (a : A)
+      (x : Array (Nat0.decrement.saturating n) A),
+      Array.set Nat0.Fast.Zero b (List.Fixed.Cons c a x) = List.Fixed.Cons c b x
+  := @Array.Law.setting.case.base.zero.
+
+Example coding_structure_all_delivers_array_setting_case_recurrence
+  : forall (n : Nat0) (A : Type) (p : Nat.Fast) (b : A) (c : List.Fixed.Continued n) (a : A)
+      (x : Array (Nat0.decrement.saturating n) A),
+      Array.set (Nat0.Fast.Positive p) b (List.Fixed.Cons c a x)
+      = List.Fixed.Cons c a (Array.set (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1%nat0_fast) b x)
+  := @Array.Law.setting.case.recurrence.
+
+Example coding_structure_all_computes_array_set
+  : Array.convert.into.list (Array.set 1%nat0_fast 9%n0 ((1%n0, 2%n0, 3%n0)%list_fixed : Array 3 Nat0))
+    = (1%n0 :: 9%n0 :: 3%n0 :: [])%list
+  := Identity.reflexivity _.
 
 Example coding_structure_all_delivers_array_shared_law
   : forall (n : Nat0) (A : Type) (x : Array n A),

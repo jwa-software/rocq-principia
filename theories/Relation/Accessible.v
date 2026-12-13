@@ -55,8 +55,8 @@ Module Law. (* Accessible.Law *)
 Module recursion. (* Accessible.Law.recursion *)
 
 (* [recursion] unfolds by one [step]. *)
-(* Accessible.Law.recursion.unfolding *)
-Theorem unfolding
+(* Accessible.Law.recursion.computation *)
+Theorem computation
   : \forall {A : \Universe} {R : A -> A -> \Prop} {P : A -> \Universe}
       (step : Induction.Step R P)
       (x : A)
@@ -97,8 +97,8 @@ Proof.
     intros x recurse.
     unfold &P in |- *.
     intros a b.
-    leibniz (recursion.unfolding step x a) in |- *.
-    leibniz (recursion.unfolding step x b) in |- *.
+    leibniz (recursion.computation step x a) in |- *.
+    leibniz (recursion.computation step x b) in |- *.
     let f := \fun (y : A) (r : R y x) . recursion step y (descend a r) in |- *.
     let g := \fun (y : A) (r : R y x) . recursion step y (descend b r) in |- *.
     let proof H := extensional x.

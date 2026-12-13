@@ -87,12 +87,11 @@ Proof.
     : (measure &g (&rest \product &s)
       < measure &g ((List.Cons &x &rest) \product &s))%n0.
   {
-    unfold measure, \pi_1, \pi_2 in |- *.
-    let proof one
-      : \cardinality (List.Cons &x &rest) = (\increment (\cardinality &rest))
-      := Identity.reflexivity _.
+    apply \delta-reduction measure, \pi_1, \pi_2 to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
     leibniz
-      -> &one,
+      -> (List.Law.length.case.recurrence &x &rest),
       -> (Nat0.Fast.Law.conversion.incrementation (\cardinality &rest))
       in |- *.
     ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _
@@ -210,14 +209,14 @@ Proof.
             | true  => \increment (List.count &p &l')
             | false => List.count &p &l'
             end
-        := Identity.reflexivity _.
+        := List.Law.counting.case.recurrence &p &a &l'.
       let proof cq
         : List.count &p' (List.Cons &a &l')
           = match &p' &a with
             | true  => \increment (List.count &p' &l')
             | false => List.count &p' &l'
             end
-        := Identity.reflexivity _.
+        := List.Law.counting.case.recurrence &p' &a &l'.
       leibniz
         -> &cp,
         -> &cq
@@ -267,14 +266,14 @@ Proof.
             | true  => \increment (List.count &p &l')
             | false => List.count &p &l'
             end
-        := Identity.reflexivity _.
+        := List.Law.counting.case.recurrence &p &a &l'.
       let proof cq
         : List.count &p' (List.Cons &a &l')
           = match &p' &a with
             | true  => \increment (List.count &p' &l')
             | false => List.count &p' &l'
             end
-        := Identity.reflexivity _.
+        := List.Law.counting.case.recurrence &p' &a &l'.
       leibniz
         -> &cp,
         -> &cq
@@ -330,7 +329,7 @@ Proof.
     - intro c.
       let proof bd
         : (List.Cons &a &l') \bind &f = List.concat (&f &a) (&l' \bind &f)
-        := Identity.reflexivity _.
+        := List.Law.binding.case.recurrence &a &l' &f.
       let proof additivity
         : \cardinality (List.concat (&f &a) (&l' \bind &f))
           = ((\cardinality (&f &a)) \add (\cardinality (&l' \bind &f)))
@@ -380,10 +379,9 @@ Proof.
           (Menge.Ordered.insert &x &s))
       < measure &g ((List.Cons &x &rest) \product &s))%n0.
   {
-    unfold measure, unvisited, \pi_1, \pi_2 in |- *.
-    let proof one
-      : \cardinality (List.Cons &x &rest) = (\increment (\cardinality &rest))
-      := Identity.reflexivity _.
+    apply \delta-reduction measure, unvisited, \pi_1, \pi_2 to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
     let proof additivity
       : \cardinality (List.concat
         (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g)) &rest)
@@ -392,7 +390,7 @@ Proof.
       := List.Law.length.additivity.over.concatenation
           (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g)) &rest.
     leibniz
-      -> &one,
+      -> (List.Law.length.case.recurrence &x &rest),
       -> (Nat0.Fast.Law.conversion.incrementation (\cardinality &rest)),
       -> &additivity,
       -> (Nat0.Fast.Law.conversion.addition
@@ -405,8 +403,11 @@ Proof.
       match &g : Graph.Directed with | introduction m end.
       match (Bool.Law.dichotomy (Map.Ordered.test.member &x &m)) with | t | f end.
       - disj (modus aequans (Map.Ordered.Law.keys.list.membership &x &m), &t), _.
-      - unfold Map.Ordered.test.member in &f.
-        unfold Graph.Directed.successors in |- *.
+      - apply \delta-reduction Map.Ordered.test.member to &f.
+        apply \beta-reduction to &f.
+        apply \delta-reduction Graph.Directed.successors to |- *.
+        apply \beta-reduction to |- *.
+        apply \iota-reduction to |- *.
         match (Map.Ordered.find &x &m) with | | z end.
         + disj _, (refl _).
         + ex &f quodlibet.
@@ -619,9 +620,9 @@ Proof.
     ipso (&both _ (Identity.reflexivity _)).
 Qed.
 
-(* Graph.Directed.Search.Depth.Law.searching.unfolding *)
+(* Graph.Directed.Search.Depth.Law.searching.computation *)
 #[local]
-Lemma unfolding
+Lemma computation
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (p : (\List[K]) \Product (Menge.Ordered K)),
       search g p
@@ -632,22 +633,26 @@ Lemma unfolding
 Proof.
   intros K E R O g p.
   ipso
-    (WF.Law.recursion.unfolding
+    (WF.Law.recursion.computation
       (W := WF.induced.preservation (<)%n0 (measure &g) Nat0_less_than_well_founded)
       (searching.extensionality &g) &p).
 Qed.
 
-(* Graph.Directed.Search.Depth.Law.searching.ending *)
+Module case. (* Graph.Directed.Search.Depth.Law.searching.case *)
+
+(* Graph.Directed.Search.Depth.Law.searching.case.base *)
 #[local]
-Lemma ending
+Lemma base
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (s : Menge.Ordered K),
       search g (List.Nil \product s) = s.
 Proof.
   intros K E R O g s.
-  leibniz (searching.unfolding &g (List.Nil \product &s)) in |- *.
+  leibniz (searching.computation &g (List.Nil \product &s)) in |- *.
   quod idem est.
 Qed.
+
+End case. (* Graph.Directed.Search.Depth.Law.searching.case *)
 
 (* Graph.Directed.Search.Depth.Law.searching.skipping *)
 #[local]
@@ -659,7 +664,7 @@ Lemma skipping
       search g ((List.Cons x rest) \product s) = search g (rest \product s).
 Proof.
   intros K E R O g x rest s t.
-  leibniz (searching.unfolding &g ((List.Cons &x &rest) \product &s)) in |- *.
+  leibniz (searching.computation &g ((List.Cons &x &rest) \product &s)) in |- *.
   unfold explore in |- *.
   lemma convoy
     : \forall (b : \Bool) (q : Menge.Ordered.test.member &x &s = b),
@@ -697,7 +702,7 @@ Lemma visiting
             (Menge.Ordered.insert x s)).
 Proof.
   intros K E R O g x rest s f.
-  leibniz (searching.unfolding &g ((List.Cons &x &rest) \product &s)) in |- *.
+  leibniz (searching.computation &g ((List.Cons &x &rest) \product &s)) in |- *.
   unfold explore in |- *.
   lemma convoy
     : \forall (b : \Bool) (q : Menge.Ordered.test.member &x &s = b),
@@ -779,7 +784,7 @@ Proof.
     intros q IH visited listed v m.
     match &q with | introduction todo s end.
     match &todo with | | x rest end.
-    - leibniz (searching.ending &g &s) in &m.
+    - leibniz (searching.case.base &g &s) in &m.
       ipso (&visited &v &m).
     - lemma later : \forall (w : &K), w \in &rest -> Graph.Directed.Reachable &u w &g.
       {
@@ -897,7 +902,7 @@ Proof.
     match &q with | introduction todo s end.
     unfold \pi_1, \pi_2 in &closed |- *.
     match &todo with | | x rest end.
-    - leibniz (searching.ending &g &s) in |- *.
+    - leibniz (searching.case.base &g &s) in |- *.
       divide et impera.
       + ut supra.
       + divide et impera.

@@ -205,7 +205,7 @@ Definition Least
     Map.Avl.find v T = Some p ->
     \forall (r : \List[K]),
       Graph.Directed.Walk.Reverse r g -> List.head r = Some v -> List.last r = Some u ->
-      \forall (n : \Nat0), List.Bounded r n -> List.Bounded p n.
+      \forall (n : \Nat0), List.Bounded n r -> List.Bounded n p.
 
 (* Every walk of [F] is the entry of the vertex it ends at, with at most [k]
  * vertices.
@@ -222,7 +222,7 @@ Definition Front
   \forall (q : \List[K]),
     q \in F ->
     (\forsome (v : K), List.head q = Some v \Conjunction Map.Avl.find v T = Some q)
-      \Conjunction List.Bounded q k.
+      \Conjunction List.Bounded k q.
 
 (* Every vertex with a walk to it from [u] of at most [k] vertices is a key of
  * [T].
@@ -240,7 +240,7 @@ Definition Near
     Graph.Directed.Walk.Reverse r g
       -> List.head r = Some v
       -> List.last r = Some u
-      -> List.Bounded r k ->
+      -> List.Bounded k r ->
     Map.Avl.test.member v T = true.
 
 (* A vertex that a key of [T] has an edge to is a key too, or the key ends a
@@ -296,7 +296,7 @@ Module bounding. (* Graph.Directed.Search.Breadth.Law.layering.bounding *)
 #[local]
 Lemma successor
   : \forall {K : \Universe} (q : \List[K]) (y : K) (k : \Nat0),
-      List.Bounded q k -> List.Bounded (y :: q)%list (\increment k).
+      List.Bounded k q -> List.Bounded (\increment k) (y :: q)%list.
 Proof.
   intros K q y k h.
   match &k with | | p end.
@@ -310,7 +310,7 @@ Qed.
 #[local]
 Lemma descent
   : \forall {K : \Universe} (r : \List[K]) (v : K) (k : \Nat0),
-      List.Bounded (v :: r)%list (\increment k) -> List.Bounded r k.
+      List.Bounded (\increment k) (v :: r)%list -> List.Bounded k r.
 Proof.
   intros K r v k h.
   match &k with | | p end; ipso &h.
@@ -319,7 +319,7 @@ Qed.
 (* Graph.Directed.Search.Breadth.Law.layering.bounding.emptiness *)
 #[local]
 Lemma emptiness
-  : \forall {K : \Universe} (a : \List[K]) (y : K), List.Bounded a Nat0.Zero -> y \in a -> \Falsum.
+  : \forall {K : \Universe} (a : \List[K]) (y : K), List.Bounded Nat0.Zero a -> y \in a -> \Falsum.
 Proof.
   intros K a y b c.
   match &a with | | x a' end; quod est absurdum.
@@ -332,7 +332,7 @@ Qed.
 #[local]
 Lemma exchange
   : \forall {K : \Universe} (r : \List[K]) (n : \Nat0) (k : \Nat0) (q : \List[K]) (x : K),
-      List.Bounded r n -> \neg List.Bounded r k -> List.Bounded q k -> List.Bounded (x :: q)%list n.
+      List.Bounded n r -> \neg List.Bounded k r -> List.Bounded k q -> List.Bounded n (x :: q)%list.
 Proof.
   intros K r.
   match &r with | | y r' by IH end per List.induction.
@@ -362,14 +362,15 @@ Qed.
 Lemma weakening
   : \forall {K : \Universe} (q : K -> \Bool) (q' : K -> \Bool) (l : \List[K]) (n : \Nat0),
       (\forall (x : K), q' x = true -> q x = true) ->
-      List.Bounded (List.filter q l) n -> List.Bounded (List.filter q' l) n.
+      List.Bounded n (List.filter q l) -> List.Bounded n (List.filter q' l).
 Proof.
   intros K q q' l.
   match &l with | | x l' by IH end per List.induction.
   - intros n s h.
     ipso \verum.
   - intros n s h.
-    unfold List.filter in &h |- *.
+    leibniz (List.Law.filtering.case.recurrence &q &x &l') in &h.
+    leibniz (List.Law.filtering.case.recurrence &q' &x &l') in |- *.
     match (Bool.Law.dichotomy (&q' &x)) with | t' | f' end.
     + leibniz &t' in |- *.
       leibniz (&s &x &t') in &h.
@@ -388,11 +389,11 @@ Proof.
           ++
             ipso
             (&IH (Nat0.Positive Nat.One) &s
-              (List.Law.bounding.extension (List.filter &q &l') Nat0.Zero &h)).
+              (List.Law.bounding.extension Nat0.Zero (List.filter &q &l') &h)).
           ++
             ipso
             (&IH (Nat0.Positive (Nat.Successor &p')) &s
-              (List.Law.bounding.extension (List.filter &q &l') (Nat0.Positive &p') &h)).
+              (List.Law.bounding.extension (Nat0.Positive &p') (List.filter &q &l') &h)).
       * leibniz &f in &h.
         ipso (&IH &n &s &h).
 Qed.
@@ -403,14 +404,15 @@ Qed.
 Lemma shrinking
   : \forall {K : \Universe} (q : K -> \Bool) (q' : K -> \Bool) (l : \List[K]) (y : K) (n : \Nat0),
       (\forall (x : K), q' x = true -> q x = true) -> y \in l -> q y = true ->
-      q' y = false -> List.Bounded (List.filter q l) (\increment n) ->
-      List.Bounded (List.filter q' l) n.
+      q' y = false -> List.Bounded (\increment n) (List.filter q l) ->
+      List.Bounded n (List.filter q' l).
 Proof.
   intros K q q' l y.
   match &l with | | x l' by IH end per List.induction.
   - quod est absurdum.
   - intros n s c qy q'y h.
-    unfold List.filter in &h |- *.
+    leibniz (List.Law.filtering.case.recurrence &q &x &l') in &h.
+    leibniz (List.Law.filtering.case.recurrence &q' &x &l') in |- *.
     match (Bool.Law.dichotomy (&q' &x)) with | t' | f' end.
     + leibniz &t' in |- *.
       leibniz (&s &x &t') in &h.
@@ -453,13 +455,14 @@ Qed.
 #[local]
 Lemma appending
   : \forall {K : \Universe} (a : \List[K]) (x : K) (k : \Nat0),
-      List.Bounded a k -> List.Bounded (a ++ x :: [])%list (\increment k).
+      List.Bounded k a -> List.Bounded (\increment k) (a ++ x :: [])%list.
 Proof.
   intros K a x.
   match &a with | | y a' by IH end per List.induction.
   - intros k h.
     match &k with | | p end; ipso \verum.
   - intros k h.
+    leibniz (List.Law.concatenation.case.recurrence &y &a' (&x :: [])%list) in |- *.
     match &k with | | j end.
     + ex &h quodlibet.
     + match &j with | | j' end.
@@ -471,19 +474,15 @@ Qed.
 #[local]
 Lemma reversal
   : \forall {K : \Universe} (l : \List[K]) (n : \Nat0),
-      List.Bounded l n
-      -> List.Bounded (List.reverse l) n.
+      List.Bounded n l
+      -> List.Bounded n (List.reverse l).
 Proof.
   intros K l.
   match &l with | | x l' by IH end per List.induction.
   - intros n h.
     ipso \verum.
   - intros n h.
-    lemma e : List.reverse (&x :: &l')%list = (List.reverse &l' ++ &x :: [])%list.
-    {
-      ipso (List.Law.appending.specification (List.reverse &l') &x).
-    }
-    leibniz &e in |- *.
+    leibniz (List.Law.reversal.case.recurrence &x &l') in |- *.
     match &n with | | m end.
     + ex &h quodlibet.
     + match &m with | | m' end.
@@ -1114,7 +1113,7 @@ Proof.
     match &h' with | pe _ end.
     leibniz &pe in |- *.
     match (&f &q &inq) with | _ bq end.
-    lemma missing : \neg List.Bounded &r (Nat0.Positive &j).
+    lemma missing : \neg List.Bounded (Nat0.Positive &j) &r.
     {
       intro b.
       let proof mem := &near &r &v &br &hr &botr &b.
@@ -1235,9 +1234,9 @@ Lemma shrinkage
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (q : \List[K]) (n : \Nat0),
-      List.Bounded (unreached g T) (\increment n) ->
+      List.Bounded (\increment n) (unreached g T) ->
       q \in \pi_1 (admit g (candidates g F) List.Nil T) ->
-      List.Bounded (unreached g (\pi_2 (admit g (candidates g F) List.Nil T))) n.
+      List.Bounded n (unreached g (\pi_2 (admit g (candidates g F) List.Nil T))).
 Proof.
   intros K E R O g F T q n b inq.
   match (layering.admitting.frontier &g (candidates &g &F) List.Nil &T &q &inq)
@@ -1288,11 +1287,11 @@ Proof.
         (Graph.Directed.vertices &g) &w &n &sub &inw &qw &q'w &b).
 Qed.
 
-Module unfolding. (* Graph.Directed.Search.Breadth.Law.layering.unfolding *)
+Module case. (* Graph.Directed.Search.Breadth.Law.layering.case *)
 
-(* Graph.Directed.Search.Breadth.Law.layering.unfolding.emptiness *)
+(* Graph.Directed.Search.Breadth.Law.layering.case.base *)
 #[local]
-Lemma emptiness
+Lemma base
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (p : \Nat) (T : Map.Avl K (\List[K])),
       layers g (Nat0.Positive p) List.Nil T = T.
@@ -1301,7 +1300,7 @@ Proof.
   match &p with | | p' end; quod idem est.
 Qed.
 
-(* Graph.Directed.Search.Breadth.Law.layering.unfolding.last *)
+(* Graph.Directed.Search.Breadth.Law.layering.case.last *)
 #[local]
 Lemma last
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
@@ -1314,9 +1313,9 @@ Proof.
   quod idem est.
 Qed.
 
-(* Graph.Directed.Search.Breadth.Law.layering.unfolding.next *)
+(* Graph.Directed.Search.Breadth.Law.layering.case.recurrence *)
 #[local]
-Lemma next
+Lemma recurrence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (p : \Nat) (q : \List[K])
       (F : \List[\List[K]]) (T : Map.Avl K (\List[K])),
@@ -1329,7 +1328,7 @@ Proof.
   quod idem est.
 Qed.
 
-End unfolding. (* Graph.Directed.Search.Breadth.Law.layering.unfolding *)
+End case. (* Graph.Directed.Search.Breadth.Law.layering.case *)
 
 (* What the layers from a sound start end with: sound, least, closed, and
  * holding every key of the start.
@@ -1342,7 +1341,7 @@ Lemma loop
       (T : Map.Avl K (\List[K])) (j : \Nat),
       Sound u g T -> Least u g T -> Front F T (Nat0.Positive j) -> Near u g T (Nat0.Positive j) ->
       Open g F T ->
-      (\forall (q : \List[K]), q \in F -> List.Bounded (unreached g T) (Nat0.Positive p)) ->
+      (\forall (q : \List[K]), q \in F -> List.Bounded (Nat0.Positive p) (unreached g T)) ->
       Sound u g (layers g (Nat0.Positive p) F T)
       \Conjunction Least u g (layers g (Nat0.Positive p) F T)
       \Conjunction Closed g (layers g (Nat0.Positive p) F T)
@@ -1354,7 +1353,7 @@ Proof.
   match &p with | | p' by IH end per Nat.induction.
   - intros F T j s l f near open fuel.
     match &F with | | q0 F' end.
-    + leibniz (layering.unfolding.emptiness &g Nat.One &T) in |- *.
+    + leibniz (layering.case.base &g Nat.One &T) in |- *.
       lemma closed : Closed &g &T.
       {
         unfold Closed in |- *.
@@ -1369,7 +1368,7 @@ Proof.
         (&s \conj
           (&l \conj
             (&closed \conj (\fun (v : &K) (h : Map.Avl.test.member v &T = true) . h)))).
-    + leibniz (layering.unfolding.last &g &q0 &F' &T) in |- *.
+    + leibniz (layering.case.last &g &q0 &F' &T) in |- *.
       let proof s' := layering.growth.soundness &u &g (&q0 :: &F')%list &T &j &s &f.
       let proof l' := layering.growth.leastness &u &g (&q0 :: &F')%list &T &j &l &f &near.
       let proof open' := layering.growth.openness &g (&q0 :: &F')%list &T &open.
@@ -1430,7 +1429,7 @@ Proof.
                   &h)))).
   - intros F T j s l f near open fuel.
     match &F with | | q0 F' end.
-    + leibniz (layering.unfolding.emptiness &g (Nat.Successor &p') &T) in |- *.
+    + leibniz (layering.case.base &g (Nat.Successor &p') &T) in |- *.
       lemma closed : Closed &g &T.
       {
         unfold Closed in |- *.
@@ -1445,7 +1444,7 @@ Proof.
         (&s \conj
           (&l \conj
             (&closed \conj (\fun (v : &K) (h : Map.Avl.test.member v &T = true) . h)))).
-    + leibniz (layering.unfolding.next &g &p' &q0 &F' &T) in |- *.
+    + leibniz (layering.case.recurrence &g &p' &q0 &F' &T) in |- *.
       let proof s' := layering.growth.soundness &u &g (&q0 :: &F')%list &T &j &s &f.
       let proof l' := layering.growth.leastness &u &g (&q0 :: &F')%list &T &j &l &f &near.
       let proof f' := layering.growth.front &g (&q0 :: &F')%list &T &j &f.
@@ -1456,9 +1455,9 @@ Proof.
         : \forall (q : \List[&K]),
             q \in \pi_1 (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T) ->
             List.Bounded
+              (Nat0.Positive &p')
               (unreached &g
-                (\pi_2 (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T)))
-              (Nat0.Positive &p').
+                (\pi_2 (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T))).
       {
         intros q inq.
         ipso
@@ -1514,7 +1513,7 @@ Proof.
   unfold reached in |- *.
   match (Graph.Directed.test.member &u &g) with | | end |- m.
   - lemma start
-      : List.Bounded (Graph.Directed.vertices &g) (Nat0.Fast.convert.into.nat0 (\cardinality &g)).
+      : List.Bounded (Nat0.Fast.convert.into.nat0 (\cardinality &g)) (Graph.Directed.vertices &g).
     {
       leibniz (Graph.Directed.Law.counting.vertices.specification &g) in |- *.
       ipso (List.Law.bounding.length (Graph.Directed.vertices &g)).
@@ -1600,8 +1599,8 @@ Proof.
         : \forall (q : \List[&K]),
             q \in ((&u :: []) :: [])%list ->
             List.Bounded
-              (unreached &g (Map.Avl.insert (&u \product (&u :: [])%list) \empty))
-              (Nat0.Positive &p).
+              (Nat0.Positive &p)
+              (unreached &g (Map.Avl.insert (&u \product (&u :: [])%list) \empty)).
       {
         intros q inq.
         ipso
@@ -1609,7 +1608,7 @@ Proof.
             (\fun (x : &K) .
               \not (Map.Avl.test.member x
                   (Map.Avl.insert (&u \product (&u :: [])%list) \empty)))
-            (Graph.Directed.vertices &g) (Nat0.Positive &p) &start).
+            (Nat0.Positive &p) (Graph.Directed.vertices &g) &start).
       }
       match (layering.loop &u &g &p ((&u :: []) :: [])%list
               (Map.Avl.insert (&u \product (&u :: [])%list) \empty) Nat.One
@@ -1704,7 +1703,8 @@ Theorem soundness
         \Conjunction \cardinality l = (\increment d).
 Proof.
   intros K E R O u v g d e.
-  unfold distances in &e.
+  apply \delta-reduction distances to &e.
+  apply \beta-reduction to &e.
   leibniz (Map.Avl.Law.mapping.search stretch &v (reached &u &g)) in &e.
   match (layering.result &u &g) with | sound _ end.
   match (Map.Avl.find &v (reached &u &g)) with | | p end |- f.
@@ -1728,6 +1728,7 @@ Proof.
           ++ ex &hp quodlibet.
           ++
             leibniz (symm &dp) in |- *.
+            leibniz (List.Law.length.case.recurrence &x &p') in |- *.
             quod idem est.
 Qed.
 
@@ -1741,7 +1742,8 @@ Theorem minimality
       (d < \cardinality l)%nat0_fast.
 Proof.
   intros K E R O u v g d l e w hl ll.
-  unfold distances in &e.
+  apply \delta-reduction distances to &e.
+  apply \beta-reduction to &e.
   leibniz (Map.Avl.Law.mapping.search stretch &v (reached &u &g)) in &e.
   match (layering.result &u &g) with | sound rest end.
   match &rest with | least _ end.
@@ -1757,7 +1759,7 @@ Proof.
           (layering.bounding.reversal &l (Nat0.Fast.convert.into.nat0 (\cardinality &l))
             (List.Law.bounding.length &l)).
     let proof order
-      := List.Law.bounding.order &p (Nat0.Fast.convert.into.nat0 (\cardinality &l)) &bound.
+      := List.Law.bounding.order (Nat0.Fast.convert.into.nat0 (\cardinality &l)) &p &bound.
     match (&sound &v &p &f) with | hp _ end.
     match &p with | | x p' end.
     + ex &hp quodlibet.
@@ -1766,6 +1768,7 @@ Proof.
           = \increment (Nat0.Fast.convert.into.nat0 &d).
       {
         leibniz (symm &dp) in |- *.
+        leibniz (List.Law.length.case.recurrence &x &p') in |- *.
         ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &p')).
       }
       leibniz &step in &order.
@@ -1876,7 +1879,7 @@ Proof.
           (layering.bounding.reversal &l' (Nat0.Fast.convert.into.nat0 (\cardinality &l'))
             (List.Law.bounding.length &l')).
     let proof order
-      := List.Law.bounding.order (List.reverse &p) (Nat0.Fast.convert.into.nat0 (\cardinality &l'))
+      := List.Law.bounding.order (Nat0.Fast.convert.into.nat0 (\cardinality &l')) (List.reverse &p)
           (layering.bounding.reversal &p (Nat0.Fast.convert.into.nat0 (\cardinality &l')) &bound).
     ipso
       (modus aequans

@@ -36,7 +36,7 @@ A base type is built from no other type: every constructor takes no argument, so
 - **The problem.** A proposition cannot be computed: `n = 3` is a statement, not an answer. A test that a program runs needs a value that it can return and that a `match` can take apart.
 - **The type.** `Bool` has `true` and `false`.
 - **The operations.** `Bool.not`, `Bool.and`, `Bool.or` and `Bool.xor`; their negations `Bool.nand`, `Bool.nor` and `Bool.xnor`; and the implication `Bool.implies` with its negation `Bool.nimplies`. They are written as words in every file, with no scope to open: `\not`, `\and`, `\or`, `\xor`, `\nand`, `\nor`, `\xnor`, `\implies` and `\nimplies`. `\not` binds tightest, then `\and` and `\nand`, `\xor` and `\xnor`, and `\or` and `\nor`; `\nimplies` and `\implies` come after, and `\implies` groups to the right: `\not true \or false \and true` is `false`, and `a \and b \implies c` is `(a \and b) \implies c`.
-- **Only the words, outside `Bool.v`.** The functions are written by their words everywhere else, and Rocq prints them so. An operation by itself, as an argument, is written in parentheses, as in `Distributive (\and) (\xor)`, `List.summation (\and) true l` or `(\not) \map o`.
+- **Only the words, outside `Bool.v`.** The functions are written by their words everywhere else, and Rocq prints them so. An operation by itself, as an argument, is written in parentheses, as in `Distributive (\and) (\xor)`, `List.fold.map (\and) true l` or `(\not) \map o`.
 - **The gates are those of every type.** Each is the operation of a class of `Types.Typeclass` (`Not`, `And`, `Or`, `Xor`, `Nand`, `Nor`, `Xnor`, `Implies` and `Nimplies`), and the type of its operands chooses it: `true \and false` is the and of `Bool`, and `(6 \and 3)%n0` the bitwise and of `Nat0`, `2`. `Bool`, `Bit`, `Byte` and the words have all nine, `Nat0` and `Nat0.Fast` `\and`, `\or` and `\xor`, and `Kleene3` `\not`, `\and`, `\or` and `\implies`. An operation whose operands have no known type is refused, and `simpl` leaves `a \and b` as it is: `unfold (_ \and _)` unfolds it, and `simpl` then computes it.
 - **The laws are under the gate names**, `Bool.Law.not`, `and`, `or`, `xor`, `nand`, `nor`, `xnor`, `implies` and `nimplies`: `Bool.Law.and.commutativity`, `Bool.Law.not.De.Morgan.and`, `Bool.Law.nand.specification`. The names `conjunction`, `disjunction` and the like are kept for the connectives of propositions.
 - **As a proposition.** `Assert b`, in `Types.Former.Assert`, reads a `Bool` as the proposition that it is `true`, for the laws that tie a test to its statement.
@@ -108,7 +108,7 @@ The two logics give different results only where one argument is `unknown` and t
 
 ### All and any
 
-Each logic folds a list of values into one: `all` is the `\and` of the values, `true` for the empty list, and `any` their `\or`, `false` for the empty list. They are `List.summation` of the logic's `and` and `or`.
+Each logic folds a list of values into one: `all` is the `\and` of the values, `true` for the empty list, and `any` their `\or`, `false` for the empty list. They are `List.fold.map` of the logic's `and` and `or`.
 
 | The values of the list | `Kleene3.Strong.all` | `Kleene3.Weak.all` | `Kleene3.Strong.any` | `Kleene3.Weak.any` |
 |:---|:---|:---|:---|:---|
@@ -148,4 +148,4 @@ Each logic folds a list of values into one: `all` is the `\and` of the values, `
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-13*

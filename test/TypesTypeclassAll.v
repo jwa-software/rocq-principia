@@ -191,7 +191,7 @@ Example types_typeclass_all_computes_iterator_fold_with_fuel
         = (5%n0 \product (Some 1%n0))
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_typeclass_all_delivers_iterator_unfolding
+Example types_typeclass_all_delivers_iterator_computation
   : forall (S : Type) (A : Type) (I : Iterator S A) (P : Type)
       (base : P) (combine : A -> P -> P) (s : S),
       WF.recursion (W := Iterator.wf) (Iterator.fold.step base combine) s
@@ -200,18 +200,18 @@ Example types_typeclass_all_delivers_iterator_unfolding
         | Some (a \product s') =>
             combine a (WF.recursion (W := Iterator.wf) (Iterator.fold.step base combine) s')
         end
-  := @Iterator.Law.unfolding.
+  := @Iterator.Law.computation.
 
-Example types_typeclass_all_delivers_iterator_folding_exhaustion
+Example types_typeclass_all_delivers_iterator_folding_case_base
   : forall (S : Type) (A : Type) (I : Iterator S A) (B : Type) (f : B -> A -> B) (z : B) (s : S),
       Iterator.next s = None -> Iterator.fold f z s = z
-  := @Iterator.Law.folding.exhaustion.
+  := @Iterator.Law.folding.case.base.
 
-Example types_typeclass_all_delivers_iterator_folding_recurrence
+Example types_typeclass_all_delivers_iterator_folding_case_recurrence
   : forall (S : Type) (A : Type) (I : Iterator S A) (B : Type)
       (f : B -> A -> B) (z : B) (s : S) (a : A) (s' : S),
       Iterator.next s = Some (a \product s') -> Iterator.fold f z s = Iterator.fold f (f z a) s'
-  := @Iterator.Law.folding.recurrence.
+  := @Iterator.Law.folding.case.recurrence.
 
 Example types_typeclass_all_delivers_iterator_folding_fuel_resumption
   : forall (S : Type) (A : Type) (I : Iterator S A) (B : Type)

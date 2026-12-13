@@ -9249,9 +9249,9 @@ Module addition. (* IEEE754.Model.Law.addition *)
 
 Module finite. (* IEEE754.Model.Law.addition.finite *)
 
-(* IEEE754.Model.Law.addition.finite.unfolding *)
+(* IEEE754.Model.Law.addition.finite.specification *)
 #[local]
-Lemma unfolding
+Lemma specification
   : \forall (m : Rounding) (sx : Bit) (mx : \Nat0.Fast) (ex : Bin.Signed) (sy : Bit)
     (my : \Nat0.Fast)
       (ey : Bin.Signed),
@@ -9338,7 +9338,7 @@ Proof.
   leibniz
     -> &vx,
     -> &vy,
-    -> (addition.finite.unfolding &m &sx &mx &ex &sy &my &ey)
+    -> (addition.finite.specification &m &sx &mx &ex &sy &my &ey)
     in |- *.
   let e := \min &ex &ey in |- *.
   let ax := (Nat0.Fast.Positive (scale (&ex \sub &e)) \mul &mx)%nat0_fast in |- *.
@@ -9411,8 +9411,8 @@ Lemma commutativity
 Proof.
   intros m sx mx ex sy my ey.
   leibniz
-    -> (addition.finite.unfolding &m &sx &mx &ex &sy &my &ey),
-    -> (addition.finite.unfolding &m &sy &my &ey &sx &mx &ex),
+    -> (addition.finite.specification &m &sx &mx &ex &sy &my &ey),
+    -> (addition.finite.specification &m &sy &my &ey &sx &mx &ex),
     -> (Ordered.Law.minimum.commutativity &ey &ex)
     in |- *.
   let e := \min &ex &ey in |- *.

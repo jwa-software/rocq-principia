@@ -2597,8 +2597,10 @@ Qed.
 
 Module list. (* Map.Avl.Law.conversion.list *)
 
-(* Map.Avl.Law.conversion.list.emptiness *)
-Theorem emptiness
+Module case. (* Map.Avl.Law.conversion.list.case *)
+
+(* Map.Avl.Law.conversion.list.case.base *)
+Theorem base
   : \forall {K : \Universe} {E : Comparable K} (V : \Universe) {R : K -> K -> \Prop}
       {O : Ordered R},
       @convert.from.list K E R O V []%list = \empty.
@@ -2607,18 +2609,20 @@ Proof.
   quod idem est.
 Qed.
 
+End case. (* Map.Avl.Law.conversion.list.case *)
+
 (* The last pair of the list is inserted last. *)
 (* Map.Avl.Law.conversion.list.appending *)
 Theorem appending
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (l : \List[K \Product V]) (p : K \Product V),
-      convert.from.list (List.append l p)
+      convert.from.list (List.append p l)
       = insert ((\pi_1 p) \product (\pi_2 p)) (convert.from.list l).
 Proof.
   intros K E V R O l p.
   unfold convert.from.list in |- *.
   leibniz
-    -> (List.Law.appending.specification &l &p),
+    -> (List.Law.appending.specification &p &l),
     -> (List.Law.folding.left.composition.over.concatenation
       (\fun (m : Avl &K &V) (q : &K \Product &V) .
         insert ((\pi_1 q) \product (\pi_2 q)) m)
@@ -2631,7 +2635,7 @@ Qed.
 Theorem retrieval
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (l : \List[K \Product V]) (k : K) (v : V),
-      find k (convert.from.list (List.append l (k \product v))) = Some v.
+      find k (convert.from.list (List.append (k \product v) l)) = Some v.
 Proof.
   intros K E V R O l k v.
   leibniz (conversion.list.appending &l (&k \product &v)) in |- *.
@@ -2643,7 +2647,7 @@ Theorem independence
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (l : \List[K \Product V]) (p : K \Product V) (j : K),
       \neg (j = \pi_1 p) ->
-      find j (convert.from.list (List.append l p)) = find j (convert.from.list l).
+      find j (convert.from.list (List.append p l)) = find j (convert.from.list l).
 Proof.
   intros K E V R O l p j ne.
   leibniz (conversion.list.appending &l &p) in |- *.

@@ -178,10 +178,17 @@ Theorem replication
 Proof.
   intros A op e M x a.
   match a with | | a' by IH end per Nat.induction.
-  - simpl.
+  - apply \delta-reduction nat to |- *.
+    apply \iota-reduction to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
     match (Monoid.identity &x) with | _ r end.
     ipso &r.
   - simpl.
+    leibniz
+      -> (List.Law.replication.nat.case.recurrence &a' &x),
+      -> (List.Law.folding.right.case.recurrence &op &e &x (List.replicate.nat &a' &x))
+      in |- *.
     leibniz &IH in |- *.
     quod idem est.
 Qed.

@@ -567,6 +567,18 @@ Instance Tree_Avl_iterable
 
 Module Law. (* Tree.Avl.Law *)
 
+(* The height of a node's binary tree, from its subtrees'. *)
+#[local]
+Lemma height_node
+  : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (h : \Nat0.Fast),
+      Tree.Binary.height (convert.into.tree (Tree.Avl.Node l a r h))
+      = \increment
+          (\max (Tree.Binary.height (convert.into.tree l)) (Tree.Binary.height (convert.into.tree r))).
+Proof.
+  intros A l a r h.
+  ipso (Tree.Binary.Law.height.case.recurrence (convert.into.tree &l) &a (convert.into.tree &r)).
+Qed.
+
 Module construction. (* Tree.Avl.Law.construction *)
 
 (* Tree.Avl.Law.construction.measurement *)
@@ -599,6 +611,7 @@ Proof.
     match &m' with | ml mr end.
     modus ponens &IHl, &ml |- el.
     modus ponens &IHr, &mr |- er.
+    leibniz (height_node &l &a &r &h) in |- *.
     simpl.
     leibniz
       -> &e,
@@ -908,47 +921,12 @@ Lemma sequence
       = Tree.Binary.convert.into.list (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
-  unfold rotate.right in |- *.
+  apply \delta-reduction rotate.right to |- *.
+  apply \beta-reduction to |- *.
   match &l with | Leaf | Node ll c lr hl end; try? [quod idem est].
-  match ((height &lr) == (\increment (height &ll))) with | | end |- t.
-  - match &lr with | Leaf | Node lrl d lrr hlr end; try? [quod idem est].
-    unfold node in |- *.
-    simpl.
-    leibniz
-      (List.Law.concatenation.associativity
-        (Tree.Binary.convert.into.list (convert.into.tree &ll))
-        (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &lrl)))
-        (List.Cons &d
-          (List.concat
-            (Tree.Binary.convert.into.list (convert.into.tree &lrr))
-            (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))))
-      in |- *.
-    leibniz
-      (List.Law.concatenation.associativity
-        (Tree.Binary.convert.into.list (convert.into.tree &ll))
-        (List.Cons &c
-          (List.concat
-            (Tree.Binary.convert.into.list (convert.into.tree &lrl))
-            (List.Cons &d (Tree.Binary.convert.into.list (convert.into.tree &lrr)))))
-        (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
-      in |- *.
-    simpl.
-    leibniz
-      (List.Law.concatenation.associativity
-        (Tree.Binary.convert.into.list (convert.into.tree &lrl))
-        (List.Cons &d (Tree.Binary.convert.into.list (convert.into.tree &lrr)))
-        (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
-      in |- *.
-    quod idem est.
-  - unfold node in |- *.
-    simpl.
-    leibniz
-      (List.Law.concatenation.associativity
-        (Tree.Binary.convert.into.list (convert.into.tree &ll))
-        (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &lr)))
-        (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &r))))
-      in |- *.
-    quod idem est.
+  match ((height &lr) == (\increment (height &ll))) with | | end.
+  - match &lr with | Leaf | Node lrl d lrr hlr end; quod idem est.
+  - quod idem est.
 Qed.
 
 (* Tree.Avl.Law.rotation.right.membership *)
@@ -1371,37 +1349,12 @@ Lemma sequence
       = Tree.Binary.convert.into.list (convert.into.tree (node l a r)).
 Proof.
   intros A l a r.
-  unfold rotate.left in |- *.
+  apply \delta-reduction rotate.left to |- *.
+  apply \beta-reduction to |- *.
   match &r with | Leaf | Node rl c rr hr end; try? [quod idem est].
-  match ((height &rl) == (\increment (height &rr))) with | | end |- t.
-  - match &rl with | Leaf | Node rll d rlr hrl end; try? [quod idem est].
-    unfold node in |- *.
-    simpl.
-    leibniz
-      (List.Law.concatenation.associativity
-        (Tree.Binary.convert.into.list (convert.into.tree &l))
-        (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &rll)))
-        (List.Cons &d
-          (List.concat
-            (Tree.Binary.convert.into.list (convert.into.tree &rlr))
-            (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))))
-      in |- *.
-    leibniz
-      (List.Law.concatenation.associativity
-        (Tree.Binary.convert.into.list (convert.into.tree &rll))
-        (List.Cons &d (Tree.Binary.convert.into.list (convert.into.tree &rlr)))
-        (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))
-      in |- *.
-    quod idem est.
-  - unfold node in |- *.
-    simpl.
-    leibniz
-      (List.Law.concatenation.associativity
-        (Tree.Binary.convert.into.list (convert.into.tree &l))
-        (List.Cons &a (Tree.Binary.convert.into.list (convert.into.tree &rl)))
-        (List.Cons &c (Tree.Binary.convert.into.list (convert.into.tree &rr))))
-      in |- *.
-    quod idem est.
+  match ((height &rl) == (\increment (height &rr))) with | | end.
+  - match &rl with | Leaf | Node rll d rlr hrl end; quod idem est.
+  - quod idem est.
 Qed.
 
 (* Tree.Avl.Law.rotation.left.membership *)
@@ -2904,6 +2857,11 @@ Proof.
       leibniz &s in |- *.
       unfold node in |- *.
       simpl.
+      leibniz
+        -> (Tree.Binary.Law.size.case.recurrence
+              (convert.into.tree (insert &a &l)) &b (convert.into.tree &r)),
+        -> (Tree.Binary.Law.size.case.recurrence (convert.into.tree &l) &b (convert.into.tree &r))
+        in |- *.
       leibniz (&IHl &e) in |- *.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l)).
@@ -2923,6 +2881,11 @@ Proof.
       leibniz &s in |- *.
       unfold node in |- *.
       simpl.
+      leibniz
+        -> (Tree.Binary.Law.size.case.recurrence
+              (convert.into.tree &l) &b (convert.into.tree (insert &a &r))),
+        -> (Tree.Binary.Law.size.case.recurrence (convert.into.tree &l) &b (convert.into.tree &r))
+        in |- *.
       leibniz (&IHr &e) in |- *.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l)).
@@ -2958,6 +2921,11 @@ Proof.
       leibniz &s in |- *.
       unfold node in |- *.
       simpl.
+      leibniz
+        -> (Tree.Binary.Law.size.case.recurrence
+              (convert.into.tree (insert &a &l)) &b (convert.into.tree &r)),
+        -> (Tree.Binary.Law.size.case.recurrence (convert.into.tree &l) &b (convert.into.tree &r))
+        in |- *.
       leibniz (&IHl &e) in |- *.
       quod idem est.
     + quod idem est.
@@ -2966,6 +2934,11 @@ Proof.
       leibniz &s in |- *.
       unfold node in |- *.
       simpl.
+      leibniz
+        -> (Tree.Binary.Law.size.case.recurrence
+              (convert.into.tree &l) &b (convert.into.tree (insert &a &r))),
+        -> (Tree.Binary.Law.size.case.recurrence (convert.into.tree &l) &b (convert.into.tree &r))
+        in |- *.
       leibniz (&IHr &e) in |- *.
       quod idem est.
 Qed.
@@ -3375,6 +3348,7 @@ Proof.
   - quod est absurdum.
   - intros m rest.
     simpl.
+    leibniz (Tree.Binary.Law.size.case.recurrence (convert.into.tree &l) &a (convert.into.tree &r)) in |- *.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
       modus aequans (popping.minimum.absence.specification &l), &found |- empty.
@@ -3401,6 +3375,9 @@ Proof.
         in |- *.
       unfold node in |- *.
       simpl.
+      leibniz
+        (Tree.Binary.Law.size.case.recurrence (convert.into.tree &l') &a (convert.into.tree &r))
+        in |- *.
       leibniz (symm &spec) in |- *.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l')).
@@ -3474,6 +3451,7 @@ Proof.
     leibniz &empty in |- *.
     unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in |- *.
     simpl.
+    leibniz (Tree.Binary.Law.size.case.base (A := &A)) in |- *.
     match (Nat0.Fast.Law.addition.identity (\cardinality (convert.into.tree &l))) with | _ ri end.
     unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &ri.
     leibniz &ri in |- *.
@@ -3485,6 +3463,9 @@ Proof.
     unfold node in |- *.
     unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in |- *.
     simpl.
+    leibniz
+      (Tree.Binary.Law.size.case.recurrence (convert.into.tree &l) &m (convert.into.tree &r'))
+      in |- *.
     leibniz (symm &spec) in |- *.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l)).
@@ -5235,6 +5216,11 @@ Proof.
       leibniz &s in |- *.
       unfold node in |- *.
       simpl.
+      leibniz
+        -> (Tree.Binary.Law.size.case.recurrence
+              (convert.into.tree (remove &a &l)) &b (convert.into.tree &r)),
+        -> (Tree.Binary.Law.size.case.recurrence (convert.into.tree &l) &b (convert.into.tree &r))
+        in |- *.
       leibniz (symm (&IHl &e)) in |- *.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree (remove &a &l))).
@@ -5250,13 +5236,21 @@ Proof.
       quod idem est.
     + let proof j := joining.size &l &r.
       unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &j.
-      leibniz &j in |- *.
+      leibniz
+        -> &j,
+        -> (Tree.Binary.Law.size.case.recurrence (convert.into.tree &l) &b (convert.into.tree &r))
+        in |- *.
       quod idem est.
     + let proof s := balancing.size &l &b (remove &a &r).
       unfold (\cardinality _), Tree.Binary.Tree_Binary_sized in &s.
       leibniz &s in |- *.
       unfold node in |- *.
       simpl.
+      leibniz
+        -> (Tree.Binary.Law.size.case.recurrence
+              (convert.into.tree &l) &b (convert.into.tree (remove &a &r))),
+        -> (Tree.Binary.Law.size.case.recurrence (convert.into.tree &l) &b (convert.into.tree &r))
+        in |- *.
       leibniz (symm (&IHr &e)) in |- *.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       let x := Nat0.Fast.convert.into.nat0 (\cardinality (convert.into.tree &l)).
@@ -5293,6 +5287,11 @@ Proof.
       leibniz &s in |- *.
       unfold node in |- *.
       simpl.
+      leibniz
+        -> (Tree.Binary.Law.size.case.recurrence
+              (convert.into.tree (remove &a &l)) &b (convert.into.tree &r)),
+        -> (Tree.Binary.Law.size.case.recurrence (convert.into.tree &l) &b (convert.into.tree &r))
+        in |- *.
       leibniz (&IHl &e) in |- *.
       quod idem est.
     + ex &e quodlibet.
@@ -5301,6 +5300,11 @@ Proof.
       leibniz &s in |- *.
       unfold node in |- *.
       simpl.
+      leibniz
+        -> (Tree.Binary.Law.size.case.recurrence
+              (convert.into.tree &l) &b (convert.into.tree (remove &a &r))),
+        -> (Tree.Binary.Law.size.case.recurrence (convert.into.tree &l) &b (convert.into.tree &r))
+        in |- *.
       leibniz (&IHr &e) in |- *.
       quod idem est.
 Qed.
@@ -5673,6 +5677,10 @@ Proof.
   leibniz
     -> &IHl,
     -> &IHr
+    in |- *.
+  unfold (_ \map _), Tree.Binary.Tree_Binary_functor in |- *.
+  leibniz
+    (Tree.Binary.Law.mapping.case.recurrence &f (convert.into.tree &l) &a (convert.into.tree &r))
     in |- *.
   quod idem est.
 Qed.

@@ -463,14 +463,14 @@ Example coding_all_delivers_json_member_projection
 
 Example coding_all_delivers_json_member_retrieval
   : forall (name : Utf8.String) (l : List (Utf8.String \Product Json)) (v : Json),
-      Json.member name (Json.Object (List.append l (name \product v))) = Some v
+      Json.member name (Json.Object (List.append (name \product v) l)) = Some v
   := Json.Law.member.retrieval.
 
 Example coding_all_delivers_json_member_independence
   : forall (name : Utf8.String) (l : List (Utf8.String \Product Json))
       (p : Utf8.String \Product Json),
       ~ (name = \pi_1 p) ->
-      Json.member name (Json.Object (List.append l p)) = Json.member name (Json.Object l)
+      Json.member name (Json.Object (List.append p l)) = Json.member name (Json.Object l)
   := Json.Law.member.independence.
 
 Example coding_all_computes_json_select
@@ -513,7 +513,7 @@ Example coding_all_delivers_json_selection_name
 
 Example coding_all_delivers_json_selection_index
   : forall (i : Nat0.Fast) (l : List Json),
-      Json.select (Json.Selector.Index i :: [])%list (Json.Array l) = List.nth l i
+      Json.select (Json.Selector.Index i :: [])%list (Json.Array l) = List.nth i l
   := Json.Law.selection.index.
 
 Example coding_all_delivers_json_test_null_of_null
@@ -599,6 +599,134 @@ Example coding_all_delivers_json_object_of_an_object
 Example coding_all_delivers_json_equality_reflection
   : forall (j : Json) (k : Json), Json.equal_to j k = true <-> j = k
   := Json.Law.equality.reflection.
+
+Example coding_all_delivers_json_equality_case_base_null
+  : Json.equal_to Json.Null Json.Null = true
+  := Json.Law.equality.case.base.null.
+
+Example coding_all_delivers_json_equality_case_base_boolean
+  : forall (b1 : Bool) (b2 : Bool),
+      Json.equal_to (Json.Boolean b1) (Json.Boolean b2) = Bool.equal_to b1 b2
+  := Json.Law.equality.case.base.boolean.
+
+Example coding_all_delivers_json_equality_case_base_number
+  : forall (m1 : Bin.Signed) (x1 : Bin.Signed) (m2 : Bin.Signed) (x2 : Bin.Signed),
+      Json.equal_to (Json.Number m1 x1) (Json.Number m2 x2) = And.and (m1 == m2) (x1 == x2)
+  := Json.Law.equality.case.base.number.
+
+Example coding_all_delivers_json_equality_case_base_string
+  : forall (s1 : Utf8.String) (s2 : Utf8.String),
+      Json.equal_to (Json.String s1) (Json.String s2) = (s1 == s2)
+  := Json.Law.equality.case.base.string.
+
+Example coding_all_delivers_json_equality_case_recurrence_array
+  : forall (l1 : List Json) (l2 : List Json),
+      Json.equal_to (Json.Array l1) (Json.Array l2) = List.equal_to Json.equal_to l1 l2
+  := Json.Law.equality.case.recurrence.array.
+
+Example coding_all_delivers_json_equality_case_recurrence_object
+  : forall (l1 : List (Utf8.String \Product Json)) (l2 : List (Utf8.String \Product Json)),
+      Json.equal_to (Json.Object l1) (Json.Object l2)
+      = List.equal_to (Product.equal_to ((==) \product Json.equal_to)) l1 l2
+  := Json.Law.equality.case.recurrence.object.
+
+Example coding_all_delivers_json_absorbing_case_base_null
+  : forall (S : Type) (Code : Type) (H : Hasher S Code) (s : S),
+      Json.hash.absorb Json.Null s
+      = Hasher.absorb false (Hasher.absorb false (Hasher.absorb false s))
+  := @Json.Law.absorbing.case.base.null.
+
+Example coding_all_delivers_json_absorbing_case_base_boolean
+  : forall (S : Type) (Code : Type) (H : Hasher S Code) (b : Bool) (s : S),
+      Json.hash.absorb (Json.Boolean b) s
+      = Hasher.absorb b (Hasher.absorb true (Hasher.absorb false (Hasher.absorb false s)))
+  := @Json.Law.absorbing.case.base.boolean.
+
+Example coding_all_delivers_json_absorbing_case_base_number
+  : forall (S : Type) (Code : Type) (H : Hasher S Code) (m : Bin.Signed) (x : Bin.Signed) (s : S),
+      Json.hash.absorb (Json.Number m x) s
+      = Bin.Signed.hash.absorb x (Bin.Signed.hash.absorb m
+          (Hasher.absorb false (Hasher.absorb true (Hasher.absorb false s))))
+  := @Json.Law.absorbing.case.base.number.
+
+Example coding_all_delivers_json_absorbing_case_base_string
+  : forall (S : Type) (Code : Type) (H : Hasher S Code) (t : Utf8.String) (s : S),
+      Json.hash.absorb (Json.String t) s
+      = Utf8.String.hash.absorb t (Hasher.absorb true (Hasher.absorb true (Hasher.absorb false s)))
+  := @Json.Law.absorbing.case.base.string.
+
+Example coding_all_delivers_json_absorbing_case_recurrence_array
+  : forall (S : Type) (Code : Type) (H : Hasher S Code) (l : List Json) (s : S),
+      Json.hash.absorb (Json.Array l) s
+      = List.hash.absorb Json.hash.absorb l
+          (Hasher.absorb false (Hasher.absorb false (Hasher.absorb true s)))
+  := @Json.Law.absorbing.case.recurrence.array.
+
+Example coding_all_delivers_json_absorbing_case_recurrence_object
+  : forall (S : Type) (Code : Type) (H : Hasher S Code) (l : List (Utf8.String \Product Json))
+      (s : S),
+      Json.hash.absorb (Json.Object l) s
+      = List.hash.absorb (Product.hash.absorb (Utf8.String.hash.absorb \product Json.hash.absorb)) l
+          (Hasher.absorb true (Hasher.absorb false (Hasher.absorb true s)))
+  := @Json.Law.absorbing.case.recurrence.object.
+
+Example coding_all_delivers_json_generation_utf8_string_case_base_null
+  : Json.generator.utf8.string Json.Null = "null"%utf8
+  := Json.Law.generation.utf8.string.case.base.null.
+
+Example coding_all_delivers_json_generation_utf8_string_case_base_string
+  : forall (s : Utf8.String), Json.generator.utf8.string (Json.String s) = Json.quote s
+  := Json.Law.generation.utf8.string.case.base.string.
+
+Example coding_all_delivers_json_generation_utf8_string_case_base_array
+  : Json.generator.utf8.string (Json.Array []%list) = "[]"%utf8
+  := Json.Law.generation.utf8.string.case.base.array.
+
+Example coding_all_delivers_json_generation_utf8_string_case_base_object
+  : Json.generator.utf8.string (Json.Object []%list) = "{}"%utf8
+  := Json.Law.generation.utf8.string.case.base.object.
+
+Example coding_all_delivers_json_generation_utf8_string_case_recurrence_array
+  : forall (a : Json) (l : List Json),
+      Json.generator.utf8.string (Json.Array (a :: l)%list)
+      = ("[" ++ Json.generator.utf8.string a ++
+          (fix others (l : List Json) : Utf8.String :=
+            match l with
+            | List.Nil       => "]"%utf8
+            | List.Cons b l' => ("," ++ Json.generator.utf8.string b ++ others l')%utf8
+            end) l)%utf8
+  := Json.Law.generation.utf8.string.case.recurrence.array.
+
+Example coding_all_delivers_json_generation_utf8_string_case_base_boolean
+  : forall (b : Bool),
+      Json.generator.utf8.string (Json.Boolean b)
+      = match b with
+        | true  => "true"%utf8
+        | false => "false"%utf8
+        end
+  := Json.Law.generation.utf8.string.case.base.boolean.
+
+Example coding_all_delivers_json_generation_utf8_string_case_base_number
+  : Json.generator.utf8.string (Json.Number (Bin.Signed.Negative 3%nat_fast_decimal) Bin.Signed.Zero)
+    = "-3"%utf8
+  := Json.Law.generation.utf8.string.case.base.number _ _.
+
+Example coding_all_delivers_json_generation_utf8_string_case_recurrence_object
+  : forall (n : Utf8.String) (v : Json) (l : List (Utf8.String \Product Json)),
+      Json.generator.utf8.string (Json.Object ((n \product v) :: l)%list)
+      = ("{" ++
+          (Json.quote n ++ ":" ++ Json.generator.utf8.string v)%utf8 ++
+          (fix others (l : List (Utf8.String \Product Json)) : Utf8.String :=
+            match l with
+            | List.Nil       => "}"%utf8
+            | List.Cons q l' =>
+                ("," ++
+                  match q with
+                  | n \product v => (Json.quote n ++ ":" ++ Json.generator.utf8.string v)%utf8
+                  end ++
+                  others l')%utf8
+            end) l)%utf8
+  := Json.Law.generation.utf8.string.case.recurrence.object.
 
 Example coding_all_delivers_json_comparable
   : forall (a : Json) (b : Json),
@@ -718,6 +846,88 @@ Example coding_all_delivers_json_reading_character_inversion
           (Json.read.characters l)
   := Json.Law.reading.character.inversion.
 
+Example coding_all_delivers_json_reading_characters_case_base
+  : Json.read.characters []%list = Error (Json.Error.UnexpectedEnd \product []%list)
+  := Json.Law.reading.characters.case.base.
+
+Example coding_all_delivers_json_reading_characters_case_recurrence
+  : forall (c0 : Utf8) (l0 : List Utf8),
+      Json.read.characters (c0 :: l0)%list
+      = let prepend := fun (c : Utf8) (l' : List Utf8) .
+          Result.map (Product.map.first (fun (s : List Utf8) . (c :: s)%list))
+            (Json.read.characters l') in
+        let unit := fun (u : Nat0.Fast) (l' : List Utf8) .
+          match Utf8.convert.from.u32 (U32.convert.from.nat0.fast u) with
+          | Some c => prepend c l'
+          | None   => Error (Json.Error.LoneSurrogate \product (c0 :: l0)%list)
+          end in
+        let pair := fun (high : Nat0.Fast) (l' : List Utf8) .
+          match l' with
+          | List.Cons b (List.Cons u (List.Cons k3 (List.Cons k2 (List.Cons k1 (List.Cons k0 l''))))) =>
+              match (Utf8.test.code.unit b 0x5c%byte \and Utf8.test.code.unit u 0x75%byte) with
+              | false => Error (Json.Error.LoneSurrogate \product (c0 :: l0)%list)
+              | true  =>
+                  match Json.unescape.code.unit k3 k2 k1 k0 with
+                  | None     => Error (Json.Error.LoneSurrogate \product (c0 :: l0)%list)
+                  | Some low =>
+                      match
+                        ((1101110000000000%nat0_fast \precedes_or_equal_to low)
+                          \and (low \precedes_or_equal_to 1101111111111111%nat0_fast))
+                      with
+                      | false => Error (Json.Error.LoneSurrogate \product (c0 :: l0)%list)
+                      | true  =>
+                          unit
+                            (10000000000000000
+                              + Nat0.Fast.sub.saturating high 1101100000000000 * 10000000000
+                              + Nat0.Fast.sub.saturating low 1101110000000000)%nat0_fast
+                            l''
+                      end
+                  end
+              end
+          | _ => Error (Json.Error.LoneSurrogate \product (c0 :: l0)%list)
+          end in
+        match Utf8.test.code.unit c0 0x22%byte with
+        | true  => Ok ([]%list \product l0)
+        | false =>
+            match Utf8.test.code.unit c0 0x5c%byte with
+            | false =>
+                match Utf8.test.c0.control c0 with
+                | true  => Error (Json.Error.ControlCharacter \product (c0 :: l0)%list)
+                | false => prepend c0 l0
+                end
+            | true  =>
+                match l0 with
+                | List.Nil       => Error (Json.Error.UnexpectedEnd \product []%list)
+                | List.Cons e l'' =>
+                    match Json.unescape e with
+                    | Some c' => prepend c' l''
+                    | None    =>
+                        match Utf8.test.code.unit e 0x75%byte with
+                        | false => Error (Json.Error.InvalidEscape \product (c0 :: l0)%list)
+                        | true  =>
+                            match l'' with
+                            | List.Cons h3 (List.Cons h2 (List.Cons h1 (List.Cons h0 l'''))) =>
+                                match Json.unescape.code.unit h3 h2 h1 h0 with
+                                | None      =>
+                                    Error (Json.Error.InvalidEscape \product (c0 :: l0)%list)
+                                | Some high =>
+                                    match
+                                      ((1101100000000000%nat0_fast \precedes_or_equal_to high)
+                                        \and (high \precedes_or_equal_to 1101101111111111%nat0_fast))
+                                    with
+                                    | false => unit high l'''
+                                    | true  => pair high l'''
+                                    end
+                                end
+                            | _ => Error (Json.Error.InvalidEscape \product (c0 :: l0)%list)
+                            end
+                        end
+                    end
+                end
+            end
+        end
+  := Json.Law.reading.characters.case.recurrence.
+
 Example coding_all_delivers_json_reading_characters_inversion
   : forall (cs : List Utf8) (l : List Utf8),
       Json.read.characters
@@ -733,10 +943,20 @@ Example coding_all_delivers_json_reading_string_inversion
       Json.read.string (Utf8.String.convert.into.list (Json.quote s) ++ l)%list = Ok (s \product l)
   := Json.Law.reading.string.inversion.
 
-Example coding_all_delivers_json_fuel_unfolding
+Example coding_all_delivers_json_quotation_specification
+  : forall (s : Utf8.String),
+      Utf8.String.convert.into.list (Json.quote s)
+      = (""""%utf8c
+          :: (Utf8.String.convert.into.list
+                (List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (Json.escape c ++ rest)%utf8)
+                  Utf8.String.empty (Utf8.String.convert.into.list s))
+              ++ """"%utf8c :: []))%list
+  := Json.Law.quotation.specification.
+
+Example coding_all_delivers_json_fuel_case_recurrence
   : forall (f : Nat.Fast) (c : Utf8) (l : List Utf8),
       Json.fuel f (c :: l)%list = (\increment (\increment (Json.fuel f l)))%nat_fast
-  := Json.Law.fuel.unfolding.
+  := Json.Law.fuel.case.recurrence.
 
 Example coding_all_delivers_json_fuel_successor
   : forall (f : Nat.Fast) (l : List Utf8),
@@ -749,15 +969,19 @@ Example coding_all_delivers_json_fuel_concatenation
   := Json.Law.fuel.concatenation.
 
 Example coding_all_delivers_json_fuel_succession
-  : forall (f : Nat.Fast),
-      Json.read.iterate (\increment f)%nat_fast Json.read.exhausted
+  : forall (X : Type) (f : Nat.Fast),
+      Json.read.iterate (X := X) (\increment f)%nat_fast Json.read.exhausted
       = Json.read.step (Json.read.iterate f Json.read.exhausted)
   := Json.Law.fuel.succession.
 
 Example coding_all_delivers_json_fuel_decomposition
-  : forall (g : Nat.Fast) (R : Json.read.Readers),
-      forsome (R' : Json.read.Readers), Json.read.iterate g R = Json.read.step R'
+  : forall (X : Type) (g : Nat.Fast) (R : Json.Readers X),
+      forsome (R' : Json.Readers X), Json.read.iterate g R = Json.read.step R'
   := Json.Law.fuel.decomposition.
+
+Example coding_all_delivers_json_fuel_exhaustion_uniformity
+  : Json.read.Uniform (fun (X : Type) . @Json.read.exhausted X)
+  := Json.Law.fuel.exhaustion.uniformity.
 
 Example coding_all_delivers_json_reading_whitespace_consumption
   : forall (l : List Utf8),
@@ -773,6 +997,19 @@ Example coding_all_delivers_json_reading_digits_consumption
   : forall (l : List Utf8),
       forsome (p : List Utf8), l = (p ++ \pi_2 (Json.read.digits l))%list
   := Json.Law.reading.digits.consumption.
+
+Example coding_all_delivers_json_reading_digits_case_base
+  : Json.read.digits []%list = (Literal.DEC.Unsigned.End \product []%list)
+  := Json.Law.reading.digits.case.base.
+
+Example coding_all_delivers_json_reading_digits_case_recurrence
+  : forall (c : Utf8) (l : List Utf8),
+      Json.read.digits (c :: l)%list
+      = match Utf8.convert.into.dec c with
+        | Some digit => Product.map.first digit (Json.read.digits l)
+        | None       => (Literal.DEC.Unsigned.End \product (c :: l)%list)
+        end
+  := Json.Law.reading.digits.case.recurrence.
 
 Example coding_all_delivers_json_reading_integer_consumption
   : forall (l : List Utf8) (i : Literal.DEC.Unsigned) (r : List Utf8),
@@ -840,10 +1077,6 @@ Example coding_all_delivers_json_reading_value_sufficiency
       = Json.read.value (Json.fuel 1%nat_fast l) l
   := Json.Law.reading.value.sufficiency.
 
-Example coding_all_delivers_json_conversion_utf8_string_fast_section
-  : forall (v : Json), Json.convert.from.utf8.string.fast (Json.convert.into.utf8.string v) = Ok v
-  := Json.Law.conversion.utf8.string.fast.section.
-
 Example coding_all_delivers_json_reading_literal_inexhaustibility
   : forall (w : List Utf8) (l : List Utf8) (r : List Utf8),
       ~ (Json.read.literal w l = Error (Json.Error.OutOfFuel \product r))
@@ -878,15 +1111,6 @@ Example coding_all_delivers_json_reading_primitive_inexhaustibility
   : forall (l : List Utf8) (r : List Utf8),
       ~ (Json.read.primitive l = Error (Json.Error.OutOfFuel \product r))
   := Json.Law.reading.primitive.inexhaustibility.
-
-Example coding_all_delivers_json_conversion_utf8_string_fast_inexhaustibility
-  : forall (s : Utf8.String) (n : Nat0.Fast),
-      ~ (Json.convert.from.utf8.string.fast s = Error (Json.Error.OutOfFuel \product n))
-  := Json.Law.conversion.utf8.string.fast.inexhaustibility.
-
-Example coding_all_delivers_json_conversion_utf8_string_agreement
-  : forall (s : Utf8.String), Json.convert.from.utf8.string s = Json.convert.from.utf8.string.fast s
-  := Json.Law.conversion.utf8.string.agreement.
 
 Example coding_all_delivers_json_conversion_utf8_string_section
   : forall (v : Json), Json.convert.from.utf8.string (Json.convert.into.utf8.string v) = Ok v
@@ -951,7 +1175,7 @@ Example coding_all_computes_json_read_string_of_an_invalid_escape
   := Identity.reflexivity _.
 
 Example coding_all_computes_json_read_value_of_no_fuel
-  : Json.read.Readers.value Json.read.exhausted (Utf8.String.convert.into.list "1"%utf8)
+  : Json.Readers.value Json.read.exhausted (Utf8.String.convert.into.list "1"%utf8) (fun q . q)
     = Error (Json.Error.OutOfFuel \product (Utf8.String.convert.into.list "1"%utf8))
   := Identity.reflexivity _.
 
@@ -1113,26 +1337,11 @@ Example coding_all_computes_json_convert_from_utf8_string_of_a_raw_control_chara
     = Error (Json.Error.ControlCharacter \product 1%nat0_fast_decimal)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_descend_value
-  : Json.descend.value (Utf8.String.convert.into.list "[1] x"%utf8)
+Example coding_all_computes_json_read_value
+  : Json.read.value 3%nat_fast_decimal (Utf8.String.convert.into.list "[1] x"%utf8)
     = Ok
         ((Json.Array (Json.Number 1%nat_fast_decimal 0%b :: [])%list) \product
           (Utf8.String.convert.into.list " x"%utf8))
-  := Identity.reflexivity _.
-
-Example coding_all_computes_json_convert_from_utf8_string_fast
-  : Json.convert.from.utf8.string.fast "{""a"":[null,true,15e-1,""b""]}"%utf8
-    = Ok coding_all_delivers_json
-  := Identity.reflexivity _.
-
-Example coding_all_computes_json_convert_from_utf8_string_fast_of_an_empty_text
-  : Json.convert.from.utf8.string.fast ""%utf8
-    = Error (Json.Error.UnexpectedEnd \product 0%nat0_fast_decimal)
-  := Identity.reflexivity _.
-
-Example coding_all_computes_json_convert_from_utf8_string_fast_of_a_trailing_comma_in_an_array
-  : Json.convert.from.utf8.string.fast "[1,]"%utf8
-    = Error (Json.Error.UnexpectedCharacter \product 3%nat0_fast_decimal)
   := Identity.reflexivity _.
 
 Example coding_all_computes_u8_hash

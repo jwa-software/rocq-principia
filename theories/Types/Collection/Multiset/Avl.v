@@ -1442,9 +1442,11 @@ Module conversion. (* Multiset.Avl.Law.conversion *)
 
 Module from. (* Multiset.Avl.Law.conversion.from *)
 
+Module accumulator. (* Multiset.Avl.Law.conversion.from.accumulator *)
+
 (* Inserting the elements of [l] into [x] adds their count to the count in [x]. *)
-(* Multiset.Avl.Law.conversion.from.accumulation *)
-Lemma accumulation
+(* Multiset.Avl.Law.conversion.from.accumulator.generality *)
+Lemma generality
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (u : A) (l : \List[A]) (x : Avl A),
       count u (List.fold.left (\fun (y : Avl A) (a : A) . insert a y) x l)
@@ -1483,6 +1485,8 @@ Proof.
         (List.count (\fun (b : &A) . (b == &u)) &l')).
 Qed.
 
+End accumulator. (* Multiset.Avl.Law.conversion.from.accumulator *)
+
 (* Multiset.Avl.Law.conversion.from.specification *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
@@ -1492,7 +1496,7 @@ Proof.
   intros A E R O l u.
   unfold convert.from.list in |- *.
   leibniz
-    -> (conversion.from.accumulation &u &l \empty),
+    -> (conversion.from.accumulator.generality &u &l \empty),
     -> (emptiness.specification &u)
     in |- *.
   match (Nat0.Fast.Law.addition.identity (List.count (\fun (b : &A) . (b == &u)) &l)) with
@@ -1518,7 +1522,7 @@ Proof.
     := @Map.Avl.Annotated.Law.annotation.expansion &A &E &R &O \Nat0.Fast (\add) 0 _ &u
         (Map.Avl.map Nat0.Fast.Positive &m).
   let proof s
-    := List.Law.summation.mapping (\add) 0
+    := List.Law.folding.map.mapping (\add) 0
         (\fun (p : &A \Product \Nat0.Fast) . Support.iverson 0 (\pi_2 p) ((\pi_1 p) == &u))
         (Product.map.second Nat0.Fast.Positive) (Map.Avl.convert.into.list &m).
   leibniz
@@ -1526,7 +1530,9 @@ Proof.
     -> (Map.Avl.Law.mapping.conversion Nat0.Fast.Positive &m),
     -> &s
     in |- *.
-  unfold convert.into.list in |- *.
+  apply \delta-reduction convert.into.list to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
   let ps := Map.Avl.convert.into.list &m in |- *.
   let proof ps := &ps.
   extro &ps.
@@ -1539,7 +1545,8 @@ Proof.
           \bind (\fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))
         = List.replicate n &k
           ++ (&ps' \bind (\fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p)))
-      := Identity.reflexivity _.
+      := List.Law.binding.case.recurrence (&k \product &n) &ps'
+          (\fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p)).
     leibniz &b in |- *.
     leibniz
       (List.Law.counting.additivity.over.concatenation
@@ -1549,7 +1556,7 @@ Proof.
       in |- *.
     leibniz &IH in |- *.
     leibniz (List.Law.counting.replication (\fun (b : &A) . (b == &u)) n &k) in |- *.
-    quod idem est.
+    ipso (List.Law.folding.map.case.recurrence _ _ _ _ _).
 Qed.
 
 End into. (* Multiset.Avl.Law.conversion.into *)

@@ -104,24 +104,25 @@ Definition arrange
   match fuel with
   | Nat0.Zero       => finish l
   | Nat0.Positive p =>
-      (fix go (fuel : \Nat) (l : \List[K]) {struct fuel} : Option (\List[K]) :=
+      (fix go (fuel : \Nat) (l : \List[K]) (acc : \List[K]) {struct fuel} : Option (\List[K]) :=
         match l with
-        | List.Nil      => Some List.Nil
+        | List.Nil      => Some (List.reverse acc)
         | List.Cons _ _ =>
             match source g l l with
             | None   => None
             | Some s =>
-                match
-                  match fuel with
-                  | Nat.One             => finish (others s l)
-                  | Nat.Successor fuel' => go fuel' (others s l)
-                  end
-                with
-                | None       => None
-                | Some order => Some (List.Cons s order)
+                match fuel with
+                | Nat.One             =>
+                    match finish (others s l) with
+                    | None       => None
+                    | Some order =>
+                        Some (List.fold.left (\fun (u : \List[K]) (x : K) . List.Cons x u)
+                          (List.Cons s order) acc)
+                    end
+                | Nat.Successor fuel' => go fuel' (others s l) (List.Cons s acc)
                 end
             end
-        end) p l
+        end) p l List.Nil
   end.
 
 (* The vertices, each before its successors, [None] exactly where [g] has a
@@ -435,13 +436,16 @@ Module bounding. (* Graph.Directed.Topological.Law.arranging.bounding *)
 Lemma strictness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (s : K) (l : \List[K]) (x : K) (fuel : \Nat0),
-      s \in (x :: l)%list -> List.Bounded l fuel ->
-      List.Bounded (others s (x :: l)%list) fuel.
+      s \in (x :: l)%list -> List.Bounded fuel l ->
+      List.Bounded fuel (others s (x :: l)%list).
 Proof.
   intros K E R O s l.
   match &l with | | y l' by IH end per List.induction.
   - intros x fuel c b.
-    unfold others, List.filter in |- *.
+    apply \delta-reduction others to |- *.
+    apply \beta-reduction to |- *.
+    leibniz (List.Law.filtering.case.recurrence (\fun (v : &K) . \not (v == &s)) &x []%list) in |- *.
+    apply \beta-reduction to |- *.
     match (&x == &s) with | true | false end |- q.
     + ipso \verum.
     + match &c with | same | z end.
@@ -449,11 +453,16 @@ Proof.
         ex (&other (symm &same)) quodlibet.
       * ex &z quodlibet.
   - intros x fuel c b.
-    unfold others, List.filter in |- *.
+    apply \delta-reduction others to |- *.
+    apply \beta-reduction to |- *.
+    leibniz
+      (List.Law.filtering.case.recurrence (\fun (v : &K) . \not (v == &s)) &x (&y :: &l')%list)
+      in |- *.
+    apply \beta-reduction to |- *.
     match (&x == &s) with | true | false end |- q.
     + ipso
         (List.Law.bounding.filtering
-          (\fun (v : &K) . \not (v == &s)) (&y :: &l')%list &fuel
+          (\fun (v : &K) . \not (v == &s)) &fuel (&y :: &l')%list
           &b).
     + match &c with | same | later end.
       * let proof other := modus aequans (Setoid.Decidable.Law.equality.refutation &x &s), &q.
@@ -473,7 +482,7 @@ Module finishing. (* Graph.Directed.Topological.Law.arranging.finishing *)
 (* Graph.Directed.Topological.Law.arranging.finishing.boundedness *)
 #[local]
 Lemma boundedness
-  : \forall {K : \Universe} (l : \List[K]), List.Bounded l Nat0.Zero -> finish l = None -> \Falsum.
+  : \forall {K : \Universe} (l : \List[K]), List.Bounded Nat0.Zero l -> finish l = None -> \Falsum.
 Proof.
   intros K l b e.
   match &l with | | x l' end; quod est absurdum.
@@ -498,9 +507,61 @@ End finishing. (* Graph.Directed.Topological.Law.arranging.finishing *)
 
 Module stepping. (* Graph.Directed.Topological.Law.arranging.stepping *)
 
-(* Graph.Directed.Topological.Law.arranging.stepping.emptiness *)
+(* The loop of [arrange] puts its accumulator, reversed, in front of the order [arrange]
+ * finds.
+ *)
 #[local]
-Lemma emptiness
+Lemma loop
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+    (g : Graph.Directed K) (p : \Nat) (l : \List[K]) (acc : \List[K]),
+      (fix go (fuel : \Nat) (l : \List[K]) (acc : \List[K]) {struct fuel} : Option (\List[K]) :=
+        match l with
+        | List.Nil      => Some (List.reverse acc)
+        | List.Cons _ _ =>
+            match source g l l with
+            | None   => None
+            | Some s =>
+                match fuel with
+                | Nat.One             =>
+                    match finish (others s l) with
+                    | None       => None
+                    | Some order =>
+                        Some (List.fold.left (\fun (u : \List[K]) (x : K) . List.Cons x u)
+                          (List.Cons s order) acc)
+                    end
+                | Nat.Successor fuel' => go fuel' (others s l) (List.Cons s acc)
+                end
+            end
+        end)
+        p l acc
+      = match arrange g (Nat0.Positive p) l with
+        | None       => None
+        | Some order => Some (List.fold.left (\fun (u : \List[K]) (x : K) . List.Cons x u) order acc)
+        end.
+Proof.
+  intros K E R O g p.
+  match &p with | One | Successor (p' by IH) end per Nat.induction;
+    intros l acc; match &l with | Nil | Cons x l' end; try? [quod idem est];
+    apply \delta-reduction arrange to |- *;
+    apply \beta-reduction to |- *;
+    apply \iota-reduction to |- *;
+    apply \beta-reduction to |- *;
+    apply \iota-reduction to |- *;
+    match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end; try? [quod idem est].
+  - match (finish (others &s (&x :: &l')%list)) with | | order end; quod idem est.
+  - leibniz
+      -> (&IH (others &s (&x :: &l')%list) (List.Cons &s &acc)),
+      -> (&IH (others &s (&x :: &l')%list) (List.Cons &s List.Nil))
+      in |- *.
+    match (arrange &g (Nat0.Positive &p') (others &s (&x :: &l')%list)) with | | order end;
+      quod idem est.
+Qed.
+
+Module case. (* Graph.Directed.Topological.Law.arranging.stepping.case *)
+
+(* Graph.Directed.Topological.Law.arranging.stepping.case.base *)
+#[local]
+Lemma base
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
     (g : Graph.Directed K)
       (fuel : \Nat0),
@@ -514,7 +575,7 @@ Proof.
     + quod idem est.
 Qed.
 
-(* Graph.Directed.Topological.Law.arranging.stepping.last *)
+(* Graph.Directed.Topological.Law.arranging.stepping.case.last *)
 #[local]
 Lemma last
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
@@ -535,9 +596,9 @@ Proof.
   quod idem est.
 Qed.
 
-(* Graph.Directed.Topological.Law.arranging.stepping.next *)
+(* Graph.Directed.Topological.Law.arranging.stepping.case.recurrence *)
 #[local]
-Lemma next
+Lemma recurrence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
     (g : Graph.Directed K)
       (fuel : \Nat)
@@ -553,8 +614,16 @@ Lemma next
         end.
 Proof.
   intros K E R O g fuel x l.
-  quod idem est.
+  apply \delta-reduction arrange to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  match (source &g (&x :: &l)%list (&x :: &l)%list) with | | s end; try? [quod idem est].
+  ipso (arranging.stepping.loop &g &fuel (others &s (&x :: &l)%list) (List.Cons &s List.Nil)).
 Qed.
+
+End case. (* Graph.Directed.Topological.Law.arranging.stepping.case *)
 
 End stepping. (* Graph.Directed.Topological.Law.arranging.stepping *)
 
@@ -578,7 +647,10 @@ Proof.
     + intro h.
       ipso &h.
   - intros l1 v l2.
-    match &l1 with | | y l1' end; unfold List.concat in |- *; quod est absurdum.
+    match &l1 with | | y l1' end.
+    + quod est absurdum.
+    + leibniz (List.Law.concatenation.case.recurrence &y &l1' (&v :: &l2)%list) in |- *.
+      quod est absurdum.
 Qed.
 
 (* [s] followed by what is left of [l] without [s] holds what [l] holds. *)
@@ -630,7 +702,8 @@ Lemma ordering
 Proof.
   intros K E R O g s rest l blocked covered coverage ordered l1 v l2.
   match &l1 with | | y l1' end.
-  - unfold List.concat in |- *.
+  - apply \delta-reduction List.concat to |- *.
+    apply \beta-reduction to |- *.
     intro e.
     match (List.Law.cons.injectivity &e) with | sv rl end.
     leibniz (symm &sv) in |- *.
@@ -645,7 +718,7 @@ Proof.
   - intro e.
     let proof e'
       : (&s :: &rest)%list = (&y :: (&l1' ++ &v :: &l2))%list
-      := &e.
+      := trans &e, (List.Law.concatenation.case.recurrence &y &l1' (&v :: &l2)%list).
     match (List.Law.cons.injectivity &e') with | _ rl end.
     ipso (&ordered &l1' &v &l2 &rl).
 Qed.
@@ -716,10 +789,10 @@ Proof.
     + intros l order.
       match &l with | | x l' end.
       * intro e.
-        leibniz (arranging.stepping.emptiness &g (Nat0.Positive Nat.One)) in &e.
+        leibniz (arranging.stepping.case.base &g (Nat0.Positive Nat.One)) in &e.
         leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
         ipso (arranging.emptiness &g).
-      * leibniz (arranging.stepping.last &g &x &l') in |- *.
+      * leibniz (arranging.stepping.case.last &g &x &l') in |- *.
         match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
         --
           quod est absurdum.
@@ -750,10 +823,10 @@ Proof.
     + intros l order.
       match &l with | | x l' end.
       * intro e.
-        leibniz (arranging.stepping.emptiness &g (Nat0.Positive (Nat.Successor &q))) in &e.
+        leibniz (arranging.stepping.case.base &g (Nat0.Positive (Nat.Successor &q))) in &e.
         leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
         ipso (arranging.emptiness &g).
-      * leibniz (arranging.stepping.next &g &q &x &l') in |- *.
+      * leibniz (arranging.stepping.case.recurrence &g &q &x &l') in |- *.
         match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
         --
           quod est absurdum.
@@ -859,7 +932,7 @@ Qed.
 Lemma completeness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (fuel : \Nat0) (l : \List[K]),
-      Graph.Directed.Acyclic g -> List.Bounded l fuel -> arrange g fuel l = None -> \Falsum.
+      Graph.Directed.Acyclic g -> List.Bounded fuel l -> arrange g fuel l = None -> \Falsum.
 Proof.
   intros K E R O g fuel.
   match &fuel with | | p end.
@@ -868,9 +941,9 @@ Proof.
   - match &p with | | q by IH end per Nat.induction.
     + intros l a b.
       match &l with | | x l' end.
-      * leibniz (arranging.stepping.emptiness &g (Nat0.Positive Nat.One)) in |- *.
+      * leibniz (arranging.stepping.case.base &g (Nat0.Positive Nat.One)) in |- *.
         quod est absurdum.
-      * leibniz (arranging.stepping.last &g &x &l') in |- *.
+      * leibniz (arranging.stepping.case.last &g &x &l') in |- *.
         match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
         --
           intro e.
@@ -888,9 +961,9 @@ Proof.
             quod est absurdum.
     + intros l a b.
       match &l with | | x l' end.
-      * leibniz (arranging.stepping.emptiness &g (Nat0.Positive (Nat.Successor &q))) in |- *.
+      * leibniz (arranging.stepping.case.base &g (Nat0.Positive (Nat.Successor &q))) in |- *.
         quod est absurdum.
-      * leibniz (arranging.stepping.next &g &q &x &l') in |- *.
+      * leibniz (arranging.stepping.case.recurrence &g &q &x &l') in |- *.
         match (source &g (&x :: &l')%list (&x :: &l')%list) with | | s end |- choice.
         --
           intro e.
@@ -936,14 +1009,17 @@ Proof.
         match &h' with | introduction r e end.
         exists (&y :: &q)%list, &r.
         leibniz &e in |- *.
-        quod idem est.
+        ipso (List.Law.concatenation.case.recurrence &y &q (&a :: &r)%list).
   }
   lemma regroup
     : \forall (q : \List[&K]) (a : &K) (r : \List[&K]) (b : &K) (l2 : \List[&K]),
         ((q ++ a :: r) ++ b :: l2)%list = (q ++ a :: (r ++ b :: l2))%list.
   {
     intros q a r b l2.
-    leibniz (List.Law.concatenation.associativity &q (&a :: &r)%list (&b :: &l2)%list) in |- *.
+    leibniz
+      -> (List.Law.concatenation.associativity &q (&a :: &r)%list (&b :: &l2)%list),
+      -> (List.Law.concatenation.case.recurrence &a &r (&b :: &l2)%list)
+      in |- *.
     quod idem est.
   }
   lemma before
@@ -1000,7 +1076,8 @@ Proof.
               &order = (l1 ++ c :: l2)%list -> b \in l1) .
           &beyond a b c f IH)).
   }
-  unfold Graph.Directed.Acyclic in |- *.
+  apply \delta-reduction Graph.Directed.Acyclic to |- *.
+  apply \beta-reduction to |- *.
   intro v.
   intro t.
   lemma vertex : Graph.Directed.Contains &v &g.
@@ -1029,7 +1106,8 @@ Proof.
     ipso (&regroup &q &v &r &v &l2).
   }
   match (&ordered &q &v (&r ++ &v :: &l2)%list &whole) with | once _ end.
-  unfold (\neg _) in &once.
+  apply \delta-reduction (\neg _) to &once.
+  apply \beta-reduction to &once.
   ipso
     (&once
       (modus aequans (List.Law.membership.distributivity.over.concatenation &v &r (&v :: &l2)%list),
@@ -1074,8 +1152,8 @@ Proof.
   divide et impera.
   - intro e.
     intro a.
-    lemma start : List.Bounded (Graph.Directed.vertices &g)
-      (Nat0.Fast.convert.into.nat0 (\cardinality &g)).
+    lemma start : List.Bounded (Nat0.Fast.convert.into.nat0 (\cardinality &g))
+      (Graph.Directed.vertices &g).
     {
       leibniz (Graph.Directed.Law.counting.vertices.specification &g) in |- *.
       ipso (List.Law.bounding.length (Graph.Directed.vertices &g)).
@@ -1125,7 +1203,7 @@ Module fitting. (* Graph.Directed.Topological.Law.lengthening.fitting *)
 #[local]
 Lemma soundness
   : \forall {K : \Universe} (a : \List[K]) (b : \List[K]),
-      fits a b = true -> \forall (n : \Nat0), List.Bounded b n -> List.Bounded a n.
+      fits a b = true -> \forall (n : \Nat0), List.Bounded n b -> List.Bounded n a.
 Proof.
   intros K a.
   match &a with | | x a' by IH end per List.induction.
@@ -1193,12 +1271,12 @@ Lemma feeding
                       \Conjunction \forsome (x : K),
                         List.head (feeder g v done best) = Some x
                         \Conjunction Graph.Directed.Edge x v g))
-      \Conjunction (\forall (n : \Nat0), List.Bounded (feeder g v done best) n
-                    -> List.Bounded best n)
+      \Conjunction (\forall (n : \Nat0), List.Bounded n (feeder g v done best)
+                    -> List.Bounded n best)
       \Conjunction (\forall (q : \List[K]) (x : K),
                       q \in done -> List.head q = Some x -> Graph.Directed.Edge x v g ->
                       \forall (n : \Nat0),
-                        List.Bounded (feeder g v done best) n -> List.Bounded q n).
+                        List.Bounded n (feeder g v done best) -> List.Bounded n q).
 Proof.
   intros K E R O g v done.
   match &done with | | q0 done' by IH end per List.induction.
@@ -1257,7 +1335,7 @@ Proof.
           match &rest with | second third end.
           lemma back
             : \forall (n : \Nat0),
-                List.Bounded (feeder &g &v &done' (&x0 :: &s)%list) n -> List.Bounded &best n.
+                List.Bounded n (feeder &g &v &done' (&x0 :: &s)%list) -> List.Bounded n &best.
           {
             intros n bound.
             ipso
@@ -1318,10 +1396,10 @@ Qed.
 Lemma tallness
   : \forall {K : \Universe} (done : \List[\List[K]]) (best : \List[K]),
       (tallest done best = best \Disjunction tallest done best \in done)
-      \Conjunction (\forall (n : \Nat0), List.Bounded (tallest done best) n -> List.Bounded best n)
+      \Conjunction (\forall (n : \Nat0), List.Bounded n (tallest done best) -> List.Bounded n best)
       \Conjunction (\forall (q : \List[K]),
                       q \in done ->
-                      \forall (n : \Nat0), List.Bounded (tallest done best) n -> List.Bounded q n).
+                      \forall (n : \Nat0), List.Bounded n (tallest done best) -> List.Bounded n q).
 Proof.
   intros K done.
   match &done with | | q0 done' by IH end per List.induction.
@@ -1422,7 +1500,7 @@ Lemma chaining
         q \in D ->
         \forall (r : \List[K]),
           Graph.Directed.Walk.Reverse r g -> List.head r = List.head q -> \forall (n : \Nat0),
-            List.Bounded q n -> List.Bounded r n) ->
+            List.Bounded n q -> List.Bounded n r) ->
       (\forall (q : \List[K]), q \in chain g rest D -> Graph.Directed.Walk.Reverse q g)
       \Conjunction (\forall (x : K), x \in order ->
                       \forsome (q : \List[K]),
@@ -1431,7 +1509,7 @@ Lemma chaining
                       q \in chain g rest D ->
                       \forall (r : \List[K]),
                         Graph.Directed.Walk.Reverse r g -> List.head r = List.head q ->
-                        \forall (n : \Nat0), List.Bounded q n -> List.Bounded r n).
+                        \forall (n : \Nat0), List.Bounded n q -> List.Bounded n r).
 Proof.
   intros K E R O g order rest.
   match &rest with | | v rest' by IH end per List.induction.
@@ -1507,7 +1585,7 @@ Proof.
           q \in ((&v :: feeder &g &v &D List.Nil) :: &D)%list ->
           \forall (r : \List[&K]),
             Graph.Directed.Walk.Reverse r &g -> List.head r = List.head q ->
-            \forall (n : \Nat0), List.Bounded q n -> List.Bounded r n.
+            \forall (n : \Nat0), List.Bounded n q -> List.Bounded n r.
     {
       intros q inq.
       match &inq with | same | later end.
@@ -1533,7 +1611,7 @@ Proof.
               match &h with | inqx hqx end.
               lemma step
                 : \forall (m : \Nat0),
-                    List.Bounded (feeder &g &v &D List.Nil) m -> List.Bounded (&x :: &r'')%list m.
+                    List.Bounded m (feeder &g &v &D List.Nil) -> List.Bounded m (&x :: &r'')%list.
               {
                 intros m bm.
                 ipso
@@ -1577,7 +1655,7 @@ Lemma start
                       q \in chain g order List.Nil ->
                       \forall (r : \List[K]),
                         Graph.Directed.Walk.Reverse r g -> List.head r = List.head q ->
-                        \forall (n : \Nat0), List.Bounded q n -> List.Bounded r n).
+                        \forall (n : \Nat0), List.Bounded n q -> List.Bounded n r).
 Proof.
   intros K E R O g order t.
   lemma backs : \forall (q : \List[&K]),
@@ -1597,7 +1675,7 @@ Proof.
         q \in @List.Nil (\List[&K]) ->
         \forall (r : \List[&K]),
           Graph.Directed.Walk.Reverse r &g -> List.head r = List.head q -> \forall (n : \Nat0),
-            List.Bounded q n -> List.Bounded r n.
+            List.Bounded n q -> List.Bounded n r.
   {
     quod est absurdum.
   }
@@ -1652,7 +1730,8 @@ Theorem maximality
         -> (\cardinality l' <= \cardinality l)%nat0_fast.
 Proof.
   intros K E R O g l l' e w.
-  unfold path.longest in &e.
+  apply \delta-reduction path.longest to &e.
+  apply \beta-reduction to &e.
   match (sort &g) with | | order end |- s.
   - let proof e'
       : @None (\List[&K]) = Some &l
@@ -1679,17 +1758,15 @@ Proof.
           (Nat0.Law.order.bottom _)).
     + lemma final : \forsome (v : &K), List.last (&y :: &l'')%list = Some v.
       {
-        leibniz (List.Law.last.reversal (&y :: &l'')%list) in |- *.
-        lemma re : List.reverse (&y :: &l'')%list = (List.reverse &l'' ++ &y :: [])%list.
-        {
-          ipso (List.Law.appending.specification (List.reverse &l'') &y).
-        }
-        leibniz &re in |- *.
+        leibniz
+          -> (List.Law.last.reversal (&y :: &l'')%list),
+          -> (List.Law.reversal.case.recurrence &y &l'')
+          in |- *.
         match (List.reverse &l'') with | | z m end.
         - exists &y.
           quod idem est.
         - exists &z.
-          quod idem est.
+          ipso (congru List.head, (List.Law.concatenation.case.recurrence &z &m (&y :: [])%list)).
       }
       match &final with | introduction v lv end.
       match (Graph.Directed.Law.walking.backward &g (&y :: &l'')%list &y &v &w
@@ -1718,9 +1795,9 @@ Proof.
                 (\cardinality (tallest (chain &g &order List.Nil) List.Nil)))
               (List.Law.bounding.length (tallest (chain &g &order List.Nil) List.Nil))).
       let proof below
-        := List.Law.bounding.order (List.reverse (&y :: &l'')%list)
-            (Nat0.Fast.convert.into.nat0
+        := List.Law.bounding.order (Nat0.Fast.convert.into.nat0
               (\cardinality (tallest (chain &g &order List.Nil) List.Nil)))
+            (List.reverse (&y :: &l'')%list)
             &bound.
       leibniz (List.Law.reversal.preservation.length (&y :: &l'')%list) in &below.
       ipso

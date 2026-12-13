@@ -108,11 +108,16 @@ Module into. (* Tree.Heap.convert.into *)
  *)
 (* Tree.Heap.convert.into.list *)
 (* [\forall {A : \Universe}, Heap A -> \List[A]] *)
-Fixpoint list {A : \Universe} (h : Heap A) : \List[A] :=
-  match h with
-  | Leaf         => []
-  | Node l a r _ => list l ++ a :: list r
-  end.
+Definition list := \fun {A : \Universe} (h : Heap A) .
+  (fix go (h : Heap A) (acc : \List[A]) (k : \List[A] -> \List[A]) : \List[A] :=
+    match h with
+    | Leaf         => k acc
+    | Node l a r _ => go r acc (\fun (ys : \List[A]) . go l (a :: ys) k)
+    end)
+    h [] (\fun (xs : \List[A]) . xs).
+
+#[global]
+Arguments list : simpl never.
 
 End into. (* Tree.Heap.convert.into *)
 
@@ -193,6 +198,65 @@ End quantification. (* Tree.Heap.Law.quantification *)
 
 Module conversion. (* Tree.Heap.Law.conversion *)
 
+(* The loop of [convert.into.list] puts the list [convert.into.list] gives before [acc]
+ * and hands it to its continuation.
+ *)
+#[local]
+Lemma loop
+  : \forall {A : \Universe} (h : Heap A) (acc : \List[A]) (k : \List[A] -> \List[A]),
+      (fix go (h : Heap A) (acc : \List[A]) (k : \List[A] -> \List[A]) : \List[A] :=
+        match h with
+        | Leaf => k acc
+        | Node l a r _ => go r acc (\fun (ys : \List[A]) . go l (a :: ys) k)
+        end)
+        h acc k
+      = k (convert.into.list h ++ acc).
+Proof.
+  intros A h.
+  match &h with | Leaf | Node (l by IHl) a (r by IHr) n end per Tree.Heap.induction;
+    intros acc k; try? [quod idem est].
+  lemma text
+    : convert.into.list (Node &l &a &r &n)
+      = convert.into.list &l ++ &a :: (convert.into.list &r ++ []).
+  {
+    ipso (trans (&IHr _ _), (&IHl _ _)).
+  }
+  leibniz (List.Law.concatenation.right.identity (convert.into.list &r)) in &text.
+  leibniz &text in |- *.
+  leibniz
+    -> (List.Law.concatenation.associativity (convert.into.list &l) (&a :: convert.into.list &r) &acc),
+    -> (List.Law.concatenation.case.recurrence &a (convert.into.list &r) &acc)
+    in |- *.
+  ipso (trans (&IHr _ _), (&IHl _ _)).
+Qed.
+
+Module case. (* Tree.Heap.Law.conversion.case *)
+
+(* Tree.Heap.Law.conversion.case.base *)
+Theorem base : \forall {A : \Universe}, convert.into.list (@Leaf A) = [].
+Proof.
+  intro A.
+  quod idem est.
+Qed.
+
+(* Tree.Heap.Law.conversion.case.recurrence *)
+Theorem recurrence
+  : \forall {A : \Universe} (l : Heap A) (a : A) (r : Heap A) (n : \Nat0.Fast),
+      convert.into.list (Node l a r n) = convert.into.list l ++ a :: convert.into.list r.
+Proof.
+  intros A l a r n.
+  lemma facto
+    : convert.into.list (Node &l &a &r &n)
+      = convert.into.list &l ++ &a :: (convert.into.list &r ++ []).
+  {
+    ipso (trans (conversion.loop &r _ _), (conversion.loop &l _ _)).
+  }
+  leibniz (List.Law.concatenation.right.identity (convert.into.list &r)) in &facto.
+  ipso facto.
+Qed.
+
+End case. (* Tree.Heap.Law.conversion.case *)
+
 (* Tree.Heap.Law.conversion.counting *)
 Theorem counting
   : \forall {A : \Universe} (p : A -> \Bool) (l : Heap A) (a : A) (r : Heap A) (k : \Nat0.Fast),
@@ -204,7 +268,7 @@ Proof.
   let proof e
     : convert.into.list (Node &l &a &r &k)
                   = convert.into.list &l ++ (&a :: []) ++ convert.into.list &r
-    := Identity.reflexivity _.
+    := conversion.case.recurrence &l &a &r &k.
   leibniz &e in |- *.
   leibniz (List.Law.counting.additivity.over.concatenation
             &p (convert.into.list &l) ((&a :: []) ++ convert.into.list &r)) in |- *.
@@ -355,20 +419,25 @@ Module merge. (* Tree.Heap.Min.merge *)
  *)
 (* Tree.Heap.Min.merge.by' *)
 (* [\forall {A : \Universe}, (A -> A -> \Bool) -> Heap A -> Heap A -> Heap A] *)
-Fixpoint by' {A : \Universe} (ordering : A -> A -> \Bool) (h1 : Heap A) (h2 : Heap A) : Heap A :=
-  match h1 with
-  | Leaf            => h2
-  | Node l1 a1 r1 _ =>
-      (fix go (h2 : Heap A) : Heap A :=
-        match h2 with
-        | Leaf            => h1
-        | Node l2 a2 r2 _ =>
-            match ordering a1 a2 with
-            | true  => node l1 a1 (by' ordering r1 h2)
-            | false => node l2 a2 (go r2)
-            end
-        end) h2
-  end.
+Definition by' := \fun {A : \Universe} (ordering : A -> A -> \Bool) (h1 : Heap A) (h2 : Heap A) .
+  (fix go (h1 : Heap A) (h2 : Heap A) (k : Heap A -> Heap A) : Heap A :=
+    match h1 with
+    | Leaf            => k h2
+    | Node l1 a1 r1 _ =>
+        (fix walk (h2 : Heap A) (k : Heap A -> Heap A) : Heap A :=
+          match h2 with
+          | Leaf            => k h1
+          | Node l2 a2 r2 _ =>
+              match ordering a1 a2 with
+              | true  => go r1 h2 (\fun (m : Heap A) . k (node l1 a1 m))
+              | false => walk r2 (\fun (m : Heap A) . k (node l2 a2 m))
+              end
+          end) h2 k
+    end)
+    h1 h2 (\fun (h : Heap A) . h).
+
+#[global]
+Arguments by' : simpl never.
 
 End merge. (* Tree.Heap.Min.merge *)
 
@@ -517,6 +586,47 @@ Module merging. (* Tree.Heap.Min.Law.merging *)
 
 Module by'. (* Tree.Heap.Min.Law.merging.by' *)
 
+(* The loop of [merge.by'] hands the heap [merge.by'] builds to its continuation. *)
+#[local]
+Lemma loop
+  : \forall {A : \Universe} (ordering : A -> A -> \Bool) (h1 : Heap A) (h2 : Heap A)
+      (k : Heap A -> Heap A),
+      (fix go (h1 : Heap A) (h2 : Heap A) (k : Heap A -> Heap A) : Heap A :=
+        match h1 with
+        | Leaf            => k h2
+        | Node l1 a1 r1 _ =>
+            (fix walk (h2 : Heap A) (k : Heap A -> Heap A) : Heap A :=
+              match h2 with
+              | Leaf            => k h1
+              | Node l2 a2 r2 _ =>
+                  match ordering a1 a2 with
+                  | true  => go r1 h2 (\fun (m : Heap A) . k (node l1 a1 m))
+                  | false => walk r2 (\fun (m : Heap A) . k (node l2 a2 m))
+                  end
+              end) h2 k
+        end)
+        h1 h2 k
+      = k (merge.by' ordering h1 h2).
+Proof.
+  intros A ordering h1.
+  match &h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end per Tree.Heap.induction.
+  - intros h2 k.
+    quod idem est.
+  - intro h2.
+    match &h2 with | Leaf | Node (l2 by _) a2 (r2 by IH2) k2 end per Tree.Heap.induction;
+      intro k; try? [quod idem est].
+    apply \delta-reduction merge.by' to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    match (&ordering &a1 &a2) with | true | false end.
+    + ipso (trans (&IH1 _ _), (symm (congru &k, (&IH1 _ _)))).
+    + ipso (trans (&IH2 _), (symm (congru &k, (&IH2 _)))).
+Qed.
+
 Module left. (* Tree.Heap.Min.Law.merging.by'.left *)
 
 (* Tree.Heap.Min.Law.merging.by'.left.identity *)
@@ -538,9 +648,15 @@ Theorem specification
       = node l1 a1 (merge.by' ordering r1 (Node l2 a2 r2 k2)).
 Proof.
   intros A ordering l1 a1 r1 k1 l2 a2 r2 k2 c.
-  simpl.
+  apply \delta-reduction merge.by' to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
   leibniz &c in |- *.
-  quod idem est.
+  ipso (merging.by'.loop &ordering &r1 (Node &l2 &a2 &r2 &k2) _).
 Qed.
 
 End left. (* Tree.Heap.Min.Law.merging.by'.left *)
@@ -566,9 +682,15 @@ Theorem specification
       = node l2 a2 (merge.by' ordering (Node l1 a1 r1 k1) r2).
 Proof.
   intros A ordering l1 a1 r1 k1 l2 a2 r2 k2 c.
-  simpl.
+  apply \delta-reduction merge.by' to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
   leibniz &c in |- *.
-  quod idem est.
+  ipso (merging.by'.loop &ordering (Node &l1 &a1 &r1 &k1) &r2 _).
 Qed.
 
 End right. (* Tree.Heap.Min.Law.merging.by'.right *)

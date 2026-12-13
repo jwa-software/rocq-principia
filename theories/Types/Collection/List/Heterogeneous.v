@@ -113,9 +113,19 @@ Notation "\List.Heterogeneous[ ]" := (T [])
   (only parsing)
   : principia_type_scope.
 
+#[global]
+Notation "[]" := List.Nil
+  (only parsing)
+  : principia_list_heterogeneous_types_scope.
+
+#[global]
+Notation "a :: l" := (List.Cons a l)
+  (only parsing)
+  : principia_list_heterogeneous_types_scope.
+
 (* [types] itself, a list of types. *)
 #[global]
-Notation "\List.Heterogeneous[ types ]" := (T (types)%list)
+Notation "\List.Heterogeneous[ types ]" := (T (types)%list_heterogeneous_types)
   (only parsing, types at level 200)
   : principia_type_scope.
 
@@ -150,15 +160,15 @@ Instance List_Heterogeneous_emptiable
  * a place where [get] answers [None].
  *)
 (* List.Heterogeneous.Element *)
-(* [\List[\Universe] -> \Nat0 -> \Universe] *)
-Fixpoint Element (types : \List[\Universe]) (i : \Nat0) : \Universe :=
+(* [\Nat0 -> \List[\Universe] -> \Universe] *)
+Fixpoint Element (i : \Nat0) (types : \List[\Universe]) {struct types} : \Universe :=
   match types with
   | []          => \Unit
   | A :: types' =>
       match i with
       | Nat0.Zero                        => A
-      | Nat0.Positive Nat.One            => Element types' Nat0.Zero
-      | Nat0.Positive (Nat.Successor i') => Element types' i'
+      | Nat0.Positive Nat.One            => Element Nat0.Zero types'
+      | Nat0.Positive (Nat.Successor i') => Element i' types'
       end
   end.
 
@@ -166,26 +176,43 @@ Fixpoint Element (types : \List[\Universe]) (i : \Nat0) : \Universe :=
  * [List.nth] peels it.
  *)
 (* List.Heterogeneous.get *)
-(* [\forall {types : \List[\Universe]},
- *    \List.Heterogeneous[types] -> \forall (i : \Nat0), Option (Element types i)]
+(* [\forall {types : \List[\Universe]} (i : \Nat0),
+ *    \List.Heterogeneous[types] -> Option (Element i types)]
  *)
 Fixpoint get {types : \List[\Universe]}
-  : \List.Heterogeneous[types] -> \forall (i : \Nat0), Option (Element types i) :=
-  match types return \List.Heterogeneous[types] -> \forall (i : \Nat0),
-    Option (Element types i) with
-  | []          => \fun (_ : \List.Heterogeneous[]) (i : \Nat0) . None
+  : \forall (i : \Nat0), \List.Heterogeneous[types] -> Option (Element i types) :=
+  match types return \forall (i : \Nat0), \List.Heterogeneous[types] ->
+    Option (Element i types) with
+  | []          => \fun (i : \Nat0) (_ : \List.Heterogeneous[]) . None
   | A :: types' =>
-      \fun (x : \List.Heterogeneous[A :: types']) (i : \Nat0) .
+      \fun (i : \Nat0) (x : \List.Heterogeneous[A :: types']) .
         match x with
         | Nil e     => match e with end
         | Cons a x' =>
-            match i return Option (Element (A :: types') i) with
+            match i return Option (Element i (A :: types')) with
             | Nat0.Zero                        => Some a
-            | Nat0.Positive Nat.One            => get (types := types') x' Nat0.Zero
-            | Nat0.Positive (Nat.Successor i') => get (types := types') x' i'
+            | Nat0.Positive Nat.One            => get (types := types') Nat0.Zero x'
+            | Nat0.Positive (Nat.Successor i') => get (types := types') i' x'
             end
         end
   end.
+
+Module concat. (* List.Heterogeneous.concat *)
+
+(* The types of a concatenation: those of [types1], then those of [types2]. *)
+(* List.Heterogeneous.concat.types *)
+(* [\List[\Universe] -> \List[\Universe] -> \List[\Universe]] *)
+Fixpoint types (types1 : \List[\Universe]) (types2 : \List[\Universe]) : \List[\Universe] :=
+  match types1 with
+  | []           => types2
+  | A :: types1' => A :: types types1' types2
+  end.
+
+End concat. (* List.Heterogeneous.concat *)
+
+#[global]
+Notation "types1 ++ types2" := (concat.types types1 types2)
+  : principia_list_heterogeneous_types_scope.
 
 (* List.Heterogeneous.concat *)
 (* [\forall {types1 : \List[\Universe]} {types2 : \List[\Universe]},
@@ -205,7 +232,8 @@ Fixpoint concat {types1 : \List[\Universe]} {types2 : \List[\Universe]}
       \fun (x : \List.Heterogeneous[A :: types1']) (y : \List.Heterogeneous[types2]) .
         match x with
         | Nil e     => match e with end
-        | Cons a x' => Cons (types := A :: (types1' ++ types2)) a (concat (types1 := types1') x' y)
+        | Cons a x' =>
+            Cons (types := (A :: (types1' ++ types2))%list_heterogeneous_types) a (concat (types1 := types1') x' y)
         end
   end.
 
@@ -404,7 +432,7 @@ Module retrieval. (* List.Heterogeneous.Law.retrieval *)
 (* List.Heterogeneous.Law.retrieval.first *)
 Theorem first
   : \forall {A : \Universe} {types : \List[\Universe]} (a : A) (x : \List.Heterogeneous[types]),
-      get (types := A :: types) (a :: x)%list_heterogeneous Nat0.Zero = Some a.
+      get (types := A :: types) Nat0.Zero (a :: x)%list_heterogeneous = Some a.
 Proof.
   intros A types a x.
   quod idem est.
@@ -413,7 +441,7 @@ Qed.
 (* List.Heterogeneous.Law.retrieval.boundary *)
 Theorem boundary
   : \forall {types : \List[\Universe]} (x : \List.Heterogeneous[types]),
-      get x (Nat0.Fast.convert.into.nat0 (\cardinality types)) = None.
+      get (Nat0.Fast.convert.into.nat0 (\cardinality types)) x = None.
 Proof.
   intro types.
   match types with | | A types' by IH end per List.induction.
@@ -426,6 +454,7 @@ Proof.
       : Nat0.Fast.convert.into.nat0 (\cardinality (&A :: &types'))
         = \increment (Nat0.Fast.convert.into.nat0 (\cardinality &types')).
     {
+      leibniz (List.Law.length.case.recurrence &A &types') in |- *.
       ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &types')).
     }
     leibniz &cons in |- *.

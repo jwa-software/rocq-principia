@@ -107,8 +107,8 @@ Definition fold :=
 
 Module Law. (* Iterator.Law *)
 
-(* Iterator.Law.unfolding *)
-Theorem unfolding
+(* Iterator.Law.computation *)
+Theorem computation
   : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {P : \Universe}
       (base : P) (combine : A -> P -> P) (s : S),
       WF.recursion (W := wf) (fold.step base combine) s
@@ -149,7 +149,7 @@ Proof.
     }
     ipso (&general (next &x) (Identity.reflexivity (next &x))).
   }
-  leibniz (WF.Law.recursion.unfolding (W := wf) &extensional &s) in |- *.
+  leibniz (WF.Law.recursion.computation (W := wf) &extensional &s) in |- *.
   unfold fold.step at 1 in |- *.
   match (next &s) with | | p end.
   - quod idem est.
@@ -159,8 +159,10 @@ Qed.
 
 Module folding. (* Iterator.Law.folding *)
 
-(* Iterator.Law.folding.exhaustion *)
-Theorem exhaustion
+Module case. (* Iterator.Law.folding.case *)
+
+(* Iterator.Law.folding.case.base *)
+Theorem base
   : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe} (f : B -> A -> B)
     (z : B) (s : S),
       next s = None -> fold f z s = z.
@@ -168,7 +170,7 @@ Proof.
   intros S A I B f z s e.
   unfold fold in |- *.
   congru (\fun (k : &B -> &B) . k &z),
-    (unfolding (\fun (b : &B) . b) (\fun (a : &A) (k : &B -> &B) (b : &B) . k (&f b a)) &s) |- u.
+    (computation (\fun (b : &B) . b) (\fun (a : &A) (k : &B -> &B) (b : &B) . k (&f b a)) &s) |- u.
   simpl &u.
   leibniz
     -> &u,
@@ -177,7 +179,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Iterator.Law.folding.recurrence *)
+(* Iterator.Law.folding.case.recurrence *)
 Theorem recurrence
   : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe}
       (f : B -> A -> B) (z : B) (s : S) (a : A) (s' : S),
@@ -186,7 +188,7 @@ Proof.
   intros S A I B f z s a s' e.
   unfold fold in |- *.
   congru (\fun (k : &B -> &B) . k &z),
-    (unfolding (\fun (b : &B) . b) (\fun (a : &A) (k : &B -> &B) (b : &B) . k (&f b a)) &s) |- u.
+    (computation (\fun (b : &B) . b) (\fun (a : &A) (k : &B -> &B) (b : &B) . k (&f b a)) &s) |- u.
   simpl &u.
   leibniz
     -> &u,
@@ -194,6 +196,8 @@ Proof.
     in |- *.
   quod idem est.
 Qed.
+
+End case. (* Iterator.Law.folding.case *)
 
 Module fuel. (* Iterator.Law.folding.fuel *)
 
@@ -212,9 +216,9 @@ Proof.
   - intros z s.
     simpl.
     match (next &s) with | | p end |- e.
-    + ipso (folding.exhaustion &f &z &s &e).
+    + ipso (folding.case.base &f &z &s &e).
     + match &p with | a s' end.
-      ipso (folding.recurrence &f &z &s &a &s' &e).
+      ipso (folding.case.recurrence &f &z &s &a &s' &e).
   - intros z s.
     simpl.
     let proof h := &IH &z &s.
@@ -226,9 +230,9 @@ Proof.
   - intros z s.
     simpl.
     match (next &s) with | | p end |- n.
-    + ipso (folding.exhaustion &f &z &s &n).
+    + ipso (folding.case.base &f &z &s &n).
     + match &p with | a s1 end.
-      leibniz (folding.recurrence &f &z &s &a &s1 &n) in |- *.
+      leibniz (folding.case.recurrence &f &z &s &a &s1 &n) in |- *.
       let proof h := &IH (&f &z &a) &s1.
       match (fold.with'.fuel &b &f (&f &z &a) &s1) with | z' o end.
       match &o with | | s' end.

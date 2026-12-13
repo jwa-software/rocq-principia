@@ -64,7 +64,7 @@ Example relation_all_delivers_accessible_recursion_independence
   := fun (A : Type) (R : A -> A -> Prop) (P : A -> Type) (step : Induction.Step R P) .
       Accessible.Law.recursion.independence.
 
-Example relation_all_delivers_well_founded_recursion_unfolding
+Example relation_all_delivers_well_founded_recursion_computation
   : forall (A : Type) (R : A -> A -> Prop) (P : A -> Type) (W : WF R)
       (step : Induction.Step R P),
       Induction.Step.Extensional step ->
@@ -73,7 +73,7 @@ Example relation_all_delivers_well_founded_recursion_unfolding
         = step x (fun (y : A) (r : R y x) . WF.recursion step y))
   := fun (A : Type) (R : A -> A -> Prop) (P : A -> Type) (W : WF R)
       (step : Induction.Step R P) .
-      WF.Law.recursion.unfolding.
+      WF.Law.recursion.computation.
 
 Example relation_all_delivers_order_projections
   : forall (A : Type) (R : A -> A -> Prop) (t : Order.Total R) (x : A),

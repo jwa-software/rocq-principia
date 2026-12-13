@@ -608,6 +608,16 @@ let json_value =
 
 let () =
   check
+    "Tree.Binary.convert.into.list, a left spine of 100000 nodes"
+    (let rec grow i t =
+       if i = 0 then t else grow (i - 1) (Tree.Binary.Node (t, i, Tree.Binary.Leaf))
+     in
+     Tree.Binary.Coq_convert.Coq_into.list (grow 100000 Tree.Binary.Leaf)
+     = Stdlib.List.init 100000 (fun i -> 100000 - i))
+;;
+
+let () =
+  check
     "Json.convert.into.utf8.string"
     (string_of_utf8_string (Json.Coq_convert.Coq_into.Coq_utf8.string json_value)
      = {|{"a":[null,true,15e-1,"b"]}|});
@@ -621,6 +631,12 @@ let () =
     (string_of_utf8_string
        (Json.Coq_convert.Coq_into.Coq_utf8.string (Json.String (utf8_string "\xc3\xa9")))
      = "\"\xc3\xa9\"");
+  check
+    "Json.convert.into.utf8.string, 100000 nested arrays"
+    (let rec nest i v = if i = 0 then v else nest (i - 1) (Json.Array [ v ]) in
+     string_of_utf8_string
+       (Json.Coq_convert.Coq_into.Coq_utf8.string (nest 99999 (Json.Array [])))
+     = String.make 100000 '[' ^ String.make 100000 ']');
   check
     "Setoid.Decidable.equal_to Json.equal_to"
     (Setoid.Decidable.equal_to Json.equal_to json_value json_value);
@@ -681,9 +697,7 @@ let () =
           = Some (Json.Boolean false)))
 ;;
 
-(* The checks of a reader of JSON text, each named after the reader [name];
-   [Json.convert.from.utf8.string] and [Json.convert.from.utf8.string.fast] answer
-   every text alike, so both pass the same ones. *)
+(* The checks of a reader of JSON text, each named after the reader [name]. *)
 let check_json_reader name read =
   let parsed s = read (utf8_string s) in
   let reads s v =
@@ -734,14 +748,16 @@ let check_json_reader name read =
     (name ^ ", 50 nested arrays")
     (match parsed (String.make 50 '[' ^ String.make 50 ']') with
      | Ok (Json.Array _) -> true
+     | _ -> false);
+  check
+    (name ^ ", 100000 nested arrays")
+    (match parsed (String.make 100000 '[' ^ String.make 100000 ']') with
+     | Ok (Json.Array _) -> true
      | _ -> false)
 ;;
 
 let () =
   check_json_reader
     "Json.convert.from.utf8.string"
-    Json.Coq_convert.Coq_from.Coq_utf8.string;
-  check_json_reader
-    "Json.convert.from.utf8.string.fast"
-    Json.Coq_convert.Coq_from.Coq_utf8.Coq_string.fast
+    Json.Coq_convert.Coq_from.Coq_utf8.string
 ;;

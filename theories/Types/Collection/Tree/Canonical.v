@@ -60,26 +60,37 @@ Open Scope principia_list_scope.
 (* [\forall {A : \Universe}, \List[A] -> \Nat0.Fast -> \List[A] -> Tree.Binary A \Product
  *   \List[A]]
  *)
-Fixpoint fill {A : \Universe} (fuel : \List[A]) (n : \Nat0.Fast) (l : \List[A])
-  : Tree.Binary A \Product \List[A] :=
-  match fuel with
-  | []         => Tree.Binary.Leaf \product l
-  | _ :: fuel' =>
-      match n with
-      | Nat0.Fast.Zero       => Tree.Binary.Leaf \product l
-      | Nat0.Fast.Positive _ =>
-          match fill fuel' (Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1)) l with
-          | left \product rest =>
-              match rest with
-              | []         => left \product []
-              | a :: rest' =>
-                  match fill fuel' (Nat0.Fast.halve n) rest' with
-                  | right \product rest'' => (Tree.Binary.Node left a right) \product rest''
-                  end
-              end
-          end
-      end
-  end.
+Definition fill := \fun {A : \Universe} (fuel : \List[A]) (n : \Nat0.Fast) (l : \List[A]) .
+  (fix go (fuel : \List[A]) (n : \Nat0.Fast) (l : \List[A])
+    (k : Tree.Binary A \Product \List[A] -> Tree.Binary A \Product \List[A])
+    : Tree.Binary A \Product \List[A] :=
+    match fuel with
+    | []         => k (Tree.Binary.Leaf \product l)
+    | _ :: fuel' =>
+        match n with
+        | Nat0.Fast.Zero       => k (Tree.Binary.Leaf \product l)
+        | Nat0.Fast.Positive _ =>
+            go fuel' (Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1)) l
+              (\fun (p : Tree.Binary A \Product \List[A]) .
+                match p with
+                | left \product rest =>
+                    match rest with
+                    | []         => k (left \product [])
+                    | a :: rest' =>
+                        go fuel' (Nat0.Fast.halve n) rest'
+                          (\fun (q : Tree.Binary A \Product \List[A]) .
+                            match q with
+                            | right \product rest'' =>
+                                k ((Tree.Binary.Node left a right) \product rest'')
+                            end)
+                    end
+                end)
+        end
+    end)
+    fuel n l (\fun (p : Tree.Binary A \Product \List[A]) . p).
+
+#[global]
+Arguments fill : simpl never.
 
 (* The tree that lists the elements of [l] in their order, each root the
  * lower middle of its subtree; it is canonical where [l] is sorted.
@@ -531,10 +542,62 @@ Qed.
 
 Module filling. (* Tree.Canonical.Law.filling *)
 
-(* [fill] one step unfolded, on a count other than [0] kept as it is. *)
-(* Tree.Canonical.Law.filling.unfolding *)
+(* The loop of [fill] hands the pair [fill] gives to its continuation. *)
 #[local]
-Lemma unfolding
+Lemma loop
+  : \forall {A : \Universe} (fuel : \List[A]) (n : \Nat0.Fast) (l : \List[A])
+      (k : Tree.Binary A \Product \List[A] -> Tree.Binary A \Product \List[A]),
+      (fix go (fuel : \List[A]) (n : \Nat0.Fast) (l : \List[A])
+        (k : Tree.Binary A \Product \List[A] -> Tree.Binary A \Product \List[A])
+        : Tree.Binary A \Product \List[A] :=
+        match fuel with
+        | []         => k (Tree.Binary.Leaf \product l)
+        | _ :: fuel' =>
+            match n with
+            | Nat0.Fast.Zero       => k (Tree.Binary.Leaf \product l)
+            | Nat0.Fast.Positive _ =>
+                go fuel' (Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1)) l
+                  (\fun (p : Tree.Binary A \Product \List[A]) .
+                    match p with
+                    | left \product rest =>
+                        match rest with
+                        | []         => k (left \product [])
+                        | a :: rest' =>
+                            go fuel' (Nat0.Fast.halve n) rest'
+                              (\fun (q : Tree.Binary A \Product \List[A]) .
+                                match q with
+                                | right \product rest'' =>
+                                    k ((Tree.Binary.Node left a right) \product rest'')
+                                end)
+                        end
+                    end)
+            end
+        end)
+        fuel n l k
+      = k (fill fuel n l).
+Proof.
+  intros A fuel.
+  match &fuel with | Nil | Cons b (fuel' by IH) end per List.induction;
+    intros n l k; try? [quod idem est].
+  match &n : Nat0.Fast with | Zero | Positive p end; try? [quod idem est].
+  let proof first := &IH (Nat0.Fast.halve (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1)) &l.
+  match (fill &fuel' (Nat0.Fast.halve (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1)) &l)
+    with | introduction left rest end.
+  match &rest with | Nil | Cons a rest' end.
+  - ipso (trans (&first _), (symm (congru &k, (&first _)))).
+  - let proof second := &IH (Nat0.Fast.halve (Nat0.Fast.Positive &p)) &rest'.
+    match (fill &fuel' (Nat0.Fast.halve (Nat0.Fast.Positive &p)) &rest')
+      with | introduction right rest'' end.
+    ipso (trans (&first _),
+      (trans (&second _), (symm (congru &k, (trans (&first _), (&second _)))))).
+Qed.
+
+Module case. (* Tree.Canonical.Law.filling.case *)
+
+(* [fill] one step unfolded, on a count other than [0] kept as it is. *)
+(* Tree.Canonical.Law.filling.case.recurrence *)
+#[local]
+Lemma recurrence
   : \forall {A : \Universe} (b : A) (fuel : \List[A]) (n : \Nat0.Fast) (l : \List[A]),
       \neg (n = 0) ->
         fill (b :: fuel) n l
@@ -552,8 +615,20 @@ Proof.
   intros A b fuel n l z.
   match &n : Nat0.Fast with | Zero | Positive p end.
   - ex (&z (refl Nat0.Fast.Zero)) quodlibet.
-  - quod idem est.
+  - let proof first
+      := filling.loop &fuel
+          (Nat0.Fast.halve (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1)) &l.
+    match (fill &fuel (Nat0.Fast.halve (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1)) &l)
+      with | introduction left rest end.
+    match &rest with | Nil | Cons a rest' end.
+    + ipso (&first _).
+    + let proof second := filling.loop &fuel (Nat0.Fast.halve (Nat0.Fast.Positive &p)) &rest'.
+      match (fill &fuel (Nat0.Fast.halve (Nat0.Fast.Positive &p)) &rest')
+        with | introduction right rest'' end.
+      ipso (trans (&first _), (&second _)).
 Qed.
+
+End case. (* Tree.Canonical.Law.filling.case *)
 
 (* Tree.Canonical.Law.filling.specification *)
 Theorem specification
@@ -563,19 +638,26 @@ Theorem specification
         \Conjunction \cardinality (\pi_1 (fill fuel n l)) = n.
 Proof.
   intros A fuel.
-  unfold (\cardinality _), List.List_sized, Tree.Binary.Tree_Binary_sized in |- *.
+  apply \delta-reduction (\cardinality _), List.List_sized, Tree.Binary.Tree_Binary_sized to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  lemma cons : \forall (a : &A) (m : \List[&A]), List.length (a :: m) = \increment (List.length m).
+  {
+    intros a m.
+    ipso (List.Law.length.case.recurrence &a &m).
+  }
   match &fuel with | | b (fuel' by IH) end per List.induction.
   - intros n l hf hl.
-    simpl &hf |- *.
+    simpl.
     let proof zero := bottom_uniqueness &n &hf.
     conj (refl &l), (symm &zero).
   - intros n l hf hl.
-    simpl &hf.
+    leibniz (&cons &b &fuel') in &hf.
     match (zero_dichotomy &n) with | z | z end.
     + leibniz &z in |- *.
       simpl.
       conj (refl &l), (refl Nat0.Fast.Zero).
-    + leibniz (filling.unfolding &b &fuel' &n &l &z) in |- *.
+    + leibniz (filling.case.recurrence &b &fuel' &n &l &z) in |- *.
       let proof e := halving_partition &n &z.
       let k := Nat0.Fast.halve (Nat0.Fast.sub.saturating &n 1) in &e |- *.
       let j := Nat0.Fast.halve &n in &e |- *.
@@ -590,8 +672,12 @@ Proof.
       let proof len
         := List.Law.length.additivity.over.concatenation (Tree.Binary.convert.into.list &t) &rest.
       let proof count := Tree.Binary.Law.conversion.size &t.
-      unfold (\cardinality _), List.List_sized in &len.
-      unfold (\cardinality _), List.List_sized, Tree.Binary.Tree_Binary_sized in &count.
+      apply \delta-reduction (\cardinality _), List.List_sized to &len.
+      apply \beta-reduction to &len.
+      apply \iota-reduction to &len.
+      apply \delta-reduction (\cardinality _), List.List_sized, Tree.Binary.Tree_Binary_sized to &count.
+      apply \beta-reduction to &count.
+      apply \iota-reduction to &count.
       leibniz
         -> &tl,
         -> &count,
@@ -599,9 +685,8 @@ Proof.
         in &len.
       let proof r := remainder_bound &k &j &n _ _ &e &hl &len.
       match &rest with | | a rest' end.
-      * simpl &r.
-        ex (increment_bottom &j &r) quodlibet.
-      * simpl &r.
+      * ex (increment_bottom &j &r) quodlibet.
+      * leibniz (&cons &a &rest') in &r.
         let proof jr := increment_cancellation &j _ &r.
         let proof second := &IH &j &rest' &jf &jr.
         match (fill &fuel' &j &rest') with | u rest'' end.
@@ -609,15 +694,19 @@ Proof.
         match &second with | ur uj end.
         divide et impera.
         --
+          leibniz (Tree.Binary.Law.conversion.case.recurrence &t &a &u) in |- *.
           leibniz
             (List.Law.concatenation.associativity
               (Tree.Binary.convert.into.list &t) (&a :: Tree.Binary.convert.into.list &u) &rest'')
             in |- *.
-          simpl.
+          leibniz
+            (List.Law.concatenation.case.recurrence &a (Tree.Binary.convert.into.list &u) &rest'')
+            in |- *.
           leibniz &ur in |- *.
           ipso &tl.
         --
           leibniz
+            -> (Tree.Binary.Law.size.case.recurrence &t &a &u),
             -> &tk,
             -> &uj
             in |- *.
@@ -635,18 +724,17 @@ Lemma height
           <= n \add n.
 Proof.
   intros A fuel.
-  unfold (\cardinality _), List.List_sized in |- *.
   match &fuel with | | b (fuel' by IH) end per List.induction.
   - intros n l hf hl.
     simpl.
     disj (refl Nat0.Fast.Zero), _.
   - intros n l hf hl.
-    simpl &hf.
+    leibniz (List.Law.length.case.recurrence &b &fuel') in &hf.
     match (zero_dichotomy &n) with | z | z end.
     + leibniz &z in |- *.
       simpl.
       disj (refl Nat0.Fast.Zero), _.
-    + leibniz (filling.unfolding &b &fuel' &n &l &z) in |- *.
+    + leibniz (filling.case.recurrence &b &fuel' &n &l &z) in |- *.
       let proof e := halving_partition &n &z.
       let proof kn := halving_predecessor &n.
       let proof jn := halving_boundedness &n.
@@ -670,17 +758,17 @@ Proof.
         in &len.
       let proof r := remainder_bound &k &j &n _ _ &e &hl &len.
       match &rest with | | a rest' end.
+      * ex (increment_bottom &j &r) quodlibet.
       *
-        unfold (\cardinality _), List.List_sized in &r.
-        simpl &r.
-        ex (increment_bottom &j &r) quodlibet.
-      *
-        unfold (\cardinality _), List.List_sized in &r.
-        simpl &r.
+        leibniz (List.Law.length.case.recurrence &a &rest') in &r.
         let proof jr := increment_cancellation &j _ &r.
         let proof high := &IH &j &rest' &jf &jr.
         match (fill &fuel' &j &rest') with | u rest'' end.
-        simpl &high |- *.
+        apply \delta-reduction Product.first to |- *.
+        apply \beta-reduction to |- *.
+        apply \iota-reduction to |- *.
+        leibniz (Tree.Binary.Law.height.case.recurrence &t &a &u) in |- *.
+        simpl &high.
         match (maximum_selection (Tree.Binary.height &t) (Tree.Binary.height &u)) with | m | m end.
         --
           leibniz &m in |- *.
@@ -703,7 +791,8 @@ Proof.
     : \cardinality &l <= \cardinality &l
     := Closure.Reflexive.Law.reflexivity (\cardinality &l).
   let proof parts := filling.specification &l (\cardinality &l) &l &whole &whole.
-  unfold build in |- *.
+  apply \delta-reduction build to |- *.
+  apply \beta-reduction to |- *.
   match (fill &l (\cardinality &l) &l) with | t rest end.
   simpl &parts |- *.
   match &parts with | tl ts end.
@@ -718,9 +807,7 @@ Proof.
   match &rest with | | a rest' end.
   - leibniz (List.Law.concatenation.right.identity (Tree.Binary.convert.into.list &t)) in &tl.
     ipso &tl.
-  -
-    unfold (\cardinality _), List.List_sized in &empty.
-    simpl &empty.
+  - leibniz (List.Law.length.case.recurrence &a &rest') in &empty.
     ex (increment_absence _ &empty) quodlibet.
 Qed.
 

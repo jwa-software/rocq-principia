@@ -253,10 +253,14 @@ Theorem absence
       find k (remove k l) = None.
 Proof.
   intros K R D V k l.
-  unfold remove in |- *.
+  apply \delta-reduction remove to |- *.
+  apply \beta-reduction to |- *.
   match &l with | | q l' by IH end per List.induction.
   - quod idem est.
-  - simpl.
+  - leibniz
+      (List.Law.filtering.case.recurrence (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
+      in |- *.
+    apply \beta-reduction to |- *.
     leibniz (negation &k (\pi_1 &q)) in |- *.
     match (&k == (\pi_1 &q)) with | | end |- c.
     + simpl.
@@ -273,10 +277,14 @@ Theorem independence
       \neg (R j k) -> find j (remove k l) = find j l.
 Proof.
   intros K R D V j k l jk.
-  unfold remove in |- *.
+  apply \delta-reduction remove to |- *.
+  apply \beta-reduction to |- *.
   match &l with | | q l' by IH end per List.induction.
   - quod idem est.
-  - simpl.
+  - leibniz
+      (List.Law.filtering.case.recurrence (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
+      in |- *.
+    simpl.
     leibniz (negation &k (\pi_1 &q)) in |- *.
     match (&k == (\pi_1 &q)) with | | end |- c.
     + modus aequans (Setoid.Decidable.reflection &k (\pi_1 &q)), &c |- kq.
@@ -363,7 +371,10 @@ Proof.
   intros A B p g l.
   match &l with | | a l' by IH end per List.induction.
   - quod idem est.
-  - ipso (congru (\fun (b : \Bool) . (&p (&g &a)) \or b), &IH).
+  - ipso
+      (trans
+        (congru (List.test.any &p), (List.Law.mapping.case.recurrence &g &a &l')),
+        (congru (\fun (b : \Bool) . (&p (&g &a)) \or b), &IH)).
 Qed.
 
 (* A new value for each pair, its key kept, keeps no two keys related. *)
@@ -382,6 +393,10 @@ Proof.
   - intro d.
     quod idem est.
   - intro d.
+    unfold (_ \map _), List.List_functor in |- *.
+    leibniz
+      (List.Law.mapping.case.recurrence (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) &a &l')
+      in |- *.
     simpl &d.
     modus aequans (Bool.Law.and.truth.specification _ _), &d |- parts.
     match &parts with | n d' end.
@@ -786,11 +801,15 @@ Lemma untouched
       Map.list.find k l = None -> Map.list.remove k l = l.
 Proof.
   intros K R D V k l.
-  unfold Map.list.remove in |- *.
+  apply \delta-reduction Map.list.remove to |- *.
+  apply \beta-reduction to |- *.
   match &l with | | q l' by IH end per List.induction.
   - intro h.
     quod idem est.
-  - simpl.
+  - leibniz
+      (List.Law.filtering.case.recurrence (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
+      in |- *.
+    simpl.
     leibniz (Law1.list.removal.negation &k (\pi_1 &q)) in |- *.
     match (&k == (\pi_1 &q)) with | | end |- c.
     + intro h.
@@ -811,7 +830,6 @@ Lemma dropped
       -> (\increment (\cardinality (Map.list.remove k l))) = \cardinality l.
 Proof.
   intros K R D V k w l.
-  unfold (\cardinality _), List.List_sized in |- *.
   match &l with | | q l' by IH end per List.induction.
   - intros d h.
     ex &h quodlibet.
@@ -847,27 +865,38 @@ Proof.
       }
       lemma kept : Map.list.remove &k (&q :: &l') = &l'.
       {
-        unfold Map.list.remove in |- *.
-        simpl.
+        apply \delta-reduction Map.list.remove to |- *.
+        apply \beta-reduction to |- *.
+        leibniz
+          (List.Law.filtering.case.recurrence (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
+          in |- *.
+        apply \beta-reduction to |- *.
         leibniz (Law1.list.removal.negation &k (\pi_1 &q)) in |- *.
         leibniz &c in |- *.
         simpl.
         ipso (untouched &k &l' &none).
       }
       leibniz &kept in |- *.
-      quod idem est.
+      ipso (List.Law.length.case.recurrence &q &l').
     + intro h.
       lemma kept : Map.list.remove &k (&q :: &l') = &q :: Map.list.remove &k &l'.
       {
-        unfold Map.list.remove in |- *.
-        simpl.
+        apply \delta-reduction Map.list.remove to |- *.
+        apply \beta-reduction to |- *.
+        leibniz
+          (List.Law.filtering.case.recurrence (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
+          in |- *.
+        apply \beta-reduction to |- *.
         leibniz (Law1.list.removal.negation &k (\pi_1 &q)) in |- *.
         leibniz &c in |- *.
         quod idem est.
       }
-      leibniz &kept in |- *.
-      simpl.
-      leibniz (&IH &d' &h) in |- *.
+      leibniz
+        -> &kept,
+        -> (List.Law.length.case.recurrence &q (Map.list.remove &k &l')),
+        -> (&IH &d' &h),
+        -> (List.Law.length.case.recurrence &q &l')
+        in |- *.
       quod idem est.
 Qed.
 
@@ -1126,7 +1155,8 @@ Theorem growth
       -> \cardinality (insert (k \product v) m) = (\increment (\cardinality m)).
 Proof.
   intros K R D V k v m t.
-  unfold test.member in &t.
+  apply \delta-reduction test.member to &t.
+  apply \beta-reduction to &t.
   leibniz (conversion1.search &k &m) in &t.
   leibniz
     <- (conversion1.size (insert (&k \product &v) &m)),
@@ -1135,7 +1165,10 @@ Proof.
   leibniz (conversion (&k \product &v) &m) in |- *.
   match (Map.list.find &k (convert.into.list &m)) with | | w end |- f.
   - let proof u := untouched &k (convert.into.list &m) &f.
-    ipso (congru (\fun (l : \List[&K \Product &V]) . \cardinality ((&k \product &v) :: l)), &u).
+    ipso
+      (trans
+        (congru (\fun (l : \List[&K \Product &V]) . \cardinality ((&k \product &v) :: l)), &u),
+        (List.Law.length.case.recurrence (&k \product &v) (convert.into.list &m))).
   - ex &t quodlibet.
 Qed.
 
@@ -1146,7 +1179,8 @@ Theorem invariance
       test.member k m = true -> \cardinality (insert (k \product v) m) = \cardinality m.
 Proof.
   intros K R D V k v m t.
-  unfold test.member in &t.
+  apply \delta-reduction test.member to &t.
+  apply \beta-reduction to &t.
   leibniz (conversion1.search &k &m) in &t.
   leibniz
     <- (conversion1.size (insert (&k \product &v) &m)),
@@ -1155,7 +1189,10 @@ Proof.
   leibniz (conversion (&k \product &v) &m) in |- *.
   match (Map.list.find &k (convert.into.list &m)) with | | w end |- f.
   - ex &t quodlibet.
-  - ipso (dropped &k &w _ (conversion1.distinctness &m) &f).
+  - ipso
+      (trans
+        (List.Law.length.case.recurrence (&k \product &v) (Map.list.remove &k (convert.into.list &m))),
+        (dropped &k &w _ (conversion1.distinctness &m) &f)).
 Qed.
 
 End size. (* Map.Law.insertion.size *)
@@ -1496,6 +1533,10 @@ Proof.
   - intro m0.
     quod idem est.
   - intro m0.
+    unfold (_ \map _), List.List_functor in |- *.
+    leibniz
+      (List.Law.mapping.case.recurrence (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) &q &l')
+      in |- *.
     ipso (&IH (insert ((\pi_1 &q) \product (&g &q)) m0)).
 Qed.
 
@@ -2045,7 +2086,13 @@ Proof.
   intros K R D V W f k l.
   match &l with | | q l' by IH end per List.induction.
   - quod idem est.
-  - simpl.
+  - unfold (_ \map _) at 1 in |- *.
+    unfold List.List_functor in |- *.
+    leibniz
+      (List.Law.mapping.case.recurrence
+        (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) &q &l')
+      in |- *.
+    simpl.
     match (&k == (\pi_1 &q)) with | | end; try? [quod idem est].
     ipso &IH.
 Qed.
@@ -2316,8 +2363,10 @@ Module conversion2. (* Map.Law.conversion *)
 
 Module list. (* Map.Law.conversion.list *)
 
-(* Map.Law.conversion.list.emptiness *)
-Theorem emptiness
+Module case. (* Map.Law.conversion.list.case *)
+
+(* Map.Law.conversion.list.case.base *)
+Theorem base
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} (V : \Universe),
       @convert.from.list K R D V []%list = \empty.
 Proof.
@@ -2325,16 +2374,18 @@ Proof.
   quod idem est.
 Qed.
 
+End case. (* Map.Law.conversion.list.case *)
+
 (* Map.Law.conversion.list.appending *)
 Theorem appending
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (l : \List[K \Product V]) (p : K \Product V),
-      convert.from.list (List.append l p) = insert p (convert.from.list l).
+      convert.from.list (List.append p l) = insert p (convert.from.list l).
 Proof.
   intros K R D V l p.
   unfold convert.from.list in |- *.
   leibniz
-    -> (List.Law.appending.specification &l &p),
+    -> (List.Law.appending.specification &p &l),
     -> (List.Law.folding.left.composition.over.concatenation
       (\fun (m : T &K &V) (q : &K \Product &V) . insert q m)
       (\empty) &l (&p :: [])%list)
@@ -2346,7 +2397,7 @@ Qed.
 Theorem retrieval
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (l : \List[K \Product V]) (k : K) (v : V),
-      find k (convert.from.list (List.append l (k \product v))) = Some v.
+      find k (convert.from.list (List.append (k \product v) l)) = Some v.
 Proof.
   intros K R D V l k v.
   leibniz (appending &l (&k \product &v)) in |- *.
@@ -2358,7 +2409,7 @@ Theorem independence
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (l : \List[K \Product V]) (p : K \Product V) (j : K),
       \neg (R j (\pi_1 p)) ->
-      find j (convert.from.list (List.append l p)) = find j (convert.from.list l).
+      find j (convert.from.list (List.append p l)) = find j (convert.from.list l).
 Proof.
   intros K R D V l p j ne.
   leibniz (appending &l &p) in |- *.

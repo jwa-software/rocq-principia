@@ -49,7 +49,7 @@ The versions tested are `rocq-core` 9.3.0, `dune` 3.23.1 and `ocaml` 5.4.1. From
 
 | Command | What it does |
 |:---|:---|
-| `make` | Runs every check in turn: `make clean`, `make build`, `make fmt-check`, `make test` and `make revision-check BASE=main`. It stops at the first that fails, with its output, and prints one line when all of them pass. |
+| `make` | Runs every check in turn: `make clean`, `make build`, `make fmt-check`, `make test` and `make revision-check BASE=main`. It stops at the first that fails, with its output; when all of them pass, it prints the real and the user seconds of each step, the tests split into `rocqchk`, the extraction and the rest. |
 | `make build` | Compiles the library, the tests and the extraction to OCaml. It prints nothing on success. |
 | `make test` | Runs the extracted OCaml code on known values, has `rocqchk` check every proof again, and checks that no layer but `Axioms` holds an axiom. |
 | `opam exec -- dune build theories/Types` | Compiles one layer and the layers below it. |
@@ -127,4 +127,4 @@ A new axiom or a proof left `Admitted` makes `make test` fail and show the diffe
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-13*
