@@ -1013,14 +1013,21 @@ Definition induction
 (* The program without its invariants. *)
 (* Imp.Hoare.Annotated.erase *)
 (* [Annotated -> Imp] *)
-Fixpoint erase (c : Annotated) : Imp :=
-  match c with
-  | Imp.Hoare.Annotated.Skip              => Imp.Skip
-  | Imp.Hoare.Annotated.Assignment x a    => Imp.Assignment x a
-  | Imp.Hoare.Annotated.Sequence c d      => Imp.Sequence (erase c) (erase d)
-  | Imp.Hoare.Annotated.Conditional b c d => Imp.Conditional b (erase c) (erase d)
-  | Imp.Hoare.Annotated.While i b c       => Imp.While b (erase c)
-  end.
+Definition erase := \fun (c : Annotated) .
+  (fix go (c : Annotated) (k : Imp -> Imp) : Imp :=
+    match c with
+    | Imp.Hoare.Annotated.Skip              => k Imp.Skip
+    | Imp.Hoare.Annotated.Assignment x a    => k (Imp.Assignment x a)
+    | Imp.Hoare.Annotated.Sequence c d      =>
+        go c (\fun (c' : Imp) . go d (\fun (d' : Imp) . k (Imp.Sequence c' d')))
+    | Imp.Hoare.Annotated.Conditional b c d =>
+        go c (\fun (c' : Imp) . go d (\fun (d' : Imp) . k (Imp.Conditional b c' d')))
+    | Imp.Hoare.Annotated.While i b c       => go c (\fun (c' : Imp) . k (Imp.While b c'))
+    end)
+    c (\fun (c' : Imp) . c').
+
+#[global]
+Arguments erase : simpl never.
 
 (* The precondition the rules give [c] for [q], read backward; a loop's is its
  * invariant.
@@ -1062,6 +1069,97 @@ Fixpoint Conditions (c : Annotated) (q : Assertion) : \Prop :=
 
 Module Law. (* Imp.Hoare.Annotated.Law *)
 
+Module erasure. (* Imp.Hoare.Annotated.Law.erasure *)
+
+(* The loop of [erase] hands the program [erase] gives to its continuation. *)
+#[local]
+Lemma loop
+  : \forall (c : Annotated) (k : Imp -> Imp),
+      (fix go (c : Annotated) (k : Imp -> Imp) : Imp :=
+        match c with
+        | Imp.Hoare.Annotated.Skip              => k Imp.Skip
+        | Imp.Hoare.Annotated.Assignment x a    => k (Imp.Assignment x a)
+        | Imp.Hoare.Annotated.Sequence c d      =>
+            go c (\fun (c' : Imp) . go d (\fun (d' : Imp) . k (Imp.Sequence c' d')))
+        | Imp.Hoare.Annotated.Conditional b c d =>
+            go c (\fun (c' : Imp) . go d (\fun (d' : Imp) . k (Imp.Conditional b c' d')))
+        | Imp.Hoare.Annotated.While i b c       => go c (\fun (c' : Imp) . k (Imp.While b c'))
+        end)
+        c k
+      = k (erase c).
+Proof.
+  intro c.
+  match &c with
+  | Skip
+  | Assignment x a
+  | Sequence (c1 by IH1) (c2 by IH2)
+  | Conditional b (c1 by IH1) (c2 by IH2)
+  | While i b (c1 by IH)
+  end per Imp.Hoare.Annotated.induction;
+    intro k.
+  - quod idem est.
+  - quod idem est.
+  - ipso (trans (trans (&IH1 _), (&IH2 _)), (symm (congru &k, (trans (&IH1 _), (&IH2 _))))).
+  - ipso (trans (trans (&IH1 _), (&IH2 _)), (symm (congru &k, (trans (&IH1 _), (&IH2 _))))).
+  - ipso (trans (&IH _), (symm (congru &k, (&IH _)))).
+Qed.
+
+Module case. (* Imp.Hoare.Annotated.Law.erasure.case *)
+
+Module base. (* Imp.Hoare.Annotated.Law.erasure.case.base *)
+
+(* Imp.Hoare.Annotated.Law.erasure.case.base.skip *)
+Theorem skip : erase Imp.Hoare.Annotated.Skip = Imp.Skip.
+Proof.
+  quod idem est.
+Qed.
+
+(* Imp.Hoare.Annotated.Law.erasure.case.base.assignment *)
+Theorem assignment
+  : \forall (x : \Nat0) (a : Arithmetic),
+      erase (Imp.Hoare.Annotated.Assignment x a) = Imp.Assignment x a.
+Proof.
+  intros x a.
+  quod idem est.
+Qed.
+
+End base. (* Imp.Hoare.Annotated.Law.erasure.case.base *)
+
+Module recurrence. (* Imp.Hoare.Annotated.Law.erasure.case.recurrence *)
+
+(* Imp.Hoare.Annotated.Law.erasure.case.recurrence.sequence *)
+Theorem sequence
+  : \forall (c : Annotated) (d : Annotated),
+      erase (Imp.Hoare.Annotated.Sequence c d) = Imp.Sequence (erase c) (erase d).
+Proof.
+  intros c d.
+  ipso (trans (erasure.loop &c _), (erasure.loop &d _)).
+Qed.
+
+(* Imp.Hoare.Annotated.Law.erasure.case.recurrence.conditional *)
+Theorem conditional
+  : \forall (b : Boolean) (c : Annotated) (d : Annotated),
+      erase (Imp.Hoare.Annotated.Conditional b c d) = Imp.Conditional b (erase c) (erase d).
+Proof.
+  intros b c d.
+  ipso (trans (erasure.loop &c _), (erasure.loop &d _)).
+Qed.
+
+(* Imp.Hoare.Annotated.Law.erasure.case.recurrence.while *)
+Theorem while
+  : \forall (i : Assertion) (b : Boolean) (c : Annotated),
+      erase (Imp.Hoare.Annotated.While i b c) = Imp.While b (erase c).
+Proof.
+  intros i b c.
+  ipso (erasure.loop &c _).
+Qed.
+
+End recurrence. (* Imp.Hoare.Annotated.Law.erasure.case.recurrence *)
+
+End case. (* Imp.Hoare.Annotated.Law.erasure.case *)
+
+End erasure. (* Imp.Hoare.Annotated.Law.erasure *)
+
 Module conditions. (* Imp.Hoare.Annotated.Law.conditions *)
 
 (* When the conditions hold, the rules give the computed precondition. *)
@@ -1084,6 +1182,7 @@ Proof.
     ipso (Derivable.assignment &q &x &a).
   - intros q h.
     match &h with | h1 h2 end.
+    leibniz (erasure.case.recurrence.sequence &c1 &c2) in |- *.
     ipso (Derivable.composition _ _ _ _ _ (&IH1 (Precondition &c2 &q) &h1) (&IH2 &q &h2)).
   - intros q h.
     match &h with | h1 h2 end.
@@ -1109,6 +1208,7 @@ Proof.
           end)
         (&IH2 &q &h2)
         (\fun (s : State) (g : &q s) . g).
+    leibniz (erasure.case.recurrence.conditional &b &c1 &c2) in |- *.
     ipso (Derivable.conditional _ _ _ _ _ &consequent &alternative).
   - intros q h.
     match &h with | h1 h' end.
@@ -1118,6 +1218,7 @@ Proof.
     let proof facto
       := Derivable.consequence _ _ _ _ _
         (\fun (s : State) (g : &i s) . g) (Derivable.iteration _ _ _ &body) &h3.
+    leibniz (erasure.case.recurrence.while &i &b &c1) in |- *.
     ipso facto.
 Qed.
 

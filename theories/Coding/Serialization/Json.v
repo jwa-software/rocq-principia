@@ -319,17 +319,44 @@ Fixpoint select (p : Path) (j : Json) : Option Json :=
  *)
 (* Json.equal_to *)
 (* [Json -> Json -> \Bool] *)
-Fixpoint equal_to (j : Json) (k : Json) : \Bool :=
-  match j, k with
-  | Json.Null,         Json.Null         => true
-  | Json.Boolean b1,   Json.Boolean b2   => Bool.equal_to b1 b2
-  | Json.Number m1 x1, Json.Number m2 x2 => ((m1 == m2) \and (x1 == x2))
-  | Json.String s1,    Json.String s2    => (s1 == s2)
-  | Json.Array l1,     Json.Array l2     => List.equal_to equal_to l1 l2
-  | Json.Object l1,    Json.Object l2    =>
-      List.equal_to (Product.equal_to ((==) \product equal_to)) l1 l2
-  | _,                 _                 => false
-  end.
+Definition equal_to := \fun (j1 : Json) (j2 : Json) .
+  (fix go (j1 : Json) (j2 : Json) (k : \Bool -> \Bool) : \Bool :=
+    match j1, j2 with
+    | Json.Null,         Json.Null         => k true
+    | Json.Boolean b1,   Json.Boolean b2   => k (Bool.equal_to b1 b2)
+    | Json.Number m1 x1, Json.Number m2 x2 => k ((m1 == m2) \and (x1 == x2))
+    | Json.String s1,    Json.String s2    => k (s1 == s2)
+    | Json.Array l1,     Json.Array l2     =>
+        (fix walk (l1 : \List[Json]) (l2 : \List[Json]) (k : \Bool -> \Bool) : \Bool :=
+          match l1, l2 with
+          | [],        []        => k true
+          | a1 :: l1', a2 :: l2' =>
+              go a1 a2 (\fun (x : \Bool) .
+                match x with
+                | true  => walk l1' l2' k
+                | false => k false
+                end)
+          | _,         _         => k false
+          end) l1 l2 k
+    | Json.Object l1,    Json.Object l2    =>
+        (fix walk (l1 : \List[Utf8.String \Product Json]) (l2 : \List[Utf8.String \Product Json])
+          (k : \Bool -> \Bool) : \Bool :=
+          match l1, l2 with
+          | [],                         []                         => k true
+          | (n1 \product v1) :: l1', (n2 \product v2) :: l2' =>
+              go v1 v2 (\fun (x : \Bool) .
+                match (n1 == n2) \and x with
+                | true  => walk l1' l2' k
+                | false => k false
+                end)
+          | _,                          _                          => k false
+          end) l1 l2 k
+    | _,                 _                 => k false
+    end)
+    j1 j2 (\fun (b : \Bool) . b).
+
+#[global]
+Arguments equal_to : simpl never.
 
 Module hash. (* Json.hash *)
 
@@ -339,23 +366,38 @@ Module hash. (* Json.hash *)
  *)
 (* Json.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Json -> S -> S] *)
-Fixpoint absorb {S : \Universe} {Code : \Universe} {H : Hasher S Code} (j : Json) (s : S) : S :=
-  match j with
-  | Json.Null =>
-      Hasher.absorb false (Hasher.absorb false (Hasher.absorb false s))
-  | Json.Boolean b =>
-      Hasher.absorb b (Hasher.absorb true (Hasher.absorb false (Hasher.absorb false s)))
-  | Json.Number m x =>
-      Bin.Signed.hash.absorb x (Bin.Signed.hash.absorb m
-        (Hasher.absorb false (Hasher.absorb true (Hasher.absorb false s))))
-  | Json.String t =>
-      Utf8.String.hash.absorb t (Hasher.absorb true (Hasher.absorb true (Hasher.absorb false s)))
-  | Json.Array l =>
-      List.hash.absorb absorb l (Hasher.absorb false (Hasher.absorb false (Hasher.absorb true s)))
-  | Json.Object l =>
-      List.hash.absorb (Product.hash.absorb (Utf8.String.hash.absorb \product absorb)) l
-        (Hasher.absorb true (Hasher.absorb false (Hasher.absorb true s)))
-  end.
+Definition absorb
+  := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (j : Json) (s : S) .
+  (fix go (j : Json) (s : S) (k : S -> S) : S :=
+    match j with
+    | Json.Null =>
+        k (Hasher.absorb false (Hasher.absorb false (Hasher.absorb false s)))
+    | Json.Boolean b =>
+        k (Hasher.absorb b (Hasher.absorb true (Hasher.absorb false (Hasher.absorb false s))))
+    | Json.Number m x =>
+        k (Bin.Signed.hash.absorb x (Bin.Signed.hash.absorb m
+            (Hasher.absorb false (Hasher.absorb true (Hasher.absorb false s)))))
+    | Json.String t =>
+        k (Utf8.String.hash.absorb t
+            (Hasher.absorb true (Hasher.absorb true (Hasher.absorb false s))))
+    | Json.Array l =>
+        (fix walk (l : \List[Json]) (s : S) (k : S -> S) : S :=
+          match l with
+          | []      => k (Hasher.absorb false s)
+          | a :: l' => go a (Hasher.absorb true s) (\fun (s' : S) . walk l' s' k)
+          end) l (Hasher.absorb false (Hasher.absorb false (Hasher.absorb true s))) k
+    | Json.Object l =>
+        (fix walk (l : \List[Utf8.String \Product Json]) (s : S) (k : S -> S) : S :=
+          match l with
+          | []                      => k (Hasher.absorb false s)
+          | (n \product v) :: l' =>
+              go v (Utf8.String.hash.absorb n (Hasher.absorb true s)) (\fun (s' : S) . walk l' s' k)
+          end) l (Hasher.absorb true (Hasher.absorb false (Hasher.absorb true s))) k
+    end)
+    j s (\fun (s' : S) . s').
+
+#[global]
+Arguments absorb : simpl never.
 
 End hash. (* Json.hash *)
 
@@ -471,52 +513,61 @@ Module utf8. (* Json.generator.utf8 *)
  *)
 (* Json.generator.utf8.string *)
 (* [Json -> Utf8.String] *)
-Fixpoint string (j : Json) : Utf8.String :=
-  let signed := \fun (n : Bin.Signed) .
-    match n with
-    | Bin.Signed.Negative p =>
-        ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p))%utf8
-    | Bin.Signed.Zero       => "0"%utf8
-    | Bin.Signed.Positive p => Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)
-    end in
-  match j with
-  | Json.Null           => "null"%utf8
-  | Json.Boolean b      =>
-      match b with
-      | true  => "true"%utf8
-      | false => "false"%utf8
-      end
-  | Json.Number m x     =>
-      match x with
-      | Bin.Signed.Zero => signed m
-      | _              => (signed m ++ "e" ++ signed x)%utf8
-      end
-  | Json.String s       => quote s
-  | Json.Array []       => "[]"%utf8
-  | Json.Array (a :: l) =>
-      ("[" ++ string a ++
-        (fix others (l : \List[Json]) : Utf8.String :=
-          match l with
-          | []      => "]"%utf8
-          | b :: l' => ("," ++ string b ++ others l')%utf8
-          end) l)%utf8
-  | Json.Object []       => "{}"%utf8
-  | Json.Object (p :: l) =>
-      ("{" ++
+Definition string := \fun (j : Json) .
+  (fix go (j : Json) (k : Utf8.String -> Utf8.String) : Utf8.String :=
+    match j with
+    | Json.Null           => k "null"%utf8
+    | Json.Boolean b      =>
+        k (match b with
+           | true  => "true"%utf8
+           | false => "false"%utf8
+           end)
+    | Json.Number m x     =>
+        let signed := \fun (n : Bin.Signed) .
+          match n with
+          | Bin.Signed.Negative p =>
+              ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p))%utf8
+          | Bin.Signed.Zero       => "0"%utf8
+          | Bin.Signed.Positive p => Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)
+          end in
+        k (match x with
+           | Bin.Signed.Zero => signed m
+           | _               => (signed m ++ "e" ++ signed x)%utf8
+           end)
+    | Json.String s       => k (quote s)
+    | Json.Array []       => k "[]"%utf8
+    | Json.Array (a :: l) =>
+        go a (\fun (x : Utf8.String) .
+          (fix others (l : \List[Json]) (k : Utf8.String -> Utf8.String) : Utf8.String :=
+            match l with
+            | []      => k "]"%utf8
+            | b :: l' =>
+                go b (\fun (y : Utf8.String) .
+                  others l' (\fun (z : Utf8.String) . k ("," ++ y ++ z)%utf8))
+            end) l (\fun (z : Utf8.String) . k ("[" ++ x ++ z)%utf8))
+    | Json.Object []       => k "{}"%utf8
+    | Json.Object (p :: l) =>
         match p with
-        | n \product v => (quote n ++ ":" ++ string v)%utf8
-        end ++
-        (fix others (l : \List[Utf8.String \Product Json]) : Utf8.String :=
-          match l with
-          | []      => "}"%utf8
-          | q :: l' =>
-              ("," ++
-                match q with
-                | n \product v => (quote n ++ ":" ++ string v)%utf8
-                end ++
-                others l')%utf8
-          end) l)%utf8
-  end.
+        | n \product v =>
+            go v (\fun (x : Utf8.String) .
+              (fix others (l : \List[Utf8.String \Product Json]) (k : Utf8.String -> Utf8.String)
+                : Utf8.String :=
+                match l with
+                | []      => k "}"%utf8
+                | q :: l' =>
+                    match q with
+                    | n' \product v' =>
+                        go v' (\fun (y : Utf8.String) .
+                          others l' (\fun (z : Utf8.String) .
+                            k ("," ++ (quote n' ++ ":" ++ y) ++ z)%utf8))
+                    end
+                end) l (\fun (z : Utf8.String) . k ("{" ++ (quote n ++ ":" ++ x) ++ z)%utf8))
+        end
+    end)
+    j (\fun (s : Utf8.String) . s).
+
+#[global]
+Arguments string : simpl never.
 
 End utf8. (* Json.generator.utf8 *)
 
@@ -1801,6 +1852,195 @@ End selection. (* Json.Law.selection *)
 
 Module equality. (* Json.Law.equality *)
 
+(* A test that stops at [false] hands its continuation what the whole test would give. *)
+#[local]
+Lemma stop
+  : \forall (c : \Bool) (x : \Bool) (y : \Bool) (k : \Bool -> \Bool),
+      x = k y
+      -> match c with
+         | true  => x
+         | false => k false
+         end
+         = k (match c with
+              | true  => y
+              | false => false
+              end).
+Proof.
+  intros c x y k e.
+  match &c with | true | false end.
+  - ipso &e.
+  - quod idem est.
+Qed.
+
+(* The loop of [equal_to] hands the answer [equal_to] gives to its continuation. *)
+#[local]
+Lemma loop
+  : \forall (j1 : Json) (j2 : Json) (k : \Bool -> \Bool),
+      (fix go (j1 : Json) (j2 : Json) (k : \Bool -> \Bool) : \Bool :=
+        match j1, j2 with
+        | Json.Null,         Json.Null         => k true
+        | Json.Boolean b1,   Json.Boolean b2   => k (Bool.equal_to b1 b2)
+        | Json.Number m1 x1, Json.Number m2 x2 => k ((m1 == m2) \and (x1 == x2))
+        | Json.String s1,    Json.String s2    => k (s1 == s2)
+        | Json.Array l1,     Json.Array l2     =>
+            (fix walk (l1 : \List[Json]) (l2 : \List[Json]) (k : \Bool -> \Bool) : \Bool :=
+              match l1, l2 with
+              | [],        []        => k true
+              | a1 :: l1', a2 :: l2' =>
+                  go a1 a2 (\fun (x : \Bool) .
+                    match x with
+                    | true  => walk l1' l2' k
+                    | false => k false
+                    end)
+              | _,         _         => k false
+              end) l1 l2 k
+        | Json.Object l1,    Json.Object l2    =>
+            (fix walk (l1 : \List[Utf8.String \Product Json]) (l2 : \List[Utf8.String \Product Json])
+              (k : \Bool -> \Bool) : \Bool :=
+              match l1, l2 with
+              | [],                         []                         => k true
+              | (n1 \product v1) :: l1', (n2 \product v2) :: l2' =>
+                  go v1 v2 (\fun (x : \Bool) .
+                    match (n1 == n2) \and x with
+                    | true  => walk l1' l2' k
+                    | false => k false
+                    end)
+              | _,                          _                          => k false
+              end) l1 l2 k
+        | _,                 _                 => k false
+        end)
+        j1 j2 k
+      = k (equal_to j1 j2).
+Proof.
+  intro j1.
+  match &j1 with
+  | Null | Boolean b | Number m x | String s | Array l all | Object l all
+  end per Json.induction.
+  - intros j2 k.
+    match &j2 with | | b' | m' x' | s' | l' | l' end; quod idem est.
+  - intros j2 k.
+    match &j2 with | | b' | m' x' | s' | l' | l' end; quod idem est.
+  - intros j2 k.
+    match &j2 with | | b' | m' x' | s' | l' | l' end; quod idem est.
+  - intros j2 k.
+    match &j2 with | | b' | m' x' | s' | l' | l' end; quod idem est.
+  - extro &all.
+    match &l with | Nil | Cons a (l1 by IH) end per List.induction.
+    + intros all j2 k.
+      match &j2 with | | b' | m' x' | s' | l' | l' end; try? [quod idem est].
+      match &l' with | Nil | Cons a' l1' end; quod idem est.
+    + intros all j2 k.
+      match &all with | at_a all1 end.
+      match &j2 with | | b' | m' x' | s' | l' | l' end; try? [quod idem est].
+      match &l' with | Nil | Cons a' l1' end; try? [quod idem est].
+      ipso
+        (trans (&at_a &a' _),
+          (trans (equality.stop _ _ _ _ (&IH &all1 (Json.Array &l1') &k)),
+            (symm (congru &k, (&at_a &a' _))))).
+  - extro &all.
+    match &l with | Nil | Cons p (l1 by IH) end per List.induction.
+    + intros all j2 k.
+      match &j2 with | | b' | m' x' | s' | l' | l' end; try? [quod idem est].
+      match &l' with | Nil | Cons p' l1' end; quod idem est.
+    + intros all j2 k.
+      match &all with | at_p all1 end.
+      match &p with | introduction n v end.
+      match &j2 with | | b' | m' x' | s' | l' | l' end; try? [quod idem est].
+      match &l' with | Nil | Cons p' l1' end; try? [quod idem est].
+      match &p' with | introduction n' v' end.
+      ipso
+        (trans (&at_p &v' _),
+          (trans (equality.stop _ _ _ _ (&IH &all1 (Json.Object &l1') &k)),
+            (symm (congru &k, (&at_p &v' _))))).
+Qed.
+
+Module case. (* Json.Law.equality.case *)
+
+Module base. (* Json.Law.equality.case.base *)
+
+(* Json.Law.equality.case.base.null *)
+Theorem null : equal_to Json.Null Json.Null = true.
+Proof.
+  quod idem est.
+Qed.
+
+(* Json.Law.equality.case.base.boolean *)
+Theorem boolean
+  : \forall (b1 : \Bool) (b2 : \Bool),
+      equal_to (Json.Boolean b1) (Json.Boolean b2) = Bool.equal_to b1 b2.
+Proof.
+  intros b1 b2.
+  quod idem est.
+Qed.
+
+(* Json.Law.equality.case.base.number *)
+Theorem number
+  : \forall (m1 : Bin.Signed) (x1 : Bin.Signed) (m2 : Bin.Signed) (x2 : Bin.Signed),
+      equal_to (Json.Number m1 x1) (Json.Number m2 x2) = ((m1 == m2) \and (x1 == x2)).
+Proof.
+  intros m1 x1 m2 x2.
+  quod idem est.
+Qed.
+
+(* Json.Law.equality.case.base.string *)
+Theorem string
+  : \forall (s1 : Utf8.String) (s2 : Utf8.String),
+      equal_to (Json.String s1) (Json.String s2) = (s1 == s2).
+Proof.
+  intros s1 s2.
+  quod idem est.
+Qed.
+
+End base. (* Json.Law.equality.case.base *)
+
+Module recurrence. (* Json.Law.equality.case.recurrence *)
+
+(* Json.Law.equality.case.recurrence.array *)
+Theorem array
+  : \forall (l1 : \List[Json]) (l2 : \List[Json]),
+      equal_to (Json.Array l1) (Json.Array l2) = List.equal_to equal_to l1 l2.
+Proof.
+  intro l1.
+  match &l1 with | Nil | Cons a (l by IH) end per List.induction;
+    intro l2;
+    match &l2 with | Nil | Cons b m end; try? [quod idem est].
+  let proof facto
+    := congru (\fun (x : \Bool) .
+          match equal_to &a &b with
+          | true  => x
+          | false => false
+          end),
+        (&IH &m).
+  ipso (trans (equality.loop &a &b _), &facto).
+Qed.
+
+(* Json.Law.equality.case.recurrence.object *)
+Theorem object
+  : \forall (l1 : \List[Utf8.String \Product Json]) (l2 : \List[Utf8.String \Product Json]),
+      equal_to (Json.Object l1) (Json.Object l2)
+      = List.equal_to (Product.equal_to ((==) \product equal_to)) l1 l2.
+Proof.
+  intro l1.
+  match &l1 with | Nil | Cons p (l by IH) end per List.induction;
+    intro l2.
+  - match &l2 with | Nil | Cons q m end; quod idem est.
+  - match &p with | introduction n v end.
+    match &l2 with | Nil | Cons q m end; try? [quod idem est].
+    match &q with | introduction n' v' end.
+    let proof facto
+      := congru (\fun (x : \Bool) .
+            match (&n == &n') \and (equal_to &v &v') with
+            | true  => x
+            | false => false
+            end),
+          (&IH &m).
+    ipso (trans (equality.loop &v &v' _), &facto).
+Qed.
+
+End recurrence. (* Json.Law.equality.case.recurrence *)
+
+End case. (* Json.Law.equality.case *)
+
 (* Json.Law.equality.reflection *)
 Theorem reflection
   : \forall (j : Json) (k : Json), equal_to j k = true \Biconditional j = k.
@@ -1810,7 +2050,7 @@ Proof.
   | Null | Boolean b | Number significand exponent | String s | Array l all | Object l all
   end per Json.induction.
   - intro k.
-    match &k with | | b' | significand' exponent' | s' | l' | l' end; simpl.
+    match &k with | | b' | significand' exponent' | s' | l' | l' end.
     + divide et impera; intro e; quod idem est.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
@@ -1818,7 +2058,7 @@ Proof.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
   - intro k.
-    match &k with | | b' | significand' exponent' | s' | l' | l' end; simpl.
+    match &k with | | b' | significand' exponent' | s' | l' | l' end.
     + divide et impera; intro e; ex &e quodlibet.
     + let proof rb := Bool.Law.equality.reflection &b &b'.
       divide et impera.
@@ -1832,17 +2072,19 @@ Proof.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
   - intro k.
-    match &k with | | b' | significand' exponent' | s' | l' | l' end; simpl.
+    match &k with | | b' | significand' exponent' | s' | l' | l' end.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
-    + let proof rm
+    + leibniz (equality.case.base.number &significand &exponent &significand' &exponent') in |- *.
+      let proof rm
         : (&significand == &significand') = true \Biconditional &significand = &significand'
         := Setoid.Decidable.reflection &significand &significand'.
       let proof rx
         : (&exponent == &exponent') = true \Biconditional &exponent = &exponent'
         := Setoid.Decidable.reflection &exponent &exponent'.
       match (&significand == &significand') with | | end.
-      * unfold (_ \and _) in |- *.
+      * apply \delta-reduction (_ \and _) to |- *.
+        apply \beta-reduction to |- *.
         let proof em := modus aequans &rm, (Identity.reflexivity true).
         divide et impera.
         --
@@ -1857,7 +2099,8 @@ Proof.
           intro e.
           match (number.injectivity &e) with | _ ee end.
           ipso (modus aequans &rx, &ee).
-      * unfold (_ \and _) in |- *.
+      * apply \delta-reduction (_ \and _) to |- *.
+        apply \beta-reduction to |- *.
         divide et impera.
         --
           quod est absurdum.
@@ -1870,7 +2113,7 @@ Proof.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
   - intro k.
-    match &k with | | b' | significand' exponent' | s' | l' | l' end; simpl.
+    match &k with | | b' | significand' exponent' | s' | l' | l' end.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
@@ -1886,12 +2129,13 @@ Proof.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
   - intro k.
-    match &k with | | b' | significand' exponent' | s' | l' | l' end; simpl.
+    match &k with | | b' | significand' exponent' | s' | l' | l' end.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
-    + let proof r := List.Law.equality.local.reflection equal_to &l &all &l'.
+    + leibniz (equality.case.recurrence.array &l &l') in |- *.
+      let proof r := List.Law.equality.local.reflection equal_to &l &all &l'.
       divide et impera.
       * intro e.
         leibniz (modus aequans &r, &e) in |- *.
@@ -1900,7 +2144,7 @@ Proof.
         ipso (modus aequans &r, (array.injectivity &e)).
     + divide et impera; intro e; ex &e quodlibet.
   - intro k.
-    match &k with | | b' | significand' exponent' | s' | l' | l' end; simpl.
+    match &k with | | b' | significand' exponent' | s' | l' | l' end.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
     + divide et impera; intro e; ex &e quodlibet.
@@ -1924,6 +2168,7 @@ Proof.
                 h)
             &all).
       }
+      leibniz (equality.case.recurrence.object &l &l') in |- *.
       let proof r
         :=
           List.Law.equality.local.reflection (Product.equal_to ((==) \product equal_to)) &l &members
@@ -1937,6 +2182,192 @@ Proof.
 Qed.
 
 End equality. (* Json.Law.equality *)
+
+Module absorbing. (* Json.Law.absorbing *)
+
+(* The walk over an array's elements hands what the list's reading gives to its
+ * continuation, for any [g] that hands each element's reading to its continuation.
+ *)
+#[local]
+Lemma elements
+  : \forall {S : \Universe} {Code : \Universe} {H : Hasher S Code}
+      (g : Json -> S -> (S -> S) -> S) (l : \List[Json]),
+      List.All
+        (\fun (b : Json) . \forall (s : S) (k : S -> S), g b s k = k (hash.absorb b s))
+        l
+      -> \forall (s : S) (k : S -> S),
+        (fix walk (l : \List[Json]) (s : S) (k : S -> S) : S :=
+          match l with
+          | []      => k (Hasher.absorb false s)
+          | a :: l' => g a (Hasher.absorb true s) (\fun (s' : S) . walk l' s' k)
+          end) l s k
+        = k (List.hash.absorb hash.absorb l s).
+Proof.
+  intros S Code H g l.
+  match &l with | Nil | Cons a (l' by IH) end per List.induction;
+    intros all s k.
+  - quod idem est.
+  - match &all with | at_a all' end.
+    ipso (trans (&at_a _ _), (&IH &all' _ _)).
+Qed.
+
+(* The walk over an object's members hands what the list's reading gives to its
+ * continuation, for any [g] that hands each value's reading to its continuation.
+ *)
+#[local]
+Lemma members
+  : \forall {S : \Universe} {Code : \Universe} {H : Hasher S Code}
+      (g : Json -> S -> (S -> S) -> S) (l : \List[Utf8.String \Product Json]),
+      List.All
+        (\fun (p : Utf8.String \Product Json) .
+          \forall (s : S) (k : S -> S), g (\pi_2 p) s k = k (hash.absorb (\pi_2 p) s))
+        l
+      -> \forall (s : S) (k : S -> S),
+        (fix walk (l : \List[Utf8.String \Product Json]) (s : S) (k : S -> S) : S :=
+          match l with
+          | []                      => k (Hasher.absorb false s)
+          | (n \product v) :: l' =>
+              g v (Utf8.String.hash.absorb n (Hasher.absorb true s)) (\fun (s' : S) . walk l' s' k)
+          end) l s k
+        = k (List.hash.absorb
+              (Product.hash.absorb (Utf8.String.hash.absorb \product hash.absorb)) l s).
+Proof.
+  intros S Code H g l.
+  match &l with | Nil | Cons q (l' by IH) end per List.induction;
+    intros all s k.
+  - quod idem est.
+  - match &all with | at_q all' end.
+    match &q with | introduction n v end.
+    ipso (trans (&at_q _ _), (&IH &all' _ _)).
+Qed.
+
+(* The loop of [hash.absorb] hands what [hash.absorb] gives to its continuation. *)
+#[local]
+Lemma loop
+  : \forall {S : \Universe} {Code : \Universe} {H : Hasher S Code} (j : Json) (s : S) (k : S -> S),
+      (fix go (j : Json) (s : S) (k : S -> S) : S :=
+        match j with
+        | Json.Null =>
+            k (Hasher.absorb false (Hasher.absorb false (Hasher.absorb false s)))
+        | Json.Boolean b =>
+            k (Hasher.absorb b (Hasher.absorb true (Hasher.absorb false (Hasher.absorb false s))))
+        | Json.Number m x =>
+            k (Bin.Signed.hash.absorb x (Bin.Signed.hash.absorb m
+                (Hasher.absorb false (Hasher.absorb true (Hasher.absorb false s)))))
+        | Json.String t =>
+            k (Utf8.String.hash.absorb t
+                (Hasher.absorb true (Hasher.absorb true (Hasher.absorb false s))))
+        | Json.Array l =>
+            (fix walk (l : \List[Json]) (s : S) (k : S -> S) : S :=
+              match l with
+              | []      => k (Hasher.absorb false s)
+              | a :: l' => go a (Hasher.absorb true s) (\fun (s' : S) . walk l' s' k)
+              end) l (Hasher.absorb false (Hasher.absorb false (Hasher.absorb true s))) k
+        | Json.Object l =>
+            (fix walk (l : \List[Utf8.String \Product Json]) (s : S) (k : S -> S) : S :=
+              match l with
+              | []                      => k (Hasher.absorb false s)
+              | (n \product v) :: l' =>
+                  go v (Utf8.String.hash.absorb n (Hasher.absorb true s)) (\fun (s' : S) . walk l' s' k)
+              end) l (Hasher.absorb true (Hasher.absorb false (Hasher.absorb true s))) k
+        end)
+        j s k
+      = k (hash.absorb j s).
+Proof.
+  intros S Code H j.
+  match &j with
+  | Null | Boolean b | Number m x | String t | Array l all | Object l all
+  end per Json.induction;
+    intros s k; try? [quod idem est].
+  - ipso (trans (absorbing.elements _ &l &all _ _),
+      (symm (congru &k, (absorbing.elements _ &l &all _ _)))).
+  - ipso (trans (absorbing.members _ &l &all _ _),
+      (symm (congru &k, (absorbing.members _ &l &all _ _)))).
+Qed.
+
+Module case. (* Json.Law.absorbing.case *)
+
+Module base. (* Json.Law.absorbing.case.base *)
+
+(* Json.Law.absorbing.case.base.null *)
+Theorem null
+  : \forall {S : \Universe} {Code : \Universe} {H : Hasher S Code} (s : S),
+      hash.absorb Json.Null s = Hasher.absorb false (Hasher.absorb false (Hasher.absorb false s)).
+Proof.
+  intros S Code H s.
+  quod idem est.
+Qed.
+
+(* Json.Law.absorbing.case.base.boolean *)
+Theorem boolean
+  : \forall {S : \Universe} {Code : \Universe} {H : Hasher S Code} (b : \Bool) (s : S),
+      hash.absorb (Json.Boolean b) s
+      = Hasher.absorb b (Hasher.absorb true (Hasher.absorb false (Hasher.absorb false s))).
+Proof.
+  intros S Code H b s.
+  quod idem est.
+Qed.
+
+(* Json.Law.absorbing.case.base.number *)
+Theorem number
+  : \forall {S : \Universe} {Code : \Universe} {H : Hasher S Code} (m : Bin.Signed) (x : Bin.Signed)
+      (s : S),
+      hash.absorb (Json.Number m x) s
+      = Bin.Signed.hash.absorb x (Bin.Signed.hash.absorb m
+          (Hasher.absorb false (Hasher.absorb true (Hasher.absorb false s)))).
+Proof.
+  intros S Code H m x s.
+  quod idem est.
+Qed.
+
+(* Json.Law.absorbing.case.base.string *)
+Theorem string
+  : \forall {S : \Universe} {Code : \Universe} {H : Hasher S Code} (t : Utf8.String) (s : S),
+      hash.absorb (Json.String t) s
+      = Utf8.String.hash.absorb t (Hasher.absorb true (Hasher.absorb true (Hasher.absorb false s))).
+Proof.
+  intros S Code H t s.
+  quod idem est.
+Qed.
+
+End base. (* Json.Law.absorbing.case.base *)
+
+Module recurrence. (* Json.Law.absorbing.case.recurrence *)
+
+(* Json.Law.absorbing.case.recurrence.array *)
+Theorem array
+  : \forall {S : \Universe} {Code : \Universe} {H : Hasher S Code} (l : \List[Json]) (s : S),
+      hash.absorb (Json.Array l) s
+      = List.hash.absorb hash.absorb l
+          (Hasher.absorb false (Hasher.absorb false (Hasher.absorb true s))).
+Proof.
+  intros S Code H l s.
+  let proof all
+    := List.Law.quantification.all.backward.specification (l := &l)
+        (\fun (b : Json) _ . absorbing.loop (H := &H) b).
+  ipso (absorbing.elements _ &l &all _ _).
+Qed.
+
+(* Json.Law.absorbing.case.recurrence.object *)
+Theorem object
+  : \forall {S : \Universe} {Code : \Universe} {H : Hasher S Code}
+      (l : \List[Utf8.String \Product Json]) (s : S),
+      hash.absorb (Json.Object l) s
+      = List.hash.absorb (Product.hash.absorb (Utf8.String.hash.absorb \product hash.absorb)) l
+          (Hasher.absorb true (Hasher.absorb false (Hasher.absorb true s))).
+Proof.
+  intros S Code H l s.
+  let proof all
+    := List.Law.quantification.all.backward.specification (l := &l)
+        (\fun (p : Utf8.String \Product Json) _ . absorbing.loop (H := &H) (\pi_2 p)).
+  ipso (absorbing.members _ &l &all _ _).
+Qed.
+
+End recurrence. (* Json.Law.absorbing.case.recurrence *)
+
+End case. (* Json.Law.absorbing.case *)
+
+End absorbing. (* Json.Law.absorbing *)
 
 Module fuel. (* Json.Law.fuel *)
 
@@ -2162,6 +2593,282 @@ Qed.
  * [\forsome (p : \List[Utf8]), l = p ++ r]; the laws named [consumption] say
  * so for each reader.
  *)
+Module generation. (* Json.Law.generation *)
+
+Module utf8. (* Json.Law.generation.utf8 *)
+
+Module string. (* Json.Law.generation.utf8.string *)
+
+(* The walk over an array's elements after the first hands its text to its continuation,
+ * for any [g] that hands each element's text to its continuation.
+ *)
+#[local]
+Lemma elements
+  : \forall (g : Json -> (Utf8.String -> Utf8.String) -> Utf8.String) (l : \List[Json]),
+      List.All
+        (\fun (b : Json) .
+          \forall (k : Utf8.String -> Utf8.String), g b k = k (generator.utf8.string b))
+        l
+      -> \forall (k : Utf8.String -> Utf8.String),
+        (fix others (l : \List[Json]) (k : Utf8.String -> Utf8.String) : Utf8.String :=
+          match l with
+          | []      => k "]"%utf8
+          | b :: l' =>
+              g b (\fun (y : Utf8.String) .
+                others l' (\fun (z : Utf8.String) . k ("," ++ y ++ z)%utf8))
+          end) l k
+        = k ((fix others (l : \List[Json]) : Utf8.String :=
+               match l with
+               | []      => "]"%utf8
+               | b :: l' => ("," ++ generator.utf8.string b ++ others l')%utf8
+               end) l).
+Proof.
+  intros g l.
+  match &l with | Nil | Cons b (l' by IH) end per List.induction;
+    intros all k.
+  - quod idem est.
+  - match &all with | at_b all' end.
+    ipso (trans (&at_b _), (&IH &all' _)).
+Qed.
+
+(* The walk over an object's members after the first hands its text to its
+ * continuation, for any [g] that hands each value's text to its continuation.
+ *)
+#[local]
+Lemma members
+  : \forall (g : Json -> (Utf8.String -> Utf8.String) -> Utf8.String)
+      (l : \List[Utf8.String \Product Json]),
+      List.All
+        (\fun (p : Utf8.String \Product Json) .
+          \forall (k : Utf8.String -> Utf8.String),
+            g (\pi_2 p) k = k (generator.utf8.string (\pi_2 p)))
+        l
+      -> \forall (k : Utf8.String -> Utf8.String),
+        (fix others (l : \List[Utf8.String \Product Json]) (k : Utf8.String -> Utf8.String)
+          : Utf8.String :=
+          match l with
+          | []      => k "}"%utf8
+          | q :: l' =>
+              match q with
+              | n' \product v' =>
+                  g v' (\fun (y : Utf8.String) .
+                    others l' (\fun (z : Utf8.String) .
+                      k ("," ++ (quote n' ++ ":" ++ y) ++ z)%utf8))
+              end
+          end) l k
+        = k ((fix others (l : \List[Utf8.String \Product Json]) : Utf8.String :=
+               match l with
+               | []      => "}"%utf8
+               | q :: l' =>
+                   ("," ++
+                     match q with
+                     | n \product v => (quote n ++ ":" ++ generator.utf8.string v)%utf8
+                     end ++
+                     others l')%utf8
+               end) l).
+Proof.
+  intros g l.
+  match &l with | Nil | Cons q (l' by IH) end per List.induction;
+    intros all k.
+  - quod idem est.
+  - match &all with | at_q all' end.
+    match &q with | introduction n v end.
+    ipso (trans (&at_q _), (&IH &all' _)).
+Qed.
+
+(* The loop of [generator.utf8.string] hands the text it gives to its continuation. *)
+#[local]
+Lemma loop
+  : \forall (j : Json) (k : Utf8.String -> Utf8.String),
+      (fix go (j : Json) (k : Utf8.String -> Utf8.String) : Utf8.String :=
+        match j with
+        | Json.Null           => k "null"%utf8
+        | Json.Boolean b      =>
+            k (match b with
+               | true  => "true"%utf8
+               | false => "false"%utf8
+               end)
+        | Json.Number m x     =>
+            let signed := \fun (n : Bin.Signed) .
+              match n with
+              | Bin.Signed.Negative p =>
+                  ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p))%utf8
+              | Bin.Signed.Zero       => "0"%utf8
+              | Bin.Signed.Positive p => Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)
+              end in
+            k (match x with
+               | Bin.Signed.Zero => signed m
+               | _               => (signed m ++ "e" ++ signed x)%utf8
+               end)
+        | Json.String s       => k (quote s)
+        | Json.Array []       => k "[]"%utf8
+        | Json.Array (a :: l) =>
+            go a (\fun (x : Utf8.String) .
+              (fix others (l : \List[Json]) (k : Utf8.String -> Utf8.String) : Utf8.String :=
+                match l with
+                | []      => k "]"%utf8
+                | b :: l' =>
+                    go b (\fun (y : Utf8.String) .
+                      others l' (\fun (z : Utf8.String) . k ("," ++ y ++ z)%utf8))
+                end) l (\fun (z : Utf8.String) . k ("[" ++ x ++ z)%utf8))
+        | Json.Object []       => k "{}"%utf8
+        | Json.Object (p :: l) =>
+            match p with
+            | n \product v =>
+                go v (\fun (x : Utf8.String) .
+                  (fix others (l : \List[Utf8.String \Product Json])
+                    (k : Utf8.String -> Utf8.String) : Utf8.String :=
+                    match l with
+                    | []      => k "}"%utf8
+                    | q :: l' =>
+                        match q with
+                        | n' \product v' =>
+                            go v' (\fun (y : Utf8.String) .
+                              others l' (\fun (z : Utf8.String) .
+                                k ("," ++ (quote n' ++ ":" ++ y) ++ z)%utf8))
+                        end
+                    end) l (\fun (z : Utf8.String) . k ("{" ++ (quote n ++ ":" ++ x) ++ z)%utf8))
+            end
+        end)
+        j k
+      = k (generator.utf8.string j).
+Proof.
+  intro j.
+  match &j with
+  | Null | Boolean b | Number m x | String s | Array l all | Object l all
+  end per Json.induction;
+    intro k; try? [quod idem est].
+  - match &l with | Nil | Cons a l' end; try? [quod idem est].
+    match &all with | at_a all' end.
+    ipso
+      (trans (trans (&at_a _), (generation.utf8.string.elements _ &l' &all' _)),
+        (symm (congru &k, (trans (&at_a _), (generation.utf8.string.elements _ &l' &all' _))))).
+  - match &l with | Nil | Cons p l' end; try? [quod idem est].
+    match &all with | at_p all' end.
+    match &p with | introduction n v end.
+    ipso
+      (trans (trans (&at_p _), (generation.utf8.string.members _ &l' &all' _)),
+        (symm (congru &k, (trans (&at_p _), (generation.utf8.string.members _ &l' &all' _))))).
+Qed.
+
+Module case. (* Json.Law.generation.utf8.string.case *)
+
+Module base. (* Json.Law.generation.utf8.string.case.base *)
+
+(* Json.Law.generation.utf8.string.case.base.null *)
+Theorem null : generator.utf8.string Json.Null = "null"%utf8.
+Proof.
+  quod idem est.
+Qed.
+
+(* Json.Law.generation.utf8.string.case.base.boolean *)
+Theorem boolean
+  : \forall (b : \Bool),
+      generator.utf8.string (Json.Boolean b)
+      = match b with
+        | true  => "true"%utf8
+        | false => "false"%utf8
+        end.
+Proof.
+  intro b.
+  quod idem est.
+Qed.
+
+(* Json.Law.generation.utf8.string.case.base.number *)
+Theorem number
+  : \forall (m : Bin.Signed) (x : Bin.Signed),
+      generator.utf8.string (Json.Number m x)
+      = let signed := \fun (n : Bin.Signed) .
+          match n with
+          | Bin.Signed.Negative p =>
+              ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p))%utf8
+          | Bin.Signed.Zero       => "0"%utf8
+          | Bin.Signed.Positive p => Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)
+          end in
+        match x with
+        | Bin.Signed.Zero => signed m
+        | _               => (signed m ++ "e" ++ signed x)%utf8
+        end.
+Proof.
+  intros m x.
+  quod idem est.
+Qed.
+
+(* Json.Law.generation.utf8.string.case.base.string *)
+Theorem string : \forall (s : Utf8.String), generator.utf8.string (Json.String s) = quote s.
+Proof.
+  intro s.
+  quod idem est.
+Qed.
+
+(* Json.Law.generation.utf8.string.case.base.array *)
+Theorem array : generator.utf8.string (Json.Array []) = "[]"%utf8.
+Proof.
+  quod idem est.
+Qed.
+
+(* Json.Law.generation.utf8.string.case.base.object *)
+Theorem object : generator.utf8.string (Json.Object []) = "{}"%utf8.
+Proof.
+  quod idem est.
+Qed.
+
+End base. (* Json.Law.generation.utf8.string.case.base *)
+
+Module recurrence. (* Json.Law.generation.utf8.string.case.recurrence *)
+
+(* Json.Law.generation.utf8.string.case.recurrence.array *)
+Theorem array
+  : \forall (a : Json) (l : \List[Json]),
+      generator.utf8.string (Json.Array (a :: l))
+      = ("[" ++ generator.utf8.string a ++
+          (fix others (l : \List[Json]) : Utf8.String :=
+            match l with
+            | []      => "]"%utf8
+            | b :: l' => ("," ++ generator.utf8.string b ++ others l')%utf8
+            end) l)%utf8.
+Proof.
+  intros a l.
+  let proof all
+    := List.Law.quantification.all.backward.specification (l := &l)
+        (\fun (b : Json) _ . generation.utf8.string.loop b).
+  ipso (trans (generation.utf8.string.loop &a _), (generation.utf8.string.elements _ &l &all _)).
+Qed.
+
+(* Json.Law.generation.utf8.string.case.recurrence.object *)
+Theorem object
+  : \forall (n : Utf8.String) (v : Json) (l : \List[Utf8.String \Product Json]),
+      generator.utf8.string (Json.Object ((n \product v) :: l))
+      = ("{" ++
+          (quote n ++ ":" ++ generator.utf8.string v)%utf8 ++
+          (fix others (l : \List[Utf8.String \Product Json]) : Utf8.String :=
+            match l with
+            | []      => "}"%utf8
+            | q :: l' =>
+                ("," ++
+                  match q with
+                  | n \product v => (quote n ++ ":" ++ generator.utf8.string v)%utf8
+                  end ++
+                  others l')%utf8
+            end) l)%utf8.
+Proof.
+  intros n v l.
+  let proof all
+    := List.Law.quantification.all.backward.specification (l := &l)
+        (\fun (p : Utf8.String \Product Json) _ . generation.utf8.string.loop (\pi_2 p)).
+  ipso (trans (generation.utf8.string.loop &v _), (generation.utf8.string.members _ &l &all _)).
+Qed.
+
+End recurrence. (* Json.Law.generation.utf8.string.case.recurrence *)
+
+End case. (* Json.Law.generation.utf8.string.case *)
+
+End string. (* Json.Law.generation.utf8.string *)
+
+End utf8. (* Json.Law.generation.utf8 *)
+
+End generation. (* Json.Law.generation *)
+
 Module reading. (* Json.Law.reading *)
 
 Module whitespace. (* Json.Law.reading.whitespace *)
@@ -4587,6 +5294,7 @@ Proof.
   intro vs.
   match &vs with | | b vs' by IH end per List.induction.
   - intros all a Pa f l X H.
+    leibniz (generation.utf8.string.case.recurrence.array &a []) in &H.
     simpl &H.
     leibniz
       (List.Law.concatenation.associativity ("["%utf8c :: [])
@@ -4614,10 +5322,13 @@ Proof.
     match (Utf8.String.convert.into.list (generator.utf8.string (Json.Array (&b :: &vs'))) ++ &l)
       with
     | | c X' end |- H'.
-    + let proof opened
+    + leibniz (generation.utf8.string.case.recurrence.array &b &vs') in &H'.
+      let proof opened
         := trans (symm (List.Law.concatenation.case.recurrence _ _ &l)), &H'.
       ex &opened quodlibet.
     + let proof H0 := &H'.
+      leibniz (generation.utf8.string.case.recurrence.array &a (&b :: &vs')) in &H.
+      leibniz (generation.utf8.string.case.recurrence.array &b &vs') in &H'.
       simpl &H, &H'.
       let proof H1 := trans (symm (List.Law.concatenation.associativity _ _ _)), &H.
       let proof H2 := trans (symm (List.Law.concatenation.associativity _ _ _)), &H'.
@@ -4809,6 +5520,7 @@ Proof.
   intro ms.
   match &ms with | | q ms' by IH end per List.induction.
   - intros all n w Pw f l X H.
+    leibniz (generation.utf8.string.case.recurrence.object &n &w []) in &H.
     simpl &H.
     let proof H1 := trans (symm (List.Law.concatenation.associativity _ _ _)), &H.
     match (List.Law.cons.injectivity &H1) with | _ eX end.
@@ -4861,10 +5573,13 @@ Proof.
       ++ &l)
       with
     | | c X'' end |- H'.
-    + let proof opened
+    + leibniz (generation.utf8.string.case.recurrence.object &k &u &ms') in &H'.
+      let proof opened
         := trans (symm (List.Law.concatenation.case.recurrence _ _ &l)), &H'.
       ex &opened quodlibet.
     + let proof H0 := &H'.
+      leibniz (generation.utf8.string.case.recurrence.object &n &w ((&k \product &u) :: &ms')) in &H.
+      leibniz (generation.utf8.string.case.recurrence.object &k &u &ms') in &H'.
       simpl &H, &H'.
       let proof H1 := trans (symm (List.Law.concatenation.associativity _ _ _)), &H.
       let proof H2 := trans (symm (List.Law.concatenation.associativity _ _ _)), &H'.
@@ -5511,7 +6226,9 @@ Proof.
     + let proof e
         := head_exposure
             (Utf8.String.convert.into.list (generator.utf8.string (Json.Array (&a :: &l'))))
-            _ &Y _ (refl _).
+            _ &Y _
+            (congru Utf8.String.convert.into.list,
+              (generation.utf8.string.case.recurrence.array &a &l')).
       leibniz &e in |- *.
       quod idem est.
   - match &l with | | a l' end.
@@ -5521,7 +6238,9 @@ Proof.
         := head_exposure
             (Utf8.String.convert.into.list
               (generator.utf8.string (Json.Object ((&k \product &w) :: &l'))))
-            _ &Y _ (refl _).
+            _ &Y _
+            (congru Utf8.String.convert.into.list,
+              (generation.utf8.string.case.recurrence.object &k &w &l')).
       leibniz &e in |- *.
       quod idem est.
 Qed.
@@ -5846,10 +6565,12 @@ Proof.
       match (Utf8.String.convert.into.list (generator.utf8.string (Json.Array (&a :: &vs'))) ++ &l)
         with
       | | c X end |- H.
-      * let proof opened
+      * leibniz (generation.utf8.string.case.recurrence.array &a &vs') in &H.
+        let proof opened
           := trans (symm (List.Law.concatenation.case.recurrence _ _ &l)), &H.
         ex &opened quodlibet.
       * let proof H0 := &H.
+        leibniz (generation.utf8.string.case.recurrence.array &a &vs') in &H.
         simpl &H.
         let proof H1 := trans (symm (List.Law.concatenation.associativity _ _ _)), &H.
         match (List.Law.cons.injectivity &H1) with | ec eX end.
@@ -5886,10 +6607,12 @@ Proof.
         (generator.utf8.string (Json.Object ((&n \product &w) :: &ms')))
         ++ &l)
       with | | c X end |- H.
-      * let proof opened
+      * leibniz (generation.utf8.string.case.recurrence.object &n &w &ms') in &H.
+        let proof opened
           := trans (symm (List.Law.concatenation.case.recurrence _ _ &l)), &H.
         ex &opened quodlibet.
       * let proof H0 := &H.
+        leibniz (generation.utf8.string.case.recurrence.object &n &w &ms') in &H.
         simpl &H.
         let proof H1 := trans (symm (List.Law.concatenation.associativity _ _ _)), &H.
         match (List.Law.cons.injectivity &H1) with | ec eX end.
