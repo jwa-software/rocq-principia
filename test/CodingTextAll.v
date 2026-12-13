@@ -244,6 +244,27 @@ Example coding_text_all_delivers_ascii_string_literal_bytes_section
       = Some s
   := Ascii.String.Law.conversion.literal.bytes.section.
 
+Example coding_text_all_delivers_ascii_string_literal_bytes_case_base
+  : Ascii.String.list.from.literal.bytes []%list = Some []%list
+  := Ascii.String.Law.conversion.literal.bytes.case.base.
+
+Example coding_text_all_delivers_ascii_string_literal_bytes_case_recurrence
+  : forall (s : Literal.Byte) (rest : List Literal.Byte),
+      Ascii.String.list.from.literal.bytes (s :: rest)%list
+      = match Ascii.convert.from.literal.bytes (s :: [])%list with
+        | Some c => Option.map (List.Cons c) (Ascii.String.list.from.literal.bytes rest)
+        | None =>
+            match rest with
+            | List.Nil => None
+            | List.Cons s2 rest' =>
+                match Ascii.convert.from.literal.bytes (s :: s2 :: [])%list with
+                | Some c => Option.map (List.Cons c) (Ascii.String.list.from.literal.bytes rest')
+                | None => None
+                end
+            end
+        end
+  := Ascii.String.Law.conversion.literal.bytes.case.recurrence.
+
 Example coding_text_all_computes_ascii_string_convert_from_dec
   : Ascii.String.convert.from.dec (Nat0.Fast.convert.into.dec 1100%nat0_fast) = "12"%a
     /\ Ascii.String.convert.from.dec (Nat0.Fast.convert.into.dec 0%nat0_fast) = "0"%a
