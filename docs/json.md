@@ -59,10 +59,11 @@ Compute Json.convert.from.utf8.string "[1,]"%utf8.
 - **Strict to the grammar.** A text that the grammar of RFC 8259 does not produce is refused: an empty text, a comma before a closing bracket, a leading zero, etc.
 - **A number is read exactly as written.** `1.50` is `Json.Number 150 (-2)`, not `Json.Number 15 (-1)`.
 - **A refusal says why and where.** The reason is a `Json.Error`, such as `Json.Error.UnexpectedEnd` or `Json.Error.UnexpectedCharacter`, and the position is the number of characters before the point where the reading stopped.
-- **Two parsers, one answer.** `Json.convert.from.utf8.string` reads by a well-founded descent on the text, and `Json.convert.from.utf8.string.fast` runs on fuel, which computes faster in Rocq. `Json.Law.conversion.utf8.string.agreement` states that they give every text the same answer.
+- **Fuel that never runs out.** `Json.convert.from.utf8.string` reads on a fuel of two for each character of the text and one more, and `Json.Law.conversion.utf8.string.inexhaustibility` states that it never refuses a text with `Json.Error.OutOfFuel`.
+- **Nesting does not grow the stack.** The readers of a value, of the elements of an array and of the members of an object call one another only in tail position, each handing what is left to do to the next as a continuation, so however deeply a text nests, reading it does not overflow the stack.
 - **What is written is read back.** `Json.Law.conversion.utf8.string.section` states `convert.from.utf8.string (convert.into.utf8.string v) = Ok v` for every value `v`.
 - **What it does not say.** That the text of a value read from a text is that text. A parser drops whitespace, so reading and then writing gives a text that may differ from the first.
 
 ---
 
-*Last revision: 2026-12-10*
+*Last revision: 2026-12-13*
