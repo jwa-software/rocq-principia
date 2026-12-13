@@ -552,6 +552,22 @@ Example types_collection_all_computes_list_tests
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
       \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
+Example types_collection_all_computes_list_tests_as_their_gates
+  : forall (A : Type) (C : Comparable A) (p : A -> Bool) (t : A -> A -> Bool) (a : A) (b : A)
+      (l : List A) (m : List A) (x : List.Plus A) (y : List.Plus A),
+      List.test.member a (b :: l)%list = ((a == b) \or List.test.member a l)
+      /\ List.test.any p (a :: l)%list = (p a \or List.test.any p l)
+      /\ List.test.all p (a :: l)%list = (p a \and List.test.all p l)
+      /\ List.test.distinct (a :: l)%list
+         = ((\not (List.test.any (fun (c : A) . a == c) l)) \and List.test.distinct l)
+      /\ List.equal_to t (a :: l)%list (b :: m)%list = (t a b \and List.equal_to t l m)
+      /\ List.Plus.equal_to t (List.Plus.Cons a x) (List.Plus.Cons b y)
+         = (t a b \and List.Plus.equal_to t x y)
+  := fun (A : Type) (C : Comparable A) (p : A -> Bool) (t : A -> A -> Bool) (a : A) (b : A)
+      (l : List A) (m : List A) (x : List.Plus A) (y : List.Plus A) .
+      (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+      \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
 Example types_collection_all_delivers_list_filtering_any_monotonicity
   : forall (A : Type) (p : A -> Bool) (q : A -> Bool) (l : List A),
       List.test.any q (List.filter p l) = true -> List.test.any q l = true
