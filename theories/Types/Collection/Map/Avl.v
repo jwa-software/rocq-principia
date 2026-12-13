@@ -1900,8 +1900,10 @@ Proof.
   ipso &o.
 Qed.
 
-(* Map.Avl.Law.emptiness *)
-Theorem emptiness
+Module empty1. (* Map.Avl.Law.empty *)
+
+(* Map.Avl.Law.empty.search *)
+Theorem search
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (V : \Universe)
     (k : K),
       find k (\empty : T K V) = None.
@@ -1909,6 +1911,8 @@ Proof.
   intros K E R O V k.
   quod idem est.
 Qed.
+
+End empty1. (* Map.Avl.Law.empty *)
 
 Module membership. (* Map.Avl.Law.membership *)
 
@@ -3675,7 +3679,7 @@ Proof.
   unfold Equivalent in |- *.
   intro k.
   leibniz (retrieval &f &k \empty &m) in |- *.
-  leibniz (emptiness &V &k) in |- *.
+  leibniz (empty1.search &V &k) in |- *.
   ipso (Option.Law.adjoining.left.identity &f _).
 Qed.
 
@@ -3693,7 +3697,7 @@ Proof.
   unfold Equivalent in |- *.
   intro k.
   leibniz (retrieval &f &k &m \empty) in |- *.
-  leibniz (emptiness &V &k) in |- *.
+  leibniz (empty1.search &V &k) in |- *.
   ipso (Option.Law.adjoining.right.identity &f _).
 Qed.
 
@@ -3976,7 +3980,7 @@ Proof.
     unfold Equivalent in |- *.
     intro k.
     leibniz (retrieval &f &k \empty &m) in |- *.
-    leibniz (emptiness &V &k) in |- *.
+    leibniz (empty1.search &V &k) in |- *.
     quod idem est.
   }
   lemma right : Equivalent (intersection &f &m \empty) \empty.
@@ -3984,7 +3988,7 @@ Proof.
     unfold Equivalent in |- *.
     intro k.
     leibniz (retrieval &f &k &m \empty) in |- *.
-    leibniz (emptiness &V &k) in |- *.
+    leibniz (empty1.search &V &k) in |- *.
     match (find &k &m) with | | a end; quod idem est.
   }
   conj &left, &right.
@@ -4010,26 +4014,6 @@ Proof.
 Qed.
 
 (* The empty map has no keys. *)
-(* Map.Avl.Law.keys.menge.emptiness *)
-Theorem emptiness
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-    (V : \Universe),
-      keys.menge (\empty : T K V) = \empty.
-Proof.
-  intros K E R O V.
-  lemma h
-    : \forall (a : &K),
-        Menge.Ordered.test.member a (keys.menge (\empty : T &K &V))
-        = Menge.Ordered.test.member a \empty.
-  {
-    intro a.
-    leibniz (membership &a (\empty : T &K &V)) in |- *.
-    leibniz (Menge.Ordered.Law.emptiness &a) in |- *.
-    quod idem est.
-  }
-  ipso (Menge.Ordered.Law.membership.extensionality _ _ &h).
-Qed.
-
 (* The keys of a union are the keys of either map, whatever [f] merges. *)
 (* Map.Avl.Law.keys.menge.union *)
 Theorem union
@@ -4092,6 +4076,36 @@ End menge. (* Map.Avl.Law.keys.menge *)
 End keys2. (* Map.Avl.Law.keys *)
 
 Module keys := keys1 <+ keys2. (* Map.Avl.Law.keys *)
+
+Module empty2. (* Map.Avl.Law.empty *)
+
+Module keys. (* Map.Avl.Law.empty.keys *)
+
+(* Map.Avl.Law.empty.keys.menge *)
+Theorem menge
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+    (V : \Universe),
+      keys.menge (\empty : T K V) = \empty.
+Proof.
+  intros K E R O V.
+  lemma h
+    : \forall (a : &K),
+        Menge.Ordered.test.member a (keys.menge (\empty : T &K &V))
+        = Menge.Ordered.test.member a \empty.
+  {
+    intro a.
+    leibniz (keys.menge.membership &a (\empty : T &K &V)) in |- *.
+    leibniz (Menge.Ordered.Law.empty.membership &a) in |- *.
+    quod idem est.
+  }
+  ipso (Menge.Ordered.Law.membership.extensionality _ _ &h).
+Qed.
+
+End keys. (* Map.Avl.Law.empty.keys *)
+
+End empty2. (* Map.Avl.Law.empty *)
+
+Module empty := empty1 <+ empty2. (* Map.Avl.Law.empty *)
 
 Module inclusion. (* Map.Avl.Law.inclusion *)
 
@@ -4435,7 +4449,7 @@ Instance Map_Avl_keys_menge_union_monoid_homomorphism
     (f : V -> V -> V) .
     ({| Monoid.Homomorphism.semi_group_homomorphism :=
           {| Semi.Group.Homomorphism.preservation := Map.Avl.Law.keys.menge.union f |}
-      ; Monoid.Homomorphism.unitality := Map.Avl.Law.keys.menge.emptiness V |}).
+      ; Monoid.Homomorphism.unitality := Map.Avl.Law.empty.keys.menge V |}).
 
 (* [keys.menge] carries an intersection of maps, by any [f], to the intersection of their
  * keys.

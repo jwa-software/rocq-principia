@@ -605,10 +605,10 @@ Qed.
 
 End counting. (* Multiset.Law.counting *)
 
-Module emptiness. (* Multiset.Law.emptiness *)
+Module empty. (* Multiset.Law.empty *)
 
-(* Multiset.Law.emptiness.specification *)
-Theorem specification
+(* Multiset.Law.empty.counting *)
+Theorem counting
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (u : A),
       count u \empty = Nat0.Fast.Zero.
 Proof.
@@ -616,7 +616,16 @@ Proof.
   quod idem est.
 Qed.
 
-End emptiness. (* Multiset.Law.emptiness *)
+(* Multiset.Law.empty.size *)
+Theorem size
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
+      \cardinality ((\empty : T A)) = Nat0.Fast.Zero.
+Proof.
+  intros A R D.
+  quod idem est.
+Qed.
+
+End empty. (* Multiset.Law.empty *)
 
 Module singleton. (* Multiset.Law.singleton *)
 
@@ -1161,7 +1170,7 @@ Proof.
   intros A R D x.
   unfold Included in |- *.
   intro a.
-  leibniz (emptiness.specification &a) in |- *.
+  leibniz (empty.counting &a) in |- *.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
   ipso (Nat0.Law.order.bottom (Nat0.Fast.convert.into.nat0 (count &a &x))).
 Qed.
@@ -1384,15 +1393,6 @@ Qed.
 End filtering. (* Multiset.Law.filtering *)
 
 Module size. (* Multiset.Law.size *)
-
-(* Multiset.Law.size.emptiness *)
-Theorem emptiness
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      \cardinality ((\empty : T A)) = Nat0.Fast.Zero.
-Proof.
-  intros A R D.
-  quod idem est.
-Qed.
 
 (* Taking away the occurrences of [k] and counting those of [k] sum to the size. *)
 (* Multiset.Law.size.partition *)
@@ -1784,7 +1784,7 @@ Proof.
   unfold convert.from.list in |- *.
   leibniz
     -> (conversion.from.accumulator.generality &u &l \empty),
-    -> (emptiness.specification &u)
+    -> (empty.counting &u)
     in |- *.
   match (Nat0.Fast.Law.addition.identity (List.count (\fun (b : &A) . (b == &u)) &l))
     with | z _ end.

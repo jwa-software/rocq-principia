@@ -2746,8 +2746,10 @@ Proof.
   ipso (conversion1.injectivity &m1 &m2 &l).
 Qed.
 
-(* Map.Ordered.Law.emptiness *)
-Theorem emptiness
+Module empty1. (* Map.Ordered.Law.empty *)
+
+(* Map.Ordered.Law.empty.search *)
+Theorem search
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV} (k : K),
       find k (\empty : T K V) = None.
@@ -2755,6 +2757,8 @@ Proof.
   intros K E R O V EV RV OV k.
   quod idem est.
 Qed.
+
+End empty1. (* Map.Ordered.Law.empty *)
 
 Module membership. (* Map.Ordered.Law.membership *)
 
@@ -3534,7 +3538,7 @@ Proof.
   {
     intro k.
     leibniz (retrieval &f &k \empty &m) in |- *.
-    leibniz (Law2.emptiness (V := &V) &k) in |- *.
+    leibniz (empty1.search (V := &V) &k) in |- *.
     ipso (Option.Law.adjoining.left.identity &f _).
   }
   ipso (Law2.extensionality _ _ &same).
@@ -3556,7 +3560,7 @@ Proof.
   {
     intro k.
     leibniz (retrieval &f &k &m \empty) in |- *.
-    leibniz (Law2.emptiness (V := &V) &k) in |- *.
+    leibniz (empty1.search (V := &V) &k) in |- *.
     ipso (Option.Law.adjoining.right.identity &f _).
   }
   ipso (Law2.extensionality _ _ &same).
@@ -4021,26 +4025,6 @@ Proof.
 Qed.
 
 (* The empty map has no keys. *)
-(* Map.Ordered.Law.keys.menge.emptiness *)
-Theorem emptiness
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (V : \Universe) {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV},
-      keys.menge (\empty : T K V) = \empty.
-Proof.
-  intros K E R O V EV RV OV.
-  lemma h
-    : \forall (a : &K),
-        Menge.Ordered.test.member a (keys.menge (\empty : T &K &V))
-        = Menge.Ordered.test.member a \empty.
-  {
-    intro a.
-    leibniz (membership &a ((\empty : T _ &V))) in |- *.
-    leibniz (Menge.Ordered.Law.emptiness &a) in |- *.
-    quod idem est.
-  }
-  ipso (Menge.Ordered.Law.membership.extensionality _ _ &h).
-Qed.
-
 (* The keys of a union are the keys of either map, whatever [f] merges. *)
 (* Map.Ordered.Law.keys.menge.union *)
 Theorem union
@@ -4103,6 +4087,36 @@ Qed.
 End menge. (* Map.Ordered.Law.keys.menge *)
 
 End keys. (* Map.Ordered.Law.keys *)
+
+Module empty2. (* Map.Ordered.Law.empty *)
+
+Module keys. (* Map.Ordered.Law.empty.keys *)
+
+(* Map.Ordered.Law.empty.keys.menge *)
+Theorem menge
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      (V : \Universe) {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV},
+      keys.menge (\empty : T K V) = \empty.
+Proof.
+  intros K E R O V EV RV OV.
+  lemma h
+    : \forall (a : &K),
+        Menge.Ordered.test.member a (keys.menge (\empty : T &K &V))
+        = Menge.Ordered.test.member a \empty.
+  {
+    intro a.
+    leibniz (keys.menge.membership &a ((\empty : T _ &V))) in |- *.
+    leibniz (Menge.Ordered.Law.empty.membership &a) in |- *.
+    quod idem est.
+  }
+  ipso (Menge.Ordered.Law.membership.extensionality _ _ &h).
+Qed.
+
+End keys. (* Map.Ordered.Law.empty.keys *)
+
+End empty2. (* Map.Ordered.Law.empty *)
+
+Module empty := empty1 <+ empty2. (* Map.Ordered.Law.empty *)
 
 Module values. (* Map.Ordered.Law.values *)
 
@@ -5848,7 +5862,7 @@ Instance Map_Ordered_keys_menge_union_monoid_homomorphism
     (f : V -> V -> V) .
     ({| Monoid.Homomorphism.semi_group_homomorphism :=
           {| Semi.Group.Homomorphism.preservation := Map.Ordered.Law.keys.menge.union f |}
-      ; Monoid.Homomorphism.unitality := Map.Ordered.Law.keys.menge.emptiness V |}).
+      ; Monoid.Homomorphism.unitality := Map.Ordered.Law.empty.keys.menge V |}).
 
 (* [keys.menge] carries an intersection of maps, by any [f], to the intersection of their
  * keys.

@@ -1856,7 +1856,7 @@ Proof.
   let &ins in |- *.
   leibniz
     -> (&general &l (\empty : Map.Avl Utf8.String Json)),
-    -> (Map.Avl.Law.emptiness Json &name)
+    -> (Map.Avl.Law.empty.search Json &name)
     in |- *.
   match (member &name (Json.Object &l)) with | | v end; quod idem est.
 Qed.

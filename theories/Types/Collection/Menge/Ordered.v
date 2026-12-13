@@ -489,14 +489,18 @@ Proof.
   ipso (extensionality &s &t &equal).
 Qed.
 
-(* Menge.Ordered.Law.emptiness *)
-Theorem emptiness
+Module empty. (* Menge.Ordered.Law.empty *)
+
+(* Menge.Ordered.Law.empty.membership *)
+Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A),
       test.member a \empty = false.
 Proof.
   intros A E R O a.
   quod idem est.
 Qed.
+
+End empty. (* Menge.Ordered.Law.empty *)
 
 Module membership. (* Menge.Ordered.Law.membership *)
 
@@ -1811,7 +1815,7 @@ Proof.
   intros A E R O s.
   unfold Included in |- *.
   intros a c.
-  leibniz (emptiness &a) in &c.
+  leibniz (empty.membership &a) in &c.
   ex &c quodlibet.
 Qed.
 

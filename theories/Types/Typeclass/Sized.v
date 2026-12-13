@@ -51,9 +51,9 @@ End test. (* Sized.test *)
 
 Module Law. (* Sized.Law *)
 
-Module emptiness. (* Sized.Law.emptiness *)
+Module empty. (* Sized.Law.empty *)
 
-(* Sized.Law.emptiness.reflection *)
+(* Sized.Law.empty.reflection *)
 Theorem reflection
   : \forall {C : \Universe} {S : Sized C} (x : C),
       Assert (test.empty x) \Biconditional cardinality x = Nat0.Fast.Zero.
@@ -70,7 +70,7 @@ Proof.
   - quod est absurdum.
 Qed.
 
-End emptiness. (* Sized.Law.emptiness *)
+End empty. (* Sized.Law.empty *)
 
 Module inhabitation. (* Sized.Law.inhabitation *)
 
@@ -82,7 +82,7 @@ Proof.
   intros C S x.
   unfold test.not.empty in |- *.
   let proof n := Assert.Law.negation (test.empty x).
-  let proof c := Negation.Law.congruence (emptiness.reflection x).
+  let proof c := Negation.Law.congruence (empty.reflection x).
   ipso (Biconditional.Law.transitivity n c).
 Qed.
 

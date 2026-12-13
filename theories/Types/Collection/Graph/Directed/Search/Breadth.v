@@ -316,9 +316,9 @@ Proof.
   match &k with | | p end; ipso &h.
 Qed.
 
-(* Graph.Directed.Search.Breadth.Law.layering.bounding.emptiness *)
+(* Graph.Directed.Search.Breadth.Law.layering.bounding.empty *)
 #[local]
-Lemma emptiness
+Lemma empty
   : \forall {K : \Universe} (a : \List[K]) (y : K), List.Bounded Nat0.Zero a -> y \in a -> \Falsum.
 Proof.
   intros K a y b c.
@@ -429,7 +429,7 @@ Proof.
         {
           ipso (modus aequans (List.Law.filtering.specification &q &y &l'), (&later \conj &qy)).
         }
-        ex (layering.bounding.emptiness (List.filter &q &l') &y &h &inside) quodlibet.
+        ex (layering.bounding.empty (List.filter &q &l') &y &h &inside) quodlibet.
       * match &p with | | p' end.
         -- ipso (&IH Nat0.Zero &s &later &qy &q'y &h).
         -- ipso (&IH (Nat0.Positive &p') &s &later &qy &q'y &h).
@@ -1414,7 +1414,7 @@ Proof.
                     \conj &kept)).
             }
             ex
-              (layering.bounding.emptiness
+              (layering.bounding.empty
                 (unreached &g
                   (\pi_2 (admit &g (candidates &g (&q0 :: &F')%list) List.Nil &T)))
                 &y &none &iny)
@@ -1493,7 +1493,7 @@ Proof.
   - let proof other := modus aequans (Setoid.Decidable.Law.equality.refutation &v &u), &f.
     leibniz
       -> (Map.Avl.Law.insertion.independence &v &u (&u :: [])%list \empty &other),
-      -> (Map.Avl.Law.emptiness (\List[&K]) &v)
+      -> (Map.Avl.Law.empty.search (\List[&K]) &v)
       in &e.
     ex &e quodlibet.
 Qed.
@@ -1523,7 +1523,7 @@ Proof.
       ipso (modus aequans (Graph.Directed.Law.vertices.membership &u &g), &m).
     }
     match (Nat0.Fast.convert.into.nat0 (\cardinality &g)) with | | p end |- ev.
-    + ex (layering.bounding.emptiness (Graph.Directed.vertices &g) &u &start &inu) quodlibet.
+    + ex (layering.bounding.empty (Graph.Directed.vertices &g) &u &start &inu) quodlibet.
     + lemma s0 : Sound &u &g (Map.Avl.insert (&u \product (&u :: [])%list) \empty).
       {
         unfold Sound in |- *.
@@ -1634,7 +1634,7 @@ Proof.
           Map.Avl.find v \empty = Some p -> \Falsum.
     {
       intros v p e.
-      leibniz (Map.Avl.Law.emptiness (\List[&K]) v) in &e.
+      leibniz (Map.Avl.Law.empty.search (\List[&K]) v) in &e.
       ex &e quodlibet.
     }
     divide et impera.

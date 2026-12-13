@@ -533,10 +533,10 @@ Proof.
             (&elsewhere &acc (\pi_1 &q) (\pi_2 &q) &k))).
 Qed.
 
-Module emptiness. (* Multiset.Avl.Law.emptiness *)
+Module empty. (* Multiset.Avl.Law.empty *)
 
-(* Multiset.Avl.Law.emptiness.specification *)
-Theorem specification
+(* Multiset.Avl.Law.empty.counting *)
+Theorem counting
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (u : A), count u \empty = 0.
 Proof.
@@ -544,7 +544,16 @@ Proof.
   quod idem est.
 Qed.
 
-End emptiness. (* Multiset.Avl.Law.emptiness *)
+(* Multiset.Avl.Law.empty.size *)
+Theorem size
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
+      {O : Ordered R}, \cardinality ((\empty : T A)) = 0.
+Proof.
+  intros A E R O.
+  quod idem est.
+Qed.
+
+End empty. (* Multiset.Avl.Law.empty *)
 
 Module singleton. (* Multiset.Avl.Law.singleton *)
 
@@ -1017,7 +1026,7 @@ Proof.
           (count_retrieval _ _ &u
             (fold_absence &step &u (Map.Avl.convert.into.list &m) \empty &elsewhere
               &absent))
-          (emptiness.specification &u).
+          (empty.counting &u).
     ipso (Identity.transitivity &z (Identity.symmetry (&floor (count &u &y)))).
   - let proof cv := modus aequans (Map.Avl.Law.conversion.retrieval &u &v &m), &g.
     lemma facto
@@ -1163,7 +1172,7 @@ Proof.
       := &k &a.
     leibniz
       -> (difference.specification &x &y &a),
-      -> (emptiness.specification &a)
+      -> (empty.counting &a)
       in &e.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in &e |- *.
     ipso (modus aequans (Nat0.Law.subtraction.saturating.zero.specification _ _), &e).
@@ -1174,7 +1183,7 @@ Proof.
       intro a.
       leibniz
         -> (difference.specification &x &y &a),
-        -> (emptiness.specification &a)
+        -> (empty.counting &a)
         in |- *.
       let proof h := &l &a.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
@@ -1214,7 +1223,7 @@ Proof.
   intros A E R O x.
   unfold Included in |- *.
   intro a.
-  leibniz (emptiness.specification &a) in |- *.
+  leibniz (empty.counting &a) in |- *.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
   ipso (Nat0.Law.order.bottom (Nat0.Fast.convert.into.nat0 (count &a &x))).
 Qed.
@@ -1358,15 +1367,6 @@ Proof.
   ipso (@Map.Avl.Annotated.Law.sum.congruence &A &E &R &O \Nat0.Fast (\add) 0 _ _ _ &k).
 Qed.
 
-(* Multiset.Avl.Law.size.emptiness *)
-Theorem emptiness
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
-      {O : Ordered R}, \cardinality ((\empty : T A)) = 0.
-Proof.
-  intros A E R O.
-  quod idem est.
-Qed.
-
 (* Multiset.Avl.Law.size.additivity *)
 Theorem additivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
@@ -1497,7 +1497,7 @@ Proof.
   unfold convert.from.list in |- *.
   leibniz
     -> (conversion.from.accumulator.generality &u &l \empty),
-    -> (emptiness.specification &u)
+    -> (empty.counting &u)
     in |- *.
   match (Nat0.Fast.Law.addition.identity (List.count (\fun (b : &A) . (b == &u)) &l)) with
   | z _
