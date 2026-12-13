@@ -5,7 +5,11 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # Changelog
 
-The releases 0.7.1 to 0.52.0 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+The releases 0.7.1 to 0.53.0 list their pull requests; each pull request's description lists its breaking changes, every name removed or renamed with what replaces it.
+
+## 0.53.0 -- 2026-12-13
+
+- refactor!: make every recursion that computes tail-recursive (#388)
 
 ## 0.52.0 -- 2026-12-12
 
