@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # `match`
 
-`match` splits a proof into cases. It takes a variable or a hypothesis and gives one goal for each constructor of its type. With `per <eliminator>` the cases are an induction. In Rocq: `destruct` and `induction`.
+`match` splits a proof into cases. It takes a variable or a hypothesis and gives one goal for each constructor of its type. With `by <eliminator>` after `end` the cases are an induction. In Rocq: `destruct` and `induction`.
 
 Back to [The tactic language](../tactic.md).
 
@@ -80,7 +80,7 @@ If one branch starts with the name of its constructor, every branch does.
 | <code>match &amp;h : Exists with &#124; introduction w p end.</code> | `h : forsome n : Nat, P n` | One goal, with `w : Nat` and `p : P w`. |
 | <code>match &amp;h : Disjunction with &#124; introduction_left a &#124; introduction_right b end.</code> | `h : A \/ B` | Two goals. The first has `a : A`, the second has `b : B`. |
 | <code>match &amp;b : Bool with &#124; true &#124; false end &#124;- e.</code> | `b : Bool` | Two goals. The first has `e : b = true`, the second has `e : b = false`. |
-| <code>match &amp;n : Nat with &#124; One &#124; Successor (n' by IH) end per Nat.induction.</code> | `n : Nat` | The two goals of an induction on `n`. |
+| <code>match &amp;n : Nat with &#124; One &#124; Successor (n' by IH) end by Nat.induction.</code> | `n : Nat` | The two goals of an induction on `n`. |
 
 A line with `: <T>` gives the same goals as the line without it. When `<T>` is not the type of the term, `match` refuses the line.
 
@@ -196,7 +196,7 @@ Without `|- e`, the two goals have `h : true = c` and `h : false = c`, and nothi
 
 ## Induction
 
-`per <eliminator>` after `end` makes the cases an induction on a variable. The eliminator of a type of this library is named `induction`: `Nat.induction`, `List.induction`.
+`by <eliminator>` after `end` makes the cases an induction on a variable. The eliminator of a type of this library is named `induction`: `Nat.induction`, `List.induction`.
 
 ```
 Example associativity : \forall (l : \Nat) (m : \Nat) (n : \Nat), (l \add m) \add n = l \add (m \add n).
@@ -210,7 +210,7 @@ Proof.
   Nat.add (Nat.add l m) n = Nat.add l (Nat.add m n)
 ```
 
-After `match &l with | | l' by IH end per Nat.induction.`, the first goal is the goal for `1`:
+After `match &l with | | l' by IH end by Nat.induction.`, the first goal is the goal for `1`:
 
 ```
 2 goals
@@ -242,7 +242,7 @@ An argument of a constructor is recursive when its type is the type of the varia
 | `l' by IH` | Names the induction hypothesis of `l'` `IH`. |
 | `(l' by IH)` | The same, in parentheses. |
 | `l' by _` | Gives the induction hypothesis no name. The context has `l'` and no `IH`. |
-| `Cons a (l' by IH)` | With `l : List Nat` and `per List.induction`. `a : Nat` is not recursive and takes no `by`. `l' : List Nat` is recursive. |
+| `Cons a (l' by IH)` | With `l : List Nat` and `by List.induction` after `end`. `a : Nat` is not recursive and takes no `by`. `l' : List Nat` is recursive. |
 
 The branches can start with the names of the constructors:
 
@@ -250,7 +250,7 @@ The branches can start with the names of the constructors:
   match &l with
   | One
   | Successor (l' by IH)
-  end per Nat.induction.
+  end by Nat.induction.
 ```
 
 ### A hypothesis that uses the variable
@@ -264,7 +264,7 @@ The state before. `e` uses `n`:
   m = n
 ```
 
-After `match &n with | | n' by IH end per Nat.induction.`, the first goal has `e` for `1`:
+After `match &n with | | n' by IH end by Nat.induction.`, the first goal has `e` for `1`:
 
 ```
 2 goals
@@ -292,7 +292,7 @@ The second goal has `e` for `Nat.Successor n'`. `IH` has the statement of `e` fo
 `for <P>` after the eliminator states the property that the induction proves, as a function. `<P>` applied to the variable must be the goal as it is written. On the goal of `associativity`:
 
 ```
-  match &l with | | l' by IH end per Nat.induction
+  match &l with | | l' by IH end by Nat.induction
     for (\fun (k : \Nat) . (k \add &m) \add &n = k \add (&m \add &n)).
 ```
 
@@ -322,7 +322,7 @@ In the state `A, B : Prop`, `h : A \/ B`, with the goal `B \/ A`, unless the cau
 | <code>match &amp;h with &#124; [a b] &#124; c end.</code> | `h : (A /\ B) \/ C`. The first branch splits its argument | `match: a branch takes names and _ only; name the part and match it again` |
 | <code>match &amp;f with &#124; x end.</code> | `f : A -> B`. The type of `f` has no constructors | `Not an inductive definition.` |
 | <code>match Nat0.successor &amp;n with &#124; &#124; end.</code> | `n : Nat0`. The application has no parentheses | `Syntax error: ':' or 'with' expected after [constr] (in [ltac2_expr]).` |
-| <code>match &amp;n with &#124; &#124; n' by IH end.</code> | `n : Nat`. `by` without `per` | `match: n' by names an induction hypothesis; add per <eliminator> after end` |
+| <code>match &amp;n with &#124; &#124; n' by IH end.</code> | `n : Nat`. `by` in a branch without `by <eliminator>` after `end` | `match: n' by names an induction hypothesis; add by <eliminator> after end` |
 
 ### Induction
 
@@ -330,15 +330,15 @@ In the state `n : Nat`, with the goal `n = n`, unless the cause gives another st
 
 | Line | Cause | Message |
 |:---|:---|:---|
-| <code>match &amp;n with &#124; &#124; n' end per Nat.induction.</code> | `n'` is recursive and has no `by` | `match: n' is recursive; name its induction hypothesis, n' by <IH>, or drop it, n' by _` |
-| `match &n with end per Nat.induction.` | No branches | `match: name the branches, and each induction hypothesis with by` |
-| <code>match &amp;n with &#124; n' by IH end per Nat.induction.</code> | One branch, and `Nat` has two constructors | `match: one branch per constructor, 2 of them, not 1` |
-| <code>match &amp;n with &#124; &#124; (n' by IH) k end per Nat.induction.</code> | Two names, and `Successor` has one argument | `match: the branch of Successor names 2 where it takes 1` |
-| <code>match &amp;l with &#124; &#124; (a by IH) (l' by IH') end per List.induction.</code> | `l : List Nat`. `a : Nat` is not recursive | `match: a is not recursive, so it has no induction hypothesis to name` |
-| <code>match &amp;n with &#124; &#124; n' by IH end per Nat.Law.addition.commutativity.</code> | The law is not an eliminator | `match: Nat.Law.addition.commutativity is no eliminator: none of its premises is a motive` |
-| <code>match &amp;n with &#124; &#124; n' by IH end per Nat.induction for (\fun (m : \Nat) . m = Nat.One).</code> | The function applied to `n` is `n = Nat.One`, and the goal is `n = n` | `match: the motive applied to n is (n = 1%n), not the goal (n = n)` |
-| <code>match &amp;n with &#124; &#124; n' by IH end per Nat.induction &#124;- e.</code> | `per` and <code>&#124;- e</code> in one line | <code>match: an induction takes no equation; drop &#124;- e</code> |
-| <code>match (Nat.Successor &amp;n) with &#124; &#124; n' by IH end per Nat.induction.</code> | The term is not a variable | `match: per takes apart a variable, and (Nat.Successor n) is not one; state the law for a variable, then apply it` |
+| <code>match &amp;n with &#124; &#124; n' end by Nat.induction.</code> | `n'` is recursive and has no `by` | `match: n' is recursive; name its induction hypothesis, n' by <IH>, or drop it, n' by _` |
+| `match &n with end by Nat.induction.` | No branches | `match: name the branches, and each induction hypothesis with by` |
+| <code>match &amp;n with &#124; n' by IH end by Nat.induction.</code> | One branch, and `Nat` has two constructors | `match: one branch per constructor, 2 of them, not 1` |
+| <code>match &amp;n with &#124; &#124; (n' by IH) k end by Nat.induction.</code> | Two names, and `Successor` has one argument | `match: the branch of Successor names 2 where it takes 1` |
+| <code>match &amp;l with &#124; &#124; (a by IH) (l' by IH') end by List.induction.</code> | `l : List Nat`. `a : Nat` is not recursive | `match: a is not recursive, so it has no induction hypothesis to name` |
+| <code>match &amp;n with &#124; &#124; n' by IH end by Nat.Law.addition.commutativity.</code> | The law is not an eliminator | `match: Nat.Law.addition.commutativity is no eliminator: none of its premises is a motive` |
+| <code>match &amp;n with &#124; &#124; n' by IH end by Nat.induction for (\fun (m : \Nat) . m = Nat.One).</code> | The function applied to `n` is `n = Nat.One`, and the goal is `n = n` | `match: the motive applied to n is (n = 1%n), not the goal (n = n)` |
+| <code>match &amp;n with &#124; &#124; n' by IH end by Nat.induction &#124;- e.</code> | `by <eliminator>` and <code>&#124;- e</code> in one line | <code>match: an induction takes no equation; drop &#124;- e</code> |
+| <code>match (Nat.Successor &amp;n) with &#124; &#124; n' by IH end by Nat.induction.</code> | The term is not a variable | `match: an induction takes apart a variable, and (Nat.Successor n) is not one; state the law for a variable, then apply it` |
 
 ---
 
@@ -356,4 +356,4 @@ The header of [`theories/Tactic/MATCH.v`](../../theories/Tactic/MATCH.v).
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-13*
