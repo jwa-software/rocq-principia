@@ -13,6 +13,7 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Into.
 
 Module Array. (* Array *)
 
@@ -38,7 +39,6 @@ Abbreviation get := List.Fixed.get.
 
 #[export]
 Abbreviation equal_to := List.Fixed.equal_to.
-Module convert := List.Fixed.convert. (* Array.convert *)
 
 (* [x] with the element at place [i] made [b]; past the end, [x] itself. The
  * place [i] is counted down by one at each element passed.
@@ -157,14 +157,14 @@ Proof.
     match &i with | | p end.
     + leibniz
         -> (setting.case.base.zero &b &c &a &x'),
-        -> (List.Fixed.Law.conversion.list.into.case.recurrence &c &b &x'),
-        -> (List.Fixed.Law.conversion.list.into.case.recurrence &c &a &x')
+        -> (List.Fixed.Law.conversion.into.list.case.recurrence &c &b &x'),
+        -> (List.Fixed.Law.conversion.into.list.case.recurrence &c &a &x')
         in |- *.
       quod idem est.
     + leibniz
         -> (setting.case.recurrence &p &b &c &a &x'),
-        -> (List.Fixed.Law.conversion.list.into.case.recurrence &c &a (set (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast) &b &x')),
-        -> (List.Fixed.Law.conversion.list.into.case.recurrence &c &a &x')
+        -> (List.Fixed.Law.conversion.into.list.case.recurrence &c &a (set (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast) &b &x')),
+        -> (List.Fixed.Law.conversion.into.list.case.recurrence &c &a &x')
         in |- *.
       simpl.
       ipso (&IH (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast) &b).
@@ -191,7 +191,7 @@ Proof.
   {
     intros q.
     mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
-    match (Nat.Fast.convert.into.nat &q) with | | r end; quod idem est.
+    match (&q \into \Nat) with | | r end; quod idem est.
   }
   match &x with | m B e | m B c a (x' by IH) end by List.Fixed.induction.
   - intros i j b ne.
@@ -201,20 +201,20 @@ Proof.
     + ex (&ne (Identity.reflexivity _)) quodlibet.
     + leibniz
         -> (setting.case.base.zero &b &c &a &x'),
-        -> (List.Fixed.Law.conversion.list.into.case.recurrence &c &b &x'),
-        -> (List.Fixed.Law.conversion.list.into.case.recurrence &c &a &x')
+        -> (List.Fixed.Law.conversion.into.list.case.recurrence &c &b &x'),
+        -> (List.Fixed.Law.conversion.into.list.case.recurrence &c &a &x')
         in |- *.
       quod idem est.
     + leibniz
         -> (setting.case.recurrence &p &b &c &a &x'),
-        -> (List.Fixed.Law.conversion.list.into.case.recurrence &c &a (set (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast) &b &x')),
-        -> (List.Fixed.Law.conversion.list.into.case.recurrence &c &a &x')
+        -> (List.Fixed.Law.conversion.into.list.case.recurrence &c &a (set (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast) &b &x')),
+        -> (List.Fixed.Law.conversion.into.list.case.recurrence &c &a &x')
         in |- *.
       quod idem est.
     + leibniz
         -> (setting.case.recurrence &p &b &c &a &x'),
-        -> (List.Fixed.Law.conversion.list.into.case.recurrence &c &a (set (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast) &b &x')),
-        -> (List.Fixed.Law.conversion.list.into.case.recurrence &c &a &x')
+        -> (List.Fixed.Law.conversion.into.list.case.recurrence &c &a (set (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast) &b &x')),
+        -> (List.Fixed.Law.conversion.into.list.case.recurrence &c &a &x')
         in |- *.
       simpl.
       lemma d

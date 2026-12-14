@@ -17,6 +17,7 @@ From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -373,7 +374,7 @@ Qed.
 Theorem sortedness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (t : Tree.Binary A),
-        Ordered R t -> List.Sorted (\precedes) (Tree.Binary.convert.into.list t).
+        Ordered R t -> List.Sorted (\precedes) (t \into \List[A]).
 Proof.
   intros A E R O t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
@@ -389,7 +390,7 @@ Proof.
     modus aequans (Tree.Binary.Law.conversion.all _ _), &ar |- ar'.
     lemma below
       : List.All
-          (\fun (x : &A) . (x \precedes &a) = true) (Tree.Binary.convert.into.list &l).
+          (\fun (x : &A) . (x \precedes &a) = true) (&l \into \List[&A]).
     {
       let proof facto
         := List.Law.quantification.all.monotonicity
@@ -399,7 +400,7 @@ Proof.
     }
     lemma above
       : List.All
-          (\fun (x : &A) . (&a \precedes x) = true) (Tree.Binary.convert.into.list &r).
+          (\fun (x : &A) . (&a \precedes x) = true) (&r \into \List[&A]).
     {
       let proof facto
         := List.Law.quantification.all.monotonicity
@@ -407,11 +408,11 @@ Proof.
             &ar'.
       ipso facto.
     }
-    leibniz (Tree.Binary.Law.conversion.case.recurrence &l &a &r) in |- *.
+    leibniz (Tree.Binary.Law.conversion.into.list.case.recurrence &l &a &r) in |- *.
     let proof facto
       := List.Law.sortedness.concatenation
-          (\precedes) Ordered.Law.order.strict.transitivity (Tree.Binary.convert.into.list &l) &a
-          (Tree.Binary.convert.into.list &r) (&IHl &ol) (&IHr &or) &below &above.
+          (\precedes) Ordered.Law.order.strict.transitivity (&l \into \List[&A]) &a
+          (&r \into \List[&A]) (&IHl &ol) (&IHr &or) &below &above.
     ipso facto.
 Qed.
 
@@ -420,12 +421,12 @@ Qed.
 Theorem characterization
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (t : Tree.Binary A),
-        Ordered R t \Biconditional List.Sorted (\precedes) (Tree.Binary.convert.into.list t).
+        Ordered R t \Biconditional List.Sorted (\precedes) (t \into \List[A]).
 Proof.
   intros A E R O t.
   lemma backward
     : \forall (u : Tree.Binary &A),
-        List.Sorted (\precedes) (Tree.Binary.convert.into.list u) -> Ordered &R u.
+        List.Sorted (\precedes) (u \into \List[&A]) -> Ordered &R u.
   {
     intro u.
     match &u with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
@@ -436,7 +437,7 @@ Proof.
       apply \iota-reduction to |- *.
       ipso \verum.
     - intro s.
-      leibniz (Tree.Binary.Law.conversion.case.recurrence &l &a &r) in &s.
+      leibniz (Tree.Binary.Law.conversion.into.list.case.recurrence &l &a &r) in &s.
       let proof parts := List.Law.sortedness.decomposition (\precedes) _ &a _ &s.
       match &parts with | sl rest end.
       match &rest with | sr rest' end.
@@ -927,7 +928,7 @@ Proof.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intros e b.
       modus aequans (popping.minimum.absence.specification &l), &found |- empty.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
       | am rr
       end.
       leibniz &empty in |- *.
@@ -944,7 +945,7 @@ Proof.
         disj _, &h.
     + match &p with | m' l' end.
       intros e b.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
       | mm nr
       end.
       leibniz
@@ -997,7 +998,7 @@ Proof.
     leibniz (popping.minimum.case.recurrence &l &a &r) in |- *.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
       | am rr
       end.
       leibniz
@@ -1010,7 +1011,7 @@ Proof.
      *)
     + match &p with | m' l' end.
       intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
       | mm nr
       end.
       leibniz
@@ -1059,7 +1060,7 @@ Proof.
     leibniz (popping.minimum.case.recurrence &l &a &r) in |- *.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
       | am rr
       end.
       leibniz (symm &rr) in |- *.
@@ -1067,7 +1068,7 @@ Proof.
     (* What is left of the left subtree was in it, so it is still below [a]. *)
     + match &p with | m' l' end.
       intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
       | mm nr
       end.
       leibniz (symm &nr) in |- *.

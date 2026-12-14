@@ -19,7 +19,7 @@ From Principia Require Import Coding.All.
 
 Local Open Scope principia_nat0_scope.
 
-Definition x := Multiset.Avl.convert.from.list (1 :: 2 :: 1 :: [])%list.
+Definition x := (1 :: 2 :: 1 :: [])%list \into Multiset.Avl \Nat0.
 Compute Multiset.Avl.count 1 x.                           (* 10%nat0_fast, two *)
 Compute Multiset.Avl.count 3 x.                           (* 0%nat0_fast *)
 Compute \cardinality x.                                   (* 11%nat0_fast, three *)
@@ -40,9 +40,9 @@ From Principia Require Import Coding.All.
 
 Local Open Scope principia_nat0_scope.
 
-Definition u : Multiset \Nat0 := Multiset.convert.from.list (3 :: 1 :: 3 :: [])%list.
+Definition u : Multiset \Nat0 := (3 :: 1 :: 3 :: [])%list \into Multiset \Nat0.
 Compute Multiset.count 3 u.                               (* 10%nat0_fast, two *)
-Compute (u == Multiset.convert.from.list (1 :: 3 :: 3 :: [])%list).
+Compute (u == ((1 :: 3 :: 3 :: [])%list \into Multiset \Nat0)).
                                                           (* true *)
 ```
 
@@ -70,9 +70,9 @@ From Principia Require Import Coding.All.
 
 Local Open Scope principia_nat0_scope.
 
-Definition o := Multiset.Ordered.convert.from.list (3 :: 1 :: 3 :: [])%list.
-Compute Multiset.Ordered.convert.into.list o.             (* 1 :: 3 :: 3 :: [] *)
-Compute (o == Multiset.Ordered.convert.from.list (3 :: 3 :: 1 :: [])%list).
+Definition o := (3 :: 1 :: 3 :: [])%list \into Multiset.Ordered \Nat0.
+Compute o \into \List[\Nat0].                               (* 1 :: 3 :: 3 :: [] *)
+Compute (o == ((3 :: 3 :: 1 :: [])%list \into Multiset.Ordered \Nat0)).
                                                           (* true *)
 ```
 
@@ -92,8 +92,8 @@ With `n` and `m` the numbers of distinct elements of the multisets involved, and
 | `union x y`, `supremum x y` | O(m (n + m)), each pair of `y` put into `x` | O(m log (n + m)), each pair of `y` put into `x` | O(n + m), one merge of the two lists |
 | `intersection x y` | O(n (n + m)), each element of `x` counted in both | O(n (log m + log n)) | O(n + m), one merge of the two lists |
 | `difference x y` | O(n (n + m)) | O(n (log m + log n)) | O((n + m) log (n + m)) |
-| `size`, `convert.into.list` | O(n) | O(n) | O(n) |
-| `convert.from.list` | O(k n) | O(k log n) | O(k n) |
+| `size`, `m \into \List[A]` | O(n) | O(n) | O(n) |
+| `l \into` the multiset | O(k n) | O(k log n) | O(k n) |
 | `x == y` | O(n (n + m)), an inclusion each way | O(n + m), on the two lists of pairs | O(n), on the two trees |
 | `==` decides | `Multiset.Equivalent`: the same count for every element | `Multiset.Avl.Equivalent`: the same count for every element | `=` |
 | Ordered itself | no | no | yes, lexicographically on the pairs |
@@ -102,4 +102,4 @@ With `n` and `m` the numbers of distinct elements of the multisets involved, and
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-14*

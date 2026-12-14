@@ -25,9 +25,9 @@ Compute List.fold.right (\add) 0 l.                          (* 6 *)
 Compute List.head l.                                         (* Some 3 *)
 Compute List.sort.merge l.                                  (* 1 :: 2 :: 3 :: [] *)
 
-Definition s := Menge.Ordered.convert.from.list l.
-Compute Menge.Ordered.convert.into.list s.                   (* 1 :: 2 :: 3 :: [] *)
-Compute Menge.Ordered.convert.into.list (s ++ { 5, 4 }).     (* 1 :: 2 :: 3 :: 4 :: 5 :: [] *)
+Definition s := l \into Menge.Ordered \Nat0.
+Compute s \into \List[\Nat0].                              (* 1 :: 2 :: 3 :: [] *)
+Compute (s ++ { 5, 4 })%menge_ordered \into \List[\Nat0].  (* 1 :: 2 :: 3 :: 4 :: 5 :: [] *)
 Compute Menge.Ordered.test.member 3 s.                       (* true *)
 Compute Menge.Ordered.floor 4 s.                             (* Some 3 *)
 
@@ -36,7 +36,7 @@ Compute Map.Avl.find 2 m.                                 (* Some false *)
 Compute Map.Avl.find 4 m.                                 (* None *)
 Compute Map.Avl.floor 4 m.                                (* Some (2 \product false) *)
 
-Definition b := Multiset.Avl.convert.from.list (1 :: 2 :: 1 :: []).
+Definition b := (1 :: 2 :: 1 :: []) \into Multiset.Avl \Nat0.
 Compute Multiset.Avl.count 1 b.                              (* 10%nat0_fast, two *)
 ```
 
@@ -54,8 +54,8 @@ Compute Multiset.Avl.count 1 b.                              (* 10%nat0_fast, tw
 
 - **The problem.** A list reaches its last element through every other. A tree branches, so a path from the root to an element can be short.
 - **The type.** `Tree.Binary A` is `Tree.Binary.Leaf`, which holds nothing, or `Tree.Binary.Node l a r`, the element `a` between the subtrees `l` and `r`. It has no notation.
-- **The operations.** `\cardinality t` counts the elements and `Tree.Binary.height t` the levels. `Tree.Binary.convert.into.list` reads the tree in order: the left subtree, the element, the right subtree. `f \map t` changes every element. `Tree.Binary.mirror`, etc., stand in the same file.
-- **What it does not say.** That two trees with the same elements are equal. They may differ in shape, so a statement about what a tree holds goes through `convert.into.list` or `Contains`, not through `=`.
+- **The operations.** `\cardinality t` counts the elements and `Tree.Binary.height t` the levels. `t \into \List[A]` reads the tree in order: the left subtree, the element, the right subtree. `f \map t` changes every element. `Tree.Binary.mirror`, etc., stand in the same file.
+- **What it does not say.** That two trees with the same elements are equal. They may differ in shape, so a statement about what a tree holds goes through `t \into \List[A]` or `Contains`, not through `=`.
 
 ---
 
@@ -85,7 +85,7 @@ Compute Multiset.Avl.count 1 b.                              (* 10%nat0_fast, tw
 - **The problem.** A search tree that rebalances itself takes a shape that depends on the order of its changes: inserting `1`, `2`, `3`, `4` and inserting `4`, `3`, `2`, `1` give two AVL trees of the same elements. The two are not `=`, so a collection stored in such a tree cannot use `=` to mean "the same elements".
 - **The type.** `Tree.Canonical A` is a search tree whose shape its elements alone fix: the lower middle element at the root, the smaller elements in the left subtree, the greater ones in the right, each subtree built the same way. It holds the tree together with the proof that the tree is canonical, so two values with the same elements are `=`, with no axiom (`Tree.Canonical.Law.extensionality`).
 - **Building.** `Tree.Canonical.build l` builds the tree of a list in one pass: `Tree.Canonical.fill` fills the shape of `n` places from left to right with the first `n` elements of the list. `Tree.Canonical.test.canonical t` tests that `t` is ordered and is the tree `build` makes of its elements, and it holds of the tree of every strictly increasing list (`Tree.Canonical.Law.building.canonicity`).
-- **The operations.** `Tree.Canonical.test.member a t` follows one path, and a tree of `n` elements is at most as high as the base-two logarithm of `2 \mul n \add 1` (`Tree.Canonical.Law.building.height`), so a lookup takes logarithmic time. `Tree.Canonical.convert.into.list` gives the elements in order. The type has instances of `Comparable`, `Container`, `Sized`, `Iterable` and `Hash`; its `==` compares the trees, which is comparing the elements.
+- **The operations.** `Tree.Canonical.test.member a t` follows one path, and a tree of `n` elements is at most as high as the base-two logarithm of `2 \mul n \add 1` (`Tree.Canonical.Law.building.height`), so a lookup takes logarithmic time. `t \into \List[A]` gives the elements in order. The type has instances of `Comparable`, `Container`, `Sized`, `Iterable` and `Hash`; its `==` compares the trees, which is comparing the elements.
 - **What it does not say.** How to change a tree. Adding or removing one element moves the shape everywhere, so a change goes through the list of the elements and builds the tree again, in time linear in the number of elements.
 
 ---
@@ -95,7 +95,7 @@ Compute Multiset.Avl.count 1 b.                              (* 10%nat0_fast, tw
 - **The problem.** A program often needs only the element that comes first, again and again: the next job, the nearest vertex. Keeping everything sorted for that is more work than it takes.
 - **The type.** A heap keeps at its root the element that comes first. `Tree.Heap A` is a leftist heap: each node stores its rank, the length of its rightmost path, and the merge of two heaps walks down that path, which stays short.
 - **The operations.** `Tree.Heap.Min` keeps the least element at the root and `Tree.Heap.Max` the greatest, each with `push`, `pop` and `merge` by the order of the elements: `Tree.Heap.Min.push a h`. Another order is given by `.via`: `Tree.Heap.Min.push.via ordering a h`.
-- **What it does not say.** That the other elements are in order: `Tree.Heap.convert.into.list` lists them as the tree holds them, which is not sorted.
+- **What it does not say.** That the other elements are in order: `h \into \List[A]` lists them as the tree holds them, which is not sorted.
 
 ---
 
@@ -134,7 +134,7 @@ Compute Multiset.Avl.count 1 b.                              (* 10%nat0_fast, tw
 ## Interval and Range
 
 - **`Interval A`** holds the values between two ends. A closed end, `Interval.Endpoint.Closed a`, holds the value `a`. An open end, `Interval.Endpoint.Open e`, stops short of `e`, a point of [`Extended`](former.md#extended) that may be `\ninf` or `\pinf`, so an end at an infinity is always open. `Interval.introduction (Interval.Endpoint.Closed 2) (Interval.Endpoint.Open (Finite 5))` holds `2` and not `5`, and with `Interval.Endpoint.Open \pinf` as its superior end it holds every value from `2` up. It tests membership, `Interval.test.member`, and is not walked, since it knows no step from one value to the next. `Interval.start i` and `Interval.finish i` are the points at which its ends lie, `\ninf` and `\pinf` included. `Interval.Bounded i` states that both are values of the type.
-- **`Range step steps`** is the interval that is walked: it holds the values from its `inferior` end up to its `superior` end, that end left out, one in every `stride` steps, where `step` gives the value after another. `Range.Inclusive` includes the upper end. `Range.convert.into.list` is the walk.
+- **`Range step steps`** is the interval that is walked: it holds the values from its `inferior` end up to its `superior` end, that end left out, one in every `stride` steps, where `step` gives the value after another. `Range.Inclusive` includes the upper end. `r \into \List[A]` is the walk.
 
 ---
 
@@ -150,7 +150,7 @@ Compute Multiset.Avl.count 1 b.                              (* 10%nat0_fast, tw
 
 ## Stack and Queue
 
-`theories/Coding/Structure/` holds the structures that a program takes its elements from at an end. Each has a `convert.into.list`, and its laws state each operation against `List`.
+`theories/Coding/Structure/` holds the structures that a program takes its elements from at an end. Each converts into a `List` by `q \into \List[A]`, and its laws state each operation against `List`.
 
 - **`Stack`** is `List` reached at its head: `Stack.push`, `Stack.top`, `Stack.pop`.
 - **`Queue`** takes from the front what was put at the rear, and `Queue.DE`, the double-ended queue, pushes and pops at both ends. Each is held as two lists.
@@ -181,4 +181,4 @@ A class lets one name serve every collection that has an instance of it:
 
 ---
 
-*Last revision: 2026-12-13*
+*Last revision: 2026-12-14*

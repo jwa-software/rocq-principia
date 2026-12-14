@@ -10,6 +10,7 @@ From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Into.
 
 (* Loads the plugin behind [Number Notation] and [String Notation]; a file that
  * declares either requires this one.
@@ -550,637 +551,626 @@ Inductive T : \Universe :=
 #[export]
 Abbreviation Byte := T.
 
-Module convert. (* Literal.Byte.convert *)
-
-Module into. (* Literal.Byte.convert.into *)
-
 (* The two hexadecimal digits of [b], the most significant first. *)
-(* Literal.Byte.convert.into.hex *)
-(* [Byte -> Literal.HEX.Unsigned] *)
-Definition hex := \fun (b : Byte) .
-  match b with
-  | x00 => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
-  | x01 => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
-  | x02 => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
-  | x03 => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
-  | x04 => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
-  | x05 => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
-  | x06 => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
-  | x07 => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
-  | x08 => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
-  | x09 => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
-  | x0a => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
-  | x0b => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
-  | x0c => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
-  | x0d => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
-  | x0e => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
-  | x0f => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
-  | x10 => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
-  | x11 => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
-  | x12 => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
-  | x13 => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
-  | x14 => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
-  | x15 => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
-  | x16 => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
-  | x17 => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
-  | x18 => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
-  | x19 => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
-  | x1a => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
-  | x1b => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
-  | x1c => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
-  | x1d => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
-  | x1e => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
-  | x1f => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
-  | x20 => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
-  | x21 => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
-  | x22 => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
-  | x23 => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
-  | x24 => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
-  | x25 => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
-  | x26 => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
-  | x27 => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
-  | x28 => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
-  | x29 => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
-  | x2a => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
-  | x2b => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
-  | x2c => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
-  | x2d => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
-  | x2e => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
-  | x2f => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
-  | x30 => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
-  | x31 => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
-  | x32 => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
-  | x33 => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
-  | x34 => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
-  | x35 => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
-  | x36 => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
-  | x37 => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
-  | x38 => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
-  | x39 => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
-  | x3a => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
-  | x3b => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
-  | x3c => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
-  | x3d => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
-  | x3e => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
-  | x3f => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
-  | x40 => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
-  | x41 => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
-  | x42 => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
-  | x43 => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
-  | x44 => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
-  | x45 => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
-  | x46 => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
-  | x47 => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
-  | x48 => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
-  | x49 => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
-  | x4a => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
-  | x4b => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
-  | x4c => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
-  | x4d => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
-  | x4e => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
-  | x4f => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
-  | x50 => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
-  | x51 => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
-  | x52 => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
-  | x53 => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
-  | x54 => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
-  | x55 => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
-  | x56 => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
-  | x57 => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
-  | x58 => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
-  | x59 => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
-  | x5a => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
-  | x5b => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
-  | x5c => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
-  | x5d => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
-  | x5e => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
-  | x5f => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
-  | x60 => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
-  | x61 => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
-  | x62 => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
-  | x63 => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
-  | x64 => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
-  | x65 => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
-  | x66 => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
-  | x67 => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
-  | x68 => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
-  | x69 => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
-  | x6a => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
-  | x6b => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
-  | x6c => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
-  | x6d => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
-  | x6e => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
-  | x6f => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
-  | x70 => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
-  | x71 => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
-  | x72 => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
-  | x73 => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
-  | x74 => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
-  | x75 => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
-  | x76 => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
-  | x77 => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
-  | x78 => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
-  | x79 => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
-  | x7a => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
-  | x7b => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
-  | x7c => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
-  | x7d => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
-  | x7e => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
-  | x7f => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
-  | x80 => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
-  | x81 => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
-  | x82 => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
-  | x83 => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
-  | x84 => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
-  | x85 => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
-  | x86 => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
-  | x87 => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
-  | x88 => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
-  | x89 => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
-  | x8a => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
-  | x8b => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
-  | x8c => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
-  | x8d => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
-  | x8e => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
-  | x8f => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
-  | x90 => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
-  | x91 => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
-  | x92 => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
-  | x93 => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
-  | x94 => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
-  | x95 => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
-  | x96 => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
-  | x97 => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
-  | x98 => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
-  | x99 => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
-  | x9a => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
-  | x9b => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
-  | x9c => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
-  | x9d => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
-  | x9e => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
-  | x9f => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
-  | xa0 => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
-  | xa1 => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
-  | xa2 => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
-  | xa3 => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
-  | xa4 => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
-  | xa5 => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
-  | xa6 => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
-  | xa7 => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
-  | xa8 => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
-  | xa9 => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
-  | xaa => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
-  | xab => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
-  | xac => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
-  | xad => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
-  | xae => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
-  | xaf => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
-  | xb0 => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
-  | xb1 => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
-  | xb2 => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
-  | xb3 => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
-  | xb4 => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
-  | xb5 => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
-  | xb6 => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
-  | xb7 => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
-  | xb8 => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
-  | xb9 => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
-  | xba => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
-  | xbb => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
-  | xbc => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
-  | xbd => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
-  | xbe => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
-  | xbf => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
-  | xc0 => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
-  | xc1 => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
-  | xc2 => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
-  | xc3 => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
-  | xc4 => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
-  | xc5 => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
-  | xc6 => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
-  | xc7 => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
-  | xc8 => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
-  | xc9 => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
-  | xca => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
-  | xcb => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
-  | xcc => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
-  | xcd => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
-  | xce => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
-  | xcf => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
-  | xd0 => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
-  | xd1 => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
-  | xd2 => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
-  | xd3 => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
-  | xd4 => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
-  | xd5 => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
-  | xd6 => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
-  | xd7 => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
-  | xd8 => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
-  | xd9 => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
-  | xda => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
-  | xdb => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
-  | xdc => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
-  | xdd => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
-  | xde => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
-  | xdf => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
-  | xe0 => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
-  | xe1 => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
-  | xe2 => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
-  | xe3 => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
-  | xe4 => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
-  | xe5 => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
-  | xe6 => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
-  | xe7 => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
-  | xe8 => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
-  | xe9 => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
-  | xea => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
-  | xeb => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
-  | xec => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
-  | xed => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
-  | xee => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
-  | xef => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
-  | xf0 => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
-  | xf1 => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
-  | xf2 => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
-  | xf3 => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
-  | xf4 => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
-  | xf5 => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
-  | xf6 => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
-  | xf7 => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
-  | xf8 => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
-  | xf9 => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
-  | xfa => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
-  | xfb => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
-  | xfc => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
-  | xfd => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
-  | xfe => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
-  | xff => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
-  end.
+#[export]
+Instance Literal_Byte_into_literal_hex_unsigned
+  : Byte \Into Literal.HEX.Unsigned :=
+  {| Into.into :=
+      \fun (b : Byte) .
+        match b with
+        | x00 => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
+        | x01 => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
+        | x02 => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
+        | x03 => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
+        | x04 => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
+        | x05 => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
+        | x06 => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
+        | x07 => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
+        | x08 => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
+        | x09 => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
+        | x0a => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
+        | x0b => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
+        | x0c => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
+        | x0d => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
+        | x0e => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
+        | x0f => Literal.HEX.Unsigned.Zero (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
+        | x10 => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
+        | x11 => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
+        | x12 => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
+        | x13 => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
+        | x14 => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
+        | x15 => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
+        | x16 => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
+        | x17 => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
+        | x18 => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
+        | x19 => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
+        | x1a => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
+        | x1b => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
+        | x1c => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
+        | x1d => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
+        | x1e => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
+        | x1f => Literal.HEX.Unsigned.One (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
+        | x20 => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
+        | x21 => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
+        | x22 => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
+        | x23 => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
+        | x24 => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
+        | x25 => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
+        | x26 => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
+        | x27 => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
+        | x28 => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
+        | x29 => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
+        | x2a => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
+        | x2b => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
+        | x2c => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
+        | x2d => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
+        | x2e => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
+        | x2f => Literal.HEX.Unsigned.Two (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
+        | x30 => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
+        | x31 => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
+        | x32 => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
+        | x33 => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
+        | x34 => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
+        | x35 => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
+        | x36 => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
+        | x37 => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
+        | x38 => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
+        | x39 => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
+        | x3a => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
+        | x3b => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
+        | x3c => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
+        | x3d => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
+        | x3e => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
+        | x3f => Literal.HEX.Unsigned.Three (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
+        | x40 => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
+        | x41 => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
+        | x42 => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
+        | x43 => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
+        | x44 => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
+        | x45 => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
+        | x46 => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
+        | x47 => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
+        | x48 => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
+        | x49 => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
+        | x4a => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
+        | x4b => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
+        | x4c => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
+        | x4d => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
+        | x4e => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
+        | x4f => Literal.HEX.Unsigned.Four (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
+        | x50 => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
+        | x51 => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
+        | x52 => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
+        | x53 => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
+        | x54 => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
+        | x55 => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
+        | x56 => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
+        | x57 => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
+        | x58 => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
+        | x59 => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
+        | x5a => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
+        | x5b => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
+        | x5c => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
+        | x5d => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
+        | x5e => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
+        | x5f => Literal.HEX.Unsigned.Five (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
+        | x60 => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
+        | x61 => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
+        | x62 => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
+        | x63 => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
+        | x64 => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
+        | x65 => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
+        | x66 => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
+        | x67 => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
+        | x68 => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
+        | x69 => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
+        | x6a => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
+        | x6b => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
+        | x6c => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
+        | x6d => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
+        | x6e => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
+        | x6f => Literal.HEX.Unsigned.Six (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
+        | x70 => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
+        | x71 => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
+        | x72 => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
+        | x73 => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
+        | x74 => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
+        | x75 => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
+        | x76 => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
+        | x77 => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
+        | x78 => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
+        | x79 => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
+        | x7a => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
+        | x7b => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
+        | x7c => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
+        | x7d => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
+        | x7e => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
+        | x7f => Literal.HEX.Unsigned.Seven (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
+        | x80 => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
+        | x81 => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
+        | x82 => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
+        | x83 => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
+        | x84 => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
+        | x85 => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
+        | x86 => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
+        | x87 => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
+        | x88 => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
+        | x89 => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
+        | x8a => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
+        | x8b => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
+        | x8c => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
+        | x8d => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
+        | x8e => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
+        | x8f => Literal.HEX.Unsigned.Eight (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
+        | x90 => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
+        | x91 => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
+        | x92 => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
+        | x93 => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
+        | x94 => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
+        | x95 => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
+        | x96 => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
+        | x97 => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
+        | x98 => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
+        | x99 => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
+        | x9a => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
+        | x9b => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
+        | x9c => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
+        | x9d => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
+        | x9e => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
+        | x9f => Literal.HEX.Unsigned.Nine (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
+        | xa0 => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
+        | xa1 => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
+        | xa2 => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
+        | xa3 => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
+        | xa4 => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
+        | xa5 => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
+        | xa6 => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
+        | xa7 => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
+        | xa8 => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
+        | xa9 => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
+        | xaa => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
+        | xab => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
+        | xac => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
+        | xad => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
+        | xae => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
+        | xaf => Literal.HEX.Unsigned.Ten (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
+        | xb0 => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
+        | xb1 => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
+        | xb2 => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
+        | xb3 => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
+        | xb4 => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
+        | xb5 => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
+        | xb6 => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
+        | xb7 => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
+        | xb8 => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
+        | xb9 => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
+        | xba => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
+        | xbb => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
+        | xbc => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
+        | xbd => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
+        | xbe => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
+        | xbf => Literal.HEX.Unsigned.Eleven (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
+        | xc0 => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
+        | xc1 => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
+        | xc2 => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
+        | xc3 => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
+        | xc4 => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
+        | xc5 => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
+        | xc6 => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
+        | xc7 => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
+        | xc8 => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
+        | xc9 => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
+        | xca => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
+        | xcb => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
+        | xcc => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
+        | xcd => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
+        | xce => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
+        | xcf => Literal.HEX.Unsigned.Twelve (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
+        | xd0 => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
+        | xd1 => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
+        | xd2 => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
+        | xd3 => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
+        | xd4 => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
+        | xd5 => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
+        | xd6 => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
+        | xd7 => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
+        | xd8 => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
+        | xd9 => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
+        | xda => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
+        | xdb => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
+        | xdc => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
+        | xdd => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
+        | xde => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
+        | xdf => Literal.HEX.Unsigned.Thirteen (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
+        | xe0 => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
+        | xe1 => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
+        | xe2 => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
+        | xe3 => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
+        | xe4 => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
+        | xe5 => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
+        | xe6 => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
+        | xe7 => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
+        | xe8 => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
+        | xe9 => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
+        | xea => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
+        | xeb => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
+        | xec => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
+        | xed => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
+        | xee => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
+        | xef => Literal.HEX.Unsigned.Fourteen (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
+        | xf0 => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End)
+        | xf1 => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End)
+        | xf2 => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End)
+        | xf3 => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End)
+        | xf4 => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End)
+        | xf5 => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End)
+        | xf6 => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End)
+        | xf7 => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End)
+        | xf8 => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End)
+        | xf9 => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End)
+        | xfa => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End)
+        | xfb => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End)
+        | xfc => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End)
+        | xfd => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End)
+        | xfe => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End)
+        | xff => Literal.HEX.Unsigned.Fifteen (Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End)
+          end |}.
+
+(* The byte the hexadecimal digits [d] spell, or [None] past two significant digits. *)
+#[export]
+Instance Literal_HEX_Unsigned_into_option_literal_byte
+  : Literal.HEX.Unsigned \Into Option Byte :=
+  {| Into.into :=
+      \fun (d : Literal.HEX.Unsigned) .
+        match Literal.HEX.Unsigned.significant d with
+        | Literal.HEX.Unsigned.End => Some x00
+        | Literal.HEX.Unsigned.One r =>
+            match r with
+            | Literal.HEX.Unsigned.End => Some x01
+            | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some x10
+            | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some x11
+            | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some x12
+            | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some x13
+            | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some x14
+            | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some x15
+            | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some x16
+            | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some x17
+            | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some x18
+            | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some x19
+            | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some x1a
+            | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some x1b
+            | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some x1c
+            | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some x1d
+            | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some x1e
+            | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some x1f
+            | _ => None
+            end
+        | Literal.HEX.Unsigned.Two r =>
+            match r with
+            | Literal.HEX.Unsigned.End => Some x02
+            | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some x20
+            | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some x21
+            | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some x22
+            | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some x23
+            | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some x24
+            | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some x25
+            | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some x26
+            | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some x27
+            | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some x28
+            | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some x29
+            | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some x2a
+            | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some x2b
+            | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some x2c
+            | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some x2d
+            | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some x2e
+            | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some x2f
+            | _ => None
+            end
+        | Literal.HEX.Unsigned.Three r =>
+            match r with
+            | Literal.HEX.Unsigned.End => Some x03
+            | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some x30
+            | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some x31
+            | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some x32
+            | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some x33
+            | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some x34
+            | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some x35
+            | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some x36
+            | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some x37
+            | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some x38
+            | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some x39
+            | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some x3a
+            | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some x3b
+            | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some x3c
+            | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some x3d
+            | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some x3e
+            | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some x3f
+            | _ => None
+            end
+        | Literal.HEX.Unsigned.Four r =>
+            match r with
+            | Literal.HEX.Unsigned.End => Some x04
+            | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some x40
+            | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some x41
+            | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some x42
+            | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some x43
+            | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some x44
+            | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some x45
+            | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some x46
+            | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some x47
+            | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some x48
+            | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some x49
+            | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some x4a
+            | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some x4b
+            | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some x4c
+            | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some x4d
+            | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some x4e
+            | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some x4f
+            | _ => None
+            end
+        | Literal.HEX.Unsigned.Five r =>
+            match r with
+            | Literal.HEX.Unsigned.End => Some x05
+            | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some x50
+            | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some x51
+            | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some x52
+            | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some x53
+            | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some x54
+            | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some x55
+            | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some x56
+            | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some x57
+            | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some x58
+            | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some x59
+            | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some x5a
+            | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some x5b
+            | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some x5c
+            | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some x5d
+            | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some x5e
+            | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some x5f
+            | _ => None
+            end
+        | Literal.HEX.Unsigned.Six r =>
+            match r with
+            | Literal.HEX.Unsigned.End => Some x06
+            | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some x60
+            | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some x61
+            | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some x62
+            | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some x63
+            | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some x64
+            | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some x65
+            | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some x66
+            | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some x67
+            | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some x68
+            | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some x69
+            | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some x6a
+            | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some x6b
+            | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some x6c
+            | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some x6d
+            | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some x6e
+            | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some x6f
+            | _ => None
+            end
+        | Literal.HEX.Unsigned.Seven r =>
+            match r with
+            | Literal.HEX.Unsigned.End => Some x07
+            | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some x70
+            | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some x71
+            | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some x72
+            | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some x73
+            | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some x74
+            | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some x75
+            | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some x76
+            | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some x77
+            | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some x78
+            | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some x79
+            | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some x7a
+            | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some x7b
+            | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some x7c
+            | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some x7d
+            | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some x7e
+            | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some x7f
+            | _ => None
+            end
+        | Literal.HEX.Unsigned.Eight r =>
+            match r with
+            | Literal.HEX.Unsigned.End => Some x08
+            | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some x80
+            | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some x81
+            | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some x82
+            | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some x83
+            | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some x84
+            | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some x85
+            | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some x86
+            | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some x87
+            | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some x88
+            | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some x89
+            | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some x8a
+            | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some x8b
+            | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some x8c
+            | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some x8d
+            | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some x8e
+            | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some x8f
+            | _ => None
+            end
+        | Literal.HEX.Unsigned.Nine r =>
+            match r with
+            | Literal.HEX.Unsigned.End => Some x09
+            | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some x90
+            | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some x91
+            | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some x92
+            | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some x93
+            | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some x94
+            | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some x95
+            | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some x96
+            | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some x97
+            | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some x98
+            | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some x99
+            | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some x9a
+            | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some x9b
+            | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some x9c
+            | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some x9d
+            | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some x9e
+            | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some x9f
+            | _ => None
+            end
+        | Literal.HEX.Unsigned.Ten r =>
+            match r with
+            | Literal.HEX.Unsigned.End => Some x0a
+            | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some xa0
+            | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some xa1
+            | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some xa2
+            | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some xa3
+            | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some xa4
+            | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some xa5
+            | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some xa6
+            | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some xa7
+            | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some xa8
+            | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some xa9
+            | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some xaa
+            | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some xab
+            | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some xac
+            | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some xad
+            | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some xae
+            | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some xaf
+            | _ => None
+            end
+        | Literal.HEX.Unsigned.Eleven r =>
+            match r with
+            | Literal.HEX.Unsigned.End => Some x0b
+            | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some xb0
+            | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some xb1
+            | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some xb2
+            | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some xb3
+            | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some xb4
+            | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some xb5
+            | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some xb6
+            | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some xb7
+            | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some xb8
+            | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some xb9
+            | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some xba
+            | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some xbb
+            | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some xbc
+            | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some xbd
+            | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some xbe
+            | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some xbf
+            | _ => None
+            end
+        | Literal.HEX.Unsigned.Twelve r =>
+            match r with
+            | Literal.HEX.Unsigned.End => Some x0c
+            | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some xc0
+            | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some xc1
+            | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some xc2
+            | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some xc3
+            | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some xc4
+            | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some xc5
+            | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some xc6
+            | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some xc7
+            | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some xc8
+            | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some xc9
+            | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some xca
+            | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some xcb
+            | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some xcc
+            | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some xcd
+            | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some xce
+            | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some xcf
+            | _ => None
+            end
+        | Literal.HEX.Unsigned.Thirteen r =>
+            match r with
+            | Literal.HEX.Unsigned.End => Some x0d
+            | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some xd0
+            | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some xd1
+            | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some xd2
+            | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some xd3
+            | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some xd4
+            | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some xd5
+            | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some xd6
+            | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some xd7
+            | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some xd8
+            | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some xd9
+            | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some xda
+            | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some xdb
+            | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some xdc
+            | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some xdd
+            | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some xde
+            | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some xdf
+            | _ => None
+            end
+        | Literal.HEX.Unsigned.Fourteen r =>
+            match r with
+            | Literal.HEX.Unsigned.End => Some x0e
+            | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some xe0
+            | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some xe1
+            | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some xe2
+            | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some xe3
+            | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some xe4
+            | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some xe5
+            | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some xe6
+            | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some xe7
+            | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some xe8
+            | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some xe9
+            | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some xea
+            | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some xeb
+            | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some xec
+            | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some xed
+            | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some xee
+            | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some xef
+            | _ => None
+            end
+        | Literal.HEX.Unsigned.Fifteen r =>
+            match r with
+            | Literal.HEX.Unsigned.End => Some x0f
+            | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some xf0
+            | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some xf1
+            | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some xf2
+            | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some xf3
+            | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some xf4
+            | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some xf5
+            | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some xf6
+            | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some xf7
+            | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some xf8
+            | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some xf9
+            | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some xfa
+            | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some xfb
+            | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some xfc
+            | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some xfd
+            | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some xfe
+            | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some xff
+            | _ => None
+            end
+        | _ => None
+          end |}.
+
+Module represent. (* Literal.Byte.represent *)
 
 (* [b] as the literal it is written as. *)
-(* Literal.Byte.convert.into.numeral *)
+(* Literal.Byte.represent.numeral *)
 (* [Byte -> Literal.Unsigned] *)
-Definition numeral := \fun (b : Byte) . Literal.Unsigned.HEX (hex b).
+Definition numeral := \fun (b : Byte) . Literal.Unsigned.HEX (b \into Literal.HEX.Unsigned).
 
-End into. (* Literal.Byte.convert.into *)
+End represent. (* Literal.Byte.represent *)
 
-Module from. (* Literal.Byte.convert.from *)
-
-(* [d] without the zeros at its front. *)
-(* Literal.Byte.convert.from.significant *)
-(* [Literal.HEX.Unsigned -> Literal.HEX.Unsigned] *)
-Fixpoint significant (d : Literal.HEX.Unsigned) : Literal.HEX.Unsigned :=
-  match d with
-  | Literal.HEX.Unsigned.Zero d' => significant d'
-  | _ => d
-  end.
-
-(* The byte the hexadecimal digits [d] spell, or [None] past two
- * significant digits.
- *)
-(* Literal.Byte.convert.from.hex *)
-(* [Literal.HEX.Unsigned -> Option Byte] *)
-Definition hex := \fun (d : Literal.HEX.Unsigned) .
-  match significant d with
-  | Literal.HEX.Unsigned.End => Some x00
-  | Literal.HEX.Unsigned.One r =>
-      match r with
-      | Literal.HEX.Unsigned.End => Some x01
-      | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some x10
-      | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some x11
-      | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some x12
-      | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some x13
-      | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some x14
-      | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some x15
-      | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some x16
-      | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some x17
-      | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some x18
-      | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some x19
-      | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some x1a
-      | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some x1b
-      | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some x1c
-      | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some x1d
-      | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some x1e
-      | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some x1f
-      | _ => None
-      end
-  | Literal.HEX.Unsigned.Two r =>
-      match r with
-      | Literal.HEX.Unsigned.End => Some x02
-      | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some x20
-      | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some x21
-      | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some x22
-      | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some x23
-      | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some x24
-      | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some x25
-      | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some x26
-      | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some x27
-      | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some x28
-      | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some x29
-      | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some x2a
-      | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some x2b
-      | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some x2c
-      | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some x2d
-      | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some x2e
-      | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some x2f
-      | _ => None
-      end
-  | Literal.HEX.Unsigned.Three r =>
-      match r with
-      | Literal.HEX.Unsigned.End => Some x03
-      | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some x30
-      | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some x31
-      | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some x32
-      | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some x33
-      | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some x34
-      | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some x35
-      | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some x36
-      | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some x37
-      | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some x38
-      | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some x39
-      | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some x3a
-      | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some x3b
-      | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some x3c
-      | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some x3d
-      | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some x3e
-      | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some x3f
-      | _ => None
-      end
-  | Literal.HEX.Unsigned.Four r =>
-      match r with
-      | Literal.HEX.Unsigned.End => Some x04
-      | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some x40
-      | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some x41
-      | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some x42
-      | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some x43
-      | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some x44
-      | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some x45
-      | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some x46
-      | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some x47
-      | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some x48
-      | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some x49
-      | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some x4a
-      | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some x4b
-      | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some x4c
-      | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some x4d
-      | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some x4e
-      | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some x4f
-      | _ => None
-      end
-  | Literal.HEX.Unsigned.Five r =>
-      match r with
-      | Literal.HEX.Unsigned.End => Some x05
-      | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some x50
-      | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some x51
-      | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some x52
-      | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some x53
-      | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some x54
-      | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some x55
-      | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some x56
-      | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some x57
-      | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some x58
-      | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some x59
-      | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some x5a
-      | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some x5b
-      | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some x5c
-      | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some x5d
-      | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some x5e
-      | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some x5f
-      | _ => None
-      end
-  | Literal.HEX.Unsigned.Six r =>
-      match r with
-      | Literal.HEX.Unsigned.End => Some x06
-      | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some x60
-      | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some x61
-      | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some x62
-      | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some x63
-      | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some x64
-      | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some x65
-      | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some x66
-      | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some x67
-      | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some x68
-      | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some x69
-      | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some x6a
-      | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some x6b
-      | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some x6c
-      | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some x6d
-      | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some x6e
-      | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some x6f
-      | _ => None
-      end
-  | Literal.HEX.Unsigned.Seven r =>
-      match r with
-      | Literal.HEX.Unsigned.End => Some x07
-      | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some x70
-      | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some x71
-      | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some x72
-      | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some x73
-      | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some x74
-      | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some x75
-      | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some x76
-      | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some x77
-      | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some x78
-      | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some x79
-      | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some x7a
-      | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some x7b
-      | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some x7c
-      | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some x7d
-      | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some x7e
-      | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some x7f
-      | _ => None
-      end
-  | Literal.HEX.Unsigned.Eight r =>
-      match r with
-      | Literal.HEX.Unsigned.End => Some x08
-      | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some x80
-      | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some x81
-      | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some x82
-      | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some x83
-      | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some x84
-      | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some x85
-      | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some x86
-      | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some x87
-      | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some x88
-      | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some x89
-      | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some x8a
-      | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some x8b
-      | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some x8c
-      | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some x8d
-      | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some x8e
-      | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some x8f
-      | _ => None
-      end
-  | Literal.HEX.Unsigned.Nine r =>
-      match r with
-      | Literal.HEX.Unsigned.End => Some x09
-      | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some x90
-      | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some x91
-      | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some x92
-      | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some x93
-      | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some x94
-      | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some x95
-      | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some x96
-      | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some x97
-      | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some x98
-      | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some x99
-      | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some x9a
-      | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some x9b
-      | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some x9c
-      | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some x9d
-      | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some x9e
-      | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some x9f
-      | _ => None
-      end
-  | Literal.HEX.Unsigned.Ten r =>
-      match r with
-      | Literal.HEX.Unsigned.End => Some x0a
-      | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some xa0
-      | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some xa1
-      | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some xa2
-      | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some xa3
-      | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some xa4
-      | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some xa5
-      | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some xa6
-      | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some xa7
-      | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some xa8
-      | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some xa9
-      | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some xaa
-      | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some xab
-      | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some xac
-      | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some xad
-      | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some xae
-      | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some xaf
-      | _ => None
-      end
-  | Literal.HEX.Unsigned.Eleven r =>
-      match r with
-      | Literal.HEX.Unsigned.End => Some x0b
-      | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some xb0
-      | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some xb1
-      | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some xb2
-      | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some xb3
-      | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some xb4
-      | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some xb5
-      | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some xb6
-      | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some xb7
-      | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some xb8
-      | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some xb9
-      | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some xba
-      | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some xbb
-      | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some xbc
-      | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some xbd
-      | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some xbe
-      | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some xbf
-      | _ => None
-      end
-  | Literal.HEX.Unsigned.Twelve r =>
-      match r with
-      | Literal.HEX.Unsigned.End => Some x0c
-      | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some xc0
-      | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some xc1
-      | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some xc2
-      | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some xc3
-      | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some xc4
-      | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some xc5
-      | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some xc6
-      | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some xc7
-      | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some xc8
-      | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some xc9
-      | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some xca
-      | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some xcb
-      | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some xcc
-      | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some xcd
-      | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some xce
-      | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some xcf
-      | _ => None
-      end
-  | Literal.HEX.Unsigned.Thirteen r =>
-      match r with
-      | Literal.HEX.Unsigned.End => Some x0d
-      | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some xd0
-      | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some xd1
-      | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some xd2
-      | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some xd3
-      | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some xd4
-      | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some xd5
-      | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some xd6
-      | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some xd7
-      | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some xd8
-      | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some xd9
-      | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some xda
-      | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some xdb
-      | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some xdc
-      | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some xdd
-      | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some xde
-      | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some xdf
-      | _ => None
-      end
-  | Literal.HEX.Unsigned.Fourteen r =>
-      match r with
-      | Literal.HEX.Unsigned.End => Some x0e
-      | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some xe0
-      | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some xe1
-      | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some xe2
-      | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some xe3
-      | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some xe4
-      | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some xe5
-      | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some xe6
-      | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some xe7
-      | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some xe8
-      | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some xe9
-      | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some xea
-      | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some xeb
-      | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some xec
-      | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some xed
-      | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some xee
-      | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some xef
-      | _ => None
-      end
-  | Literal.HEX.Unsigned.Fifteen r =>
-      match r with
-      | Literal.HEX.Unsigned.End => Some x0f
-      | Literal.HEX.Unsigned.Zero Literal.HEX.Unsigned.End => Some xf0
-      | Literal.HEX.Unsigned.One Literal.HEX.Unsigned.End => Some xf1
-      | Literal.HEX.Unsigned.Two Literal.HEX.Unsigned.End => Some xf2
-      | Literal.HEX.Unsigned.Three Literal.HEX.Unsigned.End => Some xf3
-      | Literal.HEX.Unsigned.Four Literal.HEX.Unsigned.End => Some xf4
-      | Literal.HEX.Unsigned.Five Literal.HEX.Unsigned.End => Some xf5
-      | Literal.HEX.Unsigned.Six Literal.HEX.Unsigned.End => Some xf6
-      | Literal.HEX.Unsigned.Seven Literal.HEX.Unsigned.End => Some xf7
-      | Literal.HEX.Unsigned.Eight Literal.HEX.Unsigned.End => Some xf8
-      | Literal.HEX.Unsigned.Nine Literal.HEX.Unsigned.End => Some xf9
-      | Literal.HEX.Unsigned.Ten Literal.HEX.Unsigned.End => Some xfa
-      | Literal.HEX.Unsigned.Eleven Literal.HEX.Unsigned.End => Some xfb
-      | Literal.HEX.Unsigned.Twelve Literal.HEX.Unsigned.End => Some xfc
-      | Literal.HEX.Unsigned.Thirteen Literal.HEX.Unsigned.End => Some xfd
-      | Literal.HEX.Unsigned.Fourteen Literal.HEX.Unsigned.End => Some xfe
-      | Literal.HEX.Unsigned.Fifteen Literal.HEX.Unsigned.End => Some xff
-      | _ => None
-      end
-  | _ => None
-  end.
+Module interpret. (* Literal.Byte.interpret *)
 
 (* A literal in hexadecimal, read as the byte it spells; a decimal one is
  * refused, since a byte is bits and not a number.
  *)
-(* Literal.Byte.convert.from.numeral *)
+(* Literal.Byte.interpret.numeral *)
 (* [Literal.Unsigned -> Option Byte] *)
 Definition numeral := \fun (u : Literal.Unsigned) .
   match u with
   | Literal.Unsigned.DEC _ => None
-  | Literal.Unsigned.HEX d => hex d
+  | Literal.Unsigned.HEX d => d \into Option Byte
   end.
 
-End from. (* Literal.Byte.convert.from *)
-
-End convert. (* Literal.Byte.convert *)
+End interpret. (* Literal.Byte.interpret *)
 
 (* The same byte. *)
 (* Literal.Byte.equal_to *)
 (* [Byte -> Byte -> \Bool] *)
 Definition equal_to := \fun (b1 : Byte) (b2 : Byte) .
-  Literal.HEX.Unsigned.equal_to (convert.into.hex b1) (convert.into.hex b2).
+  Literal.HEX.Unsigned.equal_to (b1 \into Literal.HEX.Unsigned) (b2 \into Literal.HEX.Unsigned).
 
 Module hash. (* Literal.Byte.hash *)
 
@@ -1189,7 +1179,7 @@ Module hash. (* Literal.Byte.hash *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Byte -> S -> S] *)
 Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (b : Byte)
   (s : S) .
-  Literal.HEX.Unsigned.hash.absorb (convert.into.hex b) s.
+  Literal.HEX.Unsigned.hash.absorb (b \into Literal.HEX.Unsigned) s.
 
 End hash. (* Literal.Byte.hash *)
 
@@ -1200,7 +1190,7 @@ Module conversion. (* Literal.Byte.Law.conversion *)
 Module hex. (* Literal.Byte.Law.conversion.hex *)
 
 (* Literal.Byte.Law.conversion.hex.section *)
-Theorem section : \forall (b : Byte), convert.from.hex (convert.into.hex b) = Some b.
+Theorem section : \forall (b : Byte), (b \into Literal.HEX.Unsigned \into Option Byte) = Some b.
 Proof.
   intros b.
   match &b with
@@ -1240,10 +1230,10 @@ Proof.
     unfold equal_to in &e.
     let proof same
       := modus aequans
-        (Literal.HEX.Unsigned.Law.equality.reflection (convert.into.hex &b1)
-          (convert.into.hex &b2)),
+        (Literal.HEX.Unsigned.Law.equality.reflection (&b1 \into Literal.HEX.Unsigned)
+          (&b2 \into Literal.HEX.Unsigned)),
         &e.
-    congru convert.from.hex, &same |- f.
+    congru (\into Option Byte), &same |- f.
     leibniz
       -> (conversion.hex.section &b1),
       -> (conversion.hex.section &b2)
@@ -1254,9 +1244,9 @@ Proof.
     unfold equal_to in |- *.
     ipso
       (modus aequans
-        (Literal.HEX.Unsigned.Law.equality.reflection (convert.into.hex &b1)
-          (convert.into.hex &b1)),
-        (Identity.reflexivity (convert.into.hex &b1))).
+        (Literal.HEX.Unsigned.Law.equality.reflection (&b1 \into Literal.HEX.Unsigned)
+          (&b1 \into Literal.HEX.Unsigned)),
+        (Identity.reflexivity (&b1 \into Literal.HEX.Unsigned))).
 Qed.
 
 End equality. (* Literal.Byte.Law.equality *)
@@ -1294,6 +1284,10 @@ Existing Instance Literal.Fractional.Fractional_comparable.
 #[export]
 Existing Instance Literal.Fractional.Fractional_hash.
 #[export]
+Existing Instance Literal.Byte.Literal_Byte_into_literal_hex_unsigned.
+#[export]
+Existing Instance Literal.Byte.Literal_HEX_Unsigned_into_option_literal_byte.
+#[export]
 Existing Instance Literal.Byte.Literal_Byte_comparable.
 #[export]
 Existing Instance Literal.Byte.Literal_Byte_hash.
@@ -1310,7 +1304,7 @@ Register Literal.Fractional             as num.number.type.
 Register Literal.Byte as core.byte.type.
 
 #[global]
-Number Notation Literal.Byte Literal.Byte.convert.from.numeral Literal.Byte.convert.into.numeral
+Number Notation Literal.Byte Literal.Byte.interpret.numeral Literal.Byte.represent.numeral
   : principia_literal_byte_scope.
 
 #[global]

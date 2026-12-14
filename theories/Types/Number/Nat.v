@@ -396,14 +396,12 @@ Fixpoint dec (d : Literal.DEC.Unsigned) : Option Literal.DEC.Unsigned :=
 
 End increment. (* Nat.increment *)
 
-Module convert. (* Nat.convert *)
-
-Module into. (* Nat.convert.into *)
+Module represent. (* Nat.represent *)
 
 (* The decimal digits of [n], counted up from 1: [Nat] has no division by
  * ten to take them apart.
  *)
-(* Nat.convert.into.digits *)
+(* Nat.represent.digits *)
 (* [\Nat -> Literal.DEC.Unsigned] *)
 Fixpoint digits (n : \Nat) : Literal.DEC.Unsigned :=
   match n with
@@ -417,16 +415,16 @@ Fixpoint digits (n : \Nat) : Literal.DEC.Unsigned :=
   end.
 
 (* [n] as a literal, in decimal. *)
-(* Nat.convert.into.numeral *)
+(* Nat.represent.numeral *)
 (* [\Nat -> Literal.Unsigned] *)
-Definition numeral := \fun (n : \Nat) . Literal.Unsigned.DEC (convert.into.digits n).
+Definition numeral := \fun (n : \Nat) . Literal.Unsigned.DEC (represent.digits n).
 
-End into. (* Nat.convert.into *)
+End represent. (* Nat.represent *)
 
-Module from. (* Nat.convert.from *)
+Module interpret. (* Nat.interpret *)
 
 (* [acc] with the decimal digits [d] appended, most significant first. *)
-(* Nat.convert.from.dec *)
+(* Nat.interpret.dec *)
 (* [Option \Nat -> Literal.DEC.Unsigned -> Option \Nat] *)
 Fixpoint dec (acc : Option \Nat) (d : Literal.DEC.Unsigned) : Option \Nat :=
   match d with
@@ -444,7 +442,7 @@ Fixpoint dec (acc : Option \Nat) (d : Literal.DEC.Unsigned) : Option \Nat :=
   end.
 
 (* [n] with the hexadecimal digits [h] appended, most significant first. *)
-(* Nat.convert.from.hex *)
+(* Nat.interpret.hex *)
 (* [Option \Nat -> Literal.HEX.Unsigned -> Option \Nat] *)
 Fixpoint hex (n : Option \Nat) (h : Literal.HEX.Unsigned) : Option \Nat :=
   match h with
@@ -486,17 +484,15 @@ Fixpoint hex (n : Option \Nat) (h : Literal.HEX.Unsigned) : Option \Nat :=
 (* The number a literal spells, in decimal or hexadecimal; [None] for 0,
  * which is no [Nat].
  *)
-(* Nat.convert.from.numeral *)
+(* Nat.interpret.numeral *)
 (* [Literal.Unsigned -> Option \Nat] *)
 Definition numeral := \fun (u : Literal.Unsigned) .
   match u with
-  | Literal.Unsigned.DEC d     => convert.from.dec None d
-  | Literal.Unsigned.HEX h => convert.from.hex None h
+  | Literal.Unsigned.DEC d     => interpret.dec None d
+  | Literal.Unsigned.HEX h => interpret.hex None h
   end.
 
-End from. (* Nat.convert.from *)
-
-End convert. (* Nat.convert *)
+End interpret. (* Nat.interpret *)
 
 Module Law1. (* Nat.Law *)
 
@@ -1560,7 +1556,7 @@ Export (notations) Nat.
  * 5000 or more draws a warning.
  *)
 #[global]
-Number Notation Nat Nat.convert.from.numeral Nat.convert.into.numeral (warning after 5000)
+Number Notation Nat Nat.interpret.numeral Nat.represent.numeral (warning after 5000)
   : principia_nat_scope.
 
 #[global]

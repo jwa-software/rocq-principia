@@ -53,18 +53,12 @@ let int_of_signed_bin = function
 ;;
 
 (* A flag and an [I8] result, as OCaml integers. *)
-let i8_flagged (flag, x) =
-  flag = Bit.One, int_of_signed_bin (I8.Coq_convert.Coq_into.Coq_bin.signed x)
-;;
-
-let i8 k = I8.Coq_convert.Coq_from.Coq_bin.signed (signed_bin k)
+let i8_flagged (flag, x) = flag = Bit.One, int_of_signed_bin (I8.coq_T_into_bin_signed x)
+let i8 k = I8.Coq_interpret.Coq_bin.signed (signed_bin k)
 
 (* A carry or borrow and a [U8] result, as OCaml integers. *)
-let u8_flagged (flag, x) =
-  flag = Bit.One, int_of_bin0 (U8.Coq_convert.Coq_into.Coq_nat0.fast x)
-;;
-
-let u8 k = U8.Coq_convert.Coq_from.Coq_bin.signed (signed_bin k)
+let u8_flagged (flag, x) = flag = Bit.One, int_of_bin0 (U8.coq_T_into_nat0_fast x)
+let u8 k = U8.Coq_interpret.Coq_bin.signed (signed_bin k)
 
 (* [2^n - 1] and [2^n] as [Nat.Fast] values, for numbers past OCaml's [int]. *)
 let rec ones n =
@@ -87,10 +81,10 @@ let bin0 k = if k = 0 then Coq_Nat0.Fast.Zero else Coq_Nat0.Fast.Positive (bin k
 
 (* A date as its year, month and day, the proof having been erased. *)
 let calendar x = int_of_bin (Date.year x), Date.month x, int_of_bin (Date.day x)
-let from_days n = calendar (Date.Coq_convert.Coq_from.days (bin0 n))
+let from_days n = calendar (Date.Coq_interpret.days (bin0 n))
 
 let from_ordinal y d =
-  match Date.Coq_convert.Coq_from.ordinal (bin y) (bin d) with
+  match Date.Coq_interpret.ordinal (bin y) (bin d) with
   | Some x -> Some (calendar x)
   | None -> None
 ;;
@@ -110,12 +104,12 @@ let days_between (y1, m1, d1) (y2, m2, d2) =
 
 let unix_day y m d =
   match date y m d with
-  | Some x -> Some (int_of_signed_bin (Date.Coq_convert.Coq_into.Coq_unix.day x))
+  | Some x -> Some (int_of_signed_bin (Date.Coq_represent.Coq_unix.day x))
   | None -> None
 ;;
 
 let from_unix_day u =
-  match Date.Coq_convert.Coq_from.Coq_unix.day (signed_bin u) with
+  match Date.Coq_interpret.Coq_unix.day (signed_bin u) with
   | Some x -> Some (calendar x)
   | None -> None
 ;;
@@ -124,7 +118,7 @@ let from_unix_day u =
 let iso_week_date y m d =
   match date y m d with
   | Some x ->
-    let w = IsoWeekDate.Coq_convert.Coq_from.date x in
+    let w = IsoWeekDate.coq_Date_into_iso_week_date x in
     Some
       ( int_of_bin (IsoWeekDate.year w)
       , int_of_bin (IsoWeekDate.week w)
@@ -138,7 +132,8 @@ let iso_week_date_round_trip y m d =
   | Some x ->
     Some
       (calendar
-         (IsoWeekDate.Coq_convert.Coq_into.date (IsoWeekDate.Coq_convert.Coq_from.date x)))
+         (IsoWeekDate.coq_IsoWeekDate_into_date
+            (IsoWeekDate.coq_Date_into_iso_week_date x)))
   | None -> None
 ;;
 
@@ -160,7 +155,7 @@ let char_of_byte (Byte.Coq_introduction (b7, b6, b5, b4, b3, b2, b1, b0)) =
 (* An OCaml string as the [Utf8.String] its bytes spell, and back. *)
 let utf8_string s =
   match
-    Utf8.String.Coq_convert.Coq_from.bytes
+    Utf8.String.coq_List_Byte_into_option_utf8_string
       (Stdlib.List.map byte_of_char (Stdlib.List.of_seq (String.to_seq s)))
   with
   | Some x -> x
@@ -170,7 +165,7 @@ let utf8_string s =
 let string_of_utf8_string s =
   String.of_seq
     (Stdlib.List.to_seq
-       (Stdlib.List.map char_of_byte (Utf8.String.Coq_convert.Coq_into.bytes s)))
+       (Stdlib.List.map char_of_byte (Utf8.String.coq_Utf8_String_into_list_byte s)))
 ;;
 
 (* [Principia] has a [List] module of its own, which [open Principia] puts in front of
@@ -193,8 +188,8 @@ let () =
          (Menge.Ordered.insert e o (nat0 1) (Menge.Ordered.empty e o)))
   in
   check
-    "Menge.Ordered.convert.into.list"
-    (ints (Menge.Ordered.Coq_convert.Coq_into.list e o s) = [ 1; 2; 3 ]);
+    "Menge.Ordered.represent.list"
+    (ints (Menge.Ordered.coq_Menge_Ordered_into_list e o s) = [ 1; 2; 3 ]);
   check "Menge.Ordered.test.member" (Menge.Ordered.Coq_test.member e o (nat0 2) s);
   check
     "Menge.Ordered.test.member, absent"
@@ -202,28 +197,32 @@ let () =
   let t = Menge.Ordered.remove e o (nat0 2) s in
   check
     "Menge.Ordered.remove"
-    (ints (Menge.Ordered.Coq_convert.Coq_into.list e o t) = [ 1; 3 ]);
+    (ints (Menge.Ordered.coq_Menge_Ordered_into_list e o t) = [ 1; 3 ]);
   check "Menge.Ordered.size" (int_of_bin0 (Menge.Ordered.size e o t) = 2);
   let u =
-    Menge.Ordered.Coq_convert.Coq_from.list e o [ nat0 3; nat0 1; nat0 3; nat0 2 ]
+    Menge.Ordered.coq_List_into_menge_ordered e o [ nat0 3; nat0 1; nat0 3; nat0 2 ]
   in
   check
-    "Menge.Ordered.convert.from.list"
-    (ints (Menge.Ordered.Coq_convert.Coq_into.list e o u) = [ 1; 2; 3 ]);
+    "Menge.Ordered.interpret.list"
+    (ints (Menge.Ordered.coq_Menge_Ordered_into_list e o u) = [ 1; 2; 3 ]);
   check "Menge.Ordered.fold" (int_of_nat0 (Menge.Ordered.fold e o Nat0.add (nat0 0) u) = 6);
-  let v = Menge.Ordered.Coq_convert.Coq_from.list e o [ nat0 3; nat0 4 ] in
+  let v = Menge.Ordered.coq_List_into_menge_ordered e o [ nat0 3; nat0 4 ] in
   check
     "Menge.Ordered.union"
-    (ints (Menge.Ordered.Coq_convert.Coq_into.list e o (Menge.Ordered.union e o u v))
+    (ints (Menge.Ordered.coq_Menge_Ordered_into_list e o (Menge.Ordered.union e o u v))
      = [ 1; 2; 3; 4 ]);
   check
     "Menge.Ordered.intersection"
     (ints
-       (Menge.Ordered.Coq_convert.Coq_into.list e o (Menge.Ordered.intersection e o u v))
+       (Menge.Ordered.coq_Menge_Ordered_into_list
+          e
+          o
+          (Menge.Ordered.intersection e o u v))
      = [ 3 ]);
   check
     "Menge.Ordered.difference"
-    (ints (Menge.Ordered.Coq_convert.Coq_into.list e o (Menge.Ordered.difference e o u v))
+    (ints
+       (Menge.Ordered.coq_Menge_Ordered_into_list e o (Menge.Ordered.difference e o u v))
      = [ 1; 2 ]);
   check "Menge.Ordered.test.included" (Menge.Ordered.Coq_test.included e o t u);
   check "Menge.Ordered.test.included, not" (not (Menge.Ordered.Coq_test.included e o v u));
@@ -245,9 +244,9 @@ let () =
   let pairs m =
     Stdlib.List.map
       (fun (k, v) -> int_of_nat0 k, v)
-      (Coq_Map.Avl.Coq_convert.Coq_into.list e o m)
+      (Coq_Map.Avl.coq_Map_Avl_into_list e o m)
   in
-  check "Map.Avl.convert.into.list" (pairs m = [ 1, true; 2, false; 3, true ]);
+  check "Map.Avl.represent.list" (pairs m = [ 1, true; 2, false; 3, true ]);
   check "Map.Avl.find" (Coq_Map.Avl.find e o (nat0 2) m = Some false);
   check "Map.Avl.find, absent" (Coq_Map.Avl.find e o (nat0 4) m = None);
   let g =
@@ -285,7 +284,7 @@ let () =
   let kept = Coq_Map.Avl.filter e o (fun _ b -> b) negated in
   check "Map.Avl.filter" (ints (Coq_Map.Avl.Coq_keys.list e o kept) = [ 2 ]);
   let counts =
-    Coq_Map.Avl.Coq_convert.Coq_from.list
+    Coq_Map.Avl.coq_List_into_map_avl
       e
       o
       [ nat0 1, nat0 3; nat0 2, nat0 5; nat0 3, nat0 7 ]
@@ -293,7 +292,7 @@ let () =
   let numbers m =
     Stdlib.List.map
       (fun (k, v) -> int_of_nat0 k, int_of_nat0 v)
-      (Coq_Map.Avl.Coq_convert.Coq_into.list e o m)
+      (Coq_Map.Avl.coq_Map_Avl_into_list e o m)
   in
   check
     "Map.Avl.Annotated.annotation"
@@ -354,10 +353,10 @@ let () =
              by_parity));
   let sum =
     U8.add
-      (U8.Coq_convert.Coq_from.Coq_nat0.fast (bin0 200))
-      (U8.Coq_convert.Coq_from.Coq_nat0.fast (bin0 100))
+      (U8.Coq_interpret.Coq_nat0.fast (bin0 200))
+      (U8.Coq_interpret.Coq_nat0.fast (bin0 100))
   in
-  check "U8.add" (int_of_bin0 (U8.Coq_convert.Coq_into.Coq_nat0.fast sum) = 44);
+  check "U8.add" (int_of_bin0 (U8.coq_T_into_nat0_fast sum) = 44);
   check
     "Nat0.divides, Nat0.test.even, Nat0.test.odd, Nat0.coprime"
     (Nat0.divides (nat0 3) (nat0 12)
@@ -383,7 +382,7 @@ let () =
        (Stdlib.List.init 11 Fun.id)
      = [ 0; 1; 1; 2; 3; 5; 8; 13; 21; 34; 55 ]);
   let integer k =
-    let x = Integer.Coq_convert.Coq_from.nat0 (nat0 (abs k)) in
+    let x = Integer.coq_Nat0_into_integer (nat0 (abs k)) in
     if k < 0 then Integer.negate x else x
   in
   check
@@ -423,19 +422,19 @@ let () =
      && not (Option.Coq_test.none (Some true)));
   check "list" (ints (List.concat [ nat0 1 ] [ nat0 2; nat0 3 ]) = [ 1; 2; 3 ]);
   check
-    "List.convert.from.option"
-    (ints (List.Coq_convert.Coq_from.option (Some (nat0 7))) = [ 7 ]
-     && List.Coq_convert.Coq_from.option None = []);
+    "List.interpret.option"
+    (ints (List.coq_Option_into_list (Some (nat0 7))) = [ 7 ]
+     && List.coq_Option_into_list None = []);
   check
     "List.bind"
     (ints (List.bind [ nat0 1; nat0 2 ] (fun n -> [ n; n ])) = [ 1; 1; 2; 2 ]);
   check
     "result"
-    (Result.Coq_convert.Coq_from.option true None = Error true
-     && Result.Coq_convert.Coq_from.option true (Some false) = Ok false);
+    (Result.Coq_interpret.option true None = Error true
+     && Result.Coq_interpret.option true (Some false) = Ok false);
   check
     "Stdlib.Result.is_ok"
-    (Stdlib.Result.is_ok (Result.Coq_convert.Coq_from.option 0 (Some true)));
+    (Stdlib.Result.is_ok (Result.Coq_interpret.option 0 (Some true)));
   check
     "Result.map, Result.map.error"
     (Result.map not (Ok true) = Ok false
@@ -445,8 +444,8 @@ let () =
     (Result.bind (Ok true) (fun b -> if b then Error "refused" else Ok b)
      = Error "refused");
   check
-    "Result.convert.into.option, Result.unwrap.or"
-    (Result.Coq_convert.Coq_into.option (Error 1 : (bool, int) result) = None
+    "Result.represent.option, Result.unwrap.or"
+    (Result.coq_Result_into_option (Error 1 : (bool, int) result) = None
      && Result.Coq_unwrap.coq_or false (Error 1) = false);
   check
     "Setoid.Decidable.equal_to Result.equal_to"
@@ -470,14 +469,14 @@ let () =
   check "Date.day.number 2000-01-01" (day_number 2000 Month.January 1 = 730119);
   check "Date.day.number 2024-02-29" (day_number 2024 Month.February 29 = 738944);
   check "Date.day.number 9999-12-31" (day_number 9999 Month.December 31 = 3652058);
-  check "Date.convert.from.days 0" (from_days 0 = (1, Month.January, 1));
-  check "Date.convert.from.days 36523" (from_days 36523 = (100, Month.December, 31));
-  check "Date.convert.from.days 146096" (from_days 146096 = (400, Month.December, 31));
-  check "Date.convert.from.days 738944" (from_days 738944 = (2024, Month.February, 29));
-  check "Date.convert.from.days 739940" (from_days 739940 = (2026, Month.November, 21));
-  check "Date.convert.from.days 3652058" (from_days 3652058 = (9999, Month.December, 31));
+  check "Date.interpret.days 0" (from_days 0 = (1, Month.January, 1));
+  check "Date.interpret.days 36523" (from_days 36523 = (100, Month.December, 31));
+  check "Date.interpret.days 146096" (from_days 146096 = (400, Month.December, 31));
+  check "Date.interpret.days 738944" (from_days 738944 = (2024, Month.February, 29));
+  check "Date.interpret.days 739940" (from_days 739940 = (2026, Month.November, 21));
+  check "Date.interpret.days 3652058" (from_days 3652058 = (9999, Month.December, 31));
   check
-    "Date.convert.from.ordinal"
+    "Date.interpret.ordinal"
     (from_ordinal 2024 60 = Some (2024, Month.February, 29)
      && from_ordinal 2024 366 = Some (2024, Month.December, 31)
      && from_ordinal 2023 366 = None);
@@ -511,20 +510,20 @@ let () =
     (moved (fun x -> Date.Coq_add.years x (bin0 1)) 2024 Month.February 29
      = Some (2025, Month.February, 28));
   check
-    "Date.convert.into.unix.day"
+    "Date.represent.unix.day"
     (unix_day 1970 Month.January 1 = Some 0
      && unix_day 2000 Month.January 1 = Some 10957
      && unix_day 1 Month.January 1 = Some (-719162));
   check
-    "Date.convert.from.unix.day"
+    "Date.interpret.unix.day"
     (from_unix_day 0 = Some (1970, Month.January, 1) && from_unix_day (-719163) = None);
   check
-    "IsoWeekDate.convert.from.date"
+    "IsoWeekDate.interpret.date"
     (iso_week_date 2024 Month.December 30 = Some (2025, 1, Weekday.Monday)
      && iso_week_date 2021 Month.January 3 = Some (2020, 53, Weekday.Sunday)
      && iso_week_date 2026 Month.November 21 = Some (2026, 47, Weekday.Saturday));
   check
-    "IsoWeekDate.convert.into.date"
+    "IsoWeekDate.represent.date"
     (iso_week_date_round_trip 2024 Month.December 30 = Some (2024, Month.December, 30)
      && iso_week_date_round_trip 2021 Month.January 3 = Some (2021, Month.January, 3));
   check
@@ -550,8 +549,7 @@ let () =
     (i8_flagged (I8.Coq_sub.Coq_avec.overflow (i8 0) (i8 (-128))) = (true, -128));
   check
     "I8.negate (-128)"
-    (int_of_signed_bin (I8.Coq_convert.Coq_into.Coq_bin.signed (I8.negate (i8 (-128))))
-     = -128);
+    (int_of_signed_bin (I8.coq_T_into_bin_signed (I8.negate (i8 (-128)))) = -128);
   check
     "U8.add.avec.carry 0 200 100"
     (u8_flagged (U8.Coq_add.Coq_avec.carry Bit.Zero (u8 200) (u8 100)) = (true, 44));
@@ -575,23 +573,21 @@ let () =
     (i8_flagged (I8.Coq_mul.Coq_avec.overflow (i8 (-16)) (i8 8)) = (false, -128));
   (let flag, sum =
      I64.Coq_add.Coq_avec.overflow
-       (I64.Coq_convert.Coq_from.Coq_bin.signed (Bin.Signed.Positive (ones 63)))
-       (I64.Coq_convert.Coq_from.Coq_bin.signed (Bin.Signed.Positive Coq_Nat.Fast.Unity))
+       (I64.Coq_interpret.Coq_bin.signed (Bin.Signed.Positive (ones 63)))
+       (I64.Coq_interpret.Coq_bin.signed (Bin.Signed.Positive Coq_Nat.Fast.Unity))
    in
    check
      "I64.add.avec.overflow 9223372036854775807 1"
-     (flag = Bit.One
-      && I64.Coq_convert.Coq_into.Coq_bin.signed sum = Bin.Signed.Negative (power2 63)));
+     (flag = Bit.One && I64.coq_T_into_bin_signed sum = Bin.Signed.Negative (power2 63)));
   let flag, sum =
     I64.Coq_add.Coq_avec.overflow
-      (I64.Coq_convert.Coq_from.Coq_bin.signed
+      (I64.Coq_interpret.Coq_bin.signed
          (Bin.Signed.Positive (Coq_Nat.Fast.AppendZero (ones 62))))
-      (I64.Coq_convert.Coq_from.Coq_bin.signed (Bin.Signed.Positive Coq_Nat.Fast.Unity))
+      (I64.Coq_interpret.Coq_bin.signed (Bin.Signed.Positive Coq_Nat.Fast.Unity))
   in
   check
     "I64.add.avec.overflow 9223372036854775806 1"
-    (flag = Bit.Zero
-     && I64.Coq_convert.Coq_into.Coq_bin.signed sum = Bin.Signed.Positive (ones 63))
+    (flag = Bit.Zero && I64.coq_T_into_bin_signed sum = Bin.Signed.Positive (ones 63))
 ;;
 
 let json_value =
@@ -608,34 +604,34 @@ let json_value =
 
 let () =
   check
-    "Tree.Binary.convert.into.list, a left spine of 100000 nodes"
+    "Tree.Binary.represent.list, a left spine of 100000 nodes"
     (let rec grow i t =
        if i = 0 then t else grow (i - 1) (Tree.Binary.Node (t, i, Tree.Binary.Leaf))
      in
-     Tree.Binary.Coq_convert.Coq_into.list (grow 100000 Tree.Binary.Leaf)
+     Tree.Binary.coq_Tree_Binary_into_list (grow 100000 Tree.Binary.Leaf)
      = Stdlib.List.init 100000 (fun i -> 100000 - i))
 ;;
 
 let () =
   check
-    "Json.convert.into.utf8.string"
-    (string_of_utf8_string (Json.Coq_convert.Coq_into.Coq_utf8.string json_value)
+    "Json.represent.utf8.string"
+    (string_of_utf8_string (Json.Coq_represent.Coq_utf8.string json_value)
      = {|{"a":[null,true,15e-1,"b"]}|});
   check
-    "Json.convert.into.utf8.string, escapes"
+    "Json.represent.utf8.string, escapes"
     (string_of_utf8_string
-       (Json.Coq_convert.Coq_into.Coq_utf8.string (Json.String (utf8_string "a\"b\\c\n")))
+       (Json.Coq_represent.Coq_utf8.string (Json.String (utf8_string "a\"b\\c\n")))
      = {|"a\"b\\c\n"|});
   check
-    "Json.convert.into.utf8.string, a character past ASCII"
+    "Json.represent.utf8.string, a character past ASCII"
     (string_of_utf8_string
-       (Json.Coq_convert.Coq_into.Coq_utf8.string (Json.String (utf8_string "\xc3\xa9")))
+       (Json.Coq_represent.Coq_utf8.string (Json.String (utf8_string "\xc3\xa9")))
      = "\"\xc3\xa9\"");
   check
-    "Json.convert.into.utf8.string, 100000 nested arrays"
+    "Json.represent.utf8.string, 100000 nested arrays"
     (let rec nest i v = if i = 0 then v else nest (i - 1) (Json.Array [ v ]) in
      string_of_utf8_string
-       (Json.Coq_convert.Coq_into.Coq_utf8.string (nest 99999 (Json.Array [])))
+       (Json.Coq_represent.Coq_utf8.string (nest 99999 (Json.Array [])))
      = String.make 100000 '[' ^ String.make 100000 ']');
   check
     "Setoid.Decidable.equal_to Json.equal_to"
@@ -661,8 +657,7 @@ let () =
    "b" the later stands, in [Json.member] and in the map of the members. *)
 let () =
   match
-    Json.Coq_convert.Coq_from.Coq_utf8.string
-      (utf8_string {|{"b":true,"a":null,"b":false}|})
+    Json.Coq_interpret.Coq_utf8.string (utf8_string {|{"b":true,"a":null,"b":false}|})
   with
   | Error _ -> check "Json.member, the text read" false
   | Ok j ->
@@ -673,22 +668,22 @@ let () =
      | None -> check "Json.object" false
      | Some l ->
        let m =
-         Coq_Map.Avl.Coq_convert.Coq_from.list
+         Coq_Map.Avl.coq_List_into_map_avl
            Utf8.String.coq_Utf8_String_comparable
            Utf8.String.coq_Utf8_String_ordered
            l
        in
        check
-         "Map.Avl.convert.from.list"
+         "Map.Avl.interpret.list"
          (Stdlib.List.map
             (fun (k, _) -> string_of_utf8_string k)
-            (Coq_Map.Avl.Coq_convert.Coq_into.list
+            (Coq_Map.Avl.coq_Map_Avl_into_list
                Utf8.String.coq_Utf8_String_comparable
                Utf8.String.coq_Utf8_String_ordered
                m)
           = [ "a"; "b" ]);
        check
-         "Map.Avl.convert.from.list, the later value"
+         "Map.Avl.interpret.list, the later value"
          (Coq_Map.Avl.find
             Utf8.String.coq_Utf8_String_comparable
             Utf8.String.coq_Utf8_String_ordered
@@ -715,8 +710,8 @@ let check_json_reader name read =
     (name ^ ", whitespace")
     (reads " {\t\"a\" :\n[ null , true , 15e-1 , \"b\" ]\r} " json_value);
   check
-    (name ^ " of Json.convert.into.utf8.string")
-    (match read (Json.Coq_convert.Coq_into.Coq_utf8.string json_value) with
+    (name ^ " of Json.represent.utf8.string")
+    (match read (Json.Coq_represent.Coq_utf8.string json_value) with
      | Ok w -> Setoid.Decidable.equal_to Json.equal_to w json_value
      | Error _ -> false);
   check
@@ -756,8 +751,4 @@ let check_json_reader name read =
      | _ -> false)
 ;;
 
-let () =
-  check_json_reader
-    "Json.convert.from.utf8.string"
-    Json.Coq_convert.Coq_from.Coq_utf8.string
-;;
+let () = check_json_reader "Json.interpret.utf8.string" Json.Coq_interpret.Coq_utf8.string

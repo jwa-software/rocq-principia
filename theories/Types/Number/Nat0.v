@@ -34,6 +34,7 @@ From Principia Require Import Types.Typeclass.Div.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Modulo.
 From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Not.
@@ -263,49 +264,80 @@ Instance Nat0_decrement
   {| Decrement.decrement := decrement |}.
 
 
-Module convert. (* Nat0.convert *)
-
-Module into. (* Nat0.convert.into *)
-
-(* The conversion down to [Nat], which has no zero: [None] at [0]. *)
-(* Nat0.convert.into.nat *)
-(* [\Nat0 -> Option \Nat] *)
-Definition nat := \fun (n : \Nat0) .
-  match n with
-  | 0   => None
-  | + p => Some p
-  end.
+Module represent. (* Nat0.represent *)
 
 (* [n] as a literal, in decimal. *)
-(* Nat0.convert.into.numeral *)
+(* Nat0.represent.numeral *)
 (* [\Nat0 -> Literal.Unsigned] *)
 Definition numeral := \fun (n : \Nat0) .
   match n with
   | 0   => Literal.Unsigned.DEC (Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End)
-  | + p => Nat.convert.into.numeral p
+  | + p => Nat.represent.numeral p
   end.
 
-End into. (* Nat0.convert.into *)
+End represent. (* Nat0.represent *)
 
-Module from. (* Nat0.convert.from *)
+Module interpret. (* Nat0.interpret *)
 
 (* The number a literal spells, in decimal or hexadecimal: what [Nat] reads,
  * and [0] where it reads none.
  *)
-(* Nat0.convert.from.numeral *)
+(* Nat0.interpret.numeral *)
 (* [Literal.Unsigned -> \Nat0] *)
 Definition numeral := \fun (u : Literal.Unsigned) .
-  match Nat.convert.from.numeral u with
+  match Nat.interpret.numeral u with
   | Some p => + p
   | None   => 0
   end.
 
-End from. (* Nat0.convert.from *)
+End interpret. (* Nat0.interpret *)
 
-End convert. (* Nat0.convert *)
+(* A [Nat] read as its [Positive]. *)
+#[export]
+Instance Nat_into_nat0
+  : \Nat \Into \Nat0 :=
+  {| Into.into := Positive |}.
+
+(* The conversion down to [Nat], which has no zero: [None] at [0]. *)
+#[export]
+Instance Nat0_into_option_nat
+  : \Nat0 \Into Option \Nat :=
+  {| Into.into :=
+      \fun (n : \Nat0) .
+        match n with
+        | 0   => None
+        | + p => Some p
+        end |}.
 
 
 Module Law1. (* Nat0.Law *)
+
+Module conversion. (* Nat0.Law.conversion *)
+
+Module from. (* Nat0.Law.conversion.from *)
+
+Module nat. (* Nat0.Law.conversion.from.nat *)
+
+(* Nat0.Law.conversion.from.nat.computation *)
+Theorem computation
+  : \forall (p : \Nat), p \into \Nat0 = + p.
+Proof.
+  intro p.
+  quod idem est.
+Qed.
+
+(* Nat0.Law.conversion.from.nat.power *)
+Theorem power
+  : \forall (m : \Nat) (k : \Nat), (m \into \Nat0) \pow (k \into \Nat0) = (m \pow k) \into \Nat0.
+Proof.
+  intros m k.
+  quod idem est.
+Qed.
+
+End nat. (* Nat0.Law.conversion.from.nat *)
+
+End from. (* Nat0.Law.conversion.from *)
+End conversion. (* Nat0.Law.conversion *)
 
 Module positive. (* Nat0.Law.positive *)
 
@@ -5795,7 +5827,7 @@ Module nat. (* Nat0.Law.narrowing.nat *)
 
 (* Nat0.Law.narrowing.nat.retraction *)
 Theorem retraction
-  : \forall (p : \Nat), convert.into.nat (+ p) = Some p.
+  : \forall (p : \Nat), ((+ p) \into Option \Nat) = Some p.
 Proof.
   intro p.
   quod idem est.
@@ -5803,13 +5835,13 @@ Qed.
 
 (* Nat0.Law.narrowing.nat.specification *)
 Theorem specification
-  : \forall (n : \Nat0) (p : \Nat), convert.into.nat n = Some p \Biconditional n = + p.
+  : \forall (n : \Nat0) (p : \Nat), (n \into Option \Nat) = Some p \Biconditional n = + p.
 Proof.
   intros n p.
   divide et impera.
   - intro e.
     match n with | Zero | Positive q end; try? [quod est absurdum].
-    unfold convert.into.nat in e.
+    leibniz (narrowing.nat.retraction q) in e.
     let proof f := Option.Law.some.injectivity e.
     leibniz f in |- *.
     quod idem est.
@@ -5820,7 +5852,7 @@ Qed.
 
 (* Nat0.Law.narrowing.nat.failure *)
 Theorem failure
-  : \forall (n : \Nat0), convert.into.nat n = None \Biconditional n = 0.
+  : \forall (n : \Nat0), (n \into Option \Nat) = None \Biconditional n = 0.
 Proof.
   intro n.
   divide et impera.
@@ -6084,6 +6116,15 @@ Proof.
     (multiplication.associativity
         &n ((+ two) \pow &a) ((+ two) \pow &b))
     in |- *.
+  quod idem est.
+Qed.
+
+(* Nat0.Law.shifting.left.product *)
+Theorem product
+  : \forall (n : \Nat0) (k : \Nat),
+      shift.left n (k \into \Nat0) = n \mul ((two \pow k) \into \Nat0).
+Proof.
+  intros n k.
   quod idem est.
 Qed.
 
@@ -7190,24 +7231,20 @@ Export (notations) Nat0.
 
 (* A number of the type is written in decimal or hexadecimal under its
  * scope, [3%n0] or [0x1F%n0], and a closed one prints in decimal. One of
- * 5000 or more stays the call [Nat0.convert.from.numeral] on its digits, not
+ * 5000 or more stays the call [Nat0.interpret.numeral] on its digits, not
  * 5000 constructors, until something computes it.
  *)
 #[global]
-Number Notation Nat0 Nat0.convert.from.numeral Nat0.convert.into.numeral (abstract after 5000)
+Number Notation Nat0 Nat0.interpret.numeral Nat0.represent.numeral (abstract after 5000)
   : principia_nat0_scope.
 
 #[global]
 Bind Scope principia_nat0_scope with Nat0.
 
-(* A [Nat] stands wherever a [Nat0] is expected, read as its
- * [Positive], and the conversion is printed where it happened.
- *)
-#[global]
-Coercion Nat0.Positive : Nat >-> Nat0.
 #[export]
-Add Printing Coercion Nat0.Positive.
-
+Existing Instance Nat0.Nat_into_nat0.
+#[export]
+Existing Instance Nat0.Nat0_into_option_nat.
 #[export]
 Existing Instance Nat0.Nat0_add.
 #[export]
@@ -7259,7 +7296,7 @@ Instance Nat0_add_cancellative
 
 #[export]
 Instance Nat0_mul_monoid
-  : Monoid (A := \Nat0) (\mul) Nat.One := {|
+  : Monoid (A := \Nat0) (\mul) 1%n0 := {|
     Monoid.semi_group := {|
       Semi.Group.associativity :=
         {| Associative.associativity := Nat0.Law.multiplication.associativity |} |}
@@ -7315,7 +7352,7 @@ Instance Nat0_min_idempotent
 #[export]
 Instance Nat0_semiring
   : Semi.Ring (\add) Nat0.Zero (\mul)
-      Nat.One :=
+      1%n0 :=
   {| Semi.Ring.abelian_monoid := Nat0_add_abelian_monoid
    ; Semi.Ring.monoid         := Nat0_mul_monoid
    ; Semi.Ring.distributivity :=
@@ -7326,14 +7363,14 @@ Instance Nat0_semiring
 #[export]
 Instance Nat0_conical_semiring
   : Semi.Ring.Conical (\add) Nat0.Zero (\mul)
-      Nat.One :=
+      1%n0 :=
   {| Semi.Ring.Conical.semi_ring   := Nat0_semiring
    ; Semi.Ring.Conical.conicality := Nat0.Law.addition.conicality |}.
 
 #[export]
 Instance Nat0_integral_semiring
   : Semi.Ring.Integral (\add) Nat0.Zero (\mul)
-      Nat.One :=
+      1%n0 :=
   {| Semi.Ring.Integral.semi_ring    := Nat0_semiring
    ; Semi.Ring.Integral.integrality := Nat0.Law.multiplication.integrality |}.
 

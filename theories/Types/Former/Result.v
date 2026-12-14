@@ -11,6 +11,7 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Monad.
 
 #[local]
@@ -123,25 +124,10 @@ Definition error := \fun {E : \Universe} {A : \Universe} (r : Result E A) .
 
 End test. (* Result.test *)
 
-Module convert. (* Result.convert *)
-
-Module into. (* Result.convert.into *)
-
-(* The value held, or [None] for an error, which is dropped. *)
-(* Result.convert.into.option *)
-(* [\forall {E : \Universe} {A : \Universe}, Result E A -> Option A] *)
-Definition option := \fun {E : \Universe} {A : \Universe} (r : Result E A) .
-  match r with
-  | Ok a    => Some a
-  | Error _ => None
-  end.
-
-End into. (* Result.convert.into *)
-
-Module from. (* Result.convert.from *)
+Module interpret. (* Result.interpret *)
 
 (* The value held, or the error [e] when there is none. *)
-(* Result.convert.from.option *)
+(* Result.interpret.option *)
 (* [\forall {E : \Universe} {A : \Universe}, E -> Option A -> Result E A] *)
 Definition option := \fun {E : \Universe} {A : \Universe} (e : E) (o : Option A) .
   match o with
@@ -149,9 +135,19 @@ Definition option := \fun {E : \Universe} {A : \Universe} (e : E) (o : Option A)
   | None   => Error e
   end.
 
-End from. (* Result.convert.from *)
+End interpret. (* Result.interpret *)
 
-End convert. (* Result.convert *)
+(* The value held, or [None] for an error, which is dropped. *)
+#[export]
+Instance Result_into_option
+  : \forall {E : \Universe} {A : \Universe}, Result E A \Into Option A :=
+  \fun (E : \Universe) (A : \Universe) .
+    ({| Into.into :=
+        \fun (r : Result E A) .
+          match r with
+          | Ok a    => Some a
+          | Error _ => None
+          end |}).
 
 (* Both hold values that the first of [tester] passes, or both hold errors
  * that the second passes.
@@ -454,32 +450,37 @@ End error. (* Result.Law.classification.error *)
 
 End classification. (* Result.Law.classification *)
 
-Module conversion. (* Result.Law.conversion *)
+Module interpretation. (* Result.Law.interpretation *)
 
-Module option. (* Result.Law.conversion.option *)
+Module option. (* Result.Law.interpretation.option *)
 
-(* Result.Law.conversion.option.retraction *)
+(* Result.Law.interpretation.option.retraction *)
 Theorem retraction
   : \forall {E : \Universe} {A : \Universe} (e : E) (o : Option A),
-      convert.into.option
-        (convert.from.option e o)
-      = o.
+      ((interpret.option e o) \into Option A) = o.
 Proof.
   intros A E e o.
   match &o with | | a end; quod idem est.
 Qed.
 
+End option. (* Result.Law.interpretation.option *)
+
+End interpretation. (* Result.Law.interpretation *)
+
+Module conversion. (* Result.Law.conversion *)
+
+Module option. (* Result.Law.conversion.option *)
+
 (* Result.Law.conversion.option.specification *)
 Theorem specification
   : \forall {E : \Universe} {A : \Universe} (r : Result E A) (a : A),
-      convert.into.option r = Some a \Biconditional r = Ok a.
+      (r \into Option A) = Some a \Biconditional r = Ok a.
 Proof.
   intros A E r a.
   divide et impera.
   - intro h.
     match &r with | b | e end.
-    + simpl &h.
-      leibniz (Option.Law.some.injectivity &h) in |- *.
+    + leibniz (Option.Law.some.injectivity &h) in |- *.
       quod idem est.
     + ex &h quodlibet.
   - intro h.
@@ -548,6 +549,8 @@ End Result. (* Result *)
 #[export]
 Abbreviation Result := Result.T.
 
+#[export]
+Existing Instance Result.Result_into_option.
 #[export]
 Existing Instance Result.Result_comparable.
 #[export]

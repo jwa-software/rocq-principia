@@ -14,6 +14,7 @@ From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Implies.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
 From Principia Require Import Types.Typeclass.Nimplies.
@@ -104,58 +105,54 @@ Definition remove
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (s : T A) .
   filter (\fun (b : A) . a =/= b) s.
 
-Module convert. (* Menge.convert *)
-
-Module into. (* Menge.convert.into *)
-
 (* The elements of [s], as a list. *)
-(* Menge.convert.into.list *)
-(* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> Menge A -> \List[A]] *)
-Definition list
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) .
-  match s with
-  | Menge.introduction l _ => l
-  end.
+#[export]
+Instance Menge_into_list
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, T A \Into \List[A] :=
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
+    ({| Into.into :=
+        \fun (s : T A) .
+          match s with
+          | Menge.introduction l _ => l
+          end |}).
 
 (* [true] for the set of the one value of [Unit], [false] for the empty set. *)
-(* Menge.convert.into.bool *)
-(* [Menge \Unit -> \Bool] *)
-Definition bool := \fun (s : T \Unit) .
-  match s with
-  | Menge.introduction List.Nil _        => false
-  | Menge.introduction (List.Cons _ _) _ => true
-  end.
-
-End into. (* Menge.convert.into *)
-
-Module from. (* Menge.convert.from *)
+#[export]
+Instance Menge_into_bool
+  : T \Unit \Into \Bool :=
+  {| Into.into :=
+      \fun (s : T \Unit) .
+        match s with
+        | Menge.introduction List.Nil _        => false
+        | Menge.introduction (List.Cons _ _) _ => true
+        end |}.
 
 (* The set of the elements of [l], which may hold related elements. *)
-(* Menge.convert.from.list *)
-(* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> \List[A] -> Menge A] *)
-Definition list
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (l : \List[A]) .
-  List.fold.left (\fun (s : T A) (a : A) . insert a s) \empty l.
+#[export]
+Instance List_into_menge
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, \List[A] \Into T A :=
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
+    ({| Into.into :=
+        \fun (l : \List[A]) .
+          List.fold.left (\fun (s : T A) (a : A) . insert a s) \empty l |}).
 
 (* The set of the one value of [Unit] for [true], the empty set for [false]. *)
-(* Menge.convert.from.bool *)
-(* [\Bool -> Menge \Unit] *)
-Definition bool := \fun (b : \Bool) .
-  match b return T \Unit with
-  | true  => insert Unit.introduction \empty
-  | false => \empty
-  end.
-
-End from. (* Menge.convert.from *)
-
-End convert. (* Menge.convert *)
+#[export]
+Instance Bool_into_menge
+  : \Bool \Into T \Unit :=
+  {| Into.into :=
+      \fun (b : \Bool) .
+        match b return T \Unit with
+        | true  => insert Unit.introduction \empty
+        | false => \empty
+        end |}.
 
 (* The set of the elements written, in any order and with repeats: [{ 3, 1, 3 }] is
  * [{ 3, 1 }].
  *)
 #[global]
 Notation "{ x , .. , y }" :=
-  (Menge.convert.from.list (List.Cons x .. (List.Cons y List.Nil) ..))
+  ((List.Cons x .. (List.Cons y List.Nil) ..) \into T _)
   : principia_menge_scope.
 
 (* The number of elements. *)
@@ -163,7 +160,7 @@ Notation "{ x , .. , y }" :=
 (* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> Menge A -> \Nat0.Fast] *)
 Definition size
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) .
-  \cardinality (convert.into.list s).
+  \cardinality (s \into \List[A]).
 
 #[export]
 Instance Menge_sized
@@ -179,7 +176,7 @@ Instance Menge_sized
 Definition fold
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} {B : \Universe}
       (f : B -> A -> B) (z : B) (s : T A) .
-  List.fold.left f z (convert.into.list s).
+  List.fold.left f z (s \into \List[A]).
 
 Module test. (* Menge.test *)
 
@@ -188,7 +185,7 @@ Module test. (* Menge.test *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> A -> Menge A -> \Bool] *)
 Definition member
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (s : T A) .
-  List.test.any (\fun (b : A) . a == b) (convert.into.list s).
+  List.test.any (\fun (b : A) . a == b) (s \into \List[A]).
 
 (* Whether every element of [s] is in [t]. *)
 (* Menge.test.included *)
@@ -197,7 +194,7 @@ Definition member
  *)
 Definition included
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A) .
-  List.test.all (\fun (a : A) . test.member a t) (convert.into.list s).
+  List.test.all (\fun (a : A) . test.member a t) (s \into \List[A]).
 
 End test. (* Menge.test *)
 
@@ -300,7 +297,7 @@ Instance Menge_iterable
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, Iterable (T A) A :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Iterable.State := \List[A]
-      ; Iterable.seed := \fun (s : T A) . convert.into.list s
+      ; Iterable.seed := \fun (s : T A) . s \into \List[A]
       ; Iterable.iterator :=
           {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
@@ -320,7 +317,7 @@ Qed.
 Module conversion. (* Menge.Law.empty.conversion *)
 
 (* Menge.Law.empty.conversion.bool *)
-Theorem bool : convert.into.bool (empty : T \Unit) = false.
+Theorem bool : (empty : T \Unit) \into \Bool = false.
 Proof.
   quod idem est.
 Qed.
@@ -349,7 +346,7 @@ Theorem respect
       R a b -> test.member a s = test.member b s.
 Proof.
   intros A R D a b s r.
-  ipso (List.Law.distinct.membership.respect &a &b (convert.into.list &s) &r).
+  ipso (List.Law.distinct.membership.respect &a &b (&s \into \List[A]) &r).
 Qed.
 
 End membership. (* Menge.Law.membership *)
@@ -512,7 +509,7 @@ Theorem membership
       \Biconditional test.member b s = true \Disjunction test.member b t = true.
 Proof.
   intros A R D b s t.
-  ipso (insertion.iteration.membership &b &s (convert.into.list &t)).
+  ipso (insertion.iteration.membership &b &s (&t \into \List[A])).
 Qed.
 
 (* Menge.Law.union.supremum *)
@@ -729,7 +726,7 @@ Theorem reflection
       test.included s t = true \Biconditional Included s t.
 Proof.
   intros A R D s t.
-  ipso (inclusion.listing (convert.into.list &s) &t).
+  ipso (inclusion.listing (&s \into \List[A]) &t).
 Qed.
 
 (* Menge.Law.inclusion.reflexivity *)
@@ -852,10 +849,10 @@ Module iteration. (* Menge.Law.iteration *)
 (* Menge.Law.iteration.specification *)
 Theorem specification
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A),
-      List.convert.from.iterator (Iterable.seed s) = convert.into.list s.
+      List.collect (Iterable.seed s) = s \into \List[A].
 Proof.
   intros A R D s.
-  ipso (List.Law.conversion.iterator.identity (convert.into.list &s)).
+  ipso (List.Law.collection.identity (&s \into \List[A])).
 Qed.
 
 End iteration. (* Menge.Law.iteration *)
@@ -868,7 +865,7 @@ Module bool. (* Menge.Law.conversion.bool *)
 (* Menge.Law.conversion.bool.exhaustion *)
 #[local]
 Lemma exhaustion
-  : \forall (s : T \Unit), s = \empty \Disjunction s = convert.from.bool true.
+  : \forall (s : T \Unit), s = \empty \Disjunction s = true \into T \Unit.
 Proof.
   intro s.
   lemma same
@@ -891,14 +888,14 @@ Proof.
 Qed.
 
 (* Menge.Law.conversion.bool.retraction *)
-Theorem retraction : \forall (b : \Bool), convert.into.bool (convert.from.bool b) = b.
+Theorem retraction : \forall (b : \Bool), b \into T \Unit \into \Bool = b.
 Proof.
   intro b.
   match &b with | true | false end; quod idem est.
 Qed.
 
 (* Menge.Law.conversion.bool.section *)
-Theorem section : \forall (s : T \Unit), convert.from.bool (convert.into.bool s) = s.
+Theorem section : \forall (s : T \Unit), s \into \Bool \into T \Unit = s.
 Proof.
   intro s.
   match (exhaustion &s) with | e | e end; leibniz &e in |- *; quod idem est.
@@ -907,7 +904,7 @@ Qed.
 (* Menge.Law.conversion.bool.union *)
 Theorem union
   : \forall (s : T \Unit) (t : T \Unit),
-      convert.into.bool (Menge.union s t) = (convert.into.bool s) \or (convert.into.bool t).
+      (Menge.union s t) \into \Bool = (s \into \Bool) \or (t \into \Bool).
 Proof.
   intros s t.
   match (exhaustion &s) with | e | e end; match (exhaustion &t) with | f | f end;
@@ -917,7 +914,7 @@ Qed.
 (* Menge.Law.conversion.bool.intersection *)
 Theorem intersection
   : \forall (s : T \Unit) (t : T \Unit),
-      convert.into.bool (Menge.intersection s t) = (convert.into.bool s) \and (convert.into.bool t).
+      (Menge.intersection s t) \into \Bool = (s \into \Bool) \and (t \into \Bool).
 Proof.
   intros s t.
   match (exhaustion &s) with | e | e end; match (exhaustion &t) with | f | f end;
@@ -927,8 +924,7 @@ Qed.
 (* Menge.Law.conversion.bool.difference *)
 Theorem difference
   : \forall (s : T \Unit) (t : T \Unit),
-      convert.into.bool (Menge.difference s t)
-        = (convert.into.bool s) \nimplies (convert.into.bool t).
+      (Menge.difference s t) \into \Bool = (s \into \Bool) \nimplies (t \into \Bool).
 Proof.
   intros s t.
   match (exhaustion &s) with | e | e end; match (exhaustion &t) with | f | f end;
@@ -938,11 +934,11 @@ Qed.
 (* Menge.Law.conversion.bool.inclusion *)
 Theorem inclusion
   : \forall (s : T \Unit) (t : T \Unit),
-      Included s t \Biconditional ((convert.into.bool s) \implies (convert.into.bool t)) = true.
+      Included s t \Biconditional ((s \into \Bool) \implies (t \into \Bool)) = true.
 Proof.
   intros s t.
   lemma computation
-    : test.included &s &t = (convert.into.bool &s) \implies (convert.into.bool &t).
+    : test.included &s &t = (&s \into \Bool) \implies (&t \into \Bool).
   {
     match (exhaustion &s) with | e | e end; match (exhaustion &t) with | f | f end;
       leibniz &e in |- *; leibniz &f in |- *; quod idem est.
@@ -966,6 +962,18 @@ Export (notations) Menge.
 
 #[export]
 Existing Instance Menge.Menge_iterable.
+
+#[export]
+Existing Instance Menge.Menge_into_list.
+
+#[export]
+Existing Instance Menge.Menge_into_bool.
+
+#[export]
+Existing Instance Menge.List_into_menge.
+
+#[export]
+Existing Instance Menge.Bool_into_menge.
 
 #[export]
 Existing Instance Menge.Menge_sized.

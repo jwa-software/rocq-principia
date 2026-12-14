@@ -22,6 +22,7 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
 From Principia Require Import Types.Typeclass.Mul.
@@ -120,8 +121,8 @@ Definition next :=
   | ((a \product Nat0.Fast.Zero) \product _) => None
   | ((a \product (Nat0.Fast.Positive k)) \product d) =>
       Some (a \product
-        (((advance step (Nat0.Fast.Positive d) a) \product
-          (Nat0.Fast.sub.saturating (Nat0.Fast.Positive k) (Nat0.Fast.Positive d))) \product
+        (((advance step (d \into \Nat0.Fast) a) \product
+          (Nat0.Fast.sub.saturating (k \into \Nat0.Fast) (d \into \Nat0.Fast))) \product
         d))
   end.
 
@@ -156,19 +157,18 @@ Proof.
       simpl.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       match (Ordered.trichotomy
-              (Nat0.Positive (Nat.Fast.convert.into.nat &d))
-              (Nat0.Positive (Nat.Fast.convert.into.nat &q)))
+              (&d \into \Nat0.Fast \into \Nat0)
+              (&q \into \Nat0.Fast \into \Nat0))
         with | below | rest end.
       + let proof whole
           :=
             Nat0.Law.subtraction.saturating.specification
               (Closure.Reflexive.Law.inclusion _ _ &below).
         unfold Nat0.LessThan in |- *.
-        exists (Nat.Fast.convert.into.nat &d).
+        exists (&d \into \Nat).
         ipso (trans (Nat0.Law.addition.commutativity _ _), &whole).
       + lemma short
-          : (Nat0.Positive (Nat.Fast.convert.into.nat &q)
-            <= Nat0.Positive (Nat.Fast.convert.into.nat &d))%n0.
+          : ((&q \into \Nat0.Fast \into \Nat0) <= (&d \into \Nat0.Fast \into \Nat0))%n0.
         {
           match &rest with | equal | above end.
           - leibniz &equal in |- *.
@@ -177,7 +177,7 @@ Proof.
         }
         leibniz (Nat0.Law.subtraction.saturating.truncation &short) in |- *.
         unfold Nat0.LessThan in |- *.
-        exists (Nat.Fast.convert.into.nat &q).
+        exists (&q \into \Nat).
         quod idem est.
   }
   lemma reach
@@ -230,24 +230,16 @@ Definition iterator := \fun {A : \Universe} (step : A -> A) .
   ({| Iterator.next := next step ; Iterator.wf := wf step |}
     : Iterator (A \Product \Nat0.Fast \Product \Nat.Fast) A).
 
-Module convert. (* Range.convert *)
-
-Module into. (* Range.convert.into *)
-
 (* The elements in the order the walk gives them. *)
-(* Range.convert.into.list *)
-(* [\forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
- *    Range step steps -> \List[A]]
- *)
-Definition list :=
-  \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
-    (r : Range step steps) .
-    List.convert.from.iterator (I := iterator step)
-      (((inferior r) \product (steps (inferior r) (superior r))) \product (stride r)).
-
-End into. (* Range.convert.into *)
-
-End convert. (* Range.convert *)
+#[export]
+Instance Range_into_list
+  : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
+      Range step steps \Into \List[A] :=
+  \fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> \Nat0.Fast) .
+    ({| Into.into :=
+        \fun (r : Range step steps) .
+          List.collect (I := iterator step)
+            (((inferior r) \product (steps (inferior r) (superior r))) \product (stride r)) |}).
 
 (* [x] is an element: [inferior] advanced by a multiple of [stride] below
  * [steps inferior superior].
@@ -260,8 +252,8 @@ Definition Contains :=
   \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
     (x : A) (r : Range step steps) .
     \forsome (j : \Nat0.Fast),
-      (j \mul Nat0.Fast.Positive (stride r) < steps (inferior r) (superior r))%nat0_fast
-      \Conjunction x = advance step (j \mul Nat0.Fast.Positive (stride r)) (inferior r).
+      (j \mul (stride r \into \Nat0.Fast) < steps (inferior r) (superior r))%nat0_fast
+      \Conjunction x = advance step (j \mul (stride r \into \Nat0.Fast)) (inferior r).
 
 Module test. (* Range.test *)
 
@@ -273,8 +265,7 @@ Module test. (* Range.test *)
 Definition member :=
   \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
     (x : A) (r : Range step steps) .
-    List.fold.right (\fun (y : A) (b : \Bool) . (x == y) \or b) false
-      (convert.into.list r).
+    List.fold.right (\fun (y : A) (b : \Bool) . (x == y) \or b) false (r \into \List[A]).
 
 End test. (* Range.test *)
 
@@ -292,20 +283,18 @@ Instance Range_iterable
 
 Module Law. (* Range.Law *)
 
-Module conversion. (* Range.Law.conversion *)
-
-Module iterator. (* Range.Law.conversion.iterator *)
+Module collection. (* Range.Law.collection *)
 
 (* From the state [(c \product k) \product d] the walk gives [c] advanced by the multiples of
  * [d] below [k]. Each element spends [d] of the [k] steps, so the proof recurses on [k].
  *)
-(* Range.Law.conversion.iterator.membership *)
+(* Range.Law.collection.membership *)
 Theorem membership
   : \forall {A : \Universe} (step : A -> A) (x : A) (k : \Nat0.Fast) (c : A) (d : \Nat.Fast),
-      List.Contains x (List.convert.from.iterator (I := iterator step) ((c \product k) \product d))
+      List.Contains x (List.collect (I := iterator step) ((c \product k) \product d))
       \Biconditional \forsome (j : \Nat0.Fast),
-            (j \mul Nat0.Fast.Positive d < k)%nat0_fast
-            \Conjunction x = advance step (j \mul Nat0.Fast.Positive d) c.
+            (j \mul (d \into \Nat0.Fast) < k)%nat0_fast
+            \Conjunction x = advance step (j \mul (d \into \Nat0.Fast)) c.
 Proof.
   intros A step x bound.
   lemma composition
@@ -328,7 +317,7 @@ Proof.
       : \forall (k : \Nat0.Fast) (a : &A),
           advance &step k a
           = Power.nat0 (\fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (\fun (y : &A) . y)
-              (Nat0.Fast.convert.into.nat0 k) &step a.
+              (k \into \Nat0) &step a.
     {
       intros k a.
       unfold advance in |- *.
@@ -349,7 +338,7 @@ Proof.
       (@Power.Law.nat0.exponent.addition (&A -> &A)
         (\fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (\fun (y : &A) . y)
         &composition &step
-        (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n)).
+        (&m \into \Nat0) (&n \into \Nat0)).
     ipso facto.
   }
   lemma nothing : \forall (a : \Nat0), \neg (a < 0)%n0.
@@ -360,19 +349,19 @@ Proof.
     match &h with | t e end.
     match &a with | | q end; ex &e quodlibet.
   }
-  lemma positivity : \forall (p : \Nat.Fast), (0 < Nat0.Fast.Positive p)%nat0_fast.
+  lemma positivity : \forall (p : \Nat.Fast), (0 < (p \into \Nat0.Fast))%nat0_fast.
   {
     intro p.
     unfold Nat0.Fast.LessThan in |- *.
     exists &p.
     quod idem est.
   }
-  lemma unity : \forall (t : \Nat), (Nat0.Positive Nat.One <= Nat0.Positive t)%n0.
+  lemma unity : \forall (t : \Nat), (1 <= (t \into \Nat0))%n0.
   {
     intro t.
     match &t with | One | Successor u end.
     - ipso ((refl _) \disj _).
-    - lemma below : (Nat0.Positive Nat.One < Nat0.Positive (Nat.Successor u))%n0.
+    - lemma below : (1 < ((Nat.Successor u) \into \Nat0))%n0.
       {
         unfold Nat0.LessThan in |- *.
         exists &u.
@@ -382,25 +371,24 @@ Proof.
   }
   lemma decrease
     : \forall (p : \Nat.Fast) (d : \Nat.Fast),
-        (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) (Nat0.Fast.Positive d)
-          < Nat0.Fast.Positive p)%nat0_fast.
+        (Nat0.Fast.sub.saturating (p \into \Nat0.Fast) (d \into \Nat0.Fast)
+          < (p \into \Nat0.Fast))%nat0_fast.
   {
     intros p d.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     match (Ordered.trichotomy
-            (Nat0.Positive (Nat.Fast.convert.into.nat &d))
-            (Nat0.Positive (Nat.Fast.convert.into.nat &p)))
+            (&d \into \Nat0.Fast \into \Nat0)
+            (&p \into \Nat0.Fast \into \Nat0))
       with | below | rest end.
     - let proof whole
         :=
           Nat0.Law.subtraction.saturating.specification
             (Closure.Reflexive.Law.inclusion _ _ &below).
       unfold Nat0.LessThan in |- *.
-      exists (Nat.Fast.convert.into.nat &d).
+      exists (&d \into \Nat).
       ipso (trans (Nat0.Law.addition.commutativity _ _), &whole).
     - lemma short
-        : (Nat0.Positive (Nat.Fast.convert.into.nat &p)
-          <= Nat0.Positive (Nat.Fast.convert.into.nat &d))%n0.
+        : ((&p \into \Nat0.Fast \into \Nat0) <= (&d \into \Nat0.Fast \into \Nat0))%n0.
       {
         match &rest with | equal | above end.
         - leibniz &equal in |- *.
@@ -409,37 +397,37 @@ Proof.
       }
       leibniz (Nat0.Law.subtraction.saturating.truncation &short) in |- *.
       unfold Nat0.LessThan in |- *.
-      exists (Nat.Fast.convert.into.nat &p).
+      exists (&p \into \Nat).
       quod idem est.
   }
   lemma succession
     : \forall (j : \Nat0.Fast) (d : \Nat.Fast),
-        ((j \add 1) \mul Nat0.Fast.Positive d
-          = j \mul Nat0.Fast.Positive d \add Nat0.Fast.Positive d)%nat0_fast.
+        ((j \add 1) \mul (d \into \Nat0.Fast)
+          = j \mul (d \into \Nat0.Fast) \add (d \into \Nat0.Fast))%nat0_fast.
   {
     intros j d.
     mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
     leibniz
       -> (Nat0.Law.multiplication.right.distributivity.over.addition
-        (Nat0.Positive (Nat.Fast.convert.into.nat &d)) (Nat0.Fast.convert.into.nat0 &j)
-        (Nat0.Positive Nat.One)),
-      -> (Nat0.Law.multiplication.left.identity (Nat0.Positive (Nat.Fast.convert.into.nat &d)))
+        (&d \into \Nat0.Fast \into \Nat0) (&j \into \Nat0)
+        1%n0),
+      -> (Nat0.Law.multiplication.left.identity (&d \into \Nat0.Fast \into \Nat0))
       in |- *.
     quod idem est.
   }
   lemma shift
     : \forall (a : \Nat0.Fast) (p : \Nat.Fast) (d : \Nat.Fast),
-        (a \add Nat0.Fast.Positive d < Nat0.Fast.Positive p)%nat0_fast
+        (a \add (d \into \Nat0.Fast) < (p \into \Nat0.Fast))%nat0_fast
         \Biconditional
-          (a < Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) (Nat0.Fast.Positive d))%nat0_fast.
+          (a < Nat0.Fast.sub.saturating (p \into \Nat0.Fast) (d \into \Nat0.Fast))%nat0_fast.
   {
     intros a p d.
     divide et impera.
     - intro h.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
       let proof under
-        := Nat0.Law.addition.right.order.extensivity (Nat0.Fast.convert.into.nat0 &a)
-          (Nat0.Positive (Nat.Fast.convert.into.nat &d)).
+        := Nat0.Law.addition.right.order.extensivity (&a \into \Nat0)
+          (&d \into \Nat0.Fast \into \Nat0).
       let proof inside := Closure.Reflexive.Law.left.absorption &under &h.
       let proof whole
         :=
@@ -447,15 +435,15 @@ Proof.
             (Closure.Reflexive.Law.inclusion _ _ &inside).
       leibniz?
         &whole,
-        (Nat0.Law.addition.commutativity (Nat0.Fast.convert.into.nat0 &a)
-          (Nat0.Positive (Nat.Fast.convert.into.nat &d)))
+        (Nat0.Law.addition.commutativity (&a \into \Nat0)
+          (&d \into \Nat0.Fast \into \Nat0))
         in &h.
       ipso (Nat0.Law.addition.order.strict.cancellation _ _ _ &h).
     - intro h.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
       match (Ordered.trichotomy
-              (Nat0.Positive (Nat.Fast.convert.into.nat &d))
-              (Nat0.Positive (Nat.Fast.convert.into.nat &p)))
+              (&d \into \Nat0.Fast \into \Nat0)
+              (&p \into \Nat0.Fast \into \Nat0))
         with | below | rest end.
       + let proof whole
           :=
@@ -463,16 +451,15 @@ Proof.
               (Closure.Reflexive.Law.inclusion _ _ &below).
         let proof raised
           := Nat0.Law.addition.order.strict.monotonicity
-            (Nat0.Positive (Nat.Fast.convert.into.nat &d)) _ _ &h.
+            (&d \into \Nat0.Fast \into \Nat0) _ _ &h.
         leibniz
           -> &whole,
           -> (Nat0.Law.addition.commutativity
-            (Nat0.Positive (Nat.Fast.convert.into.nat &d)) (Nat0.Fast.convert.into.nat0 &a))
+            (&d \into \Nat0.Fast \into \Nat0) (&a \into \Nat0))
           in &raised.
         ipso &raised.
       + lemma short
-          : (Nat0.Positive (Nat.Fast.convert.into.nat &p)
-            <= Nat0.Positive (Nat.Fast.convert.into.nat &d))%n0.
+          : ((&p \into \Nat0.Fast \into \Nat0) <= (&d \into \Nat0.Fast \into \Nat0))%n0.
         {
           match &rest with | equal | above end.
           - leibniz &equal in |- *.
@@ -484,12 +471,12 @@ Proof.
   }
   lemma predecessor
     : \forall (q : \Nat.Fast),
-        (Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1 \add 1 = Nat0.Fast.Positive q)%nat0_fast.
+        (Nat0.Fast.sub.saturating ((q \into \Nat0.Fast)) 1 \add 1 = (q \into \Nat0.Fast))%nat0_fast.
   {
     intro q.
     mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
     let proof whole
-      := Nat0.Law.subtraction.saturating.specification (&unity (Nat.Fast.convert.into.nat &q)).
+      := Nat0.Law.subtraction.saturating.specification (&unity (&q \into \Nat)).
     ipso (trans (Nat0.Law.addition.commutativity _ _), &whole).
   }
   lemma descent
@@ -497,15 +484,15 @@ Proof.
         (\fun (k : \Nat0.Fast) .
           \forall (c : &A) (d : \Nat.Fast),
             List.Contains &x
-              (List.convert.from.iterator (I := iterator &step) ((c \product k) \product d))
+              (List.collect (I := iterator &step) ((c \product k) \product d))
             \Biconditional \forsome (j : \Nat0.Fast),
-                  (j \mul Nat0.Fast.Positive d < k)%nat0_fast
-                  \Conjunction &x = advance &step (j \mul Nat0.Fast.Positive d) c).
+                  (j \mul (d \into \Nat0.Fast) < k)%nat0_fast
+                  \Conjunction &x = advance &step (j \mul (d \into \Nat0.Fast)) c).
   {
     intros k recurse c d.
     match &k with | | p end.
     - leibniz
-        (List.Law.conversion.iterator.exhaustion (I := iterator &step)
+        (List.Law.collection.exhaustion (I := iterator &step)
           ((&c \product Nat0.Fast.Zero) \product &d)
           (Identity.reflexivity _))
         in |- *.
@@ -517,15 +504,15 @@ Proof.
         mutatis mutandis (\Nat0.Fast -> \Nat0) in &below.
         ex (&nothing _ &below) quodlibet.
     - leibniz
-        (List.Law.conversion.iterator.recurrence (I := iterator &step)
+        (List.Law.collection.recurrence (I := iterator &step)
           ((&c \product (Nat0.Fast.Positive &p)) \product &d) &c
-          (((advance &step (Nat0.Fast.Positive &d) &c) \product
-            (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) (Nat0.Fast.Positive &d))) \product &d)
+          (((advance &step (&d \into \Nat0.Fast) &c) \product
+            (Nat0.Fast.sub.saturating (&p \into \Nat0.Fast) (&d \into \Nat0.Fast))) \product &d)
           (Identity.reflexivity _))
         in |- *.
       let proof ih
-        := &recurse (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) (Nat0.Fast.Positive &d))
-          (&decrease &p &d) (advance &step (Nat0.Fast.Positive &d) &c) &d.
+        := &recurse (Nat0.Fast.sub.saturating (&p \into \Nat0.Fast) (&d \into \Nat0.Fast))
+          (&decrease &p &d) (advance &step (&d \into \Nat0.Fast) &c) &d.
       unfold List.Contains in |- *.
       divide et impera.
       + intro h.
@@ -539,11 +526,11 @@ Proof.
           divide et impera.
           --
             leibniz (&succession &j &d) in |- *.
-            ipso (modus aequans (&shift (&j \mul Nat0.Fast.Positive &d) &p &d), &below).
+            ipso (modus aequans (&shift (&j \mul (&d \into \Nat0.Fast)) &p &d), &below).
           --
             leibniz?
               (&succession &j &d),
-              (&additivity (&j \mul Nat0.Fast.Positive &d) (Nat0.Fast.Positive &d) &c)
+              (&additivity (&j \mul (&d \into \Nat0.Fast)) (&d \into \Nat0.Fast) &c)
               in |- *.
             ipso &e.
       + intro h.
@@ -553,23 +540,24 @@ Proof.
         * disj &e, _.
         * lemma witness
             : \forsome (j : \Nat0.Fast),
-                (j \mul Nat0.Fast.Positive d
+                (j \mul (d \into \Nat0.Fast)
                   < Nat0.Fast.sub.saturating
-                      (Nat0.Fast.Positive p) (Nat0.Fast.Positive d))%nat0_fast
-                \Conjunction x = advance step (j \mul Nat0.Fast.Positive d)
-                                  (advance step (Nat0.Fast.Positive d) c).
+                      (p \into \Nat0.Fast) (d \into \Nat0.Fast))%nat0_fast
+                \Conjunction x = advance step (j \mul (d \into \Nat0.Fast))
+                                  (advance step (d \into \Nat0.Fast) c).
           {
-            exists (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &q) 1%nat0_fast).
+            exists (Nat0.Fast.sub.saturating (&q \into \Nat0.Fast) 1%nat0_fast).
+            leibniz (symm (Nat0.Fast.Law.conversion.from.nat.fast.computation &q)) in &below, &e.
             leibniz (symm (&predecessor &q)) in &below, &e.
-            leibniz (&succession (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &q) 1%nat0_fast) &d)
+            leibniz (&succession (Nat0.Fast.sub.saturating (&q \into \Nat0.Fast) 1%nat0_fast) &d)
               in &below, &e.
             divide et impera.
             - ipso (modus aequans (&shift _ &p &d), &below).
             - leibniz
                 (&additivity
-                  (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &q) 1%nat0_fast
-                    \mul Nat0.Fast.Positive &d)%nat0_fast
-                  (Nat0.Fast.Positive &d) &c)
+                  (Nat0.Fast.sub.saturating (&q \into \Nat0.Fast) 1%nat0_fast
+                    \mul (&d \into \Nat0.Fast))%nat0_fast
+                  (&d \into \Nat0.Fast) &c)
                 in |- *.
               ipso &e.
           }
@@ -579,7 +567,9 @@ Proof.
   ipso (Accessible.recursion &descent &bound (WF.accessibility &bound) &c &d).
 Qed.
 
-End iterator. (* Range.Law.conversion.iterator *)
+End collection. (* Range.Law.collection *)
+
+Module conversion. (* Range.Law.conversion *)
 
 Module list. (* Range.Law.conversion.list *)
 
@@ -587,12 +577,12 @@ Module list. (* Range.Law.conversion.list *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
       (x : A) (r : Range step steps),
-      List.Contains x (convert.into.list r) \Biconditional Contains x r.
+      List.Contains x (r \into \List[A]) \Biconditional Contains x r.
 Proof.
   intros A E step steps x r.
   match &r with | introduction a b d end.
-  unfold convert.into.list, Contains, inferior, superior, stride in |- *.
-  ipso (conversion.iterator.membership &step &x (&steps &a &b) &a &d).
+  unfold Contains, inferior, superior, stride in |- *.
+  ipso (collection.membership &step &x (&steps &a &b) &a &d).
 Qed.
 
 End list. (* Range.Law.conversion.list *)
@@ -639,7 +629,7 @@ Proof.
   apply \delta-reduction test.member to |- *.
   apply \beta-reduction to |- *.
   let proof facto := Biconditional.Law.transitivity
-    (&listed (convert.into.list &r)) (conversion.list.membership &x &r).
+    (&listed (&r \into \List[&A])) (conversion.list.membership &x &r).
   ipso facto.
 Qed.
 
@@ -651,7 +641,7 @@ Module iteration. (* Range.Law.iteration *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
       (r : Range step steps),
-      List.convert.from.iterator (Iterable.seed r) = convert.into.list r.
+      List.collect (Iterable.seed r) = r \into \List[A].
 Proof.
   intros A E step steps r.
   quod idem est.
@@ -727,27 +717,19 @@ Definition stride :=
     | Inclusive.introduction _ _ _ _ s => s
     end.
 
-Module convert. (* Range.Inclusive.convert *)
-
-Module into. (* Range.Inclusive.convert.into *)
-
 (* The elements in the order the walk gives them, [superior] the last when a stride
  * lands on it.
  *)
-(* Range.Inclusive.convert.into.list *)
-(* [\forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
- *    Inclusive step steps -> \List[A]]
- *)
-Definition list :=
-  \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
-    (r : Inclusive step steps) .
-    List.convert.from.iterator (I := Range.iterator step)
-      (((inferior r) \product (steps (inferior r) (superior r) \add 1)%nat0_fast)
-        \product (stride r)).
-
-End into. (* Range.Inclusive.convert.into *)
-
-End convert. (* Range.Inclusive.convert *)
+#[export]
+Instance Range_Inclusive_into_list
+  : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
+      Inclusive step steps \Into \List[A] :=
+  \fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> \Nat0.Fast) .
+    ({| Into.into :=
+        \fun (r : Inclusive step steps) .
+          List.collect (I := Range.iterator step)
+            (((inferior r) \product (steps (inferior r) (superior r) \add 1)%nat0_fast)
+              \product (stride r)) |}).
 
 (* [x] is an element: [inferior] advanced by a multiple of [stride] at most
  * [steps inferior superior].
@@ -760,8 +742,8 @@ Definition Contains :=
   \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
     (x : A) (r : Inclusive step steps) .
     \forsome (j : \Nat0.Fast),
-      (j \mul Nat0.Fast.Positive (stride r) <= steps (inferior r) (superior r))%nat0_fast
-      \Conjunction x = Range.advance step (j \mul Nat0.Fast.Positive (stride r)) (inferior r).
+      (j \mul (stride r \into \Nat0.Fast) <= steps (inferior r) (superior r))%nat0_fast
+      \Conjunction x = Range.advance step (j \mul (stride r \into \Nat0.Fast)) (inferior r).
 
 Module test. (* Range.Inclusive.test *)
 
@@ -773,8 +755,7 @@ Module test. (* Range.Inclusive.test *)
 Definition member :=
   \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
     (x : A) (r : Inclusive step steps) .
-    List.fold.right (\fun (y : A) (b : \Bool) . (x == y) \or b) false
-      (convert.into.list r).
+    List.fold.right (\fun (y : A) (b : \Bool) . (x == y) \or b) false (r \into \List[A]).
 
 End test. (* Range.Inclusive.test *)
 
@@ -802,15 +783,15 @@ Module list. (* Range.Inclusive.Law.conversion.list *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
       (x : A) (r : Inclusive step steps),
-      List.Contains x (convert.into.list r) \Biconditional Contains x r.
+      List.Contains x (r \into \List[A]) \Biconditional Contains x r.
 Proof.
   intros A E step steps x r.
   match &r with | introduction a b d end.
-  unfold convert.into.list, Contains, inferior, superior, stride in |- *.
+  unfold Contains, inferior, superior, stride in |- *.
   lemma discrete
     : \forall (j : \Nat0.Fast),
-        (j \mul Nat0.Fast.Positive &d < &steps &a &b \add 1)%nat0_fast
-        \Biconditional (j \mul Nat0.Fast.Positive &d <= &steps &a &b)%nat0_fast.
+        (j \mul (&d \into \Nat0.Fast) < &steps &a &b \add 1)%nat0_fast
+        \Biconditional (j \mul (&d \into \Nat0.Fast) <= &steps &a &b)%nat0_fast.
   {
     intro j.
     divide et impera;
@@ -819,7 +800,7 @@ Proof.
       ipso (modus aequans (Nat0.Law.order.discreteness _ _), &h).
   }
   let proof walk
-    := Range.Law.conversion.iterator.membership &step &x (&steps &a &b \add 1)%nat0_fast &a &d.
+    := Range.Law.collection.membership &step &x (&steps &a &b \add 1)%nat0_fast &a &d.
   divide et impera.
   - intro h.
     match (modus aequans &walk, &h) with | j both end.
@@ -831,8 +812,8 @@ Proof.
     match &both with | below e end.
     lemma witness
       : \forsome (i : \Nat0.Fast),
-          (i \mul Nat0.Fast.Positive d < steps a b \add 1)%nat0_fast
-          \Conjunction x = Range.advance step (i \mul Nat0.Fast.Positive d) a.
+          (i \mul (d \into \Nat0.Fast) < steps a b \add 1)%nat0_fast
+          \Conjunction x = Range.advance step (i \mul (d \into \Nat0.Fast)) a.
     {
       exists &j.
       ipso ((modus aequans (&discrete &j), &below) \conj &e).
@@ -884,7 +865,7 @@ Proof.
   apply \delta-reduction test.member to |- *.
   apply \beta-reduction to |- *.
   let proof facto := Biconditional.Law.transitivity
-    (&listed (convert.into.list &r)) (conversion.list.membership &x &r).
+    (&listed (&r \into \List[&A])) (conversion.list.membership &x &r).
   ipso facto.
 Qed.
 
@@ -896,7 +877,7 @@ Module iteration. (* Range.Inclusive.Law.iteration *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
       (r : Inclusive step steps),
-      List.convert.from.iterator (Iterable.seed r) = convert.into.list r.
+      List.collect (Iterable.seed r) = r \into \List[A].
 Proof.
   intros A E step steps r.
   quod idem est.
@@ -932,6 +913,12 @@ Instance Range_Inclusive_container
 
 #[export]
 Existing Instance Range.Range_iterable.
+
+#[export]
+Existing Instance Range.Range_into_list.
+
+#[export]
+Existing Instance Range.Inclusive.Range_Inclusive_into_list.
 
 #[export]
 Existing Instance Range.Inclusive.Range_Inclusive_iterable.

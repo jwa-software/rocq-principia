@@ -15,10 +15,10 @@ From Principia Require Import Coding.All.
 
 Definition value : Json := Json.Array (Json.Null :: Json.Boolean true :: [])%list.
 
-Compute Json.convert.into.utf8.string value.             (* "[null,true]"%utf8 *)
-Compute Json.convert.from.utf8.string "[null,true]"%utf8.
+Compute Json.represent.utf8.string value.             (* "[null,true]"%utf8 *)
+Compute Json.interpret.utf8.string "[null,true]"%utf8.
   (* Ok (Json.Array (Json.Null :: Json.Boolean true :: [])%list) *)
-Compute Json.convert.from.utf8.string "[1,]"%utf8.
+Compute Json.interpret.utf8.string "[1,]"%utf8.
   (* Error (Json.Error.UnexpectedCharacter \product 11%nat0_fast): refused at position three *)
 ```
 
@@ -44,7 +44,7 @@ Compute Json.convert.from.utf8.string "[1,]"%utf8.
 
 ## The generator
 
-`Json.convert.into.utf8.string j` is the JSON text of `j`, with no whitespace.
+`Json.represent.utf8.string j` is the JSON text of `j`, with no whitespace.
 
 - **A number** is its significand in decimal, then `e` and the exponent when the exponent is not zero: `42`, `-7e3`, `15e-1`.
 - **A string** stands between quotation marks, with the quotation mark, the reverse solidus and the control characters escaped.
@@ -54,16 +54,16 @@ Compute Json.convert.from.utf8.string "[1,]"%utf8.
 
 ## The parser
 
-`Json.convert.from.utf8.string s` is `Ok` of the value that the JSON text `s` holds, or `Error` of the reason `s` is no JSON text and the position where the reading stopped.
+`Json.interpret.utf8.string s` is `Ok` of the value that the JSON text `s` holds, or `Error` of the reason `s` is no JSON text and the position where the reading stopped.
 
 - **Strict to the grammar.** A text that the grammar of RFC 8259 does not produce is refused: an empty text, a comma before a closing bracket, a leading zero, etc.
 - **A number is read exactly as written.** `1.50` is `Json.Number 150 (-2)`, not `Json.Number 15 (-1)`.
 - **A refusal says why and where.** The reason is a `Json.Error`, such as `Json.Error.UnexpectedEnd` or `Json.Error.UnexpectedCharacter`, and the position is the number of characters before the point where the reading stopped.
-- **Fuel that never runs out.** `Json.convert.from.utf8.string` reads on a fuel of two for each character of the text and one more, and `Json.Law.conversion.utf8.string.inexhaustibility` states that it never refuses a text with `Json.Error.OutOfFuel`.
+- **Fuel that never runs out.** `Json.interpret.utf8.string` reads on a fuel of two for each character of the text and one more, and `Json.Law.interpretation.utf8.string.inexhaustibility` states that it never refuses a text with `Json.Error.OutOfFuel`.
 - **Nesting does not grow the stack.** The readers of a value, of the elements of an array and of the members of an object call one another only in tail position, each handing what is left to do to the next as a continuation, so however deeply a text nests, reading it does not overflow the stack.
-- **What is written is read back.** `Json.Law.conversion.utf8.string.section` states `convert.from.utf8.string (convert.into.utf8.string v) = Ok v` for every value `v`.
+- **What is written is read back.** `Json.Law.interpretation.utf8.string.section` states `interpret.utf8.string (represent.utf8.string v) = Ok v` for every value `v`.
 - **What it does not say.** That the text of a value read from a text is that text. A parser drops whitespace, so reading and then writing gives a text that may differ from the first.
 
 ---
 
-*Last revision: 2026-12-13*
+*Last revision: 2026-12-14*

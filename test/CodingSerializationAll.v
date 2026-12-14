@@ -17,12 +17,12 @@ Example coding_serialization_all_computes_json_test_null
 
 Example coding_serialization_all_delivers_json_reading
   : Utf8.String -> Result (Product Json.Error Nat0.Fast) Json
-  := Json.convert.from.utf8.string.
+  := Json.interpret.utf8.string.
 
 Example coding_serialization_all_delivers_json_writing
   : Json -> Utf8.String
-  := Json.convert.into.utf8.string.
+  := Json.represent.utf8.string.
 
 Example coding_serialization_all_computes_json_round_trip
-  : Json.convert.from.utf8.string (Json.convert.into.utf8.string Json.Null) = Ok Json.Null
+  : Json.interpret.utf8.string (Json.represent.utf8.string Json.Null) = Ok Json.Null
   := Identity.reflexivity _.

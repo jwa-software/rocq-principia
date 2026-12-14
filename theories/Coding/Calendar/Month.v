@@ -52,14 +52,12 @@ Definition months : \Nat.Fast := 12.
 
 End year's. (* Month.year's *)
 
-Module convert. (* Month.convert *)
+Module represent. (* Month.represent *)
 
-Module into. (* Month.convert.into *)
-
-Module nat. (* Month.convert.into.nat *)
+Module nat. (* Month.represent.nat *)
 
 (* The month's place in the year, [January] being 1. *)
-(* Month.convert.into.nat.fast *)
+(* Month.represent.nat.fast *)
 (* [Month -> \Nat.Fast] *)
 Definition fast := \fun (m : Month) .
   match m with
@@ -77,39 +75,39 @@ Definition fast := \fun (m : Month) .
   | December  => 12
   end.
 
-End nat. (* Month.convert.into.nat *)
+End nat. (* Month.represent.nat *)
 
-Module nat0. (* Month.convert.into.nat0 *)
+Module nat0. (* Month.represent.nat0 *)
 
 (* The month's place in the year counted from 0, [January] being 0. *)
-(* Month.convert.into.nat0.fast *)
+(* Month.represent.nat0.fast *)
 (* [Month -> \Nat0.Fast] *)
 Definition fast := \fun (m : Month) .
   match m with
-  | January   => Nat0.Fast.Zero
-  | February  => Nat0.Fast.Positive  1
-  | March     => Nat0.Fast.Positive  2
-  | April     => Nat0.Fast.Positive  3
-  | May       => Nat0.Fast.Positive  4
-  | June      => Nat0.Fast.Positive  5
-  | July      => Nat0.Fast.Positive  6
-  | August    => Nat0.Fast.Positive  7
-  | September => Nat0.Fast.Positive  8
-  | October   => Nat0.Fast.Positive  9
-  | November  => Nat0.Fast.Positive 10
-  | December  => Nat0.Fast.Positive 11
+  | January   =>  0%nat0_fast_decimal
+  | February  =>  1%nat0_fast_decimal
+  | March     =>  2%nat0_fast_decimal
+  | April     =>  3%nat0_fast_decimal
+  | May       =>  4%nat0_fast_decimal
+  | June      =>  5%nat0_fast_decimal
+  | July      =>  6%nat0_fast_decimal
+  | August    =>  7%nat0_fast_decimal
+  | September =>  8%nat0_fast_decimal
+  | October   =>  9%nat0_fast_decimal
+  | November  => 10%nat0_fast_decimal
+  | December  => 11%nat0_fast_decimal
   end.
 
-End nat0. (* Month.convert.into.nat0 *)
+End nat0. (* Month.represent.nat0 *)
 
-End into. (* Month.convert.into *)
+End represent. (* Month.represent *)
 
-Module from. (* Month.convert.from *)
+Module interpret. (* Month.interpret *)
 
-Module nat. (* Month.convert.from.nat *)
+Module nat. (* Month.interpret.nat *)
 
 (* The month at a place in the year, [None] past 12. *)
-(* Month.convert.from.nat.fast *)
+(* Month.interpret.nat.fast *)
 (* [\Nat.Fast -> Option Month] *)
 Definition fast := \fun (n : \Nat.Fast) .
   match n with
@@ -128,12 +126,12 @@ Definition fast := \fun (n : \Nat.Fast) .
   | _  => None
   end.
 
-End nat. (* Month.convert.from.nat *)
+End nat. (* Month.interpret.nat *)
 
-Module nat0. (* Month.convert.from.nat0 *)
+Module nat0. (* Month.interpret.nat0 *)
 
 (* The month at a place in the year counted from 0, [None] past 11. *)
-(* Month.convert.from.nat0.fast *)
+(* Month.interpret.nat0.fast *)
 (* [\Nat0.Fast -> Option Month] *)
 Definition fast := \fun (k : \Nat0.Fast) .
   match k with
@@ -152,11 +150,9 @@ Definition fast := \fun (k : \Nat0.Fast) .
   | Nat0.Fast.Positive  _ => None
   end.
 
-End nat0. (* Month.convert.from.nat0 *)
+End nat0. (* Month.interpret.nat0 *)
 
-End from. (* Month.convert.from *)
-
-End convert. (* Month.convert *)
+End interpret. (* Month.interpret *)
 
 (* The month after, [January] after [December]. *)
 (* Month.next *)
@@ -199,7 +195,7 @@ Definition prev := \fun (m : Month) .
 (* Month.equal_to *)
 (* [Month -> Month -> \Bool] *)
 Definition equal_to := \fun (m1 : Month) (m2 : Month) .
-  ((convert.into.nat.fast m1) == (convert.into.nat.fast m2)).
+  ((represent.nat.fast m1) == (represent.nat.fast m2)).
 
 Module hash. (* Month.hash *)
 
@@ -210,7 +206,7 @@ Module hash. (* Month.hash *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Month -> S -> S] *)
 Definition absorb :=
   \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (m : Month) (s : S) .
-  Nat.Fast.hash.absorb (convert.into.nat.fast m) s.
+  Nat.Fast.hash.absorb (represent.nat.fast m) s.
 
 End hash. (* Month.hash *)
 
@@ -218,24 +214,24 @@ End hash. (* Month.hash *)
 (* Month.precedes *)
 (* [Month -> Month -> \Bool] *)
 Definition precedes := \fun (m1 : Month) (m2 : Month) .
-  ((convert.into.nat.fast m1) \precedes (convert.into.nat.fast m2)).
+  ((represent.nat.fast m1) \precedes (represent.nat.fast m2)).
 
 
 (* Month.Precedes *)
 (* [Month -> Month -> \Prop] *)
 Definition Precedes := \fun (m1 : Month) (m2 : Month) .
-  (convert.into.nat.fast m1 < convert.into.nat.fast m2)%nat_fast.
+  (represent.nat.fast m1 < represent.nat.fast m2)%nat_fast.
 
 Module Law. (* Month.Law *)
 
-Module conversion. (* Month.Law.conversion *)
+Module interpretation. (* Month.Law.interpretation *)
 
-Module nat. (* Month.Law.conversion.nat *)
+Module nat. (* Month.Law.interpretation.nat *)
 
-Module fast. (* Month.Law.conversion.nat.fast *)
+Module fast. (* Month.Law.interpretation.nat.fast *)
 
-(* Month.Law.conversion.nat.fast.retraction *)
-Theorem retraction : \forall (m : Month), convert.from.nat.fast (convert.into.nat.fast m) = Some m.
+(* Month.Law.interpretation.nat.fast.retraction *)
+Theorem retraction : \forall (m : Month), interpret.nat.fast (represent.nat.fast m) = Some m.
 Proof.
   intro m.
   match &m with
@@ -244,13 +240,13 @@ Proof.
   end; quod idem est.
 Qed.
 
-(* Every [n] that [convert.from.nat.fast] does not map to a month is refused within
+(* Every [n] that [interpret.nat.fast] does not map to a month is refused within
  * four bits, so the case analysis on [n] ends there.
  *)
-(* Month.Law.conversion.nat.fast.specification *)
+(* Month.Law.interpretation.nat.fast.specification *)
 Theorem specification
   : \forall (n : \Nat.Fast) (m : Month),
-        convert.from.nat.fast n = Some m \Biconditional convert.into.nat.fast m = n.
+        interpret.nat.fast n = Some m \Biconditional represent.nat.fast m = n.
 Proof.
   intros n m.
   divide et impera.
@@ -332,34 +328,20 @@ Proof.
         -- ex &e quodlibet.
   - intro e.
     leibniz (symm &e) in |- *.
-    ipso (conversion.nat.fast.retraction &m).
+    ipso (interpretation.nat.fast.retraction &m).
 Qed.
 
-(* Month.Law.conversion.nat.fast.injectivity *)
-Theorem injectivity
-  : \forall {m1 : Month} {m2 : Month},
-        convert.into.nat.fast m1 = convert.into.nat.fast m2 -> m1 = m2.
-Proof.
-  intros m1 m2 e.
-  congru convert.from.nat.fast, &e |- f.
-  leibniz
-    -> (conversion.nat.fast.retraction &m1),
-    -> (conversion.nat.fast.retraction &m2)
-    in &f.
-  ipso (Option.Law.some.injectivity &f).
-Qed.
+End fast. (* Month.Law.interpretation.nat.fast *)
 
-End fast. (* Month.Law.conversion.nat.fast *)
+End nat. (* Month.Law.interpretation.nat *)
 
-End nat. (* Month.Law.conversion.nat *)
+Module nat0. (* Month.Law.interpretation.nat0 *)
 
-Module nat0. (* Month.Law.conversion.nat0 *)
+Module fast. (* Month.Law.interpretation.nat0.fast *)
 
-Module fast. (* Month.Law.conversion.nat0.fast *)
-
-(* Month.Law.conversion.nat0.fast.retraction *)
+(* Month.Law.interpretation.nat0.fast.retraction *)
 Theorem retraction : \forall (m : Month),
-  convert.from.nat0.fast (convert.into.nat0.fast m) = Some m.
+  interpret.nat0.fast (represent.nat0.fast m) = Some m.
 Proof.
   intro m.
   match &m with
@@ -368,13 +350,13 @@ Proof.
   end; quod idem est.
 Qed.
 
-(* Every [k] that [convert.from.nat0.fast] does not map to a month is refused within
+(* Every [k] that [interpret.nat0.fast] does not map to a month is refused within
  * four bits, so the case analysis on [k] ends there.
  *)
-(* Month.Law.conversion.nat0.fast.specification *)
+(* Month.Law.interpretation.nat0.fast.specification *)
 Theorem specification
   : \forall (k : \Nat0.Fast) (m : Month),
-        convert.from.nat0.fast k = Some m \Biconditional convert.into.nat0.fast m = k.
+        interpret.nat0.fast k = Some m \Biconditional represent.nat0.fast m = k.
 Proof.
   intros k m.
   divide et impera.
@@ -459,28 +441,62 @@ Proof.
           ++ ex &e quodlibet.
   - intro e.
     leibniz (symm &e) in |- *.
-    ipso (conversion.nat0.fast.retraction &m).
+    ipso (interpretation.nat0.fast.retraction &m).
 Qed.
 
-(* Month.Law.conversion.nat0.fast.injectivity *)
+End fast. (* Month.Law.interpretation.nat0.fast *)
+
+End nat0. (* Month.Law.interpretation.nat0 *)
+
+End interpretation. (* Month.Law.interpretation *)
+
+Module representation. (* Month.Law.representation *)
+
+Module nat. (* Month.Law.representation.nat *)
+
+Module fast. (* Month.Law.representation.nat.fast *)
+
+(* Month.Law.representation.nat.fast.injectivity *)
 Theorem injectivity
   : \forall {m1 : Month} {m2 : Month},
-        convert.into.nat0.fast m1 = convert.into.nat0.fast m2 -> m1 = m2.
+        represent.nat.fast m1 = represent.nat.fast m2 -> m1 = m2.
 Proof.
   intros m1 m2 e.
-  congru convert.from.nat0.fast, &e |- f.
+  congru interpret.nat.fast, &e |- f.
   leibniz
-    -> (conversion.nat0.fast.retraction &m1),
-    -> (conversion.nat0.fast.retraction &m2)
+    -> (interpretation.nat.fast.retraction &m1),
+    -> (interpretation.nat.fast.retraction &m2)
     in &f.
   ipso (Option.Law.some.injectivity &f).
 Qed.
 
-End fast. (* Month.Law.conversion.nat0.fast *)
+End fast. (* Month.Law.representation.nat.fast *)
 
-End nat0. (* Month.Law.conversion.nat0 *)
+End nat. (* Month.Law.representation.nat *)
 
-End conversion. (* Month.Law.conversion *)
+Module nat0. (* Month.Law.representation.nat0 *)
+
+Module fast. (* Month.Law.representation.nat0.fast *)
+
+(* Month.Law.representation.nat0.fast.injectivity *)
+Theorem injectivity
+  : \forall {m1 : Month} {m2 : Month},
+        represent.nat0.fast m1 = represent.nat0.fast m2 -> m1 = m2.
+Proof.
+  intros m1 m2 e.
+  congru interpret.nat0.fast, &e |- f.
+  leibniz
+    -> (interpretation.nat0.fast.retraction &m1),
+    -> (interpretation.nat0.fast.retraction &m2)
+    in &f.
+  ipso (Option.Law.some.injectivity &f).
+Qed.
+
+End fast. (* Month.Law.representation.nat0.fast *)
+
+End nat0. (* Month.Law.representation.nat0 *)
+
+End representation. (* Month.Law.representation *)
 
 Module succession. (* Month.Law.succession *)
 
@@ -523,12 +539,12 @@ Proof.
   intros m1 m2.
   unfold equal_to in |- *.
   let proof r :=
-    Setoid.Decidable.reflection (convert.into.nat.fast &m1) (convert.into.nat.fast &m2).
+    Setoid.Decidable.reflection (represent.nat.fast &m1) (represent.nat.fast &m2).
   divide et impera.
   - intro c.
-    ipso (conversion.nat.fast.injectivity (modus aequans &r, &c)).
+    ipso (representation.nat.fast.injectivity (modus aequans &r, &c)).
   - intro e.
-    ipso (modus aequans &r, (congru convert.into.nat.fast, &e)).
+    ipso (modus aequans &r, (congru represent.nat.fast, &e)).
 Qed.
 
 End equality. (* Month.Law.equality *)
@@ -553,7 +569,7 @@ Theorem irreflexivity : \forall (m : Month), \neg (Precedes m m).
 Proof.
   intro m.
   unfold Precedes in |- *.
-  ipso (Nat.Fast.Law.order.strict.irreflexivity (convert.into.nat.fast &m)).
+  ipso (Nat.Fast.Law.order.strict.irreflexivity (represent.nat.fast &m)).
 Qed.
 
 (* Month.Law.order.strict.trichotomy *)
@@ -563,11 +579,11 @@ Theorem trichotomy
 Proof.
   intros m1 m2.
   let proof t
-    := Nat.Fast.Law.order.strict.trichotomy (convert.into.nat.fast &m1) (convert.into.nat.fast &m2).
+    := Nat.Fast.Law.order.strict.trichotomy (represent.nat.fast &m1) (represent.nat.fast &m2).
   match &t : Disjunction with | introduction_left less | introduction_right rest end.
   - disj &less, _.
   - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
-    + ipso (_ \disj ((conversion.nat.fast.injectivity &equal) \disj _)).
+    + ipso (_ \disj ((representation.nat.fast.injectivity &equal) \disj _)).
     + ipso (_ \disj (_ \disj &greater)).
 Qed.
 
@@ -577,7 +593,7 @@ Theorem reflection : \forall (m1 : Month) (m2 : Month),
 Proof.
   intros m1 m2.
   unfold precedes, Precedes in |- *.
-  ipso (Ordered.reflection (convert.into.nat.fast &m1) (convert.into.nat.fast &m2)).
+  ipso (Ordered.reflection (represent.nat.fast &m1) (represent.nat.fast &m2)).
 Qed.
 
 End strict. (* Month.Law.order.strict *)

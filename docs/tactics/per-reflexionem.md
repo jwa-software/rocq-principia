@@ -40,8 +40,7 @@ The goal is closed. The law is:
 ```
 Nat0.Fast.Law.conversion.primality.reflection
      : forall n : Nat0,
-       Nat0.Fast.test.prime (Nat0.Fast.convert.from.nat0 n) = true <->
-       Nat0.Prime n
+       Nat0.Fast.test.prime (n \into Nat0.Fast.T) = true <-> Nat0.Prime n
 ```
 
 - The right side of the law, `Nat0.Prime n`, is the goal for `n` = 97.
@@ -215,4 +214,4 @@ The header of [`theories/Core/Tactic/PER_REFLEXIONEM.v`](../../theories/Core/Tac
 
 ---
 
-*Last revision: 2026-12-13*
+*Last revision: 2026-12-14*

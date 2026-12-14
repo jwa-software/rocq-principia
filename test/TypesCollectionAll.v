@@ -22,6 +22,7 @@ From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Hasher.Polynomial.
 From Principia Require Import Types.Typeclass.Implies.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Or.
@@ -60,9 +61,9 @@ Example types_collection_all_delivers_list_plus_length
   : forall (A : Type) (x : List+ A), Nat.Fast
   := fun (A : Type) (x : List+ A) . List.Plus.length x.
 
-Example types_collection_all_delivers_list_plus_convert_into_list
+Example types_collection_all_delivers_list_plus_into_list
   : forall (A : Type) (x : List+ A), List A
-  := fun (A : Type) (x : List+ A) . List.Plus.convert.into.list x.
+  := fun (A : Type) (x : List+ A) . x \into \List[A].
 
 Example types_collection_all_delivers_list_plus_notations
   : forall (A : Type) (a : A) (x : List+ A), List+ A
@@ -88,7 +89,7 @@ Example types_collection_all_delivers_list_plus_extrema
 
 Example types_collection_all_delivers_list_plus_conversion
   : forall (A : Type) (ordering : A -> A -> Bool) (x : List+ A),
-      List.maximum.via ordering (List.Plus.convert.into.list x)
+      List.maximum.via ordering (x \into \List[A])
       = Some (List.Plus.maximum.via ordering x)
   := @List.Plus.Law.conversion.maximum.via.
 
@@ -96,9 +97,9 @@ Example types_collection_all_delivers_list_heterogeneous
   : List.Heterogeneous (Nat0 :: Bool :: [])%list
   := (Nat0.Zero, true)%list_heterogeneous.
 
-Example types_collection_all_delivers_list_heterogeneous_convert_from_product
+Example types_collection_all_delivers_list_heterogeneous_from_product
   : List.Heterogeneous (Nat0 :: Bool :: [])%list
-  := List.Heterogeneous.convert.from.product (Nat0.Zero \product true).
+  := (Nat0.Zero \product true) \into \List.Heterogeneous[Nat0, Bool].
 
 Example types_collection_all_delivers_list_heterogeneous_get
   : forall (types : List Type) (i : Nat0) (x : List.Heterogeneous types),
@@ -113,12 +114,12 @@ Example types_collection_all_delivers_list_heterogeneous_concat
 
 Example types_collection_all_delivers_list_heterogeneous_conversion
   : forall (A : Type) (B : Type) (p : Product A B),
-      List.Heterogeneous.convert.into.product (List.Heterogeneous.convert.from.product p) = p
+      ((p \into \List.Heterogeneous[A, B]) \into (A \Product B)) = p
   := @List.Heterogeneous.Law.conversion.product.retraction.
 
 Example types_collection_all_delivers_list_heterogeneous_boundary
   : forall (types : List Type) (x : List.Heterogeneous types),
-      List.Heterogeneous.get (Nat0.Fast.convert.into.nat0 (List.length types)) x = None
+      List.Heterogeneous.get ((List.length types) \into \Nat0) x = None
   := @List.Heterogeneous.Law.retrieval.boundary.
 
 Example types_collection_all_delivers_list_heterogeneous_splitting
@@ -170,10 +171,10 @@ Example types_collection_all_delivers_list_fixed
   := List.Fixed.Cons \verum Nat0.Zero (List.Fixed.Cons \verum Nat0.Zero (List.Fixed.Nil \verum)).
 
 Example types_collection_all_computes_list_fixed_tuple
-  : List.Fixed.convert.into.list ((1%n0, 2%n0, 3%n0)%list_fixed : List.Fixed 3 Nat0)
+  : ((1%n0, 2%n0, 3%n0)%list_fixed : List.Fixed 3 Nat0) \into \List[Nat0]
     = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
-    /\ List.Fixed.convert.into.list ((4%n0, )%list_fixed : List.Fixed 1 Nat0) = (4%n0 :: [])%list
-    /\ List.Fixed.convert.into.list (( )%list_fixed : List.Fixed 0 Nat0) = []%list
+    /\ ((4%n0, )%list_fixed : List.Fixed 1 Nat0) \into \List[Nat0] = (4%n0 :: [])%list
+    /\ (( )%list_fixed : List.Fixed 0 Nat0) \into \List[Nat0] = []%list
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_fixed_get
@@ -182,18 +183,18 @@ Example types_collection_all_delivers_list_fixed_get
 
 Example types_collection_all_delivers_list_fixed_conversion
   : forall (n : Nat0) (A : Type) (x : List.Fixed n A),
-      List.Fixed.convert.from.list n (List.Fixed.convert.into.list x) = Some x
+      (x \into \List[A]) \into Option \List.Fixed[n, A] = Some x
   := @List.Fixed.Law.conversion.list.retraction.
 
 Example types_collection_all_delivers_list_fixed_length
   : forall (n : Nat0) (A : Type) (x : List.Fixed n A),
-      List.length (List.Fixed.convert.into.list x) = Nat0.Fast.convert.from.nat0 n
+      List.length (x \into \List[A]) = n \into \Nat0.Fast
   := @List.Fixed.Law.conversion.list.length.
 
 Example types_collection_all_delivers_list_fixed_naturality
   : forall (n : Nat0) (A : Type) (B : Type) (f : A -> B) (x : List.Fixed n A),
-      List.Fixed.convert.into.list (List.Fixed.map f x)
-      = List.map f (List.Fixed.convert.into.list x)
+      (List.Fixed.map f x) \into \List[B]
+      = List.map f (x \into \List[A])
   := @List.Fixed.Law.conversion.list.naturality.
 
 Example types_collection_all_delivers_list_fixed_sized
@@ -248,7 +249,7 @@ Example types_collection_all_computes_list_replicate
 Example types_collection_all_delivers_list_replication_specification
   : forall {A : Type} (q : Nat.Fast) (a : A),
       List.replicate (Nat0.Fast.Positive q) a
-      = List.replicate.nat (Nat.Fast.convert.into.nat q) a
+      = List.replicate.nat (q \into \Nat) a
   := @List.Law.replication.specification.
 
 Example types_collection_all_computes_list_range_inclusive
@@ -330,13 +331,12 @@ Example types_collection_all_computes_tree_binary_height
       = 2%nat0_fast_decimal
   := fun (A : Type) (a : A) (b : A) (c : A) . Identity.reflexivity _.
 
-Example types_collection_all_computes_tree_binary_convert_into_list
+Example types_collection_all_computes_tree_binary_into_list
   : forall (A : Type) (a : A) (b : A) (c : A),
-      Tree.Binary.convert.into.list
-        (Tree.Binary.Node
-          (Tree.Binary.Node Tree.Binary.Leaf a Tree.Binary.Leaf)
-          b
-          (Tree.Binary.Node Tree.Binary.Leaf c Tree.Binary.Leaf))
+      (Tree.Binary.Node
+        (Tree.Binary.Node Tree.Binary.Leaf a Tree.Binary.Leaf)
+        b
+        (Tree.Binary.Node Tree.Binary.Leaf c Tree.Binary.Leaf)) \into \List[A]
       = (a :: b :: c :: [])%list
   := fun (A : Type) (a : A) (b : A) (c : A) . Identity.reflexivity _.
 
@@ -366,7 +366,7 @@ Example types_collection_all_delivers_tree_binary_container
       Container.Contains a (Tree.Binary.Node Tree.Binary.Leaf a Tree.Binary.Leaf).
 
 Example types_collection_all_computes_tree_binary_iterable
-  : List.convert.from.iterator
+  : List.collect
       (Iterable.seed
         (Tree.Binary.Node (Tree.Binary.Node Tree.Binary.Leaf 1%n0 Tree.Binary.Leaf) 2%n0
           (Tree.Binary.Node Tree.Binary.Leaf 3%n0 Tree.Binary.Leaf)))
@@ -375,7 +375,7 @@ Example types_collection_all_computes_tree_binary_iterable
 
 Example types_collection_all_delivers_tree_binary_iteration_specification
   : forall (A : Type) (t : Tree.Binary A),
-      List.convert.from.iterator (Iterable.seed t) = Tree.Binary.convert.into.list t
+      List.collect (Iterable.seed t) = t \into \List[A]
   := @Tree.Binary.Law.iteration.specification.
 
 Example types_collection_all_delivers_tree_binary_functor
@@ -399,13 +399,13 @@ Example types_collection_all_delivers_tree_binary_mapping_preservation_size
 
 Example types_collection_all_delivers_tree_binary_conversion_size
   : forall (A : Type) (t : Tree.Binary A),
-      List.length (Tree.Binary.convert.into.list t) = Tree.Binary.size t
+      List.length (t \into \List[A]) = Tree.Binary.size t
   := @Tree.Binary.Law.conversion.size.
 
 Example types_collection_all_delivers_tree_binary_conversion_mapping
   : forall (A : Type) (B : Type) (f : A -> B) (t : Tree.Binary A),
-      Tree.Binary.convert.into.list (Tree.Binary.map f t)
-        = List.map f (Tree.Binary.convert.into.list t)
+      (Tree.Binary.map f t) \into \List[B]
+        = List.map f (t \into \List[A])
   := @Tree.Binary.Law.conversion.mapping.
 
 Example types_collection_all_delivers_tree_binary_height_bound
@@ -467,14 +467,14 @@ Example types_collection_all_delivers_tree_binary_mirroring_case_recurrence
   := @Tree.Binary.Law.mirroring.case.recurrence.
 
 Example types_collection_all_delivers_tree_binary_conversion_case_base
-  : forall (A : Type), Tree.Binary.convert.into.list (@Tree.Binary.Leaf A) = []%list
-  := @Tree.Binary.Law.conversion.case.base.
+  : forall (A : Type), (@Tree.Binary.Leaf A) \into \List[A] = []%list
+  := @Tree.Binary.Law.conversion.into.list.case.base.
 
 Example types_collection_all_delivers_tree_binary_conversion_case_recurrence
   : forall (A : Type) (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
-      Tree.Binary.convert.into.list (Tree.Binary.Node l a r)
-      = (Tree.Binary.convert.into.list l ++ a :: Tree.Binary.convert.into.list r)%list
-  := @Tree.Binary.Law.conversion.case.recurrence.
+      (Tree.Binary.Node l a r) \into \List[A]
+      = ((l \into \List[A]) ++ a :: (r \into \List[A]))%list
+  := @Tree.Binary.Law.conversion.into.list.case.recurrence.
 
 Example types_collection_all_delivers_tree_binary_quantification_all_case_base
   : forall (A : Type) (p : A -> Bool), Tree.Binary.all p (@Tree.Binary.Leaf A) = true
@@ -550,23 +550,23 @@ Example types_collection_all_delivers_tree_binary_mirroring_preservation_members
 
 Example types_collection_all_delivers_tree_binary_conversion_mirroring
   : forall (A : Type) (t : Tree.Binary A),
-      Tree.Binary.convert.into.list (Tree.Binary.mirror t)
-        = List.reverse (Tree.Binary.convert.into.list t)
+      (Tree.Binary.mirror t) \into \List[A]
+        = List.reverse (t \into \List[A])
   := @Tree.Binary.Law.conversion.mirroring.
 
 Example types_collection_all_delivers_tree_binary_conversion_membership
   : forall (A : Type) (a : A) (t : Tree.Binary A),
-      Tree.Binary.Contains a t <-> List.Contains a (Tree.Binary.convert.into.list t)
+      Tree.Binary.Contains a t <-> List.Contains a (t \into \List[A])
   := @Tree.Binary.Law.conversion.membership.
 
 Example types_collection_all_delivers_tree_binary_conversion_all
   : forall (A : Type) (P : A -> Prop) (t : Tree.Binary A),
-      Tree.Binary.All P t <-> List.All P (Tree.Binary.convert.into.list t)
+      Tree.Binary.All P t <-> List.All P (t \into \List[A])
   := @Tree.Binary.Law.conversion.all.
 
 Example types_collection_all_delivers_tree_binary_conversion_any
   : forall (A : Type) (P : A -> Prop) (t : Tree.Binary A),
-      Tree.Binary.Any P t <-> List.Any P (Tree.Binary.convert.into.list t)
+      Tree.Binary.Any P t <-> List.Any P (t \into \List[A])
   := @Tree.Binary.Law.conversion.any.
 
 Example types_collection_all_delivers_tree_binary_quantification_all_specification
@@ -647,7 +647,7 @@ Example types_collection_all_delivers_tree_bst_order_reflection
 Example types_collection_all_delivers_tree_bst_order_sortedness
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       forall (t : Tree.Binary A),
-        Tree.Bst.Ordered R t -> List.Sorted (\precedes) (Tree.Binary.convert.into.list t)
+        Tree.Bst.Ordered R t -> List.Sorted (\precedes) (t \into \List[A])
   := @Tree.Bst.Law.order.sortedness.
 
 Example types_collection_all_delivers_tree_bst_order_case_base
@@ -1050,12 +1050,12 @@ Example types_collection_all_computes_list_ap
 
 Example types_collection_all_delivers_list_conversion_option_membership
   : forall (A : Type) (o : Option A) (a : A),
-      a \in List.convert.from.option o <-> o = Some a
+      a \in (o \into \List[A]) <-> o = Some a
   := @List.Law.conversion.option.membership.
 
-Example types_collection_all_computes_list_convert_from_option
-  : List.convert.from.option (Some 7%n0) = (7%n0 :: [])%list
-    /\ List.convert.from.option (@None Nat0) = []%list
+Example types_collection_all_computes_list_from_option
+  : (Some 7%n0) \into \List[Nat0] = (7%n0 :: [])%list
+    /\ (@None Nat0) \into \List[Nat0] = []%list
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_countdown_next
@@ -1129,34 +1129,34 @@ Example types_collection_all_countdown
   := {| Iterator.next := types_collection_all_countdown_next;
         Iterator.wf := types_collection_all_countdown_wf |}.
 
-Example types_collection_all_computes_list_convert_from_iterator
-  : List.convert.from.iterator (I := types_collection_all_countdown) 3%n0
+Example types_collection_all_computes_list_collect
+  : List.collect (I := types_collection_all_countdown) 3%n0
     = (3%n0 :: 2%n0 :: 1%n0 :: [])%list
-    /\ List.convert.from.iterator (I := types_collection_all_countdown) 0%n0 = []%list
+    /\ List.collect (I := types_collection_all_countdown) 0%n0 = []%list
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_conversion_iterator_exhaustion
   : forall (S : Type) (A : Type) (I : Iterator S A) (s : S),
-      Iterator.next s = None -> List.convert.from.iterator s = []%list
-  := @List.Law.conversion.iterator.exhaustion.
+      Iterator.next s = None -> List.collect s = []%list
+  := @List.Law.collection.exhaustion.
 
 Example types_collection_all_delivers_list_conversion_iterator_recurrence
   : forall (S : Type) (A : Type) (I : Iterator S A) (s : S) (a : A) (s' : S),
       Iterator.next s = Some (a \product s')
-      -> List.convert.from.iterator s = (a :: List.convert.from.iterator s')%list
-  := @List.Law.conversion.iterator.recurrence.
+      -> List.collect s = (a :: List.collect s')%list
+  := @List.Law.collection.recurrence.
 
 Example types_collection_all_delivers_list_conversion_iterator_folding
   : forall (S : Type) (A : Type) (I : Iterator S A) (B : Type) (f : B -> A -> B) (z : B) (s : S),
-      Iterator.fold f z s = List.fold.left f z (List.convert.from.iterator s)
-  := @List.Law.conversion.iterator.folding.
+      Iterator.fold f z s = List.fold.left f z (List.collect s)
+  := @List.Law.collection.folding.
 
 Example types_collection_all_delivers_list_conversion_iterator_fuel_sufficiency
   : forall (S : Type) (A : Type) (I : Iterator S A) (B : Type)
       (fuel : Nat.Fast) (f : B -> A -> B) (z : B) (s : S),
-      (List.length (List.convert.from.iterator s) < fuel)%nat0_fast
+      (List.length (List.collect s) < (fuel \into \Nat0.Fast))%nat0_fast
       -> Iterator.fold.avec.fuel fuel f z s = ((Iterator.fold f z s) \product None)
-  := @List.Law.conversion.iterator.fuel.sufficiency.
+  := @List.Law.collection.fuel.sufficiency.
 
 Example types_collection_all_delivers_list_wf
   : forall (A : Type),
@@ -1168,7 +1168,7 @@ Example types_collection_all_delivers_list_iterator
   := @List.iterator.
 
 Example types_collection_all_computes_list_iterator
-  : List.convert.from.iterator (I := List.iterator) (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+  : List.collect (I := List.iterator) (1%n0 :: 2%n0 :: 3%n0 :: [])%list
     = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
     /\ Iterator.fold (I := List.iterator)
         (fun (acc : Nat0) (a : Nat0) . (acc + a)%n0) 0%n0 (1%n0 :: 2%n0 :: 3%n0 :: [])%list
@@ -1176,33 +1176,33 @@ Example types_collection_all_computes_list_iterator
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_conversion_iterator_identity
-  : forall (A : Type) (l : List A), List.convert.from.iterator (I := List.iterator) l = l
-  := @List.Law.conversion.iterator.identity.
+  : forall (A : Type) (l : List A), List.collect (I := List.iterator) l = l
+  := @List.Law.collection.identity.
 
 Example types_collection_all_computes_list_iterable
-  : List.convert.from.iterator (Iterable.seed (1%n0 :: 2%n0 :: [])%list) = (1%n0 :: 2%n0 :: [])%list
+  : List.collect (Iterable.seed (1%n0 :: 2%n0 :: [])%list) = (1%n0 :: 2%n0 :: [])%list
     /\ Iterator.fold
         (fun (acc : Nat0) (a : Nat0) . (acc + a)%n0) 0%n0 (Iterable.seed (1%n0 :: 2%n0 :: [])%list)
         = 3%n0
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_iteration_specification
-  : forall (A : Type) (l : List A), List.convert.from.iterator (Iterable.seed l) = l
+  : forall (A : Type) (l : List A), List.collect (Iterable.seed l) = l
   := @List.Law.iteration.specification.
 
 Example types_collection_all_computes_list_plus_iterable
-  : List.convert.from.iterator (Iterable.seed (List.Plus.Cons 1%n0 (List.Plus.Singleton 2%n0)))
+  : List.collect (Iterable.seed (List.Plus.Cons 1%n0 (List.Plus.Singleton 2%n0)))
     = (1%n0 :: 2%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_list_plus_iteration_specification
   : forall (A : Type) (x : List+ A),
-      List.convert.from.iterator (Iterable.seed x) = List.Plus.convert.into.list x
+      List.collect (Iterable.seed x) = x \into \List[A]
   := @List.Plus.Law.iteration.specification.
 
 Example types_collection_all_delivers_list_fixed_iteration_specification
   : forall (n : Nat0) (A : Type) (x : List.Fixed n A),
-      List.convert.from.iterator (Iterable.seed x) = List.Fixed.convert.into.list x
+      List.collect (Iterable.seed x) = x \into \List[A]
   := @List.Fixed.Law.iteration.specification.
 
 Example types_collection_all_delivers_list_folding_right_composition_over_concatenation
@@ -1250,12 +1250,12 @@ Example types_collection_all_computes_list_map
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_list_mapping_case_base
-  : forall (A : Type) (B : Type) (f : A -> B), List.map f []%list = []%list
+  : forall (A : Type) (B : Type) (f : A -> B), Functor.map f []%list = []%list
   := @List.Law.mapping.case.base.
 
 Example types_collection_all_delivers_list_mapping_case_recurrence
   : forall (A : Type) (B : Type) (f : A -> B) (a : A) (l : List A),
-      List.map f (a :: l)%list = (f a :: List.map f l)%list
+      Functor.map f (a :: l)%list = (f a :: Functor.map f l)%list
   := @List.Law.mapping.case.recurrence.
 
 Example types_collection_all_delivers_list_mapping_accumulator_generality
@@ -1640,7 +1640,7 @@ Example types_collection_all_delivers_list_sorted_difference_case_recurrence
 Example types_collection_all_computes_list_plus_in_linear_passes
   : List.Plus.reverse (List.Plus.Cons 1%n0 (List.Plus.Cons 2%n0 (List.Plus.Singleton 3%n0)))
       = List.Plus.Cons 3%n0 (List.Plus.Cons 2%n0 (List.Plus.Singleton 1%n0))
-    /\ List.Plus.convert.into.list (List.Plus.Cons 1%n0 (List.Plus.Singleton 2%n0))
+    /\ (List.Plus.Cons 1%n0 (List.Plus.Singleton 2%n0)) \into \List[Nat0]
       = (1%n0 :: 2%n0 :: [])%list
     /\ List.Plus.length (List.Plus.Cons 1%n0 (List.Plus.Singleton 2%n0)) = 2%nat_fast_decimal
     /\ List.Plus.maximum.via Nat0.less_than
@@ -1656,9 +1656,9 @@ Example types_collection_all_delivers_list_plus_case_recurrence_laws
     /\ (forall (A : Type) (B : Type) (f : A -> B) (a : A) (x : List+ A),
        List.Plus.map f (List.Plus.Cons a x) = List.Plus.Cons (f a) (List.Plus.map f x))
     /\ (forall (A : Type) (a : A) (x : List+ A),
-       List.Plus.convert.into.list (List.Plus.Cons a x) = (a :: List.Plus.convert.into.list x)%list)
+       (List.Plus.Cons a x) \into \List[A] = (a :: (x \into \List[A]))%list)
   := Conjunction.introduction (@List.Plus.Law.concatenation.case.recurrence)
-       (Conjunction.introduction (@List.Plus.Law.mapping.case.recurrence) (@List.Plus.Law.conversion.case.recurrence)).
+       (Conjunction.introduction (@List.Plus.Law.mapping.case.recurrence) (@List.Plus.Law.conversion.into.list.case.recurrence)).
 
 Example types_collection_all_delivers_list_counting_replication
   : forall (A : Type) (p : A -> Bool) (n : Nat0.Fast) (a : A),
@@ -1691,9 +1691,8 @@ Example types_collection_all_computes_tree_bst_insert_present
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_tree_bst_insert_in_order
-  : Tree.Binary.convert.into.list
-      (Tree.Bst.insert 3%n0
-        (Tree.Bst.insert 8%n0 (Tree.Bst.insert 5%n0 Tree.Binary.Leaf)))
+  : (Tree.Bst.insert 3%n0
+      (Tree.Bst.insert 8%n0 (Tree.Bst.insert 5%n0 Tree.Binary.Leaf))) \into \List[Nat0]
     = (3%n0 :: 5%n0 :: 8%n0 :: [])%list
   := Identity.reflexivity _.
 
@@ -1753,10 +1752,9 @@ Example types_collection_all_computes_tree_bst_remove_absent
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_tree_bst_remove_in_order
-  : Tree.Binary.convert.into.list
-      (Tree.Bst.remove 5%n0
-        (Tree.Bst.insert 3%n0
-          (Tree.Bst.insert 8%n0 (Tree.Bst.insert 5%n0 Tree.Binary.Leaf))))
+  : (Tree.Bst.remove 5%n0
+      (Tree.Bst.insert 3%n0
+        (Tree.Bst.insert 8%n0 (Tree.Bst.insert 5%n0 Tree.Binary.Leaf)))) \into \List[Nat0]
     = (3%n0 :: 8%n0 :: [])%list
   := Identity.reflexivity _.
 
@@ -1847,9 +1845,9 @@ Example types_collection_all_computes_tree_avl_insert_sorted_height
     = 3%nat0_fast_decimal
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_tree_avl_convert_into_tree
-  : Tree.Avl.convert.into.tree (Tree.Avl.Node Tree.Avl.Leaf 5%n0 Tree.Avl.Leaf 1%nat0_fast_decimal)
-    = Tree.Binary.Node Tree.Binary.Leaf 5%n0 Tree.Binary.Leaf
+Example types_collection_all_computes_tree_avl_into_tree_binary
+  : (Tree.Avl.Node Tree.Avl.Leaf 5%n0 Tree.Avl.Leaf 1%nat0_fast_decimal) \into Tree.Binary Nat0
+    =Tree.Binary.Node Tree.Binary.Leaf 5%n0 Tree.Binary.Leaf
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_tree_avl_construction_measurement
@@ -1859,7 +1857,7 @@ Example types_collection_all_delivers_tree_avl_construction_measurement
 
 Example types_collection_all_delivers_tree_avl_measurement_specification
   : forall (A : Type) (t : Tree.Avl A),
-      Tree.Avl.Measured t -> Tree.Avl.height t = Tree.Binary.height (Tree.Avl.convert.into.tree t)
+      Tree.Avl.Measured t -> Tree.Avl.height t = Tree.Binary.height (t \into Tree.Binary A)
   := @Tree.Avl.Law.measurement.specification.
 
 Example types_collection_all_delivers_tree_avl_rotation_right_measurement
@@ -1956,10 +1954,9 @@ Example types_collection_all_computes_tree_avl_test_member
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_tree_avl_insert_in_order
-  : Tree.Binary.convert.into.list
-      (Tree.Avl.convert.into.tree
-        (Tree.Avl.insert 1%n0
-          (Tree.Avl.insert 3%n0 (Tree.Avl.insert 2%n0 Tree.Avl.Leaf))))
+  : ((Tree.Avl.insert 1%n0
+        (Tree.Avl.insert 3%n0 (Tree.Avl.insert 2%n0 Tree.Avl.Leaf))) \into Tree.Binary Nat0)
+      \into \List[Nat0]
     = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
@@ -1967,13 +1964,13 @@ Example types_collection_all_delivers_tree_avl_search_specification
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       forall (a : A) (t : Tree.Avl A),
         Tree.Avl.Ordered R t ->
-        (Tree.Avl.test.member a t = true <-> Tree.Binary.Contains a (Tree.Avl.convert.into.tree t))
+        (Tree.Avl.test.member a t = true <-> Tree.Binary.Contains a (t \into Tree.Binary A))
   := @Tree.Avl.Law.search.specification.
 
 Example types_collection_all_delivers_tree_avl_rotation_right_membership
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A) (b : A),
-      Tree.Binary.Contains b (Tree.Avl.convert.into.tree (Tree.Avl.rotate.right l a r))
-      <-> Tree.Binary.Contains b (Tree.Avl.convert.into.tree (Tree.Avl.node l a r))
+      Tree.Binary.Contains b ((Tree.Avl.rotate.right l a r) \into Tree.Binary A)
+      <-> Tree.Binary.Contains b ((Tree.Avl.node l a r) \into Tree.Binary A)
   := @Tree.Avl.Law.rotation.right.membership.
 
 Example types_collection_all_delivers_tree_avl_rotation_right_order
@@ -1985,8 +1982,8 @@ Example types_collection_all_delivers_tree_avl_rotation_right_order
 
 Example types_collection_all_delivers_tree_avl_rotation_left_membership
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A) (b : A),
-      Tree.Binary.Contains b (Tree.Avl.convert.into.tree (Tree.Avl.rotate.left l a r))
-      <-> Tree.Binary.Contains b (Tree.Avl.convert.into.tree (Tree.Avl.node l a r))
+      Tree.Binary.Contains b ((Tree.Avl.rotate.left l a r) \into Tree.Binary A)
+      <-> Tree.Binary.Contains b ((Tree.Avl.node l a r) \into Tree.Binary A)
   := @Tree.Avl.Law.rotation.left.membership.
 
 Example types_collection_all_delivers_tree_avl_rotation_left_order
@@ -1998,8 +1995,8 @@ Example types_collection_all_delivers_tree_avl_rotation_left_order
 
 Example types_collection_all_delivers_tree_avl_balancing_membership
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A) (b : A),
-      Tree.Binary.Contains b (Tree.Avl.convert.into.tree (Tree.Avl.balance l a r))
-      <-> Tree.Binary.Contains b (Tree.Avl.convert.into.tree (Tree.Avl.node l a r))
+      Tree.Binary.Contains b ((Tree.Avl.balance l a r) \into Tree.Binary A)
+      <-> Tree.Binary.Contains b ((Tree.Avl.node l a r) \into Tree.Binary A)
   := @Tree.Avl.Law.balancing.membership.
 
 Example types_collection_all_delivers_tree_avl_balancing_order
@@ -2012,8 +2009,8 @@ Example types_collection_all_delivers_tree_avl_balancing_order
 Example types_collection_all_delivers_tree_avl_insertion_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       forall (a : A) (b : A) (t : Tree.Avl A),
-        Tree.Binary.Contains b (Tree.Avl.convert.into.tree (Tree.Avl.insert a t))
-        <-> b = a \/ Tree.Binary.Contains b (Tree.Avl.convert.into.tree t)
+        Tree.Binary.Contains b ((Tree.Avl.insert a t) \into Tree.Binary A)
+        <-> b = a \/ Tree.Binary.Contains b (t \into Tree.Binary A)
   := @Tree.Avl.Law.insertion.membership.
 
 Example types_collection_all_delivers_tree_avl_insertion_preservation_order
@@ -2042,18 +2039,17 @@ Example types_collection_all_computes_tree_avl_remove_root
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_tree_avl_remove_rotation
-  : Tree.Binary.convert.into.list
-      (Tree.Avl.convert.into.tree
-        (Tree.Avl.remove 2%n0
-          (Tree.Avl.remove 3%n0
-            (Tree.Avl.remove 1%n0
-              (Tree.Avl.insert 7%n0
-                (Tree.Avl.insert 6%n0
-                  (Tree.Avl.insert 5%n0
-                    (Tree.Avl.insert 4%n0
-                      (Tree.Avl.insert 3%n0
-                        (Tree.Avl.insert 2%n0
-                          (Tree.Avl.insert 1%n0 Tree.Avl.Leaf)))))))))))
+  : ((Tree.Avl.remove 2%n0
+        (Tree.Avl.remove 3%n0
+          (Tree.Avl.remove 1%n0
+            (Tree.Avl.insert 7%n0
+              (Tree.Avl.insert 6%n0
+                (Tree.Avl.insert 5%n0
+                  (Tree.Avl.insert 4%n0
+                    (Tree.Avl.insert 3%n0
+                      (Tree.Avl.insert 2%n0
+                        (Tree.Avl.insert 1%n0 Tree.Avl.Leaf)))))))))) \into Tree.Binary Nat0)
+      \into \List[Nat0]
     = (4%n0 :: 5%n0 :: 6%n0 :: 7%n0 :: [])%list
     /\ Tree.Avl.height
         (Tree.Avl.remove 2%n0
@@ -2077,8 +2073,8 @@ Example types_collection_all_delivers_tree_avl_popping_minimum_membership
   : forall (A : Type) (t : Tree.Avl A) (m : A) (rest : Tree.Avl A),
       Tree.Avl.pop.minimum t = Some (m \product rest) ->
       forall (b : A),
-        Tree.Binary.Contains b (Tree.Avl.convert.into.tree t)
-          <-> b = m \/ Tree.Binary.Contains b (Tree.Avl.convert.into.tree rest)
+        Tree.Binary.Contains b (t \into Tree.Binary A)
+          <-> b = m \/ Tree.Binary.Contains b (rest \into Tree.Binary A)
   := @Tree.Avl.Law.popping.minimum.membership.
 
 Example types_collection_all_delivers_tree_avl_popping_minimum_minimality
@@ -2086,7 +2082,7 @@ Example types_collection_all_delivers_tree_avl_popping_minimum_minimality
       (forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
       forall (t : Tree.Avl A) (m : A) (rest : Tree.Avl A),
         Tree.Avl.Ordered R t -> Tree.Avl.pop.minimum t = Some (m \product rest) ->
-        Tree.Binary.All (fun (b : A) . R m b) (Tree.Avl.convert.into.tree rest)
+        Tree.Binary.All (fun (b : A) . R m b) (rest \into Tree.Binary A)
   := @Tree.Avl.Law.popping.minimum.minimality.
 
 Example types_collection_all_delivers_tree_avl_popping_minimum_preservation_order
@@ -2123,17 +2119,17 @@ Example types_collection_all_delivers_tree_avl_popping_minimum_shrinkage
 
 Example types_collection_all_delivers_tree_avl_joining_membership
   : forall (A : Type) (l : Tree.Avl A) (r : Tree.Avl A) (b : A),
-      Tree.Binary.Contains b (Tree.Avl.convert.into.tree (Tree.Avl.join l r))
-      <-> Tree.Binary.Contains b (Tree.Avl.convert.into.tree l)
-        \/ Tree.Binary.Contains b (Tree.Avl.convert.into.tree r)
+      Tree.Binary.Contains b ((Tree.Avl.join l r) \into Tree.Binary A)
+      <-> Tree.Binary.Contains b (l \into Tree.Binary A)
+        \/ Tree.Binary.Contains b (r \into Tree.Binary A)
   := @Tree.Avl.Law.joining.membership.
 
 Example types_collection_all_delivers_tree_avl_joining_preservation_order
   : forall (A : Type) (R : A -> A -> Prop),
       (forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
       forall (b : A) (l : Tree.Avl A) (r : Tree.Avl A),
-        Tree.Binary.All (fun (x : A) . R x b) (Tree.Avl.convert.into.tree l) ->
-        Tree.Binary.All (fun (x : A) . R b x) (Tree.Avl.convert.into.tree r) ->
+        Tree.Binary.All (fun (x : A) . R x b) (l \into Tree.Binary A) ->
+        Tree.Binary.All (fun (x : A) . R b x) (r \into Tree.Binary A) ->
         Tree.Avl.Ordered R l -> Tree.Avl.Ordered R r -> Tree.Avl.Ordered R (Tree.Avl.join l r)
   := @Tree.Avl.Law.joining.preservation.order.
 
@@ -2155,8 +2151,8 @@ Example types_collection_all_delivers_tree_avl_removal_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       forall (a : A) (b : A) (t : Tree.Avl A),
         Tree.Avl.Ordered R t ->
-        (Tree.Binary.Contains b (Tree.Avl.convert.into.tree (Tree.Avl.remove a t))
-          <-> Tree.Binary.Contains b (Tree.Avl.convert.into.tree t) /\ ~ (b = a))
+        (Tree.Binary.Contains b ((Tree.Avl.remove a t) \into Tree.Binary A)
+          <-> Tree.Binary.Contains b (t \into Tree.Binary A) /\ ~ (b = a))
   := @Tree.Avl.Law.removal.membership.
 
 Example types_collection_all_delivers_tree_avl_removal_preservation_order
@@ -2232,37 +2228,36 @@ Example types_collection_all_delivers_tree_avl_validity_reflection
 
 Example types_collection_all_delivers_tree_avl_balancing_size
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A),
-      Tree.Binary.size (Tree.Avl.convert.into.tree (Tree.Avl.balance l a r))
-      = Tree.Binary.size (Tree.Avl.convert.into.tree (Tree.Avl.node l a r))
+      Tree.Binary.size ((Tree.Avl.balance l a r) \into Tree.Binary A)
+      = Tree.Binary.size ((Tree.Avl.node l a r) \into Tree.Binary A)
   := @Tree.Avl.Law.balancing.size.
 
 Example types_collection_all_delivers_tree_avl_joining_size
   : forall (A : Type) (l : Tree.Avl A) (r : Tree.Avl A),
-      Tree.Binary.size (Tree.Avl.convert.into.tree (Tree.Avl.join l r))
-      = (Tree.Binary.size (Tree.Avl.convert.into.tree l)
-          + Tree.Binary.size (Tree.Avl.convert.into.tree r))%nat0_fast
+      Tree.Binary.size ((Tree.Avl.join l r) \into Tree.Binary A)
+      = (Tree.Binary.size (l \into Tree.Binary A)
+          + Tree.Binary.size (r \into Tree.Binary A))%nat0_fast
   := @Tree.Avl.Law.joining.size.
 
 Example types_collection_all_delivers_tree_avl_insertion_size_growth
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A)
         (t : Tree.Avl A),
       Tree.Avl.test.member a t = false ->
-      Tree.Binary.size (Tree.Avl.convert.into.tree (Tree.Avl.insert a t))
-      = (\increment (Tree.Binary.size (Tree.Avl.convert.into.tree t)))%nat0_fast
+      Tree.Binary.size ((Tree.Avl.insert a t) \into Tree.Binary A)
+      = (\increment (Tree.Binary.size (t \into Tree.Binary A)))%nat0_fast
   := @Tree.Avl.Law.insertion.size.growth.
 
 Example types_collection_all_delivers_tree_avl_removal_size_shrinkage
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A)
         (t : Tree.Avl A),
       Tree.Avl.test.member a t = true ->
-      (\increment (Tree.Binary.size (Tree.Avl.convert.into.tree (Tree.Avl.remove a t))))%nat0_fast
-      = Tree.Binary.size (Tree.Avl.convert.into.tree t)
+      (\increment (Tree.Binary.size ((Tree.Avl.remove a t) \into Tree.Binary A)))%nat0_fast
+      = Tree.Binary.size (t \into Tree.Binary A)
   := @Tree.Avl.Law.removal.size.shrinkage.
 
 Example types_collection_all_computes_tree_avl_insert_present_size
   : Tree.Binary.size
-      (Tree.Avl.convert.into.tree
-        (Tree.Avl.insert 1%n0 (Tree.Avl.insert 1%n0 Tree.Avl.Leaf)))
+      ((Tree.Avl.insert 1%n0 (Tree.Avl.insert 1%n0 Tree.Avl.Leaf)) \into Tree.Binary Nat0)
     = 1%nat0_fast_decimal
   := Identity.reflexivity _.
 
@@ -2315,8 +2310,8 @@ Example types_collection_all_delivers_tree_avl_mapping_commutation_joining
 
 Example types_collection_all_delivers_tree_avl_mapping_commutation_conversion_tree
   : forall (A : Type) (B : Type) (f : A -> B) (t : Tree.Avl A),
-      Tree.Avl.convert.into.tree (Tree.Avl.map f t)
-        = Tree.Binary.map f (Tree.Avl.convert.into.tree t)
+      (Tree.Avl.map f t) \into Tree.Binary B
+        = Tree.Binary.map f (t \into Tree.Binary A)
   := @Tree.Avl.Law.mapping.commutation.conversion.tree.
 
 Example types_collection_all_delivers_tree_avl_mapping_preservation_measurement
@@ -2331,34 +2326,34 @@ Example types_collection_all_delivers_tree_avl_mapping_preservation_balance
 
 Example types_collection_all_delivers_tree_avl_mapping_preservation_size
   : forall (A : Type) (B : Type) (f : A -> B) (t : Tree.Avl A),
-      Tree.Binary.size (Tree.Avl.convert.into.tree (Tree.Avl.map f t))
-      = Tree.Binary.size (Tree.Avl.convert.into.tree t)
+      Tree.Binary.size ((Tree.Avl.map f t) \into Tree.Binary B)
+      = Tree.Binary.size (t \into Tree.Binary A)
   := @Tree.Avl.Law.mapping.preservation.size.
 
 Example types_collection_all_delivers_tree_avl_mapping_preservation_membership
   : forall (A : Type) (B : Type) (f : A -> B) (a : A) (t : Tree.Avl A),
-      Tree.Binary.Contains a (Tree.Avl.convert.into.tree t)
-      -> Tree.Binary.Contains (f a) (Tree.Avl.convert.into.tree (Tree.Avl.map f t))
+      Tree.Binary.Contains a (t \into Tree.Binary A)
+      -> Tree.Binary.Contains (f a) ((Tree.Avl.map f t) \into Tree.Binary B)
   := @Tree.Avl.Law.mapping.preservation.membership.
 
 Example types_collection_all_delivers_tree_avl_contains
   : forall (A : Type) (a : A) (t : Tree.Avl A),
-      Tree.Avl.Contains a t = Tree.Binary.Contains a (Tree.Avl.convert.into.tree t)
+      Tree.Avl.Contains a t = Tree.Binary.Contains a (t \into Tree.Binary A)
   := fun (A : Type) (a : A) (t : Tree.Avl A) .
-      Identity.reflexivity (Tree.Binary.Contains a (Tree.Avl.convert.into.tree t)).
+      Identity.reflexivity (Tree.Binary.Contains a (t \into Tree.Binary A)).
 
 Example types_collection_all_delivers_tree_avl_sized
   : forall (A : Type) (t : Tree.Avl A),
-      Sized.cardinality t = Tree.Binary.size (Tree.Avl.convert.into.tree t)
+      Sized.cardinality t = Tree.Binary.size (t \into Tree.Binary A)
   := fun (A : Type) (t : Tree.Avl A) .
-      Identity.reflexivity (Tree.Binary.size (Tree.Avl.convert.into.tree t)).
+      Identity.reflexivity (Tree.Binary.size (t \into Tree.Binary A)).
 
 Example types_collection_all_delivers_tree_avl_container
   : forall (A : Type) (a : A) (t : Tree.Avl A), Container.Contains a t = Tree.Avl.Contains a t
   := fun (A : Type) (a : A) (t : Tree.Avl A) . Identity.reflexivity (Tree.Avl.Contains a t).
 
 Example types_collection_all_computes_tree_avl_iterable
-  : List.convert.from.iterator
+  : List.collect
       (Iterable.seed
         (Tree.Avl.insert 2%n0
           (Tree.Avl.insert 1%n0 (Tree.Avl.insert 3%n0 Tree.Avl.Leaf))))
@@ -2367,8 +2362,8 @@ Example types_collection_all_computes_tree_avl_iterable
 
 Example types_collection_all_delivers_tree_avl_iteration_specification
   : forall (A : Type) (t : Tree.Avl A),
-      List.convert.from.iterator (Iterable.seed t)
-      = Tree.Binary.convert.into.list (Tree.Avl.convert.into.tree t)
+      List.collect (Iterable.seed t)
+      = (t \into Tree.Binary A) \into \List[A]
   := @Tree.Avl.Law.iteration.specification.
 
 Example types_collection_all_delivers_tree_avl_membership_notation
@@ -2425,20 +2420,20 @@ Example types_collection_all_delivers_tree_heap_min_merging_preservation_rank
 Example types_collection_all_delivers_tree_heap_min_merging_counting
   : forall (A : Type) (ordering : A -> A -> Bool) (p : A -> Bool) (h1 : Tree.Heap A)
         (h2 : Tree.Heap A),
-      List.count p (Tree.Heap.convert.into.list (Tree.Heap.Min.merge.via ordering h1 h2))
-      = (List.count p (Tree.Heap.convert.into.list h1)
-          + List.count p (Tree.Heap.convert.into.list h2))%nat0_fast
+      List.count p ((Tree.Heap.Min.merge.via ordering h1 h2) \into \List[A])
+      = (List.count p (h1 \into \List[A])
+          + List.count p (h2 \into \List[A]))%nat0_fast
   := @Tree.Heap.Min.Law.merging.via.counting.
 
 Example types_collection_all_delivers_tree_heap_conversion_case_base
-  : forall (A : Type), Tree.Heap.convert.into.list (@Tree.Heap.Leaf A) = []%list
-  := @Tree.Heap.Law.conversion.case.base.
+  : forall (A : Type), (@Tree.Heap.Leaf A) \into \List[A] = []%list
+  := @Tree.Heap.Law.conversion.into.list.case.base.
 
 Example types_collection_all_delivers_tree_heap_conversion_case_recurrence
   : forall (A : Type) (l : Tree.Heap A) (a : A) (r : Tree.Heap A) (n : Nat0.Fast),
-      Tree.Heap.convert.into.list (Tree.Heap.Node l a r n)
-      = (Tree.Heap.convert.into.list l ++ a :: Tree.Heap.convert.into.list r)%list
-  := @Tree.Heap.Law.conversion.case.recurrence.
+      (Tree.Heap.Node l a r n) \into \List[A]
+      = ((l \into \List[A]) ++ a :: (r \into \List[A]))%list
+  := @Tree.Heap.Law.conversion.into.list.case.recurrence.
 
 Example types_collection_all_delivers_tree_heap_min_top_minimality
   : forall (A : Type) (ordering : A -> A -> Bool),
@@ -2452,8 +2447,8 @@ Example types_collection_all_delivers_tree_heap_min_popping_counting
   : forall (A : Type) (ordering : A -> A -> Bool) (p : A -> Bool) (h : Tree.Heap A) (a : A)
       (h' : Tree.Heap A),
       Tree.Heap.Min.pop.via ordering h = Some (a \product h')
-      -> List.count p (Tree.Heap.convert.into.list h)
-        = List.count p (a :: Tree.Heap.convert.into.list h')%list
+      -> List.count p (h \into \List[A])
+        = List.count p (a :: (h' \into \List[A]))%list
   := @Tree.Heap.Min.Law.popping.via.counting.
 
 Example types_collection_all_delivers_tree_heap_max_top_maximality
@@ -2466,15 +2461,15 @@ Example types_collection_all_delivers_tree_heap_max_top_maximality
 
 Example types_collection_all_delivers_tree_heap_contains
   : forall (A : Type) (a : A) (h : Tree.Heap A),
-      Tree.Heap.Contains a h = List.Contains a (Tree.Heap.convert.into.list h)
+      Tree.Heap.Contains a h = List.Contains a (h \into \List[A])
   := fun (A : Type) (a : A) (h : Tree.Heap A) .
-      Identity.reflexivity (List.Contains a (Tree.Heap.convert.into.list h)).
+      Identity.reflexivity (List.Contains a (h \into \List[A])).
 
 Example types_collection_all_delivers_tree_heap_sized
   : forall (A : Type) (h : Tree.Heap A),
-      Sized.cardinality h = List.length (Tree.Heap.convert.into.list h)
+      Sized.cardinality h = List.length (h \into \List[A])
   := fun (A : Type) (h : Tree.Heap A) .
-      Identity.reflexivity (List.length (Tree.Heap.convert.into.list h)).
+      Identity.reflexivity (List.length (h \into \List[A])).
 
 Example types_collection_all_delivers_tree_heap_container
   : forall (A : Type) (a : A) (h : Tree.Heap A), Container.Contains a h = Tree.Heap.Contains a h
@@ -2482,7 +2477,7 @@ Example types_collection_all_delivers_tree_heap_container
 
 Example types_collection_all_delivers_tree_heap_iteration_specification
   : forall (A : Type) (h : Tree.Heap A),
-      List.convert.from.iterator (Iterable.seed h) = Tree.Heap.convert.into.list h
+      List.collect (Iterable.seed h) = h \into \List[A]
   := @Tree.Heap.Law.iteration.specification.
 
 Example types_collection_all_delivers_tree_heap_membership_notation
@@ -2498,11 +2493,11 @@ Example types_collection_all_delivers_menge_ordered
   : Menge.Ordered Nat0
   := Menge.Ordered.empty.
 
-Example types_collection_all_computes_menge_ordered_convert_into_list
-  : Menge.Ordered.convert.into.list
-      (Menge.Ordered.insert 2%n0
-        (Menge.Ordered.insert 3%n0 (Menge.Ordered.insert 1%n0 (Menge.Ordered.empty))))
-    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+Example types_collection_all_computes_menge_ordered_into_list
+  : (Menge.Ordered.insert 2%n0
+      (Menge.Ordered.insert 3%n0 (Menge.Ordered.insert 1%n0 (Menge.Ordered.empty))))
+      \into \List[Nat0]
+    =(1%n0 :: 2%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_menge_ordered_empty_notation
@@ -2510,18 +2505,16 @@ Example types_collection_all_computes_menge_ordered_empty_notation
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_menge_ordered_literal
-  : Menge.Ordered.convert.into.list { 3%n0, 1%n0, 3%n0 }
+  : ({ 3%n0, 1%n0, 3%n0 })%menge_ordered \into \List[Nat0]
     = (1%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_menge_ordered_operation_notations
-  : Menge.Ordered.convert.into.list ({ 1%n0, 2%n0 } ++ { 2%n0, 3%n0 })
+  : ({ 1%n0, 2%n0 } ++ { 2%n0, 3%n0 })%menge_ordered \into \List[Nat0]
     = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
-    /\ Menge.Ordered.convert.into.list
-        ({ 1%n0, 2%n0 } ** { 2%n0, 3%n0 })
+    /\ ({ 1%n0, 2%n0 } ** { 2%n0, 3%n0 })%menge_ordered \into \List[Nat0]
         = (2%n0 :: [])%list
-    /\ Menge.Ordered.convert.into.list
-        ({ 1%n0, 2%n0 } -- { 2%n0, 3%n0 })
+    /\ ({ 1%n0, 2%n0 } -- { 2%n0, 3%n0 })%menge_ordered \into \List[Nat0]
         = (1%n0 :: [])%list
   := (Identity.reflexivity _) \conj
       ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
@@ -2558,13 +2551,13 @@ Example types_collection_all_computes_menge_ordered_insert_present
 Example types_collection_all_delivers_menge_ordered_conversion_injectivity
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (s1 : Menge.Ordered A)
         (s2 : Menge.Ordered A),
-      Menge.Ordered.convert.into.tree s1 = Menge.Ordered.convert.into.tree s2 -> s1 = s2
+      s1 \into Tree.Canonical A = s2 \into Tree.Canonical A -> s1 = s2
   := @Menge.Ordered.Law.conversion.injectivity.
 
 Example types_collection_all_delivers_menge_ordered_extensionality
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (s : Menge.Ordered A)
         (t : Menge.Ordered A),
-      Menge.Ordered.convert.into.list s = Menge.Ordered.convert.into.list t -> s = t
+      s \into \List[A] = t \into \List[A] -> s = t
   := @Menge.Ordered.Law.extensionality.
 
 Example types_collection_all_delivers_menge_ordered_membership_extensionality
@@ -2586,10 +2579,10 @@ Example types_collection_all_delivers_menge_ordered_insertion_membership
   := @Menge.Ordered.Law.insertion.membership.
 
 Example types_collection_all_computes_menge_ordered_remove
-  : Menge.Ordered.convert.into.list
-      (Menge.Ordered.remove 2%n0
-        (Menge.Ordered.insert 2%n0
-          (Menge.Ordered.insert 3%n0 (Menge.Ordered.insert 1%n0 (Menge.Ordered.empty)))))
+  : (Menge.Ordered.remove 2%n0
+      (Menge.Ordered.insert 2%n0
+        (Menge.Ordered.insert 3%n0 (Menge.Ordered.insert 1%n0 (Menge.Ordered.empty)))))
+      \into \List[Nat0]
     = (1%n0 :: 3%n0 :: [])%list
     /\ Menge.Ordered.size
         (Menge.Ordered.remove 2%n0
@@ -2607,7 +2600,7 @@ Example types_collection_all_delivers_menge_ordered_removal_membership
 
 Example types_collection_all_delivers_menge_ordered_conversion_size
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (s : Menge.Ordered A),
-      List.length (Menge.Ordered.convert.into.list s) = Menge.Ordered.size s
+      List.length (s \into \List[A]) = Menge.Ordered.size s
   := @Menge.Ordered.Law.conversion.size.
 
 Example types_collection_all_delivers_menge_ordered_insertion_size_growth
@@ -2638,53 +2631,49 @@ Example types_collection_all_delivers_menge_ordered_removal_size_invariance
         -> Menge.Ordered.size (Menge.Ordered.remove a s) = Menge.Ordered.size s
   := @Menge.Ordered.Law.removal.size.invariance.
 
-Example types_collection_all_computes_menge_ordered_convert_from_list_fold
-  : Menge.Ordered.convert.into.list
-      (Menge.Ordered.convert.from.list (3%n0 :: 1%n0 :: 3%n0 :: 2%n0 :: [])%list)
-    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+Example types_collection_all_computes_menge_ordered_from_list_fold
+  : ((3%n0 :: 1%n0 :: 3%n0 :: 2%n0 :: [])%list \into Menge.Ordered Nat0) \into \List[Nat0]
+    =(1%n0 :: 2%n0 :: 3%n0 :: [])%list
     /\ Menge.Ordered.fold
         (fun (acc : Nat0) (a : Nat0) . (acc + a)%n0) 0%n0
-        (Menge.Ordered.convert.from.list (3%n0 :: 1%n0 :: 3%n0 :: 2%n0 :: [])%list)
+        (((3%n0 :: 1%n0 :: 3%n0 :: 2%n0 :: [])%list \into Menge.Ordered Nat0))
         = 6%n0
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_menge_ordered_conversion_list_case_base
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
-      @Menge.Ordered.convert.from.list A E R O []%list = Menge.Ordered.empty
+      ([]%list \into Menge.Ordered A) = Menge.Ordered.empty
   := @Menge.Ordered.Law.conversion.list.case.base.
 
 Example types_collection_all_delivers_menge_ordered_conversion_list_appending
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (l : List A) (a : A),
-      Menge.Ordered.convert.from.list (List.append a l)
-      = Menge.Ordered.insert a (Menge.Ordered.convert.from.list l)
+      (List.append a l) \into Menge.Ordered A
+      = Menge.Ordered.insert a (l \into Menge.Ordered A)
   := @Menge.Ordered.Law.conversion.list.appending.
 
 Example types_collection_all_delivers_menge_ordered_conversion_list_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (l : List A),
-      Menge.Ordered.test.member a (Menge.Ordered.convert.from.list l) = true <-> a \in l
+      Menge.Ordered.test.member a (l \into Menge.Ordered A) = true <-> a \in l
   := @Menge.Ordered.Law.conversion.list.membership.
 
 Example types_collection_all_computes_menge_ordered_operations
-  : Menge.Ordered.convert.into.list
-      (Menge.Ordered.union
-        (Menge.Ordered.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: [])%list)
-        (Menge.Ordered.convert.from.list (3%n0 :: 4%n0 :: [])%list))
+  : (Menge.Ordered.union
+      ((1%n0 :: 2%n0 :: 3%n0 :: [])%list \into Menge.Ordered Nat0)
+      ((3%n0 :: 4%n0 :: [])%list \into Menge.Ordered Nat0)) \into \List[Nat0]
     = (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: [])%list
-    /\ Menge.Ordered.convert.into.list
-        (Menge.Ordered.intersection
-          (Menge.Ordered.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: [])%list)
-          (Menge.Ordered.convert.from.list (3%n0 :: 4%n0 :: [])%list))
+    /\ (Menge.Ordered.intersection
+        ((1%n0 :: 2%n0 :: 3%n0 :: [])%list \into Menge.Ordered Nat0)
+        ((3%n0 :: 4%n0 :: [])%list \into Menge.Ordered Nat0)) \into \List[Nat0]
         = (3%n0 :: [])%list
-    /\ Menge.Ordered.convert.into.list
-        (Menge.Ordered.difference
-          (Menge.Ordered.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: [])%list)
-          (Menge.Ordered.convert.from.list (3%n0 :: 4%n0 :: [])%list))
+    /\ (Menge.Ordered.difference
+        ((1%n0 :: 2%n0 :: 3%n0 :: [])%list \into Menge.Ordered Nat0)
+        ((3%n0 :: 4%n0 :: [])%list \into Menge.Ordered Nat0)) \into \List[Nat0]
         = (1%n0 :: 2%n0 :: [])%list
     /\ Menge.Ordered.test.included
-        (Menge.Ordered.convert.from.list (2%n0 :: 3%n0 :: [])%list)
-        (Menge.Ordered.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: [])%list)
+        ((2%n0 :: 3%n0 :: [])%list \into Menge.Ordered Nat0)
+        ((1%n0 :: 2%n0 :: 3%n0 :: [])%list \into Menge.Ordered Nat0)
         = true
   := (Identity.reflexivity _) \conj
       ((Identity.reflexivity _) \conj
@@ -2702,7 +2691,7 @@ Example types_collection_all_delivers_menge_ordered_insertion_iteration_membersh
 Example types_collection_all_delivers_menge_ordered_conversion_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (s : Menge.Ordered A),
-      Menge.Ordered.test.member a s = true <-> a \in Menge.Ordered.convert.into.list s
+      Menge.Ordered.test.member a s = true <-> a \in (s \into \List[A])
   := @Menge.Ordered.Law.conversion.membership.
 
 Example types_collection_all_delivers_menge_ordered_filtering_membership
@@ -2866,14 +2855,14 @@ Example types_collection_all_delivers_menge_ordered_container
       Identity.reflexivity (Menge.Ordered.Contains a s).
 
 Example types_collection_all_computes_menge_ordered_iterable
-  : List.convert.from.iterator
-      (Iterable.seed (Menge.Ordered.convert.from.list (3%n0 :: 1%n0 :: 2%n0 :: [])%list))
+  : List.collect
+      (Iterable.seed (((3%n0 :: 1%n0 :: 2%n0 :: [])%list \into Menge.Ordered Nat0)))
     = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_menge_ordered_iteration_specification
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (s : Menge.Ordered A),
-      List.convert.from.iterator (Iterable.seed s) = Menge.Ordered.convert.into.list s
+      List.collect (Iterable.seed s) = s \into \List[A]
   := @Menge.Ordered.Law.iteration.specification.
 
 Example types_collection_all_delivers_menge_ordered_membership_notation
@@ -2926,13 +2915,13 @@ Example types_collection_all_delivers_menge_ordered_absorption
 Example types_collection_all_computes_menge_ordered_notations
   : let s : Menge.Ordered Nat0 := { 3%n0, 1%n0, 2%n0, 3%n0 }%menge_ordered in
     let t : Menge.Ordered Nat0 := { 2%n0, 4%n0 }%menge_ordered in
-    Menge.Ordered.convert.into.list (s ++ t) = (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: [])%list
-    /\ Menge.Ordered.convert.into.list (s \union t) = (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: [])%list
-    /\ Menge.Ordered.convert.into.list (s ** t) = (2%n0 :: [])%list
-    /\ Menge.Ordered.convert.into.list (s \intersection t) = (2%n0 :: [])%list
-    /\ Menge.Ordered.convert.into.list (s -- t) = (1%n0 :: 3%n0 :: [])%list
-    /\ Menge.Ordered.convert.into.list (s \difference t) = (1%n0 :: 3%n0 :: [])%list
-    /\ Menge.Ordered.convert.into.list ({}%menge_ordered : Menge.Ordered Nat0) = []%list
+    (s ++ t)%menge_ordered \into \List[Nat0] = (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: [])%list
+    /\ (s \union t)%menge_ordered \into \List[Nat0] = (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: [])%list
+    /\ (s ** t)%menge_ordered \into \List[Nat0] = (2%n0 :: [])%list
+    /\ (s \intersection t)%menge_ordered \into \List[Nat0] = (2%n0 :: [])%list
+    /\ (s -- t)%menge_ordered \into \List[Nat0] = (1%n0 :: 3%n0 :: [])%list
+    /\ (s \difference t)%menge_ordered \into \List[Nat0] = (1%n0 :: 3%n0 :: [])%list
+    /\ ({}%menge_ordered : Menge.Ordered Nat0) \into \List[Nat0] = []%list
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
       \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
       \conj (Identity.reflexivity _).
@@ -2969,7 +2958,7 @@ Example types_collection_all_computes_menge_ordered_instances
   : let s : Menge.Ordered Nat0 := { 3%n0, 1%n0, 2%n0 }%menge_ordered in
     Sized.cardinality s = 3%nat0_fast_decimal /\ (s == s) = true
     /\ Hash.digest Hasher.Polynomial s
-       = Hash.digest Hasher.Polynomial (Menge.Ordered.convert.into.tree s)
+       = Hash.digest Hasher.Polynomial (s \into Tree.Canonical Nat0)
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_menge_operations
@@ -3059,44 +3048,44 @@ Example types_collection_all_delivers_menge_lattice_order
 
 Example types_collection_all_delivers_menge_iteration_specification
   : forall (s : Menge Nat0),
-        List.convert.from.iterator (Iterable.seed s) = Menge.convert.into.list s
+        List.collect (Iterable.seed s) = s \into \List[Nat0]
   := Menge.Law.iteration.specification.
 
-Example types_collection_all_computes_menge_convert_bool
-  : Menge.convert.into.bool { Unit.introduction }%menge = true
-    /\ Menge.convert.into.bool (Menge.empty : Menge Unit) = false
-    /\ Menge.convert.into.list (Menge.convert.from.bool true) = (Unit.introduction :: [])%list
-    /\ Menge.convert.into.list (Menge.convert.from.bool false) = []%list
+Example types_collection_all_computes_menge_bool_conversion
+  : { Unit.introduction }%menge \into \Bool = true
+    /\ (Menge.empty : Menge Unit) \into \Bool = false
+    /\ (true \into Menge \Unit) \into \List[\Unit] = (Unit.introduction :: [])%list
+    /\ (false \into Menge \Unit) \into \List[\Unit] = []%list
   := Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
        \conj Identity.reflexivity _.
 
 Example types_collection_all_delivers_menge_conversion_bool
-  : (forall (b : Bool), Menge.convert.into.bool (Menge.convert.from.bool b) = b)
-    /\ (forall (s : Menge Unit), Menge.convert.from.bool (Menge.convert.into.bool s) = s)
+  : (forall (b : Bool), (b \into Menge \Unit) \into \Bool = b)
+    /\ (forall (s : Menge Unit), (s \into \Bool) \into Menge \Unit = s)
     /\ (forall (s : Menge Unit) (t : Menge Unit),
-          Menge.convert.into.bool (Menge.union s t)
-          = (Menge.convert.into.bool s) \or (Menge.convert.into.bool t))
+          (Menge.union s t) \into \Bool
+          = (s \into \Bool) \or (t \into \Bool))
     /\ (forall (s : Menge Unit) (t : Menge Unit),
           Menge.Included s t
-          <-> ((Menge.convert.into.bool s) \implies (Menge.convert.into.bool t)) = true)
+          <-> ((s \into \Bool) \implies (t \into \Bool)) = true)
   := Menge.Law.conversion.bool.retraction \conj Menge.Law.conversion.bool.section
        \conj Menge.Law.conversion.bool.union \conj Menge.Law.conversion.bool.inclusion.
 
 Example types_collection_all_computes_menge_ordered_lookups
   : Menge.Ordered.minimum
-      (Menge.Ordered.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+      (((3%n0 :: 1%n0 :: 5%n0 :: [])%list \into Menge.Ordered Nat0))
     = Some 1%n0
     /\ Menge.Ordered.maximum
-        (Menge.Ordered.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+        (((3%n0 :: 1%n0 :: 5%n0 :: [])%list \into Menge.Ordered Nat0))
         = Some 5%n0
     /\ Menge.Ordered.floor 4%n0
-        (Menge.Ordered.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+        (((3%n0 :: 1%n0 :: 5%n0 :: [])%list \into Menge.Ordered Nat0))
         = Some 3%n0
     /\ Menge.Ordered.ceiling 4%n0
-        (Menge.Ordered.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+        (((3%n0 :: 1%n0 :: 5%n0 :: [])%list \into Menge.Ordered Nat0))
         = Some 5%n0
     /\ Menge.Ordered.ceiling 6%n0
-        (Menge.Ordered.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+        (((3%n0 :: 1%n0 :: 5%n0 :: [])%list \into Menge.Ordered Nat0))
         = None
   := (Identity.reflexivity _) \conj
       ((Identity.reflexivity _) \conj
@@ -3167,72 +3156,67 @@ Example types_collection_all_delivers_menge_ordered_ceiling_specification
 
 Example types_collection_all_computes_multiset_avl_count
   : Multiset.Avl.count 1%n0
-      (Multiset.Avl.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+      (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset.Avl Nat0))
     = 2%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_multiset_avl_size
   : Multiset.Avl.size
-      (Multiset.Avl.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+      (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset.Avl Nat0))
     = 3%nat0_fast_decimal
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_multiset_avl_convert_into_list
-  : Multiset.Avl.convert.into.list
-      (Multiset.Avl.convert.from.list (2%n0 :: 1%n0 :: 2%n0 :: [])%list)
-    = (1%n0 :: 2%n0 :: 2%n0 :: [])%list
+Example types_collection_all_computes_multiset_avl_into_list
+  : ((2%n0 :: 1%n0 :: 2%n0 :: [])%list \into Multiset.Avl Nat0) \into \List[Nat0]
+    =(1%n0 :: 2%n0 :: 2%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_multiset_avl_intersection
-  : Multiset.Avl.convert.into.list
-      (Multiset.Avl.intersection
-        (Multiset.Avl.convert.from.list (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
-        (Multiset.Avl.convert.from.list (1%n0 :: 3%n0 :: [])%list))
+  : (Multiset.Avl.intersection
+      ((1%n0 :: 1%n0 :: 2%n0 :: [])%list \into Multiset.Avl Nat0)
+      ((1%n0 :: 3%n0 :: [])%list \into Multiset.Avl Nat0)) \into \List[Nat0]
     = (1%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_multiset_avl_difference
-  : Multiset.Avl.convert.into.list
-      (Multiset.Avl.difference
-        (Multiset.Avl.convert.from.list (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
-        (Multiset.Avl.convert.from.list (1%n0 :: [])%list))
+  : (Multiset.Avl.difference
+      ((1%n0 :: 1%n0 :: 2%n0 :: [])%list \into Multiset.Avl Nat0)
+      ((1%n0 :: [])%list \into Multiset.Avl Nat0)) \into \List[Nat0]
     = (1%n0 :: 2%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_multiset_avl_test_included
   : Multiset.Avl.test.included
-      (Multiset.Avl.convert.from.list (1%n0 :: [])%list)
-      (Multiset.Avl.convert.from.list (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
+      (((1%n0 :: [])%list \into Multiset.Avl Nat0))
+      (((1%n0 :: 1%n0 :: 2%n0 :: [])%list \into Multiset.Avl Nat0))
     = true
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_multiset_avl_test_included_refusal
   : Multiset.Avl.test.included
-      (Multiset.Avl.convert.from.list (1%n0 :: 1%n0 :: [])%list)
-      (Multiset.Avl.convert.from.list (1%n0 :: [])%list)
+      (((1%n0 :: 1%n0 :: [])%list \into Multiset.Avl Nat0))
+      (((1%n0 :: [])%list \into Multiset.Avl Nat0))
     = false
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_multiset_avl_test_member
   : Multiset.Avl.test.member 2%n0
-      (Multiset.Avl.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+      (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset.Avl Nat0))
     = true
     /\ Multiset.Avl.test.member 3%n0
-        (Multiset.Avl.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+        (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset.Avl Nat0))
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_multiset_avl_distinct
-  : Multiset.Avl.convert.into.list
-      (Multiset.Avl.distinct
-        (Multiset.Avl.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: 1%n0 :: [])%list))
+  : (Multiset.Avl.distinct
+      ((1%n0 :: 2%n0 :: 1%n0 :: 1%n0 :: [])%list \into Multiset.Avl Nat0)) \into \List[Nat0]
     = (1%n0 :: 2%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_multiset_avl_filter
-  : Multiset.Avl.convert.into.list
-      (Multiset.Avl.filter Nat0.test.even
-        (Multiset.Avl.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: 2%n0 :: [])%list))
+  : (Multiset.Avl.filter Nat0.test.even
+      ((1%n0 :: 2%n0 :: 3%n0 :: 2%n0 :: [])%list \into Multiset.Avl Nat0)) \into \List[Nat0]
     = (2%n0 :: 2%n0 :: [])%list
   := Identity.reflexivity _.
 
@@ -3299,35 +3283,34 @@ Example types_collection_all_delivers_multiset_avl_insertion_congruence
 Example types_collection_all_delivers_multiset_avl_conversion_from_specification
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
       (l : List K) (u : K),
-      Multiset.Avl.count u (Multiset.Avl.convert.from.list l)
+      Multiset.Avl.count u (l \into Multiset.Avl K)
       = List.count (fun (b : K) . (b == u)) l
   := @Multiset.Avl.Law.conversion.from.specification.
 
 Example types_collection_all_delivers_multiset_avl_conversion_into_specification
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
       (x : Multiset.Avl K) (u : K),
-      List.count (fun (b : K) . (b == u)) (Multiset.Avl.convert.into.list x)
+      List.count (fun (b : K) . (b == u)) (x \into \List[K])
       = Multiset.Avl.count u x
   := @Multiset.Avl.Law.conversion.into.specification.
 
 Example types_collection_all_computes_multiset_avl_supremum
   : Multiset.Avl.count 1%n0
       (Multiset.Avl.union
-        (Multiset.Avl.convert.from.list (1%n0 :: [])%list)
-        (Multiset.Avl.convert.from.list (1%n0 :: [])%list))
+        (((1%n0 :: [])%list \into Multiset.Avl Nat0))
+        (((1%n0 :: [])%list \into Multiset.Avl Nat0)))
     = 2%nat0_fast_decimal
     /\ Multiset.Avl.count 1%n0
         (Multiset.Avl.supremum
-          (Multiset.Avl.convert.from.list (1%n0 :: [])%list)
-          (Multiset.Avl.convert.from.list (1%n0 :: [])%list))
+          (((1%n0 :: [])%list \into Multiset.Avl Nat0))
+          (((1%n0 :: [])%list \into Multiset.Avl Nat0)))
         = 1%nat0_fast_decimal
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_collection_all_computes_multiset_avl_supremum_convert_into_list
-  : Multiset.Avl.convert.into.list
-      (Multiset.Avl.supremum
-        (Multiset.Avl.convert.from.list (1%n0 :: 1%n0 :: 2%n0 :: [])%list)
-        (Multiset.Avl.convert.from.list (1%n0 :: 3%n0 :: [])%list))
+Example types_collection_all_computes_multiset_avl_supremum_into_list
+  : (Multiset.Avl.supremum
+      ((1%n0 :: 1%n0 :: 2%n0 :: [])%list \into Multiset.Avl Nat0)
+      ((1%n0 :: 3%n0 :: [])%list \into Multiset.Avl Nat0)) \into \List[Nat0]
     = (1%n0 :: 1%n0 :: 2%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
@@ -3438,18 +3421,18 @@ Example types_collection_all_delivers_multiset_avl_container
       Identity.reflexivity (Multiset.Avl.Contains a x).
 
 Example types_collection_all_computes_multiset_avl_iterable
-  : List.convert.from.iterator
-      (Iterable.seed (Multiset.Avl.convert.from.list (2%n0 :: 1%n0 :: 2%n0 :: [])%list))
+  : List.collect
+      (Iterable.seed (((2%n0 :: 1%n0 :: 2%n0 :: [])%list \into Multiset.Avl Nat0)))
     = (1%n0 :: 2%n0 :: 2%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_multiset_avl_iteration_specification
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : Multiset.Avl K),
-      List.convert.from.iterator (Iterable.seed x) = Multiset.Avl.convert.into.list x
+      List.collect (Iterable.seed x) = x \into \List[K]
   := @Multiset.Avl.Law.iteration.specification.
 
 Example types_collection_all_delivers_multiset_avl_membership_notation
-  : 2%n0 \in Multiset.Avl.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list.
+  : 2%n0 \in ((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset.Avl Nat0).
 Proof.
   unfold Container.Contains, Multiset_Avl_container, Multiset.Avl.Contains in |- *.
   intro e.
@@ -3474,62 +3457,62 @@ Example types_collection_all_computes_multiset_ordered_cardinality
 
 Example types_collection_all_computes_multiset_ordered_count
   : Multiset.Ordered.count 1%n0
-    (Multiset.Ordered.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+    (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset.Ordered Nat0))
     = 2%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_multiset_ordered_size
-  : Multiset.Ordered.size (Multiset.Ordered.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+  : Multiset.Ordered.size (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset.Ordered Nat0))
     = 3%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_multiset_ordered_union
   : Multiset.Ordered.count 1%n0
-    (Multiset.Ordered.union (Multiset.Ordered.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
-      (Multiset.Ordered.convert.from.list (1%n0 :: 3%n0 :: [])%list))
+    (Multiset.Ordered.union (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset.Ordered Nat0))
+      (((1%n0 :: 3%n0 :: [])%list \into Multiset.Ordered Nat0)))
     = 3%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_multiset_ordered_intersection
   : Multiset.Ordered.count 1%n0
     (Multiset.Ordered.intersection
-      (Multiset.Ordered.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
-      (Multiset.Ordered.convert.from.list (1%n0 :: 3%n0 :: [])%list))
+      (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset.Ordered Nat0))
+      (((1%n0 :: 3%n0 :: [])%list \into Multiset.Ordered Nat0)))
     = 1%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_multiset_ordered_supremum
   : Multiset.Ordered.count 1%n0
     (Multiset.Ordered.supremum
-      (Multiset.Ordered.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
-      (Multiset.Ordered.convert.from.list (1%n0 :: 3%n0 :: [])%list))
+      (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset.Ordered Nat0))
+      (((1%n0 :: 3%n0 :: [])%list \into Multiset.Ordered Nat0)))
     = 2%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_multiset_ordered_difference
   : Multiset.Ordered.count 1%n0
     (Multiset.Ordered.difference
-      (Multiset.Ordered.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
-      (Multiset.Ordered.convert.from.list (1%n0 :: 3%n0 :: [])%list))
+      (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset.Ordered Nat0))
+      (((1%n0 :: 3%n0 :: [])%list \into Multiset.Ordered Nat0)))
     = 1%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_multiset_ordered_test_member
   : Multiset.Ordered.test.member 2%n0
-    (Multiset.Ordered.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+    (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset.Ordered Nat0))
     = true
     /\ Multiset.Ordered.test.member 3%n0
-      (Multiset.Ordered.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+      (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset.Ordered Nat0))
       = false
   := Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _).
 
 Example types_collection_all_computes_multiset_ordered_test_included
-  : Multiset.Ordered.test.included (Multiset.Ordered.convert.from.list (1%n0 :: [])%list)
-    (Multiset.Ordered.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+  : Multiset.Ordered.test.included (((1%n0 :: [])%list \into Multiset.Ordered Nat0))
+    (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset.Ordered Nat0))
     = true
     /\ Multiset.Ordered.test.included
-      (Multiset.Ordered.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
-      (Multiset.Ordered.convert.from.list (1%n0 :: 3%n0 :: [])%list)
+      (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset.Ordered Nat0))
+      (((1%n0 :: 3%n0 :: [])%list \into Multiset.Ordered Nat0))
       = false
   := Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _).
 
@@ -3538,67 +3521,67 @@ Example types_collection_all_computes_multiset_cardinality
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_multiset_count
-  : Multiset.count 1%n0 (Multiset.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+  : Multiset.count 1%n0 (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset Nat0))
     = 2%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_multiset_size
-  : Multiset.size (Multiset.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+  : Multiset.size (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset Nat0))
     = 3%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_multiset_union
   : Multiset.count 1%n0
-    (Multiset.union (Multiset.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
-      (Multiset.convert.from.list (1%n0 :: 3%n0 :: [])%list))
+    (Multiset.union (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset Nat0))
+      (((1%n0 :: 3%n0 :: [])%list \into Multiset Nat0)))
     = 3%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_multiset_intersection
   : Multiset.count 1%n0
-    (Multiset.intersection (Multiset.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
-      (Multiset.convert.from.list (1%n0 :: 3%n0 :: [])%list))
+    (Multiset.intersection (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset Nat0))
+      (((1%n0 :: 3%n0 :: [])%list \into Multiset Nat0)))
     = 1%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_multiset_supremum
   : Multiset.count 1%n0
-    (Multiset.supremum (Multiset.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
-      (Multiset.convert.from.list (1%n0 :: 3%n0 :: [])%list))
+    (Multiset.supremum (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset Nat0))
+      (((1%n0 :: 3%n0 :: [])%list \into Multiset Nat0)))
     = 2%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_multiset_difference
   : Multiset.count 1%n0
-    (Multiset.difference (Multiset.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
-      (Multiset.convert.from.list (1%n0 :: 3%n0 :: [])%list))
+    (Multiset.difference (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset Nat0))
+      (((1%n0 :: 3%n0 :: [])%list \into Multiset Nat0)))
     = 1%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_multiset_test_member
-  : Multiset.test.member 2%n0 (Multiset.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list) = true
-    /\ Multiset.test.member 3%n0 (Multiset.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+  : Multiset.test.member 2%n0 (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset Nat0)) = true
+    /\ Multiset.test.member 3%n0 (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset Nat0))
       = false
   := Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _).
 
 Example types_collection_all_computes_multiset_test_included
-  : Multiset.test.included (Multiset.convert.from.list (1%n0 :: [])%list)
-    (Multiset.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
+  : Multiset.test.included (((1%n0 :: [])%list \into Multiset Nat0))
+    (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset Nat0))
     = true
-    /\ Multiset.test.included (Multiset.convert.from.list (1%n0 :: 2%n0 :: 1%n0 :: [])%list)
-      (Multiset.convert.from.list (1%n0 :: 3%n0 :: [])%list)
+    /\ Multiset.test.included (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset Nat0))
+      (((1%n0 :: 3%n0 :: [])%list \into Multiset Nat0))
       = false
   := Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _).
 
 Example types_collection_all_computes_multiset_ordered_equal_to
-  : Multiset.Ordered.equal_to (Multiset.Ordered.convert.from.list (1%n0 :: 2%n0 :: [])%list)
-      (Multiset.Ordered.convert.from.list (2%n0 :: 1%n0 :: [])%list)
+  : Multiset.Ordered.equal_to (((1%n0 :: 2%n0 :: [])%list \into Multiset.Ordered Nat0))
+      (((2%n0 :: 1%n0 :: [])%list \into Multiset.Ordered Nat0))
     = true
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_multiset_equal_to
-  : Multiset.equal_to (Multiset.convert.from.list (1%n0 :: 2%n0 :: [])%list)
-      (Multiset.convert.from.list (2%n0 :: 1%n0 :: [])%list)
+  : Multiset.equal_to (((1%n0 :: 2%n0 :: [])%list \into Multiset Nat0))
+      (((2%n0 :: 1%n0 :: [])%list \into Multiset Nat0))
     = true
   := Identity.reflexivity _.
 
@@ -3606,13 +3589,13 @@ Example types_collection_all_delivers_map_avl
   : Map.Avl Nat0 Bool
   := Map.Avl.empty.
 
-Example types_collection_all_computes_map_avl_convert_into_list
-  : Map.Avl.convert.into.list
-      (Map.Avl.insert (2%n0 \product false)
-        (Map.Avl.insert (3%n0 \product true)
-          (Map.Avl.insert (1%n0 \product true)
-            (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
-    = ((1%n0 \product true)
+Example types_collection_all_computes_map_avl_into_list
+  : (Map.Avl.insert (2%n0 \product false)
+      (Map.Avl.insert (3%n0 \product true)
+        (Map.Avl.insert (1%n0 \product true)
+          (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
+      \into \List[Nat0 \Product Bool]
+    =((1%n0 \product true)
         :: (2%n0 \product false)
         :: (3%n0 \product true)
         :: [])%list
@@ -3766,11 +3749,11 @@ Example types_collection_all_computes_map_avl_size
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_map_avl_remove
-  : Map.Avl.convert.into.list
-      (Map.Avl.remove 2%n0
-        (Map.Avl.insert (3%n0 \product true)
-          (Map.Avl.insert (1%n0 \product true)
-            (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
+  : (Map.Avl.remove 2%n0
+      (Map.Avl.insert (3%n0 \product true)
+        (Map.Avl.insert (1%n0 \product true)
+          (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
+      \into \List[Nat0 \Product Bool]
     = ((1%n0 \product true) :: (3%n0 \product true) :: [])%list
     /\ Map.Avl.find 2%n0
         (Map.Avl.remove 2%n0
@@ -3812,17 +3795,18 @@ Example types_collection_all_delivers_map_avl_tree_insertion_membership
   : forall (K : Type) (V : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R),
       forall (k : K) (v : V) (t : Tree.Avl (Product K V)) (p : Product K V),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
-        (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (Map.Avl.tree.insert k v t))
+        (Tree.Binary.Contains p ((Map.Avl.tree.insert k v t) \into Tree.Binary (K \Product V))
           <-> p = (k \product v)
-              \/ (Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) /\ ~ (\pi_1 p = k)))
+              \/ (Tree.Binary.Contains p (t \into Tree.Binary (K \Product V))
+                  /\ ~ (\pi_1 p = k)))
   := @Map.Avl.Law.tree.insertion.membership.
 
 Example types_collection_all_delivers_map_avl_tree_removal_membership
   : forall (K : Type) (V : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R),
       forall (k : K) (t : Tree.Avl (Product K V)) (p : Product K V),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
-        (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (Map.Avl.tree.remove k t))
-          <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree t) /\ ~ (\pi_1 p = k))
+        (Tree.Binary.Contains p ((Map.Avl.tree.remove k t) \into Tree.Binary (K \Product V))
+          <-> Tree.Binary.Contains p (t \into Tree.Binary (K \Product V)) /\ ~ (\pi_1 p = k))
   := @Map.Avl.Law.tree.removal.membership.
 
 Example types_collection_all_delivers_map_avl_tree_search_specification
@@ -3830,19 +3814,19 @@ Example types_collection_all_delivers_map_avl_tree_search_specification
       forall (k : K) (v : V) (t : Tree.Avl (Product K V)),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
         (Map.Avl.tree.find k t = Some v
-          <-> Tree.Binary.Contains (k \product v) (Tree.Avl.convert.into.tree t))
+          <-> Tree.Binary.Contains (k \product v) (t \into Tree.Binary (K \Product V)))
   := @Map.Avl.Law.tree.search.specification.
 
 Example types_collection_all_delivers_map_avl_conversion_injectivity
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type)
       (m1 : Map.Avl K V) (m2 : Map.Avl K V),
-      Map.Avl.convert.into.avl m1 = Map.Avl.convert.into.avl m2 -> m1 = m2
+      m1 \into Tree.Avl (K \Product V) = m2 \into Tree.Avl (K \Product V) -> m1 = m2
   := @Map.Avl.Law.conversion.injectivity.
 
 Example types_collection_all_delivers_map_avl_conversion_size
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type)
         (m : Map.Avl K V),
-      List.length (Map.Avl.convert.into.list m) = Map.Avl.size m
+      List.length (m \into \List[K \Product V]) = Map.Avl.size m
   := @Map.Avl.Law.conversion.size.
 
 Example types_collection_all_delivers_map_avl_conversion_order
@@ -3851,13 +3835,13 @@ Example types_collection_all_delivers_map_avl_conversion_order
       List.Sorted
         (fun (p : Product K V) (q : Product K V) .
           ((\pi_1 p) \precedes (\pi_1 q)))
-        (Map.Avl.convert.into.list m)
+        (m \into \List[K \Product V])
   := @Map.Avl.Law.conversion.order.
 
 Example types_collection_all_delivers_map_avl_order
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (m : Map.Avl K V),
-      Tree.Avl.Ordered R (Tree.Avl.map \pi_1 (Map.Avl.convert.into.avl m))
+      Tree.Avl.Ordered R (Tree.Avl.map \pi_1 (m \into Tree.Avl (K \Product V)))
   := @Map.Avl.Law.order.
 
 Example types_collection_all_delivers_map_avl_emptiness
@@ -3869,7 +3853,7 @@ Example types_collection_all_delivers_map_avl_membership_projection
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type) (k : K)
         (m : Map.Avl K V),
       Map.Avl.test.member k m
-      = Tree.Avl.test.member k (Tree.Avl.map \pi_1 (Map.Avl.convert.into.avl m))
+      = Tree.Avl.test.member k (Tree.Avl.map \pi_1 (m \into Tree.Avl (K \Product V)))
   := @Map.Avl.Law.membership.projection.
 
 Example types_collection_all_delivers_map_avl_membership_specification
@@ -3929,33 +3913,31 @@ Example types_collection_all_delivers_map_avl_removal_size_invariance
       Map.Avl.test.member k m = false -> Map.Avl.size (Map.Avl.remove k m) = Map.Avl.size m
   := @Map.Avl.Law.removal.size.invariance.
 
-Example types_collection_all_computes_map_avl_convert_from_list
-  : Map.Avl.convert.into.list
-      (Map.Avl.convert.from.list
-        ((2%n0 \product true)
-          :: (1%n0 \product false)
-          :: (2%n0 \product false)
-          :: [])%list)
+Example types_collection_all_computes_map_avl_from_list
+  : (((2%n0 \product true)
+        :: (1%n0 \product false)
+        :: (2%n0 \product false)
+        :: [])%list \into Map.Avl Nat0 Bool) \into \List[Nat0 \Product Bool]
     = ((1%n0 \product false) :: (2%n0 \product false) :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_map_avl_conversion_list_case_base
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R),
-      @Map.Avl.convert.from.list K E R O V []%list = Map.Avl.empty
+      ([]%list \into Map.Avl K V) = Map.Avl.empty
   := @Map.Avl.Law.conversion.list.case.base.
 
 Example types_collection_all_delivers_map_avl_conversion_list_appending
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (l : List (Product K V)) (p : Product K V),
-      Map.Avl.convert.from.list (List.append p l)
-      = Map.Avl.insert ((\pi_1 p) \product (\pi_2 p)) (Map.Avl.convert.from.list l)
+      (List.append p l) \into Map.Avl K V
+      = Map.Avl.insert ((\pi_1 p) \product (\pi_2 p)) (l \into Map.Avl K V)
   := @Map.Avl.Law.conversion.list.appending.
 
 Example types_collection_all_delivers_map_avl_conversion_list_retrieval
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (l : List (Product K V)) (k : K) (v : V),
-      Map.Avl.find k (Map.Avl.convert.from.list (List.append (k \product v) l))
+      Map.Avl.find k ((List.append (k \product v) l) \into Map.Avl K V)
       = Some v
   := @Map.Avl.Law.conversion.list.retrieval.
 
@@ -3963,8 +3945,8 @@ Example types_collection_all_delivers_map_avl_conversion_list_independence
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (l : List (Product K V)) (p : Product K V) (j : K),
       ~ (j = \pi_1 p) ->
-      Map.Avl.find j (Map.Avl.convert.from.list (List.append p l))
-      = Map.Avl.find j (Map.Avl.convert.from.list l)
+      Map.Avl.find j ((List.append p l) \into Map.Avl K V)
+      = Map.Avl.find j (l \into Map.Avl K V)
   := @Map.Avl.Law.conversion.list.independence.
 
 Example types_collection_all_computes_map_avl_keys_values_fold
@@ -4055,7 +4037,7 @@ Example types_collection_all_delivers_map_avl_container
       Identity.reflexivity (Map.Avl.Contains k m).
 
 Example types_collection_all_computes_map_avl_iterable
-  : List.convert.from.iterator
+  : List.collect
       (Iterable.seed
         (Map.Avl.insert (2%n0 \product false)
           (Map.Avl.insert (1%n0 \product true) (Map.Avl.empty))))
@@ -4065,7 +4047,7 @@ Example types_collection_all_computes_map_avl_iterable
 Example types_collection_all_delivers_map_avl_iteration_specification
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type)
         (m : Map.Avl K V),
-      List.convert.from.iterator (Iterable.seed m) = Map.Avl.convert.into.list m
+      List.collect (Iterable.seed m) = m \into \List[K \Product V]
   := @Map.Avl.Law.iteration.specification.
 
 Example types_collection_all_delivers_map_avl_membership_notation
@@ -4117,7 +4099,7 @@ Example types_collection_all_computes_tree_avl_floor_ceiling
 Example types_collection_all_delivers_tree_avl_minimum_absence_specification
   : forall (A : Type) (t : Tree.Avl A),
       Tree.Avl.minimum t = None
-      <-> (forall (a : A), ~ Tree.Binary.Contains a (Tree.Avl.convert.into.tree t))
+      <-> (forall (a : A), ~ Tree.Binary.Contains a (t \into Tree.Binary A))
   := @Tree.Avl.Law.minimum.absence.specification.
 
 Example types_collection_all_delivers_tree_avl_minimum_specification
@@ -4125,16 +4107,16 @@ Example types_collection_all_delivers_tree_avl_minimum_specification
       forall (key : A -> K) (a : A) (t : Tree.Avl A),
         Tree.Avl.Ordered R (Tree.Avl.map key t)
         -> (Tree.Avl.minimum t = Some a
-            <-> Tree.Binary.Contains a (Tree.Avl.convert.into.tree t)
+            <-> Tree.Binary.Contains a (t \into Tree.Binary A)
                 /\ (forall (b : A),
-                      Tree.Binary.Contains b (Tree.Avl.convert.into.tree t)
+                      Tree.Binary.Contains b (t \into Tree.Binary A)
                       -> Closure.Reflexive R (key a) (key b)))
   := @Tree.Avl.Law.minimum.specification.
 
 Example types_collection_all_delivers_tree_avl_maximum_absence_specification
   : forall (A : Type) (t : Tree.Avl A),
       Tree.Avl.maximum t = None
-      <-> (forall (a : A), ~ Tree.Binary.Contains a (Tree.Avl.convert.into.tree t))
+      <-> (forall (a : A), ~ Tree.Binary.Contains a (t \into Tree.Binary A))
   := @Tree.Avl.Law.maximum.absence.specification.
 
 Example types_collection_all_delivers_tree_avl_maximum_specification
@@ -4142,9 +4124,9 @@ Example types_collection_all_delivers_tree_avl_maximum_specification
       forall (key : A -> K) (a : A) (t : Tree.Avl A),
         Tree.Avl.Ordered R (Tree.Avl.map key t)
         -> (Tree.Avl.maximum t = Some a
-            <-> Tree.Binary.Contains a (Tree.Avl.convert.into.tree t)
+            <-> Tree.Binary.Contains a (t \into Tree.Binary A)
                 /\ (forall (b : A),
-                      Tree.Binary.Contains b (Tree.Avl.convert.into.tree t)
+                      Tree.Binary.Contains b (t \into Tree.Binary A)
                       -> Closure.Reflexive R (key b) (key a)))
   := @Tree.Avl.Law.maximum.specification.
 
@@ -4154,7 +4136,7 @@ Example types_collection_all_delivers_tree_avl_floor_absence_specification
         Tree.Avl.Ordered R (Tree.Avl.map key t)
         -> (Tree.Avl.floor key k t = None
             <-> (forall (a : A),
-                  Tree.Binary.Contains a (Tree.Avl.convert.into.tree t) -> R k (key a)))
+                  Tree.Binary.Contains a (t \into Tree.Binary A) -> R k (key a)))
   := @Tree.Avl.Law.floor.absence.specification.
 
 Example types_collection_all_delivers_tree_avl_floor_specification
@@ -4162,10 +4144,10 @@ Example types_collection_all_delivers_tree_avl_floor_specification
       forall (key : A -> K) (k : K) (a : A) (t : Tree.Avl A),
         Tree.Avl.Ordered R (Tree.Avl.map key t)
         -> (Tree.Avl.floor key k t = Some a
-            <-> Tree.Binary.Contains a (Tree.Avl.convert.into.tree t)
+            <-> Tree.Binary.Contains a (t \into Tree.Binary A)
                 /\ Closure.Reflexive R (key a) k
                 /\ (forall (b : A),
-                      Tree.Binary.Contains b (Tree.Avl.convert.into.tree t)
+                      Tree.Binary.Contains b (t \into Tree.Binary A)
                       -> R (key a) (key b) -> ~ Closure.Reflexive R (key b) k))
   := @Tree.Avl.Law.floor.specification.
 
@@ -4175,7 +4157,7 @@ Example types_collection_all_delivers_tree_avl_ceiling_absence_specification
         Tree.Avl.Ordered R (Tree.Avl.map key t)
         -> (Tree.Avl.ceiling key k t = None
             <-> (forall (a : A),
-                  Tree.Binary.Contains a (Tree.Avl.convert.into.tree t) -> R (key a) k))
+                  Tree.Binary.Contains a (t \into Tree.Binary A) -> R (key a) k))
   := @Tree.Avl.Law.ceiling.absence.specification.
 
 Example types_collection_all_delivers_tree_avl_ceiling_specification
@@ -4183,31 +4165,28 @@ Example types_collection_all_delivers_tree_avl_ceiling_specification
       forall (key : A -> K) (k : K) (a : A) (t : Tree.Avl A),
         Tree.Avl.Ordered R (Tree.Avl.map key t)
         -> (Tree.Avl.ceiling key k t = Some a
-            <-> Tree.Binary.Contains a (Tree.Avl.convert.into.tree t)
+            <-> Tree.Binary.Contains a (t \into Tree.Binary A)
                 /\ Closure.Reflexive R k (key a)
                 /\ (forall (b : A),
-                      Tree.Binary.Contains b (Tree.Avl.convert.into.tree t)
+                      Tree.Binary.Contains b (t \into Tree.Binary A)
                       -> R (key b) (key a) -> ~ Closure.Reflexive R k (key b)))
   := @Tree.Avl.Law.ceiling.specification.
 
 Example types_collection_all_computes_tree_avl_link
-  : Tree.Binary.convert.into.list
-      (Tree.Avl.convert.into.tree
-        (Tree.Avl.link
-          (List.fold.left (fun (t : Tree.Avl Nat0) (a : Nat0) . Tree.Avl.insert a t) Tree.Avl.Leaf
-              (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: [])%list)
-          5%n0
-          Tree.Avl.Leaf))
+  : ((Tree.Avl.link
+        (List.fold.left (fun (t : Tree.Avl Nat0) (a : Nat0) . Tree.Avl.insert a t) Tree.Avl.Leaf
+            (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: [])%list)
+        5%n0
+        Tree.Avl.Leaf) \into Tree.Binary Nat0) \into \List[Nat0]
     = (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_tree_avl_split
-  : Tree.Binary.convert.into.list
-      (Tree.Avl.convert.into.tree
-        (\pi_1
-          (Tree.Avl.split (fun (n : Nat0) . n) 3%n0
-            (List.fold.left (fun (t : Tree.Avl Nat0) (a : Nat0) . Tree.Avl.insert a t) Tree.Avl.Leaf
-              (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list))))
+  : ((\pi_1
+        (Tree.Avl.split (fun (n : Nat0) . n) 3%n0
+          (List.fold.left (fun (t : Tree.Avl Nat0) (a : Nat0) . Tree.Avl.insert a t) Tree.Avl.Leaf
+            (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list))) \into Tree.Binary Nat0)
+      \into \List[Nat0]
     = (1%n0 :: 2%n0 :: [])%list
     /\ \pi_1
         (\pi_2
@@ -4215,22 +4194,21 @@ Example types_collection_all_computes_tree_avl_split
             (List.fold.left (fun (t : Tree.Avl Nat0) (a : Nat0) . Tree.Avl.insert a t) Tree.Avl.Leaf
               (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list)))
         = Some 3%n0
-    /\ Tree.Binary.convert.into.list
-        (Tree.Avl.convert.into.tree
+    /\ ((\pi_2
           (\pi_2
-            (\pi_2
-              (Tree.Avl.split (fun (n : Nat0) . n) 3%n0
-                (List.fold.left (fun (t : Tree.Avl Nat0) (a : Nat0) . Tree.Avl.insert a t)
-                  Tree.Avl.Leaf
-              (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list)))))
+            (Tree.Avl.split (fun (n : Nat0) . n) 3%n0
+              (List.fold.left (fun (t : Tree.Avl Nat0) (a : Nat0) . Tree.Avl.insert a t)
+                Tree.Avl.Leaf
+            (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list)))) \into Tree.Binary Nat0)
+        \into \List[Nat0]
         = (4%n0 :: 5%n0 :: [])%list
   := (Identity.reflexivity _) \conj
       ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_collection_all_delivers_tree_avl_linking_right_membership
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A) (c : A),
-      Tree.Binary.Contains c (Tree.Avl.convert.into.tree (Tree.Avl.link.right l a r))
-      <-> Tree.Binary.Contains c (Tree.Avl.convert.into.tree (Tree.Avl.node l a r))
+      Tree.Binary.Contains c ((Tree.Avl.link.right l a r) \into Tree.Binary A)
+      <-> Tree.Binary.Contains c ((Tree.Avl.node l a r) \into Tree.Binary A)
   := @Tree.Avl.Law.linking.right.membership.
 
 Example types_collection_all_delivers_tree_avl_linking_right_measurement
@@ -4257,8 +4235,8 @@ Example types_collection_all_delivers_tree_avl_linking_right_order
 
 Example types_collection_all_delivers_tree_avl_linking_left_membership
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A) (c : A),
-      Tree.Binary.Contains c (Tree.Avl.convert.into.tree (Tree.Avl.link.left l a r))
-      <-> Tree.Binary.Contains c (Tree.Avl.convert.into.tree (Tree.Avl.node l a r))
+      Tree.Binary.Contains c ((Tree.Avl.link.left l a r) \into Tree.Binary A)
+      <-> Tree.Binary.Contains c ((Tree.Avl.node l a r) \into Tree.Binary A)
   := @Tree.Avl.Law.linking.left.membership.
 
 Example types_collection_all_delivers_tree_avl_linking_left_measurement
@@ -4285,8 +4263,8 @@ Example types_collection_all_delivers_tree_avl_linking_left_order
 
 Example types_collection_all_delivers_tree_avl_linking_membership
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A) (c : A),
-      Tree.Binary.Contains c (Tree.Avl.convert.into.tree (Tree.Avl.link l a r))
-      <-> Tree.Binary.Contains c (Tree.Avl.convert.into.tree (Tree.Avl.node l a r))
+      Tree.Binary.Contains c ((Tree.Avl.link l a r) \into Tree.Binary A)
+      <-> Tree.Binary.Contains c ((Tree.Avl.node l a r) \into Tree.Binary A)
   := @Tree.Avl.Law.linking.membership.
 
 Example types_collection_all_delivers_tree_avl_linking_preservation_order
@@ -4336,8 +4314,8 @@ Example types_collection_all_delivers_tree_avl_splitting_below
       forall (key : A -> K) (k : K) (t : Tree.Avl A) (c : A),
         Tree.Avl.Ordered R (Tree.Avl.map key t)
         -> (Tree.Binary.Contains c
-              (Tree.Avl.convert.into.tree (\pi_1 (Tree.Avl.split key k t)))
-            <-> Tree.Binary.Contains c (Tree.Avl.convert.into.tree t) /\ R (key c) k)
+              ((\pi_1 (Tree.Avl.split key k t)) \into Tree.Binary A)
+            <-> Tree.Binary.Contains c (t \into Tree.Binary A) /\ R (key c) k)
   := @Tree.Avl.Law.splitting.below.
 
 Example types_collection_all_delivers_tree_avl_splitting_middle
@@ -4345,7 +4323,7 @@ Example types_collection_all_delivers_tree_avl_splitting_middle
       forall (key : A -> K) (k : K) (t : Tree.Avl A) (b : A),
         Tree.Avl.Ordered R (Tree.Avl.map key t)
         -> (\pi_1 (\pi_2 (Tree.Avl.split key k t)) = Some b
-            <-> Tree.Binary.Contains b (Tree.Avl.convert.into.tree t) /\ key b = k)
+            <-> Tree.Binary.Contains b (t \into Tree.Binary A) /\ key b = k)
   := @Tree.Avl.Law.splitting.middle.
 
 Example types_collection_all_delivers_tree_avl_splitting_above
@@ -4353,9 +4331,8 @@ Example types_collection_all_delivers_tree_avl_splitting_above
       forall (key : A -> K) (k : K) (t : Tree.Avl A) (c : A),
         Tree.Avl.Ordered R (Tree.Avl.map key t)
         -> (Tree.Binary.Contains c
-              (Tree.Avl.convert.into.tree
-                (\pi_2 (\pi_2 (Tree.Avl.split key k t))))
-            <-> Tree.Binary.Contains c (Tree.Avl.convert.into.tree t) /\ R k (key c))
+              ((\pi_2 (\pi_2 (Tree.Avl.split key k t))) \into Tree.Binary A)
+            <-> Tree.Binary.Contains c (t \into Tree.Binary A) /\ R k (key c))
   := @Tree.Avl.Law.splitting.above.
 
 Example types_collection_all_delivers_tree_avl_splitting_preservation_measurement
@@ -4419,11 +4396,11 @@ Example types_collection_all_computes_tree_canonical_test_member
     Tree.Canonical.test.member 4%n0 t = true /\ Tree.Canonical.test.member 6%n0 t = false
   := Identity.reflexivity _ \conj Identity.reflexivity _.
 
-Example types_collection_all_computes_tree_canonical_convert_into_list
+Example types_collection_all_computes_tree_canonical_into_list
   : let t : Tree.Canonical Nat0 :=
       Tree.Canonical.introduction
         (Tree.Canonical.build (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list) \verum in
-    Tree.Canonical.convert.into.list t = (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list
+    t \into \List[Nat0] = (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_tree_canonical_instances
@@ -4432,7 +4409,7 @@ Example types_collection_all_computes_tree_canonical_instances
         (Tree.Canonical.build (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list) \verum in
     Sized.cardinality t = 5%nat0_fast_decimal /\ (t == t) = true
     /\ Hash.digest Hasher.Polynomial t
-       = Hash.digest Hasher.Polynomial (Tree.Canonical.convert.into.tree t)
+       = Hash.digest Hasher.Polynomial (t \into Tree.Binary Nat0)
   := Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _.
 
 Example types_collection_all_computes_tree_canonical_height
@@ -4441,7 +4418,7 @@ Example types_collection_all_computes_tree_canonical_height
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_tree_canonical_building_flattening
-  : forall (l : List Nat0), Tree.Binary.convert.into.list (Tree.Canonical.build l) = l
+  : forall (l : List Nat0), (Tree.Canonical.build l) \into \List[Nat0] = l
   := Tree.Canonical.Law.building.flattening.
 
 Example types_collection_all_delivers_tree_canonical_building_canonicity
@@ -4457,7 +4434,7 @@ Example types_collection_all_delivers_tree_canonical_building_height
 
 Example types_collection_all_delivers_tree_canonical_extensionality
   : forall (s : Tree.Canonical Nat0) (t : Tree.Canonical Nat0),
-      Tree.Canonical.convert.into.list s = Tree.Canonical.convert.into.list t -> s = t
+      s \into \List[Nat0] = t \into \List[Nat0] -> s = t
   := Tree.Canonical.Law.extensionality.
 
 Example types_collection_all_delivers_tree_canonical_membership_reflection
@@ -4503,8 +4480,8 @@ Example types_collection_all_delivers_map_avl_mapping_values
 Example types_collection_all_delivers_map_avl_mapping_conversion
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type) (W : Type)
       (f : V -> W) (m : Map.Avl K V),
-      Map.Avl.convert.into.list (Map.Avl.map f m)
-      = List.map (Product.map.second f) (Map.Avl.convert.into.list m)
+      (Map.Avl.map f m) \into \List[K \Product W]
+      = List.map (Product.map.second f) (m \into \List[K \Product V])
   := @Map.Avl.Law.mapping.conversion.
 
 Example types_collection_all_delivers_map_avl_mapping_size
@@ -4514,21 +4491,19 @@ Example types_collection_all_delivers_map_avl_mapping_size
   := @Map.Avl.Law.mapping.size.
 
 Example types_collection_all_computes_map_avl_filter
-  : Map.Avl.convert.into.list
-      (Map.Avl.filter (fun (k : Nat0) (b : Bool) . b)
-        (Map.Avl.convert.from.list
-          ((1%n0 \product true)
-            :: (2%n0 \product false)
-            :: (3%n0 \product true)
-            :: [])%list))
-    = ((1%n0 \product true) :: (3%n0 \product true) :: [])%list
+  : (Map.Avl.filter (fun (k : Nat0) (b : Bool) . b)
+      (((1%n0 \product true)
+          :: (2%n0 \product false)
+          :: (3%n0 \product true)
+          :: [])%list \into Map.Avl Nat0 Bool)) \into \List[Nat0 \Product Bool]
+    =((1%n0 \product true) :: (3%n0 \product true) :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_map_avl_conversion_retrieval
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (k : K) (v : V) (m : Map.Avl K V),
       Map.Avl.find k m = Some v
-      <-> (k \product v) \in Map.Avl.convert.into.list m
+      <-> (k \product v) \in (m \into \List[K \Product V])
   := @Map.Avl.Law.conversion.retrieval.
 
 Example types_collection_all_delivers_map_avl_filtering_retrieval
@@ -4540,39 +4515,34 @@ Example types_collection_all_delivers_map_avl_filtering_retrieval
 
 Example types_collection_all_computes_map_avl_lookups
   : Map.Avl.minimum
-      (Map.Avl.convert.from.list
-        ((3%n0 \product false)
+      (((3%n0 \product false)
           :: (1%n0 \product true)
           :: (5%n0 \product true)
-          :: [])%list)
+          :: [])%list \into Map.Avl Nat0 Bool)
     = Some (1%n0 \product true)
     /\ Map.Avl.maximum
-        (Map.Avl.convert.from.list
-          ((3%n0 \product false)
+        (((3%n0 \product false)
             :: (1%n0 \product true)
             :: (5%n0 \product true)
-            :: [])%list)
+            :: [])%list \into Map.Avl Nat0 Bool)
         = Some (5%n0 \product true)
     /\ Map.Avl.floor 4%n0
-        (Map.Avl.convert.from.list
-          ((3%n0 \product false)
+        (((3%n0 \product false)
             :: (1%n0 \product true)
             :: (5%n0 \product true)
-            :: [])%list)
+            :: [])%list \into Map.Avl Nat0 Bool)
         = Some (3%n0 \product false)
     /\ Map.Avl.ceiling 4%n0
-        (Map.Avl.convert.from.list
-          ((3%n0 \product false)
+        (((3%n0 \product false)
             :: (1%n0 \product true)
             :: (5%n0 \product true)
-            :: [])%list)
+            :: [])%list \into Map.Avl Nat0 Bool)
         = Some (5%n0 \product true)
     /\ Map.Avl.floor 0%n0
-        (Map.Avl.convert.from.list
-          ((3%n0 \product false)
+        (((3%n0 \product false)
             :: (1%n0 \product true)
             :: (5%n0 \product true)
-            :: [])%list)
+            :: [])%list \into Map.Avl Nat0 Bool)
         = None
   := (Identity.reflexivity _) \conj
       ((Identity.reflexivity _) \conj
@@ -4580,13 +4550,11 @@ Example types_collection_all_computes_map_avl_lookups
           ((Identity.reflexivity _) \conj (Identity.reflexivity _)))).
 
 Example types_collection_all_computes_map_avl_union
-  : Map.Avl.convert.into.list
-      (Map.Avl.union (\and)
-        (Map.Avl.convert.from.list
-          ((1%n0 \product true) :: (2%n0 \product true) :: [])%list)
-        (Map.Avl.convert.from.list
-          ((2%n0 \product false) :: (3%n0 \product true) :: [])%list))
-    = ((1%n0 \product true)
+  : (Map.Avl.union (\and)
+      (((1%n0 \product true) :: (2%n0 \product true) :: [])%list \into Map.Avl Nat0 Bool)
+      (((2%n0 \product false) :: (3%n0 \product true) :: [])%list \into Map.Avl Nat0 Bool))
+      \into \List[Nat0 \Product Bool]
+    =((1%n0 \product true)
         :: (2%n0 \product false)
         :: (3%n0 \product true)
         :: [])%list
@@ -4661,40 +4629,35 @@ Example types_collection_all_delivers_map_avl_union_retrieval
   := @Map.Avl.Law.union.retrieval.
 
 Example types_collection_all_computes_map_avl_restrict
-  : Map.Avl.convert.into.list
-      (Map.Avl.restrict
-        (Interval.introduction
-          (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open (Finite 4%n0)))
-        (Map.Avl.convert.from.list
-          ((1%n0 \product true)
-            :: (2%n0 \product false)
-            :: (3%n0 \product true)
-            :: (4%n0 \product false)
-            :: [])%list))
-    = ((2%n0 \product false) :: (3%n0 \product true) :: [])%list
+  : (Map.Avl.restrict
+      (Interval.introduction
+        (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open (Finite 4%n0)))
+      (((1%n0 \product true)
+          :: (2%n0 \product false)
+          :: (3%n0 \product true)
+          :: (4%n0 \product false)
+          :: [])%list \into Map.Avl Nat0 Bool)) \into \List[Nat0 \Product Bool]
+    =((2%n0 \product false) :: (3%n0 \product true) :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_map_avl_restrict_infinite_end
-  : Map.Avl.convert.into.list
-      (Map.Avl.restrict
-        (Interval.introduction
-          (Interval.Endpoint.Open (Finite 2%n0)) (Interval.Endpoint.Open +inf))
-        (Map.Avl.convert.from.list
-          ((1%n0 \product true)
-            :: (2%n0 \product false)
-            :: (3%n0 \product true)
-            :: (4%n0 \product false)
-            :: [])%list))
-    = ((3%n0 \product true) :: (4%n0 \product false) :: [])%list
+  : (Map.Avl.restrict
+      (Interval.introduction
+        (Interval.Endpoint.Open (Finite 2%n0)) (Interval.Endpoint.Open +inf))
+      (((1%n0 \product true)
+          :: (2%n0 \product false)
+          :: (3%n0 \product true)
+          :: (4%n0 \product false)
+          :: [])%list \into Map.Avl Nat0 Bool)) \into \List[Nat0 \Product Bool]
+    =((3%n0 \product true) :: (4%n0 \product false) :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_map_avl_restrict_empty
-  : Map.Avl.convert.into.list
-      (Map.Avl.restrict
-        (Interval.introduction
-          (Interval.Endpoint.Open +inf) (Interval.Endpoint.Open +inf))
-        (Map.Avl.convert.from.list
-          ((1%n0 \product true) :: (2%n0 \product false) :: [])%list))
+  : (Map.Avl.restrict
+      (Interval.introduction
+        (Interval.Endpoint.Open +inf) (Interval.Endpoint.Open +inf))
+      (((1%n0 \product true) :: (2%n0 \product false) :: [])%list \into Map.Avl Nat0 Bool))
+      \into \List[Nat0 \Product Bool]
     = []%list
   := Identity.reflexivity _.
 
@@ -4711,8 +4674,8 @@ Example types_collection_all_delivers_map_avl_tree_restriction_membership
   : forall (K : Type) (V : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R),
       forall (i : Interval K) (t : Tree.Avl (Product K V)) (p : Product K V),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
-        (Tree.Binary.Contains p (Tree.Avl.convert.into.tree (Map.Avl.tree.restrict i t))
-          <-> Tree.Binary.Contains p (Tree.Avl.convert.into.tree t)
+        (Tree.Binary.Contains p ((Map.Avl.tree.restrict i t) \into Tree.Binary (K \Product V))
+          <-> Tree.Binary.Contains p (t \into Tree.Binary (K \Product V))
               /\ Interval.Contains (\pi_1 p) i)
   := @Map.Avl.Law.tree.restriction.membership.
 
@@ -4770,11 +4733,10 @@ Example types_collection_all_delivers_list_folding_map_interchange
 (* The counts 3, 5 and 7 at the keys 1, 2 and 3. *)
 Example types_collection_all_delivers_map_avl_annotated
   : Map.Avl Nat0 Nat0
-  := Map.Avl.convert.from.list
-      ((1%n0 \product 3%n0)
+  := ((1%n0 \product 3%n0)
         :: (2%n0 \product 5%n0)
         :: (3%n0 \product 7%n0)
-        :: [])%list.
+        :: [])%list \into Map.Avl Nat0 Nat0.
 
 Example types_collection_all_computes_map_avl_annotated_annotation
   : Map.Avl.Annotated.annotation Nat0.Zero 2%n0 types_collection_all_delivers_map_avl_annotated
@@ -4789,10 +4751,9 @@ Example types_collection_all_computes_map_avl_annotated_singleton
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_map_avl_annotated_add
-  : Map.Avl.convert.into.list
-      (Map.Avl.Annotated.add Nat0.add Nat0.Zero types_collection_all_delivers_map_avl_annotated
-        (Map.Avl.Annotated.singleton 4%n0 1%n0))
-    = ((1%n0 \product 3%n0)
+  : (Map.Avl.Annotated.add Nat0.add Nat0.Zero types_collection_all_delivers_map_avl_annotated
+      (Map.Avl.Annotated.singleton 4%n0 1%n0)) \into \List[Nat0 \Product Nat0]
+    =((1%n0 \product 3%n0)
         :: (2%n0 \product 5%n0)
         :: (3%n0 \product 7%n0)
         :: (4%n0 \product 1%n0)
@@ -4800,10 +4761,9 @@ Example types_collection_all_computes_map_avl_annotated_add
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_map_avl_annotated_scale
-  : Map.Avl.convert.into.list
-      (Map.Avl.Annotated.scale Nat0.mul (fun (k : Nat0) . k)
-        types_collection_all_delivers_map_avl_annotated)
-    = ((1%n0 \product 3%n0)
+  : (Map.Avl.Annotated.scale Nat0.mul (fun (k : Nat0) . k)
+      types_collection_all_delivers_map_avl_annotated) \into \List[Nat0 \Product Nat0]
+    =((1%n0 \product 3%n0)
         :: (2%n0 \product 10%n0)
         :: (3%n0 \product 21%n0)
         :: [])%list
@@ -4811,11 +4771,10 @@ Example types_collection_all_computes_map_avl_annotated_scale
 
 (* The keys 1 and 3 go to 1, the key 2 to 0. *)
 Example types_collection_all_computes_map_avl_annotated_push_forward
-  : Map.Avl.convert.into.list
-      (Map.Avl.Annotated.push.forward Nat0.add Nat0.Zero
-        (fun (k : Nat0) . Nat0.modulo k (Nat.Successor Nat.One))
-        types_collection_all_delivers_map_avl_annotated)
-    = ((0%n0 \product 5%n0) :: (1%n0 \product 10%n0) :: [])%list
+  : (Map.Avl.Annotated.push.forward Nat0.add Nat0.Zero
+      (fun (k : Nat0) . Nat0.modulo k (Nat.Successor Nat.One))
+      types_collection_all_delivers_map_avl_annotated) \into \List[Nat0 \Product Nat0]
+    =((0%n0 \product 5%n0) :: (1%n0 \product 10%n0) :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_map_avl_annotated_sum
@@ -4824,11 +4783,10 @@ Example types_collection_all_computes_map_avl_annotated_sum
 
 (* Every two keys go to their sum, with the product of their counts. *)
 Example types_collection_all_computes_map_avl_annotated_convolve
-  : Map.Avl.convert.into.list
-      (Map.Avl.Annotated.convolve Nat0.add Nat0.Zero Nat0.mul Nat0.add
-        types_collection_all_delivers_map_avl_annotated
-          types_collection_all_delivers_map_avl_annotated)
-    = ((2%n0 \product 9%n0)
+  : (Map.Avl.Annotated.convolve Nat0.add Nat0.Zero Nat0.mul Nat0.add
+      types_collection_all_delivers_map_avl_annotated
+        types_collection_all_delivers_map_avl_annotated) \into \List[Nat0 \Product Nat0]
+    =((2%n0 \product 9%n0)
         :: (3%n0 \product 30%n0)
         :: (4%n0 \product 67%n0)
         :: (5%n0 \product 70%n0)
@@ -4845,11 +4803,10 @@ Example types_collection_all_computes_map_avl_annotated_convolve
  * form drops it again.
  *)
 Example types_collection_all_computes_map_avl_annotated_normalize
-  : Map.Avl.convert.into.list
-      (Map.Avl.Annotated.normalize Nat0.Zero
-        (Map.Avl.Annotated.add Nat0.add Nat0.Zero types_collection_all_delivers_map_avl_annotated
-          (Map.Avl.Annotated.singleton 4%n0 Nat0.Zero)))
-    = ((1%n0 \product 3%n0)
+  : (Map.Avl.Annotated.normalize Nat0.Zero
+      (Map.Avl.Annotated.add Nat0.add Nat0.Zero types_collection_all_delivers_map_avl_annotated
+        (Map.Avl.Annotated.singleton 4%n0 Nat0.Zero))) \into \List[Nat0 \Product Nat0]
+    =((1%n0 \product 3%n0)
         :: (2%n0 \product 5%n0)
         :: (3%n0 \product 7%n0)
         :: [])%list
@@ -5039,8 +4996,8 @@ Example types_collection_all_delivers_map_avl_annotated_sum_weighting_convolutio
               (fun (p2 : Product Nat0 Nat0) .
                 Nat0.mul (f (h (\pi_1 p1) (\pi_1 p2)))
                   (Nat0.mul (\pi_2 p1) (\pi_2 p2)))
-              (Map.Avl.convert.into.list m2))
-          (Map.Avl.convert.into.list m1)
+              (m2 \into \List[Nat0 \Product Nat0]))
+          (m1 \into \List[Nat0 \Product Nat0])
   := Map.Avl.Annotated.Law.sum.weighting.convolution.
 
 Example types_collection_all_delivers_map_avl_annotated_sum_weighting
@@ -5054,7 +5011,7 @@ Example types_collection_all_delivers_map_avl_annotated_sum_weighting
           (List.fold.map Nat0.add Nat0.Zero
             (fun (p : Product Nat0 Nat0) .
               Nat0.mul (f (h (\pi_1 p))) (g (\pi_1 p) (\pi_2 p)))
-            (Map.Avl.convert.into.list m))
+            (m \into \List[Nat0 \Product Nat0]))
   := Map.Avl.Annotated.Law.sum.weighting.
 
 Example types_collection_all_delivers_map_avl_annotated_sum_monotonicity
@@ -5405,9 +5362,9 @@ Example types_collection_all_delivers_interval_allen_order_strict_trichotomy
 Example types_collection_all_computes_interval_allen_compose
   : Interval.Allen.compose Interval.Allen.meets Interval.Allen.meets
     = ({ Interval.Allen.before })%menge_ordered
-    /\ Menge.Ordered.convert.into.list
-        (Interval.Allen.compose Interval.Allen.overlaps Interval.Allen.overlaps)
-        = (Interval.Allen.before :: Interval.Allen.meets :: Interval.Allen.overlaps :: [])%list
+    /\ (Interval.Allen.compose Interval.Allen.overlaps Interval.Allen.overlaps)
+        \into \List[Interval.Allen]
+        =(Interval.Allen.before :: Interval.Allen.meets :: Interval.Allen.overlaps :: [])%list
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_interval_allen_compose_membership
@@ -5498,9 +5455,9 @@ Example types_collection_all_computes_range_advance
     = 5%nat0_fast_decimal
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_range_convert_into_list
-  : Range.convert.into.list types_collection_all_range
-    = (2%nat0_fast_decimal :: 5%nat0_fast_decimal :: [])%list
+Example types_collection_all_computes_range_into_list
+  : types_collection_all_range \into \List[Nat0.Fast]
+    =(2%nat0_fast_decimal :: 5%nat0_fast_decimal :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_range_test_member
@@ -5523,16 +5480,16 @@ Example types_collection_all_delivers_range_iterator
 Example types_collection_all_delivers_range_conversion_iterator_membership
   : forall (A : Type) (step : A -> A) (x : A) (k : Nat0.Fast) (c : A) (d : Nat.Fast),
       List.Contains x
-        (List.convert.from.iterator (I := Range.iterator step) ((c \product k) \product d))
+        (List.collect (I := Range.iterator step) ((c \product k) \product d))
       <-> forsome (j : Nat0.Fast),
             (j * Nat0.Fast.Positive d < k)%nat0_fast
             /\ x = Range.advance step (j * Nat0.Fast.Positive d)%nat0_fast c
-  := @Range.Law.conversion.iterator.membership.
+  := @Range.Law.collection.membership.
 
 Example types_collection_all_delivers_range_conversion_list_membership
   : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
       (x : A) (r : Range step steps),
-      List.Contains x (Range.convert.into.list r) <-> Range.Contains x r
+      List.Contains x (r \into \List[A]) <-> Range.Contains x r
   := @Range.Law.conversion.list.membership.
 
 Example types_collection_all_delivers_range_membership_reflection
@@ -5550,14 +5507,14 @@ Example types_collection_all_delivers_range_container
       Identity.reflexivity (Range.Contains x r).
 
 Example types_collection_all_computes_range_iterable
-  : List.convert.from.iterator (Iterable.seed types_collection_all_range)
+  : List.collect (Iterable.seed types_collection_all_range)
     = (2%nat0_fast_decimal :: 5%nat0_fast_decimal :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_range_iteration_specification
   : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
       (r : Range step steps),
-      List.convert.from.iterator (Iterable.seed r) = Range.convert.into.list r
+      List.collect (Iterable.seed r) = r \into \List[A]
   := @Range.Law.iteration.specification.
 
 Example types_collection_all_delivers_range_inclusive_induction
@@ -5574,9 +5531,9 @@ Example types_collection_all_computes_range_inclusive_fields
     /\ Range.Inclusive.stride types_collection_all_range_inclusive = 3%nat_fast_decimal
   := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
-Example types_collection_all_computes_range_inclusive_convert_into_list
-  : Range.Inclusive.convert.into.list types_collection_all_range_inclusive
-    = (2%nat0_fast_decimal :: 5%nat0_fast_decimal :: 8%nat0_fast_decimal :: [])%list
+Example types_collection_all_computes_range_inclusive_into_list
+  : types_collection_all_range_inclusive \into \List[Nat0.Fast]
+    =(2%nat0_fast_decimal :: 5%nat0_fast_decimal :: 8%nat0_fast_decimal :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_range_inclusive_test_member
@@ -5588,7 +5545,7 @@ Example types_collection_all_computes_range_inclusive_test_member
 Example types_collection_all_delivers_range_inclusive_conversion_list_membership
   : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
       (x : A) (r : Range.Inclusive step steps),
-      List.Contains x (Range.Inclusive.convert.into.list r) <-> Range.Inclusive.Contains x r
+      List.Contains x (r \into \List[A]) <-> Range.Inclusive.Contains x r
   := @Range.Inclusive.Law.conversion.list.membership.
 
 Example types_collection_all_delivers_range_inclusive_membership_reflection
@@ -5606,14 +5563,14 @@ Example types_collection_all_delivers_range_inclusive_container
       Identity.reflexivity (Range.Inclusive.Contains x r).
 
 Example types_collection_all_computes_range_inclusive_iterable
-  : List.convert.from.iterator (Iterable.seed types_collection_all_range_inclusive)
+  : List.collect (Iterable.seed types_collection_all_range_inclusive)
     = (2%nat0_fast_decimal :: 5%nat0_fast_decimal :: 8%nat0_fast_decimal :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_range_inclusive_iteration_specification
   : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
       (r : Range.Inclusive step steps),
-      List.convert.from.iterator (Iterable.seed r) = Range.Inclusive.convert.into.list r
+      List.collect (Iterable.seed r) = r \into \List[A]
   := @Range.Inclusive.Law.iteration.specification.
 
 Example types_collection_all_computes_list_test_member
@@ -5685,9 +5642,8 @@ Example types_collection_all_delivers_tree_heap_membership_reflection
 
 Example types_collection_all_graph_directed
   : Graph.Directed Nat0
-  := Graph.Directed.convert.from.list
-      ((1%n0 \product 2%n0) :: (2%n0 \product 3%n0)
-        :: (1%n0 \product 3%n0) :: [])%list.
+  := ((1%n0 \product 2%n0) :: (2%n0 \product 3%n0)
+        :: (1%n0 \product 3%n0) :: [])%list \into Graph.Directed Nat0.
 
 Example types_collection_all_computes_graph_directed_vertices
   : Graph.Directed.vertices types_collection_all_graph_directed = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
@@ -5721,9 +5677,8 @@ Example types_collection_all_computes_graph_directed_remove_edge
 
 Example types_collection_all_computes_graph_directed_equality
   : (types_collection_all_graph_directed
-      == Graph.Directed.convert.from.list
-           ((1%n0 \product 3%n0) :: (2%n0 \product 3%n0)
-             :: (1%n0 \product 2%n0) :: [])%list) = true
+      == (((1%n0 \product 3%n0) :: (2%n0 \product 3%n0)
+             :: (1%n0 \product 2%n0) :: [])%list \into Graph.Directed Nat0)) = true
     /\ (types_collection_all_graph_directed == Graph.Directed.empty) = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
@@ -5786,18 +5741,18 @@ Example types_collection_all_delivers_graph_directed_edges_adjacency
 
 Example types_collection_all_delivers_graph_directed_conversion_list_validity
   : forall (l : List (Product Nat0 Nat0)),
-      Graph.Directed.Valid (Graph.Directed.convert.from.list l)
+      Graph.Directed.Valid (l \into Graph.Directed Nat0)
   := Graph.Directed.Law.conversion.list.validity.
 
 Example types_collection_all_computes_graph_directed_reachable
-  : Menge.Ordered.convert.into.list
-      (Graph.Directed.Search.Depth.reachable.vertices 1%n0 types_collection_all_graph_directed)
+  : (Graph.Directed.Search.Depth.reachable.vertices 1%n0 types_collection_all_graph_directed)
+      \into \List[Nat0]
     = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
-    /\ Menge.Ordered.convert.into.list
-        (Graph.Directed.Search.Depth.reachable.vertices 3%n0 types_collection_all_graph_directed)
+    /\ (Graph.Directed.Search.Depth.reachable.vertices 3%n0 types_collection_all_graph_directed)
+        \into \List[Nat0]
         = (3%n0 :: [])%list
-    /\ Menge.Ordered.convert.into.list
-        (Graph.Directed.Search.Depth.reachable.vertices 9%n0 types_collection_all_graph_directed)
+    /\ (Graph.Directed.Search.Depth.reachable.vertices 9%n0 types_collection_all_graph_directed)
+        \into \List[Nat0]
         = (9%n0 :: [])%list
   := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
@@ -5843,9 +5798,9 @@ Example types_collection_all_delivers_graph_directed_acyclicity_reflection
   := Graph.Directed.Topological.Law.acyclicity.reflection.
 
 Example types_collection_all_computes_graph_directed_distances
-  : Map.Avl.convert.into.list
-    (Graph.Directed.Search.Breadth.distances 1%n0 types_collection_all_graph_directed)
-    = ((1%n0 \product 0%nat0_fast_decimal)
+  : (Graph.Directed.Search.Breadth.distances 1%n0 types_collection_all_graph_directed)
+      \into \List[Nat0 \Product Nat0.Fast]
+    =((1%n0 \product 0%nat0_fast_decimal)
         :: (2%n0 \product 1%nat0_fast_decimal)
         :: (3%n0 \product 1%nat0_fast_decimal) :: [])%list
   := Identity.reflexivity _.
@@ -5940,75 +5895,74 @@ Example types_collection_all_delivers_map_ordered
   := Map.Ordered.empty.
 
 (* The keys come in any order and a second value at a key replaces the first. *)
-Example types_collection_all_computes_map_ordered_convert_into_list
-  : Map.Ordered.convert.into.list
-      (Map.Ordered.insert (2%n0 \product 20%n0)
-        (Map.Ordered.insert (3%n0 \product 30%n0)
-          (Map.Ordered.insert (1%n0 \product 10%n0)
-            (Map.Ordered.insert (2%n0 \product 99%n0) Map.Ordered.empty))))
-    = ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: (3%n0 \product 30%n0) :: [])%list
+Example types_collection_all_computes_map_ordered_into_list
+  : (Map.Ordered.insert (2%n0 \product 20%n0)
+      (Map.Ordered.insert (3%n0 \product 30%n0)
+        (Map.Ordered.insert (1%n0 \product 10%n0)
+          (Map.Ordered.insert (2%n0 \product 99%n0) Map.Ordered.empty))))
+      \into \List[Nat0 \Product Nat0]
+    =((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: (3%n0 \product 30%n0) :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_map_ordered_find
   : Map.Ordered.find 2%n0
-      (Map.Ordered.convert.from.list
-        ((3%n0 \product 30%n0) :: (2%n0 \product 20%n0) :: (1%n0 \product 10%n0) :: [])%list)
+      (((3%n0 \product 30%n0) :: (2%n0 \product 20%n0) :: (1%n0 \product 10%n0) :: [])%list
+        \into Map.Ordered Nat0 Nat0)
     = Some 20%n0
     /\ Map.Ordered.find 4%n0
-        (Map.Ordered.convert.from.list
-          ((3%n0 \product 30%n0) :: (2%n0 \product 20%n0) :: (1%n0 \product 10%n0) :: [])%list)
+        (((3%n0 \product 30%n0) :: (2%n0 \product 20%n0) :: (1%n0 \product 10%n0) :: [])%list
+          \into Map.Ordered Nat0 Nat0)
         = None
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 (* Of two pairs with one key the later stands. *)
-Example types_collection_all_computes_map_ordered_convert_from_list
-  : Map.Ordered.convert.into.list
-      (Map.Ordered.convert.from.list
-        ((2%n0 \product 1%n0) :: (1%n0 \product 5%n0) :: (2%n0 \product 7%n0) :: [])%list)
-    = ((1%n0 \product 5%n0) :: (2%n0 \product 7%n0) :: [])%list
+Example types_collection_all_computes_map_ordered_from_list
+  : (((2%n0 \product 1%n0) :: (1%n0 \product 5%n0) :: (2%n0 \product 7%n0) :: [])%list
+      \into Map.Ordered Nat0 Nat0) \into \List[Nat0 \Product Nat0]
+    =((1%n0 \product 5%n0) :: (2%n0 \product 7%n0) :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_map_ordered_remove
   : Map.Ordered.keys.list
       (Map.Ordered.remove 2%n0
-        (Map.Ordered.convert.from.list
-          ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: (3%n0 \product 30%n0) :: [])%list))
+        (((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: (3%n0 \product 30%n0) :: [])%list
+          \into Map.Ordered Nat0 Nat0))
     = (1%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_map_ordered_union_intersection
-  : Map.Ordered.convert.into.list
-      (Map.Ordered.union Nat0.add
-        (Map.Ordered.convert.from.list ((1%n0 \product 1%n0) :: (2%n0 \product 2%n0) :: [])%list)
-        (Map.Ordered.convert.from.list ((2%n0 \product 5%n0) :: (3%n0 \product 3%n0) :: [])%list))
+  : (Map.Ordered.union Nat0.add
+      (((1%n0 \product 1%n0) :: (2%n0 \product 2%n0) :: [])%list \into Map.Ordered Nat0 Nat0)
+      (((2%n0 \product 5%n0) :: (3%n0 \product 3%n0) :: [])%list \into Map.Ordered Nat0 Nat0))
+      \into \List[Nat0 \Product Nat0]
     = ((1%n0 \product 1%n0) :: (2%n0 \product 7%n0) :: (3%n0 \product 3%n0) :: [])%list
-    /\ Map.Ordered.convert.into.list
-        (Map.Ordered.intersection Nat0.add
-          (Map.Ordered.convert.from.list ((1%n0 \product 1%n0) :: (2%n0 \product 2%n0) :: [])%list)
-          (Map.Ordered.convert.from.list ((2%n0 \product 5%n0) :: (3%n0 \product 3%n0) :: [])%list))
-        = ((2%n0 \product 7%n0) :: [])%list
+    /\ (Map.Ordered.intersection Nat0.add
+          (((1%n0 \product 1%n0) :: (2%n0 \product 2%n0) :: [])%list \into Map.Ordered Nat0 Nat0)
+          (((2%n0 \product 5%n0) :: (3%n0 \product 3%n0) :: [])%list \into Map.Ordered Nat0 Nat0))
+        \into \List[Nat0 \Product Nat0]
+        =((2%n0 \product 7%n0) :: [])%list
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_map_ordered_floor_ceiling
   : Map.Ordered.floor 4%n0
-      (Map.Ordered.convert.from.list
-        ((1%n0 \product 10%n0) :: (3%n0 \product 30%n0) :: (5%n0 \product 50%n0) :: [])%list)
+      (((1%n0 \product 10%n0) :: (3%n0 \product 30%n0) :: (5%n0 \product 50%n0) :: [])%list
+        \into Map.Ordered Nat0 Nat0)
     = Some (3%n0 \product 30%n0)
     /\ Map.Ordered.ceiling 4%n0
-        (Map.Ordered.convert.from.list
-          ((1%n0 \product 10%n0) :: (3%n0 \product 30%n0) :: (5%n0 \product 50%n0) :: [])%list)
+        (((1%n0 \product 10%n0) :: (3%n0 \product 30%n0) :: (5%n0 \product 50%n0) :: [])%list
+          \into Map.Ordered Nat0 Nat0)
         = Some (5%n0 \product 50%n0)
     /\ Map.Ordered.floor 0%n0
-        (Map.Ordered.convert.from.list
-          ((1%n0 \product 10%n0) :: (3%n0 \product 30%n0) :: (5%n0 \product 50%n0) :: [])%list)
+        (((1%n0 \product 10%n0) :: (3%n0 \product 30%n0) :: (5%n0 \product 50%n0) :: [])%list
+          \into Map.Ordered Nat0 Nat0)
         = None
     /\ Map.Ordered.minimum
-        (Map.Ordered.convert.from.list
-          ((3%n0 \product 30%n0) :: (5%n0 \product 50%n0) :: (1%n0 \product 10%n0) :: [])%list)
+        (((3%n0 \product 30%n0) :: (5%n0 \product 50%n0) :: (1%n0 \product 10%n0) :: [])%list
+          \into Map.Ordered Nat0 Nat0)
         = Some (1%n0 \product 10%n0)
     /\ Map.Ordered.maximum
-        (Map.Ordered.convert.from.list
-          ((3%n0 \product 30%n0) :: (5%n0 \product 50%n0) :: (1%n0 \product 10%n0) :: [])%list)
+        (((3%n0 \product 30%n0) :: (5%n0 \product 50%n0) :: (1%n0 \product 10%n0) :: [])%list
+          \into Map.Ordered Nat0 Nat0)
         = Some (5%n0 \product 50%n0)
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
        \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
@@ -6016,26 +5970,26 @@ Example types_collection_all_computes_map_ordered_floor_ceiling
 Example types_collection_all_computes_map_ordered_map_filter_size
   : Map.Ordered.values
       (Map.Ordered.map Nat0.increment
-        (Map.Ordered.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list))
+        (((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list \into Map.Ordered Nat0 Nat0))
     = (11%n0 :: 21%n0 :: [])%list
     /\ Map.Ordered.keys.list
         (Map.Ordered.filter (fun (k : Nat0) (v : Nat0) . (k \precedes 2%n0))
-          (Map.Ordered.convert.from.list
-            ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list))
+          (((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list
+            \into Map.Ordered Nat0 Nat0))
         = (1%n0 :: [])%list
     /\ \cardinality
-        (Map.Ordered.convert.from.list
-          ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: (1%n0 \product 30%n0) :: [])%list)
+        (((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: (1%n0 \product 30%n0) :: [])%list
+          \into Map.Ordered Nat0 Nat0)
         = 2%nat0_fast_decimal
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 (* [==] is [=]: one mapping gives one tree, whatever order its keys came in. *)
 Example types_collection_all_computes_map_ordered_equality_and_order
-  : (Map.Ordered.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list
-      == Map.Ordered.convert.from.list ((2%n0 \product 20%n0) :: (1%n0 \product 10%n0) :: [])%list)
+  : ((((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list \into Map.Ordered Nat0 Nat0)
+      == (((2%n0 \product 20%n0) :: (1%n0 \product 10%n0) :: [])%list \into Map.Ordered Nat0 Nat0))
     = true
-    /\ (Map.Ordered.convert.from.list ((1%n0 \product 10%n0) :: [])%list
-        \precedes Map.Ordered.convert.from.list ((1%n0 \product 20%n0) :: [])%list)
+    /\ ((((1%n0 \product 10%n0) :: [])%list \into Map.Ordered Nat0 Nat0)
+        \precedes (((1%n0 \product 20%n0) :: [])%list \into Map.Ordered Nat0 Nat0))
         = true
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
@@ -6096,8 +6050,8 @@ Fail Example types_collection_all_refuses_map_ordered_function_values
 
 Example types_collection_all_delivers_map_ordered_conversion_list_appending
   : forall (l : List (Nat0 \Product Nat0)) (p : Nat0 \Product Nat0),
-      Map.Ordered.convert.from.list (List.append p l)
-      = Map.Ordered.insert p (Map.Ordered.convert.from.list l)
+      (List.append p l) \into Map.Ordered Nat0 Nat0
+      = Map.Ordered.insert p (l \into Map.Ordered Nat0 Nat0)
   := Map.Ordered.Law.conversion.list.appending.
 
 Example types_collection_all_delivers_map_ordered_insertion_size_growth
@@ -6108,12 +6062,11 @@ Example types_collection_all_delivers_map_ordered_insertion_size_growth
   := Map.Ordered.Law.insertion.size.growth.
 
 (* Of many pairs at one key the last stands, in a list long enough to merge runs. *)
-Example types_collection_all_computes_map_ordered_convert_from_list_runs
-  : Map.Ordered.convert.into.list
-      (Map.Ordered.convert.from.list
-        ((5%n0 \product 1%n0) :: (3%n0 \product 1%n0) :: (5%n0 \product 2%n0)
-          :: (1%n0 \product 1%n0) :: (3%n0 \product 2%n0) :: (5%n0 \product 3%n0) :: [])%list)
-    = ((1%n0 \product 1%n0) :: (3%n0 \product 2%n0) :: (5%n0 \product 3%n0) :: [])%list
+Example types_collection_all_computes_map_ordered_from_list_runs
+  : (((5%n0 \product 1%n0) :: (3%n0 \product 1%n0) :: (5%n0 \product 2%n0)
+        :: (1%n0 \product 1%n0) :: (3%n0 \product 2%n0) :: (5%n0 \product 3%n0) :: [])%list
+      \into Map.Ordered Nat0 Nat0) \into \List[Nat0 \Product Nat0]
+    =((1%n0 \product 1%n0) :: (3%n0 \product 2%n0) :: (5%n0 \product 3%n0) :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_map_ordered_list_insertion_case_base
@@ -6235,11 +6188,11 @@ Example types_collection_all_delivers_map_ordered_list_stacking_flush_case_recur
   := @Map.Ordered.Law.list.stacking.flush.case.recurrence.
 
 Example types_collection_all_computes_map_avl_intersection_inclusion
-  : Map.Avl.convert.into.list
-      (Map.Avl.intersection Nat0.add
-        (Map.Avl.insert (2%n0 \product 2%n0) (Map.Avl.insert (1%n0 \product 1%n0) Map.Avl.empty))
-        (Map.Avl.insert (3%n0 \product 3%n0) (Map.Avl.insert (2%n0 \product 5%n0) Map.Avl.empty)))
-    = ((2%n0 \product 7%n0) :: [])%list
+  : (Map.Avl.intersection Nat0.add
+      (Map.Avl.insert (2%n0 \product 2%n0) (Map.Avl.insert (1%n0 \product 1%n0) Map.Avl.empty))
+      (Map.Avl.insert (3%n0 \product 3%n0) (Map.Avl.insert (2%n0 \product 5%n0) Map.Avl.empty)))
+      \into \List[Nat0 \Product Nat0]
+    =((2%n0 \product 7%n0) :: [])%list
     /\ Map.Avl.test.included
         (Map.Avl.insert (1%n0 \product 1%n0) Map.Avl.empty)
         (Map.Avl.insert (2%n0 \product 2%n0) (Map.Avl.insert (1%n0 \product 1%n0) Map.Avl.empty))
@@ -6258,11 +6211,11 @@ Example types_collection_all_computes_map_extend
     /\ Map.Avl.find 2%n0
       (Map.Avl.extend (2%n0 \product 9%n0) (Map.Avl.insert (1%n0 \product 1%n0) Map.Avl.empty))
         = Some 9%n0
-    /\ Map.Ordered.convert.into.list
-        (Map.Ordered.extend (1%n0 \product 9%n0)
+    /\ (Map.Ordered.extend (1%n0 \product 9%n0)
           (Map.Ordered.extend (2%n0 \product 2%n0)
             (Map.Ordered.insert (1%n0 \product 1%n0) Map.Ordered.empty)))
-        = ((1%n0 \product 1%n0) :: (2%n0 \product 2%n0) :: [])%list
+        \into \List[Nat0 \Product Nat0]
+        =((1%n0 \product 1%n0) :: (2%n0 \product 2%n0) :: [])%list
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_map_avl_included_pre_order
@@ -6284,11 +6237,10 @@ Example types_collection_all_delivers_map
 
 (* A second value at a key replaces the first; the newest pair stands at the front. *)
 Example types_collection_all_computes_map_insert_find
-  : Map.convert.into.list
-      (Map.insert (2%n0 \product 20%n0)
-        (Map.insert (3%n0 \product 30%n0)
-          (Map.insert (2%n0 \product 99%n0) Map.empty)))
-    = ((2%n0 \product 20%n0) :: (3%n0 \product 30%n0) :: [])%list
+  : (Map.insert (2%n0 \product 20%n0)
+      (Map.insert (3%n0 \product 30%n0)
+        (Map.insert (2%n0 \product 99%n0) Map.empty))) \into \List[Nat0 \Product Nat0]
+    =((2%n0 \product 20%n0) :: (3%n0 \product 30%n0) :: [])%list
     /\ Map.find 3%n0
         (Map.insert (2%n0 \product 20%n0) (Map.insert (3%n0 \product 30%n0) Map.empty))
         = Some 30%n0
@@ -6298,22 +6250,22 @@ Example types_collection_all_computes_map_insert_find
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 (* Of two pairs with one key the later stands. *)
-Example types_collection_all_computes_map_convert_from_list
+Example types_collection_all_computes_map_from_list
   : Map.find 2%n0
-      (Map.convert.from.list
-        ((2%n0 \product 1%n0) :: (1%n0 \product 5%n0) :: (2%n0 \product 7%n0) :: [])%list)
+      (((2%n0 \product 1%n0) :: (1%n0 \product 5%n0) :: (2%n0 \product 7%n0) :: [])%list
+        \into Map Nat0 Nat0)
     = Some 7%n0
     /\ Map.size
-        (Map.convert.from.list
-          ((2%n0 \product 1%n0) :: (1%n0 \product 5%n0) :: (2%n0 \product 7%n0) :: [])%list)
-        = 2%nat0_fast_decimal
+        (((2%n0 \product 1%n0) :: (1%n0 \product 5%n0) :: (2%n0 \product 7%n0) :: [])%list
+          \into Map Nat0 Nat0)
+        =2%nat0_fast_decimal
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_map_remove_extend
   : Map.keys.list
       (Map.remove 2%n0
-        (Map.convert.from.list
-          ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: (3%n0 \product 30%n0) :: [])%list))
+        (((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: (3%n0 \product 30%n0) :: [])%list
+          \into Map Nat0 Nat0))
     = (3%n0 :: 1%n0 :: [])%list
     /\ Map.find 1%n0 (Map.extend (1%n0 \product 9%n0) (Map.insert (1%n0 \product 1%n0) Map.empty))
         = Some 1%n0
@@ -6323,26 +6275,26 @@ Example types_collection_all_computes_map_remove_extend
 
 Example types_collection_all_computes_map_union_intersection
   : (Map.union Nat0.add
-      (Map.convert.from.list ((1%n0 \product 1%n0) :: (2%n0 \product 2%n0) :: [])%list)
-      (Map.convert.from.list ((2%n0 \product 5%n0) :: (3%n0 \product 3%n0) :: [])%list)
-     == Map.convert.from.list
-          ((3%n0 \product 3%n0) :: (2%n0 \product 7%n0) :: (1%n0 \product 1%n0) :: [])%list)
+      ((((1%n0 \product 1%n0) :: (2%n0 \product 2%n0) :: [])%list \into Map Nat0 Nat0))
+      ((((2%n0 \product 5%n0) :: (3%n0 \product 3%n0) :: [])%list \into Map Nat0 Nat0))
+     == (((3%n0 \product 3%n0) :: (2%n0 \product 7%n0) :: (1%n0 \product 1%n0) :: [])%list
+          \into Map Nat0 Nat0))
     = true
     /\ (Map.intersection Nat0.add
-        (Map.convert.from.list ((1%n0 \product 1%n0) :: (2%n0 \product 2%n0) :: [])%list)
-        (Map.convert.from.list ((2%n0 \product 5%n0) :: (3%n0 \product 3%n0) :: [])%list)
-       == Map.convert.from.list ((2%n0 \product 7%n0) :: [])%list)
+        ((((1%n0 \product 1%n0) :: (2%n0 \product 2%n0) :: [])%list \into Map Nat0 Nat0))
+        ((((2%n0 \product 5%n0) :: (3%n0 \product 3%n0) :: [])%list \into Map Nat0 Nat0))
+       == (((2%n0 \product 7%n0) :: [])%list \into Map Nat0 Nat0))
         = true
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_map_map_filter
   : Map.values
       (Map.map Nat0.increment
-        (Map.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list))
+        ((((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list \into Map Nat0 Nat0)))
     = (21%n0 :: 11%n0 :: [])%list
     /\ Map.keys.list
         (Map.filter (fun (k : Nat0) (v : Nat0) . (k \precedes 2%n0))
-          (Map.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list))
+          ((((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list \into Map Nat0 Nat0)))
         = (1%n0 :: [])%list
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
@@ -6350,15 +6302,15 @@ Example types_collection_all_computes_map_map_filter
  * a different mapping.
  *)
 Example types_collection_all_computes_map_equality
-  : (Map.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list
-      == Map.convert.from.list ((2%n0 \product 20%n0) :: (1%n0 \product 10%n0) :: [])%list)
+  : ((((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list \into Map Nat0 Nat0)
+      == (((2%n0 \product 20%n0) :: (1%n0 \product 10%n0) :: [])%list \into Map Nat0 Nat0))
     = true
-    /\ (Map.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list
-        == Map.convert.from.list
-            ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: (3%n0 \product 30%n0) :: [])%list)
+    /\ ((((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list \into Map Nat0 Nat0)
+        == (((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: (3%n0 \product 30%n0) :: [])%list
+            \into Map Nat0 Nat0))
         = false
-    /\ (Map.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list
-        == Map.convert.from.list ((1%n0 \product 10%n0) :: (2%n0 \product 21%n0) :: [])%list)
+    /\ ((((1%n0 \product 10%n0) :: (2%n0 \product 20%n0) :: [])%list \into Map Nat0 Nat0)
+        == (((1%n0 \product 10%n0) :: (2%n0 \product 21%n0) :: [])%list \into Map Nat0 Nat0))
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
@@ -6414,18 +6366,16 @@ Example types_collection_all_delivers_map_intersection_commutativity
 
 (* [keys.menge] is the keys of a map as a set. *)
 Example types_collection_all_computes_map_keys_menge
-  : Menge.Ordered.convert.into.list
-      (Map.Ordered.keys.menge
-        (Map.Ordered.convert.from.list
-          ((3%n0 \product 30%n0) :: (1%n0 \product 10%n0) :: [])%list))
+  : (Map.Ordered.keys.menge
+      (((3%n0 \product 30%n0) :: (1%n0 \product 10%n0) :: [])%list
+        \into Map.Ordered Nat0 Nat0)) \into \List[Nat0]
     = (1%n0 :: 3%n0 :: [])%list
-    /\ Menge.Ordered.convert.into.list
-        (Map.Avl.keys.menge
+    /\ (Map.Avl.keys.menge
           (Map.Avl.insert (2%n0 \product true)
-            (Map.Avl.insert (1%n0 \product false) Map.Avl.empty)))
-        = (1%n0 :: 2%n0 :: [])%list
+            (Map.Avl.insert (1%n0 \product false) Map.Avl.empty))) \into \List[Nat0]
+        =(1%n0 :: 2%n0 :: [])%list
     /\ (Map.keys.menge
-          (Map.convert.from.list ((2%n0 \product 20%n0) :: (1%n0 \product 10%n0) :: [])%list)
+          ((((2%n0 \product 20%n0) :: (1%n0 \product 10%n0) :: [])%list \into Map Nat0 Nat0))
         == ({ 1%n0, 2%n0 }%menge : Menge Nat0))
         = true
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
@@ -6450,9 +6400,9 @@ Example types_collection_all_computes_map_notations
   : Map.find 1%n0
       ({ 1%n0 \mapsto 10%n0, 2%n0 \mapsto 20%n0, 1%n0 \mapsto 30%n0 }%map : Map Nat0 Nat0)
     = Some 30%n0
-    /\ Map.Avl.convert.into.list
-      ({ 2%n0 \mapsto true, 1%n0 \mapsto false }%map_avl : Map.Avl Nat0 Bool)
-        = ((1%n0 \product false) :: (2%n0 \product true) :: [])%list
+    /\ ({ 2%n0 \mapsto true, 1%n0 \mapsto false }%map_avl : Map.Avl Nat0 Bool)
+        \into \List[Nat0 \Product Bool]
+        =((1%n0 \product false) :: (2%n0 \product true) :: [])%list
     /\ (({ 2%n0 \mapsto 20%n0, 1%n0 \mapsto 10%n0 }%map_ordered : Map.Ordered Nat0 Nat0)
         == Map.Ordered.insert (1%n0 \product 10%n0)
              (Map.Ordered.insert (2%n0 \product 20%n0) Map.Ordered.empty))
@@ -6550,28 +6500,28 @@ Example types_collection_all_computes_list_plus_ordered
 
 Example types_collection_all_delivers_list_plus_conversion_injectivity
   : forall (A : Type) (x : List+ A) (y : List+ A),
-      List.Plus.convert.into.list x = List.Plus.convert.into.list y -> x = y
+      x \into \List[A] = y \into \List[A] -> x = y
   := @List.Plus.Law.conversion.injectivity.
 
 Example types_collection_all_computes_list_fixed_replicate
-  : List.Fixed.convert.into.list (List.Fixed.replicate (Nat0.Positive (Nat.Successor Nat.One)) 7%n0)
+  : (List.Fixed.replicate (Nat0.Positive (Nat.Successor Nat.One)) 7%n0) \into \List[Nat0]
     = (7%n0 :: 7%n0 :: [])%list
-    /\ List.Fixed.convert.into.list (List.Fixed.replicate Nat0.Zero 7%n0) = []%list
+    /\ (List.Fixed.replicate Nat0.Zero 7%n0) \into \List[Nat0] = []%list
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_fixed_replication_conversion
   : forall (n : Nat0) (A : Type) (a : A),
-      List.Fixed.convert.into.list (List.Fixed.replicate n a)
-      = List.replicate (Nat0.Fast.convert.from.nat0 n) a
+      (List.Fixed.replicate n a) \into \List[A]
+      = List.replicate (n \into \Nat0.Fast) a
   := @List.Fixed.Law.replication.conversion.
 
 Example types_collection_all_computes_list_fixed_ap
-  : List.Fixed.convert.into.list
-      (List.Fixed.ap
-        (List.Fixed.Cons (n := Nat0.Positive (Nat.Successor Nat.One)) \verum (fun (a : Nat0) . a)
-          (List.Fixed.Cons \verum (fun (_ : Nat0) . 5%n0) (List.Fixed.Nil \verum)))
-        (List.Fixed.Cons \verum 1%n0 (List.Fixed.Cons \verum 2%n0 (List.Fixed.Nil \verum))))
-    = (1%n0 :: 5%n0 :: [])%list
+  : (List.Fixed.ap
+      (List.Fixed.Cons (n := Nat0.Positive (Nat.Successor Nat.One)) \verum (fun (a : Nat0) . a)
+        (List.Fixed.Cons \verum (fun (_ : Nat0) . 5%n0) (List.Fixed.Nil \verum)))
+      (List.Fixed.Cons \verum 1%n0 (List.Fixed.Cons \verum 2%n0 (List.Fixed.Nil \verum))))
+      \into \List[Nat0]
+    =(1%n0 :: 5%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_list_fixed_applicative
@@ -6579,12 +6529,11 @@ Example types_collection_all_delivers_list_fixed_applicative
   := fun (n : Nat0) . _.
 
 Example types_collection_all_computes_list_fixed_applicative
-  : List.Fixed.convert.into.list
-      (Applicative.ap
-        (Applicative.pure (F := List.Fixed (Nat0.Positive (Nat.Successor Nat.One)))
-          (fun (a : Nat0) . (a + 1)%n0))
-        types_collection_all_delivers_list_fixed)
-    = (1%n0 :: 1%n0 :: [])%list
+  : (Applicative.ap
+      (Applicative.pure (F := List.Fixed (Nat0.Positive (Nat.Successor Nat.One)))
+        (fun (a : Nat0) . (a + 1)%n0))
+      types_collection_all_delivers_list_fixed) \into \List[Nat0]
+    =(1%n0 :: 1%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_list_fixed_application_homomorphism
@@ -6595,8 +6544,8 @@ Example types_collection_all_delivers_list_fixed_application_homomorphism
 
 Example types_collection_all_delivers_list_fixed_precedes
   : forall (n : Nat0) (A : Type) (R : A -> A -> Prop) (x : List.Fixed n A) (y : List.Fixed n A),
-      List.Fixed.Precedes R x y = List.Precedes R (List.Fixed.convert.into.list x)
-        (List.Fixed.convert.into.list y)
+      List.Fixed.Precedes R x y = List.Precedes R (x \into \List[A])
+        (y \into \List[A])
   := fun (n : Nat0) (A : Type) (R : A -> A -> Prop) (x : List.Fixed n A) (y : List.Fixed n A) .
        Identity.reflexivity _.
 
@@ -6640,21 +6589,21 @@ Example types_collection_all_delivers_list_fixed_mapping_case_recurrence
 
 Example types_collection_all_delivers_list_fixed_conversion_list_into_case_base
   : forall (n : Nat0) (A : Type) (e : List.Fixed.Ended n),
-      List.Fixed.convert.into.list (List.Fixed.Nil (A := A) e) = []%list
-  := @List.Fixed.Law.conversion.list.into.case.base.
+      (List.Fixed.Nil (A := A) e) \into \List[A] = []%list
+  := @List.Fixed.Law.conversion.into.list.case.base.
 
 Example types_collection_all_delivers_list_fixed_conversion_list_into_case_recurrence
   : forall (n : Nat0) (A : Type) (c : List.Fixed.Continued n) (a : A)
       (x : List.Fixed (Nat0.decrement.saturating n) A),
-      List.Fixed.convert.into.list (List.Fixed.Cons c a x) = (a :: List.Fixed.convert.into.list x)%list
-  := @List.Fixed.Law.conversion.list.into.case.recurrence.
+      (List.Fixed.Cons c a x) \into \List[A] = (a :: (x \into \List[A]))%list
+  := @List.Fixed.Law.conversion.into.list.case.recurrence.
 
 Example types_collection_all_delivers_list_fixed_conversion_list_from_case_recurrence
   : forall (A : Type) (j : Nat) (a : A) (l : List A),
-      List.Fixed.convert.from.list (Nat0.Positive j) (a :: l)%list
-      = Option.map (List.Fixed.Cons (n := Nat0.Positive j) Verum.introduction a)
-          (List.Fixed.convert.from.list (Nat0.decrement.saturating (Nat0.Positive j)) l)
-  := @List.Fixed.Law.conversion.list.from.case.recurrence.
+      (a :: l)%list \into Option \List.Fixed[j \into \Nat0, A]
+      = Option.map (List.Fixed.Cons (n := j \into \Nat0) Verum.introduction a)
+          (l \into Option \List.Fixed[Nat0.decrement.saturating (j \into \Nat0), A])
+  := @List.Fixed.Law.conversion.from.list.case.recurrence.
 
 Example types_collection_all_delivers_list_fixed_replication_nat_case_base
   : forall (A : Type) (a : A),
@@ -6681,178 +6630,172 @@ Example types_collection_all_delivers_list_fixed_application_case_recurrence
   := @List.Fixed.Law.application.case.recurrence.
 
 Example types_collection_all_computes_list_fixed_map_and_ap
-  : List.Fixed.convert.into.list
-      (List.Fixed.map (fun (k : Nat0) . (k + 1)%n0) ((1%n0, 2%n0, 3%n0)%list_fixed : List.Fixed 3 Nat0))
+  : (List.Fixed.map (fun (k : Nat0) . (k + 1)%n0) ((1%n0, 2%n0, 3%n0)%list_fixed : List.Fixed 3 Nat0))
+      \into \List[Nat0]
     = (2%n0 :: 3%n0 :: 4%n0 :: [])%list
-    /\ List.Fixed.convert.into.list
-         (List.Fixed.ap (List.Fixed.replicate 2 (fun (k : Nat0) . (k * 2)%n0))
-           ((5%n0, 6%n0)%list_fixed : List.Fixed 2 Nat0))
-       = (10%n0 :: 12%n0 :: [])%list
+    /\ (List.Fixed.ap (List.Fixed.replicate 2 (fun (k : Nat0) . (k * 2)%n0))
+          ((5%n0, 6%n0)%list_fixed : List.Fixed 2 Nat0)) \into \List[Nat0]
+       =(10%n0 :: 12%n0 :: [])%list
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_menge_avl_empty
-  : Menge.Avl.convert.into.list (Menge.Avl.empty : Menge.Avl Nat0) = []%list
+  : (Menge.Avl.empty : Menge.Avl Nat0) \into \List[Nat0] = []%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_menge_avl_insert
-  : Menge.Avl.convert.into.list
-      (Menge.Avl.insert 2%n0 (Menge.Avl.insert 1%n0 (Menge.Avl.insert 2%n0 Menge.Avl.empty)))
-    = (1%n0 :: 2%n0 :: [])%list
+  : (Menge.Avl.insert 2%n0 (Menge.Avl.insert 1%n0 (Menge.Avl.insert 2%n0 Menge.Avl.empty)))
+      \into \List[Nat0]
+    =(1%n0 :: 2%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_menge_avl_remove
-  : Menge.Avl.convert.into.list
-      (Menge.Avl.remove 2%n0 (Menge.Avl.convert.from.list (3%n0 :: 2%n0 :: 1%n0 :: [])%list))
-    = (1%n0 :: 3%n0 :: [])%list
+  : (Menge.Avl.remove 2%n0 ((3%n0 :: 2%n0 :: 1%n0 :: [])%list \into Menge.Avl Nat0))
+      \into \List[Nat0]
+    =(1%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_menge_avl_filter
-  : Menge.Avl.convert.into.list
-      (Menge.Avl.filter Nat0.test.even
-        (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: [])%list))
-    = (2%n0 :: 4%n0 :: [])%list
+  : (Menge.Avl.filter Nat0.test.even
+      ((1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: [])%list \into Menge.Avl Nat0)) \into \List[Nat0]
+    =(2%n0 :: 4%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_menge_avl_convert_into_list
-  : Menge.Avl.convert.into.list
-      (Menge.Avl.insert 1%n0 (Menge.Avl.insert 3%n0 (Menge.Avl.insert 2%n0 Menge.Avl.empty)))
-    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+Example types_collection_all_computes_menge_avl_into_list
+  : (Menge.Avl.insert 1%n0 (Menge.Avl.insert 3%n0 (Menge.Avl.insert 2%n0 Menge.Avl.empty)))
+      \into \List[Nat0]
+    =(1%n0 :: 2%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_menge_avl_convert_from_list
-  : Menge.Avl.convert.into.list
-      (Menge.Avl.convert.from.list (3%n0 :: 1%n0 :: 3%n0 :: 2%n0 :: [])%list)
-    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+Example types_collection_all_computes_menge_avl_from_list
+  : ((3%n0 :: 1%n0 :: 3%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0) \into \List[Nat0]
+    =(1%n0 :: 2%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_menge_avl_size
-  : Menge.Avl.size (Menge.Avl.convert.from.list (3%n0 :: 1%n0 :: 3%n0 :: 2%n0 :: [])%list)
+  : Menge.Avl.size (((3%n0 :: 1%n0 :: 3%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0))
     = 3%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_menge_avl_fold
   : Menge.Avl.fold (fun (acc : List Nat0) (a : Nat0) . (a :: acc)%list) []%list
-      (Menge.Avl.convert.from.list (3%n0 :: 1%n0 :: 2%n0 :: [])%list)
+      (((3%n0 :: 1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0))
     = (3%n0 :: 2%n0 :: 1%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_menge_avl_test_member
-  : Menge.Avl.test.member 2%n0 (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: [])%list) = true
-    /\ Menge.Avl.test.member 3%n0 (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: [])%list)
+  : Menge.Avl.test.member 2%n0 (((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0)) = true
+    /\ Menge.Avl.test.member 3%n0 (((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0))
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_menge_avl_test_included
   : Menge.Avl.test.included
-      (Menge.Avl.convert.from.list (2%n0 :: [])%list)
-      (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: [])%list)
+      (((2%n0 :: [])%list \into Menge.Avl Nat0))
+      (((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0))
     = true
     /\ Menge.Avl.test.included
-        (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: [])%list)
-        (Menge.Avl.convert.from.list (2%n0 :: [])%list)
+        (((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0))
+        (((2%n0 :: [])%list \into Menge.Avl Nat0))
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_menge_avl_contains
-  : Menge.Avl.Contains 2%n0 (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: [])%list)
+  : Menge.Avl.Contains 2%n0 (((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0))
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_menge_avl_included
   : Menge.Avl.Included
-      (Menge.Avl.convert.from.list (2%n0 :: [])%list)
-      (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: [])%list).
+      (((2%n0 :: [])%list \into Menge.Avl Nat0))
+      (((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0)).
 Proof.
   per reflexionem Menge.Avl.Law.inclusion.reflection.
 Qed.
 
 Example types_collection_all_computes_menge_avl_union
-  : Menge.Avl.convert.into.list
-      (Menge.Avl.union
-        (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: [])%list)
-        (Menge.Avl.convert.from.list (2%n0 :: 3%n0 :: [])%list))
-    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+  : (Menge.Avl.union
+      ((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0)
+      ((2%n0 :: 3%n0 :: [])%list \into Menge.Avl Nat0)) \into \List[Nat0]
+    =(1%n0 :: 2%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_menge_avl_intersection
-  : Menge.Avl.convert.into.list
-      (Menge.Avl.intersection
-        (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: [])%list)
-        (Menge.Avl.convert.from.list (2%n0 :: 3%n0 :: [])%list))
-    = (2%n0 :: [])%list
+  : (Menge.Avl.intersection
+      ((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0)
+      ((2%n0 :: 3%n0 :: [])%list \into Menge.Avl Nat0)) \into \List[Nat0]
+    =(2%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_menge_avl_difference
-  : Menge.Avl.convert.into.list
-      (Menge.Avl.difference
-        (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: [])%list)
-        (Menge.Avl.convert.from.list (2%n0 :: 3%n0 :: [])%list))
-    = (1%n0 :: [])%list
+  : (Menge.Avl.difference
+      ((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0)
+      ((2%n0 :: 3%n0 :: [])%list \into Menge.Avl Nat0)) \into \List[Nat0]
+    =(1%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_menge_avl_minimum
-  : Menge.Avl.minimum (Menge.Avl.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+  : Menge.Avl.minimum (((3%n0 :: 1%n0 :: 5%n0 :: [])%list \into Menge.Avl Nat0))
     = Some 1%n0
     /\ Menge.Avl.minimum (Menge.Avl.empty : Menge.Avl Nat0) = None
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_menge_avl_maximum
-  : Menge.Avl.maximum (Menge.Avl.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+  : Menge.Avl.maximum (((3%n0 :: 1%n0 :: 5%n0 :: [])%list \into Menge.Avl Nat0))
     = Some 5%n0
     /\ Menge.Avl.maximum (Menge.Avl.empty : Menge.Avl Nat0) = None
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_menge_avl_floor
-  : Menge.Avl.floor 4%n0 (Menge.Avl.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+  : Menge.Avl.floor 4%n0 (((3%n0 :: 1%n0 :: 5%n0 :: [])%list \into Menge.Avl Nat0))
     = Some 3%n0
-    /\ Menge.Avl.floor 0%n0 (Menge.Avl.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+    /\ Menge.Avl.floor 0%n0 (((3%n0 :: 1%n0 :: 5%n0 :: [])%list \into Menge.Avl Nat0))
         = None
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_menge_avl_ceiling
-  : Menge.Avl.ceiling 4%n0 (Menge.Avl.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+  : Menge.Avl.ceiling 4%n0 (((3%n0 :: 1%n0 :: 5%n0 :: [])%list \into Menge.Avl Nat0))
     = Some 5%n0
-    /\ Menge.Avl.ceiling 6%n0 (Menge.Avl.convert.from.list (3%n0 :: 1%n0 :: 5%n0 :: [])%list)
+    /\ Menge.Avl.ceiling 6%n0 (((3%n0 :: 1%n0 :: 5%n0 :: [])%list \into Menge.Avl Nat0))
         = None
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_menge_avl_equivalent
   : Menge.Avl.Equivalent
-      (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: [])%list)
-      (Menge.Avl.convert.from.list (3%n0 :: 2%n0 :: 1%n0 :: [])%list).
+      (((1%n0 :: 2%n0 :: 3%n0 :: [])%list \into Menge.Avl Nat0))
+      (((3%n0 :: 2%n0 :: 1%n0 :: [])%list \into Menge.Avl Nat0)).
 Proof.
   per reflexionem Menge.Avl.Law.equality.reflection.
 Qed.
 
 Example types_collection_all_computes_menge_avl_equal_to
   : Menge.Avl.equal_to
-      (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: [])%list)
-      (Menge.Avl.convert.from.list (3%n0 :: 2%n0 :: 1%n0 :: [])%list)
+      (((1%n0 :: 2%n0 :: 3%n0 :: [])%list \into Menge.Avl Nat0))
+      (((3%n0 :: 2%n0 :: 1%n0 :: [])%list \into Menge.Avl Nat0))
     = true
     /\ Menge.Avl.equal_to
-        (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: [])%list)
-        (Menge.Avl.convert.from.list (1%n0 :: 3%n0 :: [])%list)
+        (((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0))
+        (((1%n0 :: 3%n0 :: [])%list \into Menge.Avl Nat0))
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_menge_avl_hash_absorb
-  : let s : Menge.Avl Nat0 := Menge.Avl.convert.from.list (3%n0 :: 1%n0 :: 2%n0 :: [])%list in
+  : let s : Menge.Avl Nat0 := ((3%n0 :: 1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0) in
     Menge.Avl.hash.absorb s (Hasher.initial (S := Hasher.Polynomial))
-    = Hash.absorb (Menge.Avl.convert.into.list s) (Hasher.initial (S := Hasher.Polynomial))
+    = Hash.absorb (s \into \List[Nat0]) (Hasher.initial (S := Hasher.Polynomial))
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_menge_avl_sized
-  : Sized.cardinality (Menge.Avl.convert.from.list (3%n0 :: 1%n0 :: 3%n0 :: [])%list)
+  : Sized.cardinality (((3%n0 :: 1%n0 :: 3%n0 :: [])%list \into Menge.Avl Nat0))
     = 2%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_menge_avl_iterable
-  : List.convert.from.iterator
-      (Iterable.seed (Menge.Avl.convert.from.list (2%n0 :: 1%n0 :: 2%n0 :: [])%list))
+  : List.collect
+      (Iterable.seed (((2%n0 :: 1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0)))
     = (1%n0 :: 2%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_menge_avl_container
-  : 2%n0 \in Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: [])%list.
+  : 2%n0 \in ((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0).
 Proof.
   per reflexionem Menge.Avl.Law.membership.reflection.
 Qed.
@@ -6862,16 +6805,16 @@ Example types_collection_all_delivers_menge_avl_equivalent_equivalence
   := _.
 
 Example types_collection_all_computes_menge_avl_equivalent_setoid_decidable
-  : (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: [])%list
-      == Menge.Avl.convert.from.list (2%n0 :: 1%n0 :: [])%list)
+  : (((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0)
+      == ((2%n0 :: 1%n0 :: [])%list \into Menge.Avl Nat0))
     = true
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_menge_avl_hash
   : Hash.digest Hasher.Polynomial
-      (Menge.Avl.convert.from.list (1%n0 :: 2%n0 :: 3%n0 :: [])%list)
+      (((1%n0 :: 2%n0 :: 3%n0 :: [])%list \into Menge.Avl Nat0))
     = Hash.digest Hasher.Polynomial
-        (Menge.Avl.convert.from.list (3%n0 :: 2%n0 :: 1%n0 :: [])%list)
+        (((3%n0 :: 2%n0 :: 1%n0 :: [])%list \into Menge.Avl Nat0))
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_menge_avl_intersection_union_lattice
@@ -6959,15 +6902,15 @@ Example types_collection_all_computes_menge_avl_empty_notation
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_menge_avl_literal
-  : Menge.Avl.convert.into.list { 3%n0, 1%n0, 3%n0 }%menge_avl = (1%n0 :: 3%n0 :: [])%list
+  : { 3%n0, 1%n0, 3%n0 }%menge_avl \into \List[Nat0] = (1%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_menge_avl_operation_notations
-  : Menge.Avl.convert.into.list ({ 1%n0, 2%n0 } ++ { 2%n0, 3%n0 })%menge_avl
+  : ({ 1%n0, 2%n0 } ++ { 2%n0, 3%n0 })%menge_avl \into \List[Nat0]
     = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
-    /\ Menge.Avl.convert.into.list ({ 1%n0, 2%n0 } ** { 2%n0, 3%n0 })%menge_avl
+    /\ ({ 1%n0, 2%n0 } ** { 2%n0, 3%n0 })%menge_avl \into \List[Nat0]
         = (2%n0 :: [])%list
-    /\ Menge.Avl.convert.into.list ({ 1%n0, 2%n0 } -- { 2%n0, 3%n0 })%menge_avl
+    /\ ({ 1%n0, 2%n0 } -- { 2%n0, 3%n0 })%menge_avl \into \List[Nat0]
         = (1%n0 :: [])%list
   := (Identity.reflexivity _) \conj
       ((Identity.reflexivity _) \conj (Identity.reflexivity _)).

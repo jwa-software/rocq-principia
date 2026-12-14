@@ -8,6 +8,7 @@ From Principia Require Import Types.Base.Kleene3.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
 
@@ -217,18 +218,15 @@ Module conversion. (* Kleene3.Logic.Law.conversion *)
 (* Kleene3.Logic.Law.conversion.and *)
 Parameter and
   : \forall (b1 : \Bool) (b2 : \Bool),
-      Kleene3.convert.from.bool (b1 \and b2)
-      = and (Kleene3.convert.from.bool b1) (Kleene3.convert.from.bool b2).
+      ((b1 \and b2) \into Kleene3) = and (b1 \into Kleene3) (b2 \into Kleene3).
 (* Kleene3.Logic.Law.conversion.or *)
 Parameter or
   : \forall (b1 : \Bool) (b2 : \Bool),
-      Kleene3.convert.from.bool (b1 \or b2)
-      = or (Kleene3.convert.from.bool b1) (Kleene3.convert.from.bool b2).
+      ((b1 \or b2) \into Kleene3) = or (b1 \into Kleene3) (b2 \into Kleene3).
 (* Kleene3.Logic.Law.conversion.implication *)
 Parameter implication
   : \forall (b1 : \Bool) (b2 : \Bool),
-      Kleene3.convert.from.bool ((\not b1) \or b2)
-      = implies (Kleene3.convert.from.bool b1) (Kleene3.convert.from.bool b2).
+      (((\not b1) \or b2) \into Kleene3) = implies (b1 \into Kleene3) (b2 \into Kleene3).
 
 End conversion. (* Kleene3.Logic.Law.conversion *)
 
@@ -310,8 +308,8 @@ End De. (* Kleene3.Logic.Law.all.De *)
 (* Kleene3.Logic.Law.all.conversion *)
 Parameter conversion
   : \forall (l : \List[\Bool]),
-      Kleene3.convert.from.bool (List.fold.map (\and) Bool.true (\fun (b : \Bool) . b) l)
-      = all (Kleene3.convert.from.bool \map l).
+      (List.fold.map (\and) Bool.true (\fun (b : \Bool) . b) l \into Kleene3)
+      = all ((\into Kleene3) \map l).
 
 Module information. (* Kleene3.Logic.Law.all.information *)
 
@@ -358,8 +356,8 @@ End De. (* Kleene3.Logic.Law.any.De *)
 (* Kleene3.Logic.Law.any.conversion *)
 Parameter conversion
   : \forall (l : \List[\Bool]),
-      Kleene3.convert.from.bool (List.fold.map (\or) Bool.false (\fun (b : \Bool) . b) l)
-      = any (Kleene3.convert.from.bool \map l).
+      (List.fold.map (\or) Bool.false (\fun (b : \Bool) . b) l \into Kleene3)
+      = any ((\into Kleene3) \map l).
 
 Module information. (* Kleene3.Logic.Law.any.information *)
 

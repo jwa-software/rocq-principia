@@ -4,6 +4,7 @@
 
 From Principia Require Import Coding.Structure.All.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Example coding_structure_all_delivers_tuple
@@ -39,7 +40,7 @@ Example coding_structure_all_delivers_array_is_the_fixed_list
 
 Example coding_structure_all_delivers_array_making
   : forall (n : Nat0) (A : Type) (a : A),
-      Array.convert.into.list (Array.make n a) = List.replicate (Nat0.Fast.convert.from.nat0 n) a
+      (Array.make n a) \into \List[A] = List.replicate (n \into \Nat0.Fast) a
   := @Array.Law.making.conversion.
 
 Example coding_structure_all_delivers_array_setting_retrieval
@@ -71,13 +72,13 @@ Example coding_structure_all_delivers_array_setting_case_recurrence
   := @Array.Law.setting.case.recurrence.
 
 Example coding_structure_all_computes_array_set
-  : Array.convert.into.list (Array.set 1%nat0_fast 9%n0 ((1%n0, 2%n0, 3%n0)%list_fixed : Array 3 Nat0))
-    = (1%n0 :: 9%n0 :: 3%n0 :: [])%list
+  : (Array.set 1%nat0_fast 9%n0 ((1%n0, 2%n0, 3%n0)%list_fixed : Array 3 Nat0)) \into \List[Nat0]
+    =(1%n0 :: 9%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example coding_structure_all_delivers_array_shared_law
   : forall (n : Nat0) (A : Type) (x : Array n A),
-      Array.convert.from.list n (Array.convert.into.list x) = Some x
+      (x \into \List[A]) \into Option \List.Fixed[n, A] = Some x
   := @Array.Law.conversion.list.retraction.
 
 Example coding_structure_all_delivers_stack_is_the_list
@@ -99,40 +100,40 @@ Example coding_structure_all_computes_queue_pop
     = Some 1%n0
   := Identity.reflexivity _.
 
-Example coding_structure_all_computes_queue_convert_into_list
-  : Queue.convert.into.list (Queue.push 3%n0 (Queue.push 2%n0 (Queue.push 1%n0 Queue.empty)))
-    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+Example coding_structure_all_computes_queue_into_list
+  : (Queue.push 3%n0 (Queue.push 2%n0 (Queue.push 1%n0 Queue.empty))) \into \List[Nat0]
+    =(1%n0 :: 2%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example coding_structure_all_delivers_queue_popping_conversion
   : forall (A : Type) (q : Queue A),
-      Option.map (Product.map.second Queue.convert.into.list) (Queue.pop q)
-      = List.pop (Queue.convert.into.list q)
+      Option.map (Product.map.second (\into \List[A])) (Queue.pop q)
+      = List.pop (q \into \List[A])
   := @Queue.Law.popping.conversion.
 
 Example coding_structure_all_delivers_queue_contains
   : forall (A : Type) (a : A) (q : Queue A),
-      Queue.Contains a q = List.Contains a (Queue.convert.into.list q)
+      Queue.Contains a q = List.Contains a (q \into \List[A])
   := fun (A : Type) (a : A) (q : Queue A) .
-      Identity.reflexivity (List.Contains a (Queue.convert.into.list q)).
+      Identity.reflexivity (List.Contains a (q \into \List[A])).
 
 Example coding_structure_all_delivers_queue_sized
-  : forall (A : Type) (q : Queue A), Sized.cardinality q = List.length (Queue.convert.into.list q)
-  := fun (A : Type) (q : Queue A) . Identity.reflexivity (List.length (Queue.convert.into.list q)).
+  : forall (A : Type) (q : Queue A), Sized.cardinality q = List.length (q \into \List[A])
+  := fun (A : Type) (q : Queue A) . Identity.reflexivity (List.length (q \into \List[A])).
 
 Example coding_structure_all_delivers_queue_container
   : forall (A : Type) (a : A) (q : Queue A), Container.Contains a q = Queue.Contains a q
   := fun (A : Type) (a : A) (q : Queue A) . Identity.reflexivity (Queue.Contains a q).
 
 Example coding_structure_all_computes_queue_iterable
-  : List.convert.from.iterator
+  : List.collect
       (Iterable.seed (Queue.push 3%n0 (Queue.push 2%n0 (Queue.push 1%n0 Queue.empty))))
     = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example coding_structure_all_delivers_queue_iteration_specification
   : forall (A : Type) (q : Queue A),
-      List.convert.from.iterator (Iterable.seed q) = Queue.convert.into.list q
+      List.collect (Iterable.seed q) = q \into \List[A]
   := @Queue.Law.iteration.specification.
 
 Example coding_structure_all_delivers_queue_membership_notation
@@ -143,10 +144,10 @@ Proof.
   ipso (_ \disj ((refl 2%n0) \disj _)).
 Qed.
 
-Example coding_structure_all_computes_queue_de_convert_into_list
-  : Queue.DE.convert.into.list
-      (Queue.DE.push.rear 3%n0 (Queue.DE.push.front 1%n0 (Queue.DE.push.rear 2%n0 Queue.DE.empty)))
-    = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+Example coding_structure_all_computes_queue_de_into_list
+  : (Queue.DE.push.rear 3%n0 (Queue.DE.push.front 1%n0 (Queue.DE.push.rear 2%n0 Queue.DE.empty)))
+      \into \List[Nat0]
+    =(1%n0 :: 2%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example coding_structure_all_computes_queue_de_pop_rear
@@ -167,33 +168,32 @@ Example coding_structure_all_computes_queue_de_pop_front
 
 Example coding_structure_all_delivers_queue_de_pushing_front_conversion
   : forall (A : Type) (a : A) (d : Queue.DE A),
-      Queue.DE.convert.into.list (Queue.DE.push.front a d)
-      = (a :: Queue.DE.convert.into.list d)%list
+      (Queue.DE.push.front a d) \into \List[A] = (a :: (d \into \List[A]))%list
   := @Queue.DE.Law.pushing.front.conversion.
 
 Example coding_structure_all_delivers_queue_de_retrieval_rear_conversion
   : forall (A : Type) (d : Queue.DE A),
-      Queue.DE.top.rear d = List.last (Queue.DE.convert.into.list d)
+      Queue.DE.top.rear d = List.last (d \into \List[A])
   := @Queue.DE.Law.retrieval.rear.conversion.
 
 Example coding_structure_all_delivers_queue_de_contains
   : forall (A : Type) (a : A) (d : Queue.DE A),
-      Queue.DE.Contains a d = List.Contains a (Queue.DE.convert.into.list d)
+      Queue.DE.Contains a d = List.Contains a (d \into \List[A])
   := fun (A : Type) (a : A) (d : Queue.DE A) .
-      Identity.reflexivity (List.Contains a (Queue.DE.convert.into.list d)).
+      Identity.reflexivity (List.Contains a (d \into \List[A])).
 
 Example coding_structure_all_delivers_queue_de_sized
   : forall (A : Type) (d : Queue.DE A),
-      Sized.cardinality d = List.length (Queue.DE.convert.into.list d)
+      Sized.cardinality d = List.length (d \into \List[A])
   := fun (A : Type) (d : Queue.DE A) .
-      Identity.reflexivity (List.length (Queue.DE.convert.into.list d)).
+      Identity.reflexivity (List.length (d \into \List[A])).
 
 Example coding_structure_all_delivers_queue_de_container
   : forall (A : Type) (a : A) (d : Queue.DE A), Container.Contains a d = Queue.DE.Contains a d
   := fun (A : Type) (a : A) (d : Queue.DE A) . Identity.reflexivity (Queue.DE.Contains a d).
 
 Example coding_structure_all_computes_queue_de_iterable
-  : List.convert.from.iterator
+  : List.collect
       (Iterable.seed
         (Queue.DE.push.rear 3%n0
           (Queue.DE.push.front 1%n0 (Queue.DE.push.rear 2%n0 Queue.DE.empty))))
@@ -202,7 +202,7 @@ Example coding_structure_all_computes_queue_de_iterable
 
 Example coding_structure_all_delivers_queue_de_iteration_specification
   : forall (A : Type) (d : Queue.DE A),
-      List.convert.from.iterator (Iterable.seed d) = Queue.DE.convert.into.list d
+      List.collect (Iterable.seed d) = d \into \List[A]
   := @Queue.DE.Law.iteration.specification.
 
 Example coding_structure_all_delivers_queue_de_membership_notation

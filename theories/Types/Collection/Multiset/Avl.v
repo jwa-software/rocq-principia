@@ -28,6 +28,7 @@ From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -101,7 +102,7 @@ Definition count
   | Multiset.Avl.introduction m =>
       match Map.Avl.find a m with
       | None   => 0
-      | Some n => n
+      | Some n => (n \into \Nat0.Fast)
       end
   end.
 
@@ -152,7 +153,7 @@ Definition size
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A) .
   match x with
   | Multiset.Avl.introduction m =>
-      Map.Avl.Annotated.sum (\add) 0 (Map.Avl.map Nat0.Fast.Positive m)
+      Map.Avl.Annotated.sum (\add) 0 (Map.Avl.map (\into \Nat0.Fast) m)
   end.
 
 #[export]
@@ -214,7 +215,7 @@ Definition difference
       Multiset.Avl.introduction
         (Map.Avl.fold
           (\fun (acc : Map.Avl A Multiplicity) (k : A) (n : Multiplicity) .
-            match Nat0.Fast.sub.saturating n (count k y) with
+            match Nat0.Fast.sub.saturating (n \into \Nat0.Fast) (count k y) with
             | Nat0.Fast.Zero       => acc
             | Nat0.Fast.Positive d => Map.Avl.insert (k \product d) acc
             end)
@@ -312,46 +313,37 @@ Definition filter
       Multiset.Avl.introduction (Map.Avl.filter (\fun (k : A) (_ : Multiplicity) . p k) m)
   end.
 
-Module convert. (* Multiset.Avl.convert *)
-
-Module into. (* Multiset.Avl.convert.into *)
-
 (* Each element as many times as it occurs, the elements in their order. *)
-(* Multiset.Avl.convert.into.list *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *   Ordered R -> Multiset.Avl A -> \List[A]]
- *)
-Definition list
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A) .
-  match x with
-  | Multiset.Avl.introduction m =>
-      (Map.Avl.convert.into.list m)
-        \bind (\fun (p : A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))
-  end.
-
-End into. (* Multiset.Avl.convert.into *)
-
-Module from. (* Multiset.Avl.convert.from *)
+#[export]
+Instance Multiset_Avl_into_list
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Avl A \Into \List[A] :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Into.into :=
+        \fun (x : Avl A) .
+          match x with
+          | Multiset.Avl.introduction m =>
+              (m \into \List[A \Product Multiplicity])
+                \bind (\fun (p : A \Product Multiplicity) .
+                        List.replicate ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p))
+          end |}).
 
 (* Each element of [l] inserted in turn. *)
-(* Multiset.Avl.convert.from.list *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *   Ordered R -> \List[A] -> Multiset.Avl A]
- *)
-Definition list
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A]) .
-  List.fold.left (\fun (x : Avl A) (a : A) . insert a x) \empty l.
-
-End from. (* Multiset.Avl.convert.from *)
-
-End convert. (* Multiset.Avl.convert *)
+#[export]
+Instance List_into_multiset_avl
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      \List[A] \Into Avl A :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Into.into :=
+        \fun (l : \List[A]) .
+          List.fold.left (\fun (x : Avl A) (a : A) . insert a x) \empty l |}).
 
 (* The multiset of the elements written, each as often as it is written: [{ 1, 1, 2 }] holds
  * [1] twice.
  *)
 #[global]
 Notation "{ x , .. , y }" :=
-  (Multiset.Avl.convert.from.list (List.Cons x .. (List.Cons y List.Nil) ..))
+  ((List.Cons x .. (List.Cons y List.Nil) ..) \into Avl _)
   : principia_multiset_avl_scope.
 
 (* A multiset walks as the list of its elements, each as many times as it occurs. *)
@@ -361,7 +353,7 @@ Instance Multiset_Avl_iterable
       {O : Ordered R}, Iterable (Avl A) A :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Iterable.State := \List[A]
-      ; Iterable.seed := \fun (x : Avl A) . convert.into.list x
+      ; Iterable.seed := \fun (x : Avl A) . x \into \List[A]
       ; Iterable.iterator :=
           {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
@@ -373,11 +365,11 @@ Lemma count_annotation
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (m : Map.Avl A Multiplicity) (u : A),
       count u (Multiset.Avl.introduction m)
-      = Map.Avl.Annotated.annotation 0 u (Map.Avl.map Nat0.Fast.Positive m).
+      = Map.Avl.Annotated.annotation 0 u (Map.Avl.map (\into \Nat0.Fast) m).
 Proof.
   intros A E R O m u.
   unfold count, Map.Avl.Annotated.annotation in |- *.
-  leibniz (Map.Avl.Law.mapping.search Nat0.Fast.Positive &u &m) in |- *.
+  leibniz (Map.Avl.Law.mapping.search (\into \Nat0.Fast) &u &m) in |- *.
   match (Map.Avl.find &u &m) with | | n end; quod idem est.
 Qed.
 
@@ -387,7 +379,7 @@ Lemma count_insertion
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (n : Multiplicity) (m : Map.Avl A Multiplicity) (u : A),
       count u (Multiset.Avl.introduction (Map.Avl.insert (a \product n) m))
-      = Support.iverson (count u (Multiset.Avl.introduction m)) n (a == u).
+      = Support.iverson (count u (Multiset.Avl.introduction m)) (n \into \Nat0.Fast) (a == u).
 Proof.
   intros A E R O a n m u.
   unfold count in |- *.
@@ -596,19 +588,19 @@ Proof.
     leibniz &d in |- *.
     unfold Support.iverson in |- *.
     lemma succession
-      : \forall (k : \Nat0.Fast), Nat0.Fast.Positive (Nat0.Fast.successor k) = k \add 1.
+      : \forall (k : \Nat0.Fast), (Nat0.Fast.successor k) \into \Nat0.Fast = k \add 1.
     {
       intro k.
-      lemma s : Nat0.Fast.Positive (Nat0.Fast.successor &k) = (\increment &k).
+      lemma s : (Nat0.Fast.successor &k) \into \Nat0.Fast = (\increment &k).
       {
         match &k with | | p end; quod idem est.
       }
       leibniz &s in |- *.
       mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
-      let n := Nat0.Fast.convert.into.nat0 &k in |- *.
+      let n := (&k \into \Nat0) in |- *.
       leibniz
         -> (Nat0.Law.incrementation.specification &n),
-        -> (Nat0.Law.addition.commutativity Nat.One &n)
+        -> (Nat0.Law.addition.commutativity 1%n0 &n)
         in |- *.
       quod idem est.
     }
@@ -663,7 +655,7 @@ Proof.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       ipso
         (Nat0.Law.subtraction.saturating.right.identity
-          (Nat0.Fast.convert.into.nat0 (count &u (Multiset.Avl.introduction &m)))).
+          ((count &u (Multiset.Avl.introduction &m)) \into \Nat0)).
   - leibniz (count_insertion &a &n &m &u) in |- *.
     match (&a == &u) with | true | false end |- c.
     + modus aequans (Setoid.Decidable.reflection &a &u), &c |- d.
@@ -674,7 +666,7 @@ Proof.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       ipso
         (Nat0.Law.subtraction.saturating.right.identity
-          (Nat0.Fast.convert.into.nat0 (count &u (Multiset.Avl.introduction &m)))).
+          ((count &u (Multiset.Avl.introduction &m)) \into \Nat0)).
 Qed.
 
 (* Multiset.Avl.Law.removal.congruence *)
@@ -751,10 +743,10 @@ Proof.
     match (Map.Avl.find &u &m2) with | | b end;
     try? [quod idem est].
   lemma k
-    : Nat0.Fast.Positive (\min &a &b) = \min (Nat0.Fast.Positive &a) (Nat0.Fast.Positive &b).
+    : (\min &a &b) \into \Nat0.Fast = \min (&a \into \Nat0.Fast) (&b \into \Nat0.Fast).
   {
     let proof p
-      : ((Nat0.Fast.Positive &b) \precedes (Nat0.Fast.Positive &a)) = (&b \precedes &a)
+      : ((&b \into \Nat0.Fast) \precedes (&a \into \Nat0.Fast)) = (&b \precedes &a)
       := Identity.reflexivity _.
     unfold (\min) in |- *.
     leibniz &p in |- *.
@@ -832,10 +824,10 @@ Proof.
     match (Map.Avl.find &u &m2) with | | b end;
     try? [quod idem est].
   lemma k
-    : Nat0.Fast.Positive (\max &a &b) = \max (Nat0.Fast.Positive &a) (Nat0.Fast.Positive &b).
+    : (\max &a &b) \into \Nat0.Fast = \max (&a \into \Nat0.Fast) (&b \into \Nat0.Fast).
   {
     let proof p
-      : ((Nat0.Fast.Positive &a) \precedes (Nat0.Fast.Positive &b)) = (&a \precedes &b)
+      : ((&a \into \Nat0.Fast) \precedes (&b \into \Nat0.Fast)) = (&a \precedes &b)
       := Identity.reflexivity _.
     unfold (\max) in |- *.
     leibniz &p in |- *.
@@ -965,7 +957,7 @@ Proof.
   unfold difference in |- *.
   let step
     := \fun (acc : Map.Avl &A Multiplicity) (k : &A) (n : Multiplicity) .
-        match Nat0.Fast.sub.saturating n (count k &y) with
+        match Nat0.Fast.sub.saturating (n \into \Nat0.Fast) (count k &y) with
         | Nat0.Fast.Zero       => acc
         | Nat0.Fast.Positive d => Map.Avl.insert (k \product d) acc
         end
@@ -976,7 +968,9 @@ Proof.
   {
     intros acc k n d.
     unfold &step in |- *.
-    match (Nat0.Fast.sub.saturating n (count &k &y)) with | | c end; try? [quod idem est].
+    match (Nat0.Fast.sub.saturating (&n \into \Nat0.Fast) (count &k &y)) with
+    | | c
+    end; try? [quod idem est].
     ipso
       (Map.Avl.Law.insertion.independence &u &k &c &acc
         (\fun (e : &u = &k) . &d (Identity.symmetry e))).
@@ -988,7 +982,7 @@ Proof.
   {
     intros acc acc' n h.
     unfold &step in |- *.
-    match (Nat0.Fast.sub.saturating n (count &u &y)) with | | c end.
+    match (Nat0.Fast.sub.saturating (&n \into \Nat0.Fast) (count &u &y)) with | | c end.
     - ipso &h.
     - leibniz
         -> (Map.Avl.Law.insertion.retrieval &u &c &acc),
@@ -1000,7 +994,7 @@ Proof.
     : count &u (Multiset.Avl.introduction &m)
       = match Map.Avl.find &u &m with
         | None   => 0
-        | Some n => n
+        | Some n => (n \into \Nat0.Fast)
         end.
   {
     quod idem est.
@@ -1008,7 +1002,8 @@ Proof.
   leibniz &c in |- *.
   match (Map.Avl.find &u &m) with | | v end |- g.
   - lemma absent
-      : \forall (p : &A \Product Multiplicity), p \in Map.Avl.convert.into.list &m ->
+      : \forall (p : &A \Product Multiplicity),
+          p \in (&m \into \List[&A \Product Multiplicity]) ->
           \neg (\pi_1 p = &u).
     {
       intros p cp d.
@@ -1024,17 +1019,17 @@ Proof.
     let proof z
       := Identity.transitivity
           (count_retrieval _ _ &u
-            (fold_absence &step &u (Map.Avl.convert.into.list &m) \empty &elsewhere
+            (fold_absence &step &u (&m \into \List[&A \Product Multiplicity]) \empty &elsewhere
               &absent))
           (empty.counting &u).
     ipso (Identity.transitivity &z (Identity.symmetry (&floor (count &u &y)))).
   - let proof cv := modus aequans (Map.Avl.Law.conversion.retrieval &u &v &m), &g.
     lemma facto
       : count &u (Multiset.Avl.introduction (&step \empty &u &v))
-        = Nat0.Fast.sub.saturating v (count &u &y).
+        = Nat0.Fast.sub.saturating (&v \into \Nat0.Fast) (count &u &y).
     {
       unfold &step in |- *.
-      match (Nat0.Fast.sub.saturating v (count &u &y)) with | | d end.
+      match (Nat0.Fast.sub.saturating (&v \into \Nat0.Fast) (count &u &y)) with | | d end.
       - quod idem est.
       - unfold count in |- *.
         leibniz (Map.Avl.Law.insertion.retrieval &u &d \empty) in |- *.
@@ -1043,7 +1038,7 @@ Proof.
     ipso
       (Identity.transitivity
         (count_retrieval _ _ &u
-          (fold_presence &step &u &v (Map.Avl.convert.into.list &m) \empty &elsewhere
+          (fold_presence &step &u &v (&m \into \List[&A \Product Multiplicity]) \empty &elsewhere
             &here (Map.Avl.Law.conversion.order &m) &cv))
         facto).
 Qed.
@@ -1225,7 +1220,7 @@ Proof.
   intro a.
   leibniz (empty.counting &a) in |- *.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
-  ipso (Nat0.Law.order.bottom (Nat0.Fast.convert.into.nat0 (count &a &x))).
+  ipso (Nat0.Law.order.bottom ((count &a &x) \into \Nat0)).
 Qed.
 
 End inclusion. (* Multiset.Avl.Law.inclusion *)
@@ -1354,7 +1349,7 @@ Proof.
   unfold size in |- *.
   lemma k
     : Map.Avl.Annotated.Coincident 0
-        (Map.Avl.map Nat0.Fast.Positive &m1) (Map.Avl.map Nat0.Fast.Positive &m2).
+        (Map.Avl.map (\into \Nat0.Fast) &m1) (Map.Avl.map (\into \Nat0.Fast) &m2).
   {
     unfold Map.Avl.Annotated.Coincident in |- *.
     intro u.
@@ -1380,15 +1375,15 @@ Proof.
   unfold size, union in |- *.
   lemma k
     : Map.Avl.Annotated.Coincident 0
-        (Map.Avl.map Nat0.Fast.Positive (Map.Avl.union (\add) &m1 &m2))
+        (Map.Avl.map (\into \Nat0.Fast) (Map.Avl.union (\add) &m1 &m2))
         (Map.Avl.Annotated.add (\add) 0
-          (Map.Avl.map Nat0.Fast.Positive &m1) (Map.Avl.map Nat0.Fast.Positive &m2)).
+          (Map.Avl.map (\into \Nat0.Fast) &m1) (Map.Avl.map (\into \Nat0.Fast) &m2)).
   {
     unfold Map.Avl.Annotated.Coincident in |- *.
     intro u.
     leibniz
       (@Map.Avl.Annotated.Law.addition.specification &A &E &R &O \Nat0.Fast (\add) 0 _
-        (Map.Avl.map Nat0.Fast.Positive &m1) (Map.Avl.map Nat0.Fast.Positive &m2) &u)
+        (Map.Avl.map (\into \Nat0.Fast) &m1) (Map.Avl.map (\into \Nat0.Fast) &m2) &u)
       in |- *.
     leibniz
       <- (count_annotation (Map.Avl.union (\add) &m1 &m2) &u),
@@ -1402,7 +1397,7 @@ Proof.
     in |- *.
   ipso
     (@Map.Avl.Annotated.Law.sum.additivity &A &E &R &O \Nat0.Fast (\add) 0 _
-      (Map.Avl.map Nat0.Fast.Positive &m1) (Map.Avl.map Nat0.Fast.Positive &m2)).
+      (Map.Avl.map (\into \Nat0.Fast) &m1) (Map.Avl.map (\into \Nat0.Fast) &m2)).
 Qed.
 
 (* Multiset.Avl.Law.size.insertion *)
@@ -1433,7 +1428,7 @@ Proof.
     := Identity.reflexivity _.
   leibniz &o in |- *.
   mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
-  ipso (symm (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 (size &x)))).
+  ipso (symm (Nat0.Law.incrementation.specification ((size &x) \into \Nat0))).
 Qed.
 
 End size. (* Multiset.Avl.Law.size *)
@@ -1491,49 +1486,66 @@ End accumulator. (* Multiset.Avl.Law.conversion.from.accumulator *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (l : \List[A]) (u : A),
-      count u (convert.from.list l) = List.count (\fun (b : A) . (b == u)) l.
+      count u (l \into Avl A) = List.count (\fun (b : A) . (b == u)) l.
 Proof.
   intros A E R O l u.
-  unfold convert.from.list in |- *.
-  leibniz
-    -> (conversion.from.accumulator.generality &u &l \empty),
-    -> (empty.counting &u)
-    in |- *.
   match (Nat0.Fast.Law.addition.identity (List.count (\fun (b : &A) . (b == &u)) &l)) with
   | z _
   end.
-  ipso &z.
+  euclid count &u (&l \into Avl &A)
+    = (count &u \empty) \add (List.count (\fun (b : &A) . (b == &u)) &l)
+        per conversion.from.accumulator.generality &u &l \empty
+    = Nat0.Fast.Zero \add (List.count (\fun (b : &A) . (b == &u)) &l)
+        per empty.counting &u
+    = List.count (\fun (b : &A) . (b == &u)) &l
+        per &z.
 Qed.
 
 End from. (* Multiset.Avl.Law.conversion.from *)
 
 Module into. (* Multiset.Avl.Law.conversion.into *)
 
+Module list. (* Multiset.Avl.Law.conversion.into.list *)
+
+(* Multiset.Avl.Law.conversion.into.list.computation *)
+Theorem computation
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (m : Map.Avl A Multiplicity),
+      (Multiset.Avl.introduction m) \into \List[A]
+      = (m \into \List[A \Product Multiplicity])
+        \bind (\fun (p : A \Product Multiplicity) .
+                List.replicate ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p)).
+Proof.
+  intros A E R O m.
+  quod idem est.
+Qed.
+
+End list. (* Multiset.Avl.Law.conversion.into.list *)
+
 (* Multiset.Avl.Law.conversion.into.specification *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (u : A),
-      List.count (\fun (b : A) . (b == u)) (convert.into.list x) = count u x.
+      List.count (\fun (b : A) . (b == u)) (x \into \List[A]) = count u x.
 Proof.
   intros A E R O x u.
   match &x with | introduction m end.
   leibniz (count_annotation &m &u) in |- *.
   let proof e
     := @Map.Avl.Annotated.Law.annotation.expansion &A &E &R &O \Nat0.Fast (\add) 0 _ &u
-        (Map.Avl.map Nat0.Fast.Positive &m).
+        (Map.Avl.map (\into \Nat0.Fast) &m).
   let proof s
     := List.Law.folding.map.mapping (\add) 0
         (\fun (p : &A \Product \Nat0.Fast) . Support.iverson 0 (\pi_2 p) ((\pi_1 p) == &u))
-        (Product.map.second Nat0.Fast.Positive) (Map.Avl.convert.into.list &m).
+        (Product.map.second (\into \Nat0.Fast))
+        (&m \into \List[&A \Product Multiplicity]).
   leibniz
     -> &e,
-    -> (Map.Avl.Law.mapping.conversion Nat0.Fast.Positive &m),
-    -> &s
+    -> (Map.Avl.Law.mapping.conversion (\into \Nat0.Fast) &m),
+    -> &s,
+    -> (list.computation &m)
     in |- *.
-  apply \delta-reduction convert.into.list to |- *.
-  apply \beta-reduction to |- *.
-  apply \iota-reduction to |- *.
-  let ps := Map.Avl.convert.into.list &m in |- *.
+  let ps := &m \into \List[&A \Product Multiplicity] in |- *.
   let proof ps := &ps.
   extro &ps.
   intro ps.
@@ -1542,20 +1554,28 @@ Proof.
   - match &q with | introduction k n end.
     let proof b
       : ((&k \product &n) :: &ps')
-          \bind (\fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))
-        = List.replicate n &k
-          ++ (&ps' \bind (\fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p)))
+          \bind (\fun (p : &A \Product Multiplicity) .
+                  List.replicate ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p))
+        = List.replicate (&n \into \Nat0.Fast) &k
+          ++ (&ps'
+              \bind (\fun (p : &A \Product Multiplicity) .
+                      List.replicate ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p)))
       := List.Law.binding.case.recurrence (&k \product &n) &ps'
-          (\fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p)).
+          (\fun (p : &A \Product Multiplicity) .
+            List.replicate ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p)).
     leibniz &b in |- *.
     leibniz
       (List.Law.counting.additivity.over.concatenation
         (\fun (b : &A) . (b == &u))
-        (List.replicate n &k)
-        (&ps' \bind (\fun (p : &A \Product Multiplicity) . List.replicate (\pi_2 p) (\pi_1 p))))
+        (List.replicate (&n \into \Nat0.Fast) &k)
+        (&ps'
+          \bind (\fun (p : &A \Product Multiplicity) .
+                  List.replicate ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p))))
       in |- *.
     leibniz &IH in |- *.
-    leibniz (List.Law.counting.replication (\fun (b : &A) . (b == &u)) n &k) in |- *.
+    leibniz
+      (List.Law.counting.replication (\fun (b : &A) . (b == &u)) (&n \into \Nat0.Fast) &k)
+      in |- *.
     ipso (List.Law.folding.map.case.recurrence _ _ _ _ _).
 Qed.
 
@@ -1569,10 +1589,10 @@ Module iteration. (* Multiset.Avl.Law.iteration *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A),
-      List.convert.from.iterator (Iterable.seed x) = convert.into.list x.
+      List.collect (Iterable.seed x) = x \into \List[A].
 Proof.
   intros A E R O x.
-  ipso (List.Law.conversion.iterator.identity (convert.into.list &x)).
+  ipso (List.Law.collection.identity (&x \into \List[&A])).
 Qed.
 
 End iteration. (* Multiset.Avl.Law.iteration *)
@@ -1587,6 +1607,12 @@ Abbreviation Avl := Avl.T.
 End Multiset. (* Multiset *)
 
 Export (notations) Multiset.Avl.
+
+#[export]
+Existing Instance Multiset.Avl.Multiset_Avl_into_list.
+
+#[export]
+Existing Instance Multiset.Avl.List_into_multiset_avl.
 
 #[export]
 Existing Instance Multiset.Avl.Multiset_Avl_iterable.

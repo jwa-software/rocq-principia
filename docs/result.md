@@ -27,8 +27,8 @@ Compute (\not) \map bad.                             (* Error 3%n0 *)
 Compute Result.map.error ((\add) 1%n0) bad.         (* Error 4%n0 *)
 Compute Result.unwrap.or false bad.                 (* false *)
 Compute Result.test.ok good.                        (* true *)
-Compute Result.convert.into.option bad.             (* None *)
-Compute Result.convert.from.option 3%n0 (Some true).  (* Ok true *)
+Compute bad \into Option \Bool.                     (* None *)
+Compute Result.interpret.option 3%n0 (Some true).   (* Ok true *)
 ```
 
 - **`f \map r`** applies `f` to the value, and an error stays as it is. `Result.map.error g r` does the same to the error.
@@ -41,8 +41,8 @@ The other operations, `Result.test.ok`, `Result.equal_to`, etc., stand in the sa
 
 ## To and from an option
 
-- **`Result.convert.into.option r`** is `Some` of the value, or `None` for an error, which is dropped.
-- **`Result.convert.from.option e o`** is `Ok` of the value that `o` holds, or `Error e` when it holds none.
+- **`r \into Option A`** is `Some` of the value, or `None` for an error, which is dropped.
+- **`Result.interpret.option e o`** is `Ok` of the value that `o` holds, or `Error e` when it holds none.
 - **The two do not undo each other both ways.** An option turned into a result and back is itself. A result turned into an option and back has lost its error: it comes back with `e` in its place.
 
 ---
@@ -60,4 +60,4 @@ The laws of each operation stand in `theories/Types/Former/Result.v`, in the mod
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-14*

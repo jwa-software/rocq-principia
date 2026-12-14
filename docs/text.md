@@ -29,9 +29,9 @@ Compute Ascii.String.substring "Hello, World" 7%nat0_fast_decimal 5%nat0_fast_de
 Compute Ascii.String.case.en.upper "Hello, World".            (* "HELLO, WORLD"%a *)
 Compute "Apple"%a <=> "apple"%a.                            (* Comparison.Less *)
 Compute Ascii.String.test.member "b"%ac "abc"%a.              (* true *)
-Compute Ascii.String.convert.from.dec (Nat0.Fast.convert.into.dec 1100%nat0_fast).
+Compute Ascii.String.interpret.dec (Nat0.Fast.represent.dec 1100%nat0_fast).
                                                               (* "12"%a *)
-Compute Utf8.String.convert.into.ascii.string "ab"%utf8.      (* Some "ab"%a *)
+Compute "ab"%utf8 \into Option Ascii.String.               (* Some "ab"%a *)
 ```
 
 ---
@@ -42,25 +42,25 @@ Compute Utf8.String.convert.into.ascii.string "ab"%utf8.      (* Some "ab"%a *)
 - **Taking a part.** `Ascii.String.get s i` is `Some` of the character at position `i`, counted from 0, and `None` past the end. `Ascii.String.substring s start len` takes `len` characters from `start`, fewer near the end.
 - **Comparing.** The strings are ordered lexicographically by the codes of their characters, a proper prefix first: `"Apple" < "apple"`, and `"app" < "apple"`.
 - **Case.** `Ascii.String.case.en.upper` and `Ascii.String.case.en.lower` change the letters of the English alphabet and leave every other character as it is.
-- **A number as text.** `Ascii.String.convert.from.dec` writes the decimal digits of a number as the characters `0` to `9`.
+- **A number as text.** `Ascii.String.interpret.dec` writes the decimal digits of a number as the characters `0` to `9`.
 - **A string is a container of its characters**, so the membership and the size of [Collections](collections.md) serve it.
-- **A string wraps a list.** `Ascii.String.convert.into.list` and `Ascii.String.convert.from.list` cross between a string and the `List` of its characters.
+- **A string wraps a list.** `s \into \List[Ascii]` and `l \into Ascii.String` cross between a string and the `List` of its characters.
 
 ---
 
 ## Characters
 
-- **`Ascii` wraps a `Byte` and is not one.** `Ascii.convert.into.byte` and `Ascii.convert.from.byte` cross between the two. The codes 0 to 127 are ASCII, and 128 to 255 are Latin-1.
+- **`Ascii` wraps a `Byte` and is not one.** `c \into Byte` and `b \into Ascii` cross between the two. The codes 0 to 127 are ASCII, and 128 to 255 are Latin-1.
 - **The classes are those of ASCII.** `Ascii.test.digit`, `Ascii.test.en.letter`, `Ascii.test.whitespace`, etc., answer a `Bool`, and a Latin-1 letter is no letter for them.
 - **`Utf8` holds only a character.** Each constructor takes the bytes and a proof that they spell a character by the rules of UTF-8, so an overlong spelling, a surrogate or a code past U+10FFFF cannot be built.
-- **A code point.** `Utf8.convert.into.u32` gives the code of a character as a `U32`, and `Utf8.convert.from.u32` goes back, with `None` for a code that is no character.
+- **A code point.** `c \into U32` gives the code of a character as a `U32`, and `n \into Option Utf8` goes back, with `None` for a code that is no character.
 
 ---
 
 ## Between the two encodings, and bytes
 
-- **Latin-1 joins them.** `Utf8.String.convert.from.ascii.string` reads an `Ascii.String` as a `Utf8.String`, and `Utf8.String.convert.into.ascii.string` goes back, with `None` when a character is past U+00FF.
-- **To and from bytes.** `Utf8.String.convert.into.bytes` gives the bytes of a string, and `Utf8.String.convert.from.bytes` reads a list of bytes as characters, with `None` when any part of it spells none.
+- **Latin-1 joins them.** `s \into Utf8.String` reads an `Ascii.String` as a `Utf8.String`, and `u \into Option Ascii.String` goes back, with `None` when a character is past U+00FF.
+- **To and from bytes.** `s \into \List[Byte]` gives the bytes of a string, and `l \into Option Utf8.String` reads a list of bytes as characters, with `None` when any part of it spells none.
 - **What the two strings do not share.** A `Utf8.String` counts characters, not bytes: the bytes `C3 A9` are one character, of `length` one. Its position `i` is the character `i`, which is not the byte `i`.
 
 ---
@@ -73,4 +73,4 @@ Compute Utf8.String.convert.into.ascii.string "ab"%utf8.      (* Some "ab"%a *)
 
 ---
 
-*Last revision: 2026-12-10*
+*Last revision: 2026-12-14*

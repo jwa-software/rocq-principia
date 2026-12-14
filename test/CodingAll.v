@@ -5,6 +5,7 @@
 From Principia Require Import Coding.All.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Negate.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Xor.
@@ -333,7 +334,7 @@ Example coding_all_delivers_json
         (Json.Array
           (Json.Null
             :: Json.Boolean true
-            :: Json.Number 15%nat_fast_decimal (- (1%nat0_fast_decimal : Bin.Signed))%b
+            :: Json.Number (15%nat_fast_decimal \into Bin.Signed) (- (1%nat0_fast_decimal \into Bin.Signed))%b
             :: Json.String "b"%utf8
             :: [])%list))
         :: [])%list.
@@ -458,7 +459,7 @@ Example coding_all_delivers_json_member_absence
 Example coding_all_delivers_json_member_projection
   : forall (name : Utf8.String) (l : List (Utf8.String \Product Json)),
       Json.member name (Json.Object l)
-      = Map.Avl.find name (Map.Avl.convert.from.list l)
+      = Map.Avl.find name (l \into Map.Avl Utf8.String Json)
   := Json.Law.member.projection.
 
 Example coding_all_delivers_json_member_retrieval
@@ -533,7 +534,7 @@ Example coding_all_delivers_json_test_boolean_of_null
   := Identity.reflexivity _.
 
 Example coding_all_delivers_json_test_number_of_a_number
-  : Json.test.number (Json.Number 15%nat_fast_decimal (- (1%nat0_fast_decimal : Bin.Signed))%b)
+  : Json.test.number (Json.Number (15%nat_fast_decimal \into Bin.Signed) (- (1%nat0_fast_decimal \into Bin.Signed))%b)
     = true
   := Identity.reflexivity _.
 
@@ -574,9 +575,9 @@ Example coding_all_delivers_json_boolean_of_null
   := Identity.reflexivity _.
 
 Example coding_all_delivers_json_number_of_a_number
-  : Json.number (Json.Number 15%nat_fast_decimal (- (1%nat0_fast_decimal : Bin.Signed))%b)
+  : Json.number (Json.Number (15%nat_fast_decimal \into Bin.Signed) (- (1%nat0_fast_decimal \into Bin.Signed))%b)
     = Some
-      ((Bin.Signed.Positive 15%nat_fast_decimal) \product (- (1%nat0_fast_decimal : Bin.Signed))%b)
+      ((Bin.Signed.Positive 15%nat_fast_decimal) \product (- (1%nat0_fast_decimal \into Bin.Signed))%b)
   := Identity.reflexivity _.
 
 Example coding_all_delivers_json_string_of_a_string
@@ -743,8 +744,8 @@ Example coding_all_computes_json_equal_of_two_kinds
   := Identity.reflexivity _.
 
 Example coding_all_computes_json_equal_of_two_forms_of_a_number
-  : ((Json.Number 15%nat_fast_decimal (- (1%nat0_fast_decimal : Bin.Signed))%b) ==
-      (Json.Number 150%nat_fast_decimal (- (2%nat0_fast_decimal : Bin.Signed))%b))
+  : ((Json.Number (15%nat_fast_decimal \into Bin.Signed) (- (1%nat0_fast_decimal \into Bin.Signed))%b) ==
+      (Json.Number (150%nat_fast_decimal \into Bin.Signed) (- (2%nat0_fast_decimal \into Bin.Signed))%b))
     = false
   := Identity.reflexivity _.
 
@@ -760,26 +761,26 @@ Example coding_all_computes_json_equal_in_a_list
     = true
   := Identity.reflexivity _.
 
-Example coding_all_computes_utf8_string_convert_from_dec
-  : Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec 1111%nat_fast) = "15"%utf8
+Example coding_all_computes_utf8_string_interpret_dec
+  : Utf8.String.interpret.dec (Nat.Fast.represent.dec 1111%nat_fast) = "15"%utf8
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_into_utf8_string
-  : Json.convert.into.utf8.string coding_all_delivers_json = "{""a"":[null,true,15e-1,""b""]}"%utf8
+Example coding_all_computes_json_represent_utf8_string
+  : Json.represent.utf8.string coding_all_delivers_json = "{""a"":[null,true,15e-1,""b""]}"%utf8
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_into_utf8_string_of_numbers
-  : Json.convert.into.utf8.string
+Example coding_all_computes_json_represent_utf8_string_of_numbers
+  : Json.represent.utf8.string
       (Json.Array
-        (Json.Number 42%nat_fast_decimal 0%b
-          :: Json.Number (- (7%nat0_fast_decimal : Bin.Signed))%b 3%nat_fast_decimal
+        (Json.Number (42%nat_fast_decimal \into Bin.Signed) 0%b
+          :: Json.Number (- (7%nat0_fast_decimal \into Bin.Signed))%b (3%nat_fast_decimal \into Bin.Signed)
           :: Json.Number 0%b 0%b
           :: [])%list)
     = "[42,-7e3,0]"%utf8
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_into_utf8_string_of_empty_containers
-  : Json.convert.into.utf8.string
+Example coding_all_computes_json_represent_utf8_string_of_empty_containers
+  : Json.represent.utf8.string
       (Json.Object
         (("x"%utf8 \product Json.Array []%list)
           :: ("y"%utf8 \product Json.Object []%list)
@@ -787,36 +788,33 @@ Example coding_all_computes_json_convert_into_utf8_string_of_empty_containers
     = "{""x"":[],""y"":{}}"%utf8
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_into_utf8_string_of_escapes
-  : Json.convert.into.utf8.string (Json.String "a""b\c/"%utf8) = """a\""b\\c/"""%utf8
+Example coding_all_computes_json_represent_utf8_string_of_escapes
+  : Json.represent.utf8.string (Json.String "a""b\c/"%utf8) = """a\""b\\c/"""%utf8
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_into_utf8_string_of_control_characters
-  : Json.convert.into.utf8.string
+Example coding_all_computes_json_represent_utf8_string_of_control_characters
+  : Json.represent.utf8.string
       (Json.String
-        (Utf8.String.convert.from.list
-          (Utf8.convert.from.ascii (Ascii.convert.from.byte 0x0A%byte)
-            :: Utf8.convert.from.ascii (Ascii.convert.from.byte 0x01%byte)
-            :: Utf8.convert.from.ascii (Ascii.convert.from.byte 0x1F%byte)
-            :: [])%list))
+        (((0x0A%byte \into Ascii \into Utf8)
+            :: (0x01%byte \into Ascii \into Utf8)
+            :: (0x1F%byte \into Ascii \into Utf8)
+            :: [])%list \into Utf8.String))
     = """\n\u0001\u001f"""%utf8
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_into_utf8_string_of_a_character_past_ascii
-  : Json.convert.into.utf8.string
+Example coding_all_computes_json_represent_utf8_string_of_a_character_past_ascii
+  : Json.represent.utf8.string
       (Json.String
-        (Utf8.String.convert.from.list
-          (Utf8.convert.from.ascii (Ascii.convert.from.byte 0xE9%byte) :: [])%list))
+        (((0xE9%byte \into Ascii \into Utf8) :: [])%list \into Utf8.String))
     = (""""
-      ++ Utf8.String.convert.from.list
-        (Utf8.convert.from.ascii (Ascii.convert.from.byte 0xE9%byte) :: [])%list
+      ++ (((0xE9%byte \into Ascii \into Utf8) :: [])%list \into Utf8.String)
       ++ """")%utf8
   := Identity.reflexivity _.
 
 Example coding_all_delivers_json_reading_digits_inversion
   : forall (d : Literal.DEC.Unsigned) (l : List Utf8),
       Json.read.digits l = (Literal.DEC.Unsigned.End \product l) ->
-      Json.read.digits (Utf8.String.convert.into.list (Utf8.String.convert.from.dec d) ++ l)%list
+      Json.read.digits ((Utf8.String.interpret.dec d \into \List[Utf8]) ++ l)%list
         = (d \product l)
   := Json.Law.reading.digits.inversion.
 
@@ -824,9 +822,9 @@ Example coding_all_delivers_json_reading_integer_inversion
   : forall (p : Nat.Fast) (l : List Utf8),
       Json.read.digits l = (Literal.DEC.Unsigned.End \product l) ->
       Json.read.integer
-        (Utf8.String.convert.into.list (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p))
+        ((Utf8.String.interpret.dec (Nat.Fast.represent.dec p) \into \List[Utf8])
           ++ l)%list
-      = Ok ((Nat.Fast.convert.into.dec p) \product l)
+      = Ok ((Nat.Fast.represent.dec p) \product l)
   := Json.Law.reading.integer.inversion.
 
 Example coding_all_delivers_json_reading_number_inversion
@@ -835,13 +833,13 @@ Example coding_all_delivers_json_reading_number_inversion
       Json.read.fraction l = Ok (None \product l) ->
       Json.read.exponent l = Ok (Bin.Signed.Zero \product l) ->
       Json.read.number
-        (Utf8.String.convert.into.list (Json.convert.into.utf8.string (Json.Number m x)) ++ l)%list
+        ((Json.represent.utf8.string (Json.Number m x) \into \List[Utf8]) ++ l)%list
       = Ok ((m \product x) \product l)
   := Json.Law.reading.number.inversion.
 
 Example coding_all_delivers_json_reading_character_inversion
   : forall (c : Utf8) (l : List Utf8),
-      Json.read.characters (Utf8.String.convert.into.list (Json.escape c) ++ l)%list
+      Json.read.characters ((Json.escape c \into \List[Utf8]) ++ l)%list
       = Result.map (Product.map.first (fun (s : List Utf8) . (c :: s)%list))
           (Json.read.characters l)
   := Json.Law.reading.character.inversion.
@@ -857,7 +855,7 @@ Example coding_all_delivers_json_reading_characters_case_recurrence
           Result.map (Product.map.first (fun (s : List Utf8) . (c :: s)%list))
             (Json.read.characters l') in
         let unit := fun (u : Nat0.Fast) (l' : List Utf8) .
-          match Utf8.convert.from.u32 (U32.convert.from.nat0.fast u) with
+          match U32.interpret.nat0.fast u \into Option Utf8 with
           | Some c => prepend c l'
           | None   => Error (Json.Error.LoneSurrogate \product (c0 :: l0)%list)
           end in
@@ -931,25 +929,23 @@ Example coding_all_delivers_json_reading_characters_case_recurrence
 Example coding_all_delivers_json_reading_characters_inversion
   : forall (cs : List Utf8) (l : List Utf8),
       Json.read.characters
-        (Utf8.String.convert.into.list
-          (List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (Json.escape c ++ rest)%utf8)
-            Utf8.String.empty cs)
-          ++ (Utf8.String.convert.into.list """"%utf8 ++ l))%list
+        ((List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (Json.escape c ++ rest)%utf8)
+            Utf8.String.empty cs \into \List[Utf8])
+          ++ ((""""%utf8 \into \List[Utf8]) ++ l))%list
       = Ok (cs \product l)
   := Json.Law.reading.characters.inversion.
 
 Example coding_all_delivers_json_reading_string_inversion
   : forall (s : Utf8.String) (l : List Utf8),
-      Json.read.string (Utf8.String.convert.into.list (Json.quote s) ++ l)%list = Ok (s \product l)
+      Json.read.string ((Json.quote s \into \List[Utf8]) ++ l)%list = Ok (s \product l)
   := Json.Law.reading.string.inversion.
 
 Example coding_all_delivers_json_quotation_specification
   : forall (s : Utf8.String),
-      Utf8.String.convert.into.list (Json.quote s)
+      Json.quote s \into \List[Utf8]
       = (""""%utf8c
-          :: (Utf8.String.convert.into.list
-                (List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (Json.escape c ++ rest)%utf8)
-                  Utf8.String.empty (Utf8.String.convert.into.list s))
+          :: ((List.fold.right (fun (c : Utf8) (rest : Utf8.String) . (Json.escape c ++ rest)%utf8)
+                  Utf8.String.empty (s \into \List[Utf8]) \into \List[Utf8])
               ++ """"%utf8c :: []))%list
   := Json.Law.quotation.specification.
 
@@ -1005,7 +1001,7 @@ Example coding_all_delivers_json_reading_digits_case_base
 Example coding_all_delivers_json_reading_digits_case_recurrence
   : forall (c : Utf8) (l : List Utf8),
       Json.read.digits (c :: l)%list
-      = match Utf8.convert.into.dec c with
+      = match Utf8.represent.dec c with
         | Some digit => Product.map.first digit (Json.read.digits l)
         | None       => (Literal.DEC.Unsigned.End \product (c :: l)%list)
         end
@@ -1066,8 +1062,8 @@ Example coding_all_delivers_json_reading_value_inversion
       Json.read.fraction l = Ok (None \product l) ->
       Json.read.exponent l = Ok (Bin.Signed.Zero \product l) ->
       Json.read.value
-        (Json.fuel f (Utf8.String.convert.into.list (Json.convert.into.utf8.string v) ++ l)%list)
-        (Utf8.String.convert.into.list (Json.convert.into.utf8.string v) ++ l)%list
+        (Json.fuel f ((Json.represent.utf8.string v \into \List[Utf8]) ++ l)%list)
+        ((Json.represent.utf8.string v \into \List[Utf8]) ++ l)%list
       = Ok (v \product l)
   := Json.Law.reading.value.inversion.
 
@@ -1113,110 +1109,108 @@ Example coding_all_delivers_json_reading_primitive_inexhaustibility
   := Json.Law.reading.primitive.inexhaustibility.
 
 Example coding_all_delivers_json_conversion_utf8_string_section
-  : forall (v : Json), Json.convert.from.utf8.string (Json.convert.into.utf8.string v) = Ok v
-  := Json.Law.conversion.utf8.string.section.
+  : forall (v : Json), Json.interpret.utf8.string (Json.represent.utf8.string v) = Ok v
+  := Json.Law.interpretation.utf8.string.section.
 
 Example coding_all_delivers_json_conversion_utf8_string_inexhaustibility
   : forall (s : Utf8.String) (n : Nat0.Fast),
-      ~ (Json.convert.from.utf8.string s = Error (Json.Error.OutOfFuel \product n))
-  := Json.Law.conversion.utf8.string.inexhaustibility.
+      ~ (Json.interpret.utf8.string s = Error (Json.Error.OutOfFuel \product n))
+  := Json.Law.interpretation.utf8.string.inexhaustibility.
 
 Example coding_all_computes_json_read_number_of_a_fraction
-  : Json.read.number (Utf8.String.convert.into.list "-1.50e3,"%utf8)
+  : Json.read.number ("-1.50e3,"%utf8 \into \List[Utf8])
     = Ok
-        (((- (10010110%nat0_fast : Bin.Signed))%b \product 1%b) \product
-          (Utf8.String.convert.into.list ","%utf8))
+        (((- (10010110%nat0_fast \into Bin.Signed))%b \product 1%b) \product
+          (","%utf8 \into \List[Utf8]))
   := Identity.reflexivity _.
 
 Example coding_all_computes_json_read_number_of_a_leading_zero
-  : Json.read.number (Utf8.String.convert.into.list "01"%utf8)
-    = Ok ((0%b \product 0%b) \product (Utf8.String.convert.into.list "1"%utf8))
+  : Json.read.number ("01"%utf8 \into \List[Utf8])
+    = Ok ((0%b \product 0%b) \product ("1"%utf8 \into \List[Utf8]))
   := Identity.reflexivity _.
 
 Example coding_all_computes_json_read_number_of_a_bare_point
-  : Json.read.number (Utf8.String.convert.into.list "1."%utf8)
+  : Json.read.number ("1."%utf8 \into \List[Utf8])
     = Error (Json.Error.UnexpectedEnd \product []%list)
   := Identity.reflexivity _.
 
 Example coding_all_computes_json_read_string_of_escapes
-  : Json.read.string (Utf8.String.convert.into.list """a\""b\\c\/A"""%utf8)
+  : Json.read.string ("""a\""b\\c\/A"""%utf8 \into \List[Utf8])
     = Ok ("a""b\c/A"%utf8 \product []%list)
   := Identity.reflexivity _.
 
 Example coding_all_computes_json_read_string_of_a_surrogate_pair
-  : Result.convert.into.option
-    (Json.read.string (Utf8.String.convert.into.list ("""\uD83D" ++ "\uDE00""")%utf8))
+  : (Json.read.string (("""\uD83D" ++ "\uDE00""")%utf8 \into \List[Utf8])
+      \into Option (Utf8.String \Product List Utf8))
     = Option.map
-      (fun (c : Utf8) . ((Utf8.String.convert.from.list (c :: [])%list) \product []%list))
-        (Utf8.convert.from.u32 (U32.convert.from.nat0.fast 11111011000000000%nat0_fast))
+      (fun (c : Utf8) . (((c :: [])%list \into Utf8.String) \product []%list))
+        (U32.interpret.nat0.fast 11111011000000000%nat0_fast \into Option Utf8)
   := Identity.reflexivity _.
 
 Example coding_all_computes_json_read_string_of_a_lone_surrogate
-  : Json.read.string (Utf8.String.convert.into.list """\uD83D"""%utf8)
-    = Error (Json.Error.LoneSurrogate \product (Utf8.String.convert.into.list "\uD83D"""%utf8))
+  : Json.read.string ("""\uD83D"""%utf8 \into \List[Utf8])
+    = Error (Json.Error.LoneSurrogate \product ("\uD83D"""%utf8 \into \List[Utf8]))
   := Identity.reflexivity _.
 
 Example coding_all_computes_json_read_string_of_a_raw_control_character
   : Json.read.string
-      (Utf8.String.convert.into.list
-        (""""
-          ++ Utf8.String.convert.from.list
-            (Utf8.convert.from.ascii (Ascii.convert.from.byte 0x0A%byte) :: [])%list
-          ++ """")%utf8)
+      ((""""
+          ++ (((0x0A%byte \into Ascii \into Utf8) :: [])%list \into Utf8.String)
+          ++ """")%utf8 \into \List[Utf8])
     = Error
         (Json.Error.ControlCharacter \product
-          (Utf8.convert.from.ascii (Ascii.convert.from.byte 0x0A%byte)
-            :: Utf8.String.convert.into.list """"%utf8)%list)
+          ((0x0A%byte \into Ascii \into Utf8)
+            :: (""""%utf8 \into \List[Utf8]))%list)
   := Identity.reflexivity _.
 
 Example coding_all_computes_json_read_string_of_an_invalid_escape
-  : Json.read.string (Utf8.String.convert.into.list """a\x"""%utf8)
-    = Error (Json.Error.InvalidEscape \product (Utf8.String.convert.into.list "\x"""%utf8))
+  : Json.read.string ("""a\x"""%utf8 \into \List[Utf8])
+    = Error (Json.Error.InvalidEscape \product ("\x"""%utf8 \into \List[Utf8]))
   := Identity.reflexivity _.
 
 Example coding_all_computes_json_read_value_of_no_fuel
-  : Json.Readers.value Json.read.exhausted (Utf8.String.convert.into.list "1"%utf8) (fun q . q)
-    = Error (Json.Error.OutOfFuel \product (Utf8.String.convert.into.list "1"%utf8))
+  : Json.Readers.value Json.read.exhausted ("1"%utf8 \into \List[Utf8]) (fun q . q)
+    = Error (Json.Error.OutOfFuel \product ("1"%utf8 \into \List[Utf8]))
   := Identity.reflexivity _.
 
 Example coding_all_computes_list_drop_while_json_whitespace
   : List.drop.while Json.test.whitespace
-      (Utf8.String.convert.into.list " "%utf8
-        ++ Utf8.convert.from.ascii (Ascii.convert.from.byte 0x09%byte)
-          :: Utf8.String.convert.into.list "x"%utf8)%list
-    = Utf8.String.convert.into.list "x"%utf8
+      ((" "%utf8 \into \List[Utf8])
+        ++ (0x09%byte \into Ascii \into Utf8)
+          :: ("x"%utf8 \into \List[Utf8]))%list
+    = ("x"%utf8 \into \List[Utf8])
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string
-  : Json.convert.from.utf8.string "{""a"":[null,true,15e-1,""b""]}"%utf8
+Example coding_all_computes_json_interpret_utf8_string
+  : Json.interpret.utf8.string "{""a"":[null,true,15e-1,""b""]}"%utf8
     = Ok coding_all_delivers_json
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_whitespace
-  : Json.convert.from.utf8.string "  { ""a"" : [ null , true , 15e-1 , ""b"" ] }  "%utf8
+Example coding_all_computes_json_interpret_utf8_string_of_whitespace
+  : Json.interpret.utf8.string "  { ""a"" : [ null , true , 15e-1 , ""b"" ] }  "%utf8
     = Ok coding_all_delivers_json
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_numbers
-  : Json.convert.from.utf8.string "[42,-7e3,0,-1.5E+3,2.50]"%utf8
+Example coding_all_computes_json_interpret_utf8_string_of_numbers
+  : Json.interpret.utf8.string "[42,-7e3,0,-1.5E+3,2.50]"%utf8
     = Ok
         (Json.Array
-          (Json.Number 42%nat_fast_decimal 0%b
-            :: Json.Number (- (7%nat0_fast_decimal : Bin.Signed))%b 3%nat_fast_decimal
+          (Json.Number (42%nat_fast_decimal \into Bin.Signed) 0%b
+            :: Json.Number (- (7%nat0_fast_decimal \into Bin.Signed))%b (3%nat_fast_decimal \into Bin.Signed)
             :: Json.Number 0%b 0%b
-            :: Json.Number (- (15%nat0_fast_decimal : Bin.Signed))%b 2%nat_fast_decimal
-            :: Json.Number 250%nat_fast_decimal (- (2%nat0_fast_decimal : Bin.Signed))%b
+            :: Json.Number (- (15%nat0_fast_decimal \into Bin.Signed))%b (2%nat_fast_decimal \into Bin.Signed)
+            :: Json.Number (250%nat_fast_decimal \into Bin.Signed) (- (2%nat0_fast_decimal \into Bin.Signed))%b
             :: [])%list)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_literals
-  : Json.convert.from.utf8.string "[true,false,null]"%utf8
+Example coding_all_computes_json_interpret_utf8_string_of_literals
+  : Json.interpret.utf8.string "[true,false,null]"%utf8
     = Ok
         (Json.Array (Json.Boolean true :: Json.Boolean false :: Json.Null :: [])%list)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_empty_containers
-  : Json.convert.from.utf8.string "{""x"":[ ],""y"":{}}"%utf8
+Example coding_all_computes_json_interpret_utf8_string_of_empty_containers
+  : Json.interpret.utf8.string "{""x"":[ ],""y"":{}}"%utf8
     = Ok
         (Json.Object
           (("x"%utf8 \product Json.Array []%list)
@@ -1224,124 +1218,123 @@ Example coding_all_computes_json_convert_from_utf8_string_of_empty_containers
             :: [])%list)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_nested_arrays
-  : Json.convert.from.utf8.string "[[[1]],[]]"%utf8
+Example coding_all_computes_json_interpret_utf8_string_of_nested_arrays
+  : Json.interpret.utf8.string "[[[1]],[]]"%utf8
     = Ok
         (Json.Array
-          (Json.Array (Json.Array (Json.Number 1%nat_fast_decimal 0%b :: [])%list :: [])%list
+          (Json.Array (Json.Array (Json.Number (1%nat_fast_decimal \into Bin.Signed) 0%b :: [])%list :: [])%list
             :: Json.Array []%list
             :: [])%list)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_an_empty_text
-  : Json.convert.from.utf8.string ""%utf8
+Example coding_all_computes_json_interpret_utf8_string_of_an_empty_text
+  : Json.interpret.utf8.string ""%utf8
     = Error (Json.Error.UnexpectedEnd \product 0%nat0_fast_decimal)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_whitespace_alone
-  : Json.convert.from.utf8.string "  "%utf8
+Example coding_all_computes_json_interpret_utf8_string_of_whitespace_alone
+  : Json.interpret.utf8.string "  "%utf8
     = Error (Json.Error.UnexpectedEnd \product 2%nat0_fast_decimal)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_a_trailing_comma_in_an_array
-  : Json.convert.from.utf8.string "[1,]"%utf8
+Example coding_all_computes_json_interpret_utf8_string_of_a_trailing_comma_in_an_array
+  : Json.interpret.utf8.string "[1,]"%utf8
     = Error (Json.Error.UnexpectedCharacter \product 3%nat0_fast_decimal)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_a_trailing_comma_in_an_object
-  : Json.convert.from.utf8.string "{""a"":1,}"%utf8
+Example coding_all_computes_json_interpret_utf8_string_of_a_trailing_comma_in_an_object
+  : Json.interpret.utf8.string "{""a"":1,}"%utf8
     = Error (Json.Error.UnexpectedCharacter \product 7%nat0_fast_decimal)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_a_leading_comma
-  : Json.convert.from.utf8.string "[,1]"%utf8
+Example coding_all_computes_json_interpret_utf8_string_of_a_leading_comma
+  : Json.interpret.utf8.string "[,1]"%utf8
     = Error (Json.Error.UnexpectedCharacter \product 1%nat0_fast_decimal)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_a_comma_alone
-  : Json.convert.from.utf8.string "{,}"%utf8
+Example coding_all_computes_json_interpret_utf8_string_of_a_comma_alone
+  : Json.interpret.utf8.string "{,}"%utf8
     = Error (Json.Error.UnexpectedCharacter \product 1%nat0_fast_decimal)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_a_leading_zero
-  : Json.convert.from.utf8.string "01"%utf8
+Example coding_all_computes_json_interpret_utf8_string_of_a_leading_zero
+  : Json.interpret.utf8.string "01"%utf8
     = Error (Json.Error.TrailingInput \product 1%nat0_fast_decimal)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_a_bare_point
-  : Json.convert.from.utf8.string "1."%utf8
+Example coding_all_computes_json_interpret_utf8_string_of_a_bare_point
+  : Json.interpret.utf8.string "1."%utf8
     = Error (Json.Error.UnexpectedEnd \product 2%nat0_fast_decimal)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_a_leading_point
-  : Json.convert.from.utf8.string ".5"%utf8
+Example coding_all_computes_json_interpret_utf8_string_of_a_leading_point
+  : Json.interpret.utf8.string ".5"%utf8
     = Error (Json.Error.UnexpectedCharacter \product 0%nat0_fast_decimal)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_a_plus_sign
-  : Json.convert.from.utf8.string "+1"%utf8
+Example coding_all_computes_json_interpret_utf8_string_of_a_plus_sign
+  : Json.interpret.utf8.string "+1"%utf8
     = Error (Json.Error.UnexpectedCharacter \product 0%nat0_fast_decimal)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_two_values
-  : Json.convert.from.utf8.string "1 2"%utf8
+Example coding_all_computes_json_interpret_utf8_string_of_two_values
+  : Json.interpret.utf8.string "1 2"%utf8
     = Error (Json.Error.TrailingInput \product 2%nat0_fast_decimal)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_single_quotes
-  : Json.convert.from.utf8.string "'a'"%utf8
+Example coding_all_computes_json_interpret_utf8_string_of_single_quotes
+  : Json.interpret.utf8.string "'a'"%utf8
     = Error (Json.Error.UnexpectedCharacter \product 0%nat0_fast_decimal)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_an_unclosed_array
-  : Json.convert.from.utf8.string "[1"%utf8
+Example coding_all_computes_json_interpret_utf8_string_of_an_unclosed_array
+  : Json.interpret.utf8.string "[1"%utf8
     = Error (Json.Error.UnexpectedEnd \product 2%nat0_fast_decimal)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_a_missing_colon
-  : Json.convert.from.utf8.string "{""a"" 1}"%utf8
+Example coding_all_computes_json_interpret_utf8_string_of_a_missing_colon
+  : Json.interpret.utf8.string "{""a"" 1}"%utf8
     = Error (Json.Error.UnexpectedCharacter \product 5%nat0_fast_decimal)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_a_name_not_a_string
-  : Json.convert.from.utf8.string "{1:2}"%utf8
+Example coding_all_computes_json_interpret_utf8_string_of_a_name_not_a_string
+  : Json.interpret.utf8.string "{1:2}"%utf8
     = Error (Json.Error.UnexpectedCharacter \product 1%nat0_fast_decimal)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_a_cut_literal
-  : Json.convert.from.utf8.string "nul"%utf8
+Example coding_all_computes_json_interpret_utf8_string_of_a_cut_literal
+  : Json.interpret.utf8.string "nul"%utf8
     = Error (Json.Error.UnexpectedEnd \product 3%nat0_fast_decimal)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_a_literal_run_on
-  : Json.convert.from.utf8.string "nullx"%utf8
+Example coding_all_computes_json_interpret_utf8_string_of_a_literal_run_on
+  : Json.interpret.utf8.string "nullx"%utf8
     = Error (Json.Error.TrailingInput \product 4%nat0_fast_decimal)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_an_invalid_escape
-  : Json.convert.from.utf8.string """a\x"""%utf8
+Example coding_all_computes_json_interpret_utf8_string_of_an_invalid_escape
+  : Json.interpret.utf8.string """a\x"""%utf8
     = Error (Json.Error.InvalidEscape \product 2%nat0_fast_decimal)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_a_lone_surrogate
-  : Json.convert.from.utf8.string """\uD83D"""%utf8
+Example coding_all_computes_json_interpret_utf8_string_of_a_lone_surrogate
+  : Json.interpret.utf8.string """\uD83D"""%utf8
     = Error (Json.Error.LoneSurrogate \product 1%nat0_fast_decimal)
   := Identity.reflexivity _.
 
-Example coding_all_computes_json_convert_from_utf8_string_of_a_raw_control_character
-  : Json.convert.from.utf8.string
+Example coding_all_computes_json_interpret_utf8_string_of_a_raw_control_character
+  : Json.interpret.utf8.string
       (""""
-        ++ Utf8.String.convert.from.list
-          (Utf8.convert.from.ascii (Ascii.convert.from.byte 0x0A%byte) :: [])%list
+        ++ (((0x0A%byte \into Ascii \into Utf8) :: [])%list \into Utf8.String)
         ++ """")%utf8
     = Error (Json.Error.ControlCharacter \product 1%nat0_fast_decimal)
   := Identity.reflexivity _.
 
 Example coding_all_computes_json_read_value
-  : Json.read.value 3%nat_fast_decimal (Utf8.String.convert.into.list "[1] x"%utf8)
+  : Json.read.value 3%nat_fast_decimal ("[1] x"%utf8 \into \List[Utf8])
     = Ok
-        ((Json.Array (Json.Number 1%nat_fast_decimal 0%b :: [])%list) \product
-          (Utf8.String.convert.into.list " x"%utf8))
+        ((Json.Array (Json.Number (1%nat_fast_decimal \into Bin.Signed) 0%b :: [])%list) \product
+          (" x"%utf8 \into \List[Utf8]))
   := Identity.reflexivity _.
 
 Example coding_all_computes_u8_hash
@@ -1356,7 +1349,7 @@ Example coding_all_computes_u32_hash_octet
 
 Example coding_all_computes_utf8_string_hash
   : Hash.digest Hasher.Polynomial "ab"%utf8
-    = Hash.digest Hasher.Polynomial (Utf8.String.convert.into.list "ab"%utf8)
+    = Hash.digest Hasher.Polynomial ("ab"%utf8 \into \List[Utf8])
   := Identity.reflexivity _.
 
 Example coding_all_computes_json_hash

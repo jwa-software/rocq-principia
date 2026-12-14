@@ -34,6 +34,7 @@ From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
 From Principia Require Import Types.Typeclass.Monad.
@@ -163,7 +164,7 @@ Definition length := \fun {A : \Universe} (x : \List.Plus[A]) .
   | Cons _ x' => fold.left (\fun (n : \Nat.Fast) (_ : A) . \increment n) Nat.Fast.Unity x'
   end.
 
-(* The count is a [Nat.Fast], which [Sized] takes as the positive case of a
+(* The count is a [Nat.Fast], which [Sized] takes converted to a positive
  * [Nat0.Fast]: the class has to admit an empty container, this type
  * never is one.
  *)
@@ -173,23 +174,19 @@ Instance List_Plus_sized
   \fun (A : \Universe) .
     ({| Sized.cardinality :=
           \fun (x : \List.Plus[A]) .
-            length x |}).
-
-Module convert. (* List.Plus.convert *)
-
-Module into. (* List.Plus.convert.into *)
+            (length x) \into \Nat0.Fast |}).
 
 (* The forgetful map into [List]: every operation of [List] is reachable
  * through it, and a law proved there transports along it.
  *)
-(* List.Plus.convert.into.list *)
-(* [\forall {A : \Universe}, \List.Plus[A] -> \List[A]] *)
-Definition list := \fun {A : \Universe} (x : \List.Plus[A]) .
-  List.reverse (fold.left (\fun (r : \List[A]) (a : A) . (a :: r)%list) []%list x).
-
-End into. (* List.Plus.convert.into *)
-
-End convert. (* List.Plus.convert *)
+(* List.Plus.List_Plus_into_list *)
+#[export]
+Instance List_Plus_into_list
+  : \forall {A : \Universe}, \List.Plus[A] \Into \List[A] :=
+  \fun (A : \Universe) .
+    ({| Into.into :=
+        \fun (x : \List.Plus[A]) .
+          List.reverse (fold.left (\fun (r : \List[A]) (a : A) . (a :: r)%list) []%list x) |}).
 
 (* The elements after the first are put one by one in front of the first, so
  * one pass of [fold.left] reverses the list in linear time.
@@ -348,14 +345,14 @@ Definition minimum
 Definition precedes
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : \List.Plus[A]) (y : \List.Plus[A]) .
-  (convert.into.list x) \precedes (convert.into.list y).
+  (x \into \List[A]) \precedes (y \into \List[A]).
 
 (* [x] precedes [y] lexicographically, read on the lists of their elements. *)
 (* List.Plus.Precedes *)
 (* [\forall {A : \Universe}, (A -> A -> \Prop) -> \List.Plus[A] -> \List.Plus[A] -> \Prop] *)
 Definition Precedes
   := \fun {A : \Universe} (R : A -> A -> \Prop) (x : \List.Plus[A]) (y : \List.Plus[A]) .
-  List.Precedes R (convert.into.list x) (convert.into.list y).
+  List.Precedes R (x \into \List[A]) (y \into \List[A]).
 
 (* [x] and [y] are as long as each other, and [tester] passes each element of
  * [x] with the element of [y] at its place. [tester] is bound outside the
@@ -420,7 +417,7 @@ Instance List_Plus_iterable
   : \forall {A : \Universe}, Iterable \List.Plus[A] A :=
   \fun (A : \Universe) .
     ({| Iterable.State := \List[A]
-      ; Iterable.seed := \fun (x : \List.Plus[A]) . convert.into.list x
+      ; Iterable.seed := \fun (x : \List.Plus[A]) . (x \into \List[A])
       ; Iterable.iterator :=
           {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
@@ -1529,13 +1526,17 @@ End minimum. (* List.Plus.Law.minimum *)
 
 Module conversion. (* List.Plus.Law.conversion *)
 
-Module case. (* List.Plus.Law.conversion.case *)
+Module into. (* List.Plus.Law.conversion.into *)
+
+Module list. (* List.Plus.Law.conversion.into.list *)
+
+Module case. (* List.Plus.Law.conversion.into.list.case *)
 
 (* The list of [a :: x] is [a] before the list of [x]. *)
-(* List.Plus.Law.conversion.case.recurrence *)
+(* List.Plus.Law.conversion.into.list.case.recurrence *)
 Theorem recurrence
   : \forall {A : \Universe} (a : A) (x : \List.Plus[A]),
-      convert.into.list (a :: x) = (a :: convert.into.list x)%list.
+      (a :: x) \into \List[A] = (a :: (x \into \List[A]))%list.
 Proof.
   intros A a x.
   lemma onto
@@ -1557,17 +1558,21 @@ Proof.
         = List.concat (fold.left (\fun (r : \List[&A]) (b : &A) . (b :: r)%list) (&b :: [])%list &y') &k                per &IH (&b :: [])%list
         = List.concat (fold.left (\fun (r : \List[&A]) (b : &A) . (b :: r)%list) []%list (&b :: &y')) &k                per definitionem.
   }
-  euclid convert.into.list (&a :: &x)
+  euclid (&a :: &x) \into \List[&A]
     = List.reverse (fold.left (\fun (r : \List[&A]) (b : &A) . (b :: r)%list) (&a :: [])%list &x)                      per definitionem
     = List.reverse (List.concat (fold.left (\fun (r : \List[&A]) (b : &A) . (b :: r)%list) []%list &x) (&a :: [])%list) per &onto &x (&a :: [])%list
     = List.concat (List.reverse (&a :: [])%list) (List.reverse (fold.left (\fun (r : \List[&A]) (b : &A) . (b :: r)%list) []%list &x))
         per List.Law.reversal.antidistributivity.over.concatenation (fold.left (\fun (r : \List[&A]) (b : &A) . (b :: r)%list) []%list &x) (&a :: [])%list
-    = (&a :: convert.into.list &x)%list                                    per definitionem.
+    = (&a :: (&x \into \List[&A]))%list                                    per definitionem.
 Qed.
 
-End case. (* List.Plus.Law.conversion.case *)
+End case. (* List.Plus.Law.conversion.into.list.case *)
 
-(* The three laws below say that [convert.into.list] keeps the join, the
+End list. (* List.Plus.Law.conversion.into.list *)
+
+End into. (* List.Plus.Law.conversion.into *)
+
+(* The three laws below say that the conversion into [List] keeps the join, the
  * count and membership, so a statement about a [List.Plus] can be moved to
  * its list and a [List] law brought back.
  *)
@@ -1578,19 +1583,19 @@ Module over. (* List.Plus.Law.conversion.distributivity.over *)
 (* List.Plus.Law.conversion.distributivity.over.concatenation *)
 Theorem concatenation
   : \forall {A : \Universe} (x : \List.Plus[A]) (y : \List.Plus[A]),
-      convert.into.list (x ++ y) = List.concat (convert.into.list x) (convert.into.list y).
+      (x ++ y) \into \List[A] = List.concat (x \into \List[A]) (y \into \List[A]).
 Proof.
   intros A x y.
   match &x with | a | a x' by IH end by Plus.induction.
-  - ipso (conversion.case.recurrence &a &y).
-  - euclid convert.into.list ((&a :: &x') ++ &y)%list_plus
-    = convert.into.list (&a :: (&x' ++ &y))%list_plus              per concatenation.case.recurrence &a &x' &y
-    = (&a :: convert.into.list ((&x' ++ &y)%list_plus))%list per conversion.case.recurrence &a (&x' ++ &y)%list_plus
-    = (&a :: List.concat (convert.into.list &x') (convert.into.list &y))%list per &IH
-    = List.concat (&a :: convert.into.list &x')%list (convert.into.list &y)
-        per List.Law.concatenation.case.recurrence &a (convert.into.list &x') (convert.into.list &y)
-    = List.concat (convert.into.list (&a :: &x')%list_plus) (convert.into.list &y)
-        per conversion.case.recurrence &a &x'.
+  - ipso (conversion.into.list.case.recurrence &a &y).
+  - euclid ((&a :: &x') ++ &y)%list_plus \into \List[&A]
+    = (&a :: (&x' ++ &y))%list_plus \into \List[&A]              per concatenation.case.recurrence &a &x' &y
+    = (&a :: ((&x' ++ &y)%list_plus \into \List[&A]))%list per conversion.into.list.case.recurrence &a (&x' ++ &y)%list_plus
+    = (&a :: List.concat (&x' \into \List[&A]) (&y \into \List[&A]))%list per &IH
+    = List.concat (&a :: (&x' \into \List[&A]))%list (&y \into \List[&A])
+        per List.Law.concatenation.case.recurrence &a (&x' \into \List[&A]) (&y \into \List[&A])
+    = List.concat ((&a :: &x')%list_plus \into \List[&A]) (&y \into \List[&A])
+        per conversion.into.list.case.recurrence &a &x'.
 Qed.
 
 End over. (* List.Plus.Law.conversion.distributivity.over *)
@@ -1600,24 +1605,24 @@ End distributivity. (* List.Plus.Law.conversion.distributivity *)
 (* List.Plus.Law.conversion.length *)
 Theorem length
   : \forall {A : \Universe} (x : \List.Plus[A]),
-      \cardinality (convert.into.list x) = \cardinality x.
+      \cardinality (x \into \List[A]) = \cardinality x.
 Proof.
   intros A x.
   match &x with | a | a x' by IH end by Plus.induction; try? [quod idem est].
-  euclid \cardinality (convert.into.list (&a :: &x'))
-    = \cardinality ((&a :: convert.into.list &x')%list) per conversion.case.recurrence &a &x'
-    = \increment (\cardinality (convert.into.list &x'))
-        per List.Law.length.case.recurrence &a (convert.into.list &x')
+  euclid \cardinality ((&a :: &x') \into \List[&A])
+    = \cardinality ((&a :: (&x' \into \List[&A]))%list) per conversion.into.list.case.recurrence &a &x'
+    = \increment (\cardinality (&x' \into \List[&A]))
+        per List.Law.length.case.recurrence &a (&x' \into \List[&A])
     = \increment (\cardinality &x')                      per &IH
-    = Nat0.Fast.Positive (\increment (length &x'))       per definitionem
-    = Nat0.Fast.Positive (length (&a :: &x'))            per length.case.recurrence &a &x'
+    = (\increment (length &x')) \into \Nat0.Fast         per definitionem
+    = (length (&a :: &x')) \into \Nat0.Fast              per length.case.recurrence &a &x'
     = \cardinality (&a :: &x')                           per definitionem.
 Qed.
 
 (* List.Plus.Law.conversion.membership *)
 Theorem membership
   : \forall {A : \Universe} (a : A) (x : \List.Plus[A]),
-      a \in x \Biconditional List.Contains a (convert.into.list x).
+      a \in x \Biconditional List.Contains a (x \into \List[A]).
 Proof.
   intros A a x.
   match x with | b | b x' by IH end by Plus.induction.
@@ -1628,7 +1633,7 @@ Proof.
     + intro h.
       match h with | e | f end; try? [quod est absurdum].
       ipso e.
-  - leibniz (conversion.case.recurrence &b &x') in |- *.
+  - leibniz (conversion.into.list.case.recurrence &b &x') in |- *.
     simpl.
     divide et impera.
     + intro h.
@@ -1646,15 +1651,15 @@ Qed.
 (* List.Plus.Law.conversion.injectivity *)
 Theorem injectivity
   : \forall {A : \Universe} (x : \List.Plus[A]) (y : \List.Plus[A]),
-      convert.into.list x = convert.into.list y -> x = y.
+      x \into \List[A] = y \into \List[A] -> x = y.
 Proof.
   intros A x.
-  lemma nonempty : \forall (z : \List.Plus[&A]), \neg ([]%list = convert.into.list z).
+  lemma nonempty : \forall (z : \List.Plus[&A]), \neg ([]%list = z \into \List[&A]).
   {
     intro z.
     match &z with | Singleton c | Cons c z' end.
     - quod est absurdum.
-    - leibniz (conversion.case.recurrence &c &z') in |- *.
+    - leibniz (conversion.into.list.case.recurrence &c &z') in |- *.
       quod est absurdum.
   }
   match &x with | Singleton a | Cons a (x' by IH) end by Plus.induction.
@@ -1663,15 +1668,15 @@ Proof.
     + exue &e |- ea er.
       leibniz &ea in |- *.
       quod idem est.
-    + leibniz (conversion.case.recurrence &b &y') in &e.
+    + leibniz (conversion.into.list.case.recurrence &b &y') in &e.
       exue &e |- ea er.
       ex (&nonempty &y' &er) quodlibet.
   - intros y e.
-    leibniz (conversion.case.recurrence &a &x') in &e.
+    leibniz (conversion.into.list.case.recurrence &a &x') in &e.
     match &y with | Singleton b | Cons b y' end.
     + exue &e |- ea er.
       ex (&nonempty &x' (symm &er)) quodlibet.
-    + leibniz (conversion.case.recurrence &b &y') in &e.
+    + leibniz (conversion.into.list.case.recurrence &b &y') in &e.
       exue &e |- ea er.
       leibniz
         -> &ea,
@@ -1689,15 +1694,15 @@ Module maximum. (* List.Plus.Law.conversion.maximum *)
 (* List.Plus.Law.conversion.maximum.via *)
 Theorem via
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.Plus[A]),
-      List.maximum.via ordering (convert.into.list x) = Some (List.Plus.maximum.via ordering x).
+      List.maximum.via ordering (x \into \List[A]) = Some (List.Plus.maximum.via ordering x).
 Proof.
   intros A ordering x.
   match x with | a | a x' by IH end by Plus.induction; try? [quod idem est].
   leibniz
-    -> (conversion.case.recurrence &a &x'),
+    -> (conversion.into.list.case.recurrence &a &x'),
     -> (maximum.via.case.recurrence &ordering &a &x')
     in |- *.
-  leibniz (List.Law.maximum.via.case.recurrence &ordering &a (convert.into.list &x')) in |- *.
+  leibniz (List.Law.maximum.via.case.recurrence &ordering &a (&x' \into \List[&A])) in |- *.
   leibniz IH in |- *.
   apply \iota-reduction to |- *.
   match (ordering a (List.Plus.maximum.via ordering x')) with end |- s; quod idem est.
@@ -1709,7 +1714,7 @@ End maximum. (* List.Plus.Law.conversion.maximum *)
 Theorem maximum
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : \List.Plus[A]),
-      List.maximum (convert.into.list x) = Some (maximum x).
+      List.maximum (x \into \List[A]) = Some (maximum x).
 Proof.
   intros A E R O x.
   ipso (conversion.maximum.via (\precedes_or_equal_to) x).
@@ -1720,15 +1725,15 @@ Module minimum. (* List.Plus.Law.conversion.minimum *)
 (* List.Plus.Law.conversion.minimum.via *)
 Theorem via
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.Plus[A]),
-      List.minimum.via ordering (convert.into.list x) = Some (List.Plus.minimum.via ordering x).
+      List.minimum.via ordering (x \into \List[A]) = Some (List.Plus.minimum.via ordering x).
 Proof.
   intros A ordering x.
   match x with | a | a x' by IH end by Plus.induction; try? [quod idem est].
   leibniz
-    -> (conversion.case.recurrence &a &x'),
+    -> (conversion.into.list.case.recurrence &a &x'),
     -> (minimum.via.case.recurrence &ordering &a &x')
     in |- *.
-  leibniz (List.Law.minimum.via.case.recurrence &ordering &a (convert.into.list &x')) in |- *.
+  leibniz (List.Law.minimum.via.case.recurrence &ordering &a (&x' \into \List[&A])) in |- *.
   leibniz IH in |- *.
   apply \iota-reduction to |- *.
   match (ordering a (List.Plus.minimum.via ordering x')) with end |- s; quod idem est.
@@ -1740,7 +1745,7 @@ End minimum. (* List.Plus.Law.conversion.minimum *)
 Theorem minimum
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : \List.Plus[A]),
-      List.minimum (convert.into.list x) = Some (minimum x).
+      List.minimum (x \into \List[A]) = Some (minimum x).
 Proof.
   intros A E R O x.
   ipso (conversion.minimum.via (\precedes_or_equal_to) x).
@@ -1760,7 +1765,7 @@ Theorem reflection
 Proof.
   intros A E R O x y.
   unfold precedes, Precedes in |- *.
-  ipso (List.Law.order.strict.reflection (convert.into.list &x) (convert.into.list &y)).
+  ipso (List.Law.order.strict.reflection (&x \into \List[&A]) (&y \into \List[&A])).
 Qed.
 
 (* List.Plus.Law.order.strict.irreflexivity *)
@@ -1771,7 +1776,7 @@ Theorem irreflexivity
 Proof.
   intros A E R O x.
   unfold Precedes in |- *.
-  ipso (List.Law.order.strict.irreflexivity (convert.into.list &x)).
+  ipso (List.Law.order.strict.irreflexivity (&x \into \List[&A])).
 Qed.
 
 (* List.Plus.Law.order.strict.transitivity *)
@@ -1784,7 +1789,7 @@ Proof.
   unfold Precedes in |- *.
   let proof facto
     := List.Law.order.strict.transitivity
-        (convert.into.list &x) (convert.into.list &y) (convert.into.list &z).
+        (&x \into \List[&A]) (&y \into \List[&A]) (&z \into \List[&A]).
   ipso facto.
 Qed.
 
@@ -1796,7 +1801,7 @@ Theorem trichotomy
 Proof.
   intros A E R O x y.
   unfold Precedes in |- *.
-  let proof t := List.Law.order.strict.trichotomy (convert.into.list &x) (convert.into.list &y).
+  let proof t := List.Law.order.strict.trichotomy (&x \into \List[&A]) (&y \into \List[&A]).
   match &t : Disjunction with | introduction_left l | introduction_right rest end.
   - disj &l, _.
   - match &rest : Disjunction with | introduction_left e | introduction_right g end.
@@ -1867,10 +1872,10 @@ Module iteration. (* List.Plus.Law.iteration *)
 (* List.Plus.Law.iteration.specification *)
 Theorem specification
   : \forall {A : \Universe} (x : \List.Plus[A]),
-      List.convert.from.iterator (Iterable.seed x) = convert.into.list x.
+      List.collect (Iterable.seed x) = x \into \List[A].
 Proof.
   intros A x.
-  ipso (List.Law.conversion.iterator.identity (convert.into.list &x)).
+  ipso (List.Law.collection.identity (&x \into \List[&A])).
 Qed.
 
 End iteration. (* List.Plus.Law.iteration *)
@@ -1945,6 +1950,9 @@ Notation "'List.Plus' A" := (Plus A) (only printing, at level 10, A at level 9).
 
 
 End List. (* List *)
+
+#[export]
+Existing Instance List.Plus.List_Plus_into_list.
 
 #[export]
 Existing Instance List.Plus.List_Plus_comparable.

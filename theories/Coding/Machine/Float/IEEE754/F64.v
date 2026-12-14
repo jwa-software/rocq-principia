@@ -14,6 +14,7 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Modulo.
 From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Negate.
@@ -76,33 +77,29 @@ Definition minimum := (-1111111110)%b.
 
 End exponent. (* F64.Format.exponent *)
 
-Module convert. (* F64.Format.convert *)
+Module represent. (* F64.Format.represent *)
 
-Module into. (* F64.Format.convert.into *)
+Module nat0. (* F64.Format.represent.nat0 *)
 
-Module nat0. (* F64.Format.convert.into.nat0 *)
-
-(* F64.Format.convert.into.nat0.fast *)
+(* F64.Format.represent.nat0.fast *)
 (* [U64 -> \Nat0.Fast] *)
-Definition fast := U64.convert.into.nat0.fast.
+Definition fast := \fun (x : U64) . x \into \Nat0.Fast.
 
-End nat0. (* F64.Format.convert.into.nat0 *)
+End nat0. (* F64.Format.represent.nat0 *)
 
-End into. (* F64.Format.convert.into *)
+End represent. (* F64.Format.represent *)
 
-Module from. (* F64.Format.convert.from *)
+Module interpret. (* F64.Format.interpret *)
 
-Module nat0. (* F64.Format.convert.from.nat0 *)
+Module nat0. (* F64.Format.interpret.nat0 *)
 
-(* F64.Format.convert.from.nat0.fast *)
+(* F64.Format.interpret.nat0.fast *)
 (* [\Nat0.Fast -> U64] *)
-Definition fast := U64.convert.from.nat0.fast.
+Definition fast := U64.interpret.nat0.fast.
 
-End nat0. (* F64.Format.convert.from.nat0 *)
+End nat0. (* F64.Format.interpret.nat0 *)
 
-End from. (* F64.Format.convert.from *)
-
-End convert. (* F64.Format.convert *)
+End interpret. (* F64.Format.interpret *)
 
 (* F64.Format.modulus *)
 (* [\Nat.Fast] *)
@@ -115,7 +112,7 @@ Module exponent. (* F64.Format.Law.exponent *)
 Module maximum. (* F64.Format.Law.exponent.maximum *)
 
 (* F64.Format.Law.exponent.maximum.specification *)
-Theorem specification : exponent.maximum = bias.
+Theorem specification : exponent.maximum = (bias \into Bin.Signed).
 Proof.
   quod idem est.
 Qed.
@@ -165,31 +162,35 @@ Qed.
 
 End modulus. (* F64.Format.Law.modulus *)
 
-Module conversion. (* F64.Format.Law.conversion *)
+Module representation. (* F64.Format.Law.representation *)
 
-(* F64.Format.Law.conversion.boundedness *)
+(* F64.Format.Law.representation.boundedness *)
 Theorem boundedness
-  : \forall (x : Bits), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+  : \forall (x : Bits), (represent.nat0.fast x < (modulus \into \Nat0.Fast))%nat0_fast.
 Proof.
   ipso U64.Law.conversion.boundedness.
 Qed.
 
-(* F64.Format.Law.conversion.reduction *)
+(* F64.Format.Law.representation.reduction *)
 Theorem reduction
   : \forall (n : \Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
+      represent.nat0.fast (interpret.nat0.fast n) = (n \modulo modulus).
 Proof.
-  ipso U64.Law.conversion.reduction.
+  ipso U64.Law.interpretation.reduction.
 Qed.
 
-(* F64.Format.Law.conversion.section *)
+End representation. (* F64.Format.Law.representation *)
+
+Module interpretation. (* F64.Format.Law.interpretation *)
+
+(* F64.Format.Law.interpretation.section *)
 Theorem section
-  : \forall (x : Bits), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+  : \forall (x : Bits), interpret.nat0.fast (represent.nat0.fast x) = x.
 Proof.
-  ipso U64.Law.conversion.section.
+  ipso U64.Law.interpretation.section.
 Qed.
 
-End conversion. (* F64.Format.Law.conversion *)
+End interpretation. (* F64.Format.Law.interpretation *)
 
 End Law. (* F64.Format.Law *)
 
@@ -239,6 +240,16 @@ End F64. (* F64 *)
 #[export]
 Abbreviation F64 := F64.T.
 
+#[export]
+Existing Instance F64.Bits_into_t.
+#[export]
+Existing Instance F64.Representation_into_t.
+#[export]
+Existing Instance F64.T_into_bits.
+#[export]
+Existing Instance F64.T_into_option_rational.
+#[export]
+Existing Instance F64.T_into_representation.
 #[export]
 Existing Instance F64.T_negate.
 #[export]

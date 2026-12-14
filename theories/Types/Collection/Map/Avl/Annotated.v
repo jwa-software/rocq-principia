@@ -25,6 +25,7 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
 
@@ -274,9 +275,8 @@ Definition normalize
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {A : \Universe} {D : Comparable A} (zero : A)
       (m : Map.Avl K A) .
-  Map.Avl.convert.from.list
-    (List.filter (\fun (p : K \Product A) . Support.test zero (\pi_2 p))
-      (Map.Avl.convert.into.list m)).
+  (List.filter (\fun (p : K \Product A) . Support.test zero (\pi_2 p))
+    (m \into \List[K \Product A])) \into Map.Avl K A.
 
 Module test. (* Map.Avl.Annotated.test *)
 
@@ -359,7 +359,7 @@ Theorem expansion
       = List.fold.map plus zero
           (\fun (p : K \Product A) .
             Support.iverson zero (\pi_2 p) ((\pi_1 p) == u))
-          (Map.Avl.convert.into.list m).
+          (m \into \List[K \Product A]).
 Proof.
   intros K E R O A plus zero M u m.
   let proof s := Map.Avl.Law.conversion.order &m.
@@ -373,7 +373,7 @@ Proof.
   unfold annotation in |- *.
   match (Map.Avl.find &u &m) with | | v end |- f.
   - lemma none
-      : \forall (p : &K \Product &A), (p \in Map.Avl.convert.into.list &m)%list ->
+      : \forall (p : &K \Product &A), (p \in (&m \into \List[&K \Product &A]))%list ->
           ((\pi_1 p) == &u) = false.
     {
       intros p cp.
@@ -390,14 +390,14 @@ Proof.
       := Identity.symmetry
           (List.Law.folding.map.rejection
             (\fun (p : &K \Product &A) . ((\pi_1 p) == &u))
-            \pi_2 (Map.Avl.convert.into.list &m) &none).
+            \pi_2 (&m \into \List[&K \Product &A]) &none).
     ipso facto.
   - let proof cp := modus aequans (Map.Avl.Law.conversion.retrieval &u &v &m), &f.
     let proof facto
       := Identity.symmetry
           (List.Law.folding.map.selection \pi_1 &u
             (\fun (p : &K \Product &A) . ((\pi_1 p) == &u))
-            \pi_2 (Map.Avl.convert.into.list &m) (&u \product &v) &ht &s &cp
+            \pi_2 (&m \into \List[&K \Product &A]) (&u \product &v) &ht &s &cp
             (Identity.reflexivity &u)).
     ipso facto.
 Qed.
@@ -453,7 +453,13 @@ Theorem scaling
 Proof.
   intros K E R O A times f k m.
   match &m with | introduction t p end.
-  unfold Map.Avl.test.member, Map.Avl.find, scale, Map.Avl.convert.into.avl in |- *.
+  unfold Map.Avl.test.member, Map.Avl.find, scale in |- *.
+  leibniz
+    -> (Map.Avl.Law.conversion.into.avl.computation &t &p),
+    -> (Map.Avl.Law.conversion.into.avl.computation
+      (Tree.Avl.map (tree.revalue (\fun (k0 : &K) (a : &A) . &times (&f k0) a)) &t)
+      (tree.revaluation.validity (\fun (k0 : &K) (a : &A) . &times (&f k0) a) &t &p))
+    in |- *.
   leibniz
     (tree.revaluation.search (\fun (k0 : &K) (a : &A) . &times (&f k0) a) &k &t)
     in |- *.
@@ -470,7 +476,7 @@ Theorem accumulation
       (u : K'),
       Map.Avl.test.member u init = true
       \Disjunction (\forsome (p : K \Product V),
-                      (p \in Map.Avl.convert.into.list m)%list \Conjunction h (\pi_1 p) = u) ->
+                      (p \in (m \into \List[K \Product V]))%list \Conjunction h (\pi_1 p) = u) ->
       Map.Avl.test.member u (accumulate plus zero h g m init) = true.
 Proof.
   intros K E R O V A K' E' R' O' plus zero h g m init u hu.
@@ -552,8 +558,8 @@ Proof.
         ipso facto.
   }
   match &hu with | c | w end.
-  - ipso (&kept (Map.Avl.convert.into.list &m) &init &c).
-  - ipso (&added (Map.Avl.convert.into.list &m) &init &w).
+  - ipso (&kept (&m \into \List[&K \Product &V]) &init &c).
+  - ipso (&added (&m \into \List[&K \Product &V]) &init &w).
 Qed.
 
 (* Map.Avl.Annotated.Law.membership.addition *)
@@ -575,7 +581,7 @@ Proof.
     let proof cp := modus aequans (Map.Avl.Law.conversion.retrieval &k &v &m2), &f.
     lemma w
       : \forsome (p : &K \Product &A),
-          (p \in Map.Avl.convert.into.list &m2)%list
+          (p \in (&m2 \into \List[&K \Product &A]))%list
           \Conjunction (\fun (j : &K) . j) (\pi_1 p) = &k.
     {
       exists (&k \product &v).
@@ -600,7 +606,13 @@ Theorem specification
 Proof.
   intros K E R O A plus zero times one S f k m.
   match &m with | introduction t p end.
-  unfold annotation, scale, Map.Avl.find, Map.Avl.convert.into.avl in |- *.
+  unfold annotation, scale, Map.Avl.find in |- *.
+  leibniz
+    -> (Map.Avl.Law.conversion.into.avl.computation &t &p),
+    -> (Map.Avl.Law.conversion.into.avl.computation
+      (Tree.Avl.map (tree.revalue (\fun (k0 : &K) (a : &A) . &times (&f k0) a)) &t)
+      (tree.revaluation.validity (\fun (k0 : &K) (a : &A) . &times (&f k0) a) &t &p))
+    in |- *.
   leibniz
     (tree.revaluation.search (\fun (k0 : &K) (a : &A) . &times (&f k0) a) &k &t)
     in |- *.
@@ -662,18 +674,29 @@ Theorem conversion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
       (times : A -> A -> A) (f : K -> A)
       (m : Map.Avl K A),
-      Map.Avl.convert.into.list (scale times f m)
+      (scale times f m) \into \List[K \Product A]
       = (tree.revalue (\fun (k : K) (a : A) . times (f k) a))
-          \map (Map.Avl.convert.into.list m).
+          \map (m \into \List[K \Product A]).
 Proof.
   intros K E R O A times f m.
   match &m with | introduction t p end.
-  unfold Map.Avl.convert.into.list, scale, Map.Avl.convert.into.avl in |- *.
+  unfold scale in |- *.
+  leibniz
+    -> (Map.Avl.Law.conversion.into.list.factorization
+      (Map.Avl.introduction
+        (Tree.Avl.map (tree.revalue (\fun (k : &K) (a : &A) . &times (&f k) a)) &t)
+        (tree.revaluation.validity (\fun (k : &K) (a : &A) . &times (&f k) a) &t &p))),
+    -> (Map.Avl.Law.conversion.into.list.factorization (Map.Avl.introduction &t &p)),
+    -> (Map.Avl.Law.conversion.into.avl.computation &t &p),
+    -> (Map.Avl.Law.conversion.into.avl.computation
+      (Tree.Avl.map (tree.revalue (\fun (k : &K) (a : &A) . &times (&f k) a)) &t)
+      (tree.revaluation.validity (\fun (k : &K) (a : &A) . &times (&f k) a) &t &p))
+    in |- *.
   leibniz
     -> (Tree.Avl.Law.mapping.commutation.conversion.tree
       (tree.revalue (\fun (k : &K) (a : &A) . &times (&f k) a)) &t),
     -> (Tree.Binary.Law.conversion.mapping
-      (tree.revalue (\fun (k : &K) (a : &A) . &times (&f k) a)) (Tree.Avl.convert.into.tree &t))
+      (tree.revalue (\fun (k : &K) (a : &A) . &times (&f k) a)) (&t \into Tree.Binary (&K \Product &A)))
     in |- *.
   quod idem est.
 Qed.
@@ -696,7 +719,7 @@ Theorem specification
             (\fun (p : K \Product V) .
               Support.iverson zero (g (\pi_1 p) (\pi_2 p))
                 ((h (\pi_1 p)) == u))
-            (Map.Avl.convert.into.list m)).
+            (m \into \List[K \Product V])).
 Proof.
   intros K E R O V A K' E' R' O' plus zero M h g m init u.
   lemma step
@@ -758,7 +781,7 @@ Proof.
         in |- *.
       ipso (Identity.transitivity &i (Associative.associativity _ _ _)).
   }
-  ipso (&general (Map.Avl.convert.into.list &m) &init).
+  ipso (&general (&m \into \List[&K \Product &V]) &init).
 Qed.
 
 (* In a list ordered by its keys, the head's key is below every later key. *)
@@ -999,7 +1022,7 @@ Proof.
             intro w.
             intro ca.
             match &ca with | same | later end.
-            - match (Product.Law.introduction.injectivity &same) with | kk _ end.
+            - match (Product.Law.injectivity &same) with | kk _ end.
               leibniz &kk in &cb.
               ex (&miss &v &cb) quodlibet.
             - ex (&n &w &later) quodlibet.
@@ -1051,7 +1074,7 @@ Proof.
             intro w.
             intro cb.
             match &cb with | same' | later end.
-            - match (Product.Law.introduction.injectivity &same') with | kk _ end.
+            - match (Product.Law.injectivity &same') with | kk _ end.
               let proof above
                 := accumulation.ordering (&k1 \product &v1) &l1'
                     (k \product &v) &s1 &ca.
@@ -1075,7 +1098,7 @@ Proof.
             intro w.
             intro ca.
             match &ca with | same' | later end.
-            - match (Product.Law.introduction.injectivity &same') with | kk _ end.
+            - match (Product.Law.injectivity &same') with | kk _ end.
               let proof above
                 := accumulation.ordering (&k1 \product &v1) &l2'
                     (k \product &v) &s2 &cb.
@@ -1116,7 +1139,7 @@ Proof.
             intro w.
             intro cb.
             match &cb with | same | later end.
-            - match (Product.Law.introduction.injectivity &same) with | kk _ end.
+            - match (Product.Law.injectivity &same) with | kk _ end.
               leibniz &kk in &ca.
               ex (&miss &v &ca) quodlibet.
             - ex (&n &w &later) quodlibet.
@@ -1143,7 +1166,7 @@ Qed.
 Lemma retrieval
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} {V : \Universe} (zeroV : V) (m : Map.Avl K V) (k : K) (v : V),
-      ((k \product v) \in Map.Avl.convert.into.list m)%list ->
+      ((k \product v) \in (m \into \List[K \Product V]))%list ->
       annotation zeroV k m = v.
 Proof.
   intros K E R O V zeroV m k v c.
@@ -1159,7 +1182,7 @@ Lemma vacancy
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} {V : \Universe} (zeroV : V) (m : Map.Avl K V) (k : K),
       (\forall (w : V),
-        \neg ((k \product w) \in Map.Avl.convert.into.list m)%list) ->
+        \neg ((k \product w) \in (m \into \List[K \Product V]))%list) ->
       annotation zeroV k m = zeroV.
 Proof.
   intros K E R O V zeroV m k n.
@@ -1196,7 +1219,6 @@ Proof.
       ipso \verum.
     - intro h.
       match &h with | hy hl end.
-      unfold (_ \map _), List.List_functor in |- *.
       leibniz (List.Law.mapping.case.recurrence (\fun (k : &K) . (k \product (&a k))) &y &l') in |- *.
       ipso (&hy \conj (&IH &hl)).
   }
@@ -1205,7 +1227,6 @@ Proof.
     ipso \verum.
   - intro s.
     match &s with | hx sL' end.
-    unfold (_ \map _), List.List_functor in |- *.
     leibniz (List.Law.mapping.case.recurrence (\fun (k : &K) . (k \product (&a k))) &x &L') in |- *.
     ipso ((&all &x &L' &hx) \conj (&IH &sL')).
 Qed.
@@ -1220,8 +1241,8 @@ Lemma coincidence
       (m2 : Map.Avl K V),
       (\forall (k : K), f (k \product zeroV) = zero) ->
       Coincident zeroV m1 m2 ->
-      List.fold.map plus zero f (Map.Avl.convert.into.list m1)
-      = List.fold.map plus zero f (Map.Avl.convert.into.list m2).
+      List.fold.map plus zero f (m1 \into \List[K \Product V])
+      = List.fold.map plus zero f (m2 \into \List[K \Product V]).
 Proof.
   intros K E R O V zeroV A plus zero M f m1 m2 z e.
   unfold Coincident in &e.
@@ -1229,8 +1250,8 @@ Proof.
   let proof vacancy := accumulation.vacancy (K := &K) &zeroV.
   lemma h1
     : \forall (k : &K) (a : &V) (b : &V),
-        ((k \product a) \in Map.Avl.convert.into.list &m1)%list ->
-        ((k \product b) \in Map.Avl.convert.into.list &m2)%list -> a = b.
+        ((k \product a) \in (&m1 \into \List[&K \Product &V]))%list ->
+        ((k \product b) \in (&m2 \into \List[&K \Product &V]))%list -> a = b.
   {
     intros k a b ca cb.
     leibniz
@@ -1241,9 +1262,9 @@ Proof.
   }
   lemma h2
     : \forall (k : &K) (v : &V),
-        ((k \product v) \in Map.Avl.convert.into.list &m1)%list ->
+        ((k \product v) \in (&m1 \into \List[&K \Product &V]))%list ->
         (\forall (w : &V),
-          \neg ((k \product w) \in Map.Avl.convert.into.list &m2)%list) ->
+          \neg ((k \product w) \in (&m2 \into \List[&K \Product &V]))%list) ->
         v = &zeroV.
   {
     intros k v ca n.
@@ -1255,9 +1276,9 @@ Proof.
   }
   lemma h3
     : \forall (k : &K) (v : &V),
-        ((k \product v) \in Map.Avl.convert.into.list &m2)%list ->
+        ((k \product v) \in (&m2 \into \List[&K \Product &V]))%list ->
         (\forall (w : &V),
-          \neg ((k \product w) \in Map.Avl.convert.into.list &m1)%list) ->
+          \neg ((k \product w) \in (&m1 \into \List[&K \Product &V]))%list) ->
         v = &zeroV.
   {
     intros k v cb n.
@@ -1268,8 +1289,8 @@ Proof.
     ipso (&vacancy &m1 k &n).
   }
   let proof facto
-    := accumulation.merging &zeroV &f (Map.Avl.convert.into.list &m1)
-        (Map.Avl.convert.into.list &m2) &z (Map.Avl.Law.conversion.order &m1)
+    := accumulation.merging &zeroV &f (&m1 \into \List[&K \Product &V])
+        (&m2 \into \List[&K \Product &V]) &z (Map.Avl.Law.conversion.order &m1)
         (Map.Avl.Law.conversion.order &m2) &h1 &h2 &h3.
   ipso facto.
 Qed.
@@ -1405,14 +1426,14 @@ Theorem expansion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
       {plus : A -> A -> A} {zero : A}
       {M : Monoid plus zero} (m : Map.Avl K A),
-      sum plus zero m = List.fold.map plus zero \pi_2 (Map.Avl.convert.into.list m).
+      sum plus zero m = List.fold.map plus zero \pi_2 (m \into \List[K \Product A]).
 Proof.
   intros K E R O A plus zero M m.
-  match (Monoid.identity (List.fold.map &plus &zero \pi_2 (Map.Avl.convert.into.list &m)))
+  match (Monoid.identity (List.fold.map &plus &zero \pi_2 (&m \into \List[&K \Product &A])))
     with | z _ end.
   let proof facto
     := Identity.transitivity
-        (List.Law.folding.map.folding \pi_2 (Map.Avl.convert.into.list &m) &zero) &z.
+        (List.Law.folding.map.folding \pi_2 (&m \into \List[&K \Product &A]) &zero) &z.
   ipso facto.
 Qed.
 
@@ -1440,7 +1461,7 @@ Proof.
         (k \product b) &L), &cb |- d.
     match &d with | introduction j h end.
     match &h with | _ e end.
-    match (Product.Law.introduction.injectivity &e) with | kj bj end.
+    match (Product.Law.injectivity &e) with | kj bj end.
     leibniz?
       &bj,
       &kj
@@ -1449,7 +1470,7 @@ Proof.
   }
   lemma h1
     : \forall (k : &K) (a : &A) (b : &A),
-        ((k \product a) \in Map.Avl.convert.into.list &m)%list ->
+        ((k \product a) \in (&m \into \List[&K \Product &A]))%list ->
         ((k \product b)
           \in (\fun (j : &K) . (j \product (annotation &zero j &m))) \map &L)%list ->
         a = b.
@@ -1460,7 +1481,7 @@ Proof.
   }
   lemma h2
     : \forall (k : &K) (a : &A),
-        ((k \product a) \in Map.Avl.convert.into.list &m)%list ->
+        ((k \product a) \in (&m \into \List[&K \Product &A]))%list ->
         (\forall (w : &A),
           \neg ((k \product w)
             \in (\fun (j : &K) . (j \product (annotation &zero j &m)))
@@ -1484,7 +1505,7 @@ Proof.
         ((k \product b)
           \in (\fun (j : &K) . (j \product (annotation &zero j &m))) \map &L)%list ->
         (\forall (w : &A),
-          \neg ((k \product w) \in Map.Avl.convert.into.list &m)%list) ->
+          \neg ((k \product w) \in (&m \into \List[&K \Product &A]))%list) ->
         b = &zero.
   {
     intros k b cb n.
@@ -1495,7 +1516,7 @@ Proof.
     := Identity.transitivity
         (sum.expansion &m)
         (Identity.transitivity
-          (accumulation.merging &zero \pi_2 (Map.Avl.convert.into.list &m)
+          (accumulation.merging &zero \pi_2 (&m \into \List[&K \Product &A])
             ((\fun (j : &K) . (j \product (annotation &zero j &m))) \map &L)
             (\fun (k : &K) . Identity.reflexivity &zero) (Map.Avl.Law.conversion.order &m)
             (accumulation.pairing (\fun (j : &K) . annotation &zero j &m) &L &sL) &h1 &h2 &h3)
@@ -1517,7 +1538,7 @@ Proof.
         (sum.expansion &m)
         (Identity.symmetry
           (List.Law.folding.map.mapping &plus &zero (\fun (a : &A) . a) \pi_2
-            (Map.Avl.convert.into.list &m))).
+            (&m \into \List[&K \Product &A]))).
   ipso facto.
 Qed.
 
@@ -1528,14 +1549,14 @@ Theorem scaling
       {M : Monoid plus zero} (times : A -> A -> A) (f : K -> A) (m : Map.Avl K A),
       sum plus zero (scale times f m)
       = List.fold.map plus zero (\fun (p : K \Product A) . times (f (\pi_1 p)) (\pi_2 p))
-          (Map.Avl.convert.into.list m).
+          (m \into \List[K \Product A]).
 Proof.
   intros K E R O A plus zero M times f m.
   leibniz (sum.expansion (scale &times &f &m)) in |- *.
   leibniz (scaling.conversion &times &f &m) in |- *.
   let proof facto
     := List.Law.folding.map.mapping &plus &zero \pi_2
-        (tree.revalue (\fun (k : &K) (a : &A) . &times (&f k) a)) (Map.Avl.convert.into.list &m).
+        (tree.revalue (\fun (k : &K) (a : &A) . &times (&f k) a)) (&m \into \List[&K \Product &A]).
   ipso facto.
 Qed.
 
@@ -1617,7 +1638,7 @@ Proof.
   let proof facto
     := Identity.transitivity
         (sum.scaling (plus := &plus) &times (\fun (_ : &K) . &a) &m)
-        (List.Law.folding.map.homogeneity.left &a \pi_2 (Map.Avl.convert.into.list &m)).
+        (List.Law.folding.map.homogeneity.left &a \pi_2 (&m \into \List[&K \Product &A])).
   ipso facto.
 Qed.
 
@@ -1635,7 +1656,7 @@ Proof.
   intros K E R O A plus zero times one S p m.
   lemma point
     : \forall (q : &K \Product &A),
-        (q \in Map.Avl.convert.into.list &m)%list ->
+        (q \in (&m \into \List[&K \Product &A]))%list ->
         \pi_2 q
         = &plus (&times (Support.iverson &zero &one (&p (\pi_1 q))) (\pi_2 q))
             (&times (Support.iverson &zero &one (\not (&p (\pi_1 q))))
@@ -1678,14 +1699,14 @@ Proof.
               &plus (&times (Support.iverson &zero &one (&p (\pi_1 q))) (\pi_2 q))
                 (&times (Support.iverson &zero &one (\not (&p (\pi_1 q))))
                   (\pi_2 q)))
-            (Map.Avl.convert.into.list &m) &point)
+            (&m \into \List[&K \Product &A]) &point)
           (List.Law.folding.map.additivity
             (\fun (q : &K \Product &A) .
               &times (Support.iverson &zero &one (&p (\pi_1 q))) (\pi_2 q))
             (\fun (q : &K \Product &A) .
               &times (Support.iverson &zero &one (\not (&p (\pi_1 q))))
                 (\pi_2 q))
-            (Map.Avl.convert.into.list &m))).
+            (&m \into \List[&K \Product &A]))).
   ipso facto.
 Qed.
 
@@ -1854,7 +1875,7 @@ Theorem weighting
           (List.fold.map plus zero
             (\fun (p : K \Product V) .
               times (f (h (\pi_1 p))) (g (\pi_1 p) (\pi_2 p)))
-            (Map.Avl.convert.into.list m)).
+            (m \into \List[K \Product V])).
 Proof.
   intros K E R O V A K' E' R' O' plus zero times one S f h g m init.
   lemma general
@@ -1897,7 +1918,7 @@ Proof.
       let proof facto := Identity.transitivity &i (Associative.associativity (op := &plus) _ _ _).
       ipso facto.
   }
-  ipso (&general (Map.Avl.convert.into.list &m) &init).
+  ipso (&general (&m \into \List[&K \Product &V]) &init).
 Qed.
 
 (* Scaling every annotation by [one] leaves the sum unchanged. *)
@@ -1938,7 +1959,7 @@ Proof.
     (Monoid.identity (op := &plus)
       (List.fold.map &plus &zero
         (\fun (p : &K \Product &A) . &times &one (\pi_2 p))
-        (Map.Avl.convert.into.list &m)))
+        (&m \into \List[&K \Product &A])))
     with | z _ end.
   let proof facto
     := Identity.transitivity &z
@@ -1963,12 +1984,12 @@ Proof.
     : \forall (a : &A),
         List.fold.map &plus &zero
           (\fun (p : &K2 \Product &A) . &times &one (&times a (\pi_2 p)))
-          (Map.Avl.convert.into.list &m2)
+          (&m2 \into \List[&K2 \Product &A])
         = &times a (sum &plus &zero &m2).
   {
     intro a.
     lemma unit
-      : \forall (p : &K2 \Product &A), (p \in Map.Avl.convert.into.list &m2)%list ->
+      : \forall (p : &K2 \Product &A), (p \in (&m2 \into \List[&K2 \Product &A]))%list ->
           &times &one (&times a (\pi_2 p))
           = (\fun (q : &K2 \Product &A) . &times a (\pi_2 q)) p.
     {
@@ -1982,8 +2003,8 @@ Proof.
           (List.Law.folding.map.extensionality &plus &zero
             (\fun (p : &K2 \Product &A) . &times &one (&times a (\pi_2 p)))
             (\fun (q : &K2 \Product &A) . &times a (\pi_2 q))
-            (Map.Avl.convert.into.list &m2) &unit)
-          (List.Law.folding.map.homogeneity.left a \pi_2 (Map.Avl.convert.into.list &m2)).
+            (&m2 \into \List[&K2 \Product &A]) &unit)
+          (List.Law.folding.map.homogeneity.left a \pi_2 (&m2 \into \List[&K2 \Product &A])).
     ipso facto.
   }
   lemma step
@@ -2041,9 +2062,9 @@ Proof.
       = &plus &zero
           (List.fold.map &plus &zero
             (\fun (p : &K1 \Product &A) . &times (\pi_2 p) (sum &plus &zero &m2))
-            (Map.Avl.convert.into.list &m1)).
+            (&m1 \into \List[&K1 \Product &A])).
   {
-    let proof facto := &general (Map.Avl.convert.into.list &m1) \empty.
+    let proof facto := &general (&m1 \into \List[&K1 \Product &A]) \empty.
     ipso facto.
   }
   leibniz &whole in |- *.
@@ -2051,12 +2072,12 @@ Proof.
     (Monoid.identity (op := &plus)
       (List.fold.map &plus &zero
         (\fun (p : &K1 \Product &A) . &times (\pi_2 p) (sum &plus &zero &m2))
-        (Map.Avl.convert.into.list &m1)))
+        (&m1 \into \List[&K1 \Product &A])))
     with | z _ end.
   leibniz &z in |- *.
   leibniz
     (List.Law.folding.map.homogeneity.right (sum &plus &zero &m2) \pi_2
-      (Map.Avl.convert.into.list &m1))
+      (&m1 \into \List[&K1 \Product &A]))
     in |- *.
   leibniz (symm (sum.expansion (plus := &plus) &m1)) in |- *.
   quod idem est.
@@ -2083,8 +2104,8 @@ Theorem convolution
               (\fun (p2 : K2 \Product A) .
                 times (f (h (\pi_1 p1) (\pi_1 p2)))
                   (times (\pi_2 p1) (\pi_2 p2)))
-              (Map.Avl.convert.into.list m2))
-          (Map.Avl.convert.into.list m1).
+              (m2 \into \List[K2 \Product A]))
+          (m1 \into \List[K1 \Product A]).
 Proof.
   intros K1 E1 R1 O1 K2 E2 R2 O2 A K' E' R' O' plus zero times one S f h m1 m2.
   lemma general
@@ -2103,7 +2124,7 @@ Proof.
                   (\fun (p2 : &K2 \Product &A) .
                     &times (&f (&h (\pi_1 p1) (\pi_1 p2)))
                       (&times (\pi_2 p1) (\pi_2 p2)))
-                  (Map.Avl.convert.into.list &m2))
+                  (&m2 \into \List[&K2 \Product &A]))
               l).
   {
     intro l.
@@ -2122,7 +2143,7 @@ Proof.
         in &i.
       leibniz
         (List.Law.folding.map.case.recurrence &plus &zero
-          (\fun (p1 : &K1 \Product &A) . List.fold.map &plus &zero (\fun (p2 : &K2 \Product &A) . &times (&f (&h (\pi_1 p1) (\pi_1 p2))) (&times (\pi_2 p1) (\pi_2 p2))) (Map.Avl.convert.into.list &m2)) &p &l')
+          (\fun (p1 : &K1 \Product &A) . List.fold.map &plus &zero (\fun (p2 : &K2 \Product &A) . &times (&f (&h (\pi_1 p1) (\pi_1 p2))) (&times (\pi_2 p1) (\pi_2 p2))) (&m2 \into \List[&K2 \Product &A])) &p &l')
         in |- *.
       let proof facto := Identity.transitivity &i (Associative.associativity (op := &plus) _ _ _).
       ipso facto.
@@ -2136,10 +2157,10 @@ Proof.
                 (\fun (p2 : &K2 \Product &A) .
                   &times (&f (&h (\pi_1 p1) (\pi_1 p2)))
                     (&times (\pi_2 p1) (\pi_2 p2)))
-                (Map.Avl.convert.into.list &m2))
-            (Map.Avl.convert.into.list &m1)).
+                (&m2 \into \List[&K2 \Product &A]))
+            (&m1 \into \List[&K1 \Product &A])).
   {
-    let proof facto := &general (Map.Avl.convert.into.list &m1) \empty.
+    let proof facto := &general (&m1 \into \List[&K1 \Product &A]) \empty.
     ipso facto.
   }
   leibniz &whole in |- *.
@@ -2151,8 +2172,8 @@ Proof.
             (\fun (p2 : &K2 \Product &A) .
               &times (&f (&h (\pi_1 p1) (\pi_1 p2)))
                 (&times (\pi_2 p1) (\pi_2 p2)))
-            (Map.Avl.convert.into.list &m2))
-        (Map.Avl.convert.into.list &m1)))
+            (&m2 \into \List[&K2 \Product &A]))
+        (&m1 \into \List[&K1 \Product &A])))
     with | z _ end.
   ipso &z.
 Qed.
@@ -2355,7 +2376,7 @@ Theorem specification
 Proof.
   intros K E R O A K' E' R' O' plus zero times one S h m u.
   lemma point
-    : \forall (p : &K \Product &A), (p \in Map.Avl.convert.into.list &m)%list ->
+    : \forall (p : &K \Product &A), (p \in (&m \into \List[&K \Product &A]))%list ->
         Support.iverson &zero (\pi_2 p) ((&h (\pi_1 p)) == &u)
         = &times (Support.iverson &zero &one ((&h (\pi_1 p)) == &u))
             (\pi_2 p).
@@ -2374,7 +2395,7 @@ Proof.
       = List.fold.map &plus &zero
           (\fun (p : &K \Product &A) .
             Support.iverson &zero (\pi_2 p) ((&h (\pi_1 p)) == &u))
-          (Map.Avl.convert.into.list &m).
+          (&m \into \List[&K \Product &A]).
   {
     unfold push.forward in |- *.
     leibniz
@@ -2388,7 +2409,7 @@ Proof.
           (\fun (p : &K \Product &A) .
             Support.iverson &zero (\pi_2 p)
               ((&h (\pi_1 p)) == &u))
-          (Map.Avl.convert.into.list &m)))
+          (&m \into \List[&K \Product &A])))
       with | z _ end.
     ipso &z.
   }
@@ -2402,7 +2423,7 @@ Proof.
             &times
               (Support.iverson &zero &one ((&h (\pi_1 p)) == &u))
               (\pi_2 p))
-          (Map.Avl.convert.into.list &m) &point)
+          (&m \into \List[&K \Product &A]) &point)
         (Identity.symmetry
           (sum.scaling (plus := &plus) &times
             (\fun (k : &K) . Support.iverson &zero &one ((&h k) == &u)) &m)).
@@ -2456,7 +2477,7 @@ Proof.
         (\fun (p : &K \Product &A) .
           &times (Support.iverson &zero &one ((&h2 (&h1 (\pi_1 p))) == &w))
             (\pi_2 p))
-        (Map.Avl.convert.into.list &m)))
+        (&m \into \List[&K \Product &A])))
     with | z _ end.
   let proof facto
     := Identity.transitivity &z
@@ -2630,7 +2651,7 @@ Proof.
     ipso facto.
   }
   lemma point
-    : \forall (p : &K \Product &A), (p \in Map.Avl.convert.into.list &m)%list ->
+    : \forall (p : &K \Product &A), (p \in (&m \into \List[&K \Product &A]))%list ->
         &times
           (Support.iverson &zero
             (Support.iverson &zero &one ((&h (&g &u)) == &u))
@@ -2675,7 +2696,7 @@ Proof.
           (\fun (p : &K \Product &A) .
             Support.iverson &zero (\pi_2 p)
               ((\pi_1 p) == (&g &u)))
-          (Map.Avl.convert.into.list &m))) in |- *.
+          (&m \into \List[&K \Product &A]))) in |- *.
     let proof facto
       := List.Law.folding.map.extensionality &plus &zero
           (\fun (p : &K \Product &A) .
@@ -2688,7 +2709,7 @@ Proof.
             &times (Support.iverson &zero &one ((&h (&g &u)) == &u))
               (Support.iverson &zero (\pi_2 p)
                 ((\pi_1 p) == (&g &u))))
-          (Map.Avl.convert.into.list &m) &point.
+          (&m \into \List[&K \Product &A]) &point.
     ipso facto.
   }
   leibniz
@@ -2741,7 +2762,7 @@ Proof.
                   (\fun (p2 : &K2 \Product &A) .
                     Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2))
                       ((&h (\pi_1 p1) (\pi_1 p2)) == &u))
-                  (Map.Avl.convert.into.list &m2))
+                  (&m2 \into \List[&K2 \Product &A]))
               l).
   {
     intro l.
@@ -2760,7 +2781,7 @@ Proof.
         in &i.
       leibniz
         (List.Law.folding.map.case.recurrence &plus &zero
-          (\fun (p1 : &K1 \Product &A) . List.fold.map &plus &zero (\fun (p2 : &K2 \Product &A) . Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2)) ((&h (\pi_1 p1) (\pi_1 p2)) == &u)) (Map.Avl.convert.into.list &m2)) &p &l')
+          (\fun (p1 : &K1 \Product &A) . List.fold.map &plus &zero (\fun (p2 : &K2 \Product &A) . Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2)) ((&h (\pi_1 p1) (\pi_1 p2)) == &u)) (&m2 \into \List[&K2 \Product &A])) &p &l')
         in |- *.
       let proof facto := Identity.transitivity &i (Associative.associativity (op := &plus) _ _ _).
       ipso facto.
@@ -2773,10 +2794,10 @@ Proof.
               (\fun (p2 : &K2 \Product &A) .
                 Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2))
                   ((&h (\pi_1 p1) (\pi_1 p2)) == &u))
-              (Map.Avl.convert.into.list &m2))
-          (Map.Avl.convert.into.list &m1).
+              (&m2 \into \List[&K2 \Product &A]))
+          (&m1 \into \List[&K1 \Product &A]).
   {
-    let proof g := &general (Map.Avl.convert.into.list &m1) \empty.
+    let proof g := &general (&m1 \into \List[&K1 \Product &A]) \empty.
     leibniz (empty.annotation &zero &u) in &g.
     match
       (Monoid.identity (op := &plus)
@@ -2786,8 +2807,8 @@ Proof.
               (\fun (p2 : &K2 \Product &A) .
                 Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2))
                   ((&h (\pi_1 p1) (\pi_1 p2)) == &u))
-              (Map.Avl.convert.into.list &m2))
-          (Map.Avl.convert.into.list &m1)))
+              (&m2 \into \List[&K2 \Product &A]))
+          (&m1 \into \List[&K1 \Product &A])))
       with | z _ end.
     ipso (Identity.transitivity &g &z).
   }
@@ -2819,7 +2840,7 @@ Proof.
             (\fun (p1 : &K1 \Product &A) .
               &times (Support.iverson &zero &one ((&h (\pi_1 p1) k2) == &u))
                 (\pi_2 p1))
-            (Map.Avl.convert.into.list &m1).
+            (&m1 \into \List[&K1 \Product &A]).
   {
     intro k2.
     let proof facto
@@ -2832,7 +2853,7 @@ Proof.
     ipso facto.
   }
   lemma point
-    : \forall (p2 : &K2 \Product &A), (p2 \in Map.Avl.convert.into.list &m2)%list ->
+    : \forall (p2 : &K2 \Product &A), (p2 \in (&m2 \into \List[&K2 \Product &A]))%list ->
         &times
           (annotation &zero &u
             (push.forward &plus &zero (\fun (k1 : &K1) . &h k1 (\pi_1 p2)) &m1))
@@ -2841,7 +2862,7 @@ Proof.
             (\fun (p1 : &K1 \Product &A) .
               Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2))
                 ((&h (\pi_1 p1) (\pi_1 p2)) == &u))
-            (Map.Avl.convert.into.list &m1).
+            (&m1 \into \List[&K1 \Product &A]).
   {
     intros p2 _.
     leibniz (&inner (\pi_1 p2)) in |- *.
@@ -2851,9 +2872,9 @@ Proof.
               (Support.iverson &zero &one
                 ((&h (\pi_1 p1) (\pi_1 p2)) == &u))
               (\pi_2 p1))
-          (Map.Avl.convert.into.list &m1))) in |- *.
+          (&m1 \into \List[&K1 \Product &A]))) in |- *.
     lemma each
-      : \forall (p1 : &K1 \Product &A), (p1 \in Map.Avl.convert.into.list &m1)%list ->
+      : \forall (p1 : &K1 \Product &A), (p1 \in (&m1 \into \List[&K1 \Product &A]))%list ->
           &times
             (&times
               (Support.iverson &zero &one
@@ -2881,7 +2902,7 @@ Proof.
           (\fun (p1 : &K1 \Product &A) .
             Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2))
               ((&h (\pi_1 p1) (\pi_1 p2)) == &u))
-          (Map.Avl.convert.into.list &m1) &each.
+          (&m1 \into \List[&K1 \Product &A]) &each.
     ipso facto.
   }
   leibniz &lhs in |- *.
@@ -2897,7 +2918,7 @@ Proof.
           (\fun (p1 : &K1 \Product &A) (p2 : &K2 \Product &A) .
             Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2))
               ((&h (\pi_1 p1) (\pi_1 p2)) == &u))
-          (Map.Avl.convert.into.list &m1) (Map.Avl.convert.into.list &m2))
+          (&m1 \into \List[&K1 \Product &A]) (&m2 \into \List[&K2 \Product &A]))
         (Identity.symmetry
           (List.Law.folding.map.extensionality &plus &zero
             (\fun (p2 : &K2 \Product &A) .
@@ -2910,8 +2931,8 @@ Proof.
                 (\fun (p1 : &K1 \Product &A) .
                   Support.iverson &zero (&times (\pi_2 p1) (\pi_2 p2))
                     ((&h (\pi_1 p1) (\pi_1 p2)) == &u))
-                (Map.Avl.convert.into.list &m1))
-            (Map.Avl.convert.into.list &m2) &point)).
+                (&m1 \into \List[&K1 \Product &A]))
+            (&m2 \into \List[&K2 \Product &A]) &point)).
   ipso facto.
 Qed.
 
@@ -2936,7 +2957,7 @@ Proof.
     -> (convolution.specification (one := &one) &h &m1' &m2' &u)
     in |- *.
   lemma same
-    : \forall (p : &K2 \Product &A), (p \in Map.Avl.convert.into.list &m2')%list ->
+    : \forall (p : &K2 \Product &A), (p \in (&m2' \into \List[&K2 \Product &A]))%list ->
         &times
           (annotation &zero &u
             (push.forward &plus &zero (\fun (k1 : &K1) . &h k1 (\pi_1 p)) &m1))
@@ -2988,7 +3009,7 @@ Proof.
                   (annotation &zero &u
                     (push.forward &plus &zero (\fun (k1 : &K1) . &h k1 (\pi_1 p)) &m1'))
                   (\pi_2 p))
-              (Map.Avl.convert.into.list &m2') &same)
+              (&m2' \into \List[&K2 \Product &A]) &same)
             (Identity.symmetry
               (sum.scaling (plus := &plus) &times
                 (\fun (k2 : &K2) .
@@ -3012,14 +3033,14 @@ Theorem membership
       (m : Map.Avl K A) (k : K) (v : A),
       ((k \product v)
         \in List.filter (\fun (p : K \Product A) . Support.test zero (\pi_2 p))
-          (Map.Avl.convert.into.list m))%list
+          (m \into \List[K \Product A]))%list
       \Biconditional annotation zero k m = v \Conjunction Support.test zero v = true.
 Proof.
   intros K E R O A D zero m k v.
   let proof f
     := List.Law.filtering.specification
         (\fun (p : &K \Product &A) . Support.test &zero (\pi_2 p))
-        (&k \product &v) (Map.Avl.convert.into.list &m).
+        (&k \product &v) (&m \into \List[&K \Product &A]).
   let proof r := Map.Avl.Law.conversion.retrieval &k &v &m.
   divide et impera.
   - intro c.
@@ -3047,7 +3068,7 @@ Proof.
         := &a.
       leibniz &z in &g.
       lemma both
-        : ((&k \product &v) \in Map.Avl.convert.into.list &m)%list
+        : ((&k \product &v) \in (&m \into \List[&K \Product &A]))%list
           \Conjunction (\fun (p : &K \Product &A) . Support.test &zero (\pi_2 p))
                         (&k \product &v)
                         = true.
@@ -3073,7 +3094,7 @@ Proof.
         (\fun (p : &K \Product &A) (q : &K \Product &A) .
           ((\pi_1 p) \precedes (\pi_1 q)))
         (\fun (p : &K \Product &A) . Support.test &zero (\pi_2 p))
-        (Map.Avl.convert.into.list &m) (Map.Avl.Law.conversion.order &m).
+        (&m \into \List[&K \Product &A]) (Map.Avl.Law.conversion.order &m).
   let proof c
     := modus aequans (normalization.membership &zero &m &k (annotation &zero &k &m)),
         ((Identity.reflexivity (annotation &zero &k &m)) \conj &t).
@@ -3081,7 +3102,7 @@ Proof.
     := Map.Avl.Law.insertion.iteration.presence
         &k (annotation &zero &k &m) \empty
         (List.filter (\fun (p : &K \Product &A) . Support.test &zero (\pi_2 p))
-          (Map.Avl.convert.into.list &m))
+          (&m \into \List[&K \Product &A]))
         &s &c.
   ipso facto.
 Qed.
@@ -3099,7 +3120,7 @@ Proof.
     : \forall (v : &A),
         \neg ((&k \product v)
           \in List.filter (\fun (p : &K \Product &A) . Support.test &zero (\pi_2 p))
-            (Map.Avl.convert.into.list &m))%list.
+            (&m \into \List[&K \Product &A]))%list.
   {
     intro v.
     intro c.
@@ -3114,7 +3135,7 @@ Proof.
     := Identity.transitivity
         (Map.Avl.Law.insertion.iteration.absence &k \empty
           (List.filter (\fun (p : &K \Product &A) . Support.test &zero (\pi_2 p))
-            (Map.Avl.convert.into.list &m))
+            (&m \into \List[&K \Product &A]))
           &none)
         (Map.Avl.Law.empty.search &A &k).
   ipso facto.
@@ -3171,9 +3192,9 @@ Proof.
   lemma same
     : \forall (p : &K \Product &A),
         (p \in List.filter (\fun (q : &K \Product &A) . Support.test &zero (\pi_2 q))
-          (Map.Avl.convert.into.list &m1))%list
+          (&m1 \into \List[&K \Product &A]))%list
         \Biconditional (p \in List.filter (\fun (q : &K \Product &A) . Support.test &zero (\pi_2 q))
-              (Map.Avl.convert.into.list &m2))%list.
+              (&m2 \into \List[&K \Product &A]))%list.
   {
     intro p.
     match &p with | introduction k v end.
@@ -3197,21 +3218,21 @@ Proof.
         (\fun (p : &K \Product &A) (q : &K \Product &A) (r : &K \Product &A) .
           Ordered.Law.order.strict.transitivity (\pi_1 p) (\pi_1 q) (\pi_1 r))
         (List.filter (\fun (q : &K \Product &A) . Support.test &zero (\pi_2 q))
-          (Map.Avl.convert.into.list &m1))
+          (&m1 \into \List[&K \Product &A]))
         (List.filter (\fun (q : &K \Product &A) . Support.test &zero (\pi_2 q))
-          (Map.Avl.convert.into.list &m2))
+          (&m2 \into \List[&K \Product &A]))
         (List.Law.sortedness.filtering
           (\fun (p : &K \Product &A) (q : &K \Product &A) .
             ((\pi_1 p) \precedes (\pi_1 q)))
           (\fun (q : &K \Product &A) . Support.test &zero (\pi_2 q))
-          (Map.Avl.convert.into.list &m1) (Map.Avl.Law.conversion.order &m1))
+          (&m1 \into \List[&K \Product &A]) (Map.Avl.Law.conversion.order &m1))
         (List.Law.sortedness.filtering
           (\fun (p : &K \Product &A) (q : &K \Product &A) .
             ((\pi_1 p) \precedes (\pi_1 q)))
           (\fun (q : &K \Product &A) . Support.test &zero (\pi_2 q))
-          (Map.Avl.convert.into.list &m2) (Map.Avl.Law.conversion.order &m2))
+          (&m2 \into \List[&K \Product &A]) (Map.Avl.Law.conversion.order &m2))
         &same.
-  ipso (congru (Map.Avl.convert.from.list), &lists).
+  ipso (congru (\into Map.Avl &K &A), &lists).
 Qed.
 
 (* Map.Avl.Annotated.Law.normalization.idempotence *)

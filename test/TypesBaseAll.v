@@ -8,9 +8,11 @@
 From Principia Require Import Algebra.Commutative.
 From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.All.
+From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Implies.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Nand.
 From Principia Require Import Types.Typeclass.Nimplies.
 From Principia Require Import Types.Typeclass.Nor.
@@ -150,8 +152,8 @@ Example types_base_all_delivers_kleene3_strong_de_morgan
       (\not (v1 \and v2))%k3_strong = (\not v1 \or \not v2)%k3_strong
   := Kleene3.Strong.Law.not.De.Morgan.and.
 
-Example types_base_all_delivers_kleene3_convert_from_bool
-  : Kleene3.convert.from.bool true = Kleene3.true
+Example types_base_all_delivers_bool_into_kleene3
+  : true \into Kleene3 = Kleene3.true
   := Identity.reflexivity Kleene3.true.
 
 Example types_base_all_delivers_kleene3_strong_implication_unknown
@@ -159,7 +161,7 @@ Example types_base_all_delivers_kleene3_strong_implication_unknown
   := Identity.reflexivity Kleene3.unknown.
 
 Example types_base_all_delivers_kleene3_conversion_exclusion
-  : forall (b : Bool), ~ (Kleene3.convert.from.bool b = Kleene3.unknown)
+  : forall (b : Bool), ~ (b \into Kleene3 = Kleene3.unknown)
   := Kleene3.Law.conversion.exclusion.
 
 Example types_base_all_delivers_kleene3_compare
@@ -260,24 +262,24 @@ Example types_base_all_delivers_kleene3_not_unknown_specification
   := Kleene3.Law.not.unknown.specification.
 
 Example types_base_all_delivers_kleene3_conversion_truth_specification
-  : forall (b : Bool), Kleene3.convert.from.bool b = Kleene3.true <-> b = true
+  : forall (b : Bool), b \into Kleene3 = Kleene3.true <-> b = true
   := Kleene3.Law.conversion.truth.specification.
 
 Example types_base_all_delivers_kleene3_conversion_falsity_specification
-  : forall (b : Bool), Kleene3.convert.from.bool b = Kleene3.false <-> b = false
+  : forall (b : Bool), b \into Kleene3 = Kleene3.false <-> b = false
   := Kleene3.Law.conversion.falsity.specification.
 
 Example types_base_all_delivers_kleene3_conversion_retraction
-  : forall (b : Bool), Kleene3.convert.into.bool (Kleene3.convert.from.bool b) = Option.Some b
+  : forall (b : Bool), (b \into Kleene3) \into Option \Bool = Option.Some b
   := Kleene3.Law.conversion.retraction.
 
 Example types_base_all_delivers_kleene3_conversion_inversion
   : forall (v : Kleene3) (b : Bool),
-      Kleene3.convert.into.bool v = Option.Some b <-> v = Kleene3.convert.from.bool b
+      v \into Option \Bool = Option.Some b <-> v = b \into Kleene3
   := Kleene3.Law.conversion.inversion.
 
 Example types_base_all_delivers_kleene3_conversion_unknown_specification
-  : forall (v : Kleene3), Kleene3.convert.into.bool v = Option.None <-> v = Kleene3.unknown
+  : forall (v : Kleene3), v \into Option \Bool = Option.None <-> v = Kleene3.unknown
   := Kleene3.Law.conversion.unknown.specification.
 
 Example types_base_all_delivers_kleene3_test_truth_specification
@@ -298,11 +300,11 @@ Example types_base_all_delivers_kleene3_test_absorption
   := Kleene3.Law.testing.absorption.
 
 Example types_base_all_delivers_kleene3_test_truth_conversion
-  : forall (b : Bool), Kleene3.test.true (Kleene3.convert.from.bool b) = b
+  : forall (b : Bool), Kleene3.test.true (b \into Kleene3) = b
   := Kleene3.Law.testing.truth.conversion.
 
 Example types_base_all_delivers_kleene3_test_falsity_conversion
-  : forall (b : Bool), Kleene3.test.not.false (Kleene3.convert.from.bool b) = b
+  : forall (b : Bool), Kleene3.test.not.false (b \into Kleene3) = b
   := Kleene3.Law.testing.falsity.conversion.
 
 Example types_base_all_delivers_kleene3_strong_test_truth_and
@@ -339,8 +341,8 @@ Example types_base_all_delivers_kleene3_test_falsity_not
       Kleene3.test.not.false (\not v)%k3 = \not (Kleene3.test.true v)
   := Kleene3.Law.testing.falsity.not.
 
-Example types_base_all_computes_kleene3_convert_into_bool_unknown
-  : Kleene3.convert.into.bool Kleene3.unknown = Option.None
+Example types_base_all_computes_kleene3_into_option_bool_unknown
+  : Kleene3.unknown \into Option \Bool = Option.None
   := Identity.reflexivity _.
 
 Example types_base_all_computes_kleene3_test_true_unknown

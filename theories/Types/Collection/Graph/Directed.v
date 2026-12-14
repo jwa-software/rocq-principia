@@ -22,6 +22,7 @@ From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -171,7 +172,7 @@ Definition edges
     \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   (vertices g)
     \bind (\fun (u : K) .
-      (Product.introduction u) \map (Menge.Ordered.convert.into.list (successors u g))).
+      (Product.introduction u) \map ((successors u g) \into \List[K])).
 
 Module count. (* Graph.Directed.count *)
 
@@ -207,26 +208,18 @@ Instance Graph_Directed_sized
   \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
     ({| Sized.cardinality := @count.vertices K E R O |}).
 
-Module convert. (* Graph.Directed.convert *)
-
-Module from. (* Graph.Directed.convert.from *)
-
 (* The edges of [l] inserted from the left, with their ends as vertices. *)
-(* Graph.Directed.convert.from.list *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> \List[K \Product K] -> Directed K]
- *)
-Definition list
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      (l : \List[K \Product K]) .
-  List.fold.left
-    (\fun (g : Directed K) (p : K \Product K) .
-      insert.edge (\pi_1 p) (\pi_2 p) g)
-    \empty l.
-
-End from. (* Graph.Directed.convert.from *)
-
-End convert. (* Graph.Directed.convert *)
+#[export]
+Instance List_into_graph_directed
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
+      \List[K \Product K] \Into Directed K :=
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
+    ({| Into.into :=
+        \fun (l : \List[K \Product K]) .
+          List.fold.left
+            (\fun (g : Directed K) (p : K \Product K) .
+              insert.edge (\pi_1 p) (\pi_2 p) g)
+            \empty l |}).
 
 Module test. (* Graph.Directed.test *)
 
@@ -707,7 +700,7 @@ Proof.
   - let proof same := modus aequans (Setoid.Decidable.reflection &x &v), &e.
     leibniz &same in |- *.
     leibniz (Map.Ordered.Law.removal.absence &v &m) in |- *.
-    unfold (_ \map _), Option_functor, Option.map, Option.unwrap.or in |- *.
+    unfold (_ \map _), Option.Option_functor, Option.map, Option.unwrap.or in |- *.
     leibniz (Menge.Ordered.Law.empty.membership &y) in |- *.
     divide et impera.
     + quod est absurdum.
@@ -718,14 +711,14 @@ Proof.
   - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &v), &n.
     leibniz (Map.Ordered.Law.removal.independence &x &v &m &different) in |- *.
     match (Map.Ordered.find &x &m) with | | s end.
-    + unfold (_ \map _), Option_functor, Option.map, Option.unwrap.or in |- *.
+    + unfold (_ \map _), Option.Option_functor, Option.map, Option.unwrap.or in |- *.
       leibniz (Menge.Ordered.Law.empty.membership &y) in |- *.
       divide et impera.
       * quod est absurdum.
       * intro h.
         match &h with | f _ end.
         ex &f quodlibet.
-    + unfold (_ \map _), Option_functor, Option.map, Option.unwrap.or in |- *.
+    + unfold (_ \map _), Option.Option_functor, Option.map, Option.unwrap.or in |- *.
       let proof r := Menge.Ordered.Law.removal.membership &v &y &s.
       divide et impera.
       * intro h.
@@ -965,7 +958,7 @@ Proof.
   let proof b
     := List.Law.binding.membership (vertices &g)
         (\fun (w : &K) .
-          (Product.introduction w) \map (Menge.Ordered.convert.into.list (successors w &g)))
+          (Product.introduction w) \map ((successors w &g) \into \List[&K]))
         (&u \product &v).
   divide et impera.
   - intro h.
@@ -986,7 +979,7 @@ Proof.
       := modus aequans (Menge.Ordered.Law.conversion.membership &v (successors &u &g)), &h.
     let proof mapped
       := List.Law.mapping.preservation.membership (Product.introduction &u) &v
-          (Menge.Ordered.convert.into.list (successors &u &g)) &inside.
+          ((successors &u &g) \into \List[&K]) &inside.
     ipso (modus aequans &b, (Exists.introduction &u (&listed \conj &mapped))).
   - intro h.
     modus aequans &b, &h |- w.
@@ -994,10 +987,10 @@ Proof.
     match &c with | _ m end.
     modus aequans
       (List.Law.mapping.membership.specification (Product.introduction &w') (&u \product &v)
-        (Menge.Ordered.convert.into.list (successors &w' &g))), &m |- z.
+        ((successors &w' &g) \into \List[&K])), &m |- z.
     match &z with | z' d end.
     match &d with | inside e end.
-    match (Product.Law.introduction.injectivity &e) with | uw vz end.
+    match (Product.Law.injectivity &e) with | uw vz end.
     leibniz
       -> &uw,
       -> &vz
@@ -1079,7 +1072,7 @@ Module list. (* Graph.Directed.Law.conversion.list *)
 Theorem adjacency
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (l : \List[K \Product K]) (x : K) (y : K),
-      test.edge x y (convert.from.list l) = true
+      test.edge x y (l \into Directed K) = true
       \Biconditional (x \product y) \in l.
 Proof.
   intros K E R O l x y.
@@ -1130,14 +1123,13 @@ Proof.
         match &h with | front | old end.
         * match &front with | e | later end.
           --
-            match (Product.Law.introduction.injectivity &e) with | xa yc end.
+            match (Product.Law.injectivity &e) with | xa yc end.
             ipso
               (modus aequans &step,
                 (_ \disj (modus aequans &added, ((&xa \conj &yc) \disj _)))).
           -- ipso (modus aequans &step, (&later \disj _)).
         * ipso (modus aequans &step, (_ \disj (modus aequans &added, (_ \disj &old)))).
   }
-  unfold convert.from.list in |- *.
   let proof f := &folded &l \empty.
   leibniz (empty.adjacency &x &y) in &f.
   divide et impera.
@@ -1154,7 +1146,7 @@ Qed.
 Theorem validity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (l : \List[K \Product K]),
-      Valid (convert.from.list l).
+      Valid (l \into Directed K).
 Proof.
   intros K E R O l.
   lemma folded
@@ -1175,7 +1167,6 @@ Proof.
         (&IH (insert.edge (\pi_1 &p) (\pi_2 &p) &g0)
           (insertion.edge.validity (\pi_1 &p) (\pi_2 &p) &g0 &valid)).
   }
-  unfold convert.from.list in |- *.
   ipso (&folded &l \empty (empty.validity)).
 Qed.
 
@@ -1472,6 +1463,9 @@ End Directed. (* Graph.Directed *)
 Abbreviation Directed := Directed.T.
 
 End Graph. (* Graph *)
+
+#[export]
+Existing Instance Graph.Directed.List_into_graph_directed.
 
 #[export]
 Existing Instance Graph.Directed.Graph_Directed_sized.

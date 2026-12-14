@@ -27,6 +27,7 @@ From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
 From Principia Require Import Types.Typeclass.Monad.
@@ -97,7 +98,7 @@ Definition count
   | Multiset.Ordered.introduction m =>
       match Map.Ordered.find a m with
       | None   => Nat0.Fast.Zero
-      | Some n => (n : \Nat0.Fast)
+      | Some n => (n \into \Nat0.Fast)
       end
   end.
 
@@ -161,8 +162,8 @@ Definition size
   match x with
   | Multiset.Ordered.introduction m =>
       List.fold.map (\add) Nat0.Fast.Zero
-        (\fun (p : A \Product Multiplicity) . (\pi_2 p : \Nat0.Fast))
-        (Map.Ordered.convert.into.list m)
+        (\fun (p : A \Product Multiplicity) . ((\pi_2 p) \into \Nat0.Fast))
+        (m \into \List[A \Product Multiplicity])
   end.
 
 #[export]
@@ -311,46 +312,37 @@ Definition filter
       Multiset.Ordered.introduction (Map.Ordered.filter (\fun (a : A) (_ : Multiplicity) . p a) m)
   end.
 
-Module convert. (* Multiset.Ordered.convert *)
-
-Module into. (* Multiset.Ordered.convert.into *)
-
 (* Each element as many times as it occurs, the elements in their order. *)
-(* Multiset.Ordered.convert.into.list *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> Multiset.Ordered A -> \List[A]]
- *)
-Definition list
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A) .
-  match x with
-  | Multiset.Ordered.introduction m =>
-      (Map.Ordered.convert.into.list m)
-        \bind (\fun (p : A \Product Multiplicity) . List.replicate (\pi_2 p : \Nat0.Fast) (\pi_1 p))
-  end.
-
-End into. (* Multiset.Ordered.convert.into *)
-
-Module from. (* Multiset.Ordered.convert.from *)
+#[export]
+Instance Multiset_Ordered_into_list
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      T A \Into \List[A] :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Into.into :=
+        \fun (x : T A) .
+          match x with
+          | Multiset.Ordered.introduction m =>
+              (m \into \List[A \Product Multiplicity])
+                \bind (\fun (p : A \Product Multiplicity) .
+                        List.replicate ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p))
+          end |}).
 
 (* Each element of [l] inserted in turn. *)
-(* Multiset.Ordered.convert.from.list *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> \List[A] -> Multiset.Ordered A]
- *)
-Definition list
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A]) .
-  List.fold.left (\fun (x : T A) (a : A) . insert a x) \empty l.
-
-End from. (* Multiset.Ordered.convert.from *)
-
-End convert. (* Multiset.Ordered.convert *)
+#[export]
+Instance List_into_multiset_ordered
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      \List[A] \Into T A :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Into.into :=
+        \fun (l : \List[A]) .
+          List.fold.left (\fun (x : T A) (a : A) . insert a x) \empty l |}).
 
 (* The multiset of the elements written, each as often as it is written: [{ 1, 1, 2 }] holds
  * [1] twice.
  *)
 #[global]
 Notation "{ x , .. , y }" :=
-  (Multiset.Ordered.convert.from.list (List.Cons x .. (List.Cons y List.Nil) ..))
+  ((List.Cons x .. (List.Cons y List.Nil) ..) \into T _)
   : principia_multiset_ordered_scope.
 
 (* A multiset walks as the list of its elements, each as many times as it occurs. *)
@@ -360,7 +352,7 @@ Instance Multiset_Ordered_iterable
       {O : Ordered R}, Iterable (T A) A :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Iterable.State := \List[A]
-      ; Iterable.seed := \fun (x : T A) . convert.into.list x
+      ; Iterable.seed := \fun (x : T A) . x \into \List[A]
       ; Iterable.iterator :=
           {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
@@ -437,15 +429,16 @@ Qed.
 #[local]
 Lemma increment_addition
   : \forall (n : \Nat.Fast),
-      Nat0.Fast.Positive (\increment n)
-      = Nat0.Fast.Positive n \add Nat0.Fast.Positive Nat.Fast.Unity.
+      ((\increment n) \into \Nat0.Fast) = (n \into \Nat0.Fast) \add 1%nat0_fast.
 Proof.
   intro n.
   mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
   ipso
     (trans
-      (Nat0.Law.incrementation.specification (Nat0.Positive (Nat.Fast.convert.into.nat &n))),
-      (Nat0.Law.addition.commutativity Nat.One (Nat0.Positive (Nat.Fast.convert.into.nat &n)))).
+      (Nat0.Fast.Law.conversion.incrementation (&n \into \Nat0.Fast)),
+      (trans
+        (Nat0.Law.incrementation.specification (&n \into \Nat0.Fast \into \Nat0)),
+        (Nat0.Law.addition.commutativity 1%n0 (&n \into \Nat0.Fast \into \Nat0)))).
 Qed.
 
 (* A count less one is zero where its decrement has nothing. *)
@@ -453,10 +446,10 @@ Qed.
 #[local]
 Lemma saturating_decrement
   : \forall (n : \Nat.Fast),
-      Nat0.Fast.sub.saturating (Nat0.Fast.Positive n) (Nat0.Fast.Positive Nat.Fast.Unity)
+      Nat0.Fast.sub.saturating (n \into \Nat0.Fast) 1%nat0_fast
       = match \decrement n with
         | None    => Nat0.Fast.Zero
-        | Some n' => Nat0.Fast.Positive n'
+        | Some n' => (n' \into \Nat0.Fast)
         end.
 Proof.
   intro n.
@@ -478,7 +471,7 @@ Qed.
 #[local]
 Lemma surplus
   : \forall (c : \Nat.Fast) (b : \Nat.Fast) (d : \Nat.Fast),
-      Nat0.Fast.sub.saturating (Nat0.Fast.Positive c) (Nat0.Fast.Positive b) = Nat0.Fast.Positive d
+      Nat0.Fast.sub.saturating (c \into \Nat0.Fast) (b \into \Nat0.Fast) = (d \into \Nat0.Fast)
       -> Nat.Fast.sub.saturating c b = d.
 Proof.
   intros c b d e.
@@ -547,11 +540,11 @@ Lemma expansion
         l ->
       match Map.Ordered.list.find u l with
       | None   => Nat0.Fast.Zero
-      | Some n => Nat0.Fast.Positive n
+      | Some n => (n \into \Nat0.Fast)
       end
       = List.fold.map (\add) Nat0.Fast.Zero
           (\fun (q : A \Product Multiplicity) .
-            Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive (\pi_2 q)) ((\pi_1 q) == u))
+            Support.iverson Nat0.Fast.Zero ((\pi_2 q) \into \Nat0.Fast) ((\pi_1 q) == u))
           l.
 Proof.
   intros A E R O u l.
@@ -566,7 +559,7 @@ Proof.
     leibniz
       (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero
         (\fun (p : &A \Product Multiplicity) .
-          Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive (\pi_2 p)) ((\pi_1 p) == &u))
+          Support.iverson Nat0.Fast.Zero ((\pi_2 p) \into \Nat0.Fast) ((\pi_1 p) == &u))
         &q &l')
       in |- *.
     apply \beta-reduction to |- *.
@@ -601,7 +594,7 @@ Proof.
       }
       leibniz &qu in |- *.
       leibniz (symm &r) in |- *.
-      match (Nat0.Fast.Law.addition.identity (Nat0.Fast.Positive (\pi_2 &q))) : Conjunction with
+      match (Nat0.Fast.Law.addition.identity ((\pi_2 &q) \into \Nat0.Fast)) : Conjunction with
       | introduction _ z
       end.
       ipso (symm &z).
@@ -623,7 +616,7 @@ Proof.
         (Nat0.Fast.Law.addition.identity
           (List.fold.map (\add) Nat0.Fast.Zero
             (\fun (q : &A \Product Multiplicity) .
-              Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive (\pi_2 q)) ((\pi_1 q) == &u))
+              Support.iverson Nat0.Fast.Zero ((\pi_2 q) \into \Nat0.Fast) ((\pi_1 q) == &u))
             &l')) : Conjunction with
       | introduction z _
       end.
@@ -637,12 +630,12 @@ Lemma merging
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (l1 : \List[A \Product Multiplicity]) (l2 : \List[A \Product Multiplicity]),
       List.fold.map (\add) Nat0.Fast.Zero
-        (\fun (q : A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q))
+        (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast))
         (Map.Ordered.list.merge (\add) l1 l2)
       = (List.fold.map (\add) Nat0.Fast.Zero
-          (\fun (q : A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q)) l1)
+          (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) l1)
         \add (List.fold.map (\add) Nat0.Fast.Zero
-          (\fun (q : A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q)) l2).
+          (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) l2).
 Proof.
   intros A E R O l1.
   match &l1 with | Nil | Cons p (l1' by IH1) end by List.induction.
@@ -650,7 +643,7 @@ Proof.
     match
       (Nat0.Fast.Law.addition.identity
         (List.fold.map (\add) Nat0.Fast.Zero
-          (\fun (q : &A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q)) &l2))
+          (\fun (q : &A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) &l2))
       : Conjunction with
     | introduction z _
     end.
@@ -660,38 +653,38 @@ Proof.
     + match
         (Nat0.Fast.Law.addition.identity
           (List.fold.map (\add) Nat0.Fast.Zero
-            (\fun (q : &A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q)) (&p :: &l1')))
+            (\fun (q : &A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) (&p :: &l1')))
         : Conjunction with
       | introduction _ z
       end.
       ipso (symm &z).
     + leibniz (Map.Ordered.Law.list.merging.case.recurrence (\add) &p &q &l1' &l2') in |- *.
       match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end.
-      * leibniz (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : &A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q)) &p &l1') in |- *.
+      * leibniz (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : &A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) &p &l1') in |- *.
         ipso
           (trans (List.Law.folding.map.case.recurrence _ _ _ _ _),
           (trans
-            (congru ((\add) (Nat0.Fast.Positive (\pi_2 &p))), (&IH1 (&q :: &l2'))),
+            (congru ((\add) ((\pi_2 &p) \into \Nat0.Fast)), (&IH1 (&q :: &l2'))),
             (symm (Nat0.Fast.Law.addition.associativity _ _ _)))).
       * leibniz
-          -> (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : &A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q)) &p &l1'),
-          -> (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : &A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q)) &q &l2')
+          -> (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : &A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) &p &l1'),
+          -> (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : &A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) &q &l2')
           in |- *.
         ipso
           (trans (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero
-                  (\fun (q : &A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q))
+                  (\fun (q : &A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast))
                   ((\pi_1 &p) \product ((\pi_2 &p) \add (\pi_2 &q)))
                   (Map.Ordered.list.merge (\add) &l1' &l2')),
           (trans
             (congru
-              ((\add) (Nat0.Fast.Positive (\pi_2 &p) \add Nat0.Fast.Positive (\pi_2 &q))),
+              ((\add) (((\pi_2 &p) \into \Nat0.Fast) \add ((\pi_2 &q) \into \Nat0.Fast))),
               (&IH1 &l2')),
             (interchange _ _ _ _))).
-      * leibniz (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : &A \Product Multiplicity) . Nat0.Fast.Positive (\pi_2 q)) &q &l2') in |- *.
+      * leibniz (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : &A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) &q &l2') in |- *.
         ipso
           (trans (List.Law.folding.map.case.recurrence _ _ _ _ _),
           (trans
-            (congru ((\add) (Nat0.Fast.Positive (\pi_2 &q))), &IH2),
+            (congru ((\add) ((\pi_2 &q) \into \Nat0.Fast)), &IH2),
             (left_commutativity _ _ _))).
 Qed.
 
@@ -777,7 +770,7 @@ Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (u : A),
       count u (singleton a)
-      = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (a == u).
+      = Support.iverson Nat0.Fast.Zero 1%nat0_fast (a == u).
 Proof.
   intros A E R O a u.
   unfold count, singleton in |- *.
@@ -806,7 +799,7 @@ Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (x : T A) (u : A),
       count u (insert a x)
-      = count u x \add Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (a == u).
+      = count u x \add Support.iverson Nat0.Fast.Zero 1%nat0_fast (a == u).
 Proof.
   intros A E R O a x u.
   match &x : T with | introduction m end.
@@ -843,7 +836,7 @@ Theorem specification
       (a : A) (x : T A) (u : A),
       count u (remove a x)
       = Nat0.Fast.sub.saturating (count u x)
-          (Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (a == u)).
+          (Support.iverson Nat0.Fast.Zero 1%nat0_fast (a == u)).
 Proof.
   intros A E R O a x u.
   match &x : T with | introduction m end.
@@ -913,11 +906,11 @@ Proof.
   match (Map.Ordered.find &u &m1) with | None | Some a end;
     match (Map.Ordered.find &u &m2) with | None | Some b end; try? [quod idem est].
   lemma facto
-    : Nat0.Fast.Positive (\min &a &b) = \min (Nat0.Fast.Positive &a) (Nat0.Fast.Positive &b).
+    : ((\min &a &b) \into \Nat0.Fast) = \min (&a \into \Nat0.Fast) (&b \into \Nat0.Fast).
   {
     unfold (\min) in |- *.
     let proof e
-      : ((Nat0.Fast.Positive &b) \precedes (Nat0.Fast.Positive &a)) = (&b \precedes &a)
+      : ((&b \into \Nat0.Fast) \precedes (&a \into \Nat0.Fast)) = (&b \precedes &a)
       := Identity.reflexivity _.
     leibniz &e in |- *.
     match (&b \precedes &a) with | true | false end; quod idem est.
@@ -975,11 +968,11 @@ Proof.
   match (Map.Ordered.find &u &m1) with | None | Some a end;
     match (Map.Ordered.find &u &m2) with | None | Some b end; try? [quod idem est].
   lemma facto
-    : Nat0.Fast.Positive (\max &a &b) = \max (Nat0.Fast.Positive &a) (Nat0.Fast.Positive &b).
+    : ((\max &a &b) \into \Nat0.Fast) = \max (&a \into \Nat0.Fast) (&b \into \Nat0.Fast).
   {
     unfold (\max) in |- *.
     let proof e
-      : ((Nat0.Fast.Positive &a) \precedes (Nat0.Fast.Positive &b)) = (&a \precedes &b)
+      : ((&a \into \Nat0.Fast) \precedes (&b \into \Nat0.Fast)) = (&a \precedes &b)
       := Identity.reflexivity _.
     leibniz &e in |- *.
     match (&a \precedes &b) with | true | false end; quod idem est.
@@ -1083,12 +1076,12 @@ Proof.
   simpl.
   match (Map.Ordered.find &u &m1) with | None | Some c end;
     match (Map.Ordered.find &u &m2) with | None | Some b end; try? [quod idem est].
-  match (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &c) (Nat0.Fast.Positive &b)) : Nat0.Fast with
+  match (Nat0.Fast.sub.saturating (&c \into \Nat0.Fast) (&b \into \Nat0.Fast)) : Nat0.Fast with
   | Zero
   | Positive d
   end |- e.
   - quod idem est.
-  - ipso (congru Nat0.Fast.Positive, (surplus &c &b &d &e)).
+  - ipso (congru (\into \Nat0.Fast), (surplus &c &b &d &e)).
 Qed.
 
 End difference. (* Multiset.Ordered.Law.difference *)
@@ -1182,7 +1175,7 @@ Proof.
   intro a.
   leibniz (empty.counting &a) in |- *.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
-  ipso (Nat0.Law.order.bottom (Nat0.Fast.convert.into.nat0 (count &a &x))).
+  ipso (Nat0.Law.order.bottom (count &a &x \into \Nat0)).
 Qed.
 
 End inclusion. (* Multiset.Ordered.Law.inclusion *)
@@ -1230,7 +1223,7 @@ Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (u : A),
       count u (distinct x)
-      = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (test.member u x).
+      = Support.iverson Nat0.Fast.Zero 1%nat0_fast (test.member u x).
 Proof.
   intros A E R O x u.
   match &x : T with | introduction m end.
@@ -1271,7 +1264,8 @@ Proof.
   match &x : T with | introduction m1 end.
   match &y : T with | introduction m2 end.
   let proof s
-    := merging (Map.Ordered.convert.into.list &m1) (Map.Ordered.convert.into.list &m2).
+    := merging
+        (&m1 \into \List[&A \Product Multiplicity]) (&m2 \into \List[&A \Product Multiplicity]).
   leibniz (symm (Map.Ordered.Law.union.conversion (\add) &m1 &m2)) in &s.
   ipso &s.
 Qed.
@@ -1303,11 +1297,11 @@ Proof.
     in |- *.
   unfold (\cardinality _), Multiset_Ordered_sized in |- *.
   let proof o
-    : size (singleton &a) = Nat0.Fast.Positive Nat.Fast.Unity
+    : size (singleton &a) = 1%nat0_fast
     := Identity.reflexivity _.
   leibniz &o in |- *.
   mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
-  ipso (symm (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 (size &x)))).
+  ipso (symm (Nat0.Law.incrementation.specification (size &x \into \Nat0))).
 Qed.
 
 End size. (* Multiset.Ordered.Law.size *)
@@ -1346,8 +1340,8 @@ Proof.
       := List.Law.counting.additivity.over.concatenation _ (&a :: []) &l'.
     let proof s
       : List.count (\fun (b : &A) . (b == &u)) (&a :: [])
-        = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (&a == &u)
-      := List.Law.counting.replication _ (Nat0.Fast.Positive Nat.Fast.Unity) &a.
+        = Support.iverson Nat0.Fast.Zero 1%nat0_fast (&a == &u)
+      := List.Law.counting.replication _ 1%nat0_fast &a.
     leibniz
       -> &f,
       -> (&IH (insert &a &x)),
@@ -1358,7 +1352,7 @@ Proof.
     ipso
       (Nat0.Fast.Law.addition.associativity
         (count &u &x)
-        (Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive Nat.Fast.Unity) (&a == &u))
+        (Support.iverson Nat0.Fast.Zero 1%nat0_fast (&a == &u))
         (List.count (\fun (b : &A) . (b == &u)) &l')).
 Qed.
 
@@ -1368,30 +1362,48 @@ End accumulator. (* Multiset.Ordered.Law.conversion.from.accumulator *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (l : \List[A]) (u : A),
-      count u (convert.from.list l) = List.count (\fun (b : A) . (b == u)) l.
+      count u (l \into T A) = List.count (\fun (b : A) . (b == u)) l.
 Proof.
   intros A E R O l u.
-  unfold convert.from.list in |- *.
-  leibniz
-    -> (conversion.from.accumulator.generality &u &l \empty),
-    -> (empty.counting &u)
-    in |- *.
   match
     (Nat0.Fast.Law.addition.identity (List.count (\fun (b : &A) . (b == &u)) &l)) : Conjunction with
   | introduction z _
   end.
-  ipso &z.
+  euclid count &u (&l \into T &A)
+    = (count &u \empty) \add (List.count (\fun (b : &A) . (b == &u)) &l)
+        per conversion.from.accumulator.generality &u &l \empty
+    = Nat0.Fast.Zero \add (List.count (\fun (b : &A) . (b == &u)) &l)
+        per empty.counting &u
+    = List.count (\fun (b : &A) . (b == &u)) &l
+        per &z.
 Qed.
 
 End from. (* Multiset.Ordered.Law.conversion.from *)
 
 Module into. (* Multiset.Ordered.Law.conversion.into *)
 
+Module list. (* Multiset.Ordered.Law.conversion.into.list *)
+
+(* Multiset.Ordered.Law.conversion.into.list.computation *)
+Theorem computation
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (m : Map.Ordered A Multiplicity),
+      (Multiset.Ordered.introduction m) \into \List[A]
+      = (m \into \List[A \Product Multiplicity])
+        \bind (\fun (p : A \Product Multiplicity) .
+                List.replicate ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p)).
+Proof.
+  intros A E R O m.
+  quod idem est.
+Qed.
+
+End list. (* Multiset.Ordered.Law.conversion.into.list *)
+
 (* Multiset.Ordered.Law.conversion.into.specification *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (u : A),
-      List.count (\fun (b : A) . (b == u)) (convert.into.list x) = count u x.
+      List.count (\fun (b : A) . (b == u)) (x \into \List[A]) = count u x.
 Proof.
   intros A E R O x u.
   match &x : T with | introduction m end.
@@ -1400,12 +1412,10 @@ Proof.
   apply \iota-reduction to |- *.
   leibniz (Map.Ordered.Law.conversion.search &u &m) in |- *.
   leibniz
-    (expansion &u (Map.Ordered.convert.into.list &m) (Map.Ordered.Law.conversion.order &m))
+    (expansion &u (&m \into \List[&A \Product Multiplicity]) (Map.Ordered.Law.conversion.order &m))
     in |- *.
-  apply \delta-reduction convert.into.list to |- *.
-  apply \beta-reduction to |- *.
-  apply \iota-reduction to |- *.
-  let ps := Map.Ordered.convert.into.list &m in |- *.
+  leibniz (list.computation &m) in |- *.
+  let ps := &m \into \List[&A \Product Multiplicity] in |- *.
   let proof ps := &ps.
   extro &ps.
   intro ps.
@@ -1414,28 +1424,28 @@ Proof.
   - let proof b
       : (&q :: &ps')
           \bind (\fun (p : &A \Product Multiplicity) .
-                  List.replicate (Nat0.Fast.Positive (\pi_2 p)) (\pi_1 p))
-        = List.replicate (Nat0.Fast.Positive (\pi_2 &q)) (\pi_1 &q)
+                  List.replicate ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p))
+        = List.replicate ((\pi_2 &q) \into \Nat0.Fast) (\pi_1 &q)
           ++ (&ps'
               \bind (\fun (p : &A \Product Multiplicity) .
-                      List.replicate (Nat0.Fast.Positive (\pi_2 p)) (\pi_1 p)))
+                      List.replicate ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p)))
       := List.Law.binding.case.recurrence &q &ps'
-          (\fun (p : &A \Product Multiplicity) . List.replicate (Nat0.Fast.Positive (\pi_2 p)) (\pi_1 p)).
+          (\fun (p : &A \Product Multiplicity) . List.replicate ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p)).
     leibniz &b in |- *.
     leibniz
       (List.Law.counting.additivity.over.concatenation
         (\fun (b : &A) . (b == &u))
-        (List.replicate (Nat0.Fast.Positive (\pi_2 &q)) (\pi_1 &q))
+        (List.replicate ((\pi_2 &q) \into \Nat0.Fast) (\pi_1 &q))
         (&ps'
           \bind (\fun (p : &A \Product Multiplicity) .
-                  List.replicate (Nat0.Fast.Positive (\pi_2 p)) (\pi_1 p))))
+                  List.replicate ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p))))
       in |- *.
     leibniz &IH in |- *.
     let proof r
       : List.count (\fun (b : &A) . (b == &u))
-          (List.replicate (Nat0.Fast.Positive (\pi_2 &q)) (\pi_1 &q))
-        = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive (\pi_2 &q)) ((\pi_1 &q) == &u)
-      := List.Law.counting.replication _ (Nat0.Fast.Positive (\pi_2 &q)) (\pi_1 &q).
+          (List.replicate ((\pi_2 &q) \into \Nat0.Fast) (\pi_1 &q))
+        = Support.iverson Nat0.Fast.Zero ((\pi_2 &q) \into \Nat0.Fast) ((\pi_1 &q) == &u)
+      := List.Law.counting.replication _ ((\pi_2 &q) \into \Nat0.Fast) (\pi_1 &q).
     leibniz &r in |- *.
     ipso (List.Law.folding.map.case.recurrence _ _ _ _ _).
 Qed.
@@ -1449,10 +1459,10 @@ Module iteration. (* Multiset.Ordered.Law.iteration *)
 (* Multiset.Ordered.Law.iteration.specification *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A),
-      List.convert.from.iterator (Iterable.seed x) = convert.into.list x.
+      List.collect (Iterable.seed x) = x \into \List[A].
 Proof.
   intros A E R O x.
-  ipso (List.Law.conversion.iterator.identity (convert.into.list &x)).
+  ipso (List.Law.collection.identity (&x \into \List[&A])).
 Qed.
 
 End iteration. (* Multiset.Ordered.Law.iteration *)
@@ -1529,6 +1539,12 @@ Abbreviation Ordered := Ordered.T.
 End Multiset. (* Multiset *)
 
 Export (notations) Multiset.Ordered.
+
+#[export]
+Existing Instance Multiset.Ordered.Multiset_Ordered_into_list.
+
+#[export]
+Existing Instance Multiset.Ordered.List_into_multiset_ordered.
 
 #[export]
 Existing Instance Multiset.Ordered.Multiset_Ordered_iterable.

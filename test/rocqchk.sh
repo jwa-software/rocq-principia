@@ -75,21 +75,45 @@ done | sort -rn | awk -v runs="$runs" -v work="$work" '
 # rocqchk writes its summary where it writes its warnings, so both streams
 # are kept; what stands before the summary is shown only on a failure.
 for run in "$work"/run*; do
-  (
-    # shellcheck disable=SC2046,SC2086
-    if rocqchk -silent -o $paths $(cat "$run") > "$run.out" 2>&1; then
-      echo 0 > "$run.status"
-    else
-      echo 1 > "$run.status"
-    fi
-  ) &
+  # shellcheck disable=SC2046,SC2086
+  rocqchk -silent -o $paths $(cat "$run") > "$run.out" 2>&1 &
+  echo $! > "$run.pid"
 done
-wait
+
+# A sound run of the whole library stays under half a gigabyte of virtual
+# memory. A proof of a parameterized module whose step makes the kernel
+# compute with a closed number of a width's size (2^32 written in unary)
+# climbs past any bound within seconds; such a run is stopped at 4 GB and
+# named, rather than left to fill the machine.
+limit=4194304
+while :; do
+  alive=0
+  for run in "$work"/run*; do
+    case "$run" in *.out | *.status | *.pid | *.over) continue ;; esac
+    size=$(ps -o vsz= -p "$(cat "$run.pid")" 2> /dev/null | tr -d ' ')
+    if [ -z "$size" ]; then continue; fi
+    alive=1
+    if [ "$size" -gt "$limit" ]; then
+      kill "$(cat "$run.pid")" 2> /dev/null || true
+      {
+        echo "rocqchk.sh: the check of these modules passed 4 GB and was stopped:"
+        tr ' ' '\n' < "$run" | grep -v -e '^-norec$' -e '^$'
+        echo "A proof there makes the kernel compute with a number of a width's size."
+      } > "$run.over"
+    fi
+  done
+  if [ "$alive" = 0 ]; then break; fi
+  sleep 1
+done
 
 failed=0
 for run in "$work"/run*; do
-  case "$run" in *.out | *.status) continue ;; esac
-  if [ "$(cat "$run.status")" != 0 ]; then
+  case "$run" in *.out | *.status | *.pid | *.over) continue ;; esac
+  if wait "$(cat "$run.pid")"; then status=0; else status=1; fi
+  if [ -f "$run.over" ]; then
+    cat "$run.over" >&2
+    failed=1
+  elif [ "$status" != 0 ]; then
     cat "$run.out" >&2
     failed=1
   fi
@@ -98,7 +122,7 @@ if [ "$failed" != 0 ]; then exit 1; fi
 
 # Every run loads the same modules, so one summary that differs is shown.
 for run in "$work"/run*; do
-  case "$run" in *.out | *.status) continue ;; esac
+  case "$run" in *.out | *.status | *.pid | *.over) continue ;; esac
   found=$(sed -n '/^\* /,$p' "$run.out" | sed '/^ *$/d')
   if [ "$found" != "$(cat "$expected")" ]; then
     {

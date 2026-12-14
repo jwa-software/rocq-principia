@@ -32,8 +32,6 @@ Abbreviation concat := List.Heterogeneous.concat.
 #[export]
 Abbreviation split := List.Heterogeneous.split.
 
-Module convert := List.Heterogeneous.convert. (* Tuple.convert *)
-
 (* Tuple.first *)
 (* [\forall {A : \Universe} {types : \List[\Universe]}, Tuple (A :: types) -> A] *)
 Definition first := \fun {A : \Universe} {types : \List[\Universe]} (x : Tuple (A :: types)%list) .

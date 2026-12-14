@@ -28,6 +28,7 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Div.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Modulo.
 From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Negate.
@@ -69,31 +70,27 @@ Definition highest := Word.W16.bit.highest.
 
 End bit. (* I16.Width.bit *)
 
-Module convert. (* I16.Width.convert *)
+Module represent. (* I16.Width.represent *)
 
-Module into. (* I16.Width.convert.into *)
+Module nat0. (* I16.Width.represent.nat0 *)
 
-Module nat0. (* I16.Width.convert.into.nat0 *)
+(* I16.Width.represent.nat0.fast *)
+Definition fast := Word.W16.represent.nat0.fast.
 
-(* I16.Width.convert.into.nat0.fast *)
-Definition fast := Word.W16.convert.into.nat0.fast.
+End nat0. (* I16.Width.represent.nat0 *)
 
-End nat0. (* I16.Width.convert.into.nat0 *)
+End represent. (* I16.Width.represent *)
 
-End into. (* I16.Width.convert.into *)
+Module interpret. (* I16.Width.interpret *)
 
-Module from. (* I16.Width.convert.from *)
+Module nat0. (* I16.Width.interpret.nat0 *)
 
-Module nat0. (* I16.Width.convert.from.nat0 *)
+(* I16.Width.interpret.nat0.fast *)
+Definition fast := Word.W16.interpret.nat0.fast.
 
-(* I16.Width.convert.from.nat0.fast *)
-Definition fast := Word.W16.convert.from.nat0.fast.
+End nat0. (* I16.Width.interpret.nat0 *)
 
-End nat0. (* I16.Width.convert.from.nat0 *)
-
-End from. (* I16.Width.convert.from *)
-
-End convert. (* I16.Width.convert *)
+End interpret. (* I16.Width.interpret *)
 
 Module shift. (* I16.Width.shift *)
 
@@ -109,9 +106,9 @@ Module Law. (* I16.Width.Law *)
 Module half. (* I16.Width.Law.half *)
 
 (* I16.Width.Law.half.exceedance *)
-Theorem exceedance : (1 < Nat0.Fast.Positive half)%nat0_fast.
+Theorem exceedance : (1 < (half \into \Nat0.Fast))%nat0_fast.
 Proof.
-  let proof strict := Ordered.reflection 1%nat0_fast (Nat0.Fast.Positive half).
+  let proof strict := Ordered.reflection 1%nat0_fast (half \into \Nat0.Fast).
   ipso (modus aequans &strict, (refl true)).
 Qed.
 
@@ -137,72 +134,76 @@ Qed.
 
 End beyond. (* I16.Width.Law.beyond *)
 
-Module conversion. (* I16.Width.Law.conversion *)
+Module representation. (* I16.Width.Law.representation *)
 
-(* I16.Width.Law.conversion.boundedness *)
+(* I16.Width.Law.representation.boundedness *)
 Theorem boundedness
-  : \forall (x : Bits), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+  : \forall (x : Bits), (represent.nat0.fast x < (modulus \into \Nat0.Fast))%nat0_fast.
 Proof.
-  ipso Word.W16.Law.conversion.nat0.fast.boundedness.
+  ipso Word.W16.Law.representation.nat0.fast.boundedness.
 Qed.
 
-(* I16.Width.Law.conversion.reduction *)
+(* I16.Width.Law.representation.reduction *)
 Theorem reduction
   : \forall (n : \Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
+      represent.nat0.fast (interpret.nat0.fast n) = (n \modulo modulus).
 Proof.
-  ipso Word.W16.Law.conversion.nat0.fast.reduction.
+  ipso Word.W16.Law.representation.nat0.fast.reduction.
 Qed.
 
-(* I16.Width.Law.conversion.section *)
-Theorem section
-  : \forall (x : Bits), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
-Proof.
-  ipso Word.W16.Law.conversion.nat0.fast.section.
-Qed.
+Module highest. (* I16.Width.Law.representation.highest *)
 
-Module highest. (* I16.Width.Law.conversion.highest *)
-
-(* I16.Width.Law.conversion.highest.clear *)
+(* I16.Width.Law.representation.highest.clear *)
 Theorem clear
   : \forall (x : Bits),
       bit.highest x = Bit.Zero ->
-      (convert.into.nat0.fast x < Nat0.Fast.Positive half)%nat0_fast.
+      (represent.nat0.fast x < (half \into \Nat0.Fast))%nat0_fast.
 Proof.
-  ipso Word.W16.Law.conversion.nat0.fast.highest.clear.
+  ipso Word.W16.Law.representation.nat0.fast.highest.clear.
 Qed.
 
-(* I16.Width.Law.conversion.highest.set *)
+(* I16.Width.Law.representation.highest.set *)
 Theorem set
   : \forall (x : Bits),
       bit.highest x = Bit.One ->
-      (Nat0.Fast.Positive half <= convert.into.nat0.fast x)%nat0_fast.
+      ((half \into \Nat0.Fast) <= represent.nat0.fast x)%nat0_fast.
 Proof.
-  ipso Word.W16.Law.conversion.nat0.fast.highest.set.
+  ipso Word.W16.Law.representation.nat0.fast.highest.set.
 Qed.
 
-End highest. (* I16.Width.Law.conversion.highest *)
+End highest. (* I16.Width.Law.representation.highest *)
 
-Module shifting. (* I16.Width.Law.conversion.shifting *)
+Module shifting. (* I16.Width.Law.representation.shifting *)
 
-Module right. (* I16.Width.Law.conversion.shifting.right *)
+Module right. (* I16.Width.Law.representation.shifting.right *)
 
-(* I16.Width.Law.conversion.shifting.right.halving *)
+(* I16.Width.Law.representation.shifting.right.halving *)
 Theorem halving
   : \forall (x : Bits),
-      (convert.into.nat0.fast (shift.right x 1)
-        = Nat0.Fast.halve (convert.into.nat0.fast x)
-          \add Bit.convert.into.nat0.fast (bit.highest x) \mul Nat0.Fast.Positive half)%nat0_fast.
+      (represent.nat0.fast (shift.right x 1)
+        = Nat0.Fast.halve (represent.nat0.fast x)
+          \add ((bit.highest x) \into \Nat0.Fast) \mul (half \into \Nat0.Fast))%nat0_fast.
 Proof.
   intro x.
-  ipso (Word.W16.Law.conversion.nat0.fast.halving.signed &x).
+  ipso (Word.W16.Law.representation.nat0.fast.halving.signed &x).
 Qed.
 
-End right. (* I16.Width.Law.conversion.shifting.right *)
+End right. (* I16.Width.Law.representation.shifting.right *)
 
-End shifting. (* I16.Width.Law.conversion.shifting *)
+End shifting. (* I16.Width.Law.representation.shifting *)
 
-End conversion. (* I16.Width.Law.conversion *)
+End representation. (* I16.Width.Law.representation *)
+
+Module interpretation. (* I16.Width.Law.interpretation *)
+
+(* I16.Width.Law.interpretation.section *)
+Theorem section
+  : \forall (x : Bits), interpret.nat0.fast (represent.nat0.fast x) = x.
+Proof.
+  ipso Word.W16.Law.interpretation.nat0.fast.section.
+Qed.
+
+End interpretation. (* I16.Width.Law.interpretation *)
 
 End Law. (* I16.Width.Law *)
 
@@ -280,24 +281,18 @@ Export (notations) I16.
  * in decimal.
  *)
 #[global]
-Number Notation I16 I16.convert.from.numeral I16.convert.into.numeral
+Number Notation I16 I16.interpret.numeral I16.represent.numeral
   : principia_i16_scope.
 
 #[global]
 Bind Scope principia_i16_scope with I16.
 
-(* An [I16] stands wherever a [Bin.Signed] is expected, read as its value in
- * two's complement; the conversion is printed where it happened.
- *)
-#[global]
-Coercion I16.convert.into.bin.signed : I16 >-> Bin.Signed.
-#[export]
-Add Printing Coercion I16.convert.into.bin.signed.
-
 #[export]
 Existing Instance I16.T_add.
 #[export]
 Existing Instance I16.T_div.
+#[export]
+Existing Instance I16.T_into_bin_signed.
 #[export]
 Existing Instance I16.T_modulo.
 #[export]

@@ -25,7 +25,7 @@ A definition proved correct in Rocq can be run outside it. Rocq's extraction tur
 ## What the output looks like
 
 - **Each type keeps its module.** `Menge.Ordered.insert` is `Principia.Menge.Ordered.insert`.
-- **Some names take a prefix.** The extractor escapes a name that OCaml reserves, or that would clash, with `coq_` or `Coq_`: `Bool.and` is `Principia.Bool.coq_and`, and a type `T` is `coq_T`. A lowercase module takes `Coq_` too, since an OCaml module is capitalized: `U8.convert.into.nat0.fast` is `Principia.U8.Coq_convert.Coq_into.Coq_nat0.fast`. Modules of one name are told apart by a numbered prefix: the `Map` that holds `Map.Avl` is `Principia.Map`, the one that holds `Map.Ordered` `Principia.Coq_Map`, and the one that holds `Map.Avl.Annotated` `Principia.Coq0_Map`.
+- **Some names take a prefix.** The extractor escapes a name that OCaml reserves, or that would clash, with `coq_` or `Coq_`: `Bool.and` is `Principia.Bool.coq_and`, and a type `T` is `coq_T`. A lowercase module takes `Coq_` too, since an OCaml module is capitalized: `Date.represent.unix.day` is `Principia.Date.Coq_represent.Coq_unix.day`. Modules of one name are told apart by a numbered prefix: the `Map` that holds `Map.Avl` is `Principia.Map`, the one that holds `Map.Ordered` `Principia.Coq_Map`, and the one that holds `Map.Avl.Annotated` `Principia.Coq0_Map`.
 - **Proofs disappear.** `Menge.Ordered` holds a tree and a proof that the tree is canonical; in OCaml it is the tree alone, and `Menge.Ordered.insert` takes the element type's `Comparable` and `Ordered` instances, the element and the set, the relation `R` gone.
 - **A descent becomes plain recursion.** A function defined by well-founded recursion extracts to a `let rec`, the proof of accessibility gone.
 - **A walk does not deepen the stack.** The functions on lists walk them from the head, carrying what they have built so far, and the walks through trees, lambda terms and JSON values hand what is left to do to the next call as a function, its continuation. Each recursive call is then the last thing its caller does, which OCaml runs without a new frame, so a long list or a deep nesting is walked without `Stack_overflow`. Plain recursion stays in a few places, such as the balanced trees `Tree.Avl` and `Map.Avl`, whose depth is the logarithm of their size, and the arithmetic of the unary numbers, written for proofs.
@@ -68,4 +68,4 @@ A definition proved correct in Rocq can be run outside it. Rocq's extraction tur
 
 ---
 
-*Last revision: 2026-12-13*
+*Last revision: 2026-12-14*

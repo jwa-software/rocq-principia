@@ -14,6 +14,7 @@ From Principia Require Import Types.Number.Nat.Fast.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Pow.
@@ -213,7 +214,7 @@ Module fast. (* Power.Law.nat.fast *)
 (* Power.Law.nat.fast.conversion *)
 Theorem conversion
   : \forall {A : \Universe} {op : A -> A -> A} {Sg : Semi.Group op} (x : A) (k : \Nat.Fast),
-      nat.fast op k x = nat op (Nat.Fast.convert.into.nat k) x.
+      nat.fast op k x = nat op (k \into \Nat) x.
 Proof.
   intros A op Sg x k.
   match k with | | k' by IH | k' by IH end by Nat.Fast.induction.
@@ -221,12 +222,12 @@ Proof.
   - simpl.
     unfold square in |- *.
     leibniz &IH in |- *.
-    ipso (nat.exponent.addition &x (Nat.Fast.convert.into.nat &k') (Nat.Fast.convert.into.nat &k')).
+    ipso (nat.exponent.addition &x (&k' \into \Nat) (&k' \into \Nat)).
   - simpl.
     unfold square in |- *.
     leibniz &IH in |- *.
     leibniz
-      (nat.exponent.addition &x (Nat.Fast.convert.into.nat &k') (Nat.Fast.convert.into.nat &k'))
+      (nat.exponent.addition &x (&k' \into \Nat) (&k' \into \Nat))
       in |- *.
     quod idem est.
 Qed.
@@ -368,7 +369,7 @@ Qed.
 Theorem replication
   : \forall {A : \Universe} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A) (a : \Nat0),
       nat0 op e a x
-      = List.fold.right op e (List.replicate (Nat0.Fast.convert.from.nat0 a) x).
+      = List.fold.right op e (List.replicate (a \into \Nat0.Fast) x).
 Proof.
   intros A op e M x a.
   match a with | | p end.
@@ -378,15 +379,15 @@ Proof.
       quod idem est.
     }
     lemma count
-      : Nat0.Fast.convert.from.nat0 (Nat0.Positive &p)
-        = Nat0.Fast.Positive (Nat.Fast.convert.from.nat &p).
+      : (Nat0.Positive &p) \into \Nat0.Fast
+        = (&p \into \Nat.Fast \into \Nat0.Fast).
     {
       quod idem est.
     }
     leibniz
       -> &power,
       -> &count,
-      -> (List.Law.replication.specification (Nat.Fast.convert.from.nat &p) &x),
+      -> (List.Law.replication.specification (&p \into \Nat.Fast) &x),
       -> (Nat.Fast.Law.conversion.retraction &p)
       in |- *.
     ipso (nat.replication &x &p).
@@ -416,7 +417,7 @@ Module fast. (* Power.Law.nat0.fast *)
 Theorem conversion
   : \forall {A : \Universe} {op : A -> A -> A} {e : A} {Sg : Semi.Group op} (x : A)
       (k : \Nat0.Fast),
-      nat0.fast op e k x = nat0 op e (Nat0.Fast.convert.into.nat0 k) x.
+      nat0.fast op e k x = nat0 op e (k \into \Nat0) x.
 Proof.
   intros A op e Sg x k.
   match k with | | p end; simpl.

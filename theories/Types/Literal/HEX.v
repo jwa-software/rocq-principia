@@ -132,6 +132,15 @@ Fixpoint equal_to (d1 : Unsigned) (d2 : Unsigned) : \Bool :=
   | _,                   _                   => false
   end.
 
+(* [d] without the zeros at its front. *)
+(* Literal.HEX.Unsigned.significant *)
+(* [Unsigned -> Unsigned] *)
+Fixpoint significant (d : Unsigned) : Unsigned :=
+  match d with
+  | Unsigned.Zero d' => significant d'
+  | _                => d
+  end.
+
 Module hash. (* Literal.HEX.Unsigned.hash *)
 
 (* [d] read into a hasher: each digit, from the first, as a [1] and its four
