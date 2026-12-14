@@ -358,13 +358,20 @@ Ltac2 domain (into : constr) : constr option :=
   | _ => None
   end.
 
-(* The value a conversion of <sel> is put to in <t>, when <t> is one. *)
-Ltac2 converted (sel : selection) (t : constr) : constr option :=
+(* The conversion of <sel> that <t> puts to a value, with that value. *)
+Ltac2 converted (sel : selection) (t : constr) : (constr * constr) option :=
   List.fold_left
     (fun found c =>
       match found with
       | Some x => Some x
-      | None => match c with (into, _) => applied into t end
+      | None =>
+          match c with
+          | (into, _) =>
+              match applied into t with
+              | Some x => Some (into, x)
+              | None => None
+              end
+          end
       end)
     None sel.
 
@@ -373,64 +380,56 @@ Ltac2 unfolding (c : constant) : Std.red_flags :=
   { Std.rStrength := Std.Norm; Std.rBeta := true; Std.rMatch := true; Std.rFix := true;
     Std.rCofix := true; Std.rZeta := true; Std.rDelta := false; Std.rConst := [Std.ConstRef c] }.
 
-(* The definitions at the heads of <args> that are no types, such as the
- * instance [I] of [@Into.into A B I x].
- *)
-Ltac2 instances (args : constr list) : Std.reference list :=
-  somes
-    (List.map
-       (fun a =>
-         let h := match Constr.Unsafe.kind a with Constr.Unsafe.App g _ => g | _ => a end in
-         match Constr.Unsafe.kind (Constr.type a) with
-         | Constr.Unsafe.Sort _ => None
-         | _ =>
-             match Constr.Unsafe.kind h with
-             | Constr.Unsafe.Constant c _ => Some (Std.ConstRef c)
-             | _ => None
-             end
-         end)
-       args).
+(* The reduction that computes a function put to a constructor, opening no definition. *)
+Ltac2 computing : Std.red_flags :=
+  { Std.rStrength := Std.Norm; Std.rBeta := true; Std.rMatch := true; Std.rFix := true;
+    Std.rCofix := true; Std.rZeta := true; Std.rDelta := false; Std.rConst := [] }.
 
-(* <t>, a conversion put to <argument>, unfolded head after head for as long as
- * the head is a definition put to <argument> last: [@Into.into A B I x] becomes
- * the function the instance [I] holds, put to [x], then what it computes. A
- * head that [cbn] keeps folded, being [simpl never] or a projection, is opened
- * with the instances among its arguments.
+(* The function a conversion that a class gives holds: for [@Into.into A B I], the field of
+ * the instance [I]; [None] for a conversion that is a definition.
  *)
-Ltac2 rec unfolded (argument : constr) (t : constr) : constr :=
-  match Constr.Unsafe.kind t with
-  | Constr.Unsafe.App f args =>
-      let n := Array.length args in
-      if Constr.equal (Array.get args (Int.sub n 1)) argument
-      then
-        match Constr.Unsafe.kind f with
-        | Constr.Unsafe.Constant c _ =>
-            let computed := Std.eval_cbn (unfolding c) t in
-            let t' :=
-              if Constr.equal computed t
-              then
-                Std.eval_lazy
-                  { Std.rStrength := Std.Norm; Std.rBeta := true; Std.rMatch := true;
-                    Std.rFix := true; Std.rCofix := true; Std.rZeta := true;
-                    Std.rDelta := false;
-                    Std.rConst :=
-                      (Std.ConstRef c
-                       :: instances (List.firstn (Int.sub n 1) (Array.to_list args))) }
-                  t
-              else computed in
-            if Constr.equal t' t then t else unfolded argument t'
-        | _ => t
-        end
-      else t
-  | _ => t
+Ltac2 held (into : constr) : constr option :=
+  match Constr.Unsafe.kind into with
+  | Constr.Unsafe.App _ front =>
+      match Constr.Unsafe.kind (Std.eval_hnf (Array.get front (Int.sub (Array.length front) 1)))
+      with
+      | Constr.Unsafe.App c fields =>
+          match Constr.Unsafe.kind c with
+          | Constr.Unsafe.Constructor _ _ =>
+              Some (Array.get fields (Int.sub (Array.length fields) 1))
+          | _ => None
+          end
+      | _ => None
+      end
+  | _ => None
   end.
 
-(* <t> when it is a conversion put to a constructor, with the term the
- * conversion computes it to.
+(* <t> with the function <f> written back as the conversion <into> wherever it stands, as
+ * [cbn] writes a recursive call back as the name of its function.
+ *)
+Ltac2 rec refold (f : constr) (into : constr) (t : constr) : constr :=
+  match Constr.Unsafe.kind t with
+  | Constr.Unsafe.App g args =>
+      let args' := Array.map (refold f into) args in
+      if Constr.equal g f
+      then
+        match Constr.Unsafe.kind into with
+        | Constr.Unsafe.App h front =>
+            Constr.Unsafe.make (Constr.Unsafe.App h (Array.append front args'))
+        | _ => Constr.Unsafe.make (Constr.Unsafe.App into args')
+        end
+      else Constr.Unsafe.make (Constr.Unsafe.App (refold f into g) args')
+  | _ => if Constr.equal t f then into else Constr.Unsafe.map (refold f into) t
+  end.
+
+(* <t> when it is a conversion put to a constructor, with the term the conversion computes it
+ * to: a conversion that is a definition is unfolded once; the function a class's conversion
+ * holds is put to the constructor, every other conversion left folded, and a recursive call
+ * written back as the conversion.
  *)
 Ltac2 computed (sel : selection) (t : constr) : (constr * constr) option :=
   match converted sel t with
-  | Some argument =>
+  | Some (into, argument) =>
       let head :=
         match Constr.Unsafe.kind argument with
         | Constr.Unsafe.App g _ => g
@@ -438,7 +437,18 @@ Ltac2 computed (sel : selection) (t : constr) : (constr * constr) option :=
         end in
       match Constr.Unsafe.kind head with
       | Constr.Unsafe.Constructor _ _ =>
-          let value := unfolded argument t in
+          let value :=
+            match held into with
+            | Some f =>
+                refold f into
+                  (Std.eval_cbn computing
+                     (Constr.Unsafe.make (Constr.Unsafe.App f (Array.make 1 argument))))
+            | None =>
+                match Constr.Unsafe.kind into with
+                | Constr.Unsafe.Constant c _ => Std.eval_cbn (unfolding c) t
+                | _ => t
+                end
+            end in
           if Constr.equal value t then None else Some (t, value)
       | _ => None
       end
