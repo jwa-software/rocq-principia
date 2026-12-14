@@ -165,8 +165,8 @@ Example types_all_delivers_result_classification_error_specification
 
 Example types_all_delivers_result_conversion_option_retraction
   : forall (E : Type) (A : Type) (e : E) (o : Option A),
-      (Result.convert.from.option e o) \into Option A = o
-  := @Result.Law.conversion.option.retraction.
+      (Result.interpret.option e o) \into Option A = o
+  := @Result.Law.interpretation.option.retraction.
 
 Example types_all_delivers_result_conversion_option_specification
   : forall (E : Type) (A : Type) (r : Result E A) (a : A),
@@ -236,8 +236,8 @@ Example types_all_computes_result_into_option
   : (@Error Nat0 Bool Nat0.Zero) \into Option Bool = None
   := Identity.reflexivity _.
 
-Example types_all_computes_result_convert_from_option
-  : Result.convert.from.option Nat0.Zero (@None Bool) = @Error Nat0 Bool Nat0.Zero
+Example types_all_computes_result_interpret_option
+  : Result.interpret.option Nat0.Zero (@None Bool) = @Error Nat0 Bool Nat0.Zero
   := Identity.reflexivity _.
 
 Example types_all_computes_result_equal
@@ -1734,12 +1734,12 @@ Example types_all_delivers_sigma_introduction_injectivity
   : forall (A : Type) (B : A -> Type) (a1 : A) (b1 : B a1) (a2 : A) (b2 : B a2),
       Sigma.introduction a1 b1 = Sigma.introduction a2 b2 -> a1 = a2
   := fun (A : Type) (B : A -> Type) (a1 : A) (b1 : B a1) (a2 : A) (b2 : B a2) .
-      @Sigma.Law.introduction.injectivity A B a1 b1 a2 b2.
+      @Sigma.Law.injectivity A B a1 b1 a2 b2.
 
 Example types_all_delivers_sigma_introduction_surjectivity
   : forall (A : Type) (B : A -> Type) (s : Sigma A B),
       s = Sigma.introduction (Sigma.witness s) (Sigma.evidence s)
-  := fun (A : Type) (B : A -> Type) . @Sigma.Law.introduction.surjectivity A B.
+  := fun (A : Type) (B : A -> Type) . @Sigma.Law.surjectivity A B.
 
 Example types_all_computes_sigma_witness
   : Sigma.witness
@@ -1868,8 +1868,8 @@ Example types_all_delivers_numeral_hexadecimal_digits_equality_reflection
   := Literal.HEX.Unsigned.Law.equality.reflection.
 
 Example types_all_computes_numeral_equal_of_one_number
-  : ((Nat0.Fast.convert.into.numeral 111%nat0_fast) ==
-    (Nat0.Fast.convert.into.numeral 111%nat0_fast))
+  : ((Nat0.Fast.represent.numeral 111%nat0_fast) ==
+    (Nat0.Fast.represent.numeral 111%nat0_fast))
     = true
   := Identity.reflexivity _.
 

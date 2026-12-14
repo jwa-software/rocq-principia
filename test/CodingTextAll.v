@@ -55,9 +55,9 @@ Example coding_text_all_delivers_ascii_conversion_section
 
 Example coding_text_all_delivers_ascii_literal_bytes_section
   : forall (c : Ascii),
-      Ascii.convert.from.literal.bytes (Ascii.convert.into.literal.bytes c)
+      Ascii.interpret.literal.bytes (Ascii.represent.literal.bytes c)
       = Some c
-  := Ascii.Law.conversion.literal.bytes.section.
+  := Ascii.Law.interpretation.literal.bytes.section.
 
 Example coding_text_all_reads_ascii_literal
   : "A"%ac \into Byte = 0x41%byte
@@ -80,23 +80,23 @@ Fail Example coding_text_all_refuses_ascii_literal_long
   := "ab"%ac.
 
 Example coding_text_all_decodes_ascii_latin1
-  : Ascii.convert.from.literal.bytes (Literal.Byte.xc3 :: Literal.Byte.xa9 :: [])%list
+  : Ascii.interpret.literal.bytes (Literal.Byte.xc3 :: Literal.Byte.xa9 :: [])%list
     = Some (0xe9%byte \into Ascii)
   := Identity.reflexivity _.
 
 Example coding_text_all_encodes_ascii_latin1
-  : Ascii.convert.into.literal.bytes (0xe9%byte \into Ascii)
+  : Ascii.represent.literal.bytes (0xe9%byte \into Ascii)
     = (Literal.Byte.xc3 :: Literal.Byte.xa9 :: [])%list
   := Identity.reflexivity _.
 
 Example coding_text_all_refuses_ascii_beyond_latin1
-  : Ascii.convert.from.literal.bytes
+  : Ascii.interpret.literal.bytes
     (Literal.Byte.xe2 :: Literal.Byte.x82 :: Literal.Byte.xac :: [])%list
     = None
   := Identity.reflexivity _.
 
 Example coding_text_all_refuses_ascii_malformed
-  : Ascii.convert.from.literal.bytes (Literal.Byte.xc3 :: Literal.Byte.x41 :: [])%list = None
+  : Ascii.interpret.literal.bytes (Literal.Byte.xc3 :: Literal.Byte.x41 :: [])%list = None
   := Identity.reflexivity _.
 
 Example coding_text_all_delivers_ascii_conversion_u8_injectivity
@@ -240,10 +240,10 @@ Example coding_text_all_delivers_ascii_string_conversion_section
 
 Example coding_text_all_delivers_ascii_string_literal_bytes_section
   : forall (s : Ascii.String),
-      Ascii.String.convert.from.literal.bytes
-        (Ascii.String.convert.into.literal.bytes s)
+      Ascii.String.interpret.literal.bytes
+        (Ascii.String.represent.literal.bytes s)
       = Some s
-  := Ascii.String.Law.conversion.literal.bytes.section.
+  := Ascii.String.Law.interpretation.literal.bytes.section.
 
 Example coding_text_all_delivers_ascii_string_literal_bytes_case_base
   : Ascii.String.list.from.literal.bytes []%list = Some []%list
@@ -252,104 +252,104 @@ Example coding_text_all_delivers_ascii_string_literal_bytes_case_base
 Example coding_text_all_delivers_ascii_string_literal_bytes_case_recurrence
   : forall (s : Literal.Byte) (rest : List Literal.Byte),
       Ascii.String.list.from.literal.bytes (s :: rest)%list
-      = match Ascii.convert.from.literal.bytes (s :: [])%list with
+      = match Ascii.interpret.literal.bytes (s :: [])%list with
         | Some c => Option.map (List.Cons c) (Ascii.String.list.from.literal.bytes rest)
         | None =>
             match rest with
             | List.Nil => None
             | List.Cons s2 rest' =>
-                match Ascii.convert.from.literal.bytes (s :: s2 :: [])%list with
+                match Ascii.interpret.literal.bytes (s :: s2 :: [])%list with
                 | Some c => Option.map (List.Cons c) (Ascii.String.list.from.literal.bytes rest')
                 | None => None
                 end
             end
         end
-  := Ascii.String.Law.conversion.literal.bytes.case.recurrence.
+  := Ascii.String.Law.interpretation.literal.bytes.case.recurrence.
 
-Example coding_text_all_computes_ascii_string_convert_from_dec
-  : Ascii.String.convert.from.dec (Nat0.Fast.convert.into.dec 1100%nat0_fast) = "12"%a
-    /\ Ascii.String.convert.from.dec (Nat0.Fast.convert.into.dec 0%nat0_fast) = "0"%a
+Example coding_text_all_computes_ascii_string_interpret_dec
+  : Ascii.String.interpret.dec (Nat0.Fast.represent.dec 1100%nat0_fast) = "12"%a
+    /\ Ascii.String.interpret.dec (Nat0.Fast.represent.dec 0%nat0_fast) = "0"%a
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_delivers_ascii_string_conversion_dec_injectivity
   : forall {d1 : Literal.DEC.Unsigned} {d2 : Literal.DEC.Unsigned},
-      Ascii.String.convert.from.dec d1 = Ascii.String.convert.from.dec d2 -> d1 = d2
-  := @Ascii.String.Law.conversion.dec.injectivity.
+      Ascii.String.interpret.dec d1 = Ascii.String.interpret.dec d2 -> d1 = d2
+  := @Ascii.String.Law.interpretation.dec.injectivity.
 
 Example coding_text_all_delivers_ascii_string_conversion_dec_case_base
-  : Ascii.String.convert.from.dec Literal.DEC.Unsigned.End \into \List[Ascii]
+  : Ascii.String.interpret.dec Literal.DEC.Unsigned.End \into \List[Ascii]
     = []%list
-  := Ascii.String.Law.conversion.dec.case.base.
+  := Ascii.String.Law.interpretation.dec.case.base.
 
 Example coding_text_all_delivers_ascii_string_conversion_dec_case_recurrence_zero
   : forall (d : Literal.DEC.Unsigned),
-      Ascii.String.convert.from.dec (Literal.DEC.Unsigned.Zero d) \into \List[Ascii]
+      Ascii.String.interpret.dec (Literal.DEC.Unsigned.Zero d) \into \List[Ascii]
       = ((0x30%byte \into Ascii)
-          :: (Ascii.String.convert.from.dec d \into \List[Ascii]))%list
-  := Ascii.String.Law.conversion.dec.case.recurrence.zero.
+          :: (Ascii.String.interpret.dec d \into \List[Ascii]))%list
+  := Ascii.String.Law.interpretation.dec.case.recurrence.zero.
 
 Example coding_text_all_delivers_ascii_string_conversion_dec_case_recurrence_one
   : forall (d : Literal.DEC.Unsigned),
-      Ascii.String.convert.from.dec (Literal.DEC.Unsigned.One d) \into \List[Ascii]
+      Ascii.String.interpret.dec (Literal.DEC.Unsigned.One d) \into \List[Ascii]
       = ((0x31%byte \into Ascii)
-          :: (Ascii.String.convert.from.dec d \into \List[Ascii]))%list
-  := Ascii.String.Law.conversion.dec.case.recurrence.one.
+          :: (Ascii.String.interpret.dec d \into \List[Ascii]))%list
+  := Ascii.String.Law.interpretation.dec.case.recurrence.one.
 
 Example coding_text_all_delivers_ascii_string_conversion_dec_case_recurrence_two
   : forall (d : Literal.DEC.Unsigned),
-      Ascii.String.convert.from.dec (Literal.DEC.Unsigned.Two d) \into \List[Ascii]
+      Ascii.String.interpret.dec (Literal.DEC.Unsigned.Two d) \into \List[Ascii]
       = ((0x32%byte \into Ascii)
-          :: (Ascii.String.convert.from.dec d \into \List[Ascii]))%list
-  := Ascii.String.Law.conversion.dec.case.recurrence.two.
+          :: (Ascii.String.interpret.dec d \into \List[Ascii]))%list
+  := Ascii.String.Law.interpretation.dec.case.recurrence.two.
 
 Example coding_text_all_delivers_ascii_string_conversion_dec_case_recurrence_three
   : forall (d : Literal.DEC.Unsigned),
-      Ascii.String.convert.from.dec (Literal.DEC.Unsigned.Three d) \into \List[Ascii]
+      Ascii.String.interpret.dec (Literal.DEC.Unsigned.Three d) \into \List[Ascii]
       = ((0x33%byte \into Ascii)
-          :: (Ascii.String.convert.from.dec d \into \List[Ascii]))%list
-  := Ascii.String.Law.conversion.dec.case.recurrence.three.
+          :: (Ascii.String.interpret.dec d \into \List[Ascii]))%list
+  := Ascii.String.Law.interpretation.dec.case.recurrence.three.
 
 Example coding_text_all_delivers_ascii_string_conversion_dec_case_recurrence_four
   : forall (d : Literal.DEC.Unsigned),
-      Ascii.String.convert.from.dec (Literal.DEC.Unsigned.Four d) \into \List[Ascii]
+      Ascii.String.interpret.dec (Literal.DEC.Unsigned.Four d) \into \List[Ascii]
       = ((0x34%byte \into Ascii)
-          :: (Ascii.String.convert.from.dec d \into \List[Ascii]))%list
-  := Ascii.String.Law.conversion.dec.case.recurrence.four.
+          :: (Ascii.String.interpret.dec d \into \List[Ascii]))%list
+  := Ascii.String.Law.interpretation.dec.case.recurrence.four.
 
 Example coding_text_all_delivers_ascii_string_conversion_dec_case_recurrence_five
   : forall (d : Literal.DEC.Unsigned),
-      Ascii.String.convert.from.dec (Literal.DEC.Unsigned.Five d) \into \List[Ascii]
+      Ascii.String.interpret.dec (Literal.DEC.Unsigned.Five d) \into \List[Ascii]
       = ((0x35%byte \into Ascii)
-          :: (Ascii.String.convert.from.dec d \into \List[Ascii]))%list
-  := Ascii.String.Law.conversion.dec.case.recurrence.five.
+          :: (Ascii.String.interpret.dec d \into \List[Ascii]))%list
+  := Ascii.String.Law.interpretation.dec.case.recurrence.five.
 
 Example coding_text_all_delivers_ascii_string_conversion_dec_case_recurrence_six
   : forall (d : Literal.DEC.Unsigned),
-      Ascii.String.convert.from.dec (Literal.DEC.Unsigned.Six d) \into \List[Ascii]
+      Ascii.String.interpret.dec (Literal.DEC.Unsigned.Six d) \into \List[Ascii]
       = ((0x36%byte \into Ascii)
-          :: (Ascii.String.convert.from.dec d \into \List[Ascii]))%list
-  := Ascii.String.Law.conversion.dec.case.recurrence.six.
+          :: (Ascii.String.interpret.dec d \into \List[Ascii]))%list
+  := Ascii.String.Law.interpretation.dec.case.recurrence.six.
 
 Example coding_text_all_delivers_ascii_string_conversion_dec_case_recurrence_seven
   : forall (d : Literal.DEC.Unsigned),
-      Ascii.String.convert.from.dec (Literal.DEC.Unsigned.Seven d) \into \List[Ascii]
+      Ascii.String.interpret.dec (Literal.DEC.Unsigned.Seven d) \into \List[Ascii]
       = ((0x37%byte \into Ascii)
-          :: (Ascii.String.convert.from.dec d \into \List[Ascii]))%list
-  := Ascii.String.Law.conversion.dec.case.recurrence.seven.
+          :: (Ascii.String.interpret.dec d \into \List[Ascii]))%list
+  := Ascii.String.Law.interpretation.dec.case.recurrence.seven.
 
 Example coding_text_all_delivers_ascii_string_conversion_dec_case_recurrence_eight
   : forall (d : Literal.DEC.Unsigned),
-      Ascii.String.convert.from.dec (Literal.DEC.Unsigned.Eight d) \into \List[Ascii]
+      Ascii.String.interpret.dec (Literal.DEC.Unsigned.Eight d) \into \List[Ascii]
       = ((0x38%byte \into Ascii)
-          :: (Ascii.String.convert.from.dec d \into \List[Ascii]))%list
-  := Ascii.String.Law.conversion.dec.case.recurrence.eight.
+          :: (Ascii.String.interpret.dec d \into \List[Ascii]))%list
+  := Ascii.String.Law.interpretation.dec.case.recurrence.eight.
 
 Example coding_text_all_delivers_ascii_string_conversion_dec_case_recurrence_nine
   : forall (d : Literal.DEC.Unsigned),
-      Ascii.String.convert.from.dec (Literal.DEC.Unsigned.Nine d) \into \List[Ascii]
+      Ascii.String.interpret.dec (Literal.DEC.Unsigned.Nine d) \into \List[Ascii]
       = ((0x39%byte \into Ascii)
-          :: (Ascii.String.convert.from.dec d \into \List[Ascii]))%list
-  := Ascii.String.Law.conversion.dec.case.recurrence.nine.
+          :: (Ascii.String.interpret.dec d \into \List[Ascii]))%list
+  := Ascii.String.Law.interpretation.dec.case.recurrence.nine.
 
 Example coding_text_all_delivers_ascii_string_concatenation_associativity
   : forall (s : Ascii.String) (t : Ascii.String) (u : Ascii.String),
@@ -515,26 +515,26 @@ Example coding_text_all_computes_ascii_string_concatenation
   := Identity.reflexivity _.
 
 Example coding_text_all_decodes_ascii_string_latin1
-  : Ascii.String.convert.from.literal.bytes
+  : Ascii.String.interpret.literal.bytes
       (Literal.Byte.x68 :: Literal.Byte.xc3 :: Literal.Byte.xa9 :: Literal.Byte.x21 :: [])%list
     = Some
       (("h"%ac :: (0xe9%byte \into Ascii) :: "!"%ac :: [])%list \into Ascii.String)
   := Identity.reflexivity _.
 
 Example coding_text_all_encodes_ascii_string_latin1
-  : Ascii.String.convert.into.literal.bytes
+  : Ascii.String.represent.literal.bytes
     (("h"%ac :: (0xe9%byte \into Ascii) :: [])%list \into Ascii.String)
     = (Literal.Byte.x68 :: Literal.Byte.xc3 :: Literal.Byte.xa9 :: [])%list
   := Identity.reflexivity _.
 
 Example coding_text_all_refuses_ascii_string_beyond_latin1
-  : Ascii.String.convert.from.literal.bytes
+  : Ascii.String.interpret.literal.bytes
       (Literal.Byte.x61 :: Literal.Byte.xe2 :: Literal.Byte.x82 :: Literal.Byte.xac :: [])%list
     = None
   := Identity.reflexivity _.
 
 Example coding_text_all_refuses_ascii_string_truncated
-  : Ascii.String.convert.from.literal.bytes (Literal.Byte.x61 :: Literal.Byte.xc3 :: [])%list = None
+  : Ascii.String.interpret.literal.bytes (Literal.Byte.x61 :: Literal.Byte.xc3 :: [])%list = None
   := Identity.reflexivity _.
 
 Example coding_text_all_delivers_utf8
@@ -556,8 +556,8 @@ Example coding_text_all_delivers_utf8_bytes_injectivity
   := @Utf8.Law.conversion.bytes.injectivity.
 
 Example coding_text_all_delivers_utf8_literal_bytes_section
-  : forall (c : Utf8), Utf8.convert.from.literal.bytes (Utf8.convert.into.literal.bytes c) = Some c
-  := Utf8.Law.conversion.literal.bytes.section.
+  : forall (c : Utf8), Utf8.interpret.literal.bytes (Utf8.represent.literal.bytes c) = Some c
+  := Utf8.Law.interpretation.literal.bytes.section.
 
 Example coding_text_all_reads_utf8_literal
   : "A"%utf8c \into \List[Byte] = (0x41%byte :: [])%list
@@ -604,13 +604,13 @@ Example coding_text_all_decodes_utf8_last
   := Identity.reflexivity _.
 
 Example coding_text_all_decodes_utf8_literal_bytes
-  : Utf8.convert.from.literal.bytes
+  : Utf8.interpret.literal.bytes
     (Literal.Byte.xe2 :: Literal.Byte.x82 :: Literal.Byte.xac :: [])%list
     = Some (Utf8.ThreeBytes 0xe2%byte 0x82%byte 0xac%byte \verum)
   := Identity.reflexivity _.
 
 Example coding_text_all_encodes_utf8_literal_bytes
-  : Utf8.convert.into.literal.bytes (Utf8.TwoBytes 0xc3%byte 0xa9%byte \verum)
+  : Utf8.represent.literal.bytes (Utf8.TwoBytes 0xc3%byte 0xa9%byte \verum)
     = (Literal.Byte.xc3 :: Literal.Byte.xa9 :: [])%list
   := Identity.reflexivity _.
 
@@ -715,80 +715,80 @@ Example coding_text_all_delivers_utf8_string_bytes_case_recurrence
 
 Example coding_text_all_delivers_utf8_string_literal_bytes_section
   : forall (s : Utf8.String),
-      Utf8.String.convert.from.literal.bytes
-        (Utf8.String.convert.into.literal.bytes s)
+      Utf8.String.interpret.literal.bytes
+        (Utf8.String.represent.literal.bytes s)
       = Some s
-  := Utf8.String.Law.conversion.literal.bytes.section.
+  := Utf8.String.Law.interpretation.literal.bytes.section.
 
 Example coding_text_all_delivers_utf8_string_conversion_dec_injectivity
   : forall {d1 : Literal.DEC.Unsigned} {d2 : Literal.DEC.Unsigned},
-      Utf8.String.convert.from.dec d1 = Utf8.String.convert.from.dec d2 -> d1 = d2
-  := @Utf8.String.Law.conversion.dec.injectivity.
+      Utf8.String.interpret.dec d1 = Utf8.String.interpret.dec d2 -> d1 = d2
+  := @Utf8.String.Law.interpretation.dec.injectivity.
 
 Example coding_text_all_delivers_utf8_string_conversion_dec_case_base
-  : Utf8.String.convert.from.dec Literal.DEC.Unsigned.End \into \List[Utf8]
+  : Utf8.String.interpret.dec Literal.DEC.Unsigned.End \into \List[Utf8]
     = []%list
-  := Utf8.String.Law.conversion.dec.case.base.
+  := Utf8.String.Law.interpretation.dec.case.base.
 
 Example coding_text_all_delivers_utf8_string_conversion_dec_case_recurrence_zero
   : forall (d : Literal.DEC.Unsigned),
-      Utf8.String.convert.from.dec (Literal.DEC.Unsigned.Zero d) \into \List[Utf8]
-      = ("0"%utf8c :: (Utf8.String.convert.from.dec d \into \List[Utf8]))%list
-  := Utf8.String.Law.conversion.dec.case.recurrence.zero.
+      Utf8.String.interpret.dec (Literal.DEC.Unsigned.Zero d) \into \List[Utf8]
+      = ("0"%utf8c :: (Utf8.String.interpret.dec d \into \List[Utf8]))%list
+  := Utf8.String.Law.interpretation.dec.case.recurrence.zero.
 
 Example coding_text_all_delivers_utf8_string_conversion_dec_case_recurrence_one
   : forall (d : Literal.DEC.Unsigned),
-      Utf8.String.convert.from.dec (Literal.DEC.Unsigned.One d) \into \List[Utf8]
-      = ("1"%utf8c :: (Utf8.String.convert.from.dec d \into \List[Utf8]))%list
-  := Utf8.String.Law.conversion.dec.case.recurrence.one.
+      Utf8.String.interpret.dec (Literal.DEC.Unsigned.One d) \into \List[Utf8]
+      = ("1"%utf8c :: (Utf8.String.interpret.dec d \into \List[Utf8]))%list
+  := Utf8.String.Law.interpretation.dec.case.recurrence.one.
 
 Example coding_text_all_delivers_utf8_string_conversion_dec_case_recurrence_two
   : forall (d : Literal.DEC.Unsigned),
-      Utf8.String.convert.from.dec (Literal.DEC.Unsigned.Two d) \into \List[Utf8]
-      = ("2"%utf8c :: (Utf8.String.convert.from.dec d \into \List[Utf8]))%list
-  := Utf8.String.Law.conversion.dec.case.recurrence.two.
+      Utf8.String.interpret.dec (Literal.DEC.Unsigned.Two d) \into \List[Utf8]
+      = ("2"%utf8c :: (Utf8.String.interpret.dec d \into \List[Utf8]))%list
+  := Utf8.String.Law.interpretation.dec.case.recurrence.two.
 
 Example coding_text_all_delivers_utf8_string_conversion_dec_case_recurrence_three
   : forall (d : Literal.DEC.Unsigned),
-      Utf8.String.convert.from.dec (Literal.DEC.Unsigned.Three d) \into \List[Utf8]
-      = ("3"%utf8c :: (Utf8.String.convert.from.dec d \into \List[Utf8]))%list
-  := Utf8.String.Law.conversion.dec.case.recurrence.three.
+      Utf8.String.interpret.dec (Literal.DEC.Unsigned.Three d) \into \List[Utf8]
+      = ("3"%utf8c :: (Utf8.String.interpret.dec d \into \List[Utf8]))%list
+  := Utf8.String.Law.interpretation.dec.case.recurrence.three.
 
 Example coding_text_all_delivers_utf8_string_conversion_dec_case_recurrence_four
   : forall (d : Literal.DEC.Unsigned),
-      Utf8.String.convert.from.dec (Literal.DEC.Unsigned.Four d) \into \List[Utf8]
-      = ("4"%utf8c :: (Utf8.String.convert.from.dec d \into \List[Utf8]))%list
-  := Utf8.String.Law.conversion.dec.case.recurrence.four.
+      Utf8.String.interpret.dec (Literal.DEC.Unsigned.Four d) \into \List[Utf8]
+      = ("4"%utf8c :: (Utf8.String.interpret.dec d \into \List[Utf8]))%list
+  := Utf8.String.Law.interpretation.dec.case.recurrence.four.
 
 Example coding_text_all_delivers_utf8_string_conversion_dec_case_recurrence_five
   : forall (d : Literal.DEC.Unsigned),
-      Utf8.String.convert.from.dec (Literal.DEC.Unsigned.Five d) \into \List[Utf8]
-      = ("5"%utf8c :: (Utf8.String.convert.from.dec d \into \List[Utf8]))%list
-  := Utf8.String.Law.conversion.dec.case.recurrence.five.
+      Utf8.String.interpret.dec (Literal.DEC.Unsigned.Five d) \into \List[Utf8]
+      = ("5"%utf8c :: (Utf8.String.interpret.dec d \into \List[Utf8]))%list
+  := Utf8.String.Law.interpretation.dec.case.recurrence.five.
 
 Example coding_text_all_delivers_utf8_string_conversion_dec_case_recurrence_six
   : forall (d : Literal.DEC.Unsigned),
-      Utf8.String.convert.from.dec (Literal.DEC.Unsigned.Six d) \into \List[Utf8]
-      = ("6"%utf8c :: (Utf8.String.convert.from.dec d \into \List[Utf8]))%list
-  := Utf8.String.Law.conversion.dec.case.recurrence.six.
+      Utf8.String.interpret.dec (Literal.DEC.Unsigned.Six d) \into \List[Utf8]
+      = ("6"%utf8c :: (Utf8.String.interpret.dec d \into \List[Utf8]))%list
+  := Utf8.String.Law.interpretation.dec.case.recurrence.six.
 
 Example coding_text_all_delivers_utf8_string_conversion_dec_case_recurrence_seven
   : forall (d : Literal.DEC.Unsigned),
-      Utf8.String.convert.from.dec (Literal.DEC.Unsigned.Seven d) \into \List[Utf8]
-      = ("7"%utf8c :: (Utf8.String.convert.from.dec d \into \List[Utf8]))%list
-  := Utf8.String.Law.conversion.dec.case.recurrence.seven.
+      Utf8.String.interpret.dec (Literal.DEC.Unsigned.Seven d) \into \List[Utf8]
+      = ("7"%utf8c :: (Utf8.String.interpret.dec d \into \List[Utf8]))%list
+  := Utf8.String.Law.interpretation.dec.case.recurrence.seven.
 
 Example coding_text_all_delivers_utf8_string_conversion_dec_case_recurrence_eight
   : forall (d : Literal.DEC.Unsigned),
-      Utf8.String.convert.from.dec (Literal.DEC.Unsigned.Eight d) \into \List[Utf8]
-      = ("8"%utf8c :: (Utf8.String.convert.from.dec d \into \List[Utf8]))%list
-  := Utf8.String.Law.conversion.dec.case.recurrence.eight.
+      Utf8.String.interpret.dec (Literal.DEC.Unsigned.Eight d) \into \List[Utf8]
+      = ("8"%utf8c :: (Utf8.String.interpret.dec d \into \List[Utf8]))%list
+  := Utf8.String.Law.interpretation.dec.case.recurrence.eight.
 
 Example coding_text_all_delivers_utf8_string_conversion_dec_case_recurrence_nine
   : forall (d : Literal.DEC.Unsigned),
-      Utf8.String.convert.from.dec (Literal.DEC.Unsigned.Nine d) \into \List[Utf8]
-      = ("9"%utf8c :: (Utf8.String.convert.from.dec d \into \List[Utf8]))%list
-  := Utf8.String.Law.conversion.dec.case.recurrence.nine.
+      Utf8.String.interpret.dec (Literal.DEC.Unsigned.Nine d) \into \List[Utf8]
+      = ("9"%utf8c :: (Utf8.String.interpret.dec d \into \List[Utf8]))%list
+  := Utf8.String.Law.interpretation.dec.case.recurrence.nine.
 
 Example coding_text_all_delivers_utf8_string_concatenation_associativity
   : forall (s : Utf8.String) (t : Utf8.String) (u : Utf8.String),
@@ -874,7 +874,7 @@ Example coding_text_all_computes_utf8_string_length
   := Identity.reflexivity _.
 
 Example coding_text_all_decodes_utf8_string_literal_bytes
-  : Utf8.String.convert.from.literal.bytes
+  : Utf8.String.interpret.literal.bytes
     (Literal.Byte.x68 :: Literal.Byte.xc3 :: Literal.Byte.xa9 :: [])%list
     = Some
       (("h"%utf8c :: Utf8.TwoBytes 0xc3%byte 0xa9%byte \verum :: [])%list \into Utf8.String)

@@ -100,7 +100,7 @@ Example coding_structure_all_computes_queue_pop
     = Some 1%n0
   := Identity.reflexivity _.
 
-Example coding_structure_all_computes_queue_convert_into_list
+Example coding_structure_all_computes_queue_into_list
   : (Queue.push 3%n0 (Queue.push 2%n0 (Queue.push 1%n0 Queue.empty))) \into \List[Nat0]
     =(1%n0 :: 2%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
@@ -144,7 +144,7 @@ Proof.
   ipso (_ \disj ((refl 2%n0) \disj _)).
 Qed.
 
-Example coding_structure_all_computes_queue_de_convert_into_list
+Example coding_structure_all_computes_queue_de_into_list
   : (Queue.DE.push.rear 3%n0 (Queue.DE.push.front 1%n0 (Queue.DE.push.rear 2%n0 Queue.DE.empty)))
       \into \List[Nat0]
     =(1%n0 :: 2%n0 :: 3%n0 :: [])%list

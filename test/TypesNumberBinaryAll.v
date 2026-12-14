@@ -110,7 +110,7 @@ Example types_number_binary_all_delivers_integer
 
 Example types_number_binary_all_delivers_numeral
   : Literal.Signed
-  := Bin.Signed.convert.into.numeral (-1011)%b.
+  := Bin.Signed.represent.numeral (-1011)%b.
 
 Example types_number_binary_all_delivers_well_founded
   : forall (x : Bin.Signed), Accessible (Induced (<)%nat0_fast Bin.Signed.abs) x

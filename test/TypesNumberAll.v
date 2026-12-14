@@ -1491,7 +1491,7 @@ Example types_number_all_delivers_option
 
 Example types_number_all_delivers_numeral
   : Literal.Unsigned
-  := Nat0.Fast.convert.into.numeral 1011%nat0_fast.
+  := Nat0.Fast.represent.numeral 1011%nat0_fast.
 
 Example types_number_all_delivers_nat_fast_notation
   : forall (a : Nat.Fast) (b : Nat.Fast), (a + b)%nat_fast = (b + a)%nat_fast
@@ -1521,7 +1521,7 @@ Example types_number_all_delivers_nat_fast_decimal_literal
   := Identity.reflexivity _.
 
 Example types_number_all_delivers_nat_fast_decimal_digits
-  : Nat.Fast.convert.into.dec 11111101000%nat_fast
+  : Nat.Fast.represent.dec 11111101000%nat_fast
     = Literal.DEC.Unsigned.Two
         (Literal.DEC.Unsigned.Zero
           (Literal.DEC.Unsigned.Two
@@ -1567,7 +1567,7 @@ Example types_number_all_computes_nat_fast_comparison
   := Identity.reflexivity _.
 
 Example types_number_all_delivers_decimal_reading_computes
-  : Nat0.Fast.convert.from.dec 0%nat0_fast
+  : Nat0.Fast.interpret.dec 0%nat0_fast
       (Literal.DEC.Unsigned.Two
         (Literal.DEC.Unsigned.Five
           (Literal.DEC.Unsigned.Five Literal.DEC.Unsigned.End)))
@@ -1575,7 +1575,7 @@ Example types_number_all_delivers_decimal_reading_computes
   := Identity.reflexivity _.
 
 Example types_number_all_delivers_decimal_printing_computes
-  : Nat0.Fast.convert.into.dec 11111111%nat0_fast
+  : Nat0.Fast.represent.dec 11111111%nat0_fast
     = Literal.DEC.Unsigned.Two
         (Literal.DEC.Unsigned.Five
           (Literal.DEC.Unsigned.Five Literal.DEC.Unsigned.End))
@@ -1597,13 +1597,13 @@ Example types_number_all_delivers_nat0
   := 1011%nat0_fast \into \Nat0.
 
 Example types_number_all_delivers_nat0_fast_dec_section
-  : forall (n : Nat0.Fast), Nat0.Fast.convert.from.dec 0%nat0_fast (Nat0.Fast.convert.into.dec n)
+  : forall (n : Nat0.Fast), Nat0.Fast.interpret.dec 0%nat0_fast (Nat0.Fast.represent.dec n)
     = n
   := Nat0.Fast.Law.dec.section.
 
 Example types_number_all_delivers_nat_fast_dec_leading_positivity
   : forall (b : Nat.Fast),
-      match Nat.Fast.convert.into.dec b with
+      match Nat.Fast.represent.dec b with
       | Literal.DEC.Unsigned.End    => Falsum
       | Literal.DEC.Unsigned.Zero _ => Falsum
       | _                             => Verum
@@ -1611,7 +1611,7 @@ Example types_number_all_delivers_nat_fast_dec_leading_positivity
   := Nat.Fast.Law.dec.leading.positivity.
 
 Example types_number_all_computes_nat0_fast_dec_section
-  : Nat0.Fast.convert.from.dec 0%nat0_fast (Nat0.Fast.convert.into.dec 1111101000%nat0_fast)
+  : Nat0.Fast.interpret.dec 0%nat0_fast (Nat0.Fast.represent.dec 1111101000%nat0_fast)
     = 1111101000%nat0_fast
   := Identity.reflexivity _.
 
@@ -2213,10 +2213,10 @@ Example types_number_all_computes_rational_fast_literal
       ((Identity.reflexivity _) \conj
         ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
-Example types_number_all_computes_rational_fast_convert_from_scientific
-  : Rational.Fast.convert.from.scientific 1111%b (-1)%b = 1.5%q_fast
-    /\ Rational.Fast.convert.from.scientific 101%b 10%b = 500%q_fast
-    /\ Rational.Fast.convert.from.scientific 111%b 0%b = 7%q_fast
+Example types_number_all_computes_rational_fast_interpret_scientific
+  : Rational.Fast.interpret.scientific 1111%b (-1)%b = 1.5%q_fast
+    /\ Rational.Fast.interpret.scientific 101%b 10%b = 500%q_fast
+    /\ Rational.Fast.interpret.scientific 111%b 0%b = 7%q_fast
   := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_number_all_computes_rational_fast_literal_arithmetic
@@ -2225,14 +2225,14 @@ Example types_number_all_computes_rational_fast_literal_arithmetic
     /\ (1 - 2.5)%q_fast = (-1.5)%q_fast
   := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
-Example types_number_all_computes_rational_fast_convert_into_numeral
-  : Rational.Fast.convert.into.numeral 0.05%q_fast
+Example types_number_all_computes_rational_fast_represent_numeral
+  : Rational.Fast.represent.numeral 0.05%q_fast
     = Some
         (Literal.Fractional.DEC
           (Literal.DEC.Fractional.Point
             (Literal.DEC.Signed.Positive (Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End))
             (Literal.DEC.Unsigned.Zero (Literal.DEC.Unsigned.Five Literal.DEC.Unsigned.End))))
-    /\ Rational.Fast.convert.into.numeral
+    /\ Rational.Fast.represent.numeral
         (Rational.Fast.make (Bin.Signed.Positive 1%nat_fast_decimal) 3%nat_fast_decimal)
         = None
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
