@@ -86,18 +86,18 @@ Module nat0. (* Month.convert.into.nat0 *)
 (* [Month -> \Nat0.Fast] *)
 Definition fast := \fun (m : Month) .
   match m with
-  | January   => Nat0.Fast.Zero
-  | February  => Nat0.Fast.Positive  1
-  | March     => Nat0.Fast.Positive  2
-  | April     => Nat0.Fast.Positive  3
-  | May       => Nat0.Fast.Positive  4
-  | June      => Nat0.Fast.Positive  5
-  | July      => Nat0.Fast.Positive  6
-  | August    => Nat0.Fast.Positive  7
-  | September => Nat0.Fast.Positive  8
-  | October   => Nat0.Fast.Positive  9
-  | November  => Nat0.Fast.Positive 10
-  | December  => Nat0.Fast.Positive 11
+  | January   =>  0%nat0_fast_decimal
+  | February  =>  1%nat0_fast_decimal
+  | March     =>  2%nat0_fast_decimal
+  | April     =>  3%nat0_fast_decimal
+  | May       =>  4%nat0_fast_decimal
+  | June      =>  5%nat0_fast_decimal
+  | July      =>  6%nat0_fast_decimal
+  | August    =>  7%nat0_fast_decimal
+  | September =>  8%nat0_fast_decimal
+  | October   =>  9%nat0_fast_decimal
+  | November  => 10%nat0_fast_decimal
+  | December  => 11%nat0_fast_decimal
   end.
 
 End nat0. (* Month.convert.into.nat0 *)

@@ -76,13 +76,13 @@ Module nat0. (* Weekday.convert.into.nat0 *)
 (* [Weekday -> \Nat0.Fast] *)
 Definition fast := \fun (w : Weekday) .
   match w with
-  | Monday    => Nat0.Fast.Zero
-  | Tuesday   => Nat0.Fast.Positive 1
-  | Wednesday => Nat0.Fast.Positive 2
-  | Thursday  => Nat0.Fast.Positive 3
-  | Friday    => Nat0.Fast.Positive 4
-  | Saturday  => Nat0.Fast.Positive 5
-  | Sunday    => Nat0.Fast.Positive 6
+  | Monday    => 0%nat0_fast_decimal
+  | Tuesday   => 1%nat0_fast_decimal
+  | Wednesday => 2%nat0_fast_decimal
+  | Thursday  => 3%nat0_fast_decimal
+  | Friday    => 4%nat0_fast_decimal
+  | Saturday  => 5%nat0_fast_decimal
+  | Sunday    => 6%nat0_fast_decimal
   end.
 
 End nat0. (* Weekday.convert.into.nat0 *)
