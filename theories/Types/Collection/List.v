@@ -1335,11 +1335,13 @@ Instance Option_into_list
           | Some a => a :: []
           end |}).
 
-(* The elements in the order [Iterator.next] yields them from [s]. *)
+(* The elements in the order [Iterator.next] yields them from [s], gathered last first and turned
+ * round once.
+ *)
 (* List.collect *)
 (* [\forall {S : \Universe} {A : \Universe} {I : Iterator S A}, S -> \List[A]] *)
 Definition collect := \fun {S : \Universe} {A : \Universe} {I : Iterator S A} (s : S) .
-  WF.recursion (W := Iterator.wf) (Iterator.fold.step [] (\fun (a : A) (l : \List[A]) . a :: l)) s.
+  reverse (Iterator.fold (\fun (r : \List[A]) (b : A) . b :: r) [] s).
 
 Module test. (* List.test *)
 
@@ -10197,6 +10199,52 @@ End conversion. (* List.Law.conversion *)
 
 Module collection. (* List.Law.collection *)
 
+(* The loop of [collect] puts the elements it walks, last first, before [acc]. *)
+(* List.Law.collection.loop *)
+#[local]
+Lemma loop
+  : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} (s : S) (acc : \List[A]),
+      Iterator.fold (\fun (r : \List[A]) (b : A) . b :: r) acc s
+      = Iterator.fold (\fun (r : \List[A]) (b : A) . b :: r) [] s ++ acc.
+Proof.
+  intros S A I s.
+  lemma step
+    : Induction.Step
+        (\fun (x' : &S) (x : &S) . \forsome (a : &A), Iterator.next x = Some (a \product x'))
+        (\fun (x : &S) .
+          \forall (acc : \List[&A]),
+            Iterator.fold (\fun (r : \List[&A]) (b : &A) . b :: r) acc x
+            = Iterator.fold (\fun (r : \List[&A]) (b : &A) . b :: r) [] x ++ acc).
+  {
+    unfold Induction.Step in |- *.
+    intros x recurse acc.
+    match (Iterator.next &x) with | | p end |- e.
+    - leibniz
+        -> (Iterator.Law.folding.case.base (\fun (r : \List[&A]) (b : &A) . b :: r) &acc &x &e),
+        -> (Iterator.Law.folding.case.base (\fun (r : \List[&A]) (b : &A) . b :: r) [] &x &e)
+        in |- *.
+      quod idem est.
+    - match &p with | a x' end.
+      leibniz
+        -> (Iterator.Law.folding.case.recurrence (\fun (r : \List[&A]) (b : &A) . b :: r)
+              &acc &x &a &x' &e),
+        -> (Iterator.Law.folding.case.recurrence (\fun (r : \List[&A]) (b : &A) . b :: r)
+              [] &x &a &x' &e)
+        in |- *.
+      let proof r := &recurse &x' (Exists.introduction &a (refl (Some (&a \product &x')))).
+      simpl.
+      leibniz
+        -> (&r (&a :: &acc)),
+        -> (&r (&a :: []))
+        in |- *.
+      ipso
+        (symm
+          (concatenation.associativity
+            (Iterator.fold (\fun (r : \List[&A]) (b : &A) . b :: r) [] &x') (&a :: []) &acc)).
+  }
+  ipso (WF.recursion (W := Iterator.wf) &step &s).
+Qed.
+
 (* List.Law.collection.exhaustion *)
 Theorem exhaustion
   : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} (s : S),
@@ -10205,8 +10253,7 @@ Proof.
   intros S A I s e.
   unfold collect in |- *.
   leibniz
-    -> (Iterator.Law.computation [] (\fun (a : &A) (l : \List[&A]) . a :: l) &s),
-    -> &e
+    (Iterator.Law.folding.case.base (\fun (r : \List[&A]) (b : &A) . b :: r) [] &s &e)
     in |- *.
   quod idem est.
 Qed.
@@ -10220,8 +10267,12 @@ Proof.
   intros S A I s a s' e.
   unfold collect in |- *.
   leibniz
-    -> (Iterator.Law.computation [] (\fun (a : &A) (l : \List[&A]) . a :: l) &s),
-    -> &e
+    -> (Iterator.Law.folding.case.recurrence (\fun (r : \List[&A]) (b : &A) . b :: r)
+          [] &s &a &s' &e),
+    -> (collection.loop &s' ((\fun (r : \List[&A]) (b : &A) . b :: r) [] &a)),
+    -> (reversal.antidistributivity.over.concatenation
+          (Iterator.fold (\fun (r : \List[&A]) (b : &A) . b :: r) [] &s')
+          ((\fun (r : \List[&A]) (b : &A) . b :: r) [] &a))
     in |- *.
   quod idem est.
 Qed.
