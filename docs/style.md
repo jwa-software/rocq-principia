@@ -76,6 +76,8 @@ Each word stands for a name or a symbol that Rocq prints, and an editor that con
 | `A \Product B` | `Product A B` | ∏ | U+220F |
 | `A \Coproduct B` | `Coproduct A B` | ∐ | U+2210 |
 | `K \Assignment V` | `Assignment K V` | := | U+003A, U+003D |
+| `A \Into B` | `Into.T A B`, the class of the conversion from `A` into `B` | ⇀ | U+21C0 |
+| `A \Isomorphic B` | `Into.Isomorphism.T A B`, two conversions that undo each other | ⇌ | U+21CC |
 
 ### Values
 
@@ -87,6 +89,7 @@ Each word stands for a name or a symbol that Rocq prints, and an editor that con
 | `k \assignment v` | `Assignment.introduction k v` | | |
 | `k \mapsto v` | `k \product v`, a key and its value in a map | ⟼ | U+27FC |
 | `\empty` | `Emptiable.empty`, the empty collection | ε | U+03B5 |
+| `a \into B`, `(\into B)` | `Into.into a`, `a` converted into `B`, and the conversion by itself | ▷ | U+25B7 |
 | `\pinf`, `\ninf` | `Extended.PositiveInfinity`, `Extended.NegativeInfinity` | +∞, −∞ | U+002B, U+2212, U+221E |
 
 ### Arithmetic
@@ -192,4 +195,4 @@ Each word stands for a name or a symbol that Rocq prints, and an editor that con
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-14*

@@ -122,11 +122,11 @@ Each logic folds a list of values into one: `all` is the `\and` of the values, `
 
 ### To and from Bool
 
-`Kleene3.convert.from.bool` sends `true` to `Kleene3.true` and `false` to `Kleene3.false`. Three values do not fit into two, so there is more than one way back, and each says what happens to `Kleene3.unknown`:
+`b \into Kleene3` sends `true` to `Kleene3.true` and `false` to `Kleene3.false`. Three values do not fit into two, so there is more than one way back, and each says what happens to `Kleene3.unknown`:
 
 | Function | `Kleene3.true` | `Kleene3.unknown` | `Kleene3.false` |
 |:---|:---|:---|:---|
-| `Kleene3.convert.into.bool : Kleene3 -> Option Bool` | `Some true` | `None` | `Some false` |
+| `k \into Option \Bool` | `Some true` | `None` | `Some false` |
 | `Kleene3.test.true : Kleene3 -> Bool` | `true` | `false` | `false` |
 | `Kleene3.test.not.false : Kleene3 -> Bool` | `true` | `true` | `false` |
 
@@ -148,4 +148,4 @@ Each logic folds a list of values into one: `all` is the `\and` of the values, `
 
 ---
 
-*Last revision: 2026-12-13*
+*Last revision: 2026-12-14*

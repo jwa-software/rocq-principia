@@ -23,24 +23,21 @@ Proof.
 
 ```
   a, b, c : Nat.Fast.T
-  e : Nat.Fast.add a b = c
+  e : a + b = c
   ============================
-  Nat.Fast.add b a = c
+  b + a = c
 ```
 
-After `mutatis mutandis (Nat.Fast -> Nat) in &e |- *.`, `e` and the goal are statements about `Nat`. `Nat.Fast.convert.into.nat` is the conversion from `Nat.Fast` into `Nat`, and it stands on each variable:
+After `mutatis mutandis (Nat.Fast -> Nat) in &e |- *.`, `e` and the goal are statements about `Nat`. The conversion `x \into \Nat` stands on each variable:
 
 ```
   a, b, c : Nat.Fast.T
-  e :
-    Nat.add (Nat.Fast.convert.into.nat a) (Nat.Fast.convert.into.nat b) =
-    Nat.Fast.convert.into.nat c
+  e : (a \into Nat) + (b \into Nat) = c \into Nat
   ============================
-  Nat.add (Nat.Fast.convert.into.nat b) (Nat.Fast.convert.into.nat a) =
-  Nat.Fast.convert.into.nat c
+  (b \into Nat) + (a \into Nat) = c \into Nat
 ```
 
-The law of `Nat` now applies: `leibniz (Nat.Law.addition.commutativity (Nat.Fast.convert.into.nat &b) (Nat.Fast.convert.into.nat &a)) in |- *.`
+The law of `Nat` now applies: `leibniz (Nat.Law.addition.commutativity (&b \into \Nat) (&a \into \Nat)) in |- *.`
 
 ---
 
@@ -74,10 +71,10 @@ So far the library has these conversions only:
 
 | From | Into | The conversion |
 |:---|:---|:---|
-| `Nat.Fast` | `Nat` | `Nat.Fast.convert.into.nat` |
-| `Nat0.Fast` | `Nat0` | `Nat0.Fast.convert.into.nat0` |
-| `Bin.Signed` | `Integer` | `Bin.Signed.convert.into.integer` |
-| `Rational.Fast` | `Rational` | `Rational.Fast.convert.into.rational` |
+| `Nat.Fast` | `Nat` | `(\into \Nat)` |
+| `Nat0.Fast` | `Nat0` | `(\into \Nat0)` |
+| `Bin.Signed` | `Integer` | `(\into \Integer)` |
+| `Rational.Fast` | `Rational` | `(\into \Rational)` |
 
 With these, where `into` is the conversion of the type:
 
@@ -103,13 +100,10 @@ After `mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.`:
 
 ```
   m, n, k : Nat0.Fast.T
-  h :
-    Nat0.LessThan (Nat0.Fast.convert.into.nat0 m)
-      (Nat0.Fast.convert.into.nat0 n)
+  h : Nat0.LessThan (m \into Nat0) (n \into Nat0)
   ============================
-  Nat0.LessThan
-    (Nat0.Fast.convert.into.nat0 k + Nat0.Fast.convert.into.nat0 m)
-    (Nat0.Fast.convert.into.nat0 k + Nat0.Fast.convert.into.nat0 n)
+  Nat0.LessThan ((k \into Nat0) + (m \into Nat0))
+    ((k \into Nat0) + (n \into Nat0))
 ```
 
 ---
@@ -180,7 +174,7 @@ A law has one of two shapes:
 | For | Shape | Example |
 |:---|:---|:---|
 | An operation | `into (f x) = g (into x)` | `into (flip s) = \not (into s)` |
-| A relation | `R x y \Biconditional R' (into x) (into y)` | `Nat.Fast.Law.conversion.order`: `LessThan a b \Biconditional Nat.LessThan (convert.into.nat a) (convert.into.nat b)` |
+| A relation | `R x y \Biconditional R' (into x) (into y)` | `Nat.Fast.Law.conversion.order`: `LessThan a b \Biconditional Nat.LessThan (a \into \Nat) (b \into \Nat)` |
 
 ### Step 4: the two lines that register
 
@@ -269,8 +263,8 @@ The place is always written. The examples start from this state:
 
 | Line | Result |
 |:---|:---|
-| <code>mutatis mutandis (Nat0.Fast -> Nat0) in &#124;- *.</code> | The goal is `Nat0.Fast.convert.into.nat0 n = Nat0.Fast.convert.into.nat0 m`. `e` does not change. |
-| `mutatis mutandis (Nat0.Fast -> Nat0) in &e.` | `e : Nat0.Fast.convert.into.nat0 m = Nat0.Fast.convert.into.nat0 n`. The goal does not change. |
+| <code>mutatis mutandis (Nat0.Fast -> Nat0) in &#124;- *.</code> | The goal is `n \into Nat0 = m \into Nat0`. `e` does not change. |
+| `mutatis mutandis (Nat0.Fast -> Nat0) in &e.` | `e : m \into Nat0 = n \into Nat0`. The goal does not change. |
 | <code>mutatis mutandis (Nat0.Fast -> Nat0) in &amp;e &#124;- *.</code> | `e` and the goal both change. |
 | `mutatis mutandis (Nat0.Fast -> Nat0) in *.` | The same as the line before. |
 
@@ -291,7 +285,7 @@ In the state `m : Nat0.Fast.T`, `x : Nat0`, `e : x = x`, with the goal `m = m`, 
 | `mutatis mutandis (Nat0.Fast -> Nat0) in &z.` | `z` is not in the context | `mutatis mutandis: z is not in the context` |
 | `mutatis mutandis (Nat0.Fast -> Nat0) in &m.` | `m` is a variable, not a statement | `mutatis mutandis: m is not a proposition` |
 | `mutatis mutandis (Nat0.Fast -> Nat0) in &y.` | `y := x + x : Nat0` is a local definition | `mutatis mutandis: y is a local definition, which mutatis mutandis does not move` |
-| <code>mutatis mutandis (Nat0.Fast -> Nat0) in &#124;- *.</code> | The goal is `Nat0.Fast.convert.into.nat0 m = Nat0.Fast.convert.into.nat0 m`: it has moved already | `mutatis mutandis: the goal has nothing to move` |
+| <code>mutatis mutandis (Nat0.Fast -> Nat0) in &#124;- *.</code> | The goal is `m \into Nat0 = m \into Nat0`: it has moved already | `mutatis mutandis: the goal has nothing to move` |
 | `mutatis mutandis (Nat0.Fast -> Nat0) in *.` | The goal is `x = x` | `mutatis mutandis: nothing moves, neither in the context nor in the goal` |
 | <code>mutatis mutandis (Nat0.Fast -> Nat0) in &#124;- *.</code> | `m, n : Nat0.Fast.T`, and the goal is `n = m /\ m = n` | `mutatis mutandis: the goal has nothing to move` |
 | <code>mutatis mutandis (Nat0.Fast -> Nat0) in &#124;- *.</code> | `m, n : Nat0.Fast.T`, and the goal is `m = n -> n = m` | `mutatis mutandis: the goal has nothing to move` |
@@ -304,7 +298,7 @@ In the state `m : Nat0.Fast.T`, `x : Nat0`, `e : x = x`, with the goal `m = m`, 
 
 - `mutatis mutandis` moves an equation or a relation, also below `~`. It does not move a statement below `/\`, `->` or a quantifier. Take the statement apart first: on the goal `n = m /\ m = n`, `divide et impera; mutatis mutandis (Nat0.Fast -> Nat0) in |- *.` moves both goals.
 - A literal of `Nat.Fast`, `Nat0.Fast` or `Bin.Signed` moves one binary digit at a step, into one `Nat.append.bit` for each digit. A literal of 64 digits takes 64 steps.
-- A named constant does not move. `Time.day's.nanoseconds` stays below the conversion, as `Nat.Fast.convert.into.nat Time.day's.nanoseconds`.
+- A named constant does not move. `Time.day's.nanoseconds` stays below the conversion, as `Time.day's.nanoseconds \into Nat`.
 - `mutatis` and `mutandis` are keywords. No variable, hypothesis or definition can have one of these names.
 
 ---
@@ -315,4 +309,4 @@ The header of [`theories/Core/Tactic/MUTATIS_MUTANDIS.v`](../../theories/Core/Ta
 
 ---
 
-*Last revision: 2026-12-13*
+*Last revision: 2026-12-14*

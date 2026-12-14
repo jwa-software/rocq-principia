@@ -31,7 +31,7 @@ Compute (200 \div 7)%u8.                          (* Some 28%u8 *)
 Compute (200 \div 0)%u8.                          (* None *)
 Compute U8.add.avec.carry 0%bit 200%u8 100%u8.  (* 1%bit \product 44%u8 *)
 Compute (0x00FF \and 0x0F0F)%w16.                 (* 0x000f%w16 *)
-Compute Word.W16.convert.into.bytes Endian.Little 0x1234%w16.
+Compute Word.W16.represent.bytes Endian.Little 0x1234%w16.
                                                  (* (0x34%byte :: 0x12%byte :: [])%list *)
 ```
 
@@ -39,13 +39,13 @@ Compute Word.W16.convert.into.bytes Endian.Little 0x1234%w16.
 
 ## Bits, bytes and words
 
-- **A bit is a datum, not a truth value.** `Bit` and `Bool` are two types, crossed by `Bit.convert.from.bool` and `Bit.convert.into.bool`.
+- **A bit is a datum, not a truth value.** `Bit` and `Bool` are two types, crossed by `Bit.interpret.bool` and `Bit.represent.bool`.
 - **A bit is written with the words of every type**: `\not`, `\and`, `\or`, `\xor`, `\nand`, `\nor`, `\xnor`, `\implies` and `\nimplies`, and `(\nor)` is `Bit.nor` by itself. Their laws are under the gate names, `Bit.Law.and.commutativity`.
 - **Bytes and words are written with the words of every type**: `\not`, `\and`, `\or` and `\xor`, which group as in C, and `\nand`, `\nor`, `\xnor`, `\implies` and `\nimplies` beside them. The laws are under the gate names, `Byte.Law.and.commutativity`, `Word.W16.Law.nand.specification`.
 - **A word is its bytes, the most significant first**: `0x1234%w16` is `Word.W16.introduction 0x12 0x34`. A decimal literal is refused, since a word is bits and not a number. `Word.W8` is the word of one byte: its values are those of `Byte`.
 - **A shift moves the bits and fills with zeros**: `Word.W16.shift.left` and `Word.W16.shift.right`. `Word.W16.shift.right.signed` fills with copies of the highest bit, which `Word.W16.bit.highest` gives.
-- **A word can be read as a number.** `Word.W16.convert.into.nat0.fast` reads the bits in base two and `Word.W16.convert.from.nat0.fast` writes the lowest bits of a number. The laws under `Word.W16.conversion.nat0.fast` state the shifts against that number.
-- **A byte order belongs to memory, not to a word.** `Word.W16.convert.into.bytes e` lays a word out as a list of bytes in the order `e`, `Endian.Little` or `Endian.Big`, and `convert.from.bytes e` reads such a list back, or answers `None` when its length is wrong.
+- **A word can be read as a number.** `Word.W16.represent.nat0.fast` reads the bits in base two and `Word.W16.interpret.nat0.fast` writes the lowest bits of a number. The laws under `Word.W16.conversion.nat0.fast` state the shifts against that number.
+- **A byte order belongs to memory, not to a word.** `Word.W16.represent.bytes e` lays a word out as a list of bytes in the order `e`, `Endian.Little` or `Endian.Big`, and `interpret.bytes e` reads such a list back, or answers `None` when its length is wrong.
 - **An architecture's names are aliases.** How wide a "word" is depends on the architecture, so `Word.ARM`, `Word.X86`, etc., give each width the name that architecture uses: `Word.X86.D`, the doubleword, is `Word.W32`.
 - **What they do not have.** Arithmetic. Adding and multiplying the numbers that words are read as is what the fixed-width integers do.
 
@@ -55,14 +55,14 @@ Compute Word.W16.convert.into.bytes Endian.Little 0x1234%w16.
 
 What this section says of `U8` holds of every unsigned width, and what it says of `I8` of every signed one.
 
-- **An integer holds a word.** `U16.convert.into.bits` gives the `Word.W16` of a `U16`, and `U16.convert.from.bits` reads a word as one; `I16` has the same pair. A `U8` and an `I8` hold a `Word.W8`, so `I8.convert.from.bits (U8.convert.into.bits 255)` is `-1`.
+- **An integer holds a word.** `x \into Word.W16` gives the `Word.W16` of a `U16`, and `w \into U16` reads a word as one; `I16` reads its word in two's complement, a convention, by `I16.represent.bits` and `I16.interpret.bits`. A `U8` and an `I8` hold a `Word.W8`, so `I8.interpret.bits (255%u8 \into Word.W8)` is `-1`.
 - **The arithmetic wraps.** `\add`, `\sub` and `\mul` are taken modulo `U8.modulus`: `(200 \add 100)%u8` is `44`, and `(127 \add 1)%i8` is `-128`.
 - **A flag says when the result is exact.** `U8.add.avec.carry` returns the carry with the sum, and `I8.add.avec.overflow` the overflow, so a program that must not wrap can test it. A law named `specification`, under `overflow`, states when the flag is clear.
 - **Division and remainder answer an `Option`**, `None` for a divisor of `0`: `(200 \div 7)%u8` is `Some 28` and `(200 \modulo 7)%u8` is `Some 4`. The signed division rounds toward zero, and its remainder takes the sign of the dividend: `((-7) \div 2)%i8` is `Some (-3)` and `((-7) \modulo 2)%i8` is `Some (-1)`.
 - **The bounds have names.** `U8.Zero` and `U8.Max` for an unsigned type, `I8.Min` and `I8.Max` for a signed one.
-- **The value is a binary number.** `U8.convert.into.nat0.fast` reads an unsigned value as a `Nat0.Fast`, and `I8.convert.into.bin.signed` a signed one as a `Bin.Signed`. Every operation has a law, under `conversion`, that states it against that value, which is how a proof about the bits becomes a proof about numbers.
+- **The value is a binary number.** `x \into \Nat0.Fast` reads an unsigned value as a `Nat0.Fast`, and `x \into Bin.Signed` a signed one as a `Bin.Signed`. Every operation has a law, under `conversion`, that states it against that value, which is how a proof about the bits becomes a proof about numbers.
 - **It widens without being written.** An unsigned value stands wherever a `Nat0.Fast` is expected, and a signed one wherever a `Bin.Signed` is: with `x` and `y` of type `U8`, `(x : \Nat0.Fast) \add (y : \Nat0.Fast)` adds their values without wrapping, where `x \add y` wraps.
-- **Two widths meet through the value.** `U16.convert.from.nat0.fast x` reads an `x : U8` as a `U16`, and the same function keeps the low bits of a wider `x`.
+- **Two widths meet through the value.** `U16.interpret.nat0.fast x` reads an `x : U8` as a `U16`, and the same function keeps the low bits of a wider `x`.
 - **What they do not say.** That a result is the result of the numbers. `(200 \add 100)%u8` is not `300`, and each law that relates the two has the missing condition as a premise or states the wrapping.
 
 ---
@@ -71,13 +71,13 @@ What this section says of `U8` holds of every unsigned width, and what it says o
 
 `F32` and `F64` are the binary32 and the binary64 of IEEE 754. What this section says of `F32` holds of `F64`.
 
-- **A float is its bits.** `F32.convert.from.bits` and `F32.convert.into.bits` cross to and from the `U32` that holds them: `F32.convert.from.bits 0x3F800000%u32` is 1. There are no float literals.
+- **A float is its bits.** `b \into F32` and `x \into U32` cross to and from the `U32` that holds them: `0x3F800000%u32 \into F32` is 1. There are no float literals.
 - **The arithmetic takes its rounding mode first**: `F32.add IEEE754.Rounding.TiesToEven x y`. Each operation rounds the exact result once.
 - **There are two comparisons.** `F32.totalOrder.less_than` tests the `totalOrder` of IEEE 754: it orders every value, -0 before +0 and each NaN past the infinity of its sign. The `Ordered` instance of a float is this order, so `<=>` answers by it. `F32.numeric.compare` compares the values, and answers an `Option`: `None` when either side is a NaN, and `Some Comparison.Equal` for -0 against +0.
 - **Equality is equality of the bits.** `==` finds -0 and +0 different, and a NaN equal to itself.
-- **The exact value is a `Rational`.** `F32.convert.into.rational` gives it for a zero or a finite number, and `None` for an infinity or a NaN. It is for stating laws, not for computing.
+- **The exact value is a `Rational`.** `x \into Option \Rational` gives it for a zero or a finite number, and `None` for an infinity or a NaN. It is for stating laws, not for computing.
 - **What they do not have.** A class of [Algebra](algebra.md). A sum of floats is rounded, so the library declares none for their arithmetic; the instances of a float are `Comparable`, by its bits, and `Ordered`, by `totalOrder`.
 
 ---
 
-*Last revision: 2026-12-13*
+*Last revision: 2026-12-14*

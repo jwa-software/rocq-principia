@@ -18,8 +18,8 @@ From Principia Require Import Coding.All.
 Local Open Scope principia_nat0_scope.
 
 Compute List.Plus.maximum (3 :: 1 :: [2])%list_plus.          (* 3 *)
-Compute List.Fixed.convert.from.list 2 (1 :: 2 :: [])%list.    (* Some ... *)
-Compute List.Fixed.convert.from.list 3 (1 :: 2 :: [])%list.    (* None *)
+Compute (1 :: 2 :: [])%list \into Option \List.Fixed[2, \Nat0].   (* Some ... *)
+Compute (1 :: 2 :: [])%list \into Option \List.Fixed[3, \Nat0].   (* None *)
 
 Definition x : \List.Heterogeneous[\Nat0, \Bool] := (1, true)%list_heterogeneous.
 Compute List.Heterogeneous.get 1 x.                            (* Some true *)
@@ -46,7 +46,7 @@ Compute (x == x).                                              (* true *)
 - **The ends are total.** `List.Plus.head (5 :: 6 :: [7])` is `5`, with no `Option`, and so are `List.Plus.last`, `List.Plus.maximum` and `List.Plus.minimum`.
 - **Its length is a `Nat.Fast`**, the binary number with no zero.
 - **As a `List` does,** it is a `Monad`: `\pure a` is `[a]`, and `fs \ap xs` and `m \bind f` stay non-empty. It is ordered as the list of its elements, `x \precedes y`, and `++` cancels on either side.
-- **`List.Plus.convert.into.list`** gives the same elements as a `List`.
+- **`x \into \List[A]`** gives the same elements as a `List`.
 
 ---
 
@@ -54,7 +54,7 @@ Compute (x == x).                                              (* true *)
 
 - **The problem.** The coordinates of a point in three dimensions, a row of a table of fixed width: a list whose length is part of its type, so that a function on it never meets a list of another length.
 - **The type.** `\List.Fixed[n, A]`, in `theories/Types/Collection/List/Fixed.v`, is empty, `List.Fixed.Nil`, where `n` is `0`, and otherwise an element before a list of one element fewer, `List.Fixed.Cons`. Each constructor carries the proof that `n` fits it (`List.Fixed.Ended n`, `List.Fixed.Continued n`), so a list of another length cannot be built.
-- **The operations.** `f \map x` changes every element and keeps the length. `List.Fixed.get i x` gives the element at place `i`, `None` past the end. `List.Fixed.convert.into.list` gives the elements as a `List`, and `List.Fixed.convert.from.list n l` answers `None` for a list of any other length. `\cardinality x` is `n` itself. `==`, `\in`, `Hash` and `\precedes` read the list of the elements.
+- **The operations.** `f \map x` changes every element and keeps the length. `List.Fixed.get i x` gives the element at place `i`, `None` past the end. `x \into \List[A]` gives the elements as a `List`, and `l \into Option \List.Fixed[n, A]` answers `None` for a list of any other length. `\cardinality x` is `n` itself. `==`, `\in`, `Hash` and `\precedes` read the list of the elements.
 - **Written as a tuple.** A value is written `(1, 2, 3)%list_fixed`, one element with a comma after it, `(1, )%list_fixed`, and none `( )%list_fixed`; the type fixes the length.
 - **Place by place.** `List.Fixed.replicate n a` holds `n` copies of `a`, and is `\pure a`: `fs \ap xs` applies each function to the element at its place, an `Applicative` that keeps the length.
 - **Proofs.** `match ... by List.Fixed.induction` goes through a list of any length; a `match` takes apart a list of a given length without solving for it.
@@ -66,7 +66,7 @@ Compute (x == x).                                              (* true *)
 
 - **The problem.** A record of a name, an age and a flag holds a fixed number of values of different types. A list cannot hold them, and a nested `Product` has to be written anew for each number of places.
 - **The type.** `\List.Heterogeneous[A, B, ...]`, in `theories/Types/Collection/List/Heterogeneous.v`, holds one element of each of the types, in order: `\List.Heterogeneous[A,]` with one type, `\List.Heterogeneous[]` with none, and `\List.Heterogeneous[types]`, with no comma, for a list `types` of types. A value is written as a tuple under the key `%list_heterogeneous`: `(1, true)`, one element with a comma after it, `(1, )`, and none `( )`; `a :: x` puts `a` in front of a heterogeneous list `x`. The constructors are `List.Heterogeneous.Nil` and `List.Heterogeneous.Cons`.
-- **The operations.** `List.Heterogeneous.get i x` gives the element at place `i`, of the type `List.Heterogeneous.Element i types`. `\cardinality x` is the number of types in `types`. `List.Heterogeneous.concat` joins two, and `List.Heterogeneous.split` takes them apart again. `convert.into.product` and `convert.from.product` go between a list of two places and a pair.
+- **The operations.** `List.Heterogeneous.get i x` gives the element at place `i`, of the type `List.Heterogeneous.Element i types`. `\cardinality x` is the number of types in `types`. `List.Heterogeneous.concat` joins two, and `List.Heterogeneous.split` takes them apart again. `represent.product` and `interpret.product` go between a list of two places and a pair.
 - **Nesting and the classes.** A heterogeneous list may hold another one. `==`, `Hash` and `\precedes` (first elements first) read it when each of its types has them.
 - **What it does not say.** That an element is in it: its places have different types, so it has no membership and no `\map`.
 - **`Tuple`** is its name in `theories/Coding/Structure/Tuple.v`, which adds `Tuple.first` and `Tuple.rest`.
@@ -92,4 +92,4 @@ Compute (x == x).                                              (* true *)
 
 ---
 
-*Last revision: 2026-12-13*
+*Last revision: 2026-12-14*

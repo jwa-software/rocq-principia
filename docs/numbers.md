@@ -30,7 +30,7 @@ Compute 0x1F%n0.                            (* 31%n0 *)
 Compute (3 \sub 5)%z.                       (* -2 *)
 Compute (2 \pow 10)%n0.                     (* 1024%n0 *)
 Compute (3 \sub 5)%n0.                      (* None *)
-Compute Integer.convert.into.nat0 (-3)%z.   (* None *)
+Compute (-3)%z \into Option \Nat0.          (* None *)
 Compute Nat0.test.prime 13.                 (* true *)
 Compute (1011 \add 1)%nat0_fast.            (* 1100%nat0_fast *)
 Compute (0.5 \add 0.25)%q_fast.             (* 0.75%q_fast *)
@@ -64,10 +64,10 @@ Compute (0.5 \add 0.25)%q_fast.             (* 0.75%q_fast *)
 
 ## Conversions
 
-Every conversion of a type stands under its `convert` module: `<Type>.convert.into.x` goes from the type to `x`, and `<Type>.convert.from.x` from `x` to the type. The same holds of every type of the library that converts, not only the numbers.
+A value of one type becomes a value of another by `x \into B`, the class `Into` of `Types/Typeclass/Into.v`. A conversion that follows a convention the two types do not show -- a numeral, a base, a wrap-around -- is a function of the type instead: `<Type>.represent.x` writes a value of the type as `x`, and `<Type>.interpret.x` reads it back. The same holds of every type of the library that converts, not only the numbers.
 
-- **Upward, without being written.** A `Nat` stands wherever a `Nat0`, an `Integer` or a `Rational` is expected, and so on up; a `Nat.Fast` stands wherever a `Nat0.Fast` or a `Bin.Signed` is. The conversion is still printed in the goal, as `Nat0.Positive n`, so a `leibniz` step can be aimed at what the goal shows.
-- **Downward, by name, into an `Option`**, since there may be no answer: `Integer.convert.into.nat0 (-3)%z` is `None`. The laws of such a conversion stand under `narrowing`. See [Option](option.md) for how to take the value out.
+- **Upward, always written.** `n \into \Nat0` makes a `Nat0` of a `Nat`, and so on up to `Integer` and `Rational`; `p \into \Nat0.Fast` and `p \into Bin.Signed` do the same for a `Nat.Fast`. The library declares no coercion, so no conversion happens unwritten.
+- **Downward, into an `Option`**, since there may be no answer: `(-3)%z \into Option \Nat0` is `None`. The laws of such a conversion stand under `narrowing`. See [Option](option.md) for how to take the value out.
 
 ---
 
@@ -95,7 +95,7 @@ A property of a number is stated as a proposition and decided by a `Bool` test o
 - **`Nat.Fast` and `Nat0.Fast` also read decimal digits**, under a key of their own: `2024%nat_fast_decimal` is the same term as `11111101000%nat_fast`.
 - **Division takes a `Nat.Fast` divisor, which is never zero**: `(1011 \div 11%nat_fast)%nat0_fast` is three, `11%nat0_fast`.
 - **Their operations go past those of the unary types**: the bitwise `\and`, `\or` and `\xor`, the shifts, the square root `Nat0.Fast.root.square`, etc. `Nat0.Fast.Law.bitwise.and.remainder` joins `\and` to the remainder: when `m \add 1` is `2 \pow k`, `n \and m` is `n \modulo 2 \pow k`, so keeping the low bits takes the place of a division. It is proved once on `Nat0`, as `Nat0.Law.bitwise.and.remainder`, and moved by `mutatis mutandis`. `Nat0.Fast.Law.bitwise.and.folding` does the like for a Mersenne number: when `d \add 1` is `2 \pow k`, `n \modulo d` is `((n \and d) \add shift.right n k) \modulo d`, a remainder of a number about `k` bits shorter.
-- **Their laws are those of the unary types.** `Nat0.Fast.convert.into.nat0` converts a value, and a law per operation says what the operation becomes in `Nat0`, such as `Nat0.Fast.Law.conversion.addition`. The tactic `mutatis mutandis` uses those laws to move a whole statement.
+- **Their laws are those of the unary types.** `x \into \Nat0` converts a value, and a law per operation says what the operation becomes in `Nat0`, such as `Nat0.Fast.Law.conversion.addition`. The tactic `mutatis mutandis` uses those laws to move a whole statement.
 
 ---
 
@@ -108,4 +108,4 @@ A property of a number is stated as a proposition and decided by a `Bool` test o
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-14*

@@ -140,7 +140,7 @@ Both define a function whose calls do not go to a part of its argument. They dif
 |:---|:---|:---|
 | How it reads | `WF.recursion step x`: the step answers at `x` from the answers below `x` | an extra argument that shrinks at every call, beside the input |
 | What a call needs | a proof that the new argument is below the old | nothing: the fuel is one less |
-| When the fuel runs out | cannot happen | the function answers something, an error or a default, so a law has to say that the fuel given is enough (`Json.Law.conversion.utf8.string.inexhaustibility`) |
+| When the fuel runs out | cannot happen | the function answers something, an error or a default, so a law has to say that the fuel given is enough (`Json.Law.interpretation.utf8.string.inexhaustibility`) |
 | Its laws | `WF.Law.recursion.computation`, for a step that is extensional | each case of the function, by computation, and one law that more fuel gives the same answer |
 | Computing in Rocq | slow: a descent over a degenerate tree of a thousand nodes takes about two minutes | in proportion to the number of calls |
 | Running in OCaml | the proof is erased, and the function is a plain recursion | the same, with one more test at each call |
@@ -156,4 +156,4 @@ The orders and the lattices are relations with several of these properties at on
 
 ---
 
-*Last revision: 2026-12-13*
+*Last revision: 2026-12-14*

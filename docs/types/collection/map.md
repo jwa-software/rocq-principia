@@ -45,9 +45,9 @@ From Principia Require Import Coding.All.
 Local Open Scope principia_nat0_scope.
 
 Definition u : Map \Nat0 \Nat0 :=
-  Map.convert.from.list ((3 \product 30) :: (1 \product 10) :: (3 \product 33) :: [])%list.
+  ((3 \product 30) :: (1 \product 10) :: (3 \product 33) :: [])%list \into Map \Nat0 \Nat0.
 Compute Map.find 3 u.                                     (* Some 33 *)
-Compute Map.convert.into.list u.                          (* (3 \product 33) :: (1 \product 10) :: [] *)
+Compute u \into \List[\Nat0 \Product \Nat0].              (* (3 \product 33) :: (1 \product 10) :: [] *)
 Compute (u == Map.insert (1 \product 10) (Map.insert (3 \product 33) Map.empty)).
                                                           (* true *)
 ```
@@ -94,8 +94,8 @@ From Principia Require Import Coding.All.
 Local Open Scope principia_nat0_scope.
 
 Definition o : Map.Ordered \Nat0 \Nat0 :=
-  Map.Ordered.convert.from.list ((3 \product 30) :: (1 \product 10) :: (3 \product 33) :: [])%list.
-Compute Map.Ordered.convert.into.list o.                  (* (1 \product 10) :: (3 \product 33) :: [] *)
+  ((3 \product 30) :: (1 \product 10) :: (3 \product 33) :: [])%list \into Map.Ordered \Nat0 \Nat0.
+Compute o \into \List[\Nat0 \Product \Nat0].              (* (1 \product 10) :: (3 \product 33) :: [] *)
 Compute Map.Ordered.floor 2 o.                            (* Some (1 \product 10) *)
 Compute (o == Map.Ordered.insert (1 \product 10) (Map.Ordered.insert (3 \product 33) Map.Ordered.empty)).
                                                           (* true *)
@@ -124,7 +124,7 @@ With `n` and `m` the numbers of keys of the maps involved:
 | `filter` | O(n) | O(n log n), each pair that fails removed | O(n) |
 | `map`, `keys.list`, `values`, `fold`, `size` | O(n) | O(n) | O(n) |
 | `keys.menge`, the keys as a set | O(n^2), a `Menge K` | O(n log n), a `Menge.Ordered K` | O(n log n), a `Menge.Ordered K` |
-| `convert.from.list` | O(n^2); of two pairs with related keys the later stands | O(n log n); of two pairs with one key the later stands | O(n log n), runs merged as in a merge sort; the later stands |
+| `l \into` the map | O(n^2); of two pairs with related keys the later stands | O(n log n); of two pairs with one key the later stands | O(n log n), runs merged as in a merge sort; the later stands |
 | `Included`, `test.included` | O(n m) | O(n log m) | O(n log m) |
 | `m1 == m2` | O(n m), a submap each way | O(n + m), on the two lists of pairs | O(n), on the two trees |
 | `==` decides | `Map.Equivalent`: the same value, or none, at every key | `Map.Avl.Equivalent`: the same value, or none, at every key | `=` |
@@ -136,4 +136,4 @@ With `n` and `m` the numbers of keys of the maps involved:
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-14*

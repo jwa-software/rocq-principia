@@ -17,10 +17,10 @@ From Principia Require Import Coding.All.
 
 Local Open Scope principia_nat0_scope.
 
-Definition s := Menge.Avl.convert.from.list (3 :: 1 :: 3 :: 2 :: [])%list.
-Compute Menge.Avl.convert.into.list s.                     (* (1 :: 2 :: 3 :: [])%list *)
+Definition s := (3 :: 1 :: 3 :: 2 :: [])%list \into Menge.Avl \Nat0.
+Compute s \into \List[\Nat0].                             (* (1 :: 2 :: 3 :: [])%list *)
 Compute Menge.Avl.test.member 2 s.                         (* true *)
-Compute (s == Menge.Avl.convert.from.list (2 :: 1 :: 3 :: [])%list).
+Compute (s == ((2 :: 1 :: 3 :: [])%list \into Menge.Avl \Nat0)).
                                                            (* true *)
 ```
 
@@ -33,7 +33,7 @@ Compute (s == Menge.Avl.convert.from.list (2 :: 1 :: 3 :: [])%list).
 - **The operations.** `Menge.empty`, `Menge.insert a s`, `Menge.remove a s`, `Menge.filter p s`, `Menge.union`, `Menge.intersection`, `Menge.difference`, and `Menge.test.member a s`, which asks whether `s` holds an element related to `a`; each reads the list, in time linear in its length. A law about `Menge.filter p s` takes the premise that `p` gives related values the same answer.
 - **Writing a set.** The scope `%menge` gives the notations of `%menge_ordered`: `{}`, `{ 3, 1, 3 }`, `s ++ t`, `s ** t`, `s -- t`, and the words `\union`, `\intersection` and `\difference`.
 - **Comparing sets.** `s == t` decides whether two sets hold the same elements, which `Menge.Equivalent s t` states, so a `Menge` of `Menge`s holds no two sets with the same elements: `{ { 1, 2 }, { 2, 1 } }` holds one. The inclusion `Menge.Included s t` is a preorder, with the intersection, the union and `{}` as a distributive lattice bounded below: `(s [= t)%lattice` reads it.
-- **The sets of `Unit` are `Bool`.** `Unit` has one value, so a set of it is empty or holds that value. `Menge.convert.into.bool` and `Menge.convert.from.bool` turn the one into `false` and the other into `true` and back, and the operations agree: the union of two such sets is `\or`, the intersection `\and`, the difference `\nimplies`, and inclusion `\implies` (`Menge.Law.conversion.bool.union` and its siblings).
+- **The sets of `Unit` are `Bool`.** `Unit` has one value, so a set of it is empty or holds that value. `s \into \Bool` and `b \into Menge \Unit` turn the one into `false` and the other into `true` and back, and the operations agree: the union of two such sets is `\or`, the intersection `\and`, the difference `\nimplies`, and inclusion `\implies` (`Menge.Law.conversion.bool.union` and its siblings).
 - **What it does not say.** That two sets with the same elements are `=`: the list inside keeps the order of the insertions. A `Menge` has no order and no `Hash` of its own, since both would read the order of the list.
 
 ---
@@ -41,7 +41,7 @@ Compute (s == Menge.Avl.convert.from.list (2 :: 1 :: 3 :: [])%list).
 ## Menge.Avl
 
 - **The type.** `Menge.Avl A`, in `theories/Types/Collection/Menge/Avl.v`, holds a `Map.Avl A \Unit`: an AVL tree of its elements, each given the one value of `Unit`. The elements need an `Ordered` instance.
-- **The operations.** `Menge.Avl.test.member a s`, `Menge.Avl.insert a s` and `Menge.Avl.remove a s` follow one path of the tree, in time logarithmic in its size. `Menge.Avl.union` and `Menge.Avl.intersection` put the elements of one set into the other, or keep those the other holds; `Menge.Avl.difference` keeps the elements of the first set that the second does not hold. `Menge.Avl.minimum`, `maximum`, `floor` and `ceiling` follow one path, as for `Menge.Ordered`. `Menge.Avl.convert.into.list` gives the elements in increasing order.
+- **The operations.** `Menge.Avl.test.member a s`, `Menge.Avl.insert a s` and `Menge.Avl.remove a s` follow one path of the tree, in time logarithmic in its size. `Menge.Avl.union` and `Menge.Avl.intersection` put the elements of one set into the other, or keep those the other holds; `Menge.Avl.difference` keeps the elements of the first set that the second does not hold. `Menge.Avl.minimum`, `maximum`, `floor` and `ceiling` follow one path, as for `Menge.Ordered`. `s \into \List[A]` gives the elements in increasing order.
 - **Comparing sets.** `s == t` compares the elements in increasing order, not the trees, and decides `Menge.Avl.Equivalent s t`: the same elements in both (`Menge.Avl.Law.equality.reflection`). `Hash` reads the elements in increasing order, so two equivalent sets have one hash. The inclusion, the intersection, the union and the empty set make a distributive lattice bounded below.
 - **What it does not say.** That two sets with the same elements are `=`. An AVL tree takes its shape from the order of the insertions, so one set can sit in two trees; the laws of each operation hold up to `Menge.Avl.Equivalent`, as its `congruence` laws state. It has no order on the sets. The scope `%menge_avl` gives the notations of `%menge_ordered`: `{}`, `{ 3, 1, 3 }`, `s ++ t`, `s ** t`, `s -- t`, and the words `\union`, `\intersection` and `\difference`.
 
@@ -50,7 +50,7 @@ Compute (s == Menge.Avl.convert.from.list (2 :: 1 :: 3 :: [])%list).
 ## Menge.Ordered
 
 - **The type.** `Menge.Ordered A` holds the [`Tree.Canonical`](../../collections.md#treecanonical) of its elements, whose shape the elements fix, so two sets with the same elements are `=`.
-- **The operations.** `Menge.Ordered.empty` is the set of nothing, `Menge.Ordered.insert a s` and `Menge.Ordered.remove a s` change one element, and `Menge.Ordered.test.member a s` searches along one path of the tree. `Menge.Ordered.union`, `Menge.Ordered.intersection`, `Menge.Ordered.test.included`, etc., stand in the same file. `Menge.Ordered.convert.into.list` gives the elements in order. A change builds the tree again from the list of the elements, in time linear in their number.
+- **The operations.** `Menge.Ordered.empty` is the set of nothing, `Menge.Ordered.insert a s` and `Menge.Ordered.remove a s` change one element, and `Menge.Ordered.test.member a s` searches along one path of the tree. `Menge.Ordered.union`, `Menge.Ordered.intersection`, `Menge.Ordered.test.included`, etc., stand in the same file. `s \into \List[A]` gives the elements in order. A change builds the tree again from the list of the elements, in time linear in their number.
 - **Writing a set.** The scope `%menge_ordered` gives a set notations of its own. `{}` is the empty set, and `{ 3, 1, 3 }` is the set of `1` and `3`. `s ++ t` is the union, `s ** t` the intersection and `s -- t` the difference. The words `s \union t`, `s \intersection t` and `s \difference t` mean the same, and Rocq prints the symbols. Where a set is expected, the notations need no `%menge_ordered`, and the order of the set comes from the expected type: `Definition s : Menge.Ordered \Nat0 := { 3%n0, 1%n0, 2%n0 }.` Beside `=` and `==`, which expect no type of their own, they do: `({ 1%n0, 2%n0 } == { 2%n0, 1%n0 })%menge_ordered`.
 - **Lookups by position.** `Menge.Ordered.floor a s` is the greatest element at or below `a`, and `Menge.Ordered.ceiling a s` the least element at or above `a`. `Menge.Ordered.minimum s` and `Menge.Ordered.maximum s` are the two ends. Each answers `None` where no element fits, and each follows one path of the tree.
 - **Comparing sets.** `s == t` decides whether two sets hold the same elements, which is when `s = t`. Two sets are ordered as the lists of their elements, so `\precedes`, `<=>`, `\min` and `\max` compare them. The inclusion `Menge.Ordered.Included s t` is a partial order, with the intersection, the union and `{}` as a distributive lattice bounded below: `(s [= t)%lattice` reads it, see [Lattice](../../lattice.md).
@@ -76,4 +76,4 @@ Compute (s == Menge.Avl.convert.from.list (2 :: 1 :: 3 :: [])%list).
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-14*
