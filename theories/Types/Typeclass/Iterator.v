@@ -31,28 +31,29 @@ Abbreviation Iterator := T.
 
 Module fold. (* Iterator.fold *)
 
-(* One step of a recursion along [next]: [base] where [next s] is [None], and [combine a r] where
- * [next s] is [Some (a \product s')] and [r] is the answer at [s'].
+(* One step of [fold] at [s], given the accumulator [b]: [b] where [next s] is [None], and the walk
+ * from [s'] given [f b a] where [next s] is [Some (a \product s')], so that the walk goes on by a
+ * tail call.
  *)
 (* Iterator.fold.step *)
-(* [\forall {S : \Universe} {A : \Universe} {I : Iterator S A} {P : \Universe},
- *    P -> (A -> P -> P) ->
+(* [\forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe},
+ *    (B -> A -> B) ->
  *    Induction.Step (fun (s' : S) (s : S) . \forsome (a : A), next s = Some (a, s'))
- *      (fun (_ : S) . P)]
+ *      (fun (_ : S) . B -> B)]
  *)
 Definition step
-  : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {P : \Universe},
-      P -> (A -> P -> P) ->
+  : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe},
+      (B -> A -> B) ->
       Induction.Step (\fun (s' : S) (s : S) . \forsome (a : A), next s = Some (a \product s'))
-        (\fun (_ : S) . P)
-  := \fun {S : \Universe} {A : \Universe} {I : Iterator S A} {P : \Universe} (base : P)
-    (combine : A -> P -> P)
-      (s : S) (recurse : \forall (s' : S), (\forsome (a : A), next s = Some (a \product s')) -> P) .
-      match next s as o return next s = o -> P with
-      | None                 => \fun (_ : next s = None) . base
+        (\fun (_ : S) . B -> B)
+  := \fun {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe} (f : B -> A -> B)
+      (s : S)
+      (recurse : \forall (s' : S), (\forsome (a : A), next s = Some (a \product s')) -> B -> B) .
+      match next s as o return next s = o -> B -> B with
+      | None                 => \fun (_ : next s = None) (b : B) . b
       | Some (a \product s') =>
-          \fun (e : next s = Some (a \product s')) . combine a
-            (recurse s' (Exists.introduction a e))
+          \fun (e : next s = Some (a \product s')) (b : B) .
+            recurse s' (Exists.introduction a e) (f b a)
       end (Identity.reflexivity (next s)).
 
 Module avec. (* Iterator.fold.avec *)
@@ -102,40 +103,39 @@ End fold. (* Iterator.fold *)
 Definition fold :=
   \fun {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe} (f : B -> A -> B) (z : B)
     (s : S) .
-    WF.recursion (W := wf)
-      (fold.step (\fun (b : B) . b) (\fun (a : A) (k : B -> B) (b : B) . k (f b a))) s z.
+    WF.recursion (W := wf) (fold.step f) s z.
 
 Module Law. (* Iterator.Law *)
 
 (* Iterator.Law.computation *)
 Theorem computation
-  : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {P : \Universe}
-      (base : P) (combine : A -> P -> P) (s : S),
-      WF.recursion (W := wf) (fold.step base combine) s
+  : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe}
+      (f : B -> A -> B) (z : B) (s : S),
+      fold f z s
     = match next s with
-      | None                 => base
-      | Some (a \product s') => combine a (WF.recursion (W := wf) (fold.step base combine) s')
+      | None                 => z
+      | Some (a \product s') => fold f (f z a) s'
       end.
 Proof.
-  intros S A I P base combine s.
-  lemma extensional : Induction.Step.Extensional (fold.step (S := &S) &base &combine).
+  intros S A I B f z s.
+  lemma extensional : Induction.Step.Extensional (fold.step (S := &S) &f).
   {
     unfold Induction.Step.Extensional in |- *.
-    intros x f g h.
+    intros x g h k.
     unfold fold.step in |- *.
     lemma general
       : \forall (o : Option (&A \Product &S)) (e : next &x = o),
-          match o as o' return next &x = o' -> &P with
-          | None                 => \fun (_ : next &x = None) . &base
+          match o as o' return next &x = o' -> &B -> &B with
+          | None                 => \fun (_ : next &x = None) (b : &B) . b
           | Some (a \product s') =>
-              \fun (e' : next &x = Some (a \product s')) . &combine a
-                (&f s' (Exists.introduction a e'))
+              \fun (e' : next &x = Some (a \product s')) (b : &B) .
+                &g s' (Exists.introduction a e') (&f b a)
           end e
-        = match o as o' return next &x = o' -> &P with
-          | None                 => \fun (_ : next &x = None) . &base
+        = match o as o' return next &x = o' -> &B -> &B with
+          | None                 => \fun (_ : next &x = None) (b : &B) . b
           | Some (a \product s') =>
-              \fun (e' : next &x = Some (a \product s')) . &combine a
-                (&g s' (Exists.introduction a e'))
+              \fun (e' : next &x = Some (a \product s')) (b : &B) .
+                &h s' (Exists.introduction a e') (&f b a)
           end e.
     {
       intros o.
@@ -144,12 +144,18 @@ Proof.
         quod idem est.
       - match &p with | a s' end.
         intros e.
-        leibniz (&h &s' (Exists.introduction &a &e)) in |- *.
-        quod idem est.
+        ipso
+          (congru (\fun (u : &B -> &B) (b : &B) . u (&f b &a)),
+            (&k &s' (Exists.introduction &a &e))).
     }
     ipso (&general (next &x) (Identity.reflexivity (next &x))).
   }
-  leibniz (WF.Law.recursion.computation (W := wf) &extensional &s) in |- *.
+  unfold fold in |- *.
+  congru (\fun (u : &B -> &B) . u &z),
+    (WF.Law.recursion.computation (W := wf) &extensional &s) |- u.
+  simpl &u.
+  leibniz &u in |- *.
+  rm &u.
   unfold fold.step at 1 in |- *.
   match (next &s) with | | p end.
   - quod idem est.
@@ -168,12 +174,8 @@ Theorem base
       next s = None -> fold f z s = z.
 Proof.
   intros S A I B f z s e.
-  unfold fold in |- *.
-  congru (\fun (k : &B -> &B) . k &z),
-    (computation (\fun (b : &B) . b) (\fun (a : &A) (k : &B -> &B) (b : &B) . k (&f b a)) &s) |- u.
-  simpl &u.
   leibniz
-    -> &u,
+    -> (computation &f &z &s),
     -> &e
     in |- *.
   quod idem est.
@@ -186,12 +188,8 @@ Theorem recurrence
       next s = Some (a \product s') -> fold f z s = fold f (f z a) s'.
 Proof.
   intros S A I B f z s a s' e.
-  unfold fold in |- *.
-  congru (\fun (k : &B -> &B) . k &z),
-    (computation (\fun (b : &B) . b) (\fun (a : &A) (k : &B -> &B) (b : &B) . k (&f b a)) &s) |- u.
-  simpl &u.
   leibniz
-    -> &u,
+    -> (computation &f &z &s),
     -> &e
     in |- *.
   quod idem est.
