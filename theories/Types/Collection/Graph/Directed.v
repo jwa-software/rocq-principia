@@ -700,7 +700,7 @@ Proof.
   - let proof same := modus aequans (Setoid.Decidable.reflection &x &v), &e.
     leibniz &same in |- *.
     leibniz (Map.Ordered.Law.removal.absence &v &m) in |- *.
-    unfold (_ \map _), Option_functor, Option.map, Option.unwrap.or in |- *.
+    unfold (_ \map _), Option.Option_functor, Option.map, Option.unwrap.or in |- *.
     leibniz (Menge.Ordered.Law.empty.membership &y) in |- *.
     divide et impera.
     + quod est absurdum.
@@ -711,14 +711,14 @@ Proof.
   - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &v), &n.
     leibniz (Map.Ordered.Law.removal.independence &x &v &m &different) in |- *.
     match (Map.Ordered.find &x &m) with | | s end.
-    + unfold (_ \map _), Option_functor, Option.map, Option.unwrap.or in |- *.
+    + unfold (_ \map _), Option.Option_functor, Option.map, Option.unwrap.or in |- *.
       leibniz (Menge.Ordered.Law.empty.membership &y) in |- *.
       divide et impera.
       * quod est absurdum.
       * intro h.
         match &h with | f _ end.
         ex &f quodlibet.
-    + unfold (_ \map _), Option_functor, Option.map, Option.unwrap.or in |- *.
+    + unfold (_ \map _), Option.Option_functor, Option.map, Option.unwrap.or in |- *.
       let proof r := Menge.Ordered.Law.removal.membership &v &y &s.
       divide et impera.
       * intro h.

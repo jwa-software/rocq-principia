@@ -913,16 +913,12 @@ Proof.
   - leibniz (all.case.recurrence &v &l') in |- *.
     let proof c := not.De.Morgan.and &v (all &l').
     leibniz &IH in &c.
-    apply \delta-reduction (_ \map _), List.List_functor to |- *.
-    apply \beta-reduction to |- *.
-    apply \iota-reduction to |- *.
-    apply \beta-reduction to |- *.
     leibniz (List.Law.mapping.case.recurrence (\not) &v &l') in |- *.
     apply \delta-reduction any to |- *.
     apply \beta-reduction to |- *.
     leibniz
       (List.Law.folding.map.case.recurrence (\or) Kleene3.false (\fun (v : Kleene3) . v) (\not &v)
-        (List.map (\not) &l'))
+        ((\not) \map &l'))
       in |- *.
     ipso &c.
 Qed.
@@ -942,12 +938,8 @@ Proof.
     let proof c
       := conversion.and &b (List.fold.map (\and) Bool.true (\fun (b : \Bool) . b) &l').
     leibniz &IH in &c.
-    apply \delta-reduction (_ \map _), List.List_functor to |- *.
-    apply \beta-reduction to |- *.
-    apply \iota-reduction to |- *.
-    apply \beta-reduction to |- *.
     leibniz (List.Law.mapping.case.recurrence (\into Kleene3) &b &l') in |- *.
-    leibniz (all.case.recurrence (&b \into Kleene3) (List.map (\into Kleene3) &l')) in |- *.
+    leibniz (all.case.recurrence (&b \into Kleene3) ((\into Kleene3) \map &l')) in |- *.
     ipso &c.
 Qed.
 
@@ -964,17 +956,13 @@ Proof.
     ipso (Kleene3.Law.information.reflexivity Kleene3.true).
   - intro h.
     match &h : Conjunction with | introduction a b end.
-    apply \delta-reduction (_ \map _), List.List_functor to |- *.
-    apply \beta-reduction to |- *.
-    apply \iota-reduction to |- *.
-    apply \beta-reduction to |- *.
     leibniz
       -> (List.Law.mapping.case.recurrence &f &x &l'),
       -> (List.Law.mapping.case.recurrence &g &x &l')
       in |- *.
     leibniz
-      -> (all.case.recurrence (&f &x) (List.map &f &l')),
-      -> (all.case.recurrence (&g &x) (List.map &g &l'))
+      -> (all.case.recurrence (&f &x) (&f \map &l')),
+      -> (all.case.recurrence (&g &x) (&g \map &l'))
       in |- *.
     ipso (information.monotonicity.and &a (&IH &b)).
 Qed.
@@ -1089,12 +1077,8 @@ Proof.
   - leibniz (any.case.recurrence &v &l') in |- *.
     let proof c := not.De.Morgan.or &v (any &l').
     leibniz &IH in &c.
-    apply \delta-reduction (_ \map _), List.List_functor to |- *.
-    apply \beta-reduction to |- *.
-    apply \iota-reduction to |- *.
-    apply \beta-reduction to |- *.
     leibniz (List.Law.mapping.case.recurrence (\not) &v &l') in |- *.
-    leibniz (all.case.recurrence (\not &v) (List.map (\not) &l')) in |- *.
+    leibniz (all.case.recurrence (\not &v) ((\not) \map &l')) in |- *.
     ipso &c.
 Qed.
 
@@ -1113,12 +1097,8 @@ Proof.
     let proof c
       := conversion.or &b (List.fold.map (\or) Bool.false (\fun (b : \Bool) . b) &l').
     leibniz &IH in &c.
-    apply \delta-reduction (_ \map _), List.List_functor to |- *.
-    apply \beta-reduction to |- *.
-    apply \iota-reduction to |- *.
-    apply \beta-reduction to |- *.
     leibniz (List.Law.mapping.case.recurrence (\into Kleene3) &b &l') in |- *.
-    leibniz (any.case.recurrence (&b \into Kleene3) (List.map (\into Kleene3) &l')) in |- *.
+    leibniz (any.case.recurrence (&b \into Kleene3) ((\into Kleene3) \map &l')) in |- *.
     ipso &c.
 Qed.
 
@@ -1135,17 +1115,13 @@ Proof.
     ipso (Kleene3.Law.information.reflexivity Kleene3.false).
   - intro h.
     match &h : Conjunction with | introduction a b end.
-    apply \delta-reduction (_ \map _), List.List_functor to |- *.
-    apply \beta-reduction to |- *.
-    apply \iota-reduction to |- *.
-    apply \beta-reduction to |- *.
     leibniz
       -> (List.Law.mapping.case.recurrence &f &x &l'),
       -> (List.Law.mapping.case.recurrence &g &x &l')
       in |- *.
     leibniz
-      -> (any.case.recurrence (&f &x) (List.map &f &l')),
-      -> (any.case.recurrence (&g &x) (List.map &g &l'))
+      -> (any.case.recurrence (&f &x) (&f \map &l')),
+      -> (any.case.recurrence (&g &x) (&g \map &l'))
       in |- *.
     ipso (information.monotonicity.or &a (&IH &b)).
 Qed.

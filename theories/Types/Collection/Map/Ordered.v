@@ -3677,7 +3677,7 @@ Proof.
     match (find &k &m1) with | | a end; try? [quod idem est].
     match (find &k &m2) with | | b end; try? [quod idem est].
     match (find &k &m3) with | | c end; try? [quod idem est].
-    unfold (_ \bind _), Option_monad, (_ \map _), Option_functor in |- *.
+    unfold (_ \bind _), Option_monad, (_ \map _), Option.Option_functor in |- *.
     simpl.
     leibniz (Associative.associativity &a &b &c) in |- *.
     quod idem est.
@@ -3700,7 +3700,7 @@ Proof.
     leibniz (retrieval &f &k &m1 &m2) in |- *.
     leibniz (retrieval &f &k &m2 &m1) in |- *.
     match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; try? [quod idem est].
-    unfold (_ \bind _), Option_monad, (_ \map _), Option_functor in |- *.
+    unfold (_ \bind _), Option_monad, (_ \map _), Option.Option_functor in |- *.
     simpl.
     leibniz (Commutative.commutativity &a &b) in |- *.
     quod idem est.
@@ -3721,7 +3721,7 @@ Proof.
     intro k.
     leibniz (retrieval &f &k &m &m) in |- *.
     match (find &k &m) with | | a end; try? [quod idem est].
-    unfold (_ \bind _), Option_monad, (_ \map _), Option_functor in |- *.
+    unfold (_ \bind _), Option_monad, (_ \map _), Option.Option_functor in |- *.
     simpl.
     leibniz (Idempotent.idempotence &a) in |- *.
     quod idem est.
@@ -3851,9 +3851,7 @@ Proof.
   intros K E R O V W f k l.
   match &l with | | q l' by IH end by List.induction.
   - quod idem est.
-  - unfold (_ \map _) at 1 in |- *.
-    unfold List.List_functor in |- *.
-    leibniz
+  - leibniz
       (List.Law.mapping.case.recurrence
         (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) &q &l')
       in |- *.

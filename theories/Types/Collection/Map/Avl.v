@@ -2014,7 +2014,7 @@ Proof.
   let proof o'
     : Tree.Avl.Ordered &R (Tree.Avl.map \pi_1 (tree.insert &k &v &t))
     := order (insert (&k \product &v) (Map.Avl.introduction &t &p)).
-  unfold find, insert, Product.first, Product.second in |- *.
+  unfold find, insert, \pi_1, \pi_2 in |- *.
   leibniz
     (conversion1.into.avl.computation
       (tree.insert &k &v &t) (tree.insertion.validity &k &v &t &p))
@@ -2041,7 +2041,7 @@ Proof.
   let proof o'
     : Tree.Avl.Ordered &R (Tree.Avl.map \pi_1 (tree.insert &k &v &t))
     := order (insert (&k \product &v) (Map.Avl.introduction &t &p)).
-  unfold find, insert, Product.first, Product.second in |- *.
+  unfold find, insert, \pi_1, \pi_2 in |- *.
   leibniz
     -> (conversion1.into.avl.computation &t &p),
     -> (conversion1.into.avl.computation
@@ -2182,7 +2182,7 @@ Proof.
   match &m with | introduction t p end.
   leibniz (conversion1.into.avl.computation &t &p) in &e.
   unfold (\cardinality _), Map_Avl_sized in |- *.
-  unfold size, insert, Product.first, Product.second in |- *.
+  unfold size, insert, \pi_1, \pi_2 in |- *.
   leibniz
     -> (conversion1.into.avl.computation &t &p),
     -> (conversion1.into.avl.computation
@@ -2209,7 +2209,7 @@ Proof.
   match &m with | introduction t p end.
   leibniz (conversion1.into.avl.computation &t &p) in &e.
   unfold (\cardinality _), Map_Avl_sized in |- *.
-  unfold size, insert, Product.first, Product.second in |- *.
+  unfold size, insert, \pi_1, \pi_2 in |- *.
   leibniz
     -> (conversion1.into.avl.computation &t &p),
     -> (conversion1.into.avl.computation
@@ -2345,7 +2345,7 @@ Theorem retrieval
 Proof.
   intros K E V R O k v m t.
   unfold test.member in &t.
-  unfold extend, Product.first in |- *.
+  unfold extend, \pi_1 in |- *.
   match (find &k &m) with | | w end.
   - ipso (insertion.retrieval &k &v &m).
   - ex &t quodlibet.
@@ -2360,7 +2360,7 @@ Theorem preservation
 Proof.
   intros K E V R O k v m t.
   unfold test.member in &t.
-  unfold extend, Product.first in |- *.
+  unfold extend, \pi_1 in |- *.
   match (find &k &m) with | | w end.
   - ex &t quodlibet.
   - quod idem est.
@@ -2373,7 +2373,7 @@ Theorem independence
       \neg (j = k) -> find j (extend (k \product v) m) = find j m.
 Proof.
   intros K E V R O j k v m jk.
-  unfold extend, Product.first in |- *.
+  unfold extend, \pi_1 in |- *.
   match (find &k &m) with | | w end.
   - ipso (insertion.independence &j &k &v &m &jk).
   - quod idem est.
@@ -2391,7 +2391,7 @@ Proof.
   intros K E V R O k v m t.
   let proof g := insertion.size.growth &k &v &m &t.
   unfold test.member in &t.
-  unfold extend, Product.first in |- *.
+  unfold extend, \pi_1 in |- *.
   match (find &k &m) with | | w end.
   - ipso &g.
   - ex &t quodlibet.
@@ -4086,7 +4086,7 @@ Proof.
   match (find &k &m1) with | | a end; try? [quod idem est].
   match (find &k &m2) with | | b end; try? [quod idem est].
   match (find &k &m3) with | | c end; try? [quod idem est].
-  unfold (_ \bind _), Option_monad, (_ \map _), Option_functor in |- *.
+  unfold (_ \bind _), Option_monad, (_ \map _), Option.Option_functor in |- *.
   simpl.
   leibniz (Associative.associativity &a &b &c) in |- *.
   quod idem est.
@@ -4104,7 +4104,7 @@ Proof.
   leibniz (retrieval &f &k &m1 &m2) in |- *.
   leibniz (retrieval &f &k &m2 &m1) in |- *.
   match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; try? [quod idem est].
-  unfold (_ \bind _), Option_monad, (_ \map _), Option_functor in |- *.
+  unfold (_ \bind _), Option_monad, (_ \map _), Option.Option_functor in |- *.
   simpl.
   leibniz (Commutative.commutativity &a &b) in |- *.
   quod idem est.
@@ -4121,7 +4121,7 @@ Proof.
   intro k.
   leibniz (retrieval &f &k &m &m) in |- *.
   match (find &k &m) with | | a end; try? [quod idem est].
-  unfold (_ \bind _), Option_monad, (_ \map _), Option_functor in |- *.
+  unfold (_ \bind _), Option_monad, (_ \map _), Option.Option_functor in |- *.
   simpl.
   leibniz (Idempotent.idempotence &a) in |- *.
   quod idem est.

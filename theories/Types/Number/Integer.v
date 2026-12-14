@@ -508,6 +508,17 @@ Proof.
   quod idem est.
 Qed.
 
+(* Converting a [Nat] into an [Integer] through [Nat0] gives what the conversion straight into
+ * [Integer] gives.
+ *)
+(* Integer.Law.conversion.from.nat.factorization *)
+Theorem factorization
+  : \forall (p : \Nat), p \into \Nat0 \into \Integer = p \into \Integer.
+Proof.
+  intro p.
+  quod idem est.
+Qed.
+
 End nat. (* Integer.Law.conversion.from.nat *)
 
 End from. (* Integer.Law.conversion.from *)

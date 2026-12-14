@@ -330,6 +330,14 @@ Proof.
   quod idem est.
 Qed.
 
+(* Nat0.Law.conversion.from.nat.power *)
+Theorem power
+  : \forall (m : \Nat) (k : \Nat), (m \into \Nat0) \pow (k \into \Nat0) = (m \pow k) \into \Nat0.
+Proof.
+  intros m k.
+  quod idem est.
+Qed.
+
 End nat. (* Nat0.Law.conversion.from.nat *)
 
 End from. (* Nat0.Law.conversion.from *)
@@ -6112,6 +6120,15 @@ Proof.
     (multiplication.associativity
         &n ((+ two) \pow &a) ((+ two) \pow &b))
     in |- *.
+  quod idem est.
+Qed.
+
+(* Nat0.Law.shifting.left.product *)
+Theorem product
+  : \forall (n : \Nat0) (k : \Nat),
+      shift.left n (k \into \Nat0) = n \mul ((two \pow k) \into \Nat0).
+Proof.
+  intros n k.
   quod idem est.
 Qed.
 

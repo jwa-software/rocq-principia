@@ -149,7 +149,7 @@ Definition adjoin := \fun {A : \Universe} (op : A -> A -> A) (o1 : Option A) (o2
       end
   end.
 
-Module Law. (* Option.Law *)
+Module Law1. (* Option.Law *)
 
 Module some. (* Option.Law.some *)
 
@@ -164,7 +164,7 @@ Qed.
 
 End some. (* Option.Law.some *)
 
-Module mapping. (* Option.Law.mapping *)
+Module mapping1. (* Option.Law.mapping *)
 
 (* Option.Law.mapping.identity *)
 Theorem identity
@@ -196,7 +196,7 @@ Proof.
   quod idem est.
 Qed.
 
-End mapping. (* Option.Law.mapping *)
+End mapping1. (* Option.Law.mapping *)
 
 Module binding. (* Option.Law.binding *)
 
@@ -493,7 +493,37 @@ Qed.
 
 End adjoining. (* Option.Law.adjoining *)
 
-End Law. (* Option.Law *)
+End Law1. (* Option.Law *)
+
+Import Law1.
+
+#[export]
+Instance Option_functor
+  : Functor T :=
+  {| Functor.map            := \fun (A : \Universe) (B : \Universe) . map
+   ; Functor.identity       := @Law1.mapping1.identity
+   ; Functor.composition    := @Law1.mapping1.composition
+   ; Functor.extensionality := @Law1.mapping1.extensionality |}.
+
+Module Law2. (* Option.Law *)
+
+Module mapping2. (* Option.Law.mapping *)
+
+(* Option.Law.mapping.some *)
+Theorem some
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (a : A), f \map (Some a) = Some (f a).
+Proof.
+  intros A B f a.
+  quod idem est.
+Qed.
+
+End mapping2. (* Option.Law.mapping *)
+
+Module mapping := mapping1 <+ mapping2. (* Option.Law.mapping *)
+
+End Law2. (* Option.Law *)
+
+Module Law := Law1 <+ Law2. (* Option.Law *)
 
 (* An option tells its values apart when the values it holds do. *)
 #[export]
@@ -519,6 +549,8 @@ Abbreviation Option := Option.T.
 Existing Instance Option.Option_comparable.
 #[export]
 Existing Instance Option.Option_hash.
+#[export]
+Existing Instance Option.Option_functor.
 
 (* [Some] and [None] stay reachable unprefixed, as patterns too. A later
  * file declaring its own [Some] rebinds this one with no warning.
@@ -536,17 +568,9 @@ Abbreviation Some := Option.Some.
 Register Option as core.option.type.
 
 #[export]
-Instance Option_functor
-  : Functor Option :=
-  {| Functor.map            := \fun (A : \Universe) (B : \Universe) . Option.map
-   ; Functor.identity       := @Option.Law.mapping.identity
-   ; Functor.composition    := @Option.Law.mapping.composition
-   ; Functor.extensionality := @Option.Law.mapping.extensionality |}.
-
-#[export]
 Instance Option_applicative
   : Applicative Option :=
-  {| Applicative.functor      := Option_functor
+  {| Applicative.functor      := Option.Option_functor
    ; Applicative.pure         := \fun (A : \Universe) (a : A) . Some a
    ; Applicative.ap           := \fun (A : \Universe) (B : \Universe) . Option.ap
    ; Applicative.identity     := @Option.Law.application.identity

@@ -2034,6 +2034,11 @@ Qed.
 
 End bounding. (* List.Law.bounding *)
 
+End Law2. (* List.Law *)
+Import Law2.
+
+Module Law3. (* List.Law *)
+
 Module mapping1. (* List.Law.mapping *)
 
 Module accumulator. (* List.Law.mapping.accumulator *)
@@ -2068,19 +2073,25 @@ Qed.
 
 End accumulator. (* List.Law.mapping.accumulator *)
 
-Module case. (* List.Law.mapping.case *)
+End mapping1. (* List.Law.mapping *)
 
-(* List.Law.mapping.case.base *)
-Theorem base
+End Law3. (* List.Law *)
+Import Law3.
+
+(* The laws of [List.Law.mapping.case] and [List.Law.mapping.distributivity] are stated with [\map]
+ * once the [Functor] instance stands; these lemmas state them on [map], for the proofs that run
+ * on [map] before and after the instance.
+ *)
+#[local]
+Lemma mapping_case_base
   : \forall {A : \Universe} {B : \Universe} (f : A -> B), map f [] = [].
 Proof.
   intros A B f.
   quod idem est.
 Qed.
 
-(* The image of [a :: l] is the image of [a] before the image of [l]. *)
-(* List.Law.mapping.case.recurrence *)
-Theorem recurrence
+#[local]
+Lemma mapping_case_recurrence
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (a : A) (l : \List[A]),
       map f (a :: l) = f a :: map f l.
 Proof.
@@ -2096,7 +2107,25 @@ Proof.
     = &f &a :: map &f &l                                  per definitionem.
 Qed.
 
-End case. (* List.Law.mapping.case *)
+#[local]
+Lemma mapping_distributivity
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l1 : \List[A]) (l2 : \List[A]),
+      map f (l1 ++ l2) = map f l1 ++ map f l2.
+Proof.
+  intros A B f l1 l2.
+  match &l1 with | | a l1' by IH end by List.induction; try? [quod idem est].
+  euclid map &f ((&a :: &l1') ++ &l2)
+    = map &f (&a :: (&l1' ++ &l2))         per concatenation.case.recurrence &a &l1' &l2
+    = &f &a :: map &f (&l1' ++ &l2)        per mapping_case_recurrence &f &a (&l1' ++ &l2)
+    = &f &a :: (map &f &l1' ++ map &f &l2) per &IH
+    = (&f &a :: map &f &l1') ++ map &f &l2
+        per concatenation.case.recurrence (&f &a) (map &f &l1') (map &f &l2)
+    = map &f (&a :: &l1') ++ map &f &l2    per mapping_case_recurrence &f &a &l1'.
+Qed.
+
+Module Law4. (* List.Law *)
+
+Module mapping2. (* List.Law.mapping *)
 
 (* List.Law.mapping.identity *)
 Theorem identity
@@ -2105,7 +2134,7 @@ Proof.
   intros A l.
   match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   leibniz
-    -> (mapping1.case.recurrence (\fun (b : &A) . b) &a &l'),
+    -> (mapping_case_recurrence (\fun (b : &A) . b) &a &l'),
     -> &IH
     in |- *.
   quod idem est.
@@ -2120,14 +2149,14 @@ Proof.
   intros A B C f g l.
   match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   euclid map &g (map &f (&a :: &l'))
-    = map &g (&f &a :: map &f &l')                        per mapping1.case.recurrence &f &a &l'
+    = map &g (&f &a :: map &f &l')                        per mapping_case_recurrence &f &a &l'
     = &g (&f &a) :: map &g (map &f &l')
-        per mapping1.case.recurrence &g (&f &a) (map &f &l')
+        per mapping_case_recurrence &g (&f &a) (map &f &l')
     = &g (&f &a) :: map (\fun (b : &A) . &g (&f b)) &l'   per &IH
     = (\fun (b : &A) . &g (&f b)) &a :: map (\fun (b : &A) . &g (&f b)) &l'
         per definitionem
     = map (\fun (b : &A) . &g (&f b)) (&a :: &l')
-        per mapping1.case.recurrence (\fun (b : &A) . &g (&f b)) &a &l'.
+        per mapping_case_recurrence (\fun (b : &A) . &g (&f b)) &a &l'.
 Qed.
 
 (* List.Law.mapping.extensionality *)
@@ -2138,10 +2167,49 @@ Proof.
   intros A B f g l h.
   match &l with | Nil | Cons a (l' by IH) end by List.induction; try? [quod idem est].
   euclid map &f (&a :: &l')
-    = &f &a :: map &f &l' per mapping1.case.recurrence &f &a &l'
+    = &f &a :: map &f &l' per mapping_case_recurrence &f &a &l'
     = &g &a :: map &g &l' per &h &a, &IH
-    = map &g (&a :: &l')  per mapping1.case.recurrence &g &a &l'.
+    = map &g (&a :: &l')  per mapping_case_recurrence &g &a &l'.
 Qed.
+
+End mapping2. (* List.Law.mapping *)
+
+End Law4. (* List.Law *)
+Import Law4.
+
+#[export]
+Instance List_functor
+  : Functor List :=
+  {| Functor.map            := \fun (A : \Universe) (B : \Universe) . map
+   ; Functor.identity       := @mapping2.identity
+   ; Functor.composition    := @mapping2.composition
+   ; Functor.extensionality := @mapping2.extensionality |}.
+
+Module Law5. (* List.Law *)
+
+Module mapping3. (* List.Law.mapping *)
+
+Module case. (* List.Law.mapping.case *)
+
+(* List.Law.mapping.case.base *)
+Theorem base
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B), f \map [] = [].
+Proof.
+  intros A B f.
+  quod idem est.
+Qed.
+
+(* The image of [a :: l] is the image of [a] before the image of [l]. *)
+(* List.Law.mapping.case.recurrence *)
+Theorem recurrence
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (a : A) (l : \List[A]),
+      f \map (a :: l) = f a :: (f \map l).
+Proof.
+  intros A B f a l.
+  ipso (mapping_case_recurrence f a l).
+Qed.
+
+End case. (* List.Law.mapping.case *)
 
 Module distributivity. (* List.Law.mapping.distributivity *)
 
@@ -2150,39 +2218,15 @@ Module over. (* List.Law.mapping.distributivity.over *)
 (* List.Law.mapping.distributivity.over.concatenation *)
 Theorem concatenation
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l1 : \List[A]) (l2 : \List[A]),
-      map f (l1 ++ l2) = map f l1 ++ map f l2.
+      f \map (l1 ++ l2) = (f \map l1) ++ (f \map l2).
 Proof.
   intros A B f l1 l2.
-  match &l1 with | | a l1' by IH end by List.induction; try? [quod idem est].
-  euclid map &f ((&a :: &l1') ++ &l2)
-    = map &f (&a :: (&l1' ++ &l2))         per concatenation.case.recurrence &a &l1' &l2
-    = &f &a :: map &f (&l1' ++ &l2)        per mapping1.case.recurrence &f &a (&l1' ++ &l2)
-    = &f &a :: (map &f &l1' ++ map &f &l2) per &IH
-    = (&f &a :: map &f &l1') ++ map &f &l2
-        per concatenation.case.recurrence (&f &a) (map &f &l1') (map &f &l2)
-    = map &f (&a :: &l1') ++ map &f &l2    per mapping1.case.recurrence &f &a &l1'.
+  ipso (mapping_distributivity f l1 l2).
 Qed.
 
 End over. (* List.Law.mapping.distributivity.over *)
 
 End distributivity. (* List.Law.mapping.distributivity *)
-
-End mapping1. (* List.Law.mapping *)
-
-End Law2. (* List.Law *)
-Import Law2.
-
-#[export]
-Instance List_functor
-  : Functor List :=
-  {| Functor.map            := \fun (A : \Universe) (B : \Universe) . map
-   ; Functor.identity       := @mapping1.identity
-   ; Functor.composition    := @mapping1.composition
-   ; Functor.extensionality := @mapping1.extensionality |}.
-
-Module Law3. (* List.Law *)
-
-Module mapping2. (* List.Law.mapping *)
 
 (* A function that undoes itself, mapped twice, gives the list back. *)
 (* List.Law.mapping.involution *)
@@ -2198,8 +2242,8 @@ Proof.
   apply \beta-reduction to |- *.
   match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   euclid map &f (map &f (&a :: &l'))
-    = map &f (&f &a :: map &f &l')      per mapping1.case.recurrence &f &a &l'
-    = &f (&f &a) :: map &f (map &f &l') per mapping1.case.recurrence &f (&f &a) (map &f &l')
+    = map &f (&f &a :: map &f &l')      per mapping_case_recurrence &f &a &l'
+    = &f (&f &a) :: map &f (map &f &l') per mapping_case_recurrence &f (&f &a) (map &f &l')
     = &a :: &l'                         per &h &a, &IH.
 Qed.
 
@@ -2218,7 +2262,7 @@ Proof.
   apply \beta-reduction to |- *.
   match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   leibniz
-    -> (mapping1.case.recurrence &f &a &l'),
+    -> (mapping_case_recurrence &f &a &l'),
     -> &IH,
     -> (folding1.right.case.recurrence (\fun (b : &A) (mapped : \List[&B]) . &f b :: mapped) [] &a &l')
     in |- *.
@@ -2241,10 +2285,10 @@ Proof.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   match l with | | b l' by IH end by List.induction.
-  - leibniz (mapping1.case.base &f) in |- *.
+  - leibniz (mapping_case_base &f) in |- *.
     simpl.
     ut supra.
-  - leibniz (mapping1.case.recurrence &f &b &l') in |- *.
+  - leibniz (mapping_case_recurrence &f &b &l') in |- *.
     simpl.
     intro h.
     match h with | e | h' end.
@@ -2266,7 +2310,7 @@ Proof.
   match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   euclid \cardinality (&f \map (&a :: &l'))
     = \cardinality (map &f (&a :: &l'))       per definitionem
-    = \cardinality (&f &a :: map &f &l')      per mapping1.case.recurrence &f &a &l'
+    = \cardinality (&f &a :: map &f &l')      per mapping_case_recurrence &f &a &l'
     = \cardinality ((&f &a) :: (&f \map &l')) per definitionem
     = \increment (\cardinality (&f \map &l'))  per length.case.recurrence (&f &a) (&f \map &l')
     = \increment (\cardinality &l')            per &IH
@@ -2293,10 +2337,10 @@ Proof.
   apply \beta-reduction to |- *.
   divide et impera.
   - match l with | | a l' by IH end by List.induction.
-    + leibniz (mapping1.case.base &f) in |- *.
+    + leibniz (mapping_case_base &f) in |- *.
       simpl.
       quod est absurdum.
-    + leibniz (mapping1.case.recurrence &f &a &l') in |- *.
+    + leibniz (mapping_case_recurrence &f &a &l') in |- *.
       simpl.
       intro h.
       match h with | e | h' end.
@@ -2311,14 +2355,14 @@ Proof.
     match w with | a c end.
     match c with | m e end.
     leibniz e in |- *.
-    ipso (mapping2.preservation.membership f a l m).
+    ipso (mapping3.preservation.membership f a l m).
 Qed.
 
 End membership. (* List.Law.mapping.membership *)
 
-End mapping2. (* List.Law.mapping *)
+End mapping3. (* List.Law.mapping *)
 
-Module mapping := mapping1 <+ mapping2. (* List.Law.mapping *)
+Module mapping := mapping1 <+ mapping2 <+ mapping3. (* List.Law.mapping *)
 
 Module application1. (* List.Law.application *)
 
@@ -2452,7 +2496,7 @@ Proof.
     intros f l'.
     match &l' with | Nil | Cons a (l'' by IH) end by List.induction; try? [quod idem est].
     leibniz
-      -> (mapping1.case.recurrence &f &a &l''),
+      -> (mapping_case_recurrence &f &a &l''),
       -> (binding1.case.recurrence &a &l'' (\fun (a : &A) . &f a :: [])),
       -> &IH
       in |- *.
@@ -2536,7 +2580,7 @@ Proof.
   {
     intros g v'.
     match &v' with | Nil | Cons f (v'' by IH) end by List.induction; try? [quod idem est].
-    leibniz (mapping.case.recurrence (\fun (f' : &A -> &B) (a : &A) . &g (f' a)) &f &v'') in |- *.
+    leibniz (mapping_case_recurrence (\fun (f' : &A -> &B) (a : &A) . &g (f' a)) &f &v'') in |- *.
     leibniz
       -> (application1.case.recurrence
             ((\fun (f' : &A -> &B) (a : &A) . &g (f' a)) &f)
@@ -2546,14 +2590,14 @@ Proof.
     apply \beta-reduction to |- *.
     leibniz
       -> &IH,
-      -> (mapping.distributivity.over.concatenation &g (map &f &w) (ap &v'' &w)),
+      -> (mapping_distributivity &g (map &f &w) (ap &v'' &w)),
       -> (mapping.composition &f &g &w)
       in |- *.
     quod idem est.
   }
   match &u with | Nil | Cons g (u' by IH) end by List.induction; try? [quod idem est].
   leibniz
-    (mapping.case.recurrence (\fun (g' : &B -> &C) (f : &A -> &B) (a : &A) . g' (f a)) &g &u')
+    (mapping_case_recurrence (\fun (g' : &B -> &C) (f : &A -> &B) (a : &A) . g' (f a)) &g &u')
     in |- *.
   leibniz
     -> (application1.case.recurrence
@@ -2591,7 +2635,7 @@ Proof.
   intros A B u a.
   leibniz (symm (application2.mapping (\fun (f : &A -> &B) . f &a) &u)) in |- *.
   match &u with | Nil | Cons f (u' by IH) end by List.induction; try? [quod idem est].
-  leibniz (mapping.case.recurrence (\fun (f' : &A -> &B) . f' &a) &f &u') in |- *.
+  leibniz (mapping_case_recurrence (\fun (f' : &A -> &B) . f' &a) &f &u') in |- *.
   leibniz (application1.case.recurrence &f &u' (&a :: [])) in |- *.
   leibniz &IH in |- *.
   quod idem est.
@@ -2601,8 +2645,8 @@ End application2. (* List.Law.application *)
 
 Module application := application1 <+ application2. (* List.Law.application *)
 
-End Law3. (* List.Law *)
-Import Law3.
+End Law5. (* List.Law *)
+Import Law5.
 
 #[export]
 Instance List_applicative
@@ -2627,7 +2671,7 @@ Instance List_monad
    ; Monad.associativity := @binding1.associativity
    ; Monad.application   := @binding1.application |}.
 
-Module Law4. (* List.Law *)
+Module Law6. (* List.Law *)
 
 Module binding2. (* List.Law.binding *)
 
@@ -3997,7 +4041,7 @@ Proof.
   euclid zip (\pi_1 (unzip (&p :: &l'))) (\pi_2 (unzip (&p :: &l')))
     = zip (map \pi_1 (&p :: &l')) (map \pi_2 (&p :: &l'))           per definitionem
     = zip (\pi_1 &p :: map \pi_1 &l') (\pi_2 &p :: map \pi_2 &l')
-        per mapping.case.recurrence \pi_1 &p &l', mapping.case.recurrence \pi_2 &p &l'
+        per mapping_case_recurrence \pi_1 &p &l', mapping_case_recurrence \pi_2 &p &l'
     = ((\pi_1 &p) \product (\pi_2 &p)) :: zip (map \pi_1 &l') (map \pi_2 &l')
         per zipping.case.recurrence (\pi_1 &p) (\pi_2 &p) (map \pi_1 &l') (map \pi_2 &l')
     = ((\pi_1 &p) \product (\pi_2 &p)) :: zip (\pi_1 (unzip &l')) (\pi_2 (unzip &l'))
@@ -4202,7 +4246,7 @@ Proof.
   euclid zip.avec &f (&a :: &l') (&a :: &l')
     = &f &a &a :: zip.avec &f &l' &l' per zipping.avec.case.recurrence &f &a &a &l' &l'
     = &g &a :: map &g &l'              per &h &a, &IH
-    = map &g (&a :: &l')               per mapping.case.recurrence &g &a &l'.
+    = map &g (&a :: &l')               per mapping_case_recurrence &g &a &l'.
 Qed.
 
 Module left. (* List.Law.zipping.avec.left *)
@@ -4223,7 +4267,7 @@ Proof.
   apply \beta-reduction to |- *.
   match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   euclid zip.avec &f (map &g (&a :: &l')) (&a :: &l')
-    = zip.avec &f (&g &a :: map &g &l') (&a :: &l') per mapping.case.recurrence &g &a &l'
+    = zip.avec &f (&g &a :: map &g &l') (&a :: &l') per mapping_case_recurrence &g &a &l'
     = &f (&g &a) &a :: zip.avec &f (map &g &l') &l'
         per zipping.avec.case.recurrence &f (&g &a) &a (map &g &l') &l'
     = &a :: &l'                                       per &h &a, &IH.
@@ -4274,7 +4318,7 @@ Proof.
   apply \beta-reduction to |- *.
   match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   euclid zip.avec &f (&a :: &l') (map &g (&a :: &l'))
-    = zip.avec &f (&a :: &l') (&g &a :: map &g &l') per mapping.case.recurrence &g &a &l'
+    = zip.avec &f (&a :: &l') (&g &a :: map &g &l') per mapping_case_recurrence &g &a &l'
     = &f &a (&g &a) :: zip.avec &f &l' (map &g &l')
         per zipping.avec.case.recurrence &f &a (&g &a) &l' (map &g &l')
     = &a :: &l'                                       per &h &a, &IH.
@@ -4382,8 +4426,8 @@ Proof.
       apply \beta-reduction to |- *.
       leibniz
         -> (zipping.case.recurrence &a &b &l1' &l2'),
-        -> (mapping.case.recurrence \pi_1 (&a \product &b) (zip &l1' &l2')),
-        -> (mapping.case.recurrence \pi_2 (&a \product &b) (zip &l1' &l2')),
+        -> (mapping_case_recurrence \pi_1 (&a \product &b) (zip &l1' &l2')),
+        -> (mapping_case_recurrence \pi_2(&a \product &b) (zip &l1' &l2')),
         -> &e1,
         -> &e2
         in |- *.
@@ -5615,7 +5659,7 @@ Proof.
     match &k with | | a k' by IH end by List.induction.
     - simpl.
       ipso (Biconditional.Law.reflexivity _).
-    - leibniz (mapping.case.recurrence &f &a &k') in |- *.
+    - leibniz (mapping_case_recurrence &f &a &k') in |- *.
       simpl.
       divide et impera;
         intro w;
@@ -5625,7 +5669,7 @@ Proof.
   match &l with | | a l' by IH end by List.induction.
   - simpl.
     ipso (Biconditional.Law.reflexivity _).
-  - leibniz (mapping.case.recurrence &f &a &l') in |- *.
+  - leibniz (mapping_case_recurrence &f &a &l') in |- *.
     simpl.
     let proof q := &under (\fun (b : &B) . &ordering (&f &a) b = true) &l'.
     divide et impera;
@@ -10810,7 +10854,7 @@ Proof.
   apply \beta-reduction to |- *.
   match &l with | | x l' by IH end by List.induction; try? [quod idem est].
   leibniz
-    -> (mapping.case.recurrence &phi &x &l'),
+    -> (mapping_case_recurrence &phi &x &l'),
     -> (folding2.map.case.recurrence &plus &zero &g (&phi &x) (map &phi &l')),
     -> (folding2.map.case.recurrence &plus &zero (\fun (x : &X) . &g (&phi x)) &x &l')
     in |- *.
@@ -10970,10 +11014,10 @@ End folding2. (* List.Law.folding *)
 
 Module folding := folding1 <+ folding2. (* List.Law.folding *)
 
-End Law4. (* List.Law *)
-Import Law4.
+End Law6. (* List.Law *)
+Import Law6.
 
-Module Law := Law1 <+ Law2 <+ Law3 <+ Law4. (* List.Law *)
+Module Law := Law1 <+ Law2 <+ Law3 <+ Law4 <+ Law5 <+ Law6. (* List.Law *)
 
 (* A list tells its values apart when its elements do. *)
 #[export]

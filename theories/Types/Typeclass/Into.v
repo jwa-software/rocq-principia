@@ -32,7 +32,7 @@ Notation "( \into B )" := (@Into.into _ B _)
   : principia_type_scope.
 #[global]
 Notation "a \into B" := (@Into.into _ B _ a)
-  (at level 60, B at level 10, no associativity)
+  (at level 61, B at level 10, left associativity)
   : principia_type_scope.
 
 Module Injection. (* Into.Injection *)

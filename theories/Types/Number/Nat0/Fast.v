@@ -974,11 +974,66 @@ Proof.
   quod idem est.
 Qed.
 
+(* Nat0.Fast.Law.conversion.from.nat.fast.addition *)
+Theorem addition
+  : \forall (p : \Nat.Fast) (q : \Nat.Fast),
+      (p \add q) \into Fast = (p \into Fast) \add (q \into Fast).
+Proof.
+  intros p q.
+  quod idem est.
+Qed.
+
+(* Nat0.Fast.Law.conversion.from.nat.fast.multiplication *)
+Theorem multiplication
+  : \forall (p : \Nat.Fast) (q : \Nat.Fast),
+      (p \mul q) \into Fast = (p \into Fast) \mul (q \into Fast).
+Proof.
+  intros p q.
+  quod idem est.
+Qed.
+
+(* Nat0.Fast.Law.conversion.from.nat.fast.order *)
+Theorem order
+  : \forall (p : \Nat.Fast) (q : \Nat.Fast),
+      Nat.Fast.LessThan p q \Biconditional LessThan (p \into Fast) (q \into Fast).
+Proof.
+  intros p q.
+  divide et impera.
+  - intro h.
+    match &h with | k e end.
+    unfold LessThan in |- *.
+    exists &k.
+    leibniz (symm &e) in |- *.
+    quod idem est.
+  - intro h.
+    match &h with | k e end.
+    exue &e |- f.
+    unfold Nat.Fast.LessThan in |- *.
+    exists &k.
+    ipso &f.
+Qed.
+
 End fast. (* Nat0.Fast.Law.conversion.from.nat.fast *)
 
 End nat. (* Nat0.Fast.Law.conversion.from.nat *)
 
 End from. (* Nat0.Fast.Law.conversion.from *)
+
+Module into. (* Nat0.Fast.Law.conversion.into *)
+
+Module nat0. (* Nat0.Fast.Law.conversion.into.nat0 *)
+
+(* Nat0.Fast.Law.conversion.into.nat0.computation *)
+Theorem computation
+  : \forall (p : \Nat.Fast), (+ p) \into \Nat0 = (p \into \Nat) \into \Nat0.
+Proof.
+  intro p.
+  quod idem est.
+Qed.
+
+End nat0. (* Nat0.Fast.Law.conversion.into.nat0 *)
+
+End into. (* Nat0.Fast.Law.conversion.into *)
 
 (* Nat0.Fast.Law.conversion.incrementation *)
 Theorem incrementation
@@ -3193,6 +3248,23 @@ Qed.
 End primality. (* Nat0.Fast.Law.conversion.primality *)
 
 End conversion. (* Nat0.Fast.Law.conversion *)
+
+Module incrementation. (* Nat0.Fast.Law.incrementation *)
+
+(* Nat0.Fast.Law.incrementation.zero *)
+Theorem zero : \increment 0 = + Nat.Fast.Unity.
+Proof.
+  quod idem est.
+Qed.
+
+(* Nat0.Fast.Law.incrementation.positive *)
+Theorem positive : \forall (p : \Nat.Fast), \increment (+ p) = + (\increment p).
+Proof.
+  intro p.
+  quod idem est.
+Qed.
+
+End incrementation. (* Nat0.Fast.Law.incrementation *)
 
 Module addition. (* Nat0.Fast.Law.addition *)
 

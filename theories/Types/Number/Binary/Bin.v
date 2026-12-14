@@ -515,6 +515,44 @@ Proof.
   quod idem est.
 Qed.
 
+(* Bin.Signed.Law.conversion.from.nat.fast.factorization *)
+Theorem factorization
+  : \forall (p : \Nat.Fast), p \into Signed = (p \into \Nat0.Fast) \into Signed.
+Proof.
+  intro p.
+  quod idem est.
+Qed.
+
+(* Bin.Signed.Law.conversion.from.nat.fast.addition *)
+Theorem addition
+  : \forall (p : \Nat.Fast) (q : \Nat.Fast),
+      (p \add q) \into Signed = (p \into Signed) \add (q \into Signed).
+Proof.
+  intros p q.
+  quod idem est.
+Qed.
+
+(* Bin.Signed.Law.conversion.from.nat.fast.order *)
+Theorem order
+  : \forall (p : \Nat.Fast) (q : \Nat.Fast),
+      Nat.Fast.LessThan p q \Biconditional LessThan (p \into Signed) (q \into Signed).
+Proof.
+  intros p q.
+  divide et impera.
+  - intro h.
+    match &h with | k e end.
+    unfold LessThan in |- *.
+    exists &k.
+    leibniz (symm &e) in |- *.
+    quod idem est.
+  - intro h.
+    match &h with | k e end.
+    exue &e |- f.
+    unfold Nat.Fast.LessThan in |- *.
+    exists &k.
+    ipso &f.
+Qed.
+
 End fast. (* Bin.Signed.Law.conversion.from.nat.fast *)
 
 End nat. (* Bin.Signed.Law.conversion.from.nat *)
@@ -1144,6 +1182,79 @@ End fast. (* Bin.Signed.Law.narrowing.nat0.fast *)
 End nat0. (* Bin.Signed.Law.narrowing.nat0 *)
 
 End narrowing. (* Bin.Signed.Law.narrowing *)
+
+Module difference. (* Bin.Signed.Law.difference *)
+
+Module nat0. (* Bin.Signed.Law.difference.nat0 *)
+
+Module fast. (* Bin.Signed.Law.difference.nat0.fast *)
+
+Module right. (* Bin.Signed.Law.difference.nat0.fast.right *)
+
+(* Bin.Signed.Law.difference.nat0.fast.right.identity *)
+Theorem identity
+  : \forall (a : \Nat0.Fast), sub.nat0.fast a 0%nat0_fast = a \into Signed.
+Proof.
+  intro a.
+  match &a : Nat0.Fast with | Zero | Positive p end; quod idem est.
+Qed.
+
+End right. (* Bin.Signed.Law.difference.nat0.fast.right *)
+
+End fast. (* Bin.Signed.Law.difference.nat0.fast *)
+
+End nat0. (* Bin.Signed.Law.difference.nat0 *)
+
+End difference. (* Bin.Signed.Law.difference *)
+
+Module ramp. (* Bin.Signed.Law.ramp *)
+
+(* Bin.Signed.Law.ramp.negative *)
+Theorem negative : \forall (p : \Nat.Fast), ramp (- p) = 0%nat0_fast.
+Proof.
+  intro p.
+  quod idem est.
+Qed.
+
+(* Bin.Signed.Law.ramp.positive *)
+Theorem positive : \forall (p : \Nat.Fast), ramp (+ p) = p \into \Nat0.Fast.
+Proof.
+  intro p.
+  quod idem est.
+Qed.
+
+(* Bin.Signed.Law.ramp.retraction *)
+Theorem retraction : \forall (n : \Nat0.Fast), ramp (n \into Signed) = n.
+Proof.
+  intro n.
+  match &n : Nat0.Fast with | Zero | Positive p end; quod idem est.
+Qed.
+
+End ramp. (* Bin.Signed.Law.ramp *)
+
+Module negation. (* Bin.Signed.Law.negation *)
+
+(* Bin.Signed.Law.negation.zero *)
+Theorem zero : \negate 0 = 0.
+Proof.
+  quod idem est.
+Qed.
+
+(* Bin.Signed.Law.negation.negative *)
+Theorem negative : \forall (p : \Nat.Fast), \negate (- p) = + p.
+Proof.
+  intro p.
+  quod idem est.
+Qed.
+
+(* Bin.Signed.Law.negation.positive *)
+Theorem positive : \forall (p : \Nat.Fast), \negate (+ p) = - p.
+Proof.
+  intro p.
+  quod idem est.
+Qed.
+
+End negation. (* Bin.Signed.Law.negation *)
 
 Module addition. (* Bin.Signed.Law.addition *)
 

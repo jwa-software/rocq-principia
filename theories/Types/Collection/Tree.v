@@ -843,7 +843,8 @@ Theorem mapping
       (f \map t) \into \List[B] = f \map (t \into \List[A]).
 Proof.
   intros A B f t.
-  unfold (_ \map _), Tree_Binary_functor, List.List_functor in |- *.
+  unfold (_ \map _) at 1 in |- *.
+  unfold Tree_Binary_functor in |- *.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz

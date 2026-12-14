@@ -766,7 +766,7 @@ Proof.
         let proof jr := increment_cancellation &j _ &r.
         let proof high := &IH &j &rest' &jf &jr.
         match (fill &fuel' &j &rest') with | u rest'' end.
-        apply \delta-reduction Product.first to |- *.
+        apply \delta-reduction \pi_1 to |- *.
         apply \beta-reduction to |- *.
         apply \iota-reduction to |- *.
         leibniz (Tree.Binary.Law.height.case.recurrence &t &a &u) in |- *.

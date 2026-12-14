@@ -226,6 +226,26 @@ Qed.
 
 End introduction. (* Product.introduction *)
 
+Module projection. (* Product.Law.projection *)
+
+(* Product.Law.projection.first *)
+Theorem first
+  : \forall {A : \Universe} {B : \Universe} (a : A) (b : B), Product.first (a \product b) = a.
+Proof.
+  intros A B a b.
+  quod idem est.
+Qed.
+
+(* Product.Law.projection.second *)
+Theorem second
+  : \forall {A : \Universe} {B : \Universe} (a : A) (b : B), Product.second (a \product b) = b.
+Proof.
+  intros A B a b.
+  quod idem est.
+Qed.
+
+End projection. (* Product.Law.projection *)
+
 Module swapping. (* Product.Law.swapping *)
 
 (* Product.Law.swapping.involution *)
@@ -541,6 +561,18 @@ End equality. (* Product.Law.equality *)
 Module order. (* Product.Law.order *)
 
 Module strict. (* Product.Law.order.strict *)
+
+(* Product.Law.order.strict.specification *)
+Theorem specification
+  : \forall {A : \Universe} {B : \Universe} (RA : A -> A -> \Prop) (RB : B -> B -> \Prop)
+      (p : Product A B) (q : Product A B),
+      Precedes RA RB p q
+      = (RA (first p) (first q)
+        \Disjunction (first p = first q \Conjunction RB (second p) (second q))).
+Proof.
+  intros A B RA RB p q.
+  quod idem est.
+Qed.
 
 (* Product.Law.order.strict.reflection *)
 Theorem reflection

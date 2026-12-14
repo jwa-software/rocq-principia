@@ -574,10 +574,6 @@ Proof.
       -> (conversion.into.list.case.recurrence &c &a &x')
       in |- *.
     leibniz (&IH &f) in |- *.
-    apply \delta-reduction (_ \map _), List.List_functor to |- *.
-    apply \beta-reduction to |- *.
-    apply \iota-reduction to |- *.
-    apply \beta-reduction to |- *.
     leibniz (List.Law.mapping.case.recurrence &f &a (&x' \into \List[&E])) in |- *.
     quod idem est.
 Qed.

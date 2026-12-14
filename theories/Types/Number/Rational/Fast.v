@@ -792,11 +792,11 @@ Proof.
     in |- *.
   unfold inverse in |- *.
   match (Fast.numerator &x) with | p | | p end.
-  - unfold (_ \map _), Option_functor, Option.map in |- *.
+  - unfold (_ \map _), Option.Option_functor, Option.map in |- *.
     leibniz (conversion.making (Bin.Signed.Negative (Fast.denominator &x)) &p) in |- *.
     quod idem est.
   - quod idem est.
-  - unfold (_ \map _), Option_functor, Option.map in |- *.
+  - unfold (_ \map _), Option.Option_functor, Option.map in |- *.
     leibniz (conversion.making ((Fast.denominator &x) \into Bin.Signed) &p) in |- *.
     quod idem est.
 Qed.
@@ -954,12 +954,12 @@ Proof.
       in |- *.
     unfold reciprocal in |- *.
     match (inverse x) with | | y end |- e.
-    - unfold (_ \map _), Option_functor, Option.map in c.
+    - unfold (_ \map _), Option.Option_functor, Option.map in c.
       symm in c.
       modus aequans (Rational.Law.inverse.definedness (x \into \Rational)), c |- z.
       leibniz (symm conversion.zero) in z.
       ex (n (conversion.injectivity z)) quodlibet.
-    - unfold (_ \map _), Option_functor, Option.map in c.
+    - unfold (_ \map _), Option.Option_functor, Option.map in c.
       symm in c.
       ipso
         (Rational.Law.inverse.specification (x \into \Rational) (y \into \Rational) c).
