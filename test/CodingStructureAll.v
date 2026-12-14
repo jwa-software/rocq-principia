@@ -125,14 +125,14 @@ Example coding_structure_all_delivers_queue_container
   := fun (A : Type) (a : A) (q : Queue A) . Identity.reflexivity (Queue.Contains a q).
 
 Example coding_structure_all_computes_queue_iterable
-  : List.convert.from.iterator
+  : List.collect
       (Iterable.seed (Queue.push 3%n0 (Queue.push 2%n0 (Queue.push 1%n0 Queue.empty))))
     = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example coding_structure_all_delivers_queue_iteration_specification
   : forall (A : Type) (q : Queue A),
-      List.convert.from.iterator (Iterable.seed q) = Queue.convert.into.list q
+      List.collect (Iterable.seed q) = Queue.convert.into.list q
   := @Queue.Law.iteration.specification.
 
 Example coding_structure_all_delivers_queue_membership_notation
@@ -193,7 +193,7 @@ Example coding_structure_all_delivers_queue_de_container
   := fun (A : Type) (a : A) (d : Queue.DE A) . Identity.reflexivity (Queue.DE.Contains a d).
 
 Example coding_structure_all_computes_queue_de_iterable
-  : List.convert.from.iterator
+  : List.collect
       (Iterable.seed
         (Queue.DE.push.rear 3%n0
           (Queue.DE.push.front 1%n0 (Queue.DE.push.rear 2%n0 Queue.DE.empty))))
@@ -202,7 +202,7 @@ Example coding_structure_all_computes_queue_de_iterable
 
 Example coding_structure_all_delivers_queue_de_iteration_specification
   : forall (A : Type) (d : Queue.DE A),
-      List.convert.from.iterator (Iterable.seed d) = Queue.DE.convert.into.list d
+      List.collect (Iterable.seed d) = Queue.DE.convert.into.list d
   := @Queue.DE.Law.iteration.specification.
 
 Example coding_structure_all_delivers_queue_de_membership_notation

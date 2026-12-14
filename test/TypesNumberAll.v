@@ -15,6 +15,7 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Decrement.
 From Principia Require Import Types.Typeclass.Div.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Modulo.
 From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Negate.
@@ -479,8 +480,8 @@ Example types_number_all_computes_integer_modulo_floored
 
 Example types_number_all_delivers_integer_division_floored_dividend_reconstruction
   : forall (x : Integer) (d : Nat),
-      (Integer.divide.floored x d * Integer.Positive d
-        + Integer.convert.from.nat0 (Integer.modulo.floored x d))%z
+      (Integer.divide.floored x d * (d \into \Integer)
+        + (Integer.modulo.floored x d \into \Integer))%z
       = x
   := Integer.Law.division.floored.dividend.reconstruction.
 
@@ -490,7 +491,7 @@ Example types_number_all_delivers_integer_division_floored_remainder_boundedness
 
 Example types_number_all_delivers_integer_division_floored_uniqueness
   : forall (x : Integer) (d : Nat) (q : Integer) (r : Nat0),
-      (q * Integer.Positive d + Integer.convert.from.nat0 r)%z = x
+      (q * (d \into \Integer) + (r \into \Integer))%z = x
       -> (r < Nat0.Positive d)%n0
       -> Integer.divide.floored x d = q /\ Integer.modulo.floored x d = r
   := Integer.Law.division.floored.uniqueness.
@@ -666,11 +667,11 @@ Example types_number_all_delivers_integer_difference_nat0_specification
   := Integer.Law.difference.nat0.specification.
 
 Example types_number_all_delivers_integer_difference_nat0_right_identity
-  : forall (a : Nat0), Integer.sub.nat0 a Nat0.Zero = a
+  : forall (a : Nat0), Integer.sub.nat0 a Nat0.Zero = a \into \Integer
   := Integer.Law.difference.nat0.right.identity.
 
 Example types_number_all_delivers_integer_difference_nat0_left_negation
-  : forall (b : Nat0), Integer.sub.nat0 Nat0.Zero b = (- (b : Integer))%z
+  : forall (b : Nat0), Integer.sub.nat0 Nat0.Zero b = (- (b \into \Integer))%z
   := Integer.Law.difference.nat0.left.negation.
 
 Example types_number_all_delivers_integer_addition_order_strict_cancellation
@@ -740,11 +741,11 @@ Example types_number_all_delivers_integer_order_discreteness
   := Integer.Law.order.discreteness.
 
 Example types_number_all_delivers_integer_order_embedding_preservation
-  : forall (m : Nat0) (n : Nat0), (m < n)%n0 <-> (m < n)%z
+  : forall (m : Nat0) (n : Nat0), (m < n)%n0 <-> ((m \into \Integer) < (n \into \Integer))%z
   := Integer.Law.order.embedding.preservation.
 
 Example types_number_all_delivers_integer_order_embedding_nonnegativity
-  : forall (n : Nat0), (0 <= n)%z
+  : forall (n : Nat0), (0 <= (n \into \Integer))%z
   := Integer.Law.order.embedding.nonnegativity.
 
 Example types_number_all_delivers_integer_multiplication_annihilation
@@ -842,9 +843,9 @@ Example types_number_all_delivers_rational_making_invariance
 
 Example types_number_all_delivers_rational_making_proportionality
   : forall (a : Integer) (b : Nat),
-      Integer.mul (Rational.numerator (Rational.make a b)) (Integer.convert.from.nat b)
+      Integer.mul (Rational.numerator (Rational.make a b)) (b \into \Integer)
       = Integer.mul a
-          (Integer.convert.from.nat (Rational.denominator (Rational.make a b)))
+          (Rational.denominator (Rational.make a b) \into \Integer)
   := Rational.Law.making.proportionality.
 
 Example types_number_all_delivers_rational_irreducibility
@@ -865,8 +866,8 @@ Example types_number_all_delivers_rational_extensionality
 Example types_number_all_delivers_rational_making_characterisation
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       Rational.make a b = Rational.make c d
-      <-> Integer.mul a (Integer.convert.from.nat d)
-          = Integer.mul c (Integer.convert.from.nat b)
+      <-> Integer.mul a (d \into \Integer)
+          = Integer.mul c (b \into \Integer)
   := Rational.Law.making.characterisation.
 
 Example types_number_all_delivers_rational_zero
@@ -890,8 +891,8 @@ Example types_number_all_delivers_rational_making_addition_homomorphism
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       Rational.add (Rational.make a b) (Rational.make c d)
       = Rational.make
-          (Integer.add (Integer.mul a (Integer.convert.from.nat d))
-                      (Integer.mul c (Integer.convert.from.nat b)))
+          (Integer.add (Integer.mul a (d \into \Integer))
+                      (Integer.mul c (b \into \Integer)))
           (Nat.mul b d)
   := Rational.Law.making.addition.homomorphism.
 
@@ -978,9 +979,9 @@ Example types_number_all_delivers_rational_characterisation
   : forall (x : Rational) (y : Rational),
       x = y
       <-> Integer.mul (Rational.numerator x)
-                      (Integer.convert.from.nat (Rational.denominator y))
+                      (Rational.denominator y \into \Integer)
           = Integer.mul (Rational.numerator y)
-                        (Integer.convert.from.nat (Rational.denominator x))
+                        (Rational.denominator x \into \Integer)
   := Rational.Law.characterisation.
 
 Example types_number_all_delivers_rational_order_strict_transitivity
@@ -991,8 +992,8 @@ Example types_number_all_delivers_rational_order_strict_transitivity
 Example types_number_all_delivers_rational_making_order_strict_characterisation
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
       Rational.LessThan (Rational.make a b) (Rational.make c d)
-      <-> Integer.LessThan (Integer.mul a (Integer.convert.from.nat d))
-                          (Integer.mul c (Integer.convert.from.nat b))
+      <-> Integer.LessThan (Integer.mul a (d \into \Integer))
+                          (Integer.mul c (b \into \Integer))
   := Rational.Law.making.order.strict.characterisation.
 
 Example types_number_all_delivers_rational_addition_order_strict_monotonicity
@@ -1015,26 +1016,25 @@ Example types_number_all_delivers_rational_equality_reflection
 
 Example types_number_all_delivers_rational_embedding_injectivity
   : forall (m : Integer) (n : Integer),
-      Rational.convert.from.integer m = Rational.convert.from.integer n -> m = n
+      m \into \Rational = n \into \Rational -> m = n
   := fun (m : Integer) (n : Integer) . @Rational.Law.embedding.injectivity m n.
 
 Example types_number_all_delivers_rational_embedding_addition
   : forall (m : Integer) (n : Integer),
-      Rational.convert.from.integer (Integer.add m n)
-      = Rational.add (Rational.convert.from.integer m) (Rational.convert.from.integer n)
+      (Integer.add m n) \into \Rational
+      = Rational.add (m \into \Rational) (n \into \Rational)
   := Rational.Law.embedding.addition.
 
 Example types_number_all_delivers_rational_embedding_multiplication
   : forall (m : Integer) (n : Integer),
-      Rational.convert.from.integer (Integer.mul m n)
-      = Rational.mul (Rational.convert.from.integer m) (Rational.convert.from.integer n)
+      (Integer.mul m n) \into \Rational
+      = Rational.mul (m \into \Rational) (n \into \Rational)
   := Rational.Law.embedding.multiplication.
 
 Example types_number_all_delivers_rational_embedding_order
   : forall (m : Integer) (n : Integer),
       Integer.LessThan m n
-      <-> Rational.LessThan (Rational.convert.from.integer m)
-                            (Rational.convert.from.integer n)
+      <-> Rational.LessThan (m \into \Rational) (n \into \Rational)
   := Rational.Law.embedding.order.
 
 Example types_number_all_delivers_gcd_nat_right_annihilation
@@ -1042,39 +1042,40 @@ Example types_number_all_delivers_gcd_nat_right_annihilation
   := Nat0.Law.gcd.nat.right.annihilation.
 
 Example types_number_all_delivers_nat0_narrowing_nat_retraction
-  : forall (p : Nat), Nat0.convert.into.nat p = Some p
+  : forall (p : Nat), (p \into \Nat0) \into Option \Nat = Some p
   := Nat0.Law.narrowing.nat.retraction.
 
 Example types_number_all_delivers_nat0_narrowing_nat_specification
-  : forall (n : Nat0) (p : Nat), Nat0.convert.into.nat n = Some p <-> n = p
+  : forall (n : Nat0) (p : Nat), n \into Option \Nat = Some p <-> n = p \into \Nat0
   := Nat0.Law.narrowing.nat.specification.
 
 Example types_number_all_delivers_nat0_narrowing_nat_failure
-  : forall (n : Nat0), Nat0.convert.into.nat n = None <-> n = Nat0.Zero
+  : forall (n : Nat0), n \into Option \Nat = None <-> n = Nat0.Zero
   := Nat0.Law.narrowing.nat.failure.
 
 Example types_number_all_delivers_integer_narrowing_nat0_retraction
-  : forall (n : Nat0), Integer.convert.into.nat0 n = Some n
+  : forall (n : Nat0), (n \into \Integer) \into Option \Nat0 = Some n
   := Integer.Law.narrowing.nat0.retraction.
 
 Example types_number_all_delivers_integer_narrowing_nat0_specification
-  : forall (x : Integer) (n : Nat0), Integer.convert.into.nat0 x = Some n <-> x = n
+  : forall (x : Integer) (n : Nat0),
+      x \into Option \Nat0 = Some n <-> x = n \into \Integer
   := Integer.Law.narrowing.nat0.specification.
 
 Example types_number_all_delivers_integer_narrowing_nat0_failure
-  : forall (x : Integer), Integer.convert.into.nat0 x = None <-> (x < Integer.Zero)%z
+  : forall (x : Integer), x \into Option \Nat0 = None <-> (x < Integer.Zero)%z
   := Integer.Law.narrowing.nat0.failure.
 
 Example types_number_all_delivers_integer_narrowing_nat_retraction
-  : forall (p : Nat), Integer.convert.into.nat p = Some p
+  : forall (p : Nat), (p \into \Integer) \into Option \Nat = Some p
   := Integer.Law.narrowing.nat.retraction.
 
 Example types_number_all_delivers_integer_narrowing_nat_specification
-  : forall (x : Integer) (p : Nat), Integer.convert.into.nat x = Some p <-> x = p
+  : forall (x : Integer) (p : Nat), x \into Option \Nat = Some p <-> x = p \into \Integer
   := Integer.Law.narrowing.nat.specification.
 
 Example types_number_all_delivers_integer_narrowing_nat_failure
-  : forall (x : Integer), Integer.convert.into.nat x = None <-> (x <= Integer.Zero)%z
+  : forall (x : Integer), x \into Option \Nat = None <-> (x <= Integer.Zero)%z
   := Integer.Law.narrowing.nat.failure.
 
 Example types_number_all_delivers_nat_literal
@@ -1139,158 +1140,136 @@ Example types_number_all_delivers_numeral_expected_type
   := Identity.reflexivity _.
 
 Example types_number_all_delivers_rational_narrowing_integer_retraction
-  : forall (n : Integer), Rational.convert.into.integer n = Some n
+  : forall (n : Integer), (n \into \Rational) \into Option \Integer = Some n
   := Rational.Law.narrowing.integer.retraction.
 
 Example types_number_all_delivers_rational_narrowing_integer_specification
-  : forall (x : Rational) (n : Integer), Rational.convert.into.integer x = Some n <-> x = n
+  : forall (x : Rational) (n : Integer),
+      x \into Option \Integer = Some n <-> x = n \into \Rational
   := Rational.Law.narrowing.integer.specification.
 
 Example types_number_all_delivers_rational_narrowing_integer_failure
   : forall (x : Rational),
-      Rational.convert.into.integer x = None <-> ~ (Rational.denominator x = Nat.One)
+      x \into Option \Integer = None <-> ~ (Rational.denominator x = Nat.One)
   := Rational.Law.narrowing.integer.failure.
 
 Example types_number_all_delivers_rational_narrowing_nat0_retraction
-  : forall (n : Nat0), Rational.convert.into.nat0 n = Some n
+  : forall (n : Nat0), ((n \into \Integer) \into \Rational) \into Option \Nat0 = Some n
   := Rational.Law.narrowing.nat0.retraction.
 
 Example types_number_all_delivers_rational_narrowing_nat0_specification
-  : forall (x : Rational) (n : Nat0), Rational.convert.into.nat0 x = Some n <-> x = n
+  : forall (x : Rational) (n : Nat0),
+      x \into Option \Nat0 = Some n <-> x = (n \into \Integer) \into \Rational
   := Rational.Law.narrowing.nat0.specification.
 
 Example types_number_all_delivers_rational_narrowing_nat0_failure
   : forall (x : Rational),
-      Rational.convert.into.nat0 x = None
+      x \into Option \Nat0 = None
       <-> ~ (Rational.denominator x = Nat.One)
           \/ (Rational.numerator x < Integer.Zero)%z
   := Rational.Law.narrowing.nat0.failure.
 
 Example types_number_all_delivers_rational_narrowing_nat_retraction
-  : forall (p : Nat), Rational.convert.into.nat p = Some p
+  : forall (p : Nat), ((p \into \Integer) \into \Rational) \into Option \Nat = Some p
   := Rational.Law.narrowing.nat.retraction.
 
 Example types_number_all_delivers_rational_narrowing_nat_specification
-  : forall (x : Rational) (p : Nat), Rational.convert.into.nat x = Some p <-> x = p
+  : forall (x : Rational) (p : Nat),
+      x \into Option \Nat = Some p <-> x = (p \into \Integer) \into \Rational
   := Rational.Law.narrowing.nat.specification.
 
 Example types_number_all_delivers_rational_narrowing_nat_failure
   : forall (x : Rational),
-      Rational.convert.into.nat x = None
+      x \into Option \Nat = None
       <-> ~ (Rational.denominator x = Nat.One)
           \/ (Rational.numerator x <= Integer.Zero)%z
   := Rational.Law.narrowing.nat.failure.
 
 Example types_number_all_delivers_unwrap_of_a_narrowing
-  : forall (n : Integer) (h : ~ (Rational.convert.into.integer n = None)),
-      Option.unwrap (Rational.convert.into.integer n) h = n.
+  : forall (n : Integer) (h : ~ ((n \into \Rational) \into Option \Integer = None)),
+      Option.unwrap ((n \into \Rational) \into Option \Integer) h = n.
 Proof.
   intros n h.
-  let proof r := Option.Law.unwrapping.restoration (Rational.convert.into.integer n) h.
+  let proof r := Option.Law.unwrapping.restoration ((n \into \Rational) \into Option \Integer) h.
   ipso
     (Option.Law.some.injectivity
       (Identity.transitivity r (Rational.Law.narrowing.integer.retraction n))).
 Qed.
 
-Example types_number_all_delivers_coercion_nat_to_nat0
+Example types_number_all_delivers_into_nat_nat0
+  : forall (n : Nat), n \into Nat0 = Nat0.Positive n
+  := fun (n : Nat) . Identity.reflexivity _.
+
+Example types_number_all_delivers_into_nat_integer
+  : forall (n : Nat), n \into Integer = Integer.Positive n
+  := fun (n : Nat) . Identity.reflexivity _.
+
+Example types_number_all_delivers_into_nat0_integer
+  : forall (p : Nat),
+      (Nat0.Positive p) \into Integer = Integer.Positive p /\ Nat0.Zero \into Integer = Integer.Zero
+  := fun (p : Nat) . (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_number_all_delivers_into_integer_rational
+  : forall (z : Integer), z \into Rational = Rational.make z Nat.One
+  := fun (z : Integer) . Identity.reflexivity _.
+
+Example types_number_all_delivers_into_nat_integer_rational
   : forall (n : Nat),
-      Nat0.add n n = Nat0.add (Nat0.Positive n) (Nat0.Positive n).
-Proof.
-  intro n.
-  quod idem est.
-Qed.
+      (n \into Integer) \into Rational = Rational.make (Integer.Positive n) Nat.One
+  := fun (n : Nat) . Identity.reflexivity _.
 
-Example types_number_all_delivers_coercion_nat_to_integer
-  : forall (n : Nat), Integer.negate n = Integer.negate (Integer.Positive n).
-Proof.
-  intro n.
-  quod idem est.
-Qed.
-
-Example types_number_all_delivers_coercion_nat0_to_integer
-  : forall (w : Nat0), Integer.negate w = Integer.negate (Integer.convert.from.nat0 w).
-Proof.
-  intro w.
-  quod idem est.
-Qed.
-
-Example types_number_all_delivers_coercion_integer_to_rational
-  : forall (z : Integer), Rational.negate z = Rational.negate (Rational.convert.from.integer z).
-Proof.
-  intro z.
-  quod idem est.
-Qed.
-
-Example types_number_all_delivers_coercion_nat_to_rational
-  : forall (n : Nat),
-      Rational.negate n = Rational.negate (Rational.convert.from.integer (Integer.Positive n)).
-Proof.
-  intro n.
-  quod idem est.
-Qed.
-
-Example types_number_all_delivers_coercion_nat0_to_rational
+Example types_number_all_delivers_into_nat0_integer_rational
   : forall (w : Nat0),
-      Rational.negate w
-        = Rational.negate (Rational.convert.from.integer (Integer.convert.from.nat0 w)).
-Proof.
-  intro w.
-  quod idem est.
-Qed.
+      (w \into Integer) \into Rational = Rational.make (w \into Integer) Nat.One
+  := fun (w : Nat0) . Identity.reflexivity _.
 
 Example types_number_all_delivers_nat_fast_retraction
-  : forall (n : Nat), Nat.Fast.convert.into.nat (Nat.Fast.convert.from.nat n) = n
+  : forall (n : Nat), (n \into \Nat.Fast) \into \Nat = n
   := Nat.Fast.Law.conversion.retraction.
 
 Example types_number_all_delivers_nat_fast_section
-  : forall (b : Nat.Fast), Nat.Fast.convert.from.nat (Nat.Fast.convert.into.nat b) = b
+  : forall (b : Nat.Fast), (b \into \Nat) \into \Nat.Fast = b
   := Nat.Fast.Law.conversion.section.
 
 Example types_number_all_delivers_nat_fast_incrementation
-  : forall (b : Nat.Fast), Nat.Fast.convert.into.nat (\increment b)%nat_fast
-    = Nat.Successor (Nat.Fast.convert.into.nat b)
+  : forall (b : Nat.Fast), (\increment b)%nat_fast \into \Nat = Nat.Successor (b \into \Nat)
   := Nat.Fast.Law.conversion.incrementation.
 
 Example types_number_all_delivers_nat_fast_addition
   : forall (a : Nat.Fast) (b : Nat.Fast),
-      Nat.Fast.convert.into.nat (a + b)%nat_fast
-        = (Nat.Fast.convert.into.nat a + Nat.Fast.convert.into.nat b)%n
+      (a + b)%nat_fast \into \Nat = ((a \into \Nat) + (b \into \Nat))%n
   := Nat.Fast.Law.conversion.addition.
 
 Example types_number_all_delivers_nat_fast_multiplication
   : forall (a : Nat.Fast) (b : Nat.Fast),
-      Nat.Fast.convert.into.nat (a * b)%nat_fast
-        = (Nat.Fast.convert.into.nat a * Nat.Fast.convert.into.nat b)%n
+      (a * b)%nat_fast \into \Nat = ((a \into \Nat) * (b \into \Nat))%n
   := Nat.Fast.Law.conversion.multiplication.
 
 Example types_number_all_delivers_nat_fast_exponentiation
   : forall (a : Nat.Fast) (n : Nat.Fast),
-      Nat.Fast.convert.into.nat (a ^ n)%nat_fast
-        = (Nat.Fast.convert.into.nat a ^ Nat.Fast.convert.into.nat n)%n
+      (a ^ n)%nat_fast \into \Nat = ((a \into \Nat) ^ (n \into \Nat))%n
   := Nat.Fast.Law.conversion.exponentiation.
 
 Example types_number_all_delivers_nat_fast_comparison_equality
   : forall (a : Nat.Fast) (b : Nat.Fast),
       (a == b)
-      = ((Nat.Fast.convert.into.nat a) == (Nat.Fast.convert.into.nat b))
+      = ((a \into \Nat) == (b \into \Nat))
   := Nat.Fast.Law.conversion.comparison.equality.
 
 Example types_number_all_delivers_nat_fast_comparison_strict
   : forall (a : Nat.Fast) (b : Nat.Fast),
       (a \precedes b)
-      = ((Nat.Fast.convert.into.nat a) \precedes (Nat.Fast.convert.into.nat b))
+      = ((a \into \Nat) \precedes (b \into \Nat))
   := Nat.Fast.Law.conversion.comparison.strict.
 
 Example types_number_all_delivers_nat_fast_subtraction
   : forall (a : Nat.Fast) (b : Nat.Fast),
-      Option.map Nat.Fast.convert.into.nat (Nat.Fast.sub a b)
-        = Nat.sub (Nat.Fast.convert.into.nat a) (Nat.Fast.convert.into.nat b)
+      Option.map (\into \Nat) (Nat.Fast.sub a b) = Nat.sub (a \into \Nat) (b \into \Nat)
   := Nat.Fast.Law.conversion.subtraction.
 
 Example types_number_all_delivers_nat_fast_saturating_subtraction
   : forall (a : Nat.Fast) (b : Nat.Fast),
-      Nat.Fast.convert.into.nat (Nat.Fast.sub.saturating a b)
-      = Nat.sub.saturating (Nat.Fast.convert.into.nat a) (Nat.Fast.convert.into.nat b)
+      (Nat.Fast.sub.saturating a b) \into \Nat = Nat.sub.saturating (a \into \Nat) (b \into \Nat)
   := Nat.Fast.Law.conversion.subtraction.saturating.
 
 Example types_number_all_delivers_nat_fast_multiplication_computes
@@ -1306,23 +1285,22 @@ Example types_number_all_delivers_nat_fast_comparison_computes
 
 Example types_number_all_delivers_nat0_fast_retraction
   : forall (n : Nat0),
-      Nat0.Fast.convert.into.nat0 (Nat0.Fast.convert.from.nat0 n) = n
+      (n \into \Nat0.Fast) \into \Nat0 = n
   := Nat0.Fast.Law.conversion.retraction.
 
 Example types_number_all_delivers_nat0_fast_addition
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
-      Nat0.Fast.convert.into.nat0 (m + n)%nat0_fast
-      = (Nat0.Fast.convert.into.nat0 m + Nat0.Fast.convert.into.nat0 n)%n0
+      (m + n)%nat0_fast \into \Nat0 = ((m \into \Nat0) + (n \into \Nat0))%n0
   := Nat0.Fast.Law.conversion.addition.
 
 Example types_number_all_delivers_nat0_fast_subtraction
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
-      Option.map Nat0.Fast.convert.into.nat0 (Nat0.Fast.sub m n)
-      = Nat0.sub (Nat0.Fast.convert.into.nat0 m) (Nat0.Fast.convert.into.nat0 n)
+      Option.map (\into \Nat0) (Nat0.Fast.sub m n) = Nat0.sub (m \into \Nat0) (n \into \Nat0)
   := Nat0.Fast.Law.conversion.subtraction.
 
 Example types_number_all_delivers_nat0_fast_subtraction_computes
-  : Nat0.Fast.sub (Nat.Fast.Unity :: 0)%nat_fast (Nat.Fast.Unity :: 0)%nat_fast
+  : Nat0.Fast.sub ((Nat.Fast.Unity :: 0)%nat_fast \into Nat0.Fast)
+      ((Nat.Fast.Unity :: 0)%nat_fast \into Nat0.Fast)
     = Some Nat0.Fast.Zero
   := Identity.reflexivity _.
 
@@ -1333,36 +1311,36 @@ Example types_number_all_delivers_nat0_fast_bitwise_and_commutativity
 
 Example types_number_all_delivers_nat0_fast_conversion_left_shifting
   : forall (n : Nat0.Fast) (k : Nat0.Fast),
-      Nat0.Fast.convert.into.nat0 (Nat0.Fast.shift.left n k)
-      = Nat0.shift.left (Nat0.Fast.convert.into.nat0 n) (Nat0.Fast.convert.into.nat0 k)
+      (Nat0.Fast.shift.left n k) \into \Nat0 = Nat0.shift.left (n \into \Nat0) (k \into \Nat0)
   := Nat0.Fast.Law.conversion.left.shifting.
 
 Example types_number_all_delivers_nat0_fast_bitwise_and_computes
-  : (((Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast : Nat0.Fast)
-    \and ((Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast : Nat0.Fast))%nat0_fast
-    = ((Nat.Fast.Unity :: 0 :: 0 :: 0)%nat_fast : Nat0.Fast)
+  : (((Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast \into Nat0.Fast)
+    \and ((Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast \into Nat0.Fast))%nat0_fast
+    = ((Nat.Fast.Unity :: 0 :: 0 :: 0)%nat_fast \into Nat0.Fast)
   := Identity.reflexivity _.
 
 Example types_number_all_delivers_nat0_fast_bitwise_or_computes
-  : (((Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast : Nat0.Fast)
-    \or ((Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast : Nat0.Fast))%nat0_fast
-    = ((Nat.Fast.Unity :: 1 :: 1 :: 0)%nat_fast : Nat0.Fast)
+  : (((Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast \into Nat0.Fast)
+    \or ((Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast \into Nat0.Fast))%nat0_fast
+    = ((Nat.Fast.Unity :: 1 :: 1 :: 0)%nat_fast \into Nat0.Fast)
   := Identity.reflexivity _.
 
 Example types_number_all_delivers_nat0_fast_bitwise_xor_computes
-  : (((Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast : Nat0.Fast)
-    \xor ((Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast : Nat0.Fast))%nat0_fast
-    = ((Nat.Fast.Unity :: 1 :: 0)%nat_fast : Nat0.Fast)
+  : (((Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast \into Nat0.Fast)
+    \xor ((Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast \into Nat0.Fast))%nat0_fast
+    = ((Nat.Fast.Unity :: 1 :: 0)%nat_fast \into Nat0.Fast)
   := Identity.reflexivity _.
 
 Example types_number_all_delivers_nat0_fast_shift_computes
-  : Nat0.Fast.shift.left (Nat.Fast.Unity :: 1)%nat_fast (Nat.Fast.Unity :: 0)%nat_fast
-    = (Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast
+  : Nat0.Fast.shift.left ((Nat.Fast.Unity :: 1)%nat_fast \into Nat0.Fast)
+      ((Nat.Fast.Unity :: 0)%nat_fast \into Nat0.Fast)
+    = (Nat.Fast.Unity :: 1 :: 0 :: 0)%nat_fast \into Nat0.Fast
   := Identity.reflexivity _.
 
 Example types_number_all_delivers_nat0_fast_bit_computes
-  : Nat0.Fast.test.bit (Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast
-                            Nat.Fast.Unity
+  : Nat0.Fast.test.bit ((Nat.Fast.Unity :: 0 :: 1 :: 0)%nat_fast \into Nat0.Fast)
+                            (Nat.Fast.Unity \into Nat0.Fast)
     = true
   := Identity.reflexivity _.
 
@@ -1372,7 +1350,7 @@ Example types_number_all_delivers_nat_fast_addition_commutativity
 
 Example types_number_all_delivers_nat_fast_order
   : forall (a : Nat.Fast) (b : Nat.Fast),
-      (a < b)%nat_fast <-> (Nat.Fast.convert.into.nat a < Nat.Fast.convert.into.nat b)%n
+      (a < b)%nat_fast <-> ((a \into \Nat) < (b \into \Nat))%n
   := Nat.Fast.Law.conversion.order.
 
 Example types_number_all_delivers_nat_fast_well_founded
@@ -1394,12 +1372,13 @@ Example types_number_all_delivers_nat0_fast_well_founded
   := fun (n : Nat0.Fast) . WF.accessibility n.
 
 Example types_number_all_delivers_nat0_fast_narrowing_nat_fast_specification
-  : forall (n : Nat0.Fast) (p : Nat.Fast), Nat0.Fast.convert.into.nat.fast n = Some p <-> n = p
+  : forall (n : Nat0.Fast) (p : Nat.Fast),
+      n \into Option \Nat.Fast = Some p <-> n = p \into \Nat0.Fast
   := Nat0.Fast.Law.narrowing.nat.fast.specification.
 
 Example types_number_all_delivers_nat0_fast_narrowing_nat_fast_failure
   : forall (n : Nat0.Fast),
-      Nat0.Fast.convert.into.nat.fast n = None <-> n = Nat0.Fast.Zero
+      n \into Option \Nat.Fast = None <-> n = Nat0.Fast.Zero
   := Nat0.Fast.Law.narrowing.nat.fast.failure.
 
 Example types_number_all_delivers_nat0_fast_literal
@@ -1423,12 +1402,9 @@ Example types_number_all_delivers_nat0_fast_large_product
     = 11111111111111100000000000000001%nat0_fast
   := Identity.reflexivity _.
 
-Example types_number_all_delivers_coercion_nat_fast_to_nat0_fast
-  : forall (b : Nat.Fast), Nat0.Fast.increment b = Nat0.Fast.increment (Nat0.Fast.Positive b).
-Proof.
-  intro b.
-  quod idem est.
-Qed.
+Example types_number_all_delivers_into_nat_fast_nat0_fast
+  : forall (b : Nat.Fast), b \into Nat0.Fast = Nat0.Fast.Positive b
+  := fun (b : Nat.Fast) . Identity.reflexivity _.
 
 Example types_number_all_delivers_nat_fast
   : Bin.Signed -> Verum
@@ -1436,19 +1412,17 @@ Example types_number_all_delivers_nat_fast
 
 Example types_number_all_delivers_bin_signed_addition
   : forall (x : Bin.Signed) (y : Bin.Signed),
-      Bin.Signed.convert.into.integer (x + y)%b
-      = (Bin.Signed.convert.into.integer x + Bin.Signed.convert.into.integer y)%z
+      (x + y)%b \into \Integer = ((x \into \Integer) + (y \into \Integer))%z
   := Bin.Signed.Law.conversion.addition.
 
 Example types_number_all_delivers_bin_signed_difference
   : forall (p : Nat.Fast) (q : Nat.Fast),
-      Bin.Signed.convert.into.integer (Bin.Signed.sub.nat.fast p q)
-      = Integer.sub.nat (Nat.Fast.convert.into.nat p) (Nat.Fast.convert.into.nat q)
+      (Bin.Signed.sub.nat.fast p q) \into \Integer = Integer.sub.nat (p \into \Nat) (q \into \Nat)
   := Bin.Signed.Law.conversion.difference.
 
 Example types_number_all_delivers_bin_signed_order
   : forall (x : Bin.Signed) (y : Bin.Signed),
-      (x < y)%b <-> (Bin.Signed.convert.into.integer x < Bin.Signed.convert.into.integer y)%z
+      (x < y)%b <-> ((x \into \Integer) < (y \into \Integer))%z
   := Bin.Signed.Law.conversion.order.
 
 Example types_number_all_delivers_bin_signed_associativity
@@ -1495,13 +1469,9 @@ Example types_number_all_delivers_bin_signed_maximum_computes
   : \max 1011%b (-1011)%b = 1011%b
   := Identity.reflexivity _.
 
-Example types_number_all_delivers_coercion_nat_fast_to_nat_fast
-  : forall (b : Nat.Fast),
-      Bin.Signed.negate b = Bin.Signed.negate (Bin.Signed.Positive b).
-Proof.
-  intro b.
-  quod idem est.
-Qed.
+Example types_number_all_delivers_into_nat_fast_bin_signed
+  : forall (b : Nat.Fast), b \into Bin.Signed = Bin.Signed.Positive b
+  := fun (b : Nat.Fast) . Identity.reflexivity _.
 
 (* The types the operations above return, named rather than merely produced. A
  * client who cannot write [Comparison] cannot state anything about [compare],
@@ -1620,11 +1590,11 @@ Example types_number_all_delivers_product
 
 Example types_number_all_delivers_nat
   : Nat
-  := Nat.Fast.convert.into.nat Nat.Fast.Unity.
+  := Nat.Fast.Unity \into \Nat.
 
 Example types_number_all_delivers_nat0
   : Nat0
-  := Nat0.Fast.convert.into.nat0 1011%nat0_fast.
+  := 1011%nat0_fast \into \Nat0.
 
 Example types_number_all_delivers_nat0_fast_dec_section
   : forall (n : Nat0.Fast), Nat0.Fast.convert.from.dec 0%nat0_fast (Nat0.Fast.convert.into.dec n)
@@ -1858,66 +1828,61 @@ Example types_number_all_delivers_nat0_bitwise_xor_inverse
 
 Example types_number_all_delivers_nat0_fast_conversion_and
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
-      Nat0.Fast.convert.into.nat0 (m \and n)%nat0_fast
-      = (Nat0.Fast.convert.into.nat0 m \and Nat0.Fast.convert.into.nat0 n)%n0
+      (m \and n)%nat0_fast \into \Nat0 = ((m \into \Nat0) \and (n \into \Nat0))%n0
   := Nat0.Fast.Law.conversion.and.
 
 Example types_number_all_delivers_nat0_fast_conversion_or
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
-      Nat0.Fast.convert.into.nat0 (m \or n)%nat0_fast
-      = (Nat0.Fast.convert.into.nat0 m \or Nat0.Fast.convert.into.nat0 n)%n0
+      (m \or n)%nat0_fast \into \Nat0 = ((m \into \Nat0) \or (n \into \Nat0))%n0
   := Nat0.Fast.Law.conversion.or.
 
 Example types_number_all_delivers_nat0_fast_conversion_xor
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
-      Nat0.Fast.convert.into.nat0 (m \xor n)%nat0_fast
-      = (Nat0.Fast.convert.into.nat0 m \xor Nat0.Fast.convert.into.nat0 n)%n0
+      (m \xor n)%nat0_fast \into \Nat0 = ((m \into \Nat0) \xor (n \into \Nat0))%n0
   := Nat0.Fast.Law.conversion.xor.
 
 Example types_number_all_delivers_nat0_fast_conversion_bit
   : forall (n : Nat0.Fast) (i : Nat0.Fast),
       Nat0.Fast.test.bit n i
-      = Nat0.test.bit (Nat0.Fast.convert.into.nat0 n) (Nat0.Fast.convert.into.nat0 i)
+      = Nat0.test.bit (n \into \Nat0) (i \into \Nat0)
   := Nat0.Fast.Law.conversion.bit.
 
 Example types_number_all_delivers_nat0_fast_conversion_reflexive_order
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
-      (m <= n)%nat0_fast <-> (Nat0.Fast.convert.into.nat0 m <= Nat0.Fast.convert.into.nat0 n)%n0
+      (m <= n)%nat0_fast <-> ((m \into \Nat0) <= (n \into \Nat0))%n0
   := Nat0.Fast.Law.conversion.reflexive.order.
 
 Example types_number_all_delivers_nat0_fast_conversion_primality
   : forall (n : Nat0.Fast),
-      Nat0.Fast.test.prime n = Nat0.test.prime (Nat0.Fast.convert.into.nat0 n)
+      Nat0.Fast.test.prime n = Nat0.test.prime (n \into \Nat0)
   := Nat0.Fast.Law.conversion.primality.
 
 Example types_number_all_delivers_nat0_fast_conversion_primality_reflection
   : forall (n : Nat0),
-      Nat0.Fast.test.prime (Nat0.Fast.convert.from.nat0 n) = true <-> Nat0.Prime n
+      Nat0.Fast.test.prime (n \into \Nat0.Fast) = true <-> Nat0.Prime n
   := Nat0.Fast.Law.conversion.primality.reflection.
 
 Example types_number_all_delivers_nat0_fast_conversion_comparison_equality
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       (m == n)
-      = ((Nat0.Fast.convert.into.nat0 m) == (Nat0.Fast.convert.into.nat0 n))
+      = ((m \into \Nat0) == (n \into \Nat0))
   := Nat0.Fast.Law.conversion.comparison.equality.
 
 Example types_number_all_delivers_nat0_fast_conversion_comparison_strict
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       (m \precedes n)
-      = ((Nat0.Fast.convert.into.nat0 m) \precedes (Nat0.Fast.convert.into.nat0 n))
+      = ((m \into \Nat0) \precedes (n \into \Nat0))
   := Nat0.Fast.Law.conversion.comparison.strict.
 
 Example types_number_all_delivers_nat0_fast_conversion_minimum
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
-      Nat0.Fast.convert.into.nat0 (\min m n)
-      = \min (Nat0.Fast.convert.into.nat0 m) (Nat0.Fast.convert.into.nat0 n)
-  := Ordered.Law.minimum.embedding Nat0.Fast.convert.into.nat0 Nat0.Fast.Law.conversion.order.
+      (\min m n) \into \Nat0 = \min (m \into \Nat0) (n \into \Nat0)
+  := Ordered.Law.minimum.embedding (\into \Nat0) Nat0.Fast.Law.conversion.order.
 
 Example types_number_all_delivers_nat0_fast_conversion_maximum
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
-      Nat0.Fast.convert.into.nat0 (\max m n)
-      = \max (Nat0.Fast.convert.into.nat0 m) (Nat0.Fast.convert.into.nat0 n)
-  := Ordered.Law.maximum.embedding Nat0.Fast.convert.into.nat0 Nat0.Fast.Law.conversion.order.
+      (\max m n) \into \Nat0 = \max (m \into \Nat0) (n \into \Nat0)
+  := Ordered.Law.maximum.embedding (\into \Nat0) Nat0.Fast.Law.conversion.order.
 
 Example types_number_all_computes_nat0_fast_test_prime
   : Nat0.Fast.test.prime 0%nat0_fast_decimal = false
@@ -1934,18 +1899,17 @@ Example types_number_all_computes_nat0_fast_test_prime
 
 Example types_number_all_delivers_nat_fast_conversion_squaring
   : forall (b : Nat.Fast),
-      Nat.Fast.convert.into.nat (Nat.Fast.square b) = Nat.square (Nat.Fast.convert.into.nat b)
+      (Nat.Fast.square b) \into \Nat = Nat.square (b \into \Nat)
   := Nat.Fast.Law.conversion.squaring.
 
 Example types_number_all_delivers_nat_fast_conversion_appending
   : forall (bit : Bool) (b : Nat.Fast),
-      Nat.Fast.convert.into.nat (Nat.Fast.append.bit bit b)
-      = Nat.append.bit bit (Nat.Fast.convert.into.nat b)
+      (Nat.Fast.append.bit bit b) \into \Nat = Nat.append.bit bit (b \into \Nat)
   := Nat.Fast.Law.conversion.appending.
 
 Example types_number_all_delivers_nat_fast_conversion_reflexive_order
   : forall (a : Nat.Fast) (b : Nat.Fast),
-      (a <= b)%nat_fast <-> (Nat.Fast.convert.into.nat a <= Nat.Fast.convert.into.nat b)%n
+      (a <= b)%nat_fast <-> ((a \into \Nat) <= (b \into \Nat))%n
   := Nat.Fast.Law.conversion.reflexive.order.
 
 Example types_number_all_computes_nat0_fast_coprime
@@ -1956,7 +1920,7 @@ Example types_number_all_computes_nat0_fast_coprime
 Example types_number_all_delivers_nat0_fast_conversion_coprime
   : forall (a : Nat0.Fast) (b : Nat0.Fast),
       Nat0.Fast.coprime a b
-      = Nat0.coprime (Nat0.Fast.convert.into.nat0 a) (Nat0.Fast.convert.into.nat0 b)
+      = Nat0.coprime (a \into \Nat0) (b \into \Nat0)
   := Nat0.Fast.Law.conversion.coprime.
 
 Example types_number_all_delivers_rational_fast
@@ -1990,32 +1954,30 @@ Example types_number_all_computes_rational_fast_constants
       ((Identity.reflexivity _) \conj
         ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
-Example types_number_all_computes_rational_fast_convert_into_bin_signed
-  : Rational.Fast.convert.into.bin.signed
-      (Rational.Fast.make (Bin.Signed.Positive 6%nat_fast_decimal) 3%nat_fast_decimal)
+Example types_number_all_computes_rational_fast_into_option_bin_signed
+  : (Rational.Fast.make (Bin.Signed.Positive 6%nat_fast_decimal) 3%nat_fast_decimal)
+      \into Option Bin.Signed
     = Some (Bin.Signed.Positive 2%nat_fast_decimal)
-    /\ Rational.Fast.convert.into.bin.signed
-        (Rational.Fast.make (Bin.Signed.Positive 1%nat_fast_decimal) 2%nat_fast_decimal)
+    /\ (Rational.Fast.make (Bin.Signed.Positive 1%nat_fast_decimal) 2%nat_fast_decimal)
+        \into Option Bin.Signed
         = None
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_number_all_computes_rational_fast_convert_from_bin_signed
-  : Rational.Fast.numerator
-      (Rational.Fast.convert.from.bin.signed (Bin.Signed.Negative 5%nat_fast_decimal))
+Example types_number_all_computes_bin_signed_into_rational_fast
+  : Rational.Fast.numerator ((Bin.Signed.Negative 5%nat_fast_decimal) \into Rational.Fast)
     = Bin.Signed.Negative 5%nat_fast_decimal
-    /\ Rational.Fast.denominator
-        (Rational.Fast.convert.from.bin.signed (Bin.Signed.Negative 5%nat_fast_decimal))
+    /\ Rational.Fast.denominator ((Bin.Signed.Negative 5%nat_fast_decimal) \into Rational.Fast)
         = Nat.Fast.Unity
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_number_all_computes_rational_fast_convert_into_rational
+Example types_number_all_computes_rational_fast_into_rational
   : Rational.numerator
-      (Rational.Fast.convert.into.rational
-        (Rational.Fast.make (Bin.Signed.Negative 4%nat_fast_decimal) 6%nat_fast_decimal))
+      ((Rational.Fast.make (Bin.Signed.Negative 4%nat_fast_decimal) 6%nat_fast_decimal)
+        \into \Rational)
     = (-2)%z
     /\ Rational.denominator
-        (Rational.Fast.convert.into.rational
-          (Rational.Fast.make (Bin.Signed.Negative 4%nat_fast_decimal) 6%nat_fast_decimal))
+        ((Rational.Fast.make (Bin.Signed.Negative 4%nat_fast_decimal) 6%nat_fast_decimal)
+          \into \Rational)
         = 3%n
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
@@ -2028,39 +1990,35 @@ Example types_number_all_delivers_rational_fast_making_irreducibility
 
 Example types_number_all_delivers_rational_fast_conversion_numerator
   : forall (x : Rational.Fast),
-      Bin.Signed.convert.into.integer (Rational.Fast.numerator x)
-      = Rational.numerator (Rational.Fast.convert.into.rational x)
+      (Rational.Fast.numerator x) \into \Integer = Rational.numerator (x \into \Rational)
   := Rational.Fast.Law.conversion.numerator.
 
 Example types_number_all_delivers_rational_fast_conversion_denominator
   : forall (x : Rational.Fast),
-      Nat.Fast.convert.into.nat (Rational.Fast.denominator x)
-      = Rational.denominator (Rational.Fast.convert.into.rational x)
+      (Rational.Fast.denominator x) \into \Nat = Rational.denominator (x \into \Rational)
   := Rational.Fast.Law.conversion.denominator.
 
 Example types_number_all_delivers_rational_fast_conversion_injectivity
   : forall (x : Rational.Fast) (y : Rational.Fast),
-      Rational.Fast.convert.into.rational x = Rational.Fast.convert.into.rational y -> x = y
+      x \into \Rational = y \into \Rational -> x = y
   := @Rational.Fast.Law.conversion.injectivity.
 
 Example types_number_all_delivers_rational_fast_conversion_making
   : forall (n : Bin.Signed) (d : Nat.Fast),
-      Rational.Fast.convert.into.rational (Rational.Fast.make n d)
-      = Rational.make (Bin.Signed.convert.into.integer n) (Nat.Fast.convert.into.nat d)
+      (Rational.Fast.make n d) \into \Rational = Rational.make (n \into \Integer) (d \into \Nat)
   := Rational.Fast.Law.conversion.making.
 
 Example types_number_all_delivers_rational_fast_conversion_embedding
   : forall (n : Bin.Signed),
-      Rational.Fast.convert.into.rational (Rational.Fast.convert.from.bin.signed n)
-      = Rational.convert.from.integer (Bin.Signed.convert.into.integer n)
+      (n \into Rational.Fast) \into \Rational = (n \into \Integer) \into \Rational
   := Rational.Fast.Law.conversion.embedding.
 
 Example types_number_all_delivers_rational_fast_conversion_zero
-  : Rational.Fast.convert.into.rational Rational.Fast.Zero = Rational.Zero
+  : Rational.Fast.Zero \into \Rational = Rational.Zero
   := Rational.Fast.Law.conversion.zero.
 
 Example types_number_all_delivers_rational_fast_conversion_one
-  : Rational.Fast.convert.into.rational Rational.Fast.One = Rational.One
+  : Rational.Fast.One \into \Rational = Rational.One
   := Rational.Fast.Law.conversion.one.
 
 Example types_number_all_rational_fast_half
@@ -2136,72 +2094,61 @@ Example types_number_all_computes_rational_fast_comparison
 
 Example types_number_all_delivers_rational_fast_conversion_negation
   : forall (x : Rational.Fast),
-      Rational.Fast.convert.into.rational (- x)%q_fast
-      = Rational.negate (Rational.Fast.convert.into.rational x)
+      (- x)%q_fast \into \Rational = Rational.negate (x \into \Rational)
   := Rational.Fast.Law.conversion.negation.
 
 Example types_number_all_delivers_rational_fast_conversion_addition
   : forall (x : Rational.Fast) (y : Rational.Fast),
-      Rational.Fast.convert.into.rational (x + y)%q_fast
-      = Rational.add (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
+      (x + y)%q_fast \into \Rational = Rational.add (x \into \Rational) (y \into \Rational)
   := Rational.Fast.Law.conversion.addition.
 
 Example types_number_all_delivers_rational_fast_conversion_subtraction
   : forall (x : Rational.Fast) (y : Rational.Fast),
-      Rational.Fast.convert.into.rational (x - y)%q_fast
-      = Rational.sub (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
+      (x - y)%q_fast \into \Rational = Rational.sub (x \into \Rational) (y \into \Rational)
   := Rational.Fast.Law.conversion.subtraction.
 
 Example types_number_all_delivers_rational_fast_conversion_multiplication
   : forall (x : Rational.Fast) (y : Rational.Fast),
-      Rational.Fast.convert.into.rational (x * y)%q_fast
-      = Rational.mul (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
+      (x * y)%q_fast \into \Rational = Rational.mul (x \into \Rational) (y \into \Rational)
   := Rational.Fast.Law.conversion.multiplication.
 
 Example types_number_all_delivers_rational_fast_conversion_inverse
   : forall (x : Rational.Fast),
-      Option.map Rational.Fast.convert.into.rational (Rational.Fast.inverse x)
-      = Rational.inverse (Rational.Fast.convert.into.rational x)
+      Option.map (\into \Rational) (Rational.Fast.inverse x) = Rational.inverse (x \into \Rational)
   := Rational.Fast.Law.conversion.inverse.
 
 Example types_number_all_delivers_rational_fast_conversion_comparison_strict
   : forall (x : Rational.Fast) (y : Rational.Fast),
       (x \precedes y)
-      = ((Rational.Fast.convert.into.rational x) \precedes (Rational.Fast.convert.into.rational y))
+      = ((x \into \Rational) \precedes (y \into \Rational))
   := Rational.Fast.Law.conversion.comparison.strict.
 
 Example types_number_all_delivers_rational_fast_conversion_comparison_equality
   : forall (x : Rational.Fast) (y : Rational.Fast),
       (x == y)
-      = ((Rational.Fast.convert.into.rational x) == (Rational.Fast.convert.into.rational y))
+      = ((x \into \Rational) == (y \into \Rational))
   := Rational.Fast.Law.conversion.comparison.equality.
 
 Example types_number_all_delivers_rational_fast_conversion_minimum
   : forall (x : Rational.Fast) (y : Rational.Fast),
-      Rational.Fast.convert.into.rational (\min x y)
-      = \min (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
-  := Ordered.Law.minimum.embedding Rational.Fast.convert.into.rational
-      Rational.Fast.Law.conversion.order.
+      (\min x y) \into \Rational = \min (x \into \Rational) (y \into \Rational)
+  := Ordered.Law.minimum.embedding (\into \Rational) Rational.Fast.Law.conversion.order.
 
 Example types_number_all_delivers_rational_fast_conversion_maximum
   : forall (x : Rational.Fast) (y : Rational.Fast),
-      Rational.Fast.convert.into.rational (\max x y)
-      = \max (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
-  := Ordered.Law.maximum.embedding Rational.Fast.convert.into.rational
-      Rational.Fast.Law.conversion.order.
+      (\max x y) \into \Rational = \max (x \into \Rational) (y \into \Rational)
+  := Ordered.Law.maximum.embedding (\into \Rational) Rational.Fast.Law.conversion.order.
 
 Example types_number_all_delivers_rational_fast_conversion_order
   : forall (x : Rational.Fast) (y : Rational.Fast),
       (x < y)%q_fast
-      <-> Rational.LessThan
-            (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
+      <-> Rational.LessThan (x \into \Rational) (y \into \Rational)
   := Rational.Fast.Law.conversion.order.
 
 Example types_number_all_delivers_rational_fast_conversion_reflexive_order
   : forall (x : Rational.Fast) (y : Rational.Fast),
       (x <= y)%q_fast
-      <-> Rational.LessThanOrEqualTo
-            (Rational.Fast.convert.into.rational x) (Rational.Fast.convert.into.rational y)
+      <-> Rational.LessThanOrEqualTo (x \into \Rational) (y \into \Rational)
   := Rational.Fast.Law.conversion.reflexive.order.
 
 Example types_number_all_delivers_rational_fast_addition_associativity
@@ -2261,7 +2208,7 @@ Example types_number_all_computes_rational_fast_literal
     /\ (-0.25)%q_fast
         = Rational.Fast.make (Bin.Signed.Negative 1%nat_fast_decimal) 4%nat_fast_decimal
     /\ 15e-1%q_fast = 1.5%q_fast
-    /\ 7%q_fast = Rational.Fast.convert.from.bin.signed (Bin.Signed.Positive 7%nat_fast_decimal)
+    /\ 7%q_fast = (Bin.Signed.Positive 7%nat_fast_decimal) \into Rational.Fast
   := (Identity.reflexivity _) \conj
       ((Identity.reflexivity _) \conj
         ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
@@ -2374,7 +2321,7 @@ Example types_number_all_delivers_nat0_fast_radication_square_step
 Example types_number_all_delivers_nat0_fast_radication_square_nat_fast_specification
   : forall (n : Nat.Fast) (q : Nat0.Fast) (rho : Nat0.Fast),
       Nat0.Fast.root.square.nat.fast n = (q \product rho)
-      -> (q * q + rho = (n : Nat0.Fast))%nat0_fast /\ (rho <= q + q)%nat0_fast
+      -> (q * q + rho = (n \into Nat0.Fast))%nat0_fast /\ (rho <= q + q)%nat0_fast
   := Nat0.Fast.Law.radication.square.nat.fast.specification.
 
 Example types_number_all_delivers_nat0_fast_radication_square_characterization

@@ -4,6 +4,7 @@
 
 From Principia Require Import Types.All.
 From Principia Require Import Types.Typeclass.And.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Xor.
@@ -164,12 +165,12 @@ Example types_all_delivers_result_classification_error_specification
 
 Example types_all_delivers_result_conversion_option_retraction
   : forall (E : Type) (A : Type) (e : E) (o : Option A),
-      Result.convert.into.option (Result.convert.from.option e o) = o
+      (Result.convert.from.option e o) \into Option A = o
   := @Result.Law.conversion.option.retraction.
 
 Example types_all_delivers_result_conversion_option_specification
   : forall (E : Type) (A : Type) (r : Result E A) (a : A),
-      Result.convert.into.option r = Some a <-> r = Ok a
+      (r \into Option A) = Some a <-> r = Ok a
   := @Result.Law.conversion.option.specification.
 
 Example types_all_delivers_result_equality_reflection
@@ -231,8 +232,8 @@ Example types_all_computes_result_test_error
   : Result.test.error (@Ok Nat0 Bool true) = false
   := Identity.reflexivity _.
 
-Example types_all_computes_result_convert_into_option
-  : Result.convert.into.option (@Error Nat0 Bool Nat0.Zero) = None
+Example types_all_computes_result_into_option
+  : (@Error Nat0 Bool Nat0.Zero) \into Option Bool = None
   := Identity.reflexivity _.
 
 Example types_all_computes_result_convert_from_option
@@ -624,7 +625,7 @@ Example types_all_delivers_integer_total_order
 
 Example types_all_delivers_integer_embedding
   : Integer
-  := Integer.convert.from.nat0 (Nat0.Positive Nat.One).
+  := (Nat0.Positive Nat.One) \into Integer.
 
 Example types_all_delivers_integer_equal_to
   : Bool
@@ -1020,8 +1021,8 @@ Example types_all_delivers_kleene3_weak_any_de_morgan
 
 Example types_all_delivers_kleene3_strong_all_conversion
   : forall (l : List Bool),
-      Kleene3.convert.from.bool (List.fold.map (\and) true (fun (b : Bool) . b) l)
-      = Kleene3.Strong.all (List.map Kleene3.convert.from.bool l)
+      (List.fold.map (\and) true (fun (b : Bool) . b) l) \into Kleene3
+      = Kleene3.Strong.all (List.map (\into Kleene3) l)
   := Kleene3.Strong.Law.all.conversion.
 
 Example types_all_delivers_kleene3_weak_all_information_monotonicity
@@ -1077,18 +1078,18 @@ Example types_all_delivers_power_nat0_idempotence
 Example types_all_delivers_power_nat0_replication
   : forall (x : Nat0) (a : Nat0),
       Power.nat0 Nat0.add Nat0.Zero a x
-      = List.fold.right Nat0.add Nat0.Zero (List.replicate (Nat0.Fast.convert.from.nat0 a) x)
+      = List.fold.right Nat0.add Nat0.Zero (List.replicate (a \into Nat0.Fast) x)
   := Power.Law.nat0.replication.
 
 Example types_all_delivers_power_nat_fast_conversion
   : forall (x : Nat) (k : Nat.Fast), Power.nat.fast Nat.add k x
-    = Power.nat Nat.add (Nat.Fast.convert.into.nat k) x
+    = Power.nat Nat.add (k \into Nat) x
   := Power.Law.nat.fast.conversion.
 
 Example types_all_delivers_power_nat0_fast_conversion
   : forall (x : Nat0) (k : Nat0.Fast),
       Power.nat0.fast Nat0.add Nat0.Zero k x
-        = Power.nat0 Nat0.add Nat0.Zero (Nat0.Fast.convert.into.nat0 k) x
+        = Power.nat0 Nat0.add Nat0.Zero (k \into Nat0) x
   := Power.Law.nat0.fast.conversion.
 
 Example types_all_delivers_power_nat_specialization
@@ -1682,42 +1683,42 @@ Example types_all_delivers_list_comparable
 Example types_all_computes_well_founded_recursion_on_the_length
   : @WF.recursion _ _ (fun (_ : List Nat) . Nat0)
       (WF.induced.preservation (<)%n0
-        (fun (m : List Nat) . Nat0.Fast.convert.into.nat0 (List.length m))
+        (fun (m : List Nat) . (List.length m) \into Nat0)
         Nat0_less_than_well_founded)
       (fun (l : List Nat)
         (recurse
           : forall (y : List Nat),
-              Induced (<)%n0 (fun (m : List Nat) . Nat0.Fast.convert.into.nat0 (List.length m)) y l
+              Induced (<)%n0 (fun (m : List Nat) . (List.length m) \into Nat0) y l
               -> Nat0) .
         match l as l0
           return
             (forall (y : List Nat),
-              Induced (<)%n0 (fun (m : List Nat) . Nat0.Fast.convert.into.nat0 (List.length m)) y l0
+              Induced (<)%n0 (fun (m : List Nat) . (List.length m) \into Nat0) y l0
               -> Nat0)
             -> Nat0
         with
         | []%list =>
             fun (_ : forall (y : List Nat),
-                  Induced (<)%n0 (fun (m : List Nat) . Nat0.Fast.convert.into.nat0 (List.length m))
+                  Induced (<)%n0 (fun (m : List Nat) . (List.length m) \into Nat0)
                     y []%list
                   -> Nat0) .
               0%n0
         | (c :: l')%list =>
             fun (r : forall (y : List Nat),
-                  Induced (<)%n0 (fun (m : List Nat) . Nat0.Fast.convert.into.nat0 (List.length m))
+                  Induced (<)%n0 (fun (m : List Nat) . (List.length m) \into Nat0)
                     y (c :: l')%list
                   -> Nat0) .
               Nat0.increment
                 (r l'
                   (Identity.Leibniz
                     (fun (n : Nat0.Fast) .
-                      (Nat0.Fast.convert.into.nat0 (List.length l') < Nat0.Fast.convert.into.nat0 n)%n0)
+                      ((List.length l') \into Nat0 < n \into Nat0)%n0)
                     (Identity.symmetry (List.Law.length.case.recurrence c l'))
                     (Identity.Leibniz
-                      (fun (n : Nat0) . (Nat0.Fast.convert.into.nat0 (List.length l') < n)%n0)
+                      (fun (n : Nat0) . ((List.length l') \into Nat0 < n)%n0)
                       (Identity.symmetry (Nat0.Fast.Law.conversion.incrementation (List.length l')))
                       (Nat0.Law.incrementation.order.extensivity
-                        (Nat0.Fast.convert.into.nat0 (List.length l'))))))
+                        ((List.length l') \into Nat0)))))
         end recurse)
       (Nat.One :: Nat.One :: Nat.One :: [])%list
     = 3%n0
