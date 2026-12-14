@@ -614,6 +614,13 @@ let () =
 
 let () =
   check
+    "List.collect, an iterator of 1000000 elements"
+    (List.collect (fun n -> if n = 0 then None else Some (n, n - 1)) 1000000
+     = Stdlib.List.init 1000000 (fun i -> 1000000 - i))
+;;
+
+let () =
+  check
     "Json.represent.utf8.string"
     (string_of_utf8_string (Json.Coq_represent.Coq_utf8.string json_value)
      = {|{"a":[null,true,15e-1,"b"]}|});
