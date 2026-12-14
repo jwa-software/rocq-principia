@@ -27,6 +27,7 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Div.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Modulo.
 From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Negate.
@@ -99,7 +100,7 @@ Module modulus. (* U64.Width.Law.modulus *)
 
 (* U64.Width.Law.modulus.specification *)
 Theorem specification
-  : Nat0.Fast.Positive modulus = Nat0.Fast.shift.left 1%nat0_fast (Nat0.Fast.Positive bits).
+  : (modulus \into \Nat0.Fast) = Nat0.Fast.shift.left 1%nat0_fast (bits \into \Nat0.Fast).
 Proof.
   ipso Word.W64.Law.modulus.specification.
 Qed.
@@ -110,7 +111,7 @@ Module conversion. (* U64.Width.Law.conversion *)
 
 (* U64.Width.Law.conversion.boundedness *)
 Theorem boundedness
-  : \forall (x : Bits), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+  : \forall (x : Bits), (convert.into.nat0.fast x < (modulus \into \Nat0.Fast))%nat0_fast.
 Proof.
   ipso Word.W64.Law.conversion.nat0.fast.boundedness.
 Qed.
@@ -235,18 +236,18 @@ Number Notation U64 U64.convert.from.numeral U64.convert.into.numeral
 #[global]
 Bind Scope principia_u64_scope with U64.
 
-(* A [U64] stands wherever a [Nat0.Fast] is expected, read as its value; the
- * conversion is printed where it happened.
- *)
-#[global]
-Coercion U64.convert.into.nat0.fast : U64 >-> Nat0.Fast.
 #[export]
-Add Printing Coercion U64.convert.into.nat0.fast.
-
+Existing Instance U64.Bits_into_t.
 #[export]
 Existing Instance U64.T_add.
 #[export]
 Existing Instance U64.T_div.
+#[export]
+Existing Instance U64.T_into_bin_signed.
+#[export]
+Existing Instance U64.T_into_bits.
+#[export]
+Existing Instance U64.T_into_nat0_fast.
 #[export]
 Existing Instance U64.T_modulo.
 #[export]

@@ -14,6 +14,7 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Modulo.
 From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Negate.
@@ -83,7 +84,7 @@ Module nat0. (* F32.Format.convert.into.nat0 *)
 
 (* F32.Format.convert.into.nat0.fast *)
 (* [U32 -> \Nat0.Fast] *)
-Definition fast := U32.convert.into.nat0.fast.
+Definition fast := \fun (x : U32) . x \into \Nat0.Fast.
 
 End nat0. (* F32.Format.convert.into.nat0 *)
 
@@ -114,7 +115,7 @@ Module exponent. (* F32.Format.Law.exponent *)
 Module maximum. (* F32.Format.Law.exponent.maximum *)
 
 (* F32.Format.Law.exponent.maximum.specification *)
-Theorem specification : exponent.maximum = bias.
+Theorem specification : exponent.maximum = (bias \into Bin.Signed).
 Proof.
   quod idem est.
 Qed.
@@ -168,7 +169,7 @@ Module conversion. (* F32.Format.Law.conversion *)
 
 (* F32.Format.Law.conversion.boundedness *)
 Theorem boundedness
-  : \forall (x : Bits), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+  : \forall (x : Bits), (convert.into.nat0.fast x < (modulus \into \Nat0.Fast))%nat0_fast.
 Proof.
   ipso U32.Law.conversion.boundedness.
 Qed.
@@ -238,6 +239,16 @@ End F32. (* F32 *)
 #[export]
 Abbreviation F32 := F32.T.
 
+#[export]
+Existing Instance F32.Bits_into_t.
+#[export]
+Existing Instance F32.Representation_into_t.
+#[export]
+Existing Instance F32.T_into_bits.
+#[export]
+Existing Instance F32.T_into_option_rational.
+#[export]
+Existing Instance F32.T_into_representation.
 #[export]
 Existing Instance F32.T_negate.
 #[export]

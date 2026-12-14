@@ -28,6 +28,7 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Div.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Modulo.
 From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Negate.
@@ -113,9 +114,9 @@ Module Law. (* I64.Width.Law *)
 Module half. (* I64.Width.Law.half *)
 
 (* I64.Width.Law.half.exceedance *)
-Theorem exceedance : (1 < Nat0.Fast.Positive half)%nat0_fast.
+Theorem exceedance : (1 < (half \into \Nat0.Fast))%nat0_fast.
 Proof.
-  let proof strict := Ordered.reflection 1%nat0_fast (Nat0.Fast.Positive half).
+  let proof strict := Ordered.reflection 1%nat0_fast (half \into \Nat0.Fast).
   ipso (modus aequans &strict, (refl true)).
 Qed.
 
@@ -145,7 +146,7 @@ Module conversion. (* I64.Width.Law.conversion *)
 
 (* I64.Width.Law.conversion.boundedness *)
 Theorem boundedness
-  : \forall (x : Bits), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+  : \forall (x : Bits), (convert.into.nat0.fast x < (modulus \into \Nat0.Fast))%nat0_fast.
 Proof.
   ipso Word.W64.Law.conversion.nat0.fast.boundedness.
 Qed.
@@ -171,7 +172,7 @@ Module highest. (* I64.Width.Law.conversion.highest *)
 Theorem clear
   : \forall (x : Bits),
       bit.highest x = Bit.Zero ->
-      (convert.into.nat0.fast x < Nat0.Fast.Positive half)%nat0_fast.
+      (convert.into.nat0.fast x < (half \into \Nat0.Fast))%nat0_fast.
 Proof.
   ipso Word.W64.Law.conversion.nat0.fast.highest.clear.
 Qed.
@@ -180,7 +181,7 @@ Qed.
 Theorem set
   : \forall (x : Bits),
       bit.highest x = Bit.One ->
-      (Nat0.Fast.Positive half <= convert.into.nat0.fast x)%nat0_fast.
+      ((half \into \Nat0.Fast) <= convert.into.nat0.fast x)%nat0_fast.
 Proof.
   ipso Word.W64.Law.conversion.nat0.fast.highest.set.
 Qed.
@@ -196,7 +197,7 @@ Theorem halving
   : \forall (x : Bits),
       (convert.into.nat0.fast (shift.right x 1)
         = Nat0.Fast.halve (convert.into.nat0.fast x)
-          \add Bit.convert.into.nat0.fast (bit.highest x) \mul Nat0.Fast.Positive half)%nat0_fast.
+          \add ((bit.highest x) \into \Nat0.Fast) \mul (half \into \Nat0.Fast))%nat0_fast.
 Proof.
   intro x.
   ipso (Word.W64.Law.conversion.nat0.fast.halving.signed &x).
@@ -290,18 +291,12 @@ Number Notation I64 I64.convert.from.numeral I64.convert.into.numeral
 #[global]
 Bind Scope principia_i64_scope with I64.
 
-(* An [I64] stands wherever a [Bin.Signed] is expected, read as its value in
- * two's complement; the conversion is printed where it happened.
- *)
-#[global]
-Coercion I64.convert.into.bin.signed : I64 >-> Bin.Signed.
-#[export]
-Add Printing Coercion I64.convert.into.bin.signed.
-
 #[export]
 Existing Instance I64.T_add.
 #[export]
 Existing Instance I64.T_div.
+#[export]
+Existing Instance I64.T_into_bin_signed.
 #[export]
 Existing Instance I64.T_modulo.
 #[export]

@@ -18,6 +18,7 @@ From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Implies.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Modulo.
 From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Nand.
@@ -351,7 +352,7 @@ Module modulus. (* Word.W8.Width.Law.modulus *)
 
 (* Word.W8.Width.Law.modulus.specification *)
 Theorem specification
-  : Nat0.Fast.Positive modulus = Nat0.Fast.shift.left 1%nat0_fast (Nat0.Fast.Positive bits).
+  : (modulus \into \Nat0.Fast) = Nat0.Fast.shift.left 1%nat0_fast (bits \into \Nat0.Fast).
 Proof.
   quod idem est.
 Qed.
@@ -438,7 +439,7 @@ Module fast. (* Word.W8.Width.Law.conversion.nat0.fast *)
 
 (* Word.W8.Width.Law.conversion.nat0.fast.boundedness *)
 Theorem boundedness
-  : \forall (x : T), (convert.into.nat0.fast x < Nat0.Fast.Positive modulus)%nat0_fast.
+  : \forall (x : T), (convert.into.nat0.fast x < (modulus \into \Nat0.Fast))%nat0_fast.
 Proof.
   intro x.
   ipso (Byte.Law.conversion.nat0.fast.boundedness &x).
@@ -484,11 +485,11 @@ Proof.
   {
     intro n.
     mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
-    let w := Nat0.Fast.convert.into.nat0 &n in |- *.
-    lemma sum : ((&w \mul Nat0.Positive Nat.One) \add Nat0.Zero = &w).
+    let w := &n \into \Nat0 in |- *.
+    lemma sum : ((&w \mul 1%n0) \add Nat0.Zero = &w).
     {
       leibniz
-        -> (Nat0.Law.addition.right.identity (&w \mul Nat0.Positive Nat.One)),
+        -> (Nat0.Law.addition.right.identity (&w \mul 1%n0)),
         -> (Nat0.Law.multiplication.right.identity &w)
         in |- *.
       quod idem est.
@@ -522,7 +523,7 @@ Module highest. (* Word.W8.Width.Law.conversion.nat0.fast.highest *)
 Theorem clear
   : \forall (x : T),
       bit.highest x = Bit.Zero ->
-      (convert.into.nat0.fast x < Nat0.Fast.halve (Nat0.Fast.Positive modulus))%nat0_fast.
+      (convert.into.nat0.fast x < Nat0.Fast.halve (modulus \into \Nat0.Fast))%nat0_fast.
 Proof.
   intros x h.
   ipso (Byte.Law.conversion.nat0.fast.highest.clear &x &h).
@@ -532,7 +533,7 @@ Qed.
 Theorem set
   : \forall (x : T),
       bit.highest x = Bit.One ->
-      (Nat0.Fast.halve (Nat0.Fast.Positive modulus) <= convert.into.nat0.fast x)%nat0_fast.
+      (Nat0.Fast.halve (modulus \into \Nat0.Fast) <= convert.into.nat0.fast x)%nat0_fast.
 Proof.
   intros x h.
   ipso (Byte.Law.conversion.nat0.fast.highest.set &x &h).
@@ -547,8 +548,8 @@ Theorem signed
   : \forall (x : T),
       (convert.into.nat0.fast (halve.signed x)
         = Nat0.Fast.halve (convert.into.nat0.fast x)
-          \add Bit.convert.into.nat0.fast (bit.highest x)
-            \mul Nat0.Fast.halve (Nat0.Fast.Positive modulus)).
+          \add (bit.highest x \into \Nat0.Fast)
+            \mul Nat0.Fast.halve (modulus \into \Nat0.Fast)).
 Proof.
   intro x.
   leibniz (symm (halving &x)) in |- *.
