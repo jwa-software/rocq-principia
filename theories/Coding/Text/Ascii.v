@@ -23,6 +23,7 @@ From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
@@ -47,16 +48,35 @@ Abbreviation Ascii := T.
 #[local]
 Open Scope principia_list_scope.
 
+(* The byte of a character. *)
+#[export]
+Instance Ascii_into_byte
+  : Ascii \Into Byte :=
+  {| Into.into :=
+      \fun (c : Ascii) .
+        match c with
+        | Ascii.introduction b => b
+        end |}.
+
+(* The character of a byte. *)
+#[export]
+Instance Byte_into_ascii
+  : Byte \Into Ascii :=
+  {| Into.into :=
+      \fun (b : Byte) .
+        Ascii.introduction b |}.
+
+(* The character's code, from 0 to 255, as an unsigned byte. *)
+#[export]
+Instance Ascii_into_u8
+  : Ascii \Into U8 :=
+  {| Into.into :=
+      \fun (c : Ascii) .
+        (c \into Byte) \into U8 |}.
+
 Module convert. (* Ascii.convert *)
 
 Module into. (* Ascii.convert.into *)
-
-(* Ascii.convert.into.byte *)
-(* [Ascii -> Byte] *)
-Definition byte := \fun (c : Ascii) .
-  match c with
-  | Ascii.introduction b => b
-  end.
 
 Module literal. (* Ascii.convert.into.literal *)
 
@@ -68,28 +88,18 @@ Module literal. (* Ascii.convert.into.literal *)
 Definition bytes := \fun (c : Ascii) .
   match c with
   | Ascii.introduction (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) =>
-      Byte.convert.into.literal.byte (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) :: []
+      (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0 \into Literal.Byte) :: []
   | Ascii.introduction (Byte.introduction 1 b6 b5 b4 b3 b2 b1 b0) =>
-      Byte.convert.into.literal.byte
-        (Byte.introduction 1 1 0 0 0 0 1 b6)
-      :: Byte.convert.into.literal.byte (Byte.introduction 1 0 b5 b4 b3 b2 b1 b0)
+      (Byte.introduction 1 1 0 0 0 0 1 b6 \into Literal.Byte)
+      :: (Byte.introduction 1 0 b5 b4 b3 b2 b1 b0 \into Literal.Byte)
       :: []
   end.
 
 End literal. (* Ascii.convert.into.literal *)
 
-(* The character's code, from 0 to 255, as an unsigned byte. *)
-(* Ascii.convert.into.u8 *)
-(* [Ascii -> U8] *)
-Definition u8 := \fun (c : Ascii) . U8.convert.from.bits (convert.into.byte c).
-
 End into. (* Ascii.convert.into *)
 
 Module from. (* Ascii.convert.from *)
-
-(* Ascii.convert.from.byte *)
-(* [Byte -> Ascii] *)
-Definition byte := \fun (b : Byte) . Ascii.introduction b.
 
 Module literal. (* Ascii.convert.from.literal *)
 
@@ -110,13 +120,13 @@ Module literal. (* Ascii.convert.from.literal *)
 Definition bytes := \fun (l : \List[Literal.Byte]) .
   match l with
   | s :: [] =>
-      match Byte.convert.from.literal.byte s with
+      match (s \into Byte) with
       | Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0 =>
           Some (Ascii.introduction (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0))
       | _ => None
       end
   | s1 :: s2 :: [] =>
-      match Byte.convert.from.literal.byte s1, Byte.convert.from.literal.byte s2 with
+      match (s1 \into Byte), (s2 \into Byte) with
       | Byte.introduction 1 1 0  0  0  0  1  b6,
         Byte.introduction 1 0 b5 b4 b3 b2 b1 b0 =>
           Some (Ascii.introduction (Byte.introduction 1 b6 b5 b4 b3 b2 b1 b0))
@@ -134,7 +144,7 @@ End convert. (* Ascii.convert *)
 (* Characters are ordered by their codes. *)
 (* Ascii.Precedes *)
 (* [Ascii -> Ascii -> \Prop] *)
-Definition Precedes := \fun (x : Ascii) (y : Ascii) . (convert.into.u8 x < convert.into.u8 y)%u8.
+Definition Precedes := \fun (x : Ascii) (y : Ascii) . ((x \into U8) < (y \into U8))%u8.
 
 #[global]
 Notation "x < y" := (Precedes x y) (only parsing)
@@ -165,7 +175,7 @@ Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
 (* Ascii.equal_to *)
 (* [Ascii -> Ascii -> \Bool] *)
 Definition equal_to := \fun (x : Ascii) (y : Ascii) .
-  ((convert.into.u8 x) == (convert.into.u8 y)).
+  ((x \into U8) == (y \into U8)).
 
 Module hash. (* Ascii.hash *)
 
@@ -174,14 +184,14 @@ Module hash. (* Ascii.hash *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Ascii -> S -> S] *)
 Definition absorb :=
   \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Ascii) (s : S) .
-  U8.hash.absorb (convert.into.u8 x) s.
+  U8.hash.absorb (x \into U8) s.
 
 End hash. (* Ascii.hash *)
 
 (* Ascii.precedes *)
 (* [Ascii -> Ascii -> \Bool] *)
 Definition precedes := \fun (x : Ascii) (y : Ascii) .
-  ((convert.into.u8 x) \precedes (convert.into.u8 y)).
+  ((x \into U8) \precedes (y \into U8)).
 
 
 Module test. (* Ascii.test *)
@@ -190,8 +200,8 @@ Module test. (* Ascii.test *)
 (* Ascii.test.digit *)
 (* [Ascii -> \Bool] *)
 Definition digit := \fun (c : Ascii) .
-  (\not (precedes c (convert.from.byte 0x30%byte))) \and
-    (\not (precedes (convert.from.byte 0x39%byte) c)).
+  (\not (precedes c (0x30%byte \into Ascii))) \and
+    (\not (precedes (0x39%byte \into Ascii) c)).
 
 (* The letters of the English alphabet, [A] to [Z] in either case; other
  * alphabets have letters of their own.
@@ -202,15 +212,15 @@ Module en. (* Ascii.test.en *)
 (* Ascii.test.en.upper *)
 (* [Ascii -> \Bool] *)
 Definition upper := \fun (c : Ascii) .
-  (\not (precedes c (convert.from.byte 0x41%byte))) \and
-    (\not (precedes (convert.from.byte 0x5a%byte) c)).
+  (\not (precedes c (0x41%byte \into Ascii))) \and
+    (\not (precedes (0x5a%byte \into Ascii) c)).
 
 (* The lower case letters [a] to [z], codes 0x61 to 0x7a. *)
 (* Ascii.test.en.lower *)
 (* [Ascii -> \Bool] *)
 Definition lower := \fun (c : Ascii) .
-  (\not (precedes c (convert.from.byte 0x61%byte))) \and
-    (\not (precedes (convert.from.byte 0x7a%byte) c)).
+  (\not (precedes c (0x61%byte \into Ascii))) \and
+    (\not (precedes (0x7a%byte \into Ascii) c)).
 
 (* The ASCII letters of either case; a Latin-1 letter is none of them. *)
 (* Ascii.test.en.letter *)
@@ -225,9 +235,9 @@ End en. (* Ascii.test.en *)
 (* Ascii.test.whitespace *)
 (* [Ascii -> \Bool] *)
 Definition whitespace := \fun (c : Ascii) .
-  (equal_to c (convert.from.byte 0x20%byte)) \or
-    ((\not (precedes c (convert.from.byte 0x09%byte))) \and
-      (\not (precedes (convert.from.byte 0x0d%byte) c))).
+  (equal_to c (0x20%byte \into Ascii)) \or
+    ((\not (precedes c (0x09%byte \into Ascii))) \and
+      (\not (precedes (0x0d%byte \into Ascii) c))).
 
 End test. (* Ascii.test *)
 
@@ -243,7 +253,7 @@ Module en. (* Ascii.case.en *)
 (* [Ascii -> Ascii] *)
 Definition upper := \fun (c : Ascii) .
   match test.en.lower c with
-  | true  => convert.from.byte ((convert.into.byte c) \and 0xdf%byte)
+  | true  => ((c \into Byte) \and 0xdf%byte) \into Ascii
   | false => c
   end.
 
@@ -254,7 +264,7 @@ Definition upper := \fun (c : Ascii) .
 (* [Ascii -> Ascii] *)
 Definition lower := \fun (c : Ascii) .
   match test.en.upper c with
-  | true  => convert.from.byte ((convert.into.byte c) \or 0x20%byte)
+  | true  => ((c \into Byte) \or 0x20%byte) \into Ascii
   | false => c
   end.
 
@@ -271,18 +281,27 @@ Module conversion. (* Ascii.conversion *)
 
 Module byte. (* Ascii.Law.conversion.byte *)
 
-(* Each law is named by what [convert.into.byte] is: [retraction] when it
- * undoes [convert.from.byte], [section] when [convert.from.byte] undoes it.
+(* The byte of a character is the byte it is made of. *)
+(* Ascii.Law.conversion.byte.computation *)
+Theorem computation : \forall (b : Byte), (Ascii.introduction b) \into Byte = b.
+Proof.
+  intros b.
+  quod idem est.
+Qed.
+
+(* Each law is named by what the conversion of a character into a byte is:
+ * [retraction] when it undoes the conversion of a byte into a character,
+ * [section] when that conversion undoes it.
  *)
 (* Ascii.Law.conversion.byte.retraction *)
-Theorem retraction : \forall (b : Byte), convert.into.byte (convert.from.byte b) = b.
+Theorem retraction : \forall (b : Byte), (b \into Ascii) \into Byte = b.
 Proof.
   intros b.
   quod idem est.
 Qed.
 
 (* Ascii.Law.conversion.byte.section *)
-Theorem section : \forall (c : Ascii), convert.from.byte (convert.into.byte c) = c.
+Theorem section : \forall (c : Ascii), (c \into Byte) \into Ascii = c.
 Proof.
   intros c.
   match &c with | introduction b end.
@@ -293,18 +312,29 @@ End byte. (* Ascii.Law.conversion.byte *)
 
 Module u8. (* Ascii.Law.conversion.u8 *)
 
+(* The code of a character is its byte read as an unsigned byte. *)
+(* Ascii.Law.conversion.u8.computation *)
+Theorem computation : \forall (c : Ascii), c \into U8 = (c \into Byte) \into U8.
+Proof.
+  intros c.
+  quod idem est.
+Qed.
+
 (* Ascii.Law.conversion.u8.injectivity *)
 Theorem injectivity : \forall {x : Ascii} {y : Ascii},
-  convert.into.u8 x = convert.into.u8 y -> x = y.
+  x \into U8 = y \into U8 -> x = y.
 Proof.
   intros x y e.
-  unfold convert.into.u8 in &e.
-  congru U8.convert.into.bits, &e |- f.
   leibniz
-    -> (U8.Law.conversion.bits.retraction (convert.into.byte &x)),
-    -> (U8.Law.conversion.bits.retraction (convert.into.byte &y))
+    -> (conversion.u8.computation &x),
+    -> (conversion.u8.computation &y)
+    in &e.
+  congru (\into Byte), &e |- f.
+  leibniz
+    -> (U8.Law.conversion.bits.retraction (&x \into Byte)),
+    -> (U8.Law.conversion.bits.retraction (&y \into Byte))
     in &f.
-  congru convert.from.byte, &f |- g.
+  congru (\into Ascii), &f |- g.
   leibniz
     -> (conversion.byte.section &x),
     -> (conversion.byte.section &y)
@@ -356,12 +386,12 @@ Theorem reflection : \forall (x : Ascii) (y : Ascii), equal_to x y = true \Bicon
 Proof.
   intros x y.
   unfold equal_to in |- *.
-  let proof r := Setoid.Decidable.reflection (convert.into.u8 &x) (convert.into.u8 &y).
+  let proof r := Setoid.Decidable.reflection (&x \into U8) (&y \into U8).
   divide et impera.
   - intro c.
     ipso (conversion.u8.injectivity (modus aequans &r, &c)).
   - intro e.
-    ipso (modus aequans &r, (congru convert.into.u8, &e)).
+    ipso (modus aequans &r, (congru (\into U8), &e)).
 Qed.
 
 End equality. (* Ascii.Law.equality *)
@@ -385,14 +415,14 @@ Theorem irreflexivity : \forall (x : Ascii), \neg (x < x).
 Proof.
   intro x.
   unfold Precedes in |- *.
-  ipso (U8.Law.order.strict.irreflexivity (convert.into.u8 &x)).
+  ipso (U8.Law.order.strict.irreflexivity (&x \into U8)).
 Qed.
 
 (* Ascii.Law.order.strict.trichotomy *)
 Theorem trichotomy : \forall (x : Ascii) (y : Ascii), x < y \Disjunction x = y \Disjunction y < x.
 Proof.
   intros x y.
-  let proof t := U8.Law.order.strict.trichotomy (convert.into.u8 &x) (convert.into.u8 &y).
+  let proof t := U8.Law.order.strict.trichotomy (&x \into U8) (&y \into U8).
   match &t : Disjunction with | introduction_left less | introduction_right rest end.
   - disj &less, _.
   - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
@@ -405,7 +435,7 @@ Theorem reflection : \forall (x : Ascii) (y : Ascii), precedes x y = true \Bicon
 Proof.
   intros x y.
   unfold precedes, Precedes in |- *.
-  ipso (Ordered.reflection (convert.into.u8 &x) (convert.into.u8 &y)).
+  ipso (Ordered.reflection (&x \into U8) (&y \into U8)).
 Qed.
 
 End strict. (* Ascii.Law.order.strict *)
@@ -479,13 +509,13 @@ Module digit. (* Ascii.Law.classification.digit *)
 Theorem specification
   : \forall (c : Ascii),
       test.digit c = true
-        \Biconditional convert.from.byte 0x30%byte <= c
-          \Conjunction c <= convert.from.byte 0x39%byte.
+        \Biconditional (0x30%byte \into Ascii) <= c
+          \Conjunction c <= (0x39%byte \into Ascii).
 Proof.
   intros c.
   unfold test.digit in |- *.
   ipso
-    (classification.range.specification (convert.from.byte 0x30%byte) (convert.from.byte 0x39%byte)
+    (classification.range.specification ((0x30%byte \into Ascii)) ((0x39%byte \into Ascii))
       &c).
 Qed.
 
@@ -497,13 +527,13 @@ Module upper. (* Ascii.Law.classification.upper *)
 Theorem specification
   : \forall (c : Ascii),
       test.en.upper c = true
-        \Biconditional convert.from.byte 0x41%byte <= c
-          \Conjunction c <= convert.from.byte 0x5a%byte.
+        \Biconditional (0x41%byte \into Ascii) <= c
+          \Conjunction c <= (0x5a%byte \into Ascii).
 Proof.
   intros c.
   unfold test.en.upper in |- *.
   ipso
-    (classification.range.specification (convert.from.byte 0x41%byte) (convert.from.byte 0x5a%byte)
+    (classification.range.specification ((0x41%byte \into Ascii)) ((0x5a%byte \into Ascii))
       &c).
 Qed.
 
@@ -515,13 +545,13 @@ Module lower. (* Ascii.Law.classification.lower *)
 Theorem specification
   : \forall (c : Ascii),
       test.en.lower c = true
-        \Biconditional convert.from.byte 0x61%byte <= c
-          \Conjunction c <= convert.from.byte 0x7a%byte.
+        \Biconditional (0x61%byte \into Ascii) <= c
+          \Conjunction c <= (0x7a%byte \into Ascii).
 Proof.
   intros c.
   unfold test.en.lower in |- *.
   ipso
-    (classification.range.specification (convert.from.byte 0x61%byte) (convert.from.byte 0x7a%byte)
+    (classification.range.specification ((0x61%byte \into Ascii)) ((0x7a%byte \into Ascii))
       &c).
 Qed.
 
@@ -561,26 +591,26 @@ Module whitespace. (* Ascii.Law.classification.whitespace *)
 Theorem specification
   : \forall (c : Ascii),
       test.whitespace c = true
-      \Biconditional c = convert.from.byte 0x20%byte
-        \Disjunction (convert.from.byte 0x09%byte <= c
-                      \Conjunction c <= convert.from.byte 0x0d%byte).
+      \Biconditional c = (0x20%byte \into Ascii)
+        \Disjunction ((0x09%byte \into Ascii) <= c
+                      \Conjunction c <= (0x0d%byte \into Ascii)).
 Proof.
   intros c.
   let proof r
-    := classification.range.specification (convert.from.byte 0x09%byte)
-      (convert.from.byte 0x0d%byte) &c.
+    := classification.range.specification ((0x09%byte \into Ascii))
+      ((0x0d%byte \into Ascii)) &c.
   unfold test.whitespace in |- *.
   unfold (\or) in |- *.
-  match (equal_to &c (convert.from.byte 0x20%byte)) with | | end |- e.
+  match (equal_to &c ((0x20%byte \into Ascii))) with | | end |- e.
   - let proof s
-      := equality.reflection &c (convert.from.byte 0x20%byte).
+      := equality.reflection &c ((0x20%byte \into Ascii)).
     divide et impera.
     + intro t.
       ipso ((modus aequans &s, &e) \disj _).
     + intro d.
       quod idem est.
   - let proof s
-      := equality.reflection &c (convert.from.byte 0x20%byte).
+      := equality.reflection &c ((0x20%byte \into Ascii)).
     divide et impera.
     + intro t.
       ipso (_ \disj (modus aequans &r, &t)).
@@ -815,16 +845,27 @@ End from. (* Ascii.String.list.from *)
 
 End list. (* Ascii.String.list *)
 
+(* The characters of a string, the first character first. *)
+#[export]
+Instance Ascii_String_into_list
+  : String \Into \List[Ascii] :=
+  {| Into.into :=
+      \fun (s : String) .
+        match s with
+        | Ascii.String.introduction l => l
+        end |}.
+
+(* The string of a list of characters. *)
+#[export]
+Instance List_into_ascii_string
+  : \List[Ascii] \Into String :=
+  {| Into.into :=
+      \fun (l : \List[Ascii]) .
+        Ascii.String.introduction l |}.
+
 Module convert. (* Ascii.String.convert *)
 
 Module into. (* Ascii.String.convert.into *)
-
-(* Ascii.String.convert.into.list *)
-(* [String -> \List[Ascii]] *)
-Definition list := \fun (s : String) .
-  match s with
-  | Ascii.String.introduction l => l
-  end.
 
 Module literal. (* Ascii.String.convert.into.literal *)
 
@@ -837,17 +878,13 @@ Definition bytes := \fun (s : String) .
   List.fold.right
     (\fun (c : Ascii) (bytes : \List[Literal.Byte]) . Ascii.convert.into.literal.bytes c ++ bytes)
     []
-    (convert.into.list s).
+    (s \into \List[Ascii]).
 
 End literal. (* Ascii.String.convert.into.literal *)
 
 End into. (* Ascii.String.convert.into *)
 
 Module from. (* Ascii.String.convert.from *)
-
-(* Ascii.String.convert.from.list *)
-(* [\List[Ascii] -> String] *)
-Definition list := \fun (l : \List[Ascii]) . Ascii.String.introduction l.
 
 Module literal. (* Ascii.String.convert.from.literal *)
 
@@ -866,16 +903,16 @@ Definition dec := \fun (d : Literal.DEC.Unsigned) .
     ((fix go (d : Literal.DEC.Unsigned) (r : \List[Ascii]) : \List[Ascii] :=
         match d with
         | Literal.DEC.Unsigned.End      => List.reverse r
-        | Literal.DEC.Unsigned.Zero d'  => go d' (Ascii.convert.from.byte 0x30%byte :: r)
-        | Literal.DEC.Unsigned.One d'   => go d' (Ascii.convert.from.byte 0x31%byte :: r)
-        | Literal.DEC.Unsigned.Two d'   => go d' (Ascii.convert.from.byte 0x32%byte :: r)
-        | Literal.DEC.Unsigned.Three d' => go d' (Ascii.convert.from.byte 0x33%byte :: r)
-        | Literal.DEC.Unsigned.Four d'  => go d' (Ascii.convert.from.byte 0x34%byte :: r)
-        | Literal.DEC.Unsigned.Five d'  => go d' (Ascii.convert.from.byte 0x35%byte :: r)
-        | Literal.DEC.Unsigned.Six d'   => go d' (Ascii.convert.from.byte 0x36%byte :: r)
-        | Literal.DEC.Unsigned.Seven d' => go d' (Ascii.convert.from.byte 0x37%byte :: r)
-        | Literal.DEC.Unsigned.Eight d' => go d' (Ascii.convert.from.byte 0x38%byte :: r)
-        | Literal.DEC.Unsigned.Nine d'  => go d' (Ascii.convert.from.byte 0x39%byte :: r)
+        | Literal.DEC.Unsigned.Zero d'  => go d' ((0x30%byte \into Ascii) :: r)
+        | Literal.DEC.Unsigned.One d'   => go d' ((0x31%byte \into Ascii) :: r)
+        | Literal.DEC.Unsigned.Two d'   => go d' ((0x32%byte \into Ascii) :: r)
+        | Literal.DEC.Unsigned.Three d' => go d' ((0x33%byte \into Ascii) :: r)
+        | Literal.DEC.Unsigned.Four d'  => go d' ((0x34%byte \into Ascii) :: r)
+        | Literal.DEC.Unsigned.Five d'  => go d' ((0x35%byte \into Ascii) :: r)
+        | Literal.DEC.Unsigned.Six d'   => go d' ((0x36%byte \into Ascii) :: r)
+        | Literal.DEC.Unsigned.Seven d' => go d' ((0x37%byte \into Ascii) :: r)
+        | Literal.DEC.Unsigned.Eight d' => go d' ((0x38%byte \into Ascii) :: r)
+        | Literal.DEC.Unsigned.Nine d'  => go d' ((0x39%byte \into Ascii) :: r)
         end) d []).
 
 End from. (* Ascii.String.convert.from *)
@@ -889,7 +926,7 @@ Definition empty := Ascii.String.introduction [].
 (* Ascii.String.concat *)
 (* [String -> String -> String] *)
 Definition concat := \fun (s : String) (t : String) .
-  Ascii.String.introduction (convert.into.list s ++ convert.into.list t).
+  Ascii.String.introduction ((s \into \List[Ascii]) ++ (t \into \List[Ascii])).
 
 #[global]
 Notation "s ++ t" := (concat s t) (only parsing)
@@ -897,7 +934,7 @@ Notation "s ++ t" := (concat s t) (only parsing)
 
 (* Ascii.String.length *)
 (* [String -> \Nat0.Fast] *)
-Definition length := \fun (s : String) . \cardinality (convert.into.list s).
+Definition length := \fun (s : String) . \cardinality (s \into \List[Ascii]).
 
 #[export]
 Instance Ascii_String_sized
@@ -907,14 +944,15 @@ Instance Ascii_String_sized
 (* [c] is a character of [s]. *)
 (* Ascii.String.Contains *)
 (* [Ascii -> String -> \Prop] *)
-Definition Contains := \fun (c : Ascii) (s : String) . List.Contains c (convert.into.list s).
+Definition Contains := \fun (c : Ascii) (s : String) . List.Contains c (s \into \List[Ascii]).
 
 Module test. (* Ascii.String.test *)
 
 (* Whether [c] is a character of [s]. *)
 (* Ascii.String.test.member *)
 (* [Ascii -> String -> \Bool] *)
-Definition member := \fun (c : Ascii) (s : String) . List.test.member c (convert.into.list s).
+Definition member := \fun (c : Ascii) (s : String) .
+  List.test.member c (s \into \List[Ascii]).
 
 End test. (* Ascii.String.test *)
 
@@ -926,13 +964,13 @@ Module en. (* Ascii.String.case.en *)
 (* Ascii.String.case.en.upper *)
 (* [String -> String] *)
 Definition upper := \fun (s : String) .
-  Ascii.String.introduction (Ascii.case.en.upper \map (convert.into.list s)).
+  Ascii.String.introduction (Ascii.case.en.upper \map (s \into \List[Ascii])).
 
 (* Every character of [s] by [Ascii.case.en.lower]. *)
 (* Ascii.String.case.en.lower *)
 (* [String -> String] *)
 Definition lower := \fun (s : String) .
-  Ascii.String.introduction (Ascii.case.en.lower \map (convert.into.list s)).
+  Ascii.String.introduction (Ascii.case.en.lower \map (s \into \List[Ascii])).
 
 End en. (* Ascii.String.case.en *)
 
@@ -943,7 +981,7 @@ End case. (* Ascii.String.case *)
  *)
 (* Ascii.String.get *)
 (* [String -> \Nat0.Fast -> Option Ascii] *)
-Definition get := \fun (s : String) (i : \Nat0.Fast) . List.nth i (convert.into.list s).
+Definition get := \fun (s : String) (i : \Nat0.Fast) . List.nth i (s \into \List[Ascii]).
 
 (* The [len] characters of [s] from position [start], fewer where [s] ends
  * sooner.
@@ -951,7 +989,7 @@ Definition get := \fun (s : String) (i : \Nat0.Fast) . List.nth i (convert.into.
 (* Ascii.String.substring *)
 (* [String -> \Nat0.Fast -> \Nat0.Fast -> String] *)
 Definition substring := \fun (s : String) (start : \Nat0.Fast) (len : \Nat0.Fast) .
-  Ascii.String.introduction (List.take len (List.drop start (convert.into.list s))).
+  Ascii.String.introduction (List.take len (List.drop start (s \into \List[Ascii]))).
 
 (* Strings are ordered lexicographically by their characters' codes, a
  * proper prefix first.
@@ -959,7 +997,7 @@ Definition substring := \fun (s : String) (start : \Nat0.Fast) (len : \Nat0.Fast
 (* Ascii.String.equal_to *)
 (* [String -> String -> \Bool] *)
 Definition equal_to := \fun (s : String) (t : String) .
-  ((convert.into.list s) == (convert.into.list t)).
+  ((s \into \List[Ascii]) == (t \into \List[Ascii])).
 
 Module hash. (* Ascii.String.hash *)
 
@@ -970,19 +1008,19 @@ Module hash. (* Ascii.String.hash *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> String -> S -> S] *)
 Definition absorb :=
   \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (t : String) (s : S) .
-  List.hash.absorb Ascii.hash.absorb (convert.into.list t) s.
+  List.hash.absorb Ascii.hash.absorb (t \into \List[Ascii]) s.
 
 End hash. (* Ascii.String.hash *)
 
 (* Ascii.String.precedes *)
 (* [String -> String -> \Bool] *)
 Definition precedes := \fun (s : String) (t : String) .
-  ((convert.into.list s) \precedes (convert.into.list t)).
+  ((s \into \List[Ascii]) \precedes (t \into \List[Ascii])).
 
 (* Ascii.String.Precedes *)
 (* [String -> String -> \Prop] *)
 Definition Precedes := \fun (s : String) (t : String) .
-  List.Precedes Ascii.Precedes (convert.into.list s) (convert.into.list t).
+  List.Precedes Ascii.Precedes (s \into \List[Ascii]) (t \into \List[Ascii]).
 
 #[global]
 Notation "s < t" := (Precedes s t) (only parsing)
@@ -1038,7 +1076,7 @@ Definition digits := \fun (s : String) .
       | _                                                      => rest
       end)
     Literal.DEC.Unsigned.End
-    (convert.into.list s).
+    (s \into \List[Ascii]).
 
 End dec. (* Ascii.String.conversion.dec *)
 
@@ -1049,7 +1087,7 @@ End conversion. (* Ascii.String.conversion *)
 Instance Ascii_String_iterable
   : Iterable String Ascii :=
   {| Iterable.State := \List[Ascii]
-   ; Iterable.seed := \fun (s : String) . convert.into.list s
+   ; Iterable.seed := \fun (s : String) . s \into \List[Ascii]
    ; Iterable.iterator :=
       {| Iterator.next := \fun (l : \List[Ascii]) . List.pop l ; Iterator.wf := List.wf |} |}.
 
@@ -1059,18 +1097,28 @@ Module conversion. (* Ascii.String.conversion *)
 
 Module list. (* Ascii.String.Law.conversion.list *)
 
-(* Each law is named by what [convert.into.list] is: [retraction] when it
- * undoes [convert.from.list], [section] when [convert.from.list] undoes it.
+(* The characters of a string are the list it is made of. *)
+(* Ascii.String.Law.conversion.list.computation *)
+Theorem computation
+  : \forall (l : \List[Ascii]), (Ascii.String.introduction l) \into \List[Ascii] = l.
+Proof.
+  intros l.
+  quod idem est.
+Qed.
+
+(* Each law is named by what the conversion of a string into a list is:
+ * [retraction] when it undoes the conversion of a list into a string,
+ * [section] when that conversion undoes it.
  *)
 (* Ascii.String.Law.conversion.list.retraction *)
-Theorem retraction : \forall (l : \List[Ascii]), convert.into.list (convert.from.list l) = l.
+Theorem retraction : \forall (l : \List[Ascii]), (l \into String) \into \List[Ascii] = l.
 Proof.
   intros l.
   quod idem est.
 Qed.
 
 (* Ascii.String.Law.conversion.list.section *)
-Theorem section : \forall (s : String), convert.from.list (convert.into.list s) = s.
+Theorem section : \forall (s : String), (s \into \List[Ascii]) \into String = s.
 Proof.
   intros s.
   match &s with | introduction l end.
@@ -1231,10 +1279,10 @@ Proof.
   - apply \delta-reduction Ascii.convert.into.literal.bytes to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
-    let x := Byte.convert.into.literal.byte (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0)
+    let x := (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0 \into Literal.Byte)
       in |- *.
     let proof hx
-      : Byte.convert.from.literal.byte &x = Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0
+      : (&x \into Byte) = Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0
       := Byte.Law.conversion.literal.byte.section
           (Byte.introduction 0 &b6 &b5 &b4 &b3 &b2 &b1 &b0).
     let proof x := &x.
@@ -1250,19 +1298,17 @@ Proof.
   - apply \delta-reduction Ascii.convert.into.literal.bytes to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
-    let x1 :=
-      Byte.convert.into.literal.byte
-        (Byte.introduction 1 1 0 0 0 0 1 &b6)
+    let x1 := (Byte.introduction 1 1 0 0 0 0 1 &b6 \into Literal.Byte)
       in |- *.
-    let x2 := Byte.convert.into.literal.byte (Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0)
+    let x2 := (Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0 \into Literal.Byte)
       in |- *.
     let proof hx1
-      : Byte.convert.from.literal.byte &x1
+      : (&x1 \into Byte)
         = Byte.introduction 1 1 0 0 0 0 1 &b6
       := Byte.Law.conversion.literal.byte.section
           (Byte.introduction 1 1 0 0 0 0 1 &b6).
     let proof hx2
-      : Byte.convert.from.literal.byte &x2 = Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0
+      : (&x2 \into Byte) = Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0
       := Byte.Law.conversion.literal.byte.section
           (Byte.introduction 1 0 &b5 &b4 &b3 &b2 &b1 &b0).
     let proof x1 := &x1.
@@ -1324,10 +1370,12 @@ Proof.
         in |- *.
       quod idem est.
   }
-  apply \delta-reduction convert.from.literal.bytes, convert.into.literal.bytes, convert.into.list to |- *.
+  apply \delta-reduction convert.from.literal.bytes, convert.into.literal.bytes to |- *.
   apply \beta-reduction to |- *.
-  apply \iota-reduction to |- *.
-  leibniz (&characters &l) in |- *.
+  leibniz
+    -> (conversion.list.computation &l),
+    -> (&characters &l)
+    in |- *.
   quod idem est.
 Qed.
 
@@ -1346,19 +1394,19 @@ Lemma loop
       (fix go (d : Literal.DEC.Unsigned) (r : \List[Ascii]) : \List[Ascii] :=
         match d with
         | Literal.DEC.Unsigned.End      => List.reverse r
-        | Literal.DEC.Unsigned.Zero d'  => go d' (Ascii.convert.from.byte 0x30%byte :: r)
-        | Literal.DEC.Unsigned.One d'   => go d' (Ascii.convert.from.byte 0x31%byte :: r)
-        | Literal.DEC.Unsigned.Two d'   => go d' (Ascii.convert.from.byte 0x32%byte :: r)
-        | Literal.DEC.Unsigned.Three d' => go d' (Ascii.convert.from.byte 0x33%byte :: r)
-        | Literal.DEC.Unsigned.Four d'  => go d' (Ascii.convert.from.byte 0x34%byte :: r)
-        | Literal.DEC.Unsigned.Five d'  => go d' (Ascii.convert.from.byte 0x35%byte :: r)
-        | Literal.DEC.Unsigned.Six d'   => go d' (Ascii.convert.from.byte 0x36%byte :: r)
-        | Literal.DEC.Unsigned.Seven d' => go d' (Ascii.convert.from.byte 0x37%byte :: r)
-        | Literal.DEC.Unsigned.Eight d' => go d' (Ascii.convert.from.byte 0x38%byte :: r)
-        | Literal.DEC.Unsigned.Nine d'  => go d' (Ascii.convert.from.byte 0x39%byte :: r)
+        | Literal.DEC.Unsigned.Zero d'  => go d' ((0x30%byte \into Ascii) :: r)
+        | Literal.DEC.Unsigned.One d'   => go d' ((0x31%byte \into Ascii) :: r)
+        | Literal.DEC.Unsigned.Two d'   => go d' ((0x32%byte \into Ascii) :: r)
+        | Literal.DEC.Unsigned.Three d' => go d' ((0x33%byte \into Ascii) :: r)
+        | Literal.DEC.Unsigned.Four d'  => go d' ((0x34%byte \into Ascii) :: r)
+        | Literal.DEC.Unsigned.Five d'  => go d' ((0x35%byte \into Ascii) :: r)
+        | Literal.DEC.Unsigned.Six d'   => go d' ((0x36%byte \into Ascii) :: r)
+        | Literal.DEC.Unsigned.Seven d' => go d' ((0x37%byte \into Ascii) :: r)
+        | Literal.DEC.Unsigned.Eight d' => go d' ((0x38%byte \into Ascii) :: r)
+        | Literal.DEC.Unsigned.Nine d'  => go d' ((0x39%byte \into Ascii) :: r)
         end) d r
       = List.fold.left (\fun (u : \List[Ascii]) (c : Ascii) . c :: u)
-          (convert.into.list (convert.from.dec d)) r.
+          ((convert.from.dec d) \into \List[Ascii]) r.
 Proof.
   intro d.
   match &d with
@@ -1366,60 +1414,60 @@ Proof.
   | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   end by Literal.DEC.Unsigned.induction;
     intro r;
-    apply \delta-reduction convert.from.dec, convert.into.list to |- *;
+    apply \delta-reduction convert.from.dec to |- *;
     apply \beta-reduction to |- *;
     apply \iota-reduction to |- *;
     apply \beta-reduction to |- *;
     apply \iota-reduction to |- *.
   - quod idem est.
   - leibniz
-      -> (&IH (Ascii.convert.from.byte 0x30%byte :: &r)),
-      -> (&IH (Ascii.convert.from.byte 0x30%byte :: []))
+      -> (&IH ((0x30%byte \into Ascii) :: &r)),
+      -> (&IH ((0x30%byte \into Ascii) :: []))
       in |- *.
     quod idem est.
   - leibniz
-      -> (&IH (Ascii.convert.from.byte 0x31%byte :: &r)),
-      -> (&IH (Ascii.convert.from.byte 0x31%byte :: []))
+      -> (&IH ((0x31%byte \into Ascii) :: &r)),
+      -> (&IH ((0x31%byte \into Ascii) :: []))
       in |- *.
     quod idem est.
   - leibniz
-      -> (&IH (Ascii.convert.from.byte 0x32%byte :: &r)),
-      -> (&IH (Ascii.convert.from.byte 0x32%byte :: []))
+      -> (&IH ((0x32%byte \into Ascii) :: &r)),
+      -> (&IH ((0x32%byte \into Ascii) :: []))
       in |- *.
     quod idem est.
   - leibniz
-      -> (&IH (Ascii.convert.from.byte 0x33%byte :: &r)),
-      -> (&IH (Ascii.convert.from.byte 0x33%byte :: []))
+      -> (&IH ((0x33%byte \into Ascii) :: &r)),
+      -> (&IH ((0x33%byte \into Ascii) :: []))
       in |- *.
     quod idem est.
   - leibniz
-      -> (&IH (Ascii.convert.from.byte 0x34%byte :: &r)),
-      -> (&IH (Ascii.convert.from.byte 0x34%byte :: []))
+      -> (&IH ((0x34%byte \into Ascii) :: &r)),
+      -> (&IH ((0x34%byte \into Ascii) :: []))
       in |- *.
     quod idem est.
   - leibniz
-      -> (&IH (Ascii.convert.from.byte 0x35%byte :: &r)),
-      -> (&IH (Ascii.convert.from.byte 0x35%byte :: []))
+      -> (&IH ((0x35%byte \into Ascii) :: &r)),
+      -> (&IH ((0x35%byte \into Ascii) :: []))
       in |- *.
     quod idem est.
   - leibniz
-      -> (&IH (Ascii.convert.from.byte 0x36%byte :: &r)),
-      -> (&IH (Ascii.convert.from.byte 0x36%byte :: []))
+      -> (&IH ((0x36%byte \into Ascii) :: &r)),
+      -> (&IH ((0x36%byte \into Ascii) :: []))
       in |- *.
     quod idem est.
   - leibniz
-      -> (&IH (Ascii.convert.from.byte 0x37%byte :: &r)),
-      -> (&IH (Ascii.convert.from.byte 0x37%byte :: []))
+      -> (&IH ((0x37%byte \into Ascii) :: &r)),
+      -> (&IH ((0x37%byte \into Ascii) :: []))
       in |- *.
     quod idem est.
   - leibniz
-      -> (&IH (Ascii.convert.from.byte 0x38%byte :: &r)),
-      -> (&IH (Ascii.convert.from.byte 0x38%byte :: []))
+      -> (&IH ((0x38%byte \into Ascii) :: &r)),
+      -> (&IH ((0x38%byte \into Ascii) :: []))
       in |- *.
     quod idem est.
   - leibniz
-      -> (&IH (Ascii.convert.from.byte 0x39%byte :: &r)),
-      -> (&IH (Ascii.convert.from.byte 0x39%byte :: []))
+      -> (&IH ((0x39%byte \into Ascii) :: &r)),
+      -> (&IH ((0x39%byte \into Ascii) :: []))
       in |- *.
     quod idem est.
 Qed.
@@ -1427,7 +1475,7 @@ Qed.
 Module case. (* Ascii.String.Law.conversion.dec.case *)
 
 (* Ascii.String.Law.conversion.dec.case.base *)
-Theorem base : convert.into.list (convert.from.dec Literal.DEC.Unsigned.End) = [].
+Theorem base : (convert.from.dec Literal.DEC.Unsigned.End) \into \List[Ascii] = [].
 Proof.
   quod idem est.
 Qed.
@@ -1437,101 +1485,101 @@ Module recurrence. (* Ascii.String.Law.conversion.dec.case.recurrence *)
 (* Ascii.String.Law.conversion.dec.case.recurrence.zero *)
 Theorem zero
   : \forall (d : Literal.DEC.Unsigned),
-      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Zero d))
-      = Ascii.convert.from.byte 0x30%byte :: convert.into.list (convert.from.dec d).
+      (convert.from.dec (Literal.DEC.Unsigned.Zero d)) \into \List[Ascii]
+      = (0x30%byte \into Ascii) :: ((convert.from.dec d) \into \List[Ascii]).
 Proof.
   intro d.
-  ipso (conversion.dec.loop &d (Ascii.convert.from.byte 0x30%byte :: [])).
+  ipso (conversion.dec.loop &d ((0x30%byte \into Ascii) :: [])).
 Qed.
 
 (* Ascii.String.Law.conversion.dec.case.recurrence.one *)
 Theorem one
   : \forall (d : Literal.DEC.Unsigned),
-      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.One d))
-      = Ascii.convert.from.byte 0x31%byte :: convert.into.list (convert.from.dec d).
+      (convert.from.dec (Literal.DEC.Unsigned.One d)) \into \List[Ascii]
+      = (0x31%byte \into Ascii) :: ((convert.from.dec d) \into \List[Ascii]).
 Proof.
   intro d.
-  ipso (conversion.dec.loop &d (Ascii.convert.from.byte 0x31%byte :: [])).
+  ipso (conversion.dec.loop &d ((0x31%byte \into Ascii) :: [])).
 Qed.
 
 (* Ascii.String.Law.conversion.dec.case.recurrence.two *)
 Theorem two
   : \forall (d : Literal.DEC.Unsigned),
-      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Two d))
-      = Ascii.convert.from.byte 0x32%byte :: convert.into.list (convert.from.dec d).
+      (convert.from.dec (Literal.DEC.Unsigned.Two d)) \into \List[Ascii]
+      = (0x32%byte \into Ascii) :: ((convert.from.dec d) \into \List[Ascii]).
 Proof.
   intro d.
-  ipso (conversion.dec.loop &d (Ascii.convert.from.byte 0x32%byte :: [])).
+  ipso (conversion.dec.loop &d ((0x32%byte \into Ascii) :: [])).
 Qed.
 
 (* Ascii.String.Law.conversion.dec.case.recurrence.three *)
 Theorem three
   : \forall (d : Literal.DEC.Unsigned),
-      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Three d))
-      = Ascii.convert.from.byte 0x33%byte :: convert.into.list (convert.from.dec d).
+      (convert.from.dec (Literal.DEC.Unsigned.Three d)) \into \List[Ascii]
+      = (0x33%byte \into Ascii) :: ((convert.from.dec d) \into \List[Ascii]).
 Proof.
   intro d.
-  ipso (conversion.dec.loop &d (Ascii.convert.from.byte 0x33%byte :: [])).
+  ipso (conversion.dec.loop &d ((0x33%byte \into Ascii) :: [])).
 Qed.
 
 (* Ascii.String.Law.conversion.dec.case.recurrence.four *)
 Theorem four
   : \forall (d : Literal.DEC.Unsigned),
-      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Four d))
-      = Ascii.convert.from.byte 0x34%byte :: convert.into.list (convert.from.dec d).
+      (convert.from.dec (Literal.DEC.Unsigned.Four d)) \into \List[Ascii]
+      = (0x34%byte \into Ascii) :: ((convert.from.dec d) \into \List[Ascii]).
 Proof.
   intro d.
-  ipso (conversion.dec.loop &d (Ascii.convert.from.byte 0x34%byte :: [])).
+  ipso (conversion.dec.loop &d ((0x34%byte \into Ascii) :: [])).
 Qed.
 
 (* Ascii.String.Law.conversion.dec.case.recurrence.five *)
 Theorem five
   : \forall (d : Literal.DEC.Unsigned),
-      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Five d))
-      = Ascii.convert.from.byte 0x35%byte :: convert.into.list (convert.from.dec d).
+      (convert.from.dec (Literal.DEC.Unsigned.Five d)) \into \List[Ascii]
+      = (0x35%byte \into Ascii) :: ((convert.from.dec d) \into \List[Ascii]).
 Proof.
   intro d.
-  ipso (conversion.dec.loop &d (Ascii.convert.from.byte 0x35%byte :: [])).
+  ipso (conversion.dec.loop &d ((0x35%byte \into Ascii) :: [])).
 Qed.
 
 (* Ascii.String.Law.conversion.dec.case.recurrence.six *)
 Theorem six
   : \forall (d : Literal.DEC.Unsigned),
-      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Six d))
-      = Ascii.convert.from.byte 0x36%byte :: convert.into.list (convert.from.dec d).
+      (convert.from.dec (Literal.DEC.Unsigned.Six d)) \into \List[Ascii]
+      = (0x36%byte \into Ascii) :: ((convert.from.dec d) \into \List[Ascii]).
 Proof.
   intro d.
-  ipso (conversion.dec.loop &d (Ascii.convert.from.byte 0x36%byte :: [])).
+  ipso (conversion.dec.loop &d ((0x36%byte \into Ascii) :: [])).
 Qed.
 
 (* Ascii.String.Law.conversion.dec.case.recurrence.seven *)
 Theorem seven
   : \forall (d : Literal.DEC.Unsigned),
-      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Seven d))
-      = Ascii.convert.from.byte 0x37%byte :: convert.into.list (convert.from.dec d).
+      (convert.from.dec (Literal.DEC.Unsigned.Seven d)) \into \List[Ascii]
+      = (0x37%byte \into Ascii) :: ((convert.from.dec d) \into \List[Ascii]).
 Proof.
   intro d.
-  ipso (conversion.dec.loop &d (Ascii.convert.from.byte 0x37%byte :: [])).
+  ipso (conversion.dec.loop &d ((0x37%byte \into Ascii) :: [])).
 Qed.
 
 (* Ascii.String.Law.conversion.dec.case.recurrence.eight *)
 Theorem eight
   : \forall (d : Literal.DEC.Unsigned),
-      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Eight d))
-      = Ascii.convert.from.byte 0x38%byte :: convert.into.list (convert.from.dec d).
+      (convert.from.dec (Literal.DEC.Unsigned.Eight d)) \into \List[Ascii]
+      = (0x38%byte \into Ascii) :: ((convert.from.dec d) \into \List[Ascii]).
 Proof.
   intro d.
-  ipso (conversion.dec.loop &d (Ascii.convert.from.byte 0x38%byte :: [])).
+  ipso (conversion.dec.loop &d ((0x38%byte \into Ascii) :: [])).
 Qed.
 
 (* Ascii.String.Law.conversion.dec.case.recurrence.nine *)
 Theorem nine
   : \forall (d : Literal.DEC.Unsigned),
-      convert.into.list (convert.from.dec (Literal.DEC.Unsigned.Nine d))
-      = Ascii.convert.from.byte 0x39%byte :: convert.into.list (convert.from.dec d).
+      (convert.from.dec (Literal.DEC.Unsigned.Nine d)) \into \List[Ascii]
+      = (0x39%byte \into Ascii) :: ((convert.from.dec d) \into \List[Ascii]).
 Proof.
   intro d.
-  ipso (conversion.dec.loop &d (Ascii.convert.from.byte 0x39%byte :: [])).
+  ipso (conversion.dec.loop &d ((0x39%byte \into Ascii) :: [])).
 Qed.
 
 End recurrence. (* Ascii.String.Law.conversion.dec.case.recurrence *)
@@ -1600,7 +1648,7 @@ Theorem reflection : \forall (c : Ascii) (s : String),
 Proof.
   intros c s.
   unfold test.member, Contains in |- *.
-  ipso (List.Law.membership.reflection &c (convert.into.list &s)).
+  ipso (List.Law.membership.reflection &c (&s \into \List[Ascii])).
 Qed.
 
 End membership. (* Ascii.String.membership *)
@@ -1615,8 +1663,15 @@ Proof.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
   match &u with | introduction l3 end.
-  unfold concat, convert.into.list in |- *.
-  leibniz (List.Law.concatenation.associativity &l1 &l2 &l3) in |- *.
+  unfold concat in |- *.
+  leibniz
+    -> (conversion.list.computation &l1),
+    -> (conversion.list.computation &l2),
+    -> (conversion.list.computation &l3),
+    -> (conversion.list.computation (&l1 ++ &l2)),
+    -> (conversion.list.computation (&l2 ++ &l3)),
+    -> (List.Law.concatenation.associativity &l1 &l2 &l3)
+    in |- *.
   quod idem est.
 Qed.
 
@@ -1628,11 +1683,19 @@ Proof.
   match &s with | introduction l end.
   match (List.Law.concatenation.identity &l) with | left right end.
   divide et impera.
-  - unfold concat, convert.into.list, empty in |- *.
-    leibniz &left in |- *.
+  - unfold concat, empty in |- *.
+    leibniz
+      -> (conversion.list.computation (@List.Nil Ascii)),
+      -> (conversion.list.computation &l),
+      -> &left
+      in |- *.
     quod idem est.
-  - unfold concat, convert.into.list, empty in |- *.
-    leibniz &right in |- *.
+  - unfold concat, empty in |- *.
+    leibniz
+      -> (conversion.list.computation (@List.Nil Ascii)),
+      -> (conversion.list.computation &l),
+      -> &right
+      in |- *.
     quod idem est.
 Qed.
 
@@ -1653,7 +1716,12 @@ Proof.
   unfold (\cardinality _), Ascii_String_sized in |- *.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  unfold length, concat, convert.into.list in |- *.
+  unfold length, concat in |- *.
+  leibniz
+    -> (conversion.list.computation &l1),
+    -> (conversion.list.computation &l2),
+    -> (conversion.list.computation (&l1 ++ &l2))
+    in |- *.
   ipso (List.Law.length.additivity.over.concatenation &l1 &l2).
 Qed.
 
@@ -1677,7 +1745,11 @@ Proof.
   intros s.
   unfold (\cardinality _), Ascii_String_sized in |- *.
   match &s with | introduction l end.
-  unfold length, case.en.upper, convert.into.list in |- *.
+  unfold length, case.en.upper in |- *.
+  leibniz
+    -> (conversion.list.computation &l),
+    -> (conversion.list.computation (Ascii.case.en.upper \map &l))
+    in |- *.
   ipso (List.Law.mapping.preservation.length Ascii.case.en.upper &l).
 Qed.
 
@@ -1695,7 +1767,14 @@ Proof.
   intros s t.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  unfold case.en.upper, concat, convert.into.list in |- *.
+  unfold case.en.upper, concat in |- *.
+  leibniz
+    -> (conversion.list.computation &l1),
+    -> (conversion.list.computation &l2),
+    -> (conversion.list.computation (&l1 ++ &l2)),
+    -> (conversion.list.computation (Ascii.case.en.upper \map &l1)),
+    -> (conversion.list.computation (Ascii.case.en.upper \map &l2))
+    in |- *.
   ipso
     (congru Ascii.String.introduction,
       (List.Law.mapping.distributivity.over.concatenation Ascii.case.en.upper &l1 &l2)).
@@ -1717,7 +1796,11 @@ Proof.
   intros s.
   unfold (\cardinality _), Ascii_String_sized in |- *.
   match &s with | introduction l end.
-  unfold length, case.en.lower, convert.into.list in |- *.
+  unfold length, case.en.lower in |- *.
+  leibniz
+    -> (conversion.list.computation &l),
+    -> (conversion.list.computation (Ascii.case.en.lower \map &l))
+    in |- *.
   ipso (List.Law.mapping.preservation.length Ascii.case.en.lower &l).
 Qed.
 
@@ -1735,7 +1818,14 @@ Proof.
   intros s t.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  unfold case.en.lower, concat, convert.into.list in |- *.
+  unfold case.en.lower, concat in |- *.
+  leibniz
+    -> (conversion.list.computation &l1),
+    -> (conversion.list.computation &l2),
+    -> (conversion.list.computation (&l1 ++ &l2)),
+    -> (conversion.list.computation (Ascii.case.en.lower \map &l1)),
+    -> (conversion.list.computation (Ascii.case.en.lower \map &l2))
+    in |- *.
   ipso
     (congru Ascii.String.introduction,
       (List.Law.mapping.distributivity.over.concatenation Ascii.case.en.lower &l1 &l2)).
@@ -1761,7 +1851,8 @@ Proof.
   intros s i.
   unfold (\cardinality _), Ascii_String_sized in |- *.
   match &s with | introduction l end.
-  unfold get, length, convert.into.list in |- *.
+  unfold get, length in |- *.
+  leibniz (conversion.list.computation &l) in |- *.
   ipso (List.Law.indexing.specification &i &l).
 Qed.
 
@@ -1775,8 +1866,14 @@ Proof.
   intros s t i h.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  unfold (\cardinality _), Ascii_String_sized, length, convert.into.list in &h.
-  unfold get, concat, convert.into.list in |- *.
+  unfold (\cardinality _), Ascii_String_sized, length in &h.
+  leibniz (conversion.list.computation &l1) in &h.
+  unfold get, concat in |- *.
+  leibniz
+    -> (conversion.list.computation &l1),
+    -> (conversion.list.computation &l2),
+    -> (conversion.list.computation (&l1 ++ &l2))
+    in |- *.
   ipso (List.Law.indexing.left.invariance &i &l1 &l2 &h).
 Qed.
 
@@ -1793,7 +1890,12 @@ Proof.
   unfold (\cardinality _), Ascii_String_sized in |- *.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  unfold get, length, concat, convert.into.list in |- *.
+  unfold get, length, concat in |- *.
+  leibniz
+    -> (conversion.list.computation &l1),
+    -> (conversion.list.computation &l2),
+    -> (conversion.list.computation (&l1 ++ &l2))
+    in |- *.
   ipso (List.Law.indexing.right.translation &i &l1 &l2).
 Qed.
 
@@ -1804,13 +1906,14 @@ End indexing. (* Ascii.String.indexing *)
 Module substring. (* Ascii.String.substring *)
 
 (* Ascii.String.Law.substring.identity *)
-Theorem identity : \forall (s : String), substring s Nat0.Fast.Zero (\cardinality s) = s.
+Theorem identity : \forall (s : String), substring s 0%nat0_fast (\cardinality s) = s.
 Proof.
   intros s.
   unfold (\cardinality _), Ascii_String_sized in |- *.
   match &s with | introduction l end.
-  unfold substring, length, convert.into.list in |- *.
+  unfold substring, length in |- *.
   leibniz
+    -> (conversion.list.computation &l),
     -> (List.Law.dropping.identity &l),
     -> (List.Law.taking.identity &l)
     in |- *.
@@ -1826,8 +1929,10 @@ Proof.
   intros s start len.
   unfold (\cardinality _), Ascii_String_sized in |- *.
   match &s with | introduction l end.
-  unfold length, substring, convert.into.list in |- *.
+  unfold length, substring in |- *.
   leibniz
+    -> (conversion.list.computation &l),
+    -> (conversion.list.computation (List.take &len (List.drop &start &l))),
     -> (List.Law.taking.length (List.drop &start &l) &len),
     -> (List.Law.dropping.length &l &start)
     in |- *.
@@ -1844,14 +1949,21 @@ Proof.
   intros s t.
   match &s with | introduction l end.
   match &t with | introduction m end.
-  unfold equal_to, convert.into.list in |- *.
+  unfold equal_to in |- *.
+  leibniz
+    -> (conversion.list.computation &l),
+    -> (conversion.list.computation &m)
+    in |- *.
   let proof r := Setoid.Decidable.reflection &l &m.
   divide et impera.
   - intro e.
     ipso (congru Ascii.String.introduction, (modus aequans &r, &e)).
   - intro e.
-    congru convert.into.list, &e |- e'.
-    simpl &e'.
+    congru (\into \List[Ascii]), &e |- e'.
+    leibniz
+      -> (conversion.list.computation &l),
+      -> (conversion.list.computation &m)
+      in &e'.
     ipso (modus aequans &r, &e').
 Qed.
 
@@ -1886,7 +1998,11 @@ Proof.
   intros s t.
   match &s with | introduction l end.
   match &t with | introduction m end.
-  unfold Precedes, convert.into.list in |- *.
+  unfold Precedes in |- *.
+  leibniz
+    -> (conversion.list.computation &l),
+    -> (conversion.list.computation &m)
+    in |- *.
   match (Ordered.trichotomy &l &m) : Disjunction with
   | introduction_left less | introduction_right rest
   end.
@@ -1913,10 +2029,10 @@ Module iteration. (* Ascii.String.iteration *)
 
 (* Ascii.String.Law.iteration.specification *)
 Theorem specification
-  : \forall (s : String), List.collect (Iterable.seed s) = convert.into.list s.
+  : \forall (s : String), List.collect (Iterable.seed s) = s \into \List[Ascii].
 Proof.
   intros s.
-  ipso (List.Law.collection.identity (convert.into.list &s)).
+  ipso (List.Law.collection.identity (&s \into \List[Ascii])).
 Qed.
 
 End iteration. (* Ascii.String.iteration *)
@@ -1966,6 +2082,12 @@ String Notation Ascii Ascii.convert.from.literal.bytes Ascii.convert.into.litera
 Bind Scope principia_ascii_scope with Ascii.
 
 #[export]
+Existing Instance Ascii.Ascii_into_byte.
+#[export]
+Existing Instance Ascii.Byte_into_ascii.
+#[export]
+Existing Instance Ascii.Ascii_into_u8.
+#[export]
 Existing Instance Ascii.Ascii_comparable.
 #[export]
 Existing Instance Ascii.Ascii_hash.
@@ -1986,6 +2108,10 @@ String Notation Ascii.String Ascii.String.convert.from.literal.bytes
 #[global]
 Bind Scope principia_ascii_string_scope with Ascii.String.
 
+#[export]
+Existing Instance Ascii.String.Ascii_String_into_list.
+#[export]
+Existing Instance Ascii.String.List_into_ascii_string.
 #[export]
 Existing Instance Ascii.String.Ascii_String_comparable.
 #[export]

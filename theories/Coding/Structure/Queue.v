@@ -406,7 +406,7 @@ Module front. (* Queue.DE.Law.pushing.front *)
 (* Queue.DE.Law.pushing.front.conversion *)
 Theorem conversion
   : \forall {A : \Universe} (a : A) (d : DE A),
-      (push.front a d) \into \List[A] = a :: d \into \List[A].
+      (push.front a d) \into \List[A] = a :: (d \into \List[A]).
 Proof.
   intros A a d.
   match &d with | f r end.
