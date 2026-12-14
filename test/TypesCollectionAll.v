@@ -1250,12 +1250,12 @@ Example types_collection_all_computes_list_map
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_list_mapping_case_base
-  : forall (A : Type) (B : Type) (f : A -> B), List.map f []%list = []%list
+  : forall (A : Type) (B : Type) (f : A -> B), Functor.map f []%list = []%list
   := @List.Law.mapping.case.base.
 
 Example types_collection_all_delivers_list_mapping_case_recurrence
   : forall (A : Type) (B : Type) (f : A -> B) (a : A) (l : List A),
-      List.map f (a :: l)%list = (f a :: List.map f l)%list
+      Functor.map f (a :: l)%list = (f a :: Functor.map f l)%list
   := @List.Law.mapping.case.recurrence.
 
 Example types_collection_all_delivers_list_mapping_accumulator_generality

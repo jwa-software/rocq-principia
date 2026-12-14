@@ -3,11 +3,13 @@
  *)
 
 From Principia Require Import Coding.Machine.All.
+From Principia Require Import Types.Number.Rational.
 From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Div.
 From Principia Require Import Types.Typeclass.Implies.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Modulo.
 From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Nand.
@@ -169,7 +171,7 @@ Example coding_machine_all_computes_byte_split_nat0_fast
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_byte_conversion_nat0_fast_boundedness
-  : forall (x : Byte), (Byte.convert.into.nat0.fast x < Byte.modulus)%nat0_fast
+  : forall (x : Byte), (Byte.convert.into.nat0.fast x < Byte.modulus \into \Nat0.Fast)%nat0_fast
   := Byte.Law.conversion.nat0.fast.boundedness.
 
 Example coding_machine_all_delivers_byte_conversion_nat0_fast_section
@@ -184,7 +186,7 @@ Example coding_machine_all_delivers_byte_conversion_nat0_fast_reduction
 Example coding_machine_all_delivers_byte_conversion_nat0_fast_appending
   : forall (n : Nat0.Fast) (x : Byte),
       Byte.append.nat0.fast n x
-        = (n * (Byte.modulus : Nat0.Fast) + Byte.convert.into.nat0.fast x)%nat0_fast
+        = (n * (Byte.modulus \into \Nat0.Fast) + Byte.convert.into.nat0.fast x)%nat0_fast
   := Byte.Law.conversion.nat0.fast.appending.
 
 Example coding_machine_all_delivers_byte_conversion_nat0_fast_splitting
@@ -205,7 +207,7 @@ Example coding_machine_all_delivers_byte_conversion_nat0_fast_appending_injectiv
 
 Example coding_machine_all_delivers_byte_conversion_nat0_fast_boundedness_propagation
   : forall (m : Nat0.Fast) (k : Nat0.Fast) (x : Byte),
-      (m < k -> Byte.append.nat0.fast m x < k * (Byte.modulus : Nat0.Fast))%nat0_fast
+      (m < k -> Byte.append.nat0.fast m x < k * (Byte.modulus \into \Nat0.Fast))%nat0_fast
   := Byte.Law.conversion.nat0.fast.boundedness.propagation.
 
 Example coding_machine_all_delivers_byte_conversion_nat0_fast_reduction_propagation
@@ -282,69 +284,67 @@ Example coding_machine_all_delivers_byte_conversion_nat0_fast_prepending
   : forall (c : Bit) (x : Byte),
       (Byte.convert.into.nat0.fast (Byte.prepend.bit c x)
         = Byte.convert.into.nat0.fast (Byte.prepend.bit Bit.Zero x)
-          + Bit.convert.into.nat0.fast c * 10000000)%nat0_fast
+          + (c \into \Nat0.Fast) * 10000000)%nat0_fast
   := Byte.Law.conversion.nat0.fast.prepending.
 
 Example coding_machine_all_delivers_byte_conversion_nat0_fast_appending_additivity
   : forall (n : Nat0.Fast) (c : Nat0.Fast) (x : Byte),
       (Byte.append.nat0.fast (n + c) x
-        = Byte.append.nat0.fast n x + c * (Byte.modulus : Nat0.Fast))%nat0_fast
+        = Byte.append.nat0.fast n x + c * (Byte.modulus \into \Nat0.Fast))%nat0_fast
   := Byte.Law.conversion.nat0.fast.appending.additivity.
 
 Example coding_machine_all_delivers_byte_conversion_nat0_fast_appending_additivity_propagation
   : forall (n : Nat0.Fast) (c : Nat0.Fast) (x : Byte) (t : Nat0.Fast),
       t = (n + c)%nat0_fast ->
       (Byte.append.nat0.fast t x
-        = Byte.append.nat0.fast n x + c * (Byte.modulus : Nat0.Fast))%nat0_fast
+        = Byte.append.nat0.fast n x + c * (Byte.modulus \into \Nat0.Fast))%nat0_fast
   := Byte.Law.conversion.nat0.fast.appending.additivity.propagation.
 
 Example coding_machine_all_delivers_byte_conversion_nat0_fast_boundedness_lower_propagation
   : forall (m : Nat0.Fast) (k : Nat0.Fast) (x : Byte),
-      (k <= m -> k * (Byte.modulus : Nat0.Fast) <= Byte.append.nat0.fast m x)%nat0_fast
+      (k <= m -> k * (Byte.modulus \into \Nat0.Fast) <= Byte.append.nat0.fast m x)%nat0_fast
   := Byte.Law.conversion.nat0.fast.boundedness.lower.propagation.
 
 Example coding_machine_all_delivers_modular_remainder_identity
   : forall (n : Nat0.Fast) (d : Nat.Fast),
-      (n < Nat0.Fast.Positive d)%nat0_fast -> (n %. d)%nat0_fast = n
+      (n < d \into \Nat0.Fast)%nat0_fast -> (n %. d)%nat0_fast = n
   := Modular.Law.remainder.identity.
 
 Example coding_machine_all_delivers_modular_divisor_positivity
-  : forall (d : Nat.Fast), (0 < Nat0.Fast.Positive d)%nat0_fast
+  : forall (d : Nat.Fast), (0 < d \into \Nat0.Fast)%nat0_fast
   := Modular.Law.divisor.positivity.
 
 Example coding_machine_all_delivers_modular_sum_wrapping
   : forall (s : Nat0.Fast) (d : Nat.Fast),
-      (s < Nat0.Fast.Positive d + Nat0.Fast.Positive d)%nat0_fast ->
+      (s < (d \into \Nat0.Fast) + (d \into \Nat0.Fast))%nat0_fast ->
       s
-      = (Bit.convert.into.nat0.fast
-          match (s <=> (Nat0.Fast.Positive d)) with
+      = ((match (s <=> (d \into \Nat0.Fast)) with
           | Comparison.Less    => 0%bit
           | Comparison.Equal   => 1%bit
           | Comparison.Greater => 1%bit
-          end
-        * Nat0.Fast.Positive d
+          end \into \Nat0.Fast)
+        * (d \into \Nat0.Fast)
         + s %. d)%nat0_fast
   := Modular.Law.sum.wrapping.
 
 Example coding_machine_all_delivers_modular_difference_wrapping
   : forall (x : Nat0.Fast) (t : Nat0.Fast) (d : Nat.Fast),
-      (x < Nat0.Fast.Positive d)%nat0_fast ->
-      (t <= Nat0.Fast.Positive d)%nat0_fast ->
+      (x < d \into \Nat0.Fast)%nat0_fast ->
+      (t <= d \into \Nat0.Fast)%nat0_fast ->
       (x
-        + Bit.convert.into.nat0.fast
-            match (x <=> t) with
+        + (match (x <=> t) with
             | Comparison.Less    => 1%bit
             | Comparison.Equal   => 0%bit
             | Comparison.Greater => 0%bit
-            end
-          * Nat0.Fast.Positive d
-        = t + Nat0.Fast.sub.saturating (x + Nat0.Fast.Positive d) t %. d)%nat0_fast
+            end \into \Nat0.Fast)
+          * (d \into \Nat0.Fast)
+        = t + Nat0.Fast.sub.saturating (x + (d \into \Nat0.Fast)) t %. d)%nat0_fast
   := Modular.Law.difference.wrapping.
 
 Example coding_machine_all_delivers_modular_predecessor_specification
   : forall (d : Nat.Fast),
-      (Nat0.Fast.sub.saturating (Nat0.Fast.Positive d) 1 < Nat0.Fast.Positive d
-      /\ Nat0.Fast.sub.saturating (Nat0.Fast.Positive d) 1 + 1 = Nat0.Fast.Positive d)%nat0_fast
+      (Nat0.Fast.sub.saturating (d \into \Nat0.Fast) 1 < d \into \Nat0.Fast
+      /\ Nat0.Fast.sub.saturating (d \into \Nat0.Fast) 1 + 1 = d \into \Nat0.Fast)%nat0_fast
   := Modular.Law.predecessor.specification.
 
 Example coding_machine_all_delivers_w8
@@ -374,8 +374,8 @@ Example coding_machine_all_computes_w8_shift_right
   := Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _).
 
 Example coding_machine_all_delivers_w8_modulus_specification
-  : Nat0.Fast.Positive Word.W8.modulus
-    = Nat0.Fast.shift.left 1%nat0_fast (Nat0.Fast.Positive 1000%nat_fast)
+  : Word.W8.modulus \into \Nat0.Fast
+    = Nat0.Fast.shift.left 1%nat0_fast (1000%nat_fast \into \Nat0.Fast)
   := Word.W8.Law.modulus.specification.
 
 Example coding_machine_all_delivers_w8_conversion_nat0_fast_zero
@@ -425,13 +425,13 @@ Example coding_machine_all_delivers_w8_conversion_nat0_fast_highest_clear
   : forall (x : Word.W8),
       Word.W8.bit.highest x = Bit.Zero ->
       (Word.W8.convert.into.nat0.fast x
-        < Nat0.Fast.halve (Nat0.Fast.Positive Word.W8.modulus))%nat0_fast
+        < Nat0.Fast.halve (Word.W8.modulus \into \Nat0.Fast))%nat0_fast
   := Word.W8.Law.conversion.nat0.fast.highest.clear.
 
 Example coding_machine_all_delivers_w8_conversion_nat0_fast_highest_set
   : forall (x : Word.W8),
       Word.W8.bit.highest x = Bit.One ->
-      (Nat0.Fast.halve (Nat0.Fast.Positive Word.W8.modulus)
+      (Nat0.Fast.halve (Word.W8.modulus \into \Nat0.Fast)
         <= Word.W8.convert.into.nat0.fast x)%nat0_fast
   := Word.W8.Law.conversion.nat0.fast.highest.set.
 
@@ -439,8 +439,8 @@ Example coding_machine_all_delivers_w8_conversion_nat0_fast_halving_signed
   : forall (x : Word.W8),
       (Word.W8.convert.into.nat0.fast (Word.W8.halve.signed x)
         = Nat0.Fast.halve (Word.W8.convert.into.nat0.fast x)
-          + Bit.convert.into.nat0.fast (Word.W8.bit.highest x)
-            * Nat0.Fast.halve (Nat0.Fast.Positive Word.W8.modulus))%nat0_fast
+          + ((Word.W8.bit.highest x) \into \Nat0.Fast)
+            * Nat0.Fast.halve (Word.W8.modulus \into \Nat0.Fast))%nat0_fast
   := Word.W8.Law.conversion.nat0.fast.halving.signed.
 
 Example coding_machine_all_computes_w16_convert_into_nat0_fast
@@ -452,7 +452,7 @@ Example coding_machine_all_computes_w16_convert_from_nat0_fast
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_w16_conversion_nat0_fast_boundedness
-  : forall (x : Word.W16), (Word.W16.convert.into.nat0.fast x < Word.W16.modulus)%nat0_fast
+  : forall (x : Word.W16), (Word.W16.convert.into.nat0.fast x < Word.W16.modulus \into \Nat0.Fast)%nat0_fast
   := Word.W16.Law.conversion.nat0.fast.boundedness.
 
 Example coding_machine_all_delivers_w16_conversion_nat0_fast_reduction
@@ -475,8 +475,8 @@ Example coding_machine_all_computes_w16_halve
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_w16_modulus_specification
-  : Nat0.Fast.Positive Word.W16.modulus
-    = Nat0.Fast.shift.left 1%nat0_fast (Nat0.Fast.Positive 10000%nat_fast)
+  : Word.W16.modulus \into \Nat0.Fast
+    = Nat0.Fast.shift.left 1%nat0_fast (10000%nat_fast \into \Nat0.Fast)
   := Word.W16.Law.modulus.specification.
 
 Example coding_machine_all_delivers_w16_conversion_nat0_fast_zero
@@ -528,13 +528,13 @@ Example coding_machine_all_delivers_w16_conversion_nat0_fast_highest_clear
   : forall (x : Word.W16),
       Word.W16.bit.highest x = Bit.Zero ->
       (Word.W16.convert.into.nat0.fast x
-        < Nat0.Fast.halve (Nat0.Fast.Positive Word.W16.modulus))%nat0_fast
+        < Nat0.Fast.halve (Word.W16.modulus \into \Nat0.Fast))%nat0_fast
   := Word.W16.Law.conversion.nat0.fast.highest.clear.
 
 Example coding_machine_all_delivers_w16_conversion_nat0_fast_highest_set
   : forall (x : Word.W16),
       Word.W16.bit.highest x = Bit.One ->
-      (Nat0.Fast.halve (Nat0.Fast.Positive Word.W16.modulus)
+      (Nat0.Fast.halve (Word.W16.modulus \into \Nat0.Fast)
         <= Word.W16.convert.into.nat0.fast x)%nat0_fast
   := Word.W16.Law.conversion.nat0.fast.highest.set.
 
@@ -542,8 +542,8 @@ Example coding_machine_all_delivers_w16_conversion_nat0_fast_halving_signed
   : forall (x : Word.W16),
       (Word.W16.convert.into.nat0.fast (Word.W16.halve.signed x)
         = Nat0.Fast.halve (Word.W16.convert.into.nat0.fast x)
-          + Bit.convert.into.nat0.fast (Word.W16.bit.highest x)
-            * Nat0.Fast.halve (Nat0.Fast.Positive Word.W16.modulus))%nat0_fast
+          + ((Word.W16.bit.highest x) \into \Nat0.Fast)
+            * Nat0.Fast.halve (Word.W16.modulus \into \Nat0.Fast))%nat0_fast
   := Word.W16.Law.conversion.nat0.fast.halving.signed.
 
 Example coding_machine_all_computes_w32_convert_into_nat0_fast
@@ -555,7 +555,7 @@ Example coding_machine_all_computes_w32_convert_from_nat0_fast
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_w32_conversion_nat0_fast_boundedness
-  : forall (x : Word.W32), (Word.W32.convert.into.nat0.fast x < Word.W32.modulus)%nat0_fast
+  : forall (x : Word.W32), (Word.W32.convert.into.nat0.fast x < Word.W32.modulus \into \Nat0.Fast)%nat0_fast
   := Word.W32.Law.conversion.nat0.fast.boundedness.
 
 Example coding_machine_all_delivers_w32_conversion_nat0_fast_reduction
@@ -578,8 +578,8 @@ Example coding_machine_all_computes_w32_halve
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_w32_modulus_specification
-  : Nat0.Fast.Positive Word.W32.modulus
-    = Nat0.Fast.shift.left 1%nat0_fast (Nat0.Fast.Positive 100000%nat_fast)
+  : Word.W32.modulus \into \Nat0.Fast
+    = Nat0.Fast.shift.left 1%nat0_fast (100000%nat_fast \into \Nat0.Fast)
   := Word.W32.Law.modulus.specification.
 
 Example coding_machine_all_delivers_w32_conversion_nat0_fast_zero
@@ -632,13 +632,13 @@ Example coding_machine_all_delivers_w32_conversion_nat0_fast_highest_clear
   : forall (x : Word.W32),
       Word.W32.bit.highest x = Bit.Zero ->
       (Word.W32.convert.into.nat0.fast x
-        < Nat0.Fast.halve (Nat0.Fast.Positive Word.W32.modulus))%nat0_fast
+        < Nat0.Fast.halve (Word.W32.modulus \into \Nat0.Fast))%nat0_fast
   := Word.W32.Law.conversion.nat0.fast.highest.clear.
 
 Example coding_machine_all_delivers_w32_conversion_nat0_fast_highest_set
   : forall (x : Word.W32),
       Word.W32.bit.highest x = Bit.One ->
-      (Nat0.Fast.halve (Nat0.Fast.Positive Word.W32.modulus)
+      (Nat0.Fast.halve (Word.W32.modulus \into \Nat0.Fast)
         <= Word.W32.convert.into.nat0.fast x)%nat0_fast
   := Word.W32.Law.conversion.nat0.fast.highest.set.
 
@@ -646,8 +646,8 @@ Example coding_machine_all_delivers_w32_conversion_nat0_fast_halving_signed
   : forall (x : Word.W32),
       (Word.W32.convert.into.nat0.fast (Word.W32.halve.signed x)
         = Nat0.Fast.halve (Word.W32.convert.into.nat0.fast x)
-          + Bit.convert.into.nat0.fast (Word.W32.bit.highest x)
-            * Nat0.Fast.halve (Nat0.Fast.Positive Word.W32.modulus))%nat0_fast
+          + ((Word.W32.bit.highest x) \into \Nat0.Fast)
+            * Nat0.Fast.halve (Word.W32.modulus \into \Nat0.Fast))%nat0_fast
   := Word.W32.Law.conversion.nat0.fast.halving.signed.
 
 Example coding_machine_all_computes_w64_convert_into_nat0_fast
@@ -659,7 +659,7 @@ Example coding_machine_all_computes_w64_convert_from_nat0_fast
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_w64_conversion_nat0_fast_boundedness
-  : forall (x : Word.W64), (Word.W64.convert.into.nat0.fast x < Word.W64.modulus)%nat0_fast
+  : forall (x : Word.W64), (Word.W64.convert.into.nat0.fast x < Word.W64.modulus \into \Nat0.Fast)%nat0_fast
   := Word.W64.Law.conversion.nat0.fast.boundedness.
 
 Example coding_machine_all_delivers_w64_conversion_nat0_fast_reduction
@@ -682,8 +682,8 @@ Example coding_machine_all_computes_w64_halve
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_w64_modulus_specification
-  : Nat0.Fast.Positive Word.W64.modulus
-    = Nat0.Fast.shift.left 1%nat0_fast (Nat0.Fast.Positive 1000000%nat_fast)
+  : Word.W64.modulus \into \Nat0.Fast
+    = Nat0.Fast.shift.left 1%nat0_fast (1000000%nat_fast \into \Nat0.Fast)
   := Word.W64.Law.modulus.specification.
 
 Example coding_machine_all_delivers_w64_conversion_nat0_fast_zero
@@ -739,13 +739,13 @@ Example coding_machine_all_delivers_w64_conversion_nat0_fast_highest_clear
   : forall (x : Word.W64),
       Word.W64.bit.highest x = Bit.Zero ->
       (Word.W64.convert.into.nat0.fast x
-        < Nat0.Fast.halve (Nat0.Fast.Positive Word.W64.modulus))%nat0_fast
+        < Nat0.Fast.halve (Word.W64.modulus \into \Nat0.Fast))%nat0_fast
   := Word.W64.Law.conversion.nat0.fast.highest.clear.
 
 Example coding_machine_all_delivers_w64_conversion_nat0_fast_highest_set
   : forall (x : Word.W64),
       Word.W64.bit.highest x = Bit.One ->
-      (Nat0.Fast.halve (Nat0.Fast.Positive Word.W64.modulus)
+      (Nat0.Fast.halve (Word.W64.modulus \into \Nat0.Fast)
         <= Word.W64.convert.into.nat0.fast x)%nat0_fast
   := Word.W64.Law.conversion.nat0.fast.highest.set.
 
@@ -753,8 +753,8 @@ Example coding_machine_all_delivers_w64_conversion_nat0_fast_halving_signed
   : forall (x : Word.W64),
       (Word.W64.convert.into.nat0.fast (Word.W64.halve.signed x)
         = Nat0.Fast.halve (Word.W64.convert.into.nat0.fast x)
-          + Bit.convert.into.nat0.fast (Word.W64.bit.highest x)
-            * Nat0.Fast.halve (Nat0.Fast.Positive Word.W64.modulus))%nat0_fast
+          + ((Word.W64.bit.highest x) \into \Nat0.Fast)
+            * Nat0.Fast.halve (Word.W64.modulus \into \Nat0.Fast))%nat0_fast
   := Word.W64.Law.conversion.nat0.fast.halving.signed.
 
 Example coding_machine_all_computes_w128_convert_into_nat0_fast
@@ -769,7 +769,7 @@ Example coding_machine_all_computes_w128_convert_from_nat0_fast
 
 Example coding_machine_all_delivers_w128_conversion_nat0_fast_boundedness
   : forall (x : Word.W128),
-      (Word.W128.convert.into.nat0.fast x < Word.W128.modulus)%nat0_fast
+      (Word.W128.convert.into.nat0.fast x < Word.W128.modulus \into \Nat0.Fast)%nat0_fast
   := Word.W128.Law.conversion.nat0.fast.boundedness.
 
 Example coding_machine_all_delivers_w128_conversion_nat0_fast_reduction
@@ -794,8 +794,8 @@ Example coding_machine_all_computes_w128_halve
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_w128_modulus_specification
-  : Nat0.Fast.Positive Word.W128.modulus
-    = Nat0.Fast.shift.left 1%nat0_fast (Nat0.Fast.Positive 10000000%nat_fast)
+  : Word.W128.modulus \into \Nat0.Fast
+    = Nat0.Fast.shift.left 1%nat0_fast (10000000%nat_fast \into \Nat0.Fast)
   := Word.W128.Law.modulus.specification.
 
 Example coding_machine_all_delivers_w128_conversion_nat0_fast_zero
@@ -855,13 +855,13 @@ Example coding_machine_all_delivers_w128_conversion_nat0_fast_highest_clear
   : forall (x : Word.W128),
       Word.W128.bit.highest x = Bit.Zero ->
       (Word.W128.convert.into.nat0.fast x
-        < Nat0.Fast.halve (Nat0.Fast.Positive Word.W128.modulus))%nat0_fast
+        < Nat0.Fast.halve (Word.W128.modulus \into \Nat0.Fast))%nat0_fast
   := Word.W128.Law.conversion.nat0.fast.highest.clear.
 
 Example coding_machine_all_delivers_w128_conversion_nat0_fast_highest_set
   : forall (x : Word.W128),
       Word.W128.bit.highest x = Bit.One ->
-      (Nat0.Fast.halve (Nat0.Fast.Positive Word.W128.modulus)
+      (Nat0.Fast.halve (Word.W128.modulus \into \Nat0.Fast)
         <= Word.W128.convert.into.nat0.fast x)%nat0_fast
   := Word.W128.Law.conversion.nat0.fast.highest.set.
 
@@ -869,16 +869,16 @@ Example coding_machine_all_delivers_w128_conversion_nat0_fast_halving_signed
   : forall (x : Word.W128),
       (Word.W128.convert.into.nat0.fast (Word.W128.halve.signed x)
         = Nat0.Fast.halve (Word.W128.convert.into.nat0.fast x)
-          + Bit.convert.into.nat0.fast (Word.W128.bit.highest x)
-            * Nat0.Fast.halve (Nat0.Fast.Positive Word.W128.modulus))%nat0_fast
+          + ((Word.W128.bit.highest x) \into \Nat0.Fast)
+            * Nat0.Fast.halve (Word.W128.modulus \into \Nat0.Fast))%nat0_fast
   := Word.W128.Law.conversion.nat0.fast.halving.signed.
 
 Example coding_machine_all_delivers_bit_binary_carry
   : forall (carry : Bit) (a : Bit) (b : Bit),
-      (Bit.convert.into.nat0.fast carry + Bit.convert.into.nat0.fast a
-        + Bit.convert.into.nat0.fast b
-        = 10 * Bit.convert.into.nat0.fast (\pi_1 (Bit.add.avec.carry carry a b))
-          + Bit.convert.into.nat0.fast (\pi_2 (Bit.add.avec.carry carry a b)))%nat0_fast
+      ((carry \into \Nat0.Fast) + (a \into \Nat0.Fast)
+        + (b \into \Nat0.Fast)
+        = 10 * ((\pi_1 (Bit.add.avec.carry carry a b)) \into \Nat0.Fast)
+          + ((\pi_2 (Bit.add.avec.carry carry a b)) \into \Nat0.Fast))%nat0_fast
   := Bit.Law.conversion.binary.carry.
 
 Example coding_machine_all_delivers_u8
@@ -891,50 +891,50 @@ Example coding_machine_all_computes_u8_modulus
 
 Example coding_machine_all_delivers_u8_carry
   : forall (carry : Bit) (x : U8) (y : U8),
-      (Bit.convert.into.nat0.fast carry + (x : Nat0.Fast) + (y : Nat0.Fast)
-        = (U8.modulus : Nat0.Fast)
-          * Bit.convert.into.nat0.fast (\pi_1 (U8.add.avec.carry carry x y))
-          + (\pi_2 (U8.add.avec.carry carry x y) : Nat0.Fast))%nat0_fast
+      ((carry \into \Nat0.Fast) + (x \into \Nat0.Fast) + (y \into \Nat0.Fast)
+        = (U8.modulus \into \Nat0.Fast)
+          * ((\pi_1 (U8.add.avec.carry carry x y)) \into \Nat0.Fast)
+          + ((\pi_2 (U8.add.avec.carry carry x y)) \into \Nat0.Fast))%nat0_fast
   := U8.Law.conversion.carry.
 
 Example coding_machine_all_delivers_u8_addition
   : forall (x : U8) (y : U8),
-      (U8.convert.into.nat0.fast (x + y)%u8
-        = ((x : Nat0.Fast) + (y : Nat0.Fast)) %.U8.modulus)%nat0_fast
+      ((x + y)%u8 \into \Nat0.Fast
+        = ((x \into \Nat0.Fast) + (y \into \Nat0.Fast)) %.U8.modulus)%nat0_fast
   := U8.Law.conversion.addition.
 
 Example coding_machine_all_delivers_u8_multiplication
   : forall (x : U8) (y : U8),
-      (U8.convert.into.nat0.fast (x * y)%u8
-        = ((x : Nat0.Fast) * (y : Nat0.Fast)) %.U8.modulus)%nat0_fast
+      ((x * y)%u8 \into \Nat0.Fast
+        = ((x \into \Nat0.Fast) * (y \into \Nat0.Fast)) %.U8.modulus)%nat0_fast
   := U8.Law.conversion.multiplication.
 
 Example coding_machine_all_delivers_u8_negation
   : forall (x : U8),
-      (((((- x)%u8 : U8) : Nat0.Fast) + (x : Nat0.Fast)) %. U8.modulus = 0)%nat0_fast
+      (((((- x)%u8 : U8) \into \Nat0.Fast) + (x \into \Nat0.Fast)) %. U8.modulus = 0)%nat0_fast
   := U8.Law.conversion.negation.
 
 Example coding_machine_all_delivers_u8_left_shift
   : forall (x : U8) (k : Nat0.Fast),
-      (U8.convert.into.nat0.fast (U8.shift.left x k)
-        = Nat0.Fast.shift.left x k %. U8.modulus)%nat0_fast
+      ((U8.shift.left x k) \into \Nat0.Fast
+        = Nat0.Fast.shift.left (x \into \Nat0.Fast) k %. U8.modulus)%nat0_fast
   := U8.Law.conversion.shifting.left.
 
 Example coding_machine_all_delivers_u8_right_shift
   : forall (x : U8) (k : Nat0.Fast),
-      U8.convert.into.nat0.fast (U8.shift.right x k) = Nat0.Fast.shift.right x k
+      (U8.shift.right x k) \into \Nat0.Fast = Nat0.Fast.shift.right (x \into \Nat0.Fast) k
   := U8.Law.conversion.shifting.right.
 
 Example coding_machine_all_delivers_u8_section
-  : forall (x : U8), U8.convert.from.nat0.fast (U8.convert.into.nat0.fast x) = x
+  : forall (x : U8), U8.convert.from.nat0.fast (x \into \Nat0.Fast) = x
   := U8.Law.conversion.section.
 
 Example coding_machine_all_computes_u8_value
-  : U8.convert.into.nat0.fast 200%u8 = 11001000%nat0_fast
+  : 200%u8 \into \Nat0.Fast = 11001000%nat0_fast
   := Identity.reflexivity _.
 
-Example coding_machine_all_computes_u8_convert_into_bin_signed
-  : U8.convert.into.bin.signed 200%u8 = 11001000%b
+Example coding_machine_all_computes_u8_into_bin_signed
+  : 200%u8 \into Bin.Signed = 11001000%b
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_u8_distributivity
@@ -943,11 +943,11 @@ Example coding_machine_all_delivers_u8_distributivity
   := U8.Law.multiplication.distributivity.over.addition.
 
 Example coding_machine_all_computes_u8_reduction
-  : U8.convert.into.nat0.fast (U8.convert.from.nat0.fast 100101100%nat0_fast) = 101100%nat0_fast
+  : (U8.convert.from.nat0.fast 100101100%nat0_fast) \into \Nat0.Fast = 101100%nat0_fast
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_u8_multiplication
-  : U8.convert.into.nat0.fast (20 * 13)%u8 = 100%nat0_fast
+  : (20 * 13)%u8 \into \Nat0.Fast = 100%nat0_fast
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_u8_negation
@@ -964,14 +964,14 @@ Example coding_machine_all_computes_u8_comparison
 
 Example coding_machine_all_delivers_u8_division
   : forall (x : U8) (y : U8) (d : Nat.Fast),
-      U8.convert.into.nat0.fast y = Nat0.Fast.Positive d
-      -> Option.map U8.convert.into.nat0.fast (x /. y)%u8 = Some ((x : Nat0.Fast) /. d)%nat0_fast
+      y \into \Nat0.Fast = d \into \Nat0.Fast
+      -> Option.map (\into \Nat0.Fast) (x /. y)%u8 = Some ((x \into \Nat0.Fast) /. d)%nat0_fast
   := U8.Law.conversion.division.
 
 Example coding_machine_all_delivers_u8_modulo
   : forall (x : U8) (y : U8) (d : Nat.Fast),
-      U8.convert.into.nat0.fast y = Nat0.Fast.Positive d
-      -> Option.map U8.convert.into.nat0.fast (x %. y)%u8 = Some ((x : Nat0.Fast) %. d)%nat0_fast
+      y \into \Nat0.Fast = d \into \Nat0.Fast
+      -> Option.map (\into \Nat0.Fast) (x %. y)%u8 = Some ((x \into \Nat0.Fast) %. d)%nat0_fast
   := U8.Law.conversion.modulo.
 
 Example coding_machine_all_delivers_u8_division_dividend_reconstruction
@@ -980,7 +980,7 @@ Example coding_machine_all_delivers_u8_division_dividend_reconstruction
   := U8.Law.division.dividend.reconstruction.
 
 Example coding_machine_all_delivers_u8_bin_signed_section
-  : forall (x : U8), U8.convert.from.bin.signed (U8.convert.into.bin.signed x) = x
+  : forall (x : U8), U8.convert.from.bin.signed (x \into Bin.Signed) = x
   := U8.Law.conversion.bin.signed.section.
 
 Example coding_machine_all_computes_u8_division
@@ -1028,7 +1028,7 @@ Fail Example coding_machine_all_refuses_byte_literal_large
   := 0x1FF%byte.
 
 Example coding_machine_all_reads_u8_literal
-  : U8.convert.into.nat0.fast 200%u8 = 200%nat0_fast_decimal
+  : 200%u8 \into \Nat0.Fast = 200%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example coding_machine_all_reads_u8_literal_hexadecimal
@@ -1048,20 +1048,18 @@ Fail Example coding_machine_all_refuses_u8_literal_long
   := 99999999999999999999%u8.
 
 Example coding_machine_all_delivers_u8_bits_retraction
-  : forall (b : Byte), U8.convert.into.bits (U8.convert.from.bits b) = b
+  : forall (b : Byte), (b \into U8) \into Byte = b
   := U8.Law.conversion.bits.retraction.
 
 Example coding_machine_all_delivers_u8_bits_section
-  : forall (x : U8), U8.convert.from.bits (U8.convert.into.bits x) = x
+  : forall (x : U8), (x \into Byte) \into U8 = x
   := U8.Law.conversion.bits.section.
 
-Example coding_machine_all_delivers_coercion_u8_to_nat0_fast
+Example coding_machine_all_delivers_u8_into_nat0_fast
   : forall (x : U8),
-      Nat0.Fast.add x x = Nat0.Fast.add (U8.convert.into.nat0.fast x) (U8.convert.into.nat0.fast x).
-Proof.
-  intro x.
-  quod idem est.
-Qed.
+      x \into \Nat0.Fast
+      = match x with U8.introduction a => Word.W8.convert.into.nat0.fast a end
+  := fun (x : U8) . Identity.reflexivity _.
 
 Example coding_machine_all_delivers_i8
   : I8
@@ -1074,11 +1072,11 @@ Example coding_machine_all_computes_i8_modulus
 Example coding_machine_all_delivers_i8_addition
   : forall (x : I8) (y : I8),
       (\pi_1 (I8.add.avec.overflow x y)) = 0%bit ->
-      I8.convert.into.bin.signed (x + y)%i8 = ((x : Bin.Signed) + (y : Bin.Signed))%b
+      (x + y)%i8 \into Bin.Signed = ((x \into Bin.Signed) + (y \into Bin.Signed))%b
   := I8.Law.conversion.addition.
 
 Example coding_machine_all_delivers_i8_section
-  : forall (x : I8), I8.convert.from.bin.signed (I8.convert.into.bin.signed x) = x
+  : forall (x : I8), I8.convert.from.bin.signed (x \into Bin.Signed) = x
   := I8.Law.conversion.section.
 
 Example coding_machine_all_delivers_i8_reinterpretation_section
@@ -1086,7 +1084,7 @@ Example coding_machine_all_delivers_i8_reinterpretation_section
   := I8.Law.reinterpretation.section.
 
 Example coding_machine_all_computes_i8_value
-  : I8.convert.into.bin.signed (-128)%i8 = (-10000000)%b
+  : (-128)%i8 \into Bin.Signed = (-10000000)%b
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i8_convert_from_bin_signed
@@ -1095,30 +1093,29 @@ Example coding_machine_all_computes_i8_convert_from_bin_signed
 
 Example coding_machine_all_delivers_i8_division_positive
   : forall (x : I8) (y : I8) (d : Nat.Fast),
-      I8.convert.into.bin.signed y = Bin.Signed.Positive d
-        -> Option.map I8.convert.into.bin.signed (x /. y)%i8 = Some ((x : Bin.Signed) /. d)%b
+      y \into Bin.Signed = d \into Bin.Signed
+        -> Option.map (\into Bin.Signed) (x /. y)%i8 = Some ((x \into Bin.Signed) /. d)%b
   := I8.Law.conversion.division.positive.
 
 Example coding_machine_all_delivers_i8_division_negative
   : forall (x : I8) (y : I8) (d : Nat.Fast),
-      I8.convert.into.bin.signed y = Bin.Signed.Negative d
-      -> ~ (I8.convert.into.bin.signed x = (-10000000)%b /\ d = Nat.Fast.Unity)
-      -> Option.map I8.convert.into.bin.signed (x /. y)%i8
-        = Some (Bin.Signed.negate ((x : Bin.Signed) /. d)%b)
+      y \into Bin.Signed = Bin.Signed.Negative d
+      -> ~ (x \into Bin.Signed = (-10000000)%b /\ d = Nat.Fast.Unity)
+      -> Option.map (\into Bin.Signed) (x /. y)%i8
+        = Some (Bin.Signed.negate ((x \into Bin.Signed) /. d)%b)
   := I8.Law.conversion.division.negative.
 
 Example coding_machine_all_delivers_i8_retraction_nonnegative
   : forall (n : Nat0.Fast),
       (n < 10000000)%nat0_fast
-      -> I8.convert.into.bin.signed
-        (I8.convert.from.bin.signed (Bin.Signed.convert.from.nat0.fast n))
-        = Bin.Signed.convert.from.nat0.fast n
+      -> (I8.convert.from.bin.signed (n \into Bin.Signed)) \into Bin.Signed
+        = n \into Bin.Signed
   := I8.Law.conversion.retraction.nonnegative.
 
 Example coding_machine_all_delivers_i8_retraction_negative
   : forall (p : Nat.Fast),
-      (p <= 10000000)%nat0_fast
-      -> I8.convert.into.bin.signed (I8.convert.from.bin.signed (Bin.Signed.Negative p))
+      ((p \into \Nat0.Fast) <= 10000000)%nat0_fast
+      -> (I8.convert.from.bin.signed (Bin.Signed.Negative p)) \into Bin.Signed
         = Bin.Signed.Negative p
   := I8.Law.conversion.retraction.negative.
 
@@ -1140,14 +1137,14 @@ Example coding_machine_all_computes_i8_division_by_zero
 
 Example coding_machine_all_delivers_i8_modulo_positive
   : forall (x : I8) (y : I8) (d : Nat.Fast),
-      I8.convert.into.bin.signed y = Bin.Signed.Positive d
-        -> Option.map I8.convert.into.bin.signed (x %. y)%i8 = Some ((x : Bin.Signed) %. d)%b
+      y \into Bin.Signed = d \into Bin.Signed
+        -> Option.map (\into Bin.Signed) (x %. y)%i8 = Some ((x \into Bin.Signed) %. d)%b
   := I8.Law.conversion.modulo.positive.
 
 Example coding_machine_all_delivers_i8_modulo_negative
   : forall (x : I8) (y : I8) (d : Nat.Fast),
-      I8.convert.into.bin.signed y = Bin.Signed.Negative d
-        -> Option.map I8.convert.into.bin.signed (x %. y)%i8 = Some ((x : Bin.Signed) %. d)%b
+      y \into Bin.Signed = Bin.Signed.Negative d
+        -> Option.map (\into Bin.Signed) (x %. y)%i8 = Some ((x \into Bin.Signed) %. d)%b
   := I8.Law.conversion.modulo.negative.
 
 Example coding_machine_all_computes_i8_modulo
@@ -1177,8 +1174,8 @@ Example coding_machine_all_delivers_i8_distributivity
   := I8.Law.multiplication.distributivity.over.addition.
 
 Example coding_machine_all_reads_i8_literal_bounds
-  : I8.convert.into.bin.signed (-128)%i8 = (-10000000)%b
-    /\ I8.convert.into.bin.signed 127%i8 = 1111111%b
+  : (-128)%i8 \into Bin.Signed = (-10000000)%b
+    /\ 127%i8 \into Bin.Signed = 1111111%b
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_computes_i8_wrap
@@ -1240,48 +1237,48 @@ Example coding_machine_all_delivers_i8_wrapping_negation
 
 Example coding_machine_all_delivers_i8_wrapping_summation
   : forall (x : I8) (y : I8), (x + y)%i8
-    = I8.convert.from.bin.signed (I8.convert.into.bin.signed x + I8.convert.into.bin.signed y)%b
+    = I8.convert.from.bin.signed ((x \into Bin.Signed) + (y \into Bin.Signed))%b
   := I8.Law.wrapping.summation.
 
 Example coding_machine_all_delivers_i8_wrapping_difference
   : forall (x : I8) (y : I8), (x - y)%i8
-    = I8.convert.from.bin.signed (I8.convert.into.bin.signed x - I8.convert.into.bin.signed y)%b
+    = I8.convert.from.bin.signed ((x \into Bin.Signed) - (y \into Bin.Signed))%b
   := I8.Law.wrapping.difference.
 
 Example coding_machine_all_delivers_i8_wrapping_upper
   : forall (s : Bin.Signed),
       (1111111 < s /\ s < 110000000)%b
-        -> I8.convert.into.bin.signed (I8.convert.from.bin.signed s) = (s - 100000000)%b
+        -> (I8.convert.from.bin.signed s) \into Bin.Signed = (s - 100000000)%b
   := I8.Law.wrapping.upper.
 
 Example coding_machine_all_delivers_i8_wrapping_lower
   : forall (s : Bin.Signed),
       (s < (-10000000) /\ (-110000000) < s)%b
-        -> I8.convert.into.bin.signed (I8.convert.from.bin.signed s) = (s + 100000000)%b
+        -> (I8.convert.from.bin.signed s) \into Bin.Signed = (s + 100000000)%b
   := I8.Law.wrapping.lower.
 
 Example coding_machine_all_delivers_i8_negation_exactness
   : forall (x : I8), ~ (x = I8.Min)
-    -> I8.convert.into.bin.signed (- x)%i8 = Bin.Signed.negate (I8.convert.into.bin.signed x)
+    -> (- x)%i8 \into Bin.Signed = Bin.Signed.negate (x \into Bin.Signed)
   := I8.Law.negation.exactness.
 
 Example coding_machine_all_delivers_i8_incrementation_exactness
   : forall (x : I8), ~ (x = I8.Max)
-    -> I8.convert.into.bin.signed (x + I8.One)%i8 = (I8.convert.into.bin.signed x + 1)%b
+    -> (x + I8.One)%i8 \into Bin.Signed = ((x \into Bin.Signed) + 1)%b
   := I8.Law.incrementation.exactness.
 
 Example coding_machine_all_delivers_i8_decrementation_exactness
   : forall (x : I8), ~ (x = I8.Min)
-    -> I8.convert.into.bin.signed (x - I8.One)%i8 = (I8.convert.into.bin.signed x - 1)%b
+    -> (x - I8.One)%i8 \into Bin.Signed = ((x \into Bin.Signed) - 1)%b
   := I8.Law.decrementation.exactness.
 
 Example coding_machine_all_delivers_i8_overflow_addition_wrapping
   : forall (x : I8) (y : I8),
       (\pi_1 (I8.add.avec.overflow x y)) = 1%bit
-      -> I8.convert.into.bin.signed (x + y)%i8
-        = (I8.convert.into.bin.signed x + I8.convert.into.bin.signed y - 100000000)%b
-        \/ I8.convert.into.bin.signed (x + y)%i8
-          = (I8.convert.into.bin.signed x + I8.convert.into.bin.signed y + 100000000)%b
+      -> (x + y)%i8 \into Bin.Signed
+        = ((x \into Bin.Signed) + (y \into Bin.Signed) - 100000000)%b
+        \/ (x + y)%i8 \into Bin.Signed
+          = ((x \into Bin.Signed) + (y \into Bin.Signed) + 100000000)%b
   := I8.Law.overflow.addition.wrapping.
 
 Example coding_machine_all_delivers_i8_overflow_addition_monotonicity
@@ -1294,15 +1291,15 @@ Example coding_machine_all_delivers_i8_overflow_addition_monotonicity
 Example coding_machine_all_delivers_i8_overflow_subtraction_specification
   : forall (x : I8) (y : I8),
       (\pi_1 (I8.sub.avec.overflow x y)) = 0%bit
-      <-> ((-10000000) <= (I8.convert.into.bin.signed x - I8.convert.into.bin.signed y)
-          /\ (I8.convert.into.bin.signed x - I8.convert.into.bin.signed y) <= 1111111)%b
+      <-> ((-10000000) <= ((x \into Bin.Signed) - (y \into Bin.Signed))
+          /\ ((x \into Bin.Signed) - (y \into Bin.Signed)) <= 1111111)%b
   := I8.Law.overflow.subtraction.specification.
 
 Example coding_machine_all_delivers_i8_overflow_subtraction_exactness
   : forall (x : I8) (y : I8),
       (\pi_1 (I8.sub.avec.overflow x y)) = 0%bit
-      -> I8.convert.into.bin.signed (x - y)%i8
-        = (I8.convert.into.bin.signed x - I8.convert.into.bin.signed y)%b
+      -> (x - y)%i8 \into Bin.Signed
+        = ((x \into Bin.Signed) - (y \into Bin.Signed))%b
   := I8.Law.overflow.subtraction.exactness.
 
 Example coding_machine_all_delivers_i8_overflow_subtraction_left_monotonicity
@@ -1356,8 +1353,8 @@ Example coding_machine_all_delivers_i16_bound_lower
 Example coding_machine_all_delivers_i16_overflow_subtraction_exactness
   : forall (x : I16) (y : I16),
       (\pi_1 (I16.sub.avec.overflow x y)) = 0%bit
-      -> I16.convert.into.bin.signed (x - y)%i16
-        = (I16.convert.into.bin.signed x - I16.convert.into.bin.signed y)%b
+      -> (x - y)%i16 \into Bin.Signed
+        = ((x \into Bin.Signed) - (y \into Bin.Signed))%b
   := I16.Law.overflow.subtraction.exactness.
 
 Example coding_machine_all_delivers_i16_incrementation_specification
@@ -1383,14 +1380,14 @@ Example coding_machine_all_delivers_i64_overflow_addition_specification
   : forall (x : I64) (y : I64),
       (\pi_1 (I64.add.avec.overflow x y)) = 0%bit
       <-> ((-1000000000000000000000000000000000000000000000000000000000000000)
-            <= (I64.convert.into.bin.signed x + I64.convert.into.bin.signed y)
-          /\ (I64.convert.into.bin.signed x + I64.convert.into.bin.signed y)
+            <= ((x \into Bin.Signed) + (y \into Bin.Signed))
+          /\ ((x \into Bin.Signed) + (y \into Bin.Signed))
                 <= 111111111111111111111111111111111111111111111111111111111111111)%b
   := I64.Law.overflow.addition.specification.
 
 Example coding_machine_all_delivers_i64_negation_exactness
   : forall (x : I64), ~ (x = I64.Min)
-    -> I64.convert.into.bin.signed (- x)%i64 = Bin.Signed.negate (I64.convert.into.bin.signed x)
+    -> (- x)%i64 \into Bin.Signed = Bin.Signed.negate (x \into Bin.Signed)
   := I64.Law.negation.exactness.
 
 Example coding_machine_all_computes_u8_maximum
@@ -1407,7 +1404,7 @@ Example coding_machine_all_computes_u8_subtraction_below_zero
 
 Example coding_machine_all_delivers_u8_bound_range
   : forall (x : U8),
-      (U8.convert.into.nat0.fast x <= U8.convert.into.nat0.fast U8.Max)%nat0_fast
+      (x \into \Nat0.Fast <= U8.Max \into \Nat0.Fast)%nat0_fast
   := U8.Law.bound.range.
 
 Example coding_machine_all_delivers_u8_bound_lower
@@ -1421,15 +1418,15 @@ Example coding_machine_all_delivers_u8_bound_upper
 Example coding_machine_all_delivers_u8_overflow_addition_specification
   : forall (x : U8) (y : U8),
       (\pi_1 (U8.add.avec.carry 0 x y)) = 0%bit
-      <-> (U8.convert.into.nat0.fast x + U8.convert.into.nat0.fast y
-          < Nat0.Fast.Positive U8.modulus)%nat0_fast
+      <-> ((x \into \Nat0.Fast) + (y \into \Nat0.Fast)
+          < U8.modulus \into \Nat0.Fast)%nat0_fast
   := U8.Law.overflow.addition.specification.
 
 Example coding_machine_all_delivers_u8_overflow_addition_exactness
   : forall (x : U8) (y : U8),
       (\pi_1 (U8.add.avec.carry 0 x y)) = 0%bit
-      -> (U8.convert.into.nat0.fast (x + y)%u8
-          = U8.convert.into.nat0.fast x + U8.convert.into.nat0.fast y)%nat0_fast
+      -> ((x + y)%u8 \into \Nat0.Fast
+          = (x \into \Nat0.Fast) + (y \into \Nat0.Fast))%nat0_fast
   := U8.Law.overflow.addition.exactness.
 
 Example coding_machine_all_delivers_u8_overflow_addition_monotonicity
@@ -1447,14 +1444,14 @@ Example coding_machine_all_delivers_u8_overflow_subtraction_specification
 Example coding_machine_all_delivers_u8_overflow_subtraction_exactness
   : forall (x : U8) (y : U8),
       (\pi_1 (U8.sub.avec.borrow 0 x y)) = 0%bit
-      -> (U8.convert.into.nat0.fast y + U8.convert.into.nat0.fast (x - y)%u8
-          = U8.convert.into.nat0.fast x)%nat0_fast
+      -> ((y \into \Nat0.Fast) + ((x - y)%u8 \into \Nat0.Fast)
+          = x \into \Nat0.Fast)%nat0_fast
   := U8.Law.overflow.subtraction.exactness.
 
 Example coding_machine_all_delivers_u8_incrementation_exactness
   : forall (x : U8),
       ~ (x = U8.Max)
-      -> (U8.convert.into.nat0.fast (x + U8.One)%u8 = U8.convert.into.nat0.fast x + 1)%nat0_fast
+      -> ((x + U8.One)%u8 \into \Nat0.Fast = (x \into \Nat0.Fast) + 1)%nat0_fast
   := U8.Law.incrementation.exactness.
 
 Example coding_machine_all_delivers_u8_incrementation_extensivity
@@ -1472,7 +1469,7 @@ Example coding_machine_all_delivers_u8_incrementation_sufficiency
 Example coding_machine_all_delivers_u8_decrementation_exactness
   : forall (x : U8),
       ~ (x = U8.Zero)
-      -> (U8.convert.into.nat0.fast (x - U8.One)%u8 + 1 = U8.convert.into.nat0.fast x)%nat0_fast
+      -> (((x - U8.One)%u8 \into \Nat0.Fast) + 1 = x \into \Nat0.Fast)%nat0_fast
   := U8.Law.decrementation.exactness.
 
 Example coding_machine_all_delivers_u8_decrementation_extensivity
@@ -1482,8 +1479,8 @@ Example coding_machine_all_delivers_u8_decrementation_extensivity
 Example coding_machine_all_delivers_u8_incrementation_exactness_rewriting
   : forall (x : U8),
       ~ (x = U8.Max)
-      -> (U8.convert.into.nat0.fast (x + U8.One)%u8 + 0
-          = U8.convert.into.nat0.fast x + 1 + 0)%nat0_fast.
+      -> (((x + U8.One)%u8 \into \Nat0.Fast) + 0
+          = (x \into \Nat0.Fast) + 1 + 0)%nat0_fast.
 Proof.
   intros x h.
   leibniz (U8.Law.incrementation.exactness &x &h) in |- *.
@@ -1529,15 +1526,15 @@ Example coding_machine_all_computes_u64_addition_past_maximum
 Example coding_machine_all_delivers_u64_overflow_addition_specification
   : forall (x : U64) (y : U64),
       (\pi_1 (U64.add.avec.carry 0 x y)) = 0%bit
-      <-> (U64.convert.into.nat0.fast x + U64.convert.into.nat0.fast y
-          < Nat0.Fast.Positive U64.modulus)%nat0_fast
+      <-> ((x \into \Nat0.Fast) + (y \into \Nat0.Fast)
+          < U64.modulus \into \Nat0.Fast)%nat0_fast
   := U64.Law.overflow.addition.specification.
 
 Example coding_machine_all_delivers_u64_decrementation_exactness
   : forall (x : U64),
       ~ (x = U64.Zero)
-      -> (U64.convert.into.nat0.fast (x - U64.One)%u64 + 1
-          = U64.convert.into.nat0.fast x)%nat0_fast
+      -> (((x - U64.One)%u64 \into \Nat0.Fast) + 1
+          = x \into \Nat0.Fast)%nat0_fast
   := U64.Law.decrementation.exactness.
 
 Example coding_machine_all_computes_u8_multiplication_past_maximum
@@ -1551,15 +1548,15 @@ Example coding_machine_all_computes_u8_multiplication_to_maximum
 Example coding_machine_all_delivers_u8_overflow_multiplication_specification
   : forall (x : U8) (y : U8),
       (\pi_1 (U8.mul.avec.overflow x y)) = 0%bit
-      <-> (U8.convert.into.nat0.fast x * U8.convert.into.nat0.fast y
-          < Nat0.Fast.Positive U8.modulus)%nat0_fast
+      <-> ((x \into \Nat0.Fast) * (y \into \Nat0.Fast)
+          < U8.modulus \into \Nat0.Fast)%nat0_fast
   := U8.Law.overflow.multiplication.specification.
 
 Example coding_machine_all_delivers_u8_overflow_multiplication_exactness
   : forall (x : U8) (y : U8),
       (\pi_1 (U8.mul.avec.overflow x y)) = 0%bit
-      -> (U8.convert.into.nat0.fast (x * y)%u8
-          = U8.convert.into.nat0.fast x * U8.convert.into.nat0.fast y)%nat0_fast
+      -> ((x * y)%u8 \into \Nat0.Fast
+          = (x \into \Nat0.Fast) * (y \into \Nat0.Fast))%nat0_fast
   := U8.Law.overflow.multiplication.exactness.
 
 Example coding_machine_all_delivers_u8_overflow_multiplication_monotonicity
@@ -1572,8 +1569,8 @@ Example coding_machine_all_delivers_u8_overflow_multiplication_monotonicity
 Example coding_machine_all_delivers_u64_overflow_multiplication_exactness
   : forall (x : U64) (y : U64),
       (\pi_1 (U64.mul.avec.overflow x y)) = 0%bit
-      -> (U64.convert.into.nat0.fast (x * y)%u64
-          = U64.convert.into.nat0.fast x * U64.convert.into.nat0.fast y)%nat0_fast
+      -> ((x * y)%u64 \into \Nat0.Fast
+          = (x \into \Nat0.Fast) * (y \into \Nat0.Fast))%nat0_fast
   := U64.Law.overflow.multiplication.exactness.
 
 Example coding_machine_all_computes_i8_multiplication_past_maximum
@@ -1591,22 +1588,22 @@ Example coding_machine_all_computes_i8_multiplication_minimum_by_minus_one
 Example coding_machine_all_delivers_i8_overflow_multiplication_specification
   : forall (x : I8) (y : I8),
       (\pi_1 (I8.mul.avec.overflow x y)) = 0%bit
-      <-> ((-10000000) <= I8.convert.into.bin.signed x * I8.convert.into.bin.signed y
-          /\ I8.convert.into.bin.signed x * I8.convert.into.bin.signed y <= 1111111)%b
+      <-> ((-10000000) <= (x \into Bin.Signed) * (y \into Bin.Signed)
+          /\ (x \into Bin.Signed) * (y \into Bin.Signed) <= 1111111)%b
   := I8.Law.overflow.multiplication.specification.
 
 Example coding_machine_all_delivers_i8_overflow_multiplication_exactness
   : forall (x : I8) (y : I8),
       (\pi_1 (I8.mul.avec.overflow x y)) = 0%bit
-      -> I8.convert.into.bin.signed (x * y)%i8
-        = (I8.convert.into.bin.signed x * I8.convert.into.bin.signed y)%b
+      -> (x * y)%i8 \into Bin.Signed
+        = ((x \into Bin.Signed) * (y \into Bin.Signed))%b
   := I8.Law.overflow.multiplication.exactness.
 
 Example coding_machine_all_delivers_i8_overflow_multiplication_monotonicity
   : forall (x : I8) (y : I8) (z : I8),
       (\pi_1 (I8.mul.avec.overflow x y)) = 0%bit
       -> (\pi_1 (I8.mul.avec.overflow x z)) = 0%bit
-      -> (0 < I8.convert.into.bin.signed x)%b -> (y < z -> x * y < x * z)%i8
+      -> (0 < x \into Bin.Signed)%b -> (y < z -> x * y < x * z)%i8
   := I8.Law.overflow.multiplication.monotonicity.
 
 Example coding_machine_all_delivers_i8_wrapping_multiplicativity
@@ -1617,13 +1614,13 @@ Example coding_machine_all_delivers_i8_wrapping_multiplicativity
 Example coding_machine_all_delivers_i64_overflow_multiplication_exactness
   : forall (x : I64) (y : I64),
       (\pi_1 (I64.mul.avec.overflow x y)) = 0%bit
-      -> I64.convert.into.bin.signed (x * y)%i64
-        = (I64.convert.into.bin.signed x * I64.convert.into.bin.signed y)%b
+      -> (x * y)%i64 \into Bin.Signed
+        = ((x \into Bin.Signed) * (y \into Bin.Signed))%b
   := I64.Law.overflow.multiplication.exactness.
 
 Example coding_machine_all_delivers_i8_bound_range
   : forall (x : I8),
-    ((-10000000) <= I8.convert.into.bin.signed x /\ I8.convert.into.bin.signed x <= 1111111)%b
+    ((-10000000) <= x \into Bin.Signed /\ x \into Bin.Signed <= 1111111)%b
   := I8.Law.bound.range.
 
 Example coding_machine_all_delivers_i8_bound_lower
@@ -1652,23 +1649,23 @@ Example coding_machine_all_delivers_i8_wrapping_additivity
   := I8.Law.wrapping.additivity.
 
 Example coding_machine_all_delivers_i8_sign_clear
-  : forall (x : I8), I8.bit.sign x = 0%bit -> (0 <= I8.convert.into.bin.signed x)%b
+  : forall (x : I8), I8.bit.sign x = 0%bit -> (0 <= x \into Bin.Signed)%b
   := I8.Law.sign.clear.
 
 Example coding_machine_all_delivers_i8_sign_set
-  : forall (x : I8), I8.bit.sign x = 1%bit -> (I8.convert.into.bin.signed x < 0)%b
+  : forall (x : I8), I8.bit.sign x = 1%bit -> (x \into Bin.Signed < 0)%b
   := I8.Law.sign.set.
 
 Example coding_machine_all_delivers_i8_wrapping_retraction
   : forall (z : Bin.Signed), ((-10000000) <= z /\ z <= 1111111)%b
-    -> I8.convert.into.bin.signed (I8.convert.from.bin.signed z) = z
+    -> (I8.convert.from.bin.signed z) \into Bin.Signed = z
   := I8.Law.wrapping.retraction.
 
 Example coding_machine_all_delivers_i8_overflow_addition_specification
   : forall (x : I8) (y : I8),
       (\pi_1 (I8.add.avec.overflow x y)) = 0%bit
-      <-> ((-10000000) <= (I8.convert.into.bin.signed x + I8.convert.into.bin.signed y)
-          /\ (I8.convert.into.bin.signed x + I8.convert.into.bin.signed y) <= 1111111)%b
+      <-> ((-10000000) <= ((x \into Bin.Signed) + (y \into Bin.Signed))
+          /\ ((x \into Bin.Signed) + (y \into Bin.Signed)) <= 1111111)%b
   := I8.Law.overflow.addition.specification.
 
 Example coding_machine_all_computes_i8_multiplication
@@ -1709,21 +1706,21 @@ Example coding_machine_all_delivers_i8_bits_section
 
 Example coding_machine_all_delivers_i8_conversion_shifting_right_halving
   : forall (x : I8),
-      I8.convert.into.bin.signed x
-      = (10 * I8.convert.into.bin.signed (I8.shift.right x 1%nat0_fast)
-          + Bin.Signed.convert.from.nat0.fast
-              (I8.reinterpret.unsigned x %. 10%nat_fast)%nat0_fast)%b
+      x \into Bin.Signed
+      = (10 * ((I8.shift.right x 1%nat0_fast) \into Bin.Signed)
+          + ((I8.reinterpret.unsigned x %. 10%nat_fast)%nat0_fast \into Bin.Signed))%b
   := I8.Law.conversion.shifting.right.halving.
 
-Example coding_machine_all_delivers_coercion_i8_to_bin_signed
-  : forall (x : I8), Bin.Signed.negate x = Bin.Signed.negate (I8.convert.into.bin.signed x).
-Proof.
-  intro x.
-  quod idem est.
-Qed.
+Example coding_machine_all_delivers_i8_into_bin_signed
+  : forall (x : I8),
+      x \into Bin.Signed
+      = Bin.Signed.sub.nat0.fast
+          (I8.reinterpret.unsigned x)
+          ((I8.modulus \into \Nat0.Fast) * ((I8.bit.sign x) \into \Nat0.Fast))%nat0_fast
+  := fun (x : I8) . Identity.reflexivity _.
 
 Example coding_machine_all_computes_byte_reinterpretation
-  : I8.convert.from.bits (U8.convert.into.bits 255) = (-1)%i8
+  : I8.convert.from.bits (255%u8 \into Byte) = (-1)%i8
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_arm_names
@@ -1859,50 +1856,50 @@ Example coding_machine_all_computes_u16_modulus
 
 Example coding_machine_all_delivers_u16_carry
   : forall (carry : Bit) (x : U16) (y : U16),
-      (Bit.convert.into.nat0.fast carry + (x : Nat0.Fast) + (y : Nat0.Fast)
-        = (U16.modulus : Nat0.Fast)
-          * Bit.convert.into.nat0.fast (\pi_1 (U16.add.avec.carry carry x y))
-          + (\pi_2 (U16.add.avec.carry carry x y) : Nat0.Fast))%nat0_fast
+      ((carry \into \Nat0.Fast) + (x \into \Nat0.Fast) + (y \into \Nat0.Fast)
+        = (U16.modulus \into \Nat0.Fast)
+          * ((\pi_1 (U16.add.avec.carry carry x y)) \into \Nat0.Fast)
+          + ((\pi_2 (U16.add.avec.carry carry x y)) \into \Nat0.Fast))%nat0_fast
   := U16.Law.conversion.carry.
 
 Example coding_machine_all_delivers_u16_addition
   : forall (x : U16) (y : U16),
-      (U16.convert.into.nat0.fast (x + y)%u16
-        = ((x : Nat0.Fast) + (y : Nat0.Fast)) %.U16.modulus)%nat0_fast
+      ((x + y)%u16 \into \Nat0.Fast
+        = ((x \into \Nat0.Fast) + (y \into \Nat0.Fast)) %.U16.modulus)%nat0_fast
   := U16.Law.conversion.addition.
 
 Example coding_machine_all_delivers_u16_multiplication
   : forall (x : U16) (y : U16),
-      (U16.convert.into.nat0.fast (x * y)%u16
-        = ((x : Nat0.Fast) * (y : Nat0.Fast)) %.U16.modulus)%nat0_fast
+      ((x * y)%u16 \into \Nat0.Fast
+        = ((x \into \Nat0.Fast) * (y \into \Nat0.Fast)) %.U16.modulus)%nat0_fast
   := U16.Law.conversion.multiplication.
 
 Example coding_machine_all_delivers_u16_negation
   : forall (x : U16),
-      (((((- x)%u16 : U16) : Nat0.Fast) + (x : Nat0.Fast)) %. U16.modulus = 0)%nat0_fast
+      (((((- x)%u16 : U16) \into \Nat0.Fast) + (x \into \Nat0.Fast)) %. U16.modulus = 0)%nat0_fast
   := U16.Law.conversion.negation.
 
 Example coding_machine_all_delivers_u16_left_shift
   : forall (x : U16) (k : Nat0.Fast),
-      (U16.convert.into.nat0.fast (U16.shift.left x k)
-        = Nat0.Fast.shift.left x k %. U16.modulus)%nat0_fast
+      ((U16.shift.left x k) \into \Nat0.Fast
+        = Nat0.Fast.shift.left (x \into \Nat0.Fast) k %. U16.modulus)%nat0_fast
   := U16.Law.conversion.shifting.left.
 
 Example coding_machine_all_delivers_u16_right_shift
   : forall (x : U16) (k : Nat0.Fast),
-      U16.convert.into.nat0.fast (U16.shift.right x k) = Nat0.Fast.shift.right x k
+      (U16.shift.right x k) \into \Nat0.Fast = Nat0.Fast.shift.right (x \into \Nat0.Fast) k
   := U16.Law.conversion.shifting.right.
 
 Example coding_machine_all_delivers_u16_section
-  : forall (x : U16), U16.convert.from.nat0.fast (U16.convert.into.nat0.fast x) = x
+  : forall (x : U16), U16.convert.from.nat0.fast (x \into \Nat0.Fast) = x
   := U16.Law.conversion.section.
 
 Example coding_machine_all_computes_u16_value
-  : U16.convert.into.nat0.fast 50000%u16 = 1100001101010000%nat0_fast
+  : 50000%u16 \into \Nat0.Fast = 1100001101010000%nat0_fast
   := Identity.reflexivity _.
 
-Example coding_machine_all_computes_u16_convert_into_bin_signed
-  : U16.convert.into.bin.signed 50000%u16 = 1100001101010000%b
+Example coding_machine_all_computes_u16_into_bin_signed
+  : 50000%u16 \into Bin.Signed = 1100001101010000%b
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_u16_distributivity
@@ -1932,14 +1929,14 @@ Example coding_machine_all_computes_u16_comparison
 
 Example coding_machine_all_delivers_u16_division
   : forall (x : U16) (y : U16) (d : Nat.Fast),
-      U16.convert.into.nat0.fast y = Nat0.Fast.Positive d
-      -> Option.map U16.convert.into.nat0.fast (x /. y)%u16 = Some ((x : Nat0.Fast) /. d)%nat0_fast
+      y \into \Nat0.Fast = d \into \Nat0.Fast
+      -> Option.map (\into \Nat0.Fast) (x /. y)%u16 = Some ((x \into \Nat0.Fast) /. d)%nat0_fast
   := U16.Law.conversion.division.
 
 Example coding_machine_all_delivers_u16_modulo
   : forall (x : U16) (y : U16) (d : Nat.Fast),
-      U16.convert.into.nat0.fast y = Nat0.Fast.Positive d
-      -> Option.map U16.convert.into.nat0.fast (x %. y)%u16 = Some ((x : Nat0.Fast) %. d)%nat0_fast
+      y \into \Nat0.Fast = d \into \Nat0.Fast
+      -> Option.map (\into \Nat0.Fast) (x %. y)%u16 = Some ((x \into \Nat0.Fast) %. d)%nat0_fast
   := U16.Law.conversion.modulo.
 
 Example coding_machine_all_delivers_u16_division_dividend_reconstruction
@@ -1948,7 +1945,7 @@ Example coding_machine_all_delivers_u16_division_dividend_reconstruction
   := U16.Law.division.dividend.reconstruction.
 
 Example coding_machine_all_delivers_u16_bin_signed_section
-  : forall (x : U16), U16.convert.from.bin.signed (U16.convert.into.bin.signed x) = x
+  : forall (x : U16), U16.convert.from.bin.signed (x \into Bin.Signed) = x
   := U16.Law.conversion.bin.signed.section.
 
 Example coding_machine_all_computes_u16_division
@@ -1984,30 +1981,27 @@ Fail Example coding_machine_all_refuses_u16_literal_long
   : U16
   := 99999999999999999999%u16.
 
-Example coding_machine_all_computes_u16_convert_into_bits
-  : U16.convert.into.bits 0x1234 = 0x1234%w16
+Example coding_machine_all_computes_u16_into_bits
+  : 0x1234%u16 \into Word.W16 = 0x1234%w16
   := Identity.reflexivity _.
 
-Example coding_machine_all_computes_u16_convert_from_bits
-  : U16.convert.from.bits 0x1234%w16 = 0x1234%u16
+Example coding_machine_all_computes_u16_from_bits
+  : 0x1234%w16 \into U16 = 0x1234%u16
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_u16_bits_retraction
-  : forall (w : Word.W16), U16.convert.into.bits (U16.convert.from.bits w) = w
+  : forall (w : Word.W16), (w \into U16) \into Word.W16 = w
   := U16.Law.conversion.bits.retraction.
 
 Example coding_machine_all_delivers_u16_bits_section
-  : forall (x : U16), U16.convert.from.bits (U16.convert.into.bits x) = x
+  : forall (x : U16), (x \into Word.W16) \into U16 = x
   := U16.Law.conversion.bits.section.
 
-Example coding_machine_all_delivers_coercion_u16_to_nat0_fast
+Example coding_machine_all_delivers_u16_into_nat0_fast
   : forall (x : U16),
-      Nat0.Fast.add x x
-        = Nat0.Fast.add (U16.convert.into.nat0.fast x) (U16.convert.into.nat0.fast x).
-Proof.
-  intro x.
-  quod idem est.
-Qed.
+      x \into \Nat0.Fast
+      = match x with U16.introduction a => Word.W16.convert.into.nat0.fast a end
+  := fun (x : U16) . Identity.reflexivity _.
 
 Example coding_machine_all_delivers_i16
   : I16
@@ -2020,11 +2014,11 @@ Example coding_machine_all_computes_i16_modulus
 Example coding_machine_all_delivers_i16_addition
   : forall (x : I16) (y : I16),
       (\pi_1 (I16.add.avec.overflow x y)) = 0%bit ->
-      I16.convert.into.bin.signed (x + y)%i16 = ((x : Bin.Signed) + (y : Bin.Signed))%b
+      (x + y)%i16 \into Bin.Signed = ((x \into Bin.Signed) + (y \into Bin.Signed))%b
   := I16.Law.conversion.addition.
 
 Example coding_machine_all_delivers_i16_section
-  : forall (x : I16), I16.convert.from.bin.signed (I16.convert.into.bin.signed x) = x
+  : forall (x : I16), I16.convert.from.bin.signed (x \into Bin.Signed) = x
   := I16.Law.conversion.section.
 
 Example coding_machine_all_delivers_i16_reinterpretation_section
@@ -2032,7 +2026,7 @@ Example coding_machine_all_delivers_i16_reinterpretation_section
   := I16.Law.reinterpretation.section.
 
 Example coding_machine_all_computes_i16_value
-  : I16.convert.into.bin.signed (-1000)%i16 = (-1111101000)%b
+  : (-1000)%i16 \into Bin.Signed = (-1111101000)%b
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i16_convert_from_bin_signed
@@ -2041,30 +2035,29 @@ Example coding_machine_all_computes_i16_convert_from_bin_signed
 
 Example coding_machine_all_delivers_i16_division_positive
   : forall (x : I16) (y : I16) (d : Nat.Fast),
-      I16.convert.into.bin.signed y = Bin.Signed.Positive d
-        -> Option.map I16.convert.into.bin.signed (x /. y)%i16 = Some ((x : Bin.Signed) /. d)%b
+      y \into Bin.Signed = d \into Bin.Signed
+        -> Option.map (\into Bin.Signed) (x /. y)%i16 = Some ((x \into Bin.Signed) /. d)%b
   := I16.Law.conversion.division.positive.
 
 Example coding_machine_all_delivers_i16_division_negative
   : forall (x : I16) (y : I16) (d : Nat.Fast),
-      I16.convert.into.bin.signed y = Bin.Signed.Negative d
-      -> ~ (I16.convert.into.bin.signed x = (-1000000000000000)%b /\ d = Nat.Fast.Unity)
-      -> Option.map I16.convert.into.bin.signed (x /. y)%i16
-        = Some (Bin.Signed.negate ((x : Bin.Signed) /. d)%b)
+      y \into Bin.Signed = Bin.Signed.Negative d
+      -> ~ (x \into Bin.Signed = (-1000000000000000)%b /\ d = Nat.Fast.Unity)
+      -> Option.map (\into Bin.Signed) (x /. y)%i16
+        = Some (Bin.Signed.negate ((x \into Bin.Signed) /. d)%b)
   := I16.Law.conversion.division.negative.
 
 Example coding_machine_all_delivers_i16_retraction_nonnegative
   : forall (n : Nat0.Fast),
       (n < 1000000000000000)%nat0_fast
-      -> I16.convert.into.bin.signed
-        (I16.convert.from.bin.signed (Bin.Signed.convert.from.nat0.fast n))
-        = Bin.Signed.convert.from.nat0.fast n
+      -> (I16.convert.from.bin.signed (n \into Bin.Signed)) \into Bin.Signed
+        = n \into Bin.Signed
   := I16.Law.conversion.retraction.nonnegative.
 
 Example coding_machine_all_delivers_i16_retraction_negative
   : forall (p : Nat.Fast),
-      (p <= 1000000000000000)%nat0_fast
-      -> I16.convert.into.bin.signed (I16.convert.from.bin.signed (Bin.Signed.Negative p))
+      ((p \into \Nat0.Fast) <= 1000000000000000)%nat0_fast
+      -> (I16.convert.from.bin.signed (Bin.Signed.Negative p)) \into Bin.Signed
         = Bin.Signed.Negative p
   := I16.Law.conversion.retraction.negative.
 
@@ -2086,14 +2079,14 @@ Example coding_machine_all_computes_i16_division_by_zero
 
 Example coding_machine_all_delivers_i16_modulo_positive
   : forall (x : I16) (y : I16) (d : Nat.Fast),
-      I16.convert.into.bin.signed y = Bin.Signed.Positive d
-        -> Option.map I16.convert.into.bin.signed (x %. y)%i16 = Some ((x : Bin.Signed) %. d)%b
+      y \into Bin.Signed = d \into Bin.Signed
+        -> Option.map (\into Bin.Signed) (x %. y)%i16 = Some ((x \into Bin.Signed) %. d)%b
   := I16.Law.conversion.modulo.positive.
 
 Example coding_machine_all_delivers_i16_modulo_negative
   : forall (x : I16) (y : I16) (d : Nat.Fast),
-      I16.convert.into.bin.signed y = Bin.Signed.Negative d
-        -> Option.map I16.convert.into.bin.signed (x %. y)%i16 = Some ((x : Bin.Signed) %. d)%b
+      y \into Bin.Signed = Bin.Signed.Negative d
+        -> Option.map (\into Bin.Signed) (x %. y)%i16 = Some ((x \into Bin.Signed) %. d)%b
   := I16.Law.conversion.modulo.negative.
 
 Example coding_machine_all_computes_i16_modulo
@@ -2123,8 +2116,8 @@ Example coding_machine_all_delivers_i16_distributivity
   := I16.Law.multiplication.distributivity.over.addition.
 
 Example coding_machine_all_reads_i16_literal_bounds
-  : I16.convert.into.bin.signed (-32768)%i16 = (-1000000000000000)%b
-    /\ I16.convert.into.bin.signed 32767%i16 = 111111111111111%b
+  : (-32768)%i16 \into Bin.Signed = (-1000000000000000)%b
+    /\ 32767%i16 \into Bin.Signed = 111111111111111%b
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_computes_i16_wrap
@@ -2177,21 +2170,21 @@ Example coding_machine_all_delivers_i16_bits_section
 
 Example coding_machine_all_delivers_i16_conversion_shifting_right_halving
   : forall (x : I16),
-      I16.convert.into.bin.signed x
-      = (10 * I16.convert.into.bin.signed (I16.shift.right x 1%nat0_fast)
-          + Bin.Signed.convert.from.nat0.fast
-              (I16.reinterpret.unsigned x %. 10%nat_fast)%nat0_fast)%b
+      x \into Bin.Signed
+      = (10 * ((I16.shift.right x 1%nat0_fast) \into Bin.Signed)
+          + ((I16.reinterpret.unsigned x %. 10%nat_fast)%nat0_fast \into Bin.Signed))%b
   := I16.Law.conversion.shifting.right.halving.
 
-Example coding_machine_all_delivers_coercion_i16_to_bin_signed
-  : forall (x : I16), Bin.Signed.negate x = Bin.Signed.negate (I16.convert.into.bin.signed x).
-Proof.
-  intro x.
-  quod idem est.
-Qed.
+Example coding_machine_all_delivers_i16_into_bin_signed
+  : forall (x : I16),
+      x \into Bin.Signed
+      = Bin.Signed.sub.nat0.fast
+          (I16.reinterpret.unsigned x)
+          ((I16.modulus \into \Nat0.Fast) * ((I16.bit.sign x) \into \Nat0.Fast))%nat0_fast
+  := fun (x : I16) . Identity.reflexivity _.
 
 Example coding_machine_all_computes_w16_reinterpretation
-  : I16.convert.from.bits (U16.convert.into.bits 65535) = (-1)%i16
+  : I16.convert.from.bits (65535%u16 \into Word.W16) = (-1)%i16
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_w32
@@ -2267,50 +2260,50 @@ Example coding_machine_all_computes_u32_modulus
 
 Example coding_machine_all_delivers_u32_carry
   : forall (carry : Bit) (x : U32) (y : U32),
-      (Bit.convert.into.nat0.fast carry + (x : Nat0.Fast) + (y : Nat0.Fast)
-        = (U32.modulus : Nat0.Fast)
-          * Bit.convert.into.nat0.fast (\pi_1 (U32.add.avec.carry carry x y))
-          + (\pi_2 (U32.add.avec.carry carry x y) : Nat0.Fast))%nat0_fast
+      ((carry \into \Nat0.Fast) + (x \into \Nat0.Fast) + (y \into \Nat0.Fast)
+        = (U32.modulus \into \Nat0.Fast)
+          * ((\pi_1 (U32.add.avec.carry carry x y)) \into \Nat0.Fast)
+          + ((\pi_2 (U32.add.avec.carry carry x y)) \into \Nat0.Fast))%nat0_fast
   := U32.Law.conversion.carry.
 
 Example coding_machine_all_delivers_u32_addition
   : forall (x : U32) (y : U32),
-      (U32.convert.into.nat0.fast (x + y)%u32
-        = ((x : Nat0.Fast) + (y : Nat0.Fast)) %.U32.modulus)%nat0_fast
+      ((x + y)%u32 \into \Nat0.Fast
+        = ((x \into \Nat0.Fast) + (y \into \Nat0.Fast)) %.U32.modulus)%nat0_fast
   := U32.Law.conversion.addition.
 
 Example coding_machine_all_delivers_u32_multiplication
   : forall (x : U32) (y : U32),
-      (U32.convert.into.nat0.fast (x * y)%u32
-        = ((x : Nat0.Fast) * (y : Nat0.Fast)) %.U32.modulus)%nat0_fast
+      ((x * y)%u32 \into \Nat0.Fast
+        = ((x \into \Nat0.Fast) * (y \into \Nat0.Fast)) %.U32.modulus)%nat0_fast
   := U32.Law.conversion.multiplication.
 
 Example coding_machine_all_delivers_u32_negation
   : forall (x : U32),
-      (((((- x)%u32 : U32) : Nat0.Fast) + (x : Nat0.Fast)) %. U32.modulus = 0)%nat0_fast
+      (((((- x)%u32 : U32) \into \Nat0.Fast) + (x \into \Nat0.Fast)) %. U32.modulus = 0)%nat0_fast
   := U32.Law.conversion.negation.
 
 Example coding_machine_all_delivers_u32_left_shift
   : forall (x : U32) (k : Nat0.Fast),
-      (U32.convert.into.nat0.fast (U32.shift.left x k)
-        = Nat0.Fast.shift.left x k %. U32.modulus)%nat0_fast
+      ((U32.shift.left x k) \into \Nat0.Fast
+        = Nat0.Fast.shift.left (x \into \Nat0.Fast) k %. U32.modulus)%nat0_fast
   := U32.Law.conversion.shifting.left.
 
 Example coding_machine_all_delivers_u32_right_shift
   : forall (x : U32) (k : Nat0.Fast),
-      U32.convert.into.nat0.fast (U32.shift.right x k) = Nat0.Fast.shift.right x k
+      (U32.shift.right x k) \into \Nat0.Fast = Nat0.Fast.shift.right (x \into \Nat0.Fast) k
   := U32.Law.conversion.shifting.right.
 
 Example coding_machine_all_delivers_u32_section
-  : forall (x : U32), U32.convert.from.nat0.fast (U32.convert.into.nat0.fast x) = x
+  : forall (x : U32), U32.convert.from.nat0.fast (x \into \Nat0.Fast) = x
   := U32.Law.conversion.section.
 
 Example coding_machine_all_computes_u32_value
-  : U32.convert.into.nat0.fast 3000000000%u32 = 10110010110100000101111000000000%nat0_fast
+  : 3000000000%u32 \into \Nat0.Fast = 10110010110100000101111000000000%nat0_fast
   := Identity.reflexivity _.
 
-Example coding_machine_all_computes_u32_convert_into_bin_signed
-  : U32.convert.into.bin.signed 3000000000%u32 = 10110010110100000101111000000000%b
+Example coding_machine_all_computes_u32_into_bin_signed
+  : 3000000000%u32 \into Bin.Signed = 10110010110100000101111000000000%b
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_u32_distributivity
@@ -2340,14 +2333,14 @@ Example coding_machine_all_computes_u32_comparison
 
 Example coding_machine_all_delivers_u32_division
   : forall (x : U32) (y : U32) (d : Nat.Fast),
-      U32.convert.into.nat0.fast y = Nat0.Fast.Positive d
-      -> Option.map U32.convert.into.nat0.fast (x /. y)%u32 = Some ((x : Nat0.Fast) /. d)%nat0_fast
+      y \into \Nat0.Fast = d \into \Nat0.Fast
+      -> Option.map (\into \Nat0.Fast) (x /. y)%u32 = Some ((x \into \Nat0.Fast) /. d)%nat0_fast
   := U32.Law.conversion.division.
 
 Example coding_machine_all_delivers_u32_modulo
   : forall (x : U32) (y : U32) (d : Nat.Fast),
-      U32.convert.into.nat0.fast y = Nat0.Fast.Positive d
-      -> Option.map U32.convert.into.nat0.fast (x %. y)%u32 = Some ((x : Nat0.Fast) %. d)%nat0_fast
+      y \into \Nat0.Fast = d \into \Nat0.Fast
+      -> Option.map (\into \Nat0.Fast) (x %. y)%u32 = Some ((x \into \Nat0.Fast) %. d)%nat0_fast
   := U32.Law.conversion.modulo.
 
 Example coding_machine_all_delivers_u32_division_dividend_reconstruction
@@ -2356,7 +2349,7 @@ Example coding_machine_all_delivers_u32_division_dividend_reconstruction
   := U32.Law.division.dividend.reconstruction.
 
 Example coding_machine_all_delivers_u32_bin_signed_section
-  : forall (x : U32), U32.convert.from.bin.signed (U32.convert.into.bin.signed x) = x
+  : forall (x : U32), U32.convert.from.bin.signed (x \into Bin.Signed) = x
   := U32.Law.conversion.bin.signed.section.
 
 Example coding_machine_all_computes_u32_division
@@ -2394,30 +2387,27 @@ Fail Example coding_machine_all_refuses_u32_literal_long
   : U32
   := 99999999999999999999%u32.
 
-Example coding_machine_all_computes_u32_convert_into_bits
-  : U32.convert.into.bits 0x12345678 = 0x12345678%w32
+Example coding_machine_all_computes_u32_into_bits
+  : 0x12345678%u32 \into Word.W32 = 0x12345678%w32
   := Identity.reflexivity _.
 
-Example coding_machine_all_computes_u32_convert_from_bits
-  : U32.convert.from.bits 0x12345678%w32 = 0x12345678%u32
+Example coding_machine_all_computes_u32_from_bits
+  : 0x12345678%w32 \into U32 = 0x12345678%u32
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_u32_bits_retraction
-  : forall (w : Word.W32), U32.convert.into.bits (U32.convert.from.bits w) = w
+  : forall (w : Word.W32), (w \into U32) \into Word.W32 = w
   := U32.Law.conversion.bits.retraction.
 
 Example coding_machine_all_delivers_u32_bits_section
-  : forall (x : U32), U32.convert.from.bits (U32.convert.into.bits x) = x
+  : forall (x : U32), (x \into Word.W32) \into U32 = x
   := U32.Law.conversion.bits.section.
 
-Example coding_machine_all_delivers_coercion_u32_to_nat0_fast
+Example coding_machine_all_delivers_u32_into_nat0_fast
   : forall (x : U32),
-      Nat0.Fast.add x x
-        = Nat0.Fast.add (U32.convert.into.nat0.fast x) (U32.convert.into.nat0.fast x).
-Proof.
-  intro x.
-  quod idem est.
-Qed.
+      x \into \Nat0.Fast
+      = match x with U32.introduction a => Word.W32.convert.into.nat0.fast a end
+  := fun (x : U32) . Identity.reflexivity _.
 
 Example coding_machine_all_delivers_i32
   : I32
@@ -2430,11 +2420,11 @@ Example coding_machine_all_computes_i32_modulus
 Example coding_machine_all_delivers_i32_addition
   : forall (x : I32) (y : I32),
       (\pi_1 (I32.add.avec.overflow x y)) = 0%bit ->
-      I32.convert.into.bin.signed (x + y)%i32 = ((x : Bin.Signed) + (y : Bin.Signed))%b
+      (x + y)%i32 \into Bin.Signed = ((x \into Bin.Signed) + (y \into Bin.Signed))%b
   := I32.Law.conversion.addition.
 
 Example coding_machine_all_delivers_i32_section
-  : forall (x : I32), I32.convert.from.bin.signed (I32.convert.into.bin.signed x) = x
+  : forall (x : I32), I32.convert.from.bin.signed (x \into Bin.Signed) = x
   := I32.Law.conversion.section.
 
 Example coding_machine_all_delivers_i32_reinterpretation_section
@@ -2442,7 +2432,7 @@ Example coding_machine_all_delivers_i32_reinterpretation_section
   := I32.Law.reinterpretation.section.
 
 Example coding_machine_all_computes_i32_value
-  : I32.convert.into.bin.signed (-1000000)%i32 = (-11110100001001000000)%b
+  : (-1000000)%i32 \into Bin.Signed = (-11110100001001000000)%b
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i32_convert_from_bin_signed
@@ -2451,32 +2441,31 @@ Example coding_machine_all_computes_i32_convert_from_bin_signed
 
 Example coding_machine_all_delivers_i32_division_positive
   : forall (x : I32) (y : I32) (d : Nat.Fast),
-      I32.convert.into.bin.signed y = Bin.Signed.Positive d
-        -> Option.map I32.convert.into.bin.signed (x /. y)%i32 = Some ((x : Bin.Signed) /. d)%b
+      y \into Bin.Signed = d \into Bin.Signed
+        -> Option.map (\into Bin.Signed) (x /. y)%i32 = Some ((x \into Bin.Signed) /. d)%b
   := I32.Law.conversion.division.positive.
 
 Example coding_machine_all_delivers_i32_division_negative
   : forall (x : I32) (y : I32) (d : Nat.Fast),
-      I32.convert.into.bin.signed y = Bin.Signed.Negative d
+      y \into Bin.Signed = Bin.Signed.Negative d
       ->
-        ~ (I32.convert.into.bin.signed x = (-10000000000000000000000000000000)%b
+        ~ (x \into Bin.Signed = (-10000000000000000000000000000000)%b
           /\ d = Nat.Fast.Unity)
-      -> Option.map I32.convert.into.bin.signed (x /. y)%i32
-        = Some (Bin.Signed.negate ((x : Bin.Signed) /. d)%b)
+      -> Option.map (\into Bin.Signed) (x /. y)%i32
+        = Some (Bin.Signed.negate ((x \into Bin.Signed) /. d)%b)
   := I32.Law.conversion.division.negative.
 
 Example coding_machine_all_delivers_i32_retraction_nonnegative
   : forall (n : Nat0.Fast),
       (n < 10000000000000000000000000000000)%nat0_fast
-      -> I32.convert.into.bin.signed
-        (I32.convert.from.bin.signed (Bin.Signed.convert.from.nat0.fast n))
-        = Bin.Signed.convert.from.nat0.fast n
+      -> (I32.convert.from.bin.signed (n \into Bin.Signed)) \into Bin.Signed
+        = n \into Bin.Signed
   := I32.Law.conversion.retraction.nonnegative.
 
 Example coding_machine_all_delivers_i32_retraction_negative
   : forall (p : Nat.Fast),
-      (p <= 10000000000000000000000000000000)%nat0_fast
-      -> I32.convert.into.bin.signed (I32.convert.from.bin.signed (Bin.Signed.Negative p))
+      ((p \into \Nat0.Fast) <= 10000000000000000000000000000000)%nat0_fast
+      -> (I32.convert.from.bin.signed (Bin.Signed.Negative p)) \into Bin.Signed
         = Bin.Signed.Negative p
   := I32.Law.conversion.retraction.negative.
 
@@ -2498,14 +2487,14 @@ Example coding_machine_all_computes_i32_division_by_zero
 
 Example coding_machine_all_delivers_i32_modulo_positive
   : forall (x : I32) (y : I32) (d : Nat.Fast),
-      I32.convert.into.bin.signed y = Bin.Signed.Positive d
-        -> Option.map I32.convert.into.bin.signed (x %. y)%i32 = Some ((x : Bin.Signed) %. d)%b
+      y \into Bin.Signed = d \into Bin.Signed
+        -> Option.map (\into Bin.Signed) (x %. y)%i32 = Some ((x \into Bin.Signed) %. d)%b
   := I32.Law.conversion.modulo.positive.
 
 Example coding_machine_all_delivers_i32_modulo_negative
   : forall (x : I32) (y : I32) (d : Nat.Fast),
-      I32.convert.into.bin.signed y = Bin.Signed.Negative d
-        -> Option.map I32.convert.into.bin.signed (x %. y)%i32 = Some ((x : Bin.Signed) %. d)%b
+      y \into Bin.Signed = Bin.Signed.Negative d
+        -> Option.map (\into Bin.Signed) (x %. y)%i32 = Some ((x \into Bin.Signed) %. d)%b
   := I32.Law.conversion.modulo.negative.
 
 Example coding_machine_all_computes_i32_modulo
@@ -2535,8 +2524,8 @@ Example coding_machine_all_delivers_i32_distributivity
   := I32.Law.multiplication.distributivity.over.addition.
 
 Example coding_machine_all_reads_i32_literal_bounds
-  : I32.convert.into.bin.signed (-2147483648)%i32 = (-10000000000000000000000000000000)%b
-    /\ I32.convert.into.bin.signed 2147483647%i32 = 1111111111111111111111111111111%b
+  : (-2147483648)%i32 \into Bin.Signed = (-10000000000000000000000000000000)%b
+    /\ 2147483647%i32 \into Bin.Signed = 1111111111111111111111111111111%b
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_computes_i32_wrap
@@ -2589,21 +2578,21 @@ Example coding_machine_all_delivers_i32_bits_section
 
 Example coding_machine_all_delivers_i32_conversion_shifting_right_halving
   : forall (x : I32),
-      I32.convert.into.bin.signed x
-      = (10 * I32.convert.into.bin.signed (I32.shift.right x 1%nat0_fast)
-          + Bin.Signed.convert.from.nat0.fast
-              (I32.reinterpret.unsigned x %. 10%nat_fast)%nat0_fast)%b
+      x \into Bin.Signed
+      = (10 * ((I32.shift.right x 1%nat0_fast) \into Bin.Signed)
+          + ((I32.reinterpret.unsigned x %. 10%nat_fast)%nat0_fast \into Bin.Signed))%b
   := I32.Law.conversion.shifting.right.halving.
 
-Example coding_machine_all_delivers_coercion_i32_to_bin_signed
-  : forall (x : I32), Bin.Signed.negate x = Bin.Signed.negate (I32.convert.into.bin.signed x).
-Proof.
-  intro x.
-  quod idem est.
-Qed.
+Example coding_machine_all_delivers_i32_into_bin_signed
+  : forall (x : I32),
+      x \into Bin.Signed
+      = Bin.Signed.sub.nat0.fast
+          (I32.reinterpret.unsigned x)
+          ((I32.modulus \into \Nat0.Fast) * ((I32.bit.sign x) \into \Nat0.Fast))%nat0_fast
+  := fun (x : I32) . Identity.reflexivity _.
 
 Example coding_machine_all_computes_w32_reinterpretation
-  : I32.convert.from.bits (U32.convert.into.bits 4294967295) = (-1)%i32
+  : I32.convert.from.bits (4294967295%u32 \into Word.W32) = (-1)%i32
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_w64
@@ -2672,51 +2661,51 @@ Example coding_machine_all_computes_u64_modulus
 
 Example coding_machine_all_delivers_u64_carry
   : forall (carry : Bit) (x : U64) (y : U64),
-      (Bit.convert.into.nat0.fast carry + (x : Nat0.Fast) + (y : Nat0.Fast)
-        = (U64.modulus : Nat0.Fast)
-          * Bit.convert.into.nat0.fast (\pi_1 (U64.add.avec.carry carry x y))
-          + (\pi_2 (U64.add.avec.carry carry x y) : Nat0.Fast))%nat0_fast
+      ((carry \into \Nat0.Fast) + (x \into \Nat0.Fast) + (y \into \Nat0.Fast)
+        = (U64.modulus \into \Nat0.Fast)
+          * ((\pi_1 (U64.add.avec.carry carry x y)) \into \Nat0.Fast)
+          + ((\pi_2 (U64.add.avec.carry carry x y)) \into \Nat0.Fast))%nat0_fast
   := U64.Law.conversion.carry.
 
 Example coding_machine_all_delivers_u64_addition
   : forall (x : U64) (y : U64),
-      (U64.convert.into.nat0.fast (x + y)%u64
-        = ((x : Nat0.Fast) + (y : Nat0.Fast)) %.U64.modulus)%nat0_fast
+      ((x + y)%u64 \into \Nat0.Fast
+        = ((x \into \Nat0.Fast) + (y \into \Nat0.Fast)) %.U64.modulus)%nat0_fast
   := U64.Law.conversion.addition.
 
 Example coding_machine_all_delivers_u64_multiplication
   : forall (x : U64) (y : U64),
-      (U64.convert.into.nat0.fast (x * y)%u64
-        = ((x : Nat0.Fast) * (y : Nat0.Fast)) %.U64.modulus)%nat0_fast
+      ((x * y)%u64 \into \Nat0.Fast
+        = ((x \into \Nat0.Fast) * (y \into \Nat0.Fast)) %.U64.modulus)%nat0_fast
   := U64.Law.conversion.multiplication.
 
 Example coding_machine_all_delivers_u64_negation
   : forall (x : U64),
-      (((((- x)%u64 : U64) : Nat0.Fast) + (x : Nat0.Fast)) %. U64.modulus = 0)%nat0_fast
+      (((((- x)%u64 : U64) \into \Nat0.Fast) + (x \into \Nat0.Fast)) %. U64.modulus = 0)%nat0_fast
   := U64.Law.conversion.negation.
 
 Example coding_machine_all_delivers_u64_left_shift
   : forall (x : U64) (k : Nat0.Fast),
-      (U64.convert.into.nat0.fast (U64.shift.left x k)
-        = Nat0.Fast.shift.left x k %. U64.modulus)%nat0_fast
+      ((U64.shift.left x k) \into \Nat0.Fast
+        = Nat0.Fast.shift.left (x \into \Nat0.Fast) k %. U64.modulus)%nat0_fast
   := U64.Law.conversion.shifting.left.
 
 Example coding_machine_all_delivers_u64_right_shift
   : forall (x : U64) (k : Nat0.Fast),
-      U64.convert.into.nat0.fast (U64.shift.right x k) = Nat0.Fast.shift.right x k
+      (U64.shift.right x k) \into \Nat0.Fast = Nat0.Fast.shift.right (x \into \Nat0.Fast) k
   := U64.Law.conversion.shifting.right.
 
 Example coding_machine_all_delivers_u64_section
-  : forall (x : U64), U64.convert.from.nat0.fast (U64.convert.into.nat0.fast x) = x
+  : forall (x : U64), U64.convert.from.nat0.fast (x \into \Nat0.Fast) = x
   := U64.Law.conversion.section.
 
 Example coding_machine_all_computes_u64_value
-  : U64.convert.into.nat0.fast 10000000000000000000%u64
+  : 10000000000000000000%u64 \into \Nat0.Fast
     = 1000101011000111001000110000010010001001111010000000000000000000%nat0_fast
   := Identity.reflexivity _.
 
-Example coding_machine_all_computes_u64_convert_into_bin_signed
-  : U64.convert.into.bin.signed 10000000000000000000%u64
+Example coding_machine_all_computes_u64_into_bin_signed
+  : 10000000000000000000%u64 \into Bin.Signed
     = 1000101011000111001000110000010010001001111010000000000000000000%b
   := Identity.reflexivity _.
 
@@ -2749,14 +2738,14 @@ Example coding_machine_all_computes_u64_comparison
 
 Example coding_machine_all_delivers_u64_division
   : forall (x : U64) (y : U64) (d : Nat.Fast),
-      U64.convert.into.nat0.fast y = Nat0.Fast.Positive d
-      -> Option.map U64.convert.into.nat0.fast (x /. y)%u64 = Some ((x : Nat0.Fast) /. d)%nat0_fast
+      y \into \Nat0.Fast = d \into \Nat0.Fast
+      -> Option.map (\into \Nat0.Fast) (x /. y)%u64 = Some ((x \into \Nat0.Fast) /. d)%nat0_fast
   := U64.Law.conversion.division.
 
 Example coding_machine_all_delivers_u64_modulo
   : forall (x : U64) (y : U64) (d : Nat.Fast),
-      U64.convert.into.nat0.fast y = Nat0.Fast.Positive d
-      -> Option.map U64.convert.into.nat0.fast (x %. y)%u64 = Some ((x : Nat0.Fast) %. d)%nat0_fast
+      y \into \Nat0.Fast = d \into \Nat0.Fast
+      -> Option.map (\into \Nat0.Fast) (x %. y)%u64 = Some ((x \into \Nat0.Fast) %. d)%nat0_fast
   := U64.Law.conversion.modulo.
 
 Example coding_machine_all_delivers_u64_division_dividend_reconstruction
@@ -2765,7 +2754,7 @@ Example coding_machine_all_delivers_u64_division_dividend_reconstruction
   := U64.Law.division.dividend.reconstruction.
 
 Example coding_machine_all_delivers_u64_bin_signed_section
-  : forall (x : U64), U64.convert.from.bin.signed (U64.convert.into.bin.signed x) = x
+  : forall (x : U64), U64.convert.from.bin.signed (x \into Bin.Signed) = x
   := U64.Law.conversion.bin.signed.section.
 
 Example coding_machine_all_computes_u64_division
@@ -2804,30 +2793,27 @@ Fail Example coding_machine_all_refuses_u64_literal_long
   : U64
   := 999999999999999999999999%u64.
 
-Example coding_machine_all_computes_u64_convert_into_bits
-  : U64.convert.into.bits 0x0123456789ABCDEF = 0x0123456789ABCDEF%w64
+Example coding_machine_all_computes_u64_into_bits
+  : 0x0123456789ABCDEF%u64 \into Word.W64 = 0x0123456789ABCDEF%w64
   := Identity.reflexivity _.
 
-Example coding_machine_all_computes_u64_convert_from_bits
-  : U64.convert.from.bits 0x0123456789ABCDEF%w64 = 0x0123456789ABCDEF%u64
+Example coding_machine_all_computes_u64_from_bits
+  : 0x0123456789ABCDEF%w64 \into U64 = 0x0123456789ABCDEF%u64
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_u64_bits_retraction
-  : forall (w : Word.W64), U64.convert.into.bits (U64.convert.from.bits w) = w
+  : forall (w : Word.W64), (w \into U64) \into Word.W64 = w
   := U64.Law.conversion.bits.retraction.
 
 Example coding_machine_all_delivers_u64_bits_section
-  : forall (x : U64), U64.convert.from.bits (U64.convert.into.bits x) = x
+  : forall (x : U64), (x \into Word.W64) \into U64 = x
   := U64.Law.conversion.bits.section.
 
-Example coding_machine_all_delivers_coercion_u64_to_nat0_fast
+Example coding_machine_all_delivers_u64_into_nat0_fast
   : forall (x : U64),
-      Nat0.Fast.add x x
-        = Nat0.Fast.add (U64.convert.into.nat0.fast x) (U64.convert.into.nat0.fast x).
-Proof.
-  intro x.
-  quod idem est.
-Qed.
+      x \into \Nat0.Fast
+      = match x with U64.introduction a => Word.W64.convert.into.nat0.fast a end
+  := fun (x : U64) . Identity.reflexivity _.
 
 Example coding_machine_all_delivers_i64
   : I64
@@ -2840,11 +2826,11 @@ Example coding_machine_all_computes_i64_modulus
 Example coding_machine_all_delivers_i64_addition
   : forall (x : I64) (y : I64),
       (\pi_1 (I64.add.avec.overflow x y)) = 0%bit ->
-      I64.convert.into.bin.signed (x + y)%i64 = ((x : Bin.Signed) + (y : Bin.Signed))%b
+      (x + y)%i64 \into Bin.Signed = ((x \into Bin.Signed) + (y \into Bin.Signed))%b
   := I64.Law.conversion.addition.
 
 Example coding_machine_all_delivers_i64_section
-  : forall (x : I64), I64.convert.from.bin.signed (I64.convert.into.bin.signed x) = x
+  : forall (x : I64), I64.convert.from.bin.signed (x \into Bin.Signed) = x
   := I64.Law.conversion.section.
 
 Example coding_machine_all_delivers_i64_reinterpretation_section
@@ -2852,7 +2838,7 @@ Example coding_machine_all_delivers_i64_reinterpretation_section
   := I64.Law.reinterpretation.section.
 
 Example coding_machine_all_computes_i64_value
-  : I64.convert.into.bin.signed (-1000000000000)%i64 = (-1110100011010100101001010001000000000000)%b
+  : (-1000000000000)%i64 \into Bin.Signed = (-1110100011010100101001010001000000000000)%b
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i64_convert_from_bin_signed
@@ -2862,33 +2848,32 @@ Example coding_machine_all_computes_i64_convert_from_bin_signed
 
 Example coding_machine_all_delivers_i64_division_positive
   : forall (x : I64) (y : I64) (d : Nat.Fast),
-      I64.convert.into.bin.signed y = Bin.Signed.Positive d
-        -> Option.map I64.convert.into.bin.signed (x /. y)%i64 = Some ((x : Bin.Signed) /. d)%b
+      y \into Bin.Signed = d \into Bin.Signed
+        -> Option.map (\into Bin.Signed) (x /. y)%i64 = Some ((x \into Bin.Signed) /. d)%b
   := I64.Law.conversion.division.positive.
 
 Example coding_machine_all_delivers_i64_division_negative
   : forall (x : I64) (y : I64) (d : Nat.Fast),
-      I64.convert.into.bin.signed y = Bin.Signed.Negative d
+      y \into Bin.Signed = Bin.Signed.Negative d
       ->
-        ~ (I64.convert.into.bin.signed x
+        ~ (x \into Bin.Signed
           = (-1000000000000000000000000000000000000000000000000000000000000000)%b
             /\ d = Nat.Fast.Unity)
-      -> Option.map I64.convert.into.bin.signed (x /. y)%i64
-        = Some (Bin.Signed.negate ((x : Bin.Signed) /. d)%b)
+      -> Option.map (\into Bin.Signed) (x /. y)%i64
+        = Some (Bin.Signed.negate ((x \into Bin.Signed) /. d)%b)
   := I64.Law.conversion.division.negative.
 
 Example coding_machine_all_delivers_i64_retraction_nonnegative
   : forall (n : Nat0.Fast),
       (n < 1000000000000000000000000000000000000000000000000000000000000000)%nat0_fast
-      -> I64.convert.into.bin.signed
-        (I64.convert.from.bin.signed (Bin.Signed.convert.from.nat0.fast n))
-        = Bin.Signed.convert.from.nat0.fast n
+      -> (I64.convert.from.bin.signed (n \into Bin.Signed)) \into Bin.Signed
+        = n \into Bin.Signed
   := I64.Law.conversion.retraction.nonnegative.
 
 Example coding_machine_all_delivers_i64_retraction_negative
   : forall (p : Nat.Fast),
-      (p <= 1000000000000000000000000000000000000000000000000000000000000000)%nat0_fast
-      -> I64.convert.into.bin.signed (I64.convert.from.bin.signed (Bin.Signed.Negative p))
+      ((p \into \Nat0.Fast) <= 1000000000000000000000000000000000000000000000000000000000000000)%nat0_fast
+      -> (I64.convert.from.bin.signed (Bin.Signed.Negative p)) \into Bin.Signed
         = Bin.Signed.Negative p
   := I64.Law.conversion.retraction.negative.
 
@@ -2910,14 +2895,14 @@ Example coding_machine_all_computes_i64_division_by_zero
 
 Example coding_machine_all_delivers_i64_modulo_positive
   : forall (x : I64) (y : I64) (d : Nat.Fast),
-      I64.convert.into.bin.signed y = Bin.Signed.Positive d
-        -> Option.map I64.convert.into.bin.signed (x %. y)%i64 = Some ((x : Bin.Signed) %. d)%b
+      y \into Bin.Signed = d \into Bin.Signed
+        -> Option.map (\into Bin.Signed) (x %. y)%i64 = Some ((x \into Bin.Signed) %. d)%b
   := I64.Law.conversion.modulo.positive.
 
 Example coding_machine_all_delivers_i64_modulo_negative
   : forall (x : I64) (y : I64) (d : Nat.Fast),
-      I64.convert.into.bin.signed y = Bin.Signed.Negative d
-        -> Option.map I64.convert.into.bin.signed (x %. y)%i64 = Some ((x : Bin.Signed) %. d)%b
+      y \into Bin.Signed = Bin.Signed.Negative d
+        -> Option.map (\into Bin.Signed) (x %. y)%i64 = Some ((x \into Bin.Signed) %. d)%b
   := I64.Law.conversion.modulo.negative.
 
 Example coding_machine_all_computes_i64_modulo
@@ -2947,9 +2932,9 @@ Example coding_machine_all_delivers_i64_distributivity
   := I64.Law.multiplication.distributivity.over.addition.
 
 Example coding_machine_all_reads_i64_literal_bounds
-  : I64.convert.into.bin.signed (-9223372036854775808)%i64
+  : (-9223372036854775808)%i64 \into Bin.Signed
       = (-1000000000000000000000000000000000000000000000000000000000000000)%b
-    /\ I64.convert.into.bin.signed 9223372036854775807%i64
+    /\ 9223372036854775807%i64 \into Bin.Signed
         = 111111111111111111111111111111111111111111111111111111111111111%b
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
@@ -3003,21 +2988,21 @@ Example coding_machine_all_delivers_i64_bits_section
 
 Example coding_machine_all_delivers_i64_conversion_shifting_right_halving
   : forall (x : I64),
-      I64.convert.into.bin.signed x
-      = (10 * I64.convert.into.bin.signed (I64.shift.right x 1%nat0_fast)
-          + Bin.Signed.convert.from.nat0.fast
-              (I64.reinterpret.unsigned x %. 10%nat_fast)%nat0_fast)%b
+      x \into Bin.Signed
+      = (10 * ((I64.shift.right x 1%nat0_fast) \into Bin.Signed)
+          + ((I64.reinterpret.unsigned x %. 10%nat_fast)%nat0_fast \into Bin.Signed))%b
   := I64.Law.conversion.shifting.right.halving.
 
-Example coding_machine_all_delivers_coercion_i64_to_bin_signed
-  : forall (x : I64), Bin.Signed.negate x = Bin.Signed.negate (I64.convert.into.bin.signed x).
-Proof.
-  intro x.
-  quod idem est.
-Qed.
+Example coding_machine_all_delivers_i64_into_bin_signed
+  : forall (x : I64),
+      x \into Bin.Signed
+      = Bin.Signed.sub.nat0.fast
+          (I64.reinterpret.unsigned x)
+          ((I64.modulus \into \Nat0.Fast) * ((I64.bit.sign x) \into \Nat0.Fast))%nat0_fast
+  := fun (x : I64) . Identity.reflexivity _.
 
 Example coding_machine_all_computes_w64_reinterpretation
-  : I64.convert.from.bits (U64.convert.into.bits 18446744073709551615) = (-1)%i64
+  : I64.convert.from.bits (18446744073709551615%u64 \into Word.W64) = (-1)%i64
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_w128
@@ -3269,65 +3254,65 @@ Example coding_machine_all_delivers_f32
   := F32.zero.positive.
 
 Example coding_machine_all_computes_f32_classify_negative_zero
-  : F32.classify (F32.convert.from.bits 0x80000000%u32) = IEEE754.Classification.NegativeZero
+  : F32.classify (0x80000000%u32 \into F32) = IEEE754.Classification.NegativeZero
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f32_classify_positive_subnormal
-  : F32.classify (F32.convert.from.bits 0x00000001%u32) = IEEE754.Classification.PositiveSubnormal
+  : F32.classify (0x00000001%u32 \into F32) = IEEE754.Classification.PositiveSubnormal
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f32_classify_positive_normal
-  : F32.classify (F32.convert.from.bits 0x3F800000%u32) = IEEE754.Classification.PositiveNormal
+  : F32.classify (0x3F800000%u32 \into F32) = IEEE754.Classification.PositiveNormal
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f32_classify_positive_infinity
-  : F32.classify (F32.convert.from.bits 0x7F800000%u32) = IEEE754.Classification.PositiveInfinity
+  : F32.classify (0x7F800000%u32 \into F32) = IEEE754.Classification.PositiveInfinity
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f32_classify_quiet_nan
-  : F32.classify (F32.convert.from.bits 0x7FC00000%u32) = IEEE754.Classification.QuietNaN
+  : F32.classify (0x7FC00000%u32 \into F32) = IEEE754.Classification.QuietNaN
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f32_classify_signaling_nan
-  : F32.classify (F32.convert.from.bits 0x7F800001%u32) = IEEE754.Classification.SignalingNaN
+  : F32.classify (0x7F800001%u32 \into F32) = IEEE754.Classification.SignalingNaN
   := Identity.reflexivity _.
 
-Example coding_machine_all_computes_f32_convert_into_representation
-  : F32.convert.into.representation (F32.convert.from.bits 0x3F800000%u32)
+Example coding_machine_all_computes_f32_into_representation
+  : (0x3F800000%u32 \into F32) \into F32.Representation
       = F32.Representation.Finite 0 100000000000000000000000%nat0_fast (-10111)%b \verum
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f32_nan_quiet
-  : F32.convert.into.bits F32.nan.quiet = 0x7FC00000%u32
+  : F32.nan.quiet \into U32 = 0x7FC00000%u32
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f32_test_sign_minus
   : F32.test.sign.minus F32.infinity.negative = true
-    /\ F32.test.sign.minus (F32.convert.from.bits 0xFFC00000%u32) = true
-    /\ F32.test.sign.minus (F32.convert.from.bits 0x7FC00000%u32) = false
+    /\ F32.test.sign.minus (0xFFC00000%u32 \into F32) = true
+    /\ F32.test.sign.minus (0x7FC00000%u32 \into F32) = false
   := (Identity.reflexivity _) \conj
       ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example coding_machine_all_computes_f32_test_nan_signaling
-  : F32.test.nan.signaling (F32.convert.from.bits 0x7F800001%u32) = true
+  : F32.test.nan.signaling (0x7F800001%u32 \into F32) = true
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_f32_conversion_representation_retraction
   : forall (r : F32.Representation),
-      F32.convert.into.representation (F32.convert.from.representation r) = r
+      (r \into F32) \into F32.Representation = r
   := F32.Law.conversion.representation.retraction.
 
 Example coding_machine_all_delivers_f32_conversion_representation_section
-  : forall (x : F32), F32.convert.from.representation (F32.convert.into.representation x) = x
+  : forall (x : F32), (x \into F32.Representation) \into F32 = x
   := F32.Law.conversion.representation.section.
 
 Example coding_machine_all_delivers_f32_narrowing_rational_failure
-  : forall (x : F32), F32.convert.into.rational x = None <-> F32.test.finite x = false
+  : forall (x : F32), x \into Option \Rational = None <-> F32.test.finite x = false
   := F32.Law.narrowing.rational.failure.
 
 Example coding_machine_all_delivers_f32_conversion_representation_injectivity
   : forall (x : F32) (y : F32),
-      F32.convert.into.representation x = F32.convert.into.representation y -> x = y
+      x \into F32.Representation = y \into F32.Representation -> x = y
   := F32.Law.conversion.representation.injectivity.
 
 Example coding_machine_all_delivers_f32_negation_involution
@@ -3339,14 +3324,12 @@ Example coding_machine_all_delivers_f32_negation_sign
   := F32.Law.negation.sign.
 
 Example coding_machine_all_computes_f32_round_ties_even_tie
-  : F32.convert.into.representation
-      (F32.round.ties.even 0 16777217%nat0_fast_decimal 1%nat_fast 0%b)
+  : (F32.round.ties.even 0 16777217%nat0_fast_decimal 1%nat_fast 0%b) \into F32.Representation
       = F32.Representation.Finite 0 8388608%nat0_fast_decimal 1%b \verum
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f32_round_ties_away_tie
-  : F32.convert.into.representation
-      (F32.round.ties.away 0 16777217%nat0_fast_decimal 1%nat_fast 0%b)
+  : (F32.round.ties.away 0 16777217%nat0_fast_decimal 1%nat_fast 0%b) \into F32.Representation
       = F32.Representation.Finite 0 8388609%nat0_fast_decimal 1%b \verum
   := Identity.reflexivity _.
 
@@ -3360,10 +3343,9 @@ Example coding_machine_all_computes_f32_round_ties_even_underflow
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_computes_f32_round_ties_away_underflow
-  : F32.convert.into.representation
-      (F32.round.ties.away
-        0 1%nat0_fast (2%nat_fast_decimal ^ 150%nat_fast_decimal)%nat_fast 0%b)
-      = F32.Representation.Finite 0 1%nat0_fast (- (149%nat0_fast_decimal : Bin.Signed))%b \verum
+  : (F32.round.ties.away
+      0 1%nat0_fast (2%nat_fast_decimal ^ 150%nat_fast_decimal)%nat_fast 0%b) \into F32.Representation
+      = F32.Representation.Finite 0 1%nat0_fast (- (149%nat0_fast_decimal \into Bin.Signed))%b \verum
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f32_round_overflow
@@ -3384,16 +3366,14 @@ Example coding_machine_all_computes_f32_round_overflow
         ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
 Example coding_machine_all_computes_f32_round_ties_even_representable
-  : F32.convert.into.representation
-      (F32.round.ties.even 0 3%nat0_fast_decimal 1%nat_fast 0%b)
+  : (F32.round.ties.even 0 3%nat0_fast_decimal 1%nat_fast 0%b) \into F32.Representation
       = F32.Representation.Finite
-          0 12582912%nat0_fast_decimal (- (22%nat0_fast_decimal : Bin.Signed))%b \verum
+          0 12582912%nat0_fast_decimal (- (22%nat0_fast_decimal \into Bin.Signed))%b \verum
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f32_add
-  : F32.convert.into.bits
-      (F32.add IEEE754.Rounding.TiesToEven
-        (F32.convert.from.bits 0x3DCCCCCD%u32) (F32.convert.from.bits 0x3E4CCCCD%u32))
+  : (F32.add IEEE754.Rounding.TiesToEven
+        (0x3DCCCCCD%u32 \into F32) (0x3E4CCCCD%u32 \into F32)) \into U32
       = 0x3E99999A%u32
   := Identity.reflexivity _.
 
@@ -3402,78 +3382,74 @@ Example coding_machine_all_delivers_f64
   := F64.zero.positive.
 
 Example coding_machine_all_computes_f64_classify_negative_zero
-  : F64.classify (F64.convert.from.bits 0x8000000000000000%u64)
+  : F64.classify (0x8000000000000000%u64 \into F64)
       = IEEE754.Classification.NegativeZero
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f64_classify_positive_subnormal
-  : F64.classify (F64.convert.from.bits 0x0000000000000001%u64)
+  : F64.classify (0x0000000000000001%u64 \into F64)
       = IEEE754.Classification.PositiveSubnormal
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f64_classify_positive_normal
-  : F64.classify (F64.convert.from.bits 0x3FF0000000000000%u64)
+  : F64.classify (0x3FF0000000000000%u64 \into F64)
       = IEEE754.Classification.PositiveNormal
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f64_classify_positive_infinity
-  : F64.classify (F64.convert.from.bits 0x7FF0000000000000%u64)
+  : F64.classify (0x7FF0000000000000%u64 \into F64)
       = IEEE754.Classification.PositiveInfinity
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f64_classify_quiet_nan
-  : F64.classify (F64.convert.from.bits 0x7FF8000000000000%u64) = IEEE754.Classification.QuietNaN
+  : F64.classify (0x7FF8000000000000%u64 \into F64) = IEEE754.Classification.QuietNaN
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f64_classify_signaling_nan
-  : F64.classify (F64.convert.from.bits 0x7FF0000000000001%u64)
+  : F64.classify (0x7FF0000000000001%u64 \into F64)
       = IEEE754.Classification.SignalingNaN
   := Identity.reflexivity _.
 
-Example coding_machine_all_computes_f64_convert_into_representation
-  : F64.convert.into.representation (F64.convert.from.bits 0x3FF0000000000000%u64)
+Example coding_machine_all_computes_f64_into_representation
+  : (0x3FF0000000000000%u64 \into F64) \into F64.Representation
       = F64.Representation.Finite
           0 10000000000000000000000000000000000000000000000000000%nat0_fast (-110100)%b \verum
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f64_nan_quiet
-  : F64.convert.into.bits F64.nan.quiet = 0x7FF8000000000000%u64
+  : F64.nan.quiet \into U64 = 0x7FF8000000000000%u64
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f64_test_sign_minus
-  : F64.test.sign.minus (F64.convert.from.bits 0xFFF8000000000000%u64) = true
-    /\ F64.test.sign.minus (F64.convert.from.bits 0x7FF8000000000000%u64) = false
+  : F64.test.sign.minus (0xFFF8000000000000%u64 \into F64) = true
+    /\ F64.test.sign.minus (0x7FF8000000000000%u64 \into F64) = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_delivers_f64_conversion_representation_retraction
   : forall (r : F64.Representation),
-      F64.convert.into.representation (F64.convert.from.representation r) = r
+      (r \into F64) \into F64.Representation = r
   := F64.Law.conversion.representation.retraction.
 
 Example coding_machine_all_delivers_f64_conversion_representation_section
-  : forall (x : F64), F64.convert.from.representation (F64.convert.into.representation x) = x
+  : forall (x : F64), (x \into F64.Representation) \into F64 = x
   := F64.Law.conversion.representation.section.
 
 Example coding_machine_all_computes_f64_round_ties_even_tie
-  : F64.convert.into.representation
-      (F64.round.ties.even 0 9007199254740995%nat0_fast_decimal 1%nat_fast 0%b)
+  : (F64.round.ties.even 0 9007199254740995%nat0_fast_decimal 1%nat_fast 0%b) \into F64.Representation
       = F64.Representation.Finite 0 4503599627370498%nat0_fast_decimal 1%b \verum
-    /\ F64.convert.into.representation
-        (F64.round.ties.even 0 9007199254740997%nat0_fast_decimal 1%nat_fast 0%b)
+    /\ (F64.round.ties.even 0 9007199254740997%nat0_fast_decimal 1%nat_fast 0%b) \into F64.Representation
         = F64.Representation.Finite 0 4503599627370498%nat0_fast_decimal 1%b \verum
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_computes_f64_round_ties_away_tie
-  : F64.convert.into.representation
-      (F64.round.ties.away 0 9007199254740997%nat0_fast_decimal 1%nat_fast 0%b)
+  : (F64.round.ties.away 0 9007199254740997%nat0_fast_decimal 1%nat_fast 0%b) \into F64.Representation
       = F64.Representation.Finite 0 4503599627370499%nat0_fast_decimal 1%b \verum
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f64_add
-  : F64.convert.into.bits
-      (F64.add IEEE754.Rounding.TiesToEven
-        (F64.convert.from.bits 0x3FB999999999999A%u64)
-        (F64.convert.from.bits 0x3FC999999999999A%u64))
+  : (F64.add IEEE754.Rounding.TiesToEven
+        (0x3FB999999999999A%u64 \into F64)
+        (0x3FC999999999999A%u64 \into F64)) \into U64
       = 0x3FD3333333333334%u64
   := Identity.reflexivity _.
 
@@ -3491,10 +3467,9 @@ Example coding_machine_all_computes_f64_mul_nan
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f64_div
-  : F64.convert.into.bits
-      (F64.div IEEE754.Rounding.TiesToEven
-        (F64.convert.from.bits 0x3FF0000000000000%u64)
-        (F64.convert.from.bits 0x4008000000000000%u64))
+  : (F64.div IEEE754.Rounding.TiesToEven
+        (0x3FF0000000000000%u64 \into F64)
+        (0x4008000000000000%u64 \into F64)) \into U64
       = 0x3FD5555555555555%u64
   := Identity.reflexivity _.
 
@@ -3504,21 +3479,20 @@ Example coding_machine_all_computes_f64_div_nan
 
 Example coding_machine_all_computes_f64_div_infinity
   : F64.div IEEE754.Rounding.TiesToEven
-      (F64.convert.from.bits 0x3FF0000000000000%u64) F64.zero.positive
+      (0x3FF0000000000000%u64 \into F64) F64.zero.positive
       = F64.infinity.positive
     /\ F64.div IEEE754.Rounding.TiesToEven
-        (F64.convert.from.bits 0x3FF0000000000000%u64) F64.zero.negative
+        (0x3FF0000000000000%u64 \into F64) F64.zero.negative
         = F64.infinity.negative
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_computes_f64_root_square
-  : F64.convert.into.bits
-      (F64.root.square IEEE754.Rounding.TiesToEven (F64.convert.from.bits 0x4000000000000000%u64))
+  : (F64.root.square IEEE754.Rounding.TiesToEven (0x4000000000000000%u64 \into F64)) \into U64
       = 0x3FF6A09E667F3BCD%u64
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f64_root_square_nan
-  : F64.root.square IEEE754.Rounding.TiesToEven (F64.convert.from.bits 0xBFF0000000000000%u64)
+  : F64.root.square IEEE754.Rounding.TiesToEven (0xBFF0000000000000%u64 \into F64)
       = F64.nan.quiet
   := Identity.reflexivity _.
 
@@ -3540,14 +3514,14 @@ Example coding_machine_all_computes_f32_totalOrder_zero
 
 Example coding_machine_all_computes_f32_totalOrder_nan
   : (F32.infinity.positive <=> F32.nan.quiet) = Comparison.Less
-    /\ ((F32.convert.from.bits 0xFFC00000%u32) <=> F32.infinity.negative)
+    /\ ((0xFFC00000%u32 \into F32) <=> F32.infinity.negative)
         = Comparison.Less
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_computes_f32_totalOrder_numbers
-  : ((F32.convert.from.bits 0x3F800000%u32) <=> (F32.convert.from.bits 0x40000000%u32))
+  : ((0x3F800000%u32 \into F32) <=> (0x40000000%u32 \into F32))
       = Comparison.Less
-    /\ ((F32.convert.from.bits 0xC0000000%u32) <=> (F32.convert.from.bits 0xBF800000%u32))
+    /\ ((0xC0000000%u32 \into F32) <=> (0xBF800000%u32 \into F32))
         = Comparison.Less
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
@@ -3559,7 +3533,7 @@ Example coding_machine_all_computes_f32_numeric_compare
   : F32.numeric.compare F32.zero.negative F32.zero.positive = Some Comparison.Equal
     /\ F32.numeric.compare F32.nan.quiet F32.nan.quiet = None
     /\ F32.numeric.compare
-        (F32.convert.from.bits 0x40000000%u32) (F32.convert.from.bits 0x3F800000%u32)
+        (0x40000000%u32 \into F32) (0x3F800000%u32 \into F32)
         = Some Comparison.Greater
   := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
@@ -3569,16 +3543,16 @@ Example coding_machine_all_computes_f64_numeric_compare
 
 Example coding_machine_all_delivers_f32_comparison_totalOrder_agreement
   : forall (x : F32) (y : F32) (qx : Rational.Rational) (qy : Rational.Rational),
-      F32.convert.into.rational x = Some qx
-      -> F32.convert.into.rational y = Some qy
+      x \into Option \Rational = Some qx
+      -> y \into Option \Rational = Some qy
       -> Rational.Rational.LessThan qx qy
       -> F32.totalOrder.LessThan x y
   := F32.Law.comparison.totalOrder.agreement.
 
 Example coding_machine_all_delivers_f32_comparison_totalOrder_monotonicity
   : forall (x : F32) (y : F32) (qx : Rational.Rational) (qy : Rational.Rational),
-      F32.convert.into.rational x = Some qx
-      -> F32.convert.into.rational y = Some qy
+      x \into Option \Rational = Some qx
+      -> y \into Option \Rational = Some qy
       -> F32.totalOrder.LessThan x y
       -> Rational.Rational.LessThan qx qy \/ (F32.test.zero x = true /\ F32.test.zero y = true)
   := F32.Law.comparison.totalOrder.monotonicity.
@@ -3599,8 +3573,8 @@ Example coding_machine_all_delivers_f64_comparison_totalOrder_nan_negative
 
 Example coding_machine_all_delivers_f32_comparison_numeric_agreement
   : forall (x : F32) (y : F32) (qx : Rational.Rational) (qy : Rational.Rational),
-      F32.convert.into.rational x = Some qx
-      -> F32.convert.into.rational y = Some qy
+      x \into Option \Rational = Some qx
+      -> y \into Option \Rational = Some qy
       -> F32.numeric.compare x y = Some (qx <=> qy)
   := F32.Law.comparison.numeric.agreement.
 

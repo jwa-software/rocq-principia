@@ -2307,11 +2307,11 @@ Proof.
   intros c s.
   mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   leibniz
-    (Nat0.Law.addition.commutativity (Nat0.Fast.convert.into.nat0 &c)
-      (Nat0.Fast.convert.into.nat0 &s))
+    (Nat0.Law.addition.commutativity (&c \into \Nat0)
+      (&s \into \Nat0))
     in |- *.
   ipso (Nat0.Law.addition.right.order.extensivity
-          (Nat0.Fast.convert.into.nat0 &s) (Nat0.Fast.convert.into.nat0 &c)).
+          (&s \into \Nat0) (&c \into \Nat0)).
 Qed.
 
 Example core_tactic_all_delivers_mutatis_mutandis_in_a_hypothesis_and_the_goal
@@ -2320,7 +2320,7 @@ Proof.
   intros a b c e.
   mutatis mutandis (Nat.Fast -> Nat) in &e |- *.
   leibniz
-    (Nat.Law.addition.commutativity (Nat.Fast.convert.into.nat &b) (Nat.Fast.convert.into.nat &a))
+    (Nat.Law.addition.commutativity (&b \into \Nat) (&a \into \Nat))
     in |- *.
   ipso &e.
 Qed.
@@ -2340,8 +2340,8 @@ Proof.
   intros m n k h.
   mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
   ipso (Nat0.Law.addition.order.strict.monotonicity
-          (Nat0.Fast.convert.into.nat0 &k) (Nat0.Fast.convert.into.nat0 &m)
-          (Nat0.Fast.convert.into.nat0 &n) &h).
+          (&k \into \Nat0) (&m \into \Nat0)
+          (&n \into \Nat0) &h).
 Qed.
 
 Example core_tactic_all_delivers_mutatis_mutandis_beneath_a_negation
@@ -2352,7 +2352,7 @@ Proof.
   mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
   intro e.
   leibniz &e in &h.
-  match (Nat0.Law.multiplication.annihilativity (Nat0.Fast.convert.into.nat0 &n)) with | l _ end.
+  match (Nat0.Law.multiplication.annihilativity (&n \into \Nat0)) with | l _ end.
   ex (&h &l) quodlibet.
 Qed.
 
@@ -2372,11 +2372,11 @@ Proof.
   mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   leibniz
     (Nat0.Law.bitwise.and.commutativity
-      (Nat0.Fast.convert.into.nat0 &m) (Nat0.Fast.convert.into.nat0 &n))
+      (&m \into \Nat0) (&n \into \Nat0))
     in |- *.
   ipso (Nat0.Law.bitwise.or.commutativity
-          (Nat0.and (Nat0.Fast.convert.into.nat0 &n) (Nat0.Fast.convert.into.nat0 &m))
-          (Nat0.Fast.convert.into.nat0 &o)).
+          (Nat0.and (&n \into \Nat0) (&m \into \Nat0))
+          (&o \into \Nat0)).
 Qed.
 
 Example core_tactic_all_delivers_mutatis_mutandis_on_the_signed_order
@@ -2400,7 +2400,7 @@ Example core_tactic_all_delivers_mutatis_mutandis_through_halving_and_appending
 Proof.
   intros b n.
   mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
-  ipso (Nat0.Law.halving.retraction &b (Nat0.Fast.convert.into.nat0 &n)).
+  ipso (Nat0.Law.halving.retraction &b (&n \into \Nat0)).
 Qed.
 
 Example core_tactic_all_delivers_mutatis_mutandis_through_the_shifts
@@ -2410,8 +2410,8 @@ Proof.
   intros n k.
   mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   ipso
-    (Nat0.Law.shifting.retraction (Nat0.Fast.convert.into.nat0 &n)
-      (Nat0.Fast.convert.into.nat0 &k)).
+    (Nat0.Law.shifting.retraction (&n \into \Nat0)
+      (&k \into \Nat0)).
 Qed.
 
 Example core_tactic_all_delivers_mutatis_mutandis_through_the_bit_test
@@ -2420,14 +2420,14 @@ Example core_tactic_all_delivers_mutatis_mutandis_through_the_bit_test
 Proof.
   intros b n.
   mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
-  ipso (Nat0.Law.bit.parity &b (Nat0.Fast.convert.into.nat0 &n)).
+  ipso (Nat0.Law.bit.parity &b (&n \into \Nat0)).
 Qed.
 
 Example core_tactic_all_delivers_mutatis_mutandis_through_squaring_and_appending
   : forall (a : Nat.Fast) (b : Nat.Fast),
       Nat.Fast.square (Nat.Fast.append.bit false a) = b
-      -> Nat.square (Nat.append.bit false (Nat.Fast.convert.into.nat a))
-        = Nat.Fast.convert.into.nat b.
+      -> Nat.square (Nat.append.bit false (a \into \Nat))
+        = (b \into \Nat).
 Proof.
   intros a b e.
   mutatis mutandis (Nat.Fast -> Nat) in &e.
@@ -2441,7 +2441,7 @@ Proof.
   intros k m n.
   mutatis mutandis (Nat0.Fast -> Nat0) in |- *.
   lazy_match! goal with
-  | [ |- Nat0.Fast.convert.into.nat0 (Nat0.Fast.Euclid.avec.fuel _ _ _) = _ ] => ()
+  | [ |- ((Nat0.Fast.Euclid.avec.fuel _ _ _) \into \Nat0) = _ ] => ()
   end.
   quod idem est.
 Qed.
