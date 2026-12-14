@@ -9,6 +9,7 @@
  *)
 From Principia Require Import Coding.Calendar.Gregorian.All.
 From Principia Require Import Types.Typeclass.Comparable.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Ordered.
 
 Local Open Scope principia_nat_fast_decimal_scope.
@@ -49,9 +50,9 @@ Example coding_calendar_gregorian_all_delivers_iso_week_date_ordered
   := _.
 
 Example coding_calendar_gregorian_all_delivers_iso_week_date_conversion_date_retraction
-  : forall (d : Date), IsoWeekDate.convert.into.date (IsoWeekDate.convert.from.date d) = d
+  : forall (d : Date), (d \into IsoWeekDate) \into Date = d
   := IsoWeekDate.Law.conversion.date.retraction.
 
 Example coding_calendar_gregorian_all_delivers_iso_week_date_conversion_date_section
-  : forall (x : IsoWeekDate), IsoWeekDate.convert.from.date (IsoWeekDate.convert.into.date x) = x
+  : forall (x : IsoWeekDate), (x \into Date) \into IsoWeekDate = x
   := IsoWeekDate.Law.conversion.date.section.
