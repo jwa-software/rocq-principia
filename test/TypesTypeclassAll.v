@@ -171,9 +171,10 @@ Example types_typeclass_all_countdown
         Iterator.wf := types_typeclass_all_countdown_wf |}.
 
 Example types_typeclass_all_delivers_iterator_fold_step
-  : forall (S : Type) (A : Type) (I : Iterator S A) (P : Type),
-      P -> (A -> P -> P) -> forall (s : S),
-      (forall (s' : S), (forsome (a : A), Iterator.next s = Some (a \product s')) -> P) -> P
+  : forall (S : Type) (A : Type) (I : Iterator S A) (B : Type),
+      (B -> A -> B) -> forall (s : S),
+      (forall (s' : S), (forsome (a : A), Iterator.next s = Some (a \product s')) -> B -> B)
+      -> B -> B
   := @Iterator.fold.step.
 
 Example types_typeclass_all_computes_iterator_fold
@@ -192,13 +193,12 @@ Example types_typeclass_all_computes_iterator_fold_with_fuel
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_typeclass_all_delivers_iterator_computation
-  : forall (S : Type) (A : Type) (I : Iterator S A) (P : Type)
-      (base : P) (combine : A -> P -> P) (s : S),
-      WF.recursion (W := Iterator.wf) (Iterator.fold.step base combine) s
+  : forall (S : Type) (A : Type) (I : Iterator S A) (B : Type)
+      (f : B -> A -> B) (z : B) (s : S),
+      Iterator.fold f z s
       = match Iterator.next s with
-        | None                 => base
-        | Some (a \product s') =>
-            combine a (WF.recursion (W := Iterator.wf) (Iterator.fold.step base combine) s')
+        | None                 => z
+        | Some (a \product s') => Iterator.fold f (f z a) s'
         end
   := @Iterator.Law.computation.
 
