@@ -8679,6 +8679,11 @@ Proof.
                 -> (scaling.negation _ &nn)
                 in &t.
               leibniz &t in |- *.
+              leibniz
+                (symm
+                  (Nat0.Fast.Law.conversion.from.nat.fast.computation
+                    (scale (&ez \sub round.quantum &a &d &e))))
+                in |- *.
               ipso
                 (distance.expansion
                   &sz (((scale (&ez \sub round.quantum &a &d &e)) \into \Nat0.Fast) \mul &mz)%nat0_fast
