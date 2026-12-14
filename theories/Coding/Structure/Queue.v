@@ -14,6 +14,7 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Sized.
 
@@ -99,27 +100,22 @@ Definition top := \fun {A : \Universe} (q : Queue A) .
   | Queue.introduction [] rear    => List.head (List.reverse rear)
   end.
 
-Module convert. (* Queue.convert *)
-
-Module into. (* Queue.convert.into *)
-
 (* The elements in the order [pop] takes them. *)
-(* Queue.convert.into.list *)
-(* [\forall {A : \Universe}, Queue A -> \List[A]] *)
-Definition list := \fun {A : \Universe} (q : Queue A) .
-  match q with
-  | Queue.introduction front rear => front ++ List.reverse rear
-  end.
-
-End into. (* Queue.convert.into *)
-
-End convert. (* Queue.convert *)
+#[export]
+Instance Queue_into_list
+  : \forall {A : \Universe}, Queue A \Into \List[A] :=
+  \fun (A : \Universe) .
+    ({| Into.into :=
+        \fun (q : Queue A) .
+          match q with
+          | Queue.introduction front rear => front ++ List.reverse rear
+          end |}).
 
 (* [a] is an element of [q], read on the list of its elements. *)
 (* Queue.Contains *)
 (* [\forall {A : \Universe}, A -> Queue A -> \Prop] *)
 Definition Contains := \fun {A : \Universe} (a : A) (q : Queue A) .
-  List.Contains a (convert.into.list q).
+  List.Contains a (q \into \List[A]).
 
 Module test. (* Queue.test *)
 
@@ -127,7 +123,7 @@ Module test. (* Queue.test *)
 (* Queue.test.member *)
 (* [\forall {A : \Universe} {C : Comparable A}, A -> Queue A -> \Bool] *)
 Definition member := \fun {A : \Universe} {C : Comparable A} (a : A) (q : Queue A) .
-  List.test.member a (convert.into.list q).
+  List.test.member a (q \into \List[A]).
 
 End test. (* Queue.test *)
 
@@ -137,7 +133,7 @@ Instance Queue_iterable
   : \forall {A : \Universe}, Iterable (Queue A) A :=
   \fun (A : \Universe) .
     ({| Iterable.State := \List[A]
-      ; Iterable.seed := \fun (q : Queue A) . convert.into.list q
+      ; Iterable.seed := \fun (q : Queue A) . q \into \List[A]
       ; Iterable.iterator :=
           {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
@@ -261,27 +257,22 @@ Definition rear := \fun {A : \Universe} (d : DE A) .
 
 End top. (* Queue.DE.top *)
 
-Module convert. (* Queue.DE.convert *)
-
-Module into. (* Queue.DE.convert.into *)
-
 (* The elements from the front end to the rear end. *)
-(* Queue.DE.convert.into.list *)
-(* [\forall {A : \Universe}, DE A -> \List[A]] *)
-Definition list := \fun {A : \Universe} (d : DE A) .
-  match d with
-  | DE.introduction f r => f ++ List.reverse r
-  end.
-
-End into. (* Queue.DE.convert.into *)
-
-End convert. (* Queue.DE.convert *)
+#[export]
+Instance Queue_DE_into_list
+  : \forall {A : \Universe}, DE A \Into \List[A] :=
+  \fun (A : \Universe) .
+    ({| Into.into :=
+        \fun (d : DE A) .
+          match d with
+          | DE.introduction f r => f ++ List.reverse r
+          end |}).
 
 (* [a] is an element of [d], read on the list of its elements. *)
 (* Queue.DE.Contains *)
 (* [\forall {A : \Universe}, A -> DE A -> \Prop] *)
 Definition Contains := \fun {A : \Universe} (a : A) (d : DE A) .
-  List.Contains a (convert.into.list d).
+  List.Contains a (d \into \List[A]).
 
 Module test. (* Queue.DE.test *)
 
@@ -289,7 +280,7 @@ Module test. (* Queue.DE.test *)
 (* Queue.DE.test.member *)
 (* [\forall {A : \Universe} {C : Comparable A}, A -> DE A -> \Bool] *)
 Definition member := \fun {A : \Universe} {C : Comparable A} (a : A) (d : DE A) .
-  List.test.member a (convert.into.list d).
+  List.test.member a (d \into \List[A]).
 
 End test. (* Queue.DE.test *)
 
@@ -299,16 +290,37 @@ Instance Queue_DE_iterable
   : \forall {A : \Universe}, Iterable (DE A) A :=
   \fun (A : \Universe) .
     ({| Iterable.State := \List[A]
-      ; Iterable.seed := \fun (d : DE A) . convert.into.list d
+      ; Iterable.seed := \fun (d : DE A) . d \into \List[A]
       ; Iterable.iterator :=
           {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
 Module Law. (* Queue.DE.Law *)
 
+Module conversion. (* Queue.DE.Law.conversion *)
+
+Module into. (* Queue.DE.Law.conversion.into *)
+
+Module list. (* Queue.DE.Law.conversion.into.list *)
+
+(* Queue.DE.Law.conversion.into.list.computation *)
+Theorem computation
+  : \forall {A : \Universe} (f : \List[A]) (r : \List[A]),
+      (DE.introduction f r) \into \List[A] = f ++ List.reverse r.
+Proof.
+  intros A f r.
+  quod idem est.
+Qed.
+
+End list. (* Queue.DE.Law.conversion.into.list *)
+
+End into. (* Queue.DE.Law.conversion.into *)
+
+End conversion. (* Queue.DE.Law.conversion *)
+
 Module empty. (* Queue.DE.Law.empty *)
 
 (* Queue.DE.Law.empty.conversion *)
-Theorem conversion : \forall {A : \Universe}, convert.into.list (@empty A) = [].
+Theorem conversion : \forall {A : \Universe}, (@empty A) \into \List[A] = [].
 Proof.
   intros A.
   quod idem est.
@@ -323,11 +335,14 @@ Module rear. (* Queue.DE.Law.balancing.rear *)
 (* Queue.DE.Law.balancing.rear.conversion *)
 Lemma conversion
   : \forall {A : \Universe} (k : \Nat0.Fast) (l : \List[A]),
-      convert.into.list (DE.introduction (List.reverse (List.drop k l)) (List.take k l))
-      = convert.into.list (DE.introduction [] l).
+      (DE.introduction (List.reverse (List.drop k l)) (List.take k l)) \into \List[A]
+      = (DE.introduction [] l) \into \List[A].
 Proof.
   intros A k l.
-  simpl.
+  leibniz
+    -> (conversion.into.list.computation (List.reverse (List.drop &k &l)) (List.take &k &l)),
+    -> (conversion.into.list.computation [] &l)
+    in |- *.
   let proof r
     := List.Law.reversal.antidistributivity.over.concatenation (List.take &k &l) (List.drop &k &l).
   leibniz (List.Law.splitting.decomposition &l &k) in &r.
@@ -341,11 +356,14 @@ Module front. (* Queue.DE.Law.balancing.front *)
 (* Queue.DE.Law.balancing.front.conversion *)
 Lemma conversion
   : \forall {A : \Universe} (k : \Nat0.Fast) (l : \List[A]),
-      convert.into.list (DE.introduction (List.take k l) (List.reverse (List.drop k l)))
-      = convert.into.list (DE.introduction l []).
+      (DE.introduction (List.take k l) (List.reverse (List.drop k l))) \into \List[A]
+      = (DE.introduction l []) \into \List[A].
 Proof.
   intros A k l.
-  simpl.
+  leibniz
+    -> (conversion.into.list.computation (List.take &k &l) (List.reverse (List.drop &k &l))),
+    -> (conversion.into.list.computation &l [])
+    in |- *.
   let proof z
     : List.reverse (@List.Nil &A) = []
     := Identity.reflexivity _.
@@ -362,7 +380,7 @@ End front. (* Queue.DE.Law.balancing.front *)
 
 (* Queue.DE.Law.balancing.conversion *)
 Theorem conversion
-  : \forall {A : \Universe} (d : DE A), convert.into.list (balance d) = convert.into.list d.
+  : \forall {A : \Universe} (d : DE A), (balance d) \into \List[A] = d \into \List[A].
 Proof.
   intros A d.
   match &d with | f r end.
@@ -388,7 +406,7 @@ Module front. (* Queue.DE.Law.pushing.front *)
 (* Queue.DE.Law.pushing.front.conversion *)
 Theorem conversion
   : \forall {A : \Universe} (a : A) (d : DE A),
-      convert.into.list (push.front a d) = a :: convert.into.list d.
+      (push.front a d) \into \List[A] = a :: d \into \List[A].
 Proof.
   intros A a d.
   match &d with | f r end.
@@ -397,6 +415,10 @@ Proof.
     := Identity.reflexivity _.
   leibniz &e in |- *.
   leibniz (balancing.conversion (DE.introduction (&a :: &f) &r)) in |- *.
+  leibniz
+    -> (conversion.into.list.computation (&a :: &f) &r),
+    -> (conversion.into.list.computation &f &r)
+    in |- *.
   ipso (List.Law.concatenation.case.recurrence &a &f (List.reverse &r)).
 Qed.
 
@@ -407,7 +429,7 @@ Module rear. (* Queue.DE.Law.pushing.rear *)
 (* Queue.DE.Law.pushing.rear.conversion *)
 Theorem conversion
   : \forall {A : \Universe} (a : A) (d : DE A),
-      convert.into.list (push.rear a d) = List.append a (convert.into.list d).
+      (push.rear a d) \into \List[A] = List.append a (d \into \List[A]).
 Proof.
   intros A a d.
   match &d with | f r end.
@@ -416,7 +438,10 @@ Proof.
     := Identity.reflexivity _.
   leibniz &e in |- *.
   leibniz (balancing.conversion (DE.introduction &f (&a :: &r))) in |- *.
-  simpl.
+  leibniz
+    -> (conversion.into.list.computation &f (&a :: &r)),
+    -> (conversion.into.list.computation &f &r)
+    in |- *.
   unfold List.append in |- *.
   leibniz
     -> (List.Law.reversal.case.recurrence &a &r),
@@ -436,8 +461,8 @@ Module front. (* Queue.DE.Law.popping.front *)
 (* Queue.DE.Law.popping.front.conversion *)
 Theorem conversion
   : \forall {A : \Universe} (d : DE A),
-      (Product.map.second convert.into.list) \map (pop.front d)
-      = List.pop (convert.into.list d).
+      (Product.map.second (\into \List[A])) \map (pop.front d)
+      = List.pop (d \into \List[A]).
 Proof.
   intros A d.
   match &d with | f r end.
@@ -449,22 +474,20 @@ Proof.
           | a :: f => Some (a \product (balance (DE.introduction f [])))
           end
       := Identity.reflexivity _.
-    let proof e'
-      : convert.into.list (DE.introduction [] &r) = List.reverse &r
-      := Identity.reflexivity _.
     leibniz
       -> &e,
-      -> &e'
+      -> (conversion.into.list.computation [] &r)
       in |- *.
     match (List.reverse &r) with | | a f end.
     + quod idem est.
     + let proof g
-        : (Product.map.second convert.into.list)
+        : (Product.map.second (\into \List[&A]))
             \map (Some (&a \product (balance (DE.introduction &f []))))
-          = Some (&a \product (convert.into.list (balance (DE.introduction &f []))))
+          = Some (&a \product ((balance (DE.introduction &f [])) \into \List[&A]))
         := Identity.reflexivity _.
       leibniz &g in |- *.
       leibniz (balancing.conversion (DE.introduction &f [])) in |- *.
+      leibniz (conversion.into.list.computation &f []) in |- *.
       simpl.
       let proof z
         : List.reverse (@List.Nil &A) = []
@@ -475,12 +498,16 @@ Proof.
         in |- *.
       quod idem est.
   - let proof g
-      : (Product.map.second convert.into.list)
+      : (Product.map.second (\into \List[&A]))
           \map (pop.front (DE.introduction (&a :: &f') &r))
-        = Some (&a \product (convert.into.list (balance (DE.introduction &f' &r))))
+        = Some (&a \product ((balance (DE.introduction &f' &r)) \into \List[&A]))
       := Identity.reflexivity _.
     leibniz &g in |- *.
     leibniz (balancing.conversion (DE.introduction &f' &r)) in |- *.
+    leibniz
+      -> (conversion.into.list.computation &f' &r),
+      -> (conversion.into.list.computation (&a :: &f') &r)
+      in |- *.
     ipso (congru List.pop, (List.Law.concatenation.case.recurrence &a &f' (List.reverse &r))).
 Qed.
 
@@ -492,9 +519,9 @@ Module rear. (* Queue.DE.Law.popping.rear *)
 (* Queue.DE.Law.popping.rear.conversion *)
 Theorem conversion
   : \forall {A : \Universe} (d : DE A),
-      (Product.map.second (\fun (d' : DE A) . List.reverse (convert.into.list d')))
+      (Product.map.second (\fun (d' : DE A) . List.reverse (d' \into \List[A])))
         \map (pop.rear d)
-      = List.pop (List.reverse (convert.into.list d)).
+      = List.pop (List.reverse (d \into \List[A])).
 Proof.
   intros A d.
   match &d with | f r end.
@@ -506,47 +533,38 @@ Proof.
           | a :: r => Some (a \product (balance (DE.introduction [] r)))
           end
       := Identity.reflexivity _.
-    let proof e'
-      : convert.into.list (DE.introduction &f []) = &f ++ List.reverse []
-      := Identity.reflexivity _.
     let proof z
       : List.reverse (@List.Nil &A) = []
       := Identity.reflexivity _.
     leibniz
       -> &e,
-      -> &e',
+      -> (conversion.into.list.computation &f []),
       -> &z,
       -> (List.Law.concatenation.right.identity &f)
       in |- *.
     match (List.reverse &f) with | | a r end.
     + quod idem est.
     + let proof g
-        : (Product.map.second (\fun (d' : DE &A) . List.reverse (convert.into.list d')))
+        : (Product.map.second (\fun (d' : DE &A) . List.reverse (d' \into \List[&A])))
             \map (Some (&a \product (balance (DE.introduction [] &r))))
-          = Some (&a \product (List.reverse (convert.into.list (balance (DE.introduction [] &r)))))
+          = Some (&a \product (List.reverse ((balance (DE.introduction [] &r)) \into \List[&A])))
         := Identity.reflexivity _.
       leibniz &g in |- *.
       leibniz (balancing.conversion (DE.introduction [] &r)) in |- *.
-      euclid Some (&a \product List.reverse (convert.into.list (DE.introduction [] &r)))
+      euclid Some (&a \product List.reverse ((DE.introduction [] &r) \into \List[&A]))
         = Some (&a \product List.reverse (List.reverse &r)) per definitionem
         = Some (&a \product &r)                             per List.Law.reversal.involution &r
         = List.pop (&a :: &r)                               per definitionem.
   - let proof g
-      : (Product.map.second (\fun (d' : DE &A) . List.reverse (convert.into.list d')))
+      : (Product.map.second (\fun (d' : DE &A) . List.reverse (d' \into \List[&A])))
           \map (pop.rear (DE.introduction &f (&a :: &r')))
-        = Some (&a \product (List.reverse (convert.into.list (balance (DE.introduction &f &r')))))
+        = Some (&a \product (List.reverse ((balance (DE.introduction &f &r')) \into \List[&A])))
       := Identity.reflexivity _.
     leibniz &g in |- *.
     leibniz (balancing.conversion (DE.introduction &f &r')) in |- *.
-    let proof h
-      : convert.into.list (DE.introduction &f &r') = &f ++ List.reverse &r'
-      := Identity.reflexivity _.
-    let proof h'
-      : convert.into.list (DE.introduction &f (&a :: &r')) = &f ++ List.reverse (&a :: &r')
-      := Identity.reflexivity _.
     leibniz
-      -> &h,
-      -> &h'
+      -> (conversion.into.list.computation &f &r'),
+      -> (conversion.into.list.computation &f (&a :: &r'))
       in |- *.
     leibniz (List.Law.reversal.antidistributivity.over.concatenation &f (List.reverse &r')) in |- *.
     let proof s
@@ -575,7 +593,7 @@ Module front. (* Queue.DE.Law.retrieval.front *)
 
 (* Queue.DE.Law.retrieval.front.conversion *)
 Theorem conversion
-  : \forall {A : \Universe} (d : DE A), top.front d = List.head (convert.into.list d).
+  : \forall {A : \Universe} (d : DE A), top.front d = List.head (d \into \List[A]).
 Proof.
   intros A d.
   match &d with | f r end.
@@ -590,7 +608,7 @@ Module rear. (* Queue.DE.Law.retrieval.rear *)
 
 (* Queue.DE.Law.retrieval.rear.conversion *)
 Theorem conversion
-  : \forall {A : \Universe} (d : DE A), top.rear d = List.last (convert.into.list d).
+  : \forall {A : \Universe} (d : DE A), top.rear d = List.last (d \into \List[A]).
 Proof.
   intros A d.
   match &d with | f r end.
@@ -600,15 +618,12 @@ Proof.
   - let proof e
       : top.rear (DE.introduction &f []) = List.head (List.reverse &f)
       := Identity.reflexivity _.
-    let proof e'
-      : convert.into.list (DE.introduction &f []) = &f ++ List.reverse []
-      := Identity.reflexivity _.
     let proof z
       : List.reverse (@List.Nil &A) = []
       := Identity.reflexivity _.
     leibniz
       -> &e,
-      -> &e',
+      -> (conversion.into.list.computation &f []),
       -> &z,
       -> (List.Law.concatenation.right.identity &f)
       in |- *.
@@ -616,15 +631,12 @@ Proof.
   - let proof e
       : top.rear (DE.introduction &f (&a :: &r')) = Some &a
       := Identity.reflexivity _.
-    let proof e'
-      : convert.into.list (DE.introduction &f (&a :: &r')) = &f ++ List.reverse (&a :: &r')
-      := Identity.reflexivity _.
     let proof s
       : List.reverse (&a :: &r') = List.append &a (List.reverse &r')
       := List.Law.reversal.case.recurrence &a &r'.
     leibniz
       -> &e,
-      -> &e',
+      -> (conversion.into.list.computation &f (&a :: &r')),
       -> &s
       in |- *.
     leibniz
@@ -650,7 +662,7 @@ Theorem reflection
 Proof.
   intros A C a d.
   unfold test.member, Contains in |- *.
-  ipso (List.Law.membership.reflection &a (convert.into.list &d)).
+  ipso (List.Law.membership.reflection &a (&d \into \List[&A])).
 Qed.
 
 End membership. (* Queue.DE.Law.membership *)
@@ -660,10 +672,10 @@ Module iteration. (* Queue.DE.Law.iteration *)
 (* Queue.DE.Law.iteration.specification *)
 Theorem specification
   : \forall {A : \Universe} (d : DE A),
-      List.collect (Iterable.seed d) = convert.into.list d.
+      List.collect (Iterable.seed d) = d \into \List[A].
 Proof.
   intros A d.
-  ipso (List.Law.collection.identity (convert.into.list &d)).
+  ipso (List.Law.collection.identity (&d \into \List[&A])).
 Qed.
 
 End iteration. (* Queue.DE.Law.iteration *)
@@ -717,8 +729,6 @@ Abbreviation Ranked := Tree.Heap.Ranked.
 #[export]
 Abbreviation Contains := Tree.Heap.Contains.
 
-Module convert := Tree.Heap.convert. (* Queue.Priority.convert *)
-
 Module test := Tree.Heap.test. (* Queue.Priority.test *)
 
 Module Min := Tree.Heap.Min. (* Queue.Priority.Min *)
@@ -744,10 +754,31 @@ Abbreviation Priority := Priority.T.
 
 Module Law. (* Queue.Law *)
 
+Module conversion. (* Queue.Law.conversion *)
+
+Module into. (* Queue.Law.conversion.into *)
+
+Module list. (* Queue.Law.conversion.into.list *)
+
+(* Queue.Law.conversion.into.list.computation *)
+Theorem computation
+  : \forall {A : \Universe} (front : \List[A]) (rear : \List[A]),
+      (Queue.introduction front rear) \into \List[A] = front ++ List.reverse rear.
+Proof.
+  intros A front rear.
+  quod idem est.
+Qed.
+
+End list. (* Queue.Law.conversion.into.list *)
+
+End into. (* Queue.Law.conversion.into *)
+
+End conversion. (* Queue.Law.conversion *)
+
 Module empty. (* Queue.Law.empty *)
 
 (* Queue.Law.empty.conversion *)
-Theorem conversion : \forall {A : \Universe}, convert.into.list (@empty A) = [].
+Theorem conversion : \forall {A : \Universe}, (@empty A) \into \List[A] = [].
 Proof.
   intros A.
   quod idem est.
@@ -759,12 +790,16 @@ Module balancing. (* Queue.Law.balancing *)
 
 (* Queue.Law.balancing.conversion *)
 Theorem conversion
-  : \forall {A : \Universe} (q : Queue A), convert.into.list (balance q) = convert.into.list q.
+  : \forall {A : \Universe} (q : Queue A), (balance q) \into \List[A] = q \into \List[A].
 Proof.
   intros A q.
   match &q with | front rear end.
   match &front with | | a front' end.
   - simpl.
+    leibniz
+      -> (conversion.into.list.computation (List.reverse &rear) []),
+      -> (conversion.into.list.computation [] &rear)
+      in |- *.
     unfold List.reverse at 2 in |- *.
     simpl.
     leibniz (List.Law.concatenation.right.identity (List.reverse &rear)) in |- *.
@@ -779,7 +814,7 @@ Module pushing. (* Queue.Law.pushing *)
 (* Queue.Law.pushing.conversion *)
 Theorem conversion
   : \forall {A : \Universe} (a : A) (q : Queue A),
-      convert.into.list (push a q) = List.append a (convert.into.list q).
+      (push a q) \into \List[A] = List.append a (q \into \List[A]).
 Proof.
   intros A a q.
   match &q with | front rear end.
@@ -789,7 +824,10 @@ Proof.
     := Identity.reflexivity _.
   leibniz &e in |- *.
   leibniz (balancing.conversion (Queue.introduction &front (&a :: &rear))) in |- *.
-  simpl.
+  leibniz
+    -> (conversion.into.list.computation &front (&a :: &rear)),
+    -> (conversion.into.list.computation &front &rear)
+    in |- *.
   unfold List.append in |- *.
   leibniz
     -> (List.Law.reversal.case.recurrence &a &rear),
@@ -805,8 +843,8 @@ Module popping. (* Queue.Law.popping *)
 (* Queue.Law.popping.conversion *)
 Theorem conversion
   : \forall {A : \Universe} (q : Queue A),
-      (Product.map.second convert.into.list) \map (pop q)
-      = List.pop (convert.into.list q).
+      (Product.map.second (\into \List[A])) \map (pop q)
+      = List.pop (q \into \List[A]).
 Proof.
   intros A q.
   match &q with | front rear end.
@@ -815,9 +853,11 @@ Proof.
     apply \delta-reduction (_ \map _) to |- *.
     apply \beta-reduction to |- *.
     simpl.
+    leibniz (conversion.into.list.computation [] &rear) in |- *.
     match (List.reverse &rear) with | | a front end.
     + quod idem est.
     + simpl.
+      leibniz (conversion.into.list.computation &front []) in |- *.
       apply \delta-reduction List.reverse to |- *.
       apply \beta-reduction to |- *.
       simpl.
@@ -825,12 +865,16 @@ Proof.
       quod idem est.
   - (* [simpl] would open [balance] too, so the two steps before it are stated. *)
     let proof e
-      : (Product.map.second convert.into.list)
+      : (Product.map.second (\into \List[&A]))
           \map (pop (Queue.introduction (&a :: &front') &rear))
-        = Some (&a \product (convert.into.list (balance (Queue.introduction &front' &rear))))
+        = Some (&a \product ((balance (Queue.introduction &front' &rear)) \into \List[&A]))
       := Identity.reflexivity _.
     leibniz &e in |- *.
     leibniz (balancing.conversion (Queue.introduction &front' &rear)) in |- *.
+    leibniz
+      -> (conversion.into.list.computation &front' &rear),
+      -> (conversion.into.list.computation (&a :: &front') &rear)
+      in |- *.
     ipso (congru List.pop, (List.Law.concatenation.case.recurrence &a &front' (List.reverse &rear))).
 Qed.
 
@@ -841,7 +885,7 @@ Module retrieval. (* Queue.Law.retrieval *)
 
 (* Queue.Law.retrieval.conversion *)
 Theorem conversion
-  : \forall {A : \Universe} (q : Queue A), top q = List.head (convert.into.list q).
+  : \forall {A : \Universe} (q : Queue A), top q = List.head (q \into \List[A]).
 Proof.
   intros A q.
   match &q with | front rear end.
@@ -861,7 +905,7 @@ Theorem reflection
 Proof.
   intros A C a q.
   unfold test.member, Contains in |- *.
-  ipso (List.Law.membership.reflection &a (convert.into.list &q)).
+  ipso (List.Law.membership.reflection &a (&q \into \List[&A])).
 Qed.
 
 End membership. (* Queue.Law.membership *)
@@ -871,10 +915,10 @@ Module iteration. (* Queue.Law.iteration *)
 (* Queue.Law.iteration.specification *)
 Theorem specification
   : \forall {A : \Universe} (q : Queue A),
-      List.collect (Iterable.seed q) = convert.into.list q.
+      List.collect (Iterable.seed q) = q \into \List[A].
 Proof.
   intros A q.
-  ipso (List.Law.collection.identity (convert.into.list &q)).
+  ipso (List.Law.collection.identity (&q \into \List[&A])).
 Qed.
 
 End iteration. (* Queue.Law.iteration *)
@@ -887,7 +931,13 @@ End Queue. (* Queue *)
 Abbreviation Queue := Queue.T.
 
 #[export]
+Existing Instance Queue.Queue_into_list.
+
+#[export]
 Existing Instance Queue.Queue_iterable.
+
+#[export]
+Existing Instance Queue.DE.Queue_DE_into_list.
 
 #[export]
 Existing Instance Queue.DE.Queue_DE_iterable.
@@ -896,7 +946,7 @@ Existing Instance Queue.DE.Queue_DE_iterable.
 Instance Queue_sized
   : \forall {A : \Universe}, Sized (Queue A) :=
   \fun (A : \Universe) .
-    ({| Sized.cardinality := \fun (q : Queue A) . \cardinality (Queue.convert.into.list q) |}).
+    ({| Sized.cardinality := \fun (q : Queue A) . \cardinality (q \into \List[A]) |}).
 
 #[export]
 Instance Queue_container
@@ -907,8 +957,7 @@ Instance Queue_container
 Instance Queue_DE_sized
   : \forall {A : \Universe}, Sized (Queue.DE A) :=
   \fun (A : \Universe) .
-    ({| Sized.cardinality := \fun (d : Queue.DE A) . \cardinality
-      (Queue.DE.convert.into.list d) |}).
+    ({| Sized.cardinality := \fun (d : Queue.DE A) . \cardinality (d \into \List[A]) |}).
 
 #[export]
 Instance Queue_DE_container
