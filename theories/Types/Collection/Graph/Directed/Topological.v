@@ -17,6 +17,7 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -136,7 +137,7 @@ Definition arrange
 Definition sort
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
     (g : Graph.Directed K) .
-  arrange g (Nat0.Fast.convert.into.nat0 (\cardinality g)) (Graph.Directed.vertices g).
+  arrange g ((\cardinality g) \into \Nat0) (Graph.Directed.vertices g).
 
 Module test. (* Graph.Directed.Topological.test *)
 
@@ -1126,7 +1127,7 @@ Theorem soundness
 Proof.
   intros K E R O g l e.
   match
-    (arranging.soundness &g (Nat0.Fast.convert.into.nat0 (\cardinality &g))
+    (arranging.soundness &g ((\cardinality &g) \into \Nat0)
       (Graph.Directed.vertices &g) &l &e)
     with | covered ordered end.
   unfold Ordering in |- *.
@@ -1152,14 +1153,14 @@ Proof.
   divide et impera.
   - intro e.
     intro a.
-    lemma start : List.Bounded (Nat0.Fast.convert.into.nat0 (\cardinality &g))
+    lemma start : List.Bounded ((\cardinality &g) \into \Nat0)
       (Graph.Directed.vertices &g).
     {
       leibniz (Graph.Directed.Law.counting.vertices.specification &g) in |- *.
       ipso (List.Law.bounding.length (Graph.Directed.vertices &g)).
     }
     ipso
-      (arranging.completeness &g (Nat0.Fast.convert.into.nat0 (\cardinality &g))
+      (arranging.completeness &g ((\cardinality &g) \into \Nat0)
         (Graph.Directed.vertices &g)
         &a &start &e).
   - intro n.
@@ -1788,15 +1789,13 @@ Proof.
         := trans &hr, (symm &hq).
       let proof bound
         := &longest &q &inq (List.reverse (&y :: &l'')%list) &br &hrq
-            (Nat0.Fast.convert.into.nat0
-              (\cardinality (tallest (chain &g &order List.Nil) List.Nil)))
+            ((\cardinality (tallest (chain &g &order List.Nil) List.Nil)) \into \Nat0)
             (&third &q &inq
-              (Nat0.Fast.convert.into.nat0
-                (\cardinality (tallest (chain &g &order List.Nil) List.Nil)))
+              ((\cardinality (tallest (chain &g &order List.Nil) List.Nil)) \into \Nat0)
               (List.Law.bounding.length (tallest (chain &g &order List.Nil) List.Nil))).
       let proof below
-        := List.Law.bounding.order (Nat0.Fast.convert.into.nat0
-              (\cardinality (tallest (chain &g &order List.Nil) List.Nil)))
+        := List.Law.bounding.order
+              ((\cardinality (tallest (chain &g &order List.Nil) List.Nil)) \into \Nat0)
             (List.reverse (&y :: &l'')%list)
             &bound.
       leibniz (List.Law.reversal.preservation.length (&y :: &l'')%list) in &below.

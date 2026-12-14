@@ -1913,10 +1913,10 @@ Module iteration. (* Ascii.String.iteration *)
 
 (* Ascii.String.Law.iteration.specification *)
 Theorem specification
-  : \forall (s : String), List.convert.from.iterator (Iterable.seed s) = convert.into.list s.
+  : \forall (s : String), List.collect (Iterable.seed s) = convert.into.list s.
 Proof.
   intros s.
-  ipso (List.Law.conversion.iterator.identity (convert.into.list &s)).
+  ipso (List.Law.collection.identity (convert.into.list &s)).
 Qed.
 
 End iteration. (* Ascii.String.iteration *)

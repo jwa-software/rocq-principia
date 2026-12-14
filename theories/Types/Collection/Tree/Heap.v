@@ -18,6 +18,7 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -99,35 +100,27 @@ Definition top := \fun {A : \Universe} (h : Heap A) .
   | Tree.Heap.Node _ a _ _ => Some a
   end.
 
-Module convert. (* Tree.Heap.convert *)
-
-Module into. (* Tree.Heap.convert.into *)
-
 (* The elements as the tree holds them: the left subtree, the node's own,
  * then the right subtree.
  *)
-(* Tree.Heap.convert.into.list *)
-(* [\forall {A : \Universe}, Heap A -> \List[A]] *)
-Definition list := \fun {A : \Universe} (h : Heap A) .
-  (fix go (h : Heap A) (acc : \List[A]) (k : \List[A] -> \List[A]) : \List[A] :=
-    match h with
-    | Leaf         => k acc
-    | Node l a r _ => go r acc (\fun (ys : \List[A]) . go l (a :: ys) k)
-    end)
-    h [] (\fun (xs : \List[A]) . xs).
-
-#[global]
-Arguments list : simpl never.
-
-End into. (* Tree.Heap.convert.into *)
-
-End convert. (* Tree.Heap.convert *)
+#[export]
+Instance Tree_Heap_into_list
+  : \forall {A : \Universe}, Heap A \Into \List[A] :=
+  \fun (A : \Universe) .
+    ({| Into.into :=
+        \fun (h : Heap A) .
+          (fix go (h : Heap A) (acc : \List[A]) (k : \List[A] -> \List[A]) : \List[A] :=
+            match h with
+            | Leaf         => k acc
+            | Node l a r _ => go r acc (\fun (ys : \List[A]) . go l (a :: ys) k)
+            end)
+            h [] (\fun (xs : \List[A]) . xs) |}).
 
 (* [a] is an element of [h], read on the list of its elements. *)
 (* Tree.Heap.Contains *)
 (* [\forall {A : \Universe}, A -> Heap A -> \Prop] *)
 Definition Contains := \fun {A : \Universe} (a : A) (h : Heap A) .
-  List.Contains a (convert.into.list h).
+  List.Contains a (h \into \List[A]).
 
 (* Tree.Heap.All *)
 (* [\forall {A : \Universe}, (A -> \Prop) -> Heap A -> \Prop] *)
@@ -156,7 +149,7 @@ Module test. (* Tree.Heap.test *)
 (* Tree.Heap.test.member *)
 (* [\forall {A : \Universe} {C : Comparable A}, A -> Heap A -> \Bool] *)
 Definition member := \fun {A : \Universe} {C : Comparable A} (a : A) (h : Heap A) .
-  List.test.member a (convert.into.list h).
+  List.test.member a (h \into \List[A]).
 
 End test. (* Tree.Heap.test *)
 
@@ -166,7 +159,7 @@ Instance Tree_Heap_iterable
   : \forall {A : \Universe}, Iterable (Heap A) A :=
   \fun (A : \Universe) .
     ({| Iterable.State := \List[A]
-      ; Iterable.seed := \fun (h : Heap A) . convert.into.list h
+      ; Iterable.seed := \fun (h : Heap A) . h \into \List[A]
       ; Iterable.iterator :=
           {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
@@ -198,7 +191,7 @@ End quantification. (* Tree.Heap.Law.quantification *)
 
 Module conversion. (* Tree.Heap.Law.conversion *)
 
-(* The loop of [convert.into.list] puts the list [convert.into.list] gives before [acc]
+(* The loop of the conversion into [\List] puts the list the conversion gives before [acc]
  * and hands it to its continuation.
  *)
 #[local]
@@ -210,70 +203,79 @@ Lemma loop
         | Node l a r _ => go r acc (\fun (ys : \List[A]) . go l (a :: ys) k)
         end)
         h acc k
-      = k (convert.into.list h ++ acc).
+      = k ((h \into \List[A]) ++ acc).
 Proof.
   intros A h.
   match &h with | Leaf | Node (l by IHl) a (r by IHr) n end by Tree.Heap.induction;
     intros acc k; try? [quod idem est].
   lemma text
-    : convert.into.list (Node &l &a &r &n)
-      = convert.into.list &l ++ &a :: (convert.into.list &r ++ []).
+    : (Node &l &a &r &n) \into \List[&A]
+      = (&l \into \List[&A]) ++ &a :: ((&r \into \List[&A]) ++ []).
   {
     ipso (trans (&IHr _ _), (&IHl _ _)).
   }
-  leibniz (List.Law.concatenation.right.identity (convert.into.list &r)) in &text.
+  leibniz (List.Law.concatenation.right.identity (&r \into \List[&A])) in &text.
   leibniz &text in |- *.
   leibniz
-    -> (List.Law.concatenation.associativity (convert.into.list &l) (&a :: convert.into.list &r) &acc),
-    -> (List.Law.concatenation.case.recurrence &a (convert.into.list &r) &acc)
+    -> (List.Law.concatenation.associativity (&l \into \List[&A])
+          (&a :: (&r \into \List[&A])) &acc),
+    -> (List.Law.concatenation.case.recurrence &a (&r \into \List[&A]) &acc)
     in |- *.
   ipso (trans (&IHr _ _), (&IHl _ _)).
 Qed.
 
-Module case. (* Tree.Heap.Law.conversion.case *)
+Module into. (* Tree.Heap.Law.conversion.into *)
 
-(* Tree.Heap.Law.conversion.case.base *)
-Theorem base : \forall {A : \Universe}, convert.into.list (@Leaf A) = [].
+Module list. (* Tree.Heap.Law.conversion.into.list *)
+
+Module case. (* Tree.Heap.Law.conversion.into.list.case *)
+
+(* Tree.Heap.Law.conversion.into.list.case.base *)
+Theorem base : \forall {A : \Universe}, (@Leaf A) \into \List[A] = [].
 Proof.
   intro A.
   quod idem est.
 Qed.
 
-(* Tree.Heap.Law.conversion.case.recurrence *)
+(* Tree.Heap.Law.conversion.into.list.case.recurrence *)
 Theorem recurrence
   : \forall {A : \Universe} (l : Heap A) (a : A) (r : Heap A) (n : \Nat0.Fast),
-      convert.into.list (Node l a r n) = convert.into.list l ++ a :: convert.into.list r.
+      (Node l a r n) \into \List[A] = (l \into \List[A]) ++ a :: (r \into \List[A]).
 Proof.
   intros A l a r n.
   lemma facto
-    : convert.into.list (Node &l &a &r &n)
-      = convert.into.list &l ++ &a :: (convert.into.list &r ++ []).
+    : (Node &l &a &r &n) \into \List[&A]
+      = (&l \into \List[&A]) ++ &a :: ((&r \into \List[&A]) ++ []).
   {
     ipso (trans (conversion.loop &r _ _), (conversion.loop &l _ _)).
   }
-  leibniz (List.Law.concatenation.right.identity (convert.into.list &r)) in &facto.
+  leibniz (List.Law.concatenation.right.identity (&r \into \List[&A])) in &facto.
   ipso facto.
 Qed.
 
-End case. (* Tree.Heap.Law.conversion.case *)
+End case. (* Tree.Heap.Law.conversion.into.list.case *)
+
+End list. (* Tree.Heap.Law.conversion.into.list *)
+
+End into. (* Tree.Heap.Law.conversion.into *)
 
 (* Tree.Heap.Law.conversion.counting *)
 Theorem counting
   : \forall {A : \Universe} (p : A -> \Bool) (l : Heap A) (a : A) (r : Heap A) (k : \Nat0.Fast),
-      List.count p (convert.into.list (Node l a r k))
-      = List.count p (convert.into.list l)
-        \add (List.count p (a :: []) \add List.count p (convert.into.list r)).
+      List.count p ((Node l a r k) \into \List[A])
+      = List.count p (l \into \List[A])
+        \add (List.count p (a :: []) \add List.count p (r \into \List[A])).
 Proof.
   intros A p l a r k.
   let proof e
-    : convert.into.list (Node &l &a &r &k)
-                  = convert.into.list &l ++ (&a :: []) ++ convert.into.list &r
-    := conversion.case.recurrence &l &a &r &k.
+    : (Node &l &a &r &k) \into \List[&A]
+                  = (&l \into \List[&A]) ++ (&a :: []) ++ (&r \into \List[&A])
+    := conversion.into.list.case.recurrence &l &a &r &k.
   leibniz &e in |- *.
   leibniz (List.Law.counting.additivity.over.concatenation
-            &p (convert.into.list &l) ((&a :: []) ++ convert.into.list &r)) in |- *.
+            &p (&l \into \List[&A]) ((&a :: []) ++ (&r \into \List[&A]))) in |- *.
   leibniz (List.Law.counting.additivity.over.concatenation
-            &p (&a :: []) (convert.into.list &r)) in |- *.
+            &p (&a :: []) (&r \into \List[&A])) in |- *.
   quod idem est.
 Qed.
 
@@ -288,7 +290,7 @@ Theorem reflection
 Proof.
   intros A C a h.
   unfold test.member, Contains in |- *.
-  ipso (List.Law.membership.reflection &a (convert.into.list &h)).
+  ipso (List.Law.membership.reflection &a (&h \into \List[&A])).
 Qed.
 
 End membership. (* Tree.Heap.Law.membership *)
@@ -326,9 +328,9 @@ Qed.
 (* Tree.Heap.Law.construction.counting *)
 Theorem counting
   : \forall {A : \Universe} (p : A -> \Bool) (l : Heap A) (a : A) (r : Heap A),
-      List.count p (convert.into.list (node l a r))
-      = List.count p (convert.into.list l)
-        \add (List.count p (a :: []) \add List.count p (convert.into.list r)).
+      List.count p ((node l a r) \into \List[A])
+      = List.count p (l \into \List[A])
+        \add (List.count p (a :: []) \add List.count p (r \into \List[A])).
 Proof.
   intros A p l a r.
   unfold node in |- *.
@@ -337,17 +339,17 @@ Proof.
   leibniz (conversion.counting &p &r &a &l (\increment rank &l)) in |- *.
   leibniz
     (Nat0.Fast.Law.addition.commutativity
-      (List.count &p (&a :: [])) (List.count &p (convert.into.list &l)))
+      (List.count &p (&a :: [])) (List.count &p (&l \into \List[&A])))
     in |- *.
   leibniz
     (addition_left_commutativity
-      (List.count &p (convert.into.list &r))
-      (List.count &p (convert.into.list &l))
+      (List.count &p (&r \into \List[&A]))
+      (List.count &p (&l \into \List[&A]))
       (List.count &p (&a :: [])))
     in |- *.
   leibniz
     (Nat0.Fast.Law.addition.commutativity
-      (List.count &p (convert.into.list &r)) (List.count &p (&a :: [])))
+      (List.count &p (&r \into \List[&A])) (List.count &p (&a :: [])))
     in |- *.
   quod idem est.
 Qed.
@@ -381,10 +383,10 @@ Module iteration. (* Tree.Heap.Law.iteration *)
 (* Tree.Heap.Law.iteration.specification *)
 Theorem specification
   : \forall {A : \Universe} (h : Heap A),
-      List.convert.from.iterator (Iterable.seed h) = convert.into.list h.
+      List.collect (Iterable.seed h) = h \into \List[A].
 Proof.
   intros A h.
-  ipso (List.Law.conversion.iterator.identity (convert.into.list &h)).
+  ipso (List.Law.collection.identity (&h \into \List[&A])).
 Qed.
 
 End iteration. (* Tree.Heap.Law.iteration *)
@@ -837,8 +839,8 @@ End preservation. (* Tree.Heap.Min.Law.merging.via.preservation *)
 Theorem counting
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (p : A -> \Bool) (h1 : Heap A)
       (h2 : Heap A),
-      List.count p (convert.into.list (merge.via ordering h1 h2))
-      = List.count p (convert.into.list h1) \add List.count p (convert.into.list h2).
+      List.count p ((merge.via ordering h1 h2) \into \List[A])
+      = List.count p (h1 \into \List[A]) \add List.count p (h2 \into \List[A]).
 Proof.
   intros A ordering p h1.
   match &h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end by Tree.Heap.induction.
@@ -849,10 +851,10 @@ Proof.
     match &h2 with | Leaf | Node (l2 by _) a2 (r2 by IH2) k2 end by Tree.Heap.induction.
     + leibniz (merging.via.right.identity &ordering (Node &l1 &a1 &r1 &k1)) in |- *.
       match (Nat0.Fast.Law.addition.identity
-        (List.count &p (convert.into.list (Node &l1 &a1 &r1 &k1))))
+        (List.count &p ((Node &l1 &a1 &r1 &k1) \into \List[&A])))
         with | _ z end.
       let proof e
-        : List.count &p (convert.into.list (@Leaf &A)) = Nat0.Fast.Zero
+        : List.count &p ((@Leaf &A) \into \List[&A]) = Nat0.Fast.Zero
         := Identity.reflexivity _.
       leibniz
         -> &e,
@@ -870,15 +872,15 @@ Proof.
         leibniz (Tree.Heap.Law.conversion.counting &p &l1 &a1 &r1 &k1) in |- *.
         leibniz
           (Nat0.Fast.Law.addition.associativity
-            (List.count &p (convert.into.list &l1))
-            (List.count &p (&a1 :: []) \add List.count &p (convert.into.list &r1))
-            (List.count &p (convert.into.list (Node &l2 &a2 &r2 &k2))))
+            (List.count &p (&l1 \into \List[&A]))
+            (List.count &p (&a1 :: []) \add List.count &p (&r1 \into \List[&A]))
+            (List.count &p ((Node &l2 &a2 &r2 &k2) \into \List[&A])))
           in |- *.
         leibniz
           (Nat0.Fast.Law.addition.associativity
             (List.count &p (&a1 :: []))
-            (List.count &p (convert.into.list &r1))
-            (List.count &p (convert.into.list (Node &l2 &a2 &r2 &k2))))
+            (List.count &p (&r1 \into \List[&A]))
+            (List.count &p ((Node &l2 &a2 &r2 &k2) \into \List[&A])))
           in |- *.
         quod idem est.
       * leibniz (merging.via.right.specification &ordering &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c)
@@ -892,14 +894,14 @@ Proof.
         leibniz
           (Tree.Heap.Law.addition_left_commutativity
             (List.count &p (&a2 :: []))
-            (List.count &p (convert.into.list (Node &l1 &a1 &r1 &k1)))
-            (List.count &p (convert.into.list &r2)))
+            (List.count &p ((Node &l1 &a1 &r1 &k1) \into \List[&A]))
+            (List.count &p (&r2 \into \List[&A])))
           in |- *.
         leibniz
           (Tree.Heap.Law.addition_left_commutativity
-            (List.count &p (convert.into.list &l2))
-            (List.count &p (convert.into.list (Node &l1 &a1 &r1 &k1)))
-            (List.count &p (&a2 :: []) \add List.count &p (convert.into.list &r2)))
+            (List.count &p (&l2 \into \List[&A]))
+            (List.count &p ((Node &l1 &a1 &r1 &k1) \into \List[&A]))
+            (List.count &p (&a2 :: []) \add List.count &p (&r2 \into \List[&A])))
           in |- *.
         quod idem est.
 Qed.
@@ -998,8 +1000,8 @@ End preservation. (* Tree.Heap.Min.Law.merging.preservation *)
 Theorem counting
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (p : A -> \Bool) (h1 : Heap A) (h2 : Heap A),
-      List.count p (convert.into.list (merge h1 h2))
-      = List.count p (convert.into.list h1) \add List.count p (convert.into.list h2).
+      List.count p ((merge h1 h2) \into \List[A])
+      = List.count p (h1 \into \List[A]) \add List.count p (h2 \into \List[A]).
 Proof.
   intros A E R O p h1 h2.
   ipso (merging.via.counting (\precedes_or_equal_to) p h1 h2).
@@ -1048,23 +1050,23 @@ End preservation. (* Tree.Heap.Min.Law.pushing.via.preservation *)
 (* Tree.Heap.Min.Law.pushing.via.counting *)
 Theorem counting
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (p : A -> \Bool) (a : A) (h : Heap A),
-      List.count p (convert.into.list (push.via ordering a h))
-        = List.count p (a :: convert.into.list h).
+      List.count p ((push.via ordering a h) \into \List[A])
+        = List.count p (a :: (h \into \List[A])).
 Proof.
   intros A ordering p a h.
   unfold push.via in |- *.
   leibniz (merging.via.counting &ordering &p (node Leaf &a Leaf) &h) in |- *.
   let proof e
-    : convert.into.list (node Leaf &a Leaf) = &a :: []
+    : (node Leaf &a Leaf) \into \List[&A] = &a :: []
     := Identity.reflexivity _.
   let proof f
-    : &a :: convert.into.list &h = (&a :: []) ++ convert.into.list &h
+    : &a :: (&h \into \List[&A]) = (&a :: []) ++ (&h \into \List[&A])
     := Identity.reflexivity _.
   leibniz
     -> &e,
     -> &f
     in |- *.
-  leibniz (List.Law.counting.additivity.over.concatenation &p (&a :: []) (convert.into.list &h))
+  leibniz (List.Law.counting.additivity.over.concatenation &p (&a :: []) (&h \into \List[&A]))
     in |- *.
   quod idem est.
 Qed.
@@ -1100,7 +1102,7 @@ End preservation. (* Tree.Heap.Min.Law.pushing.preservation *)
 Theorem counting
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (p : A -> \Bool) (a : A) (h : Heap A),
-      List.count p (convert.into.list (push a h)) = List.count p (a :: convert.into.list h).
+      List.count p ((push a h) \into \List[A]) = List.count p (a :: (h \into \List[A])).
 Proof.
   intros A E R O p a h.
   ipso (pushing.via.counting (\precedes_or_equal_to) p a h).
@@ -1183,7 +1185,7 @@ Theorem counting
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (p : A -> \Bool) (h : Heap A) (a : A)
       (h' : Heap A),
       pop.via ordering h = Some (a \product h') ->
-      List.count p (convert.into.list h) = List.count p (a :: convert.into.list h').
+      List.count p (h \into \List[A]) = List.count p (a :: (h' \into \List[A])).
 Proof.
   intros A ordering p h a h' e.
   match &h with | | l b r k end; try? [quod est absurdum].
@@ -1196,20 +1198,20 @@ Proof.
     in |- *.
   leibniz (Tree.Heap.Law.conversion.counting &p &l &b &r &k) in |- *.
   let proof d
-    : &b :: convert.into.list (merge.via &ordering &l &r)
-                  = (&b :: []) ++ convert.into.list (merge.via &ordering &l &r)
+    : &b :: ((merge.via &ordering &l &r) \into \List[&A])
+                  = (&b :: []) ++ ((merge.via &ordering &l &r) \into \List[&A])
     := Identity.reflexivity _.
   leibniz &d in |- *.
   leibniz
     (List.Law.counting.additivity.over.concatenation
-      &p (&b :: []) (convert.into.list (merge.via &ordering &l &r)))
+      &p (&b :: []) ((merge.via &ordering &l &r) \into \List[&A]))
     in |- *.
   leibniz (merging.via.counting &ordering &p &l &r) in |- *.
   leibniz
     (Tree.Heap.Law.addition_left_commutativity
-      (List.count &p (convert.into.list &l))
+      (List.count &p (&l \into \List[&A]))
       (List.count &p (&b :: []))
-      (List.count &p (convert.into.list &r)))
+      (List.count &p (&r \into \List[&A])))
     in |- *.
   quod idem est.
 Qed.
@@ -1258,7 +1260,7 @@ Theorem counting
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (p : A -> \Bool) (h : Heap A) (a : A) (h' : Heap A),
       pop h = Some (a \product h')
-      -> List.count p (convert.into.list h) = List.count p (a :: convert.into.list h').
+      -> List.count p (h \into \List[A]) = List.count p (a :: (h' \into \List[A])).
 Proof.
   intros A E R O p h a h'.
   ipso (popping.via.counting (\precedes_or_equal_to) p h a h').
@@ -1536,8 +1538,8 @@ End preservation. (* Tree.Heap.Max.Law.merging.via.preservation *)
 Theorem counting
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (p : A -> \Bool) (h1 : Heap A)
       (h2 : Heap A),
-      List.count p (convert.into.list (merge.via ordering h1 h2))
-      = List.count p (convert.into.list h1) \add List.count p (convert.into.list h2).
+      List.count p ((merge.via ordering h1 h2) \into \List[A])
+      = List.count p (h1 \into \List[A]) \add List.count p (h2 \into \List[A]).
 Proof.
   intros A ordering p h1 h2.
   ipso (Tree.Heap.Min.Law.merging.via.counting (\fun (x : &A) (y : &A) . &ordering y x) &p &h1 &h2).
@@ -1637,8 +1639,8 @@ End preservation. (* Tree.Heap.Max.Law.merging.preservation *)
 Theorem counting
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (p : A -> \Bool) (h1 : Heap A) (h2 : Heap A),
-      List.count p (convert.into.list (merge h1 h2))
-      = List.count p (convert.into.list h1) \add List.count p (convert.into.list h2).
+      List.count p ((merge h1 h2) \into \List[A])
+      = List.count p (h1 \into \List[A]) \add List.count p (h2 \into \List[A]).
 Proof.
   intros A E R O p h1 h2.
   ipso (merging.via.counting (\precedes_or_equal_to) p h1 h2).
@@ -1688,8 +1690,8 @@ End preservation. (* Tree.Heap.Max.Law.pushing.via.preservation *)
 (* Tree.Heap.Max.Law.pushing.via.counting *)
 Theorem counting
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (p : A -> \Bool) (a : A) (h : Heap A),
-      List.count p (convert.into.list (push.via ordering a h))
-        = List.count p (a :: convert.into.list h).
+      List.count p ((push.via ordering a h) \into \List[A])
+        = List.count p (a :: (h \into \List[A])).
 Proof.
   intros A ordering p a h.
   ipso (Tree.Heap.Min.Law.pushing.via.counting (\fun (x : &A) (y : &A) . &ordering y x) &p &a &h).
@@ -1726,7 +1728,7 @@ End preservation. (* Tree.Heap.Max.Law.pushing.preservation *)
 Theorem counting
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (p : A -> \Bool) (a : A) (h : Heap A),
-      List.count p (convert.into.list (push a h)) = List.count p (a :: convert.into.list h).
+      List.count p ((push a h) \into \List[A]) = List.count p (a :: (h \into \List[A])).
 Proof.
   intros A E R O p a h.
   ipso (pushing.via.counting (\precedes_or_equal_to) p a h).
@@ -1793,7 +1795,7 @@ Theorem counting
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (p : A -> \Bool) (h : Heap A) (a : A)
       (h' : Heap A),
       pop.via ordering h = Some (a \product h') ->
-      List.count p (convert.into.list h) = List.count p (a :: convert.into.list h').
+      List.count p (h \into \List[A]) = List.count p (a :: (h' \into \List[A])).
 Proof.
   intros A ordering p h a h' e.
   ipso
@@ -1845,7 +1847,7 @@ Theorem counting
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (p : A -> \Bool) (h : Heap A) (a : A) (h' : Heap A),
       pop h = Some (a \product h')
-      -> List.count p (convert.into.list h) = List.count p (a :: convert.into.list h').
+      -> List.count p (h \into \List[A]) = List.count p (a :: (h' \into \List[A])).
 Proof.
   intros A E R O p h a h'.
   ipso (popping.via.counting (\precedes_or_equal_to) p h a h').
@@ -1865,6 +1867,9 @@ Abbreviation Heap := Heap.T.
 End Tree. (* Tree *)
 
 #[export]
+Existing Instance Tree.Heap.Tree_Heap_into_list.
+
+#[export]
 Existing Instance Tree.Heap.Tree_Heap_iterable.
 
 #[export]
@@ -1872,7 +1877,7 @@ Instance Tree_Heap_sized
   : \forall {A : \Universe}, Sized (Tree.Heap A) :=
   \fun (A : \Universe) .
     ({| Sized.cardinality :=
-          \fun (h : Tree.Heap A) . \cardinality (Tree.Heap.convert.into.list h) |}).
+          \fun (h : Tree.Heap A) . \cardinality (h \into \List[A]) |}).
 
 #[export]
 Instance Tree_Heap_container

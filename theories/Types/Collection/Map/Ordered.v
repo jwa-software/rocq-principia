@@ -32,6 +32,7 @@ From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
 From Principia Require Import Types.Typeclass.Monad.
@@ -58,7 +59,7 @@ Inductive T
   | introduction
       : \forall (t : Tree.Canonical (K \Product V)),
           Assert
-            (Tree.Bst.test.ordered (\pi_1 \map (Tree.Canonical.convert.into.tree t)))
+            (Tree.Bst.test.ordered (\pi_1 \map (t \into Tree.Binary (K \Product V))))
           -> T K V.
 
 #[global]
@@ -1828,7 +1829,7 @@ Theorem conversion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (t : Tree.Binary (K \Product V)),
       Tree.Bst.Ordered R (\pi_1 \map t)
-      -> Map.Ordered.tree.find k t = Map.Ordered.list.find k (Tree.Binary.convert.into.list t).
+      -> Map.Ordered.tree.find k t = Map.Ordered.list.find k (t \into \List[K \Product V]).
 Proof.
   intros K E R O V k t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
@@ -1845,7 +1846,7 @@ Proof.
     modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &al |- below.
     lemma inside
       : \forall (q : &K \Product &V),
-          (q \in Tree.Binary.convert.into.list &l) -> ((\pi_1 q) \precedes (\pi_1 &b)) = true.
+          (q \in (&l \into \List[&K \Product &V])) -> ((\pi_1 q) \precedes (\pi_1 &b)) = true.
     {
       intros q m.
       modus aequans (Tree.Binary.Law.conversion.membership _ _), &m |- c.
@@ -1855,20 +1856,21 @@ Proof.
     }
     let proof front := List.Law.quantification.all.backward.specification &inside.
     simpl.
-    leibniz (Tree.Binary.Law.conversion.case.recurrence &l &b &r) in |- *.
+    leibniz (Tree.Binary.Law.conversion.into.list.case.recurrence &l &b &r) in |- *.
     match (&k <=> (\pi_1 &b)) with | Less | Equal | Greater end |- c.
-    + lemma none : Map.Ordered.list.find &k (&b :: Tree.Binary.convert.into.list &r) = None.
+    + lemma none
+        : Map.Ordered.list.find &k (&b :: (&r \into \List[&K \Product &V])) = None.
       {
         simpl.
         leibniz &c in |- *.
         quod idem est.
       }
-      let proof p := list.search.prefix &k (Tree.Binary.convert.into.list &l) _ &none.
+      let proof p := list.search.prefix &k (&l \into \List[&K \Product &V]) _ &none.
       ipso (trans (&IHl &ol), (symm &p)).
     + modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &b)), &c |- kb.
       leibniz (symm &kb) in &front.
-      let proof s := list.search.suffix &k (Tree.Binary.convert.into.list &l)
-        (&b :: Tree.Binary.convert.into.list &r) &front.
+      let proof s := list.search.suffix &k (&l \into \List[&K \Product &V])
+        (&b :: (&r \into \List[&K \Product &V])) &front.
       leibniz &s in |- *.
       simpl.
       leibniz &c in |- *.
@@ -1881,8 +1883,8 @@ Proof.
             (\fun (q : &K \Product &V) (h : ((\pi_1 q) \precedes (\pi_1 &b)) = true) .
               Ordered.Law.order.strict.transitivity (\pi_1 q) (\pi_1 &b) &k h &bk')
             &front.
-      let proof s := list.search.suffix &k (Tree.Binary.convert.into.list &l)
-        (&b :: Tree.Binary.convert.into.list &r) &front'.
+      let proof s := list.search.suffix &k (&l \into \List[&K \Product &V])
+        (&b :: (&r \into \List[&K \Product &V])) &front'.
       leibniz &s in |- *.
       simpl.
       leibniz &c in |- *.
@@ -1901,8 +1903,8 @@ Module assertion. (* Map.Ordered.Law.assertion *)
 #[local]
 Lemma keys
   : \forall {K : \Universe} {V : \Universe} (t : Tree.Binary (K \Product V)),
-      Tree.Binary.convert.into.list (\pi_1 \map t)
-      = \pi_1 \map (Tree.Binary.convert.into.list t).
+      (\pi_1 \map t) \into \List[K]
+      = \pi_1 \map (t \into \List[K \Product V]).
 Proof.
   intros K V t.
   ipso (Tree.Binary.Law.conversion.mapping \pi_1 &t).
@@ -1932,7 +1934,7 @@ Theorem order
       Assert (Tree.Bst.test.ordered (\pi_1 \map t))
       -> List.Sorted
           (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b))
-          (Tree.Binary.convert.into.list t).
+          (t \into \List[K \Product V]).
 Proof.
   intros K E R O V t p.
   let proof o := modus aequans (Tree.Bst.Law.order.reflection _), &p.
@@ -2015,7 +2017,7 @@ Definition find
       (k : K) (m : T K V) .
   match m with
   | Map.Ordered.introduction t _ =>
-      Map.Ordered.tree.find k (Tree.Canonical.convert.into.tree t)
+      Map.Ordered.tree.find k (t \into Tree.Binary (K \Product V))
   end.
 
 (* [m] with the pair [p], which replaces any value at the key of [p]. *)
@@ -2031,7 +2033,7 @@ Definition insert
   match m with
   | Map.Ordered.introduction t q =>
       build
-        (Map.Ordered.list.insert p (Tree.Canonical.convert.into.list t))
+        (Map.Ordered.list.insert p (t \into \List[K \Product V]))
         (Law1.list.insertion.order p _ (Law1.assertion.order _ q))
   end.
 
@@ -2048,7 +2050,7 @@ Definition remove
   match m with
   | Map.Ordered.introduction t q =>
       build
-        (Map.Ordered.list.remove k (Tree.Canonical.convert.into.list t))
+        (Map.Ordered.list.remove k (t \into \List[K \Product V]))
         (Law1.list.removal.order k _ (Law1.assertion.order _ q))
   end.
 
@@ -2067,61 +2069,49 @@ Definition extend
   | Some _ => m
   end.
 
-Module convert. (* Map.Ordered.convert *)
-
-Module into. (* Map.Ordered.convert.into *)
-
 (* The canonical tree of the pairs of [m]. *)
-(* Map.Ordered.convert.into.tree *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *    Ordered R -> \forall {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop},
- *    Ordered RV -> Map.Ordered K V -> Tree.Canonical (K \Product V)]
- *)
-Definition tree
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
-      (m : T K V) .
-  match m with
-  | Map.Ordered.introduction t _ => t
-  end.
+#[export]
+Instance Map_Ordered_into_tree_canonical
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV},
+      T K V \Into Tree.Canonical (K \Product V) :=
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
+    (V : \Universe) (EV : Comparable V) (RV : V -> V -> \Prop) (OV : Ordered RV) .
+    ({| Into.into :=
+        \fun (m : T K V) .
+          match m with
+          | Map.Ordered.introduction t _ => t
+          end |}).
 
 (* The pairs in the order of their keys. *)
-(* Map.Ordered.convert.into.list *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *    Ordered R -> \forall {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop},
- *    Ordered RV -> Map.Ordered K V -> \List[K \Product V]]
- *)
-Definition list
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
-      (m : T K V) .
-  Tree.Canonical.convert.into.list (convert.into.tree m).
-
-End into. (* Map.Ordered.convert.into *)
-
-Module from. (* Map.Ordered.convert.from *)
+#[export]
+Instance Map_Ordered_into_list
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV},
+      T K V \Into \List[K \Product V] :=
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
+    (V : \Universe) (EV : Comparable V) (RV : V -> V -> \Prop) (OV : Ordered RV) .
+    ({| Into.into :=
+        \fun (m : T K V) .
+          (m \into Tree.Canonical (K \Product V)) \into \List[K \Product V] |}).
 
 (* The map of the pairs of [l]; of two pairs with one key, the later one stands. *)
-(* Map.Ordered.convert.from.list *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *    Ordered R -> \forall {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop},
- *    Ordered RV -> \List[K \Product V] -> Map.Ordered K V]
- *)
-Definition list
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
-      (l : \List[K \Product V]) .
-  build
-    (Map.Ordered.list.flush
-      (List.fold.left
-        (\fun (s : \List[Option (\List[K \Product V])]) (p : K \Product V) .
-          Map.Ordered.list.push (p :: []) s)
-        [] l))
-    (Law1.list.stacking.flattening _ (Law1.list.stacking.iteration l [] \verum)).
-
-End from. (* Map.Ordered.convert.from *)
-
-End convert. (* Map.Ordered.convert *)
+#[export]
+Instance List_into_map_ordered
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV},
+      \List[K \Product V] \Into T K V :=
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
+    (V : \Universe) (EV : Comparable V) (RV : V -> V -> \Prop) (OV : Ordered RV) .
+    ({| Into.into :=
+        \fun (l : \List[K \Product V]) .
+          build
+            (Map.Ordered.list.flush
+              (List.fold.left
+                (\fun (s : \List[Option (\List[K \Product V])]) (p : K \Product V) .
+                  Map.Ordered.list.push (p :: []) s)
+                [] l))
+            (Law1.list.stacking.flattening _ (Law1.list.stacking.iteration l [] \verum)) |}).
 
 (* A key and its value, written as a pair of the map. *)
 #[global]
@@ -2131,7 +2121,7 @@ Notation "k \mapsto v" := (k \product v)
 (* The map of the pairs written; of two pairs at one key the later stands. *)
 #[global]
 Notation "{ x , .. , y }" :=
-  (Map.Ordered.convert.from.list (List.Cons x .. (List.Cons y List.Nil) ..))
+  ((List.Cons x .. (List.Cons y List.Nil) ..) \into T _ _)
   : principia_map_ordered_scope.
 
 (* The keys of both maps; at a key of both, [f] merges the value in [m1] with the value in
@@ -2150,7 +2140,7 @@ Definition union
   | Map.Ordered.introduction t1 q1, Map.Ordered.introduction t2 q2 =>
       build
         (Map.Ordered.list.merge f
-          (Tree.Canonical.convert.into.list t1) (Tree.Canonical.convert.into.list t2))
+          (t1 \into \List[K \Product V]) (t2 \into \List[K \Product V]))
         (Law1.list.merging.order f _ _ (Law1.assertion.order _ q1) (Law1.assertion.order _ q2))
   end.
 
@@ -2170,7 +2160,7 @@ Definition intersection
   | Map.Ordered.introduction t1 q1 =>
       build
         (Map.Ordered.list.intersect f
-          (Tree.Canonical.convert.into.list t1) (convert.into.list m2))
+          (t1 \into \List[K \Product V]) (m2 \into \List[K \Product V]))
         (Law1.list.intersecting.order f _ _ (Law1.assertion.order _ q1))
   end.
 
@@ -2188,7 +2178,7 @@ Definition filter
   | Map.Ordered.introduction t q =>
       build
         (List.filter (\fun (x : K \Product V) . p (\pi_1 x) (\pi_2 x))
-          (Tree.Canonical.convert.into.list t))
+          (t \into \List[K \Product V]))
         (List.Law.sortedness.filtering _ _ _ (Law1.assertion.order _ q))
   end.
 
@@ -2220,7 +2210,7 @@ Definition map
   | Map.Ordered.introduction t q =>
       build
         ((\fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x))))
-          \map (Tree.Canonical.convert.into.list t))
+          \map (t \into \List[K \Product V]))
         (Law1.list.mapping.order f _ (Law1.assertion.order _ q))
   end.
 
@@ -2236,7 +2226,7 @@ Definition list
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V) .
-  \pi_1 \map (convert.into.list m).
+  \pi_1 \map (m \into \List[K \Product V]).
 
 (* The keys of [m], as a set. *)
 (* Map.Ordered.keys.menge *)
@@ -2248,7 +2238,7 @@ Definition menge
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V) .
-  Menge.Ordered.convert.from.list (list m).
+  (list m) \into Menge.Ordered K.
 
 End keys. (* Map.Ordered.keys *)
 
@@ -2262,7 +2252,7 @@ Definition values
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V) .
-  \pi_2 \map (convert.into.list m).
+  \pi_2 \map (m \into \List[K \Product V]).
 
 (* [f] applied to each key and its value in increasing order of the keys, the accumulator
  * first.
@@ -2278,7 +2268,7 @@ Definition fold
       {B : \Universe} (f : B -> K -> V -> B) (z : B) (m : T K V) .
   List.fold.left
     (\fun (acc : B) (p : K \Product V) . f acc (\pi_1 p) (\pi_2 p))
-    z (convert.into.list m).
+    z (m \into \List[K \Product V]).
 
 (* The number of keys. *)
 (* Map.Ordered.size *)
@@ -2290,7 +2280,7 @@ Definition size
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V) .
-  \cardinality (convert.into.tree m).
+  \cardinality (m \into Tree.Canonical (K \Product V)).
 
 #[export]
 Instance Map_Ordered_sized
@@ -2311,7 +2301,7 @@ Definition minimum
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V) .
-  Tree.Bst.minimum (Tree.Canonical.convert.into.tree (convert.into.tree m)).
+  Tree.Bst.minimum ((m \into Tree.Canonical (K \Product V)) \into Tree.Binary (K \Product V)).
 
 (* The pair of the greatest key. *)
 (* Map.Ordered.maximum *)
@@ -2323,7 +2313,7 @@ Definition maximum
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V) .
-  Tree.Bst.maximum (Tree.Canonical.convert.into.tree (convert.into.tree m)).
+  Tree.Bst.maximum ((m \into Tree.Canonical (K \Product V)) \into Tree.Binary (K \Product V)).
 
 (* The pair whose key is the greatest at or below [k]. *)
 (* Map.Ordered.floor *)
@@ -2335,7 +2325,8 @@ Definition floor
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (m : T K V) .
-  Map.Ordered.tree.floor k (Tree.Canonical.convert.into.tree (convert.into.tree m)).
+  Map.Ordered.tree.floor k
+    ((m \into Tree.Canonical (K \Product V)) \into Tree.Binary (K \Product V)).
 
 (* The pair whose key is the least at or above [k]. *)
 (* Map.Ordered.ceiling *)
@@ -2347,7 +2338,8 @@ Definition ceiling
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (m : T K V) .
-  Map.Ordered.tree.ceiling k (Tree.Canonical.convert.into.tree (convert.into.tree m)).
+  Map.Ordered.tree.ceiling k
+    ((m \into Tree.Canonical (K \Product V)) \into Tree.Binary (K \Product V)).
 
 Module test. (* Map.Ordered.test *)
 
@@ -2382,7 +2374,7 @@ Definition included
       | None   => false
       | Some w => (\pi_2 p) == w
       end)
-    (convert.into.list m1).
+    (m1 \into \List[K \Product V]).
 
 End test. (* Map.Ordered.test *)
 
@@ -2420,7 +2412,7 @@ Definition equal_to
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m1 : T K V) (m2 : T K V) .
-  (convert.into.tree m1) == (convert.into.tree m2).
+  (m1 \into Tree.Canonical (K \Product V)) == (m2 \into Tree.Canonical (K \Product V)).
 
 (* [m1] comes before [m2] when its pairs, in order, come before those of [m2]
  * lexicographically.
@@ -2434,7 +2426,8 @@ Definition Precedes
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m1 : T K V) (m2 : T K V) .
-  List.Precedes (Product.Precedes R RV) (convert.into.list m1) (convert.into.list m2).
+  List.Precedes (Product.Precedes R RV)
+    (m1 \into \List[K \Product V]) (m2 \into \List[K \Product V]).
 
 (* Map.Ordered.precedes *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
@@ -2445,7 +2438,7 @@ Definition precedes
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m1 : T K V) (m2 : T K V) .
-  (convert.into.list m1) \precedes (convert.into.list m2).
+  (m1 \into \List[K \Product V]) \precedes (m2 \into \List[K \Product V]).
 
 Module hash. (* Map.Ordered.hash *)
 
@@ -2461,7 +2454,7 @@ Definition absorb
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       {S : \Universe} {Code : \Universe} {H : Hasher S Code} {XK : Hash K} {XV : Hash V}
         (m : T K V) .
-  Hash.absorb (H := H) (convert.into.tree m).
+  Hash.absorb (H := H) (m \into Tree.Canonical (K \Product V)).
 
 End hash. (* Map.Ordered.hash *)
 
@@ -2474,7 +2467,7 @@ Instance Map_Ordered_iterable
   \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
     (V : \Universe) (EV : Comparable V) (RV : V -> V -> \Prop) (OV : Ordered RV) .
     ({| Iterable.State := \List[K \Product V]
-      ; Iterable.seed := \fun (m : T K V) . convert.into.list m
+      ; Iterable.seed := \fun (m : T K V) . m \into \List[K \Product V]
       ; Iterable.iterator :=
           {| Iterator.next := \fun (l : \List[K \Product V]) . List.pop l
            ; Iterator.wf := List.wf |} |}).
@@ -2634,8 +2627,28 @@ Proof.
       * ipso &rest.
 Qed.
 
-(* The laws of the conversions, joined below with those of [convert.from.list]. *)
+(* The laws of the conversions, joined below with those of the conversion from a list. *)
 Module conversion1. (* Map.Ordered.Law.conversion *)
+
+Module into. (* Map.Ordered.Law.conversion.into *)
+
+Module list. (* Map.Ordered.Law.conversion.into.list *)
+
+(* Map.Ordered.Law.conversion.into.list.computation *)
+Theorem computation
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
+      (m : T K V),
+      m \into \List[K \Product V]
+      = (m \into Tree.Canonical (K \Product V)) \into \List[K \Product V].
+Proof.
+  intros K E R O V EV RV OV m.
+  quod idem est.
+Qed.
+
+End list. (* Map.Ordered.Law.conversion.into.list *)
+
+End into. (* Map.Ordered.Law.conversion.into *)
 
 (* Map.Ordered.Law.conversion.order *)
 Theorem order
@@ -2644,7 +2657,7 @@ Theorem order
       (m : T K V),
       List.Sorted
         (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b))
-        (convert.into.list m).
+        (m \into \List[K \Product V]).
 Proof.
   intros K E R O V EV RV OV m.
   match &m with | introduction t q end.
@@ -2659,7 +2672,7 @@ Theorem building
       (l : \List[K \Product V])
       (s : List.Sorted
             (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) l),
-      convert.into.list (build l s) = l.
+      (build l s) \into \List[K \Product V] = l.
 Proof.
   intros K E R O V EV RV OV l s.
   ipso (Tree.Canonical.Law.building.flattening &l).
@@ -2671,7 +2684,7 @@ Theorem search
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (m : T K V),
-      find k m = Map.Ordered.list.find k (convert.into.list m).
+      find k m = Map.Ordered.list.find k (m \into \List[K \Product V]).
 Proof.
   intros K E R O V EV RV OV k m.
   match &m with | introduction t q end.
@@ -2683,7 +2696,7 @@ Theorem retrieval
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (v : V) (m : T K V),
-      find k m = Some v \Biconditional ((k \product v) \in convert.into.list m).
+      find k m = Some v \Biconditional ((k \product v) \in (m \into \List[K \Product V])).
 Proof.
   intros K E R O V EV RV OV k v m.
   leibniz (search &k &m) in |- *.
@@ -2696,7 +2709,7 @@ Theorem injectivity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m1 : T K V) (m2 : T K V),
-      convert.into.list m1 = convert.into.list m2 -> m1 = m2.
+      m1 \into \List[K \Product V] = m2 \into \List[K \Product V] -> m1 = m2.
 Proof.
   intros K E R O V EV RV OV m1 m2.
   match &m1 with | introduction t1 q1 end.
@@ -2716,10 +2729,12 @@ Theorem size
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V),
-      \cardinality (convert.into.list m) = \cardinality m.
+      \cardinality (m \into \List[K \Product V]) = \cardinality m.
 Proof.
   intros K E R O V EV RV OV m.
-  ipso (Tree.Binary.Law.conversion.size (Tree.Canonical.convert.into.tree (convert.into.tree &m))).
+  leibniz (into.list.computation &m) in |- *.
+  ipso (Tree.Binary.Law.conversion.size
+    ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V))).
 Qed.
 
 End conversion1. (* Map.Ordered.Law.conversion *)
@@ -2735,8 +2750,8 @@ Proof.
   intros K E R O V EV RV OV m1 m2 h.
   lemma same
     : \forall (k : &K),
-        Map.Ordered.list.find k (convert.into.list &m1)
-        = Map.Ordered.list.find k (convert.into.list &m2).
+        Map.Ordered.list.find k (&m1 \into \List[&K \Product &V])
+        = Map.Ordered.list.find k (&m2 \into \List[&K \Product &V]).
   {
     intro k.
     ipso (trans (symm (conversion1.search &k &m1)), (trans (&h &k), (conversion1.search &k &m2))).
@@ -2794,10 +2809,12 @@ Lemma counted
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V),
-      \cardinality (convert.into.list m) = \cardinality m.
+      \cardinality (m \into \List[K \Product V]) = \cardinality m.
 Proof.
   intros K E R O V EV RV OV m.
-  ipso (Tree.Binary.Law.conversion.size (Tree.Canonical.convert.into.tree (convert.into.tree &m))).
+  leibniz (conversion1.into.list.computation &m) in |- *.
+  ipso (Tree.Binary.Law.conversion.size
+    ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V))).
 Qed.
 
 (* Map.Ordered.Law.lengthened *)
@@ -2919,7 +2936,8 @@ Theorem conversion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (p : K \Product V) (m : T K V),
-      convert.into.list (insert p m) = Map.Ordered.list.insert p (convert.into.list m).
+      (insert p m) \into \List[K \Product V]
+      = Map.Ordered.list.insert p (m \into \List[K \Product V]).
 Proof.
   intros K E R O V EV RV OV p m.
   match &m with | introduction t q end.
@@ -2948,12 +2966,13 @@ Theorem independence
 Proof.
   intros K E R O V EV RV OV j k v m jk.
   euclid find &j (insert (&k \product &v) &m)
-    = Map.Ordered.list.find &j (convert.into.list (insert (&k \product &v) &m))
+    = Map.Ordered.list.find &j ((insert (&k \product &v) &m) \into \List[&K \Product &V])
       per Law2.conversion1.search &j (insert (&k \product &v) &m)
-    = Map.Ordered.list.find &j (Map.Ordered.list.insert (&k \product &v) (convert.into.list &m))
+    = Map.Ordered.list.find &j
+        (Map.Ordered.list.insert (&k \product &v) (&m \into \List[&K \Product &V]))
       per conversion (&k \product &v) &m
-    = Map.Ordered.list.find &j (convert.into.list &m)
-      per Law1.list.insertion.independence &j &k &v (convert.into.list &m) &jk
+    = Map.Ordered.list.find &j (&m \into \List[&K \Product &V])
+      per Law1.list.insertion.independence &j &k &v (&m \into \List[&K \Product &V]) &jk
     = find &j &m
       per Law2.conversion1.search &j &m.
 Qed.
@@ -3049,7 +3068,7 @@ Proof.
     in |- *.
   leibniz (conversion (&k \product &v) &m) in |- *.
   leibniz (Law2.conversion1.search &k &m) in &t.
-  match (Map.Ordered.list.find &k (convert.into.list &m)) with | | w end |- f.
+  match (Map.Ordered.list.find &k (&m \into \List[&K \Product &V])) with | | w end |- f.
   - ipso (lengthened &k &v _ &f).
   - ex &t quodlibet.
 Qed.
@@ -3069,7 +3088,7 @@ Proof.
     in |- *.
   leibniz (conversion (&k \product &v) &m) in |- *.
   leibniz (Law2.conversion1.search &k &m) in &t.
-  match (Map.Ordered.list.find &k (convert.into.list &m)) with | | w end |- f.
+  match (Map.Ordered.list.find &k (&m \into \List[&K \Product &V])) with | | w end |- f.
   - ex &t quodlibet.
   - ipso (kept &k &v &w _ &f).
 Qed.
@@ -3283,7 +3302,8 @@ Theorem conversion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (m : T K V),
-      convert.into.list (remove k m) = Map.Ordered.list.remove k (convert.into.list m).
+      (remove k m) \into \List[K \Product V]
+      = Map.Ordered.list.remove k (m \into \List[K \Product V]).
 Proof.
   intros K E R O V EV RV OV k m.
   match &m with | introduction t q end.
@@ -3312,11 +3332,11 @@ Theorem independence
 Proof.
   intros K E R O V EV RV OV j k m jk.
   euclid find &j (remove &k &m)
-    = Map.Ordered.list.find &j (convert.into.list (remove &k &m))
+    = Map.Ordered.list.find &j ((remove &k &m) \into \List[&K \Product &V])
       per Law2.conversion1.search &j (remove &k &m)
-    = Map.Ordered.list.find &j (Map.Ordered.list.remove &k (convert.into.list &m))
+    = Map.Ordered.list.find &j (Map.Ordered.list.remove &k (&m \into \List[&K \Product &V]))
       per conversion &k &m
-    = Map.Ordered.list.find &j (convert.into.list &m)
+    = Map.Ordered.list.find &j (&m \into \List[&K \Product &V])
       per Law1.list.removal.independence &j &k _ (Law2.conversion1.order &m) &jk
     = find &j &m
       per Law2.conversion1.search &j &m.
@@ -3368,7 +3388,7 @@ Proof.
     in |- *.
   leibniz (conversion &k &m) in |- *.
   leibniz (Law2.conversion1.search &k &m) in &t.
-  match (Map.Ordered.list.find &k (convert.into.list &m)) with | | w end |- f.
+  match (Map.Ordered.list.find &k (&m \into \List[&K \Product &V])) with | | w end |- f.
   - ex &t quodlibet.
   - ipso (shortened &k &w _ &f).
 Qed.
@@ -3388,7 +3408,7 @@ Proof.
     in |- *.
   leibniz (conversion &k &m) in |- *.
   leibniz (Law2.conversion1.search &k &m) in &t.
-  match (Map.Ordered.list.find &k (convert.into.list &m)) with | | w end |- f.
+  match (Map.Ordered.list.find &k (&m \into \List[&K \Product &V])) with | | w end |- f.
   - ipso (unshortened &k _ &f).
   - ex &t quodlibet.
 Qed.
@@ -3404,8 +3424,8 @@ Theorem conversion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (f : V -> V -> V) (m1 : T K V) (m2 : T K V),
-      convert.into.list (union f m1 m2)
-      = Map.Ordered.list.merge f (convert.into.list m1) (convert.into.list m2).
+      (union f m1 m2) \into \List[K \Product V]
+      = Map.Ordered.list.merge f (m1 \into \List[K \Product V]) (m2 \into \List[K \Product V]).
 Proof.
   intros K E R O V EV RV OV f m1 m2.
   match &m1 with | introduction t1 q1 end.
@@ -3577,8 +3597,9 @@ Theorem conversion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (f : V -> V -> V) (m1 : T K V) (m2 : T K V),
-      convert.into.list (intersection f m1 m2)
-      = Map.Ordered.list.intersect f (convert.into.list m1) (convert.into.list m2).
+      (intersection f m1 m2) \into \List[K \Product V]
+      = Map.Ordered.list.intersect f (m1 \into \List[K \Product V])
+          (m2 \into \List[K \Product V]).
 Proof.
   intros K E R O V EV RV OV f m1 m2.
   match &m1 with | introduction t1 q1 end.
@@ -3741,8 +3762,8 @@ Theorem conversion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (p : K -> V -> \Bool) (m : T K V),
-      convert.into.list (filter p m)
-      = List.filter (\fun (x : K \Product V) . p (\pi_1 x) (\pi_2 x)) (convert.into.list m).
+      (filter p m) \into \List[K \Product V]
+      = List.filter (\fun (x : K \Product V) . p (\pi_1 x) (\pi_2 x)) (m \into \List[K \Product V]).
 Proof.
   intros K E R O V EV RV OV p m.
   match &m with | introduction t q end.
@@ -3849,8 +3870,9 @@ Theorem conversion
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       {W : \Universe} {EW : Comparable W} {RW : W -> W -> \Prop} {OW : Ordered RW}
       (f : V -> W) (m : T K V),
-      convert.into.list (map f m)
-      = (\fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) \map (convert.into.list m).
+      (map f m) \into \List[K \Product W]
+      = (\fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x))))
+        \map (m \into \List[K \Product V]).
 Proof.
   intros K E R O V EV RV OV W EW RW OW f m.
   match &m with | introduction t q end.
@@ -3913,8 +3935,9 @@ Proof.
   unfold values in |- *.
   leibniz (conversion &f &m) in |- *.
   let proof l := List.Law.mapping.composition
-    (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) \pi_2 (convert.into.list &m).
-  let proof r := List.Law.mapping.composition \pi_2 &f (convert.into.list &m).
+    (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) \pi_2
+    (&m \into \List[&K \Product &V]).
+  let proof r := List.Law.mapping.composition \pi_2 &f (&m \into \List[&K \Product &V]).
   ipso (trans &l, (symm &r)).
 Qed.
 
@@ -3928,12 +3951,13 @@ Theorem size
 Proof.
   intros K E R O V EV RV OV W EW RW OW f m.
   let proof l := Tree.Binary.Law.conversion.size
-    (Tree.Canonical.convert.into.tree (convert.into.tree (map &f &m))).
+    ((map &f &m \into Tree.Canonical (&K \Product &W)) \into Tree.Binary (&K \Product &W)).
   let proof r := Tree.Binary.Law.conversion.size
-    (Tree.Canonical.convert.into.tree (convert.into.tree &m)).
+    ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V)).
   let proof c := conversion &f &m.
   let proof n := List.Law.mapping.preservation.length
-    (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) (convert.into.list &m).
+    (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x))))
+    (&m \into \List[&K \Product &V]).
   ipso (trans (symm &l), (trans (congru (\cardinality), &c), (trans &n, &r))).
 Qed.
 
@@ -3951,7 +3975,8 @@ Theorem order
       List.Sorted (\precedes) (keys.list m).
 Proof.
   intros K E R O V EV RV OV m.
-  ipso (modus aequans (List.Law.sortedness.mapping (\precedes) \pi_1 (convert.into.list &m)),
+  ipso (modus aequans (List.Law.sortedness.mapping (\precedes) \pi_1
+          (&m \into \List[&K \Product &V])),
           (Law2.conversion1.order &m)).
 Qed.
 
@@ -3963,14 +3988,15 @@ Theorem membership
       test.member k m = true \Biconditional (k \in keys.list m).
 Proof.
   intros K E R O V EV RV OV k m.
-  let proof s := List.Law.mapping.membership.specification \pi_1 &k (convert.into.list &m).
+  let proof s := List.Law.mapping.membership.specification \pi_1 &k
+    (&m \into \List[&K \Product &V]).
   divide et impera.
   - intro t.
     modus aequans (membership.specification &k &m), &t |- w.
     match &w with | introduction v f end.
     let proof c := modus aequans (Law2.conversion1.retrieval &k &v &m), &f.
     lemma pair : \forsome (a : &K \Product &V),
-      (a \in convert.into.list &m) \Conjunction &k = \pi_1 a.
+      (a \in (&m \into \List[&K \Product &V])) \Conjunction &k = \pi_1 a.
     {
       exists (&k \product &v).
       ipso (&c \conj (Identity.reflexivity _)).
@@ -4000,9 +4026,9 @@ Theorem length
       \cardinality (keys.list m) = \cardinality m.
 Proof.
   intros K E R O V EV RV OV m.
-  let proof n := List.Law.mapping.preservation.length \pi_1 (convert.into.list &m).
+  let proof n := List.Law.mapping.preservation.length \pi_1 (&m \into \List[&K \Product &V]).
   let proof r := Tree.Binary.Law.conversion.size
-    (Tree.Canonical.convert.into.tree (convert.into.tree &m)).
+    ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V)).
   ipso (trans &n, &r).
 Qed.
 
@@ -4128,9 +4154,9 @@ Theorem length
       \cardinality (values m) = \cardinality m.
 Proof.
   intros K E R O V EV RV OV m.
-  let proof n := List.Law.mapping.preservation.length \pi_2 (convert.into.list &m).
+  let proof n := List.Law.mapping.preservation.length \pi_2 (&m \into \List[&K \Product &V]).
   let proof r := Tree.Binary.Law.conversion.size
-    (Tree.Canonical.convert.into.tree (convert.into.tree &m)).
+    ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V)).
   ipso (trans &n, &r).
 Qed.
 
@@ -4143,7 +4169,7 @@ Lemma stacked
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (l : \List[K \Product V]),
-      find k (convert.from.list l)
+      find k (l \into T K V)
       = Map.Ordered.list.find k
           (Map.Ordered.list.flush
             (List.fold.left
@@ -4152,7 +4178,7 @@ Lemma stacked
               [] l)).
 Proof.
   intros K E R O V EV RV OV k l.
-  leibniz (conversion1.search &k (convert.from.list &l)) in |- *.
+  leibniz (conversion1.search &k (&l \into T &K &V)) in |- *.
   ipso (congru (Map.Ordered.list.find &k), (conversion1.building _ _)).
 Qed.
 
@@ -4193,11 +4219,11 @@ Module case. (* Map.Ordered.Law.conversion.list.case *)
 Theorem base
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (V : \Universe) {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV},
-      @convert.from.list K E R O V EV RV OV []%list = \empty.
+      ([]%list \into T K V) = \empty.
 Proof.
   intros K E R O V EV RV OV.
   lemma same : \forall (k : &K),
-    find k (@convert.from.list &K &E &R &O &V &EV &RV &OV []%list) = find k \empty.
+    find k ([]%list \into T &K &V) = find k \empty.
   {
     intro k.
     quod idem est.
@@ -4212,14 +4238,14 @@ Theorem appending
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (l : \List[K \Product V]) (p : K \Product V),
-      convert.from.list (List.append p l) = insert p (convert.from.list l).
+      (List.append p l) \into T K V = insert p (l \into T K V).
 Proof.
   intros K E R O V EV RV OV l p.
   match &p with | introduction j v end.
   lemma same
     : \forall (k : &K),
-        find k (convert.from.list (List.append (&j \product &v) &l))
-        = find k (insert (&j \product &v) (convert.from.list &l)).
+        find k ((List.append (&j \product &v) &l) \into T &K &V)
+        = find k (insert (&j \product &v) (&l \into T &K &V)).
   {
     intro k.
     leibniz (stacked &k (List.append (&j \product &v) &l)) in |- *.
@@ -4234,7 +4260,7 @@ Proof.
     match (&k == &j) with | | end |- c.
     - modus aequans (Comparable.Law.equality.reflection &k &j), &c |- kj.
       leibniz &kj in |- *.
-      leibniz (insertion.retrieval &j &v (convert.from.list &l)) in |- *.
+      leibniz (insertion.retrieval &j &v (&l \into T &K &V)) in |- *.
       lemma here : Map.Ordered.list.find &j ((&j \product &v) :: []) = Some &v.
       {
         simpl.
@@ -4251,7 +4277,7 @@ Proof.
               [] &l)))
       with | | w end; quod idem est.
     - modus aequans (Setoid.Decidable.Law.equality.refutation &k &j), &c |- kj.
-      leibniz (insertion.independence &k &j &v (convert.from.list &l) &kj) in |- *.
+      leibniz (insertion.independence &k &j &v (&l \into T &K &V) &kj) in |- *.
       leibniz (stacked &k &l) in |- *.
       lemma none : Map.Ordered.list.find &k ((&j \product &v) :: []) = None.
       {
@@ -4280,7 +4306,7 @@ Theorem retrieval
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (l : \List[K \Product V]) (k : K) (v : V),
-      find k (convert.from.list (List.append (k \product v) l)) = Some v.
+      find k ((List.append (k \product v) l) \into T K V) = Some v.
 Proof.
   intros K E R O V EV RV OV l k v.
   leibniz (appending &l (&k \product &v)) in |- *.
@@ -4293,7 +4319,7 @@ Theorem independence
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (l : \List[K \Product V]) (p : K \Product V) (j : K),
       \neg (j = \pi_1 p)
-        -> find j (convert.from.list (List.append p l)) = find j (convert.from.list l).
+        -> find j ((List.append p l) \into T K V) = find j (l \into T K V).
 Proof.
   intros K E R O V EV RV OV l p j n.
   leibniz (appending &l &p) in |- *.
@@ -4322,7 +4348,11 @@ Proof.
     intro e.
     unfold equal_to in &e.
     modus aequans (Comparable.Law.equality.reflection _ _), &e |- same.
-    let proof listed := congru Tree.Canonical.convert.into.list, &same.
+    let proof listed := congru (\into \List[&K \Product &V]), &same.
+    leibniz
+      <- (Law2.conversion1.into.list.computation &m1),
+      <- (Law2.conversion1.into.list.computation &m2)
+      in &listed.
     ipso (Law2.conversion1.injectivity &m1 &m2 &listed).
   }
   lemma backward : &m1 = &m2 -> equal_to &m1 &m2 = true.
@@ -4330,7 +4360,8 @@ Proof.
     intro e.
     match &e with end.
     unfold equal_to in |- *.
-    ipso (modus aequans (Comparable.Law.equality.reflection _ _), (refl (convert.into.tree &m1))).
+    ipso (modus aequans (Comparable.Law.equality.reflection _ _),
+            (refl (&m1 \into Tree.Canonical (&K \Product &V)))).
   }
   ipso (&forward \iff &backward).
 Qed.
@@ -4349,7 +4380,8 @@ Theorem reflection
       precedes m1 m2 = true \Biconditional Precedes m1 m2.
 Proof.
   intros K E R O V EV RV OV m1 m2.
-  ipso (List.Law.order.strict.reflection (convert.into.list &m1) (convert.into.list &m2)).
+  ipso (List.Law.order.strict.reflection
+          (&m1 \into \List[&K \Product &V]) (&m2 \into \List[&K \Product &V])).
 Qed.
 
 (* Map.Ordered.Law.order.strict.irreflexivity *)
@@ -4360,7 +4392,7 @@ Theorem irreflexivity
       \neg (Precedes m m).
 Proof.
   intros K E R O V EV RV OV m.
-  ipso (List.Law.order.strict.irreflexivity (convert.into.list &m)).
+  ipso (List.Law.order.strict.irreflexivity (&m \into \List[&K \Product &V])).
 Qed.
 
 (* Map.Ordered.Law.order.strict.transitivity *)
@@ -4383,7 +4415,8 @@ Theorem trichotomy
 Proof.
   intros K E R O V EV RV OV m1 m2.
   let proof cases
-    := List.Law.order.strict.trichotomy (convert.into.list &m1) (convert.into.list &m2).
+    := List.Law.order.strict.trichotomy
+        (&m1 \into \List[&K \Product &V]) (&m2 \into \List[&K \Product &V]).
   match &cases with | st | rest end.
   - ipso (&st \disj _).
   - match &rest with | e | ts end.
@@ -4487,7 +4520,7 @@ Proof.
           | None   => false
           | Some w => (\pi_2 p) == w
           end)
-        (convert.into.list &m1).
+        (&m1 \into \List[&K \Product &V]).
   divide et impera.
   - intros t k v f.
     modus aequans &all, &t |- a.
@@ -4497,7 +4530,7 @@ Proof.
   - intro h.
     lemma each
       : \forall (p : &K \Product &V),
-          (p \in convert.into.list &m1)
+          (p \in (&m1 \into \List[&K \Product &V]))
           -> (match find (\pi_1 p) &m2 with
               | None   => false
               | Some w => (\pi_2 p) == w
@@ -4520,12 +4553,13 @@ Lemma contained
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (v : V) (m : T K V),
-      Tree.Binary.Contains (k \product v) (Tree.Canonical.convert.into.tree (convert.into.tree m))
+      Tree.Binary.Contains (k \product v)
+        ((m \into Tree.Canonical (K \Product V)) \into Tree.Binary (K \Product V))
       \Biconditional find k m = Some v.
 Proof.
   intros K E R O V EV RV OV k v m.
   let proof c := Tree.Binary.Law.conversion.membership (&k \product &v)
-    (Tree.Canonical.convert.into.tree (convert.into.tree &m)).
+    ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V)).
   let proof r := Biconditional.Law.symmetry (conversion1.retrieval &k &v &m).
   ipso (Biconditional.Law.transitivity &c &r).
 Qed.
@@ -5505,7 +5539,7 @@ Theorem specification
 Proof.
   intros K E R O V EV RV OV m.
   let proof b := Tree.Bst.Law.minimum.absence.specification
-    (Tree.Canonical.convert.into.tree (convert.into.tree &m)).
+    ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V)).
   divide et impera.
   - intros n k.
     let proof none := modus aequans &b, &n.
@@ -5515,7 +5549,8 @@ Proof.
   - intro h.
     lemma empty
       : \forall (a : &K \Product &V),
-          \neg Tree.Binary.Contains a (Tree.Canonical.convert.into.tree (convert.into.tree &m)).
+          \neg Tree.Binary.Contains a
+            ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V)).
     {
       intros a c.
       match &a with | introduction k v end.
@@ -5539,8 +5574,8 @@ Theorem specification
 Proof.
   intros K E R O V EV RV OV k v m.
   let proof b := Tree.Bst.Law.minimum.specification (&k \product &v)
-    (Tree.Canonical.convert.into.tree (convert.into.tree &m))
-    (Tree.Canonical.Law.conversion.order (convert.into.tree &m)).
+    ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V))
+    (Tree.Canonical.Law.conversion.order (&m \into Tree.Canonical (&K \Product &V))).
   divide et impera.
   - intro e.
     match (modus aequans &b, &e) with | c least end.
@@ -5557,7 +5592,8 @@ Proof.
     match &h with | fk least end.
     lemma pairs
       : \forall (p : &K \Product &V),
-          Tree.Binary.Contains p (Tree.Canonical.convert.into.tree (convert.into.tree &m))
+          Tree.Binary.Contains p
+            ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V))
           -> Closure.Reflexive (Product.Precedes &R &RV) (&k \product &v) p.
     {
       intros p c.
@@ -5583,7 +5619,7 @@ Theorem specification
 Proof.
   intros K E R O V EV RV OV m.
   let proof b := Tree.Bst.Law.maximum.absence.specification
-    (Tree.Canonical.convert.into.tree (convert.into.tree &m)).
+    ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V)).
   divide et impera.
   - intros n k.
     let proof none := modus aequans &b, &n.
@@ -5593,7 +5629,8 @@ Proof.
   - intro h.
     lemma empty
       : \forall (a : &K \Product &V),
-          \neg Tree.Binary.Contains a (Tree.Canonical.convert.into.tree (convert.into.tree &m)).
+          \neg Tree.Binary.Contains a
+            ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V)).
     {
       intros a c.
       match &a with | introduction k v end.
@@ -5617,8 +5654,8 @@ Theorem specification
 Proof.
   intros K E R O V EV RV OV k v m.
   let proof b := Tree.Bst.Law.maximum.specification (&k \product &v)
-    (Tree.Canonical.convert.into.tree (convert.into.tree &m))
-    (Tree.Canonical.Law.conversion.order (convert.into.tree &m)).
+    ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V))
+    (Tree.Canonical.Law.conversion.order (&m \into Tree.Canonical (&K \Product &V))).
   divide et impera.
   - intro e.
     match (modus aequans &b, &e) with | c greatest end.
@@ -5635,7 +5672,8 @@ Proof.
     match &h with | fk greatest end.
     lemma pairs
       : \forall (p : &K \Product &V),
-          Tree.Binary.Contains p (Tree.Canonical.convert.into.tree (convert.into.tree &m))
+          Tree.Binary.Contains p
+            ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V))
           -> Closure.Reflexive (Product.Precedes &R &RV) p (&k \product &v).
     {
       intros p c.
@@ -5655,10 +5693,10 @@ Theorem specification
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V),
-      List.convert.from.iterator (Iterable.seed m) = convert.into.list m.
+      List.collect (Iterable.seed m) = m \into \List[K \Product V].
 Proof.
   intros K E R O V EV RV OV m.
-  ipso (List.Law.conversion.iterator.identity (convert.into.list &m)).
+  ipso (List.Law.collection.identity (&m \into \List[&K \Product &V])).
 Qed.
 
 End iteration. (* Map.Ordered.Law.iteration *)
@@ -5675,6 +5713,15 @@ Abbreviation Ordered := Ordered.T.
 End Map. (* Map *)
 
 Export (notations) Map.Ordered.
+
+#[export]
+Existing Instance Map.Ordered.Map_Ordered_into_tree_canonical.
+
+#[export]
+Existing Instance Map.Ordered.Map_Ordered_into_list.
+
+#[export]
+Existing Instance Map.Ordered.List_into_map_ordered.
 
 #[export]
 Existing Instance Map.Ordered.Map_Ordered_iterable.

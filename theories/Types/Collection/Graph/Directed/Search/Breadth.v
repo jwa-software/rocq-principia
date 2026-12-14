@@ -19,6 +19,7 @@ From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -54,7 +55,7 @@ Definition candidates
       | List.Nil      => List.Nil
       | List.Cons x _ =>
           (\fun (y : K) . List.Cons y p)
-            \map (Menge.Ordered.convert.into.list (Graph.Directed.successors x g))
+            \map ((Graph.Directed.successors x g) \into \List[K])
       end).
 
 (* The walks of [c], read backward, that end at a vertex not yet in [table], put
@@ -132,7 +133,7 @@ Definition reached
   match Graph.Directed.test.member u g with
   | false => \empty
   | true  =>
-      layers g (Nat0.Fast.convert.into.nat0 (\cardinality g))
+      layers g ((\cardinality g) \into \Nat0)
         (List.Cons (List.Cons u List.Nil) List.Nil)
         (Map.Avl.insert (u \product (List.Cons u List.Nil)) \empty)
   end.
@@ -942,7 +943,7 @@ Proof.
         | List.Nil      => List.Nil
         | List.Cons x _ =>
             (\fun (y : &K) . List.Cons y q)
-              \map (Menge.Ordered.convert.into.list (Graph.Directed.successors x &g))
+              \map (((Graph.Directed.successors x &g) \into \List[&K]))
         end)
       &p), &h |- d.
   match &d with | introduction q h' end.
@@ -951,7 +952,7 @@ Proof.
   - ex &m quodlibet.
   - modus aequans
       (List.Law.mapping.membership.specification (\fun (y : &K) . List.Cons y (&x :: &s)%list) &p
-        (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g))), &m |- d'.
+        (((Graph.Directed.successors &x &g) \into \List[&K]))), &m |- d'.
     match &d' with | introduction y h'' end.
     match &h'' with | iny e end.
     exists (&x :: &s)%list.
@@ -992,9 +993,9 @@ Proof.
     let proof mapped
       : (&y :: &x :: &s)%list
           \in (\fun (z : &K) . List.Cons z (&x :: &s)%list)
-            \map (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g))
+            \map (((Graph.Directed.successors &x &g) \into \List[&K]))
       := List.Law.mapping.preservation.membership (\fun (z : &K) . List.Cons z (&x :: &s)%list) &y
-          (Menge.Ordered.convert.into.list (Graph.Directed.successors &x &g)) &listed.
+          (((Graph.Directed.successors &x &g) \into \List[&K])) &listed.
     ipso
       (modus aequans
         (List.Law.binding.membership &F
@@ -1003,7 +1004,7 @@ Proof.
             | List.Nil      => List.Nil
             | List.Cons x _ =>
                 (\fun (y : &K) . List.Cons y q)
-                  \map (Menge.Ordered.convert.into.list (Graph.Directed.successors x &g))
+                  \map (((Graph.Directed.successors x &g) \into \List[&K]))
             end)
           (&y :: &x :: &s)%list),
         (Exists.introduction (&x :: &s)%list (&inside \conj &mapped))).
@@ -1513,7 +1514,7 @@ Proof.
   unfold reached in |- *.
   match (Graph.Directed.test.member &u &g) with | | end |- m.
   - lemma start
-      : List.Bounded (Nat0.Fast.convert.into.nat0 (\cardinality &g)) (Graph.Directed.vertices &g).
+      : List.Bounded (((\cardinality &g) \into \Nat0)) (Graph.Directed.vertices &g).
     {
       leibniz (Graph.Directed.Law.counting.vertices.specification &g) in |- *.
       ipso (List.Law.bounding.length (Graph.Directed.vertices &g)).
@@ -1522,7 +1523,7 @@ Proof.
     {
       ipso (modus aequans (Graph.Directed.Law.vertices.membership &u &g), &m).
     }
-    match (Nat0.Fast.convert.into.nat0 (\cardinality &g)) with | | p end |- ev.
+    match (((\cardinality &g) \into \Nat0)) with | | p end |- ev.
     + ex (layering.bounding.empty (Graph.Directed.vertices &g) &u &start &inu) quodlibet.
     + lemma s0 : Sound &u &g (Map.Avl.insert (&u \product (&u :: [])%list) \empty).
       {
@@ -1755,17 +1756,17 @@ Proof.
     match &rest' with | hr botr end.
     let proof bound
       := &least &v &p &f (List.reverse &l) &br &hr &botr
-          (Nat0.Fast.convert.into.nat0 (\cardinality &l))
-          (layering.bounding.reversal &l (Nat0.Fast.convert.into.nat0 (\cardinality &l))
+          (((\cardinality &l) \into \Nat0))
+          (layering.bounding.reversal &l (((\cardinality &l) \into \Nat0))
             (List.Law.bounding.length &l)).
     let proof order
-      := List.Law.bounding.order (Nat0.Fast.convert.into.nat0 (\cardinality &l)) &p &bound.
+      := List.Law.bounding.order (((\cardinality &l) \into \Nat0)) &p &bound.
     match (&sound &v &p &f) with | hp _ end.
     match &p with | | x p' end.
     + ex &hp quodlibet.
     + lemma step
-        : Nat0.Fast.convert.into.nat0 (\cardinality (&x :: &p')%list)
-          = \increment (Nat0.Fast.convert.into.nat0 &d).
+        : ((\cardinality (&x :: &p')%list) \into \Nat0)
+          = \increment ((&d \into \Nat0)).
       {
         leibniz (symm &dp) in |- *.
         leibniz (List.Law.length.case.recurrence &x &p') in |- *.
@@ -1773,9 +1774,9 @@ Proof.
       }
       leibniz &step in &order.
       lemma below
-        : (Nat0.Fast.convert.into.nat0 &d < Nat0.Fast.convert.into.nat0 (\cardinality &l))%n0.
+        : ((&d \into \Nat0) < ((\cardinality &l) \into \Nat0))%n0.
       {
-        let proof up := Nat0.Law.incrementation.order.extensivity (Nat0.Fast.convert.into.nat0 &d).
+        let proof up := Nat0.Law.incrementation.order.extensivity ((&d \into \Nat0)).
         match &order with | same | smaller end.
         - leibniz (symm &same) in |- *.
           ipso &up.
@@ -1875,12 +1876,12 @@ Proof.
     match &rest' with | hr botr end.
     let proof bound
       := &least &v &p &f (List.reverse &l') &br &hr &botr
-          (Nat0.Fast.convert.into.nat0 (\cardinality &l'))
-          (layering.bounding.reversal &l' (Nat0.Fast.convert.into.nat0 (\cardinality &l'))
+          (((\cardinality &l') \into \Nat0))
+          (layering.bounding.reversal &l' (((\cardinality &l') \into \Nat0))
             (List.Law.bounding.length &l')).
     let proof order
-      := List.Law.bounding.order (Nat0.Fast.convert.into.nat0 (\cardinality &l')) (List.reverse &p)
-          (layering.bounding.reversal &p (Nat0.Fast.convert.into.nat0 (\cardinality &l')) &bound).
+      := List.Law.bounding.order (((\cardinality &l') \into \Nat0)) (List.reverse &p)
+          (layering.bounding.reversal &p (((\cardinality &l') \into \Nat0)) &bound).
     ipso
       (modus aequans
         (Nat0.Fast.Law.conversion.reflexive.order (\cardinality (List.reverse &p))

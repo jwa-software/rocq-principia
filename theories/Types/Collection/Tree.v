@@ -21,6 +21,7 @@ From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -107,29 +108,21 @@ Definition height := \fun {A : \Universe} (t : Binary A) .
 #[global]
 Arguments height : simpl never.
 
-Module convert. (* Tree.Binary.convert *)
-
-Module into. (* Tree.Binary.convert.into *)
-
 (* The elements in order: those of the left subtree, then the node's own,
  * then those of the right subtree.
  *)
-(* Tree.Binary.convert.into.list *)
-(* [\forall {A : \Universe}, Binary A -> \List[A]] *)
-Definition list := \fun {A : \Universe} (t : Binary A) .
-  (fix go (t : Binary A) (acc : \List[A]) (k : \List[A] -> \List[A]) : \List[A] :=
-    match t with
-    | Leaf       => k acc
-    | Node l a r => go r acc (\fun (ys : \List[A]) . go l (a :: ys) k)
-    end)
-    t [] (\fun (xs : \List[A]) . xs).
-
-#[global]
-Arguments list : simpl never.
-
-End into. (* Tree.Binary.convert.into *)
-
-End convert. (* Tree.Binary.convert *)
+#[export]
+Instance Tree_Binary_into_list
+  : \forall {A : \Universe}, Binary A \Into \List[A] :=
+  \fun (A : \Universe) .
+    ({| Into.into :=
+        \fun (t : Binary A) .
+          (fix go (t : Binary A) (acc : \List[A]) (k : \List[A] -> \List[A]) : \List[A] :=
+            match t with
+            | Leaf       => k acc
+            | Node l a r => go r acc (\fun (ys : \List[A]) . go l (a :: ys) k)
+            end)
+            t [] (\fun (xs : \List[A]) . xs) |}).
 
 (* [map] applies [f] to every element and keeps the shape. *)
 (* Tree.Binary.map *)
@@ -161,7 +154,7 @@ Arguments mirror : simpl never.
 
 (* Membership, defined by recursion into [\Prop]: a leaf has no member, and
  * a member of a node is one of the left subtree, the element itself, or
- * one of the right subtree, in the order [convert.into.list] gives.
+ * one of the right subtree, in the order the conversion into [\List] gives.
  *)
 (* Tree.Binary.Contains *)
 (* [\forall {A : \Universe}, A -> Binary A -> \Prop] *)
@@ -275,7 +268,7 @@ Instance Tree_Binary_iterable
   : \forall {A : \Universe}, Iterable (Binary A) A :=
   \fun (A : \Universe) .
     ({| Iterable.State := \List[A]
-      ; Iterable.seed := \fun (t : Binary A) . convert.into.list t
+      ; Iterable.seed := \fun (t : Binary A) . t \into \List[A]
       ; Iterable.iterator :=
           {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
@@ -379,10 +372,10 @@ Proof.
       -> (size.case.recurrence &l &a &r)
       in |- *.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in &IHl, &IHr |- *.
-    let hl := Nat0.Fast.convert.into.nat0 (height &l) in &IHl |- *.
-    let hr := Nat0.Fast.convert.into.nat0 (height &r) in &IHr |- *.
-    let sl := Nat0.Fast.convert.into.nat0 (size &l) in &IHl |- *.
-    let sr := Nat0.Fast.convert.into.nat0 (size &r) in &IHr |- *.
+    let hl := (height &l) \into \Nat0 in &IHl |- *.
+    let hr := (height &r) \into \Nat0 in &IHr |- *.
+    let sl := (size &l) \into \Nat0 in &IHl |- *.
+    let sr := (size &r) \into \Nat0 in &IHr |- *.
     lemma leftward : (&hl <= &sl \add &sr)%n0.
     {
       lemma summand : (&sl <= &sl \add &sr)%n0.
@@ -406,7 +399,7 @@ Proof.
       -> (Nat0.Law.incrementation.specification (&sl \add &sr))
       in |- *.
     let proof facto
-      := Nat0.Law.addition.order.monotonicity Nat.One (\max &hl &hr) (&sl \add &sr) &together.
+      := Nat0.Law.addition.order.monotonicity 1%n0 (\max &hl &hr) (&sl \add &sr) &together.
     ipso facto.
 Qed.
 
@@ -728,12 +721,12 @@ End mirroring. (* Tree.Binary.Law.mirroring *)
 
 Module conversion. (* Tree.Binary.Law.conversion *)
 
-(* [convert.into.list] carries the tree's operations to [List]'s, and the
+(* The conversion into [\List] carries the tree's operations to [List]'s, and the
  * laws below say so one operation at a time: along them a statement about a
  * tree moves to the list of its elements, and a [List] law comes back.
  *)
 
-(* The loop of [convert.into.list] puts the list [convert.into.list] gives before [acc]
+(* The loop of the conversion into [\List] puts the list the conversion gives before [acc]
  * and hands it to its continuation.
  *)
 #[local]
@@ -745,56 +738,65 @@ Lemma loop
         | Node l a r => go r acc (\fun (ys : \List[A]) . go l (a :: ys) k)
         end)
         t acc k
-      = k (convert.into.list t ++ acc).
+      = k ((t \into \List[A]) ++ acc).
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     intros acc k; try? [quod idem est].
   lemma text
-    : convert.into.list (Node &l &a &r)
-      = convert.into.list &l ++ &a :: (convert.into.list &r ++ []).
+    : (Node &l &a &r) \into \List[&A]
+      = (&l \into \List[&A]) ++ &a :: ((&r \into \List[&A]) ++ []).
   {
     ipso (trans (&IHr _ _), (&IHl _ _)).
   }
-  leibniz (List.Law.concatenation.right.identity (convert.into.list &r)) in &text.
+  leibniz (List.Law.concatenation.right.identity (&r \into \List[&A])) in &text.
   leibniz &text in |- *.
   leibniz
-    -> (List.Law.concatenation.associativity (convert.into.list &l) (&a :: convert.into.list &r) &acc),
-    -> (List.Law.concatenation.case.recurrence &a (convert.into.list &r) &acc)
+    -> (List.Law.concatenation.associativity (&l \into \List[&A])
+          (&a :: (&r \into \List[&A])) &acc),
+    -> (List.Law.concatenation.case.recurrence &a (&r \into \List[&A]) &acc)
     in |- *.
   ipso (trans (&IHr _ _), (&IHl _ _)).
 Qed.
 
-Module case. (* Tree.Binary.Law.conversion.case *)
+Module into. (* Tree.Binary.Law.conversion.into *)
 
-(* Tree.Binary.Law.conversion.case.base *)
-Theorem base : \forall {A : \Universe}, convert.into.list (@Leaf A) = [].
+Module list. (* Tree.Binary.Law.conversion.into.list *)
+
+Module case. (* Tree.Binary.Law.conversion.into.list.case *)
+
+(* Tree.Binary.Law.conversion.into.list.case.base *)
+Theorem base : \forall {A : \Universe}, (@Leaf A) \into \List[A] = [].
 Proof.
   intro A.
   quod idem est.
 Qed.
 
-(* Tree.Binary.Law.conversion.case.recurrence *)
+(* Tree.Binary.Law.conversion.into.list.case.recurrence *)
 Theorem recurrence
   : \forall {A : \Universe} (l : Binary A) (a : A) (r : Binary A),
-      convert.into.list (Node l a r) = convert.into.list l ++ a :: convert.into.list r.
+      (Node l a r) \into \List[A] = (l \into \List[A]) ++ a :: (r \into \List[A]).
 Proof.
   intros A l a r.
   lemma facto
-    : convert.into.list (Node &l &a &r)
-      = convert.into.list &l ++ &a :: (convert.into.list &r ++ []).
+    : (Node &l &a &r) \into \List[&A]
+      = (&l \into \List[&A]) ++ &a :: ((&r \into \List[&A]) ++ []).
   {
     ipso (trans (conversion.loop &r _ _), (conversion.loop &l _ _)).
   }
-  leibniz (List.Law.concatenation.right.identity (convert.into.list &r)) in &facto.
+  leibniz (List.Law.concatenation.right.identity (&r \into \List[&A])) in &facto.
   ipso facto.
 Qed.
 
-End case. (* Tree.Binary.Law.conversion.case *)
+End case. (* Tree.Binary.Law.conversion.into.list.case *)
+
+End list. (* Tree.Binary.Law.conversion.into.list *)
+
+End into. (* Tree.Binary.Law.conversion.into *)
 
 (* Tree.Binary.Law.conversion.size *)
 Theorem size
-  : \forall {A : \Universe} (t : Binary A), \cardinality (convert.into.list t) = \cardinality t.
+  : \forall {A : \Universe} (t : Binary A), \cardinality (t \into \List[A]) = \cardinality t.
 Proof.
   intros A t.
   apply \delta-reduction (\cardinality _), List.List_sized, Tree_Binary_sized to |- *.
@@ -803,16 +805,16 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
-    -> (conversion.case.recurrence &l &a &r),
+    -> (conversion.into.list.case.recurrence &l &a &r),
     -> (size.case.recurrence &l &a &r)
     in |- *.
   let proof c
     := List.Law.length.additivity.over.concatenation
-        (convert.into.list &l) (&a :: convert.into.list &r).
+        (&l \into \List[&A]) (&a :: (&r \into \List[&A])).
   apply \delta-reduction (\cardinality _), List.List_sized to &c.
   apply \beta-reduction to &c.
   apply \iota-reduction to &c.
-  let proof u := List.Law.length.case.recurrence &a (convert.into.list &r).
+  let proof u := List.Law.length.case.recurrence &a (&r \into \List[&A]).
   apply \delta-reduction (\cardinality _), List.List_sized to &u.
   apply \beta-reduction to &u.
   apply \iota-reduction to &u.
@@ -825,12 +827,12 @@ Proof.
     -> &IHr
     in |- *.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
-  let sl := Nat0.Fast.convert.into.nat0 (size &l) in |- *.
-  let sr := Nat0.Fast.convert.into.nat0 (size &r) in |- *.
+  let sl := (size &l) \into \Nat0 in |- *.
+  let sr := (size &r) \into \Nat0 in |- *.
   leibniz
     -> (Nat0.Law.incrementation.specification &sr),
     -> (Nat0.Law.incrementation.specification (&sl \add &sr)),
-    -> (Nat0.Law.addition.left.commutativity &sl Nat.One &sr)
+    -> (Nat0.Law.addition.left.commutativity &sl 1%n0 &sr)
     in |- *.
   quod idem est.
 Qed.
@@ -838,7 +840,7 @@ Qed.
 (* Tree.Binary.Law.conversion.mapping *)
 Theorem mapping
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Binary A),
-      convert.into.list (f \map t) = f \map (convert.into.list t).
+      (f \map t) \into \List[B] = f \map (t \into \List[A]).
 Proof.
   intros A B f t.
   unfold (_ \map _), Tree_Binary_functor, List.List_functor in |- *.
@@ -846,15 +848,15 @@ Proof.
     try? [quod idem est].
   leibniz
     -> (mapping.case.recurrence &f &l &a &r),
-    -> (conversion.case.recurrence (map &f &l) (&f &a) (map &f &r)),
-    -> (conversion.case.recurrence &l &a &r),
+    -> (conversion.into.list.case.recurrence (map &f &l) (&f &a) (map &f &r)),
+    -> (conversion.into.list.case.recurrence &l &a &r),
     -> &IHl,
     -> &IHr
     in |- *.
   leibniz
-    -> (List.Law.mapping.distributivity.over.concatenation &f (convert.into.list &l)
-          (&a :: convert.into.list &r)),
-    -> (List.Law.mapping.case.recurrence &f &a (convert.into.list &r))
+    -> (List.Law.mapping.distributivity.over.concatenation &f (&l \into \List[&A])
+          (&a :: (&r \into \List[&A]))),
+    -> (List.Law.mapping.case.recurrence &f &a (&r \into \List[&A]))
     in |- *.
   quod idem est.
 Qed.
@@ -862,25 +864,25 @@ Qed.
 (* Tree.Binary.Law.conversion.mirroring *)
 Theorem mirroring
   : \forall {A : \Universe} (t : Binary A),
-      convert.into.list (mirror t) = List.reverse (convert.into.list t).
+      (mirror t) \into \List[A] = List.reverse (t \into \List[A]).
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
     -> (mirroring.case.recurrence &l &a &r),
-    -> (conversion.case.recurrence (mirror &r) &a (mirror &l)),
-    -> (conversion.case.recurrence &l &a &r),
+    -> (conversion.into.list.case.recurrence (mirror &r) &a (mirror &l)),
+    -> (conversion.into.list.case.recurrence &l &a &r),
     -> &IHl,
     -> &IHr
     in |- *.
-  leibniz (List.Law.reversal.antidistributivity.over.concatenation (convert.into.list &l)
-    (&a :: convert.into.list &r))
+  leibniz (List.Law.reversal.antidistributivity.over.concatenation (&l \into \List[&A])
+    (&a :: (&r \into \List[&A])))
     in |- *.
   leibniz
-    -> (List.Law.reversal.case.recurrence &a (convert.into.list &r)),
+    -> (List.Law.reversal.case.recurrence &a (&r \into \List[&A])),
     -> (List.Law.concatenation.associativity
-      (List.reverse (convert.into.list &r)) (&a :: []) (List.reverse (convert.into.list &l)))
+      (List.reverse (&r \into \List[&A])) (&a :: []) (List.reverse (&l \into \List[&A])))
     in |- *.
   quod idem est.
 Qed.
@@ -888,24 +890,24 @@ Qed.
 (* Tree.Binary.Law.conversion.membership *)
 Theorem membership
   : \forall {A : \Universe} (a : A) (t : Binary A),
-      Contains a t \Biconditional List.Contains a (convert.into.list t).
+      Contains a t \Biconditional List.Contains a (t \into \List[A]).
 Proof.
   intros A a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - divide et impera; intro h; ipso &h.
-  - leibniz (conversion.case.recurrence &l &b &r) in |- *.
+  - leibniz (conversion.into.list.case.recurrence &l &b &r) in |- *.
     simpl.
     let proof split
-      : List.Contains &a (convert.into.list &l ++ &b :: convert.into.list &r)
-        \Biconditional List.Contains &a (convert.into.list &l) \Disjunction &a = &b
-          \Disjunction List.Contains &a (convert.into.list &r)
-      := List.Law.membership.distributivity.over.concatenation &a (convert.into.list &l)
-        (&b :: convert.into.list &r).
+      : List.Contains &a ((&l \into \List[&A]) ++ &b :: (&r \into \List[&A]))
+        \Biconditional List.Contains &a (&l \into \List[&A]) \Disjunction &a = &b
+          \Disjunction List.Contains &a (&r \into \List[&A])
+      := List.Law.membership.distributivity.over.concatenation &a (&l \into \List[&A])
+        (&b :: (&r \into \List[&A])).
     divide et impera.
     + intro h.
       lemma facto
-        : List.Contains &a (convert.into.list &l) \Disjunction &a = &b
-          \Disjunction List.Contains &a (convert.into.list &r).
+        : List.Contains &a (&l \into \List[&A]) \Disjunction &a = &b
+          \Disjunction List.Contains &a (&r \into \List[&A]).
       {
         match &h with | m | h' end.
         - modus aequans &IHl, &m |- m'.
@@ -931,19 +933,19 @@ Qed.
 (* Tree.Binary.Law.conversion.all *)
 Theorem all
   : \forall {A : \Universe} (P : A -> \Prop) (t : Binary A),
-      All P t \Biconditional List.All P (convert.into.list t).
+      All P t \Biconditional List.All P (t \into \List[A]).
 Proof.
   intros A P t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
   - divide et impera; intro h; ipso &h.
-  - leibniz (conversion.case.recurrence &l &a &r) in |- *.
+  - leibniz (conversion.into.list.case.recurrence &l &a &r) in |- *.
     simpl.
     let proof split
-      : List.All &P (convert.into.list &l ++ &a :: convert.into.list &r)
-        \Biconditional List.All &P (convert.into.list &l) \Conjunction &P &a
-          \Conjunction List.All &P (convert.into.list &r)
+      : List.All &P ((&l \into \List[&A]) ++ &a :: (&r \into \List[&A]))
+        \Biconditional List.All &P (&l \into \List[&A]) \Conjunction &P &a
+          \Conjunction List.All &P (&r \into \List[&A])
       := List.Law.quantification.all.distributivity.over.concatenation
-        &P (convert.into.list &l) (&a :: convert.into.list &r).
+        &P (&l \into \List[&A]) (&a :: (&r \into \List[&A])).
     divide et impera.
     + intro h.
       match &h with | hl h' end.
@@ -963,24 +965,24 @@ Qed.
 (* Tree.Binary.Law.conversion.any *)
 Theorem any
   : \forall {A : \Universe} (P : A -> \Prop) (t : Binary A),
-      Any P t \Biconditional List.Any P (convert.into.list t).
+      Any P t \Biconditional List.Any P (t \into \List[A]).
 Proof.
   intros A P t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
   - divide et impera; intro h; ipso &h.
-  - leibniz (conversion.case.recurrence &l &a &r) in |- *.
+  - leibniz (conversion.into.list.case.recurrence &l &a &r) in |- *.
     simpl.
     let proof split
-      : List.Any &P (convert.into.list &l ++ &a :: convert.into.list &r)
-        \Biconditional List.Any &P (convert.into.list &l) \Disjunction &P &a
-          \Disjunction List.Any &P (convert.into.list &r)
+      : List.Any &P ((&l \into \List[&A]) ++ &a :: (&r \into \List[&A]))
+        \Biconditional List.Any &P (&l \into \List[&A]) \Disjunction &P &a
+          \Disjunction List.Any &P (&r \into \List[&A])
       := List.Law.quantification.any.distributivity.over.concatenation
-        &P (convert.into.list &l) (&a :: convert.into.list &r).
+        &P (&l \into \List[&A]) (&a :: (&r \into \List[&A])).
     divide et impera.
     + intro h.
       lemma facto
-        : List.Any &P (convert.into.list &l) \Disjunction &P &a
-          \Disjunction List.Any &P (convert.into.list &r).
+        : List.Any &P (&l \into \List[&A]) \Disjunction &P &a
+          \Disjunction List.Any &P (&r \into \List[&A]).
       {
         match &h with | m | h' end.
         - modus aequans &IHl, &m |- m'.
@@ -1058,7 +1060,7 @@ Theorem specification
 Proof.
   intros A P t.
   let proof listed := conversion.all &P &t.
-  let proof each := List.Law.quantification.all.specification &P (convert.into.list &t).
+  let proof each := List.Law.quantification.all.specification &P (&t \into \List[&A]).
   divide et impera.
   - intros h a m.
     modus aequans &listed, &h |- h'.
@@ -1066,7 +1068,7 @@ Proof.
     modus aequans (conversion.membership &a &t), &m |- m'.
     ipso (&every &a &m').
   - intro h.
-    lemma every : \forall (a : &A), List.Contains a (convert.into.list &t) -> &P a.
+    lemma every : \forall (a : &A), List.Contains a (&t \into \List[&A]) -> &P a.
     {
       intros a m'.
       modus aequans (conversion.membership &a &t), &m' |- m.
@@ -1131,7 +1133,7 @@ Theorem specification
 Proof.
   intros A P t.
   let proof listed := conversion.any &P &t.
-  let proof one := List.Law.quantification.any.specification &P (convert.into.list &t).
+  let proof one := List.Law.quantification.any.specification &P (&t \into \List[&A]).
   divide et impera.
   - intro h.
     modus aequans &listed, &h |- h'.
@@ -1145,7 +1147,7 @@ Proof.
     match &h with | a both end.
     match &both with | m pa end.
     modus aequans (conversion.membership &a &t), &m |- m'.
-    lemma found : \forsome (b : &A), List.Contains b (convert.into.list &t) \Conjunction &P b.
+    lemma found : \forsome (b : &A), List.Contains b (&t \into \List[&A]) \Conjunction &P b.
     {
       exists &a.
       conj &m', &pa.
@@ -1401,10 +1403,10 @@ Module iteration. (* Tree.Binary.Law.iteration *)
 (* Tree.Binary.Law.iteration.specification *)
 Theorem specification
   : \forall {A : \Universe} (t : Binary A),
-      List.convert.from.iterator (Iterable.seed t) = convert.into.list t.
+      List.collect (Iterable.seed t) = t \into \List[A].
 Proof.
   intros A t.
-  ipso (List.Law.conversion.iterator.identity (convert.into.list &t)).
+  ipso (List.Law.collection.identity (&t \into \List[&A])).
 Qed.
 
 End iteration. (* Tree.Binary.Law.iteration *)
@@ -1435,6 +1437,9 @@ End Binary. (* Tree.Binary *)
 Abbreviation Binary := Binary.T.
 
 End Tree. (* Tree *)
+
+#[export]
+Existing Instance Tree.Binary.Tree_Binary_into_list.
 
 #[export]
 Existing Instance Tree.Binary.Binary_comparable.

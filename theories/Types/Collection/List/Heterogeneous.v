@@ -32,6 +32,7 @@ From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
 From Principia Require Import Types.Typeclass.Monad.
@@ -168,7 +169,7 @@ Fixpoint Element (i : \Nat0) (types : \List[\Universe]) {struct types} : \Univer
       match i with
       | Nat0.Zero                        => A
       | Nat0.Positive Nat.One            => Element Nat0.Zero types'
-      | Nat0.Positive (Nat.Successor i') => Element i' types'
+      | Nat0.Positive (Nat.Successor i') => Element (i' \into \Nat0) types'
       end
   end.
 
@@ -192,7 +193,7 @@ Fixpoint get {types : \List[\Universe]}
             match i return Option (Element i (A :: types')) with
             | Nat0.Zero                        => Some a
             | Nat0.Positive Nat.One            => get (types := types') Nat0.Zero x'
-            | Nat0.Positive (Nat.Successor i') => get (types := types') i' x'
+            | Nat0.Positive (Nat.Successor i') => get (types := types') (i' \into \Nat0) x'
             end
         end
   end.
@@ -356,40 +357,32 @@ Definition Precedes := \fun {A : \Universe} {types : \List[\Universe]} (RA : A -
   end.
 
 
-Module convert. (* List.Heterogeneous.convert *)
+(* List.Heterogeneous.List_Heterogeneous_into_product *)
+#[export]
+Instance List_Heterogeneous_into_product
+  : \forall {A : \Universe} {B : \Universe}, \List.Heterogeneous[A, B] \Into A \Product B :=
+  \fun (A : \Universe) (B : \Universe) .
+    ({| Into.into :=
+        \fun (x : \List.Heterogeneous[A, B]) .
+          match x with
+          | Nil e     => match e with end
+          | Cons a x' =>
+              match x' with
+              | Nil e    => match e with end
+              | Cons b _ => (a \product b)
+              end
+          end |}).
 
-Module into. (* List.Heterogeneous.convert.into *)
-
-(* List.Heterogeneous.convert.into.product *)
-(* [\forall {A : \Universe} {B : \Universe}, \List.Heterogeneous[A, B] -> A \Product B] *)
-Definition product
-  : \forall {A : \Universe} {B : \Universe}, \List.Heterogeneous[A, B] -> A \Product B
-  := \fun {A : \Universe} {B : \Universe} (x : \List.Heterogeneous[A, B]) .
-      match x with
-      | Nil e     => match e with end
-      | Cons a x' =>
-          match x' with
-          | Nil e    => match e with end
-          | Cons b _ => (a \product b)
-          end
-      end.
-
-End into. (* List.Heterogeneous.convert.into *)
-
-Module from. (* List.Heterogeneous.convert.from *)
-
-(* List.Heterogeneous.convert.from.product *)
-(* [\forall {A : \Universe} {B : \Universe}, A \Product B -> \List.Heterogeneous[A, B]] *)
-Definition product
-  : \forall {A : \Universe} {B : \Universe}, A \Product B -> \List.Heterogeneous[A, B]
-  := \fun {A : \Universe} {B : \Universe} (p : A \Product B) .
-      match p with
-      | a \product b => (a, b)%list_heterogeneous
-      end.
-
-End from. (* List.Heterogeneous.convert.from *)
-
-End convert. (* List.Heterogeneous.convert *)
+(* List.Heterogeneous.Product_into_list_heterogeneous *)
+#[export]
+Instance Product_into_list_heterogeneous
+  : \forall {A : \Universe} {B : \Universe}, A \Product B \Into \List.Heterogeneous[A, B] :=
+  \fun (A : \Universe) (B : \Universe) .
+    ({| Into.into :=
+        \fun (p : A \Product B) .
+          match p return \List.Heterogeneous[A, B] with
+          | a \product b => (a, b)%list_heterogeneous
+          end |}).
 
 Module Law. (* List.Heterogeneous.Law *)
 
@@ -400,7 +393,7 @@ Module product. (* List.Heterogeneous.Law.conversion.product *)
 (* List.Heterogeneous.Law.conversion.product.retraction *)
 Theorem retraction
   : \forall {A : \Universe} {B : \Universe} (p : A \Product B),
-      convert.into.product (convert.from.product p) = p.
+      ((p \into \List.Heterogeneous[A, B]) \into (A \Product B)) = p.
 Proof.
   intros A B p.
   match &p with | a b end.
@@ -410,7 +403,7 @@ Qed.
 (* List.Heterogeneous.Law.conversion.product.section *)
 Theorem section
   : \forall {A : \Universe} {B : \Universe} (x : \List.Heterogeneous[A, B]),
-      convert.from.product (convert.into.product x) = x.
+      ((x \into (A \Product B)) \into \List.Heterogeneous[A, B]) = x.
 Proof.
   intros A B x.
   match &x with | e | a x' end.
@@ -441,7 +434,7 @@ Qed.
 (* List.Heterogeneous.Law.retrieval.boundary *)
 Theorem boundary
   : \forall {types : \List[\Universe]} (x : \List.Heterogeneous[types]),
-      get (Nat0.Fast.convert.into.nat0 (\cardinality types)) x = None.
+      get ((\cardinality types) \into \Nat0) x = None.
 Proof.
   intro types.
   match types with | | A types' by IH end by List.induction.
@@ -451,14 +444,14 @@ Proof.
     match &x with | e | a x' end.
     { match &e with end. }
     lemma cons
-      : Nat0.Fast.convert.into.nat0 (\cardinality (&A :: &types'))
-        = \increment (Nat0.Fast.convert.into.nat0 (\cardinality &types')).
+      : (\cardinality (&A :: &types')) \into \Nat0
+        = \increment ((\cardinality &types') \into \Nat0).
     {
       leibniz (List.Law.length.case.recurrence &A &types') in |- *.
       ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &types')).
     }
     leibniz &cons in |- *.
-    match (Nat0.Fast.convert.into.nat0 (\cardinality &types')) with | | p end;
+    match ((\cardinality &types') \into \Nat0) with | | p end;
       simpl;
       ipso (&IH &x').
 Qed.
@@ -809,6 +802,10 @@ End List. (* List *)
 
 Export (notations) List.Heterogeneous.
 
+#[export]
+Existing Instance List.Heterogeneous.List_Heterogeneous_into_product.
+#[export]
+Existing Instance List.Heterogeneous.Product_into_list_heterogeneous.
 #[export]
 Existing Instance List.Heterogeneous.List_Heterogeneous_emptiable.
 

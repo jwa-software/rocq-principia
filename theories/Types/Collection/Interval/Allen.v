@@ -18,6 +18,7 @@ From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -896,7 +897,7 @@ Definition realizable := \fun (l : \List[\Nat0]) (r : Allen) (s : Allen) (t : Al
 #[local]
 Definition complete := \fun (r : Allen) (s : Allen) .
   List.test.all (composition.realizable composition.places r s)
-    (Menge.Ordered.convert.into.list (compose r s)).
+    ((compose r s) \into \List[Allen]).
 
 (* The point at place [n] among [q0] to [q5], counted from zero, and [q5] past five. *)
 (* Interval.Allen.composition.position *)

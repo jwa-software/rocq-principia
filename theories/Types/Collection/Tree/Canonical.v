@@ -21,6 +21,7 @@ From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
 From Principia Require Import Types.Typeclass.Mul.
@@ -107,7 +108,7 @@ Definition build := \fun {A : \Universe} (l : \List[A]) . \pi_1 (fill l (\cardin
 Definition canonical
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (t : Tree.Binary A) .
-  (Tree.Bst.test.ordered t) \and (t == build (Tree.Binary.convert.into.list t)).
+  (Tree.Bst.test.ordered t) \and (t == build (t \into \List[A])).
 
 (* The proof is a [Bool] check under [Assert], whose proofs are all equal,
  * so two values with the same tree are the same value.
@@ -122,35 +123,27 @@ Arguments introduction {A} {E} {R} {O} t p.
 #[export]
 Abbreviation Canonical := T.
 
-Module convert. (* Tree.Canonical.convert *)
-
-Module into. (* Tree.Canonical.convert.into *)
-
 (* The tree inside. *)
-(* Tree.Canonical.convert.into.tree *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> Canonical A -> Tree.Binary A]
- *)
-Definition tree
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (t : Canonical A) .
-  match t with
-  | Tree.Canonical.introduction u _ => u
-  end.
+#[export]
+Instance Tree_Canonical_into_tree
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Canonical A \Into Tree.Binary A :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Into.into :=
+        \fun (t : Canonical A) .
+          match t with
+          | Tree.Canonical.introduction u _ => u
+          end |}).
 
 (* The elements in order. *)
-(* Tree.Canonical.convert.into.list *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> Canonical A -> \List[A]]
- *)
-Definition list
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (t : Canonical A) .
-  Tree.Binary.convert.into.list (convert.into.tree t).
-
-End into. (* Tree.Canonical.convert.into *)
-
-End convert. (* Tree.Canonical.convert *)
+#[export]
+Instance Tree_Canonical_into_list
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Canonical A \Into \List[A] :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Into.into :=
+        \fun (t : Canonical A) .
+          (t \into Tree.Binary A) \into \List[A] |}).
 
 Module test. (* Tree.Canonical.test *)
 
@@ -171,7 +164,7 @@ Abbreviation canonical := Tree.Canonical.canonical.
 Definition member
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (t : Canonical A) .
-  Tree.Bst.test.member a (convert.into.tree t).
+  Tree.Bst.test.member a (t \into Tree.Binary A).
 
 End test. (* Tree.Canonical.test *)
 
@@ -185,7 +178,7 @@ End test. (* Tree.Canonical.test *)
 Definition equal_to
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Canonical A) (t : Canonical A) .
-  (convert.into.tree s) == (convert.into.tree t).
+  (s \into Tree.Binary A) == (t \into Tree.Binary A).
 
 (* [a] is an element of [t]. *)
 (* Tree.Canonical.Contains *)
@@ -195,7 +188,7 @@ Definition equal_to
 Definition Contains
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (t : Canonical A) .
-  Tree.Binary.Contains a (convert.into.tree t).
+  Tree.Binary.Contains a (t \into Tree.Binary A).
 
 (* The number of elements. *)
 (* Tree.Canonical.size *)
@@ -205,7 +198,7 @@ Definition Contains
 Definition size
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (t : Canonical A) .
-  \cardinality (convert.into.tree t).
+  \cardinality (t \into Tree.Binary A).
 
 #[export]
 Instance Tree_Canonical_sized
@@ -225,7 +218,7 @@ Module hash. (* Tree.Canonical.hash *)
 Definition absorb
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       {S : \Universe} {Code : \Universe} {H : Hasher S Code} {X : Hash A} (t : Canonical A) .
-  Hash.absorb (H := H) (convert.into.tree t).
+  Hash.absorb (H := H) (t \into Tree.Binary A).
 
 End hash. (* Tree.Canonical.hash *)
 
@@ -249,16 +242,20 @@ Proof.
     match &m : Nat0 with | Zero | Positive q end.
     - ex (&z (refl 0%n0)) quodlibet.
     - let proof one
-        : (1 <= q)%n0
-        := Nat0.Law.order.succession 0%n0 q (Nat0.Law.positive.order.positivity &q).
+        : (1 <= Nat0.Positive &q)%n0
+        := Nat0.Law.order.succession 0%n0 (Nat0.Positive &q)
+            (Nat0.Law.positive.order.positivity &q).
       let proof e := Nat0.Law.subtraction.saturating.specification &one.
-      leibniz (symm (Nat0.Law.incrementation.specification (Nat0.sub.saturating q 1))) in &e.
-      let m := Nat0.sub.saturating q 1 in &e |- *.
+      leibniz
+        (symm (Nat0.Law.incrementation.specification
+          (Nat0.sub.saturating (Nat0.Positive &q) 1)))
+        in &e.
+      let m := Nat0.sub.saturating (Nat0.Positive &q) 1 in &e |- *.
       leibniz (symm &e) in |- *.
       leibniz (Nat0.Law.halving.partition &m) in |- *.
       quod idem est.
   }
-  ipso (&facto (Nat0.Fast.convert.into.nat0 &n) &h).
+  ipso (&facto (&n \into \Nat0) &h).
 Qed.
 
 (* Tree.Canonical.Law.summand_bounds *)
@@ -350,7 +347,7 @@ Proof.
   intro n.
   intro e.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in &e.
-  let proof positive := Nat0.Law.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 &n).
+  let proof positive := Nat0.Law.incrementation.order.positivity (&n \into \Nat0).
   leibniz &e in &positive.
   ex (Nat0.Law.order.strict.irreflexivity 0%n0 &positive) quodlibet.
 Qed.
@@ -362,7 +359,7 @@ Proof.
   intro n.
   intro h.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in &h.
-  let proof positive := Nat0.Law.incrementation.order.positivity (Nat0.Fast.convert.into.nat0 &n).
+  let proof positive := Nat0.Law.incrementation.order.positivity (&n \into \Nat0).
   let proof falso := Closure.Reflexive.Law.right.absorption &positive &h.
   ex (Nat0.Law.order.strict.irreflexivity 0%n0 &falso) quodlibet.
 Qed.
@@ -375,8 +372,8 @@ Proof.
   intros m n h.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
   leibniz
-    -> (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &m)),
-    -> (Nat0.Law.incrementation.specification (Nat0.Fast.convert.into.nat0 &n))
+    -> (Nat0.Law.incrementation.specification (&m \into \Nat0)),
+    -> (Nat0.Law.incrementation.specification (&n \into \Nat0))
     in &h.
   ipso (Nat0.Law.addition.order.cancellation 1%n0 _ _ &h).
 Qed.
@@ -387,7 +384,7 @@ Lemma addition_vanishing : \forall (m : \Nat0.Fast) (n : \Nat0.Fast), m = m \add
 Proof.
   intros m n e.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in &e |- *.
-  trans (Nat0.Law.addition.right.identity (Nat0.Fast.convert.into.nat0 &m)), &e |- e'.
+  trans (Nat0.Law.addition.right.identity (&m \into \Nat0)), &e |- e'.
   ipso (symm (Nat0.Law.addition.left.cancellation &e')).
 Qed.
 
@@ -414,19 +411,22 @@ Proof.
     match &m : Nat0 with | Zero | Positive q end.
     - ipso (Closure.Reflexive.Law.reflexivity 0%n0).
     - let proof one
-        : (1 <= q)%n0
-        := Nat0.Law.order.succession 0%n0 q (Nat0.Law.positive.order.positivity &q).
+        : (1 <= Nat0.Positive &q)%n0
+        := Nat0.Law.order.succession 0%n0 (Nat0.Positive &q)
+            (Nat0.Law.positive.order.positivity &q).
       let proof e := Nat0.Law.subtraction.saturating.specification &one.
-      let proof grow := Nat0.Law.addition.right.order.extensivity 1%n0 (Nat0.sub.saturating q 1).
+      let proof grow
+        := Nat0.Law.addition.right.order.extensivity 1%n0
+            (Nat0.sub.saturating (Nat0.Positive &q) 1).
       leibniz &e in &grow.
       ipso &grow.
   }
   intro n.
   mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
-  let m := Nat0.sub.saturating (Nat0.Fast.convert.into.nat0 &n) 1 in |- *.
+  let m := Nat0.sub.saturating (&n \into \Nat0) 1 in |- *.
   let proof facto
     := Closure.Reflexive.Law.transitivity _ &m _
-        (Nat0.Law.halving.doubling.boundedness &m) (&facto (Nat0.Fast.convert.into.nat0 &n)).
+        (Nat0.Law.halving.doubling.boundedness &m) (&facto (&n \into \Nat0)).
   ipso facto.
 Qed.
 
@@ -447,7 +447,9 @@ Proof.
     {
       match &n : Nat0 with | Zero | Positive q end.
       - ex (&z (refl 0%n0)) quodlibet.
-      - ipso (Nat0.Law.order.succession 0%n0 q (Nat0.Law.positive.order.positivity &q)).
+      - ipso
+          (Nat0.Law.order.succession 0%n0 (Nat0.Positive &q)
+            (Nat0.Law.positive.order.positivity &q)).
     }
     match &c with | e | b end.
     - leibniz &e in |- *.
@@ -634,7 +636,7 @@ End case. (* Tree.Canonical.Law.filling.case *)
 Theorem specification
   : \forall {A : \Universe} (fuel : \List[A]) (n : \Nat0.Fast) (l : \List[A]),
       n <= \cardinality fuel -> n <= \cardinality l ->
-        Tree.Binary.convert.into.list (\pi_1 (fill fuel n l)) ++ \pi_2 (fill fuel n l) = l
+        ((\pi_1 (fill fuel n l)) \into \List[A]) ++ \pi_2 (fill fuel n l) = l
         \Conjunction \cardinality (\pi_1 (fill fuel n l)) = n.
 Proof.
   intros A fuel.
@@ -670,7 +672,7 @@ Proof.
       simpl &first.
       match &first with | tl tk end.
       let proof len
-        := List.Law.length.additivity.over.concatenation (Tree.Binary.convert.into.list &t) &rest.
+        := List.Law.length.additivity.over.concatenation (&t \into \List[&A]) &rest.
       let proof count := Tree.Binary.Law.conversion.size &t.
       apply \delta-reduction (\cardinality _), List.List_sized to &len.
       apply \beta-reduction to &len.
@@ -694,13 +696,13 @@ Proof.
         match &second with | ur uj end.
         divide et impera.
         --
-          leibniz (Tree.Binary.Law.conversion.case.recurrence &t &a &u) in |- *.
+          leibniz (Tree.Binary.Law.conversion.into.list.case.recurrence &t &a &u) in |- *.
           leibniz
             (List.Law.concatenation.associativity
-              (Tree.Binary.convert.into.list &t) (&a :: Tree.Binary.convert.into.list &u) &rest'')
+              (&t \into \List[&A]) (&a :: (&u \into \List[&A])) &rest'')
             in |- *.
           leibniz
-            (List.Law.concatenation.case.recurrence &a (Tree.Binary.convert.into.list &u) &rest'')
+            (List.Law.concatenation.case.recurrence &a (&u \into \List[&A]) &rest'')
             in |- *.
           leibniz &ur in |- *.
           ipso &tl.
@@ -750,7 +752,7 @@ Proof.
       simpl &first, &low.
       match &first with | tl tk end.
       let proof len
-        := List.Law.length.additivity.over.concatenation (Tree.Binary.convert.into.list &t) &rest.
+        := List.Law.length.additivity.over.concatenation (&t \into \List[&A]) &rest.
       leibniz
         -> &tl,
         -> (Tree.Binary.Law.conversion.size &t),
@@ -784,7 +786,7 @@ Module building. (* Tree.Canonical.Law.building *)
 
 (* Tree.Canonical.Law.building.flattening *)
 Theorem flattening
-  : \forall {A : \Universe} (l : \List[A]), Tree.Binary.convert.into.list (build l) = l.
+  : \forall {A : \Universe} (l : \List[A]), (build l) \into \List[A] = l.
 Proof.
   intros A l.
   let proof whole
@@ -797,7 +799,7 @@ Proof.
   simpl &parts |- *.
   match &parts with | tl ts end.
   let proof len
-    := List.Law.length.additivity.over.concatenation (Tree.Binary.convert.into.list &t) &rest.
+    := List.Law.length.additivity.over.concatenation (&t \into \List[&A]) &rest.
   leibniz
     -> &tl,
     -> (Tree.Binary.Law.conversion.size &t),
@@ -805,7 +807,7 @@ Proof.
     in &len.
   let proof empty := addition_vanishing _ _ &len.
   match &rest with | | a rest' end.
-  - leibniz (List.Law.concatenation.right.identity (Tree.Binary.convert.into.list &t)) in &tl.
+  - leibniz (List.Law.concatenation.right.identity (&t \into \List[&A])) in &tl.
     ipso &tl.
   - leibniz (List.Law.length.case.recurrence &a &rest') in &empty.
     ex (increment_absence _ &empty) quodlibet.
@@ -858,11 +860,29 @@ End building. (* Tree.Canonical.Law.building *)
 
 Module conversion. (* Tree.Canonical.Law.conversion *)
 
+Module into. (* Tree.Canonical.Law.conversion.into *)
+
+Module list. (* Tree.Canonical.Law.conversion.into.list *)
+
+(* Tree.Canonical.Law.conversion.into.list.computation *)
+Theorem computation
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (t : Canonical A),
+      t \into \List[A] = (t \into Tree.Binary A) \into \List[A].
+Proof.
+  intros A E R O t.
+  quod idem est.
+Qed.
+
+End list. (* Tree.Canonical.Law.conversion.into.list *)
+
+End into. (* Tree.Canonical.Law.conversion.into *)
+
 (* Tree.Canonical.Law.conversion.order *)
 Theorem order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
     (t : Canonical A),
-      Tree.Bst.Ordered R (convert.into.tree t).
+      Tree.Bst.Ordered R (t \into Tree.Binary A).
 Proof.
   intros A E R O t.
   match &t : Canonical with | introduction u p end.
@@ -876,10 +896,10 @@ Qed.
 Theorem sortedness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
     (t : Canonical A),
-      List.Sorted (\precedes) (convert.into.list t).
+      List.Sorted (\precedes) (t \into \List[A]).
 Proof.
   intros A E R O t.
-  ipso (Tree.Bst.Law.order.sortedness (convert.into.tree &t) (conversion.order &t)).
+  ipso (Tree.Bst.Law.order.sortedness (&t \into Tree.Binary &A) (conversion.order &t)).
 Qed.
 
 End conversion. (* Tree.Canonical.Law.conversion *)
@@ -888,12 +908,12 @@ End conversion. (* Tree.Canonical.Law.conversion *)
 Theorem extensionality
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Canonical A) (t : Canonical A),
-      convert.into.list s = convert.into.list t -> s = t.
+      (s \into \List[A]) = (t \into \List[A]) -> s = t.
 Proof.
   intros A E R O s t.
   lemma fixed
     : \forall (w : Tree.Binary &A),
-        Assert (test.canonical w) -> w = build (Tree.Binary.convert.into.list w).
+        Assert (test.canonical w) -> w = build (w \into \List[&A]).
   {
     intros w c.
     unfold test.canonical in &c.
@@ -904,17 +924,18 @@ Proof.
   }
   match &s : Canonical with | introduction u p end.
   match &t : Canonical with | introduction v q end.
-  unfold convert.into.list, convert.into.tree in |- *.
   intro e.
   let proof uv
     : &u = &v
     := euclid &u
-        = build (Tree.Binary.convert.into.list &u) per &fixed &u &p
-        = build (Tree.Binary.convert.into.list &v) per &e
+        = build (&u \into \List[&A]) per &fixed &u &p
+        = build ((Tree.Canonical.introduction &u &p) \into \List[&A]) per definitionem
+        = build ((Tree.Canonical.introduction &v &q) \into \List[&A]) per &e
+        = build (&v \into \List[&A]) per definitionem
         = &v per &fixed &v &q.
-  extro &q.
+  extros &q &e.
   match &uv with end.
-  intro q.
+  intros q e.
   ipso (congru (Tree.Canonical.introduction &u), (Assert.Law.uniqueness _ &p &q)).
 Qed.
 
@@ -924,7 +945,7 @@ Module membership. (* Tree.Canonical.Law.membership *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (t : Canonical A),
-      test.member a t = true \Biconditional (a \in convert.into.list t)%list.
+      test.member a t = true \Biconditional (a \in (t \into \List[A]))%list.
 Proof.
   intros A E R O a t.
   match &t : Canonical with | introduction u p end.
@@ -968,7 +989,7 @@ Proof.
     intro e.
     unfold equal_to in &e.
     modus aequans (Comparable.Law.equality.reflection _ _), &e |- same.
-    let proof listed := congru Tree.Binary.convert.into.list, &same.
+    let proof listed := congru (\into \List[&A]), &same.
     ipso (extensionality &s &t &listed).
   }
   lemma backward : &s = &t -> equal_to &s &t = true.
@@ -976,7 +997,7 @@ Proof.
     intro e.
     match &e with end.
     unfold equal_to in |- *.
-    ipso (modus aequans (Comparable.Law.equality.reflection _ _), (refl (convert.into.tree &s))).
+    ipso (modus aequans (Comparable.Law.equality.reflection _ _), (refl (&s \into Tree.Binary &A))).
   }
   ipso (&forward \iff &backward).
 Qed.
@@ -991,6 +1012,12 @@ End Canonical. (* Tree.Canonical *)
 Abbreviation Canonical := Canonical.T.
 
 End Tree. (* Tree *)
+
+#[export]
+Existing Instance Tree.Canonical.Tree_Canonical_into_tree.
+
+#[export]
+Existing Instance Tree.Canonical.Tree_Canonical_into_list.
 
 #[export]
 Existing Instance Tree.Canonical.Tree_Canonical_sized.
@@ -1018,7 +1045,7 @@ Instance Tree_Canonical_iterable
       {O : Ordered R}, Iterable (Tree.Canonical A) A :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Iterable.State := \List[A]
-      ; Iterable.seed := \fun (t : Tree.Canonical A) . Tree.Canonical.convert.into.list t
+      ; Iterable.seed := \fun (t : Tree.Canonical A) . t \into \List[A]
       ; Iterable.iterator :=
           {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 

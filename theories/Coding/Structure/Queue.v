@@ -660,10 +660,10 @@ Module iteration. (* Queue.DE.Law.iteration *)
 (* Queue.DE.Law.iteration.specification *)
 Theorem specification
   : \forall {A : \Universe} (d : DE A),
-      List.convert.from.iterator (Iterable.seed d) = convert.into.list d.
+      List.collect (Iterable.seed d) = convert.into.list d.
 Proof.
   intros A d.
-  ipso (List.Law.conversion.iterator.identity (convert.into.list &d)).
+  ipso (List.Law.collection.identity (convert.into.list &d)).
 Qed.
 
 End iteration. (* Queue.DE.Law.iteration *)
@@ -871,10 +871,10 @@ Module iteration. (* Queue.Law.iteration *)
 (* Queue.Law.iteration.specification *)
 Theorem specification
   : \forall {A : \Universe} (q : Queue A),
-      List.convert.from.iterator (Iterable.seed q) = convert.into.list q.
+      List.collect (Iterable.seed q) = convert.into.list q.
 Proof.
   intros A q.
-  ipso (List.Law.conversion.iterator.identity (convert.into.list &q)).
+  ipso (List.Law.collection.identity (convert.into.list &q)).
 Qed.
 
 End iteration. (* Queue.Law.iteration *)

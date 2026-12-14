@@ -22,6 +22,7 @@ From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -113,44 +114,34 @@ Definition filter
       Menge.Avl.introduction (Map.Avl.filter (\fun (a : A) (_ : \Unit) . p a) m)
   end.
 
-Module convert. (* Menge.Avl.convert *)
-
-Module into. (* Menge.Avl.convert.into *)
-
 (* The elements in increasing order. *)
-(* Menge.Avl.convert.into.list *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *   Ordered R -> Menge.Avl A -> \List[A]]
- *)
-Definition list
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A) .
-  match s with
-  | Menge.Avl.introduction m => Map.Avl.keys.list m
-  end.
-
-End into. (* Menge.Avl.convert.into *)
-
-Module from. (* Menge.Avl.convert.from *)
+#[export]
+Instance Menge_Avl_into_list
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Avl A \Into \List[A] :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Into.into :=
+        \fun (s : Avl A) .
+          match s with
+          | Menge.Avl.introduction m => Map.Avl.keys.list m
+          end |}).
 
 (* The set of the elements of [l], which may hold them in any order and with repeats. *)
-(* Menge.Avl.convert.from.list *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *   Ordered R -> \List[A] -> Menge.Avl A]
- *)
-Definition list
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A]) .
-  List.fold.left (\fun (s : Avl A) (a : A) . insert a s) \empty l.
-
-End from. (* Menge.Avl.convert.from *)
-
-End convert. (* Menge.Avl.convert *)
+#[export]
+Instance List_into_menge_avl
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      \List[A] \Into Avl A :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Into.into :=
+        \fun (l : \List[A]) .
+          List.fold.left (\fun (s : Avl A) (a : A) . insert a s) \empty l |}).
 
 (* The set of the elements written, in any order and with repeats: [{ 3, 1, 3 }] holds [1] and
  * [3].
  *)
 #[global]
 Notation "{ x , .. , y }" :=
-  (Menge.Avl.convert.from.list (List.Cons x .. (List.Cons y List.Nil) ..))
+  ((List.Cons x .. (List.Cons y List.Nil) ..) \into Avl _)
   : principia_menge_avl_scope.
 
 (* The number of elements. *)
@@ -387,7 +378,7 @@ Module hash. (* Menge.Avl.hash *)
 Definition absorb
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       {S : \Universe} {Code : \Universe} {H : Hasher S Code} {X : Hash A} (s : Avl A) .
-  Hash.absorb (H := H) (convert.into.list s).
+  Hash.absorb (H := H) (s \into \List[A]).
 
 End hash. (* Menge.Avl.hash *)
 
@@ -398,7 +389,7 @@ Instance Menge_Avl_iterable
       {O : Ordered R}, Iterable (Avl A) A :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Iterable.State := \List[A]
-      ; Iterable.seed := \fun (s : Avl A) . convert.into.list s
+      ; Iterable.seed := \fun (s : Avl A) . s \into \List[A]
       ; Iterable.iterator :=
           {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
@@ -896,11 +887,29 @@ End difference. (* Menge.Avl.Law.difference *)
 
 Module conversion. (* Menge.Avl.Law.conversion *)
 
+Module into. (* Menge.Avl.Law.conversion.into *)
+
+Module list. (* Menge.Avl.Law.conversion.into.list *)
+
+(* Menge.Avl.Law.conversion.into.list.computation *)
+Theorem computation
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (m : Map.Avl A \Unit),
+      (Menge.Avl.introduction m) \into \List[A] = Map.Avl.keys.list m.
+Proof.
+  intros A E R O m.
+  quod idem est.
+Qed.
+
+End list. (* Menge.Avl.Law.conversion.into.list *)
+
+End into. (* Menge.Avl.Law.conversion.into *)
+
 (* Menge.Avl.Law.conversion.membership *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : Avl A),
-      a \in s \Biconditional a \in convert.into.list s.
+      a \in s \Biconditional a \in (s \into \List[A]).
 Proof.
   intros A E R O a s.
   match &s : Avl with | introduction m end.
@@ -910,7 +919,7 @@ Qed.
 (* Menge.Avl.Law.conversion.sortedness *)
 Theorem sortedness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A),
-      List.Sorted (\precedes) (convert.into.list s).
+      List.Sorted (\precedes) (s \into \List[A]).
 Proof.
   intros A E R O s.
   match &s : Avl with | introduction m end.
@@ -920,7 +929,7 @@ Qed.
 (* Menge.Avl.Law.conversion.size *)
 Theorem size
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A),
-      \cardinality (convert.into.list s) = \cardinality s.
+      \cardinality (s \into \List[A]) = \cardinality s.
 Proof.
   intros A E R O s.
   match &s : Avl with | introduction m end.
@@ -932,11 +941,11 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A),
-      Equivalent s t -> convert.into.list s = convert.into.list t.
+      Equivalent s t -> (s \into \List[A]) = (t \into \List[A]).
 Proof.
   intros A E R O s t h.
   lemma same
-    : \forall (a : &A), a \in convert.into.list &s \Biconditional a \in convert.into.list &t.
+    : \forall (a : &A), a \in (&s \into \List[&A]) \Biconditional a \in (&t \into \List[&A]).
   {
     intro a.
     ipso
@@ -947,7 +956,7 @@ Proof.
   ipso
     (List.Law.sortedness.uniqueness (\precedes)
       Ordered.Law.order.strict.irreflexivity Ordered.Law.order.strict.transitivity
-      (convert.into.list &s) (convert.into.list &t)
+      (&s \into \List[&A]) (&t \into \List[&A])
       (conversion.sortedness &s) (conversion.sortedness &t) &same).
 Qed.
 
@@ -957,7 +966,7 @@ Module list. (* Menge.Avl.Law.conversion.list *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (l : \List[A]),
-      a \in convert.from.list l \Biconditional a \in l.
+      a \in (l \into Avl A) \Biconditional a \in l.
 Proof.
   intros A E R O a l.
   let proof i := insertion.iteration.membership &a \empty &l.
@@ -1158,10 +1167,10 @@ Module iteration. (* Menge.Avl.Law.iteration *)
 (* Menge.Avl.Law.iteration.specification *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A),
-      List.convert.from.iterator (Iterable.seed s) = convert.into.list s.
+      List.collect (Iterable.seed s) = s \into \List[A].
 Proof.
   intros A E R O s.
-  ipso (List.Law.conversion.iterator.identity (convert.into.list &s)).
+  ipso (List.Law.collection.identity (&s \into \List[&A])).
 Qed.
 
 End iteration. (* Menge.Avl.Law.iteration *)
@@ -1176,6 +1185,12 @@ Abbreviation Avl := Avl.T.
 End Menge. (* Menge *)
 
 Export (notations) Menge.Avl.
+
+#[export]
+Existing Instance Menge.Avl.Menge_Avl_into_list.
+
+#[export]
+Existing Instance Menge.Avl.List_into_menge_avl.
 
 #[export]
 Existing Instance Menge.Avl.Menge_Avl_iterable.

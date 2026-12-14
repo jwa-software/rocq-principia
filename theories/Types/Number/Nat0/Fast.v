@@ -37,6 +37,7 @@ From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Modulo.
 From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Not.
@@ -775,18 +776,6 @@ Module convert. (* Nat0.Fast.convert *)
 
 Module into. (* Nat0.Fast.convert.into *)
 
-Module nat. (* Nat0.Fast.convert.into.nat *)
-
-(* Nat0.Fast.convert.into.nat.fast *)
-(* [Fast -> Option \Nat.Fast] *)
-Definition fast := \fun (n : Fast) .
-  match n with
-  | 0   => None
-  | + p => Some p
-  end.
-
-End nat. (* Nat0.Fast.convert.into.nat *)
-
 (* Nat0.Fast.convert.into.numeral *)
 (* [Fast -> Literal.Unsigned] *)
 Definition numeral := \fun (n : Fast) .
@@ -812,18 +801,6 @@ Definition dec := \fun (n : Fast) .
   Literal.Unsigned.DEC (convert.into.dec n).
 
 End numeral. (* Nat0.Fast.convert.into.numeral *)
-
-(* The conversions to and from [Nat0], used to state the laws: they
- * go through [Nat], which is unary, so they are for proofs, not for
- * computing.
- *)
-(* Nat0.Fast.convert.into.nat0 *)
-(* [Fast -> \Nat0] *)
-Definition nat0 := \fun (n : Fast) .
-  match n with
-  | 0   => Nat0.Zero
-  | + p => Nat0.Positive (Nat.Fast.convert.into.nat p)
-  end.
 
 End into. (* Nat0.Fast.convert.into *)
 
@@ -935,106 +912,146 @@ Definition dec := \fun (u : Literal.Unsigned) .
 
 End numeral. (* Nat0.Fast.convert.from.numeral *)
 
-(* Nat0.Fast.convert.from.nat0 *)
-(* [\Nat0 -> Fast] *)
-Definition nat0 := \fun (n : \Nat0) .
-  match n with
-  | Nat0.Zero       => 0
-  | Nat0.Positive p => + Nat.Fast.convert.from.nat p
-  end.
-
 End from. (* Nat0.Fast.convert.from *)
 
 End convert. (* Nat0.Fast.convert *)
+
+(* The conversions to and from [Nat0], used to state the laws: they go through [Nat], which is
+ * unary, so they are for proofs, not for computing.
+ *)
+#[export]
+Instance Nat0_Fast_into_nat0
+  : Fast \Into \Nat0 :=
+  {| Into.into :=
+      \fun (n : Fast) .
+        match n with
+        | 0   => Nat0.Zero
+        | + p => Nat0.Positive (p \into \Nat)
+        end |}.
+
+#[export]
+Instance Nat0_into_nat0_fast
+  : \Nat0 \Into Fast :=
+  {| Into.into :=
+      \fun (n : \Nat0) .
+        match n with
+        | Nat0.Zero       => 0
+        | Nat0.Positive p => + (p \into \Nat.Fast)
+        end |}.
+
+(* A [Nat.Fast] read as its [Positive]. *)
+#[export]
+Instance Nat_Fast_into_nat0_fast
+  : \Nat.Fast \Into Fast :=
+  {| Into.into := Positive |}.
+
+(* The conversion down to [Nat.Fast], which has no zero: [None] at [0]. *)
+#[export]
+Instance Nat0_Fast_into_option_nat_fast
+  : Fast \Into Option \Nat.Fast :=
+  {| Into.into :=
+      \fun (n : Fast) .
+        match n with
+        | 0   => None
+        | + p => Some p
+        end |}.
 
 Module Law1. (* Nat0.Fast.Law *)
 
 Module conversion. (* Nat0.Fast.Law.conversion *)
 
+Module from. (* Nat0.Fast.Law.conversion.from *)
+
+Module nat. (* Nat0.Fast.Law.conversion.from.nat *)
+
+Module fast. (* Nat0.Fast.Law.conversion.from.nat.fast *)
+
+(* Nat0.Fast.Law.conversion.from.nat.fast.computation *)
+Theorem computation
+  : \forall (p : \Nat.Fast), p \into Fast = + p.
+Proof.
+  intro p.
+  quod idem est.
+Qed.
+
+End fast. (* Nat0.Fast.Law.conversion.from.nat.fast *)
+
+End nat. (* Nat0.Fast.Law.conversion.from.nat *)
+
+End from. (* Nat0.Fast.Law.conversion.from *)
+
 (* Nat0.Fast.Law.conversion.incrementation *)
 Theorem incrementation
   : \forall (n : Fast),
-      convert.into.nat0 (\increment n) = (\increment (convert.into.nat0 n)).
+      (\increment n) \into \Nat0 = (\increment (n \into \Nat0)).
 Proof.
   intro n.
   match n with | | p end; try? [quod idem est].
-  simpl.
-  leibniz (Nat.Fast.Law.conversion.incrementation &p) in |- *.
-  quod idem est.
+  ipso (congru Nat0.Positive, (Nat.Fast.Law.conversion.incrementation &p)).
 Qed.
 
 (* Nat0.Fast.Law.conversion.successor *)
 Theorem successor
   : \forall (n : Fast),
-      Nat.Fast.convert.into.nat (Fast.successor n) = Nat0.successor (Fast.convert.into.nat0 n).
+      (Fast.successor n) \into \Nat = Nat0.successor (n \into \Nat0).
 Proof.
   intro n.
   match n with | | p end; try? [quod idem est].
-  unfold Fast.successor, Fast.convert.into.nat0 in |- *.
+  unfold Fast.successor in |- *.
   unfold Nat0.successor in |- *.
   ipso (Nat.Fast.Law.conversion.incrementation &p).
 Qed.
 
 (* Nat0.Fast.Law.conversion.retraction *)
 Theorem retraction
-  : \forall (n : \Nat0), convert.into.nat0 (convert.from.nat0 n) = n.
+  : \forall (n : \Nat0), (n \into Fast) \into \Nat0 = n.
 Proof.
   intro n.
   match n with | | p end; try? [quod idem est].
-  simpl.
-  leibniz (Nat.Fast.Law.conversion.retraction &p) in |- *.
-  quod idem est.
+  ipso (congru Nat0.Positive, (Nat.Fast.Law.conversion.retraction &p)).
 Qed.
 
 (* Nat0.Fast.Law.conversion.section *)
 Theorem section
-  : \forall (n : Fast), convert.from.nat0 (convert.into.nat0 n) = n.
+  : \forall (n : Fast), (n \into \Nat0) \into Fast = n.
 Proof.
   intro n.
   match n with | | p end; try? [quod idem est].
-  simpl.
-  leibniz (Nat.Fast.Law.conversion.section &p) in |- *.
-  quod idem est.
+  ipso (congru Positive, (Nat.Fast.Law.conversion.section &p)).
 Qed.
 
 (* Nat0.Fast.Law.conversion.addition *)
 Theorem addition
   : \forall (m : Fast) (n : Fast),
-      convert.into.nat0 (m \add n)
-      = (convert.into.nat0 m \add convert.into.nat0 n).
+      (m \add n) \into \Nat0
+      = ((m \into \Nat0) \add (n \into \Nat0)).
 Proof.
   intros m n.
   match m with | | p end; match n with | | q end; try? [quod idem est].
   let proof e := Nat.Fast.Law.conversion.addition &p &q.
-  simpl.
-  leibniz &e in |- *.
-  quod idem est.
+  ipso (congru Nat0.Positive, &e).
 Qed.
 
 (* Nat0.Fast.Law.conversion.multiplication *)
 Theorem multiplication
   : \forall (m : Fast) (n : Fast),
-      convert.into.nat0 (m \mul n)
-      = (convert.into.nat0 m \mul convert.into.nat0 n).
+      (m \mul n) \into \Nat0
+      = ((m \into \Nat0) \mul (n \into \Nat0)).
 Proof.
   intros m n.
   match m with | | p end; match n with | | q end; try? [quod idem est].
-  simpl.
-  leibniz (Nat.Fast.Law.conversion.multiplication &p &q) in |- *.
-  quod idem est.
+  ipso (congru Nat0.Positive, (Nat.Fast.Law.conversion.multiplication &p &q)).
 Qed.
 
 (* Nat0.Fast.Law.conversion.exponentiation *)
 Theorem exponentiation
   : \forall (m : Fast) (n : Fast),
-      convert.into.nat0 (m \pow n)
-      = (convert.into.nat0 m \pow convert.into.nat0 n).
+      (m \pow n) \into \Nat0
+      = ((m \into \Nat0) \pow (n \into \Nat0)).
 Proof.
   intros m n.
   match n with | | q end; match m with | | p end; try? [quod idem est].
-  simpl.
-  leibniz (Nat.Fast.Law.conversion.exponentiation &p &q) in |- *.
-  quod idem est.
+  ipso (congru Nat0.Positive, (Nat.Fast.Law.conversion.exponentiation &p &q)).
 Qed.
 
 Module comparison. (* Nat0.Fast.Law.conversion.comparison *)
@@ -1042,13 +1059,13 @@ Module comparison. (* Nat0.Fast.Law.conversion.comparison *)
 (* Nat0.Fast.Law.conversion.comparison.equality *)
 Theorem equality
   : \forall (m : Fast) (n : Fast),
-      equal_to m n = ((convert.into.nat0 m) == (convert.into.nat0 n)).
+      equal_to m n = ((m \into \Nat0) == (n \into \Nat0)).
 Proof.
   intros m n.
   match &m with | Zero | Positive p end; match &n with | Zero | Positive q end;
     try? [quod idem est].
   let proof facto
-    := Comparable.Law.equality.injection Nat.Fast.convert.into.nat
+    := Comparable.Law.equality.injection (\into \Nat)
         (@Nat.Fast.Law.conversion.injectivity) &p &q.
   ipso facto.
 Qed.
@@ -1056,13 +1073,13 @@ Qed.
 (* Nat0.Fast.Law.conversion.comparison.strict *)
 Theorem strict
   : \forall (m : Fast) (n : Fast),
-      less_than m n = ((convert.into.nat0 m) \precedes (convert.into.nat0 n)).
+      less_than m n = ((m \into \Nat0) \precedes (n \into \Nat0)).
 Proof.
   intros m n.
   match &m with | Zero | Positive p end; match &n with | Zero | Positive q end;
     try? [quod idem est].
   let proof facto
-    := Ordered.Law.order.strict.embedding Nat.Fast.convert.into.nat
+    := Ordered.Law.order.strict.embedding (\into \Nat)
         Nat.Fast.Law.conversion.order &p &q.
   ipso facto.
 Qed.
@@ -1072,8 +1089,8 @@ End comparison. (* Nat0.Fast.Law.conversion.comparison *)
 (* Nat0.Fast.Law.conversion.subtraction *)
 Theorem subtraction
   : \forall (m : Fast) (n : Fast),
-      convert.into.nat0 \map (m \sub n)
-      = ((convert.into.nat0 m) \sub (convert.into.nat0 n)).
+      (\into \Nat0) \map (m \sub n)
+      = ((m \into \Nat0) \sub (n \into \Nat0)).
 Proof.
   intros m n.
   unfold (_ \map _) in |- *.
@@ -1094,25 +1111,25 @@ Proof.
   -
     simpl.
     lemma below
-      : (Nat0.Zero < Nat0.Positive (Nat.Fast.convert.into.nat &q))%n0.
+      : (Nat0.Zero < Nat0.Positive (&q \into \Nat))%n0.
     {
       unfold Nat0.LessThan in |- *.
-      exists (Nat.Fast.convert.into.nat &q).
+      exists (&q \into \Nat).
       quod idem est.
     }
     ipso (Nat0.Law.subtraction.truncation &below).
   -
     simpl.
     lemma sum
-      : (Nat0.Zero \add Nat0.Positive (Nat.Fast.convert.into.nat &p))
-        = Nat0.Positive (Nat.Fast.convert.into.nat &p).
+      : (Nat0.Zero \add Nat0.Positive (&p \into \Nat))
+        = Nat0.Positive (&p \into \Nat).
     {
       quod idem est.
     }
     modus aequans
       (Nat0.Law.subtraction.specification
-        (Nat0.Positive (Nat.Fast.convert.into.nat &p)) Nat0.Zero
-        (Nat0.Positive (Nat.Fast.convert.into.nat &p))),
+        (Nat0.Positive (&p \into \Nat)) Nat0.Zero
+        (Nat0.Positive (&p \into \Nat))),
       &sum
     |- e.
     ipso &e.
@@ -1126,8 +1143,8 @@ Proof.
       intro h.
       simpl.
       lemma below
-        : (Nat0.Positive (Nat.Fast.convert.into.nat &p)
-          < Nat0.Positive (Nat.Fast.convert.into.nat &q))%n0.
+        : (Nat0.Positive (&p \into \Nat)
+          < Nat0.Positive (&q \into \Nat))%n0.
       {
         unfold Nat0.LessThan in |- *.
         unfold Nat.LessThan in &h.
@@ -1140,15 +1157,15 @@ Proof.
       intro h.
       simpl.
       lemma sum
-        : (Nat0.Positive (Nat.Fast.convert.into.nat &q) \add Nat0.Zero)
-          = Nat0.Positive (Nat.Fast.convert.into.nat &p).
+        : (Nat0.Positive (&q \into \Nat) \add Nat0.Zero)
+          = Nat0.Positive (&p \into \Nat).
       {
         ipso (congru Nat0.Positive, &h).
       }
       modus aequans
         (Nat0.Law.subtraction.specification
-          (Nat0.Positive (Nat.Fast.convert.into.nat &p))
-          (Nat0.Positive (Nat.Fast.convert.into.nat &q)) Nat0.Zero),
+          (Nat0.Positive (&p \into \Nat))
+          (Nat0.Positive (&q \into \Nat)) Nat0.Zero),
         &sum
       |- e.
       ipso &e.
@@ -1156,17 +1173,17 @@ Proof.
       intro h.
       simpl.
       lemma sum
-        : (Nat0.Positive (Nat.Fast.convert.into.nat &q)
-          \add Nat0.Positive (Nat.Fast.convert.into.nat &d))
-          = Nat0.Positive (Nat.Fast.convert.into.nat &p).
+        : (Nat0.Positive (&q \into \Nat)
+          \add Nat0.Positive (&d \into \Nat))
+          = Nat0.Positive (&p \into \Nat).
       {
         ipso (congru Nat0.Positive, &h).
       }
       modus aequans
         (Nat0.Law.subtraction.specification
-          (Nat0.Positive (Nat.Fast.convert.into.nat &p))
-          (Nat0.Positive (Nat.Fast.convert.into.nat &q))
-          (Nat0.Positive (Nat.Fast.convert.into.nat &d))),
+          (Nat0.Positive (&p \into \Nat))
+          (Nat0.Positive (&q \into \Nat))
+          (Nat0.Positive (&d \into \Nat))),
         &sum
       |- e.
       ipso &e.
@@ -1177,8 +1194,8 @@ Module subtraction. (* Nat0.Fast.Law.conversion.subtraction *)
 (* Nat0.Fast.Law.conversion.subtraction.saturating *)
 Theorem saturating
   : \forall (m : Fast) (n : Fast),
-      convert.into.nat0 (sub.saturating m n)
-      = Nat0.sub.saturating (convert.into.nat0 m) (convert.into.nat0 n).
+      (sub.saturating m n) \into \Nat0
+      = Nat0.sub.saturating (m \into \Nat0) (n \into \Nat0).
 Proof.
   intros m n.
   match m with | | p end; match n with | | q end; try? [quod idem est].
@@ -1191,29 +1208,26 @@ Proof.
   match (Nat.Fast.difference &p &q) with | | | d end.
   -
     intro h.
-    simpl.
     let proof le
-      : (Nat.Fast.convert.into.nat &p <= Nat.Fast.convert.into.nat &q)%n
+      : (&p \into \Nat <= &q \into \Nat)%n
       := _ \disj &h.
     leibniz (Nat.Law.subtraction.truncation &le) in |- *.
     quod idem est.
   -
     intro h.
-    simpl.
     let proof le
-      : (Nat.Fast.convert.into.nat &p <= Nat.Fast.convert.into.nat &q)%n
+      : (&p \into \Nat <= &q \into \Nat)%n
       := &h \disj _.
     leibniz (Nat.Law.subtraction.truncation &le) in |- *.
     quod idem est.
   -
     intro h.
-    simpl.
     leibniz (symm &h) in |- *.
-    leibniz (Nat.Law.addition.commutativity (Nat.Fast.convert.into.nat &q)
-      (Nat.Fast.convert.into.nat &d)) in |- *.
+    leibniz (Nat.Law.addition.commutativity (&q \into \Nat)
+      (&d \into \Nat)) in |- *.
     leibniz
       (Nat.Law.subtraction.inversion.addition
-        (Nat.Fast.convert.into.nat &d) (Nat.Fast.convert.into.nat &q)) in |- *.
+        (&d \into \Nat) (&q \into \Nat)) in |- *.
     quod idem est.
 Qed.
 
@@ -1224,7 +1238,7 @@ Module decrementation. (* Nat0.Fast.Law.conversion.decrementation *)
 (* Nat0.Fast.Law.conversion.decrementation.saturating *)
 Theorem saturating
   : \forall (n : Fast),
-      convert.into.nat0 (decrement.saturating n) = Nat0.decrement.saturating (convert.into.nat0 n).
+      (decrement.saturating n) \into \Nat0 = Nat0.decrement.saturating (n \into \Nat0).
 Proof.
   intro n.
   ipso (conversion.subtraction.saturating n (+ Nat.Fast.Unity)).
@@ -1234,7 +1248,7 @@ End decrementation. (* Nat0.Fast.Law.conversion.decrementation *)
 
 (* Nat0.Fast.Law.conversion.decrementation *)
 Theorem decrementation
-  : \forall (n : Fast), convert.into.nat0 \map (\decrement n) = \decrement (convert.into.nat0 n).
+  : \forall (n : Fast), (\into \Nat0) \map (\decrement n) = \decrement (n \into \Nat0).
 Proof.
   intro n.
   match &n with | | b end.
@@ -1245,7 +1259,7 @@ Qed.
 (* Nat0.Fast.Law.conversion.injectivity *)
 Theorem injectivity
   : \forall {m : Fast} {n : Fast},
-      convert.into.nat0 m = convert.into.nat0 n -> m = n.
+      m \into \Nat0 = n \into \Nat0 -> m = n.
 Proof.
   intros m n e.
   leibniz
@@ -1259,7 +1273,7 @@ Qed.
 (* Nat0.Fast.Law.conversion.order *)
 Theorem order
   : \forall (m : Fast) (n : Fast),
-      LessThan m n \Biconditional Nat0.LessThan (convert.into.nat0 m) (convert.into.nat0 n).
+      LessThan m n \Biconditional Nat0.LessThan (m \into \Nat0) (n \into \Nat0).
 Proof.
   intros m n.
   divide et impera.
@@ -1268,7 +1282,7 @@ Proof.
     unfold LessThan in &h.
     match &h with | k e end.
     unfold Nat0.LessThan in |- *.
-    exists (Nat.Fast.convert.into.nat &k).
+    exists (&k \into \Nat).
     leibniz (symm &e) in |- *.
     leibniz (conversion.addition &m (+ &k)) in |- *.
     quod idem est.
@@ -1277,13 +1291,18 @@ Proof.
     unfold Nat0.LessThan in &h.
     match &h with | j e end.
     unfold LessThan in |- *.
-    exists (Nat.Fast.convert.from.nat &j).
-    lemma f : convert.into.nat0 (&m \add (+ Nat.Fast.convert.from.nat &j)) = convert.into.nat0 &n.
+    exists (&j \into \Nat.Fast).
+    lemma f : (&m \add (+ (&j \into \Nat.Fast))) \into \Nat0 = &n \into \Nat0.
     {
-      leibniz (conversion.addition &m (+ Nat.Fast.convert.from.nat &j)) in |- *.
-      simpl.
-      leibniz (Nat.Fast.Law.conversion.retraction &j) in |- *.
-      ipso &e.
+      euclid ((&m \add (+ (&j \into \Nat.Fast))) \into \Nat0)
+        = (&m \into \Nat0) \add ((+ (&j \into \Nat.Fast)) \into \Nat0)
+          per conversion.addition &m (+ (&j \into \Nat.Fast))
+        = (&m \into \Nat0) \add Nat0.Positive ((&j \into \Nat.Fast) \into \Nat)
+          per definitionem
+        = (&m \into \Nat0) \add Nat0.Positive &j
+          per Nat.Fast.Law.conversion.retraction &j
+        = &n \into \Nat0
+          per &e.
     }
     ipso (conversion.injectivity &f).
 Qed.
@@ -1294,7 +1313,7 @@ Module reflexive. (* Nat0.Fast.Law.conversion.reflexive *)
 Theorem order
   : \forall (m : Fast) (n : Fast),
       LessThanOrEqualTo m n
-      \Biconditional Nat0.LessThanOrEqualTo (convert.into.nat0 m) (convert.into.nat0 n).
+      \Biconditional Nat0.LessThanOrEqualTo (m \into \Nat0) (n \into \Nat0).
 Proof.
   intros m n.
   unfold LessThanOrEqualTo, Nat0.LessThanOrEqualTo in |- *.
@@ -1302,7 +1321,7 @@ Proof.
   -
     intro h.
     match &h with | e | l end.
-    + ipso ((congru convert.into.nat0, &e) \disj _).
+    + ipso ((congru (\into \Nat0), &e) \disj _).
     + ipso (_ \disj (modus aequans (conversion.order &m &n), &l)).
   -
     intro h.
@@ -1316,10 +1335,10 @@ End reflexive. (* Nat0.Fast.Law.conversion.reflexive *)
 (* Nat0.Fast.Law.conversion.appending *)
 Theorem appending
   : \forall (bit : \Bool) (n : Fast),
-      convert.into.nat0 (append.bit bit n)
+      (append.bit bit n) \into \Nat0
       = match bit with
-        | true  => \increment (convert.into.nat0 n \add convert.into.nat0 n)
-        | false => (convert.into.nat0 n \add convert.into.nat0 n)
+        | true  => \increment ((n \into \Nat0) \add (n \into \Nat0))
+        | false => ((n \into \Nat0) \add (n \into \Nat0))
         end.
 Proof.
   intros bit n.
@@ -1329,7 +1348,7 @@ Qed.
 (* Nat0.Fast.Law.conversion.halving *)
 Theorem halving
   : \forall (n : Fast),
-      convert.into.nat0 (halve n) = (convert.into.nat0 n \div two).
+      (halve n) \into \Nat0 = ((n \into \Nat0) \div two).
 Proof.
   intro n.
   match n with | | p end; try? [quod idem est].
@@ -1338,47 +1357,47 @@ Proof.
     quod idem est.
   -
     lemma witness
-      : ((convert.into.nat0 (+ &p') \mul (two : \Nat0)) \add Nat0.Zero
-          = convert.into.nat0 (+ (&p' :: 0)%nat_fast))%n0
-        \Conjunction (Nat0.Zero < two)%n0.
+      : ((((+ &p') \into \Nat0) \mul 2%n0) \add Nat0.Zero
+          = ((+ (&p' :: 0)%nat_fast) \into \Nat0))%n0
+        \Conjunction (Nat0.Zero < 2%n0)%n0.
     {
       divide et impera.
       -
         ipso (congru Nat0.Positive,
-          (Nat.Law.multiplication.commutativity (Nat.Fast.convert.into.nat &p') two)).
+          (Nat.Law.multiplication.commutativity (&p' \into \Nat) two)).
       -
         unfold Nat0.LessThan in |- *.
         exists two.
         quod idem est.
     }
     match (Nat0.Law.division.uniqueness
-        (convert.into.nat0 (+ (&p' :: 0)%nat_fast)) two
-        (convert.into.nat0 (+ &p')) Nat0.Zero &witness)
+        ((+ (&p' :: 0)%nat_fast) \into \Nat0) two
+        ((+ &p') \into \Nat0) Nat0.Zero &witness)
       with | quotient _ end.
     unfold halve in |- *.
     ipso &quotient.
   -
     lemma witness
-      : ((convert.into.nat0 (+ &p') \mul (two : \Nat0)) \add (Nat.One : \Nat0)
-          = convert.into.nat0 (+ (&p' :: 1)%nat_fast))%n0
-        \Conjunction (Nat.One < two)%n0.
+      : ((((+ &p') \into \Nat0) \mul 2%n0) \add 1%n0
+          = ((+ (&p' :: 1)%nat_fast) \into \Nat0))%n0
+        \Conjunction (1%n0 < 2%n0)%n0.
     {
       divide et impera.
       -
-        leibniz (Nat0.Law.addition.commutativity (convert.into.nat0 (+ &p') \mul (two : \Nat0))
-          (Nat.One : \Nat0))
+        leibniz (Nat0.Law.addition.commutativity (((+ &p') \into \Nat0) \mul 2%n0)
+          1%n0)
           in |- *.
         ipso (congru Nat0.Positive,
           (congru Nat.Successor,
-          (Nat.Law.multiplication.commutativity (Nat.Fast.convert.into.nat &p') two))).
+          (Nat.Law.multiplication.commutativity (&p' \into \Nat) two))).
       -
         unfold Nat0.LessThan in |- *.
         exists Nat.One.
         quod idem est.
     }
     match (Nat0.Law.division.uniqueness
-        (convert.into.nat0 (+ (&p' :: 1)%nat_fast)) two
-        (convert.into.nat0 (+ &p')) Nat.One &witness)
+        ((+ (&p' :: 1)%nat_fast) \into \Nat0) two
+        ((+ &p') \into \Nat0) 1%n0 &witness)
       with | quotient _ end.
     unfold halve in |- *.
     ipso &quotient.
@@ -1389,15 +1408,15 @@ Module left. (* Nat0.Fast.Law.conversion.left *)
 (* Nat0.Fast.Law.conversion.left.shifting *)
 Theorem shifting
   : \forall (n : Fast) (k : Fast),
-      convert.into.nat0 (shift.left n k)
-      = Nat0.shift.left (convert.into.nat0 n) (convert.into.nat0 k).
+      (shift.left n k) \into \Nat0
+      = Nat0.shift.left (n \into \Nat0) (k \into \Nat0).
 Proof.
   let proof doubling := Nat0.Law.multiplication.right.doubling.
   lemma appended
     : \forall (p : \Nat.Fast) (m : Fast),
-        convert.into.nat0 (shift.left.nat.fast m p)
-        = (convert.into.nat0 m
-          \mul Nat0.Positive (two \pow Nat.Fast.convert.into.nat p))%n0.
+        (shift.left.nat.fast m p) \into \Nat0
+        = ((m \into \Nat0)
+          \mul Nat0.Positive (two \pow (p \into \Nat)))%n0.
   {
     intro p.
     match p with | | p' by IH | p' by IH end by Nat.Fast.induction.
@@ -1406,7 +1425,7 @@ Proof.
       simpl.
       leibniz (conversion.appending false &m) in |- *.
       simpl.
-      ipso (&doubling (convert.into.nat0 &m)).
+      ipso (&doubling (&m \into \Nat0)).
     -
       intro m.
       simpl.
@@ -1414,19 +1433,19 @@ Proof.
         -> (&IH (shift.left.nat.fast &m &p')),
         -> (&IH &m),
         -> (Nat0.Law.multiplication.associativity
-          (convert.into.nat0 &m)
-          (Nat0.Positive (two \pow Nat.Fast.convert.into.nat &p'))
-          (Nat0.Positive (two \pow Nat.Fast.convert.into.nat &p')))
+          (&m \into \Nat0)
+          (Nat0.Positive (two \pow (&p' \into \Nat)))
+          (Nat0.Positive (two \pow (&p' \into \Nat))))
         in |- *.
       let proof square
         : Nat0.Positive
-          (two \pow (Nat.Fast.convert.into.nat &p' \add Nat.Fast.convert.into.nat &p'))
-          = Nat0.Positive (two \pow Nat.Fast.convert.into.nat &p')
-            \mul Nat0.Positive (two \pow Nat.Fast.convert.into.nat &p')
+          (two \pow ((&p' \into \Nat) \add (&p' \into \Nat)))
+          = Nat0.Positive (two \pow (&p' \into \Nat))
+            \mul Nat0.Positive (two \pow (&p' \into \Nat))
         := Nat0.Law.exponentiation.addition.homomorphism
           (Nat0.Positive two)
-          (Nat0.Positive (Nat.Fast.convert.into.nat &p'))
-          (Nat0.Positive (Nat.Fast.convert.into.nat &p')).
+          (Nat0.Positive (&p' \into \Nat))
+          (Nat0.Positive (&p' \into \Nat)).
       leibniz (symm &square) in |- *.
       quod idem est.
     -
@@ -1439,29 +1458,29 @@ Proof.
         -> (&IH (shift.left.nat.fast &m &p')),
         -> (&IH &m),
         -> (Nat0.Law.multiplication.associativity
-          (convert.into.nat0 &m)
-          (Nat0.Positive (two \pow Nat.Fast.convert.into.nat &p'))
-          (Nat0.Positive (two \pow Nat.Fast.convert.into.nat &p')))
+          (&m \into \Nat0)
+          (Nat0.Positive (two \pow (&p' \into \Nat)))
+          (Nat0.Positive (two \pow (&p' \into \Nat))))
         in |- *.
       let proof square
         : Nat0.Positive
-          (two \pow (Nat.Fast.convert.into.nat &p' \add Nat.Fast.convert.into.nat &p'))
-          = Nat0.Positive (two \pow Nat.Fast.convert.into.nat &p')
-            \mul Nat0.Positive (two \pow Nat.Fast.convert.into.nat &p')
+          (two \pow ((&p' \into \Nat) \add (&p' \into \Nat)))
+          = Nat0.Positive (two \pow (&p' \into \Nat))
+            \mul Nat0.Positive (two \pow (&p' \into \Nat))
         := Nat0.Law.exponentiation.addition.homomorphism
           (Nat0.Positive two)
-          (Nat0.Positive (Nat.Fast.convert.into.nat &p'))
-          (Nat0.Positive (Nat.Fast.convert.into.nat &p')).
+          (Nat0.Positive (&p' \into \Nat))
+          (Nat0.Positive (&p' \into \Nat)).
       leibniz
         <- &square,
         <- (Nat0.Law.multiplication.left.distributivity.over.addition
-              (convert.into.nat0 &m)
+              (&m \into \Nat0)
               (Nat0.Positive
                 (two
-                  \pow (Nat.Fast.convert.into.nat &p' \add Nat.Fast.convert.into.nat &p')))
+                  \pow ((&p' \into \Nat) \add (&p' \into \Nat))))
               (Nat0.Positive
                 (two
-                  \pow (Nat.Fast.convert.into.nat &p' \add Nat.Fast.convert.into.nat &p'))))
+                  \pow ((&p' \into \Nat) \add (&p' \into \Nat)))))
         in |- *.
       quod idem est.
   }
@@ -1470,11 +1489,9 @@ Proof.
   match k with | | p end.
   -
     unfold shift.left in |- *.
-    simpl.
-    ipso (Nat0.Law.multiplication.right.identity (convert.into.nat0 &n)).
+    ipso (Nat0.Law.multiplication.right.identity (&n \into \Nat0)).
   -
     unfold shift.left in |- *.
-    simpl.
     ipso (&appended &p &n).
 Qed.
 
@@ -1485,13 +1502,13 @@ Module right. (* Nat0.Fast.Law.conversion.right *)
 (* Nat0.Fast.Law.conversion.right.shifting *)
 Theorem shifting
   : \forall (n : Fast) (k : Fast),
-      convert.into.nat0 (shift.right n k)
-      = Nat0.shift.right (convert.into.nat0 n) (convert.into.nat0 k).
+      (shift.right n k) \into \Nat0
+      = Nat0.shift.right (n \into \Nat0) (k \into \Nat0).
 Proof.
   lemma dropped
     : \forall (p : \Nat.Fast) (m : Fast),
-        convert.into.nat0 (shift.right.nat.fast m p)
-        = (convert.into.nat0 m \div (two \pow Nat.Fast.convert.into.nat p))%n0.
+        (shift.right.nat.fast m p) \into \Nat0
+        = ((m \into \Nat0) \div (two \pow (p \into \Nat)))%n0.
   {
     intro p.
     match p with | | p' by IH | p' by IH end by Nat.Fast.induction.
@@ -1502,25 +1519,25 @@ Proof.
     -
       intro m.
       simpl.
-      euclid convert.into.nat0 (shift.right.nat.fast (shift.right.nat.fast &m &p') &p')
-        = (convert.into.nat0 (shift.right.nat.fast &m &p')
-            \div (two \pow Nat.Fast.convert.into.nat &p'))%n0
+      euclid ((shift.right.nat.fast (shift.right.nat.fast &m &p') &p') \into \Nat0)
+        = (((shift.right.nat.fast &m &p') \into \Nat0)
+            \div (two \pow (&p' \into \Nat)))%n0
             per &IH (shift.right.nat.fast &m &p')
-        = ((convert.into.nat0 &m \div (two \pow Nat.Fast.convert.into.nat &p'))
-            \div (two \pow Nat.Fast.convert.into.nat &p'))%n0
+        = (((&m \into \Nat0) \div (two \pow (&p' \into \Nat)))
+            \div (two \pow (&p' \into \Nat)))%n0
             per &IH &m
-        = (convert.into.nat0 &m
-            \div (two \pow Nat.Fast.convert.into.nat &p'
-              \mul two \pow Nat.Fast.convert.into.nat &p'))%n0
-            per Nat0.Law.division.iteration (convert.into.nat0 &m)
-                  (two \pow Nat.Fast.convert.into.nat &p') (two \pow Nat.Fast.convert.into.nat &p')
-        = (convert.into.nat0 &m
-            \div (two \pow (Nat.Fast.convert.into.nat &p' \add Nat.Fast.convert.into.nat &p')))%n0
+        = ((&m \into \Nat0)
+            \div ((two \pow (&p' \into \Nat))
+              \mul (two \pow (&p' \into \Nat))))%n0
+            per Nat0.Law.division.iteration (&m \into \Nat0)
+                  (two \pow (&p' \into \Nat)) (two \pow (&p' \into \Nat))
+        = ((&m \into \Nat0)
+            \div (two \pow ((&p' \into \Nat) \add (&p' \into \Nat))))%n0
             per Nat0.Law.positive.injectivity
                   (Nat0.Law.exponentiation.addition.homomorphism
                     (Nat0.Positive two)
-                    (Nat0.Positive (Nat.Fast.convert.into.nat &p'))
-                    (Nat0.Positive (Nat.Fast.convert.into.nat &p'))).
+                    (Nat0.Positive (&p' \into \Nat))
+                    (Nat0.Positive (&p' \into \Nat))).
     -
       intro m.
       simpl.
@@ -1528,21 +1545,21 @@ Proof.
         (&IH (shift.right.nat.fast (halve &m) &p')),
         (&IH (halve &m)),
         (conversion.halving &m),
-        (Nat0.Law.division.iteration (convert.into.nat0 &m)
+        (Nat0.Law.division.iteration (&m \into \Nat0)
           two
-          (two \pow Nat.Fast.convert.into.nat &p')),
-        (Nat0.Law.division.iteration (convert.into.nat0 &m)
-          (two \mul two \pow Nat.Fast.convert.into.nat &p')
-          (two \pow Nat.Fast.convert.into.nat &p')),
+          (two \pow (&p' \into \Nat))),
+        (Nat0.Law.division.iteration (&m \into \Nat0)
+          (two \mul (two \pow (&p' \into \Nat)))
+          (two \pow (&p' \into \Nat))),
         (Nat.Law.multiplication.associativity
           two
-          (two \pow Nat.Fast.convert.into.nat &p')
-          (two \pow Nat.Fast.convert.into.nat &p')),
+          (two \pow (&p' \into \Nat))
+          (two \pow (&p' \into \Nat))),
         (Nat0.Law.positive.injectivity
             (Nat0.Law.exponentiation.addition.homomorphism
               (Nat0.Positive two)
-              (Nat0.Positive (Nat.Fast.convert.into.nat &p'))
-              (Nat0.Positive (Nat.Fast.convert.into.nat &p'))))
+              (Nat0.Positive (&p' \into \Nat))
+              (Nat0.Positive (&p' \into \Nat))))
         in |- *.
       quod idem est.
   }
@@ -1560,41 +1577,41 @@ Module division. (* Nat0.Fast.Law.conversion.division *)
 (* Nat0.Fast.Law.conversion.division.step *)
 Lemma step
   : \forall (bit : \Bool) (x : Fast \Product Fast) (d : \Nat.Fast) (n : Fast),
-      ((convert.into.nat0 (\pi_1 x) \mul (Nat.Fast.convert.into.nat d : \Nat0))
-        \add convert.into.nat0 (\pi_2 x)
-        = convert.into.nat0 n)
-      \Conjunction (convert.into.nat0 (\pi_2 x) < Nat.Fast.convert.into.nat d)%n0 ->
-      ((convert.into.nat0 (\pi_1 (divide.euclidean.step bit x d))
-        \mul (Nat.Fast.convert.into.nat d : \Nat0))
-        \add convert.into.nat0 (\pi_2 (divide.euclidean.step bit x d))
-        = convert.into.nat0 (append.bit bit n))
-      \Conjunction (convert.into.nat0 (\pi_2 (divide.euclidean.step bit x d))
-                    < Nat.Fast.convert.into.nat d)%n0.
+      ((((\pi_1 x) \into \Nat0) \mul ((d \into \Nat) \into \Nat0))
+        \add ((\pi_2 x) \into \Nat0)
+        = (n \into \Nat0))
+      \Conjunction (((\pi_2 x) \into \Nat0) < ((d \into \Nat) \into \Nat0))%n0 ->
+      ((((\pi_1 (divide.euclidean.step bit x d)) \into \Nat0)
+        \mul ((d \into \Nat) \into \Nat0))
+        \add ((\pi_2 (divide.euclidean.step bit x d)) \into \Nat0)
+        = ((append.bit bit n) \into \Nat0))
+      \Conjunction (((\pi_2 (divide.euclidean.step bit x d)) \into \Nat0)
+                    < ((d \into \Nat) \into \Nat0))%n0.
 Proof.
   intros bit x d n h.
   match x with | q r end.
   unfold \pi_1, \pi_2 in &h.
   match &h with | e below end.
   lemma doubling
-    : (((convert.into.nat0 &q \add convert.into.nat0 &q)
-      \mul (Nat.Fast.convert.into.nat &d : \Nat0))
-        \add (convert.into.nat0 &r \add convert.into.nat0 &r)
-        = convert.into.nat0 &n \add convert.into.nat0 &n).
+    : ((((&q \into \Nat0) \add (&q \into \Nat0))
+      \mul ((&d \into \Nat) \into \Nat0))
+        \add ((&r \into \Nat0) \add (&r \into \Nat0))
+        = (&n \into \Nat0) \add (&n \into \Nat0)).
   {
     leibniz (Nat0.Law.multiplication.right.distributivity.over.addition
-      (Nat.Fast.convert.into.nat &d) (convert.into.nat0 &q) (convert.into.nat0 &q)) in |- *.
+      ((&d \into \Nat) \into \Nat0) (&q \into \Nat0) (&q \into \Nat0)) in |- *.
     leibniz (Nat0.Law.addition.interchange
-      (convert.into.nat0 &q \mul (Nat.Fast.convert.into.nat &d : \Nat0))
-        (convert.into.nat0 &q \mul (Nat.Fast.convert.into.nat &d : \Nat0))
-      (convert.into.nat0 &r) (convert.into.nat0 &r)) in |- *.
+      ((&q \into \Nat0) \mul ((&d \into \Nat) \into \Nat0))
+        ((&q \into \Nat0) \mul ((&d \into \Nat) \into \Nat0))
+      (&r \into \Nat0) (&r \into \Nat0)) in |- *.
     leibniz &e in |- *.
     quod idem est.
   }
   lemma sum
-    : (((convert.into.nat0 &q \add convert.into.nat0 &q)
-      \mul (Nat.Fast.convert.into.nat &d : \Nat0))
-        \add convert.into.nat0 (append.bit &bit &r)
-        = convert.into.nat0 (append.bit &bit &n)).
+    : ((((&q \into \Nat0) \add (&q \into \Nat0))
+      \mul ((&d \into \Nat) \into \Nat0))
+        \add ((append.bit &bit &r) \into \Nat0)
+        = ((append.bit &bit &n) \into \Nat0)).
   {
     leibniz
       -> (conversion.appending &bit &r),
@@ -1604,38 +1621,38 @@ Proof.
     -
       leibniz
         -> (Nat0.Law.incrementation.specification
-          (convert.into.nat0 &r \add convert.into.nat0 &r)),
+          ((&r \into \Nat0) \add (&r \into \Nat0))),
         -> (Nat0.Law.incrementation.specification
-          (convert.into.nat0 &n \add convert.into.nat0 &n))
+          ((&n \into \Nat0) \add (&n \into \Nat0)))
         in |- *.
       leibniz (Nat0.Law.addition.left.commutativity
-        ((convert.into.nat0 &q \add convert.into.nat0 &q)
-          \mul (Nat.Fast.convert.into.nat &d : \Nat0)) Nat.One
-        (convert.into.nat0 &r \add convert.into.nat0 &r)) in |- *.
+        (((&q \into \Nat0) \add (&q \into \Nat0))
+          \mul ((&d \into \Nat) \into \Nat0)) (Nat0.Positive Nat.One)
+        ((&r \into \Nat0) \add (&r \into \Nat0))) in |- *.
       leibniz &doubling in |- *.
       quod idem est.
     -
       ipso &doubling.
   }
   lemma bound
-    : (convert.into.nat0 (append.bit &bit &r)
-      < (Nat.Fast.convert.into.nat &d : \Nat0) \add (Nat.Fast.convert.into.nat &d : \Nat0))%n0.
+    : (((append.bit &bit &r) \into \Nat0)
+      < ((&d \into \Nat) \into \Nat0) \add ((&d \into \Nat) \into \Nat0))%n0.
   {
     unfold Nat0.LessThan in &below.
     match &below with | k ek end.
     leibniz (symm &ek) in |- *.
-    leibniz (Nat0.Law.addition.interchange (convert.into.nat0 &r) k (convert.into.nat0 &r) k)
+    leibniz (Nat0.Law.addition.interchange (&r \into \Nat0) (Nat0.Positive k) (&r \into \Nat0) (Nat0.Positive k))
       in |- *.
     leibniz (conversion.appending &bit &r) in |- *.
     match bit with | | end.
     -
       leibniz
         -> (Nat0.Law.incrementation.specification
-          (convert.into.nat0 &r \add convert.into.nat0 &r)),
-        -> (Nat0.Law.addition.commutativity Nat.One
-          (convert.into.nat0 &r \add convert.into.nat0 &r))
+          ((&r \into \Nat0) \add (&r \into \Nat0))),
+        -> (Nat0.Law.addition.commutativity (Nat0.Positive Nat.One)
+          ((&r \into \Nat0) \add (&r \into \Nat0)))
         in |- *.
-      lemma one : (Nat.One < (k : \Nat0) \add (k : \Nat0))%n0.
+      lemma one : ((Nat0.Positive Nat.One) < (Nat0.Positive k) \add (Nat0.Positive k))%n0.
       {
         unfold Nat0.LessThan in |- *.
         match k with | | k' end.
@@ -1647,8 +1664,8 @@ Proof.
           quod idem est.
       }
       let proof facto := Nat0.Law.addition.order.strict.monotonicity
-        (convert.into.nat0 &r \add convert.into.nat0 &r) Nat.One
-          ((k : \Nat0) \add (k : \Nat0)) &one.
+        ((&r \into \Nat0) \add (&r \into \Nat0)) (Nat0.Positive Nat.One)
+          ((Nat0.Positive k) \add (Nat0.Positive k)) &one.
       ipso facto.
     -
       unfold Nat0.LessThan in |- *.
@@ -1662,12 +1679,12 @@ Proof.
   -
     intro s.
     let proof s
-      : None = ((convert.into.nat0 (append.bit &bit &r))
-        \sub (Nat.Fast.convert.into.nat &d : \Nat0))
+      : None = (((append.bit &bit &r) \into \Nat0)
+        \sub ((&d \into \Nat) \into \Nat0))
       := &s.
     unfold \pi_1, \pi_2 in |- *.
     let proof a
-      : convert.into.nat0 (append.bit false &q) = (convert.into.nat0 &q \add convert.into.nat0 &q)
+      : (append.bit false &q) \into \Nat0 = ((&q \into \Nat0) \add (&q \into \Nat0))
       := conversion.appending false &q.
     leibniz &a in |- *.
     divide et impera.
@@ -1675,7 +1692,7 @@ Proof.
       ipso &sum.
     +
       match (Ordered.trichotomy
-          (convert.into.nat0 (append.bit &bit &r)) (Nat.Fast.convert.into.nat &d))
+          ((append.bit &bit &r) \into \Nat0) ((&d \into \Nat) \into \Nat0))
         with | less | rest end.
       *
         ipso &less.
@@ -1683,15 +1700,15 @@ Proof.
         match &rest with | same | greater end.
         {
           lemma plus
-            : ((Nat.Fast.convert.into.nat &d : \Nat0) \add Nat0.Zero
-              = convert.into.nat0 (append.bit &bit &r)).
+            : (((&d \into \Nat) \into \Nat0) \add Nat0.Zero
+              = ((append.bit &bit &r) \into \Nat0)).
           {
             leibniz &same in |- *.
             quod idem est.
           }
           modus aequans
             (Nat0.Law.subtraction.specification
-              (convert.into.nat0 (append.bit &bit &r)) (Nat.Fast.convert.into.nat &d) Nat0.Zero),
+              ((append.bit &bit &r) \into \Nat0) ((&d \into \Nat) \into \Nat0) Nat0.Zero),
             &plus
           |- f.
           ex (trans &s, &f) quodlibet.
@@ -1701,7 +1718,7 @@ Proof.
           match &greater with | k ek end.
           modus aequans
             (Nat0.Law.subtraction.specification
-              (convert.into.nat0 (append.bit &bit &r)) (Nat.Fast.convert.into.nat &d) k),
+              ((append.bit &bit &r) \into \Nat0) ((&d \into \Nat) \into \Nat0) (Nat0.Positive k)),
             &ek
           |- f.
           ex (trans &s, &f) quodlibet.
@@ -1709,68 +1726,68 @@ Proof.
   -
     intro s.
     let proof s
-      : ((convert.into.nat0 (append.bit &bit &r)) \sub (Nat.Fast.convert.into.nat &d : \Nat0))
-        = Some (convert.into.nat0 &r')
+      : (((append.bit &bit &r) \into \Nat0) \sub ((&d \into \Nat) \into \Nat0))
+        = Some (&r' \into \Nat0)
       := symm &s.
     modus aequans
       (Nat0.Law.subtraction.specification
-        (convert.into.nat0 (append.bit &bit &r)) (Nat.Fast.convert.into.nat &d)
-          (convert.into.nat0 &r')),
+        ((append.bit &bit &r) \into \Nat0) ((&d \into \Nat) \into \Nat0)
+          (&r' \into \Nat0)),
       &s
     |- f.
     unfold \pi_1, \pi_2 in |- *.
     let proof a
-      : convert.into.nat0 (append.bit true &q)
-        = \increment (convert.into.nat0 &q \add convert.into.nat0 &q)
+      : (append.bit true &q) \into \Nat0
+        = \increment ((&q \into \Nat0) \add (&q \into \Nat0))
       := conversion.appending true &q.
     leibniz &a in |- *.
     divide et impera.
     +
       leibniz (Nat0.Law.incrementation.specification
-        (convert.into.nat0 &q \add convert.into.nat0 &q)) in |- *.
+        ((&q \into \Nat0) \add (&q \into \Nat0))) in |- *.
       leibniz (Nat0.Law.multiplication.right.distributivity.over.addition
-        (Nat.Fast.convert.into.nat &d) Nat.One
-          (convert.into.nat0 &q \add convert.into.nat0 &q)) in |- *.
-      leibniz (Nat0.Law.multiplication.left.identity (Nat.Fast.convert.into.nat &d)) in |- *.
+        ((&d \into \Nat) \into \Nat0) (Nat0.Positive Nat.One)
+          ((&q \into \Nat0) \add (&q \into \Nat0))) in |- *.
+      leibniz (Nat0.Law.multiplication.left.identity ((&d \into \Nat) \into \Nat0)) in |- *.
       leibniz (Nat0.Law.addition.commutativity
-        (Nat.Fast.convert.into.nat &d)
-          ((convert.into.nat0 &q \add convert.into.nat0 &q)
-          \mul (Nat.Fast.convert.into.nat &d : \Nat0)))
+        ((&d \into \Nat) \into \Nat0)
+          (((&q \into \Nat0) \add (&q \into \Nat0))
+          \mul ((&d \into \Nat) \into \Nat0)))
         in |- *.
       leibniz (Nat0.Law.addition.associativity
-        ((convert.into.nat0 &q \add convert.into.nat0 &q)
-          \mul (Nat.Fast.convert.into.nat &d : \Nat0))
-        (Nat.Fast.convert.into.nat &d) (convert.into.nat0 &r')) in |- *.
+        (((&q \into \Nat0) \add (&q \into \Nat0))
+          \mul ((&d \into \Nat) \into \Nat0))
+        ((&d \into \Nat) \into \Nat0) (&r' \into \Nat0)) in |- *.
       leibniz &f in |- *.
       ipso &sum.
     +
       leibniz (symm &f) in &bound.
       let proof facto := Nat0.Law.addition.order.strict.cancellation
-        (Nat.Fast.convert.into.nat &d) (convert.into.nat0 &r')
-          (Nat.Fast.convert.into.nat &d) &bound.
+        ((&d \into \Nat) \into \Nat0) (&r' \into \Nat0)
+          ((&d \into \Nat) \into \Nat0) &bound.
       ipso facto.
 Qed.
 
 (* Nat0.Fast.Law.conversion.division.specification *)
 Lemma specification
   : \forall (n : Fast) (d : \Nat.Fast),
-      ((convert.into.nat0 (n \div d) \mul (Nat.Fast.convert.into.nat d : \Nat0))
-        \add convert.into.nat0 (n \modulo d)
-        = convert.into.nat0 n)%n0
-      \Conjunction (convert.into.nat0 (n \modulo d) < Nat.Fast.convert.into.nat d)%n0.
+      ((((n \div d) \into \Nat0) \mul ((d \into \Nat) \into \Nat0))
+        \add ((n \modulo d) \into \Nat0)
+        = (n \into \Nat0))%n0
+      \Conjunction (((n \modulo d) \into \Nat0) < ((d \into \Nat) \into \Nat0))%n0.
 Proof.
   intros n d.
   lemma base
-    : ((convert.into.nat0 (\pi_1 (Zero \product Zero)) \mul (Nat.Fast.convert.into.nat &d : \Nat0))
-      \add convert.into.nat0 (\pi_2 (Zero \product Zero))
-        = convert.into.nat0 Zero)
-      \Conjunction (convert.into.nat0 (\pi_2 (Zero \product Zero))
-                    < Nat.Fast.convert.into.nat &d)%n0.
+    : (((((\pi_1 (Zero \product Zero)) \into \Nat0) \mul ((&d \into \Nat) \into \Nat0))
+      \add ((\pi_2 (Zero \product Zero)) \into \Nat0)
+        = (Zero \into \Nat0))
+      \Conjunction (((\pi_2 (Zero \product Zero)) \into \Nat0)
+                    < ((&d \into \Nat) \into \Nat0))%n0).
   {
     simpl.
     divide et impera; try? [quod idem est].
     unfold Nat0.LessThan in |- *.
-    exists (Nat.Fast.convert.into.nat &d).
+    exists (&d \into \Nat).
     quod idem est.
   }
   match n with | | p end.
@@ -1847,12 +1864,12 @@ End division. (* Nat0.Fast.Law.conversion.division *)
 (* Nat0.Fast.Law.conversion.division *)
 Theorem division
   : \forall (n : Fast) (d : \Nat.Fast),
-      convert.into.nat0 (n \div d) = (convert.into.nat0 n \div Nat.Fast.convert.into.nat d).
+      (n \div d) \into \Nat0 = ((n \into \Nat0) \div (d \into \Nat)).
 Proof.
   intros n d.
   let proof u := Nat0.Law.division.uniqueness
-    (convert.into.nat0 &n) (Nat.Fast.convert.into.nat &d)
-    (convert.into.nat0 (&n \div &d)) (convert.into.nat0 (&n \modulo &d))
+    (&n \into \Nat0) (&d \into \Nat)
+    ((&n \div &d) \into \Nat0) ((&n \modulo &d) \into \Nat0)
     (conversion.division.specification &n &d).
   match &u with | quotient _ end.
   ipso &quotient.
@@ -1861,12 +1878,12 @@ Qed.
 (* Nat0.Fast.Law.conversion.modulo *)
 Theorem modulo
   : \forall (n : Fast) (d : \Nat.Fast),
-      convert.into.nat0 (n \modulo d) = (convert.into.nat0 n \modulo Nat.Fast.convert.into.nat d).
+      (n \modulo d) \into \Nat0 = ((n \into \Nat0) \modulo (d \into \Nat)).
 Proof.
   intros n d.
   let proof u := Nat0.Law.division.uniqueness
-    (convert.into.nat0 &n) (Nat.Fast.convert.into.nat &d)
-    (convert.into.nat0 (&n \div &d)) (convert.into.nat0 (&n \modulo &d))
+    (&n \into \Nat0) (&d \into \Nat)
+    ((&n \div &d) \into \Nat0) ((&n \modulo &d) \into \Nat0)
     (conversion.division.specification &n &d).
   match &u with | _ remainder end.
   ipso &remainder.
@@ -1875,7 +1892,7 @@ Qed.
 (* Nat0.Fast.Law.conversion.divisibility *)
 Theorem divisibility
   : \forall (d : Fast) (n : Fast),
-      Divides d n \Biconditional Nat0.Divides (convert.into.nat0 d) (convert.into.nat0 n).
+      Divides d n \Biconditional Nat0.Divides (d \into \Nat0) (n \into \Nat0).
 Proof.
   intros d n.
   divide et impera.
@@ -1884,7 +1901,7 @@ Proof.
     unfold Divides in &h.
     match &h with | k e end.
     unfold Nat0.Divides in |- *.
-    exists (convert.into.nat0 &k).
+    exists (&k \into \Nat0).
     leibniz?
       (conversion.multiplication &d &k),
       &e
@@ -1895,11 +1912,11 @@ Proof.
     unfold Nat0.Divides in &h.
     match &h with | k e end.
     unfold Divides in |- *.
-    exists (convert.from.nat0 &k).
-    lemma f : convert.into.nat0 (&d \mul convert.from.nat0 &k) = convert.into.nat0 &n.
+    exists (&k \into Fast).
+    lemma f : (&d \mul (&k \into Fast)) \into \Nat0 = &n \into \Nat0.
     {
       leibniz
-        -> (conversion.multiplication &d (convert.from.nat0 &k)),
+        -> (conversion.multiplication &d (&k \into Fast)),
         -> (conversion.retraction &k)
         in |- *.
       ipso &e.
@@ -1910,7 +1927,7 @@ Qed.
 (* [0] converts into [Nat0.Zero], by computation. *)
 (* Nat0.Fast.Law.conversion.zero *)
 #[local]
-Lemma zero : convert.into.nat0 0 = Nat0.Zero.
+Lemma zero : 0 \into \Nat0 = Nat0.Zero.
 Proof.
   quod idem est.
 Qed.
@@ -1920,12 +1937,12 @@ Module gcd. (* Nat0.Fast.Law.conversion.gcd *)
 (* Nat0.Fast.Law.conversion.gcd.sufficiency *)
 Lemma sufficiency
   : \forall (fuel : \Nat.Fast) (a : Fast) (b : Fast),
-      (convert.into.nat0 b <= Nat.Fast.convert.into.nat fuel)%n0 ->
-      convert.into.nat0 (Euclid.avec.fuel fuel a b)
-      = Nat0.gcd (convert.into.nat0 a) (convert.into.nat0 b).
+      ((b \into \Nat0) <= ((fuel \into \Nat) \into \Nat0))%n0 ->
+      (Euclid.avec.fuel fuel a b) \into \Nat0
+      = Nat0.gcd (a \into \Nat0) (b \into \Nat0).
 Proof.
   intro fuel.
-  lemma magnitude : \forall (p : \Nat.Fast), convert.into.nat0 (+ p) = Nat.Fast.convert.into.nat p.
+  lemma magnitude : \forall (p : \Nat.Fast), (+ p) \into \Nat0 = Nat0.Positive (p \into \Nat).
   {
     intro p.
     quod idem est.
@@ -1933,19 +1950,19 @@ Proof.
   lemma odd
     : \forall (f : \Nat.Fast),
         (\forall (a : Fast) (b : Fast),
-          (convert.into.nat0 b <= Nat.Fast.convert.into.nat f)%n0 ->
-          convert.into.nat0 (Euclid.avec.fuel f a b)
-          = Nat0.gcd (convert.into.nat0 a) (convert.into.nat0 b)) ->
+          ((b \into \Nat0) <= (Nat0.Positive (f \into \Nat)))%n0 ->
+          (Euclid.avec.fuel f a b) \into \Nat0
+          = Nat0.gcd (a \into \Nat0) (b \into \Nat0)) ->
         \forall (a : Fast) (b : Fast),
-          (convert.into.nat0 b <= Nat.Fast.convert.into.nat (f :: 1)%nat_fast)%n0 ->
-          convert.into.nat0 (Euclid.avec.fuel (f :: 1)%nat_fast a b)
-          = Nat0.gcd (convert.into.nat0 a) (convert.into.nat0 b).
+          ((b \into \Nat0) <= (Nat0.Positive ((f :: 1)%nat_fast \into \Nat)))%n0 ->
+          (Euclid.avec.fuel (f :: 1)%nat_fast a b) \into \Nat0
+          = Nat0.gcd (a \into \Nat0) (b \into \Nat0).
   {
     intros f IH a b h.
     match b with | | q end.
     -
-      lemma facto : convert.into.nat0 (Euclid.avec.fuel (&f :: 1)%nat_fast &a 0)
-        = convert.into.nat0 &a.
+      lemma facto : (Euclid.avec.fuel (&f :: 1)%nat_fast &a 0) \into \Nat0
+        = &a \into \Nat0.
       {
         quod idem est.
       }
@@ -1953,7 +1970,7 @@ Proof.
         -> &facto,
         -> conversion.zero
         in |- *.
-      ipso (Nat0.Law.gcd.zero (convert.into.nat0 &a)).
+      ipso (Nat0.Law.gcd.zero (&a \into \Nat0)).
     -
       leibniz (&magnitude &q) in &h.
       lemma unfolding
@@ -1967,61 +1984,61 @@ Proof.
       }
       leibniz &unfolding in |- *.
       let proof rec
-        : Nat0.gcd (convert.into.nat0 &a) (convert.into.nat0 (+ &q))
-          = Nat0.gcd (convert.into.nat0 (+ &q))
-            (convert.into.nat0 &a \modulo Nat.Fast.convert.into.nat &q)
-        := Nat0.Law.gcd.recurrence (convert.into.nat0 &a) (Nat.Fast.convert.into.nat &q).
+        : Nat0.gcd (&a \into \Nat0) ((+ &q) \into \Nat0)
+          = Nat0.gcd ((+ &q) \into \Nat0)
+            ((&a \into \Nat0) \modulo (&q \into \Nat))
+        := Nat0.Law.gcd.recurrence (&a \into \Nat0) (&q \into \Nat).
       leibniz (symm (conversion.modulo &a &q)) in &rec.
       leibniz &rec in |- *.
       let proof s
-        := Nat0.Law.division.remainder.boundedness (convert.into.nat0 &a)
-          (Nat.Fast.convert.into.nat &q).
+        := Nat0.Law.division.remainder.boundedness (&a \into \Nat0)
+          (&q \into \Nat).
       leibniz (symm (conversion.modulo &a &q)) in &s.
       extro &s.
       match (&a \modulo &q) with | | r end.
       +
         intro s.
         leibniz conversion.zero in |- *.
-        ipso (Nat0.Law.gcd.zero (convert.into.nat0 (+ &q))).
+        ipso (Nat0.Law.gcd.zero ((+ &q) \into \Nat0)).
       +
         intro s.
         leibniz (&magnitude &r) in &s.
         let proof m
-          : convert.into.nat0 ((+ &q) \modulo &r)
-            = ((Nat.Fast.convert.into.nat &q : \Nat0) \modulo Nat.Fast.convert.into.nat &r)
+          : ((+ &q) \modulo &r) \into \Nat0
+            = ((Nat0.Positive (&q \into \Nat)) \modulo (&r \into \Nat))
           := conversion.modulo (+ &q) &r.
         lemma halving
-          : (((Nat.Fast.convert.into.nat &q : \Nat0) \modulo Nat.Fast.convert.into.nat &r)
-            \add ((Nat.Fast.convert.into.nat &q : \Nat0) \modulo Nat.Fast.convert.into.nat &r)
-              < Nat.Fast.convert.into.nat &q)%n0.
+          : (((Nat0.Positive (&q \into \Nat)) \modulo (&r \into \Nat))
+            \add ((Nat0.Positive (&q \into \Nat)) \modulo (&r \into \Nat))
+              < (Nat0.Positive (&q \into \Nat)))%n0.
         {
-          match (Nat0.Law.division.specification (Nat.Fast.convert.into.nat &q)
-            (Nat.Fast.convert.into.nat &r))
+          match (Nat0.Law.division.specification (Nat0.Positive (&q \into \Nat))
+            (&r \into \Nat))
             with | e t end.
           extro &e.
-          match ((Nat.Fast.convert.into.nat &q : \Nat0) \div Nat.Fast.convert.into.nat &r) with
+          match ((Nat0.Positive (&q \into \Nat)) \div (&r \into \Nat)) with
           | | k
           end.
           *
             intro e.
             let proof e
-              : ((Nat.Fast.convert.into.nat &q : \Nat0) \modulo Nat.Fast.convert.into.nat &r)
-                = Nat0.Positive (Nat.Fast.convert.into.nat &q)
+              : ((Nat0.Positive (&q \into \Nat)) \modulo (&r \into \Nat))
+                = Nat0.Positive (&q \into \Nat)
               := &e.
             let proof c := Nat0.Law.order.strict.transitivity &t &s.
             leibniz &e in &c.
-            ex (Nat0.Law.order.strict.irreflexivity (Nat.Fast.convert.into.nat &q) &c) quodlibet.
+            ex (Nat0.Law.order.strict.irreflexivity (Nat0.Positive (&q \into \Nat)) &c) quodlibet.
           *
             intro e.
             let proof one := Nat0.Law.addition.order.strict.monotonicity
-              ((Nat.Fast.convert.into.nat &q : \Nat0) \modulo Nat.Fast.convert.into.nat &r)
-                ((Nat.Fast.convert.into.nat &q : \Nat0) \modulo Nat.Fast.convert.into.nat &r)
-              (Nat.Fast.convert.into.nat &r) &t.
+              ((Nat0.Positive (&q \into \Nat)) \modulo (&r \into \Nat))
+                ((Nat0.Positive (&q \into \Nat)) \modulo (&r \into \Nat))
+              (Nat0.Positive (&r \into \Nat)) &t.
             leibniz (Nat0.Law.addition.commutativity
-              ((Nat.Fast.convert.into.nat &q : \Nat0) \modulo Nat.Fast.convert.into.nat &r)
-                (Nat.Fast.convert.into.nat &r)) in &one.
+              ((Nat0.Positive (&q \into \Nat)) \modulo (&r \into \Nat))
+                (Nat0.Positive (&r \into \Nat))) in &one.
             let proof extension
-              := Nat0.Law.multiplication.right.order.extensivity &k (Nat.Fast.convert.into.nat &r).
+              := Nat0.Law.multiplication.right.order.extensivity &k (Nat0.Positive (&r \into \Nat)).
             unfold Nat0.LessThanOrEqualTo in &extension.
             match &extension with | same | larger end.
             {
@@ -2031,30 +2048,30 @@ Proof.
             }
             {
               let proof two := Nat0.Law.addition.order.strict.monotonicity
-                ((Nat.Fast.convert.into.nat &q : \Nat0) \modulo Nat.Fast.convert.into.nat &r)
-                  (Nat.Fast.convert.into.nat &r)
-                  ((k : \Nat0) \mul (Nat.Fast.convert.into.nat &r : \Nat0))
+                ((Nat0.Positive (&q \into \Nat)) \modulo (&r \into \Nat))
+                  (Nat0.Positive (&r \into \Nat))
+                  ((Nat0.Positive k) \mul (Nat0.Positive (&r \into \Nat)))
                 &larger.
               leibniz
                 -> (Nat0.Law.addition.commutativity
-                  ((Nat.Fast.convert.into.nat &q : \Nat0) \modulo Nat.Fast.convert.into.nat &r)
-                    (Nat.Fast.convert.into.nat &r)),
+                  ((Nat0.Positive (&q \into \Nat)) \modulo (&r \into \Nat))
+                    (Nat0.Positive (&r \into \Nat))),
                 -> (Nat0.Law.addition.commutativity
-                  ((Nat.Fast.convert.into.nat &q : \Nat0) \modulo Nat.Fast.convert.into.nat &r)
-                    ((k : \Nat0) \mul (Nat.Fast.convert.into.nat &r : \Nat0)))
+                  ((Nat0.Positive (&q \into \Nat)) \modulo (&r \into \Nat))
+                    ((Nat0.Positive k) \mul (Nat0.Positive (&r \into \Nat))))
                 in &two.
               leibniz &e in &two.
               ipso (Nat0.Law.order.strict.transitivity &one &two).
             }
         }
         lemma bound :
-          (((Nat.Fast.convert.into.nat &q : \Nat0) \modulo Nat.Fast.convert.into.nat &r)
-          <= Nat.Fast.convert.into.nat &f)%n0.
+          (((Nat0.Positive (&q \into \Nat)) \modulo (&r \into \Nat))
+          <= (Nat0.Positive (&f \into \Nat)))%n0.
         {
           lemma below
-            : (((Nat.Fast.convert.into.nat &q : \Nat0) \modulo Nat.Fast.convert.into.nat &r)
-              \add ((Nat.Fast.convert.into.nat &q : \Nat0) \modulo Nat.Fast.convert.into.nat &r)
-                < Nat.Fast.convert.into.nat (&f :: 1)%nat_fast)%n0.
+            : (((Nat0.Positive (&q \into \Nat)) \modulo (&r \into \Nat))
+              \add ((Nat0.Positive (&q \into \Nat)) \modulo (&r \into \Nat))
+                < (Nat0.Positive ((&f :: 1)%nat_fast \into \Nat)))%n0.
           {
             unfold Nat0.LessThanOrEqualTo in &h.
             match &h with | same | less end.
@@ -2065,26 +2082,26 @@ Proof.
               ipso (Nat0.Law.order.strict.transitivity &halving &less).
           }
           lemma twice
-            : Nat0.Positive (Nat.Fast.convert.into.nat (&f :: 1)%nat_fast)
-              = (((Nat.Fast.convert.into.nat &f : \Nat0)
-                \add (Nat.Fast.convert.into.nat &f : \Nat0)) \add (Nat.One : \Nat0)).
+            : Nat0.Positive ((&f :: 1)%nat_fast \into \Nat)
+              = (((Nat0.Positive (&f \into \Nat))
+                \add (Nat0.Positive (&f \into \Nat))) \add (Nat0.Positive Nat.One)).
           {
             ipso (congru Nat0.Positive,
               (Nat.Law.addition.commutativity
-                (Nat.Fast.convert.into.nat &f \add Nat.Fast.convert.into.nat &f) Nat.One)).
+                ((&f \into \Nat) \add (&f \into \Nat)) Nat.One)).
           }
           leibniz &twice in &below.
           modus aequans
             (Nat0.Law.order.discreteness
-              (((Nat.Fast.convert.into.nat &q : \Nat0) \modulo Nat.Fast.convert.into.nat &r)
-                \add ((Nat.Fast.convert.into.nat &q : \Nat0) \modulo Nat.Fast.convert.into.nat &r))
-              ((Nat.Fast.convert.into.nat &f : \Nat0) \add (Nat.Fast.convert.into.nat &f : \Nat0))),
+              (((Nat0.Positive (&q \into \Nat)) \modulo (&r \into \Nat))
+                \add ((Nat0.Positive (&q \into \Nat)) \modulo (&r \into \Nat)))
+              ((Nat0.Positive (&f \into \Nat)) \add (Nat0.Positive (&f \into \Nat)))),
             &below
           |- doubled.
           unfold Nat0.LessThanOrEqualTo in |- *.
           match (Ordered.trichotomy
-              ((Nat.Fast.convert.into.nat &q : \Nat0) \modulo Nat.Fast.convert.into.nat &r)
-                (Nat.Fast.convert.into.nat &f : \Nat0))
+              ((Nat0.Positive (&q \into \Nat)) \modulo (&r \into \Nat))
+                (Nat0.Positive (&f \into \Nat)))
             with | less | rest end.
           -
             disj _, &less.
@@ -2095,17 +2112,15 @@ Proof.
             }
             {
               let proof one := Nat0.Law.addition.order.strict.monotonicity
-                (Nat.Fast.convert.into.nat &f) (Nat.Fast.convert.into.nat &f)
-                  ((Nat.Fast.convert.into.nat &q : \Nat0) \modulo Nat.Fast.convert.into.nat
-                  &r) &greater.
+                (Nat0.Positive (&f \into \Nat)) (Nat0.Positive (&f \into \Nat))
+                  ((Nat0.Positive (&q \into \Nat)) \modulo (&r \into \Nat)) &greater.
               let proof two := Nat0.Law.addition.order.strict.monotonicity
-                ((Nat.Fast.convert.into.nat &q : \Nat0) \modulo Nat.Fast.convert.into.nat &r)
-                  (Nat.Fast.convert.into.nat &f)
-                ((Nat.Fast.convert.into.nat &q : \Nat0) \modulo Nat.Fast.convert.into.nat
-                  &r) &greater.
+                ((Nat0.Positive (&q \into \Nat)) \modulo (&r \into \Nat))
+                  (Nat0.Positive (&f \into \Nat))
+                ((Nat0.Positive (&q \into \Nat)) \modulo (&r \into \Nat)) &greater.
               leibniz (Nat0.Law.addition.commutativity
-                ((Nat.Fast.convert.into.nat &q : \Nat0) \modulo Nat.Fast.convert.into.nat &r)
-                  (Nat.Fast.convert.into.nat &f)) in &two.
+                ((Nat0.Positive (&q \into \Nat)) \modulo (&r \into \Nat))
+                  (Nat0.Positive (&f \into \Nat))) in &two.
               let proof three := Nat0.Law.order.strict.transitivity &one &two.
               unfold Nat0.LessThanOrEqualTo in &doubled.
               match &doubled with | equal | smaller end.
@@ -2120,10 +2135,10 @@ Proof.
         leibniz (symm &m) in &bound.
         leibniz (&IH (+ &r) ((+ &q) \modulo &r) &bound) in |- *.
         let proof rec
-          : Nat0.gcd (convert.into.nat0 (+ &q)) (convert.into.nat0 (+ &r))
-            = Nat0.gcd (convert.into.nat0 (+ &r))
-              ((Nat.Fast.convert.into.nat &q : \Nat0) \modulo Nat.Fast.convert.into.nat &r)
-          := Nat0.Law.gcd.recurrence (convert.into.nat0 (+ &q)) (Nat.Fast.convert.into.nat &r).
+          : Nat0.gcd ((+ &q) \into \Nat0) ((+ &r) \into \Nat0)
+            = Nat0.gcd ((+ &r) \into \Nat0)
+              ((Nat0.Positive (&q \into \Nat)) \modulo (&r \into \Nat))
+          := Nat0.Law.gcd.recurrence ((+ &q) \into \Nat0) (&r \into \Nat).
         leibniz (symm &m) in &rec.
         ipso &rec.
   }
@@ -2132,8 +2147,8 @@ Proof.
     intros a b h.
     match b with | | q end.
     +
-      lemma facto : convert.into.nat0 (Euclid.avec.fuel Nat.Fast.Unity &a 0)
-        = convert.into.nat0 &a.
+      lemma facto : (Euclid.avec.fuel Nat.Fast.Unity &a 0) \into \Nat0
+        = &a \into \Nat0.
       {
         quod idem est.
       }
@@ -2141,7 +2156,7 @@ Proof.
         -> &facto,
         -> conversion.zero
         in |- *.
-      ipso (Nat0.Law.gcd.zero (convert.into.nat0 &a)).
+      ipso (Nat0.Law.gcd.zero (&a \into \Nat0)).
     +
       lemma unfolding : Euclid.avec.fuel Nat.Fast.Unity &a (+ &q) = + &q.
       {
@@ -2149,9 +2164,9 @@ Proof.
       }
       leibniz &unfolding in |- *.
       let proof s
-        := Nat0.Law.division.remainder.boundedness (convert.into.nat0 &a)
-          (Nat.Fast.convert.into.nat &q).
-      lemma unit : Nat.Fast.convert.into.nat Nat.Fast.Unity = Nat.One.
+        := Nat0.Law.division.remainder.boundedness (&a \into \Nat0)
+          (&q \into \Nat).
+      lemma unit : Nat.Fast.Unity \into \Nat = Nat.One.
       {
         quod idem est.
       }
@@ -2159,7 +2174,7 @@ Proof.
         -> (&magnitude &q),
         -> &unit
         in &h.
-      lemma one : ((convert.into.nat0 &a \modulo Nat.Fast.convert.into.nat &q) < Nat.One)%n0.
+      lemma one : (((&a \into \Nat0) \modulo (&q \into \Nat)) < Nat0.Positive Nat.One)%n0.
       {
         unfold Nat0.LessThanOrEqualTo in &h.
         match &h with | same | less end.
@@ -2169,12 +2184,12 @@ Proof.
         -
           ipso (Nat0.Law.order.strict.transitivity &s &less).
       }
-      lemma vanishing : (convert.into.nat0 &a \modulo Nat.Fast.convert.into.nat &q) = Nat0.Zero.
+      lemma vanishing : ((&a \into \Nat0) \modulo (&q \into \Nat)) = Nat0.Zero.
       {
         unfold Nat0.LessThan in &one.
         match &one with | k e end.
         extro &e.
-        match (convert.into.nat0 &a \modulo Nat.Fast.convert.into.nat &q) with | | x end.
+        match ((&a \into \Nat0) \modulo (&q \into \Nat)) with | | x end.
         -
           intro e.
           quod idem est.
@@ -2187,28 +2202,28 @@ Proof.
           match x with | | x' end; ex &e quodlibet.
       }
       let proof rec
-        : Nat0.gcd (convert.into.nat0 &a) (convert.into.nat0 (+ &q))
-          = Nat0.gcd (convert.into.nat0 (+ &q))
-            (convert.into.nat0 &a \modulo Nat.Fast.convert.into.nat &q)
-        := Nat0.Law.gcd.recurrence (convert.into.nat0 &a) (Nat.Fast.convert.into.nat &q).
+        : Nat0.gcd (&a \into \Nat0) ((+ &q) \into \Nat0)
+          = Nat0.gcd ((+ &q) \into \Nat0)
+            ((&a \into \Nat0) \modulo (&q \into \Nat))
+        := Nat0.Law.gcd.recurrence (&a \into \Nat0) (&q \into \Nat).
       leibniz
         -> &rec,
         -> &vanishing
         in |- *.
-      ipso (Nat0.Law.gcd.zero (convert.into.nat0 (+ &q))).
+      ipso (Nat0.Law.gcd.zero ((+ &q) \into \Nat0)).
   -
     intros a b h.
     lemma step :
-      (Nat.Fast.convert.into.nat (&f :: 0)%nat_fast
-      < Nat.Fast.convert.into.nat (&f :: 1)%nat_fast)%n0.
+      (Nat0.Positive ((&f :: 0)%nat_fast \into \Nat)
+      < Nat0.Positive ((&f :: 1)%nat_fast \into \Nat))%n0.
     {
       unfold Nat0.LessThan in |- *.
       exists Nat.One.
       ipso (congru Nat0.Positive,
         (Nat.Law.addition.commutativity
-        (Nat.Fast.convert.into.nat &f \add Nat.Fast.convert.into.nat &f) Nat.One)).
+        ((&f \into \Nat) \add (&f \into \Nat)) Nat.One)).
     }
-    lemma weaker : (convert.into.nat0 &b <= Nat.Fast.convert.into.nat (&f :: 1)%nat_fast)%n0.
+    lemma weaker : ((&b \into \Nat0) <= Nat0.Positive ((&f :: 1)%nat_fast \into \Nat))%n0.
     {
       unfold Nat0.LessThanOrEqualTo in &h |- *.
       match &h with | same | less end.
@@ -2234,12 +2249,12 @@ End gcd. (* Nat0.Fast.Law.conversion.gcd *)
 (* Nat0.Fast.Law.conversion.gcd *)
 Theorem gcd
   : \forall (a : Fast) (b : Fast),
-      convert.into.nat0 (gcd a b) = Nat0.gcd (convert.into.nat0 a) (convert.into.nat0 b).
+      (gcd a b) \into \Nat0 = Nat0.gcd (a \into \Nat0) (b \into \Nat0).
 Proof.
   intros a b.
   match b with | | q end.
   -
-    lemma facto : convert.into.nat0 (gcd &a 0) = convert.into.nat0 &a.
+    lemma facto : (gcd &a 0) \into \Nat0 = &a \into \Nat0.
     {
       quod idem est.
     }
@@ -2247,12 +2262,12 @@ Proof.
       -> &facto,
       -> conversion.zero
       in |- *.
-    ipso (Nat0.Law.gcd.zero (convert.into.nat0 &a)).
+    ipso (Nat0.Law.gcd.zero (&a \into \Nat0)).
   -
-    lemma enough : (convert.into.nat0 (+ &q) <= Nat.Fast.convert.into.nat &q)%n0.
+    lemma enough : (((+ &q) \into \Nat0) <= Nat0.Positive (&q \into \Nat))%n0.
     {
       unfold Nat0.LessThanOrEqualTo in |- *.
-      lemma same : convert.into.nat0 (+ &q) = Nat.Fast.convert.into.nat &q.
+      lemma same : (+ &q) \into \Nat0 = Nat0.Positive (&q \into \Nat).
       {
         quod idem est.
       }
@@ -2265,7 +2280,7 @@ Qed.
 (* Nat0.Fast.Law.conversion.coprime *)
 Theorem coprime
   : \forall (a : Fast) (b : Fast),
-      coprime a b = Nat0.coprime (convert.into.nat0 a) (convert.into.nat0 b).
+      coprime a b = Nat0.coprime (a \into \Nat0) (b \into \Nat0).
 Proof.
   intros a b.
   unfold coprime, Nat0.coprime in |- *.
@@ -2287,19 +2302,19 @@ Lemma every_operation
       (\forall (c : \Bool), op false c = keep \and c) ->
       (\forall (b : \Bool), op b false = keep \and b) ->
       (\forall (n : Fast),
-        convert.into.nat0 (f 0 n) = Nat0.combine.bitwise.rest keep (convert.into.nat0 n)) ->
+        (f 0 n) \into \Nat0 = Nat0.combine.bitwise.rest keep (n \into \Nat0)) ->
       (\forall (m : Fast),
-        convert.into.nat0 (f m 0) = Nat0.combine.bitwise.rest keep (convert.into.nat0 m)) ->
+        (f m 0) \into \Nat0 = Nat0.combine.bitwise.rest keep (m \into \Nat0)) ->
       (\forall (b : \Bool) (c : \Bool) (m : Fast) (n : Fast),
         append.bit (op b c) (f m n) = f (append.bit b m) (append.bit c n)) ->
       \forall (m : Fast) (n : Fast),
-        convert.into.nat0 (f m n)
-        = Nat0.combine.bitwise op keep (convert.into.nat0 m) (convert.into.nat0 n).
+        (f m n) \into \Nat0
+        = Nat0.combine.bitwise op keep (m \into \Nat0) (n \into \Nat0).
 Proof.
   intros op keep f left right former latter appended.
   lemma converted
     : \forall (b : \Bool) (n : Fast),
-        convert.into.nat0 (append.bit b n) = Nat0.append.bit b (convert.into.nat0 n).
+        (append.bit b n) \into \Nat0 = Nat0.append.bit b (n \into \Nat0).
   {
     intros b n.
     ipso (conversion.appending &b &n).
@@ -2308,60 +2323,60 @@ Proof.
   match &m with | | b m' by IH end by Nat0.Fast.induction.
   -
     intro n.
-    euclid convert.into.nat0 (&f 0 &n)
-      = Nat0.combine.bitwise.rest &keep (convert.into.nat0 &n)   per &former &n
-      = Nat0.combine.bitwise &op &keep Nat0.Zero (convert.into.nat0 &n)   per definitionem
-      = Nat0.combine.bitwise &op &keep (convert.into.nat0 0) (convert.into.nat0 &n)
+    euclid ((&f 0 &n) \into \Nat0)
+      = Nat0.combine.bitwise.rest &keep (&n \into \Nat0)   per &former &n
+      = Nat0.combine.bitwise &op &keep Nat0.Zero (&n \into \Nat0)   per definitionem
+      = Nat0.combine.bitwise &op &keep (0 \into \Nat0) (&n \into \Nat0)
           per conversion.zero.
   -
     intro n.
     match &n with | | c n' by _ end by Nat0.Fast.induction.
     +
-      euclid convert.into.nat0 (&f (append.bit &b &m') 0)
-        = Nat0.combine.bitwise.rest &keep (convert.into.nat0 (append.bit &b &m'))
+      euclid ((&f (append.bit &b &m') 0) \into \Nat0)
+        = Nat0.combine.bitwise.rest &keep ((append.bit &b &m') \into \Nat0)
             per &latter (append.bit &b &m')
-        = Nat0.combine.bitwise &op &keep (convert.into.nat0 (append.bit &b &m')) Nat0.Zero
+        = Nat0.combine.bitwise &op &keep ((append.bit &b &m') \into \Nat0) Nat0.Zero
             per Nat0.Law.combination.bitwise.right.zero &op &keep &left &right
-                  (convert.into.nat0 (append.bit &b &m'))
-        = Nat0.combine.bitwise &op &keep (convert.into.nat0 (append.bit &b &m'))
-            (convert.into.nat0 0)
+                  ((append.bit &b &m') \into \Nat0)
+        = Nat0.combine.bitwise &op &keep ((append.bit &b &m') \into \Nat0)
+            (0 \into \Nat0)
             per conversion.zero.
     +
-      euclid convert.into.nat0 (&f (append.bit &b &m') (append.bit &c &n'))
-        = convert.into.nat0 (append.bit (&op &b &c) (&f &m' &n'))   per &appended &b &c &m' &n'
-        = Nat0.append.bit (&op &b &c) (convert.into.nat0 (&f &m' &n'))
+      euclid ((&f (append.bit &b &m') (append.bit &c &n')) \into \Nat0)
+        = ((append.bit (&op &b &c) (&f &m' &n')) \into \Nat0)   per &appended &b &c &m' &n'
+        = Nat0.append.bit (&op &b &c) ((&f &m' &n') \into \Nat0)
             per &converted (&op &b &c) (&f &m' &n')
         = Nat0.append.bit (&op &b &c)
-            (Nat0.combine.bitwise &op &keep (convert.into.nat0 &m') (convert.into.nat0 &n'))
+            (Nat0.combine.bitwise &op &keep (&m' \into \Nat0) (&n' \into \Nat0))
             per &IH &n'
-        = Nat0.combine.bitwise &op &keep (Nat0.append.bit &b (convert.into.nat0 &m'))
-            (Nat0.append.bit &c (convert.into.nat0 &n'))
+        = Nat0.combine.bitwise &op &keep (Nat0.append.bit &b (&m' \into \Nat0))
+            (Nat0.append.bit &c (&n' \into \Nat0))
             per Nat0.Law.appending.distributivity.over.combination.bitwise
-                  &op &keep &left &b &c (convert.into.nat0 &m') (convert.into.nat0 &n')
-        = Nat0.combine.bitwise &op &keep (Nat0.append.bit &b (convert.into.nat0 &m'))
-            (convert.into.nat0 (append.bit &c &n'))
+                  &op &keep &left &b &c (&m' \into \Nat0) (&n' \into \Nat0)
+        = Nat0.combine.bitwise &op &keep (Nat0.append.bit &b (&m' \into \Nat0))
+            ((append.bit &c &n') \into \Nat0)
             per &converted &c &n'
-        = Nat0.combine.bitwise &op &keep (convert.into.nat0 (append.bit &b &m'))
-            (convert.into.nat0 (append.bit &c &n'))
+        = Nat0.combine.bitwise &op &keep ((append.bit &b &m') \into \Nat0)
+            ((append.bit &c &n') \into \Nat0)
             per &converted &b &m'.
 Qed.
 
 (* Nat0.Fast.Law.conversion.and *)
 Theorem and
   : \forall (m : Fast) (n : Fast),
-      convert.into.nat0 (m \and n) = (convert.into.nat0 m) \and (convert.into.nat0 n).
+      (m \and n) \into \Nat0 = ((m \into \Nat0) \and (n \into \Nat0)).
 Proof.
   lemma right : \forall (b : \Bool), (b \and false) = (false \and b).
   {
     intro b.
     match &b with | | end; quod idem est.
   }
-  lemma former : \forall (n : Fast), convert.into.nat0 (0 \and n) = Nat0.Zero.
+  lemma former : \forall (n : Fast), (0 \and n) \into \Nat0 = Nat0.Zero.
   {
     intro n.
     quod idem est.
   }
-  lemma latter : \forall (m : Fast), convert.into.nat0 (m \and 0) = Nat0.Zero.
+  lemma latter : \forall (m : Fast), (m \and 0) \into \Nat0 = Nat0.Zero.
   {
     intro m.
     match &m with | | p end; quod idem est.
@@ -2383,19 +2398,19 @@ Qed.
 (* Nat0.Fast.Law.conversion.or *)
 Theorem or
   : \forall (m : Fast) (n : Fast),
-      convert.into.nat0 (m \or n) = (convert.into.nat0 m) \or (convert.into.nat0 n).
+      (m \or n) \into \Nat0 = ((m \into \Nat0) \or (n \into \Nat0)).
 Proof.
   lemma right : \forall (b : \Bool), (b \or false) = (true \and b).
   {
     intro b.
     match &b with | | end; quod idem est.
   }
-  lemma former : \forall (n : Fast), convert.into.nat0 (0 \or n) = convert.into.nat0 n.
+  lemma former : \forall (n : Fast), (0 \or n) \into \Nat0 = n \into \Nat0.
   {
     intro n.
     quod idem est.
   }
-  lemma latter : \forall (m : Fast), convert.into.nat0 (m \or 0) = convert.into.nat0 m.
+  lemma latter : \forall (m : Fast), (m \or 0) \into \Nat0 = m \into \Nat0.
   {
     intro m.
     match &m with | | p end; quod idem est.
@@ -2417,19 +2432,19 @@ Qed.
 (* Nat0.Fast.Law.conversion.xor *)
 Theorem xor
   : \forall (m : Fast) (n : Fast),
-      convert.into.nat0 (m \xor n) = (convert.into.nat0 m) \xor (convert.into.nat0 n).
+      (m \xor n) \into \Nat0 = ((m \into \Nat0) \xor (n \into \Nat0)).
 Proof.
   lemma right : \forall (b : \Bool), (b \xor false) = (true \and b).
   {
     intro b.
     match &b with | | end; quod idem est.
   }
-  lemma former : \forall (n : Fast), convert.into.nat0 (0 \xor n) = convert.into.nat0 n.
+  lemma former : \forall (n : Fast), (0 \xor n) \into \Nat0 = n \into \Nat0.
   {
     intro n.
     quod idem est.
   }
-  lemma latter : \forall (m : Fast), convert.into.nat0 (m \xor 0) = convert.into.nat0 m.
+  lemma latter : \forall (m : Fast), (m \xor 0) \into \Nat0 = m \into \Nat0.
   {
     intro m.
     match &m with | | p end; quod idem est.
@@ -2451,7 +2466,7 @@ Qed.
 (* Nat0.Fast.Law.conversion.bit *)
 Theorem bit
   : \forall (n : Fast) (i : Fast),
-      test.bit n i = Nat0.test.bit (convert.into.nat0 n) (convert.into.nat0 i).
+      test.bit n i = Nat0.test.bit (n \into \Nat0) (i \into \Nat0).
 Proof.
   lemma parity
     : \forall (s : Fast),
@@ -2461,41 +2476,40 @@ Proof.
         | + (_ :: 0)%nat_fast => false
         | + (_ :: 1)%nat_fast => true
         end
-        = Nat0.test.bit (convert.into.nat0 s) Nat0.Zero.
+        = Nat0.test.bit (s \into \Nat0) Nat0.Zero.
   {
     intro s.
     match s with | | p end.
     -
-      simpl.
       ipso (Nat0.Law.bit.absence Nat0.Zero).
     -
       match p with | | q | q end.
       +
         lemma appended
-          : convert.into.nat0 (+ Nat.Fast.Unity) = Nat0.append.bit true (convert.into.nat0 0).
+          : (+ Nat.Fast.Unity) \into \Nat0 = Nat0.append.bit true (0 \into \Nat0).
         {
           ipso (conversion.appending true 0).
         }
         leibniz &appended in |- *.
-        ipso (Nat0.Law.bit.parity true (convert.into.nat0 0)).
+        ipso (Nat0.Law.bit.parity true (0 \into \Nat0)).
       +
         lemma appended
-          : convert.into.nat0 (+ (&q :: 0)%nat_fast)
-            = Nat0.append.bit false (convert.into.nat0 (+ &q)).
+          : (+ (&q :: 0)%nat_fast) \into \Nat0
+            = Nat0.append.bit false ((+ &q) \into \Nat0).
         {
           ipso (conversion.appending false (+ &q)).
         }
         leibniz &appended in |- *.
-        ipso (Nat0.Law.bit.parity false (convert.into.nat0 (+ &q))).
+        ipso (Nat0.Law.bit.parity false ((+ &q) \into \Nat0)).
       +
         lemma appended
-          : convert.into.nat0 (+ (&q :: 1)%nat_fast)
-            = Nat0.append.bit true (convert.into.nat0 (+ &q)).
+          : (+ (&q :: 1)%nat_fast) \into \Nat0
+            = Nat0.append.bit true ((+ &q) \into \Nat0).
         {
           ipso (conversion.appending true (+ &q)).
         }
         leibniz &appended in |- *.
-        ipso (Nat0.Law.bit.parity true (convert.into.nat0 (+ &q))).
+        ipso (Nat0.Law.bit.parity true ((+ &q) \into \Nat0)).
   }
   intros n i.
   unfold test.bit in |- *.
@@ -2515,7 +2529,8 @@ Qed.
 #[local]
 Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
   fun () =>
-    (constr:(@Nat0.Fast.convert.into.nat0), constr:(@Nat0.Fast.Law1.conversion.injectivity))
+    (constr:(@Into.into \Nat0.Fast \Nat0 Nat0.Fast.Nat0_Fast_into_nat0),
+      constr:(@Nat0.Fast.Law1.conversion.injectivity))
     :: known ().
 
 #[local]
@@ -2542,12 +2557,12 @@ Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
     :: constr:(@Nat0.Fast.Law1.conversion.bit)
     :: constr:((@Nat0.Fast.Law1.conversion.appending
                 : \forall (bit : \Bool) (n : Fast),
-                    Nat0.Fast.convert.into.nat0 (Nat0.Fast.append.bit bit n)
-                    = Nat0.append.bit bit (Nat0.Fast.convert.into.nat0 n)))
+                    (Nat0.Fast.append.bit bit n) \into \Nat0
+                    = Nat0.append.bit bit (n \into \Nat0)))
     :: constr:((@Nat0.Fast.Law1.conversion.halving
                 : \forall (n : Fast),
-                    Nat0.Fast.convert.into.nat0 (Nat0.Fast.halve n)
-                    = Nat0.halve (Nat0.Fast.convert.into.nat0 n)))
+                    (Nat0.Fast.halve n) \into \Nat0
+                    = Nat0.halve (n \into \Nat0)))
     :: constr:(@Nat0.Fast.Law1.conversion.left.shifting)
     :: constr:(@Nat0.Fast.Law1.conversion.right.shifting)
     :: constr:(@Nat0.Fast.Law1.conversion.order)
@@ -2560,7 +2575,7 @@ Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
  *)
 (* Nat0.Fast.Law.conversion.primality *)
 Theorem primality
-  : \forall (n : Fast), test.prime n = Nat0.test.prime (Fast.convert.into.nat0 n).
+  : \forall (n : Fast), test.prime n = Nat0.test.prime (n \into \Nat0).
 Proof.
   intro n.
   lemma squaring
@@ -2576,19 +2591,19 @@ Proof.
   }
   lemma magnitude
     : \forall (p : \Nat.Fast),
-        convert.into.nat0 (+ p) = Nat0.Positive (Nat.Fast.convert.into.nat p).
+        (+ p) \into \Nat0 = Nat0.Positive (p \into \Nat).
   {
     intro p.
     quod idem est.
   }
   lemma exhaustion
     : \forall (a : \Nat0) (b : \Nat0),
-        (convert.into.nat0 &n < a \mul a)%n0 ->
+        ((&n \into \Nat0) < a \mul a)%n0 ->
         (false = true
           \Biconditional \forsome (d : \Nat0),
                 (a <= d)%n0 \Conjunction (d < b)%n0
-                  \Conjunction (d \mul d <= convert.into.nat0 &n)%n0
-                \Conjunction Nat0.Divides d (convert.into.nat0 &n)).
+                  \Conjunction (d \mul d <= (&n \into \Nat0))%n0
+                \Conjunction Nat0.Divides d (&n \into \Nat0)).
   {
     intros a b h.
     divide et impera.
@@ -2600,22 +2615,22 @@ Proof.
       match &hd with | low rest end.
       match &rest with | _ rest' end.
       match &rest' with | small _ end.
-      euclid convert.into.nat0 &n
+      euclid (&n \into \Nat0)
         <  (&a \mul &a)           per &h
         <= (&d \mul &d)           per &squaring &a &d &low
-        <= convert.into.nat0 &n   per &small
+        <= (&n \into \Nat0)       per &small
         |- loop.
-      ex (Nat0.Law.order.strict.irreflexivity (convert.into.nat0 &n) &loop) quodlibet.
+      ex (Nat0.Law.order.strict.irreflexivity (&n \into \Nat0) &loop) quodlibet.
   }
   lemma guard
     : \forall (q : \Nat.Fast) (y : \Bool),
-        ((convert.into.nat0 &n < convert.into.nat0 (+ q) \mul convert.into.nat0 (+ q))%n0
+        (((&n \into \Nat0) < ((+ q) \into \Nat0) \mul ((+ q) \into \Nat0))%n0
           \Conjunction (match less_than &n ((+ q) \mul (+ q)) with
                         | true  => false
                         | false => y
                         end) = false)
-        \Disjunction ((convert.into.nat0 (+ q) \mul convert.into.nat0 (+ q)
-          <= convert.into.nat0 &n)%n0
+        \Disjunction ((((+ q) \into \Nat0) \mul ((+ q) \into \Nat0)
+          <= (&n \into \Nat0))%n0
                         \Conjunction (match less_than &n ((+ q) \mul (+ q)) with
                                       | true  => false
                                       | false => y
@@ -2623,8 +2638,7 @@ Proof.
   {
     intros q y.
     match (less_than &n ((+ &q) \mul (+ &q))) with | true | false end |- c;
-      mutatis mutandis (Fast -> \Nat0) in &c;
-      leibniz (symm (&magnitude &q)) in &c.
+      mutatis mutandis (Fast -> \Nat0) in &c.
     - let proof below := modus aequans (Ordered.reflection _ _), &c.
       ipso ((&below \conj (refl false)) \disj _).
     - let proof above := modus aequans (Ordered.Law.order.strict.refutation _ _), &c.
@@ -2634,11 +2648,11 @@ Proof.
     : \forall (a : \Nat0) (b : \Nat0) (c : \Nat0),
         (b <= c)%n0 ->
         (\forsome (d : \Nat0),
-          (a <= d)%n0 \Conjunction (d < b)%n0 \Conjunction (d \mul d <= convert.into.nat0 &n)%n0
-          \Conjunction Nat0.Divides d (convert.into.nat0 &n)) ->
+          (a <= d)%n0 \Conjunction (d < b)%n0 \Conjunction (d \mul d <= (&n \into \Nat0))%n0
+          \Conjunction Nat0.Divides d (&n \into \Nat0)) ->
         \forsome (d : \Nat0),
-          (a <= d)%n0 \Conjunction (d < c)%n0 \Conjunction (d \mul d <= convert.into.nat0 &n)%n0
-          \Conjunction Nat0.Divides d (convert.into.nat0 &n).
+          (a <= d)%n0 \Conjunction (d < c)%n0 \Conjunction (d \mul d <= (&n \into \Nat0))%n0
+          \Conjunction Nat0.Divides d (&n \into \Nat0).
   {
     intros a b c bc r.
     match &r with | d hd end.
@@ -2653,11 +2667,11 @@ Proof.
     : \forall (a : \Nat0) (b : \Nat0) (c : \Nat0),
         (a <= b)%n0 ->
         (\forsome (d : \Nat0),
-          (b <= d)%n0 \Conjunction (d < c)%n0 \Conjunction (d \mul d <= convert.into.nat0 &n)%n0
-          \Conjunction Nat0.Divides d (convert.into.nat0 &n)) ->
+          (b <= d)%n0 \Conjunction (d < c)%n0 \Conjunction (d \mul d <= (&n \into \Nat0))%n0
+          \Conjunction Nat0.Divides d (&n \into \Nat0)) ->
         \forsome (d : \Nat0),
-          (a <= d)%n0 \Conjunction (d < c)%n0 \Conjunction (d \mul d <= convert.into.nat0 &n)%n0
-          \Conjunction Nat0.Divides d (convert.into.nat0 &n).
+          (a <= d)%n0 \Conjunction (d < c)%n0 \Conjunction (d \mul d <= (&n \into \Nat0))%n0
+          \Conjunction Nat0.Divides d (&n \into \Nat0).
   {
     intros a b c ab r.
     match &r with | d hd end.
@@ -2668,15 +2682,15 @@ Proof.
   lemma splitting
     : \forall (a : \Nat0) (b : \Nat0) (c : \Nat0),
         (\forsome (d : \Nat0),
-          (a <= d)%n0 \Conjunction (d < c)%n0 \Conjunction (d \mul d <= convert.into.nat0 &n)%n0
-          \Conjunction Nat0.Divides d (convert.into.nat0 &n)) ->
+          (a <= d)%n0 \Conjunction (d < c)%n0 \Conjunction (d \mul d <= (&n \into \Nat0))%n0
+          \Conjunction Nat0.Divides d (&n \into \Nat0)) ->
         (\forsome (d : \Nat0),
-          (a <= d)%n0 \Conjunction (d < b)%n0 \Conjunction (d \mul d <= convert.into.nat0 &n)%n0
-          \Conjunction Nat0.Divides d (convert.into.nat0 &n))
+          (a <= d)%n0 \Conjunction (d < b)%n0 \Conjunction (d \mul d <= (&n \into \Nat0))%n0
+          \Conjunction Nat0.Divides d (&n \into \Nat0))
         \Disjunction (\forsome (d : \Nat0),
                         (b <= d)%n0 \Conjunction (d < c)%n0
-                          \Conjunction (d \mul d <= convert.into.nat0 &n)%n0
-                        \Conjunction Nat0.Divides d (convert.into.nat0 &n)).
+                          \Conjunction (d \mul d <= (&n \into \Nat0))%n0
+                        \Conjunction Nat0.Divides d (&n \into \Nat0)).
   {
     intros a b c r.
     match &r with | d hd end.
@@ -2703,41 +2717,40 @@ Proof.
   }
   lemma sum
     : \forall (a : \Nat.Fast) (b : \Nat.Fast),
-        convert.into.nat0 (+ (a \add b))
-        = (convert.into.nat0 (+ a) \add convert.into.nat0 (+ b))%n0.
+        (+ (a \add b)) \into \Nat0
+        = (((+ a) \into \Nat0) \add ((+ b) \into \Nat0))%n0.
   {
     intros a b.
-    mutatis mutandis (Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
-    quod idem est.
+    ipso (conversion.addition (+ &a) (+ &b)).
   }
   lemma doubling
     : \forall (a : \Nat.Fast),
-        convert.into.nat0 (+ (a :: 0)%nat_fast)
-        = (convert.into.nat0 (+ a) \add convert.into.nat0 (+ a))%n0.
+        (+ (a :: 0)%nat_fast) \into \Nat0
+        = (((+ a) \into \Nat0) \add ((+ a) \into \Nat0))%n0.
   {
     intro a.
     quod idem est.
   }
   lemma oddness
     : \forall (a : \Nat.Fast),
-        convert.into.nat0 (+ (a :: 1)%nat_fast)
-        = ((convert.into.nat0 (+ a) \add convert.into.nat0 (+ a))
-          \add convert.into.nat0 (+ Nat.Fast.Unity))%n0.
+        (+ (a :: 1)%nat_fast) \into \Nat0
+        = ((((+ a) \into \Nat0) \add ((+ a) \into \Nat0))
+          \add ((+ Nat.Fast.Unity) \into \Nat0))%n0.
   {
     intro a.
     ipso (congru Nat0.Positive,
       (Nat.Law.addition.commutativity
-      (Nat.Fast.convert.into.nat &a \add Nat.Fast.convert.into.nat &a) Nat.One)).
+      ((&a \into \Nat) \add (&a \into \Nat)) Nat.One)).
   }
   lemma single
     : \forall (q : \Nat.Fast),
         trial &n (+ q) Nat.Fast.Unity = true
         \Biconditional \forsome (d : \Nat0),
-              (convert.into.nat0 (+ q) <= d)%n0
+              (((+ q) \into \Nat0) <= d)%n0
               \Conjunction (d
-                            < convert.into.nat0 (+ q) \add convert.into.nat0 (+ Nat.Fast.Unity))%n0
-              \Conjunction (d \mul d <= convert.into.nat0 &n)%n0
-              \Conjunction Nat0.Divides d (convert.into.nat0 &n).
+                            < ((+ q) \into \Nat0) \add ((+ Nat.Fast.Unity) \into \Nat0))%n0
+              \Conjunction (d \mul d <= (&n \into \Nat0))%n0
+              \Conjunction Nat0.Divides d (&n \into \Nat0).
   {
     intro q.
     lemma unfolding
@@ -2769,10 +2782,10 @@ Proof.
         divide et impera.
         *
           intro t.
-          exists (convert.into.nat0 (+ &q)).
+          exists ((+ &q) \into \Nat0).
           lemma step
-            : (convert.into.nat0 (+ &q)
-              < convert.into.nat0 (+ &q) \add convert.into.nat0 (+ Nat.Fast.Unity))%n0.
+            : (((+ &q) \into \Nat0)
+              < ((+ &q) \into \Nat0) \add ((+ Nat.Fast.Unity) \into \Nat0))%n0.
           {
             unfold Nat0.LessThan in |- *.
             exists Nat.One.
@@ -2782,7 +2795,7 @@ Proof.
           mutatis mutandis (Fast -> \Nat0) in &m.
           modus aequans (Nat0.Law.divisibility.remainder _ _), &m |- dv.
           leibniz (symm (&magnitude &q)) in &dv.
-          ipso (((refl (convert.into.nat0 (+ &q))) \disj _) \conj
+          ipso (((refl ((+ &q) \into \Nat0)) \disj _) \conj
             (&step \conj (&reached \conj &dv))).
         *
           intro h.
@@ -2800,7 +2813,7 @@ Proof.
           leibniz (&magnitude Nat.Fast.Unity) in &high.
           modus aequans (Nat0.Law.order.discreteness _ _), &high |- up.
           let proof same
-            := Closure.Reflexive.Law.antisymmetry &d (convert.into.nat0 (+ &q)) &up &low.
+            := Closure.Reflexive.Law.antisymmetry &d ((+ &q) \into \Nat0) &up &low.
           leibniz
             -> &same,
             -> (&magnitude &q)
@@ -2814,10 +2827,10 @@ Proof.
     : \forall (w : \Nat.Fast) (q : \Nat.Fast),
         trial &n (+ q) w = true
         \Biconditional \forsome (d : \Nat0),
-              (convert.into.nat0 (+ q) <= d)%n0
-              \Conjunction (d < convert.into.nat0 (+ q) \add convert.into.nat0 (+ w))%n0
-              \Conjunction (d \mul d <= convert.into.nat0 &n)%n0
-              \Conjunction Nat0.Divides d (convert.into.nat0 &n).
+              (((+ q) \into \Nat0) <= d)%n0
+              \Conjunction (d < ((+ q) \into \Nat0) \add ((+ w) \into \Nat0))%n0
+              \Conjunction (d \mul d <= (&n \into \Nat0))%n0
+              \Conjunction Nat0.Divides d (&n \into \Nat0).
   {
     intro w.
     match &w with | | w' by IH | w' by IH end by Nat.Fast.induction.
@@ -2843,7 +2856,7 @@ Proof.
       leibniz
         -> (&sum &q &w'),
         -> (Nat0.Law.addition.associativity
-          (convert.into.nat0 (+ &q)) (convert.into.nat0 (+ &w')) (convert.into.nat0 (+ &w')))
+          ((+ &q) \into \Nat0) ((+ &w') \into \Nat0) ((+ &w') \into \Nat0))
         in &second.
       match (&guard &q ((trial &n (+ &q) &w') \or (trial &n (+ (&q \add &w')) &w')))
       with
@@ -2857,9 +2870,9 @@ Proof.
         match &passed with | _ e end.
         leibniz &e in |- *.
         lemma middle
-          : (convert.into.nat0 (+ &q) \add convert.into.nat0 (+ &w')
-            <= convert.into.nat0 (+ &q)
-              \add (convert.into.nat0 (+ &w') \add convert.into.nat0 (+ &w')))%n0.
+          : (((+ &q) \into \Nat0) \add ((+ &w') \into \Nat0)
+            <= ((+ &q) \into \Nat0)
+              \add (((+ &w') \into \Nat0) \add ((+ &w') \into \Nat0)))%n0.
         {
           ipso (Nat0.Law.addition.order.monotonicity _ _ _ (&extension _ _)).
         }
@@ -2880,7 +2893,7 @@ Proof.
             ipso (&lowering _ _ _ (&extension _ _) (modus aequans &second, &t)).
           --
             intro h.
-            match (&splitting _ (convert.into.nat0 (+ &q) \add convert.into.nat0 (+ &w'))%n0 _ &h)
+            match (&splitting _ (((+ &q) \into \Nat0) \add ((+ &w') \into \Nat0))%n0 _ &h)
             with
             | low | high
             end.
@@ -2912,16 +2925,16 @@ Proof.
       leibniz
         -> (&sum &q &w'),
         -> (Nat0.Law.addition.associativity
-          (convert.into.nat0 (+ &q)) (convert.into.nat0 (+ &w')) (convert.into.nat0 (+ &w')))
+          ((+ &q) \into \Nat0) ((+ &w') \into \Nat0) ((+ &w') \into \Nat0))
         in &second.
       let proof third := &single (&q \add (&w' :: 0))%nat_fast.
       leibniz
         -> (&sum &q (&w' :: 0)%nat_fast),
         -> (&doubling &w'),
         -> (Nat0.Law.addition.associativity
-          (convert.into.nat0 (+ &q))
-          (convert.into.nat0 (+ &w') \add convert.into.nat0 (+ &w'))%n0
-          (convert.into.nat0 (+ Nat.Fast.Unity)))
+          ((+ &q) \into \Nat0)
+          (((+ &w') \into \Nat0) \add ((+ &w') \into \Nat0))%n0
+          ((+ Nat.Fast.Unity) \into \Nat0))
         in &third.
       match (&guard &q
               ((trial &n (+ &q) &w') \or
@@ -2938,20 +2951,20 @@ Proof.
         match &passed with | _ e end.
         leibniz &e in |- *.
         lemma middle
-          : (convert.into.nat0 (+ &q) \add convert.into.nat0 (+ &w')
-            <= convert.into.nat0 (+ &q)
-              \add ((convert.into.nat0 (+ &w') \add convert.into.nat0 (+ &w'))
-                \add convert.into.nat0 (+ Nat.Fast.Unity)))%n0.
+          : (((+ &q) \into \Nat0) \add ((+ &w') \into \Nat0)
+            <= ((+ &q) \into \Nat0)
+              \add ((((+ &w') \into \Nat0) \add ((+ &w') \into \Nat0))
+                \add ((+ Nat.Fast.Unity) \into \Nat0)))%n0.
         {
           ipso (Nat0.Law.addition.order.monotonicity _ _ _
                   (Closure.Reflexive.Law.transitivity _ _ _ (&extension _ _) (&extension _ _))).
         }
         lemma last
-          : (convert.into.nat0 (+ &q)
-            \add (convert.into.nat0 (+ &w') \add convert.into.nat0 (+ &w'))
-            <= convert.into.nat0 (+ &q)
-              \add ((convert.into.nat0 (+ &w') \add convert.into.nat0 (+ &w'))
-                \add convert.into.nat0 (+ Nat.Fast.Unity)))%n0.
+          : (((+ &q) \into \Nat0)
+            \add (((+ &w') \into \Nat0) \add ((+ &w') \into \Nat0))
+            <= ((+ &q) \into \Nat0)
+              \add ((((+ &w') \into \Nat0) \add ((+ &w') \into \Nat0))
+                \add ((+ Nat.Fast.Unity) \into \Nat0)))%n0.
         {
           ipso (Nat0.Law.addition.order.monotonicity _ _ _ (&extension _ _)).
         }
@@ -2985,7 +2998,7 @@ Proof.
               ipso facto.
             ++
               intro h.
-              match (&splitting _ (convert.into.nat0 (+ &q) \add convert.into.nat0 (+ &w'))%n0 _ &h)
+              match (&splitting _ (((+ &q) \into \Nat0) \add ((+ &w') \into \Nat0))%n0 _ &h)
               with
               | low | high
               end.
@@ -2994,8 +3007,8 @@ Proof.
                 ex &t quodlibet.
               **
                 match (&splitting _
-                        (convert.into.nat0 (+ &q)
-                          \add (convert.into.nat0 (+ &w') \add convert.into.nat0 (+ &w')))%n0
+                        (((+ &q) \into \Nat0)
+                          \add (((+ &w') \into \Nat0) \add ((+ &w') \into \Nat0)))%n0
                         _ &high)
                 with
                 | low' | high'
@@ -3006,11 +3019,11 @@ Proof.
                 ---
                   ipso (modus aequans &third, &high').
   }
-  lemma positivity : \forall (a : \Nat.Fast), (Nat0.Zero < convert.into.nat0 (+ a))%n0.
+  lemma positivity : \forall (a : \Nat.Fast), (Nat0.Zero < ((+ a) \into \Nat0))%n0.
   {
     intro a.
     unfold Nat0.LessThan in |- *.
-    exists (Nat.Fast.convert.into.nat &a).
+    exists (&a \into \Nat).
     quod idem est.
   }
   lemma one : \increment (Nat0.Zero \add Nat0.Zero) = Nat0.Positive Nat.One.
@@ -3019,12 +3032,12 @@ Proof.
   }
   match &n with | | p end; try? [quod idem est].
   lemma decision
-    : (Nat0.Positive Nat.One < convert.into.nat0 (+ &p))%n0 ->
+    : (Nat0.Positive Nat.One < ((+ &p) \into \Nat0))%n0 ->
       \not (trial (+ &p) (+ 10%nat_fast) &p)
-      = Nat0.test.prime (convert.into.nat0 (+ &p)).
+      = Nat0.test.prime ((+ &p) \into \Nat0).
   {
     intro above.
-    lemma two : convert.into.nat0 (+ 10%nat_fast) = Nat0.Positive two.
+    lemma two : (+ 10%nat_fast) \into \Nat0 = Nat0.Positive two.
     {
       quod idem est.
     }
@@ -3044,7 +3057,7 @@ Proof.
         quod idem est.
       }
       let proof big := Closure.Reflexive.Law.right.absorption &step &low.
-      lemma below : (&d < convert.into.nat0 (+ &p))%n0.
+      lemma below : (&d < ((+ &p) \into \Nat0))%n0.
       {
         match &d with | | k end.
         -
@@ -3056,7 +3069,7 @@ Proof.
           leibniz (Nat0.Law.multiplication.right.identity (Nat0.Positive &k)) in &grow.
           ipso (Closure.Reflexive.Law.right.absorption &grow &small).
       }
-      match (Nat0.test.prime (convert.into.nat0 (+ &p))) with | | end |- e; try? [quod idem est].
+      match (Nat0.test.prime ((+ &p) \into \Nat0)) with | | end |- e; try? [quod idem est].
       modus aequans (Nat0.Law.primality.reflection _), &e |- prime.
       unfold Nat0.Prime in &prime.
       match &prime with | _ only end.
@@ -3068,7 +3081,7 @@ Proof.
         leibniz &whole in &below.
         ex (Nat0.Law.order.strict.irreflexivity _ &below) quodlibet.
     +
-      lemma prime : Nat0.Prime (convert.into.nat0 (+ &p)).
+      lemma prime : Nat0.Prime ((+ &p) \into \Nat0).
       {
         match (Nat0.Law.primality.dichotomy _ &above) with | prime | composite end.
         -
@@ -3089,7 +3102,7 @@ Proof.
             leibniz &next in facto.
             ipso facto.
           }
-          lemma within : (&d <= convert.into.nat0 (+ &p))%n0.
+          lemma within : (&d <= ((+ &p) \into \Nat0))%n0.
           {
             let proof scaled
               := Nat0.Law.multiplication.left.order.monotonicity &d _ _ (_ \disj &big).
@@ -3097,8 +3110,8 @@ Proof.
             ipso (Closure.Reflexive.Law.transitivity _ _ _ &scaled &small).
           }
           lemma ahead
-            : (convert.into.nat0 (+ &p)
-              < Nat0.Positive two \add convert.into.nat0 (+ &p))%n0.
+            : (((+ &p) \into \Nat0)
+              < Nat0.Positive two \add ((+ &p) \into \Nat0))%n0.
           {
             unfold Nat0.LessThan in |- *.
             exists two.
@@ -3130,7 +3143,7 @@ Proof.
     {
       quod idem est.
     }
-    lemma above : (Nat0.Positive Nat.One < convert.into.nat0 (+ (&p' :: 0)%nat_fast))%n0.
+    lemma above : (Nat0.Positive Nat.One < ((+ (&p' :: 0)%nat_fast) \into \Nat0))%n0.
     {
       leibniz (&doubling &p') in |- *.
       let proof facto := Nat0.Law.order.doubling _ _ (&positivity &p').
@@ -3146,7 +3159,7 @@ Proof.
     {
       quod idem est.
     }
-    lemma above : (Nat0.Positive Nat.One < convert.into.nat0 (+ (&p' :: 1)%nat_fast))%n0.
+    lemma above : (Nat0.Positive Nat.One < ((+ (&p' :: 1)%nat_fast) \into \Nat0))%n0.
     {
       leibniz (&oddness &p') in |- *.
       let proof doubled := Nat0.Law.order.doubling _ _ (&positivity &p').
@@ -3164,12 +3177,12 @@ Module primality. (* Nat0.Fast.Law.conversion.primality *)
  *)
 (* Nat0.Fast.Law.conversion.primality.reflection *)
 Theorem reflection
-  : \forall (n : \Nat0), test.prime (convert.from.nat0 n) = true \Biconditional Nat0.Prime n.
+  : \forall (n : \Nat0), test.prime (n \into Fast) = true \Biconditional Nat0.Prime n.
 Proof.
   intros n.
-  lemma agreement : test.prime (convert.from.nat0 &n) = Nat0.test.prime &n.
+  lemma agreement : test.prime (&n \into Fast) = Nat0.test.prime &n.
   {
-    leibniz (conversion.primality (convert.from.nat0 &n)) in |- *.
+    leibniz (conversion.primality (&n \into Fast)) in |- *.
     leibniz (conversion.retraction &n) in |- *.
     quod idem est.
   }
@@ -3189,7 +3202,7 @@ Theorem associativity
       (l \add m) \add n = l \add (m \add n).
 Proof.
   intros l m n.
-  lemma f : convert.into.nat0 ((&l \add &m) \add &n) = convert.into.nat0 (&l \add (&m \add &n)).
+  lemma f : ((&l \add &m) \add &n) \into \Nat0 = (&l \add (&m \add &n)) \into \Nat0.
   {
     leibniz
       -> (conversion.addition (&l \add &m) &n),
@@ -3198,7 +3211,7 @@ Proof.
       -> (conversion.addition &m &n)
       in |- *.
     let proof facto := Nat0.Law.addition.associativity
-      (convert.into.nat0 &l) (convert.into.nat0 &m) (convert.into.nat0 &n).
+      (&l \into \Nat0) (&m \into \Nat0) (&n \into \Nat0).
     ipso facto.
   }
   ipso (conversion.injectivity &f).
@@ -3209,14 +3222,14 @@ Theorem commutativity
   : \forall (m : Fast) (n : Fast), m \add n = n \add m.
 Proof.
   intros m n.
-  lemma f : convert.into.nat0 (&m \add &n) = convert.into.nat0 (&n \add &m).
+  lemma f : (&m \add &n) \into \Nat0 = (&n \add &m) \into \Nat0.
   {
     leibniz
       -> (conversion.addition &m &n),
       -> (conversion.addition &n &m)
       in |- *.
     let proof facto
-      := Nat0.Law.addition.commutativity (convert.into.nat0 &m) (convert.into.nat0 &n).
+      := Nat0.Law.addition.commutativity (&m \into \Nat0) (&n \into \Nat0).
     ipso facto.
   }
   ipso (conversion.injectivity &f).
@@ -3238,12 +3251,12 @@ Theorem cancellativity
 Proof.
   intros m n k.
   let proof c := Nat0.Law.addition.cancellativity
-                  (convert.into.nat0 &m) (convert.into.nat0 &n) (convert.into.nat0 &k).
+                  (&m \into \Nat0) (&n \into \Nat0) (&k \into \Nat0).
   match &c with | l r end.
   divide et impera.
   -
     intro e.
-    let proof f := congru convert.into.nat0, &e.
+    let proof f := congru (\into \Nat0), &e.
     leibniz
       -> (conversion.addition &m &n),
       -> (conversion.addition &m &k)
@@ -3251,7 +3264,7 @@ Proof.
     ipso (conversion.injectivity (&l &f)).
   -
     intro e.
-    let proof f := congru convert.into.nat0, &e.
+    let proof f := congru (\into \Nat0), &e.
     leibniz
       -> (conversion.addition &m &n),
       -> (conversion.addition &k &n)
@@ -3278,7 +3291,7 @@ Theorem associativity
       (l \mul m) \mul n = l \mul (m \mul n).
 Proof.
   intros l m n.
-  lemma f : convert.into.nat0 ((&l \mul &m) \mul &n) = convert.into.nat0 (&l \mul (&m \mul &n)).
+  lemma f : ((&l \mul &m) \mul &n) \into \Nat0 = (&l \mul (&m \mul &n)) \into \Nat0.
   {
     leibniz
       -> (conversion.multiplication (&l \mul &m) &n),
@@ -3287,7 +3300,7 @@ Proof.
       -> (conversion.multiplication &m &n)
       in |- *.
     let proof facto := Nat0.Law.multiplication.associativity
-      (convert.into.nat0 &l) (convert.into.nat0 &m) (convert.into.nat0 &n).
+      (&l \into \Nat0) (&m \into \Nat0) (&n \into \Nat0).
     ipso facto.
   }
   ipso (conversion.injectivity &f).
@@ -3298,14 +3311,14 @@ Theorem commutativity
   : \forall (m : Fast) (n : Fast), m \mul n = n \mul m.
 Proof.
   intros m n.
-  lemma f : convert.into.nat0 (&m \mul &n) = convert.into.nat0 (&n \mul &m).
+  lemma f : (&m \mul &n) \into \Nat0 = (&n \mul &m) \into \Nat0.
   {
     leibniz
       -> (conversion.multiplication &m &n),
       -> (conversion.multiplication &n &m)
       in |- *.
     let proof facto := Nat0.Law.multiplication.commutativity
-      (convert.into.nat0 &m) (convert.into.nat0 &n).
+      (&m \into \Nat0) (&n \into \Nat0).
     ipso facto.
   }
   ipso (conversion.injectivity &f).
@@ -3361,12 +3374,12 @@ Theorem addition
 Proof.
   intros x y z.
   let proof d := Nat0.Law.multiplication.distributivity.over.addition
-                  (convert.into.nat0 &x) (convert.into.nat0 &y) (convert.into.nat0 &z).
+                  (&x \into \Nat0) (&y \into \Nat0) (&z \into \Nat0).
   match &d with | l r end.
   divide et impera.
   -
-    lemma f : convert.into.nat0 (&x \mul (&y \add &z))
-      = convert.into.nat0 ((&x \mul &y) \add (&x \mul &z)).
+    lemma f : (&x \mul (&y \add &z)) \into \Nat0
+      = ((&x \mul &y) \add (&x \mul &z)) \into \Nat0.
     {
       leibniz
         -> (conversion.multiplication &x (&y \add &z)),
@@ -3379,8 +3392,8 @@ Proof.
     }
     ipso (conversion.injectivity &f).
   -
-    lemma f : convert.into.nat0 ((&y \add &z) \mul &x)
-      = convert.into.nat0 ((&y \mul &x) \add (&z \mul &x)).
+    lemma f : ((&y \add &z) \mul &x) \into \Nat0
+      = ((&y \mul &x) \add (&z \mul &x)) \into \Nat0.
     {
       leibniz
         -> (conversion.multiplication (&y \add &z) &x),
@@ -3412,7 +3425,7 @@ Theorem boundedness : \forall (n : Fast) (d : \Nat.Fast), (n \modulo d) < + d.
 Proof.
   intros n d.
   let proof r := Nat0.Law.division.remainder.boundedness
-    (convert.into.nat0 &n) (Nat.Fast.convert.into.nat &d).
+    (&n \into \Nat0) (&d \into \Nat).
   leibniz (symm (conversion.modulo &n &d)) in &r.
   ipso (modus aequans (conversion.order (&n \modulo &d) (+ &d)), &r).
 Qed.
@@ -3443,7 +3456,7 @@ Proof.
   intro n.
   intro h.
   let proof falso
-    := Nat0.Law.order.strict.irreflexivity (convert.into.nat0 &n)
+    := Nat0.Law.order.strict.irreflexivity (&n \into \Nat0)
         (modus aequans (conversion.order &n &n), &h).
   ex &falso quodlibet.
 Qed.
@@ -3453,7 +3466,7 @@ Theorem trichotomy
   : \forall (m : Fast) (n : Fast), (m < n) \Disjunction (m = n) \Disjunction (n < m).
 Proof.
   intros m n.
-  let proof t := Nat0.Law.order.strict.trichotomy (convert.into.nat0 &m) (convert.into.nat0 &n).
+  let proof t := Nat0.Law.order.strict.trichotomy (&m \into \Nat0) (&n \into \Nat0).
   match &t : Disjunction with | introduction_left less | introduction_right rest end.
   - disj (modus aequans (conversion.order &m &n), &less), _.
   - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
@@ -3467,7 +3480,7 @@ Theorem reflection
 Proof.
   intros m n.
   leibniz (conversion.comparison.strict &m &n) in |- *.
-  let proof r := Ordered.reflection (convert.into.nat0 &m) (convert.into.nat0 &n).
+  let proof r := Ordered.reflection (&m \into \Nat0) (&n \into \Nat0).
   divide et impera.
   - intro c.
     ipso (modus aequans (conversion.order &m &n), (modus aequans &r, &c)).
@@ -3487,12 +3500,12 @@ Theorem reflection
 Proof.
   intros m n.
   leibniz (conversion.comparison.equality &m &n) in |- *.
-  let proof r := Setoid.Decidable.reflection (convert.into.nat0 &m) (convert.into.nat0 &n).
+  let proof r := Setoid.Decidable.reflection (&m \into \Nat0) (&n \into \Nat0).
   divide et impera.
   - intro e.
     ipso (conversion.injectivity (modus aequans &r, &e)).
   - intro e.
-    ipso (modus aequans &r, (congru convert.into.nat0, &e)).
+    ipso (modus aequans &r, (congru (\into \Nat0), &e)).
 Qed.
 
 End equality. (* Nat0.Fast.Law.equality *)
@@ -3503,7 +3516,8 @@ Import Law1.
 #[global]
 Ltac2 Set MUTATIS_MUTANDIS.conversions as known :=
   fun () =>
-    (constr:(@Nat0.Fast.convert.into.nat0), constr:(@Nat0.Fast.Law1.conversion.injectivity))
+    (constr:(@Into.into \Nat0.Fast \Nat0 Nat0.Fast.Nat0_Fast_into_nat0),
+      constr:(@Nat0.Fast.Law1.conversion.injectivity))
     :: known ().
 
 #[global]
@@ -3530,12 +3544,12 @@ Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
     :: constr:(@Nat0.Fast.Law1.conversion.bit)
     :: constr:((@Nat0.Fast.Law1.conversion.appending
                 : \forall (bit : \Bool) (n : Fast),
-                    Nat0.Fast.convert.into.nat0 (Nat0.Fast.append.bit bit n)
-                    = Nat0.append.bit bit (Nat0.Fast.convert.into.nat0 n)))
+                    (Nat0.Fast.append.bit bit n) \into \Nat0
+                    = Nat0.append.bit bit (n \into \Nat0)))
     :: constr:((@Nat0.Fast.Law1.conversion.halving
                 : \forall (n : Fast),
-                    Nat0.Fast.convert.into.nat0 (Nat0.Fast.halve n)
-                    = Nat0.halve (Nat0.Fast.convert.into.nat0 n)))
+                    (Nat0.Fast.halve n) \into \Nat0
+                    = Nat0.halve (n \into \Nat0)))
     :: constr:(@Nat0.Fast.Law1.conversion.left.shifting)
     :: constr:(@Nat0.Fast.Law1.conversion.right.shifting)
     :: constr:(@Nat0.Fast.Law1.conversion.order)
@@ -3563,27 +3577,35 @@ Instance Nat0_Fast_ordered
    ; Ordered.transitivity  := @order.strict.transitivity
    ; Ordered.trichotomy    := order.strict.trichotomy |}.
 
+#[export]
+Instance Nat0_Fast_into_nat0_isomorphism
+  : Fast \Isomorphic \Nat0 :=
+  {| Into.Isomorphism.into_retraction :=
+      {| Into.Retraction.retraction := conversion.retraction |}
+   ; Into.Isomorphism.into_section :=
+      {| Into.Section.section := conversion.section |} |}.
+
 (* The tests, [compare], [min] and [max] as the instances above write them, moved into
- * [Nat0] by [mutatis mutandis] along [convert.into.nat0], an order embedding.
+ * [Nat0] by [mutatis mutandis] along the conversion into [Nat0], an order embedding.
  *)
 #[global]
 Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
   fun () =>
     constr:(Comparable.Law.equality.injection
               (CA := Nat0_Fast_comparable) (CB := Nat0.Nat0_comparable)
-              convert.into.nat0 (@Nat0.Fast.Law1.conversion.injectivity))
+              (\into \Nat0) (@Nat0.Fast.Law1.conversion.injectivity))
     :: constr:(Ordered.Law.order.strict.embedding
                   (OA := Nat0_Fast_ordered) (OB := Nat0.Nat0_ordered)
-                  convert.into.nat0 Nat0.Fast.Law1.conversion.order)
+                  (\into \Nat0) Nat0.Fast.Law1.conversion.order)
     :: constr:(Ordered.Law.minimum.embedding
                   (OA := Nat0_Fast_ordered) (OB := Nat0.Nat0_ordered)
-                  convert.into.nat0 Nat0.Fast.Law1.conversion.order)
+                  (\into \Nat0) Nat0.Fast.Law1.conversion.order)
     :: constr:(Ordered.Law.maximum.embedding
                   (OA := Nat0_Fast_ordered) (OB := Nat0.Nat0_ordered)
-                  convert.into.nat0 Nat0.Fast.Law1.conversion.order)
+                  (\into \Nat0) Nat0.Fast.Law1.conversion.order)
     :: constr:(Ordered.Law.comparison.embedding
                   (OA := Nat0_Fast_ordered) (OB := Nat0.Nat0_ordered)
-                  convert.into.nat0 Nat0.Fast.Law1.conversion.order)
+                  (\into \Nat0) Nat0.Fast.Law1.conversion.order)
     :: known ().
 
 Module Law2. (* Nat0.Fast.Law *)
@@ -3599,7 +3621,7 @@ Lemma order_bottom : \forall (x : Fast), 0 <= x.
 Proof.
   intro x.
   mutatis mutandis (Fast -> \Nat0) in |- *.
-  ipso (Nat0.Law.order.bottom (convert.into.nat0 &x)).
+  ipso (Nat0.Law.order.bottom (&x \into \Nat0)).
 Qed.
 
 (* Nat0.Fast.Law.radication.square.order_succession *)
@@ -3609,7 +3631,7 @@ Lemma order_succession
 Proof.
   intros x y h.
   mutatis mutandis (Fast -> \Nat0), (\Nat.Fast -> \Nat) in &h |- *.
-  ipso (Nat0.Law.order.succession (convert.into.nat0 &x) (convert.into.nat0 &y) &h).
+  ipso (Nat0.Law.order.succession (&x \into \Nat0) (&y \into \Nat0) &h).
 Qed.
 
 (* Nat0.Fast.Law.radication.square.multiplication_left_order_monotonicity *)
@@ -3620,7 +3642,7 @@ Proof.
   intros k x y h.
   mutatis mutandis (Fast -> \Nat0) in &h |- *.
   let proof facto := Nat0.Law.multiplication.left.order.monotonicity
-    (convert.into.nat0 &k) (convert.into.nat0 &x) (convert.into.nat0 &y) &h.
+    (&k \into \Nat0) (&x \into \Nat0) (&y \into \Nat0) &h.
   ipso facto.
 Qed.
 
@@ -3646,8 +3668,8 @@ Proof.
     intros w x y z.
     mutatis mutandis (Fast -> \Nat0) in |- *.
     let proof facto := Nat0.Law.multiplication.interchange
-      (convert.into.nat0 &w) (convert.into.nat0 &x) (convert.into.nat0 &y)
-      (convert.into.nat0 &z).
+      (&w \into \Nat0) (&x \into \Nat0) (&y \into \Nat0)
+      (&z \into \Nat0).
     ipso facto.
   }
   lemma addition_interchange
@@ -3657,8 +3679,8 @@ Proof.
     intros w x y z.
     mutatis mutandis (Fast -> \Nat0) in |- *.
     let proof facto := Nat0.Law.addition.interchange
-      (convert.into.nat0 &w) (convert.into.nat0 &x) (convert.into.nat0 &y)
-      (convert.into.nat0 &z).
+      (&w \into \Nat0) (&x \into \Nat0) (&y \into \Nat0)
+      (&z \into \Nat0).
     ipso facto.
   }
   lemma addition_order_cancellation
@@ -3667,7 +3689,7 @@ Proof.
     intros k x y h.
     mutatis mutandis (Fast -> \Nat0) in &h |- *.
     let proof facto := Nat0.Law.addition.order.cancellation
-      (convert.into.nat0 &k) (convert.into.nat0 &x) (convert.into.nat0 &y) &h.
+      (&k \into \Nat0) (&x \into \Nat0) (&y \into \Nat0) &h.
     ipso facto.
   }
   lemma subtraction_saturating_specification
@@ -3683,8 +3705,8 @@ Proof.
     intros w x y z h k.
     mutatis mutandis (Fast -> \Nat0) in &h, &k |- *.
     let proof facto := Nat0.Law.addition.order.accumulation
-      (convert.into.nat0 &w) (convert.into.nat0 &x) (convert.into.nat0 &y)
-      (convert.into.nat0 &z) &h &k.
+      (&w \into \Nat0) (&x \into \Nat0) (&y \into \Nat0)
+      (&z \into \Nat0) &h &k.
     ipso facto.
   }
   lemma unfolded
@@ -4008,7 +4030,7 @@ Proof.
     intros k x y h.
     mutatis mutandis (Fast -> \Nat0) in &h |- *.
     let proof facto := Nat0.Law.addition.order.monotonicity
-      (convert.into.nat0 &k) (convert.into.nat0 &x) (convert.into.nat0 &y) &h.
+      (&k \into \Nat0) (&x \into \Nat0) (&y \into \Nat0) &h.
     ipso facto.
   }
   lemma addition_order_strict_monotonicity
@@ -4018,13 +4040,13 @@ Proof.
     mutatis mutandis (Fast -> \Nat0) in &h, &k |- *.
     let proof right
       := Nat0.Law.addition.order.strict.monotonicity
-          (convert.into.nat0 &a) (convert.into.nat0 &b) (convert.into.nat0 &d) &k.
+          (&a \into \Nat0) (&b \into \Nat0) (&d \into \Nat0) &k.
     let proof left
       := Nat0.Law.addition.order.monotonicity
-          (convert.into.nat0 &d) (convert.into.nat0 &a) (convert.into.nat0 &c) &h.
+          (&d \into \Nat0) (&a \into \Nat0) (&c \into \Nat0) &h.
     leibniz
-      -> (Nat0.Law.addition.commutativity (convert.into.nat0 &d) (convert.into.nat0 &a)),
-      -> (Nat0.Law.addition.commutativity (convert.into.nat0 &d) (convert.into.nat0 &c))
+      -> (Nat0.Law.addition.commutativity (&d \into \Nat0) (&a \into \Nat0)),
+      -> (Nat0.Law.addition.commutativity (&d \into \Nat0) (&c \into \Nat0))
       in &left.
     ipso (Closure.Reflexive.Law.right.absorption &right &left).
   }
@@ -4033,14 +4055,14 @@ Proof.
     intros x y.
     mutatis mutandis (Fast -> \Nat0) in |- *.
     let proof facto
-      := Nat0.Law.addition.right.order.extensivity (convert.into.nat0 &x) (convert.into.nat0 &y).
+      := Nat0.Law.addition.right.order.extensivity (&x \into \Nat0) (&y \into \Nat0).
     ipso facto.
   }
   lemma order_strict_irreflexivity : \forall (x : Fast), \neg (x < x).
   {
     intro x.
     mutatis mutandis (Fast -> \Nat0) in |- *.
-    ipso (Nat0.Law.order.strict.irreflexivity (convert.into.nat0 &x)).
+    ipso (Nat0.Law.order.strict.irreflexivity (&x \into \Nat0)).
   }
   lemma specified : &q \mul &q \add &rho = &n \Conjunction &rho <= &q \add &q.
   {
@@ -4163,7 +4185,7 @@ Module fast. (* Nat0.Fast.Law.narrowing.nat.fast *)
 
 (* Nat0.Fast.Law.narrowing.nat.fast.retraction *)
 Theorem retraction
-  : \forall (p : \Nat.Fast), convert.into.nat.fast (+ p) = Some p.
+  : \forall (p : \Nat.Fast), (+ p) \into Option \Nat.Fast = Some p.
 Proof.
   intro p.
   quod idem est.
@@ -4171,14 +4193,15 @@ Qed.
 
 (* Nat0.Fast.Law.narrowing.nat.fast.specification *)
 Theorem specification
-  : \forall (n : Fast) (p : \Nat.Fast), convert.into.nat.fast n = Some p \Biconditional n = + p.
+  : \forall (n : Fast) (p : \Nat.Fast),
+      (n \into Option \Nat.Fast) = Some p \Biconditional n = + p.
 Proof.
   intros n p.
   divide et impera.
   -
     intro e.
     match n with | | q end; try? [quod est absurdum].
-    unfold convert.into.nat.fast in &e.
+    leibniz (narrowing.nat.fast.retraction &q) in &e.
     let proof f := Option.Law.some.injectivity &e.
     leibniz &f in |- *.
     quod idem est.
@@ -4190,7 +4213,7 @@ Qed.
 
 (* Nat0.Fast.Law.narrowing.nat.fast.failure *)
 Theorem failure
-  : \forall (n : Fast), convert.into.nat.fast n = None \Biconditional n = 0.
+  : \forall (n : Fast), (n \into Option \Nat.Fast) = None \Biconditional n = 0.
 Proof.
   intro n.
   divide et impera.
@@ -4218,7 +4241,7 @@ Theorem commutativity
   : \forall (m : Fast) (n : Fast), m \and n = n \and m.
 Proof.
   intros m n.
-  lemma facto : Fast.convert.into.nat0 (m \and n) = Fast.convert.into.nat0 (n \and m).
+  lemma facto : (m \and n) \into \Nat0 = (n \and m) \into \Nat0.
   {
     leibniz
       -> (conversion.and &m &n),
@@ -4235,8 +4258,8 @@ Theorem associativity
       (m \and n) \and o = m \and (n \and o).
 Proof.
   intros m n o.
-  lemma facto : Fast.convert.into.nat0 ((m \and n) \and o)
-    = Fast.convert.into.nat0 (m \and (n \and o)).
+  lemma facto : ((m \and n) \and o) \into \Nat0
+    = (m \and (n \and o)) \into \Nat0.
   {
     leibniz
       -> (conversion.and (&m \and &n) &o),
@@ -4254,7 +4277,7 @@ Theorem idempotence
   : \forall (n : Fast), n \and n = n.
 Proof.
   intro n.
-  lemma facto : Fast.convert.into.nat0 (n \and n) = Fast.convert.into.nat0 n.
+  lemma facto : (n \and n) \into \Nat0 = n \into \Nat0.
   {
     leibniz (conversion.and &n &n) in |- *.
     ipso (Nat0.Law.bitwise.and.idempotence _).
@@ -4271,8 +4294,8 @@ Theorem remainder
 Proof.
   intros k m n e.
   mutatis mutandis (Fast -> \Nat0), (\Nat.Fast -> \Nat) in &e |- *.
-  ipso (Nat0.Law.bitwise.and.remainder (Nat.Fast.convert.into.nat &k)
-          (Fast.convert.into.nat0 &m) (Fast.convert.into.nat0 &n) &e).
+  ipso (Nat0.Law.bitwise.and.remainder (&k \into \Nat)
+          (&m \into \Nat0) (&n \into \Nat0) &e).
 Qed.
 
 (* [Nat0.Law.bitwise.and.folding], moved into [Fast]. *)
@@ -4284,8 +4307,8 @@ Theorem folding
 Proof.
   intros k d n e.
   mutatis mutandis (Fast -> \Nat0), (\Nat.Fast -> \Nat) in &e |- *.
-  ipso (Nat0.Law.bitwise.and.folding (Nat.Fast.convert.into.nat &k) (Nat.Fast.convert.into.nat &d)
-          (Fast.convert.into.nat0 &n) &e).
+  ipso (Nat0.Law.bitwise.and.folding (&k \into \Nat) (&d \into \Nat)
+          (&n \into \Nat0) &e).
 Qed.
 
 End and. (* Nat0.Fast.Law.bitwise.and *)
@@ -4306,7 +4329,7 @@ Theorem commutativity
   : \forall (m : Fast) (n : Fast), m \or n = n \or m.
 Proof.
   intros m n.
-  lemma facto : Fast.convert.into.nat0 (m \or n) = Fast.convert.into.nat0 (n \or m).
+  lemma facto : (m \or n) \into \Nat0 = (n \or m) \into \Nat0.
   {
     leibniz
       -> (conversion.or &m &n),
@@ -4323,7 +4346,7 @@ Theorem associativity
       (m \or n) \or o = m \or (n \or o).
 Proof.
   intros m n o.
-  lemma facto : Fast.convert.into.nat0 ((m \or n) \or o) = Fast.convert.into.nat0 (m \or (n \or o)).
+  lemma facto : ((m \or n) \or o) \into \Nat0 = (m \or (n \or o)) \into \Nat0.
   {
     leibniz
       -> (conversion.or (&m \or &n) &o),
@@ -4341,7 +4364,7 @@ Theorem idempotence
   : \forall (n : Fast), n \or n = n.
 Proof.
   intro n.
-  lemma facto : Fast.convert.into.nat0 (n \or n) = Fast.convert.into.nat0 n.
+  lemma facto : (n \or n) \into \Nat0 = n \into \Nat0.
   {
     leibniz (conversion.or &n &n) in |- *.
     ipso (Nat0.Law.bitwise.or.idempotence _).
@@ -4367,7 +4390,7 @@ Theorem commutativity
   : \forall (m : Fast) (n : Fast), m \xor n = n \xor m.
 Proof.
   intros m n.
-  lemma facto : Fast.convert.into.nat0 (m \xor n) = Fast.convert.into.nat0 (n \xor m).
+  lemma facto : (m \xor n) \into \Nat0 = (n \xor m) \into \Nat0.
   {
     leibniz
       -> (conversion.xor &m &n),
@@ -4384,8 +4407,8 @@ Theorem associativity
       (m \xor n) \xor o = m \xor (n \xor o).
 Proof.
   intros m n o.
-  lemma facto : Fast.convert.into.nat0 ((m \xor n) \xor o)
-    = Fast.convert.into.nat0 (m \xor (n \xor o)).
+  lemma facto : ((m \xor n) \xor o) \into \Nat0
+    = (m \xor (n \xor o)) \into \Nat0.
   {
     leibniz
       -> (conversion.xor (&m \xor &n) &o),
@@ -4406,10 +4429,10 @@ Theorem inverse
   : \forall (n : Fast), (n \xor n = 0) \Conjunction (n \xor n = 0).
 Proof.
   intros n.
-  lemma facto : Fast.convert.into.nat0 (n \xor n) = Fast.convert.into.nat0 0.
+  lemma facto : (n \xor n) \into \Nat0 = 0 \into \Nat0.
   {
     leibniz (conversion.xor &n &n) in |- *.
-    match (Nat0.Law.bitwise.xor.inverse (Fast.convert.into.nat0 &n)) with | zero _ end.
+    match (Nat0.Law.bitwise.xor.inverse (&n \into \Nat0)) with | zero _ end.
     ipso &zero.
   }
   let proof e := conversion.injectivity &facto.
@@ -4757,7 +4780,7 @@ Theorem wellfoundedness : \forall (n : Fast), Accessible (<) n.
 Proof.
   intro n.
   lemma descent
-    : Induction.Step (Induced Nat0.LessThan convert.into.nat0)
+    : Induction.Step (Induced Nat0.LessThan (\into \Nat0))
         (\fun (x : Fast) . Accessible (<) x).
   {
     intros x recurse.
@@ -4768,7 +4791,7 @@ Proof.
     ipso facto.
   }
   let proof facto := Accessible.recursion &descent &n
-    (@WF.accessibility _ _ (WF.induced.preservation Nat0.LessThan convert.into.nat0
+    (@WF.accessibility _ _ (WF.induced.preservation Nat0.LessThan (\into \Nat0)
       {| WF.accessibility := Nat0.order.strict.wellfoundedness |}) &n).
   ipso facto.
 Defined.
@@ -4803,14 +4826,16 @@ Number Notation Nat0.Fast Nat0.Fast.convert.from.numeral.dec Nat0.Fast.convert.i
 Number Notation Nat0.Fast Nat0.Fast.convert.from.numeral Nat0.Fast.convert.into.numeral
   : principia_nat0_fast_scope.
 
-(* A [Nat.Fast] stands wherever a [Nat0.Fast] is expected, read as its
- * [Positive], and the conversion is printed where it happened.
- *)
-#[global]
-Coercion Nat0.Fast.Positive : Nat.Fast >-> Nat0.Fast.
 #[export]
-Add Printing Coercion Nat0.Fast.Positive.
-
+Existing Instance Nat0.Fast.Nat0_Fast_into_nat0.
+#[export]
+Existing Instance Nat0.Fast.Nat0_into_nat0_fast.
+#[export]
+Existing Instance Nat0.Fast.Nat_Fast_into_nat0_fast.
+#[export]
+Existing Instance Nat0.Fast.Nat0_Fast_into_option_nat_fast.
+#[export]
+Existing Instance Nat0.Fast.Nat0_Fast_into_nat0_isomorphism.
 #[export]
 Existing Instance Nat0.Fast.Nat0_Fast_add.
 #[export]
@@ -4862,7 +4887,7 @@ Instance Nat0_Fast_add_cancellative
 
 #[export]
 Instance Nat0_Fast_mul_monoid
-  : Monoid (A := \Nat0.Fast) (\mul) Nat.Fast.Unity := {|
+  : Monoid (A := \Nat0.Fast) (\mul) 1%nat0_fast := {|
     Monoid.semi_group := {|
       Semi.Group.associativity
         := {| Associative.associativity := Nat0.Fast.Law.multiplication.associativity |} |}
@@ -4913,7 +4938,7 @@ Instance Nat0_Fast_max_commutative
 #[export]
 Instance Nat0_Fast_semiring
   : Semi.Ring (\add) Nat0.Fast.Zero (\mul)
-      Nat.Fast.Unity :=
+      1%nat0_fast :=
   {| Semi.Ring.abelian_monoid := Nat0_Fast_add_abelian_monoid
    ; Semi.Ring.monoid         := Nat0_Fast_mul_monoid
    ; Semi.Ring.distributivity
@@ -4925,14 +4950,14 @@ Instance Nat0_Fast_semiring
 #[export]
 Instance Nat0_Fast_conical_semiring
   : Semi.Ring.Conical (\add) Nat0.Fast.Zero (\mul)
-      Nat.Fast.Unity :=
+      1%nat0_fast :=
   {| Semi.Ring.Conical.semi_ring   := Nat0_Fast_semiring
    ; Semi.Ring.Conical.conicality := Nat0.Fast.Law.addition.conicality |}.
 
 #[export]
 Instance Nat0_Fast_integral_semiring
   : Semi.Ring.Integral (\add) Nat0.Fast.Zero (\mul)
-      Nat.Fast.Unity :=
+      1%nat0_fast :=
   {| Semi.Ring.Integral.semi_ring    := Nat0_Fast_semiring
    ; Semi.Ring.Integral.integrality := Nat0.Fast.Law.multiplication.integrality |}.
 

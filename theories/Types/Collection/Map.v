@@ -26,6 +26,7 @@ From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Increment.
+From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
 From Principia Require Import Types.Typeclass.Monad.
@@ -508,39 +509,27 @@ Definition extend
   | Some _ => m
   end.
 
-Module convert. (* Map.convert *)
-
-Module into. (* Map.convert.into *)
-
 (* The pairs of [m]. *)
-(* Map.convert.into.list *)
-(* [\forall {K : \Universe} {R : K -> K -> \Prop},
- *    \Setoid.Decidable R -> \forall {V : \Universe}, Map K V -> \List[K \Product V]]
- *)
-Definition list
-  := \fun {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
-    (m : T K V) .
-  match m with
-  | Map.introduction l _ => l
-  end.
-
-End into. (* Map.convert.into *)
-
-Module from. (* Map.convert.from *)
+#[export]
+Instance Map_into_list
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe},
+      T K V \Into \List[K \Product V] :=
+  \fun (K : \Universe) (R : K -> K -> \Prop) (D : \Setoid.Decidable R) (V : \Universe) .
+    ({| Into.into :=
+        \fun (m : T K V) .
+          match m with
+          | Map.introduction l _ => l
+          end |}).
 
 (* The map of the pairs of [l]; of two pairs with related keys, the later one stands. *)
-(* Map.convert.from.list *)
-(* [\forall {K : \Universe} {R : K -> K -> \Prop},
- *    \Setoid.Decidable R -> \forall {V : \Universe}, \List[K \Product V] -> Map K V]
- *)
-Definition list
-  := \fun {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
-      (l : \List[K \Product V]) .
-  List.fold.left (\fun (m : T K V) (p : K \Product V) . insert p m) \empty l.
-
-End from. (* Map.convert.from *)
-
-End convert. (* Map.convert *)
+#[export]
+Instance List_into_map
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe},
+      \List[K \Product V] \Into T K V :=
+  \fun (K : \Universe) (R : K -> K -> \Prop) (D : \Setoid.Decidable R) (V : \Universe) .
+    ({| Into.into :=
+        \fun (l : \List[K \Product V]) .
+          List.fold.left (\fun (m : T K V) (p : K \Product V) . insert p m) \empty l |}).
 
 (* A key and its value, written as a pair of the map. *)
 #[global]
@@ -550,7 +539,7 @@ Notation "k \mapsto v" := (k \product v)
 (* The map of the pairs written; of two pairs at one key the later stands. *)
 #[global]
 Notation "{ x , .. , y }" :=
-  (Map.convert.from.list (List.Cons x .. (List.Cons y List.Nil) ..))
+  ((List.Cons x .. (List.Cons y List.Nil) ..) \into T _ _)
   : principia_map_scope.
 
 (* The pairs whose key and value pass [p]. *)
@@ -609,7 +598,7 @@ Definition union
                     | Some v1 => f v1 (\pi_2 q)
                     end))
         acc)
-    m1 (convert.into.list m2).
+    m1 (m2 \into \List[K \Product V]).
 
 (* The keys held by both maps, at each the merge by [f] of the value in [m1] with the value
  * in [m2].
@@ -638,7 +627,7 @@ Definition intersection
         | None   => false
         | Some _ => true
         end)
-      (convert.into.list m1)).
+      (m1 \into \List[K \Product V])).
 
 Module keys. (* Map.keys *)
 
@@ -650,7 +639,7 @@ Module keys. (* Map.keys *)
 Definition list
   := \fun {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
     (m : T K V) .
-  \pi_1 \map (convert.into.list m).
+  \pi_1 \map (m \into \List[K \Product V]).
 
 (* The keys of [m], as a set. *)
 (* Map.keys.menge *)
@@ -660,7 +649,7 @@ Definition list
 Definition menge
   := \fun {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
     (m : T K V) .
-  Menge.convert.from.list (list m).
+  (list m) \into Menge K.
 
 End keys. (* Map.keys *)
 
@@ -672,7 +661,7 @@ End keys. (* Map.keys *)
 Definition values
   := \fun {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
     (m : T K V) .
-  \pi_2 \map (convert.into.list m).
+  \pi_2 \map (m \into \List[K \Product V]).
 
 (* [f] applied to the accumulator and each key with its value. *)
 (* Map.fold *)
@@ -686,7 +675,7 @@ Definition fold
       (f : B -> K -> V -> B) (z : B) (m : T K V) .
   List.fold.left
     (\fun (acc : B) (p : K \Product V) . f acc (\pi_1 p) (\pi_2 p))
-    z (convert.into.list m).
+    z (m \into \List[K \Product V]).
 
 (* The number of keys. *)
 (* Map.size *)
@@ -696,7 +685,7 @@ Definition fold
 Definition size
   := \fun {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
     (m : T K V) .
-  \cardinality (convert.into.list m).
+  \cardinality (m \into \List[K \Product V]).
 
 #[export]
 Instance Map_sized
@@ -734,7 +723,7 @@ Definition included
       | None   => false
       | Some w => (\pi_2 p) == w
       end)
-    (convert.into.list m1).
+    (m1 \into \List[K \Product V]).
 
 End test. (* Map.test *)
 
@@ -785,7 +774,7 @@ Instance Map_iterable
       Iterable (T K V) (K \Product V) :=
   \fun (K : \Universe) (R : K -> K -> \Prop) (D : \Setoid.Decidable R) (V : \Universe) .
     ({| Iterable.State := \List[K \Product V]
-      ; Iterable.seed := \fun (m : T K V) . convert.into.list m
+      ; Iterable.seed := \fun (m : T K V) . m \into \List[K \Product V]
       ; Iterable.iterator :=
           {| Iterator.next := \fun (l : \List[K \Product V]) . List.pop l
            ; Iterator.wf := List.wf |} |}).
@@ -906,7 +895,7 @@ Module conversion1. (* Map.Law.conversion *)
 Theorem distinctness
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
     (m : T K V),
-      @List.test.distinct _ _ (@keyed K R D V) (convert.into.list m) = true.
+      @List.test.distinct _ _ (@keyed K R D V) (m \into \List[K \Product V]) = true.
 Proof.
   intros K R D V m.
   match &m with | introduction l d end.
@@ -917,7 +906,7 @@ Qed.
 Theorem search
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
-      find k m = Map.list.find k (convert.into.list m).
+      find k m = Map.list.find k (m \into \List[K \Product V]).
 Proof.
   intros K R D V k m.
   match &m with | introduction l d end.
@@ -931,7 +920,7 @@ Theorem retrieval
       (k : K) (v : V) (m : T K V),
       find k m = Some v
       \Biconditional (\forsome (k' : K), R k k'
-        \Conjunction ((k' \product v) \in convert.into.list m)).
+        \Conjunction ((k' \product v) \in (m \into \List[K \Product V]))).
 Proof.
   intros K R D V k v m.
   leibniz (search &k &m) in |- *.
@@ -942,16 +931,16 @@ Proof.
     match &w with | introduction k' parts end.
     match &parts with | r c end.
     let proof f
-      : Map.list.find &k' (convert.into.list &m) = Some &v
+      : Map.list.find &k' (&m \into \List[&K \Product &V]) = Some &v
       := Law1.list.search.membership (&k' \product &v) _ (distinctness &m) &c.
-    ipso (trans (Law1.list.search.respect &k &k' (convert.into.list &m) &r), &f).
+    ipso (trans (Law1.list.search.respect &k &k' (&m \into \List[&K \Product &V]) &r), &f).
 Qed.
 
 (* Map.Law.conversion.size *)
 Theorem size
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
     (m : T K V),
-      \cardinality (convert.into.list m) = \cardinality m.
+      \cardinality (m \into \List[K \Product V]) = \cardinality m.
 Proof.
   intros K R D V m.
   quod idem est.
@@ -1035,7 +1024,8 @@ Module insertion. (* Map.Law.insertion *)
 Theorem conversion
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (p : K \Product V) (m : T K V),
-      convert.into.list (insert p m) = p :: Map.list.remove (\pi_1 p) (convert.into.list m).
+      (insert p m) \into \List[K \Product V]
+      = p :: Map.list.remove (\pi_1 p) (m \into \List[K \Product V]).
 Proof.
   intros K R D V p m.
   match &m with | introduction l d end.
@@ -1167,12 +1157,12 @@ Proof.
     <- (conversion1.size &m)
     in |- *.
   leibniz (conversion (&k \product &v) &m) in |- *.
-  match (Map.list.find &k (convert.into.list &m)) with | | w end |- f.
-  - let proof u := untouched &k (convert.into.list &m) &f.
+  match (Map.list.find &k (&m \into \List[&K \Product &V])) with | | w end |- f.
+  - let proof u := untouched &k (&m \into \List[&K \Product &V]) &f.
     ipso
       (trans
         (congru (\fun (l : \List[&K \Product &V]) . \cardinality ((&k \product &v) :: l)), &u),
-        (List.Law.length.case.recurrence (&k \product &v) (convert.into.list &m))).
+        (List.Law.length.case.recurrence (&k \product &v) (&m \into \List[&K \Product &V]))).
   - ex &t quodlibet.
 Qed.
 
@@ -1191,11 +1181,11 @@ Proof.
     <- (conversion1.size &m)
     in |- *.
   leibniz (conversion (&k \product &v) &m) in |- *.
-  match (Map.list.find &k (convert.into.list &m)) with | | w end |- f.
+  match (Map.list.find &k (&m \into \List[&K \Product &V])) with | | w end |- f.
   - ex &t quodlibet.
   - ipso
       (trans
-        (List.Law.length.case.recurrence (&k \product &v) (Map.list.remove &k (convert.into.list &m))),
+        (List.Law.length.case.recurrence (&k \product &v) (Map.list.remove &k (&m \into \List[&K \Product &V]))),
         (dropped &k &w _ (conversion1.distinctness &m) &f)).
 Qed.
 
@@ -1392,7 +1382,7 @@ Module removal. (* Map.Law.removal *)
 Theorem conversion
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
-      convert.into.list (remove k m) = Map.list.remove k (convert.into.list m).
+      (remove k m) \into \List[K \Product V] = Map.list.remove k (m \into \List[K \Product V]).
 Proof.
   intros K R D V k m.
   match &m with | introduction l d end.
@@ -1419,12 +1409,12 @@ Theorem independence
 Proof.
   intros K R D V j k m jk.
   euclid find &j (remove &k &m)
-    = Map.list.find &j (convert.into.list (remove &k &m))
+    = Map.list.find &j ((remove &k &m) \into \List[&K \Product &V])
       per conversion1.search &j (remove &k &m)
-    = Map.list.find &j (Map.list.remove &k (convert.into.list &m))
+    = Map.list.find &j (Map.list.remove &k (&m \into \List[&K \Product &V]))
       per conversion &k &m
-    = Map.list.find &j (convert.into.list &m)
-      per Law1.list.removal.independence &j &k (convert.into.list &m) &jk
+    = Map.list.find &j (&m \into \List[&K \Product &V])
+      per Law1.list.removal.independence &j &k (&m \into \List[&K \Product &V]) &jk
     = find &j &m
       per conversion1.search &j &m.
 Qed.
@@ -1474,7 +1464,7 @@ Proof.
     <- (conversion1.size &m)
     in |- *.
   leibniz (conversion &k &m) in |- *.
-  match (Map.list.find &k (convert.into.list &m)) with | | w end |- f.
+  match (Map.list.find &k (&m \into \List[&K \Product &V])) with | | w end |- f.
   - ex &t quodlibet.
   - ipso (dropped &k &w _ (conversion1.distinctness &m) &f).
 Qed.
@@ -1493,8 +1483,8 @@ Proof.
     <- (conversion1.size &m)
     in |- *.
   leibniz (conversion &k &m) in |- *.
-  match (Map.list.find &k (convert.into.list &m)) with | | w end |- f.
-  - leibniz (untouched &k (convert.into.list &m) &f) in |- *.
+  match (Map.list.find &k (&m \into \List[&K \Product &V])) with | | w end |- f.
+  - leibniz (untouched &k (&m \into \List[&K \Product &V]) &f) in |- *.
     quod idem est.
   - ex &t quodlibet.
 Qed.
@@ -1619,7 +1609,7 @@ Theorem retrieval
 Proof.
   intros K R D V f k m1 m2.
   leibniz (conversion1.search &k &m2) in |- *.
-  match (Map.list.find &k (convert.into.list &m2)) with | | w end |- found.
+  match (Map.list.find &k (&m2 \into \List[&K \Product &V])) with | | w end |- found.
   - let proof facto
       : find &k (union &f &m1 &m2) = find &k &m1
       := untraversed
@@ -1628,7 +1618,7 @@ Proof.
             | None    => \pi_2 x
             | Some v1 => &f v1 (\pi_2 x)
             end)
-          &k &m1 (convert.into.list &m2)
+          &k &m1 (&m2 \into \List[&K \Product &V])
           (unrelated &k _ (conversion1.distinctness &m2) &found).
     leibniz &facto in |- *.
     match (find &k &m1) with | | a end; quod idem est.
@@ -1646,7 +1636,7 @@ Proof.
             | None    => \pi_2 x
             | Some v1 => &f v1 (\pi_2 x)
             end)
-          &k &k' &w &m1 (convert.into.list &m2) (conversion1.distinctness &m2) &c &r.
+          &k &k' &w &m1 (&m2 \into \List[&K \Product &V]) (conversion1.distinctness &m2) &c &r.
     leibniz &facto in |- *.
     leibniz (search.respect &k &k' &m1 &r) in |- *.
     match (find &k' &m1) with | | a end; quod idem est.
@@ -1782,7 +1772,7 @@ Theorem retrieval
 Proof.
   intros K R D V f k m1 m2.
   leibniz (conversion1.search &k &m1) in |- *.
-  match (Map.list.find &k (convert.into.list &m1)) with | | a end |- found.
+  match (Map.list.find &k (&m1 \into \List[&K \Product &V])) with | | a end |- found.
   - lemma h
       : \forall (q : &K \Product &V),
           (q
@@ -1792,7 +1782,7 @@ Proof.
                     | None   => false
                     | Some _ => true
                     end)
-                  (convert.into.list &m1))%list
+                  (&m1 \into \List[&K \Product &V]))%list
           -> \neg (&R &k (\pi_1 q)).
     {
       intros q c.
@@ -1823,7 +1813,7 @@ Proof.
                       | None   => false
                       | Some _ => true
                       end)
-                    (convert.into.list &m1))%list
+                    (&m1 \into \List[&K \Product &V]))%list
             -> \neg (&R &k (\pi_1 q)).
       {
         intros q cq rq.
@@ -1863,7 +1853,7 @@ Proof.
       }
       let proof c'
         := modus aequans
-            (List.Law.filtering.specification _ (&k' \product &a) (convert.into.list &m1)),
+            (List.Law.filtering.specification _ (&k' \product &a) (&m1 \into \List[&K \Product &V])),
             (&c \conj &t).
       let proof d
         := @List.Law.distinct.filtering.distinctness _ _ (@keyed &K &R &D &V)
@@ -1872,7 +1862,7 @@ Proof.
               | None   => false
               | Some _ => true
               end)
-            (convert.into.list &m1) (conversion1.distinctness &m1).
+            (&m1 \into \List[&K \Product &V]) (conversion1.distinctness &m1).
       let proof facto
         : find &k (intersection &f &m1 &m2)
           = Some (match find &k' &m2 with
@@ -2018,8 +2008,8 @@ Module filtering. (* Map.Law.filtering *)
 Theorem conversion
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (p : K -> V -> \Bool) (m : T K V),
-      convert.into.list (filter p m)
-      = List.filter (\fun (x : K \Product V) . p (\pi_1 x) (\pi_2 x)) (convert.into.list m).
+      (filter p m) \into \List[K \Product V]
+      = List.filter (\fun (x : K \Product V) . p (\pi_1 x) (\pi_2 x)) (m \into \List[K \Product V]).
 Proof.
   intros K R D V p m.
   match &m with | introduction l d end.
@@ -2065,7 +2055,7 @@ Proof.
       := modus aequans
           (List.Law.filtering.specification
             (\fun (x : &K \Product &V) . &p (\pi_1 x) (\pi_2 x)) (&k' \product &v)
-            (convert.into.list &m)),
+            (&m \into \List[&K \Product &V])),
           (&c \conj &t).
     leibniz (symm (conversion &p &m)) in &c'.
     let proof facto
@@ -2108,8 +2098,8 @@ Theorem conversion
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
     {W : \Universe}
       (f : V -> W) (m : T K V),
-      convert.into.list (map f m)
-      = (\fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) \map (convert.into.list m).
+      (map f m) \into \List[K \Product W]
+      = (\fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) \map (m \into \List[K \Product V]).
 Proof.
   intros K R D V W f m.
   match &m with | introduction l d end.
@@ -2168,8 +2158,8 @@ Proof.
   unfold values in |- *.
   leibniz (conversion &f &m) in |- *.
   let proof l := List.Law.mapping.composition
-    (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) \pi_2 (convert.into.list &m).
-  let proof r := List.Law.mapping.composition \pi_2 &f (convert.into.list &m).
+    (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) \pi_2 (&m \into \List[&K \Product &V]).
+  let proof r := List.Law.mapping.composition \pi_2 &f (&m \into \List[&K \Product &V]).
   ipso (trans &l, (symm &r)).
 Qed.
 
@@ -2187,7 +2177,7 @@ Proof.
     in |- *.
   leibniz (conversion &f &m) in |- *.
   ipso (List.Law.mapping.preservation.length
-          (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) (convert.into.list &m)).
+          (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) (&m \into \List[&K \Product &V])).
 Qed.
 
 End mapping. (* Map.Law.mapping *)
@@ -2219,7 +2209,7 @@ Proof.
     match &x with | introduction k' parts end.
     match &parts with | r c end.
     modus aequans
-      (List.Law.mapping.membership.specification \pi_1 &k' (convert.into.list &m)), &c |- y.
+      (List.Law.mapping.membership.specification \pi_1 &k' (&m \into \List[&K \Product &V])), &c |- y.
     match &y with | introduction q parts' end.
     match &parts' with | inside e end.
     let proof f := Law1.list.search.membership &q _ (conversion1.distinctness &m) &inside.
@@ -2240,7 +2230,7 @@ Theorem length
       \cardinality (keys.list m) = \cardinality m.
 Proof.
   intros K R D V m.
-  ipso (List.Law.mapping.preservation.length \pi_1 (convert.into.list &m)).
+  ipso (List.Law.mapping.preservation.length \pi_1 (&m \into \List[&K \Product &V])).
 Qed.
 
 End list. (* Map.Law.keys.list *)
@@ -2368,7 +2358,7 @@ Theorem length
       \cardinality (values m) = \cardinality m.
 Proof.
   intros K R D V m.
-  ipso (List.Law.mapping.preservation.length \pi_2 (convert.into.list &m)).
+  ipso (List.Law.mapping.preservation.length \pi_2 (&m \into \List[&K \Product &V])).
 Qed.
 
 End values. (* Map.Law.values *)
@@ -2382,7 +2372,7 @@ Module case. (* Map.Law.conversion.list.case *)
 (* Map.Law.conversion.list.case.base *)
 Theorem base
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} (V : \Universe),
-      @convert.from.list K R D V []%list = \empty.
+      ([]%list \into T K V) = \empty.
 Proof.
   intros K R D V.
   quod idem est.
@@ -2394,28 +2384,33 @@ End case. (* Map.Law.conversion.list.case *)
 Theorem appending
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (l : \List[K \Product V]) (p : K \Product V),
-      convert.from.list (List.append p l) = insert p (convert.from.list l).
+      (List.append p l) \into T K V = insert p (l \into T K V).
 Proof.
   intros K R D V l p.
-  unfold convert.from.list in |- *.
-  leibniz
-    -> (List.Law.appending.specification &p &l),
-    -> (List.Law.folding.left.composition.over.concatenation
-      (\fun (m : T &K &V) (q : &K \Product &V) . insert q m)
-      (\empty) &l (&p :: [])%list)
-    in |- *.
-  quod idem est.
+  euclid (List.append &p &l) \into T &K &V
+    = List.fold.left (\fun (m : T &K &V) (q : &K \Product &V) . insert q m) \empty
+        (List.append &p &l)
+      per definitionem
+    = List.fold.left (\fun (m : T &K &V) (q : &K \Product &V) . insert q m)
+        (List.fold.left (\fun (m : T &K &V) (q : &K \Product &V) . insert q m) \empty &l)
+        (&p :: [])%list
+      per (List.Law.appending.specification &p &l),
+        (List.Law.folding.left.composition.over.concatenation
+          (\fun (m : T &K &V) (q : &K \Product &V) . insert q m)
+          (\empty) &l (&p :: [])%list)
+    = insert &p (&l \into T &K &V)
+      per definitionem.
 Qed.
 
 (* Map.Law.conversion.list.retrieval *)
 Theorem retrieval
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (l : \List[K \Product V]) (k : K) (v : V),
-      find k (convert.from.list (List.append (k \product v) l)) = Some v.
+      find k ((List.append (k \product v) l) \into T K V) = Some v.
 Proof.
   intros K R D V l k v.
   leibniz (appending &l (&k \product &v)) in |- *.
-  ipso (insertion.retrieval &k &v (convert.from.list &l)).
+  ipso (insertion.retrieval &k &v (&l \into T &K &V)).
 Qed.
 
 (* Map.Law.conversion.list.independence *)
@@ -2423,12 +2418,12 @@ Theorem independence
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (l : \List[K \Product V]) (p : K \Product V) (j : K),
       \neg (R j (\pi_1 p)) ->
-      find j (convert.from.list (List.append p l)) = find j (convert.from.list l).
+      find j ((List.append p l) \into T K V) = find j (l \into T K V).
 Proof.
   intros K R D V l p j ne.
   leibniz (appending &l &p) in |- *.
   match &p with | introduction k v end.
-  ipso (insertion.independence &j &k &v (convert.from.list &l) &ne).
+  ipso (insertion.independence &j &k &v (&l \into T &K &V) &ne).
 Qed.
 
 End list. (* Map.Law.conversion.list *)
@@ -2561,7 +2556,7 @@ Proof.
           | None   => false
           | Some w => (\pi_2 p) == w
           end)
-        (convert.into.list &m1).
+        (&m1 \into \List[&K \Product &V]).
   divide et impera.
   - intros t k v f.
     modus aequans &all, &t |- a.
@@ -2576,7 +2571,7 @@ Proof.
   - intro h.
     lemma each
       : \forall (p : &K \Product &V),
-          (p \in convert.into.list &m1)
+          (p \in (&m1 \into \List[&K \Product &V]))
           -> (match find (\pi_1 p) &m2 with
               | None   => false
               | Some w => (\pi_2 p) == w
@@ -2639,10 +2634,10 @@ Module iteration. (* Map.Law.iteration *)
 Theorem specification
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
     (m : T K V),
-      List.convert.from.iterator (Iterable.seed m) = convert.into.list m.
+      List.collect (Iterable.seed m) = m \into \List[K \Product V].
 Proof.
   intros K R D V m.
-  ipso (List.Law.conversion.iterator.identity (convert.into.list &m)).
+  ipso (List.Law.collection.identity (&m \into \List[&K \Product &V])).
 Qed.
 
 End iteration. (* Map.Law.iteration *)
@@ -2666,6 +2661,12 @@ Existing Instance Map.Map_sized.
 
 #[export]
 Existing Instance Map.Map_emptiable.
+
+#[export]
+Existing Instance Map.Map_into_list.
+
+#[export]
+Existing Instance Map.List_into_map.
 
 (* A map contains its keys. *)
 #[export]
