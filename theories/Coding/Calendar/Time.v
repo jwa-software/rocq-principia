@@ -106,55 +106,51 @@ Inductive T : \Universe :=
 #[export]
 Abbreviation Time := T.
 
-Module convert. (* Time.convert *)
-
-Module into. (* Time.convert.into *)
+Module represent. (* Time.represent *)
 
 (* The nanoseconds from midnight to the time, midnight itself being 0. *)
-(* Time.convert.into.nanoseconds *)
+(* Time.represent.nanoseconds *)
 (* [Time -> \Nat0.Fast] *)
 Definition nanoseconds := \fun (x : Time) .
   match x with
   | Time.introduction n _ => n
   end.
 
-End into. (* Time.convert.into *)
+End represent. (* Time.represent *)
 
-Module from. (* Time.convert.from *)
+Module interpret. (* Time.interpret *)
 
 (* The time [n] nanoseconds after midnight, [None] when [n] is a day or
  * more.
  *)
-(* Time.convert.from.nanoseconds *)
+(* Time.interpret.nanoseconds *)
 (* [\Nat0.Fast -> Option Time] *)
 Definition nanoseconds := \fun (n : \Nat0.Fast) .
   Assert.guard (test.valid n) (Time.introduction n).
 
-End from. (* Time.convert.from *)
-
-End convert. (* Time.convert *)
+End interpret. (* Time.interpret *)
 
 (* Time.hour *)
 (* [Time -> \Nat0.Fast] *)
-Definition hour := \fun (x : Time) . (convert.into.nanoseconds x \div hour's.nanoseconds).
+Definition hour := \fun (x : Time) . (represent.nanoseconds x \div hour's.nanoseconds).
 
 (* The minute of the hour. *)
 (* Time.minute *)
 (* [Time -> \Nat0.Fast] *)
 Definition minute := \fun (x : Time) .
-  ((convert.into.nanoseconds x \modulo hour's.nanoseconds) \div minute's.nanoseconds).
+  ((represent.nanoseconds x \modulo hour's.nanoseconds) \div minute's.nanoseconds).
 
 (* The second of the minute. *)
 (* Time.second *)
 (* [Time -> \Nat0.Fast] *)
 Definition second := \fun (x : Time) .
-  ((convert.into.nanoseconds x \modulo minute's.nanoseconds) \div second's.nanoseconds).
+  ((represent.nanoseconds x \modulo minute's.nanoseconds) \div second's.nanoseconds).
 
 (* The nanosecond of the second. *)
 (* Time.nanosecond *)
 (* [Time -> \Nat0.Fast] *)
 Definition nanosecond := \fun (x : Time) .
-  (convert.into.nanoseconds x \modulo second's.nanoseconds).
+  (represent.nanoseconds x \modulo second's.nanoseconds).
 
 (* The time [h] hours, [m] minutes, [s] seconds and [ns] nanoseconds after
  * midnight, [None] when a part is not less than what its unit holds.
@@ -172,7 +168,7 @@ Definition make := \fun (h : \Nat0.Fast) (m : \Nat0.Fast) (s : \Nat0.Fast) (ns :
       \and (s \precedes (minute's.seconds \into \Nat0.Fast))
       \and (ns \precedes (second's.nanoseconds \into \Nat0.Fast)))
   with
-  | true  => convert.from.nanoseconds n
+  | true  => interpret.nanoseconds n
   | false => None
   end.
 
@@ -183,7 +179,7 @@ Definition midnight : Time := Time.introduction 0%nat0_fast \verum.
 (* Time.equal_to *)
 (* [Time -> Time -> \Bool] *)
 Definition equal_to := \fun (x1 : Time) (x2 : Time) .
-  ((convert.into.nanoseconds x1) == (convert.into.nanoseconds x2)).
+  ((represent.nanoseconds x1) == (represent.nanoseconds x2)).
 
 Module hash. (* Time.hash *)
 
@@ -194,7 +190,7 @@ Module hash. (* Time.hash *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Time -> S -> S] *)
 Definition absorb :=
   \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Time) (s : S) .
-  Nat0.Fast.hash.absorb (convert.into.nanoseconds x) s.
+  Nat0.Fast.hash.absorb (represent.nanoseconds x) s.
 
 End hash. (* Time.hash *)
 
@@ -202,14 +198,14 @@ End hash. (* Time.hash *)
 (* Time.precedes *)
 (* [Time -> Time -> \Bool] *)
 Definition precedes := \fun (x1 : Time) (x2 : Time) .
-  ((convert.into.nanoseconds x1) \precedes (convert.into.nanoseconds x2)).
+  ((represent.nanoseconds x1) \precedes (represent.nanoseconds x2)).
 
 
 (* [x1] comes before [x2] in the day. *)
 (* Time.Precedes *)
 (* [Time -> Time -> \Prop] *)
 Definition Precedes := \fun (x1 : Time) (x2 : Time) .
-  convert.into.nanoseconds x1 < convert.into.nanoseconds x2.
+  represent.nanoseconds x1 < represent.nanoseconds x2.
 
 #[global]
 Notation "x1 < x2" := (Precedes x1 x2) (only parsing)
@@ -238,12 +234,12 @@ Module Law. (* Time.Law *)
 (* Time.Law.extensionality *)
 Theorem extensionality
   : \forall (x1 : Time) (x2 : Time),
-      convert.into.nanoseconds x1 = convert.into.nanoseconds x2 -> x1 = x2.
+      represent.nanoseconds x1 = represent.nanoseconds x2 -> x1 = x2.
 Proof.
   intros x1 x2.
   match &x1 with | introduction n1 a1 end.
   match &x2 with | introduction n2 a2 end.
-  unfold convert.into.nanoseconds in |- *.
+  unfold represent.nanoseconds in |- *.
   intro e.
   extro &a2.
   match &e with | end.
@@ -334,7 +330,7 @@ Proof.
       in &fits.
     leibniz
       (Nat0.Law.multiplication.commutativity
-        ((&k \into \Nat) \into \Nat0) ((&d \into \Nat) \into \Nat0))
+        (&k \into \Nat \into \Nat0) (&d \into \Nat \into \Nat0))
       in &fits.
     let proof loop := Closure.Reflexive.Law.left.absorption &fits &h.
     ex (Nat0.Law.order.strict.irreflexivity _ &loop) quodlibet.
@@ -361,22 +357,22 @@ Proof.
   leibniz (symm (Nat0.Law.conversion.from.nat.computation (&d \into \Nat))) in |- *.
   leibniz
     (Nat0.Law.multiplication.commutativity
-      (&q \into \Nat0) ((&d \into \Nat) \into \Nat0))
+      (&q \into \Nat0) (&d \into \Nat \into \Nat0))
     in |- *.
   ipso (Nat0.Law.order.positional.boundedness _ _ _ _ &hq &hr).
 Qed.
 
-Module conversion. (* Time.Law.conversion *)
+Module representation. (* Time.Law.representation *)
 
-Module nanoseconds. (* Time.Law.conversion.nanoseconds *)
+Module nanoseconds. (* Time.Law.representation.nanoseconds *)
 
-(* Time.Law.conversion.nanoseconds.boundedness *)
+(* Time.Law.representation.nanoseconds.boundedness *)
 Theorem boundedness
-  : \forall (x : Time), convert.into.nanoseconds x < (day's.nanoseconds \into \Nat0.Fast).
+  : \forall (x : Time), represent.nanoseconds x < (day's.nanoseconds \into \Nat0.Fast).
 Proof.
   intro x.
   match &x with | introduction n a end.
-  unfold convert.into.nanoseconds in |- *.
+  unfold represent.nanoseconds in |- *.
   unfold test.valid in &a.
   let proof facto
     := modus aequans (Ordered.reflection &n (day's.nanoseconds \into \Nat0.Fast)),
@@ -384,43 +380,16 @@ Proof.
   ipso facto.
 Qed.
 
-(* Time.Law.conversion.nanoseconds.retraction *)
-Theorem retraction
-  : \forall (x : Time), convert.from.nanoseconds (convert.into.nanoseconds x) = Some x.
-Proof.
-  intro x.
-  match &x with | introduction n a end.
-  unfold convert.into.nanoseconds, convert.from.nanoseconds in |- *.
-  ipso (Assert.Law.guarding.evaluation (test.valid &n) (Time.introduction &n) &a).
-Qed.
-
-(* Time.Law.conversion.nanoseconds.specification *)
-Theorem specification
-  : \forall (n : \Nat0.Fast) (x : Time),
-      convert.from.nanoseconds n = Some x \Biconditional convert.into.nanoseconds x = n.
-Proof.
-  intros n x.
-  divide et impera.
-  - intro h.
-    unfold convert.from.nanoseconds in &h.
-    match (Assert.Law.guarding.inversion _ _ _ &h) with | a e end.
-    leibniz (symm &e) in |- *.
-    quod idem est.
-  - intro e.
-    leibniz (symm &e) in |- *.
-    ipso (retraction &x).
-Qed.
-
-(* Time.Law.conversion.nanoseconds.decomposition *)
+(* Time.Law.representation.nanoseconds.decomposition *)
 Theorem decomposition
   : \forall (x : Time),
-      convert.into.nanoseconds x
+      represent.nanoseconds x
       = (hour x \mul (hour's.nanoseconds \into \Nat0.Fast))
         \add (minute x \mul (minute's.nanoseconds \into \Nat0.Fast))
         \add (second x \mul (second's.nanoseconds \into \Nat0.Fast)) \add nanosecond x.
 Proof.
   intro x.
-  let n := convert.into.nanoseconds &x in |- *.
+  let n := represent.nanoseconds &x in |- *.
   lemma hours : (hour x \mul (hour's.nanoseconds \into \Nat0.Fast))
     \add (n \modulo hour's.nanoseconds)
     = n.
@@ -485,9 +454,44 @@ Proof.
         per &hours.
 Qed.
 
-End nanoseconds. (* Time.Law.conversion.nanoseconds *)
+End nanoseconds. (* Time.Law.representation.nanoseconds *)
 
-End conversion. (* Time.Law.conversion *)
+End representation. (* Time.Law.representation *)
+
+Module interpretation. (* Time.Law.interpretation *)
+
+Module nanoseconds. (* Time.Law.interpretation.nanoseconds *)
+
+(* Time.Law.interpretation.nanoseconds.retraction *)
+Theorem retraction
+  : \forall (x : Time), interpret.nanoseconds (represent.nanoseconds x) = Some x.
+Proof.
+  intro x.
+  match &x with | introduction n a end.
+  unfold represent.nanoseconds, interpret.nanoseconds in |- *.
+  ipso (Assert.Law.guarding.evaluation (test.valid &n) (Time.introduction &n) &a).
+Qed.
+
+(* Time.Law.interpretation.nanoseconds.specification *)
+Theorem specification
+  : \forall (n : \Nat0.Fast) (x : Time),
+      interpret.nanoseconds n = Some x \Biconditional represent.nanoseconds x = n.
+Proof.
+  intros n x.
+  divide et impera.
+  - intro h.
+    unfold interpret.nanoseconds in &h.
+    match (Assert.Law.guarding.inversion _ _ _ &h) with | a e end.
+    leibniz (symm &e) in |- *.
+    quod idem est.
+  - intro e.
+    leibniz (symm &e) in |- *.
+    ipso (retraction &x).
+Qed.
+
+End nanoseconds. (* Time.Law.interpretation.nanoseconds *)
+
+End interpretation. (* Time.Law.interpretation *)
 
 Module hour. (* Time.Law.hour *)
 
@@ -496,8 +500,8 @@ Theorem boundedness : \forall (x : Time), hour x < (day's.hours \into \Nat0.Fast
 Proof.
   intro x.
   let proof facto := division_quotient_boundedness
-    (convert.into.nanoseconds &x) hour's.nanoseconds day's.hours
-    (conversion.nanoseconds.boundedness &x).
+    (represent.nanoseconds &x) hour's.nanoseconds day's.hours
+    (representation.nanoseconds.boundedness &x).
   ipso facto.
 Qed.
 
@@ -510,9 +514,9 @@ Theorem boundedness : \forall (x : Time), minute x < (hour's.minutes \into \Nat0
 Proof.
   intro x.
   let proof facto := division_quotient_boundedness
-    (convert.into.nanoseconds &x \modulo hour's.nanoseconds)
+    (represent.nanoseconds &x \modulo hour's.nanoseconds)
     minute's.nanoseconds hour's.minutes
-    (division_remainder_boundedness (convert.into.nanoseconds &x) hour's.nanoseconds).
+    (division_remainder_boundedness (represent.nanoseconds &x) hour's.nanoseconds).
   ipso facto.
 Qed.
 
@@ -525,9 +529,9 @@ Theorem boundedness : \forall (x : Time), second x < (minute's.seconds \into \Na
 Proof.
   intro x.
   let proof facto := division_quotient_boundedness
-    (convert.into.nanoseconds &x \modulo minute's.nanoseconds)
+    (represent.nanoseconds &x \modulo minute's.nanoseconds)
     second's.nanoseconds minute's.seconds
-    (division_remainder_boundedness (convert.into.nanoseconds &x) minute's.nanoseconds).
+    (division_remainder_boundedness (represent.nanoseconds &x) minute's.nanoseconds).
   ipso facto.
 Qed.
 
@@ -540,7 +544,7 @@ Theorem boundedness
   : \forall (x : Time), nanosecond x < (second's.nanoseconds \into \Nat0.Fast).
 Proof.
   intro x.
-  ipso (division_remainder_boundedness (convert.into.nanoseconds &x) second's.nanoseconds).
+  ipso (division_remainder_boundedness (represent.nanoseconds &x) second's.nanoseconds).
 Qed.
 
 End nanosecond. (* Time.Law.nanosecond *)
@@ -574,8 +578,8 @@ Proof.
   }
   unfold make in |- *.
   leibniz &tests in |- *.
-  leibniz (symm (conversion.nanoseconds.decomposition &x)) in |- *.
-  ipso (conversion.nanoseconds.retraction &x).
+  leibniz (symm (representation.nanoseconds.decomposition &x)) in |- *.
+  ipso (interpretation.nanoseconds.retraction &x).
 Qed.
 
 (* Time.Law.making.specification *)
@@ -606,7 +610,7 @@ Proof.
         := modus aequans (Ordered.reflection &s (minute's.seconds \into \Nat0.Fast)), &ts.
       let proof bn
         := modus aequans (Ordered.reflection &ns (second's.nanoseconds \into \Nat0.Fast)), &tn.
-      let proof c := modus aequans (conversion.nanoseconds.specification _ &x), &e.
+      let proof c := modus aequans (interpretation.nanoseconds.specification _ &x), &e.
       leibniz
         -> (Nat0.Fast.Law.addition.associativity
           ((h \mul (hour's.nanoseconds \into \Nat0.Fast))
@@ -637,21 +641,21 @@ Proof.
       match (division_uniqueness _ hour's.nanoseconds _ _ (symm &c) &middle) with | qh rh end.
       match (division_uniqueness _ minute's.nanoseconds _ _ (symm &rh) &low) with | qm rm end.
       lemma inner
-        : (convert.into.nanoseconds x \modulo hour's.nanoseconds) \modulo minute's.nanoseconds
-          = convert.into.nanoseconds x \modulo minute's.nanoseconds.
+        : (represent.nanoseconds x \modulo hour's.nanoseconds) \modulo minute's.nanoseconds
+          = represent.nanoseconds x \modulo minute's.nanoseconds.
       {
         let proof facto := division_nesting
-          (convert.into.nanoseconds &x) minute's.nanoseconds hour's.minutes.
+          (represent.nanoseconds &x) minute's.nanoseconds hour's.minutes.
         ipso facto.
       }
       leibniz &inner in &rm.
       match (division_uniqueness _ second's.nanoseconds _ _ (symm &rm) &bn) with | qs rs end.
       lemma innermost
-        : (convert.into.nanoseconds x \modulo minute's.nanoseconds) \modulo second's.nanoseconds
-          = convert.into.nanoseconds x \modulo second's.nanoseconds.
+        : (represent.nanoseconds x \modulo minute's.nanoseconds) \modulo second's.nanoseconds
+          = represent.nanoseconds x \modulo second's.nanoseconds.
       {
         let proof facto := division_nesting
-          (convert.into.nanoseconds &x) second's.nanoseconds minute's.seconds.
+          (represent.nanoseconds &x) second's.nanoseconds minute's.seconds.
         ipso facto.
       }
       leibniz &innermost in &rs.
@@ -680,12 +684,12 @@ Proof.
   intros x1 x2.
   unfold equal_to in |- *.
   let proof r :=
-    Setoid.Decidable.reflection (convert.into.nanoseconds &x1) (convert.into.nanoseconds &x2).
+    Setoid.Decidable.reflection (represent.nanoseconds &x1) (represent.nanoseconds &x2).
   divide et impera.
   - intro c.
     ipso (extensionality &x1 &x2 (modus aequans &r, &c)).
   - intro e.
-    ipso (modus aequans &r, (congru convert.into.nanoseconds, &e)).
+    ipso (modus aequans &r, (congru represent.nanoseconds, &e)).
 Qed.
 
 End equality. (* Time.Law.equality *)
@@ -710,7 +714,7 @@ Theorem irreflexivity : \forall (x : Time), \neg (Precedes x x).
 Proof.
   intro x.
   unfold Precedes in |- *.
-  ipso (Nat0.Fast.Law.order.strict.irreflexivity (convert.into.nanoseconds &x)).
+  ipso (Nat0.Fast.Law.order.strict.irreflexivity (represent.nanoseconds &x)).
 Qed.
 
 (* Time.Law.order.strict.trichotomy *)
@@ -720,8 +724,8 @@ Theorem trichotomy
 Proof.
   intros x1 x2.
   let proof t :=
-    Nat0.Fast.Law.order.strict.trichotomy (convert.into.nanoseconds &x1)
-      (convert.into.nanoseconds &x2).
+    Nat0.Fast.Law.order.strict.trichotomy (represent.nanoseconds &x1)
+      (represent.nanoseconds &x2).
   match &t : Disjunction with | introduction_left less | introduction_right rest end.
   - disj &less, _.
   - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
@@ -735,7 +739,7 @@ Theorem reflection : \forall (x1 : Time) (x2 : Time),
 Proof.
   intros x1 x2.
   unfold precedes, Precedes in |- *.
-  ipso (Ordered.reflection (convert.into.nanoseconds &x1) (convert.into.nanoseconds &x2)).
+  ipso (Ordered.reflection (represent.nanoseconds &x1) (represent.nanoseconds &x2)).
 Qed.
 
 End strict. (* Time.Law.order.strict *)
@@ -777,20 +781,16 @@ Inductive T : \Universe :=
 #[export]
 Abbreviation Unix := T.
 
-Module convert. (* Time.Unix.convert *)
+Module represent. (* Time.Unix.represent *)
 
-Module into. (* Time.Unix.convert.into *)
-
-(* Time.Unix.convert.into.nanoseconds *)
+(* Time.Unix.represent.nanoseconds *)
 (* [Unix -> Bin.Signed] *)
 Definition nanoseconds := \fun (u : Unix) .
   match u with
   | Unix.introduction n => n
   end.
 
-End into. (* Time.Unix.convert.into *)
-
-End convert. (* Time.Unix.convert *)
+End represent. (* Time.Unix.represent *)
 
 (* The laws of [Integer]'s division that rounds down, stated for
  * [Bin.Signed].
@@ -802,7 +802,7 @@ End convert. (* Time.Unix.convert *)
 (* Time.Unix.day *)
 (* [Unix -> Bin.Signed] *)
 Definition day := \fun (u : Unix) .
-  Bin.Signed.divide.floored (convert.into.nanoseconds u) day's.nanoseconds.
+  Bin.Signed.divide.floored (represent.nanoseconds u) day's.nanoseconds.
 
 (* The moment at time [t] of day [d]. *)
 (* Time.Unix.make *)
@@ -810,12 +810,12 @@ Definition day := \fun (u : Unix) .
 Definition make := \fun (d : Bin.Signed) (t : Time) .
   Unix.introduction
     ((d \mul (day's.nanoseconds \into Bin.Signed))
-      \add (Time.convert.into.nanoseconds t \into Bin.Signed)).
+      \add (Time.represent.nanoseconds t \into Bin.Signed)).
 
 (* Time.Unix.equal_to *)
 (* [Unix -> Unix -> \Bool] *)
 Definition equal_to := \fun (u1 : Unix) (u2 : Unix) .
-  ((convert.into.nanoseconds u1) == (convert.into.nanoseconds u2)).
+  ((represent.nanoseconds u1) == (represent.nanoseconds u2)).
 
 Module hash. (* Time.Unix.hash *)
 
@@ -826,21 +826,21 @@ Module hash. (* Time.Unix.hash *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Unix -> S -> S] *)
 Definition absorb :=
   \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (u : Unix) (s : S) .
-  Bin.Signed.hash.absorb (convert.into.nanoseconds u) s.
+  Bin.Signed.hash.absorb (represent.nanoseconds u) s.
 
 End hash. (* Time.Unix.hash *)
 
 (* Time.Unix.precedes *)
 (* [Unix -> Unix -> \Bool] *)
 Definition precedes := \fun (u1 : Unix) (u2 : Unix) .
-  ((convert.into.nanoseconds u1) \precedes (convert.into.nanoseconds u2)).
+  ((represent.nanoseconds u1) \precedes (represent.nanoseconds u2)).
 
 
 (* [u1] comes before [u2]. *)
 (* Time.Unix.Precedes *)
 (* [Unix -> Unix -> \Prop] *)
 Definition Precedes := \fun (u1 : Unix) (u2 : Unix) .
-  (convert.into.nanoseconds u1 < convert.into.nanoseconds u2)%b.
+  (represent.nanoseconds u1 < represent.nanoseconds u2)%b.
 
 #[global]
 Notation "u1 < u2" := (Precedes u1 u2) (only parsing)
@@ -935,20 +935,20 @@ Import Law1.
 (* [Unix -> Time] *)
 Definition time := \fun (u : Unix) .
   Time.introduction
-    (Bin.Signed.modulo.floored (convert.into.nanoseconds u) day's.nanoseconds)
-    (validity (convert.into.nanoseconds u)).
+    (Bin.Signed.modulo.floored (represent.nanoseconds u) day's.nanoseconds)
+    (validity (represent.nanoseconds u)).
 
 Module Law2. (* Time.Unix.Law *)
 
 (* Time.Unix.Law.extensionality *)
 Theorem extensionality
   : \forall (u1 : Unix) (u2 : Unix),
-      convert.into.nanoseconds u1 = convert.into.nanoseconds u2 -> u1 = u2.
+      represent.nanoseconds u1 = represent.nanoseconds u2 -> u1 = u2.
 Proof.
   intros u1 u2.
   match &u1 with | introduction n1 end.
   match &u2 with | introduction n2 end.
-  unfold convert.into.nanoseconds in |- *.
+  unfold represent.nanoseconds in |- *.
   intro e.
   ipso (congru Unix.introduction, &e).
 Qed.
@@ -975,9 +975,9 @@ Proof.
     match
       (Law1.floored_uniqueness
         ((&d \mul (day's.nanoseconds \into Bin.Signed))
-          \add (Time.convert.into.nanoseconds &t \into Bin.Signed))
-        day's.nanoseconds &d (Time.convert.into.nanoseconds &t)
-        (refl _) (Time.Law.conversion.nanoseconds.boundedness &t))
+          \add (Time.represent.nanoseconds &t \into Bin.Signed))
+        day's.nanoseconds &d (Time.represent.nanoseconds &t)
+        (refl _) (Time.Law.representation.nanoseconds.boundedness &t))
     with | quotient remainder end.
     divide et impera.
     + ipso &quotient.
@@ -1001,12 +1001,12 @@ Proof.
   intros u1 u2.
   unfold equal_to in |- *.
   let proof r :=
-    Setoid.Decidable.reflection (convert.into.nanoseconds &u1) (convert.into.nanoseconds &u2).
+    Setoid.Decidable.reflection (represent.nanoseconds &u1) (represent.nanoseconds &u2).
   divide et impera.
   - intro c.
     ipso (extensionality &u1 &u2 (modus aequans &r, &c)).
   - intro e.
-    ipso (modus aequans &r, (congru convert.into.nanoseconds, &e)).
+    ipso (modus aequans &r, (congru represent.nanoseconds, &e)).
 Qed.
 
 End equality. (* Time.Unix.Law.equality *)
@@ -1031,7 +1031,7 @@ Theorem irreflexivity : \forall (u : Unix), \neg (Precedes u u).
 Proof.
   intro u.
   unfold Precedes in |- *.
-  ipso (Bin.Signed.Law.order.strict.irreflexivity (convert.into.nanoseconds &u)).
+  ipso (Bin.Signed.Law.order.strict.irreflexivity (represent.nanoseconds &u)).
 Qed.
 
 (* Time.Unix.Law.order.strict.trichotomy *)
@@ -1041,8 +1041,8 @@ Theorem trichotomy
 Proof.
   intros u1 u2.
   let proof t :=
-    Bin.Signed.Law.order.strict.trichotomy (convert.into.nanoseconds &u1)
-      (convert.into.nanoseconds &u2).
+    Bin.Signed.Law.order.strict.trichotomy (represent.nanoseconds &u1)
+      (represent.nanoseconds &u2).
   match &t : Disjunction with | introduction_left less | introduction_right rest end.
   - disj &less, _.
   - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
@@ -1056,7 +1056,7 @@ Theorem reflection : \forall (u1 : Unix) (u2 : Unix),
 Proof.
   intros u1 u2.
   unfold precedes, Precedes in |- *.
-  ipso (Ordered.reflection (convert.into.nanoseconds &u1) (convert.into.nanoseconds &u2)).
+  ipso (Ordered.reflection (represent.nanoseconds &u1) (represent.nanoseconds &u2)).
 Qed.
 
 End strict. (* Time.Unix.Law.order.strict *)

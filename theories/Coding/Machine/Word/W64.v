@@ -50,7 +50,7 @@ Module W64. (* Word.W64 *)
 
 (* Sixty-four bits as eight bytes, the most significant first. A double word
  * has no byte order of its own; an order comes in only where it is laid out
- * as bytes, by [convert.into.bytes].
+ * as bytes, by [represent.bytes].
  *)
 (* Word.W64.T *)
 Inductive T : \Universe :=
@@ -365,16 +365,14 @@ Definition digit := \fun (x : Option W64) (d3 : Bit) (d2 : Bit) (d1 : Bit) (d0 :
 
 End append. (* Word.W64.append *)
 
-Module convert. (* Word.W64.convert *)
+Module represent. (* Word.W64.represent *)
 
-Module into. (* Word.W64.convert.into *)
-
-Module nat0. (* Word.W64.convert.into.nat0 *)
+Module nat0. (* Word.W64.represent.nat0 *)
 
 (* The bits read as a number in base two, the most significant first, from 0
  * to 18446744073709551615.
  *)
-(* Word.W64.convert.into.nat0.fast *)
+(* Word.W64.represent.nat0.fast *)
 (* [W64 -> \Nat0.Fast] *)
 Definition fast := \fun (x : W64) .
   match x with
@@ -385,12 +383,12 @@ Definition fast := \fun (x : W64) .
         x3) x2) x1) x0
   end.
 
-End nat0. (* Word.W64.convert.into.nat0 *)
+End nat0. (* Word.W64.represent.nat0 *)
 
 (* The eight bytes as the order [e] lays them out: the least significant
  * first when it is little-endian, the most significant first when it is big.
  *)
-(* Word.W64.convert.into.bytes *)
+(* Word.W64.represent.bytes *)
 (* [Endian -> W64 -> \List[Byte]] *)
 Definition bytes := \fun (e : Endian) (x : W64) .
   match e, x with
@@ -405,7 +403,7 @@ Definition bytes := \fun (e : Endian) (x : W64) .
 (* [x] as a literal of sixteen hexadecimal digits, the most significant
  * byte's first.
  *)
-(* Word.W64.convert.into.numeral *)
+(* Word.W64.represent.numeral *)
 (* [W64 -> Literal.Unsigned] *)
 Definition numeral := \fun (x : W64) .
   match x with
@@ -438,14 +436,14 @@ Definition numeral := \fun (x : W64) .
           Literal.HEX.Unsigned.End))))))))))))))))
   end.
 
-End into. (* Word.W64.convert.into *)
+End represent. (* Word.W64.represent *)
 
-Module from. (* Word.W64.convert.from *)
+Module interpret. (* Word.W64.interpret *)
 
-Module nat0. (* Word.W64.convert.from.nat0 *)
+Module nat0. (* Word.W64.interpret.nat0 *)
 
 (* The lowest sixty-four bits of [n]. *)
-(* Word.W64.convert.from.nat0.fast *)
+(* Word.W64.interpret.nat0.fast *)
 (* [\Nat0.Fast -> W64] *)
 Definition fast := \fun (n : \Nat0.Fast) .
   (let s0 := Byte.split.nat0.fast n in
@@ -459,12 +457,12 @@ Definition fast := \fun (n : \Nat0.Fast) .
   Word.W64.introduction
     (\pi_1 s7) (\pi_1 s6) (\pi_1 s5) (\pi_1 s4) (\pi_1 s3) (\pi_1 s2) (\pi_1 s1) (\pi_1 s0)).
 
-End nat0. (* Word.W64.convert.from.nat0 *)
+End nat0. (* Word.W64.interpret.nat0 *)
 
 (* The double word the bytes of [l] spell in the order [e], or [None] for a
  * list of any length but eight.
  *)
-(* Word.W64.convert.from.bytes *)
+(* Word.W64.interpret.bytes *)
 (* [Endian -> \List[Byte] -> Option W64] *)
 Definition bytes := \fun (e : Endian) (l : \List[Byte]) .
   match e, l with
@@ -481,7 +479,7 @@ Definition bytes := \fun (e : Endian) (l : \List[Byte]) .
   end.
 
 (* [x] with the hexadecimal digits [h] appended, most significant first. *)
-(* Word.W64.convert.from.hex *)
+(* Word.W64.interpret.hex *)
 (* [Option W64 -> Literal.HEX.Unsigned -> Option W64] *)
 Fixpoint hex (x : Option W64) (h : Literal.HEX.Unsigned) : Option W64 :=
   match h with
@@ -524,23 +522,21 @@ Fixpoint hex (x : Option W64) (h : Literal.HEX.Unsigned) : Option W64 :=
 (* A literal in hexadecimal, read as the bits it spells; a decimal one is
  * refused, since a double word is bits and not a number.
  *)
-(* Word.W64.convert.from.numeral *)
+(* Word.W64.interpret.numeral *)
 (* [Literal.Unsigned -> Option W64] *)
 Definition numeral := \fun (u : Literal.Unsigned) .
   match u with
   | Literal.Unsigned.DEC _     => None
-  | Literal.Unsigned.HEX h => convert.from.hex (Some Zero) h
+  | Literal.Unsigned.HEX h => interpret.hex (Some Zero) h
   end.
 
-End from. (* Word.W64.convert.from *)
-
-End convert. (* Word.W64.convert *)
+End interpret. (* Word.W64.interpret *)
 
 (* The same bytes in the same places. *)
 (* Word.W64.equal_to *)
 (* [W64 -> W64 -> \Bool] *)
 Definition equal_to := \fun (x : W64) (y : W64) .
-  List.equal_to Byte.equal_to (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
+  List.equal_to Byte.equal_to (represent.bytes Endian.Big x) (represent.bytes Endian.Big y).
 
 Module hash. (* Word.W64.hash *)
 
@@ -552,7 +548,7 @@ Module hash. (* Word.W64.hash *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> W64 -> S -> S] *)
 Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : W64) (s : S) .
   List.fold.left (\fun (t : S) (b : Byte) . Byte.hash.absorb b t) s
-    (convert.into.bytes Endian.Big x).
+    (represent.bytes Endian.Big x).
 
 End hash. (* Word.W64.hash *)
 
@@ -684,37 +680,33 @@ Definition signed := halve.signed.
 
 End halve. (* Word.W64.Width.halve *)
 
-Module convert. (* Word.W64.Width.convert *)
+Module represent. (* Word.W64.Width.represent *)
 
-Module into. (* Word.W64.Width.convert.into *)
+(* Word.W64.Width.represent.bytes *)
+Definition bytes := represent.bytes.
 
-(* Word.W64.Width.convert.into.bytes *)
-Definition bytes := convert.into.bytes.
+Module nat0. (* Word.W64.Width.represent.nat0 *)
 
-Module nat0. (* Word.W64.Width.convert.into.nat0 *)
+(* Word.W64.Width.represent.nat0.fast *)
+Definition fast := represent.nat0.fast.
 
-(* Word.W64.Width.convert.into.nat0.fast *)
-Definition fast := convert.into.nat0.fast.
+End nat0. (* Word.W64.Width.represent.nat0 *)
 
-End nat0. (* Word.W64.Width.convert.into.nat0 *)
+End represent. (* Word.W64.Width.represent *)
 
-End into. (* Word.W64.Width.convert.into *)
+Module interpret. (* Word.W64.Width.interpret *)
 
-Module from. (* Word.W64.Width.convert.from *)
+(* Word.W64.Width.interpret.bytes *)
+Definition bytes := interpret.bytes.
 
-(* Word.W64.Width.convert.from.bytes *)
-Definition bytes := convert.from.bytes.
+Module nat0. (* Word.W64.Width.interpret.nat0 *)
 
-Module nat0. (* Word.W64.Width.convert.from.nat0 *)
+(* Word.W64.Width.interpret.nat0.fast *)
+Definition fast := interpret.nat0.fast.
 
-(* Word.W64.Width.convert.from.nat0.fast *)
-Definition fast := convert.from.nat0.fast.
+End nat0. (* Word.W64.Width.interpret.nat0 *)
 
-End nat0. (* Word.W64.Width.convert.from.nat0 *)
-
-End from. (* Word.W64.Width.convert.from *)
-
-End convert. (* Word.W64.Width.convert *)
+End interpret. (* Word.W64.Width.interpret *)
 
 (* Word.W64.Width.equal_to *)
 Definition equal_to := equal_to.
@@ -831,44 +823,35 @@ Qed.
 
 End modulus. (* Word.W64.Width.Law.modulus *)
 
-Module conversion. (* Word.W64.Width.Law.conversion *)
+Module representation. (* Word.W64.Width.Law.representation *)
 
-Module bytes. (* Word.W64.Width.Law.conversion.bytes *)
+Module bytes. (* Word.W64.Width.Law.representation.bytes *)
 
-(* Word.W64.Width.Law.conversion.bytes.section *)
-Theorem section
-  : \forall (e : Endian) (x : T), convert.from.bytes e (convert.into.bytes e x) = Some x.
-Proof.
-  intros e x.
-  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &e with | Little | Big end; quod idem est.
-Qed.
-
-(* Word.W64.Width.Law.conversion.bytes.zero *)
+(* Word.W64.Width.Law.representation.bytes.zero *)
 Theorem zero
   : \forall (e : Endian) (x : T),
-      convert.into.bytes e Zero = (\fun (b : Byte) . Byte.Zero) \map (convert.into.bytes e x).
+      represent.bytes e Zero = (\fun (b : Byte) . Byte.Zero) \map (represent.bytes e x).
 Proof.
   intros e x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W64.Width.Law.conversion.bytes.not *)
+(* Word.W64.Width.Law.representation.bytes.not *)
 Theorem not
   : \forall (e : Endian) (x : T),
-      convert.into.bytes e (not x) = (\not) \map (convert.into.bytes e x).
+      represent.bytes e (not x) = (\not) \map (represent.bytes e x).
 Proof.
   intros e x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W64.Width.Law.conversion.bytes.and *)
+(* Word.W64.Width.Law.representation.bytes.and *)
 Theorem and
   : \forall (e : Endian) (x : T) (y : T),
-      convert.into.bytes e (and x y)
-      = List.zip.avec (\and) (convert.into.bytes e x) (convert.into.bytes e y).
+      represent.bytes e (and x y)
+      = List.zip.avec (\and) (represent.bytes e x) (represent.bytes e y).
 Proof.
   intros e x y.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -876,11 +859,11 @@ Proof.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W64.Width.Law.conversion.bytes.or *)
+(* Word.W64.Width.Law.representation.bytes.or *)
 Theorem or
   : \forall (e : Endian) (x : T) (y : T),
-      convert.into.bytes e (or x y)
-      = List.zip.avec (\or) (convert.into.bytes e x) (convert.into.bytes e y).
+      represent.bytes e (or x y)
+      = List.zip.avec (\or) (represent.bytes e x) (represent.bytes e y).
 Proof.
   intros e x y.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -888,11 +871,11 @@ Proof.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W64.Width.Law.conversion.bytes.xor *)
+(* Word.W64.Width.Law.representation.bytes.xor *)
 Theorem xor
   : \forall (e : Endian) (x : T) (y : T),
-      convert.into.bytes e (xor x y)
-      = List.zip.avec (\xor) (convert.into.bytes e x) (convert.into.bytes e y).
+      represent.bytes e (xor x y)
+      = List.zip.avec (\xor) (represent.bytes e x) (represent.bytes e y).
 Proof.
   intros e x y.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -900,26 +883,26 @@ Proof.
   match &e with | Little | Big end; quod idem est.
 Qed.
 
-(* Word.W64.Width.Law.conversion.bytes.equality *)
+(* Word.W64.Width.Law.representation.bytes.equality *)
 Theorem equality
   : \forall (x : T) (y : T),
       equal_to x y
       = List.equal_to Byte.equal_to
-          (convert.into.bytes Endian.Big x) (convert.into.bytes Endian.Big y).
+          (represent.bytes Endian.Big x) (represent.bytes Endian.Big y).
 Proof.
   intros x y.
   quod idem est.
 Qed.
 
-End bytes. (* Word.W64.Width.Law.conversion.bytes *)
+End bytes. (* Word.W64.Width.Law.representation.bytes *)
 
-Module nat0. (* Word.W64.Width.Law.conversion.nat0 *)
+Module nat0. (* Word.W64.Width.Law.representation.nat0 *)
 
-Module fast. (* Word.W64.Width.Law.conversion.nat0.fast *)
+Module fast. (* Word.W64.Width.Law.representation.nat0.fast *)
 
-(* Word.W64.Width.Law.conversion.nat0.fast.boundedness *)
+(* Word.W64.Width.Law.representation.nat0.fast.boundedness *)
 Theorem boundedness
-  : \forall (x : T), (convert.into.nat0.fast x < (modulus \into \Nat0.Fast))%nat0_fast.
+  : \forall (x : T), (represent.nat0.fast x < (modulus \into \Nat0.Fast))%nat0_fast.
 Proof.
   intro x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -940,10 +923,10 @@ Proof.
                   (Byte.Law.conversion.nat0.fast.boundedness.propagation _ _ &x7 &unity)))))))).
 Qed.
 
-(* Word.W64.Width.Law.conversion.nat0.fast.reduction *)
+(* Word.W64.Width.Law.representation.nat0.fast.reduction *)
 Theorem reduction
   : \forall (n : \Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
+      represent.nat0.fast (interpret.nat0.fast n) = (n \modulo modulus).
 Proof.
   intro n.
   lemma step
@@ -977,72 +960,20 @@ Proof.
           (&step &r2 &k4 _
             (&step &r3 &k3 _
               (&step &r4 &k2 _
-                (&step &r5 &k1 _ (Byte.Law.conversion.nat0.fast.reduction &r6)))))))).
+                (&step &r5 &k1 _ (Byte.Law.representation.nat0.fast.reduction &r6)))))))).
 Qed.
 
-(* Word.W64.Width.Law.conversion.nat0.fast.section *)
-Theorem section
-  : \forall (x : T), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
-Proof.
-  intro x.
-  lemma injective
-    : \forall (u : T) (v : T), convert.into.nat0.fast u = convert.into.nat0.fast v -> u = v.
-  {
-    intros u v e.
-    match &u with | introduction u7 u6 u5 u4 u3 u2 u1 u0 end.
-    match &v with | introduction v7 v6 v5 v4 v3 v2 v1 v0 end.
-    unfold convert.into.nat0.fast, Word.W64.convert.into.nat0.fast in &e.
-    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e) with | e1 q0 end.
-    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e1) with | e2 q1 end.
-    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e2) with | e3 q2 end.
-    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e3) with | e4 q3 end.
-    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e4) with | e5 q4 end.
-    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e5) with | e6 q5 end.
-    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e6) with | e7 q6 end.
-    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e7) with | _ q7 end.
-    leibniz
-      -> &q0,
-      -> &q1,
-      -> &q2,
-      -> &q3,
-      -> &q4,
-      -> &q5,
-      -> &q6,
-      -> &q7
-      in |- *.
-    quod idem est.
-  }
-  lemma small
-    : \forall (m : \Nat0.Fast), (m < (modulus \into \Nat0.Fast) -> m \modulo modulus = m)%nat0_fast.
-  {
-    intros m h.
-    mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
-    ipso (Nat0.Law.modulo.identity _ _ &h).
-  }
-  lemma fixed
-    : convert.into.nat0.fast (convert.from.nat0.fast (convert.into.nat0.fast &x))
-      = convert.into.nat0.fast &x.
-  {
-    leibniz
-      -> (reduction (convert.into.nat0.fast &x)),
-      -> (&small (convert.into.nat0.fast &x) (boundedness &x))
-      in |- *.
-    quod idem est.
-  }
-  ipso (&injective _ _ &fixed).
-Qed.
-
-(* Word.W64.Width.Law.conversion.nat0.fast.zero *)
-Theorem zero : convert.into.nat0.fast Zero = 0%nat0_fast.
+(* Word.W64.Width.Law.representation.nat0.fast.zero *)
+Theorem zero : represent.nat0.fast Zero = 0%nat0_fast.
 Proof.
   quod idem est.
 Qed.
 
-(* Word.W64.Width.Law.conversion.nat0.fast.doubling *)
+(* Word.W64.Width.Law.representation.nat0.fast.doubling *)
 Theorem doubling
   : \forall (x : T),
-      (convert.into.nat0.fast (double x)
-        = (10 \mul convert.into.nat0.fast x) \modulo modulus)%nat0_fast.
+      (represent.nat0.fast (double x)
+        = (10 \mul represent.nat0.fast x) \modulo modulus)%nat0_fast.
 Proof.
   intro x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1096,7 +1027,7 @@ Proof.
   leibniz
     -> &same,
     -> (&twice
-      (convert.into.nat0.fast (Word.W64.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))
+      (represent.nat0.fast (Word.W64.introduction &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0)))
     in |- *.
   let k0 := Nat.Fast.Unity.
   let k1 := (&k0 \mul Byte.modulus).
@@ -1117,7 +1048,7 @@ Proof.
     := Byte.Law.conversion.nat0.fast.doubling.propagation
         Nat0.Fast.Zero &x7 (Byte.bit.highest &x6) _ &k0
         (&unit
-          (Nat0.Fast.append.bit (Bit.convert.into.bool (Byte.bit.highest &x7)) Nat0.Fast.Zero)).
+          (Nat0.Fast.append.bit (Bit.represent.bool (Byte.bit.highest &x7)) Nat0.Fast.Zero)).
   let proof s6
     := Byte.Law.conversion.nat0.fast.doubling.propagation &a1 &x6 (Byte.bit.highest &x5) _ &k1 &s7.
   let proof s5
@@ -1133,10 +1064,10 @@ Proof.
   ipso (Byte.Law.conversion.nat0.fast.doubling.propagation &a7 &x0 Bit.Zero _ &k7 &s1).
 Qed.
 
-(* Word.W64.Width.Law.conversion.nat0.fast.halving *)
+(* Word.W64.Width.Law.representation.nat0.fast.halving *)
 Theorem halving
   : \forall (x : T),
-      convert.into.nat0.fast (halve x) = Nat0.Fast.halve (convert.into.nat0.fast x).
+      represent.nat0.fast (halve x) = Nat0.Fast.halve (represent.nat0.fast x).
 Proof.
   intro x.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
@@ -1171,7 +1102,7 @@ Proof.
   let a6 := Byte.append.nat0.fast &a5 &x2.
   let proof s6
     := Byte.Law.conversion.nat0.fast.halving.propagation Nat0.Fast.Zero &x7 &x6 _
-        (symm (Byte.Law.conversion.nat0.fast.appending.halving Nat0.Fast.Zero &x7)).
+        (symm (Byte.Law.interpretation.nat0.fast.appending.halving Nat0.Fast.Zero &x7)).
   let proof s5 := Byte.Law.conversion.nat0.fast.halving.propagation &a1 &x6 &x5 _ &s6.
   let proof s4 := Byte.Law.conversion.nat0.fast.halving.propagation &a2 &x5 &x4 _ &s5.
   let proof s3 := Byte.Law.conversion.nat0.fast.halving.propagation &a3 &x4 &x3 _ &s4.
@@ -1180,17 +1111,17 @@ Proof.
   ipso (Byte.Law.conversion.nat0.fast.halving.propagation &a6 &x1 &x0 _ &s1).
 Qed.
 
-Module highest. (* Word.W64.Width.Law.conversion.nat0.fast.highest *)
+Module highest. (* Word.W64.Width.Law.representation.nat0.fast.highest *)
 
-(* Word.W64.Width.Law.conversion.nat0.fast.highest.clear *)
+(* Word.W64.Width.Law.representation.nat0.fast.highest.clear *)
 Theorem clear
   : \forall (x : T),
       bit.highest x = Bit.Zero ->
-      (convert.into.nat0.fast x < Nat0.Fast.halve (modulus \into \Nat0.Fast))%nat0_fast.
+      (represent.nat0.fast x < Nat0.Fast.halve (modulus \into \Nat0.Fast))%nat0_fast.
 Proof.
   intros x h.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-  let proof s7 := Byte.Law.conversion.nat0.fast.highest.clear &x7 &h.
+  let proof s7 := Byte.Law.representation.nat0.fast.highest.clear &x7 &h.
   let proof s6 := Byte.Law.conversion.nat0.fast.boundedness.propagation _ _ &x6 &s7.
   let proof s5 := Byte.Law.conversion.nat0.fast.boundedness.propagation _ _ &x5 &s6.
   let proof s4 := Byte.Law.conversion.nat0.fast.boundedness.propagation _ _ &x4 &s5.
@@ -1200,15 +1131,15 @@ Proof.
   ipso (Byte.Law.conversion.nat0.fast.boundedness.propagation _ _ &x0 &s1).
 Qed.
 
-(* Word.W64.Width.Law.conversion.nat0.fast.highest.set *)
+(* Word.W64.Width.Law.representation.nat0.fast.highest.set *)
 Theorem set
   : \forall (x : T),
       bit.highest x = Bit.One ->
-      (Nat0.Fast.halve (modulus \into \Nat0.Fast) <= convert.into.nat0.fast x)%nat0_fast.
+      (Nat0.Fast.halve (modulus \into \Nat0.Fast) <= represent.nat0.fast x)%nat0_fast.
 Proof.
   intros x h.
   match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-  let proof s7 := Byte.Law.conversion.nat0.fast.highest.set &x7 &h.
+  let proof s7 := Byte.Law.representation.nat0.fast.highest.set &x7 &h.
   let proof s6 := Byte.Law.conversion.nat0.fast.boundedness.lower.propagation _ _ &x6 &s7.
   let proof s5 := Byte.Law.conversion.nat0.fast.boundedness.lower.propagation _ _ &x5 &s6.
   let proof s4 := Byte.Law.conversion.nat0.fast.boundedness.lower.propagation _ _ &x4 &s5.
@@ -1218,15 +1149,15 @@ Proof.
   ipso (Byte.Law.conversion.nat0.fast.boundedness.lower.propagation _ _ &x0 &s1).
 Qed.
 
-End highest. (* Word.W64.Width.Law.conversion.nat0.fast.highest *)
+End highest. (* Word.W64.Width.Law.representation.nat0.fast.highest *)
 
-Module halving. (* Word.W64.Width.Law.conversion.nat0.fast.halving *)
+Module halving. (* Word.W64.Width.Law.representation.nat0.fast.halving *)
 
-(* Word.W64.Width.Law.conversion.nat0.fast.halving.signed *)
+(* Word.W64.Width.Law.representation.nat0.fast.halving.signed *)
 Theorem signed
   : \forall (x : T),
-      (convert.into.nat0.fast (halve.signed x)
-        = Nat0.Fast.halve (convert.into.nat0.fast x)
+      (represent.nat0.fast (halve.signed x)
+        = Nat0.Fast.halve (represent.nat0.fast x)
           \add (bit.highest x \into \Nat0.Fast)
             \mul Nat0.Fast.halve (modulus \into \Nat0.Fast)).
 Proof.
@@ -1274,7 +1205,7 @@ Proof.
     -> &same,
     -> &halved
     in |- *.
-  let proof s7 := Byte.Law.conversion.nat0.fast.prepending (Byte.bit.highest &x7) &x7.
+  let proof s7 := Byte.Law.representation.nat0.fast.prepending (Byte.bit.highest &x7) &x7.
   let proof s6 := Byte.Law.conversion.nat0.fast.appending.additivity.propagation _ _ &y6 _ &s7.
   let proof s5 := Byte.Law.conversion.nat0.fast.appending.additivity.propagation _ _ &y5 _ &s6.
   let proof s4 := Byte.Law.conversion.nat0.fast.appending.additivity.propagation _ _ &y4 _ &s5.
@@ -1286,13 +1217,90 @@ Proof.
   match &a7 with | | end; ipso &s0.
 Qed.
 
-End halving. (* Word.W64.Width.Law.conversion.nat0.fast.halving *)
+End halving. (* Word.W64.Width.Law.representation.nat0.fast.halving *)
 
-End fast. (* Word.W64.Width.Law.conversion.nat0.fast *)
+End fast. (* Word.W64.Width.Law.representation.nat0.fast *)
 
-End nat0. (* Word.W64.Width.Law.conversion.nat0 *)
+End nat0. (* Word.W64.Width.Law.representation.nat0 *)
 
-End conversion. (* Word.W64.Width.Law.conversion *)
+End representation. (* Word.W64.Width.Law.representation *)
+
+Module interpretation. (* Word.W64.Width.Law.interpretation *)
+
+Module bytes. (* Word.W64.Width.Law.interpretation.bytes *)
+
+(* Word.W64.Width.Law.interpretation.bytes.section *)
+Theorem section
+  : \forall (e : Endian) (x : T), interpret.bytes e (represent.bytes e x) = Some x.
+Proof.
+  intros e x.
+  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match &e with | Little | Big end; quod idem est.
+Qed.
+
+End bytes. (* Word.W64.Width.Law.interpretation.bytes *)
+
+Module nat0. (* Word.W64.Width.Law.interpretation.nat0 *)
+
+Module fast. (* Word.W64.Width.Law.interpretation.nat0.fast *)
+
+(* Word.W64.Width.Law.interpretation.nat0.fast.section *)
+Theorem section
+  : \forall (x : T), interpret.nat0.fast (represent.nat0.fast x) = x.
+Proof.
+  intro x.
+  lemma injective
+    : \forall (u : T) (v : T), represent.nat0.fast u = represent.nat0.fast v -> u = v.
+  {
+    intros u v e.
+    match &u with | introduction u7 u6 u5 u4 u3 u2 u1 u0 end.
+    match &v with | introduction v7 v6 v5 v4 v3 v2 v1 v0 end.
+    unfold represent.nat0.fast, Word.W64.represent.nat0.fast in &e.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e) with | e1 q0 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e1) with | e2 q1 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e2) with | e3 q2 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e3) with | e4 q3 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e4) with | e5 q4 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e5) with | e6 q5 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e6) with | e7 q6 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e7) with | _ q7 end.
+    leibniz
+      -> &q0,
+      -> &q1,
+      -> &q2,
+      -> &q3,
+      -> &q4,
+      -> &q5,
+      -> &q6,
+      -> &q7
+      in |- *.
+    quod idem est.
+  }
+  lemma small
+    : \forall (m : \Nat0.Fast), (m < (modulus \into \Nat0.Fast) -> m \modulo modulus = m)%nat0_fast.
+  {
+    intros m h.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
+    ipso (Nat0.Law.modulo.identity _ _ &h).
+  }
+  lemma fixed
+    : represent.nat0.fast (interpret.nat0.fast (represent.nat0.fast &x))
+      = represent.nat0.fast &x.
+  {
+    leibniz
+      -> (representation.nat0.fast.reduction (represent.nat0.fast &x)),
+      -> (&small (represent.nat0.fast &x) (representation.nat0.fast.boundedness &x))
+      in |- *.
+    quod idem est.
+  }
+  ipso (&injective _ _ &fixed).
+Qed.
+
+End fast. (* Word.W64.Width.Law.interpretation.nat0.fast *)
+
+End nat0. (* Word.W64.Width.Law.interpretation.nat0 *)
+
+End interpretation. (* Word.W64.Width.Law.interpretation *)
 
 Module rotation. (* Word.W64.Width.Law.rotation *)
 
@@ -1400,7 +1408,7 @@ Export (notations) Word.W64.
  * has the most significant byte [0x01] and the least significant [0xEF].
  *)
 #[global]
-Number Notation Word.W64 Word.W64.convert.from.numeral Word.W64.convert.into.numeral
+Number Notation Word.W64 Word.W64.interpret.numeral Word.W64.represent.numeral
   : principia_w64_scope.
 
 #[global]

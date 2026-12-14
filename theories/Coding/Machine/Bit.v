@@ -38,13 +38,13 @@ Unset Elimination Schemes.
 
 (* A bit is a binary digit, a datum, where a [Bool] is a truth value; the two
  * are separate types so that neither stands where the other is meant, and
- * [convert.from.bool] and [convert.into.bool] cross between them.
+ * [interpret.bool] and [represent.bool] cross between them.
  *)
 
 Module Bit. (* Bit *)
 
 (* [Zero] first, by value; an [if] would therefore take [Zero] as its [then]
- * branch, so a branch on a bit goes through [convert.into.bool].
+ * branch, so a branch on a bit goes through [represent.bool].
  *)
 (* Bit.T *)
 Inductive T : \Universe :=
@@ -187,11 +187,9 @@ Instance Bit_into_nat0_fast
         | One  => 1%nat0_fast
         end |}.
 
-Module convert. (* Bit.convert *)
+Module represent. (* Bit.represent *)
 
-Module into. (* Bit.convert.into *)
-
-(* Bit.convert.into.bool *)
+(* Bit.represent.bool *)
 (* [Bit -> \Bool] *)
 Definition bool := \fun (b : Bit) .
   match b with
@@ -199,7 +197,7 @@ Definition bool := \fun (b : Bit) .
   | One  => true
   end.
 
-(* Bit.convert.into.numeral *)
+(* Bit.represent.numeral *)
 (* [Bit -> Literal.Unsigned] *)
 Definition numeral := \fun (b : Bit) .
   match b with
@@ -207,11 +205,11 @@ Definition numeral := \fun (b : Bit) .
   | One  => Literal.Unsigned.DEC (Literal.DEC.Unsigned.One Literal.DEC.Unsigned.End)
   end.
 
-End into. (* Bit.convert.into *)
+End represent. (* Bit.represent *)
 
-Module from. (* Bit.convert.from *)
+Module interpret. (* Bit.interpret *)
 
-(* Bit.convert.from.bool *)
+(* Bit.interpret.bool *)
 (* [\Bool -> Bit] *)
 Definition bool := \fun (b : \Bool) .
   match b with
@@ -220,7 +218,7 @@ Definition bool := \fun (b : \Bool) .
   end.
 
 (* The literals [0] and [1], one decimal digit each; any other is refused. *)
-(* Bit.convert.from.numeral *)
+(* Bit.interpret.numeral *)
 (* [Literal.Unsigned -> Option Bit] *)
 Definition numeral := \fun (u : Literal.Unsigned) .
   match u with
@@ -231,9 +229,7 @@ Definition numeral := \fun (u : Literal.Unsigned) .
   | _ => None
   end.
 
-End from. (* Bit.convert.from *)
-
-End convert. (* Bit.convert *)
+End interpret. (* Bit.interpret *)
 
 Module add. (* Bit.add *)
 
@@ -602,6 +598,30 @@ Qed.
 
 End nimplies. (* Bit.Law.nimplies *)
 
+Module representation. (* Bit.Law.representation *)
+
+(* Bit.Law.representation.retraction *)
+Theorem retraction
+  : \forall (b : \Bool), represent.bool (interpret.bool b) = b.
+Proof.
+  intros b.
+  match b with | true | false end; quod idem est.
+Qed.
+
+End representation. (* Bit.Law.representation *)
+
+Module interpretation. (* Bit.Law.interpretation *)
+
+(* Bit.Law.interpretation.section *)
+Theorem section
+  : \forall (b : Bit), interpret.bool (represent.bool b) = b.
+Proof.
+  intros b.
+  match b with | Zero | One end; quod idem est.
+Qed.
+
+End interpretation. (* Bit.Law.interpretation *)
+
 Module conversion. (* Bit.Law.conversion *)
 
 Module into. (* Bit.Law.conversion.into *)
@@ -631,22 +651,6 @@ End fast. (* Bit.Law.conversion.into.nat0.fast *)
 End nat0. (* Bit.Law.conversion.into.nat0 *)
 
 End into. (* Bit.Law.conversion.into *)
-
-(* Bit.Law.conversion.retraction *)
-Theorem retraction
-  : \forall (b : \Bool), convert.into.bool (convert.from.bool b) = b.
-Proof.
-  intros b.
-  match b with | true | false end; quod idem est.
-Qed.
-
-(* Bit.Law.conversion.section *)
-Theorem section
-  : \forall (b : Bit), convert.from.bool (convert.into.bool b) = b.
-Proof.
-  intros b.
-  match b with | Zero | One end; quod idem est.
-Qed.
 
 (* The value of a bit in [Nat0.Fast], where [10] is two in binary digits. A
  * law about bits alone is computed in every case; one about numbers too is
@@ -872,14 +876,14 @@ Proof.
   }
   lemma arithmetic
     : \forall (g : \Nat0) (n : \Nat0) (c : Bit),
-        (g < n -> 2 \mul g \add ((c \into \Nat0.Fast) \into \Nat0)
+        (g < n -> 2 \mul g \add (c \into \Nat0.Fast \into \Nat0)
           < 2 \mul n)%n0.
   {
     intros g n c f.
     unfold Nat0.LessThan in &f.
     match &f with | k fk end.
     lemma bound
-      : (((&c \into \Nat0.Fast) \into \Nat0) < 2 \mul Nat0.Positive &k)%n0.
+      : ((&c \into \Nat0.Fast \into \Nat0) < 2 \mul Nat0.Positive &k)%n0.
     {
       unfold Nat0.LessThan in |- *.
       match &c with | Zero | One end.
@@ -897,7 +901,7 @@ Proof.
       in |- *.
     ipso
       (Nat0.Law.addition.order.strict.monotonicity
-        (2 \mul &g)%n0 ((&c \into \Nat0.Fast) \into \Nat0)
+        (2 \mul &g)%n0 (&c \into \Nat0.Fast \into \Nat0)
         (2 \mul Nat0.Positive &k)%n0 &bound).
   }
   intros h m b e.
@@ -924,16 +928,16 @@ Proof.
   lemma padded
     : (2 \mul (&h \into \Nat0)
         <= 2 \mul (&h \into \Nat0)
-          \add ((&b \into \Nat0.Fast) \into \Nat0))%n0.
+          \add (&b \into \Nat0.Fast \into \Nat0))%n0.
   {
     leibniz
       (Nat0.Law.addition.commutativity
         (2 \mul (&h \into \Nat0))%n0
-        ((&b \into \Nat0.Fast) \into \Nat0))
+        (&b \into \Nat0.Fast \into \Nat0))
       in |- *.
     ipso
       (Nat0.Law.addition.right.order.extensivity
-        ((&b \into \Nat0.Fast) \into \Nat0)
+        (&b \into \Nat0.Fast \into \Nat0)
         (2 \mul (&h \into \Nat0))%n0).
   }
   match &e with | same | smaller end.
@@ -970,10 +974,10 @@ Proof.
   unfold Nat0.halve in |- *.
   lemma witness
     : ((&h \into \Nat0) \mul 2
-      \add ((&b \into \Nat0.Fast) \into \Nat0)
+      \add (&b \into \Nat0.Fast \into \Nat0)
         = 2 \mul (&h \into \Nat0)
-          \add ((&b \into \Nat0.Fast) \into \Nat0)
-      \Conjunction ((&b \into \Nat0.Fast) \into \Nat0) < 2)%n0.
+          \add (&b \into \Nat0.Fast \into \Nat0)
+      \Conjunction (&b \into \Nat0.Fast \into \Nat0) < 2)%n0.
   {
     divide et impera.
     - leibniz (Nat0.Law.multiplication.commutativity (&h \into \Nat0) 2%n0) in |- *.
@@ -982,10 +986,10 @@ Proof.
   }
   match (Nat0.Law.division.uniqueness
           (2 \mul (&h \into \Nat0)
-            \add ((&b \into \Nat0.Fast) \into \Nat0))%n0
+            \add (&b \into \Nat0.Fast \into \Nat0))%n0
           2%n
           (&h \into \Nat0)
-          ((&b \into \Nat0.Fast) \into \Nat0)
+          (&b \into \Nat0.Fast \into \Nat0)
           &witness)
   with | quotient _ end.
   ipso &quotient.
@@ -1132,7 +1136,7 @@ Export (notations) Bit.
 
 (* A bit is written [0%bit] or [1%bit], and a closed one prints the same way. *)
 #[global]
-Number Notation Bit Bit.convert.from.numeral Bit.convert.into.numeral
+Number Notation Bit Bit.interpret.numeral Bit.represent.numeral
   : principia_bit_scope.
 
 #[global]

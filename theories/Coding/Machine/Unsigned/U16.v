@@ -58,31 +58,27 @@ Definition bits := 10000%nat_fast.
 (* U16.Width.modulus *)
 Definition modulus := Word.W16.modulus.
 
-Module convert. (* U16.Width.convert *)
+Module represent. (* U16.Width.represent *)
 
-Module into. (* U16.Width.convert.into *)
+Module nat0. (* U16.Width.represent.nat0 *)
 
-Module nat0. (* U16.Width.convert.into.nat0 *)
+(* U16.Width.represent.nat0.fast *)
+Definition fast := Word.W16.represent.nat0.fast.
 
-(* U16.Width.convert.into.nat0.fast *)
-Definition fast := Word.W16.convert.into.nat0.fast.
+End nat0. (* U16.Width.represent.nat0 *)
 
-End nat0. (* U16.Width.convert.into.nat0 *)
+End represent. (* U16.Width.represent *)
 
-End into. (* U16.Width.convert.into *)
+Module interpret. (* U16.Width.interpret *)
 
-Module from. (* U16.Width.convert.from *)
+Module nat0. (* U16.Width.interpret.nat0 *)
 
-Module nat0. (* U16.Width.convert.from.nat0 *)
+(* U16.Width.interpret.nat0.fast *)
+Definition fast := Word.W16.interpret.nat0.fast.
 
-(* U16.Width.convert.from.nat0.fast *)
-Definition fast := Word.W16.convert.from.nat0.fast.
+End nat0. (* U16.Width.interpret.nat0 *)
 
-End nat0. (* U16.Width.convert.from.nat0 *)
-
-End from. (* U16.Width.convert.from *)
-
-End convert. (* U16.Width.convert *)
+End interpret. (* U16.Width.interpret *)
 
 Module shift. (* U16.Width.shift *)
 
@@ -106,53 +102,57 @@ Qed.
 
 End modulus. (* U16.Width.Law.modulus *)
 
-Module conversion. (* U16.Width.Law.conversion *)
+Module representation. (* U16.Width.Law.representation *)
 
-(* U16.Width.Law.conversion.boundedness *)
+(* U16.Width.Law.representation.boundedness *)
 Theorem boundedness
-  : \forall (x : Bits), (convert.into.nat0.fast x < (modulus \into \Nat0.Fast))%nat0_fast.
+  : \forall (x : Bits), (represent.nat0.fast x < (modulus \into \Nat0.Fast))%nat0_fast.
 Proof.
-  ipso Word.W16.Law.conversion.nat0.fast.boundedness.
+  ipso Word.W16.Law.representation.nat0.fast.boundedness.
 Qed.
 
-(* U16.Width.Law.conversion.reduction *)
+(* U16.Width.Law.representation.reduction *)
 Theorem reduction
   : \forall (n : \Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
+      represent.nat0.fast (interpret.nat0.fast n) = (n \modulo modulus).
 Proof.
-  ipso Word.W16.Law.conversion.nat0.fast.reduction.
+  ipso Word.W16.Law.representation.nat0.fast.reduction.
 Qed.
 
-(* U16.Width.Law.conversion.section *)
-Theorem section
-  : \forall (x : Bits), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
-Proof.
-  ipso Word.W16.Law.conversion.nat0.fast.section.
-Qed.
+Module shifting. (* U16.Width.Law.representation.shifting *)
 
-Module shifting. (* U16.Width.Law.conversion.shifting *)
-
-(* U16.Width.Law.conversion.shifting.left *)
+(* U16.Width.Law.representation.shifting.left *)
 Theorem left
   : \forall (x : Bits) (k : \Nat0.Fast),
-      (convert.into.nat0.fast (shift.left x k)
-        = Nat0.Fast.shift.left (convert.into.nat0.fast x) k \modulo modulus).
+      (represent.nat0.fast (shift.left x k)
+        = Nat0.Fast.shift.left (represent.nat0.fast x) k \modulo modulus).
 Proof.
-  ipso Word.W16.Law.conversion.nat0.fast.shifting.left.
+  ipso Word.W16.Law.representation.nat0.fast.shifting.left.
 Qed.
 
-(* U16.Width.Law.conversion.shifting.right *)
+(* U16.Width.Law.representation.shifting.right *)
 Theorem right
   : \forall (x : Bits) (k : \Nat0.Fast),
-      convert.into.nat0.fast (shift.right x k)
-      = Nat0.Fast.shift.right (convert.into.nat0.fast x) k.
+      represent.nat0.fast (shift.right x k)
+      = Nat0.Fast.shift.right (represent.nat0.fast x) k.
 Proof.
-  ipso Word.W16.Law.conversion.nat0.fast.shifting.right.
+  ipso Word.W16.Law.representation.nat0.fast.shifting.right.
 Qed.
 
-End shifting. (* U16.Width.Law.conversion.shifting *)
+End shifting. (* U16.Width.Law.representation.shifting *)
 
-End conversion. (* U16.Width.Law.conversion *)
+End representation. (* U16.Width.Law.representation *)
+
+Module interpretation. (* U16.Width.Law.interpretation *)
+
+(* U16.Width.Law.interpretation.section *)
+Theorem section
+  : \forall (x : Bits), interpret.nat0.fast (represent.nat0.fast x) = x.
+Proof.
+  ipso Word.W16.Law.interpretation.nat0.fast.section.
+Qed.
+
+End interpretation. (* U16.Width.Law.interpretation *)
 
 End Law. (* U16.Width.Law *)
 
@@ -229,7 +229,7 @@ Export (notations) U16.
  * scope, [200%u16] or [0xFF%u16], and a closed one prints in decimal.
  *)
 #[global]
-Number Notation U16 U16.convert.from.numeral U16.convert.into.numeral
+Number Notation U16 U16.interpret.numeral U16.represent.numeral
   : principia_u16_scope.
 
 #[global]

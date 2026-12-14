@@ -69,7 +69,7 @@ End january. (* IsoWeekDate.year's.january *)
 (* [Year -> Days] *)
 Definition start := \fun (y : Year) .
   let n := Date.day.number (year's.january.fourth y) in
-  Nat0.Fast.sub.saturating n (Weekday.convert.into.nat0.fast (Date.day's.weekday.number n)).
+  Nat0.Fast.sub.saturating n (Weekday.represent.nat0.fast (Date.day's.weekday.number n)).
 
 (* The weeks from the start of week 1 of [y] to that of [y \add 1]. *)
 (* IsoWeekDate.year's.weeks *)
@@ -210,7 +210,7 @@ Qed.
 Theorem weekday
   : \forall (y : Year),
       Date.day.number (year's.january.fourth y) \modulo Weekday.week's.days
-      = Weekday.convert.into.nat0.fast
+      = Weekday.represent.nat0.fast
           (Weekday.next (Weekday.next (Weekday.next
             (Date.day's.weekday.number (Date.days.before.year y))))).
 Proof.
@@ -234,21 +234,21 @@ Proof.
     (symm (Date.Law.weekdays.specification (Date.day.number (year's.january.fourth &y))))
     in |- *.
   leibniz &steps in |- *.
-  euclid Weekday.convert.into.nat0.fast
+  euclid Weekday.represent.nat0.fast
           (Date.day's.weekday.number
             (Date.days.before.year &y
               \add 1%nat0_fast_decimal
               \add 1%nat0_fast_decimal
               \add 1%nat0_fast_decimal))
-    = Weekday.convert.into.nat0.fast (Weekday.next
+    = Weekday.represent.nat0.fast (Weekday.next
           (Date.day's.weekday.number
             (Date.days.before.year &y \add 1%nat0_fast_decimal \add 1%nat0_fast_decimal)))
         per Date.Law.weekdays.succession
           (Date.days.before.year &y \add 1%nat0_fast_decimal \add 1%nat0_fast_decimal)
-    = Weekday.convert.into.nat0.fast (Weekday.next (Weekday.next
+    = Weekday.represent.nat0.fast (Weekday.next (Weekday.next
           (Date.day's.weekday.number (Date.days.before.year &y \add 1%nat0_fast_decimal))))
         per Date.Law.weekdays.succession (Date.days.before.year &y \add 1%nat0_fast_decimal)
-    = Weekday.convert.into.nat0.fast (Weekday.next (Weekday.next (Weekday.next
+    = Weekday.represent.nat0.fast (Weekday.next (Weekday.next (Weekday.next
           (Date.day's.weekday.number (Date.days.before.year &y)))))
         per Date.Law.weekdays.succession (Date.days.before.year &y).
 Qed.
@@ -270,7 +270,7 @@ Proof.
   intro y.
   lemma facto
     : Nat0.Fast.sub.saturating (Date.day.number (year's.january.fourth y))
-        (Weekday.convert.into.nat0.fast
+        (Weekday.represent.nat0.fast
           (Date.day's.weekday.number (Date.day.number (year's.january.fourth y))))
       = (Date.day.number (year's.january.fourth y) \div Weekday.week's.days)
         \mul (Weekday.week's.days \into \Nat0.Fast).
@@ -851,29 +851,29 @@ Theorem boundedness
   : \forall (k : \Nat0.Fast),
       let y :=
         Date.year
-          (Date.convert.from.days
+          (Date.interpret.days
             (k \mul (Weekday.week's.days \into \Nat0.Fast)
-              \add Weekday.convert.into.nat0.fast Weekday.Thursday))
+              \add Weekday.represent.nat0.fast Weekday.Thursday))
             in
       Date.day.number (year's.january.fourth y) \div Weekday.week's.days <= k
       \Conjunction k
         < Date.day.number (year's.january.fourth (y \add 1)%nat_fast) \div Weekday.week's.days.
 Proof.
   intros k y.
-  lemma thursday : Weekday.convert.into.nat0.fast Weekday.Thursday = 3%nat0_fast_decimal.
+  lemma thursday : Weekday.represent.nat0.fast Weekday.Thursday = 3%nat0_fast_decimal.
   {
     quod idem est.
   }
   match (Date.Law.number.boundedness
-          (Date.convert.from.days
+          (Date.interpret.days
             (&k \mul (Weekday.week's.days \into \Nat0.Fast)
-              \add Weekday.convert.into.nat0.fast Weekday.Thursday)))
+              \add Weekday.represent.nat0.fast Weekday.Thursday)))
     with | low high end.
   let &y in &low, &high.
   leibniz
     -> (Date.Law.number.retraction
       (&k \mul (Weekday.week's.days \into \Nat0.Fast)
-        \add Weekday.convert.into.nat0.fast Weekday.Thursday)),
+        \add Weekday.represent.nat0.fast Weekday.Thursday)),
     -> &thursday
     in &low, &high.
   divide et impera.
@@ -1013,13 +1013,13 @@ Theorem location
       -> k < Date.day.number (year's.january.fourth (y \add 1)%nat_fast) \div Weekday.week's.days
       -> Date.days.before.year y
         <= k \mul (Weekday.week's.days \into \Nat0.Fast)
-          \add Weekday.convert.into.nat0.fast Weekday.Thursday
+          \add Weekday.represent.nat0.fast Weekday.Thursday
         \Conjunction k \mul (Weekday.week's.days \into \Nat0.Fast)
-          \add Weekday.convert.into.nat0.fast Weekday.Thursday
+          \add Weekday.represent.nat0.fast Weekday.Thursday
                       < Date.days.before.year (y \add 1)%nat_fast.
 Proof.
   intros y k lower upper.
-  lemma thursday : Weekday.convert.into.nat0.fast Weekday.Thursday = 3%nat0_fast_decimal.
+  lemma thursday : Weekday.represent.nat0.fast Weekday.Thursday = 3%nat0_fast_decimal.
   {
     quod idem est.
   }
@@ -1217,9 +1217,9 @@ Theorem validity
   : \forall (k : \Nat0.Fast),
       let y :=
         Date.year
-          (Date.convert.from.days
+          (Date.interpret.days
             (k \mul (Weekday.week's.days \into \Nat0.Fast)
-              \add Weekday.convert.into.nat0.fast Weekday.Thursday))
+              \add Weekday.represent.nat0.fast Weekday.Thursday))
             in
       Assert
         (test.valid y
@@ -1292,11 +1292,11 @@ Instance IsoWeekDate_into_date
   : IsoWeekDate \Into Date :=
   {| Into.into :=
       \fun (x : IsoWeekDate) .
-        Date.convert.from.days
+        Date.interpret.days
           (year's.start (year x)
             \add Nat0.Fast.sub.saturating (week x \into \Nat0.Fast) 1%nat0_fast_decimal
               \mul (Weekday.week's.days \into \Nat0.Fast)
-            \add Weekday.convert.into.nat0.fast (weekday x)) |}.
+            \add Weekday.represent.nat0.fast (weekday x)) |}.
 
 (* The ISO week date of [d]: its week has [k] whole weeks before it, counted
  * from the week of 0001-01-01, and its ISO year is the year of that week's
@@ -1311,9 +1311,9 @@ Instance Date_into_iso_week_date
         let k := Date.day.number d \div Weekday.week's.days in
         let y :=
           Date.year
-            (Date.convert.from.days
+            (Date.interpret.days
               (k \mul (Weekday.week's.days \into \Nat0.Fast)
-                \add Weekday.convert.into.nat0.fast Weekday.Thursday))
+                \add Weekday.represent.nat0.fast Weekday.Thursday))
             in
         IsoWeekDate.introduction y
           (Nat0.Fast.successor
@@ -1359,18 +1359,18 @@ Module date. (* IsoWeekDate.Law.conversion.date *)
  * weeks of the day number, and the weekday its remainder by 7.
  *)
 (* IsoWeekDate.Law.conversion.date.retraction *)
-Theorem retraction : \forall (d : Date), (d \into IsoWeekDate) \into Date = d.
+Theorem retraction : \forall (d : Date), d \into IsoWeekDate \into Date = d.
 Proof.
   intro d.
   lemma facto
     : let k := Date.day.number d \div Weekday.week's.days in
       let y :=
         Date.year
-          (Date.convert.from.days
+          (Date.interpret.days
             (k \mul (Weekday.week's.days \into \Nat0.Fast)
-              \add Weekday.convert.into.nat0.fast Weekday.Thursday))
+              \add Weekday.represent.nat0.fast Weekday.Thursday))
             in
-      Date.convert.from.days
+      Date.interpret.days
         (year's.start y
           \add Nat0.Fast.sub.saturating
             ((Nat0.Fast.successor
@@ -1379,7 +1379,7 @@ Proof.
               \into \Nat0.Fast)
             1%nat0_fast_decimal
             \mul (Weekday.week's.days \into \Nat0.Fast)
-          \add Weekday.convert.into.nat0.fast (Date.weekday d))
+          \add Weekday.represent.nat0.fast (Date.weekday d))
       = d.
   {
     intros k y.
@@ -1442,18 +1442,18 @@ Qed.
  * [x], and every part of [x] comes back.
  *)
 (* IsoWeekDate.Law.conversion.date.section *)
-Theorem section : \forall (x : IsoWeekDate), (x \into Date) \into IsoWeekDate = x.
+Theorem section : \forall (x : IsoWeekDate), x \into Date \into IsoWeekDate = x.
 Proof.
   intro x.
   match &x with | introduction y w d p end.
-  lemma place : Weekday.convert.into.nat0.fast d < (Weekday.week's.days \into \Nat0.Fast).
+  lemma place : Weekday.represent.nat0.fast d < (Weekday.week's.days \into \Nat0.Fast).
   {
     match
-      (Ordered.Law.comparison.specification (Weekday.convert.into.nat0.fast &d)
+      (Ordered.Law.comparison.specification (Weekday.represent.nat0.fast &d)
         (Weekday.week's.days \into \Nat0.Fast))
       with | strict _ end.
     lemma facto
-      : ((Weekday.convert.into.nat0.fast d) <=> (Weekday.week's.days \into \Nat0.Fast))
+      : ((Weekday.represent.nat0.fast d) <=> (Weekday.week's.days \into \Nat0.Fast))
         = Comparison.Less.
     {
       match &d with
@@ -1485,24 +1485,24 @@ Proof.
       = year's.start y
         \add Nat0.Fast.sub.saturating (w \into \Nat0.Fast) 1%nat0_fast_decimal
           \mul (Weekday.week's.days \into \Nat0.Fast)
-        \add Weekday.convert.into.nat0.fast d.
+        \add Weekday.represent.nat0.fast d.
   {
     let proof facto := Date.Law.number.retraction
       (year's.start &y
         \add Nat0.Fast.sub.saturating (&w \into \Nat0.Fast) 1%nat0_fast_decimal
           \mul (Weekday.week's.days \into \Nat0.Fast)
-        \add Weekday.convert.into.nat0.fast &d).
+        \add Weekday.represent.nat0.fast &d).
     ipso facto.
   }
   lemma spread
     : year's.start y
       \add Nat0.Fast.sub.saturating (w \into \Nat0.Fast) 1%nat0_fast_decimal
         \mul (Weekday.week's.days \into \Nat0.Fast)
-      \add Weekday.convert.into.nat0.fast d
+      \add Weekday.represent.nat0.fast d
       = (Date.day.number (year's.january.fourth y) \div Weekday.week's.days
         \add Nat0.Fast.sub.saturating (w \into \Nat0.Fast) 1%nat0_fast_decimal)
           \mul (Weekday.week's.days \into \Nat0.Fast)
-        \add Weekday.convert.into.nat0.fast d.
+        \add Weekday.represent.nat0.fast d.
   {
     leibniz (start.decomposition &y) in |- *.
     match (Nat0.Fast.Law.multiplication.distributivity.over.addition
@@ -1532,7 +1532,7 @@ Proof.
   match (&unique
           (Date.day.number (year's.january.fourth &y) \div Weekday.week's.days
             \add Nat0.Fast.sub.saturating (w \into \Nat0.Fast) 1%nat0_fast_decimal)
-          Weekday.week's.days (Weekday.convert.into.nat0.fast &d) &place)
+          Weekday.week's.days (Weekday.represent.nat0.fast &d) &place)
     with | quotient remainder end.
   leibniz (symm &spread) in &quotient, &remainder.
   lemma next
@@ -1583,28 +1583,28 @@ Proof.
           &lower &upper)
     with | low high end.
   match (Date.Law.number.boundedness
-          (Date.convert.from.days
+          (Date.interpret.days
               ((Date.day.number (year's.january.fourth &y) \div Weekday.week's.days
                 \add Nat0.Fast.sub.saturating (w \into \Nat0.Fast) 1%nat0_fast_decimal)
                 \mul (Weekday.week's.days \into \Nat0.Fast)
-                \add Weekday.convert.into.nat0.fast Weekday.Thursday)))
+                \add Weekday.represent.nat0.fast Weekday.Thursday)))
     with | own_low own_high end.
   leibniz
     (Date.Law.number.retraction
       ((Date.day.number (year's.january.fourth &y) \div Weekday.week's.days
         \add Nat0.Fast.sub.saturating (w \into \Nat0.Fast) 1%nat0_fast_decimal)
           \mul (Weekday.week's.days \into \Nat0.Fast)
-        \add Weekday.convert.into.nat0.fast Weekday.Thursday))
+        \add Weekday.represent.nat0.fast Weekday.Thursday))
     in &own_low, &own_high.
   let proof found := Date.Law.year.uniqueness &own_low &own_high &low &high.
-  lemma same_year : year ((X \into Date) \into IsoWeekDate) = year X.
+  lemma same_year : year (X \into Date \into IsoWeekDate) = year X.
   {
     lemma facto
       : Date.year
-          (Date.convert.from.days
+          (Date.interpret.days
             ((Date.day.number (X \into Date) \div Weekday.week's.days)
               \mul (Weekday.week's.days \into \Nat0.Fast)
-              \add Weekday.convert.into.nat0.fast Weekday.Thursday))
+              \add Weekday.represent.nat0.fast Weekday.Thursday))
         = y.
     {
       leibniz
@@ -1615,7 +1615,7 @@ Proof.
     }
     ipso facto.
   }
-  lemma same_week : week ((X \into Date) \into IsoWeekDate) = week X.
+  lemma same_week : week (X \into Date \into IsoWeekDate) = week X.
   {
     lemma facto
       : Nat0.Fast.successor
@@ -1624,10 +1624,10 @@ Proof.
             (Date.day.number
                 (year's.january.fourth
                   (Date.year
-                      (Date.convert.from.days
+                      (Date.interpret.days
                         ((Date.day.number (X \into Date) \div Weekday.week's.days)
                             \mul (Weekday.week's.days \into \Nat0.Fast)
-                          \add Weekday.convert.into.nat0.fast Weekday.Thursday))))
+                          \add Weekday.represent.nat0.fast Weekday.Thursday))))
               \div Weekday.week's.days))
         = w.
     {
@@ -1658,7 +1658,7 @@ Proof.
     }
     ipso facto.
   }
-  lemma same_weekday : weekday ((X \into Date) \into IsoWeekDate) = weekday X.
+  lemma same_weekday : weekday (X \into Date \into IsoWeekDate) = weekday X.
   {
     lemma facto : Date.day's.weekday.number (Date.day.number (X \into Date)) = d.
     {
@@ -1666,14 +1666,14 @@ Proof.
       unfold Date.day's.weekday.number in |- *.
       leibniz
         -> &remainder,
-        -> (Weekday.Law.conversion.nat0.fast.retraction &d)
+        -> (Weekday.Law.interpretation.nat0.fast.retraction &d)
         in |- *.
       quod idem est.
     }
     ipso facto.
   }
   ipso
-    (extensionality ((&X \into Date) \into IsoWeekDate) &X &same_year &same_week
+    (extensionality (&X \into Date \into IsoWeekDate) &X &same_year &same_week
       &same_weekday).
 Qed.
 

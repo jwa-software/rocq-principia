@@ -47,14 +47,12 @@ Definition days : \Nat.Fast := 7.
 
 End week's. (* Weekday.week's *)
 
-Module convert. (* Weekday.convert *)
+Module represent. (* Weekday.represent *)
 
-Module into. (* Weekday.convert.into *)
-
-Module nat. (* Weekday.convert.into.nat *)
+Module nat. (* Weekday.represent.nat *)
 
 (* The weekday's place in the week, [Monday] being 1. *)
-(* Weekday.convert.into.nat.fast *)
+(* Weekday.represent.nat.fast *)
 (* [Weekday -> \Nat.Fast] *)
 Definition fast := \fun (w : Weekday) .
   match w with
@@ -67,12 +65,12 @@ Definition fast := \fun (w : Weekday) .
   | Sunday    => 7
   end.
 
-End nat. (* Weekday.convert.into.nat *)
+End nat. (* Weekday.represent.nat *)
 
-Module nat0. (* Weekday.convert.into.nat0 *)
+Module nat0. (* Weekday.represent.nat0 *)
 
 (* The weekday's place in the week counted from 0, [Monday] being 0. *)
-(* Weekday.convert.into.nat0.fast *)
+(* Weekday.represent.nat0.fast *)
 (* [Weekday -> \Nat0.Fast] *)
 Definition fast := \fun (w : Weekday) .
   match w with
@@ -85,16 +83,16 @@ Definition fast := \fun (w : Weekday) .
   | Sunday    => 6%nat0_fast_decimal
   end.
 
-End nat0. (* Weekday.convert.into.nat0 *)
+End nat0. (* Weekday.represent.nat0 *)
 
-End into. (* Weekday.convert.into *)
+End represent. (* Weekday.represent *)
 
-Module from. (* Weekday.convert.from *)
+Module interpret. (* Weekday.interpret *)
 
-Module nat. (* Weekday.convert.from.nat *)
+Module nat. (* Weekday.interpret.nat *)
 
 (* The weekday at a place in the week, [None] past 7. *)
-(* Weekday.convert.from.nat.fast *)
+(* Weekday.interpret.nat.fast *)
 (* [\Nat.Fast -> Option Weekday] *)
 Definition fast := \fun (n : \Nat.Fast) .
   match n with
@@ -108,12 +106,12 @@ Definition fast := \fun (n : \Nat.Fast) .
   | _ => None
   end.
 
-End nat. (* Weekday.convert.from.nat *)
+End nat. (* Weekday.interpret.nat *)
 
-Module nat0. (* Weekday.convert.from.nat0 *)
+Module nat0. (* Weekday.interpret.nat0 *)
 
 (* The weekday at a place in the week counted from 0, [None] past 6. *)
-(* Weekday.convert.from.nat0.fast *)
+(* Weekday.interpret.nat0.fast *)
 (* [\Nat0.Fast -> Option Weekday] *)
 Definition fast := \fun (k : \Nat0.Fast) .
   match k with
@@ -127,11 +125,9 @@ Definition fast := \fun (k : \Nat0.Fast) .
   | Nat0.Fast.Positive _ => None
   end.
 
-End nat0. (* Weekday.convert.from.nat0 *)
+End nat0. (* Weekday.interpret.nat0 *)
 
-End from. (* Weekday.convert.from *)
-
-End convert. (* Weekday.convert *)
+End interpret. (* Weekday.interpret *)
 
 (* The weekday after, [Monday] after [Sunday]. *)
 (* Weekday.next *)
@@ -164,7 +160,7 @@ Definition prev := \fun (w : Weekday) .
 (* Weekday.equal_to *)
 (* [Weekday -> Weekday -> \Bool] *)
 Definition equal_to := \fun (w1 : Weekday) (w2 : Weekday) .
-  ((convert.into.nat.fast w1) == (convert.into.nat.fast w2)).
+  ((represent.nat.fast w1) == (represent.nat.fast w2)).
 
 Module hash. (* Weekday.hash *)
 
@@ -175,7 +171,7 @@ Module hash. (* Weekday.hash *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Weekday -> S -> S] *)
 Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (w : Weekday)
   (s : S) .
-  Nat.Fast.hash.absorb (convert.into.nat.fast w) s.
+  Nat.Fast.hash.absorb (represent.nat.fast w) s.
 
 End hash. (* Weekday.hash *)
 
@@ -183,25 +179,25 @@ End hash. (* Weekday.hash *)
 (* Weekday.precedes *)
 (* [Weekday -> Weekday -> \Bool] *)
 Definition precedes := \fun (w1 : Weekday) (w2 : Weekday) .
-  ((convert.into.nat.fast w1) \precedes (convert.into.nat.fast w2)).
+  ((represent.nat.fast w1) \precedes (represent.nat.fast w2)).
 
 
 (* Weekday.Precedes *)
 (* [Weekday -> Weekday -> \Prop] *)
 Definition Precedes := \fun (w1 : Weekday) (w2 : Weekday) .
-  (convert.into.nat.fast w1 < convert.into.nat.fast w2)%nat_fast.
+  (represent.nat.fast w1 < represent.nat.fast w2)%nat_fast.
 
 Module Law. (* Weekday.Law *)
 
-Module conversion. (* Weekday.Law.conversion *)
+Module interpretation. (* Weekday.Law.interpretation *)
 
-Module nat. (* Weekday.Law.conversion.nat *)
+Module nat. (* Weekday.Law.interpretation.nat *)
 
-Module fast. (* Weekday.Law.conversion.nat.fast *)
+Module fast. (* Weekday.Law.interpretation.nat.fast *)
 
-(* Weekday.Law.conversion.nat.fast.retraction *)
+(* Weekday.Law.interpretation.nat.fast.retraction *)
 Theorem retraction
-  : \forall (w : Weekday), convert.from.nat.fast (convert.into.nat.fast w) = Some w.
+  : \forall (w : Weekday), interpret.nat.fast (represent.nat.fast w) = Some w.
 Proof.
   intro w.
   match &w with
@@ -209,13 +205,13 @@ Proof.
   end; quod idem est.
 Qed.
 
-(* Every [n] that [convert.from.nat.fast] does not map to a weekday is refused within
+(* Every [n] that [interpret.nat.fast] does not map to a weekday is refused within
  * three bits, so the case analysis on [n] ends there.
  *)
-(* Weekday.Law.conversion.nat.fast.specification *)
+(* Weekday.Law.interpretation.nat.fast.specification *)
 Theorem specification
-  : \forall (n : \Nat.Fast) (w : Weekday), convert.from.nat.fast n = Some w
-    \Biconditional convert.into.nat.fast w = n.
+  : \forall (n : \Nat.Fast) (w : Weekday), interpret.nat.fast n = Some w
+    \Biconditional represent.nat.fast w = n.
 Proof.
   intros n w.
   divide et impera.
@@ -262,34 +258,20 @@ Proof.
         -- ex &e quodlibet.
   - intro e.
     leibniz (symm &e) in |- *.
-    ipso (conversion.nat.fast.retraction &w).
+    ipso (interpretation.nat.fast.retraction &w).
 Qed.
 
-(* Weekday.Law.conversion.nat.fast.injectivity *)
-Theorem injectivity
-  : \forall {w1 : Weekday} {w2 : Weekday}, convert.into.nat.fast w1 = convert.into.nat.fast w2
-    -> w1 = w2.
-Proof.
-  intros w1 w2 e.
-  congru convert.from.nat.fast, &e |- f.
-  leibniz
-    -> (conversion.nat.fast.retraction &w1),
-    -> (conversion.nat.fast.retraction &w2)
-    in &f.
-  ipso (Option.Law.some.injectivity &f).
-Qed.
+End fast. (* Weekday.Law.interpretation.nat.fast *)
 
-End fast. (* Weekday.Law.conversion.nat.fast *)
+End nat. (* Weekday.Law.interpretation.nat *)
 
-End nat. (* Weekday.Law.conversion.nat *)
+Module nat0. (* Weekday.Law.interpretation.nat0 *)
 
-Module nat0. (* Weekday.Law.conversion.nat0 *)
+Module fast. (* Weekday.Law.interpretation.nat0.fast *)
 
-Module fast. (* Weekday.Law.conversion.nat0.fast *)
-
-(* Weekday.Law.conversion.nat0.fast.retraction *)
+(* Weekday.Law.interpretation.nat0.fast.retraction *)
 Theorem retraction
-  : \forall (w : Weekday), convert.from.nat0.fast (convert.into.nat0.fast w) = Some w.
+  : \forall (w : Weekday), interpret.nat0.fast (represent.nat0.fast w) = Some w.
 Proof.
   intro w.
   match &w with
@@ -297,13 +279,13 @@ Proof.
   end; quod idem est.
 Qed.
 
-(* Every [k] that [convert.from.nat0.fast] does not map to a weekday is refused within
+(* Every [k] that [interpret.nat0.fast] does not map to a weekday is refused within
  * three bits, so the case analysis on [k] ends there.
  *)
-(* Weekday.Law.conversion.nat0.fast.specification *)
+(* Weekday.Law.interpretation.nat0.fast.specification *)
 Theorem specification
-  : \forall (k : \Nat0.Fast) (w : Weekday), convert.from.nat0.fast k = Some w
-    \Biconditional convert.into.nat0.fast w = k.
+  : \forall (k : \Nat0.Fast) (w : Weekday), interpret.nat0.fast k = Some w
+    \Biconditional represent.nat0.fast w = k.
 Proof.
   intros k w.
   divide et impera.
@@ -353,28 +335,62 @@ Proof.
         -- ex &e quodlibet.
   - intro e.
     leibniz (symm &e) in |- *.
-    ipso (conversion.nat0.fast.retraction &w).
+    ipso (interpretation.nat0.fast.retraction &w).
 Qed.
 
-(* Weekday.Law.conversion.nat0.fast.injectivity *)
+End fast. (* Weekday.Law.interpretation.nat0.fast *)
+
+End nat0. (* Weekday.Law.interpretation.nat0 *)
+
+End interpretation. (* Weekday.Law.interpretation *)
+
+Module representation. (* Weekday.Law.representation *)
+
+Module nat. (* Weekday.Law.representation.nat *)
+
+Module fast. (* Weekday.Law.representation.nat.fast *)
+
+(* Weekday.Law.representation.nat.fast.injectivity *)
 Theorem injectivity
-  : \forall {w1 : Weekday} {w2 : Weekday}, convert.into.nat0.fast w1 = convert.into.nat0.fast w2
+  : \forall {w1 : Weekday} {w2 : Weekday}, represent.nat.fast w1 = represent.nat.fast w2
     -> w1 = w2.
 Proof.
   intros w1 w2 e.
-  congru convert.from.nat0.fast, &e |- f.
+  congru interpret.nat.fast, &e |- f.
   leibniz
-    -> (conversion.nat0.fast.retraction &w1),
-    -> (conversion.nat0.fast.retraction &w2)
+    -> (interpretation.nat.fast.retraction &w1),
+    -> (interpretation.nat.fast.retraction &w2)
     in &f.
   ipso (Option.Law.some.injectivity &f).
 Qed.
 
-End fast. (* Weekday.Law.conversion.nat0.fast *)
+End fast. (* Weekday.Law.representation.nat.fast *)
 
-End nat0. (* Weekday.Law.conversion.nat0 *)
+End nat. (* Weekday.Law.representation.nat *)
 
-End conversion. (* Weekday.Law.conversion *)
+Module nat0. (* Weekday.Law.representation.nat0 *)
+
+Module fast. (* Weekday.Law.representation.nat0.fast *)
+
+(* Weekday.Law.representation.nat0.fast.injectivity *)
+Theorem injectivity
+  : \forall {w1 : Weekday} {w2 : Weekday}, represent.nat0.fast w1 = represent.nat0.fast w2
+    -> w1 = w2.
+Proof.
+  intros w1 w2 e.
+  congru interpret.nat0.fast, &e |- f.
+  leibniz
+    -> (interpretation.nat0.fast.retraction &w1),
+    -> (interpretation.nat0.fast.retraction &w2)
+    in &f.
+  ipso (Option.Law.some.injectivity &f).
+Qed.
+
+End fast. (* Weekday.Law.representation.nat0.fast *)
+
+End nat0. (* Weekday.Law.representation.nat0 *)
+
+End representation. (* Weekday.Law.representation *)
 
 Module succession. (* Weekday.Law.succession *)
 
@@ -415,12 +431,12 @@ Proof.
   intros w1 w2.
   unfold equal_to in |- *.
   let proof r
-    := Setoid.Decidable.reflection (convert.into.nat.fast &w1) (convert.into.nat.fast &w2).
+    := Setoid.Decidable.reflection (represent.nat.fast &w1) (represent.nat.fast &w2).
   divide et impera.
   - intro c.
-    ipso (conversion.nat.fast.injectivity (modus aequans &r, &c)).
+    ipso (representation.nat.fast.injectivity (modus aequans &r, &c)).
   - intro e.
-    ipso (modus aequans &r, (congru convert.into.nat.fast, &e)).
+    ipso (modus aequans &r, (congru represent.nat.fast, &e)).
 Qed.
 
 End equality. (* Weekday.Law.equality *)
@@ -445,7 +461,7 @@ Theorem irreflexivity : \forall (w : Weekday), \neg (Precedes w w).
 Proof.
   intro w.
   unfold Precedes in |- *.
-  ipso (Nat.Fast.Law.order.strict.irreflexivity (convert.into.nat.fast &w)).
+  ipso (Nat.Fast.Law.order.strict.irreflexivity (represent.nat.fast &w)).
 Qed.
 
 (* Weekday.Law.order.strict.trichotomy *)
@@ -455,11 +471,11 @@ Theorem trichotomy
 Proof.
   intros w1 w2.
   let proof t
-    := Nat.Fast.Law.order.strict.trichotomy (convert.into.nat.fast &w1) (convert.into.nat.fast &w2).
+    := Nat.Fast.Law.order.strict.trichotomy (represent.nat.fast &w1) (represent.nat.fast &w2).
   match &t : Disjunction with | introduction_left less | introduction_right rest end.
   - disj &less, _.
   - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
-    + ipso (_ \disj ((conversion.nat.fast.injectivity &equal) \disj _)).
+    + ipso (_ \disj ((representation.nat.fast.injectivity &equal) \disj _)).
     + ipso (_ \disj (_ \disj &greater)).
 Qed.
 
@@ -469,7 +485,7 @@ Theorem reflection
 Proof.
   intros w1 w2.
   unfold precedes, Precedes in |- *.
-  ipso (Ordered.reflection (convert.into.nat.fast &w1) (convert.into.nat.fast &w2)).
+  ipso (Ordered.reflection (represent.nat.fast &w1) (represent.nat.fast &w2)).
 Qed.
 
 End strict. (* Weekday.Law.order.strict *)

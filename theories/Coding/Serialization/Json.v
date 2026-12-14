@@ -461,8 +461,8 @@ Module code. (* Json.unescape.code *)
 (* Json.unescape.code.unit *)
 (* [Utf8 -> Utf8 -> Utf8 -> Utf8 -> Option \Nat0.Fast] *)
 Definition unit := \fun (h3 : Utf8) (h2 : Utf8) (h1 : Utf8) (h0 : Utf8) .
-  match Utf8.convert.into.hex h3, Utf8.convert.into.hex h2, Utf8.convert.into.hex h1,
-    Utf8.convert.into.hex h0
+  match Utf8.represent.hex h3, Utf8.represent.hex h2, Utf8.represent.hex h1,
+    Utf8.represent.hex h0
   with
   | Some d3, Some d2, Some d1, Some d0 =>
       Some (((d3 \mul 10000 \add d2) \mul 10000 \add d1) \mul 10000 \add d0)%nat0_fast
@@ -502,7 +502,7 @@ Definition quote := \fun (s : Utf8.String) .
     ++ """")%utf8.
 
 (* The generator stands here, before the laws of reading that read its text
- * back; [convert.into] names it again once the readers are defined.
+ * back; [represent] names it again once the readers are defined.
  *)
 Module generator. (* Json.generator *)
 
@@ -528,9 +528,9 @@ Definition string := \fun (j : Json) .
         let signed := \fun (n : Bin.Signed) .
           match n with
           | Bin.Signed.Negative p =>
-              ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p))%utf8
+              ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec p))%utf8
           | Bin.Signed.Zero       => "0"%utf8
-          | Bin.Signed.Positive p => Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)
+          | Bin.Signed.Positive p => Utf8.String.interpret.dec (Nat.Fast.represent.dec p)
           end in
         k ((match x with
             | Bin.Signed.Zero => signed m
@@ -761,7 +761,7 @@ Definition digits := \fun (l : \List[Utf8]) .
         match m with
         | []      => (ds \product [])
         | c :: m' =>
-            match Utf8.convert.into.dec c with
+            match Utf8.represent.dec c with
             | Some digit => go m' (digit :: ds)
             | None       => (ds \product m)
             end
@@ -845,8 +845,8 @@ Definition exponent := \fun (l : \List[Utf8]) .
         Result.Ok
           (match \pi_1 sign with
            | true  =>
-              \negate ((Nat0.Fast.convert.from.dec 0%nat0_fast x) \into Bin.Signed)
-           | false => ((Nat0.Fast.convert.from.dec 0%nat0_fast x) \into Bin.Signed)
+              \negate ((Nat0.Fast.interpret.dec 0%nat0_fast x) \into Bin.Signed)
+           | false => ((Nat0.Fast.interpret.dec 0%nat0_fast x) \into Bin.Signed)
            end \product
             l'')
     end in
@@ -897,11 +897,11 @@ Definition unsigned := \fun (l : \List[Utf8]) .
               match f with
               | None =>
                   Result.Ok
-                    (((Nat0.Fast.convert.from.dec 0%nat0_fast i) \product x) \product l3)
+                    (((Nat0.Fast.interpret.dec 0%nat0_fast i) \product x) \product l3)
               | Some f' =>
                   Result.Ok
-                    (((Nat0.Fast.convert.from.dec
-                          (Nat0.Fast.convert.from.dec 0%nat0_fast i) f') \product
+                    (((Nat0.Fast.interpret.dec
+                          (Nat0.Fast.interpret.dec 0%nat0_fast i) f') \product
                         (x \sub ((count f' 0%nat0_fast) \into Bin.Signed))) \product
                       l3)
               end
@@ -950,7 +950,7 @@ Definition characters := \fun (l : \List[Utf8]) .
       : Result (Error \Product \List[Utf8]) (\List[Utf8] \Product \List[Utf8]) :=
     let prepend := \fun (c : Utf8) (l' : \List[Utf8]) . go l' (c :: r) in
     let unit := \fun (u : \Nat0.Fast) (l' : \List[Utf8]) .
-      match ((U32.convert.from.nat0.fast u) \into Option Utf8) with
+      match ((U32.interpret.nat0.fast u) \into Option Utf8) with
       | Some c => prepend c l'
       | None   => Result.Error (Error.LoneSurrogate \product m)
       end in
@@ -1069,7 +1069,7 @@ Definition primitive := \fun (l : \List[Utf8]) .
                       (\fun (r : \List[Utf8]) . ((Json.Boolean false) \product r))
                         \map (read.literal (("false"%utf8 \into \List[Utf8])) l)
                   | false =>
-                      match Utf8.convert.into.dec c, Utf8.test.code.unit c 0x2d%byte with
+                      match Utf8.represent.dec c, Utf8.test.code.unit c 0x2d%byte with
                       | None, false => Result.Error (Error.UnexpectedCharacter \product l)
                       | _,    _     =>
                           match read.number l with
@@ -1340,20 +1340,18 @@ End read. (* Json.read *)
 Definition fuel := \fun (base : \Nat.Fast) (l : \List[Utf8]) .
   List.fold.right (\fun (_ : Utf8) (n : \Nat.Fast) . (\increment (\increment n))) base l.
 
-Module convert. (* Json.convert *)
+Module represent := generator. (* Json.represent *)
 
-Module into := generator. (* Json.convert.into *)
+Module interpret. (* Json.interpret *)
 
-Module from. (* Json.convert.from *)
-
-Module utf8. (* Json.convert.from.utf8 *)
+Module utf8. (* Json.interpret.utf8 *)
 
 (* The value of the text [s] as RFC 8259 reads one: whitespace, a value and
  * whitespace, on a fuel of two for each character of [s] and one more, which
  * never runs out. A refusal holds its reason and the number of characters of
  * [s] before the point it stopped at.
  *)
-(* Json.convert.from.utf8.string *)
+(* Json.interpret.utf8.string *)
 (* [Utf8.String -> Result (Error \Product \Nat0.Fast) Json] *)
 Definition string := \fun (s : Utf8.String) .
   let l := (s \into \List[Utf8]) in
@@ -1368,11 +1366,9 @@ Definition string := \fun (s : Utf8.String) .
       end
   end.
 
-End utf8. (* Json.convert.from.utf8 *)
+End utf8. (* Json.interpret.utf8 *)
 
-End from. (* Json.convert.from *)
-
-End convert. (* Json.convert *)
+End interpret. (* Json.interpret *)
 
 Module Law. (* Json.Law *)
 
@@ -1387,7 +1383,7 @@ Lemma reason
       a = Error.OutOfFuel.
 Proof.
   intros A B a x r e.
-  match (Product.Law.introduction.injectivity (Result.Law.error.injectivity &e)) with | ea _ end.
+  match (Product.Law.injectivity (Result.Law.error.injectivity &e)) with | ea _ end.
   ipso &ea.
 Qed.
 
@@ -1601,7 +1597,7 @@ Proof.
   intros significand1 exponent1 significand2 exponent2 e.
   congru number, e |- e'.
   simpl e'.
-  ipso (Product.Law.introduction.injectivity (Option.Law.some.injectivity e')).
+  ipso (Product.Law.injectivity (Option.Law.some.injectivity e')).
 Qed.
 
 (* Json.Law.number.specification *)
@@ -1617,7 +1613,7 @@ Proof.
     + ex &e quodlibet.
     + ex &e quodlibet.
     + simpl &e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
       | em ex
       end.
       leibniz
@@ -2788,16 +2784,16 @@ End quotation. (* Json.Law.quotation *)
 Lemma dec_prefix
   : \forall {c : Utf8} {K : Literal.DEC.Unsigned -> Literal.DEC.Unsigned} {k : Literal.DEC.Unsigned}
         (l : \List[Utf8]),
-      ((Utf8.String.convert.from.dec (K k)) \into \List[Utf8])
-      = c :: ((Utf8.String.convert.from.dec k) \into \List[Utf8])
-      -> ((Utf8.String.convert.from.dec (K k)) \into \List[Utf8]) ++ l
-         = c :: (((Utf8.String.convert.from.dec k) \into \List[Utf8]) ++ l).
+      ((Utf8.String.interpret.dec (K k)) \into \List[Utf8])
+      = c :: ((Utf8.String.interpret.dec k) \into \List[Utf8])
+      -> ((Utf8.String.interpret.dec (K k)) \into \List[Utf8]) ++ l
+         = c :: (((Utf8.String.interpret.dec k) \into \List[Utf8]) ++ l).
 Proof.
   intros c K k l e.
   leibniz
     -> &e,
     -> (List.Law.concatenation.case.recurrence &c
-          (((Utf8.String.convert.from.dec &k) \into \List[Utf8])) &l)
+          (((Utf8.String.interpret.dec &k) \into \List[Utf8])) &l)
     in |- *.
   quod idem est.
 Qed.
@@ -3028,9 +3024,9 @@ Lemma loop
             let signed := \fun (n : Bin.Signed) .
               match n with
               | Bin.Signed.Negative p =>
-                  ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p))%utf8
+                  ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec p))%utf8
               | Bin.Signed.Zero       => "0"%utf8
-              | Bin.Signed.Positive p => Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)
+              | Bin.Signed.Positive p => Utf8.String.interpret.dec (Nat.Fast.represent.dec p)
               end in
             k ((match x with
                 | Bin.Signed.Zero => signed m
@@ -3157,9 +3153,9 @@ Theorem number
       = let signed := \fun (n : Bin.Signed) .
           match n with
           | Bin.Signed.Negative p =>
-              ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p))%utf8
+              ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec p))%utf8
           | Bin.Signed.Zero       => "0"%utf8
-          | Bin.Signed.Positive p => Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)
+          | Bin.Signed.Positive p => Utf8.String.interpret.dec (Nat.Fast.represent.dec p)
           end in
         match x with
         | Bin.Signed.Zero => signed m
@@ -3329,7 +3325,7 @@ Lemma loop
             match m with
             | []      => (ds \product [])
             | c :: m' =>
-                match Utf8.convert.into.dec c with
+                match Utf8.represent.dec c with
                 | Some digit => go m' (digit :: ds)
                 | None       => (ds \product m)
                 end
@@ -3351,7 +3347,7 @@ Proof.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
-    match (Utf8.convert.into.dec &c) with | None | Some digit end; try? [quod idem est].
+    match (Utf8.represent.dec &c) with | None | Some digit end; try? [quod idem est].
     leibniz
       -> (&IH (&digit :: &ds)),
       -> (&IH (&digit :: []))
@@ -3372,7 +3368,7 @@ Qed.
 Theorem recurrence
   : \forall (c : Utf8) (l : \List[Utf8]),
       read.digits (c :: l)
-      = match Utf8.convert.into.dec c with
+      = match Utf8.represent.dec c with
         | Some digit => Product.map.first digit (read.digits l)
         | None       => (Literal.DEC.Unsigned.End \product (c :: l))
         end.
@@ -3383,68 +3379,68 @@ Proof.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  match (Utf8.convert.into.dec &c) with | None | Some digit end; try? [quod idem est].
+  match (Utf8.represent.dec &c) with | None | Some digit end; try? [quod idem est].
   ipso (reading.digits.loop &l (&digit :: [])).
 Qed.
 
 End case. (* Json.Law.reading.digits.case *)
 
-(* [read.digits] reads back the digits [Utf8.String.convert.from.dec] writes,
+(* [read.digits] reads back the digits [Utf8.String.interpret.dec] writes,
  * when no digit follows them.
  *)
 (* Json.Law.reading.digits.inversion *)
 Theorem inversion
   : \forall (d : Literal.DEC.Unsigned) (l : \List[Utf8]),
       read.digits l = (Literal.DEC.Unsigned.End \product l) ->
-      read.digits (((Utf8.String.convert.from.dec d) \into \List[Utf8]) ++ l)
+      read.digits (((Utf8.String.interpret.dec d) \into \List[Utf8]) ++ l)
         = (d \product l).
 Proof.
   intros d l h.
   lemma step
     : \forall (c : Utf8) (k : Literal.DEC.Unsigned),
-        read.digits ((c :: ((Utf8.String.convert.from.dec k) \into \List[Utf8])) ++ &l)
-        = match Utf8.convert.into.dec c with
+        read.digits ((c :: ((Utf8.String.interpret.dec k) \into \List[Utf8])) ++ &l)
+        = match Utf8.represent.dec c with
           | Some digit =>
               Product.map.first digit
-                (read.digits (((Utf8.String.convert.from.dec k) \into \List[Utf8]) ++ &l))
+                (read.digits (((Utf8.String.interpret.dec k) \into \List[Utf8]) ++ &l))
           | None =>
               (Literal.DEC.Unsigned.End
-                \product (c :: (((Utf8.String.convert.from.dec k) \into \List[Utf8]) ++ &l)))
+                \product (c :: (((Utf8.String.interpret.dec k) \into \List[Utf8]) ++ &l)))
           end.
   {
     intros c k.
     leibniz
       (List.Law.concatenation.case.recurrence c
-        (((Utf8.String.convert.from.dec k) \into \List[Utf8])) &l)
+        (((Utf8.String.interpret.dec k) \into \List[Utf8])) &l)
       in |- *.
     ipso
       (reading.digits.case.recurrence c
-        (((Utf8.String.convert.from.dec k) \into \List[Utf8]) ++ &l)).
+        (((Utf8.String.interpret.dec k) \into \List[Utf8]) ++ &l)).
   }
   match &d with
   | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   end by Literal.DEC.Unsigned.induction.
   - ipso &h.
-  - leibniz (Utf8.String.Law.conversion.dec.case.recurrence.zero &d') in |- *.
+  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.zero &d') in |- *.
     ipso (trans (&step "0"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - leibniz (Utf8.String.Law.conversion.dec.case.recurrence.one &d') in |- *.
+  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.one &d') in |- *.
     ipso (trans (&step "1"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - leibniz (Utf8.String.Law.conversion.dec.case.recurrence.two &d') in |- *.
+  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.two &d') in |- *.
     ipso (trans (&step "2"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - leibniz (Utf8.String.Law.conversion.dec.case.recurrence.three &d') in |- *.
+  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.three &d') in |- *.
     ipso (trans (&step "3"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - leibniz (Utf8.String.Law.conversion.dec.case.recurrence.four &d') in |- *.
+  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.four &d') in |- *.
     ipso (trans (&step "4"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - leibniz (Utf8.String.Law.conversion.dec.case.recurrence.five &d') in |- *.
+  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.five &d') in |- *.
     ipso (trans (&step "5"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - leibniz (Utf8.String.Law.conversion.dec.case.recurrence.six &d') in |- *.
+  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.six &d') in |- *.
     ipso (trans (&step "6"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - leibniz (Utf8.String.Law.conversion.dec.case.recurrence.seven &d') in |- *.
+  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.seven &d') in |- *.
     ipso (trans (&step "7"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - leibniz (Utf8.String.Law.conversion.dec.case.recurrence.eight &d') in |- *.
+  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.eight &d') in |- *.
     ipso (trans (&step "8"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - leibniz (Utf8.String.Law.conversion.dec.case.recurrence.nine &d') in |- *.
+  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.nine &d') in |- *.
     ipso (trans (&step "9"%utf8c &d'), (congru (Product.map.first _), &IH)).
 Qed.
 
@@ -3457,7 +3453,7 @@ Proof.
   - exists [].
     quod idem est.
   - leibniz (reading.digits.case.recurrence &c &l') in |- *.
-    match (Utf8.convert.into.dec &c) with | | digit end.
+    match (Utf8.represent.dec &c) with | | digit end.
     + exists [].
       quod idem est.
     + match (read.digits &l') with | d r end.
@@ -3489,34 +3485,34 @@ Proof.
   simpl &d.
   match &d' with | | t | t | t | t | t | t | t | t | t | t end.
   - ex (&nz (&y \product &r) &e) quodlibet.
-  - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+  - match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz (symm &er) in |- *.
     ipso &d.
-  - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+  - match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz (symm &er) in |- *.
     ipso &d.
-  - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+  - match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz (symm &er) in |- *.
     ipso &d.
-  - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+  - match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz (symm &er) in |- *.
     ipso &d.
-  - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+  - match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz (symm &er) in |- *.
     ipso &d.
-  - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+  - match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz (symm &er) in |- *.
     ipso &d.
-  - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+  - match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz (symm &er) in |- *.
     ipso &d.
-  - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+  - match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz (symm &er) in |- *.
     ipso &d.
-  - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+  - match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz (symm &er) in |- *.
     ipso &d.
-  - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+  - match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz (symm &er) in |- *.
     ipso &d.
 Qed.
@@ -3571,36 +3567,36 @@ Theorem inversion
   : \forall (p : \Nat.Fast) (l : \List[Utf8]),
       read.digits l = (Literal.DEC.Unsigned.End \product l) ->
       read.integer
-        (((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) \into \List[Utf8])
+        (((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8])
           ++ l)
-      = Result.Ok ((Nat.Fast.convert.into.dec p) \product l).
+      = Result.Ok ((Nat.Fast.represent.dec p) \product l).
 Proof.
   intros p l h.
   let proof positive := Nat.Fast.Law.dec.leading.positivity &p.
-  let proof digits := reading.digits.inversion (Nat.Fast.convert.into.dec &p) &l &h.
+  let proof digits := reading.digits.inversion (Nat.Fast.represent.dec &p) &l &h.
   apply \delta-reduction read.integer to |- *.
   apply \beta-reduction to |- *.
   leibniz &digits in |- *.
-  match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
+  match (Nat.Fast.represent.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
   - ex &positive quodlibet.
   - ex &positive quodlibet.
-  - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.one &d)) in |- *.
+  - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.one &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.two &d)) in |- *.
+  - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.two &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.three &d)) in |- *.
+  - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.three &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.four &d)) in |- *.
+  - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.four &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.five &d)) in |- *.
+  - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.five &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.six &d)) in |- *.
+  - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.six &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.seven &d)) in |- *.
+  - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.seven &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.eight &d)) in |- *.
+  - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.eight &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.nine &d)) in |- *.
+  - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.nine &d)) in |- *.
     quod idem est.
 Qed.
 
@@ -3614,7 +3610,7 @@ Proof.
   - ex &e quodlibet.
   - unfold read.integer in &e.
     match (Utf8.test.code.unit &c 0x30%byte) with | | end.
-    + match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+    + match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
       exists (&c :: []).
       leibniz &er in |- *.
       quod idem est.
@@ -3623,34 +3619,34 @@ Proof.
       simpl &d.
       match &d' with | | t | t | t | t | t | t | t | t | t | t end.
       * ex &e quodlibet.
-      * match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+      * match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz (symm &er) in |- *.
         ipso &d.
-      * match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+      * match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz (symm &er) in |- *.
         ipso &d.
-      * match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+      * match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz (symm &er) in |- *.
         ipso &d.
-      * match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+      * match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz (symm &er) in |- *.
         ipso &d.
-      * match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+      * match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz (symm &er) in |- *.
         ipso &d.
-      * match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+      * match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz (symm &er) in |- *.
         ipso &d.
-      * match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+      * match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz (symm &er) in |- *.
         ipso &d.
-      * match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+      * match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz (symm &er) in |- *.
         ipso &d.
-      * match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+      * match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz (symm &er) in |- *.
         ipso &d.
-      * match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+      * match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz (symm &er) in |- *.
         ipso &d.
 Qed.
@@ -3693,7 +3689,7 @@ Proof.
   intros l f r e.
   match &l with | | c l' end.
   - simpl &e.
-    match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+    match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     exists [].
     leibniz (symm &er) in |- *.
     quod idem est.
@@ -3709,7 +3705,7 @@ Proof.
       end.
       exists (&c :: &p).
       ipso (trans (congru (List.Cons &c), &ep), (symm (List.Law.concatenation.case.recurrence &c &p _))).
-    + match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+    + match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
       exists [].
       leibniz (symm &er) in |- *.
       quod idem est.
@@ -3753,74 +3749,74 @@ Lemma positive
   : \forall (q : \Nat.Fast) (l : \List[Utf8]),
       read.digits l = (Literal.DEC.Unsigned.End \product l) ->
       read.exponent
-        ((("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec q))%utf8 \into \List[Utf8])
+        ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8 \into \List[Utf8])
           ++ l)
       = Result.Ok ((Bin.Signed.Positive q) \product l).
 Proof.
   intros q l hd.
-  let proof digits := reading.digits.inversion (Nat.Fast.convert.into.dec &q) &l &hd.
+  let proof digits := reading.digits.inversion (Nat.Fast.represent.dec &q) &l &hd.
   let proof value := Nat0.Fast.Law.dec.section (Nat0.Fast.Positive &q).
-  apply \delta-reduction Nat0.Fast.convert.into.dec to &value.
+  apply \delta-reduction Nat0.Fast.represent.dec to &value.
   apply \beta-reduction to &value.
   apply \iota-reduction to &value.
   let proof positive := Nat.Fast.Law.dec.leading.positivity &q.
   lemma unfolded
     : read.exponent
-        ((("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 \into \List[Utf8])
+        ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])
           ++ &l)
       = match read.digits
-        (((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)) \into \List[Utf8])
+        (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)) \into \List[Utf8])
           ++ &l)
           with
         | Literal.DEC.Unsigned.End \product _ =>
-            match ((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)) \into \List[Utf8])
+            match ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)) \into \List[Utf8])
               ++ &l with
             | []      => Result.Error (Error.UnexpectedEnd \product [])
             | d :: l' => Result.Error (Error.UnexpectedCharacter \product (d :: l'))
             end
         | y \product l' =>
             Result.Ok
-              (((Nat0.Fast.convert.from.dec 0%nat0_fast y) \into Bin.Signed)
+              (((Nat0.Fast.interpret.dec 0%nat0_fast y) \into Bin.Signed)
                 \product l')
         end.
   {
     let proof u
-      : (("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 \into \List[Utf8])
+      : (("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])
           ++ &l
         = "e"%utf8c
-          :: (((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)) \into \List[Utf8])
+          :: (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)) \into \List[Utf8])
               ++ &l)
       := List.Law.concatenation.case.recurrence "e"%utf8c
-          (((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)) \into \List[Utf8]))
+          (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)) \into \List[Utf8]))
           &l.
     leibniz &u in |- *.
-    match (Nat.Fast.convert.into.dec &q) with | | d | d | d | d | d | d | d | d | d | d end.
+    match (Nat.Fast.represent.dec &q) with | | d | d | d | d | d | d | d | d | d | d end.
     - ex &positive quodlibet.
     - ex &positive quodlibet.
-    - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.one &d)) in |- *.
+    - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.one &d)) in |- *.
       quod idem est.
-    - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.two &d)) in |- *.
+    - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.two &d)) in |- *.
       quod idem est.
-    - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.three &d)) in |- *.
+    - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.three &d)) in |- *.
       quod idem est.
-    - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.four &d)) in |- *.
+    - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.four &d)) in |- *.
       quod idem est.
-    - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.five &d)) in |- *.
+    - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.five &d)) in |- *.
       quod idem est.
-    - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.six &d)) in |- *.
+    - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.six &d)) in |- *.
       quod idem est.
-    - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.seven &d)) in |- *.
+    - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.seven &d)) in |- *.
       quod idem est.
-    - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.eight &d)) in |- *.
+    - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.eight &d)) in |- *.
       quod idem est.
-    - leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.nine &d)) in |- *.
+    - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.nine &d)) in |- *.
       quod idem est.
   }
   leibniz
     -> &unfolded,
     -> &digits
     in |- *.
-  match (Nat.Fast.convert.into.dec &q) with | | d | d | d | d | d | d | d | d | d | d end.
+  match (Nat.Fast.represent.dec &q) with | | d | d | d | d | d | d | d | d | d | d end.
   - ex &positive quodlibet.
   - ex &positive quodlibet.
   - simpl &value |- *. leibniz &value in |- *. quod idem est.
@@ -3840,25 +3836,25 @@ Lemma negative
   : \forall (q : \Nat.Fast) (l : \List[Utf8]),
       read.digits l = (Literal.DEC.Unsigned.End \product l) ->
       read.exponent
-        ((("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec q)))%utf8 \into \List[Utf8])
+        ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q)))%utf8 \into \List[Utf8])
           ++ l)
       = Result.Ok ((Bin.Signed.Negative q) \product l).
 Proof.
   intros q l hd.
-  let proof digits := reading.digits.inversion (Nat.Fast.convert.into.dec &q) &l &hd.
+  let proof digits := reading.digits.inversion (Nat.Fast.represent.dec &q) &l &hd.
   let proof value := Nat0.Fast.Law.dec.section (Nat0.Fast.Positive &q).
   simpl &value.
   let proof positive := Nat.Fast.Law.dec.leading.positivity &q.
   lemma unfolded
     : read.exponent
-        ((("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8 \into \List[Utf8])
+        ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])
           ++ &l)
       = match read.digits
-        (((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)) \into \List[Utf8])
+        (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)) \into \List[Utf8])
           ++ &l)
           with
         | Literal.DEC.Unsigned.End \product _ =>
-            match ((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)) \into \List[Utf8])
+            match ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)) \into \List[Utf8])
               ++ &l with
             | []      => Result.Error (Error.UnexpectedEnd \product [])
             | d :: l' => Result.Error (Error.UnexpectedCharacter \product (d :: l'))
@@ -3866,13 +3862,13 @@ Proof.
         | y \product l' =>
             Result.Ok
               ((\negate
-                ((Nat0.Fast.convert.from.dec 0%nat0_fast y) \into Bin.Signed))
+                ((Nat0.Fast.interpret.dec 0%nat0_fast y) \into Bin.Signed))
                 \product l')
         end.
   {
-    let x := ((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)) \into \List[Utf8]) in |- *.
+    let x := ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)) \into \List[Utf8]) in |- *.
     let proof u
-      : (("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8 \into \List[Utf8])
+      : (("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])
           ++ &l
         = "e"%utf8c :: (("-"%utf8c :: &x) ++ &l)
       := List.Law.concatenation.case.recurrence "e"%utf8c ("-"%utf8c :: &x) &l.
@@ -3886,7 +3882,7 @@ Proof.
     -> &unfolded,
     -> &digits
     in |- *.
-  match (Nat.Fast.convert.into.dec &q) with | | d | d | d | d | d | d | d | d | d | d end.
+  match (Nat.Fast.represent.dec &q) with | | d | d | d | d | d | d | d | d | d | d end.
   - ex &positive quodlibet.
   - ex &positive quodlibet.
   - simpl &value |- *. leibniz &value in |- *. quod idem est.
@@ -3908,7 +3904,7 @@ Proof.
   intros l x r e.
   match &l with | | c l' end.
   - simpl &e.
-    match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+    match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     exists [].
     leibniz (symm &er) in |- *.
     quod idem est.
@@ -3956,7 +3952,7 @@ Proof.
             end.
             exists (&c :: &p).
             ipso (trans (congru (List.Cons &c), &ep), (symm (List.Law.concatenation.case.recurrence &c &p _))).
-    + match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+    + match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
       exists [].
       leibniz (symm &er) in |- *.
       quod idem est.
@@ -3994,7 +3990,7 @@ Lemma unsigned
       read.fraction r = Result.Ok (None \product r) ->
       read.exponent r = Result.Ok (x \product l) ->
       read.number.unsigned
-        (((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) \into \List[Utf8])
+        (((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8])
           ++ r)
       = Result.Ok (((Nat0.Fast.Positive p) \product x) \product l).
 Proof.
@@ -4018,36 +4014,36 @@ Qed.
 Lemma positivity
   : \forall (p : \Nat.Fast) (r : \List[Utf8]),
       read.number
-        (((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) \into \List[Utf8])
+        (((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8])
           ++ r)
       = (Product.map.first (Product.map.first (\into Bin.Signed)))
           \map
             (read.number.unsigned
-              (((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) \into \List[Utf8])
+              (((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8])
                 ++ r)).
 Proof.
   intros p r.
   let proof positive := Nat.Fast.Law.dec.leading.positivity &p.
-  match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
+  match (Nat.Fast.represent.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
   - ex &positive quodlibet.
   - ex &positive quodlibet.
-  - leibniz (dec_prefix &r (Utf8.String.Law.conversion.dec.case.recurrence.one &d)) in |- *.
+  - leibniz (dec_prefix &r (Utf8.String.Law.interpretation.dec.case.recurrence.one &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &r (Utf8.String.Law.conversion.dec.case.recurrence.two &d)) in |- *.
+  - leibniz (dec_prefix &r (Utf8.String.Law.interpretation.dec.case.recurrence.two &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &r (Utf8.String.Law.conversion.dec.case.recurrence.three &d)) in |- *.
+  - leibniz (dec_prefix &r (Utf8.String.Law.interpretation.dec.case.recurrence.three &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &r (Utf8.String.Law.conversion.dec.case.recurrence.four &d)) in |- *.
+  - leibniz (dec_prefix &r (Utf8.String.Law.interpretation.dec.case.recurrence.four &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &r (Utf8.String.Law.conversion.dec.case.recurrence.five &d)) in |- *.
+  - leibniz (dec_prefix &r (Utf8.String.Law.interpretation.dec.case.recurrence.five &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &r (Utf8.String.Law.conversion.dec.case.recurrence.six &d)) in |- *.
+  - leibniz (dec_prefix &r (Utf8.String.Law.interpretation.dec.case.recurrence.six &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &r (Utf8.String.Law.conversion.dec.case.recurrence.seven &d)) in |- *.
+  - leibniz (dec_prefix &r (Utf8.String.Law.interpretation.dec.case.recurrence.seven &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &r (Utf8.String.Law.conversion.dec.case.recurrence.eight &d)) in |- *.
+  - leibniz (dec_prefix &r (Utf8.String.Law.interpretation.dec.case.recurrence.eight &d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &r (Utf8.String.Law.conversion.dec.case.recurrence.nine &d)) in |- *.
+  - leibniz (dec_prefix &r (Utf8.String.Law.interpretation.dec.case.recurrence.nine &d)) in |- *.
     quod idem est.
 Qed.
 
@@ -4079,27 +4075,27 @@ Lemma negative
       read.fraction r = Result.Ok (None \product r) ->
       read.exponent r = Result.Ok (x \product l) ->
       read.number
-        ((("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p))%utf8 \into \List[Utf8])
+        ((("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec p))%utf8 \into \List[Utf8])
           ++ r)
       = Result.Ok (((Bin.Signed.Negative p) \product x) \product l).
 Proof.
   intros p r x l hd hf he.
   lemma signed
     : read.number
-        ((("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))%utf8 \into \List[Utf8])
+        ((("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &p))%utf8 \into \List[Utf8])
           ++ &r)
       = (Product.map.first
             (Product.map.first
               (\fun (n : \Nat0.Fast) . \negate (n \into Bin.Signed))))
           \map
             (read.number.unsigned
-              (((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) \into \List[Utf8])
+              (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
                 ++ &r)).
   {
-    let t := ((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) \into \List[Utf8])
+    let t := ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
       in |- *.
     let proof u
-      : (("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))%utf8 \into \List[Utf8])
+      : (("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &p))%utf8 \into \List[Utf8])
           ++ &r
         = "-"%utf8c :: (&t ++ &r)
       := List.Law.concatenation.case.recurrence "-"%utf8c &t &r.
@@ -4121,7 +4117,7 @@ Lemma positive
       read.fraction r = Result.Ok (None \product r) ->
       read.exponent r = Result.Ok (x \product l) ->
       read.number
-        (((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec p)) \into \List[Utf8])
+        (((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8])
           ++ r)
       = Result.Ok (((Bin.Signed.Positive p) \product x) \product l).
 Proof.
@@ -4187,30 +4183,30 @@ Proof.
   match &x with | q | | q end.
   - lemma hdq
       : read.digits
-          ((("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8 \into \List[Utf8])
+          ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])
             ++ &l)
         = (Literal.DEC.Unsigned.End \product
-            ((("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8 \into \List[Utf8])
+            ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])
               ++ &l)).
     {
       leibniz
         (character_prefix "e"%utf8 "e"%utf8c
-          ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 &l (refl _))
+          ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 &l (refl _))
         in |- *.
       quod idem est.
     }
     lemma hfq
       : read.fraction
-          ((("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8 \into \List[Utf8])
+          ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])
             ++ &l)
         = Result.Ok
             (None \product
-              ((("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8 \into \List[Utf8])
+              ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])
                 ++ &l)).
     {
       leibniz
         (character_prefix "e"%utf8 "e"%utf8c
-          ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 &l (refl _))
+          ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 &l (refl _))
         in |- *.
       quod idem est.
     }
@@ -4219,16 +4215,16 @@ Proof.
     + lemma text
         : ((generator.utf8.string (Json.Number (Bin.Signed.Negative &p) (Bin.Signed.Negative &q))) \into \List[Utf8])
             ++ &l
-          = (("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))%utf8 \into \List[Utf8])
+          = (("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &p))%utf8 \into \List[Utf8])
             ++
-                ((("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8 \into \List[Utf8])
+                ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])
                 ++ &l).
       {
         leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) (Bin.Signed.Negative &q)) in |- *.
         ipso
           (reading.number.composition
-            ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))%utf8
-            ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8
+            ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &p))%utf8
+            ("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8
             &l).
       }
       leibniz &text in |- *.
@@ -4238,14 +4234,14 @@ Proof.
             ++ &l
           = ("0"%utf8 \into \List[Utf8])
             ++
-                ((("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8 \into \List[Utf8])
+                ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])
                 ++ &l).
       {
         leibniz (generation.utf8.string.case.base.number Bin.Signed.Zero (Bin.Signed.Negative &q)) in |- *.
         ipso
           (reading.number.composition
             "0"%utf8
-              ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8
+              ("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8
                 &l).
       }
       leibniz &text in |- *.
@@ -4253,16 +4249,16 @@ Proof.
     + lemma text
         : ((generator.utf8.string (Json.Number (Bin.Signed.Positive &p) (Bin.Signed.Negative &q))) \into \List[Utf8])
             ++ &l
-          = ((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) \into \List[Utf8])
+          = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
             ++
-                ((("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8 \into \List[Utf8])
+                ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])
                 ++ &l).
       {
         leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) (Bin.Signed.Negative &q)) in |- *.
         ipso
           (reading.number.composition
-            (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))
-            ("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8
+            (Utf8.String.interpret.dec (Nat.Fast.represent.dec &p))
+            ("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8
             &l).
       }
       leibniz &text in |- *.
@@ -4271,7 +4267,7 @@ Proof.
     + lemma text
         : ((generator.utf8.string (Json.Number (Bin.Signed.Negative &p) Bin.Signed.Zero)) \into \List[Utf8])
             ++ &l
-          = (("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))%utf8 \into \List[Utf8])
+          = (("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &p))%utf8 \into \List[Utf8])
             ++ &l.
       {
         leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) Bin.Signed.Zero) in |- *.
@@ -4292,7 +4288,7 @@ Proof.
     + lemma text
         : ((generator.utf8.string (Json.Number (Bin.Signed.Positive &p) Bin.Signed.Zero)) \into \List[Utf8])
             ++ &l
-          = ((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) \into \List[Utf8])
+          = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
             ++ &l.
       {
         leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) Bin.Signed.Zero) in |- *.
@@ -4302,30 +4298,30 @@ Proof.
       ipso (reading.number.significand.positive &p &l Bin.Signed.Zero &l &hd &hf &he).
   - lemma hdq
       : read.digits
-          ((("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 \into \List[Utf8])
+          ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])
             ++ &l)
         = (Literal.DEC.Unsigned.End \product
-            ((("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 \into \List[Utf8])
+            ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])
               ++ &l)).
     {
       leibniz
         (character_prefix "e"%utf8 "e"%utf8c
-          (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)) &l (refl _))
+          (Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)) &l (refl _))
         in |- *.
       quod idem est.
     }
     lemma hfq
       : read.fraction
-          ((("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 \into \List[Utf8])
+          ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])
             ++ &l)
         = Result.Ok
             (None \product
-              ((("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 \into \List[Utf8])
+              ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])
                 ++ &l)).
     {
       leibniz
         (character_prefix "e"%utf8 "e"%utf8c
-          (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)) &l (refl _))
+          (Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)) &l (refl _))
         in |- *.
       quod idem est.
     }
@@ -4334,16 +4330,16 @@ Proof.
     + lemma text
         : ((generator.utf8.string (Json.Number (Bin.Signed.Negative &p) (Bin.Signed.Positive &q))) \into \List[Utf8])
             ++ &l
-          = (("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))%utf8 \into \List[Utf8])
+          = (("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &p))%utf8 \into \List[Utf8])
             ++
-                ((("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 \into \List[Utf8])
+                ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])
                   ++ &l).
       {
         leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) (Bin.Signed.Positive &q)) in |- *.
         ipso
           (reading.number.composition
-            ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))%utf8
-            ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8
+            ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &p))%utf8
+            ("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8
             &l).
       }
       leibniz &text in |- *.
@@ -4353,29 +4349,29 @@ Proof.
             ++ &l
           = ("0"%utf8 \into \List[Utf8])
             ++
-                ((("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 \into \List[Utf8])
+                ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])
                   ++ &l).
       {
         leibniz (generation.utf8.string.case.base.number Bin.Signed.Zero (Bin.Signed.Positive &q)) in |- *.
         ipso
           (reading.number.composition
-            "0"%utf8 ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 &l).
+            "0"%utf8 ("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 &l).
       }
       leibniz &text in |- *.
       ipso (reading.number.significand.zero _ (Bin.Signed.Positive &q) &l &hfq &heq).
     + lemma text
         : ((generator.utf8.string (Json.Number (Bin.Signed.Positive &p) (Bin.Signed.Positive &q))) \into \List[Utf8])
             ++ &l
-          = ((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) \into \List[Utf8])
+          = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
             ++
-                ((("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 \into \List[Utf8])
+                ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])
                   ++ &l).
       {
         leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) (Bin.Signed.Positive &q)) in |- *.
         ipso
           (reading.number.composition
-            (Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p))
-            ("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8
+            (Utf8.String.interpret.dec (Nat.Fast.represent.dec &p))
+            ("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8
             &l).
       }
       leibniz &text in |- *.
@@ -4400,7 +4396,7 @@ Proof.
         lemma er : &l3 = &r.
         {
           match &f with | | f' end;
-            match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er
+            match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er
               end;
             ipso &er.
         }
@@ -4455,7 +4451,7 @@ Proof.
       apply \delta-reduction (_ \map _) to &e.
       apply \beta-reduction to &e.
       simpl &e.
-      match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+      match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
       leibniz (symm &er) in |- *.
       ipso (reading.number.unsigned.consumption [] &z &r' &E).
     + ex &e quodlibet.
@@ -4465,7 +4461,7 @@ Proof.
         apply \delta-reduction (_ \map _) to &e.
         apply \beta-reduction to &e.
         simpl &e.
-        match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+        match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         match (reading.number.unsigned.consumption &l' &z &r' &E) with | introduction p ep end.
         exists (&c :: &p).
         leibniz (List.Law.concatenation.case.recurrence &c &p &r) in |- *.
@@ -4480,7 +4476,7 @@ Proof.
         apply \delta-reduction (_ \map _) to &e.
         apply \beta-reduction to &e.
         simpl &e.
-        match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+        match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz (symm &er) in |- *.
         ipso (reading.number.unsigned.consumption (&c :: &l') &z &r' &E).
       * ex &e quodlibet.
@@ -4534,7 +4530,7 @@ Lemma loop
             : Result (Error \Product \List[Utf8]) (\List[Utf8] \Product \List[Utf8]) :=
           let prepend := \fun (c : Utf8) (l' : \List[Utf8]) . go l' (c :: r) in
           let unit := \fun (u : \Nat0.Fast) (l' : \List[Utf8]) .
-            match ((U32.convert.from.nat0.fast u) \into Option Utf8) with
+            match ((U32.interpret.nat0.fast u) \into Option Utf8) with
             | Some c => prepend c l'
             | None   => Result.Error (Error.LoneSurrogate \product m)
             end in
@@ -4668,7 +4664,7 @@ Proof.
                 \and (&low \precedes_or_equal_to 1101111111111111%nat0_fast)))
             with | | end; try? [quod idem est].
             match
-              ((U32.convert.from.nat0.fast
+              ((U32.interpret.nat0.fast
                   (10000000000000000
                     \add Nat0.Fast.sub.saturating &high 1101100000000000 \mul 10000000000
                     \add Nat0.Fast.sub.saturating &low 1101110000000000)%nat0_fast)
@@ -4690,7 +4686,7 @@ Proof.
             match &p with | cs rest end.
             quod idem est.
           ++
-            match ((U32.convert.from.nat0.fast &high) \into Option Utf8) with | | c end;
+            match ((U32.interpret.nat0.fast &high) \into Option Utf8) with | | c end;
               try? [quod idem est].
             leibniz
               -> (&IH &l5
@@ -4739,7 +4735,7 @@ Theorem recurrence
       = let prepend := \fun (c : Utf8) (l' : \List[Utf8]) .
           (Product.map.first (\fun (s : \List[Utf8]) . c :: s)) \map (read.characters l') in
         let unit := \fun (u : \Nat0.Fast) (l' : \List[Utf8]) .
-          match ((U32.convert.from.nat0.fast u) \into Option Utf8) with
+          match ((U32.interpret.nat0.fast u) \into Option Utf8) with
           | Some c => prepend c l'
           | None   => Result.Error (Error.LoneSurrogate \product (c0 :: l0))
           end in
@@ -4847,14 +4843,14 @@ Proof.
             \and (&low \precedes_or_equal_to 1101111111111111%nat0_fast)))
         with | | end; try? [quod idem est].
         match
-          ((U32.convert.from.nat0.fast
+          ((U32.interpret.nat0.fast
               (10000000000000000
                 \add Nat0.Fast.sub.saturating &high 1101100000000000 \mul 10000000000
                 \add Nat0.Fast.sub.saturating &low 1101110000000000)%nat0_fast)
             \into Option Utf8)
         with | | c end; try? [quod idem est].
         ipso (reading.characters1.loop &l11 &l11 (Exists.introduction [] (Identity.reflexivity _)) (&c :: [])).
-      * match ((U32.convert.from.nat0.fast &high) \into Option Utf8) with | | c end;
+      * match ((U32.interpret.nat0.fast &high) \into Option Utf8) with | | c end;
           try? [quod idem est].
         ipso (reading.characters1.loop &l5 &l5 (Exists.introduction [] (Identity.reflexivity _)) (&c :: [])).
     + ipso (reading.characters1.loop &l1 &l1 (Exists.introduction [] (Identity.reflexivity _)) (&c' :: [])).
@@ -4962,7 +4958,7 @@ Proof.
   - match &q with | cs' r' end.
     unfold (_ \map _) in &e.
     simpl &e.
-    match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+    match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     leibniz (symm &er) in |- *.
     ipso (&h &cs' &r' (Identity.reflexivity _)).
   - ex &e quodlibet.
@@ -5007,7 +5003,7 @@ Proof.
   apply \zeta-reduction to &e.
   apply \beta-reduction to &e.
   match (Utf8.test.code.unit &c0 0x22%byte) with | | end.
-  - match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+  - match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
     exists (&c0 :: []).
     leibniz &er in |- *.
     quod idem est.
@@ -5374,7 +5370,7 @@ Proof.
         apply \delta-reduction (_ \map _) to &e.
         apply \beta-reduction to &e.
         simpl &e.
-        match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+        match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         match (reading.characters.consumption &l' &cs &r' &E) with | introduction p ep end.
         exists (&c :: &p).
         leibniz (List.Law.concatenation.case.recurrence &c &p &r) in |- *.
@@ -5425,7 +5421,7 @@ Proof.
       * match &q with | s r' end.
         unfold (_ \map _) in &e.
         simpl &e.
-        match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+        match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
         leibniz (symm &er) in |- *.
         ipso (reading.string.consumption (&c :: &l') &s &r' &Es).
       * ex &e quodlibet.
@@ -5435,7 +5431,7 @@ Proof.
         --
           unfold (_ \map _) in &e.
           simpl &e.
-          match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er
+          match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er
             end.
           leibniz (symm &er) in |- *.
           ipso (reading.literal.consumption _ (&c :: &l') &r' &E).
@@ -5447,7 +5443,7 @@ Proof.
           ++
             unfold (_ \map _) in &e.
             simpl &e.
-            match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _ er
+            match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er
               end.
             leibniz (symm &er) in |- *.
             ipso (reading.literal.consumption _ (&c :: &l') &r' &E).
@@ -5460,7 +5456,7 @@ Proof.
             **
               unfold (_ \map _) in &e.
               simpl &e.
-              match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _
+              match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _
                 er end.
               leibniz (symm &er) in |- *.
               ipso (reading.literal.consumption _ (&c :: &l') &r' &E).
@@ -5478,14 +5474,14 @@ Proof.
               match (read.number (&c :: &l')) with | q | f end |- En.
               - match &q with | n r' end.
                 match &n with | m x end.
-                match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &en)) with
+                match (Product.Law.injectivity (Result.Law.ok.injectivity &en)) with
                 | _ er
                 end.
                 leibniz (symm &er) in |- *.
                 ipso (reading.number.consumption (&c :: &l') (&m \product &x) &r' &En).
               - ex &en quodlibet.
             }
-            match (Utf8.convert.into.dec &c) with | | d end.
+            match (Utf8.represent.dec &c) with | | d end.
             **
               match (Utf8.test.code.unit &c 0x2d%byte) with | | end.
               --- ipso (&number &e).
@@ -5556,7 +5552,7 @@ Proof.
               - leibniz (Result.Law.error.injectivity &en) in &En.
                 ipso (reading.number.inexhaustibility (&c :: &l') &r &En).
             }
-            match (Utf8.convert.into.dec &c) with | | d end.
+            match (Utf8.represent.dec &c) with | | d end.
             **
               match (Utf8.test.code.unit &c 0x2d%byte) with | | end.
               --- ipso (&number &e).
@@ -6265,7 +6261,7 @@ Proof.
           ++
             match (Utf8.test.code.unit &d 0x5d%byte) with | | end.
             **
-              match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with
+              match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with
               | _ er end.
               leibniz (symm &er) in |- *.
               ipso
@@ -6283,7 +6279,7 @@ Proof.
                 apply \delta-reduction (_ \map _) to &e.
                 apply \beta-reduction to &e.
                 simpl &e.
-                match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with
+                match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with
                 | _ er end.
                 leibniz (symm &er) in |- *.
                 ipso
@@ -6299,7 +6295,7 @@ Proof.
             ** ex &e quodlibet.
             **
               match (Utf8.test.code.unit &d 0x7d%byte) with | | end.
-              { match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with
+              { match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with
                 | _ er end.
                 leibniz (symm &er) in |- *.
                 ipso
@@ -6316,7 +6312,7 @@ Proof.
                 apply \delta-reduction (_ \map _) to &e.
                 apply \beta-reduction to &e.
                 simpl &e.
-                match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with
+                match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with
                 | _ er end.
                 leibniz (symm &er) in |- *.
                 ipso
@@ -6359,7 +6355,7 @@ Proof.
               apply \delta-reduction (_ \map _) to &e.
               apply \beta-reduction to &e.
               simpl &e.
-              match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _
+              match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _
                 er end.
               leibniz (symm &er) in |- *.
               ipso
@@ -6371,7 +6367,7 @@ Proof.
           --
             match (Utf8.test.code.unit &c 0x5d%byte) with | | end.
             ++
-              match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with | _
+              match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _
                 er end.
               leibniz (symm &er) in |- *.
               ipso
@@ -6432,7 +6428,7 @@ Proof.
                   apply \delta-reduction (_ \map _) to &e.
                   apply \beta-reduction to &e.
                   simpl &e.
-                  match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with
+                  match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with
                   | _ er end.
                   leibniz (symm &er) in |- *.
                   ipso
@@ -6442,7 +6438,7 @@ Proof.
               ++
                 match (Utf8.test.code.unit &d 0x7d%byte) with | | end.
                 **
-                  match (Product.Law.introduction.injectivity (Result.Law.ok.injectivity &e)) with
+                  match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with
                   | _ er end.
                   leibniz (symm &er) in |- *.
                   ipso &a3.
@@ -6525,14 +6521,14 @@ Proof.
       * lemma regroup
           : ((generator.utf8.string (Json.Number (Bin.Signed.Negative &p) (Bin.Signed.Negative &q))) \into \List[Utf8])
             = "-"%utf8c
-              :: (((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) \into \List[Utf8])
-                ++ (("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8 \into \List[Utf8])).
+              :: (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
+                ++ (("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])).
         {
           leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) (Bin.Signed.Negative &q)) in |- *.
           ipso
             (List.Law.concatenation.associativity ("-"%utf8c :: [])
-              (((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) \into \List[Utf8]))
-              ((("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8 \into \List[Utf8]))).
+              (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8]))
+              ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8]))).
         }
         let proof e := head_exposure _ _ &Y _ &regroup.
         leibniz &e in |- *.
@@ -6548,14 +6544,14 @@ Proof.
       * lemma regroup
           : ((generator.utf8.string (Json.Number (Bin.Signed.Negative &p) (Bin.Signed.Positive &q))) \into \List[Utf8])
             = "-"%utf8c
-              :: (((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) \into \List[Utf8])
-                ++ (("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 \into \List[Utf8])).
+              :: (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
+                ++ (("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])).
         {
           leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) (Bin.Signed.Positive &q)) in |- *.
           ipso
             (List.Law.concatenation.associativity ("-"%utf8c :: [])
-              (((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) \into \List[Utf8]))
-              ((("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 \into \List[Utf8]))).
+              (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8]))
+              ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8]))).
         }
         let proof e := head_exposure _ _ &Y _ &regroup.
         leibniz &e in |- *.
@@ -6583,129 +6579,129 @@ Proof.
       * lemma regroup
           : ((generator.utf8.string (Json.Number (Bin.Signed.Positive &p) (Bin.Signed.Negative &q))) \into \List[Utf8])
               ++ &Y
-            = ((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) \into \List[Utf8])
-              ++ (((("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8 \into \List[Utf8]))
+            = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
+              ++ (((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8]))
                     ++ &Y).
         {
           leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) (Bin.Signed.Negative &q)) in |- *.
           ipso (List.Law.concatenation.associativity
-            (((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) \into \List[Utf8]))
-            ((("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8 \into \List[Utf8]))
+            (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8]))
+            ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8]))
             &Y).
         }
         leibniz &regroup in |- *.
-        let t := ((("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8 \into \List[Utf8])) ++ &Y in |- *.
-        match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
+        let t := ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])) ++ &Y in |- *.
+        match (Nat.Fast.represent.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
         -- ex &positive quodlibet.
         -- ex &positive quodlibet.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.one &d)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.one &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.two &d)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.two &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.three &d)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.three &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.four &d)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.four &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.five &d)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.five &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.six &d)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.six &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.seven &d)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.seven &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.eight &d)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.eight &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.nine &d)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.nine &d)) in |- *.
           quod idem est.
       * let proof regroup
           : ((generator.utf8.string (Json.Number (Bin.Signed.Positive &p) Bin.Signed.Zero)) \into \List[Utf8])
               ++ &Y
-            = ((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) \into \List[Utf8]) ++ &Y
+            = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8]) ++ &Y
           := congru (\fun (s : Utf8.String) . (s \into \List[Utf8]) ++ &Y),
                (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) Bin.Signed.Zero).
         leibniz &regroup in |- *.
-        match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
+        match (Nat.Fast.represent.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
         -- ex &positive quodlibet.
         -- ex &positive quodlibet.
         --
-          leibniz (dec_prefix &Y (Utf8.String.Law.conversion.dec.case.recurrence.one &d)) in |- *.
+          leibniz (dec_prefix &Y (Utf8.String.Law.interpretation.dec.case.recurrence.one &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &Y (Utf8.String.Law.conversion.dec.case.recurrence.two &d)) in |- *.
+          leibniz (dec_prefix &Y (Utf8.String.Law.interpretation.dec.case.recurrence.two &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &Y (Utf8.String.Law.conversion.dec.case.recurrence.three &d)) in |- *.
+          leibniz (dec_prefix &Y (Utf8.String.Law.interpretation.dec.case.recurrence.three &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &Y (Utf8.String.Law.conversion.dec.case.recurrence.four &d)) in |- *.
+          leibniz (dec_prefix &Y (Utf8.String.Law.interpretation.dec.case.recurrence.four &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &Y (Utf8.String.Law.conversion.dec.case.recurrence.five &d)) in |- *.
+          leibniz (dec_prefix &Y (Utf8.String.Law.interpretation.dec.case.recurrence.five &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &Y (Utf8.String.Law.conversion.dec.case.recurrence.six &d)) in |- *.
+          leibniz (dec_prefix &Y (Utf8.String.Law.interpretation.dec.case.recurrence.six &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &Y (Utf8.String.Law.conversion.dec.case.recurrence.seven &d)) in |- *.
+          leibniz (dec_prefix &Y (Utf8.String.Law.interpretation.dec.case.recurrence.seven &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &Y (Utf8.String.Law.conversion.dec.case.recurrence.eight &d)) in |- *.
+          leibniz (dec_prefix &Y (Utf8.String.Law.interpretation.dec.case.recurrence.eight &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &Y (Utf8.String.Law.conversion.dec.case.recurrence.nine &d)) in |- *.
+          leibniz (dec_prefix &Y (Utf8.String.Law.interpretation.dec.case.recurrence.nine &d)) in |- *.
           quod idem est.
       * lemma regroup
           : ((generator.utf8.string (Json.Number (Bin.Signed.Positive &p) (Bin.Signed.Positive &q))) \into \List[Utf8])
               ++ &Y
-            = ((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) \into \List[Utf8])
-              ++ (((("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 \into \List[Utf8]))
+            = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
+              ++ (((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8]))
                     ++ &Y).
         {
           leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) (Bin.Signed.Positive &q)) in |- *.
           ipso (List.Law.concatenation.associativity
-            (((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) \into \List[Utf8]))
-            ((("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 \into \List[Utf8]))
+            (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8]))
+            ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8]))
             &Y).
         }
         leibniz &regroup in |- *.
-        let t := ((("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 \into \List[Utf8])) ++ &Y in |- *.
-        match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
+        let t := ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])) ++ &Y in |- *.
+        match (Nat.Fast.represent.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
         -- ex &positive quodlibet.
         -- ex &positive quodlibet.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.one &d)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.one &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.two &d)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.two &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.three &d)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.three &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.four &d)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.four &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.five &d)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.five &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.six &d)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.six &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.seven &d)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.seven &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.eight &d)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.eight &d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.nine &d)) in |- *.
+          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.nine &d)) in |- *.
           quod idem est.
   - let proof e
       := head_exposure (((generator.utf8.string (Json.String &s)) \into \List[Utf8]))
@@ -6778,14 +6774,14 @@ Proof.
   - match &x with | q | | q end.
     * lemma regroup
         : ((generator.utf8.string (Json.Number (Bin.Signed.Negative &p) (Bin.Signed.Negative &q))) \into \List[Utf8])
-          = "-"%utf8c :: (((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) \into \List[Utf8])
-              ++ (("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8 \into \List[Utf8])).
+          = "-"%utf8c :: (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
+              ++ (("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])).
       {
         leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) (Bin.Signed.Negative &q)) in |- *.
         ipso
           (List.Law.concatenation.associativity ("-"%utf8c :: [])
-            (((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) \into \List[Utf8]))
-            ((("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8 \into \List[Utf8]))).
+            (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8]))
+            ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8]))).
       }
       let proof e := head_exposure _ _ &l _ &regroup.
       leibniz &e in |- *.
@@ -6800,14 +6796,14 @@ Proof.
       quod idem est.
     * lemma regroup
         : ((generator.utf8.string (Json.Number (Bin.Signed.Negative &p) (Bin.Signed.Positive &q))) \into \List[Utf8])
-          = "-"%utf8c :: (((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) \into \List[Utf8])
-              ++ (("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 \into \List[Utf8])).
+          = "-"%utf8c :: (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
+              ++ (("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])).
       {
         leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) (Bin.Signed.Positive &q)) in |- *.
         ipso
           (List.Law.concatenation.associativity ("-"%utf8c :: [])
-            (((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) \into \List[Utf8]))
-            ((("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 \into \List[Utf8]))).
+            (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8]))
+            ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8]))).
       }
       let proof e := head_exposure _ _ &l _ &regroup.
       leibniz &e in |- *.
@@ -6835,129 +6831,129 @@ Proof.
     * lemma regroup
         : ((generator.utf8.string (Json.Number (Bin.Signed.Positive &p) (Bin.Signed.Negative &q))) \into \List[Utf8])
             ++ &l
-          = ((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) \into \List[Utf8])
-            ++ (((("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8 \into \List[Utf8]))
+          = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
+            ++ (((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8]))
                   ++ &l).
       {
         leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) (Bin.Signed.Negative &q)) in |- *.
         ipso (List.Law.concatenation.associativity
-          (((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) \into \List[Utf8]))
-          ((("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8 \into \List[Utf8]))
+          (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8]))
+          ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8]))
           &l).
       }
       leibniz &regroup in |- *.
-      let t := ((("e" ++ ("-" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q)))%utf8 \into \List[Utf8])) ++ &l in |- *.
-      match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
+      let t := ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])) ++ &l in |- *.
+      match (Nat.Fast.represent.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
       -- ex &positive quodlibet.
       -- ex &positive quodlibet.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.one &d)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.one &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.two &d)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.two &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.three &d)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.three &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.four &d)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.four &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.five &d)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.five &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.six &d)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.six &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.seven &d)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.seven &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.eight &d)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.eight &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.nine &d)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.nine &d)) in |- *.
         quod idem est.
     * let proof regroup
         : ((generator.utf8.string (Json.Number (Bin.Signed.Positive &p) Bin.Signed.Zero)) \into \List[Utf8])
             ++ &l
-          = ((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) \into \List[Utf8]) ++ &l
+          = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8]) ++ &l
         := congru (\fun (s : Utf8.String) . (s \into \List[Utf8]) ++ &l),
              (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) Bin.Signed.Zero).
       leibniz &regroup in |- *.
-      match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
+      match (Nat.Fast.represent.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
       -- ex &positive quodlibet.
       -- ex &positive quodlibet.
       --
-        leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.one &d)) in |- *.
+        leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.one &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.two &d)) in |- *.
+        leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.two &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.three &d)) in |- *.
+        leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.three &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.four &d)) in |- *.
+        leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.four &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.five &d)) in |- *.
+        leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.five &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.six &d)) in |- *.
+        leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.six &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.seven &d)) in |- *.
+        leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.seven &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.eight &d)) in |- *.
+        leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.eight &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &l (Utf8.String.Law.conversion.dec.case.recurrence.nine &d)) in |- *.
+        leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.nine &d)) in |- *.
         quod idem est.
     * lemma regroup
         : ((generator.utf8.string (Json.Number (Bin.Signed.Positive &p) (Bin.Signed.Positive &q))) \into \List[Utf8])
             ++ &l
-          = ((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) \into \List[Utf8])
-            ++ (((("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 \into \List[Utf8]))
+          = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
+            ++ (((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8]))
                   ++ &l).
       {
         leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) (Bin.Signed.Positive &q)) in |- *.
         ipso (List.Law.concatenation.associativity
-          (((Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &p)) \into \List[Utf8]))
-          ((("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 \into \List[Utf8]))
+          (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8]))
+          ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8]))
           &l).
       }
       leibniz &regroup in |- *.
-      let t := ((("e" ++ Utf8.String.convert.from.dec (Nat.Fast.convert.into.dec &q))%utf8 \into \List[Utf8])) ++ &l in |- *.
-      match (Nat.Fast.convert.into.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
+      let t := ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])) ++ &l in |- *.
+      match (Nat.Fast.represent.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
       -- ex &positive quodlibet.
       -- ex &positive quodlibet.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.one &d)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.one &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.two &d)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.two &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.three &d)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.three &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.four &d)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.four &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.five &d)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.five &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.six &d)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.six &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.seven &d)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.seven &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.eight &d)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.eight &d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.conversion.dec.case.recurrence.nine &d)) in |- *.
+        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.nine &d)) in |- *.
         quod idem est.
 Qed.
 
@@ -7719,28 +7715,28 @@ End value. (* Json.Law.reading.value *)
 
 End reading. (* Json.Law.reading *)
 
-Module conversion. (* Json.Law.conversion *)
+Module interpretation. (* Json.Law.interpretation *)
 
-Module utf8. (* Json.Law.conversion.utf8 *)
+Module utf8. (* Json.Law.interpretation.utf8 *)
 
-Module string. (* Json.Law.conversion.utf8.string *)
+Module string. (* Json.Law.interpretation.utf8.string *)
 
-(* Json.Law.conversion.utf8.string.section *)
+(* Json.Law.interpretation.utf8.string.section *)
 Theorem section : \forall (v : Json),
-  convert.from.utf8.string (convert.into.utf8.string v) = Result.Ok v.
+  interpret.utf8.string (represent.utf8.string v) = Result.Ok v.
 Proof.
   intro v.
   lemma unfolded
-    : convert.from.utf8.string (convert.into.utf8.string &v)
+    : interpret.utf8.string (represent.utf8.string &v)
       = match
-          read.value (fuel 1%nat_fast (((convert.into.utf8.string &v) \into \List[Utf8])))
-            (((convert.into.utf8.string &v) \into \List[Utf8]))
+          read.value (fuel 1%nat_fast (((represent.utf8.string &v) \into \List[Utf8])))
+            (((represent.utf8.string &v) \into \List[Utf8]))
         with
         | Result.Error (e \product r) =>
             Result.Error
               (e \product
                 (Nat0.Fast.sub.saturating
-                  (\cardinality (((convert.into.utf8.string &v) \into \List[Utf8])))
+                  (\cardinality (((represent.utf8.string &v) \into \List[Utf8])))
                   (\cardinality r)))
         | Result.Ok (w \product r) =>
             match List.drop.while test.whitespace r with
@@ -7749,7 +7745,7 @@ Proof.
                 Result.Error
                   (Error.TrailingInput \product
                     (Nat0.Fast.sub.saturating
-                      (\cardinality (((convert.into.utf8.string &v) \into \List[Utf8])))
+                      (\cardinality (((represent.utf8.string &v) \into \List[Utf8])))
                       (\cardinality (c :: r'))))
             end
         end.
@@ -7758,7 +7754,7 @@ Proof.
   leibniz
     (symm
       (List.Law.concatenation.right.identity
-        (((convert.into.utf8.string &v) \into \List[Utf8]))))
+        (((represent.utf8.string &v) \into \List[Utf8]))))
     in |- *.
   leibniz
     (reading.value.inversion &v 1%nat_fast [] (Identity.reflexivity _) (Identity.reflexivity _)
@@ -7767,17 +7763,17 @@ Proof.
   quod idem est.
 Qed.
 
-(* The fuel [convert.from.utf8.string] reads on is always enough: no text is
+(* The fuel [interpret.utf8.string] reads on is always enough: no text is
  * refused for want of it.
  *)
-(* Json.Law.conversion.utf8.string.inexhaustibility *)
+(* Json.Law.interpretation.utf8.string.inexhaustibility *)
 Theorem inexhaustibility
   : \forall (s : Utf8.String) (n : \Nat0.Fast),
-      \neg (convert.from.utf8.string s = Result.Error (Error.OutOfFuel \product n)).
+      \neg (interpret.utf8.string s = Result.Error (Error.OutOfFuel \product n)).
 Proof.
   intros s n e.
   lemma unfolded
-    : convert.from.utf8.string &s
+    : interpret.utf8.string &s
       = match
           read.value (fuel 1%nat_fast (&s \into \List[Utf8]))
             (&s \into \List[Utf8])
@@ -7820,11 +7816,11 @@ Proof.
     ipso (&V 1%nat_fast &r &E).
 Qed.
 
-End string. (* Json.Law.conversion.utf8.string *)
+End string. (* Json.Law.interpretation.utf8.string *)
 
-End utf8. (* Json.Law.conversion.utf8 *)
+End utf8. (* Json.Law.interpretation.utf8 *)
 
-End conversion. (* Json.Law.conversion *)
+End interpretation. (* Json.Law.interpretation *)
 
 End Law. (* Json.Law *)
 

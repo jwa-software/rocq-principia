@@ -76,33 +76,29 @@ Definition minimum := (-1111110)%b.
 
 End exponent. (* F32.Format.exponent *)
 
-Module convert. (* F32.Format.convert *)
+Module represent. (* F32.Format.represent *)
 
-Module into. (* F32.Format.convert.into *)
+Module nat0. (* F32.Format.represent.nat0 *)
 
-Module nat0. (* F32.Format.convert.into.nat0 *)
-
-(* F32.Format.convert.into.nat0.fast *)
+(* F32.Format.represent.nat0.fast *)
 (* [U32 -> \Nat0.Fast] *)
 Definition fast := \fun (x : U32) . x \into \Nat0.Fast.
 
-End nat0. (* F32.Format.convert.into.nat0 *)
+End nat0. (* F32.Format.represent.nat0 *)
 
-End into. (* F32.Format.convert.into *)
+End represent. (* F32.Format.represent *)
 
-Module from. (* F32.Format.convert.from *)
+Module interpret. (* F32.Format.interpret *)
 
-Module nat0. (* F32.Format.convert.from.nat0 *)
+Module nat0. (* F32.Format.interpret.nat0 *)
 
-(* F32.Format.convert.from.nat0.fast *)
+(* F32.Format.interpret.nat0.fast *)
 (* [\Nat0.Fast -> U32] *)
-Definition fast := U32.convert.from.nat0.fast.
+Definition fast := U32.interpret.nat0.fast.
 
-End nat0. (* F32.Format.convert.from.nat0 *)
+End nat0. (* F32.Format.interpret.nat0 *)
 
-End from. (* F32.Format.convert.from *)
-
-End convert. (* F32.Format.convert *)
+End interpret. (* F32.Format.interpret *)
 
 (* F32.Format.modulus *)
 (* [\Nat.Fast] *)
@@ -165,31 +161,35 @@ Qed.
 
 End modulus. (* F32.Format.Law.modulus *)
 
-Module conversion. (* F32.Format.Law.conversion *)
+Module representation. (* F32.Format.Law.representation *)
 
-(* F32.Format.Law.conversion.boundedness *)
+(* F32.Format.Law.representation.boundedness *)
 Theorem boundedness
-  : \forall (x : Bits), (convert.into.nat0.fast x < (modulus \into \Nat0.Fast))%nat0_fast.
+  : \forall (x : Bits), (represent.nat0.fast x < (modulus \into \Nat0.Fast))%nat0_fast.
 Proof.
   ipso U32.Law.conversion.boundedness.
 Qed.
 
-(* F32.Format.Law.conversion.reduction *)
+(* F32.Format.Law.representation.reduction *)
 Theorem reduction
   : \forall (n : \Nat0.Fast),
-      convert.into.nat0.fast (convert.from.nat0.fast n) = (n \modulo modulus).
+      represent.nat0.fast (interpret.nat0.fast n) = (n \modulo modulus).
 Proof.
-  ipso U32.Law.conversion.reduction.
+  ipso U32.Law.interpretation.reduction.
 Qed.
 
-(* F32.Format.Law.conversion.section *)
+End representation. (* F32.Format.Law.representation *)
+
+Module interpretation. (* F32.Format.Law.interpretation *)
+
+(* F32.Format.Law.interpretation.section *)
 Theorem section
-  : \forall (x : Bits), convert.from.nat0.fast (convert.into.nat0.fast x) = x.
+  : \forall (x : Bits), interpret.nat0.fast (represent.nat0.fast x) = x.
 Proof.
-  ipso U32.Law.conversion.section.
+  ipso U32.Law.interpretation.section.
 Qed.
 
-End conversion. (* F32.Format.Law.conversion *)
+End interpretation. (* F32.Format.Law.interpretation *)
 
 End Law. (* F32.Format.Law *)
 
