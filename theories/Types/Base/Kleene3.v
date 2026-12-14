@@ -307,7 +307,7 @@ Qed.
 End falsity. (* Kleene3.Law.conversion.falsity *)
 
 (* Kleene3.Law.conversion.retraction *)
-Theorem retraction : \forall (b : \Bool), ((b \into Kleene3) \into Option \Bool) = Some b.
+Theorem retraction : \forall (b : \Bool), (b \into Kleene3 \into Option \Bool) = Some b.
 Proof.
   intros b.
   match &b with | true | false end; quod idem est.

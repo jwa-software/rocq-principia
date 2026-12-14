@@ -682,11 +682,11 @@ Proof.
   match &m with | introduction t p end.
   unfold scale in |- *.
   leibniz
-    -> (Map.Avl.Law.conversion.into.list.computation
+    -> (Map.Avl.Law.conversion.into.list.factorization
       (Map.Avl.introduction
         (Tree.Avl.map (tree.revalue (\fun (k : &K) (a : &A) . &times (&f k) a)) &t)
         (tree.revaluation.validity (\fun (k : &K) (a : &A) . &times (&f k) a) &t &p))),
-    -> (Map.Avl.Law.conversion.into.list.computation (Map.Avl.introduction &t &p)),
+    -> (Map.Avl.Law.conversion.into.list.factorization (Map.Avl.introduction &t &p)),
     -> (Map.Avl.Law.conversion.into.avl.computation &t &p),
     -> (Map.Avl.Law.conversion.into.avl.computation
       (Tree.Avl.map (tree.revalue (\fun (k : &K) (a : &A) . &times (&f k) a)) &t)
@@ -1022,7 +1022,7 @@ Proof.
             intro w.
             intro ca.
             match &ca with | same | later end.
-            - match (Product.Law.introduction.injectivity &same) with | kk _ end.
+            - match (Product.Law.injectivity &same) with | kk _ end.
               leibniz &kk in &cb.
               ex (&miss &v &cb) quodlibet.
             - ex (&n &w &later) quodlibet.
@@ -1074,7 +1074,7 @@ Proof.
             intro w.
             intro cb.
             match &cb with | same' | later end.
-            - match (Product.Law.introduction.injectivity &same') with | kk _ end.
+            - match (Product.Law.injectivity &same') with | kk _ end.
               let proof above
                 := accumulation.ordering (&k1 \product &v1) &l1'
                     (k \product &v) &s1 &ca.
@@ -1098,7 +1098,7 @@ Proof.
             intro w.
             intro ca.
             match &ca with | same' | later end.
-            - match (Product.Law.introduction.injectivity &same') with | kk _ end.
+            - match (Product.Law.injectivity &same') with | kk _ end.
               let proof above
                 := accumulation.ordering (&k1 \product &v1) &l2'
                     (k \product &v) &s2 &cb.
@@ -1139,7 +1139,7 @@ Proof.
             intro w.
             intro cb.
             match &cb with | same | later end.
-            - match (Product.Law.introduction.injectivity &same) with | kk _ end.
+            - match (Product.Law.injectivity &same) with | kk _ end.
               leibniz &kk in &ca.
               ex (&miss &v &ca) quodlibet.
             - ex (&n &w &later) quodlibet.
@@ -1461,7 +1461,7 @@ Proof.
         (k \product b) &L), &cb |- d.
     match &d with | introduction j h end.
     match &h with | _ e end.
-    match (Product.Law.introduction.injectivity &e) with | kj bj end.
+    match (Product.Law.injectivity &e) with | kj bj end.
     leibniz?
       &bj,
       &kj

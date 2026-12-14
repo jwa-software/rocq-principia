@@ -551,12 +551,10 @@ End dec. (* Nat.Fast.double.dec *)
 
 End double. (* Nat.Fast.double *)
 
-Module convert. (* Nat.Fast.convert *)
-
-Module into. (* Nat.Fast.convert.into *)
+Module represent. (* Nat.Fast.represent *)
 
 (* The digits of [b] written before [rest]. *)
-(* Nat.Fast.convert.into.digits *)
+(* Nat.Fast.represent.digits *)
 (* [Fast -> Literal.DEC.Unsigned -> Literal.DEC.Unsigned] *)
 Fixpoint digits (b : Fast) (rest : Literal.DEC.Unsigned) : Literal.DEC.Unsigned :=
   match b with
@@ -565,15 +563,15 @@ Fixpoint digits (b : Fast) (rest : Literal.DEC.Unsigned) : Literal.DEC.Unsigned 
   | b' :: 1 => digits b' (Literal.DEC.Unsigned.One rest)
   end.
 
-(* Nat.Fast.convert.into.numeral *)
+(* Nat.Fast.represent.numeral *)
 (* [Fast -> Literal.Unsigned] *)
 Definition numeral := \fun (b : Fast) .
-  Literal.Unsigned.DEC (convert.into.digits b Literal.DEC.Unsigned.End).
+  Literal.Unsigned.DEC (represent.digits b Literal.DEC.Unsigned.End).
 
 (* The decimal digits of [b], built bit by bit from the most significant: each
  * bit doubles the digits so far and adds itself, so no division is needed.
  *)
-(* Nat.Fast.convert.into.dec *)
+(* Nat.Fast.represent.dec *)
 (* [Fast -> Literal.DEC.Unsigned] *)
 Fixpoint dec (b : Fast) : Literal.DEC.Unsigned :=
   let grow := \fun (r : \Bool \Product Literal.DEC.Unsigned) .
@@ -585,23 +583,23 @@ Fixpoint dec (b : Fast) : Literal.DEC.Unsigned :=
   | b' :: 1 => grow (double.dec.avec.carry true (dec b'))
   end.
 
-Module numeral. (* Nat.Fast.convert.into.numeral *)
+Module numeral. (* Nat.Fast.represent.numeral *)
 
-(* Nat.Fast.convert.into.numeral.dec *)
+(* Nat.Fast.represent.numeral.dec *)
 (* [Fast -> Literal.Unsigned] *)
 Definition dec := \fun (b : Fast) .
-  Literal.Unsigned.DEC (convert.into.dec b).
+  Literal.Unsigned.DEC (represent.dec b).
 
-End numeral. (* Nat.Fast.convert.into.numeral *)
+End numeral. (* Nat.Fast.represent.numeral *)
 
-End into. (* Nat.Fast.convert.into *)
+End represent. (* Nat.Fast.represent *)
 
-Module from. (* Nat.Fast.convert.from *)
+Module interpret. (* Nat.Fast.interpret *)
 
 (* [acc] with the digits [d] appended, [None] once a digit is neither 0 nor
  * 1.
  *)
-(* Nat.Fast.convert.from.digits *)
+(* Nat.Fast.interpret.digits *)
 (* [Fast -> Literal.DEC.Unsigned -> Option Fast] *)
 Fixpoint digits (acc : Fast) (d : Literal.DEC.Unsigned) : Option Fast :=
   match d with
@@ -614,13 +612,13 @@ Fixpoint digits (acc : Fast) (d : Literal.DEC.Unsigned) : Option Fast :=
 (* The number a literal's digits spell in binary. The leading bit of a [Fast]
  * is 1, so a literal opening with any other digit is refused.
  *)
-(* Nat.Fast.convert.from.numeral *)
+(* Nat.Fast.interpret.numeral *)
 (* [Literal.Unsigned -> Option Fast] *)
 Definition numeral := \fun (u : Literal.Unsigned) .
   match u with
   | Literal.Unsigned.DEC d =>
       match d with
-      | Literal.DEC.Unsigned.One d' => convert.from.digits Unity d'
+      | Literal.DEC.Unsigned.One d' => interpret.digits Unity d'
       | _                           => None
       end
   | Literal.Unsigned.HEX _ => None
@@ -631,7 +629,7 @@ Definition numeral := \fun (u : Literal.Unsigned) .
  * at the end of this file, so ten and the digits are written as
  * constructors.
  *)
-(* Nat.Fast.convert.from.dec *)
+(* Nat.Fast.interpret.dec *)
 (* [Fast -> Literal.DEC.Unsigned -> Fast] *)
 Fixpoint dec (acc : Fast) (d : Literal.DEC.Unsigned) : Fast :=
   let ten := Unity :: 0 :: 1 :: 0 in
@@ -649,36 +647,34 @@ Fixpoint dec (acc : Fast) (d : Literal.DEC.Unsigned) : Fast :=
   | Literal.DEC.Unsigned.Nine d'  => dec (acc \mul ten \add (Unity :: 0 :: 0 :: 1)) d'
   end.
 
-Module numeral. (* Nat.Fast.convert.from.numeral *)
+Module numeral. (* Nat.Fast.interpret.numeral *)
 
 (* The number a literal's digits spell in decimal. A [Fast] is never 0, so
  * a literal opening with 0 is refused.
  *)
-(* Nat.Fast.convert.from.numeral.dec *)
+(* Nat.Fast.interpret.numeral.dec *)
 (* [Literal.Unsigned -> Option Fast] *)
 Definition dec := \fun (u : Literal.Unsigned) .
   match u with
   | Literal.Unsigned.DEC d =>
       match d with
-      | Literal.DEC.Unsigned.One d'   => Some (convert.from.dec Unity d')
-      | Literal.DEC.Unsigned.Two d'   => Some (convert.from.dec (Unity :: 0) d')
-      | Literal.DEC.Unsigned.Three d' => Some (convert.from.dec (Unity :: 1) d')
-      | Literal.DEC.Unsigned.Four d'  => Some (convert.from.dec (Unity :: 0 :: 0) d')
-      | Literal.DEC.Unsigned.Five d'  => Some (convert.from.dec (Unity :: 0 :: 1) d')
-      | Literal.DEC.Unsigned.Six d'   => Some (convert.from.dec (Unity :: 1 :: 0) d')
-      | Literal.DEC.Unsigned.Seven d' => Some (convert.from.dec (Unity :: 1 :: 1) d')
-      | Literal.DEC.Unsigned.Eight d' => Some (convert.from.dec (Unity :: 0 :: 0 :: 0) d')
-      | Literal.DEC.Unsigned.Nine d'  => Some (convert.from.dec (Unity :: 0 :: 0 :: 1) d')
+      | Literal.DEC.Unsigned.One d'   => Some (interpret.dec Unity d')
+      | Literal.DEC.Unsigned.Two d'   => Some (interpret.dec (Unity :: 0) d')
+      | Literal.DEC.Unsigned.Three d' => Some (interpret.dec (Unity :: 1) d')
+      | Literal.DEC.Unsigned.Four d'  => Some (interpret.dec (Unity :: 0 :: 0) d')
+      | Literal.DEC.Unsigned.Five d'  => Some (interpret.dec (Unity :: 0 :: 1) d')
+      | Literal.DEC.Unsigned.Six d'   => Some (interpret.dec (Unity :: 1 :: 0) d')
+      | Literal.DEC.Unsigned.Seven d' => Some (interpret.dec (Unity :: 1 :: 1) d')
+      | Literal.DEC.Unsigned.Eight d' => Some (interpret.dec (Unity :: 0 :: 0 :: 0) d')
+      | Literal.DEC.Unsigned.Nine d'  => Some (interpret.dec (Unity :: 0 :: 0 :: 1) d')
       | _                             => None
       end
   | Literal.Unsigned.HEX _ => None
   end.
 
-End numeral. (* Nat.Fast.convert.from.numeral *)
+End numeral. (* Nat.Fast.interpret.numeral *)
 
-End from. (* Nat.Fast.convert.from *)
-
-End convert. (* Nat.Fast.convert *)
+End interpret. (* Nat.Fast.interpret *)
 
 (* The conversions to and from [Nat], used to state the laws: the one into [Nat] is unary, so
  * it is for proofs, not for computing.
@@ -798,7 +794,7 @@ Qed.
 
 (* Nat.Fast.Law.conversion.retraction *)
 Theorem retraction
-  : \forall (n : \Nat), (n \into Fast) \into \Nat = n.
+  : \forall (n : \Nat), n \into Fast \into \Nat = n.
 Proof.
   intro n.
   match n with | One | Successor (n' by IH) end by Nat.induction; try? [quod idem est].
@@ -824,7 +820,7 @@ Qed.
 
 (* Nat.Fast.Law.conversion.section *)
 Theorem section
-  : \forall (b : Fast), (b \into \Nat) \into Fast = b.
+  : \forall (b : Fast), b \into \Nat \into Fast = b.
 Proof.
   intro b.
   match b with
@@ -2267,7 +2263,7 @@ Module leading. (* Nat.Fast.Law.dec.leading *)
 (* Nat.Fast.Law.dec.leading.positivity *)
 Theorem positivity
   : \forall (b : Fast),
-      match convert.into.dec b with
+      match represent.dec b with
       | Literal.DEC.Unsigned.End    => \Falsum
       | Literal.DEC.Unsigned.Zero _ => \Falsum
       | _                             => \Verum
@@ -2281,7 +2277,7 @@ Proof.
     ipso \verum.
   - simpl.
     match
-      (convert.into.dec &b')
+      (represent.dec &b')
       : Literal.DEC.Unsigned
     with
     | End
@@ -2323,7 +2319,7 @@ Proof.
     + simpl.
       ipso \verum.
   - simpl.
-    match (convert.into.dec &b') : Literal.DEC.Unsigned with
+    match (represent.dec &b') : Literal.DEC.Unsigned with
     | End | Zero d | One d | Two d | Three d | Four d
     | Five d | Six d | Seven d | Eight d | Nine d
     end.
@@ -2478,13 +2474,13 @@ Export (notations) Nat.Fast.
  * prints in binary unless the decimal scope is open.
  *)
 #[global]
-Number Notation Nat.Fast Nat.Fast.convert.from.numeral Nat.Fast.convert.into.numeral
+Number Notation Nat.Fast Nat.Fast.interpret.numeral Nat.Fast.represent.numeral
   : principia_nat_fast_scope.
 #[global]
-Number Notation Nat.Fast Nat.Fast.convert.from.numeral.dec Nat.Fast.convert.into.numeral.dec
+Number Notation Nat.Fast Nat.Fast.interpret.numeral.dec Nat.Fast.represent.numeral.dec
   : principia_nat_fast_decimal_scope.
 #[global]
-Number Notation Nat.Fast Nat.Fast.convert.from.numeral Nat.Fast.convert.into.numeral
+Number Notation Nat.Fast Nat.Fast.interpret.numeral Nat.Fast.represent.numeral
   : principia_nat_fast_scope.
 
 #[export]

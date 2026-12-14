@@ -108,8 +108,8 @@ Definition height := \fun {A : \Universe} (t : Binary A) .
 #[global]
 Arguments height : simpl never.
 
-(* The elements in order: those of the left subtree, then the node's own,
- * then those of the right subtree.
+(* The elements in in-order traversal: those of the left subtree, then the
+ * node's own, then those of the right subtree.
  *)
 #[export]
 Instance Tree_Binary_into_list

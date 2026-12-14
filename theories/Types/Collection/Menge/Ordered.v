@@ -94,7 +94,7 @@ Instance Menge_Ordered_into_list
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Into.into :=
         \fun (s : T A) .
-          (s \into Tree.Canonical A) \into \List[A] |}).
+          s \into Tree.Canonical A \into \List[A] |}).
 
 (* The set of the elements of [l], which may hold them in any order and with repeats. *)
 #[export]
@@ -131,7 +131,7 @@ Definition insert
       (s : T A) .
   Menge.Ordered.introduction
     (Tree.Canonical.introduction
-      (Tree.Canonical.build (List.sorted.insert a ((s \into Tree.Canonical A) \into \List[A])))
+      (Tree.Canonical.build (List.sorted.insert a (s \into Tree.Canonical A \into \List[A])))
       (Biconditional.Law.backward.elimination
         (Assert.Law.specification _)
         (Tree.Canonical.Law.building.canonicity _
@@ -148,7 +148,7 @@ Definition remove
       (s : T A) .
   Menge.Ordered.introduction
     (Tree.Canonical.introduction
-      (Tree.Canonical.build (List.sorted.remove a ((s \into Tree.Canonical A) \into \List[A])))
+      (Tree.Canonical.build (List.sorted.remove a (s \into Tree.Canonical A \into \List[A])))
       (Biconditional.Law.backward.elimination
         (Assert.Law.specification _)
         (Tree.Canonical.Law.building.canonicity _
@@ -222,7 +222,7 @@ Definition Contains
  *)
 Definition minimum
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A) .
-  Tree.Bst.minimum ((s \into Tree.Canonical A) \into Tree.Binary A).
+  Tree.Bst.minimum (s \into Tree.Canonical A \into Tree.Binary A).
 
 (* The greatest element; [None] on the empty set. *)
 (* Menge.Ordered.maximum *)
@@ -231,7 +231,7 @@ Definition minimum
  *)
 Definition maximum
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A) .
-  Tree.Bst.maximum ((s \into Tree.Canonical A) \into Tree.Binary A).
+  Tree.Bst.maximum (s \into Tree.Canonical A \into Tree.Binary A).
 
 (* The greatest element at or below [a]; [None] where every element is above [a]. *)
 (* Menge.Ordered.floor *)
@@ -241,7 +241,7 @@ Definition maximum
 Definition floor
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (s : T A) .
-  Tree.Bst.floor a ((s \into Tree.Canonical A) \into Tree.Binary A).
+  Tree.Bst.floor a (s \into Tree.Canonical A \into Tree.Binary A).
 
 (* The least element at or above [a]; [None] where every element is below [a]. *)
 (* Menge.Ordered.ceiling *)
@@ -251,7 +251,7 @@ Definition floor
 Definition ceiling
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (s : T A) .
-  Tree.Bst.ceiling a ((s \into Tree.Canonical A) \into Tree.Binary A).
+  Tree.Bst.ceiling a (s \into Tree.Canonical A \into Tree.Binary A).
 
 (* The elements of [s] that pass [p]. *)
 (* Menge.Ordered.filter *)
@@ -263,7 +263,7 @@ Definition filter
       (s : T A) .
   Menge.Ordered.introduction
     (Tree.Canonical.introduction
-      (Tree.Canonical.build (List.filter p ((s \into Tree.Canonical A) \into \List[A])))
+      (Tree.Canonical.build (List.filter p (s \into Tree.Canonical A \into \List[A])))
       (Biconditional.Law.backward.elimination
         (Assert.Law.specification _)
         (Tree.Canonical.Law.building.canonicity _
@@ -280,8 +280,8 @@ Definition union
       (t : T A) .
   Menge.Ordered.introduction
     (Tree.Canonical.introduction
-      (Tree.Canonical.build (List.sorted.union ((s \into Tree.Canonical A) \into \List[A])
-        ((t \into Tree.Canonical A) \into \List[A])))
+      (Tree.Canonical.build (List.sorted.union (s \into Tree.Canonical A \into \List[A])
+        (t \into Tree.Canonical A \into \List[A])))
       (Biconditional.Law.backward.elimination
         (Assert.Law.specification _)
         (Tree.Canonical.Law.building.canonicity _
@@ -309,8 +309,8 @@ Definition intersection
       (t : T A) .
   Menge.Ordered.introduction
     (Tree.Canonical.introduction
-      (Tree.Canonical.build (List.sorted.intersection ((s \into Tree.Canonical A) \into \List[A])
-        ((t \into Tree.Canonical A) \into \List[A])))
+      (Tree.Canonical.build (List.sorted.intersection (s \into Tree.Canonical A \into \List[A])
+        (t \into Tree.Canonical A \into \List[A])))
       (Biconditional.Law.backward.elimination
         (Assert.Law.specification _)
         (Tree.Canonical.Law.building.canonicity _
@@ -339,8 +339,8 @@ Definition difference
       (t : T A) .
   Menge.Ordered.introduction
     (Tree.Canonical.introduction
-      (Tree.Canonical.build (List.sorted.difference ((s \into Tree.Canonical A) \into \List[A])
-        ((t \into Tree.Canonical A) \into \List[A])))
+      (Tree.Canonical.build (List.sorted.difference (s \into Tree.Canonical A \into \List[A])
+        (t \into Tree.Canonical A \into \List[A])))
       (Biconditional.Law.backward.elimination
         (Assert.Law.specification _)
         (Tree.Canonical.Law.building.canonicity _
@@ -535,11 +535,11 @@ Module into. (* Menge.Ordered.Law.conversion.into *)
 
 Module list. (* Menge.Ordered.Law.conversion.into.list *)
 
-(* Menge.Ordered.Law.conversion.into.list.computation *)
-Theorem computation
+(* Menge.Ordered.Law.conversion.into.list.factorization *)
+Theorem factorization
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A),
-      s \into \List[A] = (s \into Tree.Canonical A) \into \List[A].
+      s \into \List[A] = s \into Tree.Canonical A \into \List[A].
 Proof.
   intros A E R O s.
   quod idem est.
@@ -568,7 +568,7 @@ Theorem size
       \cardinality (s \into \List[A]) = \cardinality s.
 Proof.
   intros A E R O s.
-  ipso (Tree.Binary.Law.conversion.size ((&s \into Tree.Canonical &A) \into Tree.Binary &A)).
+  ipso (Tree.Binary.Law.conversion.size (&s \into Tree.Canonical &A \into Tree.Binary &A)).
 Qed.
 
 (* Menge.Ordered.Law.conversion.membership *)
@@ -613,7 +613,7 @@ Theorem membership
 Proof.
   intros A E R O a l.
   let proof listed
-    : ((&l \into T &A) \into \List[&A])
+    : (&l \into T &A \into \List[&A])
       = List.sorted.deduplicate (List.sort.merge &l)
     := construction_listing _ _.
   let proof m := conversion.membership &a (&l \into T &A).
@@ -628,11 +628,11 @@ Qed.
 (* Menge.Ordered.Law.conversion.list.retraction *)
 Theorem retraction
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A]),
-      List.Sorted (\precedes) l -> (l \into T A) \into \List[A] = l.
+      List.Sorted (\precedes) l -> l \into T A \into \List[A] = l.
 Proof.
   intros A E R O l s.
   lemma same : \forall (a : &A),
-    a \in ((&l \into T &A) \into \List[&A]) \Biconditional a \in &l.
+    a \in (&l \into T &A \into \List[&A]) \Biconditional a \in &l.
   {
     intro a.
     ipso
@@ -643,19 +643,19 @@ Proof.
   ipso
     (List.Law.sortedness.uniqueness (\precedes)
       Ordered.Law.order.strict.irreflexivity Ordered.Law.order.strict.transitivity
-      ((&l \into T &A) \into \List[&A]) &l
+      (&l \into T &A \into \List[&A]) &l
       (conversion.sortedness (&l \into T &A)) &s &same).
 Qed.
 
 (* Menge.Ordered.Law.conversion.list.section *)
 Theorem section
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A),
-      (s \into \List[A]) \into T A = s.
+      s \into \List[A] \into T A = s.
 Proof.
   intros A E R O s.
   let proof facto
     := conversion.list.retraction (&s \into \List[&A]) (conversion.sortedness &s).
-  ipso (extensionality ((&s \into \List[&A]) \into T &A) &s facto).
+  ipso (extensionality (&s \into \List[&A] \into T &A) &s facto).
 Qed.
 
 (* The set of [l] with [a] appended is the set of [l] with [a] inserted. *)
@@ -668,9 +668,9 @@ Proof.
   intros A E R O l a.
   let proof listed
     : (insert &a (&l \into T &A)) \into \List[&A]
-      = List.sorted.insert &a (((&l \into T &A) \into Tree.Canonical &A) \into \List[&A])
+      = List.sorted.insert &a (&l \into T &A \into Tree.Canonical &A \into \List[&A])
     := construction_listing _ _.
-  leibniz (symm (conversion.into.list.computation (&l \into T &A))) in &listed.
+  leibniz (symm (conversion.into.list.factorization (&l \into T &A))) in &listed.
   lemma same
     : \forall (b : &A),
         test.member b ((List.append &a &l) \into T &A) = true
@@ -682,14 +682,14 @@ Proof.
     let proof right := conversion.membership &b (insert &a (&l \into T &A)).
     leibniz &listed in &right.
     let proof inserted
-      := List.Law.sorted.insertion.membership &a &b ((&l \into T &A) \into \List[&A]).
+      := List.Law.sorted.insertion.membership &a &b (&l \into T &A \into \List[&A]).
     let proof before := conversion.membership &b (&l \into T &A).
     let proof listed' := conversion.list.membership &b &l.
     divide et impera.
     - intro h.
       modus aequans &left, &h |- h1.
       modus aequans &appended, &h1 |- d.
-      lemma d' : &b = &a \Disjunction &b \in ((&l \into T &A) \into \List[&A]).
+      lemma d' : &b = &a \Disjunction &b \in (&l \into T &A \into \List[&A]).
       {
         match &d with | ba | bl end.
         - disj &ba, _.
@@ -723,9 +723,9 @@ Proof.
   intros A E R O a b s.
   let proof listed
     : (insert &a &s) \into \List[&A]
-      = List.sorted.insert &a ((&s \into Tree.Canonical &A) \into \List[&A])
+      = List.sorted.insert &a (&s \into Tree.Canonical &A \into \List[&A])
     := construction_listing _ _.
-  leibniz (symm (conversion.into.list.computation &s)) in &listed.
+  leibniz (symm (conversion.into.list.factorization &s)) in &listed.
   let proof after := conversion.membership &b (insert &a &s).
   leibniz &listed in &after.
   let proof added := List.Law.sorted.insertion.membership &a &b (&s \into \List[&A]).
@@ -858,9 +858,9 @@ Proof.
   }
   let proof listed
     : (insert &a &s) \into \List[&A]
-      = List.sorted.insert &a ((&s \into Tree.Canonical &A) \into \List[&A])
+      = List.sorted.insert &a (&s \into Tree.Canonical &A \into \List[&A])
     := construction_listing _ _.
-  leibniz (symm (conversion.into.list.computation &s)) in &listed.
+  leibniz (symm (conversion.into.list.factorization &s)) in &listed.
   leibniz?
     (conversion.size (insert &a &s)),
     (conversion.size &s),
@@ -879,9 +879,9 @@ Proof.
   modus aequans (conversion.membership &a &s), &h |- present.
   let proof listed
     : (insert &a &s) \into \List[&A]
-      = List.sorted.insert &a ((&s \into Tree.Canonical &A) \into \List[&A])
+      = List.sorted.insert &a (&s \into Tree.Canonical &A \into \List[&A])
     := construction_listing _ _.
-  leibniz (symm (conversion.into.list.computation &s)) in &listed.
+  leibniz (symm (conversion.into.list.factorization &s)) in &listed.
   leibniz?
     (conversion.size (insert &a &s)),
     (conversion.size &s),
@@ -908,9 +908,9 @@ Proof.
   intros A E R O a b s.
   let proof listed
     : (remove &a &s) \into \List[&A]
-      = List.sorted.remove &a ((&s \into Tree.Canonical &A) \into \List[&A])
+      = List.sorted.remove &a (&s \into Tree.Canonical &A \into \List[&A])
     := construction_listing _ _.
-  leibniz (symm (conversion.into.list.computation &s)) in &listed.
+  leibniz (symm (conversion.into.list.factorization &s)) in &listed.
   let proof after := conversion.membership &b (remove &a &s).
   leibniz &listed in &after.
   let proof removed
@@ -941,9 +941,9 @@ Proof.
   modus aequans (conversion.membership &a &s), &h |- present.
   let proof listed
     : (remove &a &s) \into \List[&A]
-      = List.sorted.remove &a ((&s \into Tree.Canonical &A) \into \List[&A])
+      = List.sorted.remove &a (&s \into Tree.Canonical &A \into \List[&A])
     := construction_listing _ _.
-  leibniz (symm (conversion.into.list.computation &s)) in &listed.
+  leibniz (symm (conversion.into.list.factorization &s)) in &listed.
   leibniz?
     (conversion.size (remove &a &s)),
     (conversion.size &s),
@@ -970,9 +970,9 @@ Proof.
   }
   let proof listed
     : (remove &a &s) \into \List[&A]
-      = List.sorted.remove &a ((&s \into Tree.Canonical &A) \into \List[&A])
+      = List.sorted.remove &a (&s \into Tree.Canonical &A \into \List[&A])
     := construction_listing _ _.
-  leibniz (symm (conversion.into.list.computation &s)) in &listed.
+  leibniz (symm (conversion.into.list.factorization &s)) in &listed.
   leibniz?
     (conversion.size (remove &a &s)),
     (conversion.size &s),
@@ -998,7 +998,7 @@ Proof.
   let proof o := Tree.Canonical.Law.conversion.order (&s \into Tree.Canonical &A).
   let proof lookup
     := Tree.Bst.Law.minimum.absence.specification
-        ((&s \into Tree.Canonical &A) \into Tree.Binary &A).
+        (&s \into Tree.Canonical &A \into Tree.Binary &A).
   divide et impera.
   - intro e.
     modus aequans &lookup, &e |- empty.
@@ -1014,7 +1014,7 @@ Proof.
   - intro none.
     lemma empty
       : \forall (a : &A),
-          \neg Tree.Binary.Contains a ((&s \into Tree.Canonical &A) \into Tree.Binary &A).
+          \neg Tree.Binary.Contains a (&s \into Tree.Canonical &A \into Tree.Binary &A).
     {
       intro a.
       intro c.
@@ -1059,7 +1059,7 @@ Proof.
     let proof c := modus aequans (Tree.Bst.Law.search.specification &a _ &o), &found.
     lemma least'
       : \forall (b : &A),
-          Tree.Binary.Contains b ((&s \into Tree.Canonical &A) \into Tree.Binary &A)
+          Tree.Binary.Contains b (&s \into Tree.Canonical &A \into Tree.Binary &A)
           -> Closure.Reflexive &R &a b.
     {
       intros b cb.
@@ -1086,7 +1086,7 @@ Proof.
   let proof o := Tree.Canonical.Law.conversion.order (&s \into Tree.Canonical &A).
   let proof lookup
     := Tree.Bst.Law.maximum.absence.specification
-        ((&s \into Tree.Canonical &A) \into Tree.Binary &A).
+        (&s \into Tree.Canonical &A \into Tree.Binary &A).
   divide et impera.
   - intro e.
     modus aequans &lookup, &e |- empty.
@@ -1102,7 +1102,7 @@ Proof.
   - intro none.
     lemma empty
       : \forall (a : &A),
-          \neg Tree.Binary.Contains a ((&s \into Tree.Canonical &A) \into Tree.Binary &A).
+          \neg Tree.Binary.Contains a (&s \into Tree.Canonical &A \into Tree.Binary &A).
     {
       intro a.
       intro c.
@@ -1147,7 +1147,7 @@ Proof.
     let proof c := modus aequans (Tree.Bst.Law.search.specification &a _ &o), &found.
     lemma greatest'
       : \forall (b : &A),
-          Tree.Binary.Contains b ((&s \into Tree.Canonical &A) \into Tree.Binary &A)
+          Tree.Binary.Contains b (&s \into Tree.Canonical &A \into Tree.Binary &A)
           -> Closure.Reflexive &R b &a.
     {
       intros b cb.
@@ -1182,7 +1182,7 @@ Proof.
   - intro above.
     lemma above'
       : \forall (b : &A),
-          Tree.Binary.Contains b ((&s \into Tree.Canonical &A) \into Tree.Binary &A)
+          Tree.Binary.Contains b (&s \into Tree.Canonical &A \into Tree.Binary &A)
           -> &R &a b.
     {
       intros b cb.
@@ -1233,7 +1233,7 @@ Proof.
     let proof cb := modus aequans (Tree.Bst.Law.search.specification &b _ &o), &found.
     lemma between
       : \forall (c : &A),
-          Tree.Binary.Contains c ((&s \into Tree.Canonical &A) \into Tree.Binary &A)
+          Tree.Binary.Contains c (&s \into Tree.Canonical &A \into Tree.Binary &A)
           -> &R &b c -> \neg Closure.Reflexive &R c &a.
     {
       intros c cc g.
@@ -1270,7 +1270,7 @@ Proof.
   - intro below.
     lemma below'
       : \forall (b : &A),
-          Tree.Binary.Contains b ((&s \into Tree.Canonical &A) \into Tree.Binary &A)
+          Tree.Binary.Contains b (&s \into Tree.Canonical &A \into Tree.Binary &A)
           -> &R b &a.
     {
       intros b cb.
@@ -1321,7 +1321,7 @@ Proof.
     let proof cb := modus aequans (Tree.Bst.Law.search.specification &b _ &o), &found.
     lemma between
       : \forall (c : &A),
-          Tree.Binary.Contains c ((&s \into Tree.Canonical &A) \into Tree.Binary &A)
+          Tree.Binary.Contains c (&s \into Tree.Canonical &A \into Tree.Binary &A)
           -> &R c &b -> \neg Closure.Reflexive &R &a c.
     {
       intros c cc g.
@@ -1349,9 +1349,9 @@ Proof.
   intros A E R O p b s.
   let proof listed
     : (filter &p &s) \into \List[&A]
-      = List.filter &p ((&s \into Tree.Canonical &A) \into \List[&A])
+      = List.filter &p (&s \into Tree.Canonical &A \into \List[&A])
     := construction_listing _ _.
-  leibniz (symm (conversion.into.list.computation &s)) in &listed.
+  leibniz (symm (conversion.into.list.factorization &s)) in &listed.
   let proof built := conversion.membership &b (filter &p &s).
   leibniz &listed in &built.
   let proof kept := List.Law.filtering.specification &p &b (&s \into \List[&A]).
@@ -1380,9 +1380,9 @@ Proof.
   intros A E R O p s.
   let proof listed
     : (filter &p &s) \into \List[&A]
-      = List.filter &p ((&s \into Tree.Canonical &A) \into \List[&A])
+      = List.filter &p (&s \into Tree.Canonical &A \into \List[&A])
     := construction_listing _ _.
-  leibniz (symm (conversion.into.list.computation &s)) in &listed.
+  leibniz (symm (conversion.into.list.factorization &s)) in &listed.
   leibniz?
     (conversion.size (filter &p &s)),
     (conversion.size &s),
@@ -1420,12 +1420,12 @@ Proof.
   intros A E R O b s t.
   let proof listed
     : (union &s &t) \into \List[&A]
-      = List.sorted.union ((&s \into Tree.Canonical &A) \into \List[&A])
-          ((&t \into Tree.Canonical &A) \into \List[&A])
+      = List.sorted.union (&s \into Tree.Canonical &A \into \List[&A])
+          (&t \into Tree.Canonical &A \into \List[&A])
     := construction_listing _ _.
   leibniz
-    -> (symm (conversion.into.list.computation &s)),
-    -> (symm (conversion.into.list.computation &t))
+    -> (symm (conversion.into.list.factorization &s)),
+    -> (symm (conversion.into.list.factorization &t))
     in &listed.
   let proof m := conversion.membership &b (union &s &t).
   leibniz &listed in &m.
@@ -1481,12 +1481,12 @@ Proof.
   intros A E R O s t.
   let proof listed
     : (union &s &t) \into \List[&A]
-      = List.sorted.union ((&s \into Tree.Canonical &A) \into \List[&A])
-          ((&t \into Tree.Canonical &A) \into \List[&A])
+      = List.sorted.union (&s \into Tree.Canonical &A \into \List[&A])
+          (&t \into Tree.Canonical &A \into \List[&A])
     := construction_listing _ _.
   leibniz
-    -> (symm (conversion.into.list.computation &s)),
-    -> (symm (conversion.into.list.computation &t))
+    -> (symm (conversion.into.list.factorization &s)),
+    -> (symm (conversion.into.list.factorization &t))
     in &listed.
   leibniz?
     (conversion.size &s),
@@ -1529,12 +1529,12 @@ Proof.
   intros A E R O b s t.
   let proof listed
     : (intersection &s &t) \into \List[&A]
-      = List.sorted.intersection ((&s \into Tree.Canonical &A) \into \List[&A])
-          ((&t \into Tree.Canonical &A) \into \List[&A])
+      = List.sorted.intersection (&s \into Tree.Canonical &A \into \List[&A])
+          (&t \into Tree.Canonical &A \into \List[&A])
     := construction_listing _ _.
   leibniz
-    -> (symm (conversion.into.list.computation &s)),
-    -> (symm (conversion.into.list.computation &t))
+    -> (symm (conversion.into.list.factorization &s)),
+    -> (symm (conversion.into.list.factorization &t))
     in &listed.
   let proof m := conversion.membership &b (intersection &s &t).
   leibniz &listed in &m.
@@ -1646,12 +1646,12 @@ Proof.
   intros A E R O s t.
   let proof listed
     : (intersection &s &t) \into \List[&A]
-      = List.sorted.intersection ((&s \into Tree.Canonical &A) \into \List[&A])
-          ((&t \into Tree.Canonical &A) \into \List[&A])
+      = List.sorted.intersection (&s \into Tree.Canonical &A \into \List[&A])
+          (&t \into Tree.Canonical &A \into \List[&A])
     := construction_listing _ _.
   leibniz
-    -> (symm (conversion.into.list.computation &s)),
-    -> (symm (conversion.into.list.computation &t))
+    -> (symm (conversion.into.list.factorization &s)),
+    -> (symm (conversion.into.list.factorization &t))
     in &listed.
   leibniz?
     (conversion.size (intersection &s &t)),
@@ -1698,12 +1698,12 @@ Proof.
   intros A E R O b s t.
   let proof listed
     : (difference &s &t) \into \List[&A]
-      = List.sorted.difference ((&s \into Tree.Canonical &A) \into \List[&A])
-          ((&t \into Tree.Canonical &A) \into \List[&A])
+      = List.sorted.difference (&s \into Tree.Canonical &A \into \List[&A])
+          (&t \into Tree.Canonical &A \into \List[&A])
     := construction_listing _ _.
   leibniz
-    -> (symm (conversion.into.list.computation &s)),
-    -> (symm (conversion.into.list.computation &t))
+    -> (symm (conversion.into.list.factorization &s)),
+    -> (symm (conversion.into.list.factorization &t))
     in &listed.
   let proof m := conversion.membership &b (difference &s &t).
   leibniz &listed in &m.
@@ -1892,8 +1892,8 @@ Proof.
     modus aequans (Comparable.Law.equality.reflection _ _), &e |- same.
     let proof listed := congru (\into \List[&A]), &same.
     leibniz
-      -> (symm (conversion.into.list.computation &s)),
-      -> (symm (conversion.into.list.computation &t))
+      -> (symm (conversion.into.list.factorization &s)),
+      -> (symm (conversion.into.list.factorization &t))
       in &listed.
     ipso (extensionality &s &t &listed).
   }

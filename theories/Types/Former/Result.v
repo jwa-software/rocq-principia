@@ -124,12 +124,10 @@ Definition error := \fun {E : \Universe} {A : \Universe} (r : Result E A) .
 
 End test. (* Result.test *)
 
-Module convert. (* Result.convert *)
-
-Module from. (* Result.convert.from *)
+Module interpret. (* Result.interpret *)
 
 (* The value held, or the error [e] when there is none. *)
-(* Result.convert.from.option *)
+(* Result.interpret.option *)
 (* [\forall {E : \Universe} {A : \Universe}, E -> Option A -> Result E A] *)
 Definition option := \fun {E : \Universe} {A : \Universe} (e : E) (o : Option A) .
   match o with
@@ -137,9 +135,7 @@ Definition option := \fun {E : \Universe} {A : \Universe} (e : E) (o : Option A)
   | None   => Error e
   end.
 
-End from. (* Result.convert.from *)
-
-End convert. (* Result.convert *)
+End interpret. (* Result.interpret *)
 
 (* The value held, or [None] for an error, which is dropped. *)
 #[export]
@@ -454,18 +450,26 @@ End error. (* Result.Law.classification.error *)
 
 End classification. (* Result.Law.classification *)
 
-Module conversion. (* Result.Law.conversion *)
+Module interpretation. (* Result.Law.interpretation *)
 
-Module option. (* Result.Law.conversion.option *)
+Module option. (* Result.Law.interpretation.option *)
 
-(* Result.Law.conversion.option.retraction *)
+(* Result.Law.interpretation.option.retraction *)
 Theorem retraction
   : \forall {E : \Universe} {A : \Universe} (e : E) (o : Option A),
-      ((convert.from.option e o) \into Option A) = o.
+      ((interpret.option e o) \into Option A) = o.
 Proof.
   intros A E e o.
   match &o with | | a end; quod idem est.
 Qed.
+
+End option. (* Result.Law.interpretation.option *)
+
+End interpretation. (* Result.Law.interpretation *)
+
+Module conversion. (* Result.Law.conversion *)
+
+Module option. (* Result.Law.conversion.option *)
 
 (* Result.Law.conversion.option.specification *)
 Theorem specification

@@ -772,44 +772,42 @@ Definition prime := \fun (n : Fast) .
 
 End test. (* Nat0.Fast.test *)
 
-Module convert. (* Nat0.Fast.convert *)
+Module represent. (* Nat0.Fast.represent *)
 
-Module into. (* Nat0.Fast.convert.into *)
-
-(* Nat0.Fast.convert.into.numeral *)
+(* Nat0.Fast.represent.numeral *)
 (* [Fast -> Literal.Unsigned] *)
 Definition numeral := \fun (n : Fast) .
   match n with
   | 0   => Literal.Unsigned.DEC (Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End)
-  | + p => Nat.Fast.convert.into.numeral p
+  | + p => Nat.Fast.represent.numeral p
   end.
 
 (* [n] in decimal digits, the most significant first. *)
-(* Nat0.Fast.convert.into.dec *)
+(* Nat0.Fast.represent.dec *)
 (* [Fast -> Literal.DEC.Unsigned] *)
 Definition dec := \fun (n : Fast) .
   match n with
   | 0   => Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End
-  | + p => Nat.Fast.convert.into.dec p
+  | + p => Nat.Fast.represent.dec p
   end.
 
-Module numeral. (* Nat0.Fast.convert.into.numeral *)
+Module numeral. (* Nat0.Fast.represent.numeral *)
 
-(* Nat0.Fast.convert.into.numeral.dec *)
+(* Nat0.Fast.represent.numeral.dec *)
 (* [Fast -> Literal.Unsigned] *)
 Definition dec := \fun (n : Fast) .
-  Literal.Unsigned.DEC (convert.into.dec n).
+  Literal.Unsigned.DEC (represent.dec n).
 
-End numeral. (* Nat0.Fast.convert.into.numeral *)
+End numeral. (* Nat0.Fast.represent.numeral *)
 
-End into. (* Nat0.Fast.convert.into *)
+End represent. (* Nat0.Fast.represent *)
 
-Module from. (* Nat0.Fast.convert.from *)
+Module interpret. (* Nat0.Fast.interpret *)
 
 (* [acc] with the digits [d] appended, [None] once a digit is neither 0 nor
  * 1.
  *)
-(* Nat0.Fast.convert.from.digits *)
+(* Nat0.Fast.interpret.digits *)
 (* [Fast -> Literal.DEC.Unsigned -> Option Fast] *)
 Fixpoint digits (acc : Fast) (d : Literal.DEC.Unsigned)
   : Option Fast :=
@@ -821,20 +819,20 @@ Fixpoint digits (acc : Fast) (d : Literal.DEC.Unsigned)
   end.
 
 (* The number a literal's digits spell in binary. *)
-(* Nat0.Fast.convert.from.numeral *)
+(* Nat0.Fast.interpret.numeral *)
 (* [Literal.Unsigned -> Option Fast] *)
 Definition numeral := \fun (u : Literal.Unsigned) .
   match u with
-  | Literal.Unsigned.DEC d     => convert.from.digits 0 d
+  | Literal.Unsigned.DEC d     => interpret.digits 0 d
   | Literal.Unsigned.HEX _ => None
   end.
 
 (* [acc] with the decimal digits [d] appended, the most significant first,
  * each step [acc \mul 1010 \add d] in binary digits:
- * [convert.from.dec 0 (One (Two (Three End)))] is [1111011], the
+ * [interpret.dec 0 (One (Two (Three End)))] is [1111011], the
  * decimal 123.
  *)
-(* Nat0.Fast.convert.from.dec *)
+(* Nat0.Fast.interpret.dec *)
 (* [Fast -> Literal.DEC.Unsigned -> Fast] *)
 Fixpoint dec (acc : Fast) (d : Literal.DEC.Unsigned) : Fast :=
   match d with
@@ -860,7 +858,7 @@ Fixpoint dec (acc : Fast) (d : Literal.DEC.Unsigned) : Fast :=
 (* [n] with the hexadecimal digits [h] appended, the most significant first,
  * each step [n \mul 10000 \add h] in binary digits.
  *)
-(* Nat0.Fast.convert.from.hex *)
+(* Nat0.Fast.interpret.hex *)
 (* [Fast -> Literal.HEX.Unsigned -> Fast] *)
 Fixpoint hex (n : Fast) (h : Literal.HEX.Unsigned) : Fast :=
   match h with
@@ -899,22 +897,20 @@ Fixpoint hex (n : Fast) (h : Literal.HEX.Unsigned) : Fast :=
       hex (n \mul (+ 10000%nat_fast) \add (+ 1111%nat_fast)) h'
   end.
 
-Module numeral. (* Nat0.Fast.convert.from.numeral *)
+Module numeral. (* Nat0.Fast.interpret.numeral *)
 
 (* The number a literal's digits spell in decimal. *)
-(* Nat0.Fast.convert.from.numeral.dec *)
+(* Nat0.Fast.interpret.numeral.dec *)
 (* [Literal.Unsigned -> Option Fast] *)
 Definition dec := \fun (u : Literal.Unsigned) .
   match u with
-  | Literal.Unsigned.DEC d     => Some (convert.from.dec 0 d)
+  | Literal.Unsigned.DEC d     => Some (interpret.dec 0 d)
   | Literal.Unsigned.HEX _ => None
   end.
 
-End numeral. (* Nat0.Fast.convert.from.numeral *)
+End numeral. (* Nat0.Fast.interpret.numeral *)
 
-End from. (* Nat0.Fast.convert.from *)
-
-End convert. (* Nat0.Fast.convert *)
+End interpret. (* Nat0.Fast.interpret *)
 
 (* The conversions to and from [Nat0], used to state the laws: they go through [Nat], which is
  * unary, so they are for proofs, not for computing.
@@ -1025,7 +1021,7 @@ Module nat0. (* Nat0.Fast.Law.conversion.into.nat0 *)
 
 (* Nat0.Fast.Law.conversion.into.nat0.computation *)
 Theorem computation
-  : \forall (p : \Nat.Fast), (+ p) \into \Nat0 = (p \into \Nat) \into \Nat0.
+  : \forall (p : \Nat.Fast), (+ p) \into \Nat0 = p \into \Nat \into \Nat0.
 Proof.
   intro p.
   quod idem est.
@@ -1059,7 +1055,7 @@ Qed.
 
 (* Nat0.Fast.Law.conversion.retraction *)
 Theorem retraction
-  : \forall (n : \Nat0), (n \into Fast) \into \Nat0 = n.
+  : \forall (n : \Nat0), n \into Fast \into \Nat0 = n.
 Proof.
   intro n.
   match n with | | p end; try? [quod idem est].
@@ -1068,7 +1064,7 @@ Qed.
 
 (* Nat0.Fast.Law.conversion.section *)
 Theorem section
-  : \forall (n : Fast), (n \into \Nat0) \into Fast = n.
+  : \forall (n : Fast), n \into \Nat0 \into Fast = n.
 Proof.
   intro n.
   match n with | | p end; try? [quod idem est].
@@ -1352,7 +1348,7 @@ Proof.
       euclid ((&m \add (+ (&j \into \Nat.Fast))) \into \Nat0)
         = (&m \into \Nat0) \add ((+ (&j \into \Nat.Fast)) \into \Nat0)
           per conversion.addition &m (+ (&j \into \Nat.Fast))
-        = (&m \into \Nat0) \add Nat0.Positive ((&j \into \Nat.Fast) \into \Nat)
+        = (&m \into \Nat0) \add Nat0.Positive (&j \into \Nat.Fast \into \Nat)
           per definitionem
         = (&m \into \Nat0) \add Nat0.Positive &j
           per Nat.Fast.Law.conversion.retraction &j
@@ -1632,16 +1628,16 @@ Module division. (* Nat0.Fast.Law.conversion.division *)
 (* Nat0.Fast.Law.conversion.division.step *)
 Lemma step
   : \forall (bit : \Bool) (x : Fast \Product Fast) (d : \Nat.Fast) (n : Fast),
-      ((((\pi_1 x) \into \Nat0) \mul ((d \into \Nat) \into \Nat0))
+      ((((\pi_1 x) \into \Nat0) \mul (d \into \Nat \into \Nat0))
         \add ((\pi_2 x) \into \Nat0)
         = (n \into \Nat0))
-      \Conjunction (((\pi_2 x) \into \Nat0) < ((d \into \Nat) \into \Nat0))%n0 ->
+      \Conjunction (((\pi_2 x) \into \Nat0) < (d \into \Nat \into \Nat0))%n0 ->
       ((((\pi_1 (divide.euclidean.step bit x d)) \into \Nat0)
-        \mul ((d \into \Nat) \into \Nat0))
+        \mul (d \into \Nat \into \Nat0))
         \add ((\pi_2 (divide.euclidean.step bit x d)) \into \Nat0)
         = ((append.bit bit n) \into \Nat0))
       \Conjunction (((\pi_2 (divide.euclidean.step bit x d)) \into \Nat0)
-                    < ((d \into \Nat) \into \Nat0))%n0.
+                    < (d \into \Nat \into \Nat0))%n0.
 Proof.
   intros bit x d n h.
   match x with | q r end.
@@ -1649,22 +1645,22 @@ Proof.
   match &h with | e below end.
   lemma doubling
     : ((((&q \into \Nat0) \add (&q \into \Nat0))
-      \mul ((&d \into \Nat) \into \Nat0))
+      \mul (&d \into \Nat \into \Nat0))
         \add ((&r \into \Nat0) \add (&r \into \Nat0))
         = (&n \into \Nat0) \add (&n \into \Nat0)).
   {
     leibniz (Nat0.Law.multiplication.right.distributivity.over.addition
-      ((&d \into \Nat) \into \Nat0) (&q \into \Nat0) (&q \into \Nat0)) in |- *.
+      (&d \into \Nat \into \Nat0) (&q \into \Nat0) (&q \into \Nat0)) in |- *.
     leibniz (Nat0.Law.addition.interchange
-      ((&q \into \Nat0) \mul ((&d \into \Nat) \into \Nat0))
-        ((&q \into \Nat0) \mul ((&d \into \Nat) \into \Nat0))
+      ((&q \into \Nat0) \mul (&d \into \Nat \into \Nat0))
+        ((&q \into \Nat0) \mul (&d \into \Nat \into \Nat0))
       (&r \into \Nat0) (&r \into \Nat0)) in |- *.
     leibniz &e in |- *.
     quod idem est.
   }
   lemma sum
     : ((((&q \into \Nat0) \add (&q \into \Nat0))
-      \mul ((&d \into \Nat) \into \Nat0))
+      \mul (&d \into \Nat \into \Nat0))
         \add ((append.bit &bit &r) \into \Nat0)
         = ((append.bit &bit &n) \into \Nat0)).
   {
@@ -1682,7 +1678,7 @@ Proof.
         in |- *.
       leibniz (Nat0.Law.addition.left.commutativity
         (((&q \into \Nat0) \add (&q \into \Nat0))
-          \mul ((&d \into \Nat) \into \Nat0)) (Nat0.Positive Nat.One)
+          \mul (&d \into \Nat \into \Nat0)) (Nat0.Positive Nat.One)
         ((&r \into \Nat0) \add (&r \into \Nat0))) in |- *.
       leibniz &doubling in |- *.
       quod idem est.
@@ -1691,7 +1687,7 @@ Proof.
   }
   lemma bound
     : (((append.bit &bit &r) \into \Nat0)
-      < ((&d \into \Nat) \into \Nat0) \add ((&d \into \Nat) \into \Nat0))%n0.
+      < (&d \into \Nat \into \Nat0) \add (&d \into \Nat \into \Nat0))%n0.
   {
     unfold Nat0.LessThan in &below.
     match &below with | k ek end.
@@ -1735,7 +1731,7 @@ Proof.
     intro s.
     let proof s
       : None = (((append.bit &bit &r) \into \Nat0)
-        \sub ((&d \into \Nat) \into \Nat0))
+        \sub (&d \into \Nat \into \Nat0))
       := &s.
     unfold \pi_1, \pi_2 in |- *.
     let proof a
@@ -1747,7 +1743,7 @@ Proof.
       ipso &sum.
     +
       match (Ordered.trichotomy
-          ((append.bit &bit &r) \into \Nat0) ((&d \into \Nat) \into \Nat0))
+          ((append.bit &bit &r) \into \Nat0) (&d \into \Nat \into \Nat0))
         with | less | rest end.
       *
         ipso &less.
@@ -1755,7 +1751,7 @@ Proof.
         match &rest with | same | greater end.
         {
           lemma plus
-            : (((&d \into \Nat) \into \Nat0) \add Nat0.Zero
+            : ((&d \into \Nat \into \Nat0) \add Nat0.Zero
               = ((append.bit &bit &r) \into \Nat0)).
           {
             leibniz &same in |- *.
@@ -1763,7 +1759,7 @@ Proof.
           }
           modus aequans
             (Nat0.Law.subtraction.specification
-              ((append.bit &bit &r) \into \Nat0) ((&d \into \Nat) \into \Nat0) Nat0.Zero),
+              ((append.bit &bit &r) \into \Nat0) (&d \into \Nat \into \Nat0) Nat0.Zero),
             &plus
           |- f.
           ex (trans &s, &f) quodlibet.
@@ -1773,7 +1769,7 @@ Proof.
           match &greater with | k ek end.
           modus aequans
             (Nat0.Law.subtraction.specification
-              ((append.bit &bit &r) \into \Nat0) ((&d \into \Nat) \into \Nat0) (Nat0.Positive k)),
+              ((append.bit &bit &r) \into \Nat0) (&d \into \Nat \into \Nat0) (Nat0.Positive k)),
             &ek
           |- f.
           ex (trans &s, &f) quodlibet.
@@ -1781,12 +1777,12 @@ Proof.
   -
     intro s.
     let proof s
-      : (((append.bit &bit &r) \into \Nat0) \sub ((&d \into \Nat) \into \Nat0))
+      : (((append.bit &bit &r) \into \Nat0) \sub (&d \into \Nat \into \Nat0))
         = Some (&r' \into \Nat0)
       := symm &s.
     modus aequans
       (Nat0.Law.subtraction.specification
-        ((append.bit &bit &r) \into \Nat0) ((&d \into \Nat) \into \Nat0)
+        ((append.bit &bit &r) \into \Nat0) (&d \into \Nat \into \Nat0)
           (&r' \into \Nat0)),
       &s
     |- f.
@@ -1801,43 +1797,43 @@ Proof.
       leibniz (Nat0.Law.incrementation.specification
         ((&q \into \Nat0) \add (&q \into \Nat0))) in |- *.
       leibniz (Nat0.Law.multiplication.right.distributivity.over.addition
-        ((&d \into \Nat) \into \Nat0) (Nat0.Positive Nat.One)
+        (&d \into \Nat \into \Nat0) (Nat0.Positive Nat.One)
           ((&q \into \Nat0) \add (&q \into \Nat0))) in |- *.
-      leibniz (Nat0.Law.multiplication.left.identity ((&d \into \Nat) \into \Nat0)) in |- *.
+      leibniz (Nat0.Law.multiplication.left.identity (&d \into \Nat \into \Nat0)) in |- *.
       leibniz (Nat0.Law.addition.commutativity
-        ((&d \into \Nat) \into \Nat0)
+        (&d \into \Nat \into \Nat0)
           (((&q \into \Nat0) \add (&q \into \Nat0))
-          \mul ((&d \into \Nat) \into \Nat0)))
+          \mul (&d \into \Nat \into \Nat0)))
         in |- *.
       leibniz (Nat0.Law.addition.associativity
         (((&q \into \Nat0) \add (&q \into \Nat0))
-          \mul ((&d \into \Nat) \into \Nat0))
-        ((&d \into \Nat) \into \Nat0) (&r' \into \Nat0)) in |- *.
+          \mul (&d \into \Nat \into \Nat0))
+        (&d \into \Nat \into \Nat0) (&r' \into \Nat0)) in |- *.
       leibniz &f in |- *.
       ipso &sum.
     +
       leibniz (symm &f) in &bound.
       let proof facto := Nat0.Law.addition.order.strict.cancellation
-        ((&d \into \Nat) \into \Nat0) (&r' \into \Nat0)
-          ((&d \into \Nat) \into \Nat0) &bound.
+        (&d \into \Nat \into \Nat0) (&r' \into \Nat0)
+          (&d \into \Nat \into \Nat0) &bound.
       ipso facto.
 Qed.
 
 (* Nat0.Fast.Law.conversion.division.specification *)
 Lemma specification
   : \forall (n : Fast) (d : \Nat.Fast),
-      ((((n \div d) \into \Nat0) \mul ((d \into \Nat) \into \Nat0))
+      ((((n \div d) \into \Nat0) \mul (d \into \Nat \into \Nat0))
         \add ((n \modulo d) \into \Nat0)
         = (n \into \Nat0))%n0
-      \Conjunction (((n \modulo d) \into \Nat0) < ((d \into \Nat) \into \Nat0))%n0.
+      \Conjunction (((n \modulo d) \into \Nat0) < (d \into \Nat \into \Nat0))%n0.
 Proof.
   intros n d.
   lemma base
-    : (((((\pi_1 (Zero \product Zero)) \into \Nat0) \mul ((&d \into \Nat) \into \Nat0))
+    : (((((\pi_1 (Zero \product Zero)) \into \Nat0) \mul (&d \into \Nat \into \Nat0))
       \add ((\pi_2 (Zero \product Zero)) \into \Nat0)
         = (Zero \into \Nat0))
       \Conjunction (((\pi_2 (Zero \product Zero)) \into \Nat0)
-                    < ((&d \into \Nat) \into \Nat0))%n0).
+                    < (&d \into \Nat \into \Nat0))%n0).
   {
     simpl.
     divide et impera; try? [quod idem est].
@@ -1992,7 +1988,7 @@ Module gcd. (* Nat0.Fast.Law.conversion.gcd *)
 (* Nat0.Fast.Law.conversion.gcd.sufficiency *)
 Lemma sufficiency
   : \forall (fuel : \Nat.Fast) (a : Fast) (b : Fast),
-      ((b \into \Nat0) <= ((fuel \into \Nat) \into \Nat0))%n0 ->
+      ((b \into \Nat0) <= (fuel \into \Nat \into \Nat0))%n0 ->
       (Euclid.avec.fuel fuel a b) \into \Nat0
       = Nat0.gcd (a \into \Nat0) (b \into \Nat0).
 Proof.
@@ -3831,7 +3827,7 @@ Proof.
       : (((+ 10%nat_fast) \mul &q) \product ((+ 100%nat_fast) \mul &rho \add &b))
         = (&q' \product &rho')
       := &e.
-    match (Product.Law.introduction.injectivity &e) with | qe re end.
+    match (Product.Law.injectivity &e) with | qe re end.
     leibniz
       <- &qe,
       <- &re
@@ -3858,7 +3854,7 @@ Proof.
               ((+ 100%nat_fast) \mul &q \add (+ Nat.Fast.Unity))))
         = (&q' \product &rho')
       := &e.
-    match (Product.Law.introduction.injectivity &e) with | qe re end.
+    match (Product.Law.injectivity &e) with | qe re end.
     leibniz
       <- &qe,
       <- &re
@@ -3989,7 +3985,7 @@ Proof.
         let proof e
           : ((+ Nat.Fast.Unity) \product 0) = (&q \product &rho)
           := &e.
-        match (Product.Law.introduction.injectivity &e) with | qe re end.
+        match (Product.Law.injectivity &e) with | qe re end.
         leibniz
           <- &qe,
           <- &re
@@ -4000,7 +3996,7 @@ Proof.
           let proof e
             : ((+ Nat.Fast.Unity) \product (+ Nat.Fast.Unity)) = (&q \product &rho)
             := &e.
-          match (Product.Law.introduction.injectivity &e) with | qe re end.
+          match (Product.Law.injectivity &e) with | qe re end.
           leibniz
             <- &qe,
             <- &re
@@ -4016,7 +4012,7 @@ Proof.
           let proof e
             : ((+ Nat.Fast.Unity) \product (+ 10%nat_fast)) = (&q \product &rho)
             := &e.
-          match (Product.Law.introduction.injectivity &e) with | qe re end.
+          match (Product.Law.injectivity &e) with | qe re end.
           leibniz
             <- &qe,
             <- &re
@@ -4142,7 +4138,7 @@ Proof.
     - let proof e
         : (0 \product 0) = (&q \product &rho)
         := &e.
-      match (Product.Law.introduction.injectivity &e) with | qe re end.
+      match (Product.Law.injectivity &e) with | qe re end.
       leibniz
         <- &qe,
         <- &re
@@ -4518,7 +4514,7 @@ End bitwise. (* Nat0.Fast.Law.bitwise *)
 Module dec. (* Nat0.Fast.Law.dec *)
 
 (* The step of [Nat.Fast.double.dec.avec.carry] at one digit, in four shapes, since
- * [convert.from.dec] adds no term for a digit 0: [u] and [o] are the
+ * [interpret.dec] adds no term for a digit 0: [u] and [o] are the
  * carries out and in, [k] the digit read and [v] the digit written.
  *)
 Module step. (* Nat0.Fast.Law.dec.step *)
@@ -4621,14 +4617,14 @@ End step. (* Nat0.Fast.Law.dec.step *)
 (* Nat0.Fast.Law.dec.doubling *)
 Lemma doubling
   : \forall (c : \Bool) (d : Literal.DEC.Unsigned) (a : Fast),
-      convert.from.dec
+      interpret.dec
         (a \mul (+ 10%nat_fast)
           \add match \pi_1 (Nat.Fast.double.dec.avec.carry c d) with
             | true  => (+ 1%nat_fast)
             | false => 0
             end)
         (\pi_2 (Nat.Fast.double.dec.avec.carry c d))
-      = convert.from.dec a d \mul (+ 10%nat_fast)
+      = interpret.dec a d \mul (+ 10%nat_fast)
         \add match c with | true => (+ 1%nat_fast) | false => 0 end.
 Proof.
   intros c d.
@@ -4645,12 +4641,12 @@ Proof.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast)))) in |- *.
       let proof facto
-        := congru (\fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . interpret.dec n &e),
             (dec.step.written a 0 (+ 1%nat_fast) (+ 1%nat_fast) (Identity.reflexivity _)).
       ipso facto.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast)))) in |- *.
       let proof facto
-        := congru (\fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . interpret.dec n &e),
             (dec.step.neither a 0 0 (Identity.reflexivity _)).
       ipso facto.
   - intro a.
@@ -4660,13 +4656,13 @@ Proof.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 1%nat_fast)))) in |- *.
       let proof facto
-        := congru (\fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . interpret.dec n &e),
             (dec.step.both a 0 (+ 11%nat_fast) (+ 1%nat_fast) (+ 1%nat_fast)
               (Identity.reflexivity _)).
       ipso facto.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 1%nat_fast)))) in |- *.
       let proof facto
-        := congru (\fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . interpret.dec n &e),
             (dec.step.both a 0 (+ 10%nat_fast) (+ 1%nat_fast) 0 (Identity.reflexivity _)).
       ipso facto.
   - intro a.
@@ -4676,13 +4672,13 @@ Proof.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 10%nat_fast)))) in |- *.
       let proof facto
-        := congru (\fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . interpret.dec n &e),
             (dec.step.both a 0 (+ 101%nat_fast) (+ 10%nat_fast) (+ 1%nat_fast)
               (Identity.reflexivity _)).
       ipso facto.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 10%nat_fast)))) in |- *.
       let proof facto
-        := congru (\fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . interpret.dec n &e),
             (dec.step.both a 0 (+ 100%nat_fast) (+ 10%nat_fast) 0 (Identity.reflexivity _)).
       ipso facto.
   - intro a.
@@ -4692,13 +4688,13 @@ Proof.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 11%nat_fast)))) in |- *.
       let proof facto
-        := congru (\fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . interpret.dec n &e),
             (dec.step.both a 0 (+ 111%nat_fast) (+ 11%nat_fast) (+ 1%nat_fast)
               (Identity.reflexivity _)).
       ipso facto.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 11%nat_fast)))) in |- *.
       let proof facto
-        := congru (\fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . interpret.dec n &e),
             (dec.step.both a 0 (+ 110%nat_fast) (+ 11%nat_fast) 0 (Identity.reflexivity _)).
       ipso facto.
   - intro a.
@@ -4708,13 +4704,13 @@ Proof.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 100%nat_fast)))) in |- *.
       let proof facto
-        := congru (\fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . interpret.dec n &e),
             (dec.step.both a 0 (+ 1001%nat_fast) (+ 100%nat_fast) (+ 1%nat_fast)
               (Identity.reflexivity _)).
       ipso facto.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 100%nat_fast)))) in |- *.
       let proof facto
-        := congru (\fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . interpret.dec n &e),
             (dec.step.both a 0 (+ 1000%nat_fast) (+ 100%nat_fast) 0 (Identity.reflexivity _)).
       ipso facto.
   - intro a.
@@ -4724,13 +4720,13 @@ Proof.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 101%nat_fast)))) in |- *.
       let proof facto
-        := congru (\fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . interpret.dec n &e),
             (dec.step.both a (+ 1%nat_fast) (+ 1%nat_fast) (+ 101%nat_fast) (+ 1%nat_fast)
               (Identity.reflexivity _)).
       ipso facto.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 101%nat_fast)))) in |- *.
       let proof facto
-        := congru (\fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . interpret.dec n &e),
             (dec.step.read a (+ 1%nat_fast) (+ 101%nat_fast) 0 (Identity.reflexivity _)).
       ipso facto.
   - intro a.
@@ -4740,13 +4736,13 @@ Proof.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 110%nat_fast)))) in |- *.
       let proof facto
-        := congru (\fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . interpret.dec n &e),
             (dec.step.both a (+ 1%nat_fast) (+ 11%nat_fast) (+ 110%nat_fast) (+ 1%nat_fast)
               (Identity.reflexivity _)).
       ipso facto.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 110%nat_fast)))) in |- *.
       let proof facto
-        := congru (\fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . interpret.dec n &e),
             (dec.step.both a (+ 1%nat_fast) (+ 10%nat_fast) (+ 110%nat_fast) 0
               (Identity.reflexivity _)).
       ipso facto.
@@ -4757,13 +4753,13 @@ Proof.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 111%nat_fast)))) in |- *.
       let proof facto
-        := congru (\fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . interpret.dec n &e),
             (dec.step.both a (+ 1%nat_fast) (+ 101%nat_fast) (+ 111%nat_fast) (+ 1%nat_fast)
               (Identity.reflexivity _)).
       ipso facto.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 111%nat_fast)))) in |- *.
       let proof facto
-        := congru (\fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . interpret.dec n &e),
             (dec.step.both a (+ 1%nat_fast) (+ 100%nat_fast) (+ 111%nat_fast) 0
               (Identity.reflexivity _)).
       ipso facto.
@@ -4774,13 +4770,13 @@ Proof.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 1000%nat_fast)))) in |- *.
       let proof facto
-        := congru (\fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . interpret.dec n &e),
             (dec.step.both a (+ 1%nat_fast) (+ 111%nat_fast) (+ 1000%nat_fast) (+ 1%nat_fast)
               (Identity.reflexivity _)).
       ipso facto.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 1000%nat_fast)))) in |- *.
       let proof facto
-        := congru (\fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . interpret.dec n &e),
             (dec.step.both a (+ 1%nat_fast) (+ 110%nat_fast) (+ 1000%nat_fast) 0
               (Identity.reflexivity _)).
       ipso facto.
@@ -4791,47 +4787,47 @@ Proof.
     match &o with | | end; simpl.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 1001%nat_fast)))) in |- *.
       let proof facto
-        := congru (\fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . interpret.dec n &e),
             (dec.step.both a (+ 1%nat_fast) (+ 1001%nat_fast) (+ 1001%nat_fast) (+ 1%nat_fast)
               (Identity.reflexivity _)).
       ipso facto.
     + leibniz (symm (&IH (a \mul (+ 1010%nat_fast) \add (+ 1001%nat_fast)))) in |- *.
       let proof facto
-        := congru (\fun (n : Fast) . convert.from.dec n &e),
+        := congru (\fun (n : Fast) . interpret.dec n &e),
             (dec.step.both a (+ 1%nat_fast) (+ 1000%nat_fast) (+ 1001%nat_fast) 0
               (Identity.reflexivity _)).
       ipso facto.
 Qed.
 
-(* Reading back the digits [convert.into.dec] writes gives the number. *)
+(* Reading back the digits [represent.dec] writes gives the number. *)
 (* Nat0.Fast.Law.dec.section *)
-Theorem section : \forall (n : Fast), convert.from.dec 0 (convert.into.dec n) = n.
+Theorem section : \forall (n : Fast), interpret.dec 0 (represent.dec n) = n.
 Proof.
   intro n.
   match &n with | | p end; try? [quod idem est].
   match &p with | | p' by IH | p' by IH end by Nat.Fast.induction.
   - quod idem est.
   - simpl &IH |- *.
-    let proof twice := dec.doubling false (Nat.Fast.convert.into.dec &p') 0.
-    match (Nat.Fast.double.dec.avec.carry false (Nat.Fast.convert.into.dec &p')) with | o e end.
+    let proof twice := dec.doubling false (Nat.Fast.represent.dec &p') 0.
+    match (Nat.Fast.double.dec.avec.carry false (Nat.Fast.represent.dec &p')) with | o e end.
     leibniz &IH in &twice.
     match &o with | | end.
-    + let proof twice : convert.from.dec (+ 1%nat_fast) &e = + (&p' \mul 10%nat_fast) := &twice.
+    + let proof twice : interpret.dec (+ 1%nat_fast) &e = + (&p' \mul 10%nat_fast) := &twice.
       leibniz (Nat.Fast.Law.multiplication.commutativity &p' 10%nat_fast) in &twice.
       ipso &twice.
-    + let proof twice : convert.from.dec 0 &e = + (&p' \mul 10%nat_fast) := &twice.
+    + let proof twice : interpret.dec 0 &e = + (&p' \mul 10%nat_fast) := &twice.
       leibniz (Nat.Fast.Law.multiplication.commutativity &p' 10%nat_fast) in &twice.
       ipso &twice.
   - simpl &IH |- *.
-    let proof twice := dec.doubling true (Nat.Fast.convert.into.dec &p') 0.
-    match (Nat.Fast.double.dec.avec.carry true (Nat.Fast.convert.into.dec &p')) with | o e end.
+    let proof twice := dec.doubling true (Nat.Fast.represent.dec &p') 0.
+    match (Nat.Fast.double.dec.avec.carry true (Nat.Fast.represent.dec &p')) with | o e end.
     leibniz &IH in &twice.
     match &o with | | end.
-    + let proof twice : convert.from.dec (+ 1%nat_fast) &e
+    + let proof twice : interpret.dec (+ 1%nat_fast) &e
         = + (&p' \mul 10%nat_fast \add 1%nat_fast) := &twice.
       leibniz (Nat.Fast.Law.multiplication.commutativity &p' 10%nat_fast) in &twice.
       ipso &twice.
-    + let proof twice : convert.from.dec 0 &e = + (&p' \mul 10%nat_fast \add 1%nat_fast) := &twice.
+    + let proof twice : interpret.dec 0 &e = + (&p' \mul 10%nat_fast \add 1%nat_fast) := &twice.
       leibniz (Nat.Fast.Law.multiplication.commutativity &p' 10%nat_fast) in &twice.
       ipso &twice.
 Qed.
@@ -4889,13 +4885,13 @@ Export (notations) Nat0.Fast.
  * decimal scope is open.
  *)
 #[global]
-Number Notation Nat0.Fast Nat0.Fast.convert.from.numeral Nat0.Fast.convert.into.numeral
+Number Notation Nat0.Fast Nat0.Fast.interpret.numeral Nat0.Fast.represent.numeral
   : principia_nat0_fast_scope.
 #[global]
-Number Notation Nat0.Fast Nat0.Fast.convert.from.numeral.dec Nat0.Fast.convert.into.numeral.dec
+Number Notation Nat0.Fast Nat0.Fast.interpret.numeral.dec Nat0.Fast.represent.numeral.dec
   : principia_nat0_fast_decimal_scope.
 #[global]
-Number Notation Nat0.Fast Nat0.Fast.convert.from.numeral Nat0.Fast.convert.into.numeral
+Number Notation Nat0.Fast Nat0.Fast.interpret.numeral Nat0.Fast.represent.numeral
   : principia_nat0_fast_scope.
 
 #[export]

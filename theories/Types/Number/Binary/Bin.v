@@ -141,21 +141,19 @@ Instance Nat0_Fast_into_bin_signed
         | Nat0.Fast.Positive p => + p
         end |}.
 
-Module convert. (* Bin.Signed.convert *)
-
-Module into. (* Bin.Signed.convert.into *)
+Module represent. (* Bin.Signed.represent *)
 
 (* Zero prints as [0], not [-0]: [Literal.DEC.Signed] has only the two
  * signs, so one of them carries zero.
  *)
-(* Bin.Signed.convert.into.numeral *)
+(* Bin.Signed.represent.numeral *)
 (* [Signed -> Literal.Signed] *)
 Definition numeral := \fun (x : Signed) .
   match x with
   | - p =>
       Literal.Signed.DEC
         (Literal.DEC.Signed.Negative
-          (Nat.Fast.convert.into.digits p Literal.DEC.Unsigned.End))
+          (Nat.Fast.represent.digits p Literal.DEC.Unsigned.End))
   | 0 =>
       Literal.Signed.DEC
         (Literal.DEC.Signed.Positive
@@ -163,32 +161,30 @@ Definition numeral := \fun (x : Signed) .
   | + p =>
       Literal.Signed.DEC
         (Literal.DEC.Signed.Positive
-          (Nat.Fast.convert.into.digits p Literal.DEC.Unsigned.End))
+          (Nat.Fast.represent.digits p Literal.DEC.Unsigned.End))
   end.
 
-End into. (* Bin.Signed.convert.into *)
+End represent. (* Bin.Signed.represent *)
 
-Module from. (* Bin.Signed.convert.from *)
+Module interpret. (* Bin.Signed.interpret *)
 
 (* [Nat0.Fast] reads the magnitude, the sign is applied after. [- 0] reads as
  * zero, this type having one zero and [negate] sending it to itself.
  * Hexadecimal is refused there too, so a literal carries only [0] and [1].
  *)
-(* Bin.Signed.convert.from.numeral *)
+(* Bin.Signed.interpret.numeral *)
 (* [Literal.Signed -> Option Signed] *)
 Definition numeral := \fun (s : Literal.Signed) .
   match s with
   | Literal.Signed.DEC (Literal.DEC.Signed.Positive d) =>
-      (\into Signed) \map (Nat0.Fast.convert.from.digits Nat0.Fast.Zero d)
+      (\into Signed) \map (Nat0.Fast.interpret.digits Nat0.Fast.Zero d)
   | Literal.Signed.DEC (Literal.DEC.Signed.Negative d) =>
       (\fun (n : \Nat0.Fast) . \negate (n \into Signed))
-        \map (Nat0.Fast.convert.from.digits Nat0.Fast.Zero d)
+        \map (Nat0.Fast.interpret.digits Nat0.Fast.Zero d)
   | Literal.Signed.HEX _ => None
   end.
 
-End from. (* Bin.Signed.convert.from *)
-
-End convert. (* Bin.Signed.convert *)
+End interpret. (* Bin.Signed.interpret *)
 
 (* The conversions down: [None] below zero for [Nat0.Fast], and at or below it for [Nat.Fast],
  * which has no zero to answer with.
@@ -517,7 +513,7 @@ Qed.
 
 (* Bin.Signed.Law.conversion.from.nat.fast.factorization *)
 Theorem factorization
-  : \forall (p : \Nat.Fast), p \into Signed = (p \into \Nat0.Fast) \into Signed.
+  : \forall (p : \Nat.Fast), p \into Signed = p \into \Nat0.Fast \into Signed.
 Proof.
   intro p.
   quod idem est.
@@ -750,7 +746,7 @@ Qed.
 (* Bin.Signed.Law.conversion.embedding *)
 Theorem embedding
   : \forall (n : \Nat0.Fast),
-      ((n \into Signed) \into \Integer) = ((n \into \Nat0) \into \Integer).
+      (n \into Signed \into \Integer) = (n \into \Nat0 \into \Integer).
 Proof.
   intro n.
   match &n with | | p end; quod idem est.
@@ -918,11 +914,11 @@ Proof.
   -
     let proof c
       : (((&p \into \Nat0.Fast) \div &d) \into \Nat0)
-        = (((&p \into \Nat0.Fast) \into \Nat0) \div (&d \into \Nat))
+        = ((&p \into \Nat0.Fast \into \Nat0) \div (&d \into \Nat))
       := Nat0.Fast.Law.conversion.division (&p \into \Nat0.Fast) &d.
     let proof g
       : ((Negative &p \div &d) \into \Integer)
-        = \negate ((((&p \into \Nat0.Fast) \div &d) \into Signed) \into \Integer)
+        = \negate (((&p \into \Nat0.Fast) \div &d) \into Signed \into \Integer)
       := conversion.negation (((&p \into \Nat0.Fast) \div &d) \into Signed).
     leibniz
       -> &g,
@@ -935,11 +931,11 @@ Proof.
   -
     let proof c
       : (((&p \into \Nat0.Fast) \div &d) \into \Nat0)
-        = (((&p \into \Nat0.Fast) \into \Nat0) \div (&d \into \Nat))
+        = ((&p \into \Nat0.Fast \into \Nat0) \div (&d \into \Nat))
       := Nat0.Fast.Law.conversion.division (&p \into \Nat0.Fast) &d.
     let proof g
       : ((Positive &p \div &d) \into \Integer)
-        = ((((&p \into \Nat0.Fast) \div &d) \into Signed) \into \Integer)
+        = (((&p \into \Nat0.Fast) \div &d) \into Signed \into \Integer)
       := refl _.
     leibniz
       -> &g,
@@ -960,11 +956,11 @@ Proof.
   -
     let proof c
       : (((&p \into \Nat0.Fast) \modulo &d) \into \Nat0)
-        = (((&p \into \Nat0.Fast) \into \Nat0) \modulo (&d \into \Nat))
+        = ((&p \into \Nat0.Fast \into \Nat0) \modulo (&d \into \Nat))
       := Nat0.Fast.Law.conversion.modulo (&p \into \Nat0.Fast) &d.
     let proof g
       : ((Negative &p \modulo &d) \into \Integer)
-        = \negate ((((&p \into \Nat0.Fast) \modulo &d) \into Signed) \into \Integer)
+        = \negate (((&p \into \Nat0.Fast) \modulo &d) \into Signed \into \Integer)
       := conversion.negation (((&p \into \Nat0.Fast) \modulo &d) \into Signed).
     leibniz
       -> &g,
@@ -977,11 +973,11 @@ Proof.
   -
     let proof c
       : (((&p \into \Nat0.Fast) \modulo &d) \into \Nat0)
-        = (((&p \into \Nat0.Fast) \into \Nat0) \modulo (&d \into \Nat))
+        = ((&p \into \Nat0.Fast \into \Nat0) \modulo (&d \into \Nat))
       := Nat0.Fast.Law.conversion.modulo (&p \into \Nat0.Fast) &d.
     let proof g
       : ((Positive &p \modulo &d) \into \Integer)
-        = ((((&p \into \Nat0.Fast) \modulo &d) \into Signed) \into \Integer)
+        = (((&p \into \Nat0.Fast) \modulo &d) \into Signed \into \Integer)
       := refl _.
     leibniz
       -> &g,
@@ -1024,7 +1020,7 @@ Lemma floored_dividend
       = (Integer.ramp (x \into \Integer)
           \add (Integer.ramp (\negate (x \into \Integer))
               \mul Nat0.sub.saturating
-                  ((d \into \Nat) \into \Nat0) 1%n0)).
+                  (d \into \Nat \into \Nat0) 1%n0)).
 Proof.
   intros x d.
   leibniz
@@ -1144,7 +1140,7 @@ Module fast. (* Bin.Signed.Law.narrowing.nat0.fast *)
 
 (* Bin.Signed.Law.narrowing.nat0.fast.retraction *)
 Theorem retraction : \forall (n : \Nat0.Fast),
-  (n \into Signed) \into Option \Nat0.Fast = Some n.
+  n \into Signed \into Option \Nat0.Fast = Some n.
 Proof.
   intro n.
   match &n with | | p end; quod idem est.
@@ -1462,7 +1458,7 @@ Existing Instance Bin.Signed.Bin_Signed_sub.
  * closed one prints that way; a literal with any other digit is refused.
  *)
 #[global]
-Number Notation Bin.Signed Bin.Signed.convert.from.numeral Bin.Signed.convert.into.numeral
+Number Notation Bin.Signed Bin.Signed.interpret.numeral Bin.Signed.represent.numeral
   : principia_bin_signed_scope.
 
 #[export]

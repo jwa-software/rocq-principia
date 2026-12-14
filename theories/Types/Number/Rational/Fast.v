@@ -133,7 +133,7 @@ Proof.
     lemma coprime
       : Nat0.Coprime
           (Integer.abs ((&n \into \Integer) \div (&g \into \Nat)))
-          ((&d' \into \Nat) \into \Nat0).
+          (&d' \into \Nat \into \Nat0).
     {
       unfold Nat0.Coprime in |- *.
       leibniz
@@ -341,9 +341,7 @@ Instance Bin_Signed_into_rational_fast
   : Bin.Signed \Into Fast :=
   {| Into.into := \fun (n : Bin.Signed) . make n Nat.Fast.Unity |}.
 
-Module convert. (* Rational.Fast.convert *)
-
-Module into. (* Rational.Fast.convert.into *)
+Module represent. (* Rational.Fast.represent *)
 
 (* The value as a decimal literal, when it is one. The denominator [d] divides ten to the
  * number [k] of its bits exactly when its prime factors are two and five, and the value is
@@ -351,7 +349,7 @@ Module into. (* Rational.Fast.convert.into *)
  * remainder with the leading one dropped, so that their leading zeros stay, and their
  * trailing zeros are dropped.
  *)
-(* Rational.Fast.convert.into.numeral *)
+(* Rational.Fast.represent.numeral *)
 (* [Fast -> Option Literal.Fractional] *)
 Definition numeral := \fun (x : Fast) .
   let power
@@ -388,9 +386,9 @@ Definition numeral := \fun (x : Fast) .
       let scaled
         := (Bin.Signed.abs (numerator x) \mul ((power \into \Nat0.Fast) \div denominator x))
       in
-      let integer := Nat0.Fast.convert.into.dec (scaled \div power) in
+      let integer := Nat0.Fast.represent.dec (scaled \div power) in
       let fraction
-        := match Nat0.Fast.convert.into.dec ((power \into \Nat0.Fast) \add scaled \modulo power)
+        := match Nat0.Fast.represent.dec ((power \into \Nat0.Fast) \add scaled \modulo power)
           with
           | Literal.DEC.Unsigned.One u => strip u
           | _                          => Literal.DEC.Unsigned.End
@@ -406,14 +404,14 @@ Definition numeral := \fun (x : Fast) .
       Some (Literal.Fractional.DEC (Literal.DEC.Fractional.Point sign fraction))
   end.
 
-End into. (* Rational.Fast.convert.into *)
+End represent. (* Rational.Fast.represent *)
 
-Module from. (* Rational.Fast.convert.from *)
+Module interpret. (* Rational.Fast.interpret *)
 
 (* [m] times ten to the [e], exactly: a positive [e] scales the numerator, a negative one the
  * denominator.
  *)
-(* Rational.Fast.convert.from.scientific *)
+(* Rational.Fast.interpret.scientific *)
 (* [Bin.Signed -> Bin.Signed -> Fast] *)
 Definition scientific := \fun (m : Bin.Signed) (e : Bin.Signed) .
   match e with
@@ -424,14 +422,14 @@ Definition scientific := \fun (m : Bin.Signed) (e : Bin.Signed) .
   end.
 
 (* A decimal literal read exactly; hexadecimal is refused. The digits after the point divide
- * by ten to their number, which is [convert.from.dec 1 f \sub convert.from.dec 0 f] for the
- * digits [f], and an exponent multiplies by [convert.from.scientific 1 e].
+ * by ten to their number, which is [interpret.dec 1 f \sub interpret.dec 0 f] for the
+ * digits [f], and an exponent multiplies by [interpret.scientific 1 e].
  *)
-(* Rational.Fast.convert.from.numeral *)
+(* Rational.Fast.interpret.numeral *)
 (* [Literal.Fractional -> Option Fast] *)
 Definition numeral := \fun (l : Literal.Fractional) .
   let magnitude := \fun (u : Literal.DEC.Unsigned) (f : Literal.DEC.Unsigned) .
-    (Nat0.Fast.convert.from.dec (Nat0.Fast.convert.from.dec 0%nat0_fast u) f) \into Bin.Signed
+    (Nat0.Fast.interpret.dec (Nat0.Fast.interpret.dec 0%nat0_fast u) f) \into Bin.Signed
   in
   let signed := \fun (s : Literal.DEC.Signed) (f : Literal.DEC.Unsigned) .
     match s with
@@ -441,8 +439,8 @@ Definition numeral := \fun (l : Literal.Fractional) .
   in
   let scale := \fun (f : Literal.DEC.Unsigned) .
     match Nat0.Fast.sub.saturating
-            (Nat0.Fast.convert.from.dec 1%nat0_fast f)
-            (Nat0.Fast.convert.from.dec 0%nat0_fast f) with
+            (Nat0.Fast.interpret.dec 1%nat0_fast f)
+            (Nat0.Fast.interpret.dec 0%nat0_fast f) with
     | Nat0.Fast.Zero       => Nat.Fast.Unity
     | Nat0.Fast.Positive q => q
     end
@@ -456,9 +454,7 @@ Definition numeral := \fun (l : Literal.Fractional) .
   | Literal.Fractional.HEX _ => None
   end.
 
-End from. (* Rational.Fast.convert.from *)
-
-End convert. (* Rational.Fast.convert *)
+End interpret. (* Rational.Fast.interpret *)
 
 Module Law2. (* Rational.Fast.Law *)
 
@@ -596,11 +592,11 @@ Proof.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in &cg.
     let proof below
       := Nat0.Law.gcd.right.divisibility
-          (Integer.abs (&n \into \Integer)) ((&d \into \Nat0.Fast) \into \Nat0).
+          (Integer.abs (&n \into \Integer)) (&d \into \Nat0.Fast \into \Nat0).
     leibniz &cg in &below.
     let proof above
       := Nat0.Law.gcd.left.divisibility
-          (Integer.abs (&n \into \Integer)) ((&d \into \Nat0.Fast) \into \Nat0).
+          (Integer.abs (&n \into \Integer)) (&d \into \Nat0.Fast \into \Nat0).
     leibniz &cg in &above.
     lemma inner
       : \forall (c : \Nat0.Fast) (ed : ((&d \into \Nat0.Fast) \div &g) = c),
@@ -632,7 +628,7 @@ Proof.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in &cd.
       let proof whole
         := Nat0.Law.division.exactness
-            ((&d \into \Nat0.Fast) \into \Nat0) (&g \into \Nat) &below.
+            (&d \into \Nat0.Fast \into \Nat0) (&g \into \Nat) &below.
       leibniz &cd in &whole.
       let proof product := Nat0.Law.positive.injectivity &whole.
       leibniz (Nat.Law.multiplication.commutativity (&d' \into \Nat) (&g \into \Nat))
@@ -642,7 +638,7 @@ Proof.
       leibniz (symm (Integer.Law.conversion.from.nat.computation (&g \into \Nat))) in &part.
       leibniz (Integer.Law.multiplication.commutativity
                 ((&n \into \Integer) \div (&g \into \Nat))
-                ((&g \into \Nat) \into \Integer)) in &part.
+                (&g \into \Nat \into \Integer)) in &part.
       let proof scaling
         := Rational.Law.making.invariance
             ((&n \into \Integer) \div (&g \into \Nat)) (&d' \into \Nat) (&g \into \Nat).
@@ -661,7 +657,7 @@ Qed.
 (* Rational.Fast.Law.conversion.embedding *)
 Theorem embedding
   : \forall (n : Bin.Signed),
-      ((n \into Fast) \into \Rational) = ((n \into \Integer) \into \Rational).
+      (n \into Fast \into \Rational) = (n \into \Integer \into \Rational).
 Proof.
   intro n.
   ipso (conversion.making &n Nat.Fast.Unity).
@@ -1253,8 +1249,8 @@ Existing Instance Rational.Fast.Rational_Fast_sub.
  * [15e-1%q_fast], in decimal digits; a closed value prints back so when it is a decimal.
  *)
 #[global]
-Number Notation Rational.Fast Rational.Fast.convert.from.numeral
-  Rational.Fast.convert.into.numeral
+Number Notation Rational.Fast Rational.Fast.interpret.numeral
+  Rational.Fast.represent.numeral
   : principia_rational_fast_scope.
 
 #[export]

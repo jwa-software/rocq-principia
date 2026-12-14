@@ -59,9 +59,7 @@ Module Law. (* Sigma.Law *)
  * stated only along the equation of the witnesses, and even with one witness
  * its proof needs Streicher's axiom K, which this library does not assume.
  *)
-Module introduction. (* Sigma.introduction *)
-
-(* Sigma.Law.introduction.injectivity *)
+(* Sigma.Law.injectivity *)
 Theorem injectivity
   : \forall {A : \Universe} {B : A -> \Universe} {a1 : A} {b1 : B a1} {a2 : A} {b2 : B a2},
       Sigma.introduction a1 b1 = Sigma.introduction a2 b2 -> a1 = a2.
@@ -72,7 +70,7 @@ Proof.
   ipso &a.
 Qed.
 
-(* Sigma.Law.introduction.surjectivity *)
+(* Sigma.Law.surjectivity *)
 Theorem surjectivity
   : \forall {A : \Universe} {B : A -> \Universe} (s : Sigma A B),
       s = Sigma.introduction (Sigma.witness s) (Sigma.evidence s).
@@ -81,8 +79,6 @@ Proof.
   match &s with | a b end.
   quod idem est.
 Qed.
-
-End introduction. (* Sigma.introduction *)
 
 End Law. (* Sigma.Law *)
 

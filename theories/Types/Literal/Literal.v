@@ -1142,23 +1142,21 @@ Instance Literal_HEX_Unsigned_into_option_literal_byte
         | _ => None
           end |}.
 
-Module convert. (* Literal.Byte.convert *)
-
-Module into. (* Literal.Byte.convert.into *)
+Module represent. (* Literal.Byte.represent *)
 
 (* [b] as the literal it is written as. *)
-(* Literal.Byte.convert.into.numeral *)
+(* Literal.Byte.represent.numeral *)
 (* [Byte -> Literal.Unsigned] *)
 Definition numeral := \fun (b : Byte) . Literal.Unsigned.HEX (b \into Literal.HEX.Unsigned).
 
-End into. (* Literal.Byte.convert.into *)
+End represent. (* Literal.Byte.represent *)
 
-Module from. (* Literal.Byte.convert.from *)
+Module interpret. (* Literal.Byte.interpret *)
 
 (* A literal in hexadecimal, read as the byte it spells; a decimal one is
  * refused, since a byte is bits and not a number.
  *)
-(* Literal.Byte.convert.from.numeral *)
+(* Literal.Byte.interpret.numeral *)
 (* [Literal.Unsigned -> Option Byte] *)
 Definition numeral := \fun (u : Literal.Unsigned) .
   match u with
@@ -1166,9 +1164,7 @@ Definition numeral := \fun (u : Literal.Unsigned) .
   | Literal.Unsigned.HEX d => d \into Option Byte
   end.
 
-End from. (* Literal.Byte.convert.from *)
-
-End convert. (* Literal.Byte.convert *)
+End interpret. (* Literal.Byte.interpret *)
 
 (* The same byte. *)
 (* Literal.Byte.equal_to *)
@@ -1194,7 +1190,7 @@ Module conversion. (* Literal.Byte.Law.conversion *)
 Module hex. (* Literal.Byte.Law.conversion.hex *)
 
 (* Literal.Byte.Law.conversion.hex.section *)
-Theorem section : \forall (b : Byte), ((b \into Literal.HEX.Unsigned) \into Option Byte) = Some b.
+Theorem section : \forall (b : Byte), (b \into Literal.HEX.Unsigned \into Option Byte) = Some b.
 Proof.
   intros b.
   match &b with
@@ -1308,7 +1304,7 @@ Register Literal.Fractional             as num.number.type.
 Register Literal.Byte as core.byte.type.
 
 #[global]
-Number Notation Literal.Byte Literal.Byte.convert.from.numeral Literal.Byte.convert.into.numeral
+Number Notation Literal.Byte Literal.Byte.interpret.numeral Literal.Byte.represent.numeral
   : principia_literal_byte_scope.
 
 #[global]

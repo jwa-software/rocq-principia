@@ -990,7 +990,7 @@ Proof.
         ((successors &w' &g) \into \List[&K])), &m |- z.
     match &z with | z' d end.
     match &d with | inside e end.
-    match (Product.Law.introduction.injectivity &e) with | uw vz end.
+    match (Product.Law.injectivity &e) with | uw vz end.
     leibniz
       -> &uw,
       -> &vz
@@ -1123,7 +1123,7 @@ Proof.
         match &h with | front | old end.
         * match &front with | e | later end.
           --
-            match (Product.Law.introduction.injectivity &e) with | xa yc end.
+            match (Product.Law.injectivity &e) with | xa yc end.
             ipso
               (modus aequans &step,
                 (_ \disj (modus aequans &added, ((&xa \conj &yc) \disj _)))).

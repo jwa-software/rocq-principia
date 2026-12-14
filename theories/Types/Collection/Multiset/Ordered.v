@@ -437,8 +437,8 @@ Proof.
     (trans
       (Nat0.Fast.Law.conversion.incrementation (&n \into \Nat0.Fast)),
       (trans
-        (Nat0.Law.incrementation.specification ((&n \into \Nat0.Fast) \into \Nat0)),
-        (Nat0.Law.addition.commutativity 1%n0 ((&n \into \Nat0.Fast) \into \Nat0)))).
+        (Nat0.Law.incrementation.specification (&n \into \Nat0.Fast \into \Nat0)),
+        (Nat0.Law.addition.commutativity 1%n0 (&n \into \Nat0.Fast \into \Nat0)))).
 Qed.
 
 (* A count less one is zero where its decrement has nothing. *)

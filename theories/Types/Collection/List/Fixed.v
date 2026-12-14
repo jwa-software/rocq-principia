@@ -503,7 +503,7 @@ Module list. (* List.Fixed.Law.conversion.list *)
 (* List.Fixed.Law.conversion.list.retraction *)
 Theorem retraction
   : \forall {n : \Nat0} {A : \Universe} (x : \List.Fixed[n, A]),
-      (x \into \List[A]) \into Option \List.Fixed[n, A] = Some x.
+      x \into \List[A] \into Option \List.Fixed[n, A] = Some x.
 Proof.
   intros n A x.
   match &x with | m B e | m B c a (x' by IH) end by List.Fixed.induction.
@@ -728,11 +728,11 @@ Proof.
         per definitionem
       = List.replicate.nat &k &a
         per replication.nat.conversion &k &a
-      = List.replicate.nat ((&k \into \Nat.Fast) \into \Nat) &a
+      = List.replicate.nat (&k \into \Nat.Fast \into \Nat) &a
         per Nat.Fast.Law.conversion.retraction &k
-      = List.replicate ((&k \into \Nat.Fast) \into \Nat0.Fast) &a
+      = List.replicate (&k \into \Nat.Fast \into \Nat0.Fast) &a
         per List.Law.replication.specification (&k \into \Nat.Fast) &a
-      = List.replicate ((&k \into \Nat0) \into \Nat0.Fast) &a
+      = List.replicate (&k \into \Nat0 \into \Nat0.Fast) &a
         per definitionem.
 Qed.
 

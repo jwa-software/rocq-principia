@@ -403,7 +403,7 @@ Qed.
 (* List.Heterogeneous.Law.conversion.product.section *)
 Theorem section
   : \forall {A : \Universe} {B : \Universe} (x : \List.Heterogeneous[A, B]),
-      ((x \into (A \Product B)) \into \List.Heterogeneous[A, B]) = x.
+      (x \into (A \Product B) \into \List.Heterogeneous[A, B]) = x.
 Proof.
   intros A B x.
   match &x with | e | a x' end.

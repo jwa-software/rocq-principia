@@ -888,14 +888,14 @@ Proof.
 Qed.
 
 (* Menge.Law.conversion.bool.retraction *)
-Theorem retraction : \forall (b : \Bool), (b \into T \Unit) \into \Bool = b.
+Theorem retraction : \forall (b : \Bool), b \into T \Unit \into \Bool = b.
 Proof.
   intro b.
   match &b with | true | false end; quod idem est.
 Qed.
 
 (* Menge.Law.conversion.bool.section *)
-Theorem section : \forall (s : T \Unit), (s \into \Bool) \into T \Unit = s.
+Theorem section : \forall (s : T \Unit), s \into \Bool \into T \Unit = s.
 Proof.
   intro s.
   match (exhaustion &s) with | e | e end; leibniz &e in |- *; quod idem est.

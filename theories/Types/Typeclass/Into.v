@@ -60,7 +60,7 @@ Module Retraction. (* Into.Retraction *)
 (* Into.Retraction.T *)
 Class T (A : \Universe) (B : \Universe) {I : A \Into B} {J : B \Into A} : \Prop :=
   { retraction
-    : \forall (b : B), (b \into A) \into B = b }.
+    : \forall (b : B), b \into A \into B = b }.
 
 #[global]
 Hint Mode T ! ! - - : typeclass_instances.
@@ -79,7 +79,7 @@ Module Section. (* Into.Section *)
 (* Into.Section.T *)
 Class T (A : \Universe) (B : \Universe) {I : A \Into B} {J : B \Into A} : \Prop :=
   { section
-    : \forall (a : A), (a \into B) \into A = a }.
+    : \forall (a : A), a \into B \into A = a }.
 
 #[global]
 Hint Mode T ! ! - - : typeclass_instances.
@@ -131,8 +131,8 @@ Theorem injectivity
 Proof.
   intros A B I J S x y e.
   euclid &x
-    = (&x \into B) \into A   per Into.Section.section (B := &B) &x
-    = (&y \into B) \into A   per &e
+    = &x \into B \into A   per Into.Section.section (B := &B) &x
+    = &y \into B \into A   per &e
     = &y                     per Into.Section.section (B := &B) &y.
 Qed.
 

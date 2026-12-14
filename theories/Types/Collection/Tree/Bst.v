@@ -928,7 +928,7 @@ Proof.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intros e b.
       modus aequans (popping.minimum.absence.specification &l), &found |- empty.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
       | am rr
       end.
       leibniz &empty in |- *.
@@ -945,7 +945,7 @@ Proof.
         disj _, &h.
     + match &p with | m' l' end.
       intros e b.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
       | mm nr
       end.
       leibniz
@@ -998,7 +998,7 @@ Proof.
     leibniz (popping.minimum.case.recurrence &l &a &r) in |- *.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
       | am rr
       end.
       leibniz
@@ -1011,7 +1011,7 @@ Proof.
      *)
     + match &p with | m' l' end.
       intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
       | mm nr
       end.
       leibniz
@@ -1060,7 +1060,7 @@ Proof.
     leibniz (popping.minimum.case.recurrence &l &a &r) in |- *.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
       | am rr
       end.
       leibniz (symm &rr) in |- *.
@@ -1068,7 +1068,7 @@ Proof.
     (* What is left of the left subtree was in it, so it is still below [a]. *)
     + match &p with | m' l' end.
       intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
       | mm nr
       end.
       leibniz (symm &nr) in |- *.

@@ -117,61 +117,57 @@ Definition ramp := \fun (x : \Integer) .
   | + p => Nat0.Positive p
   end.
 
-Module convert. (* Integer.convert *)
-
-Module into. (* Integer.convert.into *)
+Module represent. (* Integer.represent *)
 
 (* [x] as a literal, in decimal; zero prints as [0], not [-0]. *)
-(* Integer.convert.into.numeral *)
+(* Integer.represent.numeral *)
 (* [\Integer -> Literal.Signed] *)
 Definition numeral := \fun (x : \Integer) .
   match x with
-  | - p => Literal.Signed.DEC (Literal.DEC.Signed.Negative (Nat.convert.into.digits p))
+  | - p => Literal.Signed.DEC (Literal.DEC.Signed.Negative (Nat.represent.digits p))
   | 0 =>
       Literal.Signed.DEC
         (Literal.DEC.Signed.Positive
           (Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End))
-  | + p => Literal.Signed.DEC (Literal.DEC.Signed.Positive (Nat.convert.into.digits p))
+  | + p => Literal.Signed.DEC (Literal.DEC.Signed.Positive (Nat.represent.digits p))
   end.
 
-End into. (* Integer.convert.into *)
+End represent. (* Integer.represent *)
 
-Module from. (* Integer.convert.from *)
+Module interpret. (* Integer.interpret *)
 
-Module numeral. (* Integer.convert.from.numeral *)
+Module numeral. (* Integer.interpret.numeral *)
 
 (* The magnitude [u] that [Nat] reads, negative when [negative] holds; [0]
  * where [Nat] reads none, so [-0] is zero.
  *)
-(* Integer.convert.from.numeral.unsigned *)
+(* Integer.interpret.numeral.unsigned *)
 (* [\Bool -> Literal.Unsigned -> \Integer] *)
 Definition unsigned := \fun (negative : \Bool) (u : Literal.Unsigned) .
-  match Nat.convert.from.numeral u, negative with
+  match Nat.interpret.numeral u, negative with
   | None,   _     => 0
   | Some p, false => + p
   | Some p, true  => - p
   end.
 
-End numeral. (* Integer.convert.from.numeral *)
+End numeral. (* Integer.interpret.numeral *)
 
 (* The number a signed literal spells, in decimal or hexadecimal. *)
-(* Integer.convert.from.numeral *)
+(* Integer.interpret.numeral *)
 (* [Literal.Signed -> \Integer] *)
 Definition numeral := \fun (s : Literal.Signed) .
   match s with
   | Literal.Signed.DEC (Literal.DEC.Signed.Positive d) =>
-      convert.from.numeral.unsigned false (Literal.Unsigned.DEC d)
+      interpret.numeral.unsigned false (Literal.Unsigned.DEC d)
   | Literal.Signed.DEC (Literal.DEC.Signed.Negative d) =>
-      convert.from.numeral.unsigned true (Literal.Unsigned.DEC d)
+      interpret.numeral.unsigned true (Literal.Unsigned.DEC d)
   | Literal.Signed.HEX (Literal.HEX.Signed.Positive h) =>
-      convert.from.numeral.unsigned false (Literal.Unsigned.HEX h)
+      interpret.numeral.unsigned false (Literal.Unsigned.HEX h)
   | Literal.Signed.HEX (Literal.HEX.Signed.Negative h) =>
-      convert.from.numeral.unsigned true (Literal.Unsigned.HEX h)
+      interpret.numeral.unsigned true (Literal.Unsigned.HEX h)
   end.
 
-End from. (* Integer.convert.from *)
-
-End convert. (* Integer.convert *)
+End interpret. (* Integer.interpret *)
 
 (* A [Nat] read as its [Positive]. *)
 #[export]
@@ -2862,7 +2858,7 @@ Proof.
         ((((p \into \Nat0) \div &d) \mul Nat0.Positive &d) \add ((p \into \Nat0) \modulo &d))
           \into \Integer)
           per &embedded ((p \into \Nat0) \div &d) ((p \into \Nat0) \modulo &d)
-      = \negate ((&p \into \Nat0) \into \Integer)
+      = \negate (&p \into \Nat0 \into \Integer)
           per &whole
       = - &p
           per definitionem.
@@ -2875,7 +2871,7 @@ Proof.
       = (((((p \into \Nat0) \div &d) \mul Nat0.Positive &d) \add ((p \into \Nat0) \modulo &d))
           \into \Integer)
           per &embedded ((p \into \Nat0) \div &d) ((p \into \Nat0) \modulo &d)
-      = ((&p \into \Nat0) \into \Integer)
+      = (&p \into \Nat0 \into \Integer)
           per &whole
       = + &p
           per definitionem.
@@ -3522,7 +3518,7 @@ Module nat0. (* Integer.Law.narrowing.nat0 *)
 
 (* Integer.Law.narrowing.nat0.retraction *)
 Theorem retraction
-  : \forall (n : \Nat0), ((n \into \Integer) \into Option \Nat0) = Some n.
+  : \forall (n : \Nat0), (n \into \Integer \into Option \Nat0) = Some n.
 Proof.
   intro n.
   match n with | Zero | Positive p end; quod idem est.
@@ -3658,11 +3654,11 @@ Export (notations) Integer.
 
 (* A number of the type is written in decimal or hexadecimal under its
  * scope, [3%z], [(-3)%z] or [0x1F%z], and a closed one prints in decimal.
- * One of 5000 or more stays the call [Integer.convert.from.numeral] on its
+ * One of 5000 or more stays the call [Integer.interpret.numeral] on its
  * digits, until something computes it.
  *)
 #[global]
-Number Notation Integer Integer.convert.from.numeral Integer.convert.into.numeral
+Number Notation Integer Integer.interpret.numeral Integer.represent.numeral
   (abstract after 5000)
   : principia_integer_scope.
 

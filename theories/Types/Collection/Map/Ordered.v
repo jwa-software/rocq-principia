@@ -2093,7 +2093,7 @@ Instance Map_Ordered_into_list
     (V : \Universe) (EV : Comparable V) (RV : V -> V -> \Prop) (OV : Ordered RV) .
     ({| Into.into :=
         \fun (m : T K V) .
-          (m \into Tree.Canonical (K \Product V)) \into \List[K \Product V] |}).
+          m \into Tree.Canonical (K \Product V) \into \List[K \Product V] |}).
 
 (* The map of the pairs of [l]; of two pairs with one key, the later one stands. *)
 #[export]
@@ -2301,7 +2301,7 @@ Definition minimum
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V) .
-  Tree.Bst.minimum ((m \into Tree.Canonical (K \Product V)) \into Tree.Binary (K \Product V)).
+  Tree.Bst.minimum (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V)).
 
 (* The pair of the greatest key. *)
 (* Map.Ordered.maximum *)
@@ -2313,7 +2313,7 @@ Definition maximum
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V) .
-  Tree.Bst.maximum ((m \into Tree.Canonical (K \Product V)) \into Tree.Binary (K \Product V)).
+  Tree.Bst.maximum (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V)).
 
 (* The pair whose key is the greatest at or below [k]. *)
 (* Map.Ordered.floor *)
@@ -2326,7 +2326,7 @@ Definition floor
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (m : T K V) .
   Map.Ordered.tree.floor k
-    ((m \into Tree.Canonical (K \Product V)) \into Tree.Binary (K \Product V)).
+    (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V)).
 
 (* The pair whose key is the least at or above [k]. *)
 (* Map.Ordered.ceiling *)
@@ -2339,7 +2339,7 @@ Definition ceiling
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (m : T K V) .
   Map.Ordered.tree.ceiling k
-    ((m \into Tree.Canonical (K \Product V)) \into Tree.Binary (K \Product V)).
+    (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V)).
 
 Module test. (* Map.Ordered.test *)
 
@@ -2634,13 +2634,13 @@ Module into. (* Map.Ordered.Law.conversion.into *)
 
 Module list. (* Map.Ordered.Law.conversion.into.list *)
 
-(* Map.Ordered.Law.conversion.into.list.computation *)
-Theorem computation
+(* Map.Ordered.Law.conversion.into.list.factorization *)
+Theorem factorization
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V),
       m \into \List[K \Product V]
-      = (m \into Tree.Canonical (K \Product V)) \into \List[K \Product V].
+      = m \into Tree.Canonical (K \Product V) \into \List[K \Product V].
 Proof.
   intros K E R O V EV RV OV m.
   quod idem est.
@@ -2732,9 +2732,9 @@ Theorem size
       \cardinality (m \into \List[K \Product V]) = \cardinality m.
 Proof.
   intros K E R O V EV RV OV m.
-  leibniz (into.list.computation &m) in |- *.
+  leibniz (conversion1.into.list.factorization &m) in |- *.
   ipso (Tree.Binary.Law.conversion.size
-    ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V))).
+    (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V))).
 Qed.
 
 End conversion1. (* Map.Ordered.Law.conversion *)
@@ -2812,9 +2812,9 @@ Lemma counted
       \cardinality (m \into \List[K \Product V]) = \cardinality m.
 Proof.
   intros K E R O V EV RV OV m.
-  leibniz (conversion1.into.list.computation &m) in |- *.
+  leibniz (conversion1.into.list.factorization &m) in |- *.
   ipso (Tree.Binary.Law.conversion.size
-    ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V))).
+    (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V))).
 Qed.
 
 (* Map.Ordered.Law.lengthened *)
@@ -3949,9 +3949,9 @@ Theorem size
 Proof.
   intros K E R O V EV RV OV W EW RW OW f m.
   let proof l := Tree.Binary.Law.conversion.size
-    ((map &f &m \into Tree.Canonical (&K \Product &W)) \into Tree.Binary (&K \Product &W)).
+    (map &f &m \into Tree.Canonical (&K \Product &W) \into Tree.Binary (&K \Product &W)).
   let proof r := Tree.Binary.Law.conversion.size
-    ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V)).
+    (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V)).
   let proof c := conversion &f &m.
   let proof n := List.Law.mapping.preservation.length
     (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x))))
@@ -4026,7 +4026,7 @@ Proof.
   intros K E R O V EV RV OV m.
   let proof n := List.Law.mapping.preservation.length \pi_1 (&m \into \List[&K \Product &V]).
   let proof r := Tree.Binary.Law.conversion.size
-    ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V)).
+    (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V)).
   ipso (trans &n, &r).
 Qed.
 
@@ -4154,7 +4154,7 @@ Proof.
   intros K E R O V EV RV OV m.
   let proof n := List.Law.mapping.preservation.length \pi_2 (&m \into \List[&K \Product &V]).
   let proof r := Tree.Binary.Law.conversion.size
-    ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V)).
+    (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V)).
   ipso (trans &n, &r).
 Qed.
 
@@ -4348,8 +4348,8 @@ Proof.
     modus aequans (Comparable.Law.equality.reflection _ _), &e |- same.
     let proof listed := congru (\into \List[&K \Product &V]), &same.
     leibniz
-      <- (Law2.conversion1.into.list.computation &m1),
-      <- (Law2.conversion1.into.list.computation &m2)
+      <- (Law2.conversion1.into.list.factorization &m1),
+      <- (Law2.conversion1.into.list.factorization &m2)
       in &listed.
     ipso (Law2.conversion1.injectivity &m1 &m2 &listed).
   }
@@ -4552,12 +4552,12 @@ Lemma contained
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (v : V) (m : T K V),
       Tree.Binary.Contains (k \product v)
-        ((m \into Tree.Canonical (K \Product V)) \into Tree.Binary (K \Product V))
+        (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V))
       \Biconditional find k m = Some v.
 Proof.
   intros K E R O V EV RV OV k v m.
   let proof c := Tree.Binary.Law.conversion.membership (&k \product &v)
-    ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V)).
+    (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V)).
   let proof r := Biconditional.Law.symmetry (conversion1.retrieval &k &v &m).
   ipso (Biconditional.Law.transitivity &c &r).
 Qed.
@@ -5537,7 +5537,7 @@ Theorem specification
 Proof.
   intros K E R O V EV RV OV m.
   let proof b := Tree.Bst.Law.minimum.absence.specification
-    ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V)).
+    (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V)).
   divide et impera.
   - intros n k.
     let proof none := modus aequans &b, &n.
@@ -5548,7 +5548,7 @@ Proof.
     lemma empty
       : \forall (a : &K \Product &V),
           \neg Tree.Binary.Contains a
-            ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V)).
+            (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V)).
     {
       intros a c.
       match &a with | introduction k v end.
@@ -5572,7 +5572,7 @@ Theorem specification
 Proof.
   intros K E R O V EV RV OV k v m.
   let proof b := Tree.Bst.Law.minimum.specification (&k \product &v)
-    ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V))
+    (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V))
     (Tree.Canonical.Law.conversion.order (&m \into Tree.Canonical (&K \Product &V))).
   divide et impera.
   - intro e.
@@ -5591,7 +5591,7 @@ Proof.
     lemma pairs
       : \forall (p : &K \Product &V),
           Tree.Binary.Contains p
-            ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V))
+            (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V))
           -> Closure.Reflexive (Product.Precedes &R &RV) (&k \product &v) p.
     {
       intros p c.
@@ -5617,7 +5617,7 @@ Theorem specification
 Proof.
   intros K E R O V EV RV OV m.
   let proof b := Tree.Bst.Law.maximum.absence.specification
-    ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V)).
+    (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V)).
   divide et impera.
   - intros n k.
     let proof none := modus aequans &b, &n.
@@ -5628,7 +5628,7 @@ Proof.
     lemma empty
       : \forall (a : &K \Product &V),
           \neg Tree.Binary.Contains a
-            ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V)).
+            (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V)).
     {
       intros a c.
       match &a with | introduction k v end.
@@ -5652,7 +5652,7 @@ Theorem specification
 Proof.
   intros K E R O V EV RV OV k v m.
   let proof b := Tree.Bst.Law.maximum.specification (&k \product &v)
-    ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V))
+    (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V))
     (Tree.Canonical.Law.conversion.order (&m \into Tree.Canonical (&K \Product &V))).
   divide et impera.
   - intro e.
@@ -5671,7 +5671,7 @@ Proof.
     lemma pairs
       : \forall (p : &K \Product &V),
           Tree.Binary.Contains p
-            ((&m \into Tree.Canonical (&K \Product &V)) \into Tree.Binary (&K \Product &V))
+            (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V))
           -> Closure.Reflexive (Product.Precedes &R &RV) p (&k \product &v).
     {
       intros p c.

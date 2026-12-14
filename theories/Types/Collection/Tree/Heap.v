@@ -100,8 +100,8 @@ Definition top := \fun {A : \Universe} (h : Heap A) .
   | Tree.Heap.Node _ a _ _ => Some a
   end.
 
-(* The elements as the tree holds them: the left subtree, the node's own,
- * then the right subtree.
+(* The elements in in-order traversal, which a heap does not keep sorted: the
+ * left subtree, the node's own, then the right subtree.
  *)
 #[export]
 Instance Tree_Heap_into_list
@@ -1130,7 +1130,7 @@ Proof.
   match &h with | | l b r k end; try? [quod est absurdum].
   simpl &e.
   let proof f := Option.Law.some.injectivity &e.
-  match (Product.Law.introduction.injectivity &f) with | _ g end.
+  match (Product.Law.injectivity &f) with | _ g end.
   leibniz (symm &g) in |- *.
   let proof s0 := simpl &s.
   match &s0 with | _ s1 end.
@@ -1148,7 +1148,7 @@ Proof.
   match &h with | | l b r k end; try? [quod est absurdum].
   simpl &e.
   let proof f := Option.Law.some.injectivity &e.
-  match (Product.Law.introduction.injectivity &f) with | _ d end.
+  match (Product.Law.injectivity &f) with | _ d end.
   leibniz (symm &d) in |- *.
   let proof g0 := simpl &g.
   match &g0 with | _ g1 end.
@@ -1169,7 +1169,7 @@ Proof.
   match &h with | | l b r k end; try? [quod est absurdum].
   simpl &e.
   let proof f := Option.Law.some.injectivity &e.
-  match (Product.Law.introduction.injectivity &f) with | ba g end.
+  match (Product.Law.injectivity &f) with | ba g end.
   leibniz
     <- &g,
     <- &ba
@@ -1191,7 +1191,7 @@ Proof.
   match &h with | | l b r k end; try? [quod est absurdum].
   simpl &e.
   let proof f := Option.Law.some.injectivity &e.
-  match (Product.Law.introduction.injectivity &f) with | ba g end.
+  match (Product.Law.injectivity &f) with | ba g end.
   leibniz
     <- &g,
     <- &ba

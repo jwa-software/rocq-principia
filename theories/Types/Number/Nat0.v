@@ -264,37 +264,33 @@ Instance Nat0_decrement
   {| Decrement.decrement := decrement |}.
 
 
-Module convert. (* Nat0.convert *)
-
-Module into. (* Nat0.convert.into *)
+Module represent. (* Nat0.represent *)
 
 (* [n] as a literal, in decimal. *)
-(* Nat0.convert.into.numeral *)
+(* Nat0.represent.numeral *)
 (* [\Nat0 -> Literal.Unsigned] *)
 Definition numeral := \fun (n : \Nat0) .
   match n with
   | 0   => Literal.Unsigned.DEC (Literal.DEC.Unsigned.Zero Literal.DEC.Unsigned.End)
-  | + p => Nat.convert.into.numeral p
+  | + p => Nat.represent.numeral p
   end.
 
-End into. (* Nat0.convert.into *)
+End represent. (* Nat0.represent *)
 
-Module from. (* Nat0.convert.from *)
+Module interpret. (* Nat0.interpret *)
 
 (* The number a literal spells, in decimal or hexadecimal: what [Nat] reads,
  * and [0] where it reads none.
  *)
-(* Nat0.convert.from.numeral *)
+(* Nat0.interpret.numeral *)
 (* [Literal.Unsigned -> \Nat0] *)
 Definition numeral := \fun (u : Literal.Unsigned) .
-  match Nat.convert.from.numeral u with
+  match Nat.interpret.numeral u with
   | Some p => + p
   | None   => 0
   end.
 
-End from. (* Nat0.convert.from *)
-
-End convert. (* Nat0.convert *)
+End interpret. (* Nat0.interpret *)
 
 (* A [Nat] read as its [Positive]. *)
 #[export]
@@ -7235,11 +7231,11 @@ Export (notations) Nat0.
 
 (* A number of the type is written in decimal or hexadecimal under its
  * scope, [3%n0] or [0x1F%n0], and a closed one prints in decimal. One of
- * 5000 or more stays the call [Nat0.convert.from.numeral] on its digits, not
+ * 5000 or more stays the call [Nat0.interpret.numeral] on its digits, not
  * 5000 constructors, until something computes it.
  *)
 #[global]
-Number Notation Nat0 Nat0.convert.from.numeral Nat0.convert.into.numeral (abstract after 5000)
+Number Notation Nat0 Nat0.interpret.numeral Nat0.represent.numeral (abstract after 5000)
   : principia_nat0_scope.
 
 #[global]

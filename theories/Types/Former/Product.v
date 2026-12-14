@@ -201,9 +201,7 @@ Definition Precedes := \fun {A : \Universe} {B : \Universe}
 
 Module Law. (* Product.Law *)
 
-Module introduction. (* Product.introduction *)
-
-(* Product.Law.introduction.injectivity *)
+(* Product.Law.injectivity *)
 Theorem injectivity
   : \forall {A : \Universe} {B : \Universe} {a1 : A} {b1 : B} {a2 : A} {b2 : B},
       ((a1 \product b1) = (a2 \product b2)) -> (a1 = a2) \Conjunction (b1 = b2).
@@ -214,7 +212,7 @@ Proof.
   conj a, b.
 Qed.
 
-(* Product.Law.introduction.surjectivity *)
+(* Product.Law.surjectivity *)
 Theorem surjectivity
   : \forall {A : \Universe} {B : \Universe} (p : Product A B),
       p = ((first p) \product (second p)).
@@ -223,8 +221,6 @@ Proof.
   match p with | a b end.
   quod idem est.
 Qed.
-
-End introduction. (* Product.introduction *)
 
 Module projection. (* Product.Law.projection *)
 
@@ -391,7 +387,7 @@ End inversion. (* Product.Law.uncurrying.inversion *)
 
 End uncurrying. (* Product.Law.uncurrying *)
 
-Module direct. (* Product.direct *)
+Module direct. (* Product.Law.direct *)
 
 (* Product.Law.direct.associativity *)
 Theorem associativity
@@ -492,7 +488,7 @@ Proof.
   quod idem est.
 Qed.
 
-End direct. (* Product.direct *)
+End direct. (* Product.Law.direct *)
 
 Module equality. (* Product.Law.equality *)
 
@@ -529,13 +525,13 @@ Proof.
         in |- *.
       quod idem est.
     + intro e.
-      match (introduction.injectivity &e) with | _ eb end.
+      match (injectivity &e) with | _ eb end.
       ipso (modus aequans &rb, &eb).
   - unfold (_ \and _) in |- *.
     divide et impera.
     + quod est absurdum.
     + intro e.
-      match (introduction.injectivity &e) with | ea _ end.
+      match (injectivity &e) with | ea _ end.
       let proof t := modus aequans &ra, &ea.
       ex &t quodlibet.
 Qed.

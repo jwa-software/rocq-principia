@@ -559,7 +559,7 @@ Instance Tree_Avl_iterable
   : \forall {A : \Universe}, Iterable (Avl A) A :=
   \fun (A : \Universe) .
     ({| Iterable.State := \List[A]
-      ; Iterable.seed := \fun (t : Avl A) . (t \into Tree.Binary A) \into \List[A]
+      ; Iterable.seed := \fun (t : Avl A) . t \into Tree.Binary A \into \List[A]
       ; Iterable.iterator :=
           {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
@@ -952,8 +952,8 @@ Module right. (* Tree.Avl.Law.rotation.right *)
 (* Tree.Avl.Law.rotation.right.sequence *)
 Lemma sequence
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      ((rotate.right l a r) \into Tree.Binary A) \into \List[A]
-      = ((node l a r) \into Tree.Binary A) \into \List[A].
+      (rotate.right l a r) \into Tree.Binary A \into \List[A]
+      = (node l a r) \into Tree.Binary A \into \List[A].
 Proof.
   intros A l a r.
   apply \delta-reduction rotate.right to |- *.
@@ -1380,8 +1380,8 @@ Module left. (* Tree.Avl.Law.rotation.left *)
 (* Tree.Avl.Law.rotation.left.sequence *)
 Lemma sequence
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      ((rotate.left l a r) \into Tree.Binary A) \into \List[A]
-      = ((node l a r) \into Tree.Binary A) \into \List[A].
+      (rotate.left l a r) \into Tree.Binary A \into \List[A]
+      = (node l a r) \into Tree.Binary A \into \List[A].
 Proof.
   intros A l a r.
   apply \delta-reduction rotate.left to |- *.
@@ -3045,7 +3045,7 @@ Proof.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intros e b.
       modus aequans (popping.minimum.absence.specification &l), &found |- empty.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
       | am rr
       end.
       leibniz &empty in |- *.
@@ -3062,7 +3062,7 @@ Proof.
         disj _, &h.
     + match &p with | m' l' end.
       intros e b.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
       | mm nr
       end.
       leibniz
@@ -3125,7 +3125,7 @@ Proof.
     simpl.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
       | am rr
       end.
       leibniz
@@ -3138,7 +3138,7 @@ Proof.
      *)
     + match &p with | m' l' end.
       intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
       | mm nr
       end.
       leibniz
@@ -3219,14 +3219,14 @@ Proof.
     simpl.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
       | am rr
       end.
       leibniz (symm &rr) in |- *.
       ipso &upper.
     + match &p with | m' l' end.
       intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
       | mm nr
       end.
       leibniz (symm &nr) in |- *.
@@ -3273,14 +3273,14 @@ Proof.
     simpl.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
       | am rr
       end.
       leibniz (symm &rr) in |- *.
       ipso &mr.
     + match &p with | m'' l' end.
       intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
       | mm nr
       end.
       leibniz (symm &nr) in |- *.
@@ -3314,7 +3314,7 @@ Proof.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intro e'.
       modus aequans (popping.minimum.absence.specification &l), &found |- empty.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e')) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e')) with
       | am rr
       end.
       leibniz (symm &rr) in |- *.
@@ -3331,7 +3331,7 @@ Proof.
         ipso (_ \disj (refl _)).
     + match &p with | m'' l' end.
       intro e'.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e')) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e')) with
       | mm nr
       end.
       leibniz (symm &nr) in |- *.
@@ -3409,7 +3409,7 @@ Proof.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intro e.
       modus aequans (popping.minimum.absence.specification &l), &found |- empty.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
       | am rr
       end.
       leibniz?
@@ -3419,7 +3419,7 @@ Proof.
       quod idem est.
     + match &p with | m' l' end.
       intro e.
-      match (Product.Law.introduction.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
       | mm nr
       end.
       let proof spec
@@ -7372,11 +7372,11 @@ Module iteration. (* Tree.Avl.Law.iteration *)
 Theorem specification
   : \forall {A : \Universe} (t : Avl A),
       List.collect (Iterable.seed t)
-      = (t \into Tree.Binary A) \into \List[A].
+      = t \into Tree.Binary A \into \List[A].
 Proof.
   intros A t.
   let proof facto
-    := List.Law.collection.identity ((&t \into Tree.Binary &A) \into \List[&A]).
+    := List.Law.collection.identity (&t \into Tree.Binary &A \into \List[&A]).
   ipso facto.
 Qed.
 

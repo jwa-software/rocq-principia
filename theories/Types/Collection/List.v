@@ -3896,7 +3896,7 @@ Proof.
   - simpl.
     intro e.
     let proof e' := Option.Law.some.injectivity e.
-    let proof e'' := Product.Law.introduction.injectivity e'.
+    let proof e'' := Product.Law.injectivity e'.
     match e'' with | eb erest end.
     leibniz eb in |- *.
     leibniz erest in |- *.
@@ -4047,7 +4047,7 @@ Proof.
     = ((\pi_1 &p) \product (\pi_2 &p)) :: zip (\pi_1 (unzip &l')) (\pi_2 (unzip &l'))
         per definitionem
     = &p :: zip (\pi_1 (unzip &l')) (\pi_2 (unzip &l'))
-        per Product.Law.introduction.surjectivity &p
+        per Product.Law.surjectivity &p
     = &p :: &l'                                                      per &IH.
 Qed.
 
@@ -4420,7 +4420,7 @@ Proof.
       let proof IH' := IH l2' e'.
       apply \delta-reduction unzip to &IH'.
       apply \beta-reduction to &IH'.
-      let proof e'' := Product.Law.introduction.injectivity IH'.
+      let proof e'' := Product.Law.injectivity IH'.
       match e'' with | e1 e2 end.
       apply \delta-reduction unzip to |- *.
       apply \beta-reduction to |- *.
@@ -5176,7 +5176,7 @@ Proof.
   match &n with | Zero | Positive q end; try? [quod idem est].
   lemma counting
     : \forall (k : \Nat),
-        \cardinality (replicate.nat k &a) = ((k \into \Nat.Fast) \into \Nat0.Fast).
+        \cardinality (replicate.nat k &a) = (k \into \Nat.Fast \into \Nat0.Fast).
   {
     intro k.
     match k with | One | Successor (k' by IH) end by Nat.induction.
@@ -5465,7 +5465,7 @@ Proof.
     leibniz (symm (Nat0.Fast.Law.conversion.from.nat.fast.computation &q)) in |- *.
     lemma counted
       : \forall (k : \Nat),
-          count &p (replicate.nat k &a) = ((k \into \Nat.Fast) \into \Nat0.Fast).
+          count &p (replicate.nat k &a) = (k \into \Nat.Fast \into \Nat0.Fast).
     {
       intro k.
       match k with | One | Successor (k' by IH) end by Nat.induction.
@@ -9524,7 +9524,7 @@ Proof.
     leibniz (symm (Nat0.Law.conversion.from.nat.computation (Nat.Successor (&q \into \Nat))))
       in &h |- *.
     leibniz (symm (Nat0.Law.conversion.from.nat.computation (&q \into \Nat))) in |- *.
-    let y := (&q \into \Nat) \into \Nat0 in |- *.
+    let y := &q \into \Nat \into \Nat0 in |- *.
     let proof i
       : ((Nat.Successor (&q \into \Nat)) \into \Nat0 = 1%n0 \add &y)
       := Nat0.Law.incrementation.specification &y.
@@ -10302,8 +10302,8 @@ Proof.
   }
   lemma doubling
     : \forall (b : \Nat.Fast),
-        (Nat.Fast.AppendZero b \into \Nat) \into \Nat0
-        = (((b \into \Nat) \into \Nat0) \add ((b \into \Nat) \into \Nat0)).
+        Nat.Fast.AppendZero b \into \Nat \into \Nat0
+        = ((b \into \Nat \into \Nat0) \add (b \into \Nat \into \Nat0)).
   {
     intros b.
     let proof c
@@ -10315,10 +10315,10 @@ Proof.
   }
   lemma succession
     : \forall (b : \Nat.Fast),
-        (Nat.Fast.AppendOne b \into \Nat) \into \Nat0
+        Nat.Fast.AppendOne b \into \Nat \into \Nat0
         = (1%n0
-            \add (((b \into \Nat) \into \Nat0)
-              \add ((b \into \Nat) \into \Nat0))).
+            \add ((b \into \Nat \into \Nat0)
+              \add (b \into \Nat \into \Nat0))).
   {
     intros b.
     let proof c
@@ -10331,7 +10331,7 @@ Proof.
   lemma consumption
     : \forall (n : \Nat.Fast) (y : &B) (x : &S) (y' : &B) (x' : &S),
         Iterator.fold.avec.fuel n &f y x = (y' \product (Some x')) ->
-        (((n \into \Nat) \into \Nat0)
+        ((n \into \Nat \into \Nat0)
           \add ((\cardinality (collect x')) \into \Nat0))
         = (\cardinality (collect x)) \into \Nat0.
   {
@@ -10357,18 +10357,18 @@ Proof.
         ex &e' quodlibet.
       + let proof h1 := &IH &y &x &y1 &x1 &e1.
         let proof h2 := &IH &y1 &x1 &y' &x' &e.
-        euclid (((Nat.Fast.AppendZero &b \into \Nat) \into \Nat0)
+        euclid ((Nat.Fast.AppendZero &b \into \Nat \into \Nat0)
                 \add ((\cardinality (collect &x')) \into \Nat0))
-          = (((&b \into \Nat) \into \Nat0) \add ((&b \into \Nat) \into \Nat0)
+          = ((&b \into \Nat \into \Nat0) \add (&b \into \Nat \into \Nat0)
                 \add ((\cardinality (collect &x')) \into \Nat0))
               per &doubling &b
-          = (((&b \into \Nat) \into \Nat0) \add (((&b \into \Nat) \into \Nat0)
+          = ((&b \into \Nat \into \Nat0) \add ((&b \into \Nat \into \Nat0)
                 \add ((\cardinality (collect &x')) \into \Nat0)))
               per Nat0.Law.addition.associativity
-                    ((&b \into \Nat) \into \Nat0)
-                    ((&b \into \Nat) \into \Nat0)
+                    (&b \into \Nat \into \Nat0)
+                    (&b \into \Nat \into \Nat0)
                     (((\cardinality (collect &x')) \into \Nat0))
-          = (((&b \into \Nat) \into \Nat0)
+          = ((&b \into \Nat \into \Nat0)
                 \add ((\cardinality (collect &x1)) \into \Nat0))
               per &h2
           = ((\cardinality (collect &x)) \into \Nat0)   per &h1.
@@ -10384,31 +10384,31 @@ Proof.
           ex &e' quodlibet.
         * let proof h1 := &IH (&f &y &a) &x0 &y1 &x1 &e1.
           let proof h2 := &IH &y1 &x1 &y' &x' &e.
-          euclid (((Nat.Fast.AppendOne &b \into \Nat) \into \Nat0)
+          euclid ((Nat.Fast.AppendOne &b \into \Nat \into \Nat0)
                   \add ((\cardinality (collect &x')) \into \Nat0))
             = (1%n0
-                  \add (((&b \into \Nat) \into \Nat0)
-                    \add ((&b \into \Nat) \into \Nat0))
+                  \add ((&b \into \Nat \into \Nat0)
+                    \add (&b \into \Nat \into \Nat0))
                   \add ((\cardinality (collect &x')) \into \Nat0))
                 per &succession &b
             = (1%n0
-                  \add (((&b \into \Nat) \into \Nat0)
-                    \add ((&b \into \Nat) \into \Nat0)
+                  \add ((&b \into \Nat \into \Nat0)
+                    \add (&b \into \Nat \into \Nat0)
                   \add ((\cardinality (collect &x')) \into \Nat0)))
                 per Nat0.Law.addition.associativity
                       1%n0
-                      (((&b \into \Nat) \into \Nat0)
-                        \add ((&b \into \Nat) \into \Nat0))
+                      ((&b \into \Nat \into \Nat0)
+                        \add (&b \into \Nat \into \Nat0))
                       (((\cardinality (collect &x')) \into \Nat0))
             = (1%n0
-                  \add (((&b \into \Nat) \into \Nat0)
-                    \add (((&b \into \Nat) \into \Nat0)
+                  \add ((&b \into \Nat \into \Nat0)
+                    \add ((&b \into \Nat \into \Nat0)
                   \add ((\cardinality (collect &x')) \into \Nat0))))
                 per Nat0.Law.addition.associativity
-                      ((&b \into \Nat) \into \Nat0)
-                      ((&b \into \Nat) \into \Nat0)
+                      (&b \into \Nat \into \Nat0)
+                      (&b \into \Nat \into \Nat0)
                       (((\cardinality (collect &x')) \into \Nat0))
-            = (1%n0 \add (((&b \into \Nat) \into \Nat0)
+            = (1%n0 \add ((&b \into \Nat \into \Nat0)
                   \add ((\cardinality (collect &x1)) \into \Nat0)))
                 per &h2
             = (1%n0
@@ -10420,7 +10420,7 @@ Proof.
   lemma main
     : \forall (n : \Nat.Fast) (y : &B) (x : &S),
         ((\cardinality (collect x)) \into \Nat0
-          < (n \into \Nat) \into \Nat0)%n0 ->
+          < n \into \Nat \into \Nat0)%n0 ->
         Iterator.fold.avec.fuel n &f y x = ((Iterator.fold &f y x) \product None).
   {
     intros n.
@@ -10456,9 +10456,9 @@ Proof.
         leibniz (symm &c) in &hx.
         let proof below
           := Nat0.Law.addition.order.strict.cancellation
-                ((&b \into \Nat) \into \Nat0)
+                (&b \into \Nat \into \Nat0)
                 ((\cardinality (collect &x1)) \into \Nat0)
-                ((&b \into \Nat) \into \Nat0)
+                (&b \into \Nat \into \Nat0)
                 &hx.
         leibniz &r in |- *.
         ipso (&IH &y1 &x1 &below).
@@ -10476,7 +10476,7 @@ Proof.
           := Nat0.Law.addition.order.strict.cancellation
                 1%n0
                 ((\cardinality (collect &x0)) \into \Nat0)
-                (((&b \into \Nat) \into \Nat0) \add ((&b \into \Nat) \into \Nat0))
+                ((&b \into \Nat \into \Nat0) \add (&b \into \Nat \into \Nat0))
                 &hx.
         leibniz (Iterator.Law.folding.case.recurrence &f &y &x &a &x0 &en) in |- *.
         match (Iterator.fold.avec.fuel &b &f (&f &y &a) &x0) with | y1 o end |- e1.
@@ -10489,9 +10489,9 @@ Proof.
           leibniz (symm &c) in &hx0.
           let proof below
             := Nat0.Law.addition.order.strict.cancellation
-                  ((&b \into \Nat) \into \Nat0)
+                  (&b \into \Nat \into \Nat0)
                   ((\cardinality (collect &x1)) \into \Nat0)
-                  ((&b \into \Nat) \into \Nat0)
+                  (&b \into \Nat \into \Nat0)
                   &hx0.
           leibniz &r in |- *.
           ipso (&IH &y1 &x1 &below).

@@ -380,7 +380,7 @@ Proof.
     }
     lemma count
       : (Nat0.Positive &p) \into \Nat0.Fast
-        = ((&p \into \Nat.Fast) \into \Nat0.Fast).
+        = (&p \into \Nat.Fast \into \Nat0.Fast).
     {
       quod idem est.
     }

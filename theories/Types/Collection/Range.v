@@ -157,8 +157,8 @@ Proof.
       simpl.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       match (Ordered.trichotomy
-              ((&d \into \Nat0.Fast) \into \Nat0)
-              ((&q \into \Nat0.Fast) \into \Nat0))
+              (&d \into \Nat0.Fast \into \Nat0)
+              (&q \into \Nat0.Fast \into \Nat0))
         with | below | rest end.
       + let proof whole
           :=
@@ -168,7 +168,7 @@ Proof.
         exists (&d \into \Nat).
         ipso (trans (Nat0.Law.addition.commutativity _ _), &whole).
       + lemma short
-          : (((&q \into \Nat0.Fast) \into \Nat0) <= ((&d \into \Nat0.Fast) \into \Nat0))%n0.
+          : ((&q \into \Nat0.Fast \into \Nat0) <= (&d \into \Nat0.Fast \into \Nat0))%n0.
         {
           match &rest with | equal | above end.
           - leibniz &equal in |- *.
@@ -377,8 +377,8 @@ Proof.
     intros p d.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     match (Ordered.trichotomy
-            ((&d \into \Nat0.Fast) \into \Nat0)
-            ((&p \into \Nat0.Fast) \into \Nat0))
+            (&d \into \Nat0.Fast \into \Nat0)
+            (&p \into \Nat0.Fast \into \Nat0))
       with | below | rest end.
     - let proof whole
         :=
@@ -388,7 +388,7 @@ Proof.
       exists (&d \into \Nat).
       ipso (trans (Nat0.Law.addition.commutativity _ _), &whole).
     - lemma short
-        : (((&p \into \Nat0.Fast) \into \Nat0) <= ((&d \into \Nat0.Fast) \into \Nat0))%n0.
+        : ((&p \into \Nat0.Fast \into \Nat0) <= (&d \into \Nat0.Fast \into \Nat0))%n0.
       {
         match &rest with | equal | above end.
         - leibniz &equal in |- *.
@@ -409,9 +409,9 @@ Proof.
     mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
     leibniz
       -> (Nat0.Law.multiplication.right.distributivity.over.addition
-        ((&d \into \Nat0.Fast) \into \Nat0) (&j \into \Nat0)
+        (&d \into \Nat0.Fast \into \Nat0) (&j \into \Nat0)
         1%n0),
-      -> (Nat0.Law.multiplication.left.identity ((&d \into \Nat0.Fast) \into \Nat0))
+      -> (Nat0.Law.multiplication.left.identity (&d \into \Nat0.Fast \into \Nat0))
       in |- *.
     quod idem est.
   }
@@ -427,7 +427,7 @@ Proof.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
       let proof under
         := Nat0.Law.addition.right.order.extensivity (&a \into \Nat0)
-          ((&d \into \Nat0.Fast) \into \Nat0).
+          (&d \into \Nat0.Fast \into \Nat0).
       let proof inside := Closure.Reflexive.Law.left.absorption &under &h.
       let proof whole
         :=
@@ -436,14 +436,14 @@ Proof.
       leibniz?
         &whole,
         (Nat0.Law.addition.commutativity (&a \into \Nat0)
-          ((&d \into \Nat0.Fast) \into \Nat0))
+          (&d \into \Nat0.Fast \into \Nat0))
         in &h.
       ipso (Nat0.Law.addition.order.strict.cancellation _ _ _ &h).
     - intro h.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
       match (Ordered.trichotomy
-              ((&d \into \Nat0.Fast) \into \Nat0)
-              ((&p \into \Nat0.Fast) \into \Nat0))
+              (&d \into \Nat0.Fast \into \Nat0)
+              (&p \into \Nat0.Fast \into \Nat0))
         with | below | rest end.
       + let proof whole
           :=
@@ -451,15 +451,15 @@ Proof.
               (Closure.Reflexive.Law.inclusion _ _ &below).
         let proof raised
           := Nat0.Law.addition.order.strict.monotonicity
-            ((&d \into \Nat0.Fast) \into \Nat0) _ _ &h.
+            (&d \into \Nat0.Fast \into \Nat0) _ _ &h.
         leibniz
           -> &whole,
           -> (Nat0.Law.addition.commutativity
-            ((&d \into \Nat0.Fast) \into \Nat0) (&a \into \Nat0))
+            (&d \into \Nat0.Fast \into \Nat0) (&a \into \Nat0))
           in &raised.
         ipso &raised.
       + lemma short
-          : (((&p \into \Nat0.Fast) \into \Nat0) <= ((&d \into \Nat0.Fast) \into \Nat0))%n0.
+          : ((&p \into \Nat0.Fast \into \Nat0) <= (&d \into \Nat0.Fast \into \Nat0))%n0.
         {
           match &rest with | equal | above end.
           - leibniz &equal in |- *.

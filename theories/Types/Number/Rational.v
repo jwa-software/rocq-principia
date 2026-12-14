@@ -2501,7 +2501,7 @@ Module integer. (* Rational.Law.narrowing.integer *)
 
 (* Rational.Law.narrowing.integer.retraction *)
 Theorem retraction
-  : \forall (n : \Integer), ((n \into \Rational) \into Option \Integer) = Some n.
+  : \forall (n : \Integer), (n \into \Rational \into Option \Integer) = Some n.
 Proof.
   intro n.
   leibniz (embedding.introduction n) in |- *.
@@ -2552,7 +2552,7 @@ Module nat0. (* Rational.Law.narrowing.nat0 *)
 
 (* Rational.Law.narrowing.nat0.retraction *)
 Theorem retraction
-  : \forall (n : \Nat0), (((n \into \Integer) \into \Rational) \into Option \Nat0) = Some n.
+  : \forall (n : \Nat0), (n \into \Integer \into \Rational \into Option \Nat0) = Some n.
 Proof.
   intro n.
   leibniz (embedding.introduction (n \into \Integer)) in |- *.
@@ -2562,7 +2562,7 @@ Qed.
 (* Rational.Law.narrowing.nat0.specification *)
 Theorem specification
   : \forall (x : \Rational) (n : \Nat0),
-      (x \into Option \Nat0) = Some n \Biconditional x = ((n \into \Integer) \into \Rational).
+      (x \into Option \Nat0) = Some n \Biconditional x = (n \into \Integer \into \Rational).
 Proof.
   intros x n.
   divide et impera.
@@ -2617,7 +2617,7 @@ Module nat. (* Rational.Law.narrowing.nat *)
 
 (* Rational.Law.narrowing.nat.retraction *)
 Theorem retraction
-  : \forall (p : \Nat), (((p \into \Integer) \into \Rational) \into Option \Nat) = Some p.
+  : \forall (p : \Nat), (p \into \Integer \into \Rational \into Option \Nat) = Some p.
 Proof.
   intro p.
   leibniz (embedding.introduction (p \into \Integer)) in |- *.
@@ -2627,7 +2627,7 @@ Qed.
 (* Rational.Law.narrowing.nat.specification *)
 Theorem specification
   : \forall (x : \Rational) (p : \Nat),
-      (x \into Option \Nat) = Some p \Biconditional x = ((p \into \Integer) \into \Rational).
+      (x \into Option \Nat) = Some p \Biconditional x = (p \into \Integer \into \Rational).
 Proof.
   intros x p.
   divide et impera.

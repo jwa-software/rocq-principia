@@ -143,7 +143,7 @@ Instance Tree_Canonical_into_list
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Into.into :=
         \fun (t : Canonical A) .
-          (t \into Tree.Binary A) \into \List[A] |}).
+          t \into Tree.Binary A \into \List[A] |}).
 
 Module test. (* Tree.Canonical.test *)
 
@@ -864,11 +864,11 @@ Module into. (* Tree.Canonical.Law.conversion.into *)
 
 Module list. (* Tree.Canonical.Law.conversion.into.list *)
 
-(* Tree.Canonical.Law.conversion.into.list.computation *)
-Theorem computation
+(* Tree.Canonical.Law.conversion.into.list.factorization *)
+Theorem factorization
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (t : Canonical A),
-      t \into \List[A] = (t \into Tree.Binary A) \into \List[A].
+      t \into \List[A] = t \into Tree.Binary A \into \List[A].
 Proof.
   intros A E R O t.
   quod idem est.
