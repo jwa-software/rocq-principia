@@ -489,13 +489,13 @@ Example types_collection_all_delivers_tree_binary_conversion_case_recurrence
   := @Tree.Binary.Law.conversion.into.list.case.recurrence.
 
 Example types_collection_all_delivers_tree_binary_quantification_all_case_base
-  : forall (A : Type) (p : A -> Bool), Tree.Binary.all p (@Tree.Binary.Leaf A) = true
+  : forall (A : Type) (p : A -> Bool), Tree.Binary.test.all p (@Tree.Binary.Leaf A) = true
   := @Tree.Binary.Law.quantification.all.case.base.
 
 Example types_collection_all_delivers_tree_binary_quantification_all_case_recurrence
   : forall (A : Type) (p : A -> Bool) (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
-      Tree.Binary.all p (Tree.Binary.Node l a r)
-      = And.and (Tree.Binary.all p l) (And.and (p a) (Tree.Binary.all p r))
+      Tree.Binary.test.all p (Tree.Binary.Node l a r)
+      = And.and (Tree.Binary.test.all p l) (And.and (p a) (Tree.Binary.test.all p r))
   := @Tree.Binary.Law.quantification.all.case.recurrence.
 
 Example types_collection_all_delivers_tree_binary_membership_case_base
@@ -591,14 +591,14 @@ Example types_collection_all_delivers_tree_binary_quantification_any_specificati
       Tree.Binary.Any P t <-> (forsome (a : A), Tree.Binary.Contains a t /\ P a)
   := @Tree.Binary.Law.quantification.any.specification.
 
-Example types_collection_all_computes_tree_binary_all
-  : Tree.Binary.all ((\precedes_or_equal_to) 2%n0)
+Example types_collection_all_computes_tree_binary_test_all
+  : Tree.Binary.test.all ((\precedes_or_equal_to) 2%n0)
       (Tree.Binary.Node
         (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf)
         5%n0
         (Tree.Binary.Node Tree.Binary.Leaf 8%n0 Tree.Binary.Leaf))
     = true
-    /\ Tree.Binary.all ((\precedes_or_equal_to) 3%n0)
+    /\ Tree.Binary.test.all ((\precedes_or_equal_to) 3%n0)
         (Tree.Binary.Node
           (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf)
           5%n0
@@ -608,7 +608,7 @@ Example types_collection_all_computes_tree_binary_all
 
 Example types_collection_all_delivers_tree_binary_quantification_all_reflection
   : forall (A : Type) (p : A -> Bool) (t : Tree.Binary A),
-      Assert (Tree.Binary.all p t) <-> Tree.Binary.All (Assert \compose p) t
+      Assert (Tree.Binary.test.all p t) <-> Tree.Binary.All (Assert \compose p) t
   := @Tree.Binary.Law.quantification.all.reflection.
 
 Example types_collection_all_delivers_tree_bst_ordered
@@ -671,8 +671,8 @@ Example types_collection_all_delivers_tree_bst_order_case_recurrence
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R)
       (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
       Tree.Bst.test.ordered (Tree.Binary.Node l a r)
-      = And.and (Tree.Binary.all (fun (b : A) . b \precedes a) l)
-          (And.and (Tree.Binary.all (fun (b : A) . a \precedes b) r)
+      = And.and (Tree.Binary.test.all (fun (b : A) . b \precedes a) l)
+          (And.and (Tree.Binary.test.all (fun (b : A) . a \precedes b) r)
             (And.and (Tree.Bst.test.ordered l) (Tree.Bst.test.ordered r)))
   := @Tree.Bst.Law.order.case.recurrence.
 
@@ -5354,6 +5354,21 @@ Example types_collection_all_computes_interval_allen_relate_infinite_end
           (Interval.Endpoint.Open -inf) (Interval.Endpoint.Open +inf))
         = Interval.Allen.during
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_interval_allen_test_composition_sound
+  : Interval.Allen.test.composition.sound (0%n0 :: 1%n0 :: 2%n0 :: [])%list = true
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_interval_allen_test_composition_realizable
+  : Interval.Allen.test.composition.realizable Interval.Allen.composition.places
+      Interval.Allen.before Interval.Allen.meets Interval.Allen.before = true
+    /\ Interval.Allen.test.composition.realizable Interval.Allen.composition.places
+         Interval.Allen.before Interval.Allen.meets Interval.Allen.after = false
+  := Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _).
+
+Example types_collection_all_computes_interval_allen_test_composition_complete
+  : Interval.Allen.test.composition.complete Interval.Allen.meets Interval.Allen.during = true
+  := Identity.reflexivity _.
 
 Example types_collection_all_delivers_interval_allen_relation_specification
   : forall (r : Interval.Allen) (i : Interval Nat0) (j : Interval Nat0),

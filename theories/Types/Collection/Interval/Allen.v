@@ -824,7 +824,6 @@ Definition ends := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
 (* The interval of [Nat0] closed at [m] and at [n]. *)
 (* Interval.Allen.composition.span *)
 (* [\Nat0 -> \Nat0 -> Interval \Nat0] *)
-#[local]
 Definition span := \fun (m : \Nat0) (n : \Nat0) .
   Interval.introduction (Interval.Endpoint.Closed m) (Interval.Endpoint.Closed n).
 
@@ -843,62 +842,15 @@ Definition ranking := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Pr
 (* The intervals of [Nat0] closed at two elements of [l], the first below the second. *)
 (* Interval.Allen.composition.spans *)
 (* [\List[\Nat0] -> \List[Interval \Nat0]] *)
-#[local]
 Definition spans := \fun (l : \List[\Nat0]) .
   l
     \bind (\fun (m : \Nat0) .
       (composition.span m) \map (List.filter (\fun (n : \Nat0) . (m \precedes n)) l)).
 
-(* Whether every three intervals [i], [j] and [k] of [spans l] have the relation of [i] to [k]
- * in [compose] of the relation of [i] to [j] and the relation of [j] to [k].
- *)
-(* Interval.Allen.composition.check *)
-(* [\List[\Nat0] -> \Bool] *)
-#[local]
-Definition check := \fun (l : \List[\Nat0]) .
-  List.test.all
-    (\fun (i : Interval \Nat0) .
-      List.test.all
-        (\fun (j : Interval \Nat0) .
-          List.test.all
-            (\fun (k : Interval \Nat0) .
-              Menge.Ordered.test.member (relate i k) (compose (relate i j) (relate j k)))
-            (composition.spans l))
-        (composition.spans l))
-    (composition.spans l).
-
 (* The ranks of six points in a row. *)
 (* Interval.Allen.composition.places *)
 (* [\List[\Nat0]] *)
-#[local]
 Definition places := 0%n0 :: 1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [].
-
-(* Whether some three intervals [i], [j] and [k] of [spans l] have [i] in relation [r] to [j],
- * [j] in relation [s] to [k] and [i] in relation [t] to [k].
- *)
-(* Interval.Allen.composition.realizable *)
-(* [\List[\Nat0] -> Allen -> Allen -> Allen -> \Bool] *)
-#[local]
-Definition realizable := \fun (l : \List[\Nat0]) (r : Allen) (s : Allen) (t : Allen) .
-  List.test.any
-    (\fun (i : Interval \Nat0) .
-      List.test.any
-        (\fun (j : Interval \Nat0) .
-          (((relate i j) == r)
-            \and List.test.any
-              (\fun (k : Interval \Nat0) .
-                ((relate j k) == s) \and ((relate i k) == t))
-              (composition.spans l)))
-        (composition.spans l))
-    (composition.spans l).
-
-(* Whether every relation in [compose r s] is [realizable] with ends among six places. *)
-(* Interval.Allen.composition.complete *)
-(* [Allen -> Allen -> \Bool] *)
-#[local]
-Definition complete := \fun (r : Allen) (s : Allen) .
-  List.test.all (composition.realizable composition.places r s)
-    ((compose r s) \into \List[Allen]).
 
 (* The point at place [n] among [q0] to [q5], counted from zero, and [q5] past five. *)
 (* Interval.Allen.composition.position *)
@@ -932,6 +884,56 @@ Definition lift
   Interval.introduction (Interval.Endpoint.Open (f m)) (Interval.Endpoint.Open (f n)).
 
 End composition. (* Interval.Allen.composition *)
+
+Module test. (* Interval.Allen.test *)
+
+Module composition. (* Interval.Allen.test.composition *)
+
+(* Whether every three intervals [i], [j] and [k] of [composition.spans l] have the relation of
+ * [i] to [k] in [compose] of the relation of [i] to [j] and the relation of [j] to [k].
+ *)
+(* Interval.Allen.test.composition.sound *)
+(* [\List[\Nat0] -> \Bool] *)
+Definition sound := \fun (l : \List[\Nat0]) .
+  List.test.all
+    (\fun (i : Interval \Nat0) .
+      List.test.all
+        (\fun (j : Interval \Nat0) .
+          List.test.all
+            (\fun (k : Interval \Nat0) .
+              Menge.Ordered.test.member (relate i k) (compose (relate i j) (relate j k)))
+            (composition.spans l))
+        (composition.spans l))
+    (composition.spans l).
+
+(* Whether some three intervals [i], [j] and [k] of [composition.spans l] have [i] in relation
+ * [r] to [j], [j] in relation [s] to [k] and [i] in relation [t] to [k].
+ *)
+(* Interval.Allen.test.composition.realizable *)
+(* [\List[\Nat0] -> Allen -> Allen -> Allen -> \Bool] *)
+Definition realizable := \fun (l : \List[\Nat0]) (r : Allen) (s : Allen) (t : Allen) .
+  List.test.any
+    (\fun (i : Interval \Nat0) .
+      List.test.any
+        (\fun (j : Interval \Nat0) .
+          (((relate i j) == r)
+            \and List.test.any
+              (\fun (k : Interval \Nat0) .
+                ((relate j k) == s) \and ((relate i k) == t))
+              (composition.spans l)))
+        (composition.spans l))
+    (composition.spans l).
+
+(* Whether every relation in [compose r s] is [realizable] with ends among six places. *)
+(* Interval.Allen.test.composition.complete *)
+(* [Allen -> Allen -> \Bool] *)
+Definition complete := \fun (r : Allen) (s : Allen) .
+  List.test.all (test.composition.realizable composition.places r s)
+    ((compose r s) \into \List[Allen]).
+
+End composition. (* Interval.Allen.test.composition *)
+
+End test. (* Interval.Allen.test *)
 
 Module Law2. (* Interval.Allen.Law *)
 
@@ -1561,13 +1563,13 @@ Proof.
   ipso (List.Law.quantification.all.forward.specification &a &x &m).
 Qed.
 
-(* The ranks of the ends of any three intervals pass [check]. *)
+(* The ranks of the ends of any three intervals pass [test.composition.sound]. *)
 (* Interval.Allen.Law.composition.checking *)
 #[local]
 Lemma checking
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (i : Interval A) (j : Interval A) (k : Interval A),
-      composition.check (composition.ranks (composition.ends i j k)) = true.
+      test.composition.sound (composition.ranks (composition.ends i j k)) = true.
 Proof.
   intros A E R O i j k.
   quod idem est.
@@ -1701,7 +1703,7 @@ Qed.
 
 (* Interval.Allen.Law.composition.completing *)
 #[local]
-Lemma completing : \forall (r : Allen) (s : Allen), composition.complete r s = true.
+Lemma completing : \forall (r : Allen) (s : Allen), test.composition.complete r s = true.
 Proof.
   intros r s.
   match &r with

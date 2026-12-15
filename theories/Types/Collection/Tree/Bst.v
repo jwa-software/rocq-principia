@@ -65,8 +65,8 @@ Definition ordered
     | Tree.Binary.Leaf       => k true
     | Tree.Binary.Node l a r =>
         go l (\fun (x : \Bool) . go r (\fun (y : \Bool) .
-          k ((Tree.Binary.all (\fun (b : A) . (b \precedes a)) l)
-            \and ((Tree.Binary.all (\fun (b : A) . (a \precedes b)) r) \and (x \and y)))))
+          k ((Tree.Binary.test.all (\fun (b : A) . (b \precedes a)) l)
+            \and ((Tree.Binary.test.all (\fun (b : A) . (a \precedes b)) r) \and (x \and y)))))
     end)
     t (\identity).
 
@@ -278,8 +278,8 @@ Lemma loop
         | Tree.Binary.Leaf       => k true
         | Tree.Binary.Node l a r =>
             go l (\fun (x : \Bool) . go r (\fun (y : \Bool) .
-              k ((Tree.Binary.all (\fun (b : A) . (b \precedes a)) l)
-                \and ((Tree.Binary.all (\fun (b : A) . (a \precedes b)) r) \and (x \and y)))))
+              k ((Tree.Binary.test.all (\fun (b : A) . (b \precedes a)) l)
+                \and ((Tree.Binary.test.all (\fun (b : A) . (a \precedes b)) r) \and (x \and y)))))
         end)
         t k
       = k (test.ordered t).
@@ -306,8 +306,8 @@ Theorem recurrence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
       test.ordered (Tree.Binary.Node l a r)
-      = (Tree.Binary.all (\fun (b : A) . (b \precedes a)) l)
-        \and ((Tree.Binary.all (\fun (b : A) . (a \precedes b)) r)
+      = (Tree.Binary.test.all (\fun (b : A) . (b \precedes a)) l)
+        \and ((Tree.Binary.test.all (\fun (b : A) . (a \precedes b)) r)
           \and ((test.ordered l) \and (test.ordered r))).
 Proof.
   intros A E R O l a r.

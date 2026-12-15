@@ -185,20 +185,6 @@ Fixpoint Any {A : \Universe} (P : A -> \Prop) (t : Binary A) : \Prop :=
   | Node l a r => Any P l \Disjunction P a \Disjunction Any P r
   end.
 
-(* The test that every element passes [p], answered as a [Bool]. *)
-(* Tree.Binary.all *)
-(* [\forall {A : \Universe}, (A -> \Bool) -> Binary A -> \Bool] *)
-Definition all := \fun {A : \Universe} (p : A -> \Bool) (t : Binary A) .
-  (fix go (t : Binary A) (k : \Bool -> \Bool) : \Bool :=
-    match t with
-    | Leaf       => k true
-    | Node l a r => go l (\fun (x : \Bool) . go r (\fun (y : \Bool) . k (x \and ((p a) \and y))))
-    end)
-    t (\identity).
-
-#[global]
-Arguments all : simpl never.
-
 (* The same shape, and [tester] passes the two elements at each node.
  * [tester] is bound outside the [fix], so the recursion carries the two
  * trees and its continuation only.
@@ -259,6 +245,20 @@ Definition member := \fun {A : \Universe} {C : Comparable A} (a : A) (t : Binary
 
 #[global]
 Arguments member : simpl never.
+
+(* Whether every element of [t] passes [p]. *)
+(* Tree.Binary.test.all *)
+(* [\forall {A : \Universe}, (A -> \Bool) -> Binary A -> \Bool] *)
+Definition all := \fun {A : \Universe} (p : A -> \Bool) (t : Binary A) .
+  (fix go (t : Binary A) (k : \Bool -> \Bool) : \Bool :=
+    match t with
+    | Leaf       => k true
+    | Node l a r => go l (\fun (x : \Bool) . go r (\fun (y : \Bool) . k (x \and ((p a) \and y))))
+    end)
+    t (\identity).
+
+#[global]
+Arguments all : simpl never.
 
 End test. (* Tree.Binary.test *)
 
@@ -1005,7 +1005,7 @@ Module quantification. (* Tree.Binary.Law.quantification *)
 
 Module all. (* Tree.Binary.Law.quantification.all *)
 
-(* The loop of [all] hands the answer [all] gives to its continuation. *)
+(* The loop of [test.all] hands the answer [test.all] gives to its continuation. *)
 #[local]
 Lemma loop
   : \forall {A : \Universe} (p : A -> \Bool) (t : Binary A) (k : \Bool -> \Bool),
@@ -1015,7 +1015,7 @@ Lemma loop
         | Node l a r => go l (\fun (x : \Bool) . go r (\fun (y : \Bool) . k (x \and ((p a) \and y))))
         end)
         t k
-      = k (all p t).
+      = k (test.all p t).
 Proof.
   intros A p t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
@@ -1026,7 +1026,7 @@ Qed.
 Module case. (* Tree.Binary.Law.quantification.all.case *)
 
 (* Tree.Binary.Law.quantification.all.case.base *)
-Theorem base : \forall {A : \Universe} (p : A -> \Bool), all p (@Leaf A) = true.
+Theorem base : \forall {A : \Universe} (p : A -> \Bool), test.all p (@Leaf A) = true.
 Proof.
   intros A p.
   quod idem est.
@@ -1035,7 +1035,7 @@ Qed.
 (* Tree.Binary.Law.quantification.all.case.recurrence *)
 Theorem recurrence
   : \forall {A : \Universe} (p : A -> \Bool) (l : Binary A) (a : A) (r : Binary A),
-      all p (Node l a r) = (all p l) \and ((p a) \and (all p r)).
+      test.all p (Node l a r) = (test.all p l) \and ((p a) \and (test.all p r)).
 Proof.
   intros A p l a r.
   ipso (trans (quantification.all.loop &p &l _), (quantification.all.loop &p &r _)).
@@ -1086,14 +1086,14 @@ Qed.
 (* Tree.Binary.Law.quantification.all.reflection *)
 Theorem reflection
   : \forall {A : \Universe} (p : A -> \Bool) (t : Binary A),
-      Assert (all p t) \Biconditional All (Assert \compose p) t.
+      Assert (test.all p t) \Biconditional All (Assert \compose p) t.
 Proof.
   intros A p t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
   - ipso (Biconditional.Law.reflexivity _).
   - leibniz (quantification.all.case.recurrence &p &l &a &r) in |- *.
-    let proof c1 := Assert.Law.conjunction (all &p &l) ((&p &a) \and (all &p &r)).
-    let proof c2 := Assert.Law.conjunction (&p &a) (all &p &r).
+    let proof c1 := Assert.Law.conjunction (test.all &p &l) ((&p &a) \and (test.all &p &r)).
+    let proof c2 := Assert.Law.conjunction (&p &a) (test.all &p &r).
     divide et impera.
     + intro h.
       modus aequans &c1, &h |- h1.
