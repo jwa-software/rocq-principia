@@ -297,18 +297,6 @@ Theorem membership
             \Conjunction x = advance step (j \mul (d \into \Nat0.Fast)) c.
 Proof.
   intros A step x bound.
-  lemma composition
-    : Monoid (A := &A -> &A) (\compose) (\identity).
-  {
-    let proof associative
-      : Semi.Group (A := &A -> &A) (\compose)
-      := @Semi.Group.Build_T (&A -> &A) (\compose) _
-          (@Associative.Build_T (&A -> &A) (\compose)
-             (\fun (f : A -> A) (g : A -> A) (h : A -> A) . Identity.reflexivity _)).
-    ipso {| Monoid.semi_group := &associative
-          ; Monoid.identity :=
-              \fun (f : A -> A) . (Identity.reflexivity f) \conj (Identity.reflexivity f) |}.
-  }
   lemma additivity
     : \forall (m : \Nat0.Fast) (n : \Nat0.Fast) (a : &A),
         advance &step m (advance &step n a) = advance &step (m \add n) a.
@@ -322,9 +310,7 @@ Proof.
       intros k a.
       unfold advance in |- *.
       let proof facto := congru (\fun (f : A -> A) . f a),
-        (@Power.Law.nat0.fast.conversion (&A -> &A)
-          (\compose) (\identity)
-          (Monoid.semi_group (T := &composition)) &step &k).
+        (Power.Law.nat0.fast.conversion (op := (\compose)) (e := (\identity)) &step &k).
       ipso facto.
     }
     intros m n a.
@@ -335,9 +321,7 @@ Proof.
       -> (Nat0.Fast.Law.conversion.addition &m &n)
       in |- *.
     let proof facto := congru (\fun (f : A -> A) . f a),
-      (@Power.Law.nat0.exponent.addition (&A -> &A)
-        (\compose) (\identity)
-        &composition &step
+      (Power.Law.nat0.exponent.addition (op := (\compose)) (e := (\identity)) &step
         (&m \into \Nat0) (&n \into \Nat0)).
     ipso facto.
   }

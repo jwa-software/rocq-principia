@@ -223,3 +223,16 @@ Existing Instance Monoid.Abelian.monoid.
 Existing Instance Monoid.Abelian.commutativity.
 #[export]
 Existing Instance Monoid.Homomorphism.semi_group_homomorphism.
+
+(* The functions from a type to itself, under composition. *)
+#[export]
+Instance Combinator_compose_monoid
+  : \forall {A : \Universe}, Monoid (A := A -> A) (\compose) (\identity) :=
+  \fun (A : \Universe) .
+    ({| Monoid.semi_group :=
+          {| Semi.Group.associativity :=
+            {| Associative.associativity := Combinator.Law.composition.associativity |} |}
+      ; Monoid.identity :=
+          \fun (f : A -> A) .
+            (Combinator.Law.composition.left.identity f)
+              \conj (Combinator.Law.composition.right.identity f) |}).

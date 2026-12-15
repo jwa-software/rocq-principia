@@ -58,3 +58,22 @@ Example core_all_delivers_combinator_sections
       (h : A -> B -> C) (x : A) .
     Identity.reflexivity _ \conj Identity.reflexivity _
       \conj Identity.reflexivity _ \conj Identity.reflexivity _.
+
+Example core_all_delivers_combinator_composition_associativity
+  : forall (A : Type) (B : Type) (C : Type) (D : Type)
+      (f : C -> D) (g : B -> C) (h : A -> B),
+      (f \compose g) \compose h = f \compose (g \compose h)
+  := fun (A : Type) (B : Type) (C : Type) (D : Type) .
+    Combinator.Law.composition.associativity.
+
+Example core_all_delivers_combinator_composition_left_identity
+  : forall (A : Type) (B : Type) (f : A -> B), (\identity) \compose f = f
+  := fun (A : Type) (B : Type) . Combinator.Law.composition.left.identity.
+
+Example core_all_delivers_combinator_composition_right_identity
+  : forall (A : Type) (B : Type) (f : A -> B), f \compose (\identity) = f
+  := fun (A : Type) (B : Type) . Combinator.Law.composition.right.identity.
+
+Example core_all_delivers_combinator_swapping_involution
+  : forall (A : Type) (B : Type) (C : Type) (f : A -> B -> C), \swap (\swap f) = f
+  := fun (A : Type) (B : Type) (C : Type) . Combinator.Law.swapping.involution.

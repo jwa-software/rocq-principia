@@ -54,6 +54,10 @@ Example algebra_all_delivers_monoid_associativity
       op (op x y) z = op x (op y z)
   := fun (A : Type) (op : A -> A -> A) (e : A) (m : Monoid op e) . Associative.associativity.
 
+Example algebra_all_delivers_combinator_compose_monoid
+  : forall (A : Type), Monoid (A := A -> A) (\compose) (\identity)
+  := fun (A : Type) . _.
+
 Example algebra_all_delivers_semi_group_associative
   : forall (A : Type) (op : A -> A -> A), Semi.Group op -> Associative op
   := fun (A : Type) (op : A -> A -> A) (s : Semi.Group op) . Semi.Group.associativity.
