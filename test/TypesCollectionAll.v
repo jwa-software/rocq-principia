@@ -2452,8 +2452,8 @@ Example types_collection_all_delivers_tree_heap_min_merging_preservation_order
       (forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
       forall (h1 : Tree.Heap A) (h2 : Tree.Heap A),
-        Tree.Heap.Min.Ordered.via ordering h1 -> Tree.Heap.Min.Ordered.via ordering h2
-        -> Tree.Heap.Min.Ordered.via ordering (Tree.Heap.Min.merge.via ordering h1 h2)
+        Tree.Heap.Min.Ordered.Via ordering h1 -> Tree.Heap.Min.Ordered.Via ordering h2
+        -> Tree.Heap.Min.Ordered.Via ordering (Tree.Heap.Min.merge.via ordering h1 h2)
   := @Tree.Heap.Min.Law.merging.via.preservation.order.
 
 Example types_collection_all_delivers_tree_heap_min_merging_preservation_rank
@@ -2485,7 +2485,7 @@ Example types_collection_all_delivers_tree_heap_min_top_minimality
   : forall (A : Type) (ordering : A -> A -> Bool),
       (forall (a : A) (b : A), ordering a b = true \/ ordering b a = true) ->
       forall (h : Tree.Heap A) (m : A),
-        Tree.Heap.Min.Ordered.via ordering h -> Tree.Heap.top h = Some m
+        Tree.Heap.Min.Ordered.Via ordering h -> Tree.Heap.top h = Some m
         -> Tree.Heap.All (fun (b : A) . ordering m b = true) h
   := @Tree.Heap.Min.Law.top.via.minimality.
 
@@ -2501,7 +2501,7 @@ Example types_collection_all_delivers_tree_heap_max_top_maximality
   : forall (A : Type) (ordering : A -> A -> Bool),
       (forall (a : A) (b : A), ordering a b = true \/ ordering b a = true) ->
       forall (h : Tree.Heap A) (m : A),
-        Tree.Heap.Max.Ordered.via ordering h -> Tree.Heap.top h = Some m
+        Tree.Heap.Max.Ordered.Via ordering h -> Tree.Heap.top h = Some m
         -> Tree.Heap.All (fun (b : A) . ordering b m = true) h
   := @Tree.Heap.Max.Law.top.via.maximality.
 

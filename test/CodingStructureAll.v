@@ -229,7 +229,7 @@ Example coding_structure_all_delivers_queue_priority_shared_law
   : forall (A : Type) (ordering : A -> A -> Bool),
       (forall (a : A) (b : A), ordering a b = true \/ ordering b a = true) ->
       forall (h : Queue.Priority A) (m : A),
-        Queue.Priority.Min.Ordered.via ordering h -> Queue.Priority.top h = Some m
+        Queue.Priority.Min.Ordered.Via ordering h -> Queue.Priority.top h = Some m
         -> Queue.Priority.All (fun (b : A) . ordering m b = true) h
   := @Tree.Heap.Min.Law.top.via.minimality.
 
