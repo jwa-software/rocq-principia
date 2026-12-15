@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Import Algebra.Projection.
 From Principia Require Import Core.All.
 From Principia Require Import Relation.Lattice.
 From Principia Require Import Relation.Order.
@@ -296,7 +297,7 @@ Definition distinct
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A) .
   match x with
   | Multiset.Ordered.introduction m =>
-      Multiset.Ordered.introduction (Map.Ordered.map (\fun (_ : Multiplicity) . Nat.Fast.Unity) m)
+      Multiset.Ordered.introduction (Map.Ordered.map ((\left) Nat.Fast.Unity) m)
   end.
 
 (* The occurrences of the elements [p] accepts. *)
@@ -1228,7 +1229,7 @@ Proof.
   intros A E R O x u.
   match &x : T with | introduction m end.
   unfold distinct, count, test.member, Map.Ordered.test.member in |- *.
-  leibniz (Map.Ordered.Law.mapping.search (\fun (_ : Multiplicity) . Nat.Fast.Unity) &u &m) in |- *.
+  leibniz (Map.Ordered.Law.mapping.search ((\left) Nat.Fast.Unity) &u &m) in |- *.
   match (Map.Ordered.find &u &m) with | None | Some n end; quod idem est.
 Qed.
 

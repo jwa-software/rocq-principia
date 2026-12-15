@@ -259,7 +259,7 @@ Definition convolve
       (m1 : Map.Avl K1 A) (m2 : Map.Avl K2 A) .
   Map.Avl.fold
     (\fun (acc : Map.Avl K' A) (k1 : K1) (a : A) .
-      accumulate plus zero (h k1) (\fun (_ : K2) (b : A) . times a b) m2 acc)
+      accumulate plus zero (h k1) ((\left) (times a)) m2 acc)
     \empty m1.
 
 (* The pairs of [m] whose value is not [zero]; two coinciding maps have one normal form. *)
@@ -1200,7 +1200,7 @@ Lemma pairing
       List.Sorted
         (\fun (p : K \Product V) (q : K \Product V) .
           ((\pi_1 p) \precedes (\pi_1 q)))
-        ((Product.introduction \compose.strong a) \map L).
+        (((\product) \compose.strong a) \map L).
 Proof.
   intros K E R O V a L.
   lemma all
@@ -1208,7 +1208,7 @@ Proof.
         List.All (\fun (b : &K) . (x \precedes b) = true) l ->
         List.All
           (\fun (q : &K \Product &V) . (x \precedes (\pi_1 q)) = true)
-          ((Product.introduction \compose.strong &a) \map l).
+          (((\product) \compose.strong &a) \map l).
   {
     intros x l.
     match &l with | | y l' by IH end by List.induction.
@@ -1216,9 +1216,7 @@ Proof.
       ipso \verum.
     - intro h.
       match &h with | hy hl end.
-      leibniz
-        (List.Law.mapping.case.recurrence (Product.introduction \compose.strong &a) &y &l')
-        in |- *.
+      leibniz (List.Law.mapping.case.recurrence ((\product) \compose.strong &a) &y &l') in |- *.
       ipso (&hy \conj (&IH &hl)).
   }
   match &L with | | x L' by IH end by List.induction.
@@ -1226,9 +1224,7 @@ Proof.
     ipso \verum.
   - intro s.
     match &s with | hx sL' end.
-    leibniz
-      (List.Law.mapping.case.recurrence (Product.introduction \compose.strong &a) &x &L')
-      in |- *.
+    leibniz (List.Law.mapping.case.recurrence ((\product) \compose.strong &a) &x &L') in |- *.
     ipso ((&all &x &L' &hx) \conj (&IH &sL')).
 Qed.
 
@@ -1632,13 +1628,13 @@ Theorem homogeneity
       {plus : A -> A -> A} {zero : A}
       {times : A -> A -> A} {one : A} {S : Semi.Ring plus zero times one} (a : A)
       (m : Map.Avl K A),
-      sum plus zero (scale times (\fun (_ : K) . a) m) = times a (sum plus zero m).
+      sum plus zero (scale times ((\left) a) m) = times a (sum plus zero m).
 Proof.
   intros K E R O A plus zero times one S a m.
   leibniz (sum.expansion (plus := &plus) &m) in |- *.
   let proof facto
     := Identity.transitivity
-        (sum.scaling (plus := &plus) &times (\fun (_ : &K) . &a) &m)
+        (sum.scaling (plus := &plus) &times ((\left) &a) &m)
         (List.Law.folding.map.homogeneity.left &a \pi_2 (&m \into \List[&K \Product &A])).
   ipso facto.
 Qed.
@@ -1930,7 +1926,7 @@ Lemma neutrality
       {plus : A -> A -> A} {zero : A}
       {times : A -> A -> A} {one : A} {S : Semi.Ring plus zero times one}
       (m : Map.Avl K A),
-      sum plus zero (scale times (\fun (_ : K) . one) m) = sum plus zero m.
+      sum plus zero (scale times ((\left) one) m) = sum plus zero m.
 Proof.
   intros K E R O A plus zero times one S m.
   leibniz (sum.homogeneity &one &m) in |- *.
@@ -1953,7 +1949,7 @@ Proof.
     in |- *.
   unfold push.forward in |- *.
   leibniz
-    (sum.weighting (plus := &plus) (\fun (_ : &K') . &one) &h (\right) &m
+    (sum.weighting (plus := &plus) ((\left) &one) &h (\right) &m
       \empty)
     in |- *.
   match
@@ -1964,7 +1960,7 @@ Proof.
     with | z _ end.
   let proof facto
     := Identity.transitivity &z
-        (Identity.symmetry (sum.scaling (plus := &plus) &times (\fun (_ : &K) . &one) &m)).
+        (Identity.symmetry (sum.scaling (plus := &plus) &times ((\left) &one) &m)).
   ipso facto.
 Qed.
 
@@ -2011,21 +2007,21 @@ Proof.
   lemma step
     : \forall (k1 : &K1) (a : &A) (acc : Map.Avl &K' &A),
         sum &plus &zero
-          (accumulate &plus &zero (&h k1) (\fun (_ : &K2) (b : &A) . &times a b) &m2 acc)
+          (accumulate &plus &zero (&h k1) ((\left) (&times a)) &m2 acc)
         = &plus (sum &plus &zero acc) (&times a (sum &plus &zero &m2)).
   {
     intros k1 a acc.
     leibniz
       <- (sum.neutrality
-          (accumulate &plus &zero (&h k1) (\fun (_ : &K2) (b : &A) . &times a b) &m2 acc)),
+          (accumulate &plus &zero (&h k1) ((\left) (&times a)) &m2 acc)),
       <- (sum.neutrality acc)
       in |- *.
     leibniz
-      (sum.weighting (plus := &plus) (\fun (_ : &K') . &one) (&h k1)
-        (\fun (_ : &K2) (b : &A) . &times a b) &m2 acc)
+      (sum.weighting (plus := &plus) ((\left) &one) (&h k1)
+        ((\left) (&times a)) &m2 acc)
       in |- *.
     let proof facto
-      := congru (&plus (sum &plus &zero (scale &times (\fun (_ : &K') . &one) acc))), (&inner a).
+      := congru (&plus (sum &plus &zero (scale &times ((\left) &one) acc))), (&inner a).
     ipso facto.
   }
   lemma general
@@ -2034,7 +2030,7 @@ Proof.
           (List.fold.left
             (\fun (acc0 : Map.Avl &K' &A) (p : &K1 \Product &A) .
               accumulate &plus &zero (&h (\pi_1 p))
-                (\fun (_ : &K2) (b : &A) . &times (\pi_2 p) b) &m2 acc0)
+                ((\left) (&times (\pi_2 p))) &m2 acc0)
             acc l)
         = &plus (sum &plus &zero acc)
             (List.fold.map &plus &zero
@@ -2049,7 +2045,7 @@ Proof.
       let proof i
         := &IH
             (accumulate &plus &zero (&h (\pi_1 &p))
-              (\fun (_ : &K2) (b : &A) . &times (\pi_2 &p) b) &m2 acc).
+              ((\left) (&times (\pi_2 &p))) &m2 acc).
       leibniz (&step (\pi_1 &p) (\pi_2 &p) acc) in &i.
       leibniz
         (List.Law.folding.map.case.recurrence &plus &zero
@@ -2116,7 +2112,7 @@ Proof.
             (List.fold.left
               (\fun (acc0 : Map.Avl &K' &A) (p : &K1 \Product &A) .
                 accumulate &plus &zero (&h (\pi_1 p))
-                  (\fun (_ : &K2) (b : &A) . &times (\pi_2 p) b) &m2 acc0)
+                  ((\left) (&times (\pi_2 p))) &m2 acc0)
               acc l))
         = &plus (sum &plus &zero (scale &times &f acc))
             (List.fold.map &plus &zero
@@ -2137,10 +2133,10 @@ Proof.
       let proof i
         := &IH
             (accumulate &plus &zero (&h (\pi_1 &p))
-              (\fun (_ : &K2) (b : &A) . &times (\pi_2 &p) b) &m2 &acc).
+              ((\left) (&times (\pi_2 &p))) &m2 &acc).
       leibniz
         (sum.weighting (plus := &plus) &f (&h (\pi_1 &p))
-          (\fun (_ : &K2) (b : &A) . &times (\pi_2 &p) b) &m2 &acc)
+          ((\left) (&times (\pi_2 &p))) &m2 &acc)
         in &i.
       leibniz
         (List.Law.folding.map.case.recurrence &plus &zero
@@ -2754,7 +2750,7 @@ Proof.
           (List.fold.left
             (\fun (acc0 : Map.Avl &K' &A) (p : &K1 \Product &A) .
               accumulate &plus &zero (&h (\pi_1 p))
-                (\fun (_ : &K2) (b : &A) . &times (\pi_2 p) b) &m2 acc0)
+                ((\left) (&times (\pi_2 p))) &m2 acc0)
             acc l)
         = &plus (annotation &zero &u acc)
             (List.fold.map &plus &zero
@@ -2775,10 +2771,10 @@ Proof.
       let proof i
         := &IH
             (accumulate &plus &zero (&h (\pi_1 &p))
-              (\fun (_ : &K2) (b : &A) . &times (\pi_2 &p) b) &m2 acc).
+              ((\left) (&times (\pi_2 &p))) &m2 acc).
       leibniz
         (accumulation.specification (plus := &plus) (&h (\pi_1 &p))
-          (\fun (_ : &K2) (b : &A) . &times (\pi_2 &p) b) &m2 acc &u)
+          ((\left) (&times (\pi_2 &p))) &m2 acc &u)
         in &i.
       leibniz
         (List.Law.folding.map.case.recurrence &plus &zero

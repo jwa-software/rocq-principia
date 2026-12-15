@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Import Algebra.Projection.
 From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Unit.
 From Principia Require Import Types.Collection.List.Fixed.
@@ -143,7 +144,7 @@ End case. (* Array.Law.setting.case *)
 (* Array.Law.setting.retrieval *)
 Theorem retrieval
   : \forall {n : \Nat0} {A : \Universe} (i : \Nat0.Fast) (b : A) (x : Array n A),
-      get i (set i b x) = (\fun (_ : A) . b) \map (get i x).
+      get i (set i b x) = ((\left) b) \map (get i x).
 Proof.
   intros n A i b x.
   extro &b.

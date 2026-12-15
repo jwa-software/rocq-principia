@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Import Algebra.Projection.
 From Principia Require Import Core.All.
 From Principia Require Import Relation.Equivalence.
 From Principia Require Import Relation.Lattice.
@@ -297,7 +298,7 @@ Definition distinct
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A) .
   match x with
   | Multiset.Avl.introduction m =>
-      Multiset.Avl.introduction (Map.Avl.map (\fun (_ : Multiplicity) . Nat.Fast.Unity) m)
+      Multiset.Avl.introduction (Map.Avl.map ((\left) Nat.Fast.Unity) m)
   end.
 
 (* The occurrences of the elements [p] accepts. *)
@@ -1262,7 +1263,7 @@ Proof.
   intros A E R O x u.
   match &x with | introduction m end.
   unfold distinct, test.member, count in |- *.
-  leibniz (Map.Avl.Law.mapping.search (\fun (_ : Multiplicity) . Nat.Fast.Unity) &u &m) in |- *.
+  leibniz (Map.Avl.Law.mapping.search ((\left) Nat.Fast.Unity) &u &m) in |- *.
   match (Map.Avl.find &u &m) with | | n end; quod idem est.
 Qed.
 

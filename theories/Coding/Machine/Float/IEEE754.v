@@ -3,6 +3,7 @@
  *)
 
 From Principia Require Import Algebra.Group.
+From Principia Require Import Algebra.Projection.
 From Principia Require Import Algebra.Ring.
 From Principia Require Import Coding.Machine.Bit.
 From Principia Require Import Core.All.
@@ -4088,7 +4089,7 @@ Definition even := \fun (s : Bit) (n : \Nat0.Fast) (d : \Nat.Fast) (e : Bin.Sign
 (* IEEE754.Model.round.ties.away *)
 (* [Bit -> \Nat0.Fast -> \Nat.Fast -> Bin.Signed -> T] *)
 Definition away := \fun (s : Bit) (n : \Nat0.Fast) (d : \Nat.Fast) (e : Bin.Signed) .
-  ((round.nearest (\fun (_ : \Nat0.Fast) . true) s n d e) \into T).
+  ((round.nearest ((\left) true) s n d e) \into T).
 
 End ties. (* IEEE754.Model.round.ties *)
 
@@ -8952,7 +8953,7 @@ Proof.
     + ipso
         (congru (\into T),
           (rounding.saturation
-            (\fun (_ : \Nat0.Fast) . true)
+            ((\left) true)
             (\fun (q : \Nat0.Fast)
                 (_ : (\increment q) = ((10 \pow F.precision)%nat_fast \into \Nat0.Fast)) .
               refl true)

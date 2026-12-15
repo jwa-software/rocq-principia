@@ -4,6 +4,7 @@
 
 From Principia Require Import Algebra.Commutative.
 From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Projection.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Algebra.Semi.Ring.
 From Principia Require Import Core.All.
@@ -228,7 +229,7 @@ Fixpoint concat {types1 : \List[\Universe]} {types2 : \List[\Universe]}
     \List.Heterogeneous[types1]
       -> \List.Heterogeneous[types2]
       -> \List.Heterogeneous[types1 ++ types2] with
-  | []           => \fun (_ : \List.Heterogeneous[]) . (\identity)
+  | []           => (\right)
   | A :: types1' =>
       \fun (x : \List.Heterogeneous[A :: types1']) (y : \List.Heterogeneous[types2]) .
         match x with
@@ -879,4 +880,4 @@ Instance List_Heterogeneous_ordered
 Instance List_Heterogeneous_sized
   : \forall {types : \List[\Universe]}, Sized (\List.Heterogeneous[types]) :=
   \fun (types : \List[\Universe]) .
-    ({| Sized.cardinality := \fun (_ : \List.Heterogeneous[types]) . \cardinality types |}).
+    ({| Sized.cardinality := (\left) (\cardinality types) |}).

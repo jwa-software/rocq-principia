@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Import Algebra.Projection.
 From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
@@ -806,7 +807,7 @@ Definition rank
 #[local]
 Definition ranks := \fun {B : \Universe} (l : \List[B]) .
   List.fold.right
-    (\fun (_ : B) (r : \List[\Nat0]) . 0%n0 :: ((\fun (n : \Nat0) . (\increment n)) \map r))
+    ((\left) ((::) 0%n0 \compose (\map) (\increment)))
     (0%n0 :: []) l.
 
 (* The six ends of three intervals. *)
