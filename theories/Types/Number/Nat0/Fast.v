@@ -514,11 +514,6 @@ Definition gcd := \fun (a : Fast) (b : Fast) .
   | + q => Euclid.avec.fuel q a (+ q)
   end.
 
-(* Whether [a] and [b] share no divisor but one. *)
-(* Nat0.Fast.coprime *)
-(* [Fast -> Fast -> \Bool] *)
-Definition coprime := \fun (a : Fast) (b : Fast) . equal_to (gcd a b) (+ Nat.Fast.Unity).
-
 Module and. (* Nat0.Fast.and *)
 
 Module nat. (* Nat0.Fast.and.nat *)
@@ -757,6 +752,11 @@ Definition bit := \fun (n : Fast) (i : Fast) .
   | + (_ :: 0)%nat_fast => false
   | + (_ :: 1)%nat_fast => true
   end.
+
+(* Whether [a] and [b] share no divisor but one. *)
+(* Nat0.Fast.test.coprime *)
+(* [Fast -> Fast -> \Bool] *)
+Definition coprime := \fun (a : Fast) (b : Fast) . equal_to (gcd a b) (+ Nat.Fast.Unity).
 
 (* [n] above one is prime when no [d] from [2] with [d \mul d <= n] divides it;
  * the range [2, 2 \add n) holds every such [d].
@@ -2330,10 +2330,10 @@ Qed.
 (* Nat0.Fast.Law.conversion.coprime *)
 Theorem coprime
   : \forall (a : Fast) (b : Fast),
-      coprime a b = Nat0.coprime (a \into \Nat0) (b \into \Nat0).
+      test.coprime a b = Nat0.test.coprime (a \into \Nat0) (b \into \Nat0).
 Proof.
   intros a b.
-  unfold coprime, Nat0.coprime in |- *.
+  unfold test.coprime, Nat0.test.coprime in |- *.
   leibniz
     -> (conversion.comparison.equality (Fast.gcd &a &b) (+ Nat.Fast.Unity)),
     -> (conversion.gcd &a &b)

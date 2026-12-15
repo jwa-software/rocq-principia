@@ -462,8 +462,13 @@ Definition Even := \fun (n : \Integer) . Divides (+ two) n.
 Definition Odd := \fun (n : \Integer) .
   \forsome (k : \Integer), ((+ two) \mul k) \add (+ Nat.One) = n.
 
-(* Divisibility and parity do not see the sign, so the deciders ask [Nat0]
- * about the magnitudes.
+(* Integer.Coprime *)
+(* [\Integer -> \Integer -> \Prop] *)
+Definition Coprime := \fun (a : \Integer) (b : \Integer) .
+  Nat0.gcd (abs a) (abs b) = Nat0.Positive Nat.One.
+
+(* Divisibility, parity and coprimality do not see the sign, so the deciders ask
+ * [Nat0] about the magnitudes.
  *)
 (* Integer.divides *)
 (* [\Integer -> \Integer -> \Bool] *)
@@ -479,16 +484,11 @@ Definition even := Nat0.test.even \compose abs.
 (* [\Integer -> \Bool] *)
 Definition odd := Nat0.test.odd \compose abs.
 
-End test. (* Integer.test *)
-
-(* Integer.Coprime *)
-(* [\Integer -> \Integer -> \Prop] *)
-Definition Coprime := \fun (a : \Integer) (b : \Integer) .
-  Nat0.gcd (abs a) (abs b) = Nat0.Positive Nat.One.
-
-(* Integer.coprime *)
+(* Integer.test.coprime *)
 (* [\Integer -> \Integer -> \Bool] *)
-Definition coprime := \fun (a : \Integer) (b : \Integer) . Nat0.coprime (abs a) (abs b).
+Definition coprime := \fun (a : \Integer) (b : \Integer) . Nat0.test.coprime (abs a) (abs b).
+
+End test. (* Integer.test *)
 
 Module Law1. (* Integer.Law *)
 
@@ -3505,10 +3505,10 @@ Module coprimality. (* Integer.Law.coprimality *)
 
 (* Integer.Law.coprimality.reflection *)
 Theorem reflection
-  : \forall (a : \Integer) (b : \Integer), coprime a b = true \Biconditional Coprime a b.
+  : \forall (a : \Integer) (b : \Integer), test.coprime a b = true \Biconditional Coprime a b.
 Proof.
   intros a b.
-  unfold coprime, Coprime in |- *.
+  unfold test.coprime, Coprime in |- *.
   ipso (Nat0.Law.coprimality.reflection (abs a) (abs b)).
 Qed.
 

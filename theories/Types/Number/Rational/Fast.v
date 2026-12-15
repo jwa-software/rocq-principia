@@ -56,7 +56,7 @@ Module Fast. (* Rational.Fast *)
 Inductive T : \Universe :=
   | introduction
       : \forall (n : Bin.Signed) (d : Nat.Fast),
-          Assert (Nat0.Fast.coprime (Bin.Signed.abs n) (d \into \Nat0.Fast)) -> T.
+          Assert (Nat0.Fast.test.coprime (Bin.Signed.abs n) (d \into \Nat0.Fast)) -> T.
 
 #[export]
 Abbreviation Fast := T.
@@ -104,7 +104,7 @@ Theorem irreducibility
   : \forall (n : Bin.Signed) (d : \Nat.Fast) (g : \Nat.Fast) (d' : \Nat.Fast),
       Nat0.Fast.gcd (Bin.Signed.abs n) (d \into \Nat0.Fast) = (g \into \Nat0.Fast) ->
       ((d \into \Nat0.Fast) \div g) = (d' \into \Nat0.Fast) ->
-      Assert (Nat0.Fast.coprime (Bin.Signed.abs (n \div g)) (d' \into \Nat0.Fast)).
+      Assert (Nat0.Fast.test.coprime (Bin.Signed.abs (n \div g)) (d' \into \Nat0.Fast)).
 Proof.
   intros n d g d' eg ed.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in &eg, &ed.
@@ -124,7 +124,7 @@ Proof.
   leibniz &quotient in &lowest.
   leibniz &common in &lowest.
   lemma truth
-    : Nat0.Fast.coprime (Bin.Signed.abs (&n \div &g)) (&d' \into \Nat0.Fast) = true.
+    : Nat0.Fast.test.coprime (Bin.Signed.abs (&n \div &g)) (&d' \into \Nat0.Fast) = true.
   {
     leibniz
       -> (Nat0.Fast.Law.conversion.coprime
@@ -183,7 +183,7 @@ Definition make := \fun (n : Bin.Signed) (d : \Nat.Fast) .
         | Nat0.Fast.Positive d' =>
             \fun (ed : ((d \into \Nat0.Fast) \div g) = Nat0.Fast.Positive d') .
               Rational.Fast.introduction (n \div g) d'
-                (match Nat0.Fast.coprime (Bin.Signed.abs (n \div g)) (d' \into \Nat0.Fast)
+                (match Nat0.Fast.test.coprime (Bin.Signed.abs (n \div g)) (d' \into \Nat0.Fast)
                   as b return Assert b -> Assert b
                 with
                  | true  => \fun (_ : Assert true) . \verum
@@ -573,7 +573,7 @@ Proof.
                 | Nat0.Fast.Positive d' =>
                     \fun (ed : ((&d \into \Nat0.Fast) \div g) = Nat0.Fast.Positive d') .
                       Rational.Fast.introduction (&n \div g) d'
-                        (match Nat0.Fast.coprime
+                        (match Nat0.Fast.test.coprime
                                 (Bin.Signed.abs (&n \div g)) (d' \into \Nat0.Fast)
                           as b return Assert b -> Assert b
                         with
@@ -610,7 +610,7 @@ Proof.
             | Nat0.Fast.Positive d' =>
                 \fun (ed' : ((&d \into \Nat0.Fast) \div &g) = Nat0.Fast.Positive d') .
                   Rational.Fast.introduction (&n \div &g) d'
-                    (match Nat0.Fast.coprime
+                    (match Nat0.Fast.test.coprime
                             (Bin.Signed.abs (&n \div &g)) (d' \into \Nat0.Fast)
                       as b return Assert b -> Assert b
                     with

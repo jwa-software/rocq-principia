@@ -186,7 +186,7 @@ Example types_number_all_delivers_nat_multiplication_right_identity
   := Nat.Law.multiplication.right.identity.
 
 Example types_number_all_delivers_nat0_coprimality_reflection
-  : forall (a : Nat0) (b : Nat0), Nat0.coprime a b = true <-> Nat0.Coprime a b
+  : forall (a : Nat0) (b : Nat0), Nat0.test.coprime a b = true <-> Nat0.Coprime a b
   := Nat0.Law.coprimality.reflection.
 
 Example types_number_all_computes_nat0_divides
@@ -208,7 +208,7 @@ Example types_number_all_computes_nat0_parity
     ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
 
 Example types_number_all_computes_nat0_coprime
-  : Nat0.coprime 8%n0 15%n0 = true /\ Nat0.coprime 6%n0 9%n0 = false
+  : Nat0.test.coprime 8%n0 15%n0 = true /\ Nat0.test.coprime 6%n0 9%n0 = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_delivers_nat_order_discreteness
@@ -345,14 +345,14 @@ Example types_number_all_delivers_integer_parity_exclusion
   := Integer.Law.parity.exclusion.
 
 Example types_number_all_delivers_integer_coprimality_reflection
-  : forall (a : Integer) (b : Integer), Integer.coprime a b = true <-> Integer.Coprime a b
+  : forall (a : Integer) (b : Integer), Integer.test.coprime a b = true <-> Integer.Coprime a b
   := Integer.Law.coprimality.reflection.
 
 Example types_number_all_computes_integer_deciders
   : Integer.divides (-3)%z 12%z = true
     /\ Integer.test.odd (-7)%z = true
     /\ Integer.test.even (-7)%z = false
-    /\ Integer.coprime (-8)%z 15%z = true
+    /\ Integer.test.coprime (-8)%z 15%z = true
   := (Identity.reflexivity _) \conj
     ((Identity.reflexivity _) \conj
     ((Identity.reflexivity _) \conj (Identity.reflexivity _))).
@@ -1913,19 +1913,19 @@ Example types_number_all_delivers_nat_fast_conversion_reflexive_order
   := Nat.Fast.Law.conversion.reflexive.order.
 
 Example types_number_all_computes_nat0_fast_coprime
-  : Nat0.Fast.coprime 4%nat0_fast_decimal 9%nat0_fast_decimal = true
-    /\ Nat0.Fast.coprime 4%nat0_fast_decimal 6%nat0_fast_decimal = false
+  : Nat0.Fast.test.coprime 4%nat0_fast_decimal 9%nat0_fast_decimal = true
+    /\ Nat0.Fast.test.coprime 4%nat0_fast_decimal 6%nat0_fast_decimal = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_number_all_delivers_nat0_fast_conversion_coprime
   : forall (a : Nat0.Fast) (b : Nat0.Fast),
-      Nat0.Fast.coprime a b
-      = Nat0.coprime (a \into \Nat0) (b \into \Nat0)
+      Nat0.Fast.test.coprime a b
+      = Nat0.test.coprime (a \into \Nat0) (b \into \Nat0)
   := Nat0.Fast.Law.conversion.coprime.
 
 Example types_number_all_delivers_rational_fast
   : forall (n : Bin.Signed) (d : Nat.Fast),
-      Assert (Nat0.Fast.coprime (Bin.Signed.abs n) (Nat0.Fast.Positive d)) -> Rational.Fast
+      Assert (Nat0.Fast.test.coprime (Bin.Signed.abs n) (Nat0.Fast.Positive d)) -> Rational.Fast
   := Rational.Fast.introduction.
 
 Example types_number_all_computes_rational_fast_make
@@ -1985,7 +1985,7 @@ Example types_number_all_delivers_rational_fast_making_irreducibility
   : forall (n : Bin.Signed) (d : Nat.Fast) (g : Nat.Fast) (d' : Nat.Fast),
       Nat0.Fast.gcd (Bin.Signed.abs n) (Nat0.Fast.Positive d) = Nat0.Fast.Positive g ->
       (Nat0.Fast.Positive d /. g)%nat0_fast = Nat0.Fast.Positive d' ->
-      Assert (Nat0.Fast.coprime (Bin.Signed.abs (n /. g)%b) (Nat0.Fast.Positive d'))
+      Assert (Nat0.Fast.test.coprime (Bin.Signed.abs (n /. g)%b) (Nat0.Fast.Positive d'))
   := Rational.Fast.Law.making.irreducibility.
 
 Example types_number_all_delivers_rational_fast_conversion_numerator

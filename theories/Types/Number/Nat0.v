@@ -1765,10 +1765,6 @@ Definition lcm := \fun (a : \Nat0) (b : \Nat0) .
 (* [\Nat0 -> \Nat0 -> \Prop] *)
 Definition Coprime := \fun (a : \Nat0) (b : \Nat0) . gcd a b = + Nat.One.
 
-(* Nat0.coprime *)
-(* [\Nat0 -> \Nat0 -> \Bool] *)
-Definition coprime := \fun (a : \Nat0) (b : \Nat0) . ((gcd a b) == (+ Nat.One)).
-
 (* [p] is above one and divisible by one and itself alone. *)
 (* Nat0.Prime *)
 (* [\Nat0 -> \Prop] *)
@@ -1804,6 +1800,10 @@ Definition odd := \fun (n : \Nat0) . ((n \modulo two) == (+ Nat.One)).
 (* Nat0.test.bit *)
 (* [\Nat0 -> \Nat0 -> \Bool] *)
 Definition bit := \fun (n : \Nat0) (i : \Nat0) . test.odd (shift.right n i).
+
+(* Nat0.test.coprime *)
+(* [\Nat0 -> \Nat0 -> \Bool] *)
+Definition coprime := \fun (a : \Nat0) (b : \Nat0) . ((gcd a b) == (+ Nat.One)).
 
 (* [d \add 2] is prime when none of [2] to [d \add 1] divides it. *)
 (* Nat0.test.prime *)
@@ -4805,10 +4805,10 @@ Module coprimality. (* Nat0.Law.coprimality *)
 
 (* Nat0.Law.coprimality.reflection *)
 Theorem reflection
-  : \forall (a : \Nat0) (b : \Nat0), coprime a b = true \Biconditional Coprime a b.
+  : \forall (a : \Nat0) (b : \Nat0), test.coprime a b = true \Biconditional Coprime a b.
 Proof.
   intros a b.
-  unfold coprime, Coprime in |- *.
+  unfold test.coprime, Coprime in |- *.
   ipso (Setoid.Decidable.reflection (gcd a b) (+ Nat.One)).
 Qed.
 

@@ -358,13 +358,13 @@ let () =
   in
   check "U8.add" (int_of_bin0 (U8.coq_T_into_nat0_fast sum) = 44);
   check
-    "Nat0.divides, Nat0.test.even, Nat0.test.odd, Nat0.coprime"
+    "Nat0.divides, Nat0.test.even, Nat0.test.odd, Nat0.test.coprime"
     (Nat0.divides (nat0 3) (nat0 12)
      && (not (Nat0.divides (nat0 5) (nat0 12)))
      && Nat0.Coq_test.even (nat0 6)
      && Nat0.Coq_test.odd (nat0 7)
-     && Nat0.coprime (nat0 8) (nat0 15)
-     && not (Nat0.coprime (nat0 6) (nat0 9)));
+     && Nat0.Coq_test.coprime (nat0 8) (nat0 15)
+     && not (Nat0.Coq_test.coprime (nat0 6) (nat0 9)));
   check
     "Nat0.test.prime, Nat0.test.composite"
     (Stdlib.List.filter
@@ -386,11 +386,11 @@ let () =
     if k < 0 then Integer.negate x else x
   in
   check
-    "Integer.divides, Integer.test.odd, Integer.coprime"
+    "Integer.divides, Integer.test.odd, Integer.test.coprime"
     (Integer.divides (integer (-3)) (integer 12)
      && Integer.Coq_test.odd (integer (-7))
      && (not (Integer.Coq_test.even (integer (-7))))
-     && Integer.coprime (integer (-8)) (integer 15));
+     && Integer.Coq_test.coprime (integer (-8)) (integer 15));
   check
     "Kleene3.Strong.and"
     (Coq_Kleene3.Strong.coq_and Kleene3.Coq_unknown Kleene3.Coq_false = Kleene3.Coq_false);
