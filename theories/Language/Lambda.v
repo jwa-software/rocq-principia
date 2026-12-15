@@ -93,11 +93,11 @@ Definition rename := \fun (r : \Nat0 -> \Nat0) (t : Lambda) .
     match t with
     | Lambda.Index n         => k (Lambda.Index (r n))
     | Lambda.Application f u =>
-        go r f (\fun (f' : Lambda) . go r u (\fun (u' : Lambda) . k (Lambda.Application f' u')))
+        go r f (\fun (f' : Lambda) . go r u (k \compose Lambda.Application f'))
     | Lambda.Abstraction b   =>
-        go (Binding.De.Bruijn.lift r) b (\fun (b' : Lambda) . k (Lambda.Abstraction b'))
+        go (Binding.De.Bruijn.lift r) b (k \compose Lambda.Abstraction)
     end)
-    r t (\fun (t' : Lambda) . t').
+    r t (\identity).
 
 #[global]
 Arguments rename : simpl never.
@@ -109,7 +109,7 @@ Arguments rename : simpl never.
 (* [(\Nat0 -> Lambda) -> \Nat0 -> Lambda] *)
 Definition lift := \fun (s : \Nat0 -> Lambda) .
   Binding.De.Bruijn.extend
-    (Lambda.Index Nat0.Zero) (\fun (n : \Nat0) . rename (\increment) (s n)).
+    (Lambda.Index Nat0.Zero) (rename (\increment) \compose s).
 
 (* Every free variable [n] replaced by [s n] at once; under a binder [s] is
  * lifted.
@@ -121,10 +121,10 @@ Definition substitute := \fun (s : \Nat0 -> Lambda) (t : Lambda) .
     match t with
     | Lambda.Index n         => k (s n)
     | Lambda.Application f u =>
-        go s f (\fun (f' : Lambda) . go s u (\fun (u' : Lambda) . k (Lambda.Application f' u')))
-    | Lambda.Abstraction b   => go (lift s) b (\fun (b' : Lambda) . k (Lambda.Abstraction b'))
+        go s f (\fun (f' : Lambda) . go s u (k \compose Lambda.Application f'))
+    | Lambda.Abstraction b   => go (lift s) b (k \compose Lambda.Abstraction)
     end)
-    s t (\fun (t' : Lambda) . t').
+    s t (\identity).
 
 #[global]
 Arguments substitute : simpl never.
@@ -273,9 +273,9 @@ Definition develop := \fun (t : Lambda) .
              | Lambda.Abstraction _, Lambda.Abstraction b' => instantiate u' b'
              | _,                    _                     => Lambda.Application f' u'
              end)))
-    | Lambda.Abstraction b   => go b (\fun (b' : Lambda) . k (Lambda.Abstraction b'))
+    | Lambda.Abstraction b   => go b (k \compose Lambda.Abstraction)
     end)
-    t (\fun (t' : Lambda) . t').
+    t (\identity).
 
 #[global]
 Arguments develop : simpl never.
@@ -286,7 +286,7 @@ Module Normalizing. (* Lambda.Normalizing *)
 (* Lambda.Normalizing.Strong *)
 (* [Lambda -> \Prop] *)
 Definition Strong := \fun (t : Lambda) .
-  Accessible (\fun (u : Lambda) (v : Lambda) . Step v u) t.
+  Accessible (\swap Step) t.
 
 End Normalizing. (* Lambda.Normalizing *)
 
@@ -324,7 +324,7 @@ Lemma renaming_lift_increment
       Binding.De.Bruijn.lift r (\increment n) = (\increment (r n)).
 Proof.
   intros r n.
-  ipso (extension_increment Nat0.Zero (\fun (j : \Nat0) . \increment (&r j)) &n).
+  ipso (extension_increment Nat0.Zero ((\increment) \compose &r) &n).
 Qed.
 
 (* [lift] at an index one more than [n]. *)
@@ -337,7 +337,7 @@ Proof.
   intros s n.
   let proof facto
     := extension_increment
-      (Lambda.Index Nat0.Zero) (\fun (j : \Nat0) . rename (\increment) (&s j)) &n.
+      (Lambda.Index Nat0.Zero) (rename (\increment) \compose &s) &n.
   ipso facto.
 Qed.
 
@@ -366,8 +366,8 @@ Lemma loop
         match t with
         | Lambda.Index n         => k (s n)
         | Lambda.Application f u =>
-            go s f (\fun (f' : Lambda) . go s u (\fun (u' : Lambda) . k (Lambda.Application f' u')))
-        | Lambda.Abstraction b   => go (lift s) b (\fun (b' : Lambda) . k (Lambda.Abstraction b'))
+            go s f (\fun (f' : Lambda) . go s u (k \compose Lambda.Application f'))
+        | Lambda.Abstraction b   => go (lift s) b (k \compose Lambda.Abstraction)
         end)
         s t k
       = k (substitute s t).
@@ -427,9 +427,9 @@ Lemma loop
         match t with
         | Lambda.Index n         => k (Lambda.Index (r n))
         | Lambda.Application f u =>
-            go r f (\fun (f' : Lambda) . go r u (\fun (u' : Lambda) . k (Lambda.Application f' u')))
+            go r f (\fun (f' : Lambda) . go r u (k \compose Lambda.Application f'))
         | Lambda.Abstraction b   =>
-            go (Binding.De.Bruijn.lift r) b (\fun (b' : Lambda) . k (Lambda.Abstraction b'))
+            go (Binding.De.Bruijn.lift r) b (k \compose Lambda.Abstraction)
         end)
         r t k
       = k (rename r t).
@@ -521,30 +521,30 @@ Proof.
 Qed.
 
 (* Lambda.Law.renaming.identity *)
-Theorem identity : \forall (t : Lambda), rename (\fun (n : \Nat0) . n) t = t.
+Theorem identity : \forall (t : Lambda), rename (\identity) t = t.
 Proof.
   intros t.
   match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
     by Lambda.induction.
   - quod idem est.
-  - leibniz (renaming.case.recurrence.application (\fun (n : \Nat0) . n) &f &u) in |- *.
+  - leibniz (renaming.case.recurrence.application (\identity) &f &u) in |- *.
     leibniz
       -> &IHf,
       -> &IHu
       in |- *.
     quod idem est.
   - lemma lifted
-      : \forall (n : \Nat0), Binding.De.Bruijn.lift (\fun (m : \Nat0) . m) n = n.
+      : \forall (n : \Nat0), Binding.De.Bruijn.lift (\identity) n = n.
     {
       intros n.
       match &n with | | p end.
       - quod idem est.
       - match &p with | | q end; quod idem est.
     }
-    leibniz (renaming.case.recurrence.abstraction (\fun (n : \Nat0) . n) &b) in |- *.
+    leibniz (renaming.case.recurrence.abstraction (\identity) &b) in |- *.
     leibniz
       -> (renaming.extensionality
-        (Binding.De.Bruijn.lift (\fun (m : \Nat0) . m)) (\fun (m : \Nat0) . m) &lifted &b),
+        (Binding.De.Bruijn.lift (\identity)) (\identity) &lifted &b),
       -> &IHb
       in |- *.
     quod idem est.
@@ -553,7 +553,7 @@ Qed.
 (* Lambda.Law.renaming.composition *)
 Theorem composition
   : \forall (r : \Nat0 -> \Nat0) (r' : \Nat0 -> \Nat0) (t : Lambda),
-      rename r (rename r' t) = rename (\fun (n : \Nat0) . r (r' n)) t.
+      rename r (rename r' t) = rename (r \compose r') t.
 Proof.
   intros r r' t.
   extros &r &r'.
@@ -565,7 +565,7 @@ Proof.
     leibniz
       -> (renaming.case.recurrence.application &r' &f &u),
       -> (renaming.case.recurrence.application &r (rename &r' &f) (rename &r' &u)),
-      -> (renaming.case.recurrence.application (\fun (n : \Nat0) . &r (&r' n)) &f &u)
+      -> (renaming.case.recurrence.application (&r \compose &r') &f &u)
       in |- *.
     leibniz
       -> (&IHf &r &r'),
@@ -576,7 +576,7 @@ Proof.
     lemma lifted
       : \forall (n : \Nat0),
           Binding.De.Bruijn.lift &r (Binding.De.Bruijn.lift &r' n)
-          = Binding.De.Bruijn.lift (\fun (m : \Nat0) . &r (&r' m)) n.
+          = Binding.De.Bruijn.lift (&r \compose &r') n.
     {
       intros n.
       match &n with | | p end.
@@ -588,13 +588,13 @@ Proof.
     leibniz
       -> (renaming.case.recurrence.abstraction &r' &b),
       -> (renaming.case.recurrence.abstraction &r (rename (Binding.De.Bruijn.lift &r') &b)),
-      -> (renaming.case.recurrence.abstraction (\fun (n : \Nat0) . &r (&r' n)) &b)
+      -> (renaming.case.recurrence.abstraction (&r \compose &r') &b)
       in |- *.
     leibniz
       -> (&IHb (Binding.De.Bruijn.lift &r) (Binding.De.Bruijn.lift &r')),
       -> (renaming.extensionality
-        (\fun (n : \Nat0) . Binding.De.Bruijn.lift &r (Binding.De.Bruijn.lift &r' n))
-        (Binding.De.Bruijn.lift (\fun (m : \Nat0) . &r (&r' m)))
+        (Binding.De.Bruijn.lift &r \compose Binding.De.Bruijn.lift &r')
+        (Binding.De.Bruijn.lift (&r \compose &r'))
         &lifted &b)
       in |- *.
     quod idem est.
@@ -605,7 +605,7 @@ Module composition. (* Lambda.Law.renaming.composition *)
 (* Lambda.Law.renaming.composition.substitution *)
 Theorem substitution
   : \forall (r : \Nat0 -> \Nat0) (s : \Nat0 -> Lambda) (t : Lambda),
-      rename r (substitute s t) = substitute (\fun (n : \Nat0) . rename r (s n)) t.
+      rename r (substitute s t) = substitute (rename r \compose s) t.
 Proof.
   lemma general
     : \forall (t : Lambda) (r : \Nat0 -> \Nat0) (s : \Nat0 -> Lambda) (z : \Nat0 -> Lambda),
@@ -646,12 +646,12 @@ Proof.
               per lift_increment &z &m
           = rename (\increment) (rename &r (&s &m))
               per &e &m
-          = rename (\fun (j : \Nat0) . \increment (&r j)) (&s &m)
+          = rename ((\increment) \compose &r) (&s &m)
               per renaming.composition (\increment) &r (&s &m)
-          = rename (\fun (j : \Nat0) . Binding.De.Bruijn.lift &r (\increment j)) (&s &m)
+          = rename (Binding.De.Bruijn.lift &r \compose (\increment)) (&s &m)
               per renaming.extensionality
-                    (\fun (j : \Nat0) . \increment (&r j))
-                    (\fun (j : \Nat0) . Binding.De.Bruijn.lift &r (\increment j))
+                    ((\increment) \compose &r)
+                    (Binding.De.Bruijn.lift &r \compose (\increment))
                     &moved (&s &m)
           = rename (Binding.De.Bruijn.lift &r) (rename (\increment) (&s &m))
               per renaming.composition (Binding.De.Bruijn.lift &r) (\increment) (&s &m)
@@ -674,7 +674,7 @@ Proof.
       ipso facto.
   }
   intros r s t.
-  ipso (&general &t &r &s (\fun (n : \Nat0) . rename &r (&s n)) (\fun (n : \Nat0) . refl _)).
+  ipso (&general &t &r &s (rename &r \compose &s) (\fun (n : \Nat0) . refl _)).
 Qed.
 
 End composition. (* Lambda.Law.renaming.composition *)
@@ -754,7 +754,7 @@ Module composition. (* Lambda.Law.substitution.composition *)
 (* Lambda.Law.substitution.composition.renaming *)
 Theorem renaming
   : \forall (s : \Nat0 -> Lambda) (r : \Nat0 -> \Nat0) (t : Lambda),
-      substitute s (rename r t) = substitute (\fun (n : \Nat0) . s (r n)) t.
+      substitute s (rename r t) = substitute (s \compose r) t.
 Proof.
   lemma general
     : \forall (t : Lambda) (s : \Nat0 -> Lambda) (r : \Nat0 -> \Nat0) (z : \Nat0 -> Lambda),
@@ -808,7 +808,7 @@ Proof.
       ipso facto.
   }
   intros s r t.
-  ipso (&general &t &s &r (\fun (n : \Nat0) . &s (&r n)) (\fun (n : \Nat0) . refl _)).
+  ipso (&general &t &s &r (&s \compose &r) (\fun (n : \Nat0) . refl _)).
 Qed.
 
 End composition. (* Lambda.Law.substitution.composition *)
@@ -816,7 +816,7 @@ End composition. (* Lambda.Law.substitution.composition *)
 (* Lambda.Law.substitution.composition *)
 Theorem composition
   : \forall (s : \Nat0 -> Lambda) (s' : \Nat0 -> Lambda) (t : Lambda),
-      substitute s (substitute s' t) = substitute (\fun (n : \Nat0) . substitute s (s' n)) t.
+      substitute s (substitute s' t) = substitute (substitute s \compose s') t.
 Proof.
   lemma general
     : \forall (t : Lambda) (s : \Nat0 -> Lambda) (s' : \Nat0 -> Lambda) (z : \Nat0 -> Lambda),
@@ -856,12 +856,12 @@ Proof.
               per lift_increment &z &m
           = rename (\increment) (substitute &s (&s' &m))
               per &e &m
-          = substitute (\fun (j : \Nat0) . rename (\increment) (&s j)) (&s' &m)
+          = substitute (rename (\increment) \compose &s) (&s' &m)
               per renaming.composition.substitution (\increment) &s (&s' &m)
-          = substitute (\fun (j : \Nat0) . lift &s (\increment j)) (&s' &m)
+          = substitute (lift &s \compose (\increment)) (&s' &m)
               per substitution2.extensionality
-                    (\fun (j : \Nat0) . rename (\increment) (&s j))
-                    (\fun (j : \Nat0) . lift &s (\increment j))
+                    (rename (\increment) \compose &s)
+                    (lift &s \compose (\increment))
                     &moved (&s' &m)
           = substitute (lift &s) (rename (\increment) (&s' &m))
               per substitution2.composition.renaming (lift &s) (\increment) (&s' &m)
@@ -882,7 +882,7 @@ Proof.
   }
   intros s s' t.
   let proof facto
-    := &general &t &s &s' (\fun (n : \Nat0) . substitute &s (&s' n)) (\fun (n : \Nat0) . refl _).
+    := &general &t &s &s' (substitute &s \compose &s') (\fun (n : \Nat0) . refl _).
   ipso facto.
 Qed.
 
@@ -925,16 +925,15 @@ Proof.
   euclid rename &r (instantiate &u &b)
     = rename &r (substitute (Binding.De.Bruijn.extend &u Lambda.Index) &b)
         per definitionem
-    = substitute (\fun (n : \Nat0) . rename &r (Binding.De.Bruijn.extend &u Lambda.Index n)) &b
+    = substitute (rename &r \compose Binding.De.Bruijn.extend &u Lambda.Index) &b
         per renaming.composition.substitution &r (Binding.De.Bruijn.extend &u Lambda.Index) &b
     = substitute
-        (\fun (n : \Nat0) .
-          Binding.De.Bruijn.extend (rename &r &u) Lambda.Index (Binding.De.Bruijn.lift &r n))
+        (Binding.De.Bruijn.extend (rename &r &u) Lambda.Index \compose Binding.De.Bruijn.lift &r)
         &b
         per substitution.extensionality
-              (\fun (n : \Nat0) . rename &r (Binding.De.Bruijn.extend &u Lambda.Index n))
-              (\fun (n : \Nat0) .
-                Binding.De.Bruijn.extend (rename &r &u) Lambda.Index (Binding.De.Bruijn.lift &r n))
+              (rename &r \compose Binding.De.Bruijn.extend &u Lambda.Index)
+              (Binding.De.Bruijn.extend (rename &r &u) Lambda.Index
+                \compose Binding.De.Bruijn.lift &r)
               &pointwise &b
     = substitute (Binding.De.Bruijn.extend (rename &r &u) Lambda.Index)
         (rename (Binding.De.Bruijn.lift &r) &b)
@@ -972,13 +971,11 @@ Proof.
       = substitute Lambda.Index (&s &m)
           per substitution.identity (&s &m)
       = substitute
-          (\fun (k : \Nat0) .
-            Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index (\increment k))
+          (Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index \compose (\increment))
           (&s &m)
           per substitution.extensionality
                 Lambda.Index
-                (\fun (k : \Nat0) .
-                  Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index (\increment k))
+                (Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index \compose (\increment))
                 &back (&s &m)
       = substitute (Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index)
           (rename (\increment) (&s &m))
@@ -1000,16 +997,15 @@ Proof.
     = substitute &s (substitute (Binding.De.Bruijn.extend &u Lambda.Index) &b)
         per definitionem
     = substitute
-        (\fun (n : \Nat0) . substitute &s (Binding.De.Bruijn.extend &u Lambda.Index n)) &b
+        (substitute &s \compose Binding.De.Bruijn.extend &u Lambda.Index) &b
         per substitution.composition &s (Binding.De.Bruijn.extend &u Lambda.Index) &b
     = substitute
-        (\fun (n : \Nat0) .
-          substitute (Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index) (lift &s n))
+        (substitute (Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index) \compose lift &s)
         &b
         per substitution.extensionality
-              (\fun (n : \Nat0) . substitute &s (Binding.De.Bruijn.extend &u Lambda.Index n))
-              (\fun (n : \Nat0) .
-                substitute (Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index) (lift &s n))
+              (substitute &s \compose Binding.De.Bruijn.extend &u Lambda.Index)
+              (substitute (Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index)
+                \compose lift &s)
               &pointwise &b
     = substitute (Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index)
         (substitute (lift &s) &b)
@@ -1046,14 +1042,14 @@ Proof.
       = substitute (Binding.De.Bruijn.extend &u Lambda.Index) (rename (\increment) (&s &m))
           per lift_increment &s &m
       = substitute
-          (\fun (k : \Nat0) . Binding.De.Bruijn.extend &u Lambda.Index (\increment k))
+          (Binding.De.Bruijn.extend &u Lambda.Index \compose (\increment))
           (&s &m)
           per substitution.composition.renaming
                 (Binding.De.Bruijn.extend &u Lambda.Index) (\increment) (&s &m)
       = substitute Lambda.Index (&s &m)
           per substitution.extensionality
                 Lambda.Index
-                (\fun (k : \Nat0) . Binding.De.Bruijn.extend &u Lambda.Index (\increment k))
+                (Binding.De.Bruijn.extend &u Lambda.Index \compose (\increment))
                 &back (&s &m)
       = &s &m
           per substitution.identity (&s &m)
@@ -1071,11 +1067,11 @@ Proof.
     = substitute (Binding.De.Bruijn.extend &u Lambda.Index) (substitute (lift &s) &t)
         per definitionem
     = substitute
-        (\fun (n : \Nat0) . substitute (Binding.De.Bruijn.extend &u Lambda.Index) (lift &s n)) &t
+        (substitute (Binding.De.Bruijn.extend &u Lambda.Index) \compose lift &s) &t
         per substitution.composition (Binding.De.Bruijn.extend &u Lambda.Index) (lift &s) &t
     = substitute (Binding.De.Bruijn.extend &u &s) &t
         per substitution.extensionality
-              (\fun (n : \Nat0) . substitute (Binding.De.Bruijn.extend &u Lambda.Index) (lift &s n))
+              (substitute (Binding.De.Bruijn.extend &u Lambda.Index) \compose lift &s)
               (Binding.De.Bruijn.extend &u &s)
               &pointwise &t.
 Qed.
@@ -1332,7 +1328,7 @@ Lemma strong_function
 Proof.
   intros t u h.
   lemma descent
-    : Induction.Step (\fun (y : Lambda) (x : Lambda) . Step x y)
+    : Induction.Step (\swap Step)
         (\fun (x : Lambda) .
           match x with
           | Lambda.Application f _ => Normalizing.Strong f
@@ -1361,7 +1357,7 @@ Lemma strong_substitution
 Proof.
   intros s t h.
   lemma descent
-    : Induction.Step (\fun (y : Lambda) (x : Lambda) . Step x y)
+    : Induction.Step (\swap Step)
         (\fun (x : Lambda) . \forall (t : Lambda), substitute &s t = x -> Normalizing.Strong t).
   {
     intros x recurse t' e.
@@ -1392,7 +1388,7 @@ Lemma loop
                  | Lambda.Abstraction _, Lambda.Abstraction b' => instantiate u' b'
                  | _,                    _                     => Lambda.Application f' u'
                  end)))
-        | Lambda.Abstraction b   => go b (\fun (b' : Lambda) . k (Lambda.Abstraction b'))
+        | Lambda.Abstraction b   => go b (k \compose Lambda.Abstraction)
         end)
         t k
       = k (develop t).
@@ -2223,7 +2219,7 @@ Proof.
       ipso facto.
     + intros t g k v r.
       lemma descent
-        : Induction.Step (\fun (y : Lambda) (x : Lambda) . Step x y)
+        : Induction.Step (\swap Step)
             (\fun (x : Lambda) . Reducible &b x -> Reducible &c (Lambda.Application &t x)).
       {
         intros x recurse q.
@@ -2310,7 +2306,7 @@ Proof.
   {
     intros t' outer k u nu.
     lemma descent
-      : Induction.Step (\fun (y : Lambda) (x : Lambda) . Step x y)
+      : Induction.Step (\swap Step)
           (\fun (x : Lambda) .
             Reducible &a x -> Reducible &b (Lambda.Application (Lambda.Abstraction &t') x)).
     {
@@ -2363,7 +2359,7 @@ Proof.
     ipso (Accessible.recursion &descent &u &nu).
   }
   lemma descent
-    : Induction.Step (\fun (y : Lambda) (x : Lambda) . Step x y)
+    : Induction.Step (\swap Step)
         (\fun (x : Lambda) .
           (\forall (u : Lambda), Reducible &a u -> Reducible &b (instantiate u x))
           -> \forall (u : Lambda), Reducible &a u
@@ -2403,7 +2399,7 @@ Proof.
         | Lambda.Index m => c' m = Some d
         | _              => \Verum
         end)
-      (\fun (c' : Context) (m : \Nat0) (d : Simple) (e : c' m = Some d) . e)
+      (\fun (c' : Context) (m : \Nat0) (d : Simple) . (\identity))
       (\fun (c' : Context) (g : Lambda) (v : Lambda) (e : Simple) (d : Simple) _ _ _ _ . \verum)
       (\fun (c' : Context) (t : Lambda) (e : Simple) (d : Simple) _ _ . \verum)
       &c (Lambda.Index &n) &a &h.
@@ -2798,8 +2794,7 @@ Proof.
   - let proof facto
       := Closure.Transitive.induction Lambda Step
         (\fun (x : Lambda) (y : Lambda) . Typing &c x &a -> Typing &c y &a)
-        (\fun (x : Lambda) (y : Lambda) (s : Step x y) (g : Typing &c x &a) .
-          typing.preservation.step &c x y &a g s)
+        (\fun (x : Lambda) (y : Lambda) . \swap (typing.preservation.step &c x y &a))
         (\fun (x : Lambda) (y : Lambda) (z : Lambda) (s : Step x y) _
             (IH : Typing &c y &a -> Typing &c z &a) (g : Typing &c x &a) .
           IH (typing.preservation.step &c x y &a g s))

@@ -289,7 +289,7 @@ Proof.
     := Imp.Hoare.Derivable.consequence _ _ _ _ _
          (\fun (s : Imp.State) (h : s X = &m \Conjunction s Y = &n) . start &m &n s h)
          (Imp.Hoare.Derivable.assignment (invariant &m &n) Z (Imp.Arithmetic.Number 0%z))
-         (\fun (s : Imp.State) (h : invariant &m &n s) . h).
+         (\fun (s : Imp.State) . (\identity)).
   let proof body
     : Imp.Hoare.Derivable
         (\fun (s : Imp.State) . invariant &m &n s \Conjunction Imp.Boolean.evaluate &test s = true)
@@ -305,13 +305,13 @@ Proof.
            (Imp.Hoare.Derivable.assignment (invariant &m &n) X
              (Imp.Arithmetic.Subtraction
                (Imp.Arithmetic.Location X) (Imp.Arithmetic.Number 1%z))))
-         (\fun (s : Imp.State) (h : invariant &m &n s) . h).
+         (\fun (s : Imp.State) . (\identity)).
   let proof loop
     : Imp.Hoare.Derivable
         (invariant &m &n) (Imp.While &test \imp<{ #Z := #Z + #Y ; #X := #X - 1 }>)
         (\fun (s : Imp.State) . s Z = (&m \mul &n))
     := Imp.Hoare.Derivable.consequence _ _ _ _ _
-         (\fun (s : Imp.State) (h : invariant &m &n s) . h)
+         (\fun (s : Imp.State) . (\identity))
          (Imp.Hoare.Derivable.iteration (invariant &m &n) &test _ &body)
          (\fun (s : Imp.State)
              (h : invariant &m &n s \Conjunction Imp.Boolean.evaluate &test s = false) .
@@ -396,7 +396,7 @@ Proof.
       (Imp.Hoare.Derivable.consequence _ _ _ _ _
         (\fun (s : Imp.State) (h : s X = &m \Conjunction s Y = &n) . start &m &n s h)
         (Imp.Hoare.Annotated.Law.conditions.soundness (annotated &m &n) &post &conditions)
-        (\fun (s : Imp.State) (g : &post s) . g)).
+        (\fun (s : Imp.State) . (\identity))).
   ipso facto.
 Qed.
 ```
@@ -413,4 +413,4 @@ Qed.
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-15*

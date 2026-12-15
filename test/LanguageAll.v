@@ -552,7 +552,7 @@ Proof.
       match &g5 with | g6 g7 end.
       let proof none
         : forall (z : Nat0), Falsum -> Falsum
-        := fun (z : Nat0) (q : Falsum) . q.
+        := fun (z : Nat0) . (\identity).
       ipso ((trans (symm (&f 0%n0 (&none 0%n0))), &g0) \conj
               ((trans (symm (&f 1%n0 (&none 1%n0))), &g2) \conj
                 ((trans (symm (&f 2%n0 (&none 2%n0))), &g4) \conj
@@ -652,7 +652,7 @@ Proof.
       match &g5 with | g6 g7 end.
       let proof none
         : forall (z : Nat0), Falsum -> Falsum
-        := fun (z : Nat0) (q : Falsum) . q.
+        := fun (z : Nat0) . (\identity).
       ipso ((trans (symm (&f 0%n0 (&none 0%n0))), &g0) \conj
               ((trans (symm (&f 1%n0 (&none 1%n0))), &g2) \conj
                 ((trans (symm (&f 2%n0 (&none 2%n0))), &g4) \conj
@@ -847,8 +847,8 @@ Example language_all_parses_lambda_application
   := Identity.reflexivity _.
 
 Example language_all_computes_binding_de_bruijn_extend
-  : Binding.De.Bruijn.extend 7%n0 (fun (n : Nat0) . n) 0%n0 = 7%n0
-    /\ Binding.De.Bruijn.extend 7%n0 (fun (n : Nat0) . n) 3%n0 = 2%n0
+  : Binding.De.Bruijn.extend 7%n0 (\identity) 0%n0 = 7%n0
+    /\ Binding.De.Bruijn.extend 7%n0 (\identity) 3%n0 = 2%n0
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example language_all_computes_binding_de_bruijn_lift
@@ -881,7 +881,7 @@ Example language_all_delivers_lambda_renaming_extensionality
   := Lambda.Law.renaming.extensionality.
 
 Example language_all_delivers_lambda_renaming_identity
-  : forall (t : Lambda), Lambda.rename (fun (n : Nat0) . n) t = t
+  : forall (t : Lambda), Lambda.rename (\identity) t = t
   := Lambda.Law.renaming.identity.
 
 Example language_all_delivers_lambda_renaming_case_base
@@ -935,13 +935,13 @@ Example language_all_delivers_lambda_development_case_recurrence_application
 
 Example language_all_delivers_lambda_renaming_composition
   : forall (r : Nat0 -> Nat0) (r' : Nat0 -> Nat0) (t : Lambda),
-      Lambda.rename r (Lambda.rename r' t) = Lambda.rename (fun (n : Nat0) . r (r' n)) t
+      Lambda.rename r (Lambda.rename r' t) = Lambda.rename (r \compose r') t
   := Lambda.Law.renaming.composition.
 
 Example language_all_delivers_lambda_renaming_composition_substitution
   : forall (r : Nat0 -> Nat0) (s : Nat0 -> Lambda) (t : Lambda),
       Lambda.rename r (Lambda.substitute s t)
-      = Lambda.substitute (fun (n : Nat0) . Lambda.rename r (s n)) t
+      = Lambda.substitute (Lambda.rename r \compose s) t
   := Lambda.Law.renaming.composition.substitution.
 
 Example language_all_delivers_lambda_substitution_extensionality
@@ -956,13 +956,13 @@ Example language_all_delivers_lambda_substitution_identity
 
 Example language_all_delivers_lambda_substitution_composition_renaming
   : forall (s : Nat0 -> Lambda) (r : Nat0 -> Nat0) (t : Lambda),
-      Lambda.substitute s (Lambda.rename r t) = Lambda.substitute (fun (n : Nat0) . s (r n)) t
+      Lambda.substitute s (Lambda.rename r t) = Lambda.substitute (s \compose r) t
   := Lambda.Law.substitution.composition.renaming.
 
 Example language_all_delivers_lambda_substitution_composition
   : forall (s : Nat0 -> Lambda) (s' : Nat0 -> Lambda) (t : Lambda),
       Lambda.substitute s (Lambda.substitute s' t)
-      = Lambda.substitute (fun (n : Nat0) . Lambda.substitute s (s' n)) t
+      = Lambda.substitute (Lambda.substitute s \compose s') t
   := Lambda.Law.substitution.composition.
 
 Example language_all_computes_lambda_instantiate

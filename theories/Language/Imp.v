@@ -1019,12 +1019,12 @@ Definition erase := \fun (c : Annotated) .
     | Imp.Hoare.Annotated.Skip              => k Imp.Skip
     | Imp.Hoare.Annotated.Assignment x a    => k (Imp.Assignment x a)
     | Imp.Hoare.Annotated.Sequence c d      =>
-        go c (\fun (c' : Imp) . go d (\fun (d' : Imp) . k (Imp.Sequence c' d')))
+        go c (\fun (c' : Imp) . go d (k \compose Imp.Sequence c'))
     | Imp.Hoare.Annotated.Conditional b c d =>
-        go c (\fun (c' : Imp) . go d (\fun (d' : Imp) . k (Imp.Conditional b c' d')))
-    | Imp.Hoare.Annotated.While i b c       => go c (\fun (c' : Imp) . k (Imp.While b c'))
+        go c (\fun (c' : Imp) . go d (k \compose Imp.Conditional b c'))
+    | Imp.Hoare.Annotated.While i b c       => go c (k \compose Imp.While b)
     end)
-    c (\fun (c' : Imp) . c').
+    c (\identity).
 
 #[global]
 Arguments erase : simpl never.
@@ -1080,10 +1080,10 @@ Lemma loop
         | Imp.Hoare.Annotated.Skip              => k Imp.Skip
         | Imp.Hoare.Annotated.Assignment x a    => k (Imp.Assignment x a)
         | Imp.Hoare.Annotated.Sequence c d      =>
-            go c (\fun (c' : Imp) . go d (\fun (d' : Imp) . k (Imp.Sequence c' d')))
+            go c (\fun (c' : Imp) . go d (k \compose Imp.Sequence c'))
         | Imp.Hoare.Annotated.Conditional b c d =>
-            go c (\fun (c' : Imp) . go d (\fun (d' : Imp) . k (Imp.Conditional b c' d')))
-        | Imp.Hoare.Annotated.While i b c       => go c (\fun (c' : Imp) . k (Imp.While b c'))
+            go c (\fun (c' : Imp) . go d (k \compose Imp.Conditional b c'))
+        | Imp.Hoare.Annotated.While i b c       => go c (k \compose Imp.While b)
         end)
         c k
       = k (erase c).
@@ -1196,7 +1196,7 @@ Proof.
               match k with Conjunction.introduction l _ => l e end
           end)
         (&IH1 &q &h1)
-        (\fun (s : State) (g : &q s) . g).
+        (\fun (s : State) . (\identity)).
     let proof alternative
       := Derivable.consequence _ _ _ _ _
         (\fun (s : State)
@@ -1207,17 +1207,17 @@ Proof.
               match k with Conjunction.introduction _ l => l e end
           end)
         (&IH2 &q &h2)
-        (\fun (s : State) (g : &q s) . g).
+        (\fun (s : State) . (\identity)).
     leibniz (erasure.case.recurrence.conditional &b &c1 &c2) in |- *.
     ipso (Derivable.conditional _ _ _ _ _ &consequent &alternative).
   - intros q h.
     match &h with | h1 h' end.
     match &h' with | h2 h3 end.
     let proof body
-      := Derivable.consequence _ _ _ _ _ &h1 (&IH &i &h2) (\fun (s : State) (g : &i s) . g).
+      := Derivable.consequence _ _ _ _ _ &h1 (&IH &i &h2) (\fun (s : State) . (\identity)).
     let proof facto
       := Derivable.consequence _ _ _ _ _
-        (\fun (s : State) (g : &i s) . g) (Derivable.iteration _ _ _ &body) &h3.
+        (\fun (s : State) . (\identity)) (Derivable.iteration _ _ _ &body) &h3.
     leibniz (erasure.case.recurrence.while &i &b &c1) in |- *.
     ipso facto.
 Qed.
@@ -1400,7 +1400,7 @@ Proof.
       := Derivable.consequence _ _ _ _ _
         (\fun (s : State) (h : Precondition.Weakest Imp.Skip &q s) . h s (Execution.skip s))
         (Derivable.skip &q)
-        (\fun (s : State) (h : &q s) . h).
+        (\fun (s : State) . (\identity)).
     ipso facto.
   - intros q.
     let proof facto
@@ -1408,7 +1408,7 @@ Proof.
         (\fun (s : State) (h : Precondition.Weakest (Imp.Assignment &x &a) &q s) .
           h _ (Execution.assignment &x &a s))
         (Derivable.assignment &q &x &a)
-        (\fun (s : State) (h : &q s) . h).
+        (\fun (s : State) . (\identity)).
     ipso facto.
   - intros q.
     let proof facto
@@ -1418,7 +1418,7 @@ Proof.
           h u (Execution.sequence &c1 &c2 s t u k l))
         (Derivable.composition _ _ _ _ _
           (&IH1 (Precondition.Weakest &c2 &q)) (&IH2 &q))
-        (\fun (s : State) (h : &q s) . h).
+        (\fun (s : State) . (\identity)).
     ipso facto.
   - intros q.
     let proof consequent
@@ -1432,7 +1432,7 @@ Proof.
                 g t (Execution.consequent &b &c1 &c2 s t e k)
           end)
         (&IH1 &q)
-        (\fun (s : State) (h : &q s) . h).
+        (\fun (s : State) . (\identity)).
     let proof alternative
       := Derivable.consequence _ _ _ _ _
         (\fun (s : State)
@@ -1444,7 +1444,7 @@ Proof.
                 g t (Execution.alternative &b &c1 &c2 s t e k)
           end)
         (&IH2 &q)
-        (\fun (s : State) (h : &q s) . h).
+        (\fun (s : State) . (\identity)).
     ipso (Derivable.conditional _ _ _ _ _ &consequent &alternative).
   - intros q.
     let invariant := Precondition.Weakest (Imp.While &b &c1) &q.
@@ -1458,10 +1458,10 @@ Proof.
                 g u (Execution.iteration &b &c1 s t u e k l)
           end)
         (&IH &invariant)
-        (\fun (s : State) (h : &invariant s) . h).
+        (\fun (s : State) . (\identity)).
     let proof facto
       := Derivable.consequence _ _ _ _ _
-        (\fun (s : State) (h : &invariant s) . h)
+        (\fun (s : State) . (\identity))
         (Derivable.iteration _ _ _ &body)
         (\fun (s : State) (h : &invariant s \Conjunction Imp.Boolean.evaluate &b s = false) .
           match h with
@@ -1483,7 +1483,7 @@ Proof.
   let proof w := modus aequans (precondition.weakest.characterization &p &c &q), &h.
   let proof facto
     := Derivable.consequence _ _ _ _ _
-      &w (precondition.weakest.derivability &c &q) (\fun (s : State) (g : &q s) . g).
+      &w (precondition.weakest.derivability &c &q) (\fun (s : State) . (\identity)).
   ipso facto.
 Qed.
 

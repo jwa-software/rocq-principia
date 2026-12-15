@@ -49,7 +49,7 @@ Definition union := \fun (h1 : Heap) (h2 : Heap) .
 (* [\Integer -> \List.Plus[\Integer] -> Heap] *)
 Definition block := \fun (a : \Integer) (vs : \List.Plus[\Integer]) .
   List.fold.left
-    (\fun (h : Heap) (c : \Integer \Product \Integer) . Map.Avl.insert c h)
+    (\swap Map.Avl.insert)
     empty
     ((fix go (a : \Integer) (vs : \List.Plus[\Integer]) (r : \List[\Integer \Product \Integer])
         {struct vs} : \List[\Integer \Product \Integer] :=

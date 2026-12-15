@@ -743,7 +743,7 @@ Proof.
       match &x2 with | sk x3 end.
       let proof none
         : \neg \Falsum
-        := \fun (q : \Falsum) . q.
+        := (\identity).
       let proof facto
         := (trans (symm (&g &i &none)), &si) \conj
             ((trans (symm (&g &j &none)), &sj) \conj
@@ -1004,9 +1004,7 @@ Proof.
           (Imp.Pointer.Separation.Derivable.composition _ _ _ _ _
             (Imp.Pointer.Separation.Derivable.assignment _ &j (Imp.Arithmetic.Location &i))
             (Imp.Pointer.Separation.Derivable.assignment _ &i (Imp.Arithmetic.Location &k)))
-          (\fun (s : Imp.State) (h : Memory.Heap)
-              (g : Imp.Pointer.Separation.reversal.invariant &i &j &vs s h) .
-            g).
+          (\fun (s : Imp.State) (h : Memory.Heap) . (\identity)).
     ipso facto.
   }
   let proof facto
@@ -1061,23 +1059,17 @@ Proof.
                             reversal.step &i &j &k &vs a us ws n p w &ij &jk &ik f z)))))))).
     let proof facto
       := Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ (reversal.opening &i &j &vs) &d
-          (\fun (s : Imp.State) (h : Memory.Heap)
-              (g : Imp.Pointer.Separation.reversal.invariant &i &j &vs s h) .
-            g).
+          (\fun (s : Imp.State) (h : Memory.Heap) . (\identity)).
     ipso facto.
   }
   let proof d0
     := Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ (reversal.entry &i &j &vs &ij)
         (Imp.Pointer.Separation.Derivable.assignment
           (Imp.Pointer.Separation.reversal.invariant &i &j &vs) &j (Imp.Arithmetic.Number 0%z))
-        (\fun (s : Imp.State) (h : Memory.Heap)
-            (g : Imp.Pointer.Separation.reversal.invariant &i &j &vs s h) .
-          g).
+        (\fun (s : Imp.State) (h : Memory.Heap) . (\identity)).
   let proof d1
     := Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _
-        (\fun (s : Imp.State) (h : Memory.Heap)
-            (g : Imp.Pointer.Separation.reversal.invariant &i &j &vs s h) .
-          g)
+        (\fun (s : Imp.State) (h : Memory.Heap) . (\identity))
         (Imp.Pointer.Separation.Derivable.iteration _ _ _ &loop) (reversal.exit &i &j &vs).
   let proof facto := Imp.Pointer.Separation.Derivable.composition _ _ _ _ _ &d0 &d1.
   ipso facto.

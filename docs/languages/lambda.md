@@ -92,8 +92,8 @@ In the second line, the free variable `0` of the term is `Index 1` under its bin
 The laws are stated for every renaming `r`, substitution `s` and term `t`, under `Lambda.Law.renaming` and `Lambda.Law.substitution`:
 
 - **`extensionality`**: two renamings, or two substitutions, that agree at every index give the same term. A law between two of them is stated at every index, since no layer but `Axioms` has the extensionality of functions.
-- **`identity`**: `rename (\fun n . n) t = t` and `substitute Index t = t`.
-- **`composition`**: two renamings, or two substitutions, done one after the other are one: `substitute s (substitute s' t) = substitute (\fun n . substitute s (s' n)) t`. `renaming.composition.substitution` and `substitution.composition.renaming` do the same for a renaming and a substitution.
+- **`identity`**: `rename (\identity) t = t` and `substitute Index t = t`.
+- **`composition`**: two renamings, or two substitutions, done one after the other are one: `substitute s (substitute s' t) = substitute (substitute s \compose s') t`. `renaming.composition.substitution` and `substitution.composition.renaming` do the same for a renaming and a substitution.
 
 ## Computing
 
@@ -194,4 +194,4 @@ With them, every term with a type is reducible at its type, and so strongly norm
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-15*

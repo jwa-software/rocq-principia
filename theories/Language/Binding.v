@@ -32,7 +32,7 @@ Definition extend := \fun {A : \Universe} (a : A) (s : \Nat0 -> A) (n : \Nat0) .
 (* Binding.De.Bruijn.lift *)
 (* [(\Nat0 -> \Nat0) -> \Nat0 -> \Nat0] *)
 Definition lift := \fun (r : \Nat0 -> \Nat0) .
-  extend Nat0.Zero (\fun (n : \Nat0) . \increment (r n)).
+  extend Nat0.Zero ((\increment) \compose r).
 
 End Bruijn. (* Binding.De.Bruijn *)
 
