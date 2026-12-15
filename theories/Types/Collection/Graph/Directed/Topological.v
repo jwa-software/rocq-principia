@@ -451,7 +451,7 @@ Proof.
     leibniz (List.Law.filtering.case.recurrence (\fun (v : &K) . \not (v == &s)) &x []) in |- *.
     apply \beta-reduction to |- *.
     match (&x == &s) with | true | false end |- q.
-    + ipso \verum.
+    + ipso (List.Bounded.Empty &fuel).
     + match &c with | same | z end.
       * let proof other := modus aequans (Setoid.Decidable.Law.equality.refutation &x &s), &q.
         ex (&other (symm &same)) quodlibet.
@@ -471,12 +471,10 @@ Proof.
     + match &c with | same | later end.
       * let proof other := modus aequans (Setoid.Decidable.Law.equality.refutation &x &s), &q.
         ex (&other (symm &same)) quodlibet.
-      * match &fuel with | | r end.
-        -- ex &b quodlibet.
-        --
-          match &r with | | r' end.
-          ++ ipso (&IH &y Nat0.Zero &later &b).
-          ++ ipso (&IH &y (Nat0.Positive &r') &later &b).
+      * match (List.Law.bounding.inversion &b) with | r rest end.
+        match &rest with | er b' end.
+        leibniz &er in |- *.
+        ipso (List.Bounded.Step &r &x (others &s (&y :: &l')) (&IH &y &r &later &b')).
 Qed.
 
 End bounding. (* Graph.Directed.Topological.Law.arranging.bounding *)
@@ -489,7 +487,9 @@ Lemma boundedness
   : \forall {K : \Universe} (l : \List[K]), List.Bounded Nat0.Zero l -> finish l = None -> \Falsum.
 Proof.
   intros K l b e.
-  match &l with | | x l' end; quod est absurdum.
+  match &l with | | x l' end.
+  - ex &e quodlibet.
+  - ex (List.Law.bounding.exclusion &x &l' &b) quodlibet.
 Qed.
 
 (* Graph.Directed.Topological.Law.arranging.finishing.empty *)
@@ -960,7 +960,9 @@ Proof.
               with | inside _ end.
             ipso
               (arranging.finishing.boundedness (others &s (&x :: &l'))
-                (arranging.bounding.strictness &s &l' &x Nat0.Zero &inside &b) &r).
+                (arranging.bounding.strictness &s &l' &x Nat0.Zero &inside
+                  (List.Law.bounding.descent (n := Nat0.Zero) &b))
+                &r).
           ++
             quod est absurdum.
     + intros l a b.
@@ -981,7 +983,9 @@ Proof.
               with | inside _ end.
             ipso
               (&IH (others &s (&x :: &l')) &a
-                (arranging.bounding.strictness &s &l' &x (Nat0.Positive &q) &inside &b) &r).
+                (arranging.bounding.strictness &s &l' &x (Nat0.Positive &q) &inside
+                  (List.Law.bounding.descent (n := Nat0.Positive &q) &b))
+                &r).
           ++
             quod est absurdum.
 Qed.
@@ -1212,15 +1216,14 @@ Proof.
   intros K a.
   match &a with | | x a' by IH end by List.induction.
   - intros b h n bb.
-    ipso \verum.
+    ipso (List.Bounded.Empty &n).
   - intros b h n bb.
     match &b with | | y b' end.
     + ex &h quodlibet.
-    + match &n with | | p end.
-      * ex &bb quodlibet.
-      * match &p with | | p' end.
-        -- ipso (&IH &b' &h Nat0.Zero &bb).
-        -- ipso (&IH &b' &h (Nat0.Positive &p') &bb).
+    + match (List.Law.bounding.inversion &bb) with | p rest end.
+      match &rest with | e bb' end.
+      leibniz &e in |- *.
+      ipso (List.Bounded.Step &p &x &a' (&IH &b' &h &p &bb')).
 Qed.
 
 (* Graph.Directed.Topological.Law.lengthening.fitting.totality *)
@@ -1551,16 +1554,16 @@ Proof.
       - leibniz &same in |- *.
         match &first with | none | some end.
         + leibniz &none in |- *.
-          ipso (&cv \conj (\verum \conj \verum)).
+          ipso (Graph.Directed.Walk.Reverse.Singleton &v &g &cv).
         + match &some with | ins h end.
           match &h with | introduction x h' end.
           match &h' with | hx exv end.
           let proof bf := &backs (feeder &g &v &D []) &ins.
           match (feeder &g &v &D []) with | | x' f' end |- ef.
-          * ipso (&cv \conj (\verum \conj \verum)).
+          * ipso (Graph.Directed.Walk.Reverse.Singleton &v &g &cv).
           * let proof xx := Option.Law.some.injectivity &hx.
             leibniz &xx in &bf |- *.
-            ipso (&cv \conj (&exv \conj &bf)).
+            ipso (Graph.Directed.Walk.Reverse.Step &v &x &f' &g &cv &exv &bf).
       - ipso (&backs &q &later).
     }
     lemma entries'
@@ -1596,35 +1599,32 @@ Proof.
       - leibniz &same in |- *.
         intros r br hr n bound.
         match &r with | | v' r' end.
-        + ipso \verum.
-        + match &n with | | p end.
-          * ex &bound quodlibet.
-          * match &r' with | | x r'' end.
-            --
-              match &p with | | p' end; ipso \verum.
-            --
-              match &br with | _ rest'' end.
-              match &rest'' with | exv' br' end.
-              let proof vv := Option.Law.some.injectivity &hr.
-              leibniz &vv in &exv'.
-              lemma inp : &x \in &P.
-              {
-                ipso (lengthening.precedence &g &order &x &v &P &rest' &t &exv' &e).
-              }
-              match (&entries &x &inp) with | introduction qx h end.
-              match &h with | inqx hqx end.
-              lemma step
-                : \forall (m : \Nat0),
-                    List.Bounded m (feeder &g &v &D []) -> List.Bounded m (&x :: &r'').
-              {
-                intros m bm.
-                ipso
-                  (&longest &qx &inqx (&x :: &r'') &br' (symm &hqx) &m
-                    (&third &qx &x &inqx &hqx &exv' &m &bm)).
-              }
-              match &p with | | p' end.
-              ++ ipso (&step Nat0.Zero &bound).
-              ++ ipso (&step (Nat0.Positive &p') &bound).
+        + ipso (List.Bounded.Empty &n).
+        + match (List.Law.bounding.inversion &bound) with | p rest0 end.
+          match &rest0 with | np bp end.
+          leibniz &np in |- *.
+          match &r' with | | x r'' end.
+          * ipso (List.Bounded.Step &p &v' [] (List.Bounded.Empty &p)).
+          * match (Graph.Directed.Law.walking.reverse.inversion &br) with | _ rest'' end.
+            match &rest'' with | exv' br' end.
+            let proof vv := Option.Law.some.injectivity &hr.
+            leibniz &vv in &exv'.
+            lemma inp : &x \in &P.
+            {
+              ipso (lengthening.precedence &g &order &x &v &P &rest' &t &exv' &e).
+            }
+            match (&entries &x &inp) with | introduction qx h end.
+            match &h with | inqx hqx end.
+            lemma step
+              : \forall (m : \Nat0),
+                  List.Bounded m (feeder &g &v &D []) -> List.Bounded m (&x :: &r'').
+            {
+              intros m bm.
+              ipso
+                (&longest &qx &inqx (&x :: &r'') &br' (symm &hqx) &m
+                  (&third &qx &x &inqx &hqx &exv' &m &bm)).
+            }
+            ipso (List.Bounded.Step &p &v' (&x :: &r'') (&step &p &bp)).
       - ipso (&longest &q &later).
     }
     lemma e' : &order = ((&P ++ &v :: []) ++ &rest').
@@ -1710,7 +1710,7 @@ Proof.
     match (lengthening.tallness (chain &g &order []) []) with | first _ end.
     match &first with | none | inside end.
     + leibniz &none in |- *.
-      ipso \verum.
+      ipso (Graph.Directed.Walk.Empty &g).
     + lemma b
         : Graph.Directed.Walk.Reverse
             (List.reverse (List.reverse (tallest (chain &g &order []) []))) &g.
@@ -1781,7 +1781,7 @@ Proof.
       {
         match (List.reverse (&y :: &l'')) with | | v' r' end |- er.
         - ex &hr quodlibet.
-        - match &br with | cv' _ end.
+        - match (Graph.Directed.Law.walking.reverse.inversion &br) with | cv' _ end.
           leibniz (Option.Law.some.injectivity &hr) in &cv'.
           ipso &cv'.
       }

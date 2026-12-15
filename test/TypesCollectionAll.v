@@ -311,6 +311,39 @@ Example types_collection_all_delivers_list_order_strict_trichotomy
       List.Precedes R l m \/ l = m \/ List.Precedes R m l
   := @List.Law.order.strict.trichotomy.
 
+Example types_collection_all_delivers_list_precedes_tail
+  : List.Precedes Nat0.LessThan (1%n0 :: 2%n0 :: [])%list (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+  := List.Precedes.Tail 1%n0 _ _ (List.Precedes.Tail 2%n0 _ _ (List.Precedes.Empty 3%n0 []%list)).
+
+Example types_collection_all_delivers_list_order_strict_inversion
+  : forall (A : Type) (R : A -> A -> Prop) (a : A) (l : List A) (b : A) (m : List A),
+      List.Precedes R (a :: l)%list (b :: m)%list -> R a b \/ (a = b /\ List.Precedes R l m)
+  := fun (A : Type) (R : A -> A -> Prop) (a : A) (l : List A) (b : A) (m : List A)
+      (h : List.Precedes R (a :: l)%list (b :: m)%list) . List.Law.order.strict.inversion h.
+
+Example types_collection_all_delivers_list_bounded
+  : forall (A : Type) (a : A) (n : Nat0), List.Bounded (Increment.increment n) (a :: [])%list
+  := fun (A : Type) (a : A) (n : Nat0) . List.Bounded.Step n a []%list (List.Bounded.Empty n).
+
+Example types_collection_all_delivers_list_bounding_inversion
+  : forall (A : Type) (n : Nat0) (a : A) (l : List A),
+      List.Bounded n (a :: l)%list
+      -> forsome (m : Nat0), n = Increment.increment m /\ List.Bounded m l
+  := @List.Law.bounding.inversion.
+
+Example types_collection_all_delivers_list_bounding_descent
+  : forall (A : Type) (n : Nat0) (a : A) (l : List A),
+      List.Bounded (Increment.increment n) (a :: l)%list -> List.Bounded n l
+  := @List.Law.bounding.descent.
+
+Example types_collection_all_delivers_list_bounding_exclusion
+  : forall (A : Type) (a : A) (l : List A), ~ List.Bounded 0%n0 (a :: l)%list
+  := @List.Law.bounding.exclusion.
+
+Example types_collection_all_delivers_list_bounding_singleton
+  : forall (A : Type) (p : Nat) (a : A), List.Bounded (p \into \Nat0) (a :: [])%list
+  := @List.Law.bounding.singleton.
+
 Example types_collection_all_delivers_tree_binary
   : forall (A : Type) (a : A), Tree.Binary A
   := fun (A : Type) (a : A) . Tree.Binary.Node Tree.Binary.Leaf a Tree.Binary.Leaf.
@@ -5869,6 +5902,24 @@ Example types_collection_all_computes_graph_directed_path_shortest
     /\ Graph.Directed.Search.Breadth.path.shortest 3%n0 1%n0 types_collection_all_graph_directed
       = None
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_graph_directed_walking_inversion
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : K) (y : K)
+      (l : List K) (g : Graph.Directed K),
+      Graph.Directed.Walk (x :: y :: l)%list g
+      -> Graph.Directed.Contains x g /\ Graph.Directed.Edge x y g /\ Graph.Directed.Walk (y :: l)%list g
+  := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : K) (y : K)
+      (l : List K) (g : Graph.Directed K) (h : Graph.Directed.Walk (x :: y :: l)%list g) .
+      Graph.Directed.Law.walking.inversion h.
+
+Example types_collection_all_delivers_graph_directed_walking_reverse_inversion
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : K) (y : K)
+      (l : List K) (g : Graph.Directed K),
+      Graph.Directed.Walk.Reverse (x :: y :: l)%list g
+      -> Graph.Directed.Contains x g /\ Graph.Directed.Edge y x g /\ Graph.Directed.Walk.Reverse (y :: l)%list g
+  := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : K) (y : K)
+      (l : List K) (g : Graph.Directed K) (h : Graph.Directed.Walk.Reverse (x :: y :: l)%list g) .
+      Graph.Directed.Law.walking.reverse.inversion h.
 
 Example types_collection_all_computes_graph_directed_path_longest
   : Graph.Directed.Topological.path.longest types_collection_all_graph_directed

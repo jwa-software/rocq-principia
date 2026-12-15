@@ -186,23 +186,39 @@ Definition prepend := \fun {A : \Universe} (a : A) (l : \List[A]) . a :: l.
 Definition append := \fun {A : \Universe} (a : A) (l : \List[A]) . l ++ (a :: []).
 
 (* [l] has at most [n] elements. *)
-(* List.Bounded *)
-(* [\forall {A : \Universe}, \Nat0 -> \List[A] -> \Prop] *)
-Fixpoint Bounded {A : \Universe} (n : \Nat0) (l : \List[A]) {struct l} : \Prop :=
-  match l with
-  | []      => \Verum
-  | _ :: l' =>
-      match n with
-      | Nat0.Zero       => \Falsum
-      | Nat0.Positive p =>
-          Bounded
-            match p with
-            | Nat.One          => Nat0.Zero
-            | Nat.Successor n' => Nat0.Positive n'
-            end
-            l'
-      end
-  end.
+Module Bounded. (* List.Bounded *)
+
+(* List.Bounded.T *)
+Inductive T {A : \Universe} : \Nat0 -> \List[A] -> \Prop :=
+  | Empty
+      : \forall (n : \Nat0), T n []
+  | Step
+      : \forall (n : \Nat0) (a : A) (l : \List[A]), T n l -> T (\increment n) (a :: l).
+
+#[export]
+Abbreviation Bounded := T.
+
+(* The eliminator that [match ... by] takes, written out. *)
+(* List.Bounded.induction *)
+Definition induction
+  : \forall (A : \Universe) (P : \Nat0 -> \List[A] -> \Prop),
+      (\forall (n : \Nat0), P n []) ->
+      (\forall (n : \Nat0) (a : A) (l : \List[A]), T n l -> P n l -> P (\increment n) (a :: l)) ->
+      \forall (n : \Nat0) (l : \List[A]), T n l -> P n l
+  := \fun (A : \Universe) (P : \Nat0 -> \List[A] -> \Prop)
+      (at_empty : \forall (n : \Nat0), P n [])
+      (at_step : \forall (n : \Nat0) (a : A) (l : \List[A]),
+        T n l -> P n l -> P (\increment n) (a :: l)) .
+      fix go (n : \Nat0) (l : \List[A]) (h : T n l) {struct h} : P n l :=
+        match h in T n' l' return P n' l' with
+        | Empty n      => at_empty n
+        | Step n a l b => at_step n a l b (go n l b)
+        end.
+
+End Bounded. (* List.Bounded *)
+
+#[export]
+Abbreviation Bounded := Bounded.T.
 
 (* List.map *)
 (* [\forall {A : \Universe} {B : \Universe}, (A -> B) -> \List[A] -> \List[B]] *)
@@ -1260,15 +1276,54 @@ Fixpoint precedes {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : 
       end
   end.
 
-(* List.Precedes *)
-(* [\forall {A : \Universe}, (A -> A -> \Prop) -> \List[A] -> \List[A] -> \Prop] *)
-Fixpoint Precedes {A : \Universe} (R : A -> A -> \Prop) (l : \List[A]) (m : \List[A]) : \Prop :=
-  match l, m with
-  | [],      []      => \Falsum
-  | [],      _ :: _  => \Verum
-  | _ :: _,  []      => \Falsum
-  | a :: l', b :: m' => R a b \Disjunction (a = b \Conjunction Precedes R l' m')
-  end.
+(* The lexicographic order: [l] precedes [m] when they agree up to a place where [l] ends and
+ * [m] goes on, or where the element of [l] precedes that of [m].
+ *)
+Module Precedes. (* List.Precedes *)
+
+(* List.Precedes.T *)
+Inductive T {A : \Universe} (R : A -> A -> \Prop) : \List[A] -> \List[A] -> \Prop :=
+  | Empty
+      : \forall (b : A) (m : \List[A]), T R [] (b :: m)
+  | Head
+      : \forall (a : A) (l : \List[A]) (b : A) (m : \List[A]), R a b -> T R (a :: l) (b :: m)
+  | Tail
+      : \forall (a : A) (l : \List[A]) (m : \List[A]), T R l m -> T R (a :: l) (a :: m).
+
+#[global]
+Arguments Empty {A} {R} b m.
+#[global]
+Arguments Head {A} {R} a l b m r.
+#[global]
+Arguments Tail {A} {R} a l m t.
+
+#[export]
+Abbreviation Precedes := T.
+
+(* The eliminator that [match ... by] takes, written out. *)
+(* List.Precedes.induction *)
+Definition induction
+  : \forall (A : \Universe) (R : A -> A -> \Prop) (P : \List[A] -> \List[A] -> \Prop),
+      (\forall (b : A) (m : \List[A]), P [] (b :: m)) ->
+      (\forall (a : A) (l : \List[A]) (b : A) (m : \List[A]), R a b -> P (a :: l) (b :: m)) ->
+      (\forall (a : A) (l : \List[A]) (m : \List[A]), T R l m -> P l m -> P (a :: l) (a :: m)) ->
+      \forall (l : \List[A]) (m : \List[A]), T R l m -> P l m
+  := \fun (A : \Universe) (R : A -> A -> \Prop) (P : \List[A] -> \List[A] -> \Prop)
+      (at_empty : \forall (b : A) (m : \List[A]), P [] (b :: m))
+      (at_head : \forall (a : A) (l : \List[A]) (b : A) (m : \List[A]), R a b -> P (a :: l) (b :: m))
+      (at_tail : \forall (a : A) (l : \List[A]) (m : \List[A]),
+        T R l m -> P l m -> P (a :: l) (a :: m)) .
+      fix go (l : \List[A]) (m : \List[A]) (h : T R l m) {struct h} : P l m :=
+        match h in T _ l' m' return P l' m' with
+        | Empty b m      => at_empty b m
+        | Head a l b m r => at_head a l b m r
+        | Tail a l m t   => at_tail a l m t (go l m t)
+        end.
+
+End Precedes. (* List.Precedes *)
+
+#[export]
+Abbreviation Precedes := Precedes.T.
 
 (* [l] and [m] are as long as each other, and [tester] passes each element of
  * [l] with the element of [m] at its place. [tester] is bound outside the
@@ -1953,6 +2008,62 @@ End filtering1. (* List.Law.filtering *)
 
 Module bounding. (* List.Law.bounding *)
 
+(* A bound of [a :: l] is one more than a bound of [l]. *)
+(* List.Law.bounding.inversion *)
+Theorem inversion
+  : \forall {A : \Universe} {n : \Nat0} {a : A} {l : \List[A]},
+      Bounded n (a :: l) -> \forsome (m : \Nat0), n = (\increment m) \Conjunction Bounded m l.
+Proof.
+  intros A n a l h.
+  lemma general
+    : \forall (k : \List[&A]),
+        Bounded &n k
+        -> match k with
+           | []      => \Verum
+           | _ :: k' => \forsome (m : \Nat0), &n = (\increment m) \Conjunction Bounded m k'
+           end.
+  {
+    intros k b.
+    match &b with | Empty m | Step m x k' c end.
+    - ipso \verum.
+    - exists &m.
+      conj (refl (\increment &m)), &c.
+  }
+  ipso (&general (&a :: &l) &h).
+Qed.
+
+(* List.Law.bounding.descent *)
+Theorem descent
+  : \forall {A : \Universe} {n : \Nat0} {a : A} {l : \List[A]},
+      Bounded (\increment n) (a :: l) -> Bounded n l.
+Proof.
+  intros A n a l h.
+  match (bounding.inversion &h) with | m r end.
+  match &r with | e b end.
+  leibniz (Nat0.Law.incrementation.injectivity &e) in |- *.
+  ipso &b.
+Qed.
+
+(* List.Law.bounding.exclusion *)
+Theorem exclusion
+  : \forall {A : \Universe} (a : A) (l : \List[A]), \neg (Bounded Nat0.Zero (a :: l)).
+Proof.
+  intros A a l h.
+  match (bounding.inversion &h) with | m r end.
+  match &r with | e _ end.
+  match &m with | | p end; ex &e quodlibet.
+Qed.
+
+(* List.Law.bounding.singleton *)
+Theorem singleton
+  : \forall {A : \Universe} (p : \Nat) (a : A), Bounded (p \into \Nat0) (a :: []).
+Proof.
+  intros A p a.
+  match &p with | | p' end.
+  - ipso (Bounded.Step Nat0.Zero &a [] (Bounded.Empty Nat0.Zero)).
+  - ipso (Bounded.Step (&p' \into \Nat0) &a [] (Bounded.Empty (&p' \into \Nat0))).
+Qed.
+
 (* List.Law.bounding.length *)
 Theorem length
   : \forall {A : \Universe} (l : \List[A]),
@@ -1960,7 +2071,7 @@ Theorem length
 Proof.
   intros A l.
   match &l with | | x l' by IH end by List.induction.
-  - ipso \verum.
+  - ipso (Bounded.Empty _).
   - lemma step
       : (\cardinality (&x :: &l')) \into \Nat0
         = \increment ((\cardinality &l') \into \Nat0).
@@ -1969,9 +2080,7 @@ Proof.
       ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &l')).
     }
     leibniz &step in |- *.
-    match ((\cardinality &l') \into \Nat0) with | | p end |- e.
-    + ipso &IH.
-    + ipso &IH.
+    ipso (Bounded.Step _ &x &l' &IH).
 Qed.
 
 (* List.Law.bounding.extension *)
@@ -1982,13 +2091,12 @@ Proof.
   extro &n.
   match &l with | | x l' by IH end by List.induction.
   - intros n h.
-    ipso \verum.
+    ipso (Bounded.Empty _).
   - intros n h.
-    match &n with | | p end.
-    + ex &h quodlibet.
-    + match &p with | | p' end.
-      * ipso (&IH Nat0.Zero &h).
-      * ipso (&IH (Nat0.Positive &p') &h).
+    match (bounding.inversion &h) with | m r end.
+    match &r with | e b end.
+    leibniz &e in |- *.
+    ipso (Bounded.Step (\increment &m) &x &l' (&IH &m &b)).
 Qed.
 
 (* List.Law.bounding.filtering *)
@@ -2000,21 +2108,15 @@ Proof.
   extro &n.
   match &l with | | x l' by IH end by List.induction.
   - intros n h.
-    ipso \verum.
+    ipso (Bounded.Empty _).
   - intros n h.
-    match &n with | | q end.
-    + ex &h quodlibet.
-    + leibniz (filtering1.case.recurrence &p &x &l') in |- *.
-      match (&p &x) with | | end |- e.
-      * match &q with | | q' end.
-        -- ipso (&IH Nat0.Zero &h).
-        -- ipso (&IH (Nat0.Positive &q') &h).
-      * match &q with | | q' end.
-        -- ipso (bounding.extension Nat0.Zero (filter &p &l') (&IH Nat0.Zero &h)).
-        --
-          ipso
-          (bounding.extension (Nat0.Positive &q') (filter &p &l')
-            (&IH (Nat0.Positive &q') &h)).
+    match (bounding.inversion &h) with | m r end.
+    match &r with | e b end.
+    leibniz &e in |- *.
+    leibniz (filtering1.case.recurrence &p &x &l') in |- *.
+    match (&p &x) with | | end.
+    + ipso (Bounded.Step &m &x (filter &p &l') (&IH &m &b)).
+    + ipso (bounding.extension &m (filter &p &l') (&IH &m &b)).
 Qed.
 
 (* List.Law.bounding.order *)
@@ -2028,6 +2130,8 @@ Proof.
   - intros n h.
     ipso (Nat0.Law.order.bottom &n).
   - intros n h.
+    match (bounding.inversion &h) with | m r end.
+    match &r with | e b end.
     lemma step
       : (\cardinality (&x :: &l')) \into \Nat0
         = \increment ((\cardinality &l') \into \Nat0).
@@ -2035,22 +2139,14 @@ Proof.
       leibniz (length.case.recurrence &x &l') in |- *.
       ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &l')).
     }
-    leibniz &step in |- *.
-    match &n with | | m end.
-    + ex &h quodlibet.
-    + lemma climb
-        : \forall (a : \Nat0) (b : \Nat0), (a <= b)%n0 -> ((\increment a) <= (\increment b))%n0.
-      {
-        intros a b ab.
-        leibniz
-          -> (Nat0.Law.incrementation.specification &a),
-          -> (Nat0.Law.incrementation.specification &b)
-          in |- *.
-        ipso (Nat0.Law.addition.order.monotonicity 1%n0 &a &b &ab).
-      }
-      match &m with | | m' end.
-      * ipso (&climb _ Nat0.Zero (&IH Nat0.Zero &h)).
-      * ipso (&climb _ (Nat0.Positive &m') (&IH (Nat0.Positive &m') &h)).
+    leibniz
+      -> &e,
+      -> &step,
+      -> (Nat0.Law.incrementation.specification ((\cardinality &l') \into \Nat0)),
+      -> (Nat0.Law.incrementation.specification &m)
+      in |- *.
+    ipso
+      (Nat0.Law.addition.order.monotonicity 1%n0 ((\cardinality &l') \into \Nat0) &m (&IH &m &b)).
 Qed.
 
 End bounding. (* List.Law.bounding *)
@@ -9686,6 +9782,25 @@ Module order. (* List.Law.order *)
 
 Module strict. (* List.Law.order.strict *)
 
+(* What [Precedes R l m] holds by, read off the first elements of [l] and of [m]. *)
+(* List.Law.order.strict.inversion *)
+Theorem inversion
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {l : \List[A]} {m : \List[A]},
+      Precedes R l m
+      -> match l, m with
+         | [],      []      => \Falsum
+         | [],      _ :: _  => \Verum
+         | _ :: _,  []      => \Falsum
+         | a :: l', b :: m' => R a b \Disjunction (a = b \Conjunction Precedes R l' m')
+         end.
+Proof.
+  intros A R l m h.
+  match &h with | Empty b m' | Head a l' b m' r | Tail a l' m' t end.
+  - ipso \verum.
+  - disj &r, _.
+  - disj _, ((refl &a) \conj &t).
+Qed.
+
 (* List.Law.order.strict.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
@@ -9696,24 +9811,27 @@ Proof.
   match &l with | Nil | Cons a (l' by IH) end by List.induction.
   - intro m.
     match &m with | Nil | Cons b m' end.
-    + simpl.
-      divide et impera; quod est absurdum.
-    + simpl.
-      divide et impera.
+    + divide et impera.
+      * quod est absurdum.
+      * intro h.
+        ex (order.strict.inversion &h) quodlibet.
+    + divide et impera.
       * intro t.
-        ipso \verum.
+        ipso (Precedes.Empty &b &m').
       * intro h.
         quod idem est.
   - intro m.
     match &m with | Nil | Cons b m' end.
-    + simpl.
-      divide et impera; quod est absurdum.
+    + divide et impera.
+      * quod est absurdum.
+      * intro h.
+        ex (order.strict.inversion &h) quodlibet.
     + simpl.
       match (&a \precedes &b) with | true | false end |- c.
       * divide et impera.
         --
           intro t.
-          disj (modus aequans (Ordered.reflection &a &b), &c), _.
+          ipso (Precedes.Head &a &l' &b &m' (modus aequans (Ordered.reflection &a &b), &c)).
         --
           intro h.
           quod idem est.
@@ -9723,10 +9841,13 @@ Proof.
           divide et impera.
           ++
             intro t.
-            disj _, (&e \conj (modus aequans (&IH &m'), &t)).
+            leibniz &e in |- *.
+            ipso (Precedes.Tail &b &l' &m' (modus aequans (&IH &m'), &t)).
           ++
             intro h.
-            match &h : Disjunction with | introduction_left l | introduction_right r end.
+            match (order.strict.inversion &h) : Disjunction with
+            | introduction_left l | introduction_right r
+            end.
             **
               let proof t := modus aequans (Ordered.reflection &a &b), &l.
               leibniz &c in &t.
@@ -9739,7 +9860,9 @@ Proof.
           ++ quod est absurdum.
           ++
             intro h.
-            match &h : Disjunction with | introduction_left l | introduction_right r end.
+            match (order.strict.inversion &h) : Disjunction with
+            | introduction_left l | introduction_right r
+            end.
             **
               let proof t := modus aequans (Ordered.reflection &a &b), &l.
               leibniz &c in &t.
@@ -9759,11 +9882,11 @@ Proof.
   intros A E R O l.
   match &l with | Nil | Cons a (l' by IH) end by List.induction.
   - intro h.
-    simpl &h.
-    ex &h quodlibet.
+    ex (order.strict.inversion &h) quodlibet.
   - intro h.
-    simpl &h.
-    match &h : Disjunction with | introduction_left l | introduction_right r end.
+    match (order.strict.inversion &h) : Disjunction with
+    | introduction_left l | introduction_right r
+    end.
     + ex (Ordered.irreflexivity &a &l) quodlibet.
     + match &r : Conjunction with | introduction _ s end.
       ex (&IH &s) quodlibet.
@@ -9778,27 +9901,34 @@ Proof.
   intros A E R O l.
   match &l with | Nil | Cons a (l' by IH) end by List.induction.
   - intros m n h1 h2.
-    match &m with | Nil | Cons b m' end;
-      match &n with | Nil | Cons c n' end;
-      simpl &h1, &h2 |- *;
-      try [ipso \verum | quod est absurdum].
+    match &n with | Nil | Cons c n' end.
+    + match &m with | Nil | Cons b m' end; ex (order.strict.inversion &h2) quodlibet.
+    + ipso (Precedes.Empty &c &n').
   - intros m n h1 h2.
-    match &m with | Nil | Cons b m' end;
-      match &n with | Nil | Cons c n' end;
-      simpl &h1, &h2 |- *;
-      try? [quod est absurdum].
-    match &h1 : Disjunction with | introduction_left l1 | introduction_right r1 end;
-      match &h2 : Disjunction with | introduction_left l2 | introduction_right r2 end.
-    + disj (Ordered.transitivity &a &b &c &l1 &l2), _.
-    + match &r2 : Conjunction with | introduction e23 _ end.
-      leibniz &e23 in &l1.
-      disj &l1, _.
-    + match &r1 : Conjunction with | introduction e12 _ end.
-      leibniz (symm &e12) in &l2.
-      disj &l2, _.
-    + match &r1 : Conjunction with | introduction e12 s12 end.
-      match &r2 : Conjunction with | introduction e23 s23 end.
-      disj _, ((trans &e12, &e23) \conj (&IH &m' &n' &s12 &s23)).
+    match &m with | Nil | Cons b m' end.
+    + ex (order.strict.inversion &h1) quodlibet.
+    + match &n with | Nil | Cons c n' end.
+      * ex (order.strict.inversion &h2) quodlibet.
+      * match (order.strict.inversion &h1) : Disjunction with
+        | introduction_left l1 | introduction_right r1
+        end;
+          match (order.strict.inversion &h2) : Disjunction with
+          | introduction_left l2 | introduction_right r2
+          end.
+        -- ipso (Precedes.Head &a &l' &c &n' (Ordered.transitivity &a &b &c &l1 &l2)).
+        --
+          match &r2 : Conjunction with | introduction e23 _ end.
+          leibniz &e23 in &l1.
+          ipso (Precedes.Head &a &l' &c &n' &l1).
+        --
+          match &r1 : Conjunction with | introduction e12 _ end.
+          leibniz (symm &e12) in &l2.
+          ipso (Precedes.Head &a &l' &c &n' &l2).
+        --
+          match &r1 : Conjunction with | introduction e12 s12 end.
+          match &r2 : Conjunction with | introduction e23 s23 end.
+          leibniz (trans &e12, &e23) in |- *.
+          ipso (Precedes.Tail &c &l' &n' (&IH &m' &n' &s12 &s23)).
 Qed.
 
 (* List.Law.order.strict.trichotomy *)
@@ -9812,28 +9942,28 @@ Proof.
   - intro m.
     match &m with | Nil | Cons b m' end.
     + ipso (_ \disj ((refl (@List.Nil &A)) \disj _)).
-    + disj \verum, _.
+    + disj (Precedes.Empty &b &m'), _.
   - intro m.
     match &m with | Nil | Cons b m' end.
-    + ipso (_ \disj (_ \disj \verum)).
+    + ipso (_ \disj (_ \disj (Precedes.Empty &a &l'))).
     + match (Ordered.trichotomy &a &b) : Disjunction with
       | introduction_left l | introduction_right rest
       end.
-      * disj (&l \disj _), _.
+      * disj (Precedes.Head &a &l' &b &m' &l), _.
       * match &rest : Disjunction with | introduction_left e | introduction_right g end.
         --
           leibniz &e in |- *.
           match (&IH &m') : Disjunction with
           | introduction_left l | introduction_right rest'
           end.
-          ++ disj (_ \disj ((refl &b) \conj &l)), _.
+          ++ disj (Precedes.Tail &b &l' &m' &l), _.
           ++
             match &rest' : Disjunction with | introduction_left e' | introduction_right g' end.
             **
               leibniz &e' in |- *.
               ipso (_ \disj ((refl (&b :: &m')) \disj _)).
-            ** ipso (_ \disj (_ \disj (_ \disj ((refl &b) \conj &g')))).
-        -- ipso (_ \disj (_ \disj (&g \disj _))).
+            ** ipso (_ \disj (_ \disj (Precedes.Tail &b &m' &l' &g'))).
+        -- ipso (_ \disj (_ \disj (Precedes.Head &b &m' &a &l' &g))).
 Qed.
 
 End strict. (* List.Law.order.strict *)

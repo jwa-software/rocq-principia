@@ -296,37 +296,15 @@ Module layering. (* Graph.Directed.Search.Breadth.Law.layering *)
 
 Module bounding. (* Graph.Directed.Search.Breadth.Law.layering.bounding *)
 
-(* Graph.Directed.Search.Breadth.Law.layering.bounding.successor *)
-#[local]
-Lemma successor
-  : \forall {K : \Universe} (q : \List[K]) (y : K) (k : \Nat0),
-      List.Bounded k q -> List.Bounded (\increment k) (y :: q).
-Proof.
-  intros K q y k h.
-  match &k with | | p end.
-  - match &q with | | z q' end.
-    + ipso \verum.
-    + ex &h quodlibet.
-  - ipso &h.
-Qed.
-
-(* Graph.Directed.Search.Breadth.Law.layering.bounding.descent *)
-#[local]
-Lemma descent
-  : \forall {K : \Universe} (r : \List[K]) (v : K) (k : \Nat0),
-      List.Bounded (\increment k) (v :: r) -> List.Bounded k r.
-Proof.
-  intros K r v k h.
-  match &k with | | p end; ipso &h.
-Qed.
-
 (* Graph.Directed.Search.Breadth.Law.layering.bounding.empty *)
 #[local]
 Lemma empty
   : \forall {K : \Universe} (a : \List[K]) (y : K), List.Bounded Nat0.Zero a -> y \in a -> \Falsum.
 Proof.
   intros K a y b c.
-  match &a with | | x a' end; quod est absurdum.
+  match &a with | | x a' end.
+  - ex &c quodlibet.
+  - ex (List.Law.bounding.exclusion &x &a' &b) quodlibet.
 Qed.
 
 (* A list of [x] and what [q] holds fits each bound that [r] meets, where [r]
@@ -341,24 +319,20 @@ Proof.
   intros K r.
   match &r with | | y r' by IH end by List.induction.
   - intros n k q x b nb bq.
-    ex (&nb \verum) quodlibet.
+    ex (&nb (List.Bounded.Empty &k)) quodlibet.
   - intros n k q x b nb bq.
-    match &n with | | m end.
-    + ex &b quodlibet.
-    + match &q with | | z q' end.
-      * ipso \verum.
-      * match &k with | | j end.
-        -- ex &bq quodlibet.
-        --
-          match &m with | | m' end.
-          ++
-            match &j with | | j' end.
-            ** ipso (&IH Nat0.Zero Nat0.Zero &q' &z &b &nb &bq).
-            ** ipso (&IH Nat0.Zero (Nat0.Positive &j') &q' &z &b &nb &bq).
-          ++
-            match &j with | | j' end.
-            ** ipso (&IH (Nat0.Positive &m') Nat0.Zero &q' &z &b &nb &bq).
-            ** ipso (&IH (Nat0.Positive &m') (Nat0.Positive &j') &q' &z &b &nb &bq).
+    match (List.Law.bounding.inversion &b) with | m rest end.
+    match &rest with | nm br end.
+    leibniz &nm in |- *.
+    match &q with | | z q' end.
+    + ipso (List.Bounded.Step &m &x [] (List.Bounded.Empty &m)).
+    + match (List.Law.bounding.inversion &bq) with | j rest' end.
+      match &rest' with | kj bq' end.
+      leibniz &kj in &nb.
+      let proof nb'
+        : \neg List.Bounded &j &r'
+        := \fun (c : List.Bounded &j &r') . &nb (List.Bounded.Step &j &y &r' c).
+      ipso (List.Bounded.Step &m &x (&z :: &q') (&IH &m &j &q' &z &br &nb' &bq')).
 Qed.
 
 (* Graph.Directed.Search.Breadth.Law.layering.bounding.weakening *)
@@ -371,33 +345,24 @@ Proof.
   intros K q q' l.
   match &l with | | x l' by IH end by List.induction.
   - intros n s h.
-    ipso \verum.
+    ipso (List.Bounded.Empty &n).
   - intros n s h.
     leibniz (List.Law.filtering.case.recurrence &q &x &l') in &h.
     leibniz (List.Law.filtering.case.recurrence &q' &x &l') in |- *.
     match (Bool.Law.dichotomy (&q' &x)) with | t' | f' end.
     + leibniz &t' in |- *.
       leibniz (&s &x &t') in &h.
-      match &n with | | p end.
-      * ex &h quodlibet.
-      * match &p with | | p' end.
-        -- ipso (&IH Nat0.Zero &s &h).
-        -- ipso (&IH (Nat0.Positive &p') &s &h).
+      match (List.Law.bounding.inversion &h) with | m rest end.
+      match &rest with | nm b end.
+      leibniz &nm in |- *.
+      ipso (List.Bounded.Step &m &x (List.filter &q' &l') (&IH &m &s &b)).
     + leibniz &f' in |- *.
       match (Bool.Law.dichotomy (&q &x)) with | t | f end.
       * leibniz &t in &h.
-        match &n with | | p end.
-        -- ex &h quodlibet.
-        --
-          match &p with | | p' end.
-          ++
-            ipso
-            (&IH (Nat0.Positive Nat.One) &s
-              (List.Law.bounding.extension Nat0.Zero (List.filter &q &l') &h)).
-          ++
-            ipso
-            (&IH (Nat0.Positive (Nat.Successor &p')) &s
-              (List.Law.bounding.extension (Nat0.Positive &p') (List.filter &q &l') &h)).
+        match (List.Law.bounding.inversion &h) with | m rest end.
+        match &rest with | nm b end.
+        leibniz &nm in |- *.
+        ipso (List.Law.bounding.extension &m (List.filter &q' &l') (&IH &m &s &b)).
       * leibniz &f in &h.
         ipso (&IH &n &s &h).
 Qed.
@@ -428,21 +393,23 @@ Proof.
           ex &q'y quodlibet.
         - ipso &later.
       }
-      match &n with | | p end.
-      * lemma inside : &y \in List.filter &q &l'.
-        {
-          ipso (modus aequans (List.Law.filtering.specification &q &y &l'), (&later \conj &qy)).
-        }
-        ex (layering.bounding.empty (List.filter &q &l') &y &h &inside) quodlibet.
-      * match &p with | | p' end.
-        -- ipso (&IH Nat0.Zero &s &later &qy &q'y &h).
-        -- ipso (&IH (Nat0.Positive &p') &s &later &qy &q'y &h).
+      let proof b := List.Law.bounding.descent &h.
+      lemma inside : &y \in List.filter &q &l'.
+      {
+        ipso (modus aequans (List.Law.filtering.specification &q &y &l'), (&later \conj &qy)).
+      }
+      match (List.filter &q &l') with | | z k end |- e.
+      * ex &inside quodlibet.
+      * match (List.Law.bounding.inversion &b) with | m rest end.
+        match &rest with | nm _ end.
+        leibniz &nm in &b |- *.
+        ipso (List.Bounded.Step &m &x (List.filter &q' &l') (&IH &m &s &later &qy &q'y &b)).
     + leibniz &f' in |- *.
       match (Bool.Law.dichotomy (&q &x)) with | t | f end.
       * leibniz &t in &h.
         ipso
           (layering.bounding.weakening &q &q' &l' &n &s
-            (layering.bounding.descent (List.filter &q &l') &x &n &h)).
+            (List.Law.bounding.descent &h)).
       * leibniz &f in &h.
         lemma later : &y \in &l'.
         {
@@ -464,14 +431,13 @@ Proof.
   intros K a x.
   match &a with | | y a' by IH end by List.induction.
   - intros k h.
-    match &k with | | p end; ipso \verum.
+    ipso (List.Bounded.Step &k &x [] (List.Bounded.Empty &k)).
   - intros k h.
     leibniz (List.Law.concatenation.case.recurrence &y &a' (&x :: [])) in |- *.
-    match &k with | | j end.
-    + ex &h quodlibet.
-    + match &j with | | j' end.
-      * ipso (&IH Nat0.Zero &h).
-      * ipso (&IH (Nat0.Positive &j') &h).
+    match (List.Law.bounding.inversion &h) with | m rest end.
+    match &rest with | km b end.
+    leibniz &km in |- *.
+    ipso (List.Bounded.Step (\increment &m) &y (&a' ++ &x :: []) (&IH &m &b)).
 Qed.
 
 (* Graph.Directed.Search.Breadth.Law.layering.bounding.reversal *)
@@ -484,16 +450,13 @@ Proof.
   intros K l.
   match &l with | | x l' by IH end by List.induction.
   - intros n h.
-    ipso \verum.
+    ipso (List.Bounded.Empty &n).
   - intros n h.
     leibniz (List.Law.reversal.case.recurrence &x &l') in |- *.
-    match &n with | | m end.
-    + ex &h quodlibet.
-    + match &m with | | m' end.
-      * ipso (layering.bounding.appending (List.reverse &l') &x Nat0.Zero (&IH Nat0.Zero &h)).
-      * ipso
-          (layering.bounding.appending (List.reverse &l') &x (Nat0.Positive &m')
-            (&IH (Nat0.Positive &m') &h)).
+    match (List.Law.bounding.inversion &h) with | m rest end.
+    match &rest with | nm b end.
+    leibniz &nm in |- *.
+    ipso (layering.bounding.appending (List.reverse &l') &x &m (&IH &m &b)).
 Qed.
 
 End bounding. (* Graph.Directed.Search.Breadth.Law.layering.bounding *)
@@ -1089,7 +1052,8 @@ Proof.
         leibniz (symm &xx) in &exv.
         leibniz (List.Law.last.invariance &v &x0 &q') in |- *.
         ipso
-          ((Identity.reflexivity _) \conj ((&cv \conj (&exv \conj &bq)) \conj &botq)).
+          ((Identity.reflexivity _) \conj
+            ((Graph.Directed.Walk.Reverse.Step &v &x0 &q' &g &cv &exv &bq) \conj &botq)).
 Qed.
 
 (* Graph.Directed.Search.Breadth.Law.layering.growth.leastness *)
@@ -1156,7 +1120,7 @@ Proof.
       match &h2 with | qe _ end.
       match (&f &q0 &inq) with | _ bq end.
       leibniz &qe in |- *.
-      ipso (layering.bounding.successor &q0 &y (Nat0.Positive &j) &bq).
+      ipso (List.Bounded.Step (Nat0.Positive &j) &y &q0 &bq).
 Qed.
 
 (* Graph.Directed.Search.Breadth.Law.layering.growth.nearness *)
@@ -1180,13 +1144,16 @@ Proof.
     + let proof uv := Option.Law.some.injectivity &botr.
       lemma inside : Map.Avl.test.member &v &T = true.
       {
-        ipso (&near (&v :: []) &v &br (Identity.reflexivity _) &botr \verum).
+        ipso (&near (&v :: []) &v &br (Identity.reflexivity _) &botr
+                (List.Law.bounding.singleton &j &v)).
       }
       ipso (layering.admitting.keeping &g (candidates &g &F) [] &T &v &inside).
-    + match &br with | cv rest end.
+    + match (Graph.Directed.Law.walking.reverse.inversion &br) with | cv rest end.
       match &rest with | wv bw end.
       leibniz (List.Law.last.invariance &v &w &r'') in &botr.
-      let proof mw := &near (&w :: &r'') &w &bw (Identity.reflexivity _) &botr &bound.
+      let proof mw
+        := &near (&w :: &r'') &w &bw (Identity.reflexivity _) &botr
+            (List.Law.bounding.descent (n := Nat0.Positive &j) &bound).
       match (modus aequans (layering.membership &w &T), &mw) with | introduction p e end.
       match (&open &w &p &v &e &wv &cv) with | old | frontal end.
       * ipso (layering.admitting.keeping &g (candidates &g &F) [] &T &v &old).
@@ -1543,7 +1510,7 @@ Proof.
           -> &vu,
           -> &pu
           in |- *.
-        ipso ((refl _) \conj ((&m \conj (\verum \conj \verum)) \conj (refl _))).
+        ipso ((refl _) \conj ((Graph.Directed.Walk.Reverse.Singleton &u &g &m) \conj (refl _))).
       }
       lemma l0 : Least &u &g (Map.Avl.insert (&u \product (&u :: [])) \empty).
       {
@@ -1553,9 +1520,10 @@ Proof.
         leibniz &pu in |- *.
         match &r with | | x r' end.
         - ex &hr quodlibet.
-        - match &n with | | k end.
-          + ex &b quodlibet.
-          + ipso \verum.
+        - match (List.Law.bounding.inversion &b) with | k rest end.
+          match &rest with | nk _ end.
+          leibniz &nk in |- *.
+          ipso (List.Bounded.Step &k &u [] (List.Bounded.Empty &k)).
       }
       lemma f0
         : Front ((&u :: []) :: [])
@@ -1571,7 +1539,7 @@ Proof.
             ipso
               ((refl _) \conj
                 (Map.Avl.Law.insertion.retrieval &u (&u :: []) \empty)).
-          + ipso \verum.
+          + ipso (List.Law.bounding.singleton Nat.One &u).
         - ex &none quodlibet.
       }
       lemma n0
@@ -1591,7 +1559,10 @@ Proof.
               (modus aequans
                 (Map.Avl.Law.insertion.membership &u &u (&u :: []) \empty),
                 ((refl &u) \disj _)).
-          + ex &b quodlibet.
+          + ex
+              (List.Law.bounding.exclusion &w &r''
+                (List.Law.bounding.descent (n := Nat0.Zero) &b))
+              quodlibet.
       }
       lemma o0
         : Open &g ((&u :: []) :: [])
@@ -1687,7 +1658,7 @@ Proof.
   - intros v b hr br.
     let proof xv := Option.Law.some.injectivity &hr.
     leibniz (symm &xv) in |- *.
-    match &b with | cx rest end.
+    match (Graph.Directed.Law.walking.reverse.inversion &b) with | cx rest end.
     match &rest with | e b' end.
     match &r' with | | w r'' end.
     + let proof xu := Option.Law.some.injectivity &br.

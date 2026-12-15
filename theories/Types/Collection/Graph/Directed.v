@@ -291,46 +291,94 @@ Definition Acyclic
   \forall (v : K), \neg Closure.Transitive (\fun (x : K) (y : K) . Edge x y g) v v.
 
 (* Every vertex of [l] is a vertex of [g], with an edge to the next one. *)
-(* Graph.Directed.Walk *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> \List[K] -> Directed K -> \Prop]
- *)
-Fixpoint Walk {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-  (l : \List[K]) (g : Directed K)
-  : \Prop :=
-  match l with
-  | []      => \Verum
-  | x :: l' =>
-      Contains x g
-      \Conjunction (match l' with
-                    | []     => \Verum
-                    | y :: _ => Edge x y g
-                    end)
-      \Conjunction Walk l' g
-  end.
-
 Module Walk. (* Graph.Directed.Walk *)
 
+(* Graph.Directed.Walk.T *)
+Inductive T {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  : \List[K] -> Directed K -> \Prop :=
+  | Empty
+      : \forall (g : Directed K), T [] g
+  | Singleton
+      : \forall (x : K) (g : Directed K), Contains x g -> T (x :: []) g
+  | Step
+      : \forall (x : K) (y : K) (l : \List[K]) (g : Directed K),
+          Contains x g -> Edge x y g -> T (y :: l) g -> T (x :: y :: l) g.
+
+#[export]
+Abbreviation Walk := T.
+
+(* The eliminator that [match ... by] takes, written out. *)
+(* Graph.Directed.Walk.induction *)
+Definition induction
+  : \forall (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
+      (P : \List[K] -> Directed K -> \Prop),
+      (\forall (g : Directed K), P [] g) ->
+      (\forall (x : K) (g : Directed K), Contains x g -> P (x :: []) g) ->
+      (\forall (x : K) (y : K) (l : \List[K]) (g : Directed K),
+        Contains x g -> Edge x y g -> T (y :: l) g -> P (y :: l) g -> P (x :: y :: l) g) ->
+      \forall (l : \List[K]) (g : Directed K), T l g -> P l g
+  := \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
+      (P : \List[K] -> Directed K -> \Prop)
+      (at_empty : \forall (g : Directed K), P [] g)
+      (at_singleton : \forall (x : K) (g : Directed K), Contains x g -> P (x :: []) g)
+      (at_step : \forall (x : K) (y : K) (l : \List[K]) (g : Directed K),
+        Contains x g -> Edge x y g -> T (y :: l) g -> P (y :: l) g -> P (x :: y :: l) g) .
+      fix go (l : \List[K]) (g : Directed K) (h : T l g) {struct h} : P l g :=
+        match h in T l' g' return P l' g' with
+        | Empty g            => at_empty g
+        | Singleton x g c    => at_singleton x g c
+        | Step x y l g c e t => at_step x y l g c e t (go (y :: l) g t)
+        end.
+
 (* [r], read backward, is a walk of [g]. *)
-(* Graph.Directed.Walk.Reverse *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> \List[K] -> Directed K -> \Prop]
- *)
-Fixpoint Reverse {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-  (r : \List[K])
-  (g : Directed K) : \Prop :=
-  match r with
-  | []      => \Verum
-  | v :: r' =>
-      Contains v g
-      \Conjunction (match r' with
-                    | []     => \Verum
-                    | w :: _ => Edge w v g
-                    end)
-      \Conjunction Reverse r' g
-  end.
+Module Reverse. (* Graph.Directed.Walk.Reverse *)
+
+(* Graph.Directed.Walk.Reverse.T *)
+Inductive T {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  : \List[K] -> Directed K -> \Prop :=
+  | Empty
+      : \forall (g : Directed K), T [] g
+  | Singleton
+      : \forall (v : K) (g : Directed K), Contains v g -> T (v :: []) g
+  | Step
+      : \forall (v : K) (w : K) (l : \List[K]) (g : Directed K),
+          Contains v g -> Edge w v g -> T (w :: l) g -> T (v :: w :: l) g.
+
+#[export]
+Abbreviation Reverse := T.
+
+(* The eliminator that [match ... by] takes, written out. *)
+(* Graph.Directed.Walk.Reverse.induction *)
+Definition induction
+  : \forall (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
+      (P : \List[K] -> Directed K -> \Prop),
+      (\forall (g : Directed K), P [] g) ->
+      (\forall (v : K) (g : Directed K), Contains v g -> P (v :: []) g) ->
+      (\forall (v : K) (w : K) (l : \List[K]) (g : Directed K),
+        Contains v g -> Edge w v g -> T (w :: l) g -> P (w :: l) g -> P (v :: w :: l) g) ->
+      \forall (l : \List[K]) (g : Directed K), T l g -> P l g
+  := \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
+      (P : \List[K] -> Directed K -> \Prop)
+      (at_empty : \forall (g : Directed K), P [] g)
+      (at_singleton : \forall (v : K) (g : Directed K), Contains v g -> P (v :: []) g)
+      (at_step : \forall (v : K) (w : K) (l : \List[K]) (g : Directed K),
+        Contains v g -> Edge w v g -> T (w :: l) g -> P (w :: l) g -> P (v :: w :: l) g) .
+      fix go (l : \List[K]) (g : Directed K) (h : T l g) {struct h} : P l g :=
+        match h in T l' g' return P l' g' with
+        | Empty g            => at_empty g
+        | Singleton v g c    => at_singleton v g c
+        | Step v w l g c e t => at_step v w l g c e t (go (w :: l) g t)
+        end.
+
+End Reverse. (* Graph.Directed.Walk.Reverse *)
+
+#[export]
+Abbreviation Reverse := Reverse.T.
 
 End Walk. (* Graph.Directed.Walk *)
+
+#[export]
+Abbreviation Walk := Walk.T.
 
 (* Every successor is a vertex: the operations keep it, but a map written by
  * hand need not have it.
@@ -1244,6 +1292,60 @@ Proof.
   quod idem est.
 Qed.
 
+(* What a walk is made of: its first vertex, the edge to the next one, and the walk after it. *)
+(* Graph.Directed.Law.walking.inversion *)
+Theorem inversion
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {l : \List[K]} {g : Directed K},
+      Walk l g
+      -> match l with
+         | []      => \Verum
+         | x :: l' =>
+             Contains x g
+             \Conjunction (match l' with
+                           | []     => \Verum
+                           | y :: _ => Edge x y g
+                           end)
+             \Conjunction Walk l' g
+         end.
+Proof.
+  intros K E R O l g h.
+  match &h with | Empty g | Singleton x g v | Step x y l' g v e w end.
+  - ipso \verum.
+  - ipso (&v \conj (\verum \conj (Walk.Empty &g))).
+  - ipso (&v \conj (&e \conj &w)).
+Qed.
+
+Module reverse. (* Graph.Directed.Law.walking.reverse *)
+
+(* What a walk read backward is made of: its first vertex, the edge from the next one, and the walk
+ * after it.
+ *)
+(* Graph.Directed.Law.walking.reverse.inversion *)
+Theorem inversion
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {r : \List[K]} {g : Directed K},
+      Walk.Reverse r g
+      -> match r with
+         | []      => \Verum
+         | v :: r' =>
+             Contains v g
+             \Conjunction (match r' with
+                           | []     => \Verum
+                           | w :: _ => Edge w v g
+                           end)
+             \Conjunction Walk.Reverse r' g
+         end.
+Proof.
+  intros K E R O r g h.
+  match &h with | Empty g | Singleton v g c | Step v w r' g c e b end.
+  - ipso \verum.
+  - ipso (&c \conj (\verum \conj (Walk.Reverse.Empty &g))).
+  - ipso (&c \conj (&e \conj &b)).
+Qed.
+
+End reverse. (* Graph.Directed.Law.walking.reverse *)
+
 (* Graph.Directed.Law.walking.extension *)
 #[local]
 Lemma extension
@@ -1261,24 +1363,24 @@ Proof.
   match &r with | | v r' by IH end by List.induction.
   - divide et impera.
     + intro h.
-      match &h with | cx _ end.
-      ipso (\verum \conj (&cx \conj \verum)).
+      match (walking.reverse.inversion &h) with | cx _ end.
+      ipso ((Walk.Reverse.Empty &g) \conj (&cx \conj \verum)).
     + intro h.
       match &h with | _ rest end.
       match &rest with | cx _ end.
-      ipso (&cx \conj (\verum \conj \verum)).
+      ipso (Walk.Reverse.Singleton &x &g &cx).
   - match &r' with | | w r'' end.
     + divide et impera.
       * intro h.
-        match &h with | cv rest end.
+        match (walking.reverse.inversion &h) with | cv rest end.
         match &rest with | e bx end.
-        match &bx with | cx _ end.
-        ipso ((&cv \conj (\verum \conj \verum)) \conj (&cx \conj &e)).
+        match (walking.reverse.inversion &bx) with | cx _ end.
+        ipso ((Walk.Reverse.Singleton &v &g &cv) \conj (&cx \conj &e)).
       * intro h.
         match &h with | bv rest end.
-        match &bv with | cv _ end.
+        match (walking.reverse.inversion &bv) with | cv _ end.
         match &rest with | cx e end.
-        ipso (&cv \conj (&e \conj (&cx \conj (\verum \conj \verum)))).
+        ipso (Walk.Reverse.Step &v &x [] &g &cv &e (Walk.Reverse.Singleton &x &g &cx)).
     + leibniz
         -> (List.Law.last.invariance &v &w &r''),
         -> (List.Law.concatenation.case.recurrence &v (&w :: &r'') (&x :: [])),
@@ -1287,17 +1389,19 @@ Proof.
       leibniz (List.Law.concatenation.case.recurrence &w &r'' (&x :: [])) in &IH.
       divide et impera.
       * intro h.
-        match &h with | cv rest end.
+        match (walking.reverse.inversion &h) with | cv rest end.
         match &rest with | e b end.
         match (modus aequans &IH, &b) with | bw rest' end.
         match &rest' with | cx f end.
-        ipso ((&cv \conj (&e \conj &bw)) \conj (&cx \conj &f)).
+        ipso ((Walk.Reverse.Step &v &w &r'' &g &cv &e &bw) \conj (&cx \conj &f)).
       * intro h.
         match &h with | bv rest end.
-        match &bv with | cv rest' end.
+        match (walking.reverse.inversion &bv) with | cv rest' end.
         match &rest' with | e bw end.
         match &rest with | cx f end.
-        ipso (&cv \conj (&e \conj (modus aequans &IH, (&bw \conj (&cx \conj &f))))).
+        ipso
+          (Walk.Reverse.Step &v &w (&r'' ++ &x :: []) &g &cv &e
+            (modus aequans &IH, (&bw \conj (&cx \conj &f)))).
 Qed.
 
 (* Graph.Directed.Law.walking.reversal *)
@@ -1311,30 +1415,30 @@ Proof.
   match &l with | | x l' by IH end by List.induction.
   - divide et impera.
     + intro h.
-      ipso \verum.
+      ipso (Walk.Reverse.Empty &g).
     + intro h.
-      ipso \verum.
+      ipso (Walk.Empty &g).
   - leibniz (List.Law.reversal.case.recurrence &x &l') in |- *.
     let proof b := walking.extension &g (List.reverse &l') &x.
     leibniz (walking.head &l') in &b.
     match &l' with | | y l'' end.
     + divide et impera.
       * intro h.
-        match &h with | cx _ end.
-        ipso (modus aequans &b, (\verum \conj (&cx \conj \verum))).
+        match (walking.inversion &h) with | cx _ end.
+        ipso (modus aequans &b, ((Walk.Reverse.Empty &g) \conj (&cx \conj \verum))).
       * intro h.
         match (modus aequans &b, &h) with | _ rest end.
         match &rest with | cx _ end.
-        ipso (&cx \conj (\verum \conj \verum)).
+        ipso (Walk.Singleton &x &g &cx).
     + divide et impera.
       * intro h.
-        match &h with | cx rest end.
+        match (walking.inversion &h) with | cx rest end.
         match &rest with | f w end.
         ipso (modus aequans &b, ((modus aequans &IH, &w) \conj (&cx \conj &f))).
       * intro h.
         match (modus aequans &b, &h) with | br rest end.
         match &rest with | cx f end.
-        ipso (&cx \conj (&f \conj (modus aequans &IH, &br))).
+        ipso (Walk.Step &x &y &l'' &g &cx &f (modus aequans &IH, &br)).
 Qed.
 
 (* A walk read backward, turned around, is a walk from its last vertex to its first. *)
