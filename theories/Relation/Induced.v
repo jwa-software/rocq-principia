@@ -10,11 +10,24 @@ From Principia Require Import Relation.Transitive.
 
 Module Induced. (* Induced *)
 
-(* [y] is below [x] under [Induced R f] exactly when [f y] is below [f x]
- * under [R].
+(* Let [A] and [B] be types, [R : B -> B -> \Prop] a binary relation
+ * on [B], and [f : A -> B] a function from [A] to [B].
+ * The application [Induced R f] returns the binary relation on [A]
+ * induced by [R] along [f].
+ * For any [y : A] and [x : A], [Induced R f y x] holds if and only if
+ * [R (f y) (f x)] holds.
  *)
 (* Induced.T *)
-(* [\forall {A : \Universe} {B : \Universe}, (B -> B -> \Prop) -> (A -> B) -> A -> A -> \Prop] *)
+(* Type:
+ *   [\forall {A : \Universe} {B : \Universe},
+ *      (B -> B -> \Prop) -> (A -> B) -> A -> A -> \Prop]
+ *
+ * Schematic representation:
+ *   [\forall {A : \Universe@{i}} {B : \Universe@{j}},
+ *      (B -> B -> \Prop) ->
+ *      (A -> B) ->
+ *      (A -> A -> \Prop)]
+ *)
 Definition T :=
   \fun {A : \Universe} {B : \Universe}
     (R : B -> B -> \Prop) (f : A -> B) (y : A) (x : A) .
@@ -25,49 +38,57 @@ Abbreviation Induced := T.
 
 Module Law. (* Induced.Law *)
 
+(* To prove [Induced R f y x], it suffices to show that [R (f y) (f x)] holds. *)
 (* Induced.Law.introduction *)
 Theorem introduction
-  : \forall {A : \Universe} {B : \Universe} {R : B -> B -> \Prop} {f : A -> B} {y : A} {x : A},
+  : \forall {A : \Universe} {B : \Universe}
+      {R : B -> B -> \Prop} {f : A -> B} {y : A} {x : A},
       R (f y) (f x) -> Induced R f y x.
 Proof.
   ut supra.
 Qed.
 
+(* Given a proof of [Induced R f y x], we can conclude that [R (f y) (f x)] holds. *)
 (* Induced.Law.elimination *)
 Theorem elimination
-  : \forall {A : \Universe} {B : \Universe} {R : B -> B -> \Prop} {f : A -> B} {y : A} {x : A},
+  : \forall {A : \Universe} {B : \Universe}
+      {R : B -> B -> \Prop} {f : A -> B} {y : A} {x : A},
       Induced R f y x -> R (f y) (f x).
 Proof.
   ut supra.
 Qed.
 
-(* Each property below passes from [R] to [Induced R f], since a law of
- * [Induced R f] at [x] and [y] is the law of [R] at [f x] and [f y].
- * Antisymmetry does not pass unless [f] is injective. They are theorems
- * rather than instances, as [WF.induced.preservation] is.
- *)
-
+(* If [R] is reflexive, then [Induced R f x x] holds for every [x : A]. *)
 (* Induced.Law.reflexivity *)
 Theorem reflexivity
-  : \forall {A : \Universe} {B : \Universe} (R : B -> B -> \Prop) (f : A -> B),
+  : \forall {A : \Universe} {B : \Universe}
+      (R : B -> B -> \Prop) (f : A -> B),
       Reflexive R -> Reflexive (Induced R f).
 Proof.
   intros A B R f P.
-  ipso {| Reflexive.reflexivity := \fun (x : A) . Reflexive.reflexivity (f x) |}.
+  ipso {| Reflexive.reflexivity :=
+          \fun (x : A) . Reflexive.reflexivity (f x) |}.
 Qed.
 
+(* If [R] is irreflexive, then [Induced R f x x] does not hold for any [x : A]. *)
 (* Induced.Law.irreflexivity *)
 Theorem irreflexivity
-  : \forall {A : \Universe} {B : \Universe} (R : B -> B -> \Prop) (f : A -> B),
+  : \forall {A : \Universe} {B : \Universe}
+      (R : B -> B -> \Prop) (f : A -> B),
       Irreflexive R -> Irreflexive (Induced R f).
 Proof.
   intros A B R f P.
-  ipso {| Irreflexive.irreflexivity := \fun (x : A) . Irreflexive.irreflexivity (f x) |}.
+  ipso {| Irreflexive.irreflexivity :=
+            \fun (x : A) . Irreflexive.irreflexivity (f x) |}.
 Qed.
 
+(* If [R] is symmetric, then for any [x : A] and [y : A],
+ * [Induced R f y x] holds whenever [Induced R f x y] holds.
+ *)
 (* Induced.Law.symmetry *)
 Theorem symmetry
-  : \forall {A : \Universe} {B : \Universe} (R : B -> B -> \Prop) (f : A -> B),
+  : \forall {A : \Universe} {B : \Universe}
+      (R : B -> B -> \Prop) (f : A -> B),
       Symmetric R -> Symmetric (Induced R f).
 Proof.
   intros A B R f P.
@@ -76,9 +97,13 @@ Proof.
               Symmetric.symmetry (f x) (f y) (elimination h) |}.
 Qed.
 
+(* If [R] is transitive, then for any [x : A], [y : A], and [z : A],
+ * [Induced R f x z] holds whenever both [Induced R f x y] and [Induced R f y z] hold.
+ *)
 (* Induced.Law.transitivity *)
 Theorem transitivity
-  : \forall {A : \Universe} {B : \Universe} (R : B -> B -> \Prop) (f : A -> B),
+  : \forall {A : \Universe} {B : \Universe}
+      (R : B -> B -> \Prop) (f : A -> B),
       Transitive R -> Transitive (Induced R f).
 Proof.
   intros A B R f P.
