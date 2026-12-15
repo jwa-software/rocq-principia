@@ -161,6 +161,7 @@ Each word stands for a name or a symbol that Rocq prints, and an editor that con
 | `f \compose g` | `Combinator.compose f g`, the function `\fun x . f (g x)`; the combinator B | ∘ | U+2218 |
 | `\swap f` | `Combinator.swap f`, the function `\fun y x . f x y`; the combinator C | ⤨ | U+2928 |
 | `f \compose.strong g` | `Combinator.compose.strong f g`, the function `\fun x . f x (g x)`; the combinator S | ∘꟱ | U+2218, U+A7F1 |
+| `\tau_{1, 4} f` | `Transposition.transpose f`, the function `f` with its first and fourth argument exchanged, `\fun x4 x2 x3 x1 . f x1 x2 x3 x4`; any two places, counted from one | τ₁,₄ | U+03C4, U+2081, U+2084 |
 
 ### Projections
 

@@ -63,6 +63,7 @@ From Principia Require Export Types.Typeclass.Pow.
 From Principia Require Export Types.Typeclass.Setoid.
 From Principia Require Export Types.Typeclass.Sized.
 From Principia Require Export Types.Typeclass.Sub.
+From Principia Require Export Types.Typeclass.Transposition.
 From Principia Require Export Types.Typeclass.Xnor.
 From Principia Require Export Types.Typeclass.Xor.
 

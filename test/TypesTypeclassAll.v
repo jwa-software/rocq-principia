@@ -419,3 +419,84 @@ Qed.
 
 Fail Definition types_typeclass_all_refuses_into_without_instance
   := fun (x : Nat0) . x \into Bool.
+
+Example types_typeclass_all_computes_transposition
+  : forall (A : Type) (B : Type) (C : Type) (D : Type) (R : Type) (f : A -> B -> C -> D -> R)
+      (a : A) (b : B) (c : C) (d : D),
+      \tau_{1, 4} f d b c a = f a b c d
+      /\ \tau_{4, 1} f d b c a = f a b c d
+      /\ \tau_{2, 3} f a c b d = f a b c d
+  := fun (A : Type) (B : Type) (C : Type) (D : Type) (R : Type) (f : A -> B -> C -> D -> R)
+      (a : A) (b : B) (c : C) (d : D) .
+    Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _.
+
+Example types_typeclass_all_delivers_transposition_type
+  : forall (A : Type) (B : Type) (C : Type) (D : Type) (R : Type),
+      (A -> B -> C -> D -> R) -> D -> B -> C -> A -> R
+  := fun (A : Type) (B : Type) (C : Type) (D : Type) (R : Type) . \tau_{1, 4}.
+
+Example types_typeclass_all_computes_transposition_twice
+  : forall (A : Type) (B : Type) (C : Type) (D : Type) (f : A -> B -> C -> D),
+      \tau_{1, 3} (\tau_{1, 3} f) = f
+  := fun (A : Type) (B : Type) (C : Type) (D : Type) (f : A -> B -> C -> D) .
+    Identity.reflexivity _.
+
+Example types_typeclass_all_delivers_transposition_specification
+  : forall (A : Type) (B : Type) (C : Type) (f : A -> B -> C), \tau_{1, 2} f = \swap f
+  := fun (A : Type) (B : Type) (C : Type) . Transposition.Law.specification.
+
+Fail Definition types_typeclass_all_refuses_transposition_past_the_arguments
+  := fun (A : Type) (B : Type) (C : Type) (f : A -> B -> C) . \tau_{1, 3} f.
+
+Example types_typeclass_all_delivers_transposition_identity
+  : forall (A : Type) (B : Type) (C : Type) (f : A -> B -> C),
+      \tau_{1, 1} f = f /\ \tau_{2, 2} f = f
+  := fun (A : Type) (B : Type) (C : Type) (f : A -> B -> C) .
+    Transposition.Law.identity.one f \conj Transposition.Law.identity.successor f.
+
+Fail Definition types_typeclass_all_refuses_transposition_of_an_argument_not_there
+  := fun (A : Type) (B : Type) (C : Type) (f : A -> B -> C) . \tau_{3, 3} f.
+
+Fail Definition types_typeclass_all_refuses_transposition_from_zero
+  := fun (A : Type) (B : Type) (C : Type) (f : A -> B -> C) . \tau_{0, 2} f.
+
+Example types_typeclass_all_computes_transposition_of_subtraction
+  : Nat0.sub.saturating 10%n0 3%n0 = 7%n0
+    /\ \tau_{1, 2} Nat0.sub.saturating 3%n0 10%n0 = 7%n0
+  := Identity.reflexivity _ \conj Identity.reflexivity _.
+
+Example types_typeclass_all_computes_transposition_after_the_first_argument
+  : forall (A : Type) (B : Type) (C : Type) (D : Type) (f : A -> B -> C -> D),
+      \tau_{2, 3} f = \tau_{1, 2} \compose f
+      /\ \tau_{3, 2} f = \tau_{2, 3} f
+  := fun (A : Type) (B : Type) (C : Type) (D : Type) (f : A -> B -> C -> D) .
+    Identity.reflexivity _ \conj Identity.reflexivity _.
+
+Example types_typeclass_all_computes_transposition_of_twelve_arguments
+  : forall (A : Type) (R : Type)
+      (f : A -> A -> A -> A -> A -> A -> A -> A -> A -> A -> A -> A -> R)
+      (a1 : A) (a2 : A) (a3 : A) (a4 : A) (a5 : A) (a6 : A)
+      (a7 : A) (a8 : A) (a9 : A) (a10 : A) (a11 : A) (a12 : A),
+      \tau_{3, 12} f a1 a2 a12 a4 a5 a6 a7 a8 a9 a10 a11 a3
+      = f a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12
+  := fun (A : Type) (R : Type)
+      (f : A -> A -> A -> A -> A -> A -> A -> A -> A -> A -> A -> A -> R)
+      (a1 : A) (a2 : A) (a3 : A) (a4 : A) (a5 : A) (a6 : A)
+      (a7 : A) (a8 : A) (a9 : A) (a10 : A) (a11 : A) (a12 : A) .
+    Identity.reflexivity _.
+
+Example types_typeclass_all_computes_transposition_three_times
+  : forall (A : Type) (B : Type) (C : Type) (D : Type) (f : A -> B -> C -> D),
+      \tau_{1, 2} (\tau_{2, 3} (\tau_{1, 2} f)) = \tau_{1, 3} f
+  := fun (A : Type) (B : Type) (C : Type) (D : Type) (f : A -> B -> C -> D) .
+    Identity.reflexivity _.
+
+Example types_typeclass_all_delivers_transposition_symmetry
+  : forall (A : Type) (B : Type) (C : Type) (D : Type) (f : A -> B -> C -> D),
+      \tau_{1, 3} f = \tau_{3, 1} f
+  := fun (A : Type) (B : Type) (C : Type) (D : Type) . Transposition.Law.symmetry.
+
+Example types_typeclass_all_delivers_transposition_recurrence
+  : forall (A : Type) (B : Type) (C : Type) (D : Type) (f : A -> B -> C -> D),
+      \tau_{2, 3} f = \tau_{1, 2} \compose f
+  := fun (A : Type) (B : Type) (C : Type) (D : Type) . Transposition.Law.recurrence.
