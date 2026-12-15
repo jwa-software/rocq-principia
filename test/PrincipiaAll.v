@@ -10,6 +10,6 @@ Example principia_all_delivers_language
 
 Example principia_all_delivers
   : forall (A : Prop) (T : Type) (o : Option T),
-      A /\ ~ A -> Option.map (fun (t : T) . t) o = o -> Verum
+      A /\ ~ A -> Option.map (\identity) o = o -> Verum
   := fun (A : Prop) (T : Type) (o : Option T)
-      (_ : A /\ ~ A) (_ : Option.map (fun (t : T) . t) o = o) . \verum.
+      (_ : A /\ ~ A) (_ : Option.map (\identity) o = o) . \verum.
