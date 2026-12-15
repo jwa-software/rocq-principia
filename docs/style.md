@@ -9,7 +9,7 @@ Why the code of the library writes `\Conjunction`, `\forall` and `\Universe` whe
 
 - **The problem.** Logic is written with symbols: ⋀, ∀, Σ. A Rocq file is plain text, and its own spellings of them, `/\`, `forall`, `~`, are short ASCII marks that are hard to tell apart at a glance. A source written in Unicode is hard to type and to search.
 - **What the library does.** Its code writes a backslash word for each of them: `\Conjunction`, `\forall`, `\Sigma`, etc. A word is plain ASCII, so it is typed and searched like any other name, and an editor that conceals words draws it as its symbol.
-- **What stays.** Every symbol keeps working: `/\`, `forall` and `Type` are still notations of the library, and a project that uses it may write either form. Rocq prints the symbols in goals and messages, and `\Sigma` as itself. The documents write the words in their code, as the library does, and the symbols where they show what Rocq prints; the tests write the symbols.
+- **What stays.** Every symbol keeps working: `/\`, `forall` and `Type` are still notations of the library, and a project that uses it may write either form. Rocq prints the symbols in goals and messages, and a word that has no symbol of its own in Rocq, such as `\Sigma`, `\into` or `\compose`, as itself. The documents write the words in their code, as the library does, and the symbols where they show what Rocq prints; the tests write the symbols.
 
 ```
 From Principia Require Import All.
@@ -153,6 +153,15 @@ Each word stands for a name or a symbol that Rocq prints, and an editor that con
 | `m \bind f` | `Monad.bind m f` | ⊚ | U+229A |
 | `\pure a` | `Applicative.pure a` | η | U+03B7 |
 
+### Combinators
+
+| Word | Stands for | Drawn as | Code point |
+|:---|:---|:---|:---|
+| `\identity x` | `Combinator.identity x`, which is `x`; the combinator I | | |
+| `f \compose g` | `Combinator.compose f g`, the function `\fun x . f (g x)`; the combinator B | ∘ | U+2218 |
+| `\swap f` | `Combinator.swap f`, the function `\fun y x . f x y`; the combinator C | ⤨ | U+2928 |
+| `f \compose.strong g` | `Combinator.compose.strong f g`, the function `\fun x . f x (g x)`; the combinator S | ∘꟱ | U+2218, U+A7F1 |
+
 ### Projections
 
 | Word | Stands for | Drawn as | Code point |
@@ -195,4 +204,4 @@ Each word stands for a name or a symbol that Rocq prints, and an editor that con
 
 ---
 
-*Last revision: 2026-12-14*
+*Last revision: 2026-12-15*
