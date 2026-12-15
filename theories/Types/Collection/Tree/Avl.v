@@ -5721,22 +5721,23 @@ Theorem splitting
       {O : Ordered.Ordered R} (key : B -> K) (f : A -> B) (k : K) (t : Avl A),
       split key k (map f t)
       = Product.map (map f) (Product.map ((\map) f) (map f))
-          (split (\fun (a : A) . key (f a)) k t).
+          (split (key \compose f) k t).
 Proof.
   intros A B K E R O key f k t.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) h end by Tree.Avl.induction;
     try? [quod idem est].
   simpl.
+  unfold (_ \compose _) at 1 in |- *.
   match (&k <=> (&key (&f &x))) with | Less | Equal | Greater end.
   - leibniz &IHl in |- *.
-    match (split (\fun (a : &A) . &key (&f a)) &k &l) with | introduction s1 rest end.
+    match (split (&key \compose &f) &k &l) with | introduction s1 rest end.
     match &rest with | introduction mid s2 end.
     simpl.
     leibniz (mapping.commutation.linking &f &s2 &x &r) in |- *.
     quod idem est.
   - quod idem est.
   - leibniz &IHr in |- *.
-    match (split (\fun (a : &A) . &key (&f a)) &k &r) with | introduction s1 rest end.
+    match (split (&key \compose &f) &k &r) with | introduction s1 rest end.
     match &rest with | introduction mid s2 end.
     simpl.
     leibniz (mapping.commutation.linking &f &l &x &s1) in |- *.
@@ -5849,7 +5850,7 @@ End preservation. (* Tree.Avl.Law.mapping.preservation *)
 
 (* Tree.Avl.Law.mapping.identity *)
 Theorem identity
-  : \forall {A : \Universe} (t : Avl A), map (\fun (a : A) . a) t = t.
+  : \forall {A : \Universe} (t : Avl A), map (\identity) t = t.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction;
@@ -5865,7 +5866,7 @@ Qed.
 (* Tree.Avl.Law.mapping.composition *)
 Theorem composition
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B) (g : B -> C) (t : Avl A),
-      map g (map f t) = map (\fun (a : A) . g (f a)) t.
+      map g (map f t) = map (g \compose f) t.
 Proof.
   intros A B C f g t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction;

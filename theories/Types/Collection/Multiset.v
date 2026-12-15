@@ -325,7 +325,7 @@ Instance List_into_multiset
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Into.into :=
         \fun (l : \List[A]) .
-          List.fold.left (\fun (x : T A) (a : A) . insert a x) \empty l |}).
+          List.fold.left (\swap insert) \empty l |}).
 
 (* The multiset of the elements written, each as often as it is written: [{ 1, 1, 2 }] holds
  * [1] twice.
@@ -399,9 +399,9 @@ Proof.
   match &l with | | q l' by IH end by List.induction.
   - match (&k == &u) with | | end; quod idem est.
   - leibniz
-      (List.Law.filtering.case.recurrence (\fun (x : &A \Product Multiplicity) . &k =/= (\pi_1 x)) &q &l')
+      (List.Law.filtering.case.recurrence ((=/=) &k \compose \pi_1) &q &l')
       in |- *.
-    apply \beta-reduction to |- *.
+    unfold (_ \compose _) at 1 in |- *.
     lemma n : (&k =/= (\pi_1 &q)) = \not (&k == (\pi_1 &q)).
     {
       quod idem est.
@@ -428,7 +428,7 @@ Proof.
       leibniz
         -> (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero
               (\fun (p : &A \Product Multiplicity) . Support.iverson Nat0.Fast.Zero ((\pi_2 p) \into \Nat0.Fast) ((\pi_1 p) == &u))
-              &q (List.filter (\fun (x : &A \Product Multiplicity) . &k =/= (\pi_1 x)) &l')),
+              &q (List.filter ((=/=) &k \compose \pi_1) &l')),
         -> (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero
               (\fun (p : &A \Product Multiplicity) . Support.iverson Nat0.Fast.Zero ((\pi_2 p) \into \Nat0.Fast) ((\pi_1 p) == &u))
               &q &l')
@@ -1419,9 +1419,9 @@ Proof.
   match &l with | | q l' by IH end by List.induction.
   - quod idem est.
   - leibniz
-      (List.Law.filtering.case.recurrence (\fun (x : &A \Product Multiplicity) . &k =/= (\pi_1 x)) &q &l')
+      (List.Law.filtering.case.recurrence ((=/=) &k \compose \pi_1) &q &l')
       in |- *.
-    apply \beta-reduction to |- *.
+    unfold (_ \compose _) at 1 in |- *.
     leibniz
       -> (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (p : &A \Product Multiplicity) . Support.iverson Nat0.Fast.Zero ((\pi_2 p) \into \Nat0.Fast) ((\pi_1 p) == &k)) &q &l'),
       -> (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (p : &A \Product Multiplicity) . ((\pi_2 p) \into \Nat0.Fast)) &q &l')
@@ -1445,7 +1445,7 @@ Proof.
       simpl.
       leibniz
         (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (p : &A \Product Multiplicity) . ((\pi_2 p) \into \Nat0.Fast)) &q
-          (List.filter (\fun (x : &A \Product Multiplicity) . &k =/= (\pi_1 x)) &l'))
+          (List.filter ((=/=) &k \compose \pi_1) &l'))
         in |- *.
       apply \beta-reduction to |- *.
       leibniz (symm &IH) in |- *.
@@ -1539,12 +1539,12 @@ Proof.
     let proof d' := modus aequans (Assert.Law.specification _), &b'.
     modus aequans (Bool.Law.not.truth.specification _), &n |- f.
     let proof f'
-      : List.test.any (\fun (p : &A \Product Multiplicity) . (\pi_1 &q) == (\pi_1 p)) &l' = false
+      : List.test.any ((==) (\pi_1 &q) \compose \pi_1) &l' = false
       := &f.
     lemma flip
       : \forall (m : \List[&A \Product Multiplicity]),
           List.test.any (\fun (p : &A \Product Multiplicity) . (\pi_1 p) == (\pi_1 &q)) m
-          = List.test.any (\fun (p : &A \Product Multiplicity) . (\pi_1 &q) == (\pi_1 p)) m.
+          = List.test.any ((==) (\pi_1 &q) \compose \pi_1) m.
     {
       intro m.
       match &m with | | r m' by IHm end by List.induction.
@@ -1729,7 +1729,7 @@ Module accumulator. (* Multiset.Law.conversion.from.accumulator *)
 Lemma generality
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (u : A)
       (l : \List[A]) (x : T A),
-      count u (List.fold.left (\fun (y : T A) (a : A) . insert a y) x l)
+      count u (List.fold.left (\swap insert) x l)
       = count u x \add List.count (\fun (b : A) . (b == u)) l.
 Proof.
   intros A R D u l.
@@ -1740,8 +1740,8 @@ Proof.
     ipso &r.
   - intro x.
     let proof f
-      : List.fold.left (\fun (y : T &A) (b : &A) . insert b y) &x (&a :: &l')
-        = List.fold.left (\fun (y : T &A) (b : &A) . insert b y) (insert &a &x) &l'
+      : List.fold.left (\swap insert) &x (&a :: &l')
+        = List.fold.left (\swap insert) (insert &a &x) &l'
       := Identity.reflexivity _.
     let proof e
       : List.count (\fun (b : &A) . (b == &u)) (&a :: &l')
@@ -1776,9 +1776,9 @@ Proof.
   intros A R D l u.
   let proof s
     : count &u (&l \into T &A)
-      = count &u (List.fold.left (\fun (y : T &A) (a : &A) . insert a y) \empty &l)
+      = count &u (List.fold.left (\swap insert) \empty &l)
     := euclid count &u (&l \into T &A)
-        = count &u (List.fold.left (\fun (y : T &A) (a : &A) . insert a y) \empty &l)
+        = count &u (List.fold.left (\swap insert) \empty &l)
           per definitionem.
   leibniz
     -> &s,

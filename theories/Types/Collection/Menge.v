@@ -134,7 +134,7 @@ Instance List_into_menge
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Into.into :=
         \fun (l : \List[A]) .
-          List.fold.left (\fun (s : T A) (a : A) . insert a s) \empty l |}).
+          List.fold.left (\swap insert) \empty l |}).
 
 (* The set of the one value of [Unit] for [true], the empty set for [false]. *)
 #[export]
@@ -212,7 +212,7 @@ Definition Contains
  *)
 Definition union
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A) .
-  fold (\fun (u : T A) (a : A) . insert a u) s t.
+  fold (\swap insert) s t.
 
 #[global]
 Notation "s ++ t" := (Menge.union s t)
@@ -373,12 +373,12 @@ Module iteration. (* Menge.Law.insertion.iteration *)
 Theorem membership
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (s0 : T A)
       (k : \List[A]),
-      test.member a (List.fold.left (\fun (u : T A) (b : A) . insert b u) s0 k) = true
+      test.member a (List.fold.left (\swap insert) s0 k) = true
       \Biconditional test.member a s0 = true
         \Disjunction List.test.any (\fun (x : A) . a == x) k = true.
 Proof.
   intros A R D a s0 k.
-  let ins := \fun (u : T &A) (b : &A) . insert b u.
+  let ins : T &A -> &A -> T &A := (\swap insert).
   let &ins in |- *.
   extro &s0.
   match &k with

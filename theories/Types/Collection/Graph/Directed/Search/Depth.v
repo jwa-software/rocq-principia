@@ -1094,9 +1094,7 @@ Proof.
           (\fun (a : &K) (b : &K) .
             Menge.Ordered.test.member a (reachable.vertices &u &g) = true ->
             Menge.Ordered.test.member b (reachable.vertices &u &g) = true)
-          (\fun (a : &K) (b : &K) (f : Graph.Directed.Edge a b &g)
-              (z : Menge.Ordered.test.member a (reachable.vertices &u &g) = true) .
-            &closure a b z f)
+          (\fun (a : &K) (b : &K) . \swap (&closure a b))
           (\fun (a : &K) (b : &K) (c : &K) (f : Graph.Directed.Edge a b &g)
               (t : Closure.Transitive (\fun (x : &K) (y : &K) . Graph.Directed.Edge x y &g) b c)
               (IH : Menge.Ordered.test.member b (reachable.vertices &u &g) = true ->

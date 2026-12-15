@@ -336,7 +336,7 @@ Instance List_into_multiset_avl
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Into.into :=
         \fun (l : \List[A]) .
-          List.fold.left (\fun (x : Avl A) (a : A) . insert a x) \empty l |}).
+          List.fold.left (\swap insert) \empty l |}).
 
 (* The multiset of the elements written, each as often as it is written: [{ 1, 1, 2 }] holds
  * [1] twice.
@@ -391,7 +391,7 @@ Proof.
   - let proof d := modus aequans (Setoid.Decidable.Law.equality.refutation &a &u), &c.
     leibniz
       (Map.Avl.Law.insertion.independence &u &a &n &m
-        (\fun (e : &u = &a) . &d (Identity.symmetry e)))
+        (&d \compose Identity.symmetry))
       in |- *.
     quod idem est.
 Qed.
@@ -414,7 +414,7 @@ Proof.
   - let proof d := modus aequans (Setoid.Decidable.Law.equality.refutation &a &u), &c.
     leibniz
       (Map.Avl.Law.removal.independence &u &a &m
-        (\fun (e : &u = &a) . &d (Identity.symmetry e)))
+        (&d \compose Identity.symmetry))
       in |- *.
     quod idem est.
 Qed.
@@ -973,7 +973,7 @@ Proof.
     end; try? [quod idem est].
     ipso
       (Map.Avl.Law.insertion.independence &u &k &c &acc
-        (\fun (e : &u = &k) . &d (Identity.symmetry e))).
+        (&d \compose Identity.symmetry)).
   }
   lemma here
     : \forall (acc : Map.Avl &A Multiplicity) (acc' : Map.Avl &A Multiplicity) (n : Multiplicity),
@@ -1444,7 +1444,7 @@ Module accumulator. (* Multiset.Avl.Law.conversion.from.accumulator *)
 Lemma generality
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (u : A) (l : \List[A]) (x : Avl A),
-      count u (List.fold.left (\fun (y : Avl A) (a : A) . insert a y) x l)
+      count u (List.fold.left (\swap insert) x l)
       = count u x \add List.count (\fun (b : A) . (b == u)) l.
 Proof.
   intros A E R O u l.
@@ -1455,8 +1455,8 @@ Proof.
     ipso &r.
   - intro x.
     let proof f
-      : List.fold.left (\fun (y : Avl &A) (b : &A) . insert b y) &x (&a :: &l')
-        = List.fold.left (\fun (y : Avl &A) (b : &A) . insert b y) (insert &a &x) &l'
+      : List.fold.left (\swap insert) &x (&a :: &l')
+        = List.fold.left (\swap insert) (insert &a &x) &l'
       := Identity.reflexivity _.
     let proof e
       : List.count (\fun (b : &A) . (b == &u)) (&a :: &l')

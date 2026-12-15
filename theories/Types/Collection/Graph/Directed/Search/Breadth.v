@@ -1368,7 +1368,10 @@ Proof.
       ipso
         (&s \conj
           (&l \conj
-            (&closed \conj (\fun (v : &K) (h : Map.Avl.test.member v &T = true) . h)))).
+            (&closed \conj
+              (\fun (v : &K) .
+                ((\identity)
+                  : Map.Avl.test.member v &T = true -> Map.Avl.test.member v &T = true))))).
     + leibniz (layering.case.last &g &q0 &F' &T) in |- *.
       let proof s' := layering.growth.soundness &u &g (&q0 :: &F')%list &T &j &s &f.
       let proof l' := layering.growth.leastness &u &g (&q0 :: &F')%list &T &j &l &f &near.
@@ -1444,7 +1447,10 @@ Proof.
       ipso
         (&s \conj
           (&l \conj
-            (&closed \conj (\fun (v : &K) (h : Map.Avl.test.member v &T = true) . h)))).
+            (&closed \conj
+              (\fun (v : &K) .
+                ((\identity)
+                  : Map.Avl.test.member v &T = true -> Map.Avl.test.member v &T = true))))).
     + leibniz (layering.case.recurrence &g &p' &q0 &F' &T) in |- *.
       let proof s' := layering.growth.soundness &u &g (&q0 :: &F')%list &T &j &s &f.
       let proof l' := layering.growth.leastness &u &g (&q0 :: &F')%list &T &j &l &f &near.

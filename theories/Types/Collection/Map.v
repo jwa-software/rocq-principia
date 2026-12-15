@@ -118,7 +118,7 @@ Fixpoint find {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V
 Definition remove
   := \fun {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (l : \List[K \Product V]) .
-  List.filter (\fun (q : K \Product V) . k =/= (\pi_1 q)) l.
+  List.filter ((=/=) k \compose \pi_1) l.
 
 End list. (* Map.list *)
 
@@ -227,7 +227,7 @@ Proof.
                 @Setoid.Decidable.equal_to _ _ (@keyed &K &R &D &V) &x y)
               &l'
             = true
-          := anywhere (\fun (y : &K \Product &V) . (\pi_1 &x) == (\pi_1 y)) &q &l' &inside &e.
+          := anywhere ((==) (\pi_1 &x) \compose \pi_1) &q &l' &inside &e.
         leibniz &a in &n.
         ex &n quodlibet.
       * ipso (&IH &d' &inside).
@@ -259,9 +259,9 @@ Proof.
   match &l with | | q l' by IH end by List.induction.
   - quod idem est.
   - leibniz
-      (List.Law.filtering.case.recurrence (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
+      (List.Law.filtering.case.recurrence ((=/=) &k \compose \pi_1) &q &l')
       in |- *.
-    apply \beta-reduction to |- *.
+    unfold (_ \compose _) at 1 in |- *.
     leibniz (negation &k (\pi_1 &q)) in |- *.
     match (&k == (\pi_1 &q)) with | | end |- c.
     + simpl.
@@ -283,9 +283,9 @@ Proof.
   match &l with | | q l' by IH end by List.induction.
   - quod idem est.
   - leibniz
-      (List.Law.filtering.case.recurrence (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
+      (List.Law.filtering.case.recurrence ((=/=) &k \compose \pi_1) &q &l')
       in |- *.
-    simpl.
+    unfold (_ \compose _) at 1 in |- *.
     leibniz (negation &k (\pi_1 &q)) in |- *.
     match (&k == (\pi_1 &q)) with | | end |- c.
     + modus aequans (Setoid.Decidable.reflection &k (\pi_1 &q)), &c |- kq.
@@ -347,9 +347,9 @@ Proof.
       }
       let proof m
         := @List.Law.distinct.filtering.membership _ _ (@keyed &K &R &D &V)
-            (\fun (q : &K \Product &V) . (\pi_1 &p) =/= (\pi_1 q)) &p &l &respects.
+            ((=/=) (\pi_1 &p) \compose \pi_1) &p &l &respects.
       match (modus aequans &m, &a) with | _ t end.
-      unfold Setoid.Decidable.not_equal_to in &t.
+      unfold (_ \compose _), (_ =/= _) in &t.
       leibniz (Setoid.Decidable.Law.equality.reflexivity (\pi_1 &p)) in &t.
       ex &t quodlibet.
     - quod idem est.
@@ -367,7 +367,7 @@ Module mapping. (* Map.Law.list.mapping *)
 #[local]
 Lemma any
   : \forall {A : \Universe} {B : \Universe} (p : B -> \Bool) (g : A -> B) (l : \List[A]),
-      List.test.any p (g \map l) = List.test.any (\fun (x : A) . p (g x)) l.
+      List.test.any p (g \map l) = List.test.any (p \compose g) l.
 Proof.
   intros A B p g l.
   match &l with | | a l' by IH end by List.induction.
@@ -528,7 +528,7 @@ Instance List_into_map
   \fun (K : \Universe) (R : K -> K -> \Prop) (D : \Setoid.Decidable R) (V : \Universe) .
     ({| Into.into :=
         \fun (l : \List[K \Product V]) .
-          List.fold.left (\fun (m : T K V) (p : K \Product V) . insert p m) \empty l |}).
+          List.fold.left (\swap insert) \empty l |}).
 
 (* A key and its value, written as a pair of the map. *)
 #[global]
@@ -573,7 +573,7 @@ Definition map
       Map.introduction ((\fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) \map l)
         (Biconditional.Law.backward.elimination
           (Assert.Law.specification _)
-          (Law1.list.mapping.distinctness (\fun (x : K \Product V) . f (\pi_2 x)) l
+          (Law1.list.mapping.distinctness (f \compose \pi_2) l
             (Biconditional.Law.forward.elimination (Assert.Law.specification _) d)))
   end.
 
@@ -795,10 +795,11 @@ Proof.
   - intro h.
     quod idem est.
   - leibniz
-      (List.Law.filtering.case.recurrence (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
+      (List.Law.filtering.case.recurrence ((=/=) &k \compose \pi_1) &q &l')
       in |- *.
-    simpl.
+    unfold (_ \compose _) at 1 in |- *.
     leibniz (Law1.list.removal.negation &k (\pi_1 &q)) in |- *.
+    simpl.
     match (&k == (\pi_1 &q)) with | | end |- c.
     + intro h.
       ex &h quodlibet.
@@ -846,7 +847,7 @@ Proof.
                   @Setoid.Decidable.equal_to _ _ (@keyed &K &R &D &V) &q y)
                 &l'
               = true
-            := Law1.list.anywhere (\fun (y : &K \Product &V) . (\pi_1 &q) == (\pi_1 y))
+            := Law1.list.anywhere ((==) (\pi_1 &q) \compose \pi_1)
                 (&k' \product &u) &l' &inside &e.
           leibniz &a in &n.
           ex &n quodlibet.
@@ -856,9 +857,9 @@ Proof.
         apply \delta-reduction Map.list.remove to |- *.
         apply \beta-reduction to |- *.
         leibniz
-          (List.Law.filtering.case.recurrence (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
+          (List.Law.filtering.case.recurrence ((=/=) &k \compose \pi_1) &q &l')
           in |- *.
-        apply \beta-reduction to |- *.
+        unfold (_ \compose _) at 1 in |- *.
         leibniz (Law1.list.removal.negation &k (\pi_1 &q)) in |- *.
         leibniz &c in |- *.
         simpl.
@@ -872,9 +873,9 @@ Proof.
         apply \delta-reduction Map.list.remove to |- *.
         apply \beta-reduction to |- *.
         leibniz
-          (List.Law.filtering.case.recurrence (\fun (x : &K \Product &V) . &k =/= (\pi_1 x)) &q &l')
+          (List.Law.filtering.case.recurrence ((=/=) &k \compose \pi_1) &q &l')
           in |- *.
-        apply \beta-reduction to |- *.
+        unfold (_ \compose _) at 1 in |- *.
         leibniz (Law1.list.removal.negation &k (\pi_1 &q)) in |- *.
         leibniz &c in |- *.
         quod idem est.
@@ -1160,7 +1161,7 @@ Proof.
   - let proof u := untouched &k (&m \into \List[&K \Product &V]) &f.
     ipso
       (trans
-        (congru (\fun (l : \List[&K \Product &V]) . \cardinality ((&k \product &v) :: l)), &u),
+        (congru ((\cardinality) \compose List.Cons (&k \product &v)), &u),
         (List.Law.length.case.recurrence (&k \product &v) (&m \into \List[&K \Product &V]))).
   - ex &t quodlibet.
 Qed.
@@ -1198,7 +1199,7 @@ Theorem absence
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (m0 : T K V) (l : \List[K \Product V]),
       (\forall (k' : K) (v : V), ((k' \product v) \in l)%list -> \neg (R k k')) ->
-      find k (List.fold.left (\fun (m : T K V) (p : K \Product V) . insert p m) m0 l)
+      find k (List.fold.left (\swap insert) m0 l)
       = find k m0.
 Proof.
   intros K R D V k m0 l.
@@ -1235,7 +1236,7 @@ Theorem presence
       @List.test.distinct _ _ (@keyed K R D V) l = true ->
       ((k' \product v) \in l)%list ->
       R k k' ->
-      find k (List.fold.left (\fun (m : T K V) (p : K \Product V) . insert p m) m0 l)
+      find k (List.fold.left (\swap insert) m0 l)
       = Some v.
 Proof.
   intros K R D V k k' v m0 l.
@@ -1265,7 +1266,7 @@ Proof.
                 @Setoid.Decidable.equal_to _ _ (@keyed &K &R &D &V) (&k' \product &v) y)
               &l'
             = true
-          := Law1.list.anywhere (\fun (y : &K \Product &V) . &k' == (\pi_1 y))
+          := Law1.list.anywhere ((==) &k' \compose \pi_1)
               (&k'' \product u) &l' &cu &e'.
         leibniz &a in &n.
         ex &n quodlibet.
@@ -1517,7 +1518,7 @@ Lemma fused
       (g : K \Product V -> V) (m0 : T K V) (l : \List[K \Product V]),
       List.fold.left
         (\fun (m : T K V) (q : K \Product V) . insert ((\pi_1 q) \product (g q)) m) m0 l
-      = List.fold.left (\fun (m : T K V) (p : K \Product V) . insert p m) m0
+      = List.fold.left (\swap insert) m0
           ((\fun (x : K \Product V) . ((\pi_1 x) \product (g x))) \map l).
 Proof.
   intros K R D V g m0 l.
@@ -2384,15 +2385,15 @@ Theorem appending
 Proof.
   intros K R D V l p.
   euclid (List.append &p &l) \into T &K &V
-    = List.fold.left (\fun (m : T &K &V) (q : &K \Product &V) . insert q m) \empty
+    = List.fold.left (\swap insert) \empty
         (List.append &p &l)
       per definitionem
-    = List.fold.left (\fun (m : T &K &V) (q : &K \Product &V) . insert q m)
-        (List.fold.left (\fun (m : T &K &V) (q : &K \Product &V) . insert q m) \empty &l)
+    = List.fold.left (\swap insert)
+        (List.fold.left (\swap insert) \empty &l)
         (&p :: [])%list
       per (List.Law.appending.specification &p &l),
         (List.Law.folding.left.composition.over.concatenation
-          (\fun (m : T &K &V) (q : &K \Product &V) . insert q m)
+          (\swap insert)
           (\empty) &l (&p :: [])%list)
     = insert &p (&l \into T &K &V)
       per definitionem.

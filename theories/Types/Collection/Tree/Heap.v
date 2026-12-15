@@ -114,7 +114,7 @@ Instance Tree_Heap_into_list
             | Leaf         => k acc
             | Node l a r _ => go r acc (\fun (ys : \List[A]) . go l (a :: ys) k)
             end)
-            h [] (\fun (xs : \List[A]) . xs) |}).
+            h [] (\identity) |}).
 
 (* [a] is an element of [h], read on the list of its elements. *)
 (* Tree.Heap.Contains *)
@@ -431,12 +431,12 @@ Definition via := \fun {A : \Universe} (ordering : A -> A -> \Bool) (h1 : Heap A
           | Leaf            => k h1
           | Node l2 a2 r2 _ =>
               match ordering a1 a2 with
-              | true  => go r1 h2 (\fun (m : Heap A) . k (node l1 a1 m))
-              | false => walk r2 (\fun (m : Heap A) . k (node l2 a2 m))
+              | true  => go r1 h2 (k \compose node l1 a1)
+              | false => walk r2 (k \compose node l2 a2)
               end
           end) h2 k
     end)
-    h1 h2 (\fun (h : Heap A) . h).
+    h1 h2 (\identity).
 
 #[global]
 Arguments via : simpl never.
@@ -602,8 +602,8 @@ Lemma loop
               | Leaf            => k h1
               | Node l2 a2 r2 _ =>
                   match ordering a1 a2 with
-                  | true  => go r1 h2 (\fun (m : Heap A) . k (node l1 a1 m))
-                  | false => walk r2 (\fun (m : Heap A) . k (node l2 a2 m))
+                  | true  => go r1 h2 (k \compose node l1 a1)
+                  | false => walk r2 (k \compose node l2 a2)
                   end
               end) h2 k
         end)
@@ -1282,7 +1282,7 @@ Module Ordered. (* Tree.Heap.Max.Ordered *)
 (* Tree.Heap.Max.Ordered.via *)
 (* [\forall {A : \Universe}, (A -> A -> \Bool) -> Heap A -> \Prop] *)
 Definition via := \fun {A : \Universe} (ordering : A -> A -> \Bool) (h : Heap A) .
-  Min.Ordered.via (\fun (x : A) (y : A) . ordering y x) h.
+  Min.Ordered.via (\swap ordering) h.
 
 End Ordered. (* Tree.Heap.Max.Ordered *)
 
@@ -1291,7 +1291,7 @@ Module merge. (* Tree.Heap.Max.merge *)
 (* Tree.Heap.Max.merge.via *)
 (* [\forall {A : \Universe}, (A -> A -> \Bool) -> Heap A -> Heap A -> Heap A] *)
 Definition via := \fun {A : \Universe} (ordering : A -> A -> \Bool) (h1 : Heap A) (h2 : Heap A) .
-  Min.merge.via (\fun (x : A) (y : A) . ordering y x) h1 h2.
+  Min.merge.via (\swap ordering) h1 h2.
 
 End merge. (* Tree.Heap.Max.merge *)
 
@@ -1300,7 +1300,7 @@ Module push. (* Tree.Heap.Max.push *)
 (* Tree.Heap.Max.push.via *)
 (* [\forall {A : \Universe}, (A -> A -> \Bool) -> A -> Heap A -> Heap A] *)
 Definition via := \fun {A : \Universe} (ordering : A -> A -> \Bool) (a : A) (h : Heap A) .
-  Min.push.via (\fun (x : A) (y : A) . ordering y x) a h.
+  Min.push.via (\swap ordering) a h.
 
 End push. (* Tree.Heap.Max.push *)
 
@@ -1309,7 +1309,7 @@ Module pop. (* Tree.Heap.Max.pop *)
 (* Tree.Heap.Max.pop.via *)
 (* [\forall {A : \Universe}, (A -> A -> \Bool) -> Heap A -> Option (A \Product Heap A)] *)
 Definition via := \fun {A : \Universe} (ordering : A -> A -> \Bool) (h : Heap A) .
-  Min.pop.via (\fun (x : A) (y : A) . ordering y x) h.
+  Min.pop.via (\swap ordering) h.
 
 End pop. (* Tree.Heap.Max.pop *)
 
@@ -1367,7 +1367,7 @@ Proof.
   intros A ordering l a r al ar sl sr.
   let proof facto
     :=
-      @Tree.Heap.Min.Law.construction.via.order &A (\fun (x : &A) (y : &A) . &ordering y x) &l &a &r
+      @Tree.Heap.Min.Law.construction.via.order &A (\swap &ordering) &l &a &r
         &al &ar &sl &sr.
   ipso facto.
 Qed.
@@ -1401,7 +1401,7 @@ Theorem maximality
 Proof.
   intros A ordering total h m s e.
   let proof facto
-    := @Tree.Heap.Min.Law.top.via.minimality &A (\fun (x : &A) (y : &A) . &ordering y x)
+    := @Tree.Heap.Min.Law.top.via.minimality &A (\swap &ordering)
         (\fun (x : &A) (y : &A) . &total y x) &h &m &s &e.
   ipso facto.
 Qed.
@@ -1432,7 +1432,7 @@ Theorem identity
       merge.via ordering Leaf h = h.
 Proof.
   intros A ordering h.
-  ipso (Tree.Heap.Min.Law.merging.via.left.identity (\fun (x : &A) (y : &A) . &ordering y x) &h).
+  ipso (Tree.Heap.Min.Law.merging.via.left.identity (\swap &ordering) &h).
 Qed.
 
 (* Tree.Heap.Max.Law.merging.via.left.specification *)
@@ -1446,7 +1446,7 @@ Theorem specification
 Proof.
   intros A ordering l1 a1 r1 k1 l2 a2 r2 k2 c.
   let proof facto
-    := Tree.Heap.Min.Law.merging.via.left.specification (\fun (x : &A) (y : &A) . &ordering y x)
+    := Tree.Heap.Min.Law.merging.via.left.specification (\swap &ordering)
         &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c.
   ipso facto.
 Qed.
@@ -1461,7 +1461,7 @@ Theorem identity
       merge.via ordering h Leaf = h.
 Proof.
   intros A ordering h.
-  ipso (Tree.Heap.Min.Law.merging.via.right.identity (\fun (x : &A) (y : &A) . &ordering y x) &h).
+  ipso (Tree.Heap.Min.Law.merging.via.right.identity (\swap &ordering) &h).
 Qed.
 
 (* Tree.Heap.Max.Law.merging.via.right.specification *)
@@ -1475,7 +1475,7 @@ Theorem specification
 Proof.
   intros A ordering l1 a1 r1 k1 l2 a2 r2 k2 c.
   let proof facto
-    := Tree.Heap.Min.Law.merging.via.right.specification (\fun (x : &A) (y : &A) . &ordering y x)
+    := Tree.Heap.Min.Law.merging.via.right.specification (\swap &ordering)
         &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c.
   ipso facto.
 Qed.
@@ -1494,7 +1494,7 @@ Proof.
   let proof facto
     :=
       Tree.Heap.Min.Law.merging.via.preservation.quantification
-        (\fun (x : &A) (y : &A) . &ordering y x)
+        (\swap &ordering)
         &P &h1 &h2 &p1 &p2.
   ipso facto.
 Qed.
@@ -1511,10 +1511,9 @@ Theorem order
 Proof.
   intros A ordering total transitive h1 h2 s1 s2.
   let proof facto
-    := @Tree.Heap.Min.Law.merging.via.preservation.order &A (\fun (x : &A) (y : &A) . &ordering y x)
+    := @Tree.Heap.Min.Law.merging.via.preservation.order &A (\swap &ordering)
         (\fun (x : &A) (y : &A) . &total y x)
-        (\fun (x : &A) (y : &A) (z : &A) (u : &ordering y x = true) (v : &ordering z y = true) .
-          &transitive z y x v u)
+        (\fun (x : &A) (y : &A) (z : &A) . \swap (&transitive z y x))
         &h1 &h2 &s1 &s2.
   ipso facto.
 Qed.
@@ -1527,7 +1526,7 @@ Proof.
   intros A ordering h1 h2 g1 g2.
   let proof facto
     :=
-      Tree.Heap.Min.Law.merging.via.preservation.rank (\fun (x : &A) (y : &A) . &ordering y x) &h1
+      Tree.Heap.Min.Law.merging.via.preservation.rank (\swap &ordering) &h1
         &h2 &g1 &g2.
   ipso facto.
 Qed.
@@ -1542,7 +1541,7 @@ Theorem counting
       = List.count p (h1 \into \List[A]) \add List.count p (h2 \into \List[A]).
 Proof.
   intros A ordering p h1 h2.
-  ipso (Tree.Heap.Min.Law.merging.via.counting (\fun (x : &A) (y : &A) . &ordering y x) &p &h1 &h2).
+  ipso (Tree.Heap.Min.Law.merging.via.counting (\swap &ordering) &p &h1 &h2).
 Qed.
 
 End via. (* Tree.Heap.Max.Law.merging.via *)
@@ -1665,10 +1664,9 @@ Theorem order
 Proof.
   intros A ordering total transitive a h s.
   let proof facto
-    := @Tree.Heap.Min.Law.pushing.via.preservation.order &A (\fun (x : &A) (y : &A) . &ordering y x)
+    := @Tree.Heap.Min.Law.pushing.via.preservation.order &A (\swap &ordering)
         (\fun (x : &A) (y : &A) . &total y x)
-        (\fun (x : &A) (y : &A) (z : &A) (u : &ordering y x = true) (v : &ordering z y = true) .
-          &transitive z y x v u)
+        (\fun (x : &A) (y : &A) (z : &A) . \swap (&transitive z y x))
         &a &h &s.
   ipso facto.
 Qed.
@@ -1680,7 +1678,7 @@ Theorem rank
 Proof.
   intros A ordering a h g.
   let proof facto :=
-    Tree.Heap.Min.Law.pushing.via.preservation.rank (\fun (x : &A) (y : &A) . &ordering y x) &a &h
+    Tree.Heap.Min.Law.pushing.via.preservation.rank (\swap &ordering) &a &h
       &g.
   ipso facto.
 Qed.
@@ -1694,7 +1692,7 @@ Theorem counting
         = List.count p (a :: (h \into \List[A])).
 Proof.
   intros A ordering p a h.
-  ipso (Tree.Heap.Min.Law.pushing.via.counting (\fun (x : &A) (y : &A) . &ordering y x) &p &a &h).
+  ipso (Tree.Heap.Min.Law.pushing.via.counting (\swap &ordering) &p &a &h).
 Qed.
 
 End via. (* Tree.Heap.Max.Law.pushing.via *)
@@ -1754,10 +1752,9 @@ Theorem order
 Proof.
   intros A ordering total transitive h a h' s e.
   let proof facto
-    := @Tree.Heap.Min.Law.popping.via.preservation.order &A (\fun (x : &A) (y : &A) . &ordering y x)
+    := @Tree.Heap.Min.Law.popping.via.preservation.order &A (\swap &ordering)
         (\fun (x : &A) (y : &A) . &total y x)
-        (\fun (x : &A) (y : &A) (z : &A) (u : &ordering y x = true) (v : &ordering z y = true) .
-          &transitive z y x v u)
+        (\fun (x : &A) (y : &A) (z : &A) . \swap (&transitive z y x))
         &h &a &h' &s &e.
   ipso facto.
 Qed.
@@ -1770,7 +1767,7 @@ Proof.
   intros A ordering h a h' g e.
   let proof facto
     :=
-      Tree.Heap.Min.Law.popping.via.preservation.rank (\fun (x : &A) (y : &A) . &ordering y x) &h &a
+      Tree.Heap.Min.Law.popping.via.preservation.rank (\swap &ordering) &h &a
         &h' &g &e.
   ipso facto.
 Qed.
@@ -1785,7 +1782,7 @@ Theorem maximality
 Proof.
   intros A ordering h a h' s e.
   let proof facto :=
-    @Tree.Heap.Min.Law.popping.via.minimality &A (\fun (x : &A) (y : &A) . &ordering y x) &h &a &h'
+    @Tree.Heap.Min.Law.popping.via.minimality &A (\swap &ordering) &h &a &h'
       &s &e.
   ipso facto.
 Qed.
@@ -1799,7 +1796,7 @@ Theorem counting
 Proof.
   intros A ordering p h a h' e.
   ipso
-    (Tree.Heap.Min.Law.popping.via.counting (\fun (x : &A) (y : &A) . &ordering y x) &p &h &a &h'
+    (Tree.Heap.Min.Law.popping.via.counting (\swap &ordering) &p &h &a &h'
       &e).
 Qed.
 

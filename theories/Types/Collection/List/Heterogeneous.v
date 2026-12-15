@@ -228,7 +228,7 @@ Fixpoint concat {types1 : \List[\Universe]} {types2 : \List[\Universe]}
     \List.Heterogeneous[types1]
       -> \List.Heterogeneous[types2]
       -> \List.Heterogeneous[types1 ++ types2] with
-  | []           => \fun (_ : \List.Heterogeneous[]) (y : \List.Heterogeneous[types2]) . y
+  | []           => \fun (_ : \List.Heterogeneous[]) . (\identity)
   | A :: types1' =>
       \fun (x : \List.Heterogeneous[A :: types1']) (y : \List.Heterogeneous[types2]) .
         match x with
@@ -833,7 +833,7 @@ Instance List_Heterogeneous_comparable
 Instance List_Heterogeneous_empty_hash
   : Hash (\List.Heterogeneous[]) :=
   ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code)
-        (_ : \List.Heterogeneous[]) (s : S) . s |}).
+        (_ : \List.Heterogeneous[]) . (\identity) |}).
 
 (* A heterogeneous list is read its first element first, then the rest. *)
 #[export]

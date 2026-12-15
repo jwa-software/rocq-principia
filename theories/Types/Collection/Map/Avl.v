@@ -763,7 +763,7 @@ Proof.
   leibniz (Tree.Avl.Law.mapping.composition (Product.map.second &f) \pi_1 &t) in |- *.
   let proof facto
     := Tree.Avl.Law.mapping.extensionality
-        (\fun (p : &K \Product &V) . \pi_1 (Product.map.second &f p)) \pi_1 &t
+        (\pi_1 \compose Product.map.second &f) \pi_1 &t
         &same.
   ipso facto.
 Qed.
@@ -820,14 +820,14 @@ Proof.
   leibniz &e in |- *.
   match &b with | Closed a | Open z end.
   - lemma comm
-      : Tree.Avl.split (\fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u)
+      : Tree.Avl.split (\identity) &a (Tree.Avl.map \pi_1 &u)
         = Product.map (Tree.Avl.map \pi_1)
             (Product.map ((\map) \pi_1) (Tree.Avl.map \pi_1))
             (Tree.Avl.split \pi_1 &a &u).
     {
       let proof facto
         := Tree.Avl.Law.mapping.commutation.splitting
-            (\fun (j : &K) . j) \pi_1 &a &u.
+            (\identity) \pi_1 &a &u.
       ipso facto.
     }
     let proof so := Tree.Avl.Law.splitting.preservation.order \pi_1 &a &u &o.
@@ -848,10 +848,10 @@ Proof.
       intros mu bu.
       let proof sm'
         := Tree.Avl.Law.splitting.preservation.measurement
-            (\fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u) &mu.
+            (\identity) &a (Tree.Avl.map \pi_1 &u) &mu.
       let proof sb'
         := Tree.Avl.Law.splitting.preservation.balance
-            (\fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u) &mu &bu.
+            (\identity) &a (Tree.Avl.map \pi_1 &u) &mu &bu.
       leibniz &comm in &sm', &sb'.
       simpl &sm', &sb'.
       match &sm' with | m1 m2 end.
@@ -1008,14 +1008,14 @@ Proof.
       }
       ipso (&o \conj (&shape \conj &members)).
       + lemma comm
-        : Tree.Avl.split (\fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u)
+        : Tree.Avl.split (\identity) &a (Tree.Avl.map \pi_1 &u)
           = Product.map (Tree.Avl.map \pi_1)
               (Product.map ((\map) \pi_1) (Tree.Avl.map \pi_1))
               (Tree.Avl.split \pi_1 &a &u).
       {
         let proof facto
           := Tree.Avl.Law.mapping.commutation.splitting
-              (\fun (j : &K) . j) \pi_1 &a &u.
+              (\identity) \pi_1 &a &u.
         ipso facto.
       }
       let proof so := Tree.Avl.Law.splitting.preservation.order \pi_1 &a &u &o.
@@ -1034,10 +1034,10 @@ Proof.
         intros mu bu.
         let proof sm'
           := Tree.Avl.Law.splitting.preservation.measurement
-              (\fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u) &mu.
+              (\identity) &a (Tree.Avl.map \pi_1 &u) &mu.
         let proof sb'
           := Tree.Avl.Law.splitting.preservation.balance
-              (\fun (j : &K) . j) &a (Tree.Avl.map \pi_1 &u) &mu &bu.
+              (\identity) &a (Tree.Avl.map \pi_1 &u) &mu &bu.
         leibniz &comm in &sm', &sb'.
         simpl &sm', &sb'.
         match &sm' with | m1 m2 end.
@@ -1129,14 +1129,14 @@ Proof.
   leibniz &e in |- *.
   match &b with | Closed c | Open z end.
   - lemma comm
-      : Tree.Avl.split (\fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u)
+      : Tree.Avl.split (\identity) &c (Tree.Avl.map \pi_1 &u)
         = Product.map (Tree.Avl.map \pi_1)
             (Product.map ((\map) \pi_1) (Tree.Avl.map \pi_1))
             (Tree.Avl.split \pi_1 &c &u).
     {
       let proof facto
         := Tree.Avl.Law.mapping.commutation.splitting
-            (\fun (j : &K) . j) \pi_1 &c &u.
+            (\identity) \pi_1 &c &u.
       ipso facto.
     }
     let proof so := Tree.Avl.Law.splitting.preservation.order \pi_1 &c &u &o.
@@ -1157,10 +1157,10 @@ Proof.
       intros mu bu.
       let proof sm'
         := Tree.Avl.Law.splitting.preservation.measurement
-            (\fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u) &mu.
+            (\identity) &c (Tree.Avl.map \pi_1 &u) &mu.
       let proof sb'
         := Tree.Avl.Law.splitting.preservation.balance
-            (\fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u) &mu &bu.
+            (\identity) &c (Tree.Avl.map \pi_1 &u) &mu &bu.
       leibniz &comm in &sm', &sb'.
       simpl &sm', &sb'.
       match &sm' with | m1 m2 end.
@@ -1317,14 +1317,14 @@ Proof.
       }
       ipso (\verum \conj (&shape \conj &members)).
       + lemma comm
-        : Tree.Avl.split (\fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u)
+        : Tree.Avl.split (\identity) &c (Tree.Avl.map \pi_1 &u)
           = Product.map (Tree.Avl.map \pi_1)
               (Product.map ((\map) \pi_1) (Tree.Avl.map \pi_1))
               (Tree.Avl.split \pi_1 &c &u).
       {
         let proof facto
           := Tree.Avl.Law.mapping.commutation.splitting
-              (\fun (j : &K) . j) \pi_1 &c &u.
+              (\identity) \pi_1 &c &u.
         ipso facto.
       }
       let proof so := Tree.Avl.Law.splitting.preservation.order \pi_1 &c &u &o.
@@ -1343,10 +1343,10 @@ Proof.
         intros mu bu.
         let proof sm'
           := Tree.Avl.Law.splitting.preservation.measurement
-              (\fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u) &mu.
+              (\identity) &c (Tree.Avl.map \pi_1 &u) &mu.
         let proof sb'
           := Tree.Avl.Law.splitting.preservation.balance
-              (\fun (j : &K) . j) &c (Tree.Avl.map \pi_1 &u) &mu &bu.
+              (\identity) &c (Tree.Avl.map \pi_1 &u) &mu &bu.
         leibniz &comm in &sm', &sb'.
         simpl &sm', &sb'.
         match &sm' with | m1 m2 end.
@@ -2985,8 +2985,8 @@ Proof.
     (Tree.Avl.Law.mapping.composition (Product.map.second &f) \pi_2 &t),
     (Tree.Avl.Law.mapping.composition \pi_2 &f &t),
     (Tree.Avl.Law.mapping.extensionality
-      (\fun (q : &K \Product &V) . \pi_2 (Product.map.second &f q))
-      (\fun (q : &K \Product &V) . &f (\pi_2 q)) &t &same)
+      (\pi_2 \compose Product.map.second &f)
+      (&f \compose \pi_2) &t &same)
     in |- *.
   quod idem est.
 Qed.

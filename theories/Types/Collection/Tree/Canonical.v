@@ -88,7 +88,7 @@ Definition fill := \fun {A : \Universe} (fuel : \List[A]) (n : \Nat0.Fast) (l : 
                 end)
         end
     end)
-    fuel n l (\fun (p : Tree.Binary A \Product \List[A]) . p).
+    fuel n l (\identity).
 
 #[global]
 Arguments fill : simpl never.

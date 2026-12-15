@@ -105,7 +105,7 @@ Definition stride :=
 (* Range.advance *)
 (* [\forall {A : \Universe}, (A -> A) -> \Nat0.Fast -> A -> A] *)
 Definition advance := \fun {A : \Universe} (step : A -> A) (n : \Nat0.Fast) (a : A) .
-  Power.nat0.fast (\fun (f : A -> A) (g : A -> A) (x : A) . f (g x)) (\fun (x : A) . x) n step a.
+  Power.nat0.fast (\compose) (\identity) n step a.
 
 (* A state of the walk holds the element to give next, the [step]s left, and the stride:
  * [next] sees the state alone, so the stride rides along to tell it how far to go. No
@@ -298,12 +298,12 @@ Theorem membership
 Proof.
   intros A step x bound.
   lemma composition
-    : Monoid (\fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (\fun (y : &A) . y).
+    : Monoid (A := &A -> &A) (\compose) (\identity).
   {
     let proof associative
-      : Semi.Group (\fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y))
-      := @Semi.Group.Build_T (&A -> &A) (\fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) _
-          (@Associative.Build_T (&A -> &A) (\fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y))
+      : Semi.Group (A := &A -> &A) (\compose)
+      := @Semi.Group.Build_T (&A -> &A) (\compose) _
+          (@Associative.Build_T (&A -> &A) (\compose)
              (\fun (f : A -> A) (g : A -> A) (h : A -> A) . Identity.reflexivity _)).
     ipso {| Monoid.semi_group := &associative
           ; Monoid.identity :=
@@ -316,14 +316,14 @@ Proof.
     lemma pointwise
       : \forall (k : \Nat0.Fast) (a : &A),
           advance &step k a
-          = Power.nat0 (\fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (\fun (y : &A) . y)
+          = Power.nat0 (\compose) (\identity)
               (k \into \Nat0) &step a.
     {
       intros k a.
       unfold advance in |- *.
       let proof facto := congru (\fun (f : A -> A) . f a),
         (@Power.Law.nat0.fast.conversion (&A -> &A)
-          (\fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (\fun (y : &A) . y)
+          (\compose) (\identity)
           (Monoid.semi_group (T := &composition)) &step &k).
       ipso facto.
     }
@@ -336,7 +336,7 @@ Proof.
       in |- *.
     let proof facto := congru (\fun (f : A -> A) . f a),
       (@Power.Law.nat0.exponent.addition (&A -> &A)
-        (\fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (\fun (y : &A) . y)
+        (\compose) (\identity)
         &composition &step
         (&m \into \Nat0) (&n \into \Nat0)).
     ipso facto.

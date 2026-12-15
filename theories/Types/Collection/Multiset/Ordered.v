@@ -335,7 +335,7 @@ Instance List_into_multiset_ordered
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Into.into :=
         \fun (l : \List[A]) .
-          List.fold.left (\fun (x : T A) (a : A) . insert a x) \empty l |}).
+          List.fold.left (\swap insert) \empty l |}).
 
 (* The multiset of the elements written, each as often as it is written: [{ 1, 1, 2 }] holds
  * [1] twice.
@@ -1317,7 +1317,7 @@ Module accumulator. (* Multiset.Ordered.Law.conversion.from.accumulator *)
 Lemma generality
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (u : A) (l : \List[A]) (x : T A),
-      count u (List.fold.left (\fun (y : T A) (a : A) . insert a y) x l)
+      count u (List.fold.left (\swap insert) x l)
       = count u x \add List.count (\fun (b : A) . (b == u)) l.
 Proof.
   intros A E R O u l.
@@ -1330,8 +1330,8 @@ Proof.
     ipso &r.
   - intro x.
     let proof f
-      : List.fold.left (\fun (y : T &A) (b : &A) . insert b y) &x (&a :: &l')
-        = List.fold.left (\fun (y : T &A) (b : &A) . insert b y) (insert &a &x) &l'
+      : List.fold.left (\swap insert) &x (&a :: &l')
+        = List.fold.left (\swap insert) (insert &a &x) &l'
       := Identity.reflexivity _.
     let proof e
       : List.count (\fun (b : &A) . (b == &u)) (&a :: &l')

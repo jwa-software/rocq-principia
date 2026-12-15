@@ -47,7 +47,7 @@ Example types_collection_all_delivers_container
 
 Example types_collection_all_delivers_list_plus
   : forall (A : Type) (a : A), List+ A
-  := fun (A : Type) (a : A) . List.Plus.Cons a (List.Plus.Singleton a).
+  := fun (A : Type) . List.Plus.Cons \compose.strong List.Plus.Singleton.
 
 Example types_collection_all_delivers_list_plus_head
   : forall (A : Type) (x : List+ A), A
@@ -76,11 +76,11 @@ Example types_collection_all_delivers_list_plus_sized
 
 Example types_collection_all_delivers_list_plus_container
   : forall (A : Type) (a : A), Prop
-  := fun (A : Type) (a : A) . Container.Contains a (List.Plus.Singleton a).
+  := fun (A : Type) . Container.Contains \compose.strong List.Plus.Singleton.
 
 Example types_collection_all_delivers_list_plus_functor
   : forall (A : Type) (x : List+ A), List+ A
-  := fun (A : Type) (x : List+ A) . Functor.map (fun (a : A) . a) x.
+  := fun (A : Type) (x : List+ A) . Functor.map (\identity) x.
 
 Example types_collection_all_delivers_list_plus_extrema
   : forall (A : Type) (ordering : A -> A -> Bool) (x : List+ A), A
@@ -207,7 +207,7 @@ Example types_collection_all_delivers_list_fixed_container
 
 Example types_collection_all_delivers_list_fixed_functor
   : forall (n : Nat0) (A : Type), List.Fixed n A -> List.Fixed n A
-  := fun (n : Nat0) (A : Type) (x : List.Fixed n A) . Functor.map (fun (a : A) . a) x.
+  := fun (n : Nat0) (A : Type) (x : List.Fixed n A) . Functor.map (\identity) x.
 
 Example types_collection_all_delivers_list_indexing_left
   : forall (A : Type) (i : Nat0.Fast) (l1 : List A) (l2 : List A),
@@ -380,16 +380,16 @@ Example types_collection_all_delivers_tree_binary_iteration_specification
 
 Example types_collection_all_delivers_tree_binary_functor
   : forall (A : Type) (t : Tree.Binary A), Tree.Binary A
-  := fun (A : Type) (t : Tree.Binary A) . Functor.map (fun (a : A) . a) t.
+  := fun (A : Type) (t : Tree.Binary A) . Functor.map (\identity) t.
 
 Example types_collection_all_delivers_tree_binary_mapping_identity
-  : forall (A : Type) (t : Tree.Binary A), Tree.Binary.map (fun (a : A) . a) t = t
+  : forall (A : Type) (t : Tree.Binary A), Tree.Binary.map (\identity) t = t
   := Tree.Binary.Law.mapping.identity.
 
 Example types_collection_all_delivers_tree_binary_mapping_composition
   : forall (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C)
       (t : Tree.Binary A),
-      Tree.Binary.map g (Tree.Binary.map f t) = Tree.Binary.map (fun (a : A) . g (f a)) t
+      Tree.Binary.map g (Tree.Binary.map f t) = Tree.Binary.map (g \compose f) t
   := Tree.Binary.Law.mapping.composition.
 
 Example types_collection_all_delivers_tree_binary_mapping_preservation_size
@@ -596,7 +596,7 @@ Example types_collection_all_computes_tree_binary_all
 
 Example types_collection_all_delivers_tree_binary_quantification_all_reflection
   : forall (A : Type) (p : A -> Bool) (t : Tree.Binary A),
-      Assert (Tree.Binary.all p t) <-> Tree.Binary.All (fun (a : A) . Assert (p a)) t
+      Assert (Tree.Binary.all p t) <-> Tree.Binary.All (Assert \compose p) t
   := @Tree.Binary.Law.quantification.all.reflection.
 
 Example types_collection_all_delivers_tree_bst_ordered
@@ -988,7 +988,7 @@ Example types_collection_all_computes_list_sort_merge
 
 Example types_collection_all_computes_list_fold_left
   : List.fold.left
-      (fun (acc : List Nat0) (a : Nat0) . (a :: acc)%list) []%list (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+      (\swap List.Cons) []%list (1%n0 :: 2%n0 :: 3%n0 :: [])%list
     = (3%n0 :: 2%n0 :: 1%n0 :: [])%list
   := Identity.reflexivity _.
 
@@ -1041,10 +1041,10 @@ Example types_collection_all_computes_list_bind
 
 Example types_collection_all_delivers_list_monad
   : List Nat0
-  := Monad.bind (1%n0 :: [])%list (fun (n : Nat0) . Applicative.pure (Nat0.increment n)).
+  := Monad.bind (1%n0 :: [])%list ((\pure) \compose (\increment)).
 
 Example types_collection_all_computes_list_ap
-  : ((\not) :: (fun (b : Bool) . b) :: [])%list \ap (true :: false :: [])%list
+  : ((\not) :: (\identity) :: [])%list \ap (true :: false :: [])%list
     = (false :: true :: true :: false :: [])%list
   := Identity.reflexivity _.
 
@@ -1217,7 +1217,7 @@ Example types_collection_all_delivers_list_folding_left_composition_over_concate
 
 Example types_collection_all_delivers_list_folding_left_reversal
   : forall (A : Type) (B : Type) (f : B -> A -> B) (z : B) (l : List A),
-      List.fold.left f z l = List.fold.right (fun (a : A) (b : B) . f b a) z (List.reverse l)
+      List.fold.left f z l = List.fold.right (\swap f) z (List.reverse l)
   := @List.Law.folding.left.reversal.
 
 Example types_collection_all_computes_list_reverse
@@ -1242,7 +1242,7 @@ Example types_collection_all_delivers_list_reversal_case_recurrence
 
 Example types_collection_all_delivers_list_reversal_accumulator_generality
   : forall (A : Type) (k : List A) (l : List A),
-      List.fold.left (fun (r : List A) (a : A) . (a :: r)%list) k l = (List.reverse l ++ k)%list
+      List.fold.left (\swap List.Cons) k l = (List.reverse l ++ k)%list
   := @List.Law.reversal.accumulator.generality.
 
 Example types_collection_all_computes_list_map
@@ -1260,7 +1260,7 @@ Example types_collection_all_delivers_list_mapping_case_recurrence
 
 Example types_collection_all_delivers_list_mapping_accumulator_generality
   : forall (A : Type) (B : Type) (f : A -> B) (k : List B) (l : List A),
-      List.fold.left (fun (r : List B) (a : A) . (f a :: r)%list) k l
+      List.fold.left (\swap (List.Cons \compose f)) k l
       = (List.reverse (List.map f l) ++ k)%list
   := @List.Law.mapping.accumulator.generality.
 
@@ -2683,7 +2683,7 @@ Example types_collection_all_delivers_menge_ordered_insertion_iteration_membersh
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (s0 : Menge.Ordered A) (k : List A),
       Menge.Ordered.test.member a
-        (List.fold.left (fun (u : Menge.Ordered A) (b : A) . Menge.Ordered.insert b u) s0 k)
+        (List.fold.left (\swap Menge.Ordered.insert) s0 k)
       = true
       <-> Menge.Ordered.test.member a s0 = true \/ a \in k
   := @Menge.Ordered.Law.insertion.iteration.membership.
@@ -4057,7 +4057,7 @@ Example types_collection_all_delivers_map_avl_membership_notation
 
 Example types_collection_all_delivers_tree_avl_mapping_composition
   : forall (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C) (t : Tree.Avl A),
-      Tree.Avl.map g (Tree.Avl.map f t) = Tree.Avl.map (fun (a : A) . g (f a)) t
+      Tree.Avl.map g (Tree.Avl.map f t) = Tree.Avl.map (g \compose f) t
   := @Tree.Avl.Law.mapping.composition.
 
 Example types_collection_all_delivers_tree_avl_mapping_extensionality
@@ -4066,7 +4066,7 @@ Example types_collection_all_delivers_tree_avl_mapping_extensionality
   := @Tree.Avl.Law.mapping.extensionality.
 
 Example types_collection_all_delivers_tree_avl_mapping_identity
-  : forall (A : Type) (t : Tree.Avl A), Tree.Avl.map (fun (a : A) . a) t = t
+  : forall (A : Type) (t : Tree.Avl A), Tree.Avl.map (\identity) t = t
   := @Tree.Avl.Law.mapping.identity.
 
 Example types_collection_all_computes_tree_avl_minimum_maximum
@@ -4082,15 +4082,15 @@ Example types_collection_all_computes_tree_avl_minimum_maximum
   := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_collection_all_computes_tree_avl_floor_ceiling
-  : Tree.Avl.floor (fun (n : Nat0) . n) 4%n0
+  : Tree.Avl.floor (\identity) 4%n0
       (Tree.Avl.insert 5%n0
         (Tree.Avl.insert 1%n0 (Tree.Avl.insert 3%n0 Tree.Avl.Leaf)))
     = Some 3%n0
-    /\ Tree.Avl.ceiling (fun (n : Nat0) . n) 4%n0
+    /\ Tree.Avl.ceiling (\identity) 4%n0
         (Tree.Avl.insert 5%n0
           (Tree.Avl.insert 1%n0 (Tree.Avl.insert 3%n0 Tree.Avl.Leaf)))
         = Some 5%n0
-    /\ Tree.Avl.floor (fun (n : Nat0) . n) 0%n0
+    /\ Tree.Avl.floor (\identity) 0%n0
         (Tree.Avl.insert 5%n0
           (Tree.Avl.insert 1%n0 (Tree.Avl.insert 3%n0 Tree.Avl.Leaf)))
         = None
@@ -4174,7 +4174,7 @@ Example types_collection_all_delivers_tree_avl_ceiling_specification
 
 Example types_collection_all_computes_tree_avl_link
   : ((Tree.Avl.link
-        (List.fold.left (fun (t : Tree.Avl Nat0) (a : Nat0) . Tree.Avl.insert a t) Tree.Avl.Leaf
+        (List.fold.left (\swap Tree.Avl.insert) Tree.Avl.Leaf
             (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: [])%list)
         5%n0
         Tree.Avl.Leaf) \into Tree.Binary Nat0) \into \List[Nat0]
@@ -4183,21 +4183,21 @@ Example types_collection_all_computes_tree_avl_link
 
 Example types_collection_all_computes_tree_avl_split
   : ((\pi_1
-        (Tree.Avl.split (fun (n : Nat0) . n) 3%n0
-          (List.fold.left (fun (t : Tree.Avl Nat0) (a : Nat0) . Tree.Avl.insert a t) Tree.Avl.Leaf
+        (Tree.Avl.split (\identity) 3%n0
+          (List.fold.left (\swap Tree.Avl.insert) Tree.Avl.Leaf
             (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list))) \into Tree.Binary Nat0)
       \into \List[Nat0]
     = (1%n0 :: 2%n0 :: [])%list
     /\ \pi_1
         (\pi_2
-          (Tree.Avl.split (fun (n : Nat0) . n) 3%n0
-            (List.fold.left (fun (t : Tree.Avl Nat0) (a : Nat0) . Tree.Avl.insert a t) Tree.Avl.Leaf
+          (Tree.Avl.split (\identity) 3%n0
+            (List.fold.left (\swap Tree.Avl.insert) Tree.Avl.Leaf
               (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list)))
         = Some 3%n0
     /\ ((\pi_2
           (\pi_2
-            (Tree.Avl.split (fun (n : Nat0) . n) 3%n0
-              (List.fold.left (fun (t : Tree.Avl Nat0) (a : Nat0) . Tree.Avl.insert a t)
+            (Tree.Avl.split (\identity) 3%n0
+              (List.fold.left (\swap Tree.Avl.insert)
                 Tree.Avl.Leaf
             (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list)))) \into Tree.Binary Nat0)
         \into \List[Nat0]
@@ -4306,7 +4306,7 @@ Example types_collection_all_delivers_tree_avl_mapping_commutation_splitting
       (f : A -> B) (k : K) (t : Tree.Avl A),
       Tree.Avl.split key k (Tree.Avl.map f t)
       = Product.map (Tree.Avl.map f) (Product.map (Option.map f) (Tree.Avl.map f))
-          (Tree.Avl.split (fun (a : A) . key (f a)) k t)
+          (Tree.Avl.split (key \compose f) k t)
   := @Tree.Avl.Law.mapping.commutation.splitting.
 
 Example types_collection_all_delivers_tree_avl_splitting_below
@@ -4491,7 +4491,7 @@ Example types_collection_all_delivers_map_avl_mapping_size
   := @Map.Avl.Law.mapping.size.
 
 Example types_collection_all_computes_map_avl_filter
-  : (Map.Avl.filter (fun (k : Nat0) (b : Bool) . b)
+  : (Map.Avl.filter (fun (k : Nat0) . (\identity))
       (((1%n0 \product true)
           :: (2%n0 \product false)
           :: (3%n0 \product true)
@@ -4693,13 +4693,13 @@ Example types_collection_all_computes_list_fold_map
 Example types_collection_all_delivers_list_folding_map_catamorphism
   : forall (X : Type) (A : Type) (plus : A -> A -> A) (zero : A) (g : X -> A) (l : List X),
       List.fold.map plus zero g l
-      = List.fold.right (fun (x : X) (acc : A) . plus (g x) acc) zero l
+      = List.fold.right (plus \compose g) zero l
   := @List.Law.folding.map.catamorphism.
 
 Example types_collection_all_delivers_list_folding_map_specialization
   : forall (l : List Nat0.Fast),
-      List.fold.map Nat0.Fast.add Nat0.Fast.Zero (fun (x : Nat0.Fast) . x) l = List.sum.nat0.fast l
-      /\ List.fold.map Nat0.Fast.mul 1%nat0_fast (fun (x : Nat0.Fast) . x) l = List.product.nat0.fast l
+      List.fold.map Nat0.Fast.add Nat0.Fast.Zero (\identity) l = List.sum.nat0.fast l
+      /\ List.fold.map Nat0.Fast.mul 1%nat0_fast (\identity) l = List.product.nat0.fast l
   := fun (l : List Nat0.Fast) .
       (List.Law.folding.map.specialization.sum.nat0.fast l) \conj (List.Law.folding.map.specialization.product.nat0.fast l).
 
@@ -4707,7 +4707,7 @@ Example types_collection_all_delivers_list_folding_map_mapping
   : forall (X : Type) (Y : Type) (A : Type) (plus : A -> A -> A) (zero : A) (g : Y -> A)
       (phi : X -> Y) (l : List X),
       List.fold.map plus zero g (List.map phi l)
-      = List.fold.map plus zero (fun (x : X) . g (phi x)) l
+      = List.fold.map plus zero (g \compose phi) l
   := @List.Law.folding.map.mapping.
 
 Example types_collection_all_delivers_list_folding_map_concatenation
@@ -4761,7 +4761,7 @@ Example types_collection_all_computes_map_avl_annotated_add
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_map_avl_annotated_scale
-  : (Map.Avl.Annotated.scale Nat0.mul (fun (k : Nat0) . k)
+  : (Map.Avl.Annotated.scale Nat0.mul (\identity)
       types_collection_all_delivers_map_avl_annotated) \into \List[Nat0 \Product Nat0]
     =((1%n0 \product 3%n0)
         :: (2%n0 \product 10%n0)
@@ -4923,7 +4923,7 @@ Example types_collection_all_delivers_map_avl_annotated_sum_splitting
       = Nat0.add
           (Map.Avl.Annotated.sum Nat0.add Nat0.Zero
             (Map.Avl.Annotated.scale Nat0.mul
-              (fun (k : Nat0) . Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (p k)) m))
+              (Support.iverson Nat0.Zero (Nat0.Positive Nat.One) \compose p) m))
           (Map.Avl.Annotated.sum Nat0.add Nat0.Zero
             (Map.Avl.Annotated.scale Nat0.mul
               (fun (k : Nat0) .
@@ -5040,7 +5040,7 @@ Example types_collection_all_delivers_map_avl_annotated_pushing_forward_composit
       Map.Avl.Annotated.Coincident Nat0.Zero
         (Map.Avl.Annotated.push.forward Nat0.add Nat0.Zero h2
           (Map.Avl.Annotated.push.forward Nat0.add Nat0.Zero h1 m))
-        (Map.Avl.Annotated.push.forward Nat0.add Nat0.Zero (fun (k : Nat0) . h2 (h1 k)) m)
+        (Map.Avl.Annotated.push.forward Nat0.add Nat0.Zero (h2 \compose h1) m)
   := Map.Avl.Annotated.Law.pushing.forward.composition.
 
 Example types_collection_all_delivers_map_avl_annotated_scaling_extensionality
@@ -5424,16 +5424,16 @@ Example types_collection_all_delivers_interval_allen_composition_completeness_un
 
 Example types_collection_all_range
   : Range Nat0.Fast.increment
-      (fun (a : Nat0.Fast) (b : Nat0.Fast) . Nat0.Fast.sub.saturating b a)
+      (\swap Nat0.Fast.sub.saturating)
   := Range.introduction Nat0.Fast.increment
-      (fun (a : Nat0.Fast) (b : Nat0.Fast) . Nat0.Fast.sub.saturating b a)
+      (\swap Nat0.Fast.sub.saturating)
       2%nat0_fast_decimal 8%nat0_fast_decimal 3%nat_fast_decimal.
 
 Example types_collection_all_range_inclusive
   : Range.Inclusive Nat0.Fast.increment
-      (fun (a : Nat0.Fast) (b : Nat0.Fast) . Nat0.Fast.sub.saturating b a)
+      (\swap Nat0.Fast.sub.saturating)
   := Range.Inclusive.introduction Nat0.Fast.increment
-      (fun (a : Nat0.Fast) (b : Nat0.Fast) . Nat0.Fast.sub.saturating b a)
+      (\swap Nat0.Fast.sub.saturating)
       2%nat0_fast_decimal 8%nat0_fast_decimal 3%nat_fast_decimal.
 
 Example types_collection_all_delivers_range_induction
@@ -6457,7 +6457,7 @@ Example types_collection_all_computes_list_plus_bind
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_list_plus_ap
-  : List.Plus.ap ((\not) :: [fun (b : Bool) . b])%list_plus (true :: [false])%list_plus
+  : List.Plus.ap ((\not) :: [(\identity)])%list_plus (true :: [false])%list_plus
     = (false :: true :: true :: [false])%list_plus
   := Identity.reflexivity _.
 
@@ -6466,7 +6466,7 @@ Example types_collection_all_delivers_list_plus_applicative
   := _.
 
 Example types_collection_all_computes_list_plus_applicative
-  : ((\not) :: [fun (b : Bool) . b])%list_plus \ap (\pure true)
+  : ((\not) :: [(\identity)])%list_plus \ap (\pure true)
     = (false :: [true])%list_plus
   := Identity.reflexivity _.
 
@@ -6475,7 +6475,7 @@ Example types_collection_all_delivers_list_plus_monad
   := _.
 
 Example types_collection_all_computes_list_plus_monad
-  : (1%n0 :: [2%n0])%list_plus \bind (fun (n : Nat0) . \pure (Nat0.increment n))
+  : (1%n0 :: [2%n0])%list_plus \bind ((\pure) \compose (\increment))
     = (2%n0 :: [3%n0])%list_plus
   := Identity.reflexivity _.
 
@@ -6517,7 +6517,7 @@ Example types_collection_all_delivers_list_fixed_replication_conversion
 
 Example types_collection_all_computes_list_fixed_ap
   : (List.Fixed.ap
-      (List.Fixed.Cons (n := Nat0.Positive (Nat.Successor Nat.One)) \verum (fun (a : Nat0) . a)
+      (List.Fixed.Cons (n := Nat0.Positive (Nat.Successor Nat.One)) \verum (\identity)
         (List.Fixed.Cons \verum (fun (_ : Nat0) . 5%n0) (List.Fixed.Nil \verum)))
       (List.Fixed.Cons \verum 1%n0 (List.Fixed.Cons \verum 2%n0 (List.Fixed.Nil \verum))))
       \into \List[Nat0]
@@ -6677,7 +6677,7 @@ Example types_collection_all_computes_menge_avl_size
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_menge_avl_fold
-  : Menge.Avl.fold (fun (acc : List Nat0) (a : Nat0) . (a :: acc)%list) []%list
+  : Menge.Avl.fold (\swap List.Cons) []%list
       (((3%n0 :: 1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0))
     = (3%n0 :: 2%n0 :: 1%n0 :: [])%list
   := Identity.reflexivity _.

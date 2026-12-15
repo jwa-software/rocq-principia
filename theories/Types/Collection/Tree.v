@@ -84,7 +84,7 @@ Definition size := \fun {A : \Universe} (t : Binary A) .
     | Leaf       => k Nat0.Fast.Zero
     | Node l _ r => go l (\fun (m : \Nat0.Fast) . go r (\fun (n : \Nat0.Fast) . k (\increment (m \add n))))
     end)
-    t (\fun (n : \Nat0.Fast) . n).
+    t (\identity).
 
 #[global]
 Arguments size : simpl never.
@@ -103,7 +103,7 @@ Definition height := \fun {A : \Universe} (t : Binary A) .
     | Leaf       => k Nat0.Fast.Zero
     | Node l _ r => go l (\fun (m : \Nat0.Fast) . go r (\fun (n : \Nat0.Fast) . k (\increment (\max m n))))
     end)
-    t (\fun (n : \Nat0.Fast) . n).
+    t (\identity).
 
 #[global]
 Arguments height : simpl never.
@@ -122,7 +122,7 @@ Instance Tree_Binary_into_list
             | Leaf       => k acc
             | Node l a r => go r acc (\fun (ys : \List[A]) . go l (a :: ys) k)
             end)
-            t [] (\fun (xs : \List[A]) . xs) |}).
+            t [] (\identity) |}).
 
 (* [map] applies [f] to every element and keeps the shape. *)
 (* Tree.Binary.map *)
@@ -131,9 +131,9 @@ Definition map := \fun {A : \Universe} {B : \Universe} (f : A -> B) (t : Binary 
   (fix go (t : Binary A) (k : Binary B -> Binary B) : Binary B :=
     match t with
     | Leaf       => k Leaf
-    | Node l a r => go l (\fun (l' : Binary B) . go r (\fun (r' : Binary B) . k (Node l' (f a) r')))
+    | Node l a r => go l (\fun (l' : Binary B) . go r (k \compose Node l' (f a)))
     end)
-    t (\fun (u : Binary B) . u).
+    t (\identity).
 
 #[global]
 Arguments map : simpl never.
@@ -147,7 +147,7 @@ Definition mirror := \fun {A : \Universe} (t : Binary A) .
     | Leaf       => k Leaf
     | Node l a r => go l (\fun (l' : Binary A) . go r (\fun (r' : Binary A) . k (Node r' a l')))
     end)
-    t (\fun (u : Binary A) . u).
+    t (\identity).
 
 #[global]
 Arguments mirror : simpl never.
@@ -194,7 +194,7 @@ Definition all := \fun {A : \Universe} (p : A -> \Bool) (t : Binary A) .
     | Leaf       => k true
     | Node l a r => go l (\fun (x : \Bool) . go r (\fun (y : \Bool) . k (x \and ((p a) \and y))))
     end)
-    t (\fun (b : \Bool) . b).
+    t (\identity).
 
 #[global]
 Arguments all : simpl never.
@@ -213,7 +213,7 @@ Definition equal_to := \fun {A : \Universe} (tester : A -> A -> \Bool) (t : Bina
         go l1 l2 (\fun (x : \Bool) . go r1 r2 (\fun (y : \Bool) . k (x \and (tester a1 a2 \and y))))
     | _,             _             => k false
     end)
-    t u (\fun (b : \Bool) . b).
+    t u (\identity).
 
 #[global]
 Arguments equal_to : simpl never.
@@ -235,7 +235,7 @@ Definition absorb := \fun {A : \Universe} {S : \Universe} {Code : \Universe} {H 
     | Leaf       => k (Hasher.absorb false s)
     | Node l a r => go l (Hasher.absorb true s) (\fun (s' : S) . go r (absorber a s') k)
     end)
-    t s (\fun (s' : S) . s').
+    t s (\identity).
 
 #[global]
 Arguments absorb : simpl never.
@@ -255,7 +255,7 @@ Definition member := \fun {A : \Universe} {C : Comparable A} (a : A) (t : Binary
     | Leaf       => k false
     | Node l b r => go l (\fun (x : \Bool) . go r (\fun (y : \Bool) . k (x \or ((a == b) \or y))))
     end)
-    t (\fun (b : \Bool) . b).
+    t (\identity).
 
 #[global]
 Arguments member : simpl never.
@@ -414,7 +414,7 @@ Lemma loop
       (fix go (t : Binary A) (k : Binary B -> Binary B) : Binary B :=
         match t with
         | Leaf       => k Leaf
-        | Node l a r => go l (\fun (l' : Binary B) . go r (\fun (r' : Binary B) . k (Node l' (f a) r')))
+        | Node l a r => go l (\fun (l' : Binary B) . go r (k \compose Node l' (f a)))
         end)
         t k
       = k (map f t).
@@ -447,13 +447,13 @@ End case. (* Tree.Binary.Law.mapping.case *)
 
 (* Tree.Binary.Law.mapping.identity *)
 Theorem identity
-  : \forall (A : \Universe) (t : Binary A), map (\fun (a : A) . a) t = t.
+  : \forall (A : \Universe) (t : Binary A), map (\identity) t = t.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
-    -> (mapping1.case.recurrence (\fun (a : A) . a) &l &a &r),
+    -> (mapping1.case.recurrence (\identity) &l &a &r),
     -> &IHl,
     -> &IHr
     in |- *.
@@ -464,7 +464,7 @@ Qed.
 Theorem composition
   : \forall (A : \Universe) (B : \Universe) (C : \Universe) (f : A -> B) (g : B -> C)
       (t : Binary A),
-      map g (map f t) = map (\fun (a : A) . g (f a)) t.
+      map g (map f t) = map (g \compose f) t.
 Proof.
   intros A B C f g t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
@@ -472,7 +472,7 @@ Proof.
   leibniz
     -> (mapping1.case.recurrence &f &l &a &r),
     -> (mapping1.case.recurrence &g (map &f &l) (&f &a) (map &f &r)),
-    -> (mapping1.case.recurrence (\fun (a : A) . &g (&f a)) &l &a &r),
+    -> (mapping1.case.recurrence (&g \compose &f) &l &a &r),
     -> &IHl,
     -> &IHr
     in |- *.
@@ -1097,7 +1097,7 @@ Qed.
 (* Tree.Binary.Law.quantification.all.reflection *)
 Theorem reflection
   : \forall {A : \Universe} (p : A -> \Bool) (t : Binary A),
-      Assert (all p t) \Biconditional All (\fun (a : A) . Assert (p a)) t.
+      Assert (all p t) \Biconditional All (Assert \compose p) t.
 Proof.
   intros A p t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.

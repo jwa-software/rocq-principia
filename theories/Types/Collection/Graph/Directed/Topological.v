@@ -117,7 +117,7 @@ Definition arrange
                     match finish (others s l) with
                     | None       => None
                     | Some order =>
-                        Some (List.fold.left (\fun (u : \List[K]) (x : K) . List.Cons x u)
+                        Some (List.fold.left (\swap List.Cons)
                           (List.Cons s order) acc)
                     end
                 | Nat.Successor fuel' => go fuel' (others s l) (List.Cons s acc)
@@ -527,7 +527,7 @@ Lemma loop
                     match finish (others s l) with
                     | None       => None
                     | Some order =>
-                        Some (List.fold.left (\fun (u : \List[K]) (x : K) . List.Cons x u)
+                        Some (List.fold.left (\swap List.Cons)
                           (List.Cons s order) acc)
                     end
                 | Nat.Successor fuel' => go fuel' (others s l) (List.Cons s acc)
@@ -537,7 +537,7 @@ Lemma loop
         p l acc
       = match arrange g (Nat0.Positive p) l with
         | None       => None
-        | Some order => Some (List.fold.left (\fun (u : \List[K]) (x : K) . List.Cons x u) order acc)
+        | Some order => Some (List.fold.left (\swap List.Cons) order acc)
         end.
 Proof.
   intros K E R O g p.

@@ -68,7 +68,7 @@ Definition ordered
           k ((Tree.Binary.all (\fun (b : A) . (b \precedes a)) l)
             \and ((Tree.Binary.all (\fun (b : A) . (a \precedes b)) r) \and (x \and y)))))
     end)
-    t (\fun (b : \Bool) . b).
+    t (\identity).
 
 #[global]
 Arguments ordered : simpl never.
@@ -113,10 +113,10 @@ Definition insert
         match (a <=> b) with
         | Comparison.Less    => go l (\fun (l' : Tree.Binary A) . k (Tree.Binary.Node l' b r))
         | Comparison.Equal   => k (Tree.Binary.Node l b r)
-        | Comparison.Greater => go r (\fun (r' : Tree.Binary A) . k (Tree.Binary.Node l b r'))
+        | Comparison.Greater => go r (k \compose Tree.Binary.Node l b)
         end
     end)
-    t (\fun (t' : Tree.Binary A) . t').
+    t (\identity).
 
 #[global]
 Arguments insert : simpl never.
@@ -142,7 +142,7 @@ Definition minimum := \fun {A : \Universe} (t : Tree.Binary A) .
              | Some (m \product l') => Some (m \product (Tree.Binary.Node l' a r))
              end))
     end)
-    t (\fun (o : Option (A \Product Tree.Binary A)) . o).
+    t (\identity).
 
 #[global]
 Arguments minimum : simpl never.
@@ -178,10 +178,10 @@ Definition remove
         match (a <=> b) with
         | Comparison.Less    => go l (\fun (l' : Tree.Binary A) . k (Tree.Binary.Node l' b r))
         | Comparison.Equal   => k (join l r)
-        | Comparison.Greater => go r (\fun (r' : Tree.Binary A) . k (Tree.Binary.Node l b r'))
+        | Comparison.Greater => go r (k \compose Tree.Binary.Node l b)
         end
     end)
-    t (\fun (t' : Tree.Binary A) . t').
+    t (\identity).
 
 #[global]
 Arguments remove : simpl never.
@@ -559,7 +559,7 @@ Lemma loop
             match (a <=> b) with
             | Comparison.Less    => go l (\fun (l' : Tree.Binary A) . k (Tree.Binary.Node l' b r))
             | Comparison.Equal   => k (Tree.Binary.Node l b r)
-            | Comparison.Greater => go r (\fun (r' : Tree.Binary A) . k (Tree.Binary.Node l b r'))
+            | Comparison.Greater => go r (k \compose Tree.Binary.Node l b)
             end
         end)
         t k
@@ -1190,7 +1190,7 @@ Lemma loop
             match (a <=> b) with
             | Comparison.Less    => go l (\fun (l' : Tree.Binary A) . k (Tree.Binary.Node l' b r))
             | Comparison.Equal   => k (join l r)
-            | Comparison.Greater => go r (\fun (r' : Tree.Binary A) . k (Tree.Binary.Node l b r'))
+            | Comparison.Greater => go r (k \compose Tree.Binary.Node l b)
             end
         end)
         t k

@@ -134,7 +134,7 @@ Instance List_into_menge_avl
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Into.into :=
         \fun (l : \List[A]) .
-          List.fold.left (\fun (s : Avl A) (a : A) . insert a s) \empty l |}).
+          List.fold.left (\swap insert) \empty l |}).
 
 (* The set of the elements written, in any order and with repeats: [{ 3, 1, 3 }] holds [1] and
  * [3].
@@ -496,11 +496,11 @@ Module iteration. (* Menge.Avl.Law.insertion.iteration *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s0 : Avl A) (k : \List[A]),
-      a \in List.fold.left (\fun (u : Avl A) (b : A) . insert b u) s0 k
+      a \in List.fold.left (\swap insert) s0 k
       \Biconditional a \in s0 \Disjunction a \in k.
 Proof.
   intros A E R O a s0 k.
-  let ins := \fun (u : Avl &A) (b : &A) . insert b u.
+  let ins : Avl &A -> &A -> Avl &A := (\swap insert).
   let &ins in |- *.
   extro &s0.
   match &k with | | b k' by IH end by List.induction.

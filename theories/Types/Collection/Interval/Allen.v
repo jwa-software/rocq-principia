@@ -162,8 +162,8 @@ Module hash. (* Interval.Allen.hash *)
 (* Interval.Allen.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Allen -> S -> S] *)
 Definition absorb :=
-  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (r : Allen) (s : S) .
-  Nat0.hash.absorb (index r) s.
+  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} .
+    (Nat0.hash.absorb \compose index : Allen -> S -> S).
 
 End hash. (* Interval.Allen.hash *)
 

@@ -792,11 +792,11 @@ Module iteration. (* Menge.Ordered.Law.insertion.iteration *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s0 : T A) (k : \List[A]),
-      test.member a (List.fold.left (\fun (u : T A) (b : A) . insert b u) s0 k) = true
+      test.member a (List.fold.left (\swap insert) s0 k) = true
       \Biconditional test.member a s0 = true \Disjunction a \in k.
 Proof.
   intros A E R O a s0 k.
-  let ins := \fun (u : T &A) (b : &A) . insert b u.
+  let ins : T &A -> &A -> T &A := (\swap insert).
   let &ins in |- *.
   extro &s0.
   match &k with | | b k' by IH end by List.induction.

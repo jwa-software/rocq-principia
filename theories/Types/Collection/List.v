@@ -134,7 +134,7 @@ Fixpoint left {A : \Universe} {B : \Universe} (f : B -> A -> B) (z : B) (l : \Li
 (* List.fold.right *)
 (* [\forall {A : \Universe} {B : \Universe}, (A -> B -> B) -> B -> \List[A] -> B] *)
 Definition right := \fun {A : \Universe} {B : \Universe} (f : A -> B -> B) (z : B) (l : \List[A]) .
-  fold.left (\fun (b : B) (a : A) . f a b) z (fold.left (\fun (r : \List[A]) (a : A) . a :: r) [] l).
+  fold.left (\swap f) z (fold.left (\swap List.Cons) [] l).
 
 (* The elements [x] of [l], each read as [g x], combined in their order by
  * [plus], with [zero] for the empty list; its laws ask the class the two must
@@ -145,7 +145,7 @@ Definition right := \fun {A : \Universe} {B : \Universe} (f : A -> B -> B) (z : 
 Definition map
   := \fun {X : \Universe} {A : \Universe} (plus : A -> A -> A) (zero : A) (g : X -> A)
       (l : \List[X]) .
-  fold.right (\fun (x : X) (r : A) . plus (g x) r) zero l.
+  fold.right (plus \compose g) zero l.
 
 End fold. (* List.fold *)
 
@@ -169,7 +169,7 @@ Instance List_sized
 (* List.reverse *)
 (* [\forall {A : \Universe}, \List[A] -> \List[A]] *)
 Definition reverse := \fun {A : \Universe} (l : \List[A]) .
-  fold.left (\fun (r : \List[A]) (a : A) . a :: r) [] l.
+  fold.left (\swap List.Cons) [] l.
 
 (* The elements of [l1], reversed, are put one by one in front of [l2], so two
  * passes of [fold.left] concatenate without a stack that grows with [l1].
@@ -177,7 +177,7 @@ Definition reverse := \fun {A : \Universe} (l : \List[A]) .
 (* List.concat *)
 (* [\forall {A : \Universe}, \List[A] -> \List[A] -> \List[A]] *)
 Definition concat := \fun {A : \Universe} (l1 : \List[A]) (l2 : \List[A]) .
-  fold.left (\fun (r : \List[A]) (a : A) . a :: r) l2 (reverse l1).
+  fold.left (\swap List.Cons) l2 (reverse l1).
 
 #[global]
 Notation "l1 ++ l2" := (concat l1 l2)
@@ -225,7 +225,7 @@ Fixpoint Bounded {A : \Universe} (n : \Nat0) (l : \List[A]) {struct l} : \Prop :
 (* List.map *)
 (* [\forall {A : \Universe} {B : \Universe}, (A -> B) -> \List[A] -> \List[B]] *)
 Definition map := \fun {A : \Universe} {B : \Universe} (f : A -> B) (l : \List[A]) .
-  reverse (fold.left (\fun (r : \List[B]) (a : A) . f a :: r) [] l).
+  reverse (fold.left (\swap (List.Cons \compose f)) [] l).
 
 (* Each element handed to [f], and the lists [f] gives joined in order. *)
 (* List.bind *)
@@ -344,9 +344,9 @@ Module accumulator. (* List.Law.concatenation.accumulator *)
 (* List.Law.concatenation.accumulator.generality *)
 Theorem generality
   : \forall {A : \Universe} (k : \List[A]) (m : \List[A]) (l : \List[A]),
-      fold.left (\fun (r : \List[A]) (a : A) . a :: r) k
-        (fold.left (\fun (r : \List[A]) (a : A) . a :: r) m l)
-      = fold.left (\fun (r : \List[A]) (a : A) . a :: r) (l ++ k) m.
+      fold.left (\swap List.Cons) k
+        (fold.left (\swap List.Cons) m l)
+      = fold.left (\swap List.Cons) (l ++ k) m.
 Proof.
   intros A k m l.
   extro &m.
@@ -354,22 +354,22 @@ Proof.
   - intro m.
     quod idem est.
   - intro m.
-    euclid fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) &k
-             (fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) &m (&a :: &l'))
-      = fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) &k
-          (fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) (&a :: &m) &l')
+    euclid fold.left (\swap List.Cons) &k
+             (fold.left (\swap List.Cons) &m (&a :: &l'))
+      = fold.left (\swap List.Cons) &k
+          (fold.left (\swap List.Cons) (&a :: &m) &l')
           per definitionem
-      = fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) (&l' ++ &k) (&a :: &m)
+      = fold.left (\swap List.Cons) (&l' ++ &k) (&a :: &m)
           per &IH (&a :: &m)
-      = fold.left (\fun (r : \List[&A]) (b : &A) . b :: r)
-          (fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) (&l' ++ &k) (&a :: [])) &m
+      = fold.left (\swap List.Cons)
+          (fold.left (\swap List.Cons) (&l' ++ &k) (&a :: [])) &m
           per definitionem
-      = fold.left (\fun (r : \List[&A]) (b : &A) . b :: r)
-          (fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) &k
-            (fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) (&a :: []) &l'))
+      = fold.left (\swap List.Cons)
+          (fold.left (\swap List.Cons) &k
+            (fold.left (\swap List.Cons) (&a :: []) &l'))
           &m
           per &IH (&a :: [])
-      = fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) ((&a :: &l') ++ &k) &m
+      = fold.left (\swap List.Cons) ((&a :: &l') ++ &k) &m
           per definitionem.
 Qed.
 
@@ -384,10 +384,10 @@ Theorem recurrence
 Proof.
   intros A a l1 l2.
   euclid (&a :: &l1) ++ &l2
-    = fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) &l2
-        (fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) (&a :: []) &l1)
+    = fold.left (\swap List.Cons) &l2
+        (fold.left (\swap List.Cons) (&a :: []) &l1)
         per definitionem
-    = fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) (&l1 ++ &l2) (&a :: [])
+    = fold.left (\swap List.Cons) (&l1 ++ &l2) (&a :: [])
         per concatenation1.accumulator.generality &l2 (&a :: []) &l1
     = &a :: (&l1 ++ &l2)
         per definitionem.
@@ -528,7 +528,7 @@ Proof.
   lemma swap
     : \forall (k : \Nat0.Fast) (m : \List[&A]),
         fold.left (\fun (n : \Nat0.Fast) (_ : &A) . \increment n) k
-          (fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) m &l)
+          (fold.left (\swap List.Cons) m &l)
         = fold.left (\fun (n : \Nat0.Fast) (_ : &A) . \increment n)
             (fold.left (\fun (n : \Nat0.Fast) (_ : &A) . \increment n) k m) &l.
   {
@@ -865,10 +865,10 @@ Module insert. (* List.insert *)
 Definition via := \fun {A : \Universe} (ordering : A -> A -> \Bool) (a : A) (l : \List[A]) .
   (fix go (m : \List[A]) (r : \List[A]) : \List[A] :=
     match m with
-    | []      => fold.left (\fun (s : \List[A]) (x : A) . x :: s) (a :: []) r
+    | []      => fold.left (\swap List.Cons) (a :: []) r
     | b :: m' =>
         match ordering a b with
-        | true  => fold.left (\fun (s : \List[A]) (x : A) . x :: s) (a :: m) r
+        | true  => fold.left (\swap List.Cons) (a :: m) r
         | false => go m' (b :: r)
         end
     end)
@@ -898,11 +898,11 @@ Definition via
   := \fun {A : \Universe} (ordering : A -> A -> \Bool) (l1 : \List[A]) (l2 : \List[A]) .
   (fix go (m1 : \List[A]) (m2 : \List[A]) (r : \List[A]) {struct m1} : \List[A] :=
     match m1 with
-    | []       => fold.left (\fun (s : \List[A]) (x : A) . x :: s) m2 r
+    | []       => fold.left (\swap List.Cons) m2 r
     | a :: m1' =>
         (fix walk (k : \List[A]) (r : \List[A]) : \List[A] :=
           match k with
-          | []      => fold.left (\fun (s : \List[A]) (x : A) . x :: s) m1 r
+          | []      => fold.left (\swap List.Cons) m1 r
           | b :: k' =>
               match ordering a b with
               | true  => go m1' k (a :: r)
@@ -959,10 +959,10 @@ Definition via
   := \fun {A : \Universe} (ordering : A -> A -> \Bool) (l : \List[A]) (s : \List[\List[A]]) .
   (fix go (c : \List[A]) (t : \List[\List[A]]) (r : \List[\List[A]]) : \List[\List[A]] :=
     match t with
-    | []      => fold.left (\fun (u : \List[\List[A]]) (x : \List[A]) . x :: u) (c :: []) r
+    | []      => fold.left (\swap List.Cons) (c :: []) r
     | m :: t' =>
         match m with
-        | []     => fold.left (\fun (u : \List[\List[A]]) (x : \List[A]) . x :: u) (c :: t') r
+        | []     => fold.left (\swap List.Cons) (c :: t') r
         | _ :: _ => go (List.merge.via ordering c m) t' ([] :: r)
         end
     end)
@@ -1024,11 +1024,11 @@ Definition insert
       (l : \List[A]) .
   (fix go (m : \List[A]) (r : \List[A]) : \List[A] :=
     match m with
-    | []      => fold.left (\fun (s : \List[A]) (x : A) . x :: s) (a :: []) r
+    | []      => fold.left (\swap List.Cons) (a :: []) r
     | b :: m' =>
         match (a <=> b) with
-        | Comparison.Less    => fold.left (\fun (s : \List[A]) (x : A) . x :: s) (a :: m) r
-        | Comparison.Equal   => fold.left (\fun (s : \List[A]) (x : A) . x :: s) m r
+        | Comparison.Less    => fold.left (\swap List.Cons) (a :: m) r
+        | Comparison.Equal   => fold.left (\swap List.Cons) m r
         | Comparison.Greater => go m' (b :: r)
         end
     end)
@@ -1047,8 +1047,8 @@ Definition remove
     | []      => reverse r
     | b :: m' =>
         match (a <=> b) with
-        | Comparison.Less    => fold.left (\fun (s : \List[A]) (x : A) . x :: s) m r
-        | Comparison.Equal   => fold.left (\fun (s : \List[A]) (x : A) . x :: s) m' r
+        | Comparison.Less    => fold.left (\swap List.Cons) m r
+        | Comparison.Equal   => fold.left (\swap List.Cons) m' r
         | Comparison.Greater => go m' (b :: r)
         end
     end)
@@ -1067,11 +1067,11 @@ Definition union
       (m : \List[A]) .
   (fix go (l : \List[A]) (m : \List[A]) (r : \List[A]) {struct l} : \List[A] :=
     match l with
-    | []      => fold.left (\fun (s : \List[A]) (x : A) . x :: s) m r
+    | []      => fold.left (\swap List.Cons) m r
     | a :: l' =>
         (fix walk (k : \List[A]) (r : \List[A]) : \List[A] :=
           match k with
-          | []      => fold.left (\fun (s : \List[A]) (x : A) . x :: s) l r
+          | []      => fold.left (\swap List.Cons) l r
           | b :: k' =>
               match (a <=> b) with
               | Comparison.Less    => go l' k (a :: r)
@@ -1123,7 +1123,7 @@ Definition difference
     | a :: l' =>
         (fix walk (k : \List[A]) (r : \List[A]) : \List[A] :=
           match k with
-          | []      => fold.left (\fun (s : \List[A]) (x : A) . x :: s) l r
+          | []      => fold.left (\swap List.Cons) l r
           | b :: k' =>
               match (a <=> b) with
               | Comparison.Less    => go l' k (a :: r)
@@ -1341,7 +1341,7 @@ Instance Option_into_list
 (* List.collect *)
 (* [\forall {S : \Universe} {A : \Universe} {I : Iterator S A}, S -> \List[A]] *)
 Definition collect := \fun {S : \Universe} {A : \Universe} {I : Iterator S A} (s : S) .
-  reverse (Iterator.fold (\fun (r : \List[A]) (b : A) . b :: r) [] s).
+  reverse (Iterator.fold (\swap List.Cons) [] s).
 
 Module test. (* List.test *)
 
@@ -1427,7 +1427,7 @@ Instance List_iterable
   : \forall {A : \Universe}, Iterable \List[A] A :=
   \fun (A : \Universe) .
     ({| Iterable.State := \List[A]
-      ; Iterable.seed := \fun (l : \List[A]) . l
+      ; Iterable.seed := \fun (l : \List[A]) . \identity l
       ; Iterable.iterator :=
           {| Iterator.next := \fun (l : \List[A]) . pop l ; Iterator.wf := wf |} |}).
 
@@ -1656,7 +1656,7 @@ Module accumulator. (* List.Law.reversal.accumulator *)
 (* List.Law.reversal.accumulator.generality *)
 Theorem generality
   : \forall {A : \Universe} (k : \List[A]) (l : \List[A]),
-      fold.left (\fun (r : \List[A]) (a : A) . a :: r) k l = reverse l ++ k.
+      fold.left (\swap List.Cons) k l = reverse l ++ k.
 Proof.
   intros A k l.
   extro &k.
@@ -1664,13 +1664,13 @@ Proof.
   - intro k.
     quod idem est.
   - intro k.
-    euclid fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) &k (&a :: &l')
-      = fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) (&a :: &k) &l' per definitionem
+    euclid fold.left (\swap List.Cons) &k (&a :: &l')
+      = fold.left (\swap List.Cons) (&a :: &k) &l' per definitionem
       = reverse &l' ++ (&a :: &k)                                          per &IH (&a :: &k)
       = reverse &l' ++ ((&a :: []) ++ &k)                                  per definitionem
       = (reverse &l' ++ (&a :: [])) ++ &k
           per concatenation.associativity (reverse &l') (&a :: []) &k
-      = fold.left (\fun (r : \List[&A]) (b : &A) . b :: r) (&a :: []) &l' ++ &k
+      = fold.left (\swap List.Cons) (&a :: []) &l' ++ &k
           per &IH (&a :: [])
       = reverse (&a :: &l') ++ &k                                          per definitionem.
 Qed.
@@ -1778,12 +1778,12 @@ End composition. (* List.Law.folding.left.composition *)
 (* List.Law.folding.left.reversal *)
 Theorem reversal
   : \forall {A : \Universe} {B : \Universe} (f : B -> A -> B) (z : B) (l : \List[A]),
-      fold.left f z l = fold.right (\fun (a : A) (b : B) . f b a) z (reverse l).
+      fold.left f z l = fold.right (\swap f) z (reverse l).
 Proof.
   intros A B f z l.
   euclid fold.left &f &z &l
     = fold.left &f &z (reverse (reverse &l))                         per reversal1.involution &l
-    = fold.right (\fun (a : &A) (b : &B) . &f b a) &z (reverse &l)   per definitionem.
+    = fold.right (\swap &f) &z (reverse &l)   per definitionem.
 Qed.
 
 End left. (* List.Law.folding.left *)
@@ -1808,13 +1808,13 @@ Theorem recurrence
 Proof.
   intros A B f z a l.
   euclid fold.right &f &z (&a :: &l)
-    = fold.left (\fun (b : &B) (c : &A) . &f c b) &z (reverse (&a :: &l))   per definitionem
-    = fold.left (\fun (b : &B) (c : &A) . &f c b) &z (reverse &l ++ &a :: [])
+    = fold.left (\swap &f) &z (reverse (&a :: &l))   per definitionem
+    = fold.left (\swap &f) &z (reverse &l ++ &a :: [])
         per reversal1.case.recurrence &a &l
-    = fold.left (\fun (b : &B) (c : &A) . &f c b)
-        (fold.left (\fun (b : &B) (c : &A) . &f c b) &z (reverse &l)) (&a :: [])
+    = fold.left (\swap &f)
+        (fold.left (\swap &f) &z (reverse &l)) (&a :: [])
         per folding1.left.composition.over.concatenation
-              (\fun (b : &B) (c : &A) . &f c b) &z (reverse &l) (&a :: [])
+              (\swap &f) &z (reverse &l) (&a :: [])
     = &f &a (fold.right &f &z &l)                                           per definitionem.
 Qed.
 
@@ -2049,7 +2049,7 @@ Module accumulator. (* List.Law.mapping.accumulator *)
 (* List.Law.mapping.accumulator.generality *)
 Theorem generality
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (k : \List[B]) (l : \List[A]),
-      fold.left (\fun (r : \List[B]) (a : A) . f a :: r) k l = reverse (map f l) ++ k.
+      fold.left (\swap (List.Cons \compose f)) k l = reverse (map f l) ++ k.
 Proof.
   intros A B f k l.
   extro &k.
@@ -2057,19 +2057,19 @@ Proof.
   - intro k.
     quod idem est.
   - intro k.
-    euclid fold.left (\fun (r : \List[&B]) (b : &A) . &f b :: r) &k (&a :: &l')
-      = fold.left (\fun (r : \List[&B]) (b : &A) . &f b :: r) (&f &a :: &k) &l'
+    euclid fold.left (\swap (List.Cons \compose &f)) &k (&a :: &l')
+      = fold.left (\swap (List.Cons \compose &f)) (&f &a :: &k) &l'
           per definitionem
       = reverse (map &f &l') ++ (&f &a :: &k)               per &IH (&f &a :: &k)
       = reverse (map &f &l') ++ ((&f &a :: []) ++ &k)       per definitionem
       = (reverse (map &f &l') ++ (&f &a :: [])) ++ &k
           per concatenation.associativity (reverse (map &f &l')) (&f &a :: []) &k
-      = fold.left (\fun (r : \List[&B]) (b : &A) . &f b :: r) (&f &a :: []) &l' ++ &k
+      = fold.left (\swap (List.Cons \compose &f)) (&f &a :: []) &l' ++ &k
           per &IH (&f &a :: [])
-      = reverse (reverse (fold.left (\fun (r : \List[&B]) (b : &A) . &f b :: r) (&f &a :: []) &l'))
+      = reverse (reverse (fold.left (\swap (List.Cons \compose &f)) (&f &a :: []) &l'))
           ++ &k
           per reversal1.involution
-                (fold.left (\fun (r : \List[&B]) (b : &A) . &f b :: r) (&f &a :: []) &l')
+                (fold.left (\swap (List.Cons \compose &f)) (&f &a :: []) &l')
       = reverse (map &f (&a :: &l')) ++ &k                  per definitionem.
 Qed.
 
@@ -2099,7 +2099,7 @@ Lemma mapping_case_recurrence
 Proof.
   intros A B f a l.
   euclid map &f (&a :: &l)
-    = reverse (fold.left (\fun (r : \List[&B]) (b : &A) . &f b :: r) (&f &a :: []) &l)
+    = reverse (fold.left (\swap (List.Cons \compose &f)) (&f &a :: []) &l)
         per definitionem
     = reverse (reverse (map &f &l) ++ (&f &a :: []))
         per mapping1.accumulator.generality &f (&f &a :: []) &l
@@ -2131,12 +2131,12 @@ Module mapping2. (* List.Law.mapping *)
 
 (* List.Law.mapping.identity *)
 Theorem identity
-  : \forall {A : \Universe} (l : \List[A]), map (\fun a . a) l = l.
+  : \forall {A : \Universe} (l : \List[A]), map (\identity) l = l.
 Proof.
   intros A l.
   match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   leibniz
-    -> (mapping_case_recurrence (\fun (b : &A) . b) &a &l'),
+    -> (mapping_case_recurrence (\identity) &a &l'),
     -> &IH
     in |- *.
   quod idem est.
@@ -2146,7 +2146,7 @@ Qed.
 Theorem composition
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B) (g : B -> C)
       (l : \List[A]),
-    map g (map f l) = map (\fun a . g (f a)) l.
+    map g (map f l) = map (g \compose f) l.
 Proof.
   intros A B C f g l.
   match &l with | | a l' by IH end by List.induction; try? [quod idem est].
@@ -2154,11 +2154,11 @@ Proof.
     = map &g (&f &a :: map &f &l')                        per mapping_case_recurrence &f &a &l'
     = &g (&f &a) :: map &g (map &f &l')
         per mapping_case_recurrence &g (&f &a) (map &f &l')
-    = &g (&f &a) :: map (\fun (b : &A) . &g (&f b)) &l'   per &IH
-    = (\fun (b : &A) . &g (&f b)) &a :: map (\fun (b : &A) . &g (&f b)) &l'
+    = &g (&f &a) :: map (&g \compose &f) &l'   per &IH
+    = (&g \compose &f) &a :: map (&g \compose &f) &l'
         per definitionem
-    = map (\fun (b : &A) . &g (&f b)) (&a :: &l')
-        per mapping_case_recurrence (\fun (b : &A) . &g (&f b)) &a &l'.
+    = map (&g \compose &f) (&a :: &l')
+        per mapping_case_recurrence (&g \compose &f) &a &l'.
 Qed.
 
 (* List.Law.mapping.extensionality *)
@@ -2560,10 +2560,10 @@ End distributivity. (* List.Law.application.distributivity *)
 
 (* List.Law.application.identity *)
 Theorem identity
-  : \forall {A : \Universe} (l : \List[A]), ap ((\fun (a : A) . a) :: []) l = l.
+  : \forall {A : \Universe} (l : \List[A]), ap ((\identity) :: []) l = l.
 Proof.
   intros A l.
-  leibniz (symm (application2.mapping (\fun (a : &A) . a) &l)) in |- *.
+  leibniz (symm (application2.mapping (\identity) &l)) in |- *.
   ipso (mapping.identity &l).
 Qed.
 
@@ -2571,25 +2571,25 @@ Qed.
 Theorem composition
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} (u : \List[B -> C])
       (v : \List[A -> B]) (w : \List[A]),
-      ap (ap (ap ((\fun (g : B -> C) (f : A -> B) (a : A) . g (f a)) :: []) u) v) w = ap u (ap v w).
+      ap (ap (ap ((\compose) :: []) u) v) w = ap u (ap v w).
 Proof.
   intros A B C u v w.
-  leibniz (symm (application2.mapping (\fun (g : &B -> &C) (f : &A -> &B) (a : &A) . g (f a)) &u))
+  leibniz
+    (symm (application2.mapping (B := (&A -> &B) -> &A -> &C) (\compose) &u))
     in |- *.
   lemma natural
     : \forall (g : &B -> &C) (v' : \List[&A -> &B]),
-        ap (map (\fun (f : &A -> &B) (a : &A) . g (f a)) v') &w = map g (ap v' &w).
+        ap (map ((\compose) g) v') &w = map g (ap v' &w).
   {
     intros g v'.
     match &v' with | Nil | Cons f (v'' by IH) end by List.induction; try? [quod idem est].
-    leibniz (mapping_case_recurrence (\fun (f' : &A -> &B) (a : &A) . &g (f' a)) &f &v'') in |- *.
+    leibniz (mapping_case_recurrence ((\compose) &g) &f &v'') in |- *.
     leibniz
       -> (application1.case.recurrence
-            ((\fun (f' : &A -> &B) (a : &A) . &g (f' a)) &f)
-            (map (\fun (f' : &A -> &B) (a : &A) . &g (f' a)) &v'') &w),
+            (&g \compose &f)
+            (map ((\compose) &g) &v'') &w),
       -> (application1.case.recurrence &f &v'' &w)
       in |- *.
-    apply \beta-reduction to |- *.
     leibniz
       -> &IH,
       -> (mapping_distributivity &g (map &f &w) (ap &v'' &w)),
@@ -2599,19 +2599,18 @@ Proof.
   }
   match &u with | Nil | Cons g (u' by IH) end by List.induction; try? [quod idem est].
   leibniz
-    (mapping_case_recurrence (\fun (g' : &B -> &C) (f : &A -> &B) (a : &A) . g' (f a)) &g &u')
+    (mapping_case_recurrence (B := (&A -> &B) -> &A -> &C) (\compose) &g &u')
     in |- *.
   leibniz
     -> (application1.case.recurrence
-          ((\fun (g' : &B -> &C) (f : &A -> &B) (a : &A) . g' (f a)) &g)
-          (map (\fun (g' : &B -> &C) (f : &A -> &B) (a : &A) . g' (f a)) &u') &v),
+          ((\compose) &g)
+          (map (\compose) &u') &v),
     -> (application1.case.recurrence &g &u' (ap &v &w))
     in |- *.
-  apply \beta-reduction to |- *.
   let proof joined
     := application2.distributivity.over.concatenation
-        (map (\fun (f : &A -> &B) (a : &A) . &g (f a)) &v)
-        (ap (map (\fun (g' : &B -> &C) (f : &A -> &B) (a : &A) . g' (f a)) &u') &v) &w.
+        (map ((\compose) &g) &v)
+        (ap (map (\compose) &u') &v) &w.
   leibniz
     -> &joined,
     -> (natural &g &v),
@@ -3975,7 +3974,7 @@ Lemma loop
         | _ :: _, []         => reverse r
         end)
         m1 m2 r
-      = fold.left (\fun (s : \List[A \Product B]) (x : A \Product B) . x :: s) (zip m1 m2) r.
+      = fold.left (\swap List.Cons) (zip m1 m2) r.
 Proof.
   intros A B m1.
   match &m1 with | Nil | Cons a (m1' by IH) end by List.induction.
@@ -4129,7 +4128,7 @@ Lemma loop
         | _ :: _, []         => reverse r
         end)
         m1 m2 r
-      = fold.left (\fun (s : \List[C]) (x : C) . x :: s) (zip.avec f m1 m2) r.
+      = fold.left (\swap List.Cons) (zip.avec f m1 m2) r.
 Proof.
   intros A B C f m1.
   match &m1 with | Nil | Cons a (m1' by IH) end by List.induction.
@@ -4758,7 +4757,7 @@ Lemma loop
             end
         end)
         k m r
-      = fold.left (\fun (s : \List[A]) (x : A) . x :: s) (take k m) r.
+      = fold.left (\swap List.Cons) (take k m) r.
 Proof.
   intros A m.
   match &m with | Nil | Cons a (m' by IH) end by List.induction.
@@ -5655,7 +5654,7 @@ Proof.
   apply \beta-reduction to |- *.
   lemma under
     : \forall (P : &B -> \Prop) (k : \List[&A]),
-        All P (map &f k) \Biconditional All (\fun (a : &A) . P (&f a)) k.
+        All P (map &f k) \Biconditional All (P \compose &f) k.
   {
     intros P k.
     match &k with | | a k' by IH end by List.induction.
@@ -5952,15 +5951,15 @@ Lemma loop
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (a : A) (m : \List[A]) (r : \List[A]),
       (fix go (m : \List[A]) (r : \List[A]) : \List[A] :=
         match m with
-        | []      => fold.left (\fun (s : \List[A]) (x : A) . x :: s) (a :: []) r
+        | []      => fold.left (\swap List.Cons) (a :: []) r
         | b :: m' =>
             match ordering a b with
-            | true  => fold.left (\fun (s : \List[A]) (x : A) . x :: s) (a :: m) r
+            | true  => fold.left (\swap List.Cons) (a :: m) r
             | false => go m' (b :: r)
             end
         end)
         m r
-      = fold.left (\fun (s : \List[A]) (x : A) . x :: s) (insert.via ordering a m) r.
+      = fold.left (\swap List.Cons) (insert.via ordering a m) r.
 Proof.
   intros A ordering a m.
   match &m with | Nil | Cons b (m' by IH) end by List.induction.
@@ -6255,11 +6254,11 @@ Lemma loop
       (r : \List[A]),
       (fix go (m1 : \List[A]) (m2 : \List[A]) (r : \List[A]) {struct m1} : \List[A] :=
         match m1 with
-        | []       => fold.left (\fun (s : \List[A]) (x : A) . x :: s) m2 r
+        | []       => fold.left (\swap List.Cons) m2 r
         | a :: m1' =>
             (fix walk (k : \List[A]) (r : \List[A]) : \List[A] :=
               match k with
-              | []      => fold.left (\fun (s : \List[A]) (x : A) . x :: s) m1 r
+              | []      => fold.left (\swap List.Cons) m1 r
               | b :: k' =>
                   match ordering a b with
                   | true  => go m1' k (a :: r)
@@ -6269,7 +6268,7 @@ Lemma loop
               m2 r
         end)
         m1 m2 r
-      = fold.left (\fun (s : \List[A]) (x : A) . x :: s) (merge.via ordering m1 m2) r.
+      = fold.left (\swap List.Cons) (merge.via ordering m1 m2) r.
 Proof.
   intros A ordering m1.
   match &m1 with | Nil | Cons a (m1' by IH) end by List.induction.
@@ -6866,15 +6865,15 @@ Lemma loop
       (r : \List[\List[A]]),
       (fix go (c : \List[A]) (t : \List[\List[A]]) (r : \List[\List[A]]) : \List[\List[A]] :=
         match t with
-        | []      => fold.left (\fun (u : \List[\List[A]]) (x : \List[A]) . x :: u) (c :: []) r
+        | []      => fold.left (\swap List.Cons) (c :: []) r
         | m :: t' =>
             match m with
-            | []     => fold.left (\fun (u : \List[\List[A]]) (x : \List[A]) . x :: u) (c :: t') r
+            | []     => fold.left (\swap List.Cons) (c :: t') r
             | _ :: _ => go (List.merge.via ordering c m) t' ([] :: r)
             end
         end)
         c t r
-      = fold.left (\fun (u : \List[\List[A]]) (x : \List[A]) . x :: u)
+      = fold.left (\swap List.Cons)
           (sort.merge.push.via ordering c t) r.
 Proof.
   intros A ordering t.
@@ -7421,16 +7420,16 @@ Lemma loop
       (m : \List[A]) (r : \List[A]),
       (fix go (m : \List[A]) (r : \List[A]) : \List[A] :=
         match m with
-        | []      => fold.left (\fun (s : \List[A]) (x : A) . x :: s) (a :: []) r
+        | []      => fold.left (\swap List.Cons) (a :: []) r
         | b :: m' =>
             match (a <=> b) with
-            | Comparison.Less    => fold.left (\fun (s : \List[A]) (x : A) . x :: s) (a :: m) r
-            | Comparison.Equal   => fold.left (\fun (s : \List[A]) (x : A) . x :: s) m r
+            | Comparison.Less    => fold.left (\swap List.Cons) (a :: m) r
+            | Comparison.Equal   => fold.left (\swap List.Cons) m r
             | Comparison.Greater => go m' (b :: r)
             end
         end)
         m r
-      = fold.left (\fun (s : \List[A]) (x : A) . x :: s) (sorted.insert a m) r.
+      = fold.left (\swap List.Cons) (sorted.insert a m) r.
 Proof.
   intros A E R O a m.
   match &m with | Nil | Cons b (m' by IH) end by List.induction.
@@ -7664,13 +7663,13 @@ Lemma loop
         | []      => reverse r
         | b :: m' =>
             match (a <=> b) with
-            | Comparison.Less    => fold.left (\fun (s : \List[A]) (x : A) . x :: s) m r
-            | Comparison.Equal   => fold.left (\fun (s : \List[A]) (x : A) . x :: s) m' r
+            | Comparison.Less    => fold.left (\swap List.Cons) m r
+            | Comparison.Equal   => fold.left (\swap List.Cons) m' r
             | Comparison.Greater => go m' (b :: r)
             end
         end)
         m r
-      = fold.left (\fun (s : \List[A]) (x : A) . x :: s) (sorted.remove a m) r.
+      = fold.left (\swap List.Cons) (sorted.remove a m) r.
 Proof.
   intros A E R O a m.
   match &m with | Nil | Cons b (m' by IH) end by List.induction.
@@ -7940,11 +7939,11 @@ Lemma loop
       (l : \List[A]) (m : \List[A]) (r : \List[A]),
       (fix go (l : \List[A]) (m : \List[A]) (r : \List[A]) {struct l} : \List[A] :=
         match l with
-        | []      => fold.left (\fun (s : \List[A]) (x : A) . x :: s) m r
+        | []      => fold.left (\swap List.Cons) m r
         | a :: l' =>
             (fix walk (k : \List[A]) (r : \List[A]) : \List[A] :=
               match k with
-              | []      => fold.left (\fun (s : \List[A]) (x : A) . x :: s) l r
+              | []      => fold.left (\swap List.Cons) l r
               | b :: k' =>
                   match (a <=> b) with
                   | Comparison.Less    => go l' k (a :: r)
@@ -7955,7 +7954,7 @@ Lemma loop
               m r
         end)
         l m r
-      = fold.left (\fun (s : \List[A]) (x : A) . x :: s) (sorted.union l m) r.
+      = fold.left (\swap List.Cons) (sorted.union l m) r.
 Proof.
   intros A E R O l.
   match &l with | Nil | Cons a (l' by IH) end by List.induction.
@@ -8230,7 +8229,7 @@ Lemma loop
               m r
         end)
         l m r
-      = fold.left (\fun (s : \List[A]) (x : A) . x :: s) (sorted.intersection l m) r.
+      = fold.left (\swap List.Cons) (sorted.intersection l m) r.
 Proof.
   intros A E R O l.
   match &l with | Nil | Cons a (l' by IH) end by List.induction.
@@ -8471,7 +8470,7 @@ Lemma loop
         | a :: l' =>
             (fix walk (k : \List[A]) (r : \List[A]) : \List[A] :=
               match k with
-              | []      => fold.left (\fun (s : \List[A]) (x : A) . x :: s) l r
+              | []      => fold.left (\swap List.Cons) l r
               | b :: k' =>
                   match (a <=> b) with
                   | Comparison.Less    => go l' k (a :: r)
@@ -8482,7 +8481,7 @@ Lemma loop
               m r
         end)
         l m r
-      = fold.left (\fun (s : \List[A]) (x : A) . x :: s) (sorted.difference l m) r.
+      = fold.left (\swap List.Cons) (sorted.difference l m) r.
 Proof.
   intros A E R O l.
   match &l with | Nil | Cons a (l' by IH) end by List.induction.
@@ -10204,8 +10203,8 @@ Module collection. (* List.Law.collection *)
 #[local]
 Lemma loop
   : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} (s : S) (acc : \List[A]),
-      Iterator.fold (\fun (r : \List[A]) (b : A) . b :: r) acc s
-      = Iterator.fold (\fun (r : \List[A]) (b : A) . b :: r) [] s ++ acc.
+      Iterator.fold (\swap List.Cons) acc s
+      = Iterator.fold (\swap List.Cons) [] s ++ acc.
 Proof.
   intros S A I s.
   lemma step
@@ -10213,34 +10212,33 @@ Proof.
         (\fun (x' : &S) (x : &S) . \forsome (a : &A), Iterator.next x = Some (a \product x'))
         (\fun (x : &S) .
           \forall (acc : \List[&A]),
-            Iterator.fold (\fun (r : \List[&A]) (b : &A) . b :: r) acc x
-            = Iterator.fold (\fun (r : \List[&A]) (b : &A) . b :: r) [] x ++ acc).
+            Iterator.fold (\swap List.Cons) acc x
+            = Iterator.fold (\swap List.Cons) [] x ++ acc).
   {
     unfold Induction.Step in |- *.
     intros x recurse acc.
     match (Iterator.next &x) with | | p end |- e.
     - leibniz
-        -> (Iterator.Law.folding.case.base (\fun (r : \List[&A]) (b : &A) . b :: r) &acc &x &e),
-        -> (Iterator.Law.folding.case.base (\fun (r : \List[&A]) (b : &A) . b :: r) [] &x &e)
+        -> (Iterator.Law.folding.case.base (\swap List.Cons) &acc &x &e),
+        -> (Iterator.Law.folding.case.base (\swap List.Cons) [] &x &e)
         in |- *.
       quod idem est.
     - match &p with | a x' end.
       leibniz
-        -> (Iterator.Law.folding.case.recurrence (\fun (r : \List[&A]) (b : &A) . b :: r)
+        -> (Iterator.Law.folding.case.recurrence (\swap List.Cons)
               &acc &x &a &x' &e),
-        -> (Iterator.Law.folding.case.recurrence (\fun (r : \List[&A]) (b : &A) . b :: r)
+        -> (Iterator.Law.folding.case.recurrence (\swap List.Cons)
               [] &x &a &x' &e)
         in |- *.
       let proof r := &recurse &x' (Exists.introduction &a (refl (Some (&a \product &x')))).
-      simpl.
       leibniz
-        -> (&r (&a :: &acc)),
-        -> (&r (&a :: []))
+        -> (&r ((\swap List.Cons) &acc &a)),
+        -> (&r ((\swap List.Cons) [] &a))
         in |- *.
       ipso
         (symm
           (concatenation.associativity
-            (Iterator.fold (\fun (r : \List[&A]) (b : &A) . b :: r) [] &x') (&a :: []) &acc)).
+            (Iterator.fold (\swap List.Cons) [] &x') (&a :: []) &acc)).
   }
   ipso (WF.recursion (W := Iterator.wf) &step &s).
 Qed.
@@ -10253,7 +10251,7 @@ Proof.
   intros S A I s e.
   unfold collect in |- *.
   leibniz
-    (Iterator.Law.folding.case.base (\fun (r : \List[&A]) (b : &A) . b :: r) [] &s &e)
+    (Iterator.Law.folding.case.base (\swap List.Cons) [] &s &e)
     in |- *.
   quod idem est.
 Qed.
@@ -10267,12 +10265,12 @@ Proof.
   intros S A I s a s' e.
   unfold collect in |- *.
   leibniz
-    -> (Iterator.Law.folding.case.recurrence (\fun (r : \List[&A]) (b : &A) . b :: r)
+    -> (Iterator.Law.folding.case.recurrence (\swap List.Cons)
           [] &s &a &s' &e),
-    -> (collection.loop &s' ((\fun (r : \List[&A]) (b : &A) . b :: r) [] &a)),
+    -> (collection.loop &s' ((\swap List.Cons) [] &a)),
     -> (reversal.antidistributivity.over.concatenation
-          (Iterator.fold (\fun (r : \List[&A]) (b : &A) . b :: r) [] &s')
-          ((\fun (r : \List[&A]) (b : &A) . b :: r) [] &a))
+          (Iterator.fold (\swap List.Cons) [] &s')
+          ((\swap List.Cons) [] &a))
     in |- *.
   quod idem est.
 Qed.
@@ -10761,14 +10759,14 @@ Theorem left
   : \forall {X : \Universe} {A : \Universe} {plus : A -> A -> A} {zero : A} {times : A -> A -> A}
         {one : A}
       {S : Semi.Ring plus zero times one} (c : A) (g : X -> A) (l : \List[X]),
-      fold.map plus zero (\fun (x : X) . times c (g x)) l = times c (fold.map plus zero g l).
+      fold.map plus zero (times c \compose g) l = times c (fold.map plus zero g l).
 Proof.
   intros X A plus zero times one S c g l.
   match &l with | | x l' by IH end by List.induction.
   - match (Annihilative.annihilativity &c) with | _ r end.
     ipso &r.
   - leibniz
-      -> (folding2.map.case.recurrence &plus &zero (\fun (x : &X) . &times &c (&g x)) &x &l'),
+      -> (folding2.map.case.recurrence &plus &zero (&times &c \compose &g) &x &l'),
       -> (folding2.map.case.recurrence &plus &zero &g &x &l')
       in |- *.
     leibniz &IH in |- *.
@@ -10874,7 +10872,7 @@ Theorem homomorphism
   : \forall {X : \Universe} {A : \Universe} {B : \Universe} (plus : A -> A -> A) (zero : A)
       (plus' : B -> B -> B) (zero' : B) (f : A -> B) (g : X -> A) (l : \List[X]),
       (\forall (a : A) (b : A), f (plus a b) = plus' (f a) (f b)) \Conjunction f zero = zero' ->
-      f (fold.map plus zero g l) = fold.map plus' zero' (\fun (x : X) . f (g x)) l.
+      f (fold.map plus zero g l) = fold.map plus' zero' (f \compose g) l.
 Proof.
   intros X A B plus zero plus' zero' f g l h.
   match &h with | hp hz end.
@@ -10882,7 +10880,7 @@ Proof.
   - ipso &hz.
   - leibniz
       -> (folding2.map.case.recurrence &plus &zero &g &x &l'),
-      -> (folding2.map.case.recurrence &plus' &zero' (\fun (x : &X) . &f (&g x)) &x &l')
+      -> (folding2.map.case.recurrence &plus' &zero' (&f \compose &g) &x &l')
       in |- *.
     leibniz
       -> (&hp (&g &x) (fold.map &plus &zero &g &l')),
@@ -10896,7 +10894,7 @@ Theorem mapping
   : \forall {X : \Universe} {Y : \Universe} {A : \Universe} (plus : A -> A -> A) (zero : A)
         (g : Y -> A)
       (phi : X -> Y) (l : \List[X]),
-      fold.map plus zero g (phi \map l) = fold.map plus zero (\fun (x : X) . g (phi x)) l.
+      fold.map plus zero g (phi \map l) = fold.map plus zero (g \compose phi) l.
 Proof.
   intros X Y A plus zero g phi l.
   apply \delta-reduction (_ \map _), List_functor to |- *.
@@ -10907,7 +10905,7 @@ Proof.
   leibniz
     -> (mapping_case_recurrence &phi &x &l'),
     -> (folding2.map.case.recurrence &plus &zero &g (&phi &x) (map &phi &l')),
-    -> (folding2.map.case.recurrence &plus &zero (\fun (x : &X) . &g (&phi x)) &x &l')
+    -> (folding2.map.case.recurrence &plus &zero (&g \compose &phi) &x &l')
     in |- *.
   leibniz &IH in |- *.
   quod idem est.
@@ -11009,7 +11007,7 @@ Theorem catamorphism
   : \forall {X : \Universe} {A : \Universe} (plus : A -> A -> A) (zero : A) (g : X -> A)
         (l : \List[X]),
       fold.map plus zero g l
-      = fold.right (\fun (x : X) (acc : A) . plus (g x) acc) zero l.
+      = fold.right (plus \compose g) zero l.
 Proof.
   intros X A plus zero g l.
   quod idem est.
@@ -11028,11 +11026,11 @@ Module nat0. (* List.Law.folding.map.specialization.sum.nat0 *)
 (* List.Law.folding.map.specialization.sum.nat0.fast *)
 Theorem fast
   : \forall (l : \List[\Nat0.Fast]),
-      fold.map (\add) Nat0.Fast.Zero (\fun (x : \Nat0.Fast) . x) l = List.sum.nat0.fast l.
+      fold.map (\add) Nat0.Fast.Zero (\identity) l = List.sum.nat0.fast l.
 Proof.
   intro l.
   let proof facto
-    := folding2.map.catamorphism (\add) Nat0.Fast.Zero (\fun (x : \Nat0.Fast) . x) &l.
+    := folding2.map.catamorphism (\add) Nat0.Fast.Zero (\identity) &l.
   ipso facto.
 Qed.
 
@@ -11047,10 +11045,10 @@ Module nat0. (* List.Law.folding.map.specialization.product.nat0 *)
 (* List.Law.folding.map.specialization.product.nat0.fast *)
 Theorem fast
   : \forall (l : \List[\Nat0.Fast]),
-      fold.map (\mul) 1 (\fun (x : \Nat0.Fast) . x) l = List.product.nat0.fast l.
+      fold.map (\mul) 1 (\identity) l = List.product.nat0.fast l.
 Proof.
   intro l.
-  ipso (folding2.map.catamorphism (\mul) 1 (\fun (x : \Nat0.Fast) . x) &l).
+  ipso (folding2.map.catamorphism (\mul) 1 (\identity) &l).
 Qed.
 
 End nat0. (* List.Law.folding.map.specialization.product.nat0 *)
