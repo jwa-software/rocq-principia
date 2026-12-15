@@ -8,6 +8,8 @@ From Principia Require Import Coding.Machine.Bit.
 From Principia Require Import Coding.Machine.Byte.
 From Principia Require Import Coding.Machine.Unsigned.U8.
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Collection.List.
@@ -2149,6 +2151,11 @@ Existing Instance Ascii.Ascii_comparable.
 Existing Instance Ascii.Ascii_hash.
 #[export]
 Existing Instance Ascii.Ascii_ordered.
+
+#[export]
+Instance Ascii_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Ascii.Precedes) (\min) (\max) :=
+  Ordered.Law.lattice.distributive.
 
 
 Export (notations) Ascii.String.

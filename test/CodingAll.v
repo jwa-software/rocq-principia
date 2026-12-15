@@ -1358,3 +1358,13 @@ Example coding_all_computes_json_hash
         ((true \product (false \product false))
           \product ((false \product (false \product false)) :: [])%list)
   := Identity.reflexivity _.
+
+Example coding_all_delivers_lattices
+  : forall (x : U8) (y : U8) (i : I64) (j : I64) (a : Ascii) (b : Ascii) (d : Date) (e : Date),
+      (x [= y)%lattice = Closure.Reflexive U8.LessThan x y
+      /\ (i [= j)%lattice = Closure.Reflexive I64.LessThan i j
+      /\ (a [= b)%lattice = Closure.Reflexive Ascii.Precedes a b
+      /\ (d [= e)%lattice = Closure.Reflexive Date.Precedes d e
+  := fun (x : U8) (y : U8) (i : I64) (j : I64) (a : Ascii) (b : Ascii) (d : Date) (e : Date) .
+    Identity.reflexivity _ \conj Identity.reflexivity _
+      \conj Identity.reflexivity _ \conj Identity.reflexivity _.

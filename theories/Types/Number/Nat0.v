@@ -7398,8 +7398,13 @@ Instance Nat0_divides_partial_order
 #[export]
 Instance Nat0_min_max_bounded_below_lattice
   : Lattice.Bounded.Below (Closure.Reflexive Nat0.LessThan) (\min) (\max) Nat0.Zero :=
-  {| Lattice.Bounded.Below.lattice := Ordered_min_max_lattice
+  {| Lattice.Bounded.Below.lattice := Ordered.Law.lattice
   ; Lattice.Bounded.Below.bottom := Nat0.Law.order.bottom |}.
+
+#[export]
+Instance Nat0_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Nat0.LessThan) (\min) (\max) :=
+  Ordered.Law.lattice.distributive.
 
 #[export]
 Instance Nat0_and_semigroup

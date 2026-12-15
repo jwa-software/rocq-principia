@@ -809,11 +809,40 @@ Example types_all_computes_option_adjoin
     /\ Option.adjoin Nat0.add (Some 2%n0) (Some 3%n0) = Some 5%n0
   := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
-Example types_all_delivers_ordered_min_max_lattice
+Example types_all_delivers_ordered_lattice
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       Lattice (Closure.Reflexive R) (@Ordered.min A E R O) (@Ordered.max A E R O)
   := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) .
-      Ordered_min_max_lattice.
+      Ordered.Law.lattice.
+
+Example types_all_delivers_menge_ordered_lattice_of_inclusion
+  : forall (s : Menge.Ordered Nat) (t : Menge.Ordered Nat),
+      (s [= t)%lattice = Menge.Ordered.Included s t
+  := fun (s : Menge.Ordered Nat) (t : Menge.Ordered Nat) .
+      Identity.reflexivity (Menge.Ordered.Included s t).
+
+Example types_all_delivers_nat0_fast_lattice
+  : forall (m : Nat0.Fast) (n : Nat0.Fast), (m [= n)%lattice = (m <= n)%nat0_fast
+  := fun (m : Nat0.Fast) (n : Nat0.Fast) . Identity.reflexivity (m <= n)%nat0_fast.
+
+Example types_all_delivers_number_lattices
+  : forall (p : Nat) (q : Nat) (b : Nat.Fast) (c : Nat.Fast) (z : Integer) (w : Integer)
+      (r : Rational) (s : Rational) (r' : Rational.Fast) (s' : Rational.Fast)
+      (x : Bin.Signed) (y : Bin.Signed),
+      ((p [= q)%lattice = (p <= q)%n)
+      /\ ((b [= c)%lattice = (b <= c)%nat_fast)
+      /\ ((z [= w)%lattice = (z <= w)%z)
+      /\ ((r [= s)%lattice = (r <= s)%q)
+      /\ ((r' [= s')%lattice = (r' <= s')%q_fast)
+      /\ ((x [= y)%lattice = (x <= y)%b)
+  := fun (p : Nat) (q : Nat) (b : Nat.Fast) (c : Nat.Fast) (z : Integer) (w : Integer)
+      (r : Rational) (s : Rational) (r' : Rational.Fast) (s' : Rational.Fast)
+      (x : Bin.Signed) (y : Bin.Signed) .
+      Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+        \conj Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _.
+
+Fail Definition types_all_refuses_lattice_not_declared
+  := fun (l : List Nat) (m : List Nat) . (l [= m)%lattice.
 
 Example types_all_delivers_nat0_lattice
   : forall (m : Nat0) (n : Nat0),
@@ -851,11 +880,11 @@ Example types_all_delivers_order_beside_compare
   : forall (m : Nat0) (n : Nat0), (m <= n)%n0 -> (m <= n)%n0
   := fun (m : Nat0) (n : Nat0) (h : (m <= n)%n0) . match h with | x => x end.
 
-Example types_all_delivers_ordered_min_max_distributive_lattice
+Example types_all_delivers_ordered_lattice_distributive
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       Lattice.Distributive (Closure.Reflexive R) (@Ordered.min A E R O) (@Ordered.max A E R O)
   := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) .
-      _.
+      Ordered.Law.lattice.distributive.
 
 Example types_all_delivers_nat0_min_max_bounded_below_lattice
   : Lattice.Bounded.Below (Closure.Reflexive Nat0.LessThan) (\min) (\max) Nat0.Zero

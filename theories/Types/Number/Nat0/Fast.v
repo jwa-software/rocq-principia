@@ -4985,6 +4985,11 @@ Instance Nat0_Fast_min_semigroup
     := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
 #[export]
+Instance Nat0_Fast_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Nat0.Fast.LessThan) (\min) (\max) :=
+  Ordered.Law.lattice.distributive.
+
+#[export]
 Instance Nat0_Fast_max_monoid
   : Monoid (\max) Nat0.Fast.Zero :=
   {| Monoid.semi_group :=

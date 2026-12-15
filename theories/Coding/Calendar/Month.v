@@ -3,6 +3,8 @@
  *)
 
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Former.Option.
@@ -633,3 +635,8 @@ Existing Instance Month.Month_comparable.
 Existing Instance Month.Month_hash.
 #[export]
 Existing Instance Month.Month_ordered.
+
+#[export]
+Instance Month_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Month.Precedes) (\min) (\max) :=
+  Ordered.Law.lattice.distributive.

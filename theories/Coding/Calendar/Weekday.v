@@ -3,6 +3,8 @@
  *)
 
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Former.Option.
@@ -524,3 +526,8 @@ Existing Instance Weekday.Weekday_comparable.
 Existing Instance Weekday.Weekday_hash.
 #[export]
 Existing Instance Weekday.Weekday_ordered.
+
+#[export]
+Instance Weekday_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Weekday.Precedes) (\min) (\max) :=
+  Ordered.Law.lattice.distributive.

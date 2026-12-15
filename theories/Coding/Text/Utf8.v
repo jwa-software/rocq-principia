@@ -11,6 +11,8 @@ From Principia Require Import Coding.Machine.Unsigned.U32.
 From Principia Require Import Coding.Machine.Word.W32.
 From Principia Require Import Coding.Text.Ascii.
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Collection.List.
@@ -3354,6 +3356,11 @@ Existing Instance Utf8.Utf8_comparable.
 Existing Instance Utf8.Utf8_hash.
 #[export]
 Existing Instance Utf8.Utf8_ordered.
+
+#[export]
+Instance Utf8_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Utf8.Precedes) (\min) (\max) :=
+  Ordered.Law.lattice.distributive.
 
 
 Export (notations) Utf8.String.

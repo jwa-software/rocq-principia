@@ -6,6 +6,8 @@ From Principia Require Import Coding.Calendar.Gregorian.Date.
 From Principia Require Import Coding.Calendar.Month.
 From Principia Require Import Coding.Calendar.Weekday.
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Former.Assert.
@@ -1834,3 +1836,8 @@ Existing Instance IsoWeekDate.IsoWeekDate_comparable.
 Existing Instance IsoWeekDate.IsoWeekDate_hash.
 #[export]
 Existing Instance IsoWeekDate.IsoWeekDate_ordered.
+
+#[export]
+Instance IsoWeekDate_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive IsoWeekDate.Precedes) (\min) (\max) :=
+  Ordered.Law.lattice.distributive.

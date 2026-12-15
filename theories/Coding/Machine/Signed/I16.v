@@ -13,6 +13,8 @@ From Principia Require Import Coding.Machine.Modular.
 From Principia Require Import Coding.Machine.Signed.
 From Principia Require Import Coding.Machine.Word.W16.
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
@@ -307,6 +309,11 @@ Existing Instance I16.I16_comparable.
 Existing Instance I16.I16_hash.
 #[export]
 Existing Instance I16.I16_ordered.
+
+#[export]
+Instance I16_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive I16.LessThan) (\min) (\max) :=
+  Ordered.Law.lattice.distributive.
 
 #[export]
 Instance I16_add_monoid

@@ -580,7 +580,7 @@ Instance Extended_min_max_bounded_below_lattice
         (Closure.Reflexive (Precedes R))
         (Ordered.min (A := Extended A)) (Ordered.max (A := Extended A)) \ninf :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Lattice.Bounded.Below.lattice := Ordered_min_max_lattice
+    ({| Lattice.Bounded.Below.lattice := Ordered.Law.lattice
       ; Lattice.Bounded.Below.bottom := Extended.Law.order.bottom R |}).
 
 (* Under the [<=] of the order, [\pinf] is the top of the lattice of [min] and [max]. *)
@@ -592,7 +592,7 @@ Instance Extended_min_max_bounded_above_lattice
         (Closure.Reflexive (Precedes R))
         (Ordered.min (A := Extended A)) (Ordered.max (A := Extended A)) \pinf :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Lattice.Bounded.Above.lattice := Ordered_min_max_lattice
+    ({| Lattice.Bounded.Above.lattice := Ordered.Law.lattice
       ; Lattice.Bounded.Above.top := Extended.Law.order.top R |}).
 
 #[export]
@@ -606,6 +606,16 @@ Instance Extended_min_max_bounded_lattice
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Bounded.bounded_below_lattice := Extended_min_max_bounded_below_lattice
       ; Lattice.Bounded.bounded_above_lattice := Extended_min_max_bounded_above_lattice |}).
+
+#[export]
+Instance Extended_min_max_distributive_lattice
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
+      {O : Ordered R},
+      Lattice.Distributive
+        (Closure.Reflexive (Precedes R))
+        (Ordered.min (A := Extended A)) (Ordered.max (A := Extended A)) :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    Ordered.Law.lattice.distributive.
 
 End Extended. (* Extended *)
 
@@ -646,6 +656,8 @@ Existing Instance Extended.Extended_min_max_bounded_above_lattice.
 
 #[export]
 Existing Instance Extended.Extended_min_max_bounded_lattice.
+#[export]
+Existing Instance Extended.Extended_min_max_distributive_lattice.
 
 Export (notations) Extended.
 

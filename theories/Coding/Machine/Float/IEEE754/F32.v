@@ -5,6 +5,8 @@
 From Principia Require Import Coding.Machine.Float.IEEE754.
 From Principia Require Import Coding.Machine.Unsigned.U32.
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Number.Binary.Bin.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
@@ -257,3 +259,8 @@ Existing Instance F32.F32_comparable.
 Existing Instance F32.F32_hash.
 #[export]
 Existing Instance F32.F32_ordered.
+
+#[export]
+Instance F32_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive F32.totalOrder.LessThan) (\min) (\max) :=
+  Ordered.Law.lattice.distributive.

@@ -13,6 +13,8 @@ From Principia Require Import Coding.Machine.Modular.
 From Principia Require Import Coding.Machine.Unsigned.
 From Principia Require Import Coding.Machine.Word.W32.
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
@@ -261,6 +263,11 @@ Existing Instance U32.U32_comparable.
 Existing Instance U32.U32_hash.
 #[export]
 Existing Instance U32.U32_ordered.
+
+#[export]
+Instance U32_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive U32.LessThan) (\min) (\max) :=
+  Ordered.Law.lattice.distributive.
 
 #[export]
 Instance U32_add_monoid

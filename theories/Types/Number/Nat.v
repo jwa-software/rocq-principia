@@ -8,8 +8,10 @@ From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
 From Principia Require Import Relation.Accessible.
+From Principia Require Import Relation.Closure.
 From Principia Require Import Relation.Induced.
 From Principia Require Import Relation.Induction.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Relation.WF.
 From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Types.Base.Bool.
@@ -1585,6 +1587,11 @@ Existing Instance Nat.Nat_comparable.
 Existing Instance Nat.Nat_hash.
 #[export]
 Existing Instance Nat.Nat_ordered.
+
+#[export]
+Instance Nat_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Nat.LessThan) (\min) (\max) :=
+  Ordered.Law.lattice.distributive.
 
 #[export]
 Instance Nat_add_semigroup

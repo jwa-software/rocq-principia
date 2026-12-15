@@ -9,6 +9,8 @@ From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Ring.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Tactic.SIMPL.
 From Principia Require Import Tactic.UNFOLD.
@@ -3698,6 +3700,11 @@ Existing Instance Integer.Integer_comparable.
 Existing Instance Integer.Integer_hash.
 #[export]
 Existing Instance Integer.Integer_ordered.
+
+#[export]
+Instance Integer_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Integer.LessThan) (\min) (\max) :=
+  Ordered.Law.lattice.distributive.
 
 #[export]
 Instance Integer_add_monoid : Monoid (\add) Integer.Zero :=

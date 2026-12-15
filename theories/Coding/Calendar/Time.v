@@ -3,6 +3,8 @@
  *)
 
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Former.Assert.
@@ -1107,9 +1109,19 @@ Existing Instance Time.Time_comparable.
 Existing Instance Time.Time_hash.
 #[export]
 Existing Instance Time.Time_ordered.
+
+#[export]
+Instance Time_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Time.Precedes) (\min) (\max) :=
+  Ordered.Law.lattice.distributive.
 #[export]
 Existing Instance Time.Unix.Time_Unix_comparable.
 #[export]
 Existing Instance Time.Unix.Time_Unix_hash.
 #[export]
 Existing Instance Time.Unix.Time_Unix_ordered.
+
+#[export]
+Instance Time_Unix_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Time.Unix.Precedes) (\min) (\max) :=
+  Ordered.Law.lattice.distributive.

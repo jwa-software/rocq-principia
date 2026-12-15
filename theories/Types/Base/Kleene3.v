@@ -659,8 +659,13 @@ Instance Kleene3_min_max_bounded_lattice
   : Lattice.Bounded (Closure.Reflexive Kleene3.TruthPrecedes) (\min) (\max)
       Kleene3.false Kleene3.true :=
   {| Lattice.Bounded.bounded_below_lattice :=
-      {| Lattice.Bounded.Below.lattice := Ordered_min_max_lattice
+      {| Lattice.Bounded.Below.lattice := Ordered.Law.lattice
       ; Lattice.Bounded.Below.bottom := Kleene3.Law.truth.bottom |}
   ; Lattice.Bounded.bounded_above_lattice :=
-      {| Lattice.Bounded.Above.lattice := Ordered_min_max_lattice
+      {| Lattice.Bounded.Above.lattice := Ordered.Law.lattice
       ; Lattice.Bounded.Above.top := Kleene3.Law.truth.top |} |}.
+
+#[export]
+Instance Kleene3_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Kleene3.TruthPrecedes) (\min) (\max) :=
+  Ordered.Law.lattice.distributive.

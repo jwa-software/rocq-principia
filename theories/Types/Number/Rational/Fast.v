@@ -10,6 +10,8 @@ From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Ring.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Tactic.SIMPL.
 From Principia Require Import Tactic.UNFOLD.
@@ -1273,6 +1275,11 @@ Instance Rational_Fast_ordered
    ; Ordered.irreflexivity := Rational.Fast.Law.order.strict.irreflexivity
    ; Ordered.transitivity  := Rational.Fast.Law.order.strict.transitivity
    ; Ordered.trichotomy    := Rational.Fast.Law.order.strict.trichotomy |}.
+
+#[export]
+Instance Rational_Fast_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Rational.Fast.LessThan) (\min) (\max) :=
+  Ordered.Law.lattice.distributive.
 
 (* The tests, [compare], [min] and [max] as the instances above write them, moved into
  * [Rational] by [mutatis mutandis] along the conversion into [Rational], an order embedding.
