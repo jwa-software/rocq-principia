@@ -59,7 +59,7 @@ What this section says of `U8` holds of every unsigned width, and what it says o
 - **The arithmetic wraps.** `\add`, `\sub` and `\mul` are taken modulo `U8.modulus`: `(200 \add 100)%u8` is `44`, and `(127 \add 1)%i8` is `-128`.
 - **A flag says when the result is exact.** `U8.add.avec.carry` returns the carry with the sum, and `I8.add.avec.overflow` the overflow, so a program that must not wrap can test it. A law named `specification`, under `overflow`, states when the flag is clear.
 - **Division and remainder answer an `Option`**, `None` for a divisor of `0`: `(200 \div 7)%u8` is `Some 28` and `(200 \modulo 7)%u8` is `Some 4`. The signed division rounds toward zero, and its remainder takes the sign of the dividend: `((-7) \div 2)%i8` is `Some (-3)` and `((-7) \modulo 2)%i8` is `Some (-1)`.
-- **The bounds have names.** `U8.Zero` and `U8.Max` for an unsigned type, `I8.Min` and `I8.Max` for a signed one.
+- **The bounds have names.** `U8.Zero` and `U8.max` for an unsigned type, `I8.min` and `I8.max` for a signed one.
 - **The value is a binary number.** `x \into \Nat0.Fast` reads an unsigned value as a `Nat0.Fast`, and `x \into Bin.Signed` a signed one as a `Bin.Signed`. Every operation has a law, under `conversion`, that states it against that value, which is how a proof about the bits becomes a proof about numbers.
 - **It widens without being written.** An unsigned value stands wherever a `Nat0.Fast` is expected, and a signed one wherever a `Bin.Signed` is: with `x` and `y` of type `U8`, `(x : \Nat0.Fast) \add (y : \Nat0.Fast)` adds their values without wrapping, where `x \add y` wraps.
 - **Two widths meet through the value.** `U16.interpret.nat0.fast x` reads an `x : U8` as a `U16`, and the same function keeps the low bits of a wider `x`.
@@ -80,4 +80,4 @@ What this section says of `U8` holds of every unsigned width, and what it says o
 
 ---
 
-*Last revision: 2026-12-14*
+*Last revision: 2026-12-16*

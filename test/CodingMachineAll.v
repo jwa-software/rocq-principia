@@ -1191,11 +1191,11 @@ Example coding_machine_all_computes_i8_no_overflow
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i8_minimum
-  : I8.Min = (-128)%i8
+  : I8.min = (-128)%i8
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i8_maximum
-  : I8.Max = 127%i8
+  : I8.max = 127%i8
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_i8_addition_clear
@@ -1227,7 +1227,7 @@ Example coding_machine_all_computes_i8_subtraction_clear
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_i8_negation_minimum
-  : (- I8.Min = I8.Min)%i8
+  : (- I8.min = I8.min)%i8
   := I8.Law.negation.minimum.
 
 Example coding_machine_all_delivers_i8_wrapping_negation
@@ -1258,17 +1258,17 @@ Example coding_machine_all_delivers_i8_wrapping_lower
   := I8.Law.wrapping.lower.
 
 Example coding_machine_all_delivers_i8_negation_exactness
-  : forall (x : I8), ~ (x = I8.Min)
+  : forall (x : I8), ~ (x = I8.min)
     -> (- x)%i8 \into Bin.Signed = Bin.Signed.negate (x \into Bin.Signed)
   := I8.Law.negation.exactness.
 
 Example coding_machine_all_delivers_i8_incrementation_exactness
-  : forall (x : I8), ~ (x = I8.Max)
+  : forall (x : I8), ~ (x = I8.max)
     -> (x + I8.One)%i8 \into Bin.Signed = ((x \into Bin.Signed) + 1)%b
   := I8.Law.incrementation.exactness.
 
 Example coding_machine_all_delivers_i8_decrementation_exactness
-  : forall (x : I8), ~ (x = I8.Min)
+  : forall (x : I8), ~ (x = I8.min)
     -> (x - I8.One)%i8 \into Bin.Signed = ((x \into Bin.Signed) - 1)%b
   := I8.Law.decrementation.exactness.
 
@@ -1318,11 +1318,11 @@ Example coding_machine_all_delivers_i8_overflow_subtraction_right_antitonicity
 
 Example coding_machine_all_delivers_i8_negation_reversal
   : forall (x : I8) (y : I8),
-      ~ (x = I8.Min) -> ~ (y = I8.Min) -> ((x < y <-> - y < - x)%i8)
+      ~ (x = I8.min) -> ~ (y = I8.min) -> ((x < y <-> - y < - x)%i8)
   := I8.Law.negation.reversal.
 
 Example coding_machine_all_delivers_i8_incrementation_extensivity
-  : forall (x : I8), ~ (x = I8.Max) -> (x < x + I8.One)%i8
+  : forall (x : I8), ~ (x = I8.max) -> (x < x + I8.One)%i8
   := I8.Law.incrementation.extensivity.
 
 Example coding_machine_all_delivers_i8_incrementation_specification
@@ -1330,11 +1330,11 @@ Example coding_machine_all_delivers_i8_incrementation_specification
   := I8.Law.incrementation.specification.
 
 Example coding_machine_all_delivers_i8_incrementation_sufficiency
-  : forall (x : I8) (y : I8), ~ (x = I8.Max) -> (x + I8.One <= y -> x < y)%i8
+  : forall (x : I8) (y : I8), ~ (x = I8.max) -> (x + I8.One <= y -> x < y)%i8
   := I8.Law.incrementation.sufficiency.
 
 Example coding_machine_all_delivers_i8_decrementation_extensivity
-  : forall (x : I8), ~ (x = I8.Min) -> (x - I8.One < x)%i8
+  : forall (x : I8), ~ (x = I8.min) -> (x - I8.One < x)%i8
   := I8.Law.decrementation.extensivity.
 
 Example coding_machine_all_computes_i64_addition_past_maximum
@@ -1347,7 +1347,7 @@ Example coding_machine_all_computes_i64_addition_to_maximum
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_i16_bound_lower
-  : forall (x : I16), (I16.Min <= x)%i16
+  : forall (x : I16), (I16.min <= x)%i16
   := I16.Law.bound.lower.
 
 Example coding_machine_all_delivers_i16_overflow_subtraction_exactness
@@ -1362,7 +1362,7 @@ Example coding_machine_all_delivers_i16_incrementation_specification
   := I16.Law.incrementation.specification.
 
 Example coding_machine_all_delivers_i32_bound_upper
-  : forall (x : I32), (x <= I32.Max)%i32
+  : forall (x : I32), (x <= I32.max)%i32
   := I32.Law.bound.upper.
 
 Example coding_machine_all_delivers_i32_overflow_addition_monotonicity
@@ -1373,7 +1373,7 @@ Example coding_machine_all_delivers_i32_overflow_addition_monotonicity
   := I32.Law.overflow.addition.monotonicity.
 
 Example coding_machine_all_delivers_i32_negation_minimum
-  : (- I32.Min = I32.Min)%i32
+  : (- I32.min = I32.min)%i32
   := I32.Law.negation.minimum.
 
 Example coding_machine_all_delivers_i64_overflow_addition_specification
@@ -1386,12 +1386,12 @@ Example coding_machine_all_delivers_i64_overflow_addition_specification
   := I64.Law.overflow.addition.specification.
 
 Example coding_machine_all_delivers_i64_negation_exactness
-  : forall (x : I64), ~ (x = I64.Min)
+  : forall (x : I64), ~ (x = I64.min)
     -> (- x)%i64 \into Bin.Signed = Bin.Signed.negate (x \into Bin.Signed)
   := I64.Law.negation.exactness.
 
 Example coding_machine_all_computes_u8_maximum
-  : U8.Max = 255%u8
+  : U8.max = 255%u8
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_u8_addition_past_maximum
@@ -1404,7 +1404,7 @@ Example coding_machine_all_computes_u8_subtraction_below_zero
 
 Example coding_machine_all_delivers_u8_bound_range
   : forall (x : U8),
-      (x \into \Nat0.Fast <= U8.Max \into \Nat0.Fast)%nat0_fast
+      (x \into \Nat0.Fast <= U8.max \into \Nat0.Fast)%nat0_fast
   := U8.Law.bound.range.
 
 Example coding_machine_all_delivers_u8_bound_lower
@@ -1412,7 +1412,7 @@ Example coding_machine_all_delivers_u8_bound_lower
   := U8.Law.bound.lower.
 
 Example coding_machine_all_delivers_u8_bound_upper
-  : forall (x : U8), (x <= U8.Max)%u8
+  : forall (x : U8), (x <= U8.max)%u8
   := U8.Law.bound.upper.
 
 Example coding_machine_all_delivers_u8_overflow_addition_specification
@@ -1450,12 +1450,12 @@ Example coding_machine_all_delivers_u8_overflow_subtraction_exactness
 
 Example coding_machine_all_delivers_u8_incrementation_exactness
   : forall (x : U8),
-      ~ (x = U8.Max)
+      ~ (x = U8.max)
       -> ((x + U8.One)%u8 \into \Nat0.Fast = (x \into \Nat0.Fast) + 1)%nat0_fast
   := U8.Law.incrementation.exactness.
 
 Example coding_machine_all_delivers_u8_incrementation_extensivity
-  : forall (x : U8), ~ (x = U8.Max) -> (x < x + U8.One)%u8
+  : forall (x : U8), ~ (x = U8.max) -> (x < x + U8.One)%u8
   := U8.Law.incrementation.extensivity.
 
 Example coding_machine_all_delivers_u8_incrementation_specification
@@ -1463,7 +1463,7 @@ Example coding_machine_all_delivers_u8_incrementation_specification
   := U8.Law.incrementation.specification.
 
 Example coding_machine_all_delivers_u8_incrementation_sufficiency
-  : forall (x : U8) (y : U8), ~ (x = U8.Max) -> (x + U8.One <= y -> x < y)%u8
+  : forall (x : U8) (y : U8), ~ (x = U8.max) -> (x + U8.One <= y -> x < y)%u8
   := U8.Law.incrementation.sufficiency.
 
 Example coding_machine_all_delivers_u8_decrementation_exactness
@@ -1478,7 +1478,7 @@ Example coding_machine_all_delivers_u8_decrementation_extensivity
 
 Example coding_machine_all_delivers_u8_incrementation_exactness_rewriting
   : forall (x : U8),
-      ~ (x = U8.Max)
+      ~ (x = U8.max)
       -> (((x + U8.One)%u8 \into \Nat0.Fast) + 0
           = (x \into \Nat0.Fast) + 1 + 0)%nat0_fast.
 Proof.
@@ -1488,7 +1488,7 @@ Proof.
 Qed.
 
 Example coding_machine_all_computes_u16_maximum
-  : U16.Max = 65535%u16
+  : U16.max = 65535%u16
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_u16_overflow_subtraction_specification
@@ -1501,11 +1501,11 @@ Example coding_machine_all_delivers_u16_incrementation_specification
   := U16.Law.incrementation.specification.
 
 Example coding_machine_all_computes_u32_maximum
-  : U32.Max = 4294967295%u32
+  : U32.max = 4294967295%u32
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_u32_bound_upper
-  : forall (x : U32), (x <= U32.Max)%u32
+  : forall (x : U32), (x <= U32.max)%u32
   := U32.Law.bound.upper.
 
 Example coding_machine_all_delivers_u32_overflow_addition_monotonicity
@@ -1516,7 +1516,7 @@ Example coding_machine_all_delivers_u32_overflow_addition_monotonicity
   := U32.Law.overflow.addition.monotonicity.
 
 Example coding_machine_all_computes_u64_maximum
-  : U64.Max = 18446744073709551615%u64
+  : U64.max = 18446744073709551615%u64
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_u64_addition_past_maximum
@@ -1624,11 +1624,11 @@ Example coding_machine_all_delivers_i8_bound_range
   := I8.Law.bound.range.
 
 Example coding_machine_all_delivers_i8_bound_lower
-  : forall (x : I8), (I8.Min <= x)%i8
+  : forall (x : I8), (I8.min <= x)%i8
   := I8.Law.bound.lower.
 
 Example coding_machine_all_delivers_i8_bound_upper
-  : forall (x : I8), (x <= I8.Max)%i8
+  : forall (x : I8), (x <= I8.max)%i8
   := I8.Law.bound.upper.
 
 Example coding_machine_all_delivers_i8_negation_additivity
