@@ -9,11 +9,9 @@ Module Functor. (* Functor *)
 (* Functor.T *)
 Class T (F : \Universe -> \Universe) : \Universe :=
   { map
-    : \forall {A : \Universe} {B : \Universe},
-      (A -> B) -> F A -> F B
+    : \forall {A : \Universe} {B : \Universe}, (A -> B) -> F A -> F B
   ; identity
-    : \forall (A : \Universe) (x : F A),
-      map (\fun (a : A) . a) x = x
+    : \forall (A : \Universe) (x : F A), map (\fun (a : A) . a) x = x
   ; composition
     : \forall (A : \Universe) (B : \Universe) (C : \Universe) (f : A -> B) (g : B -> C) (x : F A),
       map g (map f x) = map (\fun (a : A) . g (f a)) x
@@ -34,7 +32,7 @@ Module Law. (* Functor.Law *)
 
 Module mapping. (* Functor.Law.mapping *)
 
-(* A function that leaves every value as it is leaves every holder as it is. *)
+(* If [f a = a] for every [a : A], then mapping [f] over any [x : F A] leaves [x] unchanged. *)
 (* Functor.Law.mapping.identity *)
 Theorem identity
   : \forall {F : \Universe -> \Universe} {T : Functor F} {A : \Universe} (f : A -> A) (x : F A),
@@ -47,7 +45,9 @@ Proof.
   ipso (Functor.identity &A &x).
 Qed.
 
-(* Two maps in a row are one map by a function that agrees with their composite. *)
+(* If [h a = g (f a)] for every [a : A], then mapping [h] once over [x : F A]
+ * gives the same result as mapping [f] first and [g] second.
+ *)
 (* Functor.Law.mapping.composition *)
 Theorem composition
   : \forall {F : \Universe -> \Universe} {T : Functor F} {A : \Universe} {B : \Universe}
@@ -61,7 +61,7 @@ Proof.
   ipso (Functor.composition &A &B &C &f &g &x).
 Qed.
 
-(* A function that undoes itself, mapped twice, gives the holder back. *)
+(* If [f (f a) = a] for every [a : A], then mapping [f] twice over any [x : F A] returns [x]. *)
 (* Functor.Law.mapping.involution *)
 Theorem involution
   : \forall {F : \Universe -> \Universe} {T : Functor F} {A : \Universe} (f : A -> A) (x : F A),
