@@ -38,6 +38,18 @@ Extract Inductive Principia.Types.Former.Product.Product      => "( * )"  [ "(,)
 Extract Inductive Principia.Types.Former.Result.Result        => "Principia_result.t" [ "Ok" "Error" ].
 Extract Inductive Principia.Types.Collection.List.List => "list"   [ "[]" "(::)" ].
 
+(* The combinators and the projections are written out where they are used, so
+ * that a function given to a fold is called directly and not through
+ * [Combinator.swap] or [Projection.left].
+ *)
+Extraction Inline
+  Principia.Core.Combinator.Combinator.identity
+  Principia.Core.Combinator.Combinator.compose
+  Principia.Core.Combinator.Combinator.swap
+  Principia.Core.Combinator.Combinator.compose.strong
+  Principia.Algebra.Projection.Projection.left
+  Principia.Algebra.Projection.Projection.right.
+
 (* Every module of [Types] and [Coding] that computes, and [Tropical] of
  * [Algebra], into one file [Principia.ml]: the proofs are erased, so
  * [Menge.Ordered] becomes the [Tree.Binary] of its canonical tree and [Map.Avl] the
