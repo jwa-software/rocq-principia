@@ -62,7 +62,7 @@ Module Law. (* Semi.Group.Homomorphism.Law *)
 
 (* Semi.Group.Homomorphism.Law.identity *)
 Theorem identity
-  : \forall {A : \Universe} {op : A -> A -> A}, Homomorphism op op (\fun (x : A) . x).
+  : \forall {A : \Universe} {op : A -> A -> A}, Homomorphism op op (\identity).
 Proof.
   intros A op.
   ipso {| preservation := \fun (x : A) (y : A) . Identity.reflexivity (op x y) |}.
@@ -74,7 +74,7 @@ Theorem composition
       {op : A -> A -> A} {op' : B -> B -> B} {op'' : C -> C -> C} {f : A -> B} {g : B -> C},
       Homomorphism op op' f
       -> Homomorphism op' op'' g
-      -> Homomorphism op op'' (\fun (x : A) . g (f x)).
+      -> Homomorphism op op'' (g \compose f).
 Proof.
   intros A B C op op' op'' f g F G.
   match &F with | fp end.

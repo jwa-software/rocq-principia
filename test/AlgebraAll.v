@@ -362,7 +362,7 @@ Example algebra_all_delivers_additive_composition
       (add : A -> A -> A) (zero : A) (add' : B -> B -> B) (zero' : B)
       (add'' : C -> C -> C) (zero'' : C) (f : A -> B) (g : B -> C),
       Additive add zero add' zero' f -> Additive add' zero' add'' zero'' g
-      -> Additive add zero add'' zero'' (fun (x : A) . g (f x))
+      -> Additive add zero add'' zero'' (g \compose f)
   := fun (A : Type) (B : Type) (C : Type)
       (add : A -> A -> A) (zero : A) (add' : B -> B -> B) (zero' : B)
       (add'' : C -> C -> C) (zero'' : C) (f : A -> B) (g : B -> C) .
@@ -370,21 +370,21 @@ Example algebra_all_delivers_additive_composition
 
 Example algebra_all_delivers_multiplicative_identity
   : forall (A : Type) (mul : A -> A -> A) (one : A),
-      Multiplicative mul one mul one (fun (x : A) . x)
+      Multiplicative mul one mul one (\identity)
   := fun (A : Type) (mul : A -> A -> A) (one : A) . Multiplicative.Law.identity.
 
 Example algebra_all_delivers_semi_group_homomorphism_composition
   : forall (A : Type) (B : Type) (C : Type)
       (op : A -> A -> A) (op' : B -> B -> B) (op'' : C -> C -> C) (f : A -> B) (g : B -> C),
       Semi.Group.Homomorphism op op' f -> Semi.Group.Homomorphism op' op'' g
-      -> Semi.Group.Homomorphism op op'' (fun (x : A) . g (f x))
+      -> Semi.Group.Homomorphism op op'' (g \compose f)
   := fun (A : Type) (B : Type) (C : Type)
       (op : A -> A -> A) (op' : B -> B -> B) (op'' : C -> C -> C) (f : A -> B) (g : B -> C) .
       Semi.Group.Homomorphism.Law.composition.
 
 Example algebra_all_delivers_monoid_homomorphism_identity
   : forall (A : Type) (op : A -> A -> A) (e : A),
-      Monoid.Homomorphism op e op e (fun (x : A) . x)
+      Monoid.Homomorphism op e op e (\identity)
   := fun (A : Type) (op : A -> A -> A) (e : A) . Monoid.Homomorphism.Law.identity.
 
 Example algebra_all_delivers_group_homomorphism_inversion
@@ -443,7 +443,7 @@ Example algebra_all_delivers_semifield_integrality
 
 Example algebra_all_delivers_semiring_homomorphism_identity
   : forall (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A),
-      Semi.Ring.Homomorphism add zero mul one add zero mul one (fun (x : A) . x)
+      Semi.Ring.Homomorphism add zero mul one add zero mul one (\identity)
   := fun (A : Type) (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A) .
       Semi.Ring.Homomorphism.Law.identity.
 
@@ -455,7 +455,7 @@ Example algebra_all_delivers_semiring_homomorphism_composition
       (f : A -> B) (g : B -> C),
       Semi.Ring.Homomorphism add zero mul one add' zero' mul' one' f
       -> Semi.Ring.Homomorphism add' zero' mul' one' add'' zero'' mul'' one'' g
-      -> Semi.Ring.Homomorphism add zero mul one add'' zero'' mul'' one'' (fun (x : A) . g (f x))
+      -> Semi.Ring.Homomorphism add zero mul one add'' zero'' mul'' one'' (g \compose f)
   := fun (A : Type) (B : Type) (C : Type)
       (add : A -> A -> A) (zero : A) (mul : A -> A -> A) (one : A)
       (add' : B -> B -> B) (zero' : B) (mul' : B -> B -> B) (one' : B)

@@ -202,7 +202,7 @@ Example relation_all_delivers_lattice_meeting_laws
 
 Example relation_all_delivers_lattice_duality
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A),
-      Lattice le meet join -> Lattice (fun (a : A) (b : A) . le b a) join meet
+      Lattice le meet join -> Lattice (\swap le) join meet
   := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A) .
       Lattice.Law.duality.
 
@@ -382,7 +382,7 @@ Example relation_all_delivers_lattice_complete_laws
 
 Example relation_all_delivers_lattice_complete_duality
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A),
-      Lattice.Complete le meet join -> Lattice.Complete (fun (a : A) (b : A) . le b a) join meet
+      Lattice.Complete le meet join -> Lattice.Complete (\swap le) join meet
   := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A) .
       Lattice.Complete.Law.duality.
 

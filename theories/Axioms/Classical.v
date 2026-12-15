@@ -88,7 +88,7 @@ Proof.
   - lemma all : \forall (x : &A), &P x.
     {
       intro x.
-      ipso (negation.double.elimination (\fun (np : \neg &P &x) . &n (Exists.introduction &x np))).
+      ipso (negation.double.elimination (&n \compose Exists.introduction &x)).
     }
     ex (&h &all) quodlibet.
 Qed.
@@ -218,8 +218,7 @@ Proof.
         ipso
           (&none
             (Exists.introduction &k
-              (&pk \conj
-                (\fun (h : \Nat0) (ph : &P h) (lt : Nat0.LessThan h &k) . &below h lt ph)))).
+              (&pk \conj (\fun (h : \Nat0) . \swap (&below h))))).
       }
       ex (Accessible.recursion &descent &n (Nat0.order.strict.wellfoundedness &n) &pn) quodlibet.
   }

@@ -419,7 +419,7 @@ End meeting. (* Lattice.Law.meeting *)
 (* Lattice.Law.duality *)
 Theorem duality
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A},
-      Lattice le meet join -> Lattice (\fun (a : A) (b : A) . le b a) join meet.
+      Lattice le meet join -> Lattice (\swap le) join meet.
 Proof.
   intros A le meet join L.
   ipso
@@ -428,8 +428,8 @@ Proof.
             {| Reflexive.reflexivity := \fun (a : &A) . Reflexive.reflexivity (R := &le) a |}
          ; Order.Pre.transitivity :=
             {| Transitive.transitivity :=
-                \fun (a : &A) (b : &A) (c : &A) (ba : &le b a) (cb : &le c b) .
-                  Transitive.transitivity (R := &le) c b a cb ba |} |}
+                \fun (a : &A) (b : &A) (c : &A) .
+                  \swap (Transitive.transitivity (R := &le) c b a) |} |}
      ; Lattice.infimum := \fun (a : &A) (b : &A) (c : &A) . Lattice.supremum (T := &L) a b c
      ; Lattice.supremum := \fun (a : &A) (b : &A) (c : &A) . Lattice.infimum (T := &L) a b c |}.
 Qed.
@@ -852,7 +852,7 @@ Module Law. (* Lattice.Complete.Law *)
 (* Lattice.Complete.Law.duality *)
 Theorem duality
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A},
-      Complete le meet join -> Complete (\fun (a : A) (b : A) . le b a) join meet.
+      Complete le meet join -> Complete (\swap le) join meet.
 Proof.
   intros A le meet join C.
   ipso
