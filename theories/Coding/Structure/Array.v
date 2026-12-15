@@ -55,10 +55,10 @@ Definition set := \fun {n : \Nat0} {A : \Universe} (i : \Nat0.Fast) (b : A) (x :
         | Nat0.Fast.Zero       => k (List.Fixed.Cons c b x')
         | Nat0.Fast.Positive _ =>
             go (Nat0.Fast.sub.saturating i 1%nat0_fast) x'
-              (\fun (y : Array (Nat0.decrement.saturating m) A) . k (List.Fixed.Cons c a y))
+              (k \compose List.Fixed.Cons c a)
         end
     end)
-    n i x (\fun (y : Array n A) . y).
+    n i x (\identity).
 
 #[global]
 Arguments set : simpl never.
@@ -89,7 +89,7 @@ Lemma loop
             | Nat0.Fast.Zero       => k (List.Fixed.Cons c b x')
             | Nat0.Fast.Positive _ =>
                 go (Nat0.Fast.sub.saturating i 1%nat0_fast) x'
-                  (\fun (y : Array (Nat0.decrement.saturating m) A) . k (List.Fixed.Cons c a y))
+                  (k \compose List.Fixed.Cons c a)
             end
         end)
         m i x k

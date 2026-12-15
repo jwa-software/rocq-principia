@@ -398,7 +398,7 @@ Module hash. (* Word.W16.hash *)
 (* Word.W16.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> W16 -> S -> S] *)
 Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : W16) (s : S) .
-  List.fold.left (\fun (t : S) (b : Byte) . Byte.hash.absorb b t) s
+  List.fold.left (\swap Byte.hash.absorb) s
     (represent.bytes Endian.Big x).
 
 End hash. (* Word.W16.hash *)
@@ -1146,20 +1146,20 @@ Instance W16_or_idempotent
 
 #[export]
 Instance W16_xor_group
-  : Group (\xor) Word.W16.Zero (\fun (x : Word.W16) . x) :=
+  : Group (\xor) Word.W16.Zero (\identity) :=
   {| Group.monoid := W16_xor_monoid
    ; Group.inverse := Word.W16.Law.xor.inverse |}.
 
 #[export]
 Instance W16_xor_abelian_group
-  : Group.Abelian (\xor) Word.W16.Zero (\fun (x : Word.W16) . x) :=
+  : Group.Abelian (\xor) Word.W16.Zero (\identity) :=
   {| Group.Abelian.group := W16_xor_group
    ; Group.Abelian.commutativity := W16_xor_commutative |}.
 
 #[export]
 Instance W16_ring
   : Ring
-      (\xor) Word.W16.Zero (\fun (x : Word.W16) . x)
+      (\xor) Word.W16.Zero (\identity)
       (\and) (\not Word.W16.Zero) :=
   {| Ring.abelian_group := W16_xor_abelian_group
    ; Ring.monoid := W16_and_monoid

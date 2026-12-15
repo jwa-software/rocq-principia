@@ -205,8 +205,8 @@ Module hash. (* Month.hash *)
 (* Month.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Month -> S -> S] *)
 Definition absorb :=
-  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (m : Month) (s : S) .
-  Nat.Fast.hash.absorb (represent.nat.fast m) s.
+  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} .
+    (Nat.Fast.hash.absorb \compose represent.nat.fast : Month -> S -> S).
 
 End hash. (* Month.hash *)
 

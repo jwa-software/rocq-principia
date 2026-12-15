@@ -467,7 +467,7 @@ End day's. (* Date.day's *)
 
 (* Date.weekday *)
 (* [Date -> Weekday] *)
-Definition weekday := \fun (x : Date) . day's.weekday.number (day.number x).
+Definition weekday := day's.weekday.number \compose day.number.
 
 (* Date.equal_to *)
 (* [Date -> Date -> \Bool] *)

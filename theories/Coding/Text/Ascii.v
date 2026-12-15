@@ -179,8 +179,8 @@ Module hash. (* Ascii.hash *)
 (* Ascii.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Ascii -> S -> S] *)
 Definition absorb :=
-  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Ascii) (s : S) .
-  U8.hash.absorb (x \into U8) s.
+  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} .
+    (U8.hash.absorb \compose (\into U8) : Ascii -> S -> S).
 
 End hash. (* Ascii.hash *)
 
@@ -913,8 +913,7 @@ Module literal. (* Ascii.String.interpret.literal *)
 
 (* Ascii.String.interpret.literal.bytes *)
 (* [\List[Literal.Byte] -> Option String] *)
-Definition bytes := \fun (l : \List[Literal.Byte]) .
-  Ascii.String.introduction \map (list.from.literal.bytes l).
+Definition bytes := (\map) Ascii.String.introduction \compose list.from.literal.bytes.
 
 End literal. (* Ascii.String.interpret.literal *)
 
@@ -1028,8 +1027,8 @@ Module hash. (* Ascii.String.hash *)
 (* Ascii.String.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> String -> S -> S] *)
 Definition absorb :=
-  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (t : String) (s : S) .
-  List.hash.absorb Ascii.hash.absorb (t \into \List[Ascii]) s.
+  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} .
+    (List.hash.absorb Ascii.hash.absorb \compose (\into \List[Ascii]) : String -> S -> S).
 
 End hash. (* Ascii.String.hash *)
 
@@ -1112,7 +1111,7 @@ Lemma loop
               end
           end)
           l r
-        = (\fun (k : \List[Ascii]) . List.fold.left (\fun (u : \List[Ascii]) (x : Ascii) . x :: u) k r)
+        = (\fun (k : \List[Ascii]) . List.fold.left (\swap List.Cons) k r)
             \map (list.from.literal.bytes l))
       \Conjunction
       (\forall (y : Literal.Byte) (r : \List[Ascii]),
@@ -1134,7 +1133,7 @@ Lemma loop
               end
           end)
           (y :: l) r
-        = (\fun (k : \List[Ascii]) . List.fold.left (\fun (u : \List[Ascii]) (x : Ascii) . x :: u) k r)
+        = (\fun (k : \List[Ascii]) . List.fold.left (\swap List.Cons) k r)
             \map (list.from.literal.bytes (y :: l))).
 Proof.
   intro l.
@@ -1238,7 +1237,7 @@ Lemma loop
         | Literal.DEC.Unsigned.Eight d' => go d' ((0x38%byte \into Ascii) :: r)
         | Literal.DEC.Unsigned.Nine d'  => go d' ((0x39%byte \into Ascii) :: r)
         end) d r
-      = List.fold.left (\fun (u : \List[Ascii]) (c : Ascii) . c :: u)
+      = List.fold.left (\swap List.Cons)
           ((interpret.dec d) \into \List[Ascii]) r.
 Proof.
   intro d.
@@ -1641,7 +1640,7 @@ Proof.
         in |- *.
       quod idem est.
   }
-  apply \delta-reduction interpret.literal.bytes, represent.literal.bytes to |- *.
+  apply \delta-reduction interpret.literal.bytes, represent.literal.bytes, (_ \compose _) to |- *.
   apply \beta-reduction to |- *.
   leibniz
     -> (conversion.list.computation &l),

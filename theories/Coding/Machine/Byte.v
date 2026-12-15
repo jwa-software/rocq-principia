@@ -910,7 +910,7 @@ Module nat0. (* Byte.interpret.nat0 *)
 (* The lowest eight bits of [n]. *)
 (* Byte.interpret.nat0.fast *)
 (* [\Nat0.Fast -> Byte] *)
-Definition fast := \fun (n : \Nat0.Fast) . (\pi_1 (split.nat0.fast n)).
+Definition fast := \pi_1 \compose split.nat0.fast.
 
 End nat0. (* Byte.interpret.nat0 *)
 
@@ -1647,7 +1647,7 @@ Proof.
   let proof e
     := List.Law.mapping.extensionality
         (\fun (b : Byte) . b \into Literal.Byte \into Byte)
-        (\fun (b : Byte) . b) &l conversion1.literal.byte.section.
+        (\identity) &l conversion1.literal.byte.section.
   ipso (trans &c, (trans &e, (List.Law.mapping.identity &l))).
 Qed.
 
@@ -1755,7 +1755,7 @@ Proof.
   intro n.
   match (representation2.nat0.fast.split_division &n) with | quotient _ end.
   leibniz &quotient in |- *.
-  unfold interpret.nat0.fast in |- *.
+  unfold interpret.nat0.fast, (_ \compose _) in |- *.
   match (split.nat0.fast &n) with | b r end.
   quod idem est.
 Qed.
@@ -2061,7 +2061,7 @@ Proof.
   intros n y x t e.
   lemma last : interpret.nat0.fast (append.nat0.fast &n &y) = &y.
   {
-    unfold interpret.nat0.fast in |- *.
+    unfold interpret.nat0.fast, (_ \compose _) in |- *.
     leibniz (splitting.inversion.appending &n &y) in |- *.
     quod idem est.
   }
@@ -2295,19 +2295,19 @@ Instance Byte_or_idempotent
 
 #[export]
 Instance Byte_xor_group
-  : Group (\xor) Byte.Zero (\fun (x : Byte) . x) :=
+  : Group (\xor) Byte.Zero (\identity) :=
   {| Group.monoid := Byte_xor_monoid
    ; Group.inverse := Byte.Law.xor.inverse |}.
 
 #[export]
 Instance Byte_xor_abelian_group
-  : Group.Abelian (\xor) Byte.Zero (\fun (x : Byte) . x) :=
+  : Group.Abelian (\xor) Byte.Zero (\identity) :=
   {| Group.Abelian.group := Byte_xor_group
    ; Group.Abelian.commutativity := Byte_xor_commutative |}.
 
 #[export]
 Instance Byte_ring
-  : Ring (\xor) Byte.Zero (\fun (x : Byte) . x) (\and) (\not Byte.Zero) :=
+  : Ring (\xor) Byte.Zero (\identity) (\and) (\not Byte.Zero) :=
   {| Ring.abelian_group := Byte_xor_abelian_group
    ; Ring.monoid := Byte_and_monoid
    ; Ring.distributivity

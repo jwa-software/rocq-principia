@@ -464,8 +464,8 @@ Module hash. (* Utf8.hash *)
 (* Utf8.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Utf8 -> S -> S] *)
 Definition absorb :=
-  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Utf8) (s : S) .
-  U32.hash.absorb (x \into U32) s.
+  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} .
+    (U32.hash.absorb \compose (\into U32) : Utf8 -> S -> S).
 
 End hash. (* Utf8.hash *)
 
@@ -1656,9 +1656,7 @@ Instance Utf8_String_into_list_byte
 #[export]
 Instance List_Byte_into_option_utf8_string
   : \List[Byte] \Into Option String :=
-  {| Into.into :=
-      \fun (l : \List[Byte]) .
-        Utf8.String.introduction \map (list.from.bytes l) |}.
+  {| Into.into := (\map) Utf8.String.introduction \compose list.from.bytes |}.
 
 (* Every character of an [Ascii.String], read as Latin-1. *)
 #[export]
@@ -1832,8 +1830,8 @@ Module hash. (* Utf8.String.hash *)
 (* Utf8.String.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> String -> S -> S] *)
 Definition absorb :=
-  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (t : String) (s : S) .
-  List.hash.absorb Utf8.hash.absorb (t \into \List[Utf8]) s.
+  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} .
+    (List.hash.absorb Utf8.hash.absorb \compose (\into \List[Utf8]) : String -> S -> S).
 
 End hash. (* Utf8.String.hash *)
 
@@ -1962,7 +1960,7 @@ Lemma loop
               end
           end)
           l r
-        = (\fun (k : \List[Utf8]) . List.fold.left (\fun (u : \List[Utf8]) (c : Utf8) . c :: u) k r)
+        = (\fun (k : \List[Utf8]) . List.fold.left (\swap List.Cons) k r)
             \map (list.from.bytes l))
       \Conjunction
       (\forall (y : Byte) (r : \List[Utf8]),
@@ -2000,7 +1998,7 @@ Lemma loop
               end
           end)
           (y :: l) r
-        = (\fun (k : \List[Utf8]) . List.fold.left (\fun (u : \List[Utf8]) (c : Utf8) . c :: u) k r)
+        = (\fun (k : \List[Utf8]) . List.fold.left (\swap List.Cons) k r)
             \map (list.from.bytes (y :: l)))
       \Conjunction
       (\forall (y : Byte) (z : Byte) (r : \List[Utf8]),
@@ -2038,7 +2036,7 @@ Lemma loop
               end
           end)
           (y :: z :: l) r
-        = (\fun (k : \List[Utf8]) . List.fold.left (\fun (u : \List[Utf8]) (c : Utf8) . c :: u) k r)
+        = (\fun (k : \List[Utf8]) . List.fold.left (\swap List.Cons) k r)
             \map (list.from.bytes (y :: z :: l)))
       \Conjunction
       (\forall (y : Byte) (z : Byte) (w : Byte) (r : \List[Utf8]),
@@ -2076,7 +2074,7 @@ Lemma loop
               end
           end)
           (y :: z :: w :: l) r
-        = (\fun (k : \List[Utf8]) . List.fold.left (\fun (u : \List[Utf8]) (c : Utf8) . c :: u) k r)
+        = (\fun (k : \List[Utf8]) . List.fold.left (\swap List.Cons) k r)
             \map (list.from.bytes (y :: z :: w :: l))).
 Proof.
   intro l.
@@ -2486,7 +2484,7 @@ Lemma loop
         | Literal.DEC.Unsigned.Eight d' => go d' ("8"%utf8c :: r)
         | Literal.DEC.Unsigned.Nine d'  => go d' ("9"%utf8c :: r)
         end) d r
-      = List.fold.left (\fun (u : \List[Utf8]) (c : Utf8) . c :: u)
+      = List.fold.left (\swap List.Cons)
           ((interpret.dec d) \into \List[Utf8]) r.
 Proof.
   intro d.
@@ -2776,7 +2774,7 @@ Lemma loop
             end
         end)
         l r
-      = (\fun (k : \List[Ascii]) . List.fold.left (\fun (u : \List[Ascii]) (a : Ascii) . a :: u) k r)
+      = (\fun (k : \List[Ascii]) . List.fold.left (\swap List.Cons) k r)
           \map (list.into.ascii l).
 Proof.
   intro l.

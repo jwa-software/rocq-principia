@@ -189,8 +189,8 @@ Module hash. (* Time.hash *)
 (* Time.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Time -> S -> S] *)
 Definition absorb :=
-  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Time) (s : S) .
-  Nat0.Fast.hash.absorb (represent.nanoseconds x) s.
+  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} .
+    (Nat0.Fast.hash.absorb \compose represent.nanoseconds : Time -> S -> S).
 
 End hash. (* Time.hash *)
 
@@ -825,8 +825,8 @@ Module hash. (* Time.Unix.hash *)
 (* Time.Unix.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Unix -> S -> S] *)
 Definition absorb :=
-  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (u : Unix) (s : S) .
-  Bin.Signed.hash.absorb (represent.nanoseconds u) s.
+  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} .
+    (Bin.Signed.hash.absorb \compose represent.nanoseconds : Unix -> S -> S).
 
 End hash. (* Time.Unix.hash *)
 

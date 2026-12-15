@@ -169,9 +169,8 @@ Module hash. (* Weekday.hash *)
  *)
 (* Weekday.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Weekday -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (w : Weekday)
-  (s : S) .
-  Nat.Fast.hash.absorb (represent.nat.fast w) s.
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} .
+    (Nat.Fast.hash.absorb \compose represent.nat.fast : Weekday -> S -> S).
 
 End hash. (* Weekday.hash *)
 

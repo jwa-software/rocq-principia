@@ -738,7 +738,7 @@ Module hash. (* Word.W128.hash *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> W128 -> S -> S] *)
 Definition absorb :=
   \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : W128) (s : S) .
-  List.fold.left (\fun (t : S) (b : Byte) . Byte.hash.absorb b t) s
+  List.fold.left (\swap Byte.hash.absorb) s
     (represent.bytes Endian.Big x).
 
 End hash. (* Word.W128.hash *)
@@ -1913,20 +1913,20 @@ Instance W128_or_idempotent
 
 #[export]
 Instance W128_xor_group
-  : Group (\xor) Word.W128.Zero (\fun (x : Word.W128) . x) :=
+  : Group (\xor) Word.W128.Zero (\identity) :=
   {| Group.monoid := W128_xor_monoid
    ; Group.inverse := Word.W128.Law.xor.inverse |}.
 
 #[export]
 Instance W128_xor_abelian_group
-  : Group.Abelian (\xor) Word.W128.Zero (\fun (x : Word.W128) . x) :=
+  : Group.Abelian (\xor) Word.W128.Zero (\identity) :=
   {| Group.Abelian.group := W128_xor_group
    ; Group.Abelian.commutativity := W128_xor_commutative |}.
 
 #[export]
 Instance W128_ring
   : Ring
-      (\xor) Word.W128.Zero (\fun (x : Word.W128) . x)
+      (\xor) Word.W128.Zero (\identity)
       (\and) (\not Word.W128.Zero) :=
   {| Ring.abelian_group := W128_xor_abelian_group
    ; Ring.monoid := W128_and_monoid

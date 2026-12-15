@@ -348,7 +348,7 @@ Example coding_all_delivers_json_induction
       (forall (s : Utf8.String), P (Json.String s)) ->
       (forall (l : List Json), List.All P l -> P (Json.Array l)) ->
       (forall (l : List (Utf8.String \Product Json)),
-        List.All (fun (p : Utf8.String \Product Json) . P (\pi_2 p)) l
+        List.All (P \compose \pi_2) l
         -> P (Json.Object l)) ->
       (forall (j : Json), P j)
   := Json.induction.
@@ -1169,7 +1169,7 @@ Example coding_all_computes_json_read_string_of_an_invalid_escape
   := Identity.reflexivity _.
 
 Example coding_all_computes_json_read_value_of_no_fuel
-  : Json.Readers.value Json.read.exhausted ("1"%utf8 \into \List[Utf8]) (fun q . q)
+  : Json.Readers.value Json.read.exhausted ("1"%utf8 \into \List[Utf8]) (\identity)
     = Error (Json.Error.OutOfFuel \product ("1"%utf8 \into \List[Utf8]))
   := Identity.reflexivity _.
 
