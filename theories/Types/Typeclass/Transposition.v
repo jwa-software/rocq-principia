@@ -38,14 +38,33 @@ Notation "\tau_{ i , j }" := (transpose (i := i%n) (j := j%n))
   (at level 0, i at level 200, j at level 200, format "\tau_{ i ,  j }")
   : principia_type_scope.
 
-(* The first argument and itself: nothing moves. *)
+Module Instance. (* Transposition.Instance *)
+
+(* An argument and itself: nothing moves. *)
+Module identity. (* Transposition.Instance.identity *)
+
+(* Transposition.Instance.identity.one *)
 #[export]
-Instance Nat_One_identity_transposition
+Instance one
   : \forall {A : \Universe} {F : \Universe}, Transposition 1%n 1%n (A -> F) (A -> F) :=
   \fun (A : \Universe) (F : \Universe) . ({| transpose := (\identity) |}).
 
+(* That [f] has the argument is known from its exchange with the first. *)
+(* Transposition.Instance.identity.successor *)
 #[export]
-Instance Nat_One_transposition
+Instance successor
+  : \forall {k : \Nat} {F : \Universe} {G : \Universe},
+      Transposition 1%n (Nat.Successor k) F G
+      -> Transposition (Nat.Successor k) (Nat.Successor k) F F :=
+  \fun (k : \Nat) (F : \Universe) (G : \Universe) (S : Transposition 1%n (Nat.Successor k) F G) .
+    ({| transpose := (\identity) |}).
+
+End identity. (* Transposition.Instance.identity *)
+
+(* The first argument and the second. *)
+(* Transposition.Instance.adjacency *)
+#[export]
+Instance adjacency
   : \forall {A : \Universe} {B : \Universe} {R : \Universe},
       Transposition 1%n 2%n (A -> B -> R) (B -> A -> R) :=
   \fun (A : \Universe) (B : \Universe) (R : \Universe) . ({| transpose := (\swap) |}).
@@ -53,8 +72,9 @@ Instance Nat_One_transposition
 (* The first argument and one past the second: the second moves to the front,
  * the two are exchanged behind it, and it moves back.
  *)
+(* Transposition.Instance.conjugation *)
 #[export]
-Instance Nat_One_successor_transposition
+Instance conjugation
   : \forall {k : \Nat} {A : \Universe} {B : \Universe} {C : \Universe} {F : \Universe}
       {G : \Universe},
       Transposition 1%n (Nat.Successor k) (A -> F) (B -> G)
@@ -63,17 +83,19 @@ Instance Nat_One_successor_transposition
       (S : Transposition 1%n (Nat.Successor k) (A -> F) (B -> G)) .
     ({| transpose := \fun (f : A -> C -> F) . \swap (\tau_{1, Nat.Successor k} \compose \swap f) |}).
 
-(* The same two arguments, the later one named first. *)
+(* A later argument and the first: the same as the first and the later one. *)
+(* Transposition.Instance.symmetry *)
 #[export]
-Instance Transposition_converse
+Instance symmetry
   : \forall {k : \Nat} {F : \Universe} {G : \Universe},
       Transposition 1%n (Nat.Successor k) F G -> Transposition (Nat.Successor k) 1%n F G :=
   \fun (k : \Nat) (F : \Universe) (G : \Universe) (S : Transposition 1%n (Nat.Successor k) F G) .
     ({| transpose := \tau_{1, Nat.Successor k} |}).
 
 (* Two arguments after the first, which stays in its place. *)
+(* Transposition.Instance.recurrence *)
 #[export]
-Instance Nat_Successor_transposition
+Instance recurrence
   : \forall {i : \Nat} {j : \Nat} {A : \Universe} {F : \Universe} {G : \Universe},
       Transposition i j F G
       -> Transposition (Nat.Successor i) (Nat.Successor j) (A -> F) (A -> G) :=
@@ -81,18 +103,11 @@ Instance Nat_Successor_transposition
       (S : Transposition i j F G) .
     ({| transpose := ((\compose) \tau_{i, j}) |}).
 
-(* A later argument and itself: nothing moves either. That [f] has the argument
- * is known from its exchange with the first, and this instance is found before
- * the one above.
- *)
-#[export]
-Instance Nat_Successor_identity_transposition
-  : \forall {k : \Nat} {F : \Universe} {G : \Universe},
-      Transposition 1%n (Nat.Successor k) F G
-      -> Transposition (Nat.Successor k) (Nat.Successor k) F F | 0 :=
-  \fun (k : \Nat) (F : \Universe) (G : \Universe) (S : Transposition 1%n (Nat.Successor k) F G) .
-    ({| transpose := (\identity) |}).
+End Instance. (* Transposition.Instance *)
+Import Instance.
+Import Instance.identity.
 
+(* Each law says what the instance of its name computes. *)
 Module Law. (* Transposition.Law *)
 
 Module identity. (* Transposition.Law.identity *)
@@ -117,8 +132,8 @@ Qed.
 
 End identity. (* Transposition.Law.identity *)
 
-(* Transposition.Law.specification *)
-Theorem specification
+(* Transposition.Law.adjacency *)
+Theorem adjacency
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B -> C),
       \tau_{1, 2} f = \swap f.
 Proof.
@@ -126,11 +141,23 @@ Proof.
   quod idem est.
 Qed.
 
+(* Transposition.Law.conjugation *)
+Theorem conjugation
+  : \forall {k : \Nat} {A : \Universe} {B : \Universe} {C : \Universe} {F : \Universe}
+      {G : \Universe} {S : Transposition 1%n (Nat.Successor k) (A -> F) (B -> G)}
+      (f : A -> C -> F),
+      \tau_{1, Nat.Successor (Nat.Successor k)} f
+      = \swap (\tau_{1, Nat.Successor k} \compose \swap f).
+Proof.
+  intros k A B C F G S f.
+  quod idem est.
+Qed.
+
 (* Transposition.Law.symmetry *)
 Theorem symmetry
   : \forall {k : \Nat} {F : \Universe} {G : \Universe} {S : Transposition 1%n (Nat.Successor k) F G}
       (f : F),
-      \tau_{1, Nat.Successor k} f = \tau_{Nat.Successor k, 1} f.
+      \tau_{Nat.Successor k, 1} f = \tau_{1, Nat.Successor k} f.
 Proof.
   intros k F G S f.
   quod idem est.
@@ -154,16 +181,16 @@ End Transposition. (* Transposition *)
 Abbreviation Transposition := Transposition.T.
 
 #[export]
-Existing Instance Transposition.Nat_One_identity_transposition.
+Existing Instance Transposition.Instance.identity.one.
 #[export]
-Existing Instance Transposition.Nat_One_transposition.
+Existing Instance Transposition.Instance.identity.successor.
 #[export]
-Existing Instance Transposition.Nat_One_successor_transposition.
+Existing Instance Transposition.Instance.adjacency.
 #[export]
-Existing Instance Transposition.Transposition_converse.
+Existing Instance Transposition.Instance.conjugation.
 #[export]
-Existing Instance Transposition.Nat_Successor_transposition.
+Existing Instance Transposition.Instance.symmetry.
 #[export]
-Existing Instance Transposition.Nat_Successor_identity_transposition | 0.
+Existing Instance Transposition.Instance.recurrence.
 
 Export (notations) Transposition.

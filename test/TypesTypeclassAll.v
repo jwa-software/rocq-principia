@@ -441,9 +441,9 @@ Example types_typeclass_all_computes_transposition_twice
   := fun (A : Type) (B : Type) (C : Type) (D : Type) (f : A -> B -> C -> D) .
     Identity.reflexivity _.
 
-Example types_typeclass_all_delivers_transposition_specification
+Example types_typeclass_all_delivers_transposition_adjacency
   : forall (A : Type) (B : Type) (C : Type) (f : A -> B -> C), \tau_{1, 2} f = \swap f
-  := fun (A : Type) (B : Type) (C : Type) . Transposition.Law.specification.
+  := fun (A : Type) (B : Type) (C : Type) . Transposition.Law.adjacency.
 
 Fail Definition types_typeclass_all_refuses_transposition_past_the_arguments
   := fun (A : Type) (B : Type) (C : Type) (f : A -> B -> C) . \tau_{1, 3} f.
@@ -456,6 +456,11 @@ Example types_typeclass_all_delivers_transposition_identity
 
 Fail Definition types_typeclass_all_refuses_transposition_of_an_argument_not_there
   := fun (A : Type) (B : Type) (C : Type) (f : A -> B -> C) . \tau_{3, 3} f.
+
+Example types_typeclass_all_delivers_transposition_conjugation
+  : forall (A : Type) (B : Type) (C : Type) (D : Type) (f : A -> B -> C -> D),
+      \tau_{1, 3} f = \swap (\tau_{1, 2} \compose \swap f)
+  := fun (A : Type) (B : Type) (C : Type) (D : Type) . Transposition.Law.conjugation.
 
 Fail Definition types_typeclass_all_refuses_transposition_from_zero
   := fun (A : Type) (B : Type) (C : Type) (f : A -> B -> C) . \tau_{0, 2} f.
@@ -493,7 +498,7 @@ Example types_typeclass_all_computes_transposition_three_times
 
 Example types_typeclass_all_delivers_transposition_symmetry
   : forall (A : Type) (B : Type) (C : Type) (D : Type) (f : A -> B -> C -> D),
-      \tau_{1, 3} f = \tau_{3, 1} f
+      \tau_{3, 1} f = \tau_{1, 3} f
   := fun (A : Type) (B : Type) (C : Type) (D : Type) . Transposition.Law.symmetry.
 
 Example types_typeclass_all_delivers_transposition_recurrence
