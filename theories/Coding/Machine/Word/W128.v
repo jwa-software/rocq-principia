@@ -537,18 +537,12 @@ Definition bytes := \fun (e : Endian) (x : W128) .
   match e, x with
   | Endian.Little,
       Word.W128.introduction b15 b14 b13 b12 b11 b10 b9 b8 b7 b6 b5 b4 b3 b2 b1 b0 =>
-      List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3
-        (List.Cons b4 (List.Cons b5 (List.Cons b6 (List.Cons b7
-          (List.Cons b8 (List.Cons b9 (List.Cons b10 (List.Cons b11
-            (List.Cons b12 (List.Cons b13 (List.Cons b14 (List.Cons b15
-              List.Nil)))))))))))))))
+      (b0 :: b1 :: b2 :: b3 :: b4 :: b5 :: b6 :: b7
+        :: b8 :: b9 :: b10 :: b11 :: b12 :: b13 :: b14 :: b15 :: [])%list
   | Endian.Big,
       Word.W128.introduction b15 b14 b13 b12 b11 b10 b9 b8 b7 b6 b5 b4 b3 b2 b1 b0 =>
-      List.Cons b15 (List.Cons b14 (List.Cons b13 (List.Cons b12
-        (List.Cons b11 (List.Cons b10 (List.Cons b9 (List.Cons b8
-          (List.Cons b7 (List.Cons b6 (List.Cons b5 (List.Cons b4
-            (List.Cons b3 (List.Cons b2 (List.Cons b1 (List.Cons b0
-              List.Nil)))))))))))))))
+      (b15 :: b14 :: b13 :: b12 :: b11 :: b10 :: b9 :: b8
+        :: b7 :: b6 :: b5 :: b4 :: b3 :: b2 :: b1 :: b0 :: [])%list
   end.
 
 (* [x] as a literal of thirty-two hexadecimal digits, the most significant
@@ -651,18 +645,12 @@ End nat0. (* Word.W128.interpret.nat0 *)
 Definition bytes := \fun (e : Endian) (l : \List[Byte]) .
   match e, l with
   | Endian.Little,
-      List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3
-        (List.Cons b4 (List.Cons b5 (List.Cons b6 (List.Cons b7
-          (List.Cons b8 (List.Cons b9 (List.Cons b10 (List.Cons b11
-            (List.Cons b12 (List.Cons b13 (List.Cons b14 (List.Cons b15
-              List.Nil))))))))))))))) =>
+      (b0 :: b1 :: b2 :: b3 :: b4 :: b5 :: b6 :: b7
+        :: b8 :: b9 :: b10 :: b11 :: b12 :: b13 :: b14 :: b15 :: [])%list =>
       Some (Word.W128.introduction b15 b14 b13 b12 b11 b10 b9 b8 b7 b6 b5 b4 b3 b2 b1 b0)
   | Endian.Big,
-      List.Cons b15 (List.Cons b14 (List.Cons b13 (List.Cons b12
-        (List.Cons b11 (List.Cons b10 (List.Cons b9 (List.Cons b8
-          (List.Cons b7 (List.Cons b6 (List.Cons b5 (List.Cons b4
-            (List.Cons b3 (List.Cons b2 (List.Cons b1 (List.Cons b0
-              List.Nil))))))))))))))) =>
+      (b15 :: b14 :: b13 :: b12 :: b11 :: b10 :: b9 :: b8
+        :: b7 :: b6 :: b5 :: b4 :: b3 :: b2 :: b1 :: b0 :: [])%list =>
       Some (Word.W128.introduction b15 b14 b13 b12 b11 b10 b9 b8 b7 b6 b5 b4 b3 b2 b1 b0)
   | _, _ =>
       None

@@ -109,7 +109,7 @@ Qed.
 (* Memory.Heap.Law.block.case.recurrence *)
 Theorem recurrence
   : \forall (a : \Integer) (v : \Integer) (vs : \List.Plus[\Integer]),
-      block a (List.Plus.Cons v vs) = Map.Avl.insert (a \product v) (block (a \add 1)%z vs).
+      block a (v :: vs)%list_plus = Map.Avl.insert (a \product v) (block (a \add 1)%z vs).
 Proof.
   intros a v vs.
   apply \delta-reduction block to |- *.

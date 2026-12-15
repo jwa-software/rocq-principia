@@ -1111,7 +1111,7 @@ Lemma loop
               end
           end)
           l r
-        = (\fun (k : \List[Ascii]) . List.fold.left (\swap List.Cons) k r)
+        = (\fun (k : \List[Ascii]) . List.fold.left (\swap (::)) k r)
             \map (list.from.literal.bytes l))
       \Conjunction
       (\forall (y : Literal.Byte) (r : \List[Ascii]),
@@ -1133,7 +1133,7 @@ Lemma loop
               end
           end)
           (y :: l) r
-        = (\fun (k : \List[Ascii]) . List.fold.left (\swap List.Cons) k r)
+        = (\fun (k : \List[Ascii]) . List.fold.left (\swap (::)) k r)
             \map (list.from.literal.bytes (y :: l))).
 Proof.
   intro l.
@@ -1181,13 +1181,13 @@ Theorem recurrence
   : \forall (s : Literal.Byte) (rest : \List[Literal.Byte]),
       list.from.literal.bytes (s :: rest)
       = match Ascii.interpret.literal.bytes (s :: []) with
-        | Some c => (List.Cons c) \map (list.from.literal.bytes rest)
+        | Some c => ((::) c) \map (list.from.literal.bytes rest)
         | None =>
             match rest with
             | [] => None
             | s2 :: rest' =>
                 match Ascii.interpret.literal.bytes (s :: s2 :: []) with
-                | Some c => (List.Cons c) \map (list.from.literal.bytes rest')
+                | Some c => ((::) c) \map (list.from.literal.bytes rest')
                 | None => None
                 end
             end
@@ -1237,7 +1237,7 @@ Lemma loop
         | Literal.DEC.Unsigned.Eight d' => go d' ((0x38%byte \into Ascii) :: r)
         | Literal.DEC.Unsigned.Nine d'  => go d' ((0x39%byte \into Ascii) :: r)
         end) d r
-      = List.fold.left (\swap List.Cons)
+      = List.fold.left (\swap (::))
           ((interpret.dec d) \into \List[Ascii]) r.
 Proof.
   intro d.
@@ -1435,7 +1435,7 @@ Module bytes. (* Ascii.String.Law.representation.literal.bytes *)
 Lemma prefix
   : \forall (c : Ascii) (rest : \List[Literal.Byte]),
       list.from.literal.bytes (Ascii.represent.literal.bytes c ++ rest)
-      = (List.Cons c) \map (list.from.literal.bytes rest).
+      = ((::) c) \map (list.from.literal.bytes rest).
 Proof.
   intros c rest.
   match &c with | introduction b end.

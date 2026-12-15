@@ -393,11 +393,9 @@ End nat0. (* Word.W64.represent.nat0 *)
 Definition bytes := \fun (e : Endian) (x : W64) .
   match e, x with
   | Endian.Little, Word.W64.introduction b7 b6 b5 b4 b3 b2 b1 b0 =>
-      List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3
-        (List.Cons b4 (List.Cons b5 (List.Cons b6 (List.Cons b7 List.Nil)))))))
+      (b0 :: b1 :: b2 :: b3 :: b4 :: b5 :: b6 :: b7 :: [])%list
   | Endian.Big,    Word.W64.introduction b7 b6 b5 b4 b3 b2 b1 b0 =>
-      List.Cons b7 (List.Cons b6 (List.Cons b5 (List.Cons b4
-        (List.Cons b3 (List.Cons b2 (List.Cons b1 (List.Cons b0 List.Nil)))))))
+      (b7 :: b6 :: b5 :: b4 :: b3 :: b2 :: b1 :: b0 :: [])%list
   end.
 
 (* [x] as a literal of sixteen hexadecimal digits, the most significant
@@ -467,12 +465,10 @@ End nat0. (* Word.W64.interpret.nat0 *)
 Definition bytes := \fun (e : Endian) (l : \List[Byte]) .
   match e, l with
   | Endian.Little,
-      List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3
-        (List.Cons b4 (List.Cons b5 (List.Cons b6 (List.Cons b7 List.Nil))))))) =>
+      (b0 :: b1 :: b2 :: b3 :: b4 :: b5 :: b6 :: b7 :: [])%list =>
       Some (Word.W64.introduction b7 b6 b5 b4 b3 b2 b1 b0)
   | Endian.Big,
-      List.Cons b7 (List.Cons b6 (List.Cons b5 (List.Cons b4
-        (List.Cons b3 (List.Cons b2 (List.Cons b1 (List.Cons b0 List.Nil))))))) =>
+      (b7 :: b6 :: b5 :: b4 :: b3 :: b2 :: b1 :: b0 :: [])%list =>
       Some (Word.W64.introduction b7 b6 b5 b4 b3 b2 b1 b0)
   | _, _ =>
       None

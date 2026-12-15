@@ -88,13 +88,13 @@ Definition insert
       {V : \Universe} (p : K \Product V) (l : \List[K \Product V]) .
   (fix go (m : \List[K \Product V]) (r : \List[K \Product V]) : \List[K \Product V] :=
     match m with
-    | []      => List.fold.left (\swap List.Cons) (p :: []) r
+    | []      => List.fold.left (\swap (::)) (p :: []) r
     | q :: m' =>
         match ((\pi_1 p) <=> (\pi_1 q)) with
         | Comparison.Less    =>
-            List.fold.left (\swap List.Cons) (p :: m) r
+            List.fold.left (\swap (::)) (p :: m) r
         | Comparison.Equal   =>
-            List.fold.left (\swap List.Cons) (p :: m') r
+            List.fold.left (\swap (::)) (p :: m') r
         | Comparison.Greater => go m' (q :: r)
         end
     end)
@@ -114,9 +114,9 @@ Definition remove
     | q :: m' =>
         match (k <=> (\pi_1 q)) with
         | Comparison.Less    =>
-            List.fold.left (\swap List.Cons) m r
+            List.fold.left (\swap (::)) m r
         | Comparison.Equal   =>
-            List.fold.left (\swap List.Cons) m' r
+            List.fold.left (\swap (::)) m' r
         | Comparison.Greater => go m' (q :: r)
         end
     end)
@@ -136,12 +136,12 @@ Definition merge
   (fix go (l : \List[K \Product V]) (m : \List[K \Product V]) (r : \List[K \Product V])
     {struct l} : \List[K \Product V] :=
     match l with
-    | []      => List.fold.left (\swap List.Cons) m r
+    | []      => List.fold.left (\swap (::)) m r
     | p :: l' =>
         (fix walk (k : \List[K \Product V]) (r : \List[K \Product V]) : \List[K \Product V] :=
           match k with
           | []      =>
-              List.fold.left (\swap List.Cons) l r
+              List.fold.left (\swap (::)) l r
           | q :: k' =>
               match ((\pi_1 p) <=> (\pi_1 q)) with
               | Comparison.Less    => go l' k (p :: r)
@@ -200,11 +200,11 @@ Definition push
     match t with
     | []           =>
         List.fold.left
-          (\swap List.Cons)
+          (\swap (::))
           (Some c :: []) a
     | None :: t'   =>
         List.fold.left
-          (\swap List.Cons)
+          (\swap (::))
           (Some c :: t') a
     | Some q :: t' => go (merge (\right) q c) t' (None :: a)
     end)
@@ -431,18 +431,18 @@ Lemma loop
       {V : \Universe} (p : K \Product V) (m : \List[K \Product V]) (r : \List[K \Product V]),
       (fix go (m : \List[K \Product V]) (r : \List[K \Product V]) : \List[K \Product V] :=
         match m with
-        | []      => List.fold.left (\swap List.Cons) (p :: []) r
+        | []      => List.fold.left (\swap (::)) (p :: []) r
         | q :: m' =>
             match ((\pi_1 p) <=> (\pi_1 q)) with
             | Comparison.Less    =>
-                List.fold.left (\swap List.Cons) (p :: m) r
+                List.fold.left (\swap (::)) (p :: m) r
             | Comparison.Equal   =>
-                List.fold.left (\swap List.Cons) (p :: m') r
+                List.fold.left (\swap (::)) (p :: m') r
             | Comparison.Greater => go m' (q :: r)
             end
         end)
         m r
-      = List.fold.left (\swap List.Cons)
+      = List.fold.left (\swap (::))
           (list.insert p m) r.
 Proof.
   intros K E R O V p m.
@@ -658,14 +658,14 @@ Lemma loop
         | q :: m' =>
             match (k <=> (\pi_1 q)) with
             | Comparison.Less    =>
-                List.fold.left (\swap List.Cons) m r
+                List.fold.left (\swap (::)) m r
             | Comparison.Equal   =>
-                List.fold.left (\swap List.Cons) m' r
+                List.fold.left (\swap (::)) m' r
             | Comparison.Greater => go m' (q :: r)
             end
         end)
         m r
-      = List.fold.left (\swap List.Cons)
+      = List.fold.left (\swap (::))
           (list.remove k m) r.
 Proof.
   intros K E R O V k m.
@@ -855,12 +855,12 @@ Lemma loop
       (fix go (l : \List[K \Product V]) (m : \List[K \Product V]) (r : \List[K \Product V])
         {struct l} : \List[K \Product V] :=
         match l with
-        | []      => List.fold.left (\swap List.Cons) m r
+        | []      => List.fold.left (\swap (::)) m r
         | p :: l' =>
             (fix walk (k : \List[K \Product V]) (r : \List[K \Product V]) : \List[K \Product V] :=
               match k with
               | []      =>
-                  List.fold.left (\swap List.Cons) l r
+                  List.fold.left (\swap (::)) l r
               | q :: k' =>
                   match ((\pi_1 p) <=> (\pi_1 q)) with
                   | Comparison.Less    => go l' k (p :: r)
@@ -871,7 +871,7 @@ Lemma loop
               m r
         end)
         l m r
-      = List.fold.left (\swap List.Cons)
+      = List.fold.left (\swap (::))
           (list.merge f l m) r.
 Proof.
   intros K E R O V f l.
@@ -1137,7 +1137,7 @@ Lemma loop
               m r
         end)
         l m r
-      = List.fold.left (\swap List.Cons)
+      = List.fold.left (\swap (::))
           (list.intersect f l m) r.
 Proof.
   intros K E R O V f l.
@@ -1419,17 +1419,17 @@ Lemma loop
         match t with
         | []           =>
             List.fold.left
-              (\swap List.Cons)
+              (\swap (::))
               (Some c :: []) a
         | None :: t'   =>
             List.fold.left
-              (\swap List.Cons)
+              (\swap (::))
               (Some c :: t') a
         | Some q :: t' => go (list.merge (\right) q c) t' (None :: a)
         end)
         c t a
       = List.fold.left
-          (\swap List.Cons)
+          (\swap (::))
           (list.push c t) a.
 Proof.
   intros K E R O V t.

@@ -49,6 +49,9 @@ Arguments introduction {K} {E} {R} {O} m.
 #[export]
 Abbreviation Directed := T.
 
+#[local]
+Open Scope principia_list_scope.
+
 (* The graph with no vertex. *)
 (* Graph.Directed.empty *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
@@ -172,7 +175,7 @@ Definition edges
     \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   (vertices g)
     \bind (\fun (u : K) .
-      (Product.introduction u) \map ((successors u g) \into \List[K])).
+      ((\product) u) \map ((successors u g) \into \List[K])).
 
 Module count. (* Graph.Directed.count *)
 
@@ -296,12 +299,12 @@ Fixpoint Walk {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Orde
   (l : \List[K]) (g : Directed K)
   : \Prop :=
   match l with
-  | List.Nil       => \Verum
-  | List.Cons x l' =>
+  | []      => \Verum
+  | x :: l' =>
       Contains x g
       \Conjunction (match l' with
-                    | List.Nil      => \Verum
-                    | List.Cons y _ => Edge x y g
+                    | []     => \Verum
+                    | y :: _ => Edge x y g
                     end)
       \Conjunction Walk l' g
   end.
@@ -317,12 +320,12 @@ Fixpoint Reverse {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : O
   (r : \List[K])
   (g : Directed K) : \Prop :=
   match r with
-  | List.Nil       => \Verum
-  | List.Cons v r' =>
+  | []      => \Verum
+  | v :: r' =>
       Contains v g
       \Conjunction (match r' with
-                    | List.Nil      => \Verum
-                    | List.Cons w _ => Edge w v g
+                    | []     => \Verum
+                    | w :: _ => Edge w v g
                     end)
       \Conjunction Reverse r' g
   end.
@@ -958,7 +961,7 @@ Proof.
   let proof b
     := List.Law.binding.membership (vertices &g)
         (\fun (w : &K) .
-          (Product.introduction w) \map ((successors w &g) \into \List[&K]))
+          ((\product) w) \map ((successors w &g) \into \List[&K]))
         (&u \product &v).
   divide et impera.
   - intro h.
@@ -978,7 +981,7 @@ Proof.
     let proof inside
       := modus aequans (Menge.Ordered.Law.conversion.membership &v (successors &u &g)), &h.
     let proof mapped
-      := List.Law.mapping.preservation.membership (Product.introduction &u) &v
+      := List.Law.mapping.preservation.membership ((\product) &u) &v
           ((successors &u &g) \into \List[&K]) &inside.
     ipso (modus aequans &b, (Exists.introduction &u (&listed \conj &mapped))).
   - intro h.
@@ -986,7 +989,7 @@ Proof.
     match &w with | w' c end.
     match &c with | _ m end.
     modus aequans
-      (List.Law.mapping.membership.specification (Product.introduction &w') (&u \product &v)
+      (List.Law.mapping.membership.specification ((\product) &w') (&u \product &v)
         ((successors &w' &g) \into \List[&K])), &m |- z.
     match &z with | z' d end.
     match &d with | inside e end.
@@ -1050,7 +1053,7 @@ Proof.
       leibniz (List.Law.length.case.recurrence &b &l) in &h.
       ex (&positive _ &h) quodlibet.
     + intro h.
-      lemma first : &b \in (&b :: &l)%list.
+      lemma first : &b \in (&b :: &l).
       {
         unfold (_ \in _), List.List_container, List.Contains in |- *.
         ipso ((refl &b) \disj _).
@@ -1251,7 +1254,7 @@ Lemma extension
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (g : Directed K)
       (r : \List[K]) (x : K),
-      Walk.Reverse (r ++ x :: [])%list g
+      Walk.Reverse (r ++ x :: []) g
       \Biconditional Walk.Reverse r g \Conjunction Contains x g
           \Conjunction (match List.last r with
                         | None   => \Verum
@@ -1282,10 +1285,10 @@ Proof.
         ipso (&cv \conj (&e \conj (&cx \conj (\verum \conj \verum)))).
     + leibniz
         -> (List.Law.last.invariance &v &w &r''),
-        -> (List.Law.concatenation.case.recurrence &v (&w :: &r'')%list (&x :: [])%list),
-        -> (List.Law.concatenation.case.recurrence &w &r'' (&x :: [])%list)
+        -> (List.Law.concatenation.case.recurrence &v (&w :: &r'') (&x :: [])),
+        -> (List.Law.concatenation.case.recurrence &w &r'' (&x :: []))
         in |- *.
-      leibniz (List.Law.concatenation.case.recurrence &w &r'' (&x :: [])%list) in &IH.
+      leibniz (List.Law.concatenation.case.recurrence &w &r'' (&x :: [])) in &IH.
       divide et impera.
       * intro h.
         match &h with | cv rest end.

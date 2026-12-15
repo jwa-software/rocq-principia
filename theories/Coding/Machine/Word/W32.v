@@ -321,9 +321,9 @@ End nat0. (* Word.W32.represent.nat0 *)
 Definition bytes := \fun (e : Endian) (x : W32) .
   match e, x with
   | Endian.Little, Word.W32.introduction b3 b2 b1 b0 =>
-      List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3 List.Nil)))
+      (b0 :: b1 :: b2 :: b3 :: [])%list
   | Endian.Big,    Word.W32.introduction b3 b2 b1 b0 =>
-      List.Cons b3 (List.Cons b2 (List.Cons b1 (List.Cons b0 List.Nil)))
+      (b3 :: b2 :: b1 :: b0 :: [])%list
   end.
 
 (* [x] as a literal of eight hexadecimal digits, the most significant byte's
@@ -375,9 +375,9 @@ End nat0. (* Word.W32.interpret.nat0 *)
 (* [Endian -> \List[Byte] -> Option W32] *)
 Definition bytes := \fun (e : Endian) (l : \List[Byte]) .
   match e, l with
-  | Endian.Little, List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3 List.Nil))) =>
+  | Endian.Little, (b0 :: b1 :: b2 :: b3 :: [])%list =>
       Some (Word.W32.introduction b3 b2 b1 b0)
-  | Endian.Big,    List.Cons b3 (List.Cons b2 (List.Cons b1 (List.Cons b0 List.Nil))) =>
+  | Endian.Big,    (b3 :: b2 :: b1 :: b0 :: [])%list =>
       Some (Word.W32.introduction b3 b2 b1 b0)
   | _,             _ =>
       None

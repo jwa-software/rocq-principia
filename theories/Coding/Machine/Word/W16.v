@@ -282,8 +282,8 @@ End nat0. (* Word.W16.represent.nat0 *)
 (* [Endian -> W16 -> \List[Byte]] *)
 Definition bytes := \fun (e : Endian) (x : W16) .
   match e with
-  | Endian.Little => List.Cons (byte.zero x) (List.Cons (byte.one x) List.Nil)
-  | Endian.Big    => List.Cons (byte.one x) (List.Cons (byte.zero x) List.Nil)
+  | Endian.Little => (byte.zero x :: byte.one x :: [])%list
+  | Endian.Big    => (byte.one x :: byte.zero x :: [])%list
   end.
 
 (* [x] as a literal of four hexadecimal digits, the high byte's first. *)
@@ -324,9 +324,9 @@ End nat0. (* Word.W16.interpret.nat0 *)
 (* [Endian -> \List[Byte] -> Option W16] *)
 Definition bytes := \fun (e : Endian) (l : \List[Byte]) .
   match e, l with
-  | Endian.Little, List.Cons l0 (List.Cons h0 List.Nil) => Some (Word.W16.introduction h0 l0)
-  | Endian.Big,    List.Cons h0 (List.Cons l0 List.Nil) => Some (Word.W16.introduction h0 l0)
-  | _,             _                                    => None
+  | Endian.Little, (l0 :: h0 :: [])%list => Some (Word.W16.introduction h0 l0)
+  | Endian.Big,    (h0 :: l0 :: [])%list => Some (Word.W16.introduction h0 l0)
+  | _,             _                     => None
   end.
 
 (* [x] with the hexadecimal digits [h] appended, most significant first. *)

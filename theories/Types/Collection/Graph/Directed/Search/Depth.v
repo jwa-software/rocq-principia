@@ -44,6 +44,9 @@ Module Search. (* Graph.Directed.Search *)
  *)
 Module Depth. (* Graph.Directed.Search.Depth *)
 
+#[local]
+Open Scope principia_list_scope.
+
 (* The vertices of [g] that [s] does not hold, counted. *)
 (* Graph.Directed.Search.Depth.unvisited *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
@@ -81,12 +84,12 @@ Lemma skipping
       (x : K)
       (rest : \List[K]) (s : Menge.Ordered K),
       Induced (<)%n0 (measure g) (rest \product s)
-        ((List.Cons x rest) \product s).
+        ((x :: rest) \product s).
 Proof.
   intros K E R O g x rest s.
   lemma less
     : (measure &g (&rest \product &s)
-      < measure &g ((List.Cons &x &rest) \product &s))%n0.
+      < measure &g ((&x :: &rest) \product &s))%n0.
   {
     apply \delta-reduction measure, \pi_1, \pi_2 to |- *.
     apply \beta-reduction to |- *.
@@ -116,7 +119,7 @@ Lemma visiting
         ((List.concat ((Graph.Directed.successors x g) \into \List[K])
           rest) \product
           (Menge.Ordered.insert x s))
-        ((List.Cons x rest) \product s).
+        ((x :: rest) \product s).
 Proof.
   intros K E R O g x rest s e.
   lemma increasing
@@ -204,14 +207,14 @@ Proof.
     match &l with | | a l' by IH end by List.induction.
     - ipso (Closure.Reflexive.Law.reflexivity _).
     - let proof cp
-        : List.count &p (List.Cons &a &l')
+        : List.count &p (&a :: &l')
           = match &p &a with
             | true  => \increment (List.count &p &l')
             | false => List.count &p &l'
             end
         := List.Law.counting.case.recurrence &p &a &l'.
       let proof cq
-        : List.count &p' (List.Cons &a &l')
+        : List.count &p' (&a :: &l')
           = match &p' &a with
             | true  => \increment (List.count &p' &l')
             | false => List.count &p' &l'
@@ -260,14 +263,14 @@ Proof.
     - quod est absurdum.
     - intros c pw pw'.
       let proof cp
-        : List.count &p (List.Cons &a &l')
+        : List.count &p (&a :: &l')
           = match &p &a with
             | true  => \increment (List.count &p &l')
             | false => List.count &p &l'
             end
         := List.Law.counting.case.recurrence &p &a &l'.
       let proof cq
-        : List.count &p' (List.Cons &a &l')
+        : List.count &p' (&a :: &l')
           = match &p' &a with
             | true  => \increment (List.count &p' &l')
             | false => List.count &p' &l'
@@ -326,7 +329,7 @@ Proof.
     - quod est absurdum.
     - intro c.
       let proof bd
-        : (List.Cons &a &l') \bind &f = List.concat (&f &a) (&l' \bind &f)
+        : (&a :: &l') \bind &f = List.concat (&f &a) (&l' \bind &f)
         := List.Law.binding.case.recurrence &a &l' &f.
       let proof additivity
         : \cardinality (List.concat (&f &a) (&l' \bind &f))
@@ -375,7 +378,7 @@ Proof.
         ((List.concat ((Graph.Directed.successors &x &g) \into \List[&K])
           &rest) \product
           (Menge.Ordered.insert &x &s))
-      < measure &g ((List.Cons &x &rest) \product &s))%n0.
+      < measure &g ((&x :: &rest) \product &s))%n0.
   {
     apply \delta-reduction measure, unvisited, \pi_1, \pi_2 to |- *.
     apply \beta-reduction to |- *.
@@ -430,16 +433,16 @@ Proof.
             (Graph.Directed.vertices &g) &x &kept &inside &px &px'.
       let proof within
         : ((\cardinality
-              ((Product.introduction &x)
+              (((\product) &x)
                 \map ((Graph.Directed.successors &x &g) \into \List[&K]))) \into \Nat0
           <= (Graph.Directed.count.edges &g) \into \Nat0)%n0
         := &included (Graph.Directed.vertices &g)
             (\fun (w : &K) .
-              (Product.introduction w)
+              ((\product) w)
                 \map ((Graph.Directed.successors w &g) \into \List[&K]))
             &x &inside.
       leibniz
-        (List.Law.mapping.preservation.length (Product.introduction &x)
+        (List.Law.mapping.preservation.length ((\product) &x)
           ((Graph.Directed.successors &x &g) \into \List[&K]))
         in &within.
       let proof small
@@ -494,16 +497,16 @@ Definition explore
             Induced (<)%n0 (measure g) q (t0 \product s) -> Menge.Ordered K)
           -> Menge.Ordered K
       with
-      | List.Nil =>
+      | [] =>
           \fun (_
             : \forall (q : (\List[K]) \Product (Menge.Ordered K)),
-                Induced (<)%n0 (measure g) q (List.Nil \product s)
+                Induced (<)%n0 (measure g) q ([] \product s)
                 -> Menge.Ordered K) .
             s
-      | List.Cons x rest =>
+      | x :: rest =>
           \fun (recurse'
             : \forall (q : (\List[K]) \Product (Menge.Ordered K)),
-                Induced (<)%n0 (measure g) q ((List.Cons x rest) \product s)
+                Induced (<)%n0 (measure g) q ((x :: rest) \product s)
                 -> Menge.Ordered K) .
             match Menge.Ordered.test.member x s as b
               return Menge.Ordered.test.member x s = b -> Menge.Ordered K
@@ -549,7 +552,7 @@ Module reachable. (* Graph.Directed.Search.Depth.reachable *)
 Definition vertices
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (u : K) (g : Graph.Directed K) .
-  search g ((List.Cons u List.Nil) \product {}%menge_ordered).
+  search g ((u :: []) \product {}%menge_ordered).
 
 End reachable. (* Graph.Directed.Search.Depth.reachable *)
 
@@ -641,10 +644,10 @@ Module case. (* Graph.Directed.Search.Depth.Law.searching.case *)
 Lemma base
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (s : Menge.Ordered K),
-      search g (List.Nil \product s) = s.
+      search g ([] \product s) = s.
 Proof.
   intros K E R O g s.
-  leibniz (searching.computation &g (List.Nil \product &s)) in |- *.
+  leibniz (searching.computation &g ([] \product &s)) in |- *.
   quod idem est.
 Qed.
 
@@ -657,10 +660,10 @@ Lemma skipping
       {O : Ordered R} (g : Graph.Directed K) (x : K) (rest : \List[K])
       (s : Menge.Ordered K),
       Menge.Ordered.test.member x s = true ->
-      search g ((List.Cons x rest) \product s) = search g (rest \product s).
+      search g ((x :: rest) \product s) = search g (rest \product s).
 Proof.
   intros K E R O g x rest s t.
-  leibniz (searching.computation &g ((List.Cons &x &rest) \product &s)) in |- *.
+  leibniz (searching.computation &g ((&x :: &rest) \product &s)) in |- *.
   unfold explore in |- *.
   lemma convoy
     : \forall (b : \Bool) (q : Menge.Ordered.test.member &x &s = b),
@@ -691,14 +694,14 @@ Lemma visiting
       {O : Ordered R} (g : Graph.Directed K) (x : K) (rest : \List[K])
       (s : Menge.Ordered K),
       Menge.Ordered.test.member x s = false ->
-      search g ((List.Cons x rest) \product s)
+      search g ((x :: rest) \product s)
       = search g
           ((List.concat ((Graph.Directed.successors x g) \into \List[K])
             rest) \product
             (Menge.Ordered.insert x s)).
 Proof.
   intros K E R O g x rest s f.
-  leibniz (searching.computation &g ((List.Cons &x &rest) \product &s)) in |- *.
+  leibniz (searching.computation &g ((&x :: &rest) \product &s)) in |- *.
   unfold explore in |- *.
   lemma convoy
     : \forall (b : \Bool) (q : Menge.Ordered.test.member &x &s = b),
@@ -1051,7 +1054,7 @@ Proof.
       ex (&nothing &w &z) quodlibet.
     }
     lemma listed
-      : \forall (w : &K), w \in (List.Cons &u List.Nil) -> Graph.Directed.Reachable &u w &g.
+      : \forall (w : &K), w \in (&u :: []) -> Graph.Directed.Reachable &u w &g.
     {
       intros w c.
       unfold (_ \in _), List.List_container, List.Contains in &c.
@@ -1062,21 +1065,21 @@ Proof.
     }
     ipso
       (searching.soundness &g &u
-        ((List.Cons &u List.Nil) \product {}%menge_ordered)
+        ((&u :: []) \product {}%menge_ordered)
         &visited &listed &v &m).
   - intro r.
     lemma closed
       : \forall (w : &K) (y : &K),
           Menge.Ordered.test.member w {} = true -> Graph.Directed.Edge w y &g ->
           Menge.Ordered.test.member y {} = true
-          \Disjunction y \in (List.Cons &u List.Nil).
+          \Disjunction y \in (&u :: []).
     {
       intros w y z f.
       ex (&nothing &w &z) quodlibet.
     }
     let proof all
       := searching.completeness &g
-          ((List.Cons &u List.Nil) \product {}%menge_ordered) &closed.
+          ((&u :: []) \product {}%menge_ordered) &closed.
     match &all with | _ rest end.
     match &rest with | listed closure end.
     lemma start : Menge.Ordered.test.member &u (reachable.vertices &u &g) = true.

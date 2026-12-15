@@ -805,7 +805,7 @@ Proof.
       ex &h quodlibet.
     + intro h.
       simpl.
-      ipso (congru (List.Cons &q), (&IH &h)).
+      ipso (congru ((::) &q), (&IH &h)).
 Qed.
 
 (* When no two keys are related, removing a key that finds a value drops one pair. *)
@@ -1161,7 +1161,7 @@ Proof.
   - let proof u := untouched &k (&m \into \List[&K \Product &V]) &f.
     ipso
       (trans
-        (congru ((\cardinality) \compose List.Cons (&k \product &v)), &u),
+        (congru ((\cardinality) \compose (::) (&k \product &v)), &u),
         (List.Law.length.case.recurrence (&k \product &v) (&m \into \List[&K \Product &V]))).
   - ex &t quodlibet.
 Qed.

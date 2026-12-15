@@ -4,6 +4,7 @@
 
 From Principia Require Import Algebra.Commutative.
 From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Projection.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Algebra.Semi.Ring.
 From Principia Require Import Core.All.
@@ -226,7 +227,7 @@ Instance List_Fixed_into_list
             {struct x} : \List[A] :=
             match x with
             | Nil _       => k []
-            | Cons _ a x' => go x' (k \compose List.Cons a)
+            | Cons _ a x' => go x' (k \compose (::)%list a)
             end)
             n x (\identity) |}).
 
@@ -401,7 +402,7 @@ Lemma loop
         : \List[A] :=
         match x with
         | Nil _       => k []
-        | Cons _ a x' => go x' (k \compose List.Cons a)
+        | Cons _ a x' => go x' (k \compose (::)%list a)
         end)
         m x k
       = k (x \into \List[A]).
@@ -1110,7 +1111,7 @@ Instance List_Fixed_applicative
 Instance List_Fixed_sized
   : \forall {n : \Nat0} {A : \Universe}, Sized (List.Fixed n A) :=
   \fun (n : \Nat0) (A : \Universe) .
-    ({| Sized.cardinality := \fun (_ : List.Fixed n A) . n \into \Nat0.Fast |}).
+    ({| Sized.cardinality := (\left) (n \into \Nat0.Fast) |}).
 
 #[export]
 Instance List_Fixed_container

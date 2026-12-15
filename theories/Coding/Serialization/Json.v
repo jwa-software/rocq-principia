@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Import Algebra.Projection.
 From Principia Require Import Coding.Machine.Bit.
 From Principia Require Import Coding.Machine.Byte.
 From Principia Require Import Coding.Machine.Unsigned.U32.
@@ -1130,7 +1131,7 @@ Definition elements := \fun {X : \Universe} (R : Readers X)
       | c :: r' =>
           match Utf8.test.code.unit c 0x2c%byte with
           | true  =>
-              Readers.elements R r' (k \compose (\map) (Product.map.first (List.Cons v)))
+              Readers.elements R r' (k \compose (\map) (Product.map.first ((::) v)))
           | false =>
               match Utf8.test.code.unit c 0x5d%byte with
               | true  => k (Result.Ok ((v :: []) \product r'))
@@ -1166,7 +1167,7 @@ Definition members := \fun {X : \Universe} (R : Readers X)
           match Utf8.test.code.unit d 0x2c%byte with
           | true  =>
               Readers.members R r'
-                (k \compose (\map) (Product.map.first (List.Cons (n \product v))))
+                (k \compose (\map) (Product.map.first ((::) (n \product v))))
           | false =>
               match Utf8.test.code.unit d 0x7d%byte with
               | true  => k (Result.Ok (((n \product v) :: []) \product r'))
@@ -1319,7 +1320,7 @@ End read. (* Json.read *)
 (* Json.fuel *)
 (* [\Nat.Fast -> \List[Utf8] -> \Nat.Fast] *)
 Definition fuel := \fun (base : \Nat.Fast) (l : \List[Utf8]) .
-  List.fold.right (\fun (_ : Utf8) (n : \Nat.Fast) . (\increment (\increment n))) base l.
+  List.fold.right ((\left) ((\increment) \compose (\increment))) base l.
 
 Module represent := generator. (* Json.represent *)
 
@@ -3437,7 +3438,7 @@ Proof.
       simpl &IH |- *.
       match &IH with | introduction p e end.
       exists (&c :: &p).
-      ipso (trans (congru (List.Cons &c), &e), (symm (List.Law.concatenation.case.recurrence &c &p _))).
+      ipso (trans (congru ((::) &c), &e), (symm (List.Law.concatenation.case.recurrence &c &p _))).
 Qed.
 
 (* A reader that refuses no digits by a [z] that is no value and keeps what
@@ -3681,7 +3682,7 @@ Proof.
       | introduction p ep
       end.
       exists (&c :: &p).
-      ipso (trans (congru (List.Cons &c), &ep), (symm (List.Law.concatenation.case.recurrence &c &p _))).
+      ipso (trans (congru ((::) &c), &ep), (symm (List.Law.concatenation.case.recurrence &c &p _))).
     + match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
       exists [].
       leibniz (symm &er) in |- *.
@@ -3928,7 +3929,7 @@ Proof.
             | introduction p ep
             end.
             exists (&c :: &p).
-            ipso (trans (congru (List.Cons &c), &ep), (symm (List.Law.concatenation.case.recurrence &c &p _))).
+            ipso (trans (congru ((::) &c), &ep), (symm (List.Law.concatenation.case.recurrence &c &p _))).
     + match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
       exists [].
       leibniz (symm &er) in |- *.
@@ -4583,7 +4584,7 @@ Lemma loop
           end)
           s r
         = (Product.map.first
-            (\fun (cs : \List[Utf8]) . List.fold.left (\swap List.Cons) cs r))
+            (\fun (cs : \List[Utf8]) . List.fold.left (\swap (::)) cs r))
             \map (read.characters s).
 Proof.
   intro l.
@@ -5080,7 +5081,7 @@ Proof.
             &e)
         with | introduction p ep end.
         exists (&c0 :: &p).
-        ipso (trans (congru (List.Cons &c0), &ep), (symm (List.Law.concatenation.case.recurrence &c0 &p _))).
+        ipso (trans (congru ((::) &c0), &ep), (symm (List.Law.concatenation.case.recurrence &c0 &p _))).
 Qed.
 
 End consumption. (* Json.Law.reading.characters.consumption *)

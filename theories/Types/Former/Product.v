@@ -33,9 +33,11 @@ Arguments Product.introduction {A} {B} a b.
 #[export]
 Abbreviation Product := T.
 
-(* The pair of [a] and [b]. It prints as well as parses: a pair reads the same in a goal as in
- * the source that built it.
+(* The pair of [a] and [b], and [(\product)], the constructor by itself. Both print as well as
+ * parse: a pair reads the same in a goal as in the source that built it.
  *)
+#[global]
+Notation "( \product )" := Product.introduction.
 #[global]
 Notation "a \product b" := (Product.introduction a b).
 

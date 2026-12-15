@@ -28,6 +28,10 @@ Example types_former_all_computes_product_first
   : \pi_1 (true \product false) = true
   := Identity.reflexivity _.
 
+Example types_former_all_computes_product_section
+  : (\product) true false = true \product false
+  := Identity.reflexivity _.
+
 Example types_former_all_delivers_assignment
   : Assignment Bool Bool
   := (true \assignment false).

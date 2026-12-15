@@ -3,6 +3,7 @@
  *)
 
 From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Projection.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Coding.Machine.Bit.
 From Principia Require Import Coding.Machine.Byte.
@@ -717,7 +718,7 @@ Proof.
    *)
   lemma agreement
     : (\into Utf8) \map (&c \into Option Ascii)
-      = (\fun (_ : Ascii) . &c) \map (&c \into Option Ascii).
+      = ((\left) &c) \map (&c \into Option Ascii).
   {
     match &c with
     | OneByte x p | TwoBytes x y p | ThreeBytes x y z p | FourBytes x y z w p
@@ -1960,7 +1961,7 @@ Lemma loop
               end
           end)
           l r
-        = (\fun (k : \List[Utf8]) . List.fold.left (\swap List.Cons) k r)
+        = (\fun (k : \List[Utf8]) . List.fold.left (\swap (::)) k r)
             \map (list.from.bytes l))
       \Conjunction
       (\forall (y : Byte) (r : \List[Utf8]),
@@ -1998,7 +1999,7 @@ Lemma loop
               end
           end)
           (y :: l) r
-        = (\fun (k : \List[Utf8]) . List.fold.left (\swap List.Cons) k r)
+        = (\fun (k : \List[Utf8]) . List.fold.left (\swap (::)) k r)
             \map (list.from.bytes (y :: l)))
       \Conjunction
       (\forall (y : Byte) (z : Byte) (r : \List[Utf8]),
@@ -2036,7 +2037,7 @@ Lemma loop
               end
           end)
           (y :: z :: l) r
-        = (\fun (k : \List[Utf8]) . List.fold.left (\swap List.Cons) k r)
+        = (\fun (k : \List[Utf8]) . List.fold.left (\swap (::)) k r)
             \map (list.from.bytes (y :: z :: l)))
       \Conjunction
       (\forall (y : Byte) (z : Byte) (w : Byte) (r : \List[Utf8]),
@@ -2074,7 +2075,7 @@ Lemma loop
               end
           end)
           (y :: z :: w :: l) r
-        = (\fun (k : \List[Utf8]) . List.fold.left (\swap List.Cons) k r)
+        = (\fun (k : \List[Utf8]) . List.fold.left (\swap (::)) k r)
             \map (list.from.bytes (y :: z :: w :: l))).
 Proof.
   intro l.
@@ -2174,25 +2175,25 @@ Theorem recurrence
   : \forall (x : Byte) (l1 : \List[Byte]),
       list.from.bytes (x :: l1)
       = match ((x :: []) \into Option Utf8) with
-        | Some c => (List.Cons c) \map (list.from.bytes l1)
+        | Some c => ((::) c) \map (list.from.bytes l1)
         | None =>
             match l1 with
             | [] => None
             | y :: l2 =>
                 match ((x :: y :: []) \into Option Utf8) with
-                | Some c => (List.Cons c) \map (list.from.bytes l2)
+                | Some c => ((::) c) \map (list.from.bytes l2)
                 | None =>
                     match l2 with
                     | [] => None
                     | z :: l3 =>
                         match ((x :: y :: z :: []) \into Option Utf8) with
-                        | Some c => (List.Cons c) \map (list.from.bytes l3)
+                        | Some c => ((::) c) \map (list.from.bytes l3)
                         | None =>
                             match l3 with
                             | [] => None
                             | w :: l4 =>
                                 match ((x :: y :: z :: w :: []) \into Option Utf8) with
-                                | Some c => (List.Cons c) \map (list.from.bytes l4)
+                                | Some c => ((::) c) \map (list.from.bytes l4)
                                 | None => None
                                 end
                             end
@@ -2235,7 +2236,7 @@ End case. (* Utf8.String.Law.conversion.bytes.case *)
 Lemma prefix
   : \forall (c : Utf8) (rest : \List[Byte]),
       list.from.bytes ((c \into \List[Byte]) ++ rest)
-      = (List.Cons c) \map (list.from.bytes rest).
+      = ((::) c) \map (list.from.bytes rest).
 Proof.
   intros c rest.
   match &c with
@@ -2484,7 +2485,7 @@ Lemma loop
         | Literal.DEC.Unsigned.Eight d' => go d' ("8"%utf8c :: r)
         | Literal.DEC.Unsigned.Nine d'  => go d' ("9"%utf8c :: r)
         end) d r
-      = List.fold.left (\swap List.Cons)
+      = List.fold.left (\swap (::))
           ((interpret.dec d) \into \List[Utf8]) r.
 Proof.
   intro d.
@@ -2774,7 +2775,7 @@ Lemma loop
             end
         end)
         l r
-      = (\fun (k : \List[Ascii]) . List.fold.left (\swap List.Cons) k r)
+      = (\fun (k : \List[Ascii]) . List.fold.left (\swap (::)) k r)
           \map (list.into.ascii l).
 Proof.
   intro l.
@@ -2806,7 +2807,7 @@ Theorem recurrence
   : \forall (c : Utf8) (rest : \List[Utf8]),
       list.into.ascii (c :: rest)
       = match (c \into Option Ascii) with
-        | Some a => (List.Cons a) \map (list.into.ascii rest)
+        | Some a => ((::) a) \map (list.into.ascii rest)
         | None => None
         end.
 Proof.
