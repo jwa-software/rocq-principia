@@ -21,6 +21,18 @@ Example types_all_delivers_none
   := fun (A : Type) .
       Identity.reflexivity None.
 
+Example types_all_delivers_option_mapping_none
+  : forall (A : Type) (B : Type) (f : A -> B), Functor.map f (None : Option A) = None
+  := @Option.Law.mapping.none.
+
+Example types_all_delivers_option_binding_none
+  : forall (A : Type) (B : Type) (f : A -> Option B), (None \bind f) = None
+  := @Option.Law.binding.none.
+
+Example types_all_delivers_option_binding_some
+  : forall (A : Type) (B : Type) (a : A) (f : A -> Option B), ((Some a) \bind f) = f a
+  := @Option.Law.binding.some.
+
 Example types_all_delivers_option_binding_left_identity
   : forall (A : Type) (B : Type) (a : A) (f : A -> Option B), Option.bind (Some a) f = f a
   := @Option.Law.binding.left.identity.
