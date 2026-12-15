@@ -632,8 +632,8 @@ Proof.
   match
     (Nat0.Fast.Law.addition.identity
       (Support.iverson Nat0.Fast.Zero 1 (&a == &u)))
-    with | _ r end.
-  ipso &r.
+    with | left _ end.
+  ipso &left.
 Qed.
 
 End singleton. (* Multiset.Law.singleton *)

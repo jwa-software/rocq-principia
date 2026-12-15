@@ -114,7 +114,7 @@ Definition all := \fun (l : \List[Kleene3]) .
 Definition any := \fun (l : \List[Kleene3]) .
   List.fold.map (\or) Kleene3.false (\identity) l.
 
-Module Law. (* Kleene3.Strong.Law *)
+Module Law1. (* Kleene3.Strong.Law *)
 
 Module not. (* Kleene3.Strong.Law.not *)
 
@@ -807,6 +807,25 @@ End monotonicity. (* Kleene3.Strong.Law.information.monotonicity *)
 
 End information. (* Kleene3.Strong.Law.information *)
 
+End Law1. (* Kleene3.Strong.Law *)
+Import Law1.
+
+#[export]
+Instance Kleene3_strong_and_monoid
+  : Monoid (\and) Kleene3.true :=
+  {| Monoid.semi_group :=
+      {| Semi.Group.associativity := {| Associative.associativity := and.associativity |} |}
+   ; Monoid.identity   := and.identity |}.
+
+#[export]
+Instance Kleene3_strong_or_monoid
+  : Monoid (\or) Kleene3.false :=
+  {| Monoid.semi_group :=
+      {| Semi.Group.associativity := {| Associative.associativity := or.associativity |} |}
+   ; Monoid.identity   := or.identity |}.
+
+Module Law2. (* Kleene3.Strong.Law *)
+
 Module all. (* Kleene3.Strong.Law.all *)
 
 Module case. (* Kleene3.Strong.Law.all.case *)
@@ -890,12 +909,7 @@ Theorem concatenation
   : \forall (l1 : \List[Kleene3]) (l2 : \List[Kleene3]), all (l1 ++ l2) = all l1 \and all l2.
 Proof.
   intros l1 l2.
-  let proof m
-    : Monoid and Kleene3.true
-    := {| Monoid.semi_group
-      := {| Semi.Group.associativity := {| Associative.associativity := and.associativity |} |}
-     ; Monoid.identity  := and.identity |}.
-  ipso (List.Law.folding.map.concatenation (M := &m) (\identity) &l1 &l2).
+  ipso (List.Law.folding.map.concatenation (\identity) &l1 &l2).
 Qed.
 
 End over. (* Kleene3.Strong.Law.all.distributivity.over *)
@@ -1054,12 +1068,7 @@ Theorem concatenation
   : \forall (l1 : \List[Kleene3]) (l2 : \List[Kleene3]), any (l1 ++ l2) = any l1 \or any l2.
 Proof.
   intros l1 l2.
-  let proof m
-    : Monoid or Kleene3.false
-    := {| Monoid.semi_group
-      := {| Semi.Group.associativity := {| Associative.associativity := or.associativity |} |}
-     ; Monoid.identity  := or.identity |}.
-  ipso (List.Law.folding.map.concatenation (M := &m) (\identity) &l1 &l2).
+  ipso (List.Law.folding.map.concatenation (\identity) &l1 &l2).
 Qed.
 
 End over. (* Kleene3.Strong.Law.any.distributivity.over *)
@@ -1130,7 +1139,9 @@ End information. (* Kleene3.Strong.Law.any.information *)
 
 End any. (* Kleene3.Strong.Law.any *)
 
-End Law. (* Kleene3.Strong.Law *)
+End Law2. (* Kleene3.Strong.Law *)
+
+Module Law := Law1 <+ Law2. (* Kleene3.Strong.Law *)
 
 End Strong. (* Kleene3.Strong *)
 
@@ -1146,20 +1157,10 @@ Existing Instance Kleene3.Strong.Kleene3_implies.
 Export (notations) Kleene3.Strong.
 
 #[export]
-Instance Kleene3_strong_and_monoid
-  : Monoid (\and) Kleene3.true :=
-  {| Monoid.semi_group      :=
-      {| Semi.Group.associativity
-        := {| Associative.associativity := Kleene3.Strong.Law.and.associativity |} |}
-   ; Monoid.identity       := Kleene3.Strong.Law.and.identity |}.
+Existing Instance Kleene3.Strong.Kleene3_strong_and_monoid.
 
 #[export]
-Instance Kleene3_strong_or_monoid
-  : Monoid (\or) Kleene3.false :=
-  {| Monoid.semi_group      :=
-      {| Semi.Group.associativity
-        := {| Associative.associativity := Kleene3.Strong.Law.or.associativity |} |}
-   ; Monoid.identity       := Kleene3.Strong.Law.or.identity |}.
+Existing Instance Kleene3.Strong.Kleene3_strong_or_monoid.
 
 #[export]
 Instance Kleene3_strong_and_commutative

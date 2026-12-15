@@ -33,6 +33,14 @@ Example types_collection_all_delivers
   : forall (A : Type) (a : A), List A
   := fun (A : Type) (a : A) . (a :: [])%list.
 
+Example types_collection_all_delivers_list_section
+  : forall (A : Type) (a : A) (l : List A), (::)%list a l = (a :: l)%list
+  := fun (A : Type) (a : A) (l : List A) . Identity.reflexivity _.
+
+Example types_collection_all_delivers_list_plus_section
+  : forall (A : Type) (a : A) (x : List+ A), (::)%list_plus a x = (a :: x)%list_plus
+  := fun (A : Type) (a : A) (x : List+ A) . Identity.reflexivity _.
+
 Example types_collection_all_delivers_operations
   : forall (A : Type) (l : List A), List A
   := fun (A : Type) (l : List A) . (l ++ List.Nil)%list.
@@ -1435,7 +1443,8 @@ Example types_collection_all_delivers_list_folding_map_case_base
   := @List.Law.folding.map.case.base.
 
 Example types_collection_all_delivers_list_folding_map_case_recurrence
-  : forall (X : Type) (A : Type) (plus : A -> A -> A) (zero : A) (g : X -> A) (x : X) (l : List X),
+  : forall (X : Type) (A : Type) (plus : A -> A -> A) (zero : A) (M : Monoid plus zero)
+      (g : X -> A) (x : X) (l : List X),
       List.fold.map plus zero g (x :: l)%list = plus (g x) (List.fold.map plus zero g l)
   := @List.Law.folding.map.case.recurrence.
 
@@ -4690,8 +4699,26 @@ Example types_collection_all_computes_list_fold_map
   : List.fold.map Nat0.add Nat0.Zero Nat0.increment (1%n0 :: 2%n0 :: 3%n0 :: [])%list = 9%n0
   := Identity.reflexivity _.
 
+Example types_collection_all_delivers_list_folding_duality
+  : forall (X : Type) (A : Type) (plus : A -> A -> A) (zero : A) (M : Monoid plus zero)
+      (g : X -> A) (l : List X),
+      List.fold.left (fun (acc : A) (x : X) . plus acc (g x)) zero l
+      = List.fold.right (plus \compose g) zero l
+  := @List.Law.folding.duality.
+
+Example types_collection_all_delivers_list_sum_catamorphism
+  : forall (l : List Nat0.Fast),
+      List.sum.nat0.fast l = List.fold.right (\add) Nat0.Fast.Zero l
+  := List.Law.summation.nat0.fast.catamorphism.
+
+Example types_collection_all_delivers_list_product_catamorphism
+  : forall (l : List Nat0.Fast),
+      List.product.nat0.fast l = List.fold.right (\mul) 1%nat0_fast l
+  := List.Law.product.nat0.fast.catamorphism.
+
 Example types_collection_all_delivers_list_folding_map_catamorphism
-  : forall (X : Type) (A : Type) (plus : A -> A -> A) (zero : A) (g : X -> A) (l : List X),
+  : forall (X : Type) (A : Type) (plus : A -> A -> A) (zero : A) (M : Monoid plus zero)
+      (g : X -> A) (l : List X),
       List.fold.map plus zero g l
       = List.fold.right (plus \compose g) zero l
   := @List.Law.folding.map.catamorphism.
