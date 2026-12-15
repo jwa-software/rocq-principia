@@ -50,7 +50,7 @@ Definition step
       (s : S)
       (recurse : \forall (s' : S), (\forsome (a : A), next s = Some (a \product s')) -> B -> B) .
       match next s as o return next s = o -> B -> B with
-      | None                 => \fun (_ : next s = None) (b : B) . b
+      | None                 => \fun (_ : next s = None) . (\identity)
       | Some (a \product s') =>
           \fun (e : next s = Some (a \product s')) (b : B) .
             recurse s' (Exists.introduction a e) (f b a)
@@ -101,9 +101,8 @@ End fold. (* Iterator.fold *)
  *   -> S -> B]
  *)
 Definition fold :=
-  \fun {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe} (f : B -> A -> B) (z : B)
-    (s : S) .
-    WF.recursion (W := wf) (fold.step f) s z.
+  \fun {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe} (f : B -> A -> B) .
+    (\swap (WF.recursion (W := wf) (fold.step f)) : B -> S -> B).
 
 Module Law. (* Iterator.Law *)
 
@@ -126,13 +125,13 @@ Proof.
     lemma general
       : \forall (o : Option (&A \Product &S)) (e : next &x = o),
           match o as o' return next &x = o' -> &B -> &B with
-          | None                 => \fun (_ : next &x = None) (b : &B) . b
+          | None                 => \fun (_ : next &x = None) . (\identity)
           | Some (a \product s') =>
               \fun (e' : next &x = Some (a \product s')) (b : &B) .
                 &g s' (Exists.introduction a e') (&f b a)
           end e
         = match o as o' return next &x = o' -> &B -> &B with
-          | None                 => \fun (_ : next &x = None) (b : &B) . b
+          | None                 => \fun (_ : next &x = None) . (\identity)
           | Some (a \product s') =>
               \fun (e' : next &x = Some (a \product s')) (b : &B) .
                 &h s' (Exists.introduction a e') (&f b a)
@@ -150,7 +149,7 @@ Proof.
     }
     ipso (&general (next &x) (Identity.reflexivity (next &x))).
   }
-  unfold fold in |- *.
+  unfold fold, (\swap _) in |- *.
   congru (\fun (u : &B -> &B) . u &z),
     (WF.Law.recursion.computation (W := wf) &extensional &s) |- u.
   simpl &u.

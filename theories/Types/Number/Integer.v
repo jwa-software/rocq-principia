@@ -471,11 +471,11 @@ Module test. (* Integer.test *)
 
 (* Integer.test.even *)
 (* [\Integer -> \Bool] *)
-Definition even := \fun (n : \Integer) . Nat0.test.even (abs n).
+Definition even := Nat0.test.even \compose abs.
 
 (* Integer.test.odd *)
 (* [\Integer -> \Bool] *)
-Definition odd := \fun (n : \Integer) . Nat0.test.odd (abs n).
+Definition odd := Nat0.test.odd \compose abs.
 
 End test. (* Integer.test *)
 

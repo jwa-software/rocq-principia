@@ -17,7 +17,7 @@ Example types_all_delivers_some
 
 Example types_all_delivers_none
   : forall (A : Type),
-      Option.map (fun (a : A) . a) None = None
+      Option.map (\identity) (None : Option A) = None
   := fun (A : Type) .
       Identity.reflexivity None.
 
@@ -42,7 +42,7 @@ Example types_all_computes_option_bind
   := Identity.reflexivity _.
 
 Example types_all_computes_option_bind_of_a_value
-  : Option.bind (Some false) (fun (b : Bool) . Some (\not b)) = Some true
+  : Option.bind (Some false) (Some \compose (\not)) = Some true
   := Identity.reflexivity _.
 
 Example types_all_delivers_option_unwrapping_or_retraction
@@ -110,23 +110,23 @@ Example types_all_delivers_result_error_injectivity
   := @Result.Law.error.injectivity.
 
 Example types_all_delivers_result_mapping_identity
-  : forall (E : Type) (A : Type) (r : Result E A), Result.map (fun (a : A) . a) r = r
+  : forall (E : Type) (A : Type) (r : Result E A), Result.map (\identity) r = r
   := @Result.Law.mapping.identity.
 
 Example types_all_delivers_result_mapping_composition
   : forall (E : Type) (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C)
       (r : Result E A),
-      Result.map g (Result.map f r) = Result.map (fun (a : A) . g (f a)) r
+      Result.map g (Result.map f r) = Result.map (g \compose f) r
   := @Result.Law.mapping.composition.
 
 Example types_all_delivers_result_mapping_error_identity
-  : forall (E : Type) (A : Type) (r : Result E A), Result.map.error (fun (e : E) . e) r = r
+  : forall (E : Type) (A : Type) (r : Result E A), Result.map.error (\identity) r = r
   := @Result.Law.mapping.error.identity.
 
 Example types_all_delivers_result_mapping_error_composition
   : forall (E : Type) (F : Type) (G : Type) (A : Type) (f : E -> F) (g : F -> G)
       (r : Result E A),
-      Result.map.error g (Result.map.error f r) = Result.map.error (fun (e : E) . g (f e)) r
+      Result.map.error g (Result.map.error f r) = Result.map.error (g \compose f) r
   := @Result.Law.mapping.error.composition.
 
 Example types_all_delivers_result_binding_left_identity
@@ -194,7 +194,7 @@ Example types_all_delivers_result_functor
 Example types_all_delivers_result_monad
   : Result Nat0 Bool
   := Monad.bind (F := Result Nat0) (Ok true)
-      (fun (b : Bool) . Applicative.pure (\not b)).
+      ((\pure) \compose (\not)).
 
 Example types_all_computes_result_map
   : Result.map (\not) (@Ok Nat0 Bool true) = Ok false
@@ -216,7 +216,7 @@ Example types_all_computes_result_bind
   := Identity.reflexivity _.
 
 Example types_all_computes_result_bind_of_an_error
-  : Result.bind (@Error Nat0 Bool Nat0.Zero) (fun (b : Bool) . Ok (\not b))
+  : Result.bind (@Error Nat0 Bool Nat0.Zero) (Ok \compose (\not))
     = Error Nat0.Zero
   := Identity.reflexivity _.
 
@@ -258,7 +258,7 @@ Example types_all_delivers_projections
 
 Example types_all_delivers_product_bifunctor
   : Bool \Product Bool
-  := Bifunctor.map (fun (b : Bool) . b) (fun (b : Bool) . b) (true  \product false).
+  := Bifunctor.map (\identity) (\identity) (true  \product false).
 
 Example types_all_delivers_product_monoid
   : forall (p : Bool \Product Bool),
@@ -278,7 +278,7 @@ Example types_all_delivers_copair
 
 Example types_all_delivers_coproduct_bifunctor
   : Bool \Coproduct Bool
-  := Bifunctor.map (fun (b : Bool) . b) (fun (b : Bool) . b) (_ \coproduct true).
+  := Bifunctor.map (\identity) (\identity) (_ \coproduct true).
 
 Example types_all_delivers_unit
   : forall (u : Unit), u = Unit.introduction
@@ -362,14 +362,14 @@ Example types_all_delivers_commutative
 
 Example types_all_delivers_functor
   : Option Bool
-  := Functor.map (fun (b : Bool) . b) (Some true).
+  := Functor.map (\identity) (Some true).
 
 Example types_all_delivers_monad
   : Option Bool
-  := Monad.bind (Some true) (fun (b : Bool) . Applicative.pure (\not b)).
+  := Monad.bind (Some true) ((\pure) \compose (\not)).
 
 Example types_all_computes_monad
-  : Monad.bind (Some true) (fun (b : Bool) . Applicative.pure (\not b)) = Some false
+  : Monad.bind (Some true) ((\pure) \compose (\not)) = Some false
   := Identity.reflexivity _.
 
 Example types_all_delivers_bool_operations
@@ -423,7 +423,7 @@ Example types_all_delivers_cons
 
 Example types_all_delivers_list_functor
   : List Bool
-  := Functor.map (fun (b : Bool) . b) (List.Cons true List.Nil).
+  := Functor.map (\identity) (List.Cons true List.Nil).
 
 Example types_all_delivers_in
   : Prop
@@ -585,7 +585,7 @@ Example types_all_delivers_list_sum_nat0_fast
 
 Example types_all_delivers_count
   : Nat0.Fast
-  := List.count (fun (b : Bool) . b) (List.Cons true List.Nil).
+  := List.count (\identity) (List.Cons true List.Nil).
 
 Example types_all_delivers_sorting
   : forall (l : List Nat0),
@@ -1021,7 +1021,7 @@ Example types_all_delivers_kleene3_weak_any_de_morgan
 
 Example types_all_delivers_kleene3_strong_all_conversion
   : forall (l : List Bool),
-      (List.fold.map (\and) true (fun (b : Bool) . b) l) \into Kleene3
+      (List.fold.map (\and) true (\identity) l) \into Kleene3
       = Kleene3.Strong.all (List.map (\into Kleene3) l)
   := Kleene3.Strong.Law.all.conversion.
 
@@ -1268,18 +1268,18 @@ Example types_all_delivers_mul_cancellative
 
 Example types_all_delivers_functor_identity
   : forall (F : Type -> Type) (t : Functor F) (A : Type) (x : F A),
-      Functor.map (fun (a : A) . a) x = x
+      Functor.map (\identity) x = x
   := fun (F : Type -> Type) (t : Functor F) . Functor.identity.
 
 Example types_all_delivers_functor_composition
   : forall (F : Type -> Type) (t : Functor F)
       (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C) (x : F A),
-      Functor.map g (Functor.map f x) = Functor.map (fun (a : A) . g (f a)) x
+      Functor.map g (Functor.map f x) = Functor.map (g \compose f) x
   := fun (F : Type -> Type) (t : Functor F) . Functor.composition.
 
 Example types_all_delivers_bifunctor_identity
   : forall (F : Type -> Type -> Type) (t : Bifunctor F) (A : Type) (B : Type) (x : F A B),
-      Bifunctor.map (fun (a : A) . a) (fun (b : B) . b) x = x
+      Bifunctor.map (\identity) (\identity) x = x
   := fun (F : Type -> Type -> Type) (t : Bifunctor F) . Bifunctor.identity.
 
 Example types_all_delivers_bifunctor_composition
@@ -1287,7 +1287,7 @@ Example types_all_delivers_bifunctor_composition
       (A : Type) (B : Type) (C : Type) (D : Type) (E : Type) (G : Type)
       (f1 : A -> C) (f2 : B -> D) (g1 : C -> E) (g2 : D -> G) (x : F A B),
       Bifunctor.map g1 g2 (Bifunctor.map f1 f2 x)
-      = Bifunctor.map (fun (a : A) . g1 (f1 a)) (fun (b : B) . g2 (f2 b)) x
+      = Bifunctor.map (g1 \compose f1) (g2 \compose f2) x
   := fun (F : Type -> Type -> Type) (t : Bifunctor F) . Bifunctor.composition.
 
 Example types_all_delivers_monad_identity
@@ -1305,12 +1305,12 @@ Example types_all_delivers_monad_associativity
 Example types_all_delivers_monad_application
   : forall (F : Type -> Type) (t : Monad F) (A : Type) (B : Type) (fs : F (A -> B)) (xs : F A),
       Applicative.ap fs xs
-      = Monad.bind fs (fun (f : A -> B) . Monad.bind xs (fun (x : A) . Applicative.pure (f x)))
+      = Monad.bind fs (fun (f : A -> B) . Monad.bind xs ((\pure) \compose f))
   := fun (F : Type -> Type) (t : Monad F) . Monad.application.
 
 Example types_all_delivers_applicative_identity
   : forall (F : Type -> Type) (t : Applicative F) (A : Type) (x : F A),
-      Applicative.ap (Applicative.pure (fun (a : A) . a)) x = x
+      Applicative.ap (Applicative.pure (\identity)) x = x
   := fun (F : Type -> Type) (t : Applicative F) . Applicative.identity.
 
 Example types_all_delivers_applicative_composition
@@ -1318,7 +1318,7 @@ Example types_all_delivers_applicative_composition
       (u : F (B -> C)) (v : F (A -> B)) (w : F A),
       Applicative.ap
         (Applicative.ap
-          (Applicative.ap (Applicative.pure (fun (g : B -> C) (f : A -> B) (a : A) . g (f a))) u) v)
+          (Applicative.ap (Applicative.pure (\compose)) u) v)
         w
       = Applicative.ap u (Applicative.ap v w)
   := fun (F : Type -> Type) (t : Applicative F) . Applicative.composition.
@@ -1375,7 +1375,7 @@ Example types_all_delivers_applicative_application_naturality
   : forall (F : Type -> Type) (t : Applicative F) (A : Type) (B : Type) (C : Type) (g : B -> C)
       (u : F (A -> B)) (v : F A),
       Functor.map g (Applicative.ap u v)
-      = Applicative.ap (Functor.map (fun (f : A -> B) (a : A) . g (f a)) u) v
+      = Applicative.ap (Functor.map ((\compose) g) u) v
   := @Applicative.Law.application.naturality.
 
 Example types_all_delivers_monad_binding_left_identity
@@ -1390,28 +1390,28 @@ Example types_all_delivers_monad_binding_right_identity
 
 Example types_all_delivers_monad_binding_mapping
   : forall (F : Type -> Type) (t : Monad F) (A : Type) (B : Type) (f : A -> B) (m : F A),
-      Functor.map f m = Monad.bind m (fun (a : A) . Applicative.pure (f a))
+      Functor.map f m = Monad.bind m ((\pure) \compose f)
   := @Monad.Law.binding.mapping.
 
 Example types_all_delivers_bifunctor_mapping_left_composition
   : forall (F : Type -> Type -> Type) (t : Bifunctor F) (A : Type) (B : Type) (C : Type)
       (D : Type) (f : A -> B) (g : B -> C) (x : F A D),
-      Bifunctor.map g (fun (d : D) . d) (Bifunctor.map f (fun (d : D) . d) x)
-      = Bifunctor.map (fun (a : A) . g (f a)) (fun (d : D) . d) x
+      Bifunctor.map g (\identity) (Bifunctor.map f (\identity) x)
+      = Bifunctor.map (g \compose f) (\identity) x
   := @Bifunctor.Law.mapping.left.composition.
 
 Example types_all_delivers_bifunctor_mapping_right_composition
   : forall (F : Type -> Type -> Type) (t : Bifunctor F) (A : Type) (B : Type) (C : Type)
       (D : Type) (f : B -> C) (g : C -> D) (x : F A B),
-      Bifunctor.map (fun (a : A) . a) g (Bifunctor.map (fun (a : A) . a) f x)
-      = Bifunctor.map (fun (a : A) . a) (fun (b : B) . g (f b)) x
+      Bifunctor.map (\identity) g (Bifunctor.map (\identity) f x)
+      = Bifunctor.map (\identity) (g \compose f) x
   := @Bifunctor.Law.mapping.right.composition.
 
 Example types_all_delivers_bifunctor_mapping_commutation
   : forall (F : Type -> Type -> Type) (t : Bifunctor F) (A : Type) (B : Type) (C : Type)
       (D : Type) (f : A -> C) (g : B -> D) (x : F A B),
-      Bifunctor.map f (fun (d : D) . d) (Bifunctor.map (fun (a : A) . a) g x)
-      = Bifunctor.map (fun (c : C) . c) g (Bifunctor.map f (fun (b : B) . b) x)
+      Bifunctor.map f (\identity) (Bifunctor.map (\identity) g x)
+      = Bifunctor.map (\identity) g (Bifunctor.map f (\identity) x)
   := @Bifunctor.Law.mapping.commutation.
 
 Example types_all_delivers_ordered_transitivity
@@ -2128,7 +2128,7 @@ Example types_all_delivers_rational_integral_semiring
   := _.
 
 Example types_all_delivers_bool_or_and_semifield
-  : Semi.Field (\or) false (\and) true (fun (b : Bool) . b)
+  : Semi.Field (\or) false (\and) true (\identity)
   := _.
 
 Example types_all_delivers_integer_tropical_semifield

@@ -795,8 +795,7 @@ Module numeral. (* Nat0.Fast.represent.numeral *)
 
 (* Nat0.Fast.represent.numeral.dec *)
 (* [Fast -> Literal.Unsigned] *)
-Definition dec := \fun (n : Fast) .
-  Literal.Unsigned.DEC (represent.dec n).
+Definition dec := Literal.Unsigned.DEC \compose represent.dec.
 
 End numeral. (* Nat0.Fast.represent.numeral *)
 
@@ -5082,12 +5081,12 @@ Instance Nat0_Fast_xor_commutative
 
 #[export]
 Instance Nat0_Fast_xor_group
-  : Group (\xor) Nat0.Fast.Zero (\fun (n : \Nat0.Fast) . n) :=
+  : Group (\xor) Nat0.Fast.Zero (\identity) :=
   {| Group.monoid  := Nat0_Fast_xor_monoid
    ; Group.inverse := Nat0.Fast.Law.bitwise.xor.inverse |}.
 
 #[export]
 Instance Nat0_Fast_xor_abelian_group
-  : Group.Abelian (\xor) Nat0.Fast.Zero (\fun (n : \Nat0.Fast) . n) :=
+  : Group.Abelian (\xor) Nat0.Fast.Zero (\identity) :=
   {| Group.Abelian.group       := Nat0_Fast_xor_group
    ; Group.Abelian.commutativity := Nat0_Fast_xor_commutative |}.

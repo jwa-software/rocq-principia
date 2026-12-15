@@ -858,19 +858,19 @@ Instance Bool_or_idempotent
 
 #[export]
 Instance Bool_xor_group
-  : Group (\xor) false (\fun (b : \Bool) . b) :=
+  : Group (\xor) false (\identity) :=
   {| Group.monoid  := Bool_xor_monoid
    ; Group.inverse := Bool.Law.xor.inverse |}.
 
 #[export]
 Instance Bool_xor_abelian_group
-  : Group.Abelian (\xor) false (\fun (b : \Bool) . b) :=
+  : Group.Abelian (\xor) false (\identity) :=
   {| Group.Abelian.group       := Bool_xor_group
    ; Group.Abelian.commutativity := Bool_xor_commutative |}.
 
 #[export]
 Instance Bool_ring
-  : Ring (\xor) false (\fun (b : \Bool) . b) (\and) true :=
+  : Ring (\xor) false (\identity) (\and) true :=
   {| Ring.abelian_group  := Bool_xor_abelian_group
    ; Ring.monoid         := Bool_and_monoid
    ; Ring.distributivity :=
@@ -894,7 +894,7 @@ Instance Bool_or_and_semiring
 (* [true] is its own inverse; [false], which has none, is sent to itself. *)
 #[export]
 Instance Bool_or_and_semifield
-  : Semi.Field (\or) false (\and) true (\fun (b : \Bool) . b) :=
+  : Semi.Field (\or) false (\and) true (\identity) :=
   {| Semi.Field.semi_ring      := Bool_or_and_semiring
    ; Semi.Field.commutativity := Bool_and_commutative
    ; Semi.Field.inversion     := Bool.Law.and.inversion
@@ -955,7 +955,7 @@ Instance Bool_and_or_lattice
   : Lattice Bool.PrecedesOrEqualTo (\and) (\or) :=
   {| Lattice.pre_order :=
       {| Order.Pre.reflexivity :=
-          {| Reflexive.reflexivity := \fun (b : \Bool) (h : b = true) . h |}
+          {| Reflexive.reflexivity := \fun (b : \Bool) . (\identity) |}
       ; Order.Pre.transitivity :=
           {| Transitive.transitivity :=
               \fun (a : \Bool) (b : \Bool) (c : \Bool)

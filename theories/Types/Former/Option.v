@@ -168,7 +168,7 @@ Module mapping1. (* Option.Law.mapping *)
 
 (* Option.Law.mapping.identity *)
 Theorem identity
-  : \forall {A : \Universe} (o : Option A), map (\fun (a : A) . a) o = o.
+  : \forall {A : \Universe} (o : Option A), map (\identity) o = o.
 Proof.
   intros A o.
   match o with | | a end; quod idem est.
@@ -178,7 +178,7 @@ Qed.
 Theorem composition
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B) (g : B -> C)
       (o : Option A),
-      map g (map f o) = map (\fun (a : A) . g (f a)) o.
+      map g (map f o) = map (g \compose f) o.
 Proof.
   intros A B C f g o.
   match o with | | a end; quod idem est.
@@ -237,7 +237,7 @@ Qed.
 (* Option.Law.binding.application *)
 Theorem application
   : \forall {A : \Universe} {B : \Universe} (fs : Option (A -> B)) (o : Option A),
-      ap fs o = bind fs (\fun (f : A -> B) . bind o (\fun (a : A) . Some (f a))).
+      ap fs o = bind fs (\fun (f : A -> B) . bind o (Some \compose f)).
 Proof.
   intros A B fs o.
   match fs with | None | Some f end; match o with | None | Some a end; quod idem est.
@@ -257,7 +257,7 @@ Qed.
 
 (* Option.Law.application.identity *)
 Theorem identity
-  : \forall {A : \Universe} (o : Option A), ap (Some (\fun (a : A) . a)) o = o.
+  : \forall {A : \Universe} (o : Option A), ap (Some (\identity)) o = o.
 Proof.
   intros A o.
   match o with | None | Some a end; quod idem est.
@@ -267,7 +267,7 @@ Qed.
 Theorem composition
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} (u : Option (B -> C))
       (v : Option (A -> B)) (w : Option A),
-      ap (ap (ap (Some (\fun (g : B -> C) (f : A -> B) (a : A) . g (f a))) u) v) w = ap u (ap v w).
+      ap (ap (ap (Some (\compose)) u) v) w = ap u (ap v w).
 Proof.
   intros A B C u v w.
   match u with | None | Some g end; match v with | None | Some f end;

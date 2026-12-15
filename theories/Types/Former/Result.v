@@ -224,7 +224,7 @@ Module mapping. (* Result.Law.mapping *)
 
 (* Result.Law.mapping.identity *)
 Theorem identity
-  : \forall {E : \Universe} {A : \Universe} (r : Result E A), map (\fun (a : A) . a) r = r.
+  : \forall {E : \Universe} {A : \Universe} (r : Result E A), map (\identity) r = r.
 Proof.
   intros A E r.
   match &r with | a | e end; quod idem est.
@@ -235,7 +235,7 @@ Theorem composition
   : \forall {E : \Universe} {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B)
     (g : B -> C)
       (r : Result E A),
-      map g (map f r) = map (\fun (a : A) . g (f a)) r.
+      map g (map f r) = map (g \compose f) r.
 Proof.
   intros A B C E f g r.
   match &r with | a | e end; quod idem est.
@@ -258,7 +258,7 @@ Module error. (* Result.Law.mapping.error *)
 
 (* Result.Law.mapping.error.identity *)
 Theorem identity
-  : \forall {E : \Universe} {A : \Universe} (r : Result E A), map.error (\fun (e : E) . e) r = r.
+  : \forall {E : \Universe} {A : \Universe} (r : Result E A), map.error (\identity) r = r.
 Proof.
   intros A E r.
   match &r with | a | e end; quod idem est.
@@ -269,7 +269,7 @@ Theorem composition
   : \forall {E : \Universe} {F : \Universe} {G : \Universe} {A : \Universe} (f : E -> F)
     (g : F -> G)
       (r : Result E A),
-      map.error g (map.error f r) = map.error (\fun (e : E) . g (f e)) r.
+      map.error g (map.error f r) = map.error (g \compose f) r.
 Proof.
   intros A E F G f g r.
   match &r with | a | e end; quod idem est.
@@ -320,7 +320,7 @@ Qed.
 Theorem application
   : \forall {E : \Universe} {A : \Universe} {B : \Universe} (fs : Result E (A -> B))
       (r : Result E A),
-      ap fs r = bind fs (\fun (f : A -> B) . bind r (\fun (a : A) . Ok (f a))).
+      ap fs r = bind fs (\fun (f : A -> B) . bind r (Ok \compose f)).
 Proof.
   intros E A B fs r.
   match &fs with | Ok f | Error e end; match &r with | Ok a | Error d end; quod idem est.
@@ -341,7 +341,7 @@ Qed.
 
 (* Result.Law.application.identity *)
 Theorem identity
-  : \forall {E : \Universe} {A : \Universe} (r : Result E A), ap (Ok (\fun (a : A) . a)) r = r.
+  : \forall {E : \Universe} {A : \Universe} (r : Result E A), ap (Ok (\identity)) r = r.
 Proof.
   intros E A r.
   match &r with | Ok a | Error e end; quod idem est.
@@ -351,7 +351,7 @@ Qed.
 Theorem composition
   : \forall {E : \Universe} {A : \Universe} {B : \Universe} {C : \Universe} (u : Result E (B -> C))
       (v : Result E (A -> B)) (w : Result E A),
-      ap (ap (ap (Ok (\fun (g : B -> C) (f : A -> B) (a : A) . g (f a))) u) v) w = ap u (ap v w).
+      ap (ap (ap (Ok (\compose)) u) v) w = ap u (ap v w).
 Proof.
   intros E A B C u v w.
   match &u with | Ok g | Error e end; match &v with | Ok f | Error d end;

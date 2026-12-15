@@ -164,7 +164,7 @@ Module mapping. (* Extended.Law.mapping *)
 
 (* Extended.Law.mapping.identity *)
 Theorem identity
-  : \forall {A : \Universe} (e : Extended A), map (\fun (a : A) . a) e = e.
+  : \forall {A : \Universe} (e : Extended A), map (\identity) e = e.
 Proof.
   intros A e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
@@ -174,7 +174,7 @@ Qed.
 Theorem composition
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B) (g : B -> C)
     (e : Extended A),
-      map g (map f e) = map (\fun (a : A) . g (f a)) e.
+      map g (map f e) = map (g \compose f) e.
 Proof.
   intros A B C f g e.
   match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.

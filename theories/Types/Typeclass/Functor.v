@@ -11,10 +11,10 @@ Class T (F : \Universe -> \Universe) : \Universe :=
   { map
     : \forall {A : \Universe} {B : \Universe}, (A -> B) -> F A -> F B
   ; identity
-    : \forall (A : \Universe) (x : F A), map (\fun (a : A) . a) x = x
+    : \forall (A : \Universe) (x : F A), map (\identity) x = x
   ; composition
     : \forall (A : \Universe) (B : \Universe) (C : \Universe) (f : A -> B) (g : B -> C) (x : F A),
-      map g (map f x) = map (\fun (a : A) . g (f a)) x
+      map g (map f x) = map (g \compose f) x
   ; extensionality
     : \forall (A : \Universe) (B : \Universe) (f : A -> B) (g : A -> B) (x : F A),
       (\forall (a : A), f a = g a) -> map f x = map g x }.
@@ -40,7 +40,7 @@ Theorem identity
 Proof.
   intros F T A f x h.
   let proof same
-    := Functor.extensionality &A &A &f (\fun (a : &A) . a) &x &h.
+    := Functor.extensionality &A &A &f (\identity) &x &h.
   leibniz &same in |- *.
   ipso (Functor.identity &A &x).
 Qed.
@@ -56,7 +56,7 @@ Theorem composition
 Proof.
   intros F T A B C f g h x e.
   let proof same
-    := Functor.extensionality &A &C &h (\fun (a : &A) . &g (&f a)) &x &e.
+    := Functor.extensionality &A &C &h (&g \compose &f) &x &e.
   leibniz &same in |- *.
   ipso (Functor.composition &A &B &C &f &g &x).
 Qed.
@@ -69,7 +69,7 @@ Theorem involution
 Proof.
   intros F T A f x h.
   leibniz (Functor.composition &A &A &A &f &f &x) in |- *.
-  ipso (mapping.identity (\fun (a : &A) . &f (&f a)) &x &h).
+  ipso (mapping.identity (&f \compose &f) &x &h).
 Qed.
 
 End mapping. (* Functor.Law.mapping *)

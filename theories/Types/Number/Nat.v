@@ -417,7 +417,7 @@ Fixpoint digits (n : \Nat) : Literal.DEC.Unsigned :=
 (* [n] as a literal, in decimal. *)
 (* Nat.represent.numeral *)
 (* [\Nat -> Literal.Unsigned] *)
-Definition numeral := \fun (n : \Nat) . Literal.Unsigned.DEC (represent.digits n).
+Definition numeral := Literal.Unsigned.DEC \compose represent.digits.
 
 End represent. (* Nat.represent *)
 

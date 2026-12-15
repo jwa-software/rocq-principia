@@ -575,7 +575,7 @@ Definition numeral := \fun (b : Fast) .
 (* [Fast -> Literal.DEC.Unsigned] *)
 Fixpoint dec (b : Fast) : Literal.DEC.Unsigned :=
   let grow := \fun (r : \Bool \Product Literal.DEC.Unsigned) .
-    (select.digit (\pi_1 r) (\fun (rest : Literal.DEC.Unsigned) . rest)
+    (select.digit (\pi_1 r) (\identity)
       Literal.DEC.Unsigned.One (\pi_2 r)) in
   match b with
   | Unity   => Literal.DEC.Unsigned.One Literal.DEC.Unsigned.End
@@ -587,8 +587,7 @@ Module numeral. (* Nat.Fast.represent.numeral *)
 
 (* Nat.Fast.represent.numeral.dec *)
 (* [Fast -> Literal.Unsigned] *)
-Definition dec := \fun (b : Fast) .
-  Literal.Unsigned.DEC (represent.dec b).
+Definition dec := Literal.Unsigned.DEC \compose represent.dec.
 
 End numeral. (* Nat.Fast.represent.numeral *)
 

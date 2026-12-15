@@ -185,7 +185,7 @@ Definition make := \fun (n : Bin.Signed) (d : \Nat.Fast) .
                   as b return Assert b -> Assert b
                 with
                  | true  => \fun (_ : Assert true) . \verum
-                 | false => \fun (p : Assert false) . p
+                 | false => (\identity)
                  end (making.irreducibility n d g d' eg ed))
         end (Identity.reflexivity ((d \into \Nat0.Fast) \div g))
   end (Identity.reflexivity (Nat0.Fast.gcd (Bin.Signed.abs n) (d \into \Nat0.Fast))).
@@ -576,7 +576,7 @@ Proof.
                           as b return Assert b -> Assert b
                         with
                         | true  => \fun (_ : Assert true) . \verum
-                        | false => \fun (p : Assert false) . p
+                        | false => (\identity)
                         end (making.irreducibility &n &d g d' eg' ed))
                 end (Identity.reflexivity ((&d \into \Nat0.Fast) \div g))
           end eg) \into \Rational)
@@ -613,7 +613,7 @@ Proof.
                       as b return Assert b -> Assert b
                     with
                     | true  => \fun (_ : Assert true) . \verum
-                    | false => \fun (p : Assert false) . p
+                    | false => (\identity)
                     end (making.irreducibility &n &d &g d' &eg ed'))
             end ed) \into \Rational)
           = Rational.make (&n \into \Integer) (&d \into \Nat).

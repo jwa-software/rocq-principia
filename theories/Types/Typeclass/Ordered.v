@@ -76,16 +76,16 @@ Definition precedes_or_equal_to
  *   \Bool]
  *)
 Definition succeeds
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
-  Ordered.precedes n m.
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} .
+  (\swap Ordered.precedes : A -> A -> \Bool).
 
 (* Ordered.succeeds_or_equal_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A ->
  *   \Bool]
  *)
 Definition succeeds_or_equal_to
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
-  precedes_or_equal_to n m.
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} .
+  (\swap precedes_or_equal_to : A -> A -> \Bool).
 
 (* Ordered.min *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A -> A] *)

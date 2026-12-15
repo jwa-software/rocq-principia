@@ -46,7 +46,7 @@ Example types_typeclass_all_delivers_setoid_classes
 
 Example types_typeclass_all_delivers_comparable_as_decidable_setoid
   : forall (A : Type), Comparable A -> Setoid.Decidable (@Identity A)
-  := fun (A : Type) (E : Comparable A) . E.
+  := fun (A : Type) . (\identity).
 
 Example types_typeclass_all_delivers_setoid_transitivity
   : forall (A : Type) (R : A -> A -> Prop) (S : Setoid.Decidable R) (a : A) (b : A) (c : A),

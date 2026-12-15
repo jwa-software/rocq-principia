@@ -261,7 +261,7 @@ Module first. (* Product.Law.mapping.first *)
 
 (* Product.Law.mapping.first.identity *)
 Theorem identity
-  : \forall {A : \Universe} {B : \Universe} (p : Product A B), map.first (\fun (a : A) . a) p = p.
+  : \forall {A : \Universe} {B : \Universe} (p : Product A B), map.first (\identity) p = p.
 Proof.
   intros A B p.
   match p with | a b end.
@@ -272,7 +272,7 @@ Qed.
 Theorem composition
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe} (f : A -> C)
     (g : C -> D) (p : Product A B),
-      map.first g (map.first f p) = map.first (\fun (a : A) . g (f a)) p.
+      map.first g (map.first f p) = map.first (g \compose f) p.
 Proof.
   intros A B C D f g p.
   match p with | a b end.
@@ -285,7 +285,7 @@ Module second. (* Product.Law.mapping.second *)
 
 (* Product.Law.mapping.second.identity *)
 Theorem identity
-  : \forall {A : \Universe} {B : \Universe} (p : Product A B), map.second (\fun (b : B) . b) p = p.
+  : \forall {A : \Universe} {B : \Universe} (p : Product A B), map.second (\identity) p = p.
 Proof.
   intros A B p.
   match p with | a b end.
@@ -296,7 +296,7 @@ Qed.
 Theorem composition
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe} (f : B -> C)
     (g : C -> D) (p : Product A B),
-      map.second g (map.second f p) = map.second (\fun (b : B) . g (f b)) p.
+      map.second g (map.second f p) = map.second (g \compose f) p.
 Proof.
   intros A B C D f g p.
   match p with | a b end.
@@ -319,7 +319,7 @@ Qed.
 (* Product.Law.mapping.identity *)
 Theorem identity
   : \forall {A : \Universe} {B : \Universe} (p : Product A B),
-      map (\fun (a : A) . a) (\fun (b : B) . b) p = p.
+      map (\identity) (\identity) p = p.
 Proof.
   intros A B p.
   match p with | a b end.
@@ -331,7 +331,7 @@ Theorem composition
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe} {E : \Universe}
     {F : \Universe}
       (f1 : A -> C) (f2 : B -> D) (g1 : C -> E) (g2 : D -> F) (p : Product A B),
-      map g1 g2 (map f1 f2 p) = map (\fun (a : A) . g1 (f1 a)) (\fun (b : B) . g2 (f2 b)) p.
+      map g1 g2 (map f1 f2 p) = map (g1 \compose f1) (g2 \compose f2) p.
 Proof.
   intros A B C D E F f1 f2 g1 g2 p.
   match p with | a b end.

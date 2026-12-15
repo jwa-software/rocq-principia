@@ -1177,9 +1177,8 @@ Module hash. (* Literal.Byte.hash *)
 (* [b] read into a hasher as its two hexadecimal digits. *)
 (* Literal.Byte.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Byte -> S -> S] *)
-Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (b : Byte)
-  (s : S) .
-  Literal.HEX.Unsigned.hash.absorb (b \into Literal.HEX.Unsigned) s.
+Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} .
+    (Literal.HEX.Unsigned.hash.absorb \compose (\into Literal.HEX.Unsigned) : Byte -> S -> S).
 
 End hash. (* Literal.Byte.hash *)
 
