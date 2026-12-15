@@ -262,10 +262,10 @@ Module reversal. (* Imp.Pointer.Separation.reversal *)
 (* The invariant of the loop of [reverse]: the list at [i], not yet reversed, and
  * the list at [j], reversed so far, together give the reverse of [vs].
  *)
-(* Imp.Pointer.Separation.reversal.invariant *)
+(* Imp.Pointer.Separation.reversal.Invariant *)
 (* [\Nat0 -> \Nat0 -> \List[\Integer] -> Imp.State -> Memory.Heap -> \Prop] *)
 #[local]
-Definition invariant
+Definition Invariant
   := \fun (i : \Nat0) (j : \Nat0) (vs : \List[\Integer]) (s : Imp.State) (h : Memory.Heap) .
     \forsome (us : \List[\Integer]), \forsome (ws : \List[\Integer]),
       List.reverse vs = (List.reverse us ++ ws)%list
@@ -346,11 +346,11 @@ Lemma entry
       \neg (i = j)
       -> \forall (s : Imp.State) (h : Memory.Heap),
         Imp.Pointer.Assertion.LinkedList vs (Imp.Arithmetic.Location i) s h
-      -> Imp.Pointer.Separation.reversal.invariant i j vs
+      -> Imp.Pointer.Separation.reversal.Invariant i j vs
           (Assignment.McCarthy.store s (j \assignment 0%z)) h.
 Proof.
   intros i j vs ij s h l.
-  apply \delta-reduction Imp.Pointer.Separation.reversal.invariant to |- *.
+  apply \delta-reduction Imp.Pointer.Separation.reversal.Invariant to |- *.
   apply \beta-reduction to |- *.
   exists &vs.
   exists []%list.
@@ -398,7 +398,7 @@ Qed.
 #[local]
 Lemma exit
   : \forall (i : \Nat0) (j : \Nat0) (vs : \List[\Integer]) (s : Imp.State) (h : Memory.Heap),
-      Imp.Pointer.Separation.reversal.invariant i j vs s h
+      Imp.Pointer.Separation.reversal.Invariant i j vs s h
       \Conjunction Imp.Boolean.evaluate
                     (Imp.Boolean.Negation
                       (Imp.Boolean.Equal (Imp.Arithmetic.Location i) (Imp.Arithmetic.Number 0%z)))
@@ -408,7 +408,7 @@ Lemma exit
 Proof.
   intros i j vs s h g.
   match &g with | v b end.
-  apply \delta-reduction Imp.Pointer.Separation.reversal.invariant to &v.
+  apply \delta-reduction Imp.Pointer.Separation.reversal.Invariant to &v.
   apply \beta-reduction to &v.
   match &v with | us v1 end.
   match &v1 with | ws v2 end.
@@ -449,7 +449,7 @@ Qed.
 #[local]
 Lemma opening
   : \forall (i : \Nat0) (j : \Nat0) (vs : \List[\Integer]) (s : Imp.State) (h : Memory.Heap),
-      Imp.Pointer.Separation.reversal.invariant i j vs s h
+      Imp.Pointer.Separation.reversal.Invariant i j vs s h
       \Conjunction Imp.Boolean.evaluate
                     (Imp.Boolean.Negation
                       (Imp.Boolean.Equal (Imp.Arithmetic.Location i) (Imp.Arithmetic.Number 0%z)))
@@ -470,7 +470,7 @@ Lemma opening
 Proof.
   intros i j vs s h g.
   match &g with | v b end.
-  apply \delta-reduction Imp.Pointer.Separation.reversal.invariant to &v.
+  apply \delta-reduction Imp.Pointer.Separation.reversal.Invariant to &v.
   apply \beta-reduction to &v.
   match &v with | us v1 end.
   match &v1 with | ws v2 end.
@@ -567,7 +567,7 @@ Lemma step
               (Imp.Pointer.Sequence
                 (Imp.Pointer.Assignment j (Imp.Arithmetic.Location i))
                 (Imp.Pointer.Assignment i (Imp.Arithmetic.Location k)))))
-          (Imp.Pointer.Separation.reversal.invariant i j vs).
+          (Imp.Pointer.Separation.reversal.Invariant i j vs).
 Proof.
   intros i j k vs a us ws n p w ij jk ik f z.
   let e1 : Imp.Arithmetic
@@ -707,9 +707,9 @@ Proof.
       ipso facto.
     }
     let proof facto
-      := Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
-          (Imp.Pointer.Separation.Derivable.frame _ _ &r _
-            (Imp.Pointer.Separation.Derivable.lookup &k &e1 (&p \add 1)%z &n) &independent)
+      := Imp.Pointer.Separation.Derivable.Consequence _ _ _ _ _ &pre
+          (Imp.Pointer.Separation.Derivable.Frame _ _ &r _
+            (Imp.Pointer.Separation.Derivable.Lookup &k &e1 (&p \add 1)%z &n) &independent)
           &post.
     ipso facto.
   }
@@ -839,9 +839,9 @@ Proof.
       ipso facto.
     }
     let proof facto
-      := Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
-          (Imp.Pointer.Separation.Derivable.frame _ _ &r _
-            (Imp.Pointer.Separation.Derivable.mutation &e1 (Imp.Arithmetic.Location &j))
+      := Imp.Pointer.Separation.Derivable.Consequence _ _ _ _ _ &pre
+          (Imp.Pointer.Separation.Derivable.Frame _ _ &r _
+            (Imp.Pointer.Separation.Derivable.Mutation &e1 (Imp.Arithmetic.Location &j))
             &independent)
           &post.
     ipso facto.
@@ -856,7 +856,7 @@ Proof.
         (Imp.Pointer.Sequence
           (Imp.Pointer.Assignment &j (Imp.Arithmetic.Location &i))
           (Imp.Pointer.Assignment &i (Imp.Arithmetic.Location &k)))
-        (Imp.Pointer.Separation.reversal.invariant &i &j &vs).
+        (Imp.Pointer.Separation.reversal.Invariant &i &j &vs).
   {
     lemma pre
       : \forall (s : Imp.State) (h : Memory.Heap),
@@ -864,7 +864,7 @@ Proof.
           \Conjunction s &j = &w
           \Conjunction s &k = &n
           \Conjunction (&pw ** (&pa ** (&lu ** &lw))) s h
-          -> Imp.Pointer.Separation.reversal.invariant &i &j &vs
+          -> Imp.Pointer.Separation.reversal.Invariant &i &j &vs
               (Assignment.McCarthy.store
                 (Assignment.McCarthy.store s (&j \assignment s &i))
                 (&i \assignment Assignment.McCarthy.store s (&j \assignment s &i) &k))
@@ -896,7 +896,7 @@ Proof.
         := trans
             (Assignment.McCarthy.Law.preservation &s1 &i (&s1 &k) &j &ji),
             (trans (Assignment.McCarthy.Law.inverse &s &j (&s &i)), &si).
-      apply \delta-reduction Imp.Pointer.Separation.reversal.invariant to |- *.
+      apply \delta-reduction Imp.Pointer.Separation.reversal.Invariant to |- *.
       apply \beta-reduction to |- *.
       exists &us.
       exists (&a :: &ws)%list.
@@ -1000,16 +1000,16 @@ Proof.
         ipso facto.
     }
     let proof facto
-      := Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
-          (Imp.Pointer.Separation.Derivable.composition _ _ _ _ _
-            (Imp.Pointer.Separation.Derivable.assignment _ &j (Imp.Arithmetic.Location &i))
-            (Imp.Pointer.Separation.Derivable.assignment _ &i (Imp.Arithmetic.Location &k)))
+      := Imp.Pointer.Separation.Derivable.Consequence _ _ _ _ _ &pre
+          (Imp.Pointer.Separation.Derivable.Composition _ _ _ _ _
+            (Imp.Pointer.Separation.Derivable.Assignment _ &j (Imp.Arithmetic.Location &i))
+            (Imp.Pointer.Separation.Derivable.Assignment _ &i (Imp.Arithmetic.Location &k)))
           (\fun (s : Imp.State) (h : Memory.Heap) . (\identity)).
     ipso facto.
   }
   let proof facto
-    := Imp.Pointer.Separation.Derivable.composition _ _ _ _ _ &d1
-        (Imp.Pointer.Separation.Derivable.composition _ _ _ _ _ &d2 &d34).
+    := Imp.Pointer.Separation.Derivable.Composition _ _ _ _ _ &d1
+        (Imp.Pointer.Separation.Derivable.Composition _ _ _ _ _ &d2 &d34).
   ipso facto.
 Qed.
 
@@ -1026,7 +1026,7 @@ Proof.
   lemma loop
     : Imp.Pointer.Separation.Derivable
         (\fun (s : Imp.State) (h : Memory.Heap) .
-          Imp.Pointer.Separation.reversal.invariant &i &j &vs s h
+          Imp.Pointer.Separation.reversal.Invariant &i &j &vs s h
           \Conjunction Imp.Boolean.evaluate
                         (Imp.Boolean.Negation
                           (Imp.Boolean.Equal (Imp.Arithmetic.Location &i)
@@ -1043,35 +1043,35 @@ Proof.
             (Imp.Pointer.Sequence
               (Imp.Pointer.Assignment &j (Imp.Arithmetic.Location &i))
               (Imp.Pointer.Assignment &i (Imp.Arithmetic.Location &k)))))
-        (Imp.Pointer.Separation.reversal.invariant &i &j &vs).
+        (Imp.Pointer.Separation.reversal.Invariant &i &j &vs).
   {
     let proof d
-      := Imp.Pointer.Separation.Derivable.existential _ _ _ (\fun (a : \Integer) .
-          Imp.Pointer.Separation.Derivable.existential _ _ _ (\fun (us : \List[\Integer]) .
-            Imp.Pointer.Separation.Derivable.existential _ _ _ (\fun (ws : \List[\Integer]) .
-              Imp.Pointer.Separation.Derivable.existential _ _ _ (\fun (n : \Integer) .
-                Imp.Pointer.Separation.Derivable.existential _ _ _ (\fun (p : \Integer) .
-                  Imp.Pointer.Separation.Derivable.existential _ _ _ (\fun (w : \Integer) .
-                    Imp.Pointer.Separation.Derivable.existential _ _ _
+      := Imp.Pointer.Separation.Derivable.Existential _ _ _ (\fun (a : \Integer) .
+          Imp.Pointer.Separation.Derivable.Existential _ _ _ (\fun (us : \List[\Integer]) .
+            Imp.Pointer.Separation.Derivable.Existential _ _ _ (\fun (ws : \List[\Integer]) .
+              Imp.Pointer.Separation.Derivable.Existential _ _ _ (\fun (n : \Integer) .
+                Imp.Pointer.Separation.Derivable.Existential _ _ _ (\fun (p : \Integer) .
+                  Imp.Pointer.Separation.Derivable.Existential _ _ _ (\fun (w : \Integer) .
+                    Imp.Pointer.Separation.Derivable.Existential _ _ _
                       (\fun (f : List.reverse &vs = (List.reverse (a :: us) ++ ws)%list) .
-                        Imp.Pointer.Separation.Derivable.existential _ _ _
+                        Imp.Pointer.Separation.Derivable.Existential _ _ _
                           (\fun (z : \neg (p = 0%z)) .
                             reversal.step &i &j &k &vs a us ws n p w &ij &jk &ik f z)))))))).
     let proof facto
-      := Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ (reversal.opening &i &j &vs) &d
+      := Imp.Pointer.Separation.Derivable.Consequence _ _ _ _ _ (reversal.opening &i &j &vs) &d
           (\fun (s : Imp.State) (h : Memory.Heap) . (\identity)).
     ipso facto.
   }
   let proof d0
-    := Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ (reversal.entry &i &j &vs &ij)
-        (Imp.Pointer.Separation.Derivable.assignment
-          (Imp.Pointer.Separation.reversal.invariant &i &j &vs) &j (Imp.Arithmetic.Number 0%z))
+    := Imp.Pointer.Separation.Derivable.Consequence _ _ _ _ _ (reversal.entry &i &j &vs &ij)
+        (Imp.Pointer.Separation.Derivable.Assignment
+          (Imp.Pointer.Separation.reversal.Invariant &i &j &vs) &j (Imp.Arithmetic.Number 0%z))
         (\fun (s : Imp.State) (h : Memory.Heap) . (\identity)).
   let proof d1
-    := Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _
+    := Imp.Pointer.Separation.Derivable.Consequence _ _ _ _ _
         (\fun (s : Imp.State) (h : Memory.Heap) . (\identity))
-        (Imp.Pointer.Separation.Derivable.iteration _ _ _ &loop) (reversal.exit &i &j &vs).
-  let proof facto := Imp.Pointer.Separation.Derivable.composition _ _ _ _ _ &d0 &d1.
+        (Imp.Pointer.Separation.Derivable.Iteration _ _ _ &loop) (reversal.exit &i &j &vs).
+  let proof facto := Imp.Pointer.Separation.Derivable.Composition _ _ _ _ _ &d0 &d1.
   ipso facto.
 Qed.
 

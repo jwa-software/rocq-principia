@@ -136,8 +136,8 @@ Example run
       Imp.Execution \imp<{ #X := 1 ; #Y := #X + 1 }> (\fun (n : \Nat0) . 0%z) t
       \Conjunction t Y = 2%z
   := Exists.introduction _
-       ((Imp.Execution.sequence _ _ _ _ _
-           (Imp.Execution.assignment _ _ _) (Imp.Execution.assignment _ _ _)) \conj
+       ((Imp.Execution.Sequence _ _ _ _ _
+           (Imp.Execution.Assignment _ _ _) (Imp.Execution.Assignment _ _ _)) \conj
          (Identity.reflexivity _)).
 ```
 
@@ -164,14 +164,14 @@ To prove a triple for every input without looking at the runs, `Imp.Hoare.Deriva
 
 | Constructor | Textbook rule |
 |:---|:---|
-| `skip` | `{p} skip {p}` |
-| `assignment` | `{q[x := a]} x := a {q}` |
-| `composition` | from `{p} c {q}` and `{q} d {r}`: `{p} c ; d {r}` |
-| `conditional` | from `{p and b} c {q}` and `{p and not b} d {q}`: `{p} if b then c else d {q}` |
-| `iteration` | from `{p and b} c {p}`: `{p} while b do c {p and not b}` |
-| `consequence` | from `p' -> p`, `{p} c {q}` and `q -> q'`: `{p'} c {q'}` |
+| `Skip` | `{p} skip {p}` |
+| `Assignment` | `{q[x := a]} x := a {q}` |
+| `Composition` | from `{p} c {q}` and `{q} d {r}`: `{p} c ; d {r}` |
+| `Conditional` | from `{p and b} c {q}` and `{p and not b} d {q}`: `{p} if b then c else d {q}` |
+| `Iteration` | from `{p and b} c {p}`: `{p} while b do c {p and not b}` |
+| `Consequence` | from `p' -> p`, `{p} c {q}` and `q -> q'`: `{p'} c {q'}` |
 
-In `assignment`, `q[x := a]` is `q` read in the state after the assignment: `\fun s . q (Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s))`. In `iteration`, `p` is the loop invariant: it holds before each turn of the loop and after it.
+In `Assignment`, `q[x := a]` is `q` read in the state after the assignment: `\fun s . q (Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s))`. In `Iteration`, `p` is the loop invariant: it holds before each turn of the loop and after it.
 
 **`Imp.Hoare.Law.soundness`**: every triple the rules give holds.
 
@@ -286,23 +286,23 @@ Proof.
   let proof initialization
     : Imp.Hoare.Derivable
         (\fun (s : Imp.State) . s X = &m \Conjunction s Y = &n) \imp<{ #Z := 0 }> (invariant &m &n)
-    := Imp.Hoare.Derivable.consequence _ _ _ _ _
+    := Imp.Hoare.Derivable.Consequence _ _ _ _ _
          (\fun (s : Imp.State) (h : s X = &m \Conjunction s Y = &n) . start &m &n s h)
-         (Imp.Hoare.Derivable.assignment (invariant &m &n) Z (Imp.Arithmetic.Number 0%z))
+         (Imp.Hoare.Derivable.Assignment (invariant &m &n) Z (Imp.Arithmetic.Number 0%z))
          (\fun (s : Imp.State) . (\identity)).
   let proof body
     : Imp.Hoare.Derivable
         (\fun (s : Imp.State) . invariant &m &n s \Conjunction Imp.Boolean.evaluate &test s = true)
         \imp<{ #Z := #Z + #Y ; #X := #X - 1 }>
         (invariant &m &n)
-    := Imp.Hoare.Derivable.consequence _ _ _ _ _
+    := Imp.Hoare.Derivable.Consequence _ _ _ _ _
          (\fun (s : Imp.State)
              (h : invariant &m &n s \Conjunction Imp.Boolean.evaluate &test s = true) .
            match h with Conjunction.introduction a _ => round &m &n s a end)
-         (Imp.Hoare.Derivable.composition _ _ _ _ _
-           (Imp.Hoare.Derivable.assignment _ Z
+         (Imp.Hoare.Derivable.Composition _ _ _ _ _
+           (Imp.Hoare.Derivable.Assignment _ Z
              (Imp.Arithmetic.Addition (Imp.Arithmetic.Location Z) (Imp.Arithmetic.Location Y)))
-           (Imp.Hoare.Derivable.assignment (invariant &m &n) X
+           (Imp.Hoare.Derivable.Assignment (invariant &m &n) X
              (Imp.Arithmetic.Subtraction
                (Imp.Arithmetic.Location X) (Imp.Arithmetic.Number 1%z))))
          (\fun (s : Imp.State) . (\identity)).
@@ -310,14 +310,14 @@ Proof.
     : Imp.Hoare.Derivable
         (invariant &m &n) (Imp.While &test \imp<{ #Z := #Z + #Y ; #X := #X - 1 }>)
         (\fun (s : Imp.State) . s Z = (&m \mul &n))
-    := Imp.Hoare.Derivable.consequence _ _ _ _ _
+    := Imp.Hoare.Derivable.Consequence _ _ _ _ _
          (\fun (s : Imp.State) . (\identity))
-         (Imp.Hoare.Derivable.iteration (invariant &m &n) &test _ &body)
+         (Imp.Hoare.Derivable.Iteration (invariant &m &n) &test _ &body)
          (\fun (s : Imp.State)
              (h : invariant &m &n s \Conjunction Imp.Boolean.evaluate &test s = false) .
            match h with Conjunction.introduction a b => finish &m &n s a b end).
   let proof facto
-    := Imp.Hoare.Law.soundness _ _ _ (Imp.Hoare.Derivable.composition _ _ _ _ _ &initialization &loop).
+    := Imp.Hoare.Law.soundness _ _ _ (Imp.Hoare.Derivable.Composition _ _ _ _ _ &initialization &loop).
   ipso facto.
 Qed.
 ```
@@ -393,7 +393,7 @@ Proof.
                match h with Conjunction.introduction a b => finish &m &n s a b end))).
   let proof facto
     := Imp.Hoare.Law.soundness _ _ _
-      (Imp.Hoare.Derivable.consequence _ _ _ _ _
+      (Imp.Hoare.Derivable.Consequence _ _ _ _ _
         (\fun (s : Imp.State) (h : s X = &m \Conjunction s Y = &n) . start &m &n s h)
         (Imp.Hoare.Annotated.Law.conditions.soundness (annotated &m &n) &post &conditions)
         (\fun (s : Imp.State) . (\identity))).
@@ -413,4 +413,4 @@ Qed.
 
 ---
 
-*Last revision: 2026-12-15*
+*Last revision: 2026-12-16*

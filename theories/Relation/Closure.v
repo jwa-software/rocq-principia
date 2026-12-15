@@ -172,8 +172,8 @@ Module Transitive. (* Closure.Transitive *)
 (* Closure.Transitive.T *)
 (* [\forall {A : \Universe}, (A -> A -> \Prop) -> A -> A -> \Prop] *)
 Inductive T {A : \Universe} (R : A -> A -> \Prop) : A -> A -> \Prop :=
-  | step : \forall (x : A) (y : A), R x y -> T R x y
-  | extension : \forall (x : A) (y : A) (z : A), R x y -> T R y z -> T R x z.
+  | Step : \forall (x : A) (y : A), R x y -> T R x y
+  | Extension : \forall (x : A) (y : A) (z : A), R x y -> T R y z -> T R x z.
 
 #[export]
 Abbreviation Transitive := T.
@@ -190,8 +190,8 @@ Definition induction
       (more : \forall (x : A) (y : A) (z : A), R x y -> T R y z -> P y z -> P x z) .
       fix go (x : A) (y : A) (t : T R x y) {struct t} : P x y :=
         match t in T _ a b return P a b with
-        | step _ a b r        => base a b r
-        | extension _ a b c r u => more a b c r u (go b c u)
+        | Step _ a b r        => base a b r
+        | Extension _ a b c r u => more a b c r u (go b c u)
         end.
 
 Module Law. (* Closure.Transitive.Law *)
@@ -202,7 +202,7 @@ Theorem inclusion
       R x y -> Transitive R x y.
 Proof.
   intros A R x y h.
-  ipso (step &R &x &y &h).
+  ipso (Step &R &x &y &h).
 Qed.
 
 (* Closure.Transitive.Law.transitivity *)
@@ -215,11 +215,11 @@ Proof.
     (Closure.Transitive.induction &A &R
       (\fun (a : &A) (b : &A) . \forall (c : &A), Transitive &R b c -> Transitive &R a c)
       (\fun (a : &A) (b : &A) (r : &R a b) (c : &A) (k : Transitive &R b c) .
-        extension &R a b c r k)
+        Extension &R a b c r k)
       (\fun (a : &A) (b : &A) (d : &A) (r : &R a b) (u : Transitive &R b d)
           (IH : \forall (c : &A), Transitive &R d c -> Transitive &R b c) (c : &A)
           (k : Transitive &R d c) .
-        extension &R a b c r (IH c k))
+        Extension &R a b c r (IH c k))
       &x &y &h1 &z &h2).
 Qed.
 

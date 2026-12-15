@@ -65,17 +65,17 @@ Notation "a [[ b" := (StrictlyBelow a b) (only parsing)
  * of the chain, and a step after another.
  *)
 #[global]
-Notation "x [= y 'per' t" := (EUCLID.start x (EUCLID.Related Below) y t)
+Notation "x [= y 'per' t" := (EUCLID.Start x (EUCLID.Related Below) y t)
   (only parsing).
 #[global]
-Notation "x [[ y 'per' t" := (EUCLID.start x (EUCLID.Related StrictlyBelow) y t)
+Notation "x [[ y 'per' t" := (EUCLID.Start x (EUCLID.Related StrictlyBelow) y t)
   (only parsing).
 #[global]
-Notation "r [= b 'per' t" := (EUCLID.step r (EUCLID.Related Below) b t)
+Notation "r [= b 'per' t" := (EUCLID.Step r (EUCLID.Related Below) b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
   b constr at level 69, t custom euclid_tail at level 100, only parsing).
 #[global]
-Notation "r [[ b 'per' t" := (EUCLID.step r (EUCLID.Related StrictlyBelow) b t)
+Notation "r [[ b 'per' t" := (EUCLID.Step r (EUCLID.Related StrictlyBelow) b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
   b constr at level 69, t custom euclid_tail at level 100, only parsing).
 

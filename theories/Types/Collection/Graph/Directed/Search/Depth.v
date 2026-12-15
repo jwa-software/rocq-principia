@@ -730,10 +730,10 @@ Proof.
   unfold Graph.Directed.Reachable in &r |- *.
   match &r with | same | path end.
   - leibniz &same in |- *.
-    ipso (_ \disj (Closure.Transitive.step _ &x &w &e)).
+    ipso (_ \disj (Closure.Transitive.Step _ &x &w &e)).
   - ipso
       (_ \disj
-        (Closure.Transitive.Law.transitivity &u &x &w &path (Closure.Transitive.step _ &x &w &e))).
+        (Closure.Transitive.Law.transitivity &u &x &w &path (Closure.Transitive.Step _ &x &w &e))).
 Qed.
 
 (* Everything the search visits is reached from [u], when what it starts

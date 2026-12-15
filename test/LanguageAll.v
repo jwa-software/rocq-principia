@@ -33,8 +33,8 @@ Example language_all_delivers_imp_execution
         (fun (n : Nat0) . 0%z) t
       /\ t 1%n0 = 2%z
   := Exists.introduction _
-      ((Imp.Execution.sequence _ _ _ _ _
-          (Imp.Execution.assignment _ _ _) (Imp.Execution.assignment _ _ _)) \conj
+      ((Imp.Execution.Sequence _ _ _ _ _
+          (Imp.Execution.Assignment _ _ _) (Imp.Execution.Assignment _ _ _)) \conj
         (Identity.reflexivity _)).
 
 Example language_all_parses_imp_assignment
@@ -134,14 +134,14 @@ Example language_all_delivers_imp_hoare_valid
   : ({{ fun (s : Imp.State) . s Nat0.Zero = 1%z }}
       \imp<{ skip }>
     {{ fun (s : Imp.State) . s Nat0.Zero = 1%z }})%imp
-  := Imp.Hoare.Law.soundness _ _ _ (Imp.Hoare.Derivable.skip _).
+  := Imp.Hoare.Law.soundness _ _ _ (Imp.Hoare.Derivable.Skip _).
 
 Example language_all_delivers_imp_hoare_derivable_assignment
   : Imp.Hoare.Derivable
       (fun (s : Imp.State) . (s Nat0.Zero + 1 = 2)%z)
       \imp<{ #Nat0.Zero := #Nat0.Zero + 1 }>
       (fun (s : Imp.State) . s Nat0.Zero = 2%z)
-  := Imp.Hoare.Derivable.assignment _ _ _.
+  := Imp.Hoare.Derivable.Assignment _ _ _.
 
 Example language_all_delivers_imp_execution_determinism
   : forall (c : Imp) (s : Imp.State) (t : Imp.State) (u : Imp.State),
@@ -242,11 +242,11 @@ Example language_all_delivers_imp_pointer_execution
         /\ t 1%n0 = 7%z
   := Exists.introduction _
       (Exists.introduction _
-        ((Imp.Pointer.Execution.sequence _ _ _ _ _ _ _
-            (Imp.Pointer.Execution.allocation
+        ((Imp.Pointer.Execution.Sequence _ _ _ _ _ _ _
+            (Imp.Pointer.Execution.Allocation
               0%n0 [Imp.Arithmetic.Number 7%z]%list_plus (fun (n : Nat0) . 0%z)
               Memory.Heap.empty 5%z (fun (a : Integer) . (Identity.reflexivity _) \disj _))
-            (Imp.Pointer.Execution.lookup
+            (Imp.Pointer.Execution.Lookup
               1%n0 (Imp.Arithmetic.Location 0%n0)
               (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) (0%n0 \assignment 5%z))
               (Memory.Heap.union Memory.Heap.empty (Memory.Heap.block 5%z [7%z]%list_plus))
@@ -257,7 +257,7 @@ Example language_all_delivers_imp_pointer_execution_fault
   : Imp.Pointer.Execution
       (Imp.Pointer.Lookup 0%n0 (Imp.Arithmetic.Number 3%z))
       (fun (n : Nat0) . 0%z) Memory.Heap.empty Imp.Pointer.Outcome.Fault
-  := Imp.Pointer.Execution.fault
+  := Imp.Pointer.Execution.Fault
       (Imp.Pointer.Lookup 0%n0 (Imp.Arithmetic.Number 3%z)) (fun (n : Nat0) . 0%z)
       Memory.Heap.empty 3%z (Identity.reflexivity _) (Identity.reflexivity _).
 
@@ -303,7 +303,7 @@ Example language_all_delivers_imp_pointer_separation_derivable_mutation
           (Imp.Arithmetic.Number 5%z |-> [Imp.Arithmetic.Number v]%list_plus)%imp_pointer s h)
       (Imp.Pointer.Mutation (Imp.Arithmetic.Number 5%z) (Imp.Arithmetic.Number 7%z))
       (Imp.Arithmetic.Number 5%z |-> [Imp.Arithmetic.Number 7%z]%list_plus)%imp_pointer
-  := Imp.Pointer.Separation.Derivable.mutation _ _.
+  := Imp.Pointer.Separation.Derivable.Mutation _ _.
 
 Example language_all_delivers_imp_pointer_separation_derivable_existential
   : forall (A : Type) (p : A -> Imp.Pointer.Assertion) (c : Imp.Pointer)
@@ -311,7 +311,7 @@ Example language_all_delivers_imp_pointer_separation_derivable_existential
       (forall (v : A), Imp.Pointer.Separation.Derivable (p v) c q)
       -> Imp.Pointer.Separation.Derivable
           (fun (s : Imp.State) (h : Memory.Heap) . forsome (v : A), p v s h) c q
-  := @Imp.Pointer.Separation.Derivable.existential.
+  := @Imp.Pointer.Separation.Derivable.Existential.
 
 Example language_all_delivers_imp_pointer_separation_soundness
   : forall (p : Imp.Pointer.Assertion) (c : Imp.Pointer) (q : Imp.Pointer.Assertion),
@@ -442,9 +442,9 @@ Proof.
               (Exists.introduction &h1
                 (Exists.introduction &h2 (&j \conj (&e \conj (&x1 \conj &y3)))))))).
     }
-    ipso (Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
-            (Imp.Pointer.Separation.Derivable.frame _ _ &r _
-              (Imp.Pointer.Separation.Derivable.lookup 2%n0 (Imp.Arithmetic.Location 0%n0) &a &m)
+    ipso (Imp.Pointer.Separation.Derivable.Consequence _ _ _ _ _ &pre
+            (Imp.Pointer.Separation.Derivable.Frame _ _ &r _
+              (Imp.Pointer.Separation.Derivable.Lookup 2%n0 (Imp.Arithmetic.Location 0%n0) &a &m)
               &i)
             &post).
   }
@@ -522,9 +522,9 @@ Proof.
         := Imp.Pointer.Assertion.Law.conjunction.separating.commutativity &bn &am &s &h &ba.
       ipso (&y0 \conj (&y2 \conj (&y4 \conj (&x0 \conj &ab)))).
     }
-    ipso (Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
-            (Imp.Pointer.Separation.Derivable.frame _ _ &r _
-              (Imp.Pointer.Separation.Derivable.lookup 3%n0 (Imp.Arithmetic.Location 1%n0) &b &n)
+    ipso (Imp.Pointer.Separation.Derivable.Consequence _ _ _ _ _ &pre
+            (Imp.Pointer.Separation.Derivable.Frame _ _ &r _
+              (Imp.Pointer.Separation.Derivable.Lookup 3%n0 (Imp.Arithmetic.Location 1%n0) &b &n)
               &i)
             &post).
   }
@@ -623,9 +623,9 @@ Proof.
             (Exists.introduction &h2 (&j \conj (&e \conj (&x' \conj &y7)))).
       ipso (&y0 \conj (&y2 \conj (&y4 \conj (&y6 \conj &ab)))).
     }
-    ipso (Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
-            (Imp.Pointer.Separation.Derivable.frame _ _ &r _
-              (Imp.Pointer.Separation.Derivable.mutation
+    ipso (Imp.Pointer.Separation.Derivable.Consequence _ _ _ _ _ &pre
+            (Imp.Pointer.Separation.Derivable.Frame _ _ &r _
+              (Imp.Pointer.Separation.Derivable.Mutation
                 (Imp.Arithmetic.Location 0%n0) (Imp.Arithmetic.Location 3%n0))
               &i)
             &post).
@@ -724,17 +724,17 @@ Proof.
             (Exists.introduction &h2 (&j \conj (&e \conj (&x' \conj &y7)))).
       ipso (Imp.Pointer.Assertion.Law.conjunction.separating.commutativity &bm &an &s &h &ba).
     }
-    ipso (Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
-            (Imp.Pointer.Separation.Derivable.frame _ _ &r _
-              (Imp.Pointer.Separation.Derivable.mutation
+    ipso (Imp.Pointer.Separation.Derivable.Consequence _ _ _ _ _ &pre
+            (Imp.Pointer.Separation.Derivable.Frame _ _ &r _
+              (Imp.Pointer.Separation.Derivable.Mutation
                 (Imp.Arithmetic.Location 1%n0) (Imp.Arithmetic.Location 2%n0))
               &i)
             &post).
   }
   let proof facto
-    := Imp.Pointer.Separation.Derivable.composition _ _ _ _ _ &d1
-        (Imp.Pointer.Separation.Derivable.composition _ _ _ _ _ &d2
-          (Imp.Pointer.Separation.Derivable.composition _ _ _ _ _ &d3 &d4)).
+    := Imp.Pointer.Separation.Derivable.Composition _ _ _ _ _ &d1
+        (Imp.Pointer.Separation.Derivable.Composition _ _ _ _ _ &d2
+          (Imp.Pointer.Separation.Derivable.Composition _ _ _ _ _ &d3 &d4)).
   ipso facto.
 Qed.
 
@@ -975,7 +975,7 @@ Example language_all_delivers_lambda_step
   : Lambda.Step
       (Lambda.Application (Lambda.Abstraction (Lambda.Index 0%n0)) (Lambda.Index 5%n0))
       (Lambda.Index 5%n0)
-  := Lambda.Step.contraction (Lambda.Index 0%n0) (Lambda.Index 5%n0).
+  := Lambda.Step.Contraction (Lambda.Index 0%n0) (Lambda.Index 5%n0).
 
 Example language_all_computes_lambda_develop
   : Lambda.develop
@@ -1082,11 +1082,11 @@ Example language_all_delivers_lambda_simple_typing
       (Lambda.Simple.Arrow
         (Lambda.Simple.Arrow (Lambda.Simple.Base 0%n0) (Lambda.Simple.Base 0%n0))
         (Lambda.Simple.Arrow (Lambda.Simple.Base 0%n0) (Lambda.Simple.Base 0%n0)))
-  := Lambda.Simple.Typing.abstraction _ _ _ _
-      (Lambda.Simple.Typing.abstraction _ _ _ _
-        (Lambda.Simple.Typing.application _ _ _ _ _
-          (Lambda.Simple.Typing.index _ 1%n0 _ (Identity.reflexivity _))
-          (Lambda.Simple.Typing.index _ 0%n0 _ (Identity.reflexivity _)))).
+  := Lambda.Simple.Typing.Abstraction _ _ _ _
+      (Lambda.Simple.Typing.Abstraction _ _ _ _
+        (Lambda.Simple.Typing.Application _ _ _ _ _
+          (Lambda.Simple.Typing.Index _ 1%n0 _ (Identity.reflexivity _))
+          (Lambda.Simple.Typing.Index _ 0%n0 _ (Identity.reflexivity _)))).
 
 Example language_all_delivers_lambda_simple_typing_renaming
   : forall (r : Nat0 -> Nat0) (c : Lambda.Simple.Context) (d : Lambda.Simple.Context)
@@ -1184,5 +1184,5 @@ Example language_all_delivers_lambda_simple_typing_normalization_strong
 Example language_all_delivers_lambda_normalizing_strong
   : Lambda.Normalizing.Strong (Lambda.Abstraction (Lambda.Index 0%n0))
   := Lambda.Simple.Law.typing.normalization.strong (fun (n : Nat0) . None) _ _
-      (Lambda.Simple.Typing.abstraction _ _ (Lambda.Simple.Base 0%n0) _
-        (Lambda.Simple.Typing.index _ 0%n0 _ (Identity.reflexivity _))).
+      (Lambda.Simple.Typing.Abstraction _ _ (Lambda.Simple.Base 0%n0) _
+        (Lambda.Simple.Typing.Index _ 0%n0 _ (Identity.reflexivity _))).

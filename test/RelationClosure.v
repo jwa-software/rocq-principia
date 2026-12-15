@@ -96,7 +96,7 @@ Example relation_closure_delivers_transitive_extension
   : forall (A : Type) (R : A -> A -> Prop) (x : A) (y : A) (z : A),
       R x y -> R y z -> Closure.Transitive R x z
   := fun (A : Type) (R : A -> A -> Prop) (x : A) (y : A) (z : A) (a : R x y) (b : R y z) .
-      Closure.Transitive.extension R x y z a (Closure.Transitive.step R y z b).
+      Closure.Transitive.Extension R x y z a (Closure.Transitive.Step R y z b).
 
 Example relation_closure_delivers_transitive_transitivity
   : forall (A : Type) (R : A -> A -> Prop) (x : A) (y : A) (z : A),

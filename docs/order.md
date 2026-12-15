@@ -100,7 +100,7 @@ Definition asymmetry_of_strings
 
 ## Closure.Transitive
 
-- **The definition.** `Closure.Transitive R x y`, in `theories/Relation/Closure.v`, holds when `y` is reached from `x` in one step of `R` or more. It is an inductive proposition: `Closure.Transitive.step` is one step, and `Closure.Transitive.extension` a step followed by more.
+- **The definition.** `Closure.Transitive R x y`, in `theories/Relation/Closure.v`, holds when `y` is reached from `x` in one step of `R` or more. It is an inductive proposition: `Closure.Transitive.Step` is one step, and `Closure.Transitive.Extension` a step followed by more.
 - **With the reflexive closure.** `Closure.Reflexive (Closure.Transitive R)` takes zero steps or more: `Graph.Directed.Reachable` is this closure of the edges of a graph.
 
 ---
@@ -134,4 +134,4 @@ Definition asymmetry_of_strings
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-16*
