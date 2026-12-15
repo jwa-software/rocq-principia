@@ -116,9 +116,8 @@ Lemma visiting
       (s : Menge.Ordered K),
       Menge.Ordered.test.member x s = false ->
       Induced (<)%n0 (measure g)
-        ((List.concat ((Graph.Directed.successors x g) \into \List[K])
-          rest) \product
-          (Menge.Ordered.insert x s))
+        ((((Graph.Directed.successors x g) \into \List[K]) ++ rest)
+          \product (Menge.Ordered.insert x s))
         ((x :: rest) \product s).
 Proof.
   intros K E R O g x rest s e.
@@ -283,7 +282,6 @@ Proof.
       let proof up := Nat0.Law.incrementation.order.extensivity
         ((List.count &p &l') \into \Nat0).
       leibniz (symm (Nat0.Fast.Law.conversion.incrementation (List.count &p &l'))) in &up.
-      unfold (_ \in _), List.List_container, List.Contains in &c.
       match &c with | same | c' end.
       + leibniz (symm &same) in |- *.
         leibniz
@@ -329,10 +327,10 @@ Proof.
     - quod est absurdum.
     - intro c.
       let proof bd
-        : (&a :: &l') \bind &f = List.concat (&f &a) (&l' \bind &f)
+        : (&a :: &l') \bind &f = (&f &a) ++ (&l' \bind &f)
         := List.Law.binding.case.recurrence &a &l' &f.
       let proof additivity
-        : \cardinality (List.concat (&f &a) (&l' \bind &f))
+        : \cardinality ((&f &a) ++ (&l' \bind &f))
           = ((\cardinality (&f &a)) \add (\cardinality (&l' \bind &f)))
         := List.Law.length.additivity.over.concatenation (&f &a) (&l' \bind &f).
       leibniz
@@ -340,7 +338,6 @@ Proof.
         -> &additivity,
         -> (Nat0.Fast.Law.conversion.addition (\cardinality (&f &a)) (\cardinality (&l' \bind &f)))
         in |- *.
-      unfold (_ \in _), List.List_container, List.Contains in &c.
       match &c with | same | c' end.
       + leibniz &same in |- *.
         let proof z
@@ -375,17 +372,15 @@ Proof.
   }
   lemma less
     : (measure &g
-        ((List.concat ((Graph.Directed.successors &x &g) \into \List[&K])
-          &rest) \product
-          (Menge.Ordered.insert &x &s))
+        ((((Graph.Directed.successors &x &g) \into \List[&K]) ++ &rest)
+          \product (Menge.Ordered.insert &x &s))
       < measure &g ((&x :: &rest) \product &s))%n0.
   {
     apply \delta-reduction measure, unvisited, \pi_1, \pi_2 to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
     let proof additivity
-      : \cardinality (List.concat
-        ((Graph.Directed.successors &x &g) \into \List[&K]) &rest)
+      : \cardinality (((Graph.Directed.successors &x &g) \into \List[&K]) ++ &rest)
         = ((\cardinality ((Graph.Directed.successors &x &g) \into \List[&K]))
           \add (\cardinality &rest))
       := List.Law.length.additivity.over.concatenation
@@ -517,9 +512,8 @@ Definition explore
             | false =>
                 \fun (e : Menge.Ordered.test.member x s = false) .
                   recurse'
-                    ((List.concat ((Graph.Directed.successors x g) \into \List[K])
-                      rest) \product
-                      (Menge.Ordered.insert x s))
+                    ((((Graph.Directed.successors x g) \into \List[K]) ++ rest)
+                      \product (Menge.Ordered.insert x s))
                     (Law1.measure.visiting g x rest s e)
             end (Identity.reflexivity (Menge.Ordered.test.member x s))
       end
@@ -595,9 +589,8 @@ Proof.
           | false =>
               \fun (e : Menge.Ordered.test.member &x &s = false) .
                 &f1
-                  ((List.concat ((Graph.Directed.successors &x &g) \into \List[&K])
-                    &rest) \product
-                    (Menge.Ordered.insert &x &s))
+                  ((((Graph.Directed.successors &x &g) \into \List[&K]) ++ &rest)
+                    \product (Menge.Ordered.insert &x &s))
                   (Law1.measure.visiting &g &x &rest &s e)
           end q
           = match b as b' return Menge.Ordered.test.member &x &s = b' -> Menge.Ordered &K with
@@ -607,9 +600,8 @@ Proof.
             | false =>
                 \fun (e : Menge.Ordered.test.member &x &s = false) .
                   &f2
-                    ((List.concat
-                      ((Graph.Directed.successors &x &g) \into \List[&K]) &rest)
-                        \product (Menge.Ordered.insert &x &s))
+                    ((((Graph.Directed.successors &x &g) \into \List[&K]) ++ &rest)
+                      \product (Menge.Ordered.insert &x &s))
                     (Law1.measure.visiting &g &x &rest &s e)
             end q.
     {
@@ -673,9 +665,8 @@ Proof.
             search &g (&rest \product &s)
         | false => \fun (_ : Menge.Ordered.test.member &x &s = false) .
             search &g
-              ((List.concat ((Graph.Directed.successors &x &g) \into \List[&K])
-                &rest) \product
-                (Menge.Ordered.insert &x &s))
+              ((((Graph.Directed.successors &x &g) \into \List[&K]) ++ &rest)
+                \product (Menge.Ordered.insert &x &s))
         end q
         = search &g (&rest \product &s).
   {
@@ -696,9 +687,8 @@ Lemma visiting
       Menge.Ordered.test.member x s = false ->
       search g ((x :: rest) \product s)
       = search g
-          ((List.concat ((Graph.Directed.successors x g) \into \List[K])
-            rest) \product
-            (Menge.Ordered.insert x s)).
+          ((((Graph.Directed.successors x g) \into \List[K]) ++ rest)
+            \product (Menge.Ordered.insert x s)).
 Proof.
   intros K E R O g x rest s f.
   leibniz (searching.computation &g ((&x :: &rest) \product &s)) in |- *.
@@ -711,14 +701,12 @@ Proof.
             search &g (&rest \product &s)
         | false => \fun (_ : Menge.Ordered.test.member &x &s = false) .
             search &g
-              ((List.concat ((Graph.Directed.successors &x &g) \into \List[&K])
-                &rest) \product
-                (Menge.Ordered.insert &x &s))
+              ((((Graph.Directed.successors &x &g) \into \List[&K]) ++ &rest)
+                \product (Menge.Ordered.insert &x &s))
         end q
         = search &g
-            ((List.concat ((Graph.Directed.successors &x &g) \into \List[&K])
-              &rest) \product
-              (Menge.Ordered.insert &x &s)).
+            ((((Graph.Directed.successors &x &g) \into \List[&K]) ++ &rest)
+              \product (Menge.Ordered.insert &x &s)).
   {
     intros b q bf.
     match &b with | | end.
@@ -808,8 +796,7 @@ Proof.
         }
         lemma listed'
           : \forall (w : &K),
-              w \in List.concat
-                ((Graph.Directed.successors &x &g) \into \List[&K]) &rest
+              w \in ((Graph.Directed.successors &x &g) \into \List[&K]) ++ &rest
               -> Graph.Directed.Reachable &u w &g.
         {
           intros w c.
@@ -922,8 +909,7 @@ Proof.
           let proof d := &closed &w &y &z &f.
           match &d with | inside | c end.
           - disj &inside, _.
-          - unfold (_ \in _), List.List_container, List.Contains in &c.
-            match &c with | same | later end.
+          - match &c with | same | later end.
             + leibniz &same in |- *.
               disj &e, _.
             + disj _, &later.
@@ -936,7 +922,6 @@ Proof.
         * divide et impera.
           --
             intros v c.
-            unfold (_ \in _), List.List_container, List.Contains in &c.
             match &c with | same | later end.
             ++
               leibniz &same in |- *.
@@ -953,8 +938,7 @@ Proof.
         }
         lemma joined
           : \forall (w : &K),
-              w \in List.concat
-                ((Graph.Directed.successors &x &g) \into \List[&K]) &rest
+              w \in ((Graph.Directed.successors &x &g) \into \List[&K]) ++ &rest
               \Biconditional w \in ((Graph.Directed.successors &x &g) \into \List[&K])
                   \Disjunction w \in &rest.
         {
@@ -968,8 +952,7 @@ Proof.
               Menge.Ordered.test.member w (Menge.Ordered.insert &x &s) = true
                 -> Graph.Directed.Edge w y &g ->
               Menge.Ordered.test.member y (Menge.Ordered.insert &x &s) = true
-              \Disjunction y \in List.concat
-                ((Graph.Directed.successors &x &g) \into \List[&K]) &rest.
+              \Disjunction y \in ((Graph.Directed.successors &x &g) \into \List[&K]) ++ &rest.
         {
           intros w y z f.
           modus aequans (&inserted &w), &z |- d.
@@ -982,8 +965,7 @@ Proof.
           - let proof d' := &closed &w &y &old &f.
             match &d' with | inside | c end.
             + ipso ((modus aequans (&inserted &y), (_ \disj &inside)) \disj _).
-            + unfold (_ \in _), List.List_container, List.Contains in &c.
-              match &c with | same | later end.
+            + match &c with | same | later end.
               * ipso ((modus aequans (&inserted &y), (&same \disj _)) \disj _).
               * ipso (_ \disj (modus aequans (&joined &y), (_ \disj &later))).
         }
@@ -996,7 +978,6 @@ Proof.
         * divide et impera.
           --
             intros v c.
-            unfold (_ \in _), List.List_container, List.Contains in &c.
             match &c with | same | later end.
             ++
               leibniz &same in |- *.
@@ -1057,7 +1038,6 @@ Proof.
       : \forall (w : &K), w \in (&u :: []) -> Graph.Directed.Reachable &u w &g.
     {
       intros w c.
-      unfold (_ \in _), List.List_container, List.Contains in &c.
       match &c with | same | z end.
       - leibniz &same in |- *.
         ipso (Closure.Reflexive.Law.reflexivity &u).

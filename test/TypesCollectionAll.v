@@ -37,6 +37,10 @@ Example types_collection_all_delivers_list_section
   : forall (A : Type) (a : A) (l : List A), (::)%list a l = (a :: l)%list
   := fun (A : Type) (a : A) (l : List A) . Identity.reflexivity _.
 
+Example types_collection_all_delivers_list_concat_section
+  : forall (A : Type) (l1 : List A) (l2 : List A), (++)%list l1 l2 = (l1 ++ l2)%list
+  := fun (A : Type) (l1 : List A) (l2 : List A) . Identity.reflexivity _.
+
 Example types_collection_all_delivers_list_plus_section
   : forall (A : Type) (a : A) (x : List+ A), (::)%list_plus a x = (a :: x)%list_plus
   := fun (A : Type) (a : A) (x : List+ A) . Identity.reflexivity _.
@@ -435,13 +439,13 @@ Example types_collection_all_delivers_tree_binary_mirroring_involution
   := @Tree.Binary.Law.mirroring.involution.
 
 Example types_collection_all_delivers_tree_binary_size_case_base
-  : forall (A : Type), Tree.Binary.size (@Tree.Binary.Leaf A) = Nat0.Fast.Zero
+  : forall (A : Type), \cardinality (@Tree.Binary.Leaf A) = Nat0.Fast.Zero
   := @Tree.Binary.Law.size.case.base.
 
 Example types_collection_all_delivers_tree_binary_size_case_recurrence
   : forall (A : Type) (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
-      Tree.Binary.size (Tree.Binary.Node l a r)
-      = Increment.increment (Tree.Binary.size l + Tree.Binary.size r)
+      \cardinality (Tree.Binary.Node l a r)
+      = Increment.increment (\cardinality l + \cardinality r)
   := @Tree.Binary.Law.size.case.recurrence.
 
 Example types_collection_all_delivers_tree_binary_height_case_base
@@ -455,13 +459,13 @@ Example types_collection_all_delivers_tree_binary_height_case_recurrence
   := @Tree.Binary.Law.height.case.recurrence.
 
 Example types_collection_all_delivers_tree_binary_mapping_case_base
-  : forall (A : Type) (B : Type) (f : A -> B), Tree.Binary.map f (@Tree.Binary.Leaf A) = Tree.Binary.Leaf
+  : forall (A : Type) (B : Type) (f : A -> B), Functor.map f (@Tree.Binary.Leaf A) = Tree.Binary.Leaf
   := @Tree.Binary.Law.mapping.case.base.
 
 Example types_collection_all_delivers_tree_binary_mapping_case_recurrence
   : forall (A : Type) (B : Type) (f : A -> B) (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
-      Tree.Binary.map f (Tree.Binary.Node l a r)
-      = Tree.Binary.Node (Tree.Binary.map f l) (f a) (Tree.Binary.map f r)
+      Functor.map f (Tree.Binary.Node l a r)
+      = Tree.Binary.Node (Functor.map f l) (f a) (Functor.map f r)
   := @Tree.Binary.Law.mapping.case.recurrence.
 
 Example types_collection_all_delivers_tree_binary_mirroring_case_base
@@ -1326,12 +1330,12 @@ Example types_collection_all_delivers_list_application_case_recurrence
   := @List.Law.application.case.recurrence.
 
 Example types_collection_all_delivers_list_binding_case_base
-  : forall (A : Type) (B : Type) (f : A -> List B), List.bind []%list f = []%list
+  : forall (A : Type) (B : Type) (f : A -> List B), ([]%list \bind f) = []%list
   := @List.Law.binding.case.base.
 
 Example types_collection_all_delivers_list_binding_case_recurrence
   : forall (A : Type) (B : Type) (a : A) (l : List A) (f : A -> List B),
-      List.bind (a :: l)%list f = (f a ++ List.bind l f)%list
+      ((a :: l)%list \bind f) = (f a ++ (l \bind f))%list
   := @List.Law.binding.case.recurrence.
 
 Example types_collection_all_delivers_list_partitioning_case_base
@@ -1663,7 +1667,7 @@ Example types_collection_all_delivers_list_plus_case_recurrence_laws
   : (forall (A : Type) (a : A) (x : List+ A) (y : List+ A),
        List.Plus.concat (List.Plus.Cons a x) y = List.Plus.Cons a (List.Plus.concat x y))
     /\ (forall (A : Type) (B : Type) (f : A -> B) (a : A) (x : List+ A),
-       List.Plus.map f (List.Plus.Cons a x) = List.Plus.Cons (f a) (List.Plus.map f x))
+       Functor.map f (List.Plus.Cons a x) = List.Plus.Cons (f a) (Functor.map f x))
     /\ (forall (A : Type) (a : A) (x : List+ A),
        (List.Plus.Cons a x) \into \List[A] = (a :: (x \into \List[A]))%list)
   := Conjunction.introduction (@List.Plus.Law.concatenation.case.recurrence)
@@ -3276,6 +3280,12 @@ Example types_collection_all_delivers_multiset_avl_inclusion_reflection
       <-> (forall (a : K), (Multiset.Avl.count a x <= Multiset.Avl.count a y)%nat0_fast)
   := @Multiset.Avl.Law.inclusion.reflection.
 
+Example types_collection_all_delivers_multiset_avl_size_specification
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R)
+      (x : Multiset.Avl A),
+      \cardinality x = Multiset.Avl.size x
+  := @Multiset.Avl.Law.size.specification.
+
 Example types_collection_all_delivers_multiset_avl_size_insertion
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
       (a : K) (x : Multiset.Avl K),
@@ -3882,6 +3892,12 @@ Example types_collection_all_delivers_map_avl_insertion_independence
       (O : Ordered R) (j : K) (k : K) (v : V) (m : Map.Avl K V),
       ~ (j = k) -> Map.Avl.find j (Map.Avl.insert (k \product v) m) = Map.Avl.find j m
   := @Map.Avl.Law.insertion.independence.
+
+Example types_collection_all_delivers_map_avl_size_specification
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type)
+      (m : Map.Avl K V),
+      \cardinality m = Map.Avl.size m
+  := @Map.Avl.Law.size.specification.
 
 Example types_collection_all_delivers_map_avl_insertion_size_growth
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)

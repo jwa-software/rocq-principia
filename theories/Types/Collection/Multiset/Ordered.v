@@ -1296,13 +1296,12 @@ Proof.
     -> &k,
     -> (size.additivity (singleton &a) &x)
     in |- *.
-  unfold (\cardinality _), Multiset_Ordered_sized in |- *.
   let proof o
-    : size (singleton &a) = 1%nat0_fast
+    : \cardinality (singleton &a) = 1%nat0_fast
     := Identity.reflexivity _.
   leibniz &o in |- *.
   mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
-  ipso (symm (Nat0.Law.incrementation.specification (size &x \into \Nat0))).
+  ipso (symm (Nat0.Law.incrementation.specification ((\cardinality &x) \into \Nat0))).
 Qed.
 
 End size. (* Multiset.Ordered.Law.size *)

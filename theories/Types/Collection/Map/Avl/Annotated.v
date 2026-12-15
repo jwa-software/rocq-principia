@@ -2243,7 +2243,6 @@ Proof.
     match &L with | | j L' by IH end by List.induction.
     - quod est absurdum.
     - intro c.
-      unfold (_ \in _), List.List_container, List.Contains in &c.
       leibniz
         (List.Law.folding.map.case.recurrence &plus &zero (\fun (j : &K) . annotation &zero j &m) &j &L')
         in |- *.

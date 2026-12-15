@@ -168,6 +168,9 @@ Definition concat := \fun {A : \Universe} (l1 : \List[A]) (l2 : \List[A]) .
   fold.left (\swap (::)) l2 (reverse l1).
 
 #[global]
+Notation "( ++ )" := concat
+  : principia_list_scope.
+#[global]
 Notation "l1 ++ l2" := (concat l1 l2)
   : principia_list_scope.
 
@@ -2101,14 +2104,6 @@ Import Law3.
  * on [map] before and after the instance.
  *)
 #[local]
-Lemma mapping_case_base
-  : \forall {A : \Universe} {B : \Universe} (f : A -> B), map f [] = [].
-Proof.
-  intros A B f.
-  quod idem est.
-Qed.
-
-#[local]
 Lemma mapping_case_recurrence
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (a : A) (l : \List[A]),
       map f (a :: l) = f a :: map f l.
@@ -2254,15 +2249,11 @@ Theorem involution
       \forall (l : \List[A]), f \map (f \map l) = l.
 Proof.
   intros A f h l.
-  apply \delta-reduction (_ \map _), List_functor to |- *.
-  apply \beta-reduction to |- *.
-  apply \iota-reduction to |- *.
-  apply \beta-reduction to |- *.
   match &l with | | a l' by IH end by List.induction; try? [quod idem est].
-  euclid map &f (map &f (&a :: &l'))
-    = map &f (&f &a :: map &f &l')      per mapping_case_recurrence &f &a &l'
-    = &f (&f &a) :: map &f (map &f &l') per mapping_case_recurrence &f (&f &a) (map &f &l')
-    = &a :: &l'                         per &h &a, &IH.
+  euclid &f \map (&f \map (&a :: &l'))
+    = &f \map (&f &a :: (&f \map &l'))      per mapping3.case.recurrence &f &a &l'
+    = &f (&f &a) :: (&f \map (&f \map &l')) per mapping3.case.recurrence &f (&f &a) (&f \map &l')
+    = &a :: &l'                             per &h &a, &IH.
 Qed.
 
 (* List.Law.mapping.catamorphism *)
@@ -2274,13 +2265,9 @@ Theorem catamorphism
                   l.
 Proof.
   intros A B f l.
-  apply \delta-reduction (_ \map _), List_functor to |- *.
-  apply \beta-reduction to |- *.
-  apply \iota-reduction to |- *.
-  apply \beta-reduction to |- *.
   match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   leibniz
-    -> (mapping_case_recurrence &f &a &l'),
+    -> (mapping3.case.recurrence &f &a &l'),
     -> &IH,
     -> (folding1.right.case.recurrence (\fun (b : &A) (mapped : \List[&B]) . &f b :: mapped) [] &a &l')
     in |- *.
@@ -2298,15 +2285,11 @@ Theorem membership
       a \in l -> f a \in f \map l.
 Proof.
   intros A B f a l.
-  apply \delta-reduction (_ \map _), List_functor to |- *.
-  apply \beta-reduction to |- *.
-  apply \iota-reduction to |- *.
-  apply \beta-reduction to |- *.
   match l with | | b l' by IH end by List.induction.
-  - leibniz (mapping_case_base &f) in |- *.
+  - leibniz (mapping3.case.base &f) in |- *.
     simpl.
     ut supra.
-  - leibniz (mapping_case_recurrence &f &b &l') in |- *.
+  - leibniz (mapping3.case.recurrence &f &b &l') in |- *.
     simpl.
     intro h.
     match h with | e | h' end.
@@ -2327,12 +2310,10 @@ Proof.
   intros A B f l.
   match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   euclid \cardinality (&f \map (&a :: &l'))
-    = \cardinality (map &f (&a :: &l'))       per definitionem
-    = \cardinality (&f &a :: map &f &l')      per mapping_case_recurrence &f &a &l'
-    = \cardinality ((&f &a) :: (&f \map &l')) per definitionem
-    = \increment (\cardinality (&f \map &l'))  per length.case.recurrence (&f &a) (&f \map &l')
-    = \increment (\cardinality &l')            per &IH
-    = \cardinality (&a :: &l')                 per length.case.recurrence &a &l'.
+    = \cardinality (&f &a :: (&f \map &l'))   per mapping3.case.recurrence &f &a &l'
+    = \increment (\cardinality (&f \map &l')) per length.case.recurrence (&f &a) (&f \map &l')
+    = \increment (\cardinality &l')           per &IH
+    = \cardinality (&a :: &l')                per length.case.recurrence &a &l'.
 Qed.
 
 End preservation. (* List.Law.mapping.preservation *)
@@ -2349,16 +2330,12 @@ Theorem specification
       \Biconditional \forsome (a : A), a \in l \Conjunction b = f a.
 Proof.
   intros A B f b l.
-  apply \delta-reduction (_ \map _), List_functor to |- *.
-  apply \beta-reduction to |- *.
-  apply \iota-reduction to |- *.
-  apply \beta-reduction to |- *.
   divide et impera.
   - match l with | | a l' by IH end by List.induction.
-    + leibniz (mapping_case_base &f) in |- *.
+    + leibniz (mapping3.case.base &f) in |- *.
       simpl.
       quod est absurdum.
-    + leibniz (mapping_case_recurrence &f &a &l') in |- *.
+    + leibniz (mapping3.case.recurrence &f &a &l') in |- *.
       simpl.
       intro h.
       match h with | e | h' end.
@@ -2407,19 +2384,21 @@ End case. (* List.Law.application.case *)
 
 End application1. (* List.Law.application *)
 
-Module binding1. (* List.Law.binding *)
-
-Module case. (* List.Law.binding.case *)
-
-(* List.Law.binding.case.base *)
-Theorem base : \forall {A : \Universe} {B : \Universe} (f : A -> \List[B]), bind [] f = [].
+(* The laws of [List.Law.binding.case] are stated with [\bind] once the [Monad] instance stands;
+ * these lemmas state them on [bind], for the proofs that run on [bind] before the instance.
+ *)
+(* List.Law.binding_case_base *)
+#[local]
+Lemma binding_case_base
+  : \forall {A : \Universe} {B : \Universe} (f : A -> \List[B]), bind [] f = [].
 Proof.
   intros A B f.
   quod idem est.
 Qed.
 
-(* List.Law.binding.case.recurrence *)
-Theorem recurrence
+(* List.Law.binding_case_recurrence *)
+#[local]
+Lemma binding_case_recurrence
   : \forall {A : \Universe} {B : \Universe} (a : A) (l : \List[A]) (f : A -> \List[B]),
       bind (a :: l) f = f a ++ bind l f.
 Proof.
@@ -2427,7 +2406,7 @@ Proof.
   ipso (folding1.right.case.recurrence _ _ &a &l).
 Qed.
 
-End case. (* List.Law.binding.case *)
+Module binding1. (* List.Law.binding *)
 
 Module left. (* List.Law.binding.left *)
 
@@ -2437,8 +2416,8 @@ Theorem identity
 Proof.
   intros A B a f.
   leibniz
-    -> (binding1.case.recurrence &a [] &f),
-    -> (binding1.case.base &f),
+    -> (binding_case_recurrence &a [] &f),
+    -> (binding_case_base &f),
     -> (concatenation.right.identity (&f &a))
     in |- *.
   quod idem est.
@@ -2454,7 +2433,7 @@ Theorem identity
 Proof.
   intros A l.
   match l with | | a l' by IH end by List.induction; try? [quod idem est].
-  leibniz (binding1.case.recurrence &a &l' (\fun (a : &A) . a :: [])) in |- *.
+  leibniz (binding_case_recurrence &a &l' (\fun (a : &A) . a :: [])) in |- *.
   leibniz IH in |- *.
   quod idem est.
 Qed.
@@ -2474,11 +2453,11 @@ Proof.
   match &l1 with | | a l1' by IH end by List.induction; try? [quod idem est].
   euclid bind ((&a :: &l1') ++ &l2) &f
     = bind (&a :: (&l1' ++ &l2)) &f            per concatenation.case.recurrence &a &l1' &l2
-    = &f &a ++ bind (&l1' ++ &l2) &f           per binding1.case.recurrence &a (&l1' ++ &l2) &f
+    = &f &a ++ bind (&l1' ++ &l2) &f           per binding_case_recurrence &a (&l1' ++ &l2) &f
     = &f &a ++ (bind &l1' &f ++ bind &l2 &f)   per &IH
     = (&f &a ++ bind &l1' &f) ++ bind &l2 &f
         per concatenation.associativity (&f &a) (bind &l1' &f) (bind &l2 &f)
-    = bind (&a :: &l1') &f ++ bind &l2 &f      per binding1.case.recurrence &a &l1' &f.
+    = bind (&a :: &l1') &f ++ bind &l2 &f      per binding_case_recurrence &a &l1' &f.
 Qed.
 
 End over. (* List.Law.binding.distributivity.over *)
@@ -2494,8 +2473,8 @@ Proof.
   intros A B C l f g.
   match l with | | a l' by IH end by List.induction; try? [quod idem est].
   leibniz
-    -> (binding1.case.recurrence &a &l' &f),
-    -> (binding1.case.recurrence &a &l' (\fun (a : &A) . bind (&f a) &g))
+    -> (binding_case_recurrence &a &l' &f),
+    -> (binding_case_recurrence &a &l' (\fun (a : &A) . bind (&f a) &g))
     in |- *.
   leibniz (binding1.distributivity.over.concatenation (&f &a) (bind &l' &f) &g) in |- *.
   leibniz IH in |- *.
@@ -2515,7 +2494,7 @@ Proof.
     match &l' with | Nil | Cons a (l'' by IH) end by List.induction; try? [quod idem est].
     leibniz
       -> (mapping_case_recurrence &f &a &l''),
-      -> (binding1.case.recurrence &a &l'' (\fun (a : &A) . &f a :: [])),
+      -> (binding_case_recurrence &a &l'' (\fun (a : &A) . &f a :: [])),
       -> &IH
       in |- *.
     quod idem est.
@@ -2523,7 +2502,7 @@ Proof.
   match &fs with | Nil | Cons f (fs' by IH) end by List.induction; try? [quod idem est].
   leibniz
     -> (application1.case.recurrence &f &fs' &l),
-    -> (binding1.case.recurrence &f &fs' (\fun (f : &A -> &B) . bind &l (\fun (a : &A) . f a :: [])))
+    -> (binding_case_recurrence &f &fs' (\fun (f : &A -> &B) . bind &l (\fun (a : &A) . f a :: [])))
     in |- *.
   leibniz
     -> &IH,
@@ -2692,6 +2671,27 @@ Module Law6. (* List.Law *)
 
 Module binding2. (* List.Law.binding *)
 
+Module case. (* List.Law.binding.case *)
+
+(* List.Law.binding.case.base *)
+Theorem base
+  : \forall {A : \Universe} {B : \Universe} (f : A -> \List[B]), [] \bind f = [].
+Proof.
+  intros A B f.
+  quod idem est.
+Qed.
+
+(* List.Law.binding.case.recurrence *)
+Theorem recurrence
+  : \forall {A : \Universe} {B : \Universe} (a : A) (l : \List[A]) (f : A -> \List[B]),
+      (a :: l) \bind f = f a ++ (l \bind f).
+Proof.
+  intros A B a l f.
+  ipso (folding1.right.case.recurrence _ _ &a &l).
+Qed.
+
+End case. (* List.Law.binding.case *)
+
 (* List.Law.binding.membership *)
 Theorem membership
   : \forall {A : \Universe} {B : \Universe} (l : \List[A]) (f : A -> \List[B]) (b : B),
@@ -2699,10 +2699,6 @@ Theorem membership
       \Biconditional \forsome (a : A), a \in l \Conjunction b \in f a.
 Proof.
   intros A B l f b.
-  apply \delta-reduction (_ \bind _), List_monad to |- *.
-  apply \beta-reduction to |- *.
-  apply \iota-reduction to |- *.
-  apply \beta-reduction to |- *.
   match &l with | | a l' by IH end by List.induction.
   - simpl.
     divide et impera.
@@ -2711,15 +2707,12 @@ Proof.
       match &w with | a c end.
       match &c with | m _ end.
       ex &m quodlibet.
-  - leibniz (binding1.case.recurrence &a &l' &f) in |- *.
+  - leibniz (binding2.case.recurrence &a &l' &f) in |- *.
     lemma joined
       : \forall (l1 : \List[&B]) (l2 : \List[&B]),
           &b \in l1 ++ l2 \Biconditional &b \in l1 \Disjunction &b \in l2.
     {
       intros l1 l2.
-      apply \delta-reduction (_ \in _), List_container to |- *.
-      apply \beta-reduction to |- *.
-      apply \iota-reduction to |- *.
       match &l1 with | | c l1' by IHc end by List.induction.
       - simpl.
         divide et impera.
@@ -2745,7 +2738,7 @@ Proof.
             -- ipso (_ \disj (modus aequans &IHc, (&x' \disj _))).
           * ipso (_ \disj (modus aequans &IHc, (_ \disj &y))).
     }
-    let proof split := &joined (&f &a) (bind &l' &f).
+    let proof split := &joined (&f &a) (&l' \bind &f).
     divide et impera.
     + intro h.
       modus aequans &split, &h |- d.
@@ -2760,7 +2753,6 @@ Proof.
     + intro w.
       match &w with | a' c end.
       match &c with | m n end.
-      unfold (_ \in _), List_container, Contains in &m.
       match &m with | e | m' end.
       * leibniz &e in &n.
         ipso (modus aequans &split, (&n \disj _)).
@@ -2878,14 +2870,9 @@ Theorem catamorphism
       = fold.right (\fun (b : A) (rest : \Prop) . a = b \Disjunction rest) \Falsum l.
 Proof.
   intros A a l.
-  apply \delta-reduction (_ \in _), List_container to |- *.
-  apply \beta-reduction to |- *.
-  apply \iota-reduction to |- *.
-  match l with | | b l' by IH end by List.induction; try? [quod idem est].
+  match &l with | | b l' by IH end by List.induction; try? [quod idem est].
   leibniz (folding1.right.case.recurrence (\fun (c : &A) (rest : \Prop) . &a = c \Disjunction rest) \Falsum &b &l') in |- *.
-  simpl.
-  leibniz IH in |- *.
-  quod idem est.
+  ipso (congru (\fun (rest : \Prop) . &a = &b \Disjunction rest), &IH).
 Qed.
 
 (* List.Law.membership.reflection *)
@@ -2902,14 +2889,13 @@ Proof.
         (Setoid.Decidable.reflection &a b).
     ipso facto.
   }
-  unfold (_ \in _), List_container in |- *.
   match &l with | | b l' by IH end by List.induction.
   - simpl.
     divide et impera.
     + quod est absurdum.
     + intro h.
       ex &h quodlibet.
-  - unfold test.member, List.Contains in |- *.
+  - unfold test.member in |- *.
     let proof facto
       := Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
           (Disjunction.Law.congruence (&head &b) &IH).
@@ -4255,15 +4241,11 @@ Theorem diagonal
       \forall (l : \List[A]), zip.avec f l l = g \map l.
 Proof.
   intros A B f g h l.
-  apply \delta-reduction (_ \map _), List_functor to |- *.
-  apply \beta-reduction to |- *.
-  apply \iota-reduction to |- *.
-  apply \beta-reduction to |- *.
   match &l with | | a l' by IH end by List.induction; try? [quod idem est].
   euclid zip.avec &f (&a :: &l') (&a :: &l')
     = &f &a &a :: zip.avec &f &l' &l' per zipping.avec.case.recurrence &f &a &a &l' &l'
-    = &g &a :: map &g &l'              per &h &a, &IH
-    = map &g (&a :: &l')               per mapping_case_recurrence &g &a &l'.
+    = &g &a :: (&g \map &l')          per &h &a, &IH
+    = &g \map (&a :: &l')             per mapping.case.recurrence &g &a &l'.
 Qed.
 
 Module left. (* List.Law.zipping.avec.left *)
@@ -4278,15 +4260,11 @@ Theorem identity
       \forall (l : \List[A]), zip.avec f (g \map l) l = l.
 Proof.
   intros A f g h l.
-  apply \delta-reduction (_ \map _), List_functor to |- *.
-  apply \beta-reduction to |- *.
-  apply \iota-reduction to |- *.
-  apply \beta-reduction to |- *.
   match &l with | | a l' by IH end by List.induction; try? [quod idem est].
-  euclid zip.avec &f (map &g (&a :: &l')) (&a :: &l')
-    = zip.avec &f (&g &a :: map &g &l') (&a :: &l') per mapping_case_recurrence &g &a &l'
-    = &f (&g &a) &a :: zip.avec &f (map &g &l') &l'
-        per zipping.avec.case.recurrence &f (&g &a) &a (map &g &l') &l'
+  euclid zip.avec &f (&g \map (&a :: &l')) (&a :: &l')
+    = zip.avec &f (&g &a :: (&g \map &l')) (&a :: &l') per mapping.case.recurrence &g &a &l'
+    = &f (&g &a) &a :: zip.avec &f (&g \map &l') &l'
+        per zipping.avec.case.recurrence &f (&g &a) &a (&g \map &l') &l'
     = &a :: &l'                                       per &h &a, &IH.
 Qed.
 
@@ -4329,15 +4307,11 @@ Theorem identity
       \forall (l : \List[A]), zip.avec f l (g \map l) = l.
 Proof.
   intros A f g h l.
-  apply \delta-reduction (_ \map _), List_functor to |- *.
-  apply \beta-reduction to |- *.
-  apply \iota-reduction to |- *.
-  apply \beta-reduction to |- *.
   match &l with | | a l' by IH end by List.induction; try? [quod idem est].
-  euclid zip.avec &f (&a :: &l') (map &g (&a :: &l'))
-    = zip.avec &f (&a :: &l') (&g &a :: map &g &l') per mapping_case_recurrence &g &a &l'
-    = &f &a (&g &a) :: zip.avec &f &l' (map &g &l')
-        per zipping.avec.case.recurrence &f &a (&g &a) &l' (map &g &l')
+  euclid zip.avec &f (&a :: &l') (&g \map (&a :: &l'))
+    = zip.avec &f (&a :: &l') (&g &a :: (&g \map &l')) per mapping.case.recurrence &g &a &l'
+    = &f &a (&g &a) :: zip.avec &f &l' (&g \map &l')
+        per zipping.avec.case.recurrence &f &a (&g &a) &l' (&g \map &l')
     = &a :: &l'                                       per &h &a, &IH.
 Qed.
 
@@ -5686,19 +5660,15 @@ Theorem mapping
         \Biconditional Sorted (\fun (a : A) (b : A) . ordering (f a) (f b)) l.
 Proof.
   intros A B ordering f l.
-  apply \delta-reduction (_ \map _), List_functor to |- *.
-  apply \beta-reduction to |- *.
-  apply \iota-reduction to |- *.
-  apply \beta-reduction to |- *.
   lemma under
     : \forall (P : &B -> \Prop) (k : \List[&A]),
-        All P (map &f k) \Biconditional All (P \compose &f) k.
+        All P (&f \map k) \Biconditional All (P \compose &f) k.
   {
     intros P k.
     match &k with | | a k' by IH end by List.induction.
     - simpl.
       ipso (Biconditional.Law.reflexivity _).
-    - leibniz (mapping_case_recurrence &f &a &k') in |- *.
+    - leibniz (mapping.case.recurrence &f &a &k') in |- *.
       simpl.
       divide et impera;
         intro w;
@@ -5708,7 +5678,7 @@ Proof.
   match &l with | | a l' by IH end by List.induction.
   - simpl.
     ipso (Biconditional.Law.reflexivity _).
-  - leibniz (mapping_case_recurrence &f &a &l') in |- *.
+  - leibniz (mapping.case.recurrence &f &a &l') in |- *.
     simpl.
     let proof q := &under (\fun (b : &B) . &ordering (&f &a) b = true) &l'.
     divide et impera;
@@ -6129,13 +6099,6 @@ Proof.
   intros A ordering a b l.
   match l with | | c l' by IH end by List.induction.
   - leibniz (insertion.via.case.base ordering a) in |- *.
-    apply \delta-reduction (_ \in _), List_container, Contains to |- *.
-    apply \beta-reduction to |- *.
-    apply \iota-reduction to |- *.
-    apply \beta-reduction to |- *.
-    apply \iota-reduction to |- *.
-    apply \beta-reduction to |- *.
-    apply \iota-reduction to |- *.
     ut supra.
   - leibniz (insertion.via.case.recurrence ordering a c l') in |- *.
     simpl.
@@ -6164,13 +6127,6 @@ Proof.
   intros A ordering a b l.
   match l with | | c l' by IH end by List.induction.
   - leibniz (insertion.via.case.base ordering a) in |- *.
-    apply \delta-reduction (_ \in _), List_container, Contains to |- *.
-    apply \beta-reduction to |- *.
-    apply \iota-reduction to |- *.
-    apply \beta-reduction to |- *.
-    apply \iota-reduction to |- *.
-    apply \beta-reduction to |- *.
-    apply \iota-reduction to |- *.
     ut supra.
   - leibniz (insertion.via.case.recurrence ordering a c l') in |- *.
     simpl.
@@ -10951,10 +10907,6 @@ Theorem mapping
       fold.map plus zero g (phi \map l) = fold.map plus zero (g \compose phi) l.
 Proof.
   intros A B C plus zero g phi l.
-  apply \delta-reduction (_ \map _), List_functor to |- *.
-  apply \beta-reduction to |- *.
-  apply \iota-reduction to |- *.
-  apply \beta-reduction to |- *.
   apply \delta-reduction fold.map to |- *.
   apply \beta-reduction to |- *.
   extro &zero.
@@ -10962,7 +10914,7 @@ Proof.
   - intro c.
     quod idem est.
   - intro c.
-    leibniz (mapping_case_recurrence &phi &a &l') in |- *.
+    leibniz (mapping.case.recurrence &phi &a &l') in |- *.
     ipso (&IH (&plus &c (&g (&phi &a)))).
 Qed.
 

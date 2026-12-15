@@ -949,8 +949,10 @@ Proof.
     unfold divide in |- *.
     leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation &d) in &e.
     leibniz &e in |- *.
-    unfold (_ \map _), Option.Option_functor, Option.map in |- *.
+    apply \iota-reduction to |- *.
     leibniz
+      -> (Option.Law.mapping.some (\into \Nat0.Fast)
+            (interpret.nat0.fast ((x \into \Nat0.Fast) \div &d))),
       -> (interpretation.reduction ((x \into \Nat0.Fast) \div &d)),
       -> (Modular.Law.remainder.identity ((x \into \Nat0.Fast) \div &d) modulus &below)
       in |- *.
@@ -983,8 +985,10 @@ Proof.
     unfold modulo in |- *.
     leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation &d) in &e.
     leibniz &e in |- *.
-    unfold (_ \map _), Option.Option_functor, Option.map in |- *.
+    apply \iota-reduction to |- *.
     leibniz
+      -> (Option.Law.mapping.some (\into \Nat0.Fast)
+            (interpret.nat0.fast ((x \into \Nat0.Fast) \modulo &d))),
       -> (interpretation.reduction ((x \into \Nat0.Fast) \modulo &d)),
       -> (Modular.Law.remainder.identity ((x \into \Nat0.Fast) \modulo &d) modulus &below)
       in |- *.

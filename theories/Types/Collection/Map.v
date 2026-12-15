@@ -1930,10 +1930,7 @@ Proof.
   match (find &k &m1) with | | a end; try? [quod idem est].
   match (find &k &m2) with | | b end; try? [quod idem est].
   match (find &k &m3) with | | c end; try? [quod idem est].
-  unfold (_ \bind _), Option_monad, (_ \map _), Option.Option_functor in |- *.
-  simpl.
-  leibniz (Associative.associativity &a &b &c) in |- *.
-  quod idem est.
+  ipso (congru Some, (Associative.associativity &a &b &c)).
 Qed.
 
 (* Map.Law.intersection.commutativity *)
@@ -1948,10 +1945,7 @@ Proof.
   leibniz (retrieval &f &k &m1 &m2) in |- *.
   leibniz (retrieval &f &k &m2 &m1) in |- *.
   match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; try? [quod idem est].
-  unfold (_ \bind _), Option_monad, (_ \map _), Option.Option_functor in |- *.
-  simpl.
-  leibniz (Commutative.commutativity &a &b) in |- *.
-  quod idem est.
+  ipso (congru Some, (Commutative.commutativity &a &b)).
 Qed.
 
 (* Map.Law.intersection.idempotence *)
@@ -1965,10 +1959,7 @@ Proof.
   intro k.
   leibniz (retrieval &f &k &m &m) in |- *.
   match (find &k &m) with | | a end; try? [quod idem est].
-  unfold (_ \bind _), Option_monad, (_ \map _), Option.Option_functor in |- *.
-  simpl.
-  leibniz (Idempotent.idempotence &a) in |- *.
-  quod idem est.
+  ipso (congru Some, (Idempotent.idempotence &a)).
 Qed.
 
 (* The intersection with the empty map, on either side, is empty. *)

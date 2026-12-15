@@ -1337,6 +1337,15 @@ End filtering. (* Multiset.Avl.Law.filtering *)
 
 Module size. (* Multiset.Avl.Law.size *)
 
+(* Multiset.Avl.Law.size.specification *)
+Theorem specification
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A),
+      \cardinality x = size x.
+Proof.
+  intros A E R O x.
+  quod idem est.
+Qed.
+
 (* Multiset.Avl.Law.size.congruence *)
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
@@ -1344,9 +1353,12 @@ Theorem congruence
       Equivalent x x' -> \cardinality x = \cardinality x'.
 Proof.
   intros A E R O x x' h.
+  leibniz
+    -> (size.specification &x),
+    -> (size.specification &x')
+    in |- *.
   match &x with | introduction m1 end.
   match &x' with | introduction m2 end.
-  unfold (\cardinality _), Multiset_Avl_sized in |- *.
   unfold size in |- *.
   lemma k
     : Map.Avl.Annotated.Coincident 0
@@ -1370,9 +1382,13 @@ Theorem additivity
       \cardinality (union x y) = \cardinality x \add \cardinality y.
 Proof.
   intros A E R O x y.
+  leibniz
+    -> (size.specification (union &x &y)),
+    -> (size.specification &x),
+    -> (size.specification &y)
+    in |- *.
   match &x with | introduction m1 end.
   match &y with | introduction m2 end.
-  unfold (\cardinality _), Multiset_Avl_sized in |- *.
   unfold size, union in |- *.
   lemma k
     : Map.Avl.Annotated.Coincident 0
@@ -1423,13 +1439,12 @@ Proof.
     -> (size.congruence (insert &a &x) (union (singleton &a) &x) &k),
     -> (size.additivity (singleton &a) &x)
     in |- *.
-  unfold (\cardinality _), Multiset_Avl_sized in |- *.
   let proof o
-    : size (singleton &a) = 1
+    : \cardinality (singleton &a) = 1
     := Identity.reflexivity _.
   leibniz &o in |- *.
   mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
-  ipso (symm (Nat0.Law.incrementation.specification ((size &x) \into \Nat0))).
+  ipso (symm (Nat0.Law.incrementation.specification ((\cardinality &x) \into \Nat0))).
 Qed.
 
 End size. (* Multiset.Avl.Law.size *)

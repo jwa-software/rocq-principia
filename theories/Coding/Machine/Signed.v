@@ -2602,8 +2602,12 @@ Proof.
   {
     unfold divide in |- *.
     leibniz &e in |- *.
-    unfold (_ \map _), Option.Option_functor, Option.map in |- *.
-    leibniz &fits in |- *.
+    apply \iota-reduction to |- *.
+    leibniz
+      -> (Option.Law.mapping.some (\into Bin.Signed)
+            (interpret.bin.signed ((x \into Bin.Signed) \div &d))),
+      -> &fits
+      in |- *.
     quod idem est.
   }
   ipso facto.
@@ -2729,8 +2733,12 @@ Proof.
   {
     unfold divide in |- *.
     leibniz &e in |- *.
-    unfold (_ \map _), Option.Option_functor, Option.map in |- *.
-    leibniz &fits in |- *.
+    apply \iota-reduction to |- *.
+    leibniz
+      -> (Option.Law.mapping.some (\into Bin.Signed)
+            (interpret.bin.signed (\negate ((x \into Bin.Signed) \div &d)))),
+      -> &fits
+      in |- *.
     quod idem est.
   }
   ipso facto.
@@ -2759,8 +2767,12 @@ Proof.
   {
     unfold modulo in |- *.
     leibniz &e in |- *.
-    unfold (_ \map _), Option.Option_functor, Option.map in |- *.
-    leibniz (interpretation2.modulo.remainder_fitting &x &d &bounded) in |- *.
+    apply \iota-reduction to |- *.
+    leibniz
+      -> (Option.Law.mapping.some (\into Bin.Signed)
+            (interpret.bin.signed ((x \into Bin.Signed) \modulo &d))),
+      -> (interpretation2.modulo.remainder_fitting &x &d &bounded)
+      in |- *.
     quod idem est.
   }
   ipso facto.
@@ -2778,8 +2790,12 @@ Proof.
   {
     unfold modulo in |- *.
     leibniz &e in |- *.
-    unfold (_ \map _), Option.Option_functor, Option.map in |- *.
-    leibniz (interpretation2.modulo.remainder_fitting &x &d (conversion2.boundedness.negative &y &d &e)) in |- *.
+    apply \iota-reduction to |- *.
+    leibniz
+      -> (Option.Law.mapping.some (\into Bin.Signed)
+            (interpret.bin.signed ((x \into Bin.Signed) \modulo &d))),
+      -> (interpretation2.modulo.remainder_fitting &x &d (conversion2.boundedness.negative &y &d &e))
+      in |- *.
     quod idem est.
   }
   ipso facto.

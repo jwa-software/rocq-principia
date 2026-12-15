@@ -706,7 +706,7 @@ Lemma ordering
 Proof.
   intros K E R O g s rest l blocked covered coverage ordered l1 v l2.
   match &l1 with | | y l1' end.
-  - apply \delta-reduction List.concat to |- *.
+  - apply \delta-reduction (_ ++ _) to |- *.
     apply \beta-reduction to |- *.
     intro e.
     match (List.Law.cons.injectivity &e) with | sv rl end.

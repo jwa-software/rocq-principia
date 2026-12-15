@@ -1832,7 +1832,6 @@ Proof.
     quod idem est.
   - intro o.
     let proof o1 := &o.
-    unfold (_ \map _), Tree.Binary.Tree_Binary_functor in &o1.
     leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 &l &b &r) in &o1.
     let proof o0 := simpl &o1.
     match &o0 with | al rest end.
@@ -2599,11 +2598,11 @@ Proof.
       * quod idem est.
       * modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &q)), &c |- kq.
         leibniz &kq in |- *.
-        apply \delta-reduction (_ \bind _), Option_monad to |- *.
+        leibniz
+          (Option.Law.binding.some (\pi_2 &q)
+            (\fun (v : &V) . match &p (\pi_1 &q) v with | true => Some v | false => None end))
+          in |- *.
         apply \beta-reduction to |- *.
-        apply \iota-reduction to |- *.
-        apply \beta-reduction to |- *.
-        simpl.
         leibniz &t in |- *.
         quod idem est.
       * ipso &rest.
@@ -2612,11 +2611,11 @@ Proof.
       * modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &q)), &c |- kq.
         leibniz (&below (_ \disj (Identity.reflexivity _))) in |- *.
         leibniz &kq in |- *.
-        apply \delta-reduction (_ \bind _), Option_monad to |- *.
+        leibniz
+          (Option.Law.binding.some (\pi_2 &q)
+            (\fun (v : &V) . match &p (\pi_1 &q) v with | true => Some v | false => None end))
+          in |- *.
         apply \beta-reduction to |- *.
-        apply \iota-reduction to |- *.
-        apply \beta-reduction to |- *.
-        simpl.
         leibniz &t in |- *.
         quod idem est.
       * ipso &rest.
@@ -3672,10 +3671,7 @@ Proof.
     match (find &k &m1) with | | a end; try? [quod idem est].
     match (find &k &m2) with | | b end; try? [quod idem est].
     match (find &k &m3) with | | c end; try? [quod idem est].
-    unfold (_ \bind _), Option_monad, (_ \map _), Option.Option_functor in |- *.
-    simpl.
-    leibniz (Associative.associativity &a &b &c) in |- *.
-    quod idem est.
+    ipso (congru Some, (Associative.associativity &a &b &c)).
   }
   ipso (Law2.extensionality _ _ &same).
 Qed.
@@ -3695,10 +3691,7 @@ Proof.
     leibniz (retrieval &f &k &m1 &m2) in |- *.
     leibniz (retrieval &f &k &m2 &m1) in |- *.
     match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; try? [quod idem est].
-    unfold (_ \bind _), Option_monad, (_ \map _), Option.Option_functor in |- *.
-    simpl.
-    leibniz (Commutative.commutativity &a &b) in |- *.
-    quod idem est.
+    ipso (congru Some, (Commutative.commutativity &a &b)).
   }
   ipso (Law2.extensionality _ _ &same).
 Qed.
@@ -3716,10 +3709,7 @@ Proof.
     intro k.
     leibniz (retrieval &f &k &m &m) in |- *.
     match (find &k &m) with | | a end; try? [quod idem est].
-    unfold (_ \bind _), Option_monad, (_ \map _), Option.Option_functor in |- *.
-    simpl.
-    leibniz (Idempotent.idempotence &a) in |- *.
-    quod idem est.
+    ipso (congru Some, (Idempotent.idempotence &a)).
   }
   ipso (Law2.extensionality _ _ &same).
 Qed.
@@ -3784,8 +3774,11 @@ Proof.
     + intro h.
       match &h with | n _ end.
       ex &n quodlibet.
-  - unfold (_ \bind _), Option_monad in |- *.
-    simpl.
+  - leibniz
+      (Option.Law.binding.some &w
+        (\fun (v : &V) . match &p &k v with | true => Some v | false => None end))
+      in |- *.
+    apply \beta-reduction to |- *.
     match (&p &k &w) with | | end |- t.
     + divide et impera.
       * intro h.
@@ -4647,7 +4640,6 @@ Lemma key_left
 Proof.
   intros K E R O V j w l b r o f.
   let proof o1 := &o.
-  unfold (_ \map _), Tree.Binary.Tree_Binary_functor in &o1.
   leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 &l &b &r) in &o1.
   let proof o0 := simpl &o1.
   match &o0 with | al _ end.
@@ -4667,7 +4659,6 @@ Lemma key_right
 Proof.
   intros K E R O V j w l b r o f.
   let proof o1 := &o.
-  unfold (_ \map _), Tree.Binary.Tree_Binary_functor in &o1.
   leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 &l &b &r) in &o1.
   let proof o0 := simpl &o1.
   match &o0 with | _ rest end.
@@ -4776,7 +4767,6 @@ Proof.
       quod idem est.
   - intro o.
     let proof o1 := &o.
-    unfold (_ \map _), Tree.Binary.Tree_Binary_functor in &o1.
     leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 &l &b &r) in &o1.
     let proof o0 := simpl &o1.
     match &o0 with | al rest end.
@@ -4861,7 +4851,6 @@ Proof.
       ex &f quodlibet.
   - intros o k' v.
     let proof o1 := &o.
-    unfold (_ \map _), Tree.Binary.Tree_Binary_functor in &o1.
     leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 &l &b &r) in &o1.
     let proof o0 := simpl &o1.
     match &o0 with | al rest end.
@@ -5192,7 +5181,6 @@ Proof.
       quod idem est.
   - intro o.
     let proof o1 := &o.
-    unfold (_ \map _), Tree.Binary.Tree_Binary_functor in &o1.
     leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 &l &b &r) in &o1.
     let proof o0 := simpl &o1.
     match &o0 with | al rest end.
@@ -5277,7 +5265,6 @@ Proof.
       ex &f quodlibet.
   - intros o k' v.
     let proof o1 := &o.
-    unfold (_ \map _), Tree.Binary.Tree_Binary_functor in &o1.
     leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 &l &b &r) in &o1.
     let proof o0 := simpl &o1.
     match &o0 with | al rest end.

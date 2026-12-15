@@ -272,6 +272,36 @@ Instance Tree_Binary_iterable
       ; Iterable.iterator :=
           {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
 
+(* The loop of [map] hands the tree [map] builds to its continuation. *)
+#[local]
+Lemma mapping_loop
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Binary A) (k : Binary B -> Binary B),
+      (fix go (t : Binary A) (k : Binary B -> Binary B) : Binary B :=
+        match t with
+        | Leaf       => k Leaf
+        | Node l a r => go l (\fun (l' : Binary B) . go r (k \compose Node l' (f a)))
+        end)
+        t k
+      = k (map f t).
+Proof.
+  intros A B f t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
+    intro k; try? [quod idem est].
+  ipso (trans (trans (&IHl _), (&IHr _)), (symm (congru &k, (trans (&IHl _), (&IHr _))))).
+Qed.
+
+(* [Tree.Binary.Law.mapping.case.recurrence] is stated with [\map] once the [Functor] instance
+ * stands; this lemma states it on [map], for the proofs that run on [map] before the instance.
+ *)
+#[local]
+Lemma mapping_case_recurrence
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l : Binary A) (a : A) (r : Binary A),
+      map f (Node l a r) = Node (map f l) (f a) (map f r).
+Proof.
+  intros A B f l a r.
+  ipso (trans (mapping_loop &f &l _), (mapping_loop &f &r _)).
+Qed.
+
 Module Law1. (* Tree.Binary.Law *)
 
 Module size. (* Tree.Binary.Law.size *)
@@ -297,7 +327,7 @@ Qed.
 Module case. (* Tree.Binary.Law.size.case *)
 
 (* Tree.Binary.Law.size.case.base *)
-Theorem base : \forall {A : \Universe}, size (@Leaf A) = Nat0.Fast.Zero.
+Theorem base : \forall {A : \Universe}, \cardinality (@Leaf A) = Nat0.Fast.Zero.
 Proof.
   intro A.
   quod idem est.
@@ -306,7 +336,7 @@ Qed.
 (* Tree.Binary.Law.size.case.recurrence *)
 Theorem recurrence
   : \forall {A : \Universe} (l : Binary A) (a : A) (r : Binary A),
-      size (Node l a r) = \increment (size l \add size r).
+      \cardinality (Node l a r) = \increment (\cardinality l \add \cardinality r).
 Proof.
   intros A l a r.
   ipso (trans (size.loop &l _), (size.loop &r _)).
@@ -364,7 +394,6 @@ Theorem bound
   : \forall {A : \Universe} (t : Binary A), height t <= \cardinality t.
 Proof.
   intros A t.
-  unfold (\cardinality _), Tree_Binary_sized in |- *.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
   - ipso (Closure.Reflexive.Law.reflexivity Nat0.Fast.Zero).
   - leibniz
@@ -374,8 +403,8 @@ Proof.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in &IHl, &IHr |- *.
     let hl := (height &l) \into \Nat0 in &IHl |- *.
     let hr := (height &r) \into \Nat0 in &IHr |- *.
-    let sl := (size &l) \into \Nat0 in &IHl |- *.
-    let sr := (size &r) \into \Nat0 in &IHr |- *.
+    let sl := (\cardinality &l) \into \Nat0 in &IHl |- *.
+    let sr := (\cardinality &r) \into \Nat0 in &IHr |- *.
     lemma leftward : (&hl <= &sl \add &sr)%n0.
     {
       lemma summand : (&sl <= &sl \add &sr)%n0.
@@ -407,44 +436,6 @@ End height. (* Tree.Binary.Law.height *)
 
 Module mapping1. (* Tree.Binary.Law.mapping *)
 
-(* The loop of [map] hands the tree [map] builds to its continuation. *)
-#[local]
-Lemma loop
-  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Binary A) (k : Binary B -> Binary B),
-      (fix go (t : Binary A) (k : Binary B -> Binary B) : Binary B :=
-        match t with
-        | Leaf       => k Leaf
-        | Node l a r => go l (\fun (l' : Binary B) . go r (k \compose Node l' (f a)))
-        end)
-        t k
-      = k (map f t).
-Proof.
-  intros A B f t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
-    intro k; try? [quod idem est].
-  ipso (trans (trans (&IHl _), (&IHr _)), (symm (congru &k, (trans (&IHl _), (&IHr _))))).
-Qed.
-
-Module case. (* Tree.Binary.Law.mapping.case *)
-
-(* Tree.Binary.Law.mapping.case.base *)
-Theorem base : \forall {A : \Universe} {B : \Universe} (f : A -> B), map f (@Leaf A) = Leaf.
-Proof.
-  intros A B f.
-  quod idem est.
-Qed.
-
-(* Tree.Binary.Law.mapping.case.recurrence *)
-Theorem recurrence
-  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l : Binary A) (a : A) (r : Binary A),
-      map f (Node l a r) = Node (map f l) (f a) (map f r).
-Proof.
-  intros A B f l a r.
-  ipso (trans (mapping1.loop &f &l _), (mapping1.loop &f &r _)).
-Qed.
-
-End case. (* Tree.Binary.Law.mapping.case *)
-
 (* Tree.Binary.Law.mapping.identity *)
 Theorem identity
   : \forall (A : \Universe) (t : Binary A), map (\identity) t = t.
@@ -453,7 +444,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
-    -> (mapping1.case.recurrence (\identity) &l &a &r),
+    -> (mapping_case_recurrence (\identity) &l &a &r),
     -> &IHl,
     -> &IHr
     in |- *.
@@ -470,9 +461,9 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
-    -> (mapping1.case.recurrence &f &l &a &r),
-    -> (mapping1.case.recurrence &g (map &f &l) (&f &a) (map &f &r)),
-    -> (mapping1.case.recurrence (&g \compose &f) &l &a &r),
+    -> (mapping_case_recurrence &f &l &a &r),
+    -> (mapping_case_recurrence &g (map &f &l) (&f &a) (map &f &r)),
+    -> (mapping_case_recurrence (&g \compose &f) &l &a &r),
     -> &IHl,
     -> &IHr
     in |- *.
@@ -488,8 +479,8 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
-    -> (mapping1.case.recurrence &f &l &a &r),
-    -> (mapping1.case.recurrence &g &l &a &r),
+    -> (mapping_case_recurrence &f &l &a &r),
+    -> (mapping_case_recurrence &g &l &a &r),
     -> &IHl,
     -> (&h &a),
     -> &IHr
@@ -514,6 +505,26 @@ Module Law2. (* Tree.Binary.Law *)
 
 Module mapping2. (* Tree.Binary.Law.mapping *)
 
+Module case. (* Tree.Binary.Law.mapping.case *)
+
+(* Tree.Binary.Law.mapping.case.base *)
+Theorem base : \forall {A : \Universe} {B : \Universe} (f : A -> B), f \map (@Leaf A) = Leaf.
+Proof.
+  intros A B f.
+  quod idem est.
+Qed.
+
+(* Tree.Binary.Law.mapping.case.recurrence *)
+Theorem recurrence
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l : Binary A) (a : A) (r : Binary A),
+      f \map (Node l a r) = Node (f \map l) (f a) (f \map r).
+Proof.
+  intros A B f l a r.
+  ipso (mapping_case_recurrence &f &l &a &r).
+Qed.
+
+End case. (* Tree.Binary.Law.mapping.case *)
+
 Module preservation. (* Tree.Binary.Law.mapping.preservation *)
 
 (* Tree.Binary.Law.mapping.preservation.size *)
@@ -522,12 +533,11 @@ Theorem size
       \cardinality (f \map t) = \cardinality t.
 Proof.
   intros A B f t.
-  unfold (\cardinality _), Tree_Binary_sized, (_ \map _), Tree_Binary_functor in |- *.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
-    -> (mapping1.case.recurrence &f &l &a &r),
-    -> (size.case.recurrence (map &f &l) (&f &a) (map &f &r)),
+    -> (mapping2.case.recurrence &f &l &a &r),
+    -> (size.case.recurrence (&f \map &l) (&f &a) (&f \map &r)),
     -> (size.case.recurrence &l &a &r),
     -> &IHl,
     -> &IHr
@@ -541,12 +551,11 @@ Theorem height
       height (f \map t) = height t.
 Proof.
   intros A B f t.
-  unfold (_ \map _), Tree_Binary_functor in |- *.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
-    -> (mapping1.case.recurrence &f &l &a &r),
-    -> (height.case.recurrence (map &f &l) (&f &a) (map &f &r)),
+    -> (mapping2.case.recurrence &f &l &a &r),
+    -> (height.case.recurrence (&f \map &l) (&f &a) (&f \map &r)),
     -> (height.case.recurrence &l &a &r),
     -> &IHl,
     -> &IHr
@@ -563,10 +572,9 @@ Theorem membership
       Contains a t -> Contains (f a) (f \map t).
 Proof.
   intros A B f a t.
-  unfold (_ \map _), Tree_Binary_functor in |- *.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - ut supra.
-  - leibniz (mapping1.case.recurrence &f &l &b &r) in |- *.
+  - leibniz (mapping2.case.recurrence &f &l &b &r) in |- *.
     simpl.
     intro h.
     match &h with | m | h' end.
@@ -652,7 +660,6 @@ Theorem size
   : \forall {A : \Universe} (t : Binary A), \cardinality (mirror t) = \cardinality t.
 Proof.
   intros A t.
-  unfold (\cardinality _), Tree_Binary_sized in |- *.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
@@ -662,7 +669,7 @@ Proof.
     -> &IHl,
     -> &IHr
     in |- *.
-  leibniz (Nat0.Fast.Law.addition.commutativity (size &r) (size &l)) in |- *.
+  leibniz (Nat0.Fast.Law.addition.commutativity (\cardinality &r) (\cardinality &l)) in |- *.
   quod idem est.
 Qed.
 
@@ -799,36 +806,20 @@ Theorem size
   : \forall {A : \Universe} (t : Binary A), \cardinality (t \into \List[A]) = \cardinality t.
 Proof.
   intros A t.
-  apply \delta-reduction (\cardinality _), List.List_sized, Tree_Binary_sized to |- *.
-  apply \beta-reduction to |- *.
-  apply \iota-reduction to |- *.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
     -> (conversion.into.list.case.recurrence &l &a &r),
-    -> (size.case.recurrence &l &a &r)
-    in |- *.
-  let proof c
-    := List.Law.length.additivity.over.concatenation
-        (&l \into \List[&A]) (&a :: (&r \into \List[&A])).
-  apply \delta-reduction (\cardinality _), List.List_sized to &c.
-  apply \beta-reduction to &c.
-  apply \iota-reduction to &c.
-  let proof u := List.Law.length.case.recurrence &a (&r \into \List[&A]).
-  apply \delta-reduction (\cardinality _), List.List_sized to &u.
-  apply \beta-reduction to &u.
-  apply \iota-reduction to &u.
-  leibniz
-    -> &c,
-    -> &u
-    in |- *.
-  leibniz
+    -> (size.case.recurrence &l &a &r),
+    -> (List.Law.length.additivity.over.concatenation
+          (&l \into \List[&A]) (&a :: (&r \into \List[&A]))),
+    -> (List.Law.length.case.recurrence &a (&r \into \List[&A])),
     -> &IHl,
     -> &IHr
     in |- *.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
-  let sl := (size &l) \into \Nat0 in |- *.
-  let sr := (size &r) \into \Nat0 in |- *.
+  let sl := (\cardinality &l) \into \Nat0 in |- *.
+  let sr := (\cardinality &r) \into \Nat0 in |- *.
   leibniz
     -> (Nat0.Law.incrementation.specification &sr),
     -> (Nat0.Law.incrementation.specification (&sl \add &sr)),
@@ -843,13 +834,11 @@ Theorem mapping
       (f \map t) \into \List[B] = f \map (t \into \List[A]).
 Proof.
   intros A B f t.
-  unfold (_ \map _) at 1 in |- *.
-  unfold Tree_Binary_functor in |- *.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
     -> (mapping.case.recurrence &f &l &a &r),
-    -> (conversion.into.list.case.recurrence (map &f &l) (&f &a) (map &f &r)),
+    -> (conversion.into.list.case.recurrence (&f \map &l) (&f &a) (&f \map &r)),
     -> (conversion.into.list.case.recurrence &l &a &r),
     -> &IHl,
     -> &IHr

@@ -640,21 +640,13 @@ Theorem specification
         \Conjunction \cardinality (\pi_1 (fill fuel n l)) = n.
 Proof.
   intros A fuel.
-  apply \delta-reduction (\cardinality _), List.List_sized, Tree.Binary.Tree_Binary_sized to |- *.
-  apply \beta-reduction to |- *.
-  apply \iota-reduction to |- *.
-  lemma cons : \forall (a : &A) (m : \List[&A]), List.length (a :: m) = \increment (List.length m).
-  {
-    intros a m.
-    ipso (List.Law.length.case.recurrence &a &m).
-  }
   match &fuel with | | b (fuel' by IH) end by List.induction.
   - intros n l hf hl.
     simpl.
     let proof zero := bottom_uniqueness &n &hf.
     conj (refl &l), (symm &zero).
   - intros n l hf hl.
-    leibniz (&cons &b &fuel') in &hf.
+    leibniz (List.Law.length.case.recurrence &b &fuel') in &hf.
     match (zero_dichotomy &n) with | z | z end.
     + leibniz &z in |- *.
       simpl.
@@ -673,22 +665,15 @@ Proof.
       match &first with | tl tk end.
       let proof len
         := List.Law.length.additivity.over.concatenation (&t \into \List[&A]) &rest.
-      let proof count := Tree.Binary.Law.conversion.size &t.
-      apply \delta-reduction (\cardinality _), List.List_sized to &len.
-      apply \beta-reduction to &len.
-      apply \iota-reduction to &len.
-      apply \delta-reduction (\cardinality _), List.List_sized, Tree.Binary.Tree_Binary_sized to &count.
-      apply \beta-reduction to &count.
-      apply \iota-reduction to &count.
       leibniz
         -> &tl,
-        -> &count,
+        -> (Tree.Binary.Law.conversion.size &t),
         -> &tk
         in &len.
       let proof r := remainder_bound &k &j &n _ _ &e &hl &len.
       match &rest with | | a rest' end.
       * ex (increment_bottom &j &r) quodlibet.
-      * leibniz (&cons &a &rest') in &r.
+      * leibniz (List.Law.length.case.recurrence &a &rest') in &r.
         let proof jr := increment_cancellation &j _ &r.
         let proof second := &IH &j &rest' &jf &jr.
         match (fill &fuel' &j &rest') with | u rest'' end.

@@ -5692,7 +5692,7 @@ Proof.
           in |- *.
         ipso
           (trans (List.Law.concatenation.associativity _ _ _),
-            (congru (List.concat (((generator.utf8.string &a) \into \List[Utf8]))),
+            (congru ((++) ((generator.utf8.string &a) \into \List[Utf8])),
               (List.Law.concatenation.associativity _ _ _))).
       }
       leibniz &eXa in |- *.
@@ -5921,7 +5921,7 @@ Proof.
       ipso
         (trans (List.Law.concatenation.associativity _ _ _),
           (trans (List.Law.concatenation.associativity _ _ _),
-            (congru (List.concat (((quote &n) \into \List[Utf8]))),
+            (congru ((++) ((quote &n) \into \List[Utf8])),
               (List.Law.concatenation.associativity _ _ _)))).
     }
     leibniz &eX' in |- *.
@@ -5985,11 +5985,11 @@ Proof.
         ipso
           (trans (List.Law.concatenation.associativity _ _ _),
             (trans (List.Law.concatenation.associativity _ _ _),
-              (congru (List.concat (((quote &n) \into \List[Utf8]))),
+              (congru ((++) ((quote &n) \into \List[Utf8])),
                 (trans (List.Law.concatenation.associativity _ _ _),
                   (congru
-                    (\fun (z : \List[Utf8]) .
-                      (":"%utf8c :: []) ++ (((generator.utf8.string &w) \into \List[Utf8]) ++ z)),
+                    (((++) (":"%utf8c :: []))
+                      \compose ((++) ((generator.utf8.string &w) \into \List[Utf8]))),
                     (List.Law.concatenation.associativity _ _ _)))))).
       }
       leibniz &eXa in |- *.

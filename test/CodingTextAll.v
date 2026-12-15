@@ -360,6 +360,10 @@ Example coding_text_all_delivers_ascii_string_concatenation_identity
   : forall (s : Ascii.String), ((Ascii.String.empty ++ s = s) /\ (s ++ Ascii.String.empty = s))%a
   := Ascii.String.Law.concatenation.identity.
 
+Example coding_text_all_delivers_ascii_string_length_specification
+  : forall (s : Ascii.String), \cardinality s = Ascii.String.length s
+  := Ascii.String.Law.length.specification.
+
 Example coding_text_all_delivers_ascii_string_length_additivity
   : forall (s : Ascii.String) (t : Ascii.String),
       Ascii.String.length (s ++ t)%a = (Ascii.String.length s + Ascii.String.length t)%nat0_fast
@@ -798,6 +802,10 @@ Example coding_text_all_delivers_utf8_string_concatenation_associativity
 Example coding_text_all_delivers_utf8_string_concatenation_identity
   : forall (s : Utf8.String), ((Utf8.String.empty ++ s = s) /\ (s ++ Utf8.String.empty = s))%utf8
   := Utf8.String.Law.concatenation.identity.
+
+Example coding_text_all_delivers_utf8_string_length_specification
+  : forall (s : Utf8.String), \cardinality s = Utf8.String.length s
+  := Utf8.String.Law.length.specification.
 
 Example coding_text_all_delivers_utf8_string_length_additivity
   : forall (s : Utf8.String) (t : Utf8.String),

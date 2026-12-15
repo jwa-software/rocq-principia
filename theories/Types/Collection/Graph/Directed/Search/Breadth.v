@@ -1719,8 +1719,7 @@ Proof.
   match (layering.result &u &g) with | sound _ end.
   match (Map.Avl.find &v (reached &u &g)) with | | p end |- f.
   - ex &e quodlibet.
-  - unfold (_ \map _), Option.Option_functor, Option.map in &e.
-    let proof dp := Option.Law.some.injectivity &e.
+  - let proof dp := Option.Law.some.injectivity &e.
     match (&sound &v &p &f) with | hp rest end.
     match &rest with | bp botp end.
     match (Graph.Directed.Law.walking.forward &g &p &u &v &bp &hp &botp) with | w rest' end.
@@ -1759,8 +1758,7 @@ Proof.
   match &rest with | least _ end.
   match (Map.Avl.find &v (reached &u &g)) with | | p end |- f.
   - ex &e quodlibet.
-  - unfold (_ \map _), Option.Option_functor, Option.map in &e.
-    let proof dp := Option.Law.some.injectivity &e.
+  - let proof dp := Option.Law.some.injectivity &e.
     match (Graph.Directed.Law.walking.backward &g &l &u &v &w &hl &ll) with | br rest' end.
     match &rest' with | hr botr end.
     let proof bound
@@ -1857,8 +1855,7 @@ Proof.
   match (layering.result &u &g) with | sound _ end.
   match (Map.Avl.find &v (reached &u &g)) with | | p end |- f.
   - ex &e quodlibet.
-  - unfold (_ \map _), Option.Option_functor, Option.map in &e.
-    leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+  - leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
     match (&sound &v &p &f) with | hp rest end.
     match &rest with | bp botp end.
     ipso (Graph.Directed.Law.walking.forward &g &p &u &v &bp &hp &botp).
@@ -1879,8 +1876,7 @@ Proof.
   match &rest with | least _ end.
   match (Map.Avl.find &v (reached &u &g)) with | | p end |- f.
   - ex &e quodlibet.
-  - unfold (_ \map _), Option.Option_functor, Option.map in &e.
-    leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+  - leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
     match (Graph.Directed.Law.walking.backward &g &l' &u &v &w &hl &ll) with | br rest' end.
     match &rest' with | hr botr end.
     let proof bound
@@ -1914,8 +1910,7 @@ Proof.
     unfold path.shortest, distances in |- *.
     leibniz (Map.Avl.Law.mapping.search stretch &v (reached &u &g)) in |- *.
     match (Map.Avl.find &v (reached &u &g)) with | | p end.
-    - unfold (_ \map _), Option.Option_functor, Option.map in |- *.
-      divide et impera; intro h; quod idem est.
+    - divide et impera; intro h; quod idem est.
     - divide et impera.
       + quod est absurdum.
       + intro h.

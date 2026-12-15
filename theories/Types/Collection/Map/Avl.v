@@ -1998,6 +1998,20 @@ Qed.
 
 End membership. (* Map.Avl.Law.membership *)
 
+Module size. (* Map.Avl.Law.size *)
+
+(* Map.Avl.Law.size.specification *)
+Theorem specification
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+      (m : Avl K V),
+      \cardinality m = size m.
+Proof.
+  intros K E R O V m.
+  quod idem est.
+Qed.
+
+End size. (* Map.Avl.Law.size *)
+
 Module insertion. (* Map.Avl.Law.insertion *)
 
 (* Map.Avl.Law.insertion.retrieval *)
@@ -2179,9 +2193,12 @@ Theorem growth
 Proof.
   intros K E V R O k v m e.
   leibniz (membership.projection &k &m) in &e.
+  leibniz
+    -> (size.specification (insert (&k \product &v) &m)),
+    -> (size.specification &m)
+    in |- *.
   match &m with | introduction t p end.
   leibniz (conversion1.into.avl.computation &t &p) in &e.
-  unfold (\cardinality _), Map_Avl_sized in |- *.
   unfold size, insert, \pi_1, \pi_2 in |- *.
   leibniz
     -> (conversion1.into.avl.computation &t &p),
@@ -2206,9 +2223,12 @@ Theorem invariance
 Proof.
   intros K E V R O k v m e.
   leibniz (membership.projection &k &m) in &e.
+  leibniz
+    -> (size.specification (insert (&k \product &v) &m)),
+    -> (size.specification &m)
+    in |- *.
   match &m with | introduction t p end.
   leibniz (conversion1.into.avl.computation &t &p) in &e.
-  unfold (\cardinality _), Map_Avl_sized in |- *.
   unfold size, insert, \pi_1, \pi_2 in |- *.
   leibniz
     -> (conversion1.into.avl.computation &t &p),
@@ -2542,9 +2562,12 @@ Theorem shrinkage
 Proof.
   intros K E V R O k m e.
   leibniz (membership.projection &k &m) in &e.
+  leibniz
+    -> (size.specification (remove &k &m)),
+    -> (size.specification &m)
+    in |- *.
   match &m with | introduction t p end.
   leibniz (conversion1.into.avl.computation &t &p) in &e.
-  unfold (\cardinality _), Map_Avl_sized in |- *.
   unfold size, remove in |- *.
   leibniz
     -> (conversion1.into.avl.computation &t &p),
@@ -2568,9 +2591,12 @@ Theorem invariance
 Proof.
   intros K E V R O k m e.
   leibniz (membership.projection &k &m) in &e.
+  leibniz
+    -> (size.specification (remove &k &m)),
+    -> (size.specification &m)
+    in |- *.
   match &m with | introduction t p end.
   leibniz (conversion1.into.avl.computation &t &p) in &e.
-  unfold (\cardinality _), Map_Avl_sized in |- *.
   unfold size, remove in |- *.
   leibniz
     -> (conversion1.into.avl.computation &t &p),
@@ -3027,8 +3053,11 @@ Theorem size
       \cardinality (map f m) = \cardinality m.
 Proof.
   intros K E R O V W f m.
+  leibniz
+    -> (Law2.size.specification (map &f &m)),
+    -> (Law2.size.specification &m)
+    in |- *.
   match &m with | introduction t p end.
-  unfold (\cardinality _), Map_Avl_sized in |- *.
   unfold size, map in |- *.
   leibniz
     -> (Law2.conversion.into.avl.computation &t &p),
@@ -4086,10 +4115,7 @@ Proof.
   match (find &k &m1) with | | a end; try? [quod idem est].
   match (find &k &m2) with | | b end; try? [quod idem est].
   match (find &k &m3) with | | c end; try? [quod idem est].
-  unfold (_ \bind _), Option_monad, (_ \map _), Option.Option_functor in |- *.
-  simpl.
-  leibniz (Associative.associativity &a &b &c) in |- *.
-  quod idem est.
+  ipso (congru Some, (Associative.associativity &a &b &c)).
 Qed.
 
 (* Map.Avl.Law.intersection.commutativity *)
@@ -4104,10 +4130,7 @@ Proof.
   leibniz (retrieval &f &k &m1 &m2) in |- *.
   leibniz (retrieval &f &k &m2 &m1) in |- *.
   match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; try? [quod idem est].
-  unfold (_ \bind _), Option_monad, (_ \map _), Option.Option_functor in |- *.
-  simpl.
-  leibniz (Commutative.commutativity &a &b) in |- *.
-  quod idem est.
+  ipso (congru Some, (Commutative.commutativity &a &b)).
 Qed.
 
 (* Map.Avl.Law.intersection.idempotence *)
@@ -4121,10 +4144,7 @@ Proof.
   intro k.
   leibniz (retrieval &f &k &m &m) in |- *.
   match (find &k &m) with | | a end; try? [quod idem est].
-  unfold (_ \bind _), Option_monad, (_ \map _), Option.Option_functor in |- *.
-  simpl.
-  leibniz (Idempotent.idempotence &a) in |- *.
-  quod idem est.
+  ipso (congru Some, (Idempotent.idempotence &a)).
 Qed.
 
 (* The empty map annihilates on either side. *)

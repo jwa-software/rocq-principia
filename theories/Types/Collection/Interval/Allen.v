@@ -1623,7 +1623,6 @@ Proof.
   let proof h3
     : Menge.Ordered.test.member (relate &i' &k') (compose (relate &i' &j') (relate &j' &k')) = true
     := every_specification _ _ _ &h2 (ranking_membership &ps &k &pk &sk &fk).
-  unfold (_ \in _), Menge_Ordered_container, Menge.Ordered.Contains in |- *.
   euclid Menge.Ordered.test.member (relate &i &k) (compose (relate &i &j) (relate &j &k))
     = Menge.Ordered.test.member (relate &i' &k') (compose (relate &i' &j') (relate &j' &k'))
         per &rij, &rjk, &rik
@@ -1759,7 +1758,6 @@ Lemma realization
                 \Conjunction relate i k = t.
 Proof.
   intros A E R O f P e p r s t h.
-  unfold (_ \in _), Menge_Ordered_container, Menge.Ordered.Contains in &h.
   let proof l := modus aequans (Menge.Ordered.Law.conversion.membership &t (compose &r &s)), &h.
   let proof w := every_specification _ _ _ (completing &r &s) &l.
   match (any_specification _ _ &w) with | i' wi end.

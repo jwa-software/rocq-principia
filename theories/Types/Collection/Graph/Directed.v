@@ -436,8 +436,6 @@ Theorem membership
       test.member v \empty = false.
 Proof.
   intros K E R O v.
-  unfold test.member, Map.Ordered.test.member, (\empty), Graph_Directed_emptiable, empty in |- *.
-  leibniz (Map.Ordered.Law.empty.search (V := Menge.Ordered &K) &v) in |- *.
   quod idem est.
 Qed.
 
@@ -448,10 +446,7 @@ Theorem adjacency
       test.edge u v \empty = false.
 Proof.
   intros K E R O u v.
-  unfold test.edge, successors, (\empty), Graph_Directed_emptiable, empty in |- *.
-  leibniz (Map.Ordered.Law.empty.search (V := Menge.Ordered &K) &u) in |- *.
-  unfold Option.unwrap.or in |- *.
-  ipso (Menge.Ordered.Law.empty.membership &v).
+  quod idem est.
 Qed.
 
 (* Graph.Directed.Law.empty.validity *)
@@ -703,8 +698,11 @@ Proof.
   - let proof same := modus aequans (Setoid.Decidable.reflection &x &v), &e.
     leibniz &same in |- *.
     leibniz (Map.Ordered.Law.removal.absence &v &m) in |- *.
-    unfold (_ \map _), Option.Option_functor, Option.map, Option.unwrap.or in |- *.
-    leibniz (Menge.Ordered.Law.empty.membership &y) in |- *.
+    leibniz
+      -> (Option.Law.mapping.none (Menge.Ordered.remove &v)),
+      -> (Option.Law.unwrapping.or.fallback (\empty : Menge.Ordered &K)),
+      -> (Menge.Ordered.Law.empty.membership &y)
+      in |- *.
     divide et impera.
     + quod est absurdum.
     + intro h.
@@ -714,15 +712,17 @@ Proof.
   - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &v), &n.
     leibniz (Map.Ordered.Law.removal.independence &x &v &m &different) in |- *.
     match (Map.Ordered.find &x &m) with | | s end.
-    + unfold (_ \map _), Option.Option_functor, Option.map, Option.unwrap.or in |- *.
-      leibniz (Menge.Ordered.Law.empty.membership &y) in |- *.
+    + leibniz
+        -> (Option.Law.mapping.none (Menge.Ordered.remove &v)),
+        -> (Option.Law.unwrapping.or.fallback (\empty : Menge.Ordered &K)),
+        -> (Menge.Ordered.Law.empty.membership &y)
+        in |- *.
       divide et impera.
       * quod est absurdum.
       * intro h.
         match &h with | f _ end.
         ex &f quodlibet.
-    + unfold (_ \map _), Option.Option_functor, Option.map, Option.unwrap.or in |- *.
-      let proof r := Menge.Ordered.Law.removal.membership &v &y &s.
+    + let proof r := Menge.Ordered.Law.removal.membership &v &y &s.
       divide et impera.
       * intro h.
         modus aequans &r, &h |- p.
@@ -1015,8 +1015,6 @@ Theorem specification
 Proof.
   intros K E R O g.
   match &g : Directed with | introduction m end.
-  unfold (\cardinality _), Graph_Directed_sized in |- *.
-  unfold count.vertices, vertices in |- *.
   ipso (symm (Map.Ordered.Law.keys.list.length &m)).
 Qed.
 
@@ -1055,7 +1053,6 @@ Proof.
     + intro h.
       lemma first : &b \in (&b :: &l).
       {
-        unfold (_ \in _), List.List_container, List.Contains in |- *.
         ipso ((refl &b) \disj _).
       }
       modus aequans (&listed &b), &first |- m.
@@ -1090,7 +1087,6 @@ Proof.
         \Biconditional (&x \product &y) \in l' \Disjunction test.edge &x &y g0 = true.
   {
     intro l'.
-    unfold (_ \in _), List.List_container in |- *.
     match &l' with | | p l'' by IH end by List.induction.
     - intro g0.
       simpl.
@@ -1102,7 +1098,7 @@ Proof.
         * ex &z quodlibet.
         * ipso &h'.
     - intro g0.
-      unfold List.fold.left, List.Contains in |- *.
+      unfold List.fold.left in |- *.
       match &p with | a c end.
       let proof step := &IH (insert.edge &a &c &g0).
       let proof added := insertion.edge.adjacency &a &c &x &y &g0.
