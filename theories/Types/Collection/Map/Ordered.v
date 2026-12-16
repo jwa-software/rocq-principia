@@ -2385,12 +2385,12 @@ Definition Contains
   test.member k m = true.
 
 (* Every pair of [m1] is a pair of [m2]: [m1] is a submap of [m2]. *)
-(* Map.Ordered.Included *)
+(* Map.Ordered.IncludedIn *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *    Ordered R -> \forall {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop},
  *    Ordered RV -> Map.Ordered K V -> Map.Ordered K V -> \Prop]
  *)
-Definition Included
+Definition IncludedIn
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m1 : T K V) (m2 : T K V) .
@@ -4421,10 +4421,10 @@ Theorem reflexivity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V),
-      Included m m.
+      IncludedIn m m.
 Proof.
   intros K E R O V EV RV OV m.
-  unfold Included in |- *.
+  unfold IncludedIn in |- *.
   intros k v h.
   ipso &h.
 Qed.
@@ -4434,10 +4434,10 @@ Theorem transitivity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m1 : T K V) (m2 : T K V) (m3 : T K V),
-      Included m1 m2 -> Included m2 m3 -> Included m1 m3.
+      IncludedIn m1 m2 -> IncludedIn m2 m3 -> IncludedIn m1 m3.
 Proof.
   intros K E R O V EV RV OV m1 m2 m3 h12 h23.
-  unfold Included in &h12, &h23 |- *.
+  unfold IncludedIn in &h12, &h23 |- *.
   intros k v h.
   ipso (&h23 &k &v (&h12 &k &v &h)).
 Qed.
@@ -4447,10 +4447,10 @@ Theorem antisymmetry
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m1 : T K V) (m2 : T K V),
-      Included m1 m2 -> Included m2 m1 -> m1 = m2.
+      IncludedIn m1 m2 -> IncludedIn m2 m1 -> m1 = m2.
 Proof.
   intros K E R O V EV RV OV m1 m2 h12 h21.
-  unfold Included in &h12, &h21.
+  unfold IncludedIn in &h12, &h21.
   lemma same : \forall (k : &K), find k &m1 = find k &m2.
   {
     intro k.
@@ -4470,10 +4470,10 @@ Theorem reflection
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m1 : T K V) (m2 : T K V),
-      test.included m1 m2 = true \Biconditional Included m1 m2.
+      test.included m1 m2 = true \Biconditional IncludedIn m1 m2.
 Proof.
   intros K E R O V EV RV OV m1 m2.
-  unfold test.included, Included in |- *.
+  unfold test.included, IncludedIn in |- *.
   (* A pair passes the test when [m2] finds its value at its key. *)
   lemma passes
     : \forall (p : &K \Product &V),
@@ -5764,7 +5764,7 @@ Instance Map_Ordered_container
 Instance Map_Ordered_included_partial_order
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV},
-      Order.Partial (@Map.Ordered.Included K E R O V EV RV OV) :=
+      Order.Partial (@Map.Ordered.IncludedIn K E R O V EV RV OV) :=
   \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
     (V : \Universe) (EV : Comparable V) (RV : V -> V -> \Prop) (OV : Ordered RV) .
     ({| Order.Partial.pre_order :=

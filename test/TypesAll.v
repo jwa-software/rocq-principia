@@ -829,9 +829,9 @@ Example types_all_delivers_ordered_lattice
 
 Example types_all_delivers_menge_ordered_lattice_of_inclusion
   : forall (s : Menge.Ordered Nat) (t : Menge.Ordered Nat),
-      (s [= t)%lattice = Menge.Ordered.Included s t
+      (s [= t)%lattice = Menge.Ordered.IncludedIn s t
   := fun (s : Menge.Ordered Nat) (t : Menge.Ordered Nat) .
-      Identity.reflexivity (Menge.Ordered.Included s t).
+      Identity.reflexivity (Menge.Ordered.IncludedIn s t).
 
 Example types_all_delivers_nat0_fast_lattice
   : forall (m : Nat0.Fast) (n : Nat0.Fast), (m [= n)%lattice = (m <= n)%nat0_fast
@@ -1842,15 +1842,15 @@ Example types_all_delivers_menge_ordered_comparable
       (a : Menge.Ordered A) (b : Menge.Ordered A) .
       (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
-(* A map's [==] decides [Map.Avl.Equivalent], not [=]: two trees of one
+(* A map's [==] decides [Map.Avl.EquivalentTo], not [=]: two trees of one
  * mapping are two values.
  *)
 Example types_all_delivers_map_avl_setoid_decidable
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type)
       (CV : Comparable V)
       (a : Map.Avl K V) (b : Map.Avl K V),
-      ((a == b) = true <-> Map.Avl.Equivalent a b)
-      /\ ((a == b) = false <-> ~ (Map.Avl.Equivalent a b))
+      ((a == b) = true <-> Map.Avl.EquivalentTo a b)
+      /\ ((a == b) = false <-> ~ (Map.Avl.EquivalentTo a b))
   := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type)
       (CV : Comparable V)
       (a : Map.Avl K V) (b : Map.Avl K V) .

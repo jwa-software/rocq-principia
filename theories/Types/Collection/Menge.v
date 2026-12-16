@@ -265,20 +265,20 @@ Notation "s \difference t" := (Menge.difference s t)
   : principia_menge_scope.
 
 (* Every element of [s] is in [t]. *)
-(* Menge.Included *)
+(* Menge.IncludedIn *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
  *    \Setoid.Decidable R -> Menge A -> Menge A -> \Prop]
  *)
-Definition Included
+Definition IncludedIn
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A) .
   \forall (a : A), test.member a s = true -> test.member a t = true.
 
 (* [s] and [t] hold the same elements. *)
-(* Menge.Equivalent *)
+(* Menge.EquivalentTo *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
  *    \Setoid.Decidable R -> Menge A -> Menge A -> \Prop]
  *)
-Definition Equivalent :=
+Definition EquivalentTo :=
   \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A) .
   \forall (a : A), test.member a s = test.member a t.
 
@@ -516,10 +516,10 @@ Qed.
 Theorem supremum
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A)
       (u : T A),
-      Included (union s t) u \Biconditional (Included s u \Conjunction Included t u).
+      IncludedIn (union s t) u \Biconditional (IncludedIn s u \Conjunction IncludedIn t u).
 Proof.
   intros A R D s t u.
-  unfold Included in |- *.
+  unfold IncludedIn in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -557,10 +557,10 @@ Qed.
 Theorem infimum
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A)
       (u : T A),
-      Included u (intersection s t) \Biconditional (Included u s \Conjunction Included u t).
+      IncludedIn u (intersection s t) \Biconditional (IncludedIn u s \Conjunction IncludedIn u t).
 Proof.
   intros A R D s t u.
-  unfold Included in |- *.
+  unfold IncludedIn in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -590,12 +590,12 @@ Module over. (* Menge.Law.intersection.left.distributivity.over *)
 Lemma union
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A)
       (u : T A),
-      Included (intersection s (union t u)) (union (intersection s t) (intersection s u))
-      \Conjunction Included (union (intersection s t) (intersection s u))
+      IncludedIn (intersection s (union t u)) (union (intersection s t) (intersection s u))
+      \Conjunction IncludedIn (union (intersection s t) (intersection s u))
         (intersection s (union t u)).
 Proof.
   intros A R D s t u.
-  unfold Included in |- *.
+  unfold IncludedIn in |- *.
   divide et impera.
   - intros a h.
     modus aequans (intersection.membership &a &s (union &t &u)), &h |- both.
@@ -723,7 +723,7 @@ Qed.
 (* Menge.Law.inclusion.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A),
-      test.included s t = true \Biconditional Included s t.
+      test.included s t = true \Biconditional IncludedIn s t.
 Proof.
   intros A R D s t.
   ipso (inclusion.listing (&s \into \List[A]) &t).
@@ -732,10 +732,10 @@ Qed.
 (* Menge.Law.inclusion.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A),
-      Included s s.
+      IncludedIn s s.
 Proof.
   intros A R D s.
-  unfold Included in |- *.
+  unfold IncludedIn in |- *.
   ut supra.
 Qed.
 
@@ -743,10 +743,10 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A)
       (u : T A),
-      Included s t -> Included t u -> Included s u.
+      IncludedIn s t -> IncludedIn t u -> IncludedIn s u.
 Proof.
   intros A R D s t u st tu.
-  unfold Included in &st, &tu |- *.
+  unfold IncludedIn in &st, &tu |- *.
   intros a c.
   ipso (&tu &a (&st &a &c)).
 Qed.
@@ -754,10 +754,10 @@ Qed.
 (* Menge.Law.inclusion.bottom *)
 Theorem bottom
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A),
-      Included \empty s.
+      IncludedIn \empty s.
 Proof.
   intros A R D s.
-  unfold Included in |- *.
+  unfold IncludedIn in |- *.
   intros a c.
   leibniz (empty.membership &a) in &c.
   ex &c quodlibet.
@@ -770,10 +770,10 @@ Module equivalence. (* Menge.Law.equivalence *)
 (* Menge.Law.equivalence.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A),
-      Equivalent s s.
+      EquivalentTo s s.
 Proof.
   intros A R D s.
-  unfold Equivalent in |- *.
+  unfold EquivalentTo in |- *.
   intro a.
   quod idem est.
 Qed.
@@ -781,10 +781,10 @@ Qed.
 (* Menge.Law.equivalence.symmetry *)
 Theorem symmetry
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A),
-      Equivalent s t -> Equivalent t s.
+      EquivalentTo s t -> EquivalentTo t s.
 Proof.
   intros A R D s t e.
-  unfold Equivalent in &e |- *.
+  unfold EquivalentTo in &e |- *.
   intro a.
   ipso (symm (&e &a)).
 Qed.
@@ -793,10 +793,10 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A)
       (u : T A),
-      Equivalent s t -> Equivalent t u -> Equivalent s u.
+      EquivalentTo s t -> EquivalentTo t u -> EquivalentTo s u.
 Proof.
   intros A R D s t u st tu.
-  unfold Equivalent in &st, &tu |- *.
+  unfold EquivalentTo in &st, &tu |- *.
   intro a.
   ipso (trans (&st &a), (&tu &a)).
 Qed.
@@ -808,7 +808,7 @@ Module equality. (* Menge.Law.equality *)
 (* Menge.Law.equality.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A),
-      equal_to s t = true \Biconditional Equivalent s t.
+      equal_to s t = true \Biconditional EquivalentTo s t.
 Proof.
   intros A R D s t.
   let proof both := Bool.Law.and.truth.specification (test.included &s &t) (test.included &t &s).
@@ -820,21 +820,21 @@ Proof.
     match &parts with | i j end.
     let proof sti := modus aequans &st, &i.
     let proof tsi := modus aequans &ts, &j.
-    unfold Equivalent in |- *.
+    unfold EquivalentTo in |- *.
     intro a.
     ipso (Bool.Law.truth.extensionality _ _ ((&sti &a) \iff (&tsi &a))).
   - intro e.
-    unfold Equivalent in &e.
-    lemma sti : Included &s &t.
+    unfold EquivalentTo in &e.
+    lemma sti : IncludedIn &s &t.
     {
-      unfold Included in |- *.
+      unfold IncludedIn in |- *.
       intros a c.
       leibniz (&e &a) in &c.
       ipso &c.
     }
-    lemma tsi : Included &t &s.
+    lemma tsi : IncludedIn &t &s.
     {
-      unfold Included in |- *.
+      unfold IncludedIn in |- *.
       intros a c.
       leibniz (symm (&e &a)) in &c.
       ipso &c.
@@ -934,7 +934,7 @@ Qed.
 (* Menge.Law.conversion.bool.inclusion *)
 Theorem inclusion
   : \forall (s : T \Unit) (t : T \Unit),
-      Included s t \Biconditional ((s \into \Bool) \implies (t \into \Bool)) = true.
+      IncludedIn s t \Biconditional ((s \into \Bool) \implies (t \into \Bool)) = true.
 Proof.
   intros s t.
   lemma computation
@@ -982,9 +982,9 @@ Existing Instance Menge.Menge_sized.
 Existing Instance Menge.Menge_emptiable.
 
 #[export]
-Instance Menge_Equivalent_setoid
+Instance Menge_EquivalentTo_setoid
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Setoid (@Menge.Equivalent A R D) :=
+      Setoid (@Menge.EquivalentTo A R D) :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Setoid.reflexivity :=
           {| Reflexive.reflexivity := Menge.Law.equivalence.reflexivity |}
@@ -995,9 +995,9 @@ Instance Menge_Equivalent_setoid
 
 (* Two sets are equivalent when they hold the same elements, which [==] decides. *)
 #[export]
-Instance Menge_Equivalent_setoid_decidable
+Instance Menge_EquivalentTo_setoid_decidable
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      \Setoid.Decidable (@Menge.Equivalent A R D) :=
+      \Setoid.Decidable (@Menge.EquivalentTo A R D) :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Setoid.Decidable.equal_to := @Menge.equal_to A R D
       ; Setoid.Decidable.reflection := @Menge.Law.equality.reflection A R D |}).
@@ -1010,13 +1010,13 @@ Instance Menge_container
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Container.Contains := @Menge.Contains A R D |}).
 
-(* Under [Included], [intersection] is the greatest lower bound and [union] the least upper
+(* Under [IncludedIn], [intersection] is the greatest lower bound and [union] the least upper
  * bound.
  *)
 #[export]
 Instance Menge_intersection_union_lattice
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Lattice (@Menge.Included A R D) (@Menge.intersection A R D) (@Menge.union A R D) :=
+      Lattice (@Menge.IncludedIn A R D) (@Menge.intersection A R D) (@Menge.union A R D) :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Lattice.pre_order :=
           {| Order.Pre.reflexivity :=
@@ -1030,7 +1030,7 @@ Instance Menge_intersection_union_lattice
 #[export]
 Instance Menge_intersection_union_bounded_below_lattice
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Lattice.Bounded.Below (@Menge.Included A R D) (@Menge.intersection A R D)
+      Lattice.Bounded.Below (@Menge.IncludedIn A R D) (@Menge.intersection A R D)
         (@Menge.union A R D) \empty :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Lattice.Bounded.Below.lattice := Menge_intersection_union_lattice
@@ -1039,7 +1039,7 @@ Instance Menge_intersection_union_bounded_below_lattice
 #[export]
 Instance Menge_intersection_union_distributive_lattice
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Lattice.Distributive (@Menge.Included A R D) (@Menge.intersection A R D)
+      Lattice.Distributive (@Menge.IncludedIn A R D) (@Menge.intersection A R D)
         (@Menge.union A R D) :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Lattice.Distributive.lattice := Menge_intersection_union_lattice

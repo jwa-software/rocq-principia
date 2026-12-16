@@ -224,11 +224,11 @@ Definition difference
   tabulate (\fun (k : A) . Nat0.Fast.sub.saturating (count k x) (count k y)) \empty x.
 
 (* Every element occurs in [x] at most as often as in [y]. *)
-(* Multiset.Included *)
+(* Multiset.IncludedIn *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
  *    \Setoid.Decidable R -> Multiset A -> Multiset A -> \Prop]
  *)
-Definition Included
+Definition IncludedIn
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A) .
   \forall (a : A), count a x <= count a y.
 
@@ -242,11 +242,11 @@ Definition Contains
   \neg (count a x = Nat0.Fast.Zero).
 
 (* Every element occurs in [x] as often as in [y]. *)
-(* Multiset.Equivalent *)
+(* Multiset.EquivalentTo *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
  *    \Setoid.Decidable R -> Multiset A -> Multiset A -> \Prop]
  *)
-Definition Equivalent
+Definition EquivalentTo
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A) .
   \forall (a : A), count a x = count a y.
 
@@ -673,10 +673,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A)
       (x' : T A),
-      Equivalent x x' -> Equivalent (insert a x) (insert a x').
+      EquivalentTo x x' -> EquivalentTo (insert a x) (insert a x').
 Proof.
   intros A R D a x x' h.
-  unfold Equivalent in &h |- *.
+  unfold EquivalentTo in &h |- *.
   intro u.
   leibniz
     -> (insertion.specification &a &x &u),
@@ -722,10 +722,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A)
       (x' : T A),
-      Equivalent x x' -> Equivalent (remove a x) (remove a x').
+      EquivalentTo x x' -> EquivalentTo (remove a x) (remove a x').
 Proof.
   intros A R D a x x' h.
-  unfold Equivalent in &h |- *.
+  unfold EquivalentTo in &h |- *.
   intro u.
   leibniz
     -> (removal.specification &a &x &u),
@@ -798,10 +798,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (x' : T A)
       (y : T A) (y' : T A),
-      Equivalent x x' -> Equivalent y y' -> Equivalent (union x y) (union x' y').
+      EquivalentTo x x' -> EquivalentTo y y' -> EquivalentTo (union x y) (union x' y').
 Proof.
   intros A R D x x' y y' hx hy.
-  unfold Equivalent in &hx, &hy |- *.
+  unfold EquivalentTo in &hx, &hy |- *.
   intro u.
   leibniz
     -> (union.specification &x &y &u),
@@ -855,10 +855,11 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (x' : T A)
       (y : T A) (y' : T A),
-      Equivalent x x' -> Equivalent y y' -> Equivalent (intersection x y) (intersection x' y').
+      EquivalentTo x x' -> EquivalentTo y y'
+      -> EquivalentTo (intersection x y) (intersection x' y').
 Proof.
   intros A R D x x' y y' hx hy.
-  unfold Equivalent in &hx, &hy |- *.
+  unfold EquivalentTo in &hx, &hy |- *.
   intro u.
   leibniz
     -> (intersection.specification &x &y &u),
@@ -873,10 +874,10 @@ Qed.
 Theorem infimum
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A)
       (z : T A),
-      Included z (intersection x y) \Biconditional (Included z x \Conjunction Included z y).
+      IncludedIn z (intersection x y) \Biconditional (IncludedIn z x \Conjunction IncludedIn z y).
 Proof.
   intros A R D x y z.
-  unfold Included in |- *.
+  unfold IncludedIn in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -944,10 +945,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (x' : T A)
       (y : T A) (y' : T A),
-      Equivalent x x' -> Equivalent y y' -> Equivalent (supremum x y) (supremum x' y').
+      EquivalentTo x x' -> EquivalentTo y y' -> EquivalentTo (supremum x y) (supremum x' y').
 Proof.
   intros A R D x x' y y' hx hy.
-  unfold Equivalent in &hx, &hy |- *.
+  unfold EquivalentTo in &hx, &hy |- *.
   intro u.
   leibniz
     -> (supremum.specification &x &y &u),
@@ -962,10 +963,10 @@ Qed.
 Theorem characterization
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A)
       (z : T A),
-      Included (supremum x y) z \Biconditional (Included x z \Conjunction Included y z).
+      IncludedIn (supremum x y) z \Biconditional (IncludedIn x z \Conjunction IncludedIn y z).
 Proof.
   intros A R D x y z.
-  unfold Included in |- *.
+  unfold IncludedIn in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -999,12 +1000,12 @@ Module distributivity. (* Multiset.Law.supremum.left.distributivity *)
 Theorem intersection
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A)
       (z : T A),
-      Included (intersection x (supremum y z)) (supremum (intersection x y) (intersection x z))
-      \Conjunction Included (supremum (intersection x y) (intersection x z))
+      IncludedIn (intersection x (supremum y z)) (supremum (intersection x y) (intersection x z))
+      \Conjunction IncludedIn (supremum (intersection x y) (intersection x z))
                     (intersection x (supremum y z)).
 Proof.
   intros A R D x y z.
-  unfold Included in |- *.
+  unfold IncludedIn in |- *.
   divide et impera.
   - intro u.
     leibniz
@@ -1017,7 +1018,7 @@ Proof.
     let proof d
       := Lattice.Distributive.Law.meeting.left.distributivity.over.joining
         (count &u &x) (count &u &y) (count &u &z).
-    unfold Lattice.Equivalent in &d.
+    unfold Lattice.EquivalentTo in &d.
     match &d with | forth _ end.
     ipso &forth.
   - intro u.
@@ -1031,7 +1032,7 @@ Proof.
     let proof d
       := Lattice.Distributive.Law.meeting.left.distributivity.over.joining
         (count &u &x) (count &u &y) (count &u &z).
-    unfold Lattice.Equivalent in &d.
+    unfold Lattice.EquivalentTo in &d.
     match &d with | _ back end.
     ipso &back.
 Qed.
@@ -1085,10 +1086,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (x' : T A)
       (y : T A) (y' : T A),
-      Equivalent x x' -> Equivalent y y' -> Equivalent (difference x y) (difference x' y').
+      EquivalentTo x x' -> EquivalentTo y y' -> EquivalentTo (difference x y) (difference x' y').
 Proof.
   intros A R D x x' y y' hx hy.
-  unfold Equivalent in &hx, &hy |- *.
+  unfold EquivalentTo in &hx, &hy |- *.
   intro u.
   leibniz
     -> (difference.specification &x &y &u),
@@ -1135,10 +1136,10 @@ Qed.
 (* Multiset.Law.inclusion.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A),
-      Included x x.
+      IncludedIn x x.
 Proof.
   intros A R D x.
-  unfold Included in |- *.
+  unfold IncludedIn in |- *.
   intro a.
   ipso (Closure.Reflexive.Law.reflexivity (count &a &x)).
 Qed.
@@ -1147,10 +1148,10 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A)
       (z : T A),
-      Included x y -> Included y z -> Included x z.
+      IncludedIn x y -> IncludedIn y z -> IncludedIn x z.
 Proof.
   intros A R D x y z xy yz.
-  unfold Included in &xy, &yz |- *.
+  unfold IncludedIn in &xy, &yz |- *.
   intro a.
   ipso (Closure.Reflexive.Law.transitivity _ _ _ (&xy &a) (&yz &a)).
 Qed.
@@ -1158,10 +1159,10 @@ Qed.
 (* Multiset.Law.inclusion.bottom *)
 Theorem bottom
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A),
-      Included \empty x.
+      IncludedIn \empty x.
 Proof.
   intros A R D x.
-  unfold Included in |- *.
+  unfold IncludedIn in |- *.
   intro a.
   leibniz (empty.counting &a) in |- *.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
@@ -1175,10 +1176,10 @@ Module equivalence. (* Multiset.Law.equivalence *)
 (* Multiset.Law.equivalence.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A),
-      Equivalent x x.
+      EquivalentTo x x.
 Proof.
   intros A R D x.
-  unfold Equivalent in |- *.
+  unfold EquivalentTo in |- *.
   intro a.
   quod idem est.
 Qed.
@@ -1186,10 +1187,10 @@ Qed.
 (* Multiset.Law.equivalence.symmetry *)
 Theorem symmetry
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A),
-      Equivalent x y -> Equivalent y x.
+      EquivalentTo x y -> EquivalentTo y x.
 Proof.
   intros A R D x y e.
-  unfold Equivalent in &e |- *.
+  unfold EquivalentTo in &e |- *.
   intro a.
   ipso (symm (&e &a)).
 Qed.
@@ -1198,10 +1199,10 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A)
       (z : T A),
-      Equivalent x y -> Equivalent y z -> Equivalent x z.
+      EquivalentTo x y -> EquivalentTo y z -> EquivalentTo x z.
 Proof.
   intros A R D x y z xy yz.
-  unfold Equivalent in &xy, &yz |- *.
+  unfold EquivalentTo in &xy, &yz |- *.
   intro a.
   ipso (trans (&xy &a), (&yz &a)).
 Qed.
@@ -1213,7 +1214,7 @@ Module equality. (* Multiset.Law.equality *)
 (* Multiset.Law.equality.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A),
-      equal_to x y = true \Biconditional Equivalent x y.
+      equal_to x y = true \Biconditional EquivalentTo x y.
 Proof.
   intros A R D x y.
   let proof both := Bool.Law.and.truth.specification (test.included &x &y) (test.included &y &x).
@@ -1225,11 +1226,11 @@ Proof.
     match &parts with | i j end.
     let proof xyi := modus aequans &xy, &i.
     let proof yxi := modus aequans &yx, &j.
-    unfold Equivalent in |- *.
+    unfold EquivalentTo in |- *.
     intro a.
     ipso (Closure.Reflexive.Law.antisymmetry _ _ (&xyi &a) (&yxi &a)).
   - intro e.
-    unfold Equivalent in &e.
+    unfold EquivalentTo in &e.
     lemma xyi : \forall (a : &A), count a &x <= count a &y.
     {
       intro a.
@@ -1312,10 +1313,10 @@ Qed.
 (* Multiset.Law.distinct.congruence *)
 Theorem congruence
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (x' : T A),
-      Equivalent x x' -> Equivalent (distinct x) (distinct x').
+      EquivalentTo x x' -> EquivalentTo (distinct x) (distinct x').
 Proof.
   intros A R D x x' h.
-  unfold Equivalent in &h |- *.
+  unfold EquivalentTo in &h |- *.
   intro u.
   leibniz
     -> (distinct.specification &x &u),
@@ -1370,10 +1371,10 @@ Theorem congruence
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (p : A -> \Bool)
       (x : T A) (x' : T A),
       (\forall (a : A) (b : A), R a b -> p a = p b) ->
-      Equivalent x x' -> Equivalent (filter p x) (filter p x').
+      EquivalentTo x x' -> EquivalentTo (filter p x) (filter p x').
 Proof.
   intros A R D p x x' r h.
-  unfold Equivalent in &h |- *.
+  unfold EquivalentTo in &h |- *.
   intro u.
   leibniz
     -> (filtering.specification &p &x &u &r),
@@ -1509,7 +1510,7 @@ Qed.
 (* Multiset.Law.size.congruence *)
 Theorem congruence
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (x' : T A),
-      Equivalent x x' -> \cardinality x = \cardinality x'.
+      EquivalentTo x x' -> \cardinality x = \cardinality x'.
 Proof.
   intros A R D x x'.
   match &x : Multiset with | introduction l d end.
@@ -1517,7 +1518,7 @@ Proof.
   extro &d.
   match &l with | | q l' by IH end by List.induction.
   - intros d x' e.
-    apply \delta-reduction Equivalent to &e.
+    apply \delta-reduction EquivalentTo to &e.
     apply \beta-reduction to &e.
     lemma z : \forall (u : &A), count u &x' = Nat0.Fast.Zero.
     {
@@ -1530,7 +1531,7 @@ Proof.
     + quod idem est.
     + ex &t quodlibet.
   - intros d x' e.
-    apply \delta-reduction Equivalent to &e.
+    apply \delta-reduction EquivalentTo to &e.
     apply \beta-reduction to &e.
     let proof b := modus aequans (Assert.Law.specification _), &d.
     simpl &b.
@@ -1566,9 +1567,9 @@ Proof.
       ipso (modus aequans (Support.Law.testing.refutation Nat0.Fast.Zero _), &o).
     }
     lemma equivalent
-      : Equivalent (Multiset.introduction &l' &d') (assign (\pi_1 &q) Nat0.Fast.Zero &x').
+      : EquivalentTo (Multiset.introduction &l' &d') (assign (\pi_1 &q) Nat0.Fast.Zero &x').
     {
-      apply \delta-reduction Equivalent to |- *.
+      apply \delta-reduction EquivalentTo to |- *.
       apply \beta-reduction to |- *.
       intro u.
       lemma split
@@ -1898,9 +1899,9 @@ Existing Instance Multiset.Multiset_sized.
 Existing Instance Multiset.Multiset_emptiable.
 
 #[export]
-Instance Multiset_Equivalent_setoid
+Instance Multiset_EquivalentTo_setoid
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Setoid (@Multiset.Equivalent A R D) :=
+      Setoid (@Multiset.EquivalentTo A R D) :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Setoid.reflexivity :=
           {| Reflexive.reflexivity := Multiset.Law.equivalence.reflexivity |}
@@ -1913,9 +1914,9 @@ Instance Multiset_Equivalent_setoid
  * decides.
  *)
 #[export]
-Instance Multiset_Equivalent_setoid_decidable
+Instance Multiset_EquivalentTo_setoid_decidable
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      \Setoid.Decidable (@Multiset.Equivalent A R D) :=
+      \Setoid.Decidable (@Multiset.EquivalentTo A R D) :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Setoid.Decidable.equal_to := @Multiset.equal_to A R D
       ; Setoid.Decidable.reflection := @Multiset.Law.equality.reflection A R D |}).
@@ -1927,13 +1928,13 @@ Instance Multiset_container
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Container.Contains := @Multiset.Contains A R D |}).
 
-(* Under [Included], [intersection] is the greatest lower bound and [supremum] the least upper
+(* Under [IncludedIn], [intersection] is the greatest lower bound and [supremum] the least upper
  * bound.
  *)
 #[export]
 Instance Multiset_intersection_supremum_lattice
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Lattice (@Multiset.Included A R D) (@Multiset.intersection A R D)
+      Lattice (@Multiset.IncludedIn A R D) (@Multiset.intersection A R D)
         (@Multiset.supremum A R D) :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Lattice.pre_order :=
@@ -1948,7 +1949,7 @@ Instance Multiset_intersection_supremum_lattice
 #[export]
 Instance Multiset_intersection_supremum_bounded_below_lattice
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Lattice.Bounded.Below (@Multiset.Included A R D) (@Multiset.intersection A R D)
+      Lattice.Bounded.Below (@Multiset.IncludedIn A R D) (@Multiset.intersection A R D)
         (@Multiset.supremum A R D) \empty :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Lattice.Bounded.Below.lattice := Multiset_intersection_supremum_lattice
@@ -1957,7 +1958,7 @@ Instance Multiset_intersection_supremum_bounded_below_lattice
 #[export]
 Instance Multiset_intersection_supremum_distributive_lattice
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Lattice.Distributive (@Multiset.Included A R D) (@Multiset.intersection A R D)
+      Lattice.Distributive (@Multiset.IncludedIn A R D) (@Multiset.intersection A R D)
         (@Multiset.supremum A R D) :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Lattice.Distributive.lattice := Multiset_intersection_supremum_lattice

@@ -4781,7 +4781,7 @@ Theorem distributive : Lattice.Distributive Divides gcd lcm.
 Proof.
   lemma distributivity
     : \forall (a : \Nat0) (b : \Nat0) (c : \Nat0),
-        Lattice.Equivalent (L := lattice.divisibility)
+        Lattice.EquivalentTo (L := lattice.divisibility)
           (gcd a (lcm b c)) (lcm (gcd a b) (gcd a c)).
   {
     intros a b c.

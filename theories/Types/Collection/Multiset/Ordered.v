@@ -231,11 +231,11 @@ Definition difference
   end.
 
 (* Every element occurs in [x] at most as often as in [y]. *)
-(* Multiset.Ordered.Included *)
+(* Multiset.Ordered.IncludedIn *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered R -> Multiset.Ordered A -> Multiset.Ordered A -> \Prop]
  *)
-Definition Included
+Definition IncludedIn
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
       (y : T A) .
   \forall (a : A), count a x <= count a y.
@@ -923,10 +923,10 @@ Qed.
 Theorem infimum
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (y : T A) (z : T A),
-      Included z (intersection x y) \Biconditional (Included z x \Conjunction Included z y).
+      IncludedIn z (intersection x y) \Biconditional (IncludedIn z x \Conjunction IncludedIn z y).
 Proof.
   intros A E R O x y z.
-  unfold Included in |- *.
+  unfold IncludedIn in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -985,10 +985,10 @@ Qed.
 Theorem characterization
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (y : T A) (z : T A),
-      Included (supremum x y) z \Biconditional (Included x z \Conjunction Included y z).
+      IncludedIn (supremum x y) z \Biconditional (IncludedIn x z \Conjunction IncludedIn y z).
 Proof.
   intros A E R O x y z.
-  unfold Included in |- *.
+  unfold IncludedIn in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -1129,10 +1129,10 @@ Qed.
 (* Multiset.Ordered.Law.inclusion.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (x : T A), Included x x.
+      (x : T A), IncludedIn x x.
 Proof.
   intros A E R O x.
-  unfold Included in |- *.
+  unfold IncludedIn in |- *.
   intro a.
   ipso (Closure.Reflexive.Law.reflexivity (count &a &x)).
 Qed.
@@ -1141,10 +1141,10 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (y : T A) (z : T A),
-      Included x y -> Included y z -> Included x z.
+      IncludedIn x y -> IncludedIn y z -> IncludedIn x z.
 Proof.
   intros A E R O x y z xy yz.
-  unfold Included in &xy, &yz |- *.
+  unfold IncludedIn in &xy, &yz |- *.
   intro a.
   ipso (Closure.Reflexive.Law.transitivity _ _ _ (&xy &a) (&yz &a)).
 Qed.
@@ -1154,10 +1154,10 @@ Qed.
 Theorem antisymmetry
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (y : T A),
-      Included x y -> Included y x -> x = y.
+      IncludedIn x y -> IncludedIn y x -> x = y.
 Proof.
   intros A E R O x y xy yx.
-  unfold Included in &xy, &yx.
+  unfold IncludedIn in &xy, &yx.
   lemma same : \forall (a : &A), count a &x = count a &y.
   {
     intro a.
@@ -1169,10 +1169,10 @@ Qed.
 (* Multiset.Ordered.Law.inclusion.bottom *)
 Theorem bottom
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (x : T A), Included \empty x.
+      (x : T A), IncludedIn \empty x.
 Proof.
   intros A E R O x.
-  unfold Included in |- *.
+  unfold IncludedIn in |- *.
   intro a.
   leibniz (empty.counting &a) in |- *.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
@@ -1598,7 +1598,7 @@ Instance Multiset_Ordered_container
 #[export]
 Instance Multiset_Ordered_included_partial_order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Order.Partial (@Multiset.Ordered.Included A E R O) :=
+      Order.Partial (@Multiset.Ordered.IncludedIn A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Order.Partial.pre_order :=
           {| Order.Pre.reflexivity :=
@@ -1608,13 +1608,13 @@ Instance Multiset_Ordered_included_partial_order
       ; Order.Partial.antisymmetry :=
           {| Antisymmetric.antisymmetry := Multiset.Ordered.Law.inclusion.antisymmetry |} |}).
 
-(* Under [Included], [intersection] is the greatest lower bound and [supremum] the least upper
+(* Under [IncludedIn], [intersection] is the greatest lower bound and [supremum] the least upper
  * bound.
  *)
 #[export]
 Instance Multiset_Ordered_intersection_supremum_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Lattice (@Multiset.Ordered.Included A E R O) (@Multiset.Ordered.intersection A E R O)
+      Lattice (@Multiset.Ordered.IncludedIn A E R O) (@Multiset.Ordered.intersection A E R O)
         (@Multiset.Ordered.supremum A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.pre_order :=
@@ -1629,7 +1629,7 @@ Instance Multiset_Ordered_intersection_supremum_lattice
 #[export]
 Instance Multiset_Ordered_intersection_supremum_bounded_below_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Lattice.Bounded.Below (@Multiset.Ordered.Included A E R O)
+      Lattice.Bounded.Below (@Multiset.Ordered.IncludedIn A E R O)
         (@Multiset.Ordered.intersection A E R O) (@Multiset.Ordered.supremum A E R O)
         \empty :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
@@ -1639,14 +1639,14 @@ Instance Multiset_Ordered_intersection_supremum_bounded_below_lattice
 #[export]
 Instance Multiset_Ordered_intersection_supremum_distributive_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Lattice.Distributive (@Multiset.Ordered.Included A E R O)
+      Lattice.Distributive (@Multiset.Ordered.IncludedIn A E R O)
         (@Multiset.Ordered.intersection A E R O) (@Multiset.Ordered.supremum A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Distributive.lattice := Multiset_Ordered_intersection_supremum_lattice
       ; Lattice.Distributive.distributivity :=
           \fun (x : Multiset.Ordered A) (y : Multiset.Ordered A) (z : Multiset.Ordered A) .
             Identity.Leibniz
-              (Lattice.Equivalent
+              (Lattice.EquivalentTo
                 (Multiset.Ordered.intersection x (Multiset.Ordered.supremum y z)))
               (Multiset.Ordered.Law.supremum.left.distributivity.intersection x y z)
               (Lattice.Law.equivalence.reflexivity _) |}).
