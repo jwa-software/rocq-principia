@@ -982,15 +982,15 @@ Existing Instance Menge.Menge_sized.
 Existing Instance Menge.Menge_emptiable.
 
 #[export]
-Instance Menge_Equivalent_equivalence
+Instance Menge_Equivalent_setoid
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Equivalence (@Menge.Equivalent A R D) :=
+      Setoid (@Menge.Equivalent A R D) :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
-    ({| Equivalence.reflexivity :=
+    ({| Setoid.reflexivity :=
           {| Reflexive.reflexivity := Menge.Law.equivalence.reflexivity |}
-      ; Equivalence.symmetry :=
+      ; Setoid.symmetry :=
           {| Symmetric.symmetry := Menge.Law.equivalence.symmetry |}
-      ; Equivalence.transitivity :=
+      ; Setoid.transitivity :=
           {| Transitive.transitivity := Menge.Law.equivalence.transitivity |} |}).
 
 (* Two sets are equivalent when they hold the same elements, which [==] decides. *)

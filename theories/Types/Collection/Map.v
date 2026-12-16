@@ -7,7 +7,6 @@ From Principia Require Import Algebra.Commutative.
 From Principia Require Import Algebra.Idempotent.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
-From Principia Require Import Relation.Equivalence.
 From Principia Require Import Relation.Order.
 From Principia Require Import Relation.Reflexive.
 From Principia Require Import Relation.Symmetric.
@@ -49,14 +48,14 @@ Module Map. (* Map *)
 Definition keyed
   := \fun {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe} .
   ({| Setoid.Decidable.setoid :=
-        {| Equivalence.reflexivity :=
+        {| Setoid.reflexivity :=
              {| Reflexive.reflexivity :=
                   \fun (p : K \Product V) . @Reflexive.reflexivity K R _ (\pi_1 p) |}
-         ; Equivalence.symmetry :=
+         ; Setoid.symmetry :=
              {| Symmetric.symmetry :=
                   \fun (p : K \Product V) (q : K \Product V) (h : R (\pi_1 p) (\pi_1 q)) .
                     @Symmetric.symmetry K R _ (\pi_1 p) (\pi_1 q) h |}
-         ; Equivalence.transitivity :=
+         ; Setoid.transitivity :=
              {| Transitive.transitivity :=
                   \fun (p : K \Product V) (q : K \Product V) (s : K \Product V)
                     (h1 : R (\pi_1 p) (\pi_1 q)) (h2 : R (\pi_1 q) (\pi_1 s)) .
@@ -2665,15 +2664,15 @@ Instance Map_container
     ({| Container.Contains := @Map.Contains K R D V |}).
 
 #[export]
-Instance Map_Equivalent_equivalence
+Instance Map_Equivalent_setoid
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe},
-      Equivalence (@Map.Equivalent K R D V) :=
+      Setoid (@Map.Equivalent K R D V) :=
   \fun (K : \Universe) (R : K -> K -> \Prop) (D : \Setoid.Decidable R) (V : \Universe) .
-    ({| Equivalence.reflexivity :=
+    ({| Setoid.reflexivity :=
           {| Reflexive.reflexivity := Map.Law.equivalence.reflexivity |}
-      ; Equivalence.symmetry :=
+      ; Setoid.symmetry :=
           {| Symmetric.symmetry := Map.Law.equivalence.symmetry |}
-      ; Equivalence.transitivity :=
+      ; Setoid.transitivity :=
           {| Transitive.transitivity := Map.Law.equivalence.transitivity |} |}).
 
 (* [==] decides whether two maps are equivalent. *)

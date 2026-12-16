@@ -10,12 +10,12 @@ Example relation_all_delivers
   : forall (A : Type) (R : A -> A -> Prop),
       Reflexive R -> Irreflexive R -> Symmetric R
       -> Antisymmetric R -> Transitive R -> Total R -> Trichotomous R
-      -> Equivalence R -> Order.Pre R -> Order.Partial.Strict R -> Order.Total.Strict R
+      -> Order.Pre R -> Order.Partial.Strict R -> Order.Total.Strict R
       -> Order.Partial R -> Order.Total R -> ~ Falsum -> Verum
   := fun (A : Type) (R : A -> A -> Prop)
       (_ : Reflexive R) (_ : Irreflexive R) (_ : Symmetric R)
       (_ : Antisymmetric R) (_ : Transitive R) (_ : Total R) (_ : Trichotomous R)
-      (_ : Equivalence R) (_ : Order.Pre R) (_ : Order.Partial.Strict R)
+      (_ : Order.Pre R) (_ : Order.Partial.Strict R)
       (_ : Order.Total.Strict R) (_ : Order.Partial R) (_ : Order.Total R) (_ : ~ Falsum) . \verum.
 
 Example relation_all_delivers_well_founded
@@ -80,35 +80,6 @@ Example relation_all_delivers_order_projections
       R x x
   := fun (A : Type) (R : A -> A -> Prop) (t : Order.Total R) (x : A) .
       Reflexive.reflexivity x.
-
-Example relation_all_delivers_projections
-  : forall (A : Type) (R : A -> A -> Prop) (e : Equivalence R) (x : A),
-      R x x
-  := fun (A : Type) (R : A -> A -> Prop) (e : Equivalence R) (x : A) .
-      Reflexive.reflexivity x.
-
-Example relation_all_delivers_identity_instance
-  : forall (A : Type) (x : A) (y : A), x = y -> y = x
-  := fun (A : Type) (x : A) (y : A) . Symmetric.symmetry x y.
-
-Example relation_all_delivers_biconditional_instance
-  : forall (P : Prop) (Q : Prop) (S : Prop),
-      (P <-> Q) -> (Q <-> S) -> (P <-> S)
-  := fun (P : Prop) (Q : Prop) (S : Prop) . Transitive.transitivity P Q S.
-
-Example relation_all_delivers_equivalence_reflexivity
-  : forall (A : Type) (R : A -> A -> Prop) (e : Equivalence R) (x : A), R x x
-  := fun (A : Type) (R : A -> A -> Prop) (e : Equivalence R) . Reflexive.reflexivity.
-
-Example relation_all_delivers_equivalence_symmetry
-  : forall (A : Type) (R : A -> A -> Prop) (e : Equivalence R) (x : A) (y : A),
-      R x y -> R y x
-  := fun (A : Type) (R : A -> A -> Prop) (e : Equivalence R) . Symmetric.symmetry.
-
-Example relation_all_delivers_equivalence_transitivity
-  : forall (A : Type) (R : A -> A -> Prop) (e : Equivalence R) (x : A) (y : A) (z : A),
-      R x y -> R y z -> R x z
-  := fun (A : Type) (R : A -> A -> Prop) (e : Equivalence R) . Transitive.transitivity.
 
 Example relation_all_delivers_closure
   : forall (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R) (m : A) (n : A),

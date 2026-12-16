@@ -4,7 +4,6 @@
 
 From Principia Require Import Algebra.Projection.
 From Principia Require Import Core.All.
-From Principia Require Import Relation.Equivalence.
 From Principia Require Import Relation.Lattice.
 From Principia Require Import Relation.Reflexive.
 From Principia Require Import Relation.Symmetric.
@@ -26,6 +25,7 @@ From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Setoid.
 From Principia Require Import Types.Typeclass.Sized.
 
 #[local]
@@ -1205,15 +1205,15 @@ Existing Instance Menge.Avl.Menge_Avl_container.
 Existing Instance Menge.Avl.Menge_Avl_emptiable.
 
 #[export]
-Instance Menge_Avl_Equivalent_equivalence
+Instance Menge_Avl_Equivalent_setoid
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Equivalence (@Menge.Avl.Equivalent A E R O) :=
+      Setoid (@Menge.Avl.Equivalent A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Equivalence.reflexivity :=
+    ({| Setoid.reflexivity :=
           {| Reflexive.reflexivity := Menge.Avl.Law.equivalence.reflexivity |}
-      ; Equivalence.symmetry :=
+      ; Setoid.symmetry :=
           {| Symmetric.symmetry := Menge.Avl.Law.equivalence.symmetry |}
-      ; Equivalence.transitivity :=
+      ; Setoid.transitivity :=
           {| Transitive.transitivity := Menge.Avl.Law.equivalence.transitivity |} |}).
 
 (* Two sets are equivalent when they hold the same elements, which [==] decides. *)

@@ -1985,7 +1985,7 @@ Example types_all_delivers_numeral_fractional_comparable
   := fun (a : Literal.Fractional) (b : Literal.Fractional) .
       (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
-Example types_all_delivers_map_avl_annotated_coincident_equivalence
+Example types_all_delivers_map_avl_annotated_coincident_setoid
   : forall (zero : Nat0) (m1 : Map.Avl Nat0 Nat0) (m2 : Map.Avl Nat0 Nat0),
       Map.Avl.Annotated.Coincident zero m1 m2 -> Map.Avl.Annotated.Coincident zero m2 m1
   := fun (zero : Nat0) (m1 : Map.Avl Nat0 Nat0) (m2 : Map.Avl Nat0 Nat0) .

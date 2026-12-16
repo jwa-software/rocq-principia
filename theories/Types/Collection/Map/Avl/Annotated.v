@@ -7,7 +7,6 @@ From Principia Require Import Algebra.Projection.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Algebra.Semi.Ring.
 From Principia Require Import Core.All.
-From Principia Require Import Relation.Equivalence.
 From Principia Require Import Relation.Reflexive.
 From Principia Require Import Relation.Symmetric.
 From Principia Require Import Relation.Transitive.
@@ -28,6 +27,7 @@ From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Setoid.
 
 Module Map. (* Map *)
 
@@ -3345,15 +3345,15 @@ End Avl. (* Map.Avl *)
 End Map. (* Map *)
 
 #[export]
-Instance Map_Avl_Annotated_Coincident_equivalence
+Instance Map_Avl_Annotated_Coincident_setoid
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
       (zero : A),
-      Equivalence (@Map.Avl.Annotated.Coincident K E R O A zero) :=
+      Setoid (@Map.Avl.Annotated.Coincident K E R O A zero) :=
   \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
     (zero : A) .
-    ({| Equivalence.reflexivity :=
+    ({| Setoid.reflexivity :=
           {| Reflexive.reflexivity := Map.Avl.Annotated.Law.coincidence.reflexivity zero |}
-      ; Equivalence.symmetry :=
+      ; Setoid.symmetry :=
           {| Symmetric.symmetry := Map.Avl.Annotated.Law.coincidence.symmetry zero |}
-      ; Equivalence.transitivity :=
+      ; Setoid.transitivity :=
           {| Transitive.transitivity := Map.Avl.Annotated.Law.coincidence.transitivity zero |} |}).

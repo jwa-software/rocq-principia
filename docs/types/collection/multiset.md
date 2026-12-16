@@ -98,8 +98,8 @@ With `n` and `m` the numbers of distinct elements of the multisets involved, and
 | `==` decides | `Multiset.Equivalent`: the same count for every element | `Multiset.Avl.Equivalent`: the same count for every element | `=` |
 | Ordered itself | no | no | yes, lexicographically on the pairs |
 | Laws of the operations | up to `Multiset.Equivalent` | up to `Multiset.Avl.Equivalent` | up to `=` |
-| Instances | `Setoid.Decidable`, `Equivalence`, `Iterable`, `Sized`, `Container`, and the lattices of `intersection` and `supremum` | `Setoid.Decidable`, `Equivalence`, `Iterable`, `Sized`, `Container`, and the lattices of `intersection` and `supremum` | `Comparable`, `Ordered`, `Hash`, `Iterable`, `Sized`, `Container`, `Order.Partial` of `Included`, and the lattices of `intersection` and `supremum` |
+| Instances | `Setoid.Decidable`, `Setoid`, `Iterable`, `Sized`, `Container`, and the lattices of `intersection` and `supremum` | `Setoid.Decidable`, `Setoid`, `Iterable`, `Sized`, `Container`, and the lattices of `intersection` and `supremum` | `Comparable`, `Ordered`, `Hash`, `Iterable`, `Sized`, `Container`, `Order.Partial` of `Included`, and the lattices of `intersection` and `supremum` |
 
 ---
 
-*Last revision: 2026-12-14*
+*Last revision: 2026-12-16*

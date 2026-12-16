@@ -5,6 +5,9 @@
 (* Guards [Principia.Types.Typeclass.All] by importing that umbrella and nothing
  * else, so anything it fails to re-export is a build failure here.
  *)
+From Principia Require Import Relation.Reflexive.
+From Principia Require Import Relation.Symmetric.
+From Principia Require Import Relation.Transitive.
 From Principia Require Import Types.Typeclass.All.
 From Principia Require Import Types.Typeclass.Implies.
 From Principia Require Import Types.Typeclass.Increment.
@@ -43,6 +46,29 @@ Example types_typeclass_all_delivers_bool_comparable
 Example types_typeclass_all_delivers_setoid_classes
   : forall (A : Type) (R : A -> A -> Prop), Setoid R -> Setoid.Decidable R -> Verum
   := fun (A : Type) (R : A -> A -> Prop) (_ : Setoid R) (_ : Setoid.Decidable R) . \verum.
+
+Example types_typeclass_all_delivers_setoid_class_reflexivity
+  : forall (A : Type) (R : A -> A -> Prop) (S : Setoid R) (x : A), R x x
+  := fun (A : Type) (R : A -> A -> Prop) (S : Setoid R) . Reflexive.reflexivity.
+
+Example types_typeclass_all_delivers_setoid_class_symmetry
+  : forall (A : Type) (R : A -> A -> Prop) (S : Setoid R) (x : A) (y : A),
+      R x y -> R y x
+  := fun (A : Type) (R : A -> A -> Prop) (S : Setoid R) . Symmetric.symmetry.
+
+Example types_typeclass_all_delivers_setoid_class_transitivity
+  : forall (A : Type) (R : A -> A -> Prop) (S : Setoid R) (x : A) (y : A) (z : A),
+      R x y -> R y z -> R x z
+  := fun (A : Type) (R : A -> A -> Prop) (S : Setoid R) . Transitive.transitivity.
+
+Example types_typeclass_all_delivers_setoid_identity_instance
+  : forall (A : Type) (x : A) (y : A), x = y -> y = x
+  := fun (A : Type) (x : A) (y : A) . Symmetric.symmetry x y.
+
+Example types_typeclass_all_delivers_setoid_biconditional_instance
+  : forall (P : Prop) (Q : Prop) (S : Prop),
+      (P <-> Q) -> (Q <-> S) -> (P <-> S)
+  := fun (P : Prop) (Q : Prop) (S : Prop) . Transitive.transitivity P Q S.
 
 Example types_typeclass_all_delivers_comparable_as_decidable_setoid
   : forall (A : Type), Comparable A -> Setoid.Decidable (@Identity A)

@@ -10,7 +10,6 @@ From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Projection.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Relation.Accessible.
-From Principia Require Import Relation.Equivalence.
 From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.Unit.
 From Principia Require Import Types.Collection.All.
@@ -28,6 +27,7 @@ From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Pow.
+From Principia Require Import Types.Typeclass.Setoid.
 
 Example types_collection_all_delivers
   : forall (A : Type) (a : A), List A
@@ -3730,8 +3730,8 @@ Example types_collection_all_computes_map_avl_equality
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_collection_all_delivers_map_avl_equivalent_equivalence
-  : Equivalence (@Map.Avl.Equivalent Nat0 _ _ _ Bool)
+Example types_collection_all_delivers_map_avl_equivalent_setoid
+  : Setoid (@Map.Avl.Equivalent Nat0 _ _ _ Bool)
   := _.
 
 Example types_collection_all_delivers_map_avl_equivalent_setoid_decidable
@@ -6909,8 +6909,8 @@ Proof.
   per reflexionem Menge.Avl.Law.membership.reflection.
 Qed.
 
-Example types_collection_all_delivers_menge_avl_equivalent_equivalence
-  : Equivalence (@Menge.Avl.Equivalent Nat0 _ _ _)
+Example types_collection_all_delivers_menge_avl_equivalent_setoid
+  : Setoid (@Menge.Avl.Equivalent Nat0 _ _ _)
   := _.
 
 Example types_collection_all_computes_menge_avl_equivalent_setoid_decidable

@@ -8,7 +8,6 @@ From Principia Require Import Algebra.Idempotent.
 From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
-From Principia Require Import Relation.Equivalence.
 From Principia Require Import Relation.Order.
 From Principia Require Import Relation.Reflexive.
 From Principia Require Import Relation.Symmetric.
@@ -35,6 +34,7 @@ From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Setoid.
 From Principia Require Import Types.Typeclass.Sized.
 
 #[local]
@@ -4595,16 +4595,16 @@ Instance Map_Avl_container
     ({| Container.Contains := @Map.Avl.Contains K E R O V |}).
 
 #[export]
-Instance Map_Avl_Equivalent_equivalence
+Instance Map_Avl_Equivalent_setoid
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
     {V : \Universe},
-      Equivalence (@Map.Avl.Equivalent K E R O V) :=
+      Setoid (@Map.Avl.Equivalent K E R O V) :=
   \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe} .
-    ({| Equivalence.reflexivity :=
+    ({| Setoid.reflexivity :=
           {| Reflexive.reflexivity := Map.Avl.Law.equivalence.reflexivity |}
-      ; Equivalence.symmetry :=
+      ; Setoid.symmetry :=
           {| Symmetric.symmetry := Map.Avl.Law.equivalence.symmetry |}
-      ; Equivalence.transitivity :=
+      ; Setoid.transitivity :=
           {| Transitive.transitivity := Map.Avl.Law.equivalence.transitivity |} |}).
 
 (* Two maps are equivalent when they hold the same pairs, which [==] decides. *)

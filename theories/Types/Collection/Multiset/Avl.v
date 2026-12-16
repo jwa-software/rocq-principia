@@ -4,7 +4,6 @@
 
 From Principia Require Import Algebra.Projection.
 From Principia Require Import Core.All.
-From Principia Require Import Relation.Equivalence.
 From Principia Require Import Relation.Lattice.
 From Principia Require Import Relation.Reflexive.
 From Principia Require Import Relation.Symmetric.
@@ -33,6 +32,7 @@ From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Setoid.
 From Principia Require Import Types.Typeclass.Sized.
 
 #[local]
@@ -1648,15 +1648,15 @@ Instance Multiset_Avl_container
     ({| Container.Contains := @Multiset.Avl.Contains A E R O |}).
 
 #[export]
-Instance Multiset_Avl_Equivalent_equivalence
+Instance Multiset_Avl_Equivalent_setoid
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Equivalence (@Multiset.Avl.Equivalent A E R O) :=
+      Setoid (@Multiset.Avl.Equivalent A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Equivalence.reflexivity :=
+    ({| Setoid.reflexivity :=
           {| Reflexive.reflexivity := Multiset.Avl.Law.equivalence.reflexivity |}
-      ; Equivalence.symmetry :=
+      ; Setoid.symmetry :=
           {| Symmetric.symmetry := Multiset.Avl.Law.equivalence.symmetry |}
-      ; Equivalence.transitivity :=
+      ; Setoid.transitivity :=
           {| Transitive.transitivity := Multiset.Avl.Law.equivalence.transitivity |} |}).
 
 (* Two multisets are equivalent when every element occurs in both as often, which [==]

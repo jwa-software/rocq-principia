@@ -1898,15 +1898,15 @@ Existing Instance Multiset.Multiset_sized.
 Existing Instance Multiset.Multiset_emptiable.
 
 #[export]
-Instance Multiset_Equivalent_equivalence
+Instance Multiset_Equivalent_setoid
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Equivalence (@Multiset.Equivalent A R D) :=
+      Setoid (@Multiset.Equivalent A R D) :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
-    ({| Equivalence.reflexivity :=
+    ({| Setoid.reflexivity :=
           {| Reflexive.reflexivity := Multiset.Law.equivalence.reflexivity |}
-      ; Equivalence.symmetry :=
+      ; Setoid.symmetry :=
           {| Symmetric.symmetry := Multiset.Law.equivalence.symmetry |}
-      ; Equivalence.transitivity :=
+      ; Setoid.transitivity :=
           {| Transitive.transitivity := Multiset.Law.equivalence.transitivity |} |}).
 
 (* Two multisets are equivalent when every element occurs in both equally often, which [==]
