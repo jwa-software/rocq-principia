@@ -515,6 +515,12 @@ Reserved Notation "a \notin c"
 Reserved Notation "c \notni a"
   (at level 70, no associativity).
 #[global]
+Reserved Notation "s \included_in t"
+  (at level 70, no associativity).
+#[global]
+Reserved Notation "t \includes s"
+  (at level 70, no associativity).
+#[global]
 Reserved Notation "a \product b"
   (at level 55, left associativity).
 #[global]

@@ -5,7 +5,7 @@
 (* [Ordered] and [Comparable] order and tell apart the values of a type, and
  * [Setoid.Decidable] tells whether two values are equivalent;
  * [Bifunctor] maps both parameters of a type that takes two;
- * [Container], [Emptiable], [Functor], [Monad] and [Sized] describe a container;
+ * [Container], [Emptiable], [Functor], [Inclusion], [Monad] and [Sized] describe a container;
  * [Iterator] and [Iterable] walk through one; [Hash] reads a value into a
  * [Hasher], such as [Hasher.Polynomial], which gives its code; [Into] converts
  * a value of one type to another.
@@ -45,6 +45,7 @@ From Principia Require Export Types.Typeclass.Hasher.
 From Principia Require Export Types.Typeclass.Hasher.Polynomial.
 From Principia Require Export Types.Typeclass.Hasher.Polynomial.Octet.
 From Principia Require Export Types.Typeclass.Implies.
+From Principia Require Export Types.Typeclass.Inclusion.
 From Principia Require Export Types.Typeclass.Increment.
 From Principia Require Export Types.Typeclass.Into.
 From Principia Require Export Types.Typeclass.Iterable.

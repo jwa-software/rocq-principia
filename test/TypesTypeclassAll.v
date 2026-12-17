@@ -531,3 +531,7 @@ Example types_typeclass_all_delivers_transposition_recurrence
   : forall (A : Type) (B : Type) (C : Type) (D : Type) (f : A -> B -> C -> D),
       \tau_{2, 3} f = \tau_{1, 2} \compose f
   := fun (A : Type) (B : Type) (C : Type) (D : Type) . Transposition.Law.recurrence.
+
+Example types_typeclass_all_delivers_inclusion_words
+  : forall (C : Type) (I : Inclusion C) (s : C) (t : C), (t \includes s) = (s \included_in t)
+  := fun (C : Type) (I : Inclusion C) (s : C) (t : C) . Identity.reflexivity _.
