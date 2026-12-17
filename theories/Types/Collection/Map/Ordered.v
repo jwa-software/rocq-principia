@@ -1788,7 +1788,7 @@ Module tree. (* Map.Ordered.Law.tree *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (v : V) (t : Tree.Binary (K \Product V)),
-      Map.Ordered.tree.find k t = Some v -> Tree.Binary.Contains (k \product v) t.
+      Map.Ordered.tree.find k t = Some v -> (k \product v) \in t.
 Proof.
   intros K E R O V k v t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
@@ -4549,8 +4549,7 @@ Lemma contained
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (v : V) (m : T K V),
-      Tree.Binary.Contains (k \product v)
-        (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V))
+      (k \product v) \in (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V))
       \Biconditional find k m = Some v.
 Proof.
   intros K E R O V EV RV OV k v m.
@@ -5539,8 +5538,7 @@ Proof.
   - intro h.
     lemma empty
       : \forall (a : &K \Product &V),
-          \neg Tree.Binary.Contains a
-            (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V)).
+          a \notin (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V)).
     {
       intros a c.
       match &a with | introduction k v end.
@@ -5582,8 +5580,7 @@ Proof.
     match &h with | fk least end.
     lemma pairs
       : \forall (p : &K \Product &V),
-          Tree.Binary.Contains p
-            (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V))
+          p \in (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V))
           -> Closure.Reflexive (Product.Precedes &R &RV) (&k \product &v) p.
     {
       intros p c.
@@ -5619,8 +5616,7 @@ Proof.
   - intro h.
     lemma empty
       : \forall (a : &K \Product &V),
-          \neg Tree.Binary.Contains a
-            (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V)).
+          a \notin (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V)).
     {
       intros a c.
       match &a with | introduction k v end.
@@ -5662,8 +5658,7 @@ Proof.
     match &h with | fk greatest end.
     lemma pairs
       : \forall (p : &K \Product &V),
-          Tree.Binary.Contains p
-            (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V))
+          p \in (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V))
           -> Closure.Reflexive (Product.Precedes &R &RV) p (&k \product &v).
     {
       intros p c.

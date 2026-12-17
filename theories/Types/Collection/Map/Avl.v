@@ -235,9 +235,9 @@ Theorem membership
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (k : K) (v : V) (t : Tree.Avl (K \Product V)) (p : K \Product V),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
-        (Tree.Binary.Contains p ((insert k v t) \into Tree.Binary (K \Product V))
+        (p \in ((insert k v t) \into Tree.Binary (K \Product V))
           \Biconditional p = (k \product v)
-              \Disjunction (Tree.Binary.Contains p (t \into Tree.Binary (K \Product V))
+              \Disjunction (p \in (t \into Tree.Binary (K \Product V))
                 \Conjunction (\neg (\pi_1 p = k)))).
 Proof.
   intros K V E R O k v t p.
@@ -272,10 +272,14 @@ Proof.
       let proof bm
         := Tree.Avl.Law.balancing.membership (insert &k &v &l) (&bk \product &bv) &r &p.
       unfold Tree.Avl.node in &bm.
-      simpl &bm.
       divide et impera.
       * intro x.
         modus aequans &bm, &x |- y.
+        leibniz
+          (Tree.Avl.Law.conversion.membership.case.recurrence
+            &p (insert &k &v &l) (&bk \product &bv) &r
+            (\increment \max (Tree.Avl.height (insert &k &v &l)) (Tree.Avl.height &r)))
+          in &y.
         match &y with | ci | y' end.
         --
           modus aequans &il, &ci |- z.
@@ -314,6 +318,9 @@ Proof.
           ipso (modus aequans &bm, (&ci \disj _)).
         --
           match &w with | d ne end.
+          leibniz
+            (Tree.Avl.Law.conversion.membership.case.recurrence &p &l (&bk \product &bv) &r &h)
+            in &d.
           match &d with | cl | d' end.
           ++
             modus aequans &il, (_ \disj (&cl \conj &ne)) |- ci.
@@ -321,9 +328,11 @@ Proof.
           ++ ipso (modus aequans &bm, (_ \disj &d')).
     + let proof ek := modus aequans (Ordered.Law.comparison.equality.specification &k &bk), &c.
       leibniz (symm &ek) in &below, &above |- *.
-      simpl.
       divide et impera.
       * intro x.
+        leibniz
+          (Tree.Avl.Law.conversion.membership.case.recurrence &p &l (&k \product &v) &r &h)
+          in &x.
         match &x with | cl | x' end.
         --
           lemma ne : \neg (\pi_1 &p = &k).
@@ -355,6 +364,9 @@ Proof.
         -- ipso (_ \disj (&e \disj _)).
         --
           match &w with | d ne end.
+          leibniz
+            (Tree.Avl.Law.conversion.membership.case.recurrence &p &l (&k \product &bv) &r &h)
+            in &d.
           match &d with | cl | d' end.
           ++ disj &cl, _.
           ++
@@ -367,10 +379,14 @@ Proof.
       let proof bm
         := Tree.Avl.Law.balancing.membership &l (&bk \product &bv) (insert &k &v &r) &p.
       unfold Tree.Avl.node in &bm.
-      simpl &bm.
       divide et impera.
       * intro x.
         modus aequans &bm, &x |- y.
+        leibniz
+          (Tree.Avl.Law.conversion.membership.case.recurrence
+            &p &l (&bk \product &bv) (insert &k &v &r)
+            (\increment \max (Tree.Avl.height &l) (Tree.Avl.height (insert &k &v &r))))
+          in &y.
         match &y with | cl | y' end.
         --
           lemma ne : \neg (\pi_1 &p = &k).
@@ -409,6 +425,9 @@ Proof.
           ipso (modus aequans &bm, (_ \disj (_ \disj &ci))).
         --
           match &w with | d ne end.
+          leibniz
+            (Tree.Avl.Law.conversion.membership.case.recurrence &p &l (&bk \product &bv) &r &h)
+            in &d.
           match &d with | cl | d' end.
           ++ ipso (modus aequans &bm, (&cl \disj _)).
           ++
@@ -477,8 +496,8 @@ Theorem membership
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (k : K) (t : Tree.Avl (K \Product V)) (p : K \Product V),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
-        (Tree.Binary.Contains p ((remove k t) \into Tree.Binary (K \Product V))
-          \Biconditional Tree.Binary.Contains p (t \into Tree.Binary (K \Product V))
+        (p \in ((remove k t) \into Tree.Binary (K \Product V))
+          \Biconditional p \in (t \into Tree.Binary (K \Product V))
             \Conjunction (\neg (\pi_1 p = k))).
 Proof.
   intros K V E R O k t p.
@@ -507,10 +526,14 @@ Proof.
       let proof bm
         := Tree.Avl.Law.balancing.membership (remove &k &l) (&bk \product &bv) &r &p.
       unfold Tree.Avl.node in &bm.
-      simpl &bm.
       divide et impera.
       * intro x.
         modus aequans &bm, &x |- y.
+        leibniz
+          (Tree.Avl.Law.conversion.membership.case.recurrence
+            &p (remove &k &l) (&bk \product &bv) &r
+            (\increment \max (Tree.Avl.height (remove &k &l)) (Tree.Avl.height &r)))
+          in &y.
         match &y with | ci | y' end.
         --
           modus aequans &il, &ci |- z.
@@ -541,6 +564,9 @@ Proof.
             ipso ((_ \disj (_ \disj &cr)) \conj &ne).
       * intro x.
         match &x with | d ne end.
+        leibniz
+          (Tree.Avl.Law.conversion.membership.case.recurrence &p &l (&bk \product &bv) &r &h)
+          in &d.
         match &d with | cl | d' end.
         --
           modus aequans &il, (&cl \conj &ne) |- ci.
@@ -577,6 +603,9 @@ Proof.
           ipso ((_ \disj (_ \disj &cr)) \conj &ne).
       * intro x.
         match &x with | d ne end.
+        leibniz
+          (Tree.Avl.Law.conversion.membership.case.recurrence &p &l (&k \product &bv) &r &h)
+          in &d.
         match &d with | cl | d' end.
         -- ipso (modus aequans &jm, (&cl \disj _)).
         --
@@ -589,10 +618,14 @@ Proof.
       let proof bm
         := Tree.Avl.Law.balancing.membership &l (&bk \product &bv) (remove &k &r) &p.
       unfold Tree.Avl.node in &bm.
-      simpl &bm.
       divide et impera.
       * intro x.
         modus aequans &bm, &x |- y.
+        leibniz
+          (Tree.Avl.Law.conversion.membership.case.recurrence
+            &p &l (&bk \product &bv) (remove &k &r)
+            (\increment \max (Tree.Avl.height &l) (Tree.Avl.height (remove &k &r))))
+          in &y.
         match &y with | cl | y' end.
         --
           lemma ne : \neg (\pi_1 &p = &k).
@@ -623,6 +656,9 @@ Proof.
             ipso ((_ \disj (_ \disj &cr)) \conj &ne).
       * intro x.
         match &x with | d ne end.
+        leibniz
+          (Tree.Avl.Law.conversion.membership.case.recurrence &p &l (&bk \product &bv) &r &h)
+          in &d.
         match &d with | cl | d' end.
         -- ipso (modus aequans &bm, (&cl \disj _)).
         --
@@ -644,7 +680,7 @@ Theorem specification
       (k : K) (v : V) (t : Tree.Avl (K \Product V)),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
         (find k t = Some v
-          \Biconditional Tree.Binary.Contains (k \product v) (t \into Tree.Binary (K \Product V))).
+          \Biconditional (k \product v) \in (t \into Tree.Binary (K \Product V))).
 Proof.
   intros K V E R O k v t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end by Tree.Avl.induction.
@@ -670,6 +706,10 @@ Proof.
       * intro e.
         ipso ((modus aequans (&IHl &ol), &e) \disj _).
       * intro d.
+        leibniz
+          (Tree.Avl.Law.conversion.membership.case.recurrence
+            (&k \product &v) &l (&bk \product &bv) &r &h)
+          in &d.
         match &d with | cl | d' end.
         -- ipso (modus aequans (&IHl &ol), &cl).
         --
@@ -696,6 +736,10 @@ Proof.
         leibniz &ev in |- *.
         ipso (_ \disj ((Identity.reflexivity _) \disj _)).
       * intro d.
+        leibniz
+          (Tree.Avl.Law.conversion.membership.case.recurrence
+            (&k \product &v) &l (&k \product &bv) &r &h)
+          in &d.
         match &d with | cl | d' end.
         --
           let proof lk
@@ -724,6 +768,10 @@ Proof.
       * intro e.
         ipso (_ \disj (_ \disj (modus aequans (&IHr &or), &e))).
       * intro d.
+        leibniz
+          (Tree.Avl.Law.conversion.membership.case.recurrence
+            (&k \product &v) &l (&bk \product &bv) &r &h)
+          in &d.
         match &d with | cl | d' end.
         --
           let proof lk
@@ -813,8 +861,8 @@ Lemma inferior_cut
                       -> Tree.Avl.Measured (Tree.Avl.map \pi_1 w)
                         \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 w))
         \Conjunction (\forall (p : K \Product V),
-                        Tree.Binary.Contains p (w \into Tree.Binary (K \Product V))
-                        \Biconditional Tree.Binary.Contains p (u \into Tree.Binary (K \Product V))
+                        p \in (w \into Tree.Binary (K \Product V))
+                        \Biconditional p \in (u \into Tree.Binary (K \Product V))
                             \Conjunction Interval.Endpoint.Inferior R b (\pi_1 p)).
 Proof.
   intros K V E R O b u w o e.
@@ -863,8 +911,8 @@ Proof.
     + simpl.
       lemma members
         : \forall (p : &K \Product &V),
-            Tree.Binary.Contains p (&s2 \into Tree.Binary (&K \Product &V))
-            \Biconditional Tree.Binary.Contains p (&u \into Tree.Binary (&K \Product &V))
+            p \in (&s2 \into Tree.Binary (&K \Product &V))
+            \Biconditional p \in (&u \into Tree.Binary (&K \Product &V))
                 \Conjunction Interval.Endpoint.Inferior &R (Interval.Endpoint.Closed &a)
                               (\pi_1 p).
       {
@@ -925,8 +973,8 @@ Proof.
       }
       lemma members
         : \forall (p : &K \Product &V),
-            Tree.Binary.Contains p ((insert &kq &vq &s2) \into Tree.Binary (&K \Product &V))
-            \Biconditional Tree.Binary.Contains p (&u \into Tree.Binary (&K \Product &V))
+            p \in ((insert &kq &vq &s2) \into Tree.Binary (&K \Product &V))
+            \Biconditional p \in (&u \into Tree.Binary (&K \Product &V))
                 \Conjunction Interval.Endpoint.Inferior &R (Interval.Endpoint.Closed &a)
                               (\pi_1 p).
       {
@@ -983,8 +1031,8 @@ Proof.
   - match &z with | NegativeInfinity | Finite a | PositiveInfinity end.
       + lemma members
         : \forall (p : &K \Product &V),
-            Tree.Binary.Contains p (&u \into Tree.Binary (&K \Product &V))
-            \Biconditional Tree.Binary.Contains p (&u \into Tree.Binary (&K \Product &V))
+            p \in (&u \into Tree.Binary (&K \Product &V))
+            \Biconditional p \in (&u \into Tree.Binary (&K \Product &V))
                 \Conjunction Interval.Endpoint.Inferior R (Interval.Endpoint.Open \ninf)
                               (\pi_1 p).
       {
@@ -1047,8 +1095,8 @@ Proof.
       }
       lemma members
         : \forall (p : &K \Product &V),
-            Tree.Binary.Contains p (&s2 \into Tree.Binary (&K \Product &V))
-            \Biconditional Tree.Binary.Contains p (&u \into Tree.Binary (&K \Product &V))
+            p \in (&s2 \into Tree.Binary (&K \Product &V))
+            \Biconditional p \in (&u \into Tree.Binary (&K \Product &V))
                 \Conjunction Interval.Endpoint.Inferior &R (Interval.Endpoint.Open (Finite &a))
                               (\pi_1 p).
       {
@@ -1068,9 +1116,8 @@ Proof.
       ipso (&o2 \conj (&shape \conj &members)).
     + lemma members
         : \forall (p : &K \Product &V),
-            Tree.Binary.Contains p
-              ((@Tree.Avl.Leaf (&K \Product &V)) \into Tree.Binary (&K \Product &V))
-            \Biconditional Tree.Binary.Contains p (&u \into Tree.Binary (&K \Product &V))
+            p \in ((@Tree.Avl.Leaf (&K \Product &V)) \into Tree.Binary (&K \Product &V))
+            \Biconditional p \in (&u \into Tree.Binary (&K \Product &V))
                 \Conjunction Interval.Endpoint.Inferior R (Interval.Endpoint.Open \pinf)
                               (\pi_1 p).
       {
@@ -1122,8 +1169,8 @@ Lemma superior_cut
                       -> Tree.Avl.Measured (Tree.Avl.map \pi_1 w)
                         \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 w))
         \Conjunction (\forall (p : K \Product V),
-                        Tree.Binary.Contains p (w \into Tree.Binary (K \Product V))
-                        \Biconditional Tree.Binary.Contains p (u \into Tree.Binary (K \Product V))
+                        p \in (w \into Tree.Binary (K \Product V))
+                        \Biconditional p \in (u \into Tree.Binary (K \Product V))
                             \Conjunction Interval.Endpoint.Superior R b (\pi_1 p)).
 Proof.
   intros K V E R O b u w o e.
@@ -1172,8 +1219,8 @@ Proof.
     + simpl.
       lemma members
         : \forall (p : &K \Product &V),
-            Tree.Binary.Contains p (&s1 \into Tree.Binary (&K \Product &V))
-            \Biconditional Tree.Binary.Contains p (&u \into Tree.Binary (&K \Product &V))
+            p \in (&s1 \into Tree.Binary (&K \Product &V))
+            \Biconditional p \in (&u \into Tree.Binary (&K \Product &V))
                 \Conjunction Interval.Endpoint.Superior &R (Interval.Endpoint.Closed &c)
                               (\pi_1 p).
       {
@@ -1234,8 +1281,8 @@ Proof.
       }
       lemma members
         : \forall (p : &K \Product &V),
-            Tree.Binary.Contains p ((insert &kq &vq &s1) \into Tree.Binary (&K \Product &V))
-            \Biconditional Tree.Binary.Contains p (&u \into Tree.Binary (&K \Product &V))
+            p \in ((insert &kq &vq &s1) \into Tree.Binary (&K \Product &V))
+            \Biconditional p \in (&u \into Tree.Binary (&K \Product &V))
                 \Conjunction Interval.Endpoint.Superior &R (Interval.Endpoint.Closed &c)
                               (\pi_1 p).
       {
@@ -1292,9 +1339,8 @@ Proof.
   - match &z with | NegativeInfinity | Finite c | PositiveInfinity end.
     + lemma members
         : \forall (p : &K \Product &V),
-            Tree.Binary.Contains p
-              ((@Tree.Avl.Leaf (&K \Product &V)) \into Tree.Binary (&K \Product &V))
-            \Biconditional Tree.Binary.Contains p (&u \into Tree.Binary (&K \Product &V))
+            p \in ((@Tree.Avl.Leaf (&K \Product &V)) \into Tree.Binary (&K \Product &V))
+            \Biconditional p \in (&u \into Tree.Binary (&K \Product &V))
                 \Conjunction Interval.Endpoint.Superior R (Interval.Endpoint.Open \ninf)
                               (\pi_1 p).
       {
@@ -1356,8 +1402,8 @@ Proof.
       }
       lemma members
         : \forall (p : &K \Product &V),
-            Tree.Binary.Contains p (&s1 \into Tree.Binary (&K \Product &V))
-            \Biconditional Tree.Binary.Contains p (&u \into Tree.Binary (&K \Product &V))
+            p \in (&s1 \into Tree.Binary (&K \Product &V))
+            \Biconditional p \in (&u \into Tree.Binary (&K \Product &V))
                 \Conjunction Interval.Endpoint.Superior &R (Interval.Endpoint.Open (Finite &c))
                               (\pi_1 p).
       {
@@ -1377,8 +1423,8 @@ Proof.
       ipso (&o1 \conj (&shape \conj &members)).
       + lemma members
         : \forall (p : &K \Product &V),
-            Tree.Binary.Contains p (&u \into Tree.Binary (&K \Product &V))
-            \Biconditional Tree.Binary.Contains p (&u \into Tree.Binary (&K \Product &V))
+            p \in (&u \into Tree.Binary (&K \Product &V))
+            \Biconditional p \in (&u \into Tree.Binary (&K \Product &V))
                 \Conjunction Interval.Endpoint.Superior R (Interval.Endpoint.Open \pinf)
                               (\pi_1 p).
       {
@@ -1437,8 +1483,8 @@ Theorem membership
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (i : Interval K) (t : Tree.Avl (K \Product V)) (p : K \Product V),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
-        (Tree.Binary.Contains p ((restrict i t) \into Tree.Binary (K \Product V))
-          \Biconditional Tree.Binary.Contains p (t \into Tree.Binary (K \Product V))
+        (p \in ((restrict i t) \into Tree.Binary (K \Product V))
+          \Biconditional p \in (t \into Tree.Binary (K \Product V))
               \Conjunction Interval.Contains (\pi_1 p) i).
 Proof.
   intros K V E R O i t p o.
@@ -3273,8 +3319,7 @@ Lemma tree_vacancy
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (m : Avl K V),
       (\forall (b : K \Product V),
-          \neg Tree.Binary.Contains b
-            (m \into Tree.Avl (K \Product V) \into Tree.Binary (K \Product V)))
+          b \notin (m \into Tree.Avl (K \Product V) \into Tree.Binary (K \Product V)))
       \Biconditional (\forall (k : K), find k m = None).
 Proof.
   intros K E V R O m.
@@ -3355,8 +3400,7 @@ Proof.
     let proof c := modus aequans (&search &k &v), &found.
     lemma least'
       : \forall (b : &K \Product &V),
-          Tree.Binary.Contains b
-            (&m \into Tree.Avl (&K \Product &V) \into Tree.Binary (&K \Product &V))
+          b \in (&m \into Tree.Avl (&K \Product &V) \into Tree.Binary (&K \Product &V))
           -> Closure.Reflexive &R &k (\pi_1 b).
     {
       intros b cb.
@@ -3427,8 +3471,7 @@ Proof.
     let proof c := modus aequans (&search &k &v), &found.
     lemma greatest'
       : \forall (b : &K \Product &V),
-          Tree.Binary.Contains b
-            (&m \into Tree.Avl (&K \Product &V) \into Tree.Binary (&K \Product &V))
+          b \in (&m \into Tree.Avl (&K \Product &V) \into Tree.Binary (&K \Product &V))
           -> Closure.Reflexive &R (\pi_1 b) &k.
     {
       intros b cb.
@@ -3466,8 +3509,7 @@ Proof.
   - intro above.
     lemma above'
       : \forall (b : &K \Product &V),
-          Tree.Binary.Contains b
-            (&m \into Tree.Avl (&K \Product &V) \into Tree.Binary (&K \Product &V))
+          b \in (&m \into Tree.Avl (&K \Product &V) \into Tree.Binary (&K \Product &V))
           -> &R &k (\pi_1 b).
     {
       intros b cb.
@@ -3518,8 +3560,7 @@ Proof.
     let proof c := modus aequans (&search &k' &v), &found.
     lemma between
       : \forall (b : &K \Product &V),
-          Tree.Binary.Contains b
-            (&m \into Tree.Avl (&K \Product &V) \into Tree.Binary (&K \Product &V))
+          b \in (&m \into Tree.Avl (&K \Product &V) \into Tree.Binary (&K \Product &V))
           -> &R &k' (\pi_1 b) -> \neg Closure.Reflexive &R (\pi_1 b) &k.
     {
       intros b cb g.
@@ -3561,8 +3602,7 @@ Proof.
   - intro below.
     lemma below'
       : \forall (b : &K \Product &V),
-          Tree.Binary.Contains b
-            (&m \into Tree.Avl (&K \Product &V) \into Tree.Binary (&K \Product &V))
+          b \in (&m \into Tree.Avl (&K \Product &V) \into Tree.Binary (&K \Product &V))
           -> &R (\pi_1 b) &k.
     {
       intros b cb.
@@ -3613,8 +3653,7 @@ Proof.
     let proof c := modus aequans (&search &k' &v), &found.
     lemma between
       : \forall (b : &K \Product &V),
-          Tree.Binary.Contains b
-            (&m \into Tree.Avl (&K \Product &V) \into Tree.Binary (&K \Product &V))
+          b \in (&m \into Tree.Avl (&K \Product &V) \into Tree.Binary (&K \Product &V))
           -> &R (\pi_1 b) &k' -> \neg Closure.Reflexive &R &k (\pi_1 b).
     {
       intros b cb g.

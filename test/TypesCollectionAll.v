@@ -394,7 +394,7 @@ Example types_collection_all_computes_tree_binary_mirror
 
 Example types_collection_all_delivers_tree_binary_contains
   : forall (A : Type) (a : A) (t : Tree.Binary A), Prop
-  := fun (A : Type) (a : A) (t : Tree.Binary A) . Tree.Binary.Contains a t.
+  := fun (A : Type) (a : A) (t : Tree.Binary A) . a \in t.
 
 Example types_collection_all_delivers_tree_binary_quantifiers
   : forall (A : Type) (P : A -> Prop) (t : Tree.Binary A), Prop
@@ -464,7 +464,7 @@ Example types_collection_all_delivers_tree_binary_mapping_preservation_height
 
 Example types_collection_all_delivers_tree_binary_mapping_preservation_membership
   : forall (A : Type) (B : Type) (f : A -> B) (a : A) (t : Tree.Binary A),
-      Tree.Binary.Contains a t -> Tree.Binary.Contains (f a) (Tree.Binary.map f t)
+      a \in t -> f a \in Tree.Binary.map f t
   := @Tree.Binary.Law.mapping.preservation.membership.
 
 Example types_collection_all_delivers_tree_binary_mirroring_involution
@@ -531,15 +531,15 @@ Example types_collection_all_delivers_tree_binary_quantification_all_case_recurr
       = And.and (Tree.Binary.test.all p l) (And.and (p a) (Tree.Binary.test.all p r))
   := @Tree.Binary.Law.quantification.all.case.recurrence.
 
-Example types_collection_all_delivers_tree_binary_membership_case_base
+Example types_collection_all_delivers_tree_binary_membership_test_case_base
   : forall (A : Type) (C : Comparable A) (a : A), Tree.Binary.test.member a (@Tree.Binary.Leaf A) = false
-  := @Tree.Binary.Law.membership.case.base.
+  := @Tree.Binary.Law.membership.test.case.base.
 
-Example types_collection_all_delivers_tree_binary_membership_case_recurrence
+Example types_collection_all_delivers_tree_binary_membership_test_case_recurrence
   : forall (A : Type) (C : Comparable A) (a : A) (l : Tree.Binary A) (b : A) (r : Tree.Binary A),
       Tree.Binary.test.member a (Tree.Binary.Node l b r)
       = Or.or (Tree.Binary.test.member a l) (Or.or (a == b) (Tree.Binary.test.member a r))
-  := @Tree.Binary.Law.membership.case.recurrence.
+  := @Tree.Binary.Law.membership.test.case.recurrence.
 
 Example types_collection_all_delivers_tree_binary_equality_case_base
   : forall (A : Type) (tester : A -> A -> Bool),
@@ -590,7 +590,7 @@ Example types_collection_all_delivers_tree_binary_mirroring_preservation_height
 
 Example types_collection_all_delivers_tree_binary_mirroring_preservation_membership
   : forall (A : Type) (a : A) (t : Tree.Binary A),
-      Tree.Binary.Contains a (Tree.Binary.mirror t) <-> Tree.Binary.Contains a t
+      a \in Tree.Binary.mirror t <-> a \in t
   := @Tree.Binary.Law.mirroring.preservation.membership.
 
 Example types_collection_all_delivers_tree_binary_conversion_mirroring
@@ -601,7 +601,7 @@ Example types_collection_all_delivers_tree_binary_conversion_mirroring
 
 Example types_collection_all_delivers_tree_binary_conversion_membership
   : forall (A : Type) (a : A) (t : Tree.Binary A),
-      Tree.Binary.Contains a t <-> a \in (t \into \List[A])
+      a \in t <-> a \in (t \into \List[A])
   := @Tree.Binary.Law.conversion.membership.
 
 Example types_collection_all_delivers_tree_binary_conversion_all
@@ -616,12 +616,12 @@ Example types_collection_all_delivers_tree_binary_conversion_any
 
 Example types_collection_all_delivers_tree_binary_quantification_all_specification
   : forall (A : Type) (P : A -> Prop) (t : Tree.Binary A),
-      Tree.Binary.All P t <-> (forall (a : A), Tree.Binary.Contains a t -> P a)
+      Tree.Binary.All P t <-> (forall (a : A), a \in t -> P a)
   := @Tree.Binary.Law.quantification.all.specification.
 
 Example types_collection_all_delivers_tree_binary_quantification_any_specification
   : forall (A : Type) (P : A -> Prop) (t : Tree.Binary A),
-      Tree.Binary.Any P t <-> (forsome (a : A), Tree.Binary.Contains a t /\ P a)
+      Tree.Binary.Any P t <-> (forsome (a : A), a \in t /\ P a)
   := @Tree.Binary.Law.quantification.any.specification.
 
 Example types_collection_all_computes_tree_binary_test_all
@@ -666,7 +666,7 @@ Example types_collection_all_computes_tree_bst_test_member
 Example types_collection_all_delivers_tree_bst_search_specification
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       forall (a : A) (t : Tree.Binary A),
-        Tree.Bst.Ordered R t -> (Tree.Bst.test.member a t = true <-> Tree.Binary.Contains a t)
+        Tree.Bst.Ordered R t -> (Tree.Bst.test.member a t = true <-> a \in t)
   := @Tree.Bst.Law.search.specification.
 
 Example types_collection_all_computes_tree_bst_test_ordered
@@ -1751,7 +1751,7 @@ Example types_collection_all_delivers_tree_bst_insertion_all
 Example types_collection_all_delivers_tree_bst_insertion_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       forall (a : A) (b : A) (t : Tree.Binary A),
-        Tree.Binary.Contains b (Tree.Bst.insert a t) <-> b = a \/ Tree.Binary.Contains b t
+        b \in Tree.Bst.insert a t <-> b = a \/ b \in t
   := @Tree.Bst.Law.insertion.membership.
 
 Example types_collection_all_delivers_tree_bst_insertion_preservation
@@ -1811,7 +1811,7 @@ Example types_collection_all_delivers_tree_bst_popping_minimum_absence_specifica
 Example types_collection_all_delivers_tree_bst_popping_minimum_membership
   : forall (A : Type) (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
       Tree.Bst.pop.minimum t = Some (m \product rest) ->
-      forall (b : A), Tree.Binary.Contains b t <-> b = m \/ Tree.Binary.Contains b rest
+      forall (b : A), b \in t <-> b = m \/ b \in rest
   := @Tree.Bst.Law.popping.minimum.membership.
 
 Example types_collection_all_delivers_tree_bst_popping_minimum_minimality
@@ -1830,8 +1830,8 @@ Example types_collection_all_delivers_tree_bst_popping_minimum_preservation
 
 Example types_collection_all_delivers_tree_bst_joining_membership
   : forall (A : Type) (l : Tree.Binary A) (r : Tree.Binary A) (b : A),
-      Tree.Binary.Contains b (Tree.Bst.join l r)
-      <-> Tree.Binary.Contains b l \/ Tree.Binary.Contains b r
+      b \in Tree.Bst.join l r
+      <-> b \in l \/ b \in r
   := @Tree.Bst.Law.joining.membership.
 
 Example types_collection_all_delivers_tree_bst_joining_preservation
@@ -1847,7 +1847,7 @@ Example types_collection_all_delivers_tree_bst_removal_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       forall (a : A) (b : A) (t : Tree.Binary A),
         Tree.Bst.Ordered R t ->
-        (Tree.Binary.Contains b (Tree.Bst.remove a t) <-> Tree.Binary.Contains b t /\ ~ (b = a))
+        (b \in Tree.Bst.remove a t <-> b \in t /\ ~ (b = a))
   := @Tree.Bst.Law.removal.membership.
 
 Example types_collection_all_delivers_tree_bst_removal_preservation
@@ -2010,13 +2010,13 @@ Example types_collection_all_delivers_tree_avl_search_specification
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       forall (a : A) (t : Tree.Avl A),
         Tree.Avl.Ordered R t ->
-        (Tree.Avl.test.member a t = true <-> Tree.Binary.Contains a (t \into Tree.Binary A))
+        (Tree.Avl.test.member a t = true <-> a \in (t \into Tree.Binary A))
   := @Tree.Avl.Law.search.specification.
 
 Example types_collection_all_delivers_tree_avl_rotation_right_membership
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A) (b : A),
-      Tree.Binary.Contains b ((Tree.Avl.rotate.right l a r) \into Tree.Binary A)
-      <-> Tree.Binary.Contains b ((Tree.Avl.node l a r) \into Tree.Binary A)
+      b \in ((Tree.Avl.rotate.right l a r) \into Tree.Binary A)
+      <-> b \in ((Tree.Avl.node l a r) \into Tree.Binary A)
   := @Tree.Avl.Law.rotation.right.membership.
 
 Example types_collection_all_delivers_tree_avl_rotation_right_order
@@ -2028,8 +2028,8 @@ Example types_collection_all_delivers_tree_avl_rotation_right_order
 
 Example types_collection_all_delivers_tree_avl_rotation_left_membership
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A) (b : A),
-      Tree.Binary.Contains b ((Tree.Avl.rotate.left l a r) \into Tree.Binary A)
-      <-> Tree.Binary.Contains b ((Tree.Avl.node l a r) \into Tree.Binary A)
+      b \in ((Tree.Avl.rotate.left l a r) \into Tree.Binary A)
+      <-> b \in ((Tree.Avl.node l a r) \into Tree.Binary A)
   := @Tree.Avl.Law.rotation.left.membership.
 
 Example types_collection_all_delivers_tree_avl_rotation_left_order
@@ -2041,8 +2041,8 @@ Example types_collection_all_delivers_tree_avl_rotation_left_order
 
 Example types_collection_all_delivers_tree_avl_balancing_membership
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A) (b : A),
-      Tree.Binary.Contains b ((Tree.Avl.balance l a r) \into Tree.Binary A)
-      <-> Tree.Binary.Contains b ((Tree.Avl.node l a r) \into Tree.Binary A)
+      b \in ((Tree.Avl.balance l a r) \into Tree.Binary A)
+      <-> b \in ((Tree.Avl.node l a r) \into Tree.Binary A)
   := @Tree.Avl.Law.balancing.membership.
 
 Example types_collection_all_delivers_tree_avl_balancing_order
@@ -2055,8 +2055,8 @@ Example types_collection_all_delivers_tree_avl_balancing_order
 Example types_collection_all_delivers_tree_avl_insertion_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       forall (a : A) (b : A) (t : Tree.Avl A),
-        Tree.Binary.Contains b ((Tree.Avl.insert a t) \into Tree.Binary A)
-        <-> b = a \/ Tree.Binary.Contains b (t \into Tree.Binary A)
+        b \in ((Tree.Avl.insert a t) \into Tree.Binary A)
+        <-> b = a \/ b \in (t \into Tree.Binary A)
   := @Tree.Avl.Law.insertion.membership.
 
 Example types_collection_all_delivers_tree_avl_insertion_preservation_order
@@ -2119,8 +2119,8 @@ Example types_collection_all_delivers_tree_avl_popping_minimum_membership
   : forall (A : Type) (t : Tree.Avl A) (m : A) (rest : Tree.Avl A),
       Tree.Avl.pop.minimum t = Some (m \product rest) ->
       forall (b : A),
-        Tree.Binary.Contains b (t \into Tree.Binary A)
-          <-> b = m \/ Tree.Binary.Contains b (rest \into Tree.Binary A)
+        b \in (t \into Tree.Binary A)
+          <-> b = m \/ b \in (rest \into Tree.Binary A)
   := @Tree.Avl.Law.popping.minimum.membership.
 
 Example types_collection_all_delivers_tree_avl_popping_minimum_minimality
@@ -2165,9 +2165,9 @@ Example types_collection_all_delivers_tree_avl_popping_minimum_shrinkage
 
 Example types_collection_all_delivers_tree_avl_joining_membership
   : forall (A : Type) (l : Tree.Avl A) (r : Tree.Avl A) (b : A),
-      Tree.Binary.Contains b ((Tree.Avl.join l r) \into Tree.Binary A)
-      <-> Tree.Binary.Contains b (l \into Tree.Binary A)
-        \/ Tree.Binary.Contains b (r \into Tree.Binary A)
+      b \in ((Tree.Avl.join l r) \into Tree.Binary A)
+      <-> b \in (l \into Tree.Binary A)
+        \/ b \in (r \into Tree.Binary A)
   := @Tree.Avl.Law.joining.membership.
 
 Example types_collection_all_delivers_tree_avl_joining_preservation_order
@@ -2197,8 +2197,8 @@ Example types_collection_all_delivers_tree_avl_removal_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       forall (a : A) (b : A) (t : Tree.Avl A),
         Tree.Avl.Ordered R t ->
-        (Tree.Binary.Contains b ((Tree.Avl.remove a t) \into Tree.Binary A)
-          <-> Tree.Binary.Contains b (t \into Tree.Binary A) /\ ~ (b = a))
+        (b \in ((Tree.Avl.remove a t) \into Tree.Binary A)
+          <-> b \in (t \into Tree.Binary A) /\ ~ (b = a))
   := @Tree.Avl.Law.removal.membership.
 
 Example types_collection_all_delivers_tree_avl_removal_preservation_order
@@ -2378,15 +2378,15 @@ Example types_collection_all_delivers_tree_avl_mapping_preservation_size
 
 Example types_collection_all_delivers_tree_avl_mapping_preservation_membership
   : forall (A : Type) (B : Type) (f : A -> B) (a : A) (t : Tree.Avl A),
-      Tree.Binary.Contains a (t \into Tree.Binary A)
-      -> Tree.Binary.Contains (f a) ((Tree.Avl.map f t) \into Tree.Binary B)
+      a \in (t \into Tree.Binary A)
+      -> f a \in ((Tree.Avl.map f t) \into Tree.Binary B)
   := @Tree.Avl.Law.mapping.preservation.membership.
 
 Example types_collection_all_delivers_tree_avl_contains
   : forall (A : Type) (a : A) (t : Tree.Avl A),
-      Tree.Avl.Contains a t = Tree.Binary.Contains a (t \into Tree.Binary A)
+      Tree.Avl.Contains a t = (a \in (t \into Tree.Binary A))
   := fun (A : Type) (a : A) (t : Tree.Avl A) .
-      Identity.reflexivity (Tree.Binary.Contains a (t \into Tree.Binary A)).
+      Identity.reflexivity (a \in (t \into Tree.Binary A)).
 
 Example types_collection_all_delivers_tree_avl_sized
   : forall (A : Type) (t : Tree.Avl A),
@@ -3841,9 +3841,9 @@ Example types_collection_all_delivers_map_avl_tree_insertion_membership
   : forall (K : Type) (V : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R),
       forall (k : K) (v : V) (t : Tree.Avl (Product K V)) (p : Product K V),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
-        (Tree.Binary.Contains p ((Map.Avl.tree.insert k v t) \into Tree.Binary (K \Product V))
+        (p \in ((Map.Avl.tree.insert k v t) \into Tree.Binary (K \Product V))
           <-> p = (k \product v)
-              \/ (Tree.Binary.Contains p (t \into Tree.Binary (K \Product V))
+              \/ (p \in (t \into Tree.Binary (K \Product V))
                   /\ ~ (\pi_1 p = k)))
   := @Map.Avl.Law.tree.insertion.membership.
 
@@ -3851,8 +3851,8 @@ Example types_collection_all_delivers_map_avl_tree_removal_membership
   : forall (K : Type) (V : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R),
       forall (k : K) (t : Tree.Avl (Product K V)) (p : Product K V),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
-        (Tree.Binary.Contains p ((Map.Avl.tree.remove k t) \into Tree.Binary (K \Product V))
-          <-> Tree.Binary.Contains p (t \into Tree.Binary (K \Product V)) /\ ~ (\pi_1 p = k))
+        (p \in ((Map.Avl.tree.remove k t) \into Tree.Binary (K \Product V))
+          <-> p \in (t \into Tree.Binary (K \Product V)) /\ ~ (\pi_1 p = k))
   := @Map.Avl.Law.tree.removal.membership.
 
 Example types_collection_all_delivers_map_avl_tree_search_specification
@@ -3860,7 +3860,7 @@ Example types_collection_all_delivers_map_avl_tree_search_specification
       forall (k : K) (v : V) (t : Tree.Avl (Product K V)),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
         (Map.Avl.tree.find k t = Some v
-          <-> Tree.Binary.Contains (k \product v) (t \into Tree.Binary (K \Product V)))
+          <-> (k \product v) \in (t \into Tree.Binary (K \Product V)))
   := @Map.Avl.Law.tree.search.specification.
 
 Example types_collection_all_delivers_map_avl_conversion_injectivity
@@ -4151,7 +4151,7 @@ Example types_collection_all_computes_tree_avl_floor_ceiling
 Example types_collection_all_delivers_tree_avl_minimum_absence_specification
   : forall (A : Type) (t : Tree.Avl A),
       Tree.Avl.minimum t = None
-      <-> (forall (a : A), ~ Tree.Binary.Contains a (t \into Tree.Binary A))
+      <-> (forall (a : A), a \notin (t \into Tree.Binary A))
   := @Tree.Avl.Law.minimum.absence.specification.
 
 Example types_collection_all_delivers_tree_avl_minimum_specification
@@ -4159,16 +4159,16 @@ Example types_collection_all_delivers_tree_avl_minimum_specification
       forall (key : A -> K) (a : A) (t : Tree.Avl A),
         Tree.Avl.Ordered R (Tree.Avl.map key t)
         -> (Tree.Avl.minimum t = Some a
-            <-> Tree.Binary.Contains a (t \into Tree.Binary A)
+            <-> a \in (t \into Tree.Binary A)
                 /\ (forall (b : A),
-                      Tree.Binary.Contains b (t \into Tree.Binary A)
+                      b \in (t \into Tree.Binary A)
                       -> Closure.Reflexive R (key a) (key b)))
   := @Tree.Avl.Law.minimum.specification.
 
 Example types_collection_all_delivers_tree_avl_maximum_absence_specification
   : forall (A : Type) (t : Tree.Avl A),
       Tree.Avl.maximum t = None
-      <-> (forall (a : A), ~ Tree.Binary.Contains a (t \into Tree.Binary A))
+      <-> (forall (a : A), a \notin (t \into Tree.Binary A))
   := @Tree.Avl.Law.maximum.absence.specification.
 
 Example types_collection_all_delivers_tree_avl_maximum_specification
@@ -4176,9 +4176,9 @@ Example types_collection_all_delivers_tree_avl_maximum_specification
       forall (key : A -> K) (a : A) (t : Tree.Avl A),
         Tree.Avl.Ordered R (Tree.Avl.map key t)
         -> (Tree.Avl.maximum t = Some a
-            <-> Tree.Binary.Contains a (t \into Tree.Binary A)
+            <-> a \in (t \into Tree.Binary A)
                 /\ (forall (b : A),
-                      Tree.Binary.Contains b (t \into Tree.Binary A)
+                      b \in (t \into Tree.Binary A)
                       -> Closure.Reflexive R (key b) (key a)))
   := @Tree.Avl.Law.maximum.specification.
 
@@ -4188,7 +4188,7 @@ Example types_collection_all_delivers_tree_avl_floor_absence_specification
         Tree.Avl.Ordered R (Tree.Avl.map key t)
         -> (Tree.Avl.floor key k t = None
             <-> (forall (a : A),
-                  Tree.Binary.Contains a (t \into Tree.Binary A) -> R k (key a)))
+                  a \in (t \into Tree.Binary A) -> R k (key a)))
   := @Tree.Avl.Law.floor.absence.specification.
 
 Example types_collection_all_delivers_tree_avl_floor_specification
@@ -4196,10 +4196,10 @@ Example types_collection_all_delivers_tree_avl_floor_specification
       forall (key : A -> K) (k : K) (a : A) (t : Tree.Avl A),
         Tree.Avl.Ordered R (Tree.Avl.map key t)
         -> (Tree.Avl.floor key k t = Some a
-            <-> Tree.Binary.Contains a (t \into Tree.Binary A)
+            <-> a \in (t \into Tree.Binary A)
                 /\ Closure.Reflexive R (key a) k
                 /\ (forall (b : A),
-                      Tree.Binary.Contains b (t \into Tree.Binary A)
+                      b \in (t \into Tree.Binary A)
                       -> R (key a) (key b) -> ~ Closure.Reflexive R (key b) k))
   := @Tree.Avl.Law.floor.specification.
 
@@ -4209,7 +4209,7 @@ Example types_collection_all_delivers_tree_avl_ceiling_absence_specification
         Tree.Avl.Ordered R (Tree.Avl.map key t)
         -> (Tree.Avl.ceiling key k t = None
             <-> (forall (a : A),
-                  Tree.Binary.Contains a (t \into Tree.Binary A) -> R (key a) k))
+                  a \in (t \into Tree.Binary A) -> R (key a) k))
   := @Tree.Avl.Law.ceiling.absence.specification.
 
 Example types_collection_all_delivers_tree_avl_ceiling_specification
@@ -4217,10 +4217,10 @@ Example types_collection_all_delivers_tree_avl_ceiling_specification
       forall (key : A -> K) (k : K) (a : A) (t : Tree.Avl A),
         Tree.Avl.Ordered R (Tree.Avl.map key t)
         -> (Tree.Avl.ceiling key k t = Some a
-            <-> Tree.Binary.Contains a (t \into Tree.Binary A)
+            <-> a \in (t \into Tree.Binary A)
                 /\ Closure.Reflexive R k (key a)
                 /\ (forall (b : A),
-                      Tree.Binary.Contains b (t \into Tree.Binary A)
+                      b \in (t \into Tree.Binary A)
                       -> R (key b) (key a) -> ~ Closure.Reflexive R k (key b)))
   := @Tree.Avl.Law.ceiling.specification.
 
@@ -4259,8 +4259,8 @@ Example types_collection_all_computes_tree_avl_split
 
 Example types_collection_all_delivers_tree_avl_linking_right_membership
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A) (c : A),
-      Tree.Binary.Contains c ((Tree.Avl.link.right l a r) \into Tree.Binary A)
-      <-> Tree.Binary.Contains c ((Tree.Avl.node l a r) \into Tree.Binary A)
+      c \in ((Tree.Avl.link.right l a r) \into Tree.Binary A)
+      <-> c \in ((Tree.Avl.node l a r) \into Tree.Binary A)
   := @Tree.Avl.Law.linking.right.membership.
 
 Example types_collection_all_delivers_tree_avl_linking_right_measurement
@@ -4287,8 +4287,8 @@ Example types_collection_all_delivers_tree_avl_linking_right_order
 
 Example types_collection_all_delivers_tree_avl_linking_left_membership
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A) (c : A),
-      Tree.Binary.Contains c ((Tree.Avl.link.left l a r) \into Tree.Binary A)
-      <-> Tree.Binary.Contains c ((Tree.Avl.node l a r) \into Tree.Binary A)
+      c \in ((Tree.Avl.link.left l a r) \into Tree.Binary A)
+      <-> c \in ((Tree.Avl.node l a r) \into Tree.Binary A)
   := @Tree.Avl.Law.linking.left.membership.
 
 Example types_collection_all_delivers_tree_avl_linking_left_measurement
@@ -4315,8 +4315,8 @@ Example types_collection_all_delivers_tree_avl_linking_left_order
 
 Example types_collection_all_delivers_tree_avl_linking_membership
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A) (c : A),
-      Tree.Binary.Contains c ((Tree.Avl.link l a r) \into Tree.Binary A)
-      <-> Tree.Binary.Contains c ((Tree.Avl.node l a r) \into Tree.Binary A)
+      c \in ((Tree.Avl.link l a r) \into Tree.Binary A)
+      <-> c \in ((Tree.Avl.node l a r) \into Tree.Binary A)
   := @Tree.Avl.Law.linking.membership.
 
 Example types_collection_all_delivers_tree_avl_linking_preservation_order
@@ -4365,9 +4365,8 @@ Example types_collection_all_delivers_tree_avl_splitting_below
   : forall (A : Type) (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R),
       forall (key : A -> K) (k : K) (t : Tree.Avl A) (c : A),
         Tree.Avl.Ordered R (Tree.Avl.map key t)
-        -> (Tree.Binary.Contains c
-              ((\pi_1 (Tree.Avl.split key k t)) \into Tree.Binary A)
-            <-> Tree.Binary.Contains c (t \into Tree.Binary A) /\ R (key c) k)
+        -> (c \in ((\pi_1 (Tree.Avl.split key k t)) \into Tree.Binary A)
+            <-> c \in (t \into Tree.Binary A) /\ R (key c) k)
   := @Tree.Avl.Law.splitting.below.
 
 Example types_collection_all_delivers_tree_avl_splitting_middle
@@ -4375,16 +4374,15 @@ Example types_collection_all_delivers_tree_avl_splitting_middle
       forall (key : A -> K) (k : K) (t : Tree.Avl A) (b : A),
         Tree.Avl.Ordered R (Tree.Avl.map key t)
         -> (\pi_1 (\pi_2 (Tree.Avl.split key k t)) = Some b
-            <-> Tree.Binary.Contains b (t \into Tree.Binary A) /\ key b = k)
+            <-> b \in (t \into Tree.Binary A) /\ key b = k)
   := @Tree.Avl.Law.splitting.middle.
 
 Example types_collection_all_delivers_tree_avl_splitting_above
   : forall (A : Type) (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R),
       forall (key : A -> K) (k : K) (t : Tree.Avl A) (c : A),
         Tree.Avl.Ordered R (Tree.Avl.map key t)
-        -> (Tree.Binary.Contains c
-              ((\pi_2 (\pi_2 (Tree.Avl.split key k t))) \into Tree.Binary A)
-            <-> Tree.Binary.Contains c (t \into Tree.Binary A) /\ R k (key c))
+        -> (c \in ((\pi_2 (\pi_2 (Tree.Avl.split key k t))) \into Tree.Binary A)
+            <-> c \in (t \into Tree.Binary A) /\ R k (key c))
   := @Tree.Avl.Law.splitting.above.
 
 Example types_collection_all_delivers_tree_avl_splitting_preservation_measurement
@@ -4726,8 +4724,8 @@ Example types_collection_all_delivers_map_avl_tree_restriction_membership
   : forall (K : Type) (V : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R),
       forall (i : Interval K) (t : Tree.Avl (Product K V)) (p : Product K V),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
-        (Tree.Binary.Contains p ((Map.Avl.tree.restrict i t) \into Tree.Binary (K \Product V))
-          <-> Tree.Binary.Contains p (t \into Tree.Binary (K \Product V))
+        (p \in ((Map.Avl.tree.restrict i t) \into Tree.Binary (K \Product V))
+          <-> p \in (t \into Tree.Binary (K \Product V))
               /\ Interval.Contains (\pi_1 p) i)
   := @Map.Avl.Law.tree.restriction.membership.
 
@@ -5703,7 +5701,7 @@ Example types_collection_all_computes_tree_binary_test_member
 
 Example types_collection_all_delivers_tree_binary_membership_reflection
   : forall (a : Nat0) (t : Tree.Binary Nat0),
-      Assert (Tree.Binary.test.member a t) <-> Tree.Binary.Contains a t
+      Assert (Tree.Binary.test.member a t) <-> a \in t
   := Tree.Binary.Law.membership.reflection.
 
 Example types_collection_all_computes_tree_heap_test_member
@@ -7135,3 +7133,19 @@ Example types_collection_all_delivers_list_plus_membership_cases
 Example types_collection_all_delivers_list_plus_conversion_list_base
   : forall (A : Type) (a : A), (List.Plus.Singleton a) \into \List[A] = (a :: [])%list
   := @List.Plus.Law.conversion.into.list.case.base.
+
+Example types_collection_all_delivers_tree_binary_membership_cases
+  : (forall (A : Type) (a : A), (a \in (Tree.Binary.Leaf : Tree.Binary A)) = Falsum)
+    /\ (forall (A : Type) (a : A) (l : Tree.Binary A) (b : A) (r : Tree.Binary A),
+         (a \in Tree.Binary.Node l b r) = (a \in l \/ a = b \/ a \in r))
+  := @Tree.Binary.Law.membership.case.base \conj @Tree.Binary.Law.membership.case.recurrence.
+
+Example types_collection_all_delivers_tree_avl_conversion_membership
+  : (forall (A : Type) (a : A) (l : Tree.Avl A) (b : A) (r : Tree.Avl A) (h : Nat0.Fast),
+      (a \in ((Tree.Avl.Node l b r h) \into Tree.Binary A))
+      = (a \in (l \into Tree.Binary A) \/ a = b \/ a \in (r \into Tree.Binary A)))
+    /\ (forall (A : Type) (a : A) (l : Tree.Avl A) (b : A) (r : Tree.Avl A),
+         (a \in ((Tree.Avl.node l b r) \into Tree.Binary A))
+         = (a \in (l \into Tree.Binary A) \/ a = b \/ a \in (r \into Tree.Binary A)))
+  := @Tree.Avl.Law.conversion.membership.case.recurrence
+       \conj @Tree.Avl.Law.conversion.membership.construction.

@@ -1034,7 +1034,7 @@ Proof.
   - intro none.
     lemma empty
       : \forall (a : &A),
-          \neg Tree.Binary.Contains a (&s \into Tree.Canonical &A \into Tree.Binary &A).
+          a \notin (&s \into Tree.Canonical &A \into Tree.Binary &A).
     {
       intro a.
       intro c.
@@ -1079,7 +1079,7 @@ Proof.
     let proof c := modus aequans (Tree.Bst.Law.search.specification &a _ &o), &found.
     lemma least'
       : \forall (b : &A),
-          Tree.Binary.Contains b (&s \into Tree.Canonical &A \into Tree.Binary &A)
+          b \in (&s \into Tree.Canonical &A \into Tree.Binary &A)
           -> Closure.Reflexive &R &a b.
     {
       intros b cb.
@@ -1122,7 +1122,7 @@ Proof.
   - intro none.
     lemma empty
       : \forall (a : &A),
-          \neg Tree.Binary.Contains a (&s \into Tree.Canonical &A \into Tree.Binary &A).
+          a \notin (&s \into Tree.Canonical &A \into Tree.Binary &A).
     {
       intro a.
       intro c.
@@ -1167,7 +1167,7 @@ Proof.
     let proof c := modus aequans (Tree.Bst.Law.search.specification &a _ &o), &found.
     lemma greatest'
       : \forall (b : &A),
-          Tree.Binary.Contains b (&s \into Tree.Canonical &A \into Tree.Binary &A)
+          b \in (&s \into Tree.Canonical &A \into Tree.Binary &A)
           -> Closure.Reflexive &R b &a.
     {
       intros b cb.
@@ -1202,7 +1202,7 @@ Proof.
   - intro above.
     lemma above'
       : \forall (b : &A),
-          Tree.Binary.Contains b (&s \into Tree.Canonical &A \into Tree.Binary &A)
+          b \in (&s \into Tree.Canonical &A \into Tree.Binary &A)
           -> &R &a b.
     {
       intros b cb.
@@ -1253,7 +1253,7 @@ Proof.
     let proof cb := modus aequans (Tree.Bst.Law.search.specification &b _ &o), &found.
     lemma between
       : \forall (c : &A),
-          Tree.Binary.Contains c (&s \into Tree.Canonical &A \into Tree.Binary &A)
+          c \in (&s \into Tree.Canonical &A \into Tree.Binary &A)
           -> &R &b c -> \neg Closure.Reflexive &R c &a.
     {
       intros c cc g.
@@ -1290,7 +1290,7 @@ Proof.
   - intro below.
     lemma below'
       : \forall (b : &A),
-          Tree.Binary.Contains b (&s \into Tree.Canonical &A \into Tree.Binary &A)
+          b \in (&s \into Tree.Canonical &A \into Tree.Binary &A)
           -> &R b &a.
     {
       intros b cb.
@@ -1341,7 +1341,7 @@ Proof.
     let proof cb := modus aequans (Tree.Bst.Law.search.specification &b _ &o), &found.
     lemma between
       : \forall (c : &A),
-          Tree.Binary.Contains c (&s \into Tree.Canonical &A \into Tree.Binary &A)
+          c \in (&s \into Tree.Canonical &A \into Tree.Binary &A)
           -> &R c &b -> \neg Closure.Reflexive &R &a c.
     {
       intros c cc g.

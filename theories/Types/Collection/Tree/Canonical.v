@@ -188,7 +188,7 @@ Definition equal_to
 Definition Contains
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (t : Canonical A) .
-  Tree.Binary.Contains a (t \into Tree.Binary A).
+  a \in (t \into Tree.Binary A).
 
 (* The number of elements. *)
 (* Tree.Canonical.size *)
