@@ -2384,7 +2384,7 @@ Example types_collection_all_delivers_tree_avl_mapping_preservation_membership
 
 Example types_collection_all_delivers_tree_avl_contains
   : forall (A : Type) (a : A) (t : Tree.Avl A),
-      Tree.Avl.Contains a t = (a \in (t \into Tree.Binary A))
+      (a \in t) = (a \in (t \into Tree.Binary A))
   := fun (A : Type) (a : A) (t : Tree.Avl A) .
       Identity.reflexivity (a \in (t \into Tree.Binary A)).
 
@@ -2395,8 +2395,8 @@ Example types_collection_all_delivers_tree_avl_sized
       Identity.reflexivity (Tree.Binary.size (t \into Tree.Binary A)).
 
 Example types_collection_all_delivers_tree_avl_container
-  : forall (A : Type) (a : A) (t : Tree.Avl A), Container.Contains a t = Tree.Avl.Contains a t
-  := fun (A : Type) (a : A) (t : Tree.Avl A) . Identity.reflexivity (Tree.Avl.Contains a t).
+  : forall (A : Type) (a : A) (t : Tree.Avl A), Container.Contains a t = (a \in t)
+  := fun (A : Type) (a : A) (t : Tree.Avl A) . Identity.reflexivity (a \in t).
 
 Example types_collection_all_computes_tree_avl_iterable
   : List.collect
@@ -2505,7 +2505,7 @@ Example types_collection_all_delivers_tree_heap_max_top_maximality
 
 Example types_collection_all_delivers_tree_heap_contains
   : forall (A : Type) (a : A) (h : Tree.Heap A),
-      Tree.Heap.Contains a h = (a \in (h \into \List[A]))
+      (a \in h) = (a \in (h \into \List[A]))
   := fun (A : Type) (a : A) (h : Tree.Heap A) .
       Identity.reflexivity (a \in (h \into \List[A])).
 
@@ -2516,8 +2516,8 @@ Example types_collection_all_delivers_tree_heap_sized
       Identity.reflexivity (List.length (h \into \List[A])).
 
 Example types_collection_all_delivers_tree_heap_container
-  : forall (A : Type) (a : A) (h : Tree.Heap A), Container.Contains a h = Tree.Heap.Contains a h
-  := fun (A : Type) (a : A) (h : Tree.Heap A) . Identity.reflexivity (Tree.Heap.Contains a h).
+  : forall (A : Type) (a : A) (h : Tree.Heap A), Container.Contains a h = (a \in h)
+  := fun (A : Type) (a : A) (h : Tree.Heap A) . Identity.reflexivity (a \in h).
 
 Example types_collection_all_delivers_tree_heap_iteration_specification
   : forall (A : Type) (h : Tree.Heap A),
@@ -2877,7 +2877,7 @@ Example types_collection_all_delivers_menge_ordered_lattice_distributivity
 Example types_collection_all_delivers_menge_ordered_contains
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A)
         (s : Menge.Ordered A),
-      Menge.Ordered.Contains a s = (Menge.Ordered.test.member a s = true)
+      (a \in s) = (Menge.Ordered.test.member a s = true)
   := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A)
     (s : Menge.Ordered A) .
       Identity.reflexivity (Menge.Ordered.test.member a s = true).
@@ -2891,10 +2891,10 @@ Example types_collection_all_delivers_menge_ordered_sized
 Example types_collection_all_delivers_menge_ordered_container
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A)
         (s : Menge.Ordered A),
-      Container.Contains a s = Menge.Ordered.Contains a s
+      Container.Contains a s = (a \in s)
   := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A)
     (s : Menge.Ordered A) .
-      Identity.reflexivity (Menge.Ordered.Contains a s).
+      Identity.reflexivity (a \in s).
 
 Example types_collection_all_computes_menge_ordered_iterable
   : List.collect
@@ -2986,13 +2986,12 @@ Example types_collection_all_delivers_menge_ordered_order_strict_trichotomy
 
 Example types_collection_all_delivers_menge_ordered_membership_reflection
   : forall (a : Nat0) (s : Menge.Ordered Nat0),
-      Menge.Ordered.test.member a s = true <-> Menge.Ordered.Contains a s
+      Menge.Ordered.test.member a s = true <-> a \in s
   := Menge.Ordered.Law.membership.reflection.
 
 Example types_collection_all_delivers_menge_ordered_membership_by_reflection
   : 2%n0 \in ({ 1%n0, 2%n0 }%menge_ordered : Menge.Ordered Nat0).
 Proof.
-  unfold Container.Contains, Menge_Ordered_container in |- *.
   per reflexionem Menge.Ordered.Law.membership.reflection.
 Qed.
 
@@ -3027,7 +3026,6 @@ Example types_collection_all_computes_menge_of_menge
 Example types_collection_all_delivers_menge_membership_reflection
   : 2%n0 \in ({ 1%n0, 2%n0 }%menge : Menge Nat0).
 Proof.
-  unfold Container.Contains, Menge_container in |- *.
   per reflexionem Menge.Law.membership.reflection.
 Qed.
 
@@ -3265,7 +3263,7 @@ Example types_collection_all_computes_multiset_avl_filter
 Example types_collection_all_delivers_multiset_avl_membership_specification
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (a : K)
         (x : Multiset.Avl K),
-      Multiset.Avl.test.member a x = true <-> ~ (Multiset.Avl.count a x = Nat0.Fast.Zero)
+      a \in x <-> ~ (Multiset.Avl.count a x = Nat0.Fast.Zero)
   := @Multiset.Avl.Law.membership.specification.
 
 Example types_collection_all_delivers_multiset_avl_distinct_specification
@@ -3285,7 +3283,7 @@ Example types_collection_all_delivers_multiset_avl_filtering_specification
 Example types_collection_all_delivers_multiset_avl_membership_reflection
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (a : K)
         (x : Multiset.Avl K),
-      Assert (Multiset.Avl.test.member a x) <-> Multiset.Avl.Contains a x
+      Assert (Multiset.Avl.test.member a x) <-> a \in x
   := @Multiset.Avl.Law.membership.reflection.
 
 Example types_collection_all_delivers_multiset_avl_union_specification
@@ -3462,10 +3460,10 @@ Example types_collection_all_delivers_multiset_avl_sized
 Example types_collection_all_delivers_multiset_avl_container
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (a : K)
         (x : Multiset.Avl K),
-      Container.Contains a x = Multiset.Avl.Contains a x
+      Container.Contains a x = (a \in x)
   := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (a : K)
     (x : Multiset.Avl K) .
-      Identity.reflexivity (Multiset.Avl.Contains a x).
+      Identity.reflexivity (a \in x).
 
 Example types_collection_all_computes_multiset_avl_iterable
   : List.collect
@@ -3905,7 +3903,7 @@ Example types_collection_all_delivers_map_avl_membership_projection
 Example types_collection_all_delivers_map_avl_membership_specification
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type) (k : K)
         (m : Map.Avl K V),
-      Map.Avl.test.member k m = true <-> (forsome (v : V), Map.Avl.find k m = Some v)
+      k \in m <-> (forsome (v : V), Map.Avl.find k m = Some v)
   := @Map.Avl.Law.membership.specification.
 
 Example types_collection_all_delivers_map_avl_insertion_retrieval
@@ -4067,7 +4065,7 @@ Example types_collection_all_computes_map_avl_map
 Example types_collection_all_delivers_map_avl_contains
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type) (k : K)
         (m : Map.Avl K V),
-      Map.Avl.Contains k m = (Map.Avl.test.member k m = true)
+      (k \in m) = (Map.Avl.test.member k m = true)
   := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type) (k : K)
     (m : Map.Avl K V) .
       Identity.reflexivity (Map.Avl.test.member k m = true).
@@ -4083,10 +4081,10 @@ Example types_collection_all_delivers_map_avl_sized
 Example types_collection_all_delivers_map_avl_container
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type) (k : K)
         (m : Map.Avl K V),
-      Container.Contains k m = Map.Avl.Contains k m
+      Container.Contains k m = (k \in m)
   := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type) (k : K)
     (m : Map.Avl K V) .
-      Identity.reflexivity (Map.Avl.Contains k m).
+      Identity.reflexivity (k \in m).
 
 Example types_collection_all_computes_map_avl_iterable
   : List.collect
@@ -4726,14 +4724,14 @@ Example types_collection_all_delivers_map_avl_tree_restriction_membership
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
         (p \in ((Map.Avl.tree.restrict i t) \into Tree.Binary (K \Product V))
           <-> p \in (t \into Tree.Binary (K \Product V))
-              /\ Interval.Contains (\pi_1 p) i)
+              /\ (\pi_1 p) \in i)
   := @Map.Avl.Law.tree.restriction.membership.
 
 Example types_collection_all_delivers_map_avl_restriction_retrieval
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (i : Interval K) (k : K) (v : V) (m : Map.Avl K V),
       Map.Avl.find k (Map.Avl.restrict i m) = Some v
-      <-> Map.Avl.find k m = Some v /\ Interval.Contains k i
+      <-> Map.Avl.find k m = Some v /\ k \in i
   := @Map.Avl.Law.restriction.retrieval.
 
 Example types_collection_all_computes_list_fold_map
@@ -5231,16 +5229,15 @@ Example types_collection_all_computes_interval_test_member
 Example types_collection_all_delivers_interval_container
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (x : A)
         (i : Interval A),
-      Container.Contains x i = Interval.Contains x i
+      Container.Contains x i = (x \in i)
   := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (x : A)
     (i : Interval A) .
-      Identity.reflexivity (Interval.Contains x i).
+      Identity.reflexivity (x \in i).
 
 Example types_collection_all_delivers_interval_membership_notation
   : 3%n0 \in Interval.introduction
       (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open (Finite 5%n0)).
 Proof.
-  unfold Container.Contains, Interval_container in |- *.
   per reflexionem Interval.Law.membership.reflection.
 Qed.
 
@@ -5305,7 +5302,7 @@ Example types_collection_all_delivers_interval_endpoint_superiority_negative_exc
 Example types_collection_all_delivers_interval_membership_reflection
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (x : A)
         (i : Interval A),
-      Assert (Interval.test.member x i) <-> Interval.Contains x i
+      Assert (Interval.test.member x i) <-> x \in i
   := @Interval.Law.membership.reflection.
 
 Example types_collection_all_computes_interval_start_finish
@@ -5571,22 +5568,22 @@ Example types_collection_all_delivers_range_conversion_iterator_membership
 Example types_collection_all_delivers_range_conversion_list_membership
   : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
       (x : A) (r : Range step steps),
-      x \in (r \into \List[A]) <-> Range.Contains x r
+      x \in (r \into \List[A]) <-> x \in r
   := @Range.Law.conversion.list.membership.
 
 Example types_collection_all_delivers_range_membership_reflection
   : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
       (x : A) (r : Range step steps),
-      Assert (Range.test.member x r) <-> Range.Contains x r
+      Assert (Range.test.member x r) <-> x \in r
   := @Range.Law.membership.reflection.
 
 Example types_collection_all_delivers_range_container
   : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
       (x : A) (r : Range step steps),
-      Container.Contains x r = Range.Contains x r
+      Container.Contains x r = (x \in r)
   := fun (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
       (x : A) (r : Range step steps) .
-      Identity.reflexivity (Range.Contains x r).
+      Identity.reflexivity (x \in r).
 
 Example types_collection_all_computes_range_iterable
   : List.collect (Iterable.seed types_collection_all_range)
@@ -5627,22 +5624,22 @@ Example types_collection_all_computes_range_inclusive_test_member
 Example types_collection_all_delivers_range_inclusive_conversion_list_membership
   : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
       (x : A) (r : Range.Inclusive step steps),
-      x \in (r \into \List[A]) <-> Range.Inclusive.Contains x r
+      x \in (r \into \List[A]) <-> x \in r
   := @Range.Inclusive.Law.conversion.list.membership.
 
 Example types_collection_all_delivers_range_inclusive_membership_reflection
   : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
       (x : A) (r : Range.Inclusive step steps),
-      Assert (Range.Inclusive.test.member x r) <-> Range.Inclusive.Contains x r
+      Assert (Range.Inclusive.test.member x r) <-> x \in r
   := @Range.Inclusive.Law.membership.reflection.
 
 Example types_collection_all_delivers_range_inclusive_container
   : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
       (x : A) (r : Range.Inclusive step steps),
-      Container.Contains x r = Range.Inclusive.Contains x r
+      Container.Contains x r = (x \in r)
   := fun (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
       (x : A) (r : Range.Inclusive step steps) .
-      Identity.reflexivity (Range.Inclusive.Contains x r).
+      Identity.reflexivity (x \in r).
 
 Example types_collection_all_computes_range_inclusive_iterable
   : List.collect (Iterable.seed types_collection_all_range_inclusive)
@@ -5681,7 +5678,7 @@ Example types_collection_all_computes_list_fixed_test_member
 
 Example types_collection_all_delivers_list_fixed_membership_reflection
   : forall (n : Nat0) (a : Nat0) (x : List.Fixed n Nat0),
-      Assert (List.Fixed.test.member a x) <-> List.Fixed.Contains a x
+      Assert (List.Fixed.test.member a x) <-> a \in x
   := fun (n : Nat0) (a : Nat0) (x : List.Fixed n Nat0) . List.Fixed.Law.membership.reflection a x.
 
 Example types_collection_all_computes_tree_binary_test_member
@@ -5719,7 +5716,7 @@ Example types_collection_all_computes_tree_heap_test_member
 
 Example types_collection_all_delivers_tree_heap_membership_reflection
   : forall (a : Nat0) (h : Tree.Heap Nat0),
-      Assert (Tree.Heap.test.member a h) <-> Tree.Heap.Contains a h
+      Assert (Tree.Heap.test.member a h) <-> a \in h
   := Tree.Heap.Law.membership.reflection.
 
 Example types_collection_all_graph_directed
@@ -5786,9 +5783,9 @@ Fail Example types_collection_all_refuses_graph_directed_as_map
 
 Example types_collection_all_delivers_graph_directed_container
   : forall (v : Nat0) (g : Graph.Directed Nat0),
-      Container.Contains v g = Graph.Directed.Contains v g
+      Container.Contains v g = (v \in g)
   := fun (v : Nat0) (g : Graph.Directed Nat0) .
-      Identity.reflexivity (Graph.Directed.Contains v g).
+      Identity.reflexivity (v \in g).
 
 Example types_collection_all_delivers_graph_directed_comparable
   : Comparable (Graph.Directed Nat0)
@@ -5898,7 +5895,7 @@ Example types_collection_all_delivers_graph_directed_walking_inversion
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : K) (y : K)
       (l : List K) (g : Graph.Directed K),
       Graph.Directed.Walk (x :: y :: l)%list g
-      -> Graph.Directed.Contains x g /\ Graph.Directed.Edge x y g /\ Graph.Directed.Walk (y :: l)%list g
+      -> x \in g /\ Graph.Directed.Edge x y g /\ Graph.Directed.Walk (y :: l)%list g
   := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : K) (y : K)
       (l : List K) (g : Graph.Directed K) (h : Graph.Directed.Walk (x :: y :: l)%list g) .
       Graph.Directed.Law.walking.inversion h.
@@ -5907,7 +5904,7 @@ Example types_collection_all_delivers_graph_directed_walking_reverse_inversion
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : K) (y : K)
       (l : List K) (g : Graph.Directed K),
       Graph.Directed.Walk.Reverse (x :: y :: l)%list g
-      -> Graph.Directed.Contains x g /\ Graph.Directed.Edge y x g /\ Graph.Directed.Walk.Reverse (y :: l)%list g
+      -> x \in g /\ Graph.Directed.Edge y x g /\ Graph.Directed.Walk.Reverse (y :: l)%list g
   := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : K) (y : K)
       (l : List K) (g : Graph.Directed K) (h : Graph.Directed.Walk.Reverse (x :: y :: l)%list g) .
       Graph.Directed.Law.walking.reverse.inversion h.
@@ -6800,7 +6797,7 @@ Example types_collection_all_computes_menge_avl_test_included
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_menge_avl_contains
-  : Menge.Avl.Contains 2%n0 (((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0))
+  : 2%n0 \in ((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0)
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_menge_avl_included
@@ -7149,3 +7146,71 @@ Example types_collection_all_delivers_tree_avl_conversion_membership
          = (a \in (l \into Tree.Binary A) \/ a = b \/ a \in (r \into Tree.Binary A)))
   := @Tree.Avl.Law.conversion.membership.case.recurrence
        \conj @Tree.Avl.Law.conversion.membership.construction.
+
+Example types_collection_all_delivers_membership_specification_by_conversion
+  : (forall (n : Nat0) (A : Type) (a : A) (x : List.Fixed n A), a \in x <-> a \in (x \into \List[A]))
+    /\ (forall (A : Type) (a : A) (h : Tree.Heap A), a \in h <-> a \in (h \into \List[A]))
+    /\ (forall (A : Type) (a : A) (t : Tree.Avl A), a \in t <-> a \in (t \into Tree.Binary A))
+    /\ (forall (a : Nat0) (t : Tree.Canonical Nat0), a \in t <-> a \in (t \into \List[Nat0]))
+  := @List.Fixed.Law.membership.specification \conj @Tree.Heap.Law.membership.specification
+       \conj @Tree.Avl.Law.membership.specification \conj Tree.Canonical.Law.membership.specification.
+
+Example types_collection_all_delivers_map_membership_specification
+  : (forall (k : Nat0) (m : Map Nat0 Bool), k \in m <-> (forsome (v : Bool), Map.find k m = Some v))
+    /\ (forall (k : Nat0) (m : Map.Avl Nat0 Bool),
+         k \in m <-> (forsome (v : Bool), Map.Avl.find k m = Some v))
+    /\ (forall (k : Nat0) (m : Map.Ordered Nat0 Nat0),
+         k \in m <-> (forsome (v : Nat0), Map.Ordered.find k m = Some v))
+  := Map.Law.membership.specification \conj Map.Avl.Law.membership.specification
+       \conj Map.Ordered.Law.membership.specification.
+
+Example types_collection_all_delivers_map_membership_reflection
+  : (forall (k : Nat0) (m : Map Nat0 Bool), Map.test.member k m = true <-> k \in m)
+    /\ (forall (k : Nat0) (m : Map.Avl Nat0 Bool), Map.Avl.test.member k m = true <-> k \in m)
+    /\ (forall (k : Nat0) (m : Map.Ordered Nat0 Nat0),
+         Map.Ordered.test.member k m = true <-> k \in m)
+  := Map.Law.membership.reflection \conj Map.Avl.Law.membership.reflection
+       \conj Map.Ordered.Law.membership.reflection.
+
+Example types_collection_all_delivers_multiset_membership_specification
+  : (forall (a : Nat0) (x : Multiset Nat0), a \in x <-> ~ (Multiset.count a x = Nat0.Fast.Zero))
+    /\ (forall (a : Nat0) (x : Multiset.Avl Nat0),
+         a \in x <-> ~ (Multiset.Avl.count a x = Nat0.Fast.Zero))
+    /\ (forall (a : Nat0) (x : Multiset.Ordered Nat0),
+         a \in x <-> ~ (Multiset.Ordered.count a x = Nat0.Fast.Zero))
+  := Multiset.Law.membership.specification \conj Multiset.Avl.Law.membership.specification
+       \conj Multiset.Ordered.Law.membership.specification.
+
+Example types_collection_all_delivers_menge_membership_specification
+  : forall (a : Nat0) (s : Menge Nat0),
+      a \in s <-> List.test.any (fun (b : Nat0) . a == b) (s \into \List[Nat0]) = true
+  := Menge.Law.membership.specification.
+
+Example types_collection_all_delivers_interval_membership_specification
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (x : A)
+      (i : Interval A),
+      x \in i
+      <-> (Interval.Endpoint.Inferior R (Interval.inferior i) x
+            /\ Interval.Endpoint.Superior R (Interval.superior i) x)
+  := @Interval.Law.membership.specification.
+
+Example types_collection_all_delivers_range_membership_specification
+  : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
+      (x : A) (r : Range step steps),
+      x \in r
+      <-> (forsome (j : Nat0.Fast),
+            (Mul.mul j (Range.stride r \into Nat0.Fast)
+              < steps (Range.inferior r) (Range.superior r))%nat0_fast
+            /\ x = Range.advance step (Mul.mul j (Range.stride r \into Nat0.Fast)) (Range.inferior r))
+  := @Range.Law.membership.specification.
+
+Example types_collection_all_delivers_range_inclusive_membership_specification
+  : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
+      (x : A) (r : Range.Inclusive step steps),
+      x \in r
+      <-> (forsome (j : Nat0.Fast),
+            (Mul.mul j (Range.Inclusive.stride r \into Nat0.Fast)
+              <= steps (Range.Inclusive.inferior r) (Range.Inclusive.superior r))%nat0_fast
+            /\ x = Range.advance step (Mul.mul j (Range.Inclusive.stride r \into Nat0.Fast))
+                    (Range.Inclusive.inferior r))
+  := @Range.Inclusive.Law.membership.specification.

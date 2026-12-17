@@ -311,10 +311,13 @@ Definition absorb
 End hash. (* List.Fixed.hash *)
 
 (* [a] is an element of [x], read on the list of its elements. *)
-(* List.Fixed.Contains *)
-(* [\forall {n : \Nat0} {A : \Universe}, A -> \List.Fixed[n, A] -> \Prop] *)
-Definition Contains := \fun {n : \Nat0} {A : \Universe} (a : A) (x : \List.Fixed[n, A]) .
-  a \in (x \into \List[A]).
+#[export]
+Instance List_Fixed_container
+  : \forall {n : \Nat0} {A : \Universe}, Container \List.Fixed[n, A] A :=
+  \fun (n : \Nat0) (A : \Universe) .
+    ({| Container.Contains :=
+          \fun (a : A) (x : \List.Fixed[n, A]) .
+            a \in (x \into \List[A]) |}).
 
 Module test. (* List.Fixed.test *)
 
@@ -582,13 +585,22 @@ End conversion. (* List.Fixed.Law.conversion *)
 
 Module membership. (* List.Fixed.Law.membership *)
 
+(* List.Fixed.Law.membership.specification *)
+Theorem specification
+  : \forall {n : \Nat0} {A : \Universe} (a : A) (x : \List.Fixed[n, A]),
+      a \in x \Biconditional a \in (x \into \List[A]).
+Proof.
+  intros n A a x.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
 (* List.Fixed.Law.membership.reflection *)
 Theorem reflection
   : \forall {n : \Nat0} {A : \Universe} {C : Comparable A} (a : A) (x : \List.Fixed[n, A]),
-      Assert (test.member a x) \Biconditional Contains a x.
+      Assert (test.member a x) \Biconditional a \in x.
 Proof.
   intros n A C a x.
-  unfold test.member, Contains in |- *.
+  unfold test.member in |- *.
   ipso (List.Law.membership.reflection &a (&x \into \List[&A])).
 Qed.
 
@@ -1114,7 +1126,4 @@ Instance List_Fixed_sized
     ({| Sized.cardinality := (\left) (n \into \Nat0.Fast) |}).
 
 #[export]
-Instance List_Fixed_container
-  : \forall {n : \Nat0} {A : \Universe}, Container (List.Fixed n A) A :=
-  \fun (n : \Nat0) (A : \Universe) .
-    ({| Container.Contains := @List.Fixed.Contains n A |}).
+Existing Instance List.Fixed.List_Fixed_container.

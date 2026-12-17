@@ -251,14 +251,14 @@ Definition edge
 End test. (* Graph.Directed.test *)
 
 (* [v] is a vertex of [g]. *)
-(* Graph.Directed.Contains *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> K -> Directed K -> \Prop]
- *)
-Definition Contains
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K)
-      (g : Directed K) .
-  test.member v g = true.
+#[export]
+Instance Graph_Directed_container
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
+      Container (Directed K) K :=
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
+    ({| Container.Contains :=
+          \fun (v : K) (g : Directed K) .
+            test.member v g = true |}).
 
 (* [g] has the edge from [u] to [v]. *)
 (* Graph.Directed.Edge *)
@@ -299,10 +299,10 @@ Inductive T {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordere
   | Empty
       : \forall (g : Directed K), T [] g
   | Singleton
-      : \forall (x : K) (g : Directed K), Contains x g -> T (x :: []) g
+      : \forall (x : K) (g : Directed K), x \in g -> T (x :: []) g
   | Step
       : \forall (x : K) (y : K) (l : \List[K]) (g : Directed K),
-          Contains x g -> Edge x y g -> T (y :: l) g -> T (x :: y :: l) g.
+          x \in g -> Edge x y g -> T (y :: l) g -> T (x :: y :: l) g.
 
 #[export]
 Abbreviation Walk := T.
@@ -313,16 +313,16 @@ Definition induction
   : \forall (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
       (P : \List[K] -> Directed K -> \Prop),
       (\forall (g : Directed K), P [] g) ->
-      (\forall (x : K) (g : Directed K), Contains x g -> P (x :: []) g) ->
+      (\forall (x : K) (g : Directed K), x \in g -> P (x :: []) g) ->
       (\forall (x : K) (y : K) (l : \List[K]) (g : Directed K),
-        Contains x g -> Edge x y g -> T (y :: l) g -> P (y :: l) g -> P (x :: y :: l) g) ->
+        x \in g -> Edge x y g -> T (y :: l) g -> P (y :: l) g -> P (x :: y :: l) g) ->
       \forall (l : \List[K]) (g : Directed K), T l g -> P l g
   := \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
       (P : \List[K] -> Directed K -> \Prop)
       (at_empty : \forall (g : Directed K), P [] g)
-      (at_singleton : \forall (x : K) (g : Directed K), Contains x g -> P (x :: []) g)
+      (at_singleton : \forall (x : K) (g : Directed K), x \in g -> P (x :: []) g)
       (at_step : \forall (x : K) (y : K) (l : \List[K]) (g : Directed K),
-        Contains x g -> Edge x y g -> T (y :: l) g -> P (y :: l) g -> P (x :: y :: l) g) .
+        x \in g -> Edge x y g -> T (y :: l) g -> P (y :: l) g -> P (x :: y :: l) g) .
       fix go (l : \List[K]) (g : Directed K) (h : T l g) {struct h} : P l g :=
         match h in T l' g' return P l' g' with
         | Empty g            => at_empty g
@@ -339,10 +339,10 @@ Inductive T {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordere
   | Empty
       : \forall (g : Directed K), T [] g
   | Singleton
-      : \forall (v : K) (g : Directed K), Contains v g -> T (v :: []) g
+      : \forall (v : K) (g : Directed K), v \in g -> T (v :: []) g
   | Step
       : \forall (v : K) (w : K) (l : \List[K]) (g : Directed K),
-          Contains v g -> Edge w v g -> T (w :: l) g -> T (v :: w :: l) g.
+          v \in g -> Edge w v g -> T (w :: l) g -> T (v :: w :: l) g.
 
 #[export]
 Abbreviation Reverse := T.
@@ -353,16 +353,16 @@ Definition induction
   : \forall (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
       (P : \List[K] -> Directed K -> \Prop),
       (\forall (g : Directed K), P [] g) ->
-      (\forall (v : K) (g : Directed K), Contains v g -> P (v :: []) g) ->
+      (\forall (v : K) (g : Directed K), v \in g -> P (v :: []) g) ->
       (\forall (v : K) (w : K) (l : \List[K]) (g : Directed K),
-        Contains v g -> Edge w v g -> T (w :: l) g -> P (w :: l) g -> P (v :: w :: l) g) ->
+        v \in g -> Edge w v g -> T (w :: l) g -> P (w :: l) g -> P (v :: w :: l) g) ->
       \forall (l : \List[K]) (g : Directed K), T l g -> P l g
   := \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
       (P : \List[K] -> Directed K -> \Prop)
       (at_empty : \forall (g : Directed K), P [] g)
-      (at_singleton : \forall (v : K) (g : Directed K), Contains v g -> P (v :: []) g)
+      (at_singleton : \forall (v : K) (g : Directed K), v \in g -> P (v :: []) g)
       (at_step : \forall (v : K) (w : K) (l : \List[K]) (g : Directed K),
-        Contains v g -> Edge w v g -> T (w :: l) g -> P (w :: l) g -> P (v :: w :: l) g) .
+        v \in g -> Edge w v g -> T (w :: l) g -> P (w :: l) g -> P (v :: w :: l) g) .
       fix go (l : \List[K]) (g : Directed K) (h : T l g) {struct h} : P l g :=
         match h in T l' g' return P l' g' with
         | Empty g            => at_empty g
@@ -390,7 +390,7 @@ Abbreviation Walk := Walk.T.
 Definition Valid
   :=
     \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
-  \forall (u : K) (v : K), Edge u v g -> Contains v g.
+  \forall (u : K) (v : K), Edge u v g -> v \in g.
 
 (* Whether [g1] and [g2] have the same vertices and the same edges. *)
 (* Graph.Directed.equal_to *)
@@ -452,10 +452,9 @@ Module membership. (* Graph.Directed.Law.membership *)
 Theorem reflection
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K)
       (g : Directed K),
-      Assert (test.member v g) \Biconditional Contains v g.
+      Assert (test.member v g) \Biconditional v \in g.
 Proof.
   intros K E R O v g.
-  unfold Contains in |- *.
   ipso (Assert.Law.specification (test.member &v &g)).
 Qed.
 
@@ -567,9 +566,8 @@ Proof.
   unfold Edge in &h.
   leibniz (insertion.vertex.adjacency &v &x &y &g) in &h.
   let proof inside
-    : Contains &y &g
+    : &y \in &g
     := &valid &x &y &h.
-  unfold Contains in |- *.
   ipso (modus aequans (insertion.vertex.membership &v &y &g), (_ \disj &inside)).
 Qed.
 
@@ -696,12 +694,11 @@ Proof.
   intros K E R O u v g valid x y h.
   unfold Edge in &h.
   modus aequans (insertion.edge.adjacency &u &v &x &y &g), &h |- d.
-  unfold Contains in |- *.
   match &d with | both | found end.
   - match &both with | _ ye end.
     ipso (modus aequans (insertion.edge.membership &u &v &y &g), (_ \disj (&ye \disj _))).
   - let proof inside
-      : Contains &y &g
+      : &y \in &g
       := &valid &x &y &found.
     ipso (modus aequans (insertion.edge.membership &u &v &y &g), (_ \disj (_ \disj &inside))).
 Qed.
@@ -794,9 +791,8 @@ Proof.
   match &p with | found rest end.
   match &rest with | _ yv end.
   let proof inside
-    : Contains &y &g
+    : &y \in &g
     := &valid &x &y &found.
-  unfold Contains in |- *.
   ipso (modus aequans (removal.vertex.membership &v &y &g), (&inside \conj &yv)).
 Qed.
 
@@ -970,11 +966,14 @@ Proof.
   modus aequans (removal.edge.adjacency &u &v &x &y &g), &h |- p.
   match &p with | found _ end.
   let proof inside
-    : Contains &y &g
+    : &y \in &g
     := &valid &x &y &found.
-  unfold Contains in |- *.
-  leibniz (removal.edge.membership &u &v &y &g) in |- *.
-  ipso &inside.
+  lemma held : test.member &y (remove.edge &u &v &g) = true.
+  {
+    leibniz (removal.edge.membership &u &v &y &g) in |- *.
+    ipso &inside.
+  }
+  ipso &held.
 Qed.
 
 End edge. (* Graph.Directed.Law.removal.edge *)
@@ -1302,7 +1301,7 @@ Theorem inversion
       -> match l with
          | []      => \Verum
          | x :: l' =>
-             Contains x g
+             x \in g
              \Conjunction (match l' with
                            | []     => \Verum
                            | y :: _ => Edge x y g
@@ -1330,7 +1329,7 @@ Theorem inversion
       -> match r with
          | []      => \Verum
          | v :: r' =>
-             Contains v g
+             v \in g
              \Conjunction (match r' with
                            | []     => \Verum
                            | w :: _ => Edge w v g
@@ -1354,7 +1353,7 @@ Lemma extension
       (g : Directed K)
       (r : \List[K]) (x : K),
       Walk.Reverse (r ++ x :: []) g
-      \Biconditional Walk.Reverse r g \Conjunction Contains x g
+      \Biconditional Walk.Reverse r g \Conjunction x \in g
           \Conjunction (match List.last r with
                         | None   => \Verum
                         | Some w => Edge x w g
@@ -1579,11 +1578,7 @@ Existing Instance Graph.Directed.Graph_Directed_emptiable.
 
 (* A graph contains its vertices. *)
 #[export]
-Instance Graph_Directed_container
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
-      {O : Ordered R}, Container (Graph.Directed K) K :=
-  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
-    ({| Container.Contains := @Graph.Directed.Contains K E R O |}).
+Existing Instance Graph.Directed.Graph_Directed_container.
 
 (* Two graphs are equal when they have the same vertices and the same edges. *)
 #[export]

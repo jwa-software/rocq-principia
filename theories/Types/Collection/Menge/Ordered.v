@@ -207,14 +207,14 @@ Definition included
 End test. (* Menge.Ordered.test *)
 
 (* [a] is an element of [s], which [test.member] decides. *)
-(* Menge.Ordered.Contains *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> A -> Menge.Ordered A -> \Prop]
- *)
-Definition Contains
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
-      (s : T A) .
-  test.member a s = true.
+#[export]
+Instance Menge_Ordered_container
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Container (T A) A :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Container.Contains :=
+          \fun (a : A) (s : T A) .
+            test.member a s = true |}).
 
 (* The smallest element; [None] on the empty set. *)
 (* Menge.Ordered.minimum *)
@@ -487,8 +487,14 @@ Proof.
     a \in (&s \into \List[&A]) \Biconditional a \in (&t \into \List[&A]).
   {
     intro a.
-    let proof ms := Tree.Canonical.Law.membership.specification &a (&s \into Tree.Canonical &A).
-    let proof mt := Tree.Canonical.Law.membership.specification &a (&t \into Tree.Canonical &A).
+    let proof ms
+      := Biconditional.Law.transitivity
+          (Tree.Canonical.Law.membership.reflection &a (&s \into Tree.Canonical &A))
+          (Tree.Canonical.Law.membership.specification &a (&s \into Tree.Canonical &A)).
+    let proof mt
+      := Biconditional.Law.transitivity
+          (Tree.Canonical.Law.membership.reflection &a (&t \into Tree.Canonical &A))
+          (Tree.Canonical.Law.membership.specification &a (&t \into Tree.Canonical &A)).
     ipso
       (Biconditional.Law.transitivity
         (Biconditional.Law.symmetry &ms) (Biconditional.Law.transitivity (&same &a) &mt)).
@@ -522,10 +528,9 @@ Module membership. (* Menge.Ordered.Law.membership *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
-      test.member a s = true \Biconditional Contains a s.
+      test.member a s = true \Biconditional a \in s.
 Proof.
   intros A E R O a s.
-  unfold Contains in |- *.
   divide et impera; ut supra.
 Qed.
 
@@ -597,7 +602,10 @@ Theorem membership
       test.member a s = true \Biconditional a \in (s \into \List[A]).
 Proof.
   intros A E R O a s.
-  ipso (Tree.Canonical.Law.membership.specification &a (&s \into Tree.Canonical &A)).
+  ipso
+    (Biconditional.Law.transitivity
+      (Tree.Canonical.Law.membership.reflection &a (&s \into Tree.Canonical &A))
+      (Tree.Canonical.Law.membership.specification &a (&s \into Tree.Canonical &A))).
 Qed.
 
 (* Menge.Ordered.Law.conversion.sortedness *)
@@ -2064,11 +2072,7 @@ Instance Menge_Ordered_ordered
       ; Ordered.trichotomy    := Menge.Ordered.Law.order.strict.trichotomy |}).
 
 #[export]
-Instance Menge_Ordered_container
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
-      {O : Ordered R}, Container (Menge.Ordered A) A :=
-  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Container.Contains := @Menge.Ordered.Contains A E R O |}).
+Existing Instance Menge.Ordered.Menge_Ordered_container.
 
 #[export]
 Instance Menge_Ordered_included_partial_order

@@ -204,21 +204,14 @@ Definition included
 End test. (* Menge.Avl.test *)
 
 (* [a] is an element of [s], which [test.member] decides. *)
-(* Menge.Avl.Contains *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *   Ordered R -> A -> Menge.Avl A -> \Prop]
- *)
-Definition Contains
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
-      (s : Avl A) .
-  test.member a s = true.
-
 #[export]
 Instance Menge_Avl_container
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
-      {O : Ordered R}, Container (Avl A) A :=
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Container (Avl A) A :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Container.Contains := @Contains A E R O |}).
+    ({| Container.Contains :=
+          \fun (a : A) (s : Avl A) .
+            test.member a s = true |}).
 
 (* Every element of [s] is in [t]. *)
 #[export]

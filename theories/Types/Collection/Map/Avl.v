@@ -1485,7 +1485,7 @@ Theorem membership
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
         (p \in ((restrict i t) \into Tree.Binary (K \Product V))
           \Biconditional p \in (t \into Tree.Binary (K \Product V))
-              \Conjunction Interval.Contains (\pi_1 p) i).
+              \Conjunction (\pi_1 p) \in i).
 Proof.
   intros K V E R O i t p o.
   let proof lower := inferior_cut (Interval.inferior &i) &t _ &o (Identity.reflexivity _).
@@ -1505,7 +1505,6 @@ Proof.
     ipso (&mt \conj (&inf \conj &sup)).
   - intro d.
     match &d with | mt c end.
-    unfold Interval.Contains in &c.
     match &c with | inf sup end.
     let proof ml := modus aequans &m1, (&mt \conj &inf).
     ipso (modus aequans &m2, (&ml \conj &sup)).
@@ -1725,15 +1724,16 @@ Definition included
 End test. (* Map.Avl.test *)
 
 (* [k] is a key of [m], which [test.member] decides. *)
-(* Map.Avl.Contains *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> \forall {V : \Universe}, K -> Avl K V -> \Prop]
- *)
-Definition Contains
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
-      (k : K)
-                        (m : Avl K V) .
-  test.member k m = true.
+#[export]
+Instance Map_Avl_container
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe},
+      Container (Avl K V) K :=
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
+      (V : \Universe) .
+    ({| Container.Contains :=
+          \fun (k : K) (m : Avl K V) .
+            test.member k m = true |}).
 
 (* The number of keys. *)
 (* Map.Avl.size *)
@@ -2030,22 +2030,38 @@ Theorem specification
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
     (k : K)
       (m : Avl K V),
-      test.member k m = true \Biconditional (\forsome (v : V), find k m = Some v).
+      k \in m \Biconditional (\forsome (v : V), find k m = Some v).
 Proof.
   intros K E R O V k m.
-  unfold test.member in |- *.
-  match (find &k &m) with | | w end.
-  - divide et impera.
-    + quod est absurdum.
-    + intro x.
-      match &x with | introduction w e end.
-      ex &e quodlibet.
-  - divide et impera.
-    + intro e.
-      exists &w.
-      quod idem est.
-    + intro x.
-      quod idem est.
+  lemma decided
+    : test.member &k &m = true \Biconditional (\forsome (v : &V), find &k &m = Some v).
+  {
+    unfold test.member in |- *.
+    match (find &k &m) with | | w end.
+    - divide et impera.
+      + quod est absurdum.
+      + intro x.
+        match &x with | introduction w e end.
+        ex &e quodlibet.
+    - divide et impera.
+      + intro e.
+        exists &w.
+        quod idem est.
+      + intro x.
+        quod idem est.
+  }
+  ipso &decided.
+Qed.
+
+(* Map.Avl.Law.membership.reflection *)
+Theorem reflection
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+    (k : K)
+      (m : Avl K V),
+      test.member k m = true \Biconditional k \in m.
+Proof.
+  intros K E R O V k m.
+  ipso (Biconditional.Law.reflexivity _).
 Qed.
 
 End membership. (* Map.Avl.Law.membership *)
@@ -4455,7 +4471,7 @@ Theorem retrieval
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (i : Interval K) (k : K) (v : V) (m : Avl K V),
       find k (restrict i m) = Some v \Biconditional find k m = Some v
-        \Conjunction Interval.Contains k i.
+        \Conjunction k \in i.
 Proof.
   intros K E V R O i k v m.
   match &m with | introduction t p end.
@@ -4639,11 +4655,7 @@ Existing Instance Map.Avl.Map_Avl_emptiable.
 
 (* A map contains its keys. *)
 #[export]
-Instance Map_Avl_container
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      {V : \Universe}, Container (Map.Avl K V) K :=
-  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe) .
-    ({| Container.Contains := @Map.Avl.Contains K E R O V |}).
+Existing Instance Map.Avl.Map_Avl_container.
 
 #[export]
 Instance Map_Avl_EquivalentTo_setoid

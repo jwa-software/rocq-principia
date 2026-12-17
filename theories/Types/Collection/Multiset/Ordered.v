@@ -242,14 +242,14 @@ Instance Multiset_Ordered_inclusion
             \forall (a : A), count a x <= count a y |}).
 
 (* [a] occurs in [x] at least once. *)
-(* Multiset.Ordered.Contains *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> A -> Multiset.Ordered A -> \Prop]
- *)
-Definition Contains
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
-      (x : T A) .
-  \neg (count a x = Nat0.Fast.Zero).
+#[export]
+Instance Multiset_Ordered_container
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Container (T A) A :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Container.Contains :=
+          \fun (a : A) (x : T A) .
+            \neg (count a x = Nat0.Fast.Zero) |}).
 
 (* Whether [x] and [y] hold every element equally often. *)
 (* Multiset.Ordered.equal_to *)
@@ -1194,32 +1194,35 @@ Module membership. (* Multiset.Ordered.Law.membership *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (x : T A),
-      test.member a x = true \Biconditional \neg (count a x = Nat0.Fast.Zero).
+      a \in x \Biconditional \neg (count a x = Nat0.Fast.Zero).
 Proof.
   intros A E R O a x.
-  match &x : T with | introduction m end.
-  unfold test.member, Map.Ordered.test.member, count in |- *.
-  match (Map.Ordered.find &a &m) with | None | Some n end.
-  - divide et impera.
-    + quod est absurdum.
-    + intro h.
-      ex (&h (refl Nat0.Fast.Zero)) quodlibet.
-  - divide et impera.
-    + quod est absurdum.
-    + intro h.
-      quod idem est.
+  ipso (Biconditional.Law.reflexivity _).
 Qed.
 
 (* Multiset.Ordered.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (x : T A),
-      Assert (test.member a x) \Biconditional Contains a x.
+      Assert (test.member a x) \Biconditional a \in x.
 Proof.
   intros A E R O a x.
-  ipso
-    (Biconditional.Law.transitivity
-      (Assert.Law.specification (test.member &a &x)) (membership.specification &a &x)).
+  lemma decided
+    : test.member &a &x = true \Biconditional \neg (count &a &x = Nat0.Fast.Zero).
+  {
+    match &x : T with | introduction m end.
+    unfold test.member, Map.Ordered.test.member, count in |- *.
+    match (Map.Ordered.find &a &m) with | None | Some n end.
+    - divide et impera.
+      + quod est absurdum.
+      + intro h.
+        ex (&h (refl Nat0.Fast.Zero)) quodlibet.
+    - divide et impera.
+      + quod est absurdum.
+      + intro h.
+        quod idem est.
+  }
+  ipso (Biconditional.Law.transitivity (Assert.Law.specification (test.member &a &x)) &decided).
 Qed.
 
 End membership. (* Multiset.Ordered.Law.membership *)
@@ -1599,11 +1602,7 @@ Instance Multiset_Ordered_ordered
 
 (* A multiset contains the elements that occur in it at least once. *)
 #[export]
-Instance Multiset_Ordered_container
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
-      {O : Ordered R}, Container (Multiset.Ordered A) A :=
-  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Container.Contains := @Multiset.Ordered.Contains A E R O |}).
+Existing Instance Multiset.Ordered.Multiset_Ordered_container.
 
 #[export]
 Instance Multiset_Ordered_included_partial_order

@@ -108,15 +108,15 @@ Definition Bounded
   \forsome (x : A) (y : A), start i = Finite x \Conjunction finish i = Finite y.
 
 (* [x] lies in [i]: both its inferior and its superior end admit [x]. *)
-(* Interval.Contains *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> A -> Interval A -> \Prop]
- *)
-Definition Contains
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (x : A) (i : Interval A) .
-  Interval.Endpoint.Inferior R (inferior i) x
-  \Conjunction Interval.Endpoint.Superior R (superior i) x.
+#[export]
+Instance Interval_container
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Container (Interval A) A :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Container.Contains :=
+          \fun (x : A) (i : Interval A) .
+            Interval.Endpoint.Inferior R (inferior i) x
+            \Conjunction Interval.Endpoint.Superior R (superior i) x |}).
 
 Module test. (* Interval.test *)
 
@@ -137,14 +137,26 @@ Module Law. (* Interval.Law *)
 
 Module membership. (* Interval.Law.membership *)
 
+(* Interval.Law.membership.specification *)
+Theorem specification
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : A) (i : Interval A),
+      x \in i
+      \Biconditional (Interval.Endpoint.Inferior R (inferior i) x
+                      \Conjunction Interval.Endpoint.Superior R (superior i) x).
+Proof.
+  intros A E R O x i.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
 (* Interval.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : A) (i : Interval A),
-      Assert (test.member x i) \Biconditional Contains x i.
+      Assert (test.member x i) \Biconditional x \in i.
 Proof.
   intros A E R O x i.
-  unfold test.member, Contains in |- *.
+  unfold test.member in |- *.
   ipso
     (Biconditional.Law.transitivity
       (Assert.Law.conjunction
@@ -165,8 +177,4 @@ End Interval. (* Interval *)
 Abbreviation Interval := Interval.T.
 
 #[export]
-Instance Interval_container
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Container (Interval A) A :=
-  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Container.Contains := @Interval.Contains A E R O |}).
+Existing Instance Interval.Interval_container.

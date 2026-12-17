@@ -244,16 +244,16 @@ Instance Range_into_list
 (* [x] is an element: [inferior] advanced by a multiple of [stride] below
  * [steps inferior superior].
  *)
-(* Range.Contains *)
-(* [\forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
- *    A -> Range step steps -> \Prop]
- *)
-Definition Contains :=
-  \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
-    (x : A) (r : Range step steps) .
-    \forsome (j : \Nat0.Fast),
-      (j \mul (stride r \into \Nat0.Fast) < steps (inferior r) (superior r))%nat0_fast
-      \Conjunction x = advance step (j \mul (stride r \into \Nat0.Fast)) (inferior r).
+#[export]
+Instance Range_container
+  : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
+      Container (Range step steps) A :=
+  \fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> \Nat0.Fast) .
+    ({| Container.Contains :=
+          \fun (x : A) (r : Range step steps) .
+            \forsome (j : \Nat0.Fast),
+              (j \mul (stride r \into \Nat0.Fast) < steps (inferior r) (superior r))%nat0_fast
+              \Conjunction x = advance step (j \mul (stride r \into \Nat0.Fast)) (inferior r) |}).
 
 Module test. (* Range.test *)
 
@@ -565,11 +565,10 @@ Module list. (* Range.Law.conversion.list *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
       (x : A) (r : Range step steps),
-      x \in (r \into \List[A]) \Biconditional Contains x r.
+      x \in (r \into \List[A]) \Biconditional x \in r.
 Proof.
   intros A E step steps x r.
   match &r with | introduction a b d end.
-  unfold Contains, inferior, superior, stride in |- *.
   ipso (collection.membership &step &x (&steps &a &b) &a &d).
 Qed.
 
@@ -579,11 +578,24 @@ End conversion. (* Range.Law.conversion *)
 
 Module membership. (* Range.Law.membership *)
 
+(* Range.Law.membership.specification *)
+Theorem specification
+  : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
+      (x : A) (r : Range step steps),
+      x \in r
+      \Biconditional (\forsome (j : \Nat0.Fast),
+        (j \mul (stride r \into \Nat0.Fast) < steps (inferior r) (superior r))%nat0_fast
+        \Conjunction x = advance step (j \mul (stride r \into \Nat0.Fast)) (inferior r)).
+Proof.
+  intros A E step steps x r.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
 (* Range.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
       (x : A) (r : Range step steps),
-      Assert (test.member x r) \Biconditional Contains x r.
+      Assert (test.member x r) \Biconditional x \in r.
 Proof.
   intros A E step steps x r.
   lemma listed
@@ -721,16 +733,16 @@ Instance Range_Inclusive_into_list
 (* [x] is an element: [inferior] advanced by a multiple of [stride] at most
  * [steps inferior superior].
  *)
-(* Range.Inclusive.Contains *)
-(* [\forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
- *    A -> Inclusive step steps -> \Prop]
- *)
-Definition Contains :=
-  \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
-    (x : A) (r : Inclusive step steps) .
-    \forsome (j : \Nat0.Fast),
-      (j \mul (stride r \into \Nat0.Fast) <= steps (inferior r) (superior r))%nat0_fast
-      \Conjunction x = Range.advance step (j \mul (stride r \into \Nat0.Fast)) (inferior r).
+#[export]
+Instance Range_Inclusive_container
+  : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
+      Container (Inclusive step steps) A :=
+  \fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> \Nat0.Fast) .
+    ({| Container.Contains :=
+          \fun (x : A) (r : Inclusive step steps) .
+            \forsome (j : \Nat0.Fast),
+              (j \mul (stride r \into \Nat0.Fast) <= steps (inferior r) (superior r))%nat0_fast
+              \Conjunction x = Range.advance step (j \mul (stride r \into \Nat0.Fast)) (inferior r) |}).
 
 Module test. (* Range.Inclusive.test *)
 
@@ -770,11 +782,10 @@ Module list. (* Range.Inclusive.Law.conversion.list *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
       (x : A) (r : Inclusive step steps),
-      x \in (r \into \List[A]) \Biconditional Contains x r.
+      x \in (r \into \List[A]) \Biconditional x \in r.
 Proof.
   intros A E step steps x r.
   match &r with | introduction a b d end.
-  unfold Contains, inferior, superior, stride in |- *.
   lemma discrete
     : \forall (j : \Nat0.Fast),
         (j \mul (&d \into \Nat0.Fast) < &steps &a &b \add 1)%nat0_fast
@@ -792,8 +803,15 @@ Proof.
   - intro h.
     match (modus aequans &walk, &h) with | j both end.
     match &both with | below e end.
-    exists &j.
-    ipso ((modus aequans (&discrete &j), &below) \conj &e).
+    lemma witness
+      : \forsome (i : \Nat0.Fast),
+          (i \mul (&d \into \Nat0.Fast) <= &steps &a &b)%nat0_fast
+          \Conjunction &x = Range.advance &step (i \mul (&d \into \Nat0.Fast)) &a.
+    {
+      exists &j.
+      ipso ((modus aequans (&discrete &j), &below) \conj &e).
+    }
+    ipso &witness.
   - intro h.
     match &h with | j both end.
     match &both with | below e end.
@@ -814,11 +832,24 @@ End conversion. (* Range.Inclusive.Law.conversion *)
 
 Module membership. (* Range.Inclusive.Law.membership *)
 
+(* Range.Inclusive.Law.membership.specification *)
+Theorem specification
+  : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
+      (x : A) (r : Inclusive step steps),
+      x \in r
+      \Biconditional (\forsome (j : \Nat0.Fast),
+        (j \mul (stride r \into \Nat0.Fast) <= steps (inferior r) (superior r))%nat0_fast
+        \Conjunction x = Range.advance step (j \mul (stride r \into \Nat0.Fast)) (inferior r)).
+Proof.
+  intros A E step steps x r.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
 (* Range.Inclusive.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
       (x : A) (r : Inclusive step steps),
-      Assert (test.member x r) \Biconditional Contains x r.
+      Assert (test.member x r) \Biconditional x \in r.
 Proof.
   intros A E step steps x r.
   lemma listed
@@ -884,18 +915,10 @@ End Range. (* Range *)
 Abbreviation Range := Range.T.
 
 #[export]
-Instance Range_container
-  : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
-      Container (Range step steps) A :=
-  \fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> \Nat0.Fast) .
-    ({| Container.Contains := @Range.Contains A E step steps |}).
+Existing Instance Range.Range_container.
 
 #[export]
-Instance Range_Inclusive_container
-  : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
-      Container (Range.Inclusive step steps) A :=
-  \fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> \Nat0.Fast) .
-    ({| Container.Contains := @Range.Inclusive.Contains A E step steps |}).
+Existing Instance Range.Inclusive.Range_Inclusive_container.
 
 #[export]
 Existing Instance Range.Range_iterable.

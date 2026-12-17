@@ -235,14 +235,14 @@ Instance Multiset_Avl_inclusion
             \forall (a : A), count a x <= count a y |}).
 
 (* [a] occurs in [x] at least once. *)
-(* Multiset.Avl.Contains *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *   Ordered R -> A -> Multiset.Avl A -> \Prop]
- *)
-Definition Contains
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
-      (x : Avl A) .
-  \neg (count a x = 0).
+#[export]
+Instance Multiset_Avl_container
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Container (Avl A) A :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Container.Contains :=
+          \fun (a : A) (x : Avl A) .
+            \neg (count a x = 0) |}).
 
 (* Every element occurs in [x] as often as in [y]. *)
 (* Multiset.Avl.EquivalentTo *)
@@ -1240,22 +1240,23 @@ Module membership. (* Multiset.Avl.Law.membership *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (x : Avl A),
-      test.member a x = true \Biconditional \neg (count a x = 0).
+      a \in x \Biconditional \neg (count a x = 0).
 Proof.
   intros A E R O a x.
-  ipso (Support.Law.testing.reflection 0 (count &a &x)).
+  ipso (Biconditional.Law.reflexivity _).
 Qed.
 
 (* Multiset.Avl.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (x : Avl A),
-      Assert (test.member a x) \Biconditional Contains a x.
+      Assert (test.member a x) \Biconditional a \in x.
 Proof.
   intros A E R O a x.
   ipso
     (Biconditional.Law.transitivity
-      (Assert.Law.specification (test.member &a &x)) (membership.specification &a &x)).
+      (Assert.Law.specification (test.member &a &x))
+      (Support.Law.testing.reflection 0 (count &a &x))).
 Qed.
 
 End membership. (* Multiset.Avl.Law.membership *)
@@ -1652,11 +1653,7 @@ Existing Instance Multiset.Avl.Multiset_Avl_emptiable.
 
 (* A multiset contains the elements that occur in it at least once. *)
 #[export]
-Instance Multiset_Avl_container
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
-      {O : Ordered R}, Container (Multiset.Avl A) A :=
-  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Container.Contains := @Multiset.Avl.Contains A E R O |}).
+Existing Instance Multiset.Avl.Multiset_Avl_container.
 
 #[export]
 Instance Multiset_Avl_EquivalentTo_setoid

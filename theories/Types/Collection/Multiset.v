@@ -234,13 +234,13 @@ Instance Multiset_inclusion
             \forall (a : A), count a x <= count a y |}).
 
 (* [a] occurs in [x] at least once. *)
-(* Multiset.Contains *)
-(* [\forall {A : \Universe} {R : A -> A -> \Prop},
- *    \Setoid.Decidable R -> A -> Multiset A -> \Prop]
- *)
-Definition Contains
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A) .
-  \neg (count a x = Nat0.Fast.Zero).
+#[export]
+Instance Multiset_container
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, Container (T A) A :=
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
+    ({| Container.Contains :=
+          \fun (a : A) (x : T A) .
+            \neg (count a x = Nat0.Fast.Zero) |}).
 
 (* Every element occurs in [x] as often as in [y]. *)
 (* Multiset.EquivalentTo *)
@@ -1260,21 +1260,22 @@ Module membership. (* Multiset.Law.membership *)
 (* Multiset.Law.membership.specification *)
 Theorem specification
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A),
-      test.member a x = true \Biconditional \neg (count a x = Nat0.Fast.Zero).
+      a \in x \Biconditional \neg (count a x = Nat0.Fast.Zero).
 Proof.
   intros A R D a x.
-  ipso (Support.Law.testing.reflection Nat0.Fast.Zero (count &a &x)).
+  ipso (Biconditional.Law.reflexivity _).
 Qed.
 
 (* Multiset.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A),
-      Assert (test.member a x) \Biconditional Contains a x.
+      Assert (test.member a x) \Biconditional a \in x.
 Proof.
   intros A R D a x.
   ipso
     (Biconditional.Law.transitivity
-      (Assert.Law.specification (test.member &a &x)) (membership.specification &a &x)).
+      (Assert.Law.specification (test.member &a &x))
+      (Support.Law.testing.reflection Nat0.Fast.Zero (count &a &x))).
 Qed.
 
 End membership. (* Multiset.Law.membership *)
@@ -1932,11 +1933,7 @@ Instance Multiset_EquivalentTo_setoid_decidable
       ; Setoid.Decidable.reflection := @Multiset.Law.equality.reflection A R D |}).
 
 #[export]
-Instance Multiset_container
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Container (Multiset A) A :=
-  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
-    ({| Container.Contains := @Multiset.Contains A R D |}).
+Existing Instance Multiset.Multiset_container.
 
 (* Under inclusion, [intersection] is the greatest lower bound and [supremum] the least upper
  * bound.

@@ -732,14 +732,14 @@ Definition included
 End test. (* Map.test *)
 
 (* [k] is related to a key of [m], which [test.member] decides. *)
-(* Map.Contains *)
-(* [\forall {K : \Universe} {R : K -> K -> \Prop},
- *    \Setoid.Decidable R -> \forall {V : \Universe}, K -> Map K V -> \Prop]
- *)
-Definition Contains
-  := \fun {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
-      (k : K) (m : T K V) .
-  test.member k m = true.
+#[export]
+Instance Map_container
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe},
+      Container (T K V) K :=
+  \fun (K : \Universe) (R : K -> K -> \Prop) (D : \Setoid.Decidable R) (V : \Universe) .
+    ({| Container.Contains :=
+          \fun (k : K) (m : T K V) .
+            test.member k m = true |}).
 
 (* [m1] is a submap of [m2] when every value at a key in [m1] is the value there in [m2]. *)
 #[export]
@@ -991,22 +991,37 @@ Module membership. (* Map.Law.membership *)
 Theorem specification
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
-      test.member k m = true \Biconditional (\forsome (v : V), find k m = Some v).
+      k \in m \Biconditional (\forsome (v : V), find k m = Some v).
 Proof.
   intros K R D V k m.
-  unfold test.member in |- *.
-  match (find &k &m) with | | w end.
-  - divide et impera.
-    + quod est absurdum.
-    + intro x.
-      match &x with | introduction w e end.
-      ex &e quodlibet.
-  - divide et impera.
-    + intro e.
-      exists &w.
-      quod idem est.
-    + intro x.
-      quod idem est.
+  lemma decided
+    : test.member &k &m = true \Biconditional (\forsome (v : &V), find &k &m = Some v).
+  {
+    unfold test.member in |- *.
+    match (find &k &m) with | | w end.
+    - divide et impera.
+      + quod est absurdum.
+      + intro x.
+        match &x with | introduction w e end.
+        ex &e quodlibet.
+    - divide et impera.
+      + intro e.
+        exists &w.
+        quod idem est.
+      + intro x.
+        quod idem est.
+  }
+  ipso &decided.
+Qed.
+
+(* Map.Law.membership.reflection *)
+Theorem reflection
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
+      (k : K) (m : T K V),
+      test.member k m = true \Biconditional k \in m.
+Proof.
+  intros K R D V k m.
+  ipso (Biconditional.Law.reflexivity _).
 Qed.
 
 (* Map.Law.membership.respect *)
@@ -2672,11 +2687,7 @@ Existing Instance Map.List_into_map.
 
 (* A map contains its keys. *)
 #[export]
-Instance Map_container
-  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe},
-      Container (Map K V) K :=
-  \fun (K : \Universe) (R : K -> K -> \Prop) (D : \Setoid.Decidable R) (V : \Universe) .
-    ({| Container.Contains := @Map.Contains K R D V |}).
+Existing Instance Map.Map_container.
 
 #[export]
 Instance Map_EquivalentTo_setoid

@@ -260,7 +260,7 @@ Definition Open
     (g : Graph.Directed K)
       (F : \List[\List[K]]) (T : Map.Avl K (\List[K])) .
   \forall (v : K) (p : \List[K]) (y : K),
-    Map.Avl.find v T = Some p -> Graph.Directed.Edge v y g -> Graph.Directed.Contains y g ->
+    Map.Avl.find v T = Some p -> Graph.Directed.Edge v y g -> y \in g ->
     Map.Avl.test.member y T = true
     \Disjunction \forsome (q : \List[K]), q \in F \Conjunction List.head q = Some v.
 
@@ -275,7 +275,7 @@ Definition Closed
     (g : Graph.Directed K)
       (T : Map.Avl K (\List[K])) .
   \forall (v : K) (p : \List[K]) (y : K),
-    Map.Avl.find v T = Some p -> Graph.Directed.Edge v y g -> Graph.Directed.Contains y g ->
+    Map.Avl.find v T = Some p -> Graph.Directed.Edge v y g -> y \in g ->
     Map.Avl.test.member y T = true.
 
 (* The vertices of [g] that are no keys of [T]. *)
@@ -581,7 +581,7 @@ Lemma origin
       Map.Avl.find v T = Some p
       \Disjunction (p \in c
         \Conjunction List.head p = Some v
-        \Conjunction Graph.Directed.Contains v g
+        \Conjunction v \in g
                     \Conjunction Map.Avl.test.member v T = false).
 Proof.
   intros K E R O g c.
@@ -590,11 +590,11 @@ Proof.
     disj &e, _.
   - intros N T v p e.
     lemma shift
-      : (&p \in &c' \Conjunction List.head &p = Some &v \Conjunction Graph.Directed.Contains &v &g
+      : (&p \in &c' \Conjunction List.head &p = Some &v \Conjunction &v \in &g
           \Conjunction Map.Avl.test.member &v &T = false) ->
         &p \in (&q :: &c')
           \Conjunction List.head &p = Some &v
-          \Conjunction Graph.Directed.Contains &v &g
+          \Conjunction &v \in &g
         \Conjunction Map.Avl.test.member &v &T = false.
     {
       intro h.
@@ -685,7 +685,7 @@ Lemma frontier
       q \in N
       \Disjunction (q \in c
                     \Conjunction \forsome (v : K),
-                                    List.head q = Some v \Conjunction Graph.Directed.Contains v g
+                                    List.head q = Some v \Conjunction v \in g
                                     \Conjunction Map.Avl.find v (\pi_2 (admit g c N T)) = Some q
                                     \Conjunction Map.Avl.test.member v T = false).
 Proof.
@@ -752,7 +752,7 @@ Lemma coverage
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (c : \List[\List[K]]) (N : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (q : \List[K]) (y : K),
-      q \in c -> List.head q = Some y -> Graph.Directed.Contains y g ->
+      q \in c -> List.head q = Some y -> y \in g ->
       Map.Avl.test.member y (\pi_2 (admit g c N T)) = true.
 Proof.
   intros K E R O g c.
@@ -799,9 +799,11 @@ Proof.
         --
           let proof e := &yz &same.
           leibniz &e in &cy.
-          unfold Graph.Directed.Contains in &cy.
-          leibniz &m in &cy.
-          ex &cy quodlibet.
+          let proof held
+            : Graph.Directed.test.member &z &g = true
+            := &cy.
+          leibniz &m in &held.
+          ex &held quodlibet.
         -- ipso (&IH &N &T &q &y &later &hd &cy).
 Qed.
 
@@ -1489,7 +1491,7 @@ Lemma result
       Sound u g (reached u g)
         \Conjunction Least u g (reached u g)
         \Conjunction Closed g (reached u g)
-      \Conjunction (Graph.Directed.Contains u g -> Map.Avl.test.member u (reached u g) = true).
+      \Conjunction (u \in g -> Map.Avl.test.member u (reached u g) = true).
 Proof.
   intros K E R O u g.
   unfold reached in |- *.
@@ -1614,7 +1616,7 @@ Proof.
       }
       ipso
         (&s \conj
-          (&l \conj (&closed \conj (\fun (_ : Graph.Directed.Contains &u &g) . &keep &u &inside)))).
+          (&l \conj (&closed \conj (\fun (_ : &u \in &g) . &keep &u &inside)))).
   - lemma nothing
       : \forall (v : &K) (p : \List[&K]),
           Map.Avl.find v \empty = Some p -> \Falsum.
@@ -1638,9 +1640,11 @@ Proof.
           ex (&nothing &v &p &e) quodlibet.
         --
           intro cu.
-          unfold Graph.Directed.Contains in &cu.
-          leibniz &m in &cu.
-          ex &cu quodlibet.
+          let proof held
+            : Graph.Directed.test.member &u &g = true
+            := &cu.
+          leibniz &m in &held.
+          ex &held quodlibet.
 Qed.
 
 (* In a closed table holding [u], every walk from [u] ends at a key. *)
@@ -1650,7 +1654,7 @@ Lemma completeness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K)
       (g : Graph.Directed K)
       (T : Map.Avl K (\List[K])),
-      Closed g T -> (Graph.Directed.Contains u g -> Map.Avl.test.member u T = true) ->
+      Closed g T -> (u \in g -> Map.Avl.test.member u T = true) ->
       \forall (r : \List[K]) (v : K),
         Graph.Directed.Walk.Reverse r g
           -> List.head r = Some v

@@ -973,9 +973,11 @@ Instance Ascii_String_sized
   {| Sized.cardinality := length |}.
 
 (* [c] is a character of [s]. *)
-(* Ascii.String.Contains *)
-(* [Ascii -> String -> \Prop] *)
-Definition Contains := \fun (c : Ascii) (s : String) . c \in (s \into \List[Ascii]).
+#[export]
+Instance Ascii_String_container
+  : Container String Ascii :=
+  {| Container.Contains :=
+      \fun (c : Ascii) (s : String) . c \in (s \into \List[Ascii]) |}.
 
 Module test. (* Ascii.String.test *)
 
@@ -1715,12 +1717,21 @@ End interpretation. (* Ascii.String.Law.interpretation *)
 
 Module membership. (* Ascii.String.Law.membership *)
 
-(* Ascii.String.Law.membership.reflection *)
-Theorem reflection : \forall (c : Ascii) (s : String),
-  Assert (test.member c s) \Biconditional Contains c s.
+(* Ascii.String.Law.membership.specification *)
+Theorem specification
+  : \forall (c : Ascii) (s : String),
+      c \in s \Biconditional c \in (s \into \List[Ascii]).
 Proof.
   intros c s.
-  unfold test.member, Contains in |- *.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
+(* Ascii.String.Law.membership.reflection *)
+Theorem reflection : \forall (c : Ascii) (s : String),
+  Assert (test.member c s) \Biconditional c \in s.
+Proof.
+  intros c s.
+  unfold test.member in |- *.
   ipso (List.Law.membership.reflection &c (&s \into \List[Ascii])).
 Qed.
 
@@ -2190,6 +2201,4 @@ Instance Ascii_String_concat_monoid
    ; Monoid.identity := Ascii.String.Law.concatenation.identity |}.
 
 #[export]
-Instance Ascii_String_container
-  : Container Ascii.String Ascii :=
-  {| Container.Contains := Ascii.String.Contains |}.
+Existing Instance Ascii.String.Ascii_String_container.

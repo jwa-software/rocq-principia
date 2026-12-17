@@ -257,7 +257,7 @@ End path. (* Graph.Directed.Topological.path *)
 Definition Ordering
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (l : \List[K])
       (g : Graph.Directed K) .
-  (\forall (v : K), v \in l \Biconditional Graph.Directed.Contains v g)
+  (\forall (v : K), v \in l \Biconditional v \in g)
   \Conjunction (\forall (l1 : \List[K]) (v : K) (l2 : \List[K]),
                   l = (l1 ++ v :: l2) ->
                   \neg (v \in l2)
@@ -273,17 +273,21 @@ Module arranging. (* Graph.Directed.Topological.Law.arranging *)
 Lemma origin
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
       (g : Graph.Directed K),
-      Graph.Directed.Edge u v g -> Graph.Directed.Contains u g.
+      Graph.Directed.Edge u v g -> u \in g.
 Proof.
   intros K E R O u v g h.
   match &g : Graph.Directed with | introduction m end.
-  unfold Graph.Directed.Contains, Graph.Directed.test.member, Map.Ordered.test.member in |- *.
-  unfold Graph.Directed.Edge, Graph.Directed.test.edge, Graph.Directed.successors in &h.
-  match (Map.Ordered.find &u &m) with | | s end.
-  - unfold Option.unwrap.or in &h.
-    leibniz (Menge.Ordered.Law.empty.membership &v) in &h.
-    ex &h quodlibet.
-  - quod idem est.
+  lemma found : Graph.Directed.test.member &u (Graph.Directed.introduction &m) = true.
+  {
+    unfold Graph.Directed.test.member, Map.Ordered.test.member in |- *.
+    unfold Graph.Directed.Edge, Graph.Directed.test.edge, Graph.Directed.successors in &h.
+    match (Map.Ordered.find &u &m) with | | s end.
+    - unfold Option.unwrap.or in &h.
+      leibniz (Menge.Ordered.Law.empty.membership &v) in &h.
+      ex &h quodlibet.
+    - quod idem est.
+  }
+  ipso &found.
 Qed.
 
 Module entering. (* Graph.Directed.Topological.Law.arranging.entering *)
@@ -1095,15 +1099,15 @@ Proof.
   apply \beta-reduction to |- *.
   intro v.
   intro t.
-  lemma vertex : Graph.Directed.Contains &v &g.
+  lemma vertex : &v \in &g.
   {
     ipso
       (Closure.Transitive.induction &K (\fun (x : &K) (y : &K) . Graph.Directed.Edge x y &g)
-        (\fun (a : &K) (_ : &K) . Graph.Directed.Contains a &g)
+        (\fun (a : &K) (_ : &K) . a \in &g)
         (\fun (a : &K) (b : &K) (f : Graph.Directed.Edge a b &g) . arranging.origin a b &g f)
         (\fun (a : &K) (b : &K) (c : &K) (f : Graph.Directed.Edge a b &g)
             (_ : Closure.Transitive (\fun (x : &K) (y : &K) . Graph.Directed.Edge x y &g) b c)
-            (_ : Graph.Directed.Contains b &g) .
+            (_ : b \in &g) .
           arranging.origin a b &g f)
         &v &v &t).
   }
@@ -1792,7 +1796,7 @@ Proof.
         (Identity.reflexivity _) &lv)
         with | br rest3 end.
       match &rest3 with | hr _ end.
-      lemma cv : Graph.Directed.Contains &v &g.
+      lemma cv : &v \in &g.
       {
         match (List.reverse (&y :: &l'')) with | | v' r' end |- er.
         - ex &hr quodlibet.

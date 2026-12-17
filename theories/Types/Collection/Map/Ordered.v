@@ -2373,16 +2373,16 @@ Definition included
 End test. (* Map.Ordered.test *)
 
 (* [k] is a key of [m], which [test.member] decides. *)
-(* Map.Ordered.Contains *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *    Ordered R -> \forall {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop},
- *    Ordered RV -> K -> Map.Ordered K V -> \Prop]
- *)
-Definition Contains
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
-      (k : K) (m : T K V) .
-  test.member k m = true.
+#[export]
+Instance Map_Ordered_container
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV},
+      Container (T K V) K :=
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
+      (V : \Universe) (EV : Comparable V) (RV : V -> V -> \Prop) (OV : Ordered RV) .
+    ({| Container.Contains :=
+          \fun (k : K) (m : T K V) .
+            test.member k m = true |}).
 
 (* Every pair of [m1] is a pair of [m2]: [m1] is a submap of [m2]. *)
 #[export]
@@ -2779,22 +2779,38 @@ Theorem specification
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (m : T K V),
-      test.member k m = true \Biconditional (\forsome (v : V), find k m = Some v).
+      k \in m \Biconditional (\forsome (v : V), find k m = Some v).
 Proof.
   intros K E R O V EV RV OV k m.
-  unfold test.member in |- *.
-  match (find &k &m) with | | w end.
-  - divide et impera.
-    + quod est absurdum.
-    + intro x.
-      match &x with | introduction w e end.
-      ex &e quodlibet.
-  - divide et impera.
-    + intro e.
-      exists &w.
-      quod idem est.
-    + intro x.
-      quod idem est.
+  lemma decided
+    : test.member &k &m = true \Biconditional (\forsome (v : &V), find &k &m = Some v).
+  {
+    unfold test.member in |- *.
+    match (find &k &m) with | | w end.
+    - divide et impera.
+      + quod est absurdum.
+      + intro x.
+        match &x with | introduction w e end.
+        ex &e quodlibet.
+    - divide et impera.
+      + intro e.
+        exists &w.
+        quod idem est.
+      + intro x.
+        quod idem est.
+  }
+  ipso &decided.
+Qed.
+
+(* Map.Ordered.Law.membership.reflection *)
+Theorem reflection
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
+      (k : K) (m : T K V),
+      test.member k m = true \Biconditional k \in m.
+Proof.
+  intros K E R O V EV RV OV k m.
+  ipso (Biconditional.Law.reflexivity _).
 Qed.
 
 End membership. (* Map.Ordered.Law.membership *)
@@ -3810,7 +3826,7 @@ Theorem retrieval
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (i : Interval K) (k : K) (v : V) (m : T K V),
       find k (restrict i m) = Some v
-        \Biconditional find k m = Some v \Conjunction Interval.Contains k i.
+        \Biconditional find k m = Some v \Conjunction k \in i.
 Proof.
   intros K E R O V EV RV OV i k v m.
   let proof r := filtering.retrieval (\fun (j : &K) (_ : &V) . Interval.test.member j &i) &k &v &m.
@@ -5759,13 +5775,7 @@ Instance Map_Ordered_ordered
 
 (* A map contains its keys. *)
 #[export]
-Instance Map_Ordered_container
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV},
-      Container (Map.Ordered K V) K :=
-  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
-    (V : \Universe) (EV : Comparable V) (RV : V -> V -> \Prop) (OV : Ordered RV) .
-    ({| Container.Contains := @Map.Ordered.Contains K E R O V EV RV OV |}).
+Existing Instance Map.Ordered.Map_Ordered_container.
 
 (* One map is below another when its pairs are pairs of the other: a submap. *)
 #[export]

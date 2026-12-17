@@ -371,7 +371,7 @@ Example coding_text_all_delivers_ascii_string_length_additivity
 
 Example coding_text_all_delivers_ascii_string_contains
   : forall (c : Ascii) (s : Ascii.String),
-      Ascii.String.Contains c s = (c \in (s \into \List[Ascii]))
+      (c \in s) = (c \in (s \into \List[Ascii]))
   := fun (c : Ascii) (s : Ascii.String) .
       Identity.reflexivity (c \in (s \into \List[Ascii])).
 
@@ -380,8 +380,8 @@ Example coding_text_all_delivers_ascii_string_sized
   := fun (s : Ascii.String) . Identity.reflexivity (Ascii.String.length s).
 
 Example coding_text_all_delivers_ascii_string_container
-  : forall (c : Ascii) (s : Ascii.String), Container.Contains c s = Ascii.String.Contains c s
-  := fun (c : Ascii) (s : Ascii.String) . Identity.reflexivity (Ascii.String.Contains c s).
+  : forall (c : Ascii) (s : Ascii.String), Container.Contains c s = (c \in s)
+  := fun (c : Ascii) (s : Ascii.String) . Identity.reflexivity (c \in s).
 
 Example coding_text_all_computes_ascii_string_iterable
   : List.collect (Iterable.seed "ab"%a) = ("a"%ac :: "b"%ac :: [])%list
@@ -812,7 +812,7 @@ Example coding_text_all_delivers_utf8_string_length_additivity
 
 Example coding_text_all_delivers_utf8_string_contains
   : forall (c : Utf8) (s : Utf8.String),
-      Utf8.String.Contains c s = (c \in (s \into \List[Utf8]))
+      (c \in s) = (c \in (s \into \List[Utf8]))
   := fun (c : Utf8) (s : Utf8.String) .
       Identity.reflexivity (c \in (s \into \List[Utf8])).
 
@@ -821,8 +821,8 @@ Example coding_text_all_delivers_utf8_string_sized
   := fun (s : Utf8.String) . Identity.reflexivity (Utf8.String.length s).
 
 Example coding_text_all_delivers_utf8_string_container
-  : forall (c : Utf8) (s : Utf8.String), Container.Contains c s = Utf8.String.Contains c s
-  := fun (c : Utf8) (s : Utf8.String) . Identity.reflexivity (Utf8.String.Contains c s).
+  : forall (c : Utf8) (s : Utf8.String), Container.Contains c s = (c \in s)
+  := fun (c : Utf8) (s : Utf8.String) . Identity.reflexivity (c \in s).
 
 Example coding_text_all_computes_utf8_string_iterable
   : List.collect (Iterable.seed "ab"%utf8) = ("a"%utf8c :: "b"%utf8c :: [])%list
@@ -1280,7 +1280,7 @@ Example coding_text_all_computes_ascii_string_test_member
 
 Example coding_text_all_delivers_ascii_string_membership_reflection
   : forall (c : Ascii) (s : Ascii.String),
-      Assert (Ascii.String.test.member c s) <-> Ascii.String.Contains c s
+      Assert (Ascii.String.test.member c s) <-> c \in s
   := Ascii.String.Law.membership.reflection.
 
 Example coding_text_all_computes_utf8_string_test_member
@@ -1290,5 +1290,10 @@ Example coding_text_all_computes_utf8_string_test_member
 
 Example coding_text_all_delivers_utf8_string_membership_reflection
   : forall (c : Utf8) (s : Utf8.String),
-      Assert (Utf8.String.test.member c s) <-> Utf8.String.Contains c s
+      Assert (Utf8.String.test.member c s) <-> c \in s
   := Utf8.String.Law.membership.reflection.
+
+Example coding_text_all_delivers_membership_specification
+  : (forall (c : Ascii) (s : Ascii.String), c \in s <-> c \in (s \into \List[Ascii]))
+    /\ (forall (c : Utf8) (s : Utf8.String), c \in s <-> c \in (s \into \List[Utf8]))
+  := Ascii.String.Law.membership.specification \conj Utf8.String.Law.membership.specification.

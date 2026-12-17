@@ -200,11 +200,13 @@ Definition included
 End test. (* Menge.test *)
 
 (* [s] holds an element related to [a], which [test.member] decides. *)
-(* Menge.Contains *)
-(* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> A -> Menge A -> \Prop] *)
-Definition Contains
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (s : T A) .
-  test.member a s = true.
+#[export]
+Instance Menge_container
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, Container (T A) A :=
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
+    ({| Container.Contains :=
+          \fun (a : A) (s : T A) .
+            test.member a s = true |}).
 
 (* The elements of [s] or of [t]. *)
 (* Menge.union *)
@@ -347,13 +349,21 @@ End empty. (* Menge.Law.empty *)
 
 Module membership. (* Menge.Law.membership *)
 
+(* Menge.Law.membership.specification *)
+Theorem specification
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (s : T A),
+      a \in s \Biconditional List.test.any (\fun (b : A) . a == b) (s \into \List[A]) = true.
+Proof.
+  intros A R D a s.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
 (* Menge.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (s : T A),
-      test.member a s = true \Biconditional Contains a s.
+      test.member a s = true \Biconditional a \in s.
 Proof.
   intros A R D a s.
-  unfold Contains in |- *.
   divide et impera; ut supra.
 Qed.
 
@@ -1029,12 +1039,7 @@ Instance Menge_EquivalentTo_setoid_decidable
       ; Setoid.Decidable.reflection := @Menge.Law.equality.reflection A R D |}).
 
 #[export]
-Instance Menge_container
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Container (Menge A)
-        A :=
-  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
-    ({| Container.Contains := @Menge.Contains A R D |}).
+Existing Instance Menge.Menge_container.
 
 (* Under inclusion, [intersection] is the greatest lower bound and [union] the least upper
  * bound.

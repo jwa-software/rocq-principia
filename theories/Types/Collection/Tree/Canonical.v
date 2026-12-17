@@ -181,14 +181,14 @@ Definition equal_to
   (s \into Tree.Binary A) == (t \into Tree.Binary A).
 
 (* [a] is an element of [t]. *)
-(* Tree.Canonical.Contains *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> A -> Canonical A -> \Prop]
- *)
-Definition Contains
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
-      (t : Canonical A) .
-  a \in (t \into Tree.Binary A).
+#[export]
+Instance Tree_Canonical_container
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Container (Canonical A) A :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Container.Contains :=
+          \fun (a : A) (t : Canonical A) .
+            a \in (t \into Tree.Binary A) |}).
 
 (* The number of elements. *)
 (* Tree.Canonical.size *)
@@ -930,24 +930,17 @@ Module membership. (* Tree.Canonical.Law.membership *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (t : Canonical A),
-      test.member a t = true \Biconditional (a \in (t \into \List[A]))%list.
+      a \in t \Biconditional (a \in (t \into \List[A]))%list.
 Proof.
   intros A E R O a t.
-  match &t : Canonical with | introduction u p end.
-  unfold test.canonical in &p.
-  modus aequans (Assert.Law.conjunction _ _), &p |- parts.
-  match &parts with | o _ end.
-  modus aequans (Tree.Bst.Law.order.reflection &u), &o |- o'.
-  let proof found := Tree.Bst.Law.search.specification &a &u &o'.
-  let proof listed := Tree.Binary.Law.conversion.membership &a &u.
-  ipso (Biconditional.Law.transitivity &found &listed).
+  ipso (Tree.Binary.Law.conversion.membership &a (&t \into Tree.Binary &A)).
 Qed.
 
 (* Tree.Canonical.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (t : Canonical A),
-      test.member a t = true \Biconditional Contains a t.
+      test.member a t = true \Biconditional a \in t.
 Proof.
   intros A E R O a t.
   match &t : Canonical with | introduction u p end.
@@ -1017,11 +1010,7 @@ Instance Tree_Canonical_comparable
       ; Setoid.Decidable.reflection := @Tree.Canonical.Law.equality.reflection A E R O |}).
 
 #[export]
-Instance Tree_Canonical_container
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
-      {O : Ordered R}, Container (Tree.Canonical A) A :=
-  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Container.Contains := @Tree.Canonical.Contains A E R O |}).
+Existing Instance Tree.Canonical.Tree_Canonical_container.
 
 (* A canonical tree walks as the list of its elements in order. *)
 #[export]

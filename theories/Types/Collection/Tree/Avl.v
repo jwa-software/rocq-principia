@@ -110,10 +110,13 @@ Instance Tree_Avl_into_tree
             t |}).
 
 (* [a] is an element of [t], read on the tree without its heights. *)
-(* Tree.Avl.Contains *)
-(* [\forall {A : \Universe}, A -> Avl A -> \Prop] *)
-Definition Contains := \fun {A : \Universe} (a : A) (t : Avl A) .
-  a \in (t \into Tree.Binary A).
+#[export]
+Instance Tree_Avl_container
+  : \forall {A : \Universe}, Container (Avl A) A :=
+  \fun (A : \Universe) .
+    ({| Container.Contains :=
+          \fun (a : A) (t : Avl A) .
+            a \in (t \into Tree.Binary A) |}).
 
 (* Every stored height is right: at each node, one above the higher of the
  * heights its two subtrees store. A tree built by hand may store any number,
@@ -628,6 +631,19 @@ Qed.
 End membership. (* Tree.Avl.Law.conversion.membership *)
 
 End conversion. (* Tree.Avl.Law.conversion *)
+
+Module membership. (* Tree.Avl.Law.membership *)
+
+(* Tree.Avl.Law.membership.specification *)
+Theorem specification
+  : \forall {A : \Universe} (a : A) (t : Avl A),
+      a \in t \Biconditional a \in (t \into Tree.Binary A).
+Proof.
+  intros A a t.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
+End membership. (* Tree.Avl.Law.membership *)
 
 (* The height of a node's binary tree, from its subtrees'. *)
 #[local]
@@ -7452,6 +7468,4 @@ Instance Tree_Avl_sized
           \fun (t : Tree.Avl A) . \cardinality (t \into Tree.Binary A) |}).
 
 #[export]
-Instance Tree_Avl_container
-  : \forall {A : \Universe}, Container (Tree.Avl A) A :=
-  \fun (A : \Universe) . ({| Container.Contains := @Tree.Avl.Contains A |}).
+Existing Instance Tree.Avl.Tree_Avl_container.

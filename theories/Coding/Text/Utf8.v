@@ -1778,9 +1778,11 @@ Instance Utf8_String_sized
   {| Sized.cardinality := length |}.
 
 (* [c] is a character of [s]. *)
-(* Utf8.String.Contains *)
-(* [Utf8 -> String -> \Prop] *)
-Definition Contains := \fun (c : Utf8) (s : String) . c \in (s \into \List[Utf8]).
+#[export]
+Instance Utf8_String_container
+  : Container String Utf8 :=
+  {| Container.Contains :=
+      \fun (c : Utf8) (s : String) . c \in (s \into \List[Utf8]) |}.
 
 Module test. (* Utf8.String.test *)
 
@@ -2957,12 +2959,21 @@ Module conversion := conversion1 <+ conversion2. (* Utf8.String.Law.conversion *
 
 Module membership. (* Utf8.String.Law.membership *)
 
-(* Utf8.String.Law.membership.reflection *)
-Theorem reflection : \forall (c : Utf8) (s : String),
-  Assert (test.member c s) \Biconditional Contains c s.
+(* Utf8.String.Law.membership.specification *)
+Theorem specification
+  : \forall (c : Utf8) (s : String),
+      c \in s \Biconditional c \in (s \into \List[Utf8]).
 Proof.
   intros c s.
-  unfold test.member, Contains in |- *.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
+(* Utf8.String.Law.membership.reflection *)
+Theorem reflection : \forall (c : Utf8) (s : String),
+  Assert (test.member c s) \Biconditional c \in s.
+Proof.
+  intros c s.
+  unfold test.member in |- *.
   ipso (List.Law.membership.reflection &c (&s \into \List[Utf8])).
 Qed.
 
@@ -3426,6 +3437,4 @@ Instance Utf8_String_concat_monoid
    ; Monoid.identity := Utf8.String.Law.concatenation.identity |}.
 
 #[export]
-Instance Utf8_String_container
-  : Container Utf8.String Utf8 :=
-  {| Container.Contains := Utf8.String.Contains |}.
+Existing Instance Utf8.String.Utf8_String_container.

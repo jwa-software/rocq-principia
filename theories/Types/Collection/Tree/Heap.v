@@ -117,10 +117,13 @@ Instance Tree_Heap_into_list
             h [] (\identity) |}).
 
 (* [a] is an element of [h], read on the list of its elements. *)
-(* Tree.Heap.Contains *)
-(* [\forall {A : \Universe}, A -> Heap A -> \Prop] *)
-Definition Contains := \fun {A : \Universe} (a : A) (h : Heap A) .
-  a \in (h \into \List[A]).
+#[export]
+Instance Tree_Heap_container
+  : \forall {A : \Universe}, Container (Heap A) A :=
+  \fun (A : \Universe) .
+    ({| Container.Contains :=
+          \fun (a : A) (h : Heap A) .
+            a \in (h \into \List[A]) |}).
 
 (* Tree.Heap.All *)
 (* [\forall {A : \Universe}, (A -> \Prop) -> Heap A -> \Prop] *)
@@ -283,13 +286,22 @@ End conversion. (* Tree.Heap.Law.conversion *)
 
 Module membership. (* Tree.Heap.Law.membership *)
 
+(* Tree.Heap.Law.membership.specification *)
+Theorem specification
+  : \forall {A : \Universe} (a : A) (h : Heap A),
+      a \in h \Biconditional a \in (h \into \List[A]).
+Proof.
+  intros A a h.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
 (* Tree.Heap.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (h : Heap A),
-      Assert (test.member a h) \Biconditional Contains a h.
+      Assert (test.member a h) \Biconditional a \in h.
 Proof.
   intros A C a h.
-  unfold test.member, Contains in |- *.
+  unfold test.member in |- *.
   ipso (List.Law.membership.reflection &a (&h \into \List[&A])).
 Qed.
 
@@ -1877,6 +1889,4 @@ Instance Tree_Heap_sized
           \fun (h : Tree.Heap A) . \cardinality (h \into \List[A]) |}).
 
 #[export]
-Instance Tree_Heap_container
-  : \forall {A : \Universe}, Container (Tree.Heap A) A :=
-  \fun (A : \Universe) . ({| Container.Contains := @Tree.Heap.Contains A |}).
+Existing Instance Tree.Heap.Tree_Heap_container.

@@ -112,10 +112,13 @@ Instance Queue_into_list
           end |}).
 
 (* [a] is an element of [q], read on the list of its elements. *)
-(* Queue.Contains *)
-(* [\forall {A : \Universe}, A -> Queue A -> \Prop] *)
-Definition Contains := \fun {A : \Universe} (a : A) (q : Queue A) .
-  a \in (q \into \List[A]).
+#[export]
+Instance Queue_container
+  : \forall {A : \Universe}, Container (Queue A) A :=
+  \fun (A : \Universe) .
+    ({| Container.Contains :=
+          \fun (a : A) (q : Queue A) .
+            a \in (q \into \List[A]) |}).
 
 Module test. (* Queue.test *)
 
@@ -269,10 +272,13 @@ Instance Queue_DE_into_list
           end |}).
 
 (* [a] is an element of [d], read on the list of its elements. *)
-(* Queue.DE.Contains *)
-(* [\forall {A : \Universe}, A -> DE A -> \Prop] *)
-Definition Contains := \fun {A : \Universe} (a : A) (d : DE A) .
-  a \in (d \into \List[A]).
+#[export]
+Instance Queue_DE_container
+  : \forall {A : \Universe}, Container (DE A) A :=
+  \fun (A : \Universe) .
+    ({| Container.Contains :=
+          \fun (a : A) (d : DE A) .
+            a \in (d \into \List[A]) |}).
 
 Module test. (* Queue.DE.test *)
 
@@ -655,13 +661,22 @@ End retrieval. (* Queue.DE.Law.retrieval *)
 
 Module membership. (* Queue.DE.Law.membership *)
 
+(* Queue.DE.Law.membership.specification *)
+Theorem specification
+  : \forall {A : \Universe} (a : A) (d : DE A),
+      a \in d \Biconditional a \in (d \into \List[A]).
+Proof.
+  intros A a d.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
 (* Queue.DE.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (d : DE A),
-      Assert (test.member a d) \Biconditional Contains a d.
+      Assert (test.member a d) \Biconditional a \in d.
 Proof.
   intros A C a d.
-  unfold test.member, Contains in |- *.
+  unfold test.member in |- *.
   ipso (List.Law.membership.reflection &a (&d \into \List[&A])).
 Qed.
 
@@ -725,9 +740,6 @@ Abbreviation All := Tree.Heap.All.
 
 #[export]
 Abbreviation Ranked := Tree.Heap.Ranked.
-
-#[export]
-Abbreviation Contains := Tree.Heap.Contains.
 
 Module test := Tree.Heap.test. (* Queue.Priority.test *)
 
@@ -898,13 +910,22 @@ End retrieval. (* Queue.Law.retrieval *)
 
 Module membership. (* Queue.Law.membership *)
 
+(* Queue.Law.membership.specification *)
+Theorem specification
+  : \forall {A : \Universe} (a : A) (q : Queue A),
+      a \in q \Biconditional a \in (q \into \List[A]).
+Proof.
+  intros A a q.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
 (* Queue.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (q : Queue A),
-      Assert (test.member a q) \Biconditional Contains a q.
+      Assert (test.member a q) \Biconditional a \in q.
 Proof.
   intros A C a q.
-  unfold test.member, Contains in |- *.
+  unfold test.member in |- *.
   ipso (List.Law.membership.reflection &a (&q \into \List[&A])).
 Qed.
 
@@ -949,9 +970,7 @@ Instance Queue_sized
     ({| Sized.cardinality := \fun (q : Queue A) . \cardinality (q \into \List[A]) |}).
 
 #[export]
-Instance Queue_container
-  : \forall {A : \Universe}, Container (Queue A) A :=
-  \fun (A : \Universe) . ({| Container.Contains := @Queue.Contains A |}).
+Existing Instance Queue.Queue_container.
 
 #[export]
 Instance Queue_DE_sized
@@ -960,6 +979,4 @@ Instance Queue_DE_sized
     ({| Sized.cardinality := \fun (d : Queue.DE A) . \cardinality (d \into \List[A]) |}).
 
 #[export]
-Instance Queue_DE_container
-  : \forall {A : \Universe}, Container (Queue.DE A) A :=
-  \fun (A : \Universe) . ({| Container.Contains := @Queue.DE.Contains A |}).
+Existing Instance Queue.DE.Queue_DE_container.

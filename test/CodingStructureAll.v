@@ -113,7 +113,7 @@ Example coding_structure_all_delivers_queue_popping_conversion
 
 Example coding_structure_all_delivers_queue_contains
   : forall (A : Type) (a : A) (q : Queue A),
-      Queue.Contains a q = (a \in (q \into \List[A]))
+      (a \in q) = (a \in (q \into \List[A]))
   := fun (A : Type) (a : A) (q : Queue A) .
       Identity.reflexivity (a \in (q \into \List[A])).
 
@@ -122,8 +122,8 @@ Example coding_structure_all_delivers_queue_sized
   := fun (A : Type) (q : Queue A) . Identity.reflexivity (List.length (q \into \List[A])).
 
 Example coding_structure_all_delivers_queue_container
-  : forall (A : Type) (a : A) (q : Queue A), Container.Contains a q = Queue.Contains a q
-  := fun (A : Type) (a : A) (q : Queue A) . Identity.reflexivity (Queue.Contains a q).
+  : forall (A : Type) (a : A) (q : Queue A), Container.Contains a q = (a \in q)
+  := fun (A : Type) (a : A) (q : Queue A) . Identity.reflexivity (a \in q).
 
 Example coding_structure_all_computes_queue_iterable
   : List.collect
@@ -176,7 +176,7 @@ Example coding_structure_all_delivers_queue_de_retrieval_rear_conversion
 
 Example coding_structure_all_delivers_queue_de_contains
   : forall (A : Type) (a : A) (d : Queue.DE A),
-      Queue.DE.Contains a d = (a \in (d \into \List[A]))
+      (a \in d) = (a \in (d \into \List[A]))
   := fun (A : Type) (a : A) (d : Queue.DE A) .
       Identity.reflexivity (a \in (d \into \List[A])).
 
@@ -187,8 +187,8 @@ Example coding_structure_all_delivers_queue_de_sized
       Identity.reflexivity (List.length (d \into \List[A])).
 
 Example coding_structure_all_delivers_queue_de_container
-  : forall (A : Type) (a : A) (d : Queue.DE A), Container.Contains a d = Queue.DE.Contains a d
-  := fun (A : Type) (a : A) (d : Queue.DE A) . Identity.reflexivity (Queue.DE.Contains a d).
+  : forall (A : Type) (a : A) (d : Queue.DE A), Container.Contains a d = (a \in d)
+  := fun (A : Type) (a : A) (d : Queue.DE A) . Identity.reflexivity (a \in d).
 
 Example coding_structure_all_computes_queue_de_iterable
   : List.collect
@@ -240,7 +240,7 @@ Example coding_structure_all_computes_queue_test_member
 
 Example coding_structure_all_delivers_queue_membership_reflection
   : forall (A : Type) (C : Comparable.Comparable A) (a : A) (q : Queue A),
-      Assert.Assert (Queue.test.member a q) <-> Queue.Contains a q
+      Assert.Assert (Queue.test.member a q) <-> a \in q
   := @Queue.Law.membership.reflection.
 
 Example coding_structure_all_computes_queue_de_test_member
@@ -263,10 +263,15 @@ Example coding_structure_all_computes_queue_priority_test_member
 
 Example coding_structure_all_delivers_queue_priority_membership_reflection
   : forall (A : Type) (C : Comparable.Comparable A) (a : A) (h : Queue.Priority A),
-      Assert.Assert (Queue.Priority.test.member a h) <-> Queue.Priority.Contains a h
+      Assert.Assert (Queue.Priority.test.member a h) <-> a \in h
   := @Queue.Priority.Law.membership.reflection.
 
 Example coding_structure_all_delivers_queue_de_membership_reflection
   : forall (A : Type) (C : Comparable.Comparable A) (a : A) (d : Queue.DE A),
-      Assert.Assert (Queue.DE.test.member a d) <-> Queue.DE.Contains a d
+      Assert.Assert (Queue.DE.test.member a d) <-> a \in d
   := @Queue.DE.Law.membership.reflection.
+
+Example coding_structure_all_delivers_membership_specification
+  : (forall (A : Type) (a : A) (q : Queue A), a \in q <-> a \in (q \into \List[A]))
+    /\ (forall (A : Type) (a : A) (d : Queue.DE A), a \in d <-> a \in (d \into \List[A]))
+  := @Queue.Law.membership.specification \conj @Queue.DE.Law.membership.specification.
