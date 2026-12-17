@@ -81,7 +81,7 @@ A property of a number is stated as a proposition and decided by a `Bool` test o
 | `Nat0.Even n` | `Nat0.test.even n` | `Nat0.test.even 7` is `false` |
 | `Nat0.Prime p` | `Nat0.test.prime p` | `Nat0.test.prime 13` is `true` |
 
-- **Others follow the same pattern**: `Odd`, `Coprime`, `Composite`, etc., on `Nat0` and, where they make sense, on `Integer`.
+- **Others follow the same pattern**: `Odd`, `CoprimeTo`, `Composite`, etc., on `Nat0` and, where they make sense, on `Integer`.
 - **`Nat0.gcd` and `Nat0.lcm`** are the greatest common divisor and the least common multiple: `Nat0.gcd 12 18` is `6`, and `Nat0.lcm 4 6` is `12`. Divisibility with these two is a lattice: see [Lattice](lattice.md).
 - **`Nat0.fibonacci n`** is the Fibonacci number `n`: `Nat0.fibonacci 10` is `55`.
 - **The unary tests are slow on large numbers.** `Nat0.test.prime` divides by trial, one constructor at a time; a large number is tested on `Nat0.Fast`.
@@ -108,4 +108,4 @@ A property of a number is stated as a proposition and decided by a `Bool` test o
 
 ---
 
-*Last revision: 2026-12-14*
+*Last revision: 2026-12-17*

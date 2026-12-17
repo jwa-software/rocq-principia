@@ -360,9 +360,9 @@ Proof.
     apply \beta-reduction to |- *.
     exists &h.
     exists Memory.Heap.empty.
-    lemma d : Memory.Heap.Disjoint &h Memory.Heap.empty.
+    lemma d : Memory.Heap.DisjointFrom &h Memory.Heap.empty.
     {
-      apply \delta-reduction Memory.Heap.Disjoint to |- *.
+      apply \delta-reduction Memory.Heap.DisjointFrom to |- *.
       apply \beta-reduction to |- *.
       intro a.
       ipso (_ \disj (Identity.reflexivity _)).
@@ -630,7 +630,7 @@ Proof.
     let r : Imp.Pointer.Assertion
       := \fun (s : Imp.State) (h : Memory.Heap) .
           s &i = &p \Conjunction s &j = &w \Conjunction (&pa ** (&lu ** &lw)) s h.
-    lemma independent : Imp.Pointer.Assertion.Independent &r (Imp.Pointer.Lookup &k &e1).
+    lemma independent : Imp.Pointer.Assertion.IndependentOf &r (Imp.Pointer.Lookup &k &e1).
     {
       intros s t m g x.
       match &x with | si x1 end.
@@ -734,7 +734,7 @@ Proof.
             \Conjunction s &k = &n
             \Conjunction (&pa ** (&lu ** &lw)) s h.
     lemma independent
-      : Imp.Pointer.Assertion.Independent &r
+      : Imp.Pointer.Assertion.IndependentOf &r
           (Imp.Pointer.Mutation &e1 (Imp.Arithmetic.Location &j)).
     {
       intros s t m g x.

@@ -1761,9 +1761,9 @@ Definition lcm := \fun (a : \Nat0) (b : \Nat0) .
   end.
 
 (* [a] and [b] share no divisor but one. *)
-(* Nat0.Coprime *)
+(* Nat0.CoprimeTo *)
 (* [\Nat0 -> \Nat0 -> \Prop] *)
-Definition Coprime := \fun (a : \Nat0) (b : \Nat0) . gcd a b = + Nat.One.
+Definition CoprimeTo := \fun (a : \Nat0) (b : \Nat0) . gcd a b = + Nat.One.
 
 (* [p] is above one and divisible by one and itself alone. *)
 (* Nat0.Prime *)
@@ -4805,10 +4805,10 @@ Module coprimality. (* Nat0.Law.coprimality *)
 
 (* Nat0.Law.coprimality.reflection *)
 Theorem reflection
-  : \forall (a : \Nat0) (b : \Nat0), test.coprime a b = true \Biconditional Coprime a b.
+  : \forall (a : \Nat0) (b : \Nat0), test.coprime a b = true \Biconditional CoprimeTo a b.
 Proof.
   intros a b.
-  unfold test.coprime, Coprime in |- *.
+  unfold test.coprime, CoprimeTo in |- *.
   ipso (Setoid.Decidable.reflection (gcd a b) (+ Nat.One)).
 Qed.
 
@@ -5208,12 +5208,12 @@ Qed.
 
 (* Nat0.Law.primality.coprimality *)
 Theorem coprimality
-  : \forall (p : \Nat0) (n : \Nat0), Prime p -> \neg (Divides p n) -> Coprime p n.
+  : \forall (p : \Nat0) (n : \Nat0), Prime p -> \neg (Divides p n) -> CoprimeTo p n.
 Proof.
   intros p n h free.
   unfold Prime in h.
   match h with | _ only end.
-  unfold Coprime in |- *.
+  unfold CoprimeTo in |- *.
   match (only (gcd p n) (gcd.left.divisibility p n)) with | one | whole end.
   - ipso one.
   - let proof shared := gcd.right.divisibility p n.
@@ -5514,10 +5514,10 @@ Proof.
 Qed.
 
 (* Nat0.Law.fibonacci.coprimality *)
-Theorem coprimality : \forall (n : \Nat0), Coprime (fibonacci n) (fibonacci (\increment n)).
+Theorem coprimality : \forall (n : \Nat0), CoprimeTo (fibonacci n) (fibonacci (\increment n)).
 Proof.
   intros n.
-  unfold Coprime in |- *.
+  unfold CoprimeTo in |- *.
   lemma core
   : \forall (p : \Nat) (d : \Nat0),
       Divides d (\pi_1 (fibonacci_pair p))
@@ -5777,7 +5777,7 @@ Proof.
                 (gcd d (fibonacci (\increment ((a \div q) \mul (+ q)))))
                 g3 g2.
           let proof c1 := fibonacci.coprimality ((a \div q) \mul (+ q)).
-          unfold Coprime in c1.
+          unfold CoprimeTo in c1.
           leibniz c1 in g4.
           let proof facto := divisibility.antisymmetry
             g4

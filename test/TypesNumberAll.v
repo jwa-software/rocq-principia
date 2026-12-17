@@ -186,7 +186,7 @@ Example types_number_all_delivers_nat_multiplication_right_identity
   := Nat.Law.multiplication.right.identity.
 
 Example types_number_all_delivers_nat0_coprimality_reflection
-  : forall (a : Nat0) (b : Nat0), Nat0.test.coprime a b = true <-> Nat0.Coprime a b
+  : forall (a : Nat0) (b : Nat0), Nat0.test.coprime a b = true <-> Nat0.CoprimeTo a b
   := Nat0.Law.coprimality.reflection.
 
 Example types_number_all_computes_nat0_divides
@@ -257,7 +257,7 @@ Example types_number_all_delivers_nat0_primality_parity
 
 Example types_number_all_delivers_nat0_primality_coprimality
   : forall (p : Nat0) (n : Nat0),
-      Nat0.Prime p -> ~ (Nat0.Divides p n) -> Nat0.Coprime p n
+      Nat0.Prime p -> ~ (Nat0.Divides p n) -> Nat0.CoprimeTo p n
   := Nat0.Law.primality.coprimality.
 
 Example types_number_all_computes_nat0_test_composite
@@ -288,7 +288,7 @@ Example types_number_all_delivers_nat0_fibonacci_monotonicity
   := Nat0.Law.fibonacci.monotonicity.
 
 Example types_number_all_delivers_nat0_fibonacci_coprimality
-  : forall (n : Nat0), Nat0.Coprime (Nat0.fibonacci n) (Nat0.fibonacci (Nat0.increment n))
+  : forall (n : Nat0), Nat0.CoprimeTo (Nat0.fibonacci n) (Nat0.fibonacci (Nat0.increment n))
   := Nat0.Law.fibonacci.coprimality.
 
 Example types_number_all_delivers_nat0_fibonacci_addition
@@ -345,7 +345,7 @@ Example types_number_all_delivers_integer_parity_exclusion
   := Integer.Law.parity.exclusion.
 
 Example types_number_all_delivers_integer_coprimality_reflection
-  : forall (a : Integer) (b : Integer), Integer.test.coprime a b = true <-> Integer.Coprime a b
+  : forall (a : Integer) (b : Integer), Integer.test.coprime a b = true <-> Integer.CoprimeTo a b
   := Integer.Law.coprimality.reflection.
 
 Example types_number_all_computes_integer_deciders

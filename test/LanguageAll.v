@@ -190,12 +190,12 @@ Example language_all_delivers_memory_heap_union_retrieval
 
 Example language_all_delivers_memory_heap_disjointness_symmetry
   : forall (h1 : Memory.Heap) (h2 : Memory.Heap),
-      Memory.Heap.Disjoint h1 h2 -> Memory.Heap.Disjoint h2 h1
+      Memory.Heap.DisjointFrom h1 h2 -> Memory.Heap.DisjointFrom h2 h1
   := Memory.Heap.Law.disjointness.symmetry.
 
 Example language_all_delivers_memory_heap_union_commutativity
   : forall (h1 : Memory.Heap) (h2 : Memory.Heap),
-      Memory.Heap.Disjoint h1 h2
+      Memory.Heap.DisjointFrom h1 h2
       -> Map.Avl.EquivalentTo (Memory.Heap.union h1 h2) (Memory.Heap.union h2 h1)
   := Memory.Heap.Law.union.commutativity.
 
@@ -292,7 +292,7 @@ Example language_all_delivers_imp_pointer_assertion_conjunction_separating_monot
 Example language_all_delivers_imp_pointer_separation_frame
   : forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (r : Imp.Pointer.Assertion)
       (c : Imp.Pointer),
-      ({{ p }} c {{ q }})%imp_pointer -> Imp.Pointer.Assertion.Independent r c
+      ({{ p }} c {{ q }})%imp_pointer -> Imp.Pointer.Assertion.IndependentOf r c
       -> ({{ p ** r }} c {{ q ** r }})%imp_pointer
   := Imp.Pointer.Separation.Law.frame.
 
@@ -393,7 +393,7 @@ Proof.
     let r : Imp.Pointer.Assertion
       := fun (s : Imp.State) (h : Memory.Heap) . s 0%n0 = &a /\ s 1%n0 = &b /\ &bn s h.
     lemma i
-      : Imp.Pointer.Assertion.Independent &r
+      : Imp.Pointer.Assertion.IndependentOf &r
           (Imp.Pointer.Lookup 2%n0 (Imp.Arithmetic.Location 0%n0)).
     {
       intros s t h f g.
@@ -461,7 +461,7 @@ Proof.
       := fun (s : Imp.State) (h : Memory.Heap) .
           s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ &am s h.
     lemma i
-      : Imp.Pointer.Assertion.Independent &r
+      : Imp.Pointer.Assertion.IndependentOf &r
           (Imp.Pointer.Lookup 3%n0 (Imp.Arithmetic.Location 1%n0)).
     {
       intros s t h f g.
@@ -542,7 +542,7 @@ Proof.
       := fun (s : Imp.State) (h : Memory.Heap) .
           s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ s 3%n0 = &n /\ &bn s h.
     lemma i
-      : Imp.Pointer.Assertion.Independent &r
+      : Imp.Pointer.Assertion.IndependentOf &r
           (Imp.Pointer.Mutation (Imp.Arithmetic.Location 0%n0) (Imp.Arithmetic.Location 3%n0)).
     {
       intros s t h f g.
@@ -642,7 +642,7 @@ Proof.
       := fun (s : Imp.State) (h : Memory.Heap) .
           s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ s 3%n0 = &n /\ &an s h.
     lemma i
-      : Imp.Pointer.Assertion.Independent &r
+      : Imp.Pointer.Assertion.IndependentOf &r
           (Imp.Pointer.Mutation (Imp.Arithmetic.Location 1%n0) (Imp.Arithmetic.Location 2%n0)).
     {
       intros s t h f g.

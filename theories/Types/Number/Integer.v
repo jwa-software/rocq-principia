@@ -462,9 +462,9 @@ Definition Even := \fun (n : \Integer) . Divides (+ two) n.
 Definition Odd := \fun (n : \Integer) .
   \forsome (k : \Integer), ((+ two) \mul k) \add (+ Nat.One) = n.
 
-(* Integer.Coprime *)
+(* Integer.CoprimeTo *)
 (* [\Integer -> \Integer -> \Prop] *)
-Definition Coprime := \fun (a : \Integer) (b : \Integer) .
+Definition CoprimeTo := \fun (a : \Integer) (b : \Integer) .
   Nat0.gcd (abs a) (abs b) = Nat0.Positive Nat.One.
 
 (* Divisibility, parity and coprimality do not see the sign, so the deciders ask
@@ -3505,10 +3505,10 @@ Module coprimality. (* Integer.Law.coprimality *)
 
 (* Integer.Law.coprimality.reflection *)
 Theorem reflection
-  : \forall (a : \Integer) (b : \Integer), test.coprime a b = true \Biconditional Coprime a b.
+  : \forall (a : \Integer) (b : \Integer), test.coprime a b = true \Biconditional CoprimeTo a b.
 Proof.
   intros a b.
-  unfold test.coprime, Coprime in |- *.
+  unfold test.coprime, CoprimeTo in |- *.
   ipso (Nat0.Law.coprimality.reflection (abs a) (abs b)).
 Qed.
 

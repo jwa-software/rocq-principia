@@ -2898,7 +2898,7 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_on_each_goal
-  : Nat0.Divides 7%n0 91%n0 /\ ~ Nat0.Coprime 6%n0 9%n0.
+  : Nat0.Divides 7%n0 91%n0 /\ ~ Nat0.CoprimeTo 6%n0 9%n0.
 Proof.
   divide et impera.
   - per reflexionem Nat0.Law.divisibility.reflection.

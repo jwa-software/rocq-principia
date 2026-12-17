@@ -133,11 +133,11 @@ Proof.
       -> (Bin.Signed.Law.conversion.division &n &g)
       in |- *.
     lemma coprime
-      : Nat0.Coprime
+      : Nat0.CoprimeTo
           (Integer.abs ((&n \into \Integer) \div (&g \into \Nat)))
           (&d' \into \Nat \into \Nat0).
     {
-      unfold Nat0.Coprime in |- *.
+      unfold Nat0.CoprimeTo in |- *.
       leibniz
         -> (Nat0.Law.conversion.from.nat.computation (&d' \into \Nat)),
         -> (Nat0.Law.gcd.nat.specification
@@ -481,7 +481,7 @@ Proof.
     -> (Bin.Signed.Law.conversion.magnitude &n)
     in &truth.
   modus aequans (Nat0.Law.coprimality.reflection _ _), &truth |- coprime.
-  unfold Nat0.Coprime in &coprime.
+  unfold Nat0.CoprimeTo in &coprime.
   ipso (Nat0.Law.positive.injectivity
           (trans (symm (Nat0.Law.gcd.nat.specification
                           (&d \into \Nat) (Integer.abs (&n \into \Integer)))), &coprime)).
