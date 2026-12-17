@@ -39,3 +39,6 @@ Notation "m \modulo n" := (Modulo.modulo m n) (only parsing)
 #[global]
 Notation "m %. n" := (Modulo.modulo m n)
   : principia_type_scope.
+#[global]
+Notation "( %. )" := Modulo.modulo (only parsing)
+  : principia_type_scope.

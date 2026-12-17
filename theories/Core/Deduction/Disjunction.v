@@ -38,6 +38,12 @@ Notation "A \/ B" := (Disjunction A B)
 #[global]
 Notation "A \Disjunction B" := (Disjunction A B) (only parsing)
   : principia_type_scope.
+#[global]
+Notation "( \/ )" := Disjunction (only parsing)
+  : principia_type_scope.
+#[global]
+Notation "( \Disjunction )" := Disjunction (only parsing)
+  : principia_type_scope.
 
 (* [a \disj _] : [A \Disjunction B] from [a : A], and [_ \disj b] from [b : B]; the side
  * written [_] comes from the expected type.

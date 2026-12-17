@@ -34,10 +34,19 @@ Notation "A -/> B" := (Abjunction A B)
 #[global]
 Notation "A \Abjunction B" := (Abjunction A B) (only parsing)
   : principia_type_scope.
+#[global]
+Notation "( -/> )" := Abjunction (only parsing)
+  : principia_type_scope.
+#[global]
+Notation "( \Abjunction )" := Abjunction (only parsing)
+  : principia_type_scope.
 
 (* [a \abj nb] : [A \Abjunction B], from [a : A] and [nb : \neg B]. *)
 #[global]
 Notation "a \abj nb" := (Abjunction.introduction a nb)
+  : principia_type_scope.
+#[global]
+Notation "( \abj )" := Abjunction.introduction (only parsing)
   : principia_type_scope.
 
 Module Law. (* Abjunction.Law *)

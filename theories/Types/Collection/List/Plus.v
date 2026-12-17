@@ -213,6 +213,9 @@ Definition concat := \fun {A : \Universe} (x : \List.Plus[A]) (y : \List.Plus[A]
 #[global]
 Notation "x ++ y" := (concat x y)
   : principia_list_plus_scope.
+#[global]
+Notation "( ++ )" := concat (only parsing)
+  : principia_list_plus_scope.
 
 (* Membership, defined by recursion into [\Prop]: at [Singleton b] there is one
  * element to be equal to, and at [Cons b x'] either that one or a member

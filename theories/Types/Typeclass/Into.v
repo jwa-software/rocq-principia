@@ -28,6 +28,9 @@ Notation "A \Into B" := (Into.T A B)
   (at level 70, no associativity)
   : principia_type_scope.
 #[global]
+Notation "( \Into )" := Into.T (only parsing)
+  : principia_type_scope.
+#[global]
 Notation "( \into B )" := (@Into.into _ B _)
   : principia_type_scope.
 #[global]
@@ -117,6 +120,9 @@ Abbreviation Isomorphism := Isomorphism.T.
 #[global]
 Notation "A \Isomorphic B" := (Into.Isomorphism.T A B)
   (at level 70, no associativity)
+  : principia_type_scope.
+#[global]
+Notation "( \Isomorphic )" := Into.Isomorphism.T (only parsing)
   : principia_type_scope.
 
 Module Law. (* Into.Law *)

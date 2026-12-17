@@ -43,6 +43,12 @@ Notation "A _\/_ B" := (Sejunction A B)
 #[global]
 Notation "A \Sejunction B" := (Sejunction A B) (only parsing)
   : principia_type_scope.
+#[global]
+Notation "( _\/_ )" := Sejunction (only parsing)
+  : principia_type_scope.
+#[global]
+Notation "( \Sejunction )" := Sejunction (only parsing)
+  : principia_type_scope.
 
 (* [a \sej nb] : [A \Sejunction B] from [a : A] and [nb : \neg B], and [na \sej b] from
  * [na : \neg A] and [b : B]: the types of the two decide the side.

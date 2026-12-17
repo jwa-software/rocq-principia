@@ -27,6 +27,15 @@ Notation "\Negation A" := (Negation A) (only parsing)
 #[global]
 Notation "\neg A" := (Negation A) (only parsing)
   : principia_type_scope.
+#[global]
+Notation "( ~ )" := Negation (only parsing)
+  : principia_type_scope.
+#[global]
+Notation "( \Negation )" := Negation (only parsing)
+  : principia_type_scope.
+#[global]
+Notation "( \neg )" := Negation (only parsing)
+  : principia_type_scope.
 
 Module Negation. (* Negation *)
 

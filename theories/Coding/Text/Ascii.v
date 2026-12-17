@@ -167,7 +167,13 @@ Notation "x >= y" := (PrecedesOrEqualTo y x) (only parsing)
 Notation "'(<)'" := Precedes (only parsing)
   : principia_ascii_scope.
 #[global]
+Notation "'(>)'" := (\swap Precedes) (only parsing)
+  : principia_ascii_scope.
+#[global]
 Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
+  : principia_ascii_scope.
+#[global]
+Notation "'(>=)'" := (\swap PrecedesOrEqualTo) (only parsing)
   : principia_ascii_scope.
 
 (* Ascii.equal_to *)
@@ -953,6 +959,9 @@ Definition concat := \fun (s : String) (t : String) .
 #[global]
 Notation "s ++ t" := (concat s t) (only parsing)
   : principia_ascii_string_scope.
+#[global]
+Notation "( ++ )" := concat (only parsing)
+  : principia_ascii_string_scope.
 
 (* Ascii.String.length *)
 (* [String -> \Nat0.Fast] *)
@@ -1067,7 +1076,13 @@ Notation "s >= t" := (PrecedesOrEqualTo t s) (only parsing)
 Notation "'(<)'" := Precedes (only parsing)
   : principia_ascii_string_scope.
 #[global]
+Notation "'(>)'" := (\swap Precedes) (only parsing)
+  : principia_ascii_string_scope.
+#[global]
 Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
+  : principia_ascii_string_scope.
+#[global]
+Notation "'(>=)'" := (\swap PrecedesOrEqualTo) (only parsing)
   : principia_ascii_string_scope.
 
 (* A string walks as the list of its characters, the first character first. *)

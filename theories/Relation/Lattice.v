@@ -43,6 +43,9 @@ Definition Below :=
 #[global]
 Notation "a [= b" := (Below a b) (only parsing)
   : principia_lattice_scope.
+#[global]
+Notation "( [= )" := Below (only parsing)
+  : principia_lattice_scope.
 
 #[local]
 Open Scope principia_lattice_scope.
@@ -59,6 +62,9 @@ Definition StrictlyBelow :=
 
 #[global]
 Notation "a [[ b" := (StrictlyBelow a b) (only parsing)
+  : principia_lattice_scope.
+#[global]
+Notation "( [[ )" := StrictlyBelow (only parsing)
   : principia_lattice_scope.
 
 (* A step of a chain of [euclid] that opens with [ [= ] or [ [[ ]: the first step

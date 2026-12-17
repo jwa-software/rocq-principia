@@ -83,8 +83,24 @@ Notation "v1 > v2" := (Kleene3.TruthPrecedes v2 v1) (only parsing)
 #[global]
 Notation "v1 >= v2" := (Kleene3.TruthPrecedesOrEqualTo v2 v1) (only parsing)
   : principia_kleene3_strong_scope.
+
+#[global]
+Notation "'(<)'" := Kleene3.TruthPrecedes (only parsing)
+  : principia_kleene3_strong_scope.
+#[global]
+Notation "'(<=)'" := Kleene3.TruthPrecedesOrEqualTo (only parsing)
+  : principia_kleene3_strong_scope.
+#[global]
+Notation "'(>)'" := (\swap Kleene3.TruthPrecedes) (only parsing)
+  : principia_kleene3_strong_scope.
+#[global]
+Notation "'(>=)'" := (\swap Kleene3.TruthPrecedesOrEqualTo) (only parsing)
+  : principia_kleene3_strong_scope.
 #[global]
 Notation "v1 [= v2" := (Kleene3.InformationPrecedesOrEqualTo v1 v2) (only parsing)
+  : principia_kleene3_strong_scope.
+#[global]
+Notation "( [= )" := Kleene3.InformationPrecedesOrEqualTo (only parsing)
   : principia_kleene3_strong_scope.
 
 #[local]

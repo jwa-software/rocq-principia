@@ -453,7 +453,13 @@ Notation "x >= y" := (PrecedesOrEqualTo y x) (only parsing)
 Notation "'(<)'" := Precedes (only parsing)
   : principia_utf8_scope.
 #[global]
+Notation "'(>)'" := (\swap Precedes) (only parsing)
+  : principia_utf8_scope.
+#[global]
 Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
+  : principia_utf8_scope.
+#[global]
+Notation "'(>=)'" := (\swap PrecedesOrEqualTo) (only parsing)
   : principia_utf8_scope.
 
 (* Utf8.equal_to *)
@@ -1757,6 +1763,9 @@ Definition concat := \fun (s : String) (t : String) .
 #[global]
 Notation "s ++ t" := (concat s t) (only parsing)
   : principia_utf8_string_scope.
+#[global]
+Notation "( ++ )" := concat (only parsing)
+  : principia_utf8_string_scope.
 
 (* The number of characters, which is not the number of bytes. *)
 (* Utf8.String.length *)
@@ -1871,7 +1880,13 @@ Notation "s >= t" := (PrecedesOrEqualTo t s) (only parsing)
 Notation "'(<)'" := Precedes (only parsing)
   : principia_utf8_string_scope.
 #[global]
+Notation "'(>)'" := (\swap Precedes) (only parsing)
+  : principia_utf8_string_scope.
+#[global]
 Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
+  : principia_utf8_string_scope.
+#[global]
+Notation "'(>=)'" := (\swap PrecedesOrEqualTo) (only parsing)
   : principia_utf8_string_scope.
 
 (* A string walks as the list of its characters, the first character first. *)

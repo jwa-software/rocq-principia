@@ -388,6 +388,8 @@ Existing Instance Coproduct.Coproduct_hash.
 
 #[global]
 Notation "A \Coproduct B" := (Coproduct A B).
+#[global]
+Notation "( \Coproduct )" := Coproduct (only parsing).
 
 #[export]
 Instance Coproduct_bifunctor

@@ -28,9 +28,15 @@ Abbreviation Assignment := T.
 #[global]
 Notation "K \Assignment V" := (T K V)
   : principia_type_scope.
+#[global]
+Notation "( \Assignment )" := T (only parsing)
+  : principia_type_scope.
 
 #[global]
 Notation "k \assignment v" := (Assignment.introduction k v)
+  : principia_type_scope.
+#[global]
+Notation "( \assignment )" := Assignment.introduction (only parsing)
   : principia_type_scope.
 
 (* Assignment.key *)

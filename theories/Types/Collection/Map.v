@@ -534,6 +534,9 @@ Instance List_into_map
 #[global]
 Notation "k \mapsto v" := (k \product v)
   : principia_map_scope.
+#[global]
+Notation "( \mapsto )" := (\product) (only parsing)
+  : principia_map_scope.
 
 (* The map of the pairs written; of two pairs at one key the later stands. *)
 #[global]

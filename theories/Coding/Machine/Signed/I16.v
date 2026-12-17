@@ -232,7 +232,13 @@ Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
 Notation "'(<)'" := LessThan (only parsing)
   : principia_i16_scope.
 #[global]
+Notation "'(>)'" := (\swap LessThan) (only parsing)
+  : principia_i16_scope.
+#[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+  : principia_i16_scope.
+#[global]
+Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
   : principia_i16_scope.
 
 

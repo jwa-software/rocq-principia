@@ -29,10 +29,19 @@ Notation "P <-> Q" := (Biconditional P Q)
 #[global]
 Notation "P \Biconditional Q" := (Biconditional P Q) (only parsing)
   : principia_type_scope.
+#[global]
+Notation "( <-> )" := Biconditional (only parsing)
+  : principia_type_scope.
+#[global]
+Notation "( \Biconditional )" := Biconditional (only parsing)
+  : principia_type_scope.
 
 (* [f \iff g] : [P \Biconditional Q], from [f : P -> Q] and [g : Q -> P]. *)
 #[global]
 Notation "f \iff g" := (Biconditional.introduction f g)
+  : principia_type_scope.
+#[global]
+Notation "( \iff )" := Biconditional.introduction (only parsing)
   : principia_type_scope.
 
 Module Law. (* Biconditional.Law *)

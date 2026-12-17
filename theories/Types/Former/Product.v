@@ -769,6 +769,8 @@ Export (notations) Product.
 (* The type of the pairs of an [A] and a [B]. *)
 #[global]
 Notation "A \Product B" := (Product A B).
+#[global]
+Notation "( \Product )" := Product (only parsing).
 
 (* The projections under their textbook names. Each is a keyword standing
  * for the function itself, so [\pi_1 p] is ordinary application and

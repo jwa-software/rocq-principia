@@ -37,3 +37,6 @@ Notation "m \mul n" := (Mul.mul m n) (only parsing)
 #[global]
 Notation "m * n" := (Mul.mul m n)
   : principia_type_scope.
+#[global]
+Notation "( * )" := Mul.mul (only parsing)
+  : principia_type_scope.

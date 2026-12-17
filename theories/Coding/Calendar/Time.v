@@ -228,6 +228,19 @@ Notation "x1 > x2" := (Precedes x2 x1) (only parsing)
 Notation "x1 >= x2" := (PrecedesOrEqualTo x2 x1) (only parsing)
   : principia_time_scope.
 
+#[global]
+Notation "'(<)'" := Precedes (only parsing)
+  : principia_time_scope.
+#[global]
+Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
+  : principia_time_scope.
+#[global]
+Notation "'(>)'" := (\swap Precedes) (only parsing)
+  : principia_time_scope.
+#[global]
+Notation "'(>=)'" := (\swap PrecedesOrEqualTo) (only parsing)
+  : principia_time_scope.
+
 Module Law. (* Time.Law *)
 
 (* Two proofs of one validity are equal, so a time is its nanoseconds from
@@ -861,6 +874,19 @@ Notation "u1 > u2" := (Precedes u2 u1) (only parsing)
   : principia_unix_scope.
 #[global]
 Notation "u1 >= u2" := (PrecedesOrEqualTo u2 u1) (only parsing)
+  : principia_unix_scope.
+
+#[global]
+Notation "'(<)'" := Precedes (only parsing)
+  : principia_unix_scope.
+#[global]
+Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
+  : principia_unix_scope.
+#[global]
+Notation "'(>)'" := (\swap Precedes) (only parsing)
+  : principia_unix_scope.
+#[global]
+Notation "'(>=)'" := (\swap PrecedesOrEqualTo) (only parsing)
   : principia_unix_scope.
 
 Module Law1. (* Time.Unix.Law *)

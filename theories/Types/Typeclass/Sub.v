@@ -39,3 +39,6 @@ Notation "m \sub n" := (Sub.sub m n) (only parsing)
 #[global]
 Notation "m - n" := (Sub.sub m n)
   : principia_type_scope.
+#[global]
+Notation "( - )" := Sub.sub (only parsing)
+  : principia_type_scope.

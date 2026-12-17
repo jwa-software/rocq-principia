@@ -1368,3 +1368,23 @@ Example coding_all_delivers_lattices
   := fun (x : U8) (y : U8) (i : I64) (j : I64) (a : Ascii) (b : Ascii) (d : Date) (e : Date) .
     Identity.reflexivity _ \conj Identity.reflexivity _
       \conj Identity.reflexivity _ \conj Identity.reflexivity _.
+
+Example coding_all_delivers_order_sections
+  : (forall (x : Date) (y : Date),
+      ((<)%date x y = (x < y)%date) /\ ((>)%date x y = (x > y)%date)
+      /\ ((<=)%date x y = (x <= y)%date) /\ ((>=)%date x y = (x >= y)%date))
+    /\ (forall (x : Time) (y : Time),
+         ((<)%time x y = (x < y)%time) /\ ((>)%time x y = (x > y)%time)
+         /\ ((<=)%time x y = (x <= y)%time) /\ ((>=)%time x y = (x >= y)%time))
+    /\ (forall (x : U8) (y : U8),
+         ((<)%u8 x y = (x < y)%u8) /\ ((>)%u8 x y = (x > y)%u8)
+         /\ ((<=)%u8 x y = (x <= y)%u8) /\ ((>=)%u8 x y = (x >= y)%u8))
+  := (fun (x : Date) (y : Date) .
+        Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+        \conj Identity.reflexivity _)
+       \conj (fun (x : Time) (y : Time) .
+               Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+               \conj Identity.reflexivity _)
+       \conj (fun (x : U8) (y : U8) .
+               Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+               \conj Identity.reflexivity _).

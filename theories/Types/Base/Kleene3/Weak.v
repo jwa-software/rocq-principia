@@ -48,6 +48,9 @@ Definition and := \fun (v1 : Kleene3) (v2 : Kleene3) .
 #[global]
 Notation "v1 \and v2" := (and v1 v2)
   : principia_kleene3_weak_scope.
+#[global]
+Notation "( \and )" := and (only parsing)
+  : principia_kleene3_weak_scope.
 
 (* Kleene3.Weak.or *)
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
@@ -66,6 +69,9 @@ Definition or := \fun (v1 : Kleene3) (v2 : Kleene3) .
 #[global]
 Notation "v1 \or v2" := (or v1 v2)
   : principia_kleene3_weak_scope.
+#[global]
+Notation "( \or )" := or (only parsing)
+  : principia_kleene3_weak_scope.
 
 (* The orders once more, so that one scope writes a whole formula. *)
 #[global]
@@ -80,8 +86,24 @@ Notation "v1 > v2" := (Kleene3.TruthPrecedes v2 v1) (only parsing)
 #[global]
 Notation "v1 >= v2" := (Kleene3.TruthPrecedesOrEqualTo v2 v1) (only parsing)
   : principia_kleene3_weak_scope.
+
+#[global]
+Notation "'(<)'" := Kleene3.TruthPrecedes (only parsing)
+  : principia_kleene3_weak_scope.
+#[global]
+Notation "'(<=)'" := Kleene3.TruthPrecedesOrEqualTo (only parsing)
+  : principia_kleene3_weak_scope.
+#[global]
+Notation "'(>)'" := (\swap Kleene3.TruthPrecedes) (only parsing)
+  : principia_kleene3_weak_scope.
+#[global]
+Notation "'(>=)'" := (\swap Kleene3.TruthPrecedesOrEqualTo) (only parsing)
+  : principia_kleene3_weak_scope.
 #[global]
 Notation "v1 [= v2" := (Kleene3.InformationPrecedesOrEqualTo v1 v2) (only parsing)
+  : principia_kleene3_weak_scope.
+#[global]
+Notation "( [= )" := Kleene3.InformationPrecedesOrEqualTo (only parsing)
   : principia_kleene3_weak_scope.
 
 (* The implication [(\not v1) \or v2] of this logic. *)
@@ -91,6 +113,9 @@ Definition implies := \fun (v1 : Kleene3) (v2 : Kleene3) . ((\not v1) \or v2)%k3
 
 #[global]
 Notation "v1 \implies v2" := (implies v1 v2)
+  : principia_kleene3_weak_scope.
+#[global]
+Notation "( \implies )" := implies (only parsing)
   : principia_kleene3_weak_scope.
 
 (* The [and] of the values of a list, [true] for the empty list. *)

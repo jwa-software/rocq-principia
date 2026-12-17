@@ -124,6 +124,9 @@ Notation "[]" := List.Nil
 Notation "a :: l" := (List.Cons a l)
   (only parsing)
   : principia_list_heterogeneous_types_scope.
+#[global]
+Notation "( :: )" := List.Cons (only parsing)
+  : principia_list_heterogeneous_types_scope.
 
 (* [types] itself, a list of types. *)
 #[global]
@@ -151,6 +154,9 @@ Notation "( )" := (Nil \verum)
 
 #[global]
 Notation "a :: x" := (Cons a x) (only parsing)
+  : principia_list_heterogeneous_scope.
+#[global]
+Notation "( :: )" := Cons (only parsing)
   : principia_list_heterogeneous_scope.
 
 #[export]
@@ -214,6 +220,9 @@ End concat. (* List.Heterogeneous.concat *)
 
 #[global]
 Notation "types1 ++ types2" := (concat.types types1 types2)
+  : principia_list_heterogeneous_types_scope.
+#[global]
+Notation "( ++ )" := concat.types (only parsing)
   : principia_list_heterogeneous_types_scope.
 
 (* List.Heterogeneous.concat *)

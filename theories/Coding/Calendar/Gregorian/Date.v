@@ -525,6 +525,19 @@ Notation "x1 > x2" := (Precedes x2 x1) (only parsing)
 Notation "x1 >= x2" := (PrecedesOrEqualTo x2 x1) (only parsing)
   : principia_date_scope.
 
+#[global]
+Notation "'(<)'" := Precedes (only parsing)
+  : principia_date_scope.
+#[global]
+Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
+  : principia_date_scope.
+#[global]
+Notation "'(>)'" := (\swap Precedes) (only parsing)
+  : principia_date_scope.
+#[global]
+Notation "'(>=)'" := (\swap PrecedesOrEqualTo) (only parsing)
+  : principia_date_scope.
+
 Module Law1. (* Date.Law *)
 
 (* Two proofs of one validity are equal, so a date is its year, month and

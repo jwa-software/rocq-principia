@@ -252,6 +252,12 @@ Notation "s ++ t" := (Menge.Avl.union s t)
 Notation "s \union t" := (Menge.Avl.union s t)
   (at level 60, right associativity, only parsing)
   : principia_menge_avl_scope.
+#[global]
+Notation "( ++ )" := Menge.Avl.union (only parsing)
+  : principia_menge_avl_scope.
+#[global]
+Notation "( \union )" := Menge.Avl.union (only parsing)
+  : principia_menge_avl_scope.
 
 (* The elements of both [s] and [t]. *)
 (* Menge.Avl.intersection *)
@@ -276,6 +282,12 @@ Notation "s ** t" := (Menge.Avl.intersection s t)
 Notation "s \intersection t" := (Menge.Avl.intersection s t)
   (at level 40, left associativity, only parsing)
   : principia_menge_avl_scope.
+#[global]
+Notation "( ** )" := Menge.Avl.intersection (only parsing)
+  : principia_menge_avl_scope.
+#[global]
+Notation "( \intersection )" := Menge.Avl.intersection (only parsing)
+  : principia_menge_avl_scope.
 
 (* The elements of [s] that are not in [t]. *)
 (* Menge.Avl.difference *)
@@ -296,6 +308,12 @@ Notation "s -- t" := (Menge.Avl.difference s t)
 #[global]
 Notation "s \difference t" := (Menge.Avl.difference s t)
   (at level 50, left associativity, only parsing)
+  : principia_menge_avl_scope.
+#[global]
+Notation "( -- )" := Menge.Avl.difference (only parsing)
+  : principia_menge_avl_scope.
+#[global]
+Notation "( \difference )" := Menge.Avl.difference (only parsing)
   : principia_menge_avl_scope.
 
 (* The smallest element; [None] on the empty set. *)

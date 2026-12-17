@@ -285,9 +285,15 @@ Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
 #[global]
 Notation "'(<)'" := LessThan (only parsing)
   : principia_rational_fast_scope.
+#[global]
+Notation "'(>)'" := (\swap LessThan) (only parsing)
+  : principia_rational_fast_scope.
 
 #[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+  : principia_rational_fast_scope.
+#[global]
+Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
   : principia_rational_fast_scope.
 
 (* Rational.Fast.equal_to *)

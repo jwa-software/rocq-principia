@@ -2238,3 +2238,51 @@ Example types_all_delivers_the_type_words
 Example types_all_computes_assignment_word
   : Assignment.key (1%n0 \assignment true) = 1%n0
   := Identity.reflexivity _.
+
+Example types_all_delivers_type_sections
+  : forall (A : Type) (B : Type) (I : A \Into B) (J : B \Into A),
+      ((\Product) A B = (A \Product B)) /\ ((\Coproduct) A B = (A \Coproduct B))
+      /\ ((\Assignment) A B = (A \Assignment B)) /\ ((\Into) A B = (A \Into B))
+      /\ ((\Isomorphic) A B = (A \Isomorphic B))
+  := fun (A : Type) (B : Type) (I : A \Into B) (J : B \Into A) .
+       Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+       \conj Identity.reflexivity _ \conj Identity.reflexivity _.
+
+Example types_all_delivers_arithmetic_sections
+  : forall (m : Nat0) (n : Nat0) (p : Nat),
+      ((+) m n = m + n) /\ ((-) m n = m - n) /\ (( * ) m n = m * n) /\ ((/.) m p = m /. p)
+      /\ ((%.) m p = m %. p) /\ ((^) m n = m ^ n) /\ ((\assignment) m n = (m \assignment n))
+  := fun (m : Nat0) (n : Nat0) (p : Nat) .
+       Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+       \conj Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+       \conj Identity.reflexivity _.
+
+Example types_all_delivers_order_sections
+  : forall (m : Nat0) (n : Nat0),
+      ((<)%n0 m n = (m < n)%n0) /\ ((>)%n0 m n = (m > n)%n0)
+      /\ ((<=)%n0 m n = (m <= n)%n0) /\ ((>=)%n0 m n = (m >= n)%n0)
+      /\ (([=)%lattice m n = (m [= n)%lattice) /\ (([[)%lattice m n = (m [[ n)%lattice)
+  := fun (m : Nat0) (n : Nat0) .
+       Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+       \conj Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _.
+
+Example types_all_delivers_kleene3_weak_sections
+  : forall (v : Kleene3) (w : Kleene3),
+      ((\and)%k3_weak v w = (v \and w)%k3_weak) /\ ((\or)%k3_weak v w = (v \or w)%k3_weak)
+      /\ ((\implies)%k3_weak v w = (v \implies w)%k3_weak)
+      /\ (([=)%k3_weak v w = (v [= w)%k3_weak)
+  := fun (v : Kleene3) (w : Kleene3) .
+       Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+       \conj Identity.reflexivity _.
+
+Example types_all_delivers_set_sections
+  : forall (s : Menge.Ordered Nat0) (t : Menge.Ordered Nat0),
+      ((\union)%menge_ordered s t = (s \union t)%menge_ordered)
+      /\ ((++)%menge_ordered s t = (s ++ t)%menge_ordered)
+      /\ ((\intersection)%menge_ordered s t = (s \intersection t)%menge_ordered)
+      /\ (( ** )%menge_ordered s t = (s ** t)%menge_ordered)
+      /\ ((\difference)%menge_ordered s t = (s \difference t)%menge_ordered)
+      /\ ((--)%menge_ordered s t = (s -- t)%menge_ordered)
+  := fun (s : Menge.Ordered Nat0) (t : Menge.Ordered Nat0) .
+       Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+       \conj Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _.

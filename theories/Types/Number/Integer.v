@@ -380,7 +380,13 @@ Notation "m >= n" := (LessThanOrEqualTo n m) (only parsing)
 Notation "'(<)'" := LessThan (only parsing)
   : principia_integer_scope.
 #[global]
+Notation "'(>)'" := (\swap LessThan) (only parsing)
+  : principia_integer_scope.
+#[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+  : principia_integer_scope.
+#[global]
+Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
   : principia_integer_scope.
 
 (* Integer.equal_to *)

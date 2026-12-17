@@ -224,6 +224,12 @@ Notation "s ++ t" := (Menge.union s t)
 Notation "s \union t" := (Menge.union s t)
   (at level 60, right associativity, only parsing)
   : principia_menge_scope.
+#[global]
+Notation "( ++ )" := Menge.union (only parsing)
+  : principia_menge_scope.
+#[global]
+Notation "( \union )" := Menge.union (only parsing)
+  : principia_menge_scope.
 
 (* The elements of [s] that are in [t]. *)
 (* Menge.intersection *)
@@ -244,6 +250,12 @@ Notation "s ** t" := (Menge.intersection s t)
 Notation "s \intersection t" := (Menge.intersection s t)
   (at level 40, left associativity, only parsing)
   : principia_menge_scope.
+#[global]
+Notation "( ** )" := Menge.intersection (only parsing)
+  : principia_menge_scope.
+#[global]
+Notation "( \intersection )" := Menge.intersection (only parsing)
+  : principia_menge_scope.
 
 (* The elements of [s] that are not in [t]. *)
 (* Menge.difference *)
@@ -263,6 +275,12 @@ Notation "s -- t" := (Menge.difference s t)
 #[global]
 Notation "s \difference t" := (Menge.difference s t)
   (at level 50, left associativity, only parsing)
+  : principia_menge_scope.
+#[global]
+Notation "( -- )" := Menge.difference (only parsing)
+  : principia_menge_scope.
+#[global]
+Notation "( \difference )" := Menge.difference (only parsing)
   : principia_menge_scope.
 
 (* Every element of [s] is in [t]. *)

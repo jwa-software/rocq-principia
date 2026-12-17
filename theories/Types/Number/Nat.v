@@ -120,6 +120,9 @@ Definition LessThan := \fun (m : \Nat) (n : \Nat) . \forsome (k : \Nat), m \add 
 #[global]
 Notation "'(<)'" := LessThan (only parsing)
   : principia_nat_scope.
+#[global]
+Notation "'(>)'" := (\swap LessThan) (only parsing)
+  : principia_nat_scope.
 
 #[global]
 Notation "m < n" := (LessThan m n) (only parsing)
@@ -130,6 +133,9 @@ Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 #[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+  : principia_nat_scope.
+#[global]
+Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
   : principia_nat_scope.
 
 #[global]

@@ -183,7 +183,13 @@ Notation "v1 >= v2" := (TruthPrecedesOrEqualTo v2 v1) (only parsing)
 Notation "'(<)'" := TruthPrecedes (only parsing)
   : principia_kleene3_scope.
 #[global]
+Notation "'(>)'" := (\swap TruthPrecedes) (only parsing)
+  : principia_kleene3_scope.
+#[global]
 Notation "'(<=)'" := TruthPrecedesOrEqualTo (only parsing)
+  : principia_kleene3_scope.
+#[global]
+Notation "'(>=)'" := (\swap TruthPrecedesOrEqualTo) (only parsing)
   : principia_kleene3_scope.
 
 (* The information order: [unknown] lies below the two known values, which
@@ -196,6 +202,9 @@ Definition InformationPrecedesOrEqualTo := \fun (v1 : Kleene3) (v2 : Kleene3) .
 
 #[global]
 Notation "v1 [= v2" := (InformationPrecedesOrEqualTo v1 v2) (only parsing)
+  : principia_kleene3_scope.
+#[global]
+Notation "( [= )" := InformationPrecedesOrEqualTo (only parsing)
   : principia_kleene3_scope.
 
 Module Law. (* Kleene3.Law *)

@@ -30,10 +30,19 @@ Notation "A /\ B" := (Conjunction A B)
 #[global]
 Notation "A \Conjunction B" := (Conjunction A B) (only parsing)
   : principia_type_scope.
+#[global]
+Notation "( /\ )" := Conjunction (only parsing)
+  : principia_type_scope.
+#[global]
+Notation "( \Conjunction )" := Conjunction (only parsing)
+  : principia_type_scope.
 
 (* [a \conj b] : [A \Conjunction B], from [a : A] and [b : B]. *)
 #[global]
 Notation "a \conj b" := (Conjunction.introduction a b)
+  : principia_type_scope.
+#[global]
+Notation "( \conj )" := Conjunction.introduction (only parsing)
   : principia_type_scope.
 
 Module Law. (* Conjunction.Law *)

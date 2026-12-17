@@ -1408,6 +1408,9 @@ Definition PointsTo : Imp.Arithmetic -> \List.Plus[Imp.Arithmetic] -> Assertion
 Notation "e |-> es" := (Assertion.PointsTo e es)
   (at level 30, no associativity)
   : principia_imp_pointer_scope.
+#[global]
+Notation "( |-> )" := Assertion.PointsTo (only parsing)
+  : principia_imp_pointer_scope.
 
 Module Conjunction. (* Imp.Pointer.Assertion.Conjunction *)
 
@@ -1430,6 +1433,9 @@ End Conjunction. (* Imp.Pointer.Assertion.Conjunction *)
 #[global]
 Notation "p ** q" := (Assertion.Conjunction.Separating p q)
   (at level 40, left associativity)
+  : principia_imp_pointer_scope.
+#[global]
+Notation "( ** )" := Assertion.Conjunction.Separating (only parsing)
   : principia_imp_pointer_scope.
 
 (* [r] cannot tell apart two states that agree outside the locations that [c]

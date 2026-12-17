@@ -192,7 +192,13 @@ Notation "m >= n" := (LessThanOrEqualTo n m) (only parsing)
 Notation "'(<)'" := LessThan (only parsing)
   : principia_nat0_fast_scope.
 #[global]
+Notation "'(>)'" := (\swap LessThan) (only parsing)
+  : principia_nat0_fast_scope.
+#[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+  : principia_nat0_fast_scope.
+#[global]
+Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
   : principia_nat0_fast_scope.
 
 (* Nat0.Fast.equal_to *)

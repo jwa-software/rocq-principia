@@ -545,5 +545,7 @@ Example types_typeclass_all_delivers_inclusion_sections
 Example types_typeclass_all_delivers_container_sections
   : forall (C : Type) (A : Type) (K : Container C A) (a : A) (c : C),
       ((\in) a c = (a \in c)) /\ ((\ni) c a = (c \ni a))
+      /\ ((\notin) a c = (a \notin c)) /\ ((\notni) c a = (c \notni a))
   := fun (C : Type) (A : Type) (K : Container C A) (a : A) (c : C) .
-       Identity.reflexivity _ \conj Identity.reflexivity _.
+       Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+       \conj Identity.reflexivity _.

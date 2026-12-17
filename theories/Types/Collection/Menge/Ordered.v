@@ -299,6 +299,12 @@ Notation "s ++ t" := (Menge.Ordered.union s t)
 Notation "s \union t" := (Menge.Ordered.union s t)
   (at level 60, right associativity, only parsing)
   : principia_menge_ordered_scope.
+#[global]
+Notation "( ++ )" := Menge.Ordered.union (only parsing)
+  : principia_menge_ordered_scope.
+#[global]
+Notation "( \union )" := Menge.Ordered.union (only parsing)
+  : principia_menge_ordered_scope.
 
 (* The elements of both [s] and [t]. *)
 (* Menge.Ordered.intersection *)
@@ -329,6 +335,12 @@ Notation "s ** t" := (Menge.Ordered.intersection s t)
 Notation "s \intersection t" := (Menge.Ordered.intersection s t)
   (at level 40, left associativity, only parsing)
   : principia_menge_ordered_scope.
+#[global]
+Notation "( ** )" := Menge.Ordered.intersection (only parsing)
+  : principia_menge_ordered_scope.
+#[global]
+Notation "( \intersection )" := Menge.Ordered.intersection (only parsing)
+  : principia_menge_ordered_scope.
 
 (* The elements of [s] that are not in [t]. *)
 (* Menge.Ordered.difference *)
@@ -358,6 +370,12 @@ Notation "s -- t" := (Menge.Ordered.difference s t)
 #[global]
 Notation "s \difference t" := (Menge.Ordered.difference s t)
   (at level 50, left associativity, only parsing)
+  : principia_menge_ordered_scope.
+#[global]
+Notation "( -- )" := Menge.Ordered.difference (only parsing)
+  : principia_menge_ordered_scope.
+#[global]
+Notation "( \difference )" := Menge.Ordered.difference (only parsing)
   : principia_menge_ordered_scope.
 
 (* Every element of [s] is in [t]. *)

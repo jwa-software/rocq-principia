@@ -47,3 +47,7 @@ Notation "a \notin c" := (~ (Container.Contains a c)).
 
 #[global]
 Notation "c \notni a" := (~ (Container.Contains a c)) (only parsing).
+#[global]
+Notation "( \notin )" := (fun a c . ~ (Container.Contains a c)) (only parsing).
+#[global]
+Notation "( \notni )" := (fun c a . ~ (Container.Contains a c)) (only parsing).

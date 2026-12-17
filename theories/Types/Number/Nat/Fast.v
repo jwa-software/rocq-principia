@@ -341,6 +341,9 @@ Definition LessThan := \fun (a : Fast) (b : Fast) . \forsome (k : Fast), a \add 
 #[global]
 Notation "'(<)'" := LessThan (only parsing)
   : principia_nat_fast_scope.
+#[global]
+Notation "'(>)'" := (\swap LessThan) (only parsing)
+  : principia_nat_fast_scope.
 
 #[global]
 Notation "a < b" := (LessThan a b) (only parsing)
@@ -352,6 +355,9 @@ Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 #[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+  : principia_nat_fast_scope.
+#[global]
+Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
   : principia_nat_fast_scope.
 
 #[global]
