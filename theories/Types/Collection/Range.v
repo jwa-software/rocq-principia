@@ -291,7 +291,7 @@ Module collection. (* Range.Law.collection *)
 (* Range.Law.collection.membership *)
 Theorem membership
   : \forall {A : \Universe} (step : A -> A) (x : A) (k : \Nat0.Fast) (c : A) (d : \Nat.Fast),
-      List.Contains x (List.collect (I := iterator step) ((c \product k) \product d))
+      x \in List.collect (I := iterator step) ((c \product k) \product d)
       \Biconditional \forsome (j : \Nat0.Fast),
             (j \mul (d \into \Nat0.Fast) < k)%nat0_fast
             \Conjunction x = advance step (j \mul (d \into \Nat0.Fast)) c.
@@ -467,8 +467,7 @@ Proof.
     : Induction.Step (<)%nat0_fast
         (\fun (k : \Nat0.Fast) .
           \forall (c : &A) (d : \Nat.Fast),
-            List.Contains &x
-              (List.collect (I := iterator &step) ((c \product k) \product d))
+            &x \in List.collect (I := iterator &step) ((c \product k) \product d)
             \Biconditional \forsome (j : \Nat0.Fast),
                   (j \mul (d \into \Nat0.Fast) < k)%nat0_fast
                   \Conjunction &x = advance &step (j \mul (d \into \Nat0.Fast)) c).
@@ -497,7 +496,12 @@ Proof.
       let proof ih
         := &recurse (Nat0.Fast.sub.saturating (&p \into \Nat0.Fast) (&d \into \Nat0.Fast))
           (&decrease &p &d) (advance &step (&d \into \Nat0.Fast) &c) &d.
-      unfold List.Contains in |- *.
+      leibniz
+        (List.Law.membership.case.recurrence &x &c
+          (List.collect (I := iterator &step)
+            (((advance &step (&d \into \Nat0.Fast) &c) \product
+              (Nat0.Fast.sub.saturating (&p \into \Nat0.Fast) (&d \into \Nat0.Fast))) \product &d)))
+        in |- *.
       divide et impera.
       + intro h.
         match &h with | same | later end.
@@ -561,7 +565,7 @@ Module list. (* Range.Law.conversion.list *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
       (x : A) (r : Range step steps),
-      List.Contains x (r \into \List[A]) \Biconditional Contains x r.
+      x \in (r \into \List[A]) \Biconditional Contains x r.
 Proof.
   intros A E step steps x r.
   match &r with | introduction a b d end.
@@ -585,7 +589,7 @@ Proof.
   lemma listed
     : \forall (l : \List[&A]),
         Assert (List.fold.right (\fun (y : &A) (b : \Bool) . (&x == y) \or b) false l)
-        \Biconditional List.Contains &x l.
+        \Biconditional &x \in l.
   {
     intro l.
     match &l with | | y l' by IH end by List.induction.
@@ -605,7 +609,6 @@ Proof.
       leibniz
         (List.Law.folding.right.case.recurrence (\fun (z : &A) (b : \Bool) . (&x == z) \or b) false &y &l')
         in |- *.
-      unfold List.Contains in |- *.
       ipso
         (Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
           (Disjunction.Law.congruence &head &IH)).
@@ -767,7 +770,7 @@ Module list. (* Range.Inclusive.Law.conversion.list *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
       (x : A) (r : Inclusive step steps),
-      List.Contains x (r \into \List[A]) \Biconditional Contains x r.
+      x \in (r \into \List[A]) \Biconditional Contains x r.
 Proof.
   intros A E step steps x r.
   match &r with | introduction a b d end.
@@ -821,7 +824,7 @@ Proof.
   lemma listed
     : \forall (l : \List[&A]),
         Assert (List.fold.right (\fun (y : &A) (b : \Bool) . (&x == y) \or b) false l)
-        \Biconditional List.Contains &x l.
+        \Biconditional &x \in l.
   {
     intro l.
     match &l with | | y l' by IH end by List.induction.
@@ -841,7 +844,6 @@ Proof.
       leibniz
         (List.Law.folding.right.case.recurrence (\fun (z : &A) (b : \Bool) . (&x == z) \or b) false &y &l')
         in |- *.
-      unfold List.Contains in |- *.
       ipso
         (Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
           (Disjunction.Law.congruence &head &IH)).

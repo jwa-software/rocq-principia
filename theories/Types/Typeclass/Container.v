@@ -15,6 +15,9 @@ Class T (C : \Universe) (A : \Universe) : \Universe :=
   { Contains : A -> C -> \Prop }.
 
 #[global]
+Arguments Contains : simpl never.
+
+#[global]
 Hint Mode T ! - : typeclass_instances.
 
 #[export]

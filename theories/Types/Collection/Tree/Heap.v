@@ -120,7 +120,7 @@ Instance Tree_Heap_into_list
 (* Tree.Heap.Contains *)
 (* [\forall {A : \Universe}, A -> Heap A -> \Prop] *)
 Definition Contains := \fun {A : \Universe} (a : A) (h : Heap A) .
-  List.Contains a (h \into \List[A]).
+  a \in (h \into \List[A]).
 
 (* Tree.Heap.All *)
 (* [\forall {A : \Universe}, (A -> \Prop) -> Heap A -> \Prop] *)

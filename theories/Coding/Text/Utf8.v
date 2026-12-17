@@ -1780,7 +1780,7 @@ Instance Utf8_String_sized
 (* [c] is a character of [s]. *)
 (* Utf8.String.Contains *)
 (* [Utf8 -> String -> \Prop] *)
-Definition Contains := \fun (c : Utf8) (s : String) . List.Contains c (s \into \List[Utf8]).
+Definition Contains := \fun (c : Utf8) (s : String) . c \in (s \into \List[Utf8]).
 
 Module test. (* Utf8.String.test *)
 

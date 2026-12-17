@@ -314,7 +314,7 @@ End hash. (* List.Fixed.hash *)
 (* List.Fixed.Contains *)
 (* [\forall {n : \Nat0} {A : \Universe}, A -> \List.Fixed[n, A] -> \Prop] *)
 Definition Contains := \fun {n : \Nat0} {A : \Universe} (a : A) (x : \List.Fixed[n, A]) .
-  List.Contains a (x \into \List[A]).
+  a \in (x \into \List[A]).
 
 Module test. (* List.Fixed.test *)
 

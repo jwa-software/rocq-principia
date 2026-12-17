@@ -2280,7 +2280,6 @@ Proof.
       intro e.
       lemma c : ((&k \product &w) \in ((&j \product &w) :: &l'))%list.
       {
-        simpl.
         leibniz &e in |- *.
         ipso ((Identity.reflexivity (&j \product &w)) \disj _).
       }
@@ -2292,7 +2291,6 @@ Proof.
       intro c.
       lemma c' : ((&k \product v) \in ((&j \product &w) :: &l'))%list.
       {
-        simpl.
         disj _, &c.
       }
       ex (&h v &c') quodlibet.
@@ -2330,7 +2328,7 @@ Proof.
     match &q with | introduction j w end.
     simpl &s.
     match &s with | below s' end.
-    simpl &c.
+    leibniz (List.Law.membership.case.recurrence (&k \product &v) (&j \product &w) &l') in &c.
     match &c with | e | c' end.
     + let proof kj := congru \pi_1, &e.
       let proof vw := congru \pi_2, &e.
@@ -3668,7 +3666,6 @@ Proof.
         lemma c
           : ((&i \product &w) \in ((&j \product &w) :: &l'))%list.
         {
-          simpl.
           leibniz &e in |- *.
           ipso ((Identity.reflexivity (&j \product &w)) \disj _).
         }
@@ -3681,7 +3678,6 @@ Proof.
         lemma c'
           : ((&i \product u) \in ((&j \product &w) :: &l'))%list.
         {
-          simpl.
           disj _, &c.
         }
         ex (&h u &c') quodlibet.
@@ -3714,7 +3710,7 @@ Proof.
       match &q with | introduction j u end.
       simpl &s.
       match &s with | below s' end.
-      simpl &c.
+      leibniz (List.Law.membership.case.recurrence (&i \product &w) (&j \product &u) &l') in &c.
       match &c with | e | c' end.
       + let proof ij := congru \pi_1, &e.
         let proof wu := congru \pi_2, &e.
@@ -3935,7 +3931,6 @@ Proof.
         intro e.
         lemma c : ((&i \product &w) \in ((&j \product &w) :: &l'))%list.
         {
-          simpl.
           leibniz &e in |- *.
           ipso ((Identity.reflexivity (&j \product &w)) \disj _).
         }
@@ -3947,7 +3942,6 @@ Proof.
         intro c.
         lemma c' : ((&i \product u) \in ((&j \product &w) :: &l'))%list.
         {
-          simpl.
           disj _, &c.
         }
         ex (&h u &c') quodlibet.
@@ -3988,7 +3982,7 @@ Proof.
       match &q with | introduction j u end.
       simpl &s.
       match &s with | below s' end.
-      simpl &c.
+      leibniz (List.Law.membership.case.recurrence (&i \product &w) (&j \product &u) &l') in &c.
       match &c with | e | c' end.
       + let proof ij := congru \pi_1, &e.
         let proof wu := congru \pi_2, &e.

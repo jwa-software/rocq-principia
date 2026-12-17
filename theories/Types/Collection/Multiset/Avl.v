@@ -499,7 +499,7 @@ Proof.
   - intros acc elsewhere here s c.
     simpl &s.
     match &s with | head sorted end.
-    simpl &c.
+    leibniz (List.Law.membership.case.recurrence (&u \product &v) &q &l') in &c.
     match &c with | e | c' end.
     + leibniz (symm &e) in &head |- *.
       lemma rest : \forall (p : &A \Product &V), p \in &l' -> \neg (\pi_1 p = &u).

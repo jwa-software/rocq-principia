@@ -387,6 +387,7 @@ Proof.
       leibniz (&s &x &t') in &h.
       lemma later : &y \in &l'.
       {
+        leibniz (List.Law.membership.case.recurrence &y &x &l') in &c.
         match &c with | same | later end.
         - leibniz &same in &q'y.
           leibniz &t' in &q'y.
@@ -413,6 +414,7 @@ Proof.
       * leibniz &f in &h.
         lemma later : &y \in &l'.
         {
+          leibniz (List.Law.membership.case.recurrence &y &x &l') in &c.
           match &c with | same | later end.
           - leibniz &same in &qy.
             leibniz &f in &qy.
@@ -711,6 +713,7 @@ Proof.
             (&IH ((&y :: &s) :: &N) (Map.Avl.insert (&y \product (&y :: &s)) &T) &q &h)
           with | old | new end.
           ++
+            leibniz (List.Law.membership.case.recurrence &q (&y :: &s) &N) in &old.
             match &old with | same | older end.
             **
               leibniz &same in |- *.
@@ -757,7 +760,8 @@ Proof.
   - quod est absurdum.
   - intros N T q y h hd cy.
     match &q0 with | | z s end.
-    + match &h with | same | later end.
+    + leibniz (List.Law.membership.case.recurrence &q [] &c') in &h.
+      match &h with | same | later end.
       * leibniz &same in &hd.
         ex &hd quodlibet.
       * ipso (&IH &N &T &q &y &later &hd &cy).
@@ -768,6 +772,7 @@ Proof.
         leibniz &same in &hd.
         ipso (symm (Option.Law.some.injectivity &hd)).
       }
+      leibniz (List.Law.membership.case.recurrence &q (&z :: &s) &c') in &h.
       match (Graph.Directed.test.member &z &g) with | | end |- m.
       * match (Map.Avl.test.member &z &T) with | | end |- n.
         --

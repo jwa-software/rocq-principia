@@ -113,9 +113,9 @@ Example coding_structure_all_delivers_queue_popping_conversion
 
 Example coding_structure_all_delivers_queue_contains
   : forall (A : Type) (a : A) (q : Queue A),
-      Queue.Contains a q = List.Contains a (q \into \List[A])
+      Queue.Contains a q = (a \in (q \into \List[A]))
   := fun (A : Type) (a : A) (q : Queue A) .
-      Identity.reflexivity (List.Contains a (q \into \List[A])).
+      Identity.reflexivity (a \in (q \into \List[A])).
 
 Example coding_structure_all_delivers_queue_sized
   : forall (A : Type) (q : Queue A), Sized.cardinality q = List.length (q \into \List[A])
@@ -139,8 +139,6 @@ Example coding_structure_all_delivers_queue_iteration_specification
 Example coding_structure_all_delivers_queue_membership_notation
   : 2%n0 \in Queue.push 2%n0 (Queue.push 1%n0 Queue.empty).
 Proof.
-  unfold Container.Contains, Queue_container, Queue.Contains in |- *.
-  simpl.
   ipso (_ \disj ((refl 2%n0) \disj _)).
 Qed.
 
@@ -178,9 +176,9 @@ Example coding_structure_all_delivers_queue_de_retrieval_rear_conversion
 
 Example coding_structure_all_delivers_queue_de_contains
   : forall (A : Type) (a : A) (d : Queue.DE A),
-      Queue.DE.Contains a d = List.Contains a (d \into \List[A])
+      Queue.DE.Contains a d = (a \in (d \into \List[A]))
   := fun (A : Type) (a : A) (d : Queue.DE A) .
-      Identity.reflexivity (List.Contains a (d \into \List[A])).
+      Identity.reflexivity (a \in (d \into \List[A])).
 
 Example coding_structure_all_delivers_queue_de_sized
   : forall (A : Type) (d : Queue.DE A),
@@ -208,8 +206,6 @@ Example coding_structure_all_delivers_queue_de_iteration_specification
 Example coding_structure_all_delivers_queue_de_membership_notation
   : 2%n0 \in Queue.DE.push.rear 2%n0 (Queue.DE.push.front 1%n0 Queue.DE.empty).
 Proof.
-  unfold Container.Contains, Queue_DE_container, Queue.DE.Contains in |- *.
-  simpl.
   ipso (_ \disj ((refl 2%n0) \disj _)).
 Qed.
 

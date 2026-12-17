@@ -525,7 +525,7 @@ Proof.
     - intros acc w.
       match &w with | p pw end.
       match &pw with | c e end.
-      simpl &c.
+      leibniz (List.Law.membership.case.recurrence &p &q &l') in &c.
       match &c with | pq | pl end.
       + leibniz &pq in &e.
         let proof facto
@@ -824,6 +824,7 @@ Lemma absence
 Proof.
   intros K E R O V k p l s below w.
   intro c.
+  leibniz (List.Law.membership.case.recurrence (&k \product &w) &p &l) in &c.
   match &c with | same | later end.
   - leibniz (symm &same) in &below.
     ex (Ordered.irreflexivity &k &below) quodlibet.
@@ -1018,6 +1019,9 @@ Proof.
           {
             intro w.
             intro ca.
+            leibniz
+              (List.Law.membership.case.recurrence (&k \product &w) (&k1 \product &v1) &l1')
+              in &ca.
             match &ca with | same | later end.
             - match (Product.Law.injectivity &same) with | kk _ end.
               leibniz &kk in &cb.
@@ -1070,6 +1074,9 @@ Proof.
           {
             intro w.
             intro cb.
+            leibniz
+              (List.Law.membership.case.recurrence (&k \product &w) (&k1 \product &v1) &l2')
+              in &cb.
             match &cb with | same' | later end.
             - match (Product.Law.injectivity &same') with | kk _ end.
               let proof above
@@ -1094,6 +1101,9 @@ Proof.
           {
             intro w.
             intro ca.
+            leibniz
+              (List.Law.membership.case.recurrence (&k \product &w) (&k1 \product &v1) &l1')
+              in &ca.
             match &ca with | same' | later end.
             - match (Product.Law.injectivity &same') with | kk _ end.
               let proof above
@@ -1135,6 +1145,9 @@ Proof.
           {
             intro w.
             intro cb.
+            leibniz
+              (List.Law.membership.case.recurrence (&k \product &w) (&k2 \product &v2) &l2')
+              in &cb.
             match &cb with | same | later end.
             - match (Product.Law.injectivity &same) with | kk _ end.
               leibniz &kk in &ca.
@@ -2246,6 +2259,7 @@ Proof.
       leibniz
         (List.Law.folding.map.case.recurrence &plus &zero (\fun (j : &K) . annotation &zero j &m) &j &L')
         in |- *.
+      leibniz (List.Law.membership.case.recurrence &k &j &L') in &c.
       match &c with | e | c' end.
       + leibniz (symm &e) in |- *.
         let proof s := &step (annotation &zero &k &m) &zero (annotation &zero &k &m)

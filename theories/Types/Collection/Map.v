@@ -140,8 +140,9 @@ Proof.
   - intro c.
     ex &c quodlibet.
   - intros c t.
-    simpl &c |- *.
+    simpl.
     let proof o := Bool.Law.or.truth.specification (&p &x) (List.test.any &p &l').
+    leibniz (List.Law.membership.case.recurrence &a &x &l') in &c.
     match &c with | ax | inside end.
     + leibniz &ax in &t.
       ipso (modus aequans &o, (&t \disj _)).
@@ -214,7 +215,8 @@ Proof.
     simpl &d.
     modus aequans (Bool.Law.and.truth.specification _ _), &d |- parts.
     match &parts with | n d' end.
-    simpl &c |- *.
+    simpl.
+    leibniz (List.Law.membership.case.recurrence &q &x &l') in &c.
     match &c with | qx | inside end.
     + leibniz &qx in |- *.
       leibniz (Setoid.Decidable.Law.equality.reflexivity (\pi_1 &x)) in |- *.
@@ -1251,7 +1253,7 @@ Proof.
     simpl &d.
     modus aequans (Bool.Law.and.truth.specification _ _), &d |- parts.
     match &parts with | n d' end.
-    simpl &c.
+    leibniz (List.Law.membership.case.recurrence (&k' \product &v) &q &l') in &c.
     match &c with | e | c' end.
     + leibniz (symm &e) in &n |- *.
       lemma none

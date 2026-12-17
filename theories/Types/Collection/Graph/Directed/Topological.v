@@ -304,6 +304,7 @@ Proof.
     match (Menge.Ordered.test.member &v (Graph.Directed.successors &x &g)) with | | end |- m.
     + quod est absurdum.
     + intros e u c.
+      leibniz (List.Law.membership.case.recurrence &u &x &l') in &c.
       match &c with | same | later end.
       * leibniz &same in |- *.
         unfold (\neg _), Graph.Directed.Edge, Graph.Directed.test.edge in |- *.
@@ -388,6 +389,7 @@ Proof.
   - unfold source in |- *.
     match (entered &g &w &l) with | | end |- n.
     + intros e v inside.
+      leibniz (List.Law.membership.case.recurrence &v &w &c') in &inside.
       match &inside with | same | later end.
       * leibniz &same in |- *.
         ipso &n.
@@ -468,7 +470,8 @@ Proof.
         (List.Law.bounding.filtering
           (\fun (v : &K) . \not (v == &s)) &fuel (&y :: &l')
           &b).
-    + match &c with | same | later end.
+    + leibniz (List.Law.membership.case.recurrence &s &x (&y :: &l')) in &c.
+      match &c with | same | later end.
       * let proof other := modus aequans (Setoid.Decidable.Law.equality.refutation &x &s), &q.
         ex (&other (symm &same)) quodlibet.
       * match (List.Law.bounding.inversion &b) with | r rest end.
@@ -670,6 +673,7 @@ Proof.
   intros K E R O s rest l inside covered v.
   divide et impera.
   - intro h.
+    leibniz (List.Law.membership.case.recurrence &v &s &rest) in &h.
     match &h with | same | later end.
     + leibniz &same in |- *.
       ipso &inside.
@@ -870,6 +874,7 @@ Proof.
   - intros w all.
     match (&all &x ((refl &x) \disj _)) with | introduction u h end.
     match &h with | inside t end.
+    leibniz (List.Law.membership.case.recurrence &u &x &l') in &inside.
     match &inside with | same | later end.
     + leibniz &same in &t.
       exists &x.
@@ -884,6 +889,7 @@ Proof.
         intros m c.
         match (&all m (_ \disj &c)) with | introduction p hp end.
         match &hp with | pin tp end.
+        leibniz (List.Law.membership.case.recurrence &p &x &l') in &pin.
         match &pin with | px | pl end.
         - leibniz &px in &tp.
           exists &u.
@@ -1009,6 +1015,7 @@ Proof.
     match &l with | | y l' by IH end by List.induction.
     - quod est absurdum.
     - intro c.
+      leibniz (List.Law.membership.case.recurrence &a &y &l') in &c.
       match &c with | same | later end.
       + exists (@List.Nil &K), &l'.
         leibniz &same in |- *.
@@ -1308,6 +1315,7 @@ Proof.
         -- ipso &second.
         --
           intros q x inq hq exv.
+          leibniz (List.Law.membership.case.recurrence &q [] &done') in &inq.
           match &inq with | same | later end.
           ++
             leibniz &same in &hq.
@@ -1331,6 +1339,7 @@ Proof.
             ** ipso &second.
             **
               intros q x inq hq exv n bound.
+              leibniz (List.Law.membership.case.recurrence &q (&x0 :: &s) &done') in &inq.
               match &inq with | same | later end.
               --- leibniz &same in |- *.
                 ipso
@@ -1366,6 +1375,7 @@ Proof.
             ** ipso &back.
             **
               intros q x inq hq exv n bound.
+              leibniz (List.Law.membership.case.recurrence &q (&x0 :: &s) &done') in &inq.
               match &inq with | same | later end.
               --- leibniz &same in |- *.
                 ipso (&second &n &bound).
@@ -1384,6 +1394,7 @@ Proof.
           ++ ipso &second.
           ++
             intros q x inq hq exv.
+            leibniz (List.Law.membership.case.recurrence &q (&x0 :: &s) &done') in &inq.
             match &inq with | same | later end.
             **
               leibniz &same in &hq.
@@ -1439,6 +1450,7 @@ Proof.
         -- ipso &second.
         --
           intros q inq n bound.
+          leibniz (List.Law.membership.case.recurrence &q &q0 &done') in &inq.
           match &inq with | same | later end.
           ++
             leibniz &same in |- *.
@@ -1460,6 +1472,7 @@ Proof.
               (&second &n &bound)).
         --
           intros q inq n bound.
+          leibniz (List.Law.membership.case.recurrence &q &q0 &done') in &inq.
           match &inq with | same | later end.
           ++
             leibniz &same in |- *.
@@ -1550,6 +1563,7 @@ Proof.
           q \in ((&v :: feeder &g &v &D []) :: &D) -> Graph.Directed.Walk.Reverse q &g.
     {
       intros q inq.
+      leibniz (List.Law.membership.case.recurrence &q (&v :: feeder &g &v &D []) &D) in &inq.
       match &inq with | same | later end.
       - leibniz &same in |- *.
         match &first with | none | some end.
@@ -1595,6 +1609,7 @@ Proof.
             \forall (n : \Nat0), List.Bounded n q -> List.Bounded n r.
     {
       intros q inq.
+      leibniz (List.Law.membership.case.recurrence &q (&v :: feeder &g &v &D []) &D) in &inq.
       match &inq with | same | later end.
       - leibniz &same in |- *.
         intros r br hr n bound.

@@ -115,7 +115,7 @@ Instance Queue_into_list
 (* Queue.Contains *)
 (* [\forall {A : \Universe}, A -> Queue A -> \Prop] *)
 Definition Contains := \fun {A : \Universe} (a : A) (q : Queue A) .
-  List.Contains a (q \into \List[A]).
+  a \in (q \into \List[A]).
 
 Module test. (* Queue.test *)
 
@@ -272,7 +272,7 @@ Instance Queue_DE_into_list
 (* Queue.DE.Contains *)
 (* [\forall {A : \Universe}, A -> DE A -> \Prop] *)
 Definition Contains := \fun {A : \Universe} (a : A) (d : DE A) .
-  List.Contains a (d \into \List[A]).
+  a \in (d \into \List[A]).
 
 Module test. (* Queue.DE.test *)
 

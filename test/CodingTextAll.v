@@ -371,9 +371,9 @@ Example coding_text_all_delivers_ascii_string_length_additivity
 
 Example coding_text_all_delivers_ascii_string_contains
   : forall (c : Ascii) (s : Ascii.String),
-      Ascii.String.Contains c s = List.Contains c (s \into \List[Ascii])
+      Ascii.String.Contains c s = (c \in (s \into \List[Ascii]))
   := fun (c : Ascii) (s : Ascii.String) .
-      Identity.reflexivity (List.Contains c (s \into \List[Ascii])).
+      Identity.reflexivity (c \in (s \into \List[Ascii])).
 
 Example coding_text_all_delivers_ascii_string_sized
   : forall (s : Ascii.String), Sized.cardinality s = Ascii.String.length s
@@ -395,8 +395,6 @@ Example coding_text_all_delivers_ascii_string_iteration_specification
 Example coding_text_all_delivers_ascii_string_membership_notation
   : "b"%ac \in "abc"%a.
 Proof.
-  unfold Container.Contains, Ascii_String_container, Ascii.String.Contains in |- *.
-  simpl.
   ipso (_ \disj ((refl "b"%ac) \disj _)).
 Qed.
 
@@ -814,9 +812,9 @@ Example coding_text_all_delivers_utf8_string_length_additivity
 
 Example coding_text_all_delivers_utf8_string_contains
   : forall (c : Utf8) (s : Utf8.String),
-      Utf8.String.Contains c s = List.Contains c (s \into \List[Utf8])
+      Utf8.String.Contains c s = (c \in (s \into \List[Utf8]))
   := fun (c : Utf8) (s : Utf8.String) .
-      Identity.reflexivity (List.Contains c (s \into \List[Utf8])).
+      Identity.reflexivity (c \in (s \into \List[Utf8])).
 
 Example coding_text_all_delivers_utf8_string_sized
   : forall (s : Utf8.String), Sized.cardinality s = Utf8.String.length s
@@ -838,8 +836,6 @@ Example coding_text_all_delivers_utf8_string_iteration_specification
 Example coding_text_all_delivers_utf8_string_membership_notation
   : "b"%utf8c \in "abc"%utf8.
 Proof.
-  unfold Container.Contains, Utf8_String_container, Utf8.String.Contains in |- *.
-  simpl.
   ipso (_ \disj ((refl "b"%utf8c) \disj _)).
 Qed.
 

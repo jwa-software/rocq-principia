@@ -575,20 +575,17 @@ Theorem inclusion
 Proof.
   intros K E R O V p x l.
   match &l with | | q l' by IH end by List.induction.
-  - simpl.
-    ut supra.
+  - ut supra.
   - leibniz (list.insertion.case.recurrence &p &q &l') in |- *.
-    simpl.
     match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
-    + simpl.
-      ut supra.
-    + simpl.
-      intro h.
+    + ut supra.
+    + intro h.
+      leibniz (List.Law.membership.case.recurrence &x &p &l') in &h.
       match &h with | xp | xl end.
       * disj &xp, _.
       * ipso (_ \disj (_ \disj &xl)).
-    + simpl.
-      intro h.
+    + intro h.
+      leibniz (List.Law.membership.case.recurrence &x &q (insert &p &l')) in &h.
       match &h with | xq | inside end.
       * ipso (_ \disj (&xq \disj _)).
       * match (&IH &inside) with | xp | xl end.
@@ -798,14 +795,13 @@ Proof.
   - intro h.
     ipso &h.
   - leibniz (list.removal.case.recurrence &k &q &l') in |- *.
-    simpl.
     match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
     + intro h.
       ipso &h.
     + intro h.
       ipso (_ \disj &h).
-    + simpl.
-      intro h.
+    + intro h.
+      leibniz (List.Law.membership.case.recurrence &x &q (remove &k &l')) in &h.
       match &h with | xq | inside end.
       * disj &xq, _.
       * ipso (_ \disj (&IH &inside)).
@@ -2500,6 +2496,7 @@ Proof.
       * intro h.
         ex &h quodlibet.
       * intro d.
+        leibniz (List.Law.membership.case.recurrence (&k \product &v) (&a \product &x) &l') in &d.
         match &d with | e | inside end.
         -- let proof ea : &k = &a := congru \pi_1, &e.
            leibniz &ea in &ka.
@@ -2518,6 +2515,7 @@ Proof.
           in |- *.
         disj (Identity.reflexivity _), _.
       * intro d.
+        leibniz (List.Law.membership.case.recurrence (&k \product &v) (&a \product &x) &l') in &d.
         match &d with | e | inside end.
         -- let proof ev : &v = &x := congru \pi_2, &e.
            leibniz &ev in |- *.
@@ -2532,6 +2530,7 @@ Proof.
       * intro h.
         ipso (_ \disj (modus aequans &rest, &h)).
       * intro d.
+        leibniz (List.Law.membership.case.recurrence (&k \product &v) (&a \product &x) &l') in &d.
         match &d with | e | inside end.
         -- let proof ea : &k = &a := congru \pi_1, &e.
            leibniz &ea in &ak.
@@ -3117,7 +3116,6 @@ Proof.
       intro e.
       lemma c : ((&k \product &w) \in ((&j \product &w) :: &l'))%list.
       {
-        simpl.
         leibniz &e in |- *.
         ipso ((Identity.reflexivity (&j \product &w)) \disj _).
       }
@@ -3129,7 +3127,6 @@ Proof.
       intro c.
       lemma c' : ((&k \product v) \in ((&j \product &w) :: &l'))%list.
       {
-        simpl.
         disj _, &c.
       }
       ex (&h v &c') quodlibet.
@@ -3164,7 +3161,7 @@ Proof.
     match &q with | introduction j w end.
     simpl &s.
     match &s with | below s' end.
-    simpl &c.
+    leibniz (List.Law.membership.case.recurrence (&k \product &v) (&j \product &w) &l') in &c.
     match &c with | e | c' end.
     + let proof kj := congru \pi_1, &e.
       let proof vw := congru \pi_2, &e.

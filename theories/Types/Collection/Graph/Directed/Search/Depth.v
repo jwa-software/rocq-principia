@@ -261,6 +261,7 @@ Proof.
     match &l with | | a l' by IH end by List.induction.
     - quod est absurdum.
     - intros c pw pw'.
+      leibniz (List.Law.membership.case.recurrence &w &a &l') in &c.
       let proof cp
         : List.count &p (&a :: &l')
           = match &p &a with
@@ -326,6 +327,7 @@ Proof.
     match &l with | | a l' by IH end by List.induction.
     - quod est absurdum.
     - intro c.
+      leibniz (List.Law.membership.case.recurrence &y &a &l') in &c.
       let proof bd
         : (&a :: &l') \bind &f = (&f &a) ++ (&l' \bind &f)
         := List.Law.binding.case.recurrence &a &l' &f.
@@ -909,7 +911,8 @@ Proof.
           let proof d := &closed &w &y &z &f.
           match &d with | inside | c end.
           - disj &inside, _.
-          - match &c with | same | later end.
+          - leibniz (List.Law.membership.case.recurrence &y &x &rest) in &c.
+            match &c with | same | later end.
             + leibniz &same in |- *.
               disj &e, _.
             + disj _, &later.
@@ -922,6 +925,7 @@ Proof.
         * divide et impera.
           --
             intros v c.
+            leibniz (List.Law.membership.case.recurrence &v &x &rest) in &c.
             match &c with | same | later end.
             ++
               leibniz &same in |- *.
@@ -965,7 +969,8 @@ Proof.
           - let proof d' := &closed &w &y &old &f.
             match &d' with | inside | c end.
             + ipso ((modus aequans (&inserted &y), (_ \disj &inside)) \disj _).
-            + match &c with | same | later end.
+            + leibniz (List.Law.membership.case.recurrence &y &x &rest) in &c.
+              match &c with | same | later end.
               * ipso ((modus aequans (&inserted &y), (&same \disj _)) \disj _).
               * ipso (_ \disj (modus aequans (&joined &y), (_ \disj &later))).
         }
@@ -978,6 +983,7 @@ Proof.
         * divide et impera.
           --
             intros v c.
+            leibniz (List.Law.membership.case.recurrence &v &x &rest) in &c.
             match &c with | same | later end.
             ++
               leibniz &same in |- *.

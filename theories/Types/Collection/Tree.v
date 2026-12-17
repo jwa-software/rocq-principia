@@ -880,7 +880,7 @@ Qed.
 (* Tree.Binary.Law.conversion.membership *)
 Theorem membership
   : \forall {A : \Universe} (a : A) (t : Binary A),
-      Contains a t \Biconditional List.Contains a (t \into \List[A]).
+      Contains a t \Biconditional a \in (t \into \List[A]).
 Proof.
   intros A a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
@@ -888,16 +888,16 @@ Proof.
   - leibniz (conversion.into.list.case.recurrence &l &b &r) in |- *.
     simpl.
     let proof split
-      : List.Contains &a ((&l \into \List[&A]) ++ &b :: (&r \into \List[&A]))
-        \Biconditional List.Contains &a (&l \into \List[&A]) \Disjunction &a = &b
-          \Disjunction List.Contains &a (&r \into \List[&A])
+      : &a \in ((&l \into \List[&A]) ++ &b :: (&r \into \List[&A]))
+        \Biconditional &a \in (&l \into \List[&A]) \Disjunction &a = &b
+          \Disjunction &a \in (&r \into \List[&A])
       := List.Law.membership.distributivity.over.concatenation &a (&l \into \List[&A])
         (&b :: (&r \into \List[&A])).
     divide et impera.
     + intro h.
       lemma facto
-        : List.Contains &a (&l \into \List[&A]) \Disjunction &a = &b
-          \Disjunction List.Contains &a (&r \into \List[&A]).
+        : &a \in (&l \into \List[&A]) \Disjunction &a = &b
+          \Disjunction &a \in (&r \into \List[&A]).
       {
         match &h with | m | h' end.
         - modus aequans &IHl, &m |- m'.
@@ -1058,7 +1058,7 @@ Proof.
     modus aequans (conversion.membership &a &t), &m |- m'.
     ipso (&every &a &m').
   - intro h.
-    lemma every : \forall (a : &A), List.Contains a (&t \into \List[&A]) -> &P a.
+    lemma every : \forall (a : &A), a \in (&t \into \List[&A]) -> &P a.
     {
       intros a m'.
       modus aequans (conversion.membership &a &t), &m' |- m.
@@ -1137,7 +1137,7 @@ Proof.
     match &h with | a both end.
     match &both with | m pa end.
     modus aequans (conversion.membership &a &t), &m |- m'.
-    lemma found : \forsome (b : &A), List.Contains b (&t \into \List[&A]) \Conjunction &P b.
+    lemma found : \forsome (b : &A), b \in (&t \into \List[&A]) \Conjunction &P b.
     {
       exists &a.
       conj &m', &pa.

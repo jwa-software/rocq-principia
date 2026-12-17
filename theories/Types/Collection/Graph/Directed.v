@@ -1168,7 +1168,8 @@ Proof.
           -- disj _, &old.
       + intro h.
         match &h with | front | old end.
-        * match &front with | e | later end.
+        * leibniz (List.Law.membership.case.recurrence (&x \product &y) (&a \product &c) &l'') in &front.
+          match &front with | e | later end.
           --
             match (Product.Law.injectivity &e) with | xa yc end.
             ipso

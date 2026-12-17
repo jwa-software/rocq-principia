@@ -601,7 +601,7 @@ Example types_collection_all_delivers_tree_binary_conversion_mirroring
 
 Example types_collection_all_delivers_tree_binary_conversion_membership
   : forall (A : Type) (a : A) (t : Tree.Binary A),
-      Tree.Binary.Contains a t <-> List.Contains a (t \into \List[A])
+      Tree.Binary.Contains a t <-> a \in (t \into \List[A])
   := @Tree.Binary.Law.conversion.membership.
 
 Example types_collection_all_delivers_tree_binary_conversion_all
@@ -2415,8 +2415,6 @@ Example types_collection_all_delivers_tree_avl_iteration_specification
 Example types_collection_all_delivers_tree_avl_membership_notation
   : 2%n0 \in Tree.Avl.insert 2%n0 (Tree.Avl.insert 1%n0 Tree.Avl.Leaf).
 Proof.
-  unfold Container.Contains, Tree_Avl_container, Tree.Avl.Contains in |- *.
-  simpl.
   ipso (_ \disj (_ \disj (_ \disj ((refl 2%n0) \disj _)))).
 Qed.
 
@@ -2507,9 +2505,9 @@ Example types_collection_all_delivers_tree_heap_max_top_maximality
 
 Example types_collection_all_delivers_tree_heap_contains
   : forall (A : Type) (a : A) (h : Tree.Heap A),
-      Tree.Heap.Contains a h = List.Contains a (h \into \List[A])
+      Tree.Heap.Contains a h = (a \in (h \into \List[A]))
   := fun (A : Type) (a : A) (h : Tree.Heap A) .
-      Identity.reflexivity (List.Contains a (h \into \List[A])).
+      Identity.reflexivity (a \in (h \into \List[A])).
 
 Example types_collection_all_delivers_tree_heap_sized
   : forall (A : Type) (h : Tree.Heap A),
@@ -2530,8 +2528,6 @@ Example types_collection_all_delivers_tree_heap_membership_notation
   : 2%n0 \in Tree.Heap.Min.push 2%n0
       (Tree.Heap.Min.push 1%n0 Tree.Heap.Leaf).
 Proof.
-  unfold Container.Contains, Tree_Heap_container, Tree.Heap.Contains in |- *.
-  simpl.
   ipso ((refl 2%n0) \disj _).
 Qed.
 
@@ -3485,7 +3481,6 @@ Example types_collection_all_delivers_multiset_avl_iteration_specification
 Example types_collection_all_delivers_multiset_avl_membership_notation
   : 2%n0 \in ((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset.Avl Nat0).
 Proof.
-  unfold Container.Contains, Multiset_Avl_container, Multiset.Avl.Contains in |- *.
   intro e.
   let proof f
     : 1%nat0_fast = 0%nat0_fast
@@ -5569,8 +5564,7 @@ Example types_collection_all_delivers_range_iterator
 
 Example types_collection_all_delivers_range_conversion_iterator_membership
   : forall (A : Type) (step : A -> A) (x : A) (k : Nat0.Fast) (c : A) (d : Nat.Fast),
-      List.Contains x
-        (List.collect (I := Range.iterator step) ((c \product k) \product d))
+      x \in List.collect (I := Range.iterator step) ((c \product k) \product d)
       <-> forsome (j : Nat0.Fast),
             (j * Nat0.Fast.Positive d < k)%nat0_fast
             /\ x = Range.advance step (j * Nat0.Fast.Positive d)%nat0_fast c
@@ -5579,7 +5573,7 @@ Example types_collection_all_delivers_range_conversion_iterator_membership
 Example types_collection_all_delivers_range_conversion_list_membership
   : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
       (x : A) (r : Range step steps),
-      List.Contains x (r \into \List[A]) <-> Range.Contains x r
+      x \in (r \into \List[A]) <-> Range.Contains x r
   := @Range.Law.conversion.list.membership.
 
 Example types_collection_all_delivers_range_membership_reflection
@@ -5635,7 +5629,7 @@ Example types_collection_all_computes_range_inclusive_test_member
 Example types_collection_all_delivers_range_inclusive_conversion_list_membership
   : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
       (x : A) (r : Range.Inclusive step steps),
-      List.Contains x (r \into \List[A]) <-> Range.Inclusive.Contains x r
+      x \in (r \into \List[A]) <-> Range.Inclusive.Contains x r
   := @Range.Inclusive.Law.conversion.list.membership.
 
 Example types_collection_all_delivers_range_inclusive_membership_reflection
@@ -7125,3 +7119,19 @@ Example types_collection_all_computes_inclusion_reversed
 Proof.
   per reflexionem Menge.Law.inclusion.reflection.
 Qed.
+
+Example types_collection_all_delivers_list_membership_cases
+  : (forall (A : Type) (a : A), (a \in ([]%list : \List[A])) = Falsum)
+    /\ (forall (A : Type) (a : A) (b : A) (l : \List[A]),
+         (a \in (b :: l)%list) = (a = b \/ a \in l))
+  := @List.Law.membership.case.base \conj @List.Law.membership.case.recurrence.
+
+Example types_collection_all_delivers_list_plus_membership_cases
+  : (forall (A : Type) (a : A) (b : A), (a \in List.Plus.Singleton b) = (a = b))
+    /\ (forall (A : Type) (a : A) (b : A) (x : \List.Plus[A]),
+         (a \in (b :: x)%list_plus) = (a = b \/ a \in x))
+  := @List.Plus.Law.membership.case.base \conj @List.Plus.Law.membership.case.recurrence.
+
+Example types_collection_all_delivers_list_plus_conversion_list_base
+  : forall (A : Type) (a : A), (List.Plus.Singleton a) \into \List[A] = (a :: [])%list
+  := @List.Plus.Law.conversion.into.list.case.base.

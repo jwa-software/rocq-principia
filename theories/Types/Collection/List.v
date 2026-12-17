@@ -239,25 +239,19 @@ Definition bind := \fun {A : \Universe} {B : \Universe} (l : \List[A]) (f : A ->
 Definition ap := \fun {A : \Universe} {B : \Universe} (fs : \List[A -> B]) (l : \List[A]) .
   fold.right (\fun (f : A -> B) (r : \List[B]) . map f l ++ r) [] fs.
 
-(* Membership, defined by recursion into [\Prop]: [Contains a Nil] computes
- * to [\Falsum] and [Contains a (Cons b l)] to [a = b \Disjunction Contains a l], so
- * [simpl] exposes the cases and every proof below is a case analysis.
- *)
-(* List.Contains *)
-(* [\forall {A : \Universe}, A -> \List[A] -> \Prop] *)
-Fixpoint Contains {A : \Universe} (a : A) (l : \List[A]) : \Prop :=
-  match l with
-  | []      => \Falsum
-  | b :: l' => a = b \Disjunction Contains a l'
-  end.
-
-(* The laws below write membership with the notations of [Container], so the
- * instance stands here rather than with the others.
+(* [a] is in [b :: l] when it is [b] or in [l], and nothing is in [ [] ].
+ * The instance stands here, since the laws below write membership with [\in].
  *)
 #[export]
 Instance List_container
   : \forall {A : \Universe}, Container \List[A] A :=
-  \fun (A : \Universe) . ({| Container.Contains := @Contains A |}).
+  \fun (A : \Universe) .
+    ({| Container.Contains :=
+          fix contains (a : A) (l : \List[A]) {struct l} : \Prop :=
+            match l with
+            | []      => \Falsum
+            | b :: l' => a = b \Disjunction contains a l'
+            end |}).
 
 (* [filter p] keeps the elements [p] answers [true] on, in their order: one
  * pass of [fold.left] puts them in front of an accumulator, reversed, and a
@@ -276,7 +270,7 @@ Definition filter := \fun {A : \Universe} (p : A -> \Bool) (l : \List[A]) .
       [] l).
 
 (* [All P] holds when every element satisfies [P], [Any P] when some
- * element does. Both recurse into [\Prop] as [Contains] does: [Nil] gives
+ * element does. Both recurse into [\Prop] as membership does: [Nil] gives
  * the neutral proposition, [Cons] a conjunction or a disjunction.
  *)
 
@@ -1470,6 +1464,30 @@ Instance List_iterable
 
 Module Law2. (* List.Law *)
 
+Module membership1. (* List.Law.membership *)
+
+Module case. (* List.Law.membership.case *)
+
+(* List.Law.membership.case.base *)
+Theorem base : \forall {A : \Universe} (a : A), (a \in ([] : \List[A])) = \Falsum.
+Proof.
+  intros A a.
+  quod idem est.
+Qed.
+
+(* List.Law.membership.case.recurrence *)
+Theorem recurrence
+  : \forall {A : \Universe} (a : A) (b : A) (l : \List[A]),
+      (a \in b :: l) = (a = b \Disjunction a \in l).
+Proof.
+  intros A a b l.
+  quod idem est.
+Qed.
+
+End case. (* List.Law.membership.case *)
+
+End membership1. (* List.Law.membership *)
+
 (* A law of the type itself rather than of any operation, so it belongs to
  * no topic below.
  *)
@@ -2383,11 +2401,10 @@ Proof.
   intros A B f a l.
   match l with | | b l' by IH end by List.induction.
   - leibniz (mapping3.case.base &f) in |- *.
-    simpl.
     ut supra.
   - leibniz (mapping3.case.recurrence &f &b &l') in |- *.
-    simpl.
     intro h.
+    leibniz (membership1.case.recurrence &a &b &l') in &h.
     match h with | e | h' end.
     + lemma side : &f &a = &f &b.
       {
@@ -2429,11 +2446,10 @@ Proof.
   divide et impera.
   - match l with | | a l' by IH end by List.induction.
     + leibniz (mapping3.case.base &f) in |- *.
-      simpl.
       quod est absurdum.
     + leibniz (mapping3.case.recurrence &f &a &l') in |- *.
-      simpl.
       intro h.
+      leibniz (membership1.case.recurrence &b (&f &a) (&f \map &l')) in &h.
       match h with | e | h' end.
       * exists &a.
         ipso (((refl &a) \disj _) \conj &e).
@@ -2796,8 +2812,7 @@ Theorem membership
 Proof.
   intros A B l f b.
   match &l with | | a l' by IH end by List.induction.
-  - simpl.
-    divide et impera.
+  - divide et impera.
     + quod est absurdum.
     + intro w.
       match &w with | a c end.
@@ -2810,17 +2825,16 @@ Proof.
     {
       intros l1 l2.
       match &l1 with | | c l1' by IHc end by List.induction.
-      - simpl.
-        divide et impera.
+      - divide et impera.
         + intro h.
           disj _, &h.
         + intro h.
           match &h with | z | h' end; try? [quod est absurdum].
           ipso &h'.
       - leibniz (concatenation.case.recurrence &c &l1' &l2) in |- *.
-        simpl.
         divide et impera.
         + intro h.
+          leibniz (membership1.case.recurrence &b &c (&l1' ++ &l2)) in &h.
           match &h with | e | h' end.
           * ipso ((&e \disj _) \disj _).
           * modus aequans &IHc, &h' |- d.
@@ -2829,7 +2843,8 @@ Proof.
             -- disj _, &y.
         + intro h.
           match &h with | x | y end.
-          * match &x with | e | x' end.
+          * leibniz (membership1.case.recurrence &b &c &l1') in &x.
+            match &x with | e | x' end.
             -- disj &e, _.
             -- ipso (_ \disj (modus aequans &IHc, (&x' \disj _))).
           * ipso (_ \disj (modus aequans &IHc, (_ \disj &y))).
@@ -2849,6 +2864,7 @@ Proof.
     + intro w.
       match &w with | a' c end.
       match &c with | m n end.
+      leibniz (membership1.case.recurrence &a' &a &l') in &m.
       match &m with | e | m' end.
       * leibniz &e in &n.
         ipso (modus aequans &split, (&n \disj _)).
@@ -2862,7 +2878,7 @@ End binding2. (* List.Law.binding *)
 
 Module binding := binding1 <+ binding2. (* List.Law.binding *)
 
-Module membership. (* List.Law.membership *)
+Module membership2. (* List.Law.membership *)
 
 (* Nothing belongs to the empty list, so its membership is vacuously false. *)
 (* List.Law.membership.vacuity *)
@@ -2871,7 +2887,6 @@ Theorem vacuity
 Proof.
   intros A a.
   unfold (\neg _) in |- *.
-  simpl.
   ut supra.
 Qed.
 
@@ -2888,12 +2903,11 @@ Lemma concatenation
 Proof.
   intros A a l1 l2.
   match l1 with | | b l1' by IH end by List.induction.
-  - simpl.
-    intro h.
+  - intro h.
     ipso (_ \disj h).
   - leibniz (concatenation.case.recurrence &b &l1' &l2) in |- *.
-    simpl.
     intro h.
+    leibniz (membership1.case.recurrence &a &b (&l1' ++ &l2)) in &h.
     match h with | e | h' end.
     + ipso ((e \disj _) \disj _).
     + match (IH h') with | h1 | h2 end.
@@ -2920,15 +2934,14 @@ Lemma concatenation
 Proof.
   intros A a l1 l2.
   match l1 with | | b l1' by IH end by List.induction.
-  - simpl.
-    intro h.
+  - intro h.
     match h with | f | h2 end; try? [quod est absurdum].
     ipso h2.
   - leibniz (concatenation.case.recurrence &b &l1' &l2) in |- *.
-    simpl.
     intro h.
     match h with | h1 | h2 end.
-    + match h1 with | e | h1' end.
+    + leibniz (membership1.case.recurrence &a &b &l1') in &h1.
+      match h1 with | e | h1' end.
       * ipso (e \disj _).
       * ipso (_ \disj (&IH (&h1' \disj _))).
     + ipso (_ \disj (&IH (_ \disj &h2))).
@@ -2951,8 +2964,8 @@ Theorem concatenation
 Proof.
   intros A a l1 l2.
   divide et impera.
-  - ipso (@membership.forward.distributivity.over.concatenation  A a l1 l2).
-  - ipso (@membership.backward.distributivity.over.concatenation A a l1 l2).
+  - ipso (@membership2.forward.distributivity.over.concatenation  A a l1 l2).
+  - ipso (@membership2.backward.distributivity.over.concatenation A a l1 l2).
 Qed.
 
 End over. (* List.Law.membership.distributivity.over *)
@@ -2998,7 +3011,9 @@ Proof.
     ipso facto.
 Qed.
 
-End membership. (* List.Law.membership *)
+End membership2. (* List.Law.membership *)
+
+Module membership := membership1 <+ membership2. (* List.Law.membership *)
 
 Module reversal2. (* List.Law.reversal *)
 
@@ -3013,15 +3028,12 @@ Lemma membership
 Proof.
   intros A a l.
   match l with | | b l' by IH end by List.induction.
-  - simpl.
-    ut supra.
+  - ut supra.
   - leibniz (reversal1.case.recurrence &b &l') in |- *.
-    simpl.
     intro h.
     match (membership.forward.distributivity.over.concatenation h) with | h1 | h2 end.
     + ipso (_ \disj (&IH &h1)).
-    + simpl h2.
-      match h2 with | e | f end; try? [quod est absurdum].
+    + match h2 with | e | f end; try? [quod est absurdum].
       ipso (e \disj _).
 Qed.
 
@@ -3040,17 +3052,15 @@ Lemma membership
 Proof.
   intros A a l.
   match l with | | b l' by IH end by List.induction.
-  - simpl.
-    ut supra.
+  - ut supra.
   - leibniz (reversal1.case.recurrence &b &l') in |- *.
-    simpl.
     intro h.
     lemma facto : &a \in reverse &l' \Disjunction &a \in (&b :: []).
     {
+      leibniz (membership.case.recurrence &a &b &l') in &h.
       match h with | e | h' end.
       + lemma singleton : &a \in (&b :: []).
         {
-          simpl.
           ipso (e \disj _).
         }
         disj _, &singleton.
@@ -3137,8 +3147,7 @@ Proof.
   - intro h.
     match (membership.forward.distributivity.over.concatenation h) with | h1 | h2 end.
     + ipso (_ \disj h1).
-    + simpl h2.
-      match h2 with | e | f end; try? [quod est absurdum].
+    + match h2 with | e | f end; try? [quod est absurdum].
       ipso (e \disj _).
   - intro h.
     lemma facto : &b \in &l \Disjunction &b \in (&a :: []).
@@ -3146,7 +3155,6 @@ Proof.
       match h with | e | h' end.
       + lemma singleton : &b \in (&a :: []).
         {
-          simpl.
           ipso (e \disj _).
         }
         disj _, &singleton.
@@ -3232,13 +3240,11 @@ Proof.
   intros A p a l.
   match l with | | b l' by IH end by List.induction.
   - leibniz (filtering1.case.base &p) in |- *.
-    simpl.
     quod est absurdum.
   - leibniz (filtering1.case.recurrence &p &b &l') in |- *.
-    simpl.
     match (p b) with | | end |- pb.
-    + simpl.
-      intro h.
+    + intro h.
+      leibniz (membership.case.recurrence &a &b (filter &p &l')) in &h.
       match h with | e | h' end.
       * divide et impera.
         -- ipso (e \disj _).
@@ -3267,22 +3273,20 @@ Lemma specification
 Proof.
   intros A p a l.
   match l with | | b l' by IH end by List.induction.
-  - simpl.
-    intro h.
+  - intro h.
     match h with | f _ end.
     ex f quodlibet.
   - leibniz (filtering1.case.recurrence &p &b &l') in |- *.
-    simpl.
     intro h.
     match h with | h1 pa end.
+    leibniz (membership.case.recurrence &a &b &l') in &h1.
     match h1 with | e | h' end.
     + leibniz e in pa.
       leibniz pa in |- *.
       simpl.
       ipso (e \disj _).
     + match (p b) with | | end.
-      * simpl.
-        ipso (_ \disj (&IH (&h' \conj &pa))).
+      * ipso (_ \disj (&IH (&h' \conj &pa))).
       * ipso (&IH (&h' \conj &pa)).
 Qed.
 
@@ -3381,6 +3385,7 @@ Proof.
     intro h.
     match h with | pb h' end.
     intros a ha.
+    leibniz (membership.case.recurrence &a &b &l') in &ha.
     match ha with | e | ha' end.
     + leibniz e in |- *.
       ipso pb.
@@ -3637,6 +3642,7 @@ Proof.
     intro h.
     match h with | a ha end.
     match ha with | ha' pa end.
+    leibniz (membership.case.recurrence &a &b &l') in &ha'.
     match ha' with | e | ha'' end.
     + leibniz e in pa.
       ipso (pa \disj _).
@@ -5830,7 +5836,6 @@ Proof.
     match &l2 with | | b l2' end; try? [quod idem est].
     lemma held : &b \in (&b :: &l2').
     {
-      simpl.
       ipso ((Identity.reflexivity &b) \disj _).
     }
     let proof c := modus aequans (&same &b), &held.
@@ -5838,7 +5843,6 @@ Proof.
   - intros l2 s1 s2 same.
     lemma held : &a \in (&a :: &l1').
     {
-      simpl.
       ipso ((Identity.reflexivity &a) \disj _).
     }
     match &l2 with | | b l2' end.
@@ -5851,17 +5855,16 @@ Proof.
       lemma ab : &a = &b.
       {
         let proof ain := modus aequans (&same &a), &held.
-        simpl &ain.
+        leibniz (membership.case.recurrence &a &b &l2') in &ain.
         match &ain with | e | ain' end.
         - ipso &e.
         - let proof ba := quantification.all.forward.specification &b2 &a &ain'.
           lemma bheld : &b \in (&b :: &l2').
           {
-            simpl.
             ipso ((Identity.reflexivity &b) \disj _).
           }
           let proof bin := modus aequans (&same &b), &bheld.
-          simpl &bin.
+          leibniz (membership.case.recurrence &b &a &l1') in &bin.
           match &bin with | e | bin' end.
           + ipso &e.
           + let proof ab' := quantification.all.forward.specification &a1 &b &bin'.
@@ -5876,11 +5879,10 @@ Proof.
         - intro c.
           lemma c1 : x \in (&a :: &l1').
           {
-            simpl.
             disj _, &c.
           }
           let proof c2 := modus aequans (&same x), &c1.
-          simpl &c2.
+          leibniz (membership.case.recurrence &x &b &l2') in &c2.
           match &c2 with | e | c3 end.
           + let proof ax
               : &ordering &a x = true
@@ -5893,11 +5895,10 @@ Proof.
         - intro c.
           lemma c1 : x \in (&b :: &l2').
           {
-            simpl.
             disj _, &c.
           }
           let proof c2 := modus aequans (&same x), &c1.
-          simpl &c2.
+          leibniz (membership.case.recurrence &x &a &l1') in &c2.
           match &c2 with | e | c3 end.
           + let proof bx
               : &ordering &b x = true
@@ -5969,7 +5970,6 @@ Proof.
     + ipso (Closure.Reflexive.Law.reflexivity _).
     + lemma held : &a \in (&a :: &l').
       {
-        simpl.
         ipso ((Identity.reflexivity &a) \disj _).
       }
       ex (&inside &a &held) quodlibet.
@@ -5982,22 +5982,20 @@ Proof.
       match &sm0 with | bm rm end.
       lemma held : &a \in (&a :: &l').
       {
-        simpl.
         ipso ((Identity.reflexivity &a) \disj _).
       }
       let proof am := &inside &a &held.
-      simpl &am.
+      leibniz (membership.case.recurrence &a &b &m') in &am.
       match &am with | ab | am' end.
       * lemma within : \forall (x : &A), x \in &l' -> x \in &m'.
         {
           intros x xl.
           lemma xl' : &x \in (&a :: &l').
           {
-            simpl.
             disj _, &xl.
           }
           let proof xm := &inside &x &xl'.
-          simpl &xm.
+          leibniz (membership.case.recurrence &x &b &m') in &xm.
           match &xm with | xb | xm' end.
           - let proof ax
               : &ordering &a &x = true
@@ -6020,9 +6018,9 @@ Proof.
         {
           intros x xl.
           let proof xm := &inside &x &xl.
-          simpl &xm.
+          leibniz (membership.case.recurrence &x &b &m') in &xm.
           match &xm with | xb | xm' end.
-          - simpl &xl.
+          - leibniz (membership.case.recurrence &x &a &l') in &xl.
             match &xl with | xa | xl' end.
             + leibniz &xa in &xb.
               leibniz &xb in &ba.
@@ -6197,12 +6195,10 @@ Proof.
   - leibniz (insertion.via.case.base ordering a) in |- *.
     ut supra.
   - leibniz (insertion.via.case.recurrence ordering a c l') in |- *.
-    simpl.
     match (ordering a c) with | | end.
-    + simpl.
-      ut supra.
-    + simpl.
-      intro h.
+    + ut supra.
+    + intro h.
+      leibniz (membership.case.recurrence &b &c (insert.via &ordering &a &l')) in &h.
       match h with | e | h' end.
       * ipso (_ \disj (e \disj _)).
       * modus ponens IH, h' |- h''.
@@ -6225,12 +6221,9 @@ Proof.
   - leibniz (insertion.via.case.base ordering a) in |- *.
     ut supra.
   - leibniz (insertion.via.case.recurrence ordering a c l') in |- *.
-    simpl.
     match (ordering a c) with | | end.
-    + simpl.
-      ut supra.
-    + simpl.
-      intro h.
+    + ut supra.
+    + intro h.
       match h with | e | h' end.
       * ipso (_ \disj (IH (e \disj _))).
       * match h' with | e | h'' end.
@@ -6445,7 +6438,6 @@ Proof.
   intros A ordering l1.
   match &l1 with | | a l1' by IH1 end by List.induction.
   - intros l2 b.
-    simpl.
     divide et impera.
     + intro h.
       disj _, &h.
@@ -6455,7 +6447,6 @@ Proof.
   - intros l2.
     match &l2 with | | c l2' by IH2 end by List.induction.
     + intros b.
-      simpl.
       divide et impera.
       * intro h.
         disj &h, _.
@@ -6464,13 +6455,12 @@ Proof.
         ipso &h'.
     + intros b.
       leibniz (merging.via.case.recurrence &ordering &a &c &l1' &l2') in |- *.
-      simpl.
       match (&ordering &a &c) with | | end.
-      * simpl.
-        let proof m := &IH1 (&c :: &l2') &b.
+      * let proof m := &IH1 (&c :: &l2') &b.
         divide et impera.
         --
           intro h.
+          leibniz (membership.case.recurrence &b &a (merge.via &ordering &l1' (&c :: &l2'))) in &h.
           match &h with | e | h' end.
           ++ ipso ((&e \disj _) \disj _).
           ++
@@ -6481,15 +6471,16 @@ Proof.
           intro h.
           match &h with | h1 | h2 end.
           ++
+            leibniz (membership.case.recurrence &b &a &l1') in &h1.
             match &h1 with | e | h1' end.
             ** disj &e, _.
             ** ipso (_ \disj (modus aequans &m, (&h1' \disj _))).
           ++ ipso (_ \disj (modus aequans &m, (_ \disj &h2))).
-      * simpl.
-        let proof m := &IH2 &b.
+      * let proof m := &IH2 &b.
         divide et impera.
         --
           intro h.
+          leibniz (membership.case.recurrence &b &c (merge.via &ordering (&a :: &l1') &l2')) in &h.
           match &h with | e | h' end.
           ++ ipso (_ \disj (&e \disj _)).
           ++
@@ -6501,6 +6492,7 @@ Proof.
           match &h with | h1 | h2 end.
           ++ ipso (_ \disj (modus aequans &m, (&h1 \disj _))).
           ++
+            leibniz (membership.case.recurrence &b &c &l2') in &h2.
             match &h2 with | e | h2' end.
             ** disj &e, _.
             ** ipso (_ \disj (modus aequans &m, (_ \disj &h2'))).
@@ -6662,7 +6654,7 @@ Proof.
           match (modus aequans (merging.via.membership &ordering &l1' (&c :: &l2') &x), &h)
             with | k1 | k2 end.
           - ipso (quantification.all.forward.specification &a1 &x &k1).
-          - simpl &k2.
+          - leibniz (membership.case.recurrence &x &c &l2') in &k2.
             match &k2 with | k | k' end.
             + leibniz &k in |- *.
               ipso &e.
@@ -6687,7 +6679,7 @@ Proof.
           intros x h.
           match (modus aequans (merging.via.membership &ordering (&a :: &l1') &l2' &x), &h)
             with | k1 | k2 end.
-          - simpl &k1.
+          - leibniz (membership.case.recurrence &x &a &l1') in &k1.
             match &k1 with | k | k' end.
             + leibniz &k in |- *.
               ipso &ca.
@@ -6830,6 +6822,7 @@ Proof.
     intro h.
     lemma facto : &a = &b \Disjunction &a \in sort.insertion.via &ordering &l'.
     {
+      leibniz (membership.case.recurrence &a &b &l') in &h.
       match h with | e | h' end.
       + ipso (e \disj _).
       + ipso (_ \disj (IH h')).
@@ -7054,7 +7047,6 @@ Proof.
   intros A ordering s.
   match &s with | | m s' by IH end by List.induction.
   - intros l b.
-    simpl.
     ipso (merging.via.membership &ordering &l [] &b).
   - intros l b.
     match &m with | | d m' end.
@@ -7285,8 +7277,7 @@ Proof.
   apply \delta-reduction sort.merge.via to |- *.
   apply \beta-reduction to |- *.
   match &l with | | b l' by IH end by List.induction.
-  - simpl.
-    ut supra.
+  - ut supra.
   - intro h.
     leibniz
       (folding1.right.case.recurrence
@@ -7299,12 +7290,9 @@ Proof.
                   [] &l')
               (&b :: []) &a),
             &h) with | k1 | k2 end.
-    + simpl &k1.
-      match &k1 with | e | f end; try? [quod est absurdum].
-      simpl.
+    + match &k1 with | e | f end; try? [quod est absurdum].
       disj &e, _.
-    + simpl.
-      ipso (_ \disj (&IH &k2)).
+    + ipso (_ \disj (&IH &k2)).
 Qed.
 
 End preservation. (* List.Law.sorting.merge.via.forward.preservation *)
@@ -7324,10 +7312,8 @@ Proof.
   apply \delta-reduction sort.merge.via to |- *.
   apply \beta-reduction to |- *.
   match &l with | | b l' by IH end by List.induction.
-  - simpl.
-    ut supra.
+  - ut supra.
   - intro h.
-    simpl &h.
     lemma facto
       : &a \in (&b :: [])
         \Disjunction &a \in fold.right (List.merge.via &ordering) []
@@ -7336,10 +7322,10 @@ Proof.
                           sort.merge.push.via &ordering (x :: []) s)
                           [] &l').
     {
+      leibniz (membership.case.recurrence &a &b &l') in &h.
       match &h with | e | h' end.
       + lemma single : &a \in (&b :: []).
         {
-          simpl.
           disj &e, _.
         }
         disj &single, _.
@@ -7581,15 +7567,11 @@ Theorem membership
 Proof.
   intros A E R O a b l.
   match &l with | Nil | Cons c (l' by IH) end by List.induction.
-  - simpl.
-    ipso (Biconditional.Law.reflexivity _).
+  - ipso (Biconditional.Law.reflexivity _).
   - leibniz (sorted.insertion.case.recurrence &a &c &l') in |- *.
-    simpl.
     match (&a <=> &c) with | Less | Equal | Greater end |- e.
-    + simpl.
-      ipso (Biconditional.Law.reflexivity _).
-    + simpl.
-      modus aequans (Ordered.Law.comparison.equality.specification &a &c), &e |- ac.
+    + ipso (Biconditional.Law.reflexivity _).
+    + modus aequans (Ordered.Law.comparison.equality.specification &a &c), &e |- ac.
       divide et impera.
       * intro h.
         disj _, &h.
@@ -7599,9 +7581,9 @@ Proof.
           leibniz &ac in &ba.
           disj &ba, _.
         -- ipso &inside.
-    + simpl.
-      divide et impera.
+    + divide et impera.
       * intro h.
+        leibniz (membership.case.recurrence &b &c (sorted.insert &a &l')) in &h.
         match &h with | bc | inside end.
         -- ipso (_ \disj (&bc \disj _)).
         --
@@ -7613,6 +7595,7 @@ Proof.
         match &h with | ba | rest end.
         -- ipso (_ \disj (modus aequans &IH, (&ba \disj _))).
         --
+          leibniz (membership.case.recurrence &b &c &l') in &rest.
           match &rest with | bc | bl end.
           ++ disj &bc, _.
           ++ ipso (_ \disj (modus aequans &IH, (_ \disj &bl))).
@@ -7675,7 +7658,6 @@ Proof.
     + modus aequans (Ordered.Law.comparison.equality.specification &a &c), &e |- ac.
       lemma held : &a \in (&c :: &l').
       {
-        simpl.
         disj &ac, _.
       }
       ex (&n &held) quodlibet.
@@ -7684,7 +7666,6 @@ Proof.
         intro h.
         lemma held : &a \in (&c :: &l').
         {
-          simpl.
           disj _, &h.
         }
         ex (&n &held) quodlibet.
@@ -7710,10 +7691,10 @@ Proof.
   - intros s h.
     let proof s0 := simpl &s.
     match &s0 with | cl sl end.
-    simpl &h.
     leibniz (sorted.insertion.case.recurrence &a &c &l') in |- *.
     match (&a <=> &c) with | Less | Equal | Greater end |- e.
     + modus aequans (Ordered.Law.comparison.strict.specification &a &c), &e |- ac.
+      leibniz (membership.case.recurrence &a &c &l') in &h.
       match &h with | ac' | al end.
       * leibniz &ac' in &ac.
         ex (Ordered.irreflexivity &c &ac) quodlibet.
@@ -7724,6 +7705,7 @@ Proof.
         ex (Order.Partial.Strict.Law.asymmetry &a &c &ac &ca') quodlibet.
     + quod idem est.
     + modus aequans (Ordered.Law.comparison.strict.transposition.specification &a &c), &e |- ca.
+      leibniz (membership.case.recurrence &a &c &l') in &h.
       match &h with | ac' | al end.
       * leibniz &ac' in &ca.
         ex (Ordered.irreflexivity &c &ca) quodlibet.
@@ -7823,7 +7805,6 @@ Proof.
   intros A E R O a b l.
   match &l with | Nil | Cons c (l' by IH) end by List.induction.
   - intro s.
-    simpl.
     divide et impera.
     + quod est absurdum.
     + intro h.
@@ -7833,15 +7814,13 @@ Proof.
     let proof s0 := simpl &s.
     match &s0 with | cl sl end.
     leibniz (sorted.removal.case.recurrence &a &c &l') in |- *.
-    simpl.
     match (&a <=> &c) with | Less | Equal | Greater end |- e.
-    + simpl.
-      modus aequans (Ordered.Law.comparison.strict.specification &a &c), &e |- ac.
+    + modus aequans (Ordered.Law.comparison.strict.specification &a &c), &e |- ac.
       lemma differs : &b \in (&c :: &l') -> \neg (&b = &a).
       {
         intro h.
         intro ba.
-        simpl &h.
+        leibniz (membership.case.recurrence &b &c &l') in &h.
         match &h with | bc | bl end.
         - leibniz &ba in &bc.
           leibniz &bc in &ac.
@@ -7878,14 +7857,15 @@ Proof.
         ipso ((_ \disj &h) \conj &differs).
       * intro h.
         match &h with | d n end.
+        leibniz (membership.case.recurrence &b &c &l') in &d.
         match &d with | bc | bl end.
         -- ex (&n (trans &bc, (symm &ac))) quodlibet.
         -- ipso &bl.
-    + simpl.
-      modus aequans (Ordered.Law.comparison.strict.transposition.specification &a &c), &e |- ca.
+    + modus aequans (Ordered.Law.comparison.strict.transposition.specification &a &c), &e |- ca.
       let proof r := &IH &sl.
       divide et impera.
       * intro h.
+        leibniz (membership.case.recurrence &b &c (sorted.remove &a &l')) in &h.
         match &h with | bc | inside end.
         --
           lemma differs : \neg (&b = &a).
@@ -7902,6 +7882,7 @@ Proof.
           ipso ((_ \disj &bl) \conj &n).
       * intro h.
         match &h with | d n end.
+        leibniz (membership.case.recurrence &b &c &l') in &d.
         match &d with | bc | bl end.
         -- disj &bc, _.
         -- ipso (_ \disj (modus aequans &r, (&bl \conj &n))).
@@ -7950,10 +7931,10 @@ Proof.
   - intros s h.
     let proof s0 := simpl &s.
     match &s0 with | cl sl end.
-    simpl &h.
     leibniz (sorted.removal.case.recurrence &a &c &l') in |- *.
     match (&a <=> &c) with | Less | Equal | Greater end |- e.
     + modus aequans (Ordered.Law.comparison.strict.specification &a &c), &e |- ac.
+      leibniz (membership.case.recurrence &a &c &l') in &h.
       match &h with | ac' | al end.
       * leibniz &ac' in &ac.
         ex (Ordered.irreflexivity &c &ac) quodlibet.
@@ -7964,6 +7945,7 @@ Proof.
         ex (Order.Partial.Strict.Law.asymmetry &a &c &ac &ca') quodlibet.
     + ipso (length.case.recurrence &c &l').
     + modus aequans (Ordered.Law.comparison.strict.transposition.specification &a &c), &e |- ca.
+      leibniz (membership.case.recurrence &a &c &l') in &h.
       match &h with | ac' | al end.
       * leibniz &ac' in &ca.
         ex (Ordered.irreflexivity &c &ca) quodlibet.
@@ -7992,7 +7974,6 @@ Proof.
     + modus aequans (Ordered.Law.comparison.equality.specification &a &c), &e |- ac.
       lemma held : &a \in (&c :: &l').
       {
-        simpl.
         disj &ac, _.
       }
       ex (&n &held) quodlibet.
@@ -8001,7 +7982,6 @@ Proof.
         intro h.
         lemma held : &a \in (&c :: &l').
         {
-          simpl.
           disj _, &h.
         }
         ex (&n &held) quodlibet.
@@ -8140,7 +8120,6 @@ Proof.
   intros A E R O l.
   match &l with | Nil | Cons a (l' by IH1) end by List.induction.
   - intros m b.
-    simpl.
     divide et impera.
     + intro h.
       disj _, &h.
@@ -8150,7 +8129,6 @@ Proof.
   - intro m.
     match &m with | Nil | Cons c (m' by IH2) end by List.induction.
     + intro b.
-      simpl.
       divide et impera.
       * intro h.
         disj &h, _.
@@ -8159,13 +8137,12 @@ Proof.
         ipso &h'.
     + intro b.
       leibniz (sorted.union.case.recurrence &a &c &l' &m') in |- *.
-      simpl.
       match (&a <=> &c) with | Less | Equal | Greater end |- e.
-      * simpl.
-        let proof r := &IH1 (&c :: &m') &b.
+      * let proof r := &IH1 (&c :: &m') &b.
         divide et impera.
         --
           intro h.
+          leibniz (membership.case.recurrence &b &a (sorted.union &l' (&c :: &m'))) in &h.
           match &h with | ba | inside end.
           ++ ipso ((&ba \disj _) \disj _).
           ++
@@ -8176,16 +8153,17 @@ Proof.
           intro h.
           match &h with | d | bm end.
           ++
+            leibniz (membership.case.recurrence &b &a &l') in &d.
             match &d with | ba | bl end.
             ** disj &ba, _.
             ** ipso (_ \disj (modus aequans &r, (&bl \disj _))).
           ++ ipso (_ \disj (modus aequans &r, (_ \disj &bm))).
-      * simpl.
-        modus aequans (Ordered.Law.comparison.equality.specification &a &c), &e |- ac.
+      * modus aequans (Ordered.Law.comparison.equality.specification &a &c), &e |- ac.
         let proof r := &IH1 &m' &b.
         divide et impera.
         --
           intro h.
+          leibniz (membership.case.recurrence &b &a (sorted.union &l' &m')) in &h.
           match &h with | ba | inside end.
           ++ ipso ((&ba \disj _) \disj _).
           ++
@@ -8196,18 +8174,20 @@ Proof.
           intro h.
           match &h with | d | d end.
           ++
+            leibniz (membership.case.recurrence &b &a &l') in &d.
             match &d with | ba | bl end.
             ** disj &ba, _.
             ** ipso (_ \disj (modus aequans &r, (&bl \disj _))).
           ++
+            leibniz (membership.case.recurrence &b &c &m') in &d.
             match &d with | bc | bm end.
             ** ipso ((trans &bc, (symm &ac)) \disj _).
             ** ipso (_ \disj (modus aequans &r, (_ \disj &bm))).
-      * simpl.
-        let proof r := &IH2 &b.
+      * let proof r := &IH2 &b.
         divide et impera.
         --
           intro h.
+          leibniz (membership.case.recurrence &b &c (sorted.union (&a :: &l') &m')) in &h.
           match &h with | bc | inside end.
           ++ ipso (_ \disj (&bc \disj _)).
           ++
@@ -8219,6 +8199,7 @@ Proof.
           match &h with | bl | d end.
           ++ ipso (_ \disj (modus aequans &r, (&bl \disj _))).
           ++
+            leibniz (membership.case.recurrence &b &c &m') in &d.
             match &d with | bc | bm end.
             ** disj &bc, _.
             ** ipso (_ \disj (modus aequans &r, (_ \disj &bm))).
@@ -8251,7 +8232,7 @@ Proof.
           intros x h.
           match (modus aequans (sorted.union.membership &l' (&c :: &m') &x), &h) with | xl | xm end.
           - ipso (quantification.all.forward.specification &al &x &xl).
-          - simpl &xm.
+          - leibniz (membership.case.recurrence &x &c &m') in &xm.
             match &xm with | xc | xm' end.
             + leibniz &xc in |- *.
               ipso &ac'.
@@ -8280,7 +8261,7 @@ Proof.
         {
           intros x h.
           match (modus aequans (sorted.union.membership (&a :: &l') &m' &x), &h) with | xl | xm end.
-          - simpl &xl.
+          - leibniz (membership.case.recurrence &x &a &l') in &xl.
             match &xl with | xa | xl' end.
             + leibniz &xa in |- *.
               ipso &ca'.
@@ -8412,7 +8393,6 @@ Proof.
   intros A E R O l.
   match &l with | Nil | Cons a (l' by IH1) end by List.induction.
   - intros m b s1 s2.
-    simpl.
     divide et impera.
     + quod est absurdum.
     + intro h.
@@ -8421,7 +8401,6 @@ Proof.
   - intro m.
     match &m with | Nil | Cons c (m' by IH2) end by List.induction.
     + intros b s1 s2.
-      simpl.
       divide et impera.
       * quod est absurdum.
       * intro h.
@@ -8433,7 +8412,6 @@ Proof.
       let proof s2' := simpl &s2.
       match &s2' with | cm rm end.
       leibniz (sorted.intersection.case.recurrence &a &c &l' &m') in |- *.
-      simpl.
       match (&a <=> &c) with | Less | Equal | Greater end |- e.
       * modus aequans (Ordered.Law.comparison.strict.specification &a &c), &e |- ac.
         let proof r := &IH1 (&c :: &m') &b &rl &s2.
@@ -8446,9 +8424,11 @@ Proof.
         --
           intro h.
           match &h with | d bm end.
+          leibniz (membership.case.recurrence &b &a &l') in &d.
           match &d with | ba | bl end.
           ++
             leibniz &ba in &bm.
+            leibniz (membership.case.recurrence &a &c &m') in &bm.
             match &bm with | ac' | am end.
             **
               leibniz &ac' in &ac.
@@ -8460,12 +8440,12 @@ Proof.
               modus aequans (Ordered.reflection &c &a), &ca |- ca'.
               ex (Order.Partial.Strict.Law.asymmetry &a &c &ac &ca') quodlibet.
           ++ ipso (modus aequans &r, (&bl \conj &bm)).
-      * simpl.
-        modus aequans (Ordered.Law.comparison.equality.specification &a &c), &e |- ac.
+      * modus aequans (Ordered.Law.comparison.equality.specification &a &c), &e |- ac.
         let proof r := &IH1 &m' &b &rl &rm.
         divide et impera.
         --
           intro h.
+          leibniz (membership.case.recurrence &b &a (sorted.intersection &l' &m')) in &h.
           match &h with | ba | inside end.
           ++ ipso ((&ba \disj _) \conj ((trans &ba, &ac) \disj _)).
           ++
@@ -8475,9 +8455,11 @@ Proof.
         --
           intro h.
           match &h with | d1 d2 end.
+          leibniz (membership.case.recurrence &b &a &l') in &d1.
           match &d1 with | ba | bl end.
           ++ disj &ba, _.
           ++
+            leibniz (membership.case.recurrence &b &c &m') in &d2.
             match &d2 with | bc | bm end.
             ** disj (trans &bc, (symm &ac)), _.
             ** ipso (_ \disj (modus aequans &r, (&bl \conj &bm))).
@@ -8492,9 +8474,11 @@ Proof.
         --
           intro h.
           match &h with | bl d end.
+          leibniz (membership.case.recurrence &b &c &m') in &d.
           match &d with | bc | bm end.
           ++
             leibniz &bc in &bl.
+            leibniz (membership.case.recurrence &c &a &l') in &bl.
             match &bl with | ca' | cl end.
             **
               leibniz &ca' in &ca.
@@ -8664,7 +8648,6 @@ Proof.
   intros A E R O l.
   match &l with | Nil | Cons a (l' by IH1) end by List.induction.
   - intros m b s1 s2.
-    simpl.
     divide et impera.
     + quod est absurdum.
     + intro h.
@@ -8689,15 +8672,13 @@ Proof.
       let proof s2' := simpl &s2.
       match &s2' with | cm rm end.
       leibniz (sorted.difference.case.recurrence &a &c &l' &m') in |- *.
-      simpl.
       match (&a <=> &c) with | Less | Equal | Greater end |- e.
-      * simpl.
-        modus aequans (Ordered.Law.comparison.strict.specification &a &c), &e |- ac.
+      * modus aequans (Ordered.Law.comparison.strict.specification &a &c), &e |- ac.
         let proof r := &IH1 (&c :: &m') &b &rl &s2.
         lemma outside : \neg (&a \in (&c :: &m')).
         {
           intro h.
-          simpl &h.
+          leibniz (membership.case.recurrence &a &c &m') in &h.
           match &h with | ac' | am end.
           - leibniz &ac' in &ac.
             ex (Ordered.irreflexivity &c &ac) quodlibet.
@@ -8710,6 +8691,7 @@ Proof.
         divide et impera.
         --
           intro h.
+          leibniz (membership.case.recurrence &b &a (sorted.difference &l' (&c :: &m'))) in &h.
           match &h with | ba | inside end.
           ++
             leibniz (symm &ba) in &outside.
@@ -8721,6 +8703,7 @@ Proof.
         --
           intro h.
           match &h with | d n end.
+          leibniz (membership.case.recurrence &b &a &l') in &d.
           match &d with | ba | bl end.
           ++ disj &ba, _.
           ++ ipso (_ \disj (modus aequans &r, (&bl \conj &n))).
@@ -8750,6 +8733,7 @@ Proof.
         --
           intro h.
           match &h with | d n end.
+          leibniz (membership.case.recurrence &b &a &l') in &d.
           match &d with | ba | bl end.
           ++
             let proof bc := trans &ba, &ac.
@@ -8773,7 +8757,7 @@ Proof.
             intro d.
             match &d with | bc | bm end.
             - leibniz &bc in &bl.
-              simpl &bl.
+              leibniz (membership.case.recurrence &c &a &l') in &bl.
               match &bl with | ca' | cl end.
               + leibniz &ca' in &ca.
                 ex (Ordered.irreflexivity &a &ca) quodlibet.
@@ -8934,18 +8918,20 @@ Proof.
           ipso (_ \disj (modus aequans &IH, &h)).
         --
           intro h.
+          leibniz (membership.case.recurrence &b &a (&c :: &k)) in &h.
           match &h with | ba | inside end.
           ++ ipso (modus aequans &IH, ((trans &ba, &ac) \disj _)).
           ++ ipso (modus aequans &IH, &inside).
-      * simpl.
-        divide et impera.
+      * divide et impera.
         --
           intro h.
+          leibniz (membership.case.recurrence &b &a (sorted.deduplicate (&c :: &k))) in &h.
           match &h with | ba | inside end.
           ++ disj &ba, _.
           ++ ipso (_ \disj (modus aequans &IH, &inside)).
         --
           intro h.
+          leibniz (membership.case.recurrence &b &a (&c :: &k)) in &h.
           match &h with | ba | inside end.
           ++ disj &ba, _.
           ++ ipso (_ \disj (modus aequans &IH, &inside)).
@@ -8976,7 +8962,6 @@ Proof.
         modus aequans (Setoid.Decidable.Law.equality.refutation &a &c), &e |- ac.
         lemma held : &c \in (&c :: &k).
         {
-          simpl.
           ipso ((Identity.reflexivity &c) \disj _).
         }
         let proof below
@@ -8995,7 +8980,7 @@ Proof.
           apply \beta-reduction to &ax'.
           match &ax' with | same | less end.
           - leibniz (symm &same) in &xm.
-            simpl &xm.
+            leibniz (membership.case.recurrence &a &c &k) in &xm.
             match &xm with | same' | ak end.
             + ex (&ac &same') quodlibet.
             + let proof sc0
@@ -9399,7 +9384,6 @@ Proof.
     intros l.
     match &l with | | u l' by IH end by List.induction.
     - intros n j.
-      simpl.
       divide et impera.
       + quod est absurdum.
       + intro c.
@@ -9411,7 +9395,6 @@ Proof.
         let proof loop := Closure.Reflexive.Law.right.absorption &high &low.
         ex (Nat0.Law.order.strict.irreflexivity _ &loop) quodlibet.
     - intros n j.
-      simpl.
       leibniz (length.case.recurrence &u &l') in |- *.
       divide et impera.
       + intro h.
@@ -10078,15 +10061,12 @@ Proof.
     leibniz (maximum.via.case.recurrence ordering a l') in e.
     match (maximum.via ordering l') with | | m' end |- r.
     + let proof e' := Option.Law.some.injectivity e.
-      simpl.
       ipso ((symm e') \disj _).
     + match (ordering a m') with end |- s.
       * let proof e' := Option.Law.some.injectivity e.
         leibniz (symm e') in |- *.
-        simpl.
         ipso (_ \disj (&IH &m' (refl (Some &m')))).
       * let proof e' := Option.Law.some.injectivity e.
-        simpl.
         ipso ((symm e') \disj _).
 Qed.
 
@@ -10235,15 +10215,12 @@ Proof.
     leibniz (minimum.via.case.recurrence ordering a l') in e.
     match (minimum.via ordering l') with | | m' end |- r.
     + let proof e' := Option.Law.some.injectivity e.
-      simpl.
       ipso ((symm e') \disj _).
     + match (ordering a m') with end |- s.
       * let proof e' := Option.Law.some.injectivity e.
-        simpl.
         ipso ((symm e') \disj _).
       * let proof e' := Option.Law.some.injectivity e.
         leibniz (symm e') in |- *.
-        simpl.
         ipso (_ \disj (&IH &m' (refl (Some &m')))).
 Qed.
 
@@ -10295,7 +10272,7 @@ Theorem membership
       a \in (o \into \List[A]) \Biconditional o = Some a.
 Proof.
   intros A o a.
-  match o with | | b end; simpl.
+  match o with | | b end.
   - divide et impera.
     + quod est absurdum.
     + intro e.
@@ -10760,7 +10737,7 @@ Proof.
   {
     let proof facto
       := quantification.all.backward.specification
-          (\fun (a : A) (c : Contains a &l) . Setoid.Decidable.reflection a).
+          (\fun (a : A) (c : a \in &l) . Setoid.Decidable.reflection a).
     ipso facto.
   }
   ipso (equality.local.reflection (==) &l &all &m).
@@ -10950,7 +10927,6 @@ Proof.
   - intros b h.
     lemma ca : &a \in (&a :: &l').
     {
-      simpl.
       ipso ((Identity.reflexivity &a) \disj _).
     }
     lemma h' : \forall (a' : &A), a' \in &l' -> &g1 a' = &g2 a'.
@@ -10958,7 +10934,6 @@ Proof.
       intros a' c.
       lemma c' : a' \in (&a :: &l').
       {
-        simpl.
         disj _, &c.
       }
       ipso (&h a' &c').
@@ -11091,11 +11066,11 @@ Proof.
   - intros s c e.
     simpl &s.
     match &s with | ax sl end.
-    simpl &c.
     leibniz
       (folding2.map.case.recurrence &plus &zero (\fun (x : &A) . Support.iverson &zero (&g x) (&t x)) &x &l')
       in |- *.
     apply \beta-reduction to |- *.
+    leibniz (membership.case.recurrence &y &x &l') in &c.
     match &c with | yx | yl end.
     + leibniz &yx in &e.
       leibniz &yx in |- *.

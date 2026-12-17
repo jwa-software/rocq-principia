@@ -554,7 +554,8 @@ Proof.
       match &d with | c0 | d' end.
       * modus aequans &m, (_ \disj &c0) |- c1.
         ipso (modus aequans &i, (&c1 \disj _)).
-      * match &d' with | e | ck end.
+      * leibniz (List.Law.membership.case.recurrence &a &b &k') in &d'.
+        match &d' with | e | ck end.
         --
           modus aequans &m, (&e \disj _) |- c1.
           ipso (modus aequans &i, (&c1 \disj _)).

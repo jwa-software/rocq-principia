@@ -975,7 +975,7 @@ Instance Ascii_String_sized
 (* [c] is a character of [s]. *)
 (* Ascii.String.Contains *)
 (* [Ascii -> String -> \Prop] *)
-Definition Contains := \fun (c : Ascii) (s : String) . List.Contains c (s \into \List[Ascii]).
+Definition Contains := \fun (c : Ascii) (s : String) . c \in (s \into \List[Ascii]).
 
 Module test. (* Ascii.String.test *)
 

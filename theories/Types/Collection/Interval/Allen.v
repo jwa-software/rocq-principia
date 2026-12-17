@@ -1336,18 +1336,18 @@ Qed.
 Lemma rank_strictness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (ps : \List[Extended A]) (x : Extended A) (y : Extended A),
-        (x <=> y) = Comparison.Less -> List.Contains x ps
+        (x <=> y) = Comparison.Less -> x \in ps
         -> (composition.rank x ps < composition.rank y ps)%n0.
 Proof.
   intros A E R O ps x y h.
   match &ps with | Nil | Cons p (ps' by IH) end by List.induction.
   - quod est absurdum.
   - intro m.
-    unfold List.Contains in &m.
     leibniz
       -> (rank_recurrence &x &p &ps'),
       -> (rank_recurrence &y &p &ps')
       in |- *.
+    leibniz (List.Law.membership.case.recurrence &x &p &ps') in &m.
     match &m with | e | m' end.
     + leibniz (symm &e) in |- *.
       leibniz
@@ -1378,7 +1378,7 @@ Qed.
 Lemma rank_preservation
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (ps : \List[Extended A]) (x : Extended A) (y : Extended A),
-        List.Contains x ps -> List.Contains y ps
+        x \in ps -> y \in ps
         -> ((composition.rank x ps) <=> (composition.rank y ps))
           = (x <=> y).
 Proof.
@@ -1400,12 +1400,12 @@ Qed.
 #[local]
 Lemma ranks_widening
   : \forall {B : \Universe} (q : B) (l : \List[B]) (n : \Nat0),
-      List.Contains n (composition.ranks l) -> List.Contains n (composition.ranks (q :: l)).
+      n \in composition.ranks l -> n \in composition.ranks (q :: l).
 Proof.
   intros B q l.
   match &l with | Nil | Cons q' (l' by IH) end by List.induction.
   - intros n h.
-    unfold composition.ranks, List.Contains in &h.
+    unfold composition.ranks in &h.
     match &h with | e | f end.
     + ipso (&e \disj _).
     + ex &f quodlibet.
@@ -1414,8 +1414,7 @@ Proof.
     leibniz (ranks_recurrence &q (&q' :: &l')) in |- *.
     let proof h'
       : &n = 0%n0
-        \Disjunction List.Contains &n
-                      ((\fun (m : \Nat0) . (\increment m)) \map (composition.ranks &l'))
+        \Disjunction &n \in ((\fun (m : \Nat0) . (\increment m)) \map (composition.ranks &l'))
       := &h.
     match &h' with | e | g end.
     + ipso (&e \disj _).
@@ -1440,7 +1439,7 @@ Qed.
 Lemma rank_boundedness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (ps : \List[Extended A]) (x : Extended A),
-      List.Contains (composition.rank x ps) (composition.ranks ps).
+      composition.rank x ps \in composition.ranks ps.
 Proof.
   intros A E R O ps x.
   match &ps with | Nil | Cons p (ps' by IH) end by List.induction.
@@ -1488,8 +1487,8 @@ Qed.
 Lemma ranking_relation
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (ps : \List[Extended A]) (i : Interval A) (j : Interval A),
-        List.Contains (Interval.start i) ps -> List.Contains (Interval.finish i) ps
-        -> List.Contains (Interval.start j) ps -> List.Contains (Interval.finish j) ps
+        Interval.start i \in ps -> Interval.finish i \in ps
+        -> Interval.start j \in ps -> Interval.finish j \in ps
         -> relate (composition.ranking ps i) (composition.ranking ps j) = relate i j.
 Proof.
   intros A E R O ps i j si fi sj fj.
@@ -1506,8 +1505,8 @@ Qed.
 #[local]
 Lemma spans_membership
   : \forall (l : \List[\Nat0]) (m : \Nat0) (n : \Nat0),
-      List.Contains m l -> List.Contains n l -> (m <=> n) = Comparison.Less
-      -> List.Contains (composition.span m n) (composition.spans l).
+      m \in l -> n \in l -> (m <=> n) = Comparison.Less
+      -> composition.span m n \in composition.spans l.
 Proof.
   intros l m n hm hn c.
   let proof below
@@ -1515,11 +1514,12 @@ Proof.
     := modus aequans (Ordered.reflection &m &n),
         (modus aequans (Ordered.Law.comparison.strict.specification &m &n), &c).
   let proof f
-    : List.Contains &n (List.filter (\fun (k : \Nat0) . (&m \precedes k)) &l)
+    : &n \in List.filter (\fun (k : \Nat0) . (&m \precedes k)) &l
     := List.Law.filtering.backward.specification (&hn \conj &below).
   let proof g
-    : List.Contains (composition.span &m &n)
-        ((composition.span &m) \map (List.filter (\fun (k : \Nat0) . (&m \precedes k)) &l))
+    : composition.span &m &n
+        \in ((composition.span &m)
+              \map (List.filter (\fun (k : \Nat0) . (&m \precedes k)) &l))
     := List.Law.mapping.preservation.membership (composition.span &m) &n _ &f.
   let proof s
     := List.Law.binding.membership &l
@@ -1535,8 +1535,8 @@ Qed.
 Lemma ranking_membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (ps : \List[Extended A]) (i : Interval A),
-        Proper i -> List.Contains (Interval.start i) ps -> List.Contains (Interval.finish i) ps
-        -> List.Contains (composition.ranking ps i) (composition.spans (composition.ranks ps)).
+        Proper i -> Interval.start i \in ps -> Interval.finish i \in ps
+        -> composition.ranking ps i \in composition.spans (composition.ranks ps).
 Proof.
   intros A E R O ps i p si fi.
   unfold Proper in &p.
@@ -1556,7 +1556,7 @@ Qed.
 #[local]
 Lemma every_specification
   : \forall {B : \Universe} (p : B -> \Bool) (l : \List[B]) (x : B),
-      List.test.all p l = true -> List.Contains x l -> p x = true.
+      List.test.all p l = true -> x \in l -> p x = true.
 Proof.
   intros B p l x h m.
   let proof a := modus aequans (List.Law.quantification.all.reflection &p &l), &h.
@@ -1587,22 +1587,22 @@ Theorem soundness
 Proof.
   intros A E R O i j k pi pj pk.
   let proof si
-    : List.Contains (Interval.start &i) (composition.ends &i &j &k)
+    : Interval.start &i \in composition.ends &i &j &k
     := (refl (Interval.start &i)) \disj _.
   let proof fi
-    : List.Contains (Interval.finish &i) (composition.ends &i &j &k)
+    : Interval.finish &i \in composition.ends &i &j &k
     := _ \disj ((refl (Interval.finish &i)) \disj _).
   let proof sj
-    : List.Contains (Interval.start &j) (composition.ends &i &j &k)
+    : Interval.start &j \in composition.ends &i &j &k
     := _ \disj (_ \disj ((refl (Interval.start &j)) \disj _)).
   let proof fj
-    : List.Contains (Interval.finish &j) (composition.ends &i &j &k)
+    : Interval.finish &j \in composition.ends &i &j &k
     := _ \disj (_ \disj (_ \disj ((refl (Interval.finish &j)) \disj _))).
   let proof sk
-    : List.Contains (Interval.start &k) (composition.ends &i &j &k)
+    : Interval.start &k \in composition.ends &i &j &k
     := _ \disj (_ \disj (_ \disj (_ \disj ((refl (Interval.start &k)) \disj _)))).
   let proof fk
-    : List.Contains (Interval.finish &k) (composition.ends &i &j &k)
+    : Interval.finish &k \in composition.ends &i &j &k
     := _ \disj
       (_ \disj (_ \disj (_ \disj (_ \disj ((refl (Interval.finish &k)) \disj _))))).
   let ps := composition.ends &i &j &k.
@@ -1635,7 +1635,7 @@ Qed.
 #[local]
 Lemma any_specification
   : \forall {B : \Universe} (p : B -> \Bool) (l : \List[B]),
-      List.test.any p l = true -> \forsome (x : B), List.Contains x l \Conjunction p x = true.
+      List.test.any p l = true -> \forsome (x : B), x \in l \Conjunction p x = true.
 Proof.
   intros B p l h.
   let proof a := modus aequans (List.Law.quantification.any.reflection &p &l), &h.
@@ -1646,9 +1646,9 @@ Qed.
 #[local]
 Lemma spans_inversion
   : \forall (l : \List[\Nat0]) (i : Interval \Nat0),
-      List.Contains i (composition.spans l)
+      i \in composition.spans l
       -> \forsome (m : \Nat0) (n : \Nat0),
-          List.Contains m l \Conjunction List.Contains n l \Conjunction (m <=> n) = Comparison.Less
+          m \in l \Conjunction n \in l \Conjunction (m <=> n) = Comparison.Less
           \Conjunction i = composition.span m n.
 Proof.
   intros l i h.
@@ -1685,11 +1685,11 @@ Lemma lifting_relation
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (f : \Nat0 -> Extended A),
       (\forall (m : \Nat0) (n : \Nat0),
-        List.Contains m composition.places -> List.Contains n composition.places
+        m \in composition.places -> n \in composition.places
         -> ((f m) <=> (f n)) = (m <=> n))
       -> \forall (a : \Nat0) (b : \Nat0) (c : \Nat0) (d : \Nat0),
-          List.Contains a composition.places -> List.Contains b composition.places
-          -> List.Contains c composition.places -> List.Contains d composition.places
+          a \in composition.places -> b \in composition.places
+          -> c \in composition.places -> d \in composition.places
           -> relate (composition.lift f a b) (composition.lift f c d)
             = relate (composition.span a b) (composition.span c d).
 Proof.
@@ -1723,10 +1723,10 @@ Lemma lifting_properness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (f : \Nat0 -> Extended A),
       (\forall (m : \Nat0) (n : \Nat0),
-        List.Contains m composition.places -> List.Contains n composition.places
+        m \in composition.places -> n \in composition.places
         -> ((f m) <=> (f n)) = (m <=> n))
       -> \forall (m : \Nat0) (n : \Nat0),
-          List.Contains m composition.places -> List.Contains n composition.places
+          m \in composition.places -> n \in composition.places
           -> (m <=> n) = Comparison.Less -> Proper (composition.lift f m n).
 Proof.
   intros A E R O f e m n hm hn c.
@@ -1744,10 +1744,10 @@ Lemma realization
       (f : \Nat0 -> Extended A)
       (P : Interval A -> \Prop),
       (\forall (m : \Nat0) (n : \Nat0),
-        List.Contains m composition.places -> List.Contains n composition.places
+        m \in composition.places -> n \in composition.places
         -> ((f m) <=> (f n)) = (m <=> n))
       -> (\forall (m : \Nat0) (n : \Nat0),
-          List.Contains m composition.places -> List.Contains n composition.places
+          m \in composition.places -> n \in composition.places
           -> (m <=> n) = Comparison.Less -> P (composition.lift f m n))
       -> \forall (r : Allen) (s : Allen) (t : Allen),
           t \in compose r s
@@ -1816,7 +1816,7 @@ Qed.
 Lemma places_cases
   : \forall (P : \Nat0 -> \Prop),
       P 0%n0 -> P 1%n0 -> P 2%n0 -> P 3%n0 -> P 4%n0 -> P 5%n0
-      -> \forall (n : \Nat0), List.Contains n composition.places -> P n.
+      -> \forall (n : \Nat0), n \in composition.places -> P n.
 Proof.
   intros P p0 p1 p2 p3 p4 p5 n h.
   let proof a
@@ -1836,7 +1836,7 @@ Lemma places_pairs
       -> P 4%n0 0%n0 -> P 4%n0 1%n0 -> P 4%n0 2%n0 -> P 4%n0 3%n0 -> P 4%n0 4%n0 -> P 4%n0 5%n0
       -> P 5%n0 0%n0 -> P 5%n0 1%n0 -> P 5%n0 2%n0 -> P 5%n0 3%n0 -> P 5%n0 4%n0 -> P 5%n0 5%n0
       -> \forall (m : \Nat0) (n : \Nat0),
-          List.Contains m composition.places -> List.Contains n composition.places -> P m n.
+          m \in composition.places -> n \in composition.places -> P m n.
 Proof.
   intros P p00 p01 p02 p03 p04 p05 p10 p11 p12 p13 p14 p15 p20 p21 p22 p23 p24 p25
     p30 p31 p32 p33 p34 p35 p40 p41 p42 p43 p44 p45 p50 p51 p52 p53 p54 p55 m n hm hn.
@@ -1863,7 +1863,7 @@ Lemma placement
         -> (q2 <=> q3) = Comparison.Less -> (q3 <=> q4) = Comparison.Less
         -> (q4 <=> q5) = Comparison.Less
         -> \forall (m : \Nat0) (n : \Nat0),
-            List.Contains m composition.places -> List.Contains n composition.places
+            m \in composition.places -> n \in composition.places
             -> ((composition.position q0 q1 q2 q3 q4 q5 m) <=>
                 (composition.position q0 q1 q2 q3 q4 q5 n))
               = (m <=> n).
@@ -1968,7 +1968,7 @@ Proof.
       (modus aequans (Ordered.Law.comparison.strict.specification (Finite &a3) (Finite &a4)), &l34)
       (modus aequans (Ordered.Law.comparison.strict.specification (Finite &a4) (Finite &a5)), &l45).
   lemma finite
-    : \forall (m : \Nat0), List.Contains m composition.places -> \forsome (x : &A), &f m = Finite x.
+    : \forall (m : \Nat0), m \in composition.places -> \forsome (x : &A), &f m = Finite x.
   {
     let proof facto
       := places_cases (\fun (m : \Nat0) . \forsome (x : &A), &f m = Finite x)
@@ -1982,7 +1982,7 @@ Proof.
   }
   lemma boundedness
     : \forall (m : \Nat0) (n : \Nat0),
-        List.Contains m composition.places -> List.Contains n composition.places
+        m \in composition.places -> n \in composition.places
         -> (m <=> n) = Comparison.Less
         -> Proper (composition.lift &f m n)
           \Conjunction Interval.Bounded (composition.lift &f m n).

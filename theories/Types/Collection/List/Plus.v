@@ -217,23 +217,19 @@ Notation "x ++ y" := (concat x y)
 Notation "( ++ )" := concat (only parsing)
   : principia_list_plus_scope.
 
-(* Membership, defined by recursion into [\Prop]: at [Singleton b] there is one
- * element to be equal to, and at [Cons b x'] either that one or a member
- * of the rest.
+(* [a] is in [Singleton b] when it is [b], and in [Cons b x] when it is [b] or in [x].
+ * The instance stands here, since the laws below write membership with [\in].
  *)
-(* List.Plus.Contains *)
-(* [\forall {A : \Universe}, A -> \List.Plus[A] -> \Prop] *)
-Fixpoint Contains {A : \Universe} (a : A) (x : \List.Plus[A]) : \Prop :=
-  match x with
-  | Singleton b => a = b
-  | Cons b x' => a = b \Disjunction Contains a x'
-  end.
-
-(* As for [List], the laws below read membership through [Container]. *)
 #[export]
 Instance List_Plus_container
   : \forall {A : \Universe}, Container \List.Plus[A] A :=
-  \fun (A : \Universe) . ({| Container.Contains := @Contains A |}).
+  \fun (A : \Universe) .
+    ({| Container.Contains :=
+          fix contains (a : A) (x : \List.Plus[A]) {struct x} : \Prop :=
+            match x with
+            | Singleton b => a = b
+            | Cons b x'   => a = b \Disjunction contains a x'
+            end |}).
 
 (* [map] applies [f] to every element and keeps the shape: one pass of
  * [fold.left] puts the images in front of the first, reversed, and a second
@@ -701,6 +697,27 @@ End length. (* List.Plus.Law.length *)
 
 Module membership. (* List.Plus.Law.membership *)
 
+Module case. (* List.Plus.Law.membership.case *)
+
+(* List.Plus.Law.membership.case.base *)
+Theorem base
+  : \forall {A : \Universe} (a : A) (b : A), (a \in Singleton b) = (a = b).
+Proof.
+  intros A a b.
+  quod idem est.
+Qed.
+
+(* List.Plus.Law.membership.case.recurrence *)
+Theorem recurrence
+  : \forall {A : \Universe} (a : A) (b : A) (x : \List.Plus[A]),
+      (a \in b :: x) = (a = b \Disjunction a \in x).
+Proof.
+  intros A a b x.
+  quod idem est.
+Qed.
+
+End case. (* List.Plus.Law.membership.case *)
+
 Module distributivity. (* List.Plus.Law.membership.distributivity *)
 
 Module over. (* List.Plus.Law.membership.distributivity.over *)
@@ -716,13 +733,15 @@ Proof.
       : Singleton &b ++ &y = &b :: &y
       := Identity.reflexivity _.
     leibniz &u in |- *.
-    simpl.
     divide et impera.
     + ut supra.
     + intro h.
       ipso h.
-  - leibniz (concatenation.case.recurrence &b &x' &y) in |- *.
-    simpl.
+  - leibniz
+      -> (concatenation.case.recurrence &b &x' &y),
+      -> (membership.case.recurrence &a &b (&x' ++ &y)),
+      -> (membership.case.recurrence &a &b &x')
+      in |- *.
     divide et impera.
     + intro h.
       match h with | e | h' end.
@@ -1039,12 +1058,14 @@ Theorem membership
 Proof.
   intros A B f a x.
   match x with | b | b x' by IH end by Plus.induction.
-  - simpl.
-    intro e.
-    leibniz e in |- *.
+  - intro e.
+    leibniz (membership.case.base &a &b) in &e.
+    leibniz &e in |- *.
     quod idem est.
-  - leibniz (mapping3.case.recurrence &f &b &x') in |- *.
-    simpl.
+  - leibniz
+      -> (mapping3.case.recurrence &f &b &x'),
+      -> (membership.case.recurrence &a &b &x')
+      in |- *.
     intro h.
     match h with | e | h' end.
     + lemma facto : &f &a = &f &b.
@@ -1387,11 +1408,11 @@ Proof.
   intros A ordering total transitive x.
   match x with | b | b x' by IH end by Plus.induction.
   - intros a h.
-    simpl h.
-    leibniz h in |- *.
+    leibniz (membership.case.base &a &b) in &h.
+    leibniz &h in |- *.
     ipso (List.Law.comparison.reflexivity total b).
   - intros a h.
-    simpl h.
+    leibniz (membership.case.recurrence &a &b &x') in &h.
     leibniz (maximum.via.case.recurrence ordering b x') in |- *.
     match (ordering b (maximum.via ordering x')) with end |- s.
     + match h with | e | m end.
@@ -1413,7 +1434,6 @@ Proof.
   intros A ordering x.
   match x with | b | b x' by IH end by Plus.induction; try? [quod idem est].
   leibniz (maximum.via.case.recurrence ordering b x') in |- *.
-  simpl.
   match (ordering b (maximum.via ordering x')) with end |- s.
   - ipso (_ \disj IH).
   - ipso ((refl b) \disj _).
@@ -1489,11 +1509,11 @@ Proof.
   intros A ordering total transitive x.
   match x with | b | b x' by IH end by Plus.induction.
   - intros a h.
-    simpl h.
-    leibniz h in |- *.
+    leibniz (membership.case.base &a &b) in &h.
+    leibniz &h in |- *.
     ipso (List.Law.comparison.reflexivity total b).
   - intros a h.
-    simpl h.
+    leibniz (membership.case.recurrence &a &b &x') in &h.
     leibniz (minimum.via.case.recurrence ordering b x') in |- *.
     match (ordering b (minimum.via ordering x')) with end |- s.
     + match h with | e | m end.
@@ -1515,7 +1535,6 @@ Proof.
   intros A ordering x.
   match x with | b | b x' by IH end by Plus.induction; try? [quod idem est].
   leibniz (minimum.via.case.recurrence ordering b x') in |- *.
-  simpl.
   match (ordering b (minimum.via ordering x')) with end |- s.
   - ipso ((refl b) \disj _).
   - ipso (_ \disj IH).
@@ -1552,6 +1571,14 @@ Module into. (* List.Plus.Law.conversion.into *)
 Module list. (* List.Plus.Law.conversion.into.list *)
 
 Module case. (* List.Plus.Law.conversion.into.list.case *)
+
+(* List.Plus.Law.conversion.into.list.case.base *)
+Theorem base
+  : \forall {A : \Universe} (a : A), (Singleton a) \into \List[A] = (a :: [])%list.
+Proof.
+  intros A a.
+  quod idem est.
+Qed.
 
 (* The list of [a :: x] is [a] before the list of [x]. *)
 (* List.Plus.Law.conversion.into.list.case.recurrence *)
@@ -1653,19 +1680,23 @@ Qed.
 (* List.Plus.Law.conversion.membership *)
 Theorem membership
   : \forall {A : \Universe} (a : A) (x : \List.Plus[A]),
-      a \in x \Biconditional List.Contains a (x \into \List[A]).
+      a \in x \Biconditional a \in (x \into \List[A]).
 Proof.
   intros A a x.
   match x with | b | b x' by IH end by Plus.induction.
-  - simpl.
+  - leibniz (conversion.into.list.case.base &b) in |- *.
     divide et impera.
     + intro e.
       ipso (e \disj _).
     + intro h.
+      leibniz (List.Law.membership.case.recurrence &a &b []%list) in &h.
       match h with | e | f end; try? [quod est absurdum].
       ipso e.
-  - leibniz (conversion.into.list.case.recurrence &b &x') in |- *.
-    simpl.
+  - leibniz
+      -> (conversion.into.list.case.recurrence &b &x'),
+      -> (membership.case.recurrence &a &b &x'),
+      -> (List.Law.membership.case.recurrence &a &b (&x' \into \List[&A]))
+      in |- *.
     divide et impera.
     + intro h.
       match h with | e | m end.
