@@ -21,6 +21,7 @@ From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Inclusion.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Not.
@@ -220,14 +221,14 @@ Instance Menge_Avl_container
     ({| Container.Contains := @Contains A E R O |}).
 
 (* Every element of [s] is in [t]. *)
-(* Menge.Avl.IncludedIn *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *   Ordered R -> Menge.Avl A -> Menge.Avl A -> \Prop]
- *)
-Definition IncludedIn
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A)
-      (t : Avl A) .
-  \forall (a : A), a \in s -> a \in t.
+#[export]
+Instance Menge_Avl_inclusion
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Inclusion (Avl A) :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Inclusion.IncludedIn :=
+          \fun (s : Avl A) (t : Avl A) .
+            \forall (a : A), a \in s -> a \in t |}).
 
 (* The elements of [s] or of [t]. *)
 (* Menge.Avl.union *)
@@ -652,10 +653,9 @@ Qed.
 Theorem supremum
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A) (u : Avl A),
-      IncludedIn (union s t) u \Biconditional (IncludedIn s u \Conjunction IncludedIn t u).
+      union s t \included_in u \Biconditional (s \included_in u \Conjunction t \included_in u).
 Proof.
   intros A E R O s t u.
-  unfold IncludedIn in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -716,10 +716,10 @@ Qed.
 Theorem infimum
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A) (u : Avl A),
-      IncludedIn u (intersection s t) \Biconditional (IncludedIn u s \Conjunction IncludedIn u t).
+      u \included_in intersection s t
+      \Biconditional (u \included_in s \Conjunction u \included_in t).
 Proof.
   intros A E R O s t u.
-  unfold IncludedIn in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -771,12 +771,11 @@ Module over. (* Menge.Avl.Law.intersection.left.distributivity.over *)
 Theorem union
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A) (u : Avl A),
-      IncludedIn (intersection s (union t u)) (union (intersection s t) (intersection s u))
-      \Conjunction IncludedIn (union (intersection s t) (intersection s u))
-                    (intersection s (union t u)).
+      intersection s (union t u) \included_in union (intersection s t) (intersection s u)
+      \Conjunction union (intersection s t) (intersection s u)
+                    \included_in intersection s (union t u).
 Proof.
   intros A E R O s t u.
-  unfold IncludedIn in |- *.
   divide et impera.
   - intros a h.
     modus aequans (intersection.membership &a &s (union &t &u)), &h |- both.
@@ -1007,11 +1006,22 @@ End size. (* Menge.Avl.Law.size *)
 
 Module inclusion. (* Menge.Avl.Law.inclusion *)
 
+(* Menge.Avl.Law.inclusion.specification *)
+Theorem specification
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (s : Avl A) (t : Avl A),
+      s \included_in t
+      \Biconditional (\forall (a : A), a \in s -> a \in t).
+Proof.
+  intros A E R O s t.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
 (* Menge.Avl.Law.inclusion.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A),
-      test.included s t = true \Biconditional IncludedIn s t.
+      test.included s t = true \Biconditional s \included_in t.
 Proof.
   intros A E R O s t.
   match &s : Avl with | introduction m1 end.
@@ -1020,16 +1030,12 @@ Proof.
   divide et impera.
   - intro h.
     modus aequans &r, &h |- i.
-    unfold Map.Avl.IncludedIn in &i.
-    unfold IncludedIn in |- *.
     intros a c.
     let proof f := modus aequans (membership_retrieval &a &m1), &c.
     ipso (modus aequans (membership_retrieval &a &m2), (&i &a Unit.introduction &f)).
   - intro h.
-    unfold IncludedIn in &h.
-    lemma i : Map.Avl.IncludedIn &m1 &m2.
+    lemma i : &m1 \included_in &m2.
     {
-      unfold Map.Avl.IncludedIn in |- *.
       intros a u f.
       match &u : Unit with | introduction end.
       let proof c := modus aequans (membership_retrieval &a &m1), &f.
@@ -1041,10 +1047,9 @@ Qed.
 (* Menge.Avl.Law.inclusion.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A),
-      IncludedIn s s.
+      s \included_in s.
 Proof.
   intros A E R O s.
-  unfold IncludedIn in |- *.
   intros a c.
   ipso &c.
 Qed.
@@ -1053,10 +1058,9 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A) (u : Avl A),
-      IncludedIn s t -> IncludedIn t u -> IncludedIn s u.
+      s \included_in t -> t \included_in u -> s \included_in u.
 Proof.
   intros A E R O s t u st tu.
-  unfold IncludedIn in &st, &tu |- *.
   intros a c.
   ipso (&tu &a (&st &a &c)).
 Qed.
@@ -1064,10 +1068,9 @@ Qed.
 (* Menge.Avl.Law.inclusion.bottom *)
 Theorem bottom
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A),
-      IncludedIn \empty s.
+      \empty \included_in s.
 Proof.
   intros A E R O s.
-  unfold IncludedIn in |- *.
   intros a c.
   let proof falso := empty.membership &a &c.
   ex &falso quodlibet.
@@ -1200,6 +1203,9 @@ Existing Instance Menge.Avl.Menge_Avl_iterable.
 Existing Instance Menge.Avl.Menge_Avl_sized.
 
 #[export]
+Existing Instance Menge.Avl.Menge_Avl_inclusion.
+
+#[export]
 Existing Instance Menge.Avl.Menge_Avl_container.
 
 #[export]
@@ -1234,14 +1240,14 @@ Instance Menge_Avl_hash
     ({| Hash.absorb :=
           \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Menge.Avl.hash.absorb |}).
 
-(* Under [IncludedIn], [intersection] is the greatest lower bound and [union] the least upper
+(* Under inclusion, [intersection] is the greatest lower bound and [union] the least upper
  * bound.
  *)
 #[export]
 Instance Menge_Avl_intersection_union_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Lattice (@Menge.Avl.IncludedIn A E R O) (@Menge.Avl.intersection A E R O)
-        (@Menge.Avl.union A E R O) :=
+      Lattice ((\included_in) : Menge.Avl A -> Menge.Avl A -> \Prop)
+        (@Menge.Avl.intersection A E R O) (@Menge.Avl.union A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.pre_order :=
           {| Order.Pre.reflexivity :=
@@ -1255,7 +1261,7 @@ Instance Menge_Avl_intersection_union_lattice
 #[export]
 Instance Menge_Avl_intersection_union_bounded_below_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Lattice.Bounded.Below (@Menge.Avl.IncludedIn A E R O)
+      Lattice.Bounded.Below ((\included_in) : Menge.Avl A -> Menge.Avl A -> \Prop)
         (@Menge.Avl.intersection A E R O) (@Menge.Avl.union A E R O)
         \empty :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
@@ -1265,7 +1271,7 @@ Instance Menge_Avl_intersection_union_bounded_below_lattice
 #[export]
 Instance Menge_Avl_intersection_union_distributive_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Lattice.Distributive (@Menge.Avl.IncludedIn A E R O)
+      Lattice.Distributive ((\included_in) : Menge.Avl A -> Menge.Avl A -> \Prop)
         (@Menge.Avl.intersection A E R O) (@Menge.Avl.union A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Distributive.lattice := Menge_Avl_intersection_union_lattice

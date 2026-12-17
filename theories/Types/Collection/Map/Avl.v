@@ -29,6 +29,7 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Inclusion.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
@@ -1854,14 +1855,16 @@ Definition EquivalentTo
   \forall (k : K), find k m1 = find k m2.
 
 (* Every pair of [m1] is a pair of [m2]: [m1] is a submap of [m2]. *)
-(* Map.Avl.IncludedIn *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> \forall {V : \Universe}, Avl K V -> Avl K V -> \Prop]
- *)
-Definition IncludedIn
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
-      (m1 : Avl K V) (m2 : Avl K V) .
-  \forall (k : K) (v : V), find k m1 = Some v -> find k m2 = Some v.
+#[export]
+Instance Map_Avl_inclusion
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe},
+      Inclusion (Avl K V) :=
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
+      (V : \Universe) .
+    ({| Inclusion.IncludedIn :=
+          \fun (m1 : Avl K V) (m2 : Avl K V) .
+            \forall (k : K) (v : V), find k m1 = Some v -> find k m2 = Some v |}).
 
 (* A map iterates over its pairs in increasing order of their keys. *)
 #[export]
@@ -4290,14 +4293,25 @@ Module empty := empty1 <+ empty2. (* Map.Avl.Law.empty *)
 
 Module inclusion. (* Map.Avl.Law.inclusion *)
 
+(* Map.Avl.Law.inclusion.specification *)
+Theorem specification
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe}
+      (m1 : Avl K V) (m2 : Avl K V),
+      m1 \included_in m2
+      \Biconditional (\forall (k : K) (v : V), find k m1 = Some v -> find k m2 = Some v).
+Proof.
+  intros K E R O V m1 m2.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
 (* Map.Avl.Law.inclusion.reflexivity *)
 Theorem reflexivity
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (m : Avl K V),
-      IncludedIn m m.
+      m \included_in m.
 Proof.
   intros K E V R O m.
-  unfold IncludedIn in |- *.
   intros k v h.
   ipso &h.
 Qed.
@@ -4306,10 +4320,9 @@ Qed.
 Theorem transitivity
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (m1 : Avl K V) (m2 : Avl K V) (m3 : Avl K V),
-      IncludedIn m1 m2 -> IncludedIn m2 m3 -> IncludedIn m1 m3.
+      m1 \included_in m2 -> m2 \included_in m3 -> m1 \included_in m3.
 Proof.
   intros K E V R O m1 m2 m3 h12 h23.
-  unfold IncludedIn in &h12, &h23 |- *.
   intros k v h.
   ipso (&h23 &k &v (&h12 &k &v &h)).
 Qed.
@@ -4319,10 +4332,9 @@ Qed.
 Theorem antisymmetry
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (m1 : Avl K V) (m2 : Avl K V),
-      IncludedIn m1 m2 -> IncludedIn m2 m1 -> EquivalentTo m1 m2.
+      m1 \included_in m2 -> m2 \included_in m1 -> EquivalentTo m1 m2.
 Proof.
   intros K E V R O m1 m2 h12 h21.
-  unfold IncludedIn in &h12, &h21.
   unfold EquivalentTo in |- *.
   intro k.
   match (find &k &m1) with | | v end |- f1.
@@ -4338,10 +4350,10 @@ Qed.
 Theorem reflection
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} {D : Comparable V} (m1 : Avl K V) (m2 : Avl K V),
-      test.included m1 m2 = true \Biconditional IncludedIn m1 m2.
+      test.included m1 m2 = true \Biconditional m1 \included_in m2.
 Proof.
   intros K E V R O D m1 m2.
-  unfold test.included, IncludedIn in |- *.
+  unfold test.included in |- *.
   (* A pair passes the test when [m2] finds its value at its key. *)
   lemma passes
     : \forall (p : &K \Product &V),
@@ -4584,6 +4596,9 @@ Existing Instance Map.Avl.Map_Avl_iterable.
 Existing Instance Map.Avl.Map_Avl_sized.
 
 #[export]
+Existing Instance Map.Avl.Map_Avl_inclusion.
+
+#[export]
 Existing Instance Map.Avl.Map_Avl_emptiable.
 
 (* A map contains its keys. *)
@@ -4625,7 +4640,7 @@ Instance Map_Avl_EquivalentTo_setoid_decidable
 Instance Map_Avl_included_pre_order
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
     {V : \Universe},
-      Order.Pre (@Map.Avl.IncludedIn K E R O V) :=
+      Order.Pre ((\included_in) : Map.Avl K V -> Map.Avl K V -> \Prop) :=
   \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe) .
     ({| Order.Pre.reflexivity :=
           {| Reflexive.reflexivity := Map.Avl.Law.inclusion.reflexivity |}

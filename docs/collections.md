@@ -8,6 +8,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 A collection holds several values of one type: a list, a tree, a set, a map. `theories/Types/Collection/` holds them, one family per file, and `From Principia Require Import Types.Collection.All` brings them.
 
 - **Membership is a proposition and a test.** Every collection states `<Type>.Contains a c`, and decides it with `<Type>.test.member`, which answers a `Bool`. One notation serves them all: `a \in c`, and `a \notin c` for its negation. `c \ni a` and `c \notni a` read the same, with the collection first.
+- **Inclusion has one notation too.** `s \included_in t` states that what `s` holds is in `t`, for the sets, the maps and the multisets: every element, every pair, every count at most that of `t`. `t \includes s` reads the same, with the larger first, `<Type>.Law.inclusion.specification` spells it out, and `<Type>.test.included` decides it.
 - **A count or a position is a binary number**, a `Nat0.Fast`, so that no count is walked one unit at a time: `\cardinality c`, `List.nth`.
 - **An order is the element type's.** A sorted collection reads the `Ordered` instance of the type of its elements or keys, `Menge.Ordered \Nat0`, and a sort takes a test `ordering`.
 - **The laws of a type stand in its file**, in its module `Law`, under the noun of each operation: `List.Law.concatenation.associativity` in `theories/Types/Collection/List.v`. `Search _ inside List.Law.concatenation.` lists the laws of one operation.
@@ -181,4 +182,4 @@ A class lets one name serve every collection that has an instance of it:
 
 ---
 
-*Last revision: 2026-12-15*
+*Last revision: 2026-12-17*

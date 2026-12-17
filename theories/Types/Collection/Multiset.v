@@ -24,6 +24,7 @@ From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
+From Principia Require Import Types.Typeclass.Inclusion.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
@@ -224,13 +225,13 @@ Definition difference
   tabulate (\fun (k : A) . Nat0.Fast.sub.saturating (count k x) (count k y)) \empty x.
 
 (* Every element occurs in [x] at most as often as in [y]. *)
-(* Multiset.IncludedIn *)
-(* [\forall {A : \Universe} {R : A -> A -> \Prop},
- *    \Setoid.Decidable R -> Multiset A -> Multiset A -> \Prop]
- *)
-Definition IncludedIn
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A) .
-  \forall (a : A), count a x <= count a y.
+#[export]
+Instance Multiset_inclusion
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, Inclusion (T A) :=
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
+    ({| Inclusion.IncludedIn :=
+          \fun (x : T A) (y : T A) .
+            \forall (a : A), count a x <= count a y |}).
 
 (* [a] occurs in [x] at least once. *)
 (* Multiset.Contains *)
@@ -874,10 +875,10 @@ Qed.
 Theorem infimum
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A)
       (z : T A),
-      IncludedIn z (intersection x y) \Biconditional (IncludedIn z x \Conjunction IncludedIn z y).
+      z \included_in intersection x y
+      \Biconditional (z \included_in x \Conjunction z \included_in y).
 Proof.
   intros A R D x y z.
-  unfold IncludedIn in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -963,10 +964,9 @@ Qed.
 Theorem characterization
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A)
       (z : T A),
-      IncludedIn (supremum x y) z \Biconditional (IncludedIn x z \Conjunction IncludedIn y z).
+      supremum x y \included_in z \Biconditional (x \included_in z \Conjunction y \included_in z).
 Proof.
   intros A R D x y z.
-  unfold IncludedIn in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -1000,12 +1000,11 @@ Module distributivity. (* Multiset.Law.supremum.left.distributivity *)
 Theorem intersection
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A)
       (z : T A),
-      IncludedIn (intersection x (supremum y z)) (supremum (intersection x y) (intersection x z))
-      \Conjunction IncludedIn (supremum (intersection x y) (intersection x z))
-                    (intersection x (supremum y z)).
+      intersection x (supremum y z) \included_in supremum (intersection x y) (intersection x z)
+      \Conjunction supremum (intersection x y) (intersection x z)
+                    \included_in intersection x (supremum y z).
 Proof.
   intros A R D x y z.
-  unfold IncludedIn in |- *.
   divide et impera.
   - intro u.
     leibniz
@@ -1104,6 +1103,17 @@ End difference. (* Multiset.Law.difference *)
 
 Module inclusion. (* Multiset.Law.inclusion *)
 
+(* Multiset.Law.inclusion.specification *)
+Theorem specification
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}
+      (x : T A) (y : T A),
+      x \included_in y
+      \Biconditional (\forall (a : A), count a x <= count a y).
+Proof.
+  intros A R D x y.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
 (* Multiset.Law.inclusion.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A),
@@ -1136,10 +1146,9 @@ Qed.
 (* Multiset.Law.inclusion.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A),
-      IncludedIn x x.
+      x \included_in x.
 Proof.
   intros A R D x.
-  unfold IncludedIn in |- *.
   intro a.
   ipso (Closure.Reflexive.Law.reflexivity (count &a &x)).
 Qed.
@@ -1148,10 +1157,9 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A)
       (z : T A),
-      IncludedIn x y -> IncludedIn y z -> IncludedIn x z.
+      x \included_in y -> y \included_in z -> x \included_in z.
 Proof.
   intros A R D x y z xy yz.
-  unfold IncludedIn in &xy, &yz |- *.
   intro a.
   ipso (Closure.Reflexive.Law.transitivity _ _ _ (&xy &a) (&yz &a)).
 Qed.
@@ -1159,10 +1167,9 @@ Qed.
 (* Multiset.Law.inclusion.bottom *)
 Theorem bottom
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A),
-      IncludedIn \empty x.
+      \empty \included_in x.
 Proof.
   intros A R D x.
-  unfold IncludedIn in |- *.
   intro a.
   leibniz (empty.counting &a) in |- *.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
@@ -1896,6 +1903,9 @@ Existing Instance Multiset.List_into_multiset.
 Existing Instance Multiset.Multiset_sized.
 
 #[export]
+Existing Instance Multiset.Multiset_inclusion.
+
+#[export]
 Existing Instance Multiset.Multiset_emptiable.
 
 #[export]
@@ -1928,14 +1938,14 @@ Instance Multiset_container
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Container.Contains := @Multiset.Contains A R D |}).
 
-(* Under [IncludedIn], [intersection] is the greatest lower bound and [supremum] the least upper
+(* Under inclusion, [intersection] is the greatest lower bound and [supremum] the least upper
  * bound.
  *)
 #[export]
 Instance Multiset_intersection_supremum_lattice
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Lattice (@Multiset.IncludedIn A R D) (@Multiset.intersection A R D)
-        (@Multiset.supremum A R D) :=
+      Lattice ((\included_in) : Multiset A -> Multiset A -> \Prop)
+        (@Multiset.intersection A R D) (@Multiset.supremum A R D) :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Lattice.pre_order :=
           {| Order.Pre.reflexivity :=
@@ -1949,8 +1959,8 @@ Instance Multiset_intersection_supremum_lattice
 #[export]
 Instance Multiset_intersection_supremum_bounded_below_lattice
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Lattice.Bounded.Below (@Multiset.IncludedIn A R D) (@Multiset.intersection A R D)
-        (@Multiset.supremum A R D) \empty :=
+      Lattice.Bounded.Below ((\included_in) : Multiset A -> Multiset A -> \Prop)
+        (@Multiset.intersection A R D) (@Multiset.supremum A R D) \empty :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Lattice.Bounded.Below.lattice := Multiset_intersection_supremum_lattice
       ; Lattice.Bounded.Below.bottom := Multiset.Law.inclusion.bottom |}).
@@ -1958,8 +1968,8 @@ Instance Multiset_intersection_supremum_bounded_below_lattice
 #[export]
 Instance Multiset_intersection_supremum_distributive_lattice
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Lattice.Distributive (@Multiset.IncludedIn A R D) (@Multiset.intersection A R D)
-        (@Multiset.supremum A R D) :=
+      Lattice.Distributive ((\included_in) : Multiset A -> Multiset A -> \Prop)
+        (@Multiset.intersection A R D) (@Multiset.supremum A R D) :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Lattice.Distributive.lattice := Multiset_intersection_supremum_lattice
       ; Lattice.Distributive.distributivity :=

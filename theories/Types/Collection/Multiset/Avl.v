@@ -27,6 +27,7 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Inclusion.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
@@ -224,14 +225,14 @@ Definition difference
   end.
 
 (* Every element occurs in [x] at most as often as in [y]. *)
-(* Multiset.Avl.IncludedIn *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *   Ordered R -> Multiset.Avl A -> Multiset.Avl A -> \Prop]
- *)
-Definition IncludedIn
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
-      (y : Avl A) .
-  \forall (a : A), count a x <= count a y.
+#[export]
+Instance Multiset_Avl_inclusion
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Inclusion (Avl A) :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Inclusion.IncludedIn :=
+          \fun (x : Avl A) (y : Avl A) .
+            \forall (a : A), count a x <= count a y |}).
 
 (* [a] occurs in [x] at least once. *)
 (* Multiset.Avl.Contains *)
@@ -779,10 +780,10 @@ Qed.
 Theorem infimum
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (y : Avl A) (z : Avl A),
-      IncludedIn z (intersection x y) \Biconditional (IncludedIn z x \Conjunction IncludedIn z y).
+      z \included_in intersection x y
+      \Biconditional (z \included_in x \Conjunction z \included_in y).
 Proof.
   intros A E R O x y z.
-  unfold IncludedIn in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -860,10 +861,9 @@ Qed.
 Theorem characterization
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (y : Avl A) (z : Avl A),
-      IncludedIn (supremum x y) z \Biconditional (IncludedIn x z \Conjunction IncludedIn y z).
+      supremum x y \included_in z \Biconditional (x \included_in z \Conjunction y \included_in z).
 Proof.
   intros A E R O x y z.
-  unfold IncludedIn in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -897,12 +897,11 @@ Module distributivity. (* Multiset.Avl.Law.supremum.left.distributivity *)
 Theorem intersection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (y : Avl A) (z : Avl A),
-      IncludedIn (intersection x (supremum y z)) (supremum (intersection x y) (intersection x z))
-      \Conjunction IncludedIn (supremum (intersection x y) (intersection x z))
-                    (intersection x (supremum y z)).
+      intersection x (supremum y z) \included_in supremum (intersection x y) (intersection x z)
+      \Conjunction supremum (intersection x y) (intersection x z)
+                    \included_in intersection x (supremum y z).
 Proof.
   intros A E R O x y z.
-  unfold IncludedIn in |- *.
   divide et impera.
   - intro u.
     leibniz
@@ -1150,6 +1149,17 @@ End equality. (* Multiset.Avl.Law.equality *)
 
 Module inclusion. (* Multiset.Avl.Law.inclusion *)
 
+(* Multiset.Avl.Law.inclusion.specification *)
+Theorem specification
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : Avl A) (y : Avl A),
+      x \included_in y
+      \Biconditional (\forall (a : A), count a x <= count a y).
+Proof.
+  intros A E R O x y.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
 (* Multiset.Avl.Law.inclusion.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
@@ -1192,10 +1202,9 @@ Qed.
 (* Multiset.Avl.Law.inclusion.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (x : Avl A), IncludedIn x x.
+      (x : Avl A), x \included_in x.
 Proof.
   intros A E R O x.
-  unfold IncludedIn in |- *.
   intro a.
   ipso (Closure.Reflexive.Law.reflexivity (count &a &x)).
 Qed.
@@ -1204,10 +1213,9 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (y : Avl A) (z : Avl A),
-      IncludedIn x y -> IncludedIn y z -> IncludedIn x z.
+      x \included_in y -> y \included_in z -> x \included_in z.
 Proof.
   intros A E R O x y z xy yz.
-  unfold IncludedIn in &xy, &yz |- *.
   intro a.
   ipso (Closure.Reflexive.Law.transitivity _ _ _ (&xy &a) (&yz &a)).
 Qed.
@@ -1215,10 +1223,9 @@ Qed.
 (* Multiset.Avl.Law.inclusion.bottom *)
 Theorem bottom
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (x : Avl A), IncludedIn \empty x.
+      (x : Avl A), \empty \included_in x.
 Proof.
   intros A E R O x.
-  unfold IncludedIn in |- *.
   intro a.
   leibniz (empty.counting &a) in |- *.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
@@ -1638,6 +1645,9 @@ Existing Instance Multiset.Avl.Multiset_Avl_iterable.
 Existing Instance Multiset.Avl.Multiset_Avl_sized.
 
 #[export]
+Existing Instance Multiset.Avl.Multiset_Avl_inclusion.
+
+#[export]
 Existing Instance Multiset.Avl.Multiset_Avl_emptiable.
 
 (* A multiset contains the elements that occur in it at least once. *)
@@ -1671,14 +1681,14 @@ Instance Multiset_Avl_EquivalentTo_setoid_decidable
     ({| Setoid.Decidable.equal_to := @Multiset.Avl.equal_to A E R O
       ; Setoid.Decidable.reflection := @Multiset.Avl.Law.equality.reflection A E R O |}).
 
-(* Under [IncludedIn], [intersection] is the greatest lower bound and [supremum] the least upper
+(* Under inclusion, [intersection] is the greatest lower bound and [supremum] the least upper
  * bound.
  *)
 #[export]
 Instance Multiset_Avl_intersection_supremum_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Lattice (@Multiset.Avl.IncludedIn A E R O) (@Multiset.Avl.intersection A E R O)
-        (@Multiset.Avl.supremum A E R O) :=
+      Lattice ((\included_in) : Multiset.Avl A -> Multiset.Avl A -> \Prop)
+        (@Multiset.Avl.intersection A E R O) (@Multiset.Avl.supremum A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.pre_order :=
           {| Order.Pre.reflexivity :=
@@ -1692,7 +1702,7 @@ Instance Multiset_Avl_intersection_supremum_lattice
 #[export]
 Instance Multiset_Avl_intersection_supremum_bounded_below_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Lattice.Bounded.Below (@Multiset.Avl.IncludedIn A E R O)
+      Lattice.Bounded.Below ((\included_in) : Multiset.Avl A -> Multiset.Avl A -> \Prop)
         (@Multiset.Avl.intersection A E R O) (@Multiset.Avl.supremum A E R O)
         \empty :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
@@ -1702,7 +1712,7 @@ Instance Multiset_Avl_intersection_supremum_bounded_below_lattice
 #[export]
 Instance Multiset_Avl_intersection_supremum_distributive_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Lattice.Distributive (@Multiset.Avl.IncludedIn A E R O)
+      Lattice.Distributive ((\included_in) : Multiset.Avl A -> Multiset.Avl A -> \Prop)
         (@Multiset.Avl.intersection A E R O) (@Multiset.Avl.supremum A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Distributive.lattice := Multiset_Avl_intersection_supremum_lattice

@@ -829,9 +829,9 @@ Example types_all_delivers_ordered_lattice
 
 Example types_all_delivers_menge_ordered_lattice_of_inclusion
   : forall (s : Menge.Ordered Nat) (t : Menge.Ordered Nat),
-      (s [= t)%lattice = Menge.Ordered.IncludedIn s t
+      (s [= t)%lattice = (s \included_in t)
   := fun (s : Menge.Ordered Nat) (t : Menge.Ordered Nat) .
-      Identity.reflexivity (Menge.Ordered.IncludedIn s t).
+      Identity.reflexivity (s \included_in t).
 
 Example types_all_delivers_nat0_fast_lattice
   : forall (m : Nat0.Fast) (n : Nat0.Fast), (m [= n)%lattice = (m <= n)%nat0_fast

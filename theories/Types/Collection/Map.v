@@ -24,6 +24,7 @@ From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Inclusion.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
@@ -736,14 +737,14 @@ Definition Contains
   test.member k m = true.
 
 (* [m1] is a submap of [m2] when every value at a key in [m1] is the value there in [m2]. *)
-(* Map.IncludedIn *)
-(* [\forall {K : \Universe} {R : K -> K -> \Prop},
- *    \Setoid.Decidable R -> \forall {V : \Universe}, Map K V -> Map K V -> \Prop]
- *)
-Definition IncludedIn
-  := \fun {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
-      (m1 : T K V) (m2 : T K V) .
-  \forall (k : K) (v : V), find k m1 = Some v -> find k m2 = Some v.
+#[export]
+Instance Map_inclusion
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe},
+      Inclusion (T K V) :=
+  \fun (K : \Universe) (R : K -> K -> \Prop) (D : \Setoid.Decidable R) (V : \Universe) .
+    ({| Inclusion.IncludedIn :=
+          \fun (m1 : T K V) (m2 : T K V) .
+            \forall (k : K) (v : V), find k m1 = Some v -> find k m2 = Some v |}).
 
 (* Two maps are equivalent when they have the same value, or none, at every key. *)
 (* Map.EquivalentTo *)
@@ -2461,14 +2462,24 @@ End equivalence. (* Map.Law.equivalence *)
 
 Module inclusion. (* Map.Law.inclusion *)
 
+(* Map.Law.inclusion.specification *)
+Theorem specification
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
+      (m1 : T K V) (m2 : T K V),
+      m1 \included_in m2
+      \Biconditional (\forall (k : K) (v : V), find k m1 = Some v -> find k m2 = Some v).
+Proof.
+  intros K R D V m1 m2.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
 (* Map.Law.inclusion.reflexivity *)
 Theorem reflexivity
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
     (m : T K V),
-      IncludedIn m m.
+      m \included_in m.
 Proof.
   intros K R D V m.
-  unfold IncludedIn in |- *.
   intros k v h.
   ipso &h.
 Qed.
@@ -2477,10 +2488,9 @@ Qed.
 Theorem transitivity
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (m1 : T K V) (m2 : T K V) (m3 : T K V),
-      IncludedIn m1 m2 -> IncludedIn m2 m3 -> IncludedIn m1 m3.
+      m1 \included_in m2 -> m2 \included_in m3 -> m1 \included_in m3.
 Proof.
   intros K R D V m1 m2 m3 h12 h23.
-  unfold IncludedIn in &h12, &h23 |- *.
   intros k v h.
   ipso (&h23 &k &v (&h12 &k &v &h)).
 Qed.
@@ -2489,10 +2499,9 @@ Qed.
 Theorem antisymmetry
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (m1 : T K V) (m2 : T K V),
-      IncludedIn m1 m2 -> IncludedIn m2 m1 -> EquivalentTo m1 m2.
+      m1 \included_in m2 -> m2 \included_in m1 -> EquivalentTo m1 m2.
 Proof.
   intros K R D V m1 m2 h12 h21.
-  unfold IncludedIn in &h12, &h21.
   unfold EquivalentTo in |- *.
   intro k.
   match (find &k &m1) with | | v end |- f1.
@@ -2508,10 +2517,10 @@ Qed.
 Theorem reflection
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       {DV : Comparable V} (m1 : T K V) (m2 : T K V),
-      test.included m1 m2 = true \Biconditional IncludedIn m1 m2.
+      test.included m1 m2 = true \Biconditional m1 \included_in m2.
 Proof.
   intros K R D V DV m1 m2.
-  unfold test.included, IncludedIn in |- *.
+  unfold test.included in |- *.
   lemma passes
     : \forall (p : &K \Product &V),
         (match find (\pi_1 p) &m2 with
@@ -2596,16 +2605,14 @@ Proof.
     ipso (inclusion.antisymmetry &m1 &m2 (modus aequans &i12, &t12) (modus aequans &i21, &t21)).
   - intro h.
     unfold EquivalentTo in &h.
-    lemma s12 : IncludedIn &m1 &m2.
+    lemma s12 : &m1 \included_in &m2.
     {
-      unfold IncludedIn in |- *.
       intros k v f.
       leibniz (symm (&h k)) in |- *.
       ipso &f.
     }
-    lemma s21 : IncludedIn &m2 &m1.
+    lemma s21 : &m2 \included_in &m1.
     {
-      unfold IncludedIn in |- *.
       intros k v f.
       leibniz (&h k) in |- *.
       ipso &f.
@@ -2645,6 +2652,9 @@ Existing Instance Map.Map_iterable.
 
 #[export]
 Existing Instance Map.Map_sized.
+
+#[export]
+Existing Instance Map.Map_inclusion.
 
 #[export]
 Existing Instance Map.Map_emptiable.
@@ -2692,7 +2702,7 @@ Instance Map_EquivalentTo_setoid_decidable
 #[export]
 Instance Map_included_pre_order
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe},
-      Order.Pre (@Map.IncludedIn K R D V) :=
+      Order.Pre ((\included_in) : Map K V -> Map K V -> \Prop) :=
   \fun (K : \Universe) (R : K -> K -> \Prop) (D : \Setoid.Decidable R) (V : \Universe) .
     ({| Order.Pre.reflexivity :=
           {| Reflexive.reflexivity := Map.Law.inclusion.reflexivity |}

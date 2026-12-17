@@ -21,6 +21,7 @@ From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Inclusion.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
@@ -360,14 +361,14 @@ Notation "s \difference t" := (Menge.Ordered.difference s t)
   : principia_menge_ordered_scope.
 
 (* Every element of [s] is in [t]. *)
-(* Menge.Ordered.IncludedIn *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> \Prop]
- *)
-Definition IncludedIn
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
-      (t : T A) .
-  \forall (a : A), test.member a s = true -> test.member a t = true.
+#[export]
+Instance Menge_Ordered_inclusion
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Inclusion (T A) :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Inclusion.IncludedIn :=
+          \fun (s : T A) (t : T A) .
+            \forall (a : A), test.member a s = true -> test.member a t = true |}).
 
 (* Whether [s] and [t] hold the same elements. *)
 (* Menge.Ordered.equal_to *)
@@ -1450,10 +1451,9 @@ Qed.
 Theorem supremum
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A) (u : T A),
-      IncludedIn (union s t) u \Biconditional (IncludedIn s u \Conjunction IncludedIn t u).
+      union s t \included_in u \Biconditional (s \included_in u \Conjunction t \included_in u).
 Proof.
   intros A E R O s t u.
-  unfold IncludedIn in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -1560,10 +1560,10 @@ Qed.
 Theorem infimum
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A) (u : T A),
-      IncludedIn u (intersection s t) \Biconditional (IncludedIn u s \Conjunction IncludedIn u t).
+      u \included_in intersection s t
+      \Biconditional (u \included_in s \Conjunction u \included_in t).
 Proof.
   intros A E R O s t u.
-  unfold IncludedIn in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -1740,6 +1740,17 @@ End difference. (* Menge.Ordered.Law.difference *)
 
 Module inclusion. (* Menge.Ordered.Law.inclusion *)
 
+(* Menge.Ordered.Law.inclusion.specification *)
+Theorem specification
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (s : T A) (t : T A),
+      s \included_in t
+      \Biconditional (\forall (a : A), test.member a s = true -> test.member a t = true).
+Proof.
+  intros A E R O s t.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
 (* Menge.Ordered.Law.inclusion.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
@@ -1826,10 +1837,9 @@ Qed.
 (* Menge.Ordered.Law.inclusion.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A),
-      IncludedIn s s.
+      s \included_in s.
 Proof.
   intros A E R O s.
-  unfold IncludedIn in |- *.
   ut supra.
 Qed.
 
@@ -1837,10 +1847,9 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A) (u : T A),
-      IncludedIn s t -> IncludedIn t u -> IncludedIn s u.
+      s \included_in t -> t \included_in u -> s \included_in u.
 Proof.
   intros A E R O s t u st tu.
-  unfold IncludedIn in &st, &tu |- *.
   intros a c.
   ipso (&tu &a (&st &a &c)).
 Qed.
@@ -1850,10 +1859,9 @@ Qed.
 Theorem antisymmetry
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
-      IncludedIn s t -> IncludedIn t s -> s = t.
+      s \included_in t -> t \included_in s -> s = t.
 Proof.
   intros A E R O s t st ts.
-  unfold IncludedIn in &st, &ts.
   lemma same : \forall (a : &A), test.member a &s = true \Biconditional test.member a &t = true.
   {
     intro a.
@@ -1865,10 +1873,9 @@ Qed.
 (* Menge.Ordered.Law.inclusion.bottom *)
 Theorem bottom
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A),
-      IncludedIn \empty s.
+      \empty \included_in s.
 Proof.
   intros A E R O s.
-  unfold IncludedIn in |- *.
   intros a c.
   leibniz (empty.membership &a) in &c.
   ex &c quodlibet.
@@ -2001,6 +2008,9 @@ Existing Instance Menge.Ordered.Menge_Ordered_iterable.
 Existing Instance Menge.Ordered.Menge_Ordered_sized.
 
 #[export]
+Existing Instance Menge.Ordered.Menge_Ordered_inclusion.
+
+#[export]
 Existing Instance Menge.Ordered.Menge_Ordered_emptiable.
 
 (* Two sets are equal when they hold the same elements, which [==] decides. *)
@@ -2043,7 +2053,7 @@ Instance Menge_Ordered_container
 #[export]
 Instance Menge_Ordered_included_partial_order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Order.Partial (@Menge.Ordered.IncludedIn A E R O) :=
+      Order.Partial ((\included_in) : Menge.Ordered A -> Menge.Ordered A -> \Prop) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Order.Partial.pre_order :=
           {| Order.Pre.reflexivity :=
@@ -2053,14 +2063,14 @@ Instance Menge_Ordered_included_partial_order
       ; Order.Partial.antisymmetry :=
           {| Antisymmetric.antisymmetry := Menge.Ordered.Law.inclusion.antisymmetry |} |}).
 
-(* Under [IncludedIn], [intersection] is the greatest lower bound and [union] the least upper
+(* Under inclusion, [intersection] is the greatest lower bound and [union] the least upper
  * bound.
  *)
 #[export]
 Instance Menge_Ordered_intersection_union_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Lattice (@Menge.Ordered.IncludedIn A E R O) (@Menge.Ordered.intersection A E R O)
-        (@Menge.Ordered.union A E R O) :=
+      Lattice ((\included_in) : Menge.Ordered A -> Menge.Ordered A -> \Prop)
+        (@Menge.Ordered.intersection A E R O) (@Menge.Ordered.union A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.pre_order :=
           {| Order.Pre.reflexivity :=
@@ -2074,7 +2084,7 @@ Instance Menge_Ordered_intersection_union_lattice
 #[export]
 Instance Menge_Ordered_intersection_union_bounded_below_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Lattice.Bounded.Below (@Menge.Ordered.IncludedIn A E R O)
+      Lattice.Bounded.Below ((\included_in) : Menge.Ordered A -> Menge.Ordered A -> \Prop)
         (@Menge.Ordered.intersection A E R O) (@Menge.Ordered.union A E R O)
         \empty :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
@@ -2084,7 +2094,7 @@ Instance Menge_Ordered_intersection_union_bounded_below_lattice
 #[export]
 Instance Menge_Ordered_intersection_union_distributive_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Lattice.Distributive (@Menge.Ordered.IncludedIn A E R O)
+      Lattice.Distributive ((\included_in) : Menge.Ordered A -> Menge.Ordered A -> \Prop)
         (@Menge.Ordered.intersection A E R O) (@Menge.Ordered.union A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Distributive.lattice := Menge_Ordered_intersection_union_lattice

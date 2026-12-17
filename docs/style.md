@@ -139,6 +139,8 @@ Each word stands for a name or a symbol that Rocq prints, and an editor that con
 | `a \notin c` | `~ Container.Contains a c` | ∉ | U+2209 |
 | `c \ni a` | `Container.Contains a c` | ∋ | U+220B |
 | `c \notni a` | `~ Container.Contains a c` | ∌ | U+220C |
+| `s \included_in t` | `Inclusion.IncludedIn s t` | ⊆ | U+2286 |
+| `t \includes s` | `Inclusion.IncludedIn s t` | ⊇ | U+2287 |
 | `s \union t` | `Menge.union s t` | ∪ | U+222A |
 | `s \intersection t` | `Menge.intersection s t` | ∩ | U+2229 |
 | `s \difference t` | `Menge.difference s t` | ∖ | U+2216 |
@@ -205,4 +207,4 @@ Each word stands for a name or a symbol that Rocq prints, and an editor that con
 
 ---
 
-*Last revision: 2026-12-15*
+*Last revision: 2026-12-17*

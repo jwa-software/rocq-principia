@@ -14,6 +14,7 @@ From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Implies.
+From Principia Require Import Types.Typeclass.Inclusion.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
@@ -265,13 +266,13 @@ Notation "s \difference t" := (Menge.difference s t)
   : principia_menge_scope.
 
 (* Every element of [s] is in [t]. *)
-(* Menge.IncludedIn *)
-(* [\forall {A : \Universe} {R : A -> A -> \Prop},
- *    \Setoid.Decidable R -> Menge A -> Menge A -> \Prop]
- *)
-Definition IncludedIn
-  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A) .
-  \forall (a : A), test.member a s = true -> test.member a t = true.
+#[export]
+Instance Menge_inclusion
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, Inclusion (T A) :=
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
+    ({| Inclusion.IncludedIn :=
+          \fun (s : T A) (t : T A) .
+            \forall (a : A), test.member a s = true -> test.member a t = true |}).
 
 (* [s] and [t] hold the same elements. *)
 (* Menge.EquivalentTo *)
@@ -516,10 +517,9 @@ Qed.
 Theorem supremum
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A)
       (u : T A),
-      IncludedIn (union s t) u \Biconditional (IncludedIn s u \Conjunction IncludedIn t u).
+      union s t \included_in u \Biconditional (s \included_in u \Conjunction t \included_in u).
 Proof.
   intros A R D s t u.
-  unfold IncludedIn in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -557,10 +557,10 @@ Qed.
 Theorem infimum
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A)
       (u : T A),
-      IncludedIn u (intersection s t) \Biconditional (IncludedIn u s \Conjunction IncludedIn u t).
+      u \included_in intersection s t
+      \Biconditional (u \included_in s \Conjunction u \included_in t).
 Proof.
   intros A R D s t u.
-  unfold IncludedIn in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -590,12 +590,11 @@ Module over. (* Menge.Law.intersection.left.distributivity.over *)
 Lemma union
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A)
       (u : T A),
-      IncludedIn (intersection s (union t u)) (union (intersection s t) (intersection s u))
-      \Conjunction IncludedIn (union (intersection s t) (intersection s u))
-        (intersection s (union t u)).
+      intersection s (union t u) \included_in union (intersection s t) (intersection s u)
+      \Conjunction union (intersection s t) (intersection s u)
+                    \included_in intersection s (union t u).
 Proof.
   intros A R D s t u.
-  unfold IncludedIn in |- *.
   divide et impera.
   - intros a h.
     modus aequans (intersection.membership &a &s (union &t &u)), &h |- both.
@@ -658,6 +657,17 @@ Qed.
 End difference. (* Menge.Law.difference *)
 
 Module inclusion. (* Menge.Law.inclusion *)
+
+(* Menge.Law.inclusion.specification *)
+Theorem specification
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}
+      (s : T A) (t : T A),
+      s \included_in t
+      \Biconditional (\forall (a : A), test.member a s = true -> test.member a t = true).
+Proof.
+  intros A R D s t.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
 
 (* Every element of [l] is in [t] exactly when every value related to one of them is. *)
 (* Menge.Law.inclusion.listing *)
@@ -723,7 +733,7 @@ Qed.
 (* Menge.Law.inclusion.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A),
-      test.included s t = true \Biconditional IncludedIn s t.
+      test.included s t = true \Biconditional s \included_in t.
 Proof.
   intros A R D s t.
   ipso (inclusion.listing (&s \into \List[A]) &t).
@@ -732,10 +742,9 @@ Qed.
 (* Menge.Law.inclusion.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A),
-      IncludedIn s s.
+      s \included_in s.
 Proof.
   intros A R D s.
-  unfold IncludedIn in |- *.
   ut supra.
 Qed.
 
@@ -743,10 +752,9 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A)
       (u : T A),
-      IncludedIn s t -> IncludedIn t u -> IncludedIn s u.
+      s \included_in t -> t \included_in u -> s \included_in u.
 Proof.
   intros A R D s t u st tu.
-  unfold IncludedIn in &st, &tu |- *.
   intros a c.
   ipso (&tu &a (&st &a &c)).
 Qed.
@@ -754,10 +762,9 @@ Qed.
 (* Menge.Law.inclusion.bottom *)
 Theorem bottom
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A),
-      IncludedIn \empty s.
+      \empty \included_in s.
 Proof.
   intros A R D s.
-  unfold IncludedIn in |- *.
   intros a c.
   leibniz (empty.membership &a) in &c.
   ex &c quodlibet.
@@ -825,16 +832,14 @@ Proof.
     ipso (Bool.Law.truth.extensionality _ _ ((&sti &a) \iff (&tsi &a))).
   - intro e.
     unfold EquivalentTo in &e.
-    lemma sti : IncludedIn &s &t.
+    lemma sti : &s \included_in &t.
     {
-      unfold IncludedIn in |- *.
       intros a c.
       leibniz (&e &a) in &c.
       ipso &c.
     }
-    lemma tsi : IncludedIn &t &s.
+    lemma tsi : &t \included_in &s.
     {
-      unfold IncludedIn in |- *.
       intros a c.
       leibniz (symm (&e &a)) in &c.
       ipso &c.
@@ -934,7 +939,7 @@ Qed.
 (* Menge.Law.conversion.bool.inclusion *)
 Theorem inclusion
   : \forall (s : T \Unit) (t : T \Unit),
-      IncludedIn s t \Biconditional ((s \into \Bool) \implies (t \into \Bool)) = true.
+      s \included_in t \Biconditional ((s \into \Bool) \implies (t \into \Bool)) = true.
 Proof.
   intros s t.
   lemma computation
@@ -979,6 +984,9 @@ Existing Instance Menge.Bool_into_menge.
 Existing Instance Menge.Menge_sized.
 
 #[export]
+Existing Instance Menge.Menge_inclusion.
+
+#[export]
 Existing Instance Menge.Menge_emptiable.
 
 #[export]
@@ -1010,13 +1018,14 @@ Instance Menge_container
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Container.Contains := @Menge.Contains A R D |}).
 
-(* Under [IncludedIn], [intersection] is the greatest lower bound and [union] the least upper
+(* Under inclusion, [intersection] is the greatest lower bound and [union] the least upper
  * bound.
  *)
 #[export]
 Instance Menge_intersection_union_lattice
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Lattice (@Menge.IncludedIn A R D) (@Menge.intersection A R D) (@Menge.union A R D) :=
+      Lattice ((\included_in) : Menge A -> Menge A -> \Prop)
+        (@Menge.intersection A R D) (@Menge.union A R D) :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Lattice.pre_order :=
           {| Order.Pre.reflexivity :=
@@ -1030,8 +1039,8 @@ Instance Menge_intersection_union_lattice
 #[export]
 Instance Menge_intersection_union_bounded_below_lattice
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Lattice.Bounded.Below (@Menge.IncludedIn A R D) (@Menge.intersection A R D)
-        (@Menge.union A R D) \empty :=
+      Lattice.Bounded.Below ((\included_in) : Menge A -> Menge A -> \Prop)
+        (@Menge.intersection A R D) (@Menge.union A R D) \empty :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Lattice.Bounded.Below.lattice := Menge_intersection_union_lattice
       ; Lattice.Bounded.Below.bottom := Menge.Law.inclusion.bottom |}).
@@ -1039,8 +1048,8 @@ Instance Menge_intersection_union_bounded_below_lattice
 #[export]
 Instance Menge_intersection_union_distributive_lattice
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Lattice.Distributive (@Menge.IncludedIn A R D) (@Menge.intersection A R D)
-        (@Menge.union A R D) :=
+      Lattice.Distributive ((\included_in) : Menge A -> Menge A -> \Prop)
+        (@Menge.intersection A R D) (@Menge.union A R D) :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Lattice.Distributive.lattice := Menge_intersection_union_lattice
       ; Lattice.Distributive.distributivity :=
