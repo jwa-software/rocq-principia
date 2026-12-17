@@ -7214,3 +7214,11 @@ Example types_collection_all_delivers_range_inclusive_membership_specification
             /\ x = Range.advance step (Mul.mul j (Range.Inclusive.stride r \into Nat0.Fast))
                     (Range.Inclusive.inferior r))
   := @Range.Inclusive.Law.membership.specification.
+
+Example types_collection_all_delivers_list_sections
+  : (forall (l : List Nat0) (k : List Nat0), (++)%list l k = (l ++ k)%list)
+    /\ (forall (x : List.Plus Nat0) (y : List.Plus Nat0), (++)%list_plus x y = (x ++ y)%list_plus)
+    /\ (forall (k : Nat0) (v : Nat0), (\mapsto)%map k v = (k \mapsto v)%map)
+  := (fun (l : List Nat0) (k : List Nat0) . Identity.reflexivity _)
+       \conj (fun (x : List.Plus Nat0) (y : List.Plus Nat0) . Identity.reflexivity _)
+       \conj (fun (k : Nat0) (v : Nat0) . Identity.reflexivity _).

@@ -1186,3 +1186,11 @@ Example language_all_delivers_lambda_normalizing_strong
   := Lambda.Simple.Law.typing.normalization.strong (fun (n : Nat0) . None) _ _
       (Lambda.Simple.Typing.Abstraction _ _ (Lambda.Simple.Base 0%n0) _
         (Lambda.Simple.Typing.Index _ 0%n0 _ (Identity.reflexivity _))).
+
+Example language_all_delivers_pointer_sections
+  : forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (e : Imp.Arithmetic)
+      (es : List.Plus Imp.Arithmetic),
+      (( ** )%imp_pointer p q = (p ** q)%imp_pointer)
+      /\ ((|->)%imp_pointer e es = (e |-> es)%imp_pointer)
+  := fun (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (e : Imp.Arithmetic)
+      (es : List.Plus Imp.Arithmetic) . Identity.reflexivity _ \conj Identity.reflexivity _.

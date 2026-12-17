@@ -1297,3 +1297,9 @@ Example coding_text_all_delivers_membership_specification
   : (forall (c : Ascii) (s : Ascii.String), c \in s <-> c \in (s \into \List[Ascii]))
     /\ (forall (c : Utf8) (s : Utf8.String), c \in s <-> c \in (s \into \List[Utf8]))
   := Ascii.String.Law.membership.specification \conj Utf8.String.Law.membership.specification.
+
+Example coding_text_all_delivers_string_sections
+  : (forall (s : Ascii.String) (t : Ascii.String), (++)%a s t = (s ++ t)%a)
+    /\ (forall (s : Utf8.String) (t : Utf8.String), (++)%utf8 s t = (s ++ t)%utf8)
+  := (fun (s : Ascii.String) (t : Ascii.String) . Identity.reflexivity _)
+       \conj (fun (s : Utf8.String) (t : Utf8.String) . Identity.reflexivity _).
