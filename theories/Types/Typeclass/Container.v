@@ -25,6 +25,14 @@ End Container. (* Container *)
 #[export]
 Abbreviation Container := Container.T.
 
+(* [(\in)] is membership itself, and [(\ni)] the same relation with its arguments exchanged. *)
+#[global]
+Notation "( \in )" := Container.Contains
+  : principia_type_scope.
+#[global]
+Notation "( \ni )" := (\swap Container.Contains)
+  : principia_type_scope.
+
 (* [a \in c] and [c \ni a] are the same proposition written two ways, so no law is stated for
  * them; the first is the one printed.
  *)

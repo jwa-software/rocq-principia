@@ -535,3 +535,15 @@ Example types_typeclass_all_delivers_transposition_recurrence
 Example types_typeclass_all_delivers_inclusion_words
   : forall (C : Type) (I : Inclusion C) (s : C) (t : C), (t \includes s) = (s \included_in t)
   := fun (C : Type) (I : Inclusion C) (s : C) (t : C) . Identity.reflexivity _.
+
+Example types_typeclass_all_delivers_inclusion_sections
+  : forall (C : Type) (I : Inclusion C) (s : C) (t : C),
+      ((\included_in) s t = (s \included_in t)) /\ ((\includes) t s = (t \includes s))
+  := fun (C : Type) (I : Inclusion C) (s : C) (t : C) .
+       Identity.reflexivity _ \conj Identity.reflexivity _.
+
+Example types_typeclass_all_delivers_container_sections
+  : forall (C : Type) (A : Type) (K : Container C A) (a : A) (c : C),
+      ((\in) a c = (a \in c)) /\ ((\ni) c a = (c \ni a))
+  := fun (C : Type) (A : Type) (K : Container C A) (a : A) (c : C) .
+       Identity.reflexivity _ \conj Identity.reflexivity _.

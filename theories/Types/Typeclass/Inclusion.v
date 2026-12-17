@@ -24,9 +24,14 @@ End Inclusion. (* Inclusion *)
 #[export]
 Abbreviation Inclusion := Inclusion.T.
 
-(* [(\included_in)] is the relation itself. *)
+(* [(\included_in)] is the relation itself, and [(\includes)] the same relation with its
+ * arguments exchanged.
+ *)
 #[global]
 Notation "( \included_in )" := Inclusion.IncludedIn
+  : principia_type_scope.
+#[global]
+Notation "( \includes )" := (\swap Inclusion.IncludedIn)
   : principia_type_scope.
 
 (* [s \included_in t] and [t \includes s] are the same proposition written two ways, so no law
