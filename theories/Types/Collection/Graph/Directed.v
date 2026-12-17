@@ -480,10 +480,10 @@ Module empty. (* Graph.Directed.Law.empty *)
 (* Graph.Directed.Law.empty.membership *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K),
-      test.member v \empty = false.
+      v \notin (\empty : Directed _).
 Proof.
-  intros K E R O v.
-  quod idem est.
+  intros K E R O v c.
+  ex &c quodlibet.
 Qed.
 
 (* Graph.Directed.Law.empty.adjacency *)
@@ -517,12 +517,10 @@ Module vertex. (* Graph.Directed.Law.insertion.vertex *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (v : K) (x : K) (g : Directed K),
-      test.member x (insert.vertex v g) = true
-        \Biconditional x = v \Disjunction test.member x g = true.
+      x \in insert.vertex v g \Biconditional x = v \Disjunction x \in g.
 Proof.
   intros K E R O v x g.
   match &g : Directed with | introduction m end.
-  unfold test.member, insert.vertex in |- *.
   ipso
     (Map.Ordered.Law.insertion.membership &x &v (successors &v (Graph.Directed.introduction &m))
       &m).
@@ -579,8 +577,7 @@ Module edge. (* Graph.Directed.Law.insertion.edge *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (v : K) (x : K) (g : Directed K),
-      test.member x (insert.edge u v g) = true
-        \Biconditional x = u \Disjunction x = v \Disjunction test.member x g = true.
+      x \in insert.edge u v g \Biconditional x = u \Disjunction x = v \Disjunction x \in g.
 Proof.
   intros K E R O u v x g.
   match (insert.vertex &v &g) : Directed with | introduction inner end |- f.
@@ -656,18 +653,17 @@ Proof.
       in |- *.
     let proof m :=
       Menge.Ordered.Law.insertion.membership &v &y (successors &u (insert.vertex &v &g)).
-    leibniz &kept in &m.
     divide et impera.
     + intro h.
       modus aequans &m, &h |- d.
       match &d with | ye | found end.
       * ipso (((refl &u) \conj &ye) \disj _).
-      * disj _, &found.
+      * ipso (_ \disj (trans (symm &kept), &found)).
     + intro h.
       match &h with | both | found end.
       * match &both with | _ ye end.
         ipso (modus aequans &m, (&ye \disj _)).
-      * ipso (modus aequans &m, (_ \disj &found)).
+      * ipso (modus aequans &m, (_ \disj (trans &kept, &found))).
   - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &u), &n.
     leibniz
       (&there &x &u (Menge.Ordered.insert &v (successors &u (insert.vertex &v &g))) &inner
@@ -715,16 +711,19 @@ Module vertex. (* Graph.Directed.Law.removal.vertex *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (v : K) (x : K) (g : Directed K),
-      test.member x (remove.vertex v g) = true
-        \Biconditional test.member x g = true \Conjunction (\neg (x = v)).
+      x \in remove.vertex v g \Biconditional x \in g \Conjunction (\neg (x = v)).
 Proof.
   intros K E R O v x g.
   match &g : Directed with | introduction m end.
-  unfold test.member, remove.vertex in |- *.
+  let proof r
+    : Map.Ordered.test.member &x (Map.Ordered.remove &v &m) = true
+      \Biconditional &x \in &m \Conjunction (\neg (&x = &v))
+    := Map.Ordered.Law.removal.membership &x &v &m.
   leibniz
-    (Map.Ordered.Law.mapping.membership (Menge.Ordered.remove &v) &x (Map.Ordered.remove &v &m))
-    in |- *.
-  ipso (Map.Ordered.Law.removal.membership &x &v &m).
+    (symm (Map.Ordered.Law.mapping.membership (Menge.Ordered.remove &v) &x
+            (Map.Ordered.remove &v &m)))
+    in &r.
+  ipso &r.
 Qed.
 
 (* Graph.Directed.Law.removal.vertex.adjacency *)
@@ -745,8 +744,7 @@ Proof.
     leibniz (Map.Ordered.Law.removal.absence &v &m) in |- *.
     leibniz
       -> (Option.Law.mapping.none (Menge.Ordered.remove &v)),
-      -> (Option.Law.unwrapping.or.fallback (\empty : Menge.Ordered &K)),
-      -> (Menge.Ordered.Law.empty.membership &y)
+      -> (Option.Law.unwrapping.or.fallback (\empty : Menge.Ordered &K))
       in |- *.
     divide et impera.
     + quod est absurdum.
@@ -759,8 +757,7 @@ Proof.
     match (Map.Ordered.find &x &m) with | | s end.
     + leibniz
         -> (Option.Law.mapping.none (Menge.Ordered.remove &v)),
-        -> (Option.Law.unwrapping.or.fallback (\empty : Menge.Ordered &K)),
-        -> (Menge.Ordered.Law.empty.membership &y)
+        -> (Option.Law.unwrapping.or.fallback (\empty : Menge.Ordered &K))
         in |- *.
       divide et impera.
       * quod est absurdum.
@@ -895,8 +892,7 @@ Proof.
         unfold successors in &h.
         leibniz &f in &h.
         unfold Option.unwrap.or in &h.
-        leibniz (Menge.Ordered.Law.empty.membership &y) in &h.
-        ex &h quodlibet.
+        ex (Menge.Ordered.Law.empty.membership &y &h) quodlibet.
     + intro h.
       match &h with | found _ end.
       ipso &found.
@@ -986,7 +982,7 @@ Module vertices. (* Graph.Directed.Law.vertices *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (v : K) (g : Directed K),
-      test.member v g = true \Biconditional v \in vertices g.
+      v \in g \Biconditional v \in vertices g.
 Proof.
   intros K E R O v g.
   match &g : Directed with | introduction m end.
@@ -1020,8 +1016,7 @@ Proof.
       unfold successors in &h.
       match (Map.Ordered.find &u &inner) with | | s end.
       - unfold Option.unwrap.or in &h.
-        leibniz (Menge.Ordered.Law.empty.membership &v) in &h.
-        ex &h quodlibet.
+        ex (Menge.Ordered.Law.empty.membership &v &h) quodlibet.
       - quod idem est.
     }
     let proof listed := modus aequans (vertices.membership &u &g), &vertex.
@@ -1069,22 +1064,19 @@ Qed.
 Theorem empty
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Directed K),
-      \cardinality g = Nat0.Fast.Zero \Biconditional \forall (v : K), test.member v g = false.
+      \cardinality g = Nat0.Fast.Zero \Biconditional \forall (v : K), v \notin g.
 Proof.
   intros K E R O g.
   leibniz (counting.vertices.specification &g) in |- *.
-  lemma listed : \forall (v : &K), test.member v &g = true \Biconditional v \in vertices &g.
+  lemma listed : \forall (v : &K), v \in &g \Biconditional v \in vertices &g.
   {
     intro v.
     ipso (vertices.membership &v &g).
   }
   match (vertices &g) with | | b l end.
   - divide et impera.
-    + intros z v.
-      match (Bool.Law.dichotomy (test.member &v &g)) with | t | f end.
-      * modus aequans (&listed &v), &t |- c.
-        ex &c quodlibet.
-      * ipso &f.
+    + intros z v c.
+      ex (modus aequans (&listed &v), &c) quodlibet.
     + intro h.
       quod idem est.
   - divide et impera.
@@ -1102,9 +1094,7 @@ Proof.
       {
         ipso ((refl &b) \disj _).
       }
-      modus aequans (&listed &b), &first |- m.
-      leibniz (&h &b) in &m.
-      ex &m quodlibet.
+      ex (&h &b (modus aequans (&listed &b), &first)) quodlibet.
 Qed.
 
 End vertices. (* Graph.Directed.Law.counting.vertices *)

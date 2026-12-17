@@ -245,7 +245,7 @@ Definition Near
       -> List.head r = Some v
       -> List.last r = Some u
       -> List.Bounded k r ->
-    Map.Avl.test.member v T = true.
+    v \in T.
 
 (* A vertex that a key of [T] has an edge to is a key too, or the key ends a
  * walk of [F].
@@ -261,7 +261,7 @@ Definition Open
       (F : \List[\List[K]]) (T : Map.Avl K (\List[K])) .
   \forall (v : K) (p : \List[K]) (y : K),
     Map.Avl.find v T = Some p -> Graph.Directed.Edge v y g -> y \in g ->
-    Map.Avl.test.member y T = true
+    y \in T
     \Disjunction \forsome (q : \List[K]), q \in F \Conjunction List.head q = Some v.
 
 (* A vertex that a key of [T] has an edge to is a key too. *)
@@ -276,7 +276,7 @@ Definition Closed
       (T : Map.Avl K (\List[K])) .
   \forall (v : K) (p : \List[K]) (y : K),
     Map.Avl.find v T = Some p -> Graph.Directed.Edge v y g -> y \in g ->
-    Map.Avl.test.member y T = true.
+    y \in T.
 
 (* The vertices of [g] that are no keys of [T]. *)
 (* Graph.Directed.Search.Breadth.unreached *)
@@ -463,30 +463,6 @@ Qed.
 
 End bounding. (* Graph.Directed.Search.Breadth.Law.layering.bounding *)
 
-(* Graph.Directed.Search.Breadth.Law.layering.membership *)
-#[local]
-Lemma membership
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
-    (k : K)
-      (m : Map.Avl K V),
-      Map.Avl.test.member k m = true \Biconditional \forsome (v : V), Map.Avl.find k m = Some v.
-Proof.
-  intros K E R O V k m.
-  unfold Map.Avl.test.member in |- *.
-  match (Map.Avl.find &k &m) with | | v end |- e.
-  - divide et impera.
-    + quod est absurdum.
-    + intro h.
-      match &h with | introduction v' e' end.
-      ex &e' quodlibet.
-  - divide et impera.
-    + intro h.
-      exists &v.
-      quod idem est.
-    + intro h.
-      quod idem est.
-Qed.
-
 Module admitting. (* Graph.Directed.Search.Breadth.Law.layering.admitting *)
 
 (* Graph.Directed.Search.Breadth.Law.layering.admitting.step *)
@@ -515,16 +491,16 @@ Lemma insertion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (T : Map.Avl K (\List[K])) (y : K) (q : \List[K]) (v : K)
       (p : \List[K]),
-      Map.Avl.test.member y T = false -> Map.Avl.find v T = Some p ->
+      y \notin T -> Map.Avl.find v T = Some p ->
       Map.Avl.find v (Map.Avl.insert (y \product q) T) = Some p.
 Proof.
   intros K E R O T y q v p n e.
   match (Bool.Law.dichotomy (&v == &y)) with | t | f end.
   - let proof same := modus aequans (Setoid.Decidable.reflection &v &y), &t.
     leibniz &same in &e.
-    let proof mem := modus aequans (layering.membership &y &T), (Exists.introduction &p &e).
-    leibniz &n in &mem.
-    ex &mem quodlibet.
+    let proof mem
+      := modus aequans (Map.Avl.Law.membership.specification &y &T), (Exists.introduction &p &e).
+    ex (&n &mem) quodlibet.
   - let proof other := modus aequans (Setoid.Decidable.Law.equality.refutation &v &y), &f.
     leibniz (Map.Avl.Law.insertion.independence &v &y &q &T &other) in |- *.
     ipso &e.
@@ -549,9 +525,10 @@ Proof.
       * match (Map.Avl.test.member &y &T) with | | end |- n.
         -- ipso (&IH &N &T &v &p &e).
         --
+          modus aequans (Bool.Law.falsity.specification (Map.Avl.test.member &y &T)), &n |- absent.
           ipso
           (&IH ((&y :: &s) :: &N) (Map.Avl.insert (&y \product (&y :: &s)) &T) &v &p
-            (layering.admitting.insertion &T &y (&y :: &s) &v &p &n &e)).
+            (layering.admitting.insertion &T &y (&y :: &s) &v &p &absent &e)).
       * ipso (&IH &N &T &v &p &e).
 Qed.
 
@@ -561,13 +538,14 @@ Lemma keeping
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (c : \List[\List[K]]) (N : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (v : K),
-      Map.Avl.test.member v T = true ->
-      Map.Avl.test.member v (\pi_2 (admit g c N T)) = true.
+      v \in T -> v \in \pi_2 (admit g c N T).
 Proof.
   intros K E R O g c N T v h.
-  match (modus aequans (layering.membership &v &T), &h) with | introduction p e end.
+  match (modus aequans (Map.Avl.Law.membership.specification &v &T), &h) with
+  | introduction p e
+  end.
   ipso
-    (modus aequans (layering.membership &v (\pi_2 (admit &g &c &N &T))),
+    (modus aequans (Map.Avl.Law.membership.specification &v (\pi_2 (admit &g &c &N &T))),
       (Exists.introduction &p (layering.admitting.persistence &g &c &N &T &v &p &e))).
 Qed.
 
@@ -582,7 +560,7 @@ Lemma origin
       \Disjunction (p \in c
         \Conjunction List.head p = Some v
         \Conjunction v \in g
-                    \Conjunction Map.Avl.test.member v T = false).
+                    \Conjunction v \notin T).
 Proof.
   intros K E R O g c.
   match &c with | | q c' by IH end by List.induction.
@@ -591,11 +569,11 @@ Proof.
   - intros N T v p e.
     lemma shift
       : (&p \in &c' \Conjunction List.head &p = Some &v \Conjunction &v \in &g
-          \Conjunction Map.Avl.test.member &v &T = false) ->
+          \Conjunction &v \notin &T) ->
         &p \in (&q :: &c')
           \Conjunction List.head &p = Some &v
           \Conjunction &v \in &g
-        \Conjunction Map.Avl.test.member &v &T = false.
+        \Conjunction &v \notin &T.
     {
       intro h.
       match &h with | inside rest end.
@@ -624,10 +602,12 @@ Proof.
               leibniz (Map.Avl.Law.insertion.retrieval &y (&y :: &s) &T) in &old.
               let proof pe := Option.Law.some.injectivity &old.
               leibniz (symm &pe) in |- *.
+              modus aequans (Bool.Law.falsity.specification (Map.Avl.test.member &y &T)), &n
+                |- absent.
               ipso
                 (_ \disj
                   (((refl _) \disj _) \conj
-                    ((refl _) \conj (&m \conj &n)))).
+                    ((refl _) \conj (&m \conj &absent)))).
             **
               let proof other := modus aequans (Setoid.Decidable.Law.equality.refutation &v &y), &f.
               leibniz (Map.Avl.Law.insertion.independence &v &y (&y :: &s) &T &other) in &old.
@@ -636,19 +616,13 @@ Proof.
             match &new with | inside rest end.
             match &rest with | hd rest' end.
             match &rest' with | cv nv end.
-            lemma nv' : Map.Avl.test.member &v &T = false.
+            lemma nv' : &v \notin &T.
             {
-              match (Bool.Law.dichotomy (Map.Avl.test.member &v &T)) with | t | f end.
-              - lemma both
-                  : Map.Avl.test.member &v (Map.Avl.insert (&y \product (&y :: &s)) &T) = true.
-                {
-                  ipso
-                    (modus aequans
-                      (Map.Avl.Law.insertion.membership &v &y (&y :: &s) &T), (_ \disj &t)).
-                }
-                leibniz &nv in &both.
-                ex &both quodlibet.
-              - ipso &f.
+              intro t.
+              let proof both
+                := modus aequans
+                    (Map.Avl.Law.insertion.membership &v &y (&y :: &s) &T), (_ \disj &t).
+              ex (&nv &both) quodlibet.
             }
             ipso (_ \disj (&shift (&inside \conj (&hd \conj (&cv \conj &nv'))))).
       * match (&IH &N &T &v &p &e) with | old | new end.
@@ -661,18 +635,11 @@ Qed.
 Lemma absence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (T : Map.Avl K (\List[K])) (y : K) (q : \List[K]) (v : K),
-      Map.Avl.test.member v (Map.Avl.insert (y \product q) T) = false ->
-      Map.Avl.test.member v T = false.
+      v \notin Map.Avl.insert (y \product q) T -> v \notin T.
 Proof.
-  intros K E R O T y q v h.
-  match (Bool.Law.dichotomy (Map.Avl.test.member &v &T)) with | t | f end.
-  - lemma both : Map.Avl.test.member &v (Map.Avl.insert (&y \product &q) &T) = true.
-    {
-      ipso (modus aequans (Map.Avl.Law.insertion.membership &v &y &q &T), (_ \disj &t)).
-    }
-    leibniz &h in &both.
-    ex &both quodlibet.
-  - ipso &f.
+  intros K E R O T y q v h t.
+  let proof both := modus aequans (Map.Avl.Law.insertion.membership &v &y &q &T), (_ \disj &t).
+  ex (&h &both) quodlibet.
 Qed.
 
 (* Graph.Directed.Search.Breadth.Law.layering.admitting.frontier *)
@@ -687,7 +654,7 @@ Lemma frontier
                     \Conjunction \forsome (v : K),
                                     List.head q = Some v \Conjunction v \in g
                                     \Conjunction Map.Avl.find v (\pi_2 (admit g c N T)) = Some q
-                                    \Conjunction Map.Avl.test.member v T = false).
+                                    \Conjunction v \notin T).
 Proof.
   intros K E R O g c.
   match &c with | | q0 c' by IH end by List.induction.
@@ -721,11 +688,13 @@ Proof.
                 := layering.admitting.persistence &g &c' ((&y :: &s) :: &N)
                     (Map.Avl.insert (&y \product (&y :: &s)) &T) &y (&y :: &s)
                     (Map.Avl.Law.insertion.retrieval &y (&y :: &s) &T).
+              modus aequans (Bool.Law.falsity.specification (Map.Avl.test.member &y &T)), &n
+                |- absent.
               ipso
                 (_ \disj
                   (((refl _) \disj _) \conj
                     (Exists.introduction &y
-                      ((refl _) \conj (&m \conj (&found \conj &n)))))).
+                      ((refl _) \conj (&m \conj (&found \conj &absent)))))).
             ** disj &older, _.
           ++
             match &new with | inside rest end.
@@ -753,7 +722,7 @@ Lemma coverage
       {O : Ordered R} (g : Graph.Directed K) (c : \List[\List[K]]) (N : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (q : \List[K]) (y : K),
       q \in c -> List.head q = Some y -> y \in g ->
-      Map.Avl.test.member y (\pi_2 (admit g c N T)) = true.
+      y \in \pi_2 (admit g c N T).
 Proof.
   intros K E R O g c.
   match &c with | | q0 c' by IH end by List.induction.
@@ -839,14 +808,14 @@ Lemma queue
       {O : Ordered R} (g : Graph.Directed K) (c : \List[\List[K]]) (N : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (v : K) (p : \List[K]),
       Map.Avl.find v (\pi_2 (admit g c N T)) = Some p ->
-      Map.Avl.test.member v T = false -> p \in \pi_1 (admit g c N T).
+      v \notin T -> p \in \pi_1 (admit g c N T).
 Proof.
   intros K E R O g c.
   match &c with | | q0 c' by IH end by List.induction.
   - intros N T v p e n.
-    let proof mem := modus aequans (layering.membership &v &T), (Exists.introduction &p &e).
-    leibniz &n in &mem.
-    ex &mem quodlibet.
+    let proof mem
+      := modus aequans (Map.Avl.Law.membership.specification &v &T), (Exists.introduction &p &e).
+    ex (&n &mem) quodlibet.
   - intros N T v p e n.
     match &q0 with | | y s end.
     + ipso (&IH &N &T &v &p &e &n).
@@ -872,18 +841,13 @@ Proof.
                   ((refl _) \disj _)).
           ++
             let proof other := modus aequans (Setoid.Decidable.Law.equality.refutation &v &y), &f.
-            lemma n'
-              : Map.Avl.test.member &v (Map.Avl.insert (&y \product (&y :: &s)) &T) = false.
+            lemma n' : &v \notin Map.Avl.insert (&y \product (&y :: &s)) &T.
             {
-              match (Bool.Law.dichotomy
-                      (Map.Avl.test.member &v (Map.Avl.insert (&y \product (&y :: &s)) &T)))
-                with | t' | f' end.
-              - modus aequans (Map.Avl.Law.insertion.membership &v &y (&y :: &s) &T), &t' |- d.
-                match &d with | same | old end.
-                + ex (&other &same) quodlibet.
-                + leibniz &n in &old.
-                  ex &old quodlibet.
-              - ipso &f'.
+              intro t'.
+              modus aequans (Map.Avl.Law.insertion.membership &v &y (&y :: &s) &T), &t' |- d.
+              match &d with | same | old end.
+              - ex (&other &same) quodlibet.
+              - ex (&n &old) quodlibet.
             }
             ipso
               (&IH ((&y :: &s) :: &N) (Map.Avl.insert (&y \product (&y :: &s)) &T) &v &p
@@ -991,16 +955,16 @@ Lemma novelty
       {O : Ordered R} (g : Graph.Directed K) (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (v : K) (p : \List[K]),
       Map.Avl.find v (\pi_2 (admit g (candidates g F) [] T)) = Some p ->
-      Map.Avl.test.member v T = false ->
+      v \notin T ->
       \forsome (q : \List[K]),
         q \in F \Conjunction p = (v :: q)
         \Conjunction \forsome (x : K), List.head q = Some x \Conjunction Graph.Directed.Edge x v g.
 Proof.
   intros K E R O g F T v p e n.
   match (layering.admitting.origin &g (candidates &g &F) [] &T &v &p &e) with | old | new end.
-  - let proof mem := modus aequans (layering.membership &v &T), (Exists.introduction &p &old).
-    leibniz &n in &mem.
-    ex &mem quodlibet.
+  - let proof mem
+      := modus aequans (Map.Avl.Law.membership.specification &v &T), (Exists.introduction &p &old).
+    ex (&n &mem) quodlibet.
   - match &new with | inside rest end.
     match &rest with | hd _ end.
     match (layering.candidacy &g &F &p &inside) with | introduction q h end.
@@ -1029,7 +993,9 @@ Proof.
   unfold Sound in |- *.
   intros v p e.
   match (Bool.Law.dichotomy (Map.Avl.test.member &v &T)) with | t | n end.
-  - match (modus aequans (layering.membership &v &T), &t) with | introduction p' e' end.
+  - match (modus aequans (Map.Avl.Law.membership.specification &v &T), &t) with
+    | introduction p' e'
+    end.
     let proof kept
       := layering.admitting.persistence &g (candidates &g &F) [] &T &v &p' &e'.
     leibniz &kept in &e.
@@ -1041,8 +1007,8 @@ Proof.
     + ipso (&s &v &p &old).
     + match &new with | _ rest end.
       match &rest with | _ rest' end.
-      match &rest' with | cv _ end.
-      match (layering.novelty &g &F &T &v &p &e &n) with | introduction q h end.
+      match &rest' with | cv absent end.
+      match (layering.novelty &g &F &T &v &p &e &absent) with | introduction q h end.
       match &h with | inq h' end.
       match &h' with | pe h3 end.
       match &h3 with | introduction x h4 end.
@@ -1076,14 +1042,17 @@ Proof.
   unfold Least in |- *.
   intros v p e r br hr botr n bound.
   match (Bool.Law.dichotomy (Map.Avl.test.member &v &T)) with | t | nv end.
-  - match (modus aequans (layering.membership &v &T), &t) with | introduction p' e' end.
+  - match (modus aequans (Map.Avl.Law.membership.specification &v &T), &t) with
+    | introduction p' e'
+    end.
     let proof kept
       := layering.admitting.persistence &g (candidates &g &F) [] &T &v &p' &e'.
     leibniz &kept in &e.
     let proof pe := Option.Law.some.injectivity &e.
     leibniz (symm &pe) in |- *.
     ipso (&l &v &p' &e' &r &br &hr &botr &n &bound).
-  - match (layering.novelty &g &F &T &v &p &e &nv) with | introduction q h end.
+  - modus aequans (Bool.Law.falsity.specification (Map.Avl.test.member &v &T)), &nv |- absent.
+    match (layering.novelty &g &F &T &v &p &e &absent) with | introduction q h end.
     match &h with | inq h' end.
     match &h' with | pe _ end.
     leibniz &pe in |- *.
@@ -1091,9 +1060,7 @@ Proof.
     lemma missing : \neg List.Bounded (Nat0.Positive &j) &r.
     {
       intro b.
-      let proof mem := &near &r &v &br &hr &botr &b.
-      leibniz &nv in &mem.
-      ex &mem quodlibet.
+      ex (&absent (&near &r &v &br &hr &botr &b)) quodlibet.
     }
     ipso (layering.bounding.exchange &r &n (Nat0.Positive &j) &q &v &bound &missing &bq).
 Qed.
@@ -1149,7 +1116,7 @@ Proof.
     leibniz &vv in &br, &botr, &bound.
     match &r' with | | w r'' end.
     + let proof uv := Option.Law.some.injectivity &botr.
-      lemma inside : Map.Avl.test.member &v &T = true.
+      lemma inside : &v \in &T.
       {
         ipso (&near (&v :: []) &v &br (Identity.reflexivity _) &botr
                 (List.Law.bounding.singleton &j &v)).
@@ -1161,7 +1128,9 @@ Proof.
       let proof mw
         := &near (&w :: &r'') &w &bw (Identity.reflexivity _) &botr
             (List.Law.bounding.descent (n := Nat0.Positive &j) &bound).
-      match (modus aequans (layering.membership &w &T), &mw) with | introduction p e end.
+      match (modus aequans (Map.Avl.Law.membership.specification &w &T), &mw) with
+      | introduction p e
+      end.
       match (&open &w &p &v &e &wv &cv) with | old | frontal end.
       * ipso (layering.admitting.keeping &g (candidates &g &F) [] &T &v &old).
       * match &frontal with | introduction q h end.
@@ -1185,7 +1154,9 @@ Proof.
   unfold Open in |- *.
   intros v p y e f cy.
   match (Bool.Law.dichotomy (Map.Avl.test.member &v &T)) with | t | nv end.
-  - match (modus aequans (layering.membership &v &T), &t) with | introduction p' e' end.
+  - match (modus aequans (Map.Avl.Law.membership.specification &v &T), &t) with
+    | introduction p' e'
+    end.
     match (&open &v &p' &y &e' &f &cy) with | old | frontal end.
     + ipso ((layering.admitting.keeping &g (candidates &g &F) [] &T &y &old) \disj _).
     + match &frontal with | introduction q h end.
@@ -1194,10 +1165,11 @@ Proof.
         ((layering.admitting.coverage &g (candidates &g &F) [] &T (&y :: &q) &y
             (layering.offering &g &F &q &v &y &inq &hq &f) (Identity.reflexivity _) &cy) \disj
           _).
-  - match (layering.novelty &g &F &T &v &p &e &nv) with | introduction q h end.
+  - modus aequans (Bool.Law.falsity.specification (Map.Avl.test.member &v &T)), &nv |- absent.
+    match (layering.novelty &g &F &T &v &p &e &absent) with | introduction q h end.
     match &h with | _ h' end.
     match &h' with | pe _ end.
-    let proof inn := layering.admitting.queue &g (candidates &g &F) [] &T &v &p &e &nv.
+    let proof inn := layering.admitting.queue &g (candidates &g &F) [] &T &v &p &e &absent.
     leibniz &pe in &inn.
     ipso
       (_ \disj (Exists.introduction (&v :: &q) (&inn \conj (Identity.reflexivity _)))).
@@ -1233,7 +1205,10 @@ Proof.
     {
       intros x h'.
       match (Bool.Law.dichotomy (Map.Avl.test.member x &T)) with | t | f end.
-      - leibniz (layering.admitting.keeping &g (candidates &g &F) [] &T x &t) in &h'.
+      - let proof kept
+          : Map.Avl.test.member x (\pi_2 (admit &g (candidates &g &F) [] &T)) = true
+          := layering.admitting.keeping &g (candidates &g &F) [] &T x &t.
+        leibniz &kept in &h'.
         ex &h' quodlibet.
       - leibniz &f in |- *.
         quod idem est.
@@ -1244,18 +1219,20 @@ Proof.
     }
     lemma qw : \not (Map.Avl.test.member &w &T) = true.
     {
-      leibniz &nw in |- *.
+      modus aequans (Bool.Law.falsity.specification (Map.Avl.test.member &w &T)), &nw |- f.
+      leibniz &f in |- *.
       quod idem est.
     }
     lemma q'w
       : \not (Map.Avl.test.member &w (\pi_2 (admit &g (candidates &g &F) [] &T)))
         = false.
     {
-      leibniz
-        (modus aequans
-          (layering.membership &w (\pi_2 (admit &g (candidates &g &F) [] &T))),
-          (Exists.introduction &q &fw))
-        in |- *.
+      let proof kept
+        : Map.Avl.test.member &w (\pi_2 (admit &g (candidates &g &F) [] &T)) = true
+        := modus aequans
+            (Map.Avl.Law.membership.specification &w (\pi_2 (admit &g (candidates &g &F) [] &T))),
+            (Exists.introduction &q &fw).
+      leibniz &kept in |- *.
       quod idem est.
     }
     ipso
@@ -1324,8 +1301,7 @@ Lemma loop
       \Conjunction Least u g (layers g (Nat0.Positive p) F T)
       \Conjunction Closed g (layers g (Nat0.Positive p) F T)
       \Conjunction (\forall (v : K),
-                      Map.Avl.test.member v T = true ->
-                      Map.Avl.test.member v (layers g (Nat0.Positive p) F T) = true).
+                      v \in T -> v \in layers g (Nat0.Positive p) F T).
 Proof.
   intros K E R O u g p.
   match &p with | | p' by IH end by Nat.induction.
@@ -1348,7 +1324,7 @@ Proof.
             (&closed \conj
               (\fun (v : &K) .
                 ((\identity)
-                  : Map.Avl.test.member v &T = true -> Map.Avl.test.member v &T = true))))).
+                  : v \in &T -> v \in &T))))).
     + leibniz (layering.case.last &g &q0 &F' &T) in |- *.
       let proof s' := layering.growth.soundness &u &g (&q0 :: &F') &T &j &s &f.
       let proof l' := layering.growth.leastness &u &g (&q0 :: &F') &T &j &l &f &near.
@@ -1405,7 +1381,7 @@ Proof.
         (&s' \conj
           (&l' \conj
             (&closed \conj
-              (\fun (v : &K) (h : Map.Avl.test.member v &T = true) .
+              (\fun (v : &K) (h : v \in &T) .
                 layering.admitting.keeping &g (candidates &g (&q0 :: &F')) [] &T v
                   &h)))).
   - intros F T j s l f near open fuel.
@@ -1427,7 +1403,7 @@ Proof.
             (&closed \conj
               (\fun (v : &K) .
                 ((\identity)
-                  : Map.Avl.test.member v &T = true -> Map.Avl.test.member v &T = true))))).
+                  : v \in &T -> v \in &T))))).
     + leibniz (layering.case.recurrence &g &p' &q0 &F' &T) in |- *.
       let proof s' := layering.growth.soundness &u &g (&q0 :: &F') &T &j &s &f.
       let proof l' := layering.growth.leastness &u &g (&q0 :: &F') &T &j &l &f &near.
@@ -1457,7 +1433,7 @@ Proof.
         (&s'' \conj
           (&l'' \conj
             (&closed \conj
-              (\fun (v : &K) (h : Map.Avl.test.member v &T = true) . &keep' v (&keep v &h))))).
+              (\fun (v : &K) (h : v \in &T) . &keep' v (&keep v &h))))).
 Qed.
 
 (* Graph.Directed.Search.Breadth.Law.layering.beginning *)
@@ -1491,7 +1467,7 @@ Lemma result
       Sound u g (reached u g)
         \Conjunction Least u g (reached u g)
         \Conjunction Closed g (reached u g)
-      \Conjunction (u \in g -> Map.Avl.test.member u (reached u g) = true).
+      \Conjunction (u \in g -> u \in reached u g).
 Proof.
   intros K E R O u g.
   unfold reached in |- *.
@@ -1605,9 +1581,7 @@ Proof.
       match &rest with | l rest' end.
       match &rest' with | closed keep end.
       lemma inside
-        : Map.Avl.test.member &u
-            (Map.Avl.insert (&u \product (&u :: [])) \empty)
-          = true.
+        : &u \in Map.Avl.insert (&u \product (&u :: [])) \empty.
       {
         ipso
           (modus aequans
@@ -1654,12 +1628,12 @@ Lemma completeness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K)
       (g : Graph.Directed K)
       (T : Map.Avl K (\List[K])),
-      Closed g T -> (u \in g -> Map.Avl.test.member u T = true) ->
+      Closed g T -> (u \in g -> u \in T) ->
       \forall (r : \List[K]) (v : K),
         Graph.Directed.Walk.Reverse r g
           -> List.head r = Some v
           -> List.last r = Some u
-          -> Map.Avl.test.member v T = true.
+          -> v \in T.
 Proof.
   intros K E R O u g T closed start r.
   match &r with | | x r' by IH end by List.induction.
@@ -1675,7 +1649,9 @@ Proof.
       ipso (&start &cx).
     + leibniz (List.Law.last.invariance &x &w &r'') in &br.
       let proof mw := &IH &w &b' (Identity.reflexivity _) &br.
-      match (modus aequans (layering.membership &w &T), &mw) with | introduction p f end.
+      match (modus aequans (Map.Avl.Law.membership.specification &w &T), &mw) with
+      | introduction p f
+      end.
       ipso (&closed &w &p &x &f &e &cx).
 Qed.
 
@@ -1799,7 +1775,7 @@ Proof.
       let proof mv
         := layering.completeness &u &g (reached &u &g) &closed &start (List.reverse &l) &v &br
             &hr &botr.
-      match (modus aequans (layering.membership &v (reached &u &g)), &mv)
+      match (modus aequans (Map.Avl.Law.membership.specification &v (reached &u &g)), &mv)
         with | introduction p e' end.
       leibniz &f in &e'.
       ex &e' quodlibet.

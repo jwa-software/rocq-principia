@@ -2053,6 +2053,30 @@ Proof.
   ipso &decided.
 Qed.
 
+(* Map.Avl.Law.membership.absence *)
+Theorem absence
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+    (k : K)
+      (m : Avl K V),
+      k \notin m \Biconditional find k m = None.
+Proof.
+  intros K E R O V k m.
+  divide et impera.
+  - intro absent.
+    match (find &k &m) with | | w end |- f.
+    + quod idem est.
+    + lemma present : \forsome (v : &V), find &k &m = Some v.
+      {
+        exists &w.
+        ipso &f.
+      }
+      ex (&absent (modus aequans (membership.specification &k &m), &present)) quodlibet.
+  - intros none c.
+    match (modus aequans (membership.specification &k &m), &c) with | introduction v f end.
+    leibniz &none in &f.
+    ex &f quodlibet.
+Qed.
+
 (* Map.Avl.Law.membership.reflection *)
 Theorem reflection
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
@@ -2155,30 +2179,35 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (j : K) (k : K) (v : V) (m : Avl K V),
-      test.member j (insert (k \product v) m) = true \Biconditional j = k
-        \Disjunction test.member j m = true.
+      j \in insert (k \product v) m \Biconditional j = k \Disjunction j \in m.
 Proof.
   intros K E V R O j k v m.
-  match (Bool.Law.dichotomy (&j == &k)) with | e | n end.
-  - let proof same := modus aequans (Setoid.Decidable.reflection &j &k), &e.
-    leibniz &same in |- *.
-    unfold test.member in |- *.
-    leibniz (insertion.retrieval &k &v &m) in |- *.
-    divide et impera.
-    + intro h.
-      ipso ((refl &k) \disj _).
-    + intro h.
-      quod idem est.
-  - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &n.
-    unfold test.member in |- *.
-    leibniz (insertion.independence &j &k &v &m &different) in |- *.
-    divide et impera.
-    + intro h.
-      disj _, &h.
-    + intro h.
-      match &h with | same | found end.
-      * ex (&different &same) quodlibet.
-      * ipso &found.
+  lemma decided
+    : test.member &j (insert (&k \product &v) &m) = true
+      \Biconditional &j = &k \Disjunction test.member &j &m = true.
+  {
+    match (Bool.Law.dichotomy (&j == &k)) with | e | n end.
+    - let proof same := modus aequans (Setoid.Decidable.reflection &j &k), &e.
+      leibniz &same in |- *.
+      unfold test.member in |- *.
+      leibniz (insertion.retrieval &k &v &m) in |- *.
+      divide et impera.
+      + intro h.
+        ipso ((refl &k) \disj _).
+      + intro h.
+        quod idem est.
+    - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &n.
+      unfold test.member in |- *.
+      leibniz (insertion.independence &j &k &v &m &different) in |- *.
+      divide et impera.
+      + intro h.
+        disj _, &h.
+      + intro h.
+        match &h with | same | found end.
+        * ex (&different &same) quodlibet.
+        * ipso &found.
+  }
+  ipso &decided.
 Qed.
 
 (* Map.Avl.Law.insertion.congruence *)
@@ -2256,17 +2285,17 @@ Module size. (* Map.Avl.Law.insertion.size *)
 Theorem growth
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m : Avl K V),
-      test.member k m = false
-        -> \cardinality (insert (k \product v) m) = (\increment (\cardinality m)).
+      k \notin m -> \cardinality (insert (k \product v) m) = (\increment (\cardinality m)).
 Proof.
   intros K E V R O k v m e.
-  leibniz (membership.projection &k &m) in &e.
+  modus aequans (Bool.Law.falsity.specification (test.member &k &m)), &e |- missing.
+  leibniz (membership.projection &k &m) in &missing.
   leibniz
     -> (size.specification (insert (&k \product &v) &m)),
     -> (size.specification &m)
     in |- *.
   match &m with | introduction t p end.
-  leibniz (conversion1.into.avl.computation &t &p) in &e.
+  leibniz (conversion1.into.avl.computation &t &p) in &missing.
   unfold size, insert, \pi_1, \pi_2 in |- *.
   leibniz
     -> (conversion1.into.avl.computation &t &p),
@@ -2279,7 +2308,7 @@ Proof.
     (tree.insertion.projection &k &v &t)
     in |- *.
   let proof facto
-    := Tree.Avl.Law.insertion.size.growth &k (Tree.Avl.map \pi_1 &t) &e.
+    := Tree.Avl.Law.insertion.size.growth &k (Tree.Avl.map \pi_1 &t) &missing.
   ipso facto.
 Qed.
 
@@ -2287,16 +2316,19 @@ Qed.
 Theorem invariance
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m : Avl K V),
-      test.member k m = true -> \cardinality (insert (k \product v) m) = \cardinality m.
+      k \in m -> \cardinality (insert (k \product v) m) = \cardinality m.
 Proof.
   intros K E V R O k v m e.
-  leibniz (membership.projection &k &m) in &e.
+  let proof found
+    : test.member &k &m = true
+    := &e.
+  leibniz (membership.projection &k &m) in &found.
   leibniz
     -> (size.specification (insert (&k \product &v) &m)),
     -> (size.specification &m)
     in |- *.
   match &m with | introduction t p end.
-  leibniz (conversion1.into.avl.computation &t &p) in &e.
+  leibniz (conversion1.into.avl.computation &t &p) in &found.
   unfold size, insert, \pi_1, \pi_2 in |- *.
   leibniz
     -> (conversion1.into.avl.computation &t &p),
@@ -2309,7 +2341,7 @@ Proof.
     (tree.insertion.projection &k &v &t)
     in |- *.
   let proof facto
-    := Tree.Avl.Law.insertion.size.invariance &k (Tree.Avl.map \pi_1 &t) &e.
+    := Tree.Avl.Law.insertion.size.invariance &k (Tree.Avl.map \pi_1 &t) &found.
   ipso facto.
 Qed.
 
@@ -2427,14 +2459,13 @@ Module extension. (* Map.Avl.Law.extension *)
 Theorem retrieval
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m : Avl K V),
-      test.member k m = false -> find k (extend (k \product v) m) = Some v.
+      k \notin m -> find k (extend (k \product v) m) = Some v.
 Proof.
   intros K E V R O k v m t.
-  unfold test.member in &t.
+  modus aequans (membership.absence &k &m), &t |- none.
   unfold extend, \pi_1 in |- *.
-  match (find &k &m) with | | w end.
-  - ipso (insertion.retrieval &k &v &m).
-  - ex &t quodlibet.
+  leibniz &none in |- *.
+  ipso (insertion.retrieval &k &v &m).
 Qed.
 
 (* [extend] leaves a map that holds the key as it is. *)
@@ -2442,14 +2473,13 @@ Qed.
 Theorem preservation
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m : Avl K V),
-      test.member k m = true -> extend (k \product v) m = m.
+      k \in m -> extend (k \product v) m = m.
 Proof.
   intros K E V R O k v m t.
-  unfold test.member in &t.
+  match (modus aequans (membership.specification &k &m), &t) with | introduction w found end.
   unfold extend, \pi_1 in |- *.
-  match (find &k &m) with | | w end.
-  - ex &t quodlibet.
-  - quod idem est.
+  leibniz &found in |- *.
+  quod idem est.
 Qed.
 
 (* Map.Avl.Law.extension.independence *)
@@ -2471,23 +2501,21 @@ Module size. (* Map.Avl.Law.extension.size *)
 Theorem growth
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m : Avl K V),
-      test.member k m = false
-        -> \cardinality (extend (k \product v) m) = (\increment (\cardinality m)).
+      k \notin m -> \cardinality (extend (k \product v) m) = (\increment (\cardinality m)).
 Proof.
   intros K E V R O k v m t.
   let proof g := insertion.size.growth &k &v &m &t.
-  unfold test.member in &t.
+  modus aequans (membership.absence &k &m), &t |- none.
   unfold extend, \pi_1 in |- *.
-  match (find &k &m) with | | w end.
-  - ipso &g.
-  - ex &t quodlibet.
+  leibniz &none in |- *.
+  ipso &g.
 Qed.
 
 (* Map.Avl.Law.extension.size.invariance *)
 Theorem invariance
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m : Avl K V),
-      test.member k m = true -> \cardinality (extend (k \product v) m) = \cardinality m.
+      k \in m -> \cardinality (extend (k \product v) m) = \cardinality m.
 Proof.
   intros K E V R O k v m t.
   leibniz (preservation &k &v &m &t) in |- *.
@@ -2568,29 +2596,34 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (j : K) (k : K) (m : Avl K V),
-      test.member j (remove k m) = true \Biconditional test.member j m = true
-        \Conjunction (\neg (j = k)).
+      j \in remove k m \Biconditional j \in m \Conjunction (\neg (j = k)).
 Proof.
   intros K E V R O j k m.
-  match (Bool.Law.dichotomy (&j == &k)) with | e | n end.
-  - let proof same := modus aequans (Setoid.Decidable.reflection &j &k), &e.
-    leibniz &same in |- *.
-    unfold test.member in |- *.
-    leibniz (removal.absence &k &m) in |- *.
-    divide et impera.
-    + quod est absurdum.
-    + intro h.
-      match &h with | _ different end.
-      ex (&different (refl &k)) quodlibet.
-  - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &n.
-    unfold test.member in |- *.
-    leibniz (removal.independence &j &k &m &different) in |- *.
-    divide et impera.
-    + intro h.
-      conj &h, &different.
-    + intro h.
-      match &h with | found _ end.
-      ipso &found.
+  lemma decided
+    : test.member &j (remove &k &m) = true
+      \Biconditional test.member &j &m = true \Conjunction (\neg (&j = &k)).
+  {
+    match (Bool.Law.dichotomy (&j == &k)) with | e | n end.
+    - let proof same := modus aequans (Setoid.Decidable.reflection &j &k), &e.
+      leibniz &same in |- *.
+      unfold test.member in |- *.
+      leibniz (removal.absence &k &m) in |- *.
+      divide et impera.
+      + quod est absurdum.
+      + intro h.
+        match &h with | _ different end.
+        ex (&different (refl &k)) quodlibet.
+    - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &n.
+      unfold test.member in |- *.
+      leibniz (removal.independence &j &k &m &different) in |- *.
+      divide et impera.
+      + intro h.
+        conj &h, &different.
+      + intro h.
+        match &h with | found _ end.
+        ipso &found.
+  }
+  ipso &decided.
 Qed.
 
 (* Map.Avl.Law.removal.congruence *)
@@ -2624,16 +2657,19 @@ Module size. (* Map.Avl.Law.removal.size *)
 Theorem shrinkage
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (m : Avl K V),
-      test.member k m = true -> (\increment (\cardinality (remove k m))) = \cardinality m.
+      k \in m -> (\increment (\cardinality (remove k m))) = \cardinality m.
 Proof.
   intros K E V R O k m e.
-  leibniz (membership.projection &k &m) in &e.
+  let proof found
+    : test.member &k &m = true
+    := &e.
+  leibniz (membership.projection &k &m) in &found.
   leibniz
     -> (size.specification (remove &k &m)),
     -> (size.specification &m)
     in |- *.
   match &m with | introduction t p end.
-  leibniz (conversion1.into.avl.computation &t &p) in &e.
+  leibniz (conversion1.into.avl.computation &t &p) in &found.
   unfold size, remove in |- *.
   leibniz
     -> (conversion1.into.avl.computation &t &p),
@@ -2645,7 +2681,7 @@ Proof.
     (tree.removal.projection &k &t)
     in |- *.
   let proof facto
-    := Tree.Avl.Law.removal.size.shrinkage &k (Tree.Avl.map \pi_1 &t) &e.
+    := Tree.Avl.Law.removal.size.shrinkage &k (Tree.Avl.map \pi_1 &t) &found.
   ipso facto.
 Qed.
 
@@ -2653,16 +2689,17 @@ Qed.
 Theorem invariance
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (m : Avl K V),
-      test.member k m = false -> \cardinality (remove k m) = \cardinality m.
+      k \notin m -> \cardinality (remove k m) = \cardinality m.
 Proof.
   intros K E V R O k m e.
-  leibniz (membership.projection &k &m) in &e.
+  modus aequans (Bool.Law.falsity.specification (test.member &k &m)), &e |- missing.
+  leibniz (membership.projection &k &m) in &missing.
   leibniz
     -> (size.specification (remove &k &m)),
     -> (size.specification &m)
     in |- *.
   match &m with | introduction t p end.
-  leibniz (conversion1.into.avl.computation &t &p) in &e.
+  leibniz (conversion1.into.avl.computation &t &p) in &missing.
   unfold size, remove in |- *.
   leibniz
     -> (conversion1.into.avl.computation &t &p),
@@ -2674,7 +2711,7 @@ Proof.
     (tree.removal.projection &k &t)
     in |- *.
   let proof facto
-    := Tree.Avl.Law.removal.size.invariance &k (Tree.Avl.map \pi_1 &t) &e.
+    := Tree.Avl.Law.removal.size.invariance &k (Tree.Avl.map \pi_1 &t) &missing.
   ipso facto.
 Qed.
 
@@ -2886,7 +2923,7 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (m : Avl K V),
-      test.member k m = true \Biconditional (k \in keys.list m)%list.
+      k \in m \Biconditional k \in keys.list m.
 Proof.
   intros K E V R O k m.
   let proof o
@@ -3835,32 +3872,37 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) (k : K) (m1 : Avl K V) (m2 : Avl K V),
-      test.member k (union f m1 m2) = true \Biconditional test.member k m1 = true
-        \Disjunction test.member k m2 = true.
+      k \in union f m1 m2 \Biconditional k \in m1 \Disjunction k \in m2.
 Proof.
   intros K E V R O f k m1 m2.
-  unfold test.member in |- *.
-  leibniz (retrieval &f &k &m1 &m2) in |- *.
-  match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl.
-  - divide et impera.
-    + quod est absurdum.
-    + intro d.
-      match &d with | e | e end; ex &e quodlibet.
-  - divide et impera.
-    + intro t.
-      disj _, &t.
-    + intro d.
-      quod idem est.
-  - divide et impera.
-    + intro t.
-      disj &t, _.
-    + intro d.
-      quod idem est.
-  - divide et impera.
-    + intro t.
-      disj &t, _.
-    + intro d.
-      quod idem est.
+  lemma decided
+    : test.member &k (union &f &m1 &m2) = true
+      \Biconditional test.member &k &m1 = true \Disjunction test.member &k &m2 = true.
+  {
+    unfold test.member in |- *.
+    leibniz (retrieval &f &k &m1 &m2) in |- *.
+    match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl.
+    - divide et impera.
+      + quod est absurdum.
+      + intro d.
+        match &d with | e | e end; ex &e quodlibet.
+    - divide et impera.
+      + intro t.
+        disj _, &t.
+      + intro d.
+        quod idem est.
+    - divide et impera.
+      + intro t.
+        disj &t, _.
+      + intro d.
+        quod idem est.
+    - divide et impera.
+      + intro t.
+        disj &t, _.
+      + intro d.
+        quod idem est.
+  }
+  ipso &decided.
 Qed.
 
 (* Map.Avl.Law.union.associativity *)
@@ -4123,33 +4165,38 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) (k : K) (m1 : Avl K V) (m2 : Avl K V),
-      test.member k (intersection f m1 m2) = true
-      \Biconditional test.member k m1 = true \Conjunction test.member k m2 = true.
+      k \in intersection f m1 m2 \Biconditional k \in m1 \Conjunction k \in m2.
 Proof.
   intros K E V R O f k m1 m2.
-  unfold test.member in |- *.
-  leibniz (retrieval &f &k &m1 &m2) in |- *.
-  match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl.
-  - divide et impera.
-    + quod est absurdum.
-    + intro c.
-      match &c with | e _ end.
-      ex &e quodlibet.
-  - divide et impera.
-    + quod est absurdum.
-    + intro c.
-      match &c with | e _ end.
-      ex &e quodlibet.
-  - divide et impera.
-    + quod est absurdum.
-    + intro c.
-      match &c with | _ e end.
-      ex &e quodlibet.
-  - divide et impera.
-    + intro t.
-      ipso ((Identity.reflexivity true) \conj (Identity.reflexivity true)).
-    + intro c.
-      quod idem est.
+  lemma decided
+    : test.member &k (intersection &f &m1 &m2) = true
+      \Biconditional test.member &k &m1 = true \Conjunction test.member &k &m2 = true.
+  {
+    unfold test.member in |- *.
+    leibniz (retrieval &f &k &m1 &m2) in |- *.
+    match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl.
+    - divide et impera.
+      + quod est absurdum.
+      + intro c.
+        match &c with | e _ end.
+        ex &e quodlibet.
+    - divide et impera.
+      + quod est absurdum.
+      + intro c.
+        match &c with | e _ end.
+        ex &e quodlibet.
+    - divide et impera.
+      + quod est absurdum.
+      + intro c.
+        match &c with | _ e end.
+        ex &e quodlibet.
+    - divide et impera.
+      + intro t.
+        ipso ((Identity.reflexivity true) \conj (Identity.reflexivity true)).
+      + intro c.
+        quod idem est.
+  }
+  ipso &decided.
 Qed.
 
 (* Map.Avl.Law.intersection.associativity *)
@@ -4249,7 +4296,6 @@ Proof.
             (Biconditional.Law.symmetry (keys1.list.membership &k &m)))).
 Qed.
 
-(* The empty map has no keys. *)
 (* The keys of a union are the keys of either map, whatever [f] merges. *)
 (* Map.Avl.Law.keys.menge.union *)
 Theorem union
@@ -4266,7 +4312,11 @@ Proof.
   {
     intro a.
     leibniz (membership &a (Map.Avl.union &f &m1 &m2)) in |- *.
-    let proof r := Menge.Ordered.Law.union.membership &a (keys.menge &m1) (keys.menge &m2).
+    let proof r
+      : Menge.Ordered.test.member &a (Menge.Ordered.union (keys.menge &m1) (keys.menge &m2)) = true
+        \Biconditional Menge.Ordered.test.member &a (keys.menge &m1) = true
+          \Disjunction Menge.Ordered.test.member &a (keys.menge &m2) = true
+      := Menge.Ordered.Law.union.membership &a (keys.menge &m1) (keys.menge &m2).
     leibniz
       -> (membership &a &m1),
       -> (membership &a &m2)
@@ -4295,7 +4345,12 @@ Proof.
   {
     intro a.
     leibniz (membership &a (Map.Avl.intersection &f &m1 &m2)) in |- *.
-    let proof r := Menge.Ordered.Law.intersection.membership &a (keys.menge &m1) (keys.menge &m2).
+    let proof r
+      : Menge.Ordered.test.member &a
+          (Menge.Ordered.intersection (keys.menge &m1) (keys.menge &m2)) = true
+        \Biconditional Menge.Ordered.test.member &a (keys.menge &m1) = true
+          \Conjunction Menge.Ordered.test.member &a (keys.menge &m2) = true
+      := Menge.Ordered.Law.intersection.membership &a (keys.menge &m1) (keys.menge &m2).
     leibniz
       -> (membership &a &m1),
       -> (membership &a &m2)
@@ -4317,6 +4372,7 @@ Module empty2. (* Map.Avl.Law.empty *)
 
 Module keys. (* Map.Avl.Law.empty.keys *)
 
+(* The empty map has no keys. *)
 (* Map.Avl.Law.empty.keys.menge *)
 Theorem menge
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
@@ -4331,7 +4387,6 @@ Proof.
   {
     intro a.
     leibniz (keys.menge.membership &a (\empty : T &K &V)) in |- *.
-    leibniz (Menge.Ordered.Law.empty.membership &a) in |- *.
     quod idem est.
   }
   ipso (Menge.Ordered.Law.membership.extensionality _ _ &h).

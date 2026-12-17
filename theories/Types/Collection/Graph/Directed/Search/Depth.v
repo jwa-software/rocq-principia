@@ -366,7 +366,9 @@ Proof.
   {
     intros v h.
     match (Bool.Law.dichotomy (Menge.Ordered.test.member &v &s)) with | t | f end.
-    - let proof m := modus aequans (Menge.Ordered.Law.insertion.membership &x &v &s), (_ \disj &t).
+    - let proof m
+        : Menge.Ordered.test.member &v (Menge.Ordered.insert &x &s) = true
+        := modus aequans (Menge.Ordered.Law.insertion.membership &x &v &s), (_ \disj &t).
       leibniz &m in &h.
       ex &h quodlibet.
     - leibniz &f in |- *.
@@ -418,9 +420,10 @@ Proof.
       }
       lemma px' : \not (Menge.Ordered.test.member &x (Menge.Ordered.insert &x &s)) = false.
       {
-        leibniz
-          (modus aequans (Menge.Ordered.Law.insertion.membership &x &x &s), ((refl &x) \disj _))
-          in |- *.
+        let proof m
+          : Menge.Ordered.test.member &x (Menge.Ordered.insert &x &s) = true
+          := modus aequans (Menge.Ordered.Law.insertion.membership &x &x &s), ((refl &x) \disj _).
+        leibniz &m in |- *.
         quod idem est.
       }
       let proof fewer
@@ -747,28 +750,21 @@ Lemma soundness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (u : K)
       (p : (\List[K]) \Product (Menge.Ordered K)),
-      (\forall (v : K), Menge.Ordered.test.member v (\pi_2 p) = true
-        -> Graph.Directed.Reachable u v g) ->
+      (\forall (v : K), v \in \pi_2 p -> Graph.Directed.Reachable u v g) ->
       (\forall (v : K), v \in \pi_1 p -> Graph.Directed.Reachable u v g) ->
-      \forall (v : K),
-        Menge.Ordered.test.member v (search g p) = true -> Graph.Directed.Reachable u v g.
+      \forall (v : K), v \in search g p -> Graph.Directed.Reachable u v g.
 Proof.
   intros K E R O g u p.
   lemma step
     : \forall (q : (\List[&K]) \Product (Menge.Ordered &K)),
         (\forall (q' : (\List[&K]) \Product (Menge.Ordered &K)),
           Induced (<)%n0 (measure &g) q' q ->
-          (\forall (v : &K),
-            Menge.Ordered.test.member v (\pi_2 q') = true -> Graph.Directed.Reachable &u v &g) ->
+          (\forall (v : &K), v \in \pi_2 q' -> Graph.Directed.Reachable &u v &g) ->
           (\forall (v : &K), v \in \pi_1 q' -> Graph.Directed.Reachable &u v &g) ->
-          \forall (v : &K),
-            Menge.Ordered.test.member v (search &g q') = true
-            -> Graph.Directed.Reachable &u v &g) ->
-        (\forall (v : &K),
-          Menge.Ordered.test.member v (\pi_2 q) = true -> Graph.Directed.Reachable &u v &g) ->
+          \forall (v : &K), v \in search &g q' -> Graph.Directed.Reachable &u v &g) ->
+        (\forall (v : &K), v \in \pi_2 q -> Graph.Directed.Reachable &u v &g) ->
         (\forall (v : &K), v \in \pi_1 q -> Graph.Directed.Reachable &u v &g) ->
-        \forall (v : &K),
-          Menge.Ordered.test.member v (search &g q) = true -> Graph.Directed.Reachable &u v &g.
+        \forall (v : &K), v \in search &g q -> Graph.Directed.Reachable &u v &g.
   {
     intros q IH visited listed v m.
     match &q with | introduction todo s end.
@@ -785,9 +781,7 @@ Proof.
         ipso (&IH _ (Law1.measure.skipping &g &x &rest &s) &visited &later &v &m).
       + leibniz (searching.visiting &g &x &rest &s &e) in &m.
         lemma visited'
-          : \forall (w : &K),
-              Menge.Ordered.test.member w (Menge.Ordered.insert &x &s) = true
-                -> Graph.Directed.Reachable &u w &g.
+          : \forall (w : &K), w \in Menge.Ordered.insert &x &s -> Graph.Directed.Reachable &u w &g.
         {
           intros w z.
           modus aequans (Menge.Ordered.Law.insertion.membership &x &w &s), &z |- d.
@@ -819,11 +813,9 @@ Proof.
   ipso
     (@WF.recursion ((\List[&K]) \Product (Menge.Ordered &K)) (Induced (<)%n0 (measure &g))
       (\fun (q : (\List[&K]) \Product (Menge.Ordered &K)) .
-        (\forall (v : &K),
-          Menge.Ordered.test.member v (\pi_2 q) = true -> Graph.Directed.Reachable &u v &g) ->
+        (\forall (v : &K), v \in \pi_2 q -> Graph.Directed.Reachable &u v &g) ->
         (\forall (v : &K), v \in \pi_1 q -> Graph.Directed.Reachable &u v &g) ->
-        \forall (v : &K),
-          Menge.Ordered.test.member v (search &g q) = true -> Graph.Directed.Reachable &u v &g)
+        \forall (v : &K), v \in search &g q -> Graph.Directed.Reachable &u v &g)
       (WF.induced.preservation (<)%n0 (measure &g) Nat0_less_than_well_founded)
       &step &p).
 Qed.
@@ -839,18 +831,13 @@ Lemma completeness
       {O : Ordered R} (g : Graph.Directed K)
       (p : (\List[K]) \Product (Menge.Ordered K)),
       (\forall (w : K) (y : K),
-        Menge.Ordered.test.member w (\pi_2 p) = true -> Graph.Directed.Edge w y g ->
-        Menge.Ordered.test.member y (\pi_2 p) = true
-        \Disjunction y \in \pi_1 p) ->
-      (\forall (v : K),
-        Menge.Ordered.test.member v (\pi_2 p) = true ->
-        Menge.Ordered.test.member v (search g p) = true)
-      \Conjunction (\forall (v : K),
-                      v \in \pi_1 p -> Menge.Ordered.test.member v (search g p) = true)
+        w \in \pi_2 p -> Graph.Directed.Edge w y g ->
+        y \in \pi_2 p \Disjunction y \in \pi_1 p) ->
+      (\forall (v : K), v \in \pi_2 p -> v \in search g p)
+      \Conjunction (\forall (v : K), v \in \pi_1 p -> v \in search g p)
       \Conjunction (\forall (w : K) (y : K),
-                      Menge.Ordered.test.member w (search g p) = true
-                        -> Graph.Directed.Edge w y g ->
-                      Menge.Ordered.test.member y (search g p) = true).
+                      w \in search g p -> Graph.Directed.Edge w y g ->
+                      y \in search g p).
 Proof.
   intros K E R O g p.
   lemma step
@@ -858,33 +845,21 @@ Proof.
         (\forall (q' : (\List[&K]) \Product (Menge.Ordered &K)),
           Induced (<)%n0 (measure &g) q' q ->
           (\forall (w : &K) (y : &K),
-            Menge.Ordered.test.member w (\pi_2 q') = true -> Graph.Directed.Edge w y &g ->
-            Menge.Ordered.test.member y (\pi_2 q') = true
-            \Disjunction y \in \pi_1 q') ->
-          (\forall (v : &K),
-            Menge.Ordered.test.member v (\pi_2 q') = true ->
-            Menge.Ordered.test.member v (search &g q') = true)
-          \Conjunction (\forall (v : &K),
-                          v \in \pi_1 q'
-                          -> Menge.Ordered.test.member v (search &g q') = true)
+            w \in \pi_2 q' -> Graph.Directed.Edge w y &g ->
+            y \in \pi_2 q' \Disjunction y \in \pi_1 q') ->
+          (\forall (v : &K), v \in \pi_2 q' -> v \in search &g q')
+          \Conjunction (\forall (v : &K), v \in \pi_1 q' -> v \in search &g q')
           \Conjunction (\forall (w : &K) (y : &K),
-                          Menge.Ordered.test.member w (search &g q') = true
-                            -> Graph.Directed.Edge w y &g ->
-                          Menge.Ordered.test.member y (search &g q') = true)) ->
+                          w \in search &g q' -> Graph.Directed.Edge w y &g ->
+                          y \in search &g q')) ->
         (\forall (w : &K) (y : &K),
-          Menge.Ordered.test.member w (\pi_2 q) = true -> Graph.Directed.Edge w y &g ->
-          Menge.Ordered.test.member y (\pi_2 q) = true
-          \Disjunction y \in \pi_1 q) ->
-        (\forall (v : &K),
-          Menge.Ordered.test.member v (\pi_2 q) = true ->
-          Menge.Ordered.test.member v (search &g q) = true)
-        \Conjunction (\forall (v : &K),
-                        v \in \pi_1 q
-                        -> Menge.Ordered.test.member v (search &g q) = true)
+          w \in \pi_2 q -> Graph.Directed.Edge w y &g ->
+          y \in \pi_2 q \Disjunction y \in \pi_1 q) ->
+        (\forall (v : &K), v \in \pi_2 q -> v \in search &g q)
+        \Conjunction (\forall (v : &K), v \in \pi_1 q -> v \in search &g q)
         \Conjunction (\forall (w : &K) (y : &K),
-                        Menge.Ordered.test.member w (search &g q) = true
-                          -> Graph.Directed.Edge w y &g ->
-                        Menge.Ordered.test.member y (search &g q) = true).
+                        w \in search &g q -> Graph.Directed.Edge w y &g ->
+                        y \in search &g q).
   {
     intros q IH closed.
     match &q with | introduction todo s end.
@@ -904,8 +879,8 @@ Proof.
       + leibniz (searching.skipping &g &x &rest &s &e) in |- *.
         lemma closed'
           : \forall (w : &K) (y : &K),
-              Menge.Ordered.test.member w &s = true -> Graph.Directed.Edge w y &g ->
-              Menge.Ordered.test.member y &s = true \Disjunction y \in &rest.
+              w \in &s -> Graph.Directed.Edge w y &g ->
+              y \in &s \Disjunction y \in &rest.
         {
           intros w y z f.
           let proof d := &closed &w &y &z &f.
@@ -934,8 +909,8 @@ Proof.
           -- ipso &closure.
       + leibniz (searching.visiting &g &x &rest &s &n) in |- *.
         lemma inserted
-          : \forall (w : &K), Menge.Ordered.test.member w (Menge.Ordered.insert &x &s) = true
-              \Biconditional w = &x \Disjunction Menge.Ordered.test.member w &s = true.
+          : \forall (w : &K),
+              w \in Menge.Ordered.insert &x &s \Biconditional w = &x \Disjunction w \in &s.
         {
           intro w.
           ipso (Menge.Ordered.Law.insertion.membership &x &w &s).
@@ -953,9 +928,8 @@ Proof.
         }
         lemma closed'
           : \forall (w : &K) (y : &K),
-              Menge.Ordered.test.member w (Menge.Ordered.insert &x &s) = true
-                -> Graph.Directed.Edge w y &g ->
-              Menge.Ordered.test.member y (Menge.Ordered.insert &x &s) = true
+              w \in Menge.Ordered.insert &x &s -> Graph.Directed.Edge w y &g ->
+              y \in Menge.Ordered.insert &x &s
               \Disjunction y \in ((Graph.Directed.successors &x &g) \into \List[&K]) ++ &rest.
         {
           intros w y z f.
@@ -995,19 +969,13 @@ Proof.
     (@WF.recursion ((\List[&K]) \Product (Menge.Ordered &K)) (Induced (<)%n0 (measure &g))
       (\fun (q : (\List[&K]) \Product (Menge.Ordered &K)) .
         (\forall (w : &K) (y : &K),
-          Menge.Ordered.test.member w (\pi_2 q) = true -> Graph.Directed.Edge w y &g ->
-          Menge.Ordered.test.member y (\pi_2 q) = true
-          \Disjunction y \in \pi_1 q) ->
-        (\forall (v : &K),
-          Menge.Ordered.test.member v (\pi_2 q) = true ->
-          Menge.Ordered.test.member v (search &g q) = true)
-        \Conjunction (\forall (v : &K),
-                        v \in \pi_1 q
-                        -> Menge.Ordered.test.member v (search &g q) = true)
+          w \in \pi_2 q -> Graph.Directed.Edge w y &g ->
+          y \in \pi_2 q \Disjunction y \in \pi_1 q) ->
+        (\forall (v : &K), v \in \pi_2 q -> v \in search &g q)
+        \Conjunction (\forall (v : &K), v \in \pi_1 q -> v \in search &g q)
         \Conjunction (\forall (w : &K) (y : &K),
-                        Menge.Ordered.test.member w (search &g q) = true
-                          -> Graph.Directed.Edge w y &g ->
-                        Menge.Ordered.test.member y (search &g q) = true))
+                        w \in search &g q -> Graph.Directed.Edge w y &g ->
+                        y \in search &g q))
       (WF.induced.preservation (<)%n0 (measure &g) Nat0_less_than_well_founded)
       &step &p).
 Qed.
@@ -1023,22 +991,14 @@ Theorem reflection
       Assert (test.reachable u v g) \Biconditional Graph.Directed.Reachable u v g.
 Proof.
   intros K E R O u v g.
-  lemma nothing
-    : \forall (w : &K), Menge.Ordered.test.member w {} = true -> \Falsum.
-  {
-    intros w z.
-    leibniz (Menge.Ordered.Law.empty.membership &w) in &z.
-    ex &z quodlibet.
-  }
   divide et impera.
   - intro h.
     let proof m := modus aequans (Assert.Law.specification (test.reachable &u &v &g)), &h.
     lemma visited
-      : \forall (w : &K),
-          Menge.Ordered.test.member w {} = true -> Graph.Directed.Reachable &u w &g.
+      : \forall (w : &K), w \in (\empty : Menge.Ordered &K) -> Graph.Directed.Reachable &u w &g.
     {
       intros w z.
-      ex (&nothing &w &z) quodlibet.
+      ex (Menge.Ordered.Law.empty.membership &w &z) quodlibet.
     }
     lemma listed
       : \forall (w : &K), w \in (&u :: []) -> Graph.Directed.Reachable &u w &g.
@@ -1056,39 +1016,35 @@ Proof.
   - intro r.
     lemma closed
       : \forall (w : &K) (y : &K),
-          Menge.Ordered.test.member w {} = true -> Graph.Directed.Edge w y &g ->
-          Menge.Ordered.test.member y {} = true
-          \Disjunction y \in (&u :: []).
+          w \in (\empty : Menge.Ordered &K) -> Graph.Directed.Edge w y &g ->
+          y \in (\empty : Menge.Ordered &K) \Disjunction y \in (&u :: []).
     {
       intros w y z f.
-      ex (&nothing &w &z) quodlibet.
+      ex (Menge.Ordered.Law.empty.membership &w &z) quodlibet.
     }
     let proof all
       := searching.completeness &g
           ((&u :: []) \product {}%menge_ordered) &closed.
     match &all with | _ rest end.
     match &rest with | listed closure end.
-    lemma start : Menge.Ordered.test.member &u (reachable.vertices &u &g) = true.
+    lemma start : &u \in reachable.vertices &u &g.
     {
       ipso (&listed &u ((refl &u) \disj _)).
     }
     lemma along
       : \forall (a : &K) (b : &K),
           Closure.Transitive (\fun (x : &K) (y : &K) . Graph.Directed.Edge x y &g) a b ->
-          Menge.Ordered.test.member a (reachable.vertices &u &g) = true ->
-          Menge.Ordered.test.member b (reachable.vertices &u &g) = true.
+          a \in reachable.vertices &u &g -> b \in reachable.vertices &u &g.
     {
       ipso
         (Closure.Transitive.induction &K (\fun (x : &K) (y : &K) . Graph.Directed.Edge x y &g)
           (\fun (a : &K) (b : &K) .
-            Menge.Ordered.test.member a (reachable.vertices &u &g) = true ->
-            Menge.Ordered.test.member b (reachable.vertices &u &g) = true)
+            a \in reachable.vertices &u &g -> b \in reachable.vertices &u &g)
           (\fun (a : &K) (b : &K) . \swap (&closure a b))
           (\fun (a : &K) (b : &K) (c : &K) (f : Graph.Directed.Edge a b &g)
               (t : Closure.Transitive (\fun (x : &K) (y : &K) . Graph.Directed.Edge x y &g) b c)
-              (IH : Menge.Ordered.test.member b (reachable.vertices &u &g) = true ->
-                Menge.Ordered.test.member c (reachable.vertices &u &g) = true)
-              (z : Menge.Ordered.test.member a (reachable.vertices &u &g) = true) .
+              (IH : b \in reachable.vertices &u &g -> c \in reachable.vertices &u &g)
+              (z : a \in reachable.vertices &u &g) .
             IH (&closure a b z f))).
     }
     unfold Graph.Directed.Reachable in &r.

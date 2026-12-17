@@ -1014,6 +1014,29 @@ Proof.
   ipso &decided.
 Qed.
 
+(* Map.Law.membership.absence *)
+Theorem absence
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
+      (k : K) (m : T K V),
+      k \notin m \Biconditional find k m = None.
+Proof.
+  intros K R D V k m.
+  divide et impera.
+  - intro absent.
+    match (find &k &m) with | | w end |- f.
+    + quod idem est.
+    + lemma present : \forsome (v : &V), find &k &m = Some v.
+      {
+        exists &w.
+        ipso &f.
+      }
+      ex (&absent (modus aequans (membership.specification &k &m), &present)) quodlibet.
+  - intros none c.
+    match (modus aequans (membership.specification &k &m), &c) with | introduction v f end.
+    leibniz &none in &f.
+    ex &f quodlibet.
+Qed.
+
 (* Map.Law.membership.reflection *)
 Theorem reflection
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
@@ -1086,30 +1109,35 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (j : K) (k : K) (v : V) (m : T K V),
-      test.member j (insert (k \product v) m) = true
-      \Biconditional R j k \Disjunction test.member j m = true.
+      j \in insert (k \product v) m \Biconditional R j k \Disjunction j \in m.
 Proof.
   intros K R D V j k v m.
-  match (&j == &k) with | | end |- c.
-  - modus aequans (Setoid.Decidable.reflection &j &k), &c |- jk.
-    leibniz (Law2.membership.respect &j &k (insert (&k \product &v) &m) &jk) in |- *.
-    unfold test.member in |- *.
-    leibniz (retrieval &k &v &m) in |- *.
-    divide et impera.
-    + intro t.
-      disj &jk, _.
-    + intro d.
-      quod idem est.
-  - modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &c |- jk.
-    unfold test.member in |- *.
-    leibniz (independence &j &k &v &m &jk) in |- *.
-    divide et impera.
-    + intro t.
-      disj _, &t.
-    + intro d.
-      match &d with | e | t end.
-      * ex (&jk &e) quodlibet.
-      * ipso &t.
+  lemma decided
+    : test.member &j (insert (&k \product &v) &m) = true
+      \Biconditional &R &j &k \Disjunction test.member &j &m = true.
+  {
+    match (&j == &k) with | | end |- c.
+    - modus aequans (Setoid.Decidable.reflection &j &k), &c |- jk.
+      leibniz (Law2.membership.respect &j &k (insert (&k \product &v) &m) &jk) in |- *.
+      unfold test.member in |- *.
+      leibniz (retrieval &k &v &m) in |- *.
+      divide et impera.
+      + intro t.
+        disj &jk, _.
+      + intro d.
+        quod idem est.
+    - modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &c |- jk.
+      unfold test.member in |- *.
+      leibniz (independence &j &k &v &m &jk) in |- *.
+      divide et impera.
+      + intro t.
+        disj _, &t.
+      + intro d.
+        match &d with | e | t end.
+        * ex (&jk &e) quodlibet.
+        * ipso &t.
+  }
+  ipso &decided.
 Qed.
 
 (* Inserting at two unrelated keys in either order gives equivalent maps. *)
@@ -1165,48 +1193,42 @@ Module size. (* Map.Law.insertion.size *)
 Theorem growth
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
-      test.member k m = false
-      -> \cardinality (insert (k \product v) m) = (\increment (\cardinality m)).
+      k \notin m -> \cardinality (insert (k \product v) m) = (\increment (\cardinality m)).
 Proof.
   intros K R D V k v m t.
-  apply \delta-reduction test.member to &t.
-  apply \beta-reduction to &t.
-  leibniz (conversion1.search &k &m) in &t.
+  modus aequans (membership.absence &k &m), &t |- f.
+  leibniz (conversion1.search &k &m) in &f.
   leibniz
     <- (conversion1.size (insert (&k \product &v) &m)),
     <- (conversion1.size &m)
     in |- *.
   leibniz (conversion (&k \product &v) &m) in |- *.
-  match (Map.list.find &k (&m \into \List[&K \Product &V])) with | | w end |- f.
-  - let proof u := untouched &k (&m \into \List[&K \Product &V]) &f.
-    ipso
-      (trans
-        (congru ((\cardinality) \compose (::) (&k \product &v)), &u),
-        (List.Law.length.case.recurrence (&k \product &v) (&m \into \List[&K \Product &V]))).
-  - ex &t quodlibet.
+  let proof u := untouched &k (&m \into \List[&K \Product &V]) &f.
+  ipso
+    (trans
+      (congru ((\cardinality) \compose (::) (&k \product &v)), &u),
+      (List.Law.length.case.recurrence (&k \product &v) (&m \into \List[&K \Product &V]))).
 Qed.
 
 (* Map.Law.insertion.size.invariance *)
 Theorem invariance
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
-      test.member k m = true -> \cardinality (insert (k \product v) m) = \cardinality m.
+      k \in m -> \cardinality (insert (k \product v) m) = \cardinality m.
 Proof.
   intros K R D V k v m t.
-  apply \delta-reduction test.member to &t.
-  apply \beta-reduction to &t.
-  leibniz (conversion1.search &k &m) in &t.
+  match (modus aequans (membership.specification &k &m), &t) with | introduction w f end.
+  leibniz (conversion1.search &k &m) in &f.
   leibniz
     <- (conversion1.size (insert (&k \product &v) &m)),
     <- (conversion1.size &m)
     in |- *.
   leibniz (conversion (&k \product &v) &m) in |- *.
-  match (Map.list.find &k (&m \into \List[&K \Product &V])) with | | w end |- f.
-  - ex &t quodlibet.
-  - ipso
-      (trans
-        (List.Law.length.case.recurrence (&k \product &v) (Map.list.remove &k (&m \into \List[&K \Product &V]))),
-        (dropped &k &w _ (conversion1.distinctness &m) &f)).
+  ipso
+    (trans
+      (List.Law.length.case.recurrence (&k \product &v)
+        (Map.list.remove &k (&m \into \List[&K \Product &V]))),
+      (dropped &k &w _ (conversion1.distinctness &m) &f)).
 Qed.
 
 End size. (* Map.Law.insertion.size *)
@@ -1326,28 +1348,26 @@ Module extension. (* Map.Law.extension *)
 Theorem retrieval
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
-      test.member k m = false -> find k (extend (k \product v) m) = Some v.
+      k \notin m -> find k (extend (k \product v) m) = Some v.
 Proof.
   intros K R D V k v m t.
-  unfold test.member in &t.
+  modus aequans (membership.absence &k &m), &t |- none.
   leibniz (extended &k &v &m) in |- *.
-  match (find &k &m) with | | w end.
-  - ipso (insertion.retrieval &k &v &m).
-  - ex &t quodlibet.
+  leibniz &none in |- *.
+  ipso (insertion.retrieval &k &v &m).
 Qed.
 
 (* Map.Law.extension.preservation *)
 Theorem preservation
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
-      test.member k m = true -> extend (k \product v) m = m.
+      k \in m -> extend (k \product v) m = m.
 Proof.
   intros K R D V k v m t.
-  unfold test.member in &t.
+  match (modus aequans (membership.specification &k &m), &t) with | introduction w found end.
   leibniz (extended &k &v &m) in |- *.
-  match (find &k &m) with | | w end.
-  - ex &t quodlibet.
-  - quod idem est.
+  leibniz &found in |- *.
+  quod idem est.
 Qed.
 
 (* Map.Law.extension.independence *)
@@ -1369,23 +1389,21 @@ Module size. (* Map.Law.extension.size *)
 Theorem growth
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
-      test.member k m = false
-      -> \cardinality (extend (k \product v) m) = (\increment (\cardinality m)).
+      k \notin m -> \cardinality (extend (k \product v) m) = (\increment (\cardinality m)).
 Proof.
   intros K R D V k v m t.
   let proof g := insertion.size.growth &k &v &m &t.
   leibniz (extended &k &v &m) in |- *.
-  unfold test.member in &t.
-  match (find &k &m) with | | w end.
-  - ipso &g.
-  - ex &t quodlibet.
+  modus aequans (membership.absence &k &m), &t |- none.
+  leibniz &none in |- *.
+  ipso &g.
 Qed.
 
 (* Map.Law.extension.size.invariance *)
 Theorem invariance
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
-      test.member k m = true -> \cardinality (extend (k \product v) m) = \cardinality m.
+      k \in m -> \cardinality (extend (k \product v) m) = \cardinality m.
 Proof.
   intros K R D V k v m t.
   leibniz (preservation &k &v &m &t) in |- *.
@@ -1443,29 +1461,34 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (j : K) (k : K) (m : T K V),
-      test.member j (remove k m) = true
-      \Biconditional test.member j m = true \Conjunction (\neg (R j k)).
+      j \in remove k m \Biconditional j \in m \Conjunction (\neg (R j k)).
 Proof.
   intros K R D V j k m.
-  match (&j == &k) with | | end |- c.
-  - modus aequans (Setoid.Decidable.reflection &j &k), &c |- jk.
-    unfold test.member in |- *.
-    leibniz (search.respect &j &k (remove &k &m) &jk) in |- *.
-    leibniz (absence &k &m) in |- *.
-    divide et impera.
-    + quod est absurdum.
-    + intro h.
-      match &h with | _ n end.
-      ex (&n &jk) quodlibet.
-  - modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &c |- jk.
-    unfold test.member in |- *.
-    leibniz (independence &j &k &m &jk) in |- *.
-    divide et impera.
-    + intro t.
-      conj &t, &jk.
-    + intro h.
-      match &h with | t _ end.
-      ipso &t.
+  lemma decided
+    : test.member &j (remove &k &m) = true
+      \Biconditional test.member &j &m = true \Conjunction (\neg (&R &j &k)).
+  {
+    match (&j == &k) with | | end |- c.
+    - modus aequans (Setoid.Decidable.reflection &j &k), &c |- jk.
+      unfold test.member in |- *.
+      leibniz (search.respect &j &k (remove &k &m) &jk) in |- *.
+      leibniz (absence &k &m) in |- *.
+      divide et impera.
+      + quod est absurdum.
+      + intro h.
+        match &h with | _ n end.
+        ex (&n &jk) quodlibet.
+    - modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &c |- jk.
+      unfold test.member in |- *.
+      leibniz (independence &j &k &m &jk) in |- *.
+      divide et impera.
+      + intro t.
+        conj &t, &jk.
+      + intro h.
+        match &h with | t _ end.
+        ipso &t.
+  }
+  ipso &decided.
 Qed.
 
 Module size. (* Map.Law.removal.size *)
@@ -1474,39 +1497,35 @@ Module size. (* Map.Law.removal.size *)
 Theorem shrinkage
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
-      test.member k m = true -> (\increment (\cardinality (remove k m))) = \cardinality m.
+      k \in m -> (\increment (\cardinality (remove k m))) = \cardinality m.
 Proof.
   intros K R D V k m t.
-  unfold test.member in &t.
-  leibniz (conversion1.search &k &m) in &t.
+  match (modus aequans (membership.specification &k &m), &t) with | introduction w f end.
+  leibniz (conversion1.search &k &m) in &f.
   leibniz
     <- (conversion1.size (remove &k &m)),
     <- (conversion1.size &m)
     in |- *.
   leibniz (conversion &k &m) in |- *.
-  match (Map.list.find &k (&m \into \List[&K \Product &V])) with | | w end |- f.
-  - ex &t quodlibet.
-  - ipso (dropped &k &w _ (conversion1.distinctness &m) &f).
+  ipso (dropped &k &w _ (conversion1.distinctness &m) &f).
 Qed.
 
 (* Map.Law.removal.size.invariance *)
 Theorem invariance
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
-      test.member k m = false -> \cardinality (remove k m) = \cardinality m.
+      k \notin m -> \cardinality (remove k m) = \cardinality m.
 Proof.
   intros K R D V k m t.
-  unfold test.member in &t.
-  leibniz (conversion1.search &k &m) in &t.
+  modus aequans (membership.absence &k &m), &t |- f.
+  leibniz (conversion1.search &k &m) in &f.
   leibniz
     <- (conversion1.size (remove &k &m)),
     <- (conversion1.size &m)
     in |- *.
   leibniz (conversion &k &m) in |- *.
-  match (Map.list.find &k (&m \into \List[&K \Product &V])) with | | w end |- f.
-  - leibniz (untouched &k (&m \into \List[&K \Product &V]) &f) in |- *.
-    quod idem est.
-  - ex &t quodlibet.
+  leibniz (untouched &k (&m \into \List[&K \Product &V]) &f) in |- *.
+  quod idem est.
 Qed.
 
 End size. (* Map.Law.removal.size *)
@@ -1665,32 +1684,37 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) (k : K) (m1 : T K V) (m2 : T K V),
-      test.member k (union f m1 m2) = true
-      \Biconditional test.member k m1 = true \Disjunction test.member k m2 = true.
+      k \in union f m1 m2 \Biconditional k \in m1 \Disjunction k \in m2.
 Proof.
   intros K R D V f k m1 m2.
-  unfold test.member in |- *.
-  leibniz (retrieval &f &k &m1 &m2) in |- *.
-  match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl.
-  - divide et impera.
-    + quod est absurdum.
-    + intro d.
-      match &d with | e | e end; ex &e quodlibet.
-  - divide et impera.
-    + intro t.
-      disj _, &t.
-    + intro d.
-      quod idem est.
-  - divide et impera.
-    + intro t.
-      disj &t, _.
-    + intro d.
-      quod idem est.
-  - divide et impera.
-    + intro t.
-      disj &t, _.
-    + intro d.
-      quod idem est.
+  lemma decided
+    : test.member &k (union &f &m1 &m2) = true
+      \Biconditional test.member &k &m1 = true \Disjunction test.member &k &m2 = true.
+  {
+    unfold test.member in |- *.
+    leibniz (retrieval &f &k &m1 &m2) in |- *.
+    match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl.
+    - divide et impera.
+      + quod est absurdum.
+      + intro d.
+        match &d with | e | e end; ex &e quodlibet.
+    - divide et impera.
+      + intro t.
+        disj _, &t.
+      + intro d.
+        quod idem est.
+    - divide et impera.
+      + intro t.
+        disj &t, _.
+      + intro d.
+        quod idem est.
+    - divide et impera.
+      + intro t.
+        disj &t, _.
+      + intro d.
+        quod idem est.
+  }
+  ipso &decided.
 Qed.
 
 (* Map.Law.union.associativity *)
@@ -1904,33 +1928,38 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) (k : K) (m1 : T K V) (m2 : T K V),
-      test.member k (intersection f m1 m2) = true
-      \Biconditional test.member k m1 = true \Conjunction test.member k m2 = true.
+      k \in intersection f m1 m2 \Biconditional k \in m1 \Conjunction k \in m2.
 Proof.
   intros K R D V f k m1 m2.
-  unfold test.member in |- *.
-  leibniz (retrieval &f &k &m1 &m2) in |- *.
-  match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl.
-  - divide et impera.
-    + quod est absurdum.
-    + intro c.
-      match &c with | e _ end.
-      ex &e quodlibet.
-  - divide et impera.
-    + quod est absurdum.
-    + intro c.
-      match &c with | e _ end.
-      ex &e quodlibet.
-  - divide et impera.
-    + quod est absurdum.
-    + intro c.
-      match &c with | _ e end.
-      ex &e quodlibet.
-  - divide et impera.
-    + intro t.
-      ipso ((Identity.reflexivity true) \conj (Identity.reflexivity true)).
-    + intro c.
-      quod idem est.
+  lemma decided
+    : test.member &k (intersection &f &m1 &m2) = true
+      \Biconditional test.member &k &m1 = true \Conjunction test.member &k &m2 = true.
+  {
+    unfold test.member in |- *.
+    leibniz (retrieval &f &k &m1 &m2) in |- *.
+    match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl.
+    - divide et impera.
+      + quod est absurdum.
+      + intro c.
+        match &c with | e _ end.
+        ex &e quodlibet.
+    - divide et impera.
+      + quod est absurdum.
+      + intro c.
+        match &c with | e _ end.
+        ex &e quodlibet.
+    - divide et impera.
+      + quod est absurdum.
+      + intro c.
+        match &c with | _ e end.
+        ex &e quodlibet.
+    - divide et impera.
+      + intro t.
+        ipso ((Identity.reflexivity true) \conj (Identity.reflexivity true)).
+      + intro c.
+        quod idem est.
+  }
+  ipso &decided.
 Qed.
 
 (* Map.Law.intersection.associativity *)
@@ -2199,8 +2228,7 @@ Module list. (* Map.Law.keys.list *)
 Theorem membership
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
-      test.member k m = true
-      \Biconditional (\forsome (k' : K), R k k' \Conjunction (k' \in keys.list m)%list).
+      k \in m \Biconditional (\forsome (k' : K), R k k' \Conjunction k' \in keys.list m).
 Proof.
   intros K R D V k m.
   let proof s := membership.specification &k &m.
@@ -2257,13 +2285,12 @@ Proof.
   let proof a := List.Law.quantification.any.reflection (\fun (x : &K) . &k == x) (keys.list &m).
   let proof b
     := List.Law.quantification.any.specification (\fun (x : &K) . (&k == x) = true) (keys.list &m).
-  lemma x : Menge.test.member &k (keys.menge &m) = true \Biconditional test.member &k &m = true.
+  lemma x : &k \in keys.menge &m \Biconditional &k \in &m.
   {
     divide et impera.
     - intro t.
       match (modus aequans &i, &t) with | e | y end.
-      + leibniz (Menge.Law.empty.membership &k) in &e.
-        ex &e quodlibet.
+      + ex (Menge.Law.empty.membership &k &e) quodlibet.
       + match (modus aequans &b, (modus aequans &a, &y)) with | introduction k' parts end.
         match &parts with | c r end.
         lemma w : \forsome (z : &K), &R &k z \Conjunction (z \in keys.list &m).
@@ -2285,7 +2312,6 @@ Proof.
   ipso (Bool.Law.truth.extensionality _ _ &x).
 Qed.
 
-(* The empty map has no keys. *)
 (* The keys of a union are the keys of either map, whatever [f] merges. *)
 (* Map.Law.keys.menge.union *)
 Theorem union
@@ -2298,7 +2324,11 @@ Proof.
   unfold Menge.EquivalentTo in |- *.
   intro a.
   leibniz (membership &a (Map.union &f &m1 &m2)) in |- *.
-  let proof r := Menge.Law.union.membership &a (keys.menge &m1) (keys.menge &m2).
+  let proof r
+    : Menge.test.member &a (Menge.union (keys.menge &m1) (keys.menge &m2)) = true
+      \Biconditional Menge.test.member &a (keys.menge &m1) = true
+        \Disjunction Menge.test.member &a (keys.menge &m2) = true
+    := Menge.Law.union.membership &a (keys.menge &m1) (keys.menge &m2).
   leibniz
     -> (membership &a &m1),
     -> (membership &a &m2)
@@ -2320,7 +2350,11 @@ Proof.
   unfold Menge.EquivalentTo in |- *.
   intro a.
   leibniz (membership &a (Map.intersection &f &m1 &m2)) in |- *.
-  let proof r := Menge.Law.intersection.membership &a (keys.menge &m1) (keys.menge &m2).
+  let proof r
+    : Menge.test.member &a (Menge.intersection (keys.menge &m1) (keys.menge &m2)) = true
+      \Biconditional Menge.test.member &a (keys.menge &m1) = true
+        \Conjunction Menge.test.member &a (keys.menge &m2) = true
+    := Menge.Law.intersection.membership &a (keys.menge &m1) (keys.menge &m2).
   leibniz
     -> (membership &a &m1),
     -> (membership &a &m2)
@@ -2338,6 +2372,7 @@ Module empty2. (* Map.Law.empty *)
 
 Module keys. (* Map.Law.empty.keys *)
 
+(* The empty map has no keys. *)
 (* Map.Law.empty.keys.menge *)
 Theorem menge
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} (V : \Universe),
@@ -2347,7 +2382,6 @@ Proof.
   unfold Menge.EquivalentTo in |- *.
   intro a.
   leibniz (keys.menge.membership &a (\empty : T &K &V)) in |- *.
-  leibniz (Menge.Law.empty.membership &a) in |- *.
   quod idem est.
 Qed.
 

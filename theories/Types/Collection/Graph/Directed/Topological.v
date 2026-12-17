@@ -283,8 +283,7 @@ Proof.
     unfold Graph.Directed.Edge, Graph.Directed.test.edge, Graph.Directed.successors in &h.
     match (Map.Ordered.find &u &m) with | | s end.
     - unfold Option.unwrap.or in &h.
-      leibniz (Menge.Ordered.Law.empty.membership &v) in &h.
-      ex &h quodlibet.
+      ex (Menge.Ordered.Law.empty.membership &v &h) quodlibet.
     - quod idem est.
   }
   ipso &found.

@@ -424,22 +424,10 @@ Module membership. (* Map.Avl.Annotated.Law.membership *)
 Theorem insertion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {A : \Universe} (j : K) (k : K) (a : A) (m : Map.Avl K A),
-      j = k \Disjunction Map.Avl.test.member j m = true ->
-      Map.Avl.test.member j (Map.Avl.insert (k \product a) m) = true.
+      j = k \Disjunction j \in m -> j \in Map.Avl.insert (k \product a) m.
 Proof.
   intros K E R O A j k a m h.
-  unfold Map.Avl.test.member in |- *.
-  match (&j == &k) with | true | false end |- c.
-  - let proof e := modus aequans (Setoid.Decidable.reflection &j &k), &c.
-    leibniz &e in |- *.
-    leibniz (Map.Avl.Law.insertion.retrieval &k &a &m) in |- *.
-    quod idem est.
-  - let proof n := modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &c.
-    leibniz (Map.Avl.Law.insertion.independence &j &k &a &m &n) in |- *.
-    match &h with | e | p end.
-    + ex (&n &e) quodlibet.
-    + unfold Map.Avl.test.member in &p.
-      ipso &p.
+  ipso (modus aequans (Map.Avl.Law.insertion.membership &j &k &a &m), &h).
 Qed.
 
 (* Map.Avl.Annotated.Law.membership.scaling *)
@@ -471,23 +459,21 @@ Theorem accumulation
       {O' : Ordered R'} (plus : A -> A -> A) (zero : A) (h : K -> K') (g : K -> V -> A)
       (m : Map.Avl K V) (init : Map.Avl K' A)
       (u : K'),
-      Map.Avl.test.member u init = true
+      u \in init
       \Disjunction (\forsome (p : K \Product V),
                       (p \in (m \into \List[K \Product V]))%list \Conjunction h (\pi_1 p) = u) ->
-      Map.Avl.test.member u (accumulate plus zero h g m init) = true.
+      u \in accumulate plus zero h g m init.
 Proof.
   intros K E R O V A K' E' R' O' plus zero h g m init u hu.
   lemma kept
     : \forall (l : \List[&K \Product &V]) (acc : Map.Avl &K' &A),
-        Map.Avl.test.member &u acc = true ->
-        Map.Avl.test.member &u
-          (List.fold.left
-            (\fun (acc0 : Map.Avl &K' &A) (p : &K \Product &V) .
-              Map.Avl.insert ((&h (\pi_1 p)) \product (&plus (annotation &zero (&h (\pi_1 p)) acc0)
-                  (&g (\pi_1 p) (\pi_2 p))))
-                acc0)
-            acc l)
-        = true.
+        &u \in acc ->
+        &u \in List.fold.left
+          (\fun (acc0 : Map.Avl &K' &A) (p : &K \Product &V) .
+            Map.Avl.insert ((&h (\pi_1 p)) \product (&plus (annotation &zero (&h (\pi_1 p)) acc0)
+                (&g (\pi_1 p) (\pi_2 p))))
+              acc0)
+          acc l.
   {
     intro l.
     match &l with | | p l' by IH end by List.induction.
@@ -507,14 +493,12 @@ Proof.
   lemma added
     : \forall (l : \List[&K \Product &V]) (acc : Map.Avl &K' &A),
         (\forsome (p : &K \Product &V), (p \in l)%list \Conjunction &h (\pi_1 p) = &u) ->
-        Map.Avl.test.member &u
-          (List.fold.left
-            (\fun (acc0 : Map.Avl &K' &A) (p : &K \Product &V) .
-              Map.Avl.insert ((&h (\pi_1 p)) \product (&plus (annotation &zero (&h (\pi_1 p)) acc0)
-                  (&g (\pi_1 p) (\pi_2 p))))
-                acc0)
-            acc l)
-        = true.
+        &u \in List.fold.left
+          (\fun (acc0 : Map.Avl &K' &A) (p : &K \Product &V) .
+            Map.Avl.insert ((&h (\pi_1 p)) \product (&plus (annotation &zero (&h (\pi_1 p)) acc0)
+                (&g (\pi_1 p) (\pi_2 p))))
+              acc0)
+          acc l.
   {
     intro l.
     match &l with | | q l' by IH end by List.induction.
@@ -564,8 +548,7 @@ Theorem addition
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {A : \Universe} (plus : A -> A -> A) (zero : A) (m1 : Map.Avl K A)
       (m2 : Map.Avl K A) (k : K),
-      Map.Avl.test.member k m1 = true \Disjunction Map.Avl.test.member k m2 = true ->
-      Map.Avl.test.member k (add plus zero m1 m2) = true.
+      k \in m1 \Disjunction k \in m2 -> k \in add plus zero m1 m2.
 Proof.
   intros K E R O A plus zero m1 m2 k h.
   match &h with | c1 | c2 end.
@@ -573,8 +556,9 @@ Proof.
       := membership.accumulation &plus &zero (\identity) (\right)
           &m2 &m1 &k (&c1 \disj _).
     ipso facto.
-  - unfold Map.Avl.test.member in &c2.
-    match (Map.Avl.find &k &m2) with | | v end |- f; try? [quod est absurdum].
+  - match (modus aequans (Map.Avl.Law.membership.specification &k &m2), &c2) with
+    | introduction v f
+    end.
     let proof cp := modus aequans (Map.Avl.Law.conversion.retrieval &k &v &m2), &f.
     lemma w
       : \forsome (p : &K \Product &A),
@@ -1400,8 +1384,7 @@ Lemma left_inclusion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} {A : \Universe} (plus : A -> A -> A) (zero : A)
       (m1 : Map.Avl K A) (m2 : Map.Avl K A) (k : K),
-      Map.Avl.test.member k m1 = true ->
-      (k \in Map.Avl.keys.list (add plus zero m1 m2))%list.
+      k \in m1 -> k \in Map.Avl.keys.list (add plus zero m1 m2).
 Proof.
   intros K E R O A plus zero m1 m2 k c.
   let proof facto
@@ -1417,8 +1400,7 @@ Lemma right_inclusion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} {A : \Universe} (plus : A -> A -> A) (zero : A)
       (m1 : Map.Avl K A) (m2 : Map.Avl K A) (k : K),
-      Map.Avl.test.member k m2 = true ->
-      (k \in Map.Avl.keys.list (add plus zero m1 m2))%list.
+      k \in m2 -> k \in Map.Avl.keys.list (add plus zero m1 m2).
 Proof.
   intros K E R O A plus zero m1 m2 k c.
   let proof facto
@@ -1454,7 +1436,7 @@ Theorem representation
       {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (m : Map.Avl K A) (L : \List[K]),
       List.Sorted (\precedes) L ->
-      (\forall (k : K), Map.Avl.test.member k m = true -> (k \in L)%list) ->
+      (\forall (k : K), k \in m -> k \in L) ->
       sum plus zero m = List.fold.map plus zero (\fun (k : K) . annotation zero k m) L.
 Proof.
   intros K E R O A plus zero M m L sL hL.
@@ -1600,8 +1582,8 @@ Proof.
   let proof in1 := addition.left_inclusion &plus &zero &m1 &m2.
   let proof in2 := addition.right_inclusion &plus &zero &m1 &m2.
   lemma in3
-    : \forall (k : &K), Map.Avl.test.member k (add &plus &zero &m1 &m2) = true ->
-        (k \in Map.Avl.keys.list (add &plus &zero &m1 &m2))%list.
+    : \forall (k : &K),
+        k \in add &plus &zero &m1 &m2 -> k \in Map.Avl.keys.list (add &plus &zero &m1 &m2).
   {
     intros k c.
     let proof facto
@@ -2278,8 +2260,7 @@ Proof.
         ipso &s.
   }
   lemma listed
-    : \forall (j : &K), Map.Avl.test.member j &m = true ->
-        (j \in Map.Avl.keys.list &m)%list.
+    : \forall (j : &K), j \in &m -> j \in Map.Avl.keys.list &m.
   {
     intros j c.
     ipso (modus aequans (Map.Avl.Law.keys.list.membership j &m), &c).

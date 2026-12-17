@@ -2610,14 +2610,13 @@ Example types_collection_all_delivers_menge_ordered_membership_extensionality
 
 Example types_collection_all_delivers_menge_ordered_emptiness
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A),
-      Menge.Ordered.test.member a (Menge.Ordered.empty) = false
+      a \notin (\empty : Menge.Ordered A)
   := @Menge.Ordered.Law.empty.membership.
 
 Example types_collection_all_delivers_menge_ordered_insertion_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (b : A) (s : Menge.Ordered A),
-      Menge.Ordered.test.member b (Menge.Ordered.insert a s) = true
-      <-> b = a \/ Menge.Ordered.test.member b s = true
+      b \in Menge.Ordered.insert a s <-> b = a \/ b \in s
   := @Menge.Ordered.Law.insertion.membership.
 
 Example types_collection_all_computes_menge_ordered_remove
@@ -2636,8 +2635,7 @@ Example types_collection_all_computes_menge_ordered_remove
 Example types_collection_all_delivers_menge_ordered_removal_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (b : A) (s : Menge.Ordered A),
-      Menge.Ordered.test.member b (Menge.Ordered.remove a s) = true
-      <-> Menge.Ordered.test.member b s = true /\ ~ (b = a)
+      b \in Menge.Ordered.remove a s <-> b \in s /\ ~ (b = a)
   := @Menge.Ordered.Law.removal.membership.
 
 Example types_collection_all_delivers_menge_ordered_conversion_size
@@ -2648,29 +2646,27 @@ Example types_collection_all_delivers_menge_ordered_conversion_size
 Example types_collection_all_delivers_menge_ordered_insertion_size_growth
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (s : Menge.Ordered A),
-      Menge.Ordered.test.member a s = false ->
+      a \notin s ->
       Menge.Ordered.size (Menge.Ordered.insert a s) = (\increment (Menge.Ordered.size s))%nat0_fast
   := @Menge.Ordered.Law.insertion.size.growth.
 
 Example types_collection_all_delivers_menge_ordered_insertion_size_invariance
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (s : Menge.Ordered A),
-      Menge.Ordered.test.member a s = true
-        -> Menge.Ordered.size (Menge.Ordered.insert a s) = Menge.Ordered.size s
+      a \in s -> Menge.Ordered.size (Menge.Ordered.insert a s) = Menge.Ordered.size s
   := @Menge.Ordered.Law.insertion.size.invariance.
 
 Example types_collection_all_delivers_menge_ordered_removal_size_shrinkage
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (s : Menge.Ordered A),
-      Menge.Ordered.test.member a s = true ->
+      a \in s ->
       (\increment (Menge.Ordered.size (Menge.Ordered.remove a s)))%nat0_fast = Menge.Ordered.size s
   := @Menge.Ordered.Law.removal.size.shrinkage.
 
 Example types_collection_all_delivers_menge_ordered_removal_size_invariance
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (s : Menge.Ordered A),
-      Menge.Ordered.test.member a s = false
-        -> Menge.Ordered.size (Menge.Ordered.remove a s) = Menge.Ordered.size s
+      a \notin s -> Menge.Ordered.size (Menge.Ordered.remove a s) = Menge.Ordered.size s
   := @Menge.Ordered.Law.removal.size.invariance.
 
 Example types_collection_all_computes_menge_ordered_from_list_fold
@@ -2697,7 +2693,7 @@ Example types_collection_all_delivers_menge_ordered_conversion_list_appending
 Example types_collection_all_delivers_menge_ordered_conversion_list_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (l : List A),
-      Menge.Ordered.test.member a (l \into Menge.Ordered A) = true <-> a \in l
+      a \in (l \into Menge.Ordered A) <-> a \in l
   := @Menge.Ordered.Law.conversion.list.membership.
 
 Example types_collection_all_computes_menge_ordered_operations
@@ -2724,23 +2720,19 @@ Example types_collection_all_computes_menge_ordered_operations
 Example types_collection_all_delivers_menge_ordered_insertion_iteration_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (s0 : Menge.Ordered A) (k : List A),
-      Menge.Ordered.test.member a
-        (List.fold.left (\swap Menge.Ordered.insert) s0 k)
-      = true
-      <-> Menge.Ordered.test.member a s0 = true \/ a \in k
+      a \in List.fold.left (\swap Menge.Ordered.insert) s0 k <-> a \in s0 \/ a \in k
   := @Menge.Ordered.Law.insertion.iteration.membership.
 
 Example types_collection_all_delivers_menge_ordered_conversion_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (s : Menge.Ordered A),
-      Menge.Ordered.test.member a s = true <-> a \in (s \into \List[A])
+      a \in s <-> a \in (s \into \List[A])
   := @Menge.Ordered.Law.conversion.membership.
 
 Example types_collection_all_delivers_menge_ordered_filtering_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (p : A -> Bool) (b : A) (s : Menge.Ordered A),
-      Menge.Ordered.test.member b (Menge.Ordered.filter p s) = true
-      <-> Menge.Ordered.test.member b s = true /\ p b = true
+      b \in Menge.Ordered.filter p s <-> b \in s /\ p b = true
   := @Menge.Ordered.Law.filtering.membership.
 
 Example types_collection_all_delivers_menge_ordered_filtering_size_bound
@@ -2752,8 +2744,7 @@ Example types_collection_all_delivers_menge_ordered_filtering_size_bound
 Example types_collection_all_delivers_menge_ordered_union_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (b : A) (s : Menge.Ordered A) (t : Menge.Ordered A),
-      Menge.Ordered.test.member b (Menge.Ordered.union s t) = true
-      <-> Menge.Ordered.test.member b s = true \/ Menge.Ordered.test.member b t = true
+      b \in Menge.Ordered.union s t <-> b \in s \/ b \in t
   := @Menge.Ordered.Law.union.membership.
 
 Example types_collection_all_delivers_menge_ordered_union_size_extensivity
@@ -2765,8 +2756,7 @@ Example types_collection_all_delivers_menge_ordered_union_size_extensivity
 Example types_collection_all_delivers_menge_ordered_intersection_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (b : A) (s : Menge.Ordered A) (t : Menge.Ordered A),
-      Menge.Ordered.test.member b (Menge.Ordered.intersection s t) = true
-      <-> Menge.Ordered.test.member b s = true /\ Menge.Ordered.test.member b t = true
+      b \in Menge.Ordered.intersection s t <-> b \in s /\ b \in t
   := @Menge.Ordered.Law.intersection.membership.
 
 Example types_collection_all_delivers_menge_ordered_intersection_size_bound
@@ -2778,8 +2768,7 @@ Example types_collection_all_delivers_menge_ordered_intersection_size_bound
 Example types_collection_all_delivers_menge_ordered_difference_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (b : A) (s : Menge.Ordered A) (t : Menge.Ordered A),
-      Menge.Ordered.test.member b (Menge.Ordered.difference s t) = true
-      <-> Menge.Ordered.test.member b s = true /\ Menge.Ordered.test.member b t = false
+      b \in Menge.Ordered.difference s t <-> b \in s /\ b \notin t
   := @Menge.Ordered.Law.difference.membership.
 
 Example types_collection_all_delivers_menge_ordered_inclusion_reflection
@@ -2787,7 +2776,7 @@ Example types_collection_all_delivers_menge_ordered_inclusion_reflection
       (O : Ordered R) (s : Menge.Ordered A) (t : Menge.Ordered A),
       Menge.Ordered.test.included s t = true
       <-> (forall (x : A),
-        Menge.Ordered.test.member x s = true -> Menge.Ordered.test.member x t = true)
+        x \in s -> x \in t)
   := @Menge.Ordered.Law.inclusion.reflection.
 
 Example types_collection_all_delivers_menge_ordered_inclusion_reflexivity
@@ -3042,40 +3031,37 @@ Example types_collection_all_delivers_menge_membership_respect
 
 Example types_collection_all_delivers_menge_insertion_membership
   : forall (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) (a : A) (b : A) (s : Menge A),
-      Menge.test.member b (Menge.insert a s) = true <-> R b a \/ Menge.test.member b s = true
+      b \in Menge.insert a s <-> R b a \/ b \in s
   := @Menge.Law.insertion.membership.
 
 Example types_collection_all_delivers_menge_removal_membership
   : forall (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) (a : A) (b : A) (s : Menge A),
-      Menge.test.member b (Menge.remove a s) = true <-> Menge.test.member b s = true /\ ~ (R b a)
+      b \in Menge.remove a s <-> b \in s /\ ~ (R b a)
   := @Menge.Law.removal.membership.
 
 Example types_collection_all_delivers_menge_filtering_membership
   : forall (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) (p : A -> Bool) (b : A)
         (s : Menge A),
       (forall (x : A) (y : A), R x y -> p x = p y) ->
-      Menge.test.member b (Menge.filter p s) = true <-> Menge.test.member b s = true /\ p b = true
+      b \in Menge.filter p s <-> b \in s /\ p b = true
   := @Menge.Law.filtering.membership.
 
 Example types_collection_all_delivers_menge_union_membership
   : forall (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) (b : A) (s : Menge A)
         (t : Menge A),
-      Menge.test.member b (Menge.union s t) = true
-      <-> Menge.test.member b s = true \/ Menge.test.member b t = true
+      b \in Menge.union s t <-> b \in s \/ b \in t
   := @Menge.Law.union.membership.
 
 Example types_collection_all_delivers_menge_intersection_membership
   : forall (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) (b : A) (s : Menge A)
         (t : Menge A),
-      Menge.test.member b (Menge.intersection s t) = true
-      <-> Menge.test.member b s = true /\ Menge.test.member b t = true
+      b \in Menge.intersection s t <-> b \in s /\ b \in t
   := @Menge.Law.intersection.membership.
 
 Example types_collection_all_delivers_menge_difference_membership
   : forall (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) (b : A) (s : Menge A)
         (t : Menge A),
-      Menge.test.member b (Menge.difference s t) = true
-      <-> Menge.test.member b s = true /\ Menge.test.member b t = false
+      b \in Menge.difference s t <-> b \in s /\ b \notin t
   := @Menge.Law.difference.membership.
 
 Example types_collection_all_delivers_menge_equality_reflection
@@ -3135,63 +3121,63 @@ Example types_collection_all_computes_menge_ordered_lookups
 Example types_collection_all_delivers_menge_ordered_minimum_absence_specification
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (s : Menge.Ordered A),
-      Menge.Ordered.minimum s = None <-> (forall (a : A), Menge.Ordered.test.member a s = false)
+      Menge.Ordered.minimum s = None <-> (forall (a : A), a \notin s)
   := @Menge.Ordered.Law.minimum.absence.specification.
 
 Example types_collection_all_delivers_menge_ordered_minimum_specification
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (s : Menge.Ordered A),
       Menge.Ordered.minimum s = Some a
-      <-> Menge.Ordered.test.member a s = true
-          /\ (forall (b : A), Menge.Ordered.test.member b s = true -> Closure.Reflexive R a b)
+      <-> a \in s
+          /\ (forall (b : A), b \in s -> Closure.Reflexive R a b)
   := @Menge.Ordered.Law.minimum.specification.
 
 Example types_collection_all_delivers_menge_ordered_maximum_absence_specification
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (s : Menge.Ordered A),
-      Menge.Ordered.maximum s = None <-> (forall (a : A), Menge.Ordered.test.member a s = false)
+      Menge.Ordered.maximum s = None <-> (forall (a : A), a \notin s)
   := @Menge.Ordered.Law.maximum.absence.specification.
 
 Example types_collection_all_delivers_menge_ordered_maximum_specification
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (s : Menge.Ordered A),
       Menge.Ordered.maximum s = Some a
-      <-> Menge.Ordered.test.member a s = true
-          /\ (forall (b : A), Menge.Ordered.test.member b s = true -> Closure.Reflexive R b a)
+      <-> a \in s
+          /\ (forall (b : A), b \in s -> Closure.Reflexive R b a)
   := @Menge.Ordered.Law.maximum.specification.
 
 Example types_collection_all_delivers_menge_ordered_floor_absence_specification
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (s : Menge.Ordered A),
       Menge.Ordered.floor a s = None
-      <-> (forall (b : A), Menge.Ordered.test.member b s = true -> R a b)
+      <-> (forall (b : A), b \in s -> R a b)
   := @Menge.Ordered.Law.floor.absence.specification.
 
 Example types_collection_all_delivers_menge_ordered_floor_specification
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (b : A) (s : Menge.Ordered A),
       Menge.Ordered.floor a s = Some b
-      <-> Menge.Ordered.test.member b s = true
+      <-> b \in s
           /\ Closure.Reflexive R b a
           /\ (forall (c : A),
-                R b c -> Closure.Reflexive R c a -> Menge.Ordered.test.member c s = false)
+                R b c -> Closure.Reflexive R c a -> c \notin s)
   := @Menge.Ordered.Law.floor.specification.
 
 Example types_collection_all_delivers_menge_ordered_ceiling_absence_specification
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (s : Menge.Ordered A),
       Menge.Ordered.ceiling a s = None
-      <-> (forall (b : A), Menge.Ordered.test.member b s = true -> R b a)
+      <-> (forall (b : A), b \in s -> R b a)
   := @Menge.Ordered.Law.ceiling.absence.specification.
 
 Example types_collection_all_delivers_menge_ordered_ceiling_specification
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (b : A) (s : Menge.Ordered A),
       Menge.Ordered.ceiling a s = Some b
-      <-> Menge.Ordered.test.member b s = true
+      <-> b \in s
           /\ Closure.Reflexive R a b
           /\ (forall (c : A),
-                R c b -> Closure.Reflexive R a c -> Menge.Ordered.test.member c s = false)
+                R c b -> Closure.Reflexive R a c -> c \notin s)
   := @Menge.Ordered.Law.ceiling.specification.
 
 Example types_collection_all_computes_multiset_avl_count
@@ -3927,15 +3913,14 @@ Example types_collection_all_delivers_map_avl_size_specification
 Example types_collection_all_delivers_map_avl_insertion_size_growth
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (k : K) (v : V) (m : Map.Avl K V),
-      Map.Avl.test.member k m = false ->
+      k \notin m ->
       Map.Avl.size (Map.Avl.insert (k \product v) m) = (\increment (Map.Avl.size m))%nat0_fast
   := @Map.Avl.Law.insertion.size.growth.
 
 Example types_collection_all_delivers_map_avl_insertion_size_invariance
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (k : K) (v : V) (m : Map.Avl K V),
-      Map.Avl.test.member k m = true
-        -> Map.Avl.size (Map.Avl.insert (k \product v) m) = Map.Avl.size m
+      k \in m -> Map.Avl.size (Map.Avl.insert (k \product v) m) = Map.Avl.size m
   := @Map.Avl.Law.insertion.size.invariance.
 
 Example types_collection_all_delivers_map_avl_removal_absence
@@ -3953,14 +3938,13 @@ Example types_collection_all_delivers_map_avl_removal_independence
 Example types_collection_all_delivers_map_avl_removal_size_shrinkage
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (k : K) (m : Map.Avl K V),
-      Map.Avl.test.member k m = true ->
-      (\increment (Map.Avl.size (Map.Avl.remove k m)))%nat0_fast = Map.Avl.size m
+      k \in m -> (\increment (Map.Avl.size (Map.Avl.remove k m)))%nat0_fast = Map.Avl.size m
   := @Map.Avl.Law.removal.size.shrinkage.
 
 Example types_collection_all_delivers_map_avl_removal_size_invariance
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (k : K) (m : Map.Avl K V),
-      Map.Avl.test.member k m = false -> Map.Avl.size (Map.Avl.remove k m) = Map.Avl.size m
+      k \notin m -> Map.Avl.size (Map.Avl.remove k m) = Map.Avl.size m
   := @Map.Avl.Law.removal.size.invariance.
 
 Example types_collection_all_computes_map_avl_from_list
@@ -4036,7 +4020,7 @@ Example types_collection_all_delivers_map_avl_keys_length
 Example types_collection_all_delivers_map_avl_keys_membership
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (k : K) (m : Map.Avl K V),
-      Map.Avl.test.member k m = true <-> k \in Map.Avl.keys.list m
+      k \in m <-> k \in Map.Avl.keys.list m
   := @Map.Avl.Law.keys.list.membership.
 
 Example types_collection_all_delivers_map_avl_values_length
@@ -6153,7 +6137,7 @@ Example types_collection_all_delivers_map_ordered_conversion_list_appending
 
 Example types_collection_all_delivers_map_ordered_insertion_size_growth
   : forall (k : Nat0) (v : Nat0) (m : Map.Ordered Nat0 Nat0),
-      Map.Ordered.test.member k m = false
+      k \notin m
       -> Map.Ordered.size (Map.Ordered.insert (k \product v) m)
          = (\increment (Map.Ordered.size m))%nat0_fast
   := Map.Ordered.Law.insertion.size.growth.
@@ -6439,8 +6423,7 @@ Fail Example types_collection_all_refuses_map_comparable
 Example types_collection_all_delivers_map_insertion_membership
   : forall (K : Type) (R : K -> K -> Prop) (D : Setoid.Decidable R) (V : Type)
       (j : K) (k : K) (v : V) (m : Map K V),
-      Map.test.member j (Map.insert (k \product v) m) = true
-      <-> R j k \/ Map.test.member j m = true
+      j \in Map.insert (k \product v) m <-> R j k \/ j \in m
   := @Map.Law.insertion.membership.
 
 Example types_collection_all_delivers_map_filtering_retrieval
@@ -7074,14 +7057,11 @@ Example types_collection_all_reads_multiset_ordered_braces_by_type
 
 Example types_collection_all_delivers_inclusion_specification
   : (forall (s : Menge Nat0) (t : Menge Nat0),
-      s \included_in t
-      <-> (forall (a : Nat0), Menge.test.member a s = true -> Menge.test.member a t = true))
+      s \included_in t <-> (forall (a : Nat0), a \in s -> a \in t))
     /\ (forall (s : Menge.Avl Nat0) (t : Menge.Avl Nat0),
          s \included_in t <-> (forall (a : Nat0), a \in s -> a \in t))
     /\ (forall (s : Menge.Ordered Nat0) (t : Menge.Ordered Nat0),
-         s \included_in t
-         <-> (forall (a : Nat0),
-               Menge.Ordered.test.member a s = true -> Menge.Ordered.test.member a t = true))
+         s \included_in t <-> (forall (a : Nat0), a \in s -> a \in t))
     /\ (forall (m1 : Map Nat0 Bool) (m2 : Map Nat0 Bool),
          m1 \included_in m2
          <-> (forall (k : Nat0) (v : Bool), Map.find k m1 = Some v -> Map.find k m2 = Some v))
@@ -7163,6 +7143,13 @@ Example types_collection_all_delivers_map_membership_specification
          k \in m <-> (forsome (v : Nat0), Map.Ordered.find k m = Some v))
   := Map.Law.membership.specification \conj Map.Avl.Law.membership.specification
        \conj Map.Ordered.Law.membership.specification.
+
+Example types_collection_all_delivers_map_membership_absence
+  : (forall (k : Nat0) (m : Map Nat0 Bool), k \notin m <-> Map.find k m = None)
+    /\ (forall (k : Nat0) (m : Map.Avl Nat0 Bool), k \notin m <-> Map.Avl.find k m = None)
+    /\ (forall (k : Nat0) (m : Map.Ordered Nat0 Nat0), k \notin m <-> Map.Ordered.find k m = None)
+  := Map.Law.membership.absence \conj Map.Avl.Law.membership.absence
+       \conj Map.Ordered.Law.membership.absence.
 
 Example types_collection_all_delivers_map_membership_reflection
   : (forall (k : Nat0) (m : Map Nat0 Bool), Map.test.member k m = true <-> k \in m)

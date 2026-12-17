@@ -226,6 +226,24 @@ Proof.
   - ipso (_ \disj (refl false)).
 Qed.
 
+Module falsity. (* Bool.Law.falsity *)
+
+(* Bool.Law.falsity.specification *)
+Theorem specification : \forall (b : \Bool), b = false \Biconditional \neg (b = true).
+Proof.
+  intro b.
+  divide et impera.
+  - intros f t.
+    leibniz &f in &t.
+    ex &t quodlibet.
+  - intro n.
+    match (dichotomy &b) with | t | f end.
+    + ex (&n &t) quodlibet.
+    + ipso &f.
+Qed.
+
+End falsity. (* Bool.Law.falsity *)
+
 Module not. (* Bool.Law.not *)
 
 (* Bool.Law.not.involution *)
