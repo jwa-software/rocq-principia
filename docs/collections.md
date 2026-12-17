@@ -7,7 +7,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 A collection holds several values of one type: a list, a tree, a set, a map. `theories/Types/Collection/` holds them, one family per file, and `From Principia Require Import Types.Collection.All` brings them.
 
-- **Membership is a proposition and a test.** Every collection states `<Type>.Contains a c`, and decides it with `<Type>.test.member`, which answers a `Bool`. One notation serves them all: `a \in c`, and `a \notin c` for its negation. `c \ni a` and `c \notni a` read the same, with the collection first.
+- **Membership is a proposition and a test.** `a \in c` states that `a` is an element of `c`, whatever collection `c` is, and `a \notin c` that it is not; `c \ni a` and `c \notni a` read the same, with the collection first. `<Type>.test.member a c` computes the answer, a `Bool`, and a law such as `List.Law.membership.reflection` ties the two.
 - **Inclusion has one notation too.** `s \included_in t` states that what `s` holds is in `t`, for the sets, the maps and the multisets: every element, every pair, every count at most that of `t`. `t \includes s` reads the same, with the larger first, `<Type>.Law.inclusion.specification` spells it out, and `<Type>.test.included` decides it.
 - **A count or a position is a binary number**, a `Nat0.Fast`, so that no count is walked one unit at a time: `\cardinality c`, `List.nth`.
 - **An order is the element type's.** A sorted collection reads the `Ordered` instance of the type of its elements or keys, `Menge.Ordered \Nat0`, and a sort takes a test `ordering`.
@@ -56,7 +56,7 @@ Compute Multiset.Avl.count 1 b.                              (* 10%nat0_fast, tw
 - **The problem.** A list reaches its last element through every other. A tree branches, so a path from the root to an element can be short.
 - **The type.** `Tree.Binary A` is `Tree.Binary.Leaf`, which holds nothing, or `Tree.Binary.Node l a r`, the element `a` between the subtrees `l` and `r`. It has no notation.
 - **The operations.** `\cardinality t` counts the elements and `Tree.Binary.height t` the levels. `t \into \List[A]` reads the tree in order: the left subtree, the element, the right subtree. `f \map t` changes every element. `Tree.Binary.mirror`, etc., stand in the same file.
-- **What it does not say.** That two trees with the same elements are equal. They may differ in shape, so a statement about what a tree holds goes through `t \into \List[A]` or `Contains`, not through `=`.
+- **What it does not say.** That two trees with the same elements are equal. They may differ in shape, so a statement about what a tree holds goes through `t \into \List[A]` or `\in`, not through `=`.
 
 ---
 
@@ -167,6 +167,7 @@ A class lets one name serve every collection that has an instance of it:
 |:---|:---|:---|
 | `Sized C` | The number of elements, with the notation `\cardinality` | `\cardinality l` is three, for a list as for a set |
 | `Container C A` | Membership, with the notation `\in` | `3 \in l` |
+| `Inclusion C` | One collection within another, with the notations `\included_in` and `\includes` | `s \included_in t`, which is `t \includes s` |
 | `Emptiable C` | The empty collection, with the notation `\empty` | `(\empty : Menge.Avl \Nat0)`, the empty set |
 | `Iterable C A` | A walk through the elements, one at a time | `Iterable.seed c` starts it |
 | `Functor F` | One change applied to every element, with the notation `\map` | `(\increment) \map (Some 1)` is `Some 2` |
@@ -174,11 +175,11 @@ A class lets one name serve every collection that has an instance of it:
 | `Applicative F` | A `Functor` that also applies the functions it holds to the values it holds, with the notations `\pure` and `\ap` | `(\pure true : Option \Bool)` is `Some true`, `(Some (\not)) \ap (Some true)` is `Some false` |
 | `Monad F` | An `Applicative` whose steps are chained, each of which may fail, with the notation `\bind` | `m \bind f`, `\pure a` |
 
-- **`Sized` and `Container` are classes over the collection's own type**, so that a type whose parameters do not show its elements, such as `Range step steps`, has an instance too.
+- **`Sized`, `Container` and `Inclusion` are classes over the collection's own type**, so that a type whose parameters do not show its elements, such as `Range step steps`, has an instance too.
 - **`Functor`, `Applicative` and `Monad` are classes over a container `F : \Universe -> \Universe`**, such as `List` and `Option`, and each states its laws as fields; a `Monad` holds its `Applicative`, which holds its `Functor`. A `Functor` also states that two functions equal at every value map alike (`Functor.extensionality`), which each type proves, since the library assumes no function extensionality. The laws that follow from the fields hold for every instance, in `Functor.Law`, `Applicative.Law`, `Monad.Law` and `Bifunctor.Law`: for example `Monad.Law.binding.mapping`, `f \map m = m \bind ((\pure) \compose f)`.
 - **`Bifunctor` is a class over a former of two types `F : \Universe -> \Universe -> \Universe`**, such as `Product` and `Coproduct`, and states its laws as fields too.
 - **The operations are written by their notations**: `\cardinality c`, `f \map x`, `\pure a`, `fs \ap xs` and `m \bind f`, and `(\cardinality)`, `(\map)`, `(\pure)`, `(\ap)` and `(\bind)` for an operation by itself. `Bifunctor.map` has no notation.
-- **What they do not say.** `Sized` and `Container` state no law: a count alone, or a relation alone, constrains nothing. And a `Functor` does not say how many elements there are, or in which order.
+- **What they do not say.** `Sized`, `Container` and `Inclusion` state no law: a count alone, or a relation alone, constrains nothing. And a `Functor` does not say how many elements there are, or in which order.
 
 ---
 

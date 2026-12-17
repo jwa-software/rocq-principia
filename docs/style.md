@@ -193,7 +193,7 @@ Each word stands for a name or a symbol that Rocq prints, and an editor that con
 
 - **The arrow keeps its symbol.** `->` is written as it is, between propositions as between types.
 - **A word stands whole.** A type's word is written only where the type stands by itself: a path keeps the name (`Nat0.add`, `Integer.Law.addition.commutativity`), and so do the commands that take a name (`Register`, `Arguments`, `Bind Scope`).
-- **A function by itself** is its word in parentheses: `(\add)`, `(\map)`, `(\left)`.
+- **A function by itself** is its word or its symbol in parentheses: `(\add)`, `(\map)`, `(\in)`, `(<)`. A word that reads another one backward has its own, `(\ni)` for `(\in)`, `(\includes)` for `(\included_in)`, `(>)` for `(<)`, and so has a negated one, `(\notin)`. `( * )` and `( ** )` are written with spaces, since `(*` opens a comment.
 
 ---
 
