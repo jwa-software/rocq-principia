@@ -190,10 +190,8 @@ let () =
   check
     "Menge.Ordered.represent.list"
     (ints (Menge.Ordered.coq_Menge_Ordered_into_list e o s) = [ 1; 2; 3 ]);
-  check "Menge.Ordered.test.member" (Menge.Ordered.Coq_test.member e o (nat0 2) s);
-  check
-    "Menge.Ordered.test.member, absent"
-    (not (Menge.Ordered.Coq_test.member e o (nat0 4) s));
+  check "Menge.Ordered.belongs_to" (Menge.Ordered.belongs_to e o (nat0 2) s);
+  check "Menge.Ordered.belongs_to, absent" (not (Menge.Ordered.belongs_to e o (nat0 4) s));
   let t = Menge.Ordered.remove e o (nat0 2) s in
   check
     "Menge.Ordered.remove"
@@ -224,8 +222,8 @@ let () =
     (ints
        (Menge.Ordered.coq_Menge_Ordered_into_list e o (Menge.Ordered.difference e o u v))
      = [ 1; 2 ]);
-  check "Menge.Ordered.test.included" (Menge.Ordered.Coq_test.included e o t u);
-  check "Menge.Ordered.test.included, not" (not (Menge.Ordered.Coq_test.included e o v u));
+  check "Menge.Ordered.included_in" (Menge.Ordered.included_in e o t u);
+  check "Menge.Ordered.included_in, not" (not (Menge.Ordered.included_in e o v u));
   let m =
     Coq_Map.Avl.insert
       e
@@ -264,8 +262,8 @@ let () =
   check
     "Graph.Directed.Search.Depth.test.reachable, against the edges"
     (not (Coq0_Graph.Directed.Search.Depth.Coq_test.reachable e o (nat0 3) (nat0 1) g));
-  check "Map.Avl.test.member" (Coq_Map.Avl.Coq_test.member e o (nat0 3) m);
-  check "Map.Avl.test.member, absent" (not (Coq_Map.Avl.Coq_test.member e o (nat0 4) m));
+  check "Map.Avl.belongs_to" (Coq_Map.Avl.belongs_to e o (nat0 3) m);
+  check "Map.Avl.belongs_to, absent" (not (Coq_Map.Avl.belongs_to e o (nat0 4) m));
   let n = Coq_Map.Avl.remove e o (nat0 2) m in
   check "Map.Avl.remove" (pairs n = [ 1, true; 3, true ]);
   check "Map.Avl.size" (int_of_bin0 (Coq_Map.Avl.size e o n) = 2);

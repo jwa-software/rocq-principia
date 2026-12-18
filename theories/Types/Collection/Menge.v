@@ -11,13 +11,13 @@ From Principia Require Import Types.Base.Unit.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Former.Assert.
 From Principia Require Import Types.Typeclass.And.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Implies.
 From Principia Require Import Types.Typeclass.Inclusion.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Nimplies.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
@@ -179,34 +179,30 @@ Definition fold
       (f : B -> A -> B) (z : B) (s : T A) .
   List.fold.left f z (s \into \List[A]).
 
-Module test. (* Menge.test *)
-
 (* Whether [s] holds an element related to [a]. *)
-(* Menge.test.member *)
+(* Menge.belongs_to *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> A -> Menge A -> \Bool] *)
-Definition member
+Definition belongs_to
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (s : T A) .
   List.test.any (\fun (b : A) . a == b) (s \into \List[A]).
 
 (* Whether every element of [s] is in [t]. *)
-(* Menge.test.included *)
+(* Menge.included_in *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
  *    \Setoid.Decidable R -> Menge A -> Menge A -> \Bool]
  *)
-Definition included
+Definition included_in
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A) .
-  List.test.all (\fun (a : A) . test.member a t) (s \into \List[A]).
+  List.test.all (\fun (a : A) . belongs_to a t) (s \into \List[A]).
 
-End test. (* Menge.test *)
-
-(* [s] holds an element related to [a], which [test.member] decides. *)
+(* [s] holds an element related to [a], which [belongs_to] decides. *)
 #[export]
-Instance Menge_container
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, Container (T A) A :=
+Instance Menge_membership
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, Membership (T A) A :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
-    ({| Container.Contains :=
+    ({| Membership.BelongsTo :=
           \fun (a : A) (s : T A) .
-            test.member a s = true |}).
+            belongs_to a s = true |}).
 
 (* The elements of [s] or of [t]. *)
 (* Menge.union *)
@@ -240,7 +236,7 @@ Notation "( \union )" := Menge.union (only parsing)
  *)
 Definition intersection
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A) .
-  filter (\fun (a : A) . test.member a t) s.
+  filter (\fun (a : A) . belongs_to a t) s.
 
 #[global]
 Notation "s ** t" := (Menge.intersection s t)
@@ -266,7 +262,7 @@ Notation "( \intersection )" := Menge.intersection (only parsing)
  *)
 Definition difference :=
   \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A) .
-  filter (\fun (a : A) . \not (test.member a t)) s.
+  filter (\fun (a : A) . \not (belongs_to a t)) s.
 
 #[global]
 Notation "s -- t" := (Menge.difference s t)
@@ -301,7 +297,7 @@ Instance Menge_inclusion
  *)
 Definition EquivalentTo :=
   \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A) .
-  \forall (a : A), test.member a s = test.member a t.
+  \forall (a : A), belongs_to a s = belongs_to a t.
 
 (* Whether [s] and [t] hold the same elements. *)
 (* Menge.equal_to *)
@@ -310,7 +306,7 @@ Definition EquivalentTo :=
  *)
 Definition equal_to :=
   \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A) .
-  test.included s t \and test.included t s.
+  included_in s t \and included_in t s.
 
 (* Walking a set visits each of its elements once. *)
 #[export]
@@ -361,7 +357,7 @@ Qed.
 (* Menge.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (s : T A),
-      test.member a s = true \Biconditional a \in s.
+      belongs_to a s = true \Biconditional a \in s.
 Proof.
   intros A R D a s.
   divide et impera; ut supra.
@@ -372,7 +368,7 @@ Qed.
 Theorem respect
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (b : A)
     (s : T A),
-      R a b -> test.member a s = test.member b s.
+      R a b -> belongs_to a s = belongs_to b s.
 Proof.
   intros A R D a b s r.
   ipso (List.Law.distinct.membership.respect &a &b (&s \into \List[A]) &r).
@@ -573,7 +569,7 @@ Proof.
   intros A R D b s t.
   let proof respectful
     := \fun (x : &A) (y : &A) (r : &R x y) . membership.respect x y &t r.
-  ipso (filtering.membership (\fun (a : &A) . test.member a &t) &b &s &respectful).
+  ipso (filtering.membership (\fun (a : &A) . belongs_to a &t) &b &s &respectful).
 Qed.
 
 (* Menge.Law.intersection.infimum *)
@@ -664,9 +660,9 @@ Proof.
   intros A R D b s t.
   let proof respectful
     := \fun (x : &A) (y : &A) (r : &R x y) . congru (\not), (membership.respect x y &t r).
-  let proof f := filtering.membership (\fun (a : &A) . \not (test.member a &t)) &b &s &respectful.
-  let proof n := Bool.Law.not.truth.specification (test.member &b &t).
-  let proof m := Bool.Law.falsity.specification (test.member &b &t).
+  let proof f := filtering.membership (\fun (a : &A) . \not (belongs_to a &t)) &b &s &respectful.
+  let proof n := Bool.Law.not.truth.specification (belongs_to &b &t).
+  let proof m := Bool.Law.falsity.specification (belongs_to &b &t).
   divide et impera.
   - intro h.
     modus aequans &f, &h |- both.
@@ -697,7 +693,7 @@ Qed.
 Lemma listing
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (l : \List[A])
     (t : T A),
-      List.test.all (\fun (a : A) . test.member a t) l = true
+      List.test.all (\fun (a : A) . belongs_to a t) l = true
       \Biconditional (\forall (a : A), List.test.any (\fun (x : A) . a == x) l = true -> a \in t).
 Proof.
   intros A R D l t.
@@ -708,8 +704,8 @@ Proof.
     + intro h.
       quod idem est.
   - let proof both
-      := Bool.Law.and.truth.specification (test.member &x &t)
-          (List.test.all (\fun (a : &A) . test.member a &t) &l').
+      := Bool.Law.and.truth.specification (belongs_to &x &t)
+          (List.test.all (\fun (a : &A) . belongs_to a &t) &l').
     divide et impera.
     + intro h.
       modus aequans &both, &h |- parts.
@@ -732,7 +728,7 @@ Proof.
         let proof c := modus aequans &o, ((Setoid.Decidable.Law.equality.reflexivity &x) \disj _).
         ipso (&h &x &c).
       }
-      lemma rest : List.test.all (\fun (a : &A) . test.member a &t) &l' = true.
+      lemma rest : List.test.all (\fun (a : &A) . belongs_to a &t) &l' = true.
       {
         lemma below
           : \forall (a : &A),
@@ -753,7 +749,7 @@ Qed.
 (* Menge.Law.inclusion.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A),
-      test.included s t = true \Biconditional s \included_in t.
+      included_in s t = true \Biconditional s \included_in t.
 Proof.
   intros A R D s t.
   ipso (inclusion.listing (&s \into \List[A]) &t).
@@ -837,7 +833,7 @@ Theorem reflection
       equal_to s t = true \Biconditional EquivalentTo s t.
 Proof.
   intros A R D s t.
-  let proof both := Bool.Law.and.truth.specification (test.included &s &t) (test.included &t &s).
+  let proof both := Bool.Law.and.truth.specification (included_in &s &t) (included_in &t &s).
   let proof st := inclusion.reflection &s &t.
   let proof ts := inclusion.reflection &t &s.
   divide et impera.
@@ -960,7 +956,7 @@ Theorem inclusion
 Proof.
   intros s t.
   lemma computation
-    : test.included &s &t = (&s \into \Bool) \implies (&t \into \Bool).
+    : included_in &s &t = (&s \into \Bool) \implies (&t \into \Bool).
   {
     match (exhaustion &s) with | e | e end; match (exhaustion &t) with | f | f end;
       leibniz &e in |- *; leibniz &f in |- *; quod idem est.
@@ -1028,7 +1024,7 @@ Instance Menge_EquivalentTo_setoid_decidable
       ; Setoid.Decidable.reflection := @Menge.Law.equality.reflection A R D |}).
 
 #[export]
-Existing Instance Menge.Menge_container.
+Existing Instance Menge.Menge_membership.
 
 (* Under inclusion, [intersection] is the greatest lower bound and [union] the least upper
  * bound.

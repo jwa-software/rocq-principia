@@ -74,7 +74,7 @@ A law of reflection is a biconditional. Its left side is the test, and its right
 | Left side | Example |
 |:---|:---|
 | `f x = true` | `Nat0.Law.primality.reflection : forall n : Nat0, Nat0.test.prime n = true <-> Nat0.Prime n` |
-| `Assert (f x)` | `List.Law.membership.reflection : forall (A : Type) (C : Comparable A) (a : A) (l : List A), Assert (List.test.member a l) <-> a \in l` |
+| `Assert (f x)` | `List.Law.membership.reflection : forall (A : Type) (C : Comparable A) (a : A) (l : List A), Assert (List.belongs_to a l) <-> a \in l` |
 
 The tactic computes the left side:
 
@@ -214,4 +214,4 @@ The header of [`theories/Core/Tactic/PER_REFLEXIONEM.v`](../../theories/Core/Tac
 
 ---
 
-*Last revision: 2026-12-17*
+*Last revision: 2026-12-18*

@@ -121,8 +121,8 @@ Example coding_structure_all_delivers_queue_sized
   : forall (A : Type) (q : Queue A), Sized.cardinality q = List.length (q \into \List[A])
   := fun (A : Type) (q : Queue A) . Identity.reflexivity (List.length (q \into \List[A])).
 
-Example coding_structure_all_delivers_queue_container
-  : forall (A : Type) (a : A) (q : Queue A), Container.Contains a q = (a \in q)
+Example coding_structure_all_delivers_queue_membership
+  : forall (A : Type) (a : A) (q : Queue A), Membership.BelongsTo a q = (a \in q)
   := fun (A : Type) (a : A) (q : Queue A) . Identity.reflexivity (a \in q).
 
 Example coding_structure_all_computes_queue_iterable
@@ -186,8 +186,8 @@ Example coding_structure_all_delivers_queue_de_sized
   := fun (A : Type) (d : Queue.DE A) .
       Identity.reflexivity (List.length (d \into \List[A])).
 
-Example coding_structure_all_delivers_queue_de_container
-  : forall (A : Type) (a : A) (d : Queue.DE A), Container.Contains a d = (a \in d)
+Example coding_structure_all_delivers_queue_de_membership
+  : forall (A : Type) (a : A) (d : Queue.DE A), Membership.BelongsTo a d = (a \in d)
   := fun (A : Type) (a : A) (d : Queue.DE A) . Identity.reflexivity (a \in d).
 
 Example coding_structure_all_computes_queue_de_iterable
@@ -229,46 +229,46 @@ Example coding_structure_all_delivers_queue_priority_shared_law
         -> Queue.Priority.All (fun (b : A) . ordering m b = true) h
   := @Tree.Heap.Min.Law.top.via.minimality.
 
-Example coding_structure_all_computes_queue_test_member
-  : Queue.test.member (C := Comparable.Bool_comparable) false
+Example coding_structure_all_computes_queue_belongs_to
+  : Queue.belongs_to (C := Comparable.Bool_comparable) false
       (Queue.push true (Queue.push false Queue.empty))
     = true
-    /\ Queue.test.member (C := Comparable.Bool_comparable) false
+    /\ Queue.belongs_to (C := Comparable.Bool_comparable) false
         (Queue.push true (Queue.push true Queue.empty))
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_structure_all_delivers_queue_membership_reflection
   : forall (A : Type) (C : Comparable.Comparable A) (a : A) (q : Queue A),
-      Assert.Assert (Queue.test.member a q) <-> a \in q
+      Assert.Assert (Queue.belongs_to a q) <-> a \in q
   := @Queue.Law.membership.reflection.
 
-Example coding_structure_all_computes_queue_de_test_member
-  : Queue.DE.test.member (C := Comparable.Bool_comparable) false
+Example coding_structure_all_computes_queue_de_belongs_to
+  : Queue.DE.belongs_to (C := Comparable.Bool_comparable) false
       (Queue.DE.push.front true (Queue.DE.push.rear false Queue.DE.empty))
     = true
-    /\ Queue.DE.test.member (C := Comparable.Bool_comparable) false
+    /\ Queue.DE.belongs_to (C := Comparable.Bool_comparable) false
         (Queue.DE.push.front true (Queue.DE.push.rear true Queue.DE.empty))
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example coding_structure_all_computes_queue_priority_test_member
-  : Queue.Priority.test.member (C := Comparable.Bool_comparable) true
+Example coding_structure_all_computes_queue_priority_belongs_to
+  : Queue.Priority.belongs_to (C := Comparable.Bool_comparable) true
       (Queue.Priority.node Queue.Priority.empty true Queue.Priority.empty)
     = true
-    /\ Queue.Priority.test.member (C := Comparable.Bool_comparable) false
+    /\ Queue.Priority.belongs_to (C := Comparable.Bool_comparable) false
         (Queue.Priority.node Queue.Priority.empty true Queue.Priority.empty)
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_structure_all_delivers_queue_priority_membership_reflection
   : forall (A : Type) (C : Comparable.Comparable A) (a : A) (h : Queue.Priority A),
-      Assert.Assert (Queue.Priority.test.member a h) <-> a \in h
+      Assert.Assert (Queue.Priority.belongs_to a h) <-> a \in h
   := @Queue.Priority.Law.membership.reflection.
 
 Example coding_structure_all_delivers_queue_de_membership_reflection
   : forall (A : Type) (C : Comparable.Comparable A) (a : A) (d : Queue.DE A),
-      Assert.Assert (Queue.DE.test.member a d) <-> a \in d
+      Assert.Assert (Queue.DE.belongs_to a d) <-> a \in d
   := @Queue.DE.Law.membership.reflection.
 
 Example coding_structure_all_delivers_membership_specification

@@ -379,8 +379,8 @@ Example coding_text_all_delivers_ascii_string_sized
   : forall (s : Ascii.String), Sized.cardinality s = Ascii.String.length s
   := fun (s : Ascii.String) . Identity.reflexivity (Ascii.String.length s).
 
-Example coding_text_all_delivers_ascii_string_container
-  : forall (c : Ascii) (s : Ascii.String), Container.Contains c s = (c \in s)
+Example coding_text_all_delivers_ascii_string_membership
+  : forall (c : Ascii) (s : Ascii.String), Membership.BelongsTo c s = (c \in s)
   := fun (c : Ascii) (s : Ascii.String) . Identity.reflexivity (c \in s).
 
 Example coding_text_all_computes_ascii_string_iterable
@@ -820,8 +820,8 @@ Example coding_text_all_delivers_utf8_string_sized
   : forall (s : Utf8.String), Sized.cardinality s = Utf8.String.length s
   := fun (s : Utf8.String) . Identity.reflexivity (Utf8.String.length s).
 
-Example coding_text_all_delivers_utf8_string_container
-  : forall (c : Utf8) (s : Utf8.String), Container.Contains c s = (c \in s)
+Example coding_text_all_delivers_utf8_string_membership
+  : forall (c : Utf8) (s : Utf8.String), Membership.BelongsTo c s = (c \in s)
   := fun (c : Utf8) (s : Utf8.String) . Identity.reflexivity (c \in s).
 
 Example coding_text_all_computes_utf8_string_iterable
@@ -1273,24 +1273,24 @@ Example coding_text_all_computes_utf8_string_min
   : (\min) "pear"%utf8 "peach"%utf8 = "peach"%utf8
   := Identity.reflexivity _.
 
-Example coding_text_all_computes_ascii_string_test_member
-  : Ascii.String.test.member "b"%ac "abc"%a = true
-    /\ Ascii.String.test.member "B"%ac "abc"%a = false
+Example coding_text_all_computes_ascii_string_belongs_to
+  : Ascii.String.belongs_to "b"%ac "abc"%a = true
+    /\ Ascii.String.belongs_to "B"%ac "abc"%a = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_delivers_ascii_string_membership_reflection
   : forall (c : Ascii) (s : Ascii.String),
-      Assert (Ascii.String.test.member c s) <-> c \in s
+      Assert (Ascii.String.belongs_to c s) <-> c \in s
   := Ascii.String.Law.membership.reflection.
 
-Example coding_text_all_computes_utf8_string_test_member
-  : Utf8.String.test.member "b"%utf8c "abc"%utf8 = true
-    /\ Utf8.String.test.member "B"%utf8c "abc"%utf8 = false
+Example coding_text_all_computes_utf8_string_belongs_to
+  : Utf8.String.belongs_to "b"%utf8c "abc"%utf8 = true
+    /\ Utf8.String.belongs_to "B"%utf8c "abc"%utf8 = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_text_all_delivers_utf8_string_membership_reflection
   : forall (c : Utf8) (s : Utf8.String),
-      Assert (Utf8.String.test.member c s) <-> c \in s
+      Assert (Utf8.String.belongs_to c s) <-> c \in s
   := Utf8.String.Law.membership.reflection.
 
 Example coding_text_all_delivers_membership_specification

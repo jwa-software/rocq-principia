@@ -16,13 +16,13 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -157,10 +157,10 @@ Arguments mirror : simpl never.
  * instance stands here, since the laws below write membership with [\in].
  *)
 #[export]
-Instance Tree_Binary_container
-  : \forall {A : \Universe}, Container (Binary A) A :=
+Instance Tree_Binary_membership
+  : \forall {A : \Universe}, Membership (Binary A) A :=
   \fun (A : \Universe) .
-    ({| Container.Contains :=
+    ({| Membership.BelongsTo :=
           fix contains (a : A) (t : Binary A) {struct t} : \Prop :=
             match t with
             | Leaf       => \Falsum
@@ -233,22 +233,6 @@ End hash. (* Tree.Binary.hash *)
 
 Module test. (* Tree.Binary.test *)
 
-(* Whether [a] is an element of [t], each element tested by [Comparable], in
- * the order of [\in].
- *)
-(* Tree.Binary.test.member *)
-(* [\forall {A : \Universe} {C : Comparable A}, A -> Binary A -> \Bool] *)
-Definition member := \fun {A : \Universe} {C : Comparable A} (a : A) (t : Binary A) .
-  (fix go (t : Binary A) (k : \Bool -> \Bool) : \Bool :=
-    match t with
-    | Leaf       => k false
-    | Node l b r => go l (\fun (x : \Bool) . go r (\fun (y : \Bool) . k (x \or ((a == b) \or y))))
-    end)
-    t (\identity).
-
-#[global]
-Arguments member : simpl never.
-
 (* Whether every element of [t] passes [p]. *)
 (* Tree.Binary.test.all *)
 (* [\forall {A : \Universe}, (A -> \Bool) -> Binary A -> \Bool] *)
@@ -264,6 +248,22 @@ Definition all := \fun {A : \Universe} (p : A -> \Bool) (t : Binary A) .
 Arguments all : simpl never.
 
 End test. (* Tree.Binary.test *)
+
+(* Whether [a] is an element of [t], each element tested by [Comparable], in
+ * the order of [\in].
+ *)
+(* Tree.Binary.belongs_to *)
+(* [\forall {A : \Universe} {C : Comparable A}, A -> Binary A -> \Bool] *)
+Definition belongs_to := \fun {A : \Universe} {C : Comparable A} (a : A) (t : Binary A) .
+  (fix go (t : Binary A) (k : \Bool -> \Bool) : \Bool :=
+    match t with
+    | Leaf       => k false
+    | Node l b r => go l (\fun (x : \Bool) . go r (\fun (y : \Bool) . k (x \or ((a == b) \or y))))
+    end)
+    t (\identity).
+
+#[global]
+Arguments belongs_to : simpl never.
 
 (* A tree walks as the list of its elements in order. *)
 #[export]
@@ -1180,7 +1180,7 @@ End quantification. (* Tree.Binary.Law.quantification *)
 
 Module membership2. (* Tree.Binary.Law.membership *)
 
-(* The loop of [test.member] hands the answer [test.member] gives to its continuation. *)
+(* The loop of [belongs_to] hands the answer [belongs_to] gives to its continuation. *)
 #[local]
 Lemma loop
   : \forall {A : \Universe} {C : Comparable A} (a : A) (t : Binary A) (k : \Bool -> \Bool),
@@ -1190,7 +1190,7 @@ Lemma loop
         | Node l b r => go l (\fun (x : \Bool) . go r (\fun (y : \Bool) . k (x \or ((a == b) \or y))))
         end)
         t k
-      = k (test.member a t).
+      = k (belongs_to a t).
 Proof.
   intros A C a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction;
@@ -1203,7 +1203,7 @@ Module test. (* Tree.Binary.Law.membership.test *)
 Module case. (* Tree.Binary.Law.membership.test.case *)
 
 (* Tree.Binary.Law.membership.test.case.base *)
-Theorem base : \forall {A : \Universe} {C : Comparable A} (a : A), test.member a (@Leaf A) = false.
+Theorem base : \forall {A : \Universe} {C : Comparable A} (a : A), belongs_to a (@Leaf A) = false.
 Proof.
   intros A C a.
   quod idem est.
@@ -1212,7 +1212,7 @@ Qed.
 (* Tree.Binary.Law.membership.test.case.recurrence *)
 Theorem recurrence
   : \forall {A : \Universe} {C : Comparable A} (a : A) (l : Binary A) (b : A) (r : Binary A),
-      test.member a (Node l b r) = (test.member a l \or ((a == b) \or test.member a r)).
+      belongs_to a (Node l b r) = (belongs_to a l \or ((a == b) \or belongs_to a r)).
 Proof.
   intros A C a l b r.
   ipso (trans (membership2.loop &a &l _), (membership2.loop &a &r _)).
@@ -1225,7 +1225,7 @@ End test. (* Tree.Binary.Law.membership.test *)
 (* Tree.Binary.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (t : Binary A),
-      Assert (test.member a t) \Biconditional a \in t.
+      Assert (belongs_to a t) \Biconditional a \in t.
 Proof.
   intros A C a t.
   lemma head : \forall (b : &A), Assert (&a == b) \Biconditional &a = b.
@@ -1481,4 +1481,4 @@ Existing Instance Tree.Binary.Tree_Binary_sized.
 Existing Instance Tree.Binary.Tree_Binary_functor.
 
 #[export]
-Existing Instance Tree.Binary.Tree_Binary_container.
+Existing Instance Tree.Binary.Tree_Binary_membership.

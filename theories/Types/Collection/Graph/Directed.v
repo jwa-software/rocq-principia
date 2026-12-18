@@ -16,13 +16,13 @@ From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -226,18 +226,6 @@ Instance List_into_graph_directed
 
 Module test. (* Graph.Directed.test *)
 
-(* Whether [v] is a vertex of [g]. *)
-(* Graph.Directed.test.member *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> K -> Directed K -> \Bool]
- *)
-Definition member
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K)
-      (g : Directed K) .
-  match g with
-  | Graph.Directed.introduction m => Map.Ordered.test.member v m
-  end.
-
 (* Whether [g] has the edge from [u] to [v]. *)
 (* Graph.Directed.test.edge *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
@@ -246,19 +234,31 @@ Definition member
 Definition edge
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
       (g : Directed K) .
-  Menge.Ordered.test.member v (successors u g).
+  Menge.Ordered.belongs_to v (successors u g).
 
 End test. (* Graph.Directed.test *)
 
+(* Whether [v] is a vertex of [g]. *)
+(* Graph.Directed.belongs_to *)
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> K -> Directed K -> \Bool]
+ *)
+Definition belongs_to
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K)
+      (g : Directed K) .
+  match g with
+  | Graph.Directed.introduction m => Map.Ordered.belongs_to v m
+  end.
+
 (* [v] is a vertex of [g]. *)
 #[export]
-Instance Graph_Directed_container
+Instance Graph_Directed_membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
-      Container (Directed K) K :=
+      Membership (Directed K) K :=
   \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
-    ({| Container.Contains :=
+    ({| Membership.BelongsTo :=
           \fun (v : K) (g : Directed K) .
-            test.member v g = true |}).
+            belongs_to v g = true |}).
 
 (* [g] has the edge from [u] to [v]. *)
 (* Graph.Directed.Edge *)
@@ -452,10 +452,10 @@ Module membership. (* Graph.Directed.Law.membership *)
 Theorem reflection
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K)
       (g : Directed K),
-      Assert (test.member v g) \Biconditional v \in g.
+      Assert (belongs_to v g) \Biconditional v \in g.
 Proof.
   intros K E R O v g.
-  ipso (Assert.Law.specification (test.member &v &g)).
+  ipso (Assert.Law.specification (belongs_to &v &g)).
 Qed.
 
 End membership. (* Graph.Directed.Law.membership *)
@@ -716,7 +716,7 @@ Proof.
   intros K E R O v x g.
   match &g : Directed with | introduction m end.
   let proof r
-    : Map.Ordered.test.member &x (Map.Ordered.remove &v &m) = true
+    : Map.Ordered.belongs_to &x (Map.Ordered.remove &v &m) = true
       \Biconditional &x \in &m \Conjunction (\neg (&x = &v))
     := Map.Ordered.Law.removal.membership &x &v &m.
   leibniz
@@ -801,7 +801,7 @@ Module edge. (* Graph.Directed.Law.removal.edge *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (v : K) (x : K) (g : Directed K),
-      test.member x (remove.edge u v g) = test.member x g.
+      belongs_to x (remove.edge u v g) = belongs_to x g.
 Proof.
   intros K E R O u v x g.
   match &g : Directed with | introduction m end.
@@ -825,18 +825,18 @@ Proof.
       quod idem est.
     }
     leibniz &built in |- *.
-    unfold test.member in |- *.
+    unfold belongs_to in |- *.
     match (Bool.Law.dichotomy (&x == &u)) with | e | n end.
     + let proof same := modus aequans (Setoid.Decidable.reflection &x &u), &e.
       leibniz &same in |- *.
-      unfold Map.Ordered.test.member in |- *.
+      unfold Map.Ordered.belongs_to in |- *.
       leibniz
         -> (Map.Ordered.Law.insertion.retrieval &u (Menge.Ordered.remove &v &s) &m),
         -> &f
         in |- *.
       quod idem est.
     + let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &u), &n.
-      unfold Map.Ordered.test.member in |- *.
+      unfold Map.Ordered.belongs_to in |- *.
       leibniz
         (Map.Ordered.Law.insertion.independence &x &u (Menge.Ordered.remove &v &s) &m &different)
         in |- *.
@@ -964,7 +964,7 @@ Proof.
   let proof inside
     : &y \in &g
     := &valid &x &y &found.
-  lemma held : test.member &y (remove.edge &u &v &g) = true.
+  lemma held : belongs_to &y (remove.edge &u &v &g) = true.
   {
     leibniz (removal.edge.membership &u &v &y &g) in |- *.
     ipso &inside.
@@ -1008,11 +1008,11 @@ Proof.
         (&u \product &v).
   divide et impera.
   - intro h.
-    lemma vertex : test.member &u &g = true.
+    lemma vertex : belongs_to &u &g = true.
     {
       unfold test.edge in &h.
       match &g : Directed with | introduction inner end.
-      unfold test.member, Map.Ordered.test.member in |- *.
+      unfold belongs_to, Map.Ordered.belongs_to in |- *.
       unfold successors in &h.
       match (Map.Ordered.find &u &inner) with | | s end.
       - unfold Option.unwrap.or in &h.
@@ -1216,7 +1216,7 @@ End conversion. (* Graph.Directed.Law.conversion *)
 Theorem extensionality
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (g1 : Directed K) (g2 : Directed K),
-      (\forall (v : K), test.member v g1 = test.member v g2)
+      (\forall (v : K), belongs_to v g1 = belongs_to v g2)
       -> (\forall (u : K) (v : K), test.edge u v g1 = test.edge u v g2)
       -> g1 = g2.
 Proof.
@@ -1233,7 +1233,7 @@ Proof.
           (&e &u).
     let proof member := &m &u.
     unfold successors in &same.
-    unfold test.member, Map.Ordered.test.member in &member.
+    unfold belongs_to, Map.Ordered.belongs_to in &member.
     match (Map.Ordered.find &u &m1) with | | s1 end;
       match (Map.Ordered.find &u &m2) with | | s2 end.
     - quod idem est.
@@ -1568,7 +1568,7 @@ Existing Instance Graph.Directed.Graph_Directed_emptiable.
 
 (* A graph contains its vertices. *)
 #[export]
-Existing Instance Graph.Directed.Graph_Directed_container.
+Existing Instance Graph.Directed.Graph_Directed_membership.
 
 (* Two graphs are equal when they have the same vertices and the same edges. *)
 #[export]

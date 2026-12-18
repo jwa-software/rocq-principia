@@ -28,7 +28,6 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Applicative.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
@@ -37,6 +36,7 @@ From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -312,23 +312,19 @@ End hash. (* List.Fixed.hash *)
 
 (* [a] is an element of [x], read on the list of its elements. *)
 #[export]
-Instance List_Fixed_container
-  : \forall {n : \Nat0} {A : \Universe}, Container \List.Fixed[n, A] A :=
+Instance List_Fixed_membership
+  : \forall {n : \Nat0} {A : \Universe}, Membership \List.Fixed[n, A] A :=
   \fun (n : \Nat0) (A : \Universe) .
-    ({| Container.Contains :=
+    ({| Membership.BelongsTo :=
           \fun (a : A) (x : \List.Fixed[n, A]) .
             a \in (x \into \List[A]) |}).
 
-Module test. (* List.Fixed.test *)
-
 (* Whether [a] is an element of [x], read on the list of its elements. *)
-(* List.Fixed.test.member *)
+(* List.Fixed.belongs_to *)
 (* [\forall {n : \Nat0} {A : \Universe} {C : Comparable A}, A -> \List.Fixed[n, A] -> \Bool] *)
-Definition member
+Definition belongs_to
   := \fun {n : \Nat0} {A : \Universe} {C : Comparable A} (a : A) (x : \List.Fixed[n, A]) .
-  List.test.member a (x \into \List[A]).
-
-End test. (* List.Fixed.test *)
+  List.belongs_to a (x \into \List[A]).
 
 (* A list of a fixed length walks as the list it converts into. *)
 #[export]
@@ -597,10 +593,10 @@ Qed.
 (* List.Fixed.Law.membership.reflection *)
 Theorem reflection
   : \forall {n : \Nat0} {A : \Universe} {C : Comparable A} (a : A) (x : \List.Fixed[n, A]),
-      Assert (test.member a x) \Biconditional a \in x.
+      Assert (belongs_to a x) \Biconditional a \in x.
 Proof.
   intros n A C a x.
-  unfold test.member in |- *.
+  unfold belongs_to in |- *.
   ipso (List.Law.membership.reflection &a (&x \into \List[&A])).
 Qed.
 
@@ -1126,4 +1122,4 @@ Instance List_Fixed_sized
     ({| Sized.cardinality := (\left) (n \into \Nat0.Fast) |}).
 
 #[export]
-Existing Instance List.Fixed.List_Fixed_container.
+Existing Instance List.Fixed.List_Fixed_membership.

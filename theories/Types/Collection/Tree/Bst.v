@@ -16,9 +16,9 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
@@ -73,29 +73,29 @@ Definition ordered
 #[global]
 Arguments ordered : simpl never.
 
+End test. (* Tree.Bst.test *)
+
 (* [a <=> b] picks one subtree at each node, so the search follows one path
  * and never reads the other subtree. Its answer is the tree's membership
  * only where the tree is [Ordered].
  *)
-(* Tree.Bst.test.member *)
+(* Tree.Bst.belongs_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered.Ordered R -> A -> Tree.Binary A -> \Bool]
  *)
-Fixpoint member {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
+Fixpoint belongs_to {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
   (a : A) (t : Tree.Binary A) : \Bool :=
   match t with
   | Tree.Binary.Leaf       => false
   | Tree.Binary.Node l b r =>
       match (a <=> b) with
-      | Comparison.Less    => member a l
+      | Comparison.Less    => belongs_to a l
       | Comparison.Equal   => true
-      | Comparison.Greater => member a r
+      | Comparison.Greater => belongs_to a r
       end
   end.
 
-End test. (* Tree.Bst.test *)
-
-(* [insert] walks the path [test.member] walks and puts [a] at the leaf it
+(* [insert] walks the path [belongs_to] walks and puts [a] at the leaf it
  * ends on. An element the tree already holds is not added again, so the
  * tree holds each element once.
  *)
@@ -161,7 +161,7 @@ Definition join := \fun {A : \Universe} (l : Tree.Binary A) (r : Tree.Binary A) 
   | Some (m \product r') => Tree.Binary.Node l m r'
   end.
 
-(* [remove] walks the path [test.member] walks. Where it finds [a], the node
+(* [remove] walks the path [belongs_to] walks. Where it finds [a], the node
  * goes and its two subtrees are joined.
  *)
 (* Tree.Bst.remove *)
@@ -468,7 +468,7 @@ Module search. (* Tree.Bst.Law.search *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Tree.Binary A),
-        Ordered R t -> (test.member a t = true \Biconditional a \in t).
+        Ordered R t -> (belongs_to a t = true \Biconditional a \in t).
 Proof.
   intros A E R O a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.

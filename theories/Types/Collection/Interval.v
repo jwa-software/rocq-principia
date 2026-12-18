@@ -10,7 +10,7 @@ From Principia Require Import Types.Former.Assert.
 From Principia Require Import Types.Former.Extended.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Ordered.
 
 #[local]
@@ -109,29 +109,25 @@ Definition Bounded
 
 (* [x] lies in [i]: both its inferior and its superior end admit [x]. *)
 #[export]
-Instance Interval_container
+Instance Interval_membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Container (Interval A) A :=
+      Membership (Interval A) A :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Container.Contains :=
+    ({| Membership.BelongsTo :=
           \fun (x : A) (i : Interval A) .
             Interval.Endpoint.Inferior R (inferior i) x
             \Conjunction Interval.Endpoint.Superior R (superior i) x |}).
 
-Module test. (* Interval.test *)
-
 (* Whether [x] lies in [i]. *)
-(* Interval.test.member *)
+(* Interval.belongs_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered R -> A -> Interval A -> \Bool]
  *)
-Definition member
+Definition belongs_to
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : A) (i : Interval A) .
   Interval.Endpoint.test.inferior (inferior i) x
   \and Interval.Endpoint.test.superior (superior i) x.
-
-End test. (* Interval.test *)
 
 Module Law. (* Interval.Law *)
 
@@ -153,10 +149,10 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : A) (i : Interval A),
-      Assert (test.member x i) \Biconditional x \in i.
+      Assert (belongs_to x i) \Biconditional x \in i.
 Proof.
   intros A E R O x i.
-  unfold test.member in |- *.
+  unfold belongs_to in |- *.
   ipso
     (Biconditional.Law.transitivity
       (Assert.Law.conjunction
@@ -177,4 +173,4 @@ End Interval. (* Interval *)
 Abbreviation Interval := Interval.T.
 
 #[export]
-Existing Instance Interval.Interval_container.
+Existing Instance Interval.Interval_membership.

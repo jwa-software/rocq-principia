@@ -15,11 +15,11 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
@@ -118,10 +118,10 @@ Instance Tree_Heap_into_list
 
 (* [a] is an element of [h], read on the list of its elements. *)
 #[export]
-Instance Tree_Heap_container
-  : \forall {A : \Universe}, Container (Heap A) A :=
+Instance Tree_Heap_membership
+  : \forall {A : \Universe}, Membership (Heap A) A :=
   \fun (A : \Universe) .
-    ({| Container.Contains :=
+    ({| Membership.BelongsTo :=
           \fun (a : A) (h : Heap A) .
             a \in (h \into \List[A]) |}).
 
@@ -146,15 +146,11 @@ Fixpoint Ranked {A : \Universe} (h : Heap A) : \Prop :=
         \Conjunction Ranked r
   end.
 
-Module test. (* Tree.Heap.test *)
-
 (* Whether [a] is an element of [h], read on the list of its elements. *)
-(* Tree.Heap.test.member *)
+(* Tree.Heap.belongs_to *)
 (* [\forall {A : \Universe} {C : Comparable A}, A -> Heap A -> \Bool] *)
-Definition member := \fun {A : \Universe} {C : Comparable A} (a : A) (h : Heap A) .
-  List.test.member a (h \into \List[A]).
-
-End test. (* Tree.Heap.test *)
+Definition belongs_to := \fun {A : \Universe} {C : Comparable A} (a : A) (h : Heap A) .
+  List.belongs_to a (h \into \List[A]).
 
 (* A heap walks as the list of its elements as the tree holds them. *)
 #[export]
@@ -298,10 +294,10 @@ Qed.
 (* Tree.Heap.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (h : Heap A),
-      Assert (test.member a h) \Biconditional a \in h.
+      Assert (belongs_to a h) \Biconditional a \in h.
 Proof.
   intros A C a h.
-  unfold test.member in |- *.
+  unfold belongs_to in |- *.
   ipso (List.Law.membership.reflection &a (&h \into \List[&A])).
 Qed.
 
@@ -1889,4 +1885,4 @@ Instance Tree_Heap_sized
           \fun (h : Tree.Heap A) . \cardinality (h \into \List[A]) |}).
 
 #[export]
-Existing Instance Tree.Heap.Tree_Heap_container.
+Existing Instance Tree.Heap.Tree_Heap_membership.

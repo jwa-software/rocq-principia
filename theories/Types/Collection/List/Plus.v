@@ -29,7 +29,6 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
@@ -37,6 +36,7 @@ From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -221,10 +221,10 @@ Notation "( ++ )" := concat (only parsing)
  * The instance stands here, since the laws below write membership with [\in].
  *)
 #[export]
-Instance List_Plus_container
-  : \forall {A : \Universe}, Container \List.Plus[A] A :=
+Instance List_Plus_membership
+  : \forall {A : \Universe}, Membership \List.Plus[A] A :=
   \fun (A : \Universe) .
-    ({| Container.Contains :=
+    ({| Membership.BelongsTo :=
           fix contains (a : A) (x : \List.Plus[A]) {struct x} : \Prop :=
             match x with
             | Singleton b => a = b
@@ -393,25 +393,21 @@ Definition absorb := \fun {A : \Universe} {S : \Universe} {Code : \Universe} {H 
 
 End hash. (* List.Plus.hash *)
 
-Module test. (* List.Plus.test *)
-
 (* Whether [a] is an element of [x], each element tested by [Comparable]; the
  * walk stops at the first element equal to [a], so the call on the rest is
  * the last step.
  *)
-(* List.Plus.test.member *)
+(* List.Plus.belongs_to *)
 (* [\forall {A : \Universe} {C : Comparable A}, A -> \List.Plus[A] -> \Bool] *)
-Fixpoint member {A : \Universe} {C : Comparable A} (a : A) (x : \List.Plus[A]) : \Bool :=
+Fixpoint belongs_to {A : \Universe} {C : Comparable A} (a : A) (x : \List.Plus[A]) : \Bool :=
   match x with
   | Singleton b => (a == b)
   | Cons b x' =>
       match a == b with
       | true  => true
-      | false => member a x'
+      | false => belongs_to a x'
       end
   end.
-
-End test. (* List.Plus.test *)
 
 (* A non-empty list walks as the list it forgets into. *)
 #[export]
@@ -768,7 +764,7 @@ End distributivity. (* List.Plus.Law.membership.distributivity *)
 (* List.Plus.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (x : \List.Plus[A]),
-      Assert (test.member a x) \Biconditional a \in x.
+      Assert (belongs_to a x) \Biconditional a \in x.
 Proof.
   intros A C a x.
   lemma head : \forall (b : &A), Assert (&a == b) \Biconditional &a = b.
@@ -781,9 +777,9 @@ Proof.
     ipso facto.
   }
   match &x with | b | b x' by IH end by Plus.induction.
-  - unfold test.member in |- *.
+  - unfold belongs_to in |- *.
     ipso (&head &b).
-  - unfold test.member in |- *.
+  - unfold belongs_to in |- *.
     let proof facto
       := Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
           (Disjunction.Law.congruence (&head &b) &IH).
@@ -2026,7 +2022,7 @@ Existing Instance List.Plus.List_Plus_hash.
 Existing Instance List.Plus.List_Plus_ordered.
 
 #[export]
-Existing Instance List.Plus.List_Plus_container.
+Existing Instance List.Plus.List_Plus_membership.
 
 #[export]
 Existing Instance List.Plus.List_Plus_iterable.

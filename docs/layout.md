@@ -55,7 +55,7 @@ A subdirectory of a layer groups related modules and **becomes a segment of the 
 | `Types/Former/` | The types built from other types, such as `Option` and `Product` |
 | `Types/Literal/` | What a number literal or a string literal is read into |
 | `Types/Number/` | The number types, such as `Nat0` and `Integer`, with the binary ones under `Binary/` |
-| `Types/Typeclass/` | The classes the types are instances of, such as `Ordered` and `Container` |
+| `Types/Typeclass/` | The classes the types are instances of, such as `Ordered` and `Membership` |
 | `Coding/Calendar/` | The months and the weekdays, with the dates under `Gregorian/` |
 | `Coding/Machine/` | The units of fixed width: bits and bytes, with the words, the integers and the floating-point numbers in groups of their own |
 | `Coding/Serialization/` | The formats a value is written in as text, such as JSON |
@@ -75,4 +75,4 @@ These directories stand beside `theories/` and are not part of the library: an o
 
 ---
 
-*Last revision: 2026-12-08*
+*Last revision: 2026-12-18*

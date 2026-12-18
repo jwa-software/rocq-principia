@@ -16,8 +16,8 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Into.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -46,7 +46,7 @@ Fixpoint entered {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : O
   match l with
   | []      => false
   | u :: l' =>
-      match Menge.Ordered.test.member v (Graph.Directed.successors u g) with
+      match Menge.Ordered.belongs_to v (Graph.Directed.successors u g) with
       | true  => true
       | false => entered g v l'
       end
@@ -187,7 +187,7 @@ Fixpoint feeder {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Or
       match q with
       | []     => feeder g v done' best
       | x :: _ =>
-          match Menge.Ordered.test.member v (Graph.Directed.successors x g) with
+          match Menge.Ordered.belongs_to v (Graph.Directed.successors x g) with
           | false => feeder g v done' best
           | true  =>
               match fits q best with
@@ -277,9 +277,9 @@ Lemma origin
 Proof.
   intros K E R O u v g h.
   match &g : Graph.Directed with | introduction m end.
-  lemma found : Graph.Directed.test.member &u (Graph.Directed.introduction &m) = true.
+  lemma found : Graph.Directed.belongs_to &u (Graph.Directed.introduction &m) = true.
   {
-    unfold Graph.Directed.test.member, Map.Ordered.test.member in |- *.
+    unfold Graph.Directed.belongs_to, Map.Ordered.belongs_to in |- *.
     unfold Graph.Directed.Edge, Graph.Directed.test.edge, Graph.Directed.successors in &h.
     match (Map.Ordered.find &u &m) with | | s end.
     - unfold Option.unwrap.or in &h.
@@ -304,7 +304,7 @@ Proof.
   match &l with | | x l' by IH end by List.induction.
   - quod est absurdum.
   - unfold entered in |- *.
-    match (Menge.Ordered.test.member &v (Graph.Directed.successors &x &g)) with | | end |- m.
+    match (Menge.Ordered.belongs_to &v (Graph.Directed.successors &x &g)) with | | end |- m.
     + quod est absurdum.
     + intros e u c.
       leibniz (List.Law.membership.case.recurrence &u &x &l') in &c.
@@ -331,7 +331,7 @@ Proof.
   - unfold entered in |- *.
     quod est absurdum.
   - unfold entered in |- *.
-    match (Menge.Ordered.test.member &v (Graph.Directed.successors &x &g)) with | | end |- m.
+    match (Menge.Ordered.belongs_to &v (Graph.Directed.successors &x &g)) with | | end |- m.
     + intro e.
       exists &x.
       divide et impera.
@@ -1260,7 +1260,7 @@ Lemma stepping
       (v : K) (x : K)
       (s : \List[K]) (done : \List[\List[K]]) (best : \List[K]),
       feeder g v ((x :: s) :: done) best
-      = match Menge.Ordered.test.member v (Graph.Directed.successors x g) with
+      = match Menge.Ordered.belongs_to v (Graph.Directed.successors x g) with
         | false => feeder g v done best
         | true  =>
             match fits (x :: s) best with
@@ -1325,7 +1325,7 @@ Proof.
             ex &hq quodlibet.
           ++ ipso (&third &q &x &later &hq &exv).
     + leibniz (lengthening.stepping &g &v &x0 &s &done' &best) in |- *.
-      match (Menge.Ordered.test.member &v (Graph.Directed.successors &x0 &g)) with | | end |- m.
+      match (Menge.Ordered.belongs_to &v (Graph.Directed.successors &x0 &g)) with | | end |- m.
       * match (fits (&x0 :: &s) &best) with | | end |- fq.
         --
           match (&IH &best) with | first rest end.

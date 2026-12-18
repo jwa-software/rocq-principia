@@ -87,7 +87,7 @@ With `n` and `m` the numbers of distinct elements of the multisets involved, and
 | Elements need | `Setoid.Decidable R` | `Ordered` | `Ordered` |
 | Inside | a list of pairs, an element and its count | `Map.Avl A \Nat.Fast` | `Map.Ordered A \Nat.Fast`, the canonical tree |
 | One multiset, one value | no: the list follows the order of the insertions | no: the shape follows the order of the insertions | yes: the shape follows the number of pairs |
-| `count`, `test.member` | O(n) | O(log n) | O(log n) |
+| `count`, `belongs_to` | O(n) | O(log n) | O(log n) |
 | `insert`, `remove` | O(n) | O(log n) | O(n), the tree built again |
 | `union x y`, `supremum x y` | O(m (n + m)), each pair of `y` put into `x` | O(m log (n + m)), each pair of `y` put into `x` | O(n + m), one merge of the two lists |
 | `intersection x y` | O(n (n + m)), each element of `x` counted in both | O(n (log m + log n)) | O(n + m), one merge of the two lists |
@@ -98,8 +98,8 @@ With `n` and `m` the numbers of distinct elements of the multisets involved, and
 | `==` decides | `Multiset.EquivalentTo`: the same count for every element | `Multiset.Avl.EquivalentTo`: the same count for every element | `=` |
 | Ordered itself | no | no | yes, lexicographically on the pairs |
 | Laws of the operations | up to `Multiset.EquivalentTo` | up to `Multiset.Avl.EquivalentTo` | up to `=` |
-| Instances | `Setoid.Decidable`, `Setoid`, `Iterable`, `Sized`, `Container`, `Inclusion`, and the lattices of `intersection` and `supremum` | `Setoid.Decidable`, `Setoid`, `Iterable`, `Sized`, `Container`, `Inclusion`, and the lattices of `intersection` and `supremum` | `Comparable`, `Ordered`, `Hash`, `Iterable`, `Sized`, `Container`, `Inclusion`, `Order.Partial` of `\included_in`, and the lattices of `intersection` and `supremum` |
+| Instances | `Setoid.Decidable`, `Setoid`, `Iterable`, `Sized`, `Membership`, `Inclusion`, and the lattices of `intersection` and `supremum` | `Setoid.Decidable`, `Setoid`, `Iterable`, `Sized`, `Membership`, `Inclusion`, and the lattices of `intersection` and `supremum` | `Comparable`, `Ordered`, `Hash`, `Iterable`, `Sized`, `Membership`, `Inclusion`, `Order.Partial` of `\included_in`, and the lattices of `intersection` and `supremum` |
 
 ---
 
-*Last revision: 2026-12-17*
+*Last revision: 2026-12-18*

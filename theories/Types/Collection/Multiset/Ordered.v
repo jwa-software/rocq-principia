@@ -21,7 +21,6 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Decrement.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
@@ -32,6 +31,7 @@ From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -243,11 +243,11 @@ Instance Multiset_Ordered_inclusion
 
 (* [a] occurs in [x] at least once. *)
 #[export]
-Instance Multiset_Ordered_container
+Instance Multiset_Ordered_membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Container (T A) A :=
+      Membership (T A) A :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Container.Contains :=
+    ({| Membership.BelongsTo :=
           \fun (a : A) (x : T A) .
             \neg (count a x = Nat0.Fast.Zero) |}).
 
@@ -263,31 +263,27 @@ Definition equal_to
   | Multiset.Ordered.introduction m1, Multiset.Ordered.introduction m2 => m1 == m2
   end.
 
-Module test. (* Multiset.Ordered.test *)
-
 (* Whether [a] occurs in [x] at least once. *)
-(* Multiset.Ordered.test.member *)
+(* Multiset.Ordered.belongs_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered R -> A -> Multiset.Ordered A -> \Bool]
  *)
-Definition member
+Definition belongs_to
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (x : T A) .
   match x with
-  | Multiset.Ordered.introduction m => Map.Ordered.test.member a m
+  | Multiset.Ordered.introduction m => Map.Ordered.belongs_to a m
   end.
 
 (* [x] is a submultiset of [y] when nothing of [x] is left after [y] is taken away. *)
-(* Multiset.Ordered.test.included *)
+(* Multiset.Ordered.included_in *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered R -> Multiset.Ordered A -> Multiset.Ordered A -> \Bool]
  *)
-Definition included
+Definition included_in
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
       (y : T A) .
   equal_to (difference x y) \empty.
-
-End test. (* Multiset.Ordered.test *)
 
 (* Each element of [x] once. *)
 (* Multiset.Ordered.distinct *)
@@ -1104,11 +1100,11 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (y : T A),
-      test.included x y = true \Biconditional (\forall (a : A), count a x <= count a y).
+      included_in x y = true \Biconditional (\forall (a : A), count a x <= count a y).
 Proof.
   intros A E R O x y.
   let proof r
-    : test.included &x &y = true \Biconditional difference &x &y = \empty
+    : included_in &x &y = true \Biconditional difference &x &y = \empty
     := equality.reflection (difference &x &y) \empty.
   divide et impera.
   - intros i a.
@@ -1204,14 +1200,14 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (x : T A),
-      Assert (test.member a x) \Biconditional a \in x.
+      Assert (belongs_to a x) \Biconditional a \in x.
 Proof.
   intros A E R O a x.
   lemma decided
-    : test.member &a &x = true \Biconditional \neg (count &a &x = Nat0.Fast.Zero).
+    : belongs_to &a &x = true \Biconditional \neg (count &a &x = Nat0.Fast.Zero).
   {
     match &x : T with | introduction m end.
-    unfold test.member, Map.Ordered.test.member, count in |- *.
+    unfold belongs_to, Map.Ordered.belongs_to, count in |- *.
     match (Map.Ordered.find &a &m) with | None | Some n end.
     - divide et impera.
       + quod est absurdum.
@@ -1222,7 +1218,7 @@ Proof.
       + intro h.
         quod idem est.
   }
-  ipso (Biconditional.Law.transitivity (Assert.Law.specification (test.member &a &x)) &decided).
+  ipso (Biconditional.Law.transitivity (Assert.Law.specification (belongs_to &a &x)) &decided).
 Qed.
 
 End membership. (* Multiset.Ordered.Law.membership *)
@@ -1234,11 +1230,11 @@ Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (u : A),
       count u (distinct x)
-      = Support.iverson Nat0.Fast.Zero 1%nat0_fast (test.member u x).
+      = Support.iverson Nat0.Fast.Zero 1%nat0_fast (belongs_to u x).
 Proof.
   intros A E R O x u.
   match &x : T with | introduction m end.
-  unfold distinct, count, test.member, Map.Ordered.test.member in |- *.
+  unfold distinct, count, belongs_to, Map.Ordered.belongs_to in |- *.
   leibniz (Map.Ordered.Law.mapping.search ((\left) Nat.Fast.Unity) &u &m) in |- *.
   match (Map.Ordered.find &u &m) with | None | Some n end; quod idem est.
 Qed.
@@ -1602,7 +1598,7 @@ Instance Multiset_Ordered_ordered
 
 (* A multiset contains the elements that occur in it at least once. *)
 #[export]
-Existing Instance Multiset.Ordered.Multiset_Ordered_container.
+Existing Instance Multiset.Ordered.Multiset_Ordered_membership.
 
 #[export]
 Instance Multiset_Ordered_included_partial_order

@@ -14,12 +14,12 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -901,7 +901,7 @@ Definition sound := \fun (l : \List[\Nat0]) .
         (\fun (j : Interval \Nat0) .
           List.test.all
             (\fun (k : Interval \Nat0) .
-              Menge.Ordered.test.member (relate i k) (compose (relate i j) (relate j k)))
+              Menge.Ordered.belongs_to (relate i k) (compose (relate i j) (relate j k)))
             (composition.spans l))
         (composition.spans l))
     (composition.spans l).
@@ -1623,10 +1623,10 @@ Proof.
   let proof h2
     := every_specification _ _ _ &h1 (ranking_membership &ps &j &pj &sj &fj).
   let proof h3
-    : Menge.Ordered.test.member (relate &i' &k') (compose (relate &i' &j') (relate &j' &k')) = true
+    : Menge.Ordered.belongs_to (relate &i' &k') (compose (relate &i' &j') (relate &j' &k')) = true
     := every_specification _ _ _ &h2 (ranking_membership &ps &k &pk &sk &fk).
-  euclid Menge.Ordered.test.member (relate &i &k) (compose (relate &i &j) (relate &j &k))
-    = Menge.Ordered.test.member (relate &i' &k') (compose (relate &i' &j') (relate &j' &k'))
+  euclid Menge.Ordered.belongs_to (relate &i &k) (compose (relate &i &j) (relate &j &k))
+    = Menge.Ordered.belongs_to (relate &i' &k') (compose (relate &i' &j') (relate &j' &k'))
         per &rij, &rjk, &rik
     = true per &h3.
 Qed.

@@ -12,10 +12,10 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Sized.
 
 #[local]
@@ -113,22 +113,18 @@ Instance Queue_into_list
 
 (* [a] is an element of [q], read on the list of its elements. *)
 #[export]
-Instance Queue_container
-  : \forall {A : \Universe}, Container (Queue A) A :=
+Instance Queue_membership
+  : \forall {A : \Universe}, Membership (Queue A) A :=
   \fun (A : \Universe) .
-    ({| Container.Contains :=
+    ({| Membership.BelongsTo :=
           \fun (a : A) (q : Queue A) .
             a \in (q \into \List[A]) |}).
 
-Module test. (* Queue.test *)
-
 (* Whether [a] is an element of [q], read on the list of its elements. *)
-(* Queue.test.member *)
+(* Queue.belongs_to *)
 (* [\forall {A : \Universe} {C : Comparable A}, A -> Queue A -> \Bool] *)
-Definition member := \fun {A : \Universe} {C : Comparable A} (a : A) (q : Queue A) .
-  List.test.member a (q \into \List[A]).
-
-End test. (* Queue.test *)
+Definition belongs_to := \fun {A : \Universe} {C : Comparable A} (a : A) (q : Queue A) .
+  List.belongs_to a (q \into \List[A]).
 
 (* A queue walks as the list of its elements in the order [pop] takes them. *)
 #[export]
@@ -273,22 +269,18 @@ Instance Queue_DE_into_list
 
 (* [a] is an element of [d], read on the list of its elements. *)
 #[export]
-Instance Queue_DE_container
-  : \forall {A : \Universe}, Container (DE A) A :=
+Instance Queue_DE_membership
+  : \forall {A : \Universe}, Membership (DE A) A :=
   \fun (A : \Universe) .
-    ({| Container.Contains :=
+    ({| Membership.BelongsTo :=
           \fun (a : A) (d : DE A) .
             a \in (d \into \List[A]) |}).
 
-Module test. (* Queue.DE.test *)
-
 (* Whether [a] is an element of [d], read on the list of its elements. *)
-(* Queue.DE.test.member *)
+(* Queue.DE.belongs_to *)
 (* [\forall {A : \Universe} {C : Comparable A}, A -> DE A -> \Bool] *)
-Definition member := \fun {A : \Universe} {C : Comparable A} (a : A) (d : DE A) .
-  List.test.member a (d \into \List[A]).
-
-End test. (* Queue.DE.test *)
+Definition belongs_to := \fun {A : \Universe} {C : Comparable A} (a : A) (d : DE A) .
+  List.belongs_to a (d \into \List[A]).
 
 (* A deque walks as the list of its elements from the front end to the rear end. *)
 #[export]
@@ -673,10 +665,10 @@ Qed.
 (* Queue.DE.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (d : DE A),
-      Assert (test.member a d) \Biconditional a \in d.
+      Assert (belongs_to a d) \Biconditional a \in d.
 Proof.
   intros A C a d.
-  unfold test.member in |- *.
+  unfold belongs_to in |- *.
   ipso (List.Law.membership.reflection &a (&d \into \List[&A])).
 Qed.
 
@@ -741,7 +733,8 @@ Abbreviation All := Tree.Heap.All.
 #[export]
 Abbreviation Ranked := Tree.Heap.Ranked.
 
-Module test := Tree.Heap.test. (* Queue.Priority.test *)
+#[export]
+Abbreviation belongs_to := Tree.Heap.belongs_to.
 
 Module Min := Tree.Heap.Min. (* Queue.Priority.Min *)
 
@@ -922,10 +915,10 @@ Qed.
 (* Queue.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (q : Queue A),
-      Assert (test.member a q) \Biconditional a \in q.
+      Assert (belongs_to a q) \Biconditional a \in q.
 Proof.
   intros A C a q.
-  unfold test.member in |- *.
+  unfold belongs_to in |- *.
   ipso (List.Law.membership.reflection &a (&q \into \List[&A])).
 Qed.
 
@@ -970,7 +963,7 @@ Instance Queue_sized
     ({| Sized.cardinality := \fun (q : Queue A) . \cardinality (q \into \List[A]) |}).
 
 #[export]
-Existing Instance Queue.Queue_container.
+Existing Instance Queue.Queue_membership.
 
 #[export]
 Instance Queue_DE_sized
@@ -979,4 +972,4 @@ Instance Queue_DE_sized
     ({| Sized.cardinality := \fun (d : Queue.DE A) . \cardinality (d \into \List[A]) |}).
 
 #[export]
-Existing Instance Queue.DE.Queue_DE_container.
+Existing Instance Queue.DE.Queue_DE_membership.

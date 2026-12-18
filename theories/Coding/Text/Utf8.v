@@ -24,12 +24,12 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -1779,19 +1779,15 @@ Instance Utf8_String_sized
 
 (* [c] is a character of [s]. *)
 #[export]
-Instance Utf8_String_container
-  : Container String Utf8 :=
-  {| Container.Contains :=
+Instance Utf8_String_membership
+  : Membership String Utf8 :=
+  {| Membership.BelongsTo :=
       \fun (c : Utf8) (s : String) . c \in (s \into \List[Utf8]) |}.
 
-Module test. (* Utf8.String.test *)
-
 (* Whether [c] is a character of [s]. *)
-(* Utf8.String.test.member *)
+(* Utf8.String.belongs_to *)
 (* [Utf8 -> String -> \Bool] *)
-Definition member := \fun (c : Utf8) (s : String) . List.test.member c (s \into \List[Utf8]).
-
-End test. (* Utf8.String.test *)
+Definition belongs_to := \fun (c : Utf8) (s : String) . List.belongs_to c (s \into \List[Utf8]).
 
 Module case. (* Utf8.String.case *)
 
@@ -2970,10 +2966,10 @@ Qed.
 
 (* Utf8.String.Law.membership.reflection *)
 Theorem reflection : \forall (c : Utf8) (s : String),
-  Assert (test.member c s) \Biconditional c \in s.
+  Assert (belongs_to c s) \Biconditional c \in s.
 Proof.
   intros c s.
-  unfold test.member in |- *.
+  unfold belongs_to in |- *.
   ipso (List.Law.membership.reflection &c (&s \into \List[Utf8])).
 Qed.
 
@@ -3437,4 +3433,4 @@ Instance Utf8_String_concat_monoid
    ; Monoid.identity := Utf8.String.Law.concatenation.identity |}.
 
 #[export]
-Existing Instance Utf8.String.Utf8_String_container.
+Existing Instance Utf8.String.Utf8_String_membership.

@@ -24,13 +24,13 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Inclusion.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Setoid.
@@ -236,11 +236,11 @@ Instance Multiset_Avl_inclusion
 
 (* [a] occurs in [x] at least once. *)
 #[export]
-Instance Multiset_Avl_container
+Instance Multiset_Avl_membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Container (Avl A) A :=
+      Membership (Avl A) A :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Container.Contains :=
+    ({| Membership.BelongsTo :=
           \fun (a : A) (x : Avl A) .
             \neg (count a x = 0) |}).
 
@@ -266,29 +266,25 @@ Definition equal_to
   | Multiset.Avl.introduction m1, Multiset.Avl.introduction m2 => Map.Avl.equal_to m1 m2
   end.
 
-Module test. (* Multiset.Avl.test *)
-
 (* Whether [a] occurs in [x] at least once. *)
-(* Multiset.Avl.test.member *)
+(* Multiset.Avl.belongs_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *   Ordered R -> A -> Multiset.Avl A -> \Bool]
  *)
-Definition member
+Definition belongs_to
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (x : Avl A) .
   Support.test 0 (count a x).
 
 (* [x] is a submultiset of [y] when nothing of [x] is left after [y] is taken away. *)
-(* Multiset.Avl.test.included *)
+(* Multiset.Avl.included_in *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *   Ordered R -> Multiset.Avl A -> Multiset.Avl A -> \Bool]
  *)
-Definition included
+Definition included_in
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
       (y : Avl A) .
   equal_to (difference x y) \empty.
-
-End test. (* Multiset.Avl.test *)
 
 (* Each element of [x] once. *)
 (* Multiset.Avl.distinct *)
@@ -1164,11 +1160,11 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (y : Avl A),
-      test.included x y = true \Biconditional (\forall (a : A), count a x <= count a y).
+      included_in x y = true \Biconditional (\forall (a : A), count a x <= count a y).
 Proof.
   intros A E R O x y.
   let proof r
-    : test.included &x &y = true \Biconditional EquivalentTo (difference &x &y) \empty
+    : included_in &x &y = true \Biconditional EquivalentTo (difference &x &y) \empty
     := equality.reflection (difference &x &y) \empty.
   divide et impera.
   - intros i a.
@@ -1250,12 +1246,12 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (x : Avl A),
-      Assert (test.member a x) \Biconditional a \in x.
+      Assert (belongs_to a x) \Biconditional a \in x.
 Proof.
   intros A E R O a x.
   ipso
     (Biconditional.Law.transitivity
-      (Assert.Law.specification (test.member &a &x))
+      (Assert.Law.specification (belongs_to &a &x))
       (Support.Law.testing.reflection 0 (count &a &x))).
 Qed.
 
@@ -1267,11 +1263,11 @@ Module distinct. (* Multiset.Avl.Law.distinct *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (u : A),
-      count u (distinct x) = Support.iverson 0 1 (test.member u x).
+      count u (distinct x) = Support.iverson 0 1 (belongs_to u x).
 Proof.
   intros A E R O x u.
   match &x with | introduction m end.
-  unfold distinct, test.member, count in |- *.
+  unfold distinct, belongs_to, count in |- *.
   leibniz (Map.Avl.Law.mapping.search ((\left) Nat.Fast.Unity) &u &m) in |- *.
   match (Map.Avl.find &u &m) with | | n end; quod idem est.
 Qed.
@@ -1289,7 +1285,7 @@ Proof.
     -> (distinct.specification &x &u),
     -> (distinct.specification &x' &u)
     in |- *.
-  unfold test.member in |- *.
+  unfold belongs_to in |- *.
   leibniz (&h &u) in |- *.
   quod idem est.
 Qed.
@@ -1653,7 +1649,7 @@ Existing Instance Multiset.Avl.Multiset_Avl_emptiable.
 
 (* A multiset contains the elements that occur in it at least once. *)
 #[export]
-Existing Instance Multiset.Avl.Multiset_Avl_container.
+Existing Instance Multiset.Avl.Multiset_Avl_membership.
 
 #[export]
 Instance Multiset_Avl_EquivalentTo_setoid

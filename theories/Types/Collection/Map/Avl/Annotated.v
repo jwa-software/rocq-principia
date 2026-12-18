@@ -21,10 +21,10 @@ From Principia Require Import Types.Former.Assert.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Into.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Setoid.
@@ -434,11 +434,11 @@ Qed.
 Theorem scaling
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {A : \Universe} (times : A -> A -> A) (f : K -> A) (k : K) (m : Map.Avl K A),
-      Map.Avl.test.member k (scale times f m) = Map.Avl.test.member k m.
+      Map.Avl.belongs_to k (scale times f m) = Map.Avl.belongs_to k m.
 Proof.
   intros K E R O A times f k m.
   match &m with | introduction t p end.
-  unfold Map.Avl.test.member, Map.Avl.find, scale in |- *.
+  unfold Map.Avl.belongs_to, Map.Avl.find, scale in |- *.
   leibniz
     -> (Map.Avl.Law.conversion.into.avl.computation &t &p),
     -> (Map.Avl.Law.conversion.into.avl.computation
@@ -1481,9 +1481,9 @@ Proof.
         a = &zero.
   {
     intros k a ca n.
-    lemma present : Map.Avl.test.member k &m = true.
+    lemma present : Map.Avl.belongs_to k &m = true.
     {
-      unfold Map.Avl.test.member in |- *.
+      unfold Map.Avl.belongs_to in |- *.
       leibniz (modus aequans (Map.Avl.Law.conversion.retrieval k a &m), &ca) in |- *.
       quod idem est.
     }
@@ -1718,7 +1718,7 @@ Proof.
       (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc).
   lemma inN
     : \forall (k : &K),
-        Map.Avl.test.member k
+        Map.Avl.belongs_to k
           (scale &times &f
             (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))
         = true ->
@@ -1738,7 +1738,7 @@ Proof.
     ipso facto.
   }
   lemma inacc
-    : \forall (k : &K), Map.Avl.test.member k (scale &times &f &acc) = true ->
+    : \forall (k : &K), Map.Avl.belongs_to k (scale &times &f &acc) = true ->
         (k \in Map.Avl.keys.list
           (Map.Avl.insert (&u \product (&plus (annotation &zero &u &acc) &w)) &acc))%list.
   {
@@ -2267,11 +2267,11 @@ Proof.
   }
   leibniz (sum.representation &m (Map.Avl.keys.list &m) (Map.Avl.Law.keys.list.order &m)
     &listed) in |- *.
-  match (Bool.Law.dichotomy (Map.Avl.test.member &k &m)) with | present | absent end.
+  match (Bool.Law.dichotomy (Map.Avl.belongs_to &k &m)) with | present | absent end.
   - ipso (&bounded (Map.Avl.keys.list &m) (&listed &k &present)).
   - lemma vanishing : annotation &zero &k &m = &zero.
     {
-      apply \delta-reduction Map.Avl.test.member to &absent.
+      apply \delta-reduction Map.Avl.belongs_to to &absent.
       apply \beta-reduction to &absent.
       apply \delta-reduction annotation to |- *.
       apply \beta-reduction to |- *.
@@ -3159,14 +3159,14 @@ Theorem support
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {A : \Universe} {D : Comparable A} (zero : A)
       (m : Map.Avl K A) (k : K),
-      Map.Avl.test.member k (normalize zero m) = Support.test zero (annotation zero k m).
+      Map.Avl.belongs_to k (normalize zero m) = Support.test zero (annotation zero k m).
 Proof.
   intros K E R O A D zero m k.
   match (Support.test &zero (annotation &zero &k &m)) with | | end |- t.
-  - unfold Map.Avl.test.member in |- *.
+  - unfold Map.Avl.belongs_to in |- *.
     leibniz (normalization.presence &zero &m &k &t) in |- *.
     quod idem est.
-  - unfold Map.Avl.test.member in |- *.
+  - unfold Map.Avl.belongs_to in |- *.
     leibniz (normalization.absence &zero &m &k &t) in |- *.
     quod idem est.
 Qed.

@@ -26,13 +26,13 @@ From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Inclusion.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Setoid.
@@ -1689,14 +1689,12 @@ Definition ceiling
                       (m : Avl K V) .
   Tree.Avl.ceiling \pi_1 k (m \into Tree.Avl (K \Product V)).
 
-Module test. (* Map.Avl.test *)
-
 (* Whether [m] holds a value at [k]. *)
-(* Map.Avl.test.member *)
+(* Map.Avl.belongs_to *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> \forall {V : \Universe}, K -> Avl K V -> \Bool]
  *)
-Definition member
+Definition belongs_to
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K)
                       (m : Avl K V) .
@@ -1706,11 +1704,11 @@ Definition member
   end.
 
 (* Whether every pair of [m1] is a pair of [m2]. *)
-(* Map.Avl.test.included *)
+(* Map.Avl.included_in *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> \forall {V : \Universe}, Comparable V -> Avl K V -> Avl K V -> \Bool]
  *)
-Definition included
+Definition included_in
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       {D : Comparable V} (m1 : Avl K V) (m2 : Avl K V) .
   List.test.all
@@ -1721,19 +1719,17 @@ Definition included
       end)
     (m1 \into \List[K \Product V]).
 
-End test. (* Map.Avl.test *)
-
-(* [k] is a key of [m], which [test.member] decides. *)
+(* [k] is a key of [m], which [belongs_to] decides. *)
 #[export]
-Instance Map_Avl_container
+Instance Map_Avl_membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe},
-      Container (Avl K V) K :=
+      Membership (Avl K V) K :=
   \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
       (V : \Universe) .
-    ({| Container.Contains :=
+    ({| Membership.BelongsTo :=
           \fun (k : K) (m : Avl K V) .
-            test.member k m = true |}).
+            belongs_to k m = true |}).
 
 (* The number of keys. *)
 (* Map.Avl.size *)
@@ -2002,18 +1998,18 @@ End empty1. (* Map.Avl.Law.empty *)
 
 Module membership. (* Map.Avl.Law.membership *)
 
-(* [test.member] answers as [Tree.Avl.test.member] does on the keys of [m]. *)
+(* [belongs_to] answers as [Tree.Avl.belongs_to] does on the keys of [m]. *)
 (* Map.Avl.Law.membership.projection *)
 Theorem projection
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
     (k : K)
       (m : Avl K V),
-      test.member k m
-      = Tree.Avl.test.member k (Tree.Avl.map \pi_1 (m \into Tree.Avl (K \Product V))).
+      belongs_to k m
+      = Tree.Avl.belongs_to k (Tree.Avl.map \pi_1 (m \into Tree.Avl (K \Product V))).
 Proof.
   intros K E R O V k m.
   match &m with | introduction t p end.
-  unfold test.member, find in |- *.
+  unfold belongs_to, find in |- *.
   leibniz (conversion1.into.avl.computation &t &p) in |- *.
   rm &p.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) h end by Tree.Avl.induction;
@@ -2034,9 +2030,9 @@ Theorem specification
 Proof.
   intros K E R O V k m.
   lemma decided
-    : test.member &k &m = true \Biconditional (\forsome (v : &V), find &k &m = Some v).
+    : belongs_to &k &m = true \Biconditional (\forsome (v : &V), find &k &m = Some v).
   {
-    unfold test.member in |- *.
+    unfold belongs_to in |- *.
     match (find &k &m) with | | w end.
     - divide et impera.
       + quod est absurdum.
@@ -2082,7 +2078,7 @@ Theorem reflection
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
     (k : K)
       (m : Avl K V),
-      test.member k m = true \Biconditional k \in m.
+      belongs_to k m = true \Biconditional k \in m.
 Proof.
   intros K E R O V k m.
   ipso (Biconditional.Law.reflexivity _).
@@ -2183,13 +2179,13 @@ Theorem membership
 Proof.
   intros K E V R O j k v m.
   lemma decided
-    : test.member &j (insert (&k \product &v) &m) = true
-      \Biconditional &j = &k \Disjunction test.member &j &m = true.
+    : belongs_to &j (insert (&k \product &v) &m) = true
+      \Biconditional &j = &k \Disjunction belongs_to &j &m = true.
   {
     match (Bool.Law.dichotomy (&j == &k)) with | e | n end.
     - let proof same := modus aequans (Setoid.Decidable.reflection &j &k), &e.
       leibniz &same in |- *.
-      unfold test.member in |- *.
+      unfold belongs_to in |- *.
       leibniz (insertion.retrieval &k &v &m) in |- *.
       divide et impera.
       + intro h.
@@ -2197,7 +2193,7 @@ Proof.
       + intro h.
         quod idem est.
     - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &n.
-      unfold test.member in |- *.
+      unfold belongs_to in |- *.
       leibniz (insertion.independence &j &k &v &m &different) in |- *.
       divide et impera.
       + intro h.
@@ -2288,7 +2284,7 @@ Theorem growth
       k \notin m -> \cardinality (insert (k \product v) m) = (\increment (\cardinality m)).
 Proof.
   intros K E V R O k v m e.
-  modus aequans (Bool.Law.falsity.specification (test.member &k &m)), &e |- missing.
+  modus aequans (Bool.Law.falsity.specification (belongs_to &k &m)), &e |- missing.
   leibniz (membership.projection &k &m) in &missing.
   leibniz
     -> (size.specification (insert (&k \product &v) &m)),
@@ -2320,7 +2316,7 @@ Theorem invariance
 Proof.
   intros K E V R O k v m e.
   let proof found
-    : test.member &k &m = true
+    : belongs_to &k &m = true
     := &e.
   leibniz (membership.projection &k &m) in &found.
   leibniz
@@ -2600,13 +2596,13 @@ Theorem membership
 Proof.
   intros K E V R O j k m.
   lemma decided
-    : test.member &j (remove &k &m) = true
-      \Biconditional test.member &j &m = true \Conjunction (\neg (&j = &k)).
+    : belongs_to &j (remove &k &m) = true
+      \Biconditional belongs_to &j &m = true \Conjunction (\neg (&j = &k)).
   {
     match (Bool.Law.dichotomy (&j == &k)) with | e | n end.
     - let proof same := modus aequans (Setoid.Decidable.reflection &j &k), &e.
       leibniz &same in |- *.
-      unfold test.member in |- *.
+      unfold belongs_to in |- *.
       leibniz (removal.absence &k &m) in |- *.
       divide et impera.
       + quod est absurdum.
@@ -2614,7 +2610,7 @@ Proof.
         match &h with | _ different end.
         ex (&different (refl &k)) quodlibet.
     - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &n.
-      unfold test.member in |- *.
+      unfold belongs_to in |- *.
       leibniz (removal.independence &j &k &m &different) in |- *.
       divide et impera.
       + intro h.
@@ -2661,7 +2657,7 @@ Theorem shrinkage
 Proof.
   intros K E V R O k m e.
   let proof found
-    : test.member &k &m = true
+    : belongs_to &k &m = true
     := &e.
   leibniz (membership.projection &k &m) in &found.
   leibniz
@@ -2692,7 +2688,7 @@ Theorem invariance
       k \notin m -> \cardinality (remove k m) = \cardinality m.
 Proof.
   intros K E V R O k m e.
-  modus aequans (Bool.Law.falsity.specification (test.member &k &m)), &e |- missing.
+  modus aequans (Bool.Law.falsity.specification (belongs_to &k &m)), &e |- missing.
   leibniz (membership.projection &k &m) in &missing.
   leibniz
     -> (size.specification (remove &k &m)),
@@ -3025,10 +3021,10 @@ Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       {W : \Universe}
       (f : V -> W) (k : K) (m : Avl K V),
-      test.member k (map f m) = test.member k m.
+      belongs_to k (map f m) = belongs_to k m.
 Proof.
   intros K E R O V W f k m.
-  unfold test.member in |- *.
+  unfold belongs_to in |- *.
   leibniz (mapping.search &f &k &m) in |- *.
   match (find &k &m) with | | w end; quod idem est.
 Qed.
@@ -3876,10 +3872,10 @@ Theorem membership
 Proof.
   intros K E V R O f k m1 m2.
   lemma decided
-    : test.member &k (union &f &m1 &m2) = true
-      \Biconditional test.member &k &m1 = true \Disjunction test.member &k &m2 = true.
+    : belongs_to &k (union &f &m1 &m2) = true
+      \Biconditional belongs_to &k &m1 = true \Disjunction belongs_to &k &m2 = true.
   {
-    unfold test.member in |- *.
+    unfold belongs_to in |- *.
     leibniz (retrieval &f &k &m1 &m2) in |- *.
     match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl.
     - divide et impera.
@@ -4169,10 +4165,10 @@ Theorem membership
 Proof.
   intros K E V R O f k m1 m2.
   lemma decided
-    : test.member &k (intersection &f &m1 &m2) = true
-      \Biconditional test.member &k &m1 = true \Conjunction test.member &k &m2 = true.
+    : belongs_to &k (intersection &f &m1 &m2) = true
+      \Biconditional belongs_to &k &m1 = true \Conjunction belongs_to &k &m2 = true.
   {
-    unfold test.member in |- *.
+    unfold belongs_to in |- *.
     leibniz (retrieval &f &k &m1 &m2) in |- *.
     match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl.
     - divide et impera.
@@ -4287,7 +4283,7 @@ Module menge. (* Map.Avl.Law.keys.menge *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (m : Avl K V),
-      Menge.Ordered.test.member k (keys.menge m) = test.member k m.
+      Menge.Ordered.belongs_to k (keys.menge m) = belongs_to k m.
 Proof.
   intros K E V R O k m.
   ipso (Bool.Law.truth.extensionality _ _
@@ -4307,15 +4303,15 @@ Proof.
   intros K E V R O f m1 m2.
   lemma h
     : \forall (a : &K),
-        Menge.Ordered.test.member a (keys.menge (Map.Avl.union &f &m1 &m2))
-        = Menge.Ordered.test.member a (Menge.Ordered.union (keys.menge &m1) (keys.menge &m2)).
+        Menge.Ordered.belongs_to a (keys.menge (Map.Avl.union &f &m1 &m2))
+        = Menge.Ordered.belongs_to a (Menge.Ordered.union (keys.menge &m1) (keys.menge &m2)).
   {
     intro a.
     leibniz (membership &a (Map.Avl.union &f &m1 &m2)) in |- *.
     let proof r
-      : Menge.Ordered.test.member &a (Menge.Ordered.union (keys.menge &m1) (keys.menge &m2)) = true
-        \Biconditional Menge.Ordered.test.member &a (keys.menge &m1) = true
-          \Disjunction Menge.Ordered.test.member &a (keys.menge &m2) = true
+      : Menge.Ordered.belongs_to &a (Menge.Ordered.union (keys.menge &m1) (keys.menge &m2)) = true
+        \Biconditional Menge.Ordered.belongs_to &a (keys.menge &m1) = true
+          \Disjunction Menge.Ordered.belongs_to &a (keys.menge &m2) = true
       := Menge.Ordered.Law.union.membership &a (keys.menge &m1) (keys.menge &m2).
     leibniz
       -> (membership &a &m1),
@@ -4339,17 +4335,17 @@ Proof.
   intros K E V R O f m1 m2.
   lemma h
     : \forall (a : &K),
-        Menge.Ordered.test.member a (keys.menge (Map.Avl.intersection &f &m1 &m2))
-        = Menge.Ordered.test.member a
+        Menge.Ordered.belongs_to a (keys.menge (Map.Avl.intersection &f &m1 &m2))
+        = Menge.Ordered.belongs_to a
             (Menge.Ordered.intersection (keys.menge &m1) (keys.menge &m2)).
   {
     intro a.
     leibniz (membership &a (Map.Avl.intersection &f &m1 &m2)) in |- *.
     let proof r
-      : Menge.Ordered.test.member &a
+      : Menge.Ordered.belongs_to &a
           (Menge.Ordered.intersection (keys.menge &m1) (keys.menge &m2)) = true
-        \Biconditional Menge.Ordered.test.member &a (keys.menge &m1) = true
-          \Conjunction Menge.Ordered.test.member &a (keys.menge &m2) = true
+        \Biconditional Menge.Ordered.belongs_to &a (keys.menge &m1) = true
+          \Conjunction Menge.Ordered.belongs_to &a (keys.menge &m2) = true
       := Menge.Ordered.Law.intersection.membership &a (keys.menge &m1) (keys.menge &m2).
     leibniz
       -> (membership &a &m1),
@@ -4382,8 +4378,8 @@ Proof.
   intros K E R O V.
   lemma h
     : \forall (a : &K),
-        Menge.Ordered.test.member a (keys.menge (\empty : T &K &V))
-        = Menge.Ordered.test.member a \empty.
+        Menge.Ordered.belongs_to a (keys.menge (\empty : T &K &V))
+        = Menge.Ordered.belongs_to a \empty.
   {
     intro a.
     leibniz (keys.menge.membership &a (\empty : T &K &V)) in |- *.
@@ -4457,10 +4453,10 @@ Qed.
 Theorem reflection
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} {D : Comparable V} (m1 : Avl K V) (m2 : Avl K V),
-      test.included m1 m2 = true \Biconditional m1 \included_in m2.
+      included_in m1 m2 = true \Biconditional m1 \included_in m2.
 Proof.
   intros K E V R O D m1 m2.
-  unfold test.included in |- *.
+  unfold included_in in |- *.
   (* A pair passes the test when [m2] finds its value at its key. *)
   lemma passes
     : \forall (p : &K \Product &V),
@@ -4710,7 +4706,7 @@ Existing Instance Map.Avl.Map_Avl_emptiable.
 
 (* A map contains its keys. *)
 #[export]
-Existing Instance Map.Avl.Map_Avl_container.
+Existing Instance Map.Avl.Map_Avl_membership.
 
 #[export]
 Instance Map_Avl_EquivalentTo_setoid

@@ -135,10 +135,10 @@ Each word stands for a name or a symbol that Rocq prints, and an editor that con
 
 | Word | Stands for | Drawn as | Code point |
 |:---|:---|:---|:---|
-| `a \in c` | `Container.Contains a c` | ∈ | U+2208 |
-| `a \notin c` | `~ Container.Contains a c` | ∉ | U+2209 |
-| `c \ni a` | `Container.Contains a c` | ∋ | U+220B |
-| `c \notni a` | `~ Container.Contains a c` | ∌ | U+220C |
+| `a \in c` | `Membership.BelongsTo a c` | ∈ | U+2208 |
+| `a \notin c` | `~ Membership.BelongsTo a c` | ∉ | U+2209 |
+| `c \ni a` | `Membership.BelongsTo a c` | ∋ | U+220B |
+| `c \notni a` | `~ Membership.BelongsTo a c` | ∌ | U+220C |
 | `s \included_in t` | `Inclusion.IncludedIn s t` | ⊆ | U+2286 |
 | `t \includes s` | `Inclusion.IncludedIn s t` | ⊇ | U+2287 |
 | `s \union t` | `Menge.union s t` | ∪ | U+222A |

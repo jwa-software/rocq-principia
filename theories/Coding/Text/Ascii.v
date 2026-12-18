@@ -21,12 +21,12 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -974,20 +974,16 @@ Instance Ascii_String_sized
 
 (* [c] is a character of [s]. *)
 #[export]
-Instance Ascii_String_container
-  : Container String Ascii :=
-  {| Container.Contains :=
+Instance Ascii_String_membership
+  : Membership String Ascii :=
+  {| Membership.BelongsTo :=
       \fun (c : Ascii) (s : String) . c \in (s \into \List[Ascii]) |}.
 
-Module test. (* Ascii.String.test *)
-
 (* Whether [c] is a character of [s]. *)
-(* Ascii.String.test.member *)
+(* Ascii.String.belongs_to *)
 (* [Ascii -> String -> \Bool] *)
-Definition member := \fun (c : Ascii) (s : String) .
-  List.test.member c (s \into \List[Ascii]).
-
-End test. (* Ascii.String.test *)
+Definition belongs_to := \fun (c : Ascii) (s : String) .
+  List.belongs_to c (s \into \List[Ascii]).
 
 Module case. (* Ascii.String.case *)
 
@@ -1728,10 +1724,10 @@ Qed.
 
 (* Ascii.String.Law.membership.reflection *)
 Theorem reflection : \forall (c : Ascii) (s : String),
-  Assert (test.member c s) \Biconditional c \in s.
+  Assert (belongs_to c s) \Biconditional c \in s.
 Proof.
   intros c s.
-  unfold test.member in |- *.
+  unfold belongs_to in |- *.
   ipso (List.Law.membership.reflection &c (&s \into \List[Ascii])).
 Qed.
 
@@ -2201,4 +2197,4 @@ Instance Ascii_String_concat_monoid
    ; Monoid.identity := Ascii.String.Law.concatenation.identity |}.
 
 #[export]
-Existing Instance Ascii.String.Ascii_String_container.
+Existing Instance Ascii.String.Ascii_String_membership.

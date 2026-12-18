@@ -17,13 +17,13 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Pow.
@@ -154,19 +154,19 @@ Module test. (* Tree.Canonical.test *)
 #[export]
 Abbreviation canonical := Tree.Canonical.canonical.
 
-(* The search of [Tree.Bst.test.member] on the tree inside, which follows
+End test. (* Tree.Canonical.test *)
+
+(* The search of [Tree.Bst.belongs_to] on the tree inside, which follows
  * one path from the root.
  *)
-(* Tree.Canonical.test.member *)
+(* Tree.Canonical.belongs_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered R -> A -> Canonical A -> \Bool]
  *)
-Definition member
+Definition belongs_to
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (t : Canonical A) .
-  Tree.Bst.test.member a (t \into Tree.Binary A).
-
-End test. (* Tree.Canonical.test *)
+  Tree.Bst.belongs_to a (t \into Tree.Binary A).
 
 (* Whether [s] and [t] hold the same tree, which is whether they hold the
  * same elements.
@@ -182,11 +182,11 @@ Definition equal_to
 
 (* [a] is an element of [t]. *)
 #[export]
-Instance Tree_Canonical_container
+Instance Tree_Canonical_membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Container (Canonical A) A :=
+      Membership (Canonical A) A :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Container.Contains :=
+    ({| Membership.BelongsTo :=
           \fun (a : A) (t : Canonical A) .
             a \in (t \into Tree.Binary A) |}).
 
@@ -940,7 +940,7 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (t : Canonical A),
-      test.member a t = true \Biconditional a \in t.
+      belongs_to a t = true \Biconditional a \in t.
 Proof.
   intros A E R O a t.
   match &t : Canonical with | introduction u p end.
@@ -1010,7 +1010,7 @@ Instance Tree_Canonical_comparable
       ; Setoid.Decidable.reflection := @Tree.Canonical.Law.equality.reflection A E R O |}).
 
 #[export]
-Existing Instance Tree.Canonical.Tree_Canonical_container.
+Existing Instance Tree.Canonical.Tree_Canonical_membership.
 
 (* A canonical tree walks as the list of its elements in order. *)
 #[export]

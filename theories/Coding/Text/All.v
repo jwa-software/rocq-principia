@@ -28,8 +28,8 @@ From Principia Require Export Types.Former.Option.
 From Principia Require Export Types.Literal.Literal.
 From Principia Require Export Types.Number.Nat0.
 From Principia Require Export Types.Number.Nat0.Fast.
-From Principia Require Export Types.Typeclass.Container.
 From Principia Require Export Types.Typeclass.Iterable.
+From Principia Require Export Types.Typeclass.Membership.
 From Principia Require Export Types.Typeclass.Ordered.
 From Principia Require Export Types.Typeclass.Sized.
 

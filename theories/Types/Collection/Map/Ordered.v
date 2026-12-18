@@ -26,7 +26,6 @@ From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
@@ -36,6 +35,7 @@ From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -2186,7 +2186,7 @@ Definition restrict
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (i : Interval K) (m : T K V) .
-  filter (\fun (k : K) (_ : V) . Interval.test.member k i) m.
+  filter (\fun (k : K) (_ : V) . Interval.belongs_to k i) m.
 
 (* [f] applied to every value, the keys left as they are. *)
 (* Map.Ordered.map *)
@@ -2335,15 +2335,13 @@ Definition ceiling
   Map.Ordered.tree.ceiling k
     (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V)).
 
-Module test. (* Map.Ordered.test *)
-
 (* Whether [m] holds [k]. *)
-(* Map.Ordered.test.member *)
+(* Map.Ordered.belongs_to *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *    Ordered R -> \forall {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop},
  *    Ordered RV -> K -> Map.Ordered K V -> \Bool]
  *)
-Definition member
+Definition belongs_to
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (m : T K V) .
@@ -2353,12 +2351,12 @@ Definition member
   end.
 
 (* Whether every pair of [m1] is a pair of [m2]. *)
-(* Map.Ordered.test.included *)
+(* Map.Ordered.included_in *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *    Ordered R -> \forall {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop},
  *    Ordered RV -> Map.Ordered K V -> Map.Ordered K V -> \Bool]
  *)
-Definition included
+Definition included_in
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m1 : T K V) (m2 : T K V) .
@@ -2370,19 +2368,17 @@ Definition included
       end)
     (m1 \into \List[K \Product V]).
 
-End test. (* Map.Ordered.test *)
-
-(* [k] is a key of [m], which [test.member] decides. *)
+(* [k] is a key of [m], which [belongs_to] decides. *)
 #[export]
-Instance Map_Ordered_container
+Instance Map_Ordered_membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV},
-      Container (T K V) K :=
+      Membership (T K V) K :=
   \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
       (V : \Universe) (EV : Comparable V) (RV : V -> V -> \Prop) (OV : Ordered RV) .
-    ({| Container.Contains :=
+    ({| Membership.BelongsTo :=
           \fun (k : K) (m : T K V) .
-            test.member k m = true |}).
+            belongs_to k m = true |}).
 
 (* Every pair of [m1] is a pair of [m2]: [m1] is a submap of [m2]. *)
 #[export]
@@ -2783,9 +2779,9 @@ Theorem specification
 Proof.
   intros K E R O V EV RV OV k m.
   lemma decided
-    : test.member &k &m = true \Biconditional (\forsome (v : &V), find &k &m = Some v).
+    : belongs_to &k &m = true \Biconditional (\forsome (v : &V), find &k &m = Some v).
   {
-    unfold test.member in |- *.
+    unfold belongs_to in |- *.
     match (find &k &m) with | | w end.
     - divide et impera.
       + quod est absurdum.
@@ -2831,7 +2827,7 @@ Theorem reflection
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (m : T K V),
-      test.member k m = true \Biconditional k \in m.
+      belongs_to k m = true \Biconditional k \in m.
 Proof.
   intros K E R O V EV RV OV k m.
   ipso (Biconditional.Law.reflexivity _).
@@ -3023,10 +3019,10 @@ Theorem membership
 Proof.
   intros K E R O V EV RV OV j k v m.
   lemma decided
-    : test.member &j (insert (&k \product &v) &m) = true
-      \Biconditional &j = &k \Disjunction test.member &j &m = true.
+    : belongs_to &j (insert (&k \product &v) &m) = true
+      \Biconditional &j = &k \Disjunction belongs_to &j &m = true.
   {
-    unfold test.member in |- *.
+    unfold belongs_to in |- *.
     match (&j == &k) with | | end |- c.
     - modus aequans (Comparable.Law.equality.reflection &j &k), &c |- jk.
       leibniz &jk in |- *.
@@ -3382,10 +3378,10 @@ Theorem membership
 Proof.
   intros K E R O V EV RV OV j k m.
   lemma decided
-    : test.member &j (remove &k &m) = true
-      \Biconditional test.member &j &m = true \Conjunction (\neg (&j = &k)).
+    : belongs_to &j (remove &k &m) = true
+      \Biconditional belongs_to &j &m = true \Conjunction (\neg (&j = &k)).
   {
-    unfold test.member in |- *.
+    unfold belongs_to in |- *.
     match (&j == &k) with | | end |- c.
     - modus aequans (Comparable.Law.equality.reflection &j &k), &c |- jk.
       leibniz &jk in |- *.
@@ -3489,10 +3485,10 @@ Theorem membership
 Proof.
   intros K E R O V EV RV OV f k m1 m2.
   lemma decided
-    : test.member &k (union &f &m1 &m2) = true
-      \Biconditional test.member &k &m1 = true \Disjunction test.member &k &m2 = true.
+    : belongs_to &k (union &f &m1 &m2) = true
+      \Biconditional belongs_to &k &m1 = true \Disjunction belongs_to &k &m2 = true.
   {
-    unfold test.member in |- *.
+    unfold belongs_to in |- *.
     leibniz (retrieval &f &k &m1 &m2) in |- *.
     match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl.
     - divide et impera.
@@ -3668,10 +3664,10 @@ Theorem membership
 Proof.
   intros K E R O V EV RV OV f k m1 m2.
   lemma decided
-    : test.member &k (intersection &f &m1 &m2) = true
-      \Biconditional test.member &k &m1 = true \Conjunction test.member &k &m2 = true.
+    : belongs_to &k (intersection &f &m1 &m2) = true
+      \Biconditional belongs_to &k &m1 = true \Conjunction belongs_to &k &m2 = true.
   {
-    unfold test.member in |- *.
+    unfold belongs_to in |- *.
     leibniz (retrieval &f &k &m1 &m2) in |- *.
     match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl.
     - divide et impera.
@@ -3860,9 +3856,9 @@ Theorem retrieval
         \Biconditional find k m = Some v \Conjunction k \in i.
 Proof.
   intros K E R O V EV RV OV i k v m.
-  let proof r := filtering.retrieval (\fun (j : &K) (_ : &V) . Interval.test.member j &i) &k &v &m.
+  let proof r := filtering.retrieval (\fun (j : &K) (_ : &V) . Interval.belongs_to j &i) &k &v &m.
   let proof c := Interval.Law.membership.reflection &k &i.
-  let proof a := Assert.Law.specification (Interval.test.member &k &i).
+  let proof a := Assert.Law.specification (Interval.belongs_to &k &i).
   divide et impera.
   - intro h.
     match (modus aequans &r, &h) with | f t end.
@@ -3934,10 +3930,10 @@ Theorem membership
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       {W : \Universe} {EW : Comparable W} {RW : W -> W -> \Prop} {OW : Ordered RW}
       (f : V -> W) (k : K) (m : T K V),
-      test.member k (map f m) = test.member k m.
+      belongs_to k (map f m) = belongs_to k m.
 Proof.
   intros K E R O V EV RV OV W EW RW OW f k m.
-  unfold test.member in |- *.
+  unfold belongs_to in |- *.
   leibniz (search &f &k &m) in |- *.
   match (find &k &m) with | | v end; quod idem est.
 Qed.
@@ -4075,7 +4071,7 @@ Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (m : T K V),
-      Menge.Ordered.test.member k (keys.menge m) = test.member k m.
+      Menge.Ordered.belongs_to k (keys.menge m) = belongs_to k m.
 Proof.
   intros K E R O V EV RV OV k m.
   ipso (Bool.Law.truth.extensionality _ _
@@ -4096,15 +4092,15 @@ Proof.
   intros K E R O V EV RV OV f m1 m2.
   lemma h
     : \forall (a : &K),
-        Menge.Ordered.test.member a (keys.menge (Map.Ordered.union &f &m1 &m2))
-        = Menge.Ordered.test.member a (Menge.Ordered.union (keys.menge &m1) (keys.menge &m2)).
+        Menge.Ordered.belongs_to a (keys.menge (Map.Ordered.union &f &m1 &m2))
+        = Menge.Ordered.belongs_to a (Menge.Ordered.union (keys.menge &m1) (keys.menge &m2)).
   {
     intro a.
     leibniz (membership &a (Map.Ordered.union &f &m1 &m2)) in |- *.
     let proof r
-      : Menge.Ordered.test.member &a (Menge.Ordered.union (keys.menge &m1) (keys.menge &m2)) = true
-        \Biconditional Menge.Ordered.test.member &a (keys.menge &m1) = true
-          \Disjunction Menge.Ordered.test.member &a (keys.menge &m2) = true
+      : Menge.Ordered.belongs_to &a (Menge.Ordered.union (keys.menge &m1) (keys.menge &m2)) = true
+        \Biconditional Menge.Ordered.belongs_to &a (keys.menge &m1) = true
+          \Disjunction Menge.Ordered.belongs_to &a (keys.menge &m2) = true
       := Menge.Ordered.Law.union.membership &a (keys.menge &m1) (keys.menge &m2).
     leibniz
       -> (membership &a &m1),
@@ -4129,17 +4125,17 @@ Proof.
   intros K E R O V EV RV OV f m1 m2.
   lemma h
     : \forall (a : &K),
-        Menge.Ordered.test.member a (keys.menge (Map.Ordered.intersection &f &m1 &m2))
-        = Menge.Ordered.test.member a
+        Menge.Ordered.belongs_to a (keys.menge (Map.Ordered.intersection &f &m1 &m2))
+        = Menge.Ordered.belongs_to a
             (Menge.Ordered.intersection (keys.menge &m1) (keys.menge &m2)).
   {
     intro a.
     leibniz (membership &a (Map.Ordered.intersection &f &m1 &m2)) in |- *.
     let proof r
-      : Menge.Ordered.test.member &a
+      : Menge.Ordered.belongs_to &a
           (Menge.Ordered.intersection (keys.menge &m1) (keys.menge &m2)) = true
-        \Biconditional Menge.Ordered.test.member &a (keys.menge &m1) = true
-          \Conjunction Menge.Ordered.test.member &a (keys.menge &m2) = true
+        \Biconditional Menge.Ordered.belongs_to &a (keys.menge &m1) = true
+          \Conjunction Menge.Ordered.belongs_to &a (keys.menge &m2) = true
       := Menge.Ordered.Law.intersection.membership &a (keys.menge &m1) (keys.menge &m2).
     leibniz
       -> (membership &a &m1),
@@ -4170,8 +4166,8 @@ Proof.
   intros K E R O V EV RV OV.
   lemma h
     : \forall (a : &K),
-        Menge.Ordered.test.member a (keys.menge (\empty : T &K &V))
-        = Menge.Ordered.test.member a \empty.
+        Menge.Ordered.belongs_to a (keys.menge (\empty : T &K &V))
+        = Menge.Ordered.belongs_to a \empty.
   {
     intro a.
     leibniz (keys.menge.membership &a ((\empty : T _ &V))) in |- *.
@@ -4535,10 +4531,10 @@ Theorem reflection
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m1 : T K V) (m2 : T K V),
-      test.included m1 m2 = true \Biconditional m1 \included_in m2.
+      included_in m1 m2 = true \Biconditional m1 \included_in m2.
 Proof.
   intros K E R O V EV RV OV m1 m2.
-  unfold test.included in |- *.
+  unfold included_in in |- *.
   (* A pair passes the test when [m2] finds its value at its key. *)
   lemma passes
     : \forall (p : &K \Product &V),
@@ -5814,7 +5810,7 @@ Instance Map_Ordered_ordered
 
 (* A map contains its keys. *)
 #[export]
-Existing Instance Map.Ordered.Map_Ordered_container.
+Existing Instance Map.Ordered.Map_Ordered_membership.
 
 (* One map is below another when its pairs are pairs of the other: a submap. *)
 #[export]

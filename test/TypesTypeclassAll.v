@@ -16,11 +16,11 @@ From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Xor.
 
-Example types_typeclass_all_delivers_container_classes
+Example types_typeclass_all_delivers_membership_classes
   : forall (F : Type -> Type) (C : Type) (A : Type),
-      Functor F -> Monad F -> Container C A -> Sized C -> Verum
+      Functor F -> Monad F -> Membership C A -> Sized C -> Verum
   := fun (F : Type -> Type) (C : Type) (A : Type) (_ : Functor F) (_ : Monad F)
-      (_ : Container C A) (_ : Sized C) . \verum.
+      (_ : Membership C A) (_ : Sized C) . \verum.
 
 Example types_typeclass_all_delivers_bifunctor
   : forall (F : Type -> Type -> Type), Bifunctor F -> Verum
@@ -86,17 +86,17 @@ Example types_typeclass_all_delivers_setoid_respect
   := fun (A : Type) (R : A -> A -> Prop) (S : Setoid.Decidable R) .
     Setoid.Decidable.Law.equality.respect.
 
-Example types_typeclass_all_delivers_container_membership_notation
-  : forall (C : Type) (A : Type) (T : Container C A) (a : A) (c : C),
+Example types_typeclass_all_delivers_membership_membership_notation
+  : forall (C : Type) (A : Type) (T : Membership C A) (a : A) (c : C),
       c \ni a <-> a \in c
-  := fun (C : Type) (A : Type) (T : Container C A) (a : A) (c : C) .
-      Biconditional.Law.reflexivity (Container.Contains a c).
+  := fun (C : Type) (A : Type) (T : Membership C A) (a : A) (c : C) .
+      Biconditional.Law.reflexivity (Membership.BelongsTo a c).
 
-Example types_typeclass_all_delivers_container_non_membership_notation
-  : forall (C : Type) (A : Type) (T : Container C A) (a : A) (c : C),
+Example types_typeclass_all_delivers_membership_non_membership_notation
+  : forall (C : Type) (A : Type) (T : Membership C A) (a : A) (c : C),
       c \notni a <-> a \notin c
-  := fun (C : Type) (A : Type) (T : Container C A) (a : A) (c : C) .
-      Biconditional.Law.reflexivity (~ (Container.Contains a c)).
+  := fun (C : Type) (A : Type) (T : Membership C A) (a : A) (c : C) .
+      Biconditional.Law.reflexivity (~ (Membership.BelongsTo a c)).
 
 Example types_typeclass_all_delivers_sized_test_empty
   : forall (C : Type) (S : Sized C), C -> Bool
@@ -542,10 +542,10 @@ Example types_typeclass_all_delivers_inclusion_sections
   := fun (C : Type) (I : Inclusion C) (s : C) (t : C) .
        Identity.reflexivity _ \conj Identity.reflexivity _.
 
-Example types_typeclass_all_delivers_container_sections
-  : forall (C : Type) (A : Type) (K : Container C A) (a : A) (c : C),
+Example types_typeclass_all_delivers_membership_sections
+  : forall (C : Type) (A : Type) (K : Membership C A) (a : A) (c : C),
       ((\in) a c = (a \in c)) /\ ((\ni) c a = (c \ni a))
       /\ ((\notin) a c = (a \notin c)) /\ ((\notni) c a = (c \notni a))
-  := fun (C : Type) (A : Type) (K : Container C A) (a : A) (c : C) .
+  := fun (C : Type) (A : Type) (K : Membership C A) (a : A) (c : C) .
        Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
        \conj Identity.reflexivity _.

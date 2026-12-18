@@ -15,11 +15,11 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -80,10 +80,10 @@ Fixpoint admit {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ord
       match q with
       | []     => admit g c' next table
       | y :: _ =>
-          match Graph.Directed.test.member y g with
+          match Graph.Directed.belongs_to y g with
           | false => admit g c' next table
           | true  =>
-              match Map.Avl.test.member y table with
+              match Map.Avl.belongs_to y table with
               | true  => admit g c' next table
               | false => admit g c' (q :: next) (Map.Avl.insert (y \product q) table)
               end
@@ -133,7 +133,7 @@ Definition layers
 Definition reached
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (u : K) (g : Graph.Directed K) .
-  match Graph.Directed.test.member u g with
+  match Graph.Directed.belongs_to u g with
   | false => \empty
   | true  =>
       layers g ((\cardinality g) \into \Nat0)
@@ -288,7 +288,7 @@ Definition unreached
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
     (g : Graph.Directed K)
       (T : Map.Avl K (\List[K])) .
-  List.filter (\fun (v : K) . \not (Map.Avl.test.member v T)) (Graph.Directed.vertices g).
+  List.filter (\fun (v : K) . \not (Map.Avl.belongs_to v T)) (Graph.Directed.vertices g).
 
 Module Law. (* Graph.Directed.Search.Breadth.Law *)
 
@@ -472,9 +472,9 @@ Lemma step
       {O : Ordered R} (g : Graph.Directed K) (y : K) (s : \List[K])
       (c : \List[\List[K]]) (N : \List[\List[K]]) (T : Map.Avl K (\List[K])),
       admit g ((y :: s) :: c) N T
-      = match Graph.Directed.test.member y g with
+      = match Graph.Directed.belongs_to y g with
         | true  =>
-            match Map.Avl.test.member y T with
+            match Map.Avl.belongs_to y T with
             | true  => admit g c N T
             | false => admit g c ((y :: s) :: N) (Map.Avl.insert (y \product (y :: s)) T)
             end
@@ -521,11 +521,11 @@ Proof.
     match &q with | | y s end.
     + ipso (&IH &N &T &v &p &e).
     + leibniz (layering.admitting.step &g &y &s &c' &N &T) in |- *.
-      match (Graph.Directed.test.member &y &g) with | | end |- m.
-      * match (Map.Avl.test.member &y &T) with | | end |- n.
+      match (Graph.Directed.belongs_to &y &g) with | | end |- m.
+      * match (Map.Avl.belongs_to &y &T) with | | end |- n.
         -- ipso (&IH &N &T &v &p &e).
         --
-          modus aequans (Bool.Law.falsity.specification (Map.Avl.test.member &y &T)), &n |- absent.
+          modus aequans (Bool.Law.falsity.specification (Map.Avl.belongs_to &y &T)), &n |- absent.
           ipso
           (&IH ((&y :: &s) :: &N) (Map.Avl.insert (&y \product (&y :: &s)) &T) &v &p
             (layering.admitting.insertion &T &y (&y :: &s) &v &p &absent &e)).
@@ -584,8 +584,8 @@ Proof.
       * disj &old, _.
       * ipso (_ \disj (&shift &new)).
     + leibniz (layering.admitting.step &g &y &s &c' &N &T) in &e.
-      match (Graph.Directed.test.member &y &g) with | | end |- m.
-      * match (Map.Avl.test.member &y &T) with | | end |- n.
+      match (Graph.Directed.belongs_to &y &g) with | | end |- m.
+      * match (Map.Avl.belongs_to &y &T) with | | end |- n.
         --
           match (&IH &N &T &v &p &e) with | old | new end.
           ++ disj &old, _.
@@ -602,7 +602,7 @@ Proof.
               leibniz (Map.Avl.Law.insertion.retrieval &y (&y :: &s) &T) in &old.
               let proof pe := Option.Law.some.injectivity &old.
               leibniz (symm &pe) in |- *.
-              modus aequans (Bool.Law.falsity.specification (Map.Avl.test.member &y &T)), &n
+              modus aequans (Bool.Law.falsity.specification (Map.Avl.belongs_to &y &T)), &n
                 |- absent.
               ipso
                 (_ \disj
@@ -667,8 +667,8 @@ Proof.
       * match &new with | inside rest end.
         ipso (_ \disj ((_ \disj &inside) \conj &rest)).
     + leibniz (layering.admitting.step &g &y &s &c' &N &T) in &h |- *.
-      match (Graph.Directed.test.member &y &g) with | | end |- m.
-      * match (Map.Avl.test.member &y &T) with | | end |- n.
+      match (Graph.Directed.belongs_to &y &g) with | | end |- m.
+      * match (Map.Avl.belongs_to &y &T) with | | end |- n.
         --
           match (&IH &N &T &q &h) with | old | new end.
           ++ disj &old, _.
@@ -688,7 +688,7 @@ Proof.
                 := layering.admitting.persistence &g &c' ((&y :: &s) :: &N)
                     (Map.Avl.insert (&y \product (&y :: &s)) &T) &y (&y :: &s)
                     (Map.Avl.Law.insertion.retrieval &y (&y :: &s) &T).
-              modus aequans (Bool.Law.falsity.specification (Map.Avl.test.member &y &T)), &n
+              modus aequans (Bool.Law.falsity.specification (Map.Avl.belongs_to &y &T)), &n
                 |- absent.
               ipso
                 (_ \disj
@@ -742,8 +742,8 @@ Proof.
         ipso (symm (Option.Law.some.injectivity &hd)).
       }
       leibniz (List.Law.membership.case.recurrence &q (&z :: &s) &c') in &h.
-      match (Graph.Directed.test.member &z &g) with | | end |- m.
-      * match (Map.Avl.test.member &z &T) with | | end |- n.
+      match (Graph.Directed.belongs_to &z &g) with | | end |- m.
+      * match (Map.Avl.belongs_to &z &T) with | | end |- n.
         --
           match &h with | same | later end.
           ++
@@ -769,7 +769,7 @@ Proof.
           let proof e := &yz &same.
           leibniz &e in &cy.
           let proof held
-            : Graph.Directed.test.member &z &g = true
+            : Graph.Directed.belongs_to &z &g = true
             := &cy.
           leibniz &m in &held.
           ex &held quodlibet.
@@ -791,8 +791,8 @@ Proof.
     match &q0 with | | y s end.
     + ipso (&IH &N &T &q &h).
     + leibniz (layering.admitting.step &g &y &s &c' &N &T) in |- *.
-      match (Graph.Directed.test.member &y &g) with | | end |- m.
-      * match (Map.Avl.test.member &y &T) with | | end |- n.
+      match (Graph.Directed.belongs_to &y &g) with | | end |- m.
+      * match (Map.Avl.belongs_to &y &T) with | | end |- n.
         -- ipso (&IH &N &T &q &h).
         --
           ipso
@@ -820,8 +820,8 @@ Proof.
     match &q0 with | | y s end.
     + ipso (&IH &N &T &v &p &e &n).
     + leibniz (layering.admitting.step &g &y &s &c' &N &T) in &e |- *.
-      match (Graph.Directed.test.member &y &g) with | | end |- m.
-      * match (Map.Avl.test.member &y &T) with | | end |- ny.
+      match (Graph.Directed.belongs_to &y &g) with | | end |- m.
+      * match (Map.Avl.belongs_to &y &T) with | | end |- ny.
         -- ipso (&IH &N &T &v &p &e &n).
         --
           match (Bool.Law.dichotomy (&v == &y)) with | t | f end.
@@ -992,7 +992,7 @@ Proof.
   intros K E R O u g F T j s f.
   unfold Sound in |- *.
   intros v p e.
-  match (Bool.Law.dichotomy (Map.Avl.test.member &v &T)) with | t | n end.
+  match (Bool.Law.dichotomy (Map.Avl.belongs_to &v &T)) with | t | n end.
   - match (modus aequans (Map.Avl.Law.membership.specification &v &T), &t) with
     | introduction p' e'
     end.
@@ -1041,7 +1041,7 @@ Proof.
   intros K E R O u g F T j l f near.
   unfold Least in |- *.
   intros v p e r br hr botr n bound.
-  match (Bool.Law.dichotomy (Map.Avl.test.member &v &T)) with | t | nv end.
+  match (Bool.Law.dichotomy (Map.Avl.belongs_to &v &T)) with | t | nv end.
   - match (modus aequans (Map.Avl.Law.membership.specification &v &T), &t) with
     | introduction p' e'
     end.
@@ -1051,7 +1051,7 @@ Proof.
     let proof pe := Option.Law.some.injectivity &e.
     leibniz (symm &pe) in |- *.
     ipso (&l &v &p' &e' &r &br &hr &botr &n &bound).
-  - modus aequans (Bool.Law.falsity.specification (Map.Avl.test.member &v &T)), &nv |- absent.
+  - modus aequans (Bool.Law.falsity.specification (Map.Avl.belongs_to &v &T)), &nv |- absent.
     match (layering.novelty &g &F &T &v &p &e &absent) with | introduction q h end.
     match &h with | inq h' end.
     match &h' with | pe _ end.
@@ -1153,7 +1153,7 @@ Proof.
   intros K E R O g F T open.
   unfold Open in |- *.
   intros v p y e f cy.
-  match (Bool.Law.dichotomy (Map.Avl.test.member &v &T)) with | t | nv end.
+  match (Bool.Law.dichotomy (Map.Avl.belongs_to &v &T)) with | t | nv end.
   - match (modus aequans (Map.Avl.Law.membership.specification &v &T), &t) with
     | introduction p' e'
     end.
@@ -1165,7 +1165,7 @@ Proof.
         ((layering.admitting.coverage &g (candidates &g &F) [] &T (&y :: &q) &y
             (layering.offering &g &F &q &v &y &inq &hq &f) (Identity.reflexivity _) &cy) \disj
           _).
-  - modus aequans (Bool.Law.falsity.specification (Map.Avl.test.member &v &T)), &nv |- absent.
+  - modus aequans (Bool.Law.falsity.specification (Map.Avl.belongs_to &v &T)), &nv |- absent.
     match (layering.novelty &g &F &T &v &p &e &absent) with | introduction q h end.
     match &h with | _ h' end.
     match &h' with | pe _ end.
@@ -1199,14 +1199,14 @@ Proof.
     match &rest'' with | fw nw end.
     lemma sub
       : \forall (x : &K),
-          \not (Map.Avl.test.member x (\pi_2 (admit &g (candidates &g &F) [] &T)))
+          \not (Map.Avl.belongs_to x (\pi_2 (admit &g (candidates &g &F) [] &T)))
           = true ->
-          \not (Map.Avl.test.member x &T) = true.
+          \not (Map.Avl.belongs_to x &T) = true.
     {
       intros x h'.
-      match (Bool.Law.dichotomy (Map.Avl.test.member x &T)) with | t | f end.
+      match (Bool.Law.dichotomy (Map.Avl.belongs_to x &T)) with | t | f end.
       - let proof kept
-          : Map.Avl.test.member x (\pi_2 (admit &g (candidates &g &F) [] &T)) = true
+          : Map.Avl.belongs_to x (\pi_2 (admit &g (candidates &g &F) [] &T)) = true
           := layering.admitting.keeping &g (candidates &g &F) [] &T x &t.
         leibniz &kept in &h'.
         ex &h' quodlibet.
@@ -1217,18 +1217,18 @@ Proof.
     {
       ipso (modus aequans (Graph.Directed.Law.vertices.membership &w &g), &cw).
     }
-    lemma qw : \not (Map.Avl.test.member &w &T) = true.
+    lemma qw : \not (Map.Avl.belongs_to &w &T) = true.
     {
-      modus aequans (Bool.Law.falsity.specification (Map.Avl.test.member &w &T)), &nw |- f.
+      modus aequans (Bool.Law.falsity.specification (Map.Avl.belongs_to &w &T)), &nw |- f.
       leibniz &f in |- *.
       quod idem est.
     }
     lemma q'w
-      : \not (Map.Avl.test.member &w (\pi_2 (admit &g (candidates &g &F) [] &T)))
+      : \not (Map.Avl.belongs_to &w (\pi_2 (admit &g (candidates &g &F) [] &T)))
         = false.
     {
       let proof kept
-        : Map.Avl.test.member &w (\pi_2 (admit &g (candidates &g &F) [] &T)) = true
+        : Map.Avl.belongs_to &w (\pi_2 (admit &g (candidates &g &F) [] &T)) = true
         := modus aequans
             (Map.Avl.Law.membership.specification &w (\pi_2 (admit &g (candidates &g &F) [] &T))),
             (Exists.introduction &q &fw).
@@ -1236,9 +1236,9 @@ Proof.
       quod idem est.
     }
     ipso
-      (layering.bounding.shrinking (\fun (x : &K) . \not (Map.Avl.test.member x &T))
+      (layering.bounding.shrinking (\fun (x : &K) . \not (Map.Avl.belongs_to x &T))
         (\fun (x : &K) .
-          \not (Map.Avl.test.member x (\pi_2 (admit &g (candidates &g &F) [] &T))))
+          \not (Map.Avl.belongs_to x (\pi_2 (admit &g (candidates &g &F) [] &T))))
         (Graph.Directed.vertices &g) &w &n &sub &inw &qw &q'w &b).
 Qed.
 
@@ -1342,7 +1342,7 @@ Proof.
             := layering.shrinkage &g (&q0 :: &F') &T &q Nat0.Zero
                 (&fuel &q0 ((refl &q0) \disj _)) &inq.
           match (Bool.Law.dichotomy
-                  (Map.Avl.test.member &y
+                  (Map.Avl.belongs_to &y
                     (\pi_2 (admit &g (candidates &g (&q0 :: &F')) [] &T))))
             with | t | nt end.
           + ipso &t.
@@ -1352,7 +1352,7 @@ Proof.
             {
               unfold unreached in |- *.
               lemma kept
-                : \not (Map.Avl.test.member &y
+                : \not (Map.Avl.belongs_to &y
                       (\pi_2 (admit &g (candidates &g (&q0 :: &F')) [] &T)))
                   = true.
               {
@@ -1363,7 +1363,7 @@ Proof.
                 (modus aequans
                   (List.Law.filtering.specification
                     (\fun (x : &K) .
-                      \not (Map.Avl.test.member x
+                      \not (Map.Avl.belongs_to x
                           (\pi_2
                             (admit &g (candidates &g (&q0 :: &F')) [] &T))))
                     &y (Graph.Directed.vertices &g)),
@@ -1471,7 +1471,7 @@ Lemma result
 Proof.
   intros K E R O u g.
   unfold reached in |- *.
-  match (Graph.Directed.test.member &u &g) with | | end |- m.
+  match (Graph.Directed.belongs_to &u &g) with | | end |- m.
   - lemma start
       : List.Bounded (((\cardinality &g) \into \Nat0)) (Graph.Directed.vertices &g).
     {
@@ -1570,7 +1570,7 @@ Proof.
         ipso
           (List.Law.bounding.filtering
             (\fun (x : &K) .
-              \not (Map.Avl.test.member x
+              \not (Map.Avl.belongs_to x
                   (Map.Avl.insert (&u \product (&u :: [])) \empty)))
             (Nat0.Positive &p) (Graph.Directed.vertices &g) &start).
       }
@@ -1615,7 +1615,7 @@ Proof.
         --
           intro cu.
           let proof held
-            : Graph.Directed.test.member &u &g = true
+            : Graph.Directed.belongs_to &u &g = true
             := &cu.
           leibniz &m in &held.
           ex &held quodlibet.

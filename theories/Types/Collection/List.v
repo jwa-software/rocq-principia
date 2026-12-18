@@ -30,7 +30,6 @@ From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Applicative.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
@@ -39,6 +38,7 @@ From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Not.
@@ -243,10 +243,10 @@ Definition ap := \fun {A : \Universe} {B : \Universe} (fs : \List[A -> B]) (l : 
  * The instance stands here, since the laws below write membership with [\in].
  *)
 #[export]
-Instance List_container
-  : \forall {A : \Universe}, Container \List[A] A :=
+Instance List_membership
+  : \forall {A : \Universe}, Membership \List[A] A :=
   \fun (A : \Universe) .
-    ({| Container.Contains :=
+    ({| Membership.BelongsTo :=
           fix contains (a : A) (l : \List[A]) {struct l} : \Prop :=
             match l with
             | []      => \Falsum
@@ -1376,19 +1376,6 @@ Definition collect := \fun {S : \Universe} {A : \Universe} {I : Iterator S A} (s
 
 Module test. (* List.test *)
 
-(* Whether [a] is an element of [l], each element tested by [Comparable]. *)
-(* List.test.member *)
-(* [\forall {A : \Universe} {C : Comparable A}, A -> \List[A] -> \Bool] *)
-Fixpoint member {A : \Universe} {C : Comparable A} (a : A) (l : \List[A]) : \Bool :=
-  match l with
-  | []      => false
-  | b :: l' =>
-      match (a == b) with
-      | true  => true
-      | false => member a l'
-      end
-  end.
-
 (* Whether some element of [l] passes [p]. *)
 (* List.test.any *)
 (* [\forall {A : \Universe}, (A -> \Bool) -> \List[A] -> \Bool] *)
@@ -1430,6 +1417,19 @@ Fixpoint distinct {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R
   end.
 
 End test. (* List.test *)
+
+(* Whether [a] is an element of [l], each element tested by [Comparable]. *)
+(* List.belongs_to *)
+(* [\forall {A : \Universe} {C : Comparable A}, A -> \List[A] -> \Bool] *)
+Fixpoint belongs_to {A : \Universe} {C : Comparable A} (a : A) (l : \List[A]) : \Bool :=
+  match l with
+  | []      => false
+  | b :: l' =>
+      match (a == b) with
+      | true  => true
+      | false => belongs_to a l'
+      end
+  end.
 
 (* Operations on lists of which no two elements are related by the equivalence that [==]
  * decides, each keeping the list so.
@@ -2987,7 +2987,7 @@ Qed.
 (* List.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (l : \List[A]),
-      Assert (test.member a l) \Biconditional a \in l.
+      Assert (belongs_to a l) \Biconditional a \in l.
 Proof.
   intros A C a l.
   lemma head : \forall (b : &A), Assert (&a == b) \Biconditional &a = b.
@@ -3004,7 +3004,7 @@ Proof.
     + quod est absurdum.
     + intro h.
       ex &h quodlibet.
-  - unfold test.member in |- *.
+  - unfold belongs_to in |- *.
     let proof facto
       := Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
           (Disjunction.Law.congruence (&head &b) &IH).
@@ -11221,7 +11221,7 @@ Existing Instance List.List_hash.
 Existing Instance List.List_ordered.
 
 #[export]
-Existing Instance List.List_container.
+Existing Instance List.List_membership.
 
 #[export]
 Existing Instance List.List_iterable.

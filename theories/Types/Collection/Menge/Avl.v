@@ -16,7 +16,6 @@ From Principia Require Import Types.Collection.Map.Avl.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
@@ -24,6 +23,7 @@ From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Inclusion.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Setoid.
@@ -175,43 +175,39 @@ Definition fold
   | Menge.Avl.introduction m => Map.Avl.fold (\fun (b : B) (a : A) (_ : \Unit) . f b a) z m
   end.
 
-Module test. (* Menge.Avl.test *)
-
 (* Whether [a] is an element of [s]. *)
-(* Menge.Avl.test.member *)
+(* Menge.Avl.belongs_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *   Ordered R -> A -> Menge.Avl A -> \Bool]
  *)
-Definition member
+Definition belongs_to
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (s : Avl A) .
   match s with
-  | Menge.Avl.introduction m => Map.Avl.test.member a m
+  | Menge.Avl.introduction m => Map.Avl.belongs_to a m
   end.
 
 (* Whether every element of [s] is in [t]. *)
-(* Menge.Avl.test.included *)
+(* Menge.Avl.included_in *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *   Ordered R -> Menge.Avl A -> Menge.Avl A -> \Bool]
  *)
-Definition included
+Definition included_in
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A)
       (t : Avl A) .
   match s, t with
-  | Menge.Avl.introduction m1, Menge.Avl.introduction m2 => Map.Avl.test.included m1 m2
+  | Menge.Avl.introduction m1, Menge.Avl.introduction m2 => Map.Avl.included_in m1 m2
   end.
 
-End test. (* Menge.Avl.test *)
-
-(* [a] is an element of [s], which [test.member] decides. *)
+(* [a] is an element of [s], which [belongs_to] decides. *)
 #[export]
-Instance Menge_Avl_container
+Instance Menge_Avl_membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Container (Avl A) A :=
+      Membership (Avl A) A :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Container.Contains :=
+    ({| Membership.BelongsTo :=
           \fun (a : A) (s : Avl A) .
-            test.member a s = true |}).
+            belongs_to a s = true |}).
 
 (* Every element of [s] is in [t]. *)
 #[export]
@@ -290,7 +286,7 @@ Notation "( \intersection )" := Menge.Avl.intersection (only parsing)
 Definition difference
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A)
       (t : Avl A) .
-  filter (\fun (a : A) . \not (test.member a t)) s.
+  filter (\fun (a : A) . \not (belongs_to a t)) s.
 
 #[global]
 Notation "s -- t" := (Menge.Avl.difference s t)
@@ -454,7 +450,7 @@ Module membership. (* Menge.Avl.Law.membership *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : Avl A),
-      test.member a s = true \Biconditional a \in s.
+      belongs_to a s = true \Biconditional a \in s.
 Proof.
   intros A E R O a s.
   divide et impera; ut supra.
@@ -832,8 +828,8 @@ Theorem membership
       b \in difference s t \Biconditional b \in s \Conjunction b \notin t.
 Proof.
   intros A E R O b s t.
-  let proof f := filtering.membership (\fun (a : &A) . \not (test.member a &t)) &b &s.
-  let proof n := Bool.Law.not.truth.specification (test.member &b &t).
+  let proof f := filtering.membership (\fun (a : &A) . \not (belongs_to a &t)) &b &s.
+  let proof n := Bool.Law.not.truth.specification (belongs_to &b &t).
   divide et impera.
   - intro h.
     modus aequans &f, &h |- both.
@@ -843,7 +839,7 @@ Proof.
     {
       intro ct.
       let proof tb
-        : test.member &b &t = true
+        : belongs_to &b &t = true
         := &ct.
       leibniz &fb in &tb.
       ex &tb quodlibet.
@@ -851,9 +847,9 @@ Proof.
     conj &c, &absent.
   - intro h.
     match &h with | c absent end.
-    lemma fb : test.member &b &t = false.
+    lemma fb : belongs_to &b &t = false.
     {
-      match (Bool.Law.dichotomy (test.member &b &t)) with | tb | fb end.
+      match (Bool.Law.dichotomy (belongs_to &b &t)) with | tb | fb end.
       - let proof falso := &absent &tb.
         ex &falso quodlibet.
       - ipso &fb.
@@ -1033,7 +1029,7 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A),
-      test.included s t = true \Biconditional s \included_in t.
+      included_in s t = true \Biconditional s \included_in t.
 Proof.
   intros A E R O s t.
   match &s : Avl with | introduction m1 end.
@@ -1218,7 +1214,7 @@ Existing Instance Menge.Avl.Menge_Avl_sized.
 Existing Instance Menge.Avl.Menge_Avl_inclusion.
 
 #[export]
-Existing Instance Menge.Avl.Menge_Avl_container.
+Existing Instance Menge.Avl.Menge_Avl_membership.
 
 #[export]
 Existing Instance Menge.Avl.Menge_Avl_emptiable.

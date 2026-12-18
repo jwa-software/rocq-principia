@@ -17,7 +17,6 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
@@ -26,6 +25,7 @@ From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
@@ -182,39 +182,35 @@ Definition fold
       (f : B -> A -> B) (z : B) (s : T A) .
   List.fold.left f z (s \into \List[A]).
 
-Module test. (* Menge.Ordered.test *)
-
 (* Whether [a] is an element of [s]. *)
-(* Menge.Ordered.test.member *)
+(* Menge.Ordered.belongs_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered R -> A -> Menge.Ordered A -> \Bool]
  *)
-Definition member
+Definition belongs_to
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (s : T A) .
-  Tree.Canonical.test.member a (s \into Tree.Canonical A).
+  Tree.Canonical.belongs_to a (s \into Tree.Canonical A).
 
 (* Whether every element of [s] is in [t]. *)
-(* Menge.Ordered.test.included *)
+(* Menge.Ordered.included_in *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> \Bool]
  *)
-Definition included
+Definition included_in
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
       (t : T A) .
-  fold (\fun (b : \Bool) (a : A) . b \and (test.member a t)) true s.
+  fold (\fun (b : \Bool) (a : A) . b \and (belongs_to a t)) true s.
 
-End test. (* Menge.Ordered.test *)
-
-(* [a] is an element of [s], which [test.member] decides. *)
+(* [a] is an element of [s], which [belongs_to] decides. *)
 #[export]
-Instance Menge_Ordered_container
+Instance Menge_Ordered_membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Container (T A) A :=
+      Membership (T A) A :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Container.Contains :=
+    ({| Membership.BelongsTo :=
           \fun (a : A) (s : T A) .
-            test.member a s = true |}).
+            belongs_to a s = true |}).
 
 (* The smallest element; [None] on the empty set. *)
 (* Menge.Ordered.minimum *)
@@ -528,21 +524,21 @@ Module membership. (* Menge.Ordered.Law.membership *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
-      test.member a s = true \Biconditional a \in s.
+      belongs_to a s = true \Biconditional a \in s.
 Proof.
   intros A E R O a s.
   divide et impera; ut supra.
 Qed.
 
-(* Two sets on which [test.member] agrees at every element are the same set. *)
+(* Two sets on which [belongs_to] agrees at every element are the same set. *)
 (* Menge.Ordered.Law.membership.extensionality *)
 Theorem extensionality
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
-      (\forall (a : A), test.member a s = test.member a t) -> s = t.
+      (\forall (a : A), belongs_to a s = belongs_to a t) -> s = t.
 Proof.
   intros A E R O s t h.
-  lemma same : \forall (a : &A), test.member a &s = true \Biconditional test.member a &t = true.
+  lemma same : \forall (a : &A), belongs_to a &s = true \Biconditional belongs_to a &t = true.
   {
     intro a.
     leibniz (&h &a) in |- *.
@@ -1740,10 +1736,10 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
-      test.included s t = true \Biconditional (\forall (x : A), x \in s -> x \in t).
+      included_in s t = true \Biconditional (\forall (x : A), x \in s -> x \in t).
 Proof.
   intros A E R O s t.
-  let all := \fun (b : \Bool) (a : &A) . b \and (test.member a &t).
+  let all := \fun (b : \Bool) (a : &A) . b \and (belongs_to a &t).
   lemma general
     : \forall (k : \List[&A]) (b0 : \Bool),
         List.fold.left &all b0 k = true
@@ -1772,7 +1768,7 @@ Proof.
       }
       leibniz &step in |- *.
       let proof i := &IH (&all &b0 &a).
-      let proof both := Bool.Law.and.truth.specification &b0 (test.member &a &t).
+      let proof both := Bool.Law.and.truth.specification &b0 (belongs_to &a &t).
       divide et impera.
       + intro h.
         modus aequans &i, &h |- h'.
@@ -1800,7 +1796,7 @@ Proof.
         }
         ipso (modus aequans &i, (&head \conj &rest)).
   }
-  unfold test.included, fold in |- *.
+  unfold included_in, fold in |- *.
   let &all in |- *.
   let proof g := &general (&s \into \List[&A]) true.
   divide et impera.
@@ -2028,7 +2024,7 @@ Instance Menge_Ordered_ordered
       ; Ordered.trichotomy    := Menge.Ordered.Law.order.strict.trichotomy |}).
 
 #[export]
-Existing Instance Menge.Ordered.Menge_Ordered_container.
+Existing Instance Menge.Ordered.Menge_Ordered_membership.
 
 #[export]
 Instance Menge_Ordered_included_partial_order

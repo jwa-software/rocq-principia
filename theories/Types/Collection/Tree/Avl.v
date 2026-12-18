@@ -18,13 +18,13 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -111,10 +111,10 @@ Instance Tree_Avl_into_tree
 
 (* [a] is an element of [t], read on the tree without its heights. *)
 #[export]
-Instance Tree_Avl_container
-  : \forall {A : \Universe}, Container (Avl A) A :=
+Instance Tree_Avl_membership
+  : \forall {A : \Universe}, Membership (Avl A) A :=
   \fun (A : \Universe) .
-    ({| Container.Contains :=
+    ({| Membership.BelongsTo :=
           \fun (a : A) (t : Avl A) .
             a \in (t \into Tree.Binary A) |}).
 
@@ -205,27 +205,27 @@ Definition valid
     (t : Avl A) .
   (test.measured t) \and ((test.balanced t) \and (test.ordered t)).
 
+End test. (* Tree.Avl.test *)
+
 (* [a <=> b] picks one subtree at each node, so the search follows one path
  * from the root down. Its answer is the tree's membership only where the
  * tree is [Ordered].
  *)
-(* Tree.Avl.test.member *)
+(* Tree.Avl.belongs_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered.Ordered R -> A -> Avl A -> \Bool]
  *)
-Fixpoint member {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
+Fixpoint belongs_to {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
   (a : A) (t : Avl A) : \Bool :=
   match t with
   | Tree.Avl.Leaf         => false
   | Tree.Avl.Node l b r _ =>
       match (a <=> b) with
-      | Comparison.Less    => member a l
+      | Comparison.Less    => belongs_to a l
       | Comparison.Equal   => true
-      | Comparison.Greater => member a r
+      | Comparison.Greater => belongs_to a r
       end
   end.
-
-End test. (* Tree.Avl.test *)
 
 (* The same shape and the same stored heights, and [tester] passes the two
  * elements at each node. [tester] is bound outside the [fix], so the
@@ -882,10 +882,10 @@ Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Avl A),
         Ordered R t
-          -> (test.member a t = true \Biconditional a \in (t \into Tree.Binary A)).
+          -> (belongs_to a t = true \Biconditional a \in (t \into Tree.Binary A)).
 Proof.
   intros A E R O a t.
-  lemma same : test.member &a &t = Tree.Bst.test.member &a (&t \into Tree.Binary &A).
+  lemma same : belongs_to &a &t = Tree.Bst.belongs_to &a (&t \into Tree.Binary &A).
   {
     match &t with | Leaf | Node (l by IHl) b (r by IHr) h end by Tree.Avl.induction;
       try? [quod idem est].
@@ -2909,7 +2909,7 @@ Proof.
   ipso &grown.
 Qed.
 
-(* [test.member] and [insert] walk the same path, so the size laws read the
+(* [belongs_to] and [insert] walk the same path, so the size laws read the
  * tree's shape alone and ask for no ordered tree.
  *)
 Module size. (* Tree.Avl.Law.insertion.size *)
@@ -2918,7 +2918,7 @@ Module size. (* Tree.Avl.Law.insertion.size *)
 Theorem growth
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Avl A),
-      test.member a t = false ->
+      belongs_to a t = false ->
       \cardinality ((insert a t) \into Tree.Binary A)
         = (\increment (\cardinality (t \into Tree.Binary A))).
 Proof.
@@ -2987,7 +2987,7 @@ Qed.
 Theorem invariance
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Avl A),
-      test.member a t = true ->
+      belongs_to a t = true ->
       \cardinality ((insert a t) \into Tree.Binary A) = \cardinality (t \into Tree.Binary A).
 Proof.
   intros A E R O a t.
@@ -5285,7 +5285,7 @@ Proof.
   ipso &shrunk.
 Qed.
 
-(* [test.member] and [remove] walk the same path, so the size laws read the
+(* [belongs_to] and [remove] walk the same path, so the size laws read the
  * tree's shape alone and ask for no ordered tree.
  *)
 Module size. (* Tree.Avl.Law.removal.size *)
@@ -5294,7 +5294,7 @@ Module size. (* Tree.Avl.Law.removal.size *)
 Theorem shrinkage
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Avl A),
-      test.member a t = true ->
+      belongs_to a t = true ->
       (\increment (\cardinality ((remove a t) \into Tree.Binary A)))
         = \cardinality (t \into Tree.Binary A).
 Proof.
@@ -5368,7 +5368,7 @@ Qed.
 Theorem invariance
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Avl A),
-      test.member a t = false ->
+      belongs_to a t = false ->
       \cardinality ((remove a t) \into Tree.Binary A) = \cardinality (t \into Tree.Binary A).
 Proof.
   intros A E R O a t.
@@ -7468,4 +7468,4 @@ Instance Tree_Avl_sized
           \fun (t : Tree.Avl A) . \cardinality (t \into Tree.Binary A) |}).
 
 #[export]
-Existing Instance Tree.Avl.Tree_Avl_container.
+Existing Instance Tree.Avl.Tree_Avl_membership.
