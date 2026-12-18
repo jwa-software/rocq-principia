@@ -39,7 +39,7 @@ A lattice is an order in which any two values have a greatest value below both, 
 
 ## The lattice of a type
 
-- **A type with one order has the lattice of that order**, with its `min` as the meet and its `max` as the join: the numbers, the machine integers and floats, the characters, the dates and times. Each declares it with `Ordered.Law.lattice.distributive`, which proves it for any order.
+- **A type with one order has the lattice of that order**, with its `min` as the meet and its `max` as the join: the numbers, the machine integers and floats, the characters, the dates and times. Each declares it with `Ordered.Law.lattice.distributivity`, which proves it for any order.
 - **A type with a second order does not.** The lists, the pairs, the maps and the graphs are ordered too, but not by the only order they have, so `[=` is not declared on them.
 - **`Bool` is one**, with `\and` and `\or`.
 - **The sets are lattices under inclusion**, with their intersection and their union.
@@ -125,4 +125,4 @@ Definition absorption_of_numbers
 
 ---
 
-*Last revision: 2026-12-16*
+*Last revision: 2026-12-18*

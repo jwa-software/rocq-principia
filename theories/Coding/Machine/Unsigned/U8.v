@@ -273,7 +273,7 @@ Existing Instance U8.U8_ordered.
 #[export]
 Instance U8_min_max_distributive_lattice
   : Lattice.Distributive (Closure.Reflexive U8.LessThan) (\min) (\max) :=
-  Ordered.Law.lattice.distributive.
+  Ordered.Law.lattice.distributivity.
 
 #[export]
 Instance U8_add_monoid

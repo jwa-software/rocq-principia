@@ -1515,7 +1515,7 @@ Instance Bin_Signed_ordered
 #[export]
 Instance Bin_Signed_min_max_distributive_lattice
   : Lattice.Distributive (Closure.Reflexive Bin.Signed.LessThan) (\min) (\max) :=
-  Ordered.Law.lattice.distributive.
+  Ordered.Law.lattice.distributivity.
 
 (* The tests, [compare], [min] and [max] as the instances above write them, moved into
  * [Integer] by [mutatis mutandis] along the conversion into [Integer], an order embedding.

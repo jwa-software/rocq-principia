@@ -530,4 +530,4 @@ Existing Instance Weekday.Weekday_ordered.
 #[export]
 Instance Weekday_min_max_distributive_lattice
   : Lattice.Distributive (Closure.Reflexive Weekday.Precedes) (\min) (\max) :=
-  Ordered.Law.lattice.distributive.
+  Ordered.Law.lattice.distributivity.

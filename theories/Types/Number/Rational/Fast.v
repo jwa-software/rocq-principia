@@ -1279,7 +1279,7 @@ Instance Rational_Fast_ordered
 #[export]
 Instance Rational_Fast_min_max_distributive_lattice
   : Lattice.Distributive (Closure.Reflexive Rational.Fast.LessThan) (\min) (\max) :=
-  Ordered.Law.lattice.distributive.
+  Ordered.Law.lattice.distributivity.
 
 (* The tests, [compare], [min] and [max] as the instances above write them, moved into
  * [Rational] by [mutatis mutandis] along the conversion into [Rational], an order embedding.

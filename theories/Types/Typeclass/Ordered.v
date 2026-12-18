@@ -1092,8 +1092,8 @@ Qed.
 Module lattice. (* Ordered.Law.lattice *)
 
 (* [min] distributes over [max]. *)
-(* Ordered.Law.lattice.distributive *)
-Theorem distributive
+(* Ordered.Law.lattice.distributivity *)
+Theorem distributivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Lattice.Distributive (Closure.Reflexive R) min max.
 Proof.

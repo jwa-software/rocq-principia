@@ -1840,4 +1840,4 @@ Existing Instance IsoWeekDate.IsoWeekDate_ordered.
 #[export]
 Instance IsoWeekDate_min_max_distributive_lattice
   : Lattice.Distributive (Closure.Reflexive IsoWeekDate.Precedes) (\min) (\max) :=
-  Ordered.Law.lattice.distributive.
+  Ordered.Law.lattice.distributivity.

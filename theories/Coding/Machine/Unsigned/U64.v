@@ -274,7 +274,7 @@ Existing Instance U64.U64_ordered.
 #[export]
 Instance U64_min_max_distributive_lattice
   : Lattice.Distributive (Closure.Reflexive U64.LessThan) (\min) (\max) :=
-  Ordered.Law.lattice.distributive.
+  Ordered.Law.lattice.distributivity.
 
 #[export]
 Instance U64_add_monoid

@@ -892,11 +892,11 @@ Example types_all_delivers_order_beside_compare
   : forall (m : Nat0) (n : Nat0), (m <= n)%n0 -> (m <= n)%n0
   := fun (m : Nat0) (n : Nat0) (h : (m <= n)%n0) . match h with | x => x end.
 
-Example types_all_delivers_ordered_lattice_distributive
+Example types_all_delivers_ordered_lattice_distributivity
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       Lattice.Distributive (Closure.Reflexive R) (@Ordered.min A E R O) (@Ordered.max A E R O)
   := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) .
-      Ordered.Law.lattice.distributive.
+      Ordered.Law.lattice.distributivity.
 
 Example types_all_delivers_nat0_min_max_bounded_below_lattice
   : Lattice.Bounded.Below (Closure.Reflexive Nat0.LessThan) (\min) (\max) Nat0.Zero

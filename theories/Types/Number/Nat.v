@@ -1597,7 +1597,7 @@ Existing Instance Nat.Nat_ordered.
 #[export]
 Instance Nat_min_max_distributive_lattice
   : Lattice.Distributive (Closure.Reflexive Nat.LessThan) (\min) (\max) :=
-  Ordered.Law.lattice.distributive.
+  Ordered.Law.lattice.distributivity.
 
 #[export]
 Instance Nat_add_semigroup

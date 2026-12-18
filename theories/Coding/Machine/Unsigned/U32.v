@@ -273,7 +273,7 @@ Existing Instance U32.U32_ordered.
 #[export]
 Instance U32_min_max_distributive_lattice
   : Lattice.Distributive (Closure.Reflexive U32.LessThan) (\min) (\max) :=
-  Ordered.Law.lattice.distributive.
+  Ordered.Law.lattice.distributivity.
 
 #[export]
 Instance U32_add_monoid

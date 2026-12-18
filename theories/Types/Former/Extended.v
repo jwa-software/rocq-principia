@@ -615,7 +615,7 @@ Instance Extended_min_max_distributive_lattice
         (Closure.Reflexive (Precedes R))
         (Ordered.min (A := Extended A)) (Ordered.max (A := Extended A)) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    Ordered.Law.lattice.distributive.
+    Ordered.Law.lattice.distributivity.
 
 End Extended. (* Extended *)
 

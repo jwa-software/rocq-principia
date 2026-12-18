@@ -4993,7 +4993,7 @@ Instance Nat0_Fast_min_semigroup
 #[export]
 Instance Nat0_Fast_min_max_distributive_lattice
   : Lattice.Distributive (Closure.Reflexive Nat0.Fast.LessThan) (\min) (\max) :=
-  Ordered.Law.lattice.distributive.
+  Ordered.Law.lattice.distributivity.
 
 #[export]
 Instance Nat0_Fast_max_monoid

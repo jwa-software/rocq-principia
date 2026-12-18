@@ -263,4 +263,4 @@ Existing Instance F32.F32_ordered.
 #[export]
 Instance F32_min_max_distributive_lattice
   : Lattice.Distributive (Closure.Reflexive F32.totalOrder.LessThan) (\min) (\max) :=
-  Ordered.Law.lattice.distributive.
+  Ordered.Law.lattice.distributivity.

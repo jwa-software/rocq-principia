@@ -264,4 +264,4 @@ Existing Instance F64.F64_ordered.
 #[export]
 Instance F64_min_max_distributive_lattice
   : Lattice.Distributive (Closure.Reflexive F64.totalOrder.LessThan) (\min) (\max) :=
-  Ordered.Law.lattice.distributive.
+  Ordered.Law.lattice.distributivity.

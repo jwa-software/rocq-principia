@@ -1139,7 +1139,7 @@ Existing Instance Time.Time_ordered.
 #[export]
 Instance Time_min_max_distributive_lattice
   : Lattice.Distributive (Closure.Reflexive Time.Precedes) (\min) (\max) :=
-  Ordered.Law.lattice.distributive.
+  Ordered.Law.lattice.distributivity.
 #[export]
 Existing Instance Time.Unix.Time_Unix_comparable.
 #[export]
@@ -1150,4 +1150,4 @@ Existing Instance Time.Unix.Time_Unix_ordered.
 #[export]
 Instance Time_Unix_min_max_distributive_lattice
   : Lattice.Distributive (Closure.Reflexive Time.Unix.Precedes) (\min) (\max) :=
-  Ordered.Law.lattice.distributive.
+  Ordered.Law.lattice.distributivity.

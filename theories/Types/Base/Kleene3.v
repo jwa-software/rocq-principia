@@ -677,4 +677,4 @@ Instance Kleene3_min_max_bounded_lattice
 #[export]
 Instance Kleene3_min_max_distributive_lattice
   : Lattice.Distributive (Closure.Reflexive Kleene3.TruthPrecedes) (\min) (\max) :=
-  Ordered.Law.lattice.distributive.
+  Ordered.Law.lattice.distributivity.

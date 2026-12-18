@@ -2743,7 +2743,7 @@ Instance Rational_ordered
 #[export]
 Instance Rational_min_max_distributive_lattice
   : Lattice.Distributive (Closure.Reflexive Rational.LessThan) (\min) (\max) :=
-  Ordered.Law.lattice.distributive.
+  Ordered.Law.lattice.distributivity.
 
 #[export]
 Instance Rational_add_monoid : Monoid (\add) Rational.Zero :=

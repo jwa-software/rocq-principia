@@ -2523,7 +2523,7 @@ Existing Instance Nat.Fast.Nat_Fast_ordered.
 #[export]
 Instance Nat_Fast_min_max_distributive_lattice
   : Lattice.Distributive (Closure.Reflexive Nat.Fast.LessThan) (\min) (\max) :=
-  Ordered.Law.lattice.distributive.
+  Ordered.Law.lattice.distributivity.
 
 #[export]
 Instance Nat_Fast_add_semigroup

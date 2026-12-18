@@ -319,7 +319,7 @@ Existing Instance I16.I16_ordered.
 #[export]
 Instance I16_min_max_distributive_lattice
   : Lattice.Distributive (Closure.Reflexive I16.LessThan) (\min) (\max) :=
-  Ordered.Law.lattice.distributive.
+  Ordered.Law.lattice.distributivity.
 
 #[export]
 Instance I16_add_monoid

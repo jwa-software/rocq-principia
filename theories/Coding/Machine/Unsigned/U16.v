@@ -273,7 +273,7 @@ Existing Instance U16.U16_ordered.
 #[export]
 Instance U16_min_max_distributive_lattice
   : Lattice.Distributive (Closure.Reflexive U16.LessThan) (\min) (\max) :=
-  Ordered.Law.lattice.distributive.
+  Ordered.Law.lattice.distributivity.
 
 #[export]
 Instance U16_add_monoid
