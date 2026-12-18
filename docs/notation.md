@@ -3,7 +3,7 @@ SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
 SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 -->
 
-# Style
+# Notation
 
 Why the code of the library writes `\Conjunction`, `\forall` and `\Universe` where Rocq writes `/\`, `forall` and `Type`, and how to read it.
 
@@ -207,4 +207,4 @@ Each word stands for a name or a symbol that Rocq prints, and an editor that con
 
 ---
 
-*Last revision: 2026-12-17*
+*Last revision: 2026-12-18*

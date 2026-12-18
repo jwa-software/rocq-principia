@@ -52,7 +52,7 @@ Compute (0.5 \add 0.25)%q_fast.             (* 0.75%q_fast *)
 
 - **Every type shares the symbols**: `+`, `-`, `*`, `/.`, `%.`, `^` and the prefix `- x` stand for the classes `Add`, `Sub`, `Mul`, `Div`, `Modulo`, `Pow` and `Negate`, and the types of the operands choose the operation: `m + n` adds two `Nat0`s when `m` and `n` are `Nat0`s, two `Integer`s when they are `Integer`s. The key only types the numerals: `(2 + 3)%n0`, `(p /. q)%n0`, `(x * y)%q`.
 - **Every operand needs a known type.** An operand of another type is not converted by itself: `m \add p` with `m : Nat0` and `p : Nat` is refused, and `m \add (p : \Nat0)` converts `p` first. `\fun m n . m \add n`, whose operands have no type, is refused too.
-- **The source of the library writes each operation by its word**, `m \add n`, `m \sub n`, `m \mul n`, `m \div n`, `m \modulo n`, `m \pow n`, `\negate x`, which reads as the symbol and prints as it: see [Style](style.md).
+- **The source of the library writes each operation by its word**, `m \add n`, `m \sub n`, `m \mul n`, `m \div n`, `m \modulo n`, `m \pow n`, `\negate x`, which reads as the symbol and prints as it: see [Notation](notation.md).
 - **Subtraction answers in the type where it is total**, on `Integer`, `Rational` and `Bin.Signed`: `(3 \sub 5)%z` is `-2`. A chain is written grouped, `((1 \sub 2) \sub 3)%z`.
 - **On the natural numbers it answers an `Option`**, since there may be no answer: `(3 \sub 5)%n0` is `None`, and `(5 \sub 3)%n0` is `Some 2`. The subtraction that stops at zero is written by name: `Nat0.sub.saturating 3 5` is `0`.
 - **`m \pow n` is the power** on the types of natural numbers: `(2 \pow 10)%n0` is `1024`.
@@ -108,4 +108,4 @@ A property of a number is stated as a proposition and decided by a `Bool` test o
 
 ---
 
-*Last revision: 2026-12-17*
+*Last revision: 2026-12-18*

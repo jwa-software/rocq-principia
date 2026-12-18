@@ -5,7 +5,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 # `apply β-reduction`, `apply δ-reduction`, `apply ι-reduction`, `apply ζ-reduction`, `apply η-expansion`
 
-**Read this page with the Greek letters concealed.** The code types each rule as a backslash word -- `\beta`, `\delta`, `\iota`, `\zeta`, `\eta` -- so that a file stays plain ASCII, and an editor that conceals text draws them as β, δ, ι, ζ and η (see [Reading the words as symbols](../style.md#reading-the-words-as-symbols)). This page writes the concealed form: where it shows `apply β-reduction to |- *.`, the file holds `apply \beta-reduction to |- *.`.
+**Read this page with the Greek letters concealed.** The code types each rule as a backslash word -- `\beta`, `\delta`, `\iota`, `\zeta`, `\eta` -- so that a file stays plain ASCII, and an editor that conceals text draws them as β, δ, ι, ζ and η (see [Reading the words as symbols](../notation.md#reading-the-words-as-symbols)). This page writes the concealed form: where it shows `apply β-reduction to |- *.`, the file holds `apply \beta-reduction to |- *.`.
 
 Rocq has five rules that turn a term into an equal one, each named by a Greek letter: four reductions, β, δ, ι and ζ, which bring a term closer to its value, and one expansion, η, which writes it otherwise. Each of these five tactics applies one rule and nothing else, so that a proof shows which rule each step takes. `simpl` and `unfold` apply several rules at once and stay for the places where that is wanted: `unfold` is δ followed by β, ι and ζ, and `simpl` computes and writes the names of the functions back.
 
@@ -224,4 +224,4 @@ Each tactic fails when a place named has nothing for its rule, so that a line ne
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-18*
