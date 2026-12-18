@@ -62,6 +62,7 @@ From Principia Require Export Types.Typeclass.Or.
 From Principia Require Export Types.Typeclass.Ordered.
 From Principia Require Export Types.Typeclass.Pow.
 From Principia Require Export Types.Typeclass.Setoid.
+From Principia Require Export Types.Typeclass.Setoid.Decidable.
 From Principia Require Export Types.Typeclass.Sized.
 From Principia Require Export Types.Typeclass.Sub.
 From Principia Require Export Types.Typeclass.Transposition.

@@ -35,7 +35,7 @@ From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
-From Principia Require Import Types.Typeclass.Setoid.
+From Principia Require Import Types.Typeclass.Setoid.Decidable.
 From Principia Require Import Types.Typeclass.Sized.
 
 #[local]

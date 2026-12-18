@@ -27,7 +27,7 @@ From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Pow.
-From Principia Require Import Types.Typeclass.Setoid.
+From Principia Require Import Types.Typeclass.Setoid.Decidable.
 
 Example types_collection_all_delivers
   : forall (A : Type) (a : A), List A

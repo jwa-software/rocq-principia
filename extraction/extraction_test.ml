@@ -447,12 +447,12 @@ let () =
      && Result.Coq_unwrap.coq_or false (Error 1) = false);
   check
     "Setoid.Decidable.equal_to Result.equal_to"
-    (Setoid.Decidable.equal_to
+    (Coq_Setoid.Decidable.equal_to
        (Result.equal_to (Bool.equal_to, Bool.equal_to))
        (Ok true)
        (Ok true)
      && not
-          (Setoid.Decidable.equal_to
+          (Coq_Setoid.Decidable.equal_to
              (Result.equal_to (Bool.equal_to, Bool.equal_to))
              (Ok true)
              (Error true)));
@@ -640,10 +640,10 @@ let () =
      = String.make 100000 '[' ^ String.make 100000 ']');
   check
     "Setoid.Decidable.equal_to Json.equal_to"
-    (Setoid.Decidable.equal_to Json.equal_to json_value json_value);
+    (Coq_Setoid.Decidable.equal_to Json.equal_to json_value json_value);
   check
     "not Setoid.Decidable.equal_to Json.equal_to"
-    (not (Setoid.Decidable.equal_to Json.equal_to json_value Json.Null));
+    (not (Coq_Setoid.Decidable.equal_to Json.equal_to json_value Json.Null));
   check
     "Json.select"
     (match
@@ -651,7 +651,8 @@ let () =
          [ Json.Selector.Name (utf8_string "a"); Json.Selector.Index (bin0 3) ]
          json_value
      with
-     | Some v -> Setoid.Decidable.equal_to Json.equal_to v (Json.String (utf8_string "b"))
+     | Some v ->
+       Coq_Setoid.Decidable.equal_to Json.equal_to v (Json.String (utf8_string "b"))
      | None -> false);
   check
     "Json.select, no such part"
@@ -702,7 +703,7 @@ let check_json_reader name read =
   let parsed s = read (utf8_string s) in
   let reads s v =
     match parsed s with
-    | Ok w -> Setoid.Decidable.equal_to Json.equal_to w v
+    | Ok w -> Coq_Setoid.Decidable.equal_to Json.equal_to w v
     | Error _ -> false
   in
   let refused s =
@@ -717,7 +718,7 @@ let check_json_reader name read =
   check
     (name ^ " of Json.represent.utf8.string")
     (match read (Json.Coq_represent.Coq_utf8.string json_value) with
-     | Ok w -> Setoid.Decidable.equal_to Json.equal_to w json_value
+     | Ok w -> Coq_Setoid.Decidable.equal_to Json.equal_to w json_value
      | Error _ -> false);
   check
     (name ^ ", a surrogate pair")
