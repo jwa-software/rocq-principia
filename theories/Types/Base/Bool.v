@@ -203,8 +203,8 @@ Theorem extensionality
   : \forall (b1 : \Bool) (b2 : \Bool), (b1 = true \Biconditional b2 = true) -> b1 = b2.
 Proof.
   intros b1 b2 h.
-  match &b1 with | true | false end; match &b2 with | true | false end;
-    try [quod idem est | ex (modus aequans &h, (refl true)) quodlibet].
+  match b1 with | true | false end; match b2 with | true | false end;
+    try [quod idem est | ex (modus aequans h, (refl true)) quodlibet].
 Qed.
 
 End truth. (* Bool.Law.truth *)
@@ -221,7 +221,7 @@ Qed.
 Theorem dichotomy : \forall (b : \Bool), b = true \Disjunction b = false.
 Proof.
   intro b.
-  match &b with | | end.
+  match b with | | end.
   - ipso ((refl true) \disj _).
   - ipso (_ \disj (refl false)).
 Qed.
@@ -234,12 +234,12 @@ Proof.
   intro b.
   divide et impera.
   - intros f t.
-    leibniz &f in &t.
-    ex &t quodlibet.
+    leibniz f in t.
+    ex t quodlibet.
   - intro n.
-    match (dichotomy &b) with | t | f end.
-    + ex (&n &t) quodlibet.
-    + ipso &f.
+    match (dichotomy b) with | t | f end.
+    + ex (n t) quodlibet.
+    + ipso f.
 Qed.
 
 End falsity. (* Bool.Law.falsity *)
@@ -286,7 +286,7 @@ Module truth. (* Bool.Law.not.truth *)
 Theorem specification : \forall (b : \Bool), \not b = true \Biconditional b = false.
 Proof.
   intro b.
-  match &b with | true | false end; unfold (\not _) in |- *.
+  match b with | true | false end; unfold (\not _) in |- *.
   - divide et impera.
     + quod est absurdum.
     + quod est absurdum.
@@ -380,7 +380,7 @@ Theorem specification
       \Biconditional b1 = true \Conjunction b2 = true.
 Proof.
   intros b1 b2.
-  match &b1 with | | end; match &b2 with | | end; unfold (_ \and _) in |- *.
+  match b1 with | | end; match b2 with | | end; unfold (_ \and _) in |- *.
   - divide et impera.
     + intro e.
       ipso ((Identity.reflexivity true) \conj (Identity.reflexivity true)).
@@ -389,18 +389,18 @@ Proof.
   - divide et impera.
     + quod est absurdum.
     + intro h.
-      match &h with | _ e end.
-      ex &e quodlibet.
+      match h with | _ e end.
+      ex e quodlibet.
   - divide et impera.
     + quod est absurdum.
     + intro h.
-      match &h with | e _ end.
-      ex &e quodlibet.
+      match h with | e _ end.
+      ex e quodlibet.
   - divide et impera.
     + quod est absurdum.
     + intro h.
-      match &h with | e _ end.
-      ex &e quodlibet.
+      match h with | e _ end.
+      ex e quodlibet.
 Qed.
 
 End truth. (* Bool.Law.and.truth *)
@@ -419,17 +419,17 @@ Proof.
   - intro h.
     divide et impera.
     + intro hc.
-      let proof both := modus aequans (and.truth.specification &b1 &b2), (&h &hc).
-      match &both with | e1 _ end.
-      ipso &e1.
+      let proof both := modus aequans (and.truth.specification b1 b2), (h hc).
+      match both with | e1 _ end.
+      ipso e1.
     + intro hc.
-      let proof both := modus aequans (and.truth.specification &b1 &b2), (&h &hc).
-      match &both with | _ e2 end.
-      ipso &e2.
+      let proof both := modus aequans (and.truth.specification b1 b2), (h hc).
+      match both with | _ e2 end.
+      ipso e2.
   - intro h.
-    match &h with | h1 h2 end.
+    match h with | h1 h2 end.
     intro hc.
-    ipso (modus aequans (and.truth.specification &b1 &b2), ((&h1 &hc) \conj (&h2 &hc))).
+    ipso (modus aequans (and.truth.specification b1 b2), ((h1 hc) \conj (h2 hc))).
 Qed.
 
 Module left. (* Bool.Law.and.left *)
@@ -590,26 +590,26 @@ Proof.
   - intro h.
     divide et impera.
     + intro e1.
-      lemma t : &b1 \or &b2 = true.
+      lemma t : b1 \or b2 = true.
       {
-        leibniz &e1 in |- *.
+        leibniz e1 in |- *.
         quod idem est.
       }
-      ipso (&h &t).
+      ipso (h t).
     + intro e2.
-      lemma t : &b1 \or &b2 = true.
+      lemma t : b1 \or b2 = true.
       {
-        leibniz &e2 in |- *.
-        match &b1 with | | end; quod idem est.
+        leibniz e2 in |- *.
+        match b1 with | | end; quod idem est.
       }
-      ipso (&h &t).
+      ipso (h t).
   - intro h.
-    match &h with | h1 h2 end.
+    match h with | h1 h2 end.
     intro e.
-    match &b1 with | | end.
-    + ipso (&h1 (Identity.reflexivity true)).
-    + unfold (_ \or _) in &e.
-      ipso (&h2 &e).
+    match b1 with | | end.
+    + ipso (h1 (Identity.reflexivity true)).
+    + unfold (_ \or _) in e.
+      ipso (h2 e).
 Qed.
 
 Module truth. (* Bool.Law.or.truth *)
@@ -621,26 +621,26 @@ Theorem specification
       \Biconditional b1 = true \Disjunction b2 = true.
 Proof.
   intros b1 b2.
-  match &b1 with | true | false end; match &b2 with | true | false end; unfold (_ \or _) in |- *.
+  match b1 with | true | false end; match b2 with | true | false end; unfold (_ \or _) in |- *.
   - divide et impera.
     + intro e.
-      disj &e, _.
+      disj e, _.
     + intro h.
       quod idem est.
   - divide et impera.
     + intro e.
-      disj &e, _.
+      disj e, _.
     + intro h.
       quod idem est.
   - divide et impera.
     + intro e.
-      disj _, &e.
+      disj _, e.
     + intro h.
       quod idem est.
   - divide et impera.
     + quod est absurdum.
     + intro h.
-      match &h with | e | f end; quod est absurdum.
+      match h with | e | f end; quod est absurdum.
 Qed.
 
 End truth. (* Bool.Law.or.truth *)
@@ -785,10 +785,10 @@ Theorem reflection
   : \forall (b1 : \Bool) (b2 : \Bool), equal_to b1 b2 = true \Biconditional b1 = b2.
 Proof.
   intros b1 b2.
-  match &b1 with | | end; match &b2 with | | end; simpl.
+  match b1 with | | end; match b2 with | | end; simpl.
   - divide et impera; intro e; quod idem est.
-  - divide et impera; intro e; ex &e quodlibet.
-  - divide et impera; intro e; ex &e quodlibet.
+  - divide et impera; intro e; ex e quodlibet.
+  - divide et impera; intro e; ex e quodlibet.
   - divide et impera; intro e; quod idem est.
 Qed.
 

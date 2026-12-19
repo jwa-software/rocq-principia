@@ -197,427 +197,427 @@ Theorem reflection
 Proof.
   intros d1 d2.
   divide et impera.
-  - extro &d2.
-    match &d1 with
+  - extro d2.
+    match d1 with
     | | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH
     | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH
     | d1' by IH | d1' by IH
     end by Unsigned.induction.
     + intros d2 e.
-      match &d2 with
+      match d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl &e.
+      end; simpl e.
       * quod idem est.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
     + intros d2 e.
-      match &d2 with
+      match d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl &e.
-      * ex &e quodlibet.
-      * leibniz (&IH &d2' &e) in |- *.
+      end; simpl e.
+      * ex e quodlibet.
+      * leibniz (IH d2' e) in |- *.
         quod idem est.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
     + intros d2 e.
-      match &d2 with
+      match d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl &e.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * leibniz (&IH &d2' &e) in |- *.
+      end; simpl e.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * leibniz (IH d2' e) in |- *.
         quod idem est.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
     + intros d2 e.
-      match &d2 with
+      match d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl &e.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * leibniz (&IH &d2' &e) in |- *.
+      end; simpl e.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * leibniz (IH d2' e) in |- *.
         quod idem est.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
     + intros d2 e.
-      match &d2 with
+      match d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl &e.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * leibniz (&IH &d2' &e) in |- *.
+      end; simpl e.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * leibniz (IH d2' e) in |- *.
         quod idem est.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
     + intros d2 e.
-      match &d2 with
+      match d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl &e.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * leibniz (&IH &d2' &e) in |- *.
+      end; simpl e.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * leibniz (IH d2' e) in |- *.
         quod idem est.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
     + intros d2 e.
-      match &d2 with
+      match d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl &e.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * leibniz (&IH &d2' &e) in |- *.
+      end; simpl e.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * leibniz (IH d2' e) in |- *.
         quod idem est.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
     + intros d2 e.
-      match &d2 with
+      match d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl &e.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * leibniz (&IH &d2' &e) in |- *.
+      end; simpl e.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * leibniz (IH d2' e) in |- *.
         quod idem est.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
     + intros d2 e.
-      match &d2 with
+      match d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl &e.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * leibniz (&IH &d2' &e) in |- *.
+      end; simpl e.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * leibniz (IH d2' e) in |- *.
         quod idem est.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
     + intros d2 e.
-      match &d2 with
+      match d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl &e.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * leibniz (&IH &d2' &e) in |- *.
+      end; simpl e.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * leibniz (IH d2' e) in |- *.
         quod idem est.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
     + intros d2 e.
-      match &d2 with
+      match d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl &e.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * leibniz (&IH &d2' &e) in |- *.
+      end; simpl e.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * leibniz (IH d2' e) in |- *.
         quod idem est.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
     + intros d2 e.
-      match &d2 with
+      match d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl &e.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * leibniz (&IH &d2' &e) in |- *.
+      end; simpl e.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * leibniz (IH d2' e) in |- *.
         quod idem est.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
     + intros d2 e.
-      match &d2 with
+      match d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl &e.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * leibniz (&IH &d2' &e) in |- *.
+      end; simpl e.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * leibniz (IH d2' e) in |- *.
         quod idem est.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
     + intros d2 e.
-      match &d2 with
+      match d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl &e.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * leibniz (&IH &d2' &e) in |- *.
+      end; simpl e.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * leibniz (IH d2' e) in |- *.
         quod idem est.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
     + intros d2 e.
-      match &d2 with
+      match d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl &e.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * leibniz (&IH &d2' &e) in |- *.
+      end; simpl e.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * leibniz (IH d2' e) in |- *.
         quod idem est.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
     + intros d2 e.
-      match &d2 with
+      match d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl &e.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * leibniz (&IH &d2' &e) in |- *.
+      end; simpl e.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * leibniz (IH d2' e) in |- *.
         quod idem est.
-      * ex &e quodlibet.
+      * ex e quodlibet.
     + intros d2 e.
-      match &d2 with
+      match d2 with
       | | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2' | d2'
       | d2' | d2'
-      end; simpl &e.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * leibniz (&IH &d2' &e) in |- *.
+      end; simpl e.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * leibniz (IH d2' e) in |- *.
         quod idem est.
   - intro e.
-    leibniz (symm &e) in |- *.
-    rm &e.
-    match &d1 with
+    leibniz (symm e) in |- *.
+    rm e.
+    match d1 with
     | | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH
     | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH | d1' by IH
     | d1' by IH | d1' by IH
     end by Unsigned.induction; simpl.
     + quod idem est.
-    + ipso &IH.
-    + ipso &IH.
-    + ipso &IH.
-    + ipso &IH.
-    + ipso &IH.
-    + ipso &IH.
-    + ipso &IH.
-    + ipso &IH.
-    + ipso &IH.
-    + ipso &IH.
-    + ipso &IH.
-    + ipso &IH.
-    + ipso &IH.
-    + ipso &IH.
-    + ipso &IH.
-    + ipso &IH.
+    + ipso IH.
+    + ipso IH.
+    + ipso IH.
+    + ipso IH.
+    + ipso IH.
+    + ipso IH.
+    + ipso IH.
+    + ipso IH.
+    + ipso IH.
+    + ipso IH.
+    + ipso IH.
+    + ipso IH.
+    + ipso IH.
+    + ipso IH.
+    + ipso IH.
+    + ipso IH.
 Qed.
 
 End equality. (* Literal.HEX.Unsigned.Law.equality *)
@@ -687,19 +687,19 @@ Proof.
   intros s1 s2.
   divide et impera.
   - intro e.
-    match &s1 with | d1 | d1 end; match &s2 with | d2 | d2 end; simpl &e.
-    + leibniz (modus aequans (Unsigned.Law.equality.reflection &d1 &d2), &e) in |- *.
+    match s1 with | d1 | d1 end; match s2 with | d2 | d2 end; simpl e.
+    + leibniz (modus aequans (Unsigned.Law.equality.reflection d1 d2), e) in |- *.
       quod idem est.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + leibniz (modus aequans (Unsigned.Law.equality.reflection &d1 &d2), &e) in |- *.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + leibniz (modus aequans (Unsigned.Law.equality.reflection d1 d2), e) in |- *.
       quod idem est.
   - intro e.
-    leibniz (symm &e) in |- *.
-    rm &e.
-    match &s1 with | d1 | d1 end; simpl.
-    + ipso (modus aequans (Unsigned.Law.equality.reflection &d1 &d1), (Identity.reflexivity &d1)).
-    + ipso (modus aequans (Unsigned.Law.equality.reflection &d1 &d1), (Identity.reflexivity &d1)).
+    leibniz (symm e) in |- *.
+    rm e.
+    match s1 with | d1 | d1 end; simpl.
+    + ipso (modus aequans (Unsigned.Law.equality.reflection d1 d1), (Identity.reflexivity d1)).
+    + ipso (modus aequans (Unsigned.Law.equality.reflection d1 d1), (Identity.reflexivity d1)).
 Qed.
 
 End equality. (* Literal.HEX.Signed.Law.equality *)
@@ -775,41 +775,41 @@ Proof.
   intros f1 f2.
   divide et impera.
   - intro e.
-    match &f1 with | s1 d1 | s1 d1 x1 end; match &f2 with | s2 d2 | s2 d2 x2 end;
-      simpl &e.
-    + modus aequans (Bool.Law.and.truth.specification _ _), &e |- c.
-      match &c with | es ed end.
+    match f1 with | s1 d1 | s1 d1 x1 end; match f2 with | s2 d2 | s2 d2 x2 end;
+      simpl e.
+    + modus aequans (Bool.Law.and.truth.specification _ _), e |- c.
+      match c with | es ed end.
       leibniz
-        -> (modus aequans (Signed.Law.equality.reflection &s1 &s2), &es),
-        -> (modus aequans (Unsigned.Law.equality.reflection &d1 &d2), &ed)
+        -> (modus aequans (Signed.Law.equality.reflection s1 s2), es),
+        -> (modus aequans (Unsigned.Law.equality.reflection d1 d2), ed)
         in |- *.
       quod idem est.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + modus aequans (Bool.Law.and.truth.specification _ _), &e |- c.
-      match &c with | es rest end.
-      modus aequans (Bool.Law.and.truth.specification _ _), &rest |- c'.
-      match &c' with | ed ex end.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + modus aequans (Bool.Law.and.truth.specification _ _), e |- c.
+      match c with | es rest end.
+      modus aequans (Bool.Law.and.truth.specification _ _), rest |- c'.
+      match c' with | ed ex end.
       leibniz
-        -> (modus aequans (Signed.Law.equality.reflection &s1 &s2), &es),
-        -> (modus aequans (Unsigned.Law.equality.reflection &d1 &d2), &ed),
-        -> (modus aequans (Literal.DEC.Signed.Law.equality.reflection &x1 &x2), &ex)
+        -> (modus aequans (Signed.Law.equality.reflection s1 s2), es),
+        -> (modus aequans (Unsigned.Law.equality.reflection d1 d2), ed),
+        -> (modus aequans (Literal.DEC.Signed.Law.equality.reflection x1 x2), ex)
         in |- *.
       quod idem est.
   - intro e.
-    leibniz (symm &e) in |- *.
-    rm &e.
-    match &f1 with | s1 d1 | s1 d1 x1 end; simpl.
+    leibniz (symm e) in |- *.
+    rm e.
+    match f1 with | s1 d1 | s1 d1 x1 end; simpl.
     + leibniz
-        -> (modus aequans (Signed.Law.equality.reflection &s1 &s1), (Identity.reflexivity &s1)),
-        -> (modus aequans (Unsigned.Law.equality.reflection &d1 &d1), (Identity.reflexivity &d1))
+        -> (modus aequans (Signed.Law.equality.reflection s1 s1), (Identity.reflexivity s1)),
+        -> (modus aequans (Unsigned.Law.equality.reflection d1 d1), (Identity.reflexivity d1))
         in |- *.
       quod idem est.
     + leibniz
-        -> (modus aequans (Signed.Law.equality.reflection &s1 &s1), (Identity.reflexivity &s1)),
-        -> (modus aequans (Unsigned.Law.equality.reflection &d1 &d1), (Identity.reflexivity &d1)),
-        -> (modus aequans (Literal.DEC.Signed.Law.equality.reflection &x1 &x1),
-          (Identity.reflexivity &x1))
+        -> (modus aequans (Signed.Law.equality.reflection s1 s1), (Identity.reflexivity s1)),
+        -> (modus aequans (Unsigned.Law.equality.reflection d1 d1), (Identity.reflexivity d1)),
+        -> (modus aequans (Literal.DEC.Signed.Law.equality.reflection x1 x1),
+          (Identity.reflexivity x1))
         in |- *.
       quod idem est.
 Qed.

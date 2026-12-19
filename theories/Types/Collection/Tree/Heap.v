@@ -174,14 +174,14 @@ Theorem monotonicity
       (\forall (a : A), P a -> Q a) -> All P h -> All Q h.
 Proof.
   intros A P Q h weaker.
-  match &h with | Leaf | Node (l by IHl) a (r by IHr) k end by Tree.Heap.induction.
+  match h with | Leaf | Node (l by IHl) a (r by IHr) k end by Tree.Heap.induction.
   - ut supra.
   - intro p.
-    let proof p0 := simpl &p.
-    match &p0 with | pl p1 end.
-    match &p1 with | pa pr end.
+    let proof p0 := simpl p.
+    match p0 with | pl p1 end.
+    match p1 with | pa pr end.
     simpl.
-    ipso ((&IHl &pl) \conj ((&weaker &a &pa) \conj (&IHr &pr))).
+    ipso ((IHl pl) \conj ((weaker a pa) \conj (IHr pr))).
 Qed.
 
 End all. (* Tree.Heap.Law.quantification.all *)
@@ -205,22 +205,22 @@ Lemma loop
       = k ((h \into \List[A]) ++ acc).
 Proof.
   intros A h.
-  match &h with | Leaf | Node (l by IHl) a (r by IHr) n end by Tree.Heap.induction;
+  match h with | Leaf | Node (l by IHl) a (r by IHr) n end by Tree.Heap.induction;
     intros acc k; try? [quod idem est].
   lemma text
-    : (Node &l &a &r &n) \into \List[&A]
-      = (&l \into \List[&A]) ++ &a :: ((&r \into \List[&A]) ++ []).
+    : (Node l a r n) \into \List[A]
+      = (l \into \List[A]) ++ a :: ((r \into \List[A]) ++ []).
   {
-    ipso (trans (&IHr _ _), (&IHl _ _)).
+    ipso (trans (IHr _ _), (IHl _ _)).
   }
-  leibniz (List.Law.concatenation.right.identity (&r \into \List[&A])) in &text.
-  leibniz &text in |- *.
+  leibniz (List.Law.concatenation.right.identity (r \into \List[A])) in text.
+  leibniz text in |- *.
   leibniz
-    -> (List.Law.concatenation.associativity (&l \into \List[&A])
-          (&a :: (&r \into \List[&A])) &acc),
-    -> (List.Law.concatenation.case.recurrence &a (&r \into \List[&A]) &acc)
+    -> (List.Law.concatenation.associativity (l \into \List[A])
+          (a :: (r \into \List[A])) acc),
+    -> (List.Law.concatenation.case.recurrence a (r \into \List[A]) acc)
     in |- *.
-  ipso (trans (&IHr _ _), (&IHl _ _)).
+  ipso (trans (IHr _ _), (IHl _ _)).
 Qed.
 
 Module into. (* Tree.Heap.Law.conversion.into *)
@@ -243,12 +243,12 @@ Theorem recurrence
 Proof.
   intros A l a r n.
   lemma facto
-    : (Node &l &a &r &n) \into \List[&A]
-      = (&l \into \List[&A]) ++ &a :: ((&r \into \List[&A]) ++ []).
+    : (Node l a r n) \into \List[A]
+      = (l \into \List[A]) ++ a :: ((r \into \List[A]) ++ []).
   {
-    ipso (trans (conversion.loop &r _ _), (conversion.loop &l _ _)).
+    ipso (trans (conversion.loop r _ _), (conversion.loop l _ _)).
   }
-  leibniz (List.Law.concatenation.right.identity (&r \into \List[&A])) in &facto.
+  leibniz (List.Law.concatenation.right.identity (r \into \List[A])) in facto.
   ipso facto.
 Qed.
 
@@ -267,14 +267,14 @@ Theorem counting
 Proof.
   intros A p l a r k.
   let proof e
-    : (Node &l &a &r &k) \into \List[&A]
-                  = (&l \into \List[&A]) ++ (&a :: []) ++ (&r \into \List[&A])
-    := conversion.into.list.case.recurrence &l &a &r &k.
-  leibniz &e in |- *.
+    : (Node l a r k) \into \List[A]
+                  = (l \into \List[A]) ++ (a :: []) ++ (r \into \List[A])
+    := conversion.into.list.case.recurrence l a r k.
+  leibniz e in |- *.
   leibniz (List.Law.counting.additivity.over.concatenation
-            &p (&l \into \List[&A]) ((&a :: []) ++ (&r \into \List[&A]))) in |- *.
+            p (l \into \List[A]) ((a :: []) ++ (r \into \List[A]))) in |- *.
   leibniz (List.Law.counting.additivity.over.concatenation
-            &p (&a :: []) (&r \into \List[&A])) in |- *.
+            p (a :: []) (r \into \List[A])) in |- *.
   quod idem est.
 Qed.
 
@@ -298,7 +298,7 @@ Theorem reflection
 Proof.
   intros A C a h.
   unfold belongs_to in |- *.
-  ipso (List.Law.membership.reflection &a (&h \into \List[&A])).
+  ipso (List.Law.membership.reflection a (h \into \List[A])).
 Qed.
 
 End membership. (* Tree.Heap.Law.membership *)
@@ -324,13 +324,13 @@ Theorem quantification
 Proof.
   intros A P l a r pl pa pr.
   unfold node in |- *.
-  match ((rank &l) <=> (rank &r)) with | Less | Equal | Greater end.
+  match ((rank l) <=> (rank r)) with | Less | Equal | Greater end.
   - simpl.
-    ipso (&pr \conj (&pa \conj &pl)).
+    ipso (pr \conj (pa \conj pl)).
   - simpl.
-    ipso (&pl \conj (&pa \conj &pr)).
+    ipso (pl \conj (pa \conj pr)).
   - simpl.
-    ipso (&pl \conj (&pa \conj &pr)).
+    ipso (pl \conj (pa \conj pr)).
 Qed.
 
 (* Tree.Heap.Law.construction.counting *)
@@ -342,22 +342,22 @@ Theorem counting
 Proof.
   intros A p l a r.
   unfold node in |- *.
-  match ((rank &l) <=> (rank &r)) with | Less | Equal | Greater end;
-    try? [ipso (conversion.counting &p &l &a &r (\increment rank &r))].
-  leibniz (conversion.counting &p &r &a &l (\increment rank &l)) in |- *.
+  match ((rank l) <=> (rank r)) with | Less | Equal | Greater end;
+    try? [ipso (conversion.counting p l a r (\increment rank r))].
+  leibniz (conversion.counting p r a l (\increment rank l)) in |- *.
   leibniz
     (Nat0.Fast.Law.addition.commutativity
-      (List.count &p (&a :: [])) (List.count &p (&l \into \List[&A])))
+      (List.count p (a :: [])) (List.count p (l \into \List[A])))
     in |- *.
   leibniz
     (addition_left_commutativity
-      (List.count &p (&r \into \List[&A]))
-      (List.count &p (&l \into \List[&A]))
-      (List.count &p (&a :: [])))
+      (List.count p (r \into \List[A]))
+      (List.count p (l \into \List[A]))
+      (List.count p (a :: [])))
     in |- *.
   leibniz
     (Nat0.Fast.Law.addition.commutativity
-      (List.count &p (&r \into \List[&A])) (List.count &p (&a :: [])))
+      (List.count p (r \into \List[A])) (List.count p (a :: [])))
     in |- *.
   quod idem est.
 Qed.
@@ -369,19 +369,19 @@ Theorem rank
 Proof.
   intros A l a r rl rr.
   unfold node in |- *.
-  match ((rank &l) <=> (rank &r)) with | Less | Equal | Greater end |- c.
-  - modus aequans (Ordered.Law.comparison.strict.specification (rank &l) (rank &r)), &c |- lt.
+  match ((rank l) <=> (rank r)) with | Less | Equal | Greater end |- c.
+  - modus aequans (Ordered.Law.comparison.strict.specification (rank l) (rank r)), c |- lt.
     simpl.
-    ipso ((refl _) \conj ((_ \disj &lt) \conj (&rr \conj &rl))).
-  - modus aequans (Ordered.Law.comparison.equality.specification (rank &l) (rank &r)), &c |- e.
+    ipso ((refl _) \conj ((_ \disj lt) \conj (rr \conj rl))).
+  - modus aequans (Ordered.Law.comparison.equality.specification (rank l) (rank r)), c |- e.
     simpl.
-    ipso ((refl _) \conj (((symm &e) \disj _) \conj (&rl \conj &rr))).
-  - let proof t := Ordered.Law.comparison.antisymmetry (rank &r) (rank &l).
-    leibniz &c in &t.
-    simpl &t.
-    modus aequans (Ordered.Law.comparison.strict.specification (rank &r) (rank &l)), &t |- lt.
+    ipso ((refl _) \conj (((symm e) \disj _) \conj (rl \conj rr))).
+  - let proof t := Ordered.Law.comparison.antisymmetry (rank r) (rank l).
+    leibniz c in t.
+    simpl t.
+    modus aequans (Ordered.Law.comparison.strict.specification (rank r) (rank l)), t |- lt.
     simpl.
-    ipso ((refl _) \conj ((_ \disj &lt) \conj (&rl \conj &rr))).
+    ipso ((refl _) \conj ((_ \disj lt) \conj (rl \conj rr))).
 Qed.
 
 End construction. (* Tree.Heap.Law.construction *)
@@ -394,7 +394,7 @@ Theorem specification
       List.collect (Iterable.seed h) = h \into \List[A].
 Proof.
   intros A h.
-  ipso (List.Law.collection.identity (&h \into \List[&A])).
+  ipso (List.Law.collection.identity (h \into \List[A])).
 Qed.
 
 End iteration. (* Tree.Heap.Law.iteration *)
@@ -526,13 +526,13 @@ Theorem order
 Proof.
   intros A ordering l a r al ar sl sr.
   unfold node in |- *.
-  match ((rank &l) <=> (rank &r)) with | Less | Equal | Greater end.
+  match ((rank l) <=> (rank r)) with | Less | Equal | Greater end.
   - simpl.
-    ipso (&ar \conj (&al \conj (&sr \conj &sl))).
+    ipso (ar \conj (al \conj (sr \conj sl))).
   - simpl.
-    ipso (&al \conj (&ar \conj (&sl \conj &sr))).
+    ipso (al \conj (ar \conj (sl \conj sr))).
   - simpl.
-    ipso (&al \conj (&ar \conj (&sl \conj &sr))).
+    ipso (al \conj (ar \conj (sl \conj sr))).
 Qed.
 
 End via. (* Tree.Heap.Min.Law.construction.via *)
@@ -563,19 +563,19 @@ Theorem minimality
         Ordered.Via ordering h -> top h = Some m -> All (\fun (b : A) . ordering m b = true) h.
 Proof.
   intros A ordering total h m s e.
-  match &h with | | l a r k end; try? [quod est absurdum].
-  simpl &e.
-  let proof am := Option.Law.some.injectivity &e.
-  let proof s0 := simpl &s.
-  match &s0 with | al s1 end.
-  match &s1 with | ar _ end.
-  lemma aa : &ordering &a &a = true.
+  match h with | | l a r k end; try? [quod est absurdum].
+  simpl e.
+  let proof am := Option.Law.some.injectivity e.
+  let proof s0 := simpl s.
+  match s0 with | al s1 end.
+  match s1 with | ar _ end.
+  lemma aa : ordering a a = true.
   {
-    match (&total &a &a) with | t | t end; ipso &t.
+    match (total a a) with | t | t end; ipso t.
   }
-  leibniz (symm &am) in |- *.
+  leibniz (symm am) in |- *.
   simpl.
-  ipso (&al \conj (&aa \conj &ar)).
+  ipso (al \conj (aa \conj ar)).
 Qed.
 
 End via. (* Tree.Heap.Min.Law.top.via *)
@@ -619,11 +619,11 @@ Lemma loop
       = k (merge.via ordering h1 h2).
 Proof.
   intros A ordering h1.
-  match &h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end by Tree.Heap.induction.
+  match h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end by Tree.Heap.induction.
   - intros h2 k.
     quod idem est.
   - intro h2.
-    match &h2 with | Leaf | Node (l2 by _) a2 (r2 by IH2) k2 end by Tree.Heap.induction;
+    match h2 with | Leaf | Node (l2 by _) a2 (r2 by IH2) k2 end by Tree.Heap.induction;
       intro k; try? [quod idem est].
     apply \delta-reduction merge.via to |- *.
     apply \beta-reduction to |- *.
@@ -632,9 +632,9 @@ Proof.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
-    match (&ordering &a1 &a2) with | true | false end.
-    + ipso (trans (&IH1 _ _), (symm (congru &k, (&IH1 _ _)))).
-    + ipso (trans (&IH2 _), (symm (congru &k, (&IH2 _)))).
+    match (ordering a1 a2) with | true | false end.
+    + ipso (trans (IH1 _ _), (symm (congru k, (IH1 _ _)))).
+    + ipso (trans (IH2 _), (symm (congru k, (IH2 _)))).
 Qed.
 
 Module left. (* Tree.Heap.Min.Law.merging.via.left *)
@@ -665,8 +665,8 @@ Proof.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  leibniz &c in |- *.
-  ipso (merging.via.loop &ordering &r1 (Node &l2 &a2 &r2 &k2) _).
+  leibniz c in |- *.
+  ipso (merging.via.loop ordering r1 (Node l2 a2 r2 k2) _).
 Qed.
 
 End left. (* Tree.Heap.Min.Law.merging.via.left *)
@@ -679,7 +679,7 @@ Theorem identity
       merge.via ordering h Leaf = h.
 Proof.
   intros A ordering h.
-  match &h with | | l a r k end; quod idem est.
+  match h with | | l a r k end; quod idem est.
 Qed.
 
 (* Tree.Heap.Min.Law.merging.via.right.specification *)
@@ -699,8 +699,8 @@ Proof.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  leibniz &c in |- *.
-  ipso (merging.via.loop &ordering (Node &l1 &a1 &r1 &k1) &r2 _).
+  leibniz c in |- *.
+  ipso (merging.via.loop ordering (Node l1 a1 r1 k1) r2 _).
 Qed.
 
 End right. (* Tree.Heap.Min.Law.merging.via.right *)
@@ -714,32 +714,32 @@ Theorem quantification
       All P h1 -> All P h2 -> All P (merge.via ordering h1 h2).
 Proof.
   intros A ordering P h1.
-  match &h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end by Tree.Heap.induction.
+  match h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end by Tree.Heap.induction.
   - intros h2 p1 p2.
-    leibniz (merging.via.left.identity &ordering &h2) in |- *.
-    ipso &p2.
+    leibniz (merging.via.left.identity ordering h2) in |- *.
+    ipso p2.
   - intro h2.
-    match &h2 with | Leaf | Node (l2 by _) a2 (r2 by IH2) k2 end by Tree.Heap.induction.
+    match h2 with | Leaf | Node (l2 by _) a2 (r2 by IH2) k2 end by Tree.Heap.induction.
     + intros p1 p2.
-      leibniz (merging.via.right.identity &ordering (Node &l1 &a1 &r1 &k1)) in |- *.
-      ipso &p1.
+      leibniz (merging.via.right.identity ordering (Node l1 a1 r1 k1)) in |- *.
+      ipso p1.
     + intros p1 p2.
-      let proof q1 := simpl &p1.
-      match &q1 with | pl1 q1' end.
-      match &q1' with | pa1 pr1 end.
-      let proof q2 := simpl &p2.
-      match &q2 with | pl2 q2' end.
-      match &q2' with | pa2 pr2 end.
-      match (&ordering &a1 &a2) with | | end |- c.
-      * leibniz (merging.via.left.specification &ordering &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c)
+      let proof q1 := simpl p1.
+      match q1 with | pl1 q1' end.
+      match q1' with | pa1 pr1 end.
+      let proof q2 := simpl p2.
+      match q2 with | pl2 q2' end.
+      match q2' with | pa2 pr2 end.
+      match (ordering a1 a2) with | | end |- c.
+      * leibniz (merging.via.left.specification ordering l1 a1 r1 k1 l2 a2 r2 k2 c)
           in |- *.
         let proof facto
-          := Tree.Heap.Law.construction.quantification &P &l1 &a1 _ &pl1 &pa1 (&IH1 _ &pr1 &p2).
+          := Tree.Heap.Law.construction.quantification P l1 a1 _ pl1 pa1 (IH1 _ pr1 p2).
         ipso facto.
-      * leibniz (merging.via.right.specification &ordering &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c)
+      * leibniz (merging.via.right.specification ordering l1 a1 r1 k1 l2 a2 r2 k2 c)
           in |- *.
         let proof facto :=
-          Tree.Heap.Law.construction.quantification &P &l2 &a2 _ &pl2 &pa2 (&IH2 &p1 &pr2).
+          Tree.Heap.Law.construction.quantification P l2 a2 _ pl2 pa2 (IH2 p1 pr2).
         ipso facto.
 Qed.
 
@@ -754,57 +754,57 @@ Theorem order
           -> Ordered.Via ordering (merge.via ordering h1 h2).
 Proof.
   intros A ordering total transitive h1.
-  match &h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end by Tree.Heap.induction.
+  match h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end by Tree.Heap.induction.
   - intros h2 s1 s2.
-    leibniz (merging.via.left.identity &ordering &h2) in |- *.
-    ipso &s2.
+    leibniz (merging.via.left.identity ordering h2) in |- *.
+    ipso s2.
   - intro h2.
-    match &h2 with | Leaf | Node (l2 by _) a2 (r2 by IH2) k2 end by Tree.Heap.induction.
+    match h2 with | Leaf | Node (l2 by _) a2 (r2 by IH2) k2 end by Tree.Heap.induction.
     + intros s1 s2.
-      leibniz (merging.via.right.identity &ordering (Node &l1 &a1 &r1 &k1)) in |- *.
-      ipso &s1.
+      leibniz (merging.via.right.identity ordering (Node l1 a1 r1 k1)) in |- *.
+      ipso s1.
     + intros s1 s2.
       let proof m1
-        := top.via.minimality &total (Node &l1 &a1 &r1 &k1) &a1 &s1 (Identity.reflexivity _).
+        := top.via.minimality total (Node l1 a1 r1 k1) a1 s1 (Identity.reflexivity _).
       let proof m2
-        := top.via.minimality &total (Node &l2 &a2 &r2 &k2) &a2 &s2 (Identity.reflexivity _).
-      let proof q1 := simpl &s1.
-      match &q1 with | al1 q1' end.
-      match &q1' with | ar1 q1'' end.
-      match &q1'' with | sl1 sr1 end.
-      let proof q2 := simpl &s2.
-      match &q2 with | al2 q2' end.
-      match &q2' with | ar2 q2'' end.
-      match &q2'' with | sl2 sr2 end.
-      match (&ordering &a1 &a2) with | | end |- c.
-      * leibniz (merging.via.left.specification &ordering &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c)
+        := top.via.minimality total (Node l2 a2 r2 k2) a2 s2 (Identity.reflexivity _).
+      let proof q1 := simpl s1.
+      match q1 with | al1 q1' end.
+      match q1' with | ar1 q1'' end.
+      match q1'' with | sl1 sr1 end.
+      let proof q2 := simpl s2.
+      match q2 with | al2 q2' end.
+      match q2' with | ar2 q2'' end.
+      match q2'' with | sl2 sr2 end.
+      match (ordering a1 a2) with | | end |- c.
+      * leibniz (merging.via.left.specification ordering l1 a1 r1 k1 l2 a2 r2 k2 c)
           in |- *.
         let proof b2
-          : All (\fun (b : &A) . &ordering &a1 b = true) (Node &l2 &a2 &r2 &k2)
+          : All (\fun (b : A) . ordering a1 b = true) (Node l2 a2 r2 k2)
           := Tree.Heap.Law.quantification.all.monotonicity
-              (\fun (b : &A) (t : &ordering &a2 b = true) . &transitive &a1 &a2 b &c t) &m2.
+              (\fun (b : A) (t : ordering a2 b = true) . transitive a1 a2 b c t) m2.
         let proof facto
-          := construction.via.order &l1 &a1 _
-              &al1 (merging.via.preservation.quantification &ordering _ &r1 _ &ar1 &b2)
-              &sl1 (&IH1 _ &sr1 &s2).
+          := construction.via.order l1 a1 _
+              al1 (merging.via.preservation.quantification ordering _ r1 _ ar1 b2)
+              sl1 (IH1 _ sr1 s2).
         ipso facto.
-      * lemma d : &ordering &a2 &a1 = true.
+      * lemma d : ordering a2 a1 = true.
         {
-          match (&total &a1 &a2) with | t | t end.
-          + leibniz &c in &t.
-            ex &t quodlibet.
-          + ipso &t.
+          match (total a1 a2) with | t | t end.
+          + leibniz c in t.
+            ex t quodlibet.
+          + ipso t.
         }
-        leibniz (merging.via.right.specification &ordering &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c)
+        leibniz (merging.via.right.specification ordering l1 a1 r1 k1 l2 a2 r2 k2 c)
           in |- *.
         let proof b1
-          : All (\fun (b : &A) . &ordering &a2 b = true) (Node &l1 &a1 &r1 &k1)
+          : All (\fun (b : A) . ordering a2 b = true) (Node l1 a1 r1 k1)
           := Tree.Heap.Law.quantification.all.monotonicity
-              (\fun (b : &A) (t : &ordering &a1 b = true) . &transitive &a2 &a1 b &d t) &m1.
+              (\fun (b : A) (t : ordering a1 b = true) . transitive a2 a1 b d t) m1.
         let proof facto
-          := construction.via.order &l2 &a2 _
-              &al2 (merging.via.preservation.quantification &ordering _ _ &r2 &b1 &ar2)
-              &sl2 (&IH2 &s1 &sr2).
+          := construction.via.order l2 a2 _
+              al2 (merging.via.preservation.quantification ordering _ _ r2 b1 ar2)
+              sl2 (IH2 s1 sr2).
         ipso facto.
 Qed.
 
@@ -814,31 +814,31 @@ Theorem rank
       Ranked h1 -> Ranked h2 -> Ranked (merge.via ordering h1 h2).
 Proof.
   intros A ordering h1.
-  match &h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end by Tree.Heap.induction.
+  match h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end by Tree.Heap.induction.
   - intros h2 g1 g2.
-    leibniz (merging.via.left.identity &ordering &h2) in |- *.
-    ipso &g2.
+    leibniz (merging.via.left.identity ordering h2) in |- *.
+    ipso g2.
   - intro h2.
-    match &h2 with | Leaf | Node (l2 by _) a2 (r2 by IH2) k2 end by Tree.Heap.induction.
+    match h2 with | Leaf | Node (l2 by _) a2 (r2 by IH2) k2 end by Tree.Heap.induction.
     + intros g1 g2.
-      leibniz (merging.via.right.identity &ordering (Node &l1 &a1 &r1 &k1)) in |- *.
-      ipso &g1.
+      leibniz (merging.via.right.identity ordering (Node l1 a1 r1 k1)) in |- *.
+      ipso g1.
     + intros g1 g2.
-      let proof q1 := simpl &g1.
-      match &q1 with | _ q1' end.
-      match &q1' with | _ q1'' end.
-      match &q1'' with | gl1 gr1 end.
-      let proof q2 := simpl &g2.
-      match &q2 with | _ q2' end.
-      match &q2' with | _ q2'' end.
-      match &q2'' with | gl2 gr2 end.
-      match (&ordering &a1 &a2) with | | end |- c.
-      * leibniz (merging.via.left.specification &ordering &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c)
+      let proof q1 := simpl g1.
+      match q1 with | _ q1' end.
+      match q1' with | _ q1'' end.
+      match q1'' with | gl1 gr1 end.
+      let proof q2 := simpl g2.
+      match q2 with | _ q2' end.
+      match q2' with | _ q2'' end.
+      match q2'' with | gl2 gr2 end.
+      match (ordering a1 a2) with | | end |- c.
+      * leibniz (merging.via.left.specification ordering l1 a1 r1 k1 l2 a2 r2 k2 c)
           in |- *.
-        ipso (Tree.Heap.Law.construction.rank &l1 &a1 _ &gl1 (&IH1 _ &gr1 &g2)).
-      * leibniz (merging.via.right.specification &ordering &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c)
+        ipso (Tree.Heap.Law.construction.rank l1 a1 _ gl1 (IH1 _ gr1 g2)).
+      * leibniz (merging.via.right.specification ordering l1 a1 r1 k1 l2 a2 r2 k2 c)
           in |- *.
-        ipso (Tree.Heap.Law.construction.rank &l2 &a2 _ &gl2 (&IH2 &g1 &gr2)).
+        ipso (Tree.Heap.Law.construction.rank l2 a2 _ gl2 (IH2 g1 gr2)).
 Qed.
 
 End preservation. (* Tree.Heap.Min.Law.merging.via.preservation *)
@@ -851,65 +851,65 @@ Theorem counting
       = List.count p (h1 \into \List[A]) \add List.count p (h2 \into \List[A]).
 Proof.
   intros A ordering p h1.
-  match &h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end by Tree.Heap.induction.
+  match h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end by Tree.Heap.induction.
   - intro h2.
-    leibniz (merging.via.left.identity &ordering &h2) in |- *.
+    leibniz (merging.via.left.identity ordering h2) in |- *.
     quod idem est.
   - intro h2.
-    match &h2 with | Leaf | Node (l2 by _) a2 (r2 by IH2) k2 end by Tree.Heap.induction.
-    + leibniz (merging.via.right.identity &ordering (Node &l1 &a1 &r1 &k1)) in |- *.
+    match h2 with | Leaf | Node (l2 by _) a2 (r2 by IH2) k2 end by Tree.Heap.induction.
+    + leibniz (merging.via.right.identity ordering (Node l1 a1 r1 k1)) in |- *.
       match (Nat0.Fast.Law.addition.identity
-        (List.count &p ((Node &l1 &a1 &r1 &k1) \into \List[&A])))
+        (List.count p ((Node l1 a1 r1 k1) \into \List[A])))
         with | _ z end.
       let proof e
-        : List.count &p ((@Leaf &A) \into \List[&A]) = Nat0.Fast.Zero
+        : List.count p ((@Leaf A) \into \List[A]) = Nat0.Fast.Zero
         := Identity.reflexivity _.
       leibniz
-        -> &e,
-        -> &z
+        -> e,
+        -> z
         in |- *.
       quod idem est.
-    + match (&ordering &a1 &a2) with | | end |- c.
-      * leibniz (merging.via.left.specification &ordering &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c)
+    + match (ordering a1 a2) with | | end |- c.
+      * leibniz (merging.via.left.specification ordering l1 a1 r1 k1 l2 a2 r2 k2 c)
           in |- *.
         leibniz
-          (Tree.Heap.Law.construction.counting &p &l1 &a1
-            (merge.via &ordering &r1 (Node &l2 &a2 &r2 &k2)))
+          (Tree.Heap.Law.construction.counting p l1 a1
+            (merge.via ordering r1 (Node l2 a2 r2 k2)))
           in |- *.
-        leibniz (&IH1 (Node &l2 &a2 &r2 &k2)) in |- *.
-        leibniz (Tree.Heap.Law.conversion.counting &p &l1 &a1 &r1 &k1) in |- *.
-        leibniz
-          (Nat0.Fast.Law.addition.associativity
-            (List.count &p (&l1 \into \List[&A]))
-            (List.count &p (&a1 :: []) \add List.count &p (&r1 \into \List[&A]))
-            (List.count &p ((Node &l2 &a2 &r2 &k2) \into \List[&A])))
-          in |- *.
+        leibniz (IH1 (Node l2 a2 r2 k2)) in |- *.
+        leibniz (Tree.Heap.Law.conversion.counting p l1 a1 r1 k1) in |- *.
         leibniz
           (Nat0.Fast.Law.addition.associativity
-            (List.count &p (&a1 :: []))
-            (List.count &p (&r1 \into \List[&A]))
-            (List.count &p ((Node &l2 &a2 &r2 &k2) \into \List[&A])))
+            (List.count p (l1 \into \List[A]))
+            (List.count p (a1 :: []) \add List.count p (r1 \into \List[A]))
+            (List.count p ((Node l2 a2 r2 k2) \into \List[A])))
+          in |- *.
+        leibniz
+          (Nat0.Fast.Law.addition.associativity
+            (List.count p (a1 :: []))
+            (List.count p (r1 \into \List[A]))
+            (List.count p ((Node l2 a2 r2 k2) \into \List[A])))
           in |- *.
         quod idem est.
-      * leibniz (merging.via.right.specification &ordering &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c)
+      * leibniz (merging.via.right.specification ordering l1 a1 r1 k1 l2 a2 r2 k2 c)
           in |- *.
         leibniz
-          (Tree.Heap.Law.construction.counting &p &l2 &a2
-            (merge.via &ordering (Node &l1 &a1 &r1 &k1) &r2))
+          (Tree.Heap.Law.construction.counting p l2 a2
+            (merge.via ordering (Node l1 a1 r1 k1) r2))
           in |- *.
-        leibniz &IH2 in |- *.
-        leibniz (Tree.Heap.Law.conversion.counting &p &l2 &a2 &r2 &k2) in |- *.
-        leibniz
-          (Tree.Heap.Law.addition_left_commutativity
-            (List.count &p (&a2 :: []))
-            (List.count &p ((Node &l1 &a1 &r1 &k1) \into \List[&A]))
-            (List.count &p (&r2 \into \List[&A])))
-          in |- *.
+        leibniz IH2 in |- *.
+        leibniz (Tree.Heap.Law.conversion.counting p l2 a2 r2 k2) in |- *.
         leibniz
           (Tree.Heap.Law.addition_left_commutativity
-            (List.count &p (&l2 \into \List[&A]))
-            (List.count &p ((Node &l1 &a1 &r1 &k1) \into \List[&A]))
-            (List.count &p (&a2 :: []) \add List.count &p (&r2 \into \List[&A])))
+            (List.count p (a2 :: []))
+            (List.count p ((Node l1 a1 r1 k1) \into \List[A]))
+            (List.count p (r2 \into \List[A])))
+          in |- *.
+        leibniz
+          (Tree.Heap.Law.addition_left_commutativity
+            (List.count p (l2 \into \List[A]))
+            (List.count p ((Node l1 a1 r1 k1) \into \List[A]))
+            (List.count p (a2 :: []) \add List.count p (r2 \into \List[A])))
           in |- *.
         quod idem est.
 Qed.
@@ -1035,8 +1035,8 @@ Proof.
   intros A ordering total transitive a h s.
   unfold push.via in |- *.
   let proof facto
-    := merging.via.preservation.order &total &transitive _ _
-        (construction.via.order Leaf &a Leaf \verum \verum \verum \verum) &s.
+    := merging.via.preservation.order total transitive _ _
+        (construction.via.order Leaf a Leaf \verum \verum \verum \verum) s.
   ipso facto.
 Qed.
 
@@ -1048,8 +1048,8 @@ Proof.
   intros A ordering a h g.
   unfold push.via in |- *.
   let proof facto :=
-    merging.via.preservation.rank &ordering _ _
-      (Tree.Heap.Law.construction.rank Leaf &a Leaf \verum \verum) &g.
+    merging.via.preservation.rank ordering _ _
+      (Tree.Heap.Law.construction.rank Leaf a Leaf \verum \verum) g.
   ipso facto.
 Qed.
 
@@ -1063,18 +1063,18 @@ Theorem counting
 Proof.
   intros A ordering p a h.
   unfold push.via in |- *.
-  leibniz (merging.via.counting &ordering &p (node Leaf &a Leaf) &h) in |- *.
+  leibniz (merging.via.counting ordering p (node Leaf a Leaf) h) in |- *.
   let proof e
-    : (node Leaf &a Leaf) \into \List[&A] = &a :: []
+    : (node Leaf a Leaf) \into \List[A] = a :: []
     := Identity.reflexivity _.
   let proof f
-    : &a :: (&h \into \List[&A]) = (&a :: []) ++ (&h \into \List[&A])
+    : a :: (h \into \List[A]) = (a :: []) ++ (h \into \List[A])
     := Identity.reflexivity _.
   leibniz
-    -> &e,
-    -> &f
+    -> e,
+    -> f
     in |- *.
-  leibniz (List.Law.counting.additivity.over.concatenation &p (&a :: []) (&h \into \List[&A]))
+  leibniz (List.Law.counting.additivity.over.concatenation p (a :: []) (h \into \List[A]))
     in |- *.
   quod idem est.
 Qed.
@@ -1135,16 +1135,16 @@ Theorem order
           -> Ordered.Via ordering h'.
 Proof.
   intros A ordering total transitive h a h' s e.
-  match &h with | | l b r k end; try? [quod est absurdum].
-  simpl &e.
-  let proof f := Option.Law.some.injectivity &e.
-  match (Product.Law.injectivity &f) with | _ g end.
-  leibniz (symm &g) in |- *.
-  let proof s0 := simpl &s.
-  match &s0 with | _ s1 end.
-  match &s1 with | _ s2 end.
-  match &s2 with | sl sr end.
-  ipso (merging.via.preservation.order &total &transitive _ _ &sl &sr).
+  match h with | | l b r k end; try? [quod est absurdum].
+  simpl e.
+  let proof f := Option.Law.some.injectivity e.
+  match (Product.Law.injectivity f) with | _ g end.
+  leibniz (symm g) in |- *.
+  let proof s0 := simpl s.
+  match s0 with | _ s1 end.
+  match s1 with | _ s2 end.
+  match s2 with | sl sr end.
+  ipso (merging.via.preservation.order total transitive _ _ sl sr).
 Qed.
 
 (* Tree.Heap.Min.Law.popping.via.preservation.rank *)
@@ -1153,16 +1153,16 @@ Theorem rank
       Ranked h -> pop.via ordering h = Some (a \product h') -> Ranked h'.
 Proof.
   intros A ordering h a h' g e.
-  match &h with | | l b r k end; try? [quod est absurdum].
-  simpl &e.
-  let proof f := Option.Law.some.injectivity &e.
-  match (Product.Law.injectivity &f) with | _ d end.
-  leibniz (symm &d) in |- *.
-  let proof g0 := simpl &g.
-  match &g0 with | _ g1 end.
-  match &g1 with | _ g2 end.
-  match &g2 with | gl gr end.
-  ipso (merging.via.preservation.rank &ordering _ _ &gl &gr).
+  match h with | | l b r k end; try? [quod est absurdum].
+  simpl e.
+  let proof f := Option.Law.some.injectivity e.
+  match (Product.Law.injectivity f) with | _ d end.
+  leibniz (symm d) in |- *.
+  let proof g0 := simpl g.
+  match g0 with | _ g1 end.
+  match g1 with | _ g2 end.
+  match g2 with | gl gr end.
+  ipso (merging.via.preservation.rank ordering _ _ gl gr).
 Qed.
 
 End preservation. (* Tree.Heap.Min.Law.popping.via.preservation *)
@@ -1174,18 +1174,18 @@ Theorem minimality
         -> All (\fun (b : A) . ordering a b = true) h'.
 Proof.
   intros A ordering h a h' s e.
-  match &h with | | l b r k end; try? [quod est absurdum].
-  simpl &e.
-  let proof f := Option.Law.some.injectivity &e.
-  match (Product.Law.injectivity &f) with | ba g end.
+  match h with | | l b r k end; try? [quod est absurdum].
+  simpl e.
+  let proof f := Option.Law.some.injectivity e.
+  match (Product.Law.injectivity f) with | ba g end.
   leibniz
-    <- &g,
-    <- &ba
+    <- g,
+    <- ba
     in |- *.
-  let proof s0 := simpl &s.
-  match &s0 with | al s1 end.
-  match &s1 with | ar _ end.
-  ipso (merging.via.preservation.quantification &ordering _ _ _ &al &ar).
+  let proof s0 := simpl s.
+  match s0 with | al s1 end.
+  match s1 with | ar _ end.
+  ipso (merging.via.preservation.quantification ordering _ _ _ al ar).
 Qed.
 
 (* Tree.Heap.Min.Law.popping.via.counting *)
@@ -1196,30 +1196,30 @@ Theorem counting
       List.count p (h \into \List[A]) = List.count p (a :: (h' \into \List[A])).
 Proof.
   intros A ordering p h a h' e.
-  match &h with | | l b r k end; try? [quod est absurdum].
-  simpl &e.
-  let proof f := Option.Law.some.injectivity &e.
-  match (Product.Law.injectivity &f) with | ba g end.
+  match h with | | l b r k end; try? [quod est absurdum].
+  simpl e.
+  let proof f := Option.Law.some.injectivity e.
+  match (Product.Law.injectivity f) with | ba g end.
   leibniz
-    <- &g,
-    <- &ba
+    <- g,
+    <- ba
     in |- *.
-  leibniz (Tree.Heap.Law.conversion.counting &p &l &b &r &k) in |- *.
+  leibniz (Tree.Heap.Law.conversion.counting p l b r k) in |- *.
   let proof d
-    : &b :: ((merge.via &ordering &l &r) \into \List[&A])
-                  = (&b :: []) ++ ((merge.via &ordering &l &r) \into \List[&A])
+    : b :: ((merge.via ordering l r) \into \List[A])
+                  = (b :: []) ++ ((merge.via ordering l r) \into \List[A])
     := Identity.reflexivity _.
-  leibniz &d in |- *.
+  leibniz d in |- *.
   leibniz
     (List.Law.counting.additivity.over.concatenation
-      &p (&b :: []) ((merge.via &ordering &l &r) \into \List[&A]))
+      p (b :: []) ((merge.via ordering l r) \into \List[A]))
     in |- *.
-  leibniz (merging.via.counting &ordering &p &l &r) in |- *.
+  leibniz (merging.via.counting ordering p l r) in |- *.
   leibniz
     (Tree.Heap.Law.addition_left_commutativity
-      (List.count &p (&l \into \List[&A]))
-      (List.count &p (&b :: []))
-      (List.count &p (&r \into \List[&A])))
+      (List.count p (l \into \List[A]))
+      (List.count p (b :: []))
+      (List.count p (r \into \List[A])))
     in |- *.
   quod idem est.
 Qed.
@@ -1375,8 +1375,8 @@ Proof.
   intros A ordering l a r al ar sl sr.
   let proof facto
     :=
-      @Tree.Heap.Min.Law.construction.via.order &A (\swap &ordering) &l &a &r
-        &al &ar &sl &sr.
+      @Tree.Heap.Min.Law.construction.via.order A (\swap ordering) l a r
+        al ar sl sr.
   ipso facto.
 Qed.
 
@@ -1409,8 +1409,8 @@ Theorem maximality
 Proof.
   intros A ordering total h m s e.
   let proof facto
-    := @Tree.Heap.Min.Law.top.via.minimality &A (\swap &ordering)
-        (\fun (x : &A) (y : &A) . &total y x) &h &m &s &e.
+    := @Tree.Heap.Min.Law.top.via.minimality A (\swap ordering)
+        (\fun (x : A) (y : A) . total y x) h m s e.
   ipso facto.
 Qed.
 
@@ -1440,7 +1440,7 @@ Theorem identity
       merge.via ordering Leaf h = h.
 Proof.
   intros A ordering h.
-  ipso (Tree.Heap.Min.Law.merging.via.left.identity (\swap &ordering) &h).
+  ipso (Tree.Heap.Min.Law.merging.via.left.identity (\swap ordering) h).
 Qed.
 
 (* Tree.Heap.Max.Law.merging.via.left.specification *)
@@ -1454,8 +1454,8 @@ Theorem specification
 Proof.
   intros A ordering l1 a1 r1 k1 l2 a2 r2 k2 c.
   let proof facto
-    := Tree.Heap.Min.Law.merging.via.left.specification (\swap &ordering)
-        &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c.
+    := Tree.Heap.Min.Law.merging.via.left.specification (\swap ordering)
+        l1 a1 r1 k1 l2 a2 r2 k2 c.
   ipso facto.
 Qed.
 
@@ -1469,7 +1469,7 @@ Theorem identity
       merge.via ordering h Leaf = h.
 Proof.
   intros A ordering h.
-  ipso (Tree.Heap.Min.Law.merging.via.right.identity (\swap &ordering) &h).
+  ipso (Tree.Heap.Min.Law.merging.via.right.identity (\swap ordering) h).
 Qed.
 
 (* Tree.Heap.Max.Law.merging.via.right.specification *)
@@ -1483,8 +1483,8 @@ Theorem specification
 Proof.
   intros A ordering l1 a1 r1 k1 l2 a2 r2 k2 c.
   let proof facto
-    := Tree.Heap.Min.Law.merging.via.right.specification (\swap &ordering)
-        &l1 &a1 &r1 &k1 &l2 &a2 &r2 &k2 &c.
+    := Tree.Heap.Min.Law.merging.via.right.specification (\swap ordering)
+        l1 a1 r1 k1 l2 a2 r2 k2 c.
   ipso facto.
 Qed.
 
@@ -1502,8 +1502,8 @@ Proof.
   let proof facto
     :=
       Tree.Heap.Min.Law.merging.via.preservation.quantification
-        (\swap &ordering)
-        &P &h1 &h2 &p1 &p2.
+        (\swap ordering)
+        P h1 h2 p1 p2.
   ipso facto.
 Qed.
 
@@ -1519,10 +1519,10 @@ Theorem order
 Proof.
   intros A ordering total transitive h1 h2 s1 s2.
   let proof facto
-    := @Tree.Heap.Min.Law.merging.via.preservation.order &A (\swap &ordering)
-        (\fun (x : &A) (y : &A) . &total y x)
-        (\fun (x : &A) (y : &A) (z : &A) . \swap (&transitive z y x))
-        &h1 &h2 &s1 &s2.
+    := @Tree.Heap.Min.Law.merging.via.preservation.order A (\swap ordering)
+        (\fun (x : A) (y : A) . total y x)
+        (\fun (x : A) (y : A) (z : A) . \swap (transitive z y x))
+        h1 h2 s1 s2.
   ipso facto.
 Qed.
 
@@ -1534,8 +1534,8 @@ Proof.
   intros A ordering h1 h2 g1 g2.
   let proof facto
     :=
-      Tree.Heap.Min.Law.merging.via.preservation.rank (\swap &ordering) &h1
-        &h2 &g1 &g2.
+      Tree.Heap.Min.Law.merging.via.preservation.rank (\swap ordering) h1
+        h2 g1 g2.
   ipso facto.
 Qed.
 
@@ -1549,7 +1549,7 @@ Theorem counting
       = List.count p (h1 \into \List[A]) \add List.count p (h2 \into \List[A]).
 Proof.
   intros A ordering p h1 h2.
-  ipso (Tree.Heap.Min.Law.merging.via.counting (\swap &ordering) &p &h1 &h2).
+  ipso (Tree.Heap.Min.Law.merging.via.counting (\swap ordering) p h1 h2).
 Qed.
 
 End via. (* Tree.Heap.Max.Law.merging.via *)
@@ -1672,10 +1672,10 @@ Theorem order
 Proof.
   intros A ordering total transitive a h s.
   let proof facto
-    := @Tree.Heap.Min.Law.pushing.via.preservation.order &A (\swap &ordering)
-        (\fun (x : &A) (y : &A) . &total y x)
-        (\fun (x : &A) (y : &A) (z : &A) . \swap (&transitive z y x))
-        &a &h &s.
+    := @Tree.Heap.Min.Law.pushing.via.preservation.order A (\swap ordering)
+        (\fun (x : A) (y : A) . total y x)
+        (\fun (x : A) (y : A) (z : A) . \swap (transitive z y x))
+        a h s.
   ipso facto.
 Qed.
 
@@ -1686,8 +1686,8 @@ Theorem rank
 Proof.
   intros A ordering a h g.
   let proof facto :=
-    Tree.Heap.Min.Law.pushing.via.preservation.rank (\swap &ordering) &a &h
-      &g.
+    Tree.Heap.Min.Law.pushing.via.preservation.rank (\swap ordering) a h
+      g.
   ipso facto.
 Qed.
 
@@ -1700,7 +1700,7 @@ Theorem counting
         = List.count p (a :: (h \into \List[A])).
 Proof.
   intros A ordering p a h.
-  ipso (Tree.Heap.Min.Law.pushing.via.counting (\swap &ordering) &p &a &h).
+  ipso (Tree.Heap.Min.Law.pushing.via.counting (\swap ordering) p a h).
 Qed.
 
 End via. (* Tree.Heap.Max.Law.pushing.via *)
@@ -1760,10 +1760,10 @@ Theorem order
 Proof.
   intros A ordering total transitive h a h' s e.
   let proof facto
-    := @Tree.Heap.Min.Law.popping.via.preservation.order &A (\swap &ordering)
-        (\fun (x : &A) (y : &A) . &total y x)
-        (\fun (x : &A) (y : &A) (z : &A) . \swap (&transitive z y x))
-        &h &a &h' &s &e.
+    := @Tree.Heap.Min.Law.popping.via.preservation.order A (\swap ordering)
+        (\fun (x : A) (y : A) . total y x)
+        (\fun (x : A) (y : A) (z : A) . \swap (transitive z y x))
+        h a h' s e.
   ipso facto.
 Qed.
 
@@ -1775,8 +1775,8 @@ Proof.
   intros A ordering h a h' g e.
   let proof facto
     :=
-      Tree.Heap.Min.Law.popping.via.preservation.rank (\swap &ordering) &h &a
-        &h' &g &e.
+      Tree.Heap.Min.Law.popping.via.preservation.rank (\swap ordering) h a
+        h' g e.
   ipso facto.
 Qed.
 
@@ -1790,8 +1790,8 @@ Theorem maximality
 Proof.
   intros A ordering h a h' s e.
   let proof facto :=
-    @Tree.Heap.Min.Law.popping.via.minimality &A (\swap &ordering) &h &a &h'
-      &s &e.
+    @Tree.Heap.Min.Law.popping.via.minimality A (\swap ordering) h a h'
+      s e.
   ipso facto.
 Qed.
 
@@ -1804,8 +1804,8 @@ Theorem counting
 Proof.
   intros A ordering p h a h' e.
   ipso
-    (Tree.Heap.Min.Law.popping.via.counting (\swap &ordering) &p &h &a &h'
-      &e).
+    (Tree.Heap.Min.Law.popping.via.counting (\swap ordering) p h a h'
+      e).
 Qed.
 
 End via. (* Tree.Heap.Max.Law.popping.via *)

@@ -136,10 +136,10 @@ Theorem injectivity
       x \into B = y \into B -> x = y.
 Proof.
   intros A B I J S x y e.
-  euclid &x
-    = &x \into B \into A   per Into.Section.section (B := &B) &x
-    = &y \into B \into A   per &e
-    = &y                     per Into.Section.section (B := &B) &y.
+  euclid x
+    = x \into B \into A   per Into.Section.section (B := B) x
+    = y \into B \into A   per e
+    = y                     per Into.Section.section (B := B) y.
 Qed.
 
 End section. (* Into.Law.section *)

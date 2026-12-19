@@ -110,7 +110,7 @@ Theorem inverse
 Proof.
   intros K V C f k v.
   unfold select, store, key, value in |- *.
-  leibniz (modus aequans (Setoid.Decidable.reflection &k &k), (Identity.reflexivity &k)) in |- *.
+  leibniz (modus aequans (Setoid.Decidable.reflection k k), (Identity.reflexivity k)) in |- *.
   quod idem est.
 Qed.
 
@@ -123,11 +123,11 @@ Proof.
   intros K V C f k v j h.
   unfold select, store, key, value in |- *.
   let proof r
-    : (&j == &k) = true \Biconditional &j = &k
-    := Setoid.Decidable.reflection &j &k.
-  match (&j == &k) with | | end.
-  - let proof e := modus aequans &r, (Identity.reflexivity true).
-    ex (&h &e) quodlibet.
+    : (j == k) = true \Biconditional j = k
+    := Setoid.Decidable.reflection j k.
+  match (j == k) with | | end.
+  - let proof e := modus aequans r, (Identity.reflexivity true).
+    ex (h e) quodlibet.
   - quod idem est.
 Qed.
 
@@ -141,7 +141,7 @@ Theorem absorption
 Proof.
   intros K V C f k a b j.
   unfold select, store, key, value in |- *.
-  match (&j == &k) with | | end; quod idem est.
+  match (j == k) with | | end; quod idem est.
 Qed.
 
 (* Stores at two different keys can be made in either order. *)
@@ -156,17 +156,17 @@ Proof.
   intros K V C f k1 v1 k2 v2 j h.
   unfold select, store, key, value in |- *.
   let proof r1
-    : (&j == &k1) = true \Biconditional &j = &k1
-    := Setoid.Decidable.reflection &j &k1.
+    : (j == k1) = true \Biconditional j = k1
+    := Setoid.Decidable.reflection j k1.
   let proof r2
-    : (&j == &k2) = true \Biconditional &j = &k2
-    := Setoid.Decidable.reflection &j &k2.
-  match (&j == &k1) with | | end;
-    match (&j == &k2) with | | end.
-  - let proof e1 := modus aequans &r1, (Identity.reflexivity true).
-    let proof e2 := modus aequans &r2, (Identity.reflexivity true).
-    leibniz &e1 in &e2.
-    ex (&h &e2) quodlibet.
+    : (j == k2) = true \Biconditional j = k2
+    := Setoid.Decidable.reflection j k2.
+  match (j == k1) with | | end;
+    match (j == k2) with | | end.
+  - let proof e1 := modus aequans r1, (Identity.reflexivity true).
+    let proof e2 := modus aequans r2, (Identity.reflexivity true).
+    leibniz e1 in e2.
+    ex (h e2) quodlibet.
   - quod idem est.
   - quod idem est.
   - quod idem est.
@@ -181,11 +181,11 @@ Proof.
   intros K V C f k j.
   unfold select, store, key, value in |- *.
   let proof r
-    : (&j == &k) = true \Biconditional &j = &k
-    := Setoid.Decidable.reflection &j &k.
-  match (&j == &k) with | | end.
-  - let proof e := modus aequans &r, (Identity.reflexivity true).
-    leibniz &e in |- *.
+    : (j == k) = true \Biconditional j = k
+    := Setoid.Decidable.reflection j k.
+  match (j == k) with | | end.
+  - let proof e := modus aequans r, (Identity.reflexivity true).
+    leibniz e in |- *.
     quod idem est.
   - quod idem est.
 Qed.
@@ -207,23 +207,23 @@ Proof.
   intros K V CK CV a b.
   divide et impera.
   - intro e.
-    match &a with | k1 v1 end.
-    match &b with | k2 v2 end.
-    unfold equal_to, key, value in &e.
-    modus aequans (Bool.Law.and.truth.specification _ _), &e |- s.
-    match &s with | ek ev end.
+    match a with | k1 v1 end.
+    match b with | k2 v2 end.
+    unfold equal_to, key, value in e.
+    modus aequans (Bool.Law.and.truth.specification _ _), e |- s.
+    match s with | ek ev end.
     leibniz
-      -> (modus aequans (Setoid.Decidable.reflection &k1 &k2), &ek),
-      -> (modus aequans (Setoid.Decidable.reflection &v1 &v2), &ev)
+      -> (modus aequans (Setoid.Decidable.reflection k1 k2), ek),
+      -> (modus aequans (Setoid.Decidable.reflection v1 v2), ev)
       in |- *.
     quod idem est.
   - intro e.
-    leibniz (symm &e) in |- *.
-    match &a with | k v end.
+    leibniz (symm e) in |- *.
+    match a with | k v end.
     unfold equal_to, key, value in |- *.
     leibniz
-      -> (modus aequans (Setoid.Decidable.reflection &k &k), (Identity.reflexivity &k)),
-      -> (modus aequans (Setoid.Decidable.reflection &v &v), (Identity.reflexivity &v))
+      -> (modus aequans (Setoid.Decidable.reflection k k), (Identity.reflexivity k)),
+      -> (modus aequans (Setoid.Decidable.reflection v v), (Identity.reflexivity v))
       in |- *.
     quod idem est.
 Qed.

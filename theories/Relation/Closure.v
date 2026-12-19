@@ -34,7 +34,7 @@ Theorem reflexivity
       Reflexive R x x.
 Proof.
   intros A R x.
-  ipso ((Identity.reflexivity &x) \disj _).
+  ipso ((Identity.reflexivity x) \disj _).
 Qed.
 
 (* Closure.Reflexive.Law.inclusion *)
@@ -43,7 +43,7 @@ Theorem inclusion
       R x y -> Reflexive R x y.
 Proof.
   intros A R x y h.
-  disj _, &h.
+  disj _, h.
 Qed.
 
 (* Closure.Reflexive.Law.transitivity *)
@@ -53,13 +53,13 @@ Theorem transitivity
 Proof.
   intros A R Tr l m n h1 h2.
   unfold T in h1, h2 |- *.
-  match &h1 with | e1 | below1 end.
-  - leibniz &e1 in |- *.
-    ipso &h2.
-  - match &h2 with | e2 | below2 end.
-    + leibniz &e2 in &below1.
-      disj _, &below1.
-    + ipso (_ \disj (Transitive.transitivity &l &m &n &below1 &below2)).
+  match h1 with | e1 | below1 end.
+  - leibniz e1 in |- *.
+    ipso h2.
+  - match h2 with | e2 | below2 end.
+    + leibniz e2 in below1.
+      disj _, below1.
+    + ipso (_ \disj (Transitive.transitivity l m n below1 below2)).
 Qed.
 
 Module left. (* Closure.Reflexive.Law.left *)
@@ -73,11 +73,11 @@ Theorem absorption
       Reflexive R l m -> R m n -> R l n.
 Proof.
   intros A R Tr l m n h k.
-  unfold T in &h.
-  match &h with | e | below end.
-  - leibniz &e in |- *.
-    ipso &k.
-  - ipso (Transitive.transitivity &l &m &n &below &k).
+  unfold T in h.
+  match h with | e | below end.
+  - leibniz e in |- *.
+    ipso k.
+  - ipso (Transitive.transitivity l m n below k).
 Qed.
 
 End left. (* Closure.Reflexive.Law.left *)
@@ -93,11 +93,11 @@ Theorem absorption
       R l m -> Reflexive R m n -> R l n.
 Proof.
   intros A R Tr l m n h k.
-  unfold T in &k.
-  match &k with | e | below end.
-  - leibniz &e in &h.
-    ipso &h.
-  - ipso (Transitive.transitivity &l &m &n &h &below).
+  unfold T in k.
+  match k with | e | below end.
+  - leibniz e in h.
+    ipso h.
+  - ipso (Transitive.transitivity l m n h below).
 Qed.
 
 End right. (* Closure.Reflexive.Law.right *)
@@ -112,11 +112,11 @@ Theorem antisymmetry
 Proof.
   intros A R S m n h1 h2.
   unfold T in h1, h2.
-  match &h1 with | e1 | below1 end.
-  - ipso &e1.
-  - match &h2 with | e2 | below2 end.
-    + ipso &e2.
-    + ex (Order.Partial.Strict.Law.asymmetry &m &n &below1 &below2) quodlibet.
+  match h1 with | e1 | below1 end.
+  - ipso e1.
+  - match h2 with | e2 | below2 end.
+    + ipso e2.
+    + ex (Order.Partial.Strict.Law.asymmetry m n below1 below2) quodlibet.
 Qed.
 
 (* Closure.Reflexive.Law.totality *)
@@ -126,11 +126,11 @@ Theorem totality
 Proof.
   intros A R Tc m n.
   unfold T in |- *.
-  match (Trichotomous.trichotomy &m &n) with | below | rest end.
-  - ipso ((_ \disj &below) \disj _).
-  - match &rest with | e | above end.
-    + ipso ((&e \disj _) \disj _).
-    + ipso (_ \disj (_ \disj &above)).
+  match (Trichotomous.trichotomy m n) with | below | rest end.
+  - ipso ((_ \disj below) \disj _).
+  - match rest with | e | above end.
+    + ipso ((e \disj _) \disj _).
+    + ipso (_ \disj (_ \disj above)).
 Qed.
 
 (* By trichotomy one of [R m n], [m = n] and [R n m] holds, so ruling out the
@@ -146,17 +146,17 @@ Proof.
   unfold T in |- *.
   divide et impera.
   - intro h.
-    match (Trichotomous.trichotomy &m &n) with | below | rest end.
-    + ex (&h &below) quodlibet.
-    + match &rest with | e | above end.
-      * ipso ((Identity.symmetry &e) \disj _).
-      * disj _, &above.
+    match (Trichotomous.trichotomy m n) with | below | rest end.
+    + ex (h below) quodlibet.
+    + match rest with | e | above end.
+      * ipso ((Identity.symmetry e) \disj _).
+      * disj _, above.
   - intro h.
     intro below.
-    match &h with | e | above end.
-    + leibniz &e in &below.
-      ipso (Irreflexive.irreflexivity &m &below).
-    + ipso (Order.Partial.Strict.Law.asymmetry &m &n &below &above).
+    match h with | e | above end.
+    + leibniz e in below.
+      ipso (Irreflexive.irreflexivity m below).
+    + ipso (Order.Partial.Strict.Law.asymmetry m n below above).
 Qed.
 
 End Law. (* Closure.Reflexive.Law *)
@@ -202,7 +202,7 @@ Theorem inclusion
       R x y -> Transitive R x y.
 Proof.
   intros A R x y h.
-  ipso (Step &R &x &y &h).
+  ipso (Step R x y h).
 Qed.
 
 (* Closure.Transitive.Law.transitivity *)
@@ -212,15 +212,15 @@ Theorem transitivity
 Proof.
   intros A R x y z h1 h2.
   ipso
-    (Closure.Transitive.induction &A &R
-      (\fun (a : &A) (b : &A) . \forall (c : &A), Transitive &R b c -> Transitive &R a c)
-      (\fun (a : &A) (b : &A) (r : &R a b) (c : &A) (k : Transitive &R b c) .
-        Extension &R a b c r k)
-      (\fun (a : &A) (b : &A) (d : &A) (r : &R a b) (u : Transitive &R b d)
-          (IH : \forall (c : &A), Transitive &R d c -> Transitive &R b c) (c : &A)
-          (k : Transitive &R d c) .
-        Extension &R a b c r (IH c k))
-      &x &y &h1 &z &h2).
+    (Closure.Transitive.induction A R
+      (\fun (a : A) (b : A) . \forall (c : A), Transitive R b c -> Transitive R a c)
+      (\fun (a : A) (b : A) (r : R a b) (c : A) (k : Transitive R b c) .
+        Extension R a b c r k)
+      (\fun (a : A) (b : A) (d : A) (r : R a b) (u : Transitive R b d)
+          (IH : \forall (c : A), Transitive R d c -> Transitive R b c) (c : A)
+          (k : Transitive R d c) .
+        Extension R a b c r (IH c k))
+      x y h1 z h2).
 Qed.
 
 End Law. (* Closure.Transitive.Law *)

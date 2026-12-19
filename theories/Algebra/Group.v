@@ -39,12 +39,12 @@ Theorem outer
       op (inv x) (op x y) = y.
 Proof.
   intros A op e inv G x y.
-  match (inverse &x) with | l _ end.
-  match (Monoid.identity &y) with | i _ end.
-  euclid &op (&inv &x) (&op &x &y)
-    = &op (&op (&inv &x) &x) &y   per Associative.associativity (&inv &x) &x &y
-    = &op &e &y                   per &l
-    = &y                          per &i.
+  match (inverse x) with | l _ end.
+  match (Monoid.identity y) with | i _ end.
+  euclid op (inv x) (op x y)
+    = op (op (inv x) x) y   per Associative.associativity (inv x) x y
+    = op e y                   per l
+    = y                          per i.
 Qed.
 
 (* Group.Law.inversion.left.inner *)
@@ -54,12 +54,12 @@ Theorem inner
       op x (op (inv x) y) = y.
 Proof.
   intros A op e inv G x y.
-  match (inverse &x) with | _ r end.
-  match (Monoid.identity &y) with | i _ end.
-  euclid &op &x (&op (&inv &x) &y)
-    = &op (&op &x (&inv &x)) &y   per Associative.associativity &x (&inv &x) &y
-    = &op &e &y                   per &r
-    = &y                          per &i.
+  match (inverse x) with | _ r end.
+  match (Monoid.identity y) with | i _ end.
+  euclid op x (op (inv x) y)
+    = op (op x (inv x)) y   per Associative.associativity x (inv x) y
+    = op e y                   per r
+    = y                          per i.
 Qed.
 
 End left. (* Group.Law.inversion.left *)
@@ -73,12 +73,12 @@ Theorem outer
       op (op y x) (inv x) = y.
 Proof.
   intros A op e inv G x y.
-  match (inverse &x) with | _ r end.
-  match (Monoid.identity &y) with | _ i end.
-  euclid &op (&op &y &x) (&inv &x)
-    = &op &y (&op &x (&inv &x))   per Associative.associativity &y &x (&inv &x)
-    = &op &y &e                   per &r
-    = &y                          per &i.
+  match (inverse x) with | _ r end.
+  match (Monoid.identity y) with | _ i end.
+  euclid op (op y x) (inv x)
+    = op y (op x (inv x))   per Associative.associativity y x (inv x)
+    = op y e                   per r
+    = y                          per i.
 Qed.
 
 (* Group.Law.inversion.right.inner *)
@@ -88,12 +88,12 @@ Theorem inner
       op (op y (inv x)) x = y.
 Proof.
   intros A op e inv G x y.
-  match (inverse &x) with | l _ end.
-  match (Monoid.identity &y) with | _ i end.
-  euclid &op (&op &y (&inv &x)) &x
-    = &op &y (&op (&inv &x) &x)   per Associative.associativity &y (&inv &x) &x
-    = &op &y &e                   per &l
-    = &y                          per &i.
+  match (inverse x) with | l _ end.
+  match (Monoid.identity y) with | _ i end.
+  euclid op (op y (inv x)) x
+    = op y (op (inv x) x)   per Associative.associativity y (inv x) x
+    = op y e                   per l
+    = y                          per i.
 Qed.
 
 End right. (* Group.Law.inversion.right *)
@@ -109,11 +109,11 @@ Theorem left
 Proof.
   intros A op e inv G x y h.
   leibniz?
-    (inversion.right.outer &y &x),
-    &h
+    (inversion.right.outer y x),
+    h
     in |- *.
-  match (Monoid.identity (&inv &y)) with | i _ end.
-  ipso &i.
+  match (Monoid.identity (inv y)) with | i _ end.
+  ipso i.
 Qed.
 
 (* [y] is [op (inv x) (op x y)], which is [op (inv x) e]. *)
@@ -125,11 +125,11 @@ Theorem right
 Proof.
   intros A op e inv G x y h.
   leibniz?
-    (inversion.left.outer &x &y),
-    &h
+    (inversion.left.outer x y),
+    h
     in |- *.
-  match (Monoid.identity (&inv &x)) with | _ i end.
-  ipso &i.
+  match (Monoid.identity (inv x)) with | _ i end.
+  ipso i.
 Qed.
 
 End uniqueness. (* Group.Law.inversion.uniqueness *)
@@ -144,13 +144,13 @@ Proof.
   intros A op e inv G x y.
   divide et impera.
   - intro h.
-    leibniz (inversion.uniqueness.left &h) in |- *.
-    match (inverse &y) with | _ r end.
-    ipso &r.
+    leibniz (inversion.uniqueness.left h) in |- *.
+    match (inverse y) with | _ r end.
+    ipso r.
   - intro h.
-    leibniz (inversion.uniqueness.left &h) in |- *.
-    match (inverse &x) with | _ r end.
-    ipso &r.
+    leibniz (inversion.uniqueness.left h) in |- *.
+    match (inverse x) with | _ r end.
+    ipso r.
 Qed.
 
 (* Group.Law.inversion.involution *)
@@ -160,8 +160,8 @@ Theorem involution
       inv (inv x) = x.
 Proof.
   intros A op e inv G x.
-  match (inverse &x) with | l _ end.
-  ipso (inversion.uniqueness.right &l).
+  match (inverse x) with | l _ end.
+  ipso (inversion.uniqueness.right l).
 Qed.
 
 (* Group.Law.inversion.identity *)
@@ -170,8 +170,8 @@ Theorem identity
       inv e = e.
 Proof.
   intros A op e inv G.
-  match (Monoid.identity &e) with | l _ end.
-  ipso (inversion.uniqueness.right &l).
+  match (Monoid.identity e) with | l _ end.
+  ipso (inversion.uniqueness.right l).
 Qed.
 
 (* Group.Law.inversion.injectivity *)
@@ -181,10 +181,10 @@ Theorem injectivity
       inv x = inv y -> x = y.
 Proof.
   intros A op e inv G x y h.
-  euclid &x
-    = &inv (&inv &x)   per inversion.involution &x
-    = &inv (&inv &y)   per &h
-    = &y               per inversion.involution &y.
+  euclid x
+    = inv (inv x)   per inversion.involution x
+    = inv (inv y)   per h
+    = y               per inversion.involution y.
 Qed.
 
 (* Group.Law.inversion.triviality *)
@@ -197,12 +197,12 @@ Proof.
   divide et impera.
   - intro h.
     leibniz?
-      (inversion.involution &x),
-      &h
+      (inversion.involution x),
+      h
       in |- *.
     ipso inversion.identity.
   - intro h.
-    leibniz &h in |- *.
+    leibniz h in |- *.
     ipso inversion.identity.
 Qed.
 
@@ -216,19 +216,19 @@ Theorem reversal
       inv (op x y) = op (inv y) (inv x).
 Proof.
   intros A op e inv G x y.
-  lemma product : &op (&op &x &y) (&op (&inv &y) (&inv &x)) = &e.
+  lemma product : op (op x y) (op (inv y) (inv x)) = e.
   {
-    match (inverse &y) with | _ r end.
-    match (Monoid.identity (&inv &x)) with | i _ end.
-    match (inverse &x) with | _ s end.
-    euclid &op (&op &x &y) (&op (&inv &y) (&inv &x))
-      = &op &x (&op (&op &y (&inv &y)) (&inv &x))
-          per Semi.Group.Law.reassociation &x &y (&inv &y) (&inv &x)
-      = &op &x (&op &e (&inv &x))   per &r
-      = &op &x (&inv &x)            per &i
-      = &e                          per &s.
+    match (inverse y) with | _ r end.
+    match (Monoid.identity (inv x)) with | i _ end.
+    match (inverse x) with | _ s end.
+    euclid op (op x y) (op (inv y) (inv x))
+      = op x (op (op y (inv y)) (inv x))
+          per Semi.Group.Law.reassociation x y (inv y) (inv x)
+      = op x (op e (inv x))   per r
+      = op x (inv x)            per i
+      = e                          per s.
   }
-  ipso (inversion.uniqueness.right &product).
+  ipso (inversion.uniqueness.right product).
 Qed.
 
 End inversion. (* Group.Law.inversion *)
@@ -243,15 +243,15 @@ Proof.
   intros A op e inv G x y z.
   divide et impera.
   - intro h.
-    euclid &y
-      = &op (&inv &x) (&op &x &y)   per inversion.left.outer &x &y
-      = &op (&inv &x) (&op &x &z)   per &h
-      = &z                          per inversion.left.outer &x &z.
+    euclid y
+      = op (inv x) (op x y)   per inversion.left.outer x y
+      = op (inv x) (op x z)   per h
+      = z                          per inversion.left.outer x z.
   - intro h.
-    euclid &x
-      = &op (&op &x &y) (&inv &y)   per inversion.right.outer &y &x
-      = &op (&op &z &y) (&inv &y)   per &h
-      = &z                          per inversion.right.outer &y &z.
+    euclid x
+      = op (op x y) (inv y)   per inversion.right.outer y x
+      = op (op z y) (inv y)   per h
+      = z                          per inversion.right.outer y z.
 Qed.
 
 Module solution. (* Group.Law.solution *)
@@ -266,13 +266,13 @@ Proof.
   divide et impera.
   - intro h.
     leibniz?
-      &h,
-      (inversion.left.outer &a &x)
+      h,
+      (inversion.left.outer a x)
       in |- *.
     quod idem est.
   - intro h.
-    leibniz &h in |- *.
-    ipso (inversion.left.inner &a &b).
+    leibniz h in |- *.
+    ipso (inversion.left.inner a b).
 Qed.
 
 (* Group.Law.solution.right *)
@@ -285,13 +285,13 @@ Proof.
   divide et impera.
   - intro h.
     leibniz?
-      &h,
-      (inversion.right.outer &a &x)
+      h,
+      (inversion.right.outer a x)
       in |- *.
     quod idem est.
   - intro h.
-    leibniz &h in |- *.
-    ipso (inversion.right.inner &a &b).
+    leibniz h in |- *.
+    ipso (inversion.right.inner a b).
 Qed.
 
 End solution. (* Group.Law.solution *)
@@ -325,8 +325,8 @@ Theorem homomorphism
 Proof.
   intros A op e inv G x y.
   leibniz
-    -> (Group.Law.inversion.reversal &x &y),
-    -> (Commutative.commutativity (&inv &y) (&inv &x))
+    -> (Group.Law.inversion.reversal x y),
+    -> (Commutative.commutativity (inv y) (inv x))
     in |- *.
   quod idem est.
 Qed.
@@ -382,9 +382,9 @@ Theorem composition
       -> Homomorphism op e inv op'' e'' inv'' (g \compose f).
 Proof.
   intros A B C op e inv op' e' inv' op'' e'' inv'' f g F G.
-  match &F with | fh end.
-  match &G with | gh end.
-  ipso {| monoid_homomorphism :=Monoid.Homomorphism.Law.composition &fh &gh |}.
+  match F with | fh end.
+  match G with | gh end.
+  ipso {| monoid_homomorphism :=Monoid.Homomorphism.Law.composition fh gh |}.
 Qed.
 
 (* [f (inv x)] composed with [f x] is [f e], which is [e'], so it is the
@@ -399,20 +399,20 @@ Theorem inversion
       f (inv x) = inv' (f x).
 Proof.
   intros A B op e inv op' e' inv' G G' f H x.
-  match &H with | h end.
-  match &h with | s u end.
-  match &s with | p end.
-  lemma product : &op' (&f (&inv &x)) (&f &x) = &e'.
+  match H with | h end.
+  match h with | s u end.
+  match s with | p end.
+  lemma product : op' (f (inv x)) (f x) = e'.
   {
-    leibniz (symm (&p (&inv &x) &x)) in |- *.
-    match (Group.inverse (op := &op) &x) with | l _ end.
+    leibniz (symm (p (inv x) x)) in |- *.
+    match (Group.inverse (op := op) x) with | l _ end.
     leibniz
-      -> &l,
-      -> &u
+      -> l,
+      -> u
       in |- *.
     quod idem est.
   }
-  ipso (Group.Law.inversion.uniqueness.left &product).
+  ipso (Group.Law.inversion.uniqueness.left product).
 Qed.
 
 End Law. (* Group.Homomorphism.Law *)

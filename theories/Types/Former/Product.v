@@ -506,36 +506,36 @@ Theorem reflection
       \forall (q : Product A B), equal_to tester p q = true \Biconditional p = q.
 Proof.
   intros A B tester p.
-  match &tester with | first_tester second_tester end.
-  match &p with | a1 b1 end.
+  match tester with | first_tester second_tester end.
+  match p with | a1 b1 end.
   simpl.
   intros ha hb q.
-  match &q with | a2 b2 end.
+  match q with | a2 b2 end.
   unfold equal_to in |- *.
   simpl.
-  let proof ra := &ha &a2.
-  let proof rb := &hb &b2.
-  match (first_tester &a1 &a2) with | | end.
+  let proof ra := ha a2.
+  let proof rb := hb b2.
+  match (first_tester a1 a2) with | | end.
   - unfold (_ \and _) in |- *.
-    let proof ea := modus aequans &ra, (Identity.reflexivity true).
+    let proof ea := modus aequans ra, (Identity.reflexivity true).
     divide et impera.
     + intro e.
-      let proof eb := modus aequans &rb, &e.
+      let proof eb := modus aequans rb, e.
       leibniz
-        -> &ea,
-        -> &eb
+        -> ea,
+        -> eb
         in |- *.
       quod idem est.
     + intro e.
-      match (injectivity &e) with | _ eb end.
-      ipso (modus aequans &rb, &eb).
+      match (injectivity e) with | _ eb end.
+      ipso (modus aequans rb, eb).
   - unfold (_ \and _) in |- *.
     divide et impera.
     + quod est absurdum.
     + intro e.
-      match (injectivity &e) with | ea _ end.
-      let proof t := modus aequans &ra, &ea.
-      ex &t quodlibet.
+      match (injectivity e) with | ea _ end.
+      let proof t := modus aequans ra, ea.
+      ex t quodlibet.
 Qed.
 
 End local. (* Product.Law.equality.local *)
@@ -548,10 +548,10 @@ Theorem reflection
 Proof.
   intros A B CA CB p q.
   ipso
-    (equality.local.reflection ((==) \product (==)) &p
-      (\fun (a : A) . Setoid.Decidable.reflection (first &p) a)
-      (\fun (b : B) . Setoid.Decidable.reflection (second &p) b)
-      &q).
+    (equality.local.reflection ((==) \product (==)) p
+      (\fun (a : A) . Setoid.Decidable.reflection (first p) a)
+      (\fun (b : B) . Setoid.Decidable.reflection (second p) b)
+      q).
 Qed.
 
 End equality. (* Product.Law.equality *)
@@ -581,43 +581,43 @@ Theorem reflection
       precedes p q = true \Biconditional Precedes RA RB p q.
 Proof.
   intros A B EA RA OA EB RB OB p q.
-  match &p : Product with | introduction a1 b1 end.
-  match &q : Product with | introduction a2 b2 end.
+  match p : Product with | introduction a1 b1 end.
+  match q : Product with | introduction a2 b2 end.
   unfold precedes, Precedes in |- *.
   unfold first, second in |- *.
-  match (&a1 \precedes &a2) with | true | false end |- c.
+  match (a1 \precedes a2) with | true | false end |- c.
   - divide et impera.
     + intro t.
-      disj (modus aequans (Ordered.reflection &a1 &a2), &c), _.
+      disj (modus aequans (Ordered.reflection a1 a2), c), _.
     + intro h.
       quod idem est.
-  - match (&a1 == &a2) with | true | false end |- d.
-    + let proof e := modus aequans (Setoid.Decidable.reflection &a1 &a2), &d.
+  - match (a1 == a2) with | true | false end |- d.
+    + let proof e := modus aequans (Setoid.Decidable.reflection a1 a2), d.
       divide et impera.
       * intro t.
-        disj _, (&e \conj (modus aequans (Ordered.reflection &b1 &b2), &t)).
+        disj _, (e \conj (modus aequans (Ordered.reflection b1 b2), t)).
       * intro h.
-        match &h : Disjunction with | introduction_left l | introduction_right r end.
+        match h : Disjunction with | introduction_left l | introduction_right r end.
         --
-          let proof t := modus aequans (Ordered.reflection &a1 &a2), &l.
-          leibniz &c in &t.
-          ex &t quodlibet.
+          let proof t := modus aequans (Ordered.reflection a1 a2), l.
+          leibniz c in t.
+          ex t quodlibet.
         --
-          match &r : Conjunction with | introduction _ s end.
-          ipso (modus aequans (Ordered.reflection &b1 &b2), &s).
+          match r : Conjunction with | introduction _ s end.
+          ipso (modus aequans (Ordered.reflection b1 b2), s).
     + divide et impera.
       * quod est absurdum.
       * intro h.
-        match &h : Disjunction with | introduction_left l | introduction_right r end.
+        match h : Disjunction with | introduction_left l | introduction_right r end.
         --
-          let proof t := modus aequans (Ordered.reflection &a1 &a2), &l.
-          leibniz &c in &t.
-          ex &t quodlibet.
+          let proof t := modus aequans (Ordered.reflection a1 a2), l.
+          leibniz c in t.
+          ex t quodlibet.
         --
-          match &r : Conjunction with | introduction e _ end.
-          let proof t := modus aequans (Setoid.Decidable.reflection &a1 &a2), &e.
-          leibniz &d in &t.
-          ex &t quodlibet.
+          match r : Conjunction with | introduction e _ end.
+          let proof t := modus aequans (Setoid.Decidable.reflection a1 a2), e.
+          leibniz d in t.
+          ex t quodlibet.
 Qed.
 
 (* Product.Law.order.strict.irreflexivity *)
@@ -629,11 +629,11 @@ Theorem irreflexivity
       \neg (Precedes RA RB p p).
 Proof.
   intros A B EA RA OA EB RB OB p h.
-  unfold Precedes in &h.
-  match &h : Disjunction with | introduction_left l | introduction_right r end.
-  - ex (Ordered.irreflexivity (first &p) &l) quodlibet.
-  - match &r : Conjunction with | introduction _ s end.
-    ex (Ordered.irreflexivity (second &p) &s) quodlibet.
+  unfold Precedes in h.
+  match h : Disjunction with | introduction_left l | introduction_right r end.
+  - ex (Ordered.irreflexivity (first p) l) quodlibet.
+  - match r : Conjunction with | introduction _ s end.
+    ex (Ordered.irreflexivity (second p) s) quodlibet.
 Qed.
 
 (* Product.Law.order.strict.transitivity *)
@@ -645,23 +645,23 @@ Theorem transitivity
       Precedes RA RB p q -> Precedes RA RB q r -> Precedes RA RB p r.
 Proof.
   intros A B EA RA OA EB RB OB p q r h1 h2.
-  match &p : Product with | introduction a1 b1 end.
-  match &q : Product with | introduction a2 b2 end.
-  match &r : Product with | introduction a3 b3 end.
-  unfold Precedes in &h1, &h2 |- *.
-  unfold first, second in &h1, &h2 |- *.
-  match &h1 : Disjunction with | introduction_left l1 | introduction_right r1 end;
-    match &h2 : Disjunction with | introduction_left l2 | introduction_right r2 end.
-  - disj (Ordered.transitivity &a1 &a2 &a3 &l1 &l2), _.
-  - match &r2 : Conjunction with | introduction e23 _ end.
-    leibniz &e23 in &l1.
-    disj &l1, _.
-  - match &r1 : Conjunction with | introduction e12 _ end.
-    leibniz (symm &e12) in &l2.
-    disj &l2, _.
-  - match &r1 : Conjunction with | introduction e12 s12 end.
-    match &r2 : Conjunction with | introduction e23 s23 end.
-    disj _, ((trans &e12, &e23) \conj (Ordered.transitivity &b1 &b2 &b3 &s12 &s23)).
+  match p : Product with | introduction a1 b1 end.
+  match q : Product with | introduction a2 b2 end.
+  match r : Product with | introduction a3 b3 end.
+  unfold Precedes in h1, h2 |- *.
+  unfold first, second in h1, h2 |- *.
+  match h1 : Disjunction with | introduction_left l1 | introduction_right r1 end;
+    match h2 : Disjunction with | introduction_left l2 | introduction_right r2 end.
+  - disj (Ordered.transitivity a1 a2 a3 l1 l2), _.
+  - match r2 : Conjunction with | introduction e23 _ end.
+    leibniz e23 in l1.
+    disj l1, _.
+  - match r1 : Conjunction with | introduction e12 _ end.
+    leibniz (symm e12) in l2.
+    disj l2, _.
+  - match r1 : Conjunction with | introduction e12 s12 end.
+    match r2 : Conjunction with | introduction e23 s23 end.
+    disj _, ((trans e12, e23) \conj (Ordered.transitivity b1 b2 b3 s12 s23)).
 Qed.
 
 (* Product.Law.order.strict.trichotomy *)
@@ -673,26 +673,26 @@ Theorem trichotomy
       Precedes RA RB p q \Disjunction p = q \Disjunction Precedes RA RB q p.
 Proof.
   intros A B EA RA OA EB RB OB p q.
-  match &p : Product with | introduction a1 b1 end.
-  match &q : Product with | introduction a2 b2 end.
+  match p : Product with | introduction a1 b1 end.
+  match q : Product with | introduction a2 b2 end.
   unfold Precedes in |- *.
   unfold first, second in |- *.
-  match (Ordered.trichotomy &a1 &a2) : Disjunction with
+  match (Ordered.trichotomy a1 a2) : Disjunction with
   | introduction_left l | introduction_right rest
   end.
-  - disj (&l \disj _), _.
-  - match &rest : Disjunction with | introduction_left e | introduction_right g end.
-    + leibniz &e in |- *.
-      match (Ordered.trichotomy &b1 &b2) : Disjunction with
+  - disj (l \disj _), _.
+  - match rest : Disjunction with | introduction_left e | introduction_right g end.
+    + leibniz e in |- *.
+      match (Ordered.trichotomy b1 b2) : Disjunction with
       | introduction_left l | introduction_right rest'
       end.
-      * disj (_ \disj ((refl &a2) \conj &l)), _.
-      * match &rest' : Disjunction with | introduction_left e' | introduction_right g' end.
+      * disj (_ \disj ((refl a2) \conj l)), _.
+      * match rest' : Disjunction with | introduction_left e' | introduction_right g' end.
         --
-          leibniz &e' in |- *.
-          ipso (_ \disj ((refl (&a2 \product &b2)) \disj _)).
-        -- ipso (_ \disj (_ \disj (_ \disj ((refl &a2) \conj &g')))).
-    + ipso (_ \disj (_ \disj (&g \disj _))).
+          leibniz e' in |- *.
+          ipso (_ \disj ((refl (a2 \product b2)) \disj _)).
+        -- ipso (_ \disj (_ \disj (_ \disj ((refl a2) \conj g')))).
+    + ipso (_ \disj (_ \disj (g \disj _))).
 Qed.
 
 (* Two pairs whose first components differ are ordered by those alone. *)
@@ -705,11 +705,11 @@ Theorem precedence
       ((first p) \precedes (first q)) = true -> precedes p q = true.
 Proof.
   intros A B EA RA OA EB RB OB p q.
-  match &p with | introduction a x end.
-  match &q with | introduction b y end.
+  match p with | introduction a x end.
+  match q with | introduction b y end.
   simpl.
   intro h.
-  leibniz &h in |- *.
+  leibniz h in |- *.
   quod idem est.
 Qed.
 

@@ -41,13 +41,13 @@ Theorem annihilativity
       mul zero x = zero \Conjunction mul x zero = zero.
 Proof.
   intros A add zero negate mul one R x.
-  match (Monoid.identity (op := &add) &zero) with | z _ end.
-  match (Distributive.distributivity &x &zero &zero) with | l r end.
-  leibniz &z in l.
-  leibniz &z in r.
+  match (Monoid.identity (op := add) zero) with | z _ end.
+  match (Distributive.distributivity x zero zero) with | l r end.
+  leibniz z in l.
+  leibniz z in r.
   divide et impera.
-  - ipso (Monoid.Law.identity.criterion.idempotence (Identity.symmetry &r)).
-  - ipso (Monoid.Law.identity.criterion.idempotence (Identity.symmetry &l)).
+  - ipso (Monoid.Law.identity.criterion.idempotence (Identity.symmetry r)).
+  - ipso (Monoid.Law.identity.criterion.idempotence (Identity.symmetry l)).
 Qed.
 
 (* [x] is [mul one x], which is [mul zero x], which is [zero]. *)
@@ -58,13 +58,13 @@ Theorem triviality
       one = zero -> x = zero.
 Proof.
   intros A add zero negate mul one R x h.
-  match (Monoid.identity (op := &mul) &x) with | l _ end.
+  match (Monoid.identity (op := mul) x) with | l _ end.
   leibniz?
-    &l,
-    &h
+    l,
+    h
     in |- *.
-  match (annihilativity &x) with | a _ end.
-  ipso &a.
+  match (annihilativity x) with | a _ end.
+  ipso a.
 Qed.
 
 Module multiplication. (* Ring.Law.multiplication *)
@@ -81,17 +81,17 @@ Theorem negation
       mul (negate x) y = negate (mul x y).
 Proof.
   intros A add zero negate mul one R x y.
-  lemma sum : &add (&mul &x &y) (&mul (&negate &x) &y) = &zero.
+  lemma sum : add (mul x y) (mul (negate x) y) = zero.
   {
-    match (Distributive.distributivity &y &x (&negate &x)) with | _ d end.
-    match (Group.inverse (op := &add) &x) with | _ i end.
-    match (annihilativity &y) with | a _ end.
-    euclid &add (&mul &x &y) (&mul (&negate &x) &y)
-      = &mul (&add &x (&negate &x)) &y   per &d
-      = &mul &zero &y                    per &i
-      = &zero                            per &a.
+    match (Distributive.distributivity y x (negate x)) with | _ d end.
+    match (Group.inverse (op := add) x) with | _ i end.
+    match (annihilativity y) with | a _ end.
+    euclid add (mul x y) (mul (negate x) y)
+      = mul (add x (negate x)) y   per d
+      = mul zero y                    per i
+      = zero                            per a.
   }
-  ipso (Group.Law.inversion.uniqueness.right &sum).
+  ipso (Group.Law.inversion.uniqueness.right sum).
 Qed.
 
 End left. (* Ring.Law.multiplication.left *)
@@ -105,17 +105,17 @@ Theorem negation
       mul x (negate y) = negate (mul x y).
 Proof.
   intros A add zero negate mul one R x y.
-  lemma sum : &add (&mul &x &y) (&mul &x (&negate &y)) = &zero.
+  lemma sum : add (mul x y) (mul x (negate y)) = zero.
   {
-    match (Distributive.distributivity &x &y (&negate &y)) with | d _ end.
-    match (Group.inverse (op := &add) &y) with | _ i end.
-    match (annihilativity &x) with | _ a end.
-    euclid &add (&mul &x &y) (&mul &x (&negate &y))
-      = &mul &x (&add &y (&negate &y))   per &d
-      = &mul &x &zero                    per &i
-      = &zero                            per &a.
+    match (Distributive.distributivity x y (negate y)) with | d _ end.
+    match (Group.inverse (op := add) y) with | _ i end.
+    match (annihilativity x) with | _ a end.
+    euclid add (mul x y) (mul x (negate y))
+      = mul x (add y (negate y))   per d
+      = mul x zero                    per i
+      = zero                            per a.
   }
-  ipso (Group.Law.inversion.uniqueness.right &sum).
+  ipso (Group.Law.inversion.uniqueness.right sum).
 Qed.
 
 End right. (* Ring.Law.multiplication.right *)
@@ -136,16 +136,16 @@ Theorem difference
       \Conjunction mul (add y (negate z)) x = add (mul y x) (negate (mul z x)).
 Proof.
   intros A add zero negate mul one R x y z.
-  match (Distributive.distributivity &x &y (&negate &z)) with | l r end.
+  match (Distributive.distributivity x y (negate z)) with | l r end.
   divide et impera.
   - leibniz
-      -> &l,
-      -> (multiplication.right.negation &x &z)
+      -> l,
+      -> (multiplication.right.negation x z)
       in |- *.
     quod idem est.
   - leibniz
-      -> &r,
-      -> (multiplication.left.negation &z &x)
+      -> r,
+      -> (multiplication.left.negation z x)
       in |- *.
     quod idem est.
 Qed.
@@ -163,11 +163,11 @@ Theorem double
       mul (negate x) (negate y) = mul x y.
 Proof.
   intros A add zero negate mul one R x y.
-  euclid &mul (&negate &x) (&negate &y)
-    = &negate (&mul &x (&negate &y))   per multiplication.left.negation &x (&negate &y)
-    = &negate (&negate (&mul &x &y))   per multiplication.right.negation &x &y
-    = &mul &x &y
-        per Group.Law.inversion.involution (op := &add) (&mul &x &y).
+  euclid mul (negate x) (negate y)
+    = negate (mul x (negate y))   per multiplication.left.negation x (negate y)
+    = negate (negate (mul x y))   per multiplication.right.negation x y
+    = mul x y
+        per Group.Law.inversion.involution (op := add) (mul x y).
 Qed.
 
 (* Ring.Law.multiplication.negation.identity *)
@@ -177,9 +177,9 @@ Theorem identity
       mul (negate one) (negate one) = one.
 Proof.
   intros A add zero negate mul one R.
-  leibniz (multiplication.negation.double &one &one) in |- *.
-  match (Monoid.identity (op := &mul) &one) with | l _ end.
-  ipso &l.
+  leibniz (multiplication.negation.double one one) in |- *.
+  match (Monoid.identity (op := mul) one) with | l _ end.
+  ipso l.
 Qed.
 
 End negation. (* Ring.Law.multiplication.negation *)
@@ -197,9 +197,9 @@ Theorem left
       negate x = mul (negate one) x.
 Proof.
   intros A add zero negate mul one R x.
-  leibniz (multiplication.left.negation &one &x) in |- *.
-  match (Monoid.identity (op := &mul) &x) with | l _ end.
-  leibniz &l in |- *.
+  leibniz (multiplication.left.negation one x) in |- *.
+  match (Monoid.identity (op := mul) x) with | l _ end.
+  leibniz l in |- *.
   quod idem est.
 Qed.
 
@@ -210,9 +210,9 @@ Theorem right
       negate x = mul x (negate one).
 Proof.
   intros A add zero negate mul one R x.
-  leibniz (multiplication.right.negation &x &one) in |- *.
-  match (Monoid.identity (op := &mul) &x) with | _ r end.
-  leibniz &r in |- *.
+  leibniz (multiplication.right.negation x one) in |- *.
+  match (Monoid.identity (op := mul) x) with | _ r end.
+  leibniz r in |- *.
   quod idem est.
 Qed.
 
@@ -268,9 +268,9 @@ Theorem composition
 Proof.
   intros A B C add zero negate mul one add' zero' negate' mul' one'
     add'' zero'' negate'' mul'' one'' f g F G.
-  match &F with | fh end.
-  match &G with | gh end.
-  ipso {| semi_ring_homomorphism :=Semi.Ring.Homomorphism.Law.composition &fh &gh |}.
+  match F with | fh end.
+  match G with | gh end.
+  ipso {| semi_ring_homomorphism :=Semi.Ring.Homomorphism.Law.composition fh gh |}.
 Qed.
 
 (* [f (negate x)] added to [f x] is [f zero], which is [zero'], so it is the
@@ -286,21 +286,21 @@ Theorem negation
       f (negate x) = negate' (f x).
 Proof.
   intros A B add zero negate mul one add' zero' negate' mul' one' R R' f H x.
-  match &H with | h end.
-  match &h with | a _ end.
-  match &a with | d end.
-  match &d with | s z end.
-  lemma sum : &add' (&f (&negate &x)) (&f &x) = &zero'.
+  match H with | h end.
+  match h with | a _ end.
+  match a with | d end.
+  match d with | s z end.
+  lemma sum : add' (f (negate x)) (f x) = zero'.
   {
-    leibniz (symm (&s (&negate &x) &x)) in |- *.
-    match (Group.inverse (op := &add) &x) with | l _ end.
+    leibniz (symm (s (negate x) x)) in |- *.
+    match (Group.inverse (op := add) x) with | l _ end.
     leibniz
-      -> &l,
-      -> &z
+      -> l,
+      -> z
       in |- *.
     quod idem est.
   }
-  ipso (Group.Law.inversion.uniqueness.left &sum).
+  ipso (Group.Law.inversion.uniqueness.left sum).
 Qed.
 
 End Law. (* Ring.Homomorphism.Law *)

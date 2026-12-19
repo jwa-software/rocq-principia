@@ -46,7 +46,7 @@ Theorem congruence
       a = b -> digest S a = digest S b.
 Proof.
   intros A S Code X H a b e.
-  leibniz &e in |- *.
+  leibniz e in |- *.
   quod idem est.
 Qed.
 
@@ -59,7 +59,7 @@ Theorem separation
 Proof.
   intros A S Code X H a b n.
   intro e.
-  ex (&n (congruence &S &a &b &e)) quodlibet.
+  ex (n (congruence S a b e)) quodlibet.
 Qed.
 
 End digest. (* Hash.Law.digest *)

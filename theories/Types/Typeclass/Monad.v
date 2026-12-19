@@ -48,9 +48,9 @@ Theorem identity
 Proof.
   intros F T A B a f.
   let proof both
-    := Monad.identity &A &B &a &f (\pure &a).
-  match &both with | l _ end.
-  ipso &l.
+    := Monad.identity A B a f (\pure a).
+  match both with | l _ end.
+  ipso l.
 Qed.
 
 End left. (* Monad.Law.binding.left *)
@@ -64,9 +64,9 @@ Theorem mapping
 Proof.
   intros F T A B f m.
   leibniz
-    -> (Applicative.mapping &A &B &f &m),
-    -> (Monad.application &A &B (\pure &f) &m),
-    -> (binding.left.identity &f (\fun (h : &A -> &B) . bind &m ((\pure) \compose h)))
+    -> (Applicative.mapping A B f m),
+    -> (Monad.application A B (\pure f) m),
+    -> (binding.left.identity f (\fun (h : A -> B) . bind m ((\pure) \compose h)))
     in |- *.
   quod idem est.
 Qed.
@@ -79,7 +79,7 @@ Theorem identity
       bind m (\fun (a : A) . \pure a) = m.
 Proof.
   intros F T A m.
-  ipso (trans (symm (binding.mapping (\identity) &m)), (Functor.identity &A &m)).
+  ipso (trans (symm (binding.mapping (\identity) m)), (Functor.identity A m)).
 Qed.
 
 End right. (* Monad.Law.binding.right *)

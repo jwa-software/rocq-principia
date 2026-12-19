@@ -406,7 +406,7 @@ Theorem retraction
       ((p \into \List.Heterogeneous[A, B]) \into (A \Product B)) = p.
 Proof.
   intros A B p.
-  match &p with | a b end.
+  match p with | a b end.
   quod idem est.
 Qed.
 
@@ -416,14 +416,14 @@ Theorem section
       (x \into (A \Product B) \into \List.Heterogeneous[A, B]) = x.
 Proof.
   intros A B x.
-  match &x with | e | a x' end.
-  - match &e with end.
-  - match &x' with | e | b x'' end.
-    + match &e with end.
-    + match &x'' with | e | c x''' end.
-      * match &e with | end.
+  match x with | e | a x' end.
+  - match e with end.
+  - match x' with | e | b x'' end.
+    + match e with end.
+    + match x'' with | e | c x''' end.
+      * match e with | end.
         quod idem est.
-      * match &c with end.
+      * match c with end.
 Qed.
 
 End product. (* List.Heterogeneous.Law.conversion.product *)
@@ -451,19 +451,19 @@ Proof.
   - intro x.
     quod idem est.
   - intro x.
-    match &x with | e | a x' end.
-    { match &e with end. }
+    match x with | e | a x' end.
+    { match e with end. }
     lemma cons
-      : (\cardinality (&A :: &types')) \into \Nat0
-        = \increment ((\cardinality &types') \into \Nat0).
+      : (\cardinality (A :: types')) \into \Nat0
+        = \increment ((\cardinality types') \into \Nat0).
     {
-      leibniz (List.Law.length.case.recurrence &A &types') in |- *.
-      ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality &types')).
+      leibniz (List.Law.length.case.recurrence A types') in |- *.
+      ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality types')).
     }
-    leibniz &cons in |- *.
-    match ((\cardinality &types') \into \Nat0) with | | p end;
+    leibniz cons in |- *.
+    match ((\cardinality types') \into \Nat0) with | | p end;
       simpl;
-      ipso (&IH &x').
+      ipso (IH x').
 Qed.
 
 End retrieval. (* List.Heterogeneous.Law.retrieval *)
@@ -483,13 +483,13 @@ Proof.
   - intro z.
     quod idem est.
   - intro z.
-    match &z with | e | a z' end.
-    { match &e with end. }
+    match z with | e | a z' end.
+    { match e with end. }
     simpl.
-    let proof h := &IH &z'.
-    match (split (types1 := &types1') (types2 := &types2) &z') with | x y end.
-    simpl &h |- *.
-    leibniz &h in |- *.
+    let proof h := IH z'.
+    match (split (types1 := types1') (types2 := types2) z') with | x y end.
+    simpl h |- *.
+    leibniz h in |- *.
     quod idem est.
 Qed.
 
@@ -510,15 +510,15 @@ Proof.
   intros types1 types2.
   match types1 with | | A types1' by IH end by List.induction.
   - intros x y.
-    match &x with | e | a x' end.
-    + match &e with | end.
+    match x with | e | a x' end.
+    + match e with | end.
       quod idem est.
-    + match &a with end.
+    + match a with end.
   - intros x y.
-    match &x with | e | a x' end.
-    { match &e with end. }
+    match x with | e | a x' end.
+    { match e with end. }
     simpl.
-    leibniz (&IH &x' &y) in |- *.
+    leibniz (IH x' y) in |- *.
     quod idem est.
 Qed.
 
@@ -536,37 +536,37 @@ Theorem reflection
       equal_to (==) (==) x y = true \Biconditional x = y.
 Proof.
   intros A types CA CT x y.
-  match &x with | e | a x' end.
-  { match &e with end. }
-  match &y with | e | b y' end.
-  { match &e with end. }
+  match x with | e | a x' end.
+  { match e with end. }
+  match y with | e | b y' end.
+  { match e with end. }
   unfold equal_to in |- *.
-  simpl &a, &b, &x', &y'.
-  let proof ra := Setoid.Decidable.reflection &a &b.
+  simpl a, b, x', y'.
+  let proof ra := Setoid.Decidable.reflection a b.
   let proof rx
-    : (&x' == &y') = true \Biconditional &x' = &y'
-    := Setoid.Decidable.reflection &x' &y'.
-  match (&a == &b) with | | end.
+    : (x' == y') = true \Biconditional x' = y'
+    := Setoid.Decidable.reflection x' y'.
+  match (a == b) with | | end.
   - unfold (_ \and _) in |- *.
-    let proof ea := modus aequans &ra, (Identity.reflexivity true).
+    let proof ea := modus aequans ra, (Identity.reflexivity true).
     divide et impera.
     + intro e.
-      let proof ex := modus aequans &rx, &e.
+      let proof ex := modus aequans rx, e.
       leibniz
-        -> &ea,
-        -> &ex
+        -> ea,
+        -> ex
         in |- *.
       quod idem est.
     + intro e.
-      exue &e |- ea' ex.
-      ipso (modus aequans &rx, &ex).
+      exue e |- ea' ex.
+      ipso (modus aequans rx, ex).
   - unfold (_ \and _) in |- *.
     divide et impera.
     + quod est absurdum.
     + intro e.
-      exue &e |- ea ex.
-      let proof t := modus aequans &ra, &ea.
-      ex &t quodlibet.
+      exue e |- ea ex.
+      let proof t := modus aequans ra, ea.
+      ex t quodlibet.
 Qed.
 
 Module empty. (* List.Heterogeneous.Law.equality.empty *)
@@ -577,13 +577,13 @@ Theorem reflection
       true = true \Biconditional x = y.
 Proof.
   intros x y.
-  match &x with | e | a x' end.
-  - match &y with | e' | b y' end.
-    + match &e with | end.
-      match &e' with | end.
+  match x with | e | a x' end.
+  - match y with | e' | b y' end.
+    + match e with | end.
+      match e' with | end.
       divide et impera; intro t; quod idem est.
-    + match &b with end.
-  - match &a with end.
+    + match b with end.
+  - match a with end.
 Qed.
 
 End empty. (* List.Heterogeneous.Law.equality.empty *)
@@ -604,45 +604,45 @@ Theorem reflection
       precedes x y = true \Biconditional Precedes RA RT x y.
 Proof.
   intros A types EA RA OA ET RT OT x y.
-  match &x with | e | a x' end.
-  { match &e with end. }
-  match &y with | e | b y' end.
-  { match &e with end. }
+  match x with | e | a x' end.
+  { match e with end. }
+  match y with | e | b y' end.
+  { match e with end. }
   unfold precedes, Precedes in |- *.
-  simpl &a, &b, &x', &y' |- *.
-  match (&a \precedes &b) with | true | false end |- c.
+  simpl a, b, x', y' |- *.
+  match (a \precedes b) with | true | false end |- c.
   - divide et impera.
     + intro t.
-      disj (modus aequans (Ordered.reflection &a &b), &c), _.
+      disj (modus aequans (Ordered.reflection a b), c), _.
     + intro h.
       quod idem est.
-  - match (&a == &b) with | true | false end |- d.
-    + let proof e := modus aequans (Setoid.Decidable.reflection &a &b), &d.
+  - match (a == b) with | true | false end |- d.
+    + let proof e := modus aequans (Setoid.Decidable.reflection a b), d.
       divide et impera.
       * intro t.
-        disj _, (&e \conj (modus aequans (Ordered.reflection &x' &y'), &t)).
+        disj _, (e \conj (modus aequans (Ordered.reflection x' y'), t)).
       * intro h.
-        match &h : Disjunction with | introduction_left l | introduction_right r end.
+        match h : Disjunction with | introduction_left l | introduction_right r end.
         --
-          let proof t := modus aequans (Ordered.reflection &a &b), &l.
-          leibniz &c in &t.
-          ex &t quodlibet.
+          let proof t := modus aequans (Ordered.reflection a b), l.
+          leibniz c in t.
+          ex t quodlibet.
         --
-          match &r : Conjunction with | introduction _ s end.
-          ipso (modus aequans (Ordered.reflection &x' &y'), &s).
+          match r : Conjunction with | introduction _ s end.
+          ipso (modus aequans (Ordered.reflection x' y'), s).
     + divide et impera.
       * quod est absurdum.
       * intro h.
-        match &h : Disjunction with | introduction_left l | introduction_right r end.
+        match h : Disjunction with | introduction_left l | introduction_right r end.
         --
-          let proof t := modus aequans (Ordered.reflection &a &b), &l.
-          leibniz &c in &t.
-          ex &t quodlibet.
+          let proof t := modus aequans (Ordered.reflection a b), l.
+          leibniz c in t.
+          ex t quodlibet.
         --
-          match &r : Conjunction with | introduction e _ end.
-          let proof t := modus aequans (Setoid.Decidable.reflection &a &b), &e.
-          leibniz &d in &t.
-          ex &t quodlibet.
+          match r : Conjunction with | introduction e _ end.
+          let proof t := modus aequans (Setoid.Decidable.reflection a b), e.
+          leibniz d in t.
+          ex t quodlibet.
 Qed.
 
 (* List.Heterogeneous.Law.order.strict.irreflexivity *)
@@ -655,14 +655,14 @@ Theorem irreflexivity
       \neg (Precedes RA RT x x).
 Proof.
   intros A types EA RA OA ET RT OT x h.
-  match &x with | e | a x' end.
-  { match &e with end. }
-  unfold Precedes in &h.
-  simpl &a, &x'.
-  match &h : Disjunction with | introduction_left l | introduction_right r end.
-  - ex (Ordered.irreflexivity &a &l) quodlibet.
-  - match &r : Conjunction with | introduction _ s end.
-    ex (Ordered.irreflexivity &x' &s) quodlibet.
+  match x with | e | a x' end.
+  { match e with end. }
+  unfold Precedes in h.
+  simpl a, x'.
+  match h : Disjunction with | introduction_left l | introduction_right r end.
+  - ex (Ordered.irreflexivity a l) quodlibet.
+  - match r : Conjunction with | introduction _ s end.
+    ex (Ordered.irreflexivity x' s) quodlibet.
 Qed.
 
 (* List.Heterogeneous.Law.order.strict.transitivity *)
@@ -676,26 +676,26 @@ Theorem transitivity
       Precedes RA RT x y -> Precedes RA RT y z -> Precedes RA RT x z.
 Proof.
   intros A types EA RA OA ET RT OT x y z h1 h2.
-  match &x with | e | a1 x1 end.
-  { match &e with end. }
-  match &y with | e | a2 x2 end.
-  { match &e with end. }
-  match &z with | e | a3 x3 end.
-  { match &e with end. }
-  unfold Precedes in &h1, &h2 |- *.
-  simpl &a1, &a2, &a3, &x1, &x2, &x3.
-  match &h1 : Disjunction with | introduction_left l1 | introduction_right r1 end;
-    match &h2 : Disjunction with | introduction_left l2 | introduction_right r2 end.
-  - disj (Ordered.transitivity &a1 &a2 &a3 &l1 &l2), _.
-  - match &r2 : Conjunction with | introduction e23 _ end.
-    leibniz &e23 in &l1.
-    disj &l1, _.
-  - match &r1 : Conjunction with | introduction e12 _ end.
-    leibniz (symm &e12) in &l2.
-    disj &l2, _.
-  - match &r1 : Conjunction with | introduction e12 s12 end.
-    match &r2 : Conjunction with | introduction e23 s23 end.
-    disj _, ((trans &e12, &e23) \conj (Ordered.transitivity &x1 &x2 &x3 &s12 &s23)).
+  match x with | e | a1 x1 end.
+  { match e with end. }
+  match y with | e | a2 x2 end.
+  { match e with end. }
+  match z with | e | a3 x3 end.
+  { match e with end. }
+  unfold Precedes in h1, h2 |- *.
+  simpl a1, a2, a3, x1, x2, x3.
+  match h1 : Disjunction with | introduction_left l1 | introduction_right r1 end;
+    match h2 : Disjunction with | introduction_left l2 | introduction_right r2 end.
+  - disj (Ordered.transitivity a1 a2 a3 l1 l2), _.
+  - match r2 : Conjunction with | introduction e23 _ end.
+    leibniz e23 in l1.
+    disj l1, _.
+  - match r1 : Conjunction with | introduction e12 _ end.
+    leibniz (symm e12) in l2.
+    disj l2, _.
+  - match r1 : Conjunction with | introduction e12 s12 end.
+    match r2 : Conjunction with | introduction e23 s23 end.
+    disj _, ((trans e12, e23) \conj (Ordered.transitivity x1 x2 x3 s12 s23)).
 Qed.
 
 (* List.Heterogeneous.Law.order.strict.trichotomy *)
@@ -708,28 +708,28 @@ Theorem trichotomy
       Precedes RA RT x y \Disjunction x = y \Disjunction Precedes RA RT y x.
 Proof.
   intros A types EA RA OA ET RT OT x y.
-  match &x with | e | a1 x1 end.
-  { match &e with end. }
-  match &y with | e | a2 x2 end.
-  { match &e with end. }
+  match x with | e | a1 x1 end.
+  { match e with end. }
+  match y with | e | a2 x2 end.
+  { match e with end. }
   unfold Precedes in |- *.
-  simpl &a1, &a2, &x1, &x2.
-  match (Ordered.trichotomy &a1 &a2) : Disjunction with
+  simpl a1, a2, x1, x2.
+  match (Ordered.trichotomy a1 a2) : Disjunction with
   | introduction_left l | introduction_right rest
   end.
-  - disj (&l \disj _), _.
-  - match &rest : Disjunction with | introduction_left e | introduction_right g end.
-    + leibniz &e in |- *.
-      match (Ordered.trichotomy &x1 &x2) : Disjunction with
+  - disj (l \disj _), _.
+  - match rest : Disjunction with | introduction_left e | introduction_right g end.
+    + leibniz e in |- *.
+      match (Ordered.trichotomy x1 x2) : Disjunction with
       | introduction_left l | introduction_right rest'
       end.
-      * disj (_ \disj ((refl &a2) \conj &l)), _.
-      * match &rest' : Disjunction with | introduction_left e' | introduction_right g' end.
+      * disj (_ \disj ((refl a2) \conj l)), _.
+      * match rest' : Disjunction with | introduction_left e' | introduction_right g' end.
         --
-          leibniz &e' in |- *.
-          ipso (_ \disj ((refl (Cons (types := &A :: &types) &a2 &x2)) \disj _)).
-        -- ipso (_ \disj (_ \disj (_ \disj ((refl &a2) \conj &g')))).
-    + ipso (_ \disj (_ \disj (&g \disj _))).
+          leibniz e' in |- *.
+          ipso (_ \disj ((refl (Cons (types := A :: types) a2 x2)) \disj _)).
+        -- ipso (_ \disj (_ \disj (_ \disj ((refl a2) \conj g')))).
+    + ipso (_ \disj (_ \disj (g \disj _))).
 Qed.
 
 (* Two heterogeneous lists whose first elements differ are ordered by those alone. *)
@@ -746,7 +746,7 @@ Proof.
   intros A types EA RA OA ET RT OT a b x y h.
   unfold precedes in |- *.
   simpl.
-  leibniz &h in |- *.
+  leibniz h in |- *.
   quod idem est.
 Qed.
 
@@ -786,13 +786,13 @@ Theorem trichotomy
       \Falsum \Disjunction x = y \Disjunction \Falsum.
 Proof.
   intros x y.
-  match &x with | e | a x' end.
-  - match &y with | e' | b y' end.
-    + match &e with | end.
-      match &e' with | end.
+  match x with | e | a x' end.
+  - match y with | e' | b y' end.
+    + match e with | end.
+      match e' with | end.
       ipso (_ \disj ((refl (Nil (types := []) \verum)) \disj _)).
-    + match &b with end.
-  - match &a with end.
+    + match b with end.
+  - match a with end.
 Qed.
 
 End strict. (* List.Heterogeneous.Law.order.empty.strict *)

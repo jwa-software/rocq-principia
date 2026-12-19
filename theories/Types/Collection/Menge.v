@@ -328,7 +328,7 @@ Theorem membership
       a \notin (\empty : T _).
 Proof.
   intros A R D a c.
-  ex &c quodlibet.
+  ex c quodlibet.
 Qed.
 
 Module conversion. (* Menge.Law.empty.conversion *)
@@ -371,7 +371,7 @@ Theorem respect
       R a b -> belongs_to a s = belongs_to b s.
 Proof.
   intros A R D a b s r.
-  ipso (List.Law.distinct.membership.respect &a &b (&s \into \List[A]) &r).
+  ipso (List.Law.distinct.membership.respect a b (s \into \List[A]) r).
 Qed.
 
 End membership. (* Menge.Law.membership *)
@@ -385,8 +385,8 @@ Theorem membership
       b \in insert a s \Biconditional R b a \Disjunction b \in s.
 Proof.
   intros A R D a b s.
-  match &s : T with | introduction l p end.
-  ipso (List.Law.distinct.insertion.membership &a &b &l).
+  match s : T with | introduction l p end.
+  ipso (List.Law.distinct.insertion.membership a b l).
 Qed.
 
 Module iteration. (* Menge.Law.insertion.iteration *)
@@ -402,55 +402,55 @@ Theorem membership
       \Biconditional a \in s0 \Disjunction List.test.any (\fun (x : A) . a == x) k = true.
 Proof.
   intros A R D a s0 k.
-  let ins : T &A -> &A -> T &A := (\swap insert).
+  let ins : T A -> A -> T A := (\swap insert).
   let &ins in |- *.
-  extro &s0.
-  match &k with
+  extro s0.
+  match k with
   | Nil
   | Cons b (k' by IH)
   end by List.induction.
   - intro s0.
     divide et impera.
     + intro c.
-      disj &c, _.
+      disj c, _.
     + intro d.
-      match &d with | c | f end.
-      * ipso &c.
-      * ex &f quodlibet.
+      match d with | c | f end.
+      * ipso c.
+      * ex f quodlibet.
   - intro s0.
     lemma step
-      : List.fold.left &ins &s0 (&b :: &k') = List.fold.left &ins (&ins &s0 &b) &k'.
+      : List.fold.left ins s0 (b :: k') = List.fold.left ins (ins s0 b) k'.
     {
       quod idem est.
     }
-    leibniz &step in |- *.
-    let proof i := &IH (&ins &s0 &b).
-    let proof m := insertion.membership &b &a &s0.
+    leibniz step in |- *.
+    let proof i := IH (ins s0 b).
+    let proof m := insertion.membership b a s0.
     let proof o
       := Bool.Law.or.truth.specification
-          (&a == &b)
-          (List.test.any (\fun (x : &A) . &a == x) &k').
-    let proof r := Setoid.Decidable.reflection &a &b.
+          (a == b)
+          (List.test.any (\fun (x : A) . a == x) k').
+    let proof r := Setoid.Decidable.reflection a b.
     divide et impera.
     + intro c.
-      modus aequans &i, &c |- d.
-      match &d with | c1 | c2 end.
-      * modus aequans &m, &c1 |- e.
-        match &e with | e1 | e2 end.
-        -- ipso (_ \disj (modus aequans &o, ((modus aequans &r, &e1) \disj _))).
-        -- disj &e2, _.
-      * ipso (_ \disj (modus aequans &o, (_ \disj &c2))).
+      modus aequans i, c |- d.
+      match d with | c1 | c2 end.
+      * modus aequans m, c1 |- e.
+        match e with | e1 | e2 end.
+        -- ipso (_ \disj (modus aequans o, ((modus aequans r, e1) \disj _))).
+        -- disj e2, _.
+      * ipso (_ \disj (modus aequans o, (_ \disj c2))).
     + intro d.
-      match &d with | c0 | d' end.
-      * modus aequans &m, (_ \disj &c0) |- c1.
-        ipso (modus aequans &i, (&c1 \disj _)).
-      * modus aequans &o, &d' |- e.
-        match &e with | eb | ck end.
+      match d with | c0 | d' end.
+      * modus aequans m, (_ \disj c0) |- c1.
+        ipso (modus aequans i, (c1 \disj _)).
+      * modus aequans o, d' |- e.
+        match e with | eb | ck end.
         --
-          modus aequans &m, ((modus aequans &r, &eb) \disj _) |- c1.
-          ipso (modus aequans &i, (&c1 \disj _)).
+          modus aequans m, ((modus aequans r, eb) \disj _) |- c1.
+          ipso (modus aequans i, (c1 \disj _)).
         --
-          ipso (modus aequans &i, (_ \disj &ck)).
+          ipso (modus aequans i, (_ \disj ck)).
 Qed.
 
 End iteration. (* Menge.Law.insertion.iteration *)
@@ -468,8 +468,8 @@ Theorem membership
       b \in filter p s \Biconditional b \in s \Conjunction p b = true.
 Proof.
   intros A R D p b s respectful.
-  match &s : T with | introduction l q end.
-  ipso (List.Law.distinct.filtering.membership &p &b &l &respectful).
+  match s : T with | introduction l q end.
+  ipso (List.Law.distinct.filtering.membership p b l respectful).
 Qed.
 
 End filtering. (* Menge.Law.filtering *)
@@ -483,40 +483,40 @@ Theorem membership
       b \in remove a s \Biconditional b \in s \Conjunction (\neg (R b a)).
 Proof.
   intros A R D a b s.
-  lemma respectful : \forall (x : &A) (y : &A), &R x y -> (&a =/= x) = (&a =/= y).
+  lemma respectful : \forall (x : A) (y : A), R x y -> (a =/= x) = (a =/= y).
   {
     intros x y r.
     unfold (_ =/= _) in |- *.
     leibniz
-      -> (Setoid.Decidable.Law.equality.symmetry &a &x),
-      -> (Setoid.Decidable.Law.equality.symmetry &a &y)
+      -> (Setoid.Decidable.Law.equality.symmetry a x),
+      -> (Setoid.Decidable.Law.equality.symmetry a y)
       in |- *.
-    leibniz (Setoid.Decidable.Law.equality.respect &x &y &a &r) in |- *.
+    leibniz (Setoid.Decidable.Law.equality.respect x y a r) in |- *.
     quod idem est.
   }
-  let proof f := filtering.membership (\fun (x : &A) . &a =/= x) &b &s &respectful.
-  let proof n := Setoid.Decidable.Law.inequality.reflection &a &b.
+  let proof f := filtering.membership (\fun (x : A) . a =/= x) b s respectful.
+  let proof n := Setoid.Decidable.Law.inequality.reflection a b.
   divide et impera.
   - intro h.
-    modus aequans &f, &h |- both.
-    match &both with | c nab end.
-    let proof nr := modus aequans &n, &nab.
-    lemma nba : \neg (&R &b &a).
+    modus aequans f, h |- both.
+    match both with | c nab end.
+    let proof nr := modus aequans n, nab.
+    lemma nba : \neg (R b a).
     {
       intro rba.
-      let proof falso := &nr (Symmetric.symmetry &b &a &rba).
-      ex &falso quodlibet.
+      let proof falso := nr (Symmetric.symmetry b a rba).
+      ex falso quodlibet.
     }
-    conj &c, &nba.
+    conj c, nba.
   - intro h.
-    match &h with | c nba end.
-    lemma nab : \neg (&R &a &b).
+    match h with | c nba end.
+    lemma nab : \neg (R a b).
     {
       intro rab.
-      let proof falso := &nba (Symmetric.symmetry &a &b &rab).
-      ex &falso quodlibet.
+      let proof falso := nba (Symmetric.symmetry a b rab).
+      ex falso quodlibet.
     }
-    ipso (modus aequans &f, (&c \conj (modus aequans &n, &nab))).
+    ipso (modus aequans f, (c \conj (modus aequans n, nab))).
 Qed.
 
 End removal. (* Menge.Law.removal *)
@@ -530,7 +530,7 @@ Theorem membership
       b \in union s t \Biconditional b \in s \Disjunction b \in t.
 Proof.
   intros A R D b s t.
-  ipso (insertion.iteration.membership &b &s (&t \into \List[A])).
+  ipso (insertion.iteration.membership b s (t \into \List[A])).
 Qed.
 
 (* Menge.Law.union.supremum *)
@@ -544,16 +544,16 @@ Proof.
   - intro h.
     divide et impera.
     + intros a c.
-      ipso (&h &a (modus aequans (union.membership &a &s &t), (&c \disj _))).
+      ipso (h a (modus aequans (union.membership a s t), (c \disj _))).
     + intros a c.
-      ipso (&h &a (modus aequans (union.membership &a &s &t), (_ \disj &c))).
+      ipso (h a (modus aequans (union.membership a s t), (_ \disj c))).
   - intro h.
-    match &h with | su tu end.
+    match h with | su tu end.
     intros a c.
-    modus aequans (union.membership &a &s &t), &c |- d.
-    match &d with | cs | ct end.
-    + ipso (&su &a &cs).
-    + ipso (&tu &a &ct).
+    modus aequans (union.membership a s t), c |- d.
+    match d with | cs | ct end.
+    + ipso (su a cs).
+    + ipso (tu a ct).
 Qed.
 
 End union. (* Menge.Law.union *)
@@ -568,8 +568,8 @@ Theorem membership
 Proof.
   intros A R D b s t.
   let proof respectful
-    := \fun (x : &A) (y : &A) (r : &R x y) . membership.respect x y &t r.
-  ipso (filtering.membership (\fun (a : &A) . belongs_to a &t) &b &s &respectful).
+    := \fun (x : A) (y : A) (r : R x y) . membership.respect x y t r.
+  ipso (filtering.membership (\fun (a : A) . belongs_to a t) b s respectful).
 Qed.
 
 (* Menge.Law.intersection.infimum *)
@@ -584,17 +584,17 @@ Proof.
   - intro h.
     divide et impera.
     + intros a c.
-      modus aequans (intersection.membership &a &s &t), (&h &a &c) |- both.
-      match &both with | cs _ end.
-      ipso &cs.
+      modus aequans (intersection.membership a s t), (h a c) |- both.
+      match both with | cs _ end.
+      ipso cs.
     + intros a c.
-      modus aequans (intersection.membership &a &s &t), (&h &a &c) |- both.
-      match &both with | _ ct end.
-      ipso &ct.
+      modus aequans (intersection.membership a s t), (h a c) |- both.
+      match both with | _ ct end.
+      ipso ct.
   - intro h.
-    match &h with | us ut end.
+    match h with | us ut end.
     intros a c.
-    ipso (modus aequans (intersection.membership &a &s &t), ((&us &a &c) \conj (&ut &a &c))).
+    ipso (modus aequans (intersection.membership a s t), ((us a c) \conj (ut a c))).
 Qed.
 
 Module left. (* Menge.Law.intersection.left *)
@@ -616,29 +616,29 @@ Proof.
   intros A R D s t u.
   divide et impera.
   - intros a h.
-    modus aequans (intersection.membership &a &s (union &t &u)), &h |- both.
-    match &both with | cs ctu end.
-    modus aequans (union.membership &a &t &u), &ctu |- either.
-    match &either with | ct | cu end.
+    modus aequans (intersection.membership a s (union t u)), h |- both.
+    match both with | cs ctu end.
+    modus aequans (union.membership a t u), ctu |- either.
+    match either with | ct | cu end.
     + ipso
-        (modus aequans (union.membership &a (intersection &s &t) (intersection &s &u)),
-          ((modus aequans (intersection.membership &a &s &t), (&cs \conj &ct)) \disj _)).
+        (modus aequans (union.membership a (intersection s t) (intersection s u)),
+          ((modus aequans (intersection.membership a s t), (cs \conj ct)) \disj _)).
     + ipso
-        (modus aequans (union.membership &a (intersection &s &t) (intersection &s &u)),
-          (_ \disj (modus aequans (intersection.membership &a &s &u), (&cs \conj &cu)))).
+        (modus aequans (union.membership a (intersection s t) (intersection s u)),
+          (_ \disj (modus aequans (intersection.membership a s u), (cs \conj cu)))).
   - intros a h.
-    modus aequans (union.membership &a (intersection &s &t) (intersection &s &u)), &h |- either.
-    match &either with | cst | csu end.
-    + modus aequans (intersection.membership &a &s &t), &cst |- both.
-      match &both with | cs ct end.
+    modus aequans (union.membership a (intersection s t) (intersection s u)), h |- either.
+    match either with | cst | csu end.
+    + modus aequans (intersection.membership a s t), cst |- both.
+      match both with | cs ct end.
       ipso
-        (modus aequans (intersection.membership &a &s (union &t &u)),
-          (&cs \conj (modus aequans (union.membership &a &t &u), (&ct \disj _)))).
-    + modus aequans (intersection.membership &a &s &u), &csu |- both.
-      match &both with | cs cu end.
+        (modus aequans (intersection.membership a s (union t u)),
+          (cs \conj (modus aequans (union.membership a t u), (ct \disj _)))).
+    + modus aequans (intersection.membership a s u), csu |- both.
+      match both with | cs cu end.
       ipso
-        (modus aequans (intersection.membership &a &s (union &t &u)),
-          (&cs \conj (modus aequans (union.membership &a &t &u), (_ \disj &cu)))).
+        (modus aequans (intersection.membership a s (union t u)),
+          (cs \conj (modus aequans (union.membership a t u), (_ \disj cu)))).
 Qed.
 
 End over. (* Menge.Law.intersection.left.distributivity.over *)
@@ -659,18 +659,18 @@ Theorem membership
 Proof.
   intros A R D b s t.
   let proof respectful
-    := \fun (x : &A) (y : &A) (r : &R x y) . congru (\not), (membership.respect x y &t r).
-  let proof f := filtering.membership (\fun (a : &A) . \not (belongs_to a &t)) &b &s &respectful.
-  let proof n := Bool.Law.not.truth.specification (belongs_to &b &t).
-  let proof m := Bool.Law.falsity.specification (belongs_to &b &t).
+    := \fun (x : A) (y : A) (r : R x y) . congru (\not), (membership.respect x y t r).
+  let proof f := filtering.membership (\fun (a : A) . \not (belongs_to a t)) b s respectful.
+  let proof n := Bool.Law.not.truth.specification (belongs_to b t).
+  let proof m := Bool.Law.falsity.specification (belongs_to b t).
   divide et impera.
   - intro h.
-    modus aequans &f, &h |- both.
-    match &both with | c nb end.
-    ipso (&c \conj (modus aequans &m, (modus aequans &n, &nb))).
+    modus aequans f, h |- both.
+    match both with | c nb end.
+    ipso (c \conj (modus aequans m, (modus aequans n, nb))).
   - intro h.
-    match &h with | c absent end.
-    ipso (modus aequans &f, (&c \conj (modus aequans &n, (modus aequans &m, &absent)))).
+    match h with | c absent end.
+    ipso (modus aequans f, (c \conj (modus aequans n, (modus aequans m, absent)))).
 Qed.
 
 End difference. (* Menge.Law.difference *)
@@ -697,53 +697,53 @@ Lemma listing
       \Biconditional (\forall (a : A), List.test.any (\fun (x : A) . a == x) l = true -> a \in t).
 Proof.
   intros A R D l t.
-  match &l with | Nil | Cons x (l' by IH) end by List.induction.
+  match l with | Nil | Cons x (l' by IH) end by List.induction.
   - divide et impera.
     + intros h a c.
-      ex &c quodlibet.
+      ex c quodlibet.
     + intro h.
       quod idem est.
   - let proof both
-      := Bool.Law.and.truth.specification (belongs_to &x &t)
-          (List.test.all (\fun (a : &A) . belongs_to a &t) &l').
+      := Bool.Law.and.truth.specification (belongs_to x t)
+          (List.test.all (\fun (a : A) . belongs_to a t) l').
     divide et impera.
     + intro h.
-      modus aequans &both, &h |- parts.
-      match &parts with | mx rest end.
-      let proof all := modus aequans &IH, &rest.
+      modus aequans both, h |- parts.
+      match parts with | mx rest end.
+      let proof all := modus aequans IH, rest.
       intros a c.
       let proof o
-        := Bool.Law.or.truth.specification (&a == &x) (List.test.any (\fun (y : &A) . &a == y) &l').
-      modus aequans &o, &c |- d.
-      match &d with | ax | al end.
-      * let proof r := modus aequans (Setoid.Decidable.reflection &a &x), &ax.
-        ipso (trans (membership.respect &a &x &t &r), &mx).
-      * ipso (&all &a &al).
+        := Bool.Law.or.truth.specification (a == x) (List.test.any (\fun (y : A) . a == y) l').
+      modus aequans o, c |- d.
+      match d with | ax | al end.
+      * let proof r := modus aequans (Setoid.Decidable.reflection a x), ax.
+        ipso (trans (membership.respect a x t r), mx).
+      * ipso (all a al).
     + intro h.
-      lemma mx : &x \in &t.
+      lemma mx : x \in t.
       {
         let proof o
-          := Bool.Law.or.truth.specification (&x == &x)
-              (List.test.any (\fun (y : &A) . &x == y) &l').
-        let proof c := modus aequans &o, ((Setoid.Decidable.Law.equality.reflexivity &x) \disj _).
-        ipso (&h &x &c).
+          := Bool.Law.or.truth.specification (x == x)
+              (List.test.any (\fun (y : A) . x == y) l').
+        let proof c := modus aequans o, ((Setoid.Decidable.Law.equality.reflexivity x) \disj _).
+        ipso (h x c).
       }
-      lemma rest : List.test.all (\fun (a : &A) . belongs_to a &t) &l' = true.
+      lemma rest : List.test.all (\fun (a : A) . belongs_to a t) l' = true.
       {
         lemma below
-          : \forall (a : &A),
-              List.test.any (\fun (y : &A) . a == y) &l' = true -> a \in &t.
+          : \forall (a : A),
+              List.test.any (\fun (y : A) . a == y) l' = true -> a \in t.
         {
           intros a al.
           let proof o
-            := Bool.Law.or.truth.specification (&a == &x)
-                (List.test.any (\fun (y : &A) . &a == y) &l').
-          let proof c := modus aequans &o, (_ \disj &al).
-          ipso (&h &a &c).
+            := Bool.Law.or.truth.specification (a == x)
+                (List.test.any (\fun (y : A) . a == y) l').
+          let proof c := modus aequans o, (_ \disj al).
+          ipso (h a c).
         }
-        ipso (modus aequans &IH, &below).
+        ipso (modus aequans IH, below).
       }
-      ipso (modus aequans &both, (&mx \conj &rest)).
+      ipso (modus aequans both, (mx \conj rest)).
 Qed.
 
 (* Menge.Law.inclusion.reflection *)
@@ -752,7 +752,7 @@ Theorem reflection
       included_in s t = true \Biconditional s \included_in t.
 Proof.
   intros A R D s t.
-  ipso (inclusion.listing (&s \into \List[A]) &t).
+  ipso (inclusion.listing (s \into \List[A]) t).
 Qed.
 
 (* Menge.Law.inclusion.reflexivity *)
@@ -772,7 +772,7 @@ Theorem transitivity
 Proof.
   intros A R D s t u st tu.
   intros a c.
-  ipso (&tu &a (&st &a &c)).
+  ipso (tu a (st a c)).
 Qed.
 
 (* Menge.Law.inclusion.bottom *)
@@ -782,7 +782,7 @@ Theorem bottom
 Proof.
   intros A R D s.
   intros a c.
-  ex (empty.membership &a &c) quodlibet.
+  ex (empty.membership a c) quodlibet.
 Qed.
 
 End inclusion. (* Menge.Law.inclusion *)
@@ -806,9 +806,9 @@ Theorem symmetry
       EquivalentTo s t -> EquivalentTo t s.
 Proof.
   intros A R D s t e.
-  unfold EquivalentTo in &e |- *.
+  unfold EquivalentTo in e |- *.
   intro a.
-  ipso (symm (&e &a)).
+  ipso (symm (e a)).
 Qed.
 
 (* Menge.Law.equivalence.transitivity *)
@@ -818,9 +818,9 @@ Theorem transitivity
       EquivalentTo s t -> EquivalentTo t u -> EquivalentTo s u.
 Proof.
   intros A R D s t u st tu.
-  unfold EquivalentTo in &st, &tu |- *.
+  unfold EquivalentTo in st, tu |- *.
   intro a.
-  ipso (trans (&st &a), (&tu &a)).
+  ipso (trans (st a), (tu a)).
 Qed.
 
 End equivalence. (* Menge.Law.equivalence *)
@@ -833,31 +833,31 @@ Theorem reflection
       equal_to s t = true \Biconditional EquivalentTo s t.
 Proof.
   intros A R D s t.
-  let proof both := Bool.Law.and.truth.specification (included_in &s &t) (included_in &t &s).
-  let proof st := inclusion.reflection &s &t.
-  let proof ts := inclusion.reflection &t &s.
+  let proof both := Bool.Law.and.truth.specification (included_in s t) (included_in t s).
+  let proof st := inclusion.reflection s t.
+  let proof ts := inclusion.reflection t s.
   divide et impera.
   - intro h.
-    modus aequans &both, &h |- parts.
-    match &parts with | i j end.
-    let proof sti := modus aequans &st, &i.
-    let proof tsi := modus aequans &ts, &j.
+    modus aequans both, h |- parts.
+    match parts with | i j end.
+    let proof sti := modus aequans st, i.
+    let proof tsi := modus aequans ts, j.
     unfold EquivalentTo in |- *.
     intro a.
-    ipso (Bool.Law.truth.extensionality _ _ ((&sti &a) \iff (&tsi &a))).
+    ipso (Bool.Law.truth.extensionality _ _ ((sti a) \iff (tsi a))).
   - intro e.
-    unfold EquivalentTo in &e.
-    lemma sti : &s \included_in &t.
+    unfold EquivalentTo in e.
+    lemma sti : s \included_in t.
     {
       intros a c.
-      ipso (trans (symm (&e &a)), &c).
+      ipso (trans (symm (e a)), c).
     }
-    lemma tsi : &t \included_in &s.
+    lemma tsi : t \included_in s.
     {
       intros a c.
-      ipso (trans (&e &a), &c).
+      ipso (trans (e a), c).
     }
-    ipso (modus aequans &both, ((modus aequans &st, &sti) \conj (modus aequans &ts, &tsi))).
+    ipso (modus aequans both, ((modus aequans st, sti) \conj (modus aequans ts, tsi))).
 Qed.
 
 End equality. (* Menge.Law.equality *)
@@ -870,7 +870,7 @@ Theorem specification
       List.collect (Iterable.seed s) = s \into \List[A].
 Proof.
   intros A R D s.
-  ipso (List.Law.collection.identity (&s \into \List[A])).
+  ipso (List.Law.collection.identity (s \into \List[A])).
 Qed.
 
 End iteration. (* Menge.Law.iteration *)
@@ -892,31 +892,31 @@ Proof.
         Menge.introduction l p = Menge.introduction l q.
   {
     intros l p q.
-    leibniz (Assert.Law.uniqueness _ &p &q) in |- *.
+    leibniz (Assert.Law.uniqueness _ p q) in |- *.
     quod idem est.
   }
-  match &s : Menge with | introduction l p end.
-  match &l : List with | Nil | Cons u l' end.
-  - ipso ((same _ &p _) \disj _).
-  - match &u : Unit with | introduction end.
-    match &l' : List with | Nil | Cons u' l'' end.
-    + ipso (_ \disj (same _ &p _)).
-    + simpl &p.
-      ex &p quodlibet.
+  match s : Menge with | introduction l p end.
+  match l : List with | Nil | Cons u l' end.
+  - ipso ((same _ p _) \disj _).
+  - match u : Unit with | introduction end.
+    match l' : List with | Nil | Cons u' l'' end.
+    + ipso (_ \disj (same _ p _)).
+    + simpl p.
+      ex p quodlibet.
 Qed.
 
 (* Menge.Law.conversion.bool.retraction *)
 Theorem retraction : \forall (b : \Bool), b \into T \Unit \into \Bool = b.
 Proof.
   intro b.
-  match &b with | true | false end; quod idem est.
+  match b with | true | false end; quod idem est.
 Qed.
 
 (* Menge.Law.conversion.bool.section *)
 Theorem section : \forall (s : T \Unit), s \into \Bool \into T \Unit = s.
 Proof.
   intro s.
-  match (exhaustion &s) with | e | e end; leibniz &e in |- *; quod idem est.
+  match (exhaustion s) with | e | e end; leibniz e in |- *; quod idem est.
 Qed.
 
 (* Menge.Law.conversion.bool.union *)
@@ -925,8 +925,8 @@ Theorem union
       (Menge.union s t) \into \Bool = (s \into \Bool) \or (t \into \Bool).
 Proof.
   intros s t.
-  match (exhaustion &s) with | e | e end; match (exhaustion &t) with | f | f end;
-    leibniz &e in |- *; leibniz &f in |- *; quod idem est.
+  match (exhaustion s) with | e | e end; match (exhaustion t) with | f | f end;
+    leibniz e in |- *; leibniz f in |- *; quod idem est.
 Qed.
 
 (* Menge.Law.conversion.bool.intersection *)
@@ -935,8 +935,8 @@ Theorem intersection
       (Menge.intersection s t) \into \Bool = (s \into \Bool) \and (t \into \Bool).
 Proof.
   intros s t.
-  match (exhaustion &s) with | e | e end; match (exhaustion &t) with | f | f end;
-    leibniz &e in |- *; leibniz &f in |- *; quod idem est.
+  match (exhaustion s) with | e | e end; match (exhaustion t) with | f | f end;
+    leibniz e in |- *; leibniz f in |- *; quod idem est.
 Qed.
 
 (* Menge.Law.conversion.bool.difference *)
@@ -945,8 +945,8 @@ Theorem difference
       (Menge.difference s t) \into \Bool = (s \into \Bool) \nimplies (t \into \Bool).
 Proof.
   intros s t.
-  match (exhaustion &s) with | e | e end; match (exhaustion &t) with | f | f end;
-    leibniz &e in |- *; leibniz &f in |- *; quod idem est.
+  match (exhaustion s) with | e | e end; match (exhaustion t) with | f | f end;
+    leibniz e in |- *; leibniz f in |- *; quod idem est.
 Qed.
 
 (* Menge.Law.conversion.bool.inclusion *)
@@ -956,13 +956,13 @@ Theorem inclusion
 Proof.
   intros s t.
   lemma computation
-    : included_in &s &t = (&s \into \Bool) \implies (&t \into \Bool).
+    : included_in s t = (s \into \Bool) \implies (t \into \Bool).
   {
-    match (exhaustion &s) with | e | e end; match (exhaustion &t) with | f | f end;
-      leibniz &e in |- *; leibniz &f in |- *; quod idem est.
+    match (exhaustion s) with | e | e end; match (exhaustion t) with | f | f end;
+      leibniz e in |- *; leibniz f in |- *; quod idem est.
   }
-  leibniz (symm &computation) in |- *.
-  ipso (Biconditional.Law.symmetry (Menge.Law.inclusion.reflection &s &t)).
+  leibniz (symm computation) in |- *.
+  ipso (Biconditional.Law.symmetry (Menge.Law.inclusion.reflection s t)).
 Qed.
 
 End bool. (* Menge.Law.conversion.bool *)

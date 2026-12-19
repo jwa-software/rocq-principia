@@ -357,9 +357,9 @@ Lemma loop
       = k (map f x).
 Proof.
   intros m A B f x.
-  match &x with | m' E e | m' E c a (x' by IH) end by List.Fixed.induction;
+  match x with | m' E e | m' E c a (x' by IH) end by List.Fixed.induction;
     intros n k; try? [quod idem est].
-  ipso (trans (&IH _ _ _), (symm (congru &k, (&IH _ _ _)))).
+  ipso (trans (IH _ _ _), (symm (congru k, (IH _ _ _)))).
 Qed.
 
 Module case. (* List.Fixed.Law.mapping.case *)
@@ -380,7 +380,7 @@ Theorem recurrence
       map f (Cons c a x) = Cons c (f a) (map f x).
 Proof.
   intros n A B f c a x.
-  ipso (mapping1.loop &f &x _ _).
+  ipso (mapping1.loop f x _ _).
 Qed.
 
 End case. (* List.Fixed.Law.mapping.case *)
@@ -407,9 +407,9 @@ Lemma loop
       = k (x \into \List[A]).
 Proof.
   intros m A x.
-  match &x with | m' E e | m' E c a (x' by IH) end by List.Fixed.induction;
+  match x with | m' E e | m' E c a (x' by IH) end by List.Fixed.induction;
     intro k; try? [quod idem est].
-  ipso (trans (&IH _), (symm (congru &k, (&IH _)))).
+  ipso (trans (IH _), (symm (congru k, (IH _)))).
 Qed.
 
 Module case. (* List.Fixed.Law.conversion.into.list.case *)
@@ -429,7 +429,7 @@ Theorem recurrence
       Cons c a x \into \List[A] = a :: (x \into \List[A]).
 Proof.
   intros n A c a x.
-  ipso (conversion.into.list.loop &x _).
+  ipso (conversion.into.list.loop x _).
 Qed.
 
 End case. (* List.Fixed.Law.conversion.into.list.case *)
@@ -471,9 +471,9 @@ Lemma loop
       = k (l \into Option \List.Fixed[m, A]).
 Proof.
   intros A l.
-  match &l with | Nil | Cons a (l' by IH) end by List.induction;
-    intros m n k; match &m with | | j end; try? [quod idem est].
-  ipso (trans (&IH _ _ _), (symm (congru &k, (&IH _ _ _)))).
+  match l with | Nil | Cons a (l' by IH) end by List.induction;
+    intros m n k; match m with | | j end; try? [quod idem est].
+  ipso (trans (IH _ _ _), (symm (congru k, (IH _ _ _)))).
 Qed.
 
 Module case. (* List.Fixed.Law.conversion.from.list.case *)
@@ -486,7 +486,7 @@ Theorem recurrence
           \map (l \into Option \List.Fixed[Nat0.decrement.saturating (j \into \Nat0), A]).
 Proof.
   intros A j a l.
-  ipso (conversion.from.list.loop &l _ _ _).
+  ipso (conversion.from.list.loop l _ _ _).
 Qed.
 
 End case. (* List.Fixed.Law.conversion.from.list.case *)
@@ -503,25 +503,25 @@ Theorem retraction
       x \into \List[A] \into Option \List.Fixed[n, A] = Some x.
 Proof.
   intros n A x.
-  match &x with | m B e | m B c a (x' by IH) end by List.Fixed.induction.
-  - match &m with | | k end.
-    + match &e with | end.
+  match x with | m B e | m B c a (x' by IH) end by List.Fixed.induction.
+  - match m with | | k end.
+    + match e with | end.
       quod idem est.
-    + match &e with end.
-  - match &m with | | k end.
-    + match &c with end.
-    + match &c with | end.
-      euclid ((Cons (n := Nat0.Positive &k) \verum &a &x') \into \List[&B])
-          \into Option \List.Fixed[Nat0.Positive &k, &B]
-        = (&a :: (&x' \into \List[&B])) \into Option \List.Fixed[Nat0.Positive &k, &B]
-          per conversion.into.list.case.recurrence (n := Nat0.Positive &k) \verum &a &x'
-        = (Cons (n := Nat0.Positive &k) \verum &a)
-            \map ((&x' \into \List[&B])
-                    \into Option \List.Fixed[Nat0.decrement.saturating (Nat0.Positive &k), &B])
-          per conversion.from.list.case.recurrence &k &a (&x' \into \List[&B])
-        = (Cons (n := Nat0.Positive &k) \verum &a) \map (Some &x')
-          per &IH
-        = Some (Cons (n := Nat0.Positive &k) \verum &a &x')
+    + match e with end.
+  - match m with | | k end.
+    + match c with end.
+    + match c with | end.
+      euclid ((Cons (n := Nat0.Positive k) \verum a x') \into \List[B])
+          \into Option \List.Fixed[Nat0.Positive k, B]
+        = (a :: (x' \into \List[B])) \into Option \List.Fixed[Nat0.Positive k, B]
+          per conversion.into.list.case.recurrence (n := Nat0.Positive k) \verum a x'
+        = (Cons (n := Nat0.Positive k) \verum a)
+            \map ((x' \into \List[B])
+                    \into Option \List.Fixed[Nat0.decrement.saturating (Nat0.Positive k), B])
+          per conversion.from.list.case.recurrence k a (x' \into \List[B])
+        = (Cons (n := Nat0.Positive k) \verum a) \map (Some x')
+          per IH
+        = Some (Cons (n := Nat0.Positive k) \verum a x')
           per definitionem.
 Qed.
 
@@ -531,16 +531,16 @@ Theorem length
       \cardinality (x \into \List[A]) = n \into \Nat0.Fast.
 Proof.
   intros n A x.
-  match &x with | m B e | m B c a (x' by IH) end by List.Fixed.induction.
-  - match &m with | | k end.
+  match x with | m B e | m B c a (x' by IH) end by List.Fixed.induction.
+  - match m with | | k end.
     + quod idem est.
-    + match &e with end.
-  - leibniz (conversion.into.list.case.recurrence &c &a &x') in |- *.
-    match &m with | | k end.
-    + match &c with end.
-    + match &k with | | k' end.
-      * ipso (trans (List.Law.length.case.recurrence &a (&x' \into \List[&B])), (congru (\increment), &IH)).
-      * ipso (trans (List.Law.length.case.recurrence &a (&x' \into \List[&B])), (congru (\increment), &IH)).
+    + match e with end.
+  - leibniz (conversion.into.list.case.recurrence c a x') in |- *.
+    match m with | | k end.
+    + match c with end.
+    + match k with | | k' end.
+      * ipso (trans (List.Law.length.case.recurrence a (x' \into \List[B])), (congru (\increment), IH)).
+      * ipso (trans (List.Law.length.case.recurrence a (x' \into \List[B])), (congru (\increment), IH)).
 Qed.
 
 (* List.Fixed.Law.conversion.list.injectivity *)
@@ -549,11 +549,11 @@ Theorem injectivity
       x \into \List[A] = y \into \List[A] -> x = y.
 Proof.
   intros n A x y e.
-  let proof hx := conversion.list.retraction &x.
-  let proof hy := conversion.list.retraction &y.
-  leibniz &e in &hx.
-  leibniz &hy in &hx.
-  ipso (Option.Law.some.injectivity &hx).
+  let proof hx := conversion.list.retraction x.
+  let proof hy := conversion.list.retraction y.
+  leibniz e in hx.
+  leibniz hy in hx.
+  ipso (Option.Law.some.injectivity hx).
 Qed.
 
 
@@ -563,15 +563,15 @@ Theorem naturality
       map f x \into \List[B] = f \map (x \into \List[A]).
 Proof.
   intros n A B f x.
-  match &x with | m E e | m E c a (x' by IH) end by List.Fixed.induction.
+  match x with | m E e | m E c a (x' by IH) end by List.Fixed.induction.
   - quod idem est.
   - leibniz
-      -> (mapping1.case.recurrence &f &c &a &x'),
-      -> (conversion.into.list.case.recurrence &c (&f &a) (map &f &x')),
-      -> (conversion.into.list.case.recurrence &c &a &x')
+      -> (mapping1.case.recurrence f c a x'),
+      -> (conversion.into.list.case.recurrence c (f a) (map f x')),
+      -> (conversion.into.list.case.recurrence c a x')
       in |- *.
-    leibniz (&IH &f) in |- *.
-    leibniz (List.Law.mapping.case.recurrence &f &a (&x' \into \List[&E])) in |- *.
+    leibniz (IH f) in |- *.
+    leibniz (List.Law.mapping.case.recurrence f a (x' \into \List[E])) in |- *.
     quod idem est.
 Qed.
 
@@ -597,7 +597,7 @@ Theorem reflection
 Proof.
   intros n A C a x.
   unfold belongs_to in |- *.
-  ipso (List.Law.membership.reflection &a (&x \into \List[&A])).
+  ipso (List.Law.membership.reflection a (x \into \List[A])).
 Qed.
 
 End membership. (* List.Fixed.Law.membership *)
@@ -609,9 +609,9 @@ Theorem identity
   : \forall {n : \Nat0} {A : \Universe} (x : \List.Fixed[n, A]), map (\identity) x = x.
 Proof.
   intros n A x.
-  let proof h := conversion.list.naturality (\identity) &x.
-  leibniz (Functor.identity _ (&x \into \List[&A])) in &h.
-  ipso (conversion.list.injectivity _ _ &h).
+  let proof h := conversion.list.naturality (\identity) x.
+  leibniz (Functor.identity _ (x \into \List[A])) in h.
+  ipso (conversion.list.injectivity _ _ h).
 Qed.
 
 (* List.Fixed.Law.mapping.composition *)
@@ -621,11 +621,11 @@ Theorem composition
       map g (map f x) = map (g \compose f) x.
 Proof.
   intros n A B C f g x.
-  let proof h := conversion.list.naturality &g (map &f &x).
-  leibniz (conversion.list.naturality &f &x) in &h.
-  leibniz (Functor.composition _ _ _ &f &g (&x \into \List[&A])) in &h.
-  leibniz (symm (conversion.list.naturality (&g \compose &f) &x)) in &h.
-  ipso (conversion.list.injectivity _ _ &h).
+  let proof h := conversion.list.naturality g (map f x).
+  leibniz (conversion.list.naturality f x) in h.
+  leibniz (Functor.composition _ _ _ f g (x \into \List[A])) in h.
+  leibniz (symm (conversion.list.naturality (g \compose f) x)) in h.
+  ipso (conversion.list.injectivity _ _ h).
 Qed.
 
 (* List.Fixed.Law.mapping.extensionality *)
@@ -635,10 +635,10 @@ Theorem extensionality
       (\forall (a : A), f a = g a) -> map f x = map g x.
 Proof.
   intros n A B f g x e.
-  let proof h := conversion.list.naturality &f &x.
-  leibniz (Functor.extensionality _ _ &f &g (&x \into \List[&A]) &e) in &h.
-  leibniz (symm (conversion.list.naturality &g &x)) in &h.
-  ipso (conversion.list.injectivity _ _ &h).
+  let proof h := conversion.list.naturality f x.
+  leibniz (Functor.extensionality _ _ f g (x \into \List[A]) e) in h.
+  leibniz (symm (conversion.list.naturality g x)) in h.
+  ipso (conversion.list.injectivity _ _ h).
 Qed.
 
 End mapping2. (* List.Fixed.Law.mapping *)
@@ -675,9 +675,9 @@ Lemma loop
       = c (replicate.nat j a).
 Proof.
   intros A a j.
-  match &j with | One | Successor (j' by IH) end by Nat.induction;
+  match j with | One | Successor (j' by IH) end by Nat.induction;
     intros k c; try? [quod idem est].
-  ipso (trans (&IH _ _), (symm (congru &c, (&IH _ _)))).
+  ipso (trans (IH _ _), (symm (congru c, (IH _ _)))).
 Qed.
 
 Module case. (* List.Fixed.Law.replication.nat.case *)
@@ -695,7 +695,7 @@ Theorem recurrence
       replicate.nat (Nat.Successor k) a = Cons \verum a (replicate.nat k a).
 Proof.
   intros A k a.
-  ipso (replication.nat.loop &a &k _ _).
+  ipso (replication.nat.loop a k _ _).
 Qed.
 
 End case. (* List.Fixed.Law.replication.nat.case *)
@@ -709,9 +709,9 @@ Proof.
   match k with | | k' by IH end by Nat.induction.
   - quod idem est.
   - leibniz
-      -> (replication.nat.case.recurrence &k' &a),
-      -> (List.Law.replication.nat.case.recurrence &k' &a),
-      -> (symm &IH)
+      -> (replication.nat.case.recurrence k' a),
+      -> (List.Law.replication.nat.case.recurrence k' a),
+      -> (symm IH)
       in |- *.
     ipso (conversion.into.list.case.recurrence _ _ _).
 Qed.
@@ -727,18 +727,18 @@ Theorem conversion
       replicate n a \into \List[A] = List.replicate (n \into \Nat0.Fast) a.
 Proof.
   intros n A a.
-  match &n with | | k end.
+  match n with | | k end.
   - quod idem est.
-  - euclid (replicate (&k \into \Nat0) &a) \into \List[&A]
-      = (replicate.nat &k &a) \into \List[&A]
+  - euclid (replicate (k \into \Nat0) a) \into \List[A]
+      = (replicate.nat k a) \into \List[A]
         per definitionem
-      = List.replicate.nat &k &a
-        per replication.nat.conversion &k &a
-      = List.replicate.nat (&k \into \Nat.Fast \into \Nat) &a
-        per Nat.Fast.Law.conversion.retraction &k
-      = List.replicate (&k \into \Nat.Fast \into \Nat0.Fast) &a
-        per List.Law.replication.specification (&k \into \Nat.Fast) &a
-      = List.replicate (&k \into \Nat0 \into \Nat0.Fast) &a
+      = List.replicate.nat k a
+        per replication.nat.conversion k a
+      = List.replicate.nat (k \into \Nat.Fast \into \Nat) a
+        per Nat.Fast.Law.conversion.retraction k
+      = List.replicate (k \into \Nat.Fast \into \Nat0.Fast) a
+        per List.Law.replication.specification (k \into \Nat.Fast) a
+      = List.replicate (k \into \Nat0 \into \Nat0.Fast) a
         per definitionem.
 Qed.
 
@@ -747,10 +747,10 @@ Lemma ending
   : \forall {n : \Nat0} {A : \Universe} (e : Ended n) (a : A), replicate n a = Nil e.
 Proof.
   intros n A e a.
-  match &n : Nat0 with | Zero | Positive k end.
-  - match &e : Verum with | introduction end.
+  match n : Nat0 with | Zero | Positive k end.
+  - match e : Verum with | introduction end.
     quod idem est.
-  - match &e with end.
+  - match e with end.
 Qed.
 
 (* List.Fixed.Law.replication.continuation *)
@@ -759,11 +759,11 @@ Lemma continuation
       replicate n a = Cons c a (replicate (Nat0.decrement.saturating n) a).
 Proof.
   intros n A c a.
-  match &n : Nat0 with | Zero | Positive k end.
-  - match &c with end.
-  - match &c : Verum with | introduction end.
-    match &k with | One | Successor k' end; try? [quod idem est].
-    ipso (replication.nat.case.recurrence &k' &a).
+  match n : Nat0 with | Zero | Positive k end.
+  - match c with end.
+  - match c : Verum with | introduction end.
+    match k with | One | Successor k' end; try? [quod idem est].
+    ipso (replication.nat.case.recurrence k' a).
 Qed.
 
 End replication. (* List.Fixed.Law.replication *)
@@ -791,10 +791,10 @@ Lemma loop
       = k (ap fs x).
 Proof.
   intros m A B x.
-  match &x with | m' E e | m' E c a (x' by IH) end by List.Fixed.induction;
+  match x with | m' E e | m' E c a (x' by IH) end by List.Fixed.induction;
     intros fs n k; try? [quod idem est].
-  match &fs with | e | c' f fs' end; try? [quod idem est].
-  ipso (trans (&IH _ _ _), (symm (congru &k, (&IH _ _ _)))).
+  match fs with | e | c' f fs' end; try? [quod idem est].
+  ipso (trans (IH _ _ _), (symm (congru k, (IH _ _ _)))).
 Qed.
 
 Module case. (* List.Fixed.Law.application.case *)
@@ -816,7 +816,7 @@ Theorem recurrence
       ap (Cons c' f fs) (Cons c a x) = Cons c (f a) (ap fs x).
 Proof.
   intros n A B c' f fs c a x.
-  ipso (application.loop &x &fs _ _).
+  ipso (application.loop x fs _ _).
 Qed.
 
 End case. (* List.Fixed.Law.application.case *)
@@ -827,14 +827,14 @@ Theorem mapping
       map f x = ap (replicate n f) x.
 Proof.
   intros n A B f x.
-  match &x with | m E e | m E c a (x' by IH) end by List.Fixed.induction.
+  match x with | m E e | m E c a (x' by IH) end by List.Fixed.induction.
   - quod idem est.
-  - leibniz (replication.continuation &c &f) in |- *.
+  - leibniz (replication.continuation c f) in |- *.
     leibniz
-      -> (mapping.case.recurrence &f &c &a &x'),
-      -> (application.case.recurrence &c &f (replicate (Nat0.decrement.saturating &m) &f) &c &a &x')
+      -> (mapping.case.recurrence f c a x'),
+      -> (application.case.recurrence c f (replicate (Nat0.decrement.saturating m) f) c a x')
       in |- *.
-    ipso (congru (Cons &c (&f &a)), (&IH &f)).
+    ipso (congru (Cons c (f a)), (IH f)).
 Qed.
 
 (* List.Fixed.Law.application.identity *)
@@ -843,8 +843,8 @@ Theorem identity
       ap (replicate n (\identity)) x = x.
 Proof.
   intros n A x.
-  leibniz (symm (application.mapping (\identity) &x)) in |- *.
-  ipso (mapping.identity &x).
+  leibniz (symm (application.mapping (\identity) x)) in |- *.
+  ipso (mapping.identity x).
 Qed.
 
 (* List.Fixed.Law.application.composition *)
@@ -855,36 +855,36 @@ Theorem composition
       = ap u (ap v w).
 Proof.
   intros n A B C u v w.
-  match &w with | m E e | m E c a (w' by IH) end by List.Fixed.induction.
+  match w with | m E e | m E c a (w' by IH) end by List.Fixed.induction.
   - quod idem est.
-  - match &m : Nat0 with | Zero | Positive k end.
-    + match &c with end.
-    + match &v with | Nil e | Cons c' f v' end.
-      * match &e with end.
-      * match &u with | Nil e | Cons c'' g u' end.
-        -- match &e with end.
+  - match m : Nat0 with | Zero | Positive k end.
+    + match c with end.
+    + match v with | Nil e | Cons c' f v' end.
+      * match e with end.
+      * match u with | Nil e | Cons c'' g u' end.
+        -- match e with end.
         --
           let proof continued
-            := replication.continuation &c
-                ((\compose) : (&B -> &C) -> (&E -> &B) -> &E -> &C).
-          leibniz &continued in |- *.
+            := replication.continuation c
+                ((\compose) : (B -> C) -> (E -> B) -> E -> C).
+          leibniz continued in |- *.
           leibniz
-            -> (application.case.recurrence &c
-                  ((\compose) : (&B -> &C) -> (&E -> &B) -> &E -> &C)
-                  (replicate (Nat0.decrement.saturating (Nat0.Positive &k)) (\compose))
-                  &c'' &g &u'),
-            -> (application.case.recurrence &c'' ((\compose) &g)
-                  (ap (replicate (Nat0.decrement.saturating (Nat0.Positive &k)) (\compose)) &u')
-                  &c' &f &v'),
-            -> (application.case.recurrence &c' (&g \compose &f)
+            -> (application.case.recurrence c
+                  ((\compose) : (B -> C) -> (E -> B) -> E -> C)
+                  (replicate (Nat0.decrement.saturating (Nat0.Positive k)) (\compose))
+                  c'' g u'),
+            -> (application.case.recurrence c'' ((\compose) g)
+                  (ap (replicate (Nat0.decrement.saturating (Nat0.Positive k)) (\compose)) u')
+                  c' f v'),
+            -> (application.case.recurrence c' (g \compose f)
                   (ap
-                    (ap (replicate (Nat0.decrement.saturating (Nat0.Positive &k)) (\compose)) &u')
-                    &v')
-                  &c &a &w'),
-            -> (application.case.recurrence &c' &f &v' &c &a &w'),
-            -> (application.case.recurrence &c'' &g &u' &c (&f &a) (ap &v' &w'))
+                    (ap (replicate (Nat0.decrement.saturating (Nat0.Positive k)) (\compose)) u')
+                    v')
+                  c a w'),
+            -> (application.case.recurrence c' f v' c a w'),
+            -> (application.case.recurrence c'' g u' c (f a) (ap v' w'))
             in |- *.
-          ipso (congru (Cons &c (&g (&f &a))), (&IH &u' &v')).
+          ipso (congru (Cons c (g (f a))), (IH u' v')).
 Qed.
 
 (* List.Fixed.Law.application.homomorphism *)
@@ -893,16 +893,16 @@ Theorem homomorphism
       ap (replicate n f) (replicate n a) = replicate n (f a).
 Proof.
   intros n A B f a.
-  match &n : Nat0 with | Zero | Positive k end.
+  match n : Nat0 with | Zero | Positive k end.
   - quod idem est.
   - simpl.
-    match &k with | One | Successor (k' by IH) end by Nat.induction.
+    match k with | One | Successor (k' by IH) end by Nat.induction.
     + quod idem est.
     + leibniz
-        -> (replication.nat.case.recurrence &k' &f),
-        -> (replication.nat.case.recurrence &k' &a),
-        -> (replication.nat.case.recurrence &k' (&f &a)),
-        -> (symm &IH)
+        -> (replication.nat.case.recurrence k' f),
+        -> (replication.nat.case.recurrence k' a),
+        -> (replication.nat.case.recurrence k' (f a)),
+        -> (symm IH)
         in |- *.
       ipso (application.case.recurrence _ _ _ _ _ _).
 Qed.
@@ -914,28 +914,28 @@ Theorem interchange
 Proof.
   intros n A B u a.
   lemma mapped
-    : \forall (m : \Nat0) (D : \Universe) (y : \List.Fixed[m, D]) (h : D -> &A -> &B),
-        ap (map h y) (replicate m &a) = map (\fun (d : D) . h d &a) y.
+    : \forall (m : \Nat0) (D : \Universe) (y : \List.Fixed[m, D]) (h : D -> A -> B),
+        ap (map h y) (replicate m a) = map (\fun (d : D) . h d a) y.
   {
     intros m D y.
-    match &y with | k F e | k F c b (y' by IH) end by List.Fixed.induction.
+    match y with | k F e | k F c b (y' by IH) end by List.Fixed.induction.
     - intro h.
-      leibniz (replication.ending &e &a) in |- *.
+      leibniz (replication.ending e a) in |- *.
       quod idem est.
     - intro h.
-      leibniz (replication.continuation &c &a) in |- *.
+      leibniz (replication.continuation c a) in |- *.
       leibniz
-        -> (mapping.case.recurrence &h &c &b &y'),
-        -> (application.case.recurrence &c (&h &b) (map &h &y') &c &a
-              (replicate (Nat0.decrement.saturating &k) &a)),
-        -> (mapping.case.recurrence (\fun (d : F) . &h d &a) &c &b &y')
+        -> (mapping.case.recurrence h c b y'),
+        -> (application.case.recurrence c (h b) (map h y') c a
+              (replicate (Nat0.decrement.saturating k) a)),
+        -> (mapping.case.recurrence (\fun (d : F) . h d a) c b y')
         in |- *.
-      ipso (congru (Cons &c (&h &b &a)), (&IH &h)).
+      ipso (congru (Cons c (h b a)), (IH h)).
   }
-  leibniz (symm (application.mapping (\fun (f : &A -> &B) . f &a) &u)) in |- *.
-  let proof h := mapped &n (&A -> &B) &u (\identity).
-  leibniz (mapping.identity &u) in &h.
-  ipso &h.
+  leibniz (symm (application.mapping (\fun (f : A -> B) . f a) u)) in |- *.
+  let proof h := mapped n (A -> B) u (\identity).
+  leibniz (mapping.identity u) in h.
+  ipso h.
 Qed.
 
 End application. (* List.Fixed.Law.application *)
@@ -950,13 +950,13 @@ Theorem reflection
 Proof.
   intros n A C x y.
   unfold equal_to in |- *.
-  let proof h := List.Law.equality.reflection (&x \into \List[&A]) (&y \into \List[&A]).
+  let proof h := List.Law.equality.reflection (x \into \List[A]) (y \into \List[A]).
   divide et impera.
   - intro t.
-    ipso (conversion.list.injectivity &x &y (modus aequans &h, &t)).
+    ipso (conversion.list.injectivity x y (modus aequans h, t)).
   - intro e.
-    leibniz &e in &h |- *.
-    ipso (modus aequans &h, (Identity.reflexivity (&y \into \List[&A]))).
+    leibniz e in h |- *.
+    ipso (modus aequans h, (Identity.reflexivity (y \into \List[A]))).
 Qed.
 
 End equality. (* List.Fixed.Law.equality *)
@@ -972,7 +972,7 @@ Theorem reflection
       precedes x y = true \Biconditional Precedes R x y.
 Proof.
   intros n A E R O x y.
-  ipso (List.Law.order.strict.reflection (&x \into \List[&A]) (&y \into \List[&A])).
+  ipso (List.Law.order.strict.reflection (x \into \List[A]) (y \into \List[A])).
 Qed.
 
 (* List.Fixed.Law.order.strict.irreflexivity *)
@@ -982,7 +982,7 @@ Theorem irreflexivity
       \neg (Precedes R x x).
 Proof.
   intros n A E R O x.
-  ipso (List.Law.order.strict.irreflexivity (&x \into \List[&A])).
+  ipso (List.Law.order.strict.irreflexivity (x \into \List[A])).
 Qed.
 
 (* List.Fixed.Law.order.strict.transitivity *)
@@ -993,8 +993,8 @@ Theorem transitivity
 Proof.
   intros n A E R O x y z.
   ipso
-    (List.Law.order.strict.transitivity (&x \into \List[&A]) (&y \into \List[&A])
-      (&z \into \List[&A])).
+    (List.Law.order.strict.transitivity (x \into \List[A]) (y \into \List[A])
+      (z \into \List[A])).
 Qed.
 
 (* List.Fixed.Law.order.strict.trichotomy *)
@@ -1004,12 +1004,12 @@ Theorem trichotomy
       Precedes R x y \Disjunction x = y \Disjunction Precedes R y x.
 Proof.
   intros n A E R O x y.
-  let proof cases := List.Law.order.strict.trichotomy (&x \into \List[&A]) (&y \into \List[&A]).
-  match &cases : Disjunction with | introduction_left xy | introduction_right rest end.
-  - disj &xy, _.
-  - match &rest : Disjunction with | introduction_left e | introduction_right yx end.
-    + disj _, ((conversion.list.injectivity &x &y &e) \disj _).
-    + disj _, (_ \disj &yx).
+  let proof cases := List.Law.order.strict.trichotomy (x \into \List[A]) (y \into \List[A]).
+  match cases : Disjunction with | introduction_left xy | introduction_right rest end.
+  - disj xy, _.
+  - match rest : Disjunction with | introduction_left e | introduction_right yx end.
+    + disj _, ((conversion.list.injectivity x y e) \disj _).
+    + disj _, (_ \disj yx).
 Qed.
 
 End strict. (* List.Fixed.Law.order.strict *)
@@ -1024,7 +1024,7 @@ Theorem specification
       List.collect (Iterable.seed x) = x \into \List[A].
 Proof.
   intros n A x.
-  ipso (List.Law.collection.identity (&x \into \List[&A])).
+  ipso (List.Law.collection.identity (x \into \List[A])).
 Qed.
 
 End iteration. (* List.Fixed.Law.iteration *)

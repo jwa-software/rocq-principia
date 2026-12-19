@@ -313,7 +313,7 @@ Lemma extension_increment
       Binding.De.Bruijn.extend a s (\increment n) = s n.
 Proof.
   intros A a s n.
-  match &n with | | p end; quod idem est.
+  match n with | | p end; quod idem est.
 Qed.
 
 (* Binding.De.Bruijn.lift at an index one more than [n]. *)
@@ -324,7 +324,7 @@ Lemma renaming_lift_increment
       Binding.De.Bruijn.lift r (\increment n) = (\increment (r n)).
 Proof.
   intros r n.
-  ipso (extension_increment Nat0.Zero ((\increment) \compose &r) &n).
+  ipso (extension_increment Nat0.Zero ((\increment) \compose r) n).
 Qed.
 
 (* [lift] at an index one more than [n]. *)
@@ -337,7 +337,7 @@ Proof.
   intros s n.
   let proof facto
     := extension_increment
-      (Lambda.Index Nat0.Zero) (rename (\increment) \compose &s) &n.
+      (Lambda.Index Nat0.Zero) (rename (\increment) \compose s) n.
   ipso facto.
 Qed.
 
@@ -349,11 +349,11 @@ Lemma index_cases
       P Nat0.Zero -> (\forall (m : \Nat0), P (\increment m)) -> \forall (n : \Nat0), P n.
 Proof.
   intros P zero step n.
-  match &n with | | p end.
-  - ipso &zero.
-  - match &p with | | q end.
-    + ipso (&step Nat0.Zero).
-    + ipso (&step (Nat0.Positive &q)).
+  match n with | | p end.
+  - ipso zero.
+  - match p with | | q end.
+    + ipso (step Nat0.Zero).
+    + ipso (step (Nat0.Positive q)).
 Qed.
 
 Module substitution1. (* Lambda.Law.substitution *)
@@ -373,12 +373,12 @@ Lemma loop
       = k (substitute s t).
 Proof.
   intro t.
-  match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
+  match t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
     by Lambda.induction;
     intros s k.
   - quod idem est.
-  - ipso (trans (trans (&IHf _ _), (&IHu _ _)), (symm (congru &k, (trans (&IHf _ _), (&IHu _ _))))).
-  - ipso (trans (&IHb _ _), (symm (congru &k, (&IHb _ _)))).
+  - ipso (trans (trans (IHf _ _), (IHu _ _)), (symm (congru k, (trans (IHf _ _), (IHu _ _))))).
+  - ipso (trans (IHb _ _), (symm (congru k, (IHb _ _)))).
 Qed.
 
 Module case. (* Lambda.Law.substitution.case *)
@@ -399,7 +399,7 @@ Theorem application
       = Lambda.Application (substitute s f) (substitute s u).
 Proof.
   intros s f u.
-  ipso (trans (substitution1.loop &f &s _), (substitution1.loop &u &s _)).
+  ipso (trans (substitution1.loop f s _), (substitution1.loop u s _)).
 Qed.
 
 (* Lambda.Law.substitution.case.recurrence.abstraction *)
@@ -408,7 +408,7 @@ Theorem abstraction
       substitute s (Lambda.Abstraction b) = Lambda.Abstraction (substitute (lift s) b).
 Proof.
   intros s b.
-  ipso (substitution1.loop &b (lift &s) _).
+  ipso (substitution1.loop b (lift s) _).
 Qed.
 
 End recurrence. (* Lambda.Law.substitution.case.recurrence *)
@@ -435,12 +435,12 @@ Lemma loop
       = k (rename r t).
 Proof.
   intro t.
-  match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
+  match t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
     by Lambda.induction;
     intros r k.
   - quod idem est.
-  - ipso (trans (trans (&IHf _ _), (&IHu _ _)), (symm (congru &k, (trans (&IHf _ _), (&IHu _ _))))).
-  - ipso (trans (&IHb _ _), (symm (congru &k, (&IHb _ _)))).
+  - ipso (trans (trans (IHf _ _), (IHu _ _)), (symm (congru k, (trans (IHf _ _), (IHu _ _))))).
+  - ipso (trans (IHb _ _), (symm (congru k, (IHb _ _)))).
 Qed.
 
 Module case. (* Lambda.Law.renaming.case *)
@@ -461,7 +461,7 @@ Theorem application
       rename r (Lambda.Application f u) = Lambda.Application (rename r f) (rename r u).
 Proof.
   intros r f u.
-  ipso (trans (renaming.loop &f &r _), (renaming.loop &u &r _)).
+  ipso (trans (renaming.loop f r _), (renaming.loop u r _)).
 Qed.
 
 (* Lambda.Law.renaming.case.recurrence.abstraction *)
@@ -471,7 +471,7 @@ Theorem abstraction
       = Lambda.Abstraction (rename (Binding.De.Bruijn.lift r) b).
 Proof.
   intros r b.
-  ipso (renaming.loop &b (Binding.De.Bruijn.lift &r) _).
+  ipso (renaming.loop b (Binding.De.Bruijn.lift r) _).
 Qed.
 
 End recurrence. (* Lambda.Law.renaming.case.recurrence *)
@@ -484,38 +484,38 @@ Theorem extensionality
       (\forall (n : \Nat0), r n = r' n) -> \forall (t : Lambda), rename r t = rename r' t.
 Proof.
   intros r r' e t.
-  extros &r &r' &e.
-  match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
+  extros r r' e.
+  match t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
     by Lambda.induction.
   - intros r r' e.
-    ipso (congru Lambda.Index, (&e &n)).
+    ipso (congru Lambda.Index, (e n)).
   - intros r r' e.
     leibniz
-      -> (renaming.case.recurrence.application &r &f &u),
-      -> (renaming.case.recurrence.application &r' &f &u)
+      -> (renaming.case.recurrence.application r f u),
+      -> (renaming.case.recurrence.application r' f u)
       in |- *.
     leibniz
-      -> (&IHf &r &r' &e),
-      -> (&IHu &r &r' &e)
+      -> (IHf r r' e),
+      -> (IHu r r' e)
       in |- *.
     quod idem est.
   - intros r r' e.
     lemma lifted
-      : \forall (n : \Nat0), Binding.De.Bruijn.lift &r n = Binding.De.Bruijn.lift &r' n.
+      : \forall (n : \Nat0), Binding.De.Bruijn.lift r n = Binding.De.Bruijn.lift r' n.
     {
       intros n.
-      match &n with | | p end.
+      match n with | | p end.
       - quod idem est.
-      - match &p with | | q end.
-        + ipso (congru (\increment), (&e Nat0.Zero)).
-        + ipso (congru (\increment), (&e (Nat0.Positive &q))).
+      - match p with | | q end.
+        + ipso (congru (\increment), (e Nat0.Zero)).
+        + ipso (congru (\increment), (e (Nat0.Positive q))).
     }
     let proof facto
       := congru Lambda.Abstraction,
-        (&IHb (Binding.De.Bruijn.lift &r) (Binding.De.Bruijn.lift &r') &lifted).
+        (IHb (Binding.De.Bruijn.lift r) (Binding.De.Bruijn.lift r') lifted).
     leibniz
-      -> (renaming.case.recurrence.abstraction &r &b),
-      -> (renaming.case.recurrence.abstraction &r' &b)
+      -> (renaming.case.recurrence.abstraction r b),
+      -> (renaming.case.recurrence.abstraction r' b)
       in |- *.
     ipso facto.
 Qed.
@@ -524,28 +524,28 @@ Qed.
 Theorem identity : \forall (t : Lambda), rename (\identity) t = t.
 Proof.
   intros t.
-  match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
+  match t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
     by Lambda.induction.
   - quod idem est.
-  - leibniz (renaming.case.recurrence.application (\identity) &f &u) in |- *.
+  - leibniz (renaming.case.recurrence.application (\identity) f u) in |- *.
     leibniz
-      -> &IHf,
-      -> &IHu
+      -> IHf,
+      -> IHu
       in |- *.
     quod idem est.
   - lemma lifted
       : \forall (n : \Nat0), Binding.De.Bruijn.lift (\identity) n = n.
     {
       intros n.
-      match &n with | | p end.
+      match n with | | p end.
       - quod idem est.
-      - match &p with | | q end; quod idem est.
+      - match p with | | q end; quod idem est.
     }
-    leibniz (renaming.case.recurrence.abstraction (\identity) &b) in |- *.
+    leibniz (renaming.case.recurrence.abstraction (\identity) b) in |- *.
     leibniz
       -> (renaming.extensionality
-        (Binding.De.Bruijn.lift (\identity)) (\identity) &lifted &b),
-      -> &IHb
+        (Binding.De.Bruijn.lift (\identity)) (\identity) lifted b),
+      -> IHb
       in |- *.
     quod idem est.
 Qed.
@@ -556,46 +556,46 @@ Theorem composition
       rename r (rename r' t) = rename (r \compose r') t.
 Proof.
   intros r r' t.
-  extros &r &r'.
-  match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
+  extros r r'.
+  match t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
     by Lambda.induction.
   - intros r r'.
     quod idem est.
   - intros r r'.
     leibniz
-      -> (renaming.case.recurrence.application &r' &f &u),
-      -> (renaming.case.recurrence.application &r (rename &r' &f) (rename &r' &u)),
-      -> (renaming.case.recurrence.application (&r \compose &r') &f &u)
+      -> (renaming.case.recurrence.application r' f u),
+      -> (renaming.case.recurrence.application r (rename r' f) (rename r' u)),
+      -> (renaming.case.recurrence.application (r \compose r') f u)
       in |- *.
     leibniz
-      -> (&IHf &r &r'),
-      -> (&IHu &r &r')
+      -> (IHf r r'),
+      -> (IHu r r')
       in |- *.
     quod idem est.
   - intros r r'.
     lemma lifted
       : \forall (n : \Nat0),
-          Binding.De.Bruijn.lift &r (Binding.De.Bruijn.lift &r' n)
-          = Binding.De.Bruijn.lift (&r \compose &r') n.
+          Binding.De.Bruijn.lift r (Binding.De.Bruijn.lift r' n)
+          = Binding.De.Bruijn.lift (r \compose r') n.
     {
       intros n.
-      match &n with | | p end.
+      match n with | | p end.
       - quod idem est.
-      - match &p with | | q end.
-        + ipso (renaming_lift_increment &r (&r' Nat0.Zero)).
-        + ipso (renaming_lift_increment &r (&r' (Nat0.Positive &q))).
+      - match p with | | q end.
+        + ipso (renaming_lift_increment r (r' Nat0.Zero)).
+        + ipso (renaming_lift_increment r (r' (Nat0.Positive q))).
     }
     leibniz
-      -> (renaming.case.recurrence.abstraction &r' &b),
-      -> (renaming.case.recurrence.abstraction &r (rename (Binding.De.Bruijn.lift &r') &b)),
-      -> (renaming.case.recurrence.abstraction (&r \compose &r') &b)
+      -> (renaming.case.recurrence.abstraction r' b),
+      -> (renaming.case.recurrence.abstraction r (rename (Binding.De.Bruijn.lift r') b)),
+      -> (renaming.case.recurrence.abstraction (r \compose r') b)
       in |- *.
     leibniz
-      -> (&IHb (Binding.De.Bruijn.lift &r) (Binding.De.Bruijn.lift &r')),
+      -> (IHb (Binding.De.Bruijn.lift r) (Binding.De.Bruijn.lift r')),
       -> (renaming.extensionality
-        (Binding.De.Bruijn.lift &r \compose Binding.De.Bruijn.lift &r')
-        (Binding.De.Bruijn.lift (&r \compose &r'))
-        &lifted &b)
+        (Binding.De.Bruijn.lift r \compose Binding.De.Bruijn.lift r')
+        (Binding.De.Bruijn.lift (r \compose r'))
+        lifted b)
       in |- *.
     quod idem est.
 Qed.
@@ -612,69 +612,69 @@ Proof.
         (\forall (n : \Nat0), z n = rename r (s n)) -> rename r (substitute s t) = substitute z t.
   {
     intros t.
-    match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
+    match t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
       by Lambda.induction.
     - intros r s z e.
-      ipso (&e &n).
+      ipso (e n).
     - intros r s z e.
       leibniz
-        -> (substitution1.case.recurrence.application &s &f &u),
-        -> (renaming.case.recurrence.application &r (substitute &s &f) (substitute &s &u)),
-        -> (substitution1.case.recurrence.application &z &f &u)
+        -> (substitution1.case.recurrence.application s f u),
+        -> (renaming.case.recurrence.application r (substitute s f) (substitute s u)),
+        -> (substitution1.case.recurrence.application z f u)
         in |- *.
       leibniz
-        -> (&IHf &r &s &z &e),
-        -> (&IHu &r &s &z &e)
+        -> (IHf r s z e),
+        -> (IHu r s z e)
         in |- *.
       quod idem est.
     - intros r s z e.
       lemma moved
         : \forall (k : \Nat0),
-            \increment (&r k) = Binding.De.Bruijn.lift &r (\increment k).
+            \increment (r k) = Binding.De.Bruijn.lift r (\increment k).
       {
         intros k.
-        ipso (renaming_lift_increment &r &k).
+        ipso (renaming_lift_increment r k).
       }
       lemma step
         : \forall (m : \Nat0),
-            lift &z (\increment m)
-            = rename (Binding.De.Bruijn.lift &r) (lift &s (\increment m)).
+            lift z (\increment m)
+            = rename (Binding.De.Bruijn.lift r) (lift s (\increment m)).
       {
         intros m.
-        euclid lift &z (\increment &m)
-          = rename (\increment) (&z &m)
-              per lift_increment &z &m
-          = rename (\increment) (rename &r (&s &m))
-              per &e &m
-          = rename ((\increment) \compose &r) (&s &m)
-              per renaming.composition (\increment) &r (&s &m)
-          = rename (Binding.De.Bruijn.lift &r \compose (\increment)) (&s &m)
+        euclid lift z (\increment m)
+          = rename (\increment) (z m)
+              per lift_increment z m
+          = rename (\increment) (rename r (s m))
+              per e m
+          = rename ((\increment) \compose r) (s m)
+              per renaming.composition (\increment) r (s m)
+          = rename (Binding.De.Bruijn.lift r \compose (\increment)) (s m)
               per renaming.extensionality
-                    ((\increment) \compose &r)
-                    (Binding.De.Bruijn.lift &r \compose (\increment))
-                    &moved (&s &m)
-          = rename (Binding.De.Bruijn.lift &r) (rename (\increment) (&s &m))
-              per renaming.composition (Binding.De.Bruijn.lift &r) (\increment) (&s &m)
-          = rename (Binding.De.Bruijn.lift &r) (lift &s (\increment &m))
-              per lift_increment &s &m.
+                    ((\increment) \compose r)
+                    (Binding.De.Bruijn.lift r \compose (\increment))
+                    moved (s m)
+          = rename (Binding.De.Bruijn.lift r) (rename (\increment) (s m))
+              per renaming.composition (Binding.De.Bruijn.lift r) (\increment) (s m)
+          = rename (Binding.De.Bruijn.lift r) (lift s (\increment m))
+              per lift_increment s m.
       }
       lemma lifted
-        : \forall (n : \Nat0), lift &z n = rename (Binding.De.Bruijn.lift &r) (lift &s n).
+        : \forall (n : \Nat0), lift z n = rename (Binding.De.Bruijn.lift r) (lift s n).
       {
-        ipso (index_cases _ (refl _) &step).
+        ipso (index_cases _ (refl _) step).
       }
       let proof facto
         := congru Lambda.Abstraction,
-          (&IHb (Binding.De.Bruijn.lift &r) (lift &s) (lift &z) &lifted).
+          (IHb (Binding.De.Bruijn.lift r) (lift s) (lift z) lifted).
       leibniz
-        -> (substitution1.case.recurrence.abstraction &s &b),
-        -> (renaming.case.recurrence.abstraction &r (substitute (lift &s) &b)),
-        -> (substitution1.case.recurrence.abstraction &z &b)
+        -> (substitution1.case.recurrence.abstraction s b),
+        -> (renaming.case.recurrence.abstraction r (substitute (lift s) b)),
+        -> (substitution1.case.recurrence.abstraction z b)
         in |- *.
       ipso facto.
   }
   intros r s t.
-  ipso (&general &t &r &s (rename &r \compose &s) (\fun (n : \Nat0) . refl _)).
+  ipso (general t r s (rename r \compose s) (\fun (n : \Nat0) . refl _)).
 Qed.
 
 End composition. (* Lambda.Law.renaming.composition *)
@@ -689,62 +689,62 @@ Theorem extensionality
       (\forall (n : \Nat0), s n = s' n) -> \forall (t : Lambda), substitute s t = substitute s' t.
 Proof.
   intros s s' e t.
-  extros &s &s' &e.
-  match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
+  extros s s' e.
+  match t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
     by Lambda.induction.
   - intros s s' e.
-    ipso (&e &n).
+    ipso (e n).
   - intros s s' e.
     leibniz
-      -> (substitution1.case.recurrence.application &s &f &u),
-      -> (substitution1.case.recurrence.application &s' &f &u)
+      -> (substitution1.case.recurrence.application s f u),
+      -> (substitution1.case.recurrence.application s' f u)
       in |- *.
     leibniz
-      -> (&IHf &s &s' &e),
-      -> (&IHu &s &s' &e)
+      -> (IHf s s' e),
+      -> (IHu s s' e)
       in |- *.
     quod idem est.
   - intros s s' e.
-    lemma lifted : \forall (n : \Nat0), lift &s n = lift &s' n.
+    lemma lifted : \forall (n : \Nat0), lift s n = lift s' n.
     {
       intros n.
-      match &n with | | p end.
+      match n with | | p end.
       - quod idem est.
-      - match &p with | | q end.
-        + ipso (congru (rename (\increment)), (&e Nat0.Zero)).
-        + ipso (congru (rename (\increment)), (&e (Nat0.Positive &q))).
+      - match p with | | q end.
+        + ipso (congru (rename (\increment)), (e Nat0.Zero)).
+        + ipso (congru (rename (\increment)), (e (Nat0.Positive q))).
     }
     leibniz
-      -> (substitution1.case.recurrence.abstraction &s &b),
-      -> (substitution1.case.recurrence.abstraction &s' &b)
+      -> (substitution1.case.recurrence.abstraction s b),
+      -> (substitution1.case.recurrence.abstraction s' b)
       in |- *.
-    ipso (congru Lambda.Abstraction, (&IHb (lift &s) (lift &s') &lifted)).
+    ipso (congru Lambda.Abstraction, (IHb (lift s) (lift s') lifted)).
 Qed.
 
 (* Lambda.Law.substitution.identity *)
 Theorem identity : \forall (t : Lambda), substitute Lambda.Index t = t.
 Proof.
   intros t.
-  match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
+  match t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
     by Lambda.induction.
   - quod idem est.
-  - leibniz (substitution1.case.recurrence.application Lambda.Index &f &u) in |- *.
+  - leibniz (substitution1.case.recurrence.application Lambda.Index f u) in |- *.
     leibniz
-      -> &IHf,
-      -> &IHu
+      -> IHf,
+      -> IHu
       in |- *.
     quod idem est.
   - lemma lifted : \forall (n : \Nat0), lift Lambda.Index n = Lambda.Index n.
     {
       intros n.
-      match &n with | | p end.
+      match n with | | p end.
       - quod idem est.
-      - match &p with | | q end; quod idem est.
+      - match p with | | q end; quod idem est.
     }
-    leibniz (substitution1.case.recurrence.abstraction Lambda.Index &b) in |- *.
+    leibniz (substitution1.case.recurrence.abstraction Lambda.Index b) in |- *.
     leibniz
-      -> (substitution2.extensionality (lift Lambda.Index) Lambda.Index &lifted &b),
-      -> &IHb
+      -> (substitution2.extensionality (lift Lambda.Index) Lambda.Index lifted b),
+      -> IHb
       in |- *.
     quod idem est.
 Qed.
@@ -761,54 +761,54 @@ Proof.
         (\forall (n : \Nat0), z n = s (r n)) -> substitute s (rename r t) = substitute z t.
   {
     intros t.
-    match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
+    match t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
       by Lambda.induction.
     - intros s r z e.
-      ipso (&e &n).
+      ipso (e n).
     - intros s r z e.
       leibniz
-        -> (renaming.case.recurrence.application &r &f &u),
-        -> (substitution1.case.recurrence.application &s (rename &r &f) (rename &r &u)),
-        -> (substitution1.case.recurrence.application &z &f &u)
+        -> (renaming.case.recurrence.application r f u),
+        -> (substitution1.case.recurrence.application s (rename r f) (rename r u)),
+        -> (substitution1.case.recurrence.application z f u)
         in |- *.
       leibniz
-        -> (&IHf &s &r &z &e),
-        -> (&IHu &s &r &z &e)
+        -> (IHf s r z e),
+        -> (IHu s r z e)
         in |- *.
       quod idem est.
     - intros s r z e.
       lemma step
         : \forall (m : \Nat0),
-            lift &z (\increment m) = lift &s (Binding.De.Bruijn.lift &r (\increment m)).
+            lift z (\increment m) = lift s (Binding.De.Bruijn.lift r (\increment m)).
       {
         intros m.
-        euclid lift &z (\increment &m)
-          = rename (\increment) (&z &m)
-              per lift_increment &z &m
-          = rename (\increment) (&s (&r &m))
-              per &e &m
-          = lift &s (\increment (&r &m))
-              per lift_increment &s (&r &m)
-          = lift &s (Binding.De.Bruijn.lift &r (\increment &m))
-              per renaming_lift_increment &r &m.
+        euclid lift z (\increment m)
+          = rename (\increment) (z m)
+              per lift_increment z m
+          = rename (\increment) (s (r m))
+              per e m
+          = lift s (\increment (r m))
+              per lift_increment s (r m)
+          = lift s (Binding.De.Bruijn.lift r (\increment m))
+              per renaming_lift_increment r m.
       }
       lemma lifted
-        : \forall (n : \Nat0), lift &z n = lift &s (Binding.De.Bruijn.lift &r n).
+        : \forall (n : \Nat0), lift z n = lift s (Binding.De.Bruijn.lift r n).
       {
-        ipso (index_cases _ (refl _) &step).
+        ipso (index_cases _ (refl _) step).
       }
       let proof facto
         := congru Lambda.Abstraction,
-          (&IHb (lift &s) (Binding.De.Bruijn.lift &r) (lift &z) &lifted).
+          (IHb (lift s) (Binding.De.Bruijn.lift r) (lift z) lifted).
       leibniz
-        -> (renaming.case.recurrence.abstraction &r &b),
-        -> (substitution1.case.recurrence.abstraction &s (rename (Binding.De.Bruijn.lift &r) &b)),
-        -> (substitution1.case.recurrence.abstraction &z &b)
+        -> (renaming.case.recurrence.abstraction r b),
+        -> (substitution1.case.recurrence.abstraction s (rename (Binding.De.Bruijn.lift r) b)),
+        -> (substitution1.case.recurrence.abstraction z b)
         in |- *.
       ipso facto.
   }
   intros s r t.
-  ipso (&general &t &s &r (&s \compose &r) (\fun (n : \Nat0) . refl _)).
+  ipso (general t s r (s \compose r) (\fun (n : \Nat0) . refl _)).
 Qed.
 
 End composition. (* Lambda.Law.substitution.composition *)
@@ -824,65 +824,65 @@ Proof.
         -> substitute s (substitute s' t) = substitute z t.
   {
     intros t.
-    match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
+    match t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
       by Lambda.induction.
     - intros s s' z e.
-      ipso (&e &n).
+      ipso (e n).
     - intros s s' z e.
       leibniz
-        -> (substitution1.case.recurrence.application &s' &f &u),
-        -> (substitution1.case.recurrence.application &s (substitute &s' &f) (substitute &s' &u)),
-        -> (substitution1.case.recurrence.application &z &f &u)
+        -> (substitution1.case.recurrence.application s' f u),
+        -> (substitution1.case.recurrence.application s (substitute s' f) (substitute s' u)),
+        -> (substitution1.case.recurrence.application z f u)
         in |- *.
       leibniz
-        -> (&IHf &s &s' &z &e),
-        -> (&IHu &s &s' &z &e)
+        -> (IHf s s' z e),
+        -> (IHu s s' z e)
         in |- *.
       quod idem est.
     - intros s s' z e.
       lemma moved
-        : \forall (k : \Nat0), rename (\increment) (&s k) = lift &s (\increment k).
+        : \forall (k : \Nat0), rename (\increment) (s k) = lift s (\increment k).
       {
         intros k.
-        ipso (lift_increment &s &k).
+        ipso (lift_increment s k).
       }
       lemma step
         : \forall (m : \Nat0),
-            lift &z (\increment m) = substitute (lift &s) (lift &s' (\increment m)).
+            lift z (\increment m) = substitute (lift s) (lift s' (\increment m)).
       {
         intros m.
-        euclid lift &z (\increment &m)
-          = rename (\increment) (&z &m)
-              per lift_increment &z &m
-          = rename (\increment) (substitute &s (&s' &m))
-              per &e &m
-          = substitute (rename (\increment) \compose &s) (&s' &m)
-              per renaming.composition.substitution (\increment) &s (&s' &m)
-          = substitute (lift &s \compose (\increment)) (&s' &m)
+        euclid lift z (\increment m)
+          = rename (\increment) (z m)
+              per lift_increment z m
+          = rename (\increment) (substitute s (s' m))
+              per e m
+          = substitute (rename (\increment) \compose s) (s' m)
+              per renaming.composition.substitution (\increment) s (s' m)
+          = substitute (lift s \compose (\increment)) (s' m)
               per substitution2.extensionality
-                    (rename (\increment) \compose &s)
-                    (lift &s \compose (\increment))
-                    &moved (&s' &m)
-          = substitute (lift &s) (rename (\increment) (&s' &m))
-              per substitution2.composition.renaming (lift &s) (\increment) (&s' &m)
-          = substitute (lift &s) (lift &s' (\increment &m))
-              per lift_increment &s' &m.
+                    (rename (\increment) \compose s)
+                    (lift s \compose (\increment))
+                    moved (s' m)
+          = substitute (lift s) (rename (\increment) (s' m))
+              per substitution2.composition.renaming (lift s) (\increment) (s' m)
+          = substitute (lift s) (lift s' (\increment m))
+              per lift_increment s' m.
       }
       lemma lifted
-        : \forall (n : \Nat0), lift &z n = substitute (lift &s) (lift &s' n).
+        : \forall (n : \Nat0), lift z n = substitute (lift s) (lift s' n).
       {
-        ipso (index_cases _ (refl _) &step).
+        ipso (index_cases _ (refl _) step).
       }
       leibniz
-        -> (substitution1.case.recurrence.abstraction &s' &b),
-        -> (substitution1.case.recurrence.abstraction &s (substitute (lift &s') &b)),
-        -> (substitution1.case.recurrence.abstraction &z &b)
+        -> (substitution1.case.recurrence.abstraction s' b),
+        -> (substitution1.case.recurrence.abstraction s (substitute (lift s') b)),
+        -> (substitution1.case.recurrence.abstraction z b)
         in |- *.
-      ipso (congru Lambda.Abstraction, (&IHb (lift &s) (lift &s') (lift &z) &lifted)).
+      ipso (congru Lambda.Abstraction, (IHb (lift s) (lift s') (lift z) lifted)).
   }
   intros s s' t.
   let proof facto
-    := &general &t &s &s' (substitute &s \compose &s') (\fun (n : \Nat0) . refl _).
+    := general t s s' (substitute s \compose s') (\fun (n : \Nat0) . refl _).
   ipso facto.
 Qed.
 
@@ -901,46 +901,46 @@ Proof.
   intros r u b.
   lemma step
     : \forall (m : \Nat0),
-        rename &r (Binding.De.Bruijn.extend &u Lambda.Index (\increment m))
-        = Binding.De.Bruijn.extend (rename &r &u) Lambda.Index
-            (Binding.De.Bruijn.lift &r (\increment m)).
+        rename r (Binding.De.Bruijn.extend u Lambda.Index (\increment m))
+        = Binding.De.Bruijn.extend (rename r u) Lambda.Index
+            (Binding.De.Bruijn.lift r (\increment m)).
   {
     intros m.
-    euclid rename &r (Binding.De.Bruijn.extend &u Lambda.Index (\increment &m))
-      = rename &r (Lambda.Index &m)
-          per extension_increment &u Lambda.Index &m
-      = Binding.De.Bruijn.extend (rename &r &u) Lambda.Index (\increment (&r &m))
-          per extension_increment (rename &r &u) Lambda.Index (&r &m)
-      = Binding.De.Bruijn.extend (rename &r &u) Lambda.Index
-          (Binding.De.Bruijn.lift &r (\increment &m))
-          per renaming_lift_increment &r &m.
+    euclid rename r (Binding.De.Bruijn.extend u Lambda.Index (\increment m))
+      = rename r (Lambda.Index m)
+          per extension_increment u Lambda.Index m
+      = Binding.De.Bruijn.extend (rename r u) Lambda.Index (\increment (r m))
+          per extension_increment (rename r u) Lambda.Index (r m)
+      = Binding.De.Bruijn.extend (rename r u) Lambda.Index
+          (Binding.De.Bruijn.lift r (\increment m))
+          per renaming_lift_increment r m.
   }
   lemma pointwise
     : \forall (n : \Nat0),
-        rename &r (Binding.De.Bruijn.extend &u Lambda.Index n)
-        = Binding.De.Bruijn.extend (rename &r &u) Lambda.Index (Binding.De.Bruijn.lift &r n).
+        rename r (Binding.De.Bruijn.extend u Lambda.Index n)
+        = Binding.De.Bruijn.extend (rename r u) Lambda.Index (Binding.De.Bruijn.lift r n).
   {
-    ipso (index_cases _ (refl _) &step).
+    ipso (index_cases _ (refl _) step).
   }
-  euclid rename &r (instantiate &u &b)
-    = rename &r (substitute (Binding.De.Bruijn.extend &u Lambda.Index) &b)
+  euclid rename r (instantiate u b)
+    = rename r (substitute (Binding.De.Bruijn.extend u Lambda.Index) b)
         per definitionem
-    = substitute (rename &r \compose Binding.De.Bruijn.extend &u Lambda.Index) &b
-        per renaming.composition.substitution &r (Binding.De.Bruijn.extend &u Lambda.Index) &b
+    = substitute (rename r \compose Binding.De.Bruijn.extend u Lambda.Index) b
+        per renaming.composition.substitution r (Binding.De.Bruijn.extend u Lambda.Index) b
     = substitute
-        (Binding.De.Bruijn.extend (rename &r &u) Lambda.Index \compose Binding.De.Bruijn.lift &r)
-        &b
+        (Binding.De.Bruijn.extend (rename r u) Lambda.Index \compose Binding.De.Bruijn.lift r)
+        b
         per substitution.extensionality
-              (rename &r \compose Binding.De.Bruijn.extend &u Lambda.Index)
-              (Binding.De.Bruijn.extend (rename &r &u) Lambda.Index
-                \compose Binding.De.Bruijn.lift &r)
-              &pointwise &b
-    = substitute (Binding.De.Bruijn.extend (rename &r &u) Lambda.Index)
-        (rename (Binding.De.Bruijn.lift &r) &b)
+              (rename r \compose Binding.De.Bruijn.extend u Lambda.Index)
+              (Binding.De.Bruijn.extend (rename r u) Lambda.Index
+                \compose Binding.De.Bruijn.lift r)
+              pointwise b
+    = substitute (Binding.De.Bruijn.extend (rename r u) Lambda.Index)
+        (rename (Binding.De.Bruijn.lift r) b)
         per substitution.composition.renaming
-              (Binding.De.Bruijn.extend (rename &r &u) Lambda.Index)
-              (Binding.De.Bruijn.lift &r) &b
-    = instantiate (rename &r &u) (rename (Binding.De.Bruijn.lift &r) &b)
+              (Binding.De.Bruijn.extend (rename r u) Lambda.Index)
+              (Binding.De.Bruijn.lift r) b
+    = instantiate (rename r u) (rename (Binding.De.Bruijn.lift r) b)
         per definitionem.
 Qed.
 
@@ -953,65 +953,65 @@ Proof.
   lemma back
     : \forall (k : \Nat0),
         Lambda.Index k
-        = Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index (\increment k).
+        = Binding.De.Bruijn.extend (substitute s u) Lambda.Index (\increment k).
   {
     intros k.
-    ipso (extension_increment (substitute &s &u) Lambda.Index &k).
+    ipso (extension_increment (substitute s u) Lambda.Index k).
   }
   lemma step
     : \forall (m : \Nat0),
-        substitute &s (Binding.De.Bruijn.extend &u Lambda.Index (\increment m))
-        = substitute (Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index)
-            (lift &s (\increment m)).
+        substitute s (Binding.De.Bruijn.extend u Lambda.Index (\increment m))
+        = substitute (Binding.De.Bruijn.extend (substitute s u) Lambda.Index)
+            (lift s (\increment m)).
   {
     intros m.
-    euclid substitute &s (Binding.De.Bruijn.extend &u Lambda.Index (\increment &m))
-      = substitute &s (Lambda.Index &m)
-          per extension_increment &u Lambda.Index &m
-      = substitute Lambda.Index (&s &m)
-          per substitution.identity (&s &m)
+    euclid substitute s (Binding.De.Bruijn.extend u Lambda.Index (\increment m))
+      = substitute s (Lambda.Index m)
+          per extension_increment u Lambda.Index m
+      = substitute Lambda.Index (s m)
+          per substitution.identity (s m)
       = substitute
-          (Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index \compose (\increment))
-          (&s &m)
+          (Binding.De.Bruijn.extend (substitute s u) Lambda.Index \compose (\increment))
+          (s m)
           per substitution.extensionality
                 Lambda.Index
-                (Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index \compose (\increment))
-                &back (&s &m)
-      = substitute (Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index)
-          (rename (\increment) (&s &m))
+                (Binding.De.Bruijn.extend (substitute s u) Lambda.Index \compose (\increment))
+                back (s m)
+      = substitute (Binding.De.Bruijn.extend (substitute s u) Lambda.Index)
+          (rename (\increment) (s m))
           per substitution.composition.renaming
-                (Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index)
-                (\increment) (&s &m)
-      = substitute (Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index)
-          (lift &s (\increment &m))
-          per lift_increment &s &m.
+                (Binding.De.Bruijn.extend (substitute s u) Lambda.Index)
+                (\increment) (s m)
+      = substitute (Binding.De.Bruijn.extend (substitute s u) Lambda.Index)
+          (lift s (\increment m))
+          per lift_increment s m.
   }
   lemma pointwise
     : \forall (n : \Nat0),
-        substitute &s (Binding.De.Bruijn.extend &u Lambda.Index n)
-        = substitute (Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index) (lift &s n).
+        substitute s (Binding.De.Bruijn.extend u Lambda.Index n)
+        = substitute (Binding.De.Bruijn.extend (substitute s u) Lambda.Index) (lift s n).
   {
-    ipso (index_cases _ (refl _) &step).
+    ipso (index_cases _ (refl _) step).
   }
-  euclid substitute &s (instantiate &u &b)
-    = substitute &s (substitute (Binding.De.Bruijn.extend &u Lambda.Index) &b)
+  euclid substitute s (instantiate u b)
+    = substitute s (substitute (Binding.De.Bruijn.extend u Lambda.Index) b)
         per definitionem
     = substitute
-        (substitute &s \compose Binding.De.Bruijn.extend &u Lambda.Index) &b
-        per substitution.composition &s (Binding.De.Bruijn.extend &u Lambda.Index) &b
+        (substitute s \compose Binding.De.Bruijn.extend u Lambda.Index) b
+        per substitution.composition s (Binding.De.Bruijn.extend u Lambda.Index) b
     = substitute
-        (substitute (Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index) \compose lift &s)
-        &b
+        (substitute (Binding.De.Bruijn.extend (substitute s u) Lambda.Index) \compose lift s)
+        b
         per substitution.extensionality
-              (substitute &s \compose Binding.De.Bruijn.extend &u Lambda.Index)
-              (substitute (Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index)
-                \compose lift &s)
-              &pointwise &b
-    = substitute (Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index)
-        (substitute (lift &s) &b)
+              (substitute s \compose Binding.De.Bruijn.extend u Lambda.Index)
+              (substitute (Binding.De.Bruijn.extend (substitute s u) Lambda.Index)
+                \compose lift s)
+              pointwise b
+    = substitute (Binding.De.Bruijn.extend (substitute s u) Lambda.Index)
+        (substitute (lift s) b)
         per substitution.composition
-              (Binding.De.Bruijn.extend (substitute &s &u) Lambda.Index) (lift &s) &b
-    = instantiate (substitute &s &u) (substitute (lift &s) &b)
+              (Binding.De.Bruijn.extend (substitute s u) Lambda.Index) (lift s) b
+    = instantiate (substitute s u) (substitute (lift s) b)
         per definitionem.
 Qed.
 
@@ -1027,53 +1027,53 @@ Proof.
   intros s u t.
   lemma back
     : \forall (k : \Nat0),
-        Lambda.Index k = Binding.De.Bruijn.extend &u Lambda.Index (\increment k).
+        Lambda.Index k = Binding.De.Bruijn.extend u Lambda.Index (\increment k).
   {
     intros k.
-    ipso (extension_increment &u Lambda.Index &k).
+    ipso (extension_increment u Lambda.Index k).
   }
   lemma step
     : \forall (m : \Nat0),
-        substitute (Binding.De.Bruijn.extend &u Lambda.Index) (lift &s (\increment m))
-        = Binding.De.Bruijn.extend &u &s (\increment m).
+        substitute (Binding.De.Bruijn.extend u Lambda.Index) (lift s (\increment m))
+        = Binding.De.Bruijn.extend u s (\increment m).
   {
     intros m.
-    euclid substitute (Binding.De.Bruijn.extend &u Lambda.Index) (lift &s (\increment &m))
-      = substitute (Binding.De.Bruijn.extend &u Lambda.Index) (rename (\increment) (&s &m))
-          per lift_increment &s &m
+    euclid substitute (Binding.De.Bruijn.extend u Lambda.Index) (lift s (\increment m))
+      = substitute (Binding.De.Bruijn.extend u Lambda.Index) (rename (\increment) (s m))
+          per lift_increment s m
       = substitute
-          (Binding.De.Bruijn.extend &u Lambda.Index \compose (\increment))
-          (&s &m)
+          (Binding.De.Bruijn.extend u Lambda.Index \compose (\increment))
+          (s m)
           per substitution.composition.renaming
-                (Binding.De.Bruijn.extend &u Lambda.Index) (\increment) (&s &m)
-      = substitute Lambda.Index (&s &m)
+                (Binding.De.Bruijn.extend u Lambda.Index) (\increment) (s m)
+      = substitute Lambda.Index (s m)
           per substitution.extensionality
                 Lambda.Index
-                (Binding.De.Bruijn.extend &u Lambda.Index \compose (\increment))
-                &back (&s &m)
-      = &s &m
-          per substitution.identity (&s &m)
-      = Binding.De.Bruijn.extend &u &s (\increment &m)
-          per extension_increment &u &s &m.
+                (Binding.De.Bruijn.extend u Lambda.Index \compose (\increment))
+                back (s m)
+      = s m
+          per substitution.identity (s m)
+      = Binding.De.Bruijn.extend u s (\increment m)
+          per extension_increment u s m.
   }
   lemma pointwise
     : \forall (n : \Nat0),
-        substitute (Binding.De.Bruijn.extend &u Lambda.Index) (lift &s n)
-        = Binding.De.Bruijn.extend &u &s n.
+        substitute (Binding.De.Bruijn.extend u Lambda.Index) (lift s n)
+        = Binding.De.Bruijn.extend u s n.
   {
-    ipso (index_cases _ (refl _) &step).
+    ipso (index_cases _ (refl _) step).
   }
-  euclid instantiate &u (substitute (lift &s) &t)
-    = substitute (Binding.De.Bruijn.extend &u Lambda.Index) (substitute (lift &s) &t)
+  euclid instantiate u (substitute (lift s) t)
+    = substitute (Binding.De.Bruijn.extend u Lambda.Index) (substitute (lift s) t)
         per definitionem
     = substitute
-        (substitute (Binding.De.Bruijn.extend &u Lambda.Index) \compose lift &s) &t
-        per substitution.composition (Binding.De.Bruijn.extend &u Lambda.Index) (lift &s) &t
-    = substitute (Binding.De.Bruijn.extend &u &s) &t
+        (substitute (Binding.De.Bruijn.extend u Lambda.Index) \compose lift s) t
+        per substitution.composition (Binding.De.Bruijn.extend u Lambda.Index) (lift s) t
+    = substitute (Binding.De.Bruijn.extend u s) t
         per substitution.extensionality
-              (substitute (Binding.De.Bruijn.extend &u Lambda.Index) \compose lift &s)
-              (Binding.De.Bruijn.extend &u &s)
-              &pointwise &t.
+              (substitute (Binding.De.Bruijn.extend u Lambda.Index) \compose lift s)
+              (Binding.De.Bruijn.extend u s)
+              pointwise t.
 Qed.
 
 End instantiation. (* Lambda.Law.instantiation *)
@@ -1097,7 +1097,7 @@ Proof.
       (\fun (f : Lambda) (f' : Lambda) (a : Lambda) _ _ . \verum)
       (\fun (f : Lambda) (a : Lambda) (a' : Lambda) _ _ . \verum)
       (\fun (b : Lambda) (b' : Lambda) _ _ . \verum)
-      (Lambda.Index &n) &u &h.
+      (Lambda.Index n) u h.
   ipso facto.
 Qed.
 
@@ -1133,7 +1133,7 @@ Proof.
       (\fun (g : Lambda) (a : Lambda) (a' : Lambda) (s : Step a a') _ .
         _ \disj (_ \disj (Exists.introduction a' (s \conj (refl _)))))
       (\fun (b : Lambda) (b' : Lambda) _ _ . \verum)
-      (Lambda.Application &f &u) &v &h.
+      (Lambda.Application f u) v h.
   ipso facto.
 Qed.
 
@@ -1159,7 +1159,7 @@ Proof.
       (\fun (f : Lambda) (a : Lambda) (a' : Lambda) _ _ . \verum)
       (\fun (c : Lambda) (c' : Lambda) (s : Step c c') _ .
         Exists.introduction c' (s \conj (refl _)))
-      (Lambda.Abstraction &b) &v &h.
+      (Lambda.Abstraction b) v h.
   ipso facto.
 Qed.
 
@@ -1175,11 +1175,11 @@ Proof.
   {
     intros b a q.
     leibniz
-      -> (renaming.case.recurrence.application &q (Lambda.Abstraction &b) &a),
-      -> (renaming.case.recurrence.abstraction &q &b)
+      -> (renaming.case.recurrence.application q (Lambda.Abstraction b) a),
+      -> (renaming.case.recurrence.abstraction q b)
       in |- *.
-    leibniz (instantiation.renaming &q &a &b) in |- *.
-    ipso (Step.Contraction (rename (Binding.De.Bruijn.lift &q) &b) (rename &q &a)).
+    leibniz (instantiation.renaming q a b) in |- *.
+    ipso (Step.Contraction (rename (Binding.De.Bruijn.lift q) b) (rename q a)).
   }
   lemma function
     : \forall (f : Lambda) (f' : Lambda) (a : Lambda),
@@ -1190,10 +1190,10 @@ Proof.
   {
     intros f f' a step IH q.
     leibniz
-      -> (renaming.case.recurrence.application &q &f &a),
-      -> (renaming.case.recurrence.application &q &f' &a)
+      -> (renaming.case.recurrence.application q f a),
+      -> (renaming.case.recurrence.application q f' a)
       in |- *.
-    ipso (Step.Function (rename &q &f) (rename &q &f') (rename &q &a) (&IH &q)).
+    ipso (Step.Function (rename q f) (rename q f') (rename q a) (IH q)).
   }
   lemma argument
     : \forall (f : Lambda) (a : Lambda) (a' : Lambda),
@@ -1204,10 +1204,10 @@ Proof.
   {
     intros f a a' step IH q.
     leibniz
-      -> (renaming.case.recurrence.application &q &f &a),
-      -> (renaming.case.recurrence.application &q &f &a')
+      -> (renaming.case.recurrence.application q f a),
+      -> (renaming.case.recurrence.application q f a')
       in |- *.
-    ipso (Step.Argument (rename &q &f) (rename &q &a) (rename &q &a') (&IH &q)).
+    ipso (Step.Argument (rename q f) (rename q a) (rename q a') (IH q)).
   }
   lemma body
     : \forall (b : Lambda) (b' : Lambda),
@@ -1218,20 +1218,20 @@ Proof.
   {
     intros b b' step IH q.
     leibniz
-      -> (renaming.case.recurrence.abstraction &q &b),
-      -> (renaming.case.recurrence.abstraction &q &b')
+      -> (renaming.case.recurrence.abstraction q b),
+      -> (renaming.case.recurrence.abstraction q b')
       in |- *.
     let proof facto
       := Step.Body
-          (rename (Binding.De.Bruijn.lift &q) &b) (rename (Binding.De.Bruijn.lift &q) &b')
-          (&IH (Binding.De.Bruijn.lift &q)).
+          (rename (Binding.De.Bruijn.lift q) b) (rename (Binding.De.Bruijn.lift q) b')
+          (IH (Binding.De.Bruijn.lift q)).
     ipso facto.
   }
   let proof facto
     := Step.induction
       (\fun (x : Lambda) (y : Lambda) . \forall (q : \Nat0 -> \Nat0),
         Step (rename q x) (rename q y))
-      &contracting &function &argument &body &t &u &h &r.
+      contracting function argument body t u h r.
   ipso facto.
 Qed.
 
@@ -1249,11 +1249,11 @@ Proof.
   {
     intros b a z.
     leibniz
-      -> (substitution.case.recurrence.application &z (Lambda.Abstraction &b) &a),
-      -> (substitution.case.recurrence.abstraction &z &b)
+      -> (substitution.case.recurrence.application z (Lambda.Abstraction b) a),
+      -> (substitution.case.recurrence.abstraction z b)
       in |- *.
-    leibniz (instantiation.substitution &z &a &b) in |- *.
-    ipso (Step.Contraction (substitute (lift &z) &b) (substitute &z &a)).
+    leibniz (instantiation.substitution z a b) in |- *.
+    ipso (Step.Contraction (substitute (lift z) b) (substitute z a)).
   }
   lemma function
     : \forall (f : Lambda) (f' : Lambda) (a : Lambda),
@@ -1264,10 +1264,10 @@ Proof.
   {
     intros f f' a step IH z.
     leibniz
-      -> (substitution.case.recurrence.application &z &f &a),
-      -> (substitution.case.recurrence.application &z &f' &a)
+      -> (substitution.case.recurrence.application z f a),
+      -> (substitution.case.recurrence.application z f' a)
       in |- *.
-    ipso (Step.Function (substitute &z &f) (substitute &z &f') (substitute &z &a) (&IH &z)).
+    ipso (Step.Function (substitute z f) (substitute z f') (substitute z a) (IH z)).
   }
   lemma argument
     : \forall (f : Lambda) (a : Lambda) (a' : Lambda),
@@ -1278,10 +1278,10 @@ Proof.
   {
     intros f a a' step IH z.
     leibniz
-      -> (substitution.case.recurrence.application &z &f &a),
-      -> (substitution.case.recurrence.application &z &f &a')
+      -> (substitution.case.recurrence.application z f a),
+      -> (substitution.case.recurrence.application z f a')
       in |- *.
-    ipso (Step.Argument (substitute &z &f) (substitute &z &a) (substitute &z &a') (&IH &z)).
+    ipso (Step.Argument (substitute z f) (substitute z a) (substitute z a') (IH z)).
   }
   lemma body
     : \forall (b : Lambda) (b' : Lambda),
@@ -1292,16 +1292,16 @@ Proof.
   {
     intros b b' step IH z.
     leibniz
-      -> (substitution.case.recurrence.abstraction &z &b),
-      -> (substitution.case.recurrence.abstraction &z &b')
+      -> (substitution.case.recurrence.abstraction z b),
+      -> (substitution.case.recurrence.abstraction z b')
       in |- *.
-    ipso (Step.Body (substitute (lift &z) &b) (substitute (lift &z) &b') (&IH (lift &z))).
+    ipso (Step.Body (substitute (lift z) b) (substitute (lift z) b') (IH (lift z))).
   }
   let proof facto
     := Step.induction
       (\fun (x : Lambda) (y : Lambda) .
         \forall (z : \Nat0 -> Lambda), Step (substitute z x) (substitute z y))
-      &contracting &function &argument &body &t &u &h &s.
+      contracting function argument body t u h s.
   ipso facto.
 Qed.
 
@@ -1316,7 +1316,7 @@ Lemma strong_step
   : \forall (t : Lambda) (u : Lambda), Normalizing.Strong t -> Step t u -> Normalizing.Strong u.
 Proof.
   intros t u h s.
-  ipso (Accessible.descend &h &s).
+  ipso (Accessible.descend h s).
 Qed.
 
 (* An application is strongly normalizing only if its function is. *)
@@ -1336,16 +1336,16 @@ Proof.
           end).
   {
     intros x recurse.
-    match &x with | n | f v | b end.
+    match x with | n | f v | b end.
     - ipso \verum.
     - let proof facto
         := Accessible.introduction
-          (\fun (f' : Lambda) (s : Step &f f') .
-            &recurse (Lambda.Application f' &v) (Step.Function &f f' &v s)).
+          (\fun (f' : Lambda) (s : Step f f') .
+            recurse (Lambda.Application f' v) (Step.Function f f' v s)).
       ipso facto.
     - ipso \verum.
   }
-  ipso (Accessible.recursion &descent (Lambda.Application &t &u) &h).
+  ipso (Accessible.recursion descent (Lambda.Application t u) h).
 Qed.
 
 (* A term whose substitution is strongly normalizing is strongly normalizing. *)
@@ -1358,17 +1358,17 @@ Proof.
   intros s t h.
   lemma descent
     : Induction.Step (\swap Step)
-        (\fun (x : Lambda) . \forall (t : Lambda), substitute &s t = x -> Normalizing.Strong t).
+        (\fun (x : Lambda) . \forall (t : Lambda), substitute s t = x -> Normalizing.Strong t).
   {
     intros x recurse t' e.
-    leibniz (symm &e) in &recurse.
+    leibniz (symm e) in recurse.
     let proof facto
       := Accessible.introduction
-        (\fun (t'' : Lambda) (k : Step &t' t'') .
-          &recurse (substitute &s t'') (step.substitution &s &t' t'' &k) t'' (refl _)).
+        (\fun (t'' : Lambda) (k : Step t' t'') .
+          recurse (substitute s t'') (step.substitution s t' t'' k) t'' (refl _)).
     ipso facto.
   }
-  ipso (Accessible.recursion &descent (substitute &s &t) &h &t (refl _)).
+  ipso (Accessible.recursion descent (substitute s t) h t (refl _)).
 Qed.
 
 End normalization. (* Lambda.Law.normalization *)
@@ -1394,12 +1394,12 @@ Lemma loop
       = k (develop t).
 Proof.
   intro t.
-  match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
+  match t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
     by Lambda.induction;
     intro k.
   - quod idem est.
-  - ipso (trans (trans (&IHf _), (&IHu _)), (symm (congru &k, (trans (&IHf _), (&IHu _))))).
-  - ipso (trans (&IHb _), (symm (congru &k, (&IHb _)))).
+  - ipso (trans (trans (IHf _), (IHu _)), (symm (congru k, (trans (IHf _), (IHu _))))).
+  - ipso (trans (IHb _), (symm (congru k, (IHb _)))).
 Qed.
 
 Module case. (* Lambda.Law.development.case *)
@@ -1418,7 +1418,7 @@ Theorem abstraction
   : \forall (b : Lambda), develop (Lambda.Abstraction b) = Lambda.Abstraction (develop b).
 Proof.
   intro b.
-  ipso (development.loop &b _).
+  ipso (development.loop b _).
 Qed.
 
 (* Lambda.Law.development.case.recurrence.application *)
@@ -1432,17 +1432,17 @@ Theorem application
 Proof.
   intros f u.
   lemma split
-    : develop (Lambda.Application &f &u)
-      = match &f, develop &f with
-        | Lambda.Abstraction _, Lambda.Abstraction b' => instantiate (develop &u) b'
-        | _,                    _                     => Lambda.Application (develop &f) (develop &u)
+    : develop (Lambda.Application f u)
+      = match f, develop f with
+        | Lambda.Abstraction _, Lambda.Abstraction b' => instantiate (develop u) b'
+        | _,                    _                     => Lambda.Application (develop f) (develop u)
         end.
   {
-    ipso (trans (development.loop &f _), (development.loop &u _)).
+    ipso (trans (development.loop f _), (development.loop u _)).
   }
-  leibniz &split in |- *.
-  match &f with | Index n | Application g v | Abstraction b end; try? [quod idem est].
-  leibniz (development.case.recurrence.abstraction &b) in |- *.
+  leibniz split in |- *.
+  match f with | Index n | Application g v | Abstraction b end; try? [quod idem est].
+  leibniz (development.case.recurrence.abstraction b) in |- *.
   quod idem est.
 Qed.
 
@@ -1458,11 +1458,11 @@ Module parallel. (* Lambda.Law.parallel *)
 Theorem reflexivity : \forall (t : Lambda), Parallel t t.
 Proof.
   intros t.
-  match &t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
+  match t with | Index n | Application (f by IHf) (u by IHu) | Abstraction (b by IHb) end
     by Lambda.induction.
-  - ipso (Parallel.Index &n).
-  - ipso (Parallel.Application &f &f &u &u &IHf &IHu).
-  - ipso (Parallel.Abstraction &b &b &IHb).
+  - ipso (Parallel.Index n).
+  - ipso (Parallel.Application f f u u IHf IHu).
+  - ipso (Parallel.Abstraction b b IHb).
 Qed.
 
 (* Lambda.Law.parallel.inclusion *)
@@ -1474,7 +1474,7 @@ Proof.
         Parallel (Lambda.Application (Lambda.Abstraction b) u) (instantiate u b).
   {
     intros b a.
-    ipso (Parallel.Contraction &b &b &a &a (parallel.reflexivity &b) (parallel.reflexivity &a)).
+    ipso (Parallel.Contraction b b a a (parallel.reflexivity b) (parallel.reflexivity a)).
   }
   lemma in_function
     : \forall (f : Lambda) (f' : Lambda) (u : Lambda),
@@ -1482,7 +1482,7 @@ Proof.
         -> Parallel (Lambda.Application f u) (Lambda.Application f' u).
   {
     intros f f' a s IH.
-    ipso (Parallel.Application &f &f' &a &a &IH (parallel.reflexivity &a)).
+    ipso (Parallel.Application f f' a a IH (parallel.reflexivity a)).
   }
   lemma in_argument
     : \forall (f : Lambda) (u : Lambda) (u' : Lambda),
@@ -1490,16 +1490,16 @@ Proof.
         -> Parallel (Lambda.Application f u) (Lambda.Application f u').
   {
     intros f a a' s IH.
-    ipso (Parallel.Application &f &f &a &a' (parallel.reflexivity &f) &IH).
+    ipso (Parallel.Application f f a a' (parallel.reflexivity f) IH).
   }
   lemma in_body
     : \forall (b : Lambda) (b' : Lambda),
         Step b b' -> Parallel b b' -> Parallel (Lambda.Abstraction b) (Lambda.Abstraction b').
   {
     intros b b' s IH.
-    ipso (Parallel.Abstraction &b &b' &IH).
+    ipso (Parallel.Abstraction b b' IH).
   }
-  ipso (Step.induction Parallel &contracting &in_function &in_argument &in_body &t &u &h).
+  ipso (Step.induction Parallel contracting in_function in_argument in_body t u h).
 Qed.
 
 (* Lambda.Law.parallel.renaming *)
@@ -1513,7 +1513,7 @@ Proof.
         Parallel (rename r (Lambda.Index n)) (rename r (Lambda.Index n)).
   {
     intros n q.
-    ipso (Parallel.Index (&q &n)).
+    ipso (Parallel.Index (q n)).
   }
   lemma at_application
     : \forall (f : Lambda) (f' : Lambda) (a : Lambda) (a' : Lambda),
@@ -1525,10 +1525,10 @@ Proof.
   {
     intros f f' a a' p IHf o IHa q.
     leibniz
-      -> (renaming.case.recurrence.application &q &f &a),
-      -> (renaming.case.recurrence.application &q &f' &a')
+      -> (renaming.case.recurrence.application q f a),
+      -> (renaming.case.recurrence.application q f' a')
       in |- *.
-    ipso (Parallel.Application _ _ _ _ (&IHf &q) (&IHa &q)).
+    ipso (Parallel.Application _ _ _ _ (IHf q) (IHa q)).
   }
   lemma at_abstraction
     : \forall (b : Lambda) (b' : Lambda),
@@ -1538,10 +1538,10 @@ Proof.
   {
     intros b b' p IHb q.
     leibniz
-      -> (renaming.case.recurrence.abstraction &q &b),
-      -> (renaming.case.recurrence.abstraction &q &b')
+      -> (renaming.case.recurrence.abstraction q b),
+      -> (renaming.case.recurrence.abstraction q b')
       in |- *.
-    ipso (Parallel.Abstraction _ _ (&IHb (Binding.De.Bruijn.lift &q))).
+    ipso (Parallel.Abstraction _ _ (IHb (Binding.De.Bruijn.lift q))).
   }
   lemma at_contraction
     : \forall (b : Lambda) (b' : Lambda) (a : Lambda) (a' : Lambda),
@@ -1554,17 +1554,17 @@ Proof.
   {
     intros b b' a a' p IHb o IHa q.
     leibniz
-      -> (renaming.case.recurrence.application &q (Lambda.Abstraction &b) &a),
-      -> (renaming.case.recurrence.abstraction &q &b)
+      -> (renaming.case.recurrence.application q (Lambda.Abstraction b) a),
+      -> (renaming.case.recurrence.abstraction q b)
       in |- *.
-    leibniz (instantiation.renaming &q &a' &b') in |- *.
-    ipso (Parallel.Contraction _ _ _ _ (&IHb (Binding.De.Bruijn.lift &q)) (&IHa &q)).
+    leibniz (instantiation.renaming q a' b') in |- *.
+    ipso (Parallel.Contraction _ _ _ _ (IHb (Binding.De.Bruijn.lift q)) (IHa q)).
   }
   let proof facto
     := Parallel.induction
       (\fun (c : Lambda) (c' : Lambda) .
         \forall (q : \Nat0 -> \Nat0), Parallel (rename q c) (rename q c'))
-      &at_index &at_application &at_abstraction &at_contraction &t &t' &h &r.
+      at_index at_application at_abstraction at_contraction t t' h r.
   ipso facto.
 Qed.
 
@@ -1582,16 +1582,16 @@ Proof.
   {
     intros z z' k.
     lemma step
-      : \forall (m : \Nat0), Parallel (lift &z (\increment m)) (lift &z' (\increment m)).
+      : \forall (m : \Nat0), Parallel (lift z (\increment m)) (lift z' (\increment m)).
     {
       intros m.
       leibniz
-        -> (lift_increment &z &m),
-        -> (lift_increment &z' &m)
+        -> (lift_increment z m),
+        -> (lift_increment z' m)
         in |- *.
-      ipso (parallel.renaming (\increment) _ _ (&k &m)).
+      ipso (parallel.renaming (\increment) _ _ (k m)).
     }
-    ipso (index_cases _ (Parallel.Index Nat0.Zero) &step).
+    ipso (index_cases _ (Parallel.Index Nat0.Zero) step).
   }
   lemma at_index
     : \forall (n : \Nat0) (z : \Nat0 -> Lambda) (z' : \Nat0 -> Lambda),
@@ -1599,7 +1599,7 @@ Proof.
         -> Parallel (substitute z (Lambda.Index n)) (substitute z' (Lambda.Index n)).
   {
     intros n z z' k.
-    ipso (&k &n).
+    ipso (k n).
   }
   lemma at_application
     : \forall (f : Lambda) (f' : Lambda) (a : Lambda) (a' : Lambda),
@@ -1619,10 +1619,10 @@ Proof.
   {
     intros f f' a a' p IHf o IHa z z' k.
     leibniz
-      -> (substitution.case.recurrence.application &z &f &a),
-      -> (substitution.case.recurrence.application &z' &f' &a')
+      -> (substitution.case.recurrence.application z f a),
+      -> (substitution.case.recurrence.application z' f' a')
       in |- *.
-    ipso (Parallel.Application _ _ _ _ (&IHf &z &z' &k) (&IHa &z &z' &k)).
+    ipso (Parallel.Application _ _ _ _ (IHf z z' k) (IHa z z' k)).
   }
   lemma at_abstraction
     : \forall (b : Lambda) (b' : Lambda),
@@ -1637,10 +1637,10 @@ Proof.
   {
     intros b b' p IHb z z' k.
     leibniz
-      -> (substitution.case.recurrence.abstraction &z &b),
-      -> (substitution.case.recurrence.abstraction &z' &b')
+      -> (substitution.case.recurrence.abstraction z b),
+      -> (substitution.case.recurrence.abstraction z' b')
       in |- *.
-    ipso (Parallel.Abstraction _ _ (&IHb (lift &z) (lift &z') (&lifting &z &z' &k))).
+    ipso (Parallel.Abstraction _ _ (IHb (lift z) (lift z') (lifting z z' k))).
   }
   lemma at_contraction
     : \forall (b : Lambda) (b' : Lambda) (a : Lambda) (a' : Lambda),
@@ -1660,13 +1660,13 @@ Proof.
   {
     intros b b' a a' p IHb o IHa z z' k.
     leibniz
-      -> (substitution.case.recurrence.application &z (Lambda.Abstraction &b) &a),
-      -> (substitution.case.recurrence.abstraction &z &b)
+      -> (substitution.case.recurrence.application z (Lambda.Abstraction b) a),
+      -> (substitution.case.recurrence.abstraction z b)
       in |- *.
-    leibniz (instantiation.substitution &z' &a' &b') in |- *.
+    leibniz (instantiation.substitution z' a' b') in |- *.
     let proof facto
       := Parallel.Contraction _ _ _ _
-        (&IHb (lift &z) (lift &z') (&lifting &z &z' &k)) (&IHa &z &z' &k).
+        (IHb (lift z) (lift z') (lifting z z' k)) (IHa z z' k).
     ipso facto.
   }
   let proof facto
@@ -1675,7 +1675,7 @@ Proof.
         \forall (z : \Nat0 -> Lambda) (z' : \Nat0 -> Lambda),
           (\forall (m : \Nat0), Parallel (z m) (z' m))
           -> Parallel (substitute z c) (substitute z' c'))
-      &at_index &at_application &at_abstraction &at_contraction &t &t' &h &s &s' &e.
+      at_index at_application at_abstraction at_contraction t t' h s s' e.
   ipso facto.
 Qed.
 
@@ -1714,13 +1714,13 @@ Proof.
         (\fun (f : Lambda) (f' : Lambda) (a : Lambda) (a' : Lambda) _ _ _ _ . \verum)
         (\fun (b : Lambda) (b' : Lambda) (q : Parallel b b') _ . q)
         (\fun (b : Lambda) (b' : Lambda) (a : Lambda) (a' : Lambda) _ _ _ _ . \verum)
-        &x &y &p.
+        x y p.
     ipso facto.
   }
   lemma at_index : \forall (n : \Nat0), Parallel (Lambda.Index n) (develop (Lambda.Index n)).
   {
     intros n.
-    ipso (Parallel.Index &n).
+    ipso (Parallel.Index n).
   }
   lemma at_application
     : \forall (f : Lambda) (f' : Lambda) (a : Lambda) (a' : Lambda),
@@ -1728,17 +1728,17 @@ Proof.
         -> Parallel (Lambda.Application f' a') (develop (Lambda.Application f a)).
   {
     intros f f' a a' p IHf o IHa.
-    leibniz (development.case.recurrence.application &f &a) in |- *.
-    match &f with | k | g v | c end.
-    - ipso (Parallel.Application _ _ _ _ &IHf &IHa).
-    - ipso (Parallel.Application _ _ _ _ &IHf &IHa).
-    - let proof i1 := &inversion _ _ &p.
-      match &f' with | k | g v | c' end.
-      + ex &i1 quodlibet.
-      + ex &i1 quodlibet.
-      + leibniz (development.case.recurrence.abstraction &c) in &IHf.
-        let proof i2 := &inversion _ _ &IHf.
-        ipso (Parallel.Contraction &c' (develop &c) &a' (develop &a) &i2 &IHa).
+    leibniz (development.case.recurrence.application f a) in |- *.
+    match f with | k | g v | c end.
+    - ipso (Parallel.Application _ _ _ _ IHf IHa).
+    - ipso (Parallel.Application _ _ _ _ IHf IHa).
+    - let proof i1 := inversion _ _ p.
+      match f' with | k | g v | c' end.
+      + ex i1 quodlibet.
+      + ex i1 quodlibet.
+      + leibniz (development.case.recurrence.abstraction c) in IHf.
+        let proof i2 := inversion _ _ IHf.
+        ipso (Parallel.Contraction c' (develop c) a' (develop a) i2 IHa).
   }
   lemma at_abstraction
     : \forall (b : Lambda) (b' : Lambda),
@@ -1746,8 +1746,8 @@ Proof.
         -> Parallel (Lambda.Abstraction b') (develop (Lambda.Abstraction b)).
   {
     intros b b' p IHb.
-    leibniz (development.case.recurrence.abstraction &b) in |- *.
-    ipso (Parallel.Abstraction _ _ &IHb).
+    leibniz (development.case.recurrence.abstraction b) in |- *.
+    ipso (Parallel.Abstraction _ _ IHb).
   }
   lemma at_contraction
     : \forall (b : Lambda) (b' : Lambda) (a : Lambda) (a' : Lambda),
@@ -1755,26 +1755,26 @@ Proof.
         -> Parallel (instantiate a' b') (develop (Lambda.Application (Lambda.Abstraction b) a)).
   {
     intros b b' a a' p IHb o IHa.
-    leibniz (development.case.recurrence.application (Lambda.Abstraction &b) &a) in |- *.
+    leibniz (development.case.recurrence.application (Lambda.Abstraction b) a) in |- *.
     lemma pointwise
       : \forall (n : \Nat0),
           Parallel
-            (Binding.De.Bruijn.extend &a' Lambda.Index n)
-            (Binding.De.Bruijn.extend (develop &a) Lambda.Index n).
+            (Binding.De.Bruijn.extend a' Lambda.Index n)
+            (Binding.De.Bruijn.extend (develop a) Lambda.Index n).
     {
       intros n.
-      match &n with | | m end.
-      - ipso &IHa.
-      - match &m with | | q end.
+      match n with | | m end.
+      - ipso IHa.
+      - match m with | | q end.
         + ipso (Parallel.Index Nat0.Zero).
-        + ipso (Parallel.Index (Nat0.Positive &q)).
+        + ipso (Parallel.Index (Nat0.Positive q)).
     }
-    ipso (parallel.substitution _ _ _ _ &IHb &pointwise).
+    ipso (parallel.substitution _ _ _ _ IHb pointwise).
   }
   let proof facto
     := Parallel.induction
       (\fun (c : Lambda) (c' : Lambda) . Parallel c' (develop c))
-      &at_index &at_application &at_abstraction &at_contraction &t &u &h.
+      at_index at_application at_abstraction at_contraction t u h.
   ipso facto.
 Qed.
 
@@ -1784,10 +1784,10 @@ Theorem diamond
       Parallel t u -> Parallel t v -> \forsome (w : Lambda), Parallel u w \Conjunction Parallel v w.
 Proof.
   intros t u v h k.
-  exists (develop &t).
+  exists (develop t).
   divide et impera.
-  - ipso (parallel.triangle &t &u &h).
-  - ipso (parallel.triangle &t &v &k).
+  - ipso (parallel.triangle t u h).
+  - ipso (parallel.triangle t v k).
 Qed.
 
 End parallel. (* Lambda.Law.parallel *)
@@ -1798,14 +1798,14 @@ Module reduction. (* Lambda.Law.reduction *)
 Theorem reflexivity : \forall (t : Lambda), Reduction t t.
 Proof.
   intros t.
-  ipso (Closure.Reflexive.Law.reflexivity &t).
+  ipso (Closure.Reflexive.Law.reflexivity t).
 Qed.
 
 (* Lambda.Law.reduction.inclusion *)
 Theorem inclusion : \forall (t : Lambda) (u : Lambda), Step t u -> Reduction t u.
 Proof.
   intros t u h.
-  ipso (Closure.Reflexive.Law.inclusion &t &u (Closure.Transitive.Law.inclusion &t &u &h)).
+  ipso (Closure.Reflexive.Law.inclusion t u (Closure.Transitive.Law.inclusion t u h)).
 Qed.
 
 (* Lambda.Law.reduction.transitivity *)
@@ -1814,7 +1814,7 @@ Theorem transitivity
       Reduction t u -> Reduction u v -> Reduction t v.
 Proof.
   intros t u v h k.
-  ipso (Closure.Reflexive.Law.transitivity &t &u &v &h &k).
+  ipso (Closure.Reflexive.Law.transitivity t u v h k).
 Qed.
 
 (* A context that takes a step to a step takes a reduction to a reduction. *)
@@ -1826,19 +1826,19 @@ Lemma context
       -> \forall (x : Lambda) (y : Lambda), Reduction x y -> Reduction (F x) (F y).
 Proof.
   intros F c x y h.
-  apply \delta-reduction Reduction, Closure.Reflexive to &h |- *.
-  apply \beta-reduction to &h |- *.
-  match &h with | e | chain end.
-  - ipso ((congru &F, &e) \disj _).
+  apply \delta-reduction Reduction, Closure.Reflexive to h |- *.
+  apply \beta-reduction to h |- *.
+  match h with | e | chain end.
+  - ipso ((congru F, e) \disj _).
   - let proof facto
       := Closure.Transitive.induction Lambda Step
-        (\fun (a : Lambda) (b : Lambda) . Closure.Transitive Step (&F a) (&F b))
+        (\fun (a : Lambda) (b : Lambda) . Closure.Transitive Step (F a) (F b))
         (\fun (a : Lambda) (b : Lambda) (s : Step a b) .
-          Closure.Transitive.Law.inclusion (&F a) (&F b) (&c a b s))
+          Closure.Transitive.Law.inclusion (F a) (F b) (c a b s))
         (\fun (a : Lambda) (b : Lambda) (d : Lambda) (s : Step a b) _
-            (IH : Closure.Transitive Step (&F b) (&F d)) .
-          Closure.Transitive.Extension Step (&F a) (&F b) (&F d) (&c a b s) IH)
-        &x &y &chain.
+            (IH : Closure.Transitive Step (F b) (F d)) .
+          Closure.Transitive.Extension Step (F a) (F b) (F d) (c a b s) IH)
+        x y chain.
     disj _, facto.
 Qed.
 
@@ -1852,13 +1852,13 @@ Theorem application
 Proof.
   intros f f' u u' hf hu.
   let proof facto
-    := reduction.transitivity _ (Lambda.Application &f' &u) _
-      (reduction.context (\fun (x : Lambda) . Lambda.Application x &u)
-        (\fun (x : Lambda) (y : Lambda) (s : Step x y) . Step.Function x y &u s)
-        &f &f' &hf)
-      (reduction.context (\fun (x : Lambda) . Lambda.Application &f' x)
-        (\fun (x : Lambda) (y : Lambda) (s : Step x y) . Step.Argument &f' x y s)
-        &u &u' &hu).
+    := reduction.transitivity _ (Lambda.Application f' u) _
+      (reduction.context (\fun (x : Lambda) . Lambda.Application x u)
+        (\fun (x : Lambda) (y : Lambda) (s : Step x y) . Step.Function x y u s)
+        f f' hf)
+      (reduction.context (\fun (x : Lambda) . Lambda.Application f' x)
+        (\fun (x : Lambda) (y : Lambda) (s : Step x y) . Step.Argument f' x y s)
+        u u' hu).
   ipso facto.
 Qed.
 
@@ -1868,7 +1868,7 @@ Theorem abstraction
       Reduction b b' -> Reduction (Lambda.Abstraction b) (Lambda.Abstraction b').
 Proof.
   intros b b' h.
-  ipso (reduction.context Lambda.Abstraction Step.Body &b &b' &h).
+  ipso (reduction.context Lambda.Abstraction Step.Body b b' h).
 Qed.
 
 End congruence. (* Lambda.Law.reduction.congruence *)
@@ -1892,7 +1892,7 @@ Proof.
           (reduction.congruence.application _ _ _ _
             (reduction.congruence.abstraction b b' IHb) IHa)
           (reduction.inclusion _ _ (Step.Contraction b' a')))
-      &t &u &h.
+      t u h.
   ipso facto.
 Qed.
 
@@ -1915,28 +1915,28 @@ Proof.
         -> \forsome (w : Lambda), Reduction y w \Conjunction Parallel z w.
   {
     intros x z r.
-    apply \delta-reduction Reduction, Closure.Reflexive to &r.
-    apply \beta-reduction to &r.
-    match &r with | e | chain end.
+    apply \delta-reduction Reduction, Closure.Reflexive to r.
+    apply \beta-reduction to r.
+    match r with | e | chain end.
     - intros y p.
-      exists &y.
+      exists y.
       divide et impera.
-      + ipso (reduction.reflexivity &y).
-      + leibniz (symm &e) in |- *.
-        ipso &p.
+      + ipso (reduction.reflexivity y).
+      + leibniz (symm e) in |- *.
+        ipso p.
     - lemma base
         : \forall (a : Lambda) (c : Lambda), Step a c
             -> \forall (y : Lambda), Parallel a y
             -> \forsome (w : Lambda), Reduction y w \Conjunction Parallel c w.
       {
         intros a c s y p.
-        let proof d := parallel.diamond &a &y &c &p (parallel.inclusion &a &c &s).
-        match &d with | w j end.
-        match &j with | j1 j2 end.
-        exists &w.
+        let proof d := parallel.diamond a y c p (parallel.inclusion a c s).
+        match d with | w j end.
+        match j with | j1 j2 end.
+        exists w.
         divide et impera.
-        + ipso (reduction.parallel &y &w &j1).
-        + ipso &j2.
+        + ipso (reduction.parallel y w j1).
+        + ipso j2.
       }
       lemma more
         : \forall (a : Lambda) (b : Lambda) (c : Lambda),
@@ -1947,46 +1947,46 @@ Proof.
             -> \forsome (w : Lambda), Reduction y w \Conjunction Parallel c w.
       {
         intros a b c s rest IH y p.
-        let proof d := parallel.diamond &a &y &b &p (parallel.inclusion &a &b &s).
-        match &d with | w1 j end.
-        match &j with | j1 j2 end.
-        let proof g := &IH &w1 &j2.
-        match &g with | w l end.
-        match &l with | l1 l2 end.
-        exists &w.
+        let proof d := parallel.diamond a y b p (parallel.inclusion a b s).
+        match d with | w1 j end.
+        match j with | j1 j2 end.
+        let proof g := IH w1 j2.
+        match g with | w l end.
+        match l with | l1 l2 end.
+        exists w.
         divide et impera.
-        + ipso (reduction.transitivity &y &w1 &w (reduction.parallel &y &w1 &j1) &l1).
-        + ipso &l2.
+        + ipso (reduction.transitivity y w1 w (reduction.parallel y w1 j1) l1).
+        + ipso l2.
       }
       let proof facto
         := Closure.Transitive.induction Lambda Step
           (\fun (a : Lambda) (c : Lambda) .
             \forall (y : Lambda), Parallel a y
               -> \forsome (w : Lambda), Reduction y w \Conjunction Parallel c w)
-          &base &more &x &z &chain.
+          base more x z chain.
       ipso facto.
   }
-  apply \delta-reduction Reduction, Closure.Reflexive to &h.
-  apply \beta-reduction to &h.
-  match &h with | e | chain end.
-  - exists &v.
+  apply \delta-reduction Reduction, Closure.Reflexive to h.
+  apply \beta-reduction to h.
+  match h with | e | chain end.
+  - exists v.
     divide et impera.
-    + leibniz (symm &e) in |- *.
-      ipso &k.
-    + ipso (reduction.reflexivity &v).
+    + leibniz (symm e) in |- *.
+      ipso k.
+    + ipso (reduction.reflexivity v).
   - lemma base
       : \forall (a : Lambda) (c : Lambda), Step a c
           -> \forall (y : Lambda), Reduction a y
           -> \forsome (w : Lambda), Reduction c w \Conjunction Reduction y w.
     {
       intros a c s y r.
-      let proof d := &strip &a &y &r &c (parallel.inclusion &a &c &s).
-      match &d with | w j end.
-      match &j with | j1 j2 end.
-      exists &w.
+      let proof d := strip a y r c (parallel.inclusion a c s).
+      match d with | w j end.
+      match j with | j1 j2 end.
+      exists w.
       divide et impera.
-      + ipso &j1.
-      + ipso (reduction.parallel &y &w &j2).
+      + ipso j1.
+      + ipso (reduction.parallel y w j2).
     }
     lemma more
       : \forall (a : Lambda) (b : Lambda) (c : Lambda),
@@ -1997,23 +1997,23 @@ Proof.
           -> \forsome (w : Lambda), Reduction c w \Conjunction Reduction y w.
     {
       intros a b c s rest IH y r.
-      let proof d := &strip &a &y &r &b (parallel.inclusion &a &b &s).
-      match &d with | w1 j end.
-      match &j with | j1 j2 end.
-      let proof g := &IH &w1 &j1.
-      match &g with | w l end.
-      match &l with | l1 l2 end.
-      exists &w.
+      let proof d := strip a y r b (parallel.inclusion a b s).
+      match d with | w1 j end.
+      match j with | j1 j2 end.
+      let proof g := IH w1 j1.
+      match g with | w l end.
+      match l with | l1 l2 end.
+      exists w.
       divide et impera.
-      + ipso &l1.
-      + ipso (reduction.transitivity &y &w1 &w (reduction.parallel &y &w1 &j2) &l2).
+      + ipso l1.
+      + ipso (reduction.transitivity y w1 w (reduction.parallel y w1 j2) l2).
     }
     let proof facto
       := Closure.Transitive.induction Lambda Step
         (\fun (a : Lambda) (c : Lambda) .
           \forall (y : Lambda), Reduction a y
             -> \forsome (w : Lambda), Reduction c w \Conjunction Reduction y w)
-        &base &more &t &u &chain &v &k.
+        base more t u chain v k.
     ipso facto.
 Qed.
 
@@ -2157,11 +2157,11 @@ Module left. (* Lambda.Simple.Law.arrow.left *)
 Theorem acyclicity : \forall (a : Simple) (b : Simple), \neg (Lambda.Simple.Arrow a b = a).
 Proof.
   intros a.
-  match &a with | Base n | Arrow (a1 by IH1) (a2 by IH2) end by Lambda.Simple.induction.
+  match a with | Base n | Arrow (a1 by IH1) (a2 by IH2) end by Lambda.Simple.induction.
   - quod est absurdum.
   - intros b e.
-    exue &e |- e1 e2.
-    ex (&IH1 &a2 &e1) quodlibet.
+    exue e |- e1 e2.
+    ex (IH1 a2 e1) quodlibet.
 Qed.
 
 End left. (* Lambda.Simple.Law.arrow.left *)
@@ -2175,13 +2175,13 @@ Theorem step
   : \forall (a : Simple) (t : Lambda) (u : Lambda), Reducible a t -> Step t u -> Reducible a u.
 Proof.
   intros a.
-  match &a with | Base n | Arrow (b by IHb) (c by IHc) end by Lambda.Simple.induction.
+  match a with | Base n | Arrow (b by IHb) (c by IHc) end by Lambda.Simple.induction.
   - intros t u h s.
-    ipso (Lambda.Law.normalization.strong_step &t &u &h &s).
+    ipso (Lambda.Law.normalization.strong_step t u h s).
   - intros t u h s v r.
     let proof facto
-      := &IHc (Lambda.Application &t &v) (Lambda.Application &u &v) (&h &v &r)
-        (Step.Function &t &u &v &s).
+      := IHc (Lambda.Application t v) (Lambda.Application u v) (h v r)
+        (Step.Function t u v s).
     ipso facto.
 Qed.
 
@@ -2198,54 +2198,54 @@ Lemma normalization_neutrality
                         -> Reducible a t).
 Proof.
   intros a.
-  match &a with | Base n | Arrow (b by IHb) (c by IHc) end by Lambda.Simple.induction.
+  match a with | Base n | Arrow (b by IHb) (c by IHc) end by Lambda.Simple.induction.
   - divide et impera.
     + ut supra.
     + intros t g k.
-      ipso (Accessible.introduction &k).
-  - match &IHb with | normalizing_b neutral_b end.
-    match &IHc with | normalizing_c neutral_c end.
-    lemma none : \forall (u : Lambda), Step (Lambda.Index Nat0.Zero) u -> Reducible &b u.
+      ipso (Accessible.introduction k).
+  - match IHb with | normalizing_b neutral_b end.
+    match IHc with | normalizing_c neutral_c end.
+    lemma none : \forall (u : Lambda), Step (Lambda.Index Nat0.Zero) u -> Reducible b u.
     {
       intros u s.
-      ex (Lambda.Law.step.from_index Nat0.Zero &u &s) quodlibet.
+      ex (Lambda.Law.step.from_index Nat0.Zero u s) quodlibet.
     }
-    let proof zero := &neutral_b (Lambda.Index Nat0.Zero) \verum &none.
+    let proof zero := neutral_b (Lambda.Index Nat0.Zero) \verum none.
     divide et impera.
     + intros t h.
       let proof facto
-        := Lambda.Law.normalization.strong_function &t (Lambda.Index Nat0.Zero)
-          (&normalizing_c _ (&h (Lambda.Index Nat0.Zero) &zero)).
+        := Lambda.Law.normalization.strong_function t (Lambda.Index Nat0.Zero)
+          (normalizing_c _ (h (Lambda.Index Nat0.Zero) zero)).
       ipso facto.
     + intros t g k v r.
       lemma descent
         : Induction.Step (\swap Step)
-            (\fun (x : Lambda) . Reducible &b x -> Reducible &c (Lambda.Application &t x)).
+            (\fun (x : Lambda) . Reducible b x -> Reducible c (Lambda.Application t x)).
       {
         intros x recurse q.
         lemma reducts
-          : \forall (w : Lambda), Step (Lambda.Application &t &x) w -> Reducible &c w.
+          : \forall (w : Lambda), Step (Lambda.Application t x) w -> Reducible c w.
         {
           intros w s.
-          let proof d := Lambda.Law.step.from_application &t &x &w &s.
-          match &d with | d1 | d2 end.
-          - match &d1 with | e j end.
-            match &j with | j1 j2 end.
-            leibniz &j1 in &g.
-            ex &g quodlibet.
-          - match &d2 with | d3 | d4 end.
-            + match &d3 with | t' j end.
-              match &j with | j1 j2 end.
-              leibniz &j2 in |- *.
-              ipso (&k &t' &j1 &x &q).
-            + match &d4 with | x' j end.
-              match &j with | j1 j2 end.
-              leibniz &j2 in |- *.
-              ipso (&recurse &x' &j1 (reducibility.step &b &x &x' &q &j1)).
+          let proof d := Lambda.Law.step.from_application t x w s.
+          match d with | d1 | d2 end.
+          - match d1 with | e j end.
+            match j with | j1 j2 end.
+            leibniz j1 in g.
+            ex g quodlibet.
+          - match d2 with | d3 | d4 end.
+            + match d3 with | t' j end.
+              match j with | j1 j2 end.
+              leibniz j2 in |- *.
+              ipso (k t' j1 x q).
+            + match d4 with | x' j end.
+              match j with | j1 j2 end.
+              leibniz j2 in |- *.
+              ipso (recurse x' j1 (reducibility.step b x x' q j1)).
         }
-        ipso (&neutral_c (Lambda.Application &t &x) \verum &reducts).
+        ipso (neutral_c (Lambda.Application t x) \verum reducts).
       }
-      ipso (Accessible.recursion &descent &v (&normalizing_b &v &r) &r).
+      ipso (Accessible.recursion descent v (normalizing_b v r) r).
 Qed.
 
 (* Lambda.Simple.Law.reducibility.normalization *)
@@ -2253,9 +2253,9 @@ Theorem normalization
   : \forall (a : Simple) (t : Lambda), Reducible a t -> Normalizing.Strong t.
 Proof.
   intros a.
-  let proof j := reducibility.normalization_neutrality &a.
-  match &j with | j1 j2 end.
-  ipso &j1.
+  let proof j := reducibility.normalization_neutrality a.
+  match j with | j1 j2 end.
+  ipso j1.
 Qed.
 
 (* Lambda.Simple.Law.reducibility.neutrality *)
@@ -2264,9 +2264,9 @@ Theorem neutrality
       Neutral t -> (\forall (u : Lambda), Step t u -> Reducible a u) -> Reducible a t.
 Proof.
   intros a.
-  let proof j := reducibility.normalization_neutrality &a.
-  match &j with | j1 j2 end.
-  ipso &j2.
+  let proof j := reducibility.normalization_neutrality a.
+  match j with | j1 j2 end.
+  ipso j2.
 Qed.
 
 (* An index is reducible at every type. *)
@@ -2275,12 +2275,12 @@ Qed.
 Lemma index_reducible : \forall (a : Simple) (n : \Nat0), Reducible a (Lambda.Index n).
 Proof.
   intros a n.
-  lemma none : \forall (u : Lambda), Step (Lambda.Index &n) u -> Reducible &a u.
+  lemma none : \forall (u : Lambda), Step (Lambda.Index n) u -> Reducible a u.
   {
     intros u s.
-    ex (Lambda.Law.step.from_index &n &u &s) quodlibet.
+    ex (Lambda.Law.step.from_index n u s) quodlibet.
   }
-  ipso (reducibility.neutrality &a (Lambda.Index &n) \verum &none).
+  ipso (reducibility.neutrality a (Lambda.Index n) \verum none).
 Qed.
 
 (* An abstraction is reducible at [Arrow a b] when its body, with any term
@@ -2297,87 +2297,87 @@ Proof.
   lemma inner
     : \forall (t : Lambda),
         (\forall (t' : Lambda), Step t t'
-          -> (\forall (u : Lambda), Reducible &a u -> Reducible &b (instantiate u t'))
-          -> \forall (u : Lambda), Reducible &a u
-          -> Reducible &b (Lambda.Application (Lambda.Abstraction t') u))
-        -> (\forall (u : Lambda), Reducible &a u -> Reducible &b (instantiate u t))
-        -> \forall (u : Lambda), Normalizing.Strong u -> Reducible &a u
-        -> Reducible &b (Lambda.Application (Lambda.Abstraction t) u).
+          -> (\forall (u : Lambda), Reducible a u -> Reducible b (instantiate u t'))
+          -> \forall (u : Lambda), Reducible a u
+          -> Reducible b (Lambda.Application (Lambda.Abstraction t') u))
+        -> (\forall (u : Lambda), Reducible a u -> Reducible b (instantiate u t))
+        -> \forall (u : Lambda), Normalizing.Strong u -> Reducible a u
+        -> Reducible b (Lambda.Application (Lambda.Abstraction t) u).
   {
     intros t' outer k u nu.
     lemma descent
       : Induction.Step (\swap Step)
           (\fun (x : Lambda) .
-            Reducible &a x -> Reducible &b (Lambda.Application (Lambda.Abstraction &t') x)).
+            Reducible a x -> Reducible b (Lambda.Application (Lambda.Abstraction t') x)).
     {
       intros x recurse q.
       lemma reducts
         : \forall (w : Lambda),
-            Step (Lambda.Application (Lambda.Abstraction &t') &x) w -> Reducible &b w.
+            Step (Lambda.Application (Lambda.Abstraction t') x) w -> Reducible b w.
       {
         intros w s.
-        let proof d := Lambda.Law.step.from_application (Lambda.Abstraction &t') &x &w &s.
-        match &d with | d1 | d2 end.
-        - match &d1 with | e j end.
-          match &j with | j1 j2 end.
-          exue &j1 |- j3.
+        let proof d := Lambda.Law.step.from_application (Lambda.Abstraction t') x w s.
+        match d with | d1 | d2 end.
+        - match d1 with | e j end.
+          match j with | j1 j2 end.
+          exue j1 |- j3.
           leibniz?
-            &j2,
-            &j3
+            j2,
+            j3
             in |- *.
-          ipso (&k &x &q).
-        - match &d2 with | d3 | d4 end.
-          + match &d3 with | f' j end.
-            match &j with | j1 j2 end.
-            let proof l := Lambda.Law.step.from_abstraction &t' &f' &j1.
-            match &l with | t'' i end.
-            match &i with | i1 i2 end.
+          ipso (k x q).
+        - match d2 with | d3 | d4 end.
+          + match d3 with | f' j end.
+            match j with | j1 j2 end.
+            let proof l := Lambda.Law.step.from_abstraction t' f' j1.
+            match l with | t'' i end.
+            match i with | i1 i2 end.
             leibniz
-              -> &j2,
-              -> &i2
+              -> j2,
+              -> i2
               in |- *.
             lemma later
-              : \forall (v : Lambda), Reducible &a v -> Reducible &b (instantiate v &t'').
+              : \forall (v : Lambda), Reducible a v -> Reducible b (instantiate v t'').
             {
               intros v r.
               let proof facto
-                := reducibility.step &b (instantiate &v &t') (instantiate &v &t'') (&k &v &r)
-                  (Lambda.Law.step.substitution (Binding.De.Bruijn.extend &v Lambda.Index) &t' &t''
-                    &i1).
+                := reducibility.step b (instantiate v t') (instantiate v t'') (k v r)
+                  (Lambda.Law.step.substitution (Binding.De.Bruijn.extend v Lambda.Index) t' t''
+                    i1).
               ipso facto.
             }
-            ipso (&outer &t'' &i1 &later &x &q).
-          + match &d4 with | x' j end.
-            match &j with | j1 j2 end.
-            leibniz &j2 in |- *.
-            ipso (&recurse &x' &j1 (reducibility.step &a &x &x' &q &j1)).
+            ipso (outer t'' i1 later x q).
+          + match d4 with | x' j end.
+            match j with | j1 j2 end.
+            leibniz j2 in |- *.
+            ipso (recurse x' j1 (reducibility.step a x x' q j1)).
       }
       ipso
-        (reducibility.neutrality &b (Lambda.Application (Lambda.Abstraction &t') &x) \verum
-          &reducts).
+        (reducibility.neutrality b (Lambda.Application (Lambda.Abstraction t') x) \verum
+          reducts).
     }
-    ipso (Accessible.recursion &descent &u &nu).
+    ipso (Accessible.recursion descent u nu).
   }
   lemma descent
     : Induction.Step (\swap Step)
         (\fun (x : Lambda) .
-          (\forall (u : Lambda), Reducible &a u -> Reducible &b (instantiate u x))
-          -> \forall (u : Lambda), Reducible &a u
-          -> Reducible &b (Lambda.Application (Lambda.Abstraction x) u)).
+          (\forall (u : Lambda), Reducible a u -> Reducible b (instantiate u x))
+          -> \forall (u : Lambda), Reducible a u
+          -> Reducible b (Lambda.Application (Lambda.Abstraction x) u)).
   {
     intros x recurse k u r.
-    ipso (&inner &x &recurse &k &u (reducibility.normalization &a &u &r) &r).
+    ipso (inner x recurse k u (reducibility.normalization a u r) r).
   }
-  lemma body : Normalizing.Strong &t.
+  lemma body : Normalizing.Strong t.
   {
-    let proof r := &h (Lambda.Index Nat0.Zero) (reducibility.index_reducible &a Nat0.Zero).
-    let proof n := reducibility.normalization &b _ &r.
+    let proof r := h (Lambda.Index Nat0.Zero) (reducibility.index_reducible a Nat0.Zero).
+    let proof n := reducibility.normalization b _ r.
     let proof facto
       := Lambda.Law.normalization.strong_substitution
-        (Binding.De.Bruijn.extend (Lambda.Index Nat0.Zero) Lambda.Index) &t &n.
+        (Binding.De.Bruijn.extend (Lambda.Index Nat0.Zero) Lambda.Index) t n.
     ipso facto.
   }
-  ipso (Accessible.recursion &descent &t &body &h).
+  ipso (Accessible.recursion descent t body h).
 Qed.
 
 End reducibility. (* Lambda.Simple.Law.reducibility *)
@@ -2402,7 +2402,7 @@ Proof.
       (\fun (c' : Context) (m : \Nat0) (d : Simple) . (\identity))
       (\fun (c' : Context) (g : Lambda) (v : Lambda) (e : Simple) (d : Simple) _ _ _ _ . \verum)
       (\fun (c' : Context) (t : Lambda) (e : Simple) (d : Simple) _ _ . \verum)
-      &c (Lambda.Index &n) &a &h.
+      c (Lambda.Index n) a h.
   ipso facto.
 Qed.
 
@@ -2430,7 +2430,7 @@ Proof.
           (p : Typing c' g (Lambda.Simple.Arrow a d)) _ (q : Typing c' v a) _ .
         Exists.introduction a (p \conj q))
       (\fun (c' : Context) (t : Lambda) (a : Simple) (d : Simple) _ _ . \verum)
-      &c (Lambda.Application &f &u) &b &h.
+      c (Lambda.Application f u) b h.
   ipso facto.
 Qed.
 
@@ -2464,7 +2464,7 @@ Proof.
       (\fun (c' : Context) (t' : Lambda) (a : Simple) (b : Simple)
           (p : Typing (Binding.De.Bruijn.extend (Some a) c') t' b) _ .
         p)
-      &c (Lambda.Abstraction &t) &d &h.
+      c (Lambda.Abstraction t) d h.
   ipso facto.
 Qed.
 
@@ -2482,7 +2482,7 @@ Proof.
             -> Typing d (rename r (Lambda.Index n)) a.
   {
     intros c' n a' e r' d' k'.
-    ipso (Typing.Index &d' (&r' &n) &a' (&k' &n &a' &e)).
+    ipso (Typing.Index d' (r' n) a' (k' n a' e)).
   }
   lemma at_application
     : \forall (c : Context) (f : Lambda) (u : Lambda) (a : Simple) (b : Simple),
@@ -2499,8 +2499,8 @@ Proof.
             -> Typing d (rename r (Lambda.Application f u)) b.
   {
     intros c' f u a' b p IHf o IHu r' d' k'.
-    leibniz (Lambda.Law.renaming.case.recurrence.application &r' &f &u) in |- *.
-    ipso (Typing.Application _ _ _ _ _ (&IHf &r' &d' &k') (&IHu &r' &d' &k')).
+    leibniz (Lambda.Law.renaming.case.recurrence.application r' f u) in |- *.
+    ipso (Typing.Application _ _ _ _ _ (IHf r' d' k') (IHu r' d' k')).
   }
   lemma at_abstraction
     : \forall (c : Context) (t : Lambda) (a : Simple) (b : Simple),
@@ -2516,38 +2516,38 @@ Proof.
     intros c' t' a' b p IHt r' d' k'.
     lemma step
       : \forall (m : \Nat0) (z : Simple),
-          Binding.De.Bruijn.extend (Some &a') &c' (\increment m) = Some z
-          -> Binding.De.Bruijn.extend (Some &a') &d'
-              (Binding.De.Bruijn.lift &r' (\increment m))
+          Binding.De.Bruijn.extend (Some a') c' (\increment m) = Some z
+          -> Binding.De.Bruijn.extend (Some a') d'
+              (Binding.De.Bruijn.lift r' (\increment m))
             = Some z.
     {
       intros m z g.
-      leibniz (Lambda.Law.extension_increment (Some &a') &c' &m) in &g.
+      leibniz (Lambda.Law.extension_increment (Some a') c' m) in g.
       leibniz
-        -> (Lambda.Law.renaming_lift_increment &r' &m),
-        -> (Lambda.Law.extension_increment (Some &a') &d' (&r' &m))
+        -> (Lambda.Law.renaming_lift_increment r' m),
+        -> (Lambda.Law.extension_increment (Some a') d' (r' m))
         in |- *.
-      ipso (&k' &m &z &g).
+      ipso (k' m z g).
     }
     lemma zero
       : \forall (z : Simple),
-          Binding.De.Bruijn.extend (Some &a') &c' Nat0.Zero = Some z
-          -> Binding.De.Bruijn.extend (Some &a') &d' (Binding.De.Bruijn.lift &r' Nat0.Zero)
+          Binding.De.Bruijn.extend (Some a') c' Nat0.Zero = Some z
+          -> Binding.De.Bruijn.extend (Some a') d' (Binding.De.Bruijn.lift r' Nat0.Zero)
             = Some z.
     {
       ut supra.
     }
     lemma lifted
       : \forall (m : \Nat0) (z : Simple),
-          Binding.De.Bruijn.extend (Some &a') &c' m = Some z
-          -> Binding.De.Bruijn.extend (Some &a') &d' (Binding.De.Bruijn.lift &r' m) = Some z.
+          Binding.De.Bruijn.extend (Some a') c' m = Some z
+          -> Binding.De.Bruijn.extend (Some a') d' (Binding.De.Bruijn.lift r' m) = Some z.
     {
-      ipso (Lambda.Law.index_cases _ &zero &step).
+      ipso (Lambda.Law.index_cases _ zero step).
     }
     let proof facto
       := Typing.Abstraction _ _ _ _
-        (&IHt (Binding.De.Bruijn.lift &r') (Binding.De.Bruijn.extend (Some &a') &d') &lifted).
-    leibniz (Lambda.Law.renaming.case.recurrence.abstraction &r' &t') in |- *.
+        (IHt (Binding.De.Bruijn.lift r') (Binding.De.Bruijn.extend (Some a') d') lifted).
+    leibniz (Lambda.Law.renaming.case.recurrence.abstraction r' t') in |- *.
     ipso facto.
   }
   let proof facto
@@ -2556,7 +2556,7 @@ Proof.
         \forall (r' : \Nat0 -> \Nat0) (d' : Context),
           (\forall (m : \Nat0) (z : Simple), c' m = Some z -> d' (r' m) = Some z)
           -> Typing d' (rename r' x) a')
-      &at_index &at_application &at_abstraction &c &t &a &h &r &d &k.
+      at_index at_application at_abstraction c t a h r d k.
   ipso facto.
 Qed.
 
@@ -2569,15 +2569,15 @@ Proof.
   intros c t a b h.
   lemma shifted
     : \forall (n : \Nat0) (z : Simple),
-        &c n = Some z -> Binding.De.Bruijn.extend (Some &b) &c (\increment n) = Some z.
+        c n = Some z -> Binding.De.Bruijn.extend (Some b) c (\increment n) = Some z.
   {
     intros n z e.
-    leibniz (Lambda.Law.extension_increment (Some &b) &c &n) in |- *.
-    ipso &e.
+    leibniz (Lambda.Law.extension_increment (Some b) c n) in |- *.
+    ipso e.
   }
   let proof facto
     := typing.renaming
-      (\increment) &c (Binding.De.Bruijn.extend (Some &b) &c) &t &a &shifted &h.
+      (\increment) c (Binding.De.Bruijn.extend (Some b) c) t a shifted h.
   ipso facto.
 Qed.
 
@@ -2595,7 +2595,7 @@ Proof.
             -> Typing d (substitute s (Lambda.Index n)) a.
   {
     intros c' n a' e s' d' k'.
-    ipso (&k' &n &a' &e).
+    ipso (k' n a' e).
   }
   lemma at_application
     : \forall (c : Context) (f : Lambda) (u : Lambda) (a : Simple) (b : Simple),
@@ -2612,8 +2612,8 @@ Proof.
             -> Typing d (substitute s (Lambda.Application f u)) b.
   {
     intros c' f u a' b p IHf o IHu s' d' k'.
-    leibniz (Lambda.Law.substitution.case.recurrence.application &s' &f &u) in |- *.
-    ipso (Typing.Application _ _ _ _ _ (&IHf &s' &d' &k') (&IHu &s' &d' &k')).
+    leibniz (Lambda.Law.substitution.case.recurrence.application s' f u) in |- *.
+    ipso (Typing.Application _ _ _ _ _ (IHf s' d' k') (IHu s' d' k')).
   }
   lemma at_abstraction
     : \forall (c : Context) (t : Lambda) (a : Simple) (b : Simple),
@@ -2629,33 +2629,33 @@ Proof.
     intros c' t' a' b p IHt s' d' k'.
     lemma step
       : \forall (m : \Nat0) (z : Simple),
-          Binding.De.Bruijn.extend (Some &a') &c' (\increment m) = Some z
-          -> Typing (Binding.De.Bruijn.extend (Some &a') &d') (lift &s' (\increment m)) z.
+          Binding.De.Bruijn.extend (Some a') c' (\increment m) = Some z
+          -> Typing (Binding.De.Bruijn.extend (Some a') d') (lift s' (\increment m)) z.
     {
       intros m z g.
-      leibniz (Lambda.Law.extension_increment (Some &a') &c' &m) in &g.
-      leibniz (Lambda.Law.lift_increment &s' &m) in |- *.
-      ipso (typing.weakening &d' (&s' &m) &z &a' (&k' &m &z &g)).
+      leibniz (Lambda.Law.extension_increment (Some a') c' m) in g.
+      leibniz (Lambda.Law.lift_increment s' m) in |- *.
+      ipso (typing.weakening d' (s' m) z a' (k' m z g)).
     }
     lemma zero
       : \forall (z : Simple),
-          Binding.De.Bruijn.extend (Some &a') &c' Nat0.Zero = Some z
-          -> Typing (Binding.De.Bruijn.extend (Some &a') &d') (lift &s' Nat0.Zero) z.
+          Binding.De.Bruijn.extend (Some a') c' Nat0.Zero = Some z
+          -> Typing (Binding.De.Bruijn.extend (Some a') d') (lift s' Nat0.Zero) z.
     {
       intros z g.
-      ipso (Typing.Index (Binding.De.Bruijn.extend (Some &a') &d') Nat0.Zero &z &g).
+      ipso (Typing.Index (Binding.De.Bruijn.extend (Some a') d') Nat0.Zero z g).
     }
     lemma lifted
       : \forall (m : \Nat0) (z : Simple),
-          Binding.De.Bruijn.extend (Some &a') &c' m = Some z
-          -> Typing (Binding.De.Bruijn.extend (Some &a') &d') (lift &s' m) z.
+          Binding.De.Bruijn.extend (Some a') c' m = Some z
+          -> Typing (Binding.De.Bruijn.extend (Some a') d') (lift s' m) z.
     {
-      ipso (Lambda.Law.index_cases _ &zero &step).
+      ipso (Lambda.Law.index_cases _ zero step).
     }
     let proof facto
       := Typing.Abstraction _ _ _ _
-        (&IHt (lift &s') (Binding.De.Bruijn.extend (Some &a') &d') &lifted).
-    leibniz (Lambda.Law.substitution.case.recurrence.abstraction &s' &t') in |- *.
+        (IHt (lift s') (Binding.De.Bruijn.extend (Some a') d') lifted).
+    leibniz (Lambda.Law.substitution.case.recurrence.abstraction s' t') in |- *.
     ipso facto.
   }
   let proof facto
@@ -2664,7 +2664,7 @@ Proof.
         \forall (s' : \Nat0 -> Lambda) (d' : Context),
           (\forall (m : \Nat0) (z : Simple), c' m = Some z -> Typing d' (s' m) z)
           -> Typing d' (substitute s' x) a')
-      &at_index &at_application &at_abstraction &c &t &a &h &s &d &k.
+      at_index at_application at_abstraction c t a h s d k.
   ipso facto.
 Qed.
 
@@ -2677,35 +2677,35 @@ Proof.
   intros c t u a b h k.
   lemma step
     : \forall (m : \Nat0) (z : Simple),
-        Binding.De.Bruijn.extend (Some &a) &c (\increment m) = Some z
-        -> Typing &c (Binding.De.Bruijn.extend &u Lambda.Index (\increment m)) z.
+        Binding.De.Bruijn.extend (Some a) c (\increment m) = Some z
+        -> Typing c (Binding.De.Bruijn.extend u Lambda.Index (\increment m)) z.
   {
     intros m z g.
-    leibniz (Lambda.Law.extension_increment (Some &a) &c &m) in &g.
-    leibniz (Lambda.Law.extension_increment &u Lambda.Index &m) in |- *.
-    ipso (Typing.Index &c &m &z &g).
+    leibniz (Lambda.Law.extension_increment (Some a) c m) in g.
+    leibniz (Lambda.Law.extension_increment u Lambda.Index m) in |- *.
+    ipso (Typing.Index c m z g).
   }
   lemma zero
     : \forall (z : Simple),
-        Binding.De.Bruijn.extend (Some &a) &c Nat0.Zero = Some z
-        -> Typing &c (Binding.De.Bruijn.extend &u Lambda.Index Nat0.Zero) z.
+        Binding.De.Bruijn.extend (Some a) c Nat0.Zero = Some z
+        -> Typing c (Binding.De.Bruijn.extend u Lambda.Index Nat0.Zero) z.
   {
     intros z g.
-    let proof e := Option.Law.some.injectivity &g.
-    leibniz (symm &e) in |- *.
-    ipso &k.
+    let proof e := Option.Law.some.injectivity g.
+    leibniz (symm e) in |- *.
+    ipso k.
   }
   lemma pointwise
     : \forall (n : \Nat0) (z : Simple),
-        Binding.De.Bruijn.extend (Some &a) &c n = Some z
-        -> Typing &c (Binding.De.Bruijn.extend &u Lambda.Index n) z.
+        Binding.De.Bruijn.extend (Some a) c n = Some z
+        -> Typing c (Binding.De.Bruijn.extend u Lambda.Index n) z.
   {
-    ipso (Lambda.Law.index_cases _ &zero &step).
+    ipso (Lambda.Law.index_cases _ zero step).
   }
   let proof facto
     := typing.substitution
-      (Binding.De.Bruijn.extend &u Lambda.Index) (Binding.De.Bruijn.extend (Some &a) &c) &c
-      &t &b &pointwise &h.
+      (Binding.De.Bruijn.extend u Lambda.Index) (Binding.De.Bruijn.extend (Some a) c) c
+      t b pointwise h.
   ipso facto.
 Qed.
 
@@ -2724,11 +2724,11 @@ Proof.
         -> Typing c (instantiate u b) a.
   {
     intros b v c' a' k.
-    let proof i := typing.application_inversion &c' (Lambda.Abstraction &b) &v &a' &k.
-    match &i with | e j end.
-    match &j with | j1 j2 end.
-    let proof l := typing.abstraction_inversion &c' &b (Lambda.Simple.Arrow &e &a') &j1.
-    ipso (typing.instantiation &c' &b &v &e &a' &l &j2).
+    let proof i := typing.application_inversion c' (Lambda.Abstraction b) v a' k.
+    match i with | e j end.
+    match j with | j1 j2 end.
+    let proof l := typing.abstraction_inversion c' b (Lambda.Simple.Arrow e a') j1.
+    ipso (typing.instantiation c' b v e a' l j2).
   }
   lemma in_function
     : \forall (f : Lambda) (f' : Lambda) (u : Lambda),
@@ -2738,10 +2738,10 @@ Proof.
             Typing c (Lambda.Application f u) a -> Typing c (Lambda.Application f' u) a.
   {
     intros f f' v s' IH c' a' k.
-    let proof i := typing.application_inversion &c' &f &v &a' &k.
-    match &i with | e j end.
-    match &j with | j1 j2 end.
-    ipso (Typing.Application &c' &f' &v &e &a' (&IH &c' (Lambda.Simple.Arrow &e &a') &j1) &j2).
+    let proof i := typing.application_inversion c' f v a' k.
+    match i with | e j end.
+    match j with | j1 j2 end.
+    ipso (Typing.Application c' f' v e a' (IH c' (Lambda.Simple.Arrow e a') j1) j2).
   }
   lemma in_argument
     : \forall (f : Lambda) (u : Lambda) (u' : Lambda),
@@ -2751,10 +2751,10 @@ Proof.
             Typing c (Lambda.Application f u) a -> Typing c (Lambda.Application f u') a.
   {
     intros f v v' s' IH c' a' k.
-    let proof i := typing.application_inversion &c' &f &v &a' &k.
-    match &i with | e j end.
-    match &j with | j1 j2 end.
-    ipso (Typing.Application &c' &f &v' &e &a' &j1 (&IH &c' &e &j2)).
+    let proof i := typing.application_inversion c' f v a' k.
+    match i with | e j end.
+    match j with | j1 j2 end.
+    ipso (Typing.Application c' f v' e a' j1 (IH c' e j2)).
   }
   lemma in_body
     : \forall (b : Lambda) (b' : Lambda),
@@ -2764,19 +2764,19 @@ Proof.
             Typing c (Lambda.Abstraction b) a -> Typing c (Lambda.Abstraction b') a.
   {
     intros b b' s' IH c' d k.
-    let proof l := typing.abstraction_inversion &c' &b &d &k.
-    match &d with | n | e z end.
-    - ex &l quodlibet.
+    let proof l := typing.abstraction_inversion c' b d k.
+    match d with | n | e z end.
+    - ex l quodlibet.
     - let proof facto
-        := Typing.Abstraction &c' &b' &e &z
-          (&IH (Binding.De.Bruijn.extend (Some &e) &c') &z &l).
+        := Typing.Abstraction c' b' e z
+          (IH (Binding.De.Bruijn.extend (Some e) c') z l).
       ipso facto.
   }
   let proof facto
     := Step.induction
       (\fun (x : Lambda) (y : Lambda) .
         \forall (c' : Context) (a' : Simple), Typing c' x a' -> Typing c' y a')
-      &contracting &in_function &in_argument &in_body &t &u &s &c &a &h.
+      contracting in_function in_argument in_body t u s c a h.
   ipso facto.
 Qed.
 
@@ -2786,19 +2786,19 @@ Theorem reduction
       Typing c t a -> Reduction t u -> Typing c u a.
 Proof.
   intros c t u a h k.
-  apply \delta-reduction Reduction, Closure.Reflexive to &k.
-  apply \beta-reduction to &k.
-  match &k with | e | chain end.
-  - leibniz (symm &e) in |- *.
-    ipso &h.
+  apply \delta-reduction Reduction, Closure.Reflexive to k.
+  apply \beta-reduction to k.
+  match k with | e | chain end.
+  - leibniz (symm e) in |- *.
+    ipso h.
   - let proof facto
       := Closure.Transitive.induction Lambda Step
-        (\fun (x : Lambda) (y : Lambda) . Typing &c x &a -> Typing &c y &a)
-        (\fun (x : Lambda) (y : Lambda) . \swap (typing.preservation.step &c x y &a))
+        (\fun (x : Lambda) (y : Lambda) . Typing c x a -> Typing c y a)
+        (\fun (x : Lambda) (y : Lambda) . \swap (typing.preservation.step c x y a))
         (\fun (x : Lambda) (y : Lambda) (z : Lambda) (s : Step x y) _
-            (IH : Typing &c y &a -> Typing &c z &a) (g : Typing &c x &a) .
-          IH (typing.preservation.step &c x y &a g s))
-        &t &u &chain &h.
+            (IH : Typing c y a -> Typing c z a) (g : Typing c x a) .
+          IH (typing.preservation.step c x y a g s))
+        t u chain h.
     ipso facto.
 Qed.
 
@@ -2822,8 +2822,8 @@ Proof.
           \Disjunction (\forsome (u : Lambda), Step (Lambda.Index n) u).
   {
     intros c n a' e k.
-    leibniz (&k &n) in &e.
-    ex &e quodlibet.
+    leibniz (k n) in e.
+    ex e quodlibet.
   }
   lemma at_application
     : \forall (c : Context) (f : Lambda) (u : Lambda) (a : Simple) (b : Simple),
@@ -2840,13 +2840,13 @@ Proof.
           \Disjunction (\forsome (v : Lambda), Step (Lambda.Application f u) v).
   {
     intros c f u a' b p IHf o IHu k.
-    match (&IHf &k) with | l | r end.
-    - match &l with | g e end.
-      leibniz &e in |- *.
-      ipso (_ \disj (Exists.introduction (instantiate &u &g) (Step.Contraction &g &u))).
-    - match &r with | f' s end.
-      let proof facto := Step.Function &f &f' &u &s.
-      ipso (_ \disj (Exists.introduction (Lambda.Application &f' &u) facto)).
+    match (IHf k) with | l | r end.
+    - match l with | g e end.
+      leibniz e in |- *.
+      ipso (_ \disj (Exists.introduction (instantiate u g) (Step.Contraction g u))).
+    - match r with | f' s end.
+      let proof facto := Step.Function f f' u s.
+      ipso (_ \disj (Exists.introduction (Lambda.Application f' u) facto)).
   }
   lemma at_abstraction
     : \forall (c : Context) (t : Lambda) (a : Simple) (b : Simple),
@@ -2859,7 +2859,7 @@ Proof.
           \Disjunction (\forsome (v : Lambda), Step (Lambda.Abstraction t) v).
   {
     intros c t' a' b p IHt k.
-    ipso ((Exists.introduction &t' (refl (Lambda.Abstraction &t'))) \disj _).
+    ipso ((Exists.introduction t' (refl (Lambda.Abstraction t'))) \disj _).
   }
   let proof facto
     := Typing.induction
@@ -2867,8 +2867,8 @@ Proof.
         (\forall (m : \Nat0), c m = None)
         -> (\forsome (g : Lambda), x = Lambda.Abstraction g)
           \Disjunction (\forsome (y : Lambda), Step x y))
-      &at_index &at_application &at_abstraction
-      (\fun (n : \Nat0) . None) &t &a &h (\fun (n : \Nat0) . refl _).
+      at_index at_application at_abstraction
+      (\fun (n : \Nat0) . None) t a h (\fun (n : \Nat0) . refl _).
   ipso facto.
 Qed.
 
@@ -2890,17 +2890,17 @@ Proof.
   intros c a h.
   let proof l
     := typing.abstraction_inversion
-      &c (Lambda.Application (Lambda.Index Nat0.Zero) (Lambda.Index Nat0.Zero)) &a &h.
-  match &a with | n | a1 a2 end.
-  - ex &l quodlibet.
+      c (Lambda.Application (Lambda.Index Nat0.Zero) (Lambda.Index Nat0.Zero)) a h.
+  match a with | n | a1 a2 end.
+  - ex l quodlibet.
   - let proof i
-      := typing.application_inversion _ (Lambda.Index Nat0.Zero) (Lambda.Index Nat0.Zero) &a2 &l.
-    match &i with | e j end.
-    match &j with | j1 j2 end.
-    let proof p := Option.Law.some.injectivity (typing.index_inversion _ _ _ &j1).
-    let proof q := Option.Law.some.injectivity (typing.index_inversion _ _ _ &j2).
-    leibniz (symm &q) in &p.
-    ex (arrow.left.acyclicity &a1 &a2 (symm &p)) quodlibet.
+      := typing.application_inversion _ (Lambda.Index Nat0.Zero) (Lambda.Index Nat0.Zero) a2 l.
+    match i with | e j end.
+    match j with | j1 j2 end.
+    let proof p := Option.Law.some.injectivity (typing.index_inversion _ _ _ j1).
+    let proof q := Option.Law.some.injectivity (typing.index_inversion _ _ _ j2).
+    leibniz (symm q) in p.
+    ex (arrow.left.acyclicity a1 a2 (symm p)) quodlibet.
 Qed.
 
 End application. (* Lambda.Simple.Law.typing.self.application *)
@@ -2927,7 +2927,7 @@ Proof.
             -> Reducible a (substitute s (Lambda.Index n)).
   {
     intros c' n a' e s k.
-    ipso (&k &n &a' &e).
+    ipso (k n a' e).
   }
   lemma at_application
     : \forall (c : Context) (f : Lambda) (u : Lambda) (a : Simple) (b : Simple),
@@ -2944,8 +2944,8 @@ Proof.
             -> Reducible b (substitute s (Lambda.Application f u)).
   {
     intros c' f u a' b p IHf o IHu s k.
-    leibniz (Lambda.Law.substitution.case.recurrence.application &s &f &u) in |- *.
-    ipso (&IHf &s &k (substitute &s &u) (&IHu &s &k)).
+    leibniz (Lambda.Law.substitution.case.recurrence.application s f u) in |- *.
+    ipso (IHf s k (substitute s u) (IHu s k)).
   }
   lemma at_abstraction
     : \forall (c : Context) (t : Lambda) (a : Simple) (b : Simple),
@@ -2960,35 +2960,35 @@ Proof.
   {
     intros c' t' a' b p IHt s k.
     lemma instances
-      : \forall (u : Lambda), Reducible &a' u
-          -> Reducible &b (instantiate u (substitute (lift &s) &t')).
+      : \forall (u : Lambda), Reducible a' u
+          -> Reducible b (instantiate u (substitute (lift s) t')).
     {
       intros u r.
       lemma zero
         : \forall (z : Simple),
-            Binding.De.Bruijn.extend (Some &a') &c' Nat0.Zero = Some z
-            -> Reducible z (Binding.De.Bruijn.extend &u &s Nat0.Zero).
+            Binding.De.Bruijn.extend (Some a') c' Nat0.Zero = Some z
+            -> Reducible z (Binding.De.Bruijn.extend u s Nat0.Zero).
       {
         intros z g.
-        let proof e := Option.Law.some.injectivity &g.
-        leibniz (symm &e) in |- *.
-        ipso &r.
+        let proof e := Option.Law.some.injectivity g.
+        leibniz (symm e) in |- *.
+        ipso r.
       }
       lemma step
         : \forall (m : \Nat0) (z : Simple),
-            Binding.De.Bruijn.extend (Some &a') &c' (\increment m) = Some z
-            -> Reducible z (Binding.De.Bruijn.extend &u &s (\increment m)).
+            Binding.De.Bruijn.extend (Some a') c' (\increment m) = Some z
+            -> Reducible z (Binding.De.Bruijn.extend u s (\increment m)).
       {
         intros m z g.
-        leibniz (Lambda.Law.extension_increment (Some &a') &c' &m) in &g.
-        leibniz (Lambda.Law.extension_increment &u &s &m) in |- *.
-        ipso (&k &m &z &g).
+        leibniz (Lambda.Law.extension_increment (Some a') c' m) in g.
+        leibniz (Lambda.Law.extension_increment u s m) in |- *.
+        ipso (k m z g).
       }
-      leibniz (Lambda.Law.instantiation.lifted_substitution &s &u &t') in |- *.
-      ipso (&IHt (Binding.De.Bruijn.extend &u &s) (Lambda.Law.index_cases _ &zero &step)).
+      leibniz (Lambda.Law.instantiation.lifted_substitution s u t') in |- *.
+      ipso (IHt (Binding.De.Bruijn.extend u s) (Lambda.Law.index_cases _ zero step)).
     }
-    leibniz (Lambda.Law.substitution.case.recurrence.abstraction &s &t') in |- *.
-    ipso (reducibility.abstraction_reducible &a' &b (substitute (lift &s) &t') &instances).
+    leibniz (Lambda.Law.substitution.case.recurrence.abstraction s t') in |- *.
+    ipso (reducibility.abstraction_reducible a' b (substitute (lift s) t') instances).
   }
   let proof facto
     := Typing.induction
@@ -2996,7 +2996,7 @@ Proof.
         \forall (s : \Nat0 -> Lambda),
           (\forall (m : \Nat0) (z : Simple), c' m = Some z -> Reducible z (s m))
           -> Reducible a' (substitute s x))
-      &at_index &at_application &at_abstraction &c &t &a &h.
+      at_index at_application at_abstraction c t a h.
   ipso facto.
 Qed.
 
@@ -3011,10 +3011,10 @@ Theorem strong
 Proof.
   intros c t a h.
   let proof r
-    := typing.reducible_substitution &c &t &a &h Lambda.Index
+    := typing.reducible_substitution c t a h Lambda.Index
       (\fun (n : \Nat0) (b : Simple) _ . reducibility.index_reducible b n).
-  leibniz (Lambda.Law.substitution.identity &t) in &r.
-  ipso (reducibility.normalization &a &t &r).
+  leibniz (Lambda.Law.substitution.identity t) in r.
+  ipso (reducibility.normalization a t r).
 Qed.
 
 End normalization. (* Lambda.Simple.Law.typing.normalization *)

@@ -84,15 +84,15 @@ Lemma loop
         ++ r)%list.
 Proof.
   intro vs.
-  match &vs with | Singleton v | Cons v (vs' by IH) end by List.Plus.induction.
+  match vs with | Singleton v | Cons v (vs' by IH) end by List.Plus.induction.
   - intros a r.
     quod idem est.
   - intros a r.
     leibniz
-      -> (&IH (a \add 1)%z ((&a \product &v) :: &r)%list),
-      -> (&IH (a \add 1)%z ((&a \product &v) :: [])%list)
+      -> (IH (a \add 1)%z ((a \product v) :: r)%list),
+      -> (IH (a \add 1)%z ((a \product v) :: [])%list)
       in |- *.
-    ipso (symm (List.Law.concatenation.associativity _ ((&a \product &v) :: [])%list &r)).
+    ipso (symm (List.Law.concatenation.associativity _ ((a \product v) :: [])%list r)).
 Qed.
 
 Module case. (* Memory.Heap.Law.block.case *)
@@ -117,8 +117,8 @@ Proof.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  leibniz (block.loop &vs (a \add 1)%z ((&a \product &v) :: [])%list) in |- *.
-  ipso (List.Law.folding.left.composition.over.concatenation _ empty _ ((&a \product &v) :: [])%list).
+  leibniz (block.loop vs (a \add 1)%z ((a \product v) :: [])%list) in |- *.
+  ipso (List.Law.folding.left.composition.over.concatenation _ empty _ ((a \product v) :: [])%list).
 Qed.
 
 End case. (* Memory.Heap.Law.block.case *)
@@ -132,10 +132,10 @@ Theorem symmetry
   : \forall (h1 : Heap) (h2 : Heap), DisjointFrom h1 h2 -> DisjointFrom h2 h1.
 Proof.
   intros h1 h2 d.
-  apply \delta-reduction DisjointFrom to &d |- *.
-  apply \beta-reduction to &d |- *.
+  apply \delta-reduction DisjointFrom to d |- *.
+  apply \beta-reduction to d |- *.
   intro a.
-  ipso (Disjunction.Law.commutativity (&d &a)).
+  ipso (Disjunction.Law.commutativity (d a)).
 Qed.
 
 End disjointness. (* Memory.Heap.Law.disjointness *)
@@ -151,7 +151,7 @@ Theorem retrieval
           (Map.Avl.find a h1) (Map.Avl.find a h2).
 Proof.
   intros h1 h2 a.
-  ipso (Map.Avl.Law.union.retrieval (\left) &a &h1 &h2).
+  ipso (Map.Avl.Law.union.retrieval (\left) a h1 h2).
 Qed.
 
 (* At an address of only one heap the value is that heap's, so the order of
@@ -166,15 +166,15 @@ Proof.
   apply \delta-reduction Map.Avl.EquivalentTo to |- *.
   apply \beta-reduction to |- *.
   intro a.
-  let proof n := &d &a.
+  let proof n := d a.
   leibniz
-    -> (union.retrieval &h1 &h2 &a),
-    -> (union.retrieval &h2 &h1 &a)
+    -> (union.retrieval h1 h2 a),
+    -> (union.retrieval h2 h1 a)
     in |- *.
-  match (Map.Avl.find &a &h1) with | | v1 end; match (Map.Avl.find &a &h2) with | | v2 end;
+  match (Map.Avl.find a h1) with | | v1 end; match (Map.Avl.find a h2) with | | v2 end;
     try? [quod idem est].
   (* Both heaps hold [a], which [n] excludes. *)
-  match &n with | n1 | n2 end; quod est absurdum.
+  match n with | n1 | n2 end; quod est absurdum.
 Qed.
 
 (* Memory.Heap.Law.union.associativity *)
@@ -186,20 +186,20 @@ Proof.
   apply \delta-reduction Map.Avl.EquivalentTo to |- *.
   apply \beta-reduction to |- *.
   intro a.
-  euclid Map.Avl.find &a (union (union &h1 &h2) &h3)
+  euclid Map.Avl.find a (union (union h1 h2) h3)
     = Option.adjoin (\left)
         (Option.adjoin (\left)
-          (Map.Avl.find &a &h1) (Map.Avl.find &a &h2))
-        (Map.Avl.find &a &h3)
-      per union.retrieval (union &h1 &h2) &h3 &a, union.retrieval &h1 &h2 &a
+          (Map.Avl.find a h1) (Map.Avl.find a h2))
+        (Map.Avl.find a h3)
+      per union.retrieval (union h1 h2) h3 a, union.retrieval h1 h2 a
     = Option.adjoin (\left)
-        (Map.Avl.find &a &h1)
+        (Map.Avl.find a h1)
         (Option.adjoin (\left)
-          (Map.Avl.find &a &h2) (Map.Avl.find &a &h3))
+          (Map.Avl.find a h2) (Map.Avl.find a h3))
       per Option.Law.adjoining.associativity (S := Projection.Law.left.semi.group)
-            (Map.Avl.find &a &h1) (Map.Avl.find &a &h2) (Map.Avl.find &a &h3)
-    = Map.Avl.find &a (union &h1 (union &h2 &h3))
-      per union.retrieval &h2 &h3 &a, union.retrieval &h1 (union &h2 &h3) &a.
+            (Map.Avl.find a h1) (Map.Avl.find a h2) (Map.Avl.find a h3)
+    = Map.Avl.find a (union h1 (union h2 h3))
+      per union.retrieval h2 h3 a, union.retrieval h1 (union h2 h3) a.
 Qed.
 
 Module left. (* Memory.Heap.Law.union.left *)
@@ -214,11 +214,11 @@ Proof.
   apply \delta-reduction Map.Avl.EquivalentTo to |- *.
   apply \beta-reduction to |- *.
   intro a.
-  euclid Map.Avl.find &a (union &h &k)
+  euclid Map.Avl.find a (union h k)
     = Option.adjoin (\left)
-        (Map.Avl.find &a empty) (Map.Avl.find &a &k)
-      per union.retrieval &h &k &a, &e &a
-    = Map.Avl.find &a &k per definitionem.
+        (Map.Avl.find a empty) (Map.Avl.find a k)
+      per union.retrieval h k a, e a
+    = Map.Avl.find a k per definitionem.
 Qed.
 
 End left. (* Memory.Heap.Law.union.left *)

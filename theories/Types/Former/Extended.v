@@ -154,7 +154,7 @@ Theorem injectivity
   : \forall {A : \Universe} {a : A} {b : A}, Finite a = Finite b -> a = b.
 Proof.
   intros A a b e.
-  exue &e |- facto.
+  exue e |- facto.
   ipso facto.
 Qed.
 
@@ -167,7 +167,7 @@ Theorem identity
   : \forall {A : \Universe} (e : Extended A), map (\identity) e = e.
 Proof.
   intros A e.
-  match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
+  match e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
 (* Extended.Law.mapping.composition *)
@@ -177,7 +177,7 @@ Theorem composition
       map g (map f e) = map (g \compose f) e.
 Proof.
   intros A B C f g e.
-  match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
+  match e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
 (* Extended.Law.mapping.extensionality *)
@@ -186,9 +186,9 @@ Theorem extensionality
       (\forall (a : A), f a = g a) -> map f e = map g e.
 Proof.
   intros A B f g e h.
-  match &e with | NegativeInfinity | Finite a | PositiveInfinity end; try? [quod idem est].
+  match e with | NegativeInfinity | Finite a | PositiveInfinity end; try? [quod idem est].
   simpl.
-  leibniz (&h &a) in |- *.
+  leibniz (h a) in |- *.
   quod idem est.
 Qed.
 
@@ -202,19 +202,19 @@ Theorem reflection
       equal_to (==) p q = true \Biconditional p = q.
 Proof.
   intros A C p q.
-  match &p with | NegativeInfinity | Finite a | PositiveInfinity end;
-    match &q with | NegativeInfinity | Finite b | PositiveInfinity end;
+  match p with | NegativeInfinity | Finite a | PositiveInfinity end;
+    match q with | NegativeInfinity | Finite b | PositiveInfinity end;
     simpl;
-    try? [divide et impera; intro e; quod idem est | divide et impera; intro e; ex &e quodlibet].
+    try? [divide et impera; intro e; quod idem est | divide et impera; intro e; ex e quodlibet].
   let proof r
-    : (&a == &b) = true \Biconditional &a = &b
-    := Setoid.Decidable.reflection &a &b.
+    : (a == b) = true \Biconditional a = b
+    := Setoid.Decidable.reflection a b.
   divide et impera.
   - intro e.
-    leibniz (modus aequans &r, &e) in |- *.
+    leibniz (modus aequans r, e) in |- *.
     quod idem est.
   - intro e.
-    ipso (modus aequans &r, (finite.injectivity &e)).
+    ipso (modus aequans r, (finite.injectivity e)).
 Qed.
 
 End equality. (* Extended.Law.equality *)
@@ -232,17 +232,17 @@ Proof.
   intros A E R O p q.
   divide et impera.
   - intro c.
-    match &p with | NegativeInfinity | Finite a | PositiveInfinity end;
-      match &q with | NegativeInfinity | Finite b | PositiveInfinity end;
-      simpl &c |- *;
-      try? [ipso \verum | ex &c quodlibet].
-    ipso (modus aequans (Ordered.reflection &a &b), &c).
+    match p with | NegativeInfinity | Finite a | PositiveInfinity end;
+      match q with | NegativeInfinity | Finite b | PositiveInfinity end;
+      simpl c |- *;
+      try? [ipso \verum | ex c quodlibet].
+    ipso (modus aequans (Ordered.reflection a b), c).
   - intro h.
-    match &p with | NegativeInfinity | Finite a | PositiveInfinity end;
-      match &q with | NegativeInfinity | Finite b | PositiveInfinity end;
-      simpl &h |- *;
-      try? [quod idem est | ex &h quodlibet].
-    ipso (modus aequans (Ordered.reflection &a &b), &h).
+    match p with | NegativeInfinity | Finite a | PositiveInfinity end;
+      match q with | NegativeInfinity | Finite b | PositiveInfinity end;
+      simpl h |- *;
+      try? [quod idem est | ex h quodlibet].
+    ipso (modus aequans (Ordered.reflection a b), h).
 Qed.
 
 (* Extended.Law.order.strict.irreflexivity *)
@@ -252,10 +252,10 @@ Theorem irreflexivity
       \neg (Precedes R p p).
 Proof.
   intros A E R O p h.
-  match &p with | NegativeInfinity | Finite a | PositiveInfinity end;
-    simpl &h;
-    try? [ex &h quodlibet].
-  ex (Ordered.irreflexivity &a &h) quodlibet.
+  match p with | NegativeInfinity | Finite a | PositiveInfinity end;
+    simpl h;
+    try? [ex h quodlibet].
+  ex (Ordered.irreflexivity a h) quodlibet.
 Qed.
 
 (* Extended.Law.order.strict.transitivity *)
@@ -265,12 +265,12 @@ Theorem transitivity
       Precedes R p q -> Precedes R q r -> Precedes R p r.
 Proof.
   intros A E R O p q r h1 h2.
-  match &p with | NegativeInfinity | Finite a | PositiveInfinity end;
-    match &q with | NegativeInfinity | Finite b | PositiveInfinity end;
-    match &r with | NegativeInfinity | Finite c | PositiveInfinity end;
-    simpl &h1, &h2 |- *;
+  match p with | NegativeInfinity | Finite a | PositiveInfinity end;
+    match q with | NegativeInfinity | Finite b | PositiveInfinity end;
+    match r with | NegativeInfinity | Finite c | PositiveInfinity end;
+    simpl h1, h2 |- *;
     try? [ipso \verum | quod est absurdum].
-  ipso (Ordered.transitivity &a &b &c &h1 &h2).
+  ipso (Ordered.transitivity a b c h1 h2).
 Qed.
 
 (* Extended.Law.order.strict.trichotomy *)
@@ -280,24 +280,24 @@ Theorem trichotomy
       Precedes R p q \Disjunction p = q \Disjunction Precedes R q p.
 Proof.
   intros A E R O p q.
-  match &p with | NegativeInfinity | Finite a | PositiveInfinity end.
-  - match &q with | NegativeInfinity | Finite b | PositiveInfinity end.
+  match p with | NegativeInfinity | Finite a | PositiveInfinity end.
+  - match q with | NegativeInfinity | Finite b | PositiveInfinity end.
     + ipso (_ \disj ((refl \ninf) \disj _)).
     + disj \verum, _.
     + disj \verum, _.
-  - match &q with | NegativeInfinity | Finite b | PositiveInfinity end.
+  - match q with | NegativeInfinity | Finite b | PositiveInfinity end.
     + ipso (_ \disj (_ \disj \verum)).
-    + match (Ordered.trichotomy &a &b) : Disjunction with
+    + match (Ordered.trichotomy a b) : Disjunction with
       | introduction_left l | introduction_right rest
       end.
-      * disj &l, _.
-      * match &rest : Disjunction with | introduction_left e | introduction_right g end.
+      * disj l, _.
+      * match rest : Disjunction with | introduction_left e | introduction_right g end.
         --
-          leibniz &e in |- *.
-          ipso (_ \disj ((refl (Finite &b)) \disj _)).
-        -- ipso (_ \disj (_ \disj &g)).
+          leibniz e in |- *.
+          ipso (_ \disj ((refl (Finite b)) \disj _)).
+        -- ipso (_ \disj (_ \disj g)).
     + disj \verum, _.
-  - match &q with | NegativeInfinity | Finite b | PositiveInfinity end.
+  - match q with | NegativeInfinity | Finite b | PositiveInfinity end.
     + ipso (_ \disj (_ \disj \verum)).
     + ipso (_ \disj (_ \disj \verum)).
     + ipso (_ \disj ((refl \pinf) \disj _)).
@@ -313,7 +313,7 @@ Theorem embedding
 Proof.
   intros A R a b.
   unfold Precedes in |- *.
-  divide et impera; intro h; ipso &h.
+  divide et impera; intro h; ipso h.
 Qed.
 
 (* Extended.Law.order.bottom *)
@@ -322,7 +322,7 @@ Theorem bottom
       Closure.Reflexive (Precedes R) \ninf e.
 Proof.
   intros A R e.
-  match &e with | NegativeInfinity | Finite a | PositiveInfinity end.
+  match e with | NegativeInfinity | Finite a | PositiveInfinity end.
   - disj (refl \ninf).
   - disj \verum.
   - disj \verum.
@@ -334,7 +334,7 @@ Theorem top
       Closure.Reflexive (Precedes R) e \pinf.
 Proof.
   intros A R e.
-  match &e with | NegativeInfinity | Finite a | PositiveInfinity end.
+  match e with | NegativeInfinity | Finite a | PositiveInfinity end.
   - disj \verum.
   - disj \verum.
   - disj (refl \pinf).
@@ -385,7 +385,7 @@ Theorem identity
       (\min) \pinf e = e.
 Proof.
   intros A E R O e.
-  match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
+  match e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
 (* Extended.Law.minimum.left.annihilation *)
@@ -395,7 +395,7 @@ Theorem annihilation
       (\min) \ninf e = \ninf.
 Proof.
   intros A E R O e.
-  match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
+  match e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
 End left. (* Extended.Law.minimum.left *)
@@ -409,7 +409,7 @@ Theorem identity
       (\min) e \pinf = e.
 Proof.
   intros A E R O e.
-  match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
+  match e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
 (* Extended.Law.minimum.right.annihilation *)
@@ -419,7 +419,7 @@ Theorem annihilation
       (\min) e \ninf = \ninf.
 Proof.
   intros A E R O e.
-  match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
+  match e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
 End right. (* Extended.Law.minimum.right *)
@@ -450,7 +450,7 @@ Theorem identity
       (\max) \ninf e = e.
 Proof.
   intros A E R O e.
-  match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
+  match e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
 (* Extended.Law.maximum.left.annihilation *)
@@ -460,7 +460,7 @@ Theorem annihilation
       (\max) \pinf e = \pinf.
 Proof.
   intros A E R O e.
-  match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
+  match e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
 End left. (* Extended.Law.maximum.left *)
@@ -474,7 +474,7 @@ Theorem identity
       (\max) e \ninf = e.
 Proof.
   intros A E R O e.
-  match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
+  match e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
 (* Extended.Law.maximum.right.annihilation *)
@@ -484,7 +484,7 @@ Theorem annihilation
       (\max) e \pinf = \pinf.
 Proof.
   intros A E R O e.
-  match &e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
+  match e with | NegativeInfinity | Finite a | PositiveInfinity end; quod idem est.
 Qed.
 
 End right. (* Extended.Law.maximum.right *)

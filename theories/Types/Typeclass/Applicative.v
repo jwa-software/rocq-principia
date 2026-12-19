@@ -60,8 +60,8 @@ Theorem homomorphism
       f \map (pure (F := F) a) = pure (f a).
 Proof.
   intros F T A B f a.
-  leibniz (Applicative.mapping (F := &F) &A &B &f (pure &a)) in |- *.
-  ipso (Applicative.homomorphism (F := &F) &A &B &f &a).
+  leibniz (Applicative.mapping (F := F) A B f (pure a)) in |- *.
+  ipso (Applicative.homomorphism (F := F) A B f a).
 Qed.
 
 (* Applying the functions [u] holds to [pure a] maps "apply to [a]" over [u]. *)
@@ -73,8 +73,8 @@ Theorem interchange
 Proof.
   intros F T A B u a.
   leibniz
-    -> (Applicative.interchange &A &B &u &a),
-    -> (Applicative.mapping (&A -> &B) &B (\fun (f : &A -> &B) . f &a) &u)
+    -> (Applicative.interchange A B u a),
+    -> (Applicative.mapping (A -> B) B (\fun (f : A -> B) . f a) u)
     in |- *.
   quod idem est.
 Qed.
@@ -93,12 +93,12 @@ Theorem naturality
       g \map (ap u v) = ap (((\compose) g) \map u) v.
 Proof.
   intros F T A B C g u v.
-  leibniz (Applicative.mapping &B &C &g (ap &u &v)) in |- *.
-  leibniz (symm (Applicative.composition &A &B &C (pure (F := &F) &g) &u &v)) in |- *.
+  leibniz (Applicative.mapping B C g (ap u v)) in |- *.
+  leibniz (symm (Applicative.composition A B C (pure (F := F) g) u v)) in |- *.
   leibniz
-    -> (Applicative.homomorphism (F := &F) (&B -> &C) ((&A -> &B) -> &A -> &C)
-      (\compose) &g),
-    -> (Applicative.mapping (&A -> &B) (&A -> &C) ((\compose) &g) &u)
+    -> (Applicative.homomorphism (F := F) (B -> C) ((A -> B) -> A -> C)
+      (\compose) g),
+    -> (Applicative.mapping (A -> B) (A -> C) ((\compose) g) u)
     in |- *.
   quod idem est.
 Qed.

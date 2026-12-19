@@ -55,9 +55,9 @@ Theorem left
       (\forall (x : A), op e' x = x) -> e' = e.
 Proof.
   intros A op e M e' h.
-  match (identity &e') with | _ r end.
-  leibniz (symm &r) in |- *.
-  ipso (&h &e).
+  match (identity e') with | _ r end.
+  leibniz (symm r) in |- *.
+  ipso (h e).
 Qed.
 
 (* Monoid.Law.identity.uniqueness.right *)
@@ -66,9 +66,9 @@ Theorem right
       (\forall (x : A), op x e' = x) -> e' = e.
 Proof.
   intros A op e M e' h.
-  match (identity &e') with | l _ end.
-  leibniz (symm &l) in |- *.
-  ipso (&h &e).
+  match (identity e') with | l _ end.
+  leibniz (symm l) in |- *.
+  ipso (h e).
 Qed.
 
 End uniqueness. (* Monoid.Law.identity.uniqueness *)
@@ -83,14 +83,14 @@ Theorem left
       op y x = x -> y = e.
 Proof.
   intros A op e M C x y h.
-  lemma fact : &op &y &x = &op &e &x.
+  lemma fact : op y x = op e x.
   {
-    match (identity &x) with | l _ end.
-    leibniz &l in |- *.
-    ipso &h.
+    match (identity x) with | l _ end.
+    leibniz l in |- *.
+    ipso h.
   }
-  match (Cancellative.cancellativity &y &x &e) with | _ c end.
-  ipso (&c &fact).
+  match (Cancellative.cancellativity y x e) with | _ c end.
+  ipso (c fact).
 Qed.
 
 (* Monoid.Law.identity.criterion.right *)
@@ -100,14 +100,14 @@ Theorem right
       op x y = x -> y = e.
 Proof.
   intros A op e M C x y h.
-  lemma fact : &op &x &y = &op &x &e.
+  lemma fact : op x y = op x e.
   {
-    match (identity &x) with | _ r end.
-    leibniz &r in |- *.
-    ipso &h.
+    match (identity x) with | _ r end.
+    leibniz r in |- *.
+    ipso h.
   }
-  match (Cancellative.cancellativity &x &y &e) with | c _ end.
-  ipso (&c &fact).
+  match (Cancellative.cancellativity x y e) with | c _ end.
+  ipso (c fact).
 Qed.
 
 (* Monoid.Law.identity.criterion.idempotence *)
@@ -117,7 +117,7 @@ Theorem idempotence
       op x x = x -> x = e.
 Proof.
   intros A op e M C x h.
-  ipso (identity.criterion.left &h).
+  ipso (identity.criterion.left h).
 Qed.
 
 End criterion. (* Monoid.Law.identity.criterion *)
@@ -133,15 +133,15 @@ Theorem agreement
       op y x = e -> op x z = e -> y = z.
 Proof.
   intros A op e M x y z l r.
-  match (identity &y) with | _ i end.
+  match (identity y) with | _ i end.
   leibniz?
-    &i,
-    &r,
-    (Associative.associativity &y &x &z),
-    &l
+    i,
+    r,
+    (Associative.associativity y x z),
+    l
     in |- *.
-  match (identity &z) with | k _ end.
-  ipso &k.
+  match (identity z) with | k _ end.
+  ipso k.
 Qed.
 
 End inverse. (* Monoid.Law.inverse *)
@@ -189,18 +189,18 @@ Theorem composition
       -> Homomorphism op e op'' e'' (g \compose f).
 Proof.
   intros A B C op e op' e' op'' e'' f g F G.
-  match &F with | fh fu end.
-  match &G with | gh gu end.
-  lemma unit : &g (&f &e) = &e''.
+  match F with | fh fu end.
+  match G with | gh gu end.
+  lemma unit : g (f e) = e''.
   {
     leibniz
-      -> &fu,
-      -> &gu
+      -> fu,
+      -> gu
       in |- *.
     quod idem est.
   }
-  ipso {| semi_group_homomorphism :=Semi.Group.Homomorphism.Law.composition &fh &gh
-        ; unitality := &unit |}.
+  ipso {| semi_group_homomorphism :=Semi.Group.Homomorphism.Law.composition fh gh
+        ; unitality := unit |}.
 Qed.
 
 End Law. (* Monoid.Homomorphism.Law *)

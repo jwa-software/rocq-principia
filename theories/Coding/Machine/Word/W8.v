@@ -411,8 +411,8 @@ Theorem equality
           (represent.bytes Endian.Big x) (represent.bytes Endian.Big y).
 Proof.
   intros x y.
-  match (Bool.Law.and.identity (Byte.equal_to &x &y)) with | _ right end.
-  ipso &right.
+  match (Bool.Law.and.identity (Byte.equal_to x y)) with | _ right end.
+  ipso right.
 Qed.
 
 End bytes. (* Word.W8.Width.Law.representation.bytes *)
@@ -426,7 +426,7 @@ Theorem boundedness
   : \forall (x : T), (represent.nat0.fast x < (modulus \into \Nat0.Fast))%nat0_fast.
 Proof.
   intro x.
-  ipso (Byte.Law.representation.nat0.fast.boundedness &x).
+  ipso (Byte.Law.representation.nat0.fast.boundedness x).
 Qed.
 
 (* Word.W8.Width.Law.representation.nat0.fast.reduction *)
@@ -435,7 +435,7 @@ Theorem reduction
       represent.nat0.fast (interpret.nat0.fast n) = (n \modulo modulus).
 Proof.
   intro n.
-  ipso (Byte.Law.representation.nat0.fast.reduction &n).
+  ipso (Byte.Law.representation.nat0.fast.reduction n).
 Qed.
 
 (* Word.W8.Width.Law.representation.nat0.fast.zero *)
@@ -455,33 +455,33 @@ Proof.
     : \forall (n : \Nat0.Fast), (10 \mul n)%nat0_fast = Nat0.Fast.append.bit false n.
   {
     intro n.
-    match &n with | | p end; quod idem est.
+    match n with | | p end; quod idem est.
   }
   lemma unit : \forall (n : \Nat0.Fast), Nat0.Fast.Zero = (n \modulo Nat.Fast.Unity).
   {
     intro n.
     mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
-    let w := &n \into \Nat0 in |- *.
-    lemma sum : ((&w \mul 1%n0) \add Nat0.Zero = &w).
+    let w := n \into \Nat0 in |- *.
+    lemma sum : ((w \mul 1%n0) \add Nat0.Zero = w).
     {
       leibniz
-        -> (Nat0.Law.addition.right.identity (&w \mul 1%n0)),
-        -> (Nat0.Law.multiplication.right.identity &w)
+        -> (Nat0.Law.addition.right.identity (w \mul 1%n0)),
+        -> (Nat0.Law.multiplication.right.identity w)
         in |- *.
       quod idem est.
     }
     match
-      (Nat0.Law.division.uniqueness &w Nat.One &w Nat0.Zero
-        (&sum \conj (Nat0.Law.positive.order.positivity Nat.One)))
+      (Nat0.Law.division.uniqueness w Nat.One w Nat0.Zero
+        (sum \conj (Nat0.Law.positive.order.positivity Nat.One)))
       with | _ rest end.
-    ipso &rest.
+    ipso rest.
   }
-  leibniz (&twice (represent.nat0.fast &x)) in |- *.
+  leibniz (twice (represent.nat0.fast x)) in |- *.
   let k0 := Nat.Fast.Unity.
   ipso
-    (Byte.Law.conversion.nat0.fast.doubling.propagation Nat0.Fast.Zero &x Bit.Zero _ &k0
-      (&unit
-        (Nat0.Fast.append.bit (Bit.represent.bool (Byte.bit.highest &x)) Nat0.Fast.Zero))).
+    (Byte.Law.conversion.nat0.fast.doubling.propagation Nat0.Fast.Zero x Bit.Zero _ k0
+      (unit
+        (Nat0.Fast.append.bit (Bit.represent.bool (Byte.bit.highest x)) Nat0.Fast.Zero))).
 Qed.
 
 (* Word.W8.Width.Law.representation.nat0.fast.halving *)
@@ -490,7 +490,7 @@ Theorem halving
       represent.nat0.fast (halve x) = Nat0.Fast.halve (represent.nat0.fast x).
 Proof.
   intro x.
-  ipso (symm (Byte.Law.interpretation.nat0.fast.appending.halving Nat0.Fast.Zero &x)).
+  ipso (symm (Byte.Law.interpretation.nat0.fast.appending.halving Nat0.Fast.Zero x)).
 Qed.
 
 Module highest. (* Word.W8.Width.Law.representation.nat0.fast.highest *)
@@ -502,7 +502,7 @@ Theorem clear
       (represent.nat0.fast x < Nat0.Fast.halve (modulus \into \Nat0.Fast))%nat0_fast.
 Proof.
   intros x h.
-  ipso (Byte.Law.representation.nat0.fast.highest.clear &x &h).
+  ipso (Byte.Law.representation.nat0.fast.highest.clear x h).
 Qed.
 
 (* Word.W8.Width.Law.representation.nat0.fast.highest.set *)
@@ -512,7 +512,7 @@ Theorem set
       (Nat0.Fast.halve (modulus \into \Nat0.Fast) <= represent.nat0.fast x)%nat0_fast.
 Proof.
   intros x h.
-  ipso (Byte.Law.representation.nat0.fast.highest.set &x &h).
+  ipso (Byte.Law.representation.nat0.fast.highest.set x h).
 Qed.
 
 End highest. (* Word.W8.Width.Law.representation.nat0.fast.highest *)
@@ -528,8 +528,8 @@ Theorem signed
             \mul Nat0.Fast.halve (modulus \into \Nat0.Fast)).
 Proof.
   intro x.
-  leibniz (symm (halving &x)) in |- *.
-  ipso (Byte.Law.representation.nat0.fast.prepending (Byte.bit.highest &x) &x).
+  leibniz (symm (halving x)) in |- *.
+  ipso (Byte.Law.representation.nat0.fast.prepending (Byte.bit.highest x) x).
 Qed.
 
 End halving. (* Word.W8.Width.Law.representation.nat0.fast.halving *)
@@ -563,7 +563,7 @@ Theorem section
   : \forall (x : T), interpret.nat0.fast (represent.nat0.fast x) = x.
 Proof.
   intro x.
-  ipso (Byte.Law.interpretation.nat0.fast.section &x).
+  ipso (Byte.Law.interpretation.nat0.fast.section x).
 Qed.
 
 End fast. (* Word.W8.Width.Law.interpretation.nat0.fast *)
@@ -582,7 +582,7 @@ Module once. (* Word.W8.Width.Law.rotation.left.once *)
 Theorem inverse : \forall (x : W8), rotate.right.once (rotate.left.once x) = x.
 Proof.
   intros x.
-  match &x with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
+  match x with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
   quod idem est.
 Qed.
 
@@ -598,7 +598,7 @@ Module once. (* Word.W8.Width.Law.rotation.right.once *)
 Theorem inverse : \forall (x : W8), rotate.left.once (rotate.right.once x) = x.
 Proof.
   intros x.
-  match &x with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
+  match x with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
   quod idem est.
 Qed.
 

@@ -127,12 +127,12 @@ Qed.
 Theorem uniqueness : \forall (b : \Bool) (p : Assert b) (q : Assert b), p = q.
 Proof.
   intros b p q.
-  match &b with | | end.
-  - unfold Assert in &p, &q.
-    match &p with end.
-    match &q with end.
+  match b with | | end.
+  - unfold Assert in p, q.
+    match p with end.
+    match q with end.
     quod idem est.
-  - ex &p quodlibet.
+  - ex p quodlibet.
 Qed.
 
 Module guarding. (* Assert.Law.guarding *)
@@ -142,11 +142,11 @@ Theorem evaluation
   : \forall {X : \Universe} (b : \Bool) (f : Assert b -> X) (p : Assert b), guard b f = Some (f p).
 Proof.
   intros X b f p.
-  match &b with | | end.
+  match b with | | end.
   - unfold guard in |- *.
-    leibniz (uniqueness true &p \verum) in |- *.
+    leibniz (uniqueness true p \verum) in |- *.
     quod idem est.
-  - ex &p quodlibet.
+  - ex p quodlibet.
 Qed.
 
 (* Assert.Law.guarding.inversion *)
@@ -155,11 +155,11 @@ Theorem inversion
       guard b f = Some x -> \forsome (p : Assert b), f p = x.
 Proof.
   intros X b f x h.
-  match &b with | | end.
-  - unfold guard in &h.
+  match b with | | end.
+  - unfold guard in h.
     exists \verum.
-    ipso (Option.Law.some.injectivity &h).
-  - ex &h quodlibet.
+    ipso (Option.Law.some.injectivity h).
+  - ex h quodlibet.
 Qed.
 
 End guarding. (* Assert.Law.guarding *)

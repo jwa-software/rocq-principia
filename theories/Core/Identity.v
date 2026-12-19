@@ -160,27 +160,27 @@ Proof.
    *     = reflexivity x]
    *)
   match r with end.
-  lemma facto : Identity.introduction &x = Identity.introduction &x.
+  lemma facto : Identity.introduction x = Identity.introduction x.
   {
     quod idem est.
   }
 
   let proof facto
-    : Identity.introduction &x = reflexivity &x
+    : Identity.introduction x = reflexivity x
     := facto.
 
   let proof facto
     : transitivity
-        (Identity.introduction &x)
-        (Identity.introduction &x)
-      = reflexivity &x
+        (Identity.introduction x)
+        (Identity.introduction x)
+      = reflexivity x
     := facto.
 
   let proof facto
     : transitivity
-        (symmetry (Identity.introduction &x))
-        (Identity.introduction &x)
-      = reflexivity &x
+        (symmetry (Identity.introduction x))
+        (Identity.introduction x)
+      = reflexivity x
     := facto.
 
   ipso facto.

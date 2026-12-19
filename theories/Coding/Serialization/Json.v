@@ -1365,8 +1365,8 @@ Lemma reason
       a = Error.OutOfFuel.
 Proof.
   intros A B a x r e.
-  match (Product.Law.injectivity (Result.Law.error.injectivity &e)) with | ea _ end.
-  ipso &ea.
+  match (Product.Law.injectivity (Result.Law.error.injectivity e)) with | ea _ end.
+  ipso ea.
 Qed.
 
 End refusal. (* Json.Law.refusal *)
@@ -1382,15 +1382,15 @@ Proof.
   intro j.
   divide et impera.
   - intro e.
-    match &j with | | b | significand exponent | s | l | l end.
+    match j with | | b | significand exponent | s | l | l end.
     + quod idem est.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
   - intro e.
-    leibniz &e in |- *.
+    leibniz e in |- *.
     quod idem est.
 Qed.
 
@@ -1406,17 +1406,17 @@ Proof.
   intro j.
   divide et impera.
   - intro e.
-    match &j with | | b | significand exponent | s | l | l end.
-    + ex &e quodlibet.
-    + exists &b.
+    match j with | | b | significand exponent | s | l | l end.
+    + ex e quodlibet.
+    + exists b.
       quod idem est.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
   - intro h.
-    match &h with | introduction b e end.
-    leibniz &e in |- *.
+    match h with | introduction b e end.
+    leibniz e in |- *.
     quod idem est.
 Qed.
 
@@ -1434,18 +1434,18 @@ Proof.
   intro j.
   divide et impera.
   - intro e.
-    match &j with | | b | significand exponent | s | l | l end.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + exists &significand, &exponent.
+    match j with | | b | significand exponent | s | l | l end.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + exists significand, exponent.
       quod idem est.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
   - intro h.
-    match &h with | introduction significand h' end.
-    match &h' with | introduction exponent e end.
-    leibniz &e in |- *.
+    match h with | introduction significand h' end.
+    match h' with | introduction exponent e end.
+    leibniz e in |- *.
     quod idem est.
 Qed.
 
@@ -1461,17 +1461,17 @@ Proof.
   intro j.
   divide et impera.
   - intro e.
-    match &j with | | b | significand exponent | s | l | l end.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + exists &s.
+    match j with | | b | significand exponent | s | l | l end.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + exists s.
       quod idem est.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
   - intro h.
-    match &h with | introduction s e end.
-    leibniz &e in |- *.
+    match h with | introduction s e end.
+    leibniz e in |- *.
     quod idem est.
 Qed.
 
@@ -1487,17 +1487,17 @@ Proof.
   intro j.
   divide et impera.
   - intro e.
-    match &j with | | b | significand exponent | s | l | l end.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + exists &l.
+    match j with | | b | significand exponent | s | l | l end.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + exists l.
       quod idem est.
-    + ex &e quodlibet.
+    + ex e quodlibet.
   - intro h.
-    match &h with | introduction l e end.
-    leibniz &e in |- *.
+    match h with | introduction l e end.
+    leibniz e in |- *.
     quod idem est.
 Qed.
 
@@ -1514,17 +1514,17 @@ Proof.
   intro j.
   divide et impera.
   - intro e.
-    match &j with | | b | significand exponent | s | l | l end.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + exists &l.
+    match j with | | b | significand exponent | s | l | l end.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + exists l.
       quod idem est.
   - intro h.
-    match &h with | introduction l e end.
-    leibniz &e in |- *.
+    match h with | introduction l e end.
+    leibniz e in |- *.
     quod idem est.
 Qed.
 
@@ -1551,17 +1551,17 @@ Proof.
   intros j b.
   divide et impera.
   - intro e.
-    match &j with | | b' | significand exponent | s | l | l end.
-    + ex &e quodlibet.
-    + simpl &e.
-      leibniz (Option.Law.some.injectivity &e) in |- *.
+    match j with | | b' | significand exponent | s | l | l end.
+    + ex e quodlibet.
+    + simpl e.
+      leibniz (Option.Law.some.injectivity e) in |- *.
       quod idem est.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
   - intro e.
-    leibniz &e in |- *.
+    leibniz e in |- *.
     quod idem est.
 Qed.
 
@@ -1591,23 +1591,23 @@ Proof.
   intros j significand exponent.
   divide et impera.
   - intro e.
-    match &j with | | b | significand' exponent' | s | l | l end.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + simpl &e.
-      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
+    match j with | | b | significand' exponent' | s | l | l end.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + simpl e.
+      match (Product.Law.injectivity (Option.Law.some.injectivity e)) with
       | em ex
       end.
       leibniz
-        -> &em,
-        -> &ex
+        -> em,
+        -> ex
         in |- *.
       quod idem est.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
   - intro e.
-    leibniz &e in |- *.
+    leibniz e in |- *.
     quod idem est.
 Qed.
 
@@ -1632,17 +1632,17 @@ Proof.
   intros j s.
   divide et impera.
   - intro e.
-    match &j with | | b | significand exponent | s' | l | l end.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + simpl &e.
-      leibniz (Option.Law.some.injectivity &e) in |- *.
+    match j with | | b | significand exponent | s' | l | l end.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + simpl e.
+      leibniz (Option.Law.some.injectivity e) in |- *.
       quod idem est.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
   - intro e.
-    leibniz &e in |- *.
+    leibniz e in |- *.
     quod idem est.
 Qed.
 
@@ -1667,17 +1667,17 @@ Proof.
   intros j l.
   divide et impera.
   - intro e.
-    match &j with | | b | significand exponent | s | l' | l' end.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + simpl &e.
-      leibniz (Option.Law.some.injectivity &e) in |- *.
+    match j with | | b | significand exponent | s | l' | l' end.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + simpl e.
+      leibniz (Option.Law.some.injectivity e) in |- *.
       quod idem est.
-    + ex &e quodlibet.
+    + ex e quodlibet.
   - intro e.
-    leibniz &e in |- *.
+    leibniz e in |- *.
     quod idem est.
 Qed.
 
@@ -1704,17 +1704,17 @@ Proof.
   intros j l.
   divide et impera.
   - intro e.
-    match &j with | | b | significand exponent | s | l' | l' end.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + simpl &e.
-      leibniz (Option.Law.some.injectivity &e) in |- *.
+    match j with | | b | significand exponent | s | l' | l' end.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + simpl e.
+      leibniz (Option.Law.some.injectivity e) in |- *.
       quod idem est.
   - intro e.
-    leibniz &e in |- *.
+    leibniz e in |- *.
     quod idem est.
 Qed.
 
@@ -1727,13 +1727,13 @@ Theorem absence
   : \forall (name : Utf8.String) (j : Json), test.object j = false -> member name j = None.
 Proof.
   intros name j e.
-  match &j with | | b | significand exponent | s | l | l end.
+  match j with | | b | significand exponent | s | l | l end.
   - quod idem est.
   - quod idem est.
   - quod idem est.
   - quod idem est.
   - quod idem est.
-  - ex &e quodlibet.
+  - ex e quodlibet.
 Qed.
 
 (* The scan of the members answers what [Map.Avl.find] answers in the map
@@ -1753,33 +1753,33 @@ Proof.
         Map.Avl.insert ((\pi_1 p) \product (\pi_2 p)) m.
   lemma general
     : \forall (k : \List[Utf8.String \Product Json]) (m0 : Map.Avl Utf8.String Json),
-        Map.Avl.find &name (List.fold.left &ins m0 k)
-        = match member &name (Json.Object k) with
+        Map.Avl.find name (List.fold.left ins m0 k)
+        = match member name (Json.Object k) with
           | Some v => Some v
-          | None   => Map.Avl.find &name m0
+          | None   => Map.Avl.find name m0
           end.
   {
     intro k.
-    match &k with | | p k' by IH end by List.induction.
+    match k with | | p k' by IH end by List.induction.
     - intro m0.
       quod idem est.
     - intro m0.
       lemma step
-        : List.fold.left &ins &m0 (&p :: &k')%list = List.fold.left &ins (&ins &m0 &p) &k'.
+        : List.fold.left ins m0 (p :: k')%list = List.fold.left ins (ins m0 p) k'.
       {
         quod idem est.
       }
       leibniz
-        -> &step,
-        -> (&IH (&ins &m0 &p))
+        -> step,
+        -> (IH (ins m0 p))
         in |- *.
       lemma cons
-        : member &name (Json.Object (&p :: &k')%list)
-          = match member &name (Json.Object &k') with
+        : member name (Json.Object (p :: k')%list)
+          = match member name (Json.Object k') with
             | Some v => Some v
             | None   =>
-                match (&name == (\pi_1 &p)) with
-                | true  => Some (\pi_2 &p)
+                match (name == (\pi_1 p)) with
+                | true  => Some (\pi_2 p)
                 | false => None
                 end
             end.
@@ -1790,56 +1790,56 @@ Proof.
                 match later with
                 | Some _ => later
                 | None   =>
-                    match (&name == (\pi_1 q)) with
+                    match (name == (\pi_1 q)) with
                     | true  => Some (\pi_2 q)
                     | false => None
                     end
                 end)
-              None &p &k'.
-        match (member &name (Json.Object &k')) with | | v end |- e.
-        + apply \delta-reduction member to &e |- *.
-          apply \beta-reduction to &e |- *.
-          apply \iota-reduction to &e |- *.
+              None p k'.
+        match (member name (Json.Object k')) with | | v end |- e.
+        + apply \delta-reduction member to e |- *.
+          apply \beta-reduction to e |- *.
+          apply \iota-reduction to e |- *.
           leibniz
-            -> &u,
-            -> &e
+            -> u,
+            -> e
             in |- *.
           quod idem est.
-        + apply \delta-reduction member to &e |- *.
-          apply \beta-reduction to &e |- *.
-          apply \iota-reduction to &e |- *.
+        + apply \delta-reduction member to e |- *.
+          apply \beta-reduction to e |- *.
+          apply \iota-reduction to e |- *.
           leibniz
-            -> &u,
-            -> &e
+            -> u,
+            -> e
             in |- *.
           quod idem est.
       }
-      leibniz &cons in |- *.
-      match (member &name (Json.Object &k')) with | | v end.
-      + match (&name == (\pi_1 &p)) with | | end |- q.
+      leibniz cons in |- *.
+      match (member name (Json.Object k')) with | | v end.
+      + match (name == (\pi_1 p)) with | | end |- q.
         * let proof q'
             := modus aequans
-                (Setoid.Decidable.reflection &name (\pi_1 &p)), &q.
-          leibniz &q' in |- *.
-          ipso (Map.Avl.Law.insertion.retrieval (\pi_1 &p) (\pi_2 &p) &m0).
+                (Setoid.Decidable.reflection name (\pi_1 p)), q.
+          leibniz q' in |- *.
+          ipso (Map.Avl.Law.insertion.retrieval (\pi_1 p) (\pi_2 p) m0).
         * let proof ne
             := modus aequans
-                (Setoid.Decidable.Law.equality.refutation &name (\pi_1 &p)), &q.
+                (Setoid.Decidable.Law.equality.refutation name (\pi_1 p)), q.
           ipso
             (Map.Avl.Law.insertion.independence
-              &name (\pi_1 &p) (\pi_2 &p) &m0 &ne).
+              name (\pi_1 p) (\pi_2 p) m0 ne).
       + quod idem est.
   }
-  euclid Map.Avl.find &name (&l \into Map.Avl Utf8.String Json)
-    = Map.Avl.find &name (List.fold.left &ins (\empty : Map.Avl Utf8.String Json) &l)
+  euclid Map.Avl.find name (l \into Map.Avl Utf8.String Json)
+    = Map.Avl.find name (List.fold.left ins (\empty : Map.Avl Utf8.String Json) l)
         per definitionem
     |- folded.
-  leibniz &folded in |- *.
+  leibniz folded in |- *.
   leibniz
-    -> (&general &l (\empty : Map.Avl Utf8.String Json)),
-    -> (Map.Avl.Law.empty.search Json &name)
+    -> (general l (\empty : Map.Avl Utf8.String Json)),
+    -> (Map.Avl.Law.empty.search Json name)
     in |- *.
-  match (member &name (Json.Object &l)) with | | v end; quod idem est.
+  match (member name (Json.Object l)) with | | v end; quod idem est.
 Qed.
 
 (* Json.Law.member.retrieval *)
@@ -1848,8 +1848,8 @@ Theorem retrieval
       member name (Json.Object (List.append (name \product v) l)) = Some v.
 Proof.
   intros name l v.
-  leibniz (member.projection &name (List.append (&name \product &v) &l)) in |- *.
-  ipso (Map.Avl.Law.conversion.list.retrieval &l &name &v).
+  leibniz (member.projection name (List.append (name \product v) l)) in |- *.
+  ipso (Map.Avl.Law.conversion.list.retrieval l name v).
 Qed.
 
 (* Json.Law.member.independence *)
@@ -1861,10 +1861,10 @@ Theorem independence
 Proof.
   intros name l p ne.
   leibniz
-    -> (member.projection &name (List.append &p &l)),
-    -> (member.projection &name &l)
+    -> (member.projection name (List.append p l)),
+    -> (member.projection name l)
     in |- *.
-  ipso (Map.Avl.Law.conversion.list.independence &l &p &name &ne).
+  ipso (Map.Avl.Law.conversion.list.independence l p name ne).
 Qed.
 
 End member. (* Json.Law.member *)
@@ -1895,16 +1895,16 @@ Theorem concatenation
         end.
 Proof.
   intros p q j.
-  extro &j.
-  match &p with | | s p' by IH end by List.induction.
+  extro j.
+  match p with | | s p' by IH end by List.induction.
   - intro j.
     quod idem est.
   - intro j.
-    leibniz (List.Law.concatenation.case.recurrence &s &p' &q) in |- *.
+    leibniz (List.Law.concatenation.case.recurrence s p' q) in |- *.
     simpl.
-    match (child &s &j) with | | k end.
+    match (child s j) with | | k end.
     + quod idem est.
-    + ipso (&IH &k).
+    + ipso (IH k).
 Qed.
 
 End over. (* Json.Law.selection.composition.over *)
@@ -1917,7 +1917,7 @@ Theorem name
 Proof.
   intros n j.
   unfold select, child in |- *.
-  match (member &n &j) with | | k end; quod idem est.
+  match (member n j) with | | k end; quod idem est.
 Qed.
 
 (* Json.Law.selection.index *)
@@ -1927,7 +1927,7 @@ Theorem index
 Proof.
   intros i l.
   unfold select, child in |- *.
-  match (List.nth &i &l) with | | k end; quod idem est.
+  match (List.nth i l) with | | k end; quod idem est.
 Qed.
 
 End selection. (* Json.Law.selection *)
@@ -1949,8 +1949,8 @@ Lemma stop
               end).
 Proof.
   intros c x y k e.
-  match &c with | true | false end.
-  - ipso &e.
+  match c with | true | false end.
+  - ipso e.
   - quod idem est.
 Qed.
 
@@ -1995,45 +1995,45 @@ Lemma loop
       = k (equal_to j1 j2).
 Proof.
   intro j1.
-  match &j1 with
+  match j1 with
   | Null | Boolean b | Number m x | String s | Array l all | Object l all
   end by Json.induction.
   - intros j2 k.
-    match &j2 with | | b' | m' x' | s' | l' | l' end; quod idem est.
+    match j2 with | | b' | m' x' | s' | l' | l' end; quod idem est.
   - intros j2 k.
-    match &j2 with | | b' | m' x' | s' | l' | l' end; quod idem est.
+    match j2 with | | b' | m' x' | s' | l' | l' end; quod idem est.
   - intros j2 k.
-    match &j2 with | | b' | m' x' | s' | l' | l' end; quod idem est.
+    match j2 with | | b' | m' x' | s' | l' | l' end; quod idem est.
   - intros j2 k.
-    match &j2 with | | b' | m' x' | s' | l' | l' end; quod idem est.
-  - extro &all.
-    match &l with | Nil | Cons a (l1 by IH) end by List.induction.
+    match j2 with | | b' | m' x' | s' | l' | l' end; quod idem est.
+  - extro all.
+    match l with | Nil | Cons a (l1 by IH) end by List.induction.
     + intros all j2 k.
-      match &j2 with | | b' | m' x' | s' | l' | l' end; try? [quod idem est].
-      match &l' with | Nil | Cons a' l1' end; quod idem est.
+      match j2 with | | b' | m' x' | s' | l' | l' end; try? [quod idem est].
+      match l' with | Nil | Cons a' l1' end; quod idem est.
     + intros all j2 k.
-      match &all with | at_a all1 end.
-      match &j2 with | | b' | m' x' | s' | l' | l' end; try? [quod idem est].
-      match &l' with | Nil | Cons a' l1' end; try? [quod idem est].
+      match all with | at_a all1 end.
+      match j2 with | | b' | m' x' | s' | l' | l' end; try? [quod idem est].
+      match l' with | Nil | Cons a' l1' end; try? [quod idem est].
       ipso
-        (trans (&at_a &a' _),
-          (trans (equality.stop _ _ _ _ (&IH &all1 (Json.Array &l1') &k)),
-            (symm (congru &k, (&at_a &a' _))))).
-  - extro &all.
-    match &l with | Nil | Cons p (l1 by IH) end by List.induction.
+        (trans (at_a a' _),
+          (trans (equality.stop _ _ _ _ (IH all1 (Json.Array l1') k)),
+            (symm (congru k, (at_a a' _))))).
+  - extro all.
+    match l with | Nil | Cons p (l1 by IH) end by List.induction.
     + intros all j2 k.
-      match &j2 with | | b' | m' x' | s' | l' | l' end; try? [quod idem est].
-      match &l' with | Nil | Cons p' l1' end; quod idem est.
+      match j2 with | | b' | m' x' | s' | l' | l' end; try? [quod idem est].
+      match l' with | Nil | Cons p' l1' end; quod idem est.
     + intros all j2 k.
-      match &all with | at_p all1 end.
-      match &p with | introduction n v end.
-      match &j2 with | | b' | m' x' | s' | l' | l' end; try? [quod idem est].
-      match &l' with | Nil | Cons p' l1' end; try? [quod idem est].
-      match &p' with | introduction n' v' end.
+      match all with | at_p all1 end.
+      match p with | introduction n v end.
+      match j2 with | | b' | m' x' | s' | l' | l' end; try? [quod idem est].
+      match l' with | Nil | Cons p' l1' end; try? [quod idem est].
+      match p' with | introduction n' v' end.
       ipso
-        (trans (&at_p &v' _),
-          (trans (equality.stop _ _ _ _ (&IH &all1 (Json.Object &l1') &k)),
-            (symm (congru &k, (&at_p &v' _))))).
+        (trans (at_p v' _),
+          (trans (equality.stop _ _ _ _ (IH all1 (Json.Object l1') k)),
+            (symm (congru k, (at_p v' _))))).
 Qed.
 
 Module case. (* Json.Law.equality.case *)
@@ -2083,17 +2083,17 @@ Theorem array
       equal_to (Json.Array l1) (Json.Array l2) = List.equal_to equal_to l1 l2.
 Proof.
   intro l1.
-  match &l1 with | Nil | Cons a (l by IH) end by List.induction;
+  match l1 with | Nil | Cons a (l by IH) end by List.induction;
     intro l2;
-    match &l2 with | Nil | Cons b m end; try? [quod idem est].
+    match l2 with | Nil | Cons b m end; try? [quod idem est].
   let proof facto
     := congru (\fun (x : \Bool) .
-          match equal_to &a &b with
+          match equal_to a b with
           | true  => x
           | false => false
           end),
-        (&IH &m).
-  ipso (trans (equality.loop &a &b _), &facto).
+        (IH m).
+  ipso (trans (equality.loop a b _), facto).
 Qed.
 
 (* Json.Law.equality.case.recurrence.object *)
@@ -2103,20 +2103,20 @@ Theorem object
       = List.equal_to (Product.equal_to ((==) \product equal_to)) l1 l2.
 Proof.
   intro l1.
-  match &l1 with | Nil | Cons p (l by IH) end by List.induction;
+  match l1 with | Nil | Cons p (l by IH) end by List.induction;
     intro l2.
-  - match &l2 with | Nil | Cons q m end; quod idem est.
-  - match &p with | introduction n v end.
-    match &l2 with | Nil | Cons q m end; try? [quod idem est].
-    match &q with | introduction n' v' end.
+  - match l2 with | Nil | Cons q m end; quod idem est.
+  - match p with | introduction n v end.
+    match l2 with | Nil | Cons q m end; try? [quod idem est].
+    match q with | introduction n' v' end.
     let proof facto
       := congru (\fun (x : \Bool) .
-            match (&n == &n') \and (equal_to &v &v') with
+            match (n == n') \and (equal_to v v') with
             | true  => x
             | false => false
             end),
-          (&IH &m).
-    ipso (trans (equality.loop &v &v' _), &facto).
+          (IH m).
+    ipso (trans (equality.loop v v' _), facto).
 Qed.
 
 End recurrence. (* Json.Law.equality.case.recurrence *)
@@ -2128,59 +2128,59 @@ Theorem reflection
   : \forall (j : Json) (k : Json), equal_to j k = true \Biconditional j = k.
 Proof.
   intro j.
-  match &j with
+  match j with
   | Null | Boolean b | Number significand exponent | String s | Array l all | Object l all
   end by Json.induction.
   - intro k.
-    match &k with | | b' | significand' exponent' | s' | l' | l' end.
+    match k with | | b' | significand' exponent' | s' | l' | l' end.
     + divide et impera; intro e; quod idem est.
-    + divide et impera; intro e; ex &e quodlibet.
-    + divide et impera; intro e; ex &e quodlibet.
-    + divide et impera; intro e; ex &e quodlibet.
-    + divide et impera; intro e; ex &e quodlibet.
-    + divide et impera; intro e; ex &e quodlibet.
+    + divide et impera; intro e; ex e quodlibet.
+    + divide et impera; intro e; ex e quodlibet.
+    + divide et impera; intro e; ex e quodlibet.
+    + divide et impera; intro e; ex e quodlibet.
+    + divide et impera; intro e; ex e quodlibet.
   - intro k.
-    match &k with | | b' | significand' exponent' | s' | l' | l' end.
-    + divide et impera; intro e; ex &e quodlibet.
-    + let proof rb := Bool.Law.equality.reflection &b &b'.
+    match k with | | b' | significand' exponent' | s' | l' | l' end.
+    + divide et impera; intro e; ex e quodlibet.
+    + let proof rb := Bool.Law.equality.reflection b b'.
       divide et impera.
       * intro e.
-        leibniz (modus aequans &rb, &e) in |- *.
+        leibniz (modus aequans rb, e) in |- *.
         quod idem est.
       * intro e.
-        ipso (modus aequans &rb, (boolean.injectivity &e)).
-    + divide et impera; intro e; ex &e quodlibet.
-    + divide et impera; intro e; ex &e quodlibet.
-    + divide et impera; intro e; ex &e quodlibet.
-    + divide et impera; intro e; ex &e quodlibet.
+        ipso (modus aequans rb, (boolean.injectivity e)).
+    + divide et impera; intro e; ex e quodlibet.
+    + divide et impera; intro e; ex e quodlibet.
+    + divide et impera; intro e; ex e quodlibet.
+    + divide et impera; intro e; ex e quodlibet.
   - intro k.
-    match &k with | | b' | significand' exponent' | s' | l' | l' end.
-    + divide et impera; intro e; ex &e quodlibet.
-    + divide et impera; intro e; ex &e quodlibet.
-    + leibniz (equality.case.base.number &significand &exponent &significand' &exponent') in |- *.
+    match k with | | b' | significand' exponent' | s' | l' | l' end.
+    + divide et impera; intro e; ex e quodlibet.
+    + divide et impera; intro e; ex e quodlibet.
+    + leibniz (equality.case.base.number significand exponent significand' exponent') in |- *.
       let proof rm
-        : (&significand == &significand') = true \Biconditional &significand = &significand'
-        := Setoid.Decidable.reflection &significand &significand'.
+        : (significand == significand') = true \Biconditional significand = significand'
+        := Setoid.Decidable.reflection significand significand'.
       let proof rx
-        : (&exponent == &exponent') = true \Biconditional &exponent = &exponent'
-        := Setoid.Decidable.reflection &exponent &exponent'.
-      match (&significand == &significand') with | | end.
+        : (exponent == exponent') = true \Biconditional exponent = exponent'
+        := Setoid.Decidable.reflection exponent exponent'.
+      match (significand == significand') with | | end.
       * apply \delta-reduction (_ \and _) to |- *.
         apply \beta-reduction to |- *.
-        let proof em := modus aequans &rm, (Identity.reflexivity true).
+        let proof em := modus aequans rm, (Identity.reflexivity true).
         divide et impera.
         --
           intro e.
-          let proof ee := modus aequans &rx, &e.
+          let proof ee := modus aequans rx, e.
           leibniz
-            -> &em,
-            -> &ee
+            -> em,
+            -> ee
             in |- *.
           quod idem est.
         --
           intro e.
-          match (number.injectivity &e) with | _ ee end.
-          ipso (modus aequans &rx, &ee).
+          match (number.injectivity e) with | _ ee end.
+          ipso (modus aequans rx, ee).
       * apply \delta-reduction (_ \and _) to |- *.
         apply \beta-reduction to |- *.
         divide et impera.
@@ -2188,56 +2188,56 @@ Proof.
           quod est absurdum.
         --
           intro e.
-          match (number.injectivity &e) with | em _ end.
-          let proof t := modus aequans &rm, &em.
-          ex &t quodlibet.
-    + divide et impera; intro e; ex &e quodlibet.
-    + divide et impera; intro e; ex &e quodlibet.
-    + divide et impera; intro e; ex &e quodlibet.
+          match (number.injectivity e) with | em _ end.
+          let proof t := modus aequans rm, em.
+          ex t quodlibet.
+    + divide et impera; intro e; ex e quodlibet.
+    + divide et impera; intro e; ex e quodlibet.
+    + divide et impera; intro e; ex e quodlibet.
   - intro k.
-    match &k with | | b' | significand' exponent' | s' | l' | l' end.
-    + divide et impera; intro e; ex &e quodlibet.
-    + divide et impera; intro e; ex &e quodlibet.
-    + divide et impera; intro e; ex &e quodlibet.
+    match k with | | b' | significand' exponent' | s' | l' | l' end.
+    + divide et impera; intro e; ex e quodlibet.
+    + divide et impera; intro e; ex e quodlibet.
+    + divide et impera; intro e; ex e quodlibet.
     + let proof rs
-        : (&s == &s') = true \Biconditional &s = &s'
-        := Setoid.Decidable.reflection &s &s'.
+        : (s == s') = true \Biconditional s = s'
+        := Setoid.Decidable.reflection s s'.
       divide et impera.
       * intro e.
-        leibniz (modus aequans &rs, &e) in |- *.
+        leibniz (modus aequans rs, e) in |- *.
         quod idem est.
       * intro e.
-        ipso (modus aequans &rs, (string.injectivity &e)).
-    + divide et impera; intro e; ex &e quodlibet.
-    + divide et impera; intro e; ex &e quodlibet.
+        ipso (modus aequans rs, (string.injectivity e)).
+    + divide et impera; intro e; ex e quodlibet.
+    + divide et impera; intro e; ex e quodlibet.
   - intro k.
-    match &k with | | b' | significand' exponent' | s' | l' | l' end.
-    + divide et impera; intro e; ex &e quodlibet.
-    + divide et impera; intro e; ex &e quodlibet.
-    + divide et impera; intro e; ex &e quodlibet.
-    + divide et impera; intro e; ex &e quodlibet.
-    + leibniz (equality.case.recurrence.array &l &l') in |- *.
-      let proof r := List.Law.equality.local.reflection equal_to &l &all &l'.
+    match k with | | b' | significand' exponent' | s' | l' | l' end.
+    + divide et impera; intro e; ex e quodlibet.
+    + divide et impera; intro e; ex e quodlibet.
+    + divide et impera; intro e; ex e quodlibet.
+    + divide et impera; intro e; ex e quodlibet.
+    + leibniz (equality.case.recurrence.array l l') in |- *.
+      let proof r := List.Law.equality.local.reflection equal_to l all l'.
       divide et impera.
       * intro e.
-        leibniz (modus aequans &r, &e) in |- *.
+        leibniz (modus aequans r, e) in |- *.
         quod idem est.
       * intro e.
-        ipso (modus aequans &r, (array.injectivity &e)).
-    + divide et impera; intro e; ex &e quodlibet.
+        ipso (modus aequans r, (array.injectivity e)).
+    + divide et impera; intro e; ex e quodlibet.
   - intro k.
-    match &k with | | b' | significand' exponent' | s' | l' | l' end.
-    + divide et impera; intro e; ex &e quodlibet.
-    + divide et impera; intro e; ex &e quodlibet.
-    + divide et impera; intro e; ex &e quodlibet.
-    + divide et impera; intro e; ex &e quodlibet.
-    + divide et impera; intro e; ex &e quodlibet.
+    match k with | | b' | significand' exponent' | s' | l' | l' end.
+    + divide et impera; intro e; ex e quodlibet.
+    + divide et impera; intro e; ex e quodlibet.
+    + divide et impera; intro e; ex e quodlibet.
+    + divide et impera; intro e; ex e quodlibet.
+    + divide et impera; intro e; ex e quodlibet.
     + lemma members
         : List.All
             (\fun (p : Utf8.String \Product Json) .
               \forall (q : Utf8.String \Product Json),
                 Product.equal_to ((==) \product equal_to) p q = true \Biconditional p = q)
-            &l.
+            l.
       {
         ipso
           (List.Law.quantification.all.monotonicity
@@ -2248,19 +2248,19 @@ Proof.
                 (\fun (n : Utf8.String) .
                   Setoid.Decidable.reflection (\pi_1 p) n)
                 h)
-            &all).
+            all).
       }
-      leibniz (equality.case.recurrence.object &l &l') in |- *.
+      leibniz (equality.case.recurrence.object l l') in |- *.
       let proof r
         :=
-          List.Law.equality.local.reflection (Product.equal_to ((==) \product equal_to)) &l &members
-            &l'.
+          List.Law.equality.local.reflection (Product.equal_to ((==) \product equal_to)) l members
+            l'.
       divide et impera.
       * intro e.
-        leibniz (modus aequans &r, &e) in |- *.
+        leibniz (modus aequans r, e) in |- *.
         quod idem est.
       * intro e.
-        ipso (modus aequans &r, (object.injectivity &e)).
+        ipso (modus aequans r, (object.injectivity e)).
 Qed.
 
 End equality. (* Json.Law.equality *)
@@ -2286,11 +2286,11 @@ Lemma elements
         = k (List.hash.absorb hash.absorb l s).
 Proof.
   intros S Code H g l.
-  match &l with | Nil | Cons a (l' by IH) end by List.induction;
+  match l with | Nil | Cons a (l' by IH) end by List.induction;
     intros all s k.
   - quod idem est.
-  - match &all with | at_a all' end.
-    ipso (trans (&at_a _ _), (&IH &all' _ _)).
+  - match all with | at_a all' end.
+    ipso (trans (at_a _ _), (IH all' _ _)).
 Qed.
 
 (* The walk over an object's members hands what the list's reading gives to its
@@ -2315,12 +2315,12 @@ Lemma members
               (Product.hash.absorb (Utf8.String.hash.absorb \product hash.absorb)) l s).
 Proof.
   intros S Code H g l.
-  match &l with | Nil | Cons q (l' by IH) end by List.induction;
+  match l with | Nil | Cons q (l' by IH) end by List.induction;
     intros all s k.
   - quod idem est.
-  - match &all with | at_q all' end.
-    match &q with | introduction n v end.
-    ipso (trans (&at_q _ _), (&IH &all' _ _)).
+  - match all with | at_q all' end.
+    match q with | introduction n v end.
+    ipso (trans (at_q _ _), (IH all' _ _)).
 Qed.
 
 (* The loop of [hash.absorb] hands what [hash.absorb] gives to its continuation. *)
@@ -2357,14 +2357,14 @@ Lemma loop
       = k (hash.absorb j s).
 Proof.
   intros S Code H j.
-  match &j with
+  match j with
   | Null | Boolean b | Number m x | String t | Array l all | Object l all
   end by Json.induction;
     intros s k; try? [quod idem est].
-  - ipso (trans (absorbing.elements _ &l &all _ _),
-      (symm (congru &k, (absorbing.elements _ &l &all _ _)))).
-  - ipso (trans (absorbing.members _ &l &all _ _),
-      (symm (congru &k, (absorbing.members _ &l &all _ _)))).
+  - ipso (trans (absorbing.elements _ l all _ _),
+      (symm (congru k, (absorbing.elements _ l all _ _)))).
+  - ipso (trans (absorbing.members _ l all _ _),
+      (symm (congru k, (absorbing.members _ l all _ _)))).
 Qed.
 
 Module case. (* Json.Law.absorbing.case *)
@@ -2425,9 +2425,9 @@ Theorem array
 Proof.
   intros S Code H l s.
   let proof all
-    := List.Law.quantification.all.backward.specification (l := &l)
-        (\fun (b : Json) _ . absorbing.loop (H := &H) b).
-  ipso (absorbing.elements _ &l &all _ _).
+    := List.Law.quantification.all.backward.specification (l := l)
+        (\fun (b : Json) _ . absorbing.loop (H := H) b).
+  ipso (absorbing.elements _ l all _ _).
 Qed.
 
 (* Json.Law.absorbing.case.recurrence.object *)
@@ -2440,9 +2440,9 @@ Theorem object
 Proof.
   intros S Code H l s.
   let proof all
-    := List.Law.quantification.all.backward.specification (l := &l)
-        (\fun (p : Utf8.String \Product Json) _ . absorbing.loop (H := &H) (\pi_2 p)).
-  ipso (absorbing.members _ &l &all _ _).
+    := List.Law.quantification.all.backward.specification (l := l)
+        (\fun (p : Utf8.String \Product Json) _ . absorbing.loop (H := H) (\pi_2 p)).
+  ipso (absorbing.members _ l all _ _).
 Qed.
 
 End recurrence. (* Json.Law.absorbing.case.recurrence *)
@@ -2472,12 +2472,12 @@ Theorem successor
       fuel (\increment f) l = (\increment (fuel f l)).
 Proof.
   intros f l.
-  match &l with | | c l' by IH end by List.induction.
+  match l with | | c l' by IH end by List.induction.
   - quod idem est.
   - leibniz
-      -> (fuel.case.recurrence (\increment &f) &c &l'),
-      -> (fuel.case.recurrence &f &c &l'),
-      -> &IH
+      -> (fuel.case.recurrence (\increment f) c l'),
+      -> (fuel.case.recurrence f c l'),
+      -> IH
       in |- *.
     quod idem est.
 Qed.
@@ -2488,22 +2488,22 @@ Theorem concatenation
       fuel f (p ++ r) = fuel (fuel f p) r.
 Proof.
   intros f p r.
-  match &p with | | c p' by IH end by List.induction.
+  match p with | | c p' by IH end by List.induction.
   - quod idem est.
   - lemma step
-      : fuel &f ((&c :: &p') ++ &r)
-        = (\increment (\increment (fuel &f (&p' ++ &r)))).
+      : fuel f ((c :: p') ++ r)
+        = (\increment (\increment (fuel f (p' ++ r)))).
     {
-      leibniz (List.Law.concatenation.case.recurrence &c &p' &r) in |- *.
-      ipso (fuel.case.recurrence &f &c (&p' ++ &r)).
+      leibniz (List.Law.concatenation.case.recurrence c p' r) in |- *.
+      ipso (fuel.case.recurrence f c (p' ++ r)).
     }
     leibniz
-      -> &step,
-      -> &IH,
-      -> (fuel.case.recurrence &f &c &p')
+      -> step,
+      -> IH,
+      -> (fuel.case.recurrence f c p')
       in |- *.
-    leibniz (fuel.successor (\increment (fuel &f &p')) &r) in |- *.
-    leibniz (fuel.successor (fuel &f &p') &r) in |- *.
+    leibniz (fuel.successor (\increment (fuel f p')) r) in |- *.
+    leibniz (fuel.successor (fuel f p') r) in |- *.
     quod idem est.
 Qed.
 
@@ -2516,64 +2516,64 @@ Theorem succession
 Proof.
   intro X.
   lemma commutation
-    : \forall (b : \Nat.Fast) (R : Readers &X),
+    : \forall (b : \Nat.Fast) (R : Readers X),
         read.iterate b (read.step R) = read.step (read.iterate b R).
   {
     intro b.
-    match &b with | | b' by IH | b' by IH end by Nat.Fast.induction.
+    match b with | | b' by IH | b' by IH end by Nat.Fast.induction.
     - intro R.
       quod idem est.
     - intro R.
       lemma facto
-        : read.iterate &b' (read.iterate &b' (read.step &R))
-          = read.step (read.iterate &b' (read.iterate &b' &R)).
+        : read.iterate b' (read.iterate b' (read.step R))
+          = read.step (read.iterate b' (read.iterate b' R)).
       {
         leibniz
-          -> (&IH &R),
-          -> (&IH (read.iterate &b' &R))
+          -> (IH R),
+          -> (IH (read.iterate b' R))
           in |- *.
         quod idem est.
       }
       ipso facto.
     - intro R.
       lemma facto
-        : read.step (read.iterate &b' (read.iterate &b' (read.step &R)))
-          = read.step (read.step (read.iterate &b' (read.iterate &b' &R))).
+        : read.step (read.iterate b' (read.iterate b' (read.step R)))
+          = read.step (read.step (read.iterate b' (read.iterate b' R))).
       {
         leibniz
-          -> (&IH &R),
-          -> (&IH (read.iterate &b' &R))
+          -> (IH R),
+          -> (IH (read.iterate b' R))
           in |- *.
         quod idem est.
       }
       ipso facto.
   }
   lemma general
-    : \forall (f : \Nat.Fast) (R : Readers &X),
+    : \forall (f : \Nat.Fast) (R : Readers X),
         read.iterate (\increment f) R = read.step (read.iterate f R).
   {
     intro f.
-    match &f with | | f' by IH | f' by IH end by Nat.Fast.induction.
+    match f with | | f' by IH | f' by IH end by Nat.Fast.induction.
     - intro R.
       quod idem est.
     - intro R.
       quod idem est.
     - intro R.
       lemma facto
-        : read.iterate (\increment &f') (read.iterate (\increment &f') &R)
-          = read.step (read.step (read.iterate &f' (read.iterate &f' &R))).
+        : read.iterate (\increment f') (read.iterate (\increment f') R)
+          = read.step (read.step (read.iterate f' (read.iterate f' R))).
       {
-        euclid read.iterate (\increment &f') (read.iterate (\increment &f') &R)
-          = read.iterate (\increment &f') (read.step (read.iterate &f' &R))   per &IH &R
-          = read.step (read.iterate &f' (read.step (read.iterate &f' &R)))
-              per &IH (read.step (read.iterate &f' &R))
-          = read.step (read.step (read.iterate &f' (read.iterate &f' &R)))
-              per &commutation &f' (read.iterate &f' &R).
+        euclid read.iterate (\increment f') (read.iterate (\increment f') R)
+          = read.iterate (\increment f') (read.step (read.iterate f' R))   per IH R
+          = read.step (read.iterate f' (read.step (read.iterate f' R)))
+              per IH (read.step (read.iterate f' R))
+          = read.step (read.step (read.iterate f' (read.iterate f' R)))
+              per commutation f' (read.iterate f' R).
       }
       ipso facto.
   }
   intro f.
-  ipso (&general &f read.exhausted).
+  ipso (general f read.exhausted).
 Qed.
 
 (* Whatever the fuel, the readers that [read.iterate] gives are one [read.step]. *)
@@ -2583,14 +2583,14 @@ Theorem decomposition
       \forsome (R' : Readers X), read.iterate g R = read.step R'.
 Proof.
   intros X g.
-  match &g with | | g' by IH | g' by IH end by Nat.Fast.induction.
+  match g with | | g' by IH | g' by IH end by Nat.Fast.induction.
   - intro R.
-    exists &R.
+    exists R.
     quod idem est.
   - intro R.
-    ipso (&IH (read.iterate &g' &R)).
+    ipso (IH (read.iterate g' R)).
   - intro R.
-    exists (read.iterate &g' (read.iterate &g' &R)).
+    exists (read.iterate g' (read.iterate g' R)).
     quod idem est.
 Qed.
 
@@ -2605,10 +2605,10 @@ Proof.
         read.Uniform R -> read.Uniform (\fun (X : \Universe) . read.step (R X)).
   {
     intros R h.
-    apply \delta-reduction read.Uniform to &h |- *.
-    apply \beta-reduction to &h |- *.
-    match &h with | hv h' end.
-    match &h' with | he hm end.
+    apply \delta-reduction read.Uniform to h |- *.
+    apply \beta-reduction to h |- *.
+    match h with | hv h' end.
+    match h' with | he hm end.
     divide et impera.
     - intros X l k.
       apply \delta-reduction Readers.value, read.step to |- *.
@@ -2616,15 +2616,15 @@ Proof.
       apply \iota-reduction to |- *.
       apply \beta-reduction to |- *.
       apply \zeta-reduction to |- *.
-      match (List.drop.while test.whitespace &l) with | | c r end; try? [quod idem est].
-      match (Utf8.test.code.unit &c 0x5b%byte) with | | end; try? [quod idem est].
-      + match (List.drop.while test.whitespace &r) with | | d r' end; try? [quod idem est].
-        match (Utf8.test.code.unit &d 0x5d%byte) with | | end; try? [quod idem est].
-        ipso (trans (&he &X &r _), (symm (congru &k, (&he _ &r _)))).
-      + match (Utf8.test.code.unit &c 0x7b%byte) with | | end; try? [quod idem est].
-        match (List.drop.while test.whitespace &r) with | | d r' end; try? [quod idem est].
-        match (Utf8.test.code.unit &d 0x7d%byte) with | | end; try? [quod idem est].
-        ipso (trans (&hm &X &r _), (symm (congru &k, (&hm _ &r _)))).
+      match (List.drop.while test.whitespace l) with | | c r end; try? [quod idem est].
+      match (Utf8.test.code.unit c 0x5b%byte) with | | end; try? [quod idem est].
+      + match (List.drop.while test.whitespace r) with | | d r' end; try? [quod idem est].
+        match (Utf8.test.code.unit d 0x5d%byte) with | | end; try? [quod idem est].
+        ipso (trans (he X r _), (symm (congru k, (he _ r _)))).
+      + match (Utf8.test.code.unit c 0x7b%byte) with | | end; try? [quod idem est].
+        match (List.drop.while test.whitespace r) with | | d r' end; try? [quod idem est].
+        match (Utf8.test.code.unit d 0x7d%byte) with | | end; try? [quod idem est].
+        ipso (trans (hm X r _), (symm (congru k, (hm _ r _)))).
     - divide et impera.
       + intros X l k.
         apply \delta-reduction Readers.elements, read.step to |- *.
@@ -2632,74 +2632,74 @@ Proof.
         apply \iota-reduction to |- *.
         apply \beta-reduction to |- *.
         leibniz
-          -> (&hv &X &l (read.continuation.elements (&R &X) &k)),
-          -> (&hv (Result (Error \Product \List[Utf8]) (\List[Json] \Product \List[Utf8])) &l
-               (read.continuation.elements
-                 (&R (Result (Error \Product \List[Utf8]) (\List[Json] \Product \List[Utf8])))
-                 (\identity)))
+          -> (hv X l (read.continuation.elements (R X) k)),
+          -> (hv (Result (Error \Product \List[Utf8]) (\List[Json] \Product \List[Utf8])) l
+            (read.continuation.elements
+              (R (Result (Error \Product \List[Utf8]) (\List[Json] \Product \List[Utf8])))
+              (\identity)))
           in |- *.
         apply \delta-reduction read.continuation.elements to |- *.
         apply \beta-reduction to |- *.
         match
           (Readers.value
-            (&R (Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8]))) &l
+            (R (Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8]))) l
             (\identity))
         with
         | p | e
         end; try? [quod idem est].
-        match &p with | v r end.
-        match (List.drop.while test.whitespace &r) with | | c r' end; try? [quod idem est].
-        match (Utf8.test.code.unit &c 0x2c%byte) with | | end.
-        * ipso (trans (&he &X &r' _), (symm (congru &k, (&he _ &r' _)))).
-        * match (Utf8.test.code.unit &c 0x5d%byte) with | | end; quod idem est.
+        match p with | v r end.
+        match (List.drop.while test.whitespace r) with | | c r' end; try? [quod idem est].
+        match (Utf8.test.code.unit c 0x2c%byte) with | | end.
+        * ipso (trans (he X r' _), (symm (congru k, (he _ r' _)))).
+        * match (Utf8.test.code.unit c 0x5d%byte) with | | end; quod idem est.
       + intros X l k.
         apply \delta-reduction Readers.members, read.step to |- *.
         apply \beta-reduction to |- *.
         apply \iota-reduction to |- *.
         apply \beta-reduction to |- *.
-        match (read.string (List.drop.while test.whitespace &l)) with | p | e end;
+        match (read.string (List.drop.while test.whitespace l)) with | p | e end;
           try? [quod idem est].
-        match &p with | n r end.
-        match (List.drop.while test.whitespace &r) with | | c r' end; try? [quod idem est].
-        match (Utf8.test.code.unit &c 0x3a%byte) with | | end; try? [quod idem est].
+        match p with | n r end.
+        match (List.drop.while test.whitespace r) with | | c r' end; try? [quod idem est].
+        match (Utf8.test.code.unit c 0x3a%byte) with | | end; try? [quod idem est].
         leibniz
-          -> (&hv &X &r' (read.continuation.members (&R &X) &k &n)),
-          -> (&hv
-               (Result (Error \Product \List[Utf8])
-                  (\List[Utf8.String \Product Json] \Product \List[Utf8]))
-               &r'
-               (read.continuation.members
-                 (&R
-                   (Result (Error \Product \List[Utf8])
-                      (\List[Utf8.String \Product Json] \Product \List[Utf8])))
-                 (\identity)
-                 &n))
+          -> (hv X r' (read.continuation.members (R X) k n)),
+          -> (hv
+            (Result (Error \Product \List[Utf8])
+              (\List[Utf8.String \Product Json] \Product \List[Utf8]))
+            r'
+            (read.continuation.members
+              (R
+                (Result (Error \Product \List[Utf8])
+                  (\List[Utf8.String \Product Json] \Product \List[Utf8])))
+              (\identity)
+              n))
           in |- *.
         apply \delta-reduction read.continuation.members to |- *.
         apply \beta-reduction to |- *.
         match
           (Readers.value
-            (&R (Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8]))) &r'
+            (R (Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8]))) r'
             (\identity))
         with
         | p' | e
         end; try? [quod idem est].
-        match &p' with | v r'' end.
-        match (List.drop.while test.whitespace &r'') with | | d r''' end; try? [quod idem est].
-        match (Utf8.test.code.unit &d 0x2c%byte) with | | end.
-        * ipso (trans (&hm &X &r''' _), (symm (congru &k, (&hm _ &r''' _)))).
-        * match (Utf8.test.code.unit &d 0x7d%byte) with | | end; quod idem est.
+        match p' with | v r'' end.
+        match (List.drop.while test.whitespace r'') with | | d r''' end; try? [quod idem est].
+        match (Utf8.test.code.unit d 0x2c%byte) with | | end.
+        * ipso (trans (hm X r''' _), (symm (congru k, (hm _ r''' _)))).
+        * match (Utf8.test.code.unit d 0x7d%byte) with | | end; quod idem est.
   }
   intro g.
-  match &g with | | g' by IH | g' by IH end by Nat.Fast.induction.
+  match g with | | g' by IH | g' by IH end by Nat.Fast.induction.
   - intros R h.
-    ipso (&stepping &R &h).
+    ipso (stepping R h).
   - intros R h.
-    ipso (&IH (\fun (X : \Universe) . read.iterate &g' (&R X)) (&IH &R &h)).
+    ipso (IH (\fun (X : \Universe) . read.iterate g' (R X)) (IH R h)).
   - intros R h.
     ipso
-      (&stepping (\fun (X : \Universe) . read.iterate &g' (read.iterate &g' (&R X)))
-        (&IH (\fun (X : \Universe) . read.iterate &g' (&R X)) (&IH &R &h))).
+      (stepping (\fun (X : \Universe) . read.iterate g' (read.iterate g' (R X)))
+        (IH (\fun (X : \Universe) . read.iterate g' (R X)) (IH R h))).
 Qed.
 
 Module exhaustion. (* Json.Law.fuel.exhaustion *)
@@ -2730,7 +2730,7 @@ Lemma loop
 Proof.
   intro n.
   ipso
-    (fuel.uniformity &n (\fun (X : \Universe) . read.exhausted (X := X))
+    (fuel.uniformity n (\fun (X : \Universe) . read.exhausted (X := X))
       fuel.exhaustion.uniformity).
 Qed.
 
@@ -2769,9 +2769,9 @@ Lemma dec_prefix
 Proof.
   intros c K k l e.
   leibniz
-    -> &e,
-    -> (List.Law.concatenation.case.recurrence &c
-          (((Utf8.String.interpret.dec &k) \into \List[Utf8])) &l)
+    -> e,
+    -> (List.Law.concatenation.case.recurrence c
+          (((Utf8.String.interpret.dec k) \into \List[Utf8])) l)
     in |- *.
   quod idem est.
 Qed.
@@ -2784,8 +2784,8 @@ Lemma head_exposure
       x = c :: t -> x ++ l = c :: (t ++ l).
 Proof.
   intros x t l c e.
-  leibniz &e in |- *.
-  ipso (List.Law.concatenation.case.recurrence &c &t &l).
+  leibniz e in |- *.
+  ipso (List.Law.concatenation.case.recurrence c t l).
 Qed.
 
 (* A text [t] of the one character [c], before [s] and [l], is [c] before the
@@ -2801,15 +2801,15 @@ Lemma character_prefix
 Proof.
   intros t c s l e.
   let proof d
-    : ((&t ++ &s)%utf8 \into \List[Utf8]) ++ &l
-      = ((&t \into \List[Utf8]) ++ (&s \into \List[Utf8])) ++ &l
+    : ((t ++ s)%utf8 \into \List[Utf8]) ++ l
+      = ((t \into \List[Utf8]) ++ (s \into \List[Utf8])) ++ l
     := Identity.reflexivity _.
   leibniz
-    -> &d,
-    -> &e,
-    -> (List.Law.concatenation.case.recurrence &c [] (&s \into \List[Utf8]))
+    -> d,
+    -> e,
+    -> (List.Law.concatenation.case.recurrence c [] (s \into \List[Utf8]))
     in |- *.
-  ipso (List.Law.concatenation.case.recurrence &c (&s \into \List[Utf8]) &l).
+  ipso (List.Law.concatenation.case.recurrence c (s \into \List[Utf8]) l).
 Qed.
 
 (* A reader that does not refuse hands back a suffix of what it was given,
@@ -2827,8 +2827,8 @@ Module string. (* Json.Law.generation.utf8.string *)
 Lemma cleared : \forall (s : Utf8.String), (s ++ Utf8.String.empty = s)%utf8.
 Proof.
   intro s.
-  match (Utf8.String.Law.concatenation.identity &s) with | _ r end.
-  ipso &r.
+  match (Utf8.String.Law.concatenation.identity s) with | _ r end.
+  ipso r.
 Qed.
 
 (* The empty text dropped from between [s] and [t]. *)
@@ -2837,7 +2837,7 @@ Lemma emptied
   : \forall (s : Utf8.String) (t : Utf8.String), ((s ++ Utf8.String.empty) ++ t = s ++ t)%utf8.
 Proof.
   intros s t.
-  leibniz (generation.utf8.string.cleared &s) in |- *.
+  leibniz (generation.utf8.string.cleared s) in |- *.
   quod idem est.
 Qed.
 
@@ -2849,8 +2849,8 @@ Lemma regroup_element
 Proof.
   intros c b s t.
   leibniz
-    -> (Utf8.String.Law.concatenation.associativity &c (&b ++ &s)%utf8 &t),
-    -> (Utf8.String.Law.concatenation.associativity &b &s &t)
+    -> (Utf8.String.Law.concatenation.associativity c (b ++ s)%utf8 t),
+    -> (Utf8.String.Law.concatenation.associativity b s t)
     in |- *.
   quod idem est.
 Qed.
@@ -2864,10 +2864,10 @@ Lemma regroup_member
 Proof.
   intros c q d v s t.
   leibniz
-    -> (Utf8.String.Law.concatenation.associativity &c ((&q ++ (&d ++ &v)) ++ &s)%utf8 &t),
-    -> (Utf8.String.Law.concatenation.associativity (&q ++ (&d ++ &v))%utf8 &s &t),
-    -> (Utf8.String.Law.concatenation.associativity &q (&d ++ &v)%utf8 (&s ++ &t)%utf8),
-    -> (Utf8.String.Law.concatenation.associativity &d &v (&s ++ &t)%utf8)
+    -> (Utf8.String.Law.concatenation.associativity c ((q ++ (d ++ v)) ++ s)%utf8 t),
+    -> (Utf8.String.Law.concatenation.associativity (q ++ (d ++ v))%utf8 s t),
+    -> (Utf8.String.Law.concatenation.associativity q (d ++ v)%utf8 (s ++ t)%utf8),
+    -> (Utf8.String.Law.concatenation.associativity d v (s ++ t)%utf8)
     in |- *.
   quod idem est.
 Qed.
@@ -2879,7 +2879,7 @@ Lemma tail_element
       (c ++ (a ++ (s ++ Utf8.String.empty)) = c ++ (a ++ s))%utf8.
 Proof.
   intros c a s.
-  leibniz (generation.utf8.string.cleared &s) in |- *.
+  leibniz (generation.utf8.string.cleared s) in |- *.
   quod idem est.
 Qed.
 
@@ -2892,9 +2892,9 @@ Lemma tail_member
 Proof.
   intros c q d v s.
   leibniz
-    -> (generation.utf8.string.cleared &s),
-    -> (Utf8.String.Law.concatenation.associativity &q (&d ++ &v)%utf8 &s),
-    -> (Utf8.String.Law.concatenation.associativity &d &v &s)
+    -> (generation.utf8.string.cleared s),
+    -> (Utf8.String.Law.concatenation.associativity q (d ++ v)%utf8 s),
+    -> (Utf8.String.Law.concatenation.associativity d v s)
     in |- *.
   quod idem est.
 Qed.
@@ -2928,13 +2928,13 @@ Lemma elements
              ++ acc)%utf8.
 Proof.
   intros g l.
-  match &l with | Nil | Cons b (l' by IH) end by List.induction;
+  match l with | Nil | Cons b (l' by IH) end by List.induction;
     intros all acc k.
   - quod idem est.
-  - match &all with | at_b all' end.
+  - match all with | at_b all' end.
     ipso
-      (trans (trans (&IH &all' &acc _), (&at_b _ _)),
-        (congru &k, (symm (generation.utf8.string.regroup_element _ _ _ _)))).
+      (trans (trans (IH all' acc _), (at_b _ _)),
+        (congru k, (symm (generation.utf8.string.regroup_element _ _ _ _)))).
 Qed.
 
 (* The walk over an object's members after the first puts their text before [acc] and
@@ -2974,14 +2974,14 @@ Lemma members
              ++ acc)%utf8.
 Proof.
   intros g l.
-  match &l with | Nil | Cons q (l' by IH) end by List.induction;
+  match l with | Nil | Cons q (l' by IH) end by List.induction;
     intros all acc k.
   - quod idem est.
-  - match &all with | at_q all' end.
-    match &q with | introduction n v end.
+  - match all with | at_q all' end.
+    match q with | introduction n v end.
     ipso
-      (trans (trans (&IH &all' &acc _), (&at_q _ _)),
-        (congru &k, (symm (generation.utf8.string.regroup_member _ _ _ _ _ _)))).
+      (trans (trans (IH all' acc _), (at_q _ _)),
+        (congru k, (symm (generation.utf8.string.regroup_member _ _ _ _ _ _)))).
 Qed.
 
 (* The loop of [generator.utf8.string] puts the text of [j] before [acc] and hands it to
@@ -3045,39 +3045,39 @@ Lemma loop
       = k (generator.utf8.string j ++ acc)%utf8.
 Proof.
   intro j.
-  match &j with
+  match j with
   | Null | Boolean b | Number m x | String s | Array l all | Object l all
   end by Json.induction;
     intros acc k; try? [quod idem est].
-  - match &b with | | end; quod idem est.
-  - ipso (congru &k, (symm (generation.utf8.string.emptied _ _))).
-  - ipso (congru &k, (symm (generation.utf8.string.emptied _ _))).
-  - match &l with | Nil | Cons a l' end; try? [quod idem est].
-    match &all with | at_a all' end.
+  - match b with | | end; quod idem est.
+  - ipso (congru k, (symm (generation.utf8.string.emptied _ _))).
+  - ipso (congru k, (symm (generation.utf8.string.emptied _ _))).
+  - match l with | Nil | Cons a l' end; try? [quod idem est].
+    match all with | at_a all' end.
     lemma text
-      : generator.utf8.string (Json.Array (&a :: &l'))
-        = ("[" ++ generator.utf8.string &a ++
+      : generator.utf8.string (Json.Array (a :: l'))
+        = ("[" ++ generator.utf8.string a ++
             (fix others (l : \List[Json]) : Utf8.String :=
               match l with
               | []      => "]"%utf8
               | b :: l' => ("," ++ generator.utf8.string b ++ others l')%utf8
-              end) &l')%utf8.
+              end) l')%utf8.
     {
       ipso
-        (trans (trans (generation.utf8.string.elements _ &l' &all' _ _), (&at_a _ _)),
+        (trans (trans (generation.utf8.string.elements _ l' all' _ _), (at_a _ _)),
           (generation.utf8.string.tail_element _ _ _)).
     }
-    leibniz &text in |- *.
+    leibniz text in |- *.
     ipso
-      (trans (trans (generation.utf8.string.elements _ &l' &all' _ _), (&at_a _ _)),
-        (congru &k, (symm (generation.utf8.string.regroup_element _ _ _ _)))).
-  - match &l with | Nil | Cons p l' end; try? [quod idem est].
-    match &all with | at_p all' end.
-    match &p with | introduction n v end.
+      (trans (trans (generation.utf8.string.elements _ l' all' _ _), (at_a _ _)),
+        (congru k, (symm (generation.utf8.string.regroup_element _ _ _ _)))).
+  - match l with | Nil | Cons p l' end; try? [quod idem est].
+    match all with | at_p all' end.
+    match p with | introduction n v end.
     lemma text
-      : generator.utf8.string (Json.Object ((&n \product &v) :: &l'))
+      : generator.utf8.string (Json.Object ((n \product v) :: l'))
         = ("{" ++
-            (quote &n ++ ":" ++ generator.utf8.string &v)%utf8 ++
+            (quote n ++ ":" ++ generator.utf8.string v)%utf8 ++
             (fix others (l : \List[Utf8.String \Product Json]) : Utf8.String :=
               match l with
               | []      => "}"%utf8
@@ -3087,18 +3087,18 @@ Proof.
                     | n \product v => (quote n ++ ":" ++ generator.utf8.string v)%utf8
                     end ++
                     others l')%utf8
-              end) &l')%utf8.
+              end) l')%utf8.
     {
       ipso
-        (trans (trans (generation.utf8.string.members _ &l' &all' _ _), (&at_p _ _)),
-          (generation.utf8.string.tail_member "{"%utf8 (quote &n) ":"%utf8
-            (generator.utf8.string &v) _)).
+        (trans (trans (generation.utf8.string.members _ l' all' _ _), (at_p _ _)),
+          (generation.utf8.string.tail_member "{"%utf8 (quote n) ":"%utf8
+            (generator.utf8.string v) _)).
     }
-    leibniz &text in |- *.
+    leibniz text in |- *.
     ipso
-      (trans (trans (generation.utf8.string.members _ &l' &all' _ _), (&at_p _ _)),
-        (congru &k, (symm (generation.utf8.string.regroup_member "{"%utf8 (quote &n) ":"%utf8
-          (generator.utf8.string &v) _ &acc)))).
+      (trans (trans (generation.utf8.string.members _ l' all' _ _), (at_p _ _)),
+        (congru k, (symm (generation.utf8.string.regroup_member "{"%utf8 (quote n) ":"%utf8
+          (generator.utf8.string v) _ acc)))).
 Qed.
 
 Module case. (* Json.Law.generation.utf8.string.case *)
@@ -3121,7 +3121,7 @@ Theorem boolean
         end.
 Proof.
   intro b.
-  match &b with | | end; quod idem est.
+  match b with | | end; quod idem est.
 Qed.
 
 (* Json.Law.generation.utf8.string.case.base.number *)
@@ -3180,10 +3180,10 @@ Theorem array
 Proof.
   intros a l.
   let proof all
-    := List.Law.quantification.all.backward.specification (l := &l)
+    := List.Law.quantification.all.backward.specification (l := l)
         (\fun (b : Json) _ . generation.utf8.string.loop b).
   ipso
-    (trans (trans (generation.utf8.string.elements _ &l &all _ _), (generation.utf8.string.loop &a _ _)),
+    (trans (trans (generation.utf8.string.elements _ l all _ _), (generation.utf8.string.loop a _ _)),
       (generation.utf8.string.tail_element _ _ _)).
 Qed.
 
@@ -3206,11 +3206,11 @@ Theorem object
 Proof.
   intros n v l.
   let proof all
-    := List.Law.quantification.all.backward.specification (l := &l)
+    := List.Law.quantification.all.backward.specification (l := l)
         (\fun (p : Utf8.String \Product Json) _ . generation.utf8.string.loop (\pi_2 p)).
   ipso
-    (trans (trans (generation.utf8.string.members _ &l &all _ _), (generation.utf8.string.loop &v _ _)),
-      (generation.utf8.string.tail_member "{"%utf8 (quote &n) ":"%utf8 (generator.utf8.string &v) _)).
+    (trans (trans (generation.utf8.string.members _ l all _ _), (generation.utf8.string.loop v _ _)),
+      (generation.utf8.string.tail_member "{"%utf8 (quote n) ":"%utf8 (generator.utf8.string v) _)).
 Qed.
 
 End recurrence. (* Json.Law.generation.utf8.string.case.recurrence *)
@@ -3246,24 +3246,24 @@ Theorem consumption
       read.literal w l = Result.Ok r -> \forsome (p : \List[Utf8]), l = p ++ r.
 Proof.
   intro w.
-  match &w with | | x w' by IH end by List.induction.
+  match w with | | x w' by IH end by List.induction.
   - intros l r e.
-    simpl &e.
+    simpl e.
     exists [].
-    ipso (Result.Law.ok.injectivity &e).
+    ipso (Result.Law.ok.injectivity e).
   - intros l r e.
-    match &l with | | c l' end.
-    + ex &e quodlibet.
-    + simpl &e.
-      match (&c == &x) with | | end.
-      * match (&IH &l' &r &e) with | introduction p e' end.
-        exists (&c :: &p).
+    match l with | | c l' end.
+    + ex e quodlibet.
+    + simpl e.
+      match (c == x) with | | end.
+      * match (IH l' r e) with | introduction p e' end.
+        exists (c :: p).
         leibniz?
-          (List.Law.concatenation.case.recurrence &c &p &r),
-          &e'
+          (List.Law.concatenation.case.recurrence c p r),
+          e'
           in |- *.
         quod idem est.
-      * ex &e quodlibet.
+      * ex e quodlibet.
 Qed.
 
 (* Json.Law.reading.literal.inexhaustibility *)
@@ -3272,15 +3272,15 @@ Theorem inexhaustibility
       \neg (read.literal w l = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intro w.
-  match &w with | | x w' by IH end by List.induction.
+  match w with | | x w' by IH end by List.induction.
   - quod est absurdum.
   - intros l r e.
-    match &l with | | c l' end.
-    + ex (refusal.reason &e) quodlibet.
-    + simpl &e.
-      match (&c == &x) with | | end.
-      * ipso (&IH &l' &r &e).
-      * ex (refusal.reason &e) quodlibet.
+    match l with | | c l' end.
+    + ex (refusal.reason e) quodlibet.
+    + simpl e.
+      match (c == x) with | | end.
+      * ipso (IH l' r e).
+      * ex (refusal.reason e) quodlibet.
 Qed.
 
 End literal. (* Json.Law.reading.literal *)
@@ -3318,19 +3318,19 @@ Lemma loop
           (read.digits m).
 Proof.
   intro m.
-  match &m with | Nil | Cons c (m' by IH) end by List.induction; intro ds.
+  match m with | Nil | Cons c (m' by IH) end by List.induction; intro ds.
   - quod idem est.
   - apply \delta-reduction read.digits to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
-    match (Utf8.represent.dec &c) with | None | Some digit end; try? [quod idem est].
+    match (Utf8.represent.dec c) with | None | Some digit end; try? [quod idem est].
     leibniz
-      -> (&IH (&digit :: &ds)),
-      -> (&IH (&digit :: []))
+      -> (IH (digit :: ds)),
+      -> (IH (digit :: []))
       in |- *.
-    match (read.digits &m') with | u v end.
+    match (read.digits m') with | u v end.
     quod idem est.
 Qed.
 
@@ -3357,8 +3357,8 @@ Proof.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  match (Utf8.represent.dec &c) with | None | Some digit end; try? [quod idem est].
-  ipso (reading.digits.loop &l (&digit :: [])).
+  match (Utf8.represent.dec c) with | None | Some digit end; try? [quod idem est].
+  ipso (reading.digits.loop l (digit :: [])).
 Qed.
 
 End case. (* Json.Law.reading.digits.case *)
@@ -3376,50 +3376,50 @@ Proof.
   intros d l h.
   lemma step
     : \forall (c : Utf8) (k : Literal.DEC.Unsigned),
-        read.digits ((c :: ((Utf8.String.interpret.dec k) \into \List[Utf8])) ++ &l)
+        read.digits ((c :: ((Utf8.String.interpret.dec k) \into \List[Utf8])) ++ l)
         = match Utf8.represent.dec c with
           | Some digit =>
               Product.map.first digit
-                (read.digits (((Utf8.String.interpret.dec k) \into \List[Utf8]) ++ &l))
+                (read.digits (((Utf8.String.interpret.dec k) \into \List[Utf8]) ++ l))
           | None =>
               (Literal.DEC.Unsigned.End
-                \product (c :: (((Utf8.String.interpret.dec k) \into \List[Utf8]) ++ &l)))
+                \product (c :: (((Utf8.String.interpret.dec k) \into \List[Utf8]) ++ l)))
           end.
   {
     intros c k.
     leibniz
       (List.Law.concatenation.case.recurrence c
-        (((Utf8.String.interpret.dec k) \into \List[Utf8])) &l)
+        (((Utf8.String.interpret.dec k) \into \List[Utf8])) l)
       in |- *.
     ipso
       (reading.digits.case.recurrence c
-        (((Utf8.String.interpret.dec k) \into \List[Utf8]) ++ &l)).
+        (((Utf8.String.interpret.dec k) \into \List[Utf8]) ++ l)).
   }
-  match &d with
+  match d with
   | | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   | d' by IH | d' by IH | d' by IH | d' by IH | d' by IH
   end by Literal.DEC.Unsigned.induction.
-  - ipso &h.
-  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.zero &d') in |- *.
-    ipso (trans (&step "0"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.one &d') in |- *.
-    ipso (trans (&step "1"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.two &d') in |- *.
-    ipso (trans (&step "2"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.three &d') in |- *.
-    ipso (trans (&step "3"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.four &d') in |- *.
-    ipso (trans (&step "4"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.five &d') in |- *.
-    ipso (trans (&step "5"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.six &d') in |- *.
-    ipso (trans (&step "6"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.seven &d') in |- *.
-    ipso (trans (&step "7"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.eight &d') in |- *.
-    ipso (trans (&step "8"%utf8c &d'), (congru (Product.map.first _), &IH)).
-  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.nine &d') in |- *.
-    ipso (trans (&step "9"%utf8c &d'), (congru (Product.map.first _), &IH)).
+  - ipso h.
+  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.zero d') in |- *.
+    ipso (trans (step "0"%utf8c d'), (congru (Product.map.first _), IH)).
+  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.one d') in |- *.
+    ipso (trans (step "1"%utf8c d'), (congru (Product.map.first _), IH)).
+  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.two d') in |- *.
+    ipso (trans (step "2"%utf8c d'), (congru (Product.map.first _), IH)).
+  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.three d') in |- *.
+    ipso (trans (step "3"%utf8c d'), (congru (Product.map.first _), IH)).
+  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.four d') in |- *.
+    ipso (trans (step "4"%utf8c d'), (congru (Product.map.first _), IH)).
+  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.five d') in |- *.
+    ipso (trans (step "5"%utf8c d'), (congru (Product.map.first _), IH)).
+  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.six d') in |- *.
+    ipso (trans (step "6"%utf8c d'), (congru (Product.map.first _), IH)).
+  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.seven d') in |- *.
+    ipso (trans (step "7"%utf8c d'), (congru (Product.map.first _), IH)).
+  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.eight d') in |- *.
+    ipso (trans (step "8"%utf8c d'), (congru (Product.map.first _), IH)).
+  - leibniz (Utf8.String.Law.interpretation.dec.case.recurrence.nine d') in |- *.
+    ipso (trans (step "9"%utf8c d'), (congru (Product.map.first _), IH)).
 Qed.
 
 (* Json.Law.reading.digits.consumption *)
@@ -3427,18 +3427,18 @@ Theorem consumption
   : \forall (l : \List[Utf8]), \forsome (p : \List[Utf8]), l = p ++ \pi_2 (read.digits l).
 Proof.
   intro l.
-  match &l with | | c l' by IH end by List.induction.
+  match l with | | c l' by IH end by List.induction.
   - exists [].
     quod idem est.
-  - leibniz (reading.digits.case.recurrence &c &l') in |- *.
-    match (Utf8.represent.dec &c) with | | digit end.
+  - leibniz (reading.digits.case.recurrence c l') in |- *.
+    match (Utf8.represent.dec c) with | | digit end.
     + exists [].
       quod idem est.
-    + match (read.digits &l') with | d r end.
-      simpl &IH |- *.
-      match &IH with | introduction p e end.
-      exists (&c :: &p).
-      ipso (trans (congru ((::) &c), &e), (symm (List.Law.concatenation.case.recurrence &c &p _))).
+    + match (read.digits l') with | d r end.
+      simpl IH |- *.
+      match IH with | introduction p e end.
+      exists (c :: p).
+      ipso (trans (congru ((::) c), e), (symm (List.Law.concatenation.case.recurrence c p _))).
 Qed.
 
 (* A reader that refuses no digits by a [z] that is no value and keeps what
@@ -3458,41 +3458,41 @@ Lemma consumption
       \forsome (p : \List[Utf8]), m = p ++ r.
 Proof.
   intros A B F z m y r nz e.
-  let proof d := reading.digits.consumption &m.
-  match (read.digits &m) with | d' r' end.
-  simpl &d.
-  match &d' with | | t | t | t | t | t | t | t | t | t | t end.
-  - ex (&nz (&y \product &r) &e) quodlibet.
-  - match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-    leibniz (symm &er) in |- *.
-    ipso &d.
-  - match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-    leibniz (symm &er) in |- *.
-    ipso &d.
-  - match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-    leibniz (symm &er) in |- *.
-    ipso &d.
-  - match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-    leibniz (symm &er) in |- *.
-    ipso &d.
-  - match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-    leibniz (symm &er) in |- *.
-    ipso &d.
-  - match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-    leibniz (symm &er) in |- *.
-    ipso &d.
-  - match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-    leibniz (symm &er) in |- *.
-    ipso &d.
-  - match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-    leibniz (symm &er) in |- *.
-    ipso &d.
-  - match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-    leibniz (symm &er) in |- *.
-    ipso &d.
-  - match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-    leibniz (symm &er) in |- *.
-    ipso &d.
+  let proof d := reading.digits.consumption m.
+  match (read.digits m) with | d' r' end.
+  simpl d.
+  match d' with | | t | t | t | t | t | t | t | t | t | t end.
+  - ex (nz (y \product r) e) quodlibet.
+  - match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+    leibniz (symm er) in |- *.
+    ipso d.
+  - match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+    leibniz (symm er) in |- *.
+    ipso d.
+  - match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+    leibniz (symm er) in |- *.
+    ipso d.
+  - match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+    leibniz (symm er) in |- *.
+    ipso d.
+  - match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+    leibniz (symm er) in |- *.
+    ipso d.
+  - match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+    leibniz (symm er) in |- *.
+    ipso d.
+  - match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+    leibniz (symm er) in |- *.
+    ipso d.
+  - match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+    leibniz (symm er) in |- *.
+    ipso d.
+  - match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+    leibniz (symm er) in |- *.
+    ipso d.
+  - match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+    leibniz (symm er) in |- *.
+    ipso d.
 Qed.
 
 (* The refusal of a reader that finds no digit at the front of [m] is no
@@ -3507,7 +3507,7 @@ Lemma refusal
          end = Result.Ok q).
 Proof.
   intros A m q e.
-  match &m with | | d l' end; ex &e quodlibet.
+  match m with | | d l' end; ex e quodlibet.
 Qed.
 
 (* A reader that refuses no digits where the digit should be never refuses
@@ -3526,9 +3526,9 @@ Lemma inexhaustibility
          end = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros A F m r e.
-  match (read.digits &m) with | d' r' end.
-  match &d' with | | t | t | t | t | t | t | t | t | t | t end; try? [ex &e quodlibet].
-  match &m with | | d l' end; ex (refusal.reason &e) quodlibet.
+  match (read.digits m) with | d' r' end.
+  match d' with | | t | t | t | t | t | t | t | t | t | t end; try? [ex e quodlibet].
+  match m with | | d l' end; ex (refusal.reason e) quodlibet.
 Qed.
 
 End nonempty. (* Json.Law.reading.digits.nonempty *)
@@ -3550,31 +3550,31 @@ Theorem inversion
       = Result.Ok ((Nat.Fast.represent.dec p) \product l).
 Proof.
   intros p l h.
-  let proof positive := Nat.Fast.Law.dec.leading.positivity &p.
-  let proof digits := reading.digits.inversion (Nat.Fast.represent.dec &p) &l &h.
+  let proof positive := Nat.Fast.Law.dec.leading.positivity p.
+  let proof digits := reading.digits.inversion (Nat.Fast.represent.dec p) l h.
   apply \delta-reduction read.integer to |- *.
   apply \beta-reduction to |- *.
-  leibniz &digits in |- *.
-  match (Nat.Fast.represent.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
-  - ex &positive quodlibet.
-  - ex &positive quodlibet.
-  - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.one &d)) in |- *.
+  leibniz digits in |- *.
+  match (Nat.Fast.represent.dec p) with | | d | d | d | d | d | d | d | d | d | d end.
+  - ex positive quodlibet.
+  - ex positive quodlibet.
+  - leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.one d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.two &d)) in |- *.
+  - leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.two d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.three &d)) in |- *.
+  - leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.three d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.four &d)) in |- *.
+  - leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.four d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.five &d)) in |- *.
+  - leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.five d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.six &d)) in |- *.
+  - leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.six d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.seven &d)) in |- *.
+  - leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.seven d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.eight &d)) in |- *.
+  - leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.eight d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.nine &d)) in |- *.
+  - leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.nine d)) in |- *.
     quod idem est.
 Qed.
 
@@ -3584,49 +3584,49 @@ Theorem consumption
       read.integer l = Result.Ok (i \product r) -> \forsome (p : \List[Utf8]), l = p ++ r.
 Proof.
   intros l i r e.
-  match &l with | | c l' end.
-  - ex &e quodlibet.
-  - unfold read.integer in &e.
-    match (Utf8.test.code.unit &c 0x30%byte) with | | end.
-    + match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-      exists (&c :: []).
-      leibniz &er in |- *.
+  match l with | | c l' end.
+  - ex e quodlibet.
+  - unfold read.integer in e.
+    match (Utf8.test.code.unit c 0x30%byte) with | | end.
+    + match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+      exists (c :: []).
+      leibniz er in |- *.
       quod idem est.
-    + let proof d := reading.digits.consumption (&c :: &l').
-      match (read.digits (&c :: &l')) with | d' r' end.
-      simpl &d.
-      match &d' with | | t | t | t | t | t | t | t | t | t | t end.
-      * ex &e quodlibet.
-      * match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-        leibniz (symm &er) in |- *.
-        ipso &d.
-      * match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-        leibniz (symm &er) in |- *.
-        ipso &d.
-      * match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-        leibniz (symm &er) in |- *.
-        ipso &d.
-      * match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-        leibniz (symm &er) in |- *.
-        ipso &d.
-      * match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-        leibniz (symm &er) in |- *.
-        ipso &d.
-      * match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-        leibniz (symm &er) in |- *.
-        ipso &d.
-      * match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-        leibniz (symm &er) in |- *.
-        ipso &d.
-      * match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-        leibniz (symm &er) in |- *.
-        ipso &d.
-      * match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-        leibniz (symm &er) in |- *.
-        ipso &d.
-      * match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-        leibniz (symm &er) in |- *.
-        ipso &d.
+    + let proof d := reading.digits.consumption (c :: l').
+      match (read.digits (c :: l')) with | d' r' end.
+      simpl d.
+      match d' with | | t | t | t | t | t | t | t | t | t | t end.
+      * ex e quodlibet.
+      * match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+        leibniz (symm er) in |- *.
+        ipso d.
+      * match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+        leibniz (symm er) in |- *.
+        ipso d.
+      * match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+        leibniz (symm er) in |- *.
+        ipso d.
+      * match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+        leibniz (symm er) in |- *.
+        ipso d.
+      * match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+        leibniz (symm er) in |- *.
+        ipso d.
+      * match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+        leibniz (symm er) in |- *.
+        ipso d.
+      * match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+        leibniz (symm er) in |- *.
+        ipso d.
+      * match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+        leibniz (symm er) in |- *.
+        ipso d.
+      * match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+        leibniz (symm er) in |- *.
+        ipso d.
+      * match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+        leibniz (symm er) in |- *.
+        ipso d.
 Qed.
 
 (* Json.Law.reading.integer.inexhaustibility *)
@@ -3635,24 +3635,24 @@ Theorem inexhaustibility
       \neg (read.integer l = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros l r e.
-  match &l with | | c l' end.
-  - ex (refusal.reason &e) quodlibet.
-  - unfold read.integer in &e.
-    match (Utf8.test.code.unit &c 0x30%byte) with | | end.
-    + ex &e quodlibet.
-    + match (read.digits (&c :: &l')) with | d' r' end.
-      match &d' with | | t | t | t | t | t | t | t | t | t | t end.
-      * ex (refusal.reason &e) quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
+  match l with | | c l' end.
+  - ex (refusal.reason e) quodlibet.
+  - unfold read.integer in e.
+    match (Utf8.test.code.unit c 0x30%byte) with | | end.
+    + ex e quodlibet.
+    + match (read.digits (c :: l')) with | d' r' end.
+      match d' with | | t | t | t | t | t | t | t | t | t | t end.
+      * ex (refusal.reason e) quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
 Qed.
 
 End integer. (* Json.Law.reading.integer *)
@@ -3665,27 +3665,27 @@ Theorem consumption
       read.fraction l = Result.Ok (f \product r) -> \forsome (p : \List[Utf8]), l = p ++ r.
 Proof.
   intros l f r e.
-  match &l with | | c l' end.
-  - simpl &e.
-    match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+  match l with | | c l' end.
+  - simpl e.
+    match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
     exists [].
-    leibniz (symm &er) in |- *.
+    leibniz (symm er) in |- *.
     quod idem est.
-  - apply \delta-reduction read.fraction to &e.
-    apply \beta-reduction to &e.
-    apply \iota-reduction to &e.
-    match (Utf8.test.code.unit &c 0x2e%byte) with | | end.
+  - apply \delta-reduction read.fraction to e.
+    apply \beta-reduction to e.
+    apply \iota-reduction to e.
+    match (Utf8.test.code.unit c 0x2e%byte) with | | end.
     + match
-        (reading.digits.nonempty.consumption Some _ &l' _ _
-          (reading.digits.nonempty.refusal &l') &e)
+        (reading.digits.nonempty.consumption Some _ l' _ _
+          (reading.digits.nonempty.refusal l') e)
       with
       | introduction p ep
       end.
-      exists (&c :: &p).
-      ipso (trans (congru ((::) &c), &ep), (symm (List.Law.concatenation.case.recurrence &c &p _))).
-    + match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+      exists (c :: p).
+      ipso (trans (congru ((::) c), ep), (symm (List.Law.concatenation.case.recurrence c p _))).
+    + match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
       exists [].
-      leibniz (symm &er) in |- *.
+      leibniz (symm er) in |- *.
       quod idem est.
 Qed.
 
@@ -3695,26 +3695,26 @@ Theorem inexhaustibility
       \neg (read.fraction l = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros l r e.
-  match &l with | | c l' end.
-  - ex &e quodlibet.
-  - unfold read.fraction in &e.
-    match (Utf8.test.code.unit &c 0x2e%byte) with | | end.
-    + match (read.digits &l') with | d' r' end.
-      match &d' with | | t | t | t | t | t | t | t | t | t | t end.
-      * match &l' with | | d l'' end.
-        -- ex (refusal.reason &e) quodlibet.
-        -- ex (refusal.reason &e) quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-      * ex &e quodlibet.
-    + ex &e quodlibet.
+  match l with | | c l' end.
+  - ex e quodlibet.
+  - unfold read.fraction in e.
+    match (Utf8.test.code.unit c 0x2e%byte) with | | end.
+    + match (read.digits l') with | d' r' end.
+      match d' with | | t | t | t | t | t | t | t | t | t | t end.
+      * match l' with | | d l'' end.
+        -- ex (refusal.reason e) quodlibet.
+        -- ex (refusal.reason e) quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+      * ex e quodlibet.
+    + ex e quodlibet.
 Qed.
 
 End fraction. (* Json.Law.reading.fraction *)
@@ -3732,23 +3732,23 @@ Lemma positive
       = Result.Ok ((Bin.Signed.Positive q) \product l).
 Proof.
   intros q l hd.
-  let proof digits := reading.digits.inversion (Nat.Fast.represent.dec &q) &l &hd.
-  let proof value := Nat0.Fast.Law.dec.section (Nat0.Fast.Positive &q).
-  apply \delta-reduction Nat0.Fast.represent.dec to &value.
-  apply \beta-reduction to &value.
-  apply \iota-reduction to &value.
-  let proof positive := Nat.Fast.Law.dec.leading.positivity &q.
+  let proof digits := reading.digits.inversion (Nat.Fast.represent.dec q) l hd.
+  let proof value := Nat0.Fast.Law.dec.section (Nat0.Fast.Positive q).
+  apply \delta-reduction Nat0.Fast.represent.dec to value.
+  apply \beta-reduction to value.
+  apply \iota-reduction to value.
+  let proof positive := Nat.Fast.Law.dec.leading.positivity q.
   lemma unfolded
     : read.exponent
-        ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])
-          ++ &l)
+        ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8 \into \List[Utf8])
+          ++ l)
       = match read.digits
-        (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)) \into \List[Utf8])
-          ++ &l)
+        (((Utf8.String.interpret.dec (Nat.Fast.represent.dec q)) \into \List[Utf8])
+          ++ l)
           with
         | Literal.DEC.Unsigned.End \product _ =>
-            match ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)) \into \List[Utf8])
-              ++ &l with
+            match ((Utf8.String.interpret.dec (Nat.Fast.represent.dec q)) \into \List[Utf8])
+              ++ l with
             | []      => Result.Error (Error.UnexpectedEnd \product [])
             | d :: l' => Result.Error (Error.UnexpectedCharacter \product (d :: l'))
             end
@@ -3759,53 +3759,53 @@ Proof.
         end.
   {
     let proof u
-      : (("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])
-          ++ &l
+      : (("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8 \into \List[Utf8])
+          ++ l
         = "e"%utf8c
-          :: (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)) \into \List[Utf8])
-              ++ &l)
+          :: (((Utf8.String.interpret.dec (Nat.Fast.represent.dec q)) \into \List[Utf8])
+              ++ l)
       := List.Law.concatenation.case.recurrence "e"%utf8c
-          (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)) \into \List[Utf8]))
-          &l.
-    leibniz &u in |- *.
-    match (Nat.Fast.represent.dec &q) with | | d | d | d | d | d | d | d | d | d | d end.
-    - ex &positive quodlibet.
-    - ex &positive quodlibet.
-    - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.one &d)) in |- *.
+          (((Utf8.String.interpret.dec (Nat.Fast.represent.dec q)) \into \List[Utf8]))
+          l.
+    leibniz u in |- *.
+    match (Nat.Fast.represent.dec q) with | | d | d | d | d | d | d | d | d | d | d end.
+    - ex positive quodlibet.
+    - ex positive quodlibet.
+    - leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.one d)) in |- *.
       quod idem est.
-    - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.two &d)) in |- *.
+    - leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.two d)) in |- *.
       quod idem est.
-    - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.three &d)) in |- *.
+    - leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.three d)) in |- *.
       quod idem est.
-    - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.four &d)) in |- *.
+    - leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.four d)) in |- *.
       quod idem est.
-    - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.five &d)) in |- *.
+    - leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.five d)) in |- *.
       quod idem est.
-    - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.six &d)) in |- *.
+    - leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.six d)) in |- *.
       quod idem est.
-    - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.seven &d)) in |- *.
+    - leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.seven d)) in |- *.
       quod idem est.
-    - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.eight &d)) in |- *.
+    - leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.eight d)) in |- *.
       quod idem est.
-    - leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.nine &d)) in |- *.
+    - leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.nine d)) in |- *.
       quod idem est.
   }
   leibniz
-    -> &unfolded,
-    -> &digits
+    -> unfolded,
+    -> digits
     in |- *.
-  match (Nat.Fast.represent.dec &q) with | | d | d | d | d | d | d | d | d | d | d end.
-  - ex &positive quodlibet.
-  - ex &positive quodlibet.
-  - simpl &value |- *. leibniz &value in |- *. quod idem est.
-  - simpl &value |- *. leibniz &value in |- *. quod idem est.
-  - simpl &value |- *. leibniz &value in |- *. quod idem est.
-  - simpl &value |- *. leibniz &value in |- *. quod idem est.
-  - simpl &value |- *. leibniz &value in |- *. quod idem est.
-  - simpl &value |- *. leibniz &value in |- *. quod idem est.
-  - simpl &value |- *. leibniz &value in |- *. quod idem est.
-  - simpl &value |- *. leibniz &value in |- *. quod idem est.
-  - simpl &value |- *. leibniz &value in |- *. quod idem est.
+  match (Nat.Fast.represent.dec q) with | | d | d | d | d | d | d | d | d | d | d end.
+  - ex positive quodlibet.
+  - ex positive quodlibet.
+  - simpl value |- *. leibniz value in |- *. quod idem est.
+  - simpl value |- *. leibniz value in |- *. quod idem est.
+  - simpl value |- *. leibniz value in |- *. quod idem est.
+  - simpl value |- *. leibniz value in |- *. quod idem est.
+  - simpl value |- *. leibniz value in |- *. quod idem est.
+  - simpl value |- *. leibniz value in |- *. quod idem est.
+  - simpl value |- *. leibniz value in |- *. quod idem est.
+  - simpl value |- *. leibniz value in |- *. quod idem est.
+  - simpl value |- *. leibniz value in |- *. quod idem est.
 Qed.
 
 (* An exponent [e-] and the digits of a [Nat.Fast] is read as its negation. *)
@@ -3819,21 +3819,21 @@ Lemma negative
       = Result.Ok ((Bin.Signed.Negative q) \product l).
 Proof.
   intros q l hd.
-  let proof digits := reading.digits.inversion (Nat.Fast.represent.dec &q) &l &hd.
-  let proof value := Nat0.Fast.Law.dec.section (Nat0.Fast.Positive &q).
-  simpl &value.
-  let proof positive := Nat.Fast.Law.dec.leading.positivity &q.
+  let proof digits := reading.digits.inversion (Nat.Fast.represent.dec q) l hd.
+  let proof value := Nat0.Fast.Law.dec.section (Nat0.Fast.Positive q).
+  simpl value.
+  let proof positive := Nat.Fast.Law.dec.leading.positivity q.
   lemma unfolded
     : read.exponent
-        ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])
-          ++ &l)
+        ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q)))%utf8 \into \List[Utf8])
+          ++ l)
       = match read.digits
-        (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)) \into \List[Utf8])
-          ++ &l)
+        (((Utf8.String.interpret.dec (Nat.Fast.represent.dec q)) \into \List[Utf8])
+          ++ l)
           with
         | Literal.DEC.Unsigned.End \product _ =>
-            match ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)) \into \List[Utf8])
-              ++ &l with
+            match ((Utf8.String.interpret.dec (Nat.Fast.represent.dec q)) \into \List[Utf8])
+              ++ l with
             | []      => Result.Error (Error.UnexpectedEnd \product [])
             | d :: l' => Result.Error (Error.UnexpectedCharacter \product (d :: l'))
             end
@@ -3844,34 +3844,34 @@ Proof.
                 \product l')
         end.
   {
-    let x := ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)) \into \List[Utf8]) in |- *.
+    let x := ((Utf8.String.interpret.dec (Nat.Fast.represent.dec q)) \into \List[Utf8]) in |- *.
     let proof u
-      : (("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])
-          ++ &l
-        = "e"%utf8c :: (("-"%utf8c :: &x) ++ &l)
-      := List.Law.concatenation.case.recurrence "e"%utf8c ("-"%utf8c :: &x) &l.
+      : (("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q)))%utf8 \into \List[Utf8])
+          ++ l
+        = "e"%utf8c :: (("-"%utf8c :: x) ++ l)
+      := List.Law.concatenation.case.recurrence "e"%utf8c ("-"%utf8c :: x) l.
     leibniz
-      -> &u,
-      -> (List.Law.concatenation.case.recurrence "-"%utf8c &x &l)
+      -> u,
+      -> (List.Law.concatenation.case.recurrence "-"%utf8c x l)
       in |- *.
     quod idem est.
   }
   leibniz
-    -> &unfolded,
-    -> &digits
+    -> unfolded,
+    -> digits
     in |- *.
-  match (Nat.Fast.represent.dec &q) with | | d | d | d | d | d | d | d | d | d | d end.
+  match (Nat.Fast.represent.dec q) with | | d | d | d | d | d | d | d | d | d | d end.
   - ex &positive quodlibet.
   - ex &positive quodlibet.
-  - simpl &value |- *. leibniz &value in |- *. quod idem est.
-  - simpl &value |- *. leibniz &value in |- *. quod idem est.
-  - simpl &value |- *. leibniz &value in |- *. quod idem est.
-  - simpl &value |- *. leibniz &value in |- *. quod idem est.
-  - simpl &value |- *. leibniz &value in |- *. quod idem est.
-  - simpl &value |- *. leibniz &value in |- *. quod idem est.
-  - simpl &value |- *. leibniz &value in |- *. quod idem est.
-  - simpl &value |- *. leibniz &value in |- *. quod idem est.
-  - simpl &value |- *. leibniz &value in |- *. quod idem est.
+  - simpl value |- *. leibniz value in |- *. quod idem est.
+  - simpl value |- *. leibniz value in |- *. quod idem est.
+  - simpl value |- *. leibniz value in |- *. quod idem est.
+  - simpl value |- *. leibniz value in |- *. quod idem est.
+  - simpl value |- *. leibniz value in |- *. quod idem est.
+  - simpl value |- *. leibniz value in |- *. quod idem est.
+  - simpl value |- *. leibniz value in |- *. quod idem est.
+  - simpl value |- *. leibniz value in |- *. quod idem est.
+  - simpl value |- *. leibniz value in |- *. quod idem est.
 Qed.
 
 (* Json.Law.reading.exponent.consumption *)
@@ -3880,59 +3880,59 @@ Lemma consumption
       read.exponent l = Result.Ok (x \product r) -> \forsome (p : \List[Utf8]), l = p ++ r.
 Proof.
   intros l x r e.
-  match &l with | | c l' end.
-  - simpl &e.
-    match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+  match l with | | c l' end.
+  - simpl e.
+    match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
     exists [].
-    leibniz (symm &er) in |- *.
+    leibniz (symm er) in |- *.
     quod idem est.
-  - unfold read.exponent in &e.
-    match ((Utf8.test.code.unit &c 0x65%byte \or Utf8.test.code.unit &c 0x45%byte)) with | | end.
-    + match &l' with | | s l'' end.
-      * ex &e quodlibet.
-      * match (Utf8.test.code.unit &s 0x2d%byte) with | | end.
+  - unfold read.exponent in e.
+    match ((Utf8.test.code.unit c 0x65%byte \or Utf8.test.code.unit c 0x45%byte)) with | | end.
+    + match l' with | | s l'' end.
+      * ex e quodlibet.
+      * match (Utf8.test.code.unit s 0x2d%byte) with | | end.
         --
           match
-          (reading.digits.nonempty.consumption _ _ &l'' _ _
-            (reading.digits.nonempty.refusal &l'') &e)
+          (reading.digits.nonempty.consumption _ _ l'' _ _
+            (reading.digits.nonempty.refusal l'') e)
           with
           | introduction p ep
           end.
-          exists (&c :: &s :: &p).
+          exists (c :: s :: p).
           leibniz
-            -> (List.Law.concatenation.case.recurrence &c (&s :: &p) &r),
-            -> (List.Law.concatenation.case.recurrence &s &p &r),
-            -> &ep
+            -> (List.Law.concatenation.case.recurrence c (s :: p) r),
+            -> (List.Law.concatenation.case.recurrence s p r),
+            -> ep
             in |- *.
           quod idem est.
         --
-          match (Utf8.test.code.unit &s 0x2b%byte) with | | end.
+          match (Utf8.test.code.unit s 0x2b%byte) with | | end.
           ++
             match
-            (reading.digits.nonempty.consumption _ _ &l'' _ _
-              (reading.digits.nonempty.refusal &l'') &e)
+            (reading.digits.nonempty.consumption _ _ l'' _ _
+              (reading.digits.nonempty.refusal l'') e)
             with
             | introduction p ep
             end.
-            exists (&c :: &s :: &p).
+            exists (c :: s :: p).
             leibniz
-              -> (List.Law.concatenation.case.recurrence &c (&s :: &p) &r),
-              -> (List.Law.concatenation.case.recurrence &s &p &r),
-              -> &ep
+              -> (List.Law.concatenation.case.recurrence c (s :: p) r),
+              -> (List.Law.concatenation.case.recurrence s p r),
+              -> ep
               in |- *.
             quod idem est.
           ++
             match
-            (reading.digits.nonempty.consumption _ _ (&s :: &l'') _ _
-              (reading.digits.nonempty.refusal (&s :: &l'')) &e)
+            (reading.digits.nonempty.consumption _ _ (s :: l'') _ _
+              (reading.digits.nonempty.refusal (s :: l'')) e)
             with
             | introduction p ep
             end.
-            exists (&c :: &p).
-            ipso (trans (congru ((::) &c), &ep), (symm (List.Law.concatenation.case.recurrence &c &p _))).
-    + match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
+            exists (c :: p).
+            ipso (trans (congru ((::) c), ep), (symm (List.Law.concatenation.case.recurrence c p _))).
+    + match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
       exists [].
-      leibniz (symm &er) in |- *.
+      leibniz (symm er) in |- *.
       quod idem est.
 Qed.
 
@@ -3942,19 +3942,19 @@ Lemma inexhaustibility
       \neg (read.exponent l = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros l r e.
-  match &l with | | c l' end.
-  - ex &e quodlibet.
-  - unfold read.exponent in &e.
-    match ((Utf8.test.code.unit &c 0x65%byte \or Utf8.test.code.unit &c 0x45%byte)) with | | end.
-    + match &l' with | | s l'' end.
-      * ex (refusal.reason &e) quodlibet.
-      * match (Utf8.test.code.unit &s 0x2d%byte) with | | end.
-        -- ipso (reading.digits.nonempty.inexhaustibility _ &l'' &r &e).
+  match l with | | c l' end.
+  - ex e quodlibet.
+  - unfold read.exponent in e.
+    match ((Utf8.test.code.unit c 0x65%byte \or Utf8.test.code.unit c 0x45%byte)) with | | end.
+    + match l' with | | s l'' end.
+      * ex (refusal.reason e) quodlibet.
+      * match (Utf8.test.code.unit s 0x2d%byte) with | | end.
+        -- ipso (reading.digits.nonempty.inexhaustibility _ l'' r e).
         --
-          match (Utf8.test.code.unit &s 0x2b%byte) with | | end.
-          ++ ipso (reading.digits.nonempty.inexhaustibility _ &l'' &r &e).
-          ++ ipso (reading.digits.nonempty.inexhaustibility _ (&s :: &l'') &r &e).
-    + ex &e quodlibet.
+          match (Utf8.test.code.unit s 0x2b%byte) with | | end.
+          ++ ipso (reading.digits.nonempty.inexhaustibility _ l'' r e).
+          ++ ipso (reading.digits.nonempty.inexhaustibility _ (s :: l'') r e).
+    + ex e quodlibet.
 Qed.
 
 End exponent. (* Json.Law.reading.exponent *)
@@ -3973,17 +3973,17 @@ Lemma unsigned
       = Result.Ok (((Nat0.Fast.Positive p) \product x) \product l).
 Proof.
   intros p r x l hd hf he.
-  let proof hi := reading.integer.inversion &p &r &hd.
-  let proof value := Nat0.Fast.Law.dec.section (Nat0.Fast.Positive &p).
-  simpl &value.
+  let proof hi := reading.integer.inversion p r hd.
+  let proof value := Nat0.Fast.Law.dec.section (Nat0.Fast.Positive p).
+  simpl value.
   unfold read.number.unsigned in |- *.
-  leibniz &hi in |- *.
+  leibniz hi in |- *.
   simpl.
-  leibniz &hf in |- *.
+  leibniz hf in |- *.
   simpl.
-  leibniz &he in |- *.
+  leibniz he in |- *.
   simpl.
-  leibniz &value in |- *.
+  leibniz value in |- *.
   quod idem est.
 Qed.
 
@@ -4001,27 +4001,27 @@ Lemma positivity
                 ++ r)).
 Proof.
   intros p r.
-  let proof positive := Nat.Fast.Law.dec.leading.positivity &p.
-  match (Nat.Fast.represent.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
-  - ex &positive quodlibet.
-  - ex &positive quodlibet.
-  - leibniz (dec_prefix &r (Utf8.String.Law.interpretation.dec.case.recurrence.one &d)) in |- *.
+  let proof positive := Nat.Fast.Law.dec.leading.positivity p.
+  match (Nat.Fast.represent.dec p) with | | d | d | d | d | d | d | d | d | d | d end.
+  - ex positive quodlibet.
+  - ex positive quodlibet.
+  - leibniz (dec_prefix r (Utf8.String.Law.interpretation.dec.case.recurrence.one d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &r (Utf8.String.Law.interpretation.dec.case.recurrence.two &d)) in |- *.
+  - leibniz (dec_prefix r (Utf8.String.Law.interpretation.dec.case.recurrence.two d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &r (Utf8.String.Law.interpretation.dec.case.recurrence.three &d)) in |- *.
+  - leibniz (dec_prefix r (Utf8.String.Law.interpretation.dec.case.recurrence.three d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &r (Utf8.String.Law.interpretation.dec.case.recurrence.four &d)) in |- *.
+  - leibniz (dec_prefix r (Utf8.String.Law.interpretation.dec.case.recurrence.four d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &r (Utf8.String.Law.interpretation.dec.case.recurrence.five &d)) in |- *.
+  - leibniz (dec_prefix r (Utf8.String.Law.interpretation.dec.case.recurrence.five d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &r (Utf8.String.Law.interpretation.dec.case.recurrence.six &d)) in |- *.
+  - leibniz (dec_prefix r (Utf8.String.Law.interpretation.dec.case.recurrence.six d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &r (Utf8.String.Law.interpretation.dec.case.recurrence.seven &d)) in |- *.
+  - leibniz (dec_prefix r (Utf8.String.Law.interpretation.dec.case.recurrence.seven d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &r (Utf8.String.Law.interpretation.dec.case.recurrence.eight &d)) in |- *.
+  - leibniz (dec_prefix r (Utf8.String.Law.interpretation.dec.case.recurrence.eight d)) in |- *.
     quod idem est.
-  - leibniz (dec_prefix &r (Utf8.String.Law.interpretation.dec.case.recurrence.nine &d)) in |- *.
+  - leibniz (dec_prefix r (Utf8.String.Law.interpretation.dec.case.recurrence.nine d)) in |- *.
     quod idem est.
 Qed.
 
@@ -4037,9 +4037,9 @@ Proof.
   intros r x l hf he.
   unfold read.number.unsigned in |- *.
   simpl.
-  leibniz &hf in |- *.
+  leibniz hf in |- *.
   simpl.
-  leibniz &he in |- *.
+  leibniz he in |- *.
   quod idem est.
 Qed.
 
@@ -4060,29 +4060,29 @@ Proof.
   intros p r x l hd hf he.
   lemma signed
     : read.number
-        ((("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &p))%utf8 \into \List[Utf8])
-          ++ &r)
+        ((("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec p))%utf8 \into \List[Utf8])
+          ++ r)
       = (Product.map.first
             (Product.map.first
               (\fun (n : \Nat0.Fast) . \negate (n \into Bin.Signed))))
           \map
             (read.number.unsigned
-              (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
-                ++ &r)).
+              (((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8])
+                ++ r)).
   {
-    let t := ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
+    let t := ((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8])
       in |- *.
     let proof u
-      : (("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &p))%utf8 \into \List[Utf8])
-          ++ &r
-        = "-"%utf8c :: (&t ++ &r)
-      := List.Law.concatenation.case.recurrence "-"%utf8c &t &r.
-    leibniz &u in |- *.
+      : (("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec p))%utf8 \into \List[Utf8])
+          ++ r
+        = "-"%utf8c :: (t ++ r)
+      := List.Law.concatenation.case.recurrence "-"%utf8c t r.
+    leibniz u in |- *.
     quod idem est.
   }
   leibniz
-    -> &signed,
-    -> (reading.number.unsigned &p &r &x &l &hd &hf &he)
+    -> signed,
+    -> (reading.number.unsigned p r x l hd hf he)
     in |- *.
   quod idem est.
 Qed.
@@ -4101,8 +4101,8 @@ Lemma positive
 Proof.
   intros p r x l hd hf he.
   leibniz
-    -> (reading.number.positivity &p &r),
-    -> (reading.number.unsigned &p &r &x &l &hd &hf &he)
+    -> (reading.number.positivity p r),
+    -> (reading.number.unsigned p r x l hd hf he)
     in |- *.
   quod idem est.
 Qed.
@@ -4118,15 +4118,15 @@ Lemma zero
 Proof.
   intros r x l hf he.
   lemma signed
-    : read.number (("0"%utf8 \into \List[Utf8]) ++ &r)
+    : read.number (("0"%utf8 \into \List[Utf8]) ++ r)
       = (Product.map.first (Product.map.first (\into Bin.Signed)))
-          \map (read.number.unsigned (("0"%utf8 \into \List[Utf8]) ++ &r)).
+          \map (read.number.unsigned (("0"%utf8 \into \List[Utf8]) ++ r)).
   {
     quod idem est.
   }
   leibniz
-    -> &signed,
-    -> (reading.number.zero &r &x &l &hf &he)
+    -> signed,
+    -> (reading.number.zero r x l hf he)
     in |- *.
   quod idem est.
 Qed.
@@ -4144,8 +4144,8 @@ Lemma composition
 Proof.
   intros s t l.
   ipso
-    (List.Law.concatenation.associativity (&s \into \List[Utf8])
-      ((&t \into \List[Utf8])) &l).
+    (List.Law.concatenation.associativity (s \into \List[Utf8])
+      ((t \into \List[Utf8])) l).
 Qed.
 
 (* Json.Law.reading.number.inversion *)
@@ -4158,202 +4158,202 @@ Theorem inversion
       = Result.Ok ((m \product x) \product l).
 Proof.
   intros m x l hd hf he.
-  match &x with | q | | q end.
+  match x with | q | | q end.
   - lemma hdq
       : read.digits
-          ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])
-            ++ &l)
+          ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q)))%utf8 \into \List[Utf8])
+            ++ l)
         = (Literal.DEC.Unsigned.End \product
-            ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])
-              ++ &l)).
+            ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q)))%utf8 \into \List[Utf8])
+              ++ l)).
     {
       leibniz
         (character_prefix "e"%utf8 "e"%utf8c
-          ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 &l (refl _))
+          ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8 l (refl _))
         in |- *.
       quod idem est.
     }
     lemma hfq
       : read.fraction
-          ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])
-            ++ &l)
+          ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q)))%utf8 \into \List[Utf8])
+            ++ l)
         = Result.Ok
             (None \product
-              ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])
-                ++ &l)).
+              ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q)))%utf8 \into \List[Utf8])
+                ++ l)).
     {
       leibniz
         (character_prefix "e"%utf8 "e"%utf8c
-          ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 &l (refl _))
+          ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8 l (refl _))
         in |- *.
       quod idem est.
     }
-    let proof heq := reading.exponent.negative &q &l &hd.
-    match &m with | p | | p end.
+    let proof heq := reading.exponent.negative q l hd.
+    match m with | p | | p end.
     + lemma text
-        : ((generator.utf8.string (Json.Number (Bin.Signed.Negative &p) (Bin.Signed.Negative &q))) \into \List[Utf8])
-            ++ &l
-          = (("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &p))%utf8 \into \List[Utf8])
+        : ((generator.utf8.string (Json.Number (Bin.Signed.Negative p) (Bin.Signed.Negative q))) \into \List[Utf8])
+            ++ l
+          = (("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec p))%utf8 \into \List[Utf8])
             ++
-                ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])
-                ++ &l).
+                ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q)))%utf8 \into \List[Utf8])
+                ++ l).
       {
-        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) (Bin.Signed.Negative &q)) in |- *.
+        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative p) (Bin.Signed.Negative q)) in |- *.
         ipso
           (reading.number.composition
-            ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &p))%utf8
-            ("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8
-            &l).
+            ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec p))%utf8
+            ("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q)))%utf8
+            l).
       }
-      leibniz &text in |- *.
-      ipso (reading.number.significand.negative &p _ (Bin.Signed.Negative &q) &l &hdq &hfq &heq).
+      leibniz text in |- *.
+      ipso (reading.number.significand.negative p _ (Bin.Signed.Negative q) l hdq hfq heq).
     + lemma text
-        : ((generator.utf8.string (Json.Number Bin.Signed.Zero (Bin.Signed.Negative &q))) \into \List[Utf8])
-            ++ &l
+        : ((generator.utf8.string (Json.Number Bin.Signed.Zero (Bin.Signed.Negative q))) \into \List[Utf8])
+            ++ l
           = ("0"%utf8 \into \List[Utf8])
             ++
-                ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])
-                ++ &l).
+                ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q)))%utf8 \into \List[Utf8])
+                ++ l).
       {
-        leibniz (generation.utf8.string.case.base.number Bin.Signed.Zero (Bin.Signed.Negative &q)) in |- *.
+        leibniz (generation.utf8.string.case.base.number Bin.Signed.Zero (Bin.Signed.Negative q)) in |- *.
         ipso
           (reading.number.composition
             "0"%utf8
-              ("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8
-                &l).
+              ("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q)))%utf8
+                l).
       }
-      leibniz &text in |- *.
-      ipso (reading.number.significand.zero _ (Bin.Signed.Negative &q) &l &hfq &heq).
+      leibniz text in |- *.
+      ipso (reading.number.significand.zero _ (Bin.Signed.Negative q) l hfq heq).
     + lemma text
-        : ((generator.utf8.string (Json.Number (Bin.Signed.Positive &p) (Bin.Signed.Negative &q))) \into \List[Utf8])
-            ++ &l
-          = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
+        : ((generator.utf8.string (Json.Number (Bin.Signed.Positive p) (Bin.Signed.Negative q))) \into \List[Utf8])
+            ++ l
+          = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8])
             ++
-                ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])
-                ++ &l).
+                ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q)))%utf8 \into \List[Utf8])
+                ++ l).
       {
-        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) (Bin.Signed.Negative &q)) in |- *.
+        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive p) (Bin.Signed.Negative q)) in |- *.
         ipso
           (reading.number.composition
-            (Utf8.String.interpret.dec (Nat.Fast.represent.dec &p))
-            ("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8
-            &l).
+            (Utf8.String.interpret.dec (Nat.Fast.represent.dec p))
+            ("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q)))%utf8
+            l).
       }
-      leibniz &text in |- *.
-      ipso (reading.number.significand.positive &p _ (Bin.Signed.Negative &q) &l &hdq &hfq &heq).
-  - match &m with | p | | p end.
+      leibniz text in |- *.
+      ipso (reading.number.significand.positive p _ (Bin.Signed.Negative q) l hdq hfq heq).
+  - match m with | p | | p end.
     + lemma text
-        : ((generator.utf8.string (Json.Number (Bin.Signed.Negative &p) Bin.Signed.Zero)) \into \List[Utf8])
-            ++ &l
-          = (("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &p))%utf8 \into \List[Utf8])
-            ++ &l.
+        : ((generator.utf8.string (Json.Number (Bin.Signed.Negative p) Bin.Signed.Zero)) \into \List[Utf8])
+            ++ l
+          = (("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec p))%utf8 \into \List[Utf8])
+            ++ l.
       {
-        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) Bin.Signed.Zero) in |- *.
+        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative p) Bin.Signed.Zero) in |- *.
         quod idem est.
       }
-      leibniz &text in |- *.
-      ipso (reading.number.significand.negative &p &l Bin.Signed.Zero &l &hd &hf &he).
+      leibniz text in |- *.
+      ipso (reading.number.significand.negative p l Bin.Signed.Zero l hd hf he).
     + lemma text
         : ((generator.utf8.string (Json.Number Bin.Signed.Zero Bin.Signed.Zero)) \into \List[Utf8])
-            ++ &l
-          = ("0"%utf8 \into \List[Utf8]) ++ &l.
+            ++ l
+          = ("0"%utf8 \into \List[Utf8]) ++ l.
       {
         leibniz (generation.utf8.string.case.base.number Bin.Signed.Zero Bin.Signed.Zero) in |- *.
         quod idem est.
       }
-      leibniz &text in |- *.
-      ipso (reading.number.significand.zero &l Bin.Signed.Zero &l &hf &he).
+      leibniz text in |- *.
+      ipso (reading.number.significand.zero l Bin.Signed.Zero l hf he).
     + lemma text
-        : ((generator.utf8.string (Json.Number (Bin.Signed.Positive &p) Bin.Signed.Zero)) \into \List[Utf8])
-            ++ &l
-          = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
-            ++ &l.
+        : ((generator.utf8.string (Json.Number (Bin.Signed.Positive p) Bin.Signed.Zero)) \into \List[Utf8])
+            ++ l
+          = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8])
+            ++ l.
       {
-        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) Bin.Signed.Zero) in |- *.
+        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive p) Bin.Signed.Zero) in |- *.
         quod idem est.
       }
-      leibniz &text in |- *.
-      ipso (reading.number.significand.positive &p &l Bin.Signed.Zero &l &hd &hf &he).
+      leibniz text in |- *.
+      ipso (reading.number.significand.positive p l Bin.Signed.Zero l hd hf he).
   - lemma hdq
       : read.digits
-          ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])
-            ++ &l)
+          ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8 \into \List[Utf8])
+            ++ l)
         = (Literal.DEC.Unsigned.End \product
-            ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])
-              ++ &l)).
+            ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8 \into \List[Utf8])
+              ++ l)).
     {
       leibniz
         (character_prefix "e"%utf8 "e"%utf8c
-          (Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)) &l (refl _))
+          (Utf8.String.interpret.dec (Nat.Fast.represent.dec q)) l (refl _))
         in |- *.
       quod idem est.
     }
     lemma hfq
       : read.fraction
-          ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])
-            ++ &l)
+          ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8 \into \List[Utf8])
+            ++ l)
         = Result.Ok
             (None \product
-              ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])
-                ++ &l)).
+              ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8 \into \List[Utf8])
+                ++ l)).
     {
       leibniz
         (character_prefix "e"%utf8 "e"%utf8c
-          (Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)) &l (refl _))
+          (Utf8.String.interpret.dec (Nat.Fast.represent.dec q)) l (refl _))
         in |- *.
       quod idem est.
     }
-    let proof heq := reading.exponent.positive &q &l &hd.
-    match &m with | p | | p end.
+    let proof heq := reading.exponent.positive q l hd.
+    match m with | p | | p end.
     + lemma text
-        : ((generator.utf8.string (Json.Number (Bin.Signed.Negative &p) (Bin.Signed.Positive &q))) \into \List[Utf8])
-            ++ &l
-          = (("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &p))%utf8 \into \List[Utf8])
+        : ((generator.utf8.string (Json.Number (Bin.Signed.Negative p) (Bin.Signed.Positive q))) \into \List[Utf8])
+            ++ l
+          = (("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec p))%utf8 \into \List[Utf8])
             ++
-                ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])
-                  ++ &l).
+                ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8 \into \List[Utf8])
+                  ++ l).
       {
-        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) (Bin.Signed.Positive &q)) in |- *.
+        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative p) (Bin.Signed.Positive q)) in |- *.
         ipso
           (reading.number.composition
-            ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &p))%utf8
-            ("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8
-            &l).
+            ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec p))%utf8
+            ("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8
+            l).
       }
-      leibniz &text in |- *.
-      ipso (reading.number.significand.negative &p _ (Bin.Signed.Positive &q) &l &hdq &hfq &heq).
+      leibniz text in |- *.
+      ipso (reading.number.significand.negative p _ (Bin.Signed.Positive q) l hdq hfq heq).
     + lemma text
-        : ((generator.utf8.string (Json.Number Bin.Signed.Zero (Bin.Signed.Positive &q))) \into \List[Utf8])
-            ++ &l
+        : ((generator.utf8.string (Json.Number Bin.Signed.Zero (Bin.Signed.Positive q))) \into \List[Utf8])
+            ++ l
           = ("0"%utf8 \into \List[Utf8])
             ++
-                ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])
-                  ++ &l).
+                ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8 \into \List[Utf8])
+                  ++ l).
       {
-        leibniz (generation.utf8.string.case.base.number Bin.Signed.Zero (Bin.Signed.Positive &q)) in |- *.
+        leibniz (generation.utf8.string.case.base.number Bin.Signed.Zero (Bin.Signed.Positive q)) in |- *.
         ipso
           (reading.number.composition
-            "0"%utf8 ("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 &l).
+            "0"%utf8 ("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8 l).
       }
-      leibniz &text in |- *.
-      ipso (reading.number.significand.zero _ (Bin.Signed.Positive &q) &l &hfq &heq).
+      leibniz text in |- *.
+      ipso (reading.number.significand.zero _ (Bin.Signed.Positive q) l hfq heq).
     + lemma text
-        : ((generator.utf8.string (Json.Number (Bin.Signed.Positive &p) (Bin.Signed.Positive &q))) \into \List[Utf8])
-            ++ &l
-          = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
+        : ((generator.utf8.string (Json.Number (Bin.Signed.Positive p) (Bin.Signed.Positive q))) \into \List[Utf8])
+            ++ l
+          = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8])
             ++
-                ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])
-                  ++ &l).
+                ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8 \into \List[Utf8])
+                  ++ l).
       {
-        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) (Bin.Signed.Positive &q)) in |- *.
+        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive p) (Bin.Signed.Positive q)) in |- *.
         ipso
           (reading.number.composition
-            (Utf8.String.interpret.dec (Nat.Fast.represent.dec &p))
-            ("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8
-            &l).
+            (Utf8.String.interpret.dec (Nat.Fast.represent.dec p))
+            ("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8
+            l).
       }
-      leibniz &text in |- *.
-      ipso (reading.number.significand.positive &p _ (Bin.Signed.Positive &q) &l &hdq &hfq &heq).
+      leibniz text in |- *.
+      ipso (reading.number.significand.positive p _ (Bin.Signed.Positive q) l hdq hfq heq).
 Qed.
 
 Module unsigned. (* Json.Law.reading.number.unsigned *)
@@ -4364,30 +4364,30 @@ Lemma consumption
       read.number.unsigned l = Result.Ok (n \product r) -> \forsome (p : \List[Utf8]), l = p ++ r.
 Proof.
   intros l n r e.
-  unfold read.number.unsigned in &e.
-  match (read.integer &l) with | q1 | e1 end |- E1.
-  - match &q1 with | i l1 end.
-    match (read.fraction &l1) with | q2 | e2 end |- E2.
-    + match &q2 with | f l2 end.
-      match (read.exponent &l2) with | q3 | e3 end |- E3.
-      * match &q3 with | x l3 end.
-        lemma er : &l3 = &r.
+  unfold read.number.unsigned in e.
+  match (read.integer l) with | q1 | e1 end |- E1.
+  - match q1 with | i l1 end.
+    match (read.fraction l1) with | q2 | e2 end |- E2.
+    + match q2 with | f l2 end.
+      match (read.exponent l2) with | q3 | e3 end |- E3.
+      * match q3 with | x l3 end.
+        lemma er : l3 = r.
         {
-          match &f with | | f' end;
-            match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er
+          match f with | | f' end;
+            match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er
               end;
-            ipso &er.
+            ipso er.
         }
-        leibniz (symm &er) in |- *.
+        leibniz (symm er) in |- *.
         ipso
-          (List.Law.concatenation.suffix.transitivity &l &l1 &l3
-            (reading.integer.consumption &l &i &l1 &E1)
-            (List.Law.concatenation.suffix.transitivity &l1 &l2 &l3
-              (reading.fraction.consumption &l1 &f &l2 &E2)
-              (reading.exponent.consumption &l2 &x &l3 &E3))).
-      * ex &e quodlibet.
-    + ex &e quodlibet.
-  - ex &e quodlibet.
+          (List.Law.concatenation.suffix.transitivity l l1 l3
+            (reading.integer.consumption l i l1 E1)
+            (List.Law.concatenation.suffix.transitivity l1 l2 l3
+              (reading.fraction.consumption l1 f l2 E2)
+              (reading.exponent.consumption l2 x l3 E3))).
+      * ex e quodlibet.
+    + ex e quodlibet.
+  - ex e quodlibet.
 Qed.
 
 (* Json.Law.reading.number.unsigned.inexhaustibility *)
@@ -4396,20 +4396,20 @@ Lemma inexhaustibility
       \neg (read.number.unsigned l = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros l r e.
-  unfold read.number.unsigned in &e.
-  match (read.integer &l) with | q1 | e1 end |- E1.
-  - match &q1 with | i l1 end.
-    match (read.fraction &l1) with | q2 | e2 end |- E2.
-    + match &q2 with | f l2 end.
-      match (read.exponent &l2) with | q3 | e3 end |- E3.
-      * match &q3 with | x l3 end.
-        match &f with | | f' end; ex &e quodlibet.
-      * leibniz (Result.Law.error.injectivity &e) in &E3.
-        ipso (reading.exponent.inexhaustibility &l2 &r &E3).
-    + leibniz (Result.Law.error.injectivity &e) in &E2.
-      ipso (reading.fraction.inexhaustibility &l1 &r &E2).
-  - leibniz (Result.Law.error.injectivity &e) in &E1.
-    ipso (reading.integer.inexhaustibility &l &r &E1).
+  unfold read.number.unsigned in e.
+  match (read.integer l) with | q1 | e1 end |- E1.
+  - match q1 with | i l1 end.
+    match (read.fraction l1) with | q2 | e2 end |- E2.
+    + match q2 with | f l2 end.
+      match (read.exponent l2) with | q3 | e3 end |- E3.
+      * match q3 with | x l3 end.
+        match f with | | f' end; ex e quodlibet.
+      * leibniz (Result.Law.error.injectivity e) in E3.
+        ipso (reading.exponent.inexhaustibility l2 r E3).
+    + leibniz (Result.Law.error.injectivity e) in E2.
+      ipso (reading.fraction.inexhaustibility l1 r E2).
+  - leibniz (Result.Law.error.injectivity e) in E1.
+    ipso (reading.integer.inexhaustibility l r E1).
 Qed.
 
 End unsigned. (* Json.Law.reading.number.unsigned *)
@@ -4420,44 +4420,44 @@ Theorem consumption
       read.number l = Result.Ok (n \product r) -> \forsome (p : \List[Utf8]), l = p ++ r.
 Proof.
   intros l n r e.
-  apply \delta-reduction read.number to &e.
-  apply \beta-reduction to &e.
-  apply \zeta-reduction to &e.
-  match &l with | | c l' end.
+  apply \delta-reduction read.number to e.
+  apply \beta-reduction to e.
+  apply \zeta-reduction to e.
+  match l with | | c l' end.
   - match (read.number.unsigned []) with | q | f end |- E.
-    + match &q with | z r' end.
-      apply \delta-reduction (_ \map _) to &e.
-      apply \beta-reduction to &e.
-      simpl &e.
-      match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-      leibniz (symm &er) in |- *.
-      ipso (reading.number.unsigned.consumption [] &z &r' &E).
-    + ex &e quodlibet.
-  - match (Utf8.test.code.unit &c 0x2d%byte) with | | end.
-    + match (read.number.unsigned &l') with | q | f end |- E.
-      * match &q with | z r' end.
-        apply \delta-reduction (_ \map _) to &e.
-        apply \beta-reduction to &e.
-        simpl &e.
-        match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-        match (reading.number.unsigned.consumption &l' &z &r' &E) with | introduction p ep end.
-        exists (&c :: &p).
-        leibniz (List.Law.concatenation.case.recurrence &c &p &r) in |- *.
+    + match q with | z r' end.
+      apply \delta-reduction (_ \map _) to e.
+      apply \beta-reduction to e.
+      simpl e.
+      match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+      leibniz (symm er) in |- *.
+      ipso (reading.number.unsigned.consumption [] z r' E).
+    + ex e quodlibet.
+  - match (Utf8.test.code.unit c 0x2d%byte) with | | end.
+    + match (read.number.unsigned l') with | q | f end |- E.
+      * match q with | z r' end.
+        apply \delta-reduction (_ \map _) to e.
+        apply \beta-reduction to e.
+        simpl e.
+        match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+        match (reading.number.unsigned.consumption l' z r' E) with | introduction p ep end.
+        exists (c :: p).
+        leibniz (List.Law.concatenation.case.recurrence c p r) in |- *.
         leibniz
-          <- &er,
-          <- &ep
+          <- er,
+          <- ep
           in |- *.
         quod idem est.
-      * ex &e quodlibet.
-    + match (read.number.unsigned (&c :: &l')) with | q | f end |- E.
-      * match &q with | z r' end.
-        apply \delta-reduction (_ \map _) to &e.
-        apply \beta-reduction to &e.
-        simpl &e.
-        match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-        leibniz (symm &er) in |- *.
-        ipso (reading.number.unsigned.consumption (&c :: &l') &z &r' &E).
-      * ex &e quodlibet.
+      * ex e quodlibet.
+    + match (read.number.unsigned (c :: l')) with | q | f end |- E.
+      * match q with | z r' end.
+        apply \delta-reduction (_ \map _) to e.
+        apply \beta-reduction to e.
+        simpl e.
+        match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+        leibniz (symm er) in |- *.
+        ipso (reading.number.unsigned.consumption (c :: l') z r' E).
+      * ex e quodlibet.
 Qed.
 
 (* Json.Law.reading.number.inexhaustibility *)
@@ -4466,30 +4466,30 @@ Theorem inexhaustibility
       \neg (read.number l = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros l r e.
-  unfold read.number in &e.
-  match &l with | | c l' end.
+  unfold read.number in e.
+  match l with | | c l' end.
   - match (read.number.unsigned []) with | q | f end |- E.
-    + ex &e quodlibet.
+    + ex e quodlibet.
     +
-      unfold (_ \map _) in &e.
-      simpl &e.
-      leibniz (Result.Law.error.injectivity &e) in &E.
-      ipso (reading.number.unsigned.inexhaustibility [] &r &E).
-  - match (Utf8.test.code.unit &c 0x2d%byte) with | | end.
-    + match (read.number.unsigned &l') with | q | f end |- E.
-      * ex &e quodlibet.
+      unfold (_ \map _) in e.
+      simpl e.
+      leibniz (Result.Law.error.injectivity e) in E.
+      ipso (reading.number.unsigned.inexhaustibility [] r E).
+  - match (Utf8.test.code.unit c 0x2d%byte) with | | end.
+    + match (read.number.unsigned l') with | q | f end |- E.
+      * ex e quodlibet.
       *
-        unfold (_ \map _) in &e.
-        simpl &e.
-        leibniz (Result.Law.error.injectivity &e) in &E.
-        ipso (reading.number.unsigned.inexhaustibility &l' &r &E).
-    + match (read.number.unsigned (&c :: &l')) with | q | f end |- E.
-      * ex &e quodlibet.
+        unfold (_ \map _) in e.
+        simpl e.
+        leibniz (Result.Law.error.injectivity e) in E.
+        ipso (reading.number.unsigned.inexhaustibility l' r E).
+    + match (read.number.unsigned (c :: l')) with | q | f end |- E.
+      * ex e quodlibet.
       *
-        unfold (_ \map _) in &e.
-        simpl &e.
-        leibniz (Result.Law.error.injectivity &e) in &E.
-        ipso (reading.number.unsigned.inexhaustibility (&c :: &l') &r &E).
+        unfold (_ \map _) in e.
+        simpl e.
+        leibniz (Result.Law.error.injectivity e) in E.
+        ipso (reading.number.unsigned.inexhaustibility (c :: l') r E).
 Qed.
 
 End number. (* Json.Law.reading.number *)
@@ -4588,22 +4588,22 @@ Lemma loop
             \map (read.characters s).
 Proof.
   intro l.
-  match &l with | | c0 l0 by IH end by List.induction.
+  match l with | | c0 l0 by IH end by List.induction.
   - intros s h r.
-    match &h with | introduction q eq end.
-    match &q with | | x q' end.
-    + leibniz (List.Law.concatenation.left.identity &s) in &eq.
-      leibniz (symm &eq) in |- *.
+    match h with | introduction q eq end.
+    match q with | | x q' end.
+    + leibniz (List.Law.concatenation.left.identity s) in eq.
+      leibniz (symm eq) in |- *.
       quod idem est.
-    + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &eq.
-      ex &eq quodlibet.
+    + leibniz (List.Law.concatenation.case.recurrence x q' s) in eq.
+      ex eq quodlibet.
   - intros s h r.
-    match &h with | introduction q eq end.
-    match &q with | | x q' end.
-    + leibniz (List.Law.concatenation.left.identity &s) in &eq.
-      leibniz (symm &eq) in |- *.
-      apply \zeta-reduction to &IH.
-      apply \beta-reduction to &IH.
+    match h with | introduction q eq end.
+    match q with | | x q' end.
+    + leibniz (List.Law.concatenation.left.identity s) in eq.
+      leibniz (symm eq) in |- *.
+      apply \zeta-reduction to IH.
+      apply \beta-reduction to IH.
       apply \delta-reduction read.characters to |- *.
       apply \beta-reduction to |- *.
       apply \iota-reduction to |- *.
@@ -4611,91 +4611,91 @@ Proof.
       apply \zeta-reduction to |- *.
       apply \beta-reduction to |- *.
       apply \iota-reduction to |- *.
-      match (Utf8.test.code.unit &c0 0x22%byte) with | | end; try? [quod idem est].
-      match (Utf8.test.code.unit &c0 0x5c%byte) with | | end.
-      * match &l0 with | | x l1 end; try? [quod idem est].
-        match (unescape &x) with | | c' end.
+      match (Utf8.test.code.unit c0 0x22%byte) with | | end; try? [quod idem est].
+      match (Utf8.test.code.unit c0 0x5c%byte) with | | end.
+      * match l0 with | | x l1 end; try? [quod idem est].
+        match (unescape x) with | | c' end.
         --
-          match (Utf8.test.code.unit &x 0x75%byte) with | | end; try? [quod idem est].
-          match &l1 with | | h3 l2 end; try? [quod idem est].
-          match &l2 with | | h2 l3 end; try? [quod idem est].
-          match &l3 with | | h1 l4 end; try? [quod idem est].
-          match &l4 with | | h0 l5 end; try? [quod idem est].
-          match (unescape.code.unit &h3 &h2 &h1 &h0) with | | high end; try? [quod idem est].
+          match (Utf8.test.code.unit x 0x75%byte) with | | end; try? [quod idem est].
+          match l1 with | | h3 l2 end; try? [quod idem est].
+          match l2 with | | h2 l3 end; try? [quod idem est].
+          match l3 with | | h1 l4 end; try? [quod idem est].
+          match l4 with | | h0 l5 end; try? [quod idem est].
+          match (unescape.code.unit h3 h2 h1 h0) with | | high end; try? [quod idem est].
           match
-            (((1101100000000000%nat0_fast \precedes_or_equal_to &high)
-              \and (&high \precedes_or_equal_to 1101101111111111%nat0_fast)))
+            (((1101100000000000%nat0_fast \precedes_or_equal_to high)
+              \and (high \precedes_or_equal_to 1101101111111111%nat0_fast)))
           with | | end.
           ++
-            match &l5 with | | b l6 end; try? [quod idem est].
-            match &l6 with | | u l7 end; try? [quod idem est].
-            match &l7 with | | k3 l8 end; try? [quod idem est].
-            match &l8 with | | k2 l9 end; try? [quod idem est].
-            match &l9 with | | k1 l10 end; try? [quod idem est].
-            match &l10 with | | k0 l11 end; try? [quod idem est].
-            match ((Utf8.test.code.unit &b 0x5c%byte \and Utf8.test.code.unit &u 0x75%byte)) with
+            match l5 with | | b l6 end; try? [quod idem est].
+            match l6 with | | u l7 end; try? [quod idem est].
+            match l7 with | | k3 l8 end; try? [quod idem est].
+            match l8 with | | k2 l9 end; try? [quod idem est].
+            match l9 with | | k1 l10 end; try? [quod idem est].
+            match l10 with | | k0 l11 end; try? [quod idem est].
+            match ((Utf8.test.code.unit b 0x5c%byte \and Utf8.test.code.unit u 0x75%byte)) with
             | |
             end; try? [quod idem est].
-            match (unescape.code.unit &k3 &k2 &k1 &k0) with | | low end; try? [quod idem est].
+            match (unescape.code.unit k3 k2 k1 k0) with | | low end; try? [quod idem est].
             match
-              (((1101110000000000%nat0_fast \precedes_or_equal_to &low)
-                \and (&low \precedes_or_equal_to 1101111111111111%nat0_fast)))
+              (((1101110000000000%nat0_fast \precedes_or_equal_to low)
+                \and (low \precedes_or_equal_to 1101111111111111%nat0_fast)))
             with | | end; try? [quod idem est].
             match
               ((U32.interpret.nat0.fast
                   (10000000000000000
-                    \add Nat0.Fast.sub.saturating &high 1101100000000000 \mul 10000000000
-                    \add Nat0.Fast.sub.saturating &low 1101110000000000)%nat0_fast)
+                    \add Nat0.Fast.sub.saturating high 1101100000000000 \mul 10000000000
+                    \add Nat0.Fast.sub.saturating low 1101110000000000)%nat0_fast)
                 \into Option Utf8)
             with | | c end; try? [quod idem est].
             leibniz
-              -> (&IH &l11
+              -> (IH l11
                 (Exists.introduction
-                  (&x :: &h3 :: &h2 :: &h1 :: &h0 :: &b :: &u :: &k3 :: &k2 :: &k1 :: &k0 :: [])
+                  (x :: h3 :: h2 :: h1 :: h0 :: b :: u :: k3 :: k2 :: k1 :: k0 :: [])
                   (Identity.reflexivity _))
-                (&c :: &r)),
-              -> (&IH &l11
+                (c :: r)),
+              -> (IH l11
                 (Exists.introduction
-                  (&x :: &h3 :: &h2 :: &h1 :: &h0 :: &b :: &u :: &k3 :: &k2 :: &k1 :: &k0 :: [])
+                  (x :: h3 :: h2 :: h1 :: h0 :: b :: u :: k3 :: k2 :: k1 :: k0 :: [])
                   (Identity.reflexivity _))
-                (&c :: []))
+                (c :: []))
               in |- *.
-            match (read.characters &l11) with | p | e end; try? [quod idem est].
-            match &p with | cs rest end.
+            match (read.characters l11) with | p | e end; try? [quod idem est].
+            match p with | cs rest end.
             quod idem est.
           ++
-            match ((U32.interpret.nat0.fast &high) \into Option Utf8) with | | c end;
+            match ((U32.interpret.nat0.fast high) \into Option Utf8) with | | c end;
               try? [quod idem est].
             leibniz
-              -> (&IH &l5
-                (Exists.introduction (&x :: &h3 :: &h2 :: &h1 :: &h0 :: []) (Identity.reflexivity _))
-                (&c :: &r)),
-              -> (&IH &l5
-                (Exists.introduction (&x :: &h3 :: &h2 :: &h1 :: &h0 :: []) (Identity.reflexivity _))
-                (&c :: []))
+              -> (IH l5
+                (Exists.introduction (x :: h3 :: h2 :: h1 :: h0 :: []) (Identity.reflexivity _))
+                (c :: r)),
+              -> (IH l5
+                (Exists.introduction (x :: h3 :: h2 :: h1 :: h0 :: []) (Identity.reflexivity _))
+                (c :: []))
               in |- *.
-            match (read.characters &l5) with | p | e end; try? [quod idem est].
-            match &p with | cs rest end.
+            match (read.characters l5) with | p | e end; try? [quod idem est].
+            match p with | cs rest end.
             quod idem est.
         --
           leibniz
-            -> (&IH &l1 (Exists.introduction (&x :: []) (Identity.reflexivity _)) (&c' :: &r)),
-            -> (&IH &l1 (Exists.introduction (&x :: []) (Identity.reflexivity _)) (&c' :: []))
+            -> (IH l1 (Exists.introduction (x :: []) (Identity.reflexivity _)) (c' :: r)),
+            -> (IH l1 (Exists.introduction (x :: []) (Identity.reflexivity _)) (c' :: []))
             in |- *.
-          match (read.characters &l1) with | p | e end; try? [quod idem est].
-          match &p with | cs rest end.
+          match (read.characters l1) with | p | e end; try? [quod idem est].
+          match p with | cs rest end.
           quod idem est.
-      * match (Utf8.test.c0.control &c0) with | | end; try? [quod idem est].
+      * match (Utf8.test.c0.control c0) with | | end; try? [quod idem est].
         leibniz
-          -> (&IH &l0 (Exists.introduction [] (Identity.reflexivity _)) (&c0 :: &r)),
-          -> (&IH &l0 (Exists.introduction [] (Identity.reflexivity _)) (&c0 :: []))
+          -> (IH l0 (Exists.introduction [] (Identity.reflexivity _)) (c0 :: r)),
+          -> (IH l0 (Exists.introduction [] (Identity.reflexivity _)) (c0 :: []))
           in |- *.
-        match (read.characters &l0) with | p | e end; try? [quod idem est].
-        match &p with | cs rest end.
+        match (read.characters l0) with | p | e end; try? [quod idem est].
+        match p with | cs rest end.
         quod idem est.
-    + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &eq.
-      match (List.Law.cons.injectivity &eq) with | _ et end.
-      ipso (&IH &s (Exists.introduction &q' &et) &r).
+    + leibniz (List.Law.concatenation.case.recurrence x q' s) in eq.
+      match (List.Law.cons.injectivity eq) with | _ et end.
+      ipso (IH s (Exists.introduction q' et) r).
 Qed.
 
 Module case. (* Json.Law.reading.characters.case *)
@@ -4792,48 +4792,48 @@ Proof.
   apply \zeta-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  match (Utf8.test.code.unit &c0 0x22%byte) with | | end; try? [quod idem est].
-  match (Utf8.test.code.unit &c0 0x5c%byte) with | | end.
-  - match &l0 with | | x l1 end; try? [quod idem est].
-    match (unescape &x) with | | c' end.
-    + match (Utf8.test.code.unit &x 0x75%byte) with | | end; try? [quod idem est].
-      match &l1 with | | h3 l2 end; try? [quod idem est].
-      match &l2 with | | h2 l3 end; try? [quod idem est].
-      match &l3 with | | h1 l4 end; try? [quod idem est].
-      match &l4 with | | h0 l5 end; try? [quod idem est].
-      match (unescape.code.unit &h3 &h2 &h1 &h0) with | | high end; try? [quod idem est].
+  match (Utf8.test.code.unit c0 0x22%byte) with | | end; try? [quod idem est].
+  match (Utf8.test.code.unit c0 0x5c%byte) with | | end.
+  - match l0 with | | x l1 end; try? [quod idem est].
+    match (unescape x) with | | c' end.
+    + match (Utf8.test.code.unit x 0x75%byte) with | | end; try? [quod idem est].
+      match l1 with | | h3 l2 end; try? [quod idem est].
+      match l2 with | | h2 l3 end; try? [quod idem est].
+      match l3 with | | h1 l4 end; try? [quod idem est].
+      match l4 with | | h0 l5 end; try? [quod idem est].
+      match (unescape.code.unit h3 h2 h1 h0) with | | high end; try? [quod idem est].
       match
-        (((1101100000000000%nat0_fast \precedes_or_equal_to &high)
-          \and (&high \precedes_or_equal_to 1101101111111111%nat0_fast)))
+        (((1101100000000000%nat0_fast \precedes_or_equal_to high)
+          \and (high \precedes_or_equal_to 1101101111111111%nat0_fast)))
       with | | end.
-      * match &l5 with | | b l6 end; try? [quod idem est].
-        match &l6 with | | u l7 end; try? [quod idem est].
-        match &l7 with | | k3 l8 end; try? [quod idem est].
-        match &l8 with | | k2 l9 end; try? [quod idem est].
-        match &l9 with | | k1 l10 end; try? [quod idem est].
-        match &l10 with | | k0 l11 end; try? [quod idem est].
-        match ((Utf8.test.code.unit &b 0x5c%byte \and Utf8.test.code.unit &u 0x75%byte)) with
+      * match l5 with | | b l6 end; try? [quod idem est].
+        match l6 with | | u l7 end; try? [quod idem est].
+        match l7 with | | k3 l8 end; try? [quod idem est].
+        match l8 with | | k2 l9 end; try? [quod idem est].
+        match l9 with | | k1 l10 end; try? [quod idem est].
+        match l10 with | | k0 l11 end; try? [quod idem est].
+        match ((Utf8.test.code.unit b 0x5c%byte \and Utf8.test.code.unit u 0x75%byte)) with
         | |
         end; try? [quod idem est].
-        match (unescape.code.unit &k3 &k2 &k1 &k0) with | | low end; try? [quod idem est].
+        match (unescape.code.unit k3 k2 k1 k0) with | | low end; try? [quod idem est].
         match
-          (((1101110000000000%nat0_fast \precedes_or_equal_to &low)
-            \and (&low \precedes_or_equal_to 1101111111111111%nat0_fast)))
+          (((1101110000000000%nat0_fast \precedes_or_equal_to low)
+            \and (low \precedes_or_equal_to 1101111111111111%nat0_fast)))
         with | | end; try? [quod idem est].
         match
           ((U32.interpret.nat0.fast
               (10000000000000000
-                \add Nat0.Fast.sub.saturating &high 1101100000000000 \mul 10000000000
-                \add Nat0.Fast.sub.saturating &low 1101110000000000)%nat0_fast)
+                \add Nat0.Fast.sub.saturating high 1101100000000000 \mul 10000000000
+                \add Nat0.Fast.sub.saturating low 1101110000000000)%nat0_fast)
             \into Option Utf8)
         with | | c end; try? [quod idem est].
-        ipso (reading.characters1.loop &l11 &l11 (Exists.introduction [] (Identity.reflexivity _)) (&c :: [])).
-      * match ((U32.interpret.nat0.fast &high) \into Option Utf8) with | | c end;
+        ipso (reading.characters1.loop l11 l11 (Exists.introduction [] (Identity.reflexivity _)) (c :: [])).
+      * match ((U32.interpret.nat0.fast high) \into Option Utf8) with | | c end;
           try? [quod idem est].
-        ipso (reading.characters1.loop &l5 &l5 (Exists.introduction [] (Identity.reflexivity _)) (&c :: [])).
-    + ipso (reading.characters1.loop &l1 &l1 (Exists.introduction [] (Identity.reflexivity _)) (&c' :: [])).
-  - match (Utf8.test.c0.control &c0) with | | end; try? [quod idem est].
-    ipso (reading.characters1.loop &l0 &l0 (Exists.introduction [] (Identity.reflexivity _)) (&c0 :: [])).
+        ipso (reading.characters1.loop l5 l5 (Exists.introduction [] (Identity.reflexivity _)) (c :: [])).
+    + ipso (reading.characters1.loop l1 l1 (Exists.introduction [] (Identity.reflexivity _)) (c' :: [])).
+  - match (Utf8.test.c0.control c0) with | | end; try? [quod idem est].
+    ipso (reading.characters1.loop l0 l0 (Exists.introduction [] (Identity.reflexivity _)) (c0 :: [])).
 Qed.
 
 End case. (* Json.Law.reading.characters.case *)
@@ -4853,16 +4853,16 @@ Theorem inversion
       = (Product.map.first (\fun (s : \List[Utf8]) . c :: s)) \map (read.characters l).
 Proof.
   intros c l.
-  match &c with | x p | x y p | x y z p | x y z w p end;
-    try? [ipso (reading.characters1.loop &l &l (Exists.introduction [] (Identity.reflexivity _)) (_ :: []))].
-  match &x with | b7 b6 b5 b4 b3 b2 b1 b0 end.
-  match &b7 with | | end.
-  - match &p with end.
-    match &b6 with | | end; match &b5 with | | end; match &b4 with | | end;
-      match &b3 with | | end; match &b2 with | | end; match &b1 with | | end;
-      match &b0 with | | end;
-      ipso (reading.characters1.loop &l &l (Exists.introduction [] (Identity.reflexivity _)) (_ :: [])).
-  - ex &p quodlibet.
+  match c with | x p | x y p | x y z p | x y z w p end;
+    try? [ipso (reading.characters1.loop l l (Exists.introduction [] (Identity.reflexivity _)) (_ :: []))].
+  match x with | b7 b6 b5 b4 b3 b2 b1 b0 end.
+  match b7 with | | end.
+  - match p with end.
+    match b6 with | | end; match b5 with | | end; match b4 with | | end;
+      match b3 with | | end; match b2 with | | end; match b1 with | | end;
+      match b0 with | | end;
+      ipso (reading.characters1.loop l l (Exists.introduction [] (Identity.reflexivity _)) (_ :: [])).
+  - ex p quodlibet.
 Qed.
 
 End character. (* Json.Law.reading.character *)
@@ -4882,39 +4882,39 @@ Theorem inversion
       = Result.Ok (cs \product l).
 Proof.
   intros cs l.
-  match &cs with | | c cs' by IH end by List.induction.
+  match cs with | | c cs' by IH end by List.induction.
   - quod idem est.
   - lemma step
       : read.characters
           (((List.fold.right (\fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
-              Utf8.String.empty (&c :: &cs')) \into \List[Utf8])
-            ++ ((""""%utf8 \into \List[Utf8]) ++ &l))
+              Utf8.String.empty (c :: cs')) \into \List[Utf8])
+            ++ ((""""%utf8 \into \List[Utf8]) ++ l))
         = read.characters
-            (((escape &c) \into \List[Utf8])
+            (((escape c) \into \List[Utf8])
               ++ (((List.fold.right
                       (\fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
-                      Utf8.String.empty &cs') \into \List[Utf8])
-                  ++ ((""""%utf8 \into \List[Utf8]) ++ &l))).
+                      Utf8.String.empty cs') \into \List[Utf8])
+                  ++ ((""""%utf8 \into \List[Utf8]) ++ l))).
     {
       leibniz (symm (reading.number.composition
-              (escape &c)
+              (escape c)
               (List.fold.right (\fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
-                Utf8.String.empty &cs')
-              ((""""%utf8 \into \List[Utf8]) ++ &l))) in |- *.
+                Utf8.String.empty cs')
+              ((""""%utf8 \into \List[Utf8]) ++ l))) in |- *.
       leibniz
         (List.Law.folding.right.case.recurrence
-          (\fun (b : Utf8) (rest : Utf8.String) . (escape b ++ rest)%utf8) Utf8.String.empty &c &cs')
+          (\fun (b : Utf8) (rest : Utf8.String) . (escape b ++ rest)%utf8) Utf8.String.empty c cs')
         in |- *.
       quod idem est.
     }
     leibniz
-      -> &step,
+      -> step,
       -> (reading.character.inversion
-        &c
+        c
         (((List.fold.right (\fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
-            Utf8.String.empty &cs') \into \List[Utf8])
-          ++ ((""""%utf8 \into \List[Utf8]) ++ &l))),
-      -> &IH
+            Utf8.String.empty cs') \into \List[Utf8])
+          ++ ((""""%utf8 \into \List[Utf8]) ++ l))),
+      -> IH
       in |- *.
     quod idem est.
 Qed.
@@ -4932,14 +4932,14 @@ Lemma prepending
       \forsome (p : \List[Utf8]), m = p ++ r.
 Proof.
   intros c m cs r h e.
-  match (read.characters &m) with | q | f end |- E.
-  - match &q with | cs' r' end.
-    unfold (_ \map _) in &e.
-    simpl &e.
-    match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-    leibniz (symm &er) in |- *.
-    ipso (&h &cs' &r' (Identity.reflexivity _)).
-  - ex &e quodlibet.
+  match (read.characters m) with | q | f end |- E.
+  - match q with | cs' r' end.
+    unfold (_ \map _) in e.
+    simpl e.
+    match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+    leibniz (symm er) in |- *.
+    ipso (h cs' r' (Identity.reflexivity _)).
+  - ex e quodlibet.
 Qed.
 
 (* Json.Law.reading.characters.consumption.decoding *)
@@ -4957,9 +4957,9 @@ Lemma decoding
       \forsome (p : \List[Utf8]), m = p ++ r.
 Proof.
   intros o w m cs r h e.
-  match &o with | | c end.
-  - ex &e quodlibet.
-  - ipso (reading.characters2.consumption.prepending &c &m &cs &r &h &e).
+  match o with | | c end.
+  - ex e quodlibet.
+  - ipso (reading.characters2.consumption.prepending c m cs r h e).
 Qed.
 
 (* Each way [read.characters] goes on reads on a suffix of [l0], so what it
@@ -4977,111 +4977,111 @@ Lemma step
         \forsome (p : \List[Utf8]), c0 :: l0 = p ++ r.
 Proof.
   intros c0 l0 IH cs r e.
-  leibniz (reading.characters1.case.recurrence &c0 &l0) in &e.
-  apply \zeta-reduction to &e.
-  apply \beta-reduction to &e.
-  match (Utf8.test.code.unit &c0 0x22%byte) with | | end.
-  - match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-    exists (&c0 :: []).
-    leibniz &er in |- *.
+  leibniz (reading.characters1.case.recurrence c0 l0) in e.
+  apply \zeta-reduction to e.
+  apply \beta-reduction to e.
+  match (Utf8.test.code.unit c0 0x22%byte) with | | end.
+  - match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+    exists (c0 :: []).
+    leibniz er in |- *.
     quod idem est.
-  - match (Utf8.test.code.unit &c0 0x5c%byte) with | | end.
-    + match &l0 with | | x l1 end.
-      * ex &e quodlibet.
-      * match (unescape &x) with | | c' end.
+  - match (Utf8.test.code.unit c0 0x5c%byte) with | | end.
+    + match l0 with | | x l1 end.
+      * ex e quodlibet.
+      * match (unescape x) with | | c' end.
         --
-          match (Utf8.test.code.unit &x 0x75%byte) with | | end.
+          match (Utf8.test.code.unit x 0x75%byte) with | | end.
           ++
-            match &l1 with | | h3 l2 end.
-            { ex &e quodlibet. }
-            match &l2 with | | h2 l3 end.
-            { ex &e quodlibet. }
-            match &l3 with | | h1 l4 end.
-            { ex &e quodlibet. }
-            match &l4 with | | h0 l5 end.
-            { ex &e quodlibet. }
-            match (unescape.code.unit &h3 &h2 &h1 &h0) with | | high end.
-            { ex &e quodlibet. }
-            match (((1101100000000000%nat0_fast \precedes_or_equal_to &high)
-                    \and (&high \precedes_or_equal_to 1101101111111111%nat0_fast)))
+            match l1 with | | h3 l2 end.
+            { ex e quodlibet. }
+            match l2 with | | h2 l3 end.
+            { ex e quodlibet. }
+            match l3 with | | h1 l4 end.
+            { ex e quodlibet. }
+            match l4 with | | h0 l5 end.
+            { ex e quodlibet. }
+            match (unescape.code.unit h3 h2 h1 h0) with | | high end.
+            { ex e quodlibet. }
+            match (((1101100000000000%nat0_fast \precedes_or_equal_to high)
+                    \and (high \precedes_or_equal_to 1101101111111111%nat0_fast)))
             with | | end.
             **
-              match &l5 with | | b l6 end.
-              { ex &e quodlibet. }
-              match &l6 with | | u l7 end.
-              { ex &e quodlibet. }
-              match &l7 with | | k3 l8 end.
-              { ex &e quodlibet. }
-              match &l8 with | | k2 l9 end.
-              { ex &e quodlibet. }
-              match &l9 with | | k1 l10 end.
-              { ex &e quodlibet. }
-              match &l10 with | | k0 l11 end.
-              { ex &e quodlibet. }
-              match ((Utf8.test.code.unit &b 0x5c%byte \and Utf8.test.code.unit &u 0x75%byte)) with
+              match l5 with | | b l6 end.
+              { ex e quodlibet. }
+              match l6 with | | u l7 end.
+              { ex e quodlibet. }
+              match l7 with | | k3 l8 end.
+              { ex e quodlibet. }
+              match l8 with | | k2 l9 end.
+              { ex e quodlibet. }
+              match l9 with | | k1 l10 end.
+              { ex e quodlibet. }
+              match l10 with | | k0 l11 end.
+              { ex e quodlibet. }
+              match ((Utf8.test.code.unit b 0x5c%byte \and Utf8.test.code.unit u 0x75%byte)) with
                 | | end.
-              { match (unescape.code.unit &k3 &k2 &k1 &k0) with | | low end.
-                { ex &e quodlibet. }
+              { match (unescape.code.unit k3 k2 k1 k0) with | | low end.
+                { ex e quodlibet. }
                 match
-                  (((1101110000000000%nat0_fast \precedes_or_equal_to &low)
-                    \and (&low \precedes_or_equal_to 1101111111111111%nat0_fast)))
+                  (((1101110000000000%nat0_fast \precedes_or_equal_to low)
+                    \and (low \precedes_or_equal_to 1101111111111111%nat0_fast)))
                 with | | end.
                 { match
-                    (reading.characters2.consumption.decoding _ _ &l11 &cs &r
+                    (reading.characters2.consumption.decoding _ _ l11 cs r
                       (\fun (cs' : \List[Utf8]) (r' : \List[Utf8]) .
-                        &IH &l11
+                        IH l11
                           (Exists.introduction
-                            (&x :: &h3 :: &h2 :: &h1 :: &h0 :: &b :: &u
-                              :: &k3 :: &k2 :: &k1 :: &k0 :: [])
+                            (x :: h3 :: h2 :: h1 :: h0 :: b :: u
+                              :: k3 :: k2 :: k1 :: k0 :: [])
                             (Identity.reflexivity _))
                           cs' r')
-                      &e)
+                      e)
                   with | introduction p ep end.
                   exists
-                    (&c0 :: &x :: &h3 :: &h2 :: &h1 :: &h0 :: &b :: &u
-                      :: &k3 :: &k2 :: &k1 :: &k0 :: &p).
-                  leibniz &ep in |- *.
-                  ipso (List.Law.concatenation.associativity (&c0 :: &x :: &h3 :: &h2 :: &h1 :: &h0 :: &b :: &u :: &k3 :: &k2 :: &k1 :: &k0 :: []) &p &r). }
-                ex &e quodlibet. }
-              ex &e quodlibet.
+                    (c0 :: x :: h3 :: h2 :: h1 :: h0 :: b :: u
+                      :: k3 :: k2 :: k1 :: k0 :: p).
+                  leibniz ep in |- *.
+                  ipso (List.Law.concatenation.associativity (c0 :: x :: h3 :: h2 :: h1 :: h0 :: b :: u :: k3 :: k2 :: k1 :: k0 :: []) p r). }
+                ex e quodlibet. }
+              ex e quodlibet.
             **
               match
-              (reading.characters2.consumption.decoding _ _ &l5 &cs &r
+              (reading.characters2.consumption.decoding _ _ l5 cs r
                 (\fun (cs' : \List[Utf8]) (r' : \List[Utf8]) .
-                  &IH &l5
-                    (Exists.introduction (&x :: &h3 :: &h2 :: &h1 :: &h0 :: [])
+                  IH l5
+                    (Exists.introduction (x :: h3 :: h2 :: h1 :: h0 :: [])
                       (Identity.reflexivity _))
                     cs' r')
-                &e)
+                e)
               with | introduction p ep end.
-              exists (&c0 :: &x :: &h3 :: &h2 :: &h1 :: &h0 :: &p).
-              leibniz &ep in |- *.
-              ipso (List.Law.concatenation.associativity (&c0 :: &x :: &h3 :: &h2 :: &h1 :: &h0 :: []) &p &r).
-          ++ ex &e quodlibet.
+              exists (c0 :: x :: h3 :: h2 :: h1 :: h0 :: p).
+              leibniz ep in |- *.
+              ipso (List.Law.concatenation.associativity (c0 :: x :: h3 :: h2 :: h1 :: h0 :: []) p r).
+          ++ ex e quodlibet.
         --
           match
-          (reading.characters2.consumption.prepending &c' &l1 &cs &r
+          (reading.characters2.consumption.prepending c' l1 cs r
             (\fun (cs' : \List[Utf8]) (r' : \List[Utf8]) .
-              &IH &l1 (Exists.introduction (&x :: []) (Identity.reflexivity _)) cs' r')
-            &e)
+              IH l1 (Exists.introduction (x :: []) (Identity.reflexivity _)) cs' r')
+            e)
           with | introduction p ep end.
-          exists (&c0 :: &x :: &p).
+          exists (c0 :: x :: p).
           leibniz
-            -> (List.Law.concatenation.case.recurrence &c0 (&x :: &p) &r),
-            -> (List.Law.concatenation.case.recurrence &x &p &r),
-            -> &ep
+            -> (List.Law.concatenation.case.recurrence c0 (x :: p) r),
+            -> (List.Law.concatenation.case.recurrence x p r),
+            -> ep
             in |- *.
           quod idem est.
-    + match (Utf8.test.c0.control &c0) with | | end.
-      * ex &e quodlibet.
+    + match (Utf8.test.c0.control c0) with | | end.
+      * ex e quodlibet.
       * match
-          (reading.characters2.consumption.prepending &c0 &l0 &cs &r
+          (reading.characters2.consumption.prepending c0 l0 cs r
             (\fun (cs' : \List[Utf8]) (r' : \List[Utf8]) .
-              &IH &l0 (Exists.introduction [] (Identity.reflexivity _)) cs' r')
-            &e)
+              IH l0 (Exists.introduction [] (Identity.reflexivity _)) cs' r')
+            e)
         with | introduction p ep end.
-        exists (&c0 :: &p).
-        ipso (trans (congru ((::) &c0), &ep), (symm (List.Law.concatenation.case.recurrence &c0 &p _))).
+        exists (c0 :: p).
+        ipso (trans (congru ((::) c0), ep), (symm (List.Law.concatenation.case.recurrence c0 p _))).
 Qed.
 
 End consumption. (* Json.Law.reading.characters.consumption *)
@@ -5100,27 +5100,27 @@ Proof.
           read.characters s = Result.Ok (cs \product r) -> \forsome (p : \List[Utf8]), s = p ++ r.
   {
     intro l.
-    match &l with | | c0 l0 by IH end by List.induction.
+    match l with | | c0 l0 by IH end by List.induction.
     - intros s h cs r e.
-      match &h with | introduction q eq end.
-      match &q with | | x q' end.
-      + leibniz (List.Law.concatenation.left.identity &s) in &eq.
-        leibniz (symm &eq) in &e.
-        ex &e quodlibet.
-      + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &eq.
-        ex &eq quodlibet.
+      match h with | introduction q eq end.
+      match q with | | x q' end.
+      + leibniz (List.Law.concatenation.left.identity s) in eq.
+        leibniz (symm eq) in e.
+        ex e quodlibet.
+      + leibniz (List.Law.concatenation.case.recurrence x q' s) in eq.
+        ex eq quodlibet.
     - intros s h cs r e.
-      match &h with | introduction q eq end.
-      match &q with | | x q' end.
-      + leibniz (List.Law.concatenation.left.identity &s) in &eq.
-        leibniz (symm &eq) in &e |- *.
-        ipso (reading.characters2.consumption.step &c0 &l0 &IH &cs &r &e).
-      + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &eq.
-        match (List.Law.cons.injectivity &eq) with | _ et end.
-        ipso (&IH &s (Exists.introduction &q' &et) &cs &r &e).
+      match h with | introduction q eq end.
+      match q with | | x q' end.
+      + leibniz (List.Law.concatenation.left.identity s) in eq.
+        leibniz (symm eq) in e |- *.
+        ipso (reading.characters2.consumption.step c0 l0 IH cs r e).
+      + leibniz (List.Law.concatenation.case.recurrence x q' s) in eq.
+        match (List.Law.cons.injectivity eq) with | _ et end.
+        ipso (IH s (Exists.introduction q' et) cs r e).
   }
   intros l cs r e.
-  ipso (&all &l &l (Exists.introduction [] (Identity.reflexivity _)) &cs &r &e).
+  ipso (all l l (Exists.introduction [] (Identity.reflexivity _)) cs r e).
 Qed.
 
 Module inexhaustibility. (* Json.Law.reading.characters.inexhaustibility *)
@@ -5134,12 +5134,12 @@ Lemma prepending
         = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros c m r h e.
-  match (read.characters &m) with | q | f end |- E.
-  - ex &e quodlibet.
+  match (read.characters m) with | q | f end |- E.
+  - ex e quodlibet.
   -
-    unfold (_ \map _) in &e.
-    simpl &e.
-    ipso (&h &r &e).
+    unfold (_ \map _) in e.
+    simpl e.
+    ipso (h r e).
 Qed.
 
 (* Json.Law.reading.characters.inexhaustibility.decoding *)
@@ -5154,9 +5154,9 @@ Lemma decoding
          end = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros o x m r h e.
-  match &o with | | c end.
-  - ex (refusal.reason &e) quodlibet.
-  - ipso (reading.characters2.inexhaustibility.prepending &c &m &r &h &e).
+  match o with | | c end.
+  - ex (refusal.reason e) quodlibet.
+  - ipso (reading.characters2.inexhaustibility.prepending c m r h e).
 Qed.
 
 (* Each way [read.characters] goes on reads on a suffix of [l0], so it never
@@ -5172,81 +5172,81 @@ Lemma step
         \neg (read.characters (c0 :: l0) = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros c0 l0 IH r e.
-  leibniz (reading.characters1.case.recurrence &c0 &l0) in &e.
-  apply \zeta-reduction to &e.
-  apply \beta-reduction to &e.
-  match (Utf8.test.code.unit &c0 0x22%byte) with | | end.
-  - ex &e quodlibet.
-  - match (Utf8.test.code.unit &c0 0x5c%byte) with | | end.
-    + match &l0 with | | x l1 end.
-      * ex (refusal.reason &e) quodlibet.
-      * match (unescape &x) with | | c' end.
+  leibniz (reading.characters1.case.recurrence c0 l0) in e.
+  apply \zeta-reduction to e.
+  apply \beta-reduction to e.
+  match (Utf8.test.code.unit c0 0x22%byte) with | | end.
+  - ex e quodlibet.
+  - match (Utf8.test.code.unit c0 0x5c%byte) with | | end.
+    + match l0 with | | x l1 end.
+      * ex (refusal.reason e) quodlibet.
+      * match (unescape x) with | | c' end.
         --
-          match (Utf8.test.code.unit &x 0x75%byte) with | | end.
+          match (Utf8.test.code.unit x 0x75%byte) with | | end.
           ++
-            match &l1 with | | h3 l2 end.
-            { ex (refusal.reason &e) quodlibet. }
-            match &l2 with | | h2 l3 end.
-            { ex (refusal.reason &e) quodlibet. }
-            match &l3 with | | h1 l4 end.
-            { ex (refusal.reason &e) quodlibet. }
-            match &l4 with | | h0 l5 end.
-            { ex (refusal.reason &e) quodlibet. }
-            match (unescape.code.unit &h3 &h2 &h1 &h0) with | | high end.
-            { ex (refusal.reason &e) quodlibet. }
-            match (((1101100000000000%nat0_fast \precedes_or_equal_to &high)
-                    \and (&high \precedes_or_equal_to 1101101111111111%nat0_fast)))
+            match l1 with | | h3 l2 end.
+            { ex (refusal.reason e) quodlibet. }
+            match l2 with | | h2 l3 end.
+            { ex (refusal.reason e) quodlibet. }
+            match l3 with | | h1 l4 end.
+            { ex (refusal.reason e) quodlibet. }
+            match l4 with | | h0 l5 end.
+            { ex (refusal.reason e) quodlibet. }
+            match (unescape.code.unit h3 h2 h1 h0) with | | high end.
+            { ex (refusal.reason e) quodlibet. }
+            match (((1101100000000000%nat0_fast \precedes_or_equal_to high)
+                    \and (high \precedes_or_equal_to 1101101111111111%nat0_fast)))
             with | | end.
             **
-              match &l5 with | | b l6 end.
-              { ex (refusal.reason &e) quodlibet. }
-              match &l6 with | | u l7 end.
-              { ex (refusal.reason &e) quodlibet. }
-              match &l7 with | | k3 l8 end.
-              { ex (refusal.reason &e) quodlibet. }
-              match &l8 with | | k2 l9 end.
-              { ex (refusal.reason &e) quodlibet. }
-              match &l9 with | | k1 l10 end.
-              { ex (refusal.reason &e) quodlibet. }
-              match &l10 with | | k0 l11 end.
-              { ex (refusal.reason &e) quodlibet. }
-              match ((Utf8.test.code.unit &b 0x5c%byte \and Utf8.test.code.unit &u 0x75%byte)) with
+              match l5 with | | b l6 end.
+              { ex (refusal.reason e) quodlibet. }
+              match l6 with | | u l7 end.
+              { ex (refusal.reason e) quodlibet. }
+              match l7 with | | k3 l8 end.
+              { ex (refusal.reason e) quodlibet. }
+              match l8 with | | k2 l9 end.
+              { ex (refusal.reason e) quodlibet. }
+              match l9 with | | k1 l10 end.
+              { ex (refusal.reason e) quodlibet. }
+              match l10 with | | k0 l11 end.
+              { ex (refusal.reason e) quodlibet. }
+              match ((Utf8.test.code.unit b 0x5c%byte \and Utf8.test.code.unit u 0x75%byte)) with
                 | | end.
-              { match (unescape.code.unit &k3 &k2 &k1 &k0) with | | low end.
-                { ex (refusal.reason &e) quodlibet. }
+              { match (unescape.code.unit k3 k2 k1 k0) with | | low end.
+                { ex (refusal.reason e) quodlibet. }
                 match
-                  (((1101110000000000%nat0_fast \precedes_or_equal_to &low)
-                    \and (&low \precedes_or_equal_to 1101111111111111%nat0_fast)))
+                  (((1101110000000000%nat0_fast \precedes_or_equal_to low)
+                    \and (low \precedes_or_equal_to 1101111111111111%nat0_fast)))
                 with | | end.
                 { ipso
-                    (reading.characters2.inexhaustibility.decoding _ _ &l11 &r
-                      (&IH &l11
+                    (reading.characters2.inexhaustibility.decoding _ _ l11 r
+                      (IH l11
                         (Exists.introduction
-                          (&x :: &h3 :: &h2 :: &h1 :: &h0 :: &b :: &u
-                            :: &k3 :: &k2 :: &k1 :: &k0 :: [])
+                          (x :: h3 :: h2 :: h1 :: h0 :: b :: u
+                            :: k3 :: k2 :: k1 :: k0 :: [])
                           (Identity.reflexivity _)))
-                      &e). }
-                ex (refusal.reason &e) quodlibet. }
-              ex (refusal.reason &e) quodlibet.
+                      e). }
+                ex (refusal.reason e) quodlibet. }
+              ex (refusal.reason e) quodlibet.
             **
               ipso
-              (reading.characters2.inexhaustibility.decoding _ _ &l5 &r
-                (&IH &l5
-                  (Exists.introduction (&x :: &h3 :: &h2 :: &h1 :: &h0 :: [])
+              (reading.characters2.inexhaustibility.decoding _ _ l5 r
+                (IH l5
+                  (Exists.introduction (x :: h3 :: h2 :: h1 :: h0 :: [])
                     (Identity.reflexivity _)))
-                &e).
-          ++ ex (refusal.reason &e) quodlibet.
+                e).
+          ++ ex (refusal.reason e) quodlibet.
         --
           ipso
-          (reading.characters2.inexhaustibility.prepending &c' &l1 &r
-            (&IH &l1 (Exists.introduction (&x :: []) (Identity.reflexivity _)))
-            &e).
-    + match (Utf8.test.c0.control &c0) with | | end.
-      * ex (refusal.reason &e) quodlibet.
+          (reading.characters2.inexhaustibility.prepending c' l1 r
+            (IH l1 (Exists.introduction (x :: []) (Identity.reflexivity _)))
+            e).
+    + match (Utf8.test.c0.control c0) with | | end.
+      * ex (refusal.reason e) quodlibet.
       * ipso
-          (reading.characters2.inexhaustibility.prepending &c0 &l0 &r
-            (&IH &l0 (Exists.introduction [] (Identity.reflexivity _)))
-            &e).
+          (reading.characters2.inexhaustibility.prepending c0 l0 r
+            (IH l0 (Exists.introduction [] (Identity.reflexivity _)))
+            e).
 Qed.
 
 End inexhaustibility. (* Json.Law.reading.characters.inexhaustibility *)
@@ -5262,27 +5262,27 @@ Proof.
           \neg (read.characters s = Result.Error (Error.OutOfFuel \product r)).
   {
     intro l.
-    match &l with | | c0 l0 by IH end by List.induction.
+    match l with | | c0 l0 by IH end by List.induction.
     - intros s h r e.
-      match &h with | introduction q eq end.
-      match &q with | | x q' end.
-      + leibniz (List.Law.concatenation.left.identity &s) in &eq.
-        leibniz (symm &eq) in &e.
-        ex (refusal.reason &e) quodlibet.
-      + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &eq.
-        ex &eq quodlibet.
+      match h with | introduction q eq end.
+      match q with | | x q' end.
+      + leibniz (List.Law.concatenation.left.identity s) in eq.
+        leibniz (symm eq) in e.
+        ex (refusal.reason e) quodlibet.
+      + leibniz (List.Law.concatenation.case.recurrence x q' s) in eq.
+        ex eq quodlibet.
     - intros s h r e.
-      match &h with | introduction q eq end.
-      match &q with | | x q' end.
-      + leibniz (List.Law.concatenation.left.identity &s) in &eq.
-        leibniz (symm &eq) in &e.
-        ipso (reading.characters2.inexhaustibility.step &c0 &l0 &IH &r &e).
-      + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &eq.
-        match (List.Law.cons.injectivity &eq) with | _ et end.
-        ipso (&IH &s (Exists.introduction &q' &et) &r &e).
+      match h with | introduction q eq end.
+      match q with | | x q' end.
+      + leibniz (List.Law.concatenation.left.identity s) in eq.
+        leibniz (symm eq) in e.
+        ipso (reading.characters2.inexhaustibility.step c0 l0 IH r e).
+      + leibniz (List.Law.concatenation.case.recurrence x q' s) in eq.
+        match (List.Law.cons.injectivity eq) with | _ et end.
+        ipso (IH s (Exists.introduction q' et) r e).
   }
   intros l r e.
-  ipso (&all &l &l (Exists.introduction [] (Identity.reflexivity _)) &r &e).
+  ipso (all l l (Exists.introduction [] (Identity.reflexivity _)) r e).
 Qed.
 
 End characters2. (* Json.Law.reading.characters *)
@@ -5298,35 +5298,35 @@ Theorem inversion
       read.string (((quote s) \into \List[Utf8]) ++ l) = Result.Ok (s \product l).
 Proof.
   intros s l.
-  match &s with | cs end.
+  match s with | cs end.
   lemma unfolded
-    : read.string (((quote (Utf8.String.introduction &cs)) \into \List[Utf8]) ++ &l)
+    : read.string (((quote (Utf8.String.introduction cs)) \into \List[Utf8]) ++ l)
       = (Product.map.first (\into Utf8.String))
           \map (read.characters
             ((((List.fold.right (\fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
-                  Utf8.String.empty &cs) \into \List[Utf8])
+                  Utf8.String.empty cs) \into \List[Utf8])
                 ++ (""""%utf8 \into \List[Utf8]))
-              ++ &l)).
+              ++ l)).
   {
     apply \delta-reduction quote to |- *.
     apply \beta-reduction to |- *.
     leibniz
       (character_prefix """"%utf8 """"%utf8c
         (List.fold.right (\fun (c : Utf8) (rest : Utf8.String) . escape c ++ rest) Utf8.String.empty
-            (((Utf8.String.introduction &cs) \into \List[Utf8]))
+            (((Utf8.String.introduction cs) \into \List[Utf8]))
           ++ """")%utf8
-        &l (refl _))
+        l (refl _))
       in |- *.
     quod idem est.
   }
   leibniz
-    -> &unfolded,
+    -> unfolded,
     -> (List.Law.concatenation.associativity
       (((List.fold.right (\fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
-          Utf8.String.empty &cs) \into \List[Utf8]))
+          Utf8.String.empty cs) \into \List[Utf8]))
       ((""""%utf8 \into \List[Utf8]))
-      &l),
-    -> (reading.characters.inversion &cs &l)
+      l),
+    -> (reading.characters.inversion cs l)
     in |- *.
   quod idem est.
 Qed.
@@ -5337,28 +5337,28 @@ Theorem consumption
       read.string l = Result.Ok (s \product r) -> \forsome (p : \List[Utf8]), l = p ++ r.
 Proof.
   intros l s r e.
-  match &l with | | c l' end.
-  - ex &e quodlibet.
-  - apply \delta-reduction read.string to &e.
-    apply \beta-reduction to &e.
-    apply \iota-reduction to &e.
-    match (Utf8.test.code.unit &c 0x22%byte) with | | end.
-    + match (read.characters &l') with | q | f end |- E.
-      * match &q with | cs r' end.
-        apply \delta-reduction (_ \map _) to &e.
-        apply \beta-reduction to &e.
-        simpl &e.
-        match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-        match (reading.characters.consumption &l' &cs &r' &E) with | introduction p ep end.
-        exists (&c :: &p).
-        leibniz (List.Law.concatenation.case.recurrence &c &p &r) in |- *.
+  match l with | | c l' end.
+  - ex e quodlibet.
+  - apply \delta-reduction read.string to e.
+    apply \beta-reduction to e.
+    apply \iota-reduction to e.
+    match (Utf8.test.code.unit c 0x22%byte) with | | end.
+    + match (read.characters l') with | q | f end |- E.
+      * match q with | cs r' end.
+        apply \delta-reduction (_ \map _) to e.
+        apply \beta-reduction to e.
+        simpl e.
+        match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+        match (reading.characters.consumption l' cs r' E) with | introduction p ep end.
+        exists (c :: p).
+        leibniz (List.Law.concatenation.case.recurrence c p r) in |- *.
         leibniz
-          <- &er,
-          <- &ep
+          <- er,
+          <- ep
           in |- *.
         quod idem est.
-      * ex &e quodlibet.
-    + ex &e quodlibet.
+      * ex e quodlibet.
+    + ex e quodlibet.
 Qed.
 
 (* Json.Law.reading.string.inexhaustibility *)
@@ -5367,18 +5367,18 @@ Theorem inexhaustibility
       \neg (read.string l = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros l r e.
-  match &l with | | c l' end.
-  - ex (refusal.reason &e) quodlibet.
-  - unfold read.string in &e.
-    match (Utf8.test.code.unit &c 0x22%byte) with | | end.
-    + match (read.characters &l') with | q | f end |- E.
-      * ex &e quodlibet.
+  match l with | | c l' end.
+  - ex (refusal.reason e) quodlibet.
+  - unfold read.string in e.
+    match (Utf8.test.code.unit c 0x22%byte) with | | end.
+    + match (read.characters l') with | q | f end |- E.
+      * ex e quodlibet.
       *
-        unfold (_ \map _) in &e.
-        simpl &e.
-        leibniz (Result.Law.error.injectivity &e) in &E.
-        ipso (reading.characters.inexhaustibility &l' &r &E).
-    + ex (refusal.reason &e) quodlibet.
+        unfold (_ \map _) in e.
+        simpl e.
+        leibniz (Result.Law.error.injectivity e) in E.
+        ipso (reading.characters.inexhaustibility l' r E).
+    + ex (refusal.reason e) quodlibet.
 Qed.
 
 End string. (* Json.Law.reading.string *)
@@ -5391,80 +5391,80 @@ Theorem consumption
       read.primitive l = Result.Ok (v \product r) -> \forsome (p : \List[Utf8]), l = p ++ r.
 Proof.
   intros l v r e.
-  match &l with | | c l' end.
-  - ex &e quodlibet.
-  - unfold read.primitive in &e.
-    match (Utf8.test.code.unit &c 0x22%byte) with | | end.
-    + match (read.string (&c :: &l')) with | q | f end |- Es.
-      * match &q with | s r' end.
-        unfold (_ \map _) in &e.
-        simpl &e.
-        match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er end.
-        leibniz (symm &er) in |- *.
-        ipso (reading.string.consumption (&c :: &l') &s &r' &Es).
-      * ex &e quodlibet.
-    + match (Utf8.test.code.unit &c 0x6e%byte) with | | end.
-      * match (read.literal (("null"%utf8 \into \List[Utf8])) (&c :: &l')) with | r' | f
+  match l with | | c l' end.
+  - ex e quodlibet.
+  - unfold read.primitive in e.
+    match (Utf8.test.code.unit c 0x22%byte) with | | end.
+    + match (read.string (c :: l')) with | q | f end |- Es.
+      * match q with | s r' end.
+        unfold (_ \map _) in e.
+        simpl e.
+        match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er end.
+        leibniz (symm er) in |- *.
+        ipso (reading.string.consumption (c :: l') s r' Es).
+      * ex e quodlibet.
+    + match (Utf8.test.code.unit c 0x6e%byte) with | | end.
+      * match (read.literal (("null"%utf8 \into \List[Utf8])) (c :: l')) with | r' | f
           end |- E.
         --
-          unfold (_ \map _) in &e.
-          simpl &e.
-          match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er
+          unfold (_ \map _) in e.
+          simpl e.
+          match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er
             end.
-          leibniz (symm &er) in |- *.
-          ipso (reading.literal.consumption _ (&c :: &l') &r' &E).
-        -- ex &e quodlibet.
-      * match (Utf8.test.code.unit &c 0x74%byte) with | | end.
+          leibniz (symm er) in |- *.
+          ipso (reading.literal.consumption _ (c :: l') r' E).
+        -- ex e quodlibet.
+      * match (Utf8.test.code.unit c 0x74%byte) with | | end.
         --
-          match (read.literal (("true"%utf8 \into \List[Utf8])) (&c :: &l')) with | r' | f
+          match (read.literal (("true"%utf8 \into \List[Utf8])) (c :: l')) with | r' | f
             end |- E.
           ++
-            unfold (_ \map _) in &e.
-            simpl &e.
-            match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _ er
+            unfold (_ \map _) in e.
+            simpl e.
+            match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _ er
               end.
-            leibniz (symm &er) in |- *.
-            ipso (reading.literal.consumption _ (&c :: &l') &r' &E).
-          ++ ex &e quodlibet.
+            leibniz (symm er) in |- *.
+            ipso (reading.literal.consumption _ (c :: l') r' E).
+          ++ ex e quodlibet.
         --
-          match (Utf8.test.code.unit &c 0x66%byte) with | | end.
+          match (Utf8.test.code.unit c 0x66%byte) with | | end.
           ++
-            match (read.literal (("false"%utf8 \into \List[Utf8])) (&c :: &l')) with | r'
+            match (read.literal (("false"%utf8 \into \List[Utf8])) (c :: l')) with | r'
               | f end |- E.
             **
-              unfold (_ \map _) in &e.
-              simpl &e.
-              match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _
+              unfold (_ \map _) in e.
+              simpl e.
+              match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _
                 er end.
-              leibniz (symm &er) in |- *.
-              ipso (reading.literal.consumption _ (&c :: &l') &r' &E).
-            ** ex &e quodlibet.
+              leibniz (symm er) in |- *.
+              ipso (reading.literal.consumption _ (c :: l') r' E).
+            ** ex e quodlibet.
           ++
             lemma number
-            : match read.number (&c :: &l') with
+            : match read.number (c :: l') with
               | Result.Error f => Result.Error f
               | Result.Ok ((m \product x) \product r') =>
                   Result.Ok ((Json.Number m x) \product r')
-              end = Result.Ok (&v \product &r) ->
-              \forsome (p : \List[Utf8]), &c :: &l' = p ++ &r.
+              end = Result.Ok (v \product r) ->
+              \forsome (p : \List[Utf8]), c :: l' = p ++ r.
             {
               intro en.
-              match (read.number (&c :: &l')) with | q | f end |- En.
-              - match &q with | n r' end.
-                match &n with | m x end.
-                match (Product.Law.injectivity (Result.Law.ok.injectivity &en)) with
+              match (read.number (c :: l')) with | q | f end |- En.
+              - match q with | n r' end.
+                match n with | m x end.
+                match (Product.Law.injectivity (Result.Law.ok.injectivity en)) with
                 | _ er
                 end.
-                leibniz (symm &er) in |- *.
-                ipso (reading.number.consumption (&c :: &l') (&m \product &x) &r' &En).
-              - ex &en quodlibet.
+                leibniz (symm er) in |- *.
+                ipso (reading.number.consumption (c :: l') (m \product x) r' En).
+              - ex en quodlibet.
             }
-            match (Utf8.represent.dec &c) with | | d end.
+            match (Utf8.represent.dec c) with | | d end.
             **
-              match (Utf8.test.code.unit &c 0x2d%byte) with | | end.
-              --- ipso (&number &e).
-              --- ex &e quodlibet.
-            ** ipso (&number &e).
+              match (Utf8.test.code.unit c 0x2d%byte) with | | end.
+              --- ipso (&number e).
+              --- ex e quodlibet.
+            ** ipso (&number e).
 Qed.
 
 (* Json.Law.reading.primitive.inexhaustibility *)
@@ -5473,69 +5473,69 @@ Theorem inexhaustibility
       \neg (read.primitive l = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros l r e.
-  match &l with | | c l' end.
-  - ex (refusal.reason &e) quodlibet.
-  - unfold read.primitive in &e.
-    match (Utf8.test.code.unit &c 0x22%byte) with | | end.
-    + match (read.string (&c :: &l')) with | q | f end |- Es.
-      * ex &e quodlibet.
+  match l with | | c l' end.
+  - ex (refusal.reason e) quodlibet.
+  - unfold read.primitive in e.
+    match (Utf8.test.code.unit c 0x22%byte) with | | end.
+    + match (read.string (c :: l')) with | q | f end |- Es.
+      * ex e quodlibet.
       *
-        unfold (_ \map _) in &e.
-        simpl &e.
-        leibniz (Result.Law.error.injectivity &e) in &Es.
-        ipso (reading.string.inexhaustibility (&c :: &l') &r &Es).
-    + match (Utf8.test.code.unit &c 0x6e%byte) with | | end.
-      * match (read.literal (("null"%utf8 \into \List[Utf8])) (&c :: &l')) with | r' | f
+        unfold (_ \map _) in e.
+        simpl e.
+        leibniz (Result.Law.error.injectivity e) in Es.
+        ipso (reading.string.inexhaustibility (c :: l') r Es).
+    + match (Utf8.test.code.unit c 0x6e%byte) with | | end.
+      * match (read.literal (("null"%utf8 \into \List[Utf8])) (c :: l')) with | r' | f
           end |- E.
-        -- ex &e quodlibet.
+        -- ex e quodlibet.
         --
-          unfold (_ \map _) in &e.
-          simpl &e.
-          leibniz (Result.Law.error.injectivity &e) in &E.
-          ipso (reading.literal.inexhaustibility _ (&c :: &l') &r &E).
-      * match (Utf8.test.code.unit &c 0x74%byte) with | | end.
+          unfold (_ \map _) in e.
+          simpl e.
+          leibniz (Result.Law.error.injectivity e) in E.
+          ipso (reading.literal.inexhaustibility _ (c :: l') r E).
+      * match (Utf8.test.code.unit c 0x74%byte) with | | end.
         --
-          match (read.literal (("true"%utf8 \into \List[Utf8])) (&c :: &l')) with | r' | f
+          match (read.literal (("true"%utf8 \into \List[Utf8])) (c :: l')) with | r' | f
             end |- E.
-          ++ ex &e quodlibet.
+          ++ ex e quodlibet.
           ++
-            unfold (_ \map _) in &e.
-            simpl &e.
-            leibniz (Result.Law.error.injectivity &e) in &E.
-            ipso (reading.literal.inexhaustibility _ (&c :: &l') &r &E).
+            unfold (_ \map _) in e.
+            simpl e.
+            leibniz (Result.Law.error.injectivity e) in E.
+            ipso (reading.literal.inexhaustibility _ (c :: l') r E).
         --
-          match (Utf8.test.code.unit &c 0x66%byte) with | | end.
+          match (Utf8.test.code.unit c 0x66%byte) with | | end.
           ++
-            match (read.literal (("false"%utf8 \into \List[Utf8])) (&c :: &l')) with | r'
+            match (read.literal (("false"%utf8 \into \List[Utf8])) (c :: l')) with | r'
               | f end |- E.
-            ** ex &e quodlibet.
+            ** ex e quodlibet.
             **
-              unfold (_ \map _) in &e.
-              simpl &e.
-              leibniz (Result.Law.error.injectivity &e) in &E.
-              ipso (reading.literal.inexhaustibility _ (&c :: &l') &r &E).
+              unfold (_ \map _) in e.
+              simpl e.
+              leibniz (Result.Law.error.injectivity e) in E.
+              ipso (reading.literal.inexhaustibility _ (c :: l') r E).
           ++
             lemma number
-            : \neg (match read.number (&c :: &l') with
-                 | Result.Error f => Result.Error f
-                 | Result.Ok ((m \product x) \product r') =>
-                    Result.Ok ((Json.Number m x) \product r')
-                 end = Result.Error (Error.OutOfFuel \product &r)).
+            : \neg (match read.number (c :: l') with
+                    | Result.Error f => Result.Error f
+                    | Result.Ok ((m \product x) \product r') =>
+                      Result.Ok ((Json.Number m x) \product r')
+                    end = Result.Error (Error.OutOfFuel \product r)).
             {
               intro en.
-              match (read.number (&c :: &l')) with | q | f end |- En.
-              - match &q with | n r' end.
-                match &n with | m x end.
-                ex &en quodlibet.
-              - leibniz (Result.Law.error.injectivity &en) in &En.
-                ipso (reading.number.inexhaustibility (&c :: &l') &r &En).
+              match (read.number (c :: l')) with | q | f end |- En.
+              - match q with | n r' end.
+                match n with | m x end.
+                ex en quodlibet.
+              - leibniz (Result.Law.error.injectivity en) in En.
+                ipso (reading.number.inexhaustibility (c :: l') r En).
             }
-            match (Utf8.represent.dec &c) with | | d end.
+            match (Utf8.represent.dec c) with | | d end.
             **
-              match (Utf8.test.code.unit &c 0x2d%byte) with | | end.
-              --- ipso (&number &e).
-              --- ex (refusal.reason &e) quodlibet.
-            ** ipso (&number &e).
+              match (Utf8.test.code.unit c 0x2d%byte) with | | end.
+              --- ipso (&number e).
+              --- ex (refusal.reason e) quodlibet.
+            ** ipso (&number e).
 Qed.
 
 End primitive. (* Json.Law.reading.primitive *)
@@ -5568,15 +5568,15 @@ Lemma recurrence
         end.
 Proof.
   intros n l.
-  let proof u := fuel.loop &n.
-  apply \delta-reduction read.Uniform to &u.
-  apply \beta-reduction to &u.
-  match &u with | lv u' end.
-  match &u' with | le lm end.
+  let proof u := fuel.loop n.
+  apply \delta-reduction read.Uniform to u.
+  apply \beta-reduction to u.
+  match u with | lv u' end.
+  match u' with | le lm end.
   apply \delta-reduction read.elements, read.value to |- *.
   apply \beta-reduction to |- *.
   leibniz
-    (fuel.succession (Result (Error \Product \List[Utf8]) (\List[Json] \Product \List[Utf8])) &n)
+    (fuel.succession (Result (Error \Product \List[Utf8]) (\List[Json] \Product \List[Utf8])) n)
     in |- *.
   apply \delta-reduction read.step to |- *.
   apply \delta-reduction Readers.elements to |- * at 1.
@@ -5584,22 +5584,22 @@ Proof.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   leibniz
-    (&lv _ &l
-      (read.continuation.elements (read.iterate &n read.exhausted)
+    (lv _ l
+      (read.continuation.elements (read.iterate n read.exhausted)
         (\identity)))
     in |- *.
   apply \delta-reduction read.continuation.elements to |- *.
   apply \beta-reduction to |- *.
   match
-    (Readers.value (read.iterate &n read.exhausted) &l
+    (Readers.value (read.iterate n read.exhausted) l
       (\identity))
   with
   | p | e
   end; try? [quod idem est].
-  match &p with | v r end.
-  match (List.drop.while test.whitespace &r) with | | c r' end; try? [quod idem est].
-  match (Utf8.test.code.unit &c 0x2c%byte) with | | end; try? [quod idem est].
-  ipso (&le _ &r' _).
+  match p with | v r end.
+  match (List.drop.while test.whitespace r) with | | c r' end; try? [quod idem est].
+  match (Utf8.test.code.unit c 0x2c%byte) with | | end; try? [quod idem est].
+  ipso (le _ r' _).
 Qed.
 
 End case. (* Json.Law.reading.elements.case *)
@@ -5635,88 +5635,88 @@ Lemma inversion
           = Result.Ok ((a :: vs) \product l).
 Proof.
   intro vs.
-  match &vs with | | b vs' by IH end by List.induction.
+  match vs with | | b vs' by IH end by List.induction.
   - intros all a Pa f l X H.
-    leibniz (generation.utf8.string.case.recurrence.array &a []) in &H.
-    unfold (_ \into _) at 1 in &H.
-    simpl &H.
-    unfold (_ \into _) at 1 in &H.
-    simpl &H.
-    unfold (_ \into _) at 1 in &H.
-    simpl &H.
-    unfold (_ \into _) at 2 in &H.
-    simpl &H.
+    leibniz (generation.utf8.string.case.recurrence.array a []) in H.
+    unfold (_ \into _) at 1 in H.
+    simpl H.
+    unfold (_ \into _) at 1 in H.
+    simpl H.
+    unfold (_ \into _) at 1 in H.
+    simpl H.
+    unfold (_ \into _) at 2 in H.
+    simpl H.
     leibniz
       (List.Law.concatenation.associativity ("["%utf8c :: [])
-        (((generator.utf8.string &a) \into \List[Utf8]) ++ "]"%utf8c :: []) &l)
-      in &H.
-    match (List.Law.cons.injectivity &H) with | _ eX end.
-    lemma eX' : &X = ((generator.utf8.string &a) \into \List[Utf8]) ++ "]"%utf8c :: &l.
+        (((generator.utf8.string a) \into \List[Utf8]) ++ "]"%utf8c :: []) l)
+      in H.
+    match (List.Law.cons.injectivity H) with | _ eX end.
+    lemma eX' : X = ((generator.utf8.string a) \into \List[Utf8]) ++ "]"%utf8c :: l.
     {
-      leibniz (symm &eX) in |- *.
+      leibniz (symm eX) in |- *.
       ipso (List.Law.concatenation.associativity _ _ _).
     }
-    leibniz &eX' in |- *.
+    leibniz eX' in |- *.
     leibniz
       (reading.elements.case.recurrence
-        (fuel &f (((generator.utf8.string &a) \into \List[Utf8]) ++ "]"%utf8c :: &l))
-        (((generator.utf8.string &a) \into \List[Utf8]) ++ "]"%utf8c :: &l))
+        (fuel f (((generator.utf8.string a) \into \List[Utf8]) ++ "]"%utf8c :: l))
+        (((generator.utf8.string a) \into \List[Utf8]) ++ "]"%utf8c :: l))
       in |- *.
     leibniz
-      (&Pa &f ("]"%utf8c :: &l) (Identity.reflexivity _) (Identity.reflexivity _)
+      (Pa f ("]"%utf8c :: l) (Identity.reflexivity _) (Identity.reflexivity _)
         (Identity.reflexivity _))
       in |- *.
     quod idem est.
   - intros all a Pa f l X H.
-    match &all with | Pb all' end.
-    match (((generator.utf8.string (Json.Array (&b :: &vs'))) \into \List[Utf8]) ++ &l)
+    match all with | Pb all' end.
+    match (((generator.utf8.string (Json.Array (b :: vs'))) \into \List[Utf8]) ++ l)
       with
     | | c X' end |- H'.
-    + leibniz (generation.utf8.string.case.recurrence.array &b &vs') in &H'.
+    + leibniz (generation.utf8.string.case.recurrence.array b vs') in H'.
       let proof opened
-        := trans (symm (List.Law.concatenation.case.recurrence _ _ &l)), &H'.
-      ex &opened quodlibet.
-    + let proof H0 := &H'.
-      leibniz (generation.utf8.string.case.recurrence.array &a (&b :: &vs')) in &H.
-      leibniz (generation.utf8.string.case.recurrence.array &b &vs') in &H'.
-      let proof H1 := trans (symm (List.Law.concatenation.associativity _ _ _)), &H.
-      let proof H2 := trans (symm (List.Law.concatenation.associativity _ _ _)), &H'.
-      match (List.Law.cons.injectivity &H1) with | _ eX end.
-      match (List.Law.cons.injectivity &H2) with | ec e2 end.
-      leibniz (symm &ec) in &H0.
-      lemma eXa : &X = ((generator.utf8.string &a) \into \List[Utf8]) ++ ","%utf8c :: &X'.
+        := trans (symm (List.Law.concatenation.case.recurrence _ _ l)), H'.
+      ex opened quodlibet.
+    + let proof H0 := H'.
+      leibniz (generation.utf8.string.case.recurrence.array a (b :: vs')) in H.
+      leibniz (generation.utf8.string.case.recurrence.array b vs') in H'.
+      let proof H1 := trans (symm (List.Law.concatenation.associativity _ _ _)), H.
+      let proof H2 := trans (symm (List.Law.concatenation.associativity _ _ _)), H'.
+      match (List.Law.cons.injectivity H1) with | _ eX end.
+      match (List.Law.cons.injectivity H2) with | ec e2 end.
+      leibniz (symm ec) in H0.
+      lemma eXa : X = ((generator.utf8.string a) \into \List[Utf8]) ++ ","%utf8c :: X'.
       {
         leibniz
-          <- &eX,
-          <- &e2
+          <- eX,
+          <- e2
           in |- *.
         ipso
           (trans (List.Law.concatenation.associativity _ _ _),
-            (congru ((++) ((generator.utf8.string &a) \into \List[Utf8])),
+            (congru ((++) ((generator.utf8.string a) \into \List[Utf8])),
               (List.Law.concatenation.associativity _ _ _))).
       }
-      leibniz &eXa in |- *.
+      leibniz eXa in |- *.
       leibniz
         (reading.elements.case.recurrence
-          (fuel &f (((generator.utf8.string &a) \into \List[Utf8]) ++ ","%utf8c :: &X'))
-          (((generator.utf8.string &a) \into \List[Utf8]) ++ ","%utf8c :: &X'))
+          (fuel f (((generator.utf8.string a) \into \List[Utf8]) ++ ","%utf8c :: X'))
+          (((generator.utf8.string a) \into \List[Utf8]) ++ ","%utf8c :: X'))
         in |- *.
       leibniz
-        (&Pa &f (","%utf8c :: &X') (Identity.reflexivity _) (Identity.reflexivity _)
+        (Pa f (","%utf8c :: X') (Identity.reflexivity _) (Identity.reflexivity _)
           (Identity.reflexivity _))
         in |- *.
       leibniz?
-        (fuel.concatenation &f (((generator.utf8.string &a) \into \List[Utf8]))
-          (","%utf8c :: &X')),
-        (fuel.case.recurrence (fuel &f (((generator.utf8.string &a) \into \List[Utf8])))
-          ","%utf8c &X'),
-        (fuel.successor (fuel &f (((generator.utf8.string &a) \into \List[Utf8]))) &X')
+        (fuel.concatenation f (((generator.utf8.string a) \into \List[Utf8]))
+          (","%utf8c :: X')),
+        (fuel.case.recurrence (fuel f (((generator.utf8.string a) \into \List[Utf8])))
+          ","%utf8c X'),
+        (fuel.successor (fuel f (((generator.utf8.string a) \into \List[Utf8]))) X')
         in |- *.
       ipso
-        (congru ((\map) (Product.map.first (\fun (vs : \List[Json]) . &a :: vs))),
-          (&IH &all' &b &Pb
-            (\increment (fuel &f (((generator.utf8.string &a) \into \List[Utf8]))))
-            &l &X' &H0)).
+        (congru ((\map) (Product.map.first (\fun (vs : \List[Json]) . a :: vs))),
+          (IH all' b Pb
+            (\increment (fuel f (((generator.utf8.string a) \into \List[Utf8]))))
+            l X' H0)).
 Qed.
 
 End elements. (* Json.Law.reading.elements *)
@@ -5765,47 +5765,47 @@ Lemma recurrence
         end.
 Proof.
   intros n l.
-  let proof u := fuel.loop &n.
-  apply \delta-reduction read.Uniform to &u.
-  apply \beta-reduction to &u.
-  match &u with | lv u' end.
-  match &u' with | le lm end.
+  let proof u := fuel.loop n.
+  apply \delta-reduction read.Uniform to u.
+  apply \beta-reduction to u.
+  match u with | lv u' end.
+  match u' with | le lm end.
   apply \delta-reduction read.members, read.value to |- *.
   apply \beta-reduction to |- *.
   leibniz
     (fuel.succession
       (Result (Error \Product \List[Utf8])
          (\List[Utf8.String \Product Json] \Product \List[Utf8]))
-      &n)
+      n)
     in |- *.
   apply \delta-reduction read.step to |- *.
   apply \delta-reduction Readers.members to |- * at 1.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
-  match (read.string (List.drop.while test.whitespace &l)) with | p | e end;
+  match (read.string (List.drop.while test.whitespace l)) with | p | e end;
     try? [quod idem est].
-  match &p with | s r end.
-  match (List.drop.while test.whitespace &r) with | | c r' end; try? [quod idem est].
-  match (Utf8.test.code.unit &c 0x3a%byte) with | | end; try? [quod idem est].
+  match p with | s r end.
+  match (List.drop.while test.whitespace r) with | | c r' end; try? [quod idem est].
+  match (Utf8.test.code.unit c 0x3a%byte) with | | end; try? [quod idem est].
   leibniz
-    (&lv _ &r'
-      (read.continuation.members (read.iterate &n read.exhausted)
+    (lv _ r'
+      (read.continuation.members (read.iterate n read.exhausted)
         (\identity)
-        &s))
+        s))
     in |- *.
   apply \delta-reduction read.continuation.members to |- *.
   apply \beta-reduction to |- *.
   match
-    (Readers.value (read.iterate &n read.exhausted) &r'
+    (Readers.value (read.iterate n read.exhausted) r'
       (\identity))
   with
   | p' | e
   end; try? [quod idem est].
-  match &p' with | v r'' end.
-  match (List.drop.while test.whitespace &r'') with | | d r''' end; try? [quod idem est].
-  match (Utf8.test.code.unit &d 0x2c%byte) with | | end; try? [quod idem est].
-  ipso (&lm _ &r''' _).
+  match p' with | v r'' end.
+  match (List.drop.while test.whitespace r'') with | | d r''' end; try? [quod idem est].
+  match (Utf8.test.code.unit d 0x2c%byte) with | | end; try? [quod idem est].
+  ipso (lm _ r''' _).
 Qed.
 
 End case. (* Json.Law.reading.members.case *)
@@ -5839,36 +5839,36 @@ Lemma step
 Proof.
   intros n w N R h.
   leibniz
-    (reading.members.case.recurrence &N
-      (((quote &n) \into \List[Utf8]) ++ ":"%utf8c
-        :: (((generator.utf8.string &w) \into \List[Utf8]) ++ &R)))
+    (reading.members.case.recurrence N
+      (((quote n) \into \List[Utf8]) ++ ":"%utf8c
+        :: (((generator.utf8.string w) \into \List[Utf8]) ++ R)))
     in |- *.
   lemma skipped
     : List.drop.while test.whitespace
-        (((quote &n) \into \List[Utf8]) ++ ":"%utf8c
-          :: (((generator.utf8.string &w) \into \List[Utf8]) ++ &R))
-      = ((quote &n) \into \List[Utf8]) ++ ":"%utf8c
-        :: (((generator.utf8.string &w) \into \List[Utf8]) ++ &R).
+        (((quote n) \into \List[Utf8]) ++ ":"%utf8c
+          :: (((generator.utf8.string w) \into \List[Utf8]) ++ R))
+      = ((quote n) \into \List[Utf8]) ++ ":"%utf8c
+        :: (((generator.utf8.string w) \into \List[Utf8]) ++ R).
   {
     let proof e
       := symm
           (trans
             (symm
               (List.Law.concatenation.case.recurrence _ _
-                (":"%utf8c :: (((generator.utf8.string &w) \into \List[Utf8]) ++ &R)))),
+                (":"%utf8c :: (((generator.utf8.string w) \into \List[Utf8]) ++ R)))),
             (Identity.reflexivity
-              (((quote &n) \into \List[Utf8])
-                ++ ":"%utf8c :: (((generator.utf8.string &w) \into \List[Utf8]) ++ &R)))).
-    leibniz &e in |- *.
+              (((quote n) \into \List[Utf8])
+                ++ ":"%utf8c :: (((generator.utf8.string w) \into \List[Utf8]) ++ R)))).
+    leibniz e in |- *.
     quod idem est.
   }
-  leibniz &skipped in |- *.
+  leibniz skipped in |- *.
   leibniz
-    (reading.string.inversion &n
-      (":"%utf8c :: (((generator.utf8.string &w) \into \List[Utf8]) ++ &R)))
+    (reading.string.inversion n
+      (":"%utf8c :: (((generator.utf8.string w) \into \List[Utf8]) ++ R)))
     in |- *.
   simpl.
-  leibniz &h in |- *.
+  leibniz h in |- *.
   quod idem est.
 Qed.
 
@@ -5905,174 +5905,174 @@ Lemma inversion
           = Result.Ok (((n \product w) :: ms) \product l).
 Proof.
   intro ms.
-  match &ms with | | q ms' by IH end by List.induction.
+  match ms with | | q ms' by IH end by List.induction.
   - intros all n w Pw f l X H.
-    leibniz (generation.utf8.string.case.recurrence.object &n &w []) in &H.
-    simpl &H.
-    let proof H1 := trans (symm (List.Law.concatenation.associativity _ _ _)), &H.
-    match (List.Law.cons.injectivity &H1) with | _ eX end.
+    leibniz (generation.utf8.string.case.recurrence.object n w []) in H.
+    simpl H.
+    let proof H1 := trans (symm (List.Law.concatenation.associativity _ _ _)), H.
+    match (List.Law.cons.injectivity H1) with | _ eX end.
     lemma eX'
-      : &X
-        = ((quote &n) \into \List[Utf8])
+      : X
+        = ((quote n) \into \List[Utf8])
             ++ ":"%utf8c
-                :: (((generator.utf8.string &w) \into \List[Utf8]) ++ "}"%utf8c :: &l).
+                :: (((generator.utf8.string w) \into \List[Utf8]) ++ "}"%utf8c :: l).
     {
-      leibniz (symm &eX) in |- *.
+      leibniz (symm eX) in |- *.
       ipso
         (trans (List.Law.concatenation.associativity _ _ _),
           (trans (List.Law.concatenation.associativity _ _ _),
-            (congru ((++) ((quote &n) \into \List[Utf8])),
+            (congru ((++) ((quote n) \into \List[Utf8])),
               (List.Law.concatenation.associativity _ _ _)))).
     }
-    leibniz &eX' in |- *.
+    leibniz eX' in |- *.
     lemma value
       : read.value
-          (fuel &f
-            (((quote &n) \into \List[Utf8])
+          (fuel f
+            (((quote n) \into \List[Utf8])
               ++ ":"%utf8c
-                  :: (((generator.utf8.string &w) \into \List[Utf8]) ++ "}"%utf8c :: &l)))
-          (((generator.utf8.string &w) \into \List[Utf8]) ++ "}"%utf8c :: &l)
-        = Result.Ok (&w \product ("}"%utf8c :: &l)).
+                  :: (((generator.utf8.string w) \into \List[Utf8]) ++ "}"%utf8c :: l)))
+          (((generator.utf8.string w) \into \List[Utf8]) ++ "}"%utf8c :: l)
+        = Result.Ok (w \product ("}"%utf8c :: l)).
     {
       leibniz?
-        (fuel.concatenation &f (((quote &n) \into \List[Utf8]))
+        (fuel.concatenation f (((quote n) \into \List[Utf8]))
           (":"%utf8c
-            :: (((generator.utf8.string &w) \into \List[Utf8]) ++ "}"%utf8c :: &l))),
-        (fuel.case.recurrence (fuel &f (((quote &n) \into \List[Utf8]))) ":"%utf8c
-          (((generator.utf8.string &w) \into \List[Utf8]) ++ "}"%utf8c :: &l)),
-        (fuel.successor (fuel &f (((quote &n) \into \List[Utf8])))
-            (((generator.utf8.string &w) \into \List[Utf8]) ++ "}"%utf8c :: &l)),
-        (fuel.successor (\increment (fuel &f (((quote &n) \into \List[Utf8]))))
-            (((generator.utf8.string &w) \into \List[Utf8]) ++ "}"%utf8c :: &l))
+            :: (((generator.utf8.string w) \into \List[Utf8]) ++ "}"%utf8c :: l))),
+        (fuel.case.recurrence (fuel f (((quote n) \into \List[Utf8]))) ":"%utf8c
+          (((generator.utf8.string w) \into \List[Utf8]) ++ "}"%utf8c :: l)),
+        (fuel.successor (fuel f (((quote n) \into \List[Utf8])))
+            (((generator.utf8.string w) \into \List[Utf8]) ++ "}"%utf8c :: l)),
+        (fuel.successor (\increment (fuel f (((quote n) \into \List[Utf8]))))
+            (((generator.utf8.string w) \into \List[Utf8]) ++ "}"%utf8c :: l))
         in |- *.
       ipso
-        (&Pw (\increment (\increment (fuel &f (((quote &n) \into \List[Utf8])))))
-          ("}"%utf8c :: &l) (Identity.reflexivity _) (Identity.reflexivity _)
+        (Pw (\increment (\increment (fuel f (((quote n) \into \List[Utf8])))))
+          ("}"%utf8c :: l) (Identity.reflexivity _) (Identity.reflexivity _)
           (Identity.reflexivity _)).
     }
-    leibniz (reading.members.step &n &w _ ("}"%utf8c :: &l) &value) in |- *.
+    leibniz (reading.members.step n w _ ("}"%utf8c :: l) value) in |- *.
     quod idem est.
   - intros all n w Pw f l X H.
-    match &q with | k u end.
-    match &all with | Pu all' end.
-    match (((generator.utf8.string (Json.Object ((&k \product &u) :: &ms'))) \into \List[Utf8])
-      ++ &l)
+    match q with | k u end.
+    match all with | Pu all' end.
+    match (((generator.utf8.string (Json.Object ((k \product u) :: ms'))) \into \List[Utf8])
+      ++ l)
       with
     | | c X'' end |- H'.
-    + leibniz (generation.utf8.string.case.recurrence.object &k &u &ms') in &H'.
+    + leibniz (generation.utf8.string.case.recurrence.object k u ms') in H'.
       let proof opened
-        := trans (symm (List.Law.concatenation.case.recurrence _ _ &l)), &H'.
-      ex &opened quodlibet.
-    + let proof H0 := &H'.
-      leibniz (generation.utf8.string.case.recurrence.object &n &w ((&k \product &u) :: &ms')) in &H.
-      leibniz (generation.utf8.string.case.recurrence.object &k &u &ms') in &H'.
-      let proof H1 := trans (symm (List.Law.concatenation.associativity _ _ _)), &H.
-      let proof H2 := trans (symm (List.Law.concatenation.associativity _ _ _)), &H'.
-      match (List.Law.cons.injectivity &H1) with | _ eX end.
-      match (List.Law.cons.injectivity &H2) with | ec e2 end.
-      leibniz (symm &ec) in &H0.
+        := trans (symm (List.Law.concatenation.case.recurrence _ _ l)), H'.
+      ex opened quodlibet.
+    + let proof H0 := H'.
+      leibniz (generation.utf8.string.case.recurrence.object n w ((k \product u) :: ms')) in H.
+      leibniz (generation.utf8.string.case.recurrence.object k u ms') in H'.
+      let proof H1 := trans (symm (List.Law.concatenation.associativity _ _ _)), H.
+      let proof H2 := trans (symm (List.Law.concatenation.associativity _ _ _)), H'.
+      match (List.Law.cons.injectivity H1) with | _ eX end.
+      match (List.Law.cons.injectivity H2) with | ec e2 end.
+      leibniz (symm ec) in H0.
       lemma eXa
-        : &X
-          = ((quote &n) \into \List[Utf8])
+        : X
+          = ((quote n) \into \List[Utf8])
               ++ ":"%utf8c
                   ::
-                    (((generator.utf8.string &w) \into \List[Utf8]) ++ ","%utf8c :: &X'').
+                    (((generator.utf8.string w) \into \List[Utf8]) ++ ","%utf8c :: X'').
       {
         leibniz
-          <- &eX,
-          <- &e2
+          <- eX,
+          <- e2
           in |- *.
         ipso
           (trans (List.Law.concatenation.associativity _ _ _),
             (trans (List.Law.concatenation.associativity _ _ _),
-              (congru ((++) ((quote &n) \into \List[Utf8])),
+              (congru ((++) ((quote n) \into \List[Utf8])),
                 (trans (List.Law.concatenation.associativity _ _ _),
                   (congru
                     (((++) (":"%utf8c :: []))
-                      \compose ((++) ((generator.utf8.string &w) \into \List[Utf8]))),
+                      \compose ((++) ((generator.utf8.string w) \into \List[Utf8]))),
                     (List.Law.concatenation.associativity _ _ _)))))).
       }
-      leibniz &eXa in |- *.
+      leibniz eXa in |- *.
       lemma value
         : read.value
-            (fuel &f
-              (((quote &n) \into \List[Utf8])
+            (fuel f
+              (((quote n) \into \List[Utf8])
                 ++ ":"%utf8c
                     ::
-                      (((generator.utf8.string &w) \into \List[Utf8]) ++ ","%utf8c
-                        :: &X'')))
-            (((generator.utf8.string &w) \into \List[Utf8]) ++ ","%utf8c :: &X'')
-          = Result.Ok (&w \product (","%utf8c :: &X'')).
+                      (((generator.utf8.string w) \into \List[Utf8]) ++ ","%utf8c
+                        :: X'')))
+            (((generator.utf8.string w) \into \List[Utf8]) ++ ","%utf8c :: X'')
+          = Result.Ok (w \product (","%utf8c :: X'')).
       {
         leibniz?
-          (fuel.concatenation &f (((quote &n) \into \List[Utf8]))
+          (fuel.concatenation f (((quote n) \into \List[Utf8]))
             (":"%utf8c
-              :: (((generator.utf8.string &w) \into \List[Utf8]) ++ ","%utf8c :: &X''))),
-          (fuel.case.recurrence (fuel &f (((quote &n) \into \List[Utf8]))) ":"%utf8c
-            (((generator.utf8.string &w) \into \List[Utf8]) ++ ","%utf8c :: &X'')),
-          (fuel.successor (fuel &f (((quote &n) \into \List[Utf8])))
-              (((generator.utf8.string &w) \into \List[Utf8]) ++ ","%utf8c :: &X'')),
-          (fuel.successor (\increment (fuel &f (((quote &n) \into \List[Utf8]))))
-              (((generator.utf8.string &w) \into \List[Utf8]) ++ ","%utf8c :: &X''))
+              :: (((generator.utf8.string w) \into \List[Utf8]) ++ ","%utf8c :: X''))),
+          (fuel.case.recurrence (fuel f (((quote n) \into \List[Utf8]))) ":"%utf8c
+            (((generator.utf8.string w) \into \List[Utf8]) ++ ","%utf8c :: X'')),
+          (fuel.successor (fuel f (((quote n) \into \List[Utf8])))
+              (((generator.utf8.string w) \into \List[Utf8]) ++ ","%utf8c :: X'')),
+          (fuel.successor (\increment (fuel f (((quote n) \into \List[Utf8]))))
+              (((generator.utf8.string w) \into \List[Utf8]) ++ ","%utf8c :: X''))
           in |- *.
         ipso
-          (&Pw (\increment (\increment (fuel &f (((quote &n) \into \List[Utf8])))))
-            (","%utf8c :: &X'') (Identity.reflexivity _) (Identity.reflexivity _)
+          (Pw (\increment (\increment (fuel f (((quote n) \into \List[Utf8])))))
+            (","%utf8c :: X'') (Identity.reflexivity _) (Identity.reflexivity _)
             (Identity.reflexivity _)).
       }
       lemma remaining
-        : fuel &f
-            (((quote &n) \into \List[Utf8])
+        : fuel f
+            (((quote n) \into \List[Utf8])
               ++ ":"%utf8c
                   ::
-                    (((generator.utf8.string &w) \into \List[Utf8]) ++ ","%utf8c :: &X''))
+                    (((generator.utf8.string w) \into \List[Utf8]) ++ ","%utf8c :: X''))
           = (\increment
               (fuel
                 (\increment (\increment (\increment
-                  (fuel (fuel &f (((quote &n) \into \List[Utf8])))
-                    (((generator.utf8.string &w) \into \List[Utf8]))))))
-                &X'')).
+                  (fuel (fuel f (((quote n) \into \List[Utf8])))
+                    (((generator.utf8.string w) \into \List[Utf8]))))))
+                X'')).
       {
         leibniz
-          -> (fuel.concatenation &f (((quote &n) \into \List[Utf8]))
+          -> (fuel.concatenation f (((quote n) \into \List[Utf8]))
             (":"%utf8c
-              :: (((generator.utf8.string &w) \into \List[Utf8]) ++ ","%utf8c :: &X''))),
-          -> (fuel.case.recurrence (fuel &f (((quote &n) \into \List[Utf8]))) ":"%utf8c
-            (((generator.utf8.string &w) \into \List[Utf8]) ++ ","%utf8c :: &X'')),
-          -> (fuel.concatenation (fuel &f (((quote &n) \into \List[Utf8])))
-            (((generator.utf8.string &w) \into \List[Utf8])) (","%utf8c :: &X'')),
+              :: (((generator.utf8.string w) \into \List[Utf8]) ++ ","%utf8c :: X''))),
+          -> (fuel.case.recurrence (fuel f (((quote n) \into \List[Utf8]))) ":"%utf8c
+            (((generator.utf8.string w) \into \List[Utf8]) ++ ","%utf8c :: X'')),
+          -> (fuel.concatenation (fuel f (((quote n) \into \List[Utf8])))
+            (((generator.utf8.string w) \into \List[Utf8])) (","%utf8c :: X'')),
           -> (fuel.case.recurrence
-            (fuel (fuel &f (((quote &n) \into \List[Utf8])))
-              (((generator.utf8.string &w) \into \List[Utf8])))
-            ","%utf8c &X'')
+            (fuel (fuel f (((quote n) \into \List[Utf8])))
+              (((generator.utf8.string w) \into \List[Utf8])))
+            ","%utf8c X'')
           in |- *.
         leibniz
           -> (fuel.successor
             (\increment (\increment
-              (fuel (fuel &f (((quote &n) \into \List[Utf8])))
-                (((generator.utf8.string &w) \into \List[Utf8])))))
-            &X''),
+              (fuel (fuel f (((quote n) \into \List[Utf8])))
+                (((generator.utf8.string w) \into \List[Utf8])))))
+            X''),
           -> (fuel.successor
             (\increment
-              (fuel (fuel &f (((quote &n) \into \List[Utf8])))
-                (((generator.utf8.string &w) \into \List[Utf8]))))
-            &X''),
+              (fuel (fuel f (((quote n) \into \List[Utf8])))
+                (((generator.utf8.string w) \into \List[Utf8]))))
+            X''),
           -> (fuel.successor
-            (fuel (fuel &f (((quote &n) \into \List[Utf8])))
-              (((generator.utf8.string &w) \into \List[Utf8])))
-            &X'')
+            (fuel (fuel f (((quote n) \into \List[Utf8])))
+              (((generator.utf8.string w) \into \List[Utf8])))
+            X'')
           in |- *.
         quod idem est.
       }
-      leibniz (reading.members.step &n &w _ (","%utf8c :: &X'') &value) in |- *.
+      leibniz (reading.members.step n w _ (","%utf8c :: X'') value) in |- *.
       ipso
         (congru
           ((\map)
             (Product.map.first
-              (\fun (ms : \List[Utf8.String \Product Json]) . (&n \product &w) :: ms))),
+              (\fun (ms : \List[Utf8.String \Product Json]) . (n \product w) :: ms))),
           (trans
-            (congru (\fun (N : \Nat.Fast) . read.members N &X''), &remaining),
-            (&IH &all' &k &u &Pu _ &l &X'' &H0))).
+            (congru (\fun (N : \Nat.Fast) . read.members N X''), remaining),
+            (IH all' k u Pu _ l X'' H0))).
 Qed.
 
 End members. (* Json.Law.reading.members *)
@@ -6118,30 +6118,30 @@ Lemma recurrence
         end.
 Proof.
   intros n l.
-  let proof u := fuel.loop &n.
-  apply \delta-reduction read.Uniform to &u.
-  apply \beta-reduction to &u.
-  match &u with | lv u' end.
-  match &u' with | le lm end.
+  let proof u := fuel.loop n.
+  apply \delta-reduction read.Uniform to u.
+  apply \beta-reduction to u.
+  match u with | lv u' end.
+  match u' with | le lm end.
   apply \delta-reduction read.value, read.elements, read.members to |- *.
   apply \beta-reduction to |- *.
   leibniz
-    (fuel.succession (Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8])) &n)
+    (fuel.succession (Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8])) n)
     in |- *.
   apply \delta-reduction read.step, Readers.value to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \zeta-reduction to |- *.
-  match (List.drop.while test.whitespace &l) with | | c r end; try? [quod idem est].
-  match (Utf8.test.code.unit &c 0x5b%byte) with | | end; try? [quod idem est].
-  - match (List.drop.while test.whitespace &r) with | | d r' end; try? [quod idem est].
-    match (Utf8.test.code.unit &d 0x5d%byte) with | | end; try? [quod idem est].
-    ipso (&le _ &r _).
-  - match (Utf8.test.code.unit &c 0x7b%byte) with | | end; try? [quod idem est].
-    match (List.drop.while test.whitespace &r) with | | d r' end; try? [quod idem est].
-    match (Utf8.test.code.unit &d 0x7d%byte) with | | end; try? [quod idem est].
-    ipso (&lm _ &r _).
+  match (List.drop.while test.whitespace l) with | | c r end; try? [quod idem est].
+  match (Utf8.test.code.unit c 0x5b%byte) with | | end; try? [quod idem est].
+  - match (List.drop.while test.whitespace r) with | | d r' end; try? [quod idem est].
+    match (Utf8.test.code.unit d 0x5d%byte) with | | end; try? [quod idem est].
+    ipso (le _ r _).
+  - match (Utf8.test.code.unit c 0x7b%byte) with | | end; try? [quod idem est].
+    match (List.drop.while test.whitespace r) with | | d r' end; try? [quod idem est].
+    match (Utf8.test.code.unit d 0x7d%byte) with | | end; try? [quod idem est].
+    ipso (lm _ r _).
 Qed.
 
 End case. (* Json.Law.reading.value.case *)
@@ -6175,15 +6175,15 @@ Proof.
   {
     divide et impera.
     + intros l v r e.
-      apply \delta-reduction Readers.value, read.exhausted to &e.
-      apply \beta-reduction to &e.
-      apply \iota-reduction to &e.
-      apply \beta-reduction to &e.
-      match (List.drop.while test.whitespace &l) with | | c r0 end; ex &e quodlibet.
+      apply \delta-reduction Readers.value, read.exhausted to e.
+      apply \beta-reduction to e.
+      apply \iota-reduction to e.
+      apply \beta-reduction to e.
+      match (List.drop.while test.whitespace l) with | | c r0 end; ex e quodlibet.
     + divide et impera.
       * quod est absurdum.
       * intros l ms r e.
-        ex &e quodlibet.
+        ex e quodlibet.
   }
   lemma step
     : \forall (R : \forall (X : \Universe), Readers X),
@@ -6212,218 +6212,218 @@ Proof.
                         \forsome (p : \List[Utf8]), l = p ++ r).
   {
     intros R u IH.
-    apply \delta-reduction read.Uniform to &u.
-    apply \beta-reduction to &u.
-    match &u with | uv u' end.
-    match &u' with | ue um end.
-    match &IH with | IV IEM end.
-    match &IEM with | IE IM end.
+    apply \delta-reduction read.Uniform to u.
+    apply \beta-reduction to u.
+    match u with | uv u' end.
+    match u' with | ue um end.
+    match IH with | IV IEM end.
+    match IEM with | IE IM end.
     divide et impera.
     + intros l v r e.
-      apply \delta-reduction Readers.value, read.step to &e.
-      apply \beta-reduction to &e.
-      apply \iota-reduction to &e.
-      apply \beta-reduction to &e.
-      apply \zeta-reduction to &e.
-      let proof w := reading.whitespace.consumption &l.
-      match (List.drop.while test.whitespace &l) with | | c r0 end.
-      * ex &e quodlibet.
+      apply \delta-reduction Readers.value, read.step to e.
+      apply \beta-reduction to e.
+      apply \iota-reduction to e.
+      apply \beta-reduction to e.
+      apply \zeta-reduction to e.
+      let proof w := reading.whitespace.consumption l.
+      match (List.drop.while test.whitespace l) with | | c r0 end.
+      * ex e quodlibet.
       * let proof w1
-          : \forsome (q : \List[Utf8]), &c :: &r0 = q ++ &r0
-          := Exists.introduction (&c :: []) (Identity.reflexivity _).
-        match (Utf8.test.code.unit &c 0x5b%byte) with | | end.
+          : \forsome (q : \List[Utf8]), c :: r0 = q ++ r0
+          := Exists.introduction (c :: []) (Identity.reflexivity _).
+        match (Utf8.test.code.unit c 0x5b%byte) with | | end.
         --
-          let proof w0 := reading.whitespace.consumption &r0.
-          match (List.drop.while test.whitespace &r0) with | | d r1 end.
-          ++ ex &e quodlibet.
+          let proof w0 := reading.whitespace.consumption r0.
+          match (List.drop.while test.whitespace r0) with | | d r1 end.
+          ++ ex e quodlibet.
           ++
-            match (Utf8.test.code.unit &d 0x5d%byte) with | | end.
+            match (Utf8.test.code.unit d 0x5d%byte) with | | end.
             **
-              match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with
+              match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with
               | _ er end.
-              leibniz (symm &er) in |- *.
+              leibniz (symm er) in |- *.
               ipso
-                (List.Law.concatenation.suffix.transitivity &l (&c :: &r0) &r1 &w
-                  (List.Law.concatenation.suffix.transitivity (&c :: &r0) &r0 &r1 &w1
-                    (List.Law.concatenation.suffix.transitivity &r0 (&d :: &r1) &r1 &w0
-                      (Exists.introduction (&d :: []) (Identity.reflexivity _))))).
+                (List.Law.concatenation.suffix.transitivity l (c :: r0) r1 w
+                  (List.Law.concatenation.suffix.transitivity (c :: r0) r0 r1 w1
+                    (List.Law.concatenation.suffix.transitivity r0 (d :: r1) r1 w0
+                      (Exists.introduction (d :: []) (Identity.reflexivity _))))).
             **
-              let proof e1 := trans (symm (&ue _ &r0 _)), &e.
-              rm &e.
-              mv &e1 e.
-              unfold (_ \compose _) in &e.
-              match (Readers.elements (&R _) &r0 (\identity)) with | q | g end |- E.
-              { match &q with | vs r2 end.
-                apply \delta-reduction (_ \map _) to &e.
-                apply \beta-reduction to &e.
-                simpl &e.
-                match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with
+              let proof e1 := trans (symm (ue _ r0 _)), e.
+              rm e.
+              mv e1 e.
+              unfold (_ \compose _) in e.
+              match (Readers.elements (R _) r0 (\identity)) with | q | g end |- E.
+              { match q with | vs r2 end.
+                apply \delta-reduction (_ \map _) to e.
+                apply \beta-reduction to e.
+                simpl e.
+                match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with
                 | _ er end.
-                leibniz (symm &er) in |- *.
+                leibniz (symm er) in |- *.
                 ipso
-                  (List.Law.concatenation.suffix.transitivity &l (&c :: &r0) &r2 &w
-                    (List.Law.concatenation.suffix.transitivity (&c :: &r0) &r0 &r2 &w1
-                      (&IE &r0 &vs &r2 &E))). }
-              ex &e quodlibet.
+                  (List.Law.concatenation.suffix.transitivity l (c :: r0) r2 w
+                    (List.Law.concatenation.suffix.transitivity (c :: r0) r0 r2 w1
+                      (IE r0 vs r2 E))). }
+              ex e quodlibet.
         --
-          match (Utf8.test.code.unit &c 0x7b%byte) with | | end.
+          match (Utf8.test.code.unit c 0x7b%byte) with | | end.
           ++
-            let proof w0 := reading.whitespace.consumption &r0.
-            match (List.drop.while test.whitespace &r0) with | | d r1 end.
-            ** ex &e quodlibet.
+            let proof w0 := reading.whitespace.consumption r0.
+            match (List.drop.while test.whitespace r0) with | | d r1 end.
+            ** ex e quodlibet.
             **
-              match (Utf8.test.code.unit &d 0x7d%byte) with | | end.
-              { match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with
+              match (Utf8.test.code.unit d 0x7d%byte) with | | end.
+              { match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with
                 | _ er end.
-                leibniz (symm &er) in |- *.
+                leibniz (symm er) in |- *.
                 ipso
-                  (List.Law.concatenation.suffix.transitivity &l (&c :: &r0) &r1 &w
-                    (List.Law.concatenation.suffix.transitivity (&c :: &r0) &r0 &r1 &w1
-                      (List.Law.concatenation.suffix.transitivity &r0 (&d :: &r1) &r1 &w0
-                        (Exists.introduction (&d :: []) (Identity.reflexivity _))))). }
-              let proof e1 := trans (symm (&um _ &r0 _)), &e.
-              rm &e.
-              mv &e1 e.
-              unfold (_ \compose _) in &e.
-              match (Readers.members (&R _) &r0 (\identity)) with | q | g end |- E.
-              { match &q with | ms r2 end.
-                apply \delta-reduction (_ \map _) to &e.
-                apply \beta-reduction to &e.
-                simpl &e.
-                match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with
+                  (List.Law.concatenation.suffix.transitivity l (c :: r0) r1 w
+                    (List.Law.concatenation.suffix.transitivity (c :: r0) r0 r1 w1
+                      (List.Law.concatenation.suffix.transitivity r0 (d :: r1) r1 w0
+                        (Exists.introduction (d :: []) (Identity.reflexivity _))))). }
+              let proof e1 := trans (symm (um _ r0 _)), e.
+              rm e.
+              mv e1 e.
+              unfold (_ \compose _) in e.
+              match (Readers.members (R _) r0 (\identity)) with | q | g end |- E.
+              { match q with | ms r2 end.
+                apply \delta-reduction (_ \map _) to e.
+                apply \beta-reduction to e.
+                simpl e.
+                match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with
                 | _ er end.
-                leibniz (symm &er) in |- *.
+                leibniz (symm er) in |- *.
                 ipso
-                  (List.Law.concatenation.suffix.transitivity &l (&c :: &r0) &r2 &w
-                    (List.Law.concatenation.suffix.transitivity (&c :: &r0) &r0 &r2 &w1
-                      (&IM &r0 &ms &r2 &E))). }
-              ex &e quodlibet.
+                  (List.Law.concatenation.suffix.transitivity l (c :: r0) r2 w
+                    (List.Law.concatenation.suffix.transitivity (c :: r0) r0 r2 w1
+                      (IM r0 ms r2 E))). }
+              ex e quodlibet.
           ++
             ipso
-              (List.Law.concatenation.suffix.transitivity &l (&c :: &r0) &r &w
-                (reading.primitive.consumption (&c :: &r0) &v &r &e)).
+              (List.Law.concatenation.suffix.transitivity l (c :: r0) r w
+                (reading.primitive.consumption (c :: r0) v r e)).
     + divide et impera.
       * intros l vs r e.
-        apply \delta-reduction Readers.elements, read.step to &e.
-        apply \beta-reduction to &e.
-        apply \iota-reduction to &e.
-        apply \beta-reduction to &e.
-        let proof e1 := trans (symm (&uv _ &l _)), &e.
-        rm &e.
-        mv &e1 e.
-        apply \delta-reduction read.continuation.elements to &e.
-        apply \beta-reduction to &e.
-        match (Readers.value (&R _) &l (\identity)) with | q | g end |- E.
-        { match &q with | v r0 end.
-          let proof w := &IV &l &v &r0 &E.
-          let proof w0 := reading.whitespace.consumption &r0.
-          match (List.drop.while test.whitespace &r0) with | | c r1 end.
-          { ex &e quodlibet. }
+        apply \delta-reduction Readers.elements, read.step to e.
+        apply \beta-reduction to e.
+        apply \iota-reduction to e.
+        apply \beta-reduction to e.
+        let proof e1 := trans (symm (uv _ l _)), e.
+        rm e.
+        mv e1 e.
+        apply \delta-reduction read.continuation.elements to e.
+        apply \beta-reduction to e.
+        match (Readers.value (R _) l (\identity)) with | q | g end |- E.
+        { match q with | v r0 end.
+          let proof w := IV l v r0 E.
+          let proof w0 := reading.whitespace.consumption r0.
+          match (List.drop.while test.whitespace r0) with | | c r1 end.
+          { ex e quodlibet. }
           let proof w1
-            : \forsome (q : \List[Utf8]), &c :: &r1 = q ++ &r1
-            := Exists.introduction (&c :: []) (Identity.reflexivity _).
-          match (Utf8.test.code.unit &c 0x2c%byte) with | | end.
+            : \forsome (q : \List[Utf8]), c :: r1 = q ++ r1
+            := Exists.introduction (c :: []) (Identity.reflexivity _).
+          match (Utf8.test.code.unit c 0x2c%byte) with | | end.
           --
-            let proof e1 := trans (symm (&ue _ &r1 _)), &e.
-            rm &e.
-            mv &e1 e.
-            unfold (_ \compose _) in &e.
-            match (Readers.elements (&R _) &r1 (\identity)) with | q' | g end |- E'.
-            { match &q' with | vs' r2 end.
-              apply \delta-reduction (_ \map _) to &e.
-              apply \beta-reduction to &e.
-              simpl &e.
-              match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _
+            let proof e1 := trans (symm (ue _ r1 _)), e.
+            rm e.
+            mv e1 e.
+            unfold (_ \compose _) in e.
+            match (Readers.elements (R _) r1 (\identity)) with | q' | g end |- E'.
+            { match q' with | vs' r2 end.
+              apply \delta-reduction (_ \map _) to e.
+              apply \beta-reduction to e.
+              simpl e.
+              match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _
                 er end.
-              leibniz (symm &er) in |- *.
+              leibniz (symm er) in |- *.
               ipso
-                (List.Law.concatenation.suffix.transitivity &l &r0 &r2 &w
-                  (List.Law.concatenation.suffix.transitivity &r0 (&c :: &r1) &r2 &w0
-                    (List.Law.concatenation.suffix.transitivity (&c :: &r1) &r1 &r2 &w1
-                      (&IE &r1 &vs' &r2 &E')))). }
-            ex &e quodlibet.
+                (List.Law.concatenation.suffix.transitivity l r0 r2 w
+                  (List.Law.concatenation.suffix.transitivity r0 (c :: r1) r2 w0
+                    (List.Law.concatenation.suffix.transitivity (c :: r1) r1 r2 w1
+                      (IE r1 vs' r2 E')))). }
+            ex e quodlibet.
           --
-            match (Utf8.test.code.unit &c 0x5d%byte) with | | end.
+            match (Utf8.test.code.unit c 0x5d%byte) with | | end.
             ++
-              match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with | _
+              match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with | _
                 er end.
-              leibniz (symm &er) in |- *.
+              leibniz (symm er) in |- *.
               ipso
-                (List.Law.concatenation.suffix.transitivity &l &r0 &r1 &w
-                  (List.Law.concatenation.suffix.transitivity &r0 (&c :: &r1) &r1 &w0 &w1)).
-            ++ ex &e quodlibet. }
-        ex &e quodlibet.
+                (List.Law.concatenation.suffix.transitivity l r0 r1 w
+                  (List.Law.concatenation.suffix.transitivity r0 (c :: r1) r1 w0 w1)).
+            ++ ex e quodlibet. }
+        ex e quodlibet.
       * intros l ms r e.
-        apply \delta-reduction Readers.members, read.step to &e.
-        apply \beta-reduction to &e.
-        apply \iota-reduction to &e.
-        apply \beta-reduction to &e.
-        let proof w := reading.whitespace.consumption &l.
-        match (read.string (List.drop.while test.whitespace &l)) with | q | g end |- Es.
-        { match &q with | n r0 end.
+        apply \delta-reduction Readers.members, read.step to e.
+        apply \beta-reduction to e.
+        apply \iota-reduction to e.
+        apply \beta-reduction to e.
+        let proof w := reading.whitespace.consumption l.
+        match (read.string (List.drop.while test.whitespace l)) with | q | g end |- Es.
+        { match q with | n r0 end.
           let proof a0
             :=
-              List.Law.concatenation.suffix.transitivity &l (List.drop.while test.whitespace &l) &r0
-                &w
-                (reading.string.consumption (List.drop.while test.whitespace &l) &n &r0 &Es).
-          let proof w0 := reading.whitespace.consumption &r0.
-          match (List.drop.while test.whitespace &r0) with | | c r1 end.
-          { ex &e quodlibet. }
+              List.Law.concatenation.suffix.transitivity l (List.drop.while test.whitespace l) r0
+                w
+                (reading.string.consumption (List.drop.while test.whitespace l) n r0 Es).
+          let proof w0 := reading.whitespace.consumption r0.
+          match (List.drop.while test.whitespace r0) with | | c r1 end.
+          { ex e quodlibet. }
           let proof w1
-            : \forsome (q : \List[Utf8]), &c :: &r1 = q ++ &r1
-            := Exists.introduction (&c :: []) (Identity.reflexivity _).
+            : \forsome (q : \List[Utf8]), c :: r1 = q ++ r1
+            := Exists.introduction (c :: []) (Identity.reflexivity _).
           let proof a1
-            := List.Law.concatenation.suffix.transitivity &l &r0 &r1 &a0
-                (List.Law.concatenation.suffix.transitivity &r0 (&c :: &r1) &r1 &w0 &w1).
-          match (Utf8.test.code.unit &c 0x3a%byte) with | | end.
+            := List.Law.concatenation.suffix.transitivity l r0 r1 a0
+                (List.Law.concatenation.suffix.transitivity r0 (c :: r1) r1 w0 w1).
+          match (Utf8.test.code.unit c 0x3a%byte) with | | end.
           --
-            let proof e1 := trans (symm (&uv _ &r1 _)), &e.
-            rm &e.
-            mv &e1 e.
-            apply \delta-reduction read.continuation.members to &e.
-            apply \beta-reduction to &e.
-            match (Readers.value (&R _) &r1 (\identity)) with | q' | g end |- Ev.
-            { match &q' with | v r2 end.
+            let proof e1 := trans (symm (uv _ r1 _)), e.
+            rm e.
+            mv e1 e.
+            apply \delta-reduction read.continuation.members to e.
+            apply \beta-reduction to e.
+            match (Readers.value (R _) r1 (\identity)) with | q' | g end |- Ev.
+            { match q' with | v r2 end.
               let proof a2
-                := List.Law.concatenation.suffix.transitivity &l &r1 &r2 &a1 (&IV &r1 &v &r2 &Ev).
-              let proof w2 := reading.whitespace.consumption &r2.
-              match (List.drop.while test.whitespace &r2) with | | d r3 end.
-              { ex &e quodlibet. }
+                := List.Law.concatenation.suffix.transitivity l r1 r2 a1 (IV r1 v r2 Ev).
+              let proof w2 := reading.whitespace.consumption r2.
+              match (List.drop.while test.whitespace r2) with | | d r3 end.
+              { ex e quodlibet. }
               let proof w3
-                : \forsome (q : \List[Utf8]), &d :: &r3 = q ++ &r3
-                := Exists.introduction (&d :: []) (Identity.reflexivity _).
+                : \forsome (q : \List[Utf8]), d :: r3 = q ++ r3
+                := Exists.introduction (d :: []) (Identity.reflexivity _).
               let proof a3
-                := List.Law.concatenation.suffix.transitivity &l &r2 &r3 &a2
-                    (List.Law.concatenation.suffix.transitivity &r2 (&d :: &r3) &r3 &w2 &w3).
-              match (Utf8.test.code.unit &d 0x2c%byte) with | | end.
+                := List.Law.concatenation.suffix.transitivity l r2 r3 a2
+                    (List.Law.concatenation.suffix.transitivity r2 (d :: r3) r3 w2 w3).
+              match (Utf8.test.code.unit d 0x2c%byte) with | | end.
               ++
-                let proof e1 := trans (symm (&um _ &r3 _)), &e.
-                rm &e.
-                mv &e1 e.
-                unfold (_ \compose _) in &e.
-                match (Readers.members (&R _) &r3 (\identity)) with | q'' | g end |- Em.
-                { match &q'' with | ms' r4 end.
-                  apply \delta-reduction (_ \map _) to &e.
-                  apply \beta-reduction to &e.
-                  simpl &e.
-                  match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with
+                let proof e1 := trans (symm (um _ r3 _)), e.
+                rm e.
+                mv e1 e.
+                unfold (_ \compose _) in e.
+                match (Readers.members (R _) r3 (\identity)) with | q'' | g end |- Em.
+                { match q'' with | ms' r4 end.
+                  apply \delta-reduction (_ \map _) to e.
+                  apply \beta-reduction to e.
+                  simpl e.
+                  match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with
                   | _ er end.
-                  leibniz (symm &er) in |- *.
+                  leibniz (symm er) in |- *.
                   ipso
-                    (List.Law.concatenation.suffix.transitivity &l &r3 &r4 &a3
-                      (&IM &r3 &ms' &r4 &Em)). }
-                ex &e quodlibet.
+                    (List.Law.concatenation.suffix.transitivity l r3 r4 a3
+                      (IM r3 ms' r4 Em)). }
+                ex e quodlibet.
               ++
-                match (Utf8.test.code.unit &d 0x7d%byte) with | | end.
+                match (Utf8.test.code.unit d 0x7d%byte) with | | end.
                 **
-                  match (Product.Law.injectivity (Result.Law.ok.injectivity &e)) with
+                  match (Product.Law.injectivity (Result.Law.ok.injectivity e)) with
                   | _ er end.
-                  leibniz (symm &er) in |- *.
-                  ipso &a3.
-                ** ex &e quodlibet. }
-            ex &e quodlibet.
-          -- ex &e quodlibet. }
-        ex &e quodlibet.
+                  leibniz (symm er) in |- *.
+                  ipso a3.
+                ** ex e quodlibet. }
+            ex e quodlibet.
+          -- ex e quodlibet. }
+        ex e quodlibet.
   }
   lemma iteration
     : \forall (g : \Nat.Fast) (R : \forall (X : \Universe), Readers X),
@@ -6452,25 +6452,25 @@ Proof.
                         \forsome (p : \List[Utf8]), l = p ++ r).
   {
     intro g.
-    match &g with | | g' by IH | g' by IH end by Nat.Fast.induction.
+    match g with | | g' by IH | g' by IH end by Nat.Fast.induction.
     - intros R u h.
-      ipso (&step &R &u &h).
-    - intros R u h.
-      ipso
-        (&IH (\fun (X : \Universe) . read.iterate &g' (&R X)) (fuel.uniformity &g' &R &u)
-          (&IH &R &u &h)).
+      ipso (step R u h).
     - intros R u h.
       ipso
-        (&step (\fun (X : \Universe) . read.iterate &g' (read.iterate &g' (&R X)))
-          (fuel.uniformity &g' (\fun (X : \Universe) . read.iterate &g' (&R X))
-            (fuel.uniformity &g' &R &u))
-          (&IH (\fun (X : \Universe) . read.iterate &g' (&R X)) (fuel.uniformity &g' &R &u)
-            (&IH &R &u &h))).
+        (IH (\fun (X : \Universe) . read.iterate g' (R X)) (fuel.uniformity g' R u)
+          (IH R u h)).
+    - intros R u h.
+      ipso
+        (step (\fun (X : \Universe) . read.iterate g' (read.iterate g' (R X)))
+          (fuel.uniformity g' (\fun (X : \Universe) . read.iterate g' (R X))
+            (fuel.uniformity g' R u))
+          (IH (\fun (X : \Universe) . read.iterate g' (R X)) (fuel.uniformity g' R u)
+            (IH R u h))).
   }
   intro f.
   ipso
-    (&iteration &f (\fun (X : \Universe) . read.exhausted (X := X)) fuel.exhaustion.uniformity
-      &base).
+    (iteration f (\fun (X : \Universe) . read.exhausted (X := X)) fuel.exhaustion.uniformity
+      base).
 Qed.
 
 Module opening. (* Json.Law.reading.value.opening *)
@@ -6489,226 +6489,226 @@ Lemma array
 Proof.
   intros v Y n.
   leibniz
-    (reading.value.case.recurrence &n
+    (reading.value.case.recurrence n
       (Utf8.OneByte 0x5b%byte \verum
-        :: (((generator.utf8.string &v) \into \List[Utf8]) ++ &Y)))
+        :: (((generator.utf8.string v) \into \List[Utf8]) ++ Y)))
     in |- *.
-  match &v with | | b | m x | s | l | l end.
+  match v with | | b | m x | s | l | l end.
   - quod idem est.
-  - match &b with | | end; quod idem est.
-  - match &m with | p | | p end.
-    + match &x with | q | | q end.
+  - match b with | | end; quod idem est.
+  - match m with | p | | p end.
+    + match x with | q | | q end.
       * lemma regroup
-          : ((generator.utf8.string (Json.Number (Bin.Signed.Negative &p) (Bin.Signed.Negative &q))) \into \List[Utf8])
+          : ((generator.utf8.string (Json.Number (Bin.Signed.Negative p) (Bin.Signed.Negative q))) \into \List[Utf8])
             = "-"%utf8c
-              :: (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
-                ++ (("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])).
+              :: (((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8])
+                ++ (("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q)))%utf8 \into \List[Utf8])).
         {
-          leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) (Bin.Signed.Negative &q)) in |- *.
+          leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative p) (Bin.Signed.Negative q)) in |- *.
           ipso
             (List.Law.concatenation.associativity ("-"%utf8c :: [])
-              (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8]))
-              ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8]))).
+              (((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8]))
+              ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q)))%utf8 \into \List[Utf8]))).
         }
-        let proof e := head_exposure _ _ &Y _ &regroup.
-        leibniz &e in |- *.
+        let proof e := head_exposure _ _ Y _ regroup.
+        leibniz e in |- *.
         quod idem est.
       *
         let proof e
           := head_exposure
-              (((generator.utf8.string (Json.Number (Bin.Signed.Negative &p) Bin.Signed.Zero)) \into \List[Utf8]))
-              _ &Y _ 
-              (congru (\into \List[Utf8]), (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) Bin.Signed.Zero)).
-        leibniz &e in |- *.
+              (((generator.utf8.string (Json.Number (Bin.Signed.Negative p) Bin.Signed.Zero)) \into \List[Utf8]))
+              _ Y _
+              (congru (\into \List[Utf8]), (generation.utf8.string.case.base.number (Bin.Signed.Negative p) Bin.Signed.Zero)).
+        leibniz e in |- *.
         quod idem est.
       * lemma regroup
-          : ((generator.utf8.string (Json.Number (Bin.Signed.Negative &p) (Bin.Signed.Positive &q))) \into \List[Utf8])
+          : ((generator.utf8.string (Json.Number (Bin.Signed.Negative p) (Bin.Signed.Positive q))) \into \List[Utf8])
             = "-"%utf8c
-              :: (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
-                ++ (("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])).
+              :: (((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8])
+                ++ (("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8 \into \List[Utf8])).
         {
-          leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) (Bin.Signed.Positive &q)) in |- *.
+          leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative p) (Bin.Signed.Positive q)) in |- *.
           ipso
             (List.Law.concatenation.associativity ("-"%utf8c :: [])
-              (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8]))
-              ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8]))).
+              (((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8]))
+              ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8 \into \List[Utf8]))).
         }
-        let proof e := head_exposure _ _ &Y _ &regroup.
-        leibniz &e in |- *.
+        let proof e := head_exposure _ _ Y _ regroup.
+        leibniz e in |- *.
         quod idem est.
-    + match &x with | q | | q end.
+    + match x with | q | | q end.
       *
         let proof e
           := head_exposure
-              (((generator.utf8.string (Json.Number Bin.Signed.Zero (Bin.Signed.Negative &q))) \into \List[Utf8]))
-              _ &Y _ 
-              (congru (\into \List[Utf8]), (generation.utf8.string.case.base.number Bin.Signed.Zero (Bin.Signed.Negative &q))).
-        leibniz &e in |- *.
+              (((generator.utf8.string (Json.Number Bin.Signed.Zero (Bin.Signed.Negative q))) \into \List[Utf8]))
+              _ Y _
+              (congru (\into \List[Utf8]), (generation.utf8.string.case.base.number Bin.Signed.Zero (Bin.Signed.Negative q))).
+        leibniz e in |- *.
         quod idem est.
       * quod idem est.
       *
         let proof e
           := head_exposure
-              (((generator.utf8.string (Json.Number Bin.Signed.Zero (Bin.Signed.Positive &q))) \into \List[Utf8]))
-              _ &Y _ 
-              (congru (\into \List[Utf8]), (generation.utf8.string.case.base.number Bin.Signed.Zero (Bin.Signed.Positive &q))).
-        leibniz &e in |- *.
+              (((generator.utf8.string (Json.Number Bin.Signed.Zero (Bin.Signed.Positive q))) \into \List[Utf8]))
+              _ Y _
+              (congru (\into \List[Utf8]), (generation.utf8.string.case.base.number Bin.Signed.Zero (Bin.Signed.Positive q))).
+        leibniz e in |- *.
         quod idem est.
-    + let proof positive := Nat.Fast.Law.dec.leading.positivity &p.
-      match &x with | q | | q end.
+    + let proof positive := Nat.Fast.Law.dec.leading.positivity p.
+      match x with | q | | q end.
       * lemma regroup
-          : ((generator.utf8.string (Json.Number (Bin.Signed.Positive &p) (Bin.Signed.Negative &q))) \into \List[Utf8])
-              ++ &Y
-            = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
-              ++ (((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8]))
-                    ++ &Y).
+          : ((generator.utf8.string (Json.Number (Bin.Signed.Positive p) (Bin.Signed.Negative q))) \into \List[Utf8])
+              ++ Y
+            = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8])
+              ++ (((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q)))%utf8 \into \List[Utf8]))
+                    ++ Y).
         {
-          leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) (Bin.Signed.Negative &q)) in |- *.
+          leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive p) (Bin.Signed.Negative q)) in |- *.
           ipso (List.Law.concatenation.associativity
-            (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8]))
-            ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8]))
-            &Y).
+            (((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8]))
+            ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q)))%utf8 \into \List[Utf8]))
+            Y).
         }
-        leibniz &regroup in |- *.
-        let t := ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])) ++ &Y in |- *.
-        match (Nat.Fast.represent.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
-        -- ex &positive quodlibet.
-        -- ex &positive quodlibet.
+        leibniz regroup in |- *.
+        let t := ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q)))%utf8 \into \List[Utf8])) ++ Y in |- *.
+        match (Nat.Fast.represent.dec p) with | | d | d | d | d | d | d | d | d | d | d end.
+        -- ex positive quodlibet.
+        -- ex positive quodlibet.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.one &d)) in |- *.
+          leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.one d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.two &d)) in |- *.
+          leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.two d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.three &d)) in |- *.
+          leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.three d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.four &d)) in |- *.
+          leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.four d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.five &d)) in |- *.
+          leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.five d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.six &d)) in |- *.
+          leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.six d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.seven &d)) in |- *.
+          leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.seven d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.eight &d)) in |- *.
+          leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.eight d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.nine &d)) in |- *.
+          leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.nine d)) in |- *.
           quod idem est.
       * let proof regroup
-          : ((generator.utf8.string (Json.Number (Bin.Signed.Positive &p) Bin.Signed.Zero)) \into \List[Utf8])
-              ++ &Y
-            = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8]) ++ &Y
-          := congru (\fun (s : Utf8.String) . (s \into \List[Utf8]) ++ &Y),
-               (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) Bin.Signed.Zero).
-        leibniz &regroup in |- *.
-        match (Nat.Fast.represent.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
-        -- ex &positive quodlibet.
-        -- ex &positive quodlibet.
+          : ((generator.utf8.string (Json.Number (Bin.Signed.Positive p) Bin.Signed.Zero)) \into \List[Utf8])
+              ++ Y
+            = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8]) ++ Y
+          := congru (\fun (s : Utf8.String) . (s \into \List[Utf8]) ++ Y),
+            (generation.utf8.string.case.base.number (Bin.Signed.Positive p) Bin.Signed.Zero).
+        leibniz regroup in |- *.
+        match (Nat.Fast.represent.dec p) with | | d | d | d | d | d | d | d | d | d | d end.
+        -- ex positive quodlibet.
+        -- ex positive quodlibet.
         --
-          leibniz (dec_prefix &Y (Utf8.String.Law.interpretation.dec.case.recurrence.one &d)) in |- *.
+          leibniz (dec_prefix Y (Utf8.String.Law.interpretation.dec.case.recurrence.one d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &Y (Utf8.String.Law.interpretation.dec.case.recurrence.two &d)) in |- *.
+          leibniz (dec_prefix Y (Utf8.String.Law.interpretation.dec.case.recurrence.two d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &Y (Utf8.String.Law.interpretation.dec.case.recurrence.three &d)) in |- *.
+          leibniz (dec_prefix Y (Utf8.String.Law.interpretation.dec.case.recurrence.three d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &Y (Utf8.String.Law.interpretation.dec.case.recurrence.four &d)) in |- *.
+          leibniz (dec_prefix Y (Utf8.String.Law.interpretation.dec.case.recurrence.four d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &Y (Utf8.String.Law.interpretation.dec.case.recurrence.five &d)) in |- *.
+          leibniz (dec_prefix Y (Utf8.String.Law.interpretation.dec.case.recurrence.five d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &Y (Utf8.String.Law.interpretation.dec.case.recurrence.six &d)) in |- *.
+          leibniz (dec_prefix Y (Utf8.String.Law.interpretation.dec.case.recurrence.six d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &Y (Utf8.String.Law.interpretation.dec.case.recurrence.seven &d)) in |- *.
+          leibniz (dec_prefix Y (Utf8.String.Law.interpretation.dec.case.recurrence.seven d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &Y (Utf8.String.Law.interpretation.dec.case.recurrence.eight &d)) in |- *.
+          leibniz (dec_prefix Y (Utf8.String.Law.interpretation.dec.case.recurrence.eight d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &Y (Utf8.String.Law.interpretation.dec.case.recurrence.nine &d)) in |- *.
+          leibniz (dec_prefix Y (Utf8.String.Law.interpretation.dec.case.recurrence.nine d)) in |- *.
           quod idem est.
       * lemma regroup
-          : ((generator.utf8.string (Json.Number (Bin.Signed.Positive &p) (Bin.Signed.Positive &q))) \into \List[Utf8])
-              ++ &Y
-            = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
-              ++ (((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8]))
-                    ++ &Y).
+          : ((generator.utf8.string (Json.Number (Bin.Signed.Positive p) (Bin.Signed.Positive q))) \into \List[Utf8])
+              ++ Y
+            = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8])
+              ++ (((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8 \into \List[Utf8]))
+                    ++ Y).
         {
-          leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) (Bin.Signed.Positive &q)) in |- *.
+          leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive p) (Bin.Signed.Positive q)) in |- *.
           ipso (List.Law.concatenation.associativity
-            (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8]))
-            ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8]))
-            &Y).
+            (((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8]))
+            ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8 \into \List[Utf8]))
+            Y).
         }
-        leibniz &regroup in |- *.
-        let t := ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])) ++ &Y in |- *.
-        match (Nat.Fast.represent.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
-        -- ex &positive quodlibet.
-        -- ex &positive quodlibet.
+        leibniz regroup in |- *.
+        let t := ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8 \into \List[Utf8])) ++ Y in |- *.
+        match (Nat.Fast.represent.dec p) with | | d | d | d | d | d | d | d | d | d | d end.
+        -- ex positive quodlibet.
+        -- ex positive quodlibet.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.one &d)) in |- *.
+          leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.one d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.two &d)) in |- *.
+          leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.two d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.three &d)) in |- *.
+          leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.three d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.four &d)) in |- *.
+          leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.four d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.five &d)) in |- *.
+          leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.five d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.six &d)) in |- *.
+          leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.six d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.seven &d)) in |- *.
+          leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.seven d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.eight &d)) in |- *.
+          leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.eight d)) in |- *.
           quod idem est.
         --
-          leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.nine &d)) in |- *.
+          leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.nine d)) in |- *.
           quod idem est.
   - let proof e
-      := head_exposure (((generator.utf8.string (Json.String &s)) \into \List[Utf8]))
-          _ &Y _ 
-          (congru (\into \List[Utf8]), (generation.utf8.string.case.base.string &s)).
-    leibniz &e in |- *.
+      := head_exposure (((generator.utf8.string (Json.String s)) \into \List[Utf8]))
+          _ Y _
+          (congru (\into \List[Utf8]), (generation.utf8.string.case.base.string s)).
+    leibniz e in |- *.
     quod idem est.
-  - match &l with | | a l' end.
+  - match l with | | a l' end.
     + quod idem est.
     + let proof e
         := head_exposure
-            (((generator.utf8.string (Json.Array (&a :: &l'))) \into \List[Utf8]))
-            _ &Y _
+            (((generator.utf8.string (Json.Array (a :: l'))) \into \List[Utf8]))
+            _ Y _
             (congru (\into \List[Utf8]),
-              (generation.utf8.string.case.recurrence.array &a &l')).
-      leibniz &e in |- *.
+              (generation.utf8.string.case.recurrence.array a l')).
+      leibniz e in |- *.
       quod idem est.
-  - match &l with | | a l' end.
+  - match l with | | a l' end.
     + quod idem est.
-    + match &a with | k w end.
+    + match a with | k w end.
       let proof e
         := head_exposure
-            (((generator.utf8.string (Json.Object ((&k \product &w) :: &l'))) \into \List[Utf8]))
-            _ &Y _
+            (((generator.utf8.string (Json.Object ((k \product w) :: l'))) \into \List[Utf8]))
+            _ Y _
             (congru (\into \List[Utf8]),
-              (generation.utf8.string.case.recurrence.object &k &w &l')).
-      leibniz &e in |- *.
+              (generation.utf8.string.case.recurrence.object k w l')).
+      leibniz e in |- *.
       quod idem est.
 Qed.
 
@@ -6719,7 +6719,7 @@ Lemma object
       = (Product.map.first Json.Object) \map (read.members n (""""%utf8c :: X)).
 Proof.
   intros n X.
-  leibniz (reading.value.case.recurrence &n (Utf8.OneByte 0x7b%byte \verum :: """"%utf8c :: &X)) in |- *.
+  leibniz (reading.value.case.recurrence n (Utf8.OneByte 0x7b%byte \verum :: """"%utf8c :: X)) in |- *.
   quod idem est.
 Qed.
 
@@ -6743,197 +6743,197 @@ Proof.
   match
     (fuel.decomposition
       (Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8]))
-      (fuel &f (((generator.utf8.string (Json.Number &m &x)) \into \List[Utf8]) ++ &l))
+      (fuel f (((generator.utf8.string (Json.Number m x)) \into \List[Utf8]) ++ l))
       read.exhausted)
   with | introduction R e end.
   apply \delta-reduction read.value to |- *.
   apply \beta-reduction to |- *.
-  leibniz &e in |- *.
-  rm &e.
-  match &m with | p | | p end.
-  - match &x with | q | | q end.
+  leibniz e in |- *.
+  rm e.
+  match m with | p | | p end.
+  - match x with | q | | q end.
     * lemma regroup
-        : ((generator.utf8.string (Json.Number (Bin.Signed.Negative &p) (Bin.Signed.Negative &q))) \into \List[Utf8])
-          = "-"%utf8c :: (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
-              ++ (("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])).
+        : ((generator.utf8.string (Json.Number (Bin.Signed.Negative p) (Bin.Signed.Negative q))) \into \List[Utf8])
+          = "-"%utf8c :: (((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8])
+              ++ (("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q)))%utf8 \into \List[Utf8])).
       {
-        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) (Bin.Signed.Negative &q)) in |- *.
+        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative p) (Bin.Signed.Negative q)) in |- *.
         ipso
           (List.Law.concatenation.associativity ("-"%utf8c :: [])
-            (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8]))
-            ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8]))).
+            (((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8]))
+            ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q)))%utf8 \into \List[Utf8]))).
       }
-      let proof e := head_exposure _ _ &l _ &regroup.
-      leibniz &e in |- *.
+      let proof e := head_exposure _ _ l _ regroup.
+      leibniz e in |- *.
       quod idem est.
     *
       let proof e
         := head_exposure
-            (((generator.utf8.string (Json.Number (Bin.Signed.Negative &p) Bin.Signed.Zero)) \into \List[Utf8]))
-            _ &l _ 
-            (congru (\into \List[Utf8]), (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) Bin.Signed.Zero)).
-      leibniz &e in |- *.
+            (((generator.utf8.string (Json.Number (Bin.Signed.Negative p) Bin.Signed.Zero)) \into \List[Utf8]))
+            _ l _
+            (congru (\into \List[Utf8]), (generation.utf8.string.case.base.number (Bin.Signed.Negative p) Bin.Signed.Zero)).
+      leibniz e in |- *.
       quod idem est.
     * lemma regroup
-        : ((generator.utf8.string (Json.Number (Bin.Signed.Negative &p) (Bin.Signed.Positive &q))) \into \List[Utf8])
-          = "-"%utf8c :: (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
-              ++ (("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])).
+        : ((generator.utf8.string (Json.Number (Bin.Signed.Negative p) (Bin.Signed.Positive q))) \into \List[Utf8])
+          = "-"%utf8c :: (((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8])
+              ++ (("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8 \into \List[Utf8])).
       {
-        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative &p) (Bin.Signed.Positive &q)) in |- *.
+        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Negative p) (Bin.Signed.Positive q)) in |- *.
         ipso
           (List.Law.concatenation.associativity ("-"%utf8c :: [])
-            (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8]))
-            ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8]))).
+            (((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8]))
+            ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8 \into \List[Utf8]))).
       }
-      let proof e := head_exposure _ _ &l _ &regroup.
-      leibniz &e in |- *.
+      let proof e := head_exposure _ _ l _ regroup.
+      leibniz e in |- *.
       quod idem est.
-  - match &x with | q | | q end.
+  - match x with | q | | q end.
     *
       let proof e
         := head_exposure
-            (((generator.utf8.string (Json.Number Bin.Signed.Zero (Bin.Signed.Negative &q))) \into \List[Utf8]))
-            _ &l _ 
-            (congru (\into \List[Utf8]), (generation.utf8.string.case.base.number Bin.Signed.Zero (Bin.Signed.Negative &q))).
-      leibniz &e in |- *.
+            (((generator.utf8.string (Json.Number Bin.Signed.Zero (Bin.Signed.Negative q))) \into \List[Utf8]))
+            _ l _
+            (congru (\into \List[Utf8]), (generation.utf8.string.case.base.number Bin.Signed.Zero (Bin.Signed.Negative q))).
+      leibniz e in |- *.
       quod idem est.
     * quod idem est.
     *
       let proof e
         := head_exposure
-            (((generator.utf8.string (Json.Number Bin.Signed.Zero (Bin.Signed.Positive &q))) \into \List[Utf8]))
-            _ &l _ 
-            (congru (\into \List[Utf8]), (generation.utf8.string.case.base.number Bin.Signed.Zero (Bin.Signed.Positive &q))).
-      leibniz &e in |- *.
+            (((generator.utf8.string (Json.Number Bin.Signed.Zero (Bin.Signed.Positive q))) \into \List[Utf8]))
+            _ l _
+            (congru (\into \List[Utf8]), (generation.utf8.string.case.base.number Bin.Signed.Zero (Bin.Signed.Positive q))).
+      leibniz e in |- *.
       quod idem est.
-  - let proof positive := Nat.Fast.Law.dec.leading.positivity &p.
-    match &x with | q | | q end.
+  - let proof positive := Nat.Fast.Law.dec.leading.positivity p.
+    match x with | q | | q end.
     * lemma regroup
-        : ((generator.utf8.string (Json.Number (Bin.Signed.Positive &p) (Bin.Signed.Negative &q))) \into \List[Utf8])
-            ++ &l
-          = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
-            ++ (((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8]))
-                  ++ &l).
+        : ((generator.utf8.string (Json.Number (Bin.Signed.Positive p) (Bin.Signed.Negative q))) \into \List[Utf8])
+            ++ l
+          = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8])
+            ++ (((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q)))%utf8 \into \List[Utf8]))
+                  ++ l).
       {
-        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) (Bin.Signed.Negative &q)) in |- *.
+        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive p) (Bin.Signed.Negative q)) in |- *.
         ipso (List.Law.concatenation.associativity
-          (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8]))
-          ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8]))
-          &l).
+          (((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8]))
+          ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q)))%utf8 \into \List[Utf8]))
+          l).
       }
-      leibniz &regroup in |- *.
-      let t := ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q)))%utf8 \into \List[Utf8])) ++ &l in |- *.
-      match (Nat.Fast.represent.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
-      -- ex &positive quodlibet.
-      -- ex &positive quodlibet.
+      leibniz regroup in |- *.
+      let t := ((("e" ++ ("-" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q)))%utf8 \into \List[Utf8])) ++ l in |- *.
+      match (Nat.Fast.represent.dec p) with | | d | d | d | d | d | d | d | d | d | d end.
+      -- ex positive quodlibet.
+      -- ex positive quodlibet.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.one &d)) in |- *.
+        leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.one d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.two &d)) in |- *.
+        leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.two d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.three &d)) in |- *.
+        leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.three d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.four &d)) in |- *.
+        leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.four d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.five &d)) in |- *.
+        leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.five d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.six &d)) in |- *.
+        leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.six d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.seven &d)) in |- *.
+        leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.seven d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.eight &d)) in |- *.
+        leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.eight d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.nine &d)) in |- *.
+        leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.nine d)) in |- *.
         quod idem est.
     * let proof regroup
-        : ((generator.utf8.string (Json.Number (Bin.Signed.Positive &p) Bin.Signed.Zero)) \into \List[Utf8])
-            ++ &l
-          = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8]) ++ &l
-        := congru (\fun (s : Utf8.String) . (s \into \List[Utf8]) ++ &l),
-             (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) Bin.Signed.Zero).
-      leibniz &regroup in |- *.
-      match (Nat.Fast.represent.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
-      -- ex &positive quodlibet.
-      -- ex &positive quodlibet.
+        : ((generator.utf8.string (Json.Number (Bin.Signed.Positive p) Bin.Signed.Zero)) \into \List[Utf8])
+            ++ l
+          = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8]) ++ l
+        := congru (\fun (s : Utf8.String) . (s \into \List[Utf8]) ++ l),
+          (generation.utf8.string.case.base.number (Bin.Signed.Positive p) Bin.Signed.Zero).
+      leibniz regroup in |- *.
+      match (Nat.Fast.represent.dec p) with | | d | d | d | d | d | d | d | d | d | d end.
+      -- ex positive quodlibet.
+      -- ex positive quodlibet.
       --
-        leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.one &d)) in |- *.
+        leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.one d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.two &d)) in |- *.
+        leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.two d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.three &d)) in |- *.
+        leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.three d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.four &d)) in |- *.
+        leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.four d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.five &d)) in |- *.
+        leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.five d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.six &d)) in |- *.
+        leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.six d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.seven &d)) in |- *.
+        leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.seven d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.eight &d)) in |- *.
+        leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.eight d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &l (Utf8.String.Law.interpretation.dec.case.recurrence.nine &d)) in |- *.
+        leibniz (dec_prefix l (Utf8.String.Law.interpretation.dec.case.recurrence.nine d)) in |- *.
         quod idem est.
     * lemma regroup
-        : ((generator.utf8.string (Json.Number (Bin.Signed.Positive &p) (Bin.Signed.Positive &q))) \into \List[Utf8])
-            ++ &l
-          = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8])
-            ++ (((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8]))
-                  ++ &l).
+        : ((generator.utf8.string (Json.Number (Bin.Signed.Positive p) (Bin.Signed.Positive q))) \into \List[Utf8])
+            ++ l
+          = ((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8])
+            ++ (((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8 \into \List[Utf8]))
+                  ++ l).
       {
-        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive &p) (Bin.Signed.Positive &q)) in |- *.
+        leibniz (generation.utf8.string.case.base.number (Bin.Signed.Positive p) (Bin.Signed.Positive q)) in |- *.
         ipso (List.Law.concatenation.associativity
-          (((Utf8.String.interpret.dec (Nat.Fast.represent.dec &p)) \into \List[Utf8]))
-          ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8]))
-          &l).
+          (((Utf8.String.interpret.dec (Nat.Fast.represent.dec p)) \into \List[Utf8]))
+          ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8 \into \List[Utf8]))
+          l).
       }
-      leibniz &regroup in |- *.
-      let t := ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec &q))%utf8 \into \List[Utf8])) ++ &l in |- *.
-      match (Nat.Fast.represent.dec &p) with | | d | d | d | d | d | d | d | d | d | d end.
-      -- ex &positive quodlibet.
-      -- ex &positive quodlibet.
+      leibniz regroup in |- *.
+      let t := ((("e" ++ Utf8.String.interpret.dec (Nat.Fast.represent.dec q))%utf8 \into \List[Utf8])) ++ l in |- *.
+      match (Nat.Fast.represent.dec p) with | | d | d | d | d | d | d | d | d | d | d end.
+      -- ex positive quodlibet.
+      -- ex positive quodlibet.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.one &d)) in |- *.
+        leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.one d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.two &d)) in |- *.
+        leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.two d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.three &d)) in |- *.
+        leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.three d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.four &d)) in |- *.
+        leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.four d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.five &d)) in |- *.
+        leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.five d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.six &d)) in |- *.
+        leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.six d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.seven &d)) in |- *.
+        leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.seven d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.eight &d)) in |- *.
+        leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.eight d)) in |- *.
         quod idem est.
       --
-        leibniz (dec_prefix &t (Utf8.String.Law.interpretation.dec.case.recurrence.nine &d)) in |- *.
+        leibniz (dec_prefix t (Utf8.String.Law.interpretation.dec.case.recurrence.nine d)) in |- *.
         quod idem est.
 Qed.
 
@@ -6952,157 +6952,157 @@ Theorem inversion
       = Result.Ok (v \product l).
 Proof.
   intro v.
-  match &v with | | b | m x | s | vs all | ms all end by Json.induction.
+  match v with | | b | m x | s | vs all | ms all end by Json.induction.
   - intros f l hd hf he.
     match
       (fuel.decomposition
         (Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8]))
-        (fuel &f (((generator.utf8.string Json.Null) \into \List[Utf8]) ++ &l))
+        (fuel f (((generator.utf8.string Json.Null) \into \List[Utf8]) ++ l))
         read.exhausted)
     with | introduction R e end.
     apply \delta-reduction read.value to |- *.
     apply \beta-reduction to |- *.
-    leibniz &e in |- *.
+    leibniz e in |- *.
     quod idem est.
   - intros f l hd hf he.
     match
       (fuel.decomposition
         (Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8]))
-        (fuel &f (((generator.utf8.string (Json.Boolean &b)) \into \List[Utf8]) ++ &l))
+        (fuel f (((generator.utf8.string (Json.Boolean b)) \into \List[Utf8]) ++ l))
         read.exhausted)
     with | introduction R e end.
     apply \delta-reduction read.value to |- *.
     apply \beta-reduction to |- *.
-    leibniz &e in |- *.
-    rm &e.
-    match &b with | | end; quod idem est.
+    leibniz e in |- *.
+    rm e.
+    match b with | | end; quod idem est.
   - intros f l hd hf he.
     leibniz
-      -> (reading.value.number &m &x &f &l),
-      -> (reading.number.inversion &m &x &l &hd &hf &he)
+      -> (reading.value.number m x f l),
+      -> (reading.number.inversion m x l hd hf he)
       in |- *.
     quod idem est.
   - intros f l hd hf he.
     lemma string
       : read.value
-          (fuel &f (((generator.utf8.string (Json.String &s)) \into \List[Utf8]) ++ &l))
-          (((generator.utf8.string (Json.String &s)) \into \List[Utf8]) ++ &l)
+          (fuel f (((generator.utf8.string (Json.String s)) \into \List[Utf8]) ++ l))
+          (((generator.utf8.string (Json.String s)) \into \List[Utf8]) ++ l)
         = (Product.map.first Json.String)
-            \map (read.string (((quote &s) \into \List[Utf8]) ++ &l)).
+            \map (read.string (((quote s) \into \List[Utf8]) ++ l)).
     {
       match
         (fuel.decomposition
           (Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8]))
-          (fuel &f (((generator.utf8.string (Json.String &s)) \into \List[Utf8]) ++ &l))
+          (fuel f (((generator.utf8.string (Json.String s)) \into \List[Utf8]) ++ l))
           read.exhausted)
       with | introduction R e end.
       apply \delta-reduction read.value to |- *.
       apply \beta-reduction to |- *.
-      leibniz &e in |- *.
+      leibniz e in |- *.
       let proof generated
-        : ((generator.utf8.string (Json.String &s)) \into \List[Utf8])
+        : ((generator.utf8.string (Json.String s)) \into \List[Utf8])
           = """"%utf8c
             :: (((List.fold.right (\fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
-                    Utf8.String.empty (&s \into \List[Utf8])) \into \List[Utf8])
+                    Utf8.String.empty (s \into \List[Utf8])) \into \List[Utf8])
                 ++ """"%utf8c :: [])
-        := trans (congru (\into \List[Utf8]), (generation.utf8.string.case.base.string &s)),
-             (quotation.specification &s).
+        := trans (congru (\into \List[Utf8]), (generation.utf8.string.case.base.string s)),
+          (quotation.specification s).
       leibniz
-        -> &generated,
-        -> (quotation.specification &s),
+        -> generated,
+        -> (quotation.specification s),
         -> (List.Law.concatenation.case.recurrence """"%utf8c
               (((List.fold.right (\fun (c : Utf8) (rest : Utf8.String) . (escape c ++ rest)%utf8)
-                    Utf8.String.empty (&s \into \List[Utf8])) \into \List[Utf8])
+                    Utf8.String.empty (s \into \List[Utf8])) \into \List[Utf8])
                 ++ """"%utf8c :: [])
-              &l)
+              l)
         in |- *.
       quod idem est.
     }
     leibniz
       -> &string,
-      -> (reading.string.inversion &s &l)
+      -> (reading.string.inversion s l)
       in |- *.
     quod idem est.
   - intros f l hd hf he.
-    match &vs with | | a vs' end.
+    match vs with | | a vs' end.
     + match
         (fuel.decomposition
           (Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8]))
-          (fuel &f (((generator.utf8.string (Json.Array [])) \into \List[Utf8]) ++ &l))
+          (fuel f (((generator.utf8.string (Json.Array [])) \into \List[Utf8]) ++ l))
           read.exhausted)
       with | introduction R e end.
       apply \delta-reduction read.value to |- *.
       apply \beta-reduction to |- *.
-      leibniz &e in |- *.
+      leibniz e in |- *.
       quod idem est.
-    + match &all with | Pa all' end.
-      match (((generator.utf8.string (Json.Array (&a :: &vs'))) \into \List[Utf8]) ++ &l)
+    + match all with | Pa all' end.
+      match (((generator.utf8.string (Json.Array (a :: vs'))) \into \List[Utf8]) ++ l)
         with
       | | c X end |- H.
-      * leibniz (generation.utf8.string.case.recurrence.array &a &vs') in &H.
+      * leibniz (generation.utf8.string.case.recurrence.array a vs') in H.
         let proof opened
-          := trans (symm (List.Law.concatenation.case.recurrence _ _ &l)), &H.
-        ex &opened quodlibet.
-      * let proof H0 := &H.
-        leibniz (generation.utf8.string.case.recurrence.array &a &vs') in &H.
-        let proof H1 := trans (symm (List.Law.concatenation.associativity _ _ _)), &H.
-        match (List.Law.cons.injectivity &H1) with | ec eX end.
-        leibniz (symm &ec) in &H0 |- *.
-        leibniz (fuel.case.recurrence &f (Utf8.OneByte 0x5b%byte \verum) &X) in |- *.
+          := trans (symm (List.Law.concatenation.case.recurrence _ _ l)), H.
+        ex opened quodlibet.
+      * let proof H0 := H.
+        leibniz (generation.utf8.string.case.recurrence.array a vs') in H.
+        let proof H1 := trans (symm (List.Law.concatenation.associativity _ _ _)), H.
+        match (List.Law.cons.injectivity H1) with | ec eX end.
+        leibniz (symm ec) in H0 |- *.
+        leibniz (fuel.case.recurrence f (Utf8.OneByte 0x5b%byte \verum) X) in |- *.
         let proof eA
           : \forsome (Y : \List[Utf8]),
-              &X = ((generator.utf8.string &a) \into \List[Utf8]) ++ Y
-          := Exists.introduction _ (trans (symm &eX), (List.Law.concatenation.associativity _ _ _)).
-        match &eA with | introduction Y eY end.
-        leibniz &eY in |- *.
+              X = ((generator.utf8.string a) \into \List[Utf8]) ++ Y
+          := Exists.introduction _ (trans (symm eX), (List.Law.concatenation.associativity _ _ _)).
+        match eA with | introduction Y eY end.
+        leibniz eY in |- *.
         leibniz
-          (reading.value.opening.array &a &Y
+          (reading.value.opening.array a Y
             (\increment
-              (fuel &f (((generator.utf8.string &a) \into \List[Utf8]) ++ &Y))))
+              (fuel f (((generator.utf8.string a) \into \List[Utf8]) ++ Y))))
           in |- *.
-        leibniz (symm &eY) in |- *.
-        leibniz (reading.elements.inversion &vs' &all' &a &Pa &f &l &X &H0) in |- *.
+        leibniz (symm eY) in |- *.
+        leibniz (reading.elements.inversion vs' all' a Pa f l X H0) in |- *.
         quod idem est.
   - intros f l hd hf he.
-    match &ms with | | p ms' end.
+    match ms with | | p ms' end.
     + match
         (fuel.decomposition
           (Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8]))
-          (fuel &f (((generator.utf8.string (Json.Object [])) \into \List[Utf8]) ++ &l))
+          (fuel f (((generator.utf8.string (Json.Object [])) \into \List[Utf8]) ++ l))
           read.exhausted)
       with | introduction R e end.
       apply \delta-reduction read.value to |- *.
       apply \beta-reduction to |- *.
-      leibniz &e in |- *.
+      leibniz e in |- *.
       quod idem est.
-    + match &p with | n w end.
-      match &all with | Pw all' end.
-      match (((generator.utf8.string (Json.Object ((&n \product &w) :: &ms'))) \into \List[Utf8])
-        ++ &l)
+    + match p with | n w end.
+      match all with | Pw all' end.
+      match (((generator.utf8.string (Json.Object ((n \product w) :: ms'))) \into \List[Utf8])
+        ++ l)
       with | | c X end |- H.
-      * leibniz (generation.utf8.string.case.recurrence.object &n &w &ms') in &H.
+      * leibniz (generation.utf8.string.case.recurrence.object n w ms') in H.
         let proof opened
-          := trans (symm (List.Law.concatenation.case.recurrence _ _ &l)), &H.
-        ex &opened quodlibet.
-      * let proof H0 := &H.
-        leibniz (generation.utf8.string.case.recurrence.object &n &w &ms') in &H.
-        let proof H1 := trans (symm (List.Law.concatenation.associativity _ _ _)), &H.
-        match (List.Law.cons.injectivity &H1) with | ec eX end.
-        let proof eX1 := trans (symm (List.Law.concatenation.associativity _ _ _)), &eX.
-        let proof eX2 := trans (symm (List.Law.concatenation.associativity _ _ _)), &eX1.
-        let proof eX3 := trans (symm (List.Law.concatenation.associativity _ _ _)), &eX2.
-        leibniz (symm &ec) in &H0 |- *.
-        match &X with | | x X1 end.
-        -- ex &eX3 quodlibet.
+          := trans (symm (List.Law.concatenation.case.recurrence _ _ l)), H.
+        ex opened quodlibet.
+      * let proof H0 := H.
+        leibniz (generation.utf8.string.case.recurrence.object n w ms') in H.
+        let proof H1 := trans (symm (List.Law.concatenation.associativity _ _ _)), H.
+        match (List.Law.cons.injectivity H1) with | ec eX end.
+        let proof eX1 := trans (symm (List.Law.concatenation.associativity _ _ _)), eX.
+        let proof eX2 := trans (symm (List.Law.concatenation.associativity _ _ _)), eX1.
+        let proof eX3 := trans (symm (List.Law.concatenation.associativity _ _ _)), eX2.
+        leibniz (symm ec) in H0 |- *.
+        match X with | | x X1 end.
+        -- ex eX3 quodlibet.
         --
-          match (List.Law.cons.injectivity &eX3) with | ex _ end.
-          leibniz (symm &ex) in &H0 |- *.
-          leibniz (fuel.case.recurrence &f (Utf8.OneByte 0x7b%byte \verum) (""""%utf8c :: &X1)) in |- *.
+          match (List.Law.cons.injectivity eX3) with | ex _ end.
+          leibniz (symm ex) in H0 |- *.
+          leibniz (fuel.case.recurrence f (Utf8.OneByte 0x7b%byte \verum) (""""%utf8c :: X1)) in |- *.
           leibniz
-            (reading.value.opening.object (\increment (fuel &f (""""%utf8c :: &X1)))%nat_fast &X1)
+            (reading.value.opening.object (\increment (fuel f (""""%utf8c :: X1)))%nat_fast X1)
             in |- *.
           leibniz
-            (reading.members.inversion &ms' &all' &n &w &Pw &f &l (""""%utf8c :: &X1) &H0)
+            (reading.members.inversion ms' all' n w Pw f l (""""%utf8c :: X1) H0)
             in |- *.
           quod idem est.
 Qed.
@@ -7130,26 +7130,26 @@ Lemma value
 Proof.
   intros c0 l0 IH f g.
   leibniz
-    -> (fuel.case.recurrence &f &c0 &l0),
-    -> (fuel.case.recurrence &g &c0 &l0)
+    -> (fuel.case.recurrence f c0 l0),
+    -> (fuel.case.recurrence g c0 l0)
     in |- *.
   leibniz
-    -> (reading.value.case.recurrence (\increment (fuel &f &l0)) (&c0 :: &l0)),
-    -> (reading.value.case.recurrence (\increment (fuel &g &l0)) (&c0 :: &l0))
+    -> (reading.value.case.recurrence (\increment (fuel f l0)) (c0 :: l0)),
+    -> (reading.value.case.recurrence (\increment (fuel g l0)) (c0 :: l0))
     in |- *.
-  let proof w := reading.whitespace.consumption (&c0 :: &l0).
-  match (List.drop.while test.whitespace (&c0 :: &l0)) with | | c r end.
+  let proof w := reading.whitespace.consumption (c0 :: l0).
+  match (List.drop.while test.whitespace (c0 :: l0)) with | | c r end.
   - quod idem est.
-  - match (List.Law.concatenation.suffix.descent &c0 &l0 &c &r &w) with | introduction q0 e0 end.
-    match (&IH &r (Exists.introduction &q0 &e0)) with | _ EM end.
-    match &EM with | E M end.
-    leibniz &e0 in |- *.
+  - match (List.Law.concatenation.suffix.descent c0 l0 c r w) with | introduction q0 e0 end.
+    match (IH r (Exists.introduction q0 e0)) with | _ EM end.
+    match EM with | E M end.
+    leibniz e0 in |- *.
     leibniz
-      -> (fuel.concatenation &f &q0 &r),
-      -> (fuel.concatenation &g &q0 &r)
+      -> (fuel.concatenation f q0 r),
+      -> (fuel.concatenation g q0 r)
       in |- *.
-    leibniz (&E (fuel &f &q0) (fuel &g &q0)) in |- *.
-    leibniz (&M (fuel &f &q0) (fuel &g &q0)) in |- *.
+    leibniz (E (fuel f q0) (fuel g q0)) in |- *.
+    leibniz (M (fuel f q0) (fuel g q0)) in |- *.
     quod idem est.
 Qed.
 
@@ -7171,36 +7171,36 @@ Lemma elements
 Proof.
   intros c0 l0 IH f g.
   leibniz
-    -> (reading.elements.case.recurrence (fuel &f (&c0 :: &l0)) (&c0 :: &l0)),
-    -> (reading.elements.case.recurrence (fuel &g (&c0 :: &l0)) (&c0 :: &l0))
+    -> (reading.elements.case.recurrence (fuel f (c0 :: l0)) (c0 :: l0)),
+    -> (reading.elements.case.recurrence (fuel g (c0 :: l0)) (c0 :: l0))
     in |- *.
-  leibniz (reading.value.invariance.value &c0 &l0 &IH &g &f) in |- *.
-  match (read.value (fuel &f (&c0 :: &l0)) (&c0 :: &l0)) with
+  leibniz (reading.value.invariance.value c0 l0 IH g f) in |- *.
+  match (read.value (fuel f (c0 :: l0)) (c0 :: l0)) with
   | q | e end |- Ev.
-  - match &q with | v r end.
-    match (reading.value.consumption (fuel &f (&c0 :: &l0))) with | CV _ end.
-    let proof cv := &CV (&c0 :: &l0) &v &r &Ev.
-    let proof w := reading.whitespace.consumption &r.
-    match (List.drop.while test.whitespace &r) with | | c r' end.
+  - match q with | v r end.
+    match (reading.value.consumption (fuel f (c0 :: l0))) with | CV _ end.
+    let proof cv := CV (c0 :: l0) v r Ev.
+    let proof w := reading.whitespace.consumption r.
+    match (List.drop.while test.whitespace r) with | | c r' end.
     + quod idem est.
     + match
-        (List.Law.concatenation.suffix.descent &c0 &l0 &c &r'
-          (List.Law.concatenation.suffix.transitivity (&c0 :: &l0) &r (&c :: &r') &cv &w))
+        (List.Law.concatenation.suffix.descent c0 l0 c r'
+          (List.Law.concatenation.suffix.transitivity (c0 :: l0) r (c :: r') cv w))
       with | introduction q0 e0 end.
-      match (&IH &r' (Exists.introduction &q0 &e0)) with | _ EM end.
-      match &EM with | E _ end.
+      match (IH r' (Exists.introduction q0 e0)) with | _ EM end.
+      match EM with | E _ end.
       leibniz
-        -> (fuel.case.recurrence &f &c0 &l0),
-        -> (fuel.case.recurrence &g &c0 &l0),
-        -> &e0
+        -> (fuel.case.recurrence f c0 l0),
+        -> (fuel.case.recurrence g c0 l0),
+        -> e0
         in |- *.
       leibniz
-        -> (fuel.concatenation &f &q0 &r'),
-        -> (fuel.concatenation &g &q0 &r')
+        -> (fuel.concatenation f q0 r'),
+        -> (fuel.concatenation g q0 r')
         in |- *.
-      leibniz (symm (fuel.successor (fuel &f &q0) &r')) in |- *.
-      leibniz (symm (fuel.successor (fuel &g &q0) &r')) in |- *.
-      leibniz (&E (\increment (fuel &f &q0)) (\increment (fuel &g &q0))) in |- *.
+      leibniz (symm (fuel.successor (fuel f q0) r')) in |- *.
+      leibniz (symm (fuel.successor (fuel g q0) r')) in |- *.
+      leibniz (E (\increment (fuel f q0)) (\increment (fuel g q0))) in |- *.
       quod idem est.
   - quod idem est.
 Qed.
@@ -7223,90 +7223,90 @@ Lemma members
 Proof.
   intros c0 l0 IH f g.
   leibniz
-    -> (reading.members.case.recurrence (fuel &f (&c0 :: &l0)) (&c0 :: &l0)),
-    -> (reading.members.case.recurrence (fuel &g (&c0 :: &l0)) (&c0 :: &l0))
+    -> (reading.members.case.recurrence (fuel f (c0 :: l0)) (c0 :: l0)),
+    -> (reading.members.case.recurrence (fuel g (c0 :: l0)) (c0 :: l0))
     in |- *.
-  let proof w := reading.whitespace.consumption (&c0 :: &l0).
-  match (read.string (List.drop.while test.whitespace (&c0 :: &l0))) with | q | e end |- Es.
-  - match &q with | n r end.
+  let proof w := reading.whitespace.consumption (c0 :: l0).
+  match (read.string (List.drop.while test.whitespace (c0 :: l0))) with | q | e end |- Es.
+  - match q with | n r end.
     let proof a0
       :=
-        List.Law.concatenation.suffix.transitivity (&c0 :: &l0)
-          (List.drop.while test.whitespace (&c0 :: &l0)) &r
-          &w (reading.string.consumption (List.drop.while test.whitespace (&c0 :: &l0)) &n &r &Es).
-    let proof w0 := reading.whitespace.consumption &r.
-    match (List.drop.while test.whitespace &r) with | | c r' end.
+        List.Law.concatenation.suffix.transitivity (c0 :: l0)
+          (List.drop.while test.whitespace (c0 :: l0)) r
+          w (reading.string.consumption (List.drop.while test.whitespace (c0 :: l0)) n r Es).
+    let proof w0 := reading.whitespace.consumption r.
+    match (List.drop.while test.whitespace r) with | | c r' end.
     + quod idem est.
     + match
-        (List.Law.concatenation.suffix.descent &c0 &l0 &c &r'
-          (List.Law.concatenation.suffix.transitivity (&c0 :: &l0) &r (&c :: &r') &a0 &w0))
+        (List.Law.concatenation.suffix.descent c0 l0 c r'
+          (List.Law.concatenation.suffix.transitivity (c0 :: l0) r (c :: r') a0 w0))
       with | introduction q0 e0 end.
-      match (&IH &r' (Exists.introduction &q0 &e0)) with | V _ end.
+      match (IH r' (Exists.introduction q0 e0)) with | V _ end.
       leibniz
-        -> (fuel.case.recurrence &f &c0 &l0),
-        -> (fuel.case.recurrence &g &c0 &l0),
-        -> &e0
+        -> (fuel.case.recurrence f c0 l0),
+        -> (fuel.case.recurrence g c0 l0),
+        -> e0
         in |- *.
       leibniz
-        -> (fuel.concatenation &f &q0 &r'),
-        -> (fuel.concatenation &g &q0 &r')
+        -> (fuel.concatenation f q0 r'),
+        -> (fuel.concatenation g q0 r')
         in |- *.
-      leibniz (symm (fuel.successor (fuel &f &q0) &r')) in |- *.
-      leibniz (symm (fuel.successor (fuel &g &q0) &r')) in |- *.
-      leibniz (symm (fuel.successor (\increment (fuel &f &q0)) &r')) in |- *.
-      leibniz (symm (fuel.successor (\increment (fuel &g &q0)) &r')) in |- *.
+      leibniz (symm (fuel.successor (fuel f q0) r')) in |- *.
+      leibniz (symm (fuel.successor (fuel g q0) r')) in |- *.
+      leibniz (symm (fuel.successor (\increment (fuel f q0)) r')) in |- *.
+      leibniz (symm (fuel.successor (\increment (fuel g q0)) r')) in |- *.
       leibniz
-        (&V (\increment (\increment (fuel &g &q0)))
-          (\increment (\increment (fuel &f &q0))))
+        (V (\increment (\increment (fuel g q0)))
+          (\increment (\increment (fuel f q0))))
         in |- *.
       match
-        (read.value (fuel (\increment (\increment (fuel &f &q0))) &r')
-          &r')
+        (read.value (fuel (\increment (\increment (fuel f q0))) r')
+          r')
       with | q' | e end |- Ev.
-      * match &q' with | v r2 end.
+      * match q' with | v r2 end.
         match (reading.value.consumption
-                (fuel (\increment (\increment (fuel &f &q0))) &r'))
+                (fuel (\increment (\increment (fuel f q0))) r'))
         with | CV _ end.
-        let proof cv := &CV &r' &v &r2 &Ev.
-        let proof w2 := reading.whitespace.consumption &r2.
-        match (List.drop.while test.whitespace &r2) with | | d r3 end.
+        let proof cv := CV r' v r2 Ev.
+        let proof w2 := reading.whitespace.consumption r2.
+        match (List.drop.while test.whitespace r2) with | | d r3 end.
         -- quod idem est.
         --
-          match (List.Law.concatenation.suffix.transitivity &r' &r2 (&d :: &r3) &cv &w2) with
+          match (List.Law.concatenation.suffix.transitivity r' r2 (d :: r3) cv w2) with
           | introduction q1 e1 end.
           let proof below
-            := List.Law.concatenation.suffix.transitivity &l0 &r' &r3
-                  (Exists.introduction &q0 &e0)
-                  (List.Law.concatenation.suffix.transitivity &r' (&d :: &r3) &r3
-                    (Exists.introduction &q1 &e1)
-                    (Exists.introduction (&d :: []) (Identity.reflexivity _))).
-          match (&IH &r3 &below) with | _ EM end.
-          match &EM with | _ M end.
-          leibniz &e1 in |- *.
+            := List.Law.concatenation.suffix.transitivity l0 r' r3
+                  (Exists.introduction q0 e0)
+                  (List.Law.concatenation.suffix.transitivity r' (d :: r3) r3
+                    (Exists.introduction q1 e1)
+                    (Exists.introduction (d :: []) (Identity.reflexivity _))).
+          match (IH r3 below) with | _ EM end.
+          match EM with | _ M end.
+          leibniz e1 in |- *.
           leibniz
-            -> (fuel.concatenation (\increment (\increment (fuel &f &q0))) &q1
-                (&d :: &r3)),
-            -> (fuel.concatenation (\increment (\increment (fuel &g &q0))) &q1
-                (&d :: &r3))
+            -> (fuel.concatenation (\increment (\increment (fuel f q0))) q1
+                (d :: r3)),
+            -> (fuel.concatenation (\increment (\increment (fuel g q0))) q1
+                (d :: r3))
             in |- *.
           leibniz
-            -> (fuel.case.recurrence (fuel (\increment (\increment (fuel &f &q0))) &q1)
-                &d &r3),
-            -> (fuel.case.recurrence (fuel (\increment (\increment (fuel &g &q0))) &q1)
-                &d &r3)
+            -> (fuel.case.recurrence (fuel (\increment (\increment (fuel f q0))) q1)
+                d r3),
+            -> (fuel.case.recurrence (fuel (\increment (\increment (fuel g q0))) q1)
+                d r3)
             in |- *.
           leibniz
             <- (fuel.successor
-                  (fuel (\increment (\increment (fuel &f &q0))) &q1) &r3),
+                  (fuel (\increment (\increment (fuel f q0))) q1) r3),
             <- (fuel.successor
-                  (fuel (\increment (\increment (fuel &g &q0))) &q1) &r3)
+                  (fuel (\increment (\increment (fuel g q0))) q1) r3)
             in |- *.
           leibniz
-            (&M
+            (M
               (\increment
-                (fuel (\increment (\increment (fuel &f &q0))) &q1))%nat_fast
+                (fuel (\increment (\increment (fuel f q0))) q1))%nat_fast
               (\increment
-                (fuel (\increment (\increment (fuel &g &q0))) &q1))%nat_fast)
+                (fuel (\increment (\increment (fuel g q0))) q1))%nat_fast)
             in |- *.
           quod idem est.
       * quod idem est.
@@ -7328,61 +7328,61 @@ Lemma invariance
                       = read.members (\increment (fuel g s)) s).
 Proof.
   intro l.
-  match &l with | | c0 l0 by IH end by List.induction.
+  match l with | | c0 l0 by IH end by List.induction.
   - intros s h.
-    match &h with | introduction q e end.
-    match &q with | | x q' end.
-    + leibniz (List.Law.concatenation.left.identity &s) in &e.
-      leibniz (symm &e) in |- *.
+    match h with | introduction q e end.
+    match q with | | x q' end.
+    + leibniz (List.Law.concatenation.left.identity s) in e.
+      leibniz (symm e) in |- *.
       divide et impera.
       * intros f g.
-        match (fuel.decomposition (Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8])) (fuel &f []) read.exhausted) with | introduction R d end.
-        match (fuel.decomposition (Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8])) (fuel &g []) read.exhausted) with | introduction R' d' end.
+        match (fuel.decomposition (Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8])) (fuel f []) read.exhausted) with | introduction R d end.
+        match (fuel.decomposition (Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8])) (fuel g []) read.exhausted) with | introduction R' d' end.
         apply \delta-reduction read.value to |- *.
         apply \beta-reduction to |- *.
         leibniz
-          -> &d,
-          -> &d'
+          -> d,
+          -> d'
           in |- *.
         quod idem est.
       * divide et impera.
         --
           intros f g.
           leibniz
-            -> (reading.elements.case.recurrence (fuel &f []) []),
-            -> (reading.elements.case.recurrence (fuel &g []) [])
+            -> (reading.elements.case.recurrence (fuel f []) []),
+            -> (reading.elements.case.recurrence (fuel g []) [])
             in |- *.
-          match (fuel.decomposition (Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8])) (fuel &f []) read.exhausted) with | introduction R d end.
-          match (fuel.decomposition (Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8])) (fuel &g []) read.exhausted) with | introduction R' d' end.
+          match (fuel.decomposition (Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8])) (fuel f []) read.exhausted) with | introduction R d end.
+          match (fuel.decomposition (Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8])) (fuel g []) read.exhausted) with | introduction R' d' end.
           apply \delta-reduction read.value to |- *.
           apply \beta-reduction to |- *.
           leibniz
-            -> &d,
-            -> &d'
+            -> d,
+            -> d'
             in |- *.
           quod idem est.
         --
           intros f g.
           leibniz
-            -> (reading.members.case.recurrence (fuel &f []) []),
-            -> (reading.members.case.recurrence (fuel &g []) [])
+            -> (reading.members.case.recurrence (fuel f []) []),
+            -> (reading.members.case.recurrence (fuel g []) [])
             in |- *.
           quod idem est.
-    + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &e.
-      ex &e quodlibet.
+    + leibniz (List.Law.concatenation.case.recurrence x q' s) in e.
+      ex e quodlibet.
   - intros s h.
-    match &h with | introduction q e end.
-    match &q with | | x q' end.
-    + leibniz (List.Law.concatenation.left.identity &s) in &e.
-      leibniz (symm &e) in |- *.
+    match h with | introduction q e end.
+    match q with | | x q' end.
+    + leibniz (List.Law.concatenation.left.identity s) in e.
+      leibniz (symm e) in |- *.
       divide et impera.
-      * ipso (reading.value.invariance.value &c0 &l0 &IH).
+      * ipso (reading.value.invariance.value c0 l0 IH).
       * divide et impera.
-        -- ipso (reading.value.invariance.elements &c0 &l0 &IH).
-        -- ipso (reading.value.invariance.members &c0 &l0 &IH).
-    + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &e.
-      match (List.Law.cons.injectivity &e) with | _ e' end.
-      ipso (&IH &s (Exists.introduction &q' &e')).
+        -- ipso (reading.value.invariance.elements c0 l0 IH).
+        -- ipso (reading.value.invariance.members c0 l0 IH).
+    + leibniz (List.Law.concatenation.case.recurrence x q' s) in e.
+      match (List.Law.cons.injectivity e) with | _ e' end.
+      ipso (IH s (Exists.introduction q' e')).
 Qed.
 
 (* Every fuel from [fuel 1 l] on gives the answer that one gives, so a
@@ -7394,9 +7394,9 @@ Theorem sufficiency
       read.value (fuel f l) l = read.value (fuel 1%nat_fast l) l.
 Proof.
   intros f l.
-  match (reading.value.invariance &l &l (Exists.introduction [] (Identity.reflexivity _))) with
+  match (reading.value.invariance l l (Exists.introduction [] (Identity.reflexivity _))) with
   | V _ end.
-  ipso (&V &f 1%nat_fast).
+  ipso (V f 1%nat_fast).
 Qed.
 
 (* None of the three readers refuses for want of fuel on a fuel of
@@ -7422,46 +7422,46 @@ Lemma value
           = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros c0 l0 IH f r e.
-  leibniz (fuel.case.recurrence &f &c0 &l0) in &e.
-  leibniz (reading.value.case.recurrence (\increment (fuel &f &l0)) (&c0 :: &l0)) in &e.
-  let proof w := reading.whitespace.consumption (&c0 :: &l0).
-  match (List.drop.while test.whitespace (&c0 :: &l0)) with | | c r0 end.
-  - ex (refusal.reason &e) quodlibet.
-  - match (List.Law.concatenation.suffix.descent &c0 &l0 &c &r0 &w) with | introduction q0 e0 end.
-    match (&IH &r0 (Exists.introduction &q0 &e0)) with | _ EM end.
-    match &EM with | E M end.
-    leibniz &e0 in &e.
-    leibniz (fuel.concatenation &f &q0 &r0) in &e.
-    match (Utf8.test.code.unit &c 0x5b%byte) with | | end.
-    + match (List.drop.while test.whitespace &r0) with | | d r1 end.
-      * ex (refusal.reason &e) quodlibet.
-      * match (Utf8.test.code.unit &d 0x5d%byte) with | | end.
-        -- ex &e quodlibet.
+  leibniz (fuel.case.recurrence f c0 l0) in e.
+  leibniz (reading.value.case.recurrence (\increment (fuel f l0)) (c0 :: l0)) in e.
+  let proof w := reading.whitespace.consumption (c0 :: l0).
+  match (List.drop.while test.whitespace (c0 :: l0)) with | | c r0 end.
+  - ex (refusal.reason e) quodlibet.
+  - match (List.Law.concatenation.suffix.descent c0 l0 c r0 w) with | introduction q0 e0 end.
+    match (IH r0 (Exists.introduction q0 e0)) with | _ EM end.
+    match EM with | E M end.
+    leibniz e0 in e.
+    leibniz (fuel.concatenation f q0 r0) in e.
+    match (Utf8.test.code.unit c 0x5b%byte) with | | end.
+    + match (List.drop.while test.whitespace r0) with | | d r1 end.
+      * ex (refusal.reason e) quodlibet.
+      * match (Utf8.test.code.unit d 0x5d%byte) with | | end.
+        -- ex e quodlibet.
         --
-          match (read.elements (\increment (fuel (fuel &f &q0) &r0)) &r0)
+          match (read.elements (\increment (fuel (fuel f q0) r0)) r0)
           with | q | g end |- Ee.
-          ++ ex &e quodlibet.
+          ++ ex e quodlibet.
           ++
-            unfold (_ \map _) in &e.
-            simpl &e.
-            leibniz (Result.Law.error.injectivity &e) in &Ee.
-            ipso (&E (fuel &f &q0) &r &Ee).
-    + match (Utf8.test.code.unit &c 0x7b%byte) with | | end.
-      * match (List.drop.while test.whitespace &r0) with | | d r1 end.
-        -- ex (refusal.reason &e) quodlibet.
+            unfold (_ \map _) in e.
+            simpl e.
+            leibniz (Result.Law.error.injectivity e) in Ee.
+            ipso (E (fuel f q0) r Ee).
+    + match (Utf8.test.code.unit c 0x7b%byte) with | | end.
+      * match (List.drop.while test.whitespace r0) with | | d r1 end.
+        -- ex (refusal.reason e) quodlibet.
         --
-          match (Utf8.test.code.unit &d 0x7d%byte) with | | end.
-          ++ ex &e quodlibet.
+          match (Utf8.test.code.unit d 0x7d%byte) with | | end.
+          ++ ex e quodlibet.
           ++
-            match (read.members (\increment (fuel (fuel &f &q0) &r0)) &r0)
+            match (read.members (\increment (fuel (fuel f q0) r0)) r0)
             with | q | g end |- Em.
-            ** ex &e quodlibet.
+            ** ex e quodlibet.
             **
-              unfold (_ \map _) in &e.
-              simpl &e.
-              leibniz (Result.Law.error.injectivity &e) in &Em.
-              ipso (&M (fuel &f &q0) &r &Em).
-      * ipso (reading.primitive.inexhaustibility (&c :: &r0) &r &e).
+              unfold (_ \map _) in e.
+              simpl e.
+              leibniz (Result.Law.error.injectivity e) in Em.
+              ipso (M (fuel f q0) r Em).
+      * ipso (reading.primitive.inexhaustibility (c :: r0) r e).
 Qed.
 
 (* Json.Law.reading.value.inexhaustibility.elements *)
@@ -7482,42 +7482,42 @@ Lemma elements
           = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros c0 l0 IH f r e.
-  leibniz (reading.elements.case.recurrence (fuel &f (&c0 :: &l0)) (&c0 :: &l0)) in &e.
-  match (read.value (fuel &f (&c0 :: &l0)) (&c0 :: &l0)) with | q | g end |- Ev.
-  - match &q with | v r0 end.
-    match (reading.value.consumption (fuel &f (&c0 :: &l0))) with | CV _ end.
-    let proof cv := &CV (&c0 :: &l0) &v &r0 &Ev.
-    let proof w := reading.whitespace.consumption &r0.
-    match (List.drop.while test.whitespace &r0) with | | c r' end.
-    + ex (refusal.reason &e) quodlibet.
-    + match (Utf8.test.code.unit &c 0x2c%byte) with | | end.
+  leibniz (reading.elements.case.recurrence (fuel f (c0 :: l0)) (c0 :: l0)) in e.
+  match (read.value (fuel f (c0 :: l0)) (c0 :: l0)) with | q | g end |- Ev.
+  - match q with | v r0 end.
+    match (reading.value.consumption (fuel f (c0 :: l0))) with | CV _ end.
+    let proof cv := CV (c0 :: l0) v r0 Ev.
+    let proof w := reading.whitespace.consumption r0.
+    match (List.drop.while test.whitespace r0) with | | c r' end.
+    + ex (refusal.reason e) quodlibet.
+    + match (Utf8.test.code.unit c 0x2c%byte) with | | end.
       * match
-          (List.Law.concatenation.suffix.descent &c0 &l0 &c &r'
-            (List.Law.concatenation.suffix.transitivity (&c0 :: &l0) &r0 (&c :: &r') &cv &w))
+          (List.Law.concatenation.suffix.descent c0 l0 c r'
+            (List.Law.concatenation.suffix.transitivity (c0 :: l0) r0 (c :: r') cv w))
         with | introduction q0 e0 end.
-        match (&IH &r' (Exists.introduction &q0 &e0)) with | _ EM end.
-        match &EM with | E _ end.
+        match (IH r' (Exists.introduction q0 e0)) with | _ EM end.
+        match EM with | E _ end.
         leibniz
-          -> (fuel.case.recurrence &f &c0 &l0),
-          -> &e0
-          in &e.
-        leibniz (fuel.concatenation &f &q0 &r') in &e.
-        leibniz (symm (fuel.successor (fuel &f &q0) &r')) in &e.
+          -> (fuel.case.recurrence f c0 l0),
+          -> e0
+          in e.
+        leibniz (fuel.concatenation f q0 r') in e.
+        leibniz (symm (fuel.successor (fuel f q0) r')) in e.
         match
-          (read.elements (\increment (fuel (\increment (fuel &f &q0)) &r'))%nat_fast
-            &r')
+          (read.elements (\increment (fuel (\increment (fuel f q0)) r'))%nat_fast
+            r')
         with | q' | g end |- Ee.
-        -- ex &e quodlibet.
+        -- ex e quodlibet.
         --
-          unfold (_ \map _) in &e.
-          simpl &e.
-          leibniz (Result.Law.error.injectivity &e) in &Ee.
-          ipso (&E (\increment (fuel &f &q0)) &r &Ee).
-      * match (Utf8.test.code.unit &c 0x5d%byte) with | | end.
-        -- ex &e quodlibet.
-        -- ex (refusal.reason &e) quodlibet.
-  - leibniz (Result.Law.error.injectivity &e) in &Ev.
-    ipso (reading.value.inexhaustibility.value &c0 &l0 &IH &f &r &Ev).
+          unfold (_ \map _) in e.
+          simpl e.
+          leibniz (Result.Law.error.injectivity e) in Ee.
+          ipso (E (\increment (fuel f q0)) r Ee).
+      * match (Utf8.test.code.unit c 0x5d%byte) with | | end.
+        -- ex e quodlibet.
+        -- ex (refusal.reason e) quodlibet.
+  - leibniz (Result.Law.error.injectivity e) in Ev.
+    ipso (reading.value.inexhaustibility.value c0 l0 IH f r Ev).
 Qed.
 
 (* Json.Law.reading.value.inexhaustibility.members *)
@@ -7538,98 +7538,98 @@ Lemma members
           = Result.Error (Error.OutOfFuel \product r)).
 Proof.
   intros c0 l0 IH f r e.
-  leibniz (reading.members.case.recurrence (fuel &f (&c0 :: &l0)) (&c0 :: &l0)) in &e.
-  let proof w := reading.whitespace.consumption (&c0 :: &l0).
-  match (read.string (List.drop.while test.whitespace (&c0 :: &l0))) with | q | g end |- Es.
-  - match &q with | n r0 end.
+  leibniz (reading.members.case.recurrence (fuel f (c0 :: l0)) (c0 :: l0)) in e.
+  let proof w := reading.whitespace.consumption (c0 :: l0).
+  match (read.string (List.drop.while test.whitespace (c0 :: l0))) with | q | g end |- Es.
+  - match q with | n r0 end.
     let proof a0
       :=
-        List.Law.concatenation.suffix.transitivity (&c0 :: &l0)
-          (List.drop.while test.whitespace (&c0 :: &l0)) &r0
-          &w (reading.string.consumption (List.drop.while test.whitespace (&c0 :: &l0)) &n &r0 &Es).
-    let proof w0 := reading.whitespace.consumption &r0.
-    match (List.drop.while test.whitespace &r0) with | | c r' end.
-    + ex (refusal.reason &e) quodlibet.
-    + match (Utf8.test.code.unit &c 0x3a%byte) with | | end.
+        List.Law.concatenation.suffix.transitivity (c0 :: l0)
+          (List.drop.while test.whitespace (c0 :: l0)) r0
+          w (reading.string.consumption (List.drop.while test.whitespace (c0 :: l0)) n r0 Es).
+    let proof w0 := reading.whitespace.consumption r0.
+    match (List.drop.while test.whitespace r0) with | | c r' end.
+    + ex (refusal.reason e) quodlibet.
+    + match (Utf8.test.code.unit c 0x3a%byte) with | | end.
       * match
-          (List.Law.concatenation.suffix.descent &c0 &l0 &c &r'
-            (List.Law.concatenation.suffix.transitivity (&c0 :: &l0) &r0 (&c :: &r') &a0 &w0))
+          (List.Law.concatenation.suffix.descent c0 l0 c r'
+            (List.Law.concatenation.suffix.transitivity (c0 :: l0) r0 (c :: r') a0 w0))
         with | introduction q0 e0 end.
-        match (&IH &r' (Exists.introduction &q0 &e0)) with | V _ end.
+        match (IH r' (Exists.introduction q0 e0)) with | V _ end.
         leibniz
-          -> (fuel.case.recurrence &f &c0 &l0),
-          -> &e0
-          in &e.
-        leibniz (fuel.concatenation &f &q0 &r') in &e.
-        leibniz (symm (fuel.successor (fuel &f &q0) &r')) in &e.
-        leibniz (symm (fuel.successor (\increment (fuel &f &q0)) &r')) in &e.
+          -> (fuel.case.recurrence f c0 l0),
+          -> e0
+          in e.
+        leibniz (fuel.concatenation f q0 r') in e.
+        leibniz (symm (fuel.successor (fuel f q0) r')) in e.
+        leibniz (symm (fuel.successor (\increment (fuel f q0)) r')) in e.
         match
-          (read.value (fuel (\increment (\increment (fuel &f &q0))) &r')
-            &r')
+          (read.value (fuel (\increment (\increment (fuel f q0))) r')
+            r')
         with | q' | g end |- Ev.
         --
-          match &q' with | v r2 end.
+          match q' with | v r2 end.
           match
             (reading.value.consumption
-              (fuel (\increment (\increment (fuel &f &q0))) &r'))
+              (fuel (\increment (\increment (fuel f q0))) r'))
           with | CV _ end.
-          let proof cv := &CV &r' &v &r2 &Ev.
-          let proof w2 := reading.whitespace.consumption &r2.
-          match (List.drop.while test.whitespace &r2) with | | d r3 end.
-          ++ ex (refusal.reason &e) quodlibet.
+          let proof cv := CV r' v r2 Ev.
+          let proof w2 := reading.whitespace.consumption r2.
+          match (List.drop.while test.whitespace r2) with | | d r3 end.
+          ++ ex (refusal.reason e) quodlibet.
           ++
-            match (Utf8.test.code.unit &d 0x2c%byte) with | | end.
+            match (Utf8.test.code.unit d 0x2c%byte) with | | end.
             **
-              match (List.Law.concatenation.suffix.transitivity &r' &r2 (&d :: &r3) &cv &w2) with
+              match (List.Law.concatenation.suffix.transitivity r' r2 (d :: r3) cv w2) with
               | introduction q1 e1 end.
               let proof below
-                := List.Law.concatenation.suffix.transitivity &l0 &r' &r3
-                    (Exists.introduction &q0 &e0)
-                    (List.Law.concatenation.suffix.transitivity &r' (&d :: &r3) &r3
-                      (Exists.introduction &q1 &e1)
-                      (Exists.introduction (&d :: []) (Identity.reflexivity _))).
-              match (&IH &r3 &below) with | _ EM end.
-              match &EM with | _ M end.
-              leibniz &e1 in &e.
+                := List.Law.concatenation.suffix.transitivity l0 r' r3
+                    (Exists.introduction q0 e0)
+                    (List.Law.concatenation.suffix.transitivity r' (d :: r3) r3
+                      (Exists.introduction q1 e1)
+                      (Exists.introduction (d :: []) (Identity.reflexivity _))).
+              match (IH r3 below) with | _ EM end.
+              match EM with | _ M end.
+              leibniz e1 in e.
               leibniz
-                (fuel.concatenation (\increment (\increment (fuel &f &q0))) &q1
-                  (&d :: &r3))
-                in &e.
+                (fuel.concatenation (\increment (\increment (fuel f q0))) q1
+                  (d :: r3))
+                in e.
               leibniz
-                (fuel.case.recurrence (fuel (\increment (\increment (fuel &f &q0))) &q1)
-                  &d &r3)
-                in &e.
+                (fuel.case.recurrence (fuel (\increment (\increment (fuel f q0))) q1)
+                  d r3)
+                in e.
               leibniz (symm (fuel.successor
-                    (fuel (\increment (\increment (fuel &f &q0))) &q1) &r3)) in &e.
+                    (fuel (\increment (\increment (fuel f q0))) q1) r3)) in e.
               match
                 (read.members
                   (\increment
                     (fuel
                       (\increment
-                        (fuel (\increment (\increment (fuel &f &q0))) &q1))%nat_fast
-                      &r3))%nat_fast
-                  &r3)
+                        (fuel (\increment (\increment (fuel f q0))) q1))%nat_fast
+                      r3))%nat_fast
+                  r3)
               with | q'' | g end |- Em.
-              --- ex &e quodlibet.
+              --- ex e quodlibet.
               ---
-                unfold (_ \map _) in &e.
-                simpl &e.
-                leibniz (Result.Law.error.injectivity &e) in &Em.
+                unfold (_ \map _) in e.
+                simpl e.
+                leibniz (Result.Law.error.injectivity e) in Em.
                 ipso
-                  (&M
+                  (M
                     (\increment
-                      (fuel (\increment (\increment (fuel &f &q0))) &q1))%nat_fast
-                    &r &Em).
+                      (fuel (\increment (\increment (fuel f q0))) q1))%nat_fast
+                    r Em).
             **
-              match (Utf8.test.code.unit &d 0x7d%byte) with | | end.
-              --- ex &e quodlibet.
-              --- ex (refusal.reason &e) quodlibet.
+              match (Utf8.test.code.unit d 0x7d%byte) with | | end.
+              --- ex e quodlibet.
+              --- ex (refusal.reason e) quodlibet.
         --
-          leibniz (Result.Law.error.injectivity &e) in &Ev.
-          ipso (&V (\increment (\increment (fuel &f &q0))) &r &Ev).
-      * ex (refusal.reason &e) quodlibet.
-  - leibniz (Result.Law.error.injectivity &e) in &Es.
-    ipso (reading.string.inexhaustibility (List.drop.while test.whitespace (&c0 :: &l0)) &r &Es).
+          leibniz (Result.Law.error.injectivity e) in Ev.
+          ipso (V (\increment (\increment (fuel f q0))) r Ev).
+      * ex (refusal.reason e) quodlibet.
+  - leibniz (Result.Law.error.injectivity e) in Es.
+    ipso (reading.string.inexhaustibility (List.drop.while test.whitespace (c0 :: l0)) r Es).
 Qed.
 
 End inexhaustibility. (* Json.Law.reading.value.inexhaustibility *)
@@ -7648,47 +7648,47 @@ Lemma inexhaustibility
                         = Result.Error (Error.OutOfFuel \product r))).
 Proof.
   intro l.
-  match &l with | | c0 l0 by IH end by List.induction.
+  match l with | | c0 l0 by IH end by List.induction.
   - intros s h.
-    match &h with | introduction q e end.
-    match &q with | | x q' end.
-    + leibniz (List.Law.concatenation.left.identity &s) in &e.
-      leibniz (symm &e) in |- *.
+    match h with | introduction q e end.
+    match q with | | x q' end.
+    + leibniz (List.Law.concatenation.left.identity s) in e.
+      leibniz (symm e) in |- *.
       divide et impera.
       * intros f r e'.
-        match (fuel.decomposition (Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8])) (fuel &f []) read.exhausted) with | introduction R d end.
-        apply \delta-reduction read.value to &e'.
-        apply \beta-reduction to &e'.
-        leibniz &d in &e'.
-        ex (refusal.reason &e') quodlibet.
+        match (fuel.decomposition (Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8])) (fuel f []) read.exhausted) with | introduction R d end.
+        apply \delta-reduction read.value to e'.
+        apply \beta-reduction to e'.
+        leibniz d in e'.
+        ex (refusal.reason e') quodlibet.
       * divide et impera.
         --
           intros f r e'.
-          leibniz (reading.elements.case.recurrence (fuel &f []) []) in &e'.
-          match (fuel.decomposition (Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8])) (fuel &f []) read.exhausted) with | introduction R d end.
-          apply \delta-reduction read.value to &e'.
-          apply \beta-reduction to &e'.
-          leibniz &d in &e'.
-          ex (refusal.reason &e') quodlibet.
+          leibniz (reading.elements.case.recurrence (fuel f []) []) in e'.
+          match (fuel.decomposition (Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8])) (fuel f []) read.exhausted) with | introduction R d end.
+          apply \delta-reduction read.value to e'.
+          apply \beta-reduction to e'.
+          leibniz d in e'.
+          ex (refusal.reason e') quodlibet.
         --
           intros f r e'.
-          leibniz (reading.members.case.recurrence (fuel &f []) []) in &e'.
-          ex (refusal.reason &e') quodlibet.
-    + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &e.
-      ex &e quodlibet.
+          leibniz (reading.members.case.recurrence (fuel f []) []) in e'.
+          ex (refusal.reason e') quodlibet.
+    + leibniz (List.Law.concatenation.case.recurrence x q' s) in e.
+      ex e quodlibet.
   - intros s h.
-    match &h with | introduction q e end.
-    match &q with | | x q' end.
-    + leibniz (List.Law.concatenation.left.identity &s) in &e.
-      leibniz (symm &e) in |- *.
+    match h with | introduction q e end.
+    match q with | | x q' end.
+    + leibniz (List.Law.concatenation.left.identity s) in e.
+      leibniz (symm e) in |- *.
       divide et impera.
-      * ipso (reading.value.inexhaustibility.value &c0 &l0 &IH).
+      * ipso (reading.value.inexhaustibility.value c0 l0 IH).
       * divide et impera.
-        -- ipso (reading.value.inexhaustibility.elements &c0 &l0 &IH).
-        -- ipso (reading.value.inexhaustibility.members &c0 &l0 &IH).
-    + leibniz (List.Law.concatenation.case.recurrence &x &q' &s) in &e.
-      match (List.Law.cons.injectivity &e) with | _ e' end.
-      ipso (&IH &s (Exists.introduction &q' &e')).
+        -- ipso (reading.value.inexhaustibility.elements c0 l0 IH).
+        -- ipso (reading.value.inexhaustibility.members c0 l0 IH).
+    + leibniz (List.Law.concatenation.case.recurrence x q' s) in e.
+      match (List.Law.cons.injectivity e) with | _ e' end.
+      ipso (IH s (Exists.introduction q' e')).
 Qed.
 
 End value. (* Json.Law.reading.value *)
@@ -7707,16 +7707,16 @@ Theorem section : \forall (v : Json),
 Proof.
   intro v.
   lemma unfolded
-    : interpret.utf8.string (represent.utf8.string &v)
+    : interpret.utf8.string (represent.utf8.string v)
       = match
-          read.value (fuel 1%nat_fast (((represent.utf8.string &v) \into \List[Utf8])))
-            (((represent.utf8.string &v) \into \List[Utf8]))
+          read.value (fuel 1%nat_fast (((represent.utf8.string v) \into \List[Utf8])))
+            (((represent.utf8.string v) \into \List[Utf8]))
         with
         | Result.Error (e \product r) =>
             Result.Error
               (e \product
                 (Nat0.Fast.sub.saturating
-                  (\cardinality (((represent.utf8.string &v) \into \List[Utf8])))
+                  (\cardinality (((represent.utf8.string v) \into \List[Utf8])))
                   (\cardinality r)))
         | Result.Ok (w \product r) =>
             match List.drop.while test.whitespace r with
@@ -7725,19 +7725,19 @@ Proof.
                 Result.Error
                   (Error.TrailingInput \product
                     (Nat0.Fast.sub.saturating
-                      (\cardinality (((represent.utf8.string &v) \into \List[Utf8])))
+                      (\cardinality (((represent.utf8.string v) \into \List[Utf8])))
                       (\cardinality (c :: r'))))
             end
         end.
   { quod idem est. }
-  leibniz &unfolded in |- *.
+  leibniz unfolded in |- *.
   leibniz
     (symm
       (List.Law.concatenation.right.identity
-        (((represent.utf8.string &v) \into \List[Utf8]))))
+        (((represent.utf8.string v) \into \List[Utf8]))))
     in |- *.
   leibniz
-    (reading.value.inversion &v 1%nat_fast [] (Identity.reflexivity _) (Identity.reflexivity _)
+    (reading.value.inversion v 1%nat_fast [] (Identity.reflexivity _) (Identity.reflexivity _)
       (Identity.reflexivity _))
     in |- *.
   quod idem est.
@@ -7753,16 +7753,16 @@ Theorem inexhaustibility
 Proof.
   intros s n e.
   lemma unfolded
-    : interpret.utf8.string &s
+    : interpret.utf8.string s
       = match
-          read.value (fuel 1%nat_fast (&s \into \List[Utf8]))
-            (&s \into \List[Utf8])
+          read.value (fuel 1%nat_fast (s \into \List[Utf8]))
+            (s \into \List[Utf8])
         with
         | Result.Error (e \product r) =>
             Result.Error
               (e \product
                 (Nat0.Fast.sub.saturating
-                  (\cardinality (&s \into \List[Utf8])) (\cardinality r)))
+                  (\cardinality (s \into \List[Utf8])) (\cardinality r)))
         | Result.Ok (w \product r) =>
             match List.drop.while test.whitespace r with
             | []      => Result.Ok w
@@ -7770,30 +7770,30 @@ Proof.
                 Result.Error
                   (Error.TrailingInput \product
                     (Nat0.Fast.sub.saturating
-                      (\cardinality (&s \into \List[Utf8]))
+                      (\cardinality (s \into \List[Utf8]))
                       (\cardinality (c :: r'))))
             end
         end.
   { quod idem est. }
-  leibniz &unfolded in &e.
+  leibniz unfolded in e.
   match
-    (reading.value.inexhaustibility (&s \into \List[Utf8])
-      (&s \into \List[Utf8])
+    (reading.value.inexhaustibility (s \into \List[Utf8])
+      (s \into \List[Utf8])
       (Exists.introduction [] (Identity.reflexivity _)))
   with
   | V _
   end.
   match
-    (read.value (fuel 1%nat_fast (&s \into \List[Utf8]))
-      (&s \into \List[Utf8]))
+    (read.value (fuel 1%nat_fast (s \into \List[Utf8]))
+      (s \into \List[Utf8]))
   with | q | g end |- E.
-  - match &q with | w r end.
-    match (List.drop.while test.whitespace &r) with | | c r' end.
-    + ex &e quodlibet.
-    + ex (refusal.reason &e) quodlibet.
-  - match &g with | a r end.
-    leibniz (refusal.reason &e) in &E.
-    ipso (&V 1%nat_fast &r &E).
+  - match q with | w r end.
+    match (List.drop.while test.whitespace r) with | | c r' end.
+    + ex e quodlibet.
+    + ex (refusal.reason e) quodlibet.
+  - match g with | a r end.
+    leibniz (refusal.reason e) in E.
+    ipso (V 1%nat_fast r E).
 Qed.
 
 End string. (* Json.Law.interpretation.utf8.string *)

@@ -81,10 +81,10 @@ Theorem composition
       -> Homomorphism add zero mul one add'' zero'' mul'' one'' (g \compose f).
 Proof.
   intros A B C add zero mul one add' zero' mul' one' add'' zero'' mul'' one'' f g F G.
-  match &F with | fa fm end.
-  match &G with | ga gm end.
-  ipso {| additivity := Additive.Law.composition &fa &ga
-        ; multiplicativity := Multiplicative.Law.composition &fm &gm |}.
+  match F with | fa fm end.
+  match G with | ga gm end.
+  ipso {| additivity := Additive.Law.composition fa ga
+        ; multiplicativity := Multiplicative.Law.composition fm gm |}.
 Qed.
 
 End Law. (* Semi.Ring.Homomorphism.Law *)
@@ -182,13 +182,13 @@ Theorem expansion
       mul (add w x) (add y z) = add (add (mul w y) (mul w z)) (add (mul x y) (mul x z)).
 Proof.
   intros A add zero mul one S w x y z.
-  match (Distributive.distributivity (&add &y &z) &w &x) with | _ r end.
-  match (Distributive.distributivity &w &y &z) with | v _ end.
-  match (Distributive.distributivity &x &y &z) with | u _ end.
-  euclid &mul (&add &w &x) (&add &y &z)
-    = &add (&mul &w (&add &y &z)) (&mul &x (&add &y &z))                       per &r
-    = &add (&add (&mul &w &y) (&mul &w &z)) (&mul &x (&add &y &z))             per &v
-    = &add (&add (&mul &w &y) (&mul &w &z)) (&add (&mul &x &y) (&mul &x &z))   per &u.
+  match (Distributive.distributivity (add y z) w x) with | _ r end.
+  match (Distributive.distributivity w y z) with | v _ end.
+  match (Distributive.distributivity x y z) with | u _ end.
+  euclid mul (add w x) (add y z)
+    = add (mul w (add y z)) (mul x (add y z))                       per r
+    = add (add (mul w y) (mul w z)) (mul x (add y z))             per v
+    = add (add (mul w y) (mul w z)) (add (mul x y) (mul x z))   per u.
 Qed.
 
 End Law. (* Semi.Ring.Law *)

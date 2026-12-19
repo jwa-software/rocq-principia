@@ -85,8 +85,8 @@ Theorem surjectivity
       List.Heterogeneous.Cons (types := (A :: types)%list) (Tuple.first x) (Tuple.rest x) = x.
 Proof.
   intros A types x.
-  match &x with | e | a x' end.
-  - match &e with end.
+  match x with | e | a x' end.
+  - match e with end.
   - unfold Tuple.first, Tuple.rest in |- *.
     quod idem est.
 Qed.

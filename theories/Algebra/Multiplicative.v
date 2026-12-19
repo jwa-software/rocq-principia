@@ -43,29 +43,29 @@ Theorem composition
       -> Multiplicative mul one mul'' one'' (g \compose f).
 Proof.
   intros A B C mul one mul' one' mul'' one'' f g F G.
-  match &F with | fm end.
-  match &G with | gm end.
-  match &fm with | fp fo end.
-  match &gm with | gp go end.
+  match F with | fm end.
+  match G with | gm end.
+  match fm with | fp fo end.
+  match gm with | gp go end.
   lemma product
-    : \forall (x : &A) (y : &A), &g (&f (&mul x y)) = &mul'' (&g (&f x)) (&g (&f y)).
+    : \forall (x : A) (y : A), g (f (mul x y)) = mul'' (g (f x)) (g (f y)).
   {
     intros x y.
     leibniz
-      -> (&fp &x &y),
-      -> (&gp (&f &x) (&f &y))
+      -> (fp x y),
+      -> (gp (f x) (f y))
       in |- *.
     quod idem est.
   }
-  lemma unit : &g (&f &one) = &one''.
+  lemma unit : g (f one) = one''.
   {
     leibniz
-      -> &fo,
-      -> &go
+      -> fo,
+      -> go
       in |- *.
     quod idem est.
   }
-  ipso {| multiplicativity := &product \conj &unit |}.
+  ipso {| multiplicativity := product \conj unit |}.
 Qed.
 
 End Law. (* Multiplicative.Law *)

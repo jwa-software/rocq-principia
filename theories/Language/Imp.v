@@ -441,7 +441,7 @@ Proof.
           (e : Imp.Boolean.evaluate b s = true) (p : Execution c s t) _
           (q : Execution (Imp.While b c) t u) _ .
         _ \disj (e \conj (Exists.introduction t (p \conj q))))
-      &c &s &u &h.
+      c s u h.
   ipso facto.
 Qed.
 
@@ -456,8 +456,8 @@ Proof.
   lemma at_skip : \forall (s : State) (v : State), Execution Imp.Skip s v -> s = v.
   {
     intros s' v k'.
-    let proof e := execution_inversion Imp.Skip &s' &v &k'.
-    ipso (symm &e).
+    let proof e := execution_inversion Imp.Skip s' v k'.
+    ipso (symm e).
   }
   lemma at_assignment
     : \forall (x : \Nat0) (a : Arithmetic) (s : State) (v : State),
@@ -465,8 +465,8 @@ Proof.
         -> Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s) = v.
   {
     intros x a s' v k'.
-    let proof e := execution_inversion (Imp.Assignment &x &a) &s' &v &k'.
-    ipso (symm &e).
+    let proof e := execution_inversion (Imp.Assignment x a) s' v k'.
+    ipso (symm e).
   }
   lemma at_sequence
     : \forall (c : Imp) (d : Imp) (s : State) (t : State) (u : State),
@@ -475,12 +475,12 @@ Proof.
         -> \forall (v : State), Execution (Imp.Sequence c d) s v -> u = v.
   {
     intros c' d s' t' u' p IHc q IHd v k'.
-    let proof i := execution_inversion (Imp.Sequence &c' &d) &s' &v &k'.
-    match &i with | w j end.
-    match &j with | j1 j2 end.
-    let proof e := &IHc &w &j1.
-    leibniz (symm &e) in &j2.
-    ipso (&IHd &v &j2).
+    let proof i := execution_inversion (Imp.Sequence c' d) s' v k'.
+    match i with | w j end.
+    match j with | j1 j2 end.
+    let proof e := IHc w j1.
+    leibniz (symm e) in j2.
+    ipso (IHd v j2).
   }
   lemma at_then
     : \forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
@@ -489,13 +489,13 @@ Proof.
         -> \forall (v : State), Execution (Imp.Conditional b c d) s v -> t = v.
   {
     intros b c' d s' t' e p IH v k'.
-    let proof i := execution_inversion (Imp.Conditional &b &c' &d) &s' &v &k'.
-    match &i with | i1 | i2 end.
-    - match &i1 with | f g end.
-      ipso (&IH &v &g).
-    - match &i2 with | f g end.
-      leibniz &e in &f.
-      ex &f quodlibet.
+    let proof i := execution_inversion (Imp.Conditional b c' d) s' v k'.
+    match i with | i1 | i2 end.
+    - match i1 with | f g end.
+      ipso (IH v g).
+    - match i2 with | f g end.
+      leibniz e in f.
+      ex f quodlibet.
   }
   lemma at_else
     : \forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
@@ -504,13 +504,13 @@ Proof.
         -> \forall (v : State), Execution (Imp.Conditional b c d) s v -> t = v.
   {
     intros b c' d s' t' e p IH v k'.
-    let proof i := execution_inversion (Imp.Conditional &b &c' &d) &s' &v &k'.
-    match &i with | i1 | i2 end.
-    - match &i1 with | f g end.
-      leibniz &e in &f.
-      ex &f quodlibet.
-    - match &i2 with | f g end.
-      ipso (&IH &v &g).
+    let proof i := execution_inversion (Imp.Conditional b c' d) s' v k'.
+    match i with | i1 | i2 end.
+    - match i1 with | f g end.
+      leibniz e in f.
+      ex f quodlibet.
+    - match i2 with | f g end.
+      ipso (IH v g).
   }
   lemma at_exit
     : \forall (b : Boolean) (c : Imp) (s : State),
@@ -518,13 +518,13 @@ Proof.
         -> \forall (v : State), Execution (Imp.While b c) s v -> s = v.
   {
     intros b c' s' e v k'.
-    let proof i := execution_inversion (Imp.While &b &c') &s' &v &k'.
-    match &i with | i1 | i2 end.
-    - match &i1 with | f g end.
-      ipso (symm &g).
-    - match &i2 with | f g end.
-      leibniz &e in &f.
-      ex &f quodlibet.
+    let proof i := execution_inversion (Imp.While b c') s' v k'.
+    match i with | i1 | i2 end.
+    - match i1 with | f g end.
+      ipso (symm g).
+    - match i2 with | f g end.
+      leibniz e in f.
+      ex f quodlibet.
   }
   lemma at_iteration
     : \forall (b : Boolean) (c : Imp) (s : State) (t : State) (u : State),
@@ -535,24 +535,24 @@ Proof.
         -> \forall (v : State), Execution (Imp.While b c) s v -> u = v.
   {
     intros b c' s' t' u' e p IHc q IHw v k'.
-    let proof i := execution_inversion (Imp.While &b &c') &s' &v &k'.
-    match &i with | i1 | i2 end.
-    - match &i1 with | f g end.
-      leibniz &e in &f.
-      ex &f quodlibet.
-    - match &i2 with | f g end.
-      match &g with | w j end.
-      match &j with | j1 j2 end.
-      let proof e' := &IHc &w &j1.
-      leibniz (symm &e') in &j2.
-      ipso (&IHw &v &j2).
+    let proof i := execution_inversion (Imp.While b c') s' v k'.
+    match i with | i1 | i2 end.
+    - match i1 with | f g end.
+      leibniz e in f.
+      ex f quodlibet.
+    - match i2 with | f g end.
+      match g with | w j end.
+      match j with | j1 j2 end.
+      let proof e' := IHc w j1.
+      leibniz (symm e') in j2.
+      ipso (IHw v j2).
   }
   let proof facto
     := Execution.induction
       (\fun (c' : Imp) (s' : State) (t' : State) .
         \forall (v : State), Execution c' s' v -> t' = v)
-      &at_skip &at_assignment &at_sequence &at_then &at_else &at_exit &at_iteration
-      &c &s &t &h &u &k.
+      at_skip at_assignment at_sequence at_then at_else at_exit at_iteration
+      c s t h u k.
   ipso facto.
 Qed.
 
@@ -569,38 +569,38 @@ Proof.
     : \forall (x : Imp \Product State) (y : Imp \Product State),
         Step x y
         -> Step
-            ((Imp.Sequence (\pi_1 x) &d) \product (\pi_2 x))
-            ((Imp.Sequence (\pi_1 y) &d) \product (\pi_2 y)).
+            ((Imp.Sequence (\pi_1 x) d) \product (\pi_2 x))
+            ((Imp.Sequence (\pi_1 y) d) \product (\pi_2 y)).
   {
     intros x y k.
-    match &x with | c1 s1 end.
-    match &y with | c2 s2 end.
-    ipso (Step.Sequence &c1 &c2 &d &s1 &s2 &k).
+    match x with | c1 s1 end.
+    match y with | c2 s2 end.
+    ipso (Step.Sequence c1 c2 d s1 s2 k).
   }
-  apply \delta-reduction Reduction, Closure.Reflexive to &h |- *.
-  apply \beta-reduction to &h |- *.
-  match &h with | e | chain end.
-  - exue &e |- e1 e2.
+  apply \delta-reduction Reduction, Closure.Reflexive to h |- *.
+  apply \beta-reduction to h |- *.
+  match h with | e | chain end.
+  - exue e |- e1 e2.
     leibniz
-      <- &e1,
-      <- &e2
+      <- e1,
+      <- e2
       in |- *.
     ipso ((refl _) \disj _).
   - let proof facto
       := Closure.Transitive.induction (Imp \Product State) Step
         (\fun (x : Imp \Product State) (y : Imp \Product State) .
           Closure.Transitive Step
-            ((Imp.Sequence (\pi_1 x) &d) \product (\pi_2 x))
-            ((Imp.Sequence (\pi_1 y) &d) \product (\pi_2 y)))
+            ((Imp.Sequence (\pi_1 x) d) \product (\pi_2 x))
+            ((Imp.Sequence (\pi_1 y) d) \product (\pi_2 y)))
         (\fun (x : Imp \Product State) (y : Imp \Product State) (k : Step x y) .
-          Closure.Transitive.Law.inclusion _ _ (&lifted x y k))
+          Closure.Transitive.Law.inclusion _ _ (lifted x y k))
         (\fun (x : Imp \Product State) (y : Imp \Product State) (z : Imp \Product State)
             (k : Step x y) _
             (IH : Closure.Transitive Step
-                    ((Imp.Sequence (\pi_1 y) &d) \product (\pi_2 y))
-                    ((Imp.Sequence (\pi_1 z) &d) \product (\pi_2 z))) .
-          Closure.Transitive.Extension Step _ _ _ (&lifted x y k) IH)
-        (&c \product &s) (&c' \product &s') &chain.
+                    ((Imp.Sequence (\pi_1 y) d) \product (\pi_2 y))
+                    ((Imp.Sequence (\pi_1 z) d) \product (\pi_2 z))) .
+          Closure.Transitive.Extension Step _ _ _ (lifted x y k) IH)
+        (c \product s) (c' \product s') chain.
     disj _, facto.
 Qed.
 
@@ -614,7 +614,7 @@ Proof.
   lemma one : \forall (x : Imp \Product State) (y : Imp \Product State), Step x y -> Reduction x y.
   {
     intros x y k.
-    ipso (Closure.Reflexive.Law.inclusion &x &y (Closure.Transitive.Law.inclusion &x &y &k)).
+    ipso (Closure.Reflexive.Law.inclusion x y (Closure.Transitive.Law.inclusion x y k)).
   }
   lemma at_sequence
     : \forall (c : Imp) (d : Imp) (s : State) (t : State) (u : State),
@@ -624,10 +624,10 @@ Proof.
   {
     intros c' d s' t' u' p IHc q IHd.
     let proof facto
-      := Closure.Reflexive.Law.transitivity _ ((Imp.Sequence Imp.Skip &d) \product &t') _
-        (execution.sequence_reduction &c' Imp.Skip &d &s' &t' &IHc)
-        (Closure.Reflexive.Law.transitivity _ (&d \product &t') _
-          (&one _ _ (Step.Continuation &d &t')) &IHd).
+      := Closure.Reflexive.Law.transitivity _ ((Imp.Sequence Imp.Skip d) \product t') _
+        (execution.sequence_reduction c' Imp.Skip d s' t' IHc)
+        (Closure.Reflexive.Law.transitivity _ (d \product t') _
+          (one _ _ (Step.Continuation d t')) IHd).
     ipso facto.
   }
   lemma at_then
@@ -638,8 +638,8 @@ Proof.
   {
     intros b c' d s' t' e p IH.
     let proof facto
-      := Closure.Reflexive.Law.transitivity _ (&c' \product &s') _
-        (&one _ _ (Step.Consequent &b &c' &d &s' &e)) &IH.
+      := Closure.Reflexive.Law.transitivity _ (c' \product s') _
+        (one _ _ (Step.Consequent b c' d s' e)) IH.
     ipso facto.
   }
   lemma at_else
@@ -650,8 +650,8 @@ Proof.
   {
     intros b c' d s' t' e p IH.
     let proof facto
-      := Closure.Reflexive.Law.transitivity _ (&d \product &s') _
-        (&one _ _ (Step.Alternative &b &c' &d &s' &e)) &IH.
+      := Closure.Reflexive.Law.transitivity _ (d \product s') _
+        (one _ _ (Step.Alternative b c' d s' e)) IH.
     ipso facto.
   }
   lemma at_exit
@@ -662,9 +662,9 @@ Proof.
     intros b c' s' e.
     let proof facto
       := Closure.Reflexive.Law.transitivity _
-        ((Imp.Conditional &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip) \product &s') _
-        (&one _ _ (Step.Unfolding &b &c' &s'))
-        (&one _ _ (Step.Alternative &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip &s' &e)).
+        ((Imp.Conditional b (Imp.Sequence c' (Imp.While b c')) Imp.Skip) \product s') _
+        (one _ _ (Step.Unfolding b c' s'))
+        (one _ _ (Step.Alternative b (Imp.Sequence c' (Imp.While b c')) Imp.Skip s' e)).
     ipso facto.
   }
   lemma at_iteration
@@ -677,17 +677,17 @@ Proof.
   {
     intros b c' s' t' u' e p IHc q IHw.
     lemma body
-      : Reduction ((Imp.Sequence &c' (Imp.While &b &c')) \product &s') (Imp.Skip \product &u').
+      : Reduction ((Imp.Sequence c' (Imp.While b c')) \product s') (Imp.Skip \product u').
     {
-      ipso (&at_sequence &c' (Imp.While &b &c') &s' &t' &u' &p &IHc &q &IHw).
+      ipso (at_sequence c' (Imp.While b c') s' t' u' p IHc q IHw).
     }
     let proof facto
       := Closure.Reflexive.Law.transitivity _
-        ((Imp.Conditional &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip) \product &s') _
-        (&one _ _ (Step.Unfolding &b &c' &s'))
-        (Closure.Reflexive.Law.transitivity _ ((Imp.Sequence &c' (Imp.While &b &c')) \product &s') _
-          (&one _ _ (Step.Consequent &b (Imp.Sequence &c' (Imp.While &b &c')) Imp.Skip &s' &e))
-          &body).
+        ((Imp.Conditional b (Imp.Sequence c' (Imp.While b c')) Imp.Skip) \product s') _
+        (one _ _ (Step.Unfolding b c' s'))
+        (Closure.Reflexive.Law.transitivity _ ((Imp.Sequence c' (Imp.While b c')) \product s') _
+          (one _ _ (Step.Consequent b (Imp.Sequence c' (Imp.While b c')) Imp.Skip s' e))
+          body).
     ipso facto.
   }
   let proof facto
@@ -695,9 +695,9 @@ Proof.
       (\fun (c' : Imp) (s' : State) (t' : State) .
         Reduction (c' \product s') (Imp.Skip \product t'))
       (\fun (s' : State) . Closure.Reflexive.Law.reflexivity (Imp.Skip \product s'))
-      (\fun (x : \Nat0) (a : Arithmetic) (s' : State) . &one _ _ (Step.Assignment x a s'))
-      &at_sequence &at_then &at_else &at_exit &at_iteration
-      &c &s &t &h.
+      (\fun (x : \Nat0) (a : Arithmetic) (s' : State) . one _ _ (Step.Assignment x a s'))
+      at_sequence at_then at_else at_exit at_iteration
+      c s t h.
   ipso facto.
 Qed.
 
@@ -724,10 +724,10 @@ Proof.
   {
     intros z a s t k.
     let proof e
-      : &t = Assignment.McCarthy.store &s (&z \assignment Imp.Arithmetic.evaluate &a &s)
-      := execution_inversion Imp.Skip _ &t &k.
-    leibniz &e in |- *.
-    ipso (Execution.Assignment &z &a &s).
+      : t = Assignment.McCarthy.store s (z \assignment Imp.Arithmetic.evaluate a s)
+      := execution_inversion Imp.Skip _ t k.
+    leibniz e in |- *.
+    ipso (Execution.Assignment z a s).
   }
   lemma at_sequence
     : \forall (c : Imp) (c' : Imp) (d : Imp) (s : State) (s' : State),
@@ -737,10 +737,10 @@ Proof.
             Execution (Imp.Sequence c' d) s' t -> Execution (Imp.Sequence c d) s t.
   {
     intros c c' d s s' k IH t g.
-    let proof i := execution_inversion (Imp.Sequence &c' &d) &s' &t &g.
-    match &i with | w j end.
-    match &j with | j1 j2 end.
-    ipso (Execution.Sequence &c &d &s &w &t (&IH &w &j1) &j2).
+    let proof i := execution_inversion (Imp.Sequence c' d) s' t g.
+    match i with | w j end.
+    match j with | j1 j2 end.
+    ipso (Execution.Sequence c d s w t (IH w j1) j2).
   }
   lemma at_unfolding
     : \forall (b : Boolean) (c : Imp) (s : State) (t : State),
@@ -750,19 +750,19 @@ Proof.
     intros b c s t g.
     let proof i
       := execution_inversion
-        (Imp.Conditional &b (Imp.Sequence &c (Imp.While &b &c)) Imp.Skip) &s &t &g.
-    match &i with | i1 | i2 end.
-    - match &i1 with | e j end.
-      let proof l := execution_inversion (Imp.Sequence &c (Imp.While &b &c)) &s &t &j.
-      match &l with | w m end.
-      match &m with | m1 m2 end.
-      ipso (Execution.Iteration &b &c &s &w &t &e &m1 &m2).
-    - match &i2 with | e j end.
+        (Imp.Conditional b (Imp.Sequence c (Imp.While b c)) Imp.Skip) s t g.
+    match i with | i1 | i2 end.
+    - match i1 with | e j end.
+      let proof l := execution_inversion (Imp.Sequence c (Imp.While b c)) s t j.
+      match l with | w m end.
+      match m with | m1 m2 end.
+      ipso (Execution.Iteration b c s w t e m1 m2).
+    - match i2 with | e j end.
       let proof l
-        : &t = &s
-        := execution_inversion Imp.Skip &s &t &j.
-      leibniz &l in |- *.
-      ipso (Execution.Exit &b &c &s &e).
+        : t = s
+        := execution_inversion Imp.Skip s t j.
+      leibniz l in |- *.
+      ipso (Execution.Exit b c s e).
   }
   let proof facto
     := Step.induction
@@ -770,7 +770,7 @@ Proof.
         \forall (t : State),
           Execution (\pi_1 y) (\pi_2 y) t
           -> Execution (\pi_1 x) (\pi_2 x) t)
-      &at_assignment &at_sequence
+      at_assignment at_sequence
       (\fun (d : Imp) (s : State) (t : State) (g : Execution d s t) .
         Execution.Sequence Imp.Skip d s s t (Execution.Skip s) g)
       (\fun (b : Boolean) (c : Imp) (d : Imp) (s : State) (e : Imp.Boolean.evaluate b s = true)
@@ -779,8 +779,8 @@ Proof.
       (\fun (b : Boolean) (c : Imp) (d : Imp) (s : State) (e : Imp.Boolean.evaluate b s = false)
           (t : State) (g : Execution d s t) .
         Execution.Alternative b c d s t e g)
-      &at_unfolding
-      &x &y &h.
+      at_unfolding
+      x y h.
   ipso facto.
 Qed.
 
@@ -791,15 +791,15 @@ Theorem execution
       Reduction (c \product s) (Imp.Skip \product t) -> Execution c s t.
 Proof.
   intros c s t h.
-  apply \delta-reduction Reduction, Closure.Reflexive to &h.
-  apply \beta-reduction to &h.
-  match &h with | e | chain end.
-  - exue &e |- e1 e2.
+  apply \delta-reduction Reduction, Closure.Reflexive to h.
+  apply \beta-reduction to h.
+  match h with | e | chain end.
+  - exue e |- e1 e2.
     leibniz
-      -> &e1,
-      -> &e2
+      -> e1,
+      -> e2
       in |- *.
-    ipso (Execution.Skip &t).
+    ipso (Execution.Skip t).
   - let proof facto
       := Closure.Transitive.induction (Imp \Product State) Step
         (\fun (x : Imp \Product State) (y : Imp \Product State) .
@@ -814,7 +814,7 @@ Proof.
                     -> Execution (\pi_1 y) (\pi_2 y) t)
             (t : State) (g : Execution (\pi_1 z) (\pi_2 z) t) .
           reduction.step_execution x y k t (IH t g))
-        (&c \product &s) (Imp.Skip \product &t) &chain &t (Execution.Skip &t).
+        (c \product s) (Imp.Skip \product t) chain t (Execution.Skip t).
     ipso facto.
 Qed.
 
@@ -1089,7 +1089,7 @@ Lemma loop
       = k (erase c).
 Proof.
   intro c.
-  match &c with
+  match c with
   | Skip
   | Assignment x a
   | Sequence (c1 by IH1) (c2 by IH2)
@@ -1099,9 +1099,9 @@ Proof.
     intro k.
   - quod idem est.
   - quod idem est.
-  - ipso (trans (trans (&IH1 _), (&IH2 _)), (symm (congru &k, (trans (&IH1 _), (&IH2 _))))).
-  - ipso (trans (trans (&IH1 _), (&IH2 _)), (symm (congru &k, (trans (&IH1 _), (&IH2 _))))).
-  - ipso (trans (&IH _), (symm (congru &k, (&IH _)))).
+  - ipso (trans (trans (IH1 _), (IH2 _)), (symm (congru k, (trans (IH1 _), (IH2 _))))).
+  - ipso (trans (trans (IH1 _), (IH2 _)), (symm (congru k, (trans (IH1 _), (IH2 _))))).
+  - ipso (trans (IH _), (symm (congru k, (IH _)))).
 Qed.
 
 Module case. (* Imp.Hoare.Annotated.Law.erasure.case *)
@@ -1133,7 +1133,7 @@ Theorem sequence
       erase (Imp.Hoare.Annotated.Sequence c d) = Imp.Sequence (erase c) (erase d).
 Proof.
   intros c d.
-  ipso (trans (erasure.loop &c _), (erasure.loop &d _)).
+  ipso (trans (erasure.loop c _), (erasure.loop d _)).
 Qed.
 
 (* Imp.Hoare.Annotated.Law.erasure.case.recurrence.conditional *)
@@ -1142,7 +1142,7 @@ Theorem conditional
       erase (Imp.Hoare.Annotated.Conditional b c d) = Imp.Conditional b (erase c) (erase d).
 Proof.
   intros b c d.
-  ipso (trans (erasure.loop &c _), (erasure.loop &d _)).
+  ipso (trans (erasure.loop c _), (erasure.loop d _)).
 Qed.
 
 (* Imp.Hoare.Annotated.Law.erasure.case.recurrence.while *)
@@ -1151,7 +1151,7 @@ Theorem while
       erase (Imp.Hoare.Annotated.While i b c) = Imp.While b (erase c).
 Proof.
   intros i b c.
-  ipso (erasure.loop &c _).
+  ipso (erasure.loop c _).
 Qed.
 
 End recurrence. (* Imp.Hoare.Annotated.Law.erasure.case.recurrence *)
@@ -1169,7 +1169,7 @@ Theorem soundness
       Conditions c q -> Derivable (Precondition c q) (erase c) q.
 Proof.
   intros c.
-  match &c with
+  match c with
   | Skip
   | Assignment x a
   | Sequence (c1 by IH1) (c2 by IH2)
@@ -1177,48 +1177,48 @@ Proof.
   | While i b (c1 by IH)
   end by Imp.Hoare.Annotated.induction.
   - intros q h.
-    ipso (Derivable.Skip &q).
+    ipso (Derivable.Skip q).
   - intros q h.
-    ipso (Derivable.Assignment &q &x &a).
+    ipso (Derivable.Assignment q x a).
   - intros q h.
-    match &h with | h1 h2 end.
-    leibniz (erasure.case.recurrence.sequence &c1 &c2) in |- *.
-    ipso (Derivable.Composition _ _ _ _ _ (&IH1 (Precondition &c2 &q) &h1) (&IH2 &q &h2)).
+    match h with | h1 h2 end.
+    leibniz (erasure.case.recurrence.sequence c1 c2) in |- *.
+    ipso (Derivable.Composition _ _ _ _ _ (IH1 (Precondition c2 q) h1) (IH2 q h2)).
   - intros q h.
-    match &h with | h1 h2 end.
+    match h with | h1 h2 end.
     let proof consequent
       := Derivable.Consequence _ _ _ _ _
         (\fun (s : State)
-            (g : Precondition (Imp.Hoare.Annotated.Conditional &b &c1 &c2) &q s
-                \Conjunction Imp.Boolean.evaluate &b s = true) .
+            (g : Precondition (Imp.Hoare.Annotated.Conditional b c1 c2) q s
+                \Conjunction Imp.Boolean.evaluate b s = true) .
           match g with
           | Conjunction.introduction k e =>
               match k with Conjunction.introduction l _ => l e end
           end)
-        (&IH1 &q &h1)
+        (IH1 q h1)
         (\fun (s : State) . (\identity)).
     let proof alternative
       := Derivable.Consequence _ _ _ _ _
         (\fun (s : State)
-            (g : Precondition (Imp.Hoare.Annotated.Conditional &b &c1 &c2) &q s
-                \Conjunction Imp.Boolean.evaluate &b s = false) .
+            (g : Precondition (Imp.Hoare.Annotated.Conditional b c1 c2) q s
+                \Conjunction Imp.Boolean.evaluate b s = false) .
           match g with
           | Conjunction.introduction k e =>
               match k with Conjunction.introduction _ l => l e end
           end)
-        (&IH2 &q &h2)
+        (IH2 q h2)
         (\fun (s : State) . (\identity)).
-    leibniz (erasure.case.recurrence.conditional &b &c1 &c2) in |- *.
-    ipso (Derivable.Conditional _ _ _ _ _ &consequent &alternative).
+    leibniz (erasure.case.recurrence.conditional b c1 c2) in |- *.
+    ipso (Derivable.Conditional _ _ _ _ _ consequent alternative).
   - intros q h.
-    match &h with | h1 h' end.
-    match &h' with | h2 h3 end.
+    match h with | h1 h' end.
+    match h' with | h2 h3 end.
     let proof body
-      := Derivable.Consequence _ _ _ _ _ &h1 (&IH &i &h2) (\fun (s : State) . (\identity)).
+      := Derivable.Consequence _ _ _ _ _ h1 (IH i h2) (\fun (s : State) . (\identity)).
     let proof facto
       := Derivable.Consequence _ _ _ _ _
-        (\fun (s : State) . (\identity)) (Derivable.Iteration _ _ _ &body) &h3.
-    leibniz (erasure.case.recurrence.while &i &b &c1) in |- *.
+        (\fun (s : State) . (\identity)) (Derivable.Iteration _ _ _ body) h3.
+    leibniz (erasure.case.recurrence.while i b c1) in |- *.
     ipso facto.
 Qed.
 
@@ -1260,8 +1260,8 @@ Proof.
           match y with
           | Imp.While b d =>
               (\forall (u' : State) (v' : State),
-                &r u' \Conjunction Imp.Boolean.evaluate b u' = true -> Execution d u' v' -> &r v')
-              -> &r u -> &r v \Conjunction Imp.Boolean.evaluate b v = false
+                r u' \Conjunction Imp.Boolean.evaluate b u' = true -> Execution d u' v' -> r v')
+              -> r u -> r v \Conjunction Imp.Boolean.evaluate b v = false
           | _ => \Verum
           end)
         (\fun (u : State) . \verum)
@@ -1270,32 +1270,32 @@ Proof.
         (\fun (b : Boolean) (c : Imp) (d : Imp) (u : State) (v : State) _ _ _ . \verum)
         (\fun (b : Boolean) (c : Imp) (d : Imp) (u : State) (v : State) _ _ _ . \verum)
         (\fun (b : Boolean) (d : Imp) (u : State) (e : Imp.Boolean.evaluate b u = false)
-            _ (g : &r u) .
+            _ (g : r u) .
           g \conj e)
         (\fun (b : Boolean) (d : Imp) (u : State) (v : State) (w : State)
             (e : Imp.Boolean.evaluate b u = true) (j : Execution d u v) _ _
             (IH : (\forall (u' : State) (v' : State),
-                    &r u' \Conjunction Imp.Boolean.evaluate b u' = true
+                    r u' \Conjunction Imp.Boolean.evaluate b u' = true
                       -> Execution d u' v'
-                      -> &r v')
-                  -> &r v -> &r w \Conjunction Imp.Boolean.evaluate b w = false)
+                      -> r v')
+                  -> r v -> r w \Conjunction Imp.Boolean.evaluate b w = false)
             (body : \forall (u' : State) (v' : State),
-                      &r u' \Conjunction Imp.Boolean.evaluate b u' = true
+                      r u' \Conjunction Imp.Boolean.evaluate b u' = true
                         -> Execution d u' v'
-                        -> &r v')
-            (g : &r u) .
+                        -> r v')
+            (g : r u) .
           IH body (body u v (g \conj e) j))
-        &x &s &t &k.
+        x s t k.
     ipso facto.
   }
   lemma at_skip : \forall (p : Assertion), {{ p }} Imp.Skip {{ p }}.
   {
     intros r s t g k.
     let proof e
-      : &t = &s
-      := Imp.Law.execution_inversion Imp.Skip &s &t &k.
-    leibniz &e in |- *.
-    ipso &g.
+      : t = s
+      := Imp.Law.execution_inversion Imp.Skip s t k.
+    leibniz e in |- *.
+    ipso g.
   }
   lemma at_assignment
     : \forall (q : Assertion) (x : \Nat0) (a : Arithmetic),
@@ -1306,10 +1306,10 @@ Proof.
   {
     intros r x a s t g k.
     let proof e
-      : &t = Assignment.McCarthy.store &s (&x \assignment Imp.Arithmetic.evaluate &a &s)
-      := Imp.Law.execution_inversion (Imp.Assignment &x &a) &s &t &k.
-    leibniz &e in |- *.
-    ipso &g.
+      : t = Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s)
+      := Imp.Law.execution_inversion (Imp.Assignment x a) s t k.
+    leibniz e in |- *.
+    ipso g.
   }
   lemma at_composition
     : \forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Imp) (d : Imp),
@@ -1317,10 +1317,10 @@ Proof.
         -> {{ p }} (Imp.Sequence c d) {{ r }}.
   {
     intros p' q' r c' d k IHc l IHd s t g j.
-    let proof i := Imp.Law.execution_inversion (Imp.Sequence &c' &d) &s &t &j.
-    match &i with | w m end.
-    match &m with | m1 m2 end.
-    ipso (&IHd &w &t (&IHc &s &w &g &m1) &m2).
+    let proof i := Imp.Law.execution_inversion (Imp.Sequence c' d) s t j.
+    match i with | w m end.
+    match m with | m1 m2 end.
+    ipso (IHd w t (IHc s w g m1) m2).
   }
   lemma at_conditional
     : \forall (p : Assertion) (q : Assertion) (b : Boolean) (c : Imp) (d : Imp),
@@ -1331,12 +1331,12 @@ Proof.
         -> {{ p }} (Imp.Conditional b c d) {{ q }}.
   {
     intros p' q' b c' d k IHc l IHd s t g j.
-    let proof i := Imp.Law.execution_inversion (Imp.Conditional &b &c' &d) &s &t &j.
-    match &i with | i1 | i2 end.
-    - match &i1 with | e m end.
-      ipso (&IHc &s &t (&g \conj &e) &m).
-    - match &i2 with | e m end.
-      ipso (&IHd &s &t (&g \conj &e) &m).
+    let proof i := Imp.Law.execution_inversion (Imp.Conditional b c' d) s t j.
+    match i with | i1 | i2 end.
+    - match i1 with | e m end.
+      ipso (IHc s t (g \conj e) m).
+    - match i2 with | e m end.
+      ipso (IHd s t (g \conj e) m).
   }
   lemma at_iteration
     : \forall (p : Assertion) (b : Boolean) (c : Imp),
@@ -1346,7 +1346,7 @@ Proof.
           {{ \fun (s : State) . p s \Conjunction Imp.Boolean.evaluate b s = false }}.
   {
     intros p' b c' k IH s t g j.
-    ipso (&loop &p' (Imp.While &b &c') &s &t &j &IH &g).
+    ipso (loop p' (Imp.While b c') s t j IH g).
   }
   lemma at_consequence
     : \forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Imp),
@@ -1354,13 +1354,13 @@ Proof.
         -> (\forall (s : State), q s -> q' s) -> {{ p' }} c {{ q' }}.
   {
     intros p' p'' q' q'' c' f k IH l s t g j.
-    ipso (&l &t (&IH &s &t (&f &s &g) &j)).
+    ipso (l t (IH s t (f s g) j)).
   }
   let proof facto
     := Derivable.induction
       (\fun (p' : Assertion) (c' : Imp) (q' : Assertion) . ({{ p' }} c' {{ q' }}))
-      &at_skip &at_assignment &at_composition &at_conditional &at_iteration &at_consequence
-      &p &c &q &h.
+      at_skip at_assignment at_composition at_conditional at_iteration at_consequence
+      p c q h.
   ipso facto.
 Qed.
 
@@ -1377,9 +1377,9 @@ Proof.
   intros p c q.
   divide et impera.
   - intros h s g t k.
-    ipso (&h &s &t &g &k).
+    ipso (h s t g k).
   - intros h s t g k.
-    ipso (&h &s &g &t &k).
+    ipso (h s g t k).
 Qed.
 
 (* The rules give every program and postcondition the weakest precondition. *)
@@ -1388,7 +1388,7 @@ Theorem derivability
   : \forall (c : Imp) (q : Assertion), Derivable (Precondition.Weakest c q) c q.
 Proof.
   intros c.
-  match &c with
+  match c with
   | Skip
   | Assignment x a
   | Sequence (c1 by IH1) (c2 by IH2)
@@ -1398,74 +1398,74 @@ Proof.
   - intros q.
     let proof facto
       := Derivable.Consequence _ _ _ _ _
-        (\fun (s : State) (h : Precondition.Weakest Imp.Skip &q s) . h s (Execution.Skip s))
-        (Derivable.Skip &q)
+        (\fun (s : State) (h : Precondition.Weakest Imp.Skip q s) . h s (Execution.Skip s))
+        (Derivable.Skip q)
         (\fun (s : State) . (\identity)).
     ipso facto.
   - intros q.
     let proof facto
       := Derivable.Consequence _ _ _ _ _
-        (\fun (s : State) (h : Precondition.Weakest (Imp.Assignment &x &a) &q s) .
-          h _ (Execution.Assignment &x &a s))
-        (Derivable.Assignment &q &x &a)
+        (\fun (s : State) (h : Precondition.Weakest (Imp.Assignment x a) q s) .
+          h _ (Execution.Assignment x a s))
+        (Derivable.Assignment q x a)
         (\fun (s : State) . (\identity)).
     ipso facto.
   - intros q.
     let proof facto
       := Derivable.Consequence _ _ _ _ _
-        (\fun (s : State) (h : Precondition.Weakest (Imp.Sequence &c1 &c2) &q s)
-            (t : State) (k : Execution &c1 s t) (u : State) (l : Execution &c2 t u) .
-          h u (Execution.Sequence &c1 &c2 s t u k l))
+        (\fun (s : State) (h : Precondition.Weakest (Imp.Sequence c1 c2) q s)
+            (t : State) (k : Execution c1 s t) (u : State) (l : Execution c2 t u) .
+          h u (Execution.Sequence c1 c2 s t u k l))
         (Derivable.Composition _ _ _ _ _
-          (&IH1 (Precondition.Weakest &c2 &q)) (&IH2 &q))
+          (IH1 (Precondition.Weakest c2 q)) (IH2 q))
         (\fun (s : State) . (\identity)).
     ipso facto.
   - intros q.
     let proof consequent
       := Derivable.Consequence _ _ _ _ _
         (\fun (s : State)
-            (h : Precondition.Weakest (Imp.Conditional &b &c1 &c2) &q s
-                \Conjunction Imp.Boolean.evaluate &b s = true) .
+            (h : Precondition.Weakest (Imp.Conditional b c1 c2) q s
+                \Conjunction Imp.Boolean.evaluate b s = true) .
           match h with
           | Conjunction.introduction g e =>
-              \fun (t : State) (k : Execution &c1 s t) .
-                g t (Execution.Consequent &b &c1 &c2 s t e k)
+              \fun (t : State) (k : Execution c1 s t) .
+                g t (Execution.Consequent b c1 c2 s t e k)
           end)
-        (&IH1 &q)
+        (IH1 q)
         (\fun (s : State) . (\identity)).
     let proof alternative
       := Derivable.Consequence _ _ _ _ _
         (\fun (s : State)
-            (h : Precondition.Weakest (Imp.Conditional &b &c1 &c2) &q s
-                \Conjunction Imp.Boolean.evaluate &b s = false) .
+            (h : Precondition.Weakest (Imp.Conditional b c1 c2) q s
+                \Conjunction Imp.Boolean.evaluate b s = false) .
           match h with
           | Conjunction.introduction g e =>
-              \fun (t : State) (k : Execution &c2 s t) .
-                g t (Execution.Alternative &b &c1 &c2 s t e k)
+              \fun (t : State) (k : Execution c2 s t) .
+                g t (Execution.Alternative b c1 c2 s t e k)
           end)
-        (&IH2 &q)
+        (IH2 q)
         (\fun (s : State) . (\identity)).
-    ipso (Derivable.Conditional _ _ _ _ _ &consequent &alternative).
+    ipso (Derivable.Conditional _ _ _ _ _ consequent alternative).
   - intros q.
-    let invariant := Precondition.Weakest (Imp.While &b &c1) &q.
+    let invariant := Precondition.Weakest (Imp.While b c1) q.
     let proof body
       := Derivable.Consequence _ _ _ _ _
-        (\fun (s : State) (h : &invariant s \Conjunction Imp.Boolean.evaluate &b s = true) .
+        (\fun (s : State) (h : invariant s \Conjunction Imp.Boolean.evaluate b s = true) .
           match h with
           | Conjunction.introduction g e =>
-              \fun (t : State) (k : Execution &c1 s t) (u : State)
-                  (l : Execution (Imp.While &b &c1) t u) .
-                g u (Execution.Iteration &b &c1 s t u e k l)
+              \fun (t : State) (k : Execution c1 s t) (u : State)
+                  (l : Execution (Imp.While b c1) t u) .
+                g u (Execution.Iteration b c1 s t u e k l)
           end)
-        (&IH &invariant)
+        (IH invariant)
         (\fun (s : State) . (\identity)).
     let proof facto
       := Derivable.Consequence _ _ _ _ _
         (\fun (s : State) . (\identity))
-        (Derivable.Iteration _ _ _ &body)
-        (\fun (s : State) (h : &invariant s \Conjunction Imp.Boolean.evaluate &b s = false) .
+        (Derivable.Iteration _ _ _ body)
+        (\fun (s : State) (h : invariant s \Conjunction Imp.Boolean.evaluate b s = false) .
           match h with
-          | Conjunction.introduction g e => g s (Execution.Exit &b &c1 s e)
+          | Conjunction.introduction g e => g s (Execution.Exit b c1 s e)
           end).
     ipso facto.
 Qed.
@@ -1480,10 +1480,10 @@ Theorem completeness
   : \forall (p : Assertion) (c : Imp) (q : Assertion), {{ p }} c {{ q }} -> Derivable p c q.
 Proof.
   intros p c q h.
-  let proof w := modus aequans (precondition.weakest.characterization &p &c &q), &h.
+  let proof w := modus aequans (precondition.weakest.characterization p c q), h.
   let proof facto
     := Derivable.Consequence _ _ _ _ _
-      &w (precondition.weakest.derivability &c &q) (\fun (s : State) . (\identity)).
+      w (precondition.weakest.derivability c q) (\fun (s : State) . (\identity)).
   ipso facto.
 Qed.
 

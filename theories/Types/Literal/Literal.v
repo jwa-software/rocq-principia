@@ -73,23 +73,23 @@ Proof.
   intros u1 u2.
   divide et impera.
   - intro e.
-    match &u1 with | d1 | h1 end; match &u2 with | d2 | h2 end; simpl &e.
-    + leibniz (modus aequans (Literal.DEC.Unsigned.Law.equality.reflection &d1 &d2), &e) in |- *.
+    match u1 with | d1 | h1 end; match u2 with | d2 | h2 end; simpl e.
+    + leibniz (modus aequans (Literal.DEC.Unsigned.Law.equality.reflection d1 d2), e) in |- *.
       quod idem est.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + leibniz (modus aequans (Literal.HEX.Unsigned.Law.equality.reflection &h1 &h2), &e) in |- *.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + leibniz (modus aequans (Literal.HEX.Unsigned.Law.equality.reflection h1 h2), e) in |- *.
       quod idem est.
   - intro e.
-    leibniz (symm &e) in |- *.
-    rm &e.
-    match &u1 with | d1 | h1 end; simpl.
+    leibniz (symm e) in |- *.
+    rm e.
+    match u1 with | d1 | h1 end; simpl.
     + ipso
-        (modus aequans (Literal.DEC.Unsigned.Law.equality.reflection &d1 &d1),
-          (Identity.reflexivity &d1)).
+        (modus aequans (Literal.DEC.Unsigned.Law.equality.reflection d1 d1),
+          (Identity.reflexivity d1)).
     + ipso
-        (modus aequans (Literal.HEX.Unsigned.Law.equality.reflection &h1 &h1),
-          (Identity.reflexivity &h1)).
+        (modus aequans (Literal.HEX.Unsigned.Law.equality.reflection h1 h1),
+          (Identity.reflexivity h1)).
 Qed.
 
 End equality. (* Literal.Unsigned.Law.equality *)
@@ -159,23 +159,23 @@ Proof.
   intros s1 s2.
   divide et impera.
   - intro e.
-    match &s1 with | d1 | h1 end; match &s2 with | d2 | h2 end; simpl &e.
-    + leibniz (modus aequans (Literal.DEC.Signed.Law.equality.reflection &d1 &d2), &e) in |- *.
+    match s1 with | d1 | h1 end; match s2 with | d2 | h2 end; simpl e.
+    + leibniz (modus aequans (Literal.DEC.Signed.Law.equality.reflection d1 d2), e) in |- *.
       quod idem est.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + leibniz (modus aequans (Literal.HEX.Signed.Law.equality.reflection &h1 &h2), &e) in |- *.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + leibniz (modus aequans (Literal.HEX.Signed.Law.equality.reflection h1 h2), e) in |- *.
       quod idem est.
   - intro e.
-    leibniz (symm &e) in |- *.
-    rm &e.
-    match &s1 with | d1 | h1 end; simpl.
+    leibniz (symm e) in |- *.
+    rm e.
+    match s1 with | d1 | h1 end; simpl.
     + ipso
-        (modus aequans (Literal.DEC.Signed.Law.equality.reflection &d1 &d1),
-          (Identity.reflexivity &d1)).
+        (modus aequans (Literal.DEC.Signed.Law.equality.reflection d1 d1),
+          (Identity.reflexivity d1)).
     + ipso
-        (modus aequans (Literal.HEX.Signed.Law.equality.reflection &h1 &h1),
-          (Identity.reflexivity &h1)).
+        (modus aequans (Literal.HEX.Signed.Law.equality.reflection h1 h1),
+          (Identity.reflexivity h1)).
 Qed.
 
 End equality. (* Literal.Signed.Law.equality *)
@@ -243,23 +243,23 @@ Proof.
   intros f1 f2.
   divide et impera.
   - intro e.
-    match &f1 with | d1 | h1 end; match &f2 with | d2 | h2 end; simpl &e.
-    + leibniz (modus aequans (Literal.DEC.Fractional.Law.equality.reflection &d1 &d2), &e) in |- *.
+    match f1 with | d1 | h1 end; match f2 with | d2 | h2 end; simpl e.
+    + leibniz (modus aequans (Literal.DEC.Fractional.Law.equality.reflection d1 d2), e) in |- *.
       quod idem est.
-    + ex &e quodlibet.
-    + ex &e quodlibet.
-    + leibniz (modus aequans (Literal.HEX.Fractional.Law.equality.reflection &h1 &h2), &e) in |- *.
+    + ex e quodlibet.
+    + ex e quodlibet.
+    + leibniz (modus aequans (Literal.HEX.Fractional.Law.equality.reflection h1 h2), e) in |- *.
       quod idem est.
   - intro e.
-    leibniz (symm &e) in |- *.
-    rm &e.
-    match &f1 with | d1 | h1 end; simpl.
+    leibniz (symm e) in |- *.
+    rm e.
+    match f1 with | d1 | h1 end; simpl.
     + ipso
-        (modus aequans (Literal.DEC.Fractional.Law.equality.reflection &d1 &d1),
-          (Identity.reflexivity &d1)).
+        (modus aequans (Literal.DEC.Fractional.Law.equality.reflection d1 d1),
+          (Identity.reflexivity d1)).
     + ipso
-        (modus aequans (Literal.HEX.Fractional.Law.equality.reflection &h1 &h1),
-          (Identity.reflexivity &h1)).
+        (modus aequans (Literal.HEX.Fractional.Law.equality.reflection h1 h1),
+          (Identity.reflexivity h1)).
 Qed.
 
 End equality. (* Literal.Fractional.Law.equality *)
@@ -1192,7 +1192,7 @@ Module hex. (* Literal.Byte.Law.conversion.hex *)
 Theorem section : \forall (b : Byte), (b \into Literal.HEX.Unsigned \into Option Byte) = Some b.
 Proof.
   intros b.
-  match &b with
+  match b with
   | x00 | x01 | x02 | x03 | x04 | x05 | x06 | x07 | x08 | x09 | x0a | x0b | x0c | x0d | x0e | x0f
   | x10 | x11 | x12 | x13 | x14 | x15 | x16 | x17 | x18 | x19 | x1a | x1b | x1c | x1d | x1e | x1f
   | x20 | x21 | x22 | x23 | x24 | x25 | x26 | x27 | x28 | x29 | x2a | x2b | x2c | x2d | x2e | x2f
@@ -1226,26 +1226,26 @@ Proof.
   intros b1 b2.
   divide et impera.
   - intro e.
-    unfold equal_to in &e.
+    unfold equal_to in e.
     let proof same
       := modus aequans
-        (Literal.HEX.Unsigned.Law.equality.reflection (&b1 \into Literal.HEX.Unsigned)
-          (&b2 \into Literal.HEX.Unsigned)),
-        &e.
-    congru (\into Option Byte), &same |- f.
+        (Literal.HEX.Unsigned.Law.equality.reflection (b1 \into Literal.HEX.Unsigned)
+          (b2 \into Literal.HEX.Unsigned)),
+        e.
+    congru (\into Option Byte), same |- f.
     leibniz
-      -> (conversion.hex.section &b1),
-      -> (conversion.hex.section &b2)
-      in &f.
-    ipso (Option.Law.some.injectivity &f).
+      -> (conversion.hex.section b1),
+      -> (conversion.hex.section b2)
+      in f.
+    ipso (Option.Law.some.injectivity f).
   - intro e.
-    leibniz (symm &e) in |- *.
+    leibniz (symm e) in |- *.
     unfold equal_to in |- *.
     ipso
       (modus aequans
-        (Literal.HEX.Unsigned.Law.equality.reflection (&b1 \into Literal.HEX.Unsigned)
-          (&b1 \into Literal.HEX.Unsigned)),
-        (Identity.reflexivity (&b1 \into Literal.HEX.Unsigned))).
+        (Literal.HEX.Unsigned.Law.equality.reflection (b1 \into Literal.HEX.Unsigned)
+          (b1 \into Literal.HEX.Unsigned)),
+        (Identity.reflexivity (b1 \into Literal.HEX.Unsigned))).
 Qed.
 
 End equality. (* Literal.Byte.Law.equality *)

@@ -664,11 +664,11 @@ Theorem injectivity
   : \forall {a : Bit} {b : Bit}, a \into \Nat0.Fast = b \into \Nat0.Fast -> a = b.
 Proof.
   intros a b e.
-  match &a with | Zero | One end;
-    match &b with | Zero | One end.
+  match a with | Zero | One end;
+    match b with | Zero | One end.
   - quod idem est.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
+  - ex e quodlibet.
+  - ex e quodlibet.
   - quod idem est.
 Qed.
 
@@ -681,9 +681,9 @@ Theorem carry
 Proof.
   intros carry a b.
   mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
-  match &carry with | Zero | One end;
-    match &a with | Zero | One end;
-    match &b with | Zero | One end;
+  match carry with | Zero | One end;
+    match a with | Zero | One end;
+    match b with | Zero | One end;
     quod idem est.
 Qed.
 
@@ -721,26 +721,26 @@ Proof.
   {
     intros c p q c' r x y m o s e h.
     leibniz?
-      (Nat0.Law.addition.left.commutativity &c (2 \mul &x)%n0 &p),
-      (Nat0.Law.addition.interchange (2 \mul &x)%n0 (&c \add &p) (2 \mul &y)%n0 &q),
-      &e,
-      (Nat0.Law.addition.associativity (2 \mul &x \add 2 \mul &y)%n0 (2 \mul &c')%n0 &r),
-      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 &x &y),
-      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 (&x \add &y) &c'),
-      (Nat0.Law.addition.commutativity (&x \add &y) &c'),
-      (Nat0.Law.addition.associativity &c' &x &y),
-      &h,
-      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 (&m \mul &o) &s),
-      (Nat0.Law.addition.associativity (2 \mul (&m \mul &o))%n0 (2 \mul &s)%n0 &r),
-      (Nat0.Law.multiplication.associativity 2%n0 &m &o)
+      (Nat0.Law.addition.left.commutativity c (2 \mul x)%n0 p),
+      (Nat0.Law.addition.interchange (2 \mul x)%n0 (c \add p) (2 \mul y)%n0 q),
+      e,
+      (Nat0.Law.addition.associativity (2 \mul x \add 2 \mul y)%n0 (2 \mul c')%n0 r),
+      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 x y),
+      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 (x \add y) c'),
+      (Nat0.Law.addition.commutativity (x \add y) c'),
+      (Nat0.Law.addition.associativity c' x y),
+      h,
+      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 (m \mul o) s),
+      (Nat0.Law.addition.associativity (2 \mul (m \mul o))%n0 (2 \mul s)%n0 r),
+      (Nat0.Law.multiplication.associativity 2%n0 m o)
       in |- *.
     quod idem est.
   }
   intros carry a b x y m o s h.
-  let proof e := conversion.binary.carry &carry &a &b.
-  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &e, &h |- *.
-  leibniz &two in &e |- *.
-  ipso (&arithmetic _ _ _ _ _ _ _ _ _ _ &e &h).
+  let proof e := conversion.binary.carry &carry a b.
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in e, h |- *.
+  leibniz two in e |- *.
+  ipso (arithmetic _ _ _ _ _ _ _ _ _ _ e h).
 Qed.
 
 (* [a \add b] is the carry out plus the sum bit, except when [a] and [b] agree
@@ -757,14 +757,14 @@ Proof.
   intros carry a b h.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
   match &carry with | Zero | One end;
-    match &a with | Zero | One end;
-    match &b with | Zero | One end;
-    simpl &h.
+    match a with | Zero | One end;
+    match b with | Zero | One end;
+    simpl h.
   - quod idem est.
   - quod idem est.
   - quod idem est.
-  - ex &h quodlibet.
-  - ex &h quodlibet.
+  - ex h quodlibet.
+  - ex h quodlibet.
   - quod idem est.
   - quod idem est.
   - quod idem est.
@@ -782,9 +782,9 @@ Theorem borrow
 Proof.
   intros borrow a b.
   mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
-  match &borrow with | Zero | One end;
-    match &a with | Zero | One end;
-    match &b with | Zero | One end;
+  match borrow with | Zero | One end;
+    match a with | Zero | One end;
+    match b with | Zero | One end;
     quod idem est.
 Qed.
 
@@ -820,30 +820,30 @@ Proof.
   {
     intros p q w v r x y m o s e h.
     leibniz?
-      (Nat0.Law.multiplication.associativity 2%n0 &m &o),
-      (Nat0.Law.addition.associativity (2 \mul &x)%n0 &p (2 \mul (&m \mul &o))%n0),
-      (Nat0.Law.addition.commutativity &p (2 \mul (&m \mul &o))%n0),
-      (Nat0.Law.addition.associativity (2 \mul &x)%n0 (2 \mul (&m \mul &o))%n0 &p),
-      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 &x (&m \mul &o)),
-      &h,
-      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 (&y \add &v) &s),
-      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 &y &v),
-      (Nat0.Law.addition.associativity (2 \mul &y)%n0 (2 \mul &v)%n0 (2 \mul &s)%n0),
-      (Nat0.Law.addition.commutativity (2 \mul &v)%n0 (2 \mul &s)%n0),
-      (Nat0.Law.addition.associativity (2 \mul &y)%n0 (2 \mul &s)%n0 (2 \mul &v)%n0),
-      (Nat0.Law.addition.associativity (2 \mul &y \add 2 \mul &s)%n0 (2 \mul &v)%n0 &p),
-      (Nat0.Law.addition.commutativity (2 \mul &v)%n0 &p),
-      &e,
-      (Nat0.Law.addition.interchange (2 \mul &y)%n0 (2 \mul &s)%n0 (&q \add &w) &r),
-      (Nat0.Law.addition.associativity (2 \mul &y)%n0 &q &w)
+      (Nat0.Law.multiplication.associativity 2%n0 m o),
+      (Nat0.Law.addition.associativity (2 \mul x)%n0 p (2 \mul (m \mul o))%n0),
+      (Nat0.Law.addition.commutativity p (2 \mul (m \mul o))%n0),
+      (Nat0.Law.addition.associativity (2 \mul x)%n0 (2 \mul (m \mul o))%n0 p),
+      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 x (m \mul o)),
+      h,
+      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 (y \add v) s),
+      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 y v),
+      (Nat0.Law.addition.associativity (2 \mul y)%n0 (2 \mul v)%n0 (2 \mul s)%n0),
+      (Nat0.Law.addition.commutativity (2 \mul v)%n0 (2 \mul s)%n0),
+      (Nat0.Law.addition.associativity (2 \mul y)%n0 (2 \mul s)%n0 (2 \mul v)%n0),
+      (Nat0.Law.addition.associativity (2 \mul y \add 2 \mul s)%n0 (2 \mul v)%n0 p),
+      (Nat0.Law.addition.commutativity (2 \mul v)%n0 p),
+      e,
+      (Nat0.Law.addition.interchange (2 \mul y)%n0 (2 \mul s)%n0 (q \add w) r),
+      (Nat0.Law.addition.associativity (2 \mul y)%n0 q w)
       in |- *.
     quod idem est.
   }
   intros borrow a b x y m o s h.
-  let proof e := conversion.binary.borrow &borrow &a &b.
-  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &e, &h |- *.
-  leibniz &two in &e |- *.
-  ipso (&arithmetic _ _ _ _ _ _ _ _ _ _ &e &h).
+  let proof e := conversion.binary.borrow &borrow a b.
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in e, h |- *.
+  leibniz two in e |- *.
+  ipso (arithmetic _ _ _ _ _ _ _ _ _ _ e h).
 Qed.
 
 End borrow. (* Bit.Law.conversion.binary.borrow *)
@@ -853,7 +853,7 @@ Theorem boundedness : \forall (b : Bit), ((b \into \Nat0.Fast) < 10)%nat0_fast.
 Proof.
   intros b.
   unfold Nat0.Fast.LessThan in |- *.
-  match &b with | Zero | One end.
+  match b with | Zero | One end.
   - exists 10%nat_fast.
     quod idem est.
   - exists 1%nat_fast.
@@ -880,34 +880,34 @@ Proof.
           < 2 \mul n)%n0.
   {
     intros g n c f.
-    unfold Nat0.LessThan in &f.
-    match &f with | k fk end.
+    unfold Nat0.LessThan in f.
+    match f with | k fk end.
     lemma bound
-      : ((&c \into \Nat0.Fast \into \Nat0) < 2 \mul Nat0.Positive &k)%n0.
+      : ((c \into \Nat0.Fast \into \Nat0) < 2 \mul Nat0.Positive k)%n0.
     {
       unfold Nat0.LessThan in |- *.
-      match &c with | Zero | One end.
-      - exists (2 \mul &k)%n.
+      match c with | Zero | One end.
+      - exists (2 \mul k)%n.
         quod idem est.
-      - match &k with | One | Successor k' end.
+      - match k with | One | Successor k' end.
         + exists Nat.One.
           quod idem est.
-        + exists (&k' \add Nat.Successor &k').
+        + exists (k' \add Nat.Successor k').
           quod idem est.
     }
     leibniz?
-      &fk,
-      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 &g (Nat0.Positive &k))
+      fk,
+      (Nat0.Law.multiplication.left.distributivity.over.addition 2%n0 g (Nat0.Positive k))
       in |- *.
     ipso
       (Nat0.Law.addition.order.strict.monotonicity
-        (2 \mul &g)%n0 (&c \into \Nat0.Fast \into \Nat0)
-        (2 \mul Nat0.Positive &k)%n0 &bound).
+        (2 \mul g)%n0 (c \into \Nat0.Fast \into \Nat0)
+        (2 \mul Nat0.Positive k)%n0 bound).
   }
   intros h m b e.
-  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &e |- *.
-  leibniz &two in |- *.
-  ipso (&arithmetic _ _ &b &e).
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in e |- *.
+  leibniz two in |- *.
+  ipso (arithmetic _ _ b e).
 Qed.
 
 Module lower. (* Bit.Law.conversion.binary.boundedness.lower *)
@@ -923,34 +923,34 @@ Proof.
     quod idem est.
   }
   intros h m b e.
-  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &e |- *.
-  leibniz &two in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in e |- *.
+  leibniz two in |- *.
   lemma padded
-    : (2 \mul (&h \into \Nat0)
-        <= 2 \mul (&h \into \Nat0)
-          \add (&b \into \Nat0.Fast \into \Nat0))%n0.
+    : (2 \mul (h \into \Nat0)
+        <= 2 \mul (h \into \Nat0)
+          \add (b \into \Nat0.Fast \into \Nat0))%n0.
   {
     leibniz
       (Nat0.Law.addition.commutativity
-        (2 \mul (&h \into \Nat0))%n0
-        (&b \into \Nat0.Fast \into \Nat0))
+        (2 \mul (h \into \Nat0))%n0
+        (b \into \Nat0.Fast \into \Nat0))
       in |- *.
     ipso
       (Nat0.Law.addition.right.order.extensivity
-        (&b \into \Nat0.Fast \into \Nat0)
-        (2 \mul (&h \into \Nat0))%n0).
+        (b \into \Nat0.Fast \into \Nat0)
+        (2 \mul (h \into \Nat0))%n0).
   }
-  match &e with | same | smaller end.
-  - leibniz &same in |- *.
-    ipso &padded.
+  match e with | same | smaller end.
+  - leibniz same in |- *.
+    ipso padded.
   - let proof twice
       := Nat0.Law.multiplication.left.order.strict.monotonicity
-          2%n (&m \into \Nat0) (&h \into \Nat0) &smaller.
+          2%n (m \into \Nat0) (h \into \Nat0) smaller.
     unfold Nat0.LessThanOrEqualTo in |- *.
-    match &padded with | same | above end.
-    + leibniz (symm &same) in |- *.
-      disj _, &twice.
-    + ipso (_ \disj (Nat0.Law.order.strict.transitivity &twice &above)).
+    match padded with | same | above end.
+    + leibniz (symm same) in |- *.
+      disj _, twice.
+    + ipso (_ \disj (Nat0.Law.order.strict.transitivity twice above)).
 Qed.
 
 End lower. (* Bit.Law.conversion.binary.boundedness.lower *)
@@ -968,31 +968,31 @@ Proof.
     quod idem est.
   }
   intros h b.
-  let proof bound := conversion.binary.boundedness &b.
-  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &bound |- *.
-  leibniz &two in &bound |- *.
+  let proof bound := conversion.binary.boundedness b.
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in bound |- *.
+  leibniz two in bound |- *.
   unfold Nat0.halve in |- *.
   lemma witness
-    : ((&h \into \Nat0) \mul 2
-      \add (&b \into \Nat0.Fast \into \Nat0)
-        = 2 \mul (&h \into \Nat0)
-          \add (&b \into \Nat0.Fast \into \Nat0)
-      \Conjunction (&b \into \Nat0.Fast \into \Nat0) < 2)%n0.
+    : ((h \into \Nat0) \mul 2
+      \add (b \into \Nat0.Fast \into \Nat0)
+        = 2 \mul (h \into \Nat0)
+          \add (b \into \Nat0.Fast \into \Nat0)
+      \Conjunction (b \into \Nat0.Fast \into \Nat0) < 2)%n0.
   {
     divide et impera.
-    - leibniz (Nat0.Law.multiplication.commutativity (&h \into \Nat0) 2%n0) in |- *.
+    - leibniz (Nat0.Law.multiplication.commutativity (h \into \Nat0) 2%n0) in |- *.
       quod idem est.
-    - ipso &bound.
+    - ipso bound.
   }
   match (Nat0.Law.division.uniqueness
-          (2 \mul (&h \into \Nat0)
-            \add (&b \into \Nat0.Fast \into \Nat0))%n0
+          (2 \mul (h \into \Nat0)
+            \add (b \into \Nat0.Fast \into \Nat0))%n0
           2%n
-          (&h \into \Nat0)
-          (&b \into \Nat0.Fast \into \Nat0)
-          &witness)
+          (h \into \Nat0)
+          (b \into \Nat0.Fast \into \Nat0)
+          witness)
   with | quotient _ end.
-  ipso &quotient.
+  ipso quotient.
 Qed.
 
 Module halving. (* Bit.Law.conversion.binary.halving *)
@@ -1005,22 +1005,22 @@ Theorem injectivity
       h = k \Conjunction a = b.
 Proof.
   intros h k a b e.
-  lemma same : &h = &k.
+  lemma same : h = k.
   {
     leibniz?
-      (conversion.binary.halving &h &a),
-      (conversion.binary.halving &k &b),
-      &e
+      (conversion.binary.halving h a),
+      (conversion.binary.halving k b),
+      e
       in |- *.
     quod idem est.
   }
   divide et impera.
-  - ipso &same.
-  - leibniz &same in &e.
-    mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &e.
-    let proof f := Nat0.Law.addition.left.cancellation &e.
-    let proof g := Nat0.Fast.Law.conversion.injectivity &f.
-    ipso (conversion.binary.injectivity &g).
+  - ipso same.
+  - leibniz same in e.
+    mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in e.
+    let proof f := Nat0.Law.addition.left.cancellation e.
+    let proof g := Nat0.Fast.Law.conversion.injectivity f.
+    ipso (conversion.binary.injectivity g).
 Qed.
 
 End halving. (* Bit.Law.conversion.binary.halving *)
@@ -1040,16 +1040,16 @@ Theorem propagation
 Proof.
   intros v c p t a e.
   match (Nat0.Fast.Law.multiplication.distributivity.over.addition
-          10%nat0_fast (&c \mul &p) &t)
+          10%nat0_fast (c \mul p) t)
   with | spread _ end.
   leibniz?
-    &e,
-    &spread,
-    (Nat0.Fast.Law.multiplication.associativity 10%nat0_fast &c &p),
-    (Nat0.Fast.Law.multiplication.commutativity 10%nat0_fast &c),
-    (Nat0.Fast.Law.multiplication.associativity &c 10%nat0_fast &p),
+    e,
+    spread,
+    (Nat0.Fast.Law.multiplication.associativity 10%nat0_fast c p),
+    (Nat0.Fast.Law.multiplication.commutativity 10%nat0_fast c),
+    (Nat0.Fast.Law.multiplication.associativity c 10%nat0_fast p),
     (Nat0.Fast.Law.addition.associativity
-      (&c \mul (10 \mul &p))%nat0_fast (10 \mul &t)%nat0_fast (&a \into \Nat0.Fast))
+      (c \mul (10 \mul p))%nat0_fast (10 \mul t)%nat0_fast (a \into \Nat0.Fast))
     in |- *.
   quod idem est.
 Qed.
@@ -1067,10 +1067,10 @@ Theorem reflection
   : \forall (b1 : Bit) (b2 : Bit), equal_to b1 b2 = true \Biconditional b1 = b2.
 Proof.
   intros b1 b2.
-  match &b1 with | | end; match &b2 with | | end; simpl.
+  match b1 with | | end; match b2 with | | end; simpl.
   - divide et impera; intro e; quod idem est.
-  - divide et impera; intro e; ex &e quodlibet.
-  - divide et impera; intro e; ex &e quodlibet.
+  - divide et impera; intro e; ex e quodlibet.
+  - divide et impera; intro e; ex e quodlibet.
   - divide et impera; intro e; quod idem est.
 Qed.
 
@@ -1080,11 +1080,11 @@ Theorem refutation
   : \forall (b1 : Bit) (b2 : Bit), equal_to b1 b2 = false \Biconditional b2 = \not b1.
 Proof.
   intros b1 b2.
-  match &b1 with | | end; match &b2 with | | end; simpl.
-  - divide et impera; intro e; ex &e quodlibet.
+  match b1 with | | end; match b2 with | | end; simpl.
+  - divide et impera; intro e; ex e quodlibet.
   - divide et impera; intro e; quod idem est.
   - divide et impera; intro e; quod idem est.
-  - divide et impera; intro e; ex &e quodlibet.
+  - divide et impera; intro e; ex e quodlibet.
 Qed.
 
 End equality. (* Bit.Law.equality *)

@@ -88,20 +88,20 @@ Lemma skipping
 Proof.
   intros K E R O g x rest s.
   lemma less
-    : (measure &g (&rest \product &s)
-      < measure &g ((&x :: &rest) \product &s))%n0.
+    : (measure g (rest \product s)
+      < measure g ((x :: rest) \product s))%n0.
   {
     apply \delta-reduction measure, \pi_1, \pi_2 to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
     leibniz
-      -> (List.Law.length.case.recurrence &x &rest),
-      -> (Nat0.Fast.Law.conversion.incrementation (\cardinality &rest))
+      -> (List.Law.length.case.recurrence x rest),
+      -> (Nat0.Fast.Law.conversion.incrementation (\cardinality rest))
       in |- *.
     ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _
       (Nat0.Law.incrementation.order.extensivity _)).
   }
-  ipso (Induced.Law.introduction &less).
+  ipso (Induced.Law.introduction less).
 Qed.
 
 (* Visiting [x] counts one vertex fewer when it is one, and its successors,
@@ -126,20 +126,20 @@ Proof.
   {
     intros m n h.
     leibniz
-      -> (Nat0.Law.incrementation.specification &m),
-      -> (Nat0.Law.incrementation.specification &n)
+      -> (Nat0.Law.incrementation.specification m),
+      -> (Nat0.Law.incrementation.specification n)
       in |- *.
-    ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _ &h).
+    ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _ h).
   }
   lemma weakly
     : \forall (m : \Nat0) (n : \Nat0), (m <= n)%n0 -> ((\increment m) <= (\increment n))%n0.
   {
     intros m n h.
     leibniz
-      -> (Nat0.Law.incrementation.specification &m),
-      -> (Nat0.Law.incrementation.specification &n)
+      -> (Nat0.Law.incrementation.specification m),
+      -> (Nat0.Law.incrementation.specification n)
       in |- *.
-    ipso (Nat0.Law.addition.order.monotonicity _ _ _ &h).
+    ipso (Nat0.Law.addition.order.monotonicity _ _ _ h).
   }
   lemma strict
     : \forall (W : \Nat0) (U : \Nat0) (U' : \Nat0) (S : \Nat0) (Q : \Nat0),
@@ -147,322 +147,322 @@ Proof.
   {
     intros W U U' S Q less small.
     let proof a
-      : (&Q \add &S < &Q \add &W)%n0
-      := Nat0.Law.addition.order.strict.monotonicity &Q &S &W &small.
+      : (Q \add S < Q \add W)%n0
+      := Nat0.Law.addition.order.strict.monotonicity Q S W small.
     leibniz
-      -> (Nat0.Law.addition.commutativity &Q &S),
-      -> (Nat0.Law.addition.commutativity &Q &W)
-      in &a.
+      -> (Nat0.Law.addition.commutativity Q S),
+      -> (Nat0.Law.addition.commutativity Q W)
+      in a.
     let proof b
-      : (&W \mul &U' \add (&S \add &Q) < &W \mul &U' \add (&W \add &Q))%n0
-      := Nat0.Law.addition.order.strict.monotonicity (&W \mul &U') _ _ &a.
-    lemma c : (&W \mul &U' \add (&W \add &Q) = &W \mul (&U' \add 1%n0) \add &Q).
+      : (W \mul U' \add (S \add Q) < W \mul U' \add (W \add Q))%n0
+      := Nat0.Law.addition.order.strict.monotonicity (W \mul U') _ _ a.
+    lemma c : (W \mul U' \add (W \add Q) = W \mul (U' \add 1%n0) \add Q).
     {
       leibniz
-        -> (Nat0.Law.multiplication.left.distributivity.over.addition &W &U'
+        -> (Nat0.Law.multiplication.left.distributivity.over.addition W U'
           1%n0),
-        -> (Nat0.Law.multiplication.right.identity &W)
+        -> (Nat0.Law.multiplication.right.identity W)
         in |- *.
-      leibniz (Nat0.Law.addition.associativity (&W \mul &U') &W &Q) in |- *.
+      leibniz (Nat0.Law.addition.associativity (W \mul U') W Q) in |- *.
       quod idem est.
     }
-    leibniz &c in &b.
-    let proof d := Nat0.Law.order.succession &U' &U &less.
+    leibniz c in b.
+    let proof d := Nat0.Law.order.succession U' U less.
     let proof f
-      : (&W \mul (&U' \add 1%n0) <= &W \mul &U)%n0
-      := Nat0.Law.multiplication.left.order.monotonicity &W _ _ &d.
+      : (W \mul (U' \add 1%n0) <= W \mul U)%n0
+      := Nat0.Law.multiplication.left.order.monotonicity W _ _ d.
     let proof h
-      : (&W \mul (&U' \add 1%n0) \add &Q <= &W \mul &U \add &Q)%n0
-      := Nat0.Law.addition.order.accumulation _ _ _ _ &f (Closure.Reflexive.Law.reflexivity &Q).
+      : (W \mul (U' \add 1%n0) \add Q <= W \mul U \add Q)%n0
+      := Nat0.Law.addition.order.accumulation _ _ _ _ f (Closure.Reflexive.Law.reflexivity Q).
     let proof i
-      : (&W \mul &U \add &Q < &W \mul &U \add (\increment &Q))%n0
+      : (W \mul U \add Q < W \mul U \add (\increment Q))%n0
       := Nat0.Law.addition.order.strict.monotonicity _ _ _
-        (Nat0.Law.incrementation.order.extensivity &Q).
-    ipso (Nat0.Law.order.strict.transitivity (Closure.Reflexive.Law.right.absorption &b &h) &i).
+        (Nat0.Law.incrementation.order.extensivity Q).
+    ipso (Nat0.Law.order.strict.transitivity (Closure.Reflexive.Law.right.absorption b h) i).
   }
   lemma weak
     : \forall (W : \Nat0) (U : \Nat0) (U' : \Nat0) (Q : \Nat0),
         (U' <= U)%n0 -> (W \mul U' \add (0 \add Q) < W \mul U \add (\increment Q))%n0.
   {
     intros W U U' Q le.
-    let proof z := Nat0.Law.addition.left.identity &Q.
-    leibniz &z in |- *.
-    let proof f := Nat0.Law.multiplication.left.order.monotonicity &W _ _ &le.
+    let proof z := Nat0.Law.addition.left.identity Q.
+    leibniz z in |- *.
+    let proof f := Nat0.Law.multiplication.left.order.monotonicity W _ _ le.
     let proof h
-      : (&W \mul &U' \add &Q <= &W \mul &U \add &Q)%n0
-      := Nat0.Law.addition.order.accumulation _ _ _ _ &f (Closure.Reflexive.Law.reflexivity &Q).
+      : (W \mul U' \add Q <= W \mul U \add Q)%n0
+      := Nat0.Law.addition.order.accumulation _ _ _ _ f (Closure.Reflexive.Law.reflexivity Q).
     let proof i
-      : (&W \mul &U \add &Q < &W \mul &U \add (\increment &Q))%n0
+      : (W \mul U \add Q < W \mul U \add (\increment Q))%n0
       := Nat0.Law.addition.order.strict.monotonicity _ _ _
-        (Nat0.Law.incrementation.order.extensivity &Q).
-    ipso (Closure.Reflexive.Law.left.absorption &h &i).
+        (Nat0.Law.incrementation.order.extensivity Q).
+    ipso (Closure.Reflexive.Law.left.absorption h i).
   }
   lemma monotone
-    : \forall (p : &K -> \Bool) (p' : &K -> \Bool) (l : \List[&K]),
-        (\forall (v : &K), p' v = true -> p v = true) ->
+    : \forall (p : K -> \Bool) (p' : K -> \Bool) (l : \List[K]),
+        (\forall (v : K), p' v = true -> p v = true) ->
         ((List.count p' l) \into \Nat0 <= (List.count p l) \into \Nat0)%n0.
   {
     intros p p' l imp.
-    match &l with | | a l' by IH end by List.induction.
+    match l with | | a l' by IH end by List.induction.
     - ipso (Closure.Reflexive.Law.reflexivity _).
     - let proof cp
-        : List.count &p (&a :: &l')
-          = match &p &a with
-            | true  => \increment (List.count &p &l')
-            | false => List.count &p &l'
+        : List.count p (a :: l')
+          = match p a with
+            | true  => \increment (List.count p l')
+            | false => List.count p l'
             end
-        := List.Law.counting.case.recurrence &p &a &l'.
+        := List.Law.counting.case.recurrence p a l'.
       let proof cq
-        : List.count &p' (&a :: &l')
-          = match &p' &a with
-            | true  => \increment (List.count &p' &l')
-            | false => List.count &p' &l'
+        : List.count p' (a :: l')
+          = match p' a with
+            | true  => \increment (List.count p' l')
+            | false => List.count p' l'
             end
-        := List.Law.counting.case.recurrence &p' &a &l'.
+        := List.Law.counting.case.recurrence p' a l'.
       leibniz
-        -> &cp,
-        -> &cq
+        -> cp,
+        -> cq
         in |- *.
       let proof up := Nat0.Law.incrementation.order.extensivity
-        ((List.count &p &l') \into \Nat0).
-      leibniz (symm (Nat0.Fast.Law.conversion.incrementation (List.count &p &l'))) in &up.
-      match (Bool.Law.dichotomy (&p' &a)) with | t' | f' end.
-      + let proof t := &imp &a &t'.
+        ((List.count p l') \into \Nat0).
+      leibniz (symm (Nat0.Fast.Law.conversion.incrementation (List.count p l'))) in up.
+      match (Bool.Law.dichotomy (p' a)) with | t' | f' end.
+      + let proof t := imp a t'.
         leibniz
-          -> &t',
-          -> &t
+          -> t',
+          -> t
           in |- *.
-        let proof q := &weakly _ _ &IH.
+        let proof q := weakly _ _ IH.
         leibniz
-          <- (Nat0.Fast.Law.conversion.incrementation (List.count &p' &l')),
-          <- (Nat0.Fast.Law.conversion.incrementation (List.count &p &l'))
-          in &q.
-        ipso &q.
-      + match (Bool.Law.dichotomy (&p &a)) with | t | f end.
+          <- (Nat0.Fast.Law.conversion.incrementation (List.count p' l')),
+          <- (Nat0.Fast.Law.conversion.incrementation (List.count p l'))
+          in q.
+        ipso q.
+      + match (Bool.Law.dichotomy (p a)) with | t | f end.
         * leibniz
-            -> &f',
-            -> &t
+            -> f',
+            -> t
             in |- *.
           ipso (Closure.Reflexive.Law.inclusion _ _
-            (Closure.Reflexive.Law.left.absorption &IH &up)).
+            (Closure.Reflexive.Law.left.absorption IH up)).
         * leibniz
-            -> &f',
-            -> &f
+            -> f',
+            -> f
             in |- *.
-          ipso &IH.
+          ipso IH.
   }
   lemma strictly
-    : \forall (p : &K -> \Bool) (p' : &K -> \Bool) (l : \List[&K]) (w : &K),
-        (\forall (v : &K), p' v = true -> p v = true) ->
+    : \forall (p : K -> \Bool) (p' : K -> \Bool) (l : \List[K]) (w : K),
+        (\forall (v : K), p' v = true -> p v = true) ->
         w \in l -> p w = true -> p' w = false ->
         ((List.count p' l) \into \Nat0 < (List.count p l) \into \Nat0)%n0.
   {
     intros p p' l w imp.
-    match &l with | | a l' by IH end by List.induction.
+    match l with | | a l' by IH end by List.induction.
     - quod est absurdum.
     - intros c pw pw'.
-      leibniz (List.Law.membership.case.recurrence &w &a &l') in &c.
+      leibniz (List.Law.membership.case.recurrence w a l') in c.
       let proof cp
-        : List.count &p (&a :: &l')
-          = match &p &a with
-            | true  => \increment (List.count &p &l')
-            | false => List.count &p &l'
+        : List.count p (a :: l')
+          = match p a with
+            | true  => \increment (List.count p l')
+            | false => List.count p l'
             end
-        := List.Law.counting.case.recurrence &p &a &l'.
+        := List.Law.counting.case.recurrence p a l'.
       let proof cq
-        : List.count &p' (&a :: &l')
-          = match &p' &a with
-            | true  => \increment (List.count &p' &l')
-            | false => List.count &p' &l'
+        : List.count p' (a :: l')
+          = match p' a with
+            | true  => \increment (List.count p' l')
+            | false => List.count p' l'
             end
-        := List.Law.counting.case.recurrence &p' &a &l'.
+        := List.Law.counting.case.recurrence p' a l'.
       leibniz
-        -> &cp,
-        -> &cq
+        -> cp,
+        -> cq
         in |- *.
       let proof up := Nat0.Law.incrementation.order.extensivity
-        ((List.count &p &l') \into \Nat0).
-      leibniz (symm (Nat0.Fast.Law.conversion.incrementation (List.count &p &l'))) in &up.
-      match &c with | same | c' end.
-      + leibniz (symm &same) in |- *.
+        ((List.count p l') \into \Nat0).
+      leibniz (symm (Nat0.Fast.Law.conversion.incrementation (List.count p l'))) in up.
+      match c with | same | c' end.
+      + leibniz (symm same) in |- *.
         leibniz
-          -> &pw,
-          -> &pw'
+          -> pw,
+          -> pw'
           in |- *.
-        let proof m := &monotone &p &p' &l' &imp.
-        ipso (Closure.Reflexive.Law.left.absorption &m &up).
-      + let proof less := &IH &c' &pw &pw'.
-        match (Bool.Law.dichotomy (&p' &a)) with | t' | f' end.
-        * let proof t := &imp &a &t'.
+        let proof m := monotone p p' l' imp.
+        ipso (Closure.Reflexive.Law.left.absorption m up).
+      + let proof less := IH c' pw pw'.
+        match (Bool.Law.dichotomy (p' a)) with | t' | f' end.
+        * let proof t := imp a t'.
           leibniz
-            -> &t',
-            -> &t
+            -> t',
+            -> t
             in |- *.
-          let proof q := &increasing _ _ &less.
+          let proof q := increasing _ _ less.
           leibniz
-            <- (Nat0.Fast.Law.conversion.incrementation (List.count &p' &l')),
-            <- (Nat0.Fast.Law.conversion.incrementation (List.count &p &l'))
-            in &q.
-          ipso &q.
-        * match (Bool.Law.dichotomy (&p &a)) with | t | f end.
+            <- (Nat0.Fast.Law.conversion.incrementation (List.count p' l')),
+            <- (Nat0.Fast.Law.conversion.incrementation (List.count p l'))
+            in q.
+          ipso q.
+        * match (Bool.Law.dichotomy (p a)) with | t | f end.
           --
             leibniz
-              -> &f',
-              -> &t
+              -> f',
+              -> t
               in |- *.
-            ipso (Nat0.Law.order.strict.transitivity &less &up).
+            ipso (Nat0.Law.order.strict.transitivity less up).
           --
             leibniz
-              -> &f',
-              -> &f
+              -> f',
+              -> f
               in |- *.
-            ipso &less.
+            ipso less.
   }
   lemma included
-    : \forall (l : \List[&K]) (f : &K -> \List[&K \Product &K]) (y : &K),
+    : \forall (l : \List[K]) (f : K -> \List[K \Product K]) (y : K),
         y \in l ->
         ((\cardinality (f y)) \into \Nat0 <= (\cardinality (l \bind f)) \into \Nat0)%n0.
   {
     intros l f y.
-    match &l with | | a l' by IH end by List.induction.
+    match l with | | a l' by IH end by List.induction.
     - quod est absurdum.
     - intro c.
-      leibniz (List.Law.membership.case.recurrence &y &a &l') in &c.
+      leibniz (List.Law.membership.case.recurrence y a l') in c.
       let proof bd
-        : (&a :: &l') \bind &f = (&f &a) ++ (&l' \bind &f)
-        := List.Law.binding.case.recurrence &a &l' &f.
+        : (a :: l') \bind f = (f a) ++ (l' \bind f)
+        := List.Law.binding.case.recurrence a l' f.
       let proof additivity
-        : \cardinality ((&f &a) ++ (&l' \bind &f))
-          = ((\cardinality (&f &a)) \add (\cardinality (&l' \bind &f)))
-        := List.Law.length.additivity.over.concatenation (&f &a) (&l' \bind &f).
+        : \cardinality ((f a) ++ (l' \bind f))
+          = ((\cardinality (f a)) \add (\cardinality (l' \bind f)))
+        := List.Law.length.additivity.over.concatenation (f a) (l' \bind f).
       leibniz
-        -> &bd,
-        -> &additivity,
-        -> (Nat0.Fast.Law.conversion.addition (\cardinality (&f &a)) (\cardinality (&l' \bind &f)))
+        -> bd,
+        -> additivity,
+        -> (Nat0.Fast.Law.conversion.addition (\cardinality (f a)) (\cardinality (l' \bind f)))
         in |- *.
-      match &c with | same | c' end.
-      + leibniz &same in |- *.
+      match c with | same | c' end.
+      + leibniz same in |- *.
         let proof z
           := Nat0.Law.addition.right.order.extensivity
-              ((\cardinality (&l' \bind &f)) \into \Nat0)
-              ((\cardinality (&f &a)) \into \Nat0).
+              ((\cardinality (l' \bind f)) \into \Nat0)
+              ((\cardinality (f a)) \into \Nat0).
         leibniz
           (Nat0.Law.addition.commutativity
-            ((\cardinality (&l' \bind &f)) \into \Nat0)
-            ((\cardinality (&f &a)) \into \Nat0))
-          in &z.
-        ipso &z.
-      + let proof below := &IH &c'.
+            ((\cardinality (l' \bind f)) \into \Nat0)
+            ((\cardinality (f a)) \into \Nat0))
+          in z.
+        ipso z.
+      + let proof below := IH c'.
         let proof z
           := Nat0.Law.addition.right.order.extensivity
-              ((\cardinality (&f &a)) \into \Nat0)
-              ((\cardinality (&l' \bind &f)) \into \Nat0).
-        ipso (Closure.Reflexive.Law.transitivity _ _ _ &below &z).
+              ((\cardinality (f a)) \into \Nat0)
+              ((\cardinality (l' \bind f)) \into \Nat0).
+        ipso (Closure.Reflexive.Law.transitivity _ _ _ below z).
   }
   lemma kept
-    : \forall (v : &K),
-        \not (Menge.Ordered.belongs_to v (Menge.Ordered.insert &x &s)) = true ->
-        \not (Menge.Ordered.belongs_to v &s) = true.
+    : \forall (v : K),
+        \not (Menge.Ordered.belongs_to v (Menge.Ordered.insert x s)) = true ->
+        \not (Menge.Ordered.belongs_to v s) = true.
   {
     intros v h.
-    match (Bool.Law.dichotomy (Menge.Ordered.belongs_to &v &s)) with | t | f end.
+    match (Bool.Law.dichotomy (Menge.Ordered.belongs_to v s)) with | t | f end.
     - let proof m
-        : Menge.Ordered.belongs_to &v (Menge.Ordered.insert &x &s) = true
-        := modus aequans (Menge.Ordered.Law.insertion.membership &x &v &s), (_ \disj &t).
-      leibniz &m in &h.
-      ex &h quodlibet.
-    - leibniz &f in |- *.
+        : Menge.Ordered.belongs_to v (Menge.Ordered.insert x s) = true
+        := modus aequans (Menge.Ordered.Law.insertion.membership x v s), (_ \disj t).
+      leibniz m in h.
+      ex h quodlibet.
+    - leibniz f in |- *.
       quod idem est.
   }
   lemma less
-    : (measure &g
-        ((((Graph.Directed.successors &x &g) \into \List[&K]) ++ &rest)
-          \product (Menge.Ordered.insert &x &s))
-      < measure &g ((&x :: &rest) \product &s))%n0.
+    : (measure g
+        ((((Graph.Directed.successors x g) \into \List[K]) ++ rest)
+          \product (Menge.Ordered.insert x s))
+      < measure g ((x :: rest) \product s))%n0.
   {
     apply \delta-reduction measure, unvisited, \pi_1, \pi_2 to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
     let proof additivity
-      : \cardinality (((Graph.Directed.successors &x &g) \into \List[&K]) ++ &rest)
-        = ((\cardinality ((Graph.Directed.successors &x &g) \into \List[&K]))
-          \add (\cardinality &rest))
+      : \cardinality (((Graph.Directed.successors x g) \into \List[K]) ++ rest)
+        = ((\cardinality ((Graph.Directed.successors x g) \into \List[K]))
+          \add (\cardinality rest))
       := List.Law.length.additivity.over.concatenation
-          ((Graph.Directed.successors &x &g) \into \List[&K]) &rest.
+          ((Graph.Directed.successors x g) \into \List[K]) rest.
     leibniz
-      -> (List.Law.length.case.recurrence &x &rest),
-      -> (Nat0.Fast.Law.conversion.incrementation (\cardinality &rest)),
-      -> &additivity,
+      -> (List.Law.length.case.recurrence x rest),
+      -> (Nat0.Fast.Law.conversion.incrementation (\cardinality rest)),
+      -> additivity,
       -> (Nat0.Fast.Law.conversion.addition
-        (\cardinality ((Graph.Directed.successors &x &g) \into \List[&K]))
-          (\cardinality &rest))
+        (\cardinality ((Graph.Directed.successors x g) \into \List[K]))
+          (\cardinality rest))
       in |- *.
-    lemma side : &x \in Graph.Directed.vertices &g
-      \Disjunction Graph.Directed.successors &x &g = {}%menge_ordered.
+    lemma side : x \in Graph.Directed.vertices g
+      \Disjunction Graph.Directed.successors x g = {}%menge_ordered.
     {
-      match &g : Graph.Directed with | introduction m end.
-      match (Bool.Law.dichotomy (Map.Ordered.belongs_to &x &m)) with | t | f end.
-      - disj (modus aequans (Map.Ordered.Law.keys.list.membership &x &m), &t), _.
-      - apply \delta-reduction Map.Ordered.belongs_to to &f.
-        apply \beta-reduction to &f.
+      match g : Graph.Directed with | introduction m end.
+      match (Bool.Law.dichotomy (Map.Ordered.belongs_to x m)) with | t | f end.
+      - disj (modus aequans (Map.Ordered.Law.keys.list.membership x m), t), _.
+      - apply \delta-reduction Map.Ordered.belongs_to to f.
+        apply \beta-reduction to f.
         apply \delta-reduction Graph.Directed.successors to |- *.
         apply \beta-reduction to |- *.
         apply \iota-reduction to |- *.
-        match (Map.Ordered.find &x &m) with | | z end.
+        match (Map.Ordered.find x m) with | | z end.
         + disj _, (refl _).
-        + ex &f quodlibet.
+        + ex f quodlibet.
     }
-    match &side with | inside | none end.
-    - lemma px : \not (Menge.Ordered.belongs_to &x &s) = true.
+    match side with | inside | none end.
+    - lemma px : \not (Menge.Ordered.belongs_to x s) = true.
       {
-        leibniz &e in |- *.
+        leibniz e in |- *.
         quod idem est.
       }
-      lemma px' : \not (Menge.Ordered.belongs_to &x (Menge.Ordered.insert &x &s)) = false.
+      lemma px' : \not (Menge.Ordered.belongs_to x (Menge.Ordered.insert x s)) = false.
       {
         let proof m
-          : Menge.Ordered.belongs_to &x (Menge.Ordered.insert &x &s) = true
-          := modus aequans (Menge.Ordered.Law.insertion.membership &x &x &s), ((refl &x) \disj _).
-        leibniz &m in |- *.
+          : Menge.Ordered.belongs_to x (Menge.Ordered.insert x s) = true
+          := modus aequans (Menge.Ordered.Law.insertion.membership x x s), ((refl x) \disj _).
+        leibniz m in |- *.
         quod idem est.
       }
       let proof fewer
-        := &strictly
-            (\fun (v : &K) . \not (Menge.Ordered.belongs_to v &s))
-            (\fun (v : &K) . \not (Menge.Ordered.belongs_to v (Menge.Ordered.insert &x &s)))
-            (Graph.Directed.vertices &g) &x &kept &inside &px &px'.
+        := strictly
+            (\fun (v : K) . \not (Menge.Ordered.belongs_to v s))
+            (\fun (v : K) . \not (Menge.Ordered.belongs_to v (Menge.Ordered.insert x s)))
+            (Graph.Directed.vertices g) x kept inside px px'.
       let proof within
         : ((\cardinality
-              (((\product) &x)
-                \map ((Graph.Directed.successors &x &g) \into \List[&K]))) \into \Nat0
-          <= (Graph.Directed.count.edges &g) \into \Nat0)%n0
-        := &included (Graph.Directed.vertices &g)
-            (\fun (w : &K) .
+              (((\product) x)
+                \map ((Graph.Directed.successors x g) \into \List[K]))) \into \Nat0
+          <= (Graph.Directed.count.edges g) \into \Nat0)%n0
+        := included (Graph.Directed.vertices g)
+            (\fun (w : K) .
               ((\product) w)
-                \map ((Graph.Directed.successors w &g) \into \List[&K]))
-            &x &inside.
+                \map ((Graph.Directed.successors w g) \into \List[K]))
+            x inside.
       leibniz
-        (List.Law.mapping.preservation.length ((\product) &x)
-          ((Graph.Directed.successors &x &g) \into \List[&K]))
-        in &within.
+        (List.Law.mapping.preservation.length ((\product) x)
+          ((Graph.Directed.successors x g) \into \List[K]))
+        in within.
       let proof small
-        : ((\cardinality ((Graph.Directed.successors &x &g) \into \List[&K])) \into \Nat0
+        : ((\cardinality ((Graph.Directed.successors x g) \into \List[K])) \into \Nat0
           < (\increment
-            (\increment ((Graph.Directed.count.edges &g) \into \Nat0))))%n0
-        := Closure.Reflexive.Law.left.absorption &within
+            (\increment ((Graph.Directed.count.edges g) \into \Nat0))))%n0
+        := Closure.Reflexive.Law.left.absorption within
             (Nat0.Law.order.strict.transitivity
               (Nat0.Law.incrementation.order.extensivity _)
                 (Nat0.Law.incrementation.order.extensivity _)).
-      ipso (&strict _ _ _ _ _ &fewer &small).
-    - leibniz &none in |- *.
+      ipso (strict _ _ _ _ _ fewer small).
+    - leibniz none in |- *.
       let proof fewer
-        := &monotone
-            (\fun (v : &K) . \not (Menge.Ordered.belongs_to v &s))
-            (\fun (v : &K) . \not (Menge.Ordered.belongs_to v (Menge.Ordered.insert &x &s)))
-            (Graph.Directed.vertices &g) &kept.
-      ipso (&weak _ _ _ _ &fewer).
+        := monotone
+            (\fun (v : K) . \not (Menge.Ordered.belongs_to v s))
+            (\fun (v : K) . \not (Menge.Ordered.belongs_to v (Menge.Ordered.insert x s)))
+            (Graph.Directed.vertices g) kept.
+      ipso (weak _ _ _ _ fewer).
   }
-  ipso (Induced.Law.introduction &less).
+  ipso (Induced.Law.introduction less).
 Qed.
 
 End measure. (* Graph.Directed.Search.Depth.Law.measure *)
@@ -581,39 +581,39 @@ Lemma extensionality
       Induction.Step.Extensional (explore g).
 Proof.
   intros K E R O g p f1 f2 h.
-  match &p with | introduction todo s end.
-  match &todo with | | x rest end.
+  match p with | introduction todo s end.
+  match todo with | | x rest end.
   - quod idem est.
   - unfold explore in |- *.
     lemma both
-      : \forall (b : \Bool) (q : Menge.Ordered.belongs_to &x &s = b),
-          match b as b' return Menge.Ordered.belongs_to &x &s = b' -> Menge.Ordered &K with
+      : \forall (b : \Bool) (q : Menge.Ordered.belongs_to x s = b),
+          match b as b' return Menge.Ordered.belongs_to x s = b' -> Menge.Ordered K with
           | true  =>
-              \fun (_ : Menge.Ordered.belongs_to &x &s = true) .
-                &f1 (&rest \product &s) (Law1.measure.skipping &g &x &rest &s)
+              \fun (_ : Menge.Ordered.belongs_to x s = true) .
+                f1 (rest \product s) (Law1.measure.skipping g x rest s)
           | false =>
-              \fun (e : Menge.Ordered.belongs_to &x &s = false) .
-                &f1
-                  ((((Graph.Directed.successors &x &g) \into \List[&K]) ++ &rest)
-                    \product (Menge.Ordered.insert &x &s))
-                  (Law1.measure.visiting &g &x &rest &s e)
+              \fun (e : Menge.Ordered.belongs_to x s = false) .
+                f1
+                  ((((Graph.Directed.successors x g) \into \List[K]) ++ rest)
+                    \product (Menge.Ordered.insert x s))
+                  (Law1.measure.visiting g x rest s e)
           end q
-          = match b as b' return Menge.Ordered.belongs_to &x &s = b' -> Menge.Ordered &K with
+          = match b as b' return Menge.Ordered.belongs_to x s = b' -> Menge.Ordered K with
             | true  =>
-                \fun (_ : Menge.Ordered.belongs_to &x &s = true) .
-                  &f2 (&rest \product &s) (Law1.measure.skipping &g &x &rest &s)
+                \fun (_ : Menge.Ordered.belongs_to x s = true) .
+                  f2 (rest \product s) (Law1.measure.skipping g x rest s)
             | false =>
-                \fun (e : Menge.Ordered.belongs_to &x &s = false) .
-                  &f2
-                    ((((Graph.Directed.successors &x &g) \into \List[&K]) ++ &rest)
-                      \product (Menge.Ordered.insert &x &s))
-                    (Law1.measure.visiting &g &x &rest &s e)
+                \fun (e : Menge.Ordered.belongs_to x s = false) .
+                  f2
+                    ((((Graph.Directed.successors x g) \into \List[K]) ++ rest)
+                      \product (Menge.Ordered.insert x s))
+                    (Law1.measure.visiting g x rest s e)
             end q.
     {
       intros b q.
-      match &b with | | end; ipso (&h _ _).
+      match b with | | end; ipso (h _ _).
     }
-    ipso (&both _ (Identity.reflexivity _)).
+    ipso (both _ (Identity.reflexivity _)).
 Qed.
 
 (* Graph.Directed.Search.Depth.Law.searching.computation *)
@@ -630,8 +630,8 @@ Proof.
   intros K E R O g p.
   ipso
     (WF.Law.recursion.computation
-      (W := WF.induced.preservation (<)%n0 (measure &g) Nat0_less_than_well_founded)
-      (searching.extensionality &g) &p).
+      (W := WF.induced.preservation (<)%n0 (measure g) Nat0_less_than_well_founded)
+      (searching.extensionality g) p).
 Qed.
 
 Module case. (* Graph.Directed.Search.Depth.Law.searching.case *)
@@ -644,7 +644,7 @@ Lemma base
       search g ([] \product s) = s.
 Proof.
   intros K E R O g s.
-  leibniz (searching.computation &g ([] \product &s)) in |- *.
+  leibniz (searching.computation g ([] \product s)) in |- *.
   quod idem est.
 Qed.
 
@@ -660,27 +660,27 @@ Lemma skipping
       search g ((x :: rest) \product s) = search g (rest \product s).
 Proof.
   intros K E R O g x rest s t.
-  leibniz (searching.computation &g ((&x :: &rest) \product &s)) in |- *.
+  leibniz (searching.computation g ((x :: rest) \product s)) in |- *.
   unfold explore in |- *.
   lemma convoy
-    : \forall (b : \Bool) (q : Menge.Ordered.belongs_to &x &s = b),
+    : \forall (b : \Bool) (q : Menge.Ordered.belongs_to x s = b),
         b = true ->
-        match b as b' return Menge.Ordered.belongs_to &x &s = b' -> Menge.Ordered &K with
-        | true  => \fun (_ : Menge.Ordered.belongs_to &x &s = true) .
-            search &g (&rest \product &s)
-        | false => \fun (_ : Menge.Ordered.belongs_to &x &s = false) .
-            search &g
-              ((((Graph.Directed.successors &x &g) \into \List[&K]) ++ &rest)
-                \product (Menge.Ordered.insert &x &s))
+        match b as b' return Menge.Ordered.belongs_to x s = b' -> Menge.Ordered K with
+        | true  => \fun (_ : Menge.Ordered.belongs_to x s = true) .
+            search g (rest \product s)
+        | false => \fun (_ : Menge.Ordered.belongs_to x s = false) .
+            search g
+              ((((Graph.Directed.successors x g) \into \List[K]) ++ rest)
+                \product (Menge.Ordered.insert x s))
         end q
-        = search &g (&rest \product &s).
+        = search g (rest \product s).
   {
     intros b q bt.
-    match &b with | | end.
+    match b with | | end.
     - quod idem est.
-    - ex &bt quodlibet.
+    - ex bt quodlibet.
   }
-  ipso (&convoy _ (Identity.reflexivity _) &t).
+  ipso (convoy _ (Identity.reflexivity _) t).
 Qed.
 
 (* Graph.Directed.Search.Depth.Law.searching.visiting *)
@@ -696,29 +696,29 @@ Lemma visiting
             \product (Menge.Ordered.insert x s)).
 Proof.
   intros K E R O g x rest s f.
-  leibniz (searching.computation &g ((&x :: &rest) \product &s)) in |- *.
+  leibniz (searching.computation g ((x :: rest) \product s)) in |- *.
   unfold explore in |- *.
   lemma convoy
-    : \forall (b : \Bool) (q : Menge.Ordered.belongs_to &x &s = b),
+    : \forall (b : \Bool) (q : Menge.Ordered.belongs_to x s = b),
         b = false ->
-        match b as b' return Menge.Ordered.belongs_to &x &s = b' -> Menge.Ordered &K with
-        | true  => \fun (_ : Menge.Ordered.belongs_to &x &s = true) .
-            search &g (&rest \product &s)
-        | false => \fun (_ : Menge.Ordered.belongs_to &x &s = false) .
-            search &g
-              ((((Graph.Directed.successors &x &g) \into \List[&K]) ++ &rest)
-                \product (Menge.Ordered.insert &x &s))
+        match b as b' return Menge.Ordered.belongs_to x s = b' -> Menge.Ordered K with
+        | true  => \fun (_ : Menge.Ordered.belongs_to x s = true) .
+            search g (rest \product s)
+        | false => \fun (_ : Menge.Ordered.belongs_to x s = false) .
+            search g
+              ((((Graph.Directed.successors x g) \into \List[K]) ++ rest)
+                \product (Menge.Ordered.insert x s))
         end q
-        = search &g
-            ((((Graph.Directed.successors &x &g) \into \List[&K]) ++ &rest)
-              \product (Menge.Ordered.insert &x &s)).
+        = search g
+            ((((Graph.Directed.successors x g) \into \List[K]) ++ rest)
+              \product (Menge.Ordered.insert x s)).
   {
     intros b q bf.
-    match &b with | | end.
-    - ex &bf quodlibet.
+    match b with | | end.
+    - ex bf quodlibet.
     - quod idem est.
   }
-  ipso (&convoy _ (Identity.reflexivity _) &f).
+  ipso (convoy _ (Identity.reflexivity _) f).
 Qed.
 
 (* A vertex reached from a reached one by an edge is reached. *)
@@ -732,13 +732,13 @@ Lemma extension
       Graph.Directed.Reachable u x g -> Graph.Directed.Edge x w g -> Graph.Directed.Reachable u w g.
 Proof.
   intros K E R O g u x w r e.
-  unfold Graph.Directed.Reachable in &r |- *.
-  match &r with | same | path end.
-  - leibniz &same in |- *.
-    ipso (_ \disj (Closure.Transitive.Step _ &x &w &e)).
+  unfold Graph.Directed.Reachable in r |- *.
+  match r with | same | path end.
+  - leibniz same in |- *.
+    ipso (_ \disj (Closure.Transitive.Step _ x w e)).
   - ipso
       (_ \disj
-        (Closure.Transitive.Law.transitivity &u &x &w &path (Closure.Transitive.Step _ &x &w &e))).
+        (Closure.Transitive.Law.transitivity u x w path (Closure.Transitive.Step _ x w e))).
 Qed.
 
 (* Everything the search visits is reached from [u], when what it starts
@@ -756,68 +756,68 @@ Lemma soundness
 Proof.
   intros K E R O g u p.
   lemma step
-    : \forall (q : (\List[&K]) \Product (Menge.Ordered &K)),
-        (\forall (q' : (\List[&K]) \Product (Menge.Ordered &K)),
-          Induced (<)%n0 (measure &g) q' q ->
-          (\forall (v : &K), v \in \pi_2 q' -> Graph.Directed.Reachable &u v &g) ->
-          (\forall (v : &K), v \in \pi_1 q' -> Graph.Directed.Reachable &u v &g) ->
-          \forall (v : &K), v \in search &g q' -> Graph.Directed.Reachable &u v &g) ->
-        (\forall (v : &K), v \in \pi_2 q -> Graph.Directed.Reachable &u v &g) ->
-        (\forall (v : &K), v \in \pi_1 q -> Graph.Directed.Reachable &u v &g) ->
-        \forall (v : &K), v \in search &g q -> Graph.Directed.Reachable &u v &g.
+    : \forall (q : (\List[K]) \Product (Menge.Ordered K)),
+        (\forall (q' : (\List[K]) \Product (Menge.Ordered K)),
+          Induced (<)%n0 (measure g) q' q ->
+          (\forall (v : K), v \in \pi_2 q' -> Graph.Directed.Reachable u v g) ->
+          (\forall (v : K), v \in \pi_1 q' -> Graph.Directed.Reachable u v g) ->
+          \forall (v : K), v \in search g q' -> Graph.Directed.Reachable u v g) ->
+        (\forall (v : K), v \in \pi_2 q -> Graph.Directed.Reachable u v g) ->
+        (\forall (v : K), v \in \pi_1 q -> Graph.Directed.Reachable u v g) ->
+        \forall (v : K), v \in search g q -> Graph.Directed.Reachable u v g.
   {
     intros q IH visited listed v m.
-    match &q with | introduction todo s end.
-    match &todo with | | x rest end.
-    - leibniz (searching.case.base &g &s) in &m.
-      ipso (&visited &v &m).
-    - lemma later : \forall (w : &K), w \in &rest -> Graph.Directed.Reachable &u w &g.
+    match q with | introduction todo s end.
+    match todo with | | x rest end.
+    - leibniz (searching.case.base g s) in m.
+      ipso (visited v m).
+    - lemma later : \forall (w : K), w \in rest -> Graph.Directed.Reachable u w g.
       {
         intros w c.
-        ipso (&listed &w (_ \disj &c)).
+        ipso (listed w (_ \disj c)).
       }
-      match (Bool.Law.dichotomy (Menge.Ordered.belongs_to &x &s)) with | t | e end.
-      + leibniz (searching.skipping &g &x &rest &s &t) in &m.
-        ipso (&IH _ (Law1.measure.skipping &g &x &rest &s) &visited &later &v &m).
-      + leibniz (searching.visiting &g &x &rest &s &e) in &m.
+      match (Bool.Law.dichotomy (Menge.Ordered.belongs_to x s)) with | t | e end.
+      + leibniz (searching.skipping g x rest s t) in m.
+        ipso (IH _ (Law1.measure.skipping g x rest s) visited later v m).
+      + leibniz (searching.visiting g x rest s e) in m.
         lemma visited'
-          : \forall (w : &K), w \in Menge.Ordered.insert &x &s -> Graph.Directed.Reachable &u w &g.
+          : \forall (w : K), w \in Menge.Ordered.insert x s -> Graph.Directed.Reachable u w g.
         {
           intros w z.
-          modus aequans (Menge.Ordered.Law.insertion.membership &x &w &s), &z |- d.
-          match &d with | same | old end.
-          - leibniz &same in |- *.
-            ipso (&listed &x ((refl &x) \disj _)).
-          - ipso (&visited &w &old).
+          modus aequans (Menge.Ordered.Law.insertion.membership x w s), z |- d.
+          match d with | same | old end.
+          - leibniz same in |- *.
+            ipso (listed x ((refl x) \disj _)).
+          - ipso (visited w old).
         }
         lemma listed'
-          : \forall (w : &K),
-              w \in ((Graph.Directed.successors &x &g) \into \List[&K]) ++ &rest
-              -> Graph.Directed.Reachable &u w &g.
+          : \forall (w : K),
+              w \in ((Graph.Directed.successors x g) \into \List[K]) ++ rest
+              -> Graph.Directed.Reachable u w g.
         {
           intros w c.
           modus aequans
-            (List.Law.membership.distributivity.over.concatenation &w
-              ((Graph.Directed.successors &x &g) \into \List[&K]) &rest), &c |- d.
-          match &d with | next | old end.
+            (List.Law.membership.distributivity.over.concatenation w
+              ((Graph.Directed.successors x g) \into \List[K]) rest), c |- d.
+          match d with | next | old end.
           - let proof edge
-              : Graph.Directed.Edge &x &w &g
+              : Graph.Directed.Edge x w g
               := modus aequans
-                  (Menge.Ordered.Law.conversion.membership &w
-                    (Graph.Directed.successors &x &g)), &next.
-            ipso (searching.extension &g &u &x &w (&listed &x ((refl &x) \disj _)) &edge).
-          - ipso (&later &w &old).
+                  (Menge.Ordered.Law.conversion.membership w
+                    (Graph.Directed.successors x g)), next.
+            ipso (searching.extension g u x w (listed x ((refl x) \disj _)) edge).
+          - ipso (later w old).
         }
-        ipso (&IH _ (Law1.measure.visiting &g &x &rest &s &e) &visited' &listed' &v &m).
+        ipso (IH _ (Law1.measure.visiting g x rest s e) visited' listed' v m).
   }
   ipso
-    (@WF.recursion ((\List[&K]) \Product (Menge.Ordered &K)) (Induced (<)%n0 (measure &g))
-      (\fun (q : (\List[&K]) \Product (Menge.Ordered &K)) .
-        (\forall (v : &K), v \in \pi_2 q -> Graph.Directed.Reachable &u v &g) ->
-        (\forall (v : &K), v \in \pi_1 q -> Graph.Directed.Reachable &u v &g) ->
-        \forall (v : &K), v \in search &g q -> Graph.Directed.Reachable &u v &g)
-      (WF.induced.preservation (<)%n0 (measure &g) Nat0_less_than_well_founded)
-      &step &p).
+    (@WF.recursion ((\List[K]) \Product (Menge.Ordered K)) (Induced (<)%n0 (measure g))
+      (\fun (q : (\List[K]) \Product (Menge.Ordered K)) .
+        (\forall (v : K), v \in \pi_2 q -> Graph.Directed.Reachable u v g) ->
+        (\forall (v : K), v \in \pi_1 q -> Graph.Directed.Reachable u v g) ->
+        \forall (v : K), v \in search g q -> Graph.Directed.Reachable u v g)
+      (WF.induced.preservation (<)%n0 (measure g) Nat0_less_than_well_founded)
+      step p).
 Qed.
 
 (* The search keeps what it starts from and ends with a set closed under the
@@ -841,143 +841,143 @@ Lemma completeness
 Proof.
   intros K E R O g p.
   lemma step
-    : \forall (q : (\List[&K]) \Product (Menge.Ordered &K)),
-        (\forall (q' : (\List[&K]) \Product (Menge.Ordered &K)),
-          Induced (<)%n0 (measure &g) q' q ->
-          (\forall (w : &K) (y : &K),
-            w \in \pi_2 q' -> Graph.Directed.Edge w y &g ->
+    : \forall (q : (\List[K]) \Product (Menge.Ordered K)),
+        (\forall (q' : (\List[K]) \Product (Menge.Ordered K)),
+          Induced (<)%n0 (measure g) q' q ->
+          (\forall (w : K) (y : K),
+            w \in \pi_2 q' -> Graph.Directed.Edge w y g ->
             y \in \pi_2 q' \Disjunction y \in \pi_1 q') ->
-          (\forall (v : &K), v \in \pi_2 q' -> v \in search &g q')
-          \Conjunction (\forall (v : &K), v \in \pi_1 q' -> v \in search &g q')
-          \Conjunction (\forall (w : &K) (y : &K),
-                          w \in search &g q' -> Graph.Directed.Edge w y &g ->
-                          y \in search &g q')) ->
-        (\forall (w : &K) (y : &K),
-          w \in \pi_2 q -> Graph.Directed.Edge w y &g ->
+          (\forall (v : K), v \in \pi_2 q' -> v \in search g q')
+          \Conjunction (\forall (v : K), v \in \pi_1 q' -> v \in search g q')
+          \Conjunction (\forall (w : K) (y : K),
+                          w \in search g q' -> Graph.Directed.Edge w y g ->
+                          y \in search g q')) ->
+        (\forall (w : K) (y : K),
+          w \in \pi_2 q -> Graph.Directed.Edge w y g ->
           y \in \pi_2 q \Disjunction y \in \pi_1 q) ->
-        (\forall (v : &K), v \in \pi_2 q -> v \in search &g q)
-        \Conjunction (\forall (v : &K), v \in \pi_1 q -> v \in search &g q)
-        \Conjunction (\forall (w : &K) (y : &K),
-                        w \in search &g q -> Graph.Directed.Edge w y &g ->
-                        y \in search &g q).
+        (\forall (v : K), v \in \pi_2 q -> v \in search g q)
+        \Conjunction (\forall (v : K), v \in \pi_1 q -> v \in search g q)
+        \Conjunction (\forall (w : K) (y : K),
+                        w \in search g q -> Graph.Directed.Edge w y g ->
+                        y \in search g q).
   {
     intros q IH closed.
-    match &q with | introduction todo s end.
-    unfold \pi_1, \pi_2 in &closed |- *.
-    match &todo with | | x rest end.
-    - leibniz (searching.case.base &g &s) in |- *.
+    match q with | introduction todo s end.
+    unfold \pi_1, \pi_2 in closed |- *.
+    match todo with | | x rest end.
+    - leibniz (searching.case.base g s) in |- *.
       divide et impera.
       + ut supra.
       + divide et impera.
         * quod est absurdum.
         * intros w y z e.
-          let proof d := &closed &w &y &z &e.
-          match &d with | inside | c end.
-          -- ipso &inside.
-          -- ex &c quodlibet.
-    - match (Bool.Law.dichotomy (Menge.Ordered.belongs_to &x &s)) with | e | n end.
-      + leibniz (searching.skipping &g &x &rest &s &e) in |- *.
+          let proof d := closed w y z e.
+          match d with | inside | c end.
+          -- ipso inside.
+          -- ex c quodlibet.
+    - match (Bool.Law.dichotomy (Menge.Ordered.belongs_to x s)) with | e | n end.
+      + leibniz (searching.skipping g x rest s e) in |- *.
         lemma closed'
-          : \forall (w : &K) (y : &K),
-              w \in &s -> Graph.Directed.Edge w y &g ->
-              y \in &s \Disjunction y \in &rest.
+          : \forall (w : K) (y : K),
+              w \in s -> Graph.Directed.Edge w y g ->
+              y \in s \Disjunction y \in rest.
         {
           intros w y z f.
-          let proof d := &closed &w &y &z &f.
-          match &d with | inside | c end.
-          - disj &inside, _.
-          - leibniz (List.Law.membership.case.recurrence &y &x &rest) in &c.
-            match &c with | same | later end.
-            + leibniz &same in |- *.
-              disj &e, _.
-            + disj _, &later.
+          let proof d := closed w y z f.
+          match d with | inside | c end.
+          - disj inside, _.
+          - leibniz (List.Law.membership.case.recurrence y x rest) in c.
+            match c with | same | later end.
+            + leibniz same in |- *.
+              disj e, _.
+            + disj _, later.
         }
-        let proof all := &IH _ (Law1.measure.skipping &g &x &rest &s) &closed'.
-        match &all with | kept rest' end.
-        match &rest' with | listed closure end.
+        let proof all := IH _ (Law1.measure.skipping g x rest s) closed'.
+        match all with | kept rest' end.
+        match rest' with | listed closure end.
         divide et impera.
-        * ipso &kept.
+        * ipso kept.
         * divide et impera.
           --
             intros v c.
-            leibniz (List.Law.membership.case.recurrence &v &x &rest) in &c.
-            match &c with | same | later end.
+            leibniz (List.Law.membership.case.recurrence v x rest) in c.
+            match c with | same | later end.
             ++
-              leibniz &same in |- *.
-              ipso (&kept &x &e).
-            ++ ipso (&listed &v &later).
-          -- ipso &closure.
-      + leibniz (searching.visiting &g &x &rest &s &n) in |- *.
+              leibniz same in |- *.
+              ipso (kept x e).
+            ++ ipso (listed v later).
+          -- ipso closure.
+      + leibniz (searching.visiting g x rest s n) in |- *.
         lemma inserted
-          : \forall (w : &K),
-              w \in Menge.Ordered.insert &x &s \Biconditional w = &x \Disjunction w \in &s.
+          : \forall (w : K),
+              w \in Menge.Ordered.insert x s \Biconditional w = x \Disjunction w \in s.
         {
           intro w.
-          ipso (Menge.Ordered.Law.insertion.membership &x &w &s).
+          ipso (Menge.Ordered.Law.insertion.membership x w s).
         }
         lemma joined
-          : \forall (w : &K),
-              w \in ((Graph.Directed.successors &x &g) \into \List[&K]) ++ &rest
-              \Biconditional w \in ((Graph.Directed.successors &x &g) \into \List[&K])
-                  \Disjunction w \in &rest.
+          : \forall (w : K),
+              w \in ((Graph.Directed.successors x g) \into \List[K]) ++ rest
+              \Biconditional w \in ((Graph.Directed.successors x g) \into \List[K])
+                  \Disjunction w \in rest.
         {
           intro w.
           ipso
-            (List.Law.membership.distributivity.over.concatenation &w
-              ((Graph.Directed.successors &x &g) \into \List[&K]) &rest).
+            (List.Law.membership.distributivity.over.concatenation w
+              ((Graph.Directed.successors x g) \into \List[K]) rest).
         }
         lemma closed'
-          : \forall (w : &K) (y : &K),
-              w \in Menge.Ordered.insert &x &s -> Graph.Directed.Edge w y &g ->
-              y \in Menge.Ordered.insert &x &s
-              \Disjunction y \in ((Graph.Directed.successors &x &g) \into \List[&K]) ++ &rest.
+          : \forall (w : K) (y : K),
+              w \in Menge.Ordered.insert x s -> Graph.Directed.Edge w y g ->
+              y \in Menge.Ordered.insert x s
+              \Disjunction y \in ((Graph.Directed.successors x g) \into \List[K]) ++ rest.
         {
           intros w y z f.
-          modus aequans (&inserted &w), &z |- d.
-          match &d with | same | old end.
-          - leibniz &same in &f.
+          modus aequans (inserted w), z |- d.
+          match d with | same | old end.
+          - leibniz same in f.
             let proof next
               := modus aequans
-                (Menge.Ordered.Law.conversion.membership &y (Graph.Directed.successors &x &g)), &f.
-            ipso (_ \disj (modus aequans (&joined &y), (&next \disj _))).
-          - let proof d' := &closed &w &y &old &f.
-            match &d' with | inside | c end.
-            + ipso ((modus aequans (&inserted &y), (_ \disj &inside)) \disj _).
-            + leibniz (List.Law.membership.case.recurrence &y &x &rest) in &c.
-              match &c with | same | later end.
-              * ipso ((modus aequans (&inserted &y), (&same \disj _)) \disj _).
-              * ipso (_ \disj (modus aequans (&joined &y), (_ \disj &later))).
+                (Menge.Ordered.Law.conversion.membership y (Graph.Directed.successors x g)), f.
+            ipso (_ \disj (modus aequans (joined y), (next \disj _))).
+          - let proof d' := closed w y old f.
+            match d' with | inside | c end.
+            + ipso ((modus aequans (inserted y), (_ \disj inside)) \disj _).
+            + leibniz (List.Law.membership.case.recurrence y x rest) in c.
+              match c with | same | later end.
+              * ipso ((modus aequans (inserted y), (same \disj _)) \disj _).
+              * ipso (_ \disj (modus aequans (joined y), (_ \disj later))).
         }
-        let proof all := &IH _ (Law1.measure.visiting &g &x &rest &s &n) &closed'.
-        match &all with | kept rest' end.
-        match &rest' with | listed closure end.
+        let proof all := IH _ (Law1.measure.visiting g x rest s n) closed'.
+        match all with | kept rest' end.
+        match rest' with | listed closure end.
         divide et impera.
         * intros v z.
-          ipso (&kept &v (modus aequans (&inserted &v), (_ \disj &z))).
+          ipso (kept v (modus aequans (inserted v), (_ \disj z))).
         * divide et impera.
           --
             intros v c.
-            leibniz (List.Law.membership.case.recurrence &v &x &rest) in &c.
-            match &c with | same | later end.
+            leibniz (List.Law.membership.case.recurrence v x rest) in c.
+            match c with | same | later end.
             ++
-              leibniz &same in |- *.
-              ipso (&kept &x (modus aequans (&inserted &x), ((refl &x) \disj _))).
-            ++ ipso (&listed &v (modus aequans (&joined &v), (_ \disj &later))).
-          -- ipso &closure.
+              leibniz same in |- *.
+              ipso (kept x (modus aequans (inserted x), ((refl x) \disj _))).
+            ++ ipso (listed v (modus aequans (joined v), (_ \disj later))).
+          -- ipso closure.
   }
   ipso
-    (@WF.recursion ((\List[&K]) \Product (Menge.Ordered &K)) (Induced (<)%n0 (measure &g))
-      (\fun (q : (\List[&K]) \Product (Menge.Ordered &K)) .
-        (\forall (w : &K) (y : &K),
-          w \in \pi_2 q -> Graph.Directed.Edge w y &g ->
+    (@WF.recursion ((\List[K]) \Product (Menge.Ordered K)) (Induced (<)%n0 (measure g))
+      (\fun (q : (\List[K]) \Product (Menge.Ordered K)) .
+        (\forall (w : K) (y : K),
+          w \in \pi_2 q -> Graph.Directed.Edge w y g ->
           y \in \pi_2 q \Disjunction y \in \pi_1 q) ->
-        (\forall (v : &K), v \in \pi_2 q -> v \in search &g q)
-        \Conjunction (\forall (v : &K), v \in \pi_1 q -> v \in search &g q)
-        \Conjunction (\forall (w : &K) (y : &K),
-                        w \in search &g q -> Graph.Directed.Edge w y &g ->
-                        y \in search &g q))
-      (WF.induced.preservation (<)%n0 (measure &g) Nat0_less_than_well_founded)
-      &step &p).
+        (\forall (v : K), v \in \pi_2 q -> v \in search g q)
+        \Conjunction (\forall (v : K), v \in \pi_1 q -> v \in search g q)
+        \Conjunction (\forall (w : K) (y : K),
+                        w \in search g q -> Graph.Directed.Edge w y g ->
+                        y \in search g q))
+      (WF.induced.preservation (<)%n0 (measure g) Nat0_less_than_well_founded)
+      step p).
 Qed.
 
 End searching. (* Graph.Directed.Search.Depth.Law.searching *)
@@ -993,67 +993,67 @@ Proof.
   intros K E R O u v g.
   divide et impera.
   - intro h.
-    let proof m := modus aequans (Assert.Law.specification (test.reachable &u &v &g)), &h.
+    let proof m := modus aequans (Assert.Law.specification (test.reachable u v g)), h.
     lemma visited
-      : \forall (w : &K), w \in (\empty : Menge.Ordered &K) -> Graph.Directed.Reachable &u w &g.
+      : \forall (w : K), w \in (\empty : Menge.Ordered K) -> Graph.Directed.Reachable u w g.
     {
       intros w z.
-      ex (Menge.Ordered.Law.empty.membership &w &z) quodlibet.
+      ex (Menge.Ordered.Law.empty.membership w z) quodlibet.
     }
     lemma listed
-      : \forall (w : &K), w \in (&u :: []) -> Graph.Directed.Reachable &u w &g.
+      : \forall (w : K), w \in (u :: []) -> Graph.Directed.Reachable u w g.
     {
       intros w c.
-      match &c with | same | z end.
-      - leibniz &same in |- *.
-        ipso (Closure.Reflexive.Law.reflexivity &u).
-      - ex &z quodlibet.
+      match c with | same | z end.
+      - leibniz same in |- *.
+        ipso (Closure.Reflexive.Law.reflexivity u).
+      - ex z quodlibet.
     }
     ipso
-      (searching.soundness &g &u
-        ((&u :: []) \product {}%menge_ordered)
-        &visited &listed &v &m).
+      (searching.soundness g u
+        ((u :: []) \product {}%menge_ordered)
+        visited listed v m).
   - intro r.
     lemma closed
-      : \forall (w : &K) (y : &K),
-          w \in (\empty : Menge.Ordered &K) -> Graph.Directed.Edge w y &g ->
-          y \in (\empty : Menge.Ordered &K) \Disjunction y \in (&u :: []).
+      : \forall (w : K) (y : K),
+          w \in (\empty : Menge.Ordered K) -> Graph.Directed.Edge w y g ->
+          y \in (\empty : Menge.Ordered K) \Disjunction y \in (u :: []).
     {
       intros w y z f.
-      ex (Menge.Ordered.Law.empty.membership &w &z) quodlibet.
+      ex (Menge.Ordered.Law.empty.membership w z) quodlibet.
     }
     let proof all
-      := searching.completeness &g
-          ((&u :: []) \product {}%menge_ordered) &closed.
-    match &all with | _ rest end.
-    match &rest with | listed closure end.
-    lemma start : &u \in reachable.vertices &u &g.
+      := searching.completeness g
+          ((u :: []) \product {}%menge_ordered) closed.
+    match all with | _ rest end.
+    match rest with | listed closure end.
+    lemma start : u \in reachable.vertices u g.
     {
-      ipso (&listed &u ((refl &u) \disj _)).
+      ipso (listed u ((refl u) \disj _)).
     }
     lemma along
-      : \forall (a : &K) (b : &K),
-          Closure.Transitive (\fun (x : &K) (y : &K) . Graph.Directed.Edge x y &g) a b ->
-          a \in reachable.vertices &u &g -> b \in reachable.vertices &u &g.
+      : \forall (a : K) (b : K),
+          Closure.Transitive (\fun (x : K) (y : K) . Graph.Directed.Edge x y g) a b ->
+          a \in reachable.vertices u g -> b \in reachable.vertices u g.
     {
       ipso
-        (Closure.Transitive.induction &K (\fun (x : &K) (y : &K) . Graph.Directed.Edge x y &g)
-          (\fun (a : &K) (b : &K) .
-            a \in reachable.vertices &u &g -> b \in reachable.vertices &u &g)
-          (\fun (a : &K) (b : &K) . \swap (&closure a b))
-          (\fun (a : &K) (b : &K) (c : &K) (f : Graph.Directed.Edge a b &g)
-              (t : Closure.Transitive (\fun (x : &K) (y : &K) . Graph.Directed.Edge x y &g) b c)
-              (IH : b \in reachable.vertices &u &g -> c \in reachable.vertices &u &g)
-              (z : a \in reachable.vertices &u &g) .
-            IH (&closure a b z f))).
+        (Closure.Transitive.induction K (\fun (x : K) (y : K) . Graph.Directed.Edge x y g)
+          (\fun (a : K) (b : K) .
+            a \in reachable.vertices u g -> b \in reachable.vertices u g)
+          (\fun (a : K) (b : K) . \swap (closure a b))
+          (\fun (a : K) (b : K) (c : K) (f : Graph.Directed.Edge a b g)
+              (t : Closure.Transitive (\fun (x : K) (y : K) . Graph.Directed.Edge x y g) b c)
+              (IH : b \in reachable.vertices u g -> c \in reachable.vertices u g)
+              (z : a \in reachable.vertices u g) .
+            IH (closure a b z f))).
     }
-    unfold Graph.Directed.Reachable in &r.
-    match &r with | same | path end.
-    + leibniz (symm &same) in |- *.
-      ipso (modus aequans (Assert.Law.specification (test.reachable &u &u &g)), &start).
+    unfold Graph.Directed.Reachable in r.
+    match r with | same | path end.
+    + leibniz (symm same) in |- *.
+      ipso (modus aequans (Assert.Law.specification (test.reachable u u g)), start).
     + ipso
-        (modus aequans (Assert.Law.specification (test.reachable &u &v &g)),
-          (&along &u &v &path &start)).
+        (modus aequans (Assert.Law.specification (test.reachable u v g)),
+          (along u v path start)).
 Qed.
 
 End reachability. (* Graph.Directed.Search.Depth.Law.reachability *)

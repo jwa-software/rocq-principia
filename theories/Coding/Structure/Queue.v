@@ -338,13 +338,13 @@ Lemma conversion
 Proof.
   intros A k l.
   leibniz
-    -> (conversion.into.list.computation (List.reverse (List.drop &k &l)) (List.take &k &l)),
-    -> (conversion.into.list.computation [] &l)
+    -> (conversion.into.list.computation (List.reverse (List.drop k l)) (List.take k l)),
+    -> (conversion.into.list.computation [] l)
     in |- *.
   let proof r
-    := List.Law.reversal.antidistributivity.over.concatenation (List.take &k &l) (List.drop &k &l).
-  leibniz (List.Law.splitting.decomposition &l &k) in &r.
-  ipso &r.
+    := List.Law.reversal.antidistributivity.over.concatenation (List.take k l) (List.drop k l).
+  leibniz (List.Law.splitting.decomposition l k) in r.
+  ipso r.
 Qed.
 
 End rear. (* Queue.DE.Law.balancing.rear *)
@@ -359,19 +359,19 @@ Lemma conversion
 Proof.
   intros A k l.
   leibniz
-    -> (conversion.into.list.computation (List.take &k &l) (List.reverse (List.drop &k &l))),
-    -> (conversion.into.list.computation &l [])
+    -> (conversion.into.list.computation (List.take k l) (List.reverse (List.drop k l))),
+    -> (conversion.into.list.computation l [])
     in |- *.
   let proof z
-    : List.reverse (@List.Nil &A) = []
+    : List.reverse (@List.Nil A) = []
     := Identity.reflexivity _.
   leibniz
-    -> &z,
-    -> (List.Law.concatenation.right.identity &l)
+    -> z,
+    -> (List.Law.concatenation.right.identity l)
     in |- *.
-  euclid List.take &k &l ++ List.reverse (List.reverse (List.drop &k &l))
-    = List.take &k &l ++ List.drop &k &l per List.Law.reversal.involution (List.drop &k &l)
-    = &l                                 per List.Law.splitting.decomposition &l &k.
+  euclid List.take k l ++ List.reverse (List.reverse (List.drop k l))
+    = List.take k l ++ List.drop k l per List.Law.reversal.involution (List.drop k l)
+    = l                                 per List.Law.splitting.decomposition l k.
 Qed.
 
 End front. (* Queue.DE.Law.balancing.front *)
@@ -381,17 +381,17 @@ Theorem conversion
   : \forall {A : \Universe} (d : DE A), (balance d) \into \List[A] = d \into \List[A].
 Proof.
   intros A d.
-  match &d with | f r end.
-  match &f with | | a f1 end.
-  - match &r with | | b r1 end.
+  match d with | f r end.
+  match f with | | a f1 end.
+  - match r with | | b r1 end.
     + quod idem est.
-    + match &r1 with | | c r2 end.
+    + match r1 with | | c r2 end.
       * quod idem est.
-      * ipso (balancing.rear.conversion _ (&b :: &c :: &r2)).
-  - match &f1 with | | a' f2 end.
+      * ipso (balancing.rear.conversion _ (b :: c :: r2)).
+  - match f1 with | | a' f2 end.
     + quod idem est.
-    + match &r with | | b r1 end.
-      * ipso (balancing.front.conversion _ (&a :: &a' :: &f2)).
+    + match r with | | b r1 end.
+      * ipso (balancing.front.conversion _ (a :: a' :: f2)).
       * quod idem est.
 Qed.
 
@@ -407,17 +407,17 @@ Theorem conversion
       (push.front a d) \into \List[A] = a :: (d \into \List[A]).
 Proof.
   intros A a d.
-  match &d with | f r end.
+  match d with | f r end.
   let proof e
-    : push.front &a (DE.introduction &f &r) = balance (DE.introduction (&a :: &f) &r)
+    : push.front a (DE.introduction f r) = balance (DE.introduction (a :: f) r)
     := Identity.reflexivity _.
-  leibniz &e in |- *.
-  leibniz (balancing.conversion (DE.introduction (&a :: &f) &r)) in |- *.
+  leibniz e in |- *.
+  leibniz (balancing.conversion (DE.introduction (a :: f) r)) in |- *.
   leibniz
-    -> (conversion.into.list.computation (&a :: &f) &r),
-    -> (conversion.into.list.computation &f &r)
+    -> (conversion.into.list.computation (a :: f) r),
+    -> (conversion.into.list.computation f r)
     in |- *.
-  ipso (List.Law.concatenation.case.recurrence &a &f (List.reverse &r)).
+  ipso (List.Law.concatenation.case.recurrence a f (List.reverse r)).
 Qed.
 
 End front. (* Queue.DE.Law.pushing.front *)
@@ -430,20 +430,20 @@ Theorem conversion
       (push.rear a d) \into \List[A] = List.append a (d \into \List[A]).
 Proof.
   intros A a d.
-  match &d with | f r end.
+  match d with | f r end.
   let proof e
-    : push.rear &a (DE.introduction &f &r) = balance (DE.introduction &f (&a :: &r))
+    : push.rear a (DE.introduction f r) = balance (DE.introduction f (a :: r))
     := Identity.reflexivity _.
-  leibniz &e in |- *.
-  leibniz (balancing.conversion (DE.introduction &f (&a :: &r))) in |- *.
+  leibniz e in |- *.
+  leibniz (balancing.conversion (DE.introduction f (a :: r))) in |- *.
   leibniz
-    -> (conversion.into.list.computation &f (&a :: &r)),
-    -> (conversion.into.list.computation &f &r)
+    -> (conversion.into.list.computation f (a :: r)),
+    -> (conversion.into.list.computation f r)
     in |- *.
   unfold List.append in |- *.
   leibniz
-    -> (List.Law.reversal.case.recurrence &a &r),
-    -> (List.Law.concatenation.associativity &f (List.reverse &r) (&a :: []))
+    -> (List.Law.reversal.case.recurrence a r),
+    -> (List.Law.concatenation.associativity f (List.reverse r) (a :: []))
     in |- *.
   quod idem est.
 Qed.
@@ -463,50 +463,50 @@ Theorem conversion
       = List.pop (d \into \List[A]).
 Proof.
   intros A d.
-  match &d with | f r end.
-  match &f with | | a f' end.
+  match d with | f r end.
+  match f with | | a f' end.
   - let proof e
-      : pop.front (DE.introduction [] &r)
-        = match List.reverse &r with
+      : pop.front (DE.introduction [] r)
+        = match List.reverse r with
           | []     => None
           | a :: f => Some (a \product (balance (DE.introduction f [])))
           end
       := Identity.reflexivity _.
     leibniz
-      -> &e,
-      -> (conversion.into.list.computation [] &r)
+      -> e,
+      -> (conversion.into.list.computation [] r)
       in |- *.
-    match (List.reverse &r) with | | a f end.
+    match (List.reverse r) with | | a f end.
     + quod idem est.
     + let proof g
-        : (Product.map.second (\into \List[&A]))
-            \map (Some (&a \product (balance (DE.introduction &f []))))
-          = Some (&a \product ((balance (DE.introduction &f [])) \into \List[&A]))
+        : (Product.map.second (\into \List[A]))
+            \map (Some (a \product (balance (DE.introduction f []))))
+          = Some (a \product ((balance (DE.introduction f [])) \into \List[A]))
         := Identity.reflexivity _.
-      leibniz &g in |- *.
-      leibniz (balancing.conversion (DE.introduction &f [])) in |- *.
-      leibniz (conversion.into.list.computation &f []) in |- *.
+      leibniz g in |- *.
+      leibniz (balancing.conversion (DE.introduction f [])) in |- *.
+      leibniz (conversion.into.list.computation f []) in |- *.
       simpl.
       let proof z
-        : List.reverse (@List.Nil &A) = []
+        : List.reverse (@List.Nil A) = []
         := Identity.reflexivity _.
       leibniz
-        -> &z,
-        -> (List.Law.concatenation.right.identity &f)
+        -> z,
+        -> (List.Law.concatenation.right.identity f)
         in |- *.
       quod idem est.
   - let proof g
-      : (Product.map.second (\into \List[&A]))
-          \map (pop.front (DE.introduction (&a :: &f') &r))
-        = Some (&a \product ((balance (DE.introduction &f' &r)) \into \List[&A]))
+      : (Product.map.second (\into \List[A]))
+          \map (pop.front (DE.introduction (a :: f') r))
+        = Some (a \product ((balance (DE.introduction f' r)) \into \List[A]))
       := Identity.reflexivity _.
-    leibniz &g in |- *.
-    leibniz (balancing.conversion (DE.introduction &f' &r)) in |- *.
+    leibniz g in |- *.
+    leibniz (balancing.conversion (DE.introduction f' r)) in |- *.
     leibniz
-      -> (conversion.into.list.computation &f' &r),
-      -> (conversion.into.list.computation (&a :: &f') &r)
+      -> (conversion.into.list.computation f' r),
+      -> (conversion.into.list.computation (a :: f') r)
       in |- *.
-    ipso (congru List.pop, (List.Law.concatenation.case.recurrence &a &f' (List.reverse &r))).
+    ipso (congru List.pop, (List.Law.concatenation.case.recurrence a f' (List.reverse r))).
 Qed.
 
 End front. (* Queue.DE.Law.popping.front *)
@@ -522,60 +522,60 @@ Theorem conversion
       = List.pop (List.reverse (d \into \List[A])).
 Proof.
   intros A d.
-  match &d with | f r end.
-  match &r with | | a r' end.
+  match d with | f r end.
+  match r with | | a r' end.
   - let proof e
-      : pop.rear (DE.introduction &f [])
-        = match List.reverse &f with
+      : pop.rear (DE.introduction f [])
+        = match List.reverse f with
           | []     => None
           | a :: r => Some (a \product (balance (DE.introduction [] r)))
           end
       := Identity.reflexivity _.
     let proof z
-      : List.reverse (@List.Nil &A) = []
+      : List.reverse (@List.Nil A) = []
       := Identity.reflexivity _.
     leibniz
-      -> &e,
-      -> (conversion.into.list.computation &f []),
-      -> &z,
-      -> (List.Law.concatenation.right.identity &f)
+      -> e,
+      -> (conversion.into.list.computation f []),
+      -> z,
+      -> (List.Law.concatenation.right.identity f)
       in |- *.
-    match (List.reverse &f) with | | a r end.
+    match (List.reverse f) with | | a r end.
     + quod idem est.
     + let proof g
-        : (Product.map.second (\fun (d' : DE &A) . List.reverse (d' \into \List[&A])))
-            \map (Some (&a \product (balance (DE.introduction [] &r))))
-          = Some (&a \product (List.reverse ((balance (DE.introduction [] &r)) \into \List[&A])))
+        : (Product.map.second (\fun (d' : DE A) . List.reverse (d' \into \List[A])))
+            \map (Some (a \product (balance (DE.introduction [] r))))
+          = Some (a \product (List.reverse ((balance (DE.introduction [] r)) \into \List[A])))
         := Identity.reflexivity _.
-      leibniz &g in |- *.
-      leibniz (balancing.conversion (DE.introduction [] &r)) in |- *.
-      euclid Some (&a \product List.reverse ((DE.introduction [] &r) \into \List[&A]))
-        = Some (&a \product List.reverse (List.reverse &r)) per definitionem
-        = Some (&a \product &r)                             per List.Law.reversal.involution &r
-        = List.pop (&a :: &r)                               per definitionem.
+      leibniz g in |- *.
+      leibniz (balancing.conversion (DE.introduction [] r)) in |- *.
+      euclid Some (a \product List.reverse ((DE.introduction [] r) \into \List[A]))
+        = Some (a \product List.reverse (List.reverse r)) per definitionem
+        = Some (a \product r)                             per List.Law.reversal.involution r
+        = List.pop (a :: r)                               per definitionem.
   - let proof g
-      : (Product.map.second (\fun (d' : DE &A) . List.reverse (d' \into \List[&A])))
-          \map (pop.rear (DE.introduction &f (&a :: &r')))
-        = Some (&a \product (List.reverse ((balance (DE.introduction &f &r')) \into \List[&A])))
+      : (Product.map.second (\fun (d' : DE A) . List.reverse (d' \into \List[A])))
+          \map (pop.rear (DE.introduction f (a :: r')))
+        = Some (a \product (List.reverse ((balance (DE.introduction f r')) \into \List[A])))
       := Identity.reflexivity _.
-    leibniz &g in |- *.
-    leibniz (balancing.conversion (DE.introduction &f &r')) in |- *.
+    leibniz g in |- *.
+    leibniz (balancing.conversion (DE.introduction f r')) in |- *.
     leibniz
-      -> (conversion.into.list.computation &f &r'),
-      -> (conversion.into.list.computation &f (&a :: &r'))
+      -> (conversion.into.list.computation f r'),
+      -> (conversion.into.list.computation f (a :: r'))
       in |- *.
-    leibniz (List.Law.reversal.antidistributivity.over.concatenation &f (List.reverse &r')) in |- *.
+    leibniz (List.Law.reversal.antidistributivity.over.concatenation f (List.reverse r')) in |- *.
     let proof s
-      : List.reverse (&a :: &r') = List.append &a (List.reverse &r')
-      := List.Law.reversal.case.recurrence &a &r'.
-    leibniz &s in |- *.
+      : List.reverse (a :: r') = List.append a (List.reverse r')
+      := List.Law.reversal.case.recurrence a r'.
+    leibniz s in |- *.
     leibniz
       (List.Law.reversal.antidistributivity.over.concatenation
-        &f (List.append &a (List.reverse &r')))
+        f (List.append a (List.reverse r')))
       in |- *.
-    leibniz (List.Law.appending.reversal &a (List.reverse &r')) in |- *.
-    leibniz (List.Law.reversal.involution &r') in |- *.
-    ipso (congru List.pop, (List.Law.concatenation.case.recurrence &a &r' (List.reverse &f))).
+    leibniz (List.Law.appending.reversal a (List.reverse r')) in |- *.
+    leibniz (List.Law.reversal.involution r') in |- *.
+    ipso (congru List.pop, (List.Law.concatenation.case.recurrence a r' (List.reverse f))).
 Qed.
 
 End rear. (* Queue.DE.Law.popping.rear *)
@@ -594,10 +594,10 @@ Theorem conversion
   : \forall {A : \Universe} (d : DE A), top.front d = List.head (d \into \List[A]).
 Proof.
   intros A d.
-  match &d with | f r end.
-  match &f with | | a f' end.
+  match d with | f r end.
+  match f with | | a f' end.
   - quod idem est.
-  - ipso (congru List.head, (List.Law.concatenation.case.recurrence &a &f' (List.reverse &r))).
+  - ipso (congru List.head, (List.Law.concatenation.case.recurrence a f' (List.reverse r))).
 Qed.
 
 End front. (* Queue.DE.Law.retrieval.front *)
@@ -609,42 +609,42 @@ Theorem conversion
   : \forall {A : \Universe} (d : DE A), top.rear d = List.last (d \into \List[A]).
 Proof.
   intros A d.
-  match &d with | f r end.
+  match d with | f r end.
   apply \delta-reduction List.last to |- *.
   apply \beta-reduction to |- *.
-  match &r with | | a r' end.
+  match r with | | a r' end.
   - let proof e
-      : top.rear (DE.introduction &f []) = List.head (List.reverse &f)
+      : top.rear (DE.introduction f []) = List.head (List.reverse f)
       := Identity.reflexivity _.
     let proof z
-      : List.reverse (@List.Nil &A) = []
+      : List.reverse (@List.Nil A) = []
       := Identity.reflexivity _.
     leibniz
-      -> &e,
-      -> (conversion.into.list.computation &f []),
-      -> &z,
-      -> (List.Law.concatenation.right.identity &f)
+      -> e,
+      -> (conversion.into.list.computation f []),
+      -> z,
+      -> (List.Law.concatenation.right.identity f)
       in |- *.
     quod idem est.
   - let proof e
-      : top.rear (DE.introduction &f (&a :: &r')) = Some &a
+      : top.rear (DE.introduction f (a :: r')) = Some a
       := Identity.reflexivity _.
     let proof s
-      : List.reverse (&a :: &r') = List.append &a (List.reverse &r')
-      := List.Law.reversal.case.recurrence &a &r'.
+      : List.reverse (a :: r') = List.append a (List.reverse r')
+      := List.Law.reversal.case.recurrence a r'.
     leibniz
-      -> &e,
-      -> (conversion.into.list.computation &f (&a :: &r')),
-      -> &s
+      -> e,
+      -> (conversion.into.list.computation f (a :: r')),
+      -> s
       in |- *.
     leibniz
       (List.Law.reversal.antidistributivity.over.concatenation
-        &f (List.append &a (List.reverse &r')))
+        f (List.append a (List.reverse r')))
       in |- *.
-    leibniz (List.Law.appending.reversal &a (List.reverse &r')) in |- *.
+    leibniz (List.Law.appending.reversal a (List.reverse r')) in |- *.
     ipso
       (congru List.head,
-        (List.Law.concatenation.case.recurrence &a (List.reverse (List.reverse &r')) (List.reverse &f))).
+        (List.Law.concatenation.case.recurrence a (List.reverse (List.reverse r')) (List.reverse f))).
 Qed.
 
 End rear. (* Queue.DE.Law.retrieval.rear *)
@@ -669,7 +669,7 @@ Theorem reflection
 Proof.
   intros A C a d.
   unfold belongs_to in |- *.
-  ipso (List.Law.membership.reflection &a (&d \into \List[&A])).
+  ipso (List.Law.membership.reflection a (d \into \List[A])).
 Qed.
 
 End membership. (* Queue.DE.Law.membership *)
@@ -682,7 +682,7 @@ Theorem specification
       List.collect (Iterable.seed d) = d \into \List[A].
 Proof.
   intros A d.
-  ipso (List.Law.collection.identity (&d \into \List[&A])).
+  ipso (List.Law.collection.identity (d \into \List[A])).
 Qed.
 
 End iteration. (* Queue.DE.Law.iteration *)
@@ -798,16 +798,16 @@ Theorem conversion
   : \forall {A : \Universe} (q : Queue A), (balance q) \into \List[A] = q \into \List[A].
 Proof.
   intros A q.
-  match &q with | front rear end.
-  match &front with | | a front' end.
+  match q with | front rear end.
+  match front with | | a front' end.
   - simpl.
     leibniz
-      -> (conversion.into.list.computation (List.reverse &rear) []),
-      -> (conversion.into.list.computation [] &rear)
+      -> (conversion.into.list.computation (List.reverse rear) []),
+      -> (conversion.into.list.computation [] rear)
       in |- *.
     unfold List.reverse at 2 in |- *.
     simpl.
-    leibniz (List.Law.concatenation.right.identity (List.reverse &rear)) in |- *.
+    leibniz (List.Law.concatenation.right.identity (List.reverse rear)) in |- *.
     quod idem est.
   - quod idem est.
 Qed.
@@ -822,21 +822,21 @@ Theorem conversion
       (push a q) \into \List[A] = List.append a (q \into \List[A]).
 Proof.
   intros A a q.
-  match &q with | front rear end.
+  match q with | front rear end.
   let proof e
-    : push &a (Queue.introduction &front &rear)
-                  = balance (Queue.introduction &front (&a :: &rear))
+    : push a (Queue.introduction front rear)
+                  = balance (Queue.introduction front (a :: rear))
     := Identity.reflexivity _.
-  leibniz &e in |- *.
-  leibniz (balancing.conversion (Queue.introduction &front (&a :: &rear))) in |- *.
+  leibniz e in |- *.
+  leibniz (balancing.conversion (Queue.introduction front (a :: rear))) in |- *.
   leibniz
-    -> (conversion.into.list.computation &front (&a :: &rear)),
-    -> (conversion.into.list.computation &front &rear)
+    -> (conversion.into.list.computation front (a :: rear)),
+    -> (conversion.into.list.computation front rear)
     in |- *.
   unfold List.append in |- *.
   leibniz
-    -> (List.Law.reversal.case.recurrence &a &rear),
-    -> (List.Law.concatenation.associativity &front (List.reverse &rear) (&a :: []))
+    -> (List.Law.reversal.case.recurrence a rear),
+    -> (List.Law.concatenation.associativity front (List.reverse rear) (a :: []))
     in |- *.
   quod idem est.
 Qed.
@@ -852,35 +852,35 @@ Theorem conversion
       = List.pop (q \into \List[A]).
 Proof.
   intros A q.
-  match &q with | front rear end.
-  match &front with | | a front' end.
+  match q with | front rear end.
+  match front with | | a front' end.
   -
     apply \delta-reduction (_ \map _) to |- *.
     apply \beta-reduction to |- *.
     simpl.
-    leibniz (conversion.into.list.computation [] &rear) in |- *.
-    match (List.reverse &rear) with | | a front end.
+    leibniz (conversion.into.list.computation [] rear) in |- *.
+    match (List.reverse rear) with | | a front end.
     + quod idem est.
     + simpl.
-      leibniz (conversion.into.list.computation &front []) in |- *.
+      leibniz (conversion.into.list.computation front []) in |- *.
       apply \delta-reduction List.reverse to |- *.
       apply \beta-reduction to |- *.
       simpl.
-      leibniz (List.Law.concatenation.right.identity &front) in |- *.
+      leibniz (List.Law.concatenation.right.identity front) in |- *.
       quod idem est.
   - (* [simpl] would open [balance] too, so the two steps before it are stated. *)
     let proof e
-      : (Product.map.second (\into \List[&A]))
-          \map (pop (Queue.introduction (&a :: &front') &rear))
-        = Some (&a \product ((balance (Queue.introduction &front' &rear)) \into \List[&A]))
+      : (Product.map.second (\into \List[A]))
+          \map (pop (Queue.introduction (a :: front') rear))
+        = Some (a \product ((balance (Queue.introduction front' rear)) \into \List[A]))
       := Identity.reflexivity _.
-    leibniz &e in |- *.
-    leibniz (balancing.conversion (Queue.introduction &front' &rear)) in |- *.
+    leibniz e in |- *.
+    leibniz (balancing.conversion (Queue.introduction front' rear)) in |- *.
     leibniz
-      -> (conversion.into.list.computation &front' &rear),
-      -> (conversion.into.list.computation (&a :: &front') &rear)
+      -> (conversion.into.list.computation front' rear),
+      -> (conversion.into.list.computation (a :: front') rear)
       in |- *.
-    ipso (congru List.pop, (List.Law.concatenation.case.recurrence &a &front' (List.reverse &rear))).
+    ipso (congru List.pop, (List.Law.concatenation.case.recurrence a front' (List.reverse rear))).
 Qed.
 
 End popping. (* Queue.Law.popping *)
@@ -893,10 +893,10 @@ Theorem conversion
   : \forall {A : \Universe} (q : Queue A), top q = List.head (q \into \List[A]).
 Proof.
   intros A q.
-  match &q with | front rear end.
-  match &front with | | a front' end.
+  match q with | front rear end.
+  match front with | | a front' end.
   - quod idem est.
-  - ipso (congru List.head, (List.Law.concatenation.case.recurrence &a &front' (List.reverse &rear))).
+  - ipso (congru List.head, (List.Law.concatenation.case.recurrence a front' (List.reverse rear))).
 Qed.
 
 End retrieval. (* Queue.Law.retrieval *)
@@ -919,7 +919,7 @@ Theorem reflection
 Proof.
   intros A C a q.
   unfold belongs_to in |- *.
-  ipso (List.Law.membership.reflection &a (&q \into \List[&A])).
+  ipso (List.Law.membership.reflection a (q \into \List[A])).
 Qed.
 
 End membership. (* Queue.Law.membership *)
@@ -932,7 +932,7 @@ Theorem specification
       List.collect (Iterable.seed q) = q \into \List[A].
 Proof.
   intros A q.
-  ipso (List.Law.collection.identity (&q \into \List[&A])).
+  ipso (List.Law.collection.identity (q \into \List[A])).
 Qed.
 
 End iteration. (* Queue.Law.iteration *)

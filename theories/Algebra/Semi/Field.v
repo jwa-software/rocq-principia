@@ -47,8 +47,8 @@ Theorem symmetry
       \neg (x = zero) -> mul (inverse x) x = one.
 Proof.
   intros A add zero mul one inverse F x n.
-  leibniz (Commutative.commutativity (op := &mul) (&inverse &x) &x) in |- *.
-  ipso (inversion &x &n).
+  leibniz (Commutative.commutativity (op := mul) (inverse x) x) in |- *.
+  ipso (inversion x n).
 Qed.
 
 End inversion. (* Semi.Field.Law.inversion *)
@@ -65,25 +65,25 @@ Theorem integrality
       -> \forall (x : A) (y : A), mul x y = zero -> x = zero \Disjunction y = zero.
 Proof.
   intros A add zero mul one inverse F decision x y h.
-  match (&decision &x) with | z | n end.
-  - ipso (&z \disj _).
-  - lemma u : &mul (&inverse &x) &x = &one.
+  match (decision x) with | z | n end.
+  - ipso (z \disj _).
+  - lemma u : mul (inverse x) x = one.
     {
-      ipso (inversion.symmetry &x &n).
+      ipso (inversion.symmetry x n).
     }
-    lemma w : &y = &zero.
+    lemma w : y = zero.
     {
-      match (Monoid.identity (op := &mul) &y) with | l _ end.
+      match (Monoid.identity (op := mul) y) with | l _ end.
       leibniz?
-        &l,
-        &u,
-        (Associative.associativity (op := &mul) (&inverse &x) &x &y),
-        &h
+        l,
+        u,
+        (Associative.associativity (op := mul) (inverse x) x y),
+        h
         in |- *.
-      match (Annihilative.annihilativity (op := &mul) (&inverse &x)) with | _ r end.
-      ipso &r.
+      match (Annihilative.annihilativity (op := mul) (inverse x)) with | _ r end.
+      ipso r.
     }
-    ipso (_ \disj &w).
+    ipso (_ \disj w).
 Qed.
 
 End Law. (* Semi.Field.Law *)

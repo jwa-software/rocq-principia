@@ -455,7 +455,7 @@ Theorem reflection
       Assert (belongs_to v g) \Biconditional v \in g.
 Proof.
   intros K E R O v g.
-  ipso (Assert.Law.specification (belongs_to &v &g)).
+  ipso (Assert.Law.specification (belongs_to v g)).
 Qed.
 
 End membership. (* Graph.Directed.Law.membership *)
@@ -470,7 +470,7 @@ Theorem reflection
 Proof.
   intros K E R O u v g.
   unfold Edge in |- *.
-  ipso (Assert.Law.specification (test.edge &u &v &g)).
+  ipso (Assert.Law.specification (test.edge u v g)).
 Qed.
 
 End adjacency. (* Graph.Directed.Law.adjacency *)
@@ -483,7 +483,7 @@ Theorem membership
       v \notin (\empty : Directed _).
 Proof.
   intros K E R O v c.
-  ex &c quodlibet.
+  ex c quodlibet.
 Qed.
 
 (* Graph.Directed.Law.empty.adjacency *)
@@ -502,9 +502,9 @@ Theorem validity
       Valid ((\empty : T K)).
 Proof.
   intros K E R O u v h.
-  unfold Edge in &h.
-  leibniz (empty.adjacency &u &v) in &h.
-  ex &h quodlibet.
+  unfold Edge in h.
+  leibniz (empty.adjacency u v) in h.
+  ex h quodlibet.
 Qed.
 
 End empty. (* Graph.Directed.Law.empty *)
@@ -520,10 +520,10 @@ Theorem membership
       x \in insert.vertex v g \Biconditional x = v \Disjunction x \in g.
 Proof.
   intros K E R O v x g.
-  match &g : Directed with | introduction m end.
+  match g : Directed with | introduction m end.
   ipso
-    (Map.Ordered.Law.insertion.membership &x &v (successors &v (Graph.Directed.introduction &m))
-      &m).
+    (Map.Ordered.Law.insertion.membership x v (successors v (Graph.Directed.introduction m))
+      m).
 Qed.
 
 (* The successors of every vertex stay as they are. *)
@@ -534,22 +534,22 @@ Theorem adjacency
       test.edge x y (insert.vertex v g) = test.edge x y g.
 Proof.
   intros K E R O v x y g.
-  match &g : Directed with | introduction m end.
+  match g : Directed with | introduction m end.
   unfold test.edge, insert.vertex in |- *.
-  match (Bool.Law.dichotomy (&x == &v)) with | e | n end.
-  - let proof same := modus aequans (Setoid.Decidable.reflection &x &v), &e.
-    leibniz &same in |- *.
+  match (Bool.Law.dichotomy (x == v)) with | e | n end.
+  - let proof same := modus aequans (Setoid.Decidable.reflection x v), e.
+    leibniz same in |- *.
     unfold successors in |- *.
     leibniz
-      (Map.Ordered.Law.insertion.retrieval &v
-        (Option.unwrap.or {}%menge_ordered (Map.Ordered.find &v &m)) &m)
+      (Map.Ordered.Law.insertion.retrieval v
+        (Option.unwrap.or {}%menge_ordered (Map.Ordered.find v m)) m)
       in |- *.
     quod idem est.
-  - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &v), &n.
+  - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation x v), n.
     unfold successors in |- *.
     leibniz
-      (Map.Ordered.Law.insertion.independence &x &v
-        (Option.unwrap.or {}%menge_ordered (Map.Ordered.find &v &m)) &m &different)
+      (Map.Ordered.Law.insertion.independence x v
+        (Option.unwrap.or {}%menge_ordered (Map.Ordered.find v m)) m different)
       in |- *.
     quod idem est.
 Qed.
@@ -561,12 +561,12 @@ Theorem validity
       Valid g -> Valid (insert.vertex v g).
 Proof.
   intros K E R O v g valid x y h.
-  unfold Edge in &h.
-  leibniz (insertion.vertex.adjacency &v &x &y &g) in &h.
+  unfold Edge in h.
+  leibniz (insertion.vertex.adjacency v x y g) in h.
   let proof inside
-    : &y \in &g
-    := &valid &x &y &h.
-  ipso (modus aequans (insertion.vertex.membership &v &y &g), (_ \disj &inside)).
+    : y \in g
+    := valid x y h.
+  ipso (modus aequans (insertion.vertex.membership v y g), (_ \disj inside)).
 Qed.
 
 End vertex. (* Graph.Directed.Law.insertion.vertex *)
@@ -580,25 +580,25 @@ Theorem membership
       x \in insert.edge u v g \Biconditional x = u \Disjunction x = v \Disjunction x \in g.
 Proof.
   intros K E R O u v x g.
-  match (insert.vertex &v &g) : Directed with | introduction inner end |- f.
+  match (insert.vertex v g) : Directed with | introduction inner end |- f.
   lemma built
-    : insert.edge &u &v &g
+    : insert.edge u v g
       = Graph.Directed.introduction
           (Map.Ordered.insert
-            (&u \product (Menge.Ordered.insert &v (successors &u (insert.vertex &v &g)))) &inner).
+            (u \product (Menge.Ordered.insert v (successors u (insert.vertex v g)))) inner).
   {
     unfold insert.edge in |- *.
-    leibniz &f in |- *.
+    leibniz f in |- *.
     quod idem est.
   }
-  let proof kept := insertion.vertex.membership &v &x &g.
-  leibniz &f in &kept.
-  leibniz &built in |- *.
+  let proof kept := insertion.vertex.membership v x g.
+  leibniz f in kept.
+  leibniz built in |- *.
   ipso
     (Biconditional.Law.transitivity
-      (Map.Ordered.Law.insertion.membership &x &u
-        (Menge.Ordered.insert &v (successors &u (insert.vertex &v &g))) &inner)
-      (Disjunction.Law.congruence (Biconditional.Law.reflexivity (&x = &u)) &kept)).
+      (Map.Ordered.Law.insertion.membership x u
+        (Menge.Ordered.insert v (successors u (insert.vertex v g))) inner)
+      (Disjunction.Law.congruence (Biconditional.Law.reflexivity (x = u)) kept)).
 Qed.
 
 (* Graph.Directed.Law.insertion.edge.adjacency *)
@@ -610,75 +610,75 @@ Theorem adjacency
 Proof.
   intros K E R O u v x y g.
   lemma here
-    : \forall (w : &K) (s : Menge.Ordered &K) (m : Map.Ordered &K (Menge.Ordered &K)),
+    : \forall (w : K) (s : Menge.Ordered K) (m : Map.Ordered K (Menge.Ordered K)),
         successors w (Graph.Directed.introduction (Map.Ordered.insert (w \product s) m)) = s.
   {
     intros w s m.
     unfold successors in |- *.
-    leibniz (Map.Ordered.Law.insertion.retrieval &w &s &m) in |- *.
+    leibniz (Map.Ordered.Law.insertion.retrieval w s m) in |- *.
     quod idem est.
   }
   lemma there
-    : \forall (w : &K) (z : &K) (s : Menge.Ordered &K) (m : Map.Ordered &K (Menge.Ordered &K)),
+    : \forall (w : K) (z : K) (s : Menge.Ordered K) (m : Map.Ordered K (Menge.Ordered K)),
         \neg (w = z) ->
         successors w (Graph.Directed.introduction (Map.Ordered.insert (z \product s) m))
         = successors w (Graph.Directed.introduction m).
   {
     intros w z s m d.
     unfold successors in |- *.
-    leibniz (Map.Ordered.Law.insertion.independence &w &z &s &m &d) in |- *.
+    leibniz (Map.Ordered.Law.insertion.independence w z s m d) in |- *.
     quod idem est.
   }
-  match (insert.vertex &v &g) : Directed with | introduction inner end |- f.
+  match (insert.vertex v g) : Directed with | introduction inner end |- f.
   lemma built
-    : insert.edge &u &v &g
+    : insert.edge u v g
       = Graph.Directed.introduction
           (Map.Ordered.insert
-            (&u \product (Menge.Ordered.insert &v (successors &u (insert.vertex &v &g)))) &inner).
+            (u \product (Menge.Ordered.insert v (successors u (insert.vertex v g)))) inner).
   {
     unfold insert.edge in |- *.
-    leibniz &f in |- *.
+    leibniz f in |- *.
     quod idem est.
   }
-  let proof kept := insertion.vertex.adjacency &v &x &y &g.
-  unfold test.edge in &kept.
+  let proof kept := insertion.vertex.adjacency v x y g.
+  unfold test.edge in kept.
   unfold test.edge in |- *.
-  leibniz &built in |- *.
-  match (Bool.Law.dichotomy (&x == &u)) with | e | n end.
-  - let proof same := modus aequans (Setoid.Decidable.reflection &x &u), &e.
-    leibniz &same in |- *.
-    leibniz &same in &kept.
+  leibniz built in |- *.
+  match (Bool.Law.dichotomy (x == u)) with | e | n end.
+  - let proof same := modus aequans (Setoid.Decidable.reflection x u), e.
+    leibniz same in |- *.
+    leibniz same in kept.
     leibniz
-      (&here &u (Menge.Ordered.insert &v (successors &u (insert.vertex &v &g))) &inner)
+      (here u (Menge.Ordered.insert v (successors u (insert.vertex v g))) inner)
       in |- *.
     let proof m :=
-      Menge.Ordered.Law.insertion.membership &v &y (successors &u (insert.vertex &v &g)).
+      Menge.Ordered.Law.insertion.membership v y (successors u (insert.vertex v g)).
     divide et impera.
     + intro h.
-      modus aequans &m, &h |- d.
-      match &d with | ye | found end.
-      * ipso (((refl &u) \conj &ye) \disj _).
-      * ipso (_ \disj (trans (symm &kept), &found)).
+      modus aequans m, h |- d.
+      match d with | ye | found end.
+      * ipso (((refl u) \conj ye) \disj _).
+      * ipso (_ \disj (trans (symm kept), found)).
     + intro h.
-      match &h with | both | found end.
-      * match &both with | _ ye end.
-        ipso (modus aequans &m, (&ye \disj _)).
-      * ipso (modus aequans &m, (_ \disj (trans &kept, &found))).
-  - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &u), &n.
+      match h with | both | found end.
+      * match both with | _ ye end.
+        ipso (modus aequans m, (ye \disj _)).
+      * ipso (modus aequans m, (_ \disj (trans kept, found))).
+  - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation x u), n.
     leibniz
-      (&there &x &u (Menge.Ordered.insert &v (successors &u (insert.vertex &v &g))) &inner
-        &different)
+      (there x u (Menge.Ordered.insert v (successors u (insert.vertex v g))) inner
+        different)
       in |- *.
-    leibniz (symm &f) in |- *.
-    leibniz &kept in |- *.
+    leibniz (symm f) in |- *.
+    leibniz kept in |- *.
     divide et impera.
     + intro h.
-      disj _, &h.
+      disj _, h.
     + intro h.
-      match &h with | both | found end.
-      * match &both with | xu _ end.
-        ex (&different &xu) quodlibet.
-      * ipso &found.
+      match h with | both | found end.
+      * match both with | xu _ end.
+        ex (different xu) quodlibet.
+      * ipso found.
 Qed.
 
 (* Graph.Directed.Law.insertion.edge.validity *)
@@ -688,15 +688,15 @@ Theorem validity
       Valid g -> Valid (insert.edge u v g).
 Proof.
   intros K E R O u v g valid x y h.
-  unfold Edge in &h.
-  modus aequans (insertion.edge.adjacency &u &v &x &y &g), &h |- d.
-  match &d with | both | found end.
-  - match &both with | _ ye end.
-    ipso (modus aequans (insertion.edge.membership &u &v &y &g), (_ \disj (&ye \disj _))).
+  unfold Edge in h.
+  modus aequans (insertion.edge.adjacency u v x y g), h |- d.
+  match d with | both | found end.
+  - match both with | _ ye end.
+    ipso (modus aequans (insertion.edge.membership u v y g), (_ \disj (ye \disj _))).
   - let proof inside
-      : &y \in &g
-      := &valid &x &y &found.
-    ipso (modus aequans (insertion.edge.membership &u &v &y &g), (_ \disj (_ \disj &inside))).
+      : y \in g
+      := valid x y found.
+    ipso (modus aequans (insertion.edge.membership u v y g), (_ \disj (_ \disj inside))).
 Qed.
 
 End edge. (* Graph.Directed.Law.insertion.edge *)
@@ -714,16 +714,16 @@ Theorem membership
       x \in remove.vertex v g \Biconditional x \in g \Conjunction (\neg (x = v)).
 Proof.
   intros K E R O v x g.
-  match &g : Directed with | introduction m end.
+  match g : Directed with | introduction m end.
   let proof r
-    : Map.Ordered.belongs_to &x (Map.Ordered.remove &v &m) = true
-      \Biconditional &x \in &m \Conjunction (\neg (&x = &v))
-    := Map.Ordered.Law.removal.membership &x &v &m.
+    : Map.Ordered.belongs_to x (Map.Ordered.remove v m) = true
+      \Biconditional x \in m \Conjunction (\neg (x = v))
+    := Map.Ordered.Law.removal.membership x v m.
   leibniz
-    (symm (Map.Ordered.Law.mapping.membership (Menge.Ordered.remove &v) &x
-            (Map.Ordered.remove &v &m)))
-    in &r.
-  ipso &r.
+    (symm (Map.Ordered.Law.mapping.membership (Menge.Ordered.remove v) x
+            (Map.Ordered.remove v m)))
+    in r.
+  ipso r.
 Qed.
 
 (* Graph.Directed.Law.removal.vertex.adjacency *)
@@ -734,46 +734,46 @@ Theorem adjacency
       \Biconditional test.edge x y g = true \Conjunction (\neg (x = v)) \Conjunction (\neg (y = v)).
 Proof.
   intros K E R O v x y g.
-  match &g : Directed with | introduction m end.
+  match g : Directed with | introduction m end.
   unfold test.edge, remove.vertex, successors in |- *.
-  leibniz (Map.Ordered.Law.mapping.search (Menge.Ordered.remove &v) &x (Map.Ordered.remove &v &m))
+  leibniz (Map.Ordered.Law.mapping.search (Menge.Ordered.remove v) x (Map.Ordered.remove v m))
     in |- *.
-  match (Bool.Law.dichotomy (&x == &v)) with | e | n end.
-  - let proof same := modus aequans (Setoid.Decidable.reflection &x &v), &e.
-    leibniz &same in |- *.
-    leibniz (Map.Ordered.Law.removal.absence &v &m) in |- *.
+  match (Bool.Law.dichotomy (x == v)) with | e | n end.
+  - let proof same := modus aequans (Setoid.Decidable.reflection x v), e.
+    leibniz same in |- *.
+    leibniz (Map.Ordered.Law.removal.absence v m) in |- *.
     leibniz
-      -> (Option.Law.mapping.none (Menge.Ordered.remove &v)),
-      -> (Option.Law.unwrapping.or.fallback (\empty : Menge.Ordered &K))
+      -> (Option.Law.mapping.none (Menge.Ordered.remove v)),
+      -> (Option.Law.unwrapping.or.fallback (\empty : Menge.Ordered K))
       in |- *.
     divide et impera.
     + quod est absurdum.
     + intro h.
-      match &h with | _ rest end.
-      match &rest with | xv _ end.
-      ex (&xv (refl &v)) quodlibet.
-  - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &v), &n.
-    leibniz (Map.Ordered.Law.removal.independence &x &v &m &different) in |- *.
-    match (Map.Ordered.find &x &m) with | | s end.
+      match h with | _ rest end.
+      match rest with | xv _ end.
+      ex (xv (refl v)) quodlibet.
+  - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation x v), n.
+    leibniz (Map.Ordered.Law.removal.independence x v m different) in |- *.
+    match (Map.Ordered.find x m) with | | s end.
     + leibniz
-        -> (Option.Law.mapping.none (Menge.Ordered.remove &v)),
-        -> (Option.Law.unwrapping.or.fallback (\empty : Menge.Ordered &K))
+        -> (Option.Law.mapping.none (Menge.Ordered.remove v)),
+        -> (Option.Law.unwrapping.or.fallback (\empty : Menge.Ordered K))
         in |- *.
       divide et impera.
       * quod est absurdum.
       * intro h.
-        match &h with | f _ end.
-        ex &f quodlibet.
-    + let proof r := Menge.Ordered.Law.removal.membership &v &y &s.
+        match h with | f _ end.
+        ex f quodlibet.
+    + let proof r := Menge.Ordered.Law.removal.membership v y s.
       divide et impera.
       * intro h.
-        modus aequans &r, &h |- p.
-        match &p with | found yv end.
-        ipso (&found \conj (&different \conj &yv)).
+        modus aequans r, h |- p.
+        match p with | found yv end.
+        ipso (found \conj (different \conj yv)).
       * intro h.
-        match &h with | found rest end.
-        match &rest with | _ yv end.
-        ipso (modus aequans &r, (&found \conj &yv)).
+        match h with | found rest end.
+        match rest with | _ yv end.
+        ipso (modus aequans r, (found \conj yv)).
 Qed.
 
 (* Graph.Directed.Law.removal.vertex.validity *)
@@ -783,14 +783,14 @@ Theorem validity
       Valid g -> Valid (remove.vertex v g).
 Proof.
   intros K E R O v g valid x y h.
-  unfold Edge in &h.
-  modus aequans (removal.vertex.adjacency &v &x &y &g), &h |- p.
-  match &p with | found rest end.
-  match &rest with | _ yv end.
+  unfold Edge in h.
+  modus aequans (removal.vertex.adjacency v x y g), h |- p.
+  match p with | found rest end.
+  match rest with | _ yv end.
   let proof inside
-    : &y \in &g
-    := &valid &x &y &found.
-  ipso (modus aequans (removal.vertex.membership &v &y &g), (&inside \conj &yv)).
+    : y \in g
+    := valid x y found.
+  ipso (modus aequans (removal.vertex.membership v y g), (inside \conj yv)).
 Qed.
 
 End vertex. (* Graph.Directed.Law.removal.vertex *)
@@ -804,41 +804,41 @@ Theorem membership
       belongs_to x (remove.edge u v g) = belongs_to x g.
 Proof.
   intros K E R O u v x g.
-  match &g : Directed with | introduction m end.
-  match (Map.Ordered.find &u &m) with | | s end |- f.
+  match g : Directed with | introduction m end.
+  match (Map.Ordered.find u m) with | | s end |- f.
   - lemma built
-      : remove.edge &u &v (Graph.Directed.introduction &m) = Graph.Directed.introduction &m.
+      : remove.edge u v (Graph.Directed.introduction m) = Graph.Directed.introduction m.
     {
       unfold remove.edge in |- *.
-      leibniz &f in |- *.
+      leibniz f in |- *.
       quod idem est.
     }
-    leibniz &built in |- *.
+    leibniz built in |- *.
     quod idem est.
   - lemma built
-      : remove.edge &u &v (Graph.Directed.introduction &m)
+      : remove.edge u v (Graph.Directed.introduction m)
         = Graph.Directed.introduction
-            (Map.Ordered.insert (&u \product (Menge.Ordered.remove &v &s)) &m).
+            (Map.Ordered.insert (u \product (Menge.Ordered.remove v s)) m).
     {
       unfold remove.edge in |- *.
-      leibniz &f in |- *.
+      leibniz f in |- *.
       quod idem est.
     }
-    leibniz &built in |- *.
+    leibniz built in |- *.
     unfold belongs_to in |- *.
-    match (Bool.Law.dichotomy (&x == &u)) with | e | n end.
-    + let proof same := modus aequans (Setoid.Decidable.reflection &x &u), &e.
-      leibniz &same in |- *.
+    match (Bool.Law.dichotomy (x == u)) with | e | n end.
+    + let proof same := modus aequans (Setoid.Decidable.reflection x u), e.
+      leibniz same in |- *.
       unfold Map.Ordered.belongs_to in |- *.
       leibniz
-        -> (Map.Ordered.Law.insertion.retrieval &u (Menge.Ordered.remove &v &s) &m),
-        -> &f
+        -> (Map.Ordered.Law.insertion.retrieval u (Menge.Ordered.remove v s) m),
+        -> f
         in |- *.
       quod idem est.
-    + let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &u), &n.
+    + let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation x u), n.
       unfold Map.Ordered.belongs_to in |- *.
       leibniz
-        (Map.Ordered.Law.insertion.independence &x &u (Menge.Ordered.remove &v &s) &m &different)
+        (Map.Ordered.Law.insertion.independence x u (Menge.Ordered.remove v s) m different)
         in |- *.
       quod idem est.
 Qed.
@@ -852,103 +852,103 @@ Theorem adjacency
 Proof.
   intros K E R O u v x y g.
   lemma here
-    : \forall (w : &K) (s : Menge.Ordered &K) (m : Map.Ordered &K (Menge.Ordered &K)),
+    : \forall (w : K) (s : Menge.Ordered K) (m : Map.Ordered K (Menge.Ordered K)),
         successors w (Graph.Directed.introduction (Map.Ordered.insert (w \product s) m)) = s.
   {
     intros w s m.
     unfold successors in |- *.
-    leibniz (Map.Ordered.Law.insertion.retrieval &w &s &m) in |- *.
+    leibniz (Map.Ordered.Law.insertion.retrieval w s m) in |- *.
     quod idem est.
   }
   lemma there
-    : \forall (w : &K) (z : &K) (s : Menge.Ordered &K) (m : Map.Ordered &K (Menge.Ordered &K)),
+    : \forall (w : K) (z : K) (s : Menge.Ordered K) (m : Map.Ordered K (Menge.Ordered K)),
         \neg (w = z) ->
         successors w (Graph.Directed.introduction (Map.Ordered.insert (z \product s) m))
         = successors w (Graph.Directed.introduction m).
   {
     intros w z s m d.
     unfold successors in |- *.
-    leibniz (Map.Ordered.Law.insertion.independence &w &z &s &m &d) in |- *.
+    leibniz (Map.Ordered.Law.insertion.independence w z s m d) in |- *.
     quod idem est.
   }
-  match &g : Directed with | introduction m end.
+  match g : Directed with | introduction m end.
   unfold test.edge in |- *.
-  match (Map.Ordered.find &u &m) with | | s end |- f.
+  match (Map.Ordered.find u m) with | | s end |- f.
   - lemma built
-      : remove.edge &u &v (Graph.Directed.introduction &m) = Graph.Directed.introduction &m.
+      : remove.edge u v (Graph.Directed.introduction m) = Graph.Directed.introduction m.
     {
       unfold remove.edge in |- *.
-      leibniz &f in |- *.
+      leibniz f in |- *.
       quod idem est.
     }
-    leibniz &built in |- *.
+    leibniz built in |- *.
     divide et impera.
     + intro h.
       divide et impera.
-      * ipso &h.
+      * ipso h.
       * intro both.
-        match &both with | xu _ end.
-        leibniz &xu in &h.
-        unfold successors in &h.
-        leibniz &f in &h.
-        unfold Option.unwrap.or in &h.
-        ex (Menge.Ordered.Law.empty.membership &y &h) quodlibet.
+        match both with | xu _ end.
+        leibniz xu in h.
+        unfold successors in h.
+        leibniz f in h.
+        unfold Option.unwrap.or in h.
+        ex (Menge.Ordered.Law.empty.membership y h) quodlibet.
     + intro h.
-      match &h with | found _ end.
-      ipso &found.
+      match h with | found _ end.
+      ipso found.
   - lemma built
-      : remove.edge &u &v (Graph.Directed.introduction &m)
+      : remove.edge u v (Graph.Directed.introduction m)
         = Graph.Directed.introduction
-            (Map.Ordered.insert (&u \product (Menge.Ordered.remove &v &s)) &m).
+            (Map.Ordered.insert (u \product (Menge.Ordered.remove v s)) m).
     {
       unfold remove.edge in |- *.
-      leibniz &f in |- *.
+      leibniz f in |- *.
       quod idem est.
     }
-    leibniz &built in |- *.
-    match (Bool.Law.dichotomy (&x == &u)) with | e | n end.
-    + let proof same := modus aequans (Setoid.Decidable.reflection &x &u), &e.
-      leibniz &same in |- *.
-      leibniz (&here &u (Menge.Ordered.remove &v &s) &m) in |- *.
-      lemma stored : successors &u (Graph.Directed.introduction &m) = &s.
+    leibniz built in |- *.
+    match (Bool.Law.dichotomy (x == u)) with | e | n end.
+    + let proof same := modus aequans (Setoid.Decidable.reflection x u), e.
+      leibniz same in |- *.
+      leibniz (here u (Menge.Ordered.remove v s) m) in |- *.
+      lemma stored : successors u (Graph.Directed.introduction m) = s.
       {
         unfold successors in |- *.
-        leibniz &f in |- *.
+        leibniz f in |- *.
         quod idem est.
       }
-      leibniz &stored in |- *.
-      let proof r := Menge.Ordered.Law.removal.membership &v &y &s.
+      leibniz stored in |- *.
+      let proof r := Menge.Ordered.Law.removal.membership v y s.
       divide et impera.
       * intro h.
-        modus aequans &r, &h |- p.
-        match &p with | found yv end.
+        modus aequans r, h |- p.
+        match p with | found yv end.
         divide et impera.
-        -- ipso &found.
+        -- ipso found.
         --
           intro both.
-          match &both with | _ ye end.
-          ex (&yv &ye) quodlibet.
+          match both with | _ ye end.
+          ex (yv ye) quodlibet.
       * intro h.
-        match &h with | found other end.
-        lemma yv : \neg (&y = &v).
+        match h with | found other end.
+        lemma yv : \neg (y = v).
         {
           intro ye.
-          ex (&other ((refl &u) \conj &ye)) quodlibet.
+          ex (other ((refl u) \conj ye)) quodlibet.
         }
-        ipso (modus aequans &r, (&found \conj &yv)).
-    + let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &u), &n.
-      leibniz (&there &x &u (Menge.Ordered.remove &v &s) &m &different) in |- *.
+        ipso (modus aequans r, (found \conj yv)).
+    + let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation x u), n.
+      leibniz (there x u (Menge.Ordered.remove v s) m different) in |- *.
       divide et impera.
       * intro h.
         divide et impera.
-        -- ipso &h.
+        -- ipso h.
         --
           intro both.
-          match &both with | xu _ end.
-          ex (&different &xu) quodlibet.
+          match both with | xu _ end.
+          ex (different xu) quodlibet.
       * intro h.
-        match &h with | found _ end.
-        ipso &found.
+        match h with | found _ end.
+        ipso found.
 Qed.
 
 (* Graph.Directed.Law.removal.edge.validity *)
@@ -958,18 +958,18 @@ Theorem validity
       Valid g -> Valid (remove.edge u v g).
 Proof.
   intros K E R O u v g valid x y h.
-  unfold Edge in &h.
-  modus aequans (removal.edge.adjacency &u &v &x &y &g), &h |- p.
-  match &p with | found _ end.
+  unfold Edge in h.
+  modus aequans (removal.edge.adjacency u v x y g), h |- p.
+  match p with | found _ end.
   let proof inside
-    : &y \in &g
-    := &valid &x &y &found.
-  lemma held : belongs_to &y (remove.edge &u &v &g) = true.
+    : y \in g
+    := valid x y found.
+  lemma held : belongs_to y (remove.edge u v g) = true.
   {
-    leibniz (removal.edge.membership &u &v &y &g) in |- *.
-    ipso &inside.
+    leibniz (removal.edge.membership u v y g) in |- *.
+    ipso inside.
   }
-  ipso &held.
+  ipso held.
 Qed.
 
 End edge. (* Graph.Directed.Law.removal.edge *)
@@ -985,8 +985,8 @@ Theorem membership
       v \in g \Biconditional v \in vertices g.
 Proof.
   intros K E R O v g.
-  match &g : Directed with | introduction m end.
-  ipso (Map.Ordered.Law.keys.list.membership &v &m).
+  match g : Directed with | introduction m end.
+  ipso (Map.Ordered.Law.keys.list.membership v m).
 Qed.
 
 End vertices. (* Graph.Directed.Law.vertices *)
@@ -1002,45 +1002,45 @@ Proof.
   intros K E R O u v g.
   unfold edges in |- *.
   let proof b
-    := List.Law.binding.membership (vertices &g)
-        (\fun (w : &K) .
-          ((\product) w) \map ((successors w &g) \into \List[&K]))
-        (&u \product &v).
+    := List.Law.binding.membership (vertices g)
+        (\fun (w : K) .
+          ((\product) w) \map ((successors w g) \into \List[K]))
+        (u \product v).
   divide et impera.
   - intro h.
-    lemma vertex : belongs_to &u &g = true.
+    lemma vertex : belongs_to u g = true.
     {
-      unfold test.edge in &h.
-      match &g : Directed with | introduction inner end.
+      unfold test.edge in h.
+      match g : Directed with | introduction inner end.
       unfold belongs_to, Map.Ordered.belongs_to in |- *.
-      unfold successors in &h.
-      match (Map.Ordered.find &u &inner) with | | s end.
-      - unfold Option.unwrap.or in &h.
-        ex (Menge.Ordered.Law.empty.membership &v &h) quodlibet.
+      unfold successors in h.
+      match (Map.Ordered.find u inner) with | | s end.
+      - unfold Option.unwrap.or in h.
+        ex (Menge.Ordered.Law.empty.membership v h) quodlibet.
       - quod idem est.
     }
-    let proof listed := modus aequans (vertices.membership &u &g), &vertex.
+    let proof listed := modus aequans (vertices.membership u g), vertex.
     let proof inside
-      := modus aequans (Menge.Ordered.Law.conversion.membership &v (successors &u &g)), &h.
+      := modus aequans (Menge.Ordered.Law.conversion.membership v (successors u g)), h.
     let proof mapped
-      := List.Law.mapping.preservation.membership ((\product) &u) &v
-          ((successors &u &g) \into \List[&K]) &inside.
-    ipso (modus aequans &b, (Exists.introduction &u (&listed \conj &mapped))).
+      := List.Law.mapping.preservation.membership ((\product) u) v
+          ((successors u g) \into \List[K]) inside.
+    ipso (modus aequans b, (Exists.introduction u (listed \conj mapped))).
   - intro h.
-    modus aequans &b, &h |- w.
-    match &w with | w' c end.
-    match &c with | _ m end.
+    modus aequans b, h |- w.
+    match w with | w' c end.
+    match c with | _ m end.
     modus aequans
-      (List.Law.mapping.membership.specification ((\product) &w') (&u \product &v)
-        ((successors &w' &g) \into \List[&K])), &m |- z.
-    match &z with | z' d end.
-    match &d with | inside e end.
-    match (Product.Law.injectivity &e) with | uw vz end.
+      (List.Law.mapping.membership.specification ((\product) w') (u \product v)
+        ((successors w' g) \into \List[K])), m |- z.
+    match z with | z' d end.
+    match d with | inside e end.
+    match (Product.Law.injectivity e) with | uw vz end.
     leibniz
-      -> &uw,
-      -> &vz
+      -> uw,
+      -> vz
       in |- *.
-    ipso (modus aequans (Menge.Ordered.Law.conversion.membership &z' (successors &w' &g)), &inside).
+    ipso (modus aequans (Menge.Ordered.Law.conversion.membership z' (successors w' g)), inside).
 Qed.
 
 End edges. (* Graph.Directed.Law.edges *)
@@ -1056,8 +1056,8 @@ Theorem specification
       \cardinality g = \cardinality (vertices g).
 Proof.
   intros K E R O g.
-  match &g : Directed with | introduction m end.
-  ipso (symm (Map.Ordered.Law.keys.list.length &m)).
+  match g : Directed with | introduction m end.
+  ipso (symm (Map.Ordered.Law.keys.list.length m)).
 Qed.
 
 (* Graph.Directed.Law.counting.vertices.empty *)
@@ -1067,16 +1067,16 @@ Theorem empty
       \cardinality g = Nat0.Fast.Zero \Biconditional \forall (v : K), v \notin g.
 Proof.
   intros K E R O g.
-  leibniz (counting.vertices.specification &g) in |- *.
-  lemma listed : \forall (v : &K), v \in &g \Biconditional v \in vertices &g.
+  leibniz (counting.vertices.specification g) in |- *.
+  lemma listed : \forall (v : K), v \in g \Biconditional v \in vertices g.
   {
     intro v.
-    ipso (vertices.membership &v &g).
+    ipso (vertices.membership v g).
   }
-  match (vertices &g) with | | b l end.
+  match (vertices g) with | | b l end.
   - divide et impera.
     + intros z v c.
-      ex (modus aequans (&listed &v), &c) quodlibet.
+      ex (modus aequans (listed v), c) quodlibet.
     + intro h.
       quod idem est.
   - divide et impera.
@@ -1085,16 +1085,16 @@ Proof.
       {
         intro n.
         intro e.
-        match &n with | | p end; ex &e quodlibet.
+        match n with | | p end; ex e quodlibet.
       }
-      leibniz (List.Law.length.case.recurrence &b &l) in &h.
-      ex (&positive _ &h) quodlibet.
+      leibniz (List.Law.length.case.recurrence b l) in h.
+      ex (positive _ h) quodlibet.
     + intro h.
-      lemma first : &b \in (&b :: &l).
+      lemma first : b \in (b :: l).
       {
-        ipso ((refl &b) \disj _).
+        ipso ((refl b) \disj _).
       }
-      ex (&h &b (modus aequans (&listed &b), &first)) quodlibet.
+      ex (h b (modus aequans (listed b), first)) quodlibet.
 Qed.
 
 End vertices. (* Graph.Directed.Law.counting.vertices *)
@@ -1114,69 +1114,69 @@ Theorem adjacency
 Proof.
   intros K E R O l x y.
   lemma folded
-    : \forall (l' : \List[&K \Product &K]) (g0 : Directed &K),
-        test.edge &x &y
+    : \forall (l' : \List[K \Product K]) (g0 : Directed K),
+        test.edge x y
           (List.fold.left
-            (\fun (g : Directed &K) (p : &K \Product &K) .
+            (\fun (g : Directed K) (p : K \Product K) .
               insert.edge (\pi_1 p) (\pi_2 p) g)
             g0 l')
         = true
-        \Biconditional (&x \product &y) \in l' \Disjunction test.edge &x &y g0 = true.
+        \Biconditional (x \product y) \in l' \Disjunction test.edge x y g0 = true.
   {
     intro l'.
-    match &l' with | | p l'' by IH end by List.induction.
+    match l' with | | p l'' by IH end by List.induction.
     - intro g0.
       simpl.
       divide et impera.
       + intro h.
-        disj _, &h.
+        disj _, h.
       + intro h.
-        match &h with | z | h' end.
-        * ex &z quodlibet.
-        * ipso &h'.
+        match h with | z | h' end.
+        * ex z quodlibet.
+        * ipso h'.
     - intro g0.
       unfold List.fold.left in |- *.
-      match &p with | a c end.
-      let proof step := &IH (insert.edge &a &c &g0).
-      let proof added := insertion.edge.adjacency &a &c &x &y &g0.
+      match p with | a c end.
+      let proof step := IH (insert.edge a c g0).
+      let proof added := insertion.edge.adjacency a c x y g0.
       unfold \pi_1, \pi_2 in |- *.
       divide et impera.
       + intro h.
-        modus aequans &step, &h |- d.
-        match &d with | later | edge end.
-        * ipso ((_ \disj &later) \disj _).
-        * modus aequans &added, &edge |- d'.
-          match &d' with | both | old end.
+        modus aequans step, h |- d.
+        match d with | later | edge end.
+        * ipso ((_ \disj later) \disj _).
+        * modus aequans added, edge |- d'.
+          match d' with | both | old end.
           --
-            match &both with | xa yc end.
+            match both with | xa yc end.
             leibniz
-              -> &xa,
-              -> &yc
+              -> xa,
+              -> yc
               in |- *.
             ipso (((refl _) \disj _) \disj _).
-          -- disj _, &old.
+          -- disj _, old.
       + intro h.
-        match &h with | front | old end.
-        * leibniz (List.Law.membership.case.recurrence (&x \product &y) (&a \product &c) &l'') in &front.
-          match &front with | e | later end.
+        match h with | front | old end.
+        * leibniz (List.Law.membership.case.recurrence (x \product y) (a \product c) l'') in front.
+          match front with | e | later end.
           --
-            match (Product.Law.injectivity &e) with | xa yc end.
+            match (Product.Law.injectivity e) with | xa yc end.
             ipso
-              (modus aequans &step,
-                (_ \disj (modus aequans &added, ((&xa \conj &yc) \disj _)))).
-          -- ipso (modus aequans &step, (&later \disj _)).
-        * ipso (modus aequans &step, (_ \disj (modus aequans &added, (_ \disj &old)))).
+              (modus aequans step,
+                (_ \disj (modus aequans added, ((xa \conj yc) \disj _)))).
+          -- ipso (modus aequans step, (later \disj _)).
+        * ipso (modus aequans step, (_ \disj (modus aequans added, (_ \disj old)))).
   }
-  let proof f := &folded &l \empty.
-  leibniz (empty.adjacency &x &y) in &f.
+  let proof f := folded l \empty.
+  leibniz (empty.adjacency x y) in f.
   divide et impera.
   - intro h.
-    modus aequans &f, &h |- d.
-    match &d with | inside | z end.
-    + ipso &inside.
-    + ex &z quodlibet.
+    modus aequans f, h |- d.
+    match d with | inside | z end.
+    + ipso inside.
+    + ex z quodlibet.
   - intro h.
-    ipso (modus aequans &f, (&h \disj _)).
+    ipso (modus aequans f, (h \disj _)).
 Qed.
 
 (* Graph.Directed.Law.conversion.list.validity *)
@@ -1187,24 +1187,24 @@ Theorem validity
 Proof.
   intros K E R O l.
   lemma folded
-    : \forall (l' : \List[&K \Product &K]) (g0 : Directed &K),
+    : \forall (l' : \List[K \Product K]) (g0 : Directed K),
         Valid g0
         -> Valid
             (List.fold.left
-              (\fun (g : Directed &K) (p : &K \Product &K) .
+              (\fun (g : Directed K) (p : K \Product K) .
                 insert.edge (\pi_1 p) (\pi_2 p) g)
               g0 l').
   {
     intro l'.
-    match &l' with | | p l'' by IH end by List.induction.
+    match l' with | | p l'' by IH end by List.induction.
     - ut supra.
     - intros g0 valid.
       unfold List.fold.left in |- *.
       ipso
-        (&IH (insert.edge (\pi_1 &p) (\pi_2 &p) &g0)
-          (insertion.edge.validity (\pi_1 &p) (\pi_2 &p) &g0 &valid)).
+        (IH (insert.edge (\pi_1 p) (\pi_2 p) g0)
+          (insertion.edge.validity (\pi_1 p) (\pi_2 p) g0 valid)).
   }
-  ipso (&folded &l \empty (empty.validity)).
+  ipso (folded l \empty (empty.validity)).
 Qed.
 
 End list. (* Graph.Directed.Law.conversion.list *)
@@ -1221,27 +1221,27 @@ Theorem extensionality
       -> g1 = g2.
 Proof.
   intros K E R O g1 g2 m e.
-  match &g1 : Directed with | introduction m1 end.
-  match &g2 : Directed with | introduction m2 end.
-  lemma facto : \forall (u : &K), Map.Ordered.find u &m1 = Map.Ordered.find u &m2.
+  match g1 : Directed with | introduction m1 end.
+  match g2 : Directed with | introduction m2 end.
+  lemma facto : \forall (u : K), Map.Ordered.find u m1 = Map.Ordered.find u m2.
   {
     intro u.
     let proof same
       := Menge.Ordered.Law.membership.extensionality
-          (successors &u (Graph.Directed.introduction &m1))
-          (successors &u (Graph.Directed.introduction &m2))
-          (&e &u).
-    let proof member := &m &u.
-    unfold successors in &same.
-    unfold belongs_to, Map.Ordered.belongs_to in &member.
-    match (Map.Ordered.find &u &m1) with | | s1 end;
-      match (Map.Ordered.find &u &m2) with | | s2 end.
+          (successors u (Graph.Directed.introduction m1))
+          (successors u (Graph.Directed.introduction m2))
+          (e u).
+    let proof member := m u.
+    unfold successors in same.
+    unfold belongs_to, Map.Ordered.belongs_to in member.
+    match (Map.Ordered.find u m1) with | | s1 end;
+      match (Map.Ordered.find u m2) with | | s2 end.
     - quod idem est.
-    - ex &member quodlibet.
-    - ex &member quodlibet.
-    - ipso (congru Some, &same).
+    - ex member quodlibet.
+    - ex member quodlibet.
+    - ipso (congru Some, same).
   }
-  ipso (congru Graph.Directed.introduction, (Map.Ordered.Law.extensionality &m1 &m2 facto)).
+  ipso (congru Graph.Directed.introduction, (Map.Ordered.Law.extensionality m1 m2 facto)).
 Qed.
 
 Module equality. (* Graph.Directed.Law.equality *)
@@ -1253,17 +1253,17 @@ Theorem reflection
       equal_to g1 g2 = true \Biconditional g1 = g2.
 Proof.
   intros K E R O g1 g2.
-  match &g1 : Directed with | introduction m1 end.
-  match &g2 : Directed with | introduction m2 end.
+  match g1 : Directed with | introduction m1 end.
+  match g2 : Directed with | introduction m2 end.
   unfold equal_to in |- *.
-  let proof r := Comparable.Law.equality.reflection &m1 &m2.
+  let proof r := Comparable.Law.equality.reflection m1 m2.
   divide et impera.
   - intro e.
-    modus aequans &r, &e |- same.
-    ipso (congru Graph.Directed.introduction, &same).
+    modus aequans r, e |- same.
+    ipso (congru Graph.Directed.introduction, same).
   - intro e.
-    exue &e |- same.
-    ipso (modus aequans &r, &same).
+    exue e |- same.
+    ipso (modus aequans r, same).
 Qed.
 
 End equality. (* Graph.Directed.Law.equality *)
@@ -1276,8 +1276,8 @@ Lemma head : \forall {K : \Universe} (l : \List[K]), List.last (List.reverse l) 
 Proof.
   intros K l.
   leibniz
-    -> (List.Law.last.reversal (List.reverse &l)),
-    -> (List.Law.reversal.involution &l)
+    -> (List.Law.last.reversal (List.reverse l)),
+    -> (List.Law.reversal.involution l)
     in |- *.
   quod idem est.
 Qed.
@@ -1300,10 +1300,10 @@ Theorem inversion
          end.
 Proof.
   intros K E R O l g h.
-  match &h with | Empty g | Singleton x g v | Step x y l' g v e w end.
+  match h with | Empty g | Singleton x g v | Step x y l' g v e w end.
   - ipso \verum.
-  - ipso (&v \conj (\verum \conj (Walk.Empty &g))).
-  - ipso (&v \conj (&e \conj &w)).
+  - ipso (v \conj (\verum \conj (Walk.Empty g))).
+  - ipso (v \conj (e \conj w)).
 Qed.
 
 Module reverse. (* Graph.Directed.Law.walking.reverse *)
@@ -1328,10 +1328,10 @@ Theorem inversion
          end.
 Proof.
   intros K E R O r g h.
-  match &h with | Empty g | Singleton v g c | Step v w r' g c e b end.
+  match h with | Empty g | Singleton v g c | Step v w r' g c e b end.
   - ipso \verum.
-  - ipso (&c \conj (\verum \conj (Walk.Reverse.Empty &g))).
-  - ipso (&c \conj (&e \conj &b)).
+  - ipso (c \conj (\verum \conj (Walk.Reverse.Empty g))).
+  - ipso (c \conj (e \conj b)).
 Qed.
 
 End reverse. (* Graph.Directed.Law.walking.reverse *)
@@ -1350,48 +1350,48 @@ Lemma extension
                         end).
 Proof.
   intros K E R O g r x.
-  match &r with | | v r' by IH end by List.induction.
+  match r with | | v r' by IH end by List.induction.
   - divide et impera.
     + intro h.
-      match (walking.reverse.inversion &h) with | cx _ end.
-      ipso ((Walk.Reverse.Empty &g) \conj (&cx \conj \verum)).
+      match (walking.reverse.inversion h) with | cx _ end.
+      ipso ((Walk.Reverse.Empty g) \conj (cx \conj \verum)).
     + intro h.
-      match &h with | _ rest end.
-      match &rest with | cx _ end.
-      ipso (Walk.Reverse.Singleton &x &g &cx).
-  - match &r' with | | w r'' end.
+      match h with | _ rest end.
+      match rest with | cx _ end.
+      ipso (Walk.Reverse.Singleton x g cx).
+  - match r' with | | w r'' end.
     + divide et impera.
       * intro h.
-        match (walking.reverse.inversion &h) with | cv rest end.
-        match &rest with | e bx end.
-        match (walking.reverse.inversion &bx) with | cx _ end.
-        ipso ((Walk.Reverse.Singleton &v &g &cv) \conj (&cx \conj &e)).
+        match (walking.reverse.inversion h) with | cv rest end.
+        match rest with | e bx end.
+        match (walking.reverse.inversion bx) with | cx _ end.
+        ipso ((Walk.Reverse.Singleton v g cv) \conj (cx \conj e)).
       * intro h.
-        match &h with | bv rest end.
-        match (walking.reverse.inversion &bv) with | cv _ end.
-        match &rest with | cx e end.
-        ipso (Walk.Reverse.Step &v &x [] &g &cv &e (Walk.Reverse.Singleton &x &g &cx)).
+        match h with | bv rest end.
+        match (walking.reverse.inversion bv) with | cv _ end.
+        match rest with | cx e end.
+        ipso (Walk.Reverse.Step v x [] g cv e (Walk.Reverse.Singleton x g cx)).
     + leibniz
-        -> (List.Law.last.invariance &v &w &r''),
-        -> (List.Law.concatenation.case.recurrence &v (&w :: &r'') (&x :: [])),
-        -> (List.Law.concatenation.case.recurrence &w &r'' (&x :: []))
+        -> (List.Law.last.invariance v w r''),
+        -> (List.Law.concatenation.case.recurrence v (w :: r'') (x :: [])),
+        -> (List.Law.concatenation.case.recurrence w r'' (x :: []))
         in |- *.
-      leibniz (List.Law.concatenation.case.recurrence &w &r'' (&x :: [])) in &IH.
+      leibniz (List.Law.concatenation.case.recurrence w r'' (x :: [])) in IH.
       divide et impera.
       * intro h.
-        match (walking.reverse.inversion &h) with | cv rest end.
-        match &rest with | e b end.
-        match (modus aequans &IH, &b) with | bw rest' end.
-        match &rest' with | cx f end.
-        ipso ((Walk.Reverse.Step &v &w &r'' &g &cv &e &bw) \conj (&cx \conj &f)).
+        match (walking.reverse.inversion h) with | cv rest end.
+        match rest with | e b end.
+        match (modus aequans IH, b) with | bw rest' end.
+        match rest' with | cx f end.
+        ipso ((Walk.Reverse.Step v w r'' g cv e bw) \conj (cx \conj f)).
       * intro h.
-        match &h with | bv rest end.
-        match (walking.reverse.inversion &bv) with | cv rest' end.
-        match &rest' with | e bw end.
-        match &rest with | cx f end.
+        match h with | bv rest end.
+        match (walking.reverse.inversion bv) with | cv rest' end.
+        match rest' with | e bw end.
+        match rest with | cx f end.
         ipso
-          (Walk.Reverse.Step &v &w (&r'' ++ &x :: []) &g &cv &e
-            (modus aequans &IH, (&bw \conj (&cx \conj &f)))).
+          (Walk.Reverse.Step v w (r'' ++ x :: []) g cv e
+            (modus aequans IH, (bw \conj (cx \conj f)))).
 Qed.
 
 (* Graph.Directed.Law.walking.reversal *)
@@ -1402,33 +1402,33 @@ Theorem reversal
       Walk l g \Biconditional Walk.Reverse (List.reverse l) g.
 Proof.
   intros K E R O g l.
-  match &l with | | x l' by IH end by List.induction.
+  match l with | | x l' by IH end by List.induction.
   - divide et impera.
     + intro h.
-      ipso (Walk.Reverse.Empty &g).
+      ipso (Walk.Reverse.Empty g).
     + intro h.
-      ipso (Walk.Empty &g).
-  - leibniz (List.Law.reversal.case.recurrence &x &l') in |- *.
-    let proof b := walking.extension &g (List.reverse &l') &x.
-    leibniz (walking.head &l') in &b.
-    match &l' with | | y l'' end.
+      ipso (Walk.Empty g).
+  - leibniz (List.Law.reversal.case.recurrence x l') in |- *.
+    let proof b := walking.extension g (List.reverse l') x.
+    leibniz (walking.head l') in b.
+    match l' with | | y l'' end.
     + divide et impera.
       * intro h.
-        match (walking.inversion &h) with | cx _ end.
-        ipso (modus aequans &b, ((Walk.Reverse.Empty &g) \conj (&cx \conj \verum))).
+        match (walking.inversion h) with | cx _ end.
+        ipso (modus aequans b, ((Walk.Reverse.Empty g) \conj (cx \conj \verum))).
       * intro h.
-        match (modus aequans &b, &h) with | _ rest end.
-        match &rest with | cx _ end.
-        ipso (Walk.Singleton &x &g &cx).
+        match (modus aequans b, h) with | _ rest end.
+        match rest with | cx _ end.
+        ipso (Walk.Singleton x g cx).
     + divide et impera.
       * intro h.
-        match (walking.inversion &h) with | cx rest end.
-        match &rest with | f w end.
-        ipso (modus aequans &b, ((modus aequans &IH, &w) \conj (&cx \conj &f))).
+        match (walking.inversion h) with | cx rest end.
+        match rest with | f w end.
+        ipso (modus aequans b, ((modus aequans IH, w) \conj (cx \conj f))).
       * intro h.
-        match (modus aequans &b, &h) with | br rest end.
-        match &rest with | cx f end.
-        ipso (Walk.Step &x &y &l'' &g &cx &f (modus aequans &IH, &br)).
+        match (modus aequans b, h) with | br rest end.
+        match rest with | cx f end.
+        ipso (Walk.Step x y l'' g cx f (modus aequans IH, br)).
 Qed.
 
 (* A walk read backward, turned around, is a walk from its last vertex to its first. *)
@@ -1444,22 +1444,22 @@ Theorem forward
 Proof.
   intros K E R O g p u v b hp bp.
   divide et impera.
-  - lemma b' : Walk.Reverse (List.reverse (List.reverse &p)) &g.
+  - lemma b' : Walk.Reverse (List.reverse (List.reverse p)) g.
     {
-      leibniz (List.Law.reversal.involution &p) in |- *.
-      ipso &b.
+      leibniz (List.Law.reversal.involution p) in |- *.
+      ipso b.
     }
-    ipso (modus aequans (walking.reversal &g (List.reverse &p)), &b').
+    ipso (modus aequans (walking.reversal g (List.reverse p)), b').
   - divide et impera.
-    + let proof h := walking.head (List.reverse &p).
-      leibniz (List.Law.reversal.involution &p) in &h.
-      leibniz (symm &h) in |- *.
-      ipso &bp.
+    + let proof h := walking.head (List.reverse p).
+      leibniz (List.Law.reversal.involution p) in h.
+      leibniz (symm h) in |- *.
+      ipso bp.
     + leibniz
-        -> (List.Law.last.reversal (List.reverse &p)),
-        -> (List.Law.reversal.involution &p)
+        -> (List.Law.last.reversal (List.reverse p)),
+        -> (List.Law.reversal.involution p)
         in |- *.
-      ipso &hp.
+      ipso hp.
 Qed.
 
 (* A walk turned around is a walk read backward, from its last vertex to its first. *)
@@ -1475,12 +1475,12 @@ Theorem backward
 Proof.
   intros K E R O g l u v w hl ll.
   divide et impera.
-  - ipso (modus aequans (walking.reversal &g &l), &w).
+  - ipso (modus aequans (walking.reversal g l), w).
   - divide et impera.
-    + leibniz (symm (List.Law.last.reversal &l)) in |- *.
-      ipso &ll.
-    + leibniz (walking.head &l) in |- *.
-      ipso &hl.
+    + leibniz (symm (List.Law.last.reversal l)) in |- *.
+      ipso ll.
+    + leibniz (walking.head l) in |- *.
+      ipso hl.
 Qed.
 
 End walking. (* Graph.Directed.Law.walking *)
@@ -1496,9 +1496,9 @@ Theorem reflection
       precedes g1 g2 = true \Biconditional Precedes g1 g2.
 Proof.
   intros K E R O g1 g2.
-  match &g1 : Directed with | introduction m1 end.
-  match &g2 : Directed with | introduction m2 end.
-  ipso (Ordered.reflection &m1 &m2).
+  match g1 : Directed with | introduction m1 end.
+  match g2 : Directed with | introduction m2 end.
+  ipso (Ordered.reflection m1 m2).
 Qed.
 
 (* Graph.Directed.Law.order.strict.irreflexivity *)
@@ -1508,8 +1508,8 @@ Theorem irreflexivity
       \neg (Precedes g g).
 Proof.
   intros K E R O g.
-  match &g : Directed with | introduction m end.
-  ipso (Ordered.irreflexivity &m).
+  match g : Directed with | introduction m end.
+  ipso (Ordered.irreflexivity m).
 Qed.
 
 (* Graph.Directed.Law.order.strict.transitivity *)
@@ -1519,10 +1519,10 @@ Theorem transitivity
       Precedes g1 g2 -> Precedes g2 g3 -> Precedes g1 g3.
 Proof.
   intros K E R O g1 g2 g3.
-  match &g1 : Directed with | introduction m1 end.
-  match &g2 : Directed with | introduction m2 end.
-  match &g3 : Directed with | introduction m3 end.
-  ipso (Ordered.transitivity &m1 &m2 &m3).
+  match g1 : Directed with | introduction m1 end.
+  match g2 : Directed with | introduction m2 end.
+  match g3 : Directed with | introduction m3 end.
+  ipso (Ordered.transitivity m1 m2 m3).
 Qed.
 
 (* Graph.Directed.Law.order.strict.trichotomy *)
@@ -1532,16 +1532,16 @@ Theorem trichotomy
       Precedes g1 g2 \Disjunction g1 = g2 \Disjunction Precedes g2 g1.
 Proof.
   intros K E R O g1 g2.
-  match &g1 : Directed with | introduction m1 end.
-  match &g2 : Directed with | introduction m2 end.
-  match (Ordered.trichotomy &m1 &m2) : Disjunction with
+  match g1 : Directed with | introduction m1 end.
+  match g2 : Directed with | introduction m2 end.
+  match (Ordered.trichotomy m1 m2) : Disjunction with
   | introduction_left before
   | introduction_right rest
   end.
-  - ipso (&before \disj _).
-  - match &rest : Disjunction with | introduction_left e | introduction_right after end.
-    + ipso (_ \disj ((congru Graph.Directed.introduction, &e) \disj _)).
-    + ipso (_ \disj (_ \disj &after)).
+  - ipso (before \disj _).
+  - match rest : Disjunction with | introduction_left e | introduction_right after end.
+    + ipso (_ \disj ((congru Graph.Directed.introduction, e) \disj _)).
+    + ipso (_ \disj (_ \disj after)).
 Qed.
 
 End strict. (* Graph.Directed.Law.order.strict *)

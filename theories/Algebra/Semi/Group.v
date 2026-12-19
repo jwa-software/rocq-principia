@@ -32,8 +32,8 @@ Theorem reassociation
 Proof.
   intros A op S w x y z.
   leibniz?
-    (Associative.associativity &w &x (&op &y &z)),
-    (Associative.associativity &x &y &z)
+    (Associative.associativity w x (op y z)),
+    (Associative.associativity x y z)
     in |- *.
   quod idem est.
 Qed.
@@ -77,19 +77,19 @@ Theorem composition
       -> Homomorphism op op'' (g \compose f).
 Proof.
   intros A B C op op' op'' f g F G.
-  match &F with | fp end.
-  match &G with | gp end.
+  match F with | fp end.
+  match G with | gp end.
   lemma product
-    : \forall (x : &A) (y : &A), &g (&f (&op x y)) = &op'' (&g (&f x)) (&g (&f y)).
+    : \forall (x : A) (y : A), g (f (op x y)) = op'' (g (f x)) (g (f y)).
   {
     intros x y.
     leibniz
-      -> (&fp &x &y),
-      -> (&gp (&f &x) (&f &y))
+      -> (fp x y),
+      -> (gp (f x) (f y))
       in |- *.
     quod idem est.
   }
-  ipso {| preservation := &product |}.
+  ipso {| preservation := product |}.
 Qed.
 
 End Law. (* Semi.Group.Homomorphism.Law *)

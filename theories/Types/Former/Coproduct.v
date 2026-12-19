@@ -331,27 +331,27 @@ Theorem reflection
       equal_to ((==) \product (==)) c1 c2 = true \Biconditional c1 = c2.
 Proof.
   intros A B CA CB c1 c2.
-  match &c1 with | a1 | b1 end; match &c2 with | a2 | b2 end; simpl.
+  match c1 with | a1 | b1 end; match c2 with | a2 | b2 end; simpl.
   - let proof r
-      : (&a1 == &a2) = true \Biconditional &a1 = &a2
-      := Setoid.Decidable.reflection &a1 &a2.
+      : (a1 == a2) = true \Biconditional a1 = a2
+      := Setoid.Decidable.reflection a1 a2.
     divide et impera.
     + intro e.
-      leibniz (modus aequans &r, &e) in |- *.
+      leibniz (modus aequans r, e) in |- *.
       quod idem est.
     + intro e.
-      ipso (modus aequans &r, (left.injectivity &e)).
-  - divide et impera; intro e; ex &e quodlibet.
-  - divide et impera; intro e; ex &e quodlibet.
+      ipso (modus aequans r, (left.injectivity e)).
+  - divide et impera; intro e; ex e quodlibet.
+  - divide et impera; intro e; ex e quodlibet.
   - let proof r
-      : (&b1 == &b2) = true \Biconditional &b1 = &b2
-      := Setoid.Decidable.reflection &b1 &b2.
+      : (b1 == b2) = true \Biconditional b1 = b2
+      := Setoid.Decidable.reflection b1 b2.
     divide et impera.
     + intro e.
-      leibniz (modus aequans &r, &e) in |- *.
+      leibniz (modus aequans r, e) in |- *.
       quod idem est.
     + intro e.
-      ipso (modus aequans &r, (right.injectivity &e)).
+      ipso (modus aequans r, (right.injectivity e)).
 Qed.
 
 End equality. (* Coproduct.Law.equality *)

@@ -115,7 +115,7 @@ Module half. (* I64.Width.Law.half *)
 Theorem exceedance : (1 < (half \into \Nat0.Fast))%nat0_fast.
 Proof.
   let proof strict := Ordered.reflection 1%nat0_fast (half \into \Nat0.Fast).
-  ipso (modus aequans &strict, (refl true)).
+  ipso (modus aequans strict, (refl true)).
 Qed.
 
 End half. (* I64.Width.Law.half *)
@@ -191,7 +191,7 @@ Theorem halving
           \add ((bit.highest x) \into \Nat0.Fast) \mul (half \into \Nat0.Fast))%nat0_fast.
 Proof.
   intro x.
-  ipso (Word.W64.Law.representation.nat0.fast.halving.signed &x).
+  ipso (Word.W64.Law.representation.nat0.fast.halving.signed x).
 Qed.
 
 End right. (* I64.Width.Law.representation.shifting.right *)
