@@ -27,7 +27,7 @@ Proof.
   A
 ```
 
-After `ipso &a.`:
+After `ipso a.`:
 
 ```
 No more goals.
@@ -41,22 +41,22 @@ The proof after `ipso` is a name of the context, or a term that is built from na
 
 | Line | State | Reason |
 |:---|:---|:---|
-| `ipso &a.` | `a : A`, goal `A` | `a` proves `A`. |
-| `ipso (f &a).` | `f : A -> B`, `a : A`, goal `B` | `f &a` proves `B`. Rocq's `apply f` is written this way. |
-| `ipso (Nat.Law.addition.commutativity &m &n).` | Goal `Nat.add m n = Nat.add n m` | The law, with `m` and `n`, proves the goal. |
-| `ipso (&a \disj _).` | `a : A`, goal `A \/ B` | `ipso` fills the `_` from the goal. |
+| `ipso a.` | `a : A`, goal `A` | `a` proves `A`. |
+| `ipso (f a).` | `f : A -> B`, `a : A`, goal `B` | `f a` proves `B`. Rocq's `apply f` is written this way. |
+| `ipso (Nat.Law.addition.commutativity m n).` | Goal `Nat.add m n = Nat.add n m` | The law, with `m` and `n`, proves the goal. |
+| `ipso (a \disj _).` | `a : A`, goal `A \/ B` | `ipso` fills the `_` from the goal. |
 | `ipso (refl _).` | Goal `Nat.add 1 1 = 2%n` | Both sides compute to the same number. `ipso` accepts a proof whose statement computes to the goal. |
-| `ipso &e.` | `e : m = n`, goal `n = m` | The goal is the equation of `e` with its sides exchanged. `ipso` accepts an equation in both directions. |
-| `ipso &h.` | `h : ~ (m = n)`, goal `~ (n = m)` | The same, under `~`. |
+| `ipso e.` | `e : m = n`, goal `n = m` | The goal is the equation of `e` with its sides exchanged. `ipso` accepts an equation in both directions. |
+| `ipso h.` | `h : ~ (m = n)`, goal `~ (n = m)` | The same, under `~`. |
 
 ### `ipso facto`
 
-A fact that is proved only to close the goal is named `facto`. The last line then reads `ipso facto`. `facto` is the one name of the context that is written without `&`.
+A fact that is proved only to close the goal is named `facto`. The last line then reads `ipso facto`. The name `facto` stays bare even under [`Strict`](../tactic.md#principles).
 
 ```
   lemma facto : B.
   {
-    ipso (f &a).
+    ipso (f a).
   }
   ipso facto.
 ```
@@ -69,7 +69,7 @@ In the state `A, B : Prop`, `a : A`, `b : B`, `n : ~ A`, with the goal `A`. The 
 
 | Line | Cause | Message |
 |:---|:---|:---|
-| `ipso &b.` | `b` proves `B`, and the goal is `A` | `The term "b" has type "B" while it is expected to have type "A".` |
+| `ipso b.` | `b` proves `B`, and the goal is `A` | `The term "b" has type "B" while it is expected to have type "A".` |
 | `ipso &c.` | `c` is not in the context | `Hypothesis "c" not found` |
 
 ---
@@ -86,4 +86,4 @@ The header of [`theories/Tactic/IPSO.v`](../../theories/Tactic/IPSO.v).
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-19*

@@ -158,7 +158,7 @@ Theorem injectivity
   : \forall {A : \Universe} {a : A} {b : A}, Some a = Some b -> a = b.
 Proof.
   intros A a b e.
-  exue &e |- facto.
+  exue e |- facto.
   ipso facto.
 Qed.
 
@@ -190,9 +190,9 @@ Theorem extensionality
       (\forall (a : A), f a = g a) -> map f o = map g o.
 Proof.
   intros A B f g o h.
-  match &o with | None | Some a end; try? [quod idem est].
+  match o with | None | Some a end; try? [quod idem est].
   simpl.
-  leibniz (&h &a) in |- *.
+  leibniz (h a) in |- *.
   quod idem est.
 Qed.
 
@@ -359,13 +359,13 @@ Proof.
   intros A o.
   divide et impera.
   - intro h.
-    match &o with | | a end.
-    + ex &h quodlibet.
-    + exists &a.
+    match o with | | a end.
+    + ex h quodlibet.
+    + exists a.
       quod idem est.
   - intro h.
-    match &h with | introduction a e end.
-    leibniz &e in |- *.
+    match h with | introduction a e end.
+    leibniz e in |- *.
     quod idem est.
 Qed.
 
@@ -380,11 +380,11 @@ Proof.
   intros A o.
   divide et impera.
   - intro h.
-    match &o with | | a end.
+    match o with | | a end.
     + quod idem est.
-    + ex &h quodlibet.
+    + ex h quodlibet.
   - intro h.
-    leibniz &h in |- *.
+    leibniz h in |- *.
     quod idem est.
 Qed.
 
@@ -400,19 +400,19 @@ Theorem reflection
       equal_to (==) o1 o2 = true \Biconditional o1 = o2.
 Proof.
   intros A C o1 o2.
-  match &o1 with | | a end; match &o2 with | | b end; simpl.
+  match o1 with | | a end; match o2 with | | b end; simpl.
   - divide et impera; intro e; quod idem est.
-  - divide et impera; intro e; ex &e quodlibet.
-  - divide et impera; intro e; ex &e quodlibet.
+  - divide et impera; intro e; ex e quodlibet.
+  - divide et impera; intro e; ex e quodlibet.
   - let proof r
-      : (&a == &b) = true \Biconditional &a = &b
-      := Setoid.Decidable.reflection &a &b.
+      : (a == b) = true \Biconditional a = b
+      := Setoid.Decidable.reflection a b.
     divide et impera.
     + intro e.
-      leibniz (modus aequans &r, &e) in |- *.
+      leibniz (modus aequans r, e) in |- *.
       quod idem est.
     + intro e.
-      ipso (modus aequans &r, (some.injectivity &e)).
+      ipso (modus aequans r, (some.injectivity e)).
 Qed.
 
 End equality. (* Option.Law.equality *)
@@ -438,7 +438,7 @@ Theorem identity
   : \forall {A : \Universe} (op : A -> A -> A) (o : Option A), adjoin op o None = o.
 Proof.
   intros A op o.
-  match &o with | | a end; quod idem est.
+  match o with | | a end; quod idem est.
 Qed.
 
 End right. (* Option.Law.adjoining.right *)
@@ -450,14 +450,14 @@ Theorem associativity
       adjoin op (adjoin op o1 o2) o3 = adjoin op o1 (adjoin op o2 o3).
 Proof.
   intros A op S o1 o2 o3.
-  match &o1 with | | a end.
+  match o1 with | | a end.
   - quod idem est.
-  - match &o2 with | | b end.
+  - match o2 with | | b end.
     + quod idem est.
-    + match &o3 with | | c end.
+    + match o3 with | | c end.
       * quod idem est.
       * unfold adjoin in |- *.
-        leibniz (Associative.associativity &a &b &c) in |- *.
+        leibniz (Associative.associativity a b c) in |- *.
         quod idem est.
 Qed.
 
@@ -467,14 +467,14 @@ Theorem commutativity
       adjoin op o1 o2 = adjoin op o2 o1.
 Proof.
   intros A op C o1 o2.
-  match &o1 with | | a end.
-  - match &o2 with | | b end.
+  match o1 with | | a end.
+  - match o2 with | | b end.
     + quod idem est.
     + quod idem est.
-  - match &o2 with | | b end.
+  - match o2 with | | b end.
     + quod idem est.
     + unfold adjoin in |- *.
-      leibniz (Commutative.commutativity &a &b) in |- *.
+      leibniz (Commutative.commutativity a b) in |- *.
       quod idem est.
 Qed.
 
@@ -484,10 +484,10 @@ Theorem idempotence
       adjoin op o o = o.
 Proof.
   intros A op D o.
-  match &o with | | a end.
+  match o with | | a end.
   - quod idem est.
   - unfold adjoin in |- *.
-    leibniz (Idempotent.idempotence &a) in |- *.
+    leibniz (Idempotent.idempotence a) in |- *.
     quod idem est.
 Qed.
 

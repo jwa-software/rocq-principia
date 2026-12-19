@@ -156,11 +156,11 @@ Proof.
   ipso
     (Biconditional.Law.transitivity
       (Assert.Law.conjunction
-        (Interval.Endpoint.test.inferior (inferior &i) &x)
-        (Interval.Endpoint.test.superior (superior &i) &x))
+        (Interval.Endpoint.test.inferior (inferior i) x)
+        (Interval.Endpoint.test.superior (superior i) x))
       (Conjunction.Law.congruence
-        (Interval.Endpoint.Law.inferiority.reflection (inferior &i) &x)
-        (Interval.Endpoint.Law.superiority.reflection (superior &i) &x))).
+        (Interval.Endpoint.Law.inferiority.reflection (inferior i) x)
+        (Interval.Endpoint.Law.superiority.reflection (superior i) x))).
 Qed.
 
 End membership. (* Interval.Law.membership *)

@@ -117,48 +117,48 @@ Theorem computation
       end.
 Proof.
   intros S A I B f z s.
-  lemma extensional : Induction.Step.Extensional (fold.step (S := &S) &f).
+  lemma extensional : Induction.Step.Extensional (fold.step (S := S) f).
   {
     unfold Induction.Step.Extensional in |- *.
     intros x g h k.
     unfold fold.step in |- *.
     lemma general
-      : \forall (o : Option (&A \Product &S)) (e : next &x = o),
-          match o as o' return next &x = o' -> &B -> &B with
-          | None                 => \fun (_ : next &x = None) . (\identity)
+      : \forall (o : Option (A \Product S)) (e : next x = o),
+          match o as o' return next x = o' -> B -> B with
+          | None                 => \fun (_ : next x = None) . (\identity)
           | Some (a \product s') =>
-              \fun (e' : next &x = Some (a \product s')) (b : &B) .
-                &g s' (Exists.introduction a e') (&f b a)
+              \fun (e' : next x = Some (a \product s')) (b : B) .
+                g s' (Exists.introduction a e') (f b a)
           end e
-        = match o as o' return next &x = o' -> &B -> &B with
-          | None                 => \fun (_ : next &x = None) . (\identity)
+        = match o as o' return next x = o' -> B -> B with
+          | None                 => \fun (_ : next x = None) . (\identity)
           | Some (a \product s') =>
-              \fun (e' : next &x = Some (a \product s')) (b : &B) .
-                &h s' (Exists.introduction a e') (&f b a)
+              \fun (e' : next x = Some (a \product s')) (b : B) .
+                h s' (Exists.introduction a e') (f b a)
           end e.
     {
       intros o.
-      match &o with | | p end.
+      match o with | | p end.
       - intros e.
         quod idem est.
-      - match &p with | a s' end.
+      - match p with | a s' end.
         intros e.
         ipso
-          (congru (\fun (u : &B -> &B) (b : &B) . u (&f b &a)),
-            (&k &s' (Exists.introduction &a &e))).
+          (congru (\fun (u : B -> B) (b : B) . u (f b a)),
+            (k s' (Exists.introduction a e))).
     }
-    ipso (&general (next &x) (Identity.reflexivity (next &x))).
+    ipso (general (next x) (Identity.reflexivity (next x))).
   }
   unfold fold, (\swap _) in |- *.
-  congru (\fun (u : &B -> &B) . u &z),
-    (WF.Law.recursion.computation (W := wf) &extensional &s) |- u.
-  simpl &u.
-  leibniz &u in |- *.
-  rm &u.
+  congru (\fun (u : B -> B) . u z),
+    (WF.Law.recursion.computation (W := wf) extensional s) |- u.
+  simpl u.
+  leibniz u in |- *.
+  rm u.
   unfold fold.step at 1 in |- *.
-  match (next &s) with | | p end.
+  match (next s) with | | p end.
   - quod idem est.
-  - match &p with | a s' end.
+  - match p with | a s' end.
     quod idem est.
 Qed.
 
@@ -174,8 +174,8 @@ Theorem base
 Proof.
   intros S A I B f z s e.
   leibniz
-    -> (computation &f &z &s),
-    -> &e
+    -> (computation f z s),
+    -> e
     in |- *.
   quod idem est.
 Qed.
@@ -188,8 +188,8 @@ Theorem recurrence
 Proof.
   intros S A I B f z s a s' e.
   leibniz
-    -> (computation &f &z &s),
-    -> &e
+    -> (computation f z s),
+    -> e
     in |- *.
   quod idem est.
 Qed.
@@ -209,33 +209,33 @@ Theorem resumption
       end.
 Proof.
   intros S A I B fuel f.
-  match &fuel with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end by Nat.Fast.induction.
+  match fuel with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end by Nat.Fast.induction.
   - intros z s.
     simpl.
-    match (next &s) with | | p end |- e.
-    + ipso (folding.case.base &f &z &s &e).
-    + match &p with | a s' end.
-      ipso (folding.case.recurrence &f &z &s &a &s' &e).
+    match (next s) with | | p end |- e.
+    + ipso (folding.case.base f z s e).
+    + match p with | a s' end.
+      ipso (folding.case.recurrence f z s a s' e).
   - intros z s.
     simpl.
-    let proof h := &IH &z &s.
-    match (fold.avec.fuel &b &f &z &s) with | z' o end.
-    match &o with | | s' end.
-    + ipso &h.
-    + leibniz &h in |- *.
-      ipso (&IH &z' &s').
+    let proof h := IH z s.
+    match (fold.avec.fuel b f z s) with | z' o end.
+    match o with | | s' end.
+    + ipso h.
+    + leibniz h in |- *.
+      ipso (IH z' s').
   - intros z s.
     simpl.
-    match (next &s) with | | p end |- n.
-    + ipso (folding.case.base &f &z &s &n).
-    + match &p with | a s1 end.
-      leibniz (folding.case.recurrence &f &z &s &a &s1 &n) in |- *.
-      let proof h := &IH (&f &z &a) &s1.
-      match (fold.avec.fuel &b &f (&f &z &a) &s1) with | z' o end.
-      match &o with | | s' end.
-      * ipso &h.
-      * leibniz &h in |- *.
-        ipso (&IH &z' &s').
+    match (next s) with | | p end |- n.
+    + ipso (folding.case.base f z s n).
+    + match p with | a s1 end.
+      leibniz (folding.case.recurrence f z s a s1 n) in |- *.
+      let proof h := IH (f z a) s1.
+      match (fold.avec.fuel b f (f z a) s1) with | z' o end.
+      match o with | | s' end.
+      * ipso h.
+      * leibniz h in |- *.
+        ipso (IH z' s').
 Qed.
 
 End fuel. (* Iterator.Law.folding.fuel *)

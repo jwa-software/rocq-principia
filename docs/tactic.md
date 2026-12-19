@@ -18,15 +18,15 @@ Example chaining
   : \forall (A : \Prop) (B : \Prop) (C : \Prop), (A -> B) -> (B -> C) -> A -> C.
 Proof.
   intros A B C f g a.
-  modus ponens &f, &a |- b.
-  modus ponens &g, &b |- c.
-  ipso &c.
+  modus ponens f, a |- b.
+  modus ponens g, b |- c.
+  ipso c.
 Qed.
 ```
 
-- **Each step goes forward.** `modus ponens &f, &a |- b` derives `b : B` from `f : A -> B` and `a : A`. No step turns the goal into the premises of a lemma, as Rocq's `apply` does.
-- **The tactics are the library's.** `ipso &c` closes the goal with `c`, where Rocq writes `exact c`; `exact` itself is an `Unbound value`.
-- **`&` marks a name of the proof context.** `&f` is the `f` that `intros` introduced, told apart from a name of the library, which is written bare. The mark is optional: a bare `f` is accepted too. Only a file that sets `Ltac2 Set Local.checking := Strict` has to write it.
+- **Each step goes forward.** `modus ponens f, a |- b` derives `b : B` from `f : A -> B` and `a : A`. No step turns the goal into the premises of a lemma, as Rocq's `apply` does.
+- **The tactics are the library's.** `ipso c` closes the goal with `c`, where Rocq writes `exact c`; `exact` itself is an `Unbound value`.
+- **Principia writes context names bare unless they also name globals.** Here `f` is the hypothesis that `intros` introduced. If a global named `f` were in scope, the proof would write `&f` for the hypothesis. By default the tactics accept either spelling.
 
 ---
 
@@ -89,35 +89,35 @@ Each tactic has a page. A page shows the state before and after the tactic as Ro
 | Rocq | Here |
 |:---|:---|
 | `intro`, `intros` | [The same](tactics/intro.md) |
-| `exact h` | [`ipso &h`](tactics/ipso.md) |
+| `exact h` | [`ipso h`](tactics/ipso.md) |
 | `reflexivity` | [`quod idem est`](tactics/quod-idem-est.md) |
 | `split` | [`divide et impera`](tactics/divide-et-impera.md) |
-| `left`, `right` | [`disj &a, _` and `disj _, &b`](tactics/join.md), which also close the goal |
-| `exists w` | [`exists &w`](tactics/exists.md) |
-| `contradiction h`, `discriminate h` | [`ex &h quodlibet`](tactics/ex-falso-quodlibet.md) |
+| `left`, `right` | [`disj a, _` and `disj _, b`](tactics/join.md), which also close the goal |
+| `exists w` | [`exists w`](tactics/exists.md) |
+| `contradiction h`, `discriminate h` | [`ex h quodlibet`](tactics/ex-falso-quodlibet.md) |
 | `contradiction`, `discriminate` | [`quod est absurdum`](tactics/quod-est-absurdum.md) |
-| `injection h as k` | [<code>exue &amp;h &#124;- k</code>](tactics/exue.md), one constructor at a line |
-| <code>destruct h as [a &#124; b] eqn:e</code> | [<code>match &amp;h with &#124; a &#124; b end &#124;- e</code>](tactics/match.md) |
-| <code>induction n as [&#124; n' IH] using Nat.induction</code> | [<code>match &amp;n with &#124; One &#124; Successor (n' by IH) end by Nat.induction</code>](tactics/match.md) |
-| <code>rewrite e in h &#124;- *</code> | [<code>leibniz &amp;e in &amp;h &#124;- *</code>](tactics/leibniz.md) |
-| `unfold d in h` | [`unfold d in &h`](tactics/unfold.md) |
-| `simpl in h`, `simpl` | [`simpl &h`, `simpl`](tactics/simpl.md) |
-| `pose (x := t)`, `set (x := t) in h` | [`let x := t`, `let x := t in &h`](tactics/let.md) |
+| `injection h as k` | [<code>exue h &#124;- k</code>](tactics/exue.md), one constructor at a line |
+| <code>destruct h as [a &#124; b] eqn:e</code> | [<code>match h with &#124; a &#124; b end &#124;- e</code>](tactics/match.md) |
+| <code>induction n as [&#124; n' IH] using Nat.induction</code> | [<code>match n with &#124; One &#124; Successor (n' by IH) end by Nat.induction</code>](tactics/match.md) |
+| <code>rewrite e in h &#124;- *</code> | [<code>leibniz e in h &#124;- *</code>](tactics/leibniz.md) |
+| `unfold d in h` | [`unfold d in h`](tactics/unfold.md) |
+| `simpl in h`, `simpl` | [`simpl h`, `simpl`](tactics/simpl.md) |
+| `pose (x := t)`, `set (x := t) in h` | [`let x := t`, `let x := t in h`](tactics/let.md) |
 | `pose proof t as p` | [`let proof p := t`](tactics/let.md) |
 | `assert (h : T)` | [`lemma h : T.`](tactics/lemma.md) |
-| `rename h into g`, `clear h` | [`mv &h g`, `rm &h`](tactics/mv-rm.md) |
-| `revert h`, `generalize dependent h` | [`extro &h`, `extros &h1 &h2`](tactics/extro.md) |
-| `symmetry in h`, `symmetry` | [`symm in &h`, <code>symm in &#124;- *</code>](tactics/equality.md) |
+| `rename h into g`, `clear h` | [`mv h g`, `rm h`](tactics/mv-rm.md) |
+| `revert h`, `generalize dependent h` | [`extro h`, `extros h1 h2`](tactics/extro.md) |
+| `symmetry in h`, `symmetry` | [`symm in h`, <code>symm in &#124;- *</code>](tactics/equality.md) |
 | <code>solve [a &#124; b]</code>, <code>try solve [a &#124; b]</code> | [<code>try [a &#124; b]</code>, <code>try? [a &#124; b]</code>](tactics/try.md) |
 
 Some tactics of Rocq have no counterpart, because a proof here names every fact it uses:
 
 | Rocq | What to write |
 |:---|:---|
-| `apply f` | The step forward: [`ipso (f &h)`](tactics/ipso.md), once `f &h` proves the goal |
-| `apply f in h`, `specialize (f h)` | [`let proof p := f &h`](tactics/let.md) |
-| `assumption` | [`ut supra`](tactics/ut-supra.md), or [`ipso &h`](tactics/ipso.md) with the hypothesis named |
-| `exfalso` | [`ex (&n &a) quodlibet`](tactics/ex-falso-quodlibet.md), from `a : A` and `n : ~ A` |
+| `apply f` | The step forward: [`ipso (f h)`](tactics/ipso.md), once `f h` proves the goal |
+| `apply f in h`, `specialize (f h)` | [`let proof p := f h`](tactics/let.md) |
+| `assumption` | [`ut supra`](tactics/ut-supra.md), or [`ipso h`](tactics/ipso.md) with the hypothesis named |
+| `exfalso` | [`ex (n a) quodlibet`](tactics/ex-falso-quodlibet.md), from `a : A` and `n : ~ A` |
 | `auto`, `trivial` and every other search | Nothing: no tactic looks for a proof |
 
 **The grammar of a tactic** opens the file that declares it, which is named after the tactic in capitals: `theories/Tactic/IPSO.v`, `theories/Core/Tactic/SYMM.v`.
@@ -130,38 +130,38 @@ The rules of logic are written by their names. `f`, `g`, `h`, `a` and the like s
 
 | Rule | From | Concludes | Written |
 |:---|:---|:---|:---|
-| [Modus ponens](tactics/modus.md) | `A -> B`, `A` | `B` | `modus ponens &f, &a` |
-| [Modus tollens](tactics/modus.md) | `A -> B`, `\neg B` | `\neg A` | `modus tollens &f, &nb` |
-| [Modus tollendo ponens](tactics/modus.md) | `A \Disjunction B`, `\neg A` | `B` | `modus tollendo ponens &h, &na` |
-| [Modus ponendo tollens](tactics/modus.md) | `\neg (A \Conjunction B)`, `A` | `\neg B` | `modus ponendo tollens &h, &a` |
-| [Modus aequans](tactics/modus.md) | `A \Biconditional B`, `A` | `B` | `modus aequans &e, &a` |
-| [Hypothetical syllogism](tactics/syllogism.md) | `A -> B`, `B -> C` | `A -> C` | `hs &f, &g` |
-| [Barbara](tactics/syllogism.md) | `\forall x, M x -> P x`, `\forall x, S x -> M x` | `\forall x, S x -> P x` | `barbara &mp, &sm` |
-| [Double negation introduction](tactics/negation.md) | `A` | `\neg \neg A` | `dni &a` |
-| [Triple negation reduction](tactics/negation.md) | `\neg \neg \neg A` | `\neg A` | `tnr &h` |
-| [De Morgan](tactics/negation.md) | `\neg (A \Disjunction B)` | `(\neg A) \Conjunction (\neg B)` | `de morgan &h` |
+| [Modus ponens](tactics/modus.md) | `A -> B`, `A` | `B` | `modus ponens f, a` |
+| [Modus tollens](tactics/modus.md) | `A -> B`, `\neg B` | `\neg A` | `modus tollens f, nb` |
+| [Modus tollendo ponens](tactics/modus.md) | `A \Disjunction B`, `\neg A` | `B` | `modus tollendo ponens h, na` |
+| [Modus ponendo tollens](tactics/modus.md) | `\neg (A \Conjunction B)`, `A` | `\neg B` | `modus ponendo tollens h, a` |
+| [Modus aequans](tactics/modus.md) | `A \Biconditional B`, `A` | `B` | `modus aequans e, a` |
+| [Hypothetical syllogism](tactics/syllogism.md) | `A -> B`, `B -> C` | `A -> C` | `hs f, g` |
+| [Barbara](tactics/syllogism.md) | `\forall x, M x -> P x`, `\forall x, S x -> M x` | `\forall x, S x -> P x` | `barbara mp, sm` |
+| [Double negation introduction](tactics/negation.md) | `A` | `\neg \neg A` | `dni a` |
+| [Triple negation reduction](tactics/negation.md) | `\neg \neg \neg A` | `\neg A` | `tnr h` |
+| [De Morgan](tactics/negation.md) | `\neg (A \Disjunction B)` | `(\neg A) \Conjunction (\neg B)` | `de morgan h` |
 
 The laws of `=` and the introductions of the connectives are written the same way:
 
 | Rule | From | Concludes | Written |
 |:---|:---|:---|:---|
-| [Reflexivity](tactics/equality.md) | -- | `x = x` | `refl &x` |
-| [Symmetry](tactics/equality.md) | `x = y` | `y = x` | `symm &e` |
-| [Transitivity](tactics/equality.md) | `x = y`, `y = z` | `x = z` | `trans &e1, &e2` |
-| [Congruence](tactics/equality.md) | `x = y` | `f x = f y` | `congru &f, &e` |
-| [Conjunction](tactics/join.md) | `A`, `B` | `A \Conjunction B` | `&a \conj &b` |
-| [Disjunction](tactics/join.md) | `A` | `A \Disjunction B` | `&a \disj _` |
-| [Sejunction](tactics/join.md) | `A`, `\neg B` | `A \Sejunction B` | `&a \sej &nb` |
-| [Abjunction](tactics/join.md) | `A`, `\neg B` | `A \Abjunction B` | `&a \abj &nb` |
+| [Reflexivity](tactics/equality.md) | -- | `x = x` | `refl x` |
+| [Symmetry](tactics/equality.md) | `x = y` | `y = x` | `symm e` |
+| [Transitivity](tactics/equality.md) | `x = y`, `y = z` | `x = z` | `trans e1, e2` |
+| [Congruence](tactics/equality.md) | `x = y` | `f x = f y` | `congru f, e` |
+| [Conjunction](tactics/join.md) | `A`, `B` | `A \Conjunction B` | `a \conj b` |
+| [Disjunction](tactics/join.md) | `A` | `A \Disjunction B` | `a \disj _` |
+| [Sejunction](tactics/join.md) | `A`, `\neg B` | `A \Sejunction B` | `a \sej nb` |
+| [Abjunction](tactics/join.md) | `A`, `\neg B` | `A \Abjunction B` | `a \abj nb` |
 
-**A rule is a term or a tactic.** Bare, it is a term, which stands where its conclusion is wanted: `ipso (modus tollens &f, &nb)`. Followed by `|- <p>`, it is a tactic that adds the conclusion to the context under the name `<p>`. The page of each rule shows the two forms. The introductions of the connectives are terms only, written between their proofs; `let proof <p> := &a \conj &b.` adds one to the context.
+**A rule is a term or a tactic.** Bare, it is a term, which stands where its conclusion is wanted: `ipso (modus tollens f, nb)`. Followed by `|- <p>`, it is a tactic that adds the conclusion to the context under the name `<p>`. The page of each rule shows the two forms. The introductions of the connectives are terms only, written between their proofs; `let proof <p> := a \conj b.` adds one to the context.
 
 **An equation may be given the other way round.** `ipso`, the second premise of every modus and each side of `conj`, `disj`, `sej` and `abj` also take an equation flipped, beneath any number of `~`:
 
-- with `e : a = b`, `ipso &e` closes `b = a`;
-- with `e : a = b` and `c : C`, `conj &e, &c` closes `b = a \Conjunction C`;
-- with `h : b = a -> P`, `modus ponens &h, &e` proves `P`;
-- with `n : ~ (a = b)`, `ipso &n` closes `\neg (b = a)`.
+- with `e : a = b`, `ipso e` closes `b = a`;
+- with `e : a = b` and `c : C`, `conj e, c` closes `b = a \Conjunction C`;
+- with `h : b = a -> P`, `modus ponens h, e` proves `P`;
+- with `n : ~ (a = b)`, `ipso n` closes `\neg (b = a)`.
 
 The proof is read as written first; when both readings fail, the error is the first one. `leibniz`, `trans` and `let` take their equation as written, since they build something new from it. Only `leibniz?` finds the direction itself, for several equations whose directions differ: with `e : a = b`, it puts `b` for `a` where `a` occurs in the goal, and otherwise `a` for `b`.
 
@@ -180,9 +180,9 @@ Example rotating
   : \forall (a : \Nat0) (b : \Nat0) (c : \Nat0), (a \add b) \add c = c \add (b \add a).
 Proof.
   intros a b c.
-  euclid (&a \add &b) \add &c
-    = (&b \add &a) \add &c   per Nat0.Law.addition.commutativity &a &b
-    = &c \add (&b \add &a)   per Nat0.Law.addition.commutativity (&b \add &a) &c.
+  euclid (a \add b) \add c
+    = (b \add a) \add c   per Nat0.Law.addition.commutativity a b
+    = c \add (b \add a)   per Nat0.Law.addition.commutativity (b \add a) c.
 Qed.
 ```
 
@@ -199,8 +199,8 @@ Example last
   : \forall (m : Month), Month.next m = Month.January -> m = Month.December.
 Proof.
   intros m e.
-  match &m with | | | | | | | | | | | | end; unfold Month.next in &e;
-    try [ex &e quodlibet | quod idem est].
+  match m with | | | | | | | | | | | | end; unfold Month.next in e;
+    try [ex e quodlibet | quod idem est].
 Qed.
 ```
 
@@ -212,13 +212,17 @@ The page of [`try`](tactics/try.md) shows the twelve goals, the same proof witho
 
 1. **The closing tactics compute; a step that changes a statement is written.**
    - `quod idem est` closes `a = b` when the two sides compute to the same term.
-   - `ex &h quodlibet` computes the statement of `h`, then needs the empty type or a clash of constructors.
-   - `ipso &h` closes the goal when the statement of `h` computes to it.
+   - `ex h quodlibet` computes the statement of `h`, then needs the empty type or a clash of constructors.
+   - `ipso h` closes the goal when the statement of `h` computes to it.
    - `leibniz` takes an equation given whole, never a law left to be instantiated.
 
-   A step that changes a statement by computing is written out, with `unfold` or `simpl`, or as the term `simpl &h`, which is `&h` with its type reduced: `leibniz (simpl &e) in |- *`.
+   A step that changes a statement by computing is written out, with `unfold` or `simpl`, or as the term `simpl h`, which is `h` with its type reduced: `leibniz (simpl e) in |- *`.
 2. **Every refusal says what and where**, in the tactic's own words: `unfold: negate does not occur in h`, `rm: the goal depends on n, so it cannot be cleared`.
-3. **A name of the context may be written `&h`**: a hypothesis, a local definition or a type introduced by `intros`. By default the bare name is accepted as well. `Ltac2 Set Local.checking := Strict` makes the mark required: every tactic then refuses a bare name of the context with `<tactic>: h is in the context; write &h`. A name of the library, and a name being introduced, such as the `b` after `as`, never take the mark.
+3. **The same [rule for context names](../STYLE.md#b4----context-names-and-globals) applies in a term and in a tactic argument.** Write `h` for a hypothesis, a local definition or a type introduced by `intros`. Write `&h` if Rocq can also resolve `h` as a global at that point, whether imported or declared earlier in the file. A name being introduced and the closing proof `facto` stay bare.
+
+   When folding or unfolding a local definition, `&` is part of the syntax of [`let`](tactics/let.md), [`unfold`](tactics/unfold.md) and [`apply δ-reduction`](tactics/reductions-and-expansion.md).
+
+   The default setting, `NonStrict`, accepts both spellings. The optional command `Ltac2 Set Local.checking := Strict` requires `&` on every reference to the context except `facto`, even when no global shares the name. The diagnostic reads `<tactic>: h is in the context; write &h`.
 4. **A type has one eliminator, its `induction`, written by hand.** A file that declares a type opens with `Unset Elimination Schemes.` under `#[local]`, so Rocq generates none of its own: `Nat.T_ind` does not exist, and `match ... by Nat.induction` names the only one there is. The flag is local to the file, so your own types keep the eliminators Rocq generates for them.
 
 ---
@@ -233,8 +237,8 @@ Example moving
       (a < Nat0.Fast.Positive d -> a \modulo d = a)%nat0_fast.
 Proof.
   intros a d h.
-  mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.
-  ipso (Nat0.Law.modulo.identity _ _ &h).
+  mutatis mutandis (Nat0.Fast -> Nat0) in h |- *.
+  ipso (Nat0.Law.modulo.identity _ _ h).
 Qed.
 ```
 
@@ -259,4 +263,4 @@ The page of [`mutatis mutandis`](tactics/mutatis-mutandis.md) shows what moves a
 
 ---
 
-*Last revision: 2026-12-13*
+*Last revision: 2026-12-19*

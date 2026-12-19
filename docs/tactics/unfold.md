@@ -51,10 +51,10 @@ The place is always written. The examples start from this state:
 
 | Line | Result |
 |:---|:---|
-| `unfold double in &h.` | `h : Nat.add m m = k`. `j` and the goal do not change. |
-| `unfold double in &h, &j.` | `h : Nat.add m m = k` and `j : Nat.add k k = k`. The goal does not change. |
+| `unfold double in h.` | `h : Nat.add m m = k`. `j` and the goal do not change. |
+| `unfold double in h, j.` | `h : Nat.add m m = k` and `j : Nat.add k k = k`. The goal does not change. |
 | <code>unfold double in &#124;- *.</code> | The goal is `k = Nat.add m m`. `h` and `j` do not change. |
-| <code>unfold double in &amp;h &#124;- *.</code> | `h : Nat.add m m = k`, and the goal is `k = Nat.add m m`. `j` does not change. |
+| <code>unfold double in h &#124;- *.</code> | `h : Nat.add m m = k`, and the goal is `k = Nat.add m m`. `j` does not change. |
 | `unfold double in *.` | `h`, `j` and the goal all change. |
 
 `in *` changes every place that contains the definition. It does not stop at a place that does not contain it.
@@ -157,18 +157,18 @@ In the state `m, k : Nat`, `h : m = k`, with the goal `k = double m`, unless the
 
 | Line | Cause | Message |
 |:---|:---|:---|
-| `unfold double in &h.` | `h` does not contain `double` | `unfold: double does not occur in h` |
-| <code>unfold double in &amp;h &#124;- *.</code> | The goal contains `double`, and `h` does not | `unfold: double does not occur in h` |
+| `unfold double in h.` | `h` does not contain `double` | `unfold: double does not occur in h` |
+| <code>unfold double in h &#124;- *.</code> | The goal contains `double`, and `h` does not | `unfold: double does not occur in h` |
 | <code>unfold double at 2 in &#124;- *.</code> | The goal contains `double` one time | `unfold: double has no occurrence 2 in the goal` |
 | <code>unfold &amp;m in &#124;- *.</code> | `m` is a variable and has no body | `unfold: &m is a hypothesis, not a definition; it has nothing to unfold` |
 | <code>unfold &amp;double in &#124;- *.</code> | `double` is not a local definition | `unfold: double is a global definition; write it without &` |
-| `unfold double in &j.` | `j` is not in the context | `unfold: j is not in the context` |
+| `unfold double in j.` | `j` is not in the context | `unfold: j is not in the context` |
 | `unfold double.` | No place | `Syntax error: ',' or 'at' or 'in' expected (in [ltac2_expr]).` |
 | `unfold double in.` | No place after `in` | <code>unfold: a place must follow in, such as in &#124;- * for the goal</code> |
 | <code>unfold double in * &#124;- *.</code> | `in *` already contains the goal | `Syntax error: [ltac2_use_default] expected after [ltac2_expr] (in [ltac2_command]).` |
 | <code>unfold double in &#124;- *.</code> | `h : double m = k`, and the goal is `k = k` | `unfold: double does not occur in the goal` |
 | `unfold double in *.` | `h : m = k`, and the goal is `k = m` | `unfold: double occurs nowhere, neither in the context nor in the goal` |
-| <code>unfold double at 1 in &amp;h &#124;- *.</code> | `h : double m = k`. `at` with two places | <code>unfold: at &lt;n&gt; acts in one hypothesis or in &#124;- *</code> |
+| <code>unfold double at 1 in h &#124;- *.</code> | `h : double m = k`. `at` with two places | <code>unfold: at &lt;n&gt; acts in one hypothesis or in &#124;- *</code> |
 | <code>unfold triple, double at 1 in &#124;- *.</code> | The goal is `triple m = double m`. `at` with two definitions | `unfold: at <n> takes one definition` |
 | <code>unfold s in &#124;- *.</code> | `s := Nat.add m n : Nat` is a local definition | `unfold: s is a local definition; write &s to unfold it` |
 | <code>unfold Nat.Successor in &#124;- *.</code> | The goal is `Nat.Successor m = Nat.Successor m`. `Nat.Successor` is a constructor | `unfold: Nat.Successor is not a definition; it has nothing to unfold` |
@@ -188,4 +188,4 @@ The header of [`theories/Tactic/UNFOLD.v`](../../theories/Tactic/UNFOLD.v).
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-19*

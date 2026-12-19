@@ -30,7 +30,7 @@ Theorem reflection
       (a == b) = true \Biconditional a = b.
 Proof.
   intros A C a b.
-  ipso (Setoid.Decidable.reflection &a &b).
+  ipso (Setoid.Decidable.reflection a b).
 Qed.
 
 (* An injective [f] keeps the answer of [==]. *)
@@ -41,15 +41,15 @@ Theorem injection
       \forall (a : A) (b : A), (a == b) = (f a == f b).
 Proof.
   intros A CA B CB f h a b.
-  match (&a == &b) with | true | false end |- c.
-  - let proof e := modus aequans (Setoid.Decidable.reflection &a &b), &c.
-    ipso (modus aequans (Setoid.Decidable.reflection (&f &a) (&f &b)), (congru &f, &e)).
-  - match (&f &a == &f &b) with | true | false end |- d;
+  match (a == b) with | true | false end |- c.
+  - let proof e := modus aequans (Setoid.Decidable.reflection a b), c.
+    ipso (modus aequans (Setoid.Decidable.reflection (f a) (f b)), (congru f, e)).
+  - match (f a == f b) with | true | false end |- d;
       try? [quod idem est].
-    let proof e := &h &a &b (modus aequans (Setoid.Decidable.reflection (&f &a) (&f &b)), &d).
-    let proof t := modus aequans (Setoid.Decidable.reflection &a &b), &e.
-    leibniz &c in &t.
-    ex &t quodlibet.
+    let proof e := h a b (modus aequans (Setoid.Decidable.reflection (f a) (f b)), d).
+    let proof t := modus aequans (Setoid.Decidable.reflection a b), e.
+    leibniz c in t.
+    ex t quodlibet.
 Qed.
 
 End equality. (* Comparable.Law.equality *)

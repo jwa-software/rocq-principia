@@ -117,24 +117,24 @@ Theorem reflection
       Assert (test.inferior b x) \Biconditional Inferior R b x.
 Proof.
   intros A E R O b x.
-  match &b with | Closed a | Open e end.
+  match b with | Closed a | Open e end.
   - unfold test.inferior, Inferior, (\precedes_or_equal_to) in |- *.
-    match (&x \precedes &a) with | true | false end |- c;
+    match (x \precedes a) with | true | false end |- c;
       simpl;
       divide et impera.
     + quod est absurdum.
     + intro n.
-      ex (&n (modus aequans (Ordered.reflection &x &a), &c)) quodlibet.
+      ex (n (modus aequans (Ordered.reflection x a), c)) quodlibet.
     + intros v l.
-      let proof t := modus aequans (Ordered.reflection &x &a), &l.
-      leibniz &c in &t.
-      ex &t quodlibet.
+      let proof t := modus aequans (Ordered.reflection x a), l.
+      leibniz c in t.
+      ex t quodlibet.
     + intro n.
       ipso \verum.
   - unfold test.inferior, Inferior in |- *.
     let proof facto
       := Biconditional.Law.transitivity (Assert.Law.specification _)
-          (Ordered.reflection &e (Finite &x)).
+          (Ordered.reflection e (Finite x)).
     ipso facto.
 Qed.
 
@@ -150,18 +150,18 @@ Proof.
   unfold Inferior in |- *.
   divide et impera.
   - intro n.
-    match (Ordered.trichotomy &a &x) : Disjunction with
+    match (Ordered.trichotomy a x) : Disjunction with
     | introduction_left l | introduction_right rest
     end.
-    + disj _, &l.
-    + match &rest : Disjunction with | introduction_left e | introduction_right g end.
-      * disj &e, _.
-      * ex (&n &g) quodlibet.
+    + disj _, l.
+    + match rest : Disjunction with | introduction_left e | introduction_right g end.
+      * disj e, _.
+      * ex (n g) quodlibet.
   - intros h l.
-    match &h : Disjunction with | introduction_left e | introduction_right g end.
-    + leibniz &e in &l.
-      ex (Ordered.irreflexivity &x &l) quodlibet.
-    + ex (Ordered.irreflexivity &a (Ordered.transitivity &a &x &a &g &l)) quodlibet.
+    match h : Disjunction with | introduction_left e | introduction_right g end.
+    + leibniz e in l.
+      ex (Ordered.irreflexivity x l) quodlibet.
+    + ex (Ordered.irreflexivity a (Ordered.transitivity a x a g l)) quodlibet.
 Qed.
 
 End closed. (* Interval.Endpoint.Law.inferiority.closed *)
@@ -175,7 +175,7 @@ Theorem specification
 Proof.
   intros A R a x.
   unfold Inferior in |- *.
-  ipso (Extended.Law.order.embedding &R &a &x).
+  ipso (Extended.Law.order.embedding R a x).
 Qed.
 
 End open. (* Interval.Endpoint.Law.inferiority.open *)
@@ -220,15 +220,15 @@ Theorem reflection
       Assert (test.superior b x) \Biconditional Superior R b x.
 Proof.
   intros A E R O b x.
-  match &b with | Closed c | Open e end.
+  match b with | Closed c | Open e end.
   - unfold test.superior, Superior in |- *.
-    let proof r := inferiority.reflection (Endpoint.Closed &x) &c.
-    unfold test.inferior, Inferior in &r.
-    ipso &r.
+    let proof r := inferiority.reflection (Endpoint.Closed x) c.
+    unfold test.inferior, Inferior in r.
+    ipso r.
   - unfold test.superior, Superior in |- *.
     let proof facto
       := Biconditional.Law.transitivity (Assert.Law.specification _)
-          (Ordered.reflection (Finite &x) &e).
+          (Ordered.reflection (Finite x) e).
     ipso facto.
 Qed.
 
@@ -242,9 +242,9 @@ Theorem specification
 Proof.
   intros A E R O c x.
   unfold Superior in |- *.
-  lemma facto : Inferior &R (Endpoint.Closed &x) &c \Biconditional Closure.Reflexive &R &x &c.
+  lemma facto : Inferior R (Endpoint.Closed x) c \Biconditional Closure.Reflexive R x c.
   {
-    ipso (inferiority.closed.specification &x &c).
+    ipso (inferiority.closed.specification x c).
   }
   unfold Inferior in facto.
   ipso facto.
@@ -261,7 +261,7 @@ Theorem specification
 Proof.
   intros A R c x.
   unfold Superior in |- *.
-  ipso (Extended.Law.order.embedding &R &x &c).
+  ipso (Extended.Law.order.embedding R x c).
 Qed.
 
 End open. (* Interval.Endpoint.Law.superiority.open *)

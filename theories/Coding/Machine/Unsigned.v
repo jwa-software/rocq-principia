@@ -47,33 +47,33 @@ Proof.
   {
     intros p q e.
     let proof e
-      : (&p \into \Nat0)
-        = 1%n0 \mul ((Nat.Successor Nat.One \pow &q) \into \Nat0)
-      := &e.
+      : (p \into \Nat0)
+        = 1%n0 \mul ((Nat.Successor Nat.One \pow q) \into \Nat0)
+      := e.
     leibniz
       (Nat0.Law.multiplication.left.identity
-        ((Nat.Successor Nat.One \pow &q) \into \Nat0))
-      in &e.
-    leibniz &e in |- *.
+        ((Nat.Successor Nat.One \pow q) \into \Nat0))
+      in e.
+    leibniz e in |- *.
     lemma next : (Nat.One < Nat.Successor Nat.One)%n.
     {
       unfold Nat.LessThan in |- *.
       exists Nat.One.
       quod idem est.
     }
-    lemma wide : (Nat.One < Nat.Successor Nat.One \pow &q)%n.
+    lemma wide : (Nat.One < Nat.Successor Nat.One \pow q)%n.
     {
       ipso
-        (Closure.Reflexive.Law.right.absorption &next
-          (Nat.Law.exponentiation.order.extensivity (Nat.Successor Nat.One) &q)).
+        (Closure.Reflexive.Law.right.absorption next
+          (Nat.Law.exponentiation.order.extensivity (Nat.Successor Nat.One) q)).
     }
     let proof facto
       := modus aequans
-          (Nat0.Law.positive.order.embedding Nat.One (Nat.Successor Nat.One \pow &q)), &wide.
+          (Nat0.Law.positive.order.embedding Nat.One (Nat.Successor Nat.One \pow q)), wide.
     ipso facto.
   }
-  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &s |- *.
-  ipso (&unary _ _ &s).
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in s |- *.
+  ipso (unary _ _ s).
 Qed.
 
 (* What an unsigned fixed-width integer is made from: its bits, how they are
@@ -551,27 +551,27 @@ Theorem reduction
       (interpret.nat0.fast n \into \Nat0.Fast) = (n \modulo modulus).
 Proof.
   intros n.
-  match &n with | Zero | Positive p end.
+  match n with | Zero | Positive p end.
   - ipso (W.Law.representation.reduction 0%nat0_fast).
-  - ipso (W.Law.representation.reduction (&p \into \Nat0.Fast)).
+  - ipso (W.Law.representation.reduction (p \into \Nat0.Fast)).
 Qed.
 
 (* Unsigned.Model.Law.interpretation.section *)
 Theorem section : \forall (x : T), interpret.nat0.fast (x \into \Nat0.Fast) = x.
 Proof.
   intros x.
-  match &x with | introduction a end.
+  match x with | introduction a end.
   lemma unfolded
     : \forall (n : \Nat0.Fast),
         interpret.nat0.fast n = Model.introduction (W.interpret.nat0.fast n).
   {
     intro n.
-    match &n with | Zero | Positive p end; quod idem est.
+    match n with | Zero | Positive p end; quod idem est.
   }
   ipso
     (trans
-      (&unfolded (W.represent.nat0.fast &a)),
-      (congru Model.introduction, (W.Law.interpretation.section &a))).
+      (unfolded (W.represent.nat0.fast a)),
+      (congru Model.introduction, (W.Law.interpretation.section a))).
 Qed.
 
 Module bin. (* Unsigned.Model.Law.interpretation.bin *)
@@ -587,15 +587,15 @@ Proof.
         interpret.bin.signed (n \into Bin.Signed) = interpret.nat0.fast n.
   {
     intros n.
-    match &n with | Zero | Positive p end; quod idem est.
+    match n with | Zero | Positive p end; quod idem est.
   }
-  euclid interpret.bin.signed (&x \into Bin.Signed)
-    = interpret.bin.signed (&x \into \Nat0.Fast \into Bin.Signed)
+  euclid interpret.bin.signed (x \into Bin.Signed)
+    = interpret.bin.signed (x \into \Nat0.Fast \into Bin.Signed)
         per definitionem
-    = interpret.nat0.fast (&x \into \Nat0.Fast)
-        per &through (&x \into \Nat0.Fast)
-    = &x
-        per interpretation.section &x.
+    = interpret.nat0.fast (x \into \Nat0.Fast)
+        per through (x \into \Nat0.Fast)
+    = x
+        per interpretation.section x.
 Qed.
 
 End signed. (* Unsigned.Model.Law.interpretation.bin.signed *)
@@ -611,8 +611,8 @@ Theorem boundedness
   : \forall (x : T), ((x \into \Nat0.Fast) < (modulus \into \Nat0.Fast))%nat0_fast.
 Proof.
   intros x.
-  match &x with | introduction a end.
-  ipso (W.Law.representation.boundedness &a).
+  match x with | introduction a end.
+  ipso (W.Law.representation.boundedness a).
 Qed.
 
 (* Unsigned.Model.Law.conversion.zero *)
@@ -621,8 +621,8 @@ Proof.
   let proof read := interpretation.reduction 0%nat0_fast.
   leibniz
     (Modular.Law.remainder.identity 0%nat0_fast modulus (Modular.Law.divisor.positivity modulus))
-    in &read.
-  ipso &read.
+    in read.
+  ipso read.
 Qed.
 
 (* Unsigned.Model.Law.conversion.one *)
@@ -632,8 +632,8 @@ Proof.
   leibniz
     (Modular.Law.remainder.identity 1%nat0_fast modulus
       (unit_exceedance modulus W.bits W.Law.modulus.specification))
-    in &read.
-  ipso &read.
+    in read.
+  ipso read.
 Qed.
 
 (* Unsigned.Model.Law.conversion.injectivity *)
@@ -641,19 +641,19 @@ Theorem injectivity
   : \forall {x : T} {y : T}, (x \into \Nat0.Fast) = (y \into \Nat0.Fast) -> x = y.
 Proof.
   intros x y e.
-  match &x with | introduction a end.
-  match &y with | introduction b end.
+  match x with | introduction a end.
+  match y with | introduction b end.
   lemma same
-    : W.interpret.nat0.fast (W.represent.nat0.fast &a)
-      = W.interpret.nat0.fast (W.represent.nat0.fast &b).
+    : W.interpret.nat0.fast (W.represent.nat0.fast a)
+      = W.interpret.nat0.fast (W.represent.nat0.fast b).
   {
-    ipso (congru W.interpret.nat0.fast, &e).
+    ipso (congru W.interpret.nat0.fast, e).
   }
   leibniz
-    -> (W.Law.interpretation.section &a),
-    -> (W.Law.interpretation.section &b)
-    in &same.
-  leibniz &same in |- *.
+    -> (W.Law.interpretation.section a),
+    -> (W.Law.interpretation.section b)
+    in same.
+  leibniz same in |- *.
   quod idem est.
 Qed.
 
@@ -668,12 +668,12 @@ Theorem carry
           \add (\pi_2 (add.avec.carry carry x y) \into \Nat0.Fast)).
 Proof.
   intros carry x y.
-  match &x with | introduction a end.
-  match &y with | introduction b end.
-  let u := W.represent.nat0.fast &a.
-  let v := W.represent.nat0.fast &b.
+  match x with | introduction a end.
+  match y with | introduction b end.
+  let u := W.represent.nat0.fast a.
+  let v := W.represent.nat0.fast b.
   lemma below
-    : ((&carry \into \Nat0.Fast) \add &u \add &v
+    : ((carry \into \Nat0.Fast) \add u \add v
         < (modulus \into \Nat0.Fast) \add (modulus \into \Nat0.Fast))%nat0_fast.
   {
     lemma unary
@@ -681,42 +681,42 @@ Proof.
           (c \add m <= k)%n0 -> (n < k)%n0 -> (c \add m \add n < k \add k)%n0.
     {
       intros c m n k le less.
-      let proof first := Nat0.Law.addition.order.strict.monotonicity (&c \add &m) &n &k &less.
-      let proof second := Nat0.Law.addition.order.monotonicity &k (&c \add &m) &k &le.
-      leibniz (Nat0.Law.addition.commutativity &k (&c \add &m)) in &second.
-      ipso (Closure.Reflexive.Law.right.absorption &first &second).
+      let proof first := Nat0.Law.addition.order.strict.monotonicity (c \add m) n k less.
+      let proof second := Nat0.Law.addition.order.monotonicity k (c \add m) k le.
+      leibniz (Nat0.Law.addition.commutativity k (c \add m)) in second.
+      ipso (Closure.Reflexive.Law.right.absorption first second).
     }
-    let proof left := W.Law.representation.boundedness &a.
-    let proof right := W.Law.representation.boundedness &b.
+    let proof left := W.Law.representation.boundedness a.
+    let proof right := W.Law.representation.boundedness b.
     lemma least
-      : ((&carry \into \Nat0.Fast) \add &u <= (modulus \into \Nat0.Fast))%nat0_fast.
+      : ((carry \into \Nat0.Fast) \add u <= (modulus \into \Nat0.Fast))%nat0_fast.
     {
-      match &carry with | Zero | One end.
-      - disj _, &left.
+      match carry with | Zero | One end.
+      - disj _, left.
       - lemma facto
-          : (1 \add W.represent.nat0.fast &a <= (modulus \into \Nat0.Fast))%nat0_fast.
+          : (1 \add W.represent.nat0.fast a <= (modulus \into \Nat0.Fast))%nat0_fast.
         {
-          mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &left |- *.
-          let proof next := Nat0.Law.order.succession _ _ &left.
+          mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in left |- *.
+          let proof next := Nat0.Law.order.succession _ _ left.
           leibniz
             (Nat0.Law.addition.commutativity
-              (W.represent.nat0.fast &a \into \Nat0)
+              (W.represent.nat0.fast a \into \Nat0)
               1%n0)
-            in &next.
-          ipso &next.
+            in next.
+          ipso next.
         }
         ipso facto.
     }
-    mutatis mutandis (\Nat0.Fast -> \Nat0) in &least, &right |- *.
-    ipso (&unary _ _ _ _ &least &right).
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in least, right |- *.
+    ipso (unary _ _ _ _ least right).
   }
   let proof wrapped
-    := Modular.Law.sum.wrapping ((&carry \into \Nat0.Fast) \add &u \add &v) modulus &below.
+    := Modular.Law.sum.wrapping ((carry \into \Nat0.Fast) \add u \add v) modulus below.
   leibniz
     (Nat0.Fast.Law.multiplication.commutativity
       (modulus \into \Nat0.Fast)
       ((\pi_1
-          (add.avec.carry &carry (Model.introduction &a) (Model.introduction &b)))
+          (add.avec.carry carry (Model.introduction a) (Model.introduction b)))
         \into \Nat0.Fast))
     in |- *.
   lemma read
@@ -724,10 +724,10 @@ Proof.
         W.represent.nat0.fast (W.interpret.nat0.fast n) = (n \modulo modulus).
   {
     intro n.
-    ipso (W.Law.representation.reduction &n).
+    ipso (W.Law.representation.reduction n).
   }
-  leibniz (symm (&read ((&carry \into \Nat0.Fast) \add &u \add &v))) in &wrapped.
-  ipso &wrapped.
+  leibniz (symm (read ((carry \into \Nat0.Fast) \add u \add v))) in wrapped.
+  ipso wrapped.
 Qed.
 
 (* Unsigned.Model.Law.conversion.borrow *)
@@ -739,55 +739,55 @@ Theorem borrow
           \add (\pi_2 (sub.avec.borrow borrow x y) \into \Nat0.Fast)).
 Proof.
   intros borrow x y.
-  match &x with | introduction a end.
-  match &y with | introduction b end.
-  let u := W.represent.nat0.fast &a.
-  let v := W.represent.nat0.fast &b.
-  let proof left := W.Law.representation.boundedness &a.
-  let proof right := W.Law.representation.boundedness &b.
+  match x with | introduction a end.
+  match y with | introduction b end.
+  let u := W.represent.nat0.fast a.
+  let v := W.represent.nat0.fast b.
+  let proof left := W.Law.representation.boundedness a.
+  let proof right := W.Law.representation.boundedness b.
   lemma least
-    : ((&borrow \into \Nat0.Fast) \add &v <= (modulus \into \Nat0.Fast))%nat0_fast.
+    : ((borrow \into \Nat0.Fast) \add v <= (modulus \into \Nat0.Fast))%nat0_fast.
   {
-    match &borrow with | Zero | One end.
-    - disj _, &right.
+    match borrow with | Zero | One end.
+    - disj _, right.
     - lemma facto
-        : (1 \add W.represent.nat0.fast &b <= (modulus \into \Nat0.Fast))%nat0_fast.
+        : (1 \add W.represent.nat0.fast b <= (modulus \into \Nat0.Fast))%nat0_fast.
       {
-        mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &right |- *.
-        let proof next := Nat0.Law.order.succession _ _ &right.
+        mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in right |- *.
+        let proof next := Nat0.Law.order.succession _ _ right.
         leibniz
           (Nat0.Law.addition.commutativity
-            (W.represent.nat0.fast &b \into \Nat0)
+            (W.represent.nat0.fast b \into \Nat0)
             1%n0)
-          in &next.
-        ipso &next.
+          in next.
+        ipso next.
       }
       ipso facto.
   }
   let proof wrapped
     := Modular.Law.difference.wrapping
-        &u ((&borrow \into \Nat0.Fast) \add &v) modulus &left &least.
+        u ((borrow \into \Nat0.Fast) \add v) modulus left least.
   leibniz
     -> (Nat0.Fast.Law.multiplication.commutativity
       (modulus \into \Nat0.Fast)
       ((\pi_1
-          (sub.avec.borrow &borrow (Model.introduction &a) (Model.introduction &b)))
+          (sub.avec.borrow borrow (Model.introduction a) (Model.introduction b)))
         \into \Nat0.Fast)),
     -> (Nat0.Fast.Law.addition.commutativity
-      (Model.introduction &b \into \Nat0.Fast) (&borrow \into \Nat0.Fast))
+      (Model.introduction b \into \Nat0.Fast) (borrow \into \Nat0.Fast))
     in |- *.
   lemma read
     : \forall (n : \Nat0.Fast),
         W.represent.nat0.fast (W.interpret.nat0.fast n) = (n \modulo modulus).
   {
     intro n.
-    ipso (W.Law.representation.reduction &n).
+    ipso (W.Law.representation.reduction n).
   }
-  leibniz (symm (&read
+  leibniz (symm (read
         (Nat0.Fast.sub.saturating
-          (&u \add (modulus \into \Nat0.Fast))
-          ((&borrow \into \Nat0.Fast) \add &v)))) in &wrapped.
-  ipso &wrapped.
+          (u \add (modulus \into \Nat0.Fast))
+          ((borrow \into \Nat0.Fast) \add v)))) in wrapped.
+  ipso wrapped.
 Qed.
 
 (* Unsigned.Model.Law.conversion.addition *)
@@ -797,11 +797,11 @@ Theorem addition
         = ((x \into \Nat0.Fast) \add (y \into \Nat0.Fast)) \modulo modulus)%nat0_fast.
 Proof.
   intros x y.
-  match &x with | introduction a end.
-  match &y with | introduction b end.
+  match x with | introduction a end.
+  match y with | introduction b end.
   ipso
     (W.Law.representation.reduction
-      (W.represent.nat0.fast &a \add W.represent.nat0.fast &b)).
+      (W.represent.nat0.fast a \add W.represent.nat0.fast b)).
 Qed.
 
 (* Unsigned.Model.Law.conversion.subtraction *)
@@ -811,52 +811,52 @@ Theorem subtraction
         = (x \into \Nat0.Fast)).
 Proof.
   intros x y.
-  lemma difference : &x \sub &y = (\pi_2 (sub.avec.borrow 0 &x &y)).
+  lemma difference : x \sub y = (\pi_2 (sub.avec.borrow 0 x y)).
   {
-    match &x with | introduction a end.
-    match &y with | introduction b end.
+    match x with | introduction a end.
+    match y with | introduction b end.
     quod idem est.
   }
   lemma witness
-    : ((\pi_1 (sub.avec.borrow 0 &x &y) \into \Nat0.Fast) \mul (modulus \into \Nat0.Fast)
-        \add (&x \into \Nat0.Fast)
-        = ((&x \sub &y : T) \into \Nat0.Fast) \add (&y \into \Nat0.Fast)
-      \Conjunction (&x \into \Nat0.Fast) < (modulus \into \Nat0.Fast))%nat0_fast.
+    : ((\pi_1 (sub.avec.borrow 0 x y) \into \Nat0.Fast) \mul (modulus \into \Nat0.Fast)
+        \add (x \into \Nat0.Fast)
+        = ((x \sub y : T) \into \Nat0.Fast) \add (y \into \Nat0.Fast)
+      \Conjunction (x \into \Nat0.Fast) < (modulus \into \Nat0.Fast))%nat0_fast.
   {
     divide et impera.
     - let proof borrowed
-        : ((&x \into \Nat0.Fast)
+        : ((x \into \Nat0.Fast)
             \add (modulus \into \Nat0.Fast)
-                \mul (\pi_1 (sub.avec.borrow 0 &x &y) \into \Nat0.Fast)
-          = ((&y \into \Nat0.Fast) \add 0)
-            \add (\pi_2 (sub.avec.borrow 0 &x &y) \into \Nat0.Fast))%nat0_fast
-        := conversion.borrow 0 &x &y.
+                \mul (\pi_1 (sub.avec.borrow 0 x y) \into \Nat0.Fast)
+          = ((y \into \Nat0.Fast) \add 0)
+            \add (\pi_2 (sub.avec.borrow 0 x y) \into \Nat0.Fast))%nat0_fast
+        := conversion.borrow 0 x y.
       leibniz
-        -> &difference,
+        -> difference,
         -> (Nat0.Fast.Law.multiplication.commutativity
-          (\pi_1 (sub.avec.borrow 0 &x &y) \into \Nat0.Fast)
+          (\pi_1 (sub.avec.borrow 0 x y) \into \Nat0.Fast)
           (modulus \into \Nat0.Fast)),
         -> (Nat0.Fast.Law.addition.commutativity
           ((modulus \into \Nat0.Fast)
-            \mul (\pi_1 (sub.avec.borrow 0 &x &y) \into \Nat0.Fast))%nat0_fast
-          (&x \into \Nat0.Fast)),
-        -> &borrowed,
+            \mul (\pi_1 (sub.avec.borrow 0 x y) \into \Nat0.Fast))%nat0_fast
+          (x \into \Nat0.Fast)),
+        -> borrowed,
         -> (Nat0.Fast.Law.addition.commutativity
-          (&y \into \Nat0.Fast) 0%nat0_fast)
+          (y \into \Nat0.Fast) 0%nat0_fast)
         in |- *.
-      match (Nat0.Fast.Law.addition.identity (&y \into \Nat0.Fast)) with | left _ end.
+      match (Nat0.Fast.Law.addition.identity (y \into \Nat0.Fast)) with | left _ end.
       leibniz
-        -> &left,
+        -> left,
         -> (Nat0.Fast.Law.addition.commutativity
-          (&y \into \Nat0.Fast)
-          (\pi_2 (sub.avec.borrow 0 &x &y) \into \Nat0.Fast))
+          (y \into \Nat0.Fast)
+          (\pi_2 (sub.avec.borrow 0 x y) \into \Nat0.Fast))
         in |- *.
       quod idem est.
-    - ipso (conversion.boundedness &x).
+    - ipso (conversion.boundedness x).
   }
-  match &witness with | sum below end.
-  mutatis mutandis (\Nat0.Fast -> \Nat0) in &sum, &below |- *.
-  match (Nat0.Law.division.uniqueness _ _ _ _ (&sum \conj &below)) with | _ facto end.
+  match witness with | sum below end.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in sum, below |- *.
+  match (Nat0.Law.division.uniqueness _ _ _ _ (sum \conj below)) with | _ facto end.
   ipso facto.
 Qed.
 
@@ -867,8 +867,8 @@ Theorem negation
         = 0)%nat0_fast.
 Proof.
   intros x.
-  let proof facto := conversion.subtraction Zero &x.
-  leibniz conversion.zero in &facto.
+  let proof facto := conversion.subtraction Zero x.
+  leibniz conversion.zero in facto.
   ipso facto.
 Qed.
 
@@ -879,10 +879,10 @@ Theorem appending
         = (10 \mul (x \into \Nat0.Fast) \add (b \into \Nat0.Fast)) \modulo modulus)%nat0_fast.
 Proof.
   intros b x.
-  match &x with | introduction a end.
+  match x with | introduction a end.
   ipso
     (W.Law.representation.reduction
-      (10 \mul W.represent.nat0.fast &a \add (&b \into \Nat0.Fast))%nat0_fast).
+      (10 \mul W.represent.nat0.fast a \add (b \into \Nat0.Fast))%nat0_fast).
 Qed.
 
 Module shifting. (* Unsigned.Model.Law.conversion.shifting *)
@@ -894,8 +894,8 @@ Theorem left
         = Nat0.Fast.shift.left (x \into \Nat0.Fast) k \modulo modulus).
 Proof.
   intros x k.
-  match &x with | introduction a end.
-  ipso (W.Law.representation.shifting.left &a &k).
+  match x with | introduction a end.
+  ipso (W.Law.representation.shifting.left a k).
 Qed.
 
 (* Unsigned.Model.Law.conversion.shifting.right *)
@@ -904,8 +904,8 @@ Theorem right
       (shift.right x k \into \Nat0.Fast) = Nat0.Fast.shift.right (x \into \Nat0.Fast) k.
 Proof.
   intros x k.
-  match &x with | introduction a end.
-  ipso (W.Law.representation.shifting.right &a &k).
+  match x with | introduction a end.
+  ipso (W.Law.representation.shifting.right a k).
 Qed.
 
 End shifting. (* Unsigned.Model.Law.conversion.shifting *)
@@ -917,11 +917,11 @@ Theorem multiplication
         = ((x \into \Nat0.Fast) \mul (y \into \Nat0.Fast)) \modulo modulus)%nat0_fast.
 Proof.
   intros x y.
-  match &x with | introduction a end.
-  match &y with | introduction b end.
+  match x with | introduction a end.
+  match y with | introduction b end.
   ipso
     (W.Law.representation.reduction
-      (W.represent.nat0.fast &a \mul W.represent.nat0.fast &b)).
+      (W.represent.nat0.fast a \mul W.represent.nat0.fast b)).
 Qed.
 
 (* Unsigned.Model.Law.conversion.division *)
@@ -931,30 +931,30 @@ Theorem division
       -> (\into \Nat0.Fast) \map (x \div y) = Some ((x \into \Nat0.Fast) \div d).
 Proof.
   intros x y d e.
-  lemma below : (((x \into \Nat0.Fast) \div &d) < (modulus \into \Nat0.Fast))%nat0_fast.
+  lemma below : (((x \into \Nat0.Fast) \div d) < (modulus \into \Nat0.Fast))%nat0_fast.
   {
-    let proof bound := conversion.boundedness &x.
-    mutatis mutandis (\Nat0.Fast -> \Nat0) in &bound |- *.
+    let proof bound := conversion.boundedness x.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in bound |- *.
     match (Nat0.Law.division.quotient.boundedness
-            (&x \into \Nat0.Fast \into \Nat0)
-              (&d \into \Nat))
+            (x \into \Nat0.Fast \into \Nat0)
+              (d \into \Nat))
     with | same | smaller end.
-    - leibniz &same in |- *.
-      ipso &bound.
-    - ipso (Nat0.Law.order.strict.transitivity &smaller &bound).
+    - leibniz same in |- *.
+      ipso bound.
+    - ipso (Nat0.Law.order.strict.transitivity smaller bound).
   }
   lemma facto
-    : (\into \Nat0.Fast) \map (divide &x &y) = Some ((x \into \Nat0.Fast) \div &d).
+    : (\into \Nat0.Fast) \map (divide x y) = Some ((x \into \Nat0.Fast) \div d).
   {
     unfold divide in |- *.
-    leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation &d) in &e.
-    leibniz &e in |- *.
+    leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation d) in e.
+    leibniz e in |- *.
     apply \iota-reduction to |- *.
     leibniz
       -> (Option.Law.mapping.some (\into \Nat0.Fast)
-            (interpret.nat0.fast ((x \into \Nat0.Fast) \div &d))),
-      -> (interpretation.reduction ((x \into \Nat0.Fast) \div &d)),
-      -> (Modular.Law.remainder.identity ((x \into \Nat0.Fast) \div &d) modulus &below)
+            (interpret.nat0.fast ((x \into \Nat0.Fast) \div d))),
+      -> (interpretation.reduction ((x \into \Nat0.Fast) \div d)),
+      -> (Modular.Law.remainder.identity ((x \into \Nat0.Fast) \div d) modulus below)
       in |- *.
     quod idem est.
   }
@@ -968,29 +968,29 @@ Theorem modulo
       -> (\into \Nat0.Fast) \map (x \modulo y) = Some ((x \into \Nat0.Fast) \modulo d).
 Proof.
   intros x y d e.
-  lemma below : (((x \into \Nat0.Fast) \modulo &d) < (modulus \into \Nat0.Fast))%nat0_fast.
+  lemma below : (((x \into \Nat0.Fast) \modulo d) < (modulus \into \Nat0.Fast))%nat0_fast.
   {
-    let proof bound := conversion.boundedness &y.
-    leibniz &e in &bound.
-    mutatis mutandis (\Nat0.Fast -> \Nat0) in &bound |- *.
+    let proof bound := conversion.boundedness y.
+    leibniz e in bound.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in bound |- *.
     match (Nat0.Law.division.specification
-            (&x \into \Nat0.Fast \into \Nat0)
-              (&d \into \Nat))
+            (x \into \Nat0.Fast \into \Nat0)
+              (d \into \Nat))
     with | _ smaller end.
-    ipso (Nat0.Law.order.strict.transitivity &smaller &bound).
+    ipso (Nat0.Law.order.strict.transitivity smaller bound).
   }
   lemma facto
-    : (\into \Nat0.Fast) \map (modulo &x &y) = Some ((x \into \Nat0.Fast) \modulo &d).
+    : (\into \Nat0.Fast) \map (modulo x y) = Some ((x \into \Nat0.Fast) \modulo d).
   {
     unfold modulo in |- *.
-    leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation &d) in &e.
-    leibniz &e in |- *.
+    leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation d) in e.
+    leibniz e in |- *.
     apply \iota-reduction to |- *.
     leibniz
       -> (Option.Law.mapping.some (\into \Nat0.Fast)
-            (interpret.nat0.fast ((x \into \Nat0.Fast) \modulo &d))),
-      -> (interpretation.reduction ((x \into \Nat0.Fast) \modulo &d)),
-      -> (Modular.Law.remainder.identity ((x \into \Nat0.Fast) \modulo &d) modulus &below)
+            (interpret.nat0.fast ((x \into \Nat0.Fast) \modulo d))),
+      -> (interpretation.reduction ((x \into \Nat0.Fast) \modulo d)),
+      -> (Modular.Law.remainder.identity ((x \into \Nat0.Fast) \modulo d) modulus below)
       in |- *.
     quod idem est.
   }
@@ -1032,7 +1032,7 @@ Qed.
 Theorem section : \forall (x : T), (x \into W.Bits \into T) = x.
 Proof.
   intros x.
-  match &x with | introduction a end.
+  match x with | introduction a end.
   quod idem est.
 Qed.
 
@@ -1213,14 +1213,14 @@ Module equality. (* Unsigned.Model.Law.equality *)
 Theorem reflection : \forall (x : T) (y : T), equal_to x y = true \Biconditional x = y.
 Proof.
   intros x y.
-  leibniz (conversion.comparison.equality &x &y) in |- *.
+  leibniz (conversion.comparison.equality x y) in |- *.
   let proof r :=
-    Setoid.Decidable.reflection (&x \into \Nat0.Fast) (&y \into \Nat0.Fast).
+    Setoid.Decidable.reflection (x \into \Nat0.Fast) (y \into \Nat0.Fast).
   divide et impera.
   - intro c.
-    ipso (conversion.injectivity (modus aequans &r, &c)).
+    ipso (conversion.injectivity (modus aequans r, c)).
   - intro e.
-    ipso (modus aequans &r, (congru (\into \Nat0.Fast), &e)).
+    ipso (modus aequans r, (congru (\into \Nat0.Fast), e)).
 Qed.
 
 End equality. (* Unsigned.Model.Law.equality *)
@@ -1239,7 +1239,7 @@ Proof.
   divide et impera.
   - ut supra.
   - intro h.
-    ipso &h.
+    ipso h.
 Qed.
 
 (* Unsigned.Model.Law.order.strict.transitivity *)
@@ -1247,10 +1247,10 @@ Theorem transitivity
   : \forall {x : T} {y : T} {z : T}, x < y -> y < z -> x < z.
 Proof.
   intros x y z h1 h2.
-  let proof g1 := modus aequans (order.strict.specification &x &y), &h1.
-  let proof g2 := modus aequans (order.strict.specification &y &z), &h2.
-  let proof facto := modus aequans (order.strict.specification &x &z),
-    (Nat0.Fast.Law.order.strict.transitivity &g1 &g2).
+  let proof g1 := modus aequans (order.strict.specification x y), h1.
+  let proof g2 := modus aequans (order.strict.specification y z), h2.
+  let proof facto := modus aequans (order.strict.specification x z),
+    (Nat0.Fast.Law.order.strict.transitivity g1 g2).
   ipso facto.
 Qed.
 
@@ -1259,8 +1259,8 @@ Theorem irreflexivity : \forall (x : T), \neg (x < x).
 Proof.
   intro x.
   intro h.
-  let proof g := modus aequans (order.strict.specification &x &x), &h.
-  ex (Nat0.Fast.Law.order.strict.irreflexivity (&x \into \Nat0.Fast) &g) quodlibet.
+  let proof g := modus aequans (order.strict.specification x x), h.
+  ex (Nat0.Fast.Law.order.strict.irreflexivity (x \into \Nat0.Fast) g) quodlibet.
 Qed.
 
 (* Unsigned.Model.Law.order.strict.trichotomy *)
@@ -1269,25 +1269,25 @@ Proof.
   intros x y.
   let proof t
     := Nat0.Fast.Law.order.strict.trichotomy
-      (&x \into \Nat0.Fast) (&y \into \Nat0.Fast).
-  match &t : Disjunction with | introduction_left less | introduction_right rest end.
-  - disj (modus aequans (order.strict.specification &x &y), &less), _.
-  - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
-    + ipso (_ \disj ((conversion.injectivity &equal) \disj _)).
-    + ipso (_ \disj (_ \disj (modus aequans (order.strict.specification &y &x), &greater))).
+      (x \into \Nat0.Fast) (y \into \Nat0.Fast).
+  match t : Disjunction with | introduction_left less | introduction_right rest end.
+  - disj (modus aequans (order.strict.specification x y), less), _.
+  - match rest : Disjunction with | introduction_left equal | introduction_right greater end.
+    + ipso (_ \disj ((conversion.injectivity equal) \disj _)).
+    + ipso (_ \disj (_ \disj (modus aequans (order.strict.specification y x), greater))).
 Qed.
 
 (* Unsigned.Model.Law.order.strict.reflection *)
 Theorem reflection : \forall (x : T) (y : T), less_than x y = true \Biconditional x < y.
 Proof.
   intros x y.
-  leibniz (conversion.comparison.strict &x &y) in |- *.
-  let proof r := Ordered.reflection (&x \into \Nat0.Fast) (&y \into \Nat0.Fast).
+  leibniz (conversion.comparison.strict x y) in |- *.
+  let proof r := Ordered.reflection (x \into \Nat0.Fast) (y \into \Nat0.Fast).
   divide et impera.
   - intro c.
-    ipso (modus aequans (order.strict.specification &x &y), (modus aequans &r, &c)).
+    ipso (modus aequans (order.strict.specification x y), (modus aequans r, c)).
   - intro h.
-    ipso (modus aequans &r, (modus aequans (order.strict.specification &x &y), &h)).
+    ipso (modus aequans r, (modus aequans (order.strict.specification x y), h)).
 Qed.
 
 End strict. (* Unsigned.Model.Law.order.strict *)
@@ -1299,7 +1299,7 @@ Proof.
   divide et impera.
   - ut supra.
   - intro h.
-    ipso &h.
+    ipso h.
 Qed.
 
 End order. (* Unsigned.Model.Law.order *)
@@ -1317,10 +1317,10 @@ Theorem specification
           \add ((x \add y) \into \Nat0.Fast))%nat0_fast.
 Proof.
   intros x y.
-  let proof carried := conversion.carry 0 &x &y.
-  match &x with | introduction a end.
-  match &y with | introduction b end.
-  ipso &carried.
+  let proof carried := conversion.carry 0 x y.
+  match x with | introduction a end.
+  match y with | introduction b end.
+  ipso carried.
 Qed.
 
 End addition. (* Unsigned.Model.Law.flag.addition *)
@@ -1336,23 +1336,23 @@ Theorem specification
         = (y \into \Nat0.Fast) \add ((x \sub y) \into \Nat0.Fast))%nat0_fast.
 Proof.
   intros x y.
-  lemma difference : &x \sub &y = (\pi_2 (sub.avec.borrow 0 &x &y)).
+  lemma difference : x \sub y = (\pi_2 (sub.avec.borrow 0 x y)).
   {
-    match &x with | introduction a end.
-    match &y with | introduction b end.
+    match x with | introduction a end.
+    match y with | introduction b end.
     quod idem est.
   }
   let proof b
-    : ((&x \into \Nat0.Fast)
+    : ((x \into \Nat0.Fast)
         \add (modulus \into \Nat0.Fast)
-            \mul (\pi_1 (sub.avec.borrow 0 &x &y) \into \Nat0.Fast)
-      = ((&y \into \Nat0.Fast) \add 0)
-        \add (\pi_2 (sub.avec.borrow 0 &x &y) \into \Nat0.Fast))%nat0_fast
-    := conversion.borrow 0 &x &y.
-  match (Nat0.Fast.Law.addition.identity (&y \into \Nat0.Fast)) with | _ r end.
-  leibniz &r in &b.
-  leibniz &difference in |- *.
-  ipso &b.
+            \mul (\pi_1 (sub.avec.borrow 0 x y) \into \Nat0.Fast)
+      = ((y \into \Nat0.Fast) \add 0)
+        \add (\pi_2 (sub.avec.borrow 0 x y) \into \Nat0.Fast))%nat0_fast
+    := conversion.borrow 0 x y.
+  match (Nat0.Fast.Law.addition.identity (y \into \Nat0.Fast)) with | _ r end.
+  leibniz r in b.
+  leibniz difference in |- *.
+  ipso b.
 Qed.
 
 End subtraction. (* Unsigned.Model.Law.flag.subtraction *)
@@ -1393,15 +1393,15 @@ Proof.
       = (Nat0.Fast.sub.saturating (modulus \into \Nat0.Fast) 1 \modulo modulus)%nat0_fast
     := W.Law.representation.reduction
         (Nat0.Fast.sub.saturating (modulus \into \Nat0.Fast) 1%nat0_fast).
-  leibniz (Modular.Law.remainder.identity _ modulus &below) in &read.
+  leibniz (Modular.Law.remainder.identity _ modulus below) in read.
   lemma value
     : (max \into \Nat0.Fast)
       = Nat0.Fast.sub.saturating (modulus \into \Nat0.Fast) 1%nat0_fast.
   {
-    ipso &read.
+    ipso read.
   }
-  leibniz &value in |- *.
-  ipso &sum.
+  leibniz value in |- *.
+  ipso sum.
 Qed.
 
 End maximum. (* Unsigned.Model.Law.maximum *)
@@ -1414,10 +1414,10 @@ Lemma preservation
       -> Nat0.Fast.LessThanOrEqualTo (x \into \Nat0.Fast) (y \into \Nat0.Fast).
 Proof.
   intros x y h.
-  match (modus aequans (order.specification &x &y), &h) with | e | smaller end.
-  - leibniz &e in |- *.
-    ipso ((refl (&y \into \Nat0.Fast)) \disj _).
-  - ipso (_ \disj (modus aequans (order.strict.specification &x &y), &smaller)).
+  match (modus aequans (order.specification x y), h) with | e | smaller end.
+  - leibniz e in |- *.
+    ipso ((refl (y \into \Nat0.Fast)) \disj _).
+  - ipso (_ \disj (modus aequans (order.strict.specification x y), smaller)).
 Qed.
 
 (* The order of the values is the order of the type. *)
@@ -1428,12 +1428,12 @@ Lemma reflection
       -> LessThanOrEqualTo x y.
 Proof.
   intros x y h.
-  match &h with | e | smaller end.
-  - let proof facto := modus aequans (order.specification &x &y),
-      ((conversion.injectivity &e) \disj _).
+  match h with | e | smaller end.
+  - let proof facto := modus aequans (order.specification x y),
+      ((conversion.injectivity e) \disj _).
     ipso facto.
-  - let proof facto := modus aequans (order.specification &x &y),
-      (_ \disj (modus aequans (order.strict.specification &x &y), &smaller)).
+  - let proof facto := modus aequans (order.specification x y),
+      (_ \disj (modus aequans (order.strict.specification x y), smaller)).
     ipso facto.
 Qed.
 
@@ -1449,21 +1449,21 @@ Proof.
   {
     intro g.
     let proof spec := maximum.specification.
-    let proof bound := conversion.boundedness &x.
-    mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &g, &spec, &bound.
+    let proof bound := conversion.boundedness x.
+    mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in g, spec, bound.
     let proof s
       := Nat0.Law.order.succession
         (max \into \Nat0.Fast \into \Nat0)
-        (&x \into \Nat0.Fast \into \Nat0) &g.
-    leibniz &spec in &s.
+        (x \into \Nat0.Fast \into \Nat0) g.
+    leibniz spec in s.
     ex (Nat0.Law.order.strict.irreflexivity (modulus \into \Nat0.Fast \into \Nat0)
-          (Closure.Reflexive.Law.left.absorption &s &bound))
+          (Closure.Reflexive.Law.left.absorption s bound))
       quodlibet.
   }
   let proof facto := modus aequans
     (Closure.Reflexive.Law.negation
-      (max \into \Nat0.Fast) (&x \into \Nat0.Fast)),
-    &above.
+      (max \into \Nat0.Fast) (x \into \Nat0.Fast)),
+    above.
   ipso facto.
 Qed.
 
@@ -1473,25 +1473,25 @@ Proof.
   intro x.
   lemma low : (0 <= (x \into \Nat0.Fast))%nat0_fast.
   {
-    match (&x \into \Nat0.Fast) with | | p end.
+    match (x \into \Nat0.Fast) with | | p end.
     - ipso ((refl 0%nat0_fast) \disj _).
     - lemma facto : (0 < Nat0.Fast.Positive p)%nat0_fast.
       {
         unfold Nat0.Fast.LessThan in |- *.
-        exists &p.
+        exists p.
         quod idem est.
       }
-      disj _, &facto.
+      disj _, facto.
   }
-  leibniz (symm conversion.zero) in &low.
-  ipso (reflection Zero &x &low).
+  leibniz (symm conversion.zero) in low.
+  ipso (reflection Zero x low).
 Qed.
 
 (* Unsigned.Model.Law.bound.upper *)
 Theorem upper : \forall (x : T), x <= max.
 Proof.
   intro x.
-  ipso (reflection &x max (bound.range &x)).
+  ipso (reflection x max (bound.range x)).
 Qed.
 
 End bound. (* Unsigned.Model.Law.bound *)
@@ -1511,42 +1511,42 @@ Theorem specification
           < (modulus \into \Nat0.Fast))%nat0_fast.
 Proof.
   intros x y.
-  let proof s := flag.addition.specification &x &y.
-  match ((\pi_1 (add.avec.carry 0 &x &y))) with | Zero | One end |- f.
-  - let proof t := &s.
+  let proof s := flag.addition.specification x y.
+  match ((\pi_1 (add.avec.carry 0 x y))) with | Zero | One end |- f.
+  - let proof t := s.
     match (Nat0.Fast.Law.multiplication.annihilativity (modulus \into \Nat0.Fast)) with | _ z end.
-    match (Nat0.Fast.Law.addition.identity ((&x \add &y) \into \Nat0.Fast)) with | l _ end.
+    match (Nat0.Fast.Law.addition.identity ((x \add y) \into \Nat0.Fast)) with | l _ end.
     leibniz
       -> Bit.Law.conversion.into.nat0.fast.computation.zero,
-      -> &z,
-      -> &l
-      in &t.
+      -> z,
+      -> l
+      in t.
     divide et impera.
     + intro e.
-      leibniz &t in |- *.
-      ipso (conversion.boundedness (&x \add &y)).
+      leibniz t in |- *.
+      ipso (conversion.boundedness (x \add y)).
     + intro h.
       quod idem est.
-  - let proof t := &s.
-    leibniz Bit.Law.conversion.into.nat0.fast.computation.one in &t.
+  - let proof t := s.
+    leibniz Bit.Law.conversion.into.nat0.fast.computation.one in t.
     match (Nat0.Fast.Law.multiplication.identity (modulus \into \Nat0.Fast)) with | _ r end.
-    leibniz &r in &t.
+    leibniz r in t.
     divide et impera.
     + quod est absurdum.
     + intro h.
-      mutatis mutandis (\Nat0.Fast -> \Nat0) in &t, &h.
+      mutatis mutandis (\Nat0.Fast -> \Nat0) in t, h.
       let proof at_least
         := Nat0.Law.addition.right.order.extensivity
-          ((&x \add &y) \into \Nat0.Fast \into \Nat0)
+          ((x \add y) \into \Nat0.Fast \into \Nat0)
           (modulus \into \Nat0.Fast \into \Nat0).
       leibniz?
         (Nat0.Law.addition.commutativity
-          ((&x \add &y) \into \Nat0.Fast \into \Nat0)
+          ((x \add y) \into \Nat0.Fast \into \Nat0)
           (modulus \into \Nat0.Fast \into \Nat0)),
-        &t
-        in &at_least.
+        t
+        in at_least.
       ex (Nat0.Law.order.strict.irreflexivity (modulus \into \Nat0.Fast \into \Nat0)
-            (Closure.Reflexive.Law.left.absorption &at_least &h))
+            (Closure.Reflexive.Law.left.absorption at_least h))
         quodlibet.
 Qed.
 
@@ -1559,16 +1559,16 @@ Theorem exactness
           = (x \into \Nat0.Fast) \add (y \into \Nat0.Fast)).
 Proof.
   intros x y f.
-  let proof s := flag.addition.specification &x &y.
-  leibniz &f in &s.
+  let proof s := flag.addition.specification x y.
+  leibniz f in s.
   match (Nat0.Fast.Law.multiplication.annihilativity (modulus \into \Nat0.Fast)) with | _ z end.
-  match (Nat0.Fast.Law.addition.identity ((&x \add &y) \into \Nat0.Fast)) with | l _ end.
+  match (Nat0.Fast.Law.addition.identity ((x \add y) \into \Nat0.Fast)) with | l _ end.
   leibniz
     -> Bit.Law.conversion.into.nat0.fast.computation.zero,
-    -> &z,
-    -> &l
-    in &s.
-  ipso &s.
+    -> z,
+    -> l
+    in s.
+  ipso s.
 Qed.
 
 (* Two clear carries make both sums exact, and [Nat0.Fast]'s addition keeps
@@ -1582,23 +1582,23 @@ Theorem monotonicity
       -> y < z -> x \add y < x \add z.
 Proof.
   intros x y z fy fz h.
-  let proof g := modus aequans (order.strict.specification &y &z), &h.
+  let proof g := modus aequans (order.strict.specification y z), h.
   lemma s
     : ((x \into \Nat0.Fast) \add (y \into \Nat0.Fast)
       < (x \into \Nat0.Fast) \add (z \into \Nat0.Fast))%nat0_fast.
   {
-    mutatis mutandis (\Nat0.Fast -> \Nat0) in &g |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in g |- *.
     let proof facto := Nat0.Law.addition.order.strict.monotonicity
-      (&x \into \Nat0.Fast \into \Nat0)
-      (&y \into \Nat0.Fast \into \Nat0)
-      (&z \into \Nat0.Fast \into \Nat0) &g.
+      (x \into \Nat0.Fast \into \Nat0)
+      (y \into \Nat0.Fast \into \Nat0)
+      (z \into \Nat0.Fast \into \Nat0) g.
     ipso facto.
   }
   leibniz
-    <- (overflow.addition.exactness &x &y &fy),
-    <- (overflow.addition.exactness &x &z &fz)
-    in &s.
-  ipso (modus aequans (order.strict.specification (&x \add &y) (&x \add &z)), &s).
+    <- (overflow.addition.exactness x y fy),
+    <- (overflow.addition.exactness x z fz)
+    in s.
+  ipso (modus aequans (order.strict.specification (x \add y) (x \add z)), s).
 Qed.
 
 End addition. (* Unsigned.Model.Law.overflow.addition *)
@@ -1615,68 +1615,68 @@ Theorem specification
       (\pi_1 (sub.avec.borrow 0 x y)) = 0%bit \Biconditional y <= x.
 Proof.
   intros x y.
-  let proof s := flag.subtraction.specification &x &y.
-  match ((\pi_1 (sub.avec.borrow 0 &x &y))) with | Zero | One end |- f.
-  - let proof t := &s.
+  let proof s := flag.subtraction.specification x y.
+  match ((\pi_1 (sub.avec.borrow 0 x y))) with | Zero | One end |- f.
+  - let proof t := s.
     match (Nat0.Fast.Law.multiplication.annihilativity (modulus \into \Nat0.Fast)) with | _ z end.
     leibniz
       -> Bit.Law.conversion.into.nat0.fast.computation.zero,
-      -> &z
-      in &t.
-    match (Nat0.Fast.Law.addition.identity (&x \into \Nat0.Fast)) with | _ r end.
-    leibniz &r in &t.
+      -> z
+      in t.
+    match (Nat0.Fast.Law.addition.identity (x \into \Nat0.Fast)) with | _ r end.
+    leibniz r in t.
     divide et impera.
     + intro e.
       lemma g : ((y \into \Nat0.Fast) <= (x \into \Nat0.Fast))%nat0_fast.
       {
-        leibniz &t in |- *.
+        leibniz t in |- *.
         mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
         leibniz
           (Nat0.Law.addition.commutativity
-            (&y \into \Nat0.Fast \into \Nat0)
-            ((&x \sub &y) \into \Nat0.Fast \into \Nat0))
+            (y \into \Nat0.Fast \into \Nat0)
+            ((x \sub y) \into \Nat0.Fast \into \Nat0))
           in |- *.
         let proof facto := Nat0.Law.addition.right.order.extensivity
-          ((&x \sub &y) \into \Nat0.Fast \into \Nat0)
-          (&y \into \Nat0.Fast \into \Nat0).
+          ((x \sub y) \into \Nat0.Fast \into \Nat0)
+          (y \into \Nat0.Fast \into \Nat0).
         ipso facto.
       }
-      ipso (reflection &y &x &g).
+      ipso (reflection y x g).
     + intro h.
       quod idem est.
-  - let proof t := &s.
-    leibniz Bit.Law.conversion.into.nat0.fast.computation.one in &t.
+  - let proof t := s.
+    leibniz Bit.Law.conversion.into.nat0.fast.computation.one in t.
     match (Nat0.Fast.Law.multiplication.identity (modulus \into \Nat0.Fast)) with | _ r end.
-    leibniz &r in &t.
+    leibniz r in t.
     divide et impera.
     + quod est absurdum.
     + intro h.
-      let proof le := preservation &y &x &h.
-      let proof lt := conversion.boundedness (&x \sub &y).
-      mutatis mutandis (\Nat0.Fast -> \Nat0) in &t, &le, &lt.
+      let proof le := preservation y x h.
+      let proof lt := conversion.boundedness (x \sub y).
+      mutatis mutandis (\Nat0.Fast -> \Nat0) in t, le, lt.
       lemma g
-        : ((&y \into \Nat0.Fast \into \Nat0) \add ((&x \sub &y) \into \Nat0.Fast \into \Nat0)
-          < (&x \into \Nat0.Fast \into \Nat0) \add (modulus \into \Nat0.Fast \into \Nat0))%n0.
+        : ((y \into \Nat0.Fast \into \Nat0) \add ((x \sub y) \into \Nat0.Fast \into \Nat0)
+          < (x \into \Nat0.Fast \into \Nat0) \add (modulus \into \Nat0.Fast \into \Nat0))%n0.
       {
         let proof first
           := Nat0.Law.addition.order.strict.monotonicity
-            (&y \into \Nat0.Fast \into \Nat0) ((&x \sub &y) \into \Nat0.Fast \into \Nat0)
-            (modulus \into \Nat0.Fast \into \Nat0) &lt.
+            (y \into \Nat0.Fast \into \Nat0) ((x \sub y) \into \Nat0.Fast \into \Nat0)
+            (modulus \into \Nat0.Fast \into \Nat0) lt.
         let proof second
           := Nat0.Law.addition.order.monotonicity
-            (modulus \into \Nat0.Fast \into \Nat0) (&y \into \Nat0.Fast \into \Nat0)
-            (&x \into \Nat0.Fast \into \Nat0) &le.
+            (modulus \into \Nat0.Fast \into \Nat0) (y \into \Nat0.Fast \into \Nat0)
+            (x \into \Nat0.Fast \into \Nat0) le.
         leibniz
           -> (Nat0.Law.addition.commutativity
-                (modulus \into \Nat0.Fast \into \Nat0) (&y \into \Nat0.Fast \into \Nat0)),
+                (modulus \into \Nat0.Fast \into \Nat0) (y \into \Nat0.Fast \into \Nat0)),
           -> (Nat0.Law.addition.commutativity
-                (modulus \into \Nat0.Fast \into \Nat0) (&x \into \Nat0.Fast \into \Nat0))
-          in &second.
-        ipso (Closure.Reflexive.Law.right.absorption &first &second).
+                (modulus \into \Nat0.Fast \into \Nat0) (x \into \Nat0.Fast \into \Nat0))
+          in second.
+        ipso (Closure.Reflexive.Law.right.absorption first second).
       }
-      leibniz (symm &t) in &g.
+      leibniz (symm t) in g.
       ex (Nat0.Law.order.strict.irreflexivity
-            ((&x \into \Nat0.Fast \into \Nat0) \add (modulus \into \Nat0.Fast \into \Nat0)) &g)
+            ((x \into \Nat0.Fast \into \Nat0) \add (modulus \into \Nat0.Fast \into \Nat0)) g)
         quodlibet.
 Qed.
 
@@ -1689,16 +1689,16 @@ Theorem exactness
           = (x \into \Nat0.Fast)).
 Proof.
   intros x y f.
-  let proof s := flag.subtraction.specification &x &y.
-  leibniz &f in &s.
+  let proof s := flag.subtraction.specification x y.
+  leibniz f in s.
   match (Nat0.Fast.Law.multiplication.annihilativity (modulus \into \Nat0.Fast)) with | _ z end.
-  match (Nat0.Fast.Law.addition.identity (&x \into \Nat0.Fast)) with | _ r end.
+  match (Nat0.Fast.Law.addition.identity (x \into \Nat0.Fast)) with | _ r end.
   leibniz
     -> Bit.Law.conversion.into.nat0.fast.computation.zero,
-    -> &z,
-    -> &r
-    in &s.
-  ipso &s.
+    -> z,
+    -> r
+    in s.
+  ipso s.
 Qed.
 
 End subtraction. (* Unsigned.Model.Law.overflow.subtraction *)
@@ -1716,30 +1716,30 @@ Theorem specification
           < (modulus \into \Nat0.Fast))%nat0_fast.
 Proof.
   intros x y.
-  leibniz (flag.multiplication.specification &x &y) in |- *.
+  leibniz (flag.multiplication.specification x y) in |- *.
   let proof s
     := Ordered.Law.comparison.specification
-      ((&x \into \Nat0.Fast) \mul (&y \into \Nat0.Fast))
+      ((x \into \Nat0.Fast) \mul (y \into \Nat0.Fast))
       (modulus \into \Nat0.Fast).
-  match &s with | strict _ end.
-  match (((&x \into \Nat0.Fast) \mul (&y \into \Nat0.Fast)) <=>
+  match s with | strict _ end.
+  match (((x \into \Nat0.Fast) \mul (y \into \Nat0.Fast)) <=>
           (modulus \into \Nat0.Fast))
     with | Less | Equal | Greater end |- c.
   - divide et impera.
     + intro e.
-      ipso (modus aequans &strict, (refl Comparison.Less)).
+      ipso (modus aequans strict, (refl Comparison.Less)).
     + intro h.
       quod idem est.
   - divide et impera.
     + quod est absurdum.
     + intro h.
-      let proof l := modus aequans &strict, &h.
-      ex &l quodlibet.
+      let proof l := modus aequans strict, h.
+      ex l quodlibet.
   - divide et impera.
     + quod est absurdum.
     + intro h.
-      let proof l := modus aequans &strict, &h.
-      ex &l quodlibet.
+      let proof l := modus aequans strict, h.
+      ex l quodlibet.
 Qed.
 
 (* A clear flag puts the product below the modulus, where the remainder leaves
@@ -1753,13 +1753,13 @@ Theorem exactness
           = (x \into \Nat0.Fast) \mul (y \into \Nat0.Fast)).
 Proof.
   intros x y f.
-  let proof h := modus aequans (overflow.multiplication.specification &x &y), &f.
-  leibniz (conversion.multiplication &x &y) in |- *.
-  mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
+  let proof h := modus aequans (overflow.multiplication.specification x y), f.
+  leibniz (conversion.multiplication x y) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in h |- *.
   let proof facto := Nat0.Law.modulo.identity
-    ((&x \into \Nat0.Fast \into \Nat0)
-      \mul (&y \into \Nat0.Fast \into \Nat0))
-    (modulus \into \Nat) &h.
+    ((x \into \Nat0.Fast \into \Nat0)
+      \mul (y \into \Nat0.Fast \into \Nat0))
+    (modulus \into \Nat) h.
   ipso facto.
 Qed.
 
@@ -1774,26 +1774,26 @@ Theorem monotonicity
       -> Zero < x -> y < z -> x \mul y < x \mul z.
 Proof.
   intros x y z fy fz hx h.
-  let proof g := modus aequans (order.strict.specification &y &z), &h.
-  let proof k := modus aequans (order.strict.specification Zero &x), &hx.
-  leibniz conversion.zero in &k.
+  let proof g := modus aequans (order.strict.specification y z), h.
+  let proof k := modus aequans (order.strict.specification Zero x), hx.
+  leibniz conversion.zero in k.
   lemma s
     : ((x \into \Nat0.Fast) \mul (y \into \Nat0.Fast)
       < (x \into \Nat0.Fast) \mul (z \into \Nat0.Fast))%nat0_fast.
   {
-    mutatis mutandis (\Nat0.Fast -> \Nat0) in &k, &g |- *.
-    match (&x \into \Nat0.Fast \into \Nat0) with | | p end.
-    - ex (Nat0.Law.order.strict.irreflexivity 0%n0 &k) quodlibet.
-    - let proof facto := Nat0.Law.multiplication.left.order.strict.monotonicity &p
-        (&y \into \Nat0.Fast \into \Nat0)
-        (&z \into \Nat0.Fast \into \Nat0) &g.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in k, g |- *.
+    match (x \into \Nat0.Fast \into \Nat0) with | | p end.
+    - ex (Nat0.Law.order.strict.irreflexivity 0%n0 k) quodlibet.
+    - let proof facto := Nat0.Law.multiplication.left.order.strict.monotonicity p
+        (y \into \Nat0.Fast \into \Nat0)
+        (z \into \Nat0.Fast \into \Nat0) g.
       ipso facto.
   }
   leibniz
-    <- (overflow.multiplication.exactness &x &y &fy),
-    <- (overflow.multiplication.exactness &x &z &fz)
-    in &s.
-  ipso (modus aequans (order.strict.specification (&x \mul &y) (&x \mul &z)), &s).
+    <- (overflow.multiplication.exactness x y fy),
+    <- (overflow.multiplication.exactness x z fz)
+    in s.
+  ipso (modus aequans (order.strict.specification (x \mul y) (x \mul z)), s).
 Qed.
 
 End multiplication. (* Unsigned.Model.Law.overflow.multiplication *)
@@ -1812,8 +1812,8 @@ Theorem exactness
         -> (((x \add One) \into \Nat0.Fast) = (x \into \Nat0.Fast) \add 1)%nat0_fast.
 Proof.
   intros x h.
-  match (bound.range &x) with | same | smaller end.
-  - ex (&h (conversion.injectivity &same)) quodlibet.
+  match (bound.range x) with | same | smaller end.
+  - ex (h (conversion.injectivity same)) quodlibet.
   - lemma below
       : ((x \into \Nat0.Fast) \add (One \into \Nat0.Fast)
         < (modulus \into \Nat0.Fast))%nat0_fast.
@@ -1822,10 +1822,10 @@ Proof.
         conversion.one,
         maximum.specification
         in |- *.
-      mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &smaller |- *.
+      mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in smaller |- *.
       leibniz
         ->
-          (Nat0.Law.addition.commutativity (&x \into \Nat0.Fast \into \Nat0)
+          (Nat0.Law.addition.commutativity (x \into \Nat0.Fast \into \Nat0)
           1%n0),
         ->
           (Nat0.Law.addition.commutativity
@@ -1833,14 +1833,14 @@ Proof.
           1%n0)
         in |- *.
       let proof facto := Nat0.Law.addition.order.strict.monotonicity 1%n0
-        (&x \into \Nat0.Fast \into \Nat0)
-        (max \into \Nat0.Fast \into \Nat0) &smaller.
+        (x \into \Nat0.Fast \into \Nat0)
+        (max \into \Nat0.Fast \into \Nat0) smaller.
       ipso facto.
     }
-    let proof clear := modus aequans (overflow.addition.specification &x One), &below.
-    let proof e := overflow.addition.exactness &x One &clear.
-    leibniz conversion.one in &e.
-    ipso &e.
+    let proof clear := modus aequans (overflow.addition.specification x One), below.
+    let proof e := overflow.addition.exactness x One clear.
+    leibniz conversion.one in e.
+    ipso e.
 Qed.
 
 (* Unsigned.Model.Law.incrementation.extensivity *)
@@ -1853,8 +1853,8 @@ Proof.
     exists Nat.Fast.Unity.
     quod idem est.
   }
-  leibniz (symm (incrementation.exactness &x &h)) in &g.
-  ipso (modus aequans (order.strict.specification &x (&x \add One)), &g).
+  leibniz (symm (incrementation.exactness x h)) in g.
+  ipso (modus aequans (order.strict.specification x (x \add One)), g).
 Qed.
 
 (* [x < y] keeps [x] below [max], so [x \add 1] is exact and at most [y]. *)
@@ -1863,31 +1863,31 @@ Theorem specification
   : \forall (x : T) (y : T), x < y -> x \add One <= y.
 Proof.
   intros x y h.
-  let proof g := modus aequans (order.strict.specification &x &y), &h.
+  let proof g := modus aequans (order.strict.specification x y), h.
   lemma below : \neg (x = max).
   {
     intro e.
-    leibniz &e in &g.
-    let proof r := Closure.Reflexive.Law.right.absorption &g (bound.range &y).
-    mutatis mutandis (\Nat0.Fast -> \Nat0) in &r.
+    leibniz e in g.
+    let proof r := Closure.Reflexive.Law.right.absorption g (bound.range y).
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in r.
     ex (Nat0.Law.order.strict.irreflexivity
-          (max \into \Nat0.Fast \into \Nat0) &r)
+          (max \into \Nat0.Fast \into \Nat0) r)
       quodlibet.
   }
   lemma s : ((x \into \Nat0.Fast) \add 1 <= (y \into \Nat0.Fast))%nat0_fast.
   {
-    mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &g |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in g |- *.
     let proof facto := Nat0.Law.order.succession
-      (&x \into \Nat0.Fast \into \Nat0)
-      (&y \into \Nat0.Fast \into \Nat0) &g.
+      (x \into \Nat0.Fast \into \Nat0)
+      (y \into \Nat0.Fast \into \Nat0) g.
     ipso facto.
   }
   lemma raised : (((x \add One) \into \Nat0.Fast) <= (y \into \Nat0.Fast))%nat0_fast.
   {
-    leibniz (incrementation.exactness &x &below) in |- *.
-    ipso &s.
+    leibniz (incrementation.exactness x below) in |- *.
+    ipso s.
   }
-  ipso (reflection (&x \add One) &y &raised).
+  ipso (reflection (x \add One) y raised).
 Qed.
 
 (* Unsigned.Model.Law.incrementation.sufficiency *)
@@ -1896,14 +1896,14 @@ Theorem sufficiency
       \neg (x = max) -> x \add One <= y -> x < y.
 Proof.
   intros x y h k.
-  let proof first := incrementation.extensivity &x &h.
-  match (modus aequans (order.specification (&x \add One) &y), &k) with | e | smaller end.
-  - leibniz (symm &e) in |- *.
-    ipso &first.
-  - let proof g := modus aequans (order.strict.specification &x (&x \add One)), &first.
-    let proof l := modus aequans (order.strict.specification (&x \add One) &y), &smaller.
-    let proof facto := modus aequans (order.strict.specification &x &y),
-      (Nat0.Fast.Law.order.strict.transitivity &g &l).
+  let proof first := incrementation.extensivity x h.
+  match (modus aequans (order.specification (x \add One) y), k) with | e | smaller end.
+  - leibniz (symm e) in |- *.
+    ipso first.
+  - let proof g := modus aequans (order.strict.specification x (x \add One)), first.
+    let proof l := modus aequans (order.strict.specification (x \add One) y), smaller.
+    let proof facto := modus aequans (order.strict.specification x y),
+      (Nat0.Fast.Law.order.strict.transitivity g l).
     ipso facto.
 Qed.
 
@@ -1921,31 +1921,31 @@ Theorem exactness
       -> (((x \sub One) \into \Nat0.Fast) \add 1 = (x \into \Nat0.Fast))%nat0_fast.
 Proof.
   intros x h.
-  let proof low := preservation Zero &x (bound.lower &x).
+  let proof low := preservation Zero x (bound.lower x).
   lemma above : (0 < (x \into \Nat0.Fast))%nat0_fast.
   {
-    match &low with | same | larger end.
-    - ex (&h (symm (conversion.injectivity &same))) quodlibet.
-    - leibniz conversion.zero in &larger.
-      ipso &larger.
+    match low with | same | larger end.
+    - ex (h (symm (conversion.injectivity same))) quodlibet.
+    - leibniz conversion.zero in larger.
+      ipso larger.
   }
   lemma at_least : (1 <= (x \into \Nat0.Fast))%nat0_fast.
   {
-    mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &above |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in above |- *.
     let proof facto
-      := Nat0.Law.order.succession 0%n0 (&x \into \Nat0.Fast \into \Nat0)
-        &above.
+      := Nat0.Law.order.succession 0%n0 (x \into \Nat0.Fast \into \Nat0)
+        above.
     ipso facto.
   }
-  leibniz (symm conversion.one) in &at_least.
+  leibniz (symm conversion.one) in at_least.
   let proof clear
-    := modus aequans (overflow.subtraction.specification &x One), (reflection One &x &at_least).
-  let proof e := overflow.subtraction.exactness &x One &clear.
+    := modus aequans (overflow.subtraction.specification x One), (reflection One x at_least).
+  let proof e := overflow.subtraction.exactness x One clear.
   leibniz
     -> conversion.one,
-    -> (Nat0.Fast.Law.addition.commutativity 1%nat0_fast ((&x \sub One) \into \Nat0.Fast))
-    in &e.
-  ipso &e.
+    -> (Nat0.Fast.Law.addition.commutativity 1%nat0_fast ((x \sub One) \into \Nat0.Fast))
+    in e.
+  ipso e.
 Qed.
 
 (* Unsigned.Model.Law.decrementation.extensivity *)
@@ -1959,8 +1959,8 @@ Proof.
     exists Nat.Fast.Unity.
     quod idem est.
   }
-  leibniz (decrementation.exactness &x &h) in &g.
-  ipso (modus aequans (order.strict.specification (&x \sub One) &x), &g).
+  leibniz (decrementation.exactness x h) in g.
+  ipso (modus aequans (order.strict.specification (x \sub One) x), g).
 Qed.
 
 End decrementation. (* Unsigned.Model.Law.decrementation *)
@@ -1975,28 +1975,28 @@ Theorem reconstruction
       (x \div y) = Some q -> (x \modulo y) = Some r -> ((q \mul y) \add r) = x.
 Proof.
   intros x y q r eq er.
-  match (&y \into \Nat0.Fast) with | Zero | Positive d end |- e.
+  match (y \into \Nat0.Fast) with | Zero | Positive d end |- e.
   - lemma nothing : (x \div y) = None.
     {
-      lemma facto : divide &x &y = None.
+      lemma facto : divide x y = None.
       {
         unfold divide in |- *.
-        leibniz &e in |- *.
+        leibniz e in |- *.
         quod idem est.
       }
       ipso facto.
     }
-    leibniz &nothing in &eq.
-    ex &eq quodlibet.
-  - leibniz (symm (Nat0.Fast.Law.conversion.from.nat.fast.computation &d)) in &e.
-    let proof dq := conversion.division &x &y &d &e.
-    leibniz &eq in &dq.
-    leibniz (Option.Law.mapping.some (\into \Nat0.Fast) &q) in &dq.
-    let proof quotient := Option.Law.some.injectivity &dq.
-    let proof dr := conversion.modulo &x &y &d &e.
-    leibniz &er in &dr.
-    leibniz (Option.Law.mapping.some (\into \Nat0.Fast) &r) in &dr.
-    let proof remainder := Option.Law.some.injectivity &dr.
+    leibniz nothing in eq.
+    ex eq quodlibet.
+  - leibniz (symm (Nat0.Fast.Law.conversion.from.nat.fast.computation d)) in e.
+    let proof dq := conversion.division x y d e.
+    leibniz eq in dq.
+    leibniz (Option.Law.mapping.some (\into \Nat0.Fast) q) in dq.
+    let proof quotient := Option.Law.some.injectivity dq.
+    let proof dr := conversion.modulo x y d e.
+    leibniz er in dr.
+    leibniz (Option.Law.mapping.some (\into \Nat0.Fast) r) in dr.
+    let proof remainder := Option.Law.some.injectivity dr.
     lemma absorbed
       : \forall (a : \Nat0.Fast) (b : \Nat0.Fast) (m : \Nat.Fast),
           (((a \modulo m) \add b) \modulo m = (a \add b) \modulo m).
@@ -2015,32 +2015,32 @@ Proof.
     }
     lemma facto : (((q \mul y) \add r) \into \Nat0.Fast) = (x \into \Nat0.Fast).
     {
-      euclid (((&q \mul &y) \add &r) \into \Nat0.Fast)
+      euclid (((q \mul y) \add r) \into \Nat0.Fast)
         =
-          ((((&q \mul &y) \into \Nat0.Fast) \add (&r \into \Nat0.Fast)) \modulo
+          ((((q \mul y) \into \Nat0.Fast) \add (r \into \Nat0.Fast)) \modulo
             modulus)%nat0_fast
-            per conversion.addition (&q \mul &y) &r
-        = (((((&q \into \Nat0.Fast) \mul (&y \into \Nat0.Fast)) \modulo modulus)
-              \add (&r \into \Nat0.Fast))
+            per conversion.addition (q \mul y) r
+        = (((((q \into \Nat0.Fast) \mul (y \into \Nat0.Fast)) \modulo modulus)
+              \add (r \into \Nat0.Fast))
             \modulo modulus)
-            per conversion.multiplication &q &y
+            per conversion.multiplication q y
         =
-          ((((&q \into \Nat0.Fast) \mul (&y \into \Nat0.Fast))
-            \add (&r \into \Nat0.Fast))
+          ((((q \into \Nat0.Fast) \mul (y \into \Nat0.Fast))
+            \add (r \into \Nat0.Fast))
             \modulo modulus)
-            per &absorbed
-                  ((&q \into \Nat0.Fast) \mul (&y \into \Nat0.Fast))
-                  (&r \into \Nat0.Fast) modulus
+            per absorbed
+                  ((q \into \Nat0.Fast) \mul (y \into \Nat0.Fast))
+                  (r \into \Nat0.Fast) modulus
         =
-          (((((&x \into \Nat0.Fast) \div &d) \mul (&d \into \Nat0.Fast))
-            \add ((&x \into \Nat0.Fast) \modulo &d))
+          (((((x \into \Nat0.Fast) \div d) \mul (d \into \Nat0.Fast))
+            \add ((x \into \Nat0.Fast) \modulo d))
             \modulo modulus)
-            per &quotient, &e, &remainder
-        = ((&x \into \Nat0.Fast) \modulo modulus)
-            per &whole (&x \into \Nat0.Fast) &d
-        = (&x \into \Nat0.Fast)
-            per Modular.Law.remainder.identity (&x \into \Nat0.Fast) modulus
-                  (conversion.boundedness &x).
+            per quotient, e, remainder
+        = ((x \into \Nat0.Fast) \modulo modulus)
+            per whole (x \into \Nat0.Fast) d
+        = (x \into \Nat0.Fast)
+            per Modular.Law.remainder.identity (x \into \Nat0.Fast) modulus
+                  (conversion.boundedness x).
     }
     ipso (conversion.injectivity facto).
 Qed.

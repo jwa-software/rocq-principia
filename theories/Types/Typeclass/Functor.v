@@ -40,9 +40,9 @@ Theorem identity
 Proof.
   intros F T A f x h.
   let proof same
-    := Functor.extensionality &A &A &f (\identity) &x &h.
-  leibniz &same in |- *.
-  ipso (Functor.identity &A &x).
+    := Functor.extensionality A A f (\identity) x h.
+  leibniz same in |- *.
+  ipso (Functor.identity A x).
 Qed.
 
 (* If [h a = g (f a)] for every [a : A], then mapping [h] once over [x : F A]
@@ -56,9 +56,9 @@ Theorem composition
 Proof.
   intros F T A B C f g h x e.
   let proof same
-    := Functor.extensionality &A &C &h (&g \compose &f) &x &e.
-  leibniz &same in |- *.
-  ipso (Functor.composition &A &B &C &f &g &x).
+    := Functor.extensionality A C h (g \compose f) x e.
+  leibniz same in |- *.
+  ipso (Functor.composition A B C f g x).
 Qed.
 
 (* If [f (f a) = a] for every [a : A], then mapping [f] twice over any [x : F A] returns [x]. *)
@@ -68,8 +68,8 @@ Theorem involution
       (\forall (a : A), f (f a) = a) -> map f (map f x) = x.
 Proof.
   intros F T A f x h.
-  leibniz (Functor.composition &A &A &A &f &f &x) in |- *.
-  ipso (mapping.identity (&f \compose &f) &x &h).
+  leibniz (Functor.composition A A A f f x) in |- *.
+  ipso (mapping.identity (f \compose f) x h).
 Qed.
 
 End mapping. (* Functor.Law.mapping *)

@@ -125,7 +125,7 @@ With `, sed fusius` after it, the tactic prints the item that closes the goal. T
 | `ut supra?, sed fusius.` | `a : A`, `f : A -> B`, goal `B` | `ut supra: the context holds no proof of the goal`. The goal stays, and there is no error. |
 
 - Rocq prints a statement that is not one name in parentheses.
-- A line with `sed fusius` prints in every build. It is for the time of writing: the proof that is kept has `ut supra.`, or `ipso &first.` with the item named.
+- A line with `sed fusius` prints in every build. It is for the time of writing: the proof that is kept has `ut supra.`, or `ipso first.` with the item named.
 
 ---
 
@@ -142,7 +142,7 @@ With `, sed fusius` after it, the tactic prints the item that closes the goal. T
 
 ## Limits
 
-- An item is tried as it stands. `ut supra` does not put `f : A -> B` to `a : A`. Write `ipso (f &a).`
+- An item is tried as it stands. `ut supra` does not put `f : A -> B` to `a : A`. Write `ipso (f a).`
 - The line does not name the item that it uses. `sed fusius` shows it.
 
 ---
@@ -159,4 +159,4 @@ The header of [`theories/Tactic/UT_SUPRA.v`](../../theories/Tactic/UT_SUPRA.v).
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-19*

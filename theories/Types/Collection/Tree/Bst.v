@@ -285,9 +285,9 @@ Lemma loop
       = k (test.ordered t).
 Proof.
   intros A E R O t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
+  match t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     intro k; try? [quod idem est].
-  ipso (trans (trans (&IHl _), (&IHr _)), (symm (congru &k, (trans (&IHl _), (&IHr _))))).
+  ipso (trans (trans (IHl _), (IHr _)), (symm (congru k, (trans (IHl _), (IHr _))))).
 Qed.
 
 Module case. (* Tree.Bst.Law.order.case *)
@@ -311,7 +311,7 @@ Theorem recurrence
           \and ((test.ordered l) \and (test.ordered r))).
 Proof.
   intros A E R O l a r.
-  ipso (trans (order.loop &l _), (order.loop &r _)).
+  ipso (trans (order.loop l _), (order.loop r _)).
 Qed.
 
 End case. (* Tree.Bst.Law.order.case *)
@@ -322,51 +322,51 @@ Theorem reflection
       (t : Tree.Binary A), Assert (test.ordered t) \Biconditional Ordered R t.
 Proof.
   intros A E R O t.
-  lemma equal : \forall (x : &A) (y : &A), Assert (x \precedes y) \Biconditional &R x y.
+  lemma equal : \forall (x : A) (y : A), Assert (x \precedes y) \Biconditional R x y.
   {
     intros x y.
-    ipso (Biconditional.Law.transitivity (Assert.Law.specification _) (Ordered.reflection &x &y)).
+    ipso (Biconditional.Law.transitivity (Assert.Law.specification _) (Ordered.reflection x y)).
   }
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
-  - leibniz (@order.case.base &A &E &R &O) in |- *.
+  match t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
+  - leibniz (@order.case.base A E R O) in |- *.
     simpl.
     ipso (Biconditional.Law.reflexivity _).
-  - leibniz (order.case.recurrence &l &a &r) in |- *.
+  - leibniz (order.case.recurrence l a r) in |- *.
     simpl.
     divide et impera.
     + intro h.
-      modus aequans (Assert.Law.conjunction _ _), &h |- h1.
-      match &h1 with | hb h2 end.
-      modus aequans (Assert.Law.conjunction _ _), &h2 |- h3.
-      match &h3 with | ha h4 end.
-      modus aequans (Assert.Law.conjunction _ _), &h4 |- h5.
-      match &h5 with | ol or end.
-      modus aequans (Tree.Binary.Law.quantification.all.reflection _ &l), &hb |- bl.
-      modus aequans (Tree.Binary.Law.quantification.all.reflection _ &r), &ha |- ar.
+      modus aequans (Assert.Law.conjunction _ _), h |- h1.
+      match h1 with | hb h2 end.
+      modus aequans (Assert.Law.conjunction _ _), h2 |- h3.
+      match h3 with | ha h4 end.
+      modus aequans (Assert.Law.conjunction _ _), h4 |- h5.
+      match h5 with | ol or end.
+      modus aequans (Tree.Binary.Law.quantification.all.reflection _ l), hb |- bl.
+      modus aequans (Tree.Binary.Law.quantification.all.reflection _ r), ha |- ar.
       let proof facto
         := (Tree.Binary.Law.quantification.all.monotonicity
-              (\fun (x : &A) . Biconditional.Law.forward.elimination (&equal x &a)) &bl) \conj
+              (\fun (x : A) . Biconditional.Law.forward.elimination (equal x a)) bl) \conj
             ((Tree.Binary.Law.quantification.all.monotonicity
-                (\fun (x : &A) . Biconditional.Law.forward.elimination (&equal &a x)) &ar) \conj
-              ((modus aequans &IHl, &ol) \conj (modus aequans &IHr, &or))).
+                (\fun (x : A) . Biconditional.Law.forward.elimination (equal a x)) ar) \conj
+              ((modus aequans IHl, ol) \conj (modus aequans IHr, or))).
       ipso facto.
     + intro h.
-      match &h with | bl h2 end.
-      match &h2 with | ar h3 end.
-      match &h3 with | ol or end.
+      match h with | bl h2 end.
+      match h2 with | ar h3 end.
+      match h3 with | ol or end.
       let proof bl'
         := Tree.Binary.Law.quantification.all.monotonicity
-            (\fun (x : &A) . Biconditional.Law.backward.elimination (&equal x &a)) &bl.
+            (\fun (x : A) . Biconditional.Law.backward.elimination (equal x a)) bl.
       let proof ar'
         := Tree.Binary.Law.quantification.all.monotonicity
-            (\fun (x : &A) . Biconditional.Law.backward.elimination (&equal &a x)) &ar.
-      modus aequans (Tree.Binary.Law.quantification.all.reflection _ &l), &bl' |- hb.
-      modus aequans (Tree.Binary.Law.quantification.all.reflection _ &r), &ar' |- ha.
-      modus aequans &IHl, &ol |- il.
-      modus aequans &IHr, &or |- ir.
-      modus aequans (Assert.Law.conjunction _ _), (&il \conj &ir) |- h5.
-      modus aequans (Assert.Law.conjunction _ _), (&ha \conj &h5) |- h4.
-      ipso (modus aequans (Assert.Law.conjunction _ _), (&hb \conj &h4)).
+            (\fun (x : A) . Biconditional.Law.backward.elimination (equal a x)) ar.
+      modus aequans (Tree.Binary.Law.quantification.all.reflection _ l), bl' |- hb.
+      modus aequans (Tree.Binary.Law.quantification.all.reflection _ r), ar' |- ha.
+      modus aequans IHl, ol |- il.
+      modus aequans IHr, or |- ir.
+      modus aequans (Assert.Law.conjunction _ _), (il \conj ir) |- h5.
+      modus aequans (Assert.Law.conjunction _ _), (ha \conj h5) |- h4.
+      ipso (modus aequans (Assert.Law.conjunction _ _), (hb \conj h4)).
 Qed.
 
 (* An ordered tree lists its elements in increasing order. *)
@@ -377,42 +377,42 @@ Theorem sortedness
         Ordered R t -> List.Sorted (\precedes) (t \into \List[A]).
 Proof.
   intros A E R O t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
+  match t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
   - intro o.
     simpl.
     ipso \verum.
   - intro o.
-    let proof o0 := simpl &o.
-    match &o0 with | al rest end.
-    match &rest with | ar rest' end.
-    match &rest' with | ol or end.
-    modus aequans (Tree.Binary.Law.conversion.all _ _), &al |- al'.
-    modus aequans (Tree.Binary.Law.conversion.all _ _), &ar |- ar'.
+    let proof o0 := simpl o.
+    match o0 with | al rest end.
+    match rest with | ar rest' end.
+    match rest' with | ol or end.
+    modus aequans (Tree.Binary.Law.conversion.all _ _), al |- al'.
+    modus aequans (Tree.Binary.Law.conversion.all _ _), ar |- ar'.
     lemma below
       : List.All
-          (\fun (x : &A) . (x \precedes &a) = true) (&l \into \List[&A]).
+          (\fun (x : A) . (x \precedes a) = true) (l \into \List[A]).
     {
       let proof facto
         := List.Law.quantification.all.monotonicity
-            (\fun (x : &A) (h : &R x &a) . modus aequans (Ordered.reflection x &a), h)
-            &al'.
+            (\fun (x : A) (h : R x a) . modus aequans (Ordered.reflection x a), h)
+            al'.
       ipso facto.
     }
     lemma above
       : List.All
-          (\fun (x : &A) . (&a \precedes x) = true) (&r \into \List[&A]).
+          (\fun (x : A) . (a \precedes x) = true) (r \into \List[A]).
     {
       let proof facto
         := List.Law.quantification.all.monotonicity
-            (\fun (x : &A) (h : &R &a x) . modus aequans (Ordered.reflection &a x), h)
-            &ar'.
+            (\fun (x : A) (h : R a x) . modus aequans (Ordered.reflection a x), h)
+            ar'.
       ipso facto.
     }
-    leibniz (Tree.Binary.Law.conversion.into.list.case.recurrence &l &a &r) in |- *.
+    leibniz (Tree.Binary.Law.conversion.into.list.case.recurrence l a r) in |- *.
     let proof facto
       := List.Law.sortedness.concatenation
-          (\precedes) Ordered.Law.order.strict.transitivity (&l \into \List[&A]) &a
-          (&r \into \List[&A]) (&IHl &ol) (&IHr &or) &below &above.
+          (\precedes) Ordered.Law.order.strict.transitivity (l \into \List[A]) a
+          (r \into \List[A]) (IHl ol) (IHr or) below above.
     ipso facto.
 Qed.
 
@@ -425,11 +425,11 @@ Theorem characterization
 Proof.
   intros A E R O t.
   lemma backward
-    : \forall (u : Tree.Binary &A),
-        List.Sorted (\precedes) (u \into \List[&A]) -> Ordered &R u.
+    : \forall (u : Tree.Binary A),
+        List.Sorted (\precedes) (u \into \List[A]) -> Ordered R u.
   {
     intro u.
-    match &u with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
+    match u with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
     - intro s.
       apply \delta-reduction Ordered to |- *.
       apply \iota-reduction to |- *.
@@ -437,27 +437,27 @@ Proof.
       apply \iota-reduction to |- *.
       ipso \verum.
     - intro s.
-      leibniz (Tree.Binary.Law.conversion.into.list.case.recurrence &l &a &r) in &s.
-      let proof parts := List.Law.sortedness.decomposition (\precedes) _ &a _ &s.
-      match &parts with | sl rest end.
-      match &rest with | sr rest' end.
-      match &rest' with | al ar end.
+      leibniz (Tree.Binary.Law.conversion.into.list.case.recurrence l a r) in s.
+      let proof parts := List.Law.sortedness.decomposition (\precedes) _ a _ s.
+      match parts with | sl rest end.
+      match rest with | sr rest' end.
+      match rest' with | al ar end.
       let proof al'
         := List.Law.quantification.all.monotonicity
-            (\fun (b : &A) (h : (b \precedes &a) = true) . modus aequans (Ordered.reflection b &a),
+            (\fun (b : A) (h : (b \precedes a) = true) . modus aequans (Ordered.reflection b a),
               h)
-            &al.
+            al.
       let proof ar'
         := List.Law.quantification.all.monotonicity
-            (\fun (b : &A) (h : (&a \precedes b) = true) . modus aequans (Ordered.reflection &a b),
+            (\fun (b : A) (h : (a \precedes b) = true) . modus aequans (Ordered.reflection a b),
               h)
-            &ar.
-      modus aequans (Tree.Binary.Law.conversion.all _ &l), &al' |- below.
-      modus aequans (Tree.Binary.Law.conversion.all _ &r), &ar' |- above.
+            ar.
+      modus aequans (Tree.Binary.Law.conversion.all _ l), al' |- below.
+      modus aequans (Tree.Binary.Law.conversion.all _ r), ar' |- above.
       simpl.
-      ipso (&below \conj &above \conj (&IHl &sl) \conj (&IHr &sr)).
+      ipso (below \conj above \conj (IHl sl) \conj (IHr sr)).
   }
-  ipso ((order.sortedness &t) \iff (&backward &t)).
+  ipso ((order.sortedness t) \iff (backward t)).
 Qed.
 
 End order. (* Tree.Bst.Law.order *)
@@ -471,78 +471,78 @@ Theorem specification
         Ordered R t -> (belongs_to a t = true \Biconditional a \in t).
 Proof.
   intros A E R O a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
+  match t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - intro o.
     simpl.
     divide et impera.
     + quod est absurdum.
     + intro f.
-      ex &f quodlibet.
+      ex f quodlibet.
   - intro o.
-    simpl &o.
-    match &o with | below o1 end.
-    match &o1 with | above o2 end.
-    match &o2 with | lower upper end.
-    modus ponens &IHl, &lower |- left.
-    modus ponens &IHr, &upper |- right.
+    simpl o.
+    match o with | below o1 end.
+    match o1 with | above o2 end.
+    match o2 with | lower upper end.
+    modus ponens IHl, lower |- left.
+    modus ponens IHr, upper |- right.
     simpl.
-    match (&a <=> &b) with | Less | Equal | Greater end |- c.
+    match (a <=> b) with | Less | Equal | Greater end |- c.
     (* [a] is below [b]: it is in the left subtree or nowhere. *)
-    + modus aequans (Ordered.Law.comparison.strict.specification &a &b), &c |- ab.
+    + modus aequans (Ordered.Law.comparison.strict.specification a b), c |- ab.
       divide et impera.
       * intro e.
-        modus aequans &left, &e |- m.
-        disj &m, _.
+        modus aequans left, e |- m.
+        disj m, _.
       * intro h.
-        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &b &r) in &h.
-        match &h with | m | h' end.
-        -- ipso (modus aequans &left, &m).
+        leibniz (Tree.Binary.Law.membership.case.recurrence a l b r) in h.
+        match h with | m | h' end.
+        -- ipso (modus aequans left, m).
         --
-          match &h' with | e | m end.
+          match h' with | e | m end.
           ++
-            leibniz &e in &ab.
-            ex (Ordered.irreflexivity &b &ab) quodlibet.
+            leibniz e in ab.
+            ex (Ordered.irreflexivity b ab) quodlibet.
           ++
             modus aequans
-              (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R &b x) &r),
-              &above
+              (Tree.Binary.Law.quantification.all.specification (\fun (x : A) . R b x) r),
+              above
               |- each.
             let proof ba
-              : &R &b &a
-              := &each &a &m.
-            ex (Order.Partial.Strict.Law.asymmetry &a &b &ab &ba) quodlibet.
+              : R b a
+              := each a m.
+            ex (Order.Partial.Strict.Law.asymmetry a b ab ba) quodlibet.
     (* [a] is [b]: it is found at this node. *)
-    + modus aequans (Ordered.Law.comparison.equality.specification &a &b), &c |- e.
+    + modus aequans (Ordered.Law.comparison.equality.specification a b), c |- e.
       divide et impera.
       * intro h.
-        ipso (_ \disj (&e \disj _)).
+        ipso (_ \disj (e \disj _)).
       * intro h.
         quod idem est.
     (* [a] is above [b]: it is in the right subtree or nowhere. *)
     + modus aequans
-        (Ordered.Law.comparison.strict.transposition.specification &a &b), &c |- ba.
+        (Ordered.Law.comparison.strict.transposition.specification a b), c |- ba.
       divide et impera.
       * intro e.
-        modus aequans &right, &e |- m.
-        ipso (_ \disj (_ \disj &m)).
+        modus aequans right, e |- m.
+        ipso (_ \disj (_ \disj m)).
       * intro h.
-        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &b &r) in &h.
-        match &h with | m | h' end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence a l b r) in h.
+        match h with | m | h' end.
         --
           modus aequans
-          (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R x &b) &l),
-          &below
+          (Tree.Binary.Law.quantification.all.specification (\fun (x : A) . R x b) l),
+          below
           |- each.
           let proof ab
-            : &R &a &b
-            := &each &a &m.
-          ex (Order.Partial.Strict.Law.asymmetry &a &b &ab &ba) quodlibet.
+            : R a b
+            := each a m.
+          ex (Order.Partial.Strict.Law.asymmetry a b ab ba) quodlibet.
         --
-          match &h' with | e | m end.
+          match h' with | e | m end.
           ++
-            leibniz &e in &ba.
-            ex (Ordered.irreflexivity &b &ba) quodlibet.
-          ++ ipso (modus aequans &right, &m).
+            leibniz e in ba.
+            ex (Ordered.irreflexivity b ba) quodlibet.
+          ++ ipso (modus aequans right, m).
 Qed.
 
 End search. (* Tree.Bst.Law.search *)
@@ -568,17 +568,17 @@ Lemma loop
       = k (insert a t).
 Proof.
   intros A E R O a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction;
+  match t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction;
     intro k; try? [quod idem est].
   apply \delta-reduction insert to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  match (&a <=> &b) with | | | end.
-  - ipso (trans (&IHl _), (symm (congru &k, (&IHl _)))).
+  match (a <=> b) with | | | end.
+  - ipso (trans (IHl _), (symm (congru k, (IHl _)))).
   - quod idem est.
-  - ipso (trans (&IHr _), (symm (congru &k, (&IHr _)))).
+  - ipso (trans (IHr _), (symm (congru k, (IHr _)))).
 Qed.
 
 Module case. (* Tree.Bst.Law.insertion.case *)
@@ -610,10 +610,10 @@ Proof.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  match (&a <=> &b) with | | | end.
-  - ipso (insertion.loop &a &l _).
+  match (a <=> b) with | | | end.
+  - ipso (insertion.loop a l _).
   - quod idem est.
-  - ipso (insertion.loop &a &r _).
+  - ipso (insertion.loop a r _).
 Qed.
 
 End case. (* Tree.Bst.Law.insertion.case *)
@@ -628,8 +628,8 @@ Theorem all
         Tree.Binary.All P (insert a t) \Biconditional P a \Conjunction Tree.Binary.All P t.
 Proof.
   intros A E R O P a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
-  - leibniz (insertion.case.base &a) in |- *.
+  match t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
+  - leibniz (insertion.case.base a) in |- *.
     apply \delta-reduction Tree.Binary.All to |- *.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
@@ -638,57 +638,57 @@ Proof.
     apply \iota-reduction to |- *.
     divide et impera.
     + intro h.
-      match &h with | v h' end.
-      match &h' with | pa v' end.
-      ipso (&pa \conj \verum).
+      match h with | v h' end.
+      match h' with | pa v' end.
+      ipso (pa \conj \verum).
     + intro h.
-      match &h with | pa v end.
-      ipso (\verum \conj (&pa \conj \verum)).
-  - leibniz (insertion.case.recurrence &a &l &b &r) in |- *.
+      match h with | pa v end.
+      ipso (\verum \conj (pa \conj \verum)).
+  - leibniz (insertion.case.recurrence a l b r) in |- *.
     simpl.
-    match (&a <=> &b) with | Less | Equal | Greater end |- c.
+    match (a <=> b) with | Less | Equal | Greater end |- c.
     + simpl.
       divide et impera.
       * intro h.
-        match &h with | inserted rest end.
-        modus aequans &IHl, &inserted |- both.
-        match &both with | pa pl end.
-        ipso (&pa \conj (&pl \conj &rest)).
+        match h with | inserted rest end.
+        modus aequans IHl, inserted |- both.
+        match both with | pa pl end.
+        ipso (pa \conj (pl \conj rest)).
       * intro h.
-        match &h with | pa h' end.
-        match &h' with | pl rest end.
-        modus aequans &IHl, (&pa \conj &pl) |- inserted.
-        conj &inserted, &rest.
+        match h with | pa h' end.
+        match h' with | pl rest end.
+        modus aequans IHl, (pa \conj pl) |- inserted.
+        conj inserted, rest.
     (* [a] is [b], already in the tree: [P a] is [P b]. *)
-    + modus aequans (Ordered.Law.comparison.equality.specification &a &b), &c |- e.
+    + modus aequans (Ordered.Law.comparison.equality.specification a b), c |- e.
       simpl.
       divide et impera.
       * intro h.
-        match &h with | pl h' end.
-        match &h' with | pb pr end.
-        lemma pa : &P &a.
+        match h with | pl h' end.
+        match h' with | pb pr end.
+        lemma pa : P a.
         {
-          leibniz &e in |- *.
-          ipso &pb.
+          leibniz e in |- *.
+          ipso pb.
         }
-        ipso (&pa \conj (&pl \conj (&pb \conj &pr))).
+        ipso (pa \conj (pl \conj (pb \conj pr))).
       * intro h.
-        match &h with | pa rest end.
-        ipso &rest.
+        match h with | pa rest end.
+        ipso rest.
     + simpl.
       divide et impera.
       * intro h.
-        match &h with | pl h' end.
-        match &h' with | pb inserted end.
-        modus aequans &IHr, &inserted |- both.
-        match &both with | pa pr end.
-        ipso (&pa \conj (&pl \conj (&pb \conj &pr))).
+        match h with | pl h' end.
+        match h' with | pb inserted end.
+        modus aequans IHr, inserted |- both.
+        match both with | pa pr end.
+        ipso (pa \conj (pl \conj (pb \conj pr))).
       * intro h.
-        match &h with | pa h1 end.
-        match &h1 with | pl h2 end.
-        match &h2 with | pb pr end.
-        modus aequans &IHr, (&pa \conj &pr) |- inserted.
-        ipso (&pl \conj (&pb \conj &inserted)).
+        match h with | pa h1 end.
+        match h1 with | pl h2 end.
+        match h2 with | pb pr end.
+        modus aequans IHr, (pa \conj pr) |- inserted.
+        ipso (pl \conj (pb \conj inserted)).
 Qed.
 
 (* This law asks for no ordered tree: [insert] adds [a] and loses nothing
@@ -702,83 +702,83 @@ Theorem membership
           \Biconditional b = a \Disjunction b \in t.
 Proof.
   intros A E R O a b t.
-  match &t with | Leaf | Node (l by IHl) c (r by IHr) end by Tree.Binary.induction.
-  - leibniz (insertion.case.base &a) in |- *.
+  match t with | Leaf | Node (l by IHl) c (r by IHr) end by Tree.Binary.induction.
+  - leibniz (insertion.case.base a) in |- *.
     leibniz
-      -> (Tree.Binary.Law.membership.case.recurrence &b Tree.Binary.Leaf &a Tree.Binary.Leaf),
-      -> (Tree.Binary.Law.membership.case.base &b)
+      -> (Tree.Binary.Law.membership.case.recurrence b Tree.Binary.Leaf a Tree.Binary.Leaf),
+      -> (Tree.Binary.Law.membership.case.base b)
       in |- *.
     divide et impera.
     + intro h.
-      match &h with | f | h' end; try? [quod est absurdum].
-      match &h' with | e | f end; try? [quod est absurdum].
-      disj &e, _.
+      match h with | f | h' end; try? [quod est absurdum].
+      match h' with | e | f end; try? [quod est absurdum].
+      disj e, _.
     + intro h.
-      match &h with | e | f end; try? [quod est absurdum].
-      ipso (_ \disj (&e \disj _)).
-  - leibniz (insertion.case.recurrence &a &l &c &r) in |- *.
-    match (&a <=> &c) with | Less | Equal | Greater end |- k.
+      match h with | e | f end; try? [quod est absurdum].
+      ipso (_ \disj (e \disj _)).
+  - leibniz (insertion.case.recurrence a l c r) in |- *.
+    match (a <=> c) with | Less | Equal | Greater end |- k.
     + divide et impera.
       * intro h.
-        leibniz (Tree.Binary.Law.membership.case.recurrence &b (insert &a &l) &c &r) in &h.
-        match &h with | m | rest end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence b (insert a l) c r) in h.
+        match h with | m | rest end.
         --
-          modus aequans &IHl, &m |- found.
-          match &found with | e | m' end.
-          ++ disj &e, _.
-          ++ ipso (_ \disj (&m' \disj _)).
-        -- ipso (_ \disj (_ \disj &rest)).
+          modus aequans IHl, m |- found.
+          match found with | e | m' end.
+          ++ disj e, _.
+          ++ ipso (_ \disj (m' \disj _)).
+        -- ipso (_ \disj (_ \disj rest)).
       * intro h.
-        match &h with | e | h' end.
+        match h with | e | h' end.
         --
-          modus aequans &IHl, (&e \disj _) |- m.
-          disj &m, _.
+          modus aequans IHl, (e \disj _) |- m.
+          disj m, _.
         --
-          leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &c &r) in &h'.
-          match &h' with | m | rest end.
+          leibniz (Tree.Binary.Law.membership.case.recurrence b l c r) in h'.
+          match h' with | m | rest end.
           ++
-            modus aequans &IHl, (_ \disj &m) |- m'.
-            disj &m', _.
-          ++ disj _, &rest.
+            modus aequans IHl, (_ \disj m) |- m'.
+            disj m', _.
+          ++ disj _, rest.
     (* [a] is [c], already in the tree: [b = a] is [b = c]. *)
-    + modus aequans (Ordered.Law.comparison.equality.specification &a &c), &k |- ac.
+    + modus aequans (Ordered.Law.comparison.equality.specification a c), k |- ac.
       divide et impera.
       * intro h.
-        disj _, &h.
+        disj _, h.
       * intro h.
-        match &h with | e | present end.
+        match h with | e | present end.
         --
-          trans &e, &ac |- bc.
-          ipso (_ \disj (&bc \disj _)).
-        -- ipso &present.
+          trans e, ac |- bc.
+          ipso (_ \disj (bc \disj _)).
+        -- ipso present.
     + divide et impera.
       * intro h.
-        leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &c (insert &a &r)) in &h.
-        match &h with | m | h' end.
-        -- ipso (_ \disj (&m \disj _)).
+        leibniz (Tree.Binary.Law.membership.case.recurrence b l c (insert a r)) in h.
+        match h with | m | h' end.
+        -- ipso (_ \disj (m \disj _)).
         --
-          match &h' with | e | m end.
-          ++ ipso (_ \disj (_ \disj (&e \disj _))).
+          match h' with | e | m end.
+          ++ ipso (_ \disj (_ \disj (e \disj _))).
           ++
-            modus aequans &IHr, &m |- found.
-            match &found with | e | m' end.
-            ** disj &e, _.
-            ** ipso (_ \disj (_ \disj (_ \disj &m'))).
+            modus aequans IHr, m |- found.
+            match found with | e | m' end.
+            ** disj e, _.
+            ** ipso (_ \disj (_ \disj (_ \disj m'))).
       * intro h.
-        match &h with | e | h1 end.
+        match h with | e | h1 end.
         --
-          modus aequans &IHr, (&e \disj _) |- m.
-          ipso (_ \disj (_ \disj &m)).
+          modus aequans IHr, (e \disj _) |- m.
+          ipso (_ \disj (_ \disj m)).
         --
-          leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &c &r) in &h1.
-          match &h1 with | m | h2 end.
-          ++ disj &m, _.
+          leibniz (Tree.Binary.Law.membership.case.recurrence b l c r) in h1.
+          match h1 with | m | h2 end.
+          ++ disj m, _.
           ++
-            match &h2 with | e | m end.
-            ** ipso (_ \disj (&e \disj _)).
+            match h2 with | e | m end.
+            ** ipso (_ \disj (e \disj _)).
             **
-              modus aequans &IHr, (_ \disj &m) |- m'.
-              ipso (_ \disj (_ \disj &m')).
+              modus aequans IHr, (_ \disj m) |- m'.
+              ipso (_ \disj (_ \disj m')).
 Qed.
 
 (* Tree.Bst.Law.insertion.preservation *)
@@ -787,9 +787,9 @@ Theorem preservation
       (a : A) (t : Tree.Binary A), Ordered R t -> Ordered R (insert a t).
 Proof.
   intros A E R O a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
+  match t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - intro o.
-    leibniz (insertion.case.base &a) in |- *.
+    leibniz (insertion.case.base a) in |- *.
     apply \delta-reduction Ordered, Tree.Binary.All to |- *.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
@@ -798,35 +798,35 @@ Proof.
     apply \iota-reduction to |- *.
     ipso (\verum \conj (\verum \conj (\verum \conj \verum))).
   - intro o.
-    simpl &o.
-    match &o with | below o1 end.
-    match &o1 with | above o2 end.
-    match &o2 with | lower upper end.
-    leibniz (insertion.case.recurrence &a &l &b &r) in |- *.
-    match (&a <=> &b) with | Less | Equal | Greater end |- c.
+    simpl o.
+    match o with | below o1 end.
+    match o1 with | above o2 end.
+    match o2 with | lower upper end.
+    leibniz (insertion.case.recurrence a l b r) in |- *.
+    match (a <=> b) with | Less | Equal | Greater end |- c.
     (* [a] goes into the left subtree, and is below [b] as all of it is. *)
-    + modus aequans (Ordered.Law.comparison.strict.specification &a &b), &c |- ab.
+    + modus aequans (Ordered.Law.comparison.strict.specification a b), c |- ab.
       simpl.
       let proof spec
-        : Tree.Binary.All (\fun (x : &A) . &R x &b) (insert &a &l)
-          \Biconditional &R &a &b \Conjunction Tree.Binary.All (\fun (x : &A) . &R x &b) &l
-        := insertion.all (\fun (x : &A) . &R x &b) &a &l.
-      modus aequans &spec, (&ab \conj &below) |- inserted.
-      modus ponens &IHl, &lower |- kept.
-      ipso (&inserted \conj (&above \conj (&kept \conj &upper))).
+        : Tree.Binary.All (\fun (x : A) . R x b) (insert a l)
+          \Biconditional R a b \Conjunction Tree.Binary.All (\fun (x : A) . R x b) l
+        := insertion.all (\fun (x : A) . R x b) a l.
+      modus aequans spec, (ab \conj below) |- inserted.
+      modus ponens IHl, lower |- kept.
+      ipso (inserted \conj (above \conj (kept \conj upper))).
     + simpl.
-      ipso (&below \conj (&above \conj (&lower \conj &upper))).
+      ipso (below \conj (above \conj (lower \conj upper))).
     (* [a] goes into the right subtree, and is above [b] as all of it is. *)
     + modus aequans
-        (Ordered.Law.comparison.strict.transposition.specification &a &b), &c |- ba.
+        (Ordered.Law.comparison.strict.transposition.specification a b), c |- ba.
       simpl.
       let proof spec
-        : Tree.Binary.All (\fun (x : &A) . &R &b x) (insert &a &r)
-          \Biconditional &R &b &a \Conjunction Tree.Binary.All (\fun (x : &A) . &R &b x) &r
-        := insertion.all (\fun (x : &A) . &R &b x) &a &r.
-      modus aequans &spec, (&ba \conj &above) |- inserted.
-      modus ponens &IHr, &upper |- kept.
-      ipso (&below \conj (&inserted \conj (&lower \conj &kept))).
+        : Tree.Binary.All (\fun (x : A) . R b x) (insert a r)
+          \Biconditional R b a \Conjunction Tree.Binary.All (\fun (x : A) . R b x) r
+        := insertion.all (\fun (x : A) . R b x) a r.
+      modus aequans spec, (ba \conj above) |- inserted.
+      modus ponens IHr, upper |- kept.
+      ipso (below \conj (inserted \conj (lower \conj kept))).
 Qed.
 
 End insertion. (* Tree.Bst.Law.insertion *)
@@ -856,9 +856,9 @@ Lemma loop
       = k (pop.minimum t).
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
+  match t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     intro k; try? [quod idem est].
-  ipso (trans (&IHl _), (symm (congru &k, (&IHl _)))).
+  ipso (trans (IHl _), (symm (congru k, (IHl _)))).
 Qed.
 
 Module case. (* Tree.Bst.Law.popping.minimum.case *)
@@ -880,7 +880,7 @@ Theorem recurrence
         end.
 Proof.
   intros A l a r.
-  ipso (popping.minimum.loop &l _).
+  ipso (popping.minimum.loop l _).
 Qed.
 
 End case. (* Tree.Bst.Law.popping.minimum.case *)
@@ -894,16 +894,16 @@ Theorem specification
 Proof.
   intros A t.
   divide et impera.
-  - match &t with | Leaf | Node l a r end.
+  - match t with | Leaf | Node l a r end.
     + intro e.
       quod idem est.
-    + leibniz (popping.minimum.case.recurrence &l &a &r) in |- *.
-      match (pop.minimum &l) with | None | Some p end |- found.
+    + leibniz (popping.minimum.case.recurrence l a r) in |- *.
+      match (pop.minimum l) with | None | Some p end |- found.
       * quod est absurdum.
-      * match &p with | m l' end.
+      * match p with | m l' end.
         quod est absurdum.
   - intro e.
-    leibniz &e in |- *.
+    leibniz e in |- *.
     quod idem est.
 Qed.
 
@@ -920,60 +920,60 @@ Theorem membership
         b \in t \Biconditional b = m \Disjunction b \in rest.
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
+  match t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
   - quod est absurdum.
   - intros m rest.
-    leibniz (popping.minimum.case.recurrence &l &a &r) in |- *.
-    match (pop.minimum &l) with | None | Some p end |- found.
+    leibniz (popping.minimum.case.recurrence l a r) in |- *.
+    match (pop.minimum l) with | None | Some p end |- found.
     + intros e b.
-      modus aequans (popping.minimum.absence.specification &l), &found |- empty.
-      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
+      modus aequans (popping.minimum.absence.specification l), found |- empty.
+      match (Product.Law.injectivity (Option.Law.some.injectivity e)) with
       | am rr
       end.
-      leibniz &empty in |- *.
+      leibniz empty in |- *.
       leibniz
-        <- &am,
-        <- &rr
+        <- am,
+        <- rr
         in |- *.
       divide et impera.
       * intro h.
-        leibniz (Tree.Binary.Law.membership.case.recurrence &b Tree.Binary.Leaf &a &r) in &h.
-        match &h with | f | h' end; try? [quod est absurdum].
-        ipso &h'.
+        leibniz (Tree.Binary.Law.membership.case.recurrence b Tree.Binary.Leaf a r) in h.
+        match h with | f | h' end; try? [quod est absurdum].
+        ipso h'.
       * intro h.
-        disj _, &h.
-    + match &p with | m' l' end.
+        disj _, h.
+    + match p with | m' l' end.
       intros e b.
-      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity e)) with
       | mm nr
       end.
       leibniz
-        <- &mm,
-        <- &nr
+        <- mm,
+        <- nr
         in |- *.
-      let proof spec := &IHl &m' &l' (refl (Some (&m' \product &l'))) &b.
+      let proof spec := IHl m' l' (refl (Some (m' \product l'))) b.
       divide et impera.
       * intro h.
-        leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &a &r) in &h.
-        match &h with | inside | others end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence b l a r) in h.
+        match h with | inside | others end.
         --
-          modus aequans &spec, &inside |- d.
-          match &d with | least | kept end.
-          ++ disj &least, _.
-          ++ ipso (_ \disj (&kept \disj _)).
-        -- ipso (_ \disj (_ \disj &others)).
+          modus aequans spec, inside |- d.
+          match d with | least | kept end.
+          ++ disj least, _.
+          ++ ipso (_ \disj (kept \disj _)).
+        -- ipso (_ \disj (_ \disj others)).
       * intro h.
-        match &h with | least | h' end.
+        match h with | least | h' end.
         --
-          modus aequans &spec, (&least \disj _) |- inside.
-          disj &inside, _.
+          modus aequans spec, (least \disj _) |- inside.
+          disj inside, _.
         --
-          leibniz (Tree.Binary.Law.membership.case.recurrence &b &l' &a &r) in &h'.
-          match &h' with | kept | others end.
+          leibniz (Tree.Binary.Law.membership.case.recurrence b l' a r) in h'.
+          match h' with | kept | others end.
           ++
-            modus aequans &spec, (_ \disj &kept) |- inside.
-            disj &inside, _.
-          ++ disj _, &others.
+            modus aequans spec, (_ \disj kept) |- inside.
+            disj inside, _.
+          ++ disj _, others.
 Qed.
 
 (* Transitivity is the one property of [R] this law reads, so it takes
@@ -988,59 +988,59 @@ Theorem minimality
         Tree.Binary.All (\fun (b : A) . R m b) rest.
 Proof.
   intros A R transitive t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
+  match t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
   - quod est absurdum.
   - intros m rest o.
-    simpl &o.
-    match &o with | below o1 end.
-    match &o1 with | above o2 end.
-    match &o2 with | lower upper end.
-    leibniz (popping.minimum.case.recurrence &l &a &r) in |- *.
-    match (pop.minimum &l) with | None | Some p end |- found.
+    simpl o.
+    match o with | below o1 end.
+    match o1 with | above o2 end.
+    match o2 with | lower upper end.
+    leibniz (popping.minimum.case.recurrence l a r) in |- *.
+    match (pop.minimum l) with | None | Some p end |- found.
     + intro e.
-      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity e)) with
       | am rr
       end.
       leibniz
-        <- &am,
-        <- &rr
+        <- am,
+        <- rr
         in |- *.
-      ipso &above.
+      ipso above.
     (* The element taken out is in the left subtree, so it is below [a],
      * and through [a] below all of the right subtree.
      *)
-    + match &p with | m' l' end.
+    + match p with | m' l' end.
       intro e.
-      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity e)) with
       | mm nr
       end.
       leibniz
-        <- &mm,
-        <- &nr
+        <- mm,
+        <- nr
         in |- *.
       simpl.
-      let proof smaller := &IHl &m' &l' &lower (refl (Some (&m' \product &l'))).
-      lemma inside : &m' \in &l.
+      let proof smaller := IHl m' l' lower (refl (Some (m' \product l'))).
+      lemma inside : m' \in l.
       {
         modus aequans
-          (popping.minimum.membership &l &m' &l' &found &m'), ((refl &m') \disj _)
+          (popping.minimum.membership l m' l' found m'), ((refl m') \disj _)
           |- member.
-        ipso &member.
+        ipso member.
       }
       modus aequans
-        (Tree.Binary.Law.quantification.all.specification (\fun (b : &A) . &R b &a) &l), &below
+        (Tree.Binary.Law.quantification.all.specification (\fun (b : A) . R b a) l), below
         |- each.
       let proof ma
-        : &R &m' &a
-        := &each &m' &inside.
-      lemma beyond : Tree.Binary.All (\fun (b : &A) . &R &m' b) &r.
+        : R m' a
+        := each m' inside.
+      lemma beyond : Tree.Binary.All (\fun (b : A) . R m' b) r.
       {
         let proof facto
           := Tree.Binary.Law.quantification.all.monotonicity
-              (\fun (b : &A) (ab : &R &a b) . &transitive &m' &a b &ma ab) &above.
+              (\fun (b : A) (ab : R a b) . transitive m' a b ma ab) above.
         ipso facto.
       }
-      ipso (&smaller \conj (&ma \conj &beyond)).
+      ipso (smaller \conj (ma \conj beyond)).
 Qed.
 
 (* Tree.Bst.Law.popping.minimum.preservation *)
@@ -1050,46 +1050,46 @@ Theorem preservation
       Ordered R t -> pop.minimum t = Some (m \product rest) -> Ordered R rest.
 Proof.
   intros A R t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
+  match t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
   - quod est absurdum.
   - intros m rest o.
-    simpl &o.
-    match &o with | below o1 end.
-    match &o1 with | above o2 end.
-    match &o2 with | lower upper end.
-    leibniz (popping.minimum.case.recurrence &l &a &r) in |- *.
-    match (pop.minimum &l) with | None | Some p end |- found.
+    simpl o.
+    match o with | below o1 end.
+    match o1 with | above o2 end.
+    match o2 with | lower upper end.
+    leibniz (popping.minimum.case.recurrence l a r) in |- *.
+    match (pop.minimum l) with | None | Some p end |- found.
     + intro e.
-      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity e)) with
       | am rr
       end.
-      leibniz (symm &rr) in |- *.
-      ipso &upper.
+      leibniz (symm rr) in |- *.
+      ipso upper.
     (* What is left of the left subtree was in it, so it is still below [a]. *)
-    + match &p with | m' l' end.
+    + match p with | m' l' end.
       intro e.
-      match (Product.Law.injectivity (Option.Law.some.injectivity &e)) with
+      match (Product.Law.injectivity (Option.Law.some.injectivity e)) with
       | mm nr
       end.
-      leibniz (symm &nr) in |- *.
+      leibniz (symm nr) in |- *.
       simpl.
-      let proof kept := &IHl &m' &l' &lower (refl (Some (&m' \product &l'))).
+      let proof kept := IHl m' l' lower (refl (Some (m' \product l'))).
       modus aequans
-        (Tree.Binary.Law.quantification.all.specification (\fun (b : &A) . &R b &a) &l), &below
+        (Tree.Binary.Law.quantification.all.specification (\fun (b : A) . R b a) l), below
         |- each.
-      lemma every : \forall (x : &A), x \in &l' -> &R x &a.
+      lemma every : \forall (x : A), x \in l' -> R x a.
       {
         intros x member.
-        modus aequans (popping.minimum.membership &l &m' &l' &found &x), (_ \disj &member) |-
+        modus aequans (popping.minimum.membership l m' l' found x), (_ \disj member) |-
           inside.
-        ipso (&each &x &inside).
+        ipso (each x inside).
       }
       let proof after
-        : Tree.Binary.All (\fun (b : &A) . &R b &a) &l'
-          \Biconditional (\forall (x : &A), x \in &l' -> &R x &a)
-        := Tree.Binary.Law.quantification.all.specification (\fun (b : &A) . &R b &a) &l'.
-      modus aequans &after, &every |- smaller.
-      ipso (&smaller \conj (&above \conj (&kept \conj &upper))).
+        : Tree.Binary.All (\fun (b : A) . R b a) l'
+          \Biconditional (\forall (x : A), x \in l' -> R x a)
+        := Tree.Binary.Law.quantification.all.specification (\fun (b : A) . R b a) l'.
+      modus aequans after, every |- smaller.
+      ipso (smaller \conj (above \conj (kept \conj upper))).
 Qed.
 
 End minimum. (* Tree.Bst.Law.popping.minimum *)
@@ -1106,28 +1106,28 @@ Theorem membership
 Proof.
   intros A l r b.
   unfold join in |- *.
-  match (pop.minimum &r) with | None | Some p end |- found.
-  - modus aequans (popping.minimum.absence.specification &r), &found |- empty.
-    leibniz &empty in |- *.
+  match (pop.minimum r) with | None | Some p end |- found.
+  - modus aequans (popping.minimum.absence.specification r), found |- empty.
+    leibniz empty in |- *.
     divide et impera.
     + intro h.
-      disj &h, _.
+      disj h, _.
     + intro h.
-      match &h with | m | f end; try? [quod est absurdum].
-      ipso &m.
-  - match &p with | m r' end.
-    let proof spec := popping.minimum.membership &r &m &r' &found &b.
+      match h with | m | f end; try? [quod est absurdum].
+      ipso m.
+  - match p with | m r' end.
+    let proof spec := popping.minimum.membership r m r' found b.
     divide et impera.
     + intro h.
-      leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &m &r') in &h.
-      match &h with | inside | rest end.
-      * disj &inside, _.
-      * ipso (_ \disj (modus aequans &spec, &rest)).
+      leibniz (Tree.Binary.Law.membership.case.recurrence b l m r') in h.
+      match h with | inside | rest end.
+      * disj inside, _.
+      * ipso (_ \disj (modus aequans spec, rest)).
     + intro h.
-      match &h with | inside | beyond end.
-      * disj &inside, _.
-      * modus aequans &spec, &beyond |- rest.
-        disj _, &rest.
+      match h with | inside | beyond end.
+      * disj inside, _.
+      * modus aequans spec, beyond |- rest.
+        disj _, rest.
 Qed.
 
 (* [b] stands between the two trees: every element of [l] is below it, and
@@ -1144,33 +1144,33 @@ Theorem preservation
 Proof.
   intros A R transitive b l r below above lower upper.
   unfold join in |- *.
-  match (pop.minimum &r) with | None | Some p end |- found.
-  - ipso &lower.
-  - match &p with | m r' end.
+  match (pop.minimum r) with | None | Some p end |- found.
+  - ipso lower.
+  - match p with | m r' end.
     simpl.
-    lemma inside : &m \in &r.
+    lemma inside : m \in r.
     {
       modus aequans
-        (popping.minimum.membership &r &m &r' &found &m), ((refl &m) \disj _)
+        (popping.minimum.membership r m r' found m), ((refl m) \disj _)
         |- member.
-      ipso &member.
+      ipso member.
     }
     modus aequans
-      (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R &b x) &r), &above
+      (Tree.Binary.Law.quantification.all.specification (\fun (x : A) . R b x) r), above
       |- each.
     let proof bm
-      : &R &b &m
-      := &each &m &inside.
-    lemma smaller : Tree.Binary.All (\fun (x : &A) . &R x &m) &l.
+      : R b m
+      := each m inside.
+    lemma smaller : Tree.Binary.All (\fun (x : A) . R x m) l.
     {
       let proof facto
         := Tree.Binary.Law.quantification.all.monotonicity
-            (\fun (x : &A) (xb : &R x &b) . &transitive x &b &m xb &bm) &below.
+            (\fun (x : A) (xb : R x b) . transitive x b m xb bm) below.
       ipso facto.
     }
-    let proof larger := popping.minimum.minimality &transitive &r &m &r' &upper &found.
-    let proof kept := popping.minimum.preservation &r &m &r' &upper &found.
-    ipso (&smaller \conj (&larger \conj (&lower \conj &kept))).
+    let proof larger := popping.minimum.minimality transitive r m r' upper found.
+    let proof kept := popping.minimum.preservation r m r' upper found.
+    ipso (smaller \conj (larger \conj (lower \conj kept))).
 Qed.
 
 End joining. (* Tree.Bst.Law.joining *)
@@ -1196,17 +1196,17 @@ Lemma loop
       = k (remove a t).
 Proof.
   intros A E R O a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction;
+  match t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction;
     intro k; try? [quod idem est].
   apply \delta-reduction remove to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  match (&a <=> &b) with | | | end.
-  - ipso (trans (&IHl _), (symm (congru &k, (&IHl _)))).
+  match (a <=> b) with | | | end.
+  - ipso (trans (IHl _), (symm (congru k, (IHl _)))).
   - quod idem est.
-  - ipso (trans (&IHr _), (symm (congru &k, (&IHr _)))).
+  - ipso (trans (IHr _), (symm (congru k, (IHr _)))).
 Qed.
 
 Module case. (* Tree.Bst.Law.removal.case *)
@@ -1238,10 +1238,10 @@ Proof.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  match (&a <=> &b) with | | | end.
-  - ipso (removal.loop &a &l _).
+  match (a <=> b) with | | | end.
+  - ipso (removal.loop a l _).
   - quod idem est.
-  - ipso (removal.loop &a &r _).
+  - ipso (removal.loop a r _).
 Qed.
 
 End case. (* Tree.Bst.Law.removal.case *)
@@ -1255,154 +1255,154 @@ Theorem membership
           \Biconditional b \in t \Conjunction (\neg (b = a))).
 Proof.
   intros A E R O a b t.
-  match &t with | Leaf | Node (l by IHl) c (r by IHr) end by Tree.Binary.induction.
+  match t with | Leaf | Node (l by IHl) c (r by IHr) end by Tree.Binary.induction.
   - intro o.
     divide et impera.
     + quod est absurdum.
     + intro h.
-      match &h with | f differs end.
-      ex &f quodlibet.
+      match h with | f differs end.
+      ex f quodlibet.
   - intro o.
-    simpl &o.
-    match &o with | below o1 end.
-    match &o1 with | above o2 end.
-    match &o2 with | lower upper end.
-    modus ponens &IHl, &lower |- left.
-    modus ponens &IHr, &upper |- right.
+    simpl o.
+    match o with | below o1 end.
+    match o1 with | above o2 end.
+    match o2 with | lower upper end.
+    modus ponens IHl, lower |- left.
+    modus ponens IHr, upper |- right.
     modus aequans
-      (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R x &c) &l), &below
+      (Tree.Binary.Law.quantification.all.specification (\fun (x : A) . R x c) l), below
       |- under.
     modus aequans
-      (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R &c x) &r), &above
+      (Tree.Binary.Law.quantification.all.specification (\fun (x : A) . R c x) r), above
       |- over.
-    leibniz (removal.case.recurrence &a &l &c &r) in |- *.
-    match (&a <=> &c) with | Less | Equal | Greater end |- k.
+    leibniz (removal.case.recurrence a l c r) in |- *.
+    match (a <=> c) with | Less | Equal | Greater end |- k.
     (* [a] is below [c]: it is removed from the left subtree. *)
-    + modus aequans (Ordered.Law.comparison.strict.specification &a &c), &k |- ac.
+    + modus aequans (Ordered.Law.comparison.strict.specification a c), k |- ac.
       divide et impera.
       * intro h.
-        leibniz (Tree.Binary.Law.membership.case.recurrence &b (remove &a &l) &c &r) in &h.
-        match &h with | m | h' end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence b (remove a l) c r) in h.
+        match h with | m | h' end.
         --
-          modus aequans &left, &m |- both.
-          match &both with | inside differs end.
-          ipso ((&inside \disj _) \conj &differs).
+          modus aequans left, m |- both.
+          match both with | inside differs end.
+          ipso ((inside \disj _) \conj differs).
         --
-          match &h' with | e | m end.
+          match h' with | e | m end.
           ++
-            lemma differs : \neg (&b = &a).
+            lemma differs : \neg (b = a).
             {
               intro ba.
-              leibniz (symm &ba) in &ac.
-              leibniz &e in &ac.
-              ex (Ordered.irreflexivity &c &ac) quodlibet.
+              leibniz (symm ba) in ac.
+              leibniz e in ac.
+              ex (Ordered.irreflexivity c ac) quodlibet.
             }
-            ipso ((_ \disj (&e \disj _)) \conj &differs).
+            ipso ((_ \disj (e \disj _)) \conj differs).
           ++
-            lemma differs : \neg (&b = &a).
+            lemma differs : \neg (b = a).
             {
               intro ba.
               let proof cb
-                : &R &c &b
-                := &over &b &m.
-              leibniz &ba in &cb.
-              ex (Order.Partial.Strict.Law.asymmetry &a &c &ac &cb) quodlibet.
+                : R c b
+                := over b m.
+              leibniz ba in cb.
+              ex (Order.Partial.Strict.Law.asymmetry a c ac cb) quodlibet.
             }
-            ipso ((_ \disj (_ \disj &m)) \conj &differs).
+            ipso ((_ \disj (_ \disj m)) \conj differs).
       * intro h.
-        match &h with | present differs end.
-        leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &c &r) in &present.
-        match &present with | m | rest end.
+        match h with | present differs end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence b l c r) in present.
+        match present with | m | rest end.
         --
-          modus aequans &left, (&m \conj &differs) |- kept.
-          disj &kept, _.
-        -- disj _, &rest.
+          modus aequans left, (m \conj differs) |- kept.
+          disj kept, _.
+        -- disj _, rest.
     (* [a] is [c]: the node goes, and its two subtrees are joined. *)
-    + modus aequans (Ordered.Law.comparison.equality.specification &a &c), &k |- ac.
-      let proof joined := joining.membership &l &r &b.
+    + modus aequans (Ordered.Law.comparison.equality.specification a c), k |- ac.
+      let proof joined := joining.membership l r b.
       divide et impera.
       * intro h.
-        modus aequans &joined, &h |- either.
-        match &either with | m | m end.
+        modus aequans joined, h |- either.
+        match either with | m | m end.
         --
-          lemma differs : \neg (&b = &a).
+          lemma differs : \neg (b = a).
           {
             intro ba.
             let proof bc
-              : &R &b &c
-              := &under &b &m.
-            leibniz &ba in &bc.
-            leibniz &ac in &bc.
-            ex (Ordered.irreflexivity &c &bc) quodlibet.
+              : R b c
+              := under b m.
+            leibniz ba in bc.
+            leibniz ac in bc.
+            ex (Ordered.irreflexivity c bc) quodlibet.
           }
-          ipso ((&m \disj _) \conj &differs).
+          ipso ((m \disj _) \conj differs).
         --
-          lemma differs : \neg (&b = &a).
+          lemma differs : \neg (b = a).
           {
             intro ba.
             let proof cb
-              : &R &c &b
-              := &over &b &m.
-            leibniz &ba in &cb.
-            leibniz &ac in &cb.
-            ex (Ordered.irreflexivity &c &cb) quodlibet.
+              : R c b
+              := over b m.
+            leibniz ba in cb.
+            leibniz ac in cb.
+            ex (Ordered.irreflexivity c cb) quodlibet.
           }
-          ipso ((_ \disj (_ \disj &m)) \conj &differs).
+          ipso ((_ \disj (_ \disj m)) \conj differs).
       * intro h.
-        match &h with | present differs end.
-        leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &c &r) in &present.
-        match &present with | m | rest end.
-        -- ipso (modus aequans &joined, (&m \disj _)).
+        match h with | present differs end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence b l c r) in present.
+        match present with | m | rest end.
+        -- ipso (modus aequans joined, (m \disj _)).
         --
-          match &rest with | e | m end.
+          match rest with | e | m end.
           ++
-            trans &e, (symm &ac) |- ba.
-            ex (&differs &ba) quodlibet.
-          ++ ipso (modus aequans &joined, (_ \disj &m)).
+            trans e, (symm ac) |- ba.
+            ex (differs ba) quodlibet.
+          ++ ipso (modus aequans joined, (_ \disj m)).
     (* [a] is above [c]: it is removed from the right subtree. *)
     + modus aequans
-        (Ordered.Law.comparison.strict.transposition.specification &a &c), &k |- ca.
+        (Ordered.Law.comparison.strict.transposition.specification a c), k |- ca.
       divide et impera.
       * intro h.
-        leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &c (remove &a &r)) in &h.
-        match &h with | m | h' end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence b l c (remove a r)) in h.
+        match h with | m | h' end.
         --
-          lemma differs : \neg (&b = &a).
+          lemma differs : \neg (b = a).
           {
             intro ba.
             let proof bc
-              : &R &b &c
-              := &under &b &m.
-            leibniz &ba in &bc.
-            ex (Order.Partial.Strict.Law.asymmetry &a &c &bc &ca) quodlibet.
+              : R b c
+              := under b m.
+            leibniz ba in bc.
+            ex (Order.Partial.Strict.Law.asymmetry a c bc ca) quodlibet.
           }
-          ipso ((&m \disj _) \conj &differs).
+          ipso ((m \disj _) \conj differs).
         --
-          match &h' with | e | m end.
+          match h' with | e | m end.
           ++
-            lemma differs : \neg (&b = &a).
+            lemma differs : \neg (b = a).
             {
               intro ba.
-              leibniz (symm &ba) in &ca.
-              leibniz &e in &ca.
-              ex (Ordered.irreflexivity &c &ca) quodlibet.
+              leibniz (symm ba) in ca.
+              leibniz e in ca.
+              ex (Ordered.irreflexivity c ca) quodlibet.
             }
-            ipso ((_ \disj (&e \disj _)) \conj &differs).
+            ipso ((_ \disj (e \disj _)) \conj differs).
           ++
-            modus aequans &right, &m |- both.
-            match &both with | inside differs end.
-            ipso ((_ \disj (_ \disj &inside)) \conj &differs).
+            modus aequans right, m |- both.
+            match both with | inside differs end.
+            ipso ((_ \disj (_ \disj inside)) \conj differs).
       * intro h.
-        match &h with | present differs end.
-        leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &c &r) in &present.
-        match &present with | m | rest end.
-        -- disj &m, _.
+        match h with | present differs end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence b l c r) in present.
+        match present with | m | rest end.
+        -- disj m, _.
         --
-          match &rest with | e | m end.
-          ++ ipso (_ \disj (&e \disj _)).
+          match rest with | e | m end.
+          ++ ipso (_ \disj (e \disj _)).
           ++
-            modus aequans &right, (&m \conj &differs) |- kept.
-            ipso (_ \disj (_ \disj &kept)).
+            modus aequans right, (m \conj differs) |- kept.
+            ipso (_ \disj (_ \disj kept)).
 Qed.
 
 (* Tree.Bst.Law.removal.preservation *)
@@ -1411,66 +1411,66 @@ Theorem preservation
       (a : A) (t : Tree.Binary A), Ordered R t -> Ordered R (remove a t).
 Proof.
   intros A E R O a t.
-  match &t with | Leaf | Node (l by IHl) c (r by IHr) end by Tree.Binary.induction.
+  match t with | Leaf | Node (l by IHl) c (r by IHr) end by Tree.Binary.induction.
   - intro o.
-    leibniz (removal.case.base &a) in |- *.
+    leibniz (removal.case.base a) in |- *.
     apply \delta-reduction Ordered to |- *.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
     ipso \verum.
   - intro o.
-    simpl &o.
-    match &o with | below o1 end.
-    match &o1 with | above o2 end.
-    match &o2 with | lower upper end.
-    leibniz (removal.case.recurrence &a &l &c &r) in |- *.
-    match (&a <=> &c) with | Less | Equal | Greater end |- k.
+    simpl o.
+    match o with | below o1 end.
+    match o1 with | above o2 end.
+    match o2 with | lower upper end.
+    leibniz (removal.case.recurrence a l c r) in |- *.
+    match (a <=> c) with | Less | Equal | Greater end |- k.
     (* What is left of the left subtree was in it, so it is still below [c]. *)
     + simpl.
-      modus ponens &IHl, &lower |- kept.
+      modus ponens IHl, lower |- kept.
       modus aequans
-        (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R x &c) &l), &below
+        (Tree.Binary.Law.quantification.all.specification (\fun (x : A) . R x c) l), below
         |- under.
-      lemma every : \forall (x : &A), x \in remove &a &l -> &R x &c.
+      lemma every : \forall (x : A), x \in remove a l -> R x c.
       {
         intros x member.
-        modus aequans (removal.membership &a &x &l &lower), &member |- both.
-        match &both with | inside differs end.
-        ipso (&under &x &inside).
+        modus aequans (removal.membership a x l lower), member |- both.
+        match both with | inside differs end.
+        ipso (under x inside).
       }
       let proof after
-        : Tree.Binary.All (\fun (x : &A) . &R x &c) (remove &a &l)
-          \Biconditional (\forall (x : &A), x \in remove &a &l -> &R x &c)
+        : Tree.Binary.All (\fun (x : A) . R x c) (remove a l)
+          \Biconditional (\forall (x : A), x \in remove a l -> R x c)
         := Tree.Binary.Law.quantification.all.specification
-          (\fun (x : &A) . &R x &c) (remove &a &l).
-      modus aequans &after, &every |- smaller.
-      ipso (&smaller \conj (&above \conj (&kept \conj &upper))).
+          (\fun (x : A) . R x c) (remove a l).
+      modus aequans after, every |- smaller.
+      ipso (smaller \conj (above \conj (kept \conj upper))).
     + let proof facto
         := joining.preservation
-            (\fun (x : &A) (y : &A) (z : &A) . Ordered.transitivity x y z)
-            &c &l &r &below &above &lower &upper.
+            (\fun (x : A) (y : A) (z : A) . Ordered.transitivity x y z)
+            c l r below above lower upper.
       ipso facto.
     (* What is left of the right subtree was in it, so it is still above [c]. *)
     + simpl.
-      modus ponens &IHr, &upper |- kept.
+      modus ponens IHr, upper |- kept.
       modus aequans
-        (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R &c x) &r), &above
+        (Tree.Binary.Law.quantification.all.specification (\fun (x : A) . R c x) r), above
         |- over.
-      lemma every : \forall (x : &A), x \in remove &a &r -> &R &c x.
+      lemma every : \forall (x : A), x \in remove a r -> R c x.
       {
         intros x member.
-        modus aequans (removal.membership &a &x &r &upper), &member |- both.
-        match &both with | inside differs end.
-        ipso (&over &x &inside).
+        modus aequans (removal.membership a x r upper), member |- both.
+        match both with | inside differs end.
+        ipso (over x inside).
       }
       let proof after
-        : Tree.Binary.All (\fun (x : &A) . &R &c x) (remove &a &r)
-          \Biconditional (\forall (x : &A), x \in remove &a &r -> &R &c x)
+        : Tree.Binary.All (\fun (x : A) . R c x) (remove a r)
+          \Biconditional (\forall (x : A), x \in remove a r -> R c x)
         := Tree.Binary.Law.quantification.all.specification
-          (\fun (x : &A) . &R &c x) (remove &a &r).
-      modus aequans &after, &every |- larger.
-      ipso (&below \conj (&larger \conj (&lower \conj &kept))).
+          (\fun (x : A) . R c x) (remove a r).
+      modus aequans after, every |- larger.
+      ipso (below \conj (larger \conj (lower \conj kept))).
 Qed.
 
 End removal. (* Tree.Bst.Law.removal *)
@@ -1487,13 +1487,13 @@ Lemma order_decomposition
         \Conjunction Ordered R r.
 Proof.
   intros A R l b r o.
-  simpl &o.
-  match &o with | al rest end.
-  match &rest with | ar rest' end.
-  match &rest' with | ol or end.
-  modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &al |- below.
-  modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &ar |- above.
-  ipso (&below \conj (&above \conj (&ol \conj &or))).
+  simpl o.
+  match o with | al rest end.
+  match rest with | ar rest' end.
+  match rest' with | ol or end.
+  modus aequans (Tree.Binary.Law.quantification.all.specification _ _), al |- below.
+  modus aequans (Tree.Binary.Law.quantification.all.specification _ _), ar |- above.
+  ipso (below \conj (above \conj (ol \conj or))).
 Qed.
 
 (* What is below [y] is not at or above it. *)
@@ -1507,10 +1507,10 @@ Proof.
   unfold (\neg _) in |- *.
   unfold Closure.Reflexive in |- *.
   intro d.
-  match &d with | e | g' end.
-  - leibniz &e in &g.
-    ex (Ordered.irreflexivity &x &g) quodlibet.
-  - ex (Order.Partial.Strict.Law.asymmetry &x &y &g &g') quodlibet.
+  match d with | e | g' end.
+  - leibniz e in g.
+    ex (Ordered.irreflexivity x g) quodlibet.
+  - ex (Order.Partial.Strict.Law.asymmetry x y g g') quodlibet.
 Qed.
 
 (* What is not at or below [x] is above it. *)
@@ -1521,16 +1521,16 @@ Lemma closure_complement
       \forall (x : A) (y : A), \neg Closure.Reflexive R y x -> R x y.
 Proof.
   intros A E R O x y n.
-  match (Ordered.trichotomy &x &y) with | g | d end.
-  - ipso &g.
-  - lemma reflexive : Closure.Reflexive &R &y &x.
+  match (Ordered.trichotomy x y) with | g | d end.
+  - ipso g.
+  - lemma reflexive : Closure.Reflexive R y x.
     {
       unfold Closure.Reflexive in |- *.
-      match &d with | e | g end.
-      * ipso ((symm &e) \disj _).
-      * disj _, &g.
+      match d with | e | g end.
+      * ipso ((symm e) \disj _).
+      * disj _, g.
     }
-    ex (&n &reflexive) quodlibet.
+    ex (n reflexive) quodlibet.
 Qed.
 
 Module minimum. (* Tree.Bst.Law.minimum *)
@@ -1551,15 +1551,15 @@ Lemma loop
         end.
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
+  match t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     intro best; try? [quod idem est].
   apply \delta-reduction minimum to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  leibniz (&IHl (Some &a)) in |- *.
-  match (minimum &l) with | None | Some m end; quod idem est.
+  leibniz (IHl (Some a)) in |- *.
+  match (minimum l) with | None | Some m end; quod idem est.
 Qed.
 
 Module case. (* Tree.Bst.Law.minimum.case *)
@@ -1581,7 +1581,7 @@ Theorem recurrence
         end.
 Proof.
   intros A l a r.
-  ipso (minimum.loop &l (Some &a)).
+  ipso (minimum.loop l (Some a)).
 Qed.
 
 End case. (* Tree.Bst.Law.minimum.case *)
@@ -1594,16 +1594,16 @@ Theorem specification
       minimum t = None \Biconditional (\forall (a : A), a \notin t).
 Proof.
   intros A t.
-  match &t with | Leaf | Node l x r end.
+  match t with | Leaf | Node l x r end.
   - divide et impera.
     + quod est absurdum.
     + intro n.
       quod idem est.
-  - leibniz (minimum.case.recurrence &l &x &r) in |- *.
+  - leibniz (minimum.case.recurrence l x r) in |- *.
     divide et impera.
-    + match (minimum &l) with | None | Some y end |- found; intro e; ex &e quodlibet.
+    + match (minimum l) with | None | Some y end |- found; intro e; ex e quodlibet.
     + intro n.
-      ex (&n &x (_ \disj ((refl &x) \disj _))) quodlibet.
+      ex (n x (_ \disj ((refl x) \disj _))) quodlibet.
 Qed.
 
 End absence. (* Tree.Bst.Law.minimum.absence *)
@@ -1619,99 +1619,99 @@ Theorem specification
                   -> Closure.Reflexive R a b)).
 Proof.
   intros A E R O a t.
-  extro &a.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) end by Tree.Binary.induction.
+  extro a.
+  match t with | Leaf | Node (l by IHl) x (r by IHr) end by Tree.Binary.induction.
   - intros a o.
     divide et impera.
     + quod est absurdum.
     + intro d.
-      match &d with | m least end.
-      ex &m quodlibet.
+      match d with | m least end.
+      ex m quodlibet.
   - intros a o.
-    match (order_decomposition &l &x &r &o) with | below rest end.
-    match &rest with | above rest' end.
-    match &rest' with | ol or end.
-    leibniz (minimum.case.recurrence &l &x &r) in |- *.
-    match (minimum &l) with | None | Some y end |- found.
-    + modus aequans (minimum.absence.specification &l), &found |- empty.
+    match (order_decomposition l x r o) with | below rest end.
+    match rest with | above rest' end.
+    match rest' with | ol or end.
+    leibniz (minimum.case.recurrence l x r) in |- *.
+    match (minimum l) with | None | Some y end |- found.
+    + modus aequans (minimum.absence.specification l), found |- empty.
       divide et impera.
       * intro e.
-        let proof xa := Option.Law.some.injectivity &e.
-        leibniz (symm &xa) in |- *.
+        let proof xa := Option.Law.some.injectivity e.
+        leibniz (symm xa) in |- *.
         lemma least
-          : \forall (b : &A),
-              b \in Tree.Binary.Node &l &x &r -> Closure.Reflexive &R &x b.
+          : \forall (b : A),
+              b \in Tree.Binary.Node l x r -> Closure.Reflexive R x b.
         {
           intros b m.
           apply \delta-reduction Closure.Reflexive to |- *.
-          leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &x &r) in &m.
-          match &m with | mb | m' end.
-          - ex (&empty &b &mb) quodlibet.
-          - match &m' with | same | mr end.
-            + leibniz &same in |- *.
-              ipso ((refl &x) \disj _).
-            + ipso (_ \disj (&above &b &mr)).
+          leibniz (Tree.Binary.Law.membership.case.recurrence b l x r) in m.
+          match m with | mb | m' end.
+          - ex (empty b mb) quodlibet.
+          - match m' with | same | mr end.
+            + leibniz same in |- *.
+              ipso ((refl x) \disj _).
+            + ipso (_ \disj (above b mr)).
         }
-        ipso ((_ \disj ((refl &x) \disj _)) \conj &least).
+        ipso ((_ \disj ((refl x) \disj _)) \conj least).
       * intro d.
-        match &d with | m least end.
-        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &x &r) in &m.
-        match &m with | ml | m' end.
-        -- ex (&empty &a &ml) quodlibet.
+        match d with | m least end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence a l x r) in m.
+        match m with | ml | m' end.
+        -- ex (empty a ml) quodlibet.
         --
-          match &m' with | same | mr end.
+          match m' with | same | mr end.
           ++
-            leibniz &same in |- *.
+            leibniz same in |- *.
             quod idem est.
           ++
-            let proof ax := &least &x (_ \disj ((refl &x) \disj _)).
-            ex (closure_exclusion &x &a (&above &a &mr) &ax) quodlibet.
-    + let proof inner := modus aequans (&IHl &y &ol), (refl (Some &y)).
-      match &inner with | my below' end.
+            let proof ax := least x (_ \disj ((refl x) \disj _)).
+            ex (closure_exclusion x a (above a mr) ax) quodlibet.
+    + let proof inner := modus aequans (IHl y ol), (refl (Some y)).
+      match inner with | my below' end.
       divide et impera.
       * intro e.
-        let proof ya := Option.Law.some.injectivity &e.
-        leibniz (symm &ya) in |- *.
+        let proof ya := Option.Law.some.injectivity e.
+        leibniz (symm ya) in |- *.
         lemma least
-          : \forall (b : &A),
-              b \in Tree.Binary.Node &l &x &r -> Closure.Reflexive &R &y b.
+          : \forall (b : A),
+              b \in Tree.Binary.Node l x r -> Closure.Reflexive R y b.
         {
           intros b m.
-          leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &x &r) in &m.
-          match &m with | mb | m' end.
-          - ipso (&below' &b &mb).
+          leibniz (Tree.Binary.Law.membership.case.recurrence b l x r) in m.
+          match m with | mb | m' end.
+          - ipso (below' b mb).
           - apply \delta-reduction Closure.Reflexive to |- *.
-            match &m' with | same | mr end.
-            + leibniz &same in |- *.
-              ipso (_ \disj (&below &y &my)).
-            + let proof yx := &below &y &my.
-              let proof xb := &above &b &mr.
-              let proof yb := Ordered.transitivity &y &x &b &yx &xb.
-              disj _, &yb.
+            match m' with | same | mr end.
+            + leibniz same in |- *.
+              ipso (_ \disj (below y my)).
+            + let proof yx := below y my.
+              let proof xb := above b mr.
+              let proof yb := Ordered.transitivity y x b yx xb.
+              disj _, yb.
         }
-        ipso ((&my \disj _) \conj &least).
+        ipso ((my \disj _) \conj least).
       * intro d.
-        match &d with | m least end.
-        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &x &r) in &m.
-        match &m with | ml | m' end.
+        match d with | m least end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence a l x r) in m.
+        match m with | ml | m' end.
         --
           lemma inside
-            : \forall (b : &A), b \in &l -> Closure.Reflexive &R &a b.
+            : \forall (b : A), b \in l -> Closure.Reflexive R a b.
           {
             intros b mb.
-            ipso (&least &b (&mb \disj _)).
+            ipso (least b (mb \disj _)).
           }
-          ipso (modus aequans (&IHl &a &ol), (&ml \conj &inside)).
+          ipso (modus aequans (IHl a ol), (ml \conj inside)).
         --
-          match &m' with | same | mr end.
+          match m' with | same | mr end.
           ++
-            leibniz &same in &least.
-            let proof xy := &least &y (&my \disj _).
-            ex (closure_exclusion &y &x (&below &y &my) &xy) quodlibet.
+            leibniz same in least.
+            let proof xy := least y (my \disj _).
+            ex (closure_exclusion y x (below y my) xy) quodlibet.
           ++
-            let proof ay := &least &y (&my \disj _).
-            let proof ya := Ordered.transitivity &y &x &a (&below &y &my) (&above &a &mr).
-            ex (closure_exclusion &y &a &ya &ay) quodlibet.
+            let proof ay := least y (my \disj _).
+            let proof ya := Ordered.transitivity y x a (below y my) (above a mr).
+            ex (closure_exclusion y a ya ay) quodlibet.
 Qed.
 
 End minimum. (* Tree.Bst.Law.minimum *)
@@ -1734,15 +1734,15 @@ Lemma loop
         end.
 Proof.
   intros A t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
+  match t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     intro best; try? [quod idem est].
   apply \delta-reduction maximum to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  leibniz (&IHr (Some &a)) in |- *.
-  match (maximum &r) with | None | Some m end; quod idem est.
+  leibniz (IHr (Some a)) in |- *.
+  match (maximum r) with | None | Some m end; quod idem est.
 Qed.
 
 Module case. (* Tree.Bst.Law.maximum.case *)
@@ -1764,7 +1764,7 @@ Theorem recurrence
         end.
 Proof.
   intros A l a r.
-  ipso (maximum.loop &r (Some &a)).
+  ipso (maximum.loop r (Some a)).
 Qed.
 
 End case. (* Tree.Bst.Law.maximum.case *)
@@ -1777,16 +1777,16 @@ Theorem specification
       maximum t = None \Biconditional (\forall (a : A), a \notin t).
 Proof.
   intros A t.
-  match &t with | Leaf | Node l x r end.
+  match t with | Leaf | Node l x r end.
   - divide et impera.
     + quod est absurdum.
     + intro n.
       quod idem est.
-  - leibniz (maximum.case.recurrence &l &x &r) in |- *.
+  - leibniz (maximum.case.recurrence l x r) in |- *.
     divide et impera.
-    + match (maximum &r) with | None | Some y end |- found; intro e; ex &e quodlibet.
+    + match (maximum r) with | None | Some y end |- found; intro e; ex e quodlibet.
     + intro n.
-      ex (&n &x (_ \disj ((refl &x) \disj _))) quodlibet.
+      ex (n x (_ \disj ((refl x) \disj _))) quodlibet.
 Qed.
 
 End absence. (* Tree.Bst.Law.maximum.absence *)
@@ -1802,98 +1802,98 @@ Theorem specification
                   -> Closure.Reflexive R b a)).
 Proof.
   intros A E R O a t.
-  extro &a.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) end by Tree.Binary.induction.
+  extro a.
+  match t with | Leaf | Node (l by IHl) x (r by IHr) end by Tree.Binary.induction.
   - intros a o.
     divide et impera.
     + quod est absurdum.
     + intro d.
-      match &d with | m greatest end.
-      ex &m quodlibet.
+      match d with | m greatest end.
+      ex m quodlibet.
   - intros a o.
-    match (order_decomposition &l &x &r &o) with | below rest end.
-    match &rest with | above rest' end.
-    match &rest' with | ol or end.
-    leibniz (maximum.case.recurrence &l &x &r) in |- *.
-    match (maximum &r) with | None | Some y end |- found.
-    + modus aequans (maximum.absence.specification &r), &found |- empty.
+    match (order_decomposition l x r o) with | below rest end.
+    match rest with | above rest' end.
+    match rest' with | ol or end.
+    leibniz (maximum.case.recurrence l x r) in |- *.
+    match (maximum r) with | None | Some y end |- found.
+    + modus aequans (maximum.absence.specification r), found |- empty.
       divide et impera.
       * intro e.
-        let proof xa := Option.Law.some.injectivity &e.
-        leibniz (symm &xa) in |- *.
+        let proof xa := Option.Law.some.injectivity e.
+        leibniz (symm xa) in |- *.
         lemma greatest
-          : \forall (b : &A),
-              b \in Tree.Binary.Node &l &x &r -> Closure.Reflexive &R b &x.
+          : \forall (b : A),
+              b \in Tree.Binary.Node l x r -> Closure.Reflexive R b x.
         {
           intros b m.
           apply \delta-reduction Closure.Reflexive to |- *.
-          leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &x &r) in &m.
-          match &m with | mb | m' end.
-          - ipso (_ \disj (&below &b &mb)).
-          - match &m' with | same | mr end.
-            + leibniz &same in |- *.
-              ipso ((refl &x) \disj _).
-            + ex (&empty &b &mr) quodlibet.
+          leibniz (Tree.Binary.Law.membership.case.recurrence b l x r) in m.
+          match m with | mb | m' end.
+          - ipso (_ \disj (below b mb)).
+          - match m' with | same | mr end.
+            + leibniz same in |- *.
+              ipso ((refl x) \disj _).
+            + ex (empty b mr) quodlibet.
         }
-        ipso ((_ \disj ((refl &x) \disj _)) \conj &greatest).
+        ipso ((_ \disj ((refl x) \disj _)) \conj greatest).
       * intro d.
-        match &d with | m greatest end.
-        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &x &r) in &m.
-        match &m with | ml | m' end.
+        match d with | m greatest end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence a l x r) in m.
+        match m with | ml | m' end.
         --
-          let proof xa := &greatest &x (_ \disj ((refl &x) \disj _)).
-          ex (closure_exclusion &a &x (&below &a &ml) &xa) quodlibet.
+          let proof xa := greatest x (_ \disj ((refl x) \disj _)).
+          ex (closure_exclusion a x (below a ml) xa) quodlibet.
         --
-          match &m' with | same | mr end.
+          match m' with | same | mr end.
           ++
-            leibniz &same in |- *.
+            leibniz same in |- *.
             quod idem est.
-          ++ ex (&empty &a &mr) quodlibet.
-    + let proof inner := modus aequans (&IHr &y &or), (refl (Some &y)).
-      match &inner with | my above' end.
+          ++ ex (empty a mr) quodlibet.
+    + let proof inner := modus aequans (IHr y or), (refl (Some y)).
+      match inner with | my above' end.
       divide et impera.
       * intro e.
-        let proof ya := Option.Law.some.injectivity &e.
-        leibniz (symm &ya) in |- *.
+        let proof ya := Option.Law.some.injectivity e.
+        leibniz (symm ya) in |- *.
         lemma greatest
-          : \forall (b : &A),
-              b \in Tree.Binary.Node &l &x &r -> Closure.Reflexive &R b &y.
+          : \forall (b : A),
+              b \in Tree.Binary.Node l x r -> Closure.Reflexive R b y.
         {
           intros b m.
-          leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &x &r) in &m.
-          match &m with | mb | m' end.
+          leibniz (Tree.Binary.Law.membership.case.recurrence b l x r) in m.
+          match m with | mb | m' end.
           - apply \delta-reduction Closure.Reflexive to |- *.
-            let proof facto := Ordered.transitivity &b &x &y (&below &b &mb) (&above &y &my).
+            let proof facto := Ordered.transitivity b x y (below b mb) (above y my).
             disj _, facto.
-          - match &m' with | same | mr end.
+          - match m' with | same | mr end.
             + apply \delta-reduction Closure.Reflexive to |- *.
-              leibniz &same in |- *.
-              ipso (_ \disj (&above &y &my)).
-            + ipso (&above' &b &mr).
+              leibniz same in |- *.
+              ipso (_ \disj (above y my)).
+            + ipso (above' b mr).
         }
-        ipso ((_ \disj (_ \disj &my)) \conj &greatest).
+        ipso ((_ \disj (_ \disj my)) \conj greatest).
       * intro d.
-        match &d with | m greatest end.
-        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &x &r) in &m.
-        match &m with | ml | m' end.
+        match d with | m greatest end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence a l x r) in m.
+        match m with | ml | m' end.
         --
-          let proof ya := &greatest &y (_ \disj (_ \disj &my)).
-          let proof ay := Ordered.transitivity &a &x &y (&below &a &ml) (&above &y &my).
-          ex (closure_exclusion &a &y &ay &ya) quodlibet.
+          let proof ya := greatest y (_ \disj (_ \disj my)).
+          let proof ay := Ordered.transitivity a x y (below a ml) (above y my).
+          ex (closure_exclusion a y ay ya) quodlibet.
         --
-          match &m' with | same | mr end.
+          match m' with | same | mr end.
           ++
-            leibniz &same in &greatest.
-            let proof yx := &greatest &y (_ \disj (_ \disj &my)).
-            ex (closure_exclusion &x &y (&above &y &my) &yx) quodlibet.
+            leibniz same in greatest.
+            let proof yx := greatest y (_ \disj (_ \disj my)).
+            ex (closure_exclusion x y (above y my) yx) quodlibet.
           ++
             lemma inside
-              : \forall (b : &A), b \in &r -> Closure.Reflexive &R b &a.
+              : \forall (b : A), b \in r -> Closure.Reflexive R b a.
             {
               intros b mb.
-              ipso (&greatest &b (_ \disj (_ \disj &mb))).
+              ipso (greatest b (_ \disj (_ \disj mb))).
             }
-            ipso (modus aequans (&IHr &a &or), (&mr \conj &inside)).
+            ipso (modus aequans (IHr a or), (mr \conj inside)).
 Qed.
 
 End maximum. (* Tree.Bst.Law.maximum *)
@@ -1922,22 +1922,22 @@ Lemma loop
         end.
 Proof.
   intros A E R O a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction;
+  match t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction;
     intro best; try? [quod idem est].
   apply \delta-reduction floor to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  match (&a <=> &b) with | | | end.
+  match (a <=> b) with | | | end.
   - leibniz
-      -> (&IHl &best),
-      -> (&IHl None)
+      -> (IHl best),
+      -> (IHl None)
       in |- *.
-    match (floor &a &l) with | None | Some c end; quod idem est.
+    match (floor a l) with | None | Some c end; quod idem est.
   - quod idem est.
-  - leibniz (&IHr (Some &b)) in |- *.
-    match (floor &a &r) with | None | Some c end; quod idem est.
+  - leibniz (IHr (Some b)) in |- *.
+    match (floor a r) with | None | Some c end; quod idem est.
 Qed.
 
 Module case. (* Tree.Bst.Law.floor.case *)
@@ -1973,8 +1973,8 @@ Proof.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  match (&a <=> &b) with | | | end; try? [quod idem est].
-  ipso (floor.loop &a &r (Some &b)).
+  match (a <=> b) with | | | end; try? [quod idem est].
+  ipso (floor.loop a r (Some b)).
 Qed.
 
 End case. (* Tree.Bst.Law.floor.case *)
@@ -1989,56 +1989,56 @@ Theorem specification
         -> (floor k t = None \Biconditional (\forall (a : A), a \in t -> R k a)).
 Proof.
   intros A E R O k t.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) end by Tree.Binary.induction.
+  match t with | Leaf | Node (l by IHl) x (r by IHr) end by Tree.Binary.induction.
   - intro o.
     divide et impera.
     + quod est absurdum.
     + intro above.
       quod idem est.
   - intro o.
-    match (order_decomposition &l &x &r &o) with | below rest end.
-    match &rest with | above rest' end.
-    match &rest' with | ol or end.
-    leibniz (floor.case.recurrence &k &l &x &r) in |- *.
-    match (&k <=> &x) with | Less | Equal | Greater end |- c.
-    + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification &k &x), &c.
+    match (order_decomposition l x r o) with | below rest end.
+    match rest with | above rest' end.
+    match rest' with | ol or end.
+    leibniz (floor.case.recurrence k l x r) in |- *.
+    match (k <=> x) with | Less | Equal | Greater end |- c.
+    + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification k x), c.
       divide et impera.
       * intros e a m.
-        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &x &r) in &m.
-        match &m with | ml | m' end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence a l x r) in m.
+        match m with | ml | m' end.
         --
-          modus aequans (&IHl &ol), &e |- every.
-          ipso (&every &a &ml).
+          modus aequans (IHl ol), e |- every.
+          ipso (every a ml).
         --
-          match &m' with | same | mr end.
+          match m' with | same | mr end.
           ++
-            leibniz &same in |- *.
-            ipso &kx.
+            leibniz same in |- *.
+            ipso kx.
           ++
-            let proof facto := Ordered.transitivity &k &x &a &kx (&above &a &mr).
+            let proof facto := Ordered.transitivity k x a kx (above a mr).
             ipso facto.
       * intro every.
-        lemma left : \forall (a : &A), a \in &l -> &R &k a.
+        lemma left : \forall (a : A), a \in l -> R k a.
         {
           intros a m.
-          ipso (&every &a (&m \disj _)).
+          ipso (every a (m \disj _)).
         }
-        ipso (modus aequans (&IHl &ol), &left).
-    + let proof kx := modus aequans (Ordered.Law.comparison.equality.specification &k &x), &c.
+        ipso (modus aequans (IHl ol), left).
+    + let proof kx := modus aequans (Ordered.Law.comparison.equality.specification k x), c.
       divide et impera.
       * quod est absurdum.
       * intro every.
-        let proof g := &every &x (_ \disj ((refl &x) \disj _)).
-        leibniz (symm &kx) in &g.
-        ex (Ordered.irreflexivity &k &g) quodlibet.
+        let proof g := every x (_ \disj ((refl x) \disj _)).
+        leibniz (symm kx) in g.
+        ex (Ordered.irreflexivity k g) quodlibet.
     + let proof xk
-        := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k &x), &c.
+        := modus aequans (Ordered.Law.comparison.strict.transposition.specification k x), c.
       divide et impera.
-      * match (floor &k &r) with | None | Some y end |- found;
-          intro e; ex &e quodlibet.
+      * match (floor k r) with | None | Some y end |- found;
+          intro e; ex e quodlibet.
       * intro every.
-        let proof g := &every &x (_ \disj ((refl &x) \disj _)).
-        ex (Order.Partial.Strict.Law.asymmetry &k &x &g &xk) quodlibet.
+        let proof g := every x (_ \disj ((refl x) \disj _)).
+        ex (Order.Partial.Strict.Law.asymmetry k x g xk) quodlibet.
 Qed.
 
 End absence. (* Tree.Bst.Law.floor.absence *)
@@ -2055,178 +2055,178 @@ Theorem specification
                                 b \in t -> R a b -> \neg Closure.Reflexive R b k)).
 Proof.
   intros A E R O k a t.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) end by Tree.Binary.induction.
+  match t with | Leaf | Node (l by IHl) x (r by IHr) end by Tree.Binary.induction.
   - intro o.
     divide et impera.
     + quod est absurdum.
     + intro d.
-      match &d with | m rest end.
-      ex &m quodlibet.
+      match d with | m rest end.
+      ex m quodlibet.
   - intro o.
-    match (order_decomposition &l &x &r &o) with | below rest end.
-    match &rest with | above rest' end.
-    match &rest' with | ol or end.
-    leibniz (floor.case.recurrence &k &l &x &r) in |- *.
-    match (&k <=> &x) with | Less | Equal | Greater end |- c.
-    + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification &k &x), &c.
+    match (order_decomposition l x r o) with | below rest end.
+    match rest with | above rest' end.
+    match rest' with | ol or end.
+    leibniz (floor.case.recurrence k l x r) in |- *.
+    match (k <=> x) with | Less | Equal | Greater end |- c.
+    + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification k x), c.
       divide et impera.
       * intro e.
-        modus aequans (&IHl &ol), &e |- found.
-        match &found with | ml rest2 end.
-        match &rest2 with | ak between end.
+        modus aequans (IHl ol), e |- found.
+        match found with | ml rest2 end.
+        match rest2 with | ak between end.
         lemma beyond
-          : \forall (b : &A),
-              b \in Tree.Binary.Node &l &x &r
-              -> &R &a b -> \neg Closure.Reflexive &R b &k.
+          : \forall (b : A),
+              b \in Tree.Binary.Node l x r
+              -> R a b -> \neg Closure.Reflexive R b k.
         {
           intros b m g.
-          leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &x &r) in &m.
-          match &m with | mb | m' end.
-          - ipso (&between &b &mb &g).
-          - match &m' with | same | mb end.
-            + leibniz &same in |- *.
-              ipso (closure_exclusion &k &x &kx).
-            + let proof kb := Ordered.transitivity &k &x &b &kx (&above &b &mb).
-              ipso (closure_exclusion &k &b &kb).
+          leibniz (Tree.Binary.Law.membership.case.recurrence b l x r) in m.
+          match m with | mb | m' end.
+          - ipso (between b mb g).
+          - match m' with | same | mb end.
+            + leibniz same in |- *.
+              ipso (closure_exclusion k x kx).
+            + let proof kb := Ordered.transitivity k x b kx (above b mb).
+              ipso (closure_exclusion k b kb).
         }
-        ipso ((&ml \disj _) \conj (&ak \conj &beyond)).
+        ipso ((ml \disj _) \conj (ak \conj beyond)).
       * intro d.
-        match &d with | m rest2 end.
-        match &rest2 with | ak between end.
-        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &x &r) in &m.
-        match &m with | ml | m' end.
+        match d with | m rest2 end.
+        match rest2 with | ak between end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence a l x r) in m.
+        match m with | ml | m' end.
         --
           lemma inside
-            : \forall (b : &A),
-                b \in &l -> &R &a b -> \neg Closure.Reflexive &R b &k.
+            : \forall (b : A),
+                b \in l -> R a b -> \neg Closure.Reflexive R b k.
           {
             intros b mb g.
-            ipso (&between &b (&mb \disj _) &g).
+            ipso (between b (mb \disj _) g).
           }
-          let proof facto := modus aequans (&IHl &ol), (&ml \conj (&ak \conj &inside)).
+          let proof facto := modus aequans (IHl ol), (ml \conj (ak \conj inside)).
           ipso facto.
         --
-          match &m' with | same | mr end.
+          match m' with | same | mr end.
           ++
-            leibniz &same in &ak.
-            ex (closure_exclusion &k &x &kx &ak) quodlibet.
+            leibniz same in ak.
+            ex (closure_exclusion k x kx ak) quodlibet.
           ++
-            let proof ka := Ordered.transitivity &k &x &a &kx (&above &a &mr).
-            ex (closure_exclusion &k &a &ka &ak) quodlibet.
-    + let proof kx := modus aequans (Ordered.Law.comparison.equality.specification &k &x), &c.
-      lemma xk : Closure.Reflexive &R &x &k.
+            let proof ka := Ordered.transitivity k x a kx (above a mr).
+            ex (closure_exclusion k a ka ak) quodlibet.
+    + let proof kx := modus aequans (Ordered.Law.comparison.equality.specification k x), c.
+      lemma xk : Closure.Reflexive R x k.
       {
         apply \delta-reduction Closure.Reflexive to |- *.
-        ipso ((symm &kx) \disj _).
+        ipso ((symm kx) \disj _).
       }
       divide et impera.
       * intro e.
-        let proof xa := Option.Law.some.injectivity &e.
-        leibniz (symm &xa) in |- *.
+        let proof xa := Option.Law.some.injectivity e.
+        leibniz (symm xa) in |- *.
         lemma beyond
-          : \forall (b : &A),
-              b \in Tree.Binary.Node &l &x &r
-              -> &R &x b -> \neg Closure.Reflexive &R b &k.
+          : \forall (b : A),
+              b \in Tree.Binary.Node l x r
+              -> R x b -> \neg Closure.Reflexive R b k.
         {
           intros b m g.
-          leibniz (symm &kx) in &g.
-          ipso (closure_exclusion &k &b &g).
+          leibniz (symm kx) in g.
+          ipso (closure_exclusion k b g).
         }
-        ipso ((_ \disj ((refl &x) \disj _)) \conj (&xk \conj &beyond)).
+        ipso ((_ \disj ((refl x) \disj _)) \conj (xk \conj beyond)).
       * intro d.
-        match &d with | m rest2 end.
-        match &rest2 with | ak between end.
-        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &x &r) in &m.
-        match &m with | ml | m' end.
-        -- ex (&between &x (_ \disj ((refl &x) \disj _)) (&below &a &ml) &xk) quodlibet.
+        match d with | m rest2 end.
+        match rest2 with | ak between end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence a l x r) in m.
+        match m with | ml | m' end.
+        -- ex (between x (_ \disj ((refl x) \disj _)) (below a ml) xk) quodlibet.
         --
-          match &m' with | same | mr end.
+          match m' with | same | mr end.
           ++
-            leibniz &same in |- *.
+            leibniz same in |- *.
             quod idem est.
           ++
-            leibniz &kx in &ak.
-            ex (closure_exclusion &x &a (&above &a &mr) &ak) quodlibet.
+            leibniz kx in ak.
+            ex (closure_exclusion x a (above a mr) ak) quodlibet.
     + let proof xk
-        := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k &x), &c.
+        := modus aequans (Ordered.Law.comparison.strict.transposition.specification k x), c.
       divide et impera.
-      * match (floor &k &r) with | None | Some y end |- found.
+      * match (floor k r) with | None | Some y end |- found.
         --
           intro e.
-          let proof xa := Option.Law.some.injectivity &e.
-          leibniz (symm &xa) in |- *.
-          modus aequans (floor.absence.specification &k &r &or), &found |- higher.
+          let proof xa := Option.Law.some.injectivity e.
+          leibniz (symm xa) in |- *.
+          modus aequans (floor.absence.specification k r or), found |- higher.
           lemma beyond
-            : \forall (b : &A),
-                b \in Tree.Binary.Node &l &x &r
-                -> &R &x b -> \neg Closure.Reflexive &R b &k.
+            : \forall (b : A),
+                b \in Tree.Binary.Node l x r
+                -> R x b -> \neg Closure.Reflexive R b k.
           {
             intros b m g.
-            leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &x &r) in &m.
-            match &m with | mb | m' end.
-            - let proof bx := &below &b &mb.
-              ex (Order.Partial.Strict.Law.asymmetry &b &x &bx &g) quodlibet.
-            - match &m' with | same | mr end.
-              + leibniz &same in &g.
-                ex (Ordered.irreflexivity &x &g) quodlibet.
-              + ipso (closure_exclusion &k &b (&higher &b &mr)).
+            leibniz (Tree.Binary.Law.membership.case.recurrence b l x r) in m.
+            match m with | mb | m' end.
+            - let proof bx := below b mb.
+              ex (Order.Partial.Strict.Law.asymmetry b x bx g) quodlibet.
+            - match m' with | same | mr end.
+              + leibniz same in g.
+                ex (Ordered.irreflexivity x g) quodlibet.
+              + ipso (closure_exclusion k b (higher b mr)).
           }
-          ipso ((_ \disj ((refl &x) \disj _)) \conj ((_ \disj &xk) \conj &beyond)).
+          ipso ((_ \disj ((refl x) \disj _)) \conj ((_ \disj xk) \conj beyond)).
         --
           intro e.
-          modus aequans (&IHr &or), &e |- inner.
-          match &inner with | mr rest2 end.
-          match &rest2 with | ak between end.
+          modus aequans (IHr or), e |- inner.
+          match inner with | mr rest2 end.
+          match rest2 with | ak between end.
           lemma beyond
-            : \forall (b : &A),
-                b \in Tree.Binary.Node &l &x &r
-                -> &R &a b -> \neg Closure.Reflexive &R b &k.
+            : \forall (b : A),
+                b \in Tree.Binary.Node l x r
+                -> R a b -> \neg Closure.Reflexive R b k.
           {
             intros b m g.
-            leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &x &r) in &m.
-            match &m with | mb | m' end.
-            - let proof bx := &below &b &mb.
-              let proof xa := &above &a &mr.
-              let proof under := Ordered.transitivity &b &x &a &bx &xa.
-              ex (Order.Partial.Strict.Law.asymmetry &a &b &g &under) quodlibet.
-            - match &m' with | same | mb end.
-              + leibniz &same in &g.
-                let proof xa := &above &a &mr.
-                ex (Order.Partial.Strict.Law.asymmetry &a &x &g &xa) quodlibet.
-              + ipso (&between &b &mb &g).
+            leibniz (Tree.Binary.Law.membership.case.recurrence b l x r) in m.
+            match m with | mb | m' end.
+            - let proof bx := below b mb.
+              let proof xa := above a mr.
+              let proof under := Ordered.transitivity b x a bx xa.
+              ex (Order.Partial.Strict.Law.asymmetry a b g under) quodlibet.
+            - match m' with | same | mb end.
+              + leibniz same in g.
+                let proof xa := above a mr.
+                ex (Order.Partial.Strict.Law.asymmetry a x g xa) quodlibet.
+              + ipso (between b mb g).
           }
-          ipso ((_ \disj (_ \disj &mr)) \conj (&ak \conj &beyond)).
+          ipso ((_ \disj (_ \disj mr)) \conj (ak \conj beyond)).
       * intro d.
-        match &d with | m rest2 end.
-        match &rest2 with | ak between end.
-        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &x &r) in &m.
-        match &m with | ml | m' end.
+        match d with | m rest2 end.
+        match rest2 with | ak between end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence a l x r) in m.
+        match m with | ml | m' end.
         --
-          let proof xk' := &between &x (_ \disj ((refl &x) \disj _)) (&below &a &ml).
-          ex (&xk' (_ \disj &xk)) quodlibet.
+          let proof xk' := between x (_ \disj ((refl x) \disj _)) (below a ml).
+          ex (xk' (_ \disj xk)) quodlibet.
         --
-          match &m' with | same | mr end.
+          match m' with | same | mr end.
           ++
-            leibniz &same in &between |- *.
-            lemma higher : \forall (b : &A), b \in &r -> &R &k b.
+            leibniz same in between |- *.
+            lemma higher : \forall (b : A), b \in r -> R k b.
             {
               intros b mb.
-              let proof n := &between &b (_ \disj (_ \disj &mb)) (&above &b &mb).
-              ipso (closure_complement &k &b &n).
+              let proof n := between b (_ \disj (_ \disj mb)) (above b mb).
+              ipso (closure_complement k b n).
             }
-            modus aequans (floor.absence.specification &k &r &or), &higher |- none.
-            leibniz &none in |- *.
+            modus aequans (floor.absence.specification k r or), higher |- none.
+            leibniz none in |- *.
             quod idem est.
           ++
             lemma inside
-              : \forall (b : &A),
-                  b \in &r -> &R &a b -> \neg Closure.Reflexive &R b &k.
+              : \forall (b : A),
+                  b \in r -> R a b -> \neg Closure.Reflexive R b k.
             {
               intros b mb g.
-              ipso (&between &b (_ \disj (_ \disj &mb)) &g).
+              ipso (between b (_ \disj (_ \disj mb)) g).
             }
-            modus aequans (&IHr &or), (&mr \conj (&ak \conj &inside)) |- found.
-            leibniz &found in |- *.
+            modus aequans (IHr or), (mr \conj (ak \conj inside)) |- found.
+            leibniz found in |- *.
             quod idem est.
 Qed.
 
@@ -2258,22 +2258,22 @@ Lemma loop
         end.
 Proof.
   intros A E R O a t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction;
+  match t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction;
     intro best; try? [quod idem est].
   apply \delta-reduction ceiling to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  match (&a <=> &b) with | | | end.
-  - leibniz (&IHl (Some &b)) in |- *.
-    match (ceiling &a &l) with | None | Some c end; quod idem est.
+  match (a <=> b) with | | | end.
+  - leibniz (IHl (Some b)) in |- *.
+    match (ceiling a l) with | None | Some c end; quod idem est.
   - quod idem est.
   - leibniz
-      -> (&IHr &best),
-      -> (&IHr None)
+      -> (IHr best),
+      -> (IHr None)
       in |- *.
-    match (ceiling &a &r) with | None | Some c end; quod idem est.
+    match (ceiling a r) with | None | Some c end; quod idem est.
 Qed.
 
 Module case. (* Tree.Bst.Law.ceiling.case *)
@@ -2309,8 +2309,8 @@ Proof.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  match (&a <=> &b) with | | | end; try? [quod idem est].
-  ipso (ceiling.loop &a &l (Some &b)).
+  match (a <=> b) with | | | end; try? [quod idem est].
+  ipso (ceiling.loop a l (Some b)).
 Qed.
 
 End case. (* Tree.Bst.Law.ceiling.case *)
@@ -2325,56 +2325,56 @@ Theorem specification
         -> (ceiling k t = None \Biconditional (\forall (a : A), a \in t -> R a k)).
 Proof.
   intros A E R O k t.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) end by Tree.Binary.induction.
+  match t with | Leaf | Node (l by IHl) x (r by IHr) end by Tree.Binary.induction.
   - intro o.
     divide et impera.
     + quod est absurdum.
     + intro below.
       quod idem est.
   - intro o.
-    match (order_decomposition &l &x &r &o) with | below rest end.
-    match &rest with | above rest' end.
-    match &rest' with | ol or end.
-    leibniz (ceiling.case.recurrence &k &l &x &r) in |- *.
-    match (&k <=> &x) with | Less | Equal | Greater end |- c.
-    + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification &k &x), &c.
+    match (order_decomposition l x r o) with | below rest end.
+    match rest with | above rest' end.
+    match rest' with | ol or end.
+    leibniz (ceiling.case.recurrence k l x r) in |- *.
+    match (k <=> x) with | Less | Equal | Greater end |- c.
+    + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification k x), c.
       divide et impera.
-      * match (ceiling &k &l) with | None | Some y end |- found;
-          intro e; ex &e quodlibet.
+      * match (ceiling k l) with | None | Some y end |- found;
+          intro e; ex e quodlibet.
       * intro every.
-        let proof g := &every &x (_ \disj ((refl &x) \disj _)).
-        ex (Order.Partial.Strict.Law.asymmetry &k &x &kx &g) quodlibet.
-    + let proof kx := modus aequans (Ordered.Law.comparison.equality.specification &k &x), &c.
+        let proof g := every x (_ \disj ((refl x) \disj _)).
+        ex (Order.Partial.Strict.Law.asymmetry k x kx g) quodlibet.
+    + let proof kx := modus aequans (Ordered.Law.comparison.equality.specification k x), c.
       divide et impera.
       * quod est absurdum.
       * intro every.
-        let proof g := &every &x (_ \disj ((refl &x) \disj _)).
-        leibniz (symm &kx) in &g.
-        ex (Ordered.irreflexivity &k &g) quodlibet.
+        let proof g := every x (_ \disj ((refl x) \disj _)).
+        leibniz (symm kx) in g.
+        ex (Ordered.irreflexivity k g) quodlibet.
     + let proof xk
-        := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k &x), &c.
+        := modus aequans (Ordered.Law.comparison.strict.transposition.specification k x), c.
       divide et impera.
       * intros e a m.
-        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &x &r) in &m.
-        match &m with | ml | m' end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence a l x r) in m.
+        match m with | ml | m' end.
         --
-          let proof facto := Ordered.transitivity &a &x &k (&below &a &ml) &xk.
+          let proof facto := Ordered.transitivity a x k (below a ml) xk.
           ipso facto.
         --
-          match &m' with | same | mr end.
+          match m' with | same | mr end.
           ++
-            leibniz &same in |- *.
-            ipso &xk.
+            leibniz same in |- *.
+            ipso xk.
           ++
-            modus aequans (&IHr &or), &e |- every.
-            ipso (&every &a &mr).
+            modus aequans (IHr or), e |- every.
+            ipso (every a mr).
       * intro every.
-        lemma right : \forall (a : &A), a \in &r -> &R a &k.
+        lemma right : \forall (a : A), a \in r -> R a k.
         {
           intros a m.
-          ipso (&every &a (_ \disj (_ \disj &m))).
+          ipso (every a (_ \disj (_ \disj m))).
         }
-        ipso (modus aequans (&IHr &or), &right).
+        ipso (modus aequans (IHr or), right).
 Qed.
 
 End absence. (* Tree.Bst.Law.ceiling.absence *)
@@ -2391,178 +2391,178 @@ Theorem specification
                                 b \in t -> R b a -> \neg Closure.Reflexive R k b)).
 Proof.
   intros A E R O k a t.
-  match &t with | Leaf | Node (l by IHl) x (r by IHr) end by Tree.Binary.induction.
+  match t with | Leaf | Node (l by IHl) x (r by IHr) end by Tree.Binary.induction.
   - intro o.
     divide et impera.
     + quod est absurdum.
     + intro d.
-      match &d with | m rest end.
-      ex &m quodlibet.
+      match d with | m rest end.
+      ex m quodlibet.
   - intro o.
-    match (order_decomposition &l &x &r &o) with | below rest end.
-    match &rest with | above rest' end.
-    match &rest' with | ol or end.
-    leibniz (ceiling.case.recurrence &k &l &x &r) in |- *.
-    match (&k <=> &x) with | Less | Equal | Greater end |- c.
-    + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification &k &x), &c.
+    match (order_decomposition l x r o) with | below rest end.
+    match rest with | above rest' end.
+    match rest' with | ol or end.
+    leibniz (ceiling.case.recurrence k l x r) in |- *.
+    match (k <=> x) with | Less | Equal | Greater end |- c.
+    + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification k x), c.
       divide et impera.
-      * match (ceiling &k &l) with | None | Some y end |- found.
+      * match (ceiling k l) with | None | Some y end |- found.
         --
           intro e.
-          let proof xa := Option.Law.some.injectivity &e.
-          leibniz (symm &xa) in |- *.
-          modus aequans (ceiling.absence.specification &k &l &ol), &found |- lower.
+          let proof xa := Option.Law.some.injectivity e.
+          leibniz (symm xa) in |- *.
+          modus aequans (ceiling.absence.specification k l ol), found |- lower.
           lemma beyond
-            : \forall (b : &A),
-                b \in Tree.Binary.Node &l &x &r
-                -> &R b &x -> \neg Closure.Reflexive &R &k b.
+            : \forall (b : A),
+                b \in Tree.Binary.Node l x r
+                -> R b x -> \neg Closure.Reflexive R k b.
           {
             intros b m g.
-            leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &x &r) in &m.
-            match &m with | mb | m' end.
-            - ipso (closure_exclusion &b &k (&lower &b &mb)).
-            - match &m' with | same | mr end.
-              + leibniz &same in &g.
-                ex (Ordered.irreflexivity &x &g) quodlibet.
-              + let proof xb := &above &b &mr.
-                ex (Order.Partial.Strict.Law.asymmetry &x &b &xb &g) quodlibet.
+            leibniz (Tree.Binary.Law.membership.case.recurrence b l x r) in m.
+            match m with | mb | m' end.
+            - ipso (closure_exclusion b k (lower b mb)).
+            - match m' with | same | mr end.
+              + leibniz same in g.
+                ex (Ordered.irreflexivity x g) quodlibet.
+              + let proof xb := above b mr.
+                ex (Order.Partial.Strict.Law.asymmetry x b xb g) quodlibet.
           }
-          ipso ((_ \disj ((refl &x) \disj _)) \conj ((_ \disj &kx) \conj &beyond)).
+          ipso ((_ \disj ((refl x) \disj _)) \conj ((_ \disj kx) \conj beyond)).
         --
           intro e.
-          modus aequans (&IHl &ol), &e |- inner.
-          match &inner with | ml rest2 end.
-          match &rest2 with | ak between end.
+          modus aequans (IHl ol), e |- inner.
+          match inner with | ml rest2 end.
+          match rest2 with | ak between end.
           lemma beyond
-            : \forall (b : &A),
-                b \in Tree.Binary.Node &l &x &r
-                -> &R b &a -> \neg Closure.Reflexive &R &k b.
+            : \forall (b : A),
+                b \in Tree.Binary.Node l x r
+                -> R b a -> \neg Closure.Reflexive R k b.
           {
             intros b m g.
-            leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &x &r) in &m.
-            match &m with | mb | m' end.
-            - ipso (&between &b &mb &g).
-            - match &m' with | same | mb end.
-              + leibniz &same in &g.
-                let proof ax := &below &a &ml.
-                ex (Order.Partial.Strict.Law.asymmetry &x &a &g &ax) quodlibet.
-              + let proof ax := &below &a &ml.
-                let proof xb := &above &b &mb.
-                let proof over := Ordered.transitivity &a &x &b &ax &xb.
-                ex (Order.Partial.Strict.Law.asymmetry &b &a &g &over) quodlibet.
+            leibniz (Tree.Binary.Law.membership.case.recurrence b l x r) in m.
+            match m with | mb | m' end.
+            - ipso (between b mb g).
+            - match m' with | same | mb end.
+              + leibniz same in g.
+                let proof ax := below a ml.
+                ex (Order.Partial.Strict.Law.asymmetry x a g ax) quodlibet.
+              + let proof ax := below a ml.
+                let proof xb := above b mb.
+                let proof over := Ordered.transitivity a x b ax xb.
+                ex (Order.Partial.Strict.Law.asymmetry b a g over) quodlibet.
           }
-          ipso ((&ml \disj _) \conj (&ak \conj &beyond)).
+          ipso ((ml \disj _) \conj (ak \conj beyond)).
       * intro d.
-        match &d with | m rest2 end.
-        match &rest2 with | ak between end.
-        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &x &r) in &m.
-        match &m with | ml | m' end.
+        match d with | m rest2 end.
+        match rest2 with | ak between end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence a l x r) in m.
+        match m with | ml | m' end.
         --
           lemma inside
-            : \forall (b : &A),
-                b \in &l -> &R b &a -> \neg Closure.Reflexive &R &k b.
+            : \forall (b : A),
+                b \in l -> R b a -> \neg Closure.Reflexive R k b.
           {
             intros b mb g.
-            ipso (&between &b (&mb \disj _) &g).
+            ipso (between b (mb \disj _) g).
           }
-          modus aequans (&IHl &ol), (&ml \conj (&ak \conj &inside)) |- found.
-          leibniz &found in |- *.
+          modus aequans (IHl ol), (ml \conj (ak \conj inside)) |- found.
+          leibniz found in |- *.
           quod idem est.
         --
-          match &m' with | same | mr end.
+          match m' with | same | mr end.
           ++
-            leibniz &same in &between |- *.
-            lemma lower : \forall (b : &A), b \in &l -> &R b &k.
+            leibniz same in between |- *.
+            lemma lower : \forall (b : A), b \in l -> R b k.
             {
               intros b mb.
-              let proof n := &between &b (&mb \disj _) (&below &b &mb).
-              ipso (closure_complement &b &k &n).
+              let proof n := between b (mb \disj _) (below b mb).
+              ipso (closure_complement b k n).
             }
-            modus aequans (ceiling.absence.specification &k &l &ol), &lower |- none.
-            leibniz &none in |- *.
+            modus aequans (ceiling.absence.specification k l ol), lower |- none.
+            leibniz none in |- *.
             quod idem est.
           ++
-            let proof kx' := &between &x (_ \disj ((refl &x) \disj _)) (&above &a &mr).
-            ex (&kx' (_ \disj &kx)) quodlibet.
-    + let proof kx := modus aequans (Ordered.Law.comparison.equality.specification &k &x), &c.
-      lemma kx' : Closure.Reflexive &R &k &x.
+            let proof kx' := between x (_ \disj ((refl x) \disj _)) (above a mr).
+            ex (kx' (_ \disj kx)) quodlibet.
+    + let proof kx := modus aequans (Ordered.Law.comparison.equality.specification k x), c.
+      lemma kx' : Closure.Reflexive R k x.
       {
         apply \delta-reduction Closure.Reflexive to |- *.
-        disj &kx, _.
+        disj kx, _.
       }
       divide et impera.
       * intro e.
-        let proof xa := Option.Law.some.injectivity &e.
-        leibniz (symm &xa) in |- *.
+        let proof xa := Option.Law.some.injectivity e.
+        leibniz (symm xa) in |- *.
         lemma beyond
-          : \forall (b : &A),
-              b \in Tree.Binary.Node &l &x &r
-              -> &R b &x -> \neg Closure.Reflexive &R &k b.
+          : \forall (b : A),
+              b \in Tree.Binary.Node l x r
+              -> R b x -> \neg Closure.Reflexive R k b.
         {
           intros b m g.
-          leibniz (symm &kx) in &g.
-          ipso (closure_exclusion &b &k &g).
+          leibniz (symm kx) in g.
+          ipso (closure_exclusion b k g).
         }
-        ipso ((_ \disj ((refl &x) \disj _)) \conj (&kx' \conj &beyond)).
+        ipso ((_ \disj ((refl x) \disj _)) \conj (kx' \conj beyond)).
       * intro d.
-        match &d with | m rest2 end.
-        match &rest2 with | ak between end.
-        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &x &r) in &m.
-        match &m with | ml | m' end.
+        match d with | m rest2 end.
+        match rest2 with | ak between end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence a l x r) in m.
+        match m with | ml | m' end.
         --
-          leibniz &kx in &ak.
-          ex (closure_exclusion &a &x (&below &a &ml) &ak) quodlibet.
+          leibniz kx in ak.
+          ex (closure_exclusion a x (below a ml) ak) quodlibet.
         --
-          match &m' with | same | mr end.
+          match m' with | same | mr end.
           ++
-            leibniz &same in |- *.
+            leibniz same in |- *.
             quod idem est.
-          ++ ex (&between &x (_ \disj ((refl &x) \disj _)) (&above &a &mr) &kx') quodlibet.
+          ++ ex (between x (_ \disj ((refl x) \disj _)) (above a mr) kx') quodlibet.
     + let proof xk
-        := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k &x), &c.
+        := modus aequans (Ordered.Law.comparison.strict.transposition.specification k x), c.
       divide et impera.
       * intro e.
-        modus aequans (&IHr &or), &e |- inner.
-        match &inner with | mr rest2 end.
-        match &rest2 with | ak between end.
+        modus aequans (IHr or), e |- inner.
+        match inner with | mr rest2 end.
+        match rest2 with | ak between end.
         lemma beyond
-          : \forall (b : &A),
-              b \in Tree.Binary.Node &l &x &r
-              -> &R b &a -> \neg Closure.Reflexive &R &k b.
+          : \forall (b : A),
+              b \in Tree.Binary.Node l x r
+              -> R b a -> \neg Closure.Reflexive R k b.
         {
           intros b m g.
-          leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &x &r) in &m.
-          match &m with | mb | m' end.
-          - let proof bk := Ordered.transitivity &b &x &k (&below &b &mb) &xk.
-            ipso (closure_exclusion &b &k &bk).
-          - match &m' with | same | mb end.
-            + leibniz &same in |- *.
-              ipso (closure_exclusion &x &k &xk).
-            + ipso (&between &b &mb &g).
+          leibniz (Tree.Binary.Law.membership.case.recurrence b l x r) in m.
+          match m with | mb | m' end.
+          - let proof bk := Ordered.transitivity b x k (below b mb) xk.
+            ipso (closure_exclusion b k bk).
+          - match m' with | same | mb end.
+            + leibniz same in |- *.
+              ipso (closure_exclusion x k xk).
+            + ipso (between b mb g).
         }
-        ipso ((_ \disj (_ \disj &mr)) \conj (&ak \conj &beyond)).
+        ipso ((_ \disj (_ \disj mr)) \conj (ak \conj beyond)).
       * intro d.
-        match &d with | m rest2 end.
-        match &rest2 with | ak between end.
-        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &x &r) in &m.
-        match &m with | ml | m' end.
+        match d with | m rest2 end.
+        match rest2 with | ak between end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence a l x r) in m.
+        match m with | ml | m' end.
         --
-          let proof ak' := Ordered.transitivity &a &x &k (&below &a &ml) &xk.
-          ex (closure_exclusion &a &k &ak' &ak) quodlibet.
+          let proof ak' := Ordered.transitivity a x k (below a ml) xk.
+          ex (closure_exclusion a k ak' ak) quodlibet.
         --
-          match &m' with | same | mr end.
+          match m' with | same | mr end.
           ++
-            leibniz &same in &ak.
-            ex (closure_exclusion &x &k &xk &ak) quodlibet.
+            leibniz same in ak.
+            ex (closure_exclusion x k xk ak) quodlibet.
           ++
             lemma inside
-              : \forall (b : &A),
-                  b \in &r -> &R b &a -> \neg Closure.Reflexive &R &k b.
+              : \forall (b : A),
+                  b \in r -> R b a -> \neg Closure.Reflexive R k b.
             {
               intros b mb g.
-              ipso (&between &b (_ \disj (_ \disj &mb)) &g).
+              ipso (between b (_ \disj (_ \disj mb)) g).
             }
-            let proof facto := modus aequans (&IHr &or), (&mr \conj (&ak \conj &inside)).
+            let proof facto := modus aequans (IHr or), (mr \conj (ak \conj inside)).
             ipso facto.
 Qed.
 

@@ -97,9 +97,9 @@ Proof.
   match k with | | k' by IH end by Nat.induction.
   - quod idem est.
   - simpl.
-    leibniz &IH in |- *.
-    match (Monoid.identity &e) with | l _ end.
-    ipso &l.
+    leibniz IH in |- *.
+    match (Monoid.identity e) with | l _ end.
+    ipso l.
 Qed.
 
 Module exponent. (* Power.Law.nat.exponent *)
@@ -114,8 +114,8 @@ Proof.
   - quod idem est.
   - simpl.
     leibniz
-      -> (Associative.associativity &x (nat &op &a' &x) (nat &op &b &x)),
-      -> &IH
+      -> (Associative.associativity x (nat op a' x) (nat op b x)),
+      -> IH
       in |- *.
     quod idem est.
 Qed.
@@ -127,20 +127,20 @@ Theorem multiplication
 Proof.
   intros A op Sg x a b.
   match b with | | b' by IH end by Nat.induction.
-  - leibniz (Nat.Law.multiplication.commutativity &a Nat.One) in |- *.
+  - leibniz (Nat.Law.multiplication.commutativity a Nat.One) in |- *.
     quod idem est.
-  - leibniz (Nat.Law.multiplication.commutativity &a (Nat.Successor &b')) in |- *.
+  - leibniz (Nat.Law.multiplication.commutativity a (Nat.Successor b')) in |- *.
     simpl.
-    lemma unfolding : (Nat.Successor &b' \mul &a) = (&a \add (&b' \mul &a)).
+    lemma unfolding : (Nat.Successor b' \mul a) = (a \add (b' \mul a)).
     {
       quod idem est.
     }
     leibniz
-      -> &unfolding,
-      -> (Nat.Law.multiplication.commutativity &b' &a),
-      -> &IH
+      -> unfolding,
+      -> (Nat.Law.multiplication.commutativity b' a),
+      -> IH
       in |- *.
-    ipso (addition &x &a (&a \mul &b')).
+    ipso (addition x a (a \mul b')).
 Qed.
 
 End exponent. (* Power.Law.nat.exponent *)
@@ -155,8 +155,8 @@ Proof.
   match a with | | a' by IH end by Nat.induction.
   - quod idem est.
   - simpl.
-    leibniz &IH in |- *.
-    ipso (Commutative.Law.interchange &x &y (nat &op &a' &x) (nat &op &a' &y)).
+    leibniz IH in |- *.
+    ipso (Commutative.Law.interchange x y (nat op a' x) (nat op a' y)).
 Qed.
 
 (* Power.Law.nat.idempotence *)
@@ -168,8 +168,8 @@ Proof.
   match a with | | a' by IH end by Nat.induction.
   - quod idem est.
   - simpl.
-    leibniz &IH in |- *.
-    ipso (Idempotent.idempotence &x).
+    leibniz IH in |- *.
+    ipso (Idempotent.idempotence x).
 Qed.
 
 (* Power.Law.nat.replication *)
@@ -183,14 +183,14 @@ Proof.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
-    match (Monoid.identity &x) with | _ r end.
-    ipso &r.
+    match (Monoid.identity x) with | _ r end.
+    ipso r.
   - simpl.
     leibniz
-      -> (List.Law.replication.nat.case.recurrence &a' &x),
-      -> (List.Law.folding.right.case.recurrence &op &e &x (List.replicate.nat &a' &x))
+      -> (List.Law.replication.nat.case.recurrence a' x),
+      -> (List.Law.folding.right.case.recurrence op e x (List.replicate.nat a' x))
       in |- *.
-    leibniz &IH in |- *.
+    leibniz IH in |- *.
     quod idem est.
 Qed.
 
@@ -202,7 +202,7 @@ Proof.
   match k with | | k' by IH end by Nat.induction.
   - quod idem est.
   - simpl.
-    leibniz &IH in |- *.
+    leibniz IH in |- *.
     quod idem est.
 Qed.
 
@@ -221,13 +221,13 @@ Proof.
   - quod idem est.
   - simpl.
     unfold square in |- *.
-    leibniz &IH in |- *.
-    ipso (nat.exponent.addition &x (&k' \into \Nat) (&k' \into \Nat)).
+    leibniz IH in |- *.
+    ipso (nat.exponent.addition x (k' \into \Nat) (k' \into \Nat)).
   - simpl.
     unfold square in |- *.
-    leibniz &IH in |- *.
+    leibniz IH in |- *.
     leibniz
-      (nat.exponent.addition &x (&k' \into \Nat) (&k' \into \Nat))
+      (nat.exponent.addition x (k' \into \Nat) (k' \into \Nat))
       in |- *.
     quod idem est.
 Qed.
@@ -245,13 +245,13 @@ Proof.
   - quod idem est.
   - simpl.
     unfold square in |- *.
-    leibniz &IH in |- *.
-    ipso (Idempotent.idempotence &x).
+    leibniz IH in |- *.
+    ipso (Idempotent.idempotence x).
   - simpl.
     unfold square in |- *.
-    leibniz &IH in |- *.
-    leibniz (Idempotent.idempotence &x) in |- *.
-    ipso (Idempotent.idempotence &x).
+    leibniz IH in |- *.
+    leibniz (Idempotent.idempotence x) in |- *.
+    ipso (Idempotent.idempotence x).
 Qed.
 
 (* Power.Law.nat.fast.specialization *)
@@ -262,10 +262,10 @@ Proof.
   match k with | | k' by IH | k' by IH end by Nat.Fast.induction.
   - quod idem est.
   - simpl.
-    leibniz &IH in |- *.
+    leibniz IH in |- *.
     quod idem est.
   - simpl.
-    leibniz &IH in |- *.
+    leibniz IH in |- *.
     quod idem est.
 Qed.
 
@@ -283,7 +283,7 @@ Proof.
   intros A op e M k.
   match k with | | p end; simpl.
   - quod idem est.
-  - ipso (nat.identity &p).
+  - ipso (nat.identity p).
 Qed.
 
 Module exponent. (* Power.Law.nat0.exponent *)
@@ -296,13 +296,13 @@ Theorem addition
 Proof.
   intros A op e M x a b.
   match a with | | p end; match b with | | q end; simpl.
-  - match (Monoid.identity &e) with | l _ end.
-    ipso &l.
-  - match (Monoid.identity (nat &op &q &x)) with | l _ end.
-    ipso &l.
-  - match (Monoid.identity (nat &op &p &x)) with | _ r end.
-    ipso &r.
-  - ipso (nat.exponent.addition &x &p &q).
+  - match (Monoid.identity e) with | l _ end.
+    ipso l.
+  - match (Monoid.identity (nat op q x)) with | l _ end.
+    ipso l.
+  - match (Monoid.identity (nat op p x)) with | _ r end.
+    ipso r.
+  - ipso (nat.exponent.addition x p q).
 Qed.
 
 (* Power.Law.nat0.exponent.multiplication *)
@@ -314,9 +314,9 @@ Proof.
   intros A op e M x a b.
   match a with | | p end; match b with | | q end; simpl.
   - quod idem est.
-  - ipso (nat.identity &q).
+  - ipso (nat.identity q).
   - quod idem est.
-  - ipso (nat.exponent.multiplication &x &p &q).
+  - ipso (nat.exponent.multiplication x p q).
 Qed.
 
 End exponent. (* Power.Law.nat0.exponent *)
@@ -329,9 +329,9 @@ Theorem distributivity
 Proof.
   intros A op e M C x y a.
   match a with | | p end; simpl.
-  - match (Monoid.identity &e) with | l _ end.
-    ipso &l.
-  - ipso (nat.distributivity &x &y &p).
+  - match (Monoid.identity e) with | l _ end.
+    ipso l.
+  - ipso (nat.distributivity x y p).
 Qed.
 
 (* Power.Law.nat0.idempotence *)
@@ -341,9 +341,9 @@ Theorem idempotence
 Proof.
   intros A op e I x a h.
   match a with | | p end.
-  - ex (&h (Identity.reflexivity Nat0.Zero)) quodlibet.
+  - ex (h (Identity.reflexivity Nat0.Zero)) quodlibet.
   - simpl.
-    ipso (nat.idempotence &x &p).
+    ipso (nat.idempotence x p).
 Qed.
 
 (* Under an idempotent operation only whether the count is [0] matters, so
@@ -359,7 +359,7 @@ Proof.
   intros A op e I x a.
   match a with | | p end.
   - quod idem est.
-  - ipso (nat.idempotence &x &p).
+  - ipso (nat.idempotence x p).
 Qed.
 
 (* [List.Law.replication.specification] turns [List.replicate] into
@@ -374,23 +374,23 @@ Proof.
   intros A op e M x a.
   match a with | | p end.
   - quod idem est.
-  - lemma power : nat0 &op &e (Nat0.Positive &p) &x = nat &op &p &x.
+  - lemma power : nat0 op e (Nat0.Positive p) x = nat op p x.
     {
       quod idem est.
     }
     lemma count
-      : (Nat0.Positive &p) \into \Nat0.Fast
-        = (&p \into \Nat.Fast \into \Nat0.Fast).
+      : (Nat0.Positive p) \into \Nat0.Fast
+        = (p \into \Nat.Fast \into \Nat0.Fast).
     {
       quod idem est.
     }
     leibniz
-      -> &power,
-      -> &count,
-      -> (List.Law.replication.specification (&p \into \Nat.Fast) &x),
-      -> (Nat.Fast.Law.conversion.retraction &p)
+      -> power,
+      -> count,
+      -> (List.Law.replication.specification (p \into \Nat.Fast) x),
+      -> (Nat.Fast.Law.conversion.retraction p)
       in |- *.
-    ipso (nat.replication &x &p).
+    ipso (nat.replication x p).
 Qed.
 
 (* Power.Law.nat0.specialization *)
@@ -407,7 +407,7 @@ Proof.
     + match q with | | q' by IH end by Nat.induction.
       * quod idem est.
       * simpl.
-        leibniz &IH in |- *.
+        leibniz IH in |- *.
         quod idem est.
 Qed.
 
@@ -422,7 +422,7 @@ Proof.
   intros A op e Sg x k.
   match k with | | p end; simpl.
   - quod idem est.
-  - ipso (nat.fast.conversion &x &p).
+  - ipso (nat.fast.conversion x p).
 Qed.
 
 (* Power.Law.nat0.fast.idempotence *)
@@ -432,9 +432,9 @@ Theorem idempotence
 Proof.
   intros A op e I x a h.
   match a with | | p end.
-  - ex (&h (Identity.reflexivity Nat0.Fast.Zero)) quodlibet.
+  - ex (h (Identity.reflexivity Nat0.Fast.Zero)) quodlibet.
   - simpl.
-    ipso (nat.fast.idempotence &x &p).
+    ipso (nat.fast.idempotence x p).
 Qed.
 
 (* As [nat0.support], the indicator of a [Nat0.Fast] reducing on [0] and on
@@ -449,7 +449,7 @@ Proof.
   intros A op e I x a.
   match a with | | p end.
   - quod idem est.
-  - ipso (nat.fast.idempotence &x &p).
+  - ipso (nat.fast.idempotence x p).
 Qed.
 
 (* Power.Law.nat0.fast.specialization *)
@@ -465,16 +465,16 @@ Proof.
     + match q with | | q' by IH | q' by IH end by Nat.Fast.induction.
       * quod idem est.
       * simpl.
-        leibniz &IH in |- *.
+        leibniz IH in |- *.
         quod idem est.
       * quod idem est.
     + match q with | | q' by IH | q' by IH end by Nat.Fast.induction.
       * quod idem est.
       * simpl.
-        leibniz &IH in |- *.
+        leibniz IH in |- *.
         quod idem est.
       * simpl.
-        leibniz &IH in |- *.
+        leibniz IH in |- *.
         quod idem est.
 Qed.
 

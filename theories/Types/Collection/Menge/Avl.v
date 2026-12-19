@@ -412,20 +412,20 @@ Lemma membership_retrieval
       a \in m \Biconditional Map.Avl.find a m = Some Unit.introduction.
 Proof.
   intros A E R O a m.
-  let proof r := Map.Avl.Law.membership.specification &a &m.
+  let proof r := Map.Avl.Law.membership.specification a m.
   divide et impera.
   - intro c.
-    modus aequans &r, &c |- x.
-    match &x : Exists with | introduction u f end.
-    match &u : Unit with | introduction end.
-    ipso &f.
+    modus aequans r, c |- x.
+    match x : Exists with | introduction u f end.
+    match u : Unit with | introduction end.
+    ipso f.
   - intro f.
-    lemma x : \forsome (u : \Unit), Map.Avl.find &a &m = Some u.
+    lemma x : \forsome (u : \Unit), Map.Avl.find a m = Some u.
     {
       exists Unit.introduction.
-      ipso &f.
+      ipso f.
     }
-    ipso (modus aequans &r, &x).
+    ipso (modus aequans r, x).
 Qed.
 
 Module empty. (* Menge.Avl.Law.empty *)
@@ -437,9 +437,9 @@ Theorem membership
 Proof.
   intros A E R O a.
   intro c.
-  let proof f := modus aequans (membership_retrieval &a \empty), &c.
-  leibniz (Map.Avl.Law.empty.search \Unit &a) in &f.
-  ex &f quodlibet.
+  let proof f := modus aequans (membership_retrieval a \empty), c.
+  leibniz (Map.Avl.Law.empty.search \Unit a) in f.
+  ex f quodlibet.
 Qed.
 
 End empty. (* Menge.Avl.Law.empty *)
@@ -467,8 +467,8 @@ Theorem membership
       b \in insert a s \Biconditional b = a \Disjunction b \in s.
 Proof.
   intros A E R O a b s.
-  match &s : Avl with | introduction m end.
-  ipso (Map.Avl.Law.insertion.membership &b &a Unit.introduction &m).
+  match s : Avl with | introduction m end.
+  ipso (Map.Avl.Law.insertion.membership b a Unit.introduction m).
 Qed.
 
 (* Menge.Avl.Law.insertion.congruence *)
@@ -478,21 +478,21 @@ Theorem congruence
       EquivalentTo s s' -> EquivalentTo (insert a s) (insert a s').
 Proof.
   intros A E R O a s s' h.
-  unfold EquivalentTo in &h |- *.
+  unfold EquivalentTo in h |- *.
   intro b.
-  let proof l := insertion.membership &a &b &s.
-  let proof r := insertion.membership &a &b &s'.
+  let proof l := insertion.membership a b s.
+  let proof r := insertion.membership a b s'.
   divide et impera.
   - intro c.
-    modus aequans &l, &c |- d.
-    match &d with | e | cs end.
-    + ipso (modus aequans &r, (&e \disj _)).
-    + ipso (modus aequans &r, (_ \disj (modus aequans (&h &b), &cs))).
+    modus aequans l, c |- d.
+    match d with | e | cs end.
+    + ipso (modus aequans r, (e \disj _)).
+    + ipso (modus aequans r, (_ \disj (modus aequans (h b), cs))).
   - intro c.
-    modus aequans &r, &c |- d.
-    match &d with | e | cs end.
-    + ipso (modus aequans &l, (&e \disj _)).
-    + ipso (modus aequans &l, (_ \disj (modus aequans (&h &b), &cs))).
+    modus aequans r, c |- d.
+    match d with | e | cs end.
+    + ipso (modus aequans l, (e \disj _)).
+    + ipso (modus aequans l, (_ \disj (modus aequans (h b), cs))).
 Qed.
 
 Module iteration. (* Menge.Avl.Law.insertion.iteration *)
@@ -508,47 +508,47 @@ Theorem membership
       \Biconditional a \in s0 \Disjunction a \in k.
 Proof.
   intros A E R O a s0 k.
-  let ins : Avl &A -> &A -> Avl &A := (\swap insert).
+  let ins : Avl A -> A -> Avl A := (\swap insert).
   let &ins in |- *.
-  extro &s0.
-  match &k with | | b k' by IH end by List.induction.
+  extro s0.
+  match k with | | b k' by IH end by List.induction.
   - intro s0.
     simpl.
     divide et impera.
     + intro c.
-      disj &c, _.
+      disj c, _.
     + intro d.
-      match &d with | c | f end.
-      * ipso &c.
-      * ex &f quodlibet.
+      match d with | c | f end.
+      * ipso c.
+      * ex f quodlibet.
   - intro s0.
     lemma step
-      : List.fold.left &ins &s0 (&b :: &k') = List.fold.left &ins (&ins &s0 &b) &k'.
+      : List.fold.left ins s0 (b :: k') = List.fold.left ins (ins s0 b) k'.
     {
       quod idem est.
     }
-    leibniz &step in |- *.
-    let proof i := &IH (&ins &s0 &b).
-    let proof m := insertion.membership &b &a &s0.
+    leibniz step in |- *.
+    let proof i := IH (ins s0 b).
+    let proof m := insertion.membership b a s0.
     divide et impera.
     + intro c.
-      modus aequans &i, &c |- d.
-      match &d with | c1 | c2 end.
-      * modus aequans &m, &c1 |- e.
-        match &e with | e1 | e2 end.
-        -- ipso (_ \disj (&e1 \disj _)).
-        -- disj &e2, _.
-      * ipso (_ \disj (_ \disj &c2)).
+      modus aequans i, c |- d.
+      match d with | c1 | c2 end.
+      * modus aequans m, c1 |- e.
+        match e with | e1 | e2 end.
+        -- ipso (_ \disj (e1 \disj _)).
+        -- disj e2, _.
+      * ipso (_ \disj (_ \disj c2)).
     + intro d.
-      match &d with | c0 | d' end.
-      * modus aequans &m, (_ \disj &c0) |- c1.
-        ipso (modus aequans &i, (&c1 \disj _)).
-      * leibniz (List.Law.membership.case.recurrence &a &b &k') in &d'.
-        match &d' with | e | ck end.
+      match d with | c0 | d' end.
+      * modus aequans m, (_ \disj c0) |- c1.
+        ipso (modus aequans i, (c1 \disj _)).
+      * leibniz (List.Law.membership.case.recurrence a b k') in d'.
+        match d' with | e | ck end.
         --
-          modus aequans &m, (&e \disj _) |- c1.
-          ipso (modus aequans &i, (&c1 \disj _)).
-        -- ipso (modus aequans &i, (_ \disj &ck)).
+          modus aequans m, (e \disj _) |- c1.
+          ipso (modus aequans i, (c1 \disj _)).
+        -- ipso (modus aequans i, (_ \disj ck)).
 Qed.
 
 End iteration. (* Menge.Avl.Law.insertion.iteration *)
@@ -564,22 +564,22 @@ Theorem membership
       b \in filter p s \Biconditional b \in s \Conjunction p b = true.
 Proof.
   intros A E R O p b s.
-  match &s : Avl with | introduction m end.
-  let q := \fun (a : &A) (_ : \Unit) . &p a.
-  let proof kept := Map.Avl.Law.filtering.retrieval &q &b Unit.introduction &m.
-  let proof after := membership_retrieval &b (Map.Avl.filter &q &m).
-  let proof before := membership_retrieval &b &m.
+  match s : Avl with | introduction m end.
+  let q := \fun (a : A) (_ : \Unit) . p a.
+  let proof kept := Map.Avl.Law.filtering.retrieval q b Unit.introduction m.
+  let proof after := membership_retrieval b (Map.Avl.filter q m).
+  let proof before := membership_retrieval b m.
   divide et impera.
   - intro c.
-    modus aequans &after, &c |- f.
-    modus aequans &kept, &f |- both.
-    match &both with | g t end.
-    ipso ((modus aequans &before, &g) \conj &t).
+    modus aequans after, c |- f.
+    modus aequans kept, f |- both.
+    match both with | g t end.
+    ipso ((modus aequans before, g) \conj t).
   - intro h.
-    match &h with | c t end.
-    modus aequans &before, &c |- g.
-    modus aequans &kept, (&g \conj &t) |- f.
-    ipso (modus aequans &after, &f).
+    match h with | c t end.
+    modus aequans before, c |- g.
+    modus aequans kept, (g \conj t) |- f.
+    ipso (modus aequans after, f).
 Qed.
 
 (* Menge.Avl.Law.filtering.congruence *)
@@ -589,19 +589,19 @@ Theorem congruence
       EquivalentTo s s' -> EquivalentTo (filter p s) (filter p s').
 Proof.
   intros A E R O p s s' h.
-  unfold EquivalentTo in &h |- *.
+  unfold EquivalentTo in h |- *.
   intro b.
-  let proof l := filtering.membership &p &b &s.
-  let proof r := filtering.membership &p &b &s'.
+  let proof l := filtering.membership p b s.
+  let proof r := filtering.membership p b s'.
   divide et impera.
   - intro c.
-    modus aequans &l, &c |- d.
-    match &d with | cs t end.
-    ipso (modus aequans &r, ((modus aequans (&h &b), &cs) \conj &t)).
+    modus aequans l, c |- d.
+    match d with | cs t end.
+    ipso (modus aequans r, ((modus aequans (h b), cs) \conj t)).
   - intro c.
-    modus aequans &r, &c |- d.
-    match &d with | cs t end.
-    ipso (modus aequans &l, ((modus aequans (&h &b), &cs) \conj &t)).
+    modus aequans r, c |- d.
+    match d with | cs t end.
+    ipso (modus aequans l, ((modus aequans (h b), cs) \conj t)).
 Qed.
 
 End filtering. (* Menge.Avl.Law.filtering *)
@@ -615,8 +615,8 @@ Theorem membership
       b \in remove a s \Biconditional b \in s \Conjunction (\neg (b = a)).
 Proof.
   intros A E R O a b s.
-  match &s : Avl with | introduction m end.
-  ipso (Map.Avl.Law.removal.membership &b &a &m).
+  match s : Avl with | introduction m end.
+  ipso (Map.Avl.Law.removal.membership b a m).
 Qed.
 
 (* Menge.Avl.Law.removal.congruence *)
@@ -626,19 +626,19 @@ Theorem congruence
       EquivalentTo s s' -> EquivalentTo (remove a s) (remove a s').
 Proof.
   intros A E R O a s s' h.
-  unfold EquivalentTo in &h |- *.
+  unfold EquivalentTo in h |- *.
   intro b.
-  let proof l := removal.membership &a &b &s.
-  let proof r := removal.membership &a &b &s'.
+  let proof l := removal.membership a b s.
+  let proof r := removal.membership a b s'.
   divide et impera.
   - intro c.
-    modus aequans &l, &c |- d.
-    match &d with | cs n end.
-    ipso (modus aequans &r, ((modus aequans (&h &b), &cs) \conj &n)).
+    modus aequans l, c |- d.
+    match d with | cs n end.
+    ipso (modus aequans r, ((modus aequans (h b), cs) \conj n)).
   - intro c.
-    modus aequans &r, &c |- d.
-    match &d with | cs n end.
-    ipso (modus aequans &l, ((modus aequans (&h &b), &cs) \conj &n)).
+    modus aequans r, c |- d.
+    match d with | cs n end.
+    ipso (modus aequans l, ((modus aequans (h b), cs) \conj n)).
 Qed.
 
 End removal. (* Menge.Avl.Law.removal *)
@@ -652,9 +652,9 @@ Theorem membership
       b \in union s t \Biconditional b \in s \Disjunction b \in t.
 Proof.
   intros A E R O b s t.
-  match &s : Avl with | introduction m1 end.
-  match &t : Avl with | introduction m2 end.
-  ipso (Map.Avl.Law.union.membership (\left) &b &m1 &m2).
+  match s : Avl with | introduction m1 end.
+  match t : Avl with | introduction m2 end.
+  ipso (Map.Avl.Law.union.membership (\left) b m1 m2).
 Qed.
 
 (* Menge.Avl.Law.union.supremum *)
@@ -668,16 +668,16 @@ Proof.
   - intro h.
     divide et impera.
     + intros a c.
-      ipso (&h &a (modus aequans (union.membership &a &s &t), (&c \disj _))).
+      ipso (h a (modus aequans (union.membership a s t), (c \disj _))).
     + intros a c.
-      ipso (&h &a (modus aequans (union.membership &a &s &t), (_ \disj &c))).
+      ipso (h a (modus aequans (union.membership a s t), (_ \disj c))).
   - intro h.
-    match &h with | su tu end.
+    match h with | su tu end.
     intros a c.
-    modus aequans (union.membership &a &s &t), &c |- d.
-    match &d with | cs | ct end.
-    + ipso (&su &a &cs).
-    + ipso (&tu &a &ct).
+    modus aequans (union.membership a s t), c |- d.
+    match d with | cs | ct end.
+    + ipso (su a cs).
+    + ipso (tu a ct).
 Qed.
 
 (* Menge.Avl.Law.union.congruence *)
@@ -687,21 +687,21 @@ Theorem congruence
       EquivalentTo s s' -> EquivalentTo t t' -> EquivalentTo (union s t) (union s' t').
 Proof.
   intros A E R O s s' t t' es et.
-  unfold EquivalentTo in &es, &et |- *.
+  unfold EquivalentTo in es, et |- *.
   intro b.
-  let proof l := union.membership &b &s &t.
-  let proof r := union.membership &b &s' &t'.
+  let proof l := union.membership b s t.
+  let proof r := union.membership b s' t'.
   divide et impera.
   - intro c.
-    modus aequans &l, &c |- d.
-    match &d with | cs | ct end.
-    + ipso (modus aequans &r, ((modus aequans (&es &b), &cs) \disj _)).
-    + ipso (modus aequans &r, (_ \disj (modus aequans (&et &b), &ct))).
+    modus aequans l, c |- d.
+    match d with | cs | ct end.
+    + ipso (modus aequans r, ((modus aequans (es b), cs) \disj _)).
+    + ipso (modus aequans r, (_ \disj (modus aequans (et b), ct))).
   - intro c.
-    modus aequans &r, &c |- d.
-    match &d with | cs | ct end.
-    + ipso (modus aequans &l, ((modus aequans (&es &b), &cs) \disj _)).
-    + ipso (modus aequans &l, (_ \disj (modus aequans (&et &b), &ct))).
+    modus aequans r, c |- d.
+    match d with | cs | ct end.
+    + ipso (modus aequans l, ((modus aequans (es b), cs) \disj _)).
+    + ipso (modus aequans l, (_ \disj (modus aequans (et b), ct))).
 Qed.
 
 End union. (* Menge.Avl.Law.union *)
@@ -715,9 +715,9 @@ Theorem membership
       b \in intersection s t \Biconditional b \in s \Conjunction b \in t.
 Proof.
   intros A E R O b s t.
-  match &s : Avl with | introduction m1 end.
-  match &t : Avl with | introduction m2 end.
-  ipso (Map.Avl.Law.intersection.membership (\left) &b &m1 &m2).
+  match s : Avl with | introduction m1 end.
+  match t : Avl with | introduction m2 end.
+  ipso (Map.Avl.Law.intersection.membership (\left) b m1 m2).
 Qed.
 
 (* Menge.Avl.Law.intersection.infimum *)
@@ -732,17 +732,17 @@ Proof.
   - intro h.
     divide et impera.
     + intros a c.
-      modus aequans (intersection.membership &a &s &t), (&h &a &c) |- both.
-      match &both with | cs _ end.
-      ipso &cs.
+      modus aequans (intersection.membership a s t), (h a c) |- both.
+      match both with | cs _ end.
+      ipso cs.
     + intros a c.
-      modus aequans (intersection.membership &a &s &t), (&h &a &c) |- both.
-      match &both with | _ ct end.
-      ipso &ct.
+      modus aequans (intersection.membership a s t), (h a c) |- both.
+      match both with | _ ct end.
+      ipso ct.
   - intro h.
-    match &h with | us ut end.
+    match h with | us ut end.
     intros a c.
-    ipso (modus aequans (intersection.membership &a &s &t), ((&us &a &c) \conj (&ut &a &c))).
+    ipso (modus aequans (intersection.membership a s t), ((us a c) \conj (ut a c))).
 Qed.
 
 (* Menge.Avl.Law.intersection.congruence *)
@@ -753,19 +753,19 @@ Theorem congruence
       -> EquivalentTo (intersection s t) (intersection s' t').
 Proof.
   intros A E R O s s' t t' es et.
-  unfold EquivalentTo in &es, &et |- *.
+  unfold EquivalentTo in es, et |- *.
   intro b.
-  let proof l := intersection.membership &b &s &t.
-  let proof r := intersection.membership &b &s' &t'.
+  let proof l := intersection.membership b s t.
+  let proof r := intersection.membership b s' t'.
   divide et impera.
   - intro c.
-    modus aequans &l, &c |- d.
-    match &d with | cs ct end.
-    ipso (modus aequans &r, ((modus aequans (&es &b), &cs) \conj (modus aequans (&et &b), &ct))).
+    modus aequans l, c |- d.
+    match d with | cs ct end.
+    ipso (modus aequans r, ((modus aequans (es b), cs) \conj (modus aequans (et b), ct))).
   - intro c.
-    modus aequans &r, &c |- d.
-    match &d with | cs ct end.
-    ipso (modus aequans &l, ((modus aequans (&es &b), &cs) \conj (modus aequans (&et &b), &ct))).
+    modus aequans r, c |- d.
+    match d with | cs ct end.
+    ipso (modus aequans l, ((modus aequans (es b), cs) \conj (modus aequans (et b), ct))).
 Qed.
 
 Module left. (* Menge.Avl.Law.intersection.left *)
@@ -786,29 +786,29 @@ Proof.
   intros A E R O s t u.
   divide et impera.
   - intros a h.
-    modus aequans (intersection.membership &a &s (union &t &u)), &h |- both.
-    match &both with | cs ctu end.
-    modus aequans (union.membership &a &t &u), &ctu |- either.
-    match &either with | ct | cu end.
+    modus aequans (intersection.membership a s (union t u)), h |- both.
+    match both with | cs ctu end.
+    modus aequans (union.membership a t u), ctu |- either.
+    match either with | ct | cu end.
     + ipso
-        (modus aequans (union.membership &a (intersection &s &t) (intersection &s &u)),
-          ((modus aequans (intersection.membership &a &s &t), (&cs \conj &ct)) \disj _)).
+        (modus aequans (union.membership a (intersection s t) (intersection s u)),
+          ((modus aequans (intersection.membership a s t), (cs \conj ct)) \disj _)).
     + ipso
-        (modus aequans (union.membership &a (intersection &s &t) (intersection &s &u)),
-          (_ \disj (modus aequans (intersection.membership &a &s &u), (&cs \conj &cu)))).
+        (modus aequans (union.membership a (intersection s t) (intersection s u)),
+          (_ \disj (modus aequans (intersection.membership a s u), (cs \conj cu)))).
   - intros a h.
-    modus aequans (union.membership &a (intersection &s &t) (intersection &s &u)), &h |- either.
-    match &either with | cst | csu end.
-    + modus aequans (intersection.membership &a &s &t), &cst |- both.
-      match &both with | cs ct end.
+    modus aequans (union.membership a (intersection s t) (intersection s u)), h |- either.
+    match either with | cst | csu end.
+    + modus aequans (intersection.membership a s t), cst |- both.
+      match both with | cs ct end.
       ipso
-        (modus aequans (intersection.membership &a &s (union &t &u)),
-          (&cs \conj (modus aequans (union.membership &a &t &u), (&ct \disj _)))).
-    + modus aequans (intersection.membership &a &s &u), &csu |- both.
-      match &both with | cs cu end.
+        (modus aequans (intersection.membership a s (union t u)),
+          (cs \conj (modus aequans (union.membership a t u), (ct \disj _)))).
+    + modus aequans (intersection.membership a s u), csu |- both.
+      match both with | cs cu end.
       ipso
-        (modus aequans (intersection.membership &a &s (union &t &u)),
-          (&cs \conj (modus aequans (union.membership &a &t &u), (_ \disj &cu)))).
+        (modus aequans (intersection.membership a s (union t u)),
+          (cs \conj (modus aequans (union.membership a t u), (_ \disj cu)))).
 Qed.
 
 End over. (* Menge.Avl.Law.intersection.left.distributivity.over *)
@@ -828,33 +828,33 @@ Theorem membership
       b \in difference s t \Biconditional b \in s \Conjunction b \notin t.
 Proof.
   intros A E R O b s t.
-  let proof f := filtering.membership (\fun (a : &A) . \not (belongs_to a &t)) &b &s.
-  let proof n := Bool.Law.not.truth.specification (belongs_to &b &t).
+  let proof f := filtering.membership (\fun (a : A) . \not (belongs_to a t)) b s.
+  let proof n := Bool.Law.not.truth.specification (belongs_to b t).
   divide et impera.
   - intro h.
-    modus aequans &f, &h |- both.
-    match &both with | c nb end.
-    modus aequans &n, &nb |- fb.
-    lemma absent : &b \notin &t.
+    modus aequans f, h |- both.
+    match both with | c nb end.
+    modus aequans n, nb |- fb.
+    lemma absent : b \notin t.
     {
       intro ct.
       let proof tb
-        : belongs_to &b &t = true
-        := &ct.
-      leibniz &fb in &tb.
-      ex &tb quodlibet.
+        : belongs_to b t = true
+        := ct.
+      leibniz fb in tb.
+      ex tb quodlibet.
     }
-    conj &c, &absent.
+    conj c, absent.
   - intro h.
-    match &h with | c absent end.
-    lemma fb : belongs_to &b &t = false.
+    match h with | c absent end.
+    lemma fb : belongs_to b t = false.
     {
-      match (Bool.Law.dichotomy (belongs_to &b &t)) with | tb | fb end.
-      - let proof falso := &absent &tb.
-        ex &falso quodlibet.
-      - ipso &fb.
+      match (Bool.Law.dichotomy (belongs_to b t)) with | tb | fb end.
+      - let proof falso := absent tb.
+        ex falso quodlibet.
+      - ipso fb.
     }
-    ipso (modus aequans &f, (&c \conj (modus aequans &n, &fb))).
+    ipso (modus aequans f, (c \conj (modus aequans n, fb))).
 Qed.
 
 (* Menge.Avl.Law.difference.congruence *)
@@ -864,31 +864,31 @@ Theorem congruence
       EquivalentTo s s' -> EquivalentTo t t' -> EquivalentTo (difference s t) (difference s' t').
 Proof.
   intros A E R O s s' t t' es et.
-  unfold EquivalentTo in &es, &et |- *.
+  unfold EquivalentTo in es, et |- *.
   intro b.
-  let proof l := difference.membership &b &s &t.
-  let proof r := difference.membership &b &s' &t'.
+  let proof l := difference.membership b s t.
+  let proof r := difference.membership b s' t'.
   divide et impera.
   - intro c.
-    modus aequans &l, &c |- d.
-    match &d with | cs nt end.
-    lemma nt' : &b \notin &t'.
+    modus aequans l, c |- d.
+    match d with | cs nt end.
+    lemma nt' : b \notin t'.
     {
       intro ct.
-      let proof falso := &nt (modus aequans (&et &b), &ct).
-      ex &falso quodlibet.
+      let proof falso := nt (modus aequans (et b), ct).
+      ex falso quodlibet.
     }
-    ipso (modus aequans &r, ((modus aequans (&es &b), &cs) \conj &nt')).
+    ipso (modus aequans r, ((modus aequans (es b), cs) \conj nt')).
   - intro c.
-    modus aequans &r, &c |- d.
-    match &d with | cs nt end.
-    lemma nt' : &b \notin &t.
+    modus aequans r, c |- d.
+    match d with | cs nt end.
+    lemma nt' : b \notin t.
     {
       intro ct.
-      let proof falso := &nt (modus aequans (&et &b), &ct).
-      ex &falso quodlibet.
+      let proof falso := nt (modus aequans (et b), ct).
+      ex falso quodlibet.
     }
-    ipso (modus aequans &l, ((modus aequans (&es &b), &cs) \conj &nt')).
+    ipso (modus aequans l, ((modus aequans (es b), cs) \conj nt')).
 Qed.
 
 End difference. (* Menge.Avl.Law.difference *)
@@ -920,8 +920,8 @@ Theorem membership
       a \in s \Biconditional a \in (s \into \List[A]).
 Proof.
   intros A E R O a s.
-  match &s : Avl with | introduction m end.
-  ipso (Map.Avl.Law.keys.list.membership &a &m).
+  match s : Avl with | introduction m end.
+  ipso (Map.Avl.Law.keys.list.membership a m).
 Qed.
 
 (* Menge.Avl.Law.conversion.sortedness *)
@@ -930,8 +930,8 @@ Theorem sortedness
       List.Sorted (\precedes) (s \into \List[A]).
 Proof.
   intros A E R O s.
-  match &s : Avl with | introduction m end.
-  ipso (Map.Avl.Law.keys.list.order &m).
+  match s : Avl with | introduction m end.
+  ipso (Map.Avl.Law.keys.list.order m).
 Qed.
 
 (* Menge.Avl.Law.conversion.size *)
@@ -940,8 +940,8 @@ Theorem size
       \cardinality (s \into \List[A]) = \cardinality s.
 Proof.
   intros A E R O s.
-  match &s : Avl with | introduction m end.
-  ipso (Map.Avl.Law.keys.list.length &m).
+  match s : Avl with | introduction m end.
+  ipso (Map.Avl.Law.keys.list.length m).
 Qed.
 
 (* Two sets with the same elements list them alike. *)
@@ -953,19 +953,19 @@ Theorem congruence
 Proof.
   intros A E R O s t h.
   lemma same
-    : \forall (a : &A), a \in (&s \into \List[&A]) \Biconditional a \in (&t \into \List[&A]).
+    : \forall (a : A), a \in (s \into \List[A]) \Biconditional a \in (t \into \List[A]).
   {
     intro a.
     ipso
       (Biconditional.Law.transitivity
-        (Biconditional.Law.symmetry (conversion.membership &a &s))
-        (Biconditional.Law.transitivity (&h &a) (conversion.membership &a &t))).
+        (Biconditional.Law.symmetry (conversion.membership a s))
+        (Biconditional.Law.transitivity (h a) (conversion.membership a t))).
   }
   ipso
     (List.Law.sortedness.uniqueness (\precedes)
       Ordered.Law.order.strict.irreflexivity Ordered.Law.order.strict.transitivity
-      (&s \into \List[&A]) (&t \into \List[&A])
-      (conversion.sortedness &s) (conversion.sortedness &t) &same).
+      (s \into \List[A]) (t \into \List[A])
+      (conversion.sortedness s) (conversion.sortedness t) same).
 Qed.
 
 Module list. (* Menge.Avl.Law.conversion.list *)
@@ -977,16 +977,16 @@ Theorem membership
       a \in (l \into Avl A) \Biconditional a \in l.
 Proof.
   intros A E R O a l.
-  let proof i := insertion.iteration.membership &a \empty &l.
+  let proof i := insertion.iteration.membership a \empty l.
   divide et impera.
   - intro c.
-    modus aequans &i, &c |- d.
-    match &d with | ce | cl end.
-    + let proof falso := empty.membership &a &ce.
-      ex &falso quodlibet.
-    + ipso &cl.
+    modus aequans i, c |- d.
+    match d with | ce | cl end.
+    + let proof falso := empty.membership a ce.
+      ex falso quodlibet.
+    + ipso cl.
   - intro c.
-    ipso (modus aequans &i, (_ \disj &c)).
+    ipso (modus aequans i, (_ \disj c)).
 Qed.
 
 End list. (* Menge.Avl.Law.conversion.list *)
@@ -1003,10 +1003,10 @@ Theorem congruence
 Proof.
   intros A E R O s t h.
   leibniz
-    <- (conversion.size &s),
-    <- (conversion.size &t)
+    <- (conversion.size s),
+    <- (conversion.size t)
     in |- *.
-  leibniz (conversion.congruence &s &t &h) in |- *.
+  leibniz (conversion.congruence s t h) in |- *.
   quod idem est.
 Qed.
 
@@ -1032,24 +1032,24 @@ Theorem reflection
       included_in s t = true \Biconditional s \included_in t.
 Proof.
   intros A E R O s t.
-  match &s : Avl with | introduction m1 end.
-  match &t : Avl with | introduction m2 end.
-  let proof r := Map.Avl.Law.inclusion.reflection &m1 &m2.
+  match s : Avl with | introduction m1 end.
+  match t : Avl with | introduction m2 end.
+  let proof r := Map.Avl.Law.inclusion.reflection m1 m2.
   divide et impera.
   - intro h.
-    modus aequans &r, &h |- i.
+    modus aequans r, h |- i.
     intros a c.
-    let proof f := modus aequans (membership_retrieval &a &m1), &c.
-    ipso (modus aequans (membership_retrieval &a &m2), (&i &a Unit.introduction &f)).
+    let proof f := modus aequans (membership_retrieval a m1), c.
+    ipso (modus aequans (membership_retrieval a m2), (i a Unit.introduction f)).
   - intro h.
-    lemma i : &m1 \included_in &m2.
+    lemma i : m1 \included_in m2.
     {
       intros a u f.
-      match &u : Unit with | introduction end.
-      let proof c := modus aequans (membership_retrieval &a &m1), &f.
-      ipso (modus aequans (membership_retrieval &a &m2), (&h &a &c)).
+      match u : Unit with | introduction end.
+      let proof c := modus aequans (membership_retrieval a m1), f.
+      ipso (modus aequans (membership_retrieval a m2), (h a c)).
     }
-    ipso (modus aequans &r, &i).
+    ipso (modus aequans r, i).
 Qed.
 
 (* Menge.Avl.Law.inclusion.reflexivity *)
@@ -1059,7 +1059,7 @@ Theorem reflexivity
 Proof.
   intros A E R O s.
   intros a c.
-  ipso &c.
+  ipso c.
 Qed.
 
 (* Menge.Avl.Law.inclusion.transitivity *)
@@ -1070,7 +1070,7 @@ Theorem transitivity
 Proof.
   intros A E R O s t u st tu.
   intros a c.
-  ipso (&tu &a (&st &a &c)).
+  ipso (tu a (st a c)).
 Qed.
 
 (* Menge.Avl.Law.inclusion.bottom *)
@@ -1080,8 +1080,8 @@ Theorem bottom
 Proof.
   intros A E R O s.
   intros a c.
-  let proof falso := empty.membership &a &c.
-  ex &falso quodlibet.
+  let proof falso := empty.membership a c.
+  ex falso quodlibet.
 Qed.
 
 End inclusion. (* Menge.Avl.Law.inclusion *)
@@ -1096,7 +1096,7 @@ Proof.
   intros A E R O s.
   unfold EquivalentTo in |- *.
   intro a.
-  ipso (Biconditional.Law.reflexivity (&a \in &s)).
+  ipso (Biconditional.Law.reflexivity (a \in s)).
 Qed.
 
 (* Menge.Avl.Law.equivalence.symmetry *)
@@ -1106,9 +1106,9 @@ Theorem symmetry
       EquivalentTo s t -> EquivalentTo t s.
 Proof.
   intros A E R O s t h.
-  unfold EquivalentTo in &h |- *.
+  unfold EquivalentTo in h |- *.
   intro a.
-  ipso (Biconditional.Law.symmetry (&h &a)).
+  ipso (Biconditional.Law.symmetry (h a)).
 Qed.
 
 (* Menge.Avl.Law.equivalence.transitivity *)
@@ -1118,9 +1118,9 @@ Theorem transitivity
       EquivalentTo s t -> EquivalentTo t u -> EquivalentTo s u.
 Proof.
   intros A E R O s t u st tu.
-  unfold EquivalentTo in &st, &tu |- *.
+  unfold EquivalentTo in st, tu |- *.
   intro a.
-  ipso (Biconditional.Law.transitivity (&st &a) (&tu &a)).
+  ipso (Biconditional.Law.transitivity (st a) (tu a)).
 Qed.
 
 End equivalence. (* Menge.Avl.Law.equivalence *)
@@ -1134,42 +1134,42 @@ Theorem reflection
       equal_to s t = true \Biconditional EquivalentTo s t.
 Proof.
   intros A E R O s t.
-  match &s : Avl with | introduction m1 end.
-  match &t : Avl with | introduction m2 end.
-  let proof r := Map.Avl.Law.equality.reflection &m1 &m2.
+  match s : Avl with | introduction m1 end.
+  match t : Avl with | introduction m2 end.
+  let proof r := Map.Avl.Law.equality.reflection m1 m2.
   divide et impera.
   - intro h.
-    modus aequans &r, &h |- k.
-    unfold Map.Avl.EquivalentTo in &k.
+    modus aequans r, h |- k.
+    unfold Map.Avl.EquivalentTo in k.
     unfold EquivalentTo in |- *.
     intro a.
-    let proof e1 := membership_retrieval &a &m1.
-    let proof e2 := membership_retrieval &a &m2.
-    leibniz (&k &a) in &e1.
-    ipso (Biconditional.Law.transitivity &e1 (Biconditional.Law.symmetry &e2)).
+    let proof e1 := membership_retrieval a m1.
+    let proof e2 := membership_retrieval a m2.
+    leibniz (k a) in e1.
+    ipso (Biconditional.Law.transitivity e1 (Biconditional.Law.symmetry e2)).
   - intro h.
-    unfold EquivalentTo in &h.
-    lemma k : Map.Avl.EquivalentTo &m1 &m2.
+    unfold EquivalentTo in h.
+    lemma k : Map.Avl.EquivalentTo m1 m2.
     {
       unfold Map.Avl.EquivalentTo in |- *.
       intro a.
-      let proof e := &h &a.
-      match (Map.Avl.find &a &m1) with | | u end |- f1.
-      - match (Map.Avl.find &a &m2) with | | w end |- f2.
+      let proof e := h a.
+      match (Map.Avl.find a m1) with | | u end |- f1.
+      - match (Map.Avl.find a m2) with | | w end |- f2.
         + quod idem est.
-        + match &w : Unit with | introduction end.
-          let proof c2 := modus aequans (membership_retrieval &a &m2), &f2.
-          let proof c1 := modus aequans &e, &c2.
-          let proof g := modus aequans (membership_retrieval &a &m1), &c1.
-          leibniz &f1 in &g.
-          ex &g quodlibet.
-      - match &u : Unit with | introduction end.
-        let proof c1 := modus aequans (membership_retrieval &a &m1), &f1.
-        let proof c2 := modus aequans &e, &c1.
-        let proof g := modus aequans (membership_retrieval &a &m2), &c2.
-        ipso &g.
+        + match w : Unit with | introduction end.
+          let proof c2 := modus aequans (membership_retrieval a m2), f2.
+          let proof c1 := modus aequans e, c2.
+          let proof g := modus aequans (membership_retrieval a m1), c1.
+          leibniz f1 in g.
+          ex g quodlibet.
+      - match u : Unit with | introduction end.
+        let proof c1 := modus aequans (membership_retrieval a m1), f1.
+        let proof c2 := modus aequans e, c1.
+        let proof g := modus aequans (membership_retrieval a m2), c2.
+        ipso g.
     }
-    ipso (modus aequans &r, &k).
+    ipso (modus aequans r, k).
 Qed.
 
 End equality. (* Menge.Avl.Law.equality *)
@@ -1182,7 +1182,7 @@ Theorem specification
       List.collect (Iterable.seed s) = s \into \List[A].
 Proof.
   intros A E R O s.
-  ipso (List.Law.collection.identity (&s \into \List[&A])).
+  ipso (List.Law.collection.identity (s \into \List[A])).
 Qed.
 
 End iteration. (* Menge.Avl.Law.iteration *)

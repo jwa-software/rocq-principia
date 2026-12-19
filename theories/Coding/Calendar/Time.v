@@ -252,14 +252,14 @@ Theorem extensionality
       represent.nanoseconds x1 = represent.nanoseconds x2 -> x1 = x2.
 Proof.
   intros x1 x2.
-  match &x1 with | introduction n1 a1 end.
-  match &x2 with | introduction n2 a2 end.
+  match x1 with | introduction n1 a1 end.
+  match x2 with | introduction n2 a2 end.
   unfold represent.nanoseconds in |- *.
   intro e.
-  extro &a2.
-  match &e with | end.
+  extro a2.
+  match e with | end.
   intro a2.
-  leibniz (Assert.Law.uniqueness _ &a1 &a2) in |- *.
+  leibniz (Assert.Law.uniqueness _ a1 a2) in |- *.
   quod idem est.
 Qed.
 
@@ -296,13 +296,13 @@ Lemma division_uniqueness
         -> (n \div d = q) \Conjunction (n \modulo d = r).
 Proof.
   intros n d q r e h.
-  mutatis mutandis (\Nat0.Fast -> \Nat0) in &e, &h.
-  match (Nat0.Law.division.uniqueness _ _ _ _ (&e \conj &h)) with | quotient remainder end.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in e, h.
+  match (Nat0.Law.division.uniqueness _ _ _ _ (e \conj h)) with | quotient remainder end.
   divide et impera.
   - mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
-    ipso &quotient.
+    ipso quotient.
   - mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
-    ipso &remainder.
+    ipso remainder.
 Qed.
 
 (* Time.Law.division_nesting *)
@@ -327,28 +327,28 @@ Lemma division_quotient_boundedness
 Proof.
   intros n d k h.
   match (Ordered.trichotomy (n \div d) (k \into \Nat0.Fast)) with | smaller | rest end.
-  - ipso &smaller.
+  - ipso smaller.
   - lemma above : (k \into \Nat0.Fast) <= n \div d.
     {
-      match &rest with | same | greater end.
-      - leibniz &same in |- *.
+      match rest with | same | greater end.
+      - leibniz same in |- *.
         ipso (Closure.Reflexive.Law.reflexivity _).
-      - disj _, &greater.
+      - disj _, greater.
     }
-    leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation (&d \mul &k)) in &h.
-    leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation &k) in &above.
-    mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &above, &h.
-    let proof fits := modus aequans (Nat0.Law.division.characterization _ _ _), &above.
+    leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation (d \mul k)) in h.
+    leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation k) in above.
+    mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in above, h.
+    let proof fits := modus aequans (Nat0.Law.division.characterization _ _ _), above.
     leibniz
-      <- (Nat0.Law.conversion.from.nat.computation (&k \into \Nat)),
-      <- (Nat0.Law.conversion.from.nat.computation (&d \into \Nat))
-      in &fits.
+      <- (Nat0.Law.conversion.from.nat.computation (k \into \Nat)),
+      <- (Nat0.Law.conversion.from.nat.computation (d \into \Nat))
+      in fits.
     leibniz
       (Nat0.Law.multiplication.commutativity
-        (&k \into \Nat \into \Nat0) (&d \into \Nat \into \Nat0))
-      in &fits.
-    let proof loop := Closure.Reflexive.Law.left.absorption &fits &h.
-    ex (Nat0.Law.order.strict.irreflexivity _ &loop) quodlibet.
+        (k \into \Nat \into \Nat0) (d \into \Nat \into \Nat0))
+      in fits.
+    let proof loop := Closure.Reflexive.Law.left.absorption fits h.
+    ex (Nat0.Law.order.strict.irreflexivity _ loop) quodlibet.
 Qed.
 
 (* A quotient below [k] and a remainder below [d] give a number below
@@ -362,19 +362,19 @@ Lemma division_position
         -> (q \mul (d \into \Nat0.Fast)) \add r < ((d \mul k) \into \Nat0.Fast).
 Proof.
   intros q r d k hq hr.
-  leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation &k) in &hq.
-  leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation &d) in &hr.
+  leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation k) in hq.
+  leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation d) in hr.
   leibniz
-    -> (Nat0.Fast.Law.conversion.from.nat.fast.computation &d),
-    -> (Nat0.Fast.Law.conversion.from.nat.fast.computation (&d \mul &k))
+    -> (Nat0.Fast.Law.conversion.from.nat.fast.computation d),
+    -> (Nat0.Fast.Law.conversion.from.nat.fast.computation (d \mul k))
     in |- *.
-  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &hq, &hr |- *.
-  leibniz (symm (Nat0.Law.conversion.from.nat.computation (&d \into \Nat))) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in hq, hr |- *.
+  leibniz (symm (Nat0.Law.conversion.from.nat.computation (d \into \Nat))) in |- *.
   leibniz
     (Nat0.Law.multiplication.commutativity
-      (&q \into \Nat0) (&d \into \Nat \into \Nat0))
+      (q \into \Nat0) (d \into \Nat \into \Nat0))
     in |- *.
-  ipso (Nat0.Law.order.positional.boundedness _ _ _ _ &hq &hr).
+  ipso (Nat0.Law.order.positional.boundedness _ _ _ _ hq hr).
 Qed.
 
 Module representation. (* Time.Law.representation *)
@@ -386,12 +386,12 @@ Theorem boundedness
   : \forall (x : Time), represent.nanoseconds x < (day's.nanoseconds \into \Nat0.Fast).
 Proof.
   intro x.
-  match &x with | introduction n a end.
+  match x with | introduction n a end.
   unfold represent.nanoseconds in |- *.
-  unfold test.valid in &a.
+  unfold test.valid in a.
   let proof facto
-    := modus aequans (Ordered.reflection &n (day's.nanoseconds \into \Nat0.Fast)),
-    (modus aequans (Assert.Law.specification _), &a).
+    := modus aequans (Ordered.reflection n (day's.nanoseconds \into \Nat0.Fast)),
+    (modus aequans (Assert.Law.specification _), a).
   ipso facto.
 Qed.
 
@@ -404,12 +404,12 @@ Theorem decomposition
         \add (second x \mul (second's.nanoseconds \into \Nat0.Fast)) \add nanosecond x.
 Proof.
   intro x.
-  let n := represent.nanoseconds &x in |- *.
+  let n := represent.nanoseconds x in |- *.
   lemma hours : (hour x \mul (hour's.nanoseconds \into \Nat0.Fast))
     \add (n \modulo hour's.nanoseconds)
     = n.
   {
-    ipso (division_reconstruction &n hour's.nanoseconds).
+    ipso (division_reconstruction n hour's.nanoseconds).
   }
   lemma minutes
     : (minute x \mul (minute's.nanoseconds \into \Nat0.Fast)) \add (n \modulo minute's.nanoseconds)
@@ -419,11 +419,11 @@ Proof.
       : (n \modulo hour's.nanoseconds) \modulo minute's.nanoseconds
           = n \modulo minute's.nanoseconds.
     {
-      ipso (division_nesting &n minute's.nanoseconds hour's.minutes).
+      ipso (division_nesting n minute's.nanoseconds hour's.minutes).
     }
-    let proof r := division_reconstruction (&n \modulo hour's.nanoseconds) minute's.nanoseconds.
-    leibniz &nested in &r.
-    ipso &r.
+    let proof r := division_reconstruction (n \modulo hour's.nanoseconds) minute's.nanoseconds.
+    leibniz nested in r.
+    ipso r.
   }
   lemma seconds
     : (second x \mul (second's.nanoseconds \into \Nat0.Fast)) \add nanosecond x
@@ -433,40 +433,40 @@ Proof.
       : (n \modulo minute's.nanoseconds) \modulo second's.nanoseconds
           = n \modulo second's.nanoseconds.
     {
-      ipso (division_nesting &n second's.nanoseconds minute's.seconds).
+      ipso (division_nesting n second's.nanoseconds minute's.seconds).
     }
     let proof r :=
-      division_reconstruction (&n \modulo minute's.nanoseconds) second's.nanoseconds.
-    leibniz &nested in &r.
-    ipso &r.
+      division_reconstruction (n \modulo minute's.nanoseconds) second's.nanoseconds.
+    leibniz nested in r.
+    ipso r.
   }
   symm in |- *.
-  euclid (hour &x \mul (hour's.nanoseconds \into \Nat0.Fast))
-    \add (minute &x \mul (minute's.nanoseconds \into \Nat0.Fast))
-          \add (second &x \mul (second's.nanoseconds \into \Nat0.Fast)) \add nanosecond &x
-    = (hour &x \mul (hour's.nanoseconds \into \Nat0.Fast))
-      \add (minute &x \mul (minute's.nanoseconds \into \Nat0.Fast))
-        \add ((second &x \mul (second's.nanoseconds \into \Nat0.Fast)) \add nanosecond &x)
+  euclid (hour x \mul (hour's.nanoseconds \into \Nat0.Fast))
+    \add (minute x \mul (minute's.nanoseconds \into \Nat0.Fast))
+          \add (second x \mul (second's.nanoseconds \into \Nat0.Fast)) \add nanosecond x
+    = (hour x \mul (hour's.nanoseconds \into \Nat0.Fast))
+      \add (minute x \mul (minute's.nanoseconds \into \Nat0.Fast))
+        \add ((second x \mul (second's.nanoseconds \into \Nat0.Fast)) \add nanosecond x)
         per Nat0.Fast.Law.addition.associativity
-              ((hour &x \mul (hour's.nanoseconds \into \Nat0.Fast))
-                \add (minute &x \mul (minute's.nanoseconds \into \Nat0.Fast)))
-              (second &x \mul (second's.nanoseconds \into \Nat0.Fast)) (nanosecond &x)
-    = (hour &x \mul (hour's.nanoseconds \into \Nat0.Fast))
-      \add (minute &x \mul (minute's.nanoseconds \into \Nat0.Fast))
-        \add (&n \modulo minute's.nanoseconds)
-        per &seconds
-    = (hour &x \mul (hour's.nanoseconds \into \Nat0.Fast))
+              ((hour x \mul (hour's.nanoseconds \into \Nat0.Fast))
+                \add (minute x \mul (minute's.nanoseconds \into \Nat0.Fast)))
+              (second x \mul (second's.nanoseconds \into \Nat0.Fast)) (nanosecond x)
+    = (hour x \mul (hour's.nanoseconds \into \Nat0.Fast))
+      \add (minute x \mul (minute's.nanoseconds \into \Nat0.Fast))
+        \add (n \modulo minute's.nanoseconds)
+        per seconds
+    = (hour x \mul (hour's.nanoseconds \into \Nat0.Fast))
         \add
-          ((minute &x \mul (minute's.nanoseconds \into \Nat0.Fast))
-            \add (&n \modulo minute's.nanoseconds))
+          ((minute x \mul (minute's.nanoseconds \into \Nat0.Fast))
+            \add (n \modulo minute's.nanoseconds))
         per Nat0.Fast.Law.addition.associativity
-              (hour &x \mul (hour's.nanoseconds \into \Nat0.Fast))
-                (minute &x \mul (minute's.nanoseconds \into \Nat0.Fast))
-              (&n \modulo minute's.nanoseconds)
-    = (hour &x \mul (hour's.nanoseconds \into \Nat0.Fast)) \add (&n \modulo hour's.nanoseconds)
-        per &minutes
-    = &n
-        per &hours.
+              (hour x \mul (hour's.nanoseconds \into \Nat0.Fast))
+                (minute x \mul (minute's.nanoseconds \into \Nat0.Fast))
+              (n \modulo minute's.nanoseconds)
+    = (hour x \mul (hour's.nanoseconds \into \Nat0.Fast)) \add (n \modulo hour's.nanoseconds)
+        per minutes
+    = n
+        per hours.
 Qed.
 
 End nanoseconds. (* Time.Law.representation.nanoseconds *)
@@ -482,9 +482,9 @@ Theorem retraction
   : \forall (x : Time), interpret.nanoseconds (represent.nanoseconds x) = Some x.
 Proof.
   intro x.
-  match &x with | introduction n a end.
+  match x with | introduction n a end.
   unfold represent.nanoseconds, interpret.nanoseconds in |- *.
-  ipso (Assert.Law.guarding.evaluation (test.valid &n) (Time.introduction &n) &a).
+  ipso (Assert.Law.guarding.evaluation (test.valid n) (Time.introduction n) a).
 Qed.
 
 (* Time.Law.interpretation.nanoseconds.specification *)
@@ -495,13 +495,13 @@ Proof.
   intros n x.
   divide et impera.
   - intro h.
-    unfold interpret.nanoseconds in &h.
-    match (Assert.Law.guarding.inversion _ _ _ &h) with | a e end.
-    leibniz (symm &e) in |- *.
+    unfold interpret.nanoseconds in h.
+    match (Assert.Law.guarding.inversion _ _ _ h) with | a e end.
+    leibniz (symm e) in |- *.
     quod idem est.
   - intro e.
-    leibniz (symm &e) in |- *.
-    ipso (retraction &x).
+    leibniz (symm e) in |- *.
+    ipso (retraction x).
 Qed.
 
 End nanoseconds. (* Time.Law.interpretation.nanoseconds *)
@@ -515,8 +515,8 @@ Theorem boundedness : \forall (x : Time), hour x < (day's.hours \into \Nat0.Fast
 Proof.
   intro x.
   let proof facto := division_quotient_boundedness
-    (represent.nanoseconds &x) hour's.nanoseconds day's.hours
-    (representation.nanoseconds.boundedness &x).
+    (represent.nanoseconds x) hour's.nanoseconds day's.hours
+    (representation.nanoseconds.boundedness x).
   ipso facto.
 Qed.
 
@@ -529,9 +529,9 @@ Theorem boundedness : \forall (x : Time), minute x < (hour's.minutes \into \Nat0
 Proof.
   intro x.
   let proof facto := division_quotient_boundedness
-    (represent.nanoseconds &x \modulo hour's.nanoseconds)
+    (represent.nanoseconds x \modulo hour's.nanoseconds)
     minute's.nanoseconds hour's.minutes
-    (division_remainder_boundedness (represent.nanoseconds &x) hour's.nanoseconds).
+    (division_remainder_boundedness (represent.nanoseconds x) hour's.nanoseconds).
   ipso facto.
 Qed.
 
@@ -544,9 +544,9 @@ Theorem boundedness : \forall (x : Time), second x < (minute's.seconds \into \Na
 Proof.
   intro x.
   let proof facto := division_quotient_boundedness
-    (represent.nanoseconds &x \modulo minute's.nanoseconds)
+    (represent.nanoseconds x \modulo minute's.nanoseconds)
     second's.nanoseconds minute's.seconds
-    (division_remainder_boundedness (represent.nanoseconds &x) minute's.nanoseconds).
+    (division_remainder_boundedness (represent.nanoseconds x) minute's.nanoseconds).
   ipso facto.
 Qed.
 
@@ -559,7 +559,7 @@ Theorem boundedness
   : \forall (x : Time), nanosecond x < (second's.nanoseconds \into \Nat0.Fast).
 Proof.
   intro x.
-  ipso (division_remainder_boundedness (represent.nanoseconds &x) second's.nanoseconds).
+  ipso (division_remainder_boundedness (represent.nanoseconds x) second's.nanoseconds).
 Qed.
 
 End nanosecond. (* Time.Law.nanosecond *)
@@ -579,22 +579,22 @@ Proof.
       = true.
   {
     leibniz
-      -> (modus aequans (Ordered.reflection (hour &x) (day's.hours \into \Nat0.Fast)),
-        (hour.boundedness &x)),
-      -> (modus aequans (Ordered.reflection (minute &x) (hour's.minutes \into \Nat0.Fast)),
-        (minute.boundedness &x)),
-      -> (modus aequans (Ordered.reflection (second &x) (minute's.seconds \into \Nat0.Fast)),
-        (second.boundedness &x)),
+      -> (modus aequans (Ordered.reflection (hour x) (day's.hours \into \Nat0.Fast)),
+        (hour.boundedness x)),
+      -> (modus aequans (Ordered.reflection (minute x) (hour's.minutes \into \Nat0.Fast)),
+        (minute.boundedness x)),
+      -> (modus aequans (Ordered.reflection (second x) (minute's.seconds \into \Nat0.Fast)),
+        (second.boundedness x)),
       -> (modus aequans
-        (Ordered.reflection (nanosecond &x) (second's.nanoseconds \into \Nat0.Fast)),
-        (nanosecond.boundedness &x))
+        (Ordered.reflection (nanosecond x) (second's.nanoseconds \into \Nat0.Fast)),
+        (nanosecond.boundedness x))
       in |- *.
     quod idem est.
   }
   unfold make in |- *.
-  leibniz &tests in |- *.
-  leibniz (symm (representation.nanoseconds.decomposition &x)) in |- *.
-  ipso (interpretation.nanoseconds.retraction &x).
+  leibniz tests in |- *.
+  leibniz (symm (representation.nanoseconds.decomposition x)) in |- *.
+  ipso (interpretation.nanoseconds.retraction x).
 Qed.
 
 (* Time.Law.making.specification *)
@@ -607,25 +607,25 @@ Proof.
   intros h m s ns x.
   divide et impera.
   - intro e.
-    unfold make in &e.
-    extro &e.
+    unfold make in e.
+    extro e.
     match
-      ((&h \precedes (day's.hours \into \Nat0.Fast))
-        \and (&m \precedes (hour's.minutes \into \Nat0.Fast))
-        \and (&s \precedes (minute's.seconds \into \Nat0.Fast))
-        \and (&ns \precedes (second's.nanoseconds \into \Nat0.Fast)))
+      ((h \precedes (day's.hours \into \Nat0.Fast))
+        \and (m \precedes (hour's.minutes \into \Nat0.Fast))
+        \and (s \precedes (minute's.seconds \into \Nat0.Fast))
+        \and (ns \precedes (second's.nanoseconds \into \Nat0.Fast)))
     with | | end |- tests.
     + intro e.
-      match (modus aequans (Bool.Law.and.truth.specification _ _), &tests) with | upper tn end.
-      match (modus aequans (Bool.Law.and.truth.specification _ _), &upper) with | top ts end.
-      match (modus aequans (Bool.Law.and.truth.specification _ _), &top) with | _ tm end.
+      match (modus aequans (Bool.Law.and.truth.specification _ _), tests) with | upper tn end.
+      match (modus aequans (Bool.Law.and.truth.specification _ _), upper) with | top ts end.
+      match (modus aequans (Bool.Law.and.truth.specification _ _), top) with | _ tm end.
       let proof bm
-        := modus aequans (Ordered.reflection &m (hour's.minutes \into \Nat0.Fast)), &tm.
+        := modus aequans (Ordered.reflection m (hour's.minutes \into \Nat0.Fast)), tm.
       let proof bs
-        := modus aequans (Ordered.reflection &s (minute's.seconds \into \Nat0.Fast)), &ts.
+        := modus aequans (Ordered.reflection s (minute's.seconds \into \Nat0.Fast)), ts.
       let proof bn
-        := modus aequans (Ordered.reflection &ns (second's.nanoseconds \into \Nat0.Fast)), &tn.
-      let proof c := modus aequans (interpretation.nanoseconds.specification _ &x), &e.
+        := modus aequans (Ordered.reflection ns (second's.nanoseconds \into \Nat0.Fast)), tn.
+      let proof c := modus aequans (interpretation.nanoseconds.specification _ x), e.
       leibniz
         -> (Nat0.Fast.Law.addition.associativity
           ((h \mul (hour's.nanoseconds \into \Nat0.Fast))
@@ -635,12 +635,12 @@ Proof.
           (h \mul (hour's.nanoseconds \into \Nat0.Fast))
             (m \mul (minute's.nanoseconds \into \Nat0.Fast))
           ((s \mul (second's.nanoseconds \into \Nat0.Fast)) \add ns))
-        in &c.
+        in c.
       lemma low
         : (s \mul (second's.nanoseconds \into \Nat0.Fast)) \add ns
           < (minute's.nanoseconds \into \Nat0.Fast).
       {
-        ipso (division_position &s &ns second's.nanoseconds minute's.seconds &bs &bn).
+        ipso (division_position s ns second's.nanoseconds minute's.seconds bs bn).
       }
       lemma middle
         : (m \mul (minute's.nanoseconds \into \Nat0.Fast))
@@ -648,45 +648,45 @@ Proof.
             < (hour's.nanoseconds \into \Nat0.Fast).
       {
         let proof facto := division_position
-          &m ((&s \mul (second's.nanoseconds \into \Nat0.Fast)) \add &ns) minute's.nanoseconds
+          m ((s \mul (second's.nanoseconds \into \Nat0.Fast)) \add ns) minute's.nanoseconds
             hour's.minutes
-          &bm &low.
+          bm low.
         ipso facto.
       }
-      match (division_uniqueness _ hour's.nanoseconds _ _ (symm &c) &middle) with | qh rh end.
-      match (division_uniqueness _ minute's.nanoseconds _ _ (symm &rh) &low) with | qm rm end.
+      match (division_uniqueness _ hour's.nanoseconds _ _ (symm c) middle) with | qh rh end.
+      match (division_uniqueness _ minute's.nanoseconds _ _ (symm rh) low) with | qm rm end.
       lemma inner
         : (represent.nanoseconds x \modulo hour's.nanoseconds) \modulo minute's.nanoseconds
           = represent.nanoseconds x \modulo minute's.nanoseconds.
       {
         let proof facto := division_nesting
-          (represent.nanoseconds &x) minute's.nanoseconds hour's.minutes.
+          (represent.nanoseconds x) minute's.nanoseconds hour's.minutes.
         ipso facto.
       }
-      leibniz &inner in &rm.
-      match (division_uniqueness _ second's.nanoseconds _ _ (symm &rm) &bn) with | qs rs end.
+      leibniz inner in rm.
+      match (division_uniqueness _ second's.nanoseconds _ _ (symm rm) bn) with | qs rs end.
       lemma innermost
         : (represent.nanoseconds x \modulo minute's.nanoseconds) \modulo second's.nanoseconds
           = represent.nanoseconds x \modulo second's.nanoseconds.
       {
         let proof facto := division_nesting
-          (represent.nanoseconds &x) second's.nanoseconds minute's.seconds.
+          (represent.nanoseconds x) second's.nanoseconds minute's.seconds.
         ipso facto.
       }
-      leibniz &innermost in &rs.
-      ipso (&qh \conj (&qm \conj (&qs \conj &rs))).
+      leibniz innermost in rs.
+      ipso (qh \conj (qm \conj (qs \conj rs))).
     + quod est absurdum.
   - intro c.
-    match &c with | eh rest end.
-    match &rest with | em parts end.
-    match &parts with | es ens end.
+    match c with | eh rest end.
+    match rest with | em parts end.
+    match parts with | es ens end.
     leibniz
-      <- &eh,
-      <- &em,
-      <- &es,
-      <- &ens
+      <- eh,
+      <- em,
+      <- es,
+      <- ens
       in |- *.
-    ipso (retraction &x).
+    ipso (retraction x).
 Qed.
 
 End making. (* Time.Law.making *)
@@ -699,12 +699,12 @@ Proof.
   intros x1 x2.
   unfold equal_to in |- *.
   let proof r :=
-    Setoid.Decidable.reflection (represent.nanoseconds &x1) (represent.nanoseconds &x2).
+    Setoid.Decidable.reflection (represent.nanoseconds x1) (represent.nanoseconds x2).
   divide et impera.
   - intro c.
-    ipso (extensionality &x1 &x2 (modus aequans &r, &c)).
+    ipso (extensionality x1 x2 (modus aequans r, c)).
   - intro e.
-    ipso (modus aequans &r, (congru represent.nanoseconds, &e)).
+    ipso (modus aequans r, (congru represent.nanoseconds, e)).
 Qed.
 
 End equality. (* Time.Law.equality *)
@@ -719,8 +719,8 @@ Theorem transitivity
       (x1 < x2)%time -> (x2 < x3)%time -> (x1 < x3)%time.
 Proof.
   intros x1 x2 x3 h1 h2.
-  unfold Precedes in &h1, &h2 |- *.
-  ipso (Nat0.Fast.Law.order.strict.transitivity &h1 &h2).
+  unfold Precedes in h1, h2 |- *.
+  ipso (Nat0.Fast.Law.order.strict.transitivity h1 h2).
 Qed.
 
 
@@ -729,7 +729,7 @@ Theorem irreflexivity : \forall (x : Time), \neg (Precedes x x).
 Proof.
   intro x.
   unfold Precedes in |- *.
-  ipso (Nat0.Fast.Law.order.strict.irreflexivity (represent.nanoseconds &x)).
+  ipso (Nat0.Fast.Law.order.strict.irreflexivity (represent.nanoseconds x)).
 Qed.
 
 (* Time.Law.order.strict.trichotomy *)
@@ -739,13 +739,13 @@ Theorem trichotomy
 Proof.
   intros x1 x2.
   let proof t :=
-    Nat0.Fast.Law.order.strict.trichotomy (represent.nanoseconds &x1)
-      (represent.nanoseconds &x2).
-  match &t : Disjunction with | introduction_left less | introduction_right rest end.
-  - disj &less, _.
-  - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
-    + ipso (_ \disj ((extensionality &x1 &x2 &equal) \disj _)).
-    + ipso (_ \disj (_ \disj &greater)).
+    Nat0.Fast.Law.order.strict.trichotomy (represent.nanoseconds x1)
+      (represent.nanoseconds x2).
+  match t : Disjunction with | introduction_left less | introduction_right rest end.
+  - disj less, _.
+  - match rest : Disjunction with | introduction_left equal | introduction_right greater end.
+    + ipso (_ \disj ((extensionality x1 x2 equal) \disj _)).
+    + ipso (_ \disj (_ \disj greater)).
 Qed.
 
 (* Time.Law.order.strict.reflection *)
@@ -754,7 +754,7 @@ Theorem reflection : \forall (x1 : Time) (x2 : Time),
 Proof.
   intros x1 x2.
   unfold precedes, Precedes in |- *.
-  ipso (Ordered.reflection (represent.nanoseconds &x1) (represent.nanoseconds &x2)).
+  ipso (Ordered.reflection (represent.nanoseconds x1) (represent.nanoseconds x2)).
 Qed.
 
 End strict. (* Time.Law.order.strict *)
@@ -900,11 +900,11 @@ Lemma floored_reconstruction
         = n.
 Proof.
   intros n d.
-  leibniz (Bin.Signed.Law.conversion.from.nat.fast.computation &d) in |- *.
+  leibniz (Bin.Signed.Law.conversion.from.nat.fast.computation d) in |- *.
   mutatis mutandis (Bin.Signed -> \Integer) in |- *.
   let proof facto
     := Integer.Law.division.floored.dividend.reconstruction
-      (&n \into \Integer) (&d \into \Nat).
+      (n \into \Integer) (d \into \Nat).
   ipso facto.
 Qed.
 
@@ -927,14 +927,14 @@ Lemma floored_uniqueness
       -> Bin.Signed.divide.floored n d = q \Conjunction Bin.Signed.modulo.floored n d = r.
 Proof.
   intros n d q r e h.
-  leibniz (Bin.Signed.Law.conversion.from.nat.fast.computation &d) in &e.
-  mutatis mutandis (Bin.Signed -> \Integer), (\Nat0.Fast -> \Nat0) in &e, &h.
-  match (Integer.Law.division.floored.uniqueness _ _ _ _ &e &h) with | quotient remainder end.
+  leibniz (Bin.Signed.Law.conversion.from.nat.fast.computation d) in e.
+  mutatis mutandis (Bin.Signed -> \Integer), (\Nat0.Fast -> \Nat0) in e, h.
+  match (Integer.Law.division.floored.uniqueness _ _ _ _ e h) with | quotient remainder end.
   divide et impera.
   - mutatis mutandis (Bin.Signed -> \Integer) in |- *.
-    ipso &quotient.
+    ipso quotient.
   - mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
-    ipso &remainder.
+    ipso remainder.
 Qed.
 
 (* The remainder of a moment by a day is a time of day; [time] gives this
@@ -950,8 +950,8 @@ Proof.
   let proof facto := modus aequans (Assert.Law.specification _),
     (modus aequans
       (Ordered.reflection
-        (Bin.Signed.modulo.floored &n day's.nanoseconds) (day's.nanoseconds \into \Nat0.Fast)),
-      (floored_remainder_boundedness &n day's.nanoseconds)).
+        (Bin.Signed.modulo.floored n day's.nanoseconds) (day's.nanoseconds \into \Nat0.Fast)),
+      (floored_remainder_boundedness n day's.nanoseconds)).
   ipso facto.
 Qed.
 
@@ -974,11 +974,11 @@ Theorem extensionality
       represent.nanoseconds u1 = represent.nanoseconds u2 -> u1 = u2.
 Proof.
   intros u1 u2.
-  match &u1 with | introduction n1 end.
-  match &u2 with | introduction n2 end.
+  match u1 with | introduction n1 end.
+  match u2 with | introduction n2 end.
   unfold represent.nanoseconds in |- *.
   intro e.
-  ipso (congru Unix.introduction, &e).
+  ipso (congru Unix.introduction, e).
 Qed.
 
 Module making. (* Time.Unix.Law.making *)
@@ -987,8 +987,8 @@ Module making. (* Time.Unix.Law.making *)
 Theorem retraction : \forall (u : Unix), make (day u) (time u) = u.
 Proof.
   intro u.
-  match &u with | introduction n end.
-  ipso (congru Unix.introduction, (Law1.floored_reconstruction &n day's.nanoseconds)).
+  match u with | introduction n end.
+  ipso (congru Unix.introduction, (Law1.floored_reconstruction n day's.nanoseconds)).
 Qed.
 
 (* Time.Unix.Law.making.specification *)
@@ -999,24 +999,24 @@ Proof.
   intros d t u.
   divide et impera.
   - intro e.
-    leibniz (symm &e) in |- *.
+    leibniz (symm e) in |- *.
     match
       (Law1.floored_uniqueness
-        ((&d \mul (day's.nanoseconds \into Bin.Signed))
-          \add (Time.represent.nanoseconds &t \into Bin.Signed))
-        day's.nanoseconds &d (Time.represent.nanoseconds &t)
-        (refl _) (Time.Law.representation.nanoseconds.boundedness &t))
+        ((d \mul (day's.nanoseconds \into Bin.Signed))
+          \add (Time.represent.nanoseconds t \into Bin.Signed))
+        day's.nanoseconds d (Time.represent.nanoseconds t)
+        (refl _) (Time.Law.representation.nanoseconds.boundedness t))
     with | quotient remainder end.
     divide et impera.
-    + ipso &quotient.
-    + ipso (Time.Law.extensionality (time (make &d &t)) &t &remainder).
+    + ipso quotient.
+    + ipso (Time.Law.extensionality (time (make d t)) t remainder).
   - intro c.
-    match &c with | ed et end.
+    match c with | ed et end.
     leibniz
-      <- &ed,
-      <- &et
+      <- ed,
+      <- et
       in |- *.
-    ipso (retraction &u).
+    ipso (retraction u).
 Qed.
 
 End making. (* Time.Unix.Law.making *)
@@ -1029,12 +1029,12 @@ Proof.
   intros u1 u2.
   unfold equal_to in |- *.
   let proof r :=
-    Setoid.Decidable.reflection (represent.nanoseconds &u1) (represent.nanoseconds &u2).
+    Setoid.Decidable.reflection (represent.nanoseconds u1) (represent.nanoseconds u2).
   divide et impera.
   - intro c.
-    ipso (extensionality &u1 &u2 (modus aequans &r, &c)).
+    ipso (extensionality u1 u2 (modus aequans r, c)).
   - intro e.
-    ipso (modus aequans &r, (congru represent.nanoseconds, &e)).
+    ipso (modus aequans r, (congru represent.nanoseconds, e)).
 Qed.
 
 End equality. (* Time.Unix.Law.equality *)
@@ -1049,8 +1049,8 @@ Theorem transitivity
       (u1 < u2)%unix -> (u2 < u3)%unix -> (u1 < u3)%unix.
 Proof.
   intros u1 u2 u3 h1 h2.
-  unfold Precedes in &h1, &h2 |- *.
-  ipso (Bin.Signed.Law.order.strict.transitivity &h1 &h2).
+  unfold Precedes in h1, h2 |- *.
+  ipso (Bin.Signed.Law.order.strict.transitivity h1 h2).
 Qed.
 
 
@@ -1059,7 +1059,7 @@ Theorem irreflexivity : \forall (u : Unix), \neg (Precedes u u).
 Proof.
   intro u.
   unfold Precedes in |- *.
-  ipso (Bin.Signed.Law.order.strict.irreflexivity (represent.nanoseconds &u)).
+  ipso (Bin.Signed.Law.order.strict.irreflexivity (represent.nanoseconds u)).
 Qed.
 
 (* Time.Unix.Law.order.strict.trichotomy *)
@@ -1069,13 +1069,13 @@ Theorem trichotomy
 Proof.
   intros u1 u2.
   let proof t :=
-    Bin.Signed.Law.order.strict.trichotomy (represent.nanoseconds &u1)
-      (represent.nanoseconds &u2).
-  match &t : Disjunction with | introduction_left less | introduction_right rest end.
-  - disj &less, _.
-  - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
-    + ipso (_ \disj ((extensionality &u1 &u2 &equal) \disj _)).
-    + ipso (_ \disj (_ \disj &greater)).
+    Bin.Signed.Law.order.strict.trichotomy (represent.nanoseconds u1)
+      (represent.nanoseconds u2).
+  match t : Disjunction with | introduction_left less | introduction_right rest end.
+  - disj less, _.
+  - match rest : Disjunction with | introduction_left equal | introduction_right greater end.
+    + ipso (_ \disj ((extensionality u1 u2 equal) \disj _)).
+    + ipso (_ \disj (_ \disj greater)).
 Qed.
 
 (* Time.Unix.Law.order.strict.reflection *)
@@ -1084,7 +1084,7 @@ Theorem reflection : \forall (u1 : Unix) (u2 : Unix),
 Proof.
   intros u1 u2.
   unfold precedes, Precedes in |- *.
-  ipso (Ordered.reflection (represent.nanoseconds &u1) (represent.nanoseconds &u2)).
+  ipso (Ordered.reflection (represent.nanoseconds u1) (represent.nanoseconds u2)).
 Qed.
 
 End strict. (* Time.Unix.Law.order.strict *)

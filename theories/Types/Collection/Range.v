@@ -138,68 +138,68 @@ Theorem wf
 Proof.
   intros A step.
   lemma decrease
-    : \forall (s' : &A \Product \Nat0.Fast \Product \Nat.Fast)
-        (s : &A \Product \Nat0.Fast \Product \Nat.Fast),
-        (\forsome (a : &A), next &step s = Some (a \product s')) ->
+    : \forall (s' : A \Product \Nat0.Fast \Product \Nat.Fast)
+        (s : A \Product \Nat0.Fast \Product \Nat.Fast),
+        (\forsome (a : A), next step s = Some (a \product s')) ->
         (\pi_2 (\pi_1 s') < \pi_2 (\pi_1 s))%nat0_fast.
   {
     intros s' s h.
-    match &h with | a e end.
-    match &s with | p d end.
-    match &p with | c k end.
-    match &k with | | q end.
-    - ex &e quodlibet.
-    - unfold next in &e.
-      let proof same := Option.Law.some.injectivity &e.
-      congru \pi_2, &same |- later.
-      simpl &later.
-      leibniz (symm &later) in |- *.
+    match h with | a e end.
+    match s with | p d end.
+    match p with | c k end.
+    match k with | | q end.
+    - ex e quodlibet.
+    - unfold next in e.
+      let proof same := Option.Law.some.injectivity e.
+      congru \pi_2, same |- later.
+      simpl later.
+      leibniz (symm later) in |- *.
       simpl.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       match (Ordered.trichotomy
-              (&d \into \Nat0.Fast \into \Nat0)
-              (&q \into \Nat0.Fast \into \Nat0))
+              (d \into \Nat0.Fast \into \Nat0)
+              (q \into \Nat0.Fast \into \Nat0))
         with | below | rest end.
       + let proof whole
           :=
             Nat0.Law.subtraction.saturating.specification
-              (Closure.Reflexive.Law.inclusion _ _ &below).
+              (Closure.Reflexive.Law.inclusion _ _ below).
         unfold Nat0.LessThan in |- *.
-        exists (&d \into \Nat).
-        ipso (trans (Nat0.Law.addition.commutativity _ _), &whole).
+        exists (d \into \Nat).
+        ipso (trans (Nat0.Law.addition.commutativity _ _), whole).
       + lemma short
-          : ((&q \into \Nat0.Fast \into \Nat0) <= (&d \into \Nat0.Fast \into \Nat0))%n0.
+          : ((q \into \Nat0.Fast \into \Nat0) <= (d \into \Nat0.Fast \into \Nat0))%n0.
         {
-          match &rest with | equal | above end.
-          - leibniz &equal in |- *.
+          match rest with | equal | above end.
+          - leibniz equal in |- *.
             ipso ((refl _) \disj _).
-          - disj _, &above.
+          - disj _, above.
         }
-        leibniz (Nat0.Law.subtraction.saturating.truncation &short) in |- *.
+        leibniz (Nat0.Law.subtraction.saturating.truncation short) in |- *.
         unfold Nat0.LessThan in |- *.
-        exists (&q \into \Nat).
+        exists (q \into \Nat).
         quod idem est.
   }
   lemma reach
     : \forall (b : \Nat0.Fast),
         Accessible (<)%nat0_fast b ->
-        \forall (s : &A \Product \Nat0.Fast \Product \Nat.Fast),
+        \forall (s : A \Product \Nat0.Fast \Product \Nat.Fast),
           (\pi_2 (\pi_1 s) < b)%nat0_fast ->
           Accessible
-            (\fun (s' : &A \Product \Nat0.Fast \Product \Nat.Fast)
-              (s : &A \Product \Nat0.Fast \Product \Nat.Fast) .
-              \forsome (a : &A), next &step s = Some (a \product s'))
+            (\fun (s' : A \Product \Nat0.Fast \Product \Nat.Fast)
+              (s : A \Product \Nat0.Fast \Product \Nat.Fast) .
+              \forsome (a : A), next step s = Some (a \product s'))
             s.
   {
     lemma descent
       : Induction.Step (<)%nat0_fast
           (\fun (b : \Nat0.Fast) .
-            \forall (s : &A \Product \Nat0.Fast \Product \Nat.Fast),
+            \forall (s : A \Product \Nat0.Fast \Product \Nat.Fast),
               (\pi_2 (\pi_1 s) < b)%nat0_fast ->
               Accessible
-                (\fun (s' : &A \Product \Nat0.Fast \Product \Nat.Fast)
-                  (s : &A \Product \Nat0.Fast \Product \Nat.Fast) .
-                  \forsome (a : &A), next &step s = Some (a \product s'))
+                (\fun (s' : A \Product \Nat0.Fast \Product \Nat.Fast)
+                  (s : A \Product \Nat0.Fast \Product \Nat.Fast) .
+                  \forsome (a : A), next step s = Some (a \product s'))
                 s).
     {
       intros b recurse s r.
@@ -210,7 +210,7 @@ Proof.
       ipso facto.
     }
     intros b a.
-    ipso (Accessible.recursion &descent &b &a).
+    ipso (Accessible.recursion descent b a).
   }
   ipso {| WF.accessibility :=
             \fun (s : A \Product \Nat0.Fast \Product \Nat.Fast) .
@@ -294,60 +294,60 @@ Theorem membership
 Proof.
   intros A step x bound.
   lemma additivity
-    : \forall (m : \Nat0.Fast) (n : \Nat0.Fast) (a : &A),
-        advance &step m (advance &step n a) = advance &step (m \add n) a.
+    : \forall (m : \Nat0.Fast) (n : \Nat0.Fast) (a : A),
+        advance step m (advance step n a) = advance step (m \add n) a.
   {
     lemma pointwise
-      : \forall (k : \Nat0.Fast) (a : &A),
-          advance &step k a
+      : \forall (k : \Nat0.Fast) (a : A),
+          advance step k a
           = Power.nat0 (\compose) (\identity)
-              (k \into \Nat0) &step a.
+              (k \into \Nat0) step a.
     {
       intros k a.
       unfold advance in |- *.
       let proof facto := congru (\fun (f : A -> A) . f a),
-        (Power.Law.nat0.fast.conversion (op := (\compose)) (e := (\identity)) &step &k).
+        (Power.Law.nat0.fast.conversion (op := (\compose)) (e := (\identity)) step k).
       ipso facto.
     }
     intros m n a.
     leibniz
-      -> (&pointwise &m (advance &step &n &a)),
-      -> (&pointwise &n &a),
-      -> (&pointwise (&m \add &n) &a),
-      -> (Nat0.Fast.Law.conversion.addition &m &n)
+      -> (pointwise m (advance step n a)),
+      -> (pointwise n a),
+      -> (pointwise (m \add n) a),
+      -> (Nat0.Fast.Law.conversion.addition m n)
       in |- *.
     let proof facto := congru (\fun (f : A -> A) . f a),
-      (Power.Law.nat0.exponent.addition (op := (\compose)) (e := (\identity)) &step
-        (&m \into \Nat0) (&n \into \Nat0)).
+      (Power.Law.nat0.exponent.addition (op := (\compose)) (e := (\identity)) step
+        (m \into \Nat0) (n \into \Nat0)).
     ipso facto.
   }
   lemma nothing : \forall (a : \Nat0), \neg (a < 0)%n0.
   {
     intro a.
     intro h.
-    unfold Nat0.LessThan in &h.
-    match &h with | t e end.
-    match &a with | | q end; ex &e quodlibet.
+    unfold Nat0.LessThan in h.
+    match h with | t e end.
+    match a with | | q end; ex e quodlibet.
   }
   lemma positivity : \forall (p : \Nat.Fast), (0 < (p \into \Nat0.Fast))%nat0_fast.
   {
     intro p.
     unfold Nat0.Fast.LessThan in |- *.
-    exists &p.
+    exists p.
     quod idem est.
   }
   lemma unity : \forall (t : \Nat), (1 <= (t \into \Nat0))%n0.
   {
     intro t.
-    match &t with | One | Successor u end.
+    match t with | One | Successor u end.
     - ipso ((refl _) \disj _).
     - lemma below : (1 < ((Nat.Successor u) \into \Nat0))%n0.
       {
         unfold Nat0.LessThan in |- *.
-        exists &u.
+        exists u.
         quod idem est.
       }
-      disj _, &below.
+      disj _, below.
   }
   lemma decrease
     : \forall (p : \Nat.Fast) (d : \Nat.Fast),
@@ -357,27 +357,27 @@ Proof.
     intros p d.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     match (Ordered.trichotomy
-            (&d \into \Nat0.Fast \into \Nat0)
-            (&p \into \Nat0.Fast \into \Nat0))
+            (d \into \Nat0.Fast \into \Nat0)
+            (p \into \Nat0.Fast \into \Nat0))
       with | below | rest end.
     - let proof whole
         :=
           Nat0.Law.subtraction.saturating.specification
-            (Closure.Reflexive.Law.inclusion _ _ &below).
+            (Closure.Reflexive.Law.inclusion _ _ below).
       unfold Nat0.LessThan in |- *.
-      exists (&d \into \Nat).
-      ipso (trans (Nat0.Law.addition.commutativity _ _), &whole).
+      exists (d \into \Nat).
+      ipso (trans (Nat0.Law.addition.commutativity _ _), whole).
     - lemma short
-        : ((&p \into \Nat0.Fast \into \Nat0) <= (&d \into \Nat0.Fast \into \Nat0))%n0.
+        : ((p \into \Nat0.Fast \into \Nat0) <= (d \into \Nat0.Fast \into \Nat0))%n0.
       {
-        match &rest with | equal | above end.
-        - leibniz &equal in |- *.
+        match rest with | equal | above end.
+        - leibniz equal in |- *.
           ipso ((refl _) \disj _).
-        - disj _, &above.
+        - disj _, above.
       }
-      leibniz (Nat0.Law.subtraction.saturating.truncation &short) in |- *.
+      leibniz (Nat0.Law.subtraction.saturating.truncation short) in |- *.
       unfold Nat0.LessThan in |- *.
-      exists (&p \into \Nat).
+      exists (p \into \Nat).
       quod idem est.
   }
   lemma succession
@@ -389,9 +389,9 @@ Proof.
     mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
     leibniz
       -> (Nat0.Law.multiplication.right.distributivity.over.addition
-        (&d \into \Nat0.Fast \into \Nat0) (&j \into \Nat0)
+        (d \into \Nat0.Fast \into \Nat0) (j \into \Nat0)
         1%n0),
-      -> (Nat0.Law.multiplication.left.identity (&d \into \Nat0.Fast \into \Nat0))
+      -> (Nat0.Law.multiplication.left.identity (d \into \Nat0.Fast \into \Nat0))
       in |- *.
     quod idem est.
   }
@@ -404,50 +404,50 @@ Proof.
     intros a p d.
     divide et impera.
     - intro h.
-      mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
+      mutatis mutandis (\Nat0.Fast -> \Nat0) in h |- *.
       let proof under
-        := Nat0.Law.addition.right.order.extensivity (&a \into \Nat0)
-          (&d \into \Nat0.Fast \into \Nat0).
-      let proof inside := Closure.Reflexive.Law.left.absorption &under &h.
+        := Nat0.Law.addition.right.order.extensivity (a \into \Nat0)
+          (d \into \Nat0.Fast \into \Nat0).
+      let proof inside := Closure.Reflexive.Law.left.absorption under h.
       let proof whole
         :=
           Nat0.Law.subtraction.saturating.specification
-            (Closure.Reflexive.Law.inclusion _ _ &inside).
+            (Closure.Reflexive.Law.inclusion _ _ inside).
       leibniz?
-        &whole,
-        (Nat0.Law.addition.commutativity (&a \into \Nat0)
-          (&d \into \Nat0.Fast \into \Nat0))
-        in &h.
-      ipso (Nat0.Law.addition.order.strict.cancellation _ _ _ &h).
+        whole,
+        (Nat0.Law.addition.commutativity (a \into \Nat0)
+          (d \into \Nat0.Fast \into \Nat0))
+        in h.
+      ipso (Nat0.Law.addition.order.strict.cancellation _ _ _ h).
     - intro h.
-      mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
+      mutatis mutandis (\Nat0.Fast -> \Nat0) in h |- *.
       match (Ordered.trichotomy
-              (&d \into \Nat0.Fast \into \Nat0)
-              (&p \into \Nat0.Fast \into \Nat0))
+              (d \into \Nat0.Fast \into \Nat0)
+              (p \into \Nat0.Fast \into \Nat0))
         with | below | rest end.
       + let proof whole
           :=
             Nat0.Law.subtraction.saturating.specification
-              (Closure.Reflexive.Law.inclusion _ _ &below).
+              (Closure.Reflexive.Law.inclusion _ _ below).
         let proof raised
           := Nat0.Law.addition.order.strict.monotonicity
-            (&d \into \Nat0.Fast \into \Nat0) _ _ &h.
+            (d \into \Nat0.Fast \into \Nat0) _ _ h.
         leibniz
-          -> &whole,
+          -> whole,
           -> (Nat0.Law.addition.commutativity
-            (&d \into \Nat0.Fast \into \Nat0) (&a \into \Nat0))
-          in &raised.
-        ipso &raised.
+            (d \into \Nat0.Fast \into \Nat0) (a \into \Nat0))
+          in raised.
+        ipso raised.
       + lemma short
-          : ((&p \into \Nat0.Fast \into \Nat0) <= (&d \into \Nat0.Fast \into \Nat0))%n0.
+          : ((p \into \Nat0.Fast \into \Nat0) <= (d \into \Nat0.Fast \into \Nat0))%n0.
         {
-          match &rest with | equal | above end.
-          - leibniz &equal in |- *.
+          match rest with | equal | above end.
+          - leibniz equal in |- *.
             ipso ((refl _) \disj _).
-          - disj _, &above.
+          - disj _, above.
         }
-        leibniz (Nat0.Law.subtraction.saturating.truncation &short) in &h.
-        ex (&nothing _ &h) quodlibet.
+        leibniz (Nat0.Law.subtraction.saturating.truncation short) in h.
+        ex (nothing _ h) quodlibet.
   }
   lemma predecessor
     : \forall (q : \Nat.Fast),
@@ -456,72 +456,72 @@ Proof.
     intro q.
     mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
     let proof whole
-      := Nat0.Law.subtraction.saturating.specification (&unity (&q \into \Nat)).
-    ipso (trans (Nat0.Law.addition.commutativity _ _), &whole).
+      := Nat0.Law.subtraction.saturating.specification (unity (q \into \Nat)).
+    ipso (trans (Nat0.Law.addition.commutativity _ _), whole).
   }
   lemma descent
     : Induction.Step (<)%nat0_fast
         (\fun (k : \Nat0.Fast) .
-          \forall (c : &A) (d : \Nat.Fast),
-            &x \in List.collect (I := iterator &step) ((c \product k) \product d)
+          \forall (c : A) (d : \Nat.Fast),
+            x \in List.collect (I := iterator step) ((c \product k) \product d)
             \Biconditional \forsome (j : \Nat0.Fast),
                   (j \mul (d \into \Nat0.Fast) < k)%nat0_fast
-                  \Conjunction &x = advance &step (j \mul (d \into \Nat0.Fast)) c).
+                  \Conjunction x = advance step (j \mul (d \into \Nat0.Fast)) c).
   {
     intros k recurse c d.
-    match &k with | | p end.
+    match k with | | p end.
     - leibniz
-        (List.Law.collection.exhaustion (I := iterator &step)
-          ((&c \product Nat0.Fast.Zero) \product &d)
+        (List.Law.collection.exhaustion (I := iterator step)
+          ((c \product Nat0.Fast.Zero) \product d)
           (Identity.reflexivity _))
         in |- *.
       divide et impera.
       + quod est absurdum.
       + intro h.
-        match &h with | j b end.
-        match &b with | below _ end.
-        mutatis mutandis (\Nat0.Fast -> \Nat0) in &below.
-        ex (&nothing _ &below) quodlibet.
+        match h with | j b end.
+        match b with | below _ end.
+        mutatis mutandis (\Nat0.Fast -> \Nat0) in below.
+        ex (nothing _ below) quodlibet.
     - leibniz
-        (List.Law.collection.recurrence (I := iterator &step)
-          ((&c \product (Nat0.Fast.Positive &p)) \product &d) &c
-          (((advance &step (&d \into \Nat0.Fast) &c) \product
-            (Nat0.Fast.sub.saturating (&p \into \Nat0.Fast) (&d \into \Nat0.Fast))) \product &d)
+        (List.Law.collection.recurrence (I := iterator step)
+          ((c \product (Nat0.Fast.Positive p)) \product d) c
+          (((advance step (d \into \Nat0.Fast) c) \product
+            (Nat0.Fast.sub.saturating (p \into \Nat0.Fast) (d \into \Nat0.Fast))) \product d)
           (Identity.reflexivity _))
         in |- *.
       let proof ih
-        := &recurse (Nat0.Fast.sub.saturating (&p \into \Nat0.Fast) (&d \into \Nat0.Fast))
-          (&decrease &p &d) (advance &step (&d \into \Nat0.Fast) &c) &d.
+        := recurse (Nat0.Fast.sub.saturating (p \into \Nat0.Fast) (d \into \Nat0.Fast))
+          (decrease p d) (advance step (d \into \Nat0.Fast) c) d.
       leibniz
-        (List.Law.membership.case.recurrence &x &c
-          (List.collect (I := iterator &step)
-            (((advance &step (&d \into \Nat0.Fast) &c) \product
-              (Nat0.Fast.sub.saturating (&p \into \Nat0.Fast) (&d \into \Nat0.Fast))) \product &d)))
+        (List.Law.membership.case.recurrence x c
+          (List.collect (I := iterator step)
+            (((advance step (d \into \Nat0.Fast) c) \product
+              (Nat0.Fast.sub.saturating (p \into \Nat0.Fast) (d \into \Nat0.Fast))) \product d)))
         in |- *.
       divide et impera.
       + intro h.
-        match &h with | same | later end.
+        match h with | same | later end.
         * exists Nat0.Fast.Zero.
-          ipso ((&positivity &p) \conj &same).
-        * let proof r := modus aequans &ih, &later.
-          match &r with | j b end.
-          match &b with | below e end.
-          exists (&j \add 1)%nat0_fast.
+          ipso ((positivity p) \conj same).
+        * let proof r := modus aequans ih, later.
+          match r with | j b end.
+          match b with | below e end.
+          exists (j \add 1)%nat0_fast.
           divide et impera.
           --
-            leibniz (&succession &j &d) in |- *.
-            ipso (modus aequans (&shift (&j \mul (&d \into \Nat0.Fast)) &p &d), &below).
+            leibniz (succession j d) in |- *.
+            ipso (modus aequans (shift (j \mul (d \into \Nat0.Fast)) p d), below).
           --
             leibniz?
-              (&succession &j &d),
-              (&additivity (&j \mul (&d \into \Nat0.Fast)) (&d \into \Nat0.Fast) &c)
+              (succession j d),
+              (additivity (j \mul (d \into \Nat0.Fast)) (d \into \Nat0.Fast) c)
               in |- *.
-            ipso &e.
+            ipso e.
       + intro h.
-        match &h with | j b end.
-        match &b with | below e end.
-        match &j with | | q end.
-        * disj &e, _.
+        match h with | j b end.
+        match b with | below e end.
+        match j with | | q end.
+        * disj e, _.
         * lemma witness
             : \forsome (j : \Nat0.Fast),
                 (j \mul (d \into \Nat0.Fast)
@@ -530,25 +530,25 @@ Proof.
                 \Conjunction x = advance step (j \mul (d \into \Nat0.Fast))
                                   (advance step (d \into \Nat0.Fast) c).
           {
-            exists (Nat0.Fast.sub.saturating (&q \into \Nat0.Fast) 1%nat0_fast).
-            leibniz (symm (Nat0.Fast.Law.conversion.from.nat.fast.computation &q)) in &below, &e.
-            leibniz (symm (&predecessor &q)) in &below, &e.
-            leibniz (&succession (Nat0.Fast.sub.saturating (&q \into \Nat0.Fast) 1%nat0_fast) &d)
-              in &below, &e.
+            exists (Nat0.Fast.sub.saturating (q \into \Nat0.Fast) 1%nat0_fast).
+            leibniz (symm (Nat0.Fast.Law.conversion.from.nat.fast.computation q)) in below, e.
+            leibniz (symm (predecessor q)) in below, e.
+            leibniz (succession (Nat0.Fast.sub.saturating (q \into \Nat0.Fast) 1%nat0_fast) d)
+              in below, e.
             divide et impera.
-            - ipso (modus aequans (&shift _ &p &d), &below).
+            - ipso (modus aequans (shift _ p d), below).
             - leibniz
-                (&additivity
-                  (Nat0.Fast.sub.saturating (&q \into \Nat0.Fast) 1%nat0_fast
-                    \mul (&d \into \Nat0.Fast))%nat0_fast
-                  (&d \into \Nat0.Fast) &c)
+                (additivity
+                  (Nat0.Fast.sub.saturating (q \into \Nat0.Fast) 1%nat0_fast
+                    \mul (d \into \Nat0.Fast))%nat0_fast
+                  (d \into \Nat0.Fast) c)
                 in |- *.
-              ipso &e.
+              ipso e.
           }
-          ipso (_ \disj (modus aequans &ih, &witness)).
+          ipso (_ \disj (modus aequans ih, witness)).
   }
   intros c d.
-  ipso (Accessible.recursion &descent &bound (WF.accessibility &bound) &c &d).
+  ipso (Accessible.recursion descent bound (WF.accessibility bound) c d).
 Qed.
 
 End collection. (* Range.Law.collection *)
@@ -564,8 +564,8 @@ Theorem membership
       x \in (r \into \List[A]) \Biconditional x \in r.
 Proof.
   intros A E step steps x r.
-  match &r with | introduction a b d end.
-  ipso (collection.membership &step &x (&steps &a &b) &a &d).
+  match r with | introduction a b d end.
+  ipso (collection.membership step x (steps a b) a d).
 Qed.
 
 End list. (* Range.Law.conversion.list *)
@@ -595,36 +595,36 @@ Theorem reflection
 Proof.
   intros A E step steps x r.
   lemma listed
-    : \forall (l : \List[&A]),
-        Assert (List.fold.right (\fun (y : &A) (b : \Bool) . (&x == y) \or b) false l)
-        \Biconditional &x \in l.
+    : \forall (l : \List[A]),
+        Assert (List.fold.right (\fun (y : A) (b : \Bool) . (x == y) \or b) false l)
+        \Biconditional x \in l.
   {
     intro l.
-    match &l with | | y l' by IH end by List.induction.
+    match l with | | y l' by IH end by List.induction.
     - simpl.
       divide et impera.
       + quod est absurdum.
       + intro h.
-        ex &h quodlibet.
-    - lemma head : Assert (&x == &y) \Biconditional &x = &y.
+        ex h quodlibet.
+    - lemma head : Assert (x == y) \Biconditional x = y.
       {
         let proof facto
           :=
             Biconditional.Law.transitivity (Assert.Law.specification _)
-              (Setoid.Decidable.reflection &x &y).
+              (Setoid.Decidable.reflection x y).
         ipso facto.
       }
       leibniz
-        (List.Law.folding.right.case.recurrence (\fun (z : &A) (b : \Bool) . (&x == z) \or b) false &y &l')
+        (List.Law.folding.right.case.recurrence (\fun (z : A) (b : \Bool) . (x == z) \or b) false y l')
         in |- *.
       ipso
         (Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
-          (Disjunction.Law.congruence &head &IH)).
+          (Disjunction.Law.congruence head IH)).
   }
   apply \delta-reduction belongs_to to |- *.
   apply \beta-reduction to |- *.
   let proof facto := Biconditional.Law.transitivity
-    (&listed (&r \into \List[&A])) (conversion.list.membership &x &r).
+    (listed (r \into \List[A])) (conversion.list.membership x r).
   ipso facto.
 Qed.
 
@@ -777,45 +777,45 @@ Theorem membership
       x \in (r \into \List[A]) \Biconditional x \in r.
 Proof.
   intros A E step steps x r.
-  match &r with | introduction a b d end.
+  match r with | introduction a b d end.
   lemma discrete
     : \forall (j : \Nat0.Fast),
-        (j \mul (&d \into \Nat0.Fast) < &steps &a &b \add 1)%nat0_fast
-        \Biconditional (j \mul (&d \into \Nat0.Fast) <= &steps &a &b)%nat0_fast.
+        (j \mul (d \into \Nat0.Fast) < steps a b \add 1)%nat0_fast
+        \Biconditional (j \mul (d \into \Nat0.Fast) <= steps a b)%nat0_fast.
   {
     intro j.
     divide et impera;
       intro h;
-      mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &h |- *;
-      ipso (modus aequans (Nat0.Law.order.discreteness _ _), &h).
+      mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in h |- *;
+      ipso (modus aequans (Nat0.Law.order.discreteness _ _), h).
   }
   let proof walk
-    := Range.Law.collection.membership &step &x (&steps &a &b \add 1)%nat0_fast &a &d.
+    := Range.Law.collection.membership step x (steps a b \add 1)%nat0_fast a d.
   divide et impera.
   - intro h.
-    match (modus aequans &walk, &h) with | j both end.
-    match &both with | below e end.
+    match (modus aequans walk, h) with | j both end.
+    match both with | below e end.
     lemma witness
       : \forsome (i : \Nat0.Fast),
-          (i \mul (&d \into \Nat0.Fast) <= &steps &a &b)%nat0_fast
-          \Conjunction &x = Range.advance &step (i \mul (&d \into \Nat0.Fast)) &a.
+          (i \mul (d \into \Nat0.Fast) <= steps a b)%nat0_fast
+          \Conjunction x = Range.advance step (i \mul (d \into \Nat0.Fast)) a.
     {
-      exists &j.
-      ipso ((modus aequans (&discrete &j), &below) \conj &e).
+      exists j.
+      ipso ((modus aequans (discrete j), below) \conj e).
     }
-    ipso &witness.
+    ipso witness.
   - intro h.
-    match &h with | j both end.
-    match &both with | below e end.
+    match h with | j both end.
+    match both with | below e end.
     lemma witness
       : \forsome (i : \Nat0.Fast),
           (i \mul (d \into \Nat0.Fast) < steps a b \add 1)%nat0_fast
           \Conjunction x = Range.advance step (i \mul (d \into \Nat0.Fast)) a.
     {
-      exists &j.
-      ipso ((modus aequans (&discrete &j), &below) \conj &e).
+      exists j.
+      ipso ((modus aequans (discrete j), below) \conj e).
     }
-    ipso (modus aequans &walk, &witness).
+    ipso (modus aequans walk, witness).
 Qed.
 
 End list. (* Range.Inclusive.Law.conversion.list *)
@@ -845,36 +845,36 @@ Theorem reflection
 Proof.
   intros A E step steps x r.
   lemma listed
-    : \forall (l : \List[&A]),
-        Assert (List.fold.right (\fun (y : &A) (b : \Bool) . (&x == y) \or b) false l)
-        \Biconditional &x \in l.
+    : \forall (l : \List[A]),
+        Assert (List.fold.right (\fun (y : A) (b : \Bool) . (x == y) \or b) false l)
+        \Biconditional x \in l.
   {
     intro l.
-    match &l with | | y l' by IH end by List.induction.
+    match l with | | y l' by IH end by List.induction.
     - simpl.
       divide et impera.
       + quod est absurdum.
       + intro h.
-        ex &h quodlibet.
-    - lemma head : Assert (&x == &y) \Biconditional &x = &y.
+        ex h quodlibet.
+    - lemma head : Assert (x == y) \Biconditional x = y.
       {
         let proof facto
           :=
             Biconditional.Law.transitivity (Assert.Law.specification _)
-              (Setoid.Decidable.reflection &x &y).
+              (Setoid.Decidable.reflection x y).
         ipso facto.
       }
       leibniz
-        (List.Law.folding.right.case.recurrence (\fun (z : &A) (b : \Bool) . (&x == z) \or b) false &y &l')
+        (List.Law.folding.right.case.recurrence (\fun (z : A) (b : \Bool) . (x == z) \or b) false y l')
         in |- *.
       ipso
         (Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
-          (Disjunction.Law.congruence &head &IH)).
+          (Disjunction.Law.congruence head IH)).
   }
   apply \delta-reduction belongs_to to |- *.
   apply \beta-reduction to |- *.
   let proof facto := Biconditional.Law.transitivity
-    (&listed (&r \into \List[&A])) (conversion.list.membership &x &r).
+    (listed (r \into \List[A])) (conversion.list.membership x r).
   ipso facto.
 Qed.
 

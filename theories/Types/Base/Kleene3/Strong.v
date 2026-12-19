@@ -171,8 +171,8 @@ Theorem normality
   : \forall (v1 : Kleene3) (v2 : Kleene3), (v1 \and (\not v1)) <= (v2 \or (\not v2)).
 Proof.
   intros v1 v2.
-  match &v1 with | true | unknown | false end;
-    match &v2 with | true | unknown | false end;
+  match v1 with | true | unknown | false end;
+    match v2 with | true | unknown | false end;
     unfold (_ <= _) in |- *;
     unfold (\not _), (_ \or _), (_ \and _) in |- *;
     try [ipso (_ \disj \verum) | ipso ((refl Kleene3.unknown) \disj _)].
@@ -302,8 +302,8 @@ Theorem minimum
   : \forall (v1 : Kleene3) (v2 : Kleene3), v1 \and v2 = \min v1 v2.
 Proof.
   intros v1 v2.
-  match &v1 with | true | unknown | false end;
-    match &v2 with | true | unknown | false end;
+  match v1 with | true | unknown | false end;
+    match v2 with | true | unknown | false end;
     quod idem est.
 Qed.
 
@@ -322,10 +322,10 @@ Proof.
   - unfold (_ \and _) in |- *.
     divide et impera.
     + intro e.
-      ipso ((refl Kleene3.true) \conj &e).
+      ipso ((refl Kleene3.true) \conj e).
     + intro h.
-      match &h : Conjunction with | introduction _ e end.
-      ipso &e.
+      match h : Conjunction with | introduction _ e end.
+      ipso e.
   - match v2 with | true | unknown | false end; unfold (_ \and _) in |- *; divide et impera.
     + quod est absurdum.
     + intro h.
@@ -357,24 +357,24 @@ Theorem specification
       v1 \and v2 = Kleene3.false \Biconditional v1 = Kleene3.false \Disjunction v2 = Kleene3.false.
 Proof.
   intros v1 v2.
-  match &v1 with | true | unknown | false end.
+  match v1 with | true | unknown | false end.
   - unfold (_ \and _) in |- *.
     divide et impera.
     + intro e.
-      disj _, &e.
+      disj _, e.
     + intro h.
-      match &h : Disjunction with | introduction_left e | introduction_right e end.
-      * ex &e quodlibet.
-      * ipso &e.
-  - match &v2 with | true | unknown | false end; unfold (_ \and _) in |- *; divide et impera.
+      match h : Disjunction with | introduction_left e | introduction_right e end.
+      * ex e quodlibet.
+      * ipso e.
+  - match v2 with | true | unknown | false end; unfold (_ \and _) in |- *; divide et impera.
     + quod est absurdum.
     + intro h.
-      match &h : Disjunction with | introduction_left e | introduction_right e end;
-        ex &e quodlibet.
+      match h : Disjunction with | introduction_left e | introduction_right e end;
+        ex e quodlibet.
     + quod est absurdum.
     + intro h.
-      match &h : Disjunction with | introduction_left e | introduction_right e end;
-        ex &e quodlibet.
+      match h : Disjunction with | introduction_left e | introduction_right e end;
+        ex e quodlibet.
     + intro e.
       ipso (_ \disj (refl Kleene3.false)).
     + intro h.
@@ -513,8 +513,8 @@ Theorem maximum
   : \forall (v1 : Kleene3) (v2 : Kleene3), v1 \or v2 = \max v1 v2.
 Proof.
   intros v1 v2.
-  match &v1 with | true | unknown | false end;
-    match &v2 with | true | unknown | false end;
+  match v1 with | true | unknown | false end;
+    match v2 with | true | unknown | false end;
     quod idem est.
 Qed.
 
@@ -529,34 +529,34 @@ Theorem specification
       v1 \or v2 = Kleene3.true \Biconditional v1 = Kleene3.true \Disjunction v2 = Kleene3.true.
 Proof.
   intros v1 v2.
-  match &v1 with | true | unknown | false end.
+  match v1 with | true | unknown | false end.
   - unfold (_ \or _) in |- *.
     divide et impera.
     + intro e.
       ipso ((refl Kleene3.true) \disj _).
     + intro h.
       quod idem est.
-  - match &v2 with | true | unknown | false end; unfold (_ \or _) in |- *; divide et impera.
+  - match v2 with | true | unknown | false end; unfold (_ \or _) in |- *; divide et impera.
     + intro e.
       ipso (_ \disj (refl Kleene3.true)).
     + intro h.
       quod idem est.
     + quod est absurdum.
     + intro h.
-      match &h : Disjunction with | introduction_left e | introduction_right e end;
-        ex &e quodlibet.
+      match h : Disjunction with | introduction_left e | introduction_right e end;
+        ex e quodlibet.
     + quod est absurdum.
     + intro h.
-      match &h : Disjunction with | introduction_left e | introduction_right e end;
-        ex &e quodlibet.
+      match h : Disjunction with | introduction_left e | introduction_right e end;
+        ex e quodlibet.
   - unfold (_ \or _) in |- *.
     divide et impera.
     + intro e.
-      disj _, &e.
+      disj _, e.
     + intro h.
-      match &h : Disjunction with | introduction_left e | introduction_right e end.
-      * ex &e quodlibet.
-      * ipso &e.
+      match h : Disjunction with | introduction_left e | introduction_right e end.
+      * ex e quodlibet.
+      * ipso e.
 Qed.
 
 End truth. (* Kleene3.Strong.Law.or.truth *)
@@ -569,33 +569,33 @@ Theorem specification
       v1 \or v2 = Kleene3.false \Biconditional v1 = Kleene3.false \Conjunction v2 = Kleene3.false.
 Proof.
   intros v1 v2.
-  match &v1 with | true | unknown | false end.
+  match v1 with | true | unknown | false end.
   - unfold (_ \or _) in |- *.
     divide et impera.
     + quod est absurdum.
     + intro h.
-      match &h : Conjunction with | introduction e _ end.
-      ex &e quodlibet.
-  - match &v2 with | true | unknown | false end; unfold (_ \or _) in |- *; divide et impera.
+      match h : Conjunction with | introduction e _ end.
+      ex e quodlibet.
+  - match v2 with | true | unknown | false end; unfold (_ \or _) in |- *; divide et impera.
     + quod est absurdum.
     + intro h.
-      match &h : Conjunction with | introduction e _ end.
-      ex &e quodlibet.
+      match h : Conjunction with | introduction e _ end.
+      ex e quodlibet.
     + quod est absurdum.
     + intro h.
-      match &h : Conjunction with | introduction e _ end.
-      ex &e quodlibet.
+      match h : Conjunction with | introduction e _ end.
+      ex e quodlibet.
     + quod est absurdum.
     + intro h.
-      match &h : Conjunction with | introduction e _ end.
-      ex &e quodlibet.
+      match h : Conjunction with | introduction e _ end.
+      ex e quodlibet.
   - unfold (_ \or _) in |- *.
     divide et impera.
     + intro e.
-      ipso ((refl Kleene3.false) \conj &e).
+      ipso ((refl Kleene3.false) \conj e).
     + intro h.
-      match &h : Conjunction with | introduction _ e end.
-      ipso &e.
+      match h : Conjunction with | introduction _ e end.
+      ipso e.
 Qed.
 
 End falsity. (* Kleene3.Strong.Law.or.falsity *)
@@ -669,8 +669,8 @@ Theorem and
       Kleene3.test.true (v1 \and v2) = (Kleene3.test.true v1) \and (Kleene3.test.true v2).
 Proof.
   intros v1 v2.
-  match &v1 with | true | unknown | false end;
-    match &v2 with | true | unknown | false end;
+  match v1 with | true | unknown | false end;
+    match v2 with | true | unknown | false end;
     quod idem est.
 Qed.
 
@@ -680,8 +680,8 @@ Theorem or
       Kleene3.test.true (v1 \or v2) = (Kleene3.test.true v1) \or (Kleene3.test.true v2).
 Proof.
   intros v1 v2.
-  match &v1 with | true | unknown | false end;
-    match &v2 with | true | unknown | false end;
+  match v1 with | true | unknown | false end;
+    match v2 with | true | unknown | false end;
     quod idem est.
 Qed.
 
@@ -696,8 +696,8 @@ Theorem and
       = (Kleene3.test.not.false v1) \and (Kleene3.test.not.false v2).
 Proof.
   intros v1 v2.
-  match &v1 with | true | unknown | false end;
-    match &v2 with | true | unknown | false end;
+  match v1 with | true | unknown | false end;
+    match v2 with | true | unknown | false end;
     quod idem est.
 Qed.
 
@@ -708,8 +708,8 @@ Theorem or
       = (Kleene3.test.not.false v1) \or (Kleene3.test.not.false v2).
 Proof.
   intros v1 v2.
-  match &v1 with | true | unknown | false end;
-    match &v2 with | true | unknown | false end;
+  match v1 with | true | unknown | false end;
+    match v2 with | true | unknown | false end;
     quod idem est.
 Qed.
 
@@ -727,31 +727,31 @@ Theorem and
       v1 [= v1' -> v2 [= v2' -> (v1 \and v2) [= (v1' \and v2').
 Proof.
   intros v1 v1' v2 v2' h1 h2.
-  unfold (_ [= _) in &h1, &h2 |- *.
-  match &h1 : Disjunction with | introduction_left a1 | introduction_right e1 end;
-    match &h2 : Disjunction with | introduction_left a2 | introduction_right e2 end.
+  unfold (_ [= _) in h1, h2 |- *.
+  match h1 : Disjunction with | introduction_left a1 | introduction_right e1 end;
+    match h2 : Disjunction with | introduction_left a2 | introduction_right e2 end.
   - leibniz
-      -> &a1,
-      -> &a2
+      -> a1,
+      -> a2
       in |- *.
     unfold (_ \and _) in |- *.
     ipso ((refl Kleene3.unknown) \disj _).
   - leibniz
-      -> &a1,
-      -> &e2
+      -> a1,
+      -> e2
       in |- *.
-    match &v2' with | true | unknown | false end.
+    match v2' with | true | unknown | false end.
     + unfold (_ \and _) in |- *.
       ipso ((refl Kleene3.unknown) \disj _).
     + unfold (_ \and _) in |- *.
       ipso ((refl Kleene3.unknown) \disj _).
-    + match &v1' with | true | unknown | false end; unfold (_ \and _) in |- *;
+    + match v1' with | true | unknown | false end; unfold (_ \and _) in |- *;
         ipso (_ \disj (refl Kleene3.false)).
   - leibniz
-      -> &e1,
-      -> &a2
+      -> e1,
+      -> a2
       in |- *.
-    match &v1' with | true | unknown | false end.
+    match v1' with | true | unknown | false end.
     + unfold (_ \and _) in |- *.
       ipso ((refl Kleene3.unknown) \disj _).
     + unfold (_ \and _) in |- *.
@@ -759,10 +759,10 @@ Proof.
     + unfold (_ \and _) in |- *.
       ipso (_ \disj (refl Kleene3.false)).
   - leibniz
-      -> &e1,
-      -> &e2
+      -> e1,
+      -> e2
       in |- *.
-    ipso (_ \disj (refl (&v1' \and &v2'))).
+    ipso (_ \disj (refl (v1' \and v2'))).
 Qed.
 
 (* Kleene3.Strong.Law.information.monotonicity.or *)
@@ -771,31 +771,31 @@ Theorem or
       v1 [= v1' -> v2 [= v2' -> (v1 \or v2) [= (v1' \or v2').
 Proof.
   intros v1 v1' v2 v2' h1 h2.
-  unfold (_ [= _) in &h1, &h2 |- *.
-  match &h1 : Disjunction with | introduction_left a1 | introduction_right e1 end;
-    match &h2 : Disjunction with | introduction_left a2 | introduction_right e2 end.
+  unfold (_ [= _) in h1, h2 |- *.
+  match h1 : Disjunction with | introduction_left a1 | introduction_right e1 end;
+    match h2 : Disjunction with | introduction_left a2 | introduction_right e2 end.
   - leibniz
-      -> &a1,
-      -> &a2
+      -> a1,
+      -> a2
       in |- *.
     unfold (_ \or _) in |- *.
     ipso ((refl Kleene3.unknown) \disj _).
   - leibniz
-      -> &a1,
-      -> &e2
+      -> a1,
+      -> e2
       in |- *.
-    match &v2' with | true | unknown | false end.
-    + match &v1' with | true | unknown | false end; unfold (_ \or _) in |- *;
+    match v2' with | true | unknown | false end.
+    + match v1' with | true | unknown | false end; unfold (_ \or _) in |- *;
         ipso (_ \disj (refl Kleene3.true)).
     + unfold (_ \or _) in |- *.
       ipso ((refl Kleene3.unknown) \disj _).
     + unfold (_ \or _) in |- *.
       ipso ((refl Kleene3.unknown) \disj _).
   - leibniz
-      -> &e1,
-      -> &a2
+      -> e1,
+      -> a2
       in |- *.
-    match &v1' with | true | unknown | false end.
+    match v1' with | true | unknown | false end.
     + unfold (_ \or _) in |- *.
       ipso (_ \disj (refl Kleene3.true)).
     + unfold (_ \or _) in |- *.
@@ -803,10 +803,10 @@ Proof.
     + unfold (_ \or _) in |- *.
       ipso ((refl Kleene3.unknown) \disj _).
   - leibniz
-      -> &e1,
-      -> &e2
+      -> e1,
+      -> e2
       in |- *.
-    ipso (_ \disj (refl (&v1' \or &v2'))).
+    ipso (_ \disj (refl (v1' \or v2'))).
 Qed.
 
 (* Kleene3.Strong.Law.information.monotonicity.implication *)
@@ -816,7 +816,7 @@ Theorem implication
 Proof.
   intros v1 v1' v2 v2' h1 h2.
   ipso
-    (information.monotonicity.or (Kleene3.Law.information.monotonicity.not &h1) &h2).
+    (information.monotonicity.or (Kleene3.Law.information.monotonicity.not h1) h2).
 Qed.
 
 End monotonicity. (* Kleene3.Strong.Law.information.monotonicity *)
@@ -856,7 +856,7 @@ Qed.
 Theorem recurrence : \forall (v : Kleene3) (l : \List[Kleene3]), all (v :: l) = v \and all l.
 Proof.
   intros v l.
-  ipso (List.Law.folding.map.case.recurrence (\and) Kleene3.true (\identity) &v &l).
+  ipso (List.Law.folding.map.case.recurrence (\and) Kleene3.true (\identity) v l).
 Qed.
 
 End case. (* Kleene3.Strong.Law.all.case *)
@@ -869,19 +869,19 @@ Theorem specification
       all l = Kleene3.true \Biconditional List.All (\fun (v : Kleene3) . v = Kleene3.true) l.
 Proof.
   intros l.
-  match &l with | Nil | Cons v (l' by IH) end by List.induction.
+  match l with | Nil | Cons v (l' by IH) end by List.induction.
   - divide et impera; intro h.
     + ipso \verum.
     + quod idem est.
-  - leibniz (all.case.recurrence &v &l') in |- *.
-    let proof c := and.truth.specification &v (all &l').
+  - leibniz (all.case.recurrence v l') in |- *.
+    let proof c := and.truth.specification v (all l').
     divide et impera.
     + intro e.
-      match (modus aequans &c, &e) : Conjunction with | introduction a b end.
-      ipso (&a \conj (modus aequans &IH, &b)).
+      match (modus aequans c, e) : Conjunction with | introduction a b end.
+      ipso (a \conj (modus aequans IH, b)).
     + intro h.
-      match &h : Conjunction with | introduction a b end.
-      ipso (modus aequans &c, (&a \conj (modus aequans &IH, &b))).
+      match h : Conjunction with | introduction a b end.
+      ipso (modus aequans c, (a \conj (modus aequans IH, b))).
 Qed.
 
 End truth. (* Kleene3.Strong.Law.all.truth *)
@@ -895,23 +895,23 @@ Theorem specification
       all l = Kleene3.false \Biconditional List.Any (\fun (v : Kleene3) . v = Kleene3.false) l.
 Proof.
   intros l.
-  match &l with | Nil | Cons v (l' by IH) end by List.induction.
+  match l with | Nil | Cons v (l' by IH) end by List.induction.
   - divide et impera; intro h.
-    + ex &h quodlibet.
-    + ex &h quodlibet.
-  - leibniz (all.case.recurrence &v &l') in |- *.
-    let proof c := and.falsity.specification &v (all &l').
+    + ex h quodlibet.
+    + ex h quodlibet.
+  - leibniz (all.case.recurrence v l') in |- *.
+    let proof c := and.falsity.specification v (all l').
     divide et impera.
     + intro e.
-      match (modus aequans &c, &e) : Disjunction with
+      match (modus aequans c, e) : Disjunction with
       | introduction_left a | introduction_right b
       end.
-      * disj &a, _.
-      * ipso (_ \disj (modus aequans &IH, &b)).
+      * disj a, _.
+      * ipso (_ \disj (modus aequans IH, b)).
     + intro h.
-      match &h : Disjunction with | introduction_left a | introduction_right b end.
-      * ipso (modus aequans &c, (&a \disj _)).
-      * ipso (modus aequans &c, (_ \disj (modus aequans &IH, &b))).
+      match h : Disjunction with | introduction_left a | introduction_right b end.
+      * ipso (modus aequans c, (a \disj _)).
+      * ipso (modus aequans c, (_ \disj (modus aequans IH, b))).
 Qed.
 
 End falsity. (* Kleene3.Strong.Law.all.falsity *)
@@ -925,7 +925,7 @@ Theorem concatenation
   : \forall (l1 : \List[Kleene3]) (l2 : \List[Kleene3]), all (l1 ++ l2) = all l1 \and all l2.
 Proof.
   intros l1 l2.
-  ipso (List.Law.folding.map.concatenation (\identity) &l1 &l2).
+  ipso (List.Law.folding.map.concatenation (\identity) l1 l2).
 Qed.
 
 End over. (* Kleene3.Strong.Law.all.distributivity.over *)
@@ -938,19 +938,19 @@ Module De. (* Kleene3.Strong.Law.all.De *)
 Theorem Morgan : \forall (l : \List[Kleene3]), \not (all l) = any ((\not) \map l).
 Proof.
   intros l.
-  match &l with | Nil | Cons v (l' by IH) end by List.induction.
+  match l with | Nil | Cons v (l' by IH) end by List.induction.
   - quod idem est.
-  - leibniz (all.case.recurrence &v &l') in |- *.
-    let proof c := not.De.Morgan.and &v (all &l').
-    leibniz &IH in &c.
-    leibniz (List.Law.mapping.case.recurrence (\not) &v &l') in |- *.
+  - leibniz (all.case.recurrence v l') in |- *.
+    let proof c := not.De.Morgan.and v (all l').
+    leibniz IH in c.
+    leibniz (List.Law.mapping.case.recurrence (\not) v l') in |- *.
     apply \delta-reduction any to |- *.
     apply \beta-reduction to |- *.
     leibniz
-      (List.Law.folding.map.case.recurrence (\or) Kleene3.false (\identity) (\not &v)
-        ((\not) \map &l'))
+      (List.Law.folding.map.case.recurrence (\or) Kleene3.false (\identity) (\not v)
+        ((\not) \map l'))
       in |- *.
-    ipso &c.
+    ipso c.
 Qed.
 
 End De. (* Kleene3.Strong.Law.all.De *)
@@ -962,15 +962,15 @@ Theorem conversion
       = all ((\into Kleene3) \map l).
 Proof.
   intros l.
-  match &l with | Nil | Cons b (l' by IH) end by List.induction.
+  match l with | Nil | Cons b (l' by IH) end by List.induction.
   - quod idem est.
-  - leibniz (List.Law.folding.map.case.recurrence (\and) Bool.true (\identity) &b &l') in |- *.
+  - leibniz (List.Law.folding.map.case.recurrence (\and) Bool.true (\identity) b l') in |- *.
     let proof c
-      := conversion.and &b (List.fold.map (\and) Bool.true (\identity) &l').
-    leibniz &IH in &c.
-    leibniz (List.Law.mapping.case.recurrence (\into Kleene3) &b &l') in |- *.
-    leibniz (all.case.recurrence (&b \into Kleene3) ((\into Kleene3) \map &l')) in |- *.
-    ipso &c.
+      := conversion.and b (List.fold.map (\and) Bool.true (\identity) l').
+    leibniz IH in c.
+    leibniz (List.Law.mapping.case.recurrence (\into Kleene3) b l') in |- *.
+    leibniz (all.case.recurrence (b \into Kleene3) ((\into Kleene3) \map l')) in |- *.
+    ipso c.
 Qed.
 
 Module information. (* Kleene3.Strong.Law.all.information *)
@@ -981,20 +981,20 @@ Theorem monotonicity
       List.All (\fun (x : X) . f x [= g x) l -> all (f \map l) [= all (g \map l).
 Proof.
   intros X f g l.
-  match &l with | Nil | Cons x (l' by IH) end by List.induction.
+  match l with | Nil | Cons x (l' by IH) end by List.induction.
   - intro h.
     ipso (Kleene3.Law.information.reflexivity Kleene3.true).
   - intro h.
-    match &h : Conjunction with | introduction a b end.
+    match h : Conjunction with | introduction a b end.
     leibniz
-      -> (List.Law.mapping.case.recurrence &f &x &l'),
-      -> (List.Law.mapping.case.recurrence &g &x &l')
+      -> (List.Law.mapping.case.recurrence f x l'),
+      -> (List.Law.mapping.case.recurrence g x l')
       in |- *.
     leibniz
-      -> (all.case.recurrence (&f &x) (&f \map &l')),
-      -> (all.case.recurrence (&g &x) (&g \map &l'))
+      -> (all.case.recurrence (f x) (f \map l')),
+      -> (all.case.recurrence (g x) (g \map l'))
       in |- *.
-    ipso (information.monotonicity.and &a (&IH &b)).
+    ipso (information.monotonicity.and a (IH b)).
 Qed.
 
 End information. (* Kleene3.Strong.Law.all.information *)
@@ -1015,7 +1015,7 @@ Qed.
 Theorem recurrence : \forall (v : Kleene3) (l : \List[Kleene3]), any (v :: l) = v \or any l.
 Proof.
   intros v l.
-  ipso (List.Law.folding.map.case.recurrence (\or) Kleene3.false (\identity) &v &l).
+  ipso (List.Law.folding.map.case.recurrence (\or) Kleene3.false (\identity) v l).
 Qed.
 
 End case. (* Kleene3.Strong.Law.any.case *)
@@ -1029,23 +1029,23 @@ Theorem specification
       any l = Kleene3.true \Biconditional List.Any (\fun (v : Kleene3) . v = Kleene3.true) l.
 Proof.
   intros l.
-  match &l with | Nil | Cons v (l' by IH) end by List.induction.
+  match l with | Nil | Cons v (l' by IH) end by List.induction.
   - divide et impera; intro h.
-    + ex &h quodlibet.
-    + ex &h quodlibet.
-  - leibniz (any.case.recurrence &v &l') in |- *.
-    let proof c := or.truth.specification &v (any &l').
+    + ex h quodlibet.
+    + ex h quodlibet.
+  - leibniz (any.case.recurrence v l') in |- *.
+    let proof c := or.truth.specification v (any l').
     divide et impera.
     + intro e.
-      match (modus aequans &c, &e) : Disjunction with
+      match (modus aequans c, e) : Disjunction with
       | introduction_left a | introduction_right b
       end.
-      * disj &a, _.
-      * ipso (_ \disj (modus aequans &IH, &b)).
+      * disj a, _.
+      * ipso (_ \disj (modus aequans IH, b)).
     + intro h.
-      match &h : Disjunction with | introduction_left a | introduction_right b end.
-      * ipso (modus aequans &c, (&a \disj _)).
-      * ipso (modus aequans &c, (_ \disj (modus aequans &IH, &b))).
+      match h : Disjunction with | introduction_left a | introduction_right b end.
+      * ipso (modus aequans c, (a \disj _)).
+      * ipso (modus aequans c, (_ \disj (modus aequans IH, b))).
 Qed.
 
 End truth. (* Kleene3.Strong.Law.any.truth *)
@@ -1058,19 +1058,19 @@ Theorem specification
       any l = Kleene3.false \Biconditional List.All (\fun (v : Kleene3) . v = Kleene3.false) l.
 Proof.
   intros l.
-  match &l with | Nil | Cons v (l' by IH) end by List.induction.
+  match l with | Nil | Cons v (l' by IH) end by List.induction.
   - divide et impera; intro h.
     + ipso \verum.
     + quod idem est.
-  - leibniz (any.case.recurrence &v &l') in |- *.
-    let proof c := or.falsity.specification &v (any &l').
+  - leibniz (any.case.recurrence v l') in |- *.
+    let proof c := or.falsity.specification v (any l').
     divide et impera.
     + intro e.
-      match (modus aequans &c, &e) : Conjunction with | introduction a b end.
-      ipso (&a \conj (modus aequans &IH, &b)).
+      match (modus aequans c, e) : Conjunction with | introduction a b end.
+      ipso (a \conj (modus aequans IH, b)).
     + intro h.
-      match &h : Conjunction with | introduction a b end.
-      ipso (modus aequans &c, (&a \conj (modus aequans &IH, &b))).
+      match h : Conjunction with | introduction a b end.
+      ipso (modus aequans c, (a \conj (modus aequans IH, b))).
 Qed.
 
 End falsity. (* Kleene3.Strong.Law.any.falsity *)
@@ -1084,7 +1084,7 @@ Theorem concatenation
   : \forall (l1 : \List[Kleene3]) (l2 : \List[Kleene3]), any (l1 ++ l2) = any l1 \or any l2.
 Proof.
   intros l1 l2.
-  ipso (List.Law.folding.map.concatenation (\identity) &l1 &l2).
+  ipso (List.Law.folding.map.concatenation (\identity) l1 l2).
 Qed.
 
 End over. (* Kleene3.Strong.Law.any.distributivity.over *)
@@ -1097,14 +1097,14 @@ Module De. (* Kleene3.Strong.Law.any.De *)
 Theorem Morgan : \forall (l : \List[Kleene3]), \not (any l) = all ((\not) \map l).
 Proof.
   intros l.
-  match &l with | Nil | Cons v (l' by IH) end by List.induction.
+  match l with | Nil | Cons v (l' by IH) end by List.induction.
   - quod idem est.
-  - leibniz (any.case.recurrence &v &l') in |- *.
-    let proof c := not.De.Morgan.or &v (any &l').
-    leibniz &IH in &c.
-    leibniz (List.Law.mapping.case.recurrence (\not) &v &l') in |- *.
-    leibniz (all.case.recurrence (\not &v) ((\not) \map &l')) in |- *.
-    ipso &c.
+  - leibniz (any.case.recurrence v l') in |- *.
+    let proof c := not.De.Morgan.or v (any l').
+    leibniz IH in c.
+    leibniz (List.Law.mapping.case.recurrence (\not) v l') in |- *.
+    leibniz (all.case.recurrence (\not v) ((\not) \map l')) in |- *.
+    ipso c.
 Qed.
 
 End De. (* Kleene3.Strong.Law.any.De *)
@@ -1116,15 +1116,15 @@ Theorem conversion
       = any ((\into Kleene3) \map l).
 Proof.
   intros l.
-  match &l with | Nil | Cons b (l' by IH) end by List.induction.
+  match l with | Nil | Cons b (l' by IH) end by List.induction.
   - quod idem est.
-  - leibniz (List.Law.folding.map.case.recurrence (\or) Bool.false (\identity) &b &l') in |- *.
+  - leibniz (List.Law.folding.map.case.recurrence (\or) Bool.false (\identity) b l') in |- *.
     let proof c
-      := conversion.or &b (List.fold.map (\or) Bool.false (\identity) &l').
-    leibniz &IH in &c.
-    leibniz (List.Law.mapping.case.recurrence (\into Kleene3) &b &l') in |- *.
-    leibniz (any.case.recurrence (&b \into Kleene3) ((\into Kleene3) \map &l')) in |- *.
-    ipso &c.
+      := conversion.or b (List.fold.map (\or) Bool.false (\identity) l').
+    leibniz IH in c.
+    leibniz (List.Law.mapping.case.recurrence (\into Kleene3) b l') in |- *.
+    leibniz (any.case.recurrence (b \into Kleene3) ((\into Kleene3) \map l')) in |- *.
+    ipso c.
 Qed.
 
 Module information. (* Kleene3.Strong.Law.any.information *)
@@ -1135,20 +1135,20 @@ Theorem monotonicity
       List.All (\fun (x : X) . f x [= g x) l -> any (f \map l) [= any (g \map l).
 Proof.
   intros X f g l.
-  match &l with | Nil | Cons x (l' by IH) end by List.induction.
+  match l with | Nil | Cons x (l' by IH) end by List.induction.
   - intro h.
     ipso (Kleene3.Law.information.reflexivity Kleene3.false).
   - intro h.
-    match &h : Conjunction with | introduction a b end.
+    match h : Conjunction with | introduction a b end.
     leibniz
-      -> (List.Law.mapping.case.recurrence &f &x &l'),
-      -> (List.Law.mapping.case.recurrence &g &x &l')
+      -> (List.Law.mapping.case.recurrence f x l'),
+      -> (List.Law.mapping.case.recurrence g x l')
       in |- *.
     leibniz
-      -> (any.case.recurrence (&f &x) (&f \map &l')),
-      -> (any.case.recurrence (&g &x) (&g \map &l'))
+      -> (any.case.recurrence (f x) (f \map l')),
+      -> (any.case.recurrence (g x) (g \map l'))
       in |- *.
-    ipso (information.monotonicity.or &a (&IH &b)).
+    ipso (information.monotonicity.or a (IH b)).
 Qed.
 
 End information. (* Kleene3.Strong.Law.any.information *)

@@ -143,7 +143,7 @@ Theorem and
   : \forall (v1 : Kleene3) (v2 : Kleene3), (\not (v1 \and v2) = (\not v1) \or (\not v2))%k3_weak.
 Proof.
   intros v1 v2.
-  match &v1 with | | | end; match &v2 with | | | end; quod idem est.
+  match v1 with | | | end; match v2 with | | | end; quod idem est.
 Qed.
 
 (* Kleene3.Weak.Law.not.De.Morgan.or *)
@@ -151,7 +151,7 @@ Theorem or
   : \forall (v1 : Kleene3) (v2 : Kleene3), (\not (v1 \or v2) = (\not v1) \and (\not v2))%k3_weak.
 Proof.
   intros v1 v2.
-  match &v1 with | | | end; match &v2 with | | | end; quod idem est.
+  match v1 with | | | end; match v2 with | | | end; quod idem est.
 Qed.
 
 End Morgan. (* Kleene3.Weak.Law.not.De.Morgan *)
@@ -166,7 +166,7 @@ Theorem normality : \forall (v1 : Kleene3) (v2 : Kleene3),
   ((v1 \and (\not v1)) <= (v2 \or (\not v2)))%k3_weak.
 Proof.
   intros v1 v2.
-  match &v1 with | | | end; match &v2 with | | | end; unfold (_ <= _) in |- *;
+  match v1 with | | | end; match v2 with | | | end; unfold (_ <= _) in |- *;
     simpl; try [ipso (_ \disj \verum) | ipso ((refl Kleene3.unknown) \disj _)].
 Qed.
 
@@ -180,7 +180,7 @@ Theorem associativity
       ((v1 \and v2) \and v3 = v1 \and (v2 \and v3))%k3_weak.
 Proof.
   intros v1 v2 v3.
-  match &v1 with | | | end; match &v2 with | | | end; match &v3 with | | | end;
+  match v1 with | | | end; match v2 with | | | end; match v3 with | | | end;
     quod idem est.
 Qed.
 
@@ -189,7 +189,7 @@ Theorem commutativity
   : \forall (v1 : Kleene3) (v2 : Kleene3), (v1 \and v2 = v2 \and v1)%k3_weak.
 Proof.
   intros v1 v2.
-  match &v1 with | | | end; match &v2 with | | | end; quod idem est.
+  match v1 with | | | end; match v2 with | | | end; quod idem est.
 Qed.
 
 (* Kleene3.Weak.Law.and.identity *)
@@ -198,14 +198,14 @@ Theorem identity
     ((Kleene3.true \and v = v) \Conjunction (v \and Kleene3.true = v))%k3_weak.
 Proof.
   intros v.
-  match &v with | | | end; divide et impera; quod idem est.
+  match v with | | | end; divide et impera; quod idem est.
 Qed.
 
 (* Kleene3.Weak.Law.and.idempotence *)
 Theorem idempotence : \forall (v : Kleene3), (v \and v = v)%k3_weak.
 Proof.
   intros v.
-  match &v with | | | end; quod idem est.
+  match v with | | | end; quod idem est.
 Qed.
 
 (* [unknown] decides an [and], where in [Kleene3.Strong] [false] does. *)
@@ -216,7 +216,7 @@ Theorem annihilativity
         \Conjunction (v \and Kleene3.unknown = Kleene3.unknown))%k3_weak.
 Proof.
   intros v.
-  match &v with | | | end; divide et impera; quod idem est.
+  match v with | | | end; divide et impera; quod idem est.
 Qed.
 
 Module left. (* Kleene3.Weak.Law.and.left *)
@@ -231,7 +231,7 @@ Theorem or
       (v1 \and (v2 \or v3) = (v1 \and v2) \or (v1 \and v3))%k3_weak.
 Proof.
   intros v1 v2 v3.
-  match &v1 with | | | end; match &v2 with | | | end; match &v3 with | | | end;
+  match v1 with | | | end; match v2 with | | | end; match v3 with | | | end;
     quod idem est.
 Qed.
 
@@ -253,7 +253,7 @@ Theorem or
       ((v2 \or v3) \and v1 = (v2 \and v1) \or (v3 \and v1))%k3_weak.
 Proof.
   intros v1 v2 v3.
-  match &v1 with | | | end; match &v2 with | | | end; match &v3 with | | | end;
+  match v1 with | | | end; match v2 with | | | end; match v3 with | | | end;
     quod idem est.
 Qed.
 
@@ -294,13 +294,13 @@ Proof.
   intros v1 v2.
   divide et impera.
   - intro e.
-    match &v1 with | | | end; match &v2 with | | | end;
-      try [ex &e quodlibet | ipso ((refl Kleene3.true) \conj (refl Kleene3.true))].
+    match v1 with | | | end; match v2 with | | | end;
+      try [ex e quodlibet | ipso ((refl Kleene3.true) \conj (refl Kleene3.true))].
   - intro h.
-    match &h with | e1 e2 end.
+    match h with | e1 e2 end.
     leibniz
-      -> &e1,
-      -> &e2
+      -> e1,
+      -> e2
       in |- *.
     quod idem est.
 Qed.
@@ -318,16 +318,16 @@ Proof.
   intros v1 v2.
   divide et impera.
   - intro e.
-    match &v1 with | | | end.
-    + match &v2 with | | | end;
-        try [ex &e quodlibet | ipso (_ \disj (refl Kleene3.unknown))].
+    match v1 with | | | end.
+    + match v2 with | | | end;
+        try [ex e quodlibet | ipso (_ \disj (refl Kleene3.unknown))].
     + ipso ((refl Kleene3.unknown) \disj _).
-    + match &v2 with | | | end;
-        try [ex &e quodlibet | ipso (_ \disj (refl Kleene3.unknown))].
+    + match v2 with | | | end;
+        try [ex e quodlibet | ipso (_ \disj (refl Kleene3.unknown))].
   - intro h.
-    match &h with | e | e end; leibniz &e in |- *.
+    match h with | e | e end; leibniz e in |- *.
     + quod idem est.
-    + match &v1 with | | | end; quod idem est.
+    + match v1 with | | | end; quod idem est.
 Qed.
 
 End unknown. (* Kleene3.Weak.Law.and.unknown *)
@@ -342,7 +342,7 @@ Theorem associativity
       ((v1 \or v2) \or v3 = v1 \or (v2 \or v3))%k3_weak.
 Proof.
   intros v1 v2 v3.
-  match &v1 with | | | end; match &v2 with | | | end; match &v3 with | | | end;
+  match v1 with | | | end; match v2 with | | | end; match v3 with | | | end;
     quod idem est.
 Qed.
 
@@ -351,7 +351,7 @@ Theorem commutativity
   : \forall (v1 : Kleene3) (v2 : Kleene3), (v1 \or v2 = v2 \or v1)%k3_weak.
 Proof.
   intros v1 v2.
-  match &v1 with | | | end; match &v2 with | | | end; quod idem est.
+  match v1 with | | | end; match v2 with | | | end; quod idem est.
 Qed.
 
 (* Kleene3.Weak.Law.or.identity *)
@@ -360,14 +360,14 @@ Theorem identity
     ((Kleene3.false \or v = v) \Conjunction (v \or Kleene3.false = v))%k3_weak.
 Proof.
   intros v.
-  match &v with | | | end; divide et impera; quod idem est.
+  match v with | | | end; divide et impera; quod idem est.
 Qed.
 
 (* Kleene3.Weak.Law.or.idempotence *)
 Theorem idempotence : \forall (v : Kleene3), (v \or v = v)%k3_weak.
 Proof.
   intros v.
-  match &v with | | | end; quod idem est.
+  match v with | | | end; quod idem est.
 Qed.
 
 (* [unknown] decides an [or], where in [Kleene3.Strong] [true] does. *)
@@ -378,7 +378,7 @@ Theorem annihilativity
         \Conjunction (v \or Kleene3.unknown = Kleene3.unknown))%k3_weak.
 Proof.
   intros v.
-  match &v with | | | end; divide et impera; quod idem est.
+  match v with | | | end; divide et impera; quod idem est.
 Qed.
 
 Module left. (* Kleene3.Weak.Law.or.left *)
@@ -393,7 +393,7 @@ Theorem and
       (v1 \or (v2 \and v3) = (v1 \or v2) \and (v1 \or v3))%k3_weak.
 Proof.
   intros v1 v2 v3.
-  match &v1 with | | | end; match &v2 with | | | end; match &v3 with | | | end;
+  match v1 with | | | end; match v2 with | | | end; match v3 with | | | end;
     quod idem est.
 Qed.
 
@@ -415,7 +415,7 @@ Theorem and
       ((v2 \and v3) \or v1 = (v2 \or v1) \and (v3 \or v1))%k3_weak.
 Proof.
   intros v1 v2 v3.
-  match &v1 with | | | end; match &v2 with | | | end; match &v3 with | | | end;
+  match v1 with | | | end; match v2 with | | | end; match v3 with | | | end;
     quod idem est.
 Qed.
 
@@ -456,13 +456,13 @@ Proof.
   intros v1 v2.
   divide et impera.
   - intro e.
-    match &v1 with | | | end; match &v2 with | | | end;
-      try [ex &e quodlibet | ipso ((refl Kleene3.false) \conj (refl Kleene3.false))].
+    match v1 with | | | end; match v2 with | | | end;
+      try [ex e quodlibet | ipso ((refl Kleene3.false) \conj (refl Kleene3.false))].
   - intro h.
-    match &h with | e1 e2 end.
+    match h with | e1 e2 end.
     leibniz
-      -> &e1,
-      -> &e2
+      -> e1,
+      -> e2
       in |- *.
     quod idem est.
 Qed.
@@ -480,16 +480,16 @@ Proof.
   intros v1 v2.
   divide et impera.
   - intro e.
-    match &v1 with | | | end.
-    + match &v2 with | | | end;
-        try [ex &e quodlibet | ipso (_ \disj (refl Kleene3.unknown))].
+    match v1 with | | | end.
+    + match v2 with | | | end;
+        try [ex e quodlibet | ipso (_ \disj (refl Kleene3.unknown))].
     + ipso ((refl Kleene3.unknown) \disj _).
-    + match &v2 with | | | end;
-        try [ex &e quodlibet | ipso (_ \disj (refl Kleene3.unknown))].
+    + match v2 with | | | end;
+        try [ex e quodlibet | ipso (_ \disj (refl Kleene3.unknown))].
   - intro h.
-    match &h with | e | e end; leibniz &e in |- *.
+    match h with | e | e end; leibniz e in |- *.
     + quod idem est.
-    + match &v1 with | | | end; quod idem est.
+    + match v1 with | | | end; quod idem est.
 Qed.
 
 End unknown. (* Kleene3.Weak.Law.or.unknown *)
@@ -503,7 +503,7 @@ Theorem contraposition
   : \forall (v1 : Kleene3) (v2 : Kleene3), (v1 \implies v2 = (\not v2) \implies (\not v1))%k3_weak.
 Proof.
   intros v1 v2.
-  match &v1 with | | | end; match &v2 with | | | end; quod idem est.
+  match v1 with | | | end; match v2 with | | | end; quod idem est.
 Qed.
 
 End implication. (* Kleene3.Weak.Law.implication *)
@@ -516,7 +516,7 @@ Theorem and
       ((b1 \and b2) \into Kleene3) = ((b1 \into Kleene3) \and (b2 \into Kleene3))%k3_weak.
 Proof.
   intros b1 b2.
-  match &b1 with | | end; match &b2 with | | end; quod idem est.
+  match b1 with | | end; match b2 with | | end; quod idem est.
 Qed.
 
 (* Kleene3.Weak.Law.conversion.or *)
@@ -525,7 +525,7 @@ Theorem or
       ((b1 \or b2) \into Kleene3) = ((b1 \into Kleene3) \or (b2 \into Kleene3))%k3_weak.
 Proof.
   intros b1 b2.
-  match &b1 with | | end; match &b2 with | | end; quod idem est.
+  match b1 with | | end; match b2 with | | end; quod idem est.
 Qed.
 
 (* Kleene3.Weak.Law.conversion.implication *)
@@ -534,7 +534,7 @@ Theorem implication
       (((\not b1) \or b2) \into Kleene3) = ((b1 \into Kleene3) \implies (b2 \into Kleene3))%k3_weak.
 Proof.
   intros b1 b2.
-  match &b1 with | | end; match &b2 with | | end; quod idem est.
+  match b1 with | | end; match b2 with | | end; quod idem est.
 Qed.
 
 End conversion. (* Kleene3.Weak.Law.conversion *)
@@ -549,7 +549,7 @@ Theorem and
       Kleene3.test.true (v1 \and v2)%k3_weak = (Kleene3.test.true v1) \and (Kleene3.test.true v2).
 Proof.
   intros v1 v2.
-  match &v1 with | | | end; match &v2 with | | | end; quod idem est.
+  match v1 with | | | end; match v2 with | | | end; quod idem est.
 Qed.
 
 End truth. (* Kleene3.Weak.Law.testing.truth *)
@@ -563,7 +563,7 @@ Theorem or
       = (Kleene3.test.not.false v1) \or (Kleene3.test.not.false v2).
 Proof.
   intros v1 v2.
-  match &v1 with | | | end; match &v2 with | | | end; quod idem est.
+  match v1 with | | | end; match v2 with | | | end; quod idem est.
 Qed.
 
 End falsity. (* Kleene3.Weak.Law.testing.falsity *)
@@ -580,19 +580,19 @@ Theorem and
       v1 [= v1' -> v2 [= v2' -> ((v1 \and v2) [= (v1' \and v2'))%k3_weak.
 Proof.
   intros v1 v1' v2 v2' h1 h2.
-  unfold (_ [= _) in &h1, &h2 |- *.
-  match &h1 with | a1 | e1 end; match &h2 with | a2 | e2 end.
-  - leibniz &a1 in |- *.
+  unfold (_ [= _) in h1, h2 |- *.
+  match h1 with | a1 | e1 end; match h2 with | a2 | e2 end.
+  - leibniz a1 in |- *.
     ipso ((refl Kleene3.unknown) \disj _).
-  - leibniz &a1 in |- *.
+  - leibniz a1 in |- *.
     ipso ((refl Kleene3.unknown) \disj _).
-  - leibniz &a2 in |- *.
-    match &v1 with | | | end; ipso ((refl Kleene3.unknown) \disj _).
+  - leibniz a2 in |- *.
+    match v1 with | | | end; ipso ((refl Kleene3.unknown) \disj _).
   - leibniz
-      -> &e1,
-      -> &e2
+      -> e1,
+      -> e2
       in |- *.
-    ipso (_ \disj (refl (&v1' \and &v2')%k3_weak)).
+    ipso (_ \disj (refl (v1' \and v2')%k3_weak)).
 Qed.
 
 (* Kleene3.Weak.Law.information.monotonicity.or *)
@@ -601,19 +601,19 @@ Theorem or
       v1 [= v1' -> v2 [= v2' -> ((v1 \or v2) [= (v1' \or v2'))%k3_weak.
 Proof.
   intros v1 v1' v2 v2' h1 h2.
-  unfold (_ [= _) in &h1, &h2 |- *.
-  match &h1 with | a1 | e1 end; match &h2 with | a2 | e2 end.
-  - leibniz &a1 in |- *.
+  unfold (_ [= _) in h1, h2 |- *.
+  match h1 with | a1 | e1 end; match h2 with | a2 | e2 end.
+  - leibniz a1 in |- *.
     ipso ((refl Kleene3.unknown) \disj _).
-  - leibniz &a1 in |- *.
+  - leibniz a1 in |- *.
     ipso ((refl Kleene3.unknown) \disj _).
-  - leibniz &a2 in |- *.
-    match &v1 with | | | end; ipso ((refl Kleene3.unknown) \disj _).
+  - leibniz a2 in |- *.
+    match v1 with | | | end; ipso ((refl Kleene3.unknown) \disj _).
   - leibniz
-      -> &e1,
-      -> &e2
+      -> e1,
+      -> e2
       in |- *.
-    ipso (_ \disj (refl (&v1' \or &v2')%k3_weak)).
+    ipso (_ \disj (refl (v1' \or v2')%k3_weak)).
 Qed.
 
 (* Kleene3.Weak.Law.information.monotonicity.implication *)
@@ -624,7 +624,7 @@ Proof.
   intros v1 v1' v2 v2' h1 h2.
   unfold implies in |- *.
   ipso
-    (information.monotonicity.or (Kleene3.Law.information.monotonicity.not &h1) &h2).
+    (information.monotonicity.or (Kleene3.Law.information.monotonicity.not h1) h2).
 Qed.
 
 End monotonicity. (* Kleene3.Weak.Law.information.monotonicity *)
@@ -640,7 +640,7 @@ Theorem and
 Proof.
   intros v1 v2.
   unfold (_ [= _) in |- *.
-  match &v1 with | | | end; match &v2 with | | | end;
+  match v1 with | | | end; match v2 with | | | end;
     try [ipso ((refl Kleene3.unknown) \disj _) | ipso (_ \disj (refl _))].
 Qed.
 
@@ -650,7 +650,7 @@ Theorem or
 Proof.
   intros v1 v2.
   unfold (_ [= _) in |- *.
-  match &v1 with | | | end; match &v2 with | | | end;
+  match v1 with | | | end; match v2 with | | | end;
     try [ipso ((refl Kleene3.unknown) \disj _) | ipso (_ \disj (refl _))].
 Qed.
 
@@ -660,7 +660,7 @@ Theorem implication
 Proof.
   intros v1 v2.
   unfold (_ [= _) in |- *.
-  match &v1 with | | | end; match &v2 with | | | end;
+  match v1 with | | | end; match v2 with | | | end;
     try [ipso ((refl Kleene3.unknown) \disj _) | ipso (_ \disj (refl _))].
 Qed.
 
@@ -701,7 +701,7 @@ Qed.
 Theorem recurrence : \forall (v : Kleene3) (l : \List[Kleene3]), all (v :: l) = (v \and all l)%k3_weak.
 Proof.
   intros v l.
-  ipso (List.Law.folding.map.case.recurrence Kleene3.Weak.and Kleene3.true (\identity) &v &l).
+  ipso (List.Law.folding.map.case.recurrence Kleene3.Weak.and Kleene3.true (\identity) v l).
 Qed.
 
 End case. (* Kleene3.Weak.Law.all.case *)
@@ -714,19 +714,19 @@ Theorem specification
       all l = Kleene3.true \Biconditional List.All (\fun (v : Kleene3) . v = Kleene3.true) l.
 Proof.
   intros l.
-  match &l with | | v l' by IH end by List.induction.
+  match l with | | v l' by IH end by List.induction.
   - divide et impera; intro h.
     + ipso \verum.
     + quod idem est.
-  - leibniz (all.case.recurrence &v &l') in |- *.
-    let proof c := and.truth.specification &v (all &l').
+  - leibniz (all.case.recurrence v l') in |- *.
+    let proof c := and.truth.specification v (all l').
     divide et impera.
     + intro e.
-      match (modus aequans &c, &e) with | a b end.
-      ipso (&a \conj (modus aequans &IH, &b)).
+      match (modus aequans c, e) with | a b end.
+      ipso (a \conj (modus aequans IH, b)).
     + intro h.
-      match &h with | a b end.
-      ipso (modus aequans &c, (&a \conj (modus aequans &IH, &b))).
+      match h with | a b end.
+      ipso (modus aequans c, (a \conj (modus aequans IH, b))).
 Qed.
 
 End truth. (* Kleene3.Weak.Law.all.truth *)
@@ -740,21 +740,21 @@ Theorem specification
       all l = Kleene3.unknown \Biconditional List.Any (\fun (v : Kleene3) . v = Kleene3.unknown) l.
 Proof.
   intros l.
-  match &l with | | v l' by IH end by List.induction.
+  match l with | | v l' by IH end by List.induction.
   - divide et impera; intro h.
-    + ex &h quodlibet.
-    + ex &h quodlibet.
-  - leibniz (all.case.recurrence &v &l') in |- *.
-    let proof c := and.unknown.specification &v (all &l').
+    + ex h quodlibet.
+    + ex h quodlibet.
+  - leibniz (all.case.recurrence v l') in |- *.
+    let proof c := and.unknown.specification v (all l').
     divide et impera.
     + intro e.
-      match (modus aequans &c, &e) with | a | b end.
-      * disj &a, _.
-      * ipso (_ \disj (modus aequans &IH, &b)).
+      match (modus aequans c, e) with | a | b end.
+      * disj a, _.
+      * ipso (_ \disj (modus aequans IH, b)).
     + intro h.
-      match &h with | a | b end.
-      * ipso (modus aequans &c, (&a \disj _)).
-      * ipso (modus aequans &c, (_ \disj (modus aequans &IH, &b))).
+      match h with | a | b end.
+      * ipso (modus aequans c, (a \disj _)).
+      * ipso (modus aequans c, (_ \disj (modus aequans IH, b))).
 Qed.
 
 End unknown. (* Kleene3.Weak.Law.all.unknown *)
@@ -769,7 +769,7 @@ Theorem concatenation
     all (l1 ++ l2) = (all l1 \and all l2)%k3_weak.
 Proof.
   intros l1 l2.
-  ipso (List.Law.folding.map.concatenation (\identity) &l1 &l2).
+  ipso (List.Law.folding.map.concatenation (\identity) l1 l2).
 Qed.
 
 End over. (* Kleene3.Weak.Law.all.distributivity.over *)
@@ -782,19 +782,19 @@ Module De. (* Kleene3.Weak.Law.all.De *)
 Theorem Morgan : \forall (l : \List[Kleene3]), \not (all l) = any ((\not) \map l).
 Proof.
   intros l.
-  match &l with | | v l' by IH end by List.induction.
+  match l with | | v l' by IH end by List.induction.
   - quod idem est.
-  - leibniz (all.case.recurrence &v &l') in |- *.
-    let proof c := not.De.Morgan.and &v (all &l').
-    leibniz &IH in &c.
-    leibniz (List.Law.mapping.case.recurrence (\not) &v &l') in |- *.
+  - leibniz (all.case.recurrence v l') in |- *.
+    let proof c := not.De.Morgan.and v (all l').
+    leibniz IH in c.
+    leibniz (List.Law.mapping.case.recurrence (\not) v l') in |- *.
     apply \delta-reduction any to |- *.
     apply \beta-reduction to |- *.
     leibniz
-      (List.Law.folding.map.case.recurrence Kleene3.Weak.or Kleene3.false (\identity) (\not &v)
-        ((\not) \map &l'))
+      (List.Law.folding.map.case.recurrence Kleene3.Weak.or Kleene3.false (\identity) (\not v)
+        ((\not) \map l'))
       in |- *.
-    ipso &c.
+    ipso c.
 Qed.
 
 End De. (* Kleene3.Weak.Law.all.De *)
@@ -806,15 +806,15 @@ Theorem conversion
       = all ((\into Kleene3) \map l).
 Proof.
   intros l.
-  match &l with | | b l' by IH end by List.induction.
+  match l with | | b l' by IH end by List.induction.
   - quod idem est.
-  - leibniz (List.Law.folding.map.case.recurrence (\and) Bool.true (\identity) &b &l') in |- *.
+  - leibniz (List.Law.folding.map.case.recurrence (\and) Bool.true (\identity) b l') in |- *.
     let proof c
-      := conversion.and &b (List.fold.map (\and) Bool.true (\identity) &l').
-    leibniz &IH in &c.
-    leibniz (List.Law.mapping.case.recurrence (\into Kleene3) &b &l') in |- *.
-    leibniz (all.case.recurrence (&b \into Kleene3) ((\into Kleene3) \map &l')) in |- *.
-    ipso &c.
+      := conversion.and b (List.fold.map (\and) Bool.true (\identity) l').
+    leibniz IH in c.
+    leibniz (List.Law.mapping.case.recurrence (\into Kleene3) b l') in |- *.
+    leibniz (all.case.recurrence (b \into Kleene3) ((\into Kleene3) \map l')) in |- *.
+    ipso c.
 Qed.
 
 Module information. (* Kleene3.Weak.Law.all.information *)
@@ -825,20 +825,20 @@ Theorem monotonicity
       List.All (\fun (x : X) . f x [= g x) l -> all (f \map l) [= all (g \map l).
 Proof.
   intros X f g l.
-  match &l with | | x l' by IH end by List.induction.
+  match l with | | x l' by IH end by List.induction.
   - intro h.
     ipso (Kleene3.Law.information.reflexivity Kleene3.true).
   - intro h.
-    match &h with | a b end.
+    match h with | a b end.
     leibniz
-      -> (List.Law.mapping.case.recurrence &f &x &l'),
-      -> (List.Law.mapping.case.recurrence &g &x &l')
+      -> (List.Law.mapping.case.recurrence f x l'),
+      -> (List.Law.mapping.case.recurrence g x l')
       in |- *.
     leibniz
-      -> (all.case.recurrence (&f &x) (&f \map &l')),
-      -> (all.case.recurrence (&g &x) (&g \map &l'))
+      -> (all.case.recurrence (f x) (f \map l')),
+      -> (all.case.recurrence (g x) (g \map l'))
       in |- *.
-    ipso (information.monotonicity.and &a (&IH &b)).
+    ipso (information.monotonicity.and a (IH b)).
 Qed.
 
 End information. (* Kleene3.Weak.Law.all.information *)
@@ -859,7 +859,7 @@ Qed.
 Theorem recurrence : \forall (v : Kleene3) (l : \List[Kleene3]), any (v :: l) = (v \or any l)%k3_weak.
 Proof.
   intros v l.
-  ipso (List.Law.folding.map.case.recurrence Kleene3.Weak.or Kleene3.false (\identity) &v &l).
+  ipso (List.Law.folding.map.case.recurrence Kleene3.Weak.or Kleene3.false (\identity) v l).
 Qed.
 
 End case. (* Kleene3.Weak.Law.any.case *)
@@ -872,19 +872,19 @@ Theorem specification
       any l = Kleene3.false \Biconditional List.All (\fun (v : Kleene3) . v = Kleene3.false) l.
 Proof.
   intros l.
-  match &l with | | v l' by IH end by List.induction.
+  match l with | | v l' by IH end by List.induction.
   - divide et impera; intro h.
     + ipso \verum.
     + quod idem est.
-  - leibniz (any.case.recurrence &v &l') in |- *.
-    let proof c := or.falsity.specification &v (any &l').
+  - leibniz (any.case.recurrence v l') in |- *.
+    let proof c := or.falsity.specification v (any l').
     divide et impera.
     + intro e.
-      match (modus aequans &c, &e) with | a b end.
-      ipso (&a \conj (modus aequans &IH, &b)).
+      match (modus aequans c, e) with | a b end.
+      ipso (a \conj (modus aequans IH, b)).
     + intro h.
-      match &h with | a b end.
-      ipso (modus aequans &c, (&a \conj (modus aequans &IH, &b))).
+      match h with | a b end.
+      ipso (modus aequans c, (a \conj (modus aequans IH, b))).
 Qed.
 
 End falsity. (* Kleene3.Weak.Law.any.falsity *)
@@ -898,21 +898,21 @@ Theorem specification
       any l = Kleene3.unknown \Biconditional List.Any (\fun (v : Kleene3) . v = Kleene3.unknown) l.
 Proof.
   intros l.
-  match &l with | | v l' by IH end by List.induction.
+  match l with | | v l' by IH end by List.induction.
   - divide et impera; intro h.
-    + ex &h quodlibet.
-    + ex &h quodlibet.
-  - leibniz (any.case.recurrence &v &l') in |- *.
-    let proof c := or.unknown.specification &v (any &l').
+    + ex h quodlibet.
+    + ex h quodlibet.
+  - leibniz (any.case.recurrence v l') in |- *.
+    let proof c := or.unknown.specification v (any l').
     divide et impera.
     + intro e.
-      match (modus aequans &c, &e) with | a | b end.
-      * disj &a, _.
-      * ipso (_ \disj (modus aequans &IH, &b)).
+      match (modus aequans c, e) with | a | b end.
+      * disj a, _.
+      * ipso (_ \disj (modus aequans IH, b)).
     + intro h.
-      match &h with | a | b end.
-      * ipso (modus aequans &c, (&a \disj _)).
-      * ipso (modus aequans &c, (_ \disj (modus aequans &IH, &b))).
+      match h with | a | b end.
+      * ipso (modus aequans c, (a \disj _)).
+      * ipso (modus aequans c, (_ \disj (modus aequans IH, b))).
 Qed.
 
 End unknown. (* Kleene3.Weak.Law.any.unknown *)
@@ -927,7 +927,7 @@ Theorem concatenation
     any (l1 ++ l2) = (any l1 \or any l2)%k3_weak.
 Proof.
   intros l1 l2.
-  ipso (List.Law.folding.map.concatenation (\identity) &l1 &l2).
+  ipso (List.Law.folding.map.concatenation (\identity) l1 l2).
 Qed.
 
 End over. (* Kleene3.Weak.Law.any.distributivity.over *)
@@ -940,14 +940,14 @@ Module De. (* Kleene3.Weak.Law.any.De *)
 Theorem Morgan : \forall (l : \List[Kleene3]), \not (any l) = all ((\not) \map l).
 Proof.
   intros l.
-  match &l with | | v l' by IH end by List.induction.
+  match l with | | v l' by IH end by List.induction.
   - quod idem est.
-  - leibniz (any.case.recurrence &v &l') in |- *.
-    let proof c := not.De.Morgan.or &v (any &l').
-    leibniz &IH in &c.
-    leibniz (List.Law.mapping.case.recurrence (\not) &v &l') in |- *.
-    leibniz (all.case.recurrence (\not &v) ((\not) \map &l')) in |- *.
-    ipso &c.
+  - leibniz (any.case.recurrence v l') in |- *.
+    let proof c := not.De.Morgan.or v (any l').
+    leibniz IH in c.
+    leibniz (List.Law.mapping.case.recurrence (\not) v l') in |- *.
+    leibniz (all.case.recurrence (\not v) ((\not) \map l')) in |- *.
+    ipso c.
 Qed.
 
 End De. (* Kleene3.Weak.Law.any.De *)
@@ -959,15 +959,15 @@ Theorem conversion
       = any ((\into Kleene3) \map l).
 Proof.
   intros l.
-  match &l with | | b l' by IH end by List.induction.
+  match l with | | b l' by IH end by List.induction.
   - quod idem est.
-  - leibniz (List.Law.folding.map.case.recurrence (\or) Bool.false (\identity) &b &l') in |- *.
+  - leibniz (List.Law.folding.map.case.recurrence (\or) Bool.false (\identity) b l') in |- *.
     let proof c
-      := conversion.or &b (List.fold.map (\or) Bool.false (\identity) &l').
-    leibniz &IH in &c.
-    leibniz (List.Law.mapping.case.recurrence (\into Kleene3) &b &l') in |- *.
-    leibniz (any.case.recurrence (&b \into Kleene3) ((\into Kleene3) \map &l')) in |- *.
-    ipso &c.
+      := conversion.or b (List.fold.map (\or) Bool.false (\identity) l').
+    leibniz IH in c.
+    leibniz (List.Law.mapping.case.recurrence (\into Kleene3) b l') in |- *.
+    leibniz (any.case.recurrence (b \into Kleene3) ((\into Kleene3) \map l')) in |- *.
+    ipso c.
 Qed.
 
 Module information. (* Kleene3.Weak.Law.any.information *)
@@ -978,20 +978,20 @@ Theorem monotonicity
       List.All (\fun (x : X) . f x [= g x) l -> any (f \map l) [= any (g \map l).
 Proof.
   intros X f g l.
-  match &l with | | x l' by IH end by List.induction.
+  match l with | | x l' by IH end by List.induction.
   - intro h.
     ipso (Kleene3.Law.information.reflexivity Kleene3.false).
   - intro h.
-    match &h with | a b end.
+    match h with | a b end.
     leibniz
-      -> (List.Law.mapping.case.recurrence &f &x &l'),
-      -> (List.Law.mapping.case.recurrence &g &x &l')
+      -> (List.Law.mapping.case.recurrence f x l'),
+      -> (List.Law.mapping.case.recurrence g x l')
       in |- *.
     leibniz
-      -> (any.case.recurrence (&f &x) (&f \map &l')),
-      -> (any.case.recurrence (&g &x) (&g \map &l'))
+      -> (any.case.recurrence (f x) (f \map l')),
+      -> (any.case.recurrence (g x) (g \map l'))
       in |- *.
-    ipso (information.monotonicity.or &a (&IH &b)).
+    ipso (information.monotonicity.or a (IH b)).
 Qed.
 
 End information. (* Kleene3.Weak.Law.any.information *)

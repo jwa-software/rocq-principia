@@ -155,7 +155,7 @@ Proof.
   (* [at 2] is the [P] in the conclusion, the one in the premise stays folded. *)
   unfold &P at 2 in recursor.
 
-  lemma descent : Induction.Step R &P.
+  lemma descent : Induction.Step R P.
   {
     rm a b x.
     unfold Induction.Step in |- *.
@@ -185,7 +185,7 @@ Proof.
     ipso (modus ponens H', pointwise).
   }
 
-  ipso (recursor &descent &x &a &a &b).
+  ipso (recursor descent x a a b).
 Qed.
 
 End recursion. (* Accessible.Law.recursion *)

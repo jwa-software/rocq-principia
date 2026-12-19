@@ -647,11 +647,11 @@ Theorem injectivity
       W.represent.bytes e x = W.represent.bytes e y -> x = y.
 Proof.
   intros e x y h.
-  let proof sx := W.Law.interpretation.bytes.section &e &x.
-  let proof sy := W.Law.interpretation.bytes.section &e &y.
-  leibniz &h in &sx.
-  leibniz &sy in &sx.
-  ipso (Option.Law.some.injectivity &sx).
+  let proof sx := W.Law.interpretation.bytes.section e x.
+  let proof sy := W.Law.interpretation.bytes.section e y.
+  leibniz h in sx.
+  leibniz sy in sx.
+  ipso (Option.Law.some.injectivity sx).
 Qed.
 
 (* Word.Model.Law.representation.bytes.zero *)
@@ -661,7 +661,7 @@ Theorem zero
       = (\fun (b : Byte) . Byte.Zero) \map (W.represent.bytes e x).
 Proof.
   intros e x.
-  ipso (W.Law.representation.bytes.zero &e &x).
+  ipso (W.Law.representation.bytes.zero e x).
 Qed.
 
 (* Word.Model.Law.representation.bytes.not *)
@@ -670,8 +670,8 @@ Theorem not
       W.represent.bytes e (\not x) = (\not) \map (W.represent.bytes e x).
 Proof.
   intros e x.
-  leibniz (W.Law.not.specification &x) in |- *.
-  ipso (W.Law.representation.bytes.not &e &x).
+  leibniz (W.Law.not.specification x) in |- *.
+  ipso (W.Law.representation.bytes.not e x).
 Qed.
 
 (* Word.Model.Law.representation.bytes.and *)
@@ -681,8 +681,8 @@ Theorem and
       = List.zip.avec (\and) (W.represent.bytes e x) (W.represent.bytes e y).
 Proof.
   intros e x y.
-  leibniz (W.Law.and.specification &x &y) in |- *.
-  ipso (W.Law.representation.bytes.and &e &x &y).
+  leibniz (W.Law.and.specification x y) in |- *.
+  ipso (W.Law.representation.bytes.and e x y).
 Qed.
 
 (* Word.Model.Law.representation.bytes.or *)
@@ -692,8 +692,8 @@ Theorem or
       = List.zip.avec (\or) (W.represent.bytes e x) (W.represent.bytes e y).
 Proof.
   intros e x y.
-  leibniz (W.Law.or.specification &x &y) in |- *.
-  ipso (W.Law.representation.bytes.or &e &x &y).
+  leibniz (W.Law.or.specification x y) in |- *.
+  ipso (W.Law.representation.bytes.or e x y).
 Qed.
 
 (* Word.Model.Law.representation.bytes.xor *)
@@ -703,8 +703,8 @@ Theorem xor
       = List.zip.avec (\xor) (W.represent.bytes e x) (W.represent.bytes e y).
 Proof.
   intros e x y.
-  leibniz (W.Law.xor.specification &x &y) in |- *.
-  ipso (W.Law.representation.bytes.xor &e &x &y).
+  leibniz (W.Law.xor.specification x y) in |- *.
+  ipso (W.Law.representation.bytes.xor e x y).
 Qed.
 
 (* Word.Model.Law.representation.bytes.equality *)
@@ -715,7 +715,7 @@ Theorem equality
           (W.represent.bytes Endian.Big x) (W.represent.bytes Endian.Big y).
 Proof.
   intros x y.
-  ipso (W.Law.representation.bytes.equality &x &y).
+  ipso (W.Law.representation.bytes.equality x y).
 Qed.
 
 End bytes. (* Word.Model.Law.representation.bytes *)
@@ -731,7 +731,7 @@ Theorem boundedness
       (W.represent.nat0.fast x < (W.modulus \into \Nat0.Fast))%nat0_fast.
 Proof.
   intro x.
-  ipso (W.Law.representation.nat0.fast.boundedness &x).
+  ipso (W.Law.representation.nat0.fast.boundedness x).
 Qed.
 
 (* A number written as a word and read back is its remainder by the number
@@ -743,7 +743,7 @@ Theorem reduction
       W.represent.nat0.fast (W.interpret.nat0.fast n) = (n \modulo W.modulus).
 Proof.
   intro n.
-  ipso (W.Law.representation.nat0.fast.reduction &n).
+  ipso (W.Law.representation.nat0.fast.reduction n).
 Qed.
 
 (* Word.Model.Law.representation.nat0.fast.zero *)
@@ -762,7 +762,7 @@ Theorem doubling
         = (10 \mul W.represent.nat0.fast x) \modulo W.modulus)%nat0_fast.
 Proof.
   intro x.
-  ipso (W.Law.representation.nat0.fast.doubling &x).
+  ipso (W.Law.representation.nat0.fast.doubling x).
 Qed.
 
 (* A shift by one place to the right halves the number. *)
@@ -772,7 +772,7 @@ Theorem halving
       W.represent.nat0.fast (W.halve x) = Nat0.Fast.halve (W.represent.nat0.fast x).
 Proof.
   intro x.
-  ipso (W.Law.representation.nat0.fast.halving &x).
+  ipso (W.Law.representation.nat0.fast.halving x).
 Qed.
 
 Module highest. (* Word.Model.Law.representation.nat0.fast.highest *)
@@ -787,7 +787,7 @@ Theorem clear
       (W.represent.nat0.fast x < Nat0.Fast.halve (W.modulus \into \Nat0.Fast))%nat0_fast.
 Proof.
   intros x h.
-  ipso (W.Law.representation.nat0.fast.highest.clear &x &h).
+  ipso (W.Law.representation.nat0.fast.highest.clear x h).
 Qed.
 
 (* A word whose highest bit is set is read as half the number of values or
@@ -800,7 +800,7 @@ Theorem set
       (Nat0.Fast.halve (W.modulus \into \Nat0.Fast) <= W.represent.nat0.fast x)%nat0_fast.
 Proof.
   intros x h.
-  ipso (W.Law.representation.nat0.fast.highest.set &x &h).
+  ipso (W.Law.representation.nat0.fast.highest.set x h).
 Qed.
 
 End highest. (* Word.Model.Law.representation.nat0.fast.highest *)
@@ -819,7 +819,7 @@ Theorem signed
             \mul Nat0.Fast.halve (W.modulus \into \Nat0.Fast)).
 Proof.
   intro x.
-  ipso (W.Law.representation.nat0.fast.halving.signed &x).
+  ipso (W.Law.representation.nat0.fast.halving.signed x).
 Qed.
 
 End halving. (* Word.Model.Law.representation.nat0.fast.halving *)
@@ -845,16 +845,16 @@ Proof.
   {
     intros v i j.
     leibniz
-      -> (Nat0.Fast.Law.conversion.from.nat.fast.computation (&i \add &j)),
-      -> (Nat0.Fast.Law.conversion.from.nat.fast.computation &i),
-      -> (Nat0.Fast.Law.conversion.from.nat.fast.computation &j)
+      -> (Nat0.Fast.Law.conversion.from.nat.fast.computation (i \add j)),
+      -> (Nat0.Fast.Law.conversion.from.nat.fast.computation i),
+      -> (Nat0.Fast.Law.conversion.from.nat.fast.computation j)
       in |- *.
     mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
     ipso
       (Nat0.Law.shifting.left.additivity
-        (&v \into \Nat0)
-        (&i \into \Nat \into \Nat0)
-        (&j \into \Nat \into \Nat0)).
+        (v \into \Nat0)
+        (i \into \Nat \into \Nat0)
+        (j \into \Nat \into \Nat0)).
   }
   lemma absorbed
     : \forall (y : \Nat0.Fast) (j : \Nat0.Fast),
@@ -866,19 +866,19 @@ Proof.
     let u := W.modulus \into \Nat in |- *.
     leibniz?
       (Nat0.Law.shifting.left.multiplication
-        ((&y \into \Nat0) \modulo &u) (&j \into \Nat0)),
+        ((y \into \Nat0) \modulo u) (j \into \Nat0)),
       (Nat0.Law.modulo.product.left.absorption
-        (&y \into \Nat0)
-        (Nat0.shift.left 1%n0 (&j \into \Nat0)) &u),
+        (y \into \Nat0)
+        (Nat0.shift.left 1%n0 (j \into \Nat0)) u),
       (Nat0.Law.shifting.left.multiplication
-          (&y \into \Nat0) (&j \into \Nat0))
+          (y \into \Nat0) (j \into \Nat0))
       in |- *.
     quod idem est.
   }
   lemma doubled : \forall (v : \Nat0.Fast), (Nat0.Fast.shift.left v 1 = 10 \mul v)%nat0_fast.
   {
     intros v.
-    match &v with | Zero | Positive p end; quod idem est.
+    match v with | Zero | Positive p end; quod idem est.
   }
   lemma once
     : \forall (b : W.T),
@@ -886,14 +886,14 @@ Proof.
           = Nat0.Fast.shift.left (into b) 1 \modulo W.modulus)%nat0_fast.
   {
     intros b.
-    lemma unfolding : shift.left.nat.fast &b Nat.Fast.Unity = W.double &b.
+    lemma unfolding : shift.left.nat.fast b Nat.Fast.Unity = W.double b.
     {
       quod idem est.
     }
     leibniz
-      -> &unfolding,
-      -> (W.Law.representation.nat0.fast.doubling &b),
-      -> (&doubled (into &b))
+      -> unfolding,
+      -> (W.Law.representation.nat0.fast.doubling b),
+      -> (doubled (into b))
       in |- *.
     quod idem est.
   }
@@ -904,64 +904,64 @@ Proof.
   {
     intro n.
     match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end by Nat.Fast.induction.
-    - ipso &once.
+    - ipso once.
     - intros b.
       lemma unfolding
-        : shift.left.nat.fast &b (Nat.Fast.AppendZero &n')
-          = shift.left.nat.fast (shift.left.nat.fast &b &n') &n'.
+        : shift.left.nat.fast b (Nat.Fast.AppendZero n')
+          = shift.left.nat.fast (shift.left.nat.fast b n') n'.
       {
         quod idem est.
       }
       lemma twice
         : \forall (v : \Nat0.Fast),
-            Nat0.Fast.shift.left v ((Nat.Fast.AppendZero &n') \into \Nat0.Fast)
+            Nat0.Fast.shift.left v ((Nat.Fast.AppendZero n') \into \Nat0.Fast)
             = Nat0.Fast.shift.left
-                (Nat0.Fast.shift.left v (&n' \into \Nat0.Fast)) (&n' \into \Nat0.Fast).
+                (Nat0.Fast.shift.left v (n' \into \Nat0.Fast)) (n' \into \Nat0.Fast).
       {
         intros v.
         quod idem est.
       }
       leibniz
-        -> &unfolding,
-        -> (&IH (shift.left.nat.fast &b &n')),
-        -> (&IH &b),
-        -> (&absorbed
-          (Nat0.Fast.shift.left (into &b) (&n' \into \Nat0.Fast)) (&n' \into \Nat0.Fast)),
-        -> (&twice (into &b))
+        -> unfolding,
+        -> (IH (shift.left.nat.fast b n')),
+        -> (IH b),
+        -> (absorbed
+          (Nat0.Fast.shift.left (into b) (n' \into \Nat0.Fast)) (n' \into \Nat0.Fast)),
+        -> (twice (into b))
         in |- *.
       quod idem est.
     - intros b.
       lemma unfolding
-        : shift.left.nat.fast &b (Nat.Fast.AppendOne &n')
+        : shift.left.nat.fast b (Nat.Fast.AppendOne n')
           = shift.left.nat.fast
-              (shift.left.nat.fast (shift.left.nat.fast &b &n') &n') Nat.Fast.Unity.
+              (shift.left.nat.fast (shift.left.nat.fast b n') n') Nat.Fast.Unity.
       {
         quod idem est.
       }
       lemma thrice
         : \forall (v : \Nat0.Fast),
-            Nat0.Fast.shift.left v ((Nat.Fast.AppendOne &n') \into \Nat0.Fast)
+            Nat0.Fast.shift.left v ((Nat.Fast.AppendOne n') \into \Nat0.Fast)
             = Nat0.Fast.shift.left
                 (Nat0.Fast.shift.left
-                  (Nat0.Fast.shift.left v (&n' \into \Nat0.Fast)) (&n' \into \Nat0.Fast))
+                  (Nat0.Fast.shift.left v (n' \into \Nat0.Fast)) (n' \into \Nat0.Fast))
                 1%nat0_fast.
       {
         intros v.
         quod idem est.
       }
       leibniz
-        -> &unfolding,
-        -> (&once (shift.left.nat.fast (shift.left.nat.fast &b &n') &n')),
-        -> (&IH (shift.left.nat.fast &b &n')),
-        -> (&IH &b),
-        -> (&absorbed
-          (Nat0.Fast.shift.left (into &b) (&n' \into \Nat0.Fast)) (&n' \into \Nat0.Fast)),
-        -> (&absorbed
+        -> unfolding,
+        -> (once (shift.left.nat.fast (shift.left.nat.fast b n') n')),
+        -> (IH (shift.left.nat.fast b n')),
+        -> (IH b),
+        -> (absorbed
+          (Nat0.Fast.shift.left (into b) (n' \into \Nat0.Fast)) (n' \into \Nat0.Fast)),
+        -> (absorbed
           (Nat0.Fast.shift.left
-            (Nat0.Fast.shift.left (into &b) (&n' \into \Nat0.Fast))
-            (&n' \into \Nat0.Fast))
+            (Nat0.Fast.shift.left (into b) (n' \into \Nat0.Fast))
+            (n' \into \Nat0.Fast))
           1%nat0_fast),
-        -> (&thrice (into &b))
+        -> (thrice (into b))
         in |- *.
       quod idem est.
   }
@@ -974,32 +974,32 @@ Proof.
     leibniz
       -> (Nat0.Fast.Law.conversion.from.nat.fast.computation W.modulus),
       -> (Nat0.Fast.Law.conversion.from.nat.fast.computation W.bits)
-      in &s.
+      in s.
     leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation W.bits) in |- *.
-    mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &s |- *.
-    leibniz (symm (Nat0.Law.conversion.from.nat.computation (W.modulus \into \Nat))) in &s.
+    mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in s |- *.
+    leibniz (symm (Nat0.Law.conversion.from.nat.computation (W.modulus \into \Nat))) in s.
     leibniz
       (symm (Nat0.Law.conversion.from.nat.computation (W.bits \into \Nat)))
-      in &s |- *.
-    let w := &v \into \Nat0 in |- *.
+      in s |- *.
+    let w := v \into \Nat0 in |- *.
     leibniz?
-      (Nat0.Law.shifting.left.multiplication &w (W.bits \into \Nat \into \Nat0)),
-      &s
+      (Nat0.Law.shifting.left.multiplication w (W.bits \into \Nat \into \Nat0)),
+      s
       in |- *.
     match
-      (Nat0.Law.division.uniqueness (&w \mul (W.modulus \into \Nat \into \Nat0))
-        (W.modulus \into \Nat) &w Nat0.Zero
-        ((Nat0.Law.addition.right.identity (&w \mul (W.modulus \into \Nat \into \Nat0))) \conj
+      (Nat0.Law.division.uniqueness (w \mul (W.modulus \into \Nat \into \Nat0))
+        (W.modulus \into \Nat) w Nat0.Zero
+        ((Nat0.Law.addition.right.identity (w \mul (W.modulus \into \Nat \into \Nat0))) \conj
           (Nat0.Law.positive.order.positivity (W.modulus \into \Nat))))
       with | _ rest end.
-    ipso &rest.
+    ipso rest.
   }
   lemma emptied : \forall (b : W.T), into (shift.left.nat.fast b W.bits) = 0%nat0_fast.
   {
     intros b.
     leibniz
-      -> (&placed W.bits &b),
-      -> (&multiple (into &b))
+      -> (placed W.bits b),
+      -> (multiple (into b))
       in |- *.
     quod idem est.
   }
@@ -1011,77 +1011,77 @@ Proof.
     let u := W.modulus \into \Nat in |- *.
     match
       (Nat0.Law.division.uniqueness
-        (Nat0.shift.left Nat0.Zero (&j \into \Nat0)) &u Nat0.Zero Nat0.Zero
-        ((Identity.reflexivity _) \conj (Nat0.Law.positive.order.positivity &u)))
+        (Nat0.shift.left Nat0.Zero (j \into \Nat0)) u Nat0.Zero Nat0.Zero
+        ((Identity.reflexivity _) \conj (Nat0.Law.positive.order.positivity u)))
       with | _ rest end.
-    ipso &rest.
+    ipso rest.
   }
   intros x k.
-  match &k with | Zero | Positive n end.
-  - lemma unchanged : shift.left &x 0%nat0_fast = &x.
+  match k with | Zero | Positive n end.
+  - lemma unchanged : shift.left x 0%nat0_fast = x.
     {
       quod idem est.
     }
-    leibniz &unchanged in |- *.
+    leibniz unchanged in |- *.
     unfold Nat0.Fast.shift.left in |- *.
-    let proof bound := W.Law.representation.nat0.fast.boundedness &x.
-    mutatis mutandis (\Nat0.Fast -> \Nat0) in &bound |- *.
-    ipso (symm (Nat0.Law.modulo.identity _ _ &bound)).
-  - leibniz (symm (Nat0.Fast.Law.conversion.from.nat.fast.computation &n)) in |- *.
-    match (&n <=> W.bits) with | Less | Equal | Greater end |- c.
+    let proof bound := W.Law.representation.nat0.fast.boundedness x.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in bound |- *.
+    ipso (symm (Nat0.Law.modulo.identity _ _ bound)).
+  - leibniz (symm (Nat0.Fast.Law.conversion.from.nat.fast.computation n)) in |- *.
+    match (n <=> W.bits) with | Less | Equal | Greater end |- c.
     + lemma reduced
-        : shift.left &x (&n \into \Nat0.Fast) = shift.left.nat.fast &x &n.
+        : shift.left x (n \into \Nat0.Fast) = shift.left.nat.fast x n.
       {
         unfold shift.left in |- *.
-        leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation &n) in |- *.
+        leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation n) in |- *.
         simpl.
-        leibniz &c in |- *.
+        leibniz c in |- *.
         quod idem est.
       }
-      leibniz &reduced in |- *.
-      ipso (&placed &n &x).
-    + lemma cleared : shift.left &x (&n \into \Nat0.Fast) = W.Zero.
+      leibniz reduced in |- *.
+      ipso (placed n x).
+    + lemma cleared : shift.left x (n \into \Nat0.Fast) = W.Zero.
       {
         unfold shift.left in |- *.
-        leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation &n) in |- *.
+        leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation n) in |- *.
         simpl.
-        leibniz &c in |- *.
+        leibniz c in |- *.
         quod idem est.
       }
-      match (Ordered.Law.comparison.specification &n W.bits) : Conjunction with
+      match (Ordered.Law.comparison.specification n W.bits) : Conjunction with
       | introduction _ equality
       end.
-      modus aequans &equality, &c |- e.
+      modus aequans equality, c |- e.
       leibniz?
-        &cleared,
+        cleared,
         W.Law.representation.nat0.fast.zero,
-        &e,
-        (&placed W.bits &x),
-        (&emptied &x)
+        e,
+        (placed W.bits x),
+        (emptied x)
         in |- *.
       quod idem est.
-    + lemma cleared : shift.left &x (&n \into \Nat0.Fast) = W.Zero.
+    + lemma cleared : shift.left x (n \into \Nat0.Fast) = W.Zero.
       {
         unfold shift.left in |- *.
-        leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation &n) in |- *.
+        leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation n) in |- *.
         simpl.
-        leibniz &c in |- *.
+        leibniz c in |- *.
         quod idem est.
       }
-      modus aequans (Ordered.Law.comparison.strict.transposition.specification &n W.bits), &c
+      modus aequans (Ordered.Law.comparison.strict.transposition.specification n W.bits), c
         |- below.
-      match &below with | j e end.
+      match below with | j e end.
       leibniz?
-        &cleared,
+        cleared,
         W.Law.representation.nat0.fast.zero,
-        &e,
-        (&additivity (into &x) W.bits &j),
-        (&absorbed
-              (Nat0.Fast.shift.left (into &x) (W.bits \into \Nat0.Fast))
-              (&j \into \Nat0.Fast)),
-        (&placed W.bits &x),
-        (&emptied &x),
-        (&vanishing (&j \into \Nat0.Fast))
+        e,
+        (additivity (into x) W.bits j),
+        (absorbed
+              (Nat0.Fast.shift.left (into x) (W.bits \into \Nat0.Fast))
+              (j \into \Nat0.Fast)),
+        (placed W.bits x),
+        (emptied x),
+        (vanishing (j \into \Nat0.Fast))
         in |- *.
       quod idem est.
 Qed.
@@ -1100,16 +1100,16 @@ Proof.
   {
     intros v i j.
     leibniz
-      -> (Nat0.Fast.Law.conversion.from.nat.fast.computation (&i \add &j)),
-      -> (Nat0.Fast.Law.conversion.from.nat.fast.computation &i),
-      -> (Nat0.Fast.Law.conversion.from.nat.fast.computation &j)
+      -> (Nat0.Fast.Law.conversion.from.nat.fast.computation (i \add j)),
+      -> (Nat0.Fast.Law.conversion.from.nat.fast.computation i),
+      -> (Nat0.Fast.Law.conversion.from.nat.fast.computation j)
       in |- *.
     mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
     ipso
       (Nat0.Law.shifting.right.additivity
-        (&v \into \Nat0)
-        (&i \into \Nat \into \Nat0)
-        (&j \into \Nat \into \Nat0)).
+        (v \into \Nat0)
+        (i \into \Nat \into \Nat0)
+        (j \into \Nat \into \Nat0)).
   }
   lemma halved
     : \forall (v : \Nat0.Fast), Nat0.Fast.shift.right v 1%nat0_fast = Nat0.Fast.halve v.
@@ -1123,14 +1123,14 @@ Proof.
         = Nat0.Fast.shift.right (into b) 1%nat0_fast.
   {
     intros b.
-    lemma unfolding : shift.right.nat.fast &b Nat.Fast.Unity = W.halve &b.
+    lemma unfolding : shift.right.nat.fast b Nat.Fast.Unity = W.halve b.
     {
       quod idem est.
     }
     leibniz
-      -> &unfolding,
-      -> (W.Law.representation.nat0.fast.halving &b),
-      -> (&halved (into &b))
+      -> unfolding,
+      -> (W.Law.representation.nat0.fast.halving b),
+      -> (halved (into b))
       in |- *.
     quod idem est.
   }
@@ -1141,90 +1141,90 @@ Proof.
   {
     intro n.
     match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end by Nat.Fast.induction.
-    - ipso &once.
+    - ipso once.
     - intros b.
       lemma unfolding
-        : shift.right.nat.fast &b (Nat.Fast.AppendZero &n')
-          = shift.right.nat.fast (shift.right.nat.fast &b &n') &n'.
+        : shift.right.nat.fast b (Nat.Fast.AppendZero n')
+          = shift.right.nat.fast (shift.right.nat.fast b n') n'.
       {
         quod idem est.
       }
       lemma twice
         : \forall (v : \Nat0.Fast),
-            Nat0.Fast.shift.right v ((Nat.Fast.AppendZero &n') \into \Nat0.Fast)
+            Nat0.Fast.shift.right v ((Nat.Fast.AppendZero n') \into \Nat0.Fast)
             = Nat0.Fast.shift.right
-                (Nat0.Fast.shift.right v (&n' \into \Nat0.Fast)) (&n' \into \Nat0.Fast).
+                (Nat0.Fast.shift.right v (n' \into \Nat0.Fast)) (n' \into \Nat0.Fast).
       {
         intros v.
         quod idem est.
       }
       leibniz
-        -> &unfolding,
-        -> (&IH (shift.right.nat.fast &b &n')),
-        -> (&IH &b),
-        -> (&twice (into &b))
+        -> unfolding,
+        -> (IH (shift.right.nat.fast b n')),
+        -> (IH b),
+        -> (twice (into b))
         in |- *.
       quod idem est.
     - intros b.
       lemma unfolding
-        : shift.right.nat.fast &b (Nat.Fast.AppendOne &n')
+        : shift.right.nat.fast b (Nat.Fast.AppendOne n')
           = shift.right.nat.fast
-              (shift.right.nat.fast (shift.right.nat.fast &b Nat.Fast.Unity) &n') &n'.
+              (shift.right.nat.fast (shift.right.nat.fast b Nat.Fast.Unity) n') n'.
       {
         quod idem est.
       }
       lemma thrice
         : \forall (v : \Nat0.Fast),
-            Nat0.Fast.shift.right v ((Nat.Fast.AppendOne &n') \into \Nat0.Fast)
+            Nat0.Fast.shift.right v ((Nat.Fast.AppendOne n') \into \Nat0.Fast)
             = Nat0.Fast.shift.right
                 (Nat0.Fast.shift.right
-                  (Nat0.Fast.shift.right v 1%nat0_fast) (&n' \into \Nat0.Fast))
-                (&n' \into \Nat0.Fast).
+                  (Nat0.Fast.shift.right v 1%nat0_fast) (n' \into \Nat0.Fast))
+                (n' \into \Nat0.Fast).
       {
         intros v.
         quod idem est.
       }
       leibniz
-        -> &unfolding,
-        -> (&IH (shift.right.nat.fast (shift.right.nat.fast &b Nat.Fast.Unity) &n')),
-        -> (&IH (shift.right.nat.fast &b Nat.Fast.Unity)),
-        -> (&once &b),
-        -> (&thrice (into &b))
+        -> unfolding,
+        -> (IH (shift.right.nat.fast (shift.right.nat.fast b Nat.Fast.Unity) n')),
+        -> (IH (shift.right.nat.fast b Nat.Fast.Unity)),
+        -> (once b),
+        -> (thrice (into b))
         in |- *.
       quod idem est.
   }
   lemma emptied : \forall (b : W.T), into (shift.right.nat.fast b W.bits) = 0%nat0_fast.
   {
     intros b.
-    leibniz (&placed W.bits &b) in |- *.
-    let proof bound := W.Law.representation.nat0.fast.boundedness &b.
+    leibniz (placed W.bits b) in |- *.
+    let proof bound := W.Law.representation.nat0.fast.boundedness b.
     let proof s := W.Law.modulus.specification.
     leibniz
       -> (Nat0.Fast.Law.conversion.from.nat.fast.computation W.modulus),
       -> (Nat0.Fast.Law.conversion.from.nat.fast.computation W.bits)
-      in &s.
-    leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation W.modulus) in &bound.
+      in s.
+    leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation W.modulus) in bound.
     leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation W.bits) in |- *.
-    mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &bound, &s |- *.
+    mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in bound, s |- *.
     leibniz
       -> (symm (Nat0.Law.conversion.from.nat.computation (W.modulus \into \Nat))),
       -> (symm (Nat0.Law.conversion.from.nat.computation (W.bits \into \Nat))),
       -> (Nat0.Law.shifting.left.product 1%n0 (W.bits \into \Nat)),
       -> (Nat0.Law.multiplication.left.identity
             (((Nat.Successor Nat.One) \pow (W.bits \into \Nat)) \into \Nat0))
-      in &s.
-    leibniz (symm (Nat0.Law.conversion.from.nat.computation (W.modulus \into \Nat))) in &bound.
-    leibniz &s in &bound.
+      in s.
+    leibniz (symm (Nat0.Law.conversion.from.nat.computation (W.modulus \into \Nat))) in bound.
+    leibniz s in bound.
     leibniz
       (Nat0.Law.conversion.from.nat.computation ((Nat.Successor Nat.One) \pow (W.bits \into \Nat)))
-      in &bound.
-    leibniz (Nat0.Law.shifting.right.quotient ((into &b) \into \Nat0) (W.bits \into \Nat)) in |- *.
+      in bound.
+    leibniz (Nat0.Law.shifting.right.quotient ((into b) \into \Nat0) (W.bits \into \Nat)) in |- *.
     match
-      (Nat0.Law.division.uniqueness ((into &b) \into \Nat0)
-        ((Nat.Successor Nat.One) \pow (W.bits \into \Nat)) Nat0.Zero ((into &b) \into \Nat0)
-        ((Nat0.Law.addition.left.identity ((into &b) \into \Nat0)) \conj &bound))
+      (Nat0.Law.division.uniqueness ((into b) \into \Nat0)
+        ((Nat.Successor Nat.One) \pow (W.bits \into \Nat)) Nat0.Zero ((into b) \into \Nat0)
+        ((Nat0.Law.addition.left.identity ((into b) \into \Nat0)) \conj bound))
       with | quotient _ end.
-    ipso &quotient.
+    ipso quotient.
   }
   lemma vanishing
     : \forall (j : \Nat.Fast),
@@ -1234,92 +1234,92 @@ Proof.
     match j with | Unity | AppendZero (j' by IH) | AppendOne (j' by IH) end by Nat.Fast.induction.
     - quod idem est.
     - lemma twice
-        : Nat0.Fast.shift.right 0%nat0_fast ((Nat.Fast.AppendZero &j') \into \Nat0.Fast)
+        : Nat0.Fast.shift.right 0%nat0_fast ((Nat.Fast.AppendZero j') \into \Nat0.Fast)
           = Nat0.Fast.shift.right
-              (Nat0.Fast.shift.right 0%nat0_fast (&j' \into \Nat0.Fast))
-              (&j' \into \Nat0.Fast).
+              (Nat0.Fast.shift.right 0%nat0_fast (j' \into \Nat0.Fast))
+              (j' \into \Nat0.Fast).
       {
         quod idem est.
       }
       leibniz
-        -> &twice,
-        -> &IH
+        -> twice,
+        -> IH
         in |- *.
-      ipso &IH.
+      ipso IH.
     - lemma thrice
-        : Nat0.Fast.shift.right 0%nat0_fast ((Nat.Fast.AppendOne &j') \into \Nat0.Fast)
+        : Nat0.Fast.shift.right 0%nat0_fast ((Nat.Fast.AppendOne j') \into \Nat0.Fast)
           = Nat0.Fast.shift.right
-              (Nat0.Fast.shift.right 0%nat0_fast (&j' \into \Nat0.Fast))
-              (&j' \into \Nat0.Fast).
+              (Nat0.Fast.shift.right 0%nat0_fast (j' \into \Nat0.Fast))
+              (j' \into \Nat0.Fast).
       {
         quod idem est.
       }
       leibniz
-        -> &thrice,
-        -> &IH
+        -> thrice,
+        -> IH
         in |- *.
-      ipso &IH.
+      ipso IH.
   }
   intros x k.
-  match &k with | Zero | Positive n end.
-  - lemma unchanged : shift.right &x 0%nat0_fast = &x.
+  match k with | Zero | Positive n end.
+  - lemma unchanged : shift.right x 0%nat0_fast = x.
     {
       quod idem est.
     }
-    leibniz &unchanged in |- *.
+    leibniz unchanged in |- *.
     quod idem est.
-  - leibniz (symm (Nat0.Fast.Law.conversion.from.nat.fast.computation &n)) in |- *.
-    match (&n <=> W.bits) with | Less | Equal | Greater end |- c.
+  - leibniz (symm (Nat0.Fast.Law.conversion.from.nat.fast.computation n)) in |- *.
+    match (n <=> W.bits) with | Less | Equal | Greater end |- c.
     + lemma reduced
-        : shift.right &x (&n \into \Nat0.Fast) = shift.right.nat.fast &x &n.
+        : shift.right x (n \into \Nat0.Fast) = shift.right.nat.fast x n.
       {
         unfold shift.right in |- *.
-        leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation &n) in |- *.
+        leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation n) in |- *.
         simpl.
-        leibniz &c in |- *.
+        leibniz c in |- *.
         quod idem est.
       }
-      leibniz &reduced in |- *.
-      ipso (&placed &n &x).
-    + lemma cleared : shift.right &x (&n \into \Nat0.Fast) = W.Zero.
+      leibniz reduced in |- *.
+      ipso (placed n x).
+    + lemma cleared : shift.right x (n \into \Nat0.Fast) = W.Zero.
       {
         unfold shift.right in |- *.
-        leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation &n) in |- *.
+        leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation n) in |- *.
         simpl.
-        leibniz &c in |- *.
+        leibniz c in |- *.
         quod idem est.
       }
-      match (Ordered.Law.comparison.specification &n W.bits) : Conjunction with
+      match (Ordered.Law.comparison.specification n W.bits) : Conjunction with
       | introduction _ equality
       end.
-      modus aequans &equality, &c |- e.
+      modus aequans equality, c |- e.
       leibniz?
-        &cleared,
+        cleared,
         W.Law.representation.nat0.fast.zero,
-        &e,
-        (&placed W.bits &x),
-        (&emptied &x)
+        e,
+        (placed W.bits x),
+        (emptied x)
         in |- *.
       quod idem est.
-    + lemma cleared : shift.right &x (&n \into \Nat0.Fast) = W.Zero.
+    + lemma cleared : shift.right x (n \into \Nat0.Fast) = W.Zero.
       {
         unfold shift.right in |- *.
-        leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation &n) in |- *.
+        leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation n) in |- *.
         simpl.
-        leibniz &c in |- *.
+        leibniz c in |- *.
         quod idem est.
       }
-      modus aequans (Ordered.Law.comparison.strict.transposition.specification &n W.bits), &c
+      modus aequans (Ordered.Law.comparison.strict.transposition.specification n W.bits), c
         |- below.
-      match &below with | j e end.
+      match below with | j e end.
       leibniz?
-        &cleared,
+        cleared,
         W.Law.representation.nat0.fast.zero,
-        &e,
-        (&additivity (into &x) W.bits &j),
-        (&placed W.bits &x),
-        (&emptied &x),
-        (&vanishing &j)
+        e,
+        (additivity (into x) W.bits j),
+        (placed W.bits x),
+        (emptied x),
+        (vanishing j)
         in |- *.
       quod idem est.
 Qed.
@@ -1344,7 +1344,7 @@ Theorem section
   : \forall (e : Endian) (x : W.T), W.interpret.bytes e (W.represent.bytes e x) = Some x.
 Proof.
   intros e x.
-  ipso (W.Law.interpretation.bytes.section &e &x).
+  ipso (W.Law.interpretation.bytes.section e x).
 Qed.
 
 End bytes. (* Word.Model.Law.interpretation.bytes *)
@@ -1359,7 +1359,7 @@ Theorem section
   : \forall (x : W.T), W.interpret.nat0.fast (W.represent.nat0.fast x) = x.
 Proof.
   intro x.
-  ipso (W.Law.interpretation.nat0.fast.section &x).
+  ipso (W.Law.interpretation.nat0.fast.section x).
 Qed.
 
 End fast. (* Word.Model.Law.interpretation.nat0.fast *)
@@ -1375,21 +1375,21 @@ Theorem involution : \forall (x : W.T), \not \not x = x.
 Proof.
   intros x.
   lemma bytes
-    : W.represent.bytes Endian.Big (\not \not &x) = W.represent.bytes Endian.Big &x.
+    : W.represent.bytes Endian.Big (\not \not x) = W.represent.bytes Endian.Big x.
   {
     leibniz
-      -> (W.Law.not.specification &x),
-      -> (W.Law.not.specification (W.not &x))
+      -> (W.Law.not.specification x),
+      -> (W.Law.not.specification (W.not x))
       in |- *.
     leibniz
-      -> (W.Law.representation.bytes.not Endian.Big (W.not &x)),
-      -> (W.Law.representation.bytes.not Endian.Big &x)
+      -> (W.Law.representation.bytes.not Endian.Big (W.not x)),
+      -> (W.Law.representation.bytes.not Endian.Big x)
       in |- *.
     ipso
       (List.Law.mapping.involution (\not) Byte.Law.not.involution
-        (W.represent.bytes Endian.Big &x)).
+        (W.represent.bytes Endian.Big x)).
   }
-  ipso (representation.bytes.injectivity Endian.Big _ _ &bytes).
+  ipso (representation.bytes.injectivity Endian.Big _ _ bytes).
 Qed.
 
 End not. (* Word.Model.Law.not *)
@@ -1403,24 +1403,24 @@ Theorem associativity
 Proof.
   intros x y z.
   lemma bytes
-    : W.represent.bytes Endian.Big ((&x \and &y) \and &z)
-      = W.represent.bytes Endian.Big (&x \and (&y \and &z)).
+    : W.represent.bytes Endian.Big ((x \and y) \and z)
+      = W.represent.bytes Endian.Big (x \and (y \and z)).
   {
     leibniz
-      -> (W.Law.and.specification &x &y),
-      -> (W.Law.and.specification (W.and &x &y) &z),
-      -> (W.Law.and.specification &y &z),
-      -> (W.Law.and.specification &x (W.and &y &z))
+      -> (W.Law.and.specification x y),
+      -> (W.Law.and.specification (W.and x y) z),
+      -> (W.Law.and.specification y z),
+      -> (W.Law.and.specification x (W.and y z))
       in |- *.
     leibniz
-      -> (W.Law.representation.bytes.and Endian.Big (W.and &x &y) &z),
-      -> (W.Law.representation.bytes.and Endian.Big &x &y),
-      -> (W.Law.representation.bytes.and Endian.Big &x (W.and &y &z)),
-      -> (W.Law.representation.bytes.and Endian.Big &y &z)
+      -> (W.Law.representation.bytes.and Endian.Big (W.and x y) z),
+      -> (W.Law.representation.bytes.and Endian.Big x y),
+      -> (W.Law.representation.bytes.and Endian.Big x (W.and y z)),
+      -> (W.Law.representation.bytes.and Endian.Big y z)
       in |- *.
     ipso (List.Law.zipping.avec.associativity (\and) Byte.Law.and.associativity _ _ _).
   }
-  ipso (representation.bytes.injectivity Endian.Big _ _ &bytes).
+  ipso (representation.bytes.injectivity Endian.Big _ _ bytes).
 Qed.
 
 (* Word.Model.Law.and.commutativity *)
@@ -1429,19 +1429,19 @@ Theorem commutativity
 Proof.
   intros x y.
   lemma bytes
-    : W.represent.bytes Endian.Big (&x \and &y) = W.represent.bytes Endian.Big (&y \and &x).
+    : W.represent.bytes Endian.Big (x \and y) = W.represent.bytes Endian.Big (y \and x).
   {
     leibniz
-      -> (W.Law.and.specification &x &y),
-      -> (W.Law.and.specification &y &x)
+      -> (W.Law.and.specification x y),
+      -> (W.Law.and.specification y x)
       in |- *.
     leibniz
-      -> (W.Law.representation.bytes.and Endian.Big &x &y),
-      -> (W.Law.representation.bytes.and Endian.Big &y &x)
+      -> (W.Law.representation.bytes.and Endian.Big x y),
+      -> (W.Law.representation.bytes.and Endian.Big y x)
       in |- *.
     ipso (List.Law.zipping.avec.commutativity (\and) Byte.Law.and.commutativity _ _).
   }
-  ipso (representation.bytes.injectivity Endian.Big _ _ &bytes).
+  ipso (representation.bytes.injectivity Endian.Big _ _ bytes).
 Qed.
 
 (* Word.Model.Law.and.identity *)
@@ -1452,56 +1452,56 @@ Proof.
   lemma on_left : \forall (a : Byte), (\not Byte.Zero) \and a = a.
   {
     intros a.
-    match (Byte.Law.and.identity &a) with | l r end.
-    ipso &l.
+    match (Byte.Law.and.identity a) with | l r end.
+    ipso l.
   }
   lemma on_right : \forall (a : Byte), a \and (\not Byte.Zero) = a.
   {
     intros a.
-    match (Byte.Law.and.identity &a) with | l r end.
-    ipso &r.
+    match (Byte.Law.and.identity a) with | l r end.
+    ipso r.
   }
   divide et impera.
   - lemma bytes
-      : W.represent.bytes Endian.Big ((\not W.Zero) \and &x)
-        = W.represent.bytes Endian.Big &x.
+      : W.represent.bytes Endian.Big ((\not W.Zero) \and x)
+        = W.represent.bytes Endian.Big x.
     {
       leibniz
         -> (W.Law.not.specification W.Zero),
-        -> (W.Law.and.specification (W.not W.Zero) &x)
+        -> (W.Law.and.specification (W.not W.Zero) x)
         in |- *.
       leibniz
-        -> (W.Law.representation.bytes.and Endian.Big (W.not W.Zero) &x),
+        -> (W.Law.representation.bytes.and Endian.Big (W.not W.Zero) x),
         -> (W.Law.representation.bytes.not Endian.Big W.Zero),
-        -> (W.Law.representation.bytes.zero Endian.Big &x),
+        -> (W.Law.representation.bytes.zero Endian.Big x),
         -> (Functor.composition _ _ _
-          (\fun (b : Byte) . Byte.Zero) (\not) (W.represent.bytes Endian.Big &x))
+          (\fun (b : Byte) . Byte.Zero) (\not) (W.represent.bytes Endian.Big x))
         in |- *.
       ipso
-        (List.Law.zipping.avec.left.identity (\and) (\fun (b : Byte) . \not Byte.Zero) &on_left
-          (W.represent.bytes Endian.Big &x)).
+        (List.Law.zipping.avec.left.identity (\and) (\fun (b : Byte) . \not Byte.Zero) on_left
+          (W.represent.bytes Endian.Big x)).
     }
-    ipso (representation.bytes.injectivity Endian.Big _ _ &bytes).
+    ipso (representation.bytes.injectivity Endian.Big _ _ bytes).
   - lemma bytes
-      : W.represent.bytes Endian.Big (&x \and (\not W.Zero))
-        = W.represent.bytes Endian.Big &x.
+      : W.represent.bytes Endian.Big (x \and (\not W.Zero))
+        = W.represent.bytes Endian.Big x.
     {
       leibniz
         -> (W.Law.not.specification W.Zero),
-        -> (W.Law.and.specification &x (W.not W.Zero))
+        -> (W.Law.and.specification x (W.not W.Zero))
         in |- *.
       leibniz
-        -> (W.Law.representation.bytes.and Endian.Big &x (W.not W.Zero)),
+        -> (W.Law.representation.bytes.and Endian.Big x (W.not W.Zero)),
         -> (W.Law.representation.bytes.not Endian.Big W.Zero),
-        -> (W.Law.representation.bytes.zero Endian.Big &x),
+        -> (W.Law.representation.bytes.zero Endian.Big x),
         -> (Functor.composition _ _ _
-          (\fun (b : Byte) . Byte.Zero) (\not) (W.represent.bytes Endian.Big &x))
+          (\fun (b : Byte) . Byte.Zero) (\not) (W.represent.bytes Endian.Big x))
         in |- *.
       ipso
-        (List.Law.zipping.avec.right.identity (\and) (\fun (b : Byte) . \not Byte.Zero) &on_right
-          (W.represent.bytes Endian.Big &x)).
+        (List.Law.zipping.avec.right.identity (\and) (\fun (b : Byte) . \not Byte.Zero) on_right
+          (W.represent.bytes Endian.Big x)).
     }
-    ipso (representation.bytes.injectivity Endian.Big _ _ &bytes).
+    ipso (representation.bytes.injectivity Endian.Big _ _ bytes).
 Qed.
 
 (* Word.Model.Law.and.idempotence *)
@@ -1509,17 +1509,17 @@ Theorem idempotence : \forall (x : W.T), x \and x = x.
 Proof.
   intros x.
   lemma bytes
-    : W.represent.bytes Endian.Big (&x \and &x) = W.represent.bytes Endian.Big &x.
+    : W.represent.bytes Endian.Big (x \and x) = W.represent.bytes Endian.Big x.
   {
-    leibniz (W.Law.and.specification &x &x) in |- *.
+    leibniz (W.Law.and.specification x x) in |- *.
     leibniz
-      -> (W.Law.representation.bytes.and Endian.Big &x &x),
+      -> (W.Law.representation.bytes.and Endian.Big x x),
       -> (List.Law.zipping.avec.diagonal (\and) (\identity)
-        Byte.Law.and.idempotence (W.represent.bytes Endian.Big &x))
+        Byte.Law.and.idempotence (W.represent.bytes Endian.Big x))
       in |- *.
-    ipso (List.Law.mapping.identity (W.represent.bytes Endian.Big &x)).
+    ipso (List.Law.mapping.identity (W.represent.bytes Endian.Big x)).
   }
-  ipso (representation.bytes.injectivity Endian.Big _ _ &bytes).
+  ipso (representation.bytes.injectivity Endian.Big _ _ bytes).
 Qed.
 
 Module left. (* Word.Model.Law.and.left *)
@@ -1535,28 +1535,28 @@ Theorem xor
 Proof.
   intros x y z.
   lemma bytes
-    : W.represent.bytes Endian.Big (&x \and (&y \xor &z))
-      = W.represent.bytes Endian.Big ((&x \and &y) \xor (&x \and &z)).
+    : W.represent.bytes Endian.Big (x \and (y \xor z))
+      = W.represent.bytes Endian.Big ((x \and y) \xor (x \and z)).
   {
     leibniz
-      -> (W.Law.xor.specification &y &z),
-      -> (W.Law.and.specification &x (W.xor &y &z)),
-      -> (W.Law.and.specification &x &y),
-      -> (W.Law.and.specification &x &z),
-      -> (W.Law.xor.specification (W.and &x &y) (W.and &x &z))
+      -> (W.Law.xor.specification y z),
+      -> (W.Law.and.specification x (W.xor y z)),
+      -> (W.Law.and.specification x y),
+      -> (W.Law.and.specification x z),
+      -> (W.Law.xor.specification (W.and x y) (W.and x z))
       in |- *.
     leibniz
-      -> (W.Law.representation.bytes.and Endian.Big &x (W.xor &y &z)),
-      -> (W.Law.representation.bytes.xor Endian.Big &y &z),
-      -> (W.Law.representation.bytes.xor Endian.Big (W.and &x &y) (W.and &x &z)),
-      -> (W.Law.representation.bytes.and Endian.Big &x &y),
-      -> (W.Law.representation.bytes.and Endian.Big &x &z)
+      -> (W.Law.representation.bytes.and Endian.Big x (W.xor y z)),
+      -> (W.Law.representation.bytes.xor Endian.Big y z),
+      -> (W.Law.representation.bytes.xor Endian.Big (W.and x y) (W.and x z)),
+      -> (W.Law.representation.bytes.and Endian.Big x y),
+      -> (W.Law.representation.bytes.and Endian.Big x z)
       in |- *.
     ipso
       (List.Law.zipping.avec.left.distributivity (\and) (\xor)
         Byte.Law.and.left.distributivity.over.xor _ _ _).
   }
-  ipso (representation.bytes.injectivity Endian.Big _ _ &bytes).
+  ipso (representation.bytes.injectivity Endian.Big _ _ bytes).
 Qed.
 
 End over. (* Word.Model.Law.and.left.distributivity.over *)
@@ -1578,28 +1578,28 @@ Theorem xor
 Proof.
   intros x y z.
   lemma bytes
-    : W.represent.bytes Endian.Big ((&y \xor &z) \and &x)
-      = W.represent.bytes Endian.Big ((&y \and &x) \xor (&z \and &x)).
+    : W.represent.bytes Endian.Big ((y \xor z) \and x)
+      = W.represent.bytes Endian.Big ((y \and x) \xor (z \and x)).
   {
     leibniz
-      -> (W.Law.xor.specification &y &z),
-      -> (W.Law.and.specification (W.xor &y &z) &x),
-      -> (W.Law.and.specification &y &x),
-      -> (W.Law.and.specification &z &x),
-      -> (W.Law.xor.specification (W.and &y &x) (W.and &z &x))
+      -> (W.Law.xor.specification y z),
+      -> (W.Law.and.specification (W.xor y z) x),
+      -> (W.Law.and.specification y x),
+      -> (W.Law.and.specification z x),
+      -> (W.Law.xor.specification (W.and y x) (W.and z x))
       in |- *.
     leibniz
-      -> (W.Law.representation.bytes.and Endian.Big (W.xor &y &z) &x),
-      -> (W.Law.representation.bytes.xor Endian.Big &y &z),
-      -> (W.Law.representation.bytes.xor Endian.Big (W.and &y &x) (W.and &z &x)),
-      -> (W.Law.representation.bytes.and Endian.Big &y &x),
-      -> (W.Law.representation.bytes.and Endian.Big &z &x)
+      -> (W.Law.representation.bytes.and Endian.Big (W.xor y z) x),
+      -> (W.Law.representation.bytes.xor Endian.Big y z),
+      -> (W.Law.representation.bytes.xor Endian.Big (W.and y x) (W.and z x)),
+      -> (W.Law.representation.bytes.and Endian.Big y x),
+      -> (W.Law.representation.bytes.and Endian.Big z x)
       in |- *.
     ipso
       (List.Law.zipping.avec.right.distributivity (\and) (\xor)
         Byte.Law.and.right.distributivity.over.xor _ _ _).
   }
-  ipso (representation.bytes.injectivity Endian.Big _ _ &bytes).
+  ipso (representation.bytes.injectivity Endian.Big _ _ bytes).
 Qed.
 
 End over. (* Word.Model.Law.and.right.distributivity.over *)
@@ -1620,8 +1620,8 @@ Theorem xor
 Proof.
   intros x y z.
   divide et impera.
-  - ipso (and.left.distributivity.over.xor  &x &y &z).
-  - ipso (and.right.distributivity.over.xor &x &y &z).
+  - ipso (and.left.distributivity.over.xor  x y z).
+  - ipso (and.right.distributivity.over.xor x y z).
 Qed.
 
 End over. (* Word.Model.Law.and.distributivity.over *)
@@ -1639,24 +1639,24 @@ Theorem associativity
 Proof.
   intros x y z.
   lemma bytes
-    : W.represent.bytes Endian.Big ((&x \or &y) \or &z)
-      = W.represent.bytes Endian.Big (&x \or (&y \or &z)).
+    : W.represent.bytes Endian.Big ((x \or y) \or z)
+      = W.represent.bytes Endian.Big (x \or (y \or z)).
   {
     leibniz
-      -> (W.Law.or.specification &x &y),
-      -> (W.Law.or.specification (W.or &x &y) &z),
-      -> (W.Law.or.specification &y &z),
-      -> (W.Law.or.specification &x (W.or &y &z))
+      -> (W.Law.or.specification x y),
+      -> (W.Law.or.specification (W.or x y) z),
+      -> (W.Law.or.specification y z),
+      -> (W.Law.or.specification x (W.or y z))
       in |- *.
     leibniz
-      -> (W.Law.representation.bytes.or Endian.Big (W.or &x &y) &z),
-      -> (W.Law.representation.bytes.or Endian.Big &x &y),
-      -> (W.Law.representation.bytes.or Endian.Big &x (W.or &y &z)),
-      -> (W.Law.representation.bytes.or Endian.Big &y &z)
+      -> (W.Law.representation.bytes.or Endian.Big (W.or x y) z),
+      -> (W.Law.representation.bytes.or Endian.Big x y),
+      -> (W.Law.representation.bytes.or Endian.Big x (W.or y z)),
+      -> (W.Law.representation.bytes.or Endian.Big y z)
       in |- *.
     ipso (List.Law.zipping.avec.associativity (\or) Byte.Law.or.associativity _ _ _).
   }
-  ipso (representation.bytes.injectivity Endian.Big _ _ &bytes).
+  ipso (representation.bytes.injectivity Endian.Big _ _ bytes).
 Qed.
 
 (* Word.Model.Law.or.commutativity *)
@@ -1665,19 +1665,19 @@ Theorem commutativity
 Proof.
   intros x y.
   lemma bytes
-    : W.represent.bytes Endian.Big (&x \or &y) = W.represent.bytes Endian.Big (&y \or &x).
+    : W.represent.bytes Endian.Big (x \or y) = W.represent.bytes Endian.Big (y \or x).
   {
     leibniz
-      -> (W.Law.or.specification &x &y),
-      -> (W.Law.or.specification &y &x)
+      -> (W.Law.or.specification x y),
+      -> (W.Law.or.specification y x)
       in |- *.
     leibniz
-      -> (W.Law.representation.bytes.or Endian.Big &x &y),
-      -> (W.Law.representation.bytes.or Endian.Big &y &x)
+      -> (W.Law.representation.bytes.or Endian.Big x y),
+      -> (W.Law.representation.bytes.or Endian.Big y x)
       in |- *.
     ipso (List.Law.zipping.avec.commutativity (\or) Byte.Law.or.commutativity _ _).
   }
-  ipso (representation.bytes.injectivity Endian.Big _ _ &bytes).
+  ipso (representation.bytes.injectivity Endian.Big _ _ bytes).
 Qed.
 
 (* Word.Model.Law.or.identity *)
@@ -1688,42 +1688,42 @@ Proof.
   lemma on_left : \forall (a : Byte), Byte.Zero \or a = a.
   {
     intros a.
-    match (Byte.Law.or.identity &a) with | l r end.
-    ipso &l.
+    match (Byte.Law.or.identity a) with | l r end.
+    ipso l.
   }
   lemma on_right : \forall (a : Byte), a \or Byte.Zero = a.
   {
     intros a.
-    match (Byte.Law.or.identity &a) with | l r end.
-    ipso &r.
+    match (Byte.Law.or.identity a) with | l r end.
+    ipso r.
   }
   divide et impera.
   - lemma bytes
-      : W.represent.bytes Endian.Big (W.Zero \or &x) = W.represent.bytes Endian.Big &x.
+      : W.represent.bytes Endian.Big (W.Zero \or x) = W.represent.bytes Endian.Big x.
     {
-      leibniz (W.Law.or.specification W.Zero &x) in |- *.
+      leibniz (W.Law.or.specification W.Zero x) in |- *.
       leibniz
-        -> (W.Law.representation.bytes.or Endian.Big W.Zero &x),
-        -> (W.Law.representation.bytes.zero Endian.Big &x)
+        -> (W.Law.representation.bytes.or Endian.Big W.Zero x),
+        -> (W.Law.representation.bytes.zero Endian.Big x)
         in |- *.
       ipso
-        (List.Law.zipping.avec.left.identity (\or) (\fun (b : Byte) . Byte.Zero) &on_left
-          (W.represent.bytes Endian.Big &x)).
+        (List.Law.zipping.avec.left.identity (\or) (\fun (b : Byte) . Byte.Zero) on_left
+          (W.represent.bytes Endian.Big x)).
     }
-    ipso (representation.bytes.injectivity Endian.Big _ _ &bytes).
+    ipso (representation.bytes.injectivity Endian.Big _ _ bytes).
   - lemma bytes
-      : W.represent.bytes Endian.Big (&x \or W.Zero) = W.represent.bytes Endian.Big &x.
+      : W.represent.bytes Endian.Big (x \or W.Zero) = W.represent.bytes Endian.Big x.
     {
-      leibniz (W.Law.or.specification &x W.Zero) in |- *.
+      leibniz (W.Law.or.specification x W.Zero) in |- *.
       leibniz
-        -> (W.Law.representation.bytes.or Endian.Big &x W.Zero),
-        -> (W.Law.representation.bytes.zero Endian.Big &x)
+        -> (W.Law.representation.bytes.or Endian.Big x W.Zero),
+        -> (W.Law.representation.bytes.zero Endian.Big x)
         in |- *.
       ipso
-        (List.Law.zipping.avec.right.identity (\or) (\fun (b : Byte) . Byte.Zero) &on_right
-          (W.represent.bytes Endian.Big &x)).
+        (List.Law.zipping.avec.right.identity (\or) (\fun (b : Byte) . Byte.Zero) on_right
+          (W.represent.bytes Endian.Big x)).
     }
-    ipso (representation.bytes.injectivity Endian.Big _ _ &bytes).
+    ipso (representation.bytes.injectivity Endian.Big _ _ bytes).
 Qed.
 
 (* Word.Model.Law.or.idempotence *)
@@ -1731,17 +1731,17 @@ Theorem idempotence : \forall (x : W.T), x \or x = x.
 Proof.
   intros x.
   lemma bytes
-    : W.represent.bytes Endian.Big (&x \or &x) = W.represent.bytes Endian.Big &x.
+    : W.represent.bytes Endian.Big (x \or x) = W.represent.bytes Endian.Big x.
   {
-    leibniz (W.Law.or.specification &x &x) in |- *.
+    leibniz (W.Law.or.specification x x) in |- *.
     leibniz
-      -> (W.Law.representation.bytes.or Endian.Big &x &x),
+      -> (W.Law.representation.bytes.or Endian.Big x x),
       -> (List.Law.zipping.avec.diagonal (\or) (\identity)
-        Byte.Law.or.idempotence (W.represent.bytes Endian.Big &x))
+        Byte.Law.or.idempotence (W.represent.bytes Endian.Big x))
       in |- *.
-    ipso (List.Law.mapping.identity (W.represent.bytes Endian.Big &x)).
+    ipso (List.Law.mapping.identity (W.represent.bytes Endian.Big x)).
   }
-  ipso (representation.bytes.injectivity Endian.Big _ _ &bytes).
+  ipso (representation.bytes.injectivity Endian.Big _ _ bytes).
 Qed.
 
 End or. (* Word.Model.Law.or *)
@@ -1755,24 +1755,24 @@ Theorem associativity
 Proof.
   intros x y z.
   lemma bytes
-    : W.represent.bytes Endian.Big ((&x \xor &y) \xor &z)
-      = W.represent.bytes Endian.Big (&x \xor (&y \xor &z)).
+    : W.represent.bytes Endian.Big ((x \xor y) \xor z)
+      = W.represent.bytes Endian.Big (x \xor (y \xor z)).
   {
     leibniz
-      -> (W.Law.xor.specification &x &y),
-      -> (W.Law.xor.specification (W.xor &x &y) &z),
-      -> (W.Law.xor.specification &y &z),
-      -> (W.Law.xor.specification &x (W.xor &y &z))
+      -> (W.Law.xor.specification x y),
+      -> (W.Law.xor.specification (W.xor x y) z),
+      -> (W.Law.xor.specification y z),
+      -> (W.Law.xor.specification x (W.xor y z))
       in |- *.
     leibniz
-      -> (W.Law.representation.bytes.xor Endian.Big (W.xor &x &y) &z),
-      -> (W.Law.representation.bytes.xor Endian.Big &x &y),
-      -> (W.Law.representation.bytes.xor Endian.Big &x (W.xor &y &z)),
-      -> (W.Law.representation.bytes.xor Endian.Big &y &z)
+      -> (W.Law.representation.bytes.xor Endian.Big (W.xor x y) z),
+      -> (W.Law.representation.bytes.xor Endian.Big x y),
+      -> (W.Law.representation.bytes.xor Endian.Big x (W.xor y z)),
+      -> (W.Law.representation.bytes.xor Endian.Big y z)
       in |- *.
     ipso (List.Law.zipping.avec.associativity (\xor) Byte.Law.xor.associativity _ _ _).
   }
-  ipso (representation.bytes.injectivity Endian.Big _ _ &bytes).
+  ipso (representation.bytes.injectivity Endian.Big _ _ bytes).
 Qed.
 
 (* Word.Model.Law.xor.commutativity *)
@@ -1781,19 +1781,19 @@ Theorem commutativity
 Proof.
   intros x y.
   lemma bytes
-    : W.represent.bytes Endian.Big (&x \xor &y) = W.represent.bytes Endian.Big (&y \xor &x).
+    : W.represent.bytes Endian.Big (x \xor y) = W.represent.bytes Endian.Big (y \xor x).
   {
     leibniz
-      -> (W.Law.xor.specification &x &y),
-      -> (W.Law.xor.specification &y &x)
+      -> (W.Law.xor.specification x y),
+      -> (W.Law.xor.specification y x)
       in |- *.
     leibniz
-      -> (W.Law.representation.bytes.xor Endian.Big &x &y),
-      -> (W.Law.representation.bytes.xor Endian.Big &y &x)
+      -> (W.Law.representation.bytes.xor Endian.Big x y),
+      -> (W.Law.representation.bytes.xor Endian.Big y x)
       in |- *.
     ipso (List.Law.zipping.avec.commutativity (\xor) Byte.Law.xor.commutativity _ _).
   }
-  ipso (representation.bytes.injectivity Endian.Big _ _ &bytes).
+  ipso (representation.bytes.injectivity Endian.Big _ _ bytes).
 Qed.
 
 (* Word.Model.Law.xor.identity *)
@@ -1804,42 +1804,42 @@ Proof.
   lemma on_left : \forall (a : Byte), Byte.Zero \xor a = a.
   {
     intros a.
-    match (Byte.Law.xor.identity &a) with | l r end.
-    ipso &l.
+    match (Byte.Law.xor.identity a) with | l r end.
+    ipso l.
   }
   lemma on_right : \forall (a : Byte), a \xor Byte.Zero = a.
   {
     intros a.
-    match (Byte.Law.xor.identity &a) with | l r end.
-    ipso &r.
+    match (Byte.Law.xor.identity a) with | l r end.
+    ipso r.
   }
   divide et impera.
   - lemma bytes
-      : W.represent.bytes Endian.Big (W.Zero \xor &x) = W.represent.bytes Endian.Big &x.
+      : W.represent.bytes Endian.Big (W.Zero \xor x) = W.represent.bytes Endian.Big x.
     {
-      leibniz (W.Law.xor.specification W.Zero &x) in |- *.
+      leibniz (W.Law.xor.specification W.Zero x) in |- *.
       leibniz
-        -> (W.Law.representation.bytes.xor Endian.Big W.Zero &x),
-        -> (W.Law.representation.bytes.zero Endian.Big &x)
+        -> (W.Law.representation.bytes.xor Endian.Big W.Zero x),
+        -> (W.Law.representation.bytes.zero Endian.Big x)
         in |- *.
       ipso
-        (List.Law.zipping.avec.left.identity (\xor) (\fun (b : Byte) . Byte.Zero) &on_left
-          (W.represent.bytes Endian.Big &x)).
+        (List.Law.zipping.avec.left.identity (\xor) (\fun (b : Byte) . Byte.Zero) on_left
+          (W.represent.bytes Endian.Big x)).
     }
-    ipso (representation.bytes.injectivity Endian.Big _ _ &bytes).
+    ipso (representation.bytes.injectivity Endian.Big _ _ bytes).
   - lemma bytes
-      : W.represent.bytes Endian.Big (&x \xor W.Zero) = W.represent.bytes Endian.Big &x.
+      : W.represent.bytes Endian.Big (x \xor W.Zero) = W.represent.bytes Endian.Big x.
     {
-      leibniz (W.Law.xor.specification &x W.Zero) in |- *.
+      leibniz (W.Law.xor.specification x W.Zero) in |- *.
       leibniz
-        -> (W.Law.representation.bytes.xor Endian.Big &x W.Zero),
-        -> (W.Law.representation.bytes.zero Endian.Big &x)
+        -> (W.Law.representation.bytes.xor Endian.Big x W.Zero),
+        -> (W.Law.representation.bytes.zero Endian.Big x)
         in |- *.
       ipso
-        (List.Law.zipping.avec.right.identity (\xor) (\fun (b : Byte) . Byte.Zero) &on_right
-          (W.represent.bytes Endian.Big &x)).
+        (List.Law.zipping.avec.right.identity (\xor) (\fun (b : Byte) . Byte.Zero) on_right
+          (W.represent.bytes Endian.Big x)).
     }
-    ipso (representation.bytes.injectivity Endian.Big _ _ &bytes).
+    ipso (representation.bytes.injectivity Endian.Big _ _ bytes).
 Qed.
 
 (* Word.Model.Law.xor.irreflexivity *)
@@ -1847,18 +1847,18 @@ Theorem irreflexivity : \forall (x : W.T), x \xor x = W.Zero.
 Proof.
   intros x.
   lemma bytes
-    : W.represent.bytes Endian.Big (&x \xor &x) = W.represent.bytes Endian.Big W.Zero.
+    : W.represent.bytes Endian.Big (x \xor x) = W.represent.bytes Endian.Big W.Zero.
   {
-    leibniz (W.Law.xor.specification &x &x) in |- *.
+    leibniz (W.Law.xor.specification x x) in |- *.
     leibniz
-      -> (W.Law.representation.bytes.xor Endian.Big &x &x),
-      -> (W.Law.representation.bytes.zero Endian.Big &x)
+      -> (W.Law.representation.bytes.xor Endian.Big x x),
+      -> (W.Law.representation.bytes.zero Endian.Big x)
       in |- *.
     ipso
       (List.Law.zipping.avec.diagonal (\xor) (\fun (b : Byte) . Byte.Zero)
-        Byte.Law.xor.irreflexivity (W.represent.bytes Endian.Big &x)).
+        Byte.Law.xor.irreflexivity (W.represent.bytes Endian.Big x)).
   }
-  ipso (representation.bytes.injectivity Endian.Big _ _ &bytes).
+  ipso (representation.bytes.injectivity Endian.Big _ _ bytes).
 Qed.
 
 (* Word.Model.Law.xor.inverse *)
@@ -1866,7 +1866,7 @@ Theorem inverse
   : \forall (x : W.T), (x \xor x = W.Zero) \Conjunction (x \xor x = W.Zero).
 Proof.
   intros x.
-  divide et impera; ipso (xor.irreflexivity &x).
+  divide et impera; ipso (xor.irreflexivity x).
 Qed.
 
 End xor. (* Word.Model.Law.xor *)
@@ -1878,25 +1878,25 @@ Theorem reflection
   : \forall (x : W.T) (y : W.T), W.equal_to x y = true \Biconditional x = y.
 Proof.
   intros x y.
-  leibniz (W.Law.representation.bytes.equality &x &y) in |- *.
+  leibniz (W.Law.representation.bytes.equality x y) in |- *.
   divide et impera.
   - intro e.
     let proof bytes
       : List.equal_to Byte.equal_to
-          (W.represent.bytes Endian.Big &x) (W.represent.bytes Endian.Big &y) = true
-        \Biconditional W.represent.bytes Endian.Big &x = W.represent.bytes Endian.Big &y
+          (W.represent.bytes Endian.Big x) (W.represent.bytes Endian.Big y) = true
+        \Biconditional W.represent.bytes Endian.Big x = W.represent.bytes Endian.Big y
       := List.Law.equality.reflection
-          (W.represent.bytes Endian.Big &x) (W.represent.bytes Endian.Big &y).
-    ipso (representation.bytes.injectivity Endian.Big _ _ (modus aequans &bytes, &e)).
+          (W.represent.bytes Endian.Big x) (W.represent.bytes Endian.Big y).
+    ipso (representation.bytes.injectivity Endian.Big _ _ (modus aequans bytes, e)).
   - intro e.
-    leibniz (symm &e) in |- *.
+    leibniz (symm e) in |- *.
     let proof bytes
       : List.equal_to Byte.equal_to
-          (W.represent.bytes Endian.Big &x) (W.represent.bytes Endian.Big &x) = true
-        \Biconditional W.represent.bytes Endian.Big &x = W.represent.bytes Endian.Big &x
+          (W.represent.bytes Endian.Big x) (W.represent.bytes Endian.Big x) = true
+        \Biconditional W.represent.bytes Endian.Big x = W.represent.bytes Endian.Big x
       := List.Law.equality.reflection
-          (W.represent.bytes Endian.Big &x) (W.represent.bytes Endian.Big &x).
-    ipso (modus aequans &bytes, (Identity.reflexivity (W.represent.bytes Endian.Big &x))).
+          (W.represent.bytes Endian.Big x) (W.represent.bytes Endian.Big x).
+    ipso (modus aequans bytes, (Identity.reflexivity (W.represent.bytes Endian.Big x))).
 Qed.
 
 End equality. (* Word.Model.Law.equality *)
@@ -1911,10 +1911,10 @@ Lemma remainder_vanishing
 Proof.
   intros m.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
-  let d := &m \into \Nat in |- *.
-  let proof reflexive := Nat0.Law.divisibility.reflexivity (&d \into \Nat0).
-  modus aequans (Nat0.Law.divisibility.remainder _ _), &reflexive |- z.
-  ipso &z.
+  let d := m \into \Nat in |- *.
+  let proof reflexive := Nat0.Law.divisibility.reflexivity (d \into \Nat0).
+  modus aequans (Nat0.Law.divisibility.remainder _ _), reflexive |- z.
+  ipso z.
 Qed.
 
 Module left. (* Word.Model.Law.rotation.left *)
@@ -1943,43 +1943,43 @@ Proof.
   {
     intro n.
     match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end by Nat.Fast.induction.
-    - ipso &placed.
+    - ipso placed.
     - intros y.
       simpl.
       leibniz
-        -> (&IH (rotate.left.nat.fast &y &n')),
-        -> (&IH &y)
+        -> (IH (rotate.left.nat.fast y n')),
+        -> (IH y)
         in |- *.
       quod idem est.
     - intros y.
       lemma unfolding
         : rotate.right.nat.fast
-            (rotate.left.nat.fast &y (Nat.Fast.AppendOne &n')) (Nat.Fast.AppendOne &n')
+            (rotate.left.nat.fast y (Nat.Fast.AppendOne n')) (Nat.Fast.AppendOne n')
           = rotate.right.nat.fast
               (rotate.right.nat.fast
                 (rotate.right.nat.fast
                   (rotate.left.nat.fast
-                    (rotate.left.nat.fast (rotate.left.nat.fast &y &n') &n')
+                    (rotate.left.nat.fast (rotate.left.nat.fast y n') n')
                     Nat.Fast.Unity)
                   Nat.Fast.Unity)
-                &n')
-              &n'.
+                n')
+              n'.
       {
         quod idem est.
       }
       leibniz
-        -> &unfolding,
-        -> (&placed (rotate.left.nat.fast (rotate.left.nat.fast &y &n') &n')),
-        -> (&IH (rotate.left.nat.fast &y &n')),
-        -> (&IH &y)
+        -> unfolding,
+        -> (placed (rotate.left.nat.fast (rotate.left.nat.fast y n') n')),
+        -> (IH (rotate.left.nat.fast y n')),
+        -> (IH y)
         in |- *.
       quod idem est.
   }
   intros x k.
   unfold rotate.left, rotate.right in |- *.
-  match ((&k \modulo W.bits)) with | Zero | Positive n end.
+  match ((k \modulo W.bits)) with | Zero | Positive n end.
   - quod idem est.
-  - ipso (&undone &n &x).
+  - ipso (undone n x).
 Qed.
 
 End left. (* Word.Model.Law.rotation.left *)
@@ -2010,43 +2010,43 @@ Proof.
   {
     intro n.
     match n with | Unity | AppendZero (n' by IH) | AppendOne (n' by IH) end by Nat.Fast.induction.
-    - ipso &placed.
+    - ipso placed.
     - intros y.
       simpl.
       leibniz
-        -> (&IH (rotate.right.nat.fast &y &n')),
-        -> (&IH &y)
+        -> (IH (rotate.right.nat.fast y n')),
+        -> (IH y)
         in |- *.
       quod idem est.
     - intros y.
       lemma unfolding
         : rotate.left.nat.fast
-            (rotate.right.nat.fast &y (Nat.Fast.AppendOne &n')) (Nat.Fast.AppendOne &n')
+            (rotate.right.nat.fast y (Nat.Fast.AppendOne n')) (Nat.Fast.AppendOne n')
           = rotate.left.nat.fast
               (rotate.left.nat.fast
                 (rotate.left.nat.fast
                   (rotate.right.nat.fast
-                    (rotate.right.nat.fast (rotate.right.nat.fast &y Nat.Fast.Unity) &n')
-                    &n')
-                  &n')
-                &n')
+                    (rotate.right.nat.fast (rotate.right.nat.fast y Nat.Fast.Unity) n')
+                    n')
+                  n')
+                n')
               Nat.Fast.Unity.
       {
         quod idem est.
       }
       leibniz
-        -> &unfolding,
-        -> (&IH (rotate.right.nat.fast (rotate.right.nat.fast &y Nat.Fast.Unity) &n')),
-        -> (&IH (rotate.right.nat.fast &y Nat.Fast.Unity)),
-        -> (&placed &y)
+        -> unfolding,
+        -> (IH (rotate.right.nat.fast (rotate.right.nat.fast y Nat.Fast.Unity) n')),
+        -> (IH (rotate.right.nat.fast y Nat.Fast.Unity)),
+        -> (placed y)
         in |- *.
       quod idem est.
   }
   intros x k.
   unfold rotate.left, rotate.right in |- *.
-  match ((&k \modulo W.bits)) with | Zero | Positive n end.
+  match ((k \modulo W.bits)) with | Zero | Positive n end.
   - quod idem est.
-  - ipso (&undone &n &x).
+  - ipso (undone n x).
 Qed.
 
 End right. (* Word.Model.Law.rotation.right *)
@@ -2059,7 +2059,7 @@ Module nand. (* Word.Model.Law.nand *)
 Theorem specification : \forall (x : W.T) (y : W.T), x \nand y = \not (x \and y).
 Proof.
   intros x y.
-  ipso (W.Law.nand.specification &x &y).
+  ipso (W.Law.nand.specification x y).
 Qed.
 
 End nand. (* Word.Model.Law.nand *)
@@ -2070,7 +2070,7 @@ Module nor. (* Word.Model.Law.nor *)
 Theorem specification : \forall (x : W.T) (y : W.T), x \nor y = \not (x \or y).
 Proof.
   intros x y.
-  ipso (W.Law.nor.specification &x &y).
+  ipso (W.Law.nor.specification x y).
 Qed.
 
 End nor. (* Word.Model.Law.nor *)
@@ -2081,7 +2081,7 @@ Module xnor. (* Word.Model.Law.xnor *)
 Theorem specification : \forall (x : W.T) (y : W.T), x \xnor y = \not (x \xor y).
 Proof.
   intros x y.
-  ipso (W.Law.xnor.specification &x &y).
+  ipso (W.Law.xnor.specification x y).
 Qed.
 
 End xnor. (* Word.Model.Law.xnor *)
@@ -2092,7 +2092,7 @@ Module implies. (* Word.Model.Law.implies *)
 Theorem specification : \forall (x : W.T) (y : W.T), x \implies y = (\not x) \or y.
 Proof.
   intros x y.
-  ipso (W.Law.implies.specification &x &y).
+  ipso (W.Law.implies.specification x y).
 Qed.
 
 End implies. (* Word.Model.Law.implies *)
@@ -2103,7 +2103,7 @@ Module nimplies. (* Word.Model.Law.nimplies *)
 Theorem specification : \forall (x : W.T) (y : W.T), x \nimplies y = x \and (\not y).
 Proof.
   intros x y.
-  ipso (W.Law.nimplies.specification &x &y).
+  ipso (W.Law.nimplies.specification x y).
 Qed.
 
 End nimplies. (* Word.Model.Law.nimplies *)

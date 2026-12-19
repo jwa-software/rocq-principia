@@ -236,7 +236,7 @@ Module fast. (* Month.Law.interpretation.nat.fast *)
 Theorem retraction : \forall (m : Month), interpret.nat.fast (represent.nat.fast m) = Some m.
 Proof.
   intro m.
-  match &m with
+  match m with
   | January | February | March | April | May | June
   | July | August | September | October | November | December
   end; quod idem est.
@@ -253,84 +253,84 @@ Proof.
   intros n m.
   divide et impera.
   - intro e.
-    match &n with | Unity | AppendZero n1 | AppendOne n1 end.
-    + simpl &e.
-      leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+    match n with | Unity | AppendZero n1 | AppendOne n1 end.
+    + simpl e.
+      leibniz (symm (Option.Law.some.injectivity e)) in |- *.
       quod idem est.
-    + match &n1 with | Unity | AppendZero n2 | AppendOne n2 end.
-      * simpl &e.
-        leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+    + match n1 with | Unity | AppendZero n2 | AppendOne n2 end.
+      * simpl e.
+        leibniz (symm (Option.Law.some.injectivity e)) in |- *.
         quod idem est.
-      * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
+      * match n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         --
-          simpl &e.
-          leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+          simpl e.
+          leibniz (symm (Option.Law.some.injectivity e)) in |- *.
           quod idem est.
         --
-          match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
+          match n3 with | Unity | AppendZero n4 | AppendOne n4 end.
           ++
-            simpl &e.
-            leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+            simpl e.
+            leibniz (symm (Option.Law.some.injectivity e)) in |- *.
             quod idem est.
-          ++ ex &e quodlibet.
-          ++ ex &e quodlibet.
+          ++ ex e quodlibet.
+          ++ ex e quodlibet.
         --
-          match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
+          match n3 with | Unity | AppendZero n4 | AppendOne n4 end.
           ++
-            simpl &e.
-            leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+            simpl e.
+            leibniz (symm (Option.Law.some.injectivity e)) in |- *.
             quod idem est.
-          ++ ex &e quodlibet.
-          ++ ex &e quodlibet.
-      * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
+          ++ ex e quodlibet.
+          ++ ex e quodlibet.
+      * match n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         --
-          simpl &e.
-          leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+          simpl e.
+          leibniz (symm (Option.Law.some.injectivity e)) in |- *.
           quod idem est.
         --
-          match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
+          match n3 with | Unity | AppendZero n4 | AppendOne n4 end.
           ++
-            simpl &e.
-            leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+            simpl e.
+            leibniz (symm (Option.Law.some.injectivity e)) in |- *.
             quod idem est.
-          ++ ex &e quodlibet.
-          ++ ex &e quodlibet.
-        -- ex &e quodlibet.
-    + match &n1 with | Unity | AppendZero n2 | AppendOne n2 end.
-      * simpl &e.
-        leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+          ++ ex e quodlibet.
+          ++ ex e quodlibet.
+        -- ex e quodlibet.
+    + match n1 with | Unity | AppendZero n2 | AppendOne n2 end.
+      * simpl e.
+        leibniz (symm (Option.Law.some.injectivity e)) in |- *.
         quod idem est.
-      * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
+      * match n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         --
-          simpl &e.
-          leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+          simpl e.
+          leibniz (symm (Option.Law.some.injectivity e)) in |- *.
           quod idem est.
         --
-          match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
+          match n3 with | Unity | AppendZero n4 | AppendOne n4 end.
           ++
-            simpl &e.
-            leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+            simpl e.
+            leibniz (symm (Option.Law.some.injectivity e)) in |- *.
             quod idem est.
-          ++ ex &e quodlibet.
-          ++ ex &e quodlibet.
-        -- ex &e quodlibet.
-      * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
+          ++ ex e quodlibet.
+          ++ ex e quodlibet.
+        -- ex e quodlibet.
+      * match n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         --
-          simpl &e.
-          leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+          simpl e.
+          leibniz (symm (Option.Law.some.injectivity e)) in |- *.
           quod idem est.
         --
-          match &n3 with | Unity | AppendZero n4 | AppendOne n4 end.
+          match n3 with | Unity | AppendZero n4 | AppendOne n4 end.
           ++
-            simpl &e.
-            leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+            simpl e.
+            leibniz (symm (Option.Law.some.injectivity e)) in |- *.
             quod idem est.
-          ++ ex &e quodlibet.
-          ++ ex &e quodlibet.
-        -- ex &e quodlibet.
+          ++ ex e quodlibet.
+          ++ ex e quodlibet.
+        -- ex e quodlibet.
   - intro e.
-    leibniz (symm &e) in |- *.
-    ipso (interpretation.nat.fast.retraction &m).
+    leibniz (symm e) in |- *.
+    ipso (interpretation.nat.fast.retraction m).
 Qed.
 
 End fast. (* Month.Law.interpretation.nat.fast *)
@@ -346,7 +346,7 @@ Theorem retraction : \forall (m : Month),
   interpret.nat0.fast (represent.nat0.fast m) = Some m.
 Proof.
   intro m.
-  match &m with
+  match m with
   | January | February | March | April | May | June
   | July | August | September | October | November | December
   end; quod idem est.
@@ -363,87 +363,87 @@ Proof.
   intros k m.
   divide et impera.
   - intro e.
-    match &k with | | p end.
-    + simpl &e.
-      leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+    match k with | | p end.
+    + simpl e.
+      leibniz (symm (Option.Law.some.injectivity e)) in |- *.
       quod idem est.
-    + match &p with | Unity | AppendZero p1 | AppendOne p1 end.
-      * simpl &e.
-        leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+    + match p with | Unity | AppendZero p1 | AppendOne p1 end.
+      * simpl e.
+        leibniz (symm (Option.Law.some.injectivity e)) in |- *.
         quod idem est.
-      * match &p1 with | Unity | AppendZero p2 | AppendOne p2 end.
+      * match p1 with | Unity | AppendZero p2 | AppendOne p2 end.
         --
-          simpl &e.
-          leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+          simpl e.
+          leibniz (symm (Option.Law.some.injectivity e)) in |- *.
           quod idem est.
         --
-          match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
+          match p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++
-            simpl &e.
-            leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+            simpl e.
+            leibniz (symm (Option.Law.some.injectivity e)) in |- *.
             quod idem est.
           ++
-            match &p3 with | Unity | AppendZero p4 | AppendOne p4 end.
+            match p3 with | Unity | AppendZero p4 | AppendOne p4 end.
             **
-              simpl &e.
-              leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+              simpl e.
+              leibniz (symm (Option.Law.some.injectivity e)) in |- *.
               quod idem est.
-            ** ex &e quodlibet.
-            ** ex &e quodlibet.
-          ++ ex &e quodlibet.
+            ** ex e quodlibet.
+            ** ex e quodlibet.
+          ++ ex e quodlibet.
         --
-          match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
+          match p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++
-            simpl &e.
-            leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+            simpl e.
+            leibniz (symm (Option.Law.some.injectivity e)) in |- *.
             quod idem est.
           ++
-            match &p3 with | Unity | AppendZero p4 | AppendOne p4 end.
+            match p3 with | Unity | AppendZero p4 | AppendOne p4 end.
             **
-              simpl &e.
-              leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+              simpl e.
+              leibniz (symm (Option.Law.some.injectivity e)) in |- *.
               quod idem est.
-            ** ex &e quodlibet.
-            ** ex &e quodlibet.
-          ++ ex &e quodlibet.
-      * match &p1 with | Unity | AppendZero p2 | AppendOne p2 end.
+            ** ex e quodlibet.
+            ** ex e quodlibet.
+          ++ ex e quodlibet.
+      * match p1 with | Unity | AppendZero p2 | AppendOne p2 end.
         --
-          simpl &e.
-          leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+          simpl e.
+          leibniz (symm (Option.Law.some.injectivity e)) in |- *.
           quod idem est.
         --
-          match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
+          match p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++
-            simpl &e.
-            leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+            simpl e.
+            leibniz (symm (Option.Law.some.injectivity e)) in |- *.
             quod idem est.
           ++
-            match &p3 with | Unity | AppendZero p4 | AppendOne p4 end.
+            match p3 with | Unity | AppendZero p4 | AppendOne p4 end.
             **
-              simpl &e.
-              leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+              simpl e.
+              leibniz (symm (Option.Law.some.injectivity e)) in |- *.
               quod idem est.
-            ** ex &e quodlibet.
-            ** ex &e quodlibet.
-          ++ ex &e quodlibet.
+            ** ex e quodlibet.
+            ** ex e quodlibet.
+          ++ ex e quodlibet.
         --
-          match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
+          match p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++
-            simpl &e.
-            leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+            simpl e.
+            leibniz (symm (Option.Law.some.injectivity e)) in |- *.
             quod idem est.
           ++
-            match &p3 with | Unity | AppendZero p4 | AppendOne p4 end.
+            match p3 with | Unity | AppendZero p4 | AppendOne p4 end.
             **
-              simpl &e.
-              leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+              simpl e.
+              leibniz (symm (Option.Law.some.injectivity e)) in |- *.
               quod idem est.
-            ** ex &e quodlibet.
-            ** ex &e quodlibet.
-          ++ ex &e quodlibet.
+            ** ex e quodlibet.
+            ** ex e quodlibet.
+          ++ ex e quodlibet.
   - intro e.
-    leibniz (symm &e) in |- *.
-    ipso (interpretation.nat0.fast.retraction &m).
+    leibniz (symm e) in |- *.
+    ipso (interpretation.nat0.fast.retraction m).
 Qed.
 
 End fast. (* Month.Law.interpretation.nat0.fast *)
@@ -464,12 +464,12 @@ Theorem injectivity
         represent.nat.fast m1 = represent.nat.fast m2 -> m1 = m2.
 Proof.
   intros m1 m2 e.
-  congru interpret.nat.fast, &e |- f.
+  congru interpret.nat.fast, e |- f.
   leibniz
-    -> (interpretation.nat.fast.retraction &m1),
-    -> (interpretation.nat.fast.retraction &m2)
-    in &f.
-  ipso (Option.Law.some.injectivity &f).
+    -> (interpretation.nat.fast.retraction m1),
+    -> (interpretation.nat.fast.retraction m2)
+    in f.
+  ipso (Option.Law.some.injectivity f).
 Qed.
 
 End fast. (* Month.Law.representation.nat.fast *)
@@ -486,12 +486,12 @@ Theorem injectivity
         represent.nat0.fast m1 = represent.nat0.fast m2 -> m1 = m2.
 Proof.
   intros m1 m2 e.
-  congru interpret.nat0.fast, &e |- f.
+  congru interpret.nat0.fast, e |- f.
   leibniz
-    -> (interpretation.nat0.fast.retraction &m1),
-    -> (interpretation.nat0.fast.retraction &m2)
-    in &f.
-  ipso (Option.Law.some.injectivity &f).
+    -> (interpretation.nat0.fast.retraction m1),
+    -> (interpretation.nat0.fast.retraction m2)
+    in f.
+  ipso (Option.Law.some.injectivity f).
 Qed.
 
 End fast. (* Month.Law.representation.nat0.fast *)
@@ -508,7 +508,7 @@ Module forward. (* Month.Law.succession.forward *)
 Theorem inverse : \forall (m : Month), prev (next m) = m.
 Proof.
   intro m.
-  match &m with
+  match m with
   | January | February | March | April | May | June
   | July | August | September | October | November | December
   end; quod idem est.
@@ -522,7 +522,7 @@ Module backward. (* Month.Law.succession.backward *)
 Theorem inverse : \forall (m : Month), next (prev m) = m.
 Proof.
   intro m.
-  match &m with
+  match m with
   | January | February | March | April | May | June
   | July | August | September | October | November | December
   end; quod idem est.
@@ -541,12 +541,12 @@ Proof.
   intros m1 m2.
   unfold equal_to in |- *.
   let proof r :=
-    Setoid.Decidable.reflection (represent.nat.fast &m1) (represent.nat.fast &m2).
+    Setoid.Decidable.reflection (represent.nat.fast m1) (represent.nat.fast m2).
   divide et impera.
   - intro c.
-    ipso (representation.nat.fast.injectivity (modus aequans &r, &c)).
+    ipso (representation.nat.fast.injectivity (modus aequans r, c)).
   - intro e.
-    ipso (modus aequans &r, (congru represent.nat.fast, &e)).
+    ipso (modus aequans r, (congru represent.nat.fast, e)).
 Qed.
 
 End equality. (* Month.Law.equality *)
@@ -561,8 +561,8 @@ Theorem transitivity
       Precedes m1 m2 -> Precedes m2 m3 -> Precedes m1 m3.
 Proof.
   intros m1 m2 m3 h1 h2.
-  unfold Precedes in &h1, &h2 |- *.
-  ipso (Nat.Fast.Law.order.strict.transitivity &h1 &h2).
+  unfold Precedes in h1, h2 |- *.
+  ipso (Nat.Fast.Law.order.strict.transitivity h1 h2).
 Qed.
 
 
@@ -571,7 +571,7 @@ Theorem irreflexivity : \forall (m : Month), \neg (Precedes m m).
 Proof.
   intro m.
   unfold Precedes in |- *.
-  ipso (Nat.Fast.Law.order.strict.irreflexivity (represent.nat.fast &m)).
+  ipso (Nat.Fast.Law.order.strict.irreflexivity (represent.nat.fast m)).
 Qed.
 
 (* Month.Law.order.strict.trichotomy *)
@@ -581,12 +581,12 @@ Theorem trichotomy
 Proof.
   intros m1 m2.
   let proof t
-    := Nat.Fast.Law.order.strict.trichotomy (represent.nat.fast &m1) (represent.nat.fast &m2).
-  match &t : Disjunction with | introduction_left less | introduction_right rest end.
-  - disj &less, _.
-  - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
-    + ipso (_ \disj ((representation.nat.fast.injectivity &equal) \disj _)).
-    + ipso (_ \disj (_ \disj &greater)).
+    := Nat.Fast.Law.order.strict.trichotomy (represent.nat.fast m1) (represent.nat.fast m2).
+  match t : Disjunction with | introduction_left less | introduction_right rest end.
+  - disj less, _.
+  - match rest : Disjunction with | introduction_left equal | introduction_right greater end.
+    + ipso (_ \disj ((representation.nat.fast.injectivity equal) \disj _)).
+    + ipso (_ \disj (_ \disj greater)).
 Qed.
 
 (* Month.Law.order.strict.reflection *)
@@ -595,7 +595,7 @@ Theorem reflection : \forall (m1 : Month) (m2 : Month),
 Proof.
   intros m1 m2.
   unfold precedes, Precedes in |- *.
-  ipso (Ordered.reflection (represent.nat.fast &m1) (represent.nat.fast &m2)).
+  ipso (Ordered.reflection (represent.nat.fast m1) (represent.nat.fast m2)).
 Qed.
 
 End strict. (* Month.Law.order.strict *)

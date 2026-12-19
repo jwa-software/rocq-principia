@@ -232,30 +232,30 @@ Lemma halving_partition
         -> (\increment (Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1) \add Nat0.Fast.halve n)) = n.
 Proof.
   intros n h.
-  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &h |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in h |- *.
   lemma facto
     : \forall (m : \Nat0),
         \neg (m = 0%n0)
           -> ((\increment (Nat0.halve (Nat0.sub.saturating m 1) \add Nat0.halve m)) = m)%n0.
   {
     intros m z.
-    match &m : Nat0 with | Zero | Positive q end.
-    - ex (&z (refl 0%n0)) quodlibet.
+    match m : Nat0 with | Zero | Positive q end.
+    - ex (z (refl 0%n0)) quodlibet.
     - let proof one
-        : (1 <= Nat0.Positive &q)%n0
-        := Nat0.Law.order.succession 0%n0 (Nat0.Positive &q)
-            (Nat0.Law.positive.order.positivity &q).
-      let proof e := Nat0.Law.subtraction.saturating.specification &one.
+        : (1 <= Nat0.Positive q)%n0
+        := Nat0.Law.order.succession 0%n0 (Nat0.Positive q)
+            (Nat0.Law.positive.order.positivity q).
+      let proof e := Nat0.Law.subtraction.saturating.specification one.
       leibniz
         (symm (Nat0.Law.incrementation.specification
-          (Nat0.sub.saturating (Nat0.Positive &q) 1)))
-        in &e.
-      let m := Nat0.sub.saturating (Nat0.Positive &q) 1 in &e |- *.
-      leibniz (symm &e) in |- *.
-      leibniz (Nat0.Law.halving.partition &m) in |- *.
+          (Nat0.sub.saturating (Nat0.Positive q) 1)))
+        in e.
+      let m := Nat0.sub.saturating (Nat0.Positive q) 1 in e |- *.
+      leibniz (symm e) in |- *.
+      leibniz (Nat0.Law.halving.partition m) in |- *.
       quod idem est.
   }
-  ipso (&facto (&n \into \Nat0) &h).
+  ipso (facto (n \into \Nat0) h).
 Qed.
 
 (* Tree.Canonical.Law.summand_bounds *)
@@ -271,37 +271,37 @@ Proof.
           -> k <= f \Conjunction j <= f \Conjunction k <= l)%n0.
   {
     intros k j n f l e hf hl.
-    let proof below := Nat0.Law.incrementation.order.extensivity (&k \add &j).
-    leibniz &e in &below.
-    let proof within := Closure.Reflexive.Law.right.absorption &below &hf.
+    let proof below := Nat0.Law.incrementation.order.extensivity (k \add j).
+    leibniz e in below.
+    let proof within := Closure.Reflexive.Law.right.absorption below hf.
     leibniz
-      -> (Nat0.Law.incrementation.specification &f),
-      -> (Nat0.Law.addition.commutativity 1%n0 &f)
-      in &within.
-    modus aequans (Nat0.Law.order.discreteness (&k \add &j) &f), &within |- sum.
-    let proof left := Nat0.Law.addition.right.order.extensivity &j &k.
-    leibniz (Nat0.Law.addition.commutativity &j &k) in &left.
-    let proof right := Nat0.Law.addition.right.order.extensivity &k &j.
+      -> (Nat0.Law.incrementation.specification f),
+      -> (Nat0.Law.addition.commutativity 1%n0 f)
+      in within.
+    modus aequans (Nat0.Law.order.discreteness (k \add j) f), within |- sum.
+    let proof left := Nat0.Law.addition.right.order.extensivity j k.
+    leibniz (Nat0.Law.addition.commutativity j k) in left.
+    let proof right := Nat0.Law.addition.right.order.extensivity k j.
     let proof kn
-      := Closure.Reflexive.Law.inclusion &k &n (Closure.Reflexive.Law.left.absorption &left &below).
-    let proof kl := Closure.Reflexive.Law.transitivity &k &n &l &kn &hl.
-    let proof kf := Closure.Reflexive.Law.transitivity &k (&k \add &j) &f &left &sum.
-    let proof jf := Closure.Reflexive.Law.transitivity &j (&k \add &j) &f &right &sum.
-    ipso (&kf \conj &jf \conj &kl).
+      := Closure.Reflexive.Law.inclusion k n (Closure.Reflexive.Law.left.absorption left below).
+    let proof kl := Closure.Reflexive.Law.transitivity k n l kn hl.
+    let proof kf := Closure.Reflexive.Law.transitivity k (k \add j) f left sum.
+    let proof jf := Closure.Reflexive.Law.transitivity j (k \add j) f right sum.
+    ipso (kf \conj jf \conj kl).
   }
   intros k j n f l e hf hl.
-  mutatis mutandis (\Nat0.Fast -> \Nat0) in &e, &hf, &hl.
-  let proof bounds := &facto _ _ _ _ _ &e &hf &hl.
-  match &bounds with | kf rest end.
-  match &rest with | jf kl end.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in e, hf, hl.
+  let proof bounds := facto _ _ _ _ _ e hf hl.
+  match bounds with | kf rest end.
+  match rest with | jf kl end.
   divide et impera.
   - mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
-    ipso &kf.
+    ipso kf.
   - divide et impera.
     + mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
-      ipso &jf.
+      ipso jf.
     + mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
-      ipso &kl.
+      ipso kl.
 Qed.
 
 (* Tree.Canonical.Law.remainder_bound *)
@@ -316,19 +316,19 @@ Proof.
   {
     intros k j n l r e hl d.
     leibniz?
-      &e,
-      &d
-      in &hl.
+      e,
+      d
+      in hl.
     leibniz?
-      (Nat0.Law.incrementation.specification (&k \add &j)),
-      (Nat0.Law.addition.left.commutativity 1%n0 &k &j),
-      (Nat0.Law.incrementation.specification &j)
-      in &hl.
-    ipso (Nat0.Law.addition.order.cancellation &k (\increment &j) &r &hl).
+      (Nat0.Law.incrementation.specification (k \add j)),
+      (Nat0.Law.addition.left.commutativity 1%n0 k j),
+      (Nat0.Law.incrementation.specification j)
+      in hl.
+    ipso (Nat0.Law.addition.order.cancellation k (\increment j) r hl).
   }
   intros k j n l r e hl d.
-  mutatis mutandis (\Nat0.Fast -> \Nat0) in &e, &hl, &d |- *.
-  ipso (&facto _ _ _ _ _ &e &hl &d).
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in e, hl, d |- *.
+  ipso (facto _ _ _ _ _ e hl d).
 Qed.
 
 (* Tree.Canonical.Law.bottom_uniqueness *)
@@ -336,8 +336,8 @@ Qed.
 Lemma bottom_uniqueness : \forall (n : \Nat0.Fast), n <= 0 -> n = 0.
 Proof.
   intros n h.
-  mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
-  ipso (Closure.Reflexive.Law.antisymmetry _ 0%n0 &h (Nat0.Law.order.bottom _)).
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in h |- *.
+  ipso (Closure.Reflexive.Law.antisymmetry _ 0%n0 h (Nat0.Law.order.bottom _)).
 Qed.
 
 (* Tree.Canonical.Law.increment_absence *)
@@ -346,10 +346,10 @@ Lemma increment_absence : \forall (n : \Nat0.Fast), \neg ((\increment n) = 0).
 Proof.
   intro n.
   intro e.
-  mutatis mutandis (\Nat0.Fast -> \Nat0) in &e.
-  let proof positive := Nat0.Law.incrementation.order.positivity (&n \into \Nat0).
-  leibniz &e in &positive.
-  ex (Nat0.Law.order.strict.irreflexivity 0%n0 &positive) quodlibet.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in e.
+  let proof positive := Nat0.Law.incrementation.order.positivity (n \into \Nat0).
+  leibniz e in positive.
+  ex (Nat0.Law.order.strict.irreflexivity 0%n0 positive) quodlibet.
 Qed.
 
 (* Tree.Canonical.Law.increment_bottom *)
@@ -358,10 +358,10 @@ Lemma increment_bottom : \forall (n : \Nat0.Fast), \neg ((\increment n) <= 0).
 Proof.
   intro n.
   intro h.
-  mutatis mutandis (\Nat0.Fast -> \Nat0) in &h.
-  let proof positive := Nat0.Law.incrementation.order.positivity (&n \into \Nat0).
-  let proof falso := Closure.Reflexive.Law.right.absorption &positive &h.
-  ex (Nat0.Law.order.strict.irreflexivity 0%n0 &falso) quodlibet.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in h.
+  let proof positive := Nat0.Law.incrementation.order.positivity (n \into \Nat0).
+  let proof falso := Closure.Reflexive.Law.right.absorption positive h.
+  ex (Nat0.Law.order.strict.irreflexivity 0%n0 falso) quodlibet.
 Qed.
 
 (* Tree.Canonical.Law.increment_cancellation *)
@@ -370,12 +370,12 @@ Lemma increment_cancellation
   : \forall (m : \Nat0.Fast) (n : \Nat0.Fast), (\increment m) <= (\increment n) -> m <= n.
 Proof.
   intros m n h.
-  mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in h |- *.
   leibniz
-    -> (Nat0.Law.incrementation.specification (&m \into \Nat0)),
-    -> (Nat0.Law.incrementation.specification (&n \into \Nat0))
-    in &h.
-  ipso (Nat0.Law.addition.order.cancellation 1%n0 _ _ &h).
+    -> (Nat0.Law.incrementation.specification (m \into \Nat0)),
+    -> (Nat0.Law.incrementation.specification (n \into \Nat0))
+    in h.
+  ipso (Nat0.Law.addition.order.cancellation 1%n0 _ _ h).
 Qed.
 
 (* Tree.Canonical.Law.addition_vanishing *)
@@ -383,9 +383,9 @@ Qed.
 Lemma addition_vanishing : \forall (m : \Nat0.Fast) (n : \Nat0.Fast), m = m \add n -> n = 0.
 Proof.
   intros m n e.
-  mutatis mutandis (\Nat0.Fast -> \Nat0) in &e |- *.
-  trans (Nat0.Law.addition.right.identity (&m \into \Nat0)), &e |- e'.
-  ipso (symm (Nat0.Law.addition.left.cancellation &e')).
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in e |- *.
+  trans (Nat0.Law.addition.right.identity (m \into \Nat0)), e |- e'.
+  ipso (symm (Nat0.Law.addition.left.cancellation e')).
 Qed.
 
 (* Tree.Canonical.Law.halving_boundedness *)
@@ -408,25 +408,25 @@ Proof.
   lemma facto : \forall (m : \Nat0), (Nat0.sub.saturating m 1 <= m)%n0.
   {
     intro m.
-    match &m : Nat0 with | Zero | Positive q end.
+    match m : Nat0 with | Zero | Positive q end.
     - ipso (Closure.Reflexive.Law.reflexivity 0%n0).
     - let proof one
-        : (1 <= Nat0.Positive &q)%n0
-        := Nat0.Law.order.succession 0%n0 (Nat0.Positive &q)
-            (Nat0.Law.positive.order.positivity &q).
-      let proof e := Nat0.Law.subtraction.saturating.specification &one.
+        : (1 <= Nat0.Positive q)%n0
+        := Nat0.Law.order.succession 0%n0 (Nat0.Positive q)
+            (Nat0.Law.positive.order.positivity q).
+      let proof e := Nat0.Law.subtraction.saturating.specification one.
       let proof grow
         := Nat0.Law.addition.right.order.extensivity 1%n0
-            (Nat0.sub.saturating (Nat0.Positive &q) 1).
-      leibniz &e in &grow.
-      ipso &grow.
+            (Nat0.sub.saturating (Nat0.Positive q) 1).
+      leibniz e in grow.
+      ipso grow.
   }
   intro n.
   mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
-  let m := Nat0.sub.saturating (&n \into \Nat0) 1 in |- *.
+  let m := Nat0.sub.saturating (n \into \Nat0) 1 in |- *.
   let proof facto
-    := Closure.Reflexive.Law.transitivity _ &m _
-        (Nat0.Law.halving.doubling.boundedness &m) (&facto (&n \into \Nat0)).
+    := Closure.Reflexive.Law.transitivity _ m _
+        (Nat0.Law.halving.doubling.boundedness m) (facto (n \into \Nat0)).
   ipso facto.
 Qed.
 
@@ -445,33 +445,33 @@ Proof.
     intros n h z c.
     lemma one : (1 <= n)%n0.
     {
-      match &n : Nat0 with | Zero | Positive q end.
-      - ex (&z (refl 0%n0)) quodlibet.
+      match n : Nat0 with | Zero | Positive q end.
+      - ex (z (refl 0%n0)) quodlibet.
       - ipso
-          (Nat0.Law.order.succession 0%n0 (Nat0.Positive &q)
-            (Nat0.Law.positive.order.positivity &q)).
+          (Nat0.Law.order.succession 0%n0 (Nat0.Positive q)
+            (Nat0.Law.positive.order.positivity q)).
     }
-    match &c with | e | b end.
-    - leibniz &e in |- *.
-      ipso (Nat0.Law.addition.order.accumulation _ _ _ _ &one &one).
+    match c with | e | b end.
+    - leibniz e in |- *.
+      ipso (Nat0.Law.addition.order.accumulation _ _ _ _ one one).
     - lemma twice : (2 \pow (\increment h) = 2 \pow h \add 2 \pow h)%n0.
       {
         leibniz
-          -> (Nat0.Law.incrementation.specification &h),
-          -> (Nat0.Law.exponentiation.addition.homomorphism 2%n0 1%n0 &h)
+          -> (Nat0.Law.incrementation.specification h),
+          -> (Nat0.Law.exponentiation.addition.homomorphism 2%n0 1%n0 h)
           in |- *.
-        ipso (Nat0.Law.multiplication.left.doubling (2 \pow &h)%n0).
+        ipso (Nat0.Law.multiplication.left.doubling (2 \pow h)%n0).
       }
-      leibniz &twice in |- *.
-      ipso (Nat0.Law.addition.order.accumulation _ _ _ _ &b &b).
+      leibniz twice in |- *.
+      ipso (Nat0.Law.addition.order.accumulation _ _ _ _ b b).
   }
   intros n x h z s c.
-  match &c with | e | b end.
-  - mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &z, &e |- *.
-    ipso (&facto _ _ &z (&e \disj _)).
-  - mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &z, &s, &b |- *.
-    let proof below := Closure.Reflexive.Law.transitivity _ _ _ &b &s.
-    ipso (&facto _ _ &z (_ \disj &below)).
+  match c with | e | b end.
+  - mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in z, e |- *.
+    ipso (facto _ _ z (e \disj _)).
+  - mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in z, s, b |- *.
+    let proof below := Closure.Reflexive.Law.transitivity _ _ _ b s.
+    ipso (facto _ _ z (_ \disj below)).
 Qed.
 
 (* Tree.Canonical.Law.power_bound *)
@@ -488,21 +488,21 @@ Proof.
     intros n h c.
     let proof d
       : (2 \mul n = n \add n)%n0
-      := Nat0.Law.multiplication.left.doubling &n.
-    leibniz &d in |- *.
-    match &c with | e | b end.
-    - leibniz &e in |- *.
-      ipso (Nat0.Law.addition.right.order.extensivity (&n \add &n) 1%n0).
-    - let proof grow := Nat0.Law.addition.right.order.extensivity 1%n0 (&n \add &n).
-      leibniz (Nat0.Law.addition.commutativity 1%n0 (&n \add &n)) in &grow.
-      ipso (Closure.Reflexive.Law.transitivity _ _ _ &b &grow).
+      := Nat0.Law.multiplication.left.doubling n.
+    leibniz d in |- *.
+    match c with | e | b end.
+    - leibniz e in |- *.
+      ipso (Nat0.Law.addition.right.order.extensivity (n \add n) 1%n0).
+    - let proof grow := Nat0.Law.addition.right.order.extensivity 1%n0 (n \add n).
+      leibniz (Nat0.Law.addition.commutativity 1%n0 (n \add n)) in grow.
+      ipso (Closure.Reflexive.Law.transitivity _ _ _ b grow).
   }
   intros n h c.
-  match &c with | e | b end.
-  - mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &e |- *.
-    ipso (&facto _ _ (&e \disj _)).
-  - mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &b |- *.
-    ipso (&facto _ _ (_ \disj &b)).
+  match c with | e | b end.
+  - mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in e |- *.
+    ipso (facto _ _ (e \disj _)).
+  - mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in b |- *.
+    ipso (facto _ _ (_ \disj b)).
 Qed.
 
 (* Tree.Canonical.Law.maximum_selection *)
@@ -513,19 +513,19 @@ Lemma maximum_selection
       \max a b = a \Disjunction \max a b = b.
 Proof.
   intros A E R O a b.
-  match (Ordered.trichotomy &a &b) with | ab | rest end.
+  match (Ordered.trichotomy a b) with | ab | rest end.
   - let proof r
       := modus aequans
-          (Ordered.Law.maximum.specification &b &a), (Closure.Reflexive.Law.inclusion &a &b &ab).
-    leibniz (Ordered.Law.maximum.commutativity &b &a) in &r.
-    disj _, &r.
-  - match &rest with | e | ba end.
-    + leibniz &e in |- *.
-      disj (Ordered.Law.maximum.idempotence &b), _.
+          (Ordered.Law.maximum.specification b a), (Closure.Reflexive.Law.inclusion a b ab).
+    leibniz (Ordered.Law.maximum.commutativity b a) in r.
+    disj _, r.
+  - match rest with | e | ba end.
+    + leibniz e in |- *.
+      disj (Ordered.Law.maximum.idempotence b), _.
     + let proof r
         := modus aequans
-            (Ordered.Law.maximum.specification &a &b), (Closure.Reflexive.Law.inclusion &b &a &ba).
-      disj &r, _.
+            (Ordered.Law.maximum.specification a b), (Closure.Reflexive.Law.inclusion b a ba).
+      disj r, _.
 Qed.
 
 (* Tree.Canonical.Law.zero_dichotomy *)
@@ -533,13 +533,13 @@ Qed.
 Lemma zero_dichotomy : \forall (n : \Nat0.Fast), n = 0 \Disjunction (\neg (n = 0)).
 Proof.
   intro n.
-  match &n : Nat0.Fast with | Zero | Positive p end.
+  match n : Nat0.Fast with | Zero | Positive p end.
   - disj (refl Nat0.Fast.Zero), _.
-  - lemma facto : \neg (Nat0.Fast.Positive &p = 0).
+  - lemma facto : \neg (Nat0.Fast.Positive p = 0).
     {
       quod est absurdum.
     }
-    disj _, &facto.
+    disj _, facto.
 Qed.
 
 Module filling. (* Tree.Canonical.Law.filling *)
@@ -579,19 +579,19 @@ Lemma loop
       = k (fill fuel n l).
 Proof.
   intros A fuel.
-  match &fuel with | Nil | Cons b (fuel' by IH) end by List.induction;
+  match fuel with | Nil | Cons b (fuel' by IH) end by List.induction;
     intros n l k; try? [quod idem est].
-  match &n : Nat0.Fast with | Zero | Positive p end; try? [quod idem est].
-  let proof first := &IH (Nat0.Fast.halve (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1)) &l.
-  match (fill &fuel' (Nat0.Fast.halve (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1)) &l)
+  match n : Nat0.Fast with | Zero | Positive p end; try? [quod idem est].
+  let proof first := IH (Nat0.Fast.halve (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1)) l.
+  match (fill fuel' (Nat0.Fast.halve (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1)) l)
     with | introduction left rest end.
-  match &rest with | Nil | Cons a rest' end.
-  - ipso (trans (&first _), (symm (congru &k, (&first _)))).
-  - let proof second := &IH (Nat0.Fast.halve (Nat0.Fast.Positive &p)) &rest'.
-    match (fill &fuel' (Nat0.Fast.halve (Nat0.Fast.Positive &p)) &rest')
+  match rest with | Nil | Cons a rest' end.
+  - ipso (trans (first _), (symm (congru k, (first _)))).
+  - let proof second := IH (Nat0.Fast.halve (Nat0.Fast.Positive p)) rest'.
+    match (fill fuel' (Nat0.Fast.halve (Nat0.Fast.Positive p)) rest')
       with | introduction right rest'' end.
-    ipso (trans (&first _),
-      (trans (&second _), (symm (congru &k, (trans (&first _), (&second _)))))).
+    ipso (trans (first _),
+      (trans (second _), (symm (congru k, (trans (first _), (second _)))))).
 Qed.
 
 Module case. (* Tree.Canonical.Law.filling.case *)
@@ -615,19 +615,19 @@ Lemma recurrence
           end.
 Proof.
   intros A b fuel n l z.
-  match &n : Nat0.Fast with | Zero | Positive p end.
-  - ex (&z (refl Nat0.Fast.Zero)) quodlibet.
+  match n : Nat0.Fast with | Zero | Positive p end.
+  - ex (z (refl Nat0.Fast.Zero)) quodlibet.
   - let proof first
-      := filling.loop &fuel
-          (Nat0.Fast.halve (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1)) &l.
-    match (fill &fuel (Nat0.Fast.halve (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1)) &l)
+      := filling.loop fuel
+          (Nat0.Fast.halve (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1)) l.
+    match (fill fuel (Nat0.Fast.halve (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1)) l)
       with | introduction left rest end.
-    match &rest with | Nil | Cons a rest' end.
-    + ipso (&first _).
-    + let proof second := filling.loop &fuel (Nat0.Fast.halve (Nat0.Fast.Positive &p)) &rest'.
-      match (fill &fuel (Nat0.Fast.halve (Nat0.Fast.Positive &p)) &rest')
+    match rest with | Nil | Cons a rest' end.
+    + ipso (first _).
+    + let proof second := filling.loop fuel (Nat0.Fast.halve (Nat0.Fast.Positive p)) rest'.
+      match (fill fuel (Nat0.Fast.halve (Nat0.Fast.Positive p)) rest')
         with | introduction right rest'' end.
-      ipso (trans (&first _), (&second _)).
+      ipso (trans (first _), (second _)).
 Qed.
 
 End case. (* Tree.Canonical.Law.filling.case *)
@@ -640,64 +640,64 @@ Theorem specification
         \Conjunction \cardinality (\pi_1 (fill fuel n l)) = n.
 Proof.
   intros A fuel.
-  match &fuel with | | b (fuel' by IH) end by List.induction.
+  match fuel with | | b (fuel' by IH) end by List.induction.
   - intros n l hf hl.
     simpl.
-    let proof zero := bottom_uniqueness &n &hf.
-    conj (refl &l), (symm &zero).
+    let proof zero := bottom_uniqueness n hf.
+    conj (refl l), (symm zero).
   - intros n l hf hl.
-    leibniz (List.Law.length.case.recurrence &b &fuel') in &hf.
-    match (zero_dichotomy &n) with | z | z end.
-    + leibniz &z in |- *.
+    leibniz (List.Law.length.case.recurrence b fuel') in hf.
+    match (zero_dichotomy n) with | z | z end.
+    + leibniz z in |- *.
       simpl.
-      conj (refl &l), (refl Nat0.Fast.Zero).
-    + leibniz (filling.case.recurrence &b &fuel' &n &l &z) in |- *.
-      let proof e := halving_partition &n &z.
-      let k := Nat0.Fast.halve (Nat0.Fast.sub.saturating &n 1) in &e |- *.
-      let j := Nat0.Fast.halve &n in &e |- *.
+      conj (refl l), (refl Nat0.Fast.Zero).
+    + leibniz (filling.case.recurrence b fuel' n l z) in |- *.
+      let proof e := halving_partition n z.
+      let k := Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1) in e |- *.
+      let j := Nat0.Fast.halve n in e |- *.
       let proof bounds
-        := summand_bounds &k &j &n _ _ &e &hf &hl.
-      match &bounds with | kf rest end.
-      match &rest with | jf kl end.
-      let proof first := &IH &k &l &kf &kl.
-      match (fill &fuel' &k &l) with | t rest end.
-      simpl &first.
-      match &first with | tl tk end.
+        := summand_bounds k j n _ _ e hf hl.
+      match bounds with | kf rest end.
+      match rest with | jf kl end.
+      let proof first := IH k l kf kl.
+      match (fill fuel' k l) with | t rest end.
+      simpl first.
+      match first with | tl tk end.
       let proof len
-        := List.Law.length.additivity.over.concatenation (&t \into \List[&A]) &rest.
+        := List.Law.length.additivity.over.concatenation (t \into \List[A]) rest.
       leibniz
-        -> &tl,
-        -> (Tree.Binary.Law.conversion.size &t),
-        -> &tk
-        in &len.
-      let proof r := remainder_bound &k &j &n _ _ &e &hl &len.
-      match &rest with | | a rest' end.
-      * ex (increment_bottom &j &r) quodlibet.
-      * leibniz (List.Law.length.case.recurrence &a &rest') in &r.
-        let proof jr := increment_cancellation &j _ &r.
-        let proof second := &IH &j &rest' &jf &jr.
-        match (fill &fuel' &j &rest') with | u rest'' end.
-        simpl &second |- *.
-        match &second with | ur uj end.
+        -> tl,
+        -> (Tree.Binary.Law.conversion.size t),
+        -> tk
+        in len.
+      let proof r := remainder_bound k j n _ _ e hl len.
+      match rest with | | a rest' end.
+      * ex (increment_bottom j r) quodlibet.
+      * leibniz (List.Law.length.case.recurrence a rest') in r.
+        let proof jr := increment_cancellation j _ r.
+        let proof second := IH j rest' jf jr.
+        match (fill fuel' j rest') with | u rest'' end.
+        simpl second |- *.
+        match second with | ur uj end.
         divide et impera.
         --
-          leibniz (Tree.Binary.Law.conversion.into.list.case.recurrence &t &a &u) in |- *.
+          leibniz (Tree.Binary.Law.conversion.into.list.case.recurrence t a u) in |- *.
           leibniz
             (List.Law.concatenation.associativity
-              (&t \into \List[&A]) (&a :: (&u \into \List[&A])) &rest'')
+              (t \into \List[A]) (a :: (u \into \List[A])) rest'')
             in |- *.
           leibniz
-            (List.Law.concatenation.case.recurrence &a (&u \into \List[&A]) &rest'')
+            (List.Law.concatenation.case.recurrence a (u \into \List[A]) rest'')
             in |- *.
-          leibniz &ur in |- *.
-          ipso &tl.
+          leibniz ur in |- *.
+          ipso tl.
         --
           leibniz
-            -> (Tree.Binary.Law.size.case.recurrence &t &a &u),
-            -> &tk,
-            -> &uj
+            -> (Tree.Binary.Law.size.case.recurrence t a u),
+            -> tk,
+            -> uj
             in |- *.
-          ipso &e.
+          ipso e.
 Qed.
 
 (* A tree of [n] elements is a leaf, or [2 \pow h <= n \add n] for its height [h]. *)
@@ -711,58 +711,58 @@ Lemma height
           <= n \add n.
 Proof.
   intros A fuel.
-  match &fuel with | | b (fuel' by IH) end by List.induction.
+  match fuel with | | b (fuel' by IH) end by List.induction.
   - intros n l hf hl.
     simpl.
     disj (refl Nat0.Fast.Zero), _.
   - intros n l hf hl.
-    leibniz (List.Law.length.case.recurrence &b &fuel') in &hf.
-    match (zero_dichotomy &n) with | z | z end.
-    + leibniz &z in |- *.
+    leibniz (List.Law.length.case.recurrence b fuel') in hf.
+    match (zero_dichotomy n) with | z | z end.
+    + leibniz z in |- *.
       simpl.
       disj (refl Nat0.Fast.Zero), _.
-    + leibniz (filling.case.recurrence &b &fuel' &n &l &z) in |- *.
-      let proof e := halving_partition &n &z.
-      let proof kn := halving_predecessor &n.
-      let proof jn := halving_boundedness &n.
-      let k := Nat0.Fast.halve (Nat0.Fast.sub.saturating &n 1) in &e, &kn |- *.
-      let j := Nat0.Fast.halve &n in &e, &jn |- *.
+    + leibniz (filling.case.recurrence b fuel' n l z) in |- *.
+      let proof e := halving_partition n z.
+      let proof kn := halving_predecessor n.
+      let proof jn := halving_boundedness n.
+      let k := Nat0.Fast.halve (Nat0.Fast.sub.saturating n 1) in e, kn |- *.
+      let j := Nat0.Fast.halve n in e, jn |- *.
       let proof bounds
-        := summand_bounds &k &j &n _ _ &e &hf &hl.
-      match &bounds with | kf rest end.
-      match &rest with | jf kl end.
-      let proof first := filling.specification &fuel' &k &l &kf &kl.
-      let proof low := &IH &k &l &kf &kl.
-      match (fill &fuel' &k &l) with | t rest end.
-      simpl &first, &low.
-      match &first with | tl tk end.
+        := summand_bounds k j n _ _ e hf hl.
+      match bounds with | kf rest end.
+      match rest with | jf kl end.
+      let proof first := filling.specification fuel' k l kf kl.
+      let proof low := IH k l kf kl.
+      match (fill fuel' k l) with | t rest end.
+      simpl first, low.
+      match first with | tl tk end.
       let proof len
-        := List.Law.length.additivity.over.concatenation (&t \into \List[&A]) &rest.
+        := List.Law.length.additivity.over.concatenation (t \into \List[A]) rest.
       leibniz
-        -> &tl,
-        -> (Tree.Binary.Law.conversion.size &t),
-        -> &tk
-        in &len.
-      let proof r := remainder_bound &k &j &n _ _ &e &hl &len.
-      match &rest with | | a rest' end.
-      * ex (increment_bottom &j &r) quodlibet.
+        -> tl,
+        -> (Tree.Binary.Law.conversion.size t),
+        -> tk
+        in len.
+      let proof r := remainder_bound k j n _ _ e hl len.
+      match rest with | | a rest' end.
+      * ex (increment_bottom j r) quodlibet.
       *
-        leibniz (List.Law.length.case.recurrence &a &rest') in &r.
-        let proof jr := increment_cancellation &j _ &r.
-        let proof high := &IH &j &rest' &jf &jr.
-        match (fill &fuel' &j &rest') with | u rest'' end.
+        leibniz (List.Law.length.case.recurrence a rest') in r.
+        let proof jr := increment_cancellation j _ r.
+        let proof high := IH j rest' jf jr.
+        match (fill fuel' j rest') with | u rest'' end.
         apply \delta-reduction \pi_1 to |- *.
         apply \beta-reduction to |- *.
         apply \iota-reduction to |- *.
-        leibniz (Tree.Binary.Law.height.case.recurrence &t &a &u) in |- *.
-        simpl &high.
-        match (maximum_selection (Tree.Binary.height &t) (Tree.Binary.height &u)) with | m | m end.
+        leibniz (Tree.Binary.Law.height.case.recurrence t a u) in |- *.
+        simpl high.
+        match (maximum_selection (Tree.Binary.height t) (Tree.Binary.height u)) with | m | m end.
         --
-          leibniz &m in |- *.
-          disj _, (power_doubling &n &k (Tree.Binary.height &t) &z &kn &low).
+          leibniz m in |- *.
+          disj _, (power_doubling n k (Tree.Binary.height t) z kn low).
         --
-          leibniz &m in |- *.
-          disj _, (power_doubling &n &j (Tree.Binary.height &u) &z &jn &high).
+          leibniz m in |- *.
+          disj _, (power_doubling n j (Tree.Binary.height u) z jn high).
 Qed.
 
 End filling. (* Tree.Canonical.Law.filling *)
@@ -775,27 +775,27 @@ Theorem flattening
 Proof.
   intros A l.
   let proof whole
-    : \cardinality &l <= \cardinality &l
-    := Closure.Reflexive.Law.reflexivity (\cardinality &l).
-  let proof parts := filling.specification &l (\cardinality &l) &l &whole &whole.
+    : \cardinality l <= \cardinality l
+    := Closure.Reflexive.Law.reflexivity (\cardinality l).
+  let proof parts := filling.specification l (\cardinality l) l whole whole.
   apply \delta-reduction build to |- *.
   apply \beta-reduction to |- *.
-  match (fill &l (\cardinality &l) &l) with | t rest end.
-  simpl &parts |- *.
-  match &parts with | tl ts end.
+  match (fill l (\cardinality l) l) with | t rest end.
+  simpl parts |- *.
+  match parts with | tl ts end.
   let proof len
-    := List.Law.length.additivity.over.concatenation (&t \into \List[&A]) &rest.
+    := List.Law.length.additivity.over.concatenation (t \into \List[A]) rest.
   leibniz
-    -> &tl,
-    -> (Tree.Binary.Law.conversion.size &t),
-    -> &ts
-    in &len.
-  let proof empty := addition_vanishing _ _ &len.
-  match &rest with | | a rest' end.
-  - leibniz (List.Law.concatenation.right.identity (&t \into \List[&A])) in &tl.
-    ipso &tl.
-  - leibniz (List.Law.length.case.recurrence &a &rest') in &empty.
-    ex (increment_absence _ &empty) quodlibet.
+    -> tl,
+    -> (Tree.Binary.Law.conversion.size t),
+    -> ts
+    in len.
+  let proof empty := addition_vanishing _ _ len.
+  match rest with | | a rest' end.
+  - leibniz (List.Law.concatenation.right.identity (t \into \List[A])) in tl.
+    ipso tl.
+  - leibniz (List.Law.length.case.recurrence a rest') in empty.
+    ex (increment_absence _ empty) quodlibet.
 Qed.
 
 (* Tree.Canonical.Law.building.order *)
@@ -804,9 +804,9 @@ Theorem order
       List.Sorted (\precedes) l -> Tree.Bst.Ordered R (build l).
 Proof.
   intros A E R O l s.
-  let proof c := Tree.Bst.Law.order.characterization (build &l).
-  leibniz (building.flattening &l) in &c.
-  ipso (modus aequans &c, &s).
+  let proof c := Tree.Bst.Law.order.characterization (build l).
+  leibniz (building.flattening l) in c.
+  ipso (modus aequans c, s).
 Qed.
 
 (* Tree.Canonical.Law.building.canonicity *)
@@ -816,11 +816,11 @@ Theorem canonicity
 Proof.
   intros A E R O l s.
   unfold test.canonical in |- *.
-  leibniz (building.flattening &l) in |- *.
-  modus aequans (Tree.Bst.Law.order.reflection (build &l)), (building.order &l &s) |- o.
-  modus aequans (Assert.Law.specification _), &o |- o'.
-  modus aequans (Comparable.Law.equality.reflection (build &l) (build &l)), (refl (build &l)) |- q.
-  ipso (modus aequans (Bool.Law.and.truth.specification _ _), (&o' \conj &q)).
+  leibniz (building.flattening l) in |- *.
+  modus aequans (Tree.Bst.Law.order.reflection (build l)), (building.order l s) |- o.
+  modus aequans (Assert.Law.specification _), o |- o'.
+  modus aequans (Comparable.Law.equality.reflection (build l) (build l)), (refl (build l)) |- q.
+  ipso (modus aequans (Bool.Law.and.truth.specification _ _), (o' \conj q)).
 Qed.
 
 (* The height of a canonical tree of [n] elements is at most the base-two
@@ -834,11 +834,11 @@ Theorem height
 Proof.
   intros A l.
   let proof whole
-    : \cardinality &l <= \cardinality &l
-    := Closure.Reflexive.Law.reflexivity (\cardinality &l).
-  let proof bound := filling.height &l (\cardinality &l) &l &whole &whole.
+    : \cardinality l <= \cardinality l
+    := Closure.Reflexive.Law.reflexivity (\cardinality l).
+  let proof bound := filling.height l (\cardinality l) l whole whole.
   unfold build in |- *.
-  ipso (power_bound _ _ &bound).
+  ipso (power_bound _ _ bound).
 Qed.
 
 End building. (* Tree.Canonical.Law.building *)
@@ -870,11 +870,11 @@ Theorem order
       Tree.Bst.Ordered R (t \into Tree.Binary A).
 Proof.
   intros A E R O t.
-  match &t : Canonical with | introduction u p end.
-  unfold test.canonical in &p.
-  modus aequans (Assert.Law.conjunction _ _), &p |- parts.
-  match &parts with | o _ end.
-  ipso (modus aequans (Tree.Bst.Law.order.reflection &u), &o).
+  match t : Canonical with | introduction u p end.
+  unfold test.canonical in p.
+  modus aequans (Assert.Law.conjunction _ _), p |- parts.
+  match parts with | o _ end.
+  ipso (modus aequans (Tree.Bst.Law.order.reflection u), o).
 Qed.
 
 (* Tree.Canonical.Law.conversion.sortedness *)
@@ -884,7 +884,7 @@ Theorem sortedness
       List.Sorted (\precedes) (t \into \List[A]).
 Proof.
   intros A E R O t.
-  ipso (Tree.Bst.Law.order.sortedness (&t \into Tree.Binary &A) (conversion.order &t)).
+  ipso (Tree.Bst.Law.order.sortedness (t \into Tree.Binary A) (conversion.order t)).
 Qed.
 
 End conversion. (* Tree.Canonical.Law.conversion *)
@@ -897,31 +897,31 @@ Theorem extensionality
 Proof.
   intros A E R O s t.
   lemma fixed
-    : \forall (w : Tree.Binary &A),
-        Assert (test.canonical w) -> w = build (w \into \List[&A]).
+    : \forall (w : Tree.Binary A),
+        Assert (test.canonical w) -> w = build (w \into \List[A]).
   {
     intros w c.
-    unfold test.canonical in &c.
-    modus aequans (Assert.Law.conjunction _ _), &c |- parts.
-    match &parts with | _ same end.
-    modus aequans (Assert.Law.specification _), &same |- same'.
-    ipso (modus aequans (Comparable.Law.equality.reflection _ _), &same').
+    unfold test.canonical in c.
+    modus aequans (Assert.Law.conjunction _ _), c |- parts.
+    match parts with | _ same end.
+    modus aequans (Assert.Law.specification _), same |- same'.
+    ipso (modus aequans (Comparable.Law.equality.reflection _ _), same').
   }
-  match &s : Canonical with | introduction u p end.
-  match &t : Canonical with | introduction v q end.
+  match s : Canonical with | introduction u p end.
+  match t : Canonical with | introduction v q end.
   intro e.
   let proof uv
-    : &u = &v
-    := euclid &u
-        = build (&u \into \List[&A]) per &fixed &u &p
-        = build ((Tree.Canonical.introduction &u &p) \into \List[&A]) per definitionem
-        = build ((Tree.Canonical.introduction &v &q) \into \List[&A]) per &e
-        = build (&v \into \List[&A]) per definitionem
-        = &v per &fixed &v &q.
-  extros &q &e.
-  match &uv with end.
+    : u = v
+    := euclid u
+        = build (u \into \List[A]) per fixed u p
+        = build ((Tree.Canonical.introduction u p) \into \List[A]) per definitionem
+        = build ((Tree.Canonical.introduction v q) \into \List[A]) per e
+        = build (v \into \List[A]) per definitionem
+        = v per fixed v q.
+  extros q e.
+  match uv with end.
   intros q e.
-  ipso (congru (Tree.Canonical.introduction &u), (Assert.Law.uniqueness _ &p &q)).
+  ipso (congru (Tree.Canonical.introduction u), (Assert.Law.uniqueness _ p q)).
 Qed.
 
 Module membership. (* Tree.Canonical.Law.membership *)
@@ -933,7 +933,7 @@ Theorem specification
       a \in t \Biconditional (a \in (t \into \List[A]))%list.
 Proof.
   intros A E R O a t.
-  ipso (Tree.Binary.Law.conversion.membership &a (&t \into Tree.Binary &A)).
+  ipso (Tree.Binary.Law.conversion.membership a (t \into Tree.Binary A)).
 Qed.
 
 (* Tree.Canonical.Law.membership.reflection *)
@@ -943,12 +943,12 @@ Theorem reflection
       belongs_to a t = true \Biconditional a \in t.
 Proof.
   intros A E R O a t.
-  match &t : Canonical with | introduction u p end.
-  unfold test.canonical in &p.
-  modus aequans (Assert.Law.conjunction _ _), &p |- parts.
-  match &parts with | o _ end.
-  modus aequans (Tree.Bst.Law.order.reflection &u), &o |- o'.
-  ipso (Tree.Bst.Law.search.specification &a &u &o').
+  match t : Canonical with | introduction u p end.
+  unfold test.canonical in p.
+  modus aequans (Assert.Law.conjunction _ _), p |- parts.
+  match parts with | o _ end.
+  modus aequans (Tree.Bst.Law.order.reflection u), o |- o'.
+  ipso (Tree.Bst.Law.search.specification a u o').
 Qed.
 
 End membership. (* Tree.Canonical.Law.membership *)
@@ -962,22 +962,22 @@ Theorem reflection
       equal_to s t = true \Biconditional s = t.
 Proof.
   intros A E R O s t.
-  lemma forward : equal_to &s &t = true -> &s = &t.
+  lemma forward : equal_to s t = true -> s = t.
   {
     intro e.
-    unfold equal_to in &e.
-    modus aequans (Comparable.Law.equality.reflection _ _), &e |- same.
-    let proof listed := congru (\into \List[&A]), &same.
-    ipso (extensionality &s &t &listed).
+    unfold equal_to in e.
+    modus aequans (Comparable.Law.equality.reflection _ _), e |- same.
+    let proof listed := congru (\into \List[A]), same.
+    ipso (extensionality s t listed).
   }
-  lemma backward : &s = &t -> equal_to &s &t = true.
+  lemma backward : s = t -> equal_to s t = true.
   {
     intro e.
-    match &e with end.
+    match e with end.
     unfold equal_to in |- *.
-    ipso (modus aequans (Comparable.Law.equality.reflection _ _), (refl (&s \into Tree.Binary &A))).
+    ipso (modus aequans (Comparable.Law.equality.reflection _ _), (refl (s \into Tree.Binary A))).
   }
-  ipso (&forward \iff &backward).
+  ipso (forward \iff backward).
 Qed.
 
 End equality. (* Tree.Canonical.Law.equality *)

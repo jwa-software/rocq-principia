@@ -66,16 +66,16 @@ Theorem reflection
 Proof.
   intros A C zero x.
   unfold test in |- *.
-  let proof r := Setoid.Decidable.Law.equality.refutation &x &zero.
-  match (&x == &zero) with | | end; unfold (\not _) in |- *.
+  let proof r := Setoid.Decidable.Law.equality.refutation x zero.
+  match (x == zero) with | | end; unfold (\not _) in |- *.
   - divide et impera.
     + quod est absurdum.
     + intro n.
-      let proof t := modus aequans &r, &n.
-      ex &t quodlibet.
+      let proof t := modus aequans r, n.
+      ex t quodlibet.
   - divide et impera.
     + intro e.
-      ipso (modus aequans &r, (Identity.reflexivity false)).
+      ipso (modus aequans r, (Identity.reflexivity false)).
     + intro n.
       quod idem est.
 Qed.
@@ -87,18 +87,18 @@ Theorem refutation
 Proof.
   intros A C zero x.
   unfold test in |- *.
-  let proof r := Setoid.Decidable.reflection &x &zero.
-  match (&x == &zero) with | | end; unfold (\not _) in |- *.
+  let proof r := Setoid.Decidable.reflection x zero.
+  match (x == zero) with | | end; unfold (\not _) in |- *.
   - divide et impera.
     + intro e.
-      ipso (modus aequans &r, (Identity.reflexivity true)).
+      ipso (modus aequans r, (Identity.reflexivity true)).
     + intro e.
       quod idem est.
   - divide et impera.
     + quod est absurdum.
     + intro h.
-      let proof t := modus aequans &r, &h.
-      ex &t quodlibet.
+      let proof t := modus aequans r, h.
+      ex t quodlibet.
 Qed.
 
 (* Every value is [zero] or is not, as [test] answers. *)
@@ -108,9 +108,9 @@ Theorem decision
       x = zero \Disjunction (\neg (x = zero)).
 Proof.
   intros A C zero x.
-  match (test &zero &x) with | | end |- t.
-  - ipso (_ \disj (modus aequans (reflection &zero &x), &t)).
-  - ipso ((modus aequans (refutation &zero &x), &t) \disj _).
+  match (test zero x) with | | end |- t.
+  - ipso (_ \disj (modus aequans (reflection zero x), t)).
+  - ipso ((modus aequans (refutation zero x), t) \disj _).
 Qed.
 
 (* Without [\neg (one = zero)], [test zero one] is [false] where [true] is due.
@@ -130,83 +130,83 @@ Proof.
   - divide et impera.
     divide et impera.
     + intros x y.
-      match (test &zero &x) with | | end |- cx; match (test &zero &y) with | | end |- cy.
-      * lemma n : \neg (&add &x &y = &zero).
+      match (test zero x) with | | end |- cx; match (test zero y) with | | end |- cy.
+      * lemma n : \neg (add x y = zero).
         {
           intro e.
-          match (Semi.Ring.Conical.conicality &x &y &e) with | hx _ end.
-          let proof nx := modus aequans (testing.reflection &zero &x), &cx.
-          ex (&nx &hx) quodlibet.
+          match (Semi.Ring.Conical.conicality x y e) with | hx _ end.
+          let proof nx := modus aequans (testing.reflection zero x), cx.
+          ex (nx hx) quodlibet.
         }
-        ipso (modus aequans (testing.reflection &zero (&add &x &y)), &n).
-      * lemma n : \neg (&add &x &y = &zero).
+        ipso (modus aequans (testing.reflection zero (add x y)), n).
+      * lemma n : \neg (add x y = zero).
         {
           intro e.
-          match (Semi.Ring.Conical.conicality &x &y &e) with | hx _ end.
-          let proof nx := modus aequans (testing.reflection &zero &x), &cx.
-          ex (&nx &hx) quodlibet.
+          match (Semi.Ring.Conical.conicality x y e) with | hx _ end.
+          let proof nx := modus aequans (testing.reflection zero x), cx.
+          ex (nx hx) quodlibet.
         }
-        ipso (modus aequans (testing.reflection &zero (&add &x &y)), &n).
-      * lemma n : \neg (&add &x &y = &zero).
+        ipso (modus aequans (testing.reflection zero (add x y)), n).
+      * lemma n : \neg (add x y = zero).
         {
           intro e.
-          match (Semi.Ring.Conical.conicality &x &y &e) with | _ hy end.
-          let proof ny := modus aequans (testing.reflection &zero &y), &cy.
-          ex (&ny &hy) quodlibet.
+          match (Semi.Ring.Conical.conicality x y e) with | _ hy end.
+          let proof ny := modus aequans (testing.reflection zero y), cy.
+          ex (ny hy) quodlibet.
         }
-        ipso (modus aequans (testing.reflection &zero (&add &x &y)), &n).
-      * let proof zx := modus aequans (testing.refutation &zero &x), &cx.
-        let proof zy := modus aequans (testing.refutation &zero &y), &cy.
-        lemma z : &add &x &y = &zero.
+        ipso (modus aequans (testing.reflection zero (add x y)), n).
+      * let proof zx := modus aequans (testing.refutation zero x), cx.
+        let proof zy := modus aequans (testing.refutation zero y), cy.
+        lemma z : add x y = zero.
         {
           leibniz
-            -> &zx,
-            -> &zy
+            -> zx,
+            -> zy
             in |- *.
-          match (Monoid.identity (op := &add) &zero) with | l _ end.
-          ipso &l.
+          match (Monoid.identity (op := add) zero) with | l _ end.
+          ipso l.
         }
-        ipso (modus aequans (testing.refutation &zero (&add &x &y)), &z).
-    + ipso (modus aequans (testing.refutation &zero &zero), (Identity.reflexivity &zero)).
+        ipso (modus aequans (testing.refutation zero (add x y)), z).
+    + ipso (modus aequans (testing.refutation zero zero), (Identity.reflexivity zero)).
   - divide et impera.
     divide et impera.
     + intros x y.
-      match (test &zero &x) with | | end |- cx; match (test &zero &y) with | | end |- cy.
-      * lemma n : \neg (&mul &x &y = &zero).
+      match (test zero x) with | | end |- cx; match (test zero y) with | | end |- cy.
+      * lemma n : \neg (mul x y = zero).
         {
           intro e.
-          let proof nx := modus aequans (testing.reflection &zero &x), &cx.
-          let proof ny := modus aequans (testing.reflection &zero &y), &cy.
-          match (Semi.Ring.Integral.integrality &x &y &e) with | hx | hy end.
-          - ex (&nx &hx) quodlibet.
-          - ex (&ny &hy) quodlibet.
+          let proof nx := modus aequans (testing.reflection zero x), cx.
+          let proof ny := modus aequans (testing.reflection zero y), cy.
+          match (Semi.Ring.Integral.integrality x y e) with | hx | hy end.
+          - ex (nx hx) quodlibet.
+          - ex (ny hy) quodlibet.
         }
-        ipso (modus aequans (testing.reflection &zero (&mul &x &y)), &n).
-      * let proof zy := modus aequans (testing.refutation &zero &y), &cy.
-        lemma z : &mul &x &y = &zero.
+        ipso (modus aequans (testing.reflection zero (mul x y)), n).
+      * let proof zy := modus aequans (testing.refutation zero y), cy.
+        lemma z : mul x y = zero.
         {
-          leibniz &zy in |- *.
-          match (Annihilative.annihilativity &x) with | _ r end.
-          ipso &r.
+          leibniz zy in |- *.
+          match (Annihilative.annihilativity x) with | _ r end.
+          ipso r.
         }
-        ipso (modus aequans (testing.refutation &zero (&mul &x &y)), &z).
-      * let proof zx := modus aequans (testing.refutation &zero &x), &cx.
-        lemma z : &mul &x &y = &zero.
+        ipso (modus aequans (testing.refutation zero (mul x y)), z).
+      * let proof zx := modus aequans (testing.refutation zero x), cx.
+        lemma z : mul x y = zero.
         {
-          leibniz &zx in |- *.
-          match (Annihilative.annihilativity &y) with | l _ end.
-          ipso &l.
+          leibniz zx in |- *.
+          match (Annihilative.annihilativity y) with | l _ end.
+          ipso l.
         }
-        ipso (modus aequans (testing.refutation &zero (&mul &x &y)), &z).
-      * let proof zx := modus aequans (testing.refutation &zero &x), &cx.
-        lemma z : &mul &x &y = &zero.
+        ipso (modus aequans (testing.refutation zero (mul x y)), z).
+      * let proof zx := modus aequans (testing.refutation zero x), cx.
+        lemma z : mul x y = zero.
         {
-          leibniz &zx in |- *.
-          match (Annihilative.annihilativity &y) with | l _ end.
-          ipso &l.
+          leibniz zx in |- *.
+          match (Annihilative.annihilativity y) with | l _ end.
+          ipso l.
         }
-        ipso (modus aequans (testing.refutation &zero (&mul &x &y)), &z).
-    + ipso (modus aequans (testing.reflection &zero &one), &h).
+        ipso (modus aequans (testing.refutation zero (mul x y)), z).
+    + ipso (modus aequans (testing.reflection zero one), h).
 Qed.
 
 End testing. (* Support.Law.testing *)
@@ -222,23 +222,23 @@ Theorem specification
 Proof.
   intros A add zero mul one S C x.
   unfold indicator in |- *.
-  match (test &zero &x) with | | end |- c.
-  - let proof nx := modus aequans (testing.reflection &zero &x), &c.
+  match (test zero x) with | | end |- c.
+  - let proof nx := modus aequans (testing.reflection zero x), c.
     unfold iverson in |- *.
     divide et impera.
     + intro e.
-      match (Monoid.identity (op := &mul) &x) with | _ r end.
-      match (Annihilative.annihilativity &x) with | _ a end.
-      leibniz &e in &r.
-      leibniz &a in &r.
-      ipso &r.
+      match (Monoid.identity (op := mul) x) with | _ r end.
+      match (Annihilative.annihilativity x) with | _ a end.
+      leibniz e in r.
+      leibniz a in r.
+      ipso r.
     + intro e.
-      ex (&nx &e) quodlibet.
-  - let proof zx := modus aequans (testing.refutation &zero &x), &c.
+      ex (nx e) quodlibet.
+  - let proof zx := modus aequans (testing.refutation zero x), c.
     unfold iverson in |- *.
     divide et impera.
     + intro e.
-      ipso &zx.
+      ipso zx.
     + intro e.
       quod idem est.
 Qed.
@@ -255,36 +255,36 @@ Theorem idempotence
       \Conjunction mul (indicator zero one x) (indicator zero one x) = indicator zero one x.
 Proof.
   intros A add zero mul one S C x.
-  match (test &zero &x) with | | end |- c.
-  - lemma i : indicator &zero &one &x = &one.
+  match (test zero x) with | | end |- c.
+  - lemma i : indicator zero one x = one.
     {
       unfold indicator in |- *.
-      leibniz &c in |- *.
+      leibniz c in |- *.
       quod idem est.
     }
-    leibniz &i in |- *.
+    leibniz i in |- *.
     divide et impera.
     + unfold indicator in |- *.
-      match (test &zero &one) with | | end |- d.
+      match (test zero one) with | | end |- d.
       * quod idem est.
-      * let proof z := modus aequans (testing.refutation &zero &one), &d.
-        ipso &z.
-    + match (Monoid.identity (op := &mul) &one) with | l _ end.
-      ipso &l.
-  - lemma i : indicator &zero &one &x = &zero.
+      * let proof z := modus aequans (testing.refutation zero one), d.
+        ipso z.
+    + match (Monoid.identity (op := mul) one) with | l _ end.
+      ipso l.
+  - lemma i : indicator zero one x = zero.
     {
       unfold indicator in |- *.
-      leibniz &c in |- *.
+      leibniz c in |- *.
       quod idem est.
     }
-    leibniz &i in |- *.
+    leibniz i in |- *.
     divide et impera.
     + unfold indicator in |- *.
-      let proof t := modus aequans (testing.refutation &zero &zero), (Identity.reflexivity &zero).
-      leibniz &t in |- *.
+      let proof t := modus aequans (testing.refutation zero zero), (Identity.reflexivity zero).
+      leibniz t in |- *.
       quod idem est.
-    + match (Annihilative.annihilativity &zero) with | l _ end.
-      ipso &l.
+    + match (Annihilative.annihilativity zero) with | l _ end.
+      ipso l.
 Qed.
 
 (* Support.Law.indicator.complementarity *)
@@ -297,17 +297,17 @@ Theorem complementarity
 Proof.
   intros A add zero mul one S C x.
   unfold indicator, complement.indicator in |- *.
-  match (test &zero &x) with | | end.
+  match (test zero x) with | | end.
   - divide et impera.
-    + match (Monoid.identity (op := &add) &one) with | _ r end.
-      ipso &r.
-    + match (Annihilative.annihilativity &one) with | _ r end.
-      ipso &r.
+    + match (Monoid.identity (op := add) one) with | _ r end.
+      ipso r.
+    + match (Annihilative.annihilativity one) with | _ r end.
+      ipso r.
   - divide et impera.
-    + match (Monoid.identity (op := &add) &one) with | l _ end.
-      ipso &l.
-    + match (Annihilative.annihilativity &one) with | l _ end.
-      ipso &l.
+    + match (Monoid.identity (op := add) one) with | l _ end.
+      ipso l.
+    + match (Annihilative.annihilativity one) with | l _ end.
+      ipso l.
 Qed.
 
 End indicator. (* Support.Law.indicator *)

@@ -66,8 +66,8 @@ Theorem injectivity
 Proof.
   intros A B a1 b1 a2 b2 e.
   congru Sigma.witness, e |- a.
-  simpl &a.
-  ipso &a.
+  simpl a.
+  ipso a.
 Qed.
 
 (* Sigma.Law.surjectivity *)
@@ -76,7 +76,7 @@ Theorem surjectivity
       s = Sigma.introduction (Sigma.witness s) (Sigma.evidence s).
 Proof.
   intros A B s.
-  match &s with | a b end.
+  match s with | a b end.
   quod idem est.
 Qed.
 

@@ -121,36 +121,36 @@ Theorem specification
 Proof.
   intros A E R O m n.
   unfold compare in |- *.
-  match (&m == &n) with | | end |- c.
-  - let proof same := modus aequans (Setoid.Decidable.reflection &m &n), &c.
+  match (m == n) with | | end |- c.
+  - let proof same := modus aequans (Setoid.Decidable.reflection m n), c.
     divide et impera; divide et impera.
     + quod est absurdum.
     + intro h.
-      leibniz &same in &h.
-      ex (Ordered.irreflexivity &n &h) quodlibet.
+      leibniz same in h.
+      ex (Ordered.irreflexivity n h) quodlibet.
     + intro e.
-      ipso &same.
+      ipso same.
     + intro e.
       quod idem est.
-  - let proof distinct := modus aequans (Setoid.Decidable.Law.equality.refutation &m &n), &c.
-    match (Ordered.precedes &m &n) with | | end |- d.
+  - let proof distinct := modus aequans (Setoid.Decidable.Law.equality.refutation m n), c.
+    match (Ordered.precedes m n) with | | end |- d.
     + divide et impera; divide et impera.
       * intro e.
-        ipso (modus aequans (Ordered.reflection &m &n), &d).
+        ipso (modus aequans (Ordered.reflection m n), d).
       * intro h.
         quod idem est.
       * quod est absurdum.
       * intro e.
-        ex (&distinct &e) quodlibet.
+        ex (distinct e) quodlibet.
     + divide et impera; divide et impera.
       * quod est absurdum.
       * intro h.
-        let proof t := modus aequans (Ordered.reflection &m &n), &h.
-        leibniz &t in &d.
-        ex &d quodlibet.
+        let proof t := modus aequans (Ordered.reflection m n), h.
+        leibniz t in d.
+        ex d quodlibet.
       * quod est absurdum.
       * intro e.
-        ex (&distinct &e) quodlibet.
+        ex (distinct e) quodlibet.
 Qed.
 
 (* Ordered.Law.comparison.reflexivity *)
@@ -163,8 +163,8 @@ Theorem reflexivity
     compare n n = Comparison.Equal.
 Proof.
   intros A E R O n.
-  match (comparison.specification &n &n) with | _ s end.
-  ipso (modus aequans &s, (refl &n)).
+  match (comparison.specification n n) with | _ s end.
+  ipso (modus aequans s, (refl n)).
 Qed.
 
 (* [compare n m] is [compare m n] read from the other side. *)
@@ -178,35 +178,35 @@ Theorem antisymmetry
     compare m n = Comparison.transpose (compare n m).
 Proof.
   intros A E R O m n.
-  match (compare &n &m) with | | | end |- c.
-  - match (comparison.specification &n &m) with | s _ end.
-    let proof h := modus aequans &s, &c.
-    match (compare &m &n) with | | | end |- d.
-    + match (comparison.specification &m &n) with | s' _ end.
-      let proof g := modus aequans &s', &d.
-      ex (Ordered.irreflexivity &m (Ordered.transitivity &m &n &m &g &h)) quodlibet.
-    + match (comparison.specification &m &n) with | _ e end.
-      let proof same := modus aequans &e, &d.
-      leibniz &same in &h.
-      ex (Ordered.irreflexivity &n &h) quodlibet.
+  match (compare n m) with | | | end |- c.
+  - match (comparison.specification n m) with | s _ end.
+    let proof h := modus aequans s, c.
+    match (compare m n) with | | | end |- d.
+    + match (comparison.specification m n) with | s' _ end.
+      let proof g := modus aequans s', d.
+      ex (Ordered.irreflexivity m (Ordered.transitivity m n m g h)) quodlibet.
+    + match (comparison.specification m n) with | _ e end.
+      let proof same := modus aequans e, d.
+      leibniz same in h.
+      ex (Ordered.irreflexivity n h) quodlibet.
     + quod idem est.
-  - match (comparison.specification &n &m) with | _ e end.
-    let proof same := modus aequans &e, &c.
-    leibniz &same in |- *.
-    leibniz (comparison.reflexivity &m) in |- *.
+  - match (comparison.specification n m) with | _ e end.
+    let proof same := modus aequans e, c.
+    leibniz same in |- *.
+    leibniz (comparison.reflexivity m) in |- *.
     quod idem est.
-  - match (Ordered.trichotomy &m &n) with | less | rest end.
-    + match (comparison.specification &m &n) with | s _ end.
-      leibniz (modus aequans &s, &less) in |- *.
+  - match (Ordered.trichotomy m n) with | less | rest end.
+    + match (comparison.specification m n) with | s _ end.
+      leibniz (modus aequans s, less) in |- *.
       quod idem est.
-    + match &rest with | same | greater end.
-      * leibniz &same in &c.
-        leibniz (comparison.reflexivity &n) in &c.
-        ex &c quodlibet.
-      * match (comparison.specification &n &m) with | s _ end.
-        let proof t := modus aequans &s, &greater.
-        leibniz &t in &c.
-        ex &c quodlibet.
+    + match rest with | same | greater end.
+      * leibniz same in c.
+        leibniz (comparison.reflexivity n) in c.
+        ex c quodlibet.
+      * match (comparison.specification n m) with | s _ end.
+        let proof t := modus aequans s, greater.
+        leibniz t in c.
+        ex c quodlibet.
 Qed.
 
 Module strict. (* Ordered.Law.comparison.strict *)
@@ -221,8 +221,8 @@ Theorem specification
     compare m n = Comparison.Less \Biconditional R m n.
 Proof.
   intros A E R O m n.
-  match (comparison.specification &m &n) with | s _ end.
-  ipso &s.
+  match (comparison.specification m n) with | s _ end.
+  ipso s.
 Qed.
 
 (* Ordered.Law.comparison.strict.transitivity *)
@@ -235,10 +235,10 @@ Theorem transitivity
     compare l m = Comparison.Less -> compare m n = Comparison.Less -> compare l n = Comparison.Less.
 Proof.
   intros A E R O l m n lm mn.
-  let proof lm' := modus aequans (comparison.strict.specification &l &m), &lm.
-  let proof mn' := modus aequans (comparison.strict.specification &m &n), &mn.
-  ipso (modus aequans (comparison.strict.specification &l &n),
-    (Ordered.transitivity &l &m &n &lm' &mn')).
+  let proof lm' := modus aequans (comparison.strict.specification l m), lm.
+  let proof mn' := modus aequans (comparison.strict.specification m n), mn.
+  ipso (modus aequans (comparison.strict.specification l n),
+    (Ordered.transitivity l m n lm' mn')).
 Qed.
 
 Module transposition. (* Ordered.Law.comparison.strict.transposition *)
@@ -285,8 +285,8 @@ Theorem specification
     compare m n = Comparison.Equal \Biconditional m = n.
 Proof.
   intros A E R O m n.
-  match (comparison.specification &m &n) with | _ s end.
-  ipso &s.
+  match (comparison.specification m n) with | _ s end.
+  ipso s.
 Qed.
 
 End equality. (* Ordered.Law.comparison.equality *)
@@ -309,15 +309,15 @@ Theorem embedding
     \forall (m : A) (n : A), compare m n = compare (f m) (f n).
 Proof.
   intros A EA RA OA B EB RB OB f h m n.
-  match (compare &m &n) with | Less | Equal | Greater end |- c.
-  - let proof l := modus aequans (comparison.strict.specification &m &n), &c.
-    let proof l' := modus aequans (&h &m &n), &l.
-    ipso (modus aequans (comparison.strict.specification (&f &m) (&f &n)), &l').
-  - leibniz (modus aequans (comparison.equality.specification &m &n), &c) in |- *.
-    ipso (comparison.reflexivity (&f &n)).
-  - let proof g := modus aequans (comparison.strict.transposition.specification &m &n), &c.
-    let proof g' := modus aequans (&h &n &m), &g.
-    ipso (modus aequans (comparison.strict.transposition.specification (&f &m) (&f &n)), &g').
+  match (compare m n) with | Less | Equal | Greater end |- c.
+  - let proof l := modus aequans (comparison.strict.specification m n), c.
+    let proof l' := modus aequans (h m n), l.
+    ipso (modus aequans (comparison.strict.specification (f m) (f n)), l').
+  - leibniz (modus aequans (comparison.equality.specification m n), c) in |- *.
+    ipso (comparison.reflexivity (f n)).
+  - let proof g := modus aequans (comparison.strict.transposition.specification m n), c.
+    let proof g' := modus aequans (h n m), g.
+    ipso (modus aequans (comparison.strict.transposition.specification (f m) (f n)), g').
 Qed.
 
 End comparison. (* Ordered.Law.comparison *)
@@ -339,20 +339,20 @@ Proof.
   unfold Closure.Reflexive in |- *.
   divide et impera.
   - intro f.
-    match (Ordered.trichotomy &m &n) with | less | rest end.
-    + let proof t := modus aequans (Ordered.reflection &m &n), &less.
-      leibniz &t in &f.
-      ex &f quodlibet.
-    + match &rest with | same | greater end.
-      * ipso ((symm &same) \disj _).
-      * ipso (_ \disj &greater).
+    match (Ordered.trichotomy m n) with | less | rest end.
+    + let proof t := modus aequans (Ordered.reflection m n), less.
+      leibniz t in f.
+      ex f quodlibet.
+    + match rest with | same | greater end.
+      * ipso ((symm same) \disj _).
+      * ipso (_ \disj greater).
   - intro h.
-    match (Ordered.precedes &m &n) with | | end |- t.
-    + let proof less := modus aequans (Ordered.reflection &m &n), &t.
-      match &h with | same | greater end.
-      * leibniz &same in &less.
-        ex (Ordered.irreflexivity &m &less) quodlibet.
-      * ex (Ordered.irreflexivity &m (Ordered.transitivity &m &n &m &less &greater)) quodlibet.
+    match (Ordered.precedes m n) with | | end |- t.
+    + let proof less := modus aequans (Ordered.reflection m n), t.
+      match h with | same | greater end.
+      * leibniz same in less.
+        ex (Ordered.irreflexivity m less) quodlibet.
+      * ex (Ordered.irreflexivity m (Ordered.transitivity m n m less greater)) quodlibet.
     + quod idem est.
 Qed.
 
@@ -368,7 +368,7 @@ Theorem complement
 Proof.
   intros A E R O m n.
   unfold precedes_or_equal_to in |- *.
-  match (Ordered.precedes &m &n) with | | end; quod idem est.
+  match (Ordered.precedes m n) with | | end; quod idem est.
 Qed.
 
 (* Ordered.Law.order.strict.transposition *)
@@ -403,15 +403,15 @@ Theorem embedding
     \forall (m : A) (n : A), Ordered.precedes m n = Ordered.precedes (f m) (f n).
 Proof.
   intros A EA RA OA B EB RB OB f h m n.
-  match (Ordered.precedes &m &n) with | true | false end |- c.
-  - let proof l := modus aequans (&h &m &n), (modus aequans (Ordered.reflection &m &n), &c).
-    ipso (modus aequans (Ordered.reflection (&f &m) (&f &n)), &l).
-  - match (Ordered.precedes (&f &m) (&f &n)) with | true | false end |- d; try? [quod idem est].
+  match (Ordered.precedes m n) with | true | false end |- c.
+  - let proof l := modus aequans (h m n), (modus aequans (Ordered.reflection m n), c).
+    ipso (modus aequans (Ordered.reflection (f m) (f n)), l).
+  - match (Ordered.precedes (f m) (f n)) with | true | false end |- d; try? [quod idem est].
     let proof l
-      := modus aequans (&h &m &n), (modus aequans (Ordered.reflection (&f &m) (&f &n)), &d).
-    let proof t := modus aequans (Ordered.reflection &m &n), &l.
-    leibniz &c in &t.
-    ex &t quodlibet.
+      := modus aequans (h m n), (modus aequans (Ordered.reflection (f m) (f n)), d).
+    let proof t := modus aequans (Ordered.reflection m n), l.
+    leibniz c in t.
+    ex t quodlibet.
 Qed.
 
 (* Ordered.Law.order.strict.transitivity *)
@@ -424,9 +424,9 @@ Theorem transitivity
     Ordered.precedes l m = true -> Ordered.precedes m n = true -> Ordered.precedes l n = true.
 Proof.
   intros A E R O l m n lm mn.
-  let proof lm' := modus aequans (Ordered.reflection &l &m), &lm.
-  let proof mn' := modus aequans (Ordered.reflection &m &n), &mn.
-  ipso (modus aequans (Ordered.reflection &l &n), (Ordered.transitivity &l &m &n &lm' &mn')).
+  let proof lm' := modus aequans (Ordered.reflection l m), lm.
+  let proof mn' := modus aequans (Ordered.reflection m n), mn.
+  ipso (modus aequans (Ordered.reflection l n), (Ordered.transitivity l m n lm' mn')).
 Qed.
 
 (* Ordered.Law.order.strict.irreflexivity *)
@@ -439,7 +439,7 @@ Theorem irreflexivity
     Ordered.precedes n n = false.
 Proof.
   intros A E R O n.
-  ipso (modus aequans (order.strict.refutation &n &n), (Closure.Reflexive.Law.reflexivity &n)).
+  ipso (modus aequans (order.strict.refutation n n), (Closure.Reflexive.Law.reflexivity n)).
 Qed.
 
 End strict. (* Ordered.Law.order.strict *)
@@ -455,16 +455,16 @@ Theorem reflection
 Proof.
   intros A E R O m n.
   unfold precedes_or_equal_to in |- *.
-  let proof r := order.strict.refutation &n &m.
-  match (Ordered.precedes &n &m) with | | end.
+  let proof r := order.strict.refutation n m.
+  match (Ordered.precedes n m) with | | end.
   - divide et impera.
     + quod est absurdum.
     + intro h.
-      let proof f := modus aequans &r, &h.
-      ex &f quodlibet.
+      let proof f := modus aequans r, h.
+      ex f quodlibet.
   - divide et impera.
     + intro e.
-      ipso (modus aequans &r, (refl false)).
+      ipso (modus aequans r, (refl false)).
     + intro h.
       quod idem est.
 Qed.
@@ -480,18 +480,18 @@ Theorem refutation
 Proof.
   intros A E R O m n.
   unfold precedes_or_equal_to in |- *.
-  let proof r := Ordered.reflection &n &m.
-  match (Ordered.precedes &n &m) with | | end.
+  let proof r := Ordered.reflection n m.
+  match (Ordered.precedes n m) with | | end.
   - divide et impera.
     + intro e.
-      ipso (modus aequans &r, (refl true)).
+      ipso (modus aequans r, (refl true)).
     + intro h.
       quod idem est.
   - divide et impera.
     + quod est absurdum.
     + intro h.
-      let proof t := modus aequans &r, &h.
-      ex &t quodlibet.
+      let proof t := modus aequans r, h.
+      ex t quodlibet.
 Qed.
 
 (* Ordered.Law.order.transposition *)
@@ -519,20 +519,20 @@ Theorem transitivity
     -> precedes_or_equal_to l n = true.
 Proof.
   intros A E R O l m n lm mn.
-  modus aequans (order.reflection &l &m), &lm |- lm'.
-  modus aequans (order.reflection &m &n), &mn |- mn'.
-  lemma facto : Closure.Reflexive &R &l &n.
+  modus aequans (order.reflection l m), lm |- lm'.
+  modus aequans (order.reflection m n), mn |- mn'.
+  lemma facto : Closure.Reflexive R l n.
   {
-    unfold Closure.Reflexive in &lm', &mn' |- *.
-    match &lm' with | e | below end.
-    - leibniz &e in |- *.
-      ipso &mn'.
-    - match &mn' with | e | above end.
-      + leibniz (symm &e) in |- *.
-        disj _, &below.
-      + disj _, (Ordered.transitivity &l &m &n &below &above).
+    unfold Closure.Reflexive in lm', mn' |- *.
+    match lm' with | e | below end.
+    - leibniz e in |- *.
+      ipso mn'.
+    - match mn' with | e | above end.
+      + leibniz (symm e) in |- *.
+        disj _, below.
+      + disj _, (Ordered.transitivity l m n below above).
   }
-  ipso (modus aequans (order.reflection &l &n), &facto).
+  ipso (modus aequans (order.reflection l n), facto).
 Qed.
 
 (* Ordered.Law.order.totality *)
@@ -545,14 +545,14 @@ Theorem totality
     precedes_or_equal_to m n = true \Disjunction precedes_or_equal_to n m = true.
 Proof.
   intros A E R O m n.
-  match (Ordered.trichotomy &m &n) with | below | rest end.
-  - let proof h := Closure.Reflexive.Law.inclusion &m &n &below.
-    disj (modus aequans (order.reflection &m &n), &h), _.
-  - match &rest with | e | above end.
-    + leibniz &e in |- *.
-      disj (modus aequans (order.reflection &n &n), (Closure.Reflexive.Law.reflexivity &n)), _.
-    + let proof h := Closure.Reflexive.Law.inclusion &n &m &above.
-      disj _, (modus aequans (order.reflection &n &m), &h).
+  match (Ordered.trichotomy m n) with | below | rest end.
+  - let proof h := Closure.Reflexive.Law.inclusion m n below.
+    disj (modus aequans (order.reflection m n), h), _.
+  - match rest with | e | above end.
+    + leibniz e in |- *.
+      disj (modus aequans (order.reflection n n), (Closure.Reflexive.Law.reflexivity n)), _.
+    + let proof h := Closure.Reflexive.Law.inclusion n m above.
+      disj _, (modus aequans (order.reflection n m), h).
 Qed.
 
 End order. (* Ordered.Law.order *)
@@ -605,20 +605,20 @@ Theorem specification
 Proof.
   intros A E R O m n.
   unfold min in |- *.
-  match (Ordered.precedes &n &m) with | | end |- c.
-  - let proof less := modus aequans (Ordered.reflection &n &m), &c.
+  match (Ordered.precedes n m) with | | end |- c.
+  - let proof less := modus aequans (Ordered.reflection n m), c.
     divide et impera.
     + intro e.
       unfold Closure.Reflexive in |- *.
-      ipso ((symm &e) \disj _).
+      ipso ((symm e) \disj _).
     + intro h.
-      unfold Closure.Reflexive in &h.
-      match &h with | same | greater end.
-      * ipso (symm &same).
-      * ex (Ordered.irreflexivity &n (Ordered.transitivity &n &m &n &less &greater)) quodlibet.
+      unfold Closure.Reflexive in h.
+      match h with | same | greater end.
+      * ipso (symm same).
+      * ex (Ordered.irreflexivity n (Ordered.transitivity n m n less greater)) quodlibet.
   - divide et impera.
     + intro e.
-      ipso (modus aequans (order.strict.refutation &n &m), &c).
+      ipso (modus aequans (order.strict.refutation n m), c).
     + intro h.
       quod idem est.
 Qed.
@@ -637,9 +637,9 @@ Proof.
   intros A E R O l r.
   unfold min in |- *.
   unfold Closure.Reflexive in |- *.
-  match (Ordered.precedes &r &l) with | | end |- c.
-  - ipso (_ \disj (modus aequans (Ordered.reflection &r &l), &c)).
-  - ipso ((refl &l) \disj _).
+  match (Ordered.precedes r l) with | | end |- c.
+  - ipso (_ \disj (modus aequans (Ordered.reflection r l), c)).
+  - ipso ((refl l) \disj _).
 Qed.
 
 End left. (* Ordered.Law.minimum.left *)
@@ -657,10 +657,10 @@ Lemma projection
 Proof.
   intros A E R O l r.
   unfold min in |- *.
-  match (Ordered.precedes &r &l) with | | end |- c.
+  match (Ordered.precedes r l) with | | end |- c.
   - unfold Closure.Reflexive in |- *.
-    ipso ((refl &r) \disj _).
-  - ipso (modus aequans (order.strict.refutation &r &l), &c).
+    ipso ((refl r) \disj _).
+  - ipso (modus aequans (order.strict.refutation r l), c).
 Qed.
 
 End right. (* Ordered.Law.minimum.right *)
@@ -676,7 +676,7 @@ Theorem universality
 Proof.
   intros A E R O k m n h1 h2.
   unfold min in |- *.
-  match (Ordered.precedes &n &m) with | | end; ut supra.
+  match (Ordered.precedes n m) with | | end; ut supra.
 Qed.
 
 (* Ordered.Law.minimum.commutativity *)
@@ -709,7 +709,7 @@ Theorem associativity
     min (min l m) n = min l (min m n).
 Proof.
   intros A E R O l m n.
-  lemma forth : Closure.Reflexive &R (min (min &l &m) &n) (min &l (min &m &n)).
+  lemma forth : Closure.Reflexive R (min (min l m) n) (min l (min m n)).
   {
     let proof below_l := euclid min (min l m) n
       <= min l m   per minimum.left.projection (min l m) n
@@ -719,14 +719,14 @@ Proof.
       <= m         per minimum.right.projection l m.
     let proof facto := minimum.universality
       (min (min l m) n) l (min m n)
-      &below_l
+      below_l
       (minimum.universality
         (min (min l m) n) m n
-        &below_m
+        below_m
         (minimum.right.projection (min l m) n)).
     ipso facto.
   }
-  lemma back : Closure.Reflexive &R (min &l (min &m &n)) (min (min &l &m) &n).
+  lemma back : Closure.Reflexive R (min l (min m n)) (min (min l m) n).
   {
     let proof below_m := euclid min l (min m n)
       <= min m n   per minimum.right.projection l (min m n)
@@ -741,14 +741,14 @@ Proof.
       (minimum.universality
         (min l (min m n)) l m
         (minimum.left.projection l (min m n))
-        &below_m)
-      &below_n.
+        below_m)
+      below_n.
     ipso facto.
   }
   let proof facto := Closure.Reflexive.Law.antisymmetry
     (min (min l m) n)
     (min l (min m n))
-    &forth &back.
+    forth back.
   ipso facto.
 Qed.
 
@@ -763,7 +763,7 @@ Theorem idempotence
 Proof.
   intros A E R O n.
   unfold min in |- *.
-  match (Ordered.precedes &n &n) with | | end; quod idem est.
+  match (Ordered.precedes n n) with | | end; quod idem est.
 Qed.
 
 (* An order embedding [f] carries [min] over. *)
@@ -783,8 +783,8 @@ Theorem embedding
 Proof.
   intros A EA RA OA B EB RB OB f h m n.
   unfold min in |- *.
-  leibniz (order.strict.embedding &f &h &n &m) in |- *.
-  match (Ordered.precedes (&f &n) (&f &m)) with | true | false end; quod idem est.
+  leibniz (order.strict.embedding f h n m) in |- *.
+  match (Ordered.precedes (f n) (f m)) with | true | false end; quod idem est.
 Qed.
 
 End minimum. (* Ordered.Law.minimum *)
@@ -802,20 +802,20 @@ Theorem specification
 Proof.
   intros A E R O m n.
   unfold max in |- *.
-  match (Ordered.precedes &m &n) with | | end |- c.
-  - let proof less := modus aequans (Ordered.reflection &m &n), &c.
+  match (Ordered.precedes m n) with | | end |- c.
+  - let proof less := modus aequans (Ordered.reflection m n), c.
     divide et impera.
     + intro e.
       unfold Closure.Reflexive in |- *.
-      ipso (&e \disj _).
+      ipso (e \disj _).
     + intro h.
-      unfold Closure.Reflexive in &h.
-      match &h with | same | greater end.
-      * ipso &same.
-      * ex (Ordered.irreflexivity &m (Ordered.transitivity &m &n &m &less &greater)) quodlibet.
+      unfold Closure.Reflexive in h.
+      match h with | same | greater end.
+      * ipso same.
+      * ex (Ordered.irreflexivity m (Ordered.transitivity m n m less greater)) quodlibet.
   - divide et impera.
     + intro e.
-      ipso (modus aequans (order.strict.refutation &m &n), &c).
+      ipso (modus aequans (order.strict.refutation m n), c).
     + intro h.
       quod idem est.
 Qed.
@@ -833,10 +833,10 @@ Lemma injection
 Proof.
   intros A E R O l r.
   unfold max in |- *.
-  match (Ordered.precedes &l &r) with | | end |- c.
+  match (Ordered.precedes l r) with | | end |- c.
   - unfold Closure.Reflexive in |- *.
-    ipso ((refl &r) \disj _).
-  - ipso (modus aequans (order.strict.refutation &l &r), &c).
+    ipso ((refl r) \disj _).
+  - ipso (modus aequans (order.strict.refutation l r), c).
 Qed.
 
 End right. (* Ordered.Law.maximum.right *)
@@ -853,7 +853,7 @@ Theorem universality
 Proof.
   intros A E R O k m n h1 h2.
   unfold max in |- *.
-  match (Ordered.precedes &m &n) with | | end; ut supra.
+  match (Ordered.precedes m n) with | | end; ut supra.
 Qed.
 
 Module left. (* Ordered.Law.maximum.left *)
@@ -870,9 +870,9 @@ Proof.
   intros A E R O l r.
   unfold max in |- *.
   unfold Closure.Reflexive in |- *.
-  match (Ordered.precedes &l &r) with | | end |- c.
-  - ipso (_ \disj (modus aequans (Ordered.reflection &l &r), &c)).
-  - ipso ((refl &l) \disj _).
+  match (Ordered.precedes l r) with | | end |- c.
+  - ipso (_ \disj (modus aequans (Ordered.reflection l r), c)).
+  - ipso ((refl l) \disj _).
 Qed.
 
 Module distributivity. (* Ordered.Law.maximum.left.distributivity *)
@@ -890,55 +890,55 @@ Lemma minimum
 Proof.
   intros A E R O a b c.
   lemma forth
-    : Closure.Reflexive &R (min &a (max &b &c)) (max (min &a &b) (min &a &c)).
+    : Closure.Reflexive R (min a (max b c)) (max (min a b) (min a c)).
   {
-    match (Closure.Reflexive.Law.totality &b &c) with | bc | cb end.
+    match (Closure.Reflexive.Law.totality b c) with | bc | cb end.
     - let proof top
-        : Closure.Reflexive &R (max &b &c) &c
-        := maximum.universality &c &b &c &bc (Closure.Reflexive.Law.reflexivity &c).
-      let proof narrowed := euclid min &a (max &b &c)
-        <= max &b &c   per minimum.right.projection &a (max &b &c)
-        <= &c          per &top.
+        : Closure.Reflexive R (max b c) c
+        := maximum.universality c b c bc (Closure.Reflexive.Law.reflexivity c).
+      let proof narrowed := euclid min a (max b c)
+        <= max b c   per minimum.right.projection a (max b c)
+        <= c          per top.
       let proof below
-        : Closure.Reflexive &R (min &a (max &b &c)) (min &a &c)
-        := minimum.universality (min &a (max &b &c)) &a &c
-          (minimum.left.projection &a (max &b &c)) &narrowed.
-      euclid min &a (max &b &c)
-        <= min &a &c                       per &below
-        <= max (min &a &b) (min &a &c)
-            per maximum.right.injection (min &a &b) (min &a &c).
+        : Closure.Reflexive R (min a (max b c)) (min a c)
+        := minimum.universality (min a (max b c)) a c
+          (minimum.left.projection a (max b c)) narrowed.
+      euclid min a (max b c)
+        <= min a c                       per below
+        <= max (min a b) (min a c)
+            per maximum.right.injection (min a b) (min a c).
     - let proof top
-        : Closure.Reflexive &R (max &b &c) &b
-        := maximum.universality &b &b &c (Closure.Reflexive.Law.reflexivity &b) &cb.
-      let proof narrowed := euclid min &a (max &b &c)
-        <= max &b &c   per minimum.right.projection &a (max &b &c)
-        <= &b          per &top.
+        : Closure.Reflexive R (max b c) b
+        := maximum.universality b b c (Closure.Reflexive.Law.reflexivity b) cb.
+      let proof narrowed := euclid min a (max b c)
+        <= max b c   per minimum.right.projection a (max b c)
+        <= b          per top.
       let proof below
-        : Closure.Reflexive &R (min &a (max &b &c)) (min &a &b)
-        := minimum.universality (min &a (max &b &c)) &a &b
-          (minimum.left.projection &a (max &b &c)) &narrowed.
-      euclid min &a (max &b &c)
-        <= min &a &b                       per &below
-        <= max (min &a &b) (min &a &c)
-            per maximum.left.injection (min &a &b) (min &a &c).
+        : Closure.Reflexive R (min a (max b c)) (min a b)
+        := minimum.universality (min a (max b c)) a b
+          (minimum.left.projection a (max b c)) narrowed.
+      euclid min a (max b c)
+        <= min a b                       per below
+        <= max (min a b) (min a c)
+            per maximum.left.injection (min a b) (min a c).
   }
   lemma back
-    : Closure.Reflexive &R (max (min &a &b) (min &a &c)) (min &a (max &b &c)).
+    : Closure.Reflexive R (max (min a b) (min a c)) (min a (max b c)).
   {
-    let proof within_b := euclid min &a &b
-      <= &b          per minimum.right.projection &a &b
-      <= max &b &c   per maximum.left.injection &b &c.
-    let proof within_c := euclid min &a &c
-      <= &c          per minimum.right.projection &a &c
-      <= max &b &c   per maximum.right.injection &b &c.
+    let proof within_b := euclid min a b
+      <= b          per minimum.right.projection a b
+      <= max b c   per maximum.left.injection b c.
+    let proof within_c := euclid min a c
+      <= c          per minimum.right.projection a c
+      <= max b c   per maximum.right.injection b c.
     ipso
-      (maximum.universality (min &a (max &b &c)) (min &a &b) (min &a &c)
-        (minimum.universality (min &a &b) &a (max &b &c)
-          (minimum.left.projection &a &b) &within_b)
-        (minimum.universality (min &a &c) &a (max &b &c)
-          (minimum.left.projection &a &c) &within_c)).
+      (maximum.universality (min a (max b c)) (min a b) (min a c)
+        (minimum.universality (min a b) a (max b c)
+          (minimum.left.projection a b) within_b)
+        (minimum.universality (min a c) a (max b c)
+          (minimum.left.projection a c) within_c)).
   }
-  ipso (Closure.Reflexive.Law.antisymmetry _ _ &forth &back).
+  ipso (Closure.Reflexive.Law.antisymmetry _ _ forth back).
 Qed.
 
 End distributivity. (* Ordered.Law.maximum.left.distributivity *)
@@ -975,7 +975,7 @@ Theorem associativity
     max (max l m) n = max l (max m n).
 Proof.
   intros A E R O l m n.
-  lemma forth : Closure.Reflexive &R (max (max &l &m) &n) (max &l (max &m &n)).
+  lemma forth : Closure.Reflexive R (max (max l m) n) (max l (max m n)).
   {
     let proof above_m := euclid m
       <= max m n             per maximum.left.injection m n
@@ -990,11 +990,11 @@ Proof.
       (maximum.universality
         (max l (max m n)) l m
         (maximum.left.injection l (max m n))
-        &above_m)
-      &above_n.
+        above_m)
+      above_n.
     ipso facto.
   }
-  lemma back : Closure.Reflexive &R (max &l (max &m &n)) (max (max &l &m) &n).
+  lemma back : Closure.Reflexive R (max l (max m n)) (max (max l m) n).
   {
     let proof above_l := euclid l
       <= max l m             per maximum.left.injection l m
@@ -1005,17 +1005,17 @@ Proof.
     let proof facto := maximum.universality
       (max (max l m) n)
       l (max m n)
-      &above_l
+      above_l
       (maximum.universality
         (max (max l m) n) m n
-        &above_m
+        above_m
         (maximum.right.injection (max l m) n)).
     ipso facto.
   }
   let proof facto := Closure.Reflexive.Law.antisymmetry
     (max (max l m) n)
     (max l (max m n))
-    &forth &back.
+    forth back.
   ipso facto.
 Qed.
 
@@ -1030,7 +1030,7 @@ Theorem idempotence
 Proof.
   intros A E R O n.
   unfold max in |- *.
-  match (Ordered.precedes &n &n) with | | end; quod idem est.
+  match (Ordered.precedes n n) with | | end; quod idem est.
 Qed.
 
 (* An order embedding [f] carries [max] over. *)
@@ -1050,8 +1050,8 @@ Theorem embedding
 Proof.
   intros A EA RA OA B EB RB OB f h m n.
   unfold max in |- *.
-  leibniz (order.strict.embedding &f &h &m &n) in |- *.
-  match (Ordered.precedes (&f &m) (&f &n)) with | true | false end; quod idem est.
+  leibniz (order.strict.embedding f h m n) in |- *.
+  match (Ordered.precedes (f m) (f n)) with | true | false end; quod idem est.
 Qed.
 
 End maximum. (* Ordered.Law.maximum *)
@@ -1069,8 +1069,8 @@ Proof.
   let proof facto
     := {| Lattice.pre_order := Order.Partial.pre_order
         ; Lattice.infimum :=
-            \fun (a : &A) (b : &A) (c : &A) .
-              (\fun (h : Closure.Reflexive &R c (min a b)) .
+            \fun (a : A) (b : A) (c : A) .
+              (\fun (h : Closure.Reflexive R c (min a b)) .
                 (Closure.Reflexive.Law.transitivity c (min a b) a h
                     (minimum.left.projection a b)) \conj
                   (Closure.Reflexive.Law.transitivity c (min a b) b h
@@ -1078,8 +1078,8 @@ Proof.
               (Biconditional.Law.backward.elimination
                 (Conjunction.Law.currying _ _ _) (minimum.universality c a b))
         ; Lattice.supremum :=
-            \fun (a : &A) (b : &A) (c : &A) .
-              (\fun (h : Closure.Reflexive &R (max a b) c) .
+            \fun (a : A) (b : A) (c : A) .
+              (\fun (h : Closure.Reflexive R (max a b) c) .
                 (Closure.Reflexive.Law.transitivity a (max a b) c
                     (maximum.left.injection a b) h) \conj
                   (Closure.Reflexive.Law.transitivity b (max a b) c
@@ -1101,9 +1101,9 @@ Proof.
   let proof facto
     := {| Lattice.Distributive.lattice := lattice
         ; Lattice.Distributive.distributivity :=
-            \fun (a : &A) (b : &A) (c : &A) .
+            \fun (a : A) (b : A) (c : A) .
               Identity.Leibniz
-                (\fun (d : &A) . Lattice.EquivalentTo (L := lattice) (min a (max b c)) d)
+                (\fun (d : A) . Lattice.EquivalentTo (L := lattice) (min a (max b c)) d)
                 (maximum.left.distributivity.minimum a b c)
                 (Lattice.Law.equivalence.reflexivity (L := lattice) (min a (max b c))) |}.
   ipso facto.

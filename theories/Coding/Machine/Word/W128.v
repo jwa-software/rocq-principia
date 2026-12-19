@@ -1044,8 +1044,8 @@ Theorem zero
       represent.bytes e Zero = (\fun (b : Byte) . Byte.Zero) \map (represent.bytes e x).
 Proof.
   intros e x.
-  match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &e with | Little | Big end; quod idem est.
+  match x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match e with | Little | Big end; quod idem est.
 Qed.
 
 (* Word.W128.Width.Law.representation.bytes.not *)
@@ -1054,8 +1054,8 @@ Theorem not
       represent.bytes e (not x) = (\not) \map (represent.bytes e x).
 Proof.
   intros e x.
-  match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &e with | Little | Big end; quod idem est.
+  match x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match e with | Little | Big end; quod idem est.
 Qed.
 
 (* Word.W128.Width.Law.representation.bytes.and *)
@@ -1065,9 +1065,9 @@ Theorem and
       = List.zip.avec (\and) (represent.bytes e x) (represent.bytes e y).
 Proof.
   intros e x y.
-  match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &y with | introduction y15 y14 y13 y12 y11 y10 y9 y8 y7 y6 y5 y4 y3 y2 y1 y0 end.
-  match &e with | Little | Big end; quod idem est.
+  match x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match y with | introduction y15 y14 y13 y12 y11 y10 y9 y8 y7 y6 y5 y4 y3 y2 y1 y0 end.
+  match e with | Little | Big end; quod idem est.
 Qed.
 
 (* Word.W128.Width.Law.representation.bytes.or *)
@@ -1077,9 +1077,9 @@ Theorem or
       = List.zip.avec (\or) (represent.bytes e x) (represent.bytes e y).
 Proof.
   intros e x y.
-  match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &y with | introduction y15 y14 y13 y12 y11 y10 y9 y8 y7 y6 y5 y4 y3 y2 y1 y0 end.
-  match &e with | Little | Big end; quod idem est.
+  match x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match y with | introduction y15 y14 y13 y12 y11 y10 y9 y8 y7 y6 y5 y4 y3 y2 y1 y0 end.
+  match e with | Little | Big end; quod idem est.
 Qed.
 
 (* Word.W128.Width.Law.representation.bytes.xor *)
@@ -1089,9 +1089,9 @@ Theorem xor
       = List.zip.avec (\xor) (represent.bytes e x) (represent.bytes e y).
 Proof.
   intros e x y.
-  match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &y with | introduction y15 y14 y13 y12 y11 y10 y9 y8 y7 y6 y5 y4 y3 y2 y1 y0 end.
-  match &e with | Little | Big end; quod idem est.
+  match x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match y with | introduction y15 y14 y13 y12 y11 y10 y9 y8 y7 y6 y5 y4 y3 y2 y1 y0 end.
+  match e with | Little | Big end; quod idem est.
 Qed.
 
 (* Word.W128.Width.Law.representation.bytes.equality *)
@@ -1116,7 +1116,7 @@ Theorem boundedness
   : \forall (x : T), (represent.nat0.fast x < (modulus \into \Nat0.Fast))%nat0_fast.
 Proof.
   intro x.
-  match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
   lemma unity : (0 < 1)%nat0_fast.
   {
     unfold Nat0.Fast.LessThan in |- *.
@@ -1128,14 +1128,14 @@ Proof.
         (m < k -> Byte.append.nat0.fast m y < k \mul (Byte.modulus \into \Nat0.Fast))%nat0_fast.
   {
     intros m k y h.
-    ipso (Byte.Law.conversion.nat0.fast.boundedness.propagation &m &k &y &h).
+    ipso (Byte.Law.conversion.nat0.fast.boundedness.propagation m k y h).
   }
   ipso
-    (&grown _ _ &x0 (&grown _ _ &x1 (&grown _ _ &x2 (&grown _ _ &x3
-      (&grown _ _ &x4 (&grown _ _ &x5 (&grown _ _ &x6 (&grown _ _ &x7
-        (&grown _ _ &x8 (&grown _ _ &x9 (&grown _ _ &x10 (&grown _ _ &x11
-          (&grown _ _ &x12 (&grown _ _ &x13 (&grown _ _ &x14
-            (&grown _ _ &x15 &unity)))))))))))))))).
+    (grown _ _ x0 (grown _ _ x1 (grown _ _ x2 (grown _ _ x3
+      (grown _ _ x4 (grown _ _ x5 (grown _ _ x6 (grown _ _ x7
+        (grown _ _ x8 (grown _ _ x9 (grown _ _ x10 (grown _ _ x11
+          (grown _ _ x12 (grown _ _ x13 (grown _ _ x14
+            (grown _ _ x15 unity)))))))))))))))).
 Qed.
 
 (* Word.W128.Width.Law.representation.nat0.fast.reduction *)
@@ -1151,45 +1151,45 @@ Proof.
         = (m \modulo (k \mul Byte.modulus))%nat0_fast.
   {
     intros m k t e.
-    leibniz &e in |- *.
-    ipso (Byte.Law.conversion.nat0.fast.reduction.propagation &m &k).
+    leibniz e in |- *.
+    ipso (Byte.Law.conversion.nat0.fast.reduction.propagation m k).
   }
-  let r0 := (\pi_2 (Byte.split.nat0.fast &n)).
-  let r1 := (\pi_2 (Byte.split.nat0.fast &r0)).
-  let r2 := (\pi_2 (Byte.split.nat0.fast &r1)).
-  let r3 := (\pi_2 (Byte.split.nat0.fast &r2)).
-  let r4 := (\pi_2 (Byte.split.nat0.fast &r3)).
-  let r5 := (\pi_2 (Byte.split.nat0.fast &r4)).
-  let r6 := (\pi_2 (Byte.split.nat0.fast &r5)).
-  let r7 := (\pi_2 (Byte.split.nat0.fast &r6)).
-  let r8 := (\pi_2 (Byte.split.nat0.fast &r7)).
-  let r9 := (\pi_2 (Byte.split.nat0.fast &r8)).
-  let r10 := (\pi_2 (Byte.split.nat0.fast &r9)).
-  let r11 := (\pi_2 (Byte.split.nat0.fast &r10)).
-  let r12 := (\pi_2 (Byte.split.nat0.fast &r11)).
-  let r13 := (\pi_2 (Byte.split.nat0.fast &r12)).
-  let r14 := (\pi_2 (Byte.split.nat0.fast &r13)).
+  let r0 := (\pi_2 (Byte.split.nat0.fast n)).
+  let r1 := (\pi_2 (Byte.split.nat0.fast r0)).
+  let r2 := (\pi_2 (Byte.split.nat0.fast r1)).
+  let r3 := (\pi_2 (Byte.split.nat0.fast r2)).
+  let r4 := (\pi_2 (Byte.split.nat0.fast r3)).
+  let r5 := (\pi_2 (Byte.split.nat0.fast r4)).
+  let r6 := (\pi_2 (Byte.split.nat0.fast r5)).
+  let r7 := (\pi_2 (Byte.split.nat0.fast r6)).
+  let r8 := (\pi_2 (Byte.split.nat0.fast r7)).
+  let r9 := (\pi_2 (Byte.split.nat0.fast r8)).
+  let r10 := (\pi_2 (Byte.split.nat0.fast r9)).
+  let r11 := (\pi_2 (Byte.split.nat0.fast r10)).
+  let r12 := (\pi_2 (Byte.split.nat0.fast r11)).
+  let r13 := (\pi_2 (Byte.split.nat0.fast r12)).
+  let r14 := (\pi_2 (Byte.split.nat0.fast r13)).
   let k1 := Byte.modulus.
-  let k2 := (&k1 \mul Byte.modulus).
-  let k3 := (&k2 \mul Byte.modulus).
-  let k4 := (&k3 \mul Byte.modulus).
-  let k5 := (&k4 \mul Byte.modulus).
-  let k6 := (&k5 \mul Byte.modulus).
-  let k7 := (&k6 \mul Byte.modulus).
-  let k8 := (&k7 \mul Byte.modulus).
-  let k9 := (&k8 \mul Byte.modulus).
-  let k10 := (&k9 \mul Byte.modulus).
-  let k11 := (&k10 \mul Byte.modulus).
-  let k12 := (&k11 \mul Byte.modulus).
-  let k13 := (&k12 \mul Byte.modulus).
-  let k14 := (&k13 \mul Byte.modulus).
-  let k15 := (&k14 \mul Byte.modulus).
+  let k2 := (k1 \mul Byte.modulus).
+  let k3 := (k2 \mul Byte.modulus).
+  let k4 := (k3 \mul Byte.modulus).
+  let k5 := (k4 \mul Byte.modulus).
+  let k6 := (k5 \mul Byte.modulus).
+  let k7 := (k6 \mul Byte.modulus).
+  let k8 := (k7 \mul Byte.modulus).
+  let k9 := (k8 \mul Byte.modulus).
+  let k10 := (k9 \mul Byte.modulus).
+  let k11 := (k10 \mul Byte.modulus).
+  let k12 := (k11 \mul Byte.modulus).
+  let k13 := (k12 \mul Byte.modulus).
+  let k14 := (k13 \mul Byte.modulus).
+  let k15 := (k14 \mul Byte.modulus).
   ipso
-    (&step &n &k15 _ (&step &r0 &k14 _ (&step &r1 &k13 _ (&step &r2 &k12 _
-      (&step &r3 &k11 _ (&step &r4 &k10 _ (&step &r5 &k9 _ (&step &r6 &k8 _
-        (&step &r7 &k7 _ (&step &r8 &k6 _ (&step &r9 &k5 _ (&step &r10 &k4 _
-          (&step &r11 &k3 _ (&step &r12 &k2 _ (&step &r13 &k1 _
-            (Byte.Law.representation.nat0.fast.reduction &r14)))))))))))))))).
+    (step n k15 _ (step r0 k14 _ (step r1 k13 _ (step r2 k12 _
+      (step r3 k11 _ (step r4 k10 _ (step r5 k9 _ (step r6 k8 _
+        (step r7 k7 _ (step r8 k6 _ (step r9 k5 _ (step r10 k4 _
+          (step r11 k3 _ (step r12 k2 _ (step r13 k1 _
+            (Byte.Law.representation.nat0.fast.reduction r14)))))))))))))))).
 Qed.
 
 (* Word.W128.Width.Law.representation.nat0.fast.zero *)
@@ -1205,78 +1205,78 @@ Theorem doubling
         = (10 \mul represent.nat0.fast x) \modulo modulus)%nat0_fast.
 Proof.
   intro x.
-  match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
   let whole
     := Word.W128.introduction
-        &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0
+        x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0
       in |- *.
   lemma same
-    : double &whole
+    : double whole
       = Word.W128.introduction
-          (Byte.append.bit (Byte.bit.highest &x14) &x15)
-          (Byte.append.bit (Byte.bit.highest &x13) &x14)
-          (Byte.append.bit (Byte.bit.highest &x12) &x13)
-          (Byte.append.bit (Byte.bit.highest &x11) &x12)
-          (Byte.append.bit (Byte.bit.highest &x10) &x11)
-          (Byte.append.bit (Byte.bit.highest &x9) &x10)
-          (Byte.append.bit (Byte.bit.highest &x8) &x9)
-          (Byte.append.bit (Byte.bit.highest &x7) &x8)
-          (Byte.append.bit (Byte.bit.highest &x6) &x7)
-          (Byte.append.bit (Byte.bit.highest &x5) &x6)
-          (Byte.append.bit (Byte.bit.highest &x4) &x5)
-          (Byte.append.bit (Byte.bit.highest &x3) &x4)
-          (Byte.append.bit (Byte.bit.highest &x2) &x3)
-          (Byte.append.bit (Byte.bit.highest &x1) &x2)
-          (Byte.append.bit (Byte.bit.highest &x0) &x1)
-          (Byte.append.bit Bit.Zero &x0).
+          (Byte.append.bit (Byte.bit.highest x14) x15)
+          (Byte.append.bit (Byte.bit.highest x13) x14)
+          (Byte.append.bit (Byte.bit.highest x12) x13)
+          (Byte.append.bit (Byte.bit.highest x11) x12)
+          (Byte.append.bit (Byte.bit.highest x10) x11)
+          (Byte.append.bit (Byte.bit.highest x9) x10)
+          (Byte.append.bit (Byte.bit.highest x8) x9)
+          (Byte.append.bit (Byte.bit.highest x7) x8)
+          (Byte.append.bit (Byte.bit.highest x6) x7)
+          (Byte.append.bit (Byte.bit.highest x5) x6)
+          (Byte.append.bit (Byte.bit.highest x4) x5)
+          (Byte.append.bit (Byte.bit.highest x3) x4)
+          (Byte.append.bit (Byte.bit.highest x2) x3)
+          (Byte.append.bit (Byte.bit.highest x1) x2)
+          (Byte.append.bit (Byte.bit.highest x0) x1)
+          (Byte.append.bit Bit.Zero x0).
   {
     unfold &whole in |- *.
-    match &x15 with | a7 a6 a5 a4 a3 a2 a1 a0 end.
-    match &x14 with | b7 b6 b5 b4 b3 b2 b1 b0 end.
-    match &x13 with | c7 c6 c5 c4 c3 c2 c1 c0 end.
-    match &x12 with | d7 d6 d5 d4 d3 d2 d1 d0 end.
-    match &x11 with | e7 e6 e5 e4 e3 e2 e1 e0 end.
-    match &x10 with | f7 f6 f5 f4 f3 f2 f1 f0 end.
-    match &x9 with | g7 g6 g5 g4 g3 g2 g1 g0 end.
-    match &x8 with | h7 h6 h5 h4 h3 h2 h1 h0 end.
-    match &x7 with | i7 i6 i5 i4 i3 i2 i1 i0 end.
-    match &x6 with | j7 j6 j5 j4 j3 j2 j1 j0 end.
-    match &x5 with | k7 k6 k5 k4 k3 k2 k1 k0 end.
-    match &x4 with | l7 l6 l5 l4 l3 l2 l1 l0 end.
-    match &x3 with | m7 m6 m5 m4 m3 m2 m1 m0 end.
-    match &x2 with | n7 n6 n5 n4 n3 n2 n1 n0 end.
-    match &x1 with | o7 o6 o5 o4 o3 o2 o1 o0 end.
-    match &x0 with | p7 p6 p5 p4 p3 p2 p1 p0 end.
+    match x15 with | a7 a6 a5 a4 a3 a2 a1 a0 end.
+    match x14 with | b7 b6 b5 b4 b3 b2 b1 b0 end.
+    match x13 with | c7 c6 c5 c4 c3 c2 c1 c0 end.
+    match x12 with | d7 d6 d5 d4 d3 d2 d1 d0 end.
+    match x11 with | e7 e6 e5 e4 e3 e2 e1 e0 end.
+    match x10 with | f7 f6 f5 f4 f3 f2 f1 f0 end.
+    match x9 with | g7 g6 g5 g4 g3 g2 g1 g0 end.
+    match x8 with | h7 h6 h5 h4 h3 h2 h1 h0 end.
+    match x7 with | i7 i6 i5 i4 i3 i2 i1 i0 end.
+    match x6 with | j7 j6 j5 j4 j3 j2 j1 j0 end.
+    match x5 with | k7 k6 k5 k4 k3 k2 k1 k0 end.
+    match x4 with | l7 l6 l5 l4 l3 l2 l1 l0 end.
+    match x3 with | m7 m6 m5 m4 m3 m2 m1 m0 end.
+    match x2 with | n7 n6 n5 n4 n3 n2 n1 n0 end.
+    match x1 with | o7 o6 o5 o4 o3 o2 o1 o0 end.
+    match x0 with | p7 p6 p5 p4 p3 p2 p1 p0 end.
     quod idem est.
   }
   lemma twice
     : \forall (n : \Nat0.Fast), (10 \mul n)%nat0_fast = Nat0.Fast.append.bit false n.
   {
     intro n.
-    match &n with | | p end; quod idem est.
+    match n with | | p end; quod idem est.
   }
   lemma unit : \forall (n : \Nat0.Fast), Nat0.Fast.Zero = (n \modulo Nat.Fast.Unity).
   {
     intro n.
     mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
-    let w := &n \into \Nat0 in |- *.
-    lemma sum : ((&w \mul 1%n0) \add Nat0.Zero = &w).
+    let w := n \into \Nat0 in |- *.
+    lemma sum : ((w \mul 1%n0) \add Nat0.Zero = w).
     {
       leibniz
-        -> (Nat0.Law.addition.right.identity (&w \mul 1%n0)),
-        -> (Nat0.Law.multiplication.right.identity &w)
+        -> (Nat0.Law.addition.right.identity (w \mul 1%n0)),
+        -> (Nat0.Law.multiplication.right.identity w)
         in |- *.
       quod idem est.
     }
     match
-      (Nat0.Law.division.uniqueness &w Nat.One &w Nat0.Zero
-        (&sum \conj (Nat0.Law.positive.order.positivity Nat.One)))
+      (Nat0.Law.division.uniqueness w Nat.One w Nat0.Zero
+        (sum \conj (Nat0.Law.positive.order.positivity Nat.One)))
       with | _ rest end.
-    ipso &rest.
+    ipso rest.
   }
   leibniz
-    -> &same,
-    -> (&twice (represent.nat0.fast &whole))
+    -> same,
+    -> (twice (represent.nat0.fast whole))
     in |- *.
   lemma step
     : \forall (m : \Nat0.Fast) (y : Byte) (c : Bit) (t : \Nat0.Fast) (k : \Nat.Fast),
@@ -1286,59 +1286,59 @@ Proof.
           \modulo (k \mul Byte.modulus))%nat0_fast.
   {
     intros m y c t k e.
-    ipso (Byte.Law.conversion.nat0.fast.doubling.propagation &m &y &c &t &k &e).
+    ipso (Byte.Law.conversion.nat0.fast.doubling.propagation m y c t k e).
   }
   let k0 := Nat.Fast.Unity.
-  let k1 := (&k0 \mul Byte.modulus).
-  let k2 := (&k1 \mul Byte.modulus).
-  let k3 := (&k2 \mul Byte.modulus).
-  let k4 := (&k3 \mul Byte.modulus).
-  let k5 := (&k4 \mul Byte.modulus).
-  let k6 := (&k5 \mul Byte.modulus).
-  let k7 := (&k6 \mul Byte.modulus).
-  let k8 := (&k7 \mul Byte.modulus).
-  let k9 := (&k8 \mul Byte.modulus).
-  let k10 := (&k9 \mul Byte.modulus).
-  let k11 := (&k10 \mul Byte.modulus).
-  let k12 := (&k11 \mul Byte.modulus).
-  let k13 := (&k12 \mul Byte.modulus).
-  let k14 := (&k13 \mul Byte.modulus).
-  let k15 := (&k14 \mul Byte.modulus).
-  let a1 := Byte.append.nat0.fast Nat0.Fast.Zero &x15.
-  let a2 := Byte.append.nat0.fast &a1 &x14.
-  let a3 := Byte.append.nat0.fast &a2 &x13.
-  let a4 := Byte.append.nat0.fast &a3 &x12.
-  let a5 := Byte.append.nat0.fast &a4 &x11.
-  let a6 := Byte.append.nat0.fast &a5 &x10.
-  let a7 := Byte.append.nat0.fast &a6 &x9.
-  let a8 := Byte.append.nat0.fast &a7 &x8.
-  let a9 := Byte.append.nat0.fast &a8 &x7.
-  let a10 := Byte.append.nat0.fast &a9 &x6.
-  let a11 := Byte.append.nat0.fast &a10 &x5.
-  let a12 := Byte.append.nat0.fast &a11 &x4.
-  let a13 := Byte.append.nat0.fast &a12 &x3.
-  let a14 := Byte.append.nat0.fast &a13 &x2.
-  let a15 := Byte.append.nat0.fast &a14 &x1.
+  let k1 := (k0 \mul Byte.modulus).
+  let k2 := (k1 \mul Byte.modulus).
+  let k3 := (k2 \mul Byte.modulus).
+  let k4 := (k3 \mul Byte.modulus).
+  let k5 := (k4 \mul Byte.modulus).
+  let k6 := (k5 \mul Byte.modulus).
+  let k7 := (k6 \mul Byte.modulus).
+  let k8 := (k7 \mul Byte.modulus).
+  let k9 := (k8 \mul Byte.modulus).
+  let k10 := (k9 \mul Byte.modulus).
+  let k11 := (k10 \mul Byte.modulus).
+  let k12 := (k11 \mul Byte.modulus).
+  let k13 := (k12 \mul Byte.modulus).
+  let k14 := (k13 \mul Byte.modulus).
+  let k15 := (k14 \mul Byte.modulus).
+  let a1 := Byte.append.nat0.fast Nat0.Fast.Zero x15.
+  let a2 := Byte.append.nat0.fast a1 x14.
+  let a3 := Byte.append.nat0.fast a2 x13.
+  let a4 := Byte.append.nat0.fast a3 x12.
+  let a5 := Byte.append.nat0.fast a4 x11.
+  let a6 := Byte.append.nat0.fast a5 x10.
+  let a7 := Byte.append.nat0.fast a6 x9.
+  let a8 := Byte.append.nat0.fast a7 x8.
+  let a9 := Byte.append.nat0.fast a8 x7.
+  let a10 := Byte.append.nat0.fast a9 x6.
+  let a11 := Byte.append.nat0.fast a10 x5.
+  let a12 := Byte.append.nat0.fast a11 x4.
+  let a13 := Byte.append.nat0.fast a12 x3.
+  let a14 := Byte.append.nat0.fast a13 x2.
+  let a15 := Byte.append.nat0.fast a14 x1.
   let proof s15
-    := &step Nat0.Fast.Zero &x15 (Byte.bit.highest &x14) _ &k0
-        (&unit
+    := step Nat0.Fast.Zero x15 (Byte.bit.highest x14) _ k0
+        (unit
           (Nat0.Fast.append.bit
-            (Bit.represent.bool (Byte.bit.highest &x15)) Nat0.Fast.Zero)).
-  let proof s14 := &step &a1 &x14 (Byte.bit.highest &x13) _ &k1 &s15.
-  let proof s13 := &step &a2 &x13 (Byte.bit.highest &x12) _ &k2 &s14.
-  let proof s12 := &step &a3 &x12 (Byte.bit.highest &x11) _ &k3 &s13.
-  let proof s11 := &step &a4 &x11 (Byte.bit.highest &x10) _ &k4 &s12.
-  let proof s10 := &step &a5 &x10 (Byte.bit.highest &x9) _ &k5 &s11.
-  let proof s9 := &step &a6 &x9 (Byte.bit.highest &x8) _ &k6 &s10.
-  let proof s8 := &step &a7 &x8 (Byte.bit.highest &x7) _ &k7 &s9.
-  let proof s7 := &step &a8 &x7 (Byte.bit.highest &x6) _ &k8 &s8.
-  let proof s6 := &step &a9 &x6 (Byte.bit.highest &x5) _ &k9 &s7.
-  let proof s5 := &step &a10 &x5 (Byte.bit.highest &x4) _ &k10 &s6.
-  let proof s4 := &step &a11 &x4 (Byte.bit.highest &x3) _ &k11 &s5.
-  let proof s3 := &step &a12 &x3 (Byte.bit.highest &x2) _ &k12 &s4.
-  let proof s2 := &step &a13 &x2 (Byte.bit.highest &x1) _ &k13 &s3.
-  let proof s1 := &step &a14 &x1 (Byte.bit.highest &x0) _ &k14 &s2.
-  ipso (&step &a15 &x0 Bit.Zero _ &k15 &s1).
+            (Bit.represent.bool (Byte.bit.highest x15)) Nat0.Fast.Zero)).
+  let proof s14 := step a1 x14 (Byte.bit.highest x13) _ k1 s15.
+  let proof s13 := step a2 x13 (Byte.bit.highest x12) _ k2 s14.
+  let proof s12 := step a3 x12 (Byte.bit.highest x11) _ k3 s13.
+  let proof s11 := step a4 x11 (Byte.bit.highest x10) _ k4 s12.
+  let proof s10 := step a5 x10 (Byte.bit.highest x9) _ k5 s11.
+  let proof s9 := step a6 x9 (Byte.bit.highest x8) _ k6 s10.
+  let proof s8 := step a7 x8 (Byte.bit.highest x7) _ k7 s9.
+  let proof s7 := step a8 x7 (Byte.bit.highest x6) _ k8 s8.
+  let proof s6 := step a9 x6 (Byte.bit.highest x5) _ k9 s7.
+  let proof s5 := step a10 x5 (Byte.bit.highest x4) _ k10 s6.
+  let proof s4 := step a11 x4 (Byte.bit.highest x3) _ k11 s5.
+  let proof s3 := step a12 x3 (Byte.bit.highest x2) _ k12 s4.
+  let proof s2 := step a13 x2 (Byte.bit.highest x1) _ k13 s3.
+  let proof s1 := step a14 x1 (Byte.bit.highest x0) _ k14 s2.
+  ipso (step a15 x0 Bit.Zero _ k15 s1).
 Qed.
 
 (* Word.W128.Width.Law.representation.nat0.fast.halving *)
@@ -1347,51 +1347,51 @@ Theorem halving
       represent.nat0.fast (halve x) = Nat0.Fast.halve (represent.nat0.fast x).
 Proof.
   intro x.
-  match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
   let whole
     := Word.W128.introduction
-        &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0
+        x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0
       in |- *.
   lemma same
-    : halve &whole
+    : halve whole
       = Word.W128.introduction
-          (Byte.prepend.bit Bit.Zero &x15)
-          (Byte.prepend.bit (Byte.bit.lowest &x15) &x14)
-          (Byte.prepend.bit (Byte.bit.lowest &x14) &x13)
-          (Byte.prepend.bit (Byte.bit.lowest &x13) &x12)
-          (Byte.prepend.bit (Byte.bit.lowest &x12) &x11)
-          (Byte.prepend.bit (Byte.bit.lowest &x11) &x10)
-          (Byte.prepend.bit (Byte.bit.lowest &x10) &x9)
-          (Byte.prepend.bit (Byte.bit.lowest &x9) &x8)
-          (Byte.prepend.bit (Byte.bit.lowest &x8) &x7)
-          (Byte.prepend.bit (Byte.bit.lowest &x7) &x6)
-          (Byte.prepend.bit (Byte.bit.lowest &x6) &x5)
-          (Byte.prepend.bit (Byte.bit.lowest &x5) &x4)
-          (Byte.prepend.bit (Byte.bit.lowest &x4) &x3)
-          (Byte.prepend.bit (Byte.bit.lowest &x3) &x2)
-          (Byte.prepend.bit (Byte.bit.lowest &x2) &x1)
-          (Byte.prepend.bit (Byte.bit.lowest &x1) &x0).
+          (Byte.prepend.bit Bit.Zero x15)
+          (Byte.prepend.bit (Byte.bit.lowest x15) x14)
+          (Byte.prepend.bit (Byte.bit.lowest x14) x13)
+          (Byte.prepend.bit (Byte.bit.lowest x13) x12)
+          (Byte.prepend.bit (Byte.bit.lowest x12) x11)
+          (Byte.prepend.bit (Byte.bit.lowest x11) x10)
+          (Byte.prepend.bit (Byte.bit.lowest x10) x9)
+          (Byte.prepend.bit (Byte.bit.lowest x9) x8)
+          (Byte.prepend.bit (Byte.bit.lowest x8) x7)
+          (Byte.prepend.bit (Byte.bit.lowest x7) x6)
+          (Byte.prepend.bit (Byte.bit.lowest x6) x5)
+          (Byte.prepend.bit (Byte.bit.lowest x5) x4)
+          (Byte.prepend.bit (Byte.bit.lowest x4) x3)
+          (Byte.prepend.bit (Byte.bit.lowest x3) x2)
+          (Byte.prepend.bit (Byte.bit.lowest x2) x1)
+          (Byte.prepend.bit (Byte.bit.lowest x1) x0).
   {
     unfold &whole in |- *.
-    match &x15 with | a7 a6 a5 a4 a3 a2 a1 a0 end.
-    match &x14 with | b7 b6 b5 b4 b3 b2 b1 b0 end.
-    match &x13 with | c7 c6 c5 c4 c3 c2 c1 c0 end.
-    match &x12 with | d7 d6 d5 d4 d3 d2 d1 d0 end.
-    match &x11 with | e7 e6 e5 e4 e3 e2 e1 e0 end.
-    match &x10 with | f7 f6 f5 f4 f3 f2 f1 f0 end.
-    match &x9 with | g7 g6 g5 g4 g3 g2 g1 g0 end.
-    match &x8 with | h7 h6 h5 h4 h3 h2 h1 h0 end.
-    match &x7 with | i7 i6 i5 i4 i3 i2 i1 i0 end.
-    match &x6 with | j7 j6 j5 j4 j3 j2 j1 j0 end.
-    match &x5 with | k7 k6 k5 k4 k3 k2 k1 k0 end.
-    match &x4 with | l7 l6 l5 l4 l3 l2 l1 l0 end.
-    match &x3 with | m7 m6 m5 m4 m3 m2 m1 m0 end.
-    match &x2 with | n7 n6 n5 n4 n3 n2 n1 n0 end.
-    match &x1 with | o7 o6 o5 o4 o3 o2 o1 o0 end.
-    match &x0 with | p7 p6 p5 p4 p3 p2 p1 p0 end.
+    match x15 with | a7 a6 a5 a4 a3 a2 a1 a0 end.
+    match x14 with | b7 b6 b5 b4 b3 b2 b1 b0 end.
+    match x13 with | c7 c6 c5 c4 c3 c2 c1 c0 end.
+    match x12 with | d7 d6 d5 d4 d3 d2 d1 d0 end.
+    match x11 with | e7 e6 e5 e4 e3 e2 e1 e0 end.
+    match x10 with | f7 f6 f5 f4 f3 f2 f1 f0 end.
+    match x9 with | g7 g6 g5 g4 g3 g2 g1 g0 end.
+    match x8 with | h7 h6 h5 h4 h3 h2 h1 h0 end.
+    match x7 with | i7 i6 i5 i4 i3 i2 i1 i0 end.
+    match x6 with | j7 j6 j5 j4 j3 j2 j1 j0 end.
+    match x5 with | k7 k6 k5 k4 k3 k2 k1 k0 end.
+    match x4 with | l7 l6 l5 l4 l3 l2 l1 l0 end.
+    match x3 with | m7 m6 m5 m4 m3 m2 m1 m0 end.
+    match x2 with | n7 n6 n5 n4 n3 n2 n1 n0 end.
+    match x1 with | o7 o6 o5 o4 o3 o2 o1 o0 end.
+    match x0 with | p7 p6 p5 p4 p3 p2 p1 p0 end.
     quod idem est.
   }
-  leibniz &same in |- *.
+  leibniz same in |- *.
   lemma step
     : \forall (m : \Nat0.Fast) (z : Byte) (y : Byte) (t : \Nat0.Fast),
         t = Nat0.Fast.halve (Byte.append.nat0.fast m z) ->
@@ -1399,39 +1399,39 @@ Proof.
         = Nat0.Fast.halve (Byte.append.nat0.fast (Byte.append.nat0.fast m z) y).
   {
     intros m z y t e.
-    ipso (Byte.Law.conversion.nat0.fast.halving.propagation &m &z &y &t &e).
+    ipso (Byte.Law.conversion.nat0.fast.halving.propagation m z y t e).
   }
-  let a1 := Byte.append.nat0.fast Nat0.Fast.Zero &x15.
-  let a2 := Byte.append.nat0.fast &a1 &x14.
-  let a3 := Byte.append.nat0.fast &a2 &x13.
-  let a4 := Byte.append.nat0.fast &a3 &x12.
-  let a5 := Byte.append.nat0.fast &a4 &x11.
-  let a6 := Byte.append.nat0.fast &a5 &x10.
-  let a7 := Byte.append.nat0.fast &a6 &x9.
-  let a8 := Byte.append.nat0.fast &a7 &x8.
-  let a9 := Byte.append.nat0.fast &a8 &x7.
-  let a10 := Byte.append.nat0.fast &a9 &x6.
-  let a11 := Byte.append.nat0.fast &a10 &x5.
-  let a12 := Byte.append.nat0.fast &a11 &x4.
-  let a13 := Byte.append.nat0.fast &a12 &x3.
-  let a14 := Byte.append.nat0.fast &a13 &x2.
+  let a1 := Byte.append.nat0.fast Nat0.Fast.Zero x15.
+  let a2 := Byte.append.nat0.fast a1 x14.
+  let a3 := Byte.append.nat0.fast a2 x13.
+  let a4 := Byte.append.nat0.fast a3 x12.
+  let a5 := Byte.append.nat0.fast a4 x11.
+  let a6 := Byte.append.nat0.fast a5 x10.
+  let a7 := Byte.append.nat0.fast a6 x9.
+  let a8 := Byte.append.nat0.fast a7 x8.
+  let a9 := Byte.append.nat0.fast a8 x7.
+  let a10 := Byte.append.nat0.fast a9 x6.
+  let a11 := Byte.append.nat0.fast a10 x5.
+  let a12 := Byte.append.nat0.fast a11 x4.
+  let a13 := Byte.append.nat0.fast a12 x3.
+  let a14 := Byte.append.nat0.fast a13 x2.
   let proof s14
-    := &step Nat0.Fast.Zero &x15 &x14 _
-        (symm (Byte.Law.interpretation.nat0.fast.appending.halving Nat0.Fast.Zero &x15)).
-  let proof s13 := &step &a1 &x14 &x13 _ &s14.
-  let proof s12 := &step &a2 &x13 &x12 _ &s13.
-  let proof s11 := &step &a3 &x12 &x11 _ &s12.
-  let proof s10 := &step &a4 &x11 &x10 _ &s11.
-  let proof s9 := &step &a5 &x10 &x9 _ &s10.
-  let proof s8 := &step &a6 &x9 &x8 _ &s9.
-  let proof s7 := &step &a7 &x8 &x7 _ &s8.
-  let proof s6 := &step &a8 &x7 &x6 _ &s7.
-  let proof s5 := &step &a9 &x6 &x5 _ &s6.
-  let proof s4 := &step &a10 &x5 &x4 _ &s5.
-  let proof s3 := &step &a11 &x4 &x3 _ &s4.
-  let proof s2 := &step &a12 &x3 &x2 _ &s3.
-  let proof s1 := &step &a13 &x2 &x1 _ &s2.
-  ipso (&step &a14 &x1 &x0 _ &s1).
+    := step Nat0.Fast.Zero x15 x14 _
+        (symm (Byte.Law.interpretation.nat0.fast.appending.halving Nat0.Fast.Zero x15)).
+  let proof s13 := step a1 x14 x13 _ s14.
+  let proof s12 := step a2 x13 x12 _ s13.
+  let proof s11 := step a3 x12 x11 _ s12.
+  let proof s10 := step a4 x11 x10 _ s11.
+  let proof s9 := step a5 x10 x9 _ s10.
+  let proof s8 := step a6 x9 x8 _ s9.
+  let proof s7 := step a7 x8 x7 _ s8.
+  let proof s6 := step a8 x7 x6 _ s7.
+  let proof s5 := step a9 x6 x5 _ s6.
+  let proof s4 := step a10 x5 x4 _ s5.
+  let proof s3 := step a11 x4 x3 _ s4.
+  let proof s2 := step a12 x3 x2 _ s3.
+  let proof s1 := step a13 x2 x1 _ s2.
+  ipso (step a14 x1 x0 _ s1).
 Qed.
 
 Module highest. (* Word.W128.Width.Law.representation.nat0.fast.highest *)
@@ -1443,30 +1443,30 @@ Theorem clear
       (represent.nat0.fast x < Nat0.Fast.halve (modulus \into \Nat0.Fast))%nat0_fast.
 Proof.
   intros x h.
-  match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
   lemma grown
     : \forall (m : \Nat0.Fast) (k : \Nat0.Fast) (y : Byte),
         (m < k -> Byte.append.nat0.fast m y < k \mul (Byte.modulus \into \Nat0.Fast))%nat0_fast.
   {
     intros m k y l.
-    ipso (Byte.Law.conversion.nat0.fast.boundedness.propagation &m &k &y &l).
+    ipso (Byte.Law.conversion.nat0.fast.boundedness.propagation m k y l).
   }
-  let proof s15 := Byte.Law.representation.nat0.fast.highest.clear &x15 &h.
-  let proof s14 := &grown _ _ &x14 &s15.
-  let proof s13 := &grown _ _ &x13 &s14.
-  let proof s12 := &grown _ _ &x12 &s13.
-  let proof s11 := &grown _ _ &x11 &s12.
-  let proof s10 := &grown _ _ &x10 &s11.
-  let proof s9 := &grown _ _ &x9 &s10.
-  let proof s8 := &grown _ _ &x8 &s9.
-  let proof s7 := &grown _ _ &x7 &s8.
-  let proof s6 := &grown _ _ &x6 &s7.
-  let proof s5 := &grown _ _ &x5 &s6.
-  let proof s4 := &grown _ _ &x4 &s5.
-  let proof s3 := &grown _ _ &x3 &s4.
-  let proof s2 := &grown _ _ &x2 &s3.
-  let proof s1 := &grown _ _ &x1 &s2.
-  ipso (&grown _ _ &x0 &s1).
+  let proof s15 := Byte.Law.representation.nat0.fast.highest.clear x15 h.
+  let proof s14 := grown _ _ x14 s15.
+  let proof s13 := grown _ _ x13 s14.
+  let proof s12 := grown _ _ x12 s13.
+  let proof s11 := grown _ _ x11 s12.
+  let proof s10 := grown _ _ x10 s11.
+  let proof s9 := grown _ _ x9 s10.
+  let proof s8 := grown _ _ x8 s9.
+  let proof s7 := grown _ _ x7 s8.
+  let proof s6 := grown _ _ x6 s7.
+  let proof s5 := grown _ _ x5 s6.
+  let proof s4 := grown _ _ x4 s5.
+  let proof s3 := grown _ _ x3 s4.
+  let proof s2 := grown _ _ x2 s3.
+  let proof s1 := grown _ _ x1 s2.
+  ipso (grown _ _ x0 s1).
 Qed.
 
 (* Word.W128.Width.Law.representation.nat0.fast.highest.set *)
@@ -1476,30 +1476,30 @@ Theorem set
       (Nat0.Fast.halve (modulus \into \Nat0.Fast) <= represent.nat0.fast x)%nat0_fast.
 Proof.
   intros x h.
-  match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
   lemma raised
     : \forall (m : \Nat0.Fast) (k : \Nat0.Fast) (y : Byte),
         (k <= m -> k \mul (Byte.modulus \into \Nat0.Fast) <= Byte.append.nat0.fast m y)%nat0_fast.
   {
     intros m k y l.
-    ipso (Byte.Law.conversion.nat0.fast.boundedness.lower.propagation &m &k &y &l).
+    ipso (Byte.Law.conversion.nat0.fast.boundedness.lower.propagation m k y l).
   }
-  let proof s15 := Byte.Law.representation.nat0.fast.highest.set &x15 &h.
-  let proof s14 := &raised _ _ &x14 &s15.
-  let proof s13 := &raised _ _ &x13 &s14.
-  let proof s12 := &raised _ _ &x12 &s13.
-  let proof s11 := &raised _ _ &x11 &s12.
-  let proof s10 := &raised _ _ &x10 &s11.
-  let proof s9 := &raised _ _ &x9 &s10.
-  let proof s8 := &raised _ _ &x8 &s9.
-  let proof s7 := &raised _ _ &x7 &s8.
-  let proof s6 := &raised _ _ &x6 &s7.
-  let proof s5 := &raised _ _ &x5 &s6.
-  let proof s4 := &raised _ _ &x4 &s5.
-  let proof s3 := &raised _ _ &x3 &s4.
-  let proof s2 := &raised _ _ &x2 &s3.
-  let proof s1 := &raised _ _ &x1 &s2.
-  ipso (&raised _ _ &x0 &s1).
+  let proof s15 := Byte.Law.representation.nat0.fast.highest.set x15 h.
+  let proof s14 := raised _ _ x14 s15.
+  let proof s13 := raised _ _ x13 s14.
+  let proof s12 := raised _ _ x12 s13.
+  let proof s11 := raised _ _ x11 s12.
+  let proof s10 := raised _ _ x10 s11.
+  let proof s9 := raised _ _ x9 s10.
+  let proof s8 := raised _ _ x8 s9.
+  let proof s7 := raised _ _ x7 s8.
+  let proof s6 := raised _ _ x6 s7.
+  let proof s5 := raised _ _ x5 s6.
+  let proof s4 := raised _ _ x4 s5.
+  let proof s3 := raised _ _ x3 s4.
+  let proof s2 := raised _ _ x2 s3.
+  let proof s1 := raised _ _ x1 s2.
+  ipso (raised _ _ x0 s1).
 Qed.
 
 End highest. (* Word.W128.Width.Law.representation.nat0.fast.highest *)
@@ -1515,80 +1515,80 @@ Theorem signed
             \mul Nat0.Fast.halve (modulus \into \Nat0.Fast)).
 Proof.
   intro x.
-  leibniz (symm (halving &x)) in |- *.
-  match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
-  let y14 := Byte.prepend.bit (Byte.bit.lowest &x15) &x14.
-  let y13 := Byte.prepend.bit (Byte.bit.lowest &x14) &x13.
-  let y12 := Byte.prepend.bit (Byte.bit.lowest &x13) &x12.
-  let y11 := Byte.prepend.bit (Byte.bit.lowest &x12) &x11.
-  let y10 := Byte.prepend.bit (Byte.bit.lowest &x11) &x10.
-  let y9 := Byte.prepend.bit (Byte.bit.lowest &x10) &x9.
-  let y8 := Byte.prepend.bit (Byte.bit.lowest &x9) &x8.
-  let y7 := Byte.prepend.bit (Byte.bit.lowest &x8) &x7.
-  let y6 := Byte.prepend.bit (Byte.bit.lowest &x7) &x6.
-  let y5 := Byte.prepend.bit (Byte.bit.lowest &x6) &x5.
-  let y4 := Byte.prepend.bit (Byte.bit.lowest &x5) &x4.
-  let y3 := Byte.prepend.bit (Byte.bit.lowest &x4) &x3.
-  let y2 := Byte.prepend.bit (Byte.bit.lowest &x3) &x2.
-  let y1 := Byte.prepend.bit (Byte.bit.lowest &x2) &x1.
-  let y0 := Byte.prepend.bit (Byte.bit.lowest &x1) &x0.
+  leibniz (symm (halving x)) in |- *.
+  match x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
+  let y14 := Byte.prepend.bit (Byte.bit.lowest x15) x14.
+  let y13 := Byte.prepend.bit (Byte.bit.lowest x14) x13.
+  let y12 := Byte.prepend.bit (Byte.bit.lowest x13) x12.
+  let y11 := Byte.prepend.bit (Byte.bit.lowest x12) x11.
+  let y10 := Byte.prepend.bit (Byte.bit.lowest x11) x10.
+  let y9 := Byte.prepend.bit (Byte.bit.lowest x10) x9.
+  let y8 := Byte.prepend.bit (Byte.bit.lowest x9) x8.
+  let y7 := Byte.prepend.bit (Byte.bit.lowest x8) x7.
+  let y6 := Byte.prepend.bit (Byte.bit.lowest x7) x6.
+  let y5 := Byte.prepend.bit (Byte.bit.lowest x6) x5.
+  let y4 := Byte.prepend.bit (Byte.bit.lowest x5) x4.
+  let y3 := Byte.prepend.bit (Byte.bit.lowest x4) x3.
+  let y2 := Byte.prepend.bit (Byte.bit.lowest x3) x2.
+  let y1 := Byte.prepend.bit (Byte.bit.lowest x2) x1.
+  let y0 := Byte.prepend.bit (Byte.bit.lowest x1) x0.
   let whole
     := Word.W128.introduction
-        &x15 &x14 &x13 &x12 &x11 &x10 &x9 &x8 &x7 &x6 &x5 &x4 &x3 &x2 &x1 &x0
+        x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0
       in |- *.
   lemma same
-    : halve.signed &whole
+    : halve.signed whole
       = Word.W128.introduction
-          (Byte.prepend.bit (Byte.bit.highest &x15) &x15)
-          &y14 &y13 &y12 &y11 &y10 &y9 &y8 &y7 &y6 &y5 &y4 &y3 &y2 &y1 &y0.
+          (Byte.prepend.bit (Byte.bit.highest x15) x15)
+          y14 y13 y12 y11 y10 y9 y8 y7 y6 y5 y4 y3 y2 y1 y0.
   {
     unfold &whole in |- *.
-    match &x15 with | a7 a6 a5 a4 a3 a2 a1 a0 end.
-    match &x14 with | b7 b6 b5 b4 b3 b2 b1 b0 end.
-    match &x13 with | c7 c6 c5 c4 c3 c2 c1 c0 end.
-    match &x12 with | d7 d6 d5 d4 d3 d2 d1 d0 end.
-    match &x11 with | e7 e6 e5 e4 e3 e2 e1 e0 end.
-    match &x10 with | f7 f6 f5 f4 f3 f2 f1 f0 end.
-    match &x9 with | g7 g6 g5 g4 g3 g2 g1 g0 end.
-    match &x8 with | h7 h6 h5 h4 h3 h2 h1 h0 end.
-    match &x7 with | i7 i6 i5 i4 i3 i2 i1 i0 end.
-    match &x6 with | j7 j6 j5 j4 j3 j2 j1 j0 end.
-    match &x5 with | k7 k6 k5 k4 k3 k2 k1 k0 end.
-    match &x4 with | l7 l6 l5 l4 l3 l2 l1 l0 end.
-    match &x3 with | m7 m6 m5 m4 m3 m2 m1 m0 end.
-    match &x2 with | n7 n6 n5 n4 n3 n2 n1 n0 end.
-    match &x1 with | o7 o6 o5 o4 o3 o2 o1 o0 end.
-    match &x0 with | p7 p6 p5 p4 p3 p2 p1 p0 end.
+    match x15 with | a7 a6 a5 a4 a3 a2 a1 a0 end.
+    match x14 with | b7 b6 b5 b4 b3 b2 b1 b0 end.
+    match x13 with | c7 c6 c5 c4 c3 c2 c1 c0 end.
+    match x12 with | d7 d6 d5 d4 d3 d2 d1 d0 end.
+    match x11 with | e7 e6 e5 e4 e3 e2 e1 e0 end.
+    match x10 with | f7 f6 f5 f4 f3 f2 f1 f0 end.
+    match x9 with | g7 g6 g5 g4 g3 g2 g1 g0 end.
+    match x8 with | h7 h6 h5 h4 h3 h2 h1 h0 end.
+    match x7 with | i7 i6 i5 i4 i3 i2 i1 i0 end.
+    match x6 with | j7 j6 j5 j4 j3 j2 j1 j0 end.
+    match x5 with | k7 k6 k5 k4 k3 k2 k1 k0 end.
+    match x4 with | l7 l6 l5 l4 l3 l2 l1 l0 end.
+    match x3 with | m7 m6 m5 m4 m3 m2 m1 m0 end.
+    match x2 with | n7 n6 n5 n4 n3 n2 n1 n0 end.
+    match x1 with | o7 o6 o5 o4 o3 o2 o1 o0 end.
+    match x0 with | p7 p6 p5 p4 p3 p2 p1 p0 end.
     quod idem est.
   }
   lemma halved
-    : halve &whole
+    : halve whole
       = Word.W128.introduction
-          (Byte.prepend.bit Bit.Zero &x15)
-          &y14 &y13 &y12 &y11 &y10 &y9 &y8 &y7 &y6 &y5 &y4 &y3 &y2 &y1 &y0.
+          (Byte.prepend.bit Bit.Zero x15)
+          y14 y13 y12 y11 y10 y9 y8 y7 y6 y5 y4 y3 y2 y1 y0.
   {
     unfold &whole in |- *.
-    match &x15 with | a7 a6 a5 a4 a3 a2 a1 a0 end.
-    match &x14 with | b7 b6 b5 b4 b3 b2 b1 b0 end.
-    match &x13 with | c7 c6 c5 c4 c3 c2 c1 c0 end.
-    match &x12 with | d7 d6 d5 d4 d3 d2 d1 d0 end.
-    match &x11 with | e7 e6 e5 e4 e3 e2 e1 e0 end.
-    match &x10 with | f7 f6 f5 f4 f3 f2 f1 f0 end.
-    match &x9 with | g7 g6 g5 g4 g3 g2 g1 g0 end.
-    match &x8 with | h7 h6 h5 h4 h3 h2 h1 h0 end.
-    match &x7 with | i7 i6 i5 i4 i3 i2 i1 i0 end.
-    match &x6 with | j7 j6 j5 j4 j3 j2 j1 j0 end.
-    match &x5 with | k7 k6 k5 k4 k3 k2 k1 k0 end.
-    match &x4 with | l7 l6 l5 l4 l3 l2 l1 l0 end.
-    match &x3 with | m7 m6 m5 m4 m3 m2 m1 m0 end.
-    match &x2 with | n7 n6 n5 n4 n3 n2 n1 n0 end.
-    match &x1 with | o7 o6 o5 o4 o3 o2 o1 o0 end.
-    match &x0 with | p7 p6 p5 p4 p3 p2 p1 p0 end.
+    match x15 with | a7 a6 a5 a4 a3 a2 a1 a0 end.
+    match x14 with | b7 b6 b5 b4 b3 b2 b1 b0 end.
+    match x13 with | c7 c6 c5 c4 c3 c2 c1 c0 end.
+    match x12 with | d7 d6 d5 d4 d3 d2 d1 d0 end.
+    match x11 with | e7 e6 e5 e4 e3 e2 e1 e0 end.
+    match x10 with | f7 f6 f5 f4 f3 f2 f1 f0 end.
+    match x9 with | g7 g6 g5 g4 g3 g2 g1 g0 end.
+    match x8 with | h7 h6 h5 h4 h3 h2 h1 h0 end.
+    match x7 with | i7 i6 i5 i4 i3 i2 i1 i0 end.
+    match x6 with | j7 j6 j5 j4 j3 j2 j1 j0 end.
+    match x5 with | k7 k6 k5 k4 k3 k2 k1 k0 end.
+    match x4 with | l7 l6 l5 l4 l3 l2 l1 l0 end.
+    match x3 with | m7 m6 m5 m4 m3 m2 m1 m0 end.
+    match x2 with | n7 n6 n5 n4 n3 n2 n1 n0 end.
+    match x1 with | o7 o6 o5 o4 o3 o2 o1 o0 end.
+    match x0 with | p7 p6 p5 p4 p3 p2 p1 p0 end.
     quod idem est.
   }
   leibniz
-    -> &same,
-    -> &halved
+    -> same,
+    -> halved
     in |- *.
   lemma carried
     : \forall (n : \Nat0.Fast) (c : \Nat0.Fast) (y : Byte) (t : \Nat0.Fast),
@@ -1597,27 +1597,27 @@ Proof.
           = Byte.append.nat0.fast n y \add c \mul (Byte.modulus \into \Nat0.Fast)).
   {
     intros n c y t e.
-    ipso (Byte.Law.conversion.nat0.fast.appending.additivity.propagation &n &c &y &t &e).
+    ipso (Byte.Law.conversion.nat0.fast.appending.additivity.propagation n c y t e).
   }
-  let proof s15 := Byte.Law.representation.nat0.fast.prepending (Byte.bit.highest &x15) &x15.
-  let proof s14 := &carried _ _ &y14 _ &s15.
-  let proof s13 := &carried _ _ &y13 _ &s14.
-  let proof s12 := &carried _ _ &y12 _ &s13.
-  let proof s11 := &carried _ _ &y11 _ &s12.
-  let proof s10 := &carried _ _ &y10 _ &s11.
-  let proof s9 := &carried _ _ &y9 _ &s10.
-  let proof s8 := &carried _ _ &y8 _ &s9.
-  let proof s7 := &carried _ _ &y7 _ &s8.
-  let proof s6 := &carried _ _ &y6 _ &s7.
-  let proof s5 := &carried _ _ &y5 _ &s6.
-  let proof s4 := &carried _ _ &y4 _ &s5.
-  let proof s3 := &carried _ _ &y3 _ &s4.
-  let proof s2 := &carried _ _ &y2 _ &s3.
-  let proof s1 := &carried _ _ &y1 _ &s2.
-  let proof s0 := &carried _ _ &y0 _ &s1.
+  let proof s15 := Byte.Law.representation.nat0.fast.prepending (Byte.bit.highest x15) x15.
+  let proof s14 := carried _ _ y14 _ s15.
+  let proof s13 := carried _ _ y13 _ s14.
+  let proof s12 := carried _ _ y12 _ s13.
+  let proof s11 := carried _ _ y11 _ s12.
+  let proof s10 := carried _ _ y10 _ s11.
+  let proof s9 := carried _ _ y9 _ s10.
+  let proof s8 := carried _ _ y8 _ s9.
+  let proof s7 := carried _ _ y7 _ s8.
+  let proof s6 := carried _ _ y6 _ s7.
+  let proof s5 := carried _ _ y5 _ s6.
+  let proof s4 := carried _ _ y4 _ s5.
+  let proof s3 := carried _ _ y3 _ s4.
+  let proof s2 := carried _ _ y2 _ s3.
+  let proof s1 := carried _ _ y1 _ s2.
+  let proof s0 := carried _ _ y0 _ s1.
   unfold &whole in |- *.
-  match &x15 with | a7 a6 a5 a4 a3 a2 a1 a0 end.
-  match &a7 with | | end; ipso &s0.
+  match x15 with | a7 a6 a5 a4 a3 a2 a1 a0 end.
+  match a7 with | | end; ipso s0.
 Qed.
 
 End halving. (* Word.W128.Width.Law.representation.nat0.fast.halving *)
@@ -1637,8 +1637,8 @@ Theorem section
   : \forall (e : Endian) (x : T), interpret.bytes e (represent.bytes e x) = Some x.
 Proof.
   intros e x.
-  match &x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &e with | Little | Big end; quod idem est.
+  match x with | introduction x15 x14 x13 x12 x11 x10 x9 x8 x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match e with | Little | Big end; quod idem est.
 Qed.
 
 End bytes. (* Word.W128.Width.Law.interpretation.bytes *)
@@ -1656,42 +1656,42 @@ Proof.
     : \forall (u : T) (v : T), represent.nat0.fast u = represent.nat0.fast v -> u = v.
   {
     intros u v e.
-    match &u with | introduction u15 u14 u13 u12 u11 u10 u9 u8 u7 u6 u5 u4 u3 u2 u1 u0 end.
-    match &v with | introduction v15 v14 v13 v12 v11 v10 v9 v8 v7 v6 v5 v4 v3 v2 v1 v0 end.
-    unfold represent.nat0.fast, Word.W128.represent.nat0.fast in &e.
-    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e) with | e1 q0 end.
-    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e1) with | e2 q1 end.
-    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e2) with | e3 q2 end.
-    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e3) with | e4 q3 end.
-    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e4) with | e5 q4 end.
-    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e5) with | e6 q5 end.
-    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e6) with | e7 q6 end.
-    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e7) with | e8 q7 end.
-    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e8) with | e9 q8 end.
-    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e9) with | e10 q9 end.
-    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e10) with | e11 q10 end.
-    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e11) with | e12 q11 end.
-    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e12) with | e13 q12 end.
-    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e13) with | e14 q13 end.
-    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e14) with | e15 q14 end.
-    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _&e15) with | _ q15 end.
+    match u with | introduction u15 u14 u13 u12 u11 u10 u9 u8 u7 u6 u5 u4 u3 u2 u1 u0 end.
+    match v with | introduction v15 v14 v13 v12 v11 v10 v9 v8 v7 v6 v5 v4 v3 v2 v1 v0 end.
+    unfold represent.nat0.fast, Word.W128.represent.nat0.fast in e.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _ e) with | e1 q0 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _ e1) with | e2 q1 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _ e2) with | e3 q2 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _ e3) with | e4 q3 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _ e4) with | e5 q4 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _ e5) with | e6 q5 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _ e6) with | e7 q6 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _ e7) with | e8 q7 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _ e8) with | e9 q8 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _ e9) with | e10 q9 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _ e10) with | e11 q10 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _ e11) with | e12 q11 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _ e12) with | e13 q12 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _ e13) with | e14 q13 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _ e14) with | e15 q14 end.
+    match (Byte.Law.conversion.nat0.fast.appending.injectivity _ _ _ _ e15) with | _ q15 end.
     leibniz
-      -> &q0,
-      -> &q1,
-      -> &q2,
-      -> &q3,
-      -> &q4,
-      -> &q5,
-      -> &q6,
-      -> &q7,
-      -> &q8,
-      -> &q9,
-      -> &q10,
-      -> &q11,
-      -> &q12,
-      -> &q13,
-      -> &q14,
-      -> &q15
+      -> q0,
+      -> q1,
+      -> q2,
+      -> q3,
+      -> q4,
+      -> q5,
+      -> q6,
+      -> q7,
+      -> q8,
+      -> q9,
+      -> q10,
+      -> q11,
+      -> q12,
+      -> q13,
+      -> q14,
+      -> q15
       in |- *.
     quod idem est.
   }
@@ -1699,20 +1699,20 @@ Proof.
     : \forall (m : \Nat0.Fast), (m < (modulus \into \Nat0.Fast) -> m \modulo modulus = m)%nat0_fast.
   {
     intros m h.
-    mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
-    ipso (Nat0.Law.modulo.identity _ _ &h).
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in h |- *.
+    ipso (Nat0.Law.modulo.identity _ _ h).
   }
   lemma fixed
-    : represent.nat0.fast (interpret.nat0.fast (represent.nat0.fast &x))
-      = represent.nat0.fast &x.
+    : represent.nat0.fast (interpret.nat0.fast (represent.nat0.fast x))
+      = represent.nat0.fast x.
   {
     leibniz
-      -> (representation.nat0.fast.reduction (represent.nat0.fast &x)),
-      -> (&small (represent.nat0.fast &x) (representation.nat0.fast.boundedness &x))
+      -> (representation.nat0.fast.reduction (represent.nat0.fast x)),
+      -> (small (represent.nat0.fast x) (representation.nat0.fast.boundedness x))
       in |- *.
     quod idem est.
   }
-  ipso (&injective _ _ &fixed).
+  ipso (injective _ _ fixed).
 Qed.
 
 End fast. (* Word.W128.Width.Law.interpretation.nat0.fast *)
@@ -1731,23 +1731,23 @@ Module once. (* Word.W128.Width.Law.rotation.left.once *)
 Theorem inverse : \forall (x : W128), rotate.right.once (rotate.left.once x) = x.
 Proof.
   intros x.
-  match &x with | introduction b15 b14 b13 b12 b11 b10 b9 b8 b7 b6 b5 b4 b3 b2 b1 b0 end.
-  match &b15 with | introduction x127 x126 x125 x124 x123 x122 x121 x120 end.
-  match &b14 with | introduction x119 x118 x117 x116 x115 x114 x113 x112 end.
-  match &b13 with | introduction x111 x110 x109 x108 x107 x106 x105 x104 end.
-  match &b12 with | introduction x103 x102 x101 x100 x99 x98 x97 x96 end.
-  match &b11 with | introduction x95 x94 x93 x92 x91 x90 x89 x88 end.
-  match &b10 with | introduction x87 x86 x85 x84 x83 x82 x81 x80 end.
-  match &b9 with | introduction x79 x78 x77 x76 x75 x74 x73 x72 end.
-  match &b8 with | introduction x71 x70 x69 x68 x67 x66 x65 x64 end.
-  match &b7 with | introduction x63 x62 x61 x60 x59 x58 x57 x56 end.
-  match &b6 with | introduction x55 x54 x53 x52 x51 x50 x49 x48 end.
-  match &b5 with | introduction x47 x46 x45 x44 x43 x42 x41 x40 end.
-  match &b4 with | introduction x39 x38 x37 x36 x35 x34 x33 x32 end.
-  match &b3 with | introduction x31 x30 x29 x28 x27 x26 x25 x24 end.
-  match &b2 with | introduction x23 x22 x21 x20 x19 x18 x17 x16 end.
-  match &b1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
-  match &b0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match x with | introduction b15 b14 b13 b12 b11 b10 b9 b8 b7 b6 b5 b4 b3 b2 b1 b0 end.
+  match b15 with | introduction x127 x126 x125 x124 x123 x122 x121 x120 end.
+  match b14 with | introduction x119 x118 x117 x116 x115 x114 x113 x112 end.
+  match b13 with | introduction x111 x110 x109 x108 x107 x106 x105 x104 end.
+  match b12 with | introduction x103 x102 x101 x100 x99 x98 x97 x96 end.
+  match b11 with | introduction x95 x94 x93 x92 x91 x90 x89 x88 end.
+  match b10 with | introduction x87 x86 x85 x84 x83 x82 x81 x80 end.
+  match b9 with | introduction x79 x78 x77 x76 x75 x74 x73 x72 end.
+  match b8 with | introduction x71 x70 x69 x68 x67 x66 x65 x64 end.
+  match b7 with | introduction x63 x62 x61 x60 x59 x58 x57 x56 end.
+  match b6 with | introduction x55 x54 x53 x52 x51 x50 x49 x48 end.
+  match b5 with | introduction x47 x46 x45 x44 x43 x42 x41 x40 end.
+  match b4 with | introduction x39 x38 x37 x36 x35 x34 x33 x32 end.
+  match b3 with | introduction x31 x30 x29 x28 x27 x26 x25 x24 end.
+  match b2 with | introduction x23 x22 x21 x20 x19 x18 x17 x16 end.
+  match b1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
+  match b0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
   quod idem est.
 Qed.
 
@@ -1763,23 +1763,23 @@ Module once. (* Word.W128.Width.Law.rotation.right.once *)
 Theorem inverse : \forall (x : W128), rotate.left.once (rotate.right.once x) = x.
 Proof.
   intros x.
-  match &x with | introduction b15 b14 b13 b12 b11 b10 b9 b8 b7 b6 b5 b4 b3 b2 b1 b0 end.
-  match &b15 with | introduction x127 x126 x125 x124 x123 x122 x121 x120 end.
-  match &b14 with | introduction x119 x118 x117 x116 x115 x114 x113 x112 end.
-  match &b13 with | introduction x111 x110 x109 x108 x107 x106 x105 x104 end.
-  match &b12 with | introduction x103 x102 x101 x100 x99 x98 x97 x96 end.
-  match &b11 with | introduction x95 x94 x93 x92 x91 x90 x89 x88 end.
-  match &b10 with | introduction x87 x86 x85 x84 x83 x82 x81 x80 end.
-  match &b9 with | introduction x79 x78 x77 x76 x75 x74 x73 x72 end.
-  match &b8 with | introduction x71 x70 x69 x68 x67 x66 x65 x64 end.
-  match &b7 with | introduction x63 x62 x61 x60 x59 x58 x57 x56 end.
-  match &b6 with | introduction x55 x54 x53 x52 x51 x50 x49 x48 end.
-  match &b5 with | introduction x47 x46 x45 x44 x43 x42 x41 x40 end.
-  match &b4 with | introduction x39 x38 x37 x36 x35 x34 x33 x32 end.
-  match &b3 with | introduction x31 x30 x29 x28 x27 x26 x25 x24 end.
-  match &b2 with | introduction x23 x22 x21 x20 x19 x18 x17 x16 end.
-  match &b1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
-  match &b0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match x with | introduction b15 b14 b13 b12 b11 b10 b9 b8 b7 b6 b5 b4 b3 b2 b1 b0 end.
+  match b15 with | introduction x127 x126 x125 x124 x123 x122 x121 x120 end.
+  match b14 with | introduction x119 x118 x117 x116 x115 x114 x113 x112 end.
+  match b13 with | introduction x111 x110 x109 x108 x107 x106 x105 x104 end.
+  match b12 with | introduction x103 x102 x101 x100 x99 x98 x97 x96 end.
+  match b11 with | introduction x95 x94 x93 x92 x91 x90 x89 x88 end.
+  match b10 with | introduction x87 x86 x85 x84 x83 x82 x81 x80 end.
+  match b9 with | introduction x79 x78 x77 x76 x75 x74 x73 x72 end.
+  match b8 with | introduction x71 x70 x69 x68 x67 x66 x65 x64 end.
+  match b7 with | introduction x63 x62 x61 x60 x59 x58 x57 x56 end.
+  match b6 with | introduction x55 x54 x53 x52 x51 x50 x49 x48 end.
+  match b5 with | introduction x47 x46 x45 x44 x43 x42 x41 x40 end.
+  match b4 with | introduction x39 x38 x37 x36 x35 x34 x33 x32 end.
+  match b3 with | introduction x31 x30 x29 x28 x27 x26 x25 x24 end.
+  match b2 with | introduction x23 x22 x21 x20 x19 x18 x17 x16 end.
+  match b1 with | introduction x15 x14 x13 x12 x11 x10 x9 x8 end.
+  match b0 with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
   quod idem est.
 Qed.
 

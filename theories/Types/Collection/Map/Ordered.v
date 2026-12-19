@@ -338,18 +338,18 @@ Theorem lexicography
       -> List.Sorted (\precedes) l.
 Proof.
   intros K E R O V EV RV OV l.
-  match &l with | | p l' by IH end by List.induction.
+  match l with | | p l' by IH end by List.induction.
   - intro s.
     ipso \verum.
   - intro s.
-    simpl &s |- *.
-    match &s with | pl sl end.
+    simpl s |- *.
+    match s with | pl sl end.
     let proof al
       := List.Law.quantification.all.monotonicity
-          (\fun (q : &K \Product &V) (h : ((\pi_1 &p) \precedes (\pi_1 q)) = true) .
-            Product.Law.order.strict.precedence &p q h)
-          &pl.
-    ipso (&al \conj (&IH &sl)).
+          (\fun (q : K \Product V) (h : ((\pi_1 p) \precedes (\pi_1 q)) = true) .
+            Product.Law.order.strict.precedence p q h)
+          pl.
+    ipso (al \conj (IH sl)).
 Qed.
 
 End order. (* Map.Ordered.Law.list.order *)
@@ -364,16 +364,16 @@ Theorem lower
       List.All (\fun (q : K \Product V) . (k \precedes (\pi_1 q)) = true) l -> find k l = None.
 Proof.
   intros K E R O V k l.
-  match &l with | | q l' by IH end by List.induction.
+  match l with | | q l' by IH end by List.induction.
   - intro a.
     quod idem est.
   - intro a.
-    simpl &a.
-    match &a with | kq _ end.
-    modus aequans (Ordered.reflection &k (\pi_1 &q)), &kq |- kq'.
-    modus aequans (Ordered.Law.comparison.strict.specification &k (\pi_1 &q)), &kq' |- c.
+    simpl a.
+    match a with | kq _ end.
+    modus aequans (Ordered.reflection k (\pi_1 q)), kq |- kq'.
+    modus aequans (Ordered.Law.comparison.strict.specification k (\pi_1 q)), kq' |- c.
     simpl.
-    leibniz &c in |- *.
+    leibniz c in |- *.
     quod idem est.
 Qed.
 
@@ -385,14 +385,14 @@ Theorem prefix
       find k m = None -> find k (l ++ m) = find k l.
 Proof.
   intros K E R O V k l m h.
-  match &l with | | q l' by IH end by List.induction.
-  - ipso &h.
-  - leibniz (List.Law.concatenation.case.recurrence &q &l' &m) in |- *.
+  match l with | | q l' by IH end by List.induction.
+  - ipso h.
+  - leibniz (List.Law.concatenation.case.recurrence q l' m) in |- *.
     simpl.
-    match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
+    match (k <=> (\pi_1 q)) with | Less | Equal | Greater end |- c.
     + quod idem est.
     + quod idem est.
-    + ipso &IH.
+    + ipso IH.
 Qed.
 
 (* Pairs put in front whose keys are all below [k] leave the value at [k] as it was. *)
@@ -404,19 +404,19 @@ Theorem suffix
       -> find k (l ++ m) = find k m.
 Proof.
   intros K E R O V k l m.
-  match &l with | | q l' by IH end by List.induction.
+  match l with | | q l' by IH end by List.induction.
   - intro a.
     quod idem est.
   - intro a.
-    simpl &a.
-    match &a with | qk a' end.
-    modus aequans (Ordered.reflection (\pi_1 &q) &k), &qk |- qk'.
-    modus aequans (Ordered.Law.comparison.strict.transposition.specification &k (\pi_1 &q)), &qk'
+    simpl a.
+    match a with | qk a' end.
+    modus aequans (Ordered.reflection (\pi_1 q) k), qk |- qk'.
+    modus aequans (Ordered.Law.comparison.strict.transposition.specification k (\pi_1 q)), qk'
       |- c.
-    leibniz (List.Law.concatenation.case.recurrence &q &l' &m) in |- *.
+    leibniz (List.Law.concatenation.case.recurrence q l' m) in |- *.
     simpl.
-    leibniz &c in |- *.
-    ipso (&IH &a').
+    leibniz c in |- *.
+    ipso (IH a').
 Qed.
 
 End search. (* Map.Ordered.Law.list.search *)
@@ -447,7 +447,7 @@ Lemma loop
           (list.insert p m) r.
 Proof.
   intros K E R O V p m.
-  match &m with | Nil | Cons q (m' by IH) end by List.induction.
+  match m with | Nil | Cons q (m' by IH) end by List.induction.
   - intro r.
     quod idem est.
   - intro r.
@@ -456,10 +456,10 @@ Proof.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
-    match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end; try? [quod idem est].
+    match ((\pi_1 p) <=> (\pi_1 q)) with | Less | Equal | Greater end; try? [quod idem est].
     leibniz
-      -> (&IH (&q :: &r)),
-      -> (&IH (&q :: []))
+      -> (IH (q :: r)),
+      -> (IH (q :: []))
       in |- *.
     quod idem est.
 Qed.
@@ -493,8 +493,8 @@ Proof.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end; try? [quod idem est].
-  ipso (list.insertion.loop &p &l (&q :: [])).
+  match ((\pi_1 p) <=> (\pi_1 q)) with | Less | Equal | Greater end; try? [quod idem est].
+  ipso (list.insertion.loop p l (q :: [])).
 Qed.
 
 End case. (* Map.Ordered.Law.list.insertion.case *)
@@ -506,22 +506,22 @@ Theorem retrieval
       find k (insert (k \product v) l) = Some v.
 Proof.
   intros K E R O V k v l.
-  match &l with | | q l' by IH end by List.induction.
+  match l with | | q l' by IH end by List.induction.
   - simpl.
-    leibniz (Ordered.Law.comparison.reflexivity &k) in |- *.
+    leibniz (Ordered.Law.comparison.reflexivity k) in |- *.
     quod idem est.
-  - leibniz (list.insertion.case.recurrence (&k \product &v) &q &l') in |- *.
+  - leibniz (list.insertion.case.recurrence (k \product v) q l') in |- *.
     simpl.
-    match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
+    match (k <=> (\pi_1 q)) with | Less | Equal | Greater end |- e.
     + simpl.
-      leibniz (Ordered.Law.comparison.reflexivity &k) in |- *.
+      leibniz (Ordered.Law.comparison.reflexivity k) in |- *.
       quod idem est.
     + simpl.
-      leibniz (Ordered.Law.comparison.reflexivity &k) in |- *.
+      leibniz (Ordered.Law.comparison.reflexivity k) in |- *.
       quod idem est.
     + simpl.
-      leibniz &e in |- *.
-      ipso &IH.
+      leibniz e in |- *.
+      ipso IH.
 Qed.
 
 (* Map.Ordered.Law.list.insertion.independence *)
@@ -531,40 +531,40 @@ Theorem independence
       \neg (j = k) -> find j (insert (k \product v) l) = find j l.
 Proof.
   intros K E R O V j k v l jk.
-  match &l with | | q l' by IH end by List.induction.
+  match l with | | q l' by IH end by List.induction.
   - simpl.
-    match (&j <=> &k) with | Less | Equal | Greater end |- c.
+    match (j <=> k) with | Less | Equal | Greater end |- c.
     + quod idem est.
-    + modus aequans (Ordered.Law.comparison.equality.specification &j &k), &c |- e.
-      ex (&jk &e) quodlibet.
+    + modus aequans (Ordered.Law.comparison.equality.specification j k), c |- e.
+      ex (jk e) quodlibet.
     + quod idem est.
-  - leibniz (list.insertion.case.recurrence (&k \product &v) &q &l') in |- *.
+  - leibniz (list.insertion.case.recurrence (k \product v) q l') in |- *.
     simpl.
-    match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
+    match (k <=> (\pi_1 q)) with | Less | Equal | Greater end |- e.
     + simpl.
-      match (&j <=> &k) with | Less | Equal | Greater end |- c.
-      * modus aequans (Ordered.Law.comparison.strict.specification &j &k), &c |- jk'.
-        modus aequans (Ordered.Law.comparison.strict.specification &k (\pi_1 &q)), &e |- kq.
-        let proof jq := Ordered.transitivity &j &k (\pi_1 &q) &jk' &kq.
-        modus aequans (Ordered.Law.comparison.strict.specification &j (\pi_1 &q)), &jq |- c'.
-        leibniz &c' in |- *.
+      match (j <=> k) with | Less | Equal | Greater end |- c.
+      * modus aequans (Ordered.Law.comparison.strict.specification j k), c |- jk'.
+        modus aequans (Ordered.Law.comparison.strict.specification k (\pi_1 q)), e |- kq.
+        let proof jq := Ordered.transitivity j k (\pi_1 q) jk' kq.
+        modus aequans (Ordered.Law.comparison.strict.specification j (\pi_1 q)), jq |- c'.
+        leibniz c' in |- *.
         quod idem est.
-      * modus aequans (Ordered.Law.comparison.equality.specification &j &k), &c |- e'.
-        ex (&jk &e') quodlibet.
+      * modus aequans (Ordered.Law.comparison.equality.specification j k), c |- e'.
+        ex (jk e') quodlibet.
       * quod idem est.
-    + modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &q)), &e |- kq.
+    + modus aequans (Ordered.Law.comparison.equality.specification k (\pi_1 q)), e |- kq.
       simpl.
-      leibniz &kq in &jk |- *.
-      match (&j <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
+      leibniz kq in jk |- *.
+      match (j <=> (\pi_1 q)) with | Less | Equal | Greater end |- c.
       * quod idem est.
-      * modus aequans (Ordered.Law.comparison.equality.specification &j (\pi_1 &q)), &c |- e'.
-        ex (&jk &e') quodlibet.
+      * modus aequans (Ordered.Law.comparison.equality.specification j (\pi_1 q)), c |- e'.
+        ex (jk e') quodlibet.
       * quod idem est.
     + simpl.
-      match (&j <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
+      match (j <=> (\pi_1 q)) with | Less | Equal | Greater end |- c.
       * quod idem est.
       * quod idem est.
-      * ipso &IH.
+      * ipso IH.
 Qed.
 
 (* Map.Ordered.Law.list.insertion.inclusion *)
@@ -574,23 +574,23 @@ Theorem inclusion
       x \in insert p l -> x = p \Disjunction x \in l.
 Proof.
   intros K E R O V p x l.
-  match &l with | | q l' by IH end by List.induction.
+  match l with | | q l' by IH end by List.induction.
   - ut supra.
-  - leibniz (list.insertion.case.recurrence &p &q &l') in |- *.
-    match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
+  - leibniz (list.insertion.case.recurrence p q l') in |- *.
+    match ((\pi_1 p) <=> (\pi_1 q)) with | Less | Equal | Greater end |- e.
     + ut supra.
     + intro h.
-      leibniz (List.Law.membership.case.recurrence &x &p &l') in &h.
-      match &h with | xp | xl end.
-      * disj &xp, _.
-      * ipso (_ \disj (_ \disj &xl)).
+      leibniz (List.Law.membership.case.recurrence x p l') in h.
+      match h with | xp | xl end.
+      * disj xp, _.
+      * ipso (_ \disj (_ \disj xl)).
     + intro h.
-      leibniz (List.Law.membership.case.recurrence &x &q (insert &p &l')) in &h.
-      match &h with | xq | inside end.
-      * ipso (_ \disj (&xq \disj _)).
-      * match (&IH &inside) with | xp | xl end.
-        -- disj &xp, _.
-        -- ipso (_ \disj (_ \disj &xl)).
+      leibniz (List.Law.membership.case.recurrence x q (insert p l')) in h.
+      match h with | xq | inside end.
+      * ipso (_ \disj (xq \disj _)).
+      * match (IH inside) with | xp | xl end.
+        -- disj xp, _.
+        -- ipso (_ \disj (_ \disj xl)).
 Qed.
 
 (* Map.Ordered.Law.list.insertion.order *)
@@ -603,40 +603,40 @@ Theorem order
           (insert p l).
 Proof.
   intros K E R O V p l.
-  match &l with | | q l' by IH end by List.induction.
+  match l with | | q l' by IH end by List.induction.
   - intro s.
     ipso (\verum \conj \verum).
   - intro s.
-    let proof s0 := simpl &s.
-    match &s0 with | ql sl end.
-    leibniz (list.insertion.case.recurrence &p &q &l') in |- *.
-    match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
-    + modus aequans (Ordered.Law.comparison.strict.specification (\pi_1 &p) (\pi_1 &q)), &e |- pq.
-      modus aequans (Ordered.reflection (\pi_1 &p) (\pi_1 &q)), &pq |- pq'.
+    let proof s0 := simpl s.
+    match s0 with | ql sl end.
+    leibniz (list.insertion.case.recurrence p q l') in |- *.
+    match ((\pi_1 p) <=> (\pi_1 q)) with | Less | Equal | Greater end |- e.
+    + modus aequans (Ordered.Law.comparison.strict.specification (\pi_1 p) (\pi_1 q)), e |- pq.
+      modus aequans (Ordered.reflection (\pi_1 p) (\pi_1 q)), pq |- pq'.
       let proof al
         := List.Law.quantification.all.monotonicity
-            (\fun (x : &K \Product &V) (h : ((\pi_1 &q) \precedes (\pi_1 x)) = true) .
-              Ordered.Law.order.strict.transitivity (\pi_1 &p) (\pi_1 &q) (\pi_1 x) &pq' h)
-            &ql.
-      ipso ((&pq' \conj &al) \conj (&ql \conj &sl)).
-    + modus aequans (Ordered.Law.comparison.equality.specification (\pi_1 &p) (\pi_1 &q)), &e |- pq.
-      leibniz (symm &pq) in &ql.
-      conj &ql, &sl.
+            (\fun (x : K \Product V) (h : ((\pi_1 q) \precedes (\pi_1 x)) = true) .
+              Ordered.Law.order.strict.transitivity (\pi_1 p) (\pi_1 q) (\pi_1 x) pq' h)
+            ql.
+      ipso ((pq' \conj al) \conj (ql \conj sl)).
+    + modus aequans (Ordered.Law.comparison.equality.specification (\pi_1 p) (\pi_1 q)), e |- pq.
+      leibniz (symm pq) in ql.
+      conj ql, sl.
     + modus aequans
-        (Ordered.Law.comparison.strict.transposition.specification (\pi_1 &p) (\pi_1 &q)), &e
+        (Ordered.Law.comparison.strict.transposition.specification (\pi_1 p) (\pi_1 q)), e
         |- qp.
-      modus aequans (Ordered.reflection (\pi_1 &q) (\pi_1 &p)), &qp |- qp'.
+      modus aequans (Ordered.reflection (\pi_1 q) (\pi_1 p)), qp |- qp'.
       lemma above
-        : \forall (x : &K \Product &V),
-              x \in insert &p &l' -> ((\pi_1 &q) \precedes (\pi_1 x)) = true.
+        : \forall (x : K \Product V),
+              x \in insert p l' -> ((\pi_1 q) \precedes (\pi_1 x)) = true.
       {
         intros x m.
-        match (inclusion &p x &l' &m) with | xp | xl end.
-        - leibniz &xp in |- *.
-          ipso &qp'.
-        - ipso (List.Law.quantification.all.forward.specification &ql &x &xl).
+        match (inclusion p x l' m) with | xp | xl end.
+        - leibniz xp in |- *.
+          ipso qp'.
+        - ipso (List.Law.quantification.all.forward.specification ql x xl).
       }
-      ipso ((List.Law.quantification.all.backward.specification &above) \conj (&IH &sl)).
+      ipso ((List.Law.quantification.all.backward.specification above) \conj (IH sl)).
 Qed.
 
 End insertion. (* Map.Ordered.Law.list.insertion *)
@@ -667,7 +667,7 @@ Lemma loop
           (list.remove k m) r.
 Proof.
   intros K E R O V k m.
-  match &m with | Nil | Cons q (m' by IH) end by List.induction.
+  match m with | Nil | Cons q (m' by IH) end by List.induction.
   - intro r.
     quod idem est.
   - intro r.
@@ -676,10 +676,10 @@ Proof.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
-    match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end; try? [quod idem est].
+    match (k <=> (\pi_1 q)) with | Less | Equal | Greater end; try? [quod idem est].
     leibniz
-      -> (&IH (&q :: &r)),
-      -> (&IH (&q :: []))
+      -> (IH (q :: r)),
+      -> (IH (q :: []))
       in |- *.
     quod idem est.
 Qed.
@@ -713,8 +713,8 @@ Proof.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end; try? [quod idem est].
-  ipso (list.removal.loop &k &l (&q :: [])).
+  match (k <=> (\pi_1 q)) with | Less | Equal | Greater end; try? [quod idem est].
+  ipso (list.removal.loop k l (q :: [])).
 Qed.
 
 End case. (* Map.Ordered.Law.list.removal.case *)
@@ -727,23 +727,23 @@ Theorem absence
       -> find k (remove k l) = None.
 Proof.
   intros K E R O V k l.
-  match &l with | | q l' by IH end by List.induction.
+  match l with | | q l' by IH end by List.induction.
   - intro s.
     quod idem est.
   - intro s.
-    let proof s0 := simpl &s.
-    match &s0 with | ql sl end.
-    leibniz (list.removal.case.recurrence &k &q &l') in |- *.
-    match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
+    let proof s0 := simpl s.
+    match s0 with | ql sl end.
+    leibniz (list.removal.case.recurrence k q l') in |- *.
+    match (k <=> (\pi_1 q)) with | Less | Equal | Greater end |- e.
     + simpl.
-      leibniz &e in |- *.
+      leibniz e in |- *.
       quod idem est.
-    + modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &q)), &e |- kq.
-      leibniz (symm &kq) in &ql.
-      ipso (search.lower &k &l' &ql).
+    + modus aequans (Ordered.Law.comparison.equality.specification k (\pi_1 q)), e |- kq.
+      leibniz (symm kq) in ql.
+      ipso (search.lower k l' ql).
     + simpl.
-      leibniz &e in |- *.
-      ipso (&IH &sl).
+      leibniz e in |- *.
+      ipso (IH sl).
 Qed.
 
 (* Map.Ordered.Law.list.removal.independence *)
@@ -754,34 +754,34 @@ Theorem independence
       -> \neg (j = k) -> find j (remove k l) = find j l.
 Proof.
   intros K E R O V j k l.
-  match &l with | | q l' by IH end by List.induction.
+  match l with | | q l' by IH end by List.induction.
   - intros s jk.
     quod idem est.
   - intros s jk.
-    let proof s0 := simpl &s.
-    match &s0 with | ql sl end.
-    leibniz (list.removal.case.recurrence &k &q &l') in |- *.
+    let proof s0 := simpl s.
+    match s0 with | ql sl end.
+    leibniz (list.removal.case.recurrence k q l') in |- *.
     simpl.
-    match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
+    match (k <=> (\pi_1 q)) with | Less | Equal | Greater end |- e.
     + quod idem est.
-    + modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &q)), &e |- kq.
-      match (&j <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
-      * modus aequans (Ordered.Law.comparison.strict.specification &j (\pi_1 &q)), &c |- jq.
-        modus aequans (Ordered.reflection &j (\pi_1 &q)), &jq |- jq'.
+    + modus aequans (Ordered.Law.comparison.equality.specification k (\pi_1 q)), e |- kq.
+      match (j <=> (\pi_1 q)) with | Less | Equal | Greater end |- c.
+      * modus aequans (Ordered.Law.comparison.strict.specification j (\pi_1 q)), c |- jq.
+        modus aequans (Ordered.reflection j (\pi_1 q)), jq |- jq'.
         let proof below
           := List.Law.quantification.all.monotonicity
-              (\fun (x : &K \Product &V) (h : ((\pi_1 &q) \precedes (\pi_1 x)) = true) .
-                Ordered.Law.order.strict.transitivity &j (\pi_1 &q) (\pi_1 x) &jq' h)
-              &ql.
-        ipso (search.lower &j &l' &below).
-      * modus aequans (Ordered.Law.comparison.equality.specification &j (\pi_1 &q)), &c |- jq.
-        ex (&jk (trans &jq, (symm &kq))) quodlibet.
+              (\fun (x : K \Product V) (h : ((\pi_1 q) \precedes (\pi_1 x)) = true) .
+                Ordered.Law.order.strict.transitivity j (\pi_1 q) (\pi_1 x) jq' h)
+              ql.
+        ipso (search.lower j l' below).
+      * modus aequans (Ordered.Law.comparison.equality.specification j (\pi_1 q)), c |- jq.
+        ex (jk (trans jq, (symm kq))) quodlibet.
       * quod idem est.
     + simpl.
-      match (&j <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
+      match (j <=> (\pi_1 q)) with | Less | Equal | Greater end |- c.
       * quod idem est.
       * quod idem est.
-      * ipso (&IH &sl &jk).
+      * ipso (IH sl jk).
 Qed.
 
 (* Map.Ordered.Law.list.removal.inclusion *)
@@ -791,20 +791,20 @@ Theorem inclusion
       x \in remove k l -> x \in l.
 Proof.
   intros K E R O V k x l.
-  match &l with | | q l' by IH end by List.induction.
+  match l with | | q l' by IH end by List.induction.
   - intro h.
-    ipso &h.
-  - leibniz (list.removal.case.recurrence &k &q &l') in |- *.
-    match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
+    ipso h.
+  - leibniz (list.removal.case.recurrence k q l') in |- *.
+    match (k <=> (\pi_1 q)) with | Less | Equal | Greater end |- e.
     + intro h.
-      ipso &h.
+      ipso h.
     + intro h.
-      ipso (_ \disj &h).
+      ipso (_ \disj h).
     + intro h.
-      leibniz (List.Law.membership.case.recurrence &x &q (remove &k &l')) in &h.
-      match &h with | xq | inside end.
-      * disj &xq, _.
-      * ipso (_ \disj (&IH &inside)).
+      leibniz (List.Law.membership.case.recurrence x q (remove k l')) in h.
+      match h with | xq | inside end.
+      * disj xq, _.
+      * ipso (_ \disj (IH inside)).
 Qed.
 
 (* Map.Ordered.Law.list.removal.order *)
@@ -817,24 +817,24 @@ Theorem order
           (remove k l).
 Proof.
   intros K E R O V k l.
-  match &l with | | q l' by IH end by List.induction.
+  match l with | | q l' by IH end by List.induction.
   - intro s.
     ipso \verum.
   - intro s.
-    let proof s0 := simpl &s.
-    match &s0 with | ql sl end.
-    leibniz (list.removal.case.recurrence &k &q &l') in |- *.
-    match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
-    + ipso &s.
-    + ipso &sl.
+    let proof s0 := simpl s.
+    match s0 with | ql sl end.
+    leibniz (list.removal.case.recurrence k q l') in |- *.
+    match (k <=> (\pi_1 q)) with | Less | Equal | Greater end |- e.
+    + ipso s.
+    + ipso sl.
     + lemma above
-        : \forall (x : &K \Product &V),
-              x \in remove &k &l' -> ((\pi_1 &q) \precedes (\pi_1 x)) = true.
+        : \forall (x : K \Product V),
+              x \in remove k l' -> ((\pi_1 q) \precedes (\pi_1 x)) = true.
       {
         intros x m.
-        ipso (List.Law.quantification.all.forward.specification &ql &x (inclusion &k &x &l' &m)).
+        ipso (List.Law.quantification.all.forward.specification ql x (inclusion k x l' m)).
       }
-      ipso ((List.Law.quantification.all.backward.specification &above) \conj (&IH &sl)).
+      ipso ((List.Law.quantification.all.backward.specification above) \conj (IH sl)).
 Qed.
 
 End removal. (* Map.Ordered.Law.list.removal *)
@@ -872,7 +872,7 @@ Lemma loop
           (list.merge f l m) r.
 Proof.
   intros K E R O V f l.
-  match &l with | Nil | Cons p (l' by IH) end by List.induction.
+  match l with | Nil | Cons p (l' by IH) end by List.induction.
   - intros m r.
     quod idem est.
   - intro m.
@@ -881,24 +881,24 @@ Proof.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
-    match &m with | Nil | Cons q (m' by IH2) end by List.induction.
+    match m with | Nil | Cons q (m' by IH2) end by List.induction.
     + intro r.
       quod idem est.
     + intro r.
-      match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end.
+      match ((\pi_1 p) <=> (\pi_1 q)) with | Less | Equal | Greater end.
       * leibniz
-          -> (&IH (&q :: &m') (&p :: &r)),
-          -> (&IH (&q :: &m') (&p :: []))
+          -> (IH (q :: m') (p :: r)),
+          -> (IH (q :: m') (p :: []))
           in |- *.
         quod idem est.
       * leibniz
-          -> (&IH &m' (((\pi_1 &p) \product (&f (\pi_2 &p) (\pi_2 &q))) :: &r)),
-          -> (&IH &m' (((\pi_1 &p) \product (&f (\pi_2 &p) (\pi_2 &q))) :: []))
+          -> (IH m' (((\pi_1 p) \product (f (\pi_2 p) (\pi_2 q))) :: r)),
+          -> (IH m' (((\pi_1 p) \product (f (\pi_2 p) (\pi_2 q))) :: []))
           in |- *.
         quod idem est.
       * leibniz
-          -> (&IH2 (&q :: &r)),
-          -> (&IH2 (&q :: []))
+          -> (IH2 (q :: r)),
+          -> (IH2 (q :: []))
           in |- *.
         quod idem est.
 Qed.
@@ -924,7 +924,7 @@ Theorem right
       list.merge f l [] = l.
 Proof.
   intros K E R O V f l.
-  match &l with | Nil | Cons p l' end; quod idem est.
+  match l with | Nil | Cons p l' end; quod idem est.
 Qed.
 
 End base. (* Map.Ordered.Law.list.merging.case.base *)
@@ -949,10 +949,10 @@ Proof.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end.
-  - ipso (list.merging.loop &f &l (&q :: &m) (&p :: [])).
-  - ipso (list.merging.loop &f &l &m (((\pi_1 &p) \product (&f (\pi_2 &p) (\pi_2 &q))) :: [])).
-  - ipso (list.merging.loop &f (&p :: &l) &m (&q :: [])).
+  match ((\pi_1 p) <=> (\pi_1 q)) with | Less | Equal | Greater end.
+  - ipso (list.merging.loop f l (q :: m) (p :: [])).
+  - ipso (list.merging.loop f l m (((\pi_1 p) \product (f (\pi_2 p) (\pi_2 q))) :: [])).
+  - ipso (list.merging.loop f (p :: l) m (q :: [])).
 Qed.
 
 End case. (* Map.Ordered.Law.list.merging.case *)
@@ -967,23 +967,23 @@ Theorem bound
       -> List.All (\fun (x : K \Product V) . (b \precedes (\pi_1 x)) = true) (merge f l m).
 Proof.
   intros K E R O V f b l.
-  match &l with | | p l' by IH1 end by List.induction.
+  match l with | | p l' by IH1 end by List.induction.
   - intros m al am.
-    ipso &am.
+    ipso am.
   - intro m.
-    match &m with | | q m' by IH2 end by List.induction.
+    match m with | | q m' by IH2 end by List.induction.
     + intros al am.
-      ipso &al.
+      ipso al.
     + intros al am.
-      let proof al0 := simpl &al.
-      let proof am0 := simpl &am.
-      match &al0 with | bp al' end.
-      match &am0 with | bq am' end.
-      leibniz (list.merging.case.recurrence &f &p &q &l' &m') in |- *.
-      match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
-      * ipso (&bp \conj (&IH1 (&q :: &m') &al' &am)).
-      * ipso (&bp \conj (&IH1 &m' &al' &am')).
-      * ipso (&bq \conj (&IH2 &al &am')).
+      let proof al0 := simpl al.
+      let proof am0 := simpl am.
+      match al0 with | bp al' end.
+      match am0 with | bq am' end.
+      leibniz (list.merging.case.recurrence f p q l' m') in |- *.
+      match ((\pi_1 p) <=> (\pi_1 q)) with | Less | Equal | Greater end |- e.
+      * ipso (bp \conj (IH1 (q :: m') al' am)).
+      * ipso (bp \conj (IH1 m' al' am')).
+      * ipso (bq \conj (IH2 al am')).
 Qed.
 
 (* Map.Ordered.Law.list.merging.order *)
@@ -997,46 +997,46 @@ Theorem order
           (merge f l m).
 Proof.
   intros K E R O V f l.
-  match &l with | | p l' by IH1 end by List.induction.
+  match l with | | p l' by IH1 end by List.induction.
   - intros m sl sm.
-    ipso &sm.
+    ipso sm.
   - intro m.
-    match &m with | | q m' by IH2 end by List.induction.
+    match m with | | q m' by IH2 end by List.induction.
     + intros sl sm.
-      ipso &sl.
+      ipso sl.
     + intros sl sm.
-      let proof sl0 := simpl &sl.
-      let proof sm0 := simpl &sm.
-      match &sl0 with | pl sl' end.
-      match &sm0 with | qm sm' end.
-      leibniz (list.merging.case.recurrence &f &p &q &l' &m') in |- *.
-      match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
-      * modus aequans (Ordered.Law.comparison.strict.specification (\pi_1 &p) (\pi_1 &q)), &e
+      let proof sl0 := simpl sl.
+      let proof sm0 := simpl sm.
+      match sl0 with | pl sl' end.
+      match sm0 with | qm sm' end.
+      leibniz (list.merging.case.recurrence f p q l' m') in |- *.
+      match ((\pi_1 p) <=> (\pi_1 q)) with | Less | Equal | Greater end |- e.
+      * modus aequans (Ordered.Law.comparison.strict.specification (\pi_1 p) (\pi_1 q)), e
           |- pq.
-        modus aequans (Ordered.reflection (\pi_1 &p) (\pi_1 &q)), &pq |- pq'.
+        modus aequans (Ordered.reflection (\pi_1 p) (\pi_1 q)), pq |- pq'.
         let proof pm
           := List.Law.quantification.all.monotonicity
-              (\fun (x : &K \Product &V) (h : ((\pi_1 &q) \precedes (\pi_1 x)) = true) .
-                Ordered.Law.order.strict.transitivity (\pi_1 &p) (\pi_1 &q) (\pi_1 x) &pq' h)
-              &qm.
-        let proof above := bound &f (\pi_1 &p) &l' (&q :: &m') &pl (&pq' \conj &pm).
-        ipso (&above \conj (&IH1 (&q :: &m') &sl' &sm)).
-      * modus aequans (Ordered.Law.comparison.equality.specification (\pi_1 &p) (\pi_1 &q)), &e
+              (\fun (x : K \Product V) (h : ((\pi_1 q) \precedes (\pi_1 x)) = true) .
+                Ordered.Law.order.strict.transitivity (\pi_1 p) (\pi_1 q) (\pi_1 x) pq' h)
+              qm.
+        let proof above := bound f (\pi_1 p) l' (q :: m') pl (pq' \conj pm).
+        ipso (above \conj (IH1 (q :: m') sl' sm)).
+      * modus aequans (Ordered.Law.comparison.equality.specification (\pi_1 p) (\pi_1 q)), e
           |- pq.
-        leibniz (symm &pq) in &qm.
-        let proof above := bound &f (\pi_1 &p) &l' &m' &pl &qm.
-        ipso (&above \conj (&IH1 &m' &sl' &sm')).
+        leibniz (symm pq) in qm.
+        let proof above := bound f (\pi_1 p) l' m' pl qm.
+        ipso (above \conj (IH1 m' sl' sm')).
       * modus aequans
-          (Ordered.Law.comparison.strict.transposition.specification (\pi_1 &p) (\pi_1 &q)), &e
+          (Ordered.Law.comparison.strict.transposition.specification (\pi_1 p) (\pi_1 q)), e
           |- qp.
-        modus aequans (Ordered.reflection (\pi_1 &q) (\pi_1 &p)), &qp |- qp'.
+        modus aequans (Ordered.reflection (\pi_1 q) (\pi_1 p)), qp |- qp'.
         let proof ql
           := List.Law.quantification.all.monotonicity
-              (\fun (x : &K \Product &V) (h : ((\pi_1 &p) \precedes (\pi_1 x)) = true) .
-                Ordered.Law.order.strict.transitivity (\pi_1 &q) (\pi_1 &p) (\pi_1 x) &qp' h)
-              &pl.
-        let proof above := bound &f (\pi_1 &q) (&p :: &l') &m' (&qp' \conj &ql) &qm.
-        ipso (&above \conj (&IH2 &sl &sm')).
+              (\fun (x : K \Product V) (h : ((\pi_1 p) \precedes (\pi_1 x)) = true) .
+                Ordered.Law.order.strict.transitivity (\pi_1 q) (\pi_1 p) (\pi_1 x) qp' h)
+              pl.
+        let proof above := bound f (\pi_1 q) (p :: l') m' (qp' \conj ql) qm.
+        ipso (above \conj (IH2 sl sm')).
 Qed.
 
 (* At a key of both [l] and [m], [f] merges the two values; at a key of one, its value stays. *)
@@ -1047,61 +1047,65 @@ Theorem retrieval
       find k (merge f l m) = Option.adjoin f (find k l) (find k m).
 Proof.
   intros K E R O V f k l.
-  lemma right : \forall (o : Option &V), Option.adjoin &f o None = o.
+  lemma right : \forall (o : Option V), Option.adjoin f o None = o.
   {
     intro o.
-    match &o with | | a end; quod idem est.
+    match o with | | a end; quod idem est.
   }
-  match &l with | | p l' by IH1 end by List.induction.
+  match l with | | p l' by IH1 end by List.induction.
   - intro m.
     quod idem est.
   - intro m.
-    match &m with | | q m' by IH2 end by List.induction.
-    + ipso (symm (&right (find &k (&p :: &l')))).
-    + leibniz (list.merging.case.recurrence &f &p &q &l' &m') in |- *.
-      match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
-      * modus aequans (Ordered.Law.comparison.strict.specification (\pi_1 &p) (\pi_1 &q)), &e
+    match m with | | q m' by IH2 end by List.induction.
+    + ipso (symm (right (find k (p :: l')))).
+    + leibniz (list.merging.case.recurrence f p q l' m') in |- *.
+      match ((\pi_1 p) <=> (\pi_1 q)) with | Less | Equal | Greater end |- e.
+      * modus aequans (Ordered.Law.comparison.strict.specification (\pi_1 p) (\pi_1 q)), e
           |- pq.
         unfold find in |- *.
-        match (&k <=> (\pi_1 &p)) with | Less | Equal | Greater end |- c.
-        -- modus aequans (Ordered.Law.comparison.strict.specification &k (\pi_1 &p)), &c |- kp.
-           let proof kq := Ordered.transitivity &k (\pi_1 &p) (\pi_1 &q) &kp &pq.
-           modus aequans (Ordered.Law.comparison.strict.specification &k (\pi_1 &q)), &kq |- c'.
-           leibniz &c' in |- *.
-           quod idem est.
-        -- modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &p)), &c |- kp.
-           leibniz &kp in |- *.
-           modus aequans (Ordered.Law.comparison.strict.specification (\pi_1 &p) (\pi_1 &q)), &pq
-             |- c'.
-           leibniz &c' in |- *.
-           quod idem est.
-        -- ipso (&IH1 (&q :: &m')).
-      * modus aequans (Ordered.Law.comparison.equality.specification (\pi_1 &p) (\pi_1 &q)), &e
+        match (k <=> (\pi_1 p)) with | Less | Equal | Greater end |- c.
+        --
+          modus aequans (Ordered.Law.comparison.strict.specification k (\pi_1 p)), c |- kp.
+          let proof kq := Ordered.transitivity k (\pi_1 p) (\pi_1 q) kp pq.
+          modus aequans (Ordered.Law.comparison.strict.specification k (\pi_1 q)), kq |- c'.
+          leibniz c' in |- *.
+          quod idem est.
+        --
+          modus aequans (Ordered.Law.comparison.equality.specification k (\pi_1 p)), c |- kp.
+          leibniz kp in |- *.
+          modus aequans (Ordered.Law.comparison.strict.specification (\pi_1 p) (\pi_1 q)), pq
+            |- c'.
+          leibniz c' in |- *.
+          quod idem est.
+        -- ipso (IH1 (q :: m')).
+      * modus aequans (Ordered.Law.comparison.equality.specification (\pi_1 p) (\pi_1 q)), e
           |- pq.
         unfold find in |- *.
         simpl.
-        leibniz (symm &pq) in |- *.
-        match (&k <=> (\pi_1 &p)) with | Less | Equal | Greater end |- c.
+        leibniz (symm pq) in |- *.
+        match (k <=> (\pi_1 p)) with | Less | Equal | Greater end |- c.
         -- quod idem est.
         -- quod idem est.
-        -- ipso (&IH1 &m').
+        -- ipso (IH1 m').
       * modus aequans
-          (Ordered.Law.comparison.strict.transposition.specification (\pi_1 &p) (\pi_1 &q)), &e
+          (Ordered.Law.comparison.strict.transposition.specification (\pi_1 p) (\pi_1 q)), e
           |- qp.
         unfold find in |- *.
-        match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
-        -- modus aequans (Ordered.Law.comparison.strict.specification &k (\pi_1 &q)), &c |- kq.
-           let proof kp := Ordered.transitivity &k (\pi_1 &q) (\pi_1 &p) &kq &qp.
-           modus aequans (Ordered.Law.comparison.strict.specification &k (\pi_1 &p)), &kp |- c'.
-           leibniz &c' in |- *.
-           quod idem est.
-        -- modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &q)), &c |- kq.
-           leibniz &kq in |- *.
-           modus aequans (Ordered.Law.comparison.strict.specification (\pi_1 &q) (\pi_1 &p)), &qp
-             |- c'.
-           leibniz &c' in |- *.
-           quod idem est.
-        -- ipso &IH2.
+        match (k <=> (\pi_1 q)) with | Less | Equal | Greater end |- c.
+        --
+          modus aequans (Ordered.Law.comparison.strict.specification k (\pi_1 q)), c |- kq.
+          let proof kp := Ordered.transitivity k (\pi_1 q) (\pi_1 p) kq qp.
+          modus aequans (Ordered.Law.comparison.strict.specification k (\pi_1 p)), kp |- c'.
+          leibniz c' in |- *.
+          quod idem est.
+        --
+          modus aequans (Ordered.Law.comparison.equality.specification k (\pi_1 q)), c |- kq.
+          leibniz kq in |- *.
+          modus aequans (Ordered.Law.comparison.strict.specification (\pi_1 q) (\pi_1 p)), qp
+            |- c'.
+          leibniz c' in |- *.
+          quod idem est.
+        -- ipso IH2.
 Qed.
 
 End merging. (* Map.Ordered.Law.list.merging *)
@@ -1138,7 +1142,7 @@ Lemma loop
           (list.intersect f l m) r.
 Proof.
   intros K E R O V f l.
-  match &l with | Nil | Cons p (l' by IH) end by List.induction.
+  match l with | Nil | Cons p (l' by IH) end by List.induction.
   - intros m r.
     quod idem est.
   - intro m.
@@ -1147,22 +1151,22 @@ Proof.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
-    match &m with | Nil | Cons q (m' by IH2) end by List.induction.
+    match m with | Nil | Cons q (m' by IH2) end by List.induction.
     + intro r.
       quod idem est.
     + intro r.
-      match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end.
+      match ((\pi_1 p) <=> (\pi_1 q)) with | Less | Equal | Greater end.
       * leibniz
-          -> (&IH (&q :: &m') &r),
-          -> (&IH (&q :: &m') [])
+          -> (IH (q :: m') r),
+          -> (IH (q :: m') [])
           in |- *.
         quod idem est.
       * leibniz
-          -> (&IH &m' (((\pi_1 &p) \product (&f (\pi_2 &p) (\pi_2 &q))) :: &r)),
-          -> (&IH &m' (((\pi_1 &p) \product (&f (\pi_2 &p) (\pi_2 &q))) :: []))
+          -> (IH m' (((\pi_1 p) \product (f (\pi_2 p) (\pi_2 q))) :: r)),
+          -> (IH m' (((\pi_1 p) \product (f (\pi_2 p) (\pi_2 q))) :: []))
           in |- *.
         quod idem est.
-      * ipso (&IH2 &r).
+      * ipso (IH2 r).
 Qed.
 
 Module case. (* Map.Ordered.Law.list.intersecting.case *)
@@ -1186,7 +1190,7 @@ Theorem right
       list.intersect f l [] = [].
 Proof.
   intros K E R O V f l.
-  match &l with | Nil | Cons p l' end; quod idem est.
+  match l with | Nil | Cons p l' end; quod idem est.
 Qed.
 
 End base. (* Map.Ordered.Law.list.intersecting.case.base *)
@@ -1211,10 +1215,10 @@ Proof.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end.
-  - ipso (list.intersecting.loop &f &l (&q :: &m) []).
-  - ipso (list.intersecting.loop &f &l &m (((\pi_1 &p) \product (&f (\pi_2 &p) (\pi_2 &q))) :: [])).
-  - ipso (list.intersecting.loop &f (&p :: &l) &m []).
+  match ((\pi_1 p) <=> (\pi_1 q)) with | Less | Equal | Greater end.
+  - ipso (list.intersecting.loop f l (q :: m) []).
+  - ipso (list.intersecting.loop f l m (((\pi_1 p) \product (f (\pi_2 p) (\pi_2 q))) :: [])).
+  - ipso (list.intersecting.loop f (p :: l) m []).
 Qed.
 
 End case. (* Map.Ordered.Law.list.intersecting.case *)
@@ -1228,21 +1232,21 @@ Theorem bound
       -> List.All (\fun (x : K \Product V) . (b \precedes (\pi_1 x)) = true) (intersect f l m).
 Proof.
   intros K E R O V f b l.
-  match &l with | | p l' by IH1 end by List.induction.
+  match l with | | p l' by IH1 end by List.induction.
   - intros m al.
     ipso \verum.
   - intro m.
-    match &m with | | q m' by IH2 end by List.induction.
+    match m with | | q m' by IH2 end by List.induction.
     + intro al.
       ipso \verum.
     + intro al.
-      let proof al0 := simpl &al.
-      match &al0 with | bp al' end.
-      leibniz (list.intersecting.case.recurrence &f &p &q &l' &m') in |- *.
-      match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
-      * ipso (&IH1 (&q :: &m') &al').
-      * ipso (&bp \conj (&IH1 &m' &al')).
-      * ipso (&IH2 &al).
+      let proof al0 := simpl al.
+      match al0 with | bp al' end.
+      leibniz (list.intersecting.case.recurrence f p q l' m') in |- *.
+      match ((\pi_1 p) <=> (\pi_1 q)) with | Less | Equal | Greater end |- e.
+      * ipso (IH1 (q :: m') al').
+      * ipso (bp \conj (IH1 m' al')).
+      * ipso (IH2 al).
 Qed.
 
 (* Map.Ordered.Law.list.intersecting.order *)
@@ -1255,21 +1259,21 @@ Theorem order
           (intersect f l m).
 Proof.
   intros K E R O V f l.
-  match &l with | | p l' by IH1 end by List.induction.
+  match l with | | p l' by IH1 end by List.induction.
   - intros m sl.
     ipso \verum.
   - intro m.
-    match &m with | | q m' by IH2 end by List.induction.
+    match m with | | q m' by IH2 end by List.induction.
     + intro sl.
       ipso \verum.
     + intro sl.
-      let proof sl0 := simpl &sl.
-      match &sl0 with | pl sl' end.
-      leibniz (list.intersecting.case.recurrence &f &p &q &l' &m') in |- *.
-      match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
-      * ipso (&IH1 (&q :: &m') &sl').
-      * ipso ((bound &f (\pi_1 &p) &l' &m' &pl) \conj (&IH1 &m' &sl')).
-      * ipso (&IH2 &sl).
+      let proof sl0 := simpl sl.
+      match sl0 with | pl sl' end.
+      leibniz (list.intersecting.case.recurrence f p q l' m') in |- *.
+      match ((\pi_1 p) <=> (\pi_1 q)) with | Less | Equal | Greater end |- e.
+      * ipso (IH1 (q :: m') sl').
+      * ipso ((bound f (\pi_1 p) l' m' pl) \conj (IH1 m' sl')).
+      * ipso (IH2 sl).
 Qed.
 
 (* At a key of both [l] and [m], [f] merges the two values; any other key is missing. *)
@@ -1286,97 +1290,100 @@ Proof.
    * nothing.
    *)
   lemma tail
-    : \forall (p : &K \Product &V) (n : \List[&K \Product &V]) (o : \List[&K \Product &V]),
-        List.All (\fun (x : &K \Product &V) . ((\pi_1 p) \precedes (\pi_1 x)) = true) n
-        -> (&k <=> (\pi_1 p)) = Comparison.Less \Disjunction (&k <=> (\pi_1 p)) = Comparison.Equal
-        -> find &k (intersect &f n o) = None.
+    : \forall (p : K \Product V) (n : \List[K \Product V]) (o : \List[K \Product V]),
+        List.All (\fun (x : K \Product V) . ((\pi_1 p) \precedes (\pi_1 x)) = true) n
+        -> (k <=> (\pi_1 p)) = Comparison.Less \Disjunction (k <=> (\pi_1 p)) = Comparison.Equal
+        -> find k (intersect f n o) = None.
   {
     intros p n o a d.
-    let proof a' := bound &f (\pi_1 &p) &n &o &a.
-    match &d with | c | c end.
-    - modus aequans (Ordered.Law.comparison.strict.specification &k (\pi_1 &p)), &c |- kp.
-      modus aequans (Ordered.reflection &k (\pi_1 &p)), &kp |- kp'.
+    let proof a' := bound f (\pi_1 p) n o a.
+    match d with | c | c end.
+    - modus aequans (Ordered.Law.comparison.strict.specification k (\pi_1 p)), c |- kp.
+      modus aequans (Ordered.reflection k (\pi_1 p)), kp |- kp'.
       let proof below
         := List.Law.quantification.all.monotonicity
-            (\fun (x : &K \Product &V) (h : ((\pi_1 &p) \precedes (\pi_1 x)) = true) .
-              Ordered.Law.order.strict.transitivity &k (\pi_1 &p) (\pi_1 x) &kp' h)
-            &a'.
-      ipso (search.lower &k _ &below).
-    - modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &p)), &c |- kp.
-      leibniz (symm &kp) in &a'.
-      ipso (search.lower &k _ &a').
+            (\fun (x : K \Product V) (h : ((\pi_1 p) \precedes (\pi_1 x)) = true) .
+              Ordered.Law.order.strict.transitivity k (\pi_1 p) (\pi_1 x) kp' h)
+            a'.
+      ipso (search.lower k _ below).
+    - modus aequans (Ordered.Law.comparison.equality.specification k (\pi_1 p)), c |- kp.
+      leibniz (symm kp) in a'.
+      ipso (search.lower k _ a').
   }
-  match &l with | | p l' by IH1 end by List.induction.
+  match l with | | p l' by IH1 end by List.induction.
   - intros m sl.
     quod idem est.
   - intro m.
-    match &m with | | q m' by IH2 end by List.induction.
+    match m with | | q m' by IH2 end by List.induction.
     + intro sl.
       simpl.
-      match (&k <=> (\pi_1 &p)) with | Less | Equal | Greater end |- c.
+      match (k <=> (\pi_1 p)) with | Less | Equal | Greater end |- c.
       * quod idem est.
       * quod idem est.
-      * match (find &k &l') with | | a end; quod idem est.
+      * match (find k l') with | | a end; quod idem est.
     + intro sl.
-      let proof sl0 := simpl &sl.
-      match &sl0 with | pl sl' end.
-      leibniz (list.intersecting.case.recurrence &f &p &q &l' &m') in |- *.
+      let proof sl0 := simpl sl.
+      match sl0 with | pl sl' end.
+      leibniz (list.intersecting.case.recurrence f p q l' m') in |- *.
       simpl.
-      match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
-      * modus aequans (Ordered.Law.comparison.strict.specification (\pi_1 &p) (\pi_1 &q)), &e
+      match ((\pi_1 p) <=> (\pi_1 q)) with | Less | Equal | Greater end |- e.
+      * modus aequans (Ordered.Law.comparison.strict.specification (\pi_1 p) (\pi_1 q)), e
           |- pq.
-        match (&k <=> (\pi_1 &p)) with | Less | Equal | Greater end |- c.
-        -- ipso (&tail &p &l' (&q :: &m') &pl (&c \disj _)).
-        -- modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &p)), &c |- kp.
-           let proof none := &tail &p &l' (&q :: &m') &pl (_ \disj &c).
-           leibniz &none in |- *.
-           leibniz &kp in |- *.
-           modus aequans (Ordered.Law.comparison.strict.specification (\pi_1 &p) (\pi_1 &q)), &pq
-             |- c'.
-           leibniz &c' in |- *.
-           quod idem est.
-        -- ipso (&IH1 (&q :: &m') &sl').
-      * modus aequans (Ordered.Law.comparison.equality.specification (\pi_1 &p) (\pi_1 &q)), &e
+        match (k <=> (\pi_1 p)) with | Less | Equal | Greater end |- c.
+        -- ipso (tail p l' (q :: m') pl (c \disj _)).
+        --
+          modus aequans (Ordered.Law.comparison.equality.specification k (\pi_1 p)), c |- kp.
+          let proof none := tail p l' (q :: m') pl (_ \disj c).
+          leibniz none in |- *.
+          leibniz kp in |- *.
+          modus aequans (Ordered.Law.comparison.strict.specification (\pi_1 p) (\pi_1 q)), pq
+            |- c'.
+          leibniz c' in |- *.
+          quod idem est.
+        -- ipso (IH1 (q :: m') sl').
+      * modus aequans (Ordered.Law.comparison.equality.specification (\pi_1 p) (\pi_1 q)), e
           |- pq.
         unfold find in |- *.
         simpl.
-        leibniz (symm &pq) in |- *.
-        match (&k <=> (\pi_1 &p)) with | Less | Equal | Greater end |- c.
+        leibniz (symm pq) in |- *.
+        match (k <=> (\pi_1 p)) with | Less | Equal | Greater end |- c.
         -- quod idem est.
         -- quod idem est.
-        -- ipso (&IH1 &m' &sl').
+        -- ipso (IH1 m' sl').
       * modus aequans
-          (Ordered.Law.comparison.strict.transposition.specification (\pi_1 &p) (\pi_1 &q)), &e
+          (Ordered.Law.comparison.strict.transposition.specification (\pi_1 p) (\pi_1 q)), e
           |- qp.
         (* Below the head [p] of the first list, its intersection with the rest finds nothing. *)
         lemma ahead
-          : R &k (\pi_1 &p)
-            -> find &k (intersect &f (&p :: &l') &m') = None
-               \Conjunction (&k <=> (\pi_1 &p)) = Comparison.Less.
+          : R k (\pi_1 p)
+            -> find k (intersect f (p :: l') m') = None
+              \Conjunction (k <=> (\pi_1 p)) = Comparison.Less.
         {
           intro kp.
-          modus aequans (Ordered.reflection &k (\pi_1 &p)), &kp |- kp'.
+          modus aequans (Ordered.reflection k (\pi_1 p)), kp |- kp'.
           let proof rest
             := List.Law.quantification.all.monotonicity
-                (\fun (x : &K \Product &V) (h : ((\pi_1 &p) \precedes (\pi_1 x)) = true) .
-                  Ordered.Law.order.strict.transitivity &k (\pi_1 &p) (\pi_1 x) &kp' h)
-                &pl.
-          let proof none := search.lower &k _ (bound &f &k (&p :: &l') &m' (&kp' \conj &rest)).
-          modus aequans (Ordered.Law.comparison.strict.specification &k (\pi_1 &p)), &kp |- c'.
-          conj &none, &c'.
+                (\fun (x : K \Product V) (h : ((\pi_1 p) \precedes (\pi_1 x)) = true) .
+                  Ordered.Law.order.strict.transitivity k (\pi_1 p) (\pi_1 x) kp' h)
+                pl.
+          let proof none := search.lower k _ (bound f k (p :: l') m' (kp' \conj rest)).
+          modus aequans (Ordered.Law.comparison.strict.specification k (\pi_1 p)), kp |- c'.
+          conj none, c'.
         }
-        match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
-        -- modus aequans (Ordered.Law.comparison.strict.specification &k (\pi_1 &q)), &c |- kq.
-           match (&ahead (Ordered.transitivity &k (\pi_1 &q) (\pi_1 &p) &kq &qp)) with
-           | none c' end.
-           leibniz &c' in |- *.
-           ipso &none.
-        -- modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &q)), &c |- kq.
-           leibniz (symm &kq) in &qp.
-           match (&ahead &qp) with | none c' end.
-           leibniz &c' in |- *.
-           ipso &none.
-        -- ipso (&IH2 &sl).
+        match (k <=> (\pi_1 q)) with | Less | Equal | Greater end |- c.
+        --
+          modus aequans (Ordered.Law.comparison.strict.specification k (\pi_1 q)), c |- kq.
+          match (ahead (Ordered.transitivity k (\pi_1 q) (\pi_1 p) kq qp)) with
+          | none c' end.
+          leibniz c' in |- *.
+          ipso none.
+        --
+          modus aequans (Ordered.Law.comparison.equality.specification k (\pi_1 q)), c |- kq.
+          leibniz (symm kq) in qp.
+          match (ahead qp) with | none c' end.
+          leibniz c' in |- *.
+          ipso none.
+        -- ipso (IH2 sl).
 Qed.
 
 End intersecting. (* Map.Ordered.Law.list.intersecting *)
@@ -1395,8 +1402,8 @@ Theorem order
 Proof.
   intros K E R O V W f l s.
   ipso (modus aequans (List.Law.sortedness.mapping
-            (\fun (a : &K \Product &W) (b : &K \Product &W) . (\pi_1 a) \precedes (\pi_1 b))
-            (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) &l), &s).
+            (\fun (a : K \Product W) (b : K \Product W) . (\pi_1 a) \precedes (\pi_1 b))
+            (\fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) l), s).
 Qed.
 
 End mapping. (* Map.Ordered.Law.list.mapping *)
@@ -1430,19 +1437,19 @@ Lemma loop
           (list.push c t) a.
 Proof.
   intros K E R O V t.
-  match &t with | Nil | Cons o (t' by IH) end by List.induction.
+  match t with | Nil | Cons o (t' by IH) end by List.induction.
   - intros c a.
     quod idem est.
   - intros c a.
-    match &o with | None | Some q end; try? [quod idem est].
+    match o with | None | Some q end; try? [quod idem est].
     apply \delta-reduction list.push to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
     leibniz
-      -> (&IH (list.merge (\right) &q &c) (None :: &a)),
-      -> (&IH (list.merge (\right) &q &c) (None :: []))
+      -> (IH (list.merge (\right) q c) (None :: a)),
+      -> (IH (list.merge (\right) q c) (None :: []))
       in |- *.
     quod idem est.
 Qed.
@@ -1473,8 +1480,8 @@ Theorem recurrence
         end.
 Proof.
   intros K E R O V r o s.
-  match &o with | None | Some q end; try? [quod idem est].
-  ipso (list.stacking.loop &s (list.merge (\right) &q &r) (None :: [])).
+  match o with | None | Some q end; try? [quod idem est].
+  ipso (list.stacking.loop s (list.merge (\right) q r) (None :: [])).
 Qed.
 
 End case. (* Map.Ordered.Law.list.stacking.push.case *)
@@ -1506,7 +1513,7 @@ Theorem recurrence
         end.
 Proof.
   intros K E R O V o s.
-  ipso (List.Law.folding.right.case.recurrence _ _ &o &s).
+  ipso (List.Law.folding.right.case.recurrence _ _ o s).
 Qed.
 
 End case. (* Map.Ordered.Law.list.stacking.flush.case *)
@@ -1538,18 +1545,18 @@ Theorem order
           (push r s).
 Proof.
   intros K E R O V r s.
-  extro &r.
-  match &s with | | o s' by IH end by List.induction.
+  extro r.
+  match s with | | o s' by IH end by List.induction.
   - intros r kr a.
-    ipso (&kr \conj \verum).
+    ipso (kr \conj \verum).
   - intros r kr a.
-    simpl &a.
-    match &a with | po as' end.
-    match &o with | | q end.
-    + conj &kr, &as'.
-    + leibniz (list.stacking.push.case.recurrence &r (Some &q) &s') in |- *.
-      ipso (\verum \conj (&IH (merge (\right) &q &r)
-                      (merging.order _ &q &r &po &kr) &as')).
+    simpl a.
+    match a with | po as' end.
+    match o with | | q end.
+    + conj kr, as'.
+    + leibniz (list.stacking.push.case.recurrence r (Some q) s') in |- *.
+      ipso (\verum \conj (IH (merge (\right) q r)
+                      (merging.order _ q r po kr) as')).
 Qed.
 
 (* Map.Ordered.Law.list.stacking.flattening *)
@@ -1570,16 +1577,16 @@ Theorem flattening
           (flush s).
 Proof.
   intros K E R O V s.
-  match &s with | | o s' by IH end by List.induction.
+  match s with | | o s' by IH end by List.induction.
   - intro a.
     ipso \verum.
   - intro a.
-    leibniz (list.stacking.flush.case.recurrence &o &s') in |- *.
-    simpl &a.
-    match &a with | po as' end.
-    match &o with | | q end.
-    + ipso (&IH &as').
-    + ipso (merging.order _ _ &q (&IH &as') &po).
+    leibniz (list.stacking.flush.case.recurrence o s') in |- *.
+    simpl a.
+    match a with | po as' end.
+    match o with | | q end.
+    + ipso (IH as').
+    + ipso (merging.order _ _ q (IH as') po).
 Qed.
 
 (* Map.Ordered.Law.list.stacking.iteration *)
@@ -1608,11 +1615,11 @@ Theorem iteration
             s l).
 Proof.
   intros K E R O V l.
-  match &l with | | p l' by IH end by List.induction.
+  match l with | | p l' by IH end by List.induction.
   - intros s a.
-    ipso &a.
+    ipso a.
   - intros s a.
-    ipso (&IH (push (&p :: []) &s) (order (&p :: []) &s (\verum \conj \verum) &a)).
+    ipso (IH (push (p :: []) s) (order (p :: []) s (\verum \conj \verum) a)).
 Qed.
 
 (* A run pushed onto a stack stands over the earlier runs at a key of both. *)
@@ -1625,41 +1632,41 @@ Theorem retrieval
 Proof.
   intros K E R O V k r s.
   lemma assoc
-    : \forall (a : Option &V) (b : Option &V) (c : Option &V),
+    : \forall (a : Option V) (b : Option V) (c : Option V),
         Option.adjoin (\right) (Option.adjoin (\right) a b)
           c
         = Option.adjoin (\right) a
           (Option.adjoin (\right) b c).
   {
     intros a b c.
-    match &a with | | x end; match &b with | | y end; match &c with | | z end; quod idem est.
+    match a with | | x end; match b with | | y end; match c with | | z end; quod idem est.
   }
-  extro &r.
-  match &s with | | o s' by IH end by List.induction.
+  extro r.
+  match s with | | o s' by IH end by List.induction.
   - intro r.
     quod idem est.
   - intro r.
-    match &o with | | q end.
-    + leibniz (list.stacking.push.case.recurrence &r None &s') in |- *.
+    match o with | | q end.
+    + leibniz (list.stacking.push.case.recurrence r None s') in |- *.
       apply \iota-reduction to |- *.
       leibniz
-        -> (list.stacking.flush.case.recurrence (Some &r) &s'),
-        -> (list.stacking.flush.case.recurrence None &s')
+        -> (list.stacking.flush.case.recurrence (Some r) s'),
+        -> (list.stacking.flush.case.recurrence None s')
         in |- *.
-      ipso (merging.retrieval (\right) &k (flush &s') &r).
-    + leibniz (list.stacking.push.case.recurrence &r (Some &q) &s') in |- *.
+      ipso (merging.retrieval (\right) k (flush s') r).
+    + leibniz (list.stacking.push.case.recurrence r (Some q) s') in |- *.
       apply \iota-reduction to |- *.
       leibniz
-        -> (list.stacking.flush.case.recurrence None (push (merge (\right) &q &r) &s')),
-        -> (list.stacking.flush.case.recurrence (Some &q) &s')
+        -> (list.stacking.flush.case.recurrence None (push (merge (\right) q r) s')),
+        -> (list.stacking.flush.case.recurrence (Some q) s')
         in |- *.
-      let proof ih := &IH (merge (\right) &q &r).
-      let proof m1 := merging.retrieval (\right) &k &q &r.
-      let proof m2 := merging.retrieval (\right) &k (flush &s') &q.
-      leibniz &m1 in &ih.
-      leibniz (symm (&assoc (find &k (flush &s')) (find &k &q) (find &k &r))) in &ih.
-      leibniz (symm &m2) in &ih.
-      ipso &ih.
+      let proof ih := IH (merge (\right) q r).
+      let proof m1 := merging.retrieval (\right) k q r.
+      let proof m2 := merging.retrieval (\right) k (flush s') q.
+      leibniz m1 in ih.
+      leibniz (symm (assoc (find k (flush s')) (find k q) (find k r))) in ih.
+      leibniz (symm m2) in ih.
+      ipso ih.
 Qed.
 
 End stacking. (* Map.Ordered.Law.list.stacking *)
@@ -1675,107 +1682,107 @@ Theorem extensionality
       -> l = m.
 Proof.
   intros K E R O V l.
-  lemma at_key : \forall (n : \List[&K \Product &V]) (p : &K \Product &V),
+  lemma at_key : \forall (n : \List[K \Product V]) (p : K \Product V),
     find (\pi_1 p) (p :: n) = Some (\pi_2 p).
   {
     intros n p.
     simpl.
-    leibniz (Ordered.Law.comparison.reflexivity (\pi_1 &p)) in |- *.
+    leibniz (Ordered.Law.comparison.reflexivity (\pi_1 p)) in |- *.
     quod idem est.
   }
   (* At or below the key of [p], pairs whose keys are above it find nothing. *)
   lemma tail
-    : \forall (n : \List[&K \Product &V]) (p : &K \Product &V) (k : &K),
-        List.All (\fun (x : &K \Product &V) . ((\pi_1 p) \precedes (\pi_1 x)) = true) n
+    : \forall (n : \List[K \Product V]) (p : K \Product V) (k : K),
+        List.All (\fun (x : K \Product V) . ((\pi_1 p) \precedes (\pi_1 x)) = true) n
         -> (k <=> (\pi_1 p)) = Comparison.Less \Disjunction (k <=> (\pi_1 p)) = Comparison.Equal
         -> find k n = None.
   {
     intros n p k a d.
-    match &d with | c | c end.
-    - modus aequans (Ordered.Law.comparison.strict.specification &k (\pi_1 &p)), &c |- kp.
-      modus aequans (Ordered.reflection &k (\pi_1 &p)), &kp |- kp'.
+    match d with | c | c end.
+    - modus aequans (Ordered.Law.comparison.strict.specification k (\pi_1 p)), c |- kp.
+      modus aequans (Ordered.reflection k (\pi_1 p)), kp |- kp'.
       let proof below
         := List.Law.quantification.all.monotonicity
-            (\fun (x : &K \Product &V) (h : ((\pi_1 &p) \precedes (\pi_1 x)) = true) .
-              Ordered.Law.order.strict.transitivity &k (\pi_1 &p) (\pi_1 x) &kp' h)
-            &a.
-      ipso (search.lower &k &n &below).
-    - modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &p)), &c |- kp.
-      leibniz (symm &kp) in &a.
-      ipso (search.lower &k &n &a).
+            (\fun (x : K \Product V) (h : ((\pi_1 p) \precedes (\pi_1 x)) = true) .
+              Ordered.Law.order.strict.transitivity k (\pi_1 p) (\pi_1 x) kp' h)
+            a.
+      ipso (search.lower k n below).
+    - modus aequans (Ordered.Law.comparison.equality.specification k (\pi_1 p)), c |- kp.
+      leibniz (symm kp) in a.
+      ipso (search.lower k n a).
   }
-  match &l with | | p l' by IH end by List.induction.
+  match l with | | p l' by IH end by List.induction.
   - intro m.
-    match &m with | | q m' end.
+    match m with | | q m' end.
     + intros sl sm h.
       quod idem est.
     + intros sl sm h.
-      let proof hq := &h (\pi_1 &q).
-      leibniz (&at_key &m' &q) in &hq.
-      ex &hq quodlibet.
+      let proof hq := h (\pi_1 q).
+      leibniz (at_key m' q) in hq.
+      ex hq quodlibet.
   - intro m.
-    match &m with | | q m' end.
+    match m with | | q m' end.
     + intros sl sm h.
-      let proof hp := &h (\pi_1 &p).
-      leibniz (&at_key &l' &p) in &hp.
-      ex &hp quodlibet.
+      let proof hp := h (\pi_1 p).
+      leibniz (at_key l' p) in hp.
+      ex hp quodlibet.
     + intros sl sm h.
-      let proof sl0 := simpl &sl.
-      let proof sm0 := simpl &sm.
-      match &sl0 with | pl sl' end.
-      match &sm0 with | qm sm' end.
-      match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end |- e.
-      * let proof hp := &h (\pi_1 &p).
-        leibniz (&at_key &l' &p) in &hp.
-        unfold find in &hp.
-        leibniz &e in &hp.
-        ex &hp quodlibet.
-      * modus aequans (Ordered.Law.comparison.equality.specification (\pi_1 &p) (\pi_1 &q)), &e
+      let proof sl0 := simpl sl.
+      let proof sm0 := simpl sm.
+      match sl0 with | pl sl' end.
+      match sm0 with | qm sm' end.
+      match ((\pi_1 p) <=> (\pi_1 q)) with | Less | Equal | Greater end |- e.
+      * let proof hp := h (\pi_1 p).
+        leibniz (at_key l' p) in hp.
+        unfold find in hp.
+        leibniz e in hp.
+        ex hp quodlibet.
+      * modus aequans (Ordered.Law.comparison.equality.specification (\pi_1 p) (\pi_1 q)), e
           |- pq.
-        let proof hp := &h (\pi_1 &p).
-        leibniz (&at_key &l' &p) in &hp.
-        unfold find in &hp.
-        leibniz &e in &hp.
-        let proof vq := Option.Law.some.injectivity &hp.
-        lemma heads : &p = &q.
+        let proof hp := h (\pi_1 p).
+        leibniz (at_key l' p) in hp.
+        unfold find in hp.
+        leibniz e in hp.
+        let proof vq := Option.Law.some.injectivity hp.
+        lemma heads : p = q.
         {
-          match &p with | introduction a x end.
-          match &q with | introduction b y end.
-          simpl &pq, &vq.
+          match p with | introduction a x end.
+          match q with | introduction b y end.
+          simpl pq, vq.
           leibniz
-            -> &pq,
-            -> &vq
+            -> pq,
+            -> vq
             in |- *.
           quod idem est.
         }
-        lemma tails : \forall (k : &K), find k &l' = find k &m'.
+        lemma tails : \forall (k : K), find k l' = find k m'.
         {
           intro k.
-          let proof hk := &h &k.
-          unfold find in &hk.
-          leibniz (symm &pq) in &hk.
-          match (&k <=> (\pi_1 &p)) with | Less | Equal | Greater end |- c.
-          - leibniz (symm &pq) in &qm.
+          let proof hk := h k.
+          unfold find in hk.
+          leibniz (symm pq) in hk.
+          match (k <=> (\pi_1 p)) with | Less | Equal | Greater end |- c.
+          - leibniz (symm pq) in qm.
             ipso
-              (trans (&tail &l' &p &k &pl (&c \disj _)), (symm (&tail &m' &p &k &qm (&c \disj _)))).
-          - leibniz (symm &pq) in &qm.
+              (trans (tail l' p k pl (c \disj _)), (symm (tail m' p k qm (c \disj _)))).
+          - leibniz (symm pq) in qm.
             ipso
-              (trans (&tail &l' &p &k &pl (_ \disj &c)), (symm (&tail &m' &p &k &qm (_ \disj &c)))).
-          - ipso &hk.
+              (trans (tail l' p k pl (_ \disj c)), (symm (tail m' p k qm (_ \disj c)))).
+          - ipso hk.
         }
-        leibniz &heads in |- *.
-        leibniz (&IH &m' &sl' &sm' &tails) in |- *.
+        leibniz heads in |- *.
+        leibniz (IH m' sl' sm' tails) in |- *.
         quod idem est.
-      * let proof hq := &h (\pi_1 &q).
-        leibniz (&at_key &m' &q) in &hq.
-        unfold find in &hq.
+      * let proof hq := h (\pi_1 q).
+        leibniz (at_key m' q) in hq.
+        unfold find in hq.
         modus aequans
-          (Ordered.Law.comparison.strict.transposition.specification (\pi_1 &p) (\pi_1 &q)), &e
+          (Ordered.Law.comparison.strict.transposition.specification (\pi_1 p) (\pi_1 q)), e
           |- qp.
-        modus aequans (Ordered.Law.comparison.strict.specification (\pi_1 &q) (\pi_1 &p)), &qp
+        modus aequans (Ordered.Law.comparison.strict.specification (\pi_1 q) (\pi_1 p)), qp
           |- c.
-        leibniz &c in &hq.
-        ex &hq quodlibet.
+        leibniz c in hq.
+        ex hq quodlibet.
 Qed.
 
 End list. (* Map.Ordered.Law.list *)
@@ -1791,24 +1798,24 @@ Theorem membership
       Map.Ordered.tree.find k t = Some v -> (k \product v) \in t.
 Proof.
   intros K E R O V k v t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
+  match t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - intro h.
-    ex &h quodlibet.
-  - match &b with | introduction bk bv end.
+    ex h quodlibet.
+  - match b with | introduction bk bv end.
     simpl.
-    match (&k <=> &bk) with | Less | Equal | Greater end |- c.
+    match (k <=> bk) with | Less | Equal | Greater end |- c.
     + intro h.
-      ipso ((&IHl &h) \disj _).
+      ipso ((IHl h) \disj _).
     + intro h.
-      modus aequans (Ordered.Law.comparison.equality.specification &k &bk), &c |- kb.
-      let proof vb := Option.Law.some.injectivity &h.
+      modus aequans (Ordered.Law.comparison.equality.specification k bk), c |- kb.
+      let proof vb := Option.Law.some.injectivity h.
       leibniz
-        -> &kb,
-        -> &vb
+        -> kb,
+        -> vb
         in |- *.
       ipso (_ \disj ((Identity.reflexivity _) \disj _)).
     + intro h.
-      ipso (_ \disj (_ \disj (&IHr &h))).
+      ipso (_ \disj (_ \disj (IHr h))).
 Qed.
 
 Module search. (* Map.Ordered.Law.tree.search *)
@@ -1824,62 +1831,62 @@ Theorem conversion
       -> Map.Ordered.tree.find k t = Map.Ordered.list.find k (t \into \List[K \Product V]).
 Proof.
   intros K E R O V k t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
+  match t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - intro o.
     quod idem est.
   - intro o.
-    let proof o1 := &o.
-    leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 &l &b &r) in &o1.
-    let proof o0 := simpl &o1.
-    match &o0 with | al rest end.
-    match &rest with | ar rest' end.
-    match &rest' with | ol or end.
-    modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &al |- below.
+    let proof o1 := o.
+    leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 l b r) in o1.
+    let proof o0 := simpl o1.
+    match o0 with | al rest end.
+    match rest with | ar rest' end.
+    match rest' with | ol or end.
+    modus aequans (Tree.Binary.Law.quantification.all.specification _ _), al |- below.
     lemma inside
-      : \forall (q : &K \Product &V),
-          (q \in (&l \into \List[&K \Product &V])) -> ((\pi_1 q) \precedes (\pi_1 &b)) = true.
+      : \forall (q : K \Product V),
+          (q \in (l \into \List[K \Product V])) -> ((\pi_1 q) \precedes (\pi_1 b)) = true.
     {
       intros q m.
-      modus aequans (Tree.Binary.Law.conversion.membership _ _), &m |- c.
+      modus aequans (Tree.Binary.Law.conversion.membership _ _), m |- c.
       let proof lq :=
-        &below (\pi_1 &q) (Tree.Binary.Law.mapping.preservation.membership \pi_1 &q &l &c).
-      ipso (modus aequans (Ordered.reflection (\pi_1 &q) (\pi_1 &b)), &lq).
+        below (\pi_1 q) (Tree.Binary.Law.mapping.preservation.membership \pi_1 q l c).
+      ipso (modus aequans (Ordered.reflection (\pi_1 q) (\pi_1 b)), lq).
     }
-    let proof front := List.Law.quantification.all.backward.specification &inside.
+    let proof front := List.Law.quantification.all.backward.specification inside.
     simpl.
-    leibniz (Tree.Binary.Law.conversion.into.list.case.recurrence &l &b &r) in |- *.
-    match (&k <=> (\pi_1 &b)) with | Less | Equal | Greater end |- c.
+    leibniz (Tree.Binary.Law.conversion.into.list.case.recurrence l b r) in |- *.
+    match (k <=> (\pi_1 b)) with | Less | Equal | Greater end |- c.
     + lemma none
-        : Map.Ordered.list.find &k (&b :: (&r \into \List[&K \Product &V])) = None.
+        : Map.Ordered.list.find k (b :: (r \into \List[K \Product V])) = None.
       {
         simpl.
-        leibniz &c in |- *.
+        leibniz c in |- *.
         quod idem est.
       }
-      let proof p := list.search.prefix &k (&l \into \List[&K \Product &V]) _ &none.
-      ipso (trans (&IHl &ol), (symm &p)).
-    + modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &b)), &c |- kb.
-      leibniz (symm &kb) in &front.
-      let proof s := list.search.suffix &k (&l \into \List[&K \Product &V])
-        (&b :: (&r \into \List[&K \Product &V])) &front.
-      leibniz &s in |- *.
+      let proof p := list.search.prefix k (l \into \List[K \Product V]) _ none.
+      ipso (trans (IHl ol), (symm p)).
+    + modus aequans (Ordered.Law.comparison.equality.specification k (\pi_1 b)), c |- kb.
+      leibniz (symm kb) in front.
+      let proof s := list.search.suffix k (l \into \List[K \Product V])
+        (b :: (r \into \List[K \Product V])) front.
+      leibniz s in |- *.
       simpl.
-      leibniz &c in |- *.
+      leibniz c in |- *.
       quod idem est.
-    + modus aequans (Ordered.Law.comparison.strict.transposition.specification &k (\pi_1 &b)), &c
+    + modus aequans (Ordered.Law.comparison.strict.transposition.specification k (\pi_1 b)), c
         |- bk.
-      modus aequans (Ordered.reflection (\pi_1 &b) &k), &bk |- bk'.
+      modus aequans (Ordered.reflection (\pi_1 b) k), bk |- bk'.
       let proof front'
         := List.Law.quantification.all.monotonicity
-            (\fun (q : &K \Product &V) (h : ((\pi_1 q) \precedes (\pi_1 &b)) = true) .
-              Ordered.Law.order.strict.transitivity (\pi_1 q) (\pi_1 &b) &k h &bk')
-            &front.
-      let proof s := list.search.suffix &k (&l \into \List[&K \Product &V])
-        (&b :: (&r \into \List[&K \Product &V])) &front'.
-      leibniz &s in |- *.
+            (\fun (q : K \Product V) (h : ((\pi_1 q) \precedes (\pi_1 b)) = true) .
+              Ordered.Law.order.strict.transitivity (\pi_1 q) (\pi_1 b) k h bk')
+            front.
+      let proof s := list.search.suffix k (l \into \List[K \Product V])
+        (b :: (r \into \List[K \Product V])) front'.
+      leibniz s in |- *.
       simpl.
-      leibniz &c in |- *.
-      ipso (&IHr &or).
+      leibniz c in |- *.
+      ipso (IHr or).
 Qed.
 
 End search. (* Map.Ordered.Law.tree.search *)
@@ -1898,7 +1905,7 @@ Lemma keys
       = \pi_1 \map (t \into \List[K \Product V]).
 Proof.
   intros K V t.
-  ipso (Tree.Binary.Law.conversion.mapping \pi_1 &t).
+  ipso (Tree.Binary.Law.conversion.mapping \pi_1 t).
 Qed.
 
 (* Map.Ordered.Law.assertion.building *)
@@ -1909,13 +1916,13 @@ Theorem building
       -> Assert (Tree.Bst.test.ordered (\pi_1 \map (Tree.Canonical.build l))).
 Proof.
   intros K E R O V l s.
-  let proof mapped := modus aequans (List.Law.sortedness.mapping (\precedes) \pi_1 &l), &s.
+  let proof mapped := modus aequans (List.Law.sortedness.mapping (\precedes) \pi_1 l), s.
   leibniz
-    <- (Tree.Canonical.Law.building.flattening &l),
-    <- (keys (Tree.Canonical.build &l))
-    in &mapped.
-  let proof o := modus aequans (Tree.Bst.Law.order.characterization _), &mapped.
-  ipso (modus aequans (Tree.Bst.Law.order.reflection _), &o).
+    <- (Tree.Canonical.Law.building.flattening l),
+    <- (keys (Tree.Canonical.build l))
+    in mapped.
+  let proof o := modus aequans (Tree.Bst.Law.order.characterization _), mapped.
+  ipso (modus aequans (Tree.Bst.Law.order.reflection _), o).
 Qed.
 
 (* Map.Ordered.Law.assertion.order *)
@@ -1928,10 +1935,10 @@ Theorem order
           (t \into \List[K \Product V]).
 Proof.
   intros K E R O V t p.
-  let proof o := modus aequans (Tree.Bst.Law.order.reflection _), &p.
-  let proof s := modus aequans (Tree.Bst.Law.order.characterization _), &o.
-  leibniz (keys &t) in &s.
-  ipso (modus aequans (List.Law.sortedness.mapping (\precedes) \pi_1 _), &s).
+  let proof o := modus aequans (Tree.Bst.Law.order.reflection _), p.
+  let proof s := modus aequans (Tree.Bst.Law.order.characterization _), o.
+  leibniz (keys t) in s.
+  ipso (modus aequans (List.Law.sortedness.mapping (\precedes) \pi_1 _), s).
 Qed.
 
 (* Map.Ordered.Law.assertion.search *)
@@ -1942,7 +1949,7 @@ Theorem search
       -> Tree.Bst.Ordered R (\pi_1 \map t).
 Proof.
   intros K E R O V t p.
-  ipso (modus aequans (Tree.Bst.Law.order.reflection _), &p).
+  ipso (modus aequans (Tree.Bst.Law.order.reflection _), p).
 Qed.
 
 End assertion. (* Map.Ordered.Law.assertion *)
@@ -2476,62 +2483,67 @@ Lemma found
       -> (Map.Ordered.list.find k l = Some v \Biconditional (k \product v) \in l).
 Proof.
   intros K E R O V k v l.
-  match &l with | | q l' by IH end by List.induction.
+  match l with | | q l' by IH end by List.induction.
   - intro s.
     simpl.
-    divide et impera; intro h; ex &h quodlibet.
+    divide et impera; intro h; ex h quodlibet.
   - intro s.
-    let proof s0 := simpl &s.
-    match &s0 with | ql sl end.
-    let proof rest := &IH &sl.
-    match &q with | introduction a x end.
+    let proof s0 := simpl s.
+    match s0 with | ql sl end.
+    let proof rest := IH sl.
+    match q with | introduction a x end.
     simpl.
-    match (&k <=> &a) with | Less | Equal | Greater end |- c.
-    + modus aequans (Ordered.Law.comparison.strict.specification &k &a), &c |- ka.
+    match (k <=> a) with | Less | Equal | Greater end |- c.
+    + modus aequans (Ordered.Law.comparison.strict.specification k a), c |- ka.
       divide et impera.
       * intro h.
-        ex &h quodlibet.
+        ex h quodlibet.
       * intro d.
-        leibniz (List.Law.membership.case.recurrence (&k \product &v) (&a \product &x) &l') in &d.
-        match &d with | e | inside end.
-        -- let proof ea : &k = &a := congru \pi_1, &e.
-           leibniz &ea in &ka.
-           ex (Ordered.irreflexivity &a &ka) quodlibet.
-        -- let proof ak := List.Law.quantification.all.forward.specification &ql _ &inside.
-           simpl &ak.
-           modus aequans (Ordered.reflection &a &k), &ak |- ak'.
-           ex (Order.Partial.Strict.Law.asymmetry &k &a &ka &ak') quodlibet.
-    + modus aequans (Ordered.Law.comparison.equality.specification &k &a), &c |- ka.
+        leibniz (List.Law.membership.case.recurrence (k \product v) (a \product x) l') in d.
+        match d with | e | inside end.
+        --
+          let proof ea : k = a := congru \pi_1, e.
+          leibniz ea in ka.
+          ex (Ordered.irreflexivity a ka) quodlibet.
+        --
+          let proof ak := List.Law.quantification.all.forward.specification ql _ inside.
+          simpl ak.
+          modus aequans (Ordered.reflection a k), ak |- ak'.
+          ex (Order.Partial.Strict.Law.asymmetry k a ka ak') quodlibet.
+    + modus aequans (Ordered.Law.comparison.equality.specification k a), c |- ka.
       divide et impera.
       * intro h.
-        let proof xv := Option.Law.some.injectivity &h.
+        let proof xv := Option.Law.some.injectivity h.
         leibniz
-          -> &ka,
-          -> &xv
+          -> ka,
+          -> xv
           in |- *.
         disj (Identity.reflexivity _), _.
       * intro d.
-        leibniz (List.Law.membership.case.recurrence (&k \product &v) (&a \product &x) &l') in &d.
-        match &d with | e | inside end.
-        -- let proof ev : &v = &x := congru \pi_2, &e.
-           leibniz &ev in |- *.
-           quod idem est.
-        -- let proof ak := List.Law.quantification.all.forward.specification &ql _ &inside.
-           simpl &ak.
-           leibniz &ka in &ak.
-           leibniz (Ordered.Law.order.strict.irreflexivity &a) in &ak.
-           ex &ak quodlibet.
-    + modus aequans (Ordered.Law.comparison.strict.transposition.specification &k &a), &c |- ak.
+        leibniz (List.Law.membership.case.recurrence (k \product v) (a \product x) l') in d.
+        match d with | e | inside end.
+        --
+          let proof ev : v = x := congru \pi_2, e.
+          leibniz ev in |- *.
+          quod idem est.
+        --
+          let proof ak := List.Law.quantification.all.forward.specification ql _ inside.
+          simpl ak.
+          leibniz ka in ak.
+          leibniz (Ordered.Law.order.strict.irreflexivity a) in ak.
+          ex ak quodlibet.
+    + modus aequans (Ordered.Law.comparison.strict.transposition.specification k a), c |- ak.
       divide et impera.
       * intro h.
-        ipso (_ \disj (modus aequans &rest, &h)).
+        ipso (_ \disj (modus aequans rest, h)).
       * intro d.
-        leibniz (List.Law.membership.case.recurrence (&k \product &v) (&a \product &x) &l') in &d.
-        match &d with | e | inside end.
-        -- let proof ea : &k = &a := congru \pi_1, &e.
-           leibniz &ea in &ak.
-           ex (Ordered.irreflexivity &a &ak) quodlibet.
-        -- ipso (modus aequans &rest, &inside).
+        leibniz (List.Law.membership.case.recurrence (k \product v) (a \product x) l') in d.
+        match d with | e | inside end.
+        --
+          let proof ea : k = a := congru \pi_1, e.
+          leibniz ea in ak.
+          ex (Ordered.irreflexivity a ak) quodlibet.
+        -- ipso (modus aequans rest, inside).
 Qed.
 
 (* In pairs whose keys increase, a filter by [p] keeps the value at [k] exactly when [p]
@@ -2548,76 +2560,76 @@ Lemma filtered
              \bind (\fun (v : V) . match p k v with | true => Some v | false => None end).
 Proof.
   intros K E R O V p k l.
-  match &l with | | q l' by IH end by List.induction.
+  match l with | | q l' by IH end by List.induction.
   - intro s.
     quod idem est.
   - intro s.
-    let proof s0 := simpl &s.
-    match &s0 with | ql sl end.
-    let proof rest := &IH &sl.
+    let proof s0 := simpl s.
+    match s0 with | ql sl end.
+    let proof rest := IH sl.
     (* A filter of the tail finds nothing at or below the key of [q]. *)
     lemma below
-      : (&k <=> (\pi_1 &q)) = Comparison.Less \Disjunction (&k <=> (\pi_1 &q)) = Comparison.Equal
-        -> Map.Ordered.list.find &k
-             (List.filter (\fun (x : &K \Product &V) . &p (\pi_1 x) (\pi_2 x)) &l')
-           = None.
+      : (k <=> (\pi_1 q)) = Comparison.Less \Disjunction (k <=> (\pi_1 q)) = Comparison.Equal
+        -> Map.Ordered.list.find k
+            (List.filter (\fun (x : K \Product V) . p (\pi_1 x) (\pi_2 x)) l')
+          = None.
     {
       intro d.
       lemma kept
-        : \forall (x : &K \Product &V),
-            (x \in List.filter (\fun (y : &K \Product &V) . &p (\pi_1 y) (\pi_2 y)) &l')
-            -> ((\pi_1 &q) \precedes (\pi_1 x)) = true.
+        : \forall (x : K \Product V),
+            (x \in List.filter (\fun (y : K \Product V) . p (\pi_1 y) (\pi_2 y)) l')
+            -> ((\pi_1 q) \precedes (\pi_1 x)) = true.
       {
         intros x m.
-        modus aequans (List.Law.filtering.specification _ _ _), &m |- parts.
-        match &parts with | xl _ end.
-        ipso (List.Law.quantification.all.forward.specification &ql _ &xl).
+        modus aequans (List.Law.filtering.specification _ _ _), m |- parts.
+        match parts with | xl _ end.
+        ipso (List.Law.quantification.all.forward.specification ql _ xl).
       }
-      let proof a := List.Law.quantification.all.backward.specification &kept.
-      match &d with | c | c end.
-      - modus aequans (Ordered.Law.comparison.strict.specification &k (\pi_1 &q)), &c |- kq.
-        modus aequans (Ordered.reflection &k (\pi_1 &q)), &kq |- kq'.
+      let proof a := List.Law.quantification.all.backward.specification kept.
+      match d with | c | c end.
+      - modus aequans (Ordered.Law.comparison.strict.specification k (\pi_1 q)), c |- kq.
+        modus aequans (Ordered.reflection k (\pi_1 q)), kq |- kq'.
         let proof a'
           := List.Law.quantification.all.monotonicity
-              (\fun (x : &K \Product &V) (h : ((\pi_1 &q) \precedes (\pi_1 x)) = true) .
-                Ordered.Law.order.strict.transitivity &k (\pi_1 &q) (\pi_1 x) &kq' h)
-              &a.
-        ipso (Law1.list.search.lower &k _ &a').
-      - modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &q)), &c |- kq.
-        leibniz (symm &kq) in &a.
-        ipso (Law1.list.search.lower &k _ &a).
+              (\fun (x : K \Product V) (h : ((\pi_1 q) \precedes (\pi_1 x)) = true) .
+                Ordered.Law.order.strict.transitivity k (\pi_1 q) (\pi_1 x) kq' h)
+              a.
+        ipso (Law1.list.search.lower k _ a').
+      - modus aequans (Ordered.Law.comparison.equality.specification k (\pi_1 q)), c |- kq.
+        leibniz (symm kq) in a.
+        ipso (Law1.list.search.lower k _ a).
     }
     leibniz
-      (List.Law.filtering.case.recurrence (\fun (x : &K \Product &V) . &p (\pi_1 x) (\pi_2 x)) &q &l')
+      (List.Law.filtering.case.recurrence (\fun (x : K \Product V) . p (\pi_1 x) (\pi_2 x)) q l')
       in |- *.
     simpl.
-    match (&p (\pi_1 &q) (\pi_2 &q)) with | | end |- t.
+    match (p (\pi_1 q) (\pi_2 q)) with | | end |- t.
     + simpl.
-      match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
+      match (k <=> (\pi_1 q)) with | Less | Equal | Greater end |- c.
       * quod idem est.
-      * modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &q)), &c |- kq.
-        leibniz &kq in |- *.
+      * modus aequans (Ordered.Law.comparison.equality.specification k (\pi_1 q)), c |- kq.
+        leibniz kq in |- *.
         leibniz
-          (Option.Law.binding.some (\pi_2 &q)
-            (\fun (v : &V) . match &p (\pi_1 &q) v with | true => Some v | false => None end))
+          (Option.Law.binding.some (\pi_2 q)
+            (\fun (v : V) . match p (\pi_1 q) v with | true => Some v | false => None end))
           in |- *.
         apply \beta-reduction to |- *.
-        leibniz &t in |- *.
+        leibniz t in |- *.
         quod idem est.
-      * ipso &rest.
-    + match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
-      * ipso (&below ((Identity.reflexivity _) \disj _)).
-      * modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &q)), &c |- kq.
-        leibniz (&below (_ \disj (Identity.reflexivity _))) in |- *.
-        leibniz &kq in |- *.
+      * ipso rest.
+    + match (k <=> (\pi_1 q)) with | Less | Equal | Greater end |- c.
+      * ipso (below ((Identity.reflexivity _) \disj _)).
+      * modus aequans (Ordered.Law.comparison.equality.specification k (\pi_1 q)), c |- kq.
+        leibniz (below (_ \disj (Identity.reflexivity _))) in |- *.
+        leibniz kq in |- *.
         leibniz
-          (Option.Law.binding.some (\pi_2 &q)
-            (\fun (v : &V) . match &p (\pi_1 &q) v with | true => Some v | false => None end))
+          (Option.Law.binding.some (\pi_2 q)
+            (\fun (v : V) . match p (\pi_1 q) v with | true => Some v | false => None end))
           in |- *.
         apply \beta-reduction to |- *.
-        leibniz &t in |- *.
+        leibniz t in |- *.
         quod idem est.
-      * ipso &rest.
+      * ipso rest.
 Qed.
 
 (* The laws of the conversions, joined below with those of the conversion from a list. *)
@@ -2653,8 +2665,8 @@ Theorem order
         (m \into \List[K \Product V]).
 Proof.
   intros K E R O V EV RV OV m.
-  match &m with | introduction t q end.
-  ipso (Law1.assertion.order _ &q).
+  match m with | introduction t q end.
+  ipso (Law1.assertion.order _ q).
 Qed.
 
 (* The pairs of the map built from [l] are those of [l], in order. *)
@@ -2668,7 +2680,7 @@ Theorem building
       (build l s) \into \List[K \Product V] = l.
 Proof.
   intros K E R O V EV RV OV l s.
-  ipso (Tree.Canonical.Law.building.flattening &l).
+  ipso (Tree.Canonical.Law.building.flattening l).
 Qed.
 
 (* The value at [k] in [m] is the value at [k] among the pairs of [m]. *)
@@ -2680,8 +2692,8 @@ Theorem search
       find k m = Map.Ordered.list.find k (m \into \List[K \Product V]).
 Proof.
   intros K E R O V EV RV OV k m.
-  match &m with | introduction t q end.
-  ipso (Law1.tree.search.conversion &k _ (Law1.assertion.search _ &q)).
+  match m with | introduction t q end.
+  ipso (Law1.tree.search.conversion k _ (Law1.assertion.search _ q)).
 Qed.
 
 (* Map.Ordered.Law.conversion.retrieval *)
@@ -2692,8 +2704,8 @@ Theorem retrieval
       find k m = Some v \Biconditional ((k \product v) \in (m \into \List[K \Product V])).
 Proof.
   intros K E R O V EV RV OV k v m.
-  leibniz (search &k &m) in |- *.
-  ipso (found &k &v _ (order &m)).
+  leibniz (search k m) in |- *.
+  ipso (found k v _ (order m)).
 Qed.
 
 (* Two maps with the same pairs in order are equal. *)
@@ -2705,16 +2717,16 @@ Theorem injectivity
       m1 \into \List[K \Product V] = m2 \into \List[K \Product V] -> m1 = m2.
 Proof.
   intros K E R O V EV RV OV m1 m2.
-  match &m1 with | introduction t1 q1 end.
-  match &m2 with | introduction t2 q2 end.
+  match m1 with | introduction t1 q1 end.
+  match m2 with | introduction t2 q2 end.
   intro e.
   let proof tt
-    : &t1 = &t2
-    := Tree.Canonical.Law.extensionality &t1 &t2 &e.
-  extros &q2 &e.
-  match &tt with end.
+    : t1 = t2
+    := Tree.Canonical.Law.extensionality t1 t2 e.
+  extros q2 e.
+  match tt with end.
   intros q2 e.
-  ipso (congru (Map.Ordered.introduction &t1), (Assert.Law.uniqueness _ &q1 &q2)).
+  ipso (congru (Map.Ordered.introduction t1), (Assert.Law.uniqueness _ q1 q2)).
 Qed.
 
 (* Map.Ordered.Law.conversion.size *)
@@ -2725,9 +2737,9 @@ Theorem size
       \cardinality (m \into \List[K \Product V]) = \cardinality m.
 Proof.
   intros K E R O V EV RV OV m.
-  leibniz (conversion1.into.list.factorization &m) in |- *.
+  leibniz (conversion1.into.list.factorization m) in |- *.
   ipso (Tree.Binary.Law.conversion.size
-    (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V))).
+    (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V))).
 Qed.
 
 End conversion1. (* Map.Ordered.Law.conversion *)
@@ -2742,16 +2754,16 @@ Theorem extensionality
 Proof.
   intros K E R O V EV RV OV m1 m2 h.
   lemma same
-    : \forall (k : &K),
-        Map.Ordered.list.find k (&m1 \into \List[&K \Product &V])
-        = Map.Ordered.list.find k (&m2 \into \List[&K \Product &V]).
+    : \forall (k : K),
+        Map.Ordered.list.find k (m1 \into \List[K \Product V])
+        = Map.Ordered.list.find k (m2 \into \List[K \Product V]).
   {
     intro k.
-    ipso (trans (symm (conversion1.search &k &m1)), (trans (&h &k), (conversion1.search &k &m2))).
+    ipso (trans (symm (conversion1.search k m1)), (trans (h k), (conversion1.search k m2))).
   }
   let proof l
-    := Law1.list.extensionality _ _ (conversion1.order &m1) (conversion1.order &m2) &same.
-  ipso (conversion1.injectivity &m1 &m2 &l).
+    := Law1.list.extensionality _ _ (conversion1.order m1) (conversion1.order m2) same.
+  ipso (conversion1.injectivity m1 m2 l).
 Qed.
 
 Module empty1. (* Map.Ordered.Law.empty *)
@@ -2779,23 +2791,23 @@ Theorem specification
 Proof.
   intros K E R O V EV RV OV k m.
   lemma decided
-    : belongs_to &k &m = true \Biconditional (\forsome (v : &V), find &k &m = Some v).
+    : belongs_to k m = true \Biconditional (\forsome (v : V), find k m = Some v).
   {
     unfold belongs_to in |- *.
-    match (find &k &m) with | | w end.
+    match (find k m) with | | w end.
     - divide et impera.
       + quod est absurdum.
       + intro x.
-        match &x with | introduction w e end.
-        ex &e quodlibet.
+        match x with | introduction w e end.
+        ex e quodlibet.
     - divide et impera.
       + intro e.
-        exists &w.
+        exists w.
         quod idem est.
       + intro x.
         quod idem est.
   }
-  ipso &decided.
+  ipso decided.
 Qed.
 
 (* Map.Ordered.Law.membership.absence *)
@@ -2808,18 +2820,18 @@ Proof.
   intros K E R O V EV RV OV k m.
   divide et impera.
   - intro absent.
-    match (find &k &m) with | | w end |- f.
+    match (find k m) with | | w end |- f.
     + quod idem est.
-    + lemma present : \forsome (v : &V), find &k &m = Some v.
+    + lemma present : \forsome (v : V), find k m = Some v.
       {
-        exists &w.
-        ipso &f.
+        exists w.
+        ipso f.
       }
-      ex (&absent (modus aequans (membership.specification &k &m), &present)) quodlibet.
+      ex (absent (modus aequans (membership.specification k m), present)) quodlibet.
   - intros none c.
-    match (modus aequans (membership.specification &k &m), &c) with | introduction v f end.
-    leibniz &none in &f.
-    ex &f quodlibet.
+    match (modus aequans (membership.specification k m), c) with | introduction v f end.
+    leibniz none in f.
+    ex f quodlibet.
 Qed.
 
 (* Map.Ordered.Law.membership.reflection *)
@@ -2845,9 +2857,9 @@ Lemma counted
       \cardinality (m \into \List[K \Product V]) = \cardinality m.
 Proof.
   intros K E R O V EV RV OV m.
-  leibniz (conversion1.into.list.factorization &m) in |- *.
+  leibniz (conversion1.into.list.factorization m) in |- *.
   ipso (Tree.Binary.Law.conversion.size
-    (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V))).
+    (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V))).
 Qed.
 
 (* Map.Ordered.Law.lengthened *)
@@ -2859,21 +2871,21 @@ Lemma lengthened
       -> \cardinality (Map.Ordered.list.insert (k \product v) l) = (\increment (\cardinality l)).
 Proof.
   intros K E R O V k v l.
-  match &l with | | q l' by IH end by List.induction.
+  match l with | | q l' by IH end by List.induction.
   - intro h.
     quod idem est.
-  - leibniz (Law1.list.insertion.case.recurrence (&k \product &v) &q &l') in |- *.
+  - leibniz (Law1.list.insertion.case.recurrence (k \product v) q l') in |- *.
     simpl.
-    match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
+    match (k <=> (\pi_1 q)) with | Less | Equal | Greater end |- c.
     + intro h.
-      ipso (List.Law.length.case.recurrence (&k \product &v) (&q :: &l')).
+      ipso (List.Law.length.case.recurrence (k \product v) (q :: l')).
     + intro h.
-      ex &h quodlibet.
+      ex h quodlibet.
     + intro h.
       leibniz
-        -> (List.Law.length.case.recurrence &q (Map.Ordered.list.insert (&k \product &v) &l')),
-        -> (&IH &h),
-        -> (List.Law.length.case.recurrence &q &l')
+        -> (List.Law.length.case.recurrence q (Map.Ordered.list.insert (k \product v) l')),
+        -> (IH h),
+        -> (List.Law.length.case.recurrence q l')
         in |- *.
       quod idem est.
 Qed.
@@ -2887,21 +2899,21 @@ Lemma kept
       -> \cardinality (Map.Ordered.list.insert (k \product v) l) = \cardinality l.
 Proof.
   intros K E R O V k v w l.
-  match &l with | | q l' by IH end by List.induction.
+  match l with | | q l' by IH end by List.induction.
   - intro h.
-    ex &h quodlibet.
-  - leibniz (Law1.list.insertion.case.recurrence (&k \product &v) &q &l') in |- *.
+    ex h quodlibet.
+  - leibniz (Law1.list.insertion.case.recurrence (k \product v) q l') in |- *.
     simpl.
-    match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
+    match (k <=> (\pi_1 q)) with | Less | Equal | Greater end |- c.
     + intro h.
-      ex &h quodlibet.
+      ex h quodlibet.
     + intro h.
       quod idem est.
     + intro h.
       leibniz
-        -> (List.Law.length.case.recurrence &q (Map.Ordered.list.insert (&k \product &v) &l')),
-        -> (&IH &h),
-        -> (List.Law.length.case.recurrence &q &l')
+        -> (List.Law.length.case.recurrence q (Map.Ordered.list.insert (k \product v) l')),
+        -> (IH h),
+        -> (List.Law.length.case.recurrence q l')
         in |- *.
       quod idem est.
 Qed.
@@ -2915,21 +2927,21 @@ Lemma shortened
       -> (\increment (\cardinality (Map.Ordered.list.remove k l))) = \cardinality l.
 Proof.
   intros K E R O V k w l.
-  match &l with | | q l' by IH end by List.induction.
+  match l with | | q l' by IH end by List.induction.
   - intro h.
-    ex &h quodlibet.
-  - leibniz (Law1.list.removal.case.recurrence &k &q &l') in |- *.
+    ex h quodlibet.
+  - leibniz (Law1.list.removal.case.recurrence k q l') in |- *.
     simpl.
-    match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
+    match (k <=> (\pi_1 q)) with | Less | Equal | Greater end |- c.
     + intro h.
-      ex &h quodlibet.
+      ex h quodlibet.
     + intro h.
-      ipso (List.Law.length.case.recurrence &q &l').
+      ipso (List.Law.length.case.recurrence q l').
     + intro h.
       leibniz
-        -> (List.Law.length.case.recurrence &q (Map.Ordered.list.remove &k &l')),
-        -> (&IH &h),
-        -> (List.Law.length.case.recurrence &q &l')
+        -> (List.Law.length.case.recurrence q (Map.Ordered.list.remove k l')),
+        -> (IH h),
+        -> (List.Law.length.case.recurrence q l')
         in |- *.
       quod idem est.
 Qed.
@@ -2943,21 +2955,21 @@ Lemma unshortened
       -> \cardinality (Map.Ordered.list.remove k l) = \cardinality l.
 Proof.
   intros K E R O V k l.
-  match &l with | | q l' by IH end by List.induction.
+  match l with | | q l' by IH end by List.induction.
   - intro h.
     quod idem est.
-  - leibniz (Law1.list.removal.case.recurrence &k &q &l') in |- *.
+  - leibniz (Law1.list.removal.case.recurrence k q l') in |- *.
     simpl.
-    match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
+    match (k <=> (\pi_1 q)) with | Less | Equal | Greater end |- c.
     + intro h.
       quod idem est.
     + intro h.
-      ex &h quodlibet.
+      ex h quodlibet.
     + intro h.
       leibniz
-        -> (List.Law.length.case.recurrence &q (Map.Ordered.list.remove &k &l')),
-        -> (&IH &h),
-        -> (List.Law.length.case.recurrence &q &l')
+        -> (List.Law.length.case.recurrence q (Map.Ordered.list.remove k l')),
+        -> (IH h),
+        -> (List.Law.length.case.recurrence q l')
         in |- *.
       quod idem est.
 Qed.
@@ -2973,7 +2985,7 @@ Theorem conversion
       = Map.Ordered.list.insert p (m \into \List[K \Product V]).
 Proof.
   intros K E R O V EV RV OV p m.
-  match &m with | introduction t q end.
+  match m with | introduction t q end.
   ipso (Tree.Canonical.Law.building.flattening _).
 Qed.
 
@@ -2985,9 +2997,9 @@ Theorem retrieval
       find k (insert (k \product v) m) = Some v.
 Proof.
   intros K E R O V EV RV OV k v m.
-  leibniz (Law2.conversion1.search &k (insert (&k \product &v) &m)) in |- *.
-  leibniz (conversion (&k \product &v) &m) in |- *.
-  ipso (Law1.list.insertion.retrieval &k &v _).
+  leibniz (Law2.conversion1.search k (insert (k \product v) m)) in |- *.
+  leibniz (conversion (k \product v) m) in |- *.
+  ipso (Law1.list.insertion.retrieval k v _).
 Qed.
 
 (* Map.Ordered.Law.insertion.independence *)
@@ -2998,16 +3010,16 @@ Theorem independence
       \neg (j = k) -> find j (insert (k \product v) m) = find j m.
 Proof.
   intros K E R O V EV RV OV j k v m jk.
-  euclid find &j (insert (&k \product &v) &m)
-    = Map.Ordered.list.find &j ((insert (&k \product &v) &m) \into \List[&K \Product &V])
-      per Law2.conversion1.search &j (insert (&k \product &v) &m)
-    = Map.Ordered.list.find &j
-        (Map.Ordered.list.insert (&k \product &v) (&m \into \List[&K \Product &V]))
-      per conversion (&k \product &v) &m
-    = Map.Ordered.list.find &j (&m \into \List[&K \Product &V])
-      per Law1.list.insertion.independence &j &k &v (&m \into \List[&K \Product &V]) &jk
-    = find &j &m
-      per Law2.conversion1.search &j &m.
+  euclid find j (insert (k \product v) m)
+    = Map.Ordered.list.find j ((insert (k \product v) m) \into \List[K \Product V])
+      per Law2.conversion1.search j (insert (k \product v) m)
+    = Map.Ordered.list.find j
+        (Map.Ordered.list.insert (k \product v) (m \into \List[K \Product V]))
+      per conversion (k \product v) m
+    = Map.Ordered.list.find j (m \into \List[K \Product V])
+      per Law1.list.insertion.independence j k v (m \into \List[K \Product V]) jk
+    = find j m
+      per Law2.conversion1.search j m.
 Qed.
 
 (* Map.Ordered.Law.insertion.membership *)
@@ -3019,30 +3031,30 @@ Theorem membership
 Proof.
   intros K E R O V EV RV OV j k v m.
   lemma decided
-    : belongs_to &j (insert (&k \product &v) &m) = true
-      \Biconditional &j = &k \Disjunction belongs_to &j &m = true.
+    : belongs_to j (insert (k \product v) m) = true
+      \Biconditional j = k \Disjunction belongs_to j m = true.
   {
     unfold belongs_to in |- *.
-    match (&j == &k) with | | end |- c.
-    - modus aequans (Comparable.Law.equality.reflection &j &k), &c |- jk.
-      leibniz &jk in |- *.
-      leibniz (retrieval &k &v &m) in |- *.
+    match (j == k) with | | end |- c.
+    - modus aequans (Comparable.Law.equality.reflection j k), c |- jk.
+      leibniz jk in |- *.
+      leibniz (retrieval k v m) in |- *.
       divide et impera.
       + intro t.
         disj (Identity.reflexivity _), _.
       + intro d.
         quod idem est.
-    - modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &c |- jk.
-      leibniz (independence &j &k &v &m &jk) in |- *.
+    - modus aequans (Setoid.Decidable.Law.equality.refutation j k), c |- jk.
+      leibniz (independence j k v m jk) in |- *.
       divide et impera.
       + intro t.
-        disj _, &t.
+        disj _, t.
       + intro d.
-        match &d with | e | t end.
-        * ex (&jk &e) quodlibet.
-        * ipso &t.
+        match d with | e | t end.
+        * ex (jk e) quodlibet.
+        * ipso t.
   }
-  ipso &decided.
+  ipso decided.
 Qed.
 
 (* Inserting at two keys in either order gives one map. *)
@@ -3056,36 +3068,36 @@ Theorem commutation
          = insert (k \product w) (insert (j \product v) m).
 Proof.
   intros K E R O V EV RV OV j k v w m jk.
-  lemma kj : \neg (&k = &j).
+  lemma kj : \neg (k = j).
   {
     intro e.
-    ipso (&jk (symm &e)).
+    ipso (jk (symm e)).
   }
   lemma same
-    : \forall (i : &K),
-        find i (insert (&j \product &v) (insert (&k \product &w) &m))
-        = find i (insert (&k \product &w) (insert (&j \product &v) &m)).
+    : \forall (i : K),
+        find i (insert (j \product v) (insert (k \product w) m))
+        = find i (insert (k \product w) (insert (j \product v) m)).
   {
     intro i.
-    match (&i == &j) with | | end |- c.
-    - modus aequans (Comparable.Law.equality.reflection &i &j), &c |- ij.
-      leibniz &ij in |- *.
-      leibniz (retrieval &j &v (insert (&k \product &w) &m)) in |- *.
-      leibniz (independence &j &k &w (insert (&j \product &v) &m) &jk) in |- *.
-      ipso (symm (retrieval &j &v &m)).
-    - modus aequans (Setoid.Decidable.Law.equality.refutation &i &j), &c |- ij.
-      leibniz (independence &i &j &v (insert (&k \product &w) &m) &ij) in |- *.
-      match (&i == &k) with | | end |- d.
-      + modus aequans (Comparable.Law.equality.reflection &i &k), &d |- ik.
-        leibniz &ik in |- *.
-        leibniz (retrieval &k &w &m) in |- *.
-        ipso (symm (retrieval &k &w (insert (&j \product &v) &m))).
-      + modus aequans (Setoid.Decidable.Law.equality.refutation &i &k), &d |- ik.
-        leibniz (independence &i &k &w &m &ik) in |- *.
-        leibniz (independence &i &k &w (insert (&j \product &v) &m) &ik) in |- *.
-        ipso (symm (independence &i &j &v &m &ij)).
+    match (i == j) with | | end |- c.
+    - modus aequans (Comparable.Law.equality.reflection i j), c |- ij.
+      leibniz ij in |- *.
+      leibniz (retrieval j v (insert (k \product w) m)) in |- *.
+      leibniz (independence j k w (insert (j \product v) m) jk) in |- *.
+      ipso (symm (retrieval j v m)).
+    - modus aequans (Setoid.Decidable.Law.equality.refutation i j), c |- ij.
+      leibniz (independence i j v (insert (k \product w) m) ij) in |- *.
+      match (i == k) with | | end |- d.
+      + modus aequans (Comparable.Law.equality.reflection i k), d |- ik.
+        leibniz ik in |- *.
+        leibniz (retrieval k w m) in |- *.
+        ipso (symm (retrieval k w (insert (j \product v) m))).
+      + modus aequans (Setoid.Decidable.Law.equality.refutation i k), d |- ik.
+        leibniz (independence i k w m ik) in |- *.
+        leibniz (independence i k w (insert (j \product v) m) ik) in |- *.
+        ipso (symm (independence i j v m ij)).
   }
-  ipso (extensionality _ _ &same).
+  ipso (extensionality _ _ same).
 Qed.
 
 Module size. (* Map.Ordered.Law.insertion.size *)
@@ -3098,14 +3110,14 @@ Theorem growth
       k \notin m -> \cardinality (insert (k \product v) m) = (\increment (\cardinality m)).
 Proof.
   intros K E R O V EV RV OV k v m t.
-  modus aequans (membership.absence &k &m), &t |- f.
+  modus aequans (membership.absence k m), t |- f.
   leibniz
-    <- (counted (insert (&k \product &v) &m)),
-    <- (counted &m)
+    <- (counted (insert (k \product v) m)),
+    <- (counted m)
     in |- *.
-  leibniz (conversion (&k \product &v) &m) in |- *.
-  leibniz (Law2.conversion1.search &k &m) in &f.
-  ipso (lengthened &k &v _ &f).
+  leibniz (conversion (k \product v) m) in |- *.
+  leibniz (Law2.conversion1.search k m) in f.
+  ipso (lengthened k v _ f).
 Qed.
 
 (* Map.Ordered.Law.insertion.size.invariance *)
@@ -3116,14 +3128,14 @@ Theorem invariance
       k \in m -> \cardinality (insert (k \product v) m) = \cardinality m.
 Proof.
   intros K E R O V EV RV OV k v m t.
-  match (modus aequans (membership.specification &k &m), &t) with | introduction w f end.
+  match (modus aequans (membership.specification k m), t) with | introduction w f end.
   leibniz
-    <- (counted (insert (&k \product &v) &m)),
-    <- (counted &m)
+    <- (counted (insert (k \product v) m)),
+    <- (counted m)
     in |- *.
-  leibniz (conversion (&k \product &v) &m) in |- *.
-  leibniz (Law2.conversion1.search &k &m) in &f.
-  ipso (kept &k &v &w _ &f).
+  leibniz (conversion (k \product v) m) in |- *.
+  leibniz (Law2.conversion1.search k m) in f.
+  ipso (kept k v w _ f).
 Qed.
 
 End size. (* Map.Ordered.Law.insertion.size *)
@@ -3141,36 +3153,36 @@ Theorem absence
       = find k m0.
 Proof.
   intros K E R O V EV RV OV k m0 l.
-  extro &m0.
-  match &l with | | q l' by IH end by List.induction.
+  extro m0.
+  match l with | | q l' by IH end by List.induction.
   - intros m0 h.
     quod idem est.
   - intros m0 h.
-    match &q with | introduction j w end.
-    lemma ne : \neg (&k = &j).
+    match q with | introduction j w end.
+    lemma ne : \neg (k = j).
     {
       intro e.
-      lemma c : ((&k \product &w) \in ((&j \product &w) :: &l'))%list.
+      lemma c : ((k \product w) \in ((j \product w) :: l'))%list.
       {
-        leibniz &e in |- *.
-        ipso ((Identity.reflexivity (&j \product &w)) \disj _).
+        leibniz e in |- *.
+        ipso ((Identity.reflexivity (j \product w)) \disj _).
       }
-      ex (&h &w &c) quodlibet.
+      ex (h w c) quodlibet.
     }
-    lemma h' : \forall (v : &V), \neg ((&k \product v) \in &l')%list.
+    lemma h' : \forall (v : V), \neg ((k \product v) \in l')%list.
     {
       intro v.
       intro c.
-      lemma c' : ((&k \product v) \in ((&j \product &w) :: &l'))%list.
+      lemma c' : ((k \product v) \in ((j \product w) :: l'))%list.
       {
-        disj _, &c.
+        disj _, c.
       }
-      ex (&h v &c') quodlibet.
+      ex (h v c') quodlibet.
     }
     let proof facto
       := Identity.transitivity
-          (&IH (insert (&j \product &w) m0) &h')
-          (independence &k &j &w m0 &ne).
+          (IH (insert (j \product w) m0) h')
+          (independence k j w m0 ne).
     ipso facto.
 Qed.
 
@@ -3190,38 +3202,38 @@ Theorem presence
       = Some v.
 Proof.
   intros K E R O V EV RV OV k v m0 l.
-  extro &m0.
-  match &l with | | q l' by IH end by List.induction.
+  extro m0.
+  match l with | | q l' by IH end by List.induction.
   - quod est absurdum.
   - intros m0 s c.
-    match &q with | introduction j w end.
-    simpl &s.
-    match &s with | below s' end.
-    leibniz (List.Law.membership.case.recurrence (&k \product &v) (&j \product &w) &l') in &c.
-    match &c with | e | c' end.
-    + let proof kj := congru \pi_1, &e.
-      let proof vw := congru \pi_2, &e.
-      simpl &kj, &vw.
+    match q with | introduction j w end.
+    simpl s.
+    match s with | below s' end.
+    leibniz (List.Law.membership.case.recurrence (k \product v) (j \product w) l') in c.
+    match c with | e | c' end.
+    + let proof kj := congru \pi_1, e.
+      let proof vw := congru \pi_2, e.
+      simpl kj, vw.
       leibniz
-        -> &kj,
-        -> &vw
+        -> kj,
+        -> vw
         in |- *.
-      lemma none : \forall (u : &V), \neg ((&j \product u) \in &l')%list.
+      lemma none : \forall (u : V), \neg ((j \product u) \in l')%list.
       {
         intro u.
         intro cu.
         let proof b
-          : (&j \precedes &j) = true
-          := List.Law.quantification.all.forward.specification &below (&j \product u) &cu.
-        let proof r := modus aequans (Ordered.reflection &j &j), &b.
-        ex (Ordered.irreflexivity &j &r) quodlibet.
+          : (j \precedes j) = true
+          := List.Law.quantification.all.forward.specification below (j \product u) cu.
+        let proof r := modus aequans (Ordered.reflection j j), b.
+        ex (Ordered.irreflexivity j r) quodlibet.
       }
       let proof facto
         := Identity.transitivity
-            (absence &j (insert (&j \product &w) m0) &l' &none)
-            (retrieval &j &w m0).
+            (absence j (insert (j \product w) m0) l' none)
+            (retrieval j w m0).
       ipso facto.
-    + ipso (&IH (insert (&j \product &w) m0) &s' &c').
+    + ipso (IH (insert (j \product w) m0) s' c').
 Qed.
 
 End iteration. (* Map.Ordered.Law.insertion.iteration *)
@@ -3254,10 +3266,10 @@ Theorem retrieval
       k \notin m -> find k (extend (k \product v) m) = Some v.
 Proof.
   intros K E R O V EV RV OV k v m t.
-  modus aequans (membership.absence &k &m), &t |- none.
-  leibniz (extended &k &v &m) in |- *.
-  leibniz &none in |- *.
-  ipso (insertion.retrieval &k &v &m).
+  modus aequans (membership.absence k m), t |- none.
+  leibniz (extended k v m) in |- *.
+  leibniz none in |- *.
+  ipso (insertion.retrieval k v m).
 Qed.
 
 (* A map that holds the key is left as it is. *)
@@ -3269,8 +3281,8 @@ Theorem preservation
       k \in m -> extend (k \product v) m = m.
 Proof.
   intros K E R O V EV RV OV k v m t.
-  match (modus aequans (membership.specification &k &m), &t) with | introduction w found end.
-  leibniz (extended &k &v &m) in |- *.
+  match (modus aequans (membership.specification k m), t) with | introduction w found end.
+  leibniz (extended k v m) in |- *.
   leibniz &found in |- *.
   quod idem est.
 Qed.
@@ -3283,9 +3295,9 @@ Theorem independence
       \neg (j = k) -> find j (extend (k \product v) m) = find j m.
 Proof.
   intros K E R O V EV RV OV j k v m jk.
-  leibniz (extended &k &v &m) in |- *.
-  match (find &k &m) with | | w end.
-  - ipso (insertion.independence &j &k &v &m &jk).
+  leibniz (extended k v m) in |- *.
+  match (find k m) with | | w end.
+  - ipso (insertion.independence j k v m jk).
   - quod idem est.
 Qed.
 
@@ -3299,11 +3311,11 @@ Theorem growth
       k \notin m -> \cardinality (extend (k \product v) m) = (\increment (\cardinality m)).
 Proof.
   intros K E R O V EV RV OV k v m t.
-  let proof g := insertion.size.growth &k &v &m &t.
-  modus aequans (membership.absence &k &m), &t |- none.
-  leibniz (extended &k &v &m) in |- *.
-  leibniz &none in |- *.
-  ipso &g.
+  let proof g := insertion.size.growth k v m t.
+  modus aequans (membership.absence k m), t |- none.
+  leibniz (extended k v m) in |- *.
+  leibniz none in |- *.
+  ipso g.
 Qed.
 
 (* Map.Ordered.Law.extension.size.invariance *)
@@ -3314,7 +3326,7 @@ Theorem invariance
       k \in m -> \cardinality (extend (k \product v) m) = \cardinality m.
 Proof.
   intros K E R O V EV RV OV k v m t.
-  leibniz (preservation &k &v &m &t) in |- *.
+  leibniz (preservation k v m t) in |- *.
   quod idem est.
 Qed.
 
@@ -3333,7 +3345,7 @@ Theorem conversion
       = Map.Ordered.list.remove k (m \into \List[K \Product V]).
 Proof.
   intros K E R O V EV RV OV k m.
-  match &m with | introduction t q end.
+  match m with | introduction t q end.
   ipso (Tree.Canonical.Law.building.flattening _).
 Qed.
 
@@ -3345,9 +3357,9 @@ Theorem absence
       find k (remove k m) = None.
 Proof.
   intros K E R O V EV RV OV k m.
-  leibniz (Law2.conversion1.search &k (remove &k &m)) in |- *.
-  leibniz (conversion &k &m) in |- *.
-  ipso (Law1.list.removal.absence &k _ (Law2.conversion1.order &m)).
+  leibniz (Law2.conversion1.search k (remove k m)) in |- *.
+  leibniz (conversion k m) in |- *.
+  ipso (Law1.list.removal.absence k _ (Law2.conversion1.order m)).
 Qed.
 
 (* Map.Ordered.Law.removal.independence *)
@@ -3358,15 +3370,15 @@ Theorem independence
       \neg (j = k) -> find j (remove k m) = find j m.
 Proof.
   intros K E R O V EV RV OV j k m jk.
-  euclid find &j (remove &k &m)
-    = Map.Ordered.list.find &j ((remove &k &m) \into \List[&K \Product &V])
-      per Law2.conversion1.search &j (remove &k &m)
-    = Map.Ordered.list.find &j (Map.Ordered.list.remove &k (&m \into \List[&K \Product &V]))
-      per conversion &k &m
-    = Map.Ordered.list.find &j (&m \into \List[&K \Product &V])
-      per Law1.list.removal.independence &j &k _ (Law2.conversion1.order &m) &jk
-    = find &j &m
-      per Law2.conversion1.search &j &m.
+  euclid find j (remove k m)
+    = Map.Ordered.list.find j ((remove k m) \into \List[K \Product V])
+      per Law2.conversion1.search j (remove k m)
+    = Map.Ordered.list.find j (Map.Ordered.list.remove k (m \into \List[K \Product V]))
+      per conversion k m
+    = Map.Ordered.list.find j (m \into \List[K \Product V])
+      per Law1.list.removal.independence j k _ (Law2.conversion1.order m) jk
+    = find j m
+      per Law2.conversion1.search j m.
 Qed.
 
 (* Map.Ordered.Law.removal.membership *)
@@ -3378,29 +3390,29 @@ Theorem membership
 Proof.
   intros K E R O V EV RV OV j k m.
   lemma decided
-    : belongs_to &j (remove &k &m) = true
-      \Biconditional belongs_to &j &m = true \Conjunction (\neg (&j = &k)).
+    : belongs_to j (remove k m) = true
+      \Biconditional belongs_to j m = true \Conjunction (\neg (j = k)).
   {
     unfold belongs_to in |- *.
-    match (&j == &k) with | | end |- c.
-    - modus aequans (Comparable.Law.equality.reflection &j &k), &c |- jk.
-      leibniz &jk in |- *.
-      leibniz (absence &k &m) in |- *.
+    match (j == k) with | | end |- c.
+    - modus aequans (Comparable.Law.equality.reflection j k), c |- jk.
+      leibniz jk in |- *.
+      leibniz (absence k m) in |- *.
       divide et impera.
       + quod est absurdum.
       + intro w.
-        match &w with | _ n end.
-        ex (&n (Identity.reflexivity _)) quodlibet.
-    - modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &c |- jk.
-      leibniz (independence &j &k &m &jk) in |- *.
+        match w with | _ n end.
+        ex (n (Identity.reflexivity _)) quodlibet.
+    - modus aequans (Setoid.Decidable.Law.equality.refutation j k), c |- jk.
+      leibniz (independence j k m jk) in |- *.
       divide et impera.
       + intro t.
-        conj &t, &jk.
+        conj t, jk.
       + intro w.
-        match &w with | t _ end.
-        ipso &t.
+        match w with | t _ end.
+        ipso t.
   }
-  ipso &decided.
+  ipso decided.
 Qed.
 
 Module size. (* Map.Ordered.Law.removal.size *)
@@ -3413,14 +3425,14 @@ Theorem shrinkage
       k \in m -> (\increment (\cardinality (remove k m))) = \cardinality m.
 Proof.
   intros K E R O V EV RV OV k m t.
-  match (modus aequans (membership.specification &k &m), &t) with | introduction w f end.
+  match (modus aequans (membership.specification k m), t) with | introduction w f end.
   leibniz
-    <- (counted (remove &k &m)),
-    <- (counted &m)
+    <- (counted (remove k m)),
+    <- (counted m)
     in |- *.
-  leibniz (conversion &k &m) in |- *.
-  leibniz (Law2.conversion1.search &k &m) in &f.
-  ipso (shortened &k &w _ &f).
+  leibniz (conversion k m) in |- *.
+  leibniz (Law2.conversion1.search k m) in f.
+  ipso (shortened k w _ f).
 Qed.
 
 (* Map.Ordered.Law.removal.size.invariance *)
@@ -3431,14 +3443,14 @@ Theorem invariance
       k \notin m -> \cardinality (remove k m) = \cardinality m.
 Proof.
   intros K E R O V EV RV OV k m t.
-  modus aequans (membership.absence &k &m), &t |- f.
+  modus aequans (membership.absence k m), t |- f.
   leibniz
-    <- (counted (remove &k &m)),
-    <- (counted &m)
+    <- (counted (remove k m)),
+    <- (counted m)
     in |- *.
-  leibniz (conversion &k &m) in |- *.
-  leibniz (Law2.conversion1.search &k &m) in &f.
-  ipso (unshortened &k _ &f).
+  leibniz (conversion k m) in |- *.
+  leibniz (Law2.conversion1.search k m) in f.
+  ipso (unshortened k _ f).
 Qed.
 
 End size. (* Map.Ordered.Law.removal.size *)
@@ -3456,8 +3468,8 @@ Theorem conversion
       = Map.Ordered.list.merge f (m1 \into \List[K \Product V]) (m2 \into \List[K \Product V]).
 Proof.
   intros K E R O V EV RV OV f m1 m2.
-  match &m1 with | introduction t1 q1 end.
-  match &m2 with | introduction t2 q2 end.
+  match m1 with | introduction t1 q1 end.
+  match m2 with | introduction t2 q2 end.
   ipso (Tree.Canonical.Law.building.flattening _).
 Qed.
 
@@ -3469,11 +3481,11 @@ Theorem retrieval
       find k (union f m1 m2) = Option.adjoin f (find k m1) (find k m2).
 Proof.
   intros K E R O V EV RV OV f k m1 m2.
-  leibniz (Law2.conversion1.search &k (union &f &m1 &m2)) in |- *.
-  leibniz (Law2.conversion1.search &k &m1) in |- *.
-  leibniz (Law2.conversion1.search &k &m2) in |- *.
-  leibniz (conversion &f &m1 &m2) in |- *.
-  ipso (Law1.list.merging.retrieval &f &k _ _).
+  leibniz (Law2.conversion1.search k (union f m1 m2)) in |- *.
+  leibniz (Law2.conversion1.search k m1) in |- *.
+  leibniz (Law2.conversion1.search k m2) in |- *.
+  leibniz (conversion f m1 m2) in |- *.
+  ipso (Law1.list.merging.retrieval f k _ _).
 Qed.
 
 (* Map.Ordered.Law.union.membership *)
@@ -3485,33 +3497,33 @@ Theorem membership
 Proof.
   intros K E R O V EV RV OV f k m1 m2.
   lemma decided
-    : belongs_to &k (union &f &m1 &m2) = true
-      \Biconditional belongs_to &k &m1 = true \Disjunction belongs_to &k &m2 = true.
+    : belongs_to k (union f m1 m2) = true
+      \Biconditional belongs_to k m1 = true \Disjunction belongs_to k m2 = true.
   {
     unfold belongs_to in |- *.
-    leibniz (retrieval &f &k &m1 &m2) in |- *.
-    match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl.
+    leibniz (retrieval f k m1 m2) in |- *.
+    match (find k m1) with | | a end; match (find k m2) with | | b end; simpl.
     - divide et impera.
       + quod est absurdum.
       + intro d.
-        match &d with | e | e end; ex &e quodlibet.
+        match d with | e | e end; ex e quodlibet.
     - divide et impera.
       + intro t.
-        disj _, &t.
+        disj _, t.
       + intro d.
         quod idem est.
     - divide et impera.
       + intro t.
-        disj &t, _.
+        disj t, _.
       + intro d.
         quod idem est.
     - divide et impera.
       + intro t.
-        disj &t, _.
+        disj t, _.
       + intro d.
         quod idem est.
   }
-  ipso &decided.
+  ipso decided.
 Qed.
 
 (* Map.Ordered.Law.union.associativity *)
@@ -3523,23 +3535,23 @@ Theorem associativity
 Proof.
   intros K E R O V EV RV OV f S m1 m2 m3.
   lemma same
-    : \forall (k : &K),
-        find k (union &f (union &f &m1 &m2) &m3) = find k (union &f &m1 (union &f &m2 &m3)).
+    : \forall (k : K),
+        find k (union f (union f m1 m2) m3) = find k (union f m1 (union f m2 m3)).
   {
     intro k.
-    euclid find &k (union &f (union &f &m1 &m2) &m3)
-      = Option.adjoin &f (find &k (union &f &m1 &m2)) (find &k &m3)
-        per retrieval &f &k (union &f &m1 &m2) &m3
-      = Option.adjoin &f (Option.adjoin &f (find &k &m1) (find &k &m2)) (find &k &m3)
-        per retrieval &f &k &m1 &m2
-      = Option.adjoin &f (find &k &m1) (Option.adjoin &f (find &k &m2) (find &k &m3))
-        per Option.Law.adjoining.associativity (op := &f) (find &k &m1) (find &k &m2) (find &k &m3)
-      = Option.adjoin &f (find &k &m1) (find &k (union &f &m2 &m3))
-        per retrieval &f &k &m2 &m3
-      = find &k (union &f &m1 (union &f &m2 &m3))
-        per retrieval &f &k &m1 (union &f &m2 &m3).
+    euclid find k (union f (union f m1 m2) m3)
+      = Option.adjoin f (find k (union f m1 m2)) (find k m3)
+        per retrieval f k (union f m1 m2) m3
+      = Option.adjoin f (Option.adjoin f (find k m1) (find k m2)) (find k m3)
+        per retrieval f k m1 m2
+      = Option.adjoin f (find k m1) (Option.adjoin f (find k m2) (find k m3))
+        per Option.Law.adjoining.associativity (op := f) (find k m1) (find k m2) (find k m3)
+      = Option.adjoin f (find k m1) (find k (union f m2 m3))
+        per retrieval f k m2 m3
+      = find k (union f m1 (union f m2 m3))
+        per retrieval f k m1 (union f m2 m3).
   }
-  ipso (Law2.extensionality _ _ &same).
+  ipso (Law2.extensionality _ _ same).
 Qed.
 
 (* Map.Ordered.Law.union.commutativity *)
@@ -3550,14 +3562,14 @@ Theorem commutativity
       union f m1 m2 = union f m2 m1.
 Proof.
   intros K E R O V EV RV OV f C m1 m2.
-  lemma same : \forall (k : &K), find k (union &f &m1 &m2) = find k (union &f &m2 &m1).
+  lemma same : \forall (k : K), find k (union f m1 m2) = find k (union f m2 m1).
   {
     intro k.
-    leibniz (retrieval &f &k &m1 &m2) in |- *.
-    leibniz (retrieval &f &k &m2 &m1) in |- *.
+    leibniz (retrieval f k m1 m2) in |- *.
+    leibniz (retrieval f k m2 m1) in |- *.
     ipso (Option.Law.adjoining.commutativity _ _).
   }
-  ipso (Law2.extensionality _ _ &same).
+  ipso (Law2.extensionality _ _ same).
 Qed.
 
 (* Map.Ordered.Law.union.idempotence *)
@@ -3568,13 +3580,13 @@ Theorem idempotence
       union f m m = m.
 Proof.
   intros K E R O V EV RV OV f D m.
-  lemma same : \forall (k : &K), find k (union &f &m &m) = find k &m.
+  lemma same : \forall (k : K), find k (union f m m) = find k m.
   {
     intro k.
-    leibniz (retrieval &f &k &m &m) in |- *.
+    leibniz (retrieval f k m m) in |- *.
     ipso (Option.Law.adjoining.idempotence _).
   }
-  ipso (Law2.extensionality _ _ &same).
+  ipso (Law2.extensionality _ _ same).
 Qed.
 
 Module left. (* Map.Ordered.Law.union.left *)
@@ -3587,14 +3599,14 @@ Theorem identity
       union f \empty m = m.
 Proof.
   intros K E R O V EV RV OV f m.
-  lemma same : \forall (k : &K), find k (union &f \empty &m) = find k &m.
+  lemma same : \forall (k : K), find k (union f \empty m) = find k m.
   {
     intro k.
-    leibniz (retrieval &f &k \empty &m) in |- *.
-    leibniz (empty1.search (V := &V) &k) in |- *.
-    ipso (Option.Law.adjoining.left.identity &f _).
+    leibniz (retrieval f k \empty m) in |- *.
+    leibniz (empty1.search (V := V) k) in |- *.
+    ipso (Option.Law.adjoining.left.identity f _).
   }
-  ipso (Law2.extensionality _ _ &same).
+  ipso (Law2.extensionality _ _ same).
 Qed.
 
 End left. (* Map.Ordered.Law.union.left *)
@@ -3609,14 +3621,14 @@ Theorem identity
       union f m \empty = m.
 Proof.
   intros K E R O V EV RV OV f m.
-  lemma same : \forall (k : &K), find k (union &f &m \empty) = find k &m.
+  lemma same : \forall (k : K), find k (union f m \empty) = find k m.
   {
     intro k.
-    leibniz (retrieval &f &k &m \empty) in |- *.
-    leibniz (empty1.search (V := &V) &k) in |- *.
-    ipso (Option.Law.adjoining.right.identity &f _).
+    leibniz (retrieval f k m \empty) in |- *.
+    leibniz (empty1.search (V := V) k) in |- *.
+    ipso (Option.Law.adjoining.right.identity f _).
   }
-  ipso (Law2.extensionality _ _ &same).
+  ipso (Law2.extensionality _ _ same).
 Qed.
 
 End right. (* Map.Ordered.Law.union.right *)
@@ -3635,7 +3647,7 @@ Theorem conversion
           (m2 \into \List[K \Product V]).
 Proof.
   intros K E R O V EV RV OV f m1 m2.
-  match &m1 with | introduction t1 q1 end.
+  match m1 with | introduction t1 q1 end.
   ipso (Tree.Canonical.Law.building.flattening _).
 Qed.
 
@@ -3648,11 +3660,11 @@ Theorem retrieval
       = (find k m1) \bind (\fun (a : V) . (f a) \map (find k m2)).
 Proof.
   intros K E R O V EV RV OV f k m1 m2.
-  leibniz (Law2.conversion1.search &k (intersection &f &m1 &m2)) in |- *.
-  leibniz (Law2.conversion1.search &k &m1) in |- *.
-  leibniz (Law2.conversion1.search &k &m2) in |- *.
-  leibniz (conversion &f &m1 &m2) in |- *.
-  ipso (Law1.list.intersecting.retrieval &f &k _ _ (Law2.conversion1.order &m1)).
+  leibniz (Law2.conversion1.search k (intersection f m1 m2)) in |- *.
+  leibniz (Law2.conversion1.search k m1) in |- *.
+  leibniz (Law2.conversion1.search k m2) in |- *.
+  leibniz (conversion f m1 m2) in |- *.
+  ipso (Law1.list.intersecting.retrieval f k _ _ (Law2.conversion1.order m1)).
 Qed.
 
 (* Map.Ordered.Law.intersection.membership *)
@@ -3664,34 +3676,34 @@ Theorem membership
 Proof.
   intros K E R O V EV RV OV f k m1 m2.
   lemma decided
-    : belongs_to &k (intersection &f &m1 &m2) = true
-      \Biconditional belongs_to &k &m1 = true \Conjunction belongs_to &k &m2 = true.
+    : belongs_to k (intersection f m1 m2) = true
+      \Biconditional belongs_to k m1 = true \Conjunction belongs_to k m2 = true.
   {
     unfold belongs_to in |- *.
-    leibniz (retrieval &f &k &m1 &m2) in |- *.
-    match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl.
+    leibniz (retrieval f k m1 m2) in |- *.
+    match (find k m1) with | | a end; match (find k m2) with | | b end; simpl.
     - divide et impera.
       + quod est absurdum.
       + intro c.
-        match &c with | e _ end.
-        ex &e quodlibet.
+        match c with | e _ end.
+        ex e quodlibet.
     - divide et impera.
       + quod est absurdum.
       + intro c.
-        match &c with | e _ end.
-        ex &e quodlibet.
+        match c with | e _ end.
+        ex e quodlibet.
     - divide et impera.
       + quod est absurdum.
       + intro c.
-        match &c with | _ e end.
-        ex &e quodlibet.
+        match c with | _ e end.
+        ex e quodlibet.
     - divide et impera.
       + intro t.
         ipso ((Identity.reflexivity true) \conj (Identity.reflexivity true)).
       + intro c.
         quod idem est.
   }
-  ipso &decided.
+  ipso decided.
 Qed.
 
 (* Map.Ordered.Law.intersection.associativity *)
@@ -3703,21 +3715,21 @@ Theorem associativity
 Proof.
   intros K E R O V EV RV OV f S m1 m2 m3.
   lemma same
-    : \forall (k : &K),
-        find k (intersection &f (intersection &f &m1 &m2) &m3)
-        = find k (intersection &f &m1 (intersection &f &m2 &m3)).
+    : \forall (k : K),
+        find k (intersection f (intersection f m1 m2) m3)
+        = find k (intersection f m1 (intersection f m2 m3)).
   {
     intro k.
-    leibniz (retrieval &f &k (intersection &f &m1 &m2) &m3) in |- *.
-    leibniz (retrieval &f &k &m1 &m2) in |- *.
-    leibniz (retrieval &f &k &m1 (intersection &f &m2 &m3)) in |- *.
-    leibniz (retrieval &f &k &m2 &m3) in |- *.
-    match (find &k &m1) with | | a end; try? [quod idem est].
-    match (find &k &m2) with | | b end; try? [quod idem est].
-    match (find &k &m3) with | | c end; try? [quod idem est].
-    ipso (congru Some, (Associative.associativity &a &b &c)).
+    leibniz (retrieval f k (intersection f m1 m2) m3) in |- *.
+    leibniz (retrieval f k m1 m2) in |- *.
+    leibniz (retrieval f k m1 (intersection f m2 m3)) in |- *.
+    leibniz (retrieval f k m2 m3) in |- *.
+    match (find k m1) with | | a end; try? [quod idem est].
+    match (find k m2) with | | b end; try? [quod idem est].
+    match (find k m3) with | | c end; try? [quod idem est].
+    ipso (congru Some, (Associative.associativity a b c)).
   }
-  ipso (Law2.extensionality _ _ &same).
+  ipso (Law2.extensionality _ _ same).
 Qed.
 
 (* Map.Ordered.Law.intersection.commutativity *)
@@ -3729,15 +3741,15 @@ Theorem commutativity
 Proof.
   intros K E R O V EV RV OV f C m1 m2.
   lemma same
-    : \forall (k : &K), find k (intersection &f &m1 &m2) = find k (intersection &f &m2 &m1).
+    : \forall (k : K), find k (intersection f m1 m2) = find k (intersection f m2 m1).
   {
     intro k.
-    leibniz (retrieval &f &k &m1 &m2) in |- *.
-    leibniz (retrieval &f &k &m2 &m1) in |- *.
-    match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; try? [quod idem est].
-    ipso (congru Some, (Commutative.commutativity &a &b)).
+    leibniz (retrieval f k m1 m2) in |- *.
+    leibniz (retrieval f k m2 m1) in |- *.
+    match (find k m1) with | | a end; match (find k m2) with | | b end; try? [quod idem est].
+    ipso (congru Some, (Commutative.commutativity a b)).
   }
-  ipso (Law2.extensionality _ _ &same).
+  ipso (Law2.extensionality _ _ same).
 Qed.
 
 (* Map.Ordered.Law.intersection.idempotence *)
@@ -3748,14 +3760,14 @@ Theorem idempotence
       intersection f m m = m.
 Proof.
   intros K E R O V EV RV OV f D m.
-  lemma same : \forall (k : &K), find k (intersection &f &m &m) = find k &m.
+  lemma same : \forall (k : K), find k (intersection f m m) = find k m.
   {
     intro k.
-    leibniz (retrieval &f &k &m &m) in |- *.
-    match (find &k &m) with | | a end; try? [quod idem est].
-    ipso (congru Some, (Idempotent.idempotence &a)).
+    leibniz (retrieval f k m m) in |- *.
+    match (find k m) with | | a end; try? [quod idem est].
+    ipso (congru Some, (Idempotent.idempotence a)).
   }
-  ipso (Law2.extensionality _ _ &same).
+  ipso (Law2.extensionality _ _ same).
 Qed.
 
 (* The empty map annihilates on either side. *)
@@ -3767,19 +3779,19 @@ Theorem annihilativity
       intersection f \empty m = \empty \Conjunction intersection f m \empty = \empty.
 Proof.
   intros K E R O V EV RV OV f m.
-  lemma left : \forall (k : &K), find k (intersection &f \empty &m) = find k \empty.
+  lemma left : \forall (k : K), find k (intersection f \empty m) = find k \empty.
   {
     intro k.
-    leibniz (retrieval &f &k \empty &m) in |- *.
+    leibniz (retrieval f k \empty m) in |- *.
     quod idem est.
   }
-  lemma right : \forall (k : &K), find k (intersection &f &m \empty) = find k \empty.
+  lemma right : \forall (k : K), find k (intersection f m \empty) = find k \empty.
   {
     intro k.
-    leibniz (retrieval &f &k &m \empty) in |- *.
-    match (find &k &m) with | | a end; quod idem est.
+    leibniz (retrieval f k m \empty) in |- *.
+    match (find k m) with | | a end; quod idem est.
   }
-  ipso ((Law2.extensionality _ _ &left) \conj (Law2.extensionality _ _ &right)).
+  ipso ((Law2.extensionality _ _ left) \conj (Law2.extensionality _ _ right)).
 Qed.
 
 End intersection. (* Map.Ordered.Law.intersection *)
@@ -3795,7 +3807,7 @@ Theorem conversion
       = List.filter (\fun (x : K \Product V) . p (\pi_1 x) (\pi_2 x)) (m \into \List[K \Product V]).
 Proof.
   intros K E R O V EV RV OV p m.
-  match &m with | introduction t q end.
+  match m with | introduction t q end.
   ipso (Tree.Canonical.Law.building.flattening _).
 Qed.
 
@@ -3807,40 +3819,40 @@ Theorem retrieval
       find k (filter p m) = Some v \Biconditional find k m = Some v \Conjunction p k v = true.
 Proof.
   intros K E R O V EV RV OV p k v m.
-  leibniz (Law2.conversion1.search &k (filter &p &m)) in |- *.
-  leibniz (conversion &p &m) in |- *.
-  leibniz (filtered &p &k _ (Law2.conversion1.order &m)) in |- *.
-  leibniz (symm (Law2.conversion1.search &k &m)) in |- *.
-  match (find &k &m) with | | w end.
+  leibniz (Law2.conversion1.search k (filter p m)) in |- *.
+  leibniz (conversion p m) in |- *.
+  leibniz (filtered p k _ (Law2.conversion1.order m)) in |- *.
+  leibniz (symm (Law2.conversion1.search k m)) in |- *.
+  match (find k m) with | | w end.
   - divide et impera.
     + intro h.
-      ex &h quodlibet.
+      ex h quodlibet.
     + intro h.
-      match &h with | n _ end.
-      ex &n quodlibet.
+      match h with | n _ end.
+      ex n quodlibet.
   - leibniz
-      (Option.Law.binding.some &w
-        (\fun (v : &V) . match &p &k v with | true => Some v | false => None end))
+      (Option.Law.binding.some w
+        (\fun (v : V) . match p k v with | true => Some v | false => None end))
       in |- *.
     apply \beta-reduction to |- *.
-    match (&p &k &w) with | | end |- t.
+    match (p k w) with | | end |- t.
     + divide et impera.
       * intro h.
-        let proof wv := Option.Law.some.injectivity &h.
-        leibniz (symm &wv) in |- *.
-        ipso ((Identity.reflexivity _) \conj &t).
+        let proof wv := Option.Law.some.injectivity h.
+        leibniz (symm wv) in |- *.
+        ipso ((Identity.reflexivity _) \conj t).
       * intro h.
-        match &h with | e _ end.
-        ipso &e.
+        match h with | e _ end.
+        ipso e.
     + divide et impera.
       * intro h.
-        ex &h quodlibet.
+        ex h quodlibet.
       * intro h.
-        match &h with | e t' end.
-        let proof wv := Option.Law.some.injectivity &e.
-        leibniz &wv in &t.
-        leibniz &t in &t'.
-        ex &t' quodlibet.
+        match h with | e t' end.
+        let proof wv := Option.Law.some.injectivity e.
+        leibniz wv in t.
+        leibniz t in t'.
+        ex t' quodlibet.
 Qed.
 
 End filtering. (* Map.Ordered.Law.filtering *)
@@ -3856,16 +3868,16 @@ Theorem retrieval
         \Biconditional find k m = Some v \Conjunction k \in i.
 Proof.
   intros K E R O V EV RV OV i k v m.
-  let proof r := filtering.retrieval (\fun (j : &K) (_ : &V) . Interval.belongs_to j &i) &k &v &m.
-  let proof c := Interval.Law.membership.reflection &k &i.
-  let proof a := Assert.Law.specification (Interval.belongs_to &k &i).
+  let proof r := filtering.retrieval (\fun (j : K) (_ : V) . Interval.belongs_to j i) k v m.
+  let proof c := Interval.Law.membership.reflection k i.
+  let proof a := Assert.Law.specification (Interval.belongs_to k i).
   divide et impera.
   - intro h.
-    match (modus aequans &r, &h) with | f t end.
-    ipso (&f \conj (modus aequans &c, (modus aequans &a, &t))).
+    match (modus aequans r, h) with | f t end.
+    ipso (f \conj (modus aequans c, (modus aequans a, t))).
   - intro h.
-    match &h with | f ki end.
-    ipso (modus aequans &r, (&f \conj (modus aequans &a, (modus aequans &c, &ki)))).
+    match h with | f ki end.
+    ipso (modus aequans r, (f \conj (modus aequans a, (modus aequans c, ki)))).
 Qed.
 
 End restriction. (* Map.Ordered.Law.restriction *)
@@ -3881,15 +3893,15 @@ Lemma mapped
       = f \map (Map.Ordered.list.find k l).
 Proof.
   intros K E R O V W f k l.
-  match &l with | | q l' by IH end by List.induction.
+  match l with | | q l' by IH end by List.induction.
   - quod idem est.
   - leibniz
       (List.Law.mapping.case.recurrence
-        (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) &q &l')
+        (\fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) q l')
       in |- *.
     simpl.
-    match (&k <=> (\pi_1 &q)) with | Less | Equal | Greater end; try? [quod idem est].
-    ipso &IH.
+    match (k <=> (\pi_1 q)) with | Less | Equal | Greater end; try? [quod idem est].
+    ipso IH.
 Qed.
 
 Module mapping. (* Map.Ordered.Law.mapping *)
@@ -3905,7 +3917,7 @@ Theorem conversion
         \map (m \into \List[K \Product V]).
 Proof.
   intros K E R O V EV RV OV W EW RW OW f m.
-  match &m with | introduction t q end.
+  match m with | introduction t q end.
   ipso (Tree.Canonical.Law.building.flattening _).
 Qed.
 
@@ -3918,10 +3930,10 @@ Theorem search
       find k (map f m) = f \map (find k m).
 Proof.
   intros K E R O V EV RV OV W EW RW OW f k m.
-  leibniz (Law2.conversion1.search &k (map &f &m)) in |- *.
-  leibniz (Law2.conversion1.search &k &m) in |- *.
-  leibniz (conversion &f &m) in |- *.
-  ipso (mapped &f &k _).
+  leibniz (Law2.conversion1.search k (map f m)) in |- *.
+  leibniz (Law2.conversion1.search k m) in |- *.
+  leibniz (conversion f m) in |- *.
+  ipso (mapped f k _).
 Qed.
 
 (* Map.Ordered.Law.mapping.membership *)
@@ -3934,8 +3946,8 @@ Theorem membership
 Proof.
   intros K E R O V EV RV OV W EW RW OW f k m.
   unfold belongs_to in |- *.
-  leibniz (search &f &k &m) in |- *.
-  match (find &k &m) with | | v end; quod idem est.
+  leibniz (search f k m) in |- *.
+  match (find k m) with | | v end; quod idem est.
 Qed.
 
 (* Map.Ordered.Law.mapping.keys *)
@@ -3948,9 +3960,9 @@ Theorem keys
 Proof.
   intros K E R O V EV RV OV W EW RW OW f m.
   unfold keys.list in |- *.
-  leibniz (conversion &f &m) in |- *.
+  leibniz (conversion f m) in |- *.
   ipso (List.Law.mapping.composition
-          (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) \pi_1 _).
+          (\fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) \pi_1 _).
 Qed.
 
 (* Map.Ordered.Law.mapping.values *)
@@ -3963,12 +3975,12 @@ Theorem values
 Proof.
   intros K E R O V EV RV OV W EW RW OW f m.
   unfold values in |- *.
-  leibniz (conversion &f &m) in |- *.
+  leibniz (conversion f m) in |- *.
   let proof l := List.Law.mapping.composition
-    (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) \pi_2
-    (&m \into \List[&K \Product &V]).
-  let proof r := List.Law.mapping.composition \pi_2 &f (&m \into \List[&K \Product &V]).
-  ipso (trans &l, (symm &r)).
+    (\fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) \pi_2
+    (m \into \List[K \Product V]).
+  let proof r := List.Law.mapping.composition \pi_2 f (m \into \List[K \Product V]).
+  ipso (trans l, (symm r)).
 Qed.
 
 (* Map.Ordered.Law.mapping.size *)
@@ -3981,14 +3993,14 @@ Theorem size
 Proof.
   intros K E R O V EV RV OV W EW RW OW f m.
   let proof l := Tree.Binary.Law.conversion.size
-    (map &f &m \into Tree.Canonical (&K \Product &W) \into Tree.Binary (&K \Product &W)).
+    (map f m \into Tree.Canonical (K \Product W) \into Tree.Binary (K \Product W)).
   let proof r := Tree.Binary.Law.conversion.size
-    (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V)).
-  let proof c := conversion &f &m.
+    (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V)).
+  let proof c := conversion f m.
   let proof n := List.Law.mapping.preservation.length
-    (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x))))
-    (&m \into \List[&K \Product &V]).
-  ipso (trans (symm &l), (trans (congru (\cardinality), &c), (trans &n, &r))).
+    (\fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x))))
+    (m \into \List[K \Product V]).
+  ipso (trans (symm l), (trans (congru (\cardinality), c), (trans n, r))).
 Qed.
 
 End mapping. (* Map.Ordered.Law.mapping *)
@@ -4006,8 +4018,8 @@ Theorem order
 Proof.
   intros K E R O V EV RV OV m.
   ipso (modus aequans (List.Law.sortedness.mapping (\precedes) \pi_1
-          (&m \into \List[&K \Product &V])),
-          (Law2.conversion1.order &m)).
+          (m \into \List[K \Product V])),
+          (Law2.conversion1.order m)).
 Qed.
 
 (* Map.Ordered.Law.keys.list.membership *)
@@ -4018,34 +4030,34 @@ Theorem membership
       k \in m \Biconditional k \in keys.list m.
 Proof.
   intros K E R O V EV RV OV k m.
-  let proof s := List.Law.mapping.membership.specification \pi_1 &k
-    (&m \into \List[&K \Product &V]).
+  let proof s := List.Law.mapping.membership.specification \pi_1 k
+    (m \into \List[K \Product V]).
   divide et impera.
   - intro t.
-    modus aequans (membership.specification &k &m), &t |- w.
-    match &w with | introduction v f end.
-    let proof c := modus aequans (Law2.conversion1.retrieval &k &v &m), &f.
-    lemma pair : \forsome (a : &K \Product &V),
-      (a \in (&m \into \List[&K \Product &V])) \Conjunction &k = \pi_1 a.
+    modus aequans (membership.specification k m), t |- w.
+    match w with | introduction v f end.
+    let proof c := modus aequans (Law2.conversion1.retrieval k v m), f.
+    lemma pair : \forsome (a : K \Product V),
+      (a \in (m \into \List[K \Product V])) \Conjunction k = \pi_1 a.
     {
-      exists (&k \product &v).
-      ipso (&c \conj (Identity.reflexivity _)).
+      exists (k \product v).
+      ipso (c \conj (Identity.reflexivity _)).
     }
-    ipso (modus aequans &s, &pair).
+    ipso (modus aequans s, pair).
   - intro c.
-    modus aequans &s, &c |- w.
-    match &w with | introduction a parts end.
-    match &parts with | ca ka end.
-    match &a with | introduction j v end.
-    simpl &ka.
-    leibniz (symm &ka) in &ca.
-    let proof f := modus aequans (Law2.conversion1.retrieval &k &v &m), &ca.
-    lemma some : \forsome (w : &V), find &k &m = Some w.
+    modus aequans s, c |- w.
+    match w with | introduction a parts end.
+    match parts with | ca ka end.
+    match a with | introduction j v end.
+    simpl ka.
+    leibniz (symm ka) in ca.
+    let proof f := modus aequans (Law2.conversion1.retrieval k v m), ca.
+    lemma some : \forsome (w : V), find k m = Some w.
     {
-      exists &v.
-      ipso &f.
+      exists v.
+      ipso f.
     }
-    ipso (modus aequans (membership.specification &k &m), &some).
+    ipso (modus aequans (membership.specification k m), some).
 Qed.
 
 (* Map.Ordered.Law.keys.list.length *)
@@ -4056,10 +4068,10 @@ Theorem length
       \cardinality (keys.list m) = \cardinality m.
 Proof.
   intros K E R O V EV RV OV m.
-  let proof n := List.Law.mapping.preservation.length \pi_1 (&m \into \List[&K \Product &V]).
+  let proof n := List.Law.mapping.preservation.length \pi_1 (m \into \List[K \Product V]).
   let proof r := Tree.Binary.Law.conversion.size
-    (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V)).
-  ipso (trans &n, &r).
+    (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V)).
+  ipso (trans n, r).
 Qed.
 
 End list. (* Map.Ordered.Law.keys.list *)
@@ -4076,8 +4088,8 @@ Proof.
   intros K E R O V EV RV OV k m.
   ipso (Bool.Law.truth.extensionality _ _
           (Biconditional.Law.transitivity
-            (Menge.Ordered.Law.conversion.list.membership &k (keys.list &m))
-            (Biconditional.Law.symmetry (keys.list.membership &k &m)))).
+            (Menge.Ordered.Law.conversion.list.membership k (keys.list m))
+            (Biconditional.Law.symmetry (keys.list.membership k m)))).
 Qed.
 
 (* The keys of a union are the keys of either map, whatever [f] merges. *)
@@ -4091,26 +4103,26 @@ Theorem union
 Proof.
   intros K E R O V EV RV OV f m1 m2.
   lemma h
-    : \forall (a : &K),
-        Menge.Ordered.belongs_to a (keys.menge (Map.Ordered.union &f &m1 &m2))
-        = Menge.Ordered.belongs_to a (Menge.Ordered.union (keys.menge &m1) (keys.menge &m2)).
+    : \forall (a : K),
+        Menge.Ordered.belongs_to a (keys.menge (Map.Ordered.union f m1 m2))
+        = Menge.Ordered.belongs_to a (Menge.Ordered.union (keys.menge m1) (keys.menge m2)).
   {
     intro a.
-    leibniz (membership &a (Map.Ordered.union &f &m1 &m2)) in |- *.
+    leibniz (membership a (Map.Ordered.union f m1 m2)) in |- *.
     let proof r
-      : Menge.Ordered.belongs_to &a (Menge.Ordered.union (keys.menge &m1) (keys.menge &m2)) = true
-        \Biconditional Menge.Ordered.belongs_to &a (keys.menge &m1) = true
-          \Disjunction Menge.Ordered.belongs_to &a (keys.menge &m2) = true
-      := Menge.Ordered.Law.union.membership &a (keys.menge &m1) (keys.menge &m2).
+      : Menge.Ordered.belongs_to a (Menge.Ordered.union (keys.menge m1) (keys.menge m2)) = true
+        \Biconditional Menge.Ordered.belongs_to a (keys.menge m1) = true
+          \Disjunction Menge.Ordered.belongs_to a (keys.menge m2) = true
+      := Menge.Ordered.Law.union.membership a (keys.menge m1) (keys.menge m2).
     leibniz
-      -> (membership &a &m1),
-      -> (membership &a &m2)
-      in &r.
+      -> (membership a m1),
+      -> (membership a m2)
+      in r.
     ipso (Bool.Law.truth.extensionality _ _
             (Biconditional.Law.transitivity
-              (Law2.union.membership &f &a &m1 &m2) (Biconditional.Law.symmetry &r))).
+              (Law2.union.membership f a m1 m2) (Biconditional.Law.symmetry r))).
   }
-  ipso (Menge.Ordered.Law.membership.extensionality _ _ &h).
+  ipso (Menge.Ordered.Law.membership.extensionality _ _ h).
 Qed.
 
 (* The keys of an intersection are the keys of both maps. *)
@@ -4124,28 +4136,28 @@ Theorem intersection
 Proof.
   intros K E R O V EV RV OV f m1 m2.
   lemma h
-    : \forall (a : &K),
-        Menge.Ordered.belongs_to a (keys.menge (Map.Ordered.intersection &f &m1 &m2))
+    : \forall (a : K),
+        Menge.Ordered.belongs_to a (keys.menge (Map.Ordered.intersection f m1 m2))
         = Menge.Ordered.belongs_to a
-            (Menge.Ordered.intersection (keys.menge &m1) (keys.menge &m2)).
+            (Menge.Ordered.intersection (keys.menge m1) (keys.menge m2)).
   {
     intro a.
-    leibniz (membership &a (Map.Ordered.intersection &f &m1 &m2)) in |- *.
+    leibniz (membership a (Map.Ordered.intersection f m1 m2)) in |- *.
     let proof r
-      : Menge.Ordered.belongs_to &a
-          (Menge.Ordered.intersection (keys.menge &m1) (keys.menge &m2)) = true
-        \Biconditional Menge.Ordered.belongs_to &a (keys.menge &m1) = true
-          \Conjunction Menge.Ordered.belongs_to &a (keys.menge &m2) = true
-      := Menge.Ordered.Law.intersection.membership &a (keys.menge &m1) (keys.menge &m2).
+      : Menge.Ordered.belongs_to a
+          (Menge.Ordered.intersection (keys.menge m1) (keys.menge m2)) = true
+        \Biconditional Menge.Ordered.belongs_to a (keys.menge m1) = true
+          \Conjunction Menge.Ordered.belongs_to a (keys.menge m2) = true
+      := Menge.Ordered.Law.intersection.membership a (keys.menge m1) (keys.menge m2).
     leibniz
-      -> (membership &a &m1),
-      -> (membership &a &m2)
-      in &r.
+      -> (membership a m1),
+      -> (membership a m2)
+      in r.
     ipso (Bool.Law.truth.extensionality _ _
             (Biconditional.Law.transitivity
-              (Law2.intersection.membership &f &a &m1 &m2) (Biconditional.Law.symmetry &r))).
+              (Law2.intersection.membership f a m1 m2) (Biconditional.Law.symmetry r))).
   }
-  ipso (Menge.Ordered.Law.membership.extensionality _ _ &h).
+  ipso (Menge.Ordered.Law.membership.extensionality _ _ h).
 Qed.
 
 End menge. (* Map.Ordered.Law.keys.menge *)
@@ -4165,15 +4177,15 @@ Theorem menge
 Proof.
   intros K E R O V EV RV OV.
   lemma h
-    : \forall (a : &K),
-        Menge.Ordered.belongs_to a (keys.menge (\empty : T &K &V))
+    : \forall (a : K),
+        Menge.Ordered.belongs_to a (keys.menge (\empty : T K V))
         = Menge.Ordered.belongs_to a \empty.
   {
     intro a.
-    leibniz (keys.menge.membership &a ((\empty : T _ &V))) in |- *.
+    leibniz (keys.menge.membership a ((\empty : T _ V))) in |- *.
     quod idem est.
   }
-  ipso (Menge.Ordered.Law.membership.extensionality _ _ &h).
+  ipso (Menge.Ordered.Law.membership.extensionality _ _ h).
 Qed.
 
 End keys. (* Map.Ordered.Law.empty.keys *)
@@ -4192,10 +4204,10 @@ Theorem length
       \cardinality (values m) = \cardinality m.
 Proof.
   intros K E R O V EV RV OV m.
-  let proof n := List.Law.mapping.preservation.length \pi_2 (&m \into \List[&K \Product &V]).
+  let proof n := List.Law.mapping.preservation.length \pi_2 (m \into \List[K \Product V]).
   let proof r := Tree.Binary.Law.conversion.size
-    (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V)).
-  ipso (trans &n, &r).
+    (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V)).
+  ipso (trans n, r).
 Qed.
 
 End values. (* Map.Ordered.Law.values *)
@@ -4216,8 +4228,8 @@ Lemma stacked
               [] l)).
 Proof.
   intros K E R O V EV RV OV k l.
-  leibniz (conversion1.search &k (&l \into T &K &V)) in |- *.
-  ipso (congru (Map.Ordered.list.find &k), (conversion1.building _ _)).
+  leibniz (conversion1.search k (l \into T K V)) in |- *.
+  ipso (congru (Map.Ordered.list.find k), (conversion1.building _ _)).
 Qed.
 
 (* The stack of a list with a pair at its end is that pair pushed onto the stack of the list. *)
@@ -4238,11 +4250,11 @@ Lemma pushed
 Proof.
   intros K E R O V l p.
   leibniz
-    -> (List.Law.appending.specification &p &l),
+    -> (List.Law.appending.specification p l),
     -> (List.Law.folding.left.composition.over.concatenation
-      (\fun (s : \List[Option (\List[&K \Product &V])]) (q : &K \Product &V) .
+      (\fun (s : \List[Option (\List[K \Product V])]) (q : K \Product V) .
         Map.Ordered.list.push (q :: []) s)
-      [] &l (&p :: [])%list)
+      [] l (p :: [])%list)
     in |- *.
   quod idem est.
 Qed.
@@ -4260,13 +4272,13 @@ Theorem base
       ([]%list \into T K V) = \empty.
 Proof.
   intros K E R O V EV RV OV.
-  lemma same : \forall (k : &K),
-    find k ([]%list \into T &K &V) = find k \empty.
+  lemma same : \forall (k : K),
+    find k ([]%list \into T K V) = find k \empty.
   {
     intro k.
     quod idem est.
   }
-  ipso (Law2.extensionality _ _ &same).
+  ipso (Law2.extensionality _ _ same).
 Qed.
 
 End case. (* Map.Ordered.Law.conversion.list.case *)
@@ -4279,64 +4291,64 @@ Theorem appending
       (List.append p l) \into T K V = insert p (l \into T K V).
 Proof.
   intros K E R O V EV RV OV l p.
-  match &p with | introduction j v end.
+  match p with | introduction j v end.
   lemma same
-    : \forall (k : &K),
-        find k ((List.append (&j \product &v) &l) \into T &K &V)
-        = find k (insert (&j \product &v) (&l \into T &K &V)).
+    : \forall (k : K),
+        find k ((List.append (j \product v) l) \into T K V)
+        = find k (insert (j \product v) (l \into T K V)).
   {
     intro k.
-    leibniz (stacked &k (List.append (&j \product &v) &l)) in |- *.
-    leibniz (pushed &l (&j \product &v)) in |- *.
+    leibniz (stacked k (List.append (j \product v) l)) in |- *.
+    leibniz (pushed l (j \product v)) in |- *.
     leibniz
-      (Law1.list.stacking.retrieval &k ((&j \product &v) :: [])
+      (Law1.list.stacking.retrieval k ((j \product v) :: [])
         (List.fold.left
-          (\fun (s : \List[Option (\List[&K \Product &V])]) (q : &K \Product &V) .
+          (\fun (s : \List[Option (\List[K \Product V])]) (q : K \Product V) .
             Map.Ordered.list.push (q :: []) s)
-          [] &l))
+          [] l))
       in |- *.
-    match (&k == &j) with | | end |- c.
-    - modus aequans (Comparable.Law.equality.reflection &k &j), &c |- kj.
-      leibniz &kj in |- *.
-      leibniz (insertion.retrieval &j &v (&l \into T &K &V)) in |- *.
-      lemma here : Map.Ordered.list.find &j ((&j \product &v) :: []) = Some &v.
+    match (k == j) with | | end |- c.
+    - modus aequans (Comparable.Law.equality.reflection k j), c |- kj.
+      leibniz kj in |- *.
+      leibniz (insertion.retrieval j v (l \into T K V)) in |- *.
+      lemma here : Map.Ordered.list.find j ((j \product v) :: []) = Some v.
       {
         simpl.
-        leibniz (Ordered.Law.comparison.reflexivity &j) in |- *.
+        leibniz (Ordered.Law.comparison.reflexivity j) in |- *.
         quod idem est.
       }
-      leibniz &here in |- *.
+      leibniz here in |- *.
       match
-        (Map.Ordered.list.find &j
+        (Map.Ordered.list.find j
           (Map.Ordered.list.flush
             (List.fold.left
-              (\fun (s : \List[Option (\List[&K \Product &V])]) (q : &K \Product &V) .
+              (\fun (s : \List[Option (\List[K \Product V])]) (q : K \Product V) .
                 Map.Ordered.list.push (q :: []) s)
-              [] &l)))
+              [] l)))
       with | | w end; quod idem est.
-    - modus aequans (Setoid.Decidable.Law.equality.refutation &k &j), &c |- kj.
-      leibniz (insertion.independence &k &j &v (&l \into T &K &V) &kj) in |- *.
-      leibniz (stacked &k &l) in |- *.
-      lemma none : Map.Ordered.list.find &k ((&j \product &v) :: []) = None.
+    - modus aequans (Setoid.Decidable.Law.equality.refutation k j), c |- kj.
+      leibniz (insertion.independence k j v (l \into T K V) kj) in |- *.
+      leibniz (stacked k l) in |- *.
+      lemma none : Map.Ordered.list.find k ((j \product v) :: []) = None.
       {
         simpl.
-        match (&k <=> &j) with | Less | Equal | Greater end |- d.
+        match (k <=> j) with | Less | Equal | Greater end |- d.
         - quod idem est.
-        - modus aequans (Ordered.Law.comparison.equality.specification &k &j), &d |- e.
-          ex (&kj &e) quodlibet.
+        - modus aequans (Ordered.Law.comparison.equality.specification k j), d |- e.
+          ex (kj e) quodlibet.
         - quod idem est.
       }
-      leibniz &none in |- *.
+      leibniz none in |- *.
       match
-        (Map.Ordered.list.find &k
+        (Map.Ordered.list.find k
           (Map.Ordered.list.flush
             (List.fold.left
-              (\fun (s : \List[Option (\List[&K \Product &V])]) (q : &K \Product &V) .
+              (\fun (s : \List[Option (\List[K \Product V])]) (q : K \Product V) .
                 Map.Ordered.list.push (q :: []) s)
-              [] &l)))
+              [] l)))
       with | | w end; quod idem est.
   }
-  ipso (Law2.extensionality _ _ &same).
+  ipso (Law2.extensionality _ _ same).
 Qed.
 
 (* Map.Ordered.Law.conversion.list.retrieval *)
@@ -4347,8 +4359,8 @@ Theorem retrieval
       find k ((List.append (k \product v) l) \into T K V) = Some v.
 Proof.
   intros K E R O V EV RV OV l k v.
-  leibniz (appending &l (&k \product &v)) in |- *.
-  ipso (insertion.retrieval &k &v _).
+  leibniz (appending l (k \product v)) in |- *.
+  ipso (insertion.retrieval k v _).
 Qed.
 
 (* Map.Ordered.Law.conversion.list.independence *)
@@ -4360,9 +4372,9 @@ Theorem independence
         -> find j ((List.append p l) \into T K V) = find j (l \into T K V).
 Proof.
   intros K E R O V EV RV OV l p j n.
-  leibniz (appending &l &p) in |- *.
-  match &p with | introduction k v end.
-  ipso (insertion.independence &j &k &v _ &n).
+  leibniz (appending l p) in |- *.
+  match p with | introduction k v end.
+  ipso (insertion.independence j k v _ n).
 Qed.
 
 End list. (* Map.Ordered.Law.conversion.list *)
@@ -4381,27 +4393,27 @@ Theorem reflection
       equal_to m1 m2 = true \Biconditional m1 = m2.
 Proof.
   intros K E R O V EV RV OV m1 m2.
-  lemma forward : equal_to &m1 &m2 = true -> &m1 = &m2.
+  lemma forward : equal_to m1 m2 = true -> m1 = m2.
   {
     intro e.
-    unfold equal_to in &e.
-    modus aequans (Comparable.Law.equality.reflection _ _), &e |- same.
-    let proof listed := congru (\into \List[&K \Product &V]), &same.
+    unfold equal_to in e.
+    modus aequans (Comparable.Law.equality.reflection _ _), e |- same.
+    let proof listed := congru (\into \List[K \Product V]), same.
     leibniz
-      <- (Law2.conversion1.into.list.factorization &m1),
-      <- (Law2.conversion1.into.list.factorization &m2)
-      in &listed.
-    ipso (Law2.conversion1.injectivity &m1 &m2 &listed).
+      <- (Law2.conversion1.into.list.factorization m1),
+      <- (Law2.conversion1.into.list.factorization m2)
+      in listed.
+    ipso (Law2.conversion1.injectivity m1 m2 listed).
   }
-  lemma backward : &m1 = &m2 -> equal_to &m1 &m2 = true.
+  lemma backward : m1 = m2 -> equal_to m1 m2 = true.
   {
     intro e.
-    match &e with end.
+    match e with end.
     unfold equal_to in |- *.
     ipso (modus aequans (Comparable.Law.equality.reflection _ _),
-            (refl (&m1 \into Tree.Canonical (&K \Product &V)))).
+            (refl (m1 \into Tree.Canonical (K \Product V)))).
   }
-  ipso (&forward \iff &backward).
+  ipso (forward \iff backward).
 Qed.
 
 End equality. (* Map.Ordered.Law.equality *)
@@ -4419,7 +4431,7 @@ Theorem reflection
 Proof.
   intros K E R O V EV RV OV m1 m2.
   ipso (List.Law.order.strict.reflection
-          (&m1 \into \List[&K \Product &V]) (&m2 \into \List[&K \Product &V])).
+          (m1 \into \List[K \Product V]) (m2 \into \List[K \Product V])).
 Qed.
 
 (* Map.Ordered.Law.order.strict.irreflexivity *)
@@ -4430,7 +4442,7 @@ Theorem irreflexivity
       \neg (Precedes m m).
 Proof.
   intros K E R O V EV RV OV m.
-  ipso (List.Law.order.strict.irreflexivity (&m \into \List[&K \Product &V])).
+  ipso (List.Law.order.strict.irreflexivity (m \into \List[K \Product V])).
 Qed.
 
 (* Map.Ordered.Law.order.strict.transitivity *)
@@ -4454,12 +4466,12 @@ Proof.
   intros K E R O V EV RV OV m1 m2.
   let proof cases
     := List.Law.order.strict.trichotomy
-        (&m1 \into \List[&K \Product &V]) (&m2 \into \List[&K \Product &V]).
-  match &cases with | st | rest end.
-  - ipso (&st \disj _).
-  - match &rest with | e | ts end.
-    + ipso (_ \disj ((Law2.conversion1.injectivity &m1 &m2 &e) \disj _)).
-    + ipso (_ \disj (_ \disj &ts)).
+        (m1 \into \List[K \Product V]) (m2 \into \List[K \Product V]).
+  match cases with | st | rest end.
+  - ipso (st \disj _).
+  - match rest with | e | ts end.
+    + ipso (_ \disj ((Law2.conversion1.injectivity m1 m2 e) \disj _)).
+    + ipso (_ \disj (_ \disj ts)).
 Qed.
 
 End strict. (* Map.Ordered.Law.order.strict *)
@@ -4489,7 +4501,7 @@ Theorem reflexivity
 Proof.
   intros K E R O V EV RV OV m.
   intros k v h.
-  ipso &h.
+  ipso h.
 Qed.
 
 (* Map.Ordered.Law.inclusion.transitivity *)
@@ -4501,7 +4513,7 @@ Theorem transitivity
 Proof.
   intros K E R O V EV RV OV m1 m2 m3 h12 h23.
   intros k v h.
-  ipso (&h23 &k &v (&h12 &k &v &h)).
+  ipso (h23 k v (h12 k v h)).
 Qed.
 
 (* Map.Ordered.Law.inclusion.antisymmetry *)
@@ -4512,18 +4524,18 @@ Theorem antisymmetry
       m1 \included_in m2 -> m2 \included_in m1 -> m1 = m2.
 Proof.
   intros K E R O V EV RV OV m1 m2 h12 h21.
-  lemma same : \forall (k : &K), find k &m1 = find k &m2.
+  lemma same : \forall (k : K), find k m1 = find k m2.
   {
     intro k.
-    match (find &k &m1) with | | v end |- f1.
-    - match (find &k &m2) with | | w end |- f2.
+    match (find k m1) with | | v end |- f1.
+    - match (find k m2) with | | w end |- f2.
       + quod idem est.
-      + let proof g := &h21 &k &w &f2.
-        leibniz &f1 in &g.
-        ex &g quodlibet.
-    - ipso (symm (&h12 &k &v &f1)).
+      + let proof g := h21 k w f2.
+        leibniz f1 in g.
+        ex g quodlibet.
+    - ipso (symm (h12 k v f1)).
   }
-  ipso (Law2.extensionality _ _ &same).
+  ipso (Law2.extensionality _ _ same).
 Qed.
 
 (* Map.Ordered.Law.inclusion.reflection *)
@@ -4537,58 +4549,58 @@ Proof.
   unfold included_in in |- *.
   (* A pair passes the test when [m2] finds its value at its key. *)
   lemma passes
-    : \forall (p : &K \Product &V),
-        (match find (\pi_1 p) &m2 with
+    : \forall (p : K \Product V),
+        (match find (\pi_1 p) m2 with
          | None   => false
          | Some w => (\pi_2 p) == w
          end) = true
-        \Biconditional find (\pi_1 p) &m2 = Some (\pi_2 p).
+        \Biconditional find (\pi_1 p) m2 = Some (\pi_2 p).
   {
     intro p.
-    match (find (\pi_1 &p) &m2) with | | w end.
+    match (find (\pi_1 p) m2) with | | w end.
     - divide et impera.
       + quod est absurdum.
       + intro h.
-        ex &h quodlibet.
+        ex h quodlibet.
     - divide et impera.
       + intro h.
-        modus aequans (Comparable.Law.equality.reflection _ _), &h |- e.
-        leibniz &e in |- *.
+        modus aequans (Comparable.Law.equality.reflection _ _), h |- e.
+        leibniz e in |- *.
         quod idem est.
       + intro h.
-        let proof e := Option.Law.some.injectivity &h.
-        leibniz &e in |- *.
-        ipso (modus aequans (Comparable.Law.equality.reflection _ _), (refl (\pi_2 &p))).
+        let proof e := Option.Law.some.injectivity h.
+        leibniz e in |- *.
+        ipso (modus aequans (Comparable.Law.equality.reflection _ _), (refl (\pi_2 p))).
   }
   let proof all
     := List.Law.quantification.all.reflection
-        (\fun (p : &K \Product &V) .
-          match find (\pi_1 p) &m2 with
+        (\fun (p : K \Product V) .
+          match find (\pi_1 p) m2 with
           | None   => false
           | Some w => (\pi_2 p) == w
           end)
-        (&m1 \into \List[&K \Product &V]).
+        (m1 \into \List[K \Product V]).
   divide et impera.
   - intros t k v f.
-    modus aequans &all, &t |- a.
-    modus aequans (Law2.conversion1.retrieval &k &v &m1), &f |- c.
-    let proof passed := List.Law.quantification.all.forward.specification &a _ &c.
-    ipso (modus aequans (&passes (&k \product &v)), &passed).
+    modus aequans all, t |- a.
+    modus aequans (Law2.conversion1.retrieval k v m1), f |- c.
+    let proof passed := List.Law.quantification.all.forward.specification a _ c.
+    ipso (modus aequans (passes (k \product v)), passed).
   - intro h.
     lemma each
-      : \forall (p : &K \Product &V),
-          (p \in (&m1 \into \List[&K \Product &V]))
-          -> (match find (\pi_1 p) &m2 with
+      : \forall (p : K \Product V),
+          (p \in (m1 \into \List[K \Product V]))
+          -> (match find (\pi_1 p) m2 with
               | None   => false
               | Some w => (\pi_2 p) == w
               end) = true.
     {
       intros p c.
-      match &p with | introduction k v end.
-      modus aequans (Law2.conversion1.retrieval &k &v &m1), &c |- f.
-      ipso (modus aequans (&passes (&k \product &v)), (&h &k &v &f)).
+      match p with | introduction k v end.
+      modus aequans (Law2.conversion1.retrieval k v m1), c |- f.
+      ipso (modus aequans (passes (k \product v)), (h k v f)).
     }
-    ipso (modus aequans &all, (List.Law.quantification.all.backward.specification &each)).
+    ipso (modus aequans all, (List.Law.quantification.all.backward.specification each)).
 Qed.
 
 End inclusion. (* Map.Ordered.Law.inclusion *)
@@ -4604,10 +4616,10 @@ Lemma contained
       \Biconditional find k m = Some v.
 Proof.
   intros K E R O V EV RV OV k v m.
-  let proof c := Tree.Binary.Law.conversion.membership (&k \product &v)
-    (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V)).
-  let proof r := Biconditional.Law.symmetry (conversion1.retrieval &k &v &m).
-  ipso (Biconditional.Law.transitivity &c &r).
+  let proof c := Tree.Binary.Law.conversion.membership (k \product v)
+    (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V)).
+  let proof r := Biconditional.Law.symmetry (conversion1.retrieval k v m).
+  ipso (Biconditional.Law.transitivity c r).
 Qed.
 
 (* Two pairs of one map are in order, or equal, exactly when their keys are. *)
@@ -4625,24 +4637,24 @@ Proof.
   unfold Closure.Reflexive in |- *.
   divide et impera.
   - intro d.
-    match &d with | e | l end.
-    + disj (congru \pi_1, &e), _.
-    + unfold Product.Precedes in &l.
-      match &l with | kj | same end.
-      * disj _, &kj.
-      * match &same with | kj _ end.
-        disj &kj, _.
+    match d with | e | l end.
+    + disj (congru \pi_1, e), _.
+    + unfold Product.Precedes in l.
+      match l with | kj | same end.
+      * disj _, kj.
+      * match same with | kj _ end.
+        disj kj, _.
   - intro d.
-    match &d with | kj | kj end.
-    + leibniz &kj in &fk.
-      leibniz &fk in &fj.
-      let proof vw := Option.Law.some.injectivity &fj.
+    match d with | kj | kj end.
+    + leibniz kj in fk.
+      leibniz fk in fj.
+      let proof vw := Option.Law.some.injectivity fj.
       leibniz
-        -> &kj,
-        -> &vw
+        -> kj,
+        -> vw
         in |- *.
       disj (Identity.reflexivity _), _.
-    + ipso (_ \disj (&kj \disj _)).
+    + ipso (_ \disj (kj \disj _)).
 Qed.
 
 (* Facts about [find] at a node of a tree ordered by its keys. *)
@@ -4655,9 +4667,9 @@ Lemma node_left
       -> Map.Ordered.tree.find j (Tree.Binary.Node l b r) = Map.Ordered.tree.find j l.
 Proof.
   intros K E R O V j l b r h.
-  modus aequans (Ordered.Law.comparison.strict.specification &j (\pi_1 &b)), &h |- c.
+  modus aequans (Ordered.Law.comparison.strict.specification j (\pi_1 b)), h |- c.
   simpl.
-  leibniz &c in |- *.
+  leibniz c in |- *.
   quod idem est.
 Qed.
 
@@ -4670,9 +4682,9 @@ Lemma node_right
       -> Map.Ordered.tree.find j (Tree.Binary.Node l b r) = Map.Ordered.tree.find j r.
 Proof.
   intros K E R O V j l b r h.
-  modus aequans (Ordered.Law.comparison.strict.transposition.specification &j (\pi_1 &b)), &h |- c.
+  modus aequans (Ordered.Law.comparison.strict.transposition.specification j (\pi_1 b)), h |- c.
   simpl.
-  leibniz &c in |- *.
+  leibniz c in |- *.
   quod idem est.
 Qed.
 
@@ -4685,7 +4697,7 @@ Lemma node_root
 Proof.
   intros K E R O V l b r.
   simpl.
-  leibniz (Ordered.Law.comparison.reflexivity (\pi_1 &b)) in |- *.
+  leibniz (Ordered.Law.comparison.reflexivity (\pi_1 b)) in |- *.
   quod idem est.
 Qed.
 
@@ -4699,13 +4711,13 @@ Lemma key_left
       -> Map.Ordered.tree.find j l = Some w -> R j (\pi_1 b).
 Proof.
   intros K E R O V j w l b r o f.
-  let proof o1 := &o.
-  leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 &l &b &r) in &o1.
-  let proof o0 := simpl &o1.
-  match &o0 with | al _ end.
-  modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &al |- below.
-  let proof c := Law1.tree.membership &j &w &l &f.
-  ipso (&below &j (Tree.Binary.Law.mapping.preservation.membership \pi_1 (&j \product &w) &l &c)).
+  let proof o1 := o.
+  leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 l b r) in o1.
+  let proof o0 := simpl o1.
+  match o0 with | al _ end.
+  modus aequans (Tree.Binary.Law.quantification.all.specification _ _), al |- below.
+  let proof c := Law1.tree.membership j w l f.
+  ipso (below j (Tree.Binary.Law.mapping.preservation.membership \pi_1 (j \product w) l c)).
 Qed.
 
 (* Map.Ordered.Law.key_right *)
@@ -4718,14 +4730,14 @@ Lemma key_right
       -> Map.Ordered.tree.find j r = Some w -> R (\pi_1 b) j.
 Proof.
   intros K E R O V j w l b r o f.
-  let proof o1 := &o.
-  leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 &l &b &r) in &o1.
-  let proof o0 := simpl &o1.
-  match &o0 with | _ rest end.
-  match &rest with | ar _ end.
-  modus aequans (Tree.Binary.Law.quantification.all.specification _ _), &ar |- above.
-  let proof c := Law1.tree.membership &j &w &r &f.
-  ipso (&above &j (Tree.Binary.Law.mapping.preservation.membership \pi_1 (&j \product &w) &r &c)).
+  let proof o1 := o.
+  leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 l b r) in o1.
+  let proof o0 := simpl o1.
+  match o0 with | _ rest end.
+  match rest with | ar _ end.
+  modus aequans (Tree.Binary.Law.quantification.all.specification _ _), ar |- above.
+  let proof c := Law1.tree.membership j w r f.
+  ipso (above j (Tree.Binary.Law.mapping.preservation.membership \pi_1 (j \product w) r c)).
 Qed.
 
 (* Map.Ordered.Law.eta *)
@@ -4734,7 +4746,7 @@ Lemma eta
   : \forall {K : \Universe} {V : \Universe} (p : K \Product V), p = ((\pi_1 p) \product (\pi_2 p)).
 Proof.
   intros K V p.
-  match &p with | introduction x y end.
+  match p with | introduction x y end.
   quod idem est.
 Qed.
 
@@ -4764,22 +4776,22 @@ Lemma floor_loop
         end.
 Proof.
   intros K E R O V k t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction;
+  match t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction;
     intro best; try? [quod idem est].
   apply \delta-reduction Map.Ordered.tree.floor to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  match (&k <=> (\pi_1 &b)) with | | | end.
+  match (k <=> (\pi_1 b)) with | | | end.
   - leibniz
-      -> (&IHl &best),
-      -> (&IHl None)
+      -> (IHl best),
+      -> (IHl None)
       in |- *.
-    match (Map.Ordered.tree.floor &k &l) with | None | Some c end; quod idem est.
+    match (Map.Ordered.tree.floor k l) with | None | Some c end; quod idem est.
   - quod idem est.
-  - leibniz (&IHr (Some &b)) in |- *.
-    match (Map.Ordered.tree.floor &k &r) with | None | Some c end; quod idem est.
+  - leibniz (IHr (Some b)) in |- *.
+    match (Map.Ordered.tree.floor k r) with | None | Some c end; quod idem est.
 Qed.
 
 (* Map.Ordered.Law.floor_node *)
@@ -4804,8 +4816,8 @@ Proof.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  match (&k <=> (\pi_1 &b)) with | | | end; try? [quod idem est].
-  ipso (floor_loop &k &r (Some &b)).
+  match (k <=> (\pi_1 b)) with | | | end; try? [quod idem est].
+  ipso (floor_loop k r (Some b)).
 Qed.
 
 (* Map.Ordered.Law.floor_absence *)
@@ -4818,71 +4830,78 @@ Lemma floor_absence
           \Biconditional (\forall (j : K) (w : V), Map.Ordered.tree.find j t = Some w -> R k j)).
 Proof.
   intros K E R O V k t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
+  match t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - intro o.
     divide et impera.
     + intros n j w h.
-      ex &h quodlibet.
+      ex h quodlibet.
     + intro h.
       quod idem est.
   - intro o.
-    let proof o1 := &o.
-    leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 &l &b &r) in &o1.
-    let proof o0 := simpl &o1.
-    match &o0 with | al rest end.
-    match &rest with | ar rest' end.
-    match &rest' with | ol or end.
-    let proof root := node_root &l &b &r.
-    leibniz (floor_node &k &l &b &r) in |- *.
-    match (&k <=> (\pi_1 &b)) with | Less | Equal | Greater end |- c.
-    + modus aequans (Ordered.Law.comparison.strict.specification &k (\pi_1 &b)), &c |- kb.
-      let proof ih := &IHl &ol.
+    let proof o1 := o.
+    leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 l b r) in o1.
+    let proof o0 := simpl o1.
+    match o0 with | al rest end.
+    match rest with | ar rest' end.
+    match rest' with | ol or end.
+    let proof root := node_root l b r.
+    leibniz (floor_node k l b r) in |- *.
+    match (k <=> (\pi_1 b)) with | Less | Equal | Greater end |- c.
+    + modus aequans (Ordered.Law.comparison.strict.specification k (\pi_1 b)), c |- kb.
+      let proof ih := IHl ol.
       divide et impera.
       * intros n j w h.
-        let proof hl := modus aequans &ih, &n.
-        match (&j <=> (\pi_1 &b)) with | Less | Equal | Greater end |- d.
-        -- modus aequans (Ordered.Law.comparison.strict.specification &j (\pi_1 &b)), &d |- jb.
-           leibniz (node_left &j &l &b &r &jb) in &h.
-           ipso (&hl &j &w &h).
-        -- modus aequans (Ordered.Law.comparison.equality.specification &j (\pi_1 &b)), &d |- jb.
-           leibniz &jb in |- *.
-           ipso &kb.
-        -- modus aequans (Ordered.Law.comparison.strict.transposition.specification &j (\pi_1 &b)),
-             &d |- bj.
-           ipso (Ordered.transitivity &k (\pi_1 &b) &j &kb &bj).
+        let proof hl := modus aequans ih, n.
+        match (j <=> (\pi_1 b)) with | Less | Equal | Greater end |- d.
+        --
+          modus aequans (Ordered.Law.comparison.strict.specification j (\pi_1 b)), d |- jb.
+          leibniz (node_left j l b r jb) in h.
+          ipso (hl j w h).
+        --
+          modus aequans (Ordered.Law.comparison.equality.specification j (\pi_1 b)), d |- jb.
+          leibniz jb in |- *.
+          ipso kb.
+        --
+          modus aequans (Ordered.Law.comparison.strict.transposition.specification j (\pi_1 b)),
+            d |- bj.
+          ipso (Ordered.transitivity k (\pi_1 b) j kb bj).
       * intro h.
         lemma inner
-          : \forall (j : &K) (w : &V), Map.Ordered.tree.find j &l = Some w -> &R &k j.
+          : \forall (j : K) (w : V), Map.Ordered.tree.find j l = Some w -> R k j.
         {
           intros j w f.
-          let proof jb := key_left &j &w &l &b &r &o &f.
-          leibniz (symm (node_left &j &l &b &r &jb)) in &f.
-          ipso (&h &j &w &f).
+          let proof jb := key_left j w l b r o f.
+          leibniz (symm (node_left j l b r jb)) in f.
+          ipso (h j w f).
         }
-        ipso (modus aequans &ih, &inner).
-    + modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &b)), &c |- kb.
+        ipso (modus aequans ih, inner).
+    + modus aequans (Ordered.Law.comparison.equality.specification k (\pi_1 b)), c |- kb.
       divide et impera.
       * intro n.
-        ex &n quodlibet.
+        ex n quodlibet.
       * intro h.
-        let proof x := &h (\pi_1 &b) (\pi_2 &b) &root.
-        leibniz &kb in &x.
-        ex (Ordered.irreflexivity _ &x) quodlibet.
-    + modus aequans (Ordered.Law.comparison.strict.transposition.specification &k (\pi_1 &b)), &c
+        let proof x := h (\pi_1 b) (\pi_2 b) root.
+        leibniz kb in x.
+        ex (Ordered.irreflexivity _ x) quodlibet.
+    + modus aequans (Ordered.Law.comparison.strict.transposition.specification k (\pi_1 b)), c
         |- bk.
-      match (Map.Ordered.tree.floor &k &r) with | | e end.
+      match (Map.Ordered.tree.floor k r) with | | e end.
       * divide et impera.
-        -- intro n.
-           ex &n quodlibet.
-        -- intro h.
-           let proof x := &h (\pi_1 &b) (\pi_2 &b) &root.
-           ex (Order.Partial.Strict.Law.asymmetry _ _ &x &bk) quodlibet.
+        --
+          intro n.
+          ex n quodlibet.
+        --
+          intro h.
+          let proof x := h (\pi_1 b) (\pi_2 b) root.
+          ex (Order.Partial.Strict.Law.asymmetry _ _ x bk) quodlibet.
       * divide et impera.
-        -- intro n.
-           ex &n quodlibet.
-        -- intro h.
-           let proof x := &h (\pi_1 &b) (\pi_2 &b) &root.
-           ex (Order.Partial.Strict.Law.asymmetry _ _ &x &bk) quodlibet.
+        --
+          intro n.
+          ex n quodlibet.
+        --
+          intro h.
+          let proof x := h (\pi_1 b) (\pi_2 b) root.
+          ex (Order.Partial.Strict.Law.asymmetry _ _ x bk) quodlibet.
 Qed.
 
 (* Map.Ordered.Law.floor_specification *)
@@ -4901,220 +4920,233 @@ Lemma floor_specification
                                   -> Map.Ordered.tree.find j t = None)).
 Proof.
   intros K E R O V k t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
+  match t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - intros o k' v.
     divide et impera.
     + intro e.
-      ex &e quodlibet.
+      ex e quodlibet.
     + intro h.
-      match &h with | f _ end.
-      ex &f quodlibet.
+      match h with | f _ end.
+      ex f quodlibet.
   - intros o k' v.
-    let proof o1 := &o.
-    leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 &l &b &r) in &o1.
-    let proof o0 := simpl &o1.
-    match &o0 with | al rest end.
-    match &rest with | ar rest' end.
-    match &rest' with | ol or end.
-    let proof root := node_root &l &b &r.
-    leibniz (floor_node &k &l &b &r) in |- *.
-    match (&k <=> (\pi_1 &b)) with | Less | Equal | Greater end |- c.
-    + modus aequans (Ordered.Law.comparison.strict.specification &k (\pi_1 &b)), &c |- kb.
+    let proof o1 := o.
+    leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 l b r) in o1.
+    let proof o0 := simpl o1.
+    match o0 with | al rest end.
+    match rest with | ar rest' end.
+    match rest' with | ol or end.
+    let proof root := node_root l b r.
+    leibniz (floor_node k l b r) in |- *.
+    match (k <=> (\pi_1 b)) with | Less | Equal | Greater end |- c.
+    + modus aequans (Ordered.Law.comparison.strict.specification k (\pi_1 b)), c |- kb.
       lemma same
-        : \forall (j : &K),
-            Closure.Reflexive &R j &k
-            -> Map.Ordered.tree.find j (Tree.Binary.Node &l &b &r) = Map.Ordered.tree.find j &l.
+        : \forall (j : K),
+            Closure.Reflexive R j k
+            -> Map.Ordered.tree.find j (Tree.Binary.Node l b r) = Map.Ordered.tree.find j l.
       {
         intros j d.
-        lemma jb : &R j (\pi_1 &b).
+        lemma jb : R j (\pi_1 b).
         {
-          match &d with | e | jk end.
-          - leibniz &e in |- *.
-            ipso &kb.
-          - ipso (Ordered.transitivity &j &k (\pi_1 &b) &jk &kb).
+          match d with | e | jk end.
+          - leibniz e in |- *.
+            ipso kb.
+          - ipso (Ordered.transitivity j k (\pi_1 b) jk kb).
         }
-        ipso (node_left &j &l &b &r &jb).
+        ipso (node_left j l b r jb).
       }
-      let proof ih := &IHl &ol &k' &v.
+      let proof ih := IHl ol k' v.
       divide et impera.
       * intro e.
-        match (modus aequans &ih, &e) with | f rest end.
-        match &rest with | le gaps end.
-        leibniz (symm (&same &k' &le)) in &f.
+        match (modus aequans ih, e) with | f rest end.
+        match rest with | le gaps end.
+        leibniz (symm (same k' le)) in f.
         lemma gaps'
-          : \forall (j : &K),
-              &R &k' j -> Closure.Reflexive &R j &k
-              -> Map.Ordered.tree.find j (Tree.Binary.Node &l &b &r) = None.
+          : \forall (j : K),
+              R k' j -> Closure.Reflexive R j k
+              -> Map.Ordered.tree.find j (Tree.Binary.Node l b r) = None.
         {
           intros j a d.
-          leibniz (&same &j &d) in |- *.
-          ipso (&gaps &j &a &d).
+          leibniz (same j d) in |- *.
+          ipso (gaps j a d).
         }
-        ipso (&f \conj (&le \conj &gaps')).
+        ipso (f \conj (le \conj gaps')).
       * intro h.
-        match &h with | f rest end.
-        match &rest with | le gaps end.
-        leibniz (&same &k' &le) in &f.
+        match h with | f rest end.
+        match rest with | le gaps end.
+        leibniz (same k' le) in f.
         lemma gaps'
-          : \forall (j : &K),
-              &R &k' j -> Closure.Reflexive &R j &k -> Map.Ordered.tree.find j &l = None.
+          : \forall (j : K),
+              R k' j -> Closure.Reflexive R j k -> Map.Ordered.tree.find j l = None.
         {
           intros j a d.
-          leibniz (symm (&same &j &d)) in |- *.
-          ipso (&gaps &j &a &d).
+          leibniz (symm (same j d)) in |- *.
+          ipso (gaps j a d).
         }
-        ipso (modus aequans &ih, (&f \conj (&le \conj &gaps'))).
-    + modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &b)), &c |- kb.
+        ipso (modus aequans ih, (f \conj (le \conj gaps'))).
+    + modus aequans (Ordered.Law.comparison.equality.specification k (\pi_1 b)), c |- kb.
       divide et impera.
       * intro e.
-        let proof bkv := Option.Law.some.injectivity &e.
+        let proof bkv := Option.Law.some.injectivity e.
         let proof e1
-          : \pi_1 &b = &k'
-          := congru \pi_1, &bkv.
+          : \pi_1 b = k'
+          := congru \pi_1, bkv.
         let proof e2
-          : \pi_2 &b = &v
-          := congru \pi_2, &bkv.
+          : \pi_2 b = v
+          := congru \pi_2, bkv.
         leibniz
-          <- &e1,
-          <- &e2
+          <- e1,
+          <- e2
           in |- *.
         lemma gaps
-          : \forall (j : &K),
-              &R (\pi_1 &b) j -> Closure.Reflexive &R j &k
-              -> Map.Ordered.tree.find j (Tree.Binary.Node &l &b &r) = None.
+          : \forall (j : K),
+              R (\pi_1 b) j -> Closure.Reflexive R j k
+              -> Map.Ordered.tree.find j (Tree.Binary.Node l b r) = None.
         {
           intros j a d.
-          leibniz &kb in &d.
-          match &d with | jk | jb end.
-          - leibniz &jk in &a.
-            ex (Ordered.irreflexivity _ &a) quodlibet.
-          - ex (Order.Partial.Strict.Law.asymmetry _ _ &a &jb) quodlibet.
+          leibniz kb in d.
+          match d with | jk | jb end.
+          - leibniz jk in a.
+            ex (Ordered.irreflexivity _ a) quodlibet.
+          - ex (Order.Partial.Strict.Law.asymmetry _ _ a jb) quodlibet.
         }
-        ipso (&root \conj (((symm &kb) \disj _) \conj &gaps)).
+        ipso (root \conj (((symm kb) \disj _) \conj gaps)).
       * intro h.
-        match &h with | f rest end.
-        match &rest with | le gaps end.
-        match &le with | kk | kk end.
-        -- leibniz &kb in &kk.
-           leibniz &kk in &f |- *.
-           leibniz &root in &f.
-           let proof bv := Option.Law.some.injectivity &f.
-           leibniz (symm &bv) in |- *.
-           ipso (congru Some, (eta &b)).
-        -- let proof g := &gaps &k &kk ((Identity.reflexivity _) \disj _).
-           leibniz &kb in &g.
-           leibniz &root in &g.
-           ex &g quodlibet.
-    + modus aequans (Ordered.Law.comparison.strict.transposition.specification &k (\pi_1 &b)), &c
+        match h with | f rest end.
+        match rest with | le gaps end.
+        match le with | kk | kk end.
+        --
+          leibniz kb in kk.
+          leibniz kk in f |- *.
+          leibniz root in f.
+          let proof bv := Option.Law.some.injectivity f.
+          leibniz (symm bv) in |- *.
+          ipso (congru Some, (eta b)).
+        --
+          let proof g := gaps k kk ((Identity.reflexivity _) \disj _).
+          leibniz kb in g.
+          leibniz root in g.
+          ex g quodlibet.
+    + modus aequans (Ordered.Law.comparison.strict.transposition.specification k (\pi_1 b)), c
         |- bk.
-      let proof abs := floor_absence &k &r &or.
-      match (Map.Ordered.tree.floor &k &r) with | | e end |- fr.
-      * let proof above := modus aequans &abs, (Identity.reflexivity None).
+      let proof abs := floor_absence k r or.
+      match (Map.Ordered.tree.floor k r) with | | e end |- fr.
+      * let proof above := modus aequans abs, (Identity.reflexivity None).
         divide et impera.
-        -- intro e.
-           let proof bkv := Option.Law.some.injectivity &e.
-           let proof e1
-             : \pi_1 &b = &k'
-             := congru \pi_1, &bkv.
-           let proof e2
-             : \pi_2 &b = &v
-             := congru \pi_2, &bkv.
-           leibniz
-             <- &e1,
-             <- &e2
-             in |- *.
-           lemma gaps
-             : \forall (j : &K),
-                 &R (\pi_1 &b) j -> Closure.Reflexive &R j &k
-                 -> Map.Ordered.tree.find j (Tree.Binary.Node &l &b &r) = None.
-           {
-             intros j a d.
-             leibniz (node_right &j &l &b &r &a) in |- *.
-             match (Map.Ordered.tree.find &j &r) with | | w end |- g.
-             - quod idem est.
-             - let proof kj := &above &j &w &g.
-               match &d with | jk' | jk end.
-               + leibniz &jk' in &kj.
-                 ex (Ordered.irreflexivity _ &kj) quodlibet.
-               + ex (Order.Partial.Strict.Law.asymmetry _ _ &jk &kj) quodlibet.
-           }
-           ipso (&root \conj ((_ \disj &bk) \conj &gaps)).
-        -- intro h.
-           match &h with | f rest end.
-           match &rest with | le gaps end.
-           match (&k' <=> (\pi_1 &b)) with | Less | Equal | Greater end |- d.
-           ++ modus aequans (Ordered.Law.comparison.strict.specification &k' (\pi_1 &b)), &d |- kb'.
-              let proof g := &gaps (\pi_1 &b) &kb' (_ \disj &bk).
-              leibniz &root in &g.
-              ex &g quodlibet.
-           ++ modus aequans (Ordered.Law.comparison.equality.specification &k' (\pi_1 &b)),
-              &d |- kb'.
-              leibniz &kb' in &f |- *.
-              leibniz &root in &f.
-              let proof bv := Option.Law.some.injectivity &f.
-              leibniz (symm &bv) in |- *.
-              ipso (congru Some, (eta &b)).
-           ++ modus aequans
-                (Ordered.Law.comparison.strict.transposition.specification &k' (\pi_1 &b)), &d
-                  |- bk'.
-              leibniz (node_right &k' &l &b &r &bk') in &f.
-              let proof kk := &above &k' &v &f.
-              match &le with | x | x end.
-              ** leibniz &x in &kk.
-                 ex (Ordered.irreflexivity _ &kk) quodlibet.
-              ** ex (Order.Partial.Strict.Law.asymmetry _ _ &x &kk) quodlibet.
-      * let proof ih := &IHr &or &k' &v.
-        let proof ihc := &IHr &or (\pi_1 &e) (\pi_2 &e).
-        match (modus aequans &ihc, (congru Some, (eta &e))) with | fc rest end.
-        match &rest with | cle cgaps end.
-        let proof bc := key_right (\pi_1 &e) (\pi_2 &e) &l &b &r &o &fc.
+        --
+          intro e.
+          let proof bkv := Option.Law.some.injectivity e.
+          let proof e1
+            : \pi_1 b = k'
+            := congru \pi_1, bkv.
+          let proof e2
+            : \pi_2 b = v
+            := congru \pi_2, bkv.
+          leibniz
+            <- e1,
+            <- e2
+            in |- *.
+          lemma gaps
+            : \forall (j : K),
+                R (\pi_1 b) j -> Closure.Reflexive R j k
+                -> Map.Ordered.tree.find j (Tree.Binary.Node l b r) = None.
+          {
+            intros j a d.
+            leibniz (node_right j l b r a) in |- *.
+            match (Map.Ordered.tree.find j r) with | | w end |- g.
+            - quod idem est.
+            - let proof kj := above j w g.
+              match d with | jk' | jk end.
+              + leibniz jk' in kj.
+                ex (Ordered.irreflexivity _ kj) quodlibet.
+              + ex (Order.Partial.Strict.Law.asymmetry _ _ jk kj) quodlibet.
+          }
+          ipso (root \conj ((_ \disj bk) \conj gaps)).
+        --
+          intro h.
+          match h with | f rest end.
+          match rest with | le gaps end.
+          match (k' <=> (\pi_1 b)) with | Less | Equal | Greater end |- d.
+          ++
+            modus aequans (Ordered.Law.comparison.strict.specification k' (\pi_1 b)), d |- kb'.
+            let proof g := gaps (\pi_1 b) kb' (_ \disj bk).
+            leibniz root in g.
+            ex g quodlibet.
+          ++
+            modus aequans (Ordered.Law.comparison.equality.specification k' (\pi_1 b)),
+              d |- kb'.
+            leibniz kb' in f |- *.
+            leibniz root in f.
+            let proof bv := Option.Law.some.injectivity f.
+            leibniz (symm bv) in |- *.
+            ipso (congru Some, (eta b)).
+          ++
+            modus aequans
+              (Ordered.Law.comparison.strict.transposition.specification k' (\pi_1 b)), d
+                |- bk'.
+            leibniz (node_right k' l b r bk') in f.
+            let proof kk := above k' v f.
+            match le with | x | x end.
+            **
+              leibniz x in kk.
+              ex (Ordered.irreflexivity _ kk) quodlibet.
+            ** ex (Order.Partial.Strict.Law.asymmetry _ _ x kk) quodlibet.
+      * let proof ih := IHr or k' v.
+        let proof ihc := IHr or (\pi_1 e) (\pi_2 e).
+        match (modus aequans ihc, (congru Some, (eta e))) with | fc rest end.
+        match rest with | cle cgaps end.
+        let proof bc := key_right (\pi_1 e) (\pi_2 e) l b r o fc.
         divide et impera.
-        -- intro x.
-           match (modus aequans &ih, &x) with | f rest end.
-           match &rest with | le gaps end.
-           let proof bk' := key_right &k' &v &l &b &r &o &f.
-           leibniz (symm (node_right &k' &l &b &r &bk')) in &f.
-           lemma gaps'
-             : \forall (j : &K),
-                 &R &k' j -> Closure.Reflexive &R j &k
-                 -> Map.Ordered.tree.find j (Tree.Binary.Node &l &b &r) = None.
-           {
-             intros j a d.
-             let proof bj := Ordered.transitivity (\pi_1 &b) &k' &j &bk' &a.
-             leibniz (node_right &j &l &b &r &bj) in |- *.
-             ipso (&gaps &j &a &d).
-           }
-           ipso (&f \conj (&le \conj &gaps')).
-        -- intro h.
-           match &h with | f rest end.
-           match &rest with | le gaps end.
-           match (&k' <=> (\pi_1 &b)) with | Less | Equal | Greater end |- d.
-           ++ modus aequans (Ordered.Law.comparison.strict.specification &k' (\pi_1 &b)), &d |- kb'.
-              let proof g := &gaps (\pi_1 &b) &kb' (_ \disj &bk).
-              leibniz &root in &g.
-              ex &g quodlibet.
-           ++ modus aequans (Ordered.Law.comparison.equality.specification &k' (\pi_1 &b)),
-              &d |- kb'.
-              let proof kc := &bc.
-              leibniz (symm &kb') in &kc.
-              let proof g := &gaps (\pi_1 &e) &kc &cle.
-              leibniz (node_right (\pi_1 &e) &l &b &r &bc) in &g.
-              leibniz &fc in &g.
-              ex &g quodlibet.
-           ++ modus aequans
-                (Ordered.Law.comparison.strict.transposition.specification &k' (\pi_1 &b)), &d
-                  |- bk'.
-              leibniz (node_right &k' &l &b &r &bk') in &f.
-              lemma gaps'
-                : \forall (j : &K),
-                    &R &k' j -> Closure.Reflexive &R j &k -> Map.Ordered.tree.find j &r = None.
-              {
-                intros j a jk.
-                let proof bj := Ordered.transitivity (\pi_1 &b) &k' &j &bk' &a.
-                leibniz (symm (node_right &j &l &b &r &bj)) in |- *.
-                ipso (&gaps &j &a &jk).
-              }
-              ipso (modus aequans &ih, (&f \conj (&le \conj &gaps'))).
+        --
+          intro x.
+          match (modus aequans ih, x) with | f rest end.
+          match rest with | le gaps end.
+          let proof bk' := key_right k' v l b r o f.
+          leibniz (symm (node_right k' l b r bk')) in f.
+          lemma gaps'
+            : \forall (j : K),
+                R k' j -> Closure.Reflexive R j k
+                -> Map.Ordered.tree.find j (Tree.Binary.Node l b r) = None.
+          {
+            intros j a d.
+            let proof bj := Ordered.transitivity (\pi_1 b) k' j bk' a.
+            leibniz (node_right j l b r bj) in |- *.
+            ipso (gaps j a d).
+          }
+          ipso (f \conj (le \conj gaps')).
+        --
+          intro h.
+          match h with | f rest end.
+          match rest with | le gaps end.
+          match (k' <=> (\pi_1 b)) with | Less | Equal | Greater end |- d.
+          ++
+            modus aequans (Ordered.Law.comparison.strict.specification k' (\pi_1 b)), d |- kb'.
+            let proof g := gaps (\pi_1 b) kb' (_ \disj bk).
+            leibniz root in g.
+            ex g quodlibet.
+          ++
+            modus aequans (Ordered.Law.comparison.equality.specification k' (\pi_1 b)),
+              d |- kb'.
+            let proof kc := bc.
+            leibniz (symm kb') in kc.
+            let proof g := gaps (\pi_1 e) kc cle.
+            leibniz (node_right (\pi_1 e) l b r bc) in g.
+            leibniz fc in g.
+            ex g quodlibet.
+          ++
+            modus aequans
+              (Ordered.Law.comparison.strict.transposition.specification k' (\pi_1 b)), d
+                |- bk'.
+            leibniz (node_right k' l b r bk') in f.
+            lemma gaps'
+              : \forall (j : K),
+                  R k' j -> Closure.Reflexive R j k -> Map.Ordered.tree.find j r = None.
+            {
+              intros j a jk.
+              let proof bj := Ordered.transitivity (\pi_1 b) k' j bk' a.
+              leibniz (symm (node_right j l b r bj)) in |- *.
+              ipso (gaps j a jk).
+            }
+            ipso (modus aequans ih, (f \conj (le \conj gaps'))).
 Qed.
 
 Module floor. (* Map.Ordered.Law.floor *)
@@ -5129,8 +5161,8 @@ Theorem specification
       floor k m = None \Biconditional (\forall (j : K) (w : V), find j m = Some w -> R k j).
 Proof.
   intros K E R O V EV RV OV k m.
-  match &m with | introduction t q end.
-  ipso (floor_absence &k _ (Law1.assertion.search _ &q)).
+  match m with | introduction t q end.
+  ipso (floor_absence k _ (Law1.assertion.search _ q)).
 Qed.
 
 End absence. (* Map.Ordered.Law.floor.absence *)
@@ -5146,8 +5178,8 @@ Theorem specification
           \Conjunction (\forall (j : K), R k' j -> Closure.Reflexive R j k -> find j m = None).
 Proof.
   intros K E R O V EV RV OV k k' v m.
-  match &m with | introduction t q end.
-  ipso (floor_specification &k _ (Law1.assertion.search _ &q) &k' &v).
+  match m with | introduction t q end.
+  ipso (floor_specification k _ (Law1.assertion.search _ q) k' v).
 Qed.
 
 End floor. (* Map.Ordered.Law.floor *)
@@ -5178,22 +5210,22 @@ Lemma ceiling_loop
         end.
 Proof.
   intros K E R O V k t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction;
+  match t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction;
     intro best; try? [quod idem est].
   apply \delta-reduction Map.Ordered.tree.ceiling to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  match (&k <=> (\pi_1 &b)) with | | | end.
-  - leibniz (&IHl (Some &b)) in |- *.
-    match (Map.Ordered.tree.ceiling &k &l) with | None | Some c end; quod idem est.
+  match (k <=> (\pi_1 b)) with | | | end.
+  - leibniz (IHl (Some b)) in |- *.
+    match (Map.Ordered.tree.ceiling k l) with | None | Some c end; quod idem est.
   - quod idem est.
   - leibniz
-      -> (&IHr &best),
-      -> (&IHr None)
+      -> (IHr best),
+      -> (IHr None)
       in |- *.
-    match (Map.Ordered.tree.ceiling &k &r) with | None | Some c end; quod idem est.
+    match (Map.Ordered.tree.ceiling k r) with | None | Some c end; quod idem est.
 Qed.
 
 (* Map.Ordered.Law.ceiling_node *)
@@ -5218,8 +5250,8 @@ Proof.
   apply \iota-reduction to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  match (&k <=> (\pi_1 &b)) with | | | end; try? [quod idem est].
-  ipso (ceiling_loop &k &l (Some &b)).
+  match (k <=> (\pi_1 b)) with | | | end; try? [quod idem est].
+  ipso (ceiling_loop k l (Some b)).
 Qed.
 
 (* Map.Ordered.Law.ceiling_absence *)
@@ -5232,71 +5264,78 @@ Lemma ceiling_absence
           \Biconditional (\forall (j : K) (w : V), Map.Ordered.tree.find j t = Some w -> R j k)).
 Proof.
   intros K E R O V k t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
+  match t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - intro o.
     divide et impera.
     + intros n j w h.
-      ex &h quodlibet.
+      ex h quodlibet.
     + intro h.
       quod idem est.
   - intro o.
-    let proof o1 := &o.
-    leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 &l &b &r) in &o1.
-    let proof o0 := simpl &o1.
-    match &o0 with | al rest end.
-    match &rest with | ar rest' end.
-    match &rest' with | ol or end.
-    let proof root := node_root &l &b &r.
-    leibniz (ceiling_node &k &l &b &r) in |- *.
-    match (&k <=> (\pi_1 &b)) with | Less | Equal | Greater end |- c.
-    + modus aequans (Ordered.Law.comparison.strict.specification &k (\pi_1 &b)), &c |- kb.
-      match (Map.Ordered.tree.ceiling &k &l) with | | x end.
+    let proof o1 := o.
+    leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 l b r) in o1.
+    let proof o0 := simpl o1.
+    match o0 with | al rest end.
+    match rest with | ar rest' end.
+    match rest' with | ol or end.
+    let proof root := node_root l b r.
+    leibniz (ceiling_node k l b r) in |- *.
+    match (k <=> (\pi_1 b)) with | Less | Equal | Greater end |- c.
+    + modus aequans (Ordered.Law.comparison.strict.specification k (\pi_1 b)), c |- kb.
+      match (Map.Ordered.tree.ceiling k l) with | | x end.
       * divide et impera.
-        -- intro n.
-           ex &n quodlibet.
-        -- intro h.
-           let proof y := &h (\pi_1 &b) (\pi_2 &b) &root.
-           ex (Order.Partial.Strict.Law.asymmetry _ _ &y &kb) quodlibet.
+        --
+          intro n.
+          ex n quodlibet.
+        --
+          intro h.
+          let proof y := h (\pi_1 b) (\pi_2 b) root.
+          ex (Order.Partial.Strict.Law.asymmetry _ _ y kb) quodlibet.
       * divide et impera.
-        -- intro n.
-           ex &n quodlibet.
-        -- intro h.
-           let proof y := &h (\pi_1 &b) (\pi_2 &b) &root.
-           ex (Order.Partial.Strict.Law.asymmetry _ _ &y &kb) quodlibet.
-    + modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &b)), &c |- kb.
+        --
+          intro n.
+          ex n quodlibet.
+        --
+          intro h.
+          let proof y := h (\pi_1 b) (\pi_2 b) root.
+          ex (Order.Partial.Strict.Law.asymmetry _ _ y kb) quodlibet.
+    + modus aequans (Ordered.Law.comparison.equality.specification k (\pi_1 b)), c |- kb.
       divide et impera.
       * intro n.
-        ex &n quodlibet.
+        ex n quodlibet.
       * intro h.
-        let proof y := &h (\pi_1 &b) (\pi_2 &b) &root.
-        leibniz &kb in &y.
-        ex (Ordered.irreflexivity _ &y) quodlibet.
-    + modus aequans (Ordered.Law.comparison.strict.transposition.specification &k (\pi_1 &b)), &c
+        let proof y := h (\pi_1 b) (\pi_2 b) root.
+        leibniz kb in y.
+        ex (Ordered.irreflexivity _ y) quodlibet.
+    + modus aequans (Ordered.Law.comparison.strict.transposition.specification k (\pi_1 b)), c
         |- bk.
-      let proof ih := &IHr &or.
+      let proof ih := IHr or.
       divide et impera.
       * intros n j w h.
-        let proof hr := modus aequans &ih, &n.
-        match (&j <=> (\pi_1 &b)) with | Less | Equal | Greater end |- d.
-        -- modus aequans (Ordered.Law.comparison.strict.specification &j (\pi_1 &b)), &d |- jb.
-           ipso (Ordered.transitivity &j (\pi_1 &b) &k &jb &bk).
-        -- modus aequans (Ordered.Law.comparison.equality.specification &j (\pi_1 &b)), &d |- jb.
-           leibniz &jb in |- *.
-           ipso &bk.
-        -- modus aequans (Ordered.Law.comparison.strict.transposition.specification &j (\pi_1 &b)),
-             &d |- bj.
-           leibniz (node_right &j &l &b &r &bj) in &h.
-           ipso (&hr &j &w &h).
+        let proof hr := modus aequans ih, n.
+        match (j <=> (\pi_1 b)) with | Less | Equal | Greater end |- d.
+        --
+          modus aequans (Ordered.Law.comparison.strict.specification j (\pi_1 b)), d |- jb.
+          ipso (Ordered.transitivity j (\pi_1 b) k jb bk).
+        --
+          modus aequans (Ordered.Law.comparison.equality.specification j (\pi_1 b)), d |- jb.
+          leibniz jb in |- *.
+          ipso bk.
+        --
+          modus aequans (Ordered.Law.comparison.strict.transposition.specification j (\pi_1 b)),
+            d |- bj.
+          leibniz (node_right j l b r bj) in h.
+          ipso (hr j w h).
       * intro h.
         lemma inner
-          : \forall (j : &K) (w : &V), Map.Ordered.tree.find j &r = Some w -> &R j &k.
+          : \forall (j : K) (w : V), Map.Ordered.tree.find j r = Some w -> R j k.
         {
           intros j w f.
-          let proof bj := key_right &j &w &l &b &r &o &f.
-          leibniz (symm (node_right &j &l &b &r &bj)) in &f.
-          ipso (&h &j &w &f).
+          let proof bj := key_right j w l b r o f.
+          leibniz (symm (node_right j l b r bj)) in f.
+          ipso (h j w f).
         }
-        ipso (modus aequans &ih, &inner).
+        ipso (modus aequans ih, inner).
 Qed.
 
 (* Map.Ordered.Law.ceiling_specification *)
@@ -5315,220 +5354,233 @@ Lemma ceiling_specification
                                   -> Map.Ordered.tree.find j t = None)).
 Proof.
   intros K E R O V k t.
-  match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
+  match t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - intros o k' v.
     divide et impera.
     + intro x.
-      ex &x quodlibet.
+      ex x quodlibet.
     + intro h.
-      match &h with | f _ end.
-      ex &f quodlibet.
+      match h with | f _ end.
+      ex f quodlibet.
   - intros o k' v.
-    let proof o1 := &o.
-    leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 &l &b &r) in &o1.
-    let proof o0 := simpl &o1.
-    match &o0 with | al rest end.
-    match &rest with | ar rest' end.
-    match &rest' with | ol or end.
-    let proof root := node_root &l &b &r.
-    leibniz (ceiling_node &k &l &b &r) in |- *.
-    match (&k <=> (\pi_1 &b)) with | Less | Equal | Greater end |- c.
-    + modus aequans (Ordered.Law.comparison.strict.specification &k (\pi_1 &b)), &c |- kb.
-      let proof abs := ceiling_absence &k &l &ol.
-      match (Map.Ordered.tree.ceiling &k &l) with | | x end |- fl.
-      * let proof below := modus aequans &abs, (Identity.reflexivity None).
+    let proof o1 := o.
+    leibniz (Tree.Binary.Law.mapping.case.recurrence \pi_1 l b r) in o1.
+    let proof o0 := simpl o1.
+    match o0 with | al rest end.
+    match rest with | ar rest' end.
+    match rest' with | ol or end.
+    let proof root := node_root l b r.
+    leibniz (ceiling_node k l b r) in |- *.
+    match (k <=> (\pi_1 b)) with | Less | Equal | Greater end |- c.
+    + modus aequans (Ordered.Law.comparison.strict.specification k (\pi_1 b)), c |- kb.
+      let proof abs := ceiling_absence k l ol.
+      match (Map.Ordered.tree.ceiling k l) with | | x end |- fl.
+      * let proof below := modus aequans abs, (Identity.reflexivity None).
         divide et impera.
-        -- intro y.
-           let proof bkv := Option.Law.some.injectivity &y.
-           let proof e1
-             : \pi_1 &b = &k'
-             := congru \pi_1, &bkv.
-           let proof e2
-             : \pi_2 &b = &v
-             := congru \pi_2, &bkv.
-           leibniz
-             <- &e1,
-             <- &e2
-             in |- *.
-           lemma gaps
-             : \forall (j : &K),
-                 &R j (\pi_1 &b) -> Closure.Reflexive &R &k j
-                 -> Map.Ordered.tree.find j (Tree.Binary.Node &l &b &r) = None.
-           {
-             intros j a d.
-             leibniz (node_left &j &l &b &r &a) in |- *.
-             match (Map.Ordered.tree.find &j &l) with | | w end |- g.
-             - quod idem est.
-             - let proof jk := &below &j &w &g.
-               match &d with | kj' | kj end.
-               + leibniz &kj' in &jk.
-                 ex (Ordered.irreflexivity _ &jk) quodlibet.
-               + ex (Order.Partial.Strict.Law.asymmetry _ _ &kj &jk) quodlibet.
-           }
-           ipso (&root \conj ((_ \disj &kb) \conj &gaps)).
-        -- intro h.
-           match &h with | f rest end.
-           match &rest with | le gaps end.
-           match (&k' <=> (\pi_1 &b)) with | Less | Equal | Greater end |- d.
-           ++ modus aequans (Ordered.Law.comparison.strict.specification &k' (\pi_1 &b)), &d |- kb'.
-              leibniz (node_left &k' &l &b &r &kb') in &f.
-              let proof kk := &below &k' &v &f.
-              match &le with | z | z end.
-              ** leibniz &z in &kk.
-                 ex (Ordered.irreflexivity _ &kk) quodlibet.
-              ** ex (Order.Partial.Strict.Law.asymmetry _ _ &z &kk) quodlibet.
-           ++ modus aequans (Ordered.Law.comparison.equality.specification &k' (\pi_1 &b)),
-              &d |- kb'.
-              leibniz &kb' in &f |- *.
-              leibniz &root in &f.
-              let proof bv := Option.Law.some.injectivity &f.
-              leibniz (symm &bv) in |- *.
-              ipso (congru Some, (eta &b)).
-           ++ modus aequans
-                (Ordered.Law.comparison.strict.transposition.specification &k' (\pi_1 &b)), &d
-                  |- bk'.
-              let proof g := &gaps (\pi_1 &b) &bk' (_ \disj &kb).
-              leibniz &root in &g.
-              ex &g quodlibet.
-      * let proof ih := &IHl &ol &k' &v.
-        let proof ihc := &IHl &ol (\pi_1 &x) (\pi_2 &x).
-        match (modus aequans &ihc, (congru Some, (eta &x))) with | fc rest end.
-        match &rest with | cle cgaps end.
-        let proof cb := key_left (\pi_1 &x) (\pi_2 &x) &l &b &r &o &fc.
+        --
+          intro y.
+          let proof bkv := Option.Law.some.injectivity y.
+          let proof e1
+            : \pi_1 b = k'
+            := congru \pi_1, bkv.
+          let proof e2
+            : \pi_2 b = v
+            := congru \pi_2, bkv.
+          leibniz
+            <- e1,
+            <- e2
+            in |- *.
+          lemma gaps
+            : \forall (j : K),
+                R j (\pi_1 b) -> Closure.Reflexive R k j
+                -> Map.Ordered.tree.find j (Tree.Binary.Node l b r) = None.
+          {
+            intros j a d.
+            leibniz (node_left j l b r a) in |- *.
+            match (Map.Ordered.tree.find j l) with | | w end |- g.
+            - quod idem est.
+            - let proof jk := below j w g.
+              match d with | kj' | kj end.
+              + leibniz kj' in jk.
+                ex (Ordered.irreflexivity _ jk) quodlibet.
+              + ex (Order.Partial.Strict.Law.asymmetry _ _ kj jk) quodlibet.
+          }
+          ipso (root \conj ((_ \disj kb) \conj gaps)).
+        --
+          intro h.
+          match h with | f rest end.
+          match rest with | le gaps end.
+          match (k' <=> (\pi_1 b)) with | Less | Equal | Greater end |- d.
+          ++
+            modus aequans (Ordered.Law.comparison.strict.specification k' (\pi_1 b)), d |- kb'.
+            leibniz (node_left k' l b r kb') in f.
+            let proof kk := below k' v f.
+            match le with | z | z end.
+            **
+              leibniz z in kk.
+              ex (Ordered.irreflexivity _ kk) quodlibet.
+            ** ex (Order.Partial.Strict.Law.asymmetry _ _ z kk) quodlibet.
+          ++
+            modus aequans (Ordered.Law.comparison.equality.specification k' (\pi_1 b)),
+              d |- kb'.
+            leibniz kb' in f |- *.
+            leibniz root in f.
+            let proof bv := Option.Law.some.injectivity f.
+            leibniz (symm bv) in |- *.
+            ipso (congru Some, (eta b)).
+          ++
+            modus aequans
+              (Ordered.Law.comparison.strict.transposition.specification k' (\pi_1 b)), d
+                |- bk'.
+            let proof g := gaps (\pi_1 b) bk' (_ \disj kb).
+            leibniz root in g.
+            ex g quodlibet.
+      * let proof ih := IHl ol k' v.
+        let proof ihc := IHl ol (\pi_1 x) (\pi_2 x).
+        match (modus aequans ihc, (congru Some, (eta x))) with | fc rest end.
+        match rest with | cle cgaps end.
+        let proof cb := key_left (\pi_1 x) (\pi_2 x) l b r o fc.
         divide et impera.
-        -- intro y.
-           match (modus aequans &ih, &y) with | f rest end.
-           match &rest with | le gaps end.
-           let proof kb' := key_left &k' &v &l &b &r &o &f.
-           leibniz (symm (node_left &k' &l &b &r &kb')) in &f.
-           lemma gaps'
-             : \forall (j : &K),
-                 &R j &k' -> Closure.Reflexive &R &k j
-                 -> Map.Ordered.tree.find j (Tree.Binary.Node &l &b &r) = None.
-           {
-             intros j a d.
-             let proof jb := Ordered.transitivity &j &k' (\pi_1 &b) &a &kb'.
-             leibniz (node_left &j &l &b &r &jb) in |- *.
-             ipso (&gaps &j &a &d).
-           }
-           ipso (&f \conj (&le \conj &gaps')).
-        -- intro h.
-           match &h with | f rest end.
-           match &rest with | le gaps end.
-           match (&k' <=> (\pi_1 &b)) with | Less | Equal | Greater end |- d.
-           ++ modus aequans (Ordered.Law.comparison.strict.specification &k' (\pi_1 &b)), &d |- kb'.
-              leibniz (node_left &k' &l &b &r &kb') in &f.
-              lemma gaps'
-                : \forall (j : &K),
-                    &R j &k' -> Closure.Reflexive &R &k j -> Map.Ordered.tree.find j &l = None.
-              {
-                intros j a kj.
-                let proof jb := Ordered.transitivity &j &k' (\pi_1 &b) &a &kb'.
-                leibniz (symm (node_left &j &l &b &r &jb)) in |- *.
-                ipso (&gaps &j &a &kj).
-              }
-              ipso (modus aequans &ih, (&f \conj (&le \conj &gaps'))).
-           ++ modus aequans (Ordered.Law.comparison.equality.specification &k' (\pi_1 &b)),
-              &d |- kb'.
-              let proof ck := &cb.
-              leibniz (symm &kb') in &ck.
-              let proof g := &gaps (\pi_1 &x) &ck &cle.
-              leibniz (node_left (\pi_1 &x) &l &b &r &cb) in &g.
-              leibniz &fc in &g.
-              ex &g quodlibet.
-           ++ modus aequans
-                (Ordered.Law.comparison.strict.transposition.specification &k' (\pi_1 &b)), &d
-                  |- bk'.
-              let proof g := &gaps (\pi_1 &b) &bk' (_ \disj &kb).
-              leibniz &root in &g.
-              ex &g quodlibet.
-    + modus aequans (Ordered.Law.comparison.equality.specification &k (\pi_1 &b)), &c |- kb.
+        --
+          intro y.
+          match (modus aequans ih, y) with | f rest end.
+          match rest with | le gaps end.
+          let proof kb' := key_left k' v l b r o f.
+          leibniz (symm (node_left k' l b r kb')) in f.
+          lemma gaps'
+            : \forall (j : K),
+                R j k' -> Closure.Reflexive R k j
+                -> Map.Ordered.tree.find j (Tree.Binary.Node l b r) = None.
+          {
+            intros j a d.
+            let proof jb := Ordered.transitivity j k' (\pi_1 b) a kb'.
+            leibniz (node_left j l b r jb) in |- *.
+            ipso (gaps j a d).
+          }
+          ipso (f \conj (le \conj gaps')).
+        --
+          intro h.
+          match h with | f rest end.
+          match rest with | le gaps end.
+          match (k' <=> (\pi_1 b)) with | Less | Equal | Greater end |- d.
+          ++
+            modus aequans (Ordered.Law.comparison.strict.specification k' (\pi_1 b)), d |- kb'.
+            leibniz (node_left k' l b r kb') in f.
+            lemma gaps'
+              : \forall (j : K),
+                  R j k' -> Closure.Reflexive R k j -> Map.Ordered.tree.find j l = None.
+            {
+              intros j a kj.
+              let proof jb := Ordered.transitivity j k' (\pi_1 b) a kb'.
+              leibniz (symm (node_left j l b r jb)) in |- *.
+              ipso (gaps j a kj).
+            }
+            ipso (modus aequans ih, (f \conj (le \conj gaps'))).
+          ++
+            modus aequans (Ordered.Law.comparison.equality.specification k' (\pi_1 b)),
+              d |- kb'.
+            let proof ck := cb.
+            leibniz (symm kb') in ck.
+            let proof g := gaps (\pi_1 x) ck cle.
+            leibniz (node_left (\pi_1 x) l b r cb) in g.
+            leibniz fc in g.
+            ex g quodlibet.
+          ++
+            modus aequans
+              (Ordered.Law.comparison.strict.transposition.specification k' (\pi_1 b)), d
+                |- bk'.
+            let proof g := gaps (\pi_1 b) bk' (_ \disj kb).
+            leibniz root in g.
+            ex g quodlibet.
+    + modus aequans (Ordered.Law.comparison.equality.specification k (\pi_1 b)), c |- kb.
       divide et impera.
       * intro y.
-        let proof bkv := Option.Law.some.injectivity &y.
+        let proof bkv := Option.Law.some.injectivity y.
         let proof e1
-          : \pi_1 &b = &k'
-          := congru \pi_1, &bkv.
+          : \pi_1 b = k'
+          := congru \pi_1, bkv.
         let proof e2
-          : \pi_2 &b = &v
-          := congru \pi_2, &bkv.
+          : \pi_2 b = v
+          := congru \pi_2, bkv.
         leibniz
-          <- &e1,
-          <- &e2
+          <- e1,
+          <- e2
           in |- *.
         lemma gaps
-          : \forall (j : &K),
-              &R j (\pi_1 &b) -> Closure.Reflexive &R &k j
-              -> Map.Ordered.tree.find j (Tree.Binary.Node &l &b &r) = None.
+          : \forall (j : K),
+              R j (\pi_1 b) -> Closure.Reflexive R k j
+              -> Map.Ordered.tree.find j (Tree.Binary.Node l b r) = None.
         {
           intros j a d.
-          leibniz &kb in &d.
-          match &d with | jk | bj end.
-          - leibniz (symm &jk) in &a.
-            ex (Ordered.irreflexivity _ &a) quodlibet.
-          - ex (Order.Partial.Strict.Law.asymmetry _ _ &a &bj) quodlibet.
+          leibniz kb in d.
+          match d with | jk | bj end.
+          - leibniz (symm jk) in a.
+            ex (Ordered.irreflexivity _ a) quodlibet.
+          - ex (Order.Partial.Strict.Law.asymmetry _ _ a bj) quodlibet.
         }
-        ipso (&root \conj ((&kb \disj _) \conj &gaps)).
+        ipso (root \conj ((kb \disj _) \conj gaps)).
       * intro h.
-        match &h with | f rest end.
-        match &rest with | le gaps end.
-        match &le with | kk | kk end.
-        -- leibniz &kb in &kk.
-           leibniz (symm &kk) in &f |- *.
-           leibniz &root in &f.
-           let proof bv := Option.Law.some.injectivity &f.
-           leibniz (symm &bv) in |- *.
-           ipso (congru Some, (eta &b)).
-        -- let proof g := &gaps &k &kk ((Identity.reflexivity _) \disj _).
-           leibniz &kb in &g.
-           leibniz &root in &g.
-           ex &g quodlibet.
-    + modus aequans (Ordered.Law.comparison.strict.transposition.specification &k (\pi_1 &b)), &c
+        match h with | f rest end.
+        match rest with | le gaps end.
+        match le with | kk | kk end.
+        --
+          leibniz kb in kk.
+          leibniz (symm kk) in f |- *.
+          leibniz root in f.
+          let proof bv := Option.Law.some.injectivity f.
+          leibniz (symm bv) in |- *.
+          ipso (congru Some, (eta b)).
+        --
+          let proof g := gaps k kk ((Identity.reflexivity _) \disj _).
+          leibniz kb in g.
+          leibniz root in g.
+          ex g quodlibet.
+    + modus aequans (Ordered.Law.comparison.strict.transposition.specification k (\pi_1 b)), c
         |- bk.
       lemma same
-        : \forall (j : &K),
-            Closure.Reflexive &R &k j
-            -> Map.Ordered.tree.find j (Tree.Binary.Node &l &b &r) = Map.Ordered.tree.find j &r.
+        : \forall (j : K),
+            Closure.Reflexive R k j
+            -> Map.Ordered.tree.find j (Tree.Binary.Node l b r) = Map.Ordered.tree.find j r.
       {
         intros j d.
-        lemma bj : &R (\pi_1 &b) j.
+        lemma bj : R (\pi_1 b) j.
         {
-          match &d with | e | kj end.
-          - leibniz (symm &e) in |- *.
-            ipso &bk.
-          - ipso (Ordered.transitivity (\pi_1 &b) &k &j &bk &kj).
+          match d with | e | kj end.
+          - leibniz (symm e) in |- *.
+            ipso bk.
+          - ipso (Ordered.transitivity (\pi_1 b) k j bk kj).
         }
-        ipso (node_right &j &l &b &r &bj).
+        ipso (node_right j l b r bj).
       }
-      let proof ih := &IHr &or &k' &v.
+      let proof ih := IHr or k' v.
       divide et impera.
       * intro y.
-        match (modus aequans &ih, &y) with | f rest end.
-        match &rest with | le gaps end.
-        leibniz (symm (&same &k' &le)) in &f.
+        match (modus aequans ih, y) with | f rest end.
+        match rest with | le gaps end.
+        leibniz (symm (same k' le)) in f.
         lemma gaps'
-          : \forall (j : &K),
-              &R j &k' -> Closure.Reflexive &R &k j
-              -> Map.Ordered.tree.find j (Tree.Binary.Node &l &b &r) = None.
+          : \forall (j : K),
+              R j k' -> Closure.Reflexive R k j
+              -> Map.Ordered.tree.find j (Tree.Binary.Node l b r) = None.
         {
           intros j a d.
-          leibniz (&same &j &d) in |- *.
-          ipso (&gaps &j &a &d).
+          leibniz (same j d) in |- *.
+          ipso (gaps j a d).
         }
-        ipso (&f \conj (&le \conj &gaps')).
+        ipso (f \conj (le \conj gaps')).
       * intro h.
-        match &h with | f rest end.
-        match &rest with | le gaps end.
-        leibniz (&same &k' &le) in &f.
+        match h with | f rest end.
+        match rest with | le gaps end.
+        leibniz (same k' le) in f.
         lemma gaps'
-          : \forall (j : &K),
-              &R j &k' -> Closure.Reflexive &R &k j -> Map.Ordered.tree.find j &r = None.
+          : \forall (j : K),
+              R j k' -> Closure.Reflexive R k j -> Map.Ordered.tree.find j r = None.
         {
           intros j a d.
-          leibniz (symm (&same &j &d)) in |- *.
-          ipso (&gaps &j &a &d).
+          leibniz (symm (same j d)) in |- *.
+          ipso (gaps j a d).
         }
-        ipso (modus aequans &ih, (&f \conj (&le \conj &gaps'))).
+        ipso (modus aequans ih, (f \conj (le \conj gaps'))).
 Qed.
 
 Module ceiling. (* Map.Ordered.Law.ceiling *)
@@ -5543,8 +5595,8 @@ Theorem specification
       ceiling k m = None \Biconditional (\forall (j : K) (w : V), find j m = Some w -> R j k).
 Proof.
   intros K E R O V EV RV OV k m.
-  match &m with | introduction t q end.
-  ipso (ceiling_absence &k _ (Law1.assertion.search _ &q)).
+  match m with | introduction t q end.
+  ipso (ceiling_absence k _ (Law1.assertion.search _ q)).
 Qed.
 
 End absence. (* Map.Ordered.Law.ceiling.absence *)
@@ -5560,8 +5612,8 @@ Theorem specification
           \Conjunction (\forall (j : K), R j k' -> Closure.Reflexive R k j -> find j m = None).
 Proof.
   intros K E R O V EV RV OV k k' v m.
-  match &m with | introduction t q end.
-  ipso (ceiling_specification &k _ (Law1.assertion.search _ &q) &k' &v).
+  match m with | introduction t q end.
+  ipso (ceiling_specification k _ (Law1.assertion.search _ q) k' v).
 Qed.
 
 End ceiling. (* Map.Ordered.Law.ceiling *)
@@ -5579,25 +5631,25 @@ Theorem specification
 Proof.
   intros K E R O V EV RV OV m.
   let proof b := Tree.Bst.Law.minimum.absence.specification
-    (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V)).
+    (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V)).
   divide et impera.
   - intros n k.
-    let proof none := modus aequans &b, &n.
-    match (find &k &m) with | | v end |- f.
+    let proof none := modus aequans b, n.
+    match (find k m) with | | v end |- f.
     + quod idem est.
-    + ex (&none (&k \product &v) (modus aequans (contained &k &v &m), &f)) quodlibet.
+    + ex (none (k \product v) (modus aequans (contained k v m), f)) quodlibet.
   - intro h.
     lemma empty
-      : \forall (a : &K \Product &V),
-          a \notin (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V)).
+      : \forall (a : K \Product V),
+          a \notin (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V)).
     {
       intros a c.
-      match &a with | introduction k v end.
-      let proof f := modus aequans (contained &k &v &m), &c.
-      leibniz (&h &k) in &f.
-      ex &f quodlibet.
+      match a with | introduction k v end.
+      let proof f := modus aequans (contained k v m), c.
+      leibniz (h k) in f.
+      ex f quodlibet.
     }
-    ipso (modus aequans &b, &empty).
+    ipso (modus aequans b, &empty).
 Qed.
 
 End absence. (* Map.Ordered.Law.minimum.absence *)
@@ -5612,34 +5664,34 @@ Theorem specification
           \Conjunction (\forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive R k j).
 Proof.
   intros K E R O V EV RV OV k v m.
-  let proof b := Tree.Bst.Law.minimum.specification (&k \product &v)
-    (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V))
-    (Tree.Canonical.Law.conversion.order (&m \into Tree.Canonical (&K \Product &V))).
+  let proof b := Tree.Bst.Law.minimum.specification (k \product v)
+    (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V))
+    (Tree.Canonical.Law.conversion.order (m \into Tree.Canonical (K \Product V))).
   divide et impera.
   - intro e.
-    match (modus aequans &b, &e) with | c least end.
-    let proof fk := modus aequans (contained &k &v &m), &c.
+    match (modus aequans b, e) with | c least end.
+    let proof fk := modus aequans (contained k v m), c.
     lemma keys
-      : \forall (j : &K) (w : &V), find j &m = Some w -> Closure.Reflexive &R &k j.
+      : \forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive R k j.
     {
       intros j w fj.
-      let proof cj := modus aequans (contained &j &w &m), &fj.
-      ipso (modus aequans (lexical &k &v &j &w &m &fk &fj), (&least (&j \product &w) &cj)).
+      let proof cj := modus aequans (contained j w m), fj.
+      ipso (modus aequans (lexical k v j w m fk fj), (least (j \product w) cj)).
     }
-    conj &fk, &keys.
+    conj fk, keys.
   - intro h.
-    match &h with | fk least end.
+    match h with | fk least end.
     lemma pairs
-      : \forall (p : &K \Product &V),
-          p \in (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V))
-          -> Closure.Reflexive (Product.Precedes &R &RV) (&k \product &v) p.
+      : \forall (p : K \Product V),
+          p \in (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V))
+          -> Closure.Reflexive (Product.Precedes R RV) (k \product v) p.
     {
       intros p c.
-      match &p with | introduction j w end.
-      let proof fj := modus aequans (contained &j &w &m), &c.
-      ipso (modus aequans (lexical &k &v &j &w &m &fk &fj), (&least &j &w &fj)).
+      match p with | introduction j w end.
+      let proof fj := modus aequans (contained j w m), c.
+      ipso (modus aequans (lexical k v j w m fk fj), (least j w fj)).
     }
-    ipso (modus aequans &b, ((modus aequans (contained &k &v &m), &fk) \conj &pairs)).
+    ipso (modus aequans b, ((modus aequans (contained k v m), fk) \conj pairs)).
 Qed.
 
 End minimum. (* Map.Ordered.Law.minimum *)
@@ -5657,25 +5709,25 @@ Theorem specification
 Proof.
   intros K E R O V EV RV OV m.
   let proof b := Tree.Bst.Law.maximum.absence.specification
-    (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V)).
+    (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V)).
   divide et impera.
   - intros n k.
-    let proof none := modus aequans &b, &n.
-    match (find &k &m) with | | v end |- f.
+    let proof none := modus aequans b, n.
+    match (find k m) with | | v end |- f.
     + quod idem est.
-    + ex (&none (&k \product &v) (modus aequans (contained &k &v &m), &f)) quodlibet.
+    + ex (none (k \product v) (modus aequans (contained k v m), f)) quodlibet.
   - intro h.
     lemma empty
-      : \forall (a : &K \Product &V),
-          a \notin (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V)).
+      : \forall (a : K \Product V),
+          a \notin (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V)).
     {
       intros a c.
-      match &a with | introduction k v end.
-      let proof f := modus aequans (contained &k &v &m), &c.
-      leibniz (&h &k) in &f.
-      ex &f quodlibet.
+      match a with | introduction k v end.
+      let proof f := modus aequans (contained k v m), c.
+      leibniz (h k) in f.
+      ex f quodlibet.
     }
-    ipso (modus aequans &b, &empty).
+    ipso (modus aequans b, &empty).
 Qed.
 
 End absence. (* Map.Ordered.Law.maximum.absence *)
@@ -5690,34 +5742,34 @@ Theorem specification
           \Conjunction (\forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive R j k).
 Proof.
   intros K E R O V EV RV OV k v m.
-  let proof b := Tree.Bst.Law.maximum.specification (&k \product &v)
-    (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V))
-    (Tree.Canonical.Law.conversion.order (&m \into Tree.Canonical (&K \Product &V))).
+  let proof b := Tree.Bst.Law.maximum.specification (k \product v)
+    (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V))
+    (Tree.Canonical.Law.conversion.order (m \into Tree.Canonical (K \Product V))).
   divide et impera.
   - intro e.
-    match (modus aequans &b, &e) with | c greatest end.
-    let proof fk := modus aequans (contained &k &v &m), &c.
+    match (modus aequans b, e) with | c greatest end.
+    let proof fk := modus aequans (contained k v m), c.
     lemma keys
-      : \forall (j : &K) (w : &V), find j &m = Some w -> Closure.Reflexive &R j &k.
+      : \forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive R j k.
     {
       intros j w fj.
-      let proof cj := modus aequans (contained &j &w &m), &fj.
-      ipso (modus aequans (lexical &j &w &k &v &m &fj &fk), (&greatest (&j \product &w) &cj)).
+      let proof cj := modus aequans (contained j w m), fj.
+      ipso (modus aequans (lexical j w k v m fj fk), (greatest (j \product w) cj)).
     }
-    conj &fk, &keys.
+    conj fk, keys.
   - intro h.
-    match &h with | fk greatest end.
+    match h with | fk greatest end.
     lemma pairs
-      : \forall (p : &K \Product &V),
-          p \in (&m \into Tree.Canonical (&K \Product &V) \into Tree.Binary (&K \Product &V))
-          -> Closure.Reflexive (Product.Precedes &R &RV) p (&k \product &v).
+      : \forall (p : K \Product V),
+          p \in (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V))
+          -> Closure.Reflexive (Product.Precedes R RV) p (k \product v).
     {
       intros p c.
-      match &p with | introduction j w end.
-      let proof fj := modus aequans (contained &j &w &m), &c.
-      ipso (modus aequans (lexical &j &w &k &v &m &fj &fk), (&greatest &j &w &fj)).
+      match p with | introduction j w end.
+      let proof fj := modus aequans (contained j w m), c.
+      ipso (modus aequans (lexical j w k v m fj fk), (greatest j w fj)).
     }
-    ipso (modus aequans &b, ((modus aequans (contained &k &v &m), &fk) \conj &pairs)).
+    ipso (modus aequans b, ((modus aequans (contained k v m), fk) \conj pairs)).
 Qed.
 
 End maximum. (* Map.Ordered.Law.maximum *)
@@ -5732,7 +5784,7 @@ Theorem specification
       List.collect (Iterable.seed m) = m \into \List[K \Product V].
 Proof.
   intros K E R O V EV RV OV m.
-  ipso (List.Law.collection.identity (&m \into \List[&K \Product &V])).
+  ipso (List.Law.collection.identity (m \into \List[K \Product V])).
 Qed.
 
 End iteration. (* Map.Ordered.Law.iteration *)

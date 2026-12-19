@@ -26,7 +26,7 @@ Proof.
   a = b
 ```
 
-After `exue &e |- facto.`:
+After `exue e |- facto.`:
 
 ```
   a, b : Nat
@@ -52,7 +52,7 @@ The constructor `::` of a list has two arguments, the head and the tail.
   a = b /\ l = m
 ```
 
-After `exue &e |- head tail.`:
+After `exue e |- head tail.`:
 
 ```
   a, b : Nat
@@ -66,10 +66,10 @@ After `exue &e |- head tail.`:
 
 | Premise | Line | New in the context |
 |:---|:---|:---|
-| `e : Nat.Successor a = Nat.Successor b` | <code>exue &amp;e &#124;- k.</code> | `k : a = b` |
-| `e : Some a = Some b` | <code>exue &amp;e &#124;- k.</code> | `k : a = b` |
-| `e : (a :: l)%list = (b :: m)%list` | <code>exue &amp;e &#124;- head tail.</code> | `head : a = b`, `tail : l = m` |
-| `e : (a :: l)%list = (b :: l)%list` | <code>exue &amp;e &#124;- head tail.</code> | `head : a = b`, `tail : l = l` |
+| `e : Nat.Successor a = Nat.Successor b` | <code>exue e &#124;- k.</code> | `k : a = b` |
+| `e : Some a = Some b` | <code>exue e &#124;- k.</code> | `k : a = b` |
+| `e : (a :: l)%list = (b :: m)%list` | <code>exue e &#124;- head tail.</code> | `head : a = b`, `tail : l = m` |
+| `e : (a :: l)%list = (b :: l)%list` | <code>exue e &#124;- head tail.</code> | `head : a = b`, `tail : l = l` |
 
 - **The names are as many as the constructor has arguments.** `::` takes two names, `Nat.Successor` one.
 - **The names go from left to right.** The first name is the equation of the first arguments.
@@ -89,7 +89,7 @@ After `exue &e |- head tail.`:
   l = m
 ```
 
-After `exue &e |- k1 k2.`:
+After `exue e |- k1 k2.`:
 
 ```
   a, b, c, d : Nat
@@ -101,7 +101,7 @@ After `exue &e |- k1 k2.`:
   l = m
 ```
 
-After `exue &k2 |- k3 k4.`:
+After `exue k2 |- k3 k4.`:
 
 ```
   a, b, c, d : Nat
@@ -128,7 +128,7 @@ After `exue &k2 |- k3 k4.`:
   a = b
 ```
 
-After `exue &e |- facto.`:
+After `exue e |- facto.`:
 
 ```
   a, b : Nat
@@ -144,8 +144,8 @@ After `exue &e |- facto.`:
 
 | Line | The proof | Reason |
 |:---|:---|:---|
-| <code>exue &amp;e &#124;- k.</code> | `e : Nat.Successor a = Nat.Successor b` | A hypothesis. |
-| <code>exue (&amp;f \verum) &#124;- k.</code> | `f : Verum -> Nat.Successor a = Nat.Successor b` | `f \verum` proves the equation. A proof that is an application stands in parentheses. |
+| <code>exue e &#124;- k.</code> | `e : Nat.Successor a = Nat.Successor b` | A hypothesis. |
+| <code>exue (f \verum) &#124;- k.</code> | `f : Verum -> Nat.Successor a = Nat.Successor b` | `f \verum` proves the equation. A proof that is an application stands in parentheses. |
 
 ---
 
@@ -153,14 +153,14 @@ After `exue &e |- facto.`:
 
 | Line | Cause | Message |
 |:---|:---|:---|
-| <code>exue &amp;a &#124;- k.</code> | `a : A`, which is not an equation | `exue: the premise is not an identity` |
-| <code>exue &amp;e &#124;- k.</code> | `e : a = b`, two variables | `exue: a side is not built by a constructor` |
-| <code>exue &amp;e &#124;- k.</code> | `e : Nat.Successor a = b`, a variable on the right | `exue: a side is not built by a constructor` |
-| <code>exue &amp;e &#124;- k.</code> | `e : Nat.Successor a = Nat.One`, two constructors | `exue: the two sides are not built by the same constructor` |
-| <code>exue &amp;e &#124;- k.</code> | `e : Nat.One = Nat.One`, and `Nat.One` has no argument | `exue: the constructor takes no argument` |
-| <code>exue &amp;e &#124;- k.</code> | `e : (a :: l)%list = (b :: m)%list`, and `::` has two arguments | `exue: the constructor takes 2 arguments where 1 name is written` |
-| <code>exue &amp;e &#124;- k1 k2.</code> | `e : Nat.Successor a = Nat.Successor b`, and `Nat.Successor` has one argument | `exue: the constructor takes 1 argument where 2 names are written` |
-| <code>exue &amp;e &#124;- e.</code> | `e` is a name of the context | `exue: e is already in the context` |
+| <code>exue a &#124;- k.</code> | `a : A`, which is not an equation | `exue: the premise is not an identity` |
+| <code>exue e &#124;- k.</code> | `e : a = b`, two variables | `exue: a side is not built by a constructor` |
+| <code>exue e &#124;- k.</code> | `e : Nat.Successor a = b`, a variable on the right | `exue: a side is not built by a constructor` |
+| <code>exue e &#124;- k.</code> | `e : Nat.Successor a = Nat.One`, two constructors | `exue: the two sides are not built by the same constructor` |
+| <code>exue e &#124;- k.</code> | `e : Nat.One = Nat.One`, and `Nat.One` has no argument | `exue: the constructor takes no argument` |
+| <code>exue e &#124;- k.</code> | `e : (a :: l)%list = (b :: m)%list`, and `::` has two arguments | `exue: the constructor takes 2 arguments where 1 name is written` |
+| <code>exue e &#124;- k1 k2.</code> | `e : Nat.Successor a = Nat.Successor b`, and `Nat.Successor` has one argument | `exue: the constructor takes 1 argument where 2 names are written` |
+| <code>exue e &#124;- e.</code> | `e` is a name of the context | `exue: e is already in the context` |
 | <code>exue &amp;c &#124;- k.</code> | `c` is not in the context | Rocq's `Hypothesis "c" not found` |
 
 ---
@@ -184,4 +184,4 @@ The header of [`theories/Core/Tactic/EXUE.v`](../../theories/Core/Tactic/EXUE.v)
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-19*

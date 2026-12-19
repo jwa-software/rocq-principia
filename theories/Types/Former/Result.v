@@ -200,7 +200,7 @@ Theorem injectivity
       @Ok E A a = Ok b -> a = b.
 Proof.
   intros A E a b h.
-  exue &h |- facto.
+  exue h |- facto.
   ipso facto.
 Qed.
 
@@ -214,7 +214,7 @@ Theorem injectivity
       @Error E A e = Error f -> e = f.
 Proof.
   intros A E e f h.
-  exue &h |- facto.
+  exue h |- facto.
   ipso facto.
 Qed.
 
@@ -227,7 +227,7 @@ Theorem identity
   : \forall {E : \Universe} {A : \Universe} (r : Result E A), map (\identity) r = r.
 Proof.
   intros A E r.
-  match &r with | a | e end; quod idem est.
+  match r with | a | e end; quod idem est.
 Qed.
 
 (* Result.Law.mapping.composition *)
@@ -238,7 +238,7 @@ Theorem composition
       map g (map f r) = map (g \compose f) r.
 Proof.
   intros A B C E f g r.
-  match &r with | a | e end; quod idem est.
+  match r with | a | e end; quod idem est.
 Qed.
 
 (* Result.Law.mapping.extensionality *)
@@ -248,9 +248,9 @@ Theorem extensionality
       (\forall (a : A), f a = g a) -> map f r = map g r.
 Proof.
   intros E A B f g r h.
-  match &r with | Ok a | Error e end; try? [quod idem est].
+  match r with | Ok a | Error e end; try? [quod idem est].
   simpl.
-  leibniz (&h &a) in |- *.
+  leibniz (h a) in |- *.
   quod idem est.
 Qed.
 
@@ -261,7 +261,7 @@ Theorem identity
   : \forall {E : \Universe} {A : \Universe} (r : Result E A), map.error (\identity) r = r.
 Proof.
   intros A E r.
-  match &r with | a | e end; quod idem est.
+  match r with | a | e end; quod idem est.
 Qed.
 
 (* Result.Law.mapping.error.composition *)
@@ -272,7 +272,7 @@ Theorem composition
       map.error g (map.error f r) = map.error (g \compose f) r.
 Proof.
   intros A E F G f g r.
-  match &r with | a | e end; quod idem est.
+  match r with | a | e end; quod idem est.
 Qed.
 
 End error. (* Result.Law.mapping.error *)
@@ -301,7 +301,7 @@ Theorem identity
   : \forall {E : \Universe} {A : \Universe} (r : Result E A), bind r (\fun (a : A) . Ok a) = r.
 Proof.
   intros A E r.
-  match &r with | a | e end; quod idem est.
+  match r with | a | e end; quod idem est.
 Qed.
 
 End right. (* Result.Law.binding.right *)
@@ -313,7 +313,7 @@ Theorem associativity
       bind (bind r f) g = bind r (\fun (a : A) . bind (f a) g).
 Proof.
   intros A B C E r f g.
-  match &r with | a | e end; quod idem est.
+  match r with | a | e end; quod idem est.
 Qed.
 
 (* Result.Law.binding.application *)
@@ -323,7 +323,7 @@ Theorem application
       ap fs r = bind fs (\fun (f : A -> B) . bind r (Ok \compose f)).
 Proof.
   intros E A B fs r.
-  match &fs with | Ok f | Error e end; match &r with | Ok a | Error d end; quod idem est.
+  match fs with | Ok f | Error e end; match r with | Ok a | Error d end; quod idem est.
 Qed.
 
 End binding. (* Result.Law.binding *)
@@ -344,7 +344,7 @@ Theorem identity
   : \forall {E : \Universe} {A : \Universe} (r : Result E A), ap (Ok (\identity)) r = r.
 Proof.
   intros E A r.
-  match &r with | Ok a | Error e end; quod idem est.
+  match r with | Ok a | Error e end; quod idem est.
 Qed.
 
 (* Result.Law.application.composition *)
@@ -354,8 +354,8 @@ Theorem composition
       ap (ap (ap (Ok (\compose)) u) v) w = ap u (ap v w).
 Proof.
   intros E A B C u v w.
-  match &u with | Ok g | Error e end; match &v with | Ok f | Error d end;
-    match &w with | Ok a | Error c end; quod idem est.
+  match u with | Ok g | Error e end; match v with | Ok f | Error d end;
+    match w with | Ok a | Error c end; quod idem est.
 Qed.
 
 (* Result.Law.application.homomorphism *)
@@ -373,7 +373,7 @@ Theorem interchange
       ap u (Ok a) = ap (Ok (\fun (f : A -> B) . f a)) u.
 Proof.
   intros E A B u a.
-  match &u with | Ok f | Error e end; quod idem est.
+  match u with | Ok f | Error e end; quod idem est.
 Qed.
 
 End application. (* Result.Law.application *)
@@ -414,13 +414,13 @@ Proof.
   intros A E r.
   divide et impera.
   - intro h.
-    match &r with | a | e end.
-    + exists &a.
+    match r with | a | e end.
+    + exists a.
       quod idem est.
-    + ex &h quodlibet.
+    + ex h quodlibet.
   - intro h.
-    match &h with | introduction a e end.
-    leibniz &e in |- *.
+    match h with | introduction a e end.
+    leibniz e in |- *.
     quod idem est.
 Qed.
 
@@ -436,13 +436,13 @@ Proof.
   intros A E r.
   divide et impera.
   - intro h.
-    match &r with | a | e end.
-    + ex &h quodlibet.
-    + exists &e.
+    match r with | a | e end.
+    + ex h quodlibet.
+    + exists e.
       quod idem est.
   - intro h.
-    match &h with | introduction e e' end.
-    leibniz &e' in |- *.
+    match h with | introduction e e' end.
+    leibniz e' in |- *.
     quod idem est.
 Qed.
 
@@ -460,7 +460,7 @@ Theorem retraction
       ((interpret.option e o) \into Option A) = o.
 Proof.
   intros A E e o.
-  match &o with | | a end; quod idem est.
+  match o with | | a end; quod idem est.
 Qed.
 
 End option. (* Result.Law.interpretation.option *)
@@ -479,12 +479,12 @@ Proof.
   intros A E r a.
   divide et impera.
   - intro h.
-    match &r with | b | e end.
-    + leibniz (Option.Law.some.injectivity &h) in |- *.
+    match r with | b | e end.
+    + leibniz (Option.Law.some.injectivity h) in |- *.
       quod idem est.
-    + ex &h quodlibet.
+    + ex h quodlibet.
   - intro h.
-    leibniz &h in |- *.
+    leibniz h in |- *.
     quod idem est.
 Qed.
 
@@ -501,27 +501,27 @@ Theorem reflection
       equal_to ((==) \product (==)) r1 r2 = true \Biconditional r1 = r2.
 Proof.
   intros A E CA CE r1 r2.
-  match &r1 with | a1 | e1 end; match &r2 with | a2 | e2 end; simpl.
+  match r1 with | a1 | e1 end; match r2 with | a2 | e2 end; simpl.
   - let proof h
-      : (&a1 == &a2) = true \Biconditional &a1 = &a2
-      := Setoid.Decidable.reflection &a1 &a2.
+      : (a1 == a2) = true \Biconditional a1 = a2
+      := Setoid.Decidable.reflection a1 a2.
     divide et impera.
     + intro t.
-      leibniz (modus aequans &h, &t) in |- *.
+      leibniz (modus aequans h, t) in |- *.
       quod idem est.
     + intro t.
-      ipso (modus aequans &h, (ok.injectivity &t)).
-  - divide et impera; intro t; ex &t quodlibet.
-  - divide et impera; intro t; ex &t quodlibet.
+      ipso (modus aequans h, (ok.injectivity t)).
+  - divide et impera; intro t; ex t quodlibet.
+  - divide et impera; intro t; ex t quodlibet.
   - let proof h
-      : (&e1 == &e2) = true \Biconditional &e1 = &e2
-      := Setoid.Decidable.reflection &e1 &e2.
+      : (e1 == e2) = true \Biconditional e1 = e2
+      := Setoid.Decidable.reflection e1 e2.
     divide et impera.
     + intro t.
-      leibniz (modus aequans &h, &t) in |- *.
+      leibniz (modus aequans h, t) in |- *.
       quod idem est.
     + intro t.
-      ipso (modus aequans &h, (error.injectivity &t)).
+      ipso (modus aequans h, (error.injectivity t)).
 Qed.
 
 End equality. (* Result.Law.equality *)

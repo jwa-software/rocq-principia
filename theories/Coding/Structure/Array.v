@@ -97,10 +97,10 @@ Lemma loop
       = k (set i b x).
 Proof.
   intros m A b x.
-  match &x with | m' E e | m' E c a (x' by IH) end by List.Fixed.induction;
+  match x with | m' E e | m' E c a (x' by IH) end by List.Fixed.induction;
     intros i n k; try? [quod idem est].
-  match &i with | | p end; try? [quod idem est].
-  ipso (trans (&IH _ _ _ _), (symm (congru &k, (&IH _ _ _ _)))).
+  match i with | | p end; try? [quod idem est].
+  ipso (trans (IH _ _ _ _), (symm (congru k, (IH _ _ _ _)))).
 Qed.
 
 Module case. (* Array.Law.setting.case *)
@@ -136,7 +136,7 @@ Theorem recurrence
       = List.Fixed.Cons c a (set (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1%nat0_fast) b x).
 Proof.
   intros n A p b c a x.
-  ipso (setting.loop &b &x _ _ _).
+  ipso (setting.loop b x _ _ _).
 Qed.
 
 End case. (* Array.Law.setting.case *)
@@ -147,28 +147,28 @@ Theorem retrieval
       get i (set i b x) = ((\left) b) \map (get i x).
 Proof.
   intros n A i b x.
-  extro &b.
-  extro &i.
+  extro b.
+  extro i.
   apply \delta-reduction get to |- *.
   apply \beta-reduction to |- *.
-  match &x with | m B e | m B c a (x' by IH) end by List.Fixed.induction.
+  match x with | m B e | m B c a (x' by IH) end by List.Fixed.induction.
   - intros i b.
     quod idem est.
   - intros i b.
-    match &i with | | p end.
+    match i with | | p end.
     + leibniz
-        -> (setting.case.base.zero &b &c &a &x'),
-        -> (List.Fixed.Law.conversion.into.list.case.recurrence &c &b &x'),
-        -> (List.Fixed.Law.conversion.into.list.case.recurrence &c &a &x')
+        -> (setting.case.base.zero b c a x'),
+        -> (List.Fixed.Law.conversion.into.list.case.recurrence c b x'),
+        -> (List.Fixed.Law.conversion.into.list.case.recurrence c a x')
         in |- *.
       quod idem est.
     + leibniz
-        -> (setting.case.recurrence &p &b &c &a &x'),
-        -> (List.Fixed.Law.conversion.into.list.case.recurrence &c &a (set (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast) &b &x')),
-        -> (List.Fixed.Law.conversion.into.list.case.recurrence &c &a &x')
+        -> (setting.case.recurrence p b c a x'),
+        -> (List.Fixed.Law.conversion.into.list.case.recurrence c a (set (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1%nat0_fast) b x')),
+        -> (List.Fixed.Law.conversion.into.list.case.recurrence c a x')
         in |- *.
       simpl.
-      ipso (&IH (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast) &b).
+      ipso (IH (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1%nat0_fast) b).
 Qed.
 
 (* A positive place is one more than what is left of it after one step, so
@@ -180,9 +180,9 @@ Theorem independence
       \neg (i = j) -> get j (set i b x) = get j x.
 Proof.
   intros n A i j b x.
-  extro &b.
-  extro &j.
-  extro &i.
+  extro b.
+  extro j.
+  extro i.
   apply \delta-reduction get to |- *.
   apply \beta-reduction to |- *.
   lemma step
@@ -192,50 +192,50 @@ Proof.
   {
     intros q.
     mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
-    match (&q \into \Nat) with | | r end; quod idem est.
+    match (q \into \Nat) with | | r end; quod idem est.
   }
-  match &x with | m B e | m B c a (x' by IH) end by List.Fixed.induction.
+  match x with | m B e | m B c a (x' by IH) end by List.Fixed.induction.
   - intros i j b ne.
     quod idem est.
   - intros i j b ne.
-    match &i with | | p end; match &j with | | q end.
-    + ex (&ne (Identity.reflexivity _)) quodlibet.
+    match i with | | p end; match j with | | q end.
+    + ex (ne (Identity.reflexivity _)) quodlibet.
     + leibniz
-        -> (setting.case.base.zero &b &c &a &x'),
-        -> (List.Fixed.Law.conversion.into.list.case.recurrence &c &b &x'),
-        -> (List.Fixed.Law.conversion.into.list.case.recurrence &c &a &x')
+        -> (setting.case.base.zero b c a x'),
+        -> (List.Fixed.Law.conversion.into.list.case.recurrence c b x'),
+        -> (List.Fixed.Law.conversion.into.list.case.recurrence c a x')
         in |- *.
       quod idem est.
     + leibniz
-        -> (setting.case.recurrence &p &b &c &a &x'),
-        -> (List.Fixed.Law.conversion.into.list.case.recurrence &c &a (set (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast) &b &x')),
-        -> (List.Fixed.Law.conversion.into.list.case.recurrence &c &a &x')
+        -> (setting.case.recurrence p b c a x'),
+        -> (List.Fixed.Law.conversion.into.list.case.recurrence c a (set (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1%nat0_fast) b x')),
+        -> (List.Fixed.Law.conversion.into.list.case.recurrence c a x')
         in |- *.
       quod idem est.
     + leibniz
-        -> (setting.case.recurrence &p &b &c &a &x'),
-        -> (List.Fixed.Law.conversion.into.list.case.recurrence &c &a (set (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast) &b &x')),
-        -> (List.Fixed.Law.conversion.into.list.case.recurrence &c &a &x')
+        -> (setting.case.recurrence p b c a x'),
+        -> (List.Fixed.Law.conversion.into.list.case.recurrence c a (set (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1%nat0_fast) b x')),
+        -> (List.Fixed.Law.conversion.into.list.case.recurrence c a x')
         in |- *.
       simpl.
       lemma d
-        : \neg (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast
-            = Nat0.Fast.sub.saturating (Nat0.Fast.Positive &q) 1%nat0_fast).
+        : \neg (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1%nat0_fast
+            = Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1%nat0_fast).
       {
         intro e.
-        lemma same : Nat0.Fast.Positive &p = Nat0.Fast.Positive &q.
+        lemma same : Nat0.Fast.Positive p = Nat0.Fast.Positive q.
         {
           leibniz
-            -> (&step &p),
-            -> (&step &q)
+            -> (step p),
+            -> (step q)
             in |- *.
-          ipso (congru (\increment), &e).
+          ipso (congru (\increment), e).
         }
-        ipso (&ne &same).
+        ipso (ne same).
       }
       ipso
-        (&IH (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &p) 1%nat0_fast)
-          (Nat0.Fast.sub.saturating (Nat0.Fast.Positive &q) 1%nat0_fast) &b &d).
+        (IH (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1%nat0_fast)
+          (Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1%nat0_fast) b d).
 Qed.
 
 End setting. (* Array.Law.setting *)

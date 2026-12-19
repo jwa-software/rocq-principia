@@ -136,17 +136,17 @@ Lemma anywhere
       a \in l -> p a = true -> List.test.any p l = true.
 Proof.
   intros A p a l.
-  match &l with | | x l' by IH end by List.induction.
+  match l with | | x l' by IH end by List.induction.
   - intro c.
-    ex &c quodlibet.
+    ex c quodlibet.
   - intros c t.
     simpl.
-    let proof o := Bool.Law.or.truth.specification (&p &x) (List.test.any &p &l').
-    leibniz (List.Law.membership.case.recurrence &a &x &l') in &c.
-    match &c with | ax | inside end.
-    + leibniz &ax in &t.
-      ipso (modus aequans &o, (&t \disj _)).
-    + ipso (modus aequans &o, (_ \disj (&IH &inside &t))).
+    let proof o := Bool.Law.or.truth.specification (p x) (List.test.any p l').
+    leibniz (List.Law.membership.case.recurrence a x l') in c.
+    match c with | ax | inside end.
+    + leibniz ax in t.
+      ipso (modus aequans o, (t \disj _)).
+    + ipso (modus aequans o, (_ \disj (IH inside t))).
 Qed.
 
 Module search. (* Map.Law.list.search *)
@@ -159,12 +159,12 @@ Theorem respect
       R j k -> find j l = find k l.
 Proof.
   intros K R D V j k l jk.
-  match &l with | | q l' by IH end by List.induction.
+  match l with | | q l' by IH end by List.induction.
   - quod idem est.
   - simpl.
-    leibniz (Setoid.Decidable.Law.equality.respect &j &k (\pi_1 &q) &jk) in |- *.
-    match (&k == (\pi_1 &q)) with | | end; try? [quod idem est].
-    ipso &IH.
+    leibniz (Setoid.Decidable.Law.equality.respect j k (\pi_1 q) jk) in |- *.
+    match (k == (\pi_1 q)) with | | end; try? [quod idem est].
+    ipso IH.
 Qed.
 
 (* A value found at [k] is the value of a pair whose key is related to [k]. *)
@@ -175,28 +175,28 @@ Theorem provenance
       find k l = Some v -> \forsome (k' : K), R k k' \Conjunction ((k' \product v) \in l).
 Proof.
   intros K R D V k v l.
-  match &l with | | q l' by IH end by List.induction.
+  match l with | | q l' by IH end by List.induction.
   - intro h.
-    ex &h quodlibet.
+    ex h quodlibet.
   - simpl.
-    match (&k == (\pi_1 &q)) with | | end |- c.
+    match (k == (\pi_1 q)) with | | end |- c.
     + intro h.
-      let proof qv := Option.Law.some.injectivity &h.
-      modus aequans (Setoid.Decidable.reflection &k (\pi_1 &q)), &c |- kq.
-      exists (\pi_1 &q).
-      lemma here : ((\pi_1 &q) \product &v) = &q.
+      let proof qv := Option.Law.some.injectivity h.
+      modus aequans (Setoid.Decidable.reflection k (\pi_1 q)), c |- kq.
+      exists (\pi_1 q).
+      lemma here : ((\pi_1 q) \product v) = q.
       {
-        leibniz (symm &qv) in |- *.
-        match &q with | introduction a x end.
+        leibniz (symm qv) in |- *.
+        match q with | introduction a x end.
         quod idem est.
       }
-      leibniz &here in |- *.
-      ipso (&kq \conj ((Identity.reflexivity _) \disj _)).
+      leibniz here in |- *.
+      ipso (kq \conj ((Identity.reflexivity _) \disj _)).
     + intro h.
-      match (&IH &h) with | introduction k' parts end.
-      match &parts with | r c' end.
-      exists &k'.
-      ipso (&r \conj (_ \disj &c')).
+      match (IH h) with | introduction k' parts end.
+      match parts with | r c' end.
+      exists k'.
+      ipso (r \conj (_ \disj c')).
 Qed.
 
 (* When no two keys are related, the key of a pair finds the value of that pair. *)
@@ -208,31 +208,31 @@ Theorem membership
       -> (q \in l) -> find (\pi_1 q) l = Some (\pi_2 q).
 Proof.
   intros K R D V q l.
-  match &l with | | x l' by IH end by List.induction.
+  match l with | | x l' by IH end by List.induction.
   - intros d c.
-    ex &c quodlibet.
+    ex c quodlibet.
   - intros d c.
-    simpl &d.
-    modus aequans (Bool.Law.and.truth.specification _ _), &d |- parts.
-    match &parts with | n d' end.
+    simpl d.
+    modus aequans (Bool.Law.and.truth.specification _ _), d |- parts.
+    match parts with | n d' end.
     simpl.
-    leibniz (List.Law.membership.case.recurrence &q &x &l') in &c.
-    match &c with | qx | inside end.
-    + leibniz &qx in |- *.
-      leibniz (Setoid.Decidable.Law.equality.reflexivity (\pi_1 &x)) in |- *.
+    leibniz (List.Law.membership.case.recurrence q x l') in c.
+    match c with | qx | inside end.
+    + leibniz qx in |- *.
+      leibniz (Setoid.Decidable.Law.equality.reflexivity (\pi_1 x)) in |- *.
       quod idem est.
-    + match ((\pi_1 &q) == (\pi_1 &x)) with | | end |- e.
-      * leibniz (Setoid.Decidable.Law.equality.symmetry (\pi_1 &q) (\pi_1 &x)) in &e.
+    + match ((\pi_1 q) == (\pi_1 x)) with | | end |- e.
+      * leibniz (Setoid.Decidable.Law.equality.symmetry (\pi_1 q) (\pi_1 x)) in e.
         let proof a
           : List.test.any
-              (\fun (y : &K \Product &V) .
-                @Setoid.Decidable.equal_to _ _ (@keyed &K &R &D &V) &x y)
-              &l'
+              (\fun (y : K \Product V) .
+                @Setoid.Decidable.equal_to _ _ (@keyed K R D V) x y)
+              l'
             = true
-          := anywhere ((==) (\pi_1 &x) \compose \pi_1) &q &l' &inside &e.
-        leibniz &a in &n.
-        ex &n quodlibet.
-      * ipso (&IH &d' &inside).
+          := anywhere ((==) (\pi_1 x) \compose \pi_1) q l' inside e.
+        leibniz a in n.
+        ex n quodlibet.
+      * ipso (IH d' inside).
 Qed.
 
 End search. (* Map.Law.list.search *)
@@ -258,19 +258,19 @@ Proof.
   intros K R D V k l.
   apply \delta-reduction remove to |- *.
   apply \beta-reduction to |- *.
-  match &l with | | q l' by IH end by List.induction.
+  match l with | | q l' by IH end by List.induction.
   - quod idem est.
   - leibniz
-      (List.Law.filtering.case.recurrence ((=/=) &k \compose \pi_1) &q &l')
+      (List.Law.filtering.case.recurrence ((=/=) k \compose \pi_1) q l')
       in |- *.
     unfold (_ \compose _) at 1 in |- *.
-    leibniz (negation &k (\pi_1 &q)) in |- *.
-    match (&k == (\pi_1 &q)) with | | end |- c.
+    leibniz (negation k (\pi_1 q)) in |- *.
+    match (k == (\pi_1 q)) with | | end |- c.
     + simpl.
-      ipso &IH.
+      ipso IH.
     + simpl.
-      leibniz &c in |- *.
-      ipso &IH.
+      leibniz c in |- *.
+      ipso IH.
 Qed.
 
 (* Map.Law.list.removal.independence *)
@@ -282,24 +282,24 @@ Proof.
   intros K R D V j k l jk.
   apply \delta-reduction remove to |- *.
   apply \beta-reduction to |- *.
-  match &l with | | q l' by IH end by List.induction.
+  match l with | | q l' by IH end by List.induction.
   - quod idem est.
   - leibniz
-      (List.Law.filtering.case.recurrence ((=/=) &k \compose \pi_1) &q &l')
+      (List.Law.filtering.case.recurrence ((=/=) k \compose \pi_1) q l')
       in |- *.
     unfold (_ \compose _) at 1 in |- *.
-    leibniz (negation &k (\pi_1 &q)) in |- *.
-    match (&k == (\pi_1 &q)) with | | end |- c.
-    + modus aequans (Setoid.Decidable.reflection &k (\pi_1 &q)), &c |- kq.
+    leibniz (negation k (\pi_1 q)) in |- *.
+    match (k == (\pi_1 q)) with | | end |- c.
+    + modus aequans (Setoid.Decidable.reflection k (\pi_1 q)), c |- kq.
       simpl.
-      match (&j == (\pi_1 &q)) with | | end |- d.
-      * modus aequans (Setoid.Decidable.reflection &j (\pi_1 &q)), &d |- jq.
-        let proof qk := @Symmetric.symmetry &K &R _ &k (\pi_1 &q) &kq.
-        ex (&jk (@Transitive.transitivity &K &R _ &j (\pi_1 &q) &k &jq &qk)) quodlibet.
-      * ipso &IH.
+      match (j == (\pi_1 q)) with | | end |- d.
+      * modus aequans (Setoid.Decidable.reflection j (\pi_1 q)), d |- jq.
+        let proof qk := @Symmetric.symmetry K R _ k (\pi_1 q) kq.
+        ex (jk (@Transitive.transitivity K R _ j (\pi_1 q) k jq qk)) quodlibet.
+      * ipso IH.
     + simpl.
-      match (&j == (\pi_1 &q)) with | | end; try? [quod idem est].
-      ipso &IH.
+      match (j == (\pi_1 q)) with | | end; try? [quod idem est].
+      ipso IH.
 Qed.
 
 (* Removing the pairs whose key is related to [k] keeps no two keys related. *)
@@ -311,7 +311,7 @@ Theorem distinctness
       -> @List.test.distinct _ _ (@keyed K R D V) (remove k l) = true.
 Proof.
   intros K R D V k l d.
-  ipso (@List.Law.distinct.filtering.distinctness _ _ (@keyed &K &R &D &V) _ &l &d).
+  ipso (@List.Law.distinct.filtering.distinctness _ _ (@keyed K R D V) _ l d).
 Qed.
 
 (* Putting [p] before the pairs without its key keeps no two keys related. *)
@@ -325,40 +325,40 @@ Proof.
   intros K R D V p l d.
   lemma none
     : List.test.any
-        (\fun (x : &K \Product &V) . @Setoid.Decidable.equal_to _ _ (@keyed &K &R &D &V) &p x)
-        (remove (\pi_1 &p) &l)
+        (\fun (x : K \Product V) . @Setoid.Decidable.equal_to _ _ (@keyed K R D V) p x)
+        (remove (\pi_1 p) l)
       = false.
   {
     match (List.test.any
-             (\fun (x : &K \Product &V) . @Setoid.Decidable.equal_to _ _ (@keyed &K &R &D &V) &p x)
-             (remove (\pi_1 &p) &l)) with | | end |- a.
+      (\fun (x : K \Product V) . @Setoid.Decidable.equal_to _ _ (@keyed K R D V) p x)
+      (remove (\pi_1 p) l)) with | | end |- a.
     - lemma respects
-        : \forall (x : &K \Product &V) (y : &K \Product &V),
-            &R (\pi_1 x) (\pi_1 y)
-            -> ((\pi_1 &p) =/= (\pi_1 x)) = ((\pi_1 &p) =/= (\pi_1 y)).
+        : \forall (x : K \Product V) (y : K \Product V),
+            R (\pi_1 x) (\pi_1 y)
+            -> ((\pi_1 p) =/= (\pi_1 x)) = ((\pi_1 p) =/= (\pi_1 y)).
       {
         intros x y r.
         unfold Setoid.Decidable.not_equal_to in |- *.
-        euclid \not (\pi_1 &p == \pi_1 x)
-          = \not (\pi_1 x == \pi_1 &p)
-            per Setoid.Decidable.Law.equality.symmetry (\pi_1 &p) (\pi_1 x)
-          = \not (\pi_1 y == \pi_1 &p)
-            per Setoid.Decidable.Law.equality.respect (\pi_1 x) (\pi_1 y) (\pi_1 &p) &r
-          = \not (\pi_1 &p == \pi_1 y)
-            per Setoid.Decidable.Law.equality.symmetry (\pi_1 &p) (\pi_1 y).
+        euclid \not (\pi_1 p == \pi_1 x)
+          = \not (\pi_1 x == \pi_1 p)
+            per Setoid.Decidable.Law.equality.symmetry (\pi_1 p) (\pi_1 x)
+          = \not (\pi_1 y == \pi_1 p)
+            per Setoid.Decidable.Law.equality.respect (\pi_1 x) (\pi_1 y) (\pi_1 p) r
+          = \not (\pi_1 p == \pi_1 y)
+            per Setoid.Decidable.Law.equality.symmetry (\pi_1 p) (\pi_1 y).
       }
       let proof m
-        := @List.Law.distinct.filtering.membership _ _ (@keyed &K &R &D &V)
-            ((=/=) (\pi_1 &p) \compose \pi_1) &p &l &respects.
-      match (modus aequans &m, &a) with | _ t end.
-      unfold (_ \compose _), (_ =/= _) in &t.
-      leibniz (Setoid.Decidable.Law.equality.reflexivity (\pi_1 &p)) in &t.
-      ex &t quodlibet.
+        := @List.Law.distinct.filtering.membership _ _ (@keyed K R D V)
+            ((=/=) (\pi_1 p) \compose \pi_1) p l respects.
+      match (modus aequans m, a) with | _ t end.
+      unfold (_ \compose _), (_ =/= _) in t.
+      leibniz (Setoid.Decidable.Law.equality.reflexivity (\pi_1 p)) in t.
+      ex t quodlibet.
     - quod idem est.
   }
   simpl.
-  leibniz &none in |- *.
-  ipso (distinctness (\pi_1 &p) &l &d).
+  leibniz none in |- *.
+  ipso (distinctness (\pi_1 p) l d).
 Qed.
 
 End removal. (* Map.Law.list.removal *)
@@ -372,12 +372,12 @@ Lemma any
       List.test.any p (g \map l) = List.test.any (p \compose g) l.
 Proof.
   intros A B p g l.
-  match &l with | | a l' by IH end by List.induction.
+  match l with | | a l' by IH end by List.induction.
   - quod idem est.
   - ipso
       (trans
-        (congru (List.test.any &p), (List.Law.mapping.case.recurrence &g &a &l')),
-        (congru (\fun (b : \Bool) . (&p (&g &a)) \or b), &IH)).
+        (congru (List.test.any p), (List.Law.mapping.case.recurrence g a l')),
+        (congru (\fun (b : \Bool) . (p (g a)) \or b), IH)).
 Qed.
 
 (* A new value for each pair, its key kept, keeps no two keys related. *)
@@ -392,36 +392,36 @@ Theorem distinctness
          = true.
 Proof.
   intros K R D V W g l.
-  match &l with | | a l' by IH end by List.induction.
+  match l with | | a l' by IH end by List.induction.
   - intro d.
     quod idem est.
   - intro d.
     leibniz
-      (List.Law.mapping.case.recurrence (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) &a &l')
+      (List.Law.mapping.case.recurrence (\fun (x : K \Product V) . ((\pi_1 x) \product (g x))) a l')
       in |- *.
-    simpl &d.
-    modus aequans (Bool.Law.and.truth.specification _ _), &d |- parts.
-    match &parts with | n d' end.
+    simpl d.
+    modus aequans (Bool.Law.and.truth.specification _ _), d |- parts.
+    match parts with | n d' end.
     let proof e
       := any
-          (\fun (y : &K \Product &W) .
-            @Setoid.Decidable.equal_to _ _ (@keyed &K &R &D &W)
-              ((\pi_1 &a) \product (&g &a)) y)
-          (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x)))
-          &l'.
+          (\fun (y : K \Product W) .
+            @Setoid.Decidable.equal_to _ _ (@keyed K R D W)
+              ((\pi_1 a) \product (g a)) y)
+          (\fun (x : K \Product V) . ((\pi_1 x) \product (g x)))
+          l'.
     lemma n'
       : \not
           (List.test.any
-            (\fun (y : &K \Product &W) .
-              @Setoid.Decidable.equal_to _ _ (@keyed &K &R &D &W)
-                ((\pi_1 &a) \product (&g &a)) y)
-            ((\fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) \map &l'))
+            (\fun (y : K \Product W) .
+              @Setoid.Decidable.equal_to _ _ (@keyed K R D W)
+                ((\pi_1 a) \product (g a)) y)
+            ((\fun (x : K \Product V) . ((\pi_1 x) \product (g x))) \map l'))
         = true.
     {
-      leibniz &e in |- *.
-      ipso &n.
+      leibniz e in |- *.
+      ipso n.
     }
-    ipso (modus aequans (Bool.Law.and.truth.specification _ _), (&n' \conj (&IH &d'))).
+    ipso (modus aequans (Bool.Law.and.truth.specification _ _), (n' \conj (IH d'))).
 Qed.
 
 End mapping. (* Map.Law.list.mapping *)
@@ -792,21 +792,21 @@ Proof.
   intros K R D V k l.
   apply \delta-reduction Map.list.remove to |- *.
   apply \beta-reduction to |- *.
-  match &l with | | q l' by IH end by List.induction.
+  match l with | | q l' by IH end by List.induction.
   - intro h.
     quod idem est.
   - leibniz
-      (List.Law.filtering.case.recurrence ((=/=) &k \compose \pi_1) &q &l')
+      (List.Law.filtering.case.recurrence ((=/=) k \compose \pi_1) q l')
       in |- *.
     unfold (_ \compose _) at 1 in |- *.
-    leibniz (Law1.list.removal.negation &k (\pi_1 &q)) in |- *.
+    leibniz (Law1.list.removal.negation k (\pi_1 q)) in |- *.
     simpl.
-    match (&k == (\pi_1 &q)) with | | end |- c.
+    match (k == (\pi_1 q)) with | | end |- c.
     + intro h.
-      ex &h quodlibet.
+      ex h quodlibet.
     + intro h.
       simpl.
-      ipso (congru ((::) &q), (&IH &h)).
+      ipso (congru ((::) q), (IH h)).
 Qed.
 
 (* When no two keys are related, removing a key that finds a value drops one pair. *)
@@ -820,72 +820,72 @@ Lemma dropped
       -> (\increment (\cardinality (Map.list.remove k l))) = \cardinality l.
 Proof.
   intros K R D V k w l.
-  match &l with | | q l' by IH end by List.induction.
+  match l with | | q l' by IH end by List.induction.
   - intros d h.
-    ex &h quodlibet.
+    ex h quodlibet.
   - intro d.
-    simpl &d.
-    modus aequans (Bool.Law.and.truth.specification _ _), &d |- parts.
-    match &parts with | n d' end.
+    simpl d.
+    modus aequans (Bool.Law.and.truth.specification _ _), d |- parts.
+    match parts with | n d' end.
     simpl.
-    match (&k == (\pi_1 &q)) with | | end |- c.
+    match (k == (\pi_1 q)) with | | end |- c.
     + intro h.
-      modus aequans (Setoid.Decidable.reflection &k (\pi_1 &q)), &c |- kq.
-      lemma none : Map.list.find &k &l' = None.
+      modus aequans (Setoid.Decidable.reflection k (\pi_1 q)), c |- kq.
+      lemma none : Map.list.find k l' = None.
       {
-        match (Map.list.find &k &l') with | | u end |- f.
+        match (Map.list.find k l') with | | u end |- f.
         - quod idem est.
-        - match (Law1.list.search.provenance &k &u &l' &f) with | introduction k' parts' end.
-          match &parts' with | r inside end.
-          let proof qk' := @Transitive.transitivity &K &R _ (\pi_1 &q) &k &k'
-            (@Symmetric.symmetry &K &R _ &k (\pi_1 &q) &kq) &r.
+        - match (Law1.list.search.provenance k u l' f) with | introduction k' parts' end.
+          match parts' with | r inside end.
+          let proof qk' := @Transitive.transitivity K R _ (\pi_1 q) k k'
+            (@Symmetric.symmetry K R _ k (\pi_1 q) kq) r.
           let proof e
-            : ((\pi_1 &q) == &k') = true
-            := modus aequans (Setoid.Decidable.reflection (\pi_1 &q) &k'), &qk'.
+            : ((\pi_1 q) == k') = true
+            := modus aequans (Setoid.Decidable.reflection (\pi_1 q) k'), qk'.
           let proof a
             : List.test.any
-                (\fun (y : &K \Product &V) .
-                  @Setoid.Decidable.equal_to _ _ (@keyed &K &R &D &V) &q y)
-                &l'
+                (\fun (y : K \Product V) .
+                  @Setoid.Decidable.equal_to _ _ (@keyed K R D V) q y)
+                l'
               = true
-            := Law1.list.anywhere ((==) (\pi_1 &q) \compose \pi_1)
-                (&k' \product &u) &l' &inside &e.
-          leibniz &a in &n.
-          ex &n quodlibet.
+            := Law1.list.anywhere ((==) (\pi_1 q) \compose \pi_1)
+                (k' \product u) l' inside e.
+          leibniz a in n.
+          ex n quodlibet.
       }
-      lemma kept : Map.list.remove &k (&q :: &l') = &l'.
+      lemma kept : Map.list.remove k (q :: l') = l'.
       {
         apply \delta-reduction Map.list.remove to |- *.
         apply \beta-reduction to |- *.
         leibniz
-          (List.Law.filtering.case.recurrence ((=/=) &k \compose \pi_1) &q &l')
+          (List.Law.filtering.case.recurrence ((=/=) k \compose \pi_1) q l')
           in |- *.
         unfold (_ \compose _) at 1 in |- *.
-        leibniz (Law1.list.removal.negation &k (\pi_1 &q)) in |- *.
-        leibniz &c in |- *.
+        leibniz (Law1.list.removal.negation k (\pi_1 q)) in |- *.
+        leibniz c in |- *.
         simpl.
-        ipso (untouched &k &l' &none).
+        ipso (untouched k l' none).
       }
-      leibniz &kept in |- *.
-      ipso (List.Law.length.case.recurrence &q &l').
+      leibniz kept in |- *.
+      ipso (List.Law.length.case.recurrence q l').
     + intro h.
-      lemma kept : Map.list.remove &k (&q :: &l') = &q :: Map.list.remove &k &l'.
+      lemma kept : Map.list.remove k (q :: l') = q :: Map.list.remove k l'.
       {
         apply \delta-reduction Map.list.remove to |- *.
         apply \beta-reduction to |- *.
         leibniz
-          (List.Law.filtering.case.recurrence ((=/=) &k \compose \pi_1) &q &l')
+          (List.Law.filtering.case.recurrence ((=/=) k \compose \pi_1) q l')
           in |- *.
         unfold (_ \compose _) at 1 in |- *.
-        leibniz (Law1.list.removal.negation &k (\pi_1 &q)) in |- *.
-        leibniz &c in |- *.
+        leibniz (Law1.list.removal.negation k (\pi_1 q)) in |- *.
+        leibniz c in |- *.
         quod idem est.
       }
       leibniz
-        -> &kept,
-        -> (List.Law.length.case.recurrence &q (Map.list.remove &k &l')),
-        -> (&IH &d' &h),
-        -> (List.Law.length.case.recurrence &q &l')
+        -> kept,
+        -> (List.Law.length.case.recurrence q (Map.list.remove k l')),
+        -> (IH d' h),
+        -> (List.Law.length.case.recurrence q l')
         in |- *.
       quod idem est.
 Qed.
@@ -899,8 +899,8 @@ Theorem distinctness
       @List.test.distinct _ _ (@keyed K R D V) (m \into \List[K \Product V]) = true.
 Proof.
   intros K R D V m.
-  match &m with | introduction l d end.
-  ipso (Biconditional.Law.forward.elimination (Assert.Law.specification _) &d).
+  match m with | introduction l d end.
+  ipso (Biconditional.Law.forward.elimination (Assert.Law.specification _) d).
 Qed.
 
 (* Map.Law.conversion.search *)
@@ -910,7 +910,7 @@ Theorem search
       find k m = Map.list.find k (m \into \List[K \Product V]).
 Proof.
   intros K R D V k m.
-  match &m with | introduction l d end.
+  match m with | introduction l d end.
   quod idem est.
 Qed.
 
@@ -924,17 +924,17 @@ Theorem retrieval
         \Conjunction ((k' \product v) \in (m \into \List[K \Product V]))).
 Proof.
   intros K R D V k v m.
-  leibniz (search &k &m) in |- *.
+  leibniz (search k m) in |- *.
   divide et impera.
   - intro h.
-    ipso (Law1.list.search.provenance &k &v _ &h).
+    ipso (Law1.list.search.provenance k v _ h).
   - intro w.
-    match &w with | introduction k' parts end.
-    match &parts with | r c end.
+    match w with | introduction k' parts end.
+    match parts with | r c end.
     let proof f
-      : Map.list.find &k' (&m \into \List[&K \Product &V]) = Some &v
-      := Law1.list.search.membership (&k' \product &v) _ (distinctness &m) &c.
-    ipso (trans (Law1.list.search.respect &k &k' (&m \into \List[&K \Product &V]) &r), &f).
+      : Map.list.find k' (m \into \List[K \Product V]) = Some v
+      := Law1.list.search.membership (k' \product v) _ (distinctness m) c.
+    ipso (trans (Law1.list.search.respect k k' (m \into \List[K \Product V]) r), f).
 Qed.
 
 (* Map.Law.conversion.size *)
@@ -960,10 +960,10 @@ Theorem respect
 Proof.
   intros K R D V j k m r.
   leibniz
-    -> (conversion1.search &j &m),
-    -> (conversion1.search &k &m)
+    -> (conversion1.search j m),
+    -> (conversion1.search k m)
     in |- *.
-  ipso (Law1.list.search.respect &j &k _ &r).
+  ipso (Law1.list.search.respect j k _ r).
 Qed.
 
 End search. (* Map.Law.search *)
@@ -991,23 +991,23 @@ Theorem specification
 Proof.
   intros K R D V k m.
   lemma decided
-    : belongs_to &k &m = true \Biconditional (\forsome (v : &V), find &k &m = Some v).
+    : belongs_to k m = true \Biconditional (\forsome (v : V), find k m = Some v).
   {
     unfold belongs_to in |- *.
-    match (find &k &m) with | | w end.
+    match (find k m) with | | w end.
     - divide et impera.
       + quod est absurdum.
       + intro x.
-        match &x with | introduction w e end.
-        ex &e quodlibet.
+        match x with | introduction w e end.
+        ex e quodlibet.
     - divide et impera.
       + intro e.
-        exists &w.
+        exists w.
         quod idem est.
       + intro x.
         quod idem est.
   }
-  ipso &decided.
+  ipso decided.
 Qed.
 
 (* Map.Law.membership.absence *)
@@ -1019,18 +1019,18 @@ Proof.
   intros K R D V k m.
   divide et impera.
   - intro absent.
-    match (find &k &m) with | | w end |- f.
+    match (find k m) with | | w end |- f.
     + quod idem est.
-    + lemma present : \forsome (v : &V), find &k &m = Some v.
+    + lemma present : \forsome (v : V), find k m = Some v.
       {
-        exists &w.
-        ipso &f.
+        exists w.
+        ipso f.
       }
-      ex (&absent (modus aequans (membership.specification &k &m), &present)) quodlibet.
+      ex (absent (modus aequans (membership.specification k m), present)) quodlibet.
   - intros none c.
-    match (modus aequans (membership.specification &k &m), &c) with | introduction v f end.
-    leibniz &none in &f.
-    ex &f quodlibet.
+    match (modus aequans (membership.specification k m), c) with | introduction v f end.
+    leibniz none in f.
+    ex f quodlibet.
 Qed.
 
 (* Map.Law.membership.reflection *)
@@ -1051,7 +1051,7 @@ Theorem respect
 Proof.
   intros K R D V j k m r.
   unfold belongs_to in |- *.
-  leibniz (search.respect &j &k &m &r) in |- *.
+  leibniz (search.respect j k m r) in |- *.
   quod idem est.
 Qed.
 
@@ -1067,7 +1067,7 @@ Theorem conversion
       = p :: Map.list.remove (\pi_1 p) (m \into \List[K \Product V]).
 Proof.
   intros K R D V p m.
-  match &m with | introduction l d end.
+  match m with | introduction l d end.
   quod idem est.
 Qed.
 
@@ -1078,10 +1078,10 @@ Theorem retrieval
       find k (insert (k \product v) m) = Some v.
 Proof.
   intros K R D V k v m.
-  leibniz (conversion1.search &k (insert (&k \product &v) &m)) in |- *.
-  leibniz (conversion (&k \product &v) &m) in |- *.
+  leibniz (conversion1.search k (insert (k \product v) m)) in |- *.
+  leibniz (conversion (k \product v) m) in |- *.
   simpl.
-  leibniz (Setoid.Decidable.Law.equality.reflexivity &k) in |- *.
+  leibniz (Setoid.Decidable.Law.equality.reflexivity k) in |- *.
   quod idem est.
 Qed.
 
@@ -1092,13 +1092,13 @@ Theorem independence
       \neg (R j k) -> find j (insert (k \product v) m) = find j m.
 Proof.
   intros K R D V j k v m jk.
-  leibniz (conversion1.search &j (insert (&k \product &v) &m)) in |- *.
-  leibniz (conversion1.search &j &m) in |- *.
-  leibniz (conversion (&k \product &v) &m) in |- *.
-  let proof c := modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &jk.
+  leibniz (conversion1.search j (insert (k \product v) m)) in |- *.
+  leibniz (conversion1.search j m) in |- *.
+  leibniz (conversion (k \product v) m) in |- *.
+  let proof c := modus aequans (Setoid.Decidable.Law.equality.refutation j k), jk.
   simpl.
-  leibniz &c in |- *.
-  ipso (Law1.list.removal.independence &j &k _ &jk).
+  leibniz c in |- *.
+  ipso (Law1.list.removal.independence j k _ jk).
 Qed.
 
 (* Map.Law.insertion.membership *)
@@ -1109,31 +1109,31 @@ Theorem membership
 Proof.
   intros K R D V j k v m.
   lemma decided
-    : belongs_to &j (insert (&k \product &v) &m) = true
-      \Biconditional &R &j &k \Disjunction belongs_to &j &m = true.
+    : belongs_to j (insert (k \product v) m) = true
+      \Biconditional R j k \Disjunction belongs_to j m = true.
   {
-    match (&j == &k) with | | end |- c.
-    - modus aequans (Setoid.Decidable.reflection &j &k), &c |- jk.
-      leibniz (Law2.membership.respect &j &k (insert (&k \product &v) &m) &jk) in |- *.
+    match (j == k) with | | end |- c.
+    - modus aequans (Setoid.Decidable.reflection j k), c |- jk.
+      leibniz (Law2.membership.respect j k (insert (k \product v) m) jk) in |- *.
       unfold belongs_to in |- *.
-      leibniz (retrieval &k &v &m) in |- *.
+      leibniz (retrieval k v m) in |- *.
       divide et impera.
       + intro t.
-        disj &jk, _.
+        disj jk, _.
       + intro d.
         quod idem est.
-    - modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &c |- jk.
+    - modus aequans (Setoid.Decidable.Law.equality.refutation j k), c |- jk.
       unfold belongs_to in |- *.
-      leibniz (independence &j &k &v &m &jk) in |- *.
+      leibniz (independence j k v m jk) in |- *.
       divide et impera.
       + intro t.
-        disj _, &t.
+        disj _, t.
       + intro d.
-        match &d with | e | t end.
-        * ex (&jk &e) quodlibet.
-        * ipso &t.
+        match d with | e | t end.
+        * ex (jk e) quodlibet.
+        * ipso t.
   }
-  ipso &decided.
+  ipso decided.
 Qed.
 
 (* Inserting at two unrelated keys in either order gives equivalent maps. *)
@@ -1149,38 +1149,38 @@ Proof.
   intros K R D V j k v w m jk.
   unfold EquivalentTo in |- *.
   intro i.
-  match (&i == &j) with | | end |- c.
-  - modus aequans (Setoid.Decidable.reflection &i &j), &c |- ij.
-    lemma ik : \neg (&R &i &k).
+  match (i == j) with | | end |- c.
+  - modus aequans (Setoid.Decidable.reflection i j), c |- ij.
+    lemma ik : \neg (R i k).
     {
       intro r.
-      ex (&jk (@Transitive.transitivity &K &R _ &j &i &k
-                (@Symmetric.symmetry &K &R _ &i &j &ij) &r)) quodlibet.
+      ex (jk (@Transitive.transitivity K R _ j i k
+                (@Symmetric.symmetry K R _ i j ij) r)) quodlibet.
     }
-    leibniz (search.respect &i &j (insert (&j \product &v) (insert (&k \product &w) &m)) &ij)
+    leibniz (search.respect i j (insert (j \product v) (insert (k \product w) m)) ij)
       in |- *.
-    euclid find &j (insert (&j \product &v) (insert (&k \product &w) &m))
-      = Some &v
-        per retrieval &j &v (insert (&k \product &w) &m)
-      = find &j (insert (&j \product &v) &m)
-        per symm (retrieval &j &v &m)
-      = find &i (insert (&j \product &v) &m)
-        per search.respect &i &j (insert (&j \product &v) &m) &ij
-      = find &i (insert (&k \product &w) (insert (&j \product &v) &m))
-        per independence &i &k &w (insert (&j \product &v) &m) &ik.
-  - modus aequans (Setoid.Decidable.Law.equality.refutation &i &j), &c |- ij.
-    leibniz (independence &i &j &v (insert (&k \product &w) &m) &ij) in |- *.
-    match (&i == &k) with | | end |- d.
-    + modus aequans (Setoid.Decidable.reflection &i &k), &d |- ik.
-      leibniz (search.respect &i &k (insert (&k \product &w) &m) &ik) in |- *.
-      leibniz (retrieval &k &w &m) in |- *.
-      leibniz (search.respect &i &k (insert (&k \product &w) (insert (&j \product &v) &m)) &ik)
+    euclid find j (insert (j \product v) (insert (k \product w) m))
+      = Some v
+        per retrieval j v (insert (k \product w) m)
+      = find j (insert (j \product v) m)
+        per symm (retrieval j v m)
+      = find i (insert (j \product v) m)
+        per search.respect i j (insert (j \product v) m) ij
+      = find i (insert (k \product w) (insert (j \product v) m))
+        per independence i k w (insert (j \product v) m) ik.
+  - modus aequans (Setoid.Decidable.Law.equality.refutation i j), c |- ij.
+    leibniz (independence i j v (insert (k \product w) m) ij) in |- *.
+    match (i == k) with | | end |- d.
+    + modus aequans (Setoid.Decidable.reflection i k), d |- ik.
+      leibniz (search.respect i k (insert (k \product w) m) ik) in |- *.
+      leibniz (retrieval k w m) in |- *.
+      leibniz (search.respect i k (insert (k \product w) (insert (j \product v) m)) ik)
         in |- *.
-      ipso (symm (retrieval &k &w (insert (&j \product &v) &m))).
-    + modus aequans (Setoid.Decidable.Law.equality.refutation &i &k), &d |- ik.
-      leibniz (independence &i &k &w &m &ik) in |- *.
-      leibniz (independence &i &k &w (insert (&j \product &v) &m) &ik) in |- *.
-      ipso (symm (independence &i &j &v &m &ij)).
+      ipso (symm (retrieval k w (insert (j \product v) m))).
+    + modus aequans (Setoid.Decidable.Law.equality.refutation i k), d |- ik.
+      leibniz (independence i k w m ik) in |- *.
+      leibniz (independence i k w (insert (j \product v) m) ik) in |- *.
+      ipso (symm (independence i j v m ij)).
 Qed.
 
 Module size. (* Map.Law.insertion.size *)
@@ -1192,18 +1192,18 @@ Theorem growth
       k \notin m -> \cardinality (insert (k \product v) m) = (\increment (\cardinality m)).
 Proof.
   intros K R D V k v m t.
-  modus aequans (membership.absence &k &m), &t |- f.
-  leibniz (conversion1.search &k &m) in &f.
+  modus aequans (membership.absence k m), t |- f.
+  leibniz (conversion1.search k m) in f.
   leibniz
-    <- (conversion1.size (insert (&k \product &v) &m)),
-    <- (conversion1.size &m)
+    <- (conversion1.size (insert (k \product v) m)),
+    <- (conversion1.size m)
     in |- *.
-  leibniz (conversion (&k \product &v) &m) in |- *.
-  let proof u := untouched &k (&m \into \List[&K \Product &V]) &f.
+  leibniz (conversion (k \product v) m) in |- *.
+  let proof u := untouched k (m \into \List[K \Product V]) f.
   ipso
     (trans
-      (congru ((\cardinality) \compose (::) (&k \product &v)), &u),
-      (List.Law.length.case.recurrence (&k \product &v) (&m \into \List[&K \Product &V]))).
+      (congru ((\cardinality) \compose (::) (k \product v)), u),
+      (List.Law.length.case.recurrence (k \product v) (m \into \List[K \Product V]))).
 Qed.
 
 (* Map.Law.insertion.size.invariance *)
@@ -1213,18 +1213,18 @@ Theorem invariance
       k \in m -> \cardinality (insert (k \product v) m) = \cardinality m.
 Proof.
   intros K R D V k v m t.
-  match (modus aequans (membership.specification &k &m), &t) with | introduction w f end.
-  leibniz (conversion1.search &k &m) in &f.
+  match (modus aequans (membership.specification k m), t) with | introduction w f end.
+  leibniz (conversion1.search k m) in f.
   leibniz
-    <- (conversion1.size (insert (&k \product &v) &m)),
-    <- (conversion1.size &m)
+    <- (conversion1.size (insert (k \product v) m)),
+    <- (conversion1.size m)
     in |- *.
-  leibniz (conversion (&k \product &v) &m) in |- *.
+  leibniz (conversion (k \product v) m) in |- *.
   ipso
     (trans
-      (List.Law.length.case.recurrence (&k \product &v)
-        (Map.list.remove &k (&m \into \List[&K \Product &V]))),
-      (dropped &k &w _ (conversion1.distinctness &m) &f)).
+      (List.Law.length.case.recurrence (k \product v)
+        (Map.list.remove k (m \into \List[K \Product V]))),
+      (dropped k w _ (conversion1.distinctness m) f)).
 Qed.
 
 End size. (* Map.Law.insertion.size *)
@@ -1241,26 +1241,26 @@ Theorem absence
       = find k m0.
 Proof.
   intros K R D V k m0 l.
-  extro &m0.
-  match &l with | | q l' by IH end by List.induction.
+  extro m0.
+  match l with | | q l' by IH end by List.induction.
   - intros m0 h.
     quod idem est.
   - intros m0 h.
-    match &q with | introduction j w end.
-    lemma ne : \neg (&R &k &j).
+    match q with | introduction j w end.
+    lemma ne : \neg (R k j).
     {
-      ipso (&h &j &w ((Identity.reflexivity _) \disj _)).
+      ipso (h j w ((Identity.reflexivity _) \disj _)).
     }
     lemma h'
-      : \forall (k' : &K) (v : &V), ((k' \product v) \in &l')%list -> \neg (&R &k k').
+      : \forall (k' : K) (v : V), ((k' \product v) \in l')%list -> \neg (R k k').
     {
       intros k' v c.
-      ipso (&h k' v (_ \disj &c)).
+      ipso (h k' v (_ \disj c)).
     }
     let proof facto
       := Identity.transitivity
-          (&IH (insert (&j \product &w) m0) &h')
-          (independence &k &j &w m0 &ne).
+          (IH (insert (j \product w) m0) h')
+          (independence k j w m0 ne).
     ipso facto.
 Qed.
 
@@ -1278,45 +1278,45 @@ Theorem presence
       = Some v.
 Proof.
   intros K R D V k k' v m0 l.
-  extro &m0.
-  match &l with | | q l' by IH end by List.induction.
+  extro m0.
+  match l with | | q l' by IH end by List.induction.
   - intros m0 d c.
-    ex &c quodlibet.
+    ex c quodlibet.
   - intros m0 d c r.
-    simpl &d.
-    modus aequans (Bool.Law.and.truth.specification _ _), &d |- parts.
-    match &parts with | n d' end.
-    leibniz (List.Law.membership.case.recurrence (&k' \product &v) &q &l') in &c.
-    match &c with | e | c' end.
-    + leibniz (symm &e) in &n |- *.
+    simpl d.
+    modus aequans (Bool.Law.and.truth.specification _ _), d |- parts.
+    match parts with | n d' end.
+    leibniz (List.Law.membership.case.recurrence (k' \product v) q l') in c.
+    match c with | e | c' end.
+    + leibniz (symm e) in n |- *.
       lemma none
-        : \forall (k'' : &K) (u : &V), ((k'' \product u) \in &l')%list -> \neg (&R &k k'').
+        : \forall (k'' : K) (u : V), ((k'' \product u) \in l')%list -> \neg (R k k'').
       {
         intros k'' u cu rk.
-        let proof kk := @Transitive.transitivity &K &R _ &k' &k &k''
-          (@Symmetric.symmetry &K &R _ &k &k' &r) &rk.
+        let proof kk := @Transitive.transitivity K R _ k' k k''
+          (@Symmetric.symmetry K R _ k k' r) rk.
         let proof e'
-          : (&k' == &k'') = true
-          := modus aequans (Setoid.Decidable.reflection &k' &k''), &kk.
+          : (k' == k'') = true
+          := modus aequans (Setoid.Decidable.reflection k' k''), kk.
         let proof a
           : List.test.any
-              (\fun (y : &K \Product &V) .
-                @Setoid.Decidable.equal_to _ _ (@keyed &K &R &D &V) (&k' \product &v) y)
-              &l'
+              (\fun (y : K \Product V) .
+                @Setoid.Decidable.equal_to _ _ (@keyed K R D V) (k' \product v) y)
+              l'
             = true
-          := Law1.list.anywhere ((==) &k' \compose \pi_1)
-              (&k'' \product u) &l' &cu &e'.
-        leibniz &a in &n.
-        ex &n quodlibet.
+          := Law1.list.anywhere ((==) k' \compose \pi_1)
+              (k'' \product u) l' cu e'.
+        leibniz a in n.
+        ex n quodlibet.
       }
       let proof facto
         := Identity.transitivity
-            (absence &k (insert (&k' \product &v) m0) &l' &none)
+            (absence k (insert (k' \product v) m0) l' none)
             (Identity.transitivity
-              (search.respect &k &k' (insert (&k' \product &v) m0) &r)
-              (retrieval &k' &v m0)).
+              (search.respect k k' (insert (k' \product v) m0) r)
+              (retrieval k' v m0)).
       ipso facto.
-    + ipso (&IH (insert &q m0) &d' &c' &r).
+    + ipso (IH (insert q m0) d' c' r).
 Qed.
 
 End iteration. (* Map.Law.insertion.iteration *)
@@ -1347,10 +1347,10 @@ Theorem retrieval
       k \notin m -> find k (extend (k \product v) m) = Some v.
 Proof.
   intros K R D V k v m t.
-  modus aequans (membership.absence &k &m), &t |- none.
-  leibniz (extended &k &v &m) in |- *.
-  leibniz &none in |- *.
-  ipso (insertion.retrieval &k &v &m).
+  modus aequans (membership.absence k m), t |- none.
+  leibniz (extended k v m) in |- *.
+  leibniz none in |- *.
+  ipso (insertion.retrieval k v m).
 Qed.
 
 (* Map.Law.extension.preservation *)
@@ -1360,9 +1360,9 @@ Theorem preservation
       k \in m -> extend (k \product v) m = m.
 Proof.
   intros K R D V k v m t.
-  match (modus aequans (membership.specification &k &m), &t) with | introduction w found end.
-  leibniz (extended &k &v &m) in |- *.
-  leibniz &found in |- *.
+  match (modus aequans (membership.specification k m), t) with | introduction w found end.
+  leibniz (extended k v m) in |- *.
+  leibniz found in |- *.
   quod idem est.
 Qed.
 
@@ -1373,9 +1373,9 @@ Theorem independence
       \neg (R j k) -> find j (extend (k \product v) m) = find j m.
 Proof.
   intros K R D V j k v m jk.
-  leibniz (extended &k &v &m) in |- *.
-  match (find &k &m) with | | w end.
-  - ipso (insertion.independence &j &k &v &m &jk).
+  leibniz (extended k v m) in |- *.
+  match (find k m) with | | w end.
+  - ipso (insertion.independence j k v m jk).
   - quod idem est.
 Qed.
 
@@ -1388,11 +1388,11 @@ Theorem growth
       k \notin m -> \cardinality (extend (k \product v) m) = (\increment (\cardinality m)).
 Proof.
   intros K R D V k v m t.
-  let proof g := insertion.size.growth &k &v &m &t.
-  leibniz (extended &k &v &m) in |- *.
-  modus aequans (membership.absence &k &m), &t |- none.
-  leibniz &none in |- *.
-  ipso &g.
+  let proof g := insertion.size.growth k v m t.
+  leibniz (extended k v m) in |- *.
+  modus aequans (membership.absence k m), t |- none.
+  leibniz none in |- *.
+  ipso g.
 Qed.
 
 (* Map.Law.extension.size.invariance *)
@@ -1402,7 +1402,7 @@ Theorem invariance
       k \in m -> \cardinality (extend (k \product v) m) = \cardinality m.
 Proof.
   intros K R D V k v m t.
-  leibniz (preservation &k &v &m &t) in |- *.
+  leibniz (preservation k v m t) in |- *.
   quod idem est.
 Qed.
 
@@ -1419,7 +1419,7 @@ Theorem conversion
       (remove k m) \into \List[K \Product V] = Map.list.remove k (m \into \List[K \Product V]).
 Proof.
   intros K R D V k m.
-  match &m with | introduction l d end.
+  match m with | introduction l d end.
   quod idem est.
 Qed.
 
@@ -1430,9 +1430,9 @@ Theorem absence
       find k (remove k m) = None.
 Proof.
   intros K R D V k m.
-  leibniz (conversion1.search &k (remove &k &m)) in |- *.
-  leibniz (conversion &k &m) in |- *.
-  ipso (Law1.list.removal.absence &k _).
+  leibniz (conversion1.search k (remove k m)) in |- *.
+  leibniz (conversion k m) in |- *.
+  ipso (Law1.list.removal.absence k _).
 Qed.
 
 (* Map.Law.removal.independence *)
@@ -1442,15 +1442,15 @@ Theorem independence
       \neg (R j k) -> find j (remove k m) = find j m.
 Proof.
   intros K R D V j k m jk.
-  euclid find &j (remove &k &m)
-    = Map.list.find &j ((remove &k &m) \into \List[&K \Product &V])
-      per conversion1.search &j (remove &k &m)
-    = Map.list.find &j (Map.list.remove &k (&m \into \List[&K \Product &V]))
-      per conversion &k &m
-    = Map.list.find &j (&m \into \List[&K \Product &V])
-      per Law1.list.removal.independence &j &k (&m \into \List[&K \Product &V]) &jk
-    = find &j &m
-      per conversion1.search &j &m.
+  euclid find j (remove k m)
+    = Map.list.find j ((remove k m) \into \List[K \Product V])
+      per conversion1.search j (remove k m)
+    = Map.list.find j (Map.list.remove k (m \into \List[K \Product V]))
+      per conversion k m
+    = Map.list.find j (m \into \List[K \Product V])
+      per Law1.list.removal.independence j k (m \into \List[K \Product V]) jk
+    = find j m
+      per conversion1.search j m.
 Qed.
 
 (* Map.Law.removal.membership *)
@@ -1461,30 +1461,30 @@ Theorem membership
 Proof.
   intros K R D V j k m.
   lemma decided
-    : belongs_to &j (remove &k &m) = true
-      \Biconditional belongs_to &j &m = true \Conjunction (\neg (&R &j &k)).
+    : belongs_to j (remove k m) = true
+      \Biconditional belongs_to j m = true \Conjunction (\neg (R j k)).
   {
-    match (&j == &k) with | | end |- c.
-    - modus aequans (Setoid.Decidable.reflection &j &k), &c |- jk.
+    match (j == k) with | | end |- c.
+    - modus aequans (Setoid.Decidable.reflection j k), c |- jk.
       unfold belongs_to in |- *.
-      leibniz (search.respect &j &k (remove &k &m) &jk) in |- *.
-      leibniz (absence &k &m) in |- *.
+      leibniz (search.respect j k (remove k m) jk) in |- *.
+      leibniz (absence k m) in |- *.
       divide et impera.
       + quod est absurdum.
       + intro h.
-        match &h with | _ n end.
-        ex (&n &jk) quodlibet.
-    - modus aequans (Setoid.Decidable.Law.equality.refutation &j &k), &c |- jk.
+        match h with | _ n end.
+        ex (n jk) quodlibet.
+    - modus aequans (Setoid.Decidable.Law.equality.refutation j k), c |- jk.
       unfold belongs_to in |- *.
-      leibniz (independence &j &k &m &jk) in |- *.
+      leibniz (independence j k m jk) in |- *.
       divide et impera.
       + intro t.
-        conj &t, &jk.
+        conj t, jk.
       + intro h.
-        match &h with | t _ end.
-        ipso &t.
+        match h with | t _ end.
+        ipso t.
   }
-  ipso &decided.
+  ipso decided.
 Qed.
 
 Module size. (* Map.Law.removal.size *)
@@ -1496,14 +1496,14 @@ Theorem shrinkage
       k \in m -> (\increment (\cardinality (remove k m))) = \cardinality m.
 Proof.
   intros K R D V k m t.
-  match (modus aequans (membership.specification &k &m), &t) with | introduction w f end.
-  leibniz (conversion1.search &k &m) in &f.
+  match (modus aequans (membership.specification k m), t) with | introduction w f end.
+  leibniz (conversion1.search k m) in f.
   leibniz
-    <- (conversion1.size (remove &k &m)),
-    <- (conversion1.size &m)
+    <- (conversion1.size (remove k m)),
+    <- (conversion1.size m)
     in |- *.
-  leibniz (conversion &k &m) in |- *.
-  ipso (dropped &k &w _ (conversion1.distinctness &m) &f).
+  leibniz (conversion k m) in |- *.
+  ipso (dropped k w _ (conversion1.distinctness m) f).
 Qed.
 
 (* Map.Law.removal.size.invariance *)
@@ -1513,14 +1513,14 @@ Theorem invariance
       k \notin m -> \cardinality (remove k m) = \cardinality m.
 Proof.
   intros K R D V k m t.
-  modus aequans (membership.absence &k &m), &t |- f.
-  leibniz (conversion1.search &k &m) in &f.
+  modus aequans (membership.absence k m), t |- f.
+  leibniz (conversion1.search k m) in f.
   leibniz
-    <- (conversion1.size (remove &k &m)),
-    <- (conversion1.size &m)
+    <- (conversion1.size (remove k m)),
+    <- (conversion1.size m)
     in |- *.
-  leibniz (conversion &k &m) in |- *.
-  leibniz (untouched &k (&m \into \List[&K \Product &V]) &f) in |- *.
+  leibniz (conversion k m) in |- *.
+  leibniz (untouched k (m \into \List[K \Product V]) f) in |- *.
   quod idem est.
 Qed.
 
@@ -1539,10 +1539,10 @@ Lemma unrelated
       -> \forall (q : K \Product V), (q \in l)%list -> \neg (R k (\pi_1 q)).
 Proof.
   intros K R D V k l d n q c r.
-  let proof f := Law1.list.search.membership &q &l &d &c.
-  leibniz (symm (Law1.list.search.respect &k (\pi_1 &q) &l &r)) in &f.
-  leibniz &n in &f.
-  ex &f quodlibet.
+  let proof f := Law1.list.search.membership q l d c.
+  leibniz (symm (Law1.list.search.respect k (\pi_1 q) l r)) in f.
+  leibniz n in f.
+  ex f quodlibet.
 Qed.
 
 (* Inserting each pair with a new value is inserting the new pairs. *)
@@ -1557,15 +1557,15 @@ Lemma fused
           ((\fun (x : K \Product V) . ((\pi_1 x) \product (g x))) \map l).
 Proof.
   intros K R D V g m0 l.
-  extro &m0.
-  match &l with | | q l' by IH end by List.induction.
+  extro m0.
+  match l with | | q l' by IH end by List.induction.
   - intro m0.
     quod idem est.
   - intro m0.
     leibniz
-      (List.Law.mapping.case.recurrence (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) &q &l')
+      (List.Law.mapping.case.recurrence (\fun (x : K \Product V) . ((\pi_1 x) \product (g x))) q l')
       in |- *.
-    ipso (&IH (insert ((\pi_1 &q) \product (&g &q)) m0)).
+    ipso (IH (insert ((\pi_1 q) \product (g q)) m0)).
 Qed.
 
 (* Inserting pairs at keys not related to [k], each with a new value, leaves the value at [k]. *)
@@ -1582,24 +1582,24 @@ Lemma untraversed
 Proof.
   intros K R D V g k m0 l h.
   lemma none
-    : \forall (k' : &K) (v : &V),
-        ((k' \product v) \in (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) \map &l)%list
-        -> \neg (&R &k k').
+    : \forall (k' : K) (v : V),
+        ((k' \product v) \in (\fun (x : K \Product V) . ((\pi_1 x) \product (g x))) \map l)%list
+        -> \neg (R k k').
   {
     intros k' v c.
-    modus aequans (List.Law.mapping.membership.specification _ _ _), &c |- w.
-    match &w with | introduction x parts end.
-    match &parts with | inside e end.
+    modus aequans (List.Law.mapping.membership.specification _ _ _), c |- w.
+    match w with | introduction x parts end.
+    match parts with | inside e end.
     let proof e'
-      : &k' = \pi_1 &x
-      := congru \pi_1, &e.
-    leibniz &e' in |- *.
-    ipso (&h &x &inside).
+      : k' = \pi_1 x
+      := congru \pi_1, e.
+    leibniz e' in |- *.
+    ipso (h x inside).
   }
   let proof facto
     := Identity.transitivity
-        (congru (find &k), (fused &g &m0 &l))
-        (insertion.iteration.absence &k &m0 _ &none).
+        (congru (find k), (fused g m0 l))
+        (insertion.iteration.absence k m0 _ none).
   ipso facto.
 Qed.
 
@@ -1621,15 +1621,15 @@ Lemma traversed
 Proof.
   intros K R D V g k k' w m0 l d c r.
   let proof c'
-    : ((&k' \product (&g (&k' \product &w)))
-        \in (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) \map &l)%list
+    : ((k' \product (g (k' \product w)))
+        \in (\fun (x : K \Product V) . ((\pi_1 x) \product (g x))) \map l)%list
     := List.Law.mapping.preservation.membership
-        (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&g x))) (&k' \product &w) &l &c.
+        (\fun (x : K \Product V) . ((\pi_1 x) \product (g x))) (k' \product w) l c.
   let proof facto
     := Identity.transitivity
-        (congru (find &k), (fused &g &m0 &l))
-        (insertion.iteration.presence &k &k' (&g (&k' \product &w)) &m0 _
-          (Law1.list.mapping.distinctness &g &l &d) &c' &r).
+        (congru (find k), (fused g m0 l))
+        (insertion.iteration.presence k k' (g (k' \product w)) m0 _
+          (Law1.list.mapping.distinctness g l d) c' r).
   ipso facto.
 Qed.
 
@@ -1642,38 +1642,38 @@ Theorem retrieval
       find k (union f m1 m2) = Option.adjoin f (find k m1) (find k m2).
 Proof.
   intros K R D V f k m1 m2.
-  leibniz (conversion1.search &k &m2) in |- *.
-  match (Map.list.find &k (&m2 \into \List[&K \Product &V])) with | | w end |- found.
+  leibniz (conversion1.search k m2) in |- *.
+  match (Map.list.find k (m2 \into \List[K \Product V])) with | | w end |- found.
   - let proof facto
-      : find &k (union &f &m1 &m2) = find &k &m1
+      : find k (union f m1 m2) = find k m1
       := untraversed
-          (\fun (x : &K \Product &V) .
-            match find (\pi_1 x) &m1 with
+          (\fun (x : K \Product V) .
+            match find (\pi_1 x) m1 with
             | None    => \pi_2 x
-            | Some v1 => &f v1 (\pi_2 x)
+            | Some v1 => f v1 (\pi_2 x)
             end)
-          &k &m1 (&m2 \into \List[&K \Product &V])
-          (unrelated &k _ (conversion1.distinctness &m2) &found).
-    leibniz &facto in |- *.
-    match (find &k &m1) with | | a end; quod idem est.
-  - match (Law1.list.search.provenance &k &w _ &found) with | introduction k' parts end.
-    match &parts with | r c end.
+          k m1 (m2 \into \List[K \Product V])
+          (unrelated k _ (conversion1.distinctness m2) found).
+    leibniz facto in |- *.
+    match (find k m1) with | | a end; quod idem est.
+  - match (Law1.list.search.provenance k w _ found) with | introduction k' parts end.
+    match parts with | r c end.
     let proof facto
-      : find &k (union &f &m1 &m2)
-        = Some (match find &k' &m1 with
-                | None    => &w
-                | Some v1 => &f v1 &w
+      : find k (union f m1 m2)
+        = Some (match find k' m1 with
+                | None    => w
+                | Some v1 => f v1 w
                 end)
       := traversed
-          (\fun (x : &K \Product &V) .
-            match find (\pi_1 x) &m1 with
+          (\fun (x : K \Product V) .
+            match find (\pi_1 x) m1 with
             | None    => \pi_2 x
-            | Some v1 => &f v1 (\pi_2 x)
+            | Some v1 => f v1 (\pi_2 x)
             end)
-          &k &k' &w &m1 (&m2 \into \List[&K \Product &V]) (conversion1.distinctness &m2) &c &r.
-    leibniz &facto in |- *.
-    leibniz (search.respect &k &k' &m1 &r) in |- *.
-    match (find &k' &m1) with | | a end; quod idem est.
+          k k' w m1 (m2 \into \List[K \Product V]) (conversion1.distinctness m2) c r.
+    leibniz facto in |- *.
+    leibniz (search.respect k k' m1 r) in |- *.
+    match (find k' m1) with | | a end; quod idem est.
 Qed.
 
 (* Map.Law.union.membership *)
@@ -1684,33 +1684,33 @@ Theorem membership
 Proof.
   intros K R D V f k m1 m2.
   lemma decided
-    : belongs_to &k (union &f &m1 &m2) = true
-      \Biconditional belongs_to &k &m1 = true \Disjunction belongs_to &k &m2 = true.
+    : belongs_to k (union f m1 m2) = true
+      \Biconditional belongs_to k m1 = true \Disjunction belongs_to k m2 = true.
   {
     unfold belongs_to in |- *.
-    leibniz (retrieval &f &k &m1 &m2) in |- *.
-    match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl.
+    leibniz (retrieval f k m1 m2) in |- *.
+    match (find k m1) with | | a end; match (find k m2) with | | b end; simpl.
     - divide et impera.
       + quod est absurdum.
       + intro d.
-        match &d with | e | e end; ex &e quodlibet.
+        match d with | e | e end; ex e quodlibet.
     - divide et impera.
       + intro t.
-        disj _, &t.
+        disj _, t.
       + intro d.
         quod idem est.
     - divide et impera.
       + intro t.
-        disj &t, _.
+        disj t, _.
       + intro d.
         quod idem est.
     - divide et impera.
       + intro t.
-        disj &t, _.
+        disj t, _.
       + intro d.
         quod idem est.
   }
-  ipso &decided.
+  ipso decided.
 Qed.
 
 (* Map.Law.union.associativity *)
@@ -1722,17 +1722,17 @@ Proof.
   intros K R D V f S m1 m2 m3.
   unfold EquivalentTo in |- *.
   intro k.
-  euclid find &k (union &f (union &f &m1 &m2) &m3)
-    = Option.adjoin &f (find &k (union &f &m1 &m2)) (find &k &m3)
-      per retrieval &f &k (union &f &m1 &m2) &m3
-    = Option.adjoin &f (Option.adjoin &f (find &k &m1) (find &k &m2)) (find &k &m3)
-      per retrieval &f &k &m1 &m2
-    = Option.adjoin &f (find &k &m1) (Option.adjoin &f (find &k &m2) (find &k &m3))
-      per Option.Law.adjoining.associativity (op := &f) (find &k &m1) (find &k &m2) (find &k &m3)
-    = Option.adjoin &f (find &k &m1) (find &k (union &f &m2 &m3))
-      per retrieval &f &k &m2 &m3
-    = find &k (union &f &m1 (union &f &m2 &m3))
-      per retrieval &f &k &m1 (union &f &m2 &m3).
+  euclid find k (union f (union f m1 m2) m3)
+    = Option.adjoin f (find k (union f m1 m2)) (find k m3)
+      per retrieval f k (union f m1 m2) m3
+    = Option.adjoin f (Option.adjoin f (find k m1) (find k m2)) (find k m3)
+      per retrieval f k m1 m2
+    = Option.adjoin f (find k m1) (Option.adjoin f (find k m2) (find k m3))
+      per Option.Law.adjoining.associativity (op := f) (find k m1) (find k m2) (find k m3)
+    = Option.adjoin f (find k m1) (find k (union f m2 m3))
+      per retrieval f k m2 m3
+    = find k (union f m1 (union f m2 m3))
+      per retrieval f k m1 (union f m2 m3).
 Qed.
 
 (* Map.Law.union.commutativity *)
@@ -1744,8 +1744,8 @@ Proof.
   intros K R D V f C m1 m2.
   unfold EquivalentTo in |- *.
   intro k.
-  leibniz (retrieval &f &k &m1 &m2) in |- *.
-  leibniz (retrieval &f &k &m2 &m1) in |- *.
+  leibniz (retrieval f k m1 m2) in |- *.
+  leibniz (retrieval f k m2 m1) in |- *.
   ipso (Option.Law.adjoining.commutativity _ _).
 Qed.
 
@@ -1758,7 +1758,7 @@ Proof.
   intros K R D V f I m.
   unfold EquivalentTo in |- *.
   intro k.
-  leibniz (retrieval &f &k &m &m) in |- *.
+  leibniz (retrieval f k m m) in |- *.
   ipso (Option.Law.adjoining.idempotence _).
 Qed.
 
@@ -1773,9 +1773,9 @@ Proof.
   intros K R D V f m.
   unfold EquivalentTo in |- *.
   intro k.
-  leibniz (retrieval &f &k \empty &m) in |- *.
-  leibniz (empty1.search &V &k) in |- *.
-  ipso (Option.Law.adjoining.left.identity &f _).
+  leibniz (retrieval f k \empty m) in |- *.
+  leibniz (empty1.search V k) in |- *.
+  ipso (Option.Law.adjoining.left.identity f _).
 Qed.
 
 End left. (* Map.Law.union.left *)
@@ -1791,9 +1791,9 @@ Proof.
   intros K R D V f m.
   unfold EquivalentTo in |- *.
   intro k.
-  leibniz (retrieval &f &k &m \empty) in |- *.
-  leibniz (empty1.search &V &k) in |- *.
-  ipso (Option.Law.adjoining.right.identity &f _).
+  leibniz (retrieval f k m \empty) in |- *.
+  leibniz (empty1.search V k) in |- *.
+  ipso (Option.Law.adjoining.right.identity f _).
 Qed.
 
 End right. (* Map.Law.union.right *)
@@ -1810,113 +1810,113 @@ Theorem retrieval
       = (find k m1) \bind (\fun (a : V) . (f a) \map (find k m2)).
 Proof.
   intros K R D V f k m1 m2.
-  leibniz (conversion1.search &k &m1) in |- *.
-  match (Map.list.find &k (&m1 \into \List[&K \Product &V])) with | | a end |- found.
+  leibniz (conversion1.search k m1) in |- *.
+  match (Map.list.find k (m1 \into \List[K \Product V])) with | | a end |- found.
   - lemma h
-      : \forall (q : &K \Product &V),
+      : \forall (q : K \Product V),
           (q
             \in List.filter
-                  (\fun (x : &K \Product &V) .
-                    match find (\pi_1 x) &m2 with
+                  (\fun (x : K \Product V) .
+                    match find (\pi_1 x) m2 with
                     | None   => false
                     | Some _ => true
                     end)
-                  (&m1 \into \List[&K \Product &V]))%list
-          -> \neg (&R &k (\pi_1 q)).
+                  (m1 \into \List[K \Product V]))%list
+          -> \neg (R k (\pi_1 q)).
     {
       intros q c.
-      modus aequans (List.Law.filtering.specification _ _ _), &c |- parts.
-      match &parts with | inside _ end.
-      ipso (unrelated &k _ (conversion1.distinctness &m1) &found q &inside).
+      modus aequans (List.Law.filtering.specification _ _ _), c |- parts.
+      match parts with | inside _ end.
+      ipso (unrelated k _ (conversion1.distinctness m1) found q inside).
     }
     let proof facto
-      : find &k (intersection &f &m1 &m2) = find &k \empty
+      : find k (intersection f m1 m2) = find k \empty
       := untraversed
-          (\fun (x : &K \Product &V) .
-            match find (\pi_1 x) &m2 with
+          (\fun (x : K \Product V) .
+            match find (\pi_1 x) m2 with
             | None    => \pi_2 x
-            | Some v2 => &f (\pi_2 x) v2
+            | Some v2 => f (\pi_2 x) v2
             end)
-          &k \empty _ &h.
-    ipso (trans &facto, (empty1.search &V &k)).
-  - match (Law1.list.search.provenance &k &a _ &found) with | introduction k' parts end.
-    match &parts with | r c end.
-    leibniz (search.respect &k &k' &m2 &r) in |- *.
-    match (find &k' &m2) with | | b end |- e.
+          k \empty _ h.
+    ipso (trans facto, (empty1.search V k)).
+  - match (Law1.list.search.provenance k a _ found) with | introduction k' parts end.
+    match parts with | r c end.
+    leibniz (search.respect k k' m2 r) in |- *.
+    match (find k' m2) with | | b end |- e.
     + lemma h
-        : \forall (q : &K \Product &V),
+        : \forall (q : K \Product V),
             (q
               \in List.filter
-                    (\fun (x : &K \Product &V) .
-                      match find (\pi_1 x) &m2 with
+                    (\fun (x : K \Product V) .
+                      match find (\pi_1 x) m2 with
                       | None   => false
                       | Some _ => true
                       end)
-                    (&m1 \into \List[&K \Product &V]))%list
-            -> \neg (&R &k (\pi_1 q)).
+                    (m1 \into \List[K \Product V]))%list
+            -> \neg (R k (\pi_1 q)).
       {
         intros q cq rq.
-        modus aequans (List.Law.filtering.specification _ _ _), &cq |- parts'.
-        match &parts' with | _ t end.
+        modus aequans (List.Law.filtering.specification _ _ _), cq |- parts'.
+        match parts' with | _ t end.
         let proof s := Identity.transitivity
-          (symm (search.respect &k (\pi_1 q) &m2 &rq))
-          (search.respect &k &k' &m2 &r).
+          (symm (search.respect k (\pi_1 q) m2 rq))
+          (search.respect k k' m2 r).
         leibniz
-          -> &s,
-          -> &e
-          in &t.
-        ex &t quodlibet.
+          -> s,
+          -> e
+          in t.
+        ex t quodlibet.
       }
       let proof facto
-        : find &k (intersection &f &m1 &m2) = find &k \empty
+        : find k (intersection f m1 m2) = find k \empty
         := untraversed
-            (\fun (x : &K \Product &V) .
-              match find (\pi_1 x) &m2 with
+            (\fun (x : K \Product V) .
+              match find (\pi_1 x) m2 with
               | None    => \pi_2 x
-              | Some v2 => &f (\pi_2 x) v2
+              | Some v2 => f (\pi_2 x) v2
               end)
-            &k \empty _ &h.
-      ipso (trans &facto, (empty1.search &V &k)).
+            k \empty _ h.
+      ipso (trans facto, (empty1.search V k)).
     + lemma t
-        : (\fun (x : &K \Product &V) .
-            match find (\pi_1 x) &m2 with
+        : (\fun (x : K \Product V) .
+            match find (\pi_1 x) m2 with
             | None   => false
             | Some _ => true
             end)
-            (&k' \product &a)
+            (k' \product a)
           = true.
       {
         simpl.
-        leibniz &e in |- *.
+        leibniz e in |- *.
         quod idem est.
       }
       let proof c'
         := modus aequans
-            (List.Law.filtering.specification _ (&k' \product &a) (&m1 \into \List[&K \Product &V])),
-            (&c \conj &t).
+            (List.Law.filtering.specification _ (k' \product a) (m1 \into \List[K \Product V])),
+            (c \conj t).
       let proof d
-        := @List.Law.distinct.filtering.distinctness _ _ (@keyed &K &R &D &V)
-            (\fun (x : &K \Product &V) .
-              match find (\pi_1 x) &m2 with
+        := @List.Law.distinct.filtering.distinctness _ _ (@keyed K R D V)
+            (\fun (x : K \Product V) .
+              match find (\pi_1 x) m2 with
               | None   => false
               | Some _ => true
               end)
-            (&m1 \into \List[&K \Product &V]) (conversion1.distinctness &m1).
+            (m1 \into \List[K \Product V]) (conversion1.distinctness m1).
       let proof facto
-        : find &k (intersection &f &m1 &m2)
-          = Some (match find &k' &m2 with
-                  | None    => &a
-                  | Some v2 => &f &a v2
+        : find k (intersection f m1 m2)
+          = Some (match find k' m2 with
+                  | None    => a
+                  | Some v2 => f a v2
                   end)
         := traversed
-            (\fun (x : &K \Product &V) .
-              match find (\pi_1 x) &m2 with
+            (\fun (x : K \Product V) .
+              match find (\pi_1 x) m2 with
               | None    => \pi_2 x
-              | Some v2 => &f (\pi_2 x) v2
+              | Some v2 => f (\pi_2 x) v2
               end)
-            &k &k' &a \empty _ &d &c' &r.
-      leibniz &facto in |- *.
-      leibniz &e in |- *.
+            k k' a \empty _ d c' r.
+      leibniz facto in |- *.
+      leibniz e in |- *.
       quod idem est.
 Qed.
 
@@ -1928,34 +1928,34 @@ Theorem membership
 Proof.
   intros K R D V f k m1 m2.
   lemma decided
-    : belongs_to &k (intersection &f &m1 &m2) = true
-      \Biconditional belongs_to &k &m1 = true \Conjunction belongs_to &k &m2 = true.
+    : belongs_to k (intersection f m1 m2) = true
+      \Biconditional belongs_to k m1 = true \Conjunction belongs_to k m2 = true.
   {
     unfold belongs_to in |- *.
-    leibniz (retrieval &f &k &m1 &m2) in |- *.
-    match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; simpl.
+    leibniz (retrieval f k m1 m2) in |- *.
+    match (find k m1) with | | a end; match (find k m2) with | | b end; simpl.
     - divide et impera.
       + quod est absurdum.
       + intro c.
-        match &c with | e _ end.
-        ex &e quodlibet.
+        match c with | e _ end.
+        ex e quodlibet.
     - divide et impera.
       + quod est absurdum.
       + intro c.
-        match &c with | e _ end.
-        ex &e quodlibet.
+        match c with | e _ end.
+        ex e quodlibet.
     - divide et impera.
       + quod est absurdum.
       + intro c.
-        match &c with | _ e end.
-        ex &e quodlibet.
+        match c with | _ e end.
+        ex e quodlibet.
     - divide et impera.
       + intro t.
         ipso ((Identity.reflexivity true) \conj (Identity.reflexivity true)).
       + intro c.
         quod idem est.
   }
-  ipso &decided.
+  ipso decided.
 Qed.
 
 (* Map.Law.intersection.associativity *)
@@ -1968,14 +1968,14 @@ Proof.
   intros K R D V f S m1 m2 m3.
   unfold EquivalentTo in |- *.
   intro k.
-  leibniz (retrieval &f &k (intersection &f &m1 &m2) &m3) in |- *.
-  leibniz (retrieval &f &k &m1 &m2) in |- *.
-  leibniz (retrieval &f &k &m1 (intersection &f &m2 &m3)) in |- *.
-  leibniz (retrieval &f &k &m2 &m3) in |- *.
-  match (find &k &m1) with | | a end; try? [quod idem est].
-  match (find &k &m2) with | | b end; try? [quod idem est].
-  match (find &k &m3) with | | c end; try? [quod idem est].
-  ipso (congru Some, (Associative.associativity &a &b &c)).
+  leibniz (retrieval f k (intersection f m1 m2) m3) in |- *.
+  leibniz (retrieval f k m1 m2) in |- *.
+  leibniz (retrieval f k m1 (intersection f m2 m3)) in |- *.
+  leibniz (retrieval f k m2 m3) in |- *.
+  match (find k m1) with | | a end; try? [quod idem est].
+  match (find k m2) with | | b end; try? [quod idem est].
+  match (find k m3) with | | c end; try? [quod idem est].
+  ipso (congru Some, (Associative.associativity a b c)).
 Qed.
 
 (* Map.Law.intersection.commutativity *)
@@ -1987,10 +1987,10 @@ Proof.
   intros K R D V f C m1 m2.
   unfold EquivalentTo in |- *.
   intro k.
-  leibniz (retrieval &f &k &m1 &m2) in |- *.
-  leibniz (retrieval &f &k &m2 &m1) in |- *.
-  match (find &k &m1) with | | a end; match (find &k &m2) with | | b end; try? [quod idem est].
-  ipso (congru Some, (Commutative.commutativity &a &b)).
+  leibniz (retrieval f k m1 m2) in |- *.
+  leibniz (retrieval f k m2 m1) in |- *.
+  match (find k m1) with | | a end; match (find k m2) with | | b end; try? [quod idem est].
+  ipso (congru Some, (Commutative.commutativity a b)).
 Qed.
 
 (* Map.Law.intersection.idempotence *)
@@ -2002,9 +2002,9 @@ Proof.
   intros K R D V f I m.
   unfold EquivalentTo in |- *.
   intro k.
-  leibniz (retrieval &f &k &m &m) in |- *.
-  match (find &k &m) with | | a end; try? [quod idem est].
-  ipso (congru Some, (Idempotent.idempotence &a)).
+  leibniz (retrieval f k m m) in |- *.
+  match (find k m) with | | a end; try? [quod idem est].
+  ipso (congru Some, (Idempotent.idempotence a)).
 Qed.
 
 (* The intersection with the empty map, on either side, is empty. *)
@@ -2016,23 +2016,23 @@ Theorem annihilativity
       \Conjunction EquivalentTo (intersection f m \empty) \empty.
 Proof.
   intros K R D V f m.
-  lemma left : EquivalentTo (intersection &f \empty &m) \empty.
+  lemma left : EquivalentTo (intersection f \empty m) \empty.
   {
     unfold EquivalentTo in |- *.
     intro k.
-    leibniz (retrieval &f &k \empty &m) in |- *.
-    leibniz (empty1.search &V &k) in |- *.
+    leibniz (retrieval f k \empty m) in |- *.
+    leibniz (empty1.search V k) in |- *.
     quod idem est.
   }
-  lemma right : EquivalentTo (intersection &f &m \empty) \empty.
+  lemma right : EquivalentTo (intersection f m \empty) \empty.
   {
     unfold EquivalentTo in |- *.
     intro k.
-    leibniz (retrieval &f &k &m \empty) in |- *.
-    leibniz (empty1.search &V &k) in |- *.
-    match (find &k &m) with | | a end; quod idem est.
+    leibniz (retrieval f k m \empty) in |- *.
+    leibniz (empty1.search V k) in |- *.
+    match (find k m) with | | a end; quod idem est.
   }
-  conj &left, &right.
+  conj left, right.
 Qed.
 
 End intersection. (* Map.Law.intersection *)
@@ -2047,7 +2047,7 @@ Theorem conversion
       = List.filter (\fun (x : K \Product V) . p (\pi_1 x) (\pi_2 x)) (m \into \List[K \Product V]).
 Proof.
   intros K R D V p m.
-  match &m with | introduction l d end.
+  match m with | introduction l d end.
   quod idem est.
 Qed.
 
@@ -2064,40 +2064,40 @@ Proof.
   intros K R D V p k v m h.
   divide et impera.
   - intro e.
-    modus aequans (conversion1.retrieval &k &v (filter &p &m)), &e |- w.
-    match &w with | introduction k' parts end.
-    match &parts with | r c end.
-    leibniz (conversion &p &m) in &c.
-    modus aequans (List.Law.filtering.specification _ _ _), &c |- parts'.
-    match &parts' with | c' t end.
+    modus aequans (conversion1.retrieval k v (filter p m)), e |- w.
+    match w with | introduction k' parts end.
+    match parts with | r c end.
+    leibniz (conversion p m) in c.
+    modus aequans (List.Law.filtering.specification _ _ _), c |- parts'.
+    match parts' with | c' t end.
     let proof t'
-      : &p &k' &v = true
-      := &t.
-    leibniz (symm (&h &k &k' &v &r)) in &t'.
+      : p k' v = true
+      := t.
+    leibniz (symm (h k k' v r)) in t'.
     let proof f
-      : find &k &m = Some &v
-      := Identity.transitivity (conversion1.search &k &m)
-          (Identity.transitivity (Law1.list.search.respect &k &k' _ &r)
-            (Law1.list.search.membership (&k' \product &v) _ (conversion1.distinctness &m) &c')).
-    conj &f, &t'.
+      : find k m = Some v
+      := Identity.transitivity (conversion1.search k m)
+          (Identity.transitivity (Law1.list.search.respect k k' _ r)
+            (Law1.list.search.membership (k' \product v) _ (conversion1.distinctness m) c')).
+    conj f, t'.
   - intro e.
-    match &e with | f t end.
-    modus aequans (conversion1.retrieval &k &v &m), &f |- w.
-    match &w with | introduction k' parts end.
-    match &parts with | r c end.
-    leibniz (&h &k &k' &v &r) in &t.
+    match e with | f t end.
+    modus aequans (conversion1.retrieval k v m), f |- w.
+    match w with | introduction k' parts end.
+    match parts with | r c end.
+    leibniz (h k k' v r) in t.
     let proof c'
       := modus aequans
           (List.Law.filtering.specification
-            (\fun (x : &K \Product &V) . &p (\pi_1 x) (\pi_2 x)) (&k' \product &v)
-            (&m \into \List[&K \Product &V])),
-          (&c \conj &t).
-    leibniz (symm (conversion &p &m)) in &c'.
+            (\fun (x : K \Product V) . p (\pi_1 x) (\pi_2 x)) (k' \product v)
+            (m \into \List[K \Product V])),
+          (c \conj t).
+    leibniz (symm (conversion p m)) in c'.
     let proof facto
-      := Identity.transitivity (conversion1.search &k (filter &p &m))
-          (Identity.transitivity (Law1.list.search.respect &k &k' _ &r)
-            (Law1.list.search.membership (&k' \product &v) _
-              (conversion1.distinctness (filter &p &m)) &c')).
+      := Identity.transitivity (conversion1.search k (filter p m))
+          (Identity.transitivity (Law1.list.search.respect k k' _ r)
+            (Law1.list.search.membership (k' \product v) _
+              (conversion1.distinctness (filter p m)) c')).
     ipso facto.
 Qed.
 
@@ -2113,15 +2113,15 @@ Lemma mapped
       = f \map (Map.list.find k l).
 Proof.
   intros K R D V W f k l.
-  match &l with | | q l' by IH end by List.induction.
+  match l with | | q l' by IH end by List.induction.
   - quod idem est.
   - leibniz
       (List.Law.mapping.case.recurrence
-        (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) &q &l')
+        (\fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) q l')
       in |- *.
     simpl.
-    match (&k == (\pi_1 &q)) with | | end; try? [quod idem est].
-    ipso &IH.
+    match (k == (\pi_1 q)) with | | end; try? [quod idem est].
+    ipso IH.
 Qed.
 
 Module mapping. (* Map.Law.mapping *)
@@ -2135,7 +2135,7 @@ Theorem conversion
       = (\fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) \map (m \into \List[K \Product V]).
 Proof.
   intros K R D V W f m.
-  match &m with | introduction l d end.
+  match m with | introduction l d end.
   quod idem est.
 Qed.
 
@@ -2147,10 +2147,10 @@ Theorem search
       find k (map f m) = f \map (find k m).
 Proof.
   intros K R D V W f k m.
-  leibniz (conversion1.search &k (map &f &m)) in |- *.
-  leibniz (conversion1.search &k &m) in |- *.
-  leibniz (conversion &f &m) in |- *.
-  ipso (mapped &f &k _).
+  leibniz (conversion1.search k (map f m)) in |- *.
+  leibniz (conversion1.search k m) in |- *.
+  leibniz (conversion f m) in |- *.
+  ipso (mapped f k _).
 Qed.
 
 (* Map.Law.mapping.membership *)
@@ -2162,8 +2162,8 @@ Theorem membership
 Proof.
   intros K R D V W f k m.
   unfold belongs_to in |- *.
-  leibniz (search &f &k &m) in |- *.
-  match (find &k &m) with | | v end; quod idem est.
+  leibniz (search f k m) in |- *.
+  match (find k m) with | | v end; quod idem est.
 Qed.
 
 (* Map.Law.mapping.keys *)
@@ -2175,9 +2175,9 @@ Theorem keys
 Proof.
   intros K R D V W f m.
   unfold keys.list in |- *.
-  leibniz (conversion &f &m) in |- *.
+  leibniz (conversion f m) in |- *.
   ipso (List.Law.mapping.composition
-          (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) \pi_1 _).
+          (\fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) \pi_1 _).
 Qed.
 
 (* Map.Law.mapping.values *)
@@ -2189,11 +2189,11 @@ Theorem values
 Proof.
   intros K R D V W f m.
   unfold values in |- *.
-  leibniz (conversion &f &m) in |- *.
+  leibniz (conversion f m) in |- *.
   let proof l := List.Law.mapping.composition
-    (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) \pi_2 (&m \into \List[&K \Product &V]).
-  let proof r := List.Law.mapping.composition \pi_2 &f (&m \into \List[&K \Product &V]).
-  ipso (trans &l, (symm &r)).
+    (\fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) \pi_2 (m \into \List[K \Product V]).
+  let proof r := List.Law.mapping.composition \pi_2 f (m \into \List[K \Product V]).
+  ipso (trans l, (symm r)).
 Qed.
 
 (* Map.Law.mapping.size *)
@@ -2205,12 +2205,12 @@ Theorem size
 Proof.
   intros K R D V W f m.
   leibniz
-    <- (conversion1.size (map &f &m)),
-    <- (conversion1.size &m)
+    <- (conversion1.size (map f m)),
+    <- (conversion1.size m)
     in |- *.
-  leibniz (conversion &f &m) in |- *.
+  leibniz (conversion f m) in |- *.
   ipso (List.Law.mapping.preservation.length
-          (\fun (x : &K \Product &V) . ((\pi_1 x) \product (&f (\pi_2 x)))) (&m \into \List[&K \Product &V])).
+          (\fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) (m \into \List[K \Product V])).
 Qed.
 
 End mapping. (* Map.Law.mapping *)
@@ -2227,32 +2227,32 @@ Theorem membership
       k \in m \Biconditional (\forsome (k' : K), R k k' \Conjunction k' \in keys.list m).
 Proof.
   intros K R D V k m.
-  let proof s := membership.specification &k &m.
+  let proof s := membership.specification k m.
   divide et impera.
   - intro t.
-    modus aequans &s, &t |- w.
-    match &w with | introduction v f end.
-    modus aequans (conversion1.retrieval &k &v &m), &f |- x.
-    match &x with | introduction k' parts end.
-    match &parts with | r c end.
-    exists &k'.
-    ipso (&r \conj (List.Law.mapping.preservation.membership \pi_1 (&k' \product &v) _ &c)).
+    modus aequans s, t |- w.
+    match w with | introduction v f end.
+    modus aequans (conversion1.retrieval k v m), f |- x.
+    match x with | introduction k' parts end.
+    match parts with | r c end.
+    exists k'.
+    ipso (r \conj (List.Law.mapping.preservation.membership \pi_1 (k' \product v) _ c)).
   - intro x.
-    match &x with | introduction k' parts end.
-    match &parts with | r c end.
+    match x with | introduction k' parts end.
+    match parts with | r c end.
     modus aequans
-      (List.Law.mapping.membership.specification \pi_1 &k' (&m \into \List[&K \Product &V])), &c |- y.
-    match &y with | introduction q parts' end.
-    match &parts' with | inside e end.
-    let proof f := Law1.list.search.membership &q _ (conversion1.distinctness &m) &inside.
-    leibniz (symm &e) in &f.
-    lemma w : \forsome (v : &V), find &k &m = Some v.
+      (List.Law.mapping.membership.specification \pi_1 k' (m \into \List[K \Product V])), c |- y.
+    match y with | introduction q parts' end.
+    match parts' with | inside e end.
+    let proof f := Law1.list.search.membership q _ (conversion1.distinctness m) inside.
+    leibniz (symm e) in f.
+    lemma w : \forsome (v : V), find k m = Some v.
     {
-      exists (\pi_2 &q).
-      ipso (Identity.transitivity (conversion1.search &k &m)
-              (Identity.transitivity (Law1.list.search.respect &k &k' _ &r) &f)).
+      exists (\pi_2 q).
+      ipso (Identity.transitivity (conversion1.search k m)
+              (Identity.transitivity (Law1.list.search.respect k k' _ r) f)).
     }
-    ipso (modus aequans &s, &w).
+    ipso (modus aequans s, w).
 Qed.
 
 (* Map.Law.keys.list.length *)
@@ -2262,7 +2262,7 @@ Theorem length
       \cardinality (keys.list m) = \cardinality m.
 Proof.
   intros K R D V m.
-  ipso (List.Law.mapping.preservation.length \pi_1 (&m \into \List[&K \Product &V])).
+  ipso (List.Law.mapping.preservation.length \pi_1 (m \into \List[K \Product V])).
 Qed.
 
 End list. (* Map.Law.keys.list *)
@@ -2276,36 +2276,36 @@ Theorem membership
       Menge.belongs_to k (keys.menge m) = belongs_to k m.
 Proof.
   intros K R D V k m.
-  let proof i := Menge.Law.insertion.iteration.membership &k \empty (keys.list &m).
-  let proof s := keys.list.membership &k &m.
-  let proof a := List.Law.quantification.any.reflection (\fun (x : &K) . &k == x) (keys.list &m).
+  let proof i := Menge.Law.insertion.iteration.membership k \empty (keys.list m).
+  let proof s := keys.list.membership k m.
+  let proof a := List.Law.quantification.any.reflection (\fun (x : K) . k == x) (keys.list m).
   let proof b
-    := List.Law.quantification.any.specification (\fun (x : &K) . (&k == x) = true) (keys.list &m).
-  lemma x : &k \in keys.menge &m \Biconditional &k \in &m.
+    := List.Law.quantification.any.specification (\fun (x : K) . (k == x) = true) (keys.list m).
+  lemma x : k \in keys.menge m \Biconditional k \in m.
   {
     divide et impera.
     - intro t.
-      match (modus aequans &i, &t) with | e | y end.
-      + ex (Menge.Law.empty.membership &k &e) quodlibet.
-      + match (modus aequans &b, (modus aequans &a, &y)) with | introduction k' parts end.
-        match &parts with | c r end.
-        lemma w : \forsome (z : &K), &R &k z \Conjunction (z \in keys.list &m).
+      match (modus aequans i, t) with | e | y end.
+      + ex (Menge.Law.empty.membership k e) quodlibet.
+      + match (modus aequans b, (modus aequans a, y)) with | introduction k' parts end.
+        match parts with | c r end.
+        lemma w : \forsome (z : K), R k z \Conjunction (z \in keys.list m).
         {
-          exists &k'.
-          ipso ((modus aequans (Setoid.Decidable.reflection &k &k'), &r) \conj &c).
+          exists k'.
+          ipso ((modus aequans (Setoid.Decidable.reflection k k'), r) \conj c).
         }
-        ipso (modus aequans &s, &w).
+        ipso (modus aequans s, w).
     - intro t.
-      match (modus aequans &s, &t) with | introduction k' parts end.
-      match &parts with | r c end.
-      lemma w : \forsome (z : &K), (z \in keys.list &m) \Conjunction (&k == z) = true.
+      match (modus aequans s, t) with | introduction k' parts end.
+      match parts with | r c end.
+      lemma w : \forsome (z : K), (z \in keys.list m) \Conjunction (k == z) = true.
       {
-        exists &k'.
-        ipso (&c \conj (modus aequans (Setoid.Decidable.reflection &k &k'), &r)).
+        exists k'.
+        ipso (c \conj (modus aequans (Setoid.Decidable.reflection k k'), r)).
       }
-      ipso (modus aequans &i, (_ \disj (modus aequans &a, (modus aequans &b, &w)))).
+      ipso (modus aequans i, (_ \disj (modus aequans a, (modus aequans b, w)))).
   }
-  ipso (Bool.Law.truth.extensionality _ _ &x).
+  ipso (Bool.Law.truth.extensionality _ _ x).
 Qed.
 
 (* The keys of a union are the keys of either map, whatever [f] merges. *)
@@ -2319,19 +2319,19 @@ Proof.
   intros K R D V f m1 m2.
   unfold Menge.EquivalentTo in |- *.
   intro a.
-  leibniz (membership &a (Map.union &f &m1 &m2)) in |- *.
+  leibniz (membership a (Map.union f m1 m2)) in |- *.
   let proof r
-    : Menge.belongs_to &a (Menge.union (keys.menge &m1) (keys.menge &m2)) = true
-      \Biconditional Menge.belongs_to &a (keys.menge &m1) = true
-        \Disjunction Menge.belongs_to &a (keys.menge &m2) = true
-    := Menge.Law.union.membership &a (keys.menge &m1) (keys.menge &m2).
+    : Menge.belongs_to a (Menge.union (keys.menge m1) (keys.menge m2)) = true
+      \Biconditional Menge.belongs_to a (keys.menge m1) = true
+        \Disjunction Menge.belongs_to a (keys.menge m2) = true
+    := Menge.Law.union.membership a (keys.menge m1) (keys.menge m2).
   leibniz
-    -> (membership &a &m1),
-    -> (membership &a &m2)
-    in &r.
+    -> (membership a m1),
+    -> (membership a m2)
+    in r.
   ipso (Bool.Law.truth.extensionality _ _
           (Biconditional.Law.transitivity
-            (Law2.union.membership &f &a &m1 &m2) (Biconditional.Law.symmetry &r))).
+            (Law2.union.membership f a m1 m2) (Biconditional.Law.symmetry r))).
 Qed.
 
 (* The keys of an intersection are the keys of both maps. *)
@@ -2345,19 +2345,19 @@ Proof.
   intros K R D V f m1 m2.
   unfold Menge.EquivalentTo in |- *.
   intro a.
-  leibniz (membership &a (Map.intersection &f &m1 &m2)) in |- *.
+  leibniz (membership a (Map.intersection f m1 m2)) in |- *.
   let proof r
-    : Menge.belongs_to &a (Menge.intersection (keys.menge &m1) (keys.menge &m2)) = true
-      \Biconditional Menge.belongs_to &a (keys.menge &m1) = true
-        \Conjunction Menge.belongs_to &a (keys.menge &m2) = true
-    := Menge.Law.intersection.membership &a (keys.menge &m1) (keys.menge &m2).
+    : Menge.belongs_to a (Menge.intersection (keys.menge m1) (keys.menge m2)) = true
+      \Biconditional Menge.belongs_to a (keys.menge m1) = true
+        \Conjunction Menge.belongs_to a (keys.menge m2) = true
+    := Menge.Law.intersection.membership a (keys.menge m1) (keys.menge m2).
   leibniz
-    -> (membership &a &m1),
-    -> (membership &a &m2)
-    in &r.
+    -> (membership a m1),
+    -> (membership a m2)
+    in r.
   ipso (Bool.Law.truth.extensionality _ _
           (Biconditional.Law.transitivity
-            (Law2.intersection.membership &f &a &m1 &m2) (Biconditional.Law.symmetry &r))).
+            (Law2.intersection.membership f a m1 m2) (Biconditional.Law.symmetry r))).
 Qed.
 
 End menge. (* Map.Law.keys.menge *)
@@ -2377,7 +2377,7 @@ Proof.
   intros K R D V.
   unfold Menge.EquivalentTo in |- *.
   intro a.
-  leibniz (keys.menge.membership &a (\empty : T &K &V)) in |- *.
+  leibniz (keys.menge.membership a (\empty : T K V)) in |- *.
   quod idem est.
 Qed.
 
@@ -2396,7 +2396,7 @@ Theorem length
       \cardinality (values m) = \cardinality m.
 Proof.
   intros K R D V m.
-  ipso (List.Law.mapping.preservation.length \pi_2 (&m \into \List[&K \Product &V])).
+  ipso (List.Law.mapping.preservation.length \pi_2 (m \into \List[K \Product V])).
 Qed.
 
 End values. (* Map.Law.values *)
@@ -2425,18 +2425,18 @@ Theorem appending
       (List.append p l) \into T K V = insert p (l \into T K V).
 Proof.
   intros K R D V l p.
-  euclid (List.append &p &l) \into T &K &V
+  euclid (List.append p l) \into T K V
     = List.fold.left (\swap insert) \empty
-        (List.append &p &l)
+        (List.append p l)
       per definitionem
     = List.fold.left (\swap insert)
-        (List.fold.left (\swap insert) \empty &l)
-        (&p :: [])%list
-      per (List.Law.appending.specification &p &l),
+        (List.fold.left (\swap insert) \empty l)
+        (p :: [])%list
+      per (List.Law.appending.specification p l),
         (List.Law.folding.left.composition.over.concatenation
           (\swap insert)
-          (\empty) &l (&p :: [])%list)
-    = insert &p (&l \into T &K &V)
+          (\empty) l (p :: [])%list)
+    = insert p (l \into T K V)
       per definitionem.
 Qed.
 
@@ -2447,8 +2447,8 @@ Theorem retrieval
       find k ((List.append (k \product v) l) \into T K V) = Some v.
 Proof.
   intros K R D V l k v.
-  leibniz (appending &l (&k \product &v)) in |- *.
-  ipso (insertion.retrieval &k &v (&l \into T &K &V)).
+  leibniz (appending l (k \product v)) in |- *.
+  ipso (insertion.retrieval k v (l \into T K V)).
 Qed.
 
 (* Map.Law.conversion.list.independence *)
@@ -2459,9 +2459,9 @@ Theorem independence
       find j ((List.append p l) \into T K V) = find j (l \into T K V).
 Proof.
   intros K R D V l p j ne.
-  leibniz (appending &l &p) in |- *.
-  match &p with | introduction k v end.
-  ipso (insertion.independence &j &k &v (&l \into T &K &V) &ne).
+  leibniz (appending l p) in |- *.
+  match p with | introduction k v end.
+  ipso (insertion.independence j k v (l \into T K V) ne).
 Qed.
 
 End list. (* Map.Law.conversion.list *)
@@ -2491,9 +2491,9 @@ Theorem symmetry
       EquivalentTo m1 m2 -> EquivalentTo m2 m1.
 Proof.
   intros K R D V m1 m2 h.
-  unfold EquivalentTo in &h |- *.
+  unfold EquivalentTo in h |- *.
   intro k.
-  ipso (symm (&h &k)).
+  ipso (symm (h k)).
 Qed.
 
 (* Map.Law.equivalence.transitivity *)
@@ -2503,9 +2503,9 @@ Theorem transitivity
       EquivalentTo m1 m2 -> EquivalentTo m2 m3 -> EquivalentTo m1 m3.
 Proof.
   intros K R D V m1 m2 m3 h12 h23.
-  unfold EquivalentTo in &h12, &h23 |- *.
+  unfold EquivalentTo in h12, h23 |- *.
   intro k.
-  ipso (trans (&h12 &k), (&h23 &k)).
+  ipso (trans (h12 k), (h23 k)).
 Qed.
 
 End equivalence. (* Map.Law.equivalence *)
@@ -2531,7 +2531,7 @@ Theorem reflexivity
 Proof.
   intros K R D V m.
   intros k v h.
-  ipso &h.
+  ipso h.
 Qed.
 
 (* Map.Law.inclusion.transitivity *)
@@ -2542,7 +2542,7 @@ Theorem transitivity
 Proof.
   intros K R D V m1 m2 m3 h12 h23.
   intros k v h.
-  ipso (&h23 &k &v (&h12 &k &v &h)).
+  ipso (h23 k v (h12 k v h)).
 Qed.
 
 (* Map.Law.inclusion.antisymmetry *)
@@ -2554,13 +2554,13 @@ Proof.
   intros K R D V m1 m2 h12 h21.
   unfold EquivalentTo in |- *.
   intro k.
-  match (find &k &m1) with | | v end |- f1.
-  - match (find &k &m2) with | | w end |- f2.
+  match (find k m1) with | | v end |- f1.
+  - match (find k m2) with | | w end |- f2.
     + quod idem est.
-    + let proof g := &h21 &k &w &f2.
-      leibniz &f1 in &g.
-      ex &g quodlibet.
-  - ipso (symm (&h12 &k &v &f1)).
+    + let proof g := h21 k w f2.
+      leibniz f1 in g.
+      ex g quodlibet.
+  - ipso (symm (h12 k v f1)).
 Qed.
 
 (* Map.Law.inclusion.reflection *)
@@ -2572,65 +2572,65 @@ Proof.
   intros K R D V DV m1 m2.
   unfold included_in in |- *.
   lemma passes
-    : \forall (p : &K \Product &V),
-        (match find (\pi_1 p) &m2 with
+    : \forall (p : K \Product V),
+        (match find (\pi_1 p) m2 with
          | None   => false
          | Some w => (\pi_2 p) == w
          end) = true
-        \Biconditional find (\pi_1 p) &m2 = Some (\pi_2 p).
+        \Biconditional find (\pi_1 p) m2 = Some (\pi_2 p).
   {
     intro p.
-    match (find (\pi_1 &p) &m2) with | | w end.
+    match (find (\pi_1 p) m2) with | | w end.
     - divide et impera.
       + quod est absurdum.
       + intro h.
-        ex &h quodlibet.
+        ex h quodlibet.
     - divide et impera.
       + intro h.
-        modus aequans (Comparable.Law.equality.reflection _ _), &h |- e.
-        leibniz &e in |- *.
+        modus aequans (Comparable.Law.equality.reflection _ _), h |- e.
+        leibniz e in |- *.
         quod idem est.
       + intro h.
-        let proof e := Option.Law.some.injectivity &h.
-        leibniz &e in |- *.
-        ipso (modus aequans (Comparable.Law.equality.reflection _ _), (refl (\pi_2 &p))).
+        let proof e := Option.Law.some.injectivity h.
+        leibniz e in |- *.
+        ipso (modus aequans (Comparable.Law.equality.reflection _ _), (refl (\pi_2 p))).
   }
   let proof all
     := List.Law.quantification.all.reflection
-        (\fun (p : &K \Product &V) .
-          match find (\pi_1 p) &m2 with
+        (\fun (p : K \Product V) .
+          match find (\pi_1 p) m2 with
           | None   => false
           | Some w => (\pi_2 p) == w
           end)
-        (&m1 \into \List[&K \Product &V]).
+        (m1 \into \List[K \Product V]).
   divide et impera.
   - intros t k v f.
-    modus aequans &all, &t |- a.
-    modus aequans (conversion1.retrieval &k &v &m1), &f |- x.
-    match &x with | introduction k' parts end.
-    match &parts with | r c end.
-    let proof passed := List.Law.quantification.all.forward.specification &a _ &c.
+    modus aequans all, t |- a.
+    modus aequans (conversion1.retrieval k v m1), f |- x.
+    match x with | introduction k' parts end.
+    match parts with | r c end.
+    let proof passed := List.Law.quantification.all.forward.specification a _ c.
     let proof g
-      : find &k' &m2 = Some &v
-      := modus aequans (&passes (&k' \product &v)), &passed.
-    ipso (trans (search.respect &k &k' &m2 &r), &g).
+      : find k' m2 = Some v
+      := modus aequans (passes (k' \product v)), passed.
+    ipso (trans (search.respect k k' m2 r), g).
   - intro h.
     lemma each
-      : \forall (p : &K \Product &V),
-          (p \in (&m1 \into \List[&K \Product &V]))
-          -> (match find (\pi_1 p) &m2 with
+      : \forall (p : K \Product V),
+          (p \in (m1 \into \List[K \Product V]))
+          -> (match find (\pi_1 p) m2 with
               | None   => false
               | Some w => (\pi_2 p) == w
               end) = true.
     {
       intros p c.
       let proof f
-        : find (\pi_1 p) &m1 = Some (\pi_2 p)
-        := Identity.transitivity (conversion1.search (\pi_1 p) &m1)
-            (Law1.list.search.membership p _ (conversion1.distinctness &m1) &c).
-      ipso (modus aequans (&passes p), (&h (\pi_1 p) (\pi_2 p) &f)).
+        : find (\pi_1 p) m1 = Some (\pi_2 p)
+        := Identity.transitivity (conversion1.search (\pi_1 p) m1)
+            (Law1.list.search.membership p _ (conversion1.distinctness m1) c).
+      ipso (modus aequans (passes p), (h (\pi_1 p) (\pi_2 p) f)).
     }
-    ipso (modus aequans &all, (List.Law.quantification.all.backward.specification &each)).
+    ipso (modus aequans all, (List.Law.quantification.all.backward.specification each)).
 Qed.
 
 End inclusion. (* Map.Law.inclusion *)
@@ -2645,29 +2645,29 @@ Theorem reflection
 Proof.
   intros K R D V DV m1 m2.
   unfold equal_to in |- *.
-  let proof a := Bool.Law.and.truth.specification (included_in &m1 &m2) (included_in &m2 &m1).
-  let proof i12 := inclusion.reflection &m1 &m2.
-  let proof i21 := inclusion.reflection &m2 &m1.
+  let proof a := Bool.Law.and.truth.specification (included_in m1 m2) (included_in m2 m1).
+  let proof i12 := inclusion.reflection m1 m2.
+  let proof i21 := inclusion.reflection m2 m1.
   divide et impera.
   - intro t.
-    modus aequans &a, &t |- parts.
-    match &parts with | t12 t21 end.
-    ipso (inclusion.antisymmetry &m1 &m2 (modus aequans &i12, &t12) (modus aequans &i21, &t21)).
+    modus aequans a, t |- parts.
+    match parts with | t12 t21 end.
+    ipso (inclusion.antisymmetry m1 m2 (modus aequans i12, t12) (modus aequans i21, t21)).
   - intro h.
-    unfold EquivalentTo in &h.
-    lemma s12 : &m1 \included_in &m2.
+    unfold EquivalentTo in h.
+    lemma s12 : m1 \included_in m2.
     {
       intros k v f.
-      leibniz (symm (&h k)) in |- *.
-      ipso &f.
+      leibniz (symm (h k)) in |- *.
+      ipso f.
     }
-    lemma s21 : &m2 \included_in &m1.
+    lemma s21 : m2 \included_in m1.
     {
       intros k v f.
-      leibniz (&h k) in |- *.
-      ipso &f.
+      leibniz (h k) in |- *.
+      ipso f.
     }
-    ipso (modus aequans &a, ((modus aequans &i12, &s12) \conj (modus aequans &i21, &s21))).
+    ipso (modus aequans a, ((modus aequans i12, s12) \conj (modus aequans i21, s21))).
 Qed.
 
 End equality. (* Map.Law.equality *)
@@ -2681,7 +2681,7 @@ Theorem specification
       List.collect (Iterable.seed m) = m \into \List[K \Product V].
 Proof.
   intros K R D V m.
-  ipso (List.Law.collection.identity (&m \into \List[&K \Product &V])).
+  ipso (List.Law.collection.identity (m \into \List[K \Product V])).
 Qed.
 
 End iteration. (* Map.Law.iteration *)

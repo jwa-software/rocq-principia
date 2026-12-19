@@ -34,9 +34,9 @@ Theorem neutrality
       op e (op x e) = x.
 Proof.
   intros A op e M x.
-  match (Monoid.identity &x) with | left right end.
-  leibniz &right in |- *.
-  ipso &left.
+  match (Monoid.identity x) with | left right end.
+  leibniz right in |- *.
+  ipso left.
 Qed.
 
 Definition neutrality_of_addition
@@ -263,4 +263,4 @@ The laws stand in `theories/Types/Derived/Support.v`. A map whose values lie in 
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-19*

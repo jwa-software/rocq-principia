@@ -182,7 +182,7 @@ Theorem specification
   : \forall (n : \Nat0.Fast), reduce n = (n \modulo modulus).
 Proof.
   intros n.
-  ipso (Nat0.Fast.Law.bitwise.and.remainder 1000000%nat_fast mersenne &n (Identity.reflexivity _)).
+  ipso (Nat0.Fast.Law.bitwise.and.remainder 1000000%nat_fast mersenne n (Identity.reflexivity _)).
 Qed.
 
 End reduction. (* Hasher.Polynomial.Power.Law.reduction *)
@@ -229,9 +229,9 @@ Theorem specification
 Proof.
   intros n.
   let proof f
-    := Nat0.Fast.Law.bitwise.and.folding 111101%nat_fast modulus &n (Identity.reflexivity _).
-  symm in &f.
-  ipso &f.
+    := Nat0.Fast.Law.bitwise.and.folding 111101%nat_fast modulus n (Identity.reflexivity _).
+  symm in f.
+  ipso f.
 Qed.
 
 End reduction. (* Hasher.Polynomial.Prime.Law.reduction *)

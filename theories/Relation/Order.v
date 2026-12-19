@@ -73,7 +73,7 @@ Theorem asymmetry
 Proof.
   intros A R S x y forward.
   intro backward.
-  ex (Irreflexive.irreflexivity &x (Transitive.transitivity &x &y &x &forward &backward))
+  ex (Irreflexive.irreflexivity x (Transitive.transitivity x y x forward backward))
     quodlibet.
 Qed.
 

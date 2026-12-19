@@ -511,7 +511,7 @@ Lemma injectivity
   : \forall {m : \Nat} {n : \Nat}, S m = S n -> m = n.
 Proof.
   intros m n e.
-  exue &e |- facto.
+  exue e |- facto.
   ipso facto.
 Qed.
 
@@ -549,8 +549,8 @@ Proof.
     : m \add k = n
     := successor.injectivity e.
   unfold ( _ < _ ) in |- *.
-  exists &k.
-  ipso &e'.
+  exists k.
+  ipso e'.
 Qed.
 
 End monotonicity. (* Nat.Law.successor.order.monotonicity *)
@@ -608,22 +608,22 @@ Qed.
 Theorem commutativity : \forall (m : \Nat) (n : \Nat), m \add n = n \add m.
 Proof.
   intros m n.
-  match &m with | One | Successor (m' by IH) end by Nat.induction.
+  match m with | One | Successor (m' by IH) end by Nat.induction.
   -
     unfold (_ \add _) in |- *.
     simpl.
-    match &n with | One | Successor (n' by IH2) end by Nat.induction; try? [quod idem est].
+    match n with | One | Successor (n' by IH2) end by Nat.induction; try? [quod idem est].
     simpl.
     leibniz (symm IH2) in |- *.
     quod idem est.
   -
     let proof e
-      : S &m' \add &n = S (&n \add &m')
-      := congru Successor, &IH.
-    leibniz &e in |- *.
+      : S m' \add n = S (n \add m')
+      := congru Successor, IH.
+    leibniz e in |- *.
     rm e IH.
-    match &n with | One | Successor (n' by IH2) end by Nat.induction; try? [quod idem est].
-    ipso (congru Successor, &IH2).
+    match n with | One | Successor (n' by IH2) end by Nat.induction; try? [quod idem est].
+    ipso (congru Successor, IH2).
 Qed.
 
 Module identity. (* Nat.Law.addition.identity *)
@@ -632,7 +632,7 @@ Module identity. (* Nat.Law.addition.identity *)
 Theorem absence : \forall (k : \Nat) (n : \Nat), \neg (k \add n = n).
 Proof.
   intros k n.
-  match &n with | One | Successor (n' by IH) end by Nat.induction.
+  match n with | One | Successor (n' by IH) end by Nat.induction.
   -
     intro e.
     leibniz (addition.commutativity k 1) in e.
@@ -657,7 +657,7 @@ Theorem cancellation
   : \forall {m : \Nat} {n : \Nat} {k : \Nat}, m \add n = m \add k -> n = k.
 Proof.
   intros m n k.
-  match &m with | One | Successor (m' by IH) end by Nat.induction.
+  match m with | One | Successor (m' by IH) end by Nat.induction.
   - intro e.
     ipso (successor.injectivity e).
   - intro e.
@@ -722,7 +722,7 @@ Theorem successor
   : \forall (m : \Nat) (n : \Nat), S m \add S n = S (S (m \add n)).
 Proof.
   intros m n.
-  ipso (congru Successor, (addition.right.successor &m &n)).
+  ipso (congru Successor, (addition.right.successor m n)).
 Qed.
 
 (* Nat.Law.addition.interchange *)
@@ -789,7 +789,7 @@ Proof.
   intros n h.
   unfold ( _ < _ ) in h.
 
-  match &h : Exists with | introduction k e end.
+  match h : Exists with | introduction k e end.
   leibniz (addition.commutativity n k) in e.
 
   let proof i := addition.identity.absence k n.
@@ -809,9 +809,9 @@ Proof.
 
   unfold ( _ < _ ) in h1, h2.
 
-  match &h1 : Exists with | introduction k1 e1 end.
+  match h1 : Exists with | introduction k1 e1 end.
 
-  match &h2 : Exists with | introduction k2 e2 end.
+  match h2 : Exists with | introduction k2 e2 end.
 
   unfold ( _ < _ ) in |- *.
 
@@ -844,7 +844,7 @@ Proof.
       := refl 1.
     ipso (_ \disj (id \disj _)).
   -
-    lemma facto : 1 < Successor &n'.
+    lemma facto : 1 < Successor n'.
     {
       unfold ( _ < _ ) in |- *.
       exists n'.
@@ -852,7 +852,7 @@ Proof.
     }
     disj facto, _.
   -
-    lemma facto : 1 < Successor &m'.
+    lemma facto : 1 < Successor m'.
     {
       unfold ( _ < _ ) in |- *.
       exists m'.
@@ -863,18 +863,18 @@ Proof.
     let proof t := IH n'.
     match t : Disjunction with | introduction_left lt | introduction_right rest end.
     +
-      ipso ((successor.order.monotonicity &lt) \disj _).
+      ipso ((successor.order.monotonicity lt) \disj _).
     +
       match rest : Disjunction with | introduction_left eq | introduction_right gt end.
       *
-        lemma facto : Successor &m' = Successor &n'.
+        lemma facto : Successor m' = Successor n'.
         {
-          leibniz &eq in |- *.
+          leibniz eq in |- *.
           quod idem est.
         }
         ipso (_ \disj (facto \disj _)).
       *
-        ipso (_ \disj (_ \disj (successor.order.monotonicity &gt))).
+        ipso (_ \disj (_ \disj (successor.order.monotonicity gt))).
 Qed.
 
 (* Nat.Law.order.strict.reflection *)
@@ -882,31 +882,31 @@ Theorem reflection
   : \forall (m : \Nat) (n : \Nat), less_than m n = true \Biconditional m < n.
 Proof.
   intro m.
-  match &m with | One | Successor (m' by IH) end by Nat.induction;
-  intro n; match &n with | One | Successor n' end; unfold less_than in |- *.
+  match m with | One | Successor (m' by IH) end by Nat.induction;
+  intro n; match n with | One | Successor n' end; unfold less_than in |- *.
   - divide et impera.
     + quod est absurdum.
     + intro h.
-      ex (order.strict.irreflexivity 1 &h) quodlibet.
+      ex (order.strict.irreflexivity 1 h) quodlibet.
   - divide et impera.
     + intro e.
       unfold ( _ < _ ) in |- *.
-      exists &n'.
+      exists n'.
       quod idem est.
     + intro h.
       quod idem est.
   - divide et impera.
     + quod est absurdum.
     + intro h.
-      unfold ( _ < _ ) in &h.
-      match &h : Exists with | introduction k e end.
-      ex &e quodlibet.
+      unfold ( _ < _ ) in h.
+      match h : Exists with | introduction k e end.
+      ex e quodlibet.
   - divide et impera.
     + intro e.
-      let proof less := modus aequans (&IH &n'), &e.
-      ipso (successor.order.monotonicity &less).
+      let proof less := modus aequans (IH n'), e.
+      ipso (successor.order.monotonicity less).
     + intro h.
-      ipso (modus aequans (&IH &n'), (successor.order.monotonicity.inversion &h)).
+      ipso (modus aequans (IH n'), (successor.order.monotonicity.inversion h)).
 Qed.
 
 End strict. (* Nat.Law.order.strict *)
@@ -931,7 +931,7 @@ Proof.
         exists k'.
         ipso (successor.injectivity e).
       }
-      disj _, &below.
+      disj _, below.
   - intro h.
     unfold ( _ <= _ ) in h.
     unfold ( _ < _ ) in |- *.
@@ -941,7 +941,7 @@ Proof.
       leibniz (addition.commutativity n 1) in |- *.
       quod idem est.
     + unfold ( _ < _ ) in lt.
-      match &lt : Exists with | introduction k e end.
+      match lt : Exists with | introduction k e end.
       exists (S k).
       leibniz (addition.right.successor m k) in |- *.
       leibniz e in |- *.
@@ -1065,7 +1065,7 @@ Proof.
   let proof t := order.strict.trichotomy n k.
   match t : Disjunction with | introduction_left lt | introduction_right rest end.
   - let proof lt'
-      := multiplication.left.order.monotonicity m n k &lt.
+      := multiplication.left.order.monotonicity m n k lt.
     let proof i
       := order.strict.irreflexivity (m \mul k).
     unfold (\neg _) in i.
@@ -1073,8 +1073,8 @@ Proof.
     modus ponens i, lt' |- falso.
     ex falso quodlibet.
   - match rest : Disjunction with | introduction_left eq | introduction_right gt end.
-    + ipso &eq.
-    + let proof gt' := multiplication.left.order.monotonicity m k n &gt.
+    + ipso eq.
+    + let proof gt' := multiplication.left.order.monotonicity m k n gt.
       leibniz e in gt'.
       let proof i := order.strict.irreflexivity (m \mul k).
       unfold (\neg _) in i.
@@ -1090,8 +1090,8 @@ Module right. (* Nat.Law.multiplication.right *)
 Theorem identity : \forall (n : \Nat), n \mul 1 = n.
 Proof.
   intro n.
-  leibniz (multiplication.commutativity &n 1) in |- *.
-  ipso (multiplication.left.identity &n).
+  leibniz (multiplication.commutativity n 1) in |- *.
+  ipso (multiplication.left.identity n).
 Qed.
 
 Module distributivity. (* Nat.Law.multiplication.right.distributivity *)
@@ -1161,8 +1161,8 @@ Theorem identity
 Proof.
   intro n.
   divide et impera.
-  - ipso (multiplication.left.identity &n).
-  - ipso (multiplication.right.identity &n).
+  - ipso (multiplication.left.identity n).
+  - ipso (multiplication.right.identity n).
 Qed.
 
 Module identity. (* Nat.Law.multiplication.identity *)
@@ -1230,23 +1230,23 @@ Proof.
   lemma wider : \forall (x : \Nat) (y : \Nat), x <= x \mul y.
   {
     intros x y.
-    let proof unit := multiplication.right.identity &x.
-    match &y with | One | Successor y' end.
-    - leibniz &unit in |- *.
-      ipso (Closure.Reflexive.Law.reflexivity &x).
-    - lemma above : Nat.One < Nat.Successor &y'.
+    let proof unit := multiplication.right.identity x.
+    match y with | One | Successor y' end.
+    - leibniz unit in |- *.
+      ipso (Closure.Reflexive.Law.reflexivity x).
+    - lemma above : Nat.One < Nat.Successor y'.
       {
         unfold LessThan in |- *.
-        exists &y'.
+        exists y'.
         quod idem est.
       }
-      let proof g := multiplication.left.order.monotonicity &x _ _ &above.
-      leibniz &unit in &g.
-      ipso (Closure.Reflexive.Law.inclusion _ _ &g).
+      let proof g := multiplication.left.order.monotonicity x _ _ above.
+      leibniz unit in g.
+      ipso (Closure.Reflexive.Law.inclusion _ _ g).
   }
-  match &n with | One | Successor n' end.
-  - ipso (Closure.Reflexive.Law.reflexivity &m).
-  - ipso (&wider &m (&m \pow &n')).
+  match n with | One | Successor n' end.
+  - ipso (Closure.Reflexive.Law.reflexivity m).
+  - ipso (wider m (m \pow n')).
 Qed.
 
 End order. (* Nat.Law.exponentiation.order *)
@@ -1260,17 +1260,17 @@ Theorem reflection
   : \forall (m : \Nat) (n : \Nat), equal_to m n = true \Biconditional m = n.
 Proof.
   intro m.
-  match &m with | One | Successor (m' by IH) end by Nat.induction;
-  intro n; match &n with | One | Successor n' end; unfold equal_to in |- *.
+  match m with | One | Successor (m' by IH) end by Nat.induction;
+  intro n; match n with | One | Successor n' end; unfold equal_to in |- *.
   - divide et impera; intro e; quod idem est.
   - divide et impera; quod est absurdum.
   - divide et impera; quod est absurdum.
   - divide et impera.
     + intro e.
-      leibniz (modus aequans (&IH &n'), &e) in |- *.
+      leibniz (modus aequans (IH n'), e) in |- *.
       quod idem est.
     + intro e.
-      ipso (modus aequans (&IH &n'), (successor.injectivity &e)).
+      ipso (modus aequans (IH n'), (successor.injectivity e)).
 Qed.
 
 (* Nat.Law.equality.decidability *)
@@ -1278,14 +1278,14 @@ Theorem decidability
   : \forall (m : \Nat) (n : \Nat), m = n \Disjunction (\neg (m = n)).
 Proof.
   intros m n.
-  match (equal_to &m &n) with | true | false end |- e.
-  - ipso ((modus aequans (equality.reflection &m &n), &e) \disj _).
-  - lemma facto : \neg (&m = &n).
+  match (equal_to m n) with | true | false end |- e.
+  - ipso ((modus aequans (equality.reflection m n), e) \disj _).
+  - lemma facto : \neg (m = n).
     {
       intro h.
-      let proof b := modus aequans (equality.reflection &m &n), &h.
-      leibniz &e in &b.
-      ex &b quodlibet.
+      let proof b := modus aequans (equality.reflection m n), h.
+      leibniz e in b.
+      ex b quodlibet.
     }
     disj _, facto.
 Qed.
@@ -1318,7 +1318,7 @@ Proof.
     + ipso IH.
   -
     unfold ( _ < _ ) in lt.
-    match &lt : Exists with | introduction k e end.
+    match lt : Exists with | introduction k e end.
     let proof e' := symm e.
     leibniz e' in |- *.
     rm e e'.
@@ -1362,7 +1362,7 @@ Lemma specification
   : \forall {m : \Nat} {n : \Nat} {k : \Nat}, m \sub n = Some k -> n \add k = m.
 Proof.
   intros m.
-  match &m with | One | Successor (m' by IH) end by Nat.induction.
+  match m with | One | Successor (m' by IH) end by Nat.induction.
   -
     quod est absurdum.
   -
@@ -1439,7 +1439,7 @@ Theorem specification
 Proof.
   intros m n h.
   unfold ( _ < _ ) in h.
-  match &h : Exists with | introduction k e end.
+  match h : Exists with | introduction k e end.
   unfold sub.saturating in |- *.
   leibniz (subtraction.backward.specification e) in |- *.
   simpl.
@@ -1482,7 +1482,7 @@ Theorem identity
   : \forall (n : \Nat), (\max 1 n = n) \Conjunction (\max n 1 = n).
 Proof.
   intros n.
-  match &n with | One | Successor n' end; divide et impera; quod idem est.
+  match n with | One | Successor n' end; divide et impera; quod idem est.
 Qed.
 
 End maximum. (* Nat.Law.maximum *)
@@ -1509,42 +1509,42 @@ Proof.
   lemma empty : \forall (y : \Nat), y < 1 -> \Falsum.
   {
     intros y h.
-    match &h : Exists with | introduction k e end.
-    match &y with | One | Successor y' end; ex &e quodlibet.
+    match h : Exists with | introduction k e end.
+    match y with | One | Successor y' end; ex e quodlibet.
   }
   lemma narrowing : \forall (z : \Nat) (y : \Nat) (n : \Nat), z < y -> y < Successor n -> z < n.
   {
     intros z y n s h.
-    match &h : Exists with | introduction k e end.
-    leibniz (Nat.Law.addition.commutativity &y &k) in &e.
-    match &k with | One | Successor k' end.
-    - let proof e' : &y = &n := Nat.Law.successor.injectivity &e.
-      leibniz &e' in &s.
-      ipso &s.
-    - let proof e' : &k' \add &y = &n := Nat.Law.successor.injectivity &e.
-      lemma smaller : &y < &n.
+    match h : Exists with | introduction k e end.
+    leibniz (Nat.Law.addition.commutativity y k) in e.
+    match k with | One | Successor k' end.
+    - let proof e' : y = n := Nat.Law.successor.injectivity e.
+      leibniz e' in s.
+      ipso s.
+    - let proof e' : k' \add y = n := Nat.Law.successor.injectivity e.
+      lemma smaller : y < n.
       {
         unfold ( _ < _ ) in |- *.
-        exists &k'.
-        leibniz (Nat.Law.addition.commutativity &y &k') in |- *.
-        ipso &e'.
+        exists k'.
+        leibniz (Nat.Law.addition.commutativity y k') in |- *.
+        ipso e'.
       }
-      ipso (Nat.Law.order.strict.transitivity &s &smaller).
+      ipso (Nat.Law.order.strict.transitivity s smaller).
   }
   lemma below : \forall (n : \Nat) (y : \Nat), y < n -> Accessible (<) y.
   {
     intro n.
-    match &n with | One | Successor (n' by IH) end by Nat.induction.
+    match n with | One | Successor (n' by IH) end by Nat.induction.
     - intros y h.
-      ipso (match &empty &y &h return Accessible (<) &y with end).
+      ipso (match empty y h return Accessible (<) y with end).
     - intros y h.
       let proof facto
         := Accessible.introduction
-            (\fun (z : \Nat) (s : z < &y) . &IH z (&narrowing z &y &n' s &h)).
+            (\fun (z : \Nat) (s : z < y) . IH z (narrowing z y n' s h)).
       ipso facto.
   }
   intros n.
-  ipso (Accessible.introduction (\fun (z : \Nat) (s : z < &n) . &below &n z s)).
+  ipso (Accessible.introduction (\fun (z : \Nat) (s : z < n) . below n z s)).
 Defined.
 
 End strict. (* Nat.order.strict *)

@@ -201,7 +201,7 @@ Theorem retraction
   : \forall (w : Weekday), interpret.nat.fast (represent.nat.fast w) = Some w.
 Proof.
   intro w.
-  match &w with
+  match w with
   | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
   end; quod idem est.
 Qed.
@@ -217,49 +217,49 @@ Proof.
   intros n w.
   divide et impera.
   - intro e.
-    match &n with | Unity | AppendZero n1 | AppendOne n1 end.
-    + simpl &e.
-      leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+    match n with | Unity | AppendZero n1 | AppendOne n1 end.
+    + simpl e.
+      leibniz (symm (Option.Law.some.injectivity e)) in |- *.
       quod idem est.
-    + match &n1 with | Unity | AppendZero n2 | AppendOne n2 end.
-      * simpl &e.
-        leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+    + match n1 with | Unity | AppendZero n2 | AppendOne n2 end.
+      * simpl e.
+        leibniz (symm (Option.Law.some.injectivity e)) in |- *.
         quod idem est.
-      * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
+      * match n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         --
-          simpl &e.
-          leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+          simpl e.
+          leibniz (symm (Option.Law.some.injectivity e)) in |- *.
           quod idem est.
-        -- ex &e quodlibet.
-        -- ex &e quodlibet.
-      * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
+        -- ex e quodlibet.
+        -- ex e quodlibet.
+      * match n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         --
-          simpl &e.
-          leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+          simpl e.
+          leibniz (symm (Option.Law.some.injectivity e)) in |- *.
           quod idem est.
-        -- ex &e quodlibet.
-        -- ex &e quodlibet.
-    + match &n1 with | Unity | AppendZero n2 | AppendOne n2 end.
-      * simpl &e.
-        leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+        -- ex e quodlibet.
+        -- ex e quodlibet.
+    + match n1 with | Unity | AppendZero n2 | AppendOne n2 end.
+      * simpl e.
+        leibniz (symm (Option.Law.some.injectivity e)) in |- *.
         quod idem est.
-      * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
+      * match n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         --
-          simpl &e.
-          leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+          simpl e.
+          leibniz (symm (Option.Law.some.injectivity e)) in |- *.
           quod idem est.
-        -- ex &e quodlibet.
-        -- ex &e quodlibet.
-      * match &n2 with | Unity | AppendZero n3 | AppendOne n3 end.
+        -- ex e quodlibet.
+        -- ex e quodlibet.
+      * match n2 with | Unity | AppendZero n3 | AppendOne n3 end.
         --
-          simpl &e.
-          leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+          simpl e.
+          leibniz (symm (Option.Law.some.injectivity e)) in |- *.
           quod idem est.
-        -- ex &e quodlibet.
-        -- ex &e quodlibet.
+        -- ex e quodlibet.
+        -- ex e quodlibet.
   - intro e.
-    leibniz (symm &e) in |- *.
-    ipso (interpretation.nat.fast.retraction &w).
+    leibniz (symm e) in |- *.
+    ipso (interpretation.nat.fast.retraction w).
 Qed.
 
 End fast. (* Weekday.Law.interpretation.nat.fast *)
@@ -275,7 +275,7 @@ Theorem retraction
   : \forall (w : Weekday), interpret.nat0.fast (represent.nat0.fast w) = Some w.
 Proof.
   intro w.
-  match &w with
+  match w with
   | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
   end; quod idem est.
 Qed.
@@ -291,52 +291,52 @@ Proof.
   intros k w.
   divide et impera.
   - intro e.
-    match &k with | | p end.
-    + simpl &e.
-      leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+    match k with | | p end.
+    + simpl e.
+      leibniz (symm (Option.Law.some.injectivity e)) in |- *.
       quod idem est.
-    + match &p with | Unity | AppendZero p1 | AppendOne p1 end.
-      * simpl &e.
-        leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+    + match p with | Unity | AppendZero p1 | AppendOne p1 end.
+      * simpl e.
+        leibniz (symm (Option.Law.some.injectivity e)) in |- *.
         quod idem est.
-      * match &p1 with | Unity | AppendZero p2 | AppendOne p2 end.
+      * match p1 with | Unity | AppendZero p2 | AppendOne p2 end.
         --
-          simpl &e.
-          leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+          simpl e.
+          leibniz (symm (Option.Law.some.injectivity e)) in |- *.
           quod idem est.
         --
-          match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
+          match p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++
-            simpl &e.
-            leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+            simpl e.
+            leibniz (symm (Option.Law.some.injectivity e)) in |- *.
             quod idem est.
-          ++ ex &e quodlibet.
-          ++ ex &e quodlibet.
+          ++ ex e quodlibet.
+          ++ ex e quodlibet.
         --
-          match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
+          match p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++
-            simpl &e.
-            leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+            simpl e.
+            leibniz (symm (Option.Law.some.injectivity e)) in |- *.
             quod idem est.
-          ++ ex &e quodlibet.
-          ++ ex &e quodlibet.
-      * match &p1 with | Unity | AppendZero p2 | AppendOne p2 end.
+          ++ ex e quodlibet.
+          ++ ex e quodlibet.
+      * match p1 with | Unity | AppendZero p2 | AppendOne p2 end.
         --
-          simpl &e.
-          leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+          simpl e.
+          leibniz (symm (Option.Law.some.injectivity e)) in |- *.
           quod idem est.
         --
-          match &p2 with | Unity | AppendZero p3 | AppendOne p3 end.
+          match p2 with | Unity | AppendZero p3 | AppendOne p3 end.
           ++
-            simpl &e.
-            leibniz (symm (Option.Law.some.injectivity &e)) in |- *.
+            simpl e.
+            leibniz (symm (Option.Law.some.injectivity e)) in |- *.
             quod idem est.
-          ++ ex &e quodlibet.
-          ++ ex &e quodlibet.
-        -- ex &e quodlibet.
+          ++ ex e quodlibet.
+          ++ ex e quodlibet.
+        -- ex e quodlibet.
   - intro e.
-    leibniz (symm &e) in |- *.
-    ipso (interpretation.nat0.fast.retraction &w).
+    leibniz (symm e) in |- *.
+    ipso (interpretation.nat0.fast.retraction w).
 Qed.
 
 End fast. (* Weekday.Law.interpretation.nat0.fast *)
@@ -357,12 +357,12 @@ Theorem injectivity
     -> w1 = w2.
 Proof.
   intros w1 w2 e.
-  congru interpret.nat.fast, &e |- f.
+  congru interpret.nat.fast, e |- f.
   leibniz
-    -> (interpretation.nat.fast.retraction &w1),
-    -> (interpretation.nat.fast.retraction &w2)
-    in &f.
-  ipso (Option.Law.some.injectivity &f).
+    -> (interpretation.nat.fast.retraction w1),
+    -> (interpretation.nat.fast.retraction w2)
+    in f.
+  ipso (Option.Law.some.injectivity f).
 Qed.
 
 End fast. (* Weekday.Law.representation.nat.fast *)
@@ -379,12 +379,12 @@ Theorem injectivity
     -> w1 = w2.
 Proof.
   intros w1 w2 e.
-  congru interpret.nat0.fast, &e |- f.
+  congru interpret.nat0.fast, e |- f.
   leibniz
-    -> (interpretation.nat0.fast.retraction &w1),
-    -> (interpretation.nat0.fast.retraction &w2)
-    in &f.
-  ipso (Option.Law.some.injectivity &f).
+    -> (interpretation.nat0.fast.retraction w1),
+    -> (interpretation.nat0.fast.retraction w2)
+    in f.
+  ipso (Option.Law.some.injectivity f).
 Qed.
 
 End fast. (* Weekday.Law.representation.nat0.fast *)
@@ -401,7 +401,7 @@ Module forward. (* Weekday.Law.succession.forward *)
 Theorem inverse : \forall (w : Weekday), prev (next w) = w.
 Proof.
   intro w.
-  match &w with
+  match w with
   | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
   end; quod idem est.
 Qed.
@@ -414,7 +414,7 @@ Module backward. (* Weekday.Law.succession.backward *)
 Theorem inverse : \forall (w : Weekday), next (prev w) = w.
 Proof.
   intro w.
-  match &w with
+  match w with
   | Monday | Tuesday | Wednesday | Thursday | Friday | Saturday | Sunday
   end; quod idem est.
 Qed.
@@ -432,12 +432,12 @@ Proof.
   intros w1 w2.
   unfold equal_to in |- *.
   let proof r
-    := Setoid.Decidable.reflection (represent.nat.fast &w1) (represent.nat.fast &w2).
+    := Setoid.Decidable.reflection (represent.nat.fast w1) (represent.nat.fast w2).
   divide et impera.
   - intro c.
-    ipso (representation.nat.fast.injectivity (modus aequans &r, &c)).
+    ipso (representation.nat.fast.injectivity (modus aequans r, c)).
   - intro e.
-    ipso (modus aequans &r, (congru represent.nat.fast, &e)).
+    ipso (modus aequans r, (congru represent.nat.fast, e)).
 Qed.
 
 End equality. (* Weekday.Law.equality *)
@@ -452,8 +452,8 @@ Theorem transitivity
       Precedes w1 w2 -> Precedes w2 w3 -> Precedes w1 w3.
 Proof.
   intros w1 w2 w3 h1 h2.
-  unfold Precedes in &h1, &h2 |- *.
-  ipso (Nat.Fast.Law.order.strict.transitivity &h1 &h2).
+  unfold Precedes in h1, h2 |- *.
+  ipso (Nat.Fast.Law.order.strict.transitivity h1 h2).
 Qed.
 
 
@@ -462,7 +462,7 @@ Theorem irreflexivity : \forall (w : Weekday), \neg (Precedes w w).
 Proof.
   intro w.
   unfold Precedes in |- *.
-  ipso (Nat.Fast.Law.order.strict.irreflexivity (represent.nat.fast &w)).
+  ipso (Nat.Fast.Law.order.strict.irreflexivity (represent.nat.fast w)).
 Qed.
 
 (* Weekday.Law.order.strict.trichotomy *)
@@ -472,12 +472,12 @@ Theorem trichotomy
 Proof.
   intros w1 w2.
   let proof t
-    := Nat.Fast.Law.order.strict.trichotomy (represent.nat.fast &w1) (represent.nat.fast &w2).
-  match &t : Disjunction with | introduction_left less | introduction_right rest end.
-  - disj &less, _.
-  - match &rest : Disjunction with | introduction_left equal | introduction_right greater end.
-    + ipso (_ \disj ((representation.nat.fast.injectivity &equal) \disj _)).
-    + ipso (_ \disj (_ \disj &greater)).
+    := Nat.Fast.Law.order.strict.trichotomy (represent.nat.fast w1) (represent.nat.fast w2).
+  match t : Disjunction with | introduction_left less | introduction_right rest end.
+  - disj less, _.
+  - match rest : Disjunction with | introduction_left equal | introduction_right greater end.
+    + ipso (_ \disj ((representation.nat.fast.injectivity equal) \disj _)).
+    + ipso (_ \disj (_ \disj greater)).
 Qed.
 
 (* Weekday.Law.order.strict.reflection *)
@@ -486,7 +486,7 @@ Theorem reflection
 Proof.
   intros w1 w2.
   unfold precedes, Precedes in |- *.
-  ipso (Ordered.reflection (represent.nat.fast &w1) (represent.nat.fast &w2)).
+  ipso (Ordered.reflection (represent.nat.fast w1) (represent.nat.fast w2)).
 Qed.
 
 End strict. (* Weekday.Law.order.strict *)

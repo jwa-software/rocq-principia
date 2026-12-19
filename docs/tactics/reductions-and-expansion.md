@@ -33,10 +33,10 @@ None of them computes further than its rule: `2 + 1` stays `2 + 1`, which `simpl
 
 ```
 <places>      ::=  |- *  |  <hypotheses>  |  <hypotheses> |- *  |  *
-<hypotheses>  ::=  &h, &h2, ...
+<hypotheses>  ::=  h, h2, ...
 ```
 
-Every tactic names the places it acts on after `to`: hypotheses by `&` and their names, the goal by `|- *`, all of them by `*`. With
+After `to`, write the names of the hypotheses, `|- *` for the goal or `*` for all of them. A hypothesis takes `&` only if a global of the same name is in scope. With
 
 ```
   m, k : Nat0
@@ -48,10 +48,10 @@ Every tactic names the places it acts on after `to`: hypotheses by `&` and their
 
 | Line | Result |
 |:---|:---|
-| `apply β-reduction to &h.` | `h : m + 1 = k`. `j` and the goal do not change. |
-| `apply β-reduction to &h, &j.` | `h : m + 1 = k` and `j : k * 2 = m`. The goal does not change. |
+| `apply β-reduction to h.` | `h : m + 1 = k`. `j` and the goal do not change. |
+| `apply β-reduction to h, j.` | `h : m + 1 = k` and `j : k * 2 = m`. The goal does not change. |
 | <code>apply β-reduction to &#124;- *.</code> | The goal is `m + m = k`. `h` and `j` do not change. |
-| <code>apply β-reduction to &amp;h &#124;- *.</code> | `h : m + 1 = k`, and the goal is `m + m = k`. `j` does not change. |
+| <code>apply β-reduction to h &#124;- *.</code> | `h : m + 1 = k`, and the goal is `m + m = k`. `j` does not change. |
 | `apply β-reduction to *.` | `h`, `j` and the goal all change. |
 
 ---
@@ -88,7 +88,7 @@ apply δ-reduction? <definitions> to <places>.
 
 <definitions>  ::=  <definition>, <definition>, ...
 <definition>   ::=  a name (double)  |  a local definition (&x)  |  a notation head ((\neg _))
-<place> at <n> ::=  &h at <n>  |  |- * at <n>, the at <n> left out where every occurrence is meant
+<place> at <n> ::=  h at <n>  |  |- * at <n>, the at <n> left out where every occurrence is meant
 ```
 
 The definitions named after the rule are replaced by their bodies in the places named, and nothing else changes. With `Definition double := fun (n : Nat0) . n + n`:
@@ -107,8 +107,8 @@ After `apply δ-reduction double to |- *.`:
 
 `unfold double in |- *` would give `3 + 3 = 6`, since it applies β too. Here `apply β-reduction to |- *.` takes that step.
 
-- **Several definitions**: `apply δ-reduction double, triple to &h.` replaces both.
-- **One occurrence**: an occurrence, counted from one, follows its place: `apply δ-reduction double to &h at 2.` replaces only the second `double` in `h`, and `apply δ-reduction double to &h1 at 3, &h2 at 1, &h3 |- * at 2.` the third in `h1`, the first in `h2`, every one in `h3` and the second in the goal. An occurrence can follow a place only when one definition is named, since with several, "the third" names none.
+- **Several definitions**: `apply δ-reduction double, triple to h.` replaces both.
+- **One occurrence**: an occurrence, counted from one, follows its place: `apply δ-reduction double to h at 2.` replaces only the second `double` in `h`, and `apply δ-reduction double to h1 at 3, h2 at 1, h3 |- * at 2.` the third in `h1`, the first in `h2`, every one in `h3` and the second in the goal. An occurrence can follow a place only when one definition is named, since with several, "the third" names none.
 - **A notation**: the head of a notation is written with holes, `apply δ-reduction (\neg _) to |- *.`, as with `unfold`.
 - **A local definition**: a definition of the context, such as the one `let x := e in |- *.` makes, is named by `&x`: `apply δ-reduction &x to |- *.` writes `e` back for `x`.
 
@@ -127,7 +127,7 @@ Every `match` in the places named whose object is a constructor written out beco
   h : match Some 5 with | Some x => x + 1 | None => 0 end = n
 ```
 
-After `apply ι-reduction to &h.`:
+After `apply ι-reduction to h.`:
 
 ```
   h : 5 + 1 = n
@@ -198,7 +198,7 @@ After `apply η-expansion f to |- *.`:
   map (fun x : A . f x) l = map g l
 ```
 
-It serves where a law is stated with a `fun` and the goal holds the bare function, so that the goal takes the form the law rewrites. The function is named, and an occurrence may follow its place, as with `apply δ-reduction`: `apply η-expansion f to &h at 2.`
+It serves where a law is stated with a `fun` and the goal holds the bare function, so that the goal takes the form the law rewrites. The function is named, and an occurrence may follow its place, as with `apply δ-reduction`: `apply η-expansion f to h at 2.`
 
 ---
 
@@ -214,14 +214,14 @@ Each tactic fails when a place named has nothing for its rule, so that a line ne
 
 | Line | Cause | Message |
 |:---|:---|:---|
-| `apply β-reduction to &h.` | `h` holds no `fun` applied to an argument | `beta-reduction: no beta-redex occurs in h` |
-| `apply δ-reduction double to &h.` | `h` does not contain `double` | `delta-reduction: double does not occur in h` |
-| `apply δ-reduction double, triple to &h at 2.` | an occurrence with two definitions | `delta-reduction: an occurrence needs one definition` |
-| `apply ι-reduction to &h.` | no `match` or `fix` in `h` has a constructor as its object | `iota-reduction: no iota-redex occurs in h` |
-| `apply ζ-reduction to &h.` | `h` holds no `let` | `zeta-reduction: no let occurs in h` |
-| `apply η-expansion f to &h.` | `h` does not contain `f` | `eta-expansion: f does not occur in h` |
+| `apply β-reduction to h.` | `h` holds no `fun` applied to an argument | `beta-reduction: no beta-redex occurs in h` |
+| `apply δ-reduction double to h.` | `h` does not contain `double` | `delta-reduction: double does not occur in h` |
+| `apply δ-reduction double, triple to h at 2.` | an occurrence with two definitions | `delta-reduction: an occurrence needs one definition` |
+| `apply ι-reduction to h.` | no `match` or `fix` in `h` has a constructor as its object | `iota-reduction: no iota-redex occurs in h` |
+| `apply ζ-reduction to h.` | `h` holds no `let` | `zeta-reduction: no let occurs in h` |
+| `apply η-expansion f to h.` | `h` does not contain `f` | `eta-expansion: f does not occur in h` |
 | <code>apply η-expansion n to &#124;- *.</code> | `n` is no function | `eta-expansion: n is no function` |
 
 ---
 
-*Last revision: 2026-12-18*
+*Last revision: 2026-12-19*

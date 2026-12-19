@@ -42,7 +42,7 @@ After a `;`, `quod est absurdum` treats each goal by itself.
   A
 ```
 
-`match &h with | e | f end.` gives two goals:
+`match h with | e | f end.` gives two goals:
 
 ```
 2 goals
@@ -58,7 +58,7 @@ goal 2 is:
   A
 ```
 
-`match &h with | e | f end; quod est absurdum.` closes both in one line. The first goal is closed by `e`, the second by `f`.
+`match h with | e | f end; quod est absurdum.` closes both in one line. The first goal is closed by `e`, the second by `f`.
 
 ---
 
@@ -108,7 +108,7 @@ Of `a : A` and `n : ~ A`, neither is impossible by itself:
   B
 ```
 
-`quod est absurdum.` stops with an error. After `let proof falso := &n &a.`:
+`quod est absurdum.` stops with an error. After `let proof falso := n a.`:
 
 ```
   A, B : Prop
@@ -133,7 +133,7 @@ The same holds for the premises of a goal. Of the goal `forall A B : Prop, A -> 
 Example december : \forall (m : Month), Month.next m = Month.January -> m = Month.December.
 Proof.
   intros m e.
-  match &m with | | | | | | | | | | | | end; quod est absurdum?.
+  match m with | | | | | | | | | | | | end; quod est absurdum?.
 ```
 
 Eleven of the twelve goals are closed. One goal is left, for the lines below:
@@ -156,11 +156,11 @@ With `, sed fusius` after it, the tactic prints one line for each goal. The comm
 | `quod est absurdum sed fusius.` | `a : A`, `f : Falsum` | ``quod est absurdum: `f : Falsum` is absurd`` |
 | `quod est absurdum sed fusius.` | `h : Assert false` | ``quod est absurdum: `h : (Assert false)` is absurd`` |
 | `quod est absurdum, sed fusius.` | An empty context, goal `~ 1%n = 2%n` | ``quod est absurdum: the premise `H : (1%n = 2%n)` is absurd`` |
-| <code>match &amp;h with &#124; e &#124; f end; quod est absurdum sed fusius.</code> | `h : 1%n = 2%n \/ Falsum` | ``quod est absurdum: `e : (1%n = 2%n)` is absurd``, then ``quod est absurdum: `f : Falsum` is absurd`` |
+| <code>match h with &#124; e &#124; f end; quod est absurdum sed fusius.</code> | `h : 1%n = 2%n \/ Falsum` | ``quod est absurdum: `e : (1%n = 2%n)` is absurd``, then ``quod est absurdum: `f : Falsum` is absurd`` |
 | `quod est absurdum? sed fusius.` | `a : A`, `f : A -> B` | `quod est absurdum: the context holds no absurdity`. The goal stays, and there is no error. |
 
 - Rocq prints a statement that is not one name in parentheses.
-- A line with `sed fusius` prints in every build. It is for the time of writing: the proof that is kept has `quod est absurdum.`, or `ex &e quodlibet.` with the item named.
+- A line with `sed fusius` prints in every build. It is for the time of writing: the proof that is kept has `quod est absurdum.`, or `ex e quodlibet.` with the item named.
 
 ---
 
@@ -178,7 +178,7 @@ With `, sed fusius` after it, the tactic prints one line for each goal. The comm
 ## Limits
 
 - An item is tried as it stands. `quod est absurdum` does not put `n : ~ A` to `a : A`.
-- An equation that is impossible only after a case analysis is not found. `e : Nat.add n 1 = 1%n` needs `match &n` first.
+- An equation that is impossible only after a case analysis is not found. `e : Nat.add n 1 = 1%n` needs `match n` first.
 - The line does not name the item that it uses. `sed fusius` shows it.
 
 ---
@@ -195,4 +195,4 @@ The header of [`theories/Tactic/QUOD_EST_ABSURDUM.v`](../../theories/Tactic/QUOD
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-19*

@@ -35,7 +35,7 @@ Theorem meeting
       R x z -> R y z -> R x y.
 Proof.
   intros A R S T x y z h1 h2.
-  ipso (Transitive.transitivity &x &z &y &h1 (Symmetric.symmetry &y &z &h2)).
+  ipso (Transitive.transitivity x z y h1 (Symmetric.symmetry y z h2)).
 Qed.
 
 Definition meeting_of_propositions
@@ -148,4 +148,4 @@ The orders and the lattices are relations with several of these properties at on
 
 ---
 
-*Last revision: 2026-12-16*
+*Last revision: 2026-12-19*

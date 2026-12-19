@@ -41,7 +41,7 @@ Theorem composition
       = map (g \compose f) (\identity) x.
 Proof.
   intros F T A B C D f g x.
-  ipso (Bifunctor.composition &A &D &B &D &C &D &f (\identity) &g (\identity) &x).
+  ipso (Bifunctor.composition A D B D C D f (\identity) g (\identity) x).
 Qed.
 
 End left. (* Bifunctor.Law.mapping.left *)
@@ -57,7 +57,7 @@ Theorem composition
       = map (\identity) (g \compose f) x.
 Proof.
   intros F T A B C D f g x.
-  ipso (Bifunctor.composition &A &B &A &C &A &D (\identity) &f (\identity) &g &x).
+  ipso (Bifunctor.composition A B A C A D (\identity) f (\identity) g x).
 Qed.
 
 End right. (* Bifunctor.Law.mapping.right *)
@@ -74,10 +74,10 @@ Theorem commutation
 Proof.
   intros F T A B C D f g x.
   let proof first
-    := Bifunctor.composition &A &B &A &D &C &D (\identity) &g &f (\identity) &x.
+    := Bifunctor.composition A B A D C D (\identity) g f (\identity) x.
   let proof second
-    := Bifunctor.composition &A &B &C &B &C &D &f (\identity) (\identity) &g &x.
-  ipso (trans &first, (symm &second)).
+    := Bifunctor.composition A B C B C D f (\identity) (\identity) g x.
+  ipso (trans first, (symm second)).
 Qed.
 
 End mapping. (* Bifunctor.Law.mapping *)

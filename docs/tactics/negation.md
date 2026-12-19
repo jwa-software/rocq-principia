@@ -28,7 +28,7 @@ Proof.
   ~ A /\ ~ B
 ```
 
-After `de morgan &h |- k.`, the result is in the context with the name `k`:
+After `de morgan h |- k.`, the result is in the context with the name `k`:
 
 ```
   A, B : Prop
@@ -38,7 +38,7 @@ After `de morgan &h |- k.`, the result is in the context with the name `k`:
   ~ A /\ ~ B
 ```
 
-After `de morgan in &h.` in place of that line, `h` itself changes:
+After `de morgan in h.` in place of that line, `h` itself changes:
 
 ```
   A, B : Prop
@@ -53,11 +53,11 @@ After `de morgan in &h.` in place of that line, `h` itself changes:
 
 | Rule | From | Gives | Full name |
 |:---|:---|:---|:---|
-| `dni &a` | `a : A` | `~ ~ A` | Double negation introduction |
-| `tnr &h` | `h : ~ ~ ~ A` | `~ A` | Triple negation reduction |
-| `de morgan &h` | `h : ~ (A \/ B)` | `~ A /\ ~ B` | De Morgan's law |
-| `de morgan &h` | `h : ~ forsome n : Nat, P n` | `forall n : Nat, ~ P n` | The same law, for `forsome` |
-| `dne &h` | `h : ~ ~ A` | `A` | Double negation elimination |
+| `dni a` | `a : A` | `~ ~ A` | Double negation introduction |
+| `tnr h` | `h : ~ ~ ~ A` | `~ A` | Triple negation reduction |
+| `de morgan h` | `h : ~ (A \/ B)` | `~ A /\ ~ B` | De Morgan's law |
+| `de morgan h` | `h : ~ forsome n : Nat, P n` | `forall n : Nat, ~ P n` | The same law, for `forsome` |
+| `dne h` | `h : ~ ~ A` | `A` | Double negation elimination |
 
 ---
 
@@ -65,18 +65,18 @@ After `de morgan in &h.` in place of that line, `h` itself changes:
 
 **With `|- <name>` a rule is a tactic that adds its result to the context.** The name must be new.
 
-**Without `|-` and without `in`, a rule is a term.** It is a proof of the result, and it stands where a proof stands: `ipso (dni &a).`, `ipso (tnr &h).`, `ipso (de morgan &h).`, `let proof k := de morgan &h.`
+**Without `|-` and without `in`, a rule is a term.** It is a proof of the result, and it stands where a proof stands: `ipso (dni a).`, `ipso (tnr h).`, `ipso (de morgan h).`, `let proof k := de morgan h.`
 
 **With `in <place>` a rule changes a statement where it stands.** It adds nothing.
 
 | Line | Before | After |
 |:---|:---|:---|
-| `dni in &a.` | `a : A` | `a : ~ ~ A` |
-| `tnr in &h.` | `h : ~ ~ ~ A` | `h : ~ A` |
-| `de morgan in &h.` | `h : ~ (A \/ B)` | `h : ~ A /\ ~ B` |
-| `dne in &h.` | `h : ~ ~ A` | `h : A` |
+| `dni in a.` | `a : A` | `a : ~ ~ A` |
+| `tnr in h.` | `h : ~ ~ ~ A` | `h : ~ A` |
+| `de morgan in h.` | `h : ~ (A \/ B)` | `h : ~ A /\ ~ B` |
+| `dne in h.` | `h : ~ ~ A` | `h : A` |
 
-Several hypotheses are separated by commas, and <code>&#124;- *</code> is the goal: `dni in &a, &b.`, `de morgan in &h |- *.`
+Several hypotheses are separated by commas, and <code>&#124;- *</code> is the goal: `dni in a, b.`, `de morgan in h |- *.`
 
 ---
 
@@ -109,7 +109,7 @@ Axioms:
 Classical.excluded.middle : forall P : Prop, P \/ ~ P
 ```
 
-Without that import, `ipso (dne &h).` is an error: `Unknown interpretation for notation "dne _".`
+Without that import, `ipso (dne h).` is an error: `Unknown interpretation for notation "dne _".`
 
 ---
 
@@ -132,20 +132,20 @@ A message that does not start with the name of a rule is Rocq's.
 
 | Line | State | Message |
 |:---|:---|:---|
-| `de morgan in &h.` | `h : ~ (A /\ B)` | `de morgan: ~ (A /\ B) does not split constructively, since it does not say which of A and B fails` |
-| `de morgan in &h.` | `h : ~ (forall n : Nat, P n)` | `de morgan: ~ (forall x, P x) does not split constructively, since it does not say which x fails` |
-| `de morgan in &h.` | `h : ~ (A -> B)` | `de morgan: expects a hypothesis of the shape ~ (A \/ B) or ~ (forsome x, P x)` |
+| `de morgan in h.` | `h : ~ (A /\ B)` | `de morgan: ~ (A /\ B) does not split constructively, since it does not say which of A and B fails` |
+| `de morgan in h.` | `h : ~ (forall n : Nat, P n)` | `de morgan: ~ (forall x, P x) does not split constructively, since it does not say which x fails` |
+| `de morgan in h.` | `h : ~ (A -> B)` | `de morgan: expects a hypothesis of the shape ~ (A \/ B) or ~ (forsome x, P x)` |
 | <code>de morgan in &#124;- *.</code> | The goal is `~ (A /\ B)` | `de morgan: a goal ~ (A /\ B) is left alone, since ~ A \/ ~ B may not be provable where it is` |
 | <code>de morgan in &#124;- *.</code> | The goal is `~ (forall n : Nat, P n)` | `de morgan: a goal ~ (forall x, P x) is left alone, since forsome x, ~ P x may not be provable where it is` |
 | <code>de morgan in &#124;- *.</code> | The goal is `A \/ B` | `de morgan: expects a goal of the shape ~ (A \/ B) or ~ (forsome x, P x)` |
 | <code>dni in &#124;- *.</code> | The goal is `A` | `dni: expects a goal of the shape ~ ~ A` |
-| `ipso (dni &a).` | `a : A`, and the goal is `~ ~ B` | `The term "Negation.Law.double.introduction a" has type "~ ~ A" while it is expected to have type "~ ~ B" (cannot unify "A" and "B").` |
-| <code>dni &amp;a &#124;- a.</code> | `a` is in the context | `a is already used.` |
-| `tnr in &h.` | `h : ~ ~ A` | <code>tnr: expects ~ ~ ~ A, since ~ ~ A &#124;- A in general is not constructive</code> |
-| <code>tnr &amp;h &#124;- a.</code> | `h : ~ ~ A` | `The term "h" has type "~ ~ A" while it is expected to have type "~ ~ ~ ?A".` |
+| `ipso (dni a).` | `a : A`, and the goal is `~ ~ B` | `The term "Negation.Law.double.introduction a" has type "~ ~ A" while it is expected to have type "~ ~ B" (cannot unify "A" and "B").` |
+| <code>dni a &#124;- a.</code> | `a` is in the context | `a is already used.` |
+| `tnr in h.` | `h : ~ ~ A` | <code>tnr: expects ~ ~ ~ A, since ~ ~ A &#124;- A in general is not constructive</code> |
+| <code>tnr h &#124;- a.</code> | `h : ~ ~ A` | `The term "h" has type "~ ~ A" while it is expected to have type "~ ~ ~ ?A".` |
 | <code>tnr in &#124;- *.</code> | The goal is `A` | `tnr: expects a goal of the shape ~ A` |
-| `dne in &h.` | `h : ~ A` | `dne: expects ~ ~ A` |
-| <code>dne &amp;h &#124;- a.</code> | `h : ~ A` | `The term "h" has type "~ A" while it is expected to have type "~ ~ ?A".` |
+| `dne in h.` | `h : ~ A` | `dne: expects ~ ~ A` |
+| <code>dne h &#124;- a.</code> | `h : ~ A` | `The term "h" has type "~ A" while it is expected to have type "~ ~ ?A".` |
 
 ---
 
@@ -169,4 +169,4 @@ The headers of [`DNI.v`](../../theories/Core/Tactic/DNI.v), [`TNR.v`](../../theo
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-19*

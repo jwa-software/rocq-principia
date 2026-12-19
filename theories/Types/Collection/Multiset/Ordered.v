@@ -433,10 +433,10 @@ Proof.
   mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
   ipso
     (trans
-      (Nat0.Fast.Law.conversion.incrementation (&n \into \Nat0.Fast)),
+      (Nat0.Fast.Law.conversion.incrementation (n \into \Nat0.Fast)),
       (trans
-        (Nat0.Law.incrementation.specification (&n \into \Nat0.Fast \into \Nat0)),
-        (Nat0.Law.addition.commutativity 1%n0 (&n \into \Nat0.Fast \into \Nat0)))).
+        (Nat0.Law.incrementation.specification (n \into \Nat0.Fast \into \Nat0)),
+        (Nat0.Law.addition.commutativity 1%n0 (n \into \Nat0.Fast \into \Nat0)))).
 Qed.
 
 (* A count less one is zero where its decrement has nothing. *)
@@ -457,7 +457,7 @@ Proof.
   unfold (_ \sub _) in |- *.
   simpl.
   unfold Nat.Fast.sub in |- *.
-  match (Nat.Fast.difference &n Nat.Fast.Unity) : Nat.Fast.Difference with
+  match (Nat.Fast.difference n Nat.Fast.Unity) : Nat.Fast.Difference with
   | Less
   | Equal
   | Greater d
@@ -473,23 +473,23 @@ Lemma surplus
       -> Nat.Fast.sub.saturating c b = d.
 Proof.
   intros c b d e.
-  unfold Nat0.Fast.sub.saturating in &e.
-  unfold (_ \sub _) in &e.
-  simpl &e.
+  unfold Nat0.Fast.sub.saturating in e.
+  unfold (_ \sub _) in e.
+  simpl e.
   unfold Nat.Fast.sub.saturating in |- *.
   unfold (_ \sub _) in |- *.
   simpl.
   unfold Nat.Fast.sub in |- *.
-  extro &e.
-  match (Nat.Fast.difference &c &b) : Nat.Fast.Difference with
+  extro e.
+  match (Nat.Fast.difference c b) : Nat.Fast.Difference with
   | Less
   | Equal
   | Greater p
   end; intro e.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - exue &e |- pd.
-    ipso &pd.
+  - ex e quodlibet.
+  - ex e quodlibet.
+  - exue e |- pd.
+    ipso pd.
 Qed.
 
 (* The value at [u] of the pairs that pass [p] is the value at [u] where it passes [p]. *)
@@ -509,20 +509,20 @@ Lemma filtered
         end.
 Proof.
   intros A E R O p u m.
-  match (Map.Ordered.find &u (Map.Ordered.filter &p &m)) with | None | Some v end |- f.
-  - match (Map.Ordered.find &u &m) with | None | Some n end |- g.
+  match (Map.Ordered.find u (Map.Ordered.filter p m)) with | None | Some v end |- f.
+  - match (Map.Ordered.find u m) with | None | Some n end |- g.
     + quod idem est.
-    + match (&p &u &n) with | true | false end |- t.
+    + match (p u n) with | true | false end |- t.
       * let proof h
-          := modus aequans (Map.Ordered.Law.filtering.retrieval &p &u &n &m), (&g \conj &t).
-        leibniz &f in &h.
-        ex &h quodlibet.
+          := modus aequans (Map.Ordered.Law.filtering.retrieval p u n m), (g \conj t).
+        leibniz f in h.
+        ex h quodlibet.
       * quod idem est.
-  - modus aequans (Map.Ordered.Law.filtering.retrieval &p &u &v &m), &f |- both.
-    match &both : Conjunction with | introduction g t end.
-    leibniz &g in |- *.
+  - modus aequans (Map.Ordered.Law.filtering.retrieval p u v m), f |- both.
+    match both : Conjunction with | introduction g t end.
+    leibniz g in |- *.
     simpl.
-    leibniz &t in |- *.
+    leibniz t in |- *.
     quod idem est.
 Qed.
 
@@ -546,79 +546,79 @@ Lemma expansion
           l.
 Proof.
   intros A E R O u l.
-  match &l with | Nil | Cons q (l' by IH) end by List.induction.
+  match l with | Nil | Cons q (l' by IH) end by List.induction.
   - intro s.
     quod idem est.
   - intro s.
-    let proof s0 := simpl &s.
-    match &s0 : Conjunction with | introduction above s' end.
-    let proof r := &IH &s'.
+    let proof s0 := simpl s.
+    match s0 : Conjunction with | introduction above s' end.
+    let proof r := IH s'.
     simpl.
     leibniz
       (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero
-        (\fun (p : &A \Product Multiplicity) .
-          Support.iverson Nat0.Fast.Zero ((\pi_2 p) \into \Nat0.Fast) ((\pi_1 p) == &u))
-        &q &l')
+        (\fun (p : A \Product Multiplicity) .
+          Support.iverson Nat0.Fast.Zero ((\pi_2 p) \into \Nat0.Fast) ((\pi_1 p) == u))
+        q l')
       in |- *.
     apply \beta-reduction to |- *.
-    match (&u <=> (\pi_1 &q)) with | Less | Equal | Greater end |- c.
-    + modus aequans (Ordered.Law.comparison.strict.specification &u (\pi_1 &q)), &c |- uq.
-      modus aequans (Ordered.reflection &u (\pi_1 &q)), &uq |- uq'.
+    match (u <=> (\pi_1 q)) with | Less | Equal | Greater end |- c.
+    + modus aequans (Ordered.Law.comparison.strict.specification u (\pi_1 q)), c |- uq.
+      modus aequans (Ordered.reflection u (\pi_1 q)), uq |- uq'.
       let proof ul
         := List.Law.quantification.all.monotonicity
-            (\fun (x : &A \Product Multiplicity) (h : ((\pi_1 &q) \precedes (\pi_1 x)) = true) .
-              Ordered.Law.order.strict.transitivity &u (\pi_1 &q) (\pi_1 x) &uq' h)
-            &above.
-      leibniz (Map.Ordered.Law.list.search.lower &u &l' &ul) in &r.
-      lemma qu : ((\pi_1 &q) == &u) = false.
+            (\fun (x : A \Product Multiplicity) (h : ((\pi_1 q) \precedes (\pi_1 x)) = true) .
+              Ordered.Law.order.strict.transitivity u (\pi_1 q) (\pi_1 x) uq' h)
+            above.
+      leibniz (Map.Ordered.Law.list.search.lower u l' ul) in r.
+      lemma qu : ((\pi_1 q) == u) = false.
       {
-        lemma n : \neg ((\pi_1 &q) = &u).
+        lemma n : \neg ((\pi_1 q) = u).
         {
           intro e.
-          leibniz &e in &uq.
-          ex (Ordered.irreflexivity &u &uq) quodlibet.
+          leibniz e in uq.
+          ex (Ordered.irreflexivity u uq) quodlibet.
         }
-        ipso (modus aequans (Setoid.Decidable.Law.equality.refutation (\pi_1 &q) &u), &n).
+        ipso (modus aequans (Setoid.Decidable.Law.equality.refutation (\pi_1 q) u), n).
       }
-      leibniz &qu in |- *.
-      leibniz (symm &r) in |- *.
+      leibniz qu in |- *.
+      leibniz (symm r) in |- *.
       quod idem est.
-    + modus aequans (Ordered.Law.comparison.equality.specification &u (\pi_1 &q)), &c |- uq.
-      leibniz (symm &uq) in &above.
-      leibniz (Map.Ordered.Law.list.search.lower &u &l' &above) in &r.
-      lemma qu : ((\pi_1 &q) == &u) = true.
+    + modus aequans (Ordered.Law.comparison.equality.specification u (\pi_1 q)), c |- uq.
+      leibniz (symm uq) in above.
+      leibniz (Map.Ordered.Law.list.search.lower u l' above) in r.
+      lemma qu : ((\pi_1 q) == u) = true.
       {
-        ipso (modus aequans (Setoid.Decidable.reflection (\pi_1 &q) &u), (symm &uq)).
+        ipso (modus aequans (Setoid.Decidable.reflection (\pi_1 q) u), (symm uq)).
       }
-      leibniz &qu in |- *.
-      leibniz (symm &r) in |- *.
-      match (Nat0.Fast.Law.addition.identity ((\pi_2 &q) \into \Nat0.Fast)) : Conjunction with
+      leibniz qu in |- *.
+      leibniz (symm r) in |- *.
+      match (Nat0.Fast.Law.addition.identity ((\pi_2 q) \into \Nat0.Fast)) : Conjunction with
       | introduction _ z
       end.
-      ipso (symm &z).
+      ipso (symm z).
     + modus aequans
-        (Ordered.Law.comparison.strict.transposition.specification &u (\pi_1 &q)), &c |- qu.
-      lemma qu' : ((\pi_1 &q) == &u) = false.
+        (Ordered.Law.comparison.strict.transposition.specification u (\pi_1 q)), c |- qu.
+      lemma qu' : ((\pi_1 q) == u) = false.
       {
-        lemma n : \neg ((\pi_1 &q) = &u).
+        lemma n : \neg ((\pi_1 q) = u).
         {
           intro e.
-          leibniz &e in &qu.
-          ex (Ordered.irreflexivity &u &qu) quodlibet.
+          leibniz e in qu.
+          ex (Ordered.irreflexivity u qu) quodlibet.
         }
-        ipso (modus aequans (Setoid.Decidable.Law.equality.refutation (\pi_1 &q) &u), &n).
+        ipso (modus aequans (Setoid.Decidable.Law.equality.refutation (\pi_1 q) u), n).
       }
-      leibniz &qu' in |- *.
-      leibniz &r in |- *.
+      leibniz qu' in |- *.
+      leibniz r in |- *.
       match
         (Nat0.Fast.Law.addition.identity
           (List.fold.map (\add) Nat0.Fast.Zero
-            (\fun (q : &A \Product Multiplicity) .
-              Support.iverson Nat0.Fast.Zero ((\pi_2 q) \into \Nat0.Fast) ((\pi_1 q) == &u))
-            &l')) : Conjunction with
+            (\fun (q : A \Product Multiplicity) .
+              Support.iverson Nat0.Fast.Zero ((\pi_2 q) \into \Nat0.Fast) ((\pi_1 q) == u))
+            l')) : Conjunction with
       | introduction z _
       end.
-      ipso (symm &z).
+      ipso (symm z).
 Qed.
 
 (* Merging two lists of pairs, the counts at a shared key added, keeps the sum of all counts. *)
@@ -636,53 +636,53 @@ Lemma merging
           (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) l2).
 Proof.
   intros A E R O l1.
-  match &l1 with | Nil | Cons p (l1' by IH1) end by List.induction.
+  match l1 with | Nil | Cons p (l1' by IH1) end by List.induction.
   - intro l2.
     match
       (Nat0.Fast.Law.addition.identity
         (List.fold.map (\add) Nat0.Fast.Zero
-          (\fun (q : &A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) &l2))
+          (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) l2))
       : Conjunction with
     | introduction z _
     end.
-    ipso (symm &z).
+    ipso (symm z).
   - intro l2.
-    match &l2 with | Nil | Cons q (l2' by IH2) end by List.induction.
+    match l2 with | Nil | Cons q (l2' by IH2) end by List.induction.
     + match
         (Nat0.Fast.Law.addition.identity
           (List.fold.map (\add) Nat0.Fast.Zero
-            (\fun (q : &A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) (&p :: &l1')))
+            (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) (p :: l1')))
         : Conjunction with
       | introduction _ z
       end.
-      ipso (symm &z).
-    + leibniz (Map.Ordered.Law.list.merging.case.recurrence (\add) &p &q &l1' &l2') in |- *.
-      match ((\pi_1 &p) <=> (\pi_1 &q)) with | Less | Equal | Greater end.
-      * leibniz (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : &A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) &p &l1') in |- *.
+      ipso (symm z).
+    + leibniz (Map.Ordered.Law.list.merging.case.recurrence (\add) p q l1' l2') in |- *.
+      match ((\pi_1 p) <=> (\pi_1 q)) with | Less | Equal | Greater end.
+      * leibniz (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) p l1') in |- *.
         ipso
           (trans (List.Law.folding.map.case.recurrence _ _ _ _ _),
           (trans
-            (congru ((\add) ((\pi_2 &p) \into \Nat0.Fast)), (&IH1 (&q :: &l2'))),
+            (congru ((\add) ((\pi_2 p) \into \Nat0.Fast)), (IH1 (q :: l2'))),
             (symm (Nat0.Fast.Law.addition.associativity _ _ _)))).
       * leibniz
-          -> (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : &A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) &p &l1'),
-          -> (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : &A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) &q &l2')
+          -> (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) p l1'),
+          -> (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) q l2')
           in |- *.
         ipso
           (trans (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero
-                  (\fun (q : &A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast))
-                  ((\pi_1 &p) \product ((\pi_2 &p) \add (\pi_2 &q)))
-                  (Map.Ordered.list.merge (\add) &l1' &l2')),
+                  (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast))
+                  ((\pi_1 p) \product ((\pi_2 p) \add (\pi_2 q)))
+                  (Map.Ordered.list.merge (\add) l1' l2')),
           (trans
             (congru
-              ((\add) (((\pi_2 &p) \into \Nat0.Fast) \add ((\pi_2 &q) \into \Nat0.Fast))),
-              (&IH1 &l2')),
+              ((\add) (((\pi_2 p) \into \Nat0.Fast) \add ((\pi_2 q) \into \Nat0.Fast))),
+              (IH1 l2')),
             (interchange _ _ _ _))).
-      * leibniz (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : &A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) &q &l2') in |- *.
+      * leibniz (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) q l2') in |- *.
         ipso
           (trans (List.Law.folding.map.case.recurrence _ _ _ _ _),
           (trans
-            (congru ((\add) ((\pi_2 &q) \into \Nat0.Fast)), &IH2),
+            (congru ((\add) ((\pi_2 q) \into \Nat0.Fast)), IH2),
             (left_commutativity _ _ _))).
 Qed.
 
@@ -696,25 +696,25 @@ Theorem extensionality
       (\forall (u : A), count u x = count u y) -> x = y.
 Proof.
   intros A E R O x y.
-  match &x : T with | introduction m1 end.
-  match &y : T with | introduction m2 end.
+  match x : T with | introduction m1 end.
+  match y : T with | introduction m2 end.
   intro h.
-  lemma same : \forall (k : &A), Map.Ordered.find k &m1 = Map.Ordered.find k &m2.
+  lemma same : \forall (k : A), Map.Ordered.find k m1 = Map.Ordered.find k m2.
   {
     intro k.
-    let proof c := &h &k.
-    unfold count in &c.
-    extro &c.
-    match (Map.Ordered.find &k &m1) with | None | Some a end;
-      match (Map.Ordered.find &k &m2) with | None | Some b end; intro c.
+    let proof c := h k.
+    unfold count in c.
+    extro c.
+    match (Map.Ordered.find k m1) with | None | Some a end;
+      match (Map.Ordered.find k m2) with | None | Some b end; intro c.
     - quod idem est.
-    - ex &c quodlibet.
-    - ex &c quodlibet.
-    - exue &c |- ab.
-      leibniz &ab in |- *.
+    - ex c quodlibet.
+    - ex c quodlibet.
+    - exue c |- ab.
+      leibniz ab in |- *.
       quod idem est.
   }
-  ipso (congru Multiset.Ordered.introduction, (Map.Ordered.Law.extensionality &m1 &m2 &same)).
+  ipso (congru Multiset.Ordered.introduction, (Map.Ordered.Law.extensionality m1 m2 same)).
 Qed.
 
 (* Multiset.Ordered.Law.equality.reflection *)
@@ -724,17 +724,17 @@ Theorem reflection
       equal_to x y = true \Biconditional x = y.
 Proof.
   intros A E R O x y.
-  match &x : T with | introduction m1 end.
-  match &y : T with | introduction m2 end.
+  match x : T with | introduction m1 end.
+  match y : T with | introduction m2 end.
   unfold equal_to in |- *.
-  let proof r := Comparable.Law.equality.reflection &m1 &m2.
+  let proof r := Comparable.Law.equality.reflection m1 m2.
   divide et impera.
   - intro e.
-    modus aequans &r, &e |- same.
-    ipso (congru Multiset.Ordered.introduction, &same).
+    modus aequans r, e |- same.
+    ipso (congru Multiset.Ordered.introduction, same).
   - intro e.
-    exue &e |- same.
-    ipso (modus aequans &r, &same).
+    exue e |- same.
+    ipso (modus aequans r, same).
 Qed.
 
 End equality. (* Multiset.Ordered.Law.equality *)
@@ -772,18 +772,18 @@ Theorem specification
 Proof.
   intros A E R O a u.
   unfold count, singleton in |- *.
-  match (&a == &u) with | true | false end |- c.
-  - modus aequans (Setoid.Decidable.reflection &a &u), &c |- d.
-    leibniz &d in |- *.
-    leibniz (Map.Ordered.Law.insertion.retrieval &u Nat.Fast.Unity \empty) in |- *.
+  match (a == u) with | true | false end |- c.
+  - modus aequans (Setoid.Decidable.reflection a u), c |- d.
+    leibniz d in |- *.
+    leibniz (Map.Ordered.Law.insertion.retrieval u Nat.Fast.Unity \empty) in |- *.
     quod idem est.
-  - modus aequans (Setoid.Decidable.Law.equality.refutation &a &u), &c |- d.
-    lemma n : \neg (&u = &a).
+  - modus aequans (Setoid.Decidable.Law.equality.refutation a u), c |- d.
+    lemma n : \neg (u = a).
     {
-      ipso &d.
+      ipso d.
     }
     leibniz
-      (Map.Ordered.Law.insertion.independence &u &a Nat.Fast.Unity \empty &n)
+      (Map.Ordered.Law.insertion.independence u a Nat.Fast.Unity \empty n)
       in |- *.
     quod idem est.
 Qed.
@@ -800,28 +800,28 @@ Theorem specification
       = count u x \add Support.iverson Nat0.Fast.Zero 1%nat0_fast (a == u).
 Proof.
   intros A E R O a x u.
-  match &x : T with | introduction m end.
+  match x : T with | introduction m end.
   unfold insert, count in |- *.
-  match (&a == &u) with | true | false end |- c.
-  - modus aequans (Setoid.Decidable.reflection &a &u), &c |- d.
-    leibniz &d in |- *.
+  match (a == u) with | true | false end |- c.
+  - modus aequans (Setoid.Decidable.reflection a u), c |- d.
+    leibniz d in |- *.
     unfold Support.iverson in |- *.
-    match (Map.Ordered.find &u &m) with | None | Some n end.
-    + leibniz (Map.Ordered.Law.insertion.retrieval &u Nat.Fast.Unity &m) in |- *.
+    match (Map.Ordered.find u m) with | None | Some n end.
+    + leibniz (Map.Ordered.Law.insertion.retrieval u Nat.Fast.Unity m) in |- *.
       quod idem est.
-    + leibniz (Map.Ordered.Law.insertion.retrieval &u (\increment &n) &m) in |- *.
-      ipso (increment_addition &n).
-  - modus aequans (Setoid.Decidable.Law.equality.refutation &a &u), &c |- d.
-    lemma n : \neg (&u = &a).
+    + leibniz (Map.Ordered.Law.insertion.retrieval u (\increment n) m) in |- *.
+      ipso (increment_addition n).
+  - modus aequans (Setoid.Decidable.Law.equality.refutation a u), c |- d.
+    lemma n : \neg (u = a).
     {
-      ipso &d.
+      ipso d.
     }
     unfold Support.iverson in |- *.
-    match (Map.Ordered.find &a &m) with | None | Some k end.
-    + leibniz (Map.Ordered.Law.insertion.independence &u &a Nat.Fast.Unity &m &n) in |- *.
-      match (Map.Ordered.find &u &m) with | None | Some v end; quod idem est.
-    + leibniz (Map.Ordered.Law.insertion.independence &u &a (\increment &k) &m &n) in |- *.
-      match (Map.Ordered.find &u &m) with | None | Some v end; quod idem est.
+    match (Map.Ordered.find a m) with | None | Some k end.
+    + leibniz (Map.Ordered.Law.insertion.independence u a Nat.Fast.Unity m n) in |- *.
+      match (Map.Ordered.find u m) with | None | Some v end; quod idem est.
+    + leibniz (Map.Ordered.Law.insertion.independence u a (\increment k) m n) in |- *.
+      match (Map.Ordered.find u m) with | None | Some v end; quod idem est.
 Qed.
 
 End insertion. (* Multiset.Ordered.Law.insertion *)
@@ -837,34 +837,34 @@ Theorem specification
           (Support.iverson Nat0.Fast.Zero 1%nat0_fast (a == u)).
 Proof.
   intros A E R O a x u.
-  match &x : T with | introduction m end.
+  match x : T with | introduction m end.
   unfold remove, count in |- *.
-  match (&a == &u) with | true | false end |- c.
-  - modus aequans (Setoid.Decidable.reflection &a &u), &c |- d.
-    leibniz &d in |- *.
+  match (a == u) with | true | false end |- c.
+  - modus aequans (Setoid.Decidable.reflection a u), c |- d.
+    leibniz d in |- *.
     unfold Support.iverson in |- *.
-    match (Map.Ordered.find &u &m) with | None | Some n end |- f.
-    + leibniz &f in |- *.
+    match (Map.Ordered.find u m) with | None | Some n end |- f.
+    + leibniz f in |- *.
       quod idem est.
-    + leibniz (saturating_decrement &n) in |- *.
-      match (\decrement &n) with | None | Some n' end.
-      * leibniz (Map.Ordered.Law.removal.absence &u &m) in |- *.
+    + leibniz (saturating_decrement n) in |- *.
+      match (\decrement n) with | None | Some n' end.
+      * leibniz (Map.Ordered.Law.removal.absence u m) in |- *.
         quod idem est.
-      * leibniz (Map.Ordered.Law.insertion.retrieval &u &n' &m) in |- *.
+      * leibniz (Map.Ordered.Law.insertion.retrieval u n' m) in |- *.
         quod idem est.
-  - modus aequans (Setoid.Decidable.Law.equality.refutation &a &u), &c |- d.
-    lemma n : \neg (&u = &a).
+  - modus aequans (Setoid.Decidable.Law.equality.refutation a u), c |- d.
+    lemma n : \neg (u = a).
     {
-      ipso &d.
+      ipso d.
     }
     unfold Support.iverson in |- *.
-    match (Map.Ordered.find &a &m) with | None | Some k end.
-    + match (Map.Ordered.find &u &m) with | None | Some v end; quod idem est.
-    + match (\decrement &k) with | None | Some k' end.
-      * leibniz (Map.Ordered.Law.removal.independence &u &a &m &n) in |- *.
-        match (Map.Ordered.find &u &m) with | None | Some v end; quod idem est.
-      * leibniz (Map.Ordered.Law.insertion.independence &u &a &k' &m &n) in |- *.
-        match (Map.Ordered.find &u &m) with | None | Some v end; quod idem est.
+    match (Map.Ordered.find a m) with | None | Some k end.
+    + match (Map.Ordered.find u m) with | None | Some v end; quod idem est.
+    + match (\decrement k) with | None | Some k' end.
+      * leibniz (Map.Ordered.Law.removal.independence u a m n) in |- *.
+        match (Map.Ordered.find u m) with | None | Some v end; quod idem est.
+      * leibniz (Map.Ordered.Law.insertion.independence u a k' m n) in |- *.
+        match (Map.Ordered.find u m) with | None | Some v end; quod idem est.
 Qed.
 
 End removal. (* Multiset.Ordered.Law.removal *)
@@ -878,12 +878,12 @@ Theorem specification
       count u (union x y) = count u x \add count u y.
 Proof.
   intros A E R O x y u.
-  match &x : T with | introduction m1 end.
-  match &y : T with | introduction m2 end.
+  match x : T with | introduction m1 end.
+  match y : T with | introduction m2 end.
   unfold union, count in |- *.
-  leibniz (Map.Ordered.Law.union.retrieval (\add) &u &m1 &m2) in |- *.
-  match (Map.Ordered.find &u &m1) with | None | Some a end;
-    match (Map.Ordered.find &u &m2) with | None | Some b end; quod idem est.
+  leibniz (Map.Ordered.Law.union.retrieval (\add) u m1 m2) in |- *.
+  match (Map.Ordered.find u m1) with | None | Some a end;
+    match (Map.Ordered.find u m2) with | None | Some b end; quod idem est.
 Qed.
 
 End union. (* Multiset.Ordered.Law.union *)
@@ -897,21 +897,21 @@ Theorem specification
       count u (intersection x y) = \min (count u x) (count u y).
 Proof.
   intros A E R O x y u.
-  match &x : T with | introduction m1 end.
-  match &y : T with | introduction m2 end.
+  match x : T with | introduction m1 end.
+  match y : T with | introduction m2 end.
   unfold intersection, count in |- *.
-  leibniz (Map.Ordered.Law.intersection.retrieval (\min) &u &m1 &m2) in |- *.
-  match (Map.Ordered.find &u &m1) with | None | Some a end;
-    match (Map.Ordered.find &u &m2) with | None | Some b end; try? [quod idem est].
+  leibniz (Map.Ordered.Law.intersection.retrieval (\min) u m1 m2) in |- *.
+  match (Map.Ordered.find u m1) with | None | Some a end;
+    match (Map.Ordered.find u m2) with | None | Some b end; try? [quod idem est].
   lemma facto
-    : ((\min &a &b) \into \Nat0.Fast) = \min (&a \into \Nat0.Fast) (&b \into \Nat0.Fast).
+    : ((\min a b) \into \Nat0.Fast) = \min (a \into \Nat0.Fast) (b \into \Nat0.Fast).
   {
     unfold (\min) in |- *.
     let proof e
-      : ((&b \into \Nat0.Fast) \precedes (&a \into \Nat0.Fast)) = (&b \precedes &a)
+      : ((b \into \Nat0.Fast) \precedes (a \into \Nat0.Fast)) = (b \precedes a)
       := Identity.reflexivity _.
-    leibniz &e in |- *.
-    match (&b \precedes &a) with | true | false end; quod idem est.
+    leibniz e in |- *.
+    match (b \precedes a) with | true | false end; quod idem est.
   }
   ipso facto.
 Qed.
@@ -928,24 +928,24 @@ Proof.
   - intro h.
     divide et impera.
     + intro u.
-      let proof b := &h &u.
-      leibniz (intersection.specification &x &y &u) in &b.
+      let proof b := h u.
+      leibniz (intersection.specification x y u) in b.
       ipso
-        (Closure.Reflexive.Law.transitivity _ _ _ &b
-          (Ordered.Law.minimum.left.projection (count &u &x) (count &u &y))).
+        (Closure.Reflexive.Law.transitivity _ _ _ b
+          (Ordered.Law.minimum.left.projection (count u x) (count u y))).
     + intro u.
-      let proof b := &h &u.
-      leibniz (intersection.specification &x &y &u) in &b.
+      let proof b := h u.
+      leibniz (intersection.specification x y u) in b.
       ipso
-        (Closure.Reflexive.Law.transitivity _ _ _ &b
-          (Ordered.Law.minimum.right.projection (count &u &x) (count &u &y))).
+        (Closure.Reflexive.Law.transitivity _ _ _ b
+          (Ordered.Law.minimum.right.projection (count u x) (count u y))).
   - intro h.
-    match &h : Conjunction with | introduction zx zy end.
+    match h : Conjunction with | introduction zx zy end.
     intro u.
-    leibniz (intersection.specification &x &y &u) in |- *.
+    leibniz (intersection.specification x y u) in |- *.
     ipso
       (Ordered.Law.minimum.universality
-        (count &u &z) (count &u &x) (count &u &y) (&zx &u) (&zy &u)).
+        (count u z) (count u x) (count u y) (zx u) (zy u)).
 Qed.
 
 End intersection. (* Multiset.Ordered.Law.intersection *)
@@ -959,21 +959,21 @@ Theorem specification
       count u (supremum x y) = \max (count u x) (count u y).
 Proof.
   intros A E R O x y u.
-  match &x : T with | introduction m1 end.
-  match &y : T with | introduction m2 end.
+  match x : T with | introduction m1 end.
+  match y : T with | introduction m2 end.
   unfold supremum, count in |- *.
-  leibniz (Map.Ordered.Law.union.retrieval (\max) &u &m1 &m2) in |- *.
-  match (Map.Ordered.find &u &m1) with | None | Some a end;
-    match (Map.Ordered.find &u &m2) with | None | Some b end; try? [quod idem est].
+  leibniz (Map.Ordered.Law.union.retrieval (\max) u m1 m2) in |- *.
+  match (Map.Ordered.find u m1) with | None | Some a end;
+    match (Map.Ordered.find u m2) with | None | Some b end; try? [quod idem est].
   lemma facto
-    : ((\max &a &b) \into \Nat0.Fast) = \max (&a \into \Nat0.Fast) (&b \into \Nat0.Fast).
+    : ((\max a b) \into \Nat0.Fast) = \max (a \into \Nat0.Fast) (b \into \Nat0.Fast).
   {
     unfold (\max) in |- *.
     let proof e
-      : ((&a \into \Nat0.Fast) \precedes (&b \into \Nat0.Fast)) = (&a \precedes &b)
+      : ((a \into \Nat0.Fast) \precedes (b \into \Nat0.Fast)) = (a \precedes b)
       := Identity.reflexivity _.
-    leibniz &e in |- *.
-    match (&a \precedes &b) with | true | false end; quod idem est.
+    leibniz e in |- *.
+    match (a \precedes b) with | true | false end; quod idem est.
   }
   ipso facto.
 Qed.
@@ -989,24 +989,24 @@ Proof.
   - intro h.
     divide et impera.
     + intro u.
-      let proof b := &h &u.
-      leibniz (supremum.specification &x &y &u) in &b.
+      let proof b := h u.
+      leibniz (supremum.specification x y u) in b.
       ipso
         (Closure.Reflexive.Law.transitivity _ _ _
-          (Ordered.Law.maximum.left.injection (count &u &x) (count &u &y)) &b).
+          (Ordered.Law.maximum.left.injection (count u x) (count u y)) b).
     + intro u.
-      let proof b := &h &u.
-      leibniz (supremum.specification &x &y &u) in &b.
+      let proof b := h u.
+      leibniz (supremum.specification x y u) in b.
       ipso
         (Closure.Reflexive.Law.transitivity _ _ _
-          (Ordered.Law.maximum.right.injection (count &u &x) (count &u &y)) &b).
+          (Ordered.Law.maximum.right.injection (count u x) (count u y)) b).
   - intro h.
-    match &h : Conjunction with | introduction xz yz end.
+    match h : Conjunction with | introduction xz yz end.
     intro u.
-    leibniz (supremum.specification &x &y &u) in |- *.
+    leibniz (supremum.specification x y u) in |- *.
     ipso
       (Ordered.Law.maximum.universality
-        (count &u &z) (count &u &x) (count &u &y) (&xz &u) (&yz &u)).
+        (count u z) (count u x) (count u y) (xz u) (yz u)).
 Qed.
 
 Module left. (* Multiset.Ordered.Law.supremum.left *)
@@ -1021,24 +1021,24 @@ Theorem intersection
 Proof.
   intros A E R O x y z.
   lemma same
-    : \forall (u : &A),
-        count u (intersection &x (supremum &y &z))
-        = count u (supremum (intersection &x &y) (intersection &x &z)).
+    : \forall (u : A),
+        count u (intersection x (supremum y z))
+        = count u (supremum (intersection x y) (intersection x z)).
   {
     intro u.
     leibniz
-      -> (intersection.specification &x (supremum &y &z) &u),
-      -> (supremum.specification &y &z &u),
-      -> (supremum.specification (intersection &x &y) (intersection &x &z) &u),
-      -> (intersection.specification &x &y &u),
-      -> (intersection.specification &x &z &u)
+      -> (intersection.specification x (supremum y z) u),
+      -> (supremum.specification y z u),
+      -> (supremum.specification (intersection x y) (intersection x z) u),
+      -> (intersection.specification x y u),
+      -> (intersection.specification x z u)
       in |- *.
     ipso
       (Lattice.Law.equivalence.antisymmetry _ _
         (Lattice.Distributive.Law.meeting.left.distributivity.over.joining
-          (count &u &x) (count &u &y) (count &u &z))).
+          (count u x) (count u y) (count u z))).
   }
-  ipso (equality.extensionality _ _ &same).
+  ipso (equality.extensionality _ _ same).
 Qed.
 
 End distributivity. (* Multiset.Ordered.Law.supremum.left.distributivity *)
@@ -1056,29 +1056,29 @@ Theorem specification
       count u (difference x y) = Nat0.Fast.sub.saturating (count u x) (count u y).
 Proof.
   intros A E R O x y u.
-  match &x : T with | introduction m1 end.
-  match &y : T with | introduction m2 end.
+  match x : T with | introduction m1 end.
+  match y : T with | introduction m2 end.
   unfold difference in |- *.
   let proof r
     := filtered
-        (\fun (a : &A) (_ : Multiplicity) .
+        (\fun (a : A) (_ : Multiplicity) .
           Support.test Nat0.Fast.Zero
             (Nat0.Fast.sub.saturating
-              (count a (Multiset.Ordered.introduction &m1))
-              (count a (Multiset.Ordered.introduction &m2))))
-        &u (Map.Ordered.union Nat.Fast.sub.saturating &m1 &m2).
+              (count a (Multiset.Ordered.introduction m1))
+              (count a (Multiset.Ordered.introduction m2))))
+        u (Map.Ordered.union Nat.Fast.sub.saturating m1 m2).
   unfold count at 1 in |- *.
-  leibniz &r in |- *.
-  leibniz (Map.Ordered.Law.union.retrieval Nat.Fast.sub.saturating &u &m1 &m2) in |- *.
+  leibniz r in |- *.
+  leibniz (Map.Ordered.Law.union.retrieval Nat.Fast.sub.saturating u m1 m2) in |- *.
   simpl.
-  match (Map.Ordered.find &u &m1) with | None | Some c end;
-    match (Map.Ordered.find &u &m2) with | None | Some b end; try? [quod idem est].
-  match (Nat0.Fast.sub.saturating (&c \into \Nat0.Fast) (&b \into \Nat0.Fast)) : Nat0.Fast with
+  match (Map.Ordered.find u m1) with | None | Some c end;
+    match (Map.Ordered.find u m2) with | None | Some b end; try? [quod idem est].
+  match (Nat0.Fast.sub.saturating (c \into \Nat0.Fast) (b \into \Nat0.Fast)) : Nat0.Fast with
   | Zero
   | Positive d
   end |- e.
   - quod idem est.
-  - ipso (congru (\into \Nat0.Fast), (surplus &c &b &d &e)).
+  - ipso (congru (\into \Nat0.Fast), (surplus c b d e)).
 Qed.
 
 End difference. (* Multiset.Ordered.Law.difference *)
@@ -1104,33 +1104,33 @@ Theorem reflection
 Proof.
   intros A E R O x y.
   let proof r
-    : included_in &x &y = true \Biconditional difference &x &y = \empty
-    := equality.reflection (difference &x &y) \empty.
+    : included_in x y = true \Biconditional difference x y = \empty
+    := equality.reflection (difference x y) \empty.
   divide et impera.
   - intros i a.
-    modus aequans &r, &i |- k.
+    modus aequans r, i |- k.
     let proof e
-      : count &a (difference &x &y) = count &a \empty
-      := congru (count &a), &k.
+      : count a (difference x y) = count a \empty
+      := congru (count a), k.
     leibniz
-      -> (difference.specification &x &y &a),
-      -> (empty.counting &a)
-      in &e.
-    mutatis mutandis (\Nat0.Fast -> \Nat0) in &e |- *.
-    ipso (modus aequans (Nat0.Law.subtraction.saturating.zero.specification _ _), &e).
+      -> (difference.specification x y a),
+      -> (empty.counting a)
+      in e.
+    mutatis mutandis (\Nat0.Fast -> \Nat0) in e |- *.
+    ipso (modus aequans (Nat0.Law.subtraction.saturating.zero.specification _ _), e).
   - intro l.
-    lemma same : \forall (a : &A), count a (difference &x &y) = count a \empty.
+    lemma same : \forall (a : A), count a (difference x y) = count a \empty.
     {
       intro a.
       leibniz
-        -> (difference.specification &x &y &a),
-        -> (empty.counting &a)
+        -> (difference.specification x y a),
+        -> (empty.counting a)
         in |- *.
-      let proof h := &l &a.
-      mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
-      ipso (Nat0.Law.subtraction.saturating.truncation &h).
+      let proof h := l a.
+      mutatis mutandis (\Nat0.Fast -> \Nat0) in h |- *.
+      ipso (Nat0.Law.subtraction.saturating.truncation h).
     }
-    ipso (modus aequans &r, (equality.extensionality _ _ &same)).
+    ipso (modus aequans r, (equality.extensionality _ _ same)).
 Qed.
 
 (* Multiset.Ordered.Law.inclusion.reflexivity *)
@@ -1140,7 +1140,7 @@ Theorem reflexivity
 Proof.
   intros A E R O x.
   intro a.
-  ipso (Closure.Reflexive.Law.reflexivity (count &a &x)).
+  ipso (Closure.Reflexive.Law.reflexivity (count a x)).
 Qed.
 
 (* Multiset.Ordered.Law.inclusion.transitivity *)
@@ -1151,7 +1151,7 @@ Theorem transitivity
 Proof.
   intros A E R O x y z xy yz.
   intro a.
-  ipso (Closure.Reflexive.Law.transitivity _ _ _ (&xy &a) (&yz &a)).
+  ipso (Closure.Reflexive.Law.transitivity _ _ _ (xy a) (yz a)).
 Qed.
 
 (* Two multisets included in each other are the same multiset. *)
@@ -1162,12 +1162,12 @@ Theorem antisymmetry
       x \included_in y -> y \included_in x -> x = y.
 Proof.
   intros A E R O x y xy yx.
-  lemma same : \forall (a : &A), count a &x = count a &y.
+  lemma same : \forall (a : A), count a x = count a y.
   {
     intro a.
-    ipso (Antisymmetric.antisymmetry (count &a &x) (count &a &y) (&xy &a) (&yx &a)).
+    ipso (Antisymmetric.antisymmetry (count a x) (count a y) (xy a) (yx a)).
   }
-  ipso (equality.extensionality &x &y &same).
+  ipso (equality.extensionality x y same).
 Qed.
 
 (* Multiset.Ordered.Law.inclusion.bottom *)
@@ -1177,9 +1177,9 @@ Theorem bottom
 Proof.
   intros A E R O x.
   intro a.
-  leibniz (empty.counting &a) in |- *.
+  leibniz (empty.counting a) in |- *.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
-  ipso (Nat0.Law.order.bottom (count &a &x \into \Nat0)).
+  ipso (Nat0.Law.order.bottom (count a x \into \Nat0)).
 Qed.
 
 End inclusion. (* Multiset.Ordered.Law.inclusion *)
@@ -1204,21 +1204,21 @@ Theorem reflection
 Proof.
   intros A E R O a x.
   lemma decided
-    : belongs_to &a &x = true \Biconditional \neg (count &a &x = Nat0.Fast.Zero).
+    : belongs_to a x = true \Biconditional \neg (count a x = Nat0.Fast.Zero).
   {
-    match &x : T with | introduction m end.
+    match x : T with | introduction m end.
     unfold belongs_to, Map.Ordered.belongs_to, count in |- *.
-    match (Map.Ordered.find &a &m) with | None | Some n end.
+    match (Map.Ordered.find a m) with | None | Some n end.
     - divide et impera.
       + quod est absurdum.
       + intro h.
-        ex (&h (refl Nat0.Fast.Zero)) quodlibet.
+        ex (h (refl Nat0.Fast.Zero)) quodlibet.
     - divide et impera.
       + quod est absurdum.
       + intro h.
         quod idem est.
   }
-  ipso (Biconditional.Law.transitivity (Assert.Law.specification (belongs_to &a &x)) &decided).
+  ipso (Biconditional.Law.transitivity (Assert.Law.specification (belongs_to a x)) decided).
 Qed.
 
 End membership. (* Multiset.Ordered.Law.membership *)
@@ -1233,10 +1233,10 @@ Theorem specification
       = Support.iverson Nat0.Fast.Zero 1%nat0_fast (belongs_to u x).
 Proof.
   intros A E R O x u.
-  match &x : T with | introduction m end.
+  match x : T with | introduction m end.
   unfold distinct, count, belongs_to, Map.Ordered.belongs_to in |- *.
-  leibniz (Map.Ordered.Law.mapping.search ((\left) Nat.Fast.Unity) &u &m) in |- *.
-  match (Map.Ordered.find &u &m) with | None | Some n end; quod idem est.
+  leibniz (Map.Ordered.Law.mapping.search ((\left) Nat.Fast.Unity) u m) in |- *.
+  match (Map.Ordered.find u m) with | None | Some n end; quod idem est.
 Qed.
 
 End distinct. (* Multiset.Ordered.Law.distinct *)
@@ -1250,11 +1250,11 @@ Theorem specification
       count u (filter p x) = Support.iverson Nat0.Fast.Zero (count u x) (p u).
 Proof.
   intros A E R O p x u.
-  match &x : T with | introduction m end.
+  match x : T with | introduction m end.
   unfold filter, count in |- *.
-  leibniz (filtered (\fun (a : &A) (_ : Multiplicity) . &p a) &u &m) in |- *.
-  match (Map.Ordered.find &u &m) with | None | Some n end;
-    match (&p &u) with | true | false end; quod idem est.
+  leibniz (filtered (\fun (a : A) (_ : Multiplicity) . p a) u m) in |- *.
+  match (Map.Ordered.find u m) with | None | Some n end;
+    match (p u) with | true | false end; quod idem est.
 Qed.
 
 End filtering. (* Multiset.Ordered.Law.filtering *)
@@ -1268,13 +1268,13 @@ Theorem additivity
       \cardinality (union x y) = \cardinality x \add \cardinality y.
 Proof.
   intros A E R O x y.
-  match &x : T with | introduction m1 end.
-  match &y : T with | introduction m2 end.
+  match x : T with | introduction m1 end.
+  match y : T with | introduction m2 end.
   let proof s
     := merging
-        (&m1 \into \List[&A \Product Multiplicity]) (&m2 \into \List[&A \Product Multiplicity]).
-  leibniz (symm (Map.Ordered.Law.union.conversion (\add) &m1 &m2)) in &s.
-  ipso &s.
+        (m1 \into \List[A \Product Multiplicity]) (m2 \into \List[A \Product Multiplicity]).
+  leibniz (symm (Map.Ordered.Law.union.conversion (\add) m1 m2)) in s.
+  ipso s.
 Qed.
 
 (* Multiset.Ordered.Law.size.insertion *)
@@ -1284,30 +1284,30 @@ Theorem insertion
       \cardinality (insert a x) = (\increment \cardinality x).
 Proof.
   intros A E R O a x.
-  lemma k : insert &a &x = union (singleton &a) &x.
+  lemma k : insert a x = union (singleton a) x.
   {
-    lemma same : \forall (u : &A), count u (insert &a &x) = count u (union (singleton &a) &x).
+    lemma same : \forall (u : A), count u (insert a x) = count u (union (singleton a) x).
     {
       intro u.
       leibniz
-        -> (insertion.specification &a &x &u),
-        -> (union.specification (singleton &a) &x &u),
-        -> (singleton.specification &a &u)
+        -> (insertion.specification a x u),
+        -> (union.specification (singleton a) x u),
+        -> (singleton.specification a u)
         in |- *.
       ipso (Nat0.Fast.Law.addition.commutativity _ _).
     }
-    ipso (equality.extensionality _ _ &same).
+    ipso (equality.extensionality _ _ same).
   }
   leibniz
-    -> &k,
-    -> (size.additivity (singleton &a) &x)
+    -> k,
+    -> (size.additivity (singleton a) x)
     in |- *.
   let proof o
-    : \cardinality (singleton &a) = 1%nat0_fast
+    : \cardinality (singleton a) = 1%nat0_fast
     := Identity.reflexivity _.
-  leibniz &o in |- *.
+  leibniz o in |- *.
   mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
-  ipso (symm (Nat0.Law.incrementation.specification ((\cardinality &x) \into \Nat0))).
+  ipso (symm (Nat0.Law.incrementation.specification ((\cardinality x) \into \Nat0))).
 Qed.
 
 End size. (* Multiset.Ordered.Law.size *)
@@ -1327,39 +1327,39 @@ Lemma generality
       = count u x \add List.count (\fun (b : A) . (b == u)) l.
 Proof.
   intros A E R O u l.
-  match &l with | Nil | Cons a (l' by IH) end by List.induction.
+  match l with | Nil | Cons a (l' by IH) end by List.induction.
   - intro x.
     unfold List.fold.left, List.count in |- *.
-    match (Nat0.Fast.Law.addition.identity (count &u &x)) : Conjunction with
+    match (Nat0.Fast.Law.addition.identity (count u x)) : Conjunction with
     | introduction _ r
     end.
-    ipso &r.
+    ipso r.
   - intro x.
     let proof f
-      : List.fold.left (\swap insert) &x (&a :: &l')
-        = List.fold.left (\swap insert) (insert &a &x) &l'
+      : List.fold.left (\swap insert) x (a :: l')
+        = List.fold.left (\swap insert) (insert a x) l'
       := Identity.reflexivity _.
     let proof e
-      : List.count (\fun (b : &A) . (b == &u)) (&a :: &l')
-        = List.count (\fun (b : &A) . (b == &u)) (&a :: [])
-          \add List.count (\fun (b : &A) . (b == &u)) &l'
-      := List.Law.counting.additivity.over.concatenation _ (&a :: []) &l'.
+      : List.count (\fun (b : A) . (b == u)) (a :: l')
+        = List.count (\fun (b : A) . (b == u)) (a :: [])
+          \add List.count (\fun (b : A) . (b == u)) l'
+      := List.Law.counting.additivity.over.concatenation _ (a :: []) l'.
     let proof s
-      : List.count (\fun (b : &A) . (b == &u)) (&a :: [])
-        = Support.iverson Nat0.Fast.Zero 1%nat0_fast (&a == &u)
-      := List.Law.counting.replication _ 1%nat0_fast &a.
+      : List.count (\fun (b : A) . (b == u)) (a :: [])
+        = Support.iverson Nat0.Fast.Zero 1%nat0_fast (a == u)
+      := List.Law.counting.replication _ 1%nat0_fast a.
     leibniz
-      -> &f,
-      -> (&IH (insert &a &x)),
-      -> (insertion.specification &a &x &u),
-      -> &e,
-      -> &s
+      -> f,
+      -> (IH (insert a x)),
+      -> (insertion.specification a x u),
+      -> e,
+      -> s
       in |- *.
     ipso
       (Nat0.Fast.Law.addition.associativity
-        (count &u &x)
-        (Support.iverson Nat0.Fast.Zero 1%nat0_fast (&a == &u))
-        (List.count (\fun (b : &A) . (b == &u)) &l')).
+        (count u x)
+        (Support.iverson Nat0.Fast.Zero 1%nat0_fast (a == u))
+        (List.count (\fun (b : A) . (b == u)) l')).
 Qed.
 
 End accumulator. (* Multiset.Ordered.Law.conversion.from.accumulator *)
@@ -1372,16 +1372,16 @@ Theorem specification
 Proof.
   intros A E R O l u.
   match
-    (Nat0.Fast.Law.addition.identity (List.count (\fun (b : &A) . (b == &u)) &l)) : Conjunction with
+    (Nat0.Fast.Law.addition.identity (List.count (\fun (b : A) . (b == u)) l)) : Conjunction with
   | introduction z _
   end.
-  euclid count &u (&l \into T &A)
-    = (count &u \empty) \add (List.count (\fun (b : &A) . (b == &u)) &l)
-        per conversion.from.accumulator.generality &u &l \empty
-    = Nat0.Fast.Zero \add (List.count (\fun (b : &A) . (b == &u)) &l)
-        per empty.counting &u
-    = List.count (\fun (b : &A) . (b == &u)) &l
-        per &z.
+  euclid count u (l \into T A)
+    = (count u \empty) \add (List.count (\fun (b : A) . (b == u)) l)
+        per conversion.from.accumulator.generality u l \empty
+    = Nat0.Fast.Zero \add (List.count (\fun (b : A) . (b == u)) l)
+        per empty.counting u
+    = List.count (\fun (b : A) . (b == u)) l
+        per z.
 Qed.
 
 End from. (* Multiset.Ordered.Law.conversion.from *)
@@ -1412,47 +1412,47 @@ Theorem specification
       List.count (\fun (b : A) . (b == u)) (x \into \List[A]) = count u x.
 Proof.
   intros A E R O x u.
-  match &x : T with | introduction m end.
+  match x : T with | introduction m end.
   apply \delta-reduction count to |- *.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
-  leibniz (Map.Ordered.Law.conversion.search &u &m) in |- *.
+  leibniz (Map.Ordered.Law.conversion.search u m) in |- *.
   leibniz
-    (expansion &u (&m \into \List[&A \Product Multiplicity]) (Map.Ordered.Law.conversion.order &m))
+    (expansion u (m \into \List[A \Product Multiplicity]) (Map.Ordered.Law.conversion.order m))
     in |- *.
-  leibniz (list.computation &m) in |- *.
-  let ps := &m \into \List[&A \Product Multiplicity] in |- *.
-  let proof ps := &ps.
-  extro &ps.
+  leibniz (list.computation m) in |- *.
+  let ps := m \into \List[A \Product Multiplicity] in |- *.
+  let proof ps := ps.
+  extro ps.
   intro ps.
-  match &ps with | Nil | Cons q (ps' by IH) end by List.induction.
+  match ps with | Nil | Cons q (ps' by IH) end by List.induction.
   - quod idem est.
   - let proof b
-      : (&q :: &ps')
-          \bind (\fun (p : &A \Product Multiplicity) .
+      : (q :: ps')
+          \bind (\fun (p : A \Product Multiplicity) .
                   List.replicate ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p))
-        = List.replicate ((\pi_2 &q) \into \Nat0.Fast) (\pi_1 &q)
-          ++ (&ps'
-              \bind (\fun (p : &A \Product Multiplicity) .
+        = List.replicate ((\pi_2 q) \into \Nat0.Fast) (\pi_1 q)
+          ++ (ps'
+              \bind (\fun (p : A \Product Multiplicity) .
                       List.replicate ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p)))
-      := List.Law.binding.case.recurrence &q &ps'
-          (\fun (p : &A \Product Multiplicity) . List.replicate ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p)).
-    leibniz &b in |- *.
+      := List.Law.binding.case.recurrence q ps'
+          (\fun (p : A \Product Multiplicity) . List.replicate ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p)).
+    leibniz b in |- *.
     leibniz
       (List.Law.counting.additivity.over.concatenation
-        (\fun (b : &A) . (b == &u))
-        (List.replicate ((\pi_2 &q) \into \Nat0.Fast) (\pi_1 &q))
-        (&ps'
-          \bind (\fun (p : &A \Product Multiplicity) .
+        (\fun (b : A) . (b == u))
+        (List.replicate ((\pi_2 q) \into \Nat0.Fast) (\pi_1 q))
+        (ps'
+          \bind (\fun (p : A \Product Multiplicity) .
                   List.replicate ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p))))
       in |- *.
-    leibniz &IH in |- *.
+    leibniz IH in |- *.
     let proof r
-      : List.count (\fun (b : &A) . (b == &u))
-          (List.replicate ((\pi_2 &q) \into \Nat0.Fast) (\pi_1 &q))
-        = Support.iverson Nat0.Fast.Zero ((\pi_2 &q) \into \Nat0.Fast) ((\pi_1 &q) == &u)
-      := List.Law.counting.replication _ ((\pi_2 &q) \into \Nat0.Fast) (\pi_1 &q).
-    leibniz &r in |- *.
+      : List.count (\fun (b : A) . (b == u))
+          (List.replicate ((\pi_2 q) \into \Nat0.Fast) (\pi_1 q))
+        = Support.iverson Nat0.Fast.Zero ((\pi_2 q) \into \Nat0.Fast) ((\pi_1 q) == u)
+      := List.Law.counting.replication _ ((\pi_2 q) \into \Nat0.Fast) (\pi_1 q).
+    leibniz r in |- *.
     ipso (List.Law.folding.map.case.recurrence _ _ _ _ _).
 Qed.
 
@@ -1468,7 +1468,7 @@ Theorem specification
       List.collect (Iterable.seed x) = x \into \List[A].
 Proof.
   intros A E R O x.
-  ipso (List.Law.collection.identity (&x \into \List[&A])).
+  ipso (List.Law.collection.identity (x \into \List[A])).
 Qed.
 
 End iteration. (* Multiset.Ordered.Law.iteration *)
@@ -1484,9 +1484,9 @@ Theorem reflection
       precedes x y = true \Biconditional Precedes x y.
 Proof.
   intros A E R O x y.
-  match &x : T with | introduction m1 end.
-  match &y : T with | introduction m2 end.
-  ipso (Ordered.reflection &m1 &m2).
+  match x : T with | introduction m1 end.
+  match y : T with | introduction m2 end.
+  ipso (Ordered.reflection m1 m2).
 Qed.
 
 (* Multiset.Ordered.Law.order.strict.irreflexivity *)
@@ -1495,8 +1495,8 @@ Theorem irreflexivity
       \neg (Precedes x x).
 Proof.
   intros A E R O x.
-  match &x : T with | introduction m end.
-  ipso (Ordered.irreflexivity &m).
+  match x : T with | introduction m end.
+  ipso (Ordered.irreflexivity m).
 Qed.
 
 (* Multiset.Ordered.Law.order.strict.transitivity *)
@@ -1506,10 +1506,10 @@ Theorem transitivity
       Precedes x y -> Precedes y z -> Precedes x z.
 Proof.
   intros A E R O x y z.
-  match &x : T with | introduction m1 end.
-  match &y : T with | introduction m2 end.
-  match &z : T with | introduction m3 end.
-  ipso (Ordered.transitivity &m1 &m2 &m3).
+  match x : T with | introduction m1 end.
+  match y : T with | introduction m2 end.
+  match z : T with | introduction m3 end.
+  ipso (Ordered.transitivity m1 m2 m3).
 Qed.
 
 (* Multiset.Ordered.Law.order.strict.trichotomy *)
@@ -1519,16 +1519,16 @@ Theorem trichotomy
       Precedes x y \Disjunction x = y \Disjunction Precedes y x.
 Proof.
   intros A E R O x y.
-  match &x : T with | introduction m1 end.
-  match &y : T with | introduction m2 end.
-  match (Ordered.trichotomy &m1 &m2) : Disjunction with
+  match x : T with | introduction m1 end.
+  match y : T with | introduction m2 end.
+  match (Ordered.trichotomy m1 m2) : Disjunction with
   | introduction_left before
   | introduction_right rest
   end.
-  - ipso (&before \disj _).
-  - match &rest : Disjunction with | introduction_left e | introduction_right after end.
-    + ipso (_ \disj ((congru Multiset.Ordered.introduction, &e) \disj _)).
-    + ipso (_ \disj (_ \disj &after)).
+  - ipso (before \disj _).
+  - match rest : Disjunction with | introduction_left e | introduction_right after end.
+    + ipso (_ \disj ((congru Multiset.Ordered.introduction, e) \disj _)).
+    + ipso (_ \disj (_ \disj after)).
 Qed.
 
 End strict. (* Multiset.Ordered.Law.order.strict *)

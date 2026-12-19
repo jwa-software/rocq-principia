@@ -26,7 +26,7 @@ Proof.
   B \/ A
 ```
 
-`A \/ B` has two constructors. The first holds a proof of `A`, the second a proof of `B`. After `match &h with | a | b end.` there are two goals. In the first goal, `a : A` stands in the place of `h`:
+`A \/ B` has two constructors. The first holds a proof of `A`, the second a proof of `B`. After `match h with | a | b end.` there are two goals. In the first goal, `a : A` stands in the place of `h`:
 
 ```
 2 goals
@@ -56,16 +56,16 @@ In the second goal, `b : B` stands in the place of `h`:
 
 | Line | The term | Result |
 |:---|:---|:---|
-| <code>match &amp;h with &#124; a &#124; b end.</code> | `h : A \/ B` | Two goals. The first has `a : A`, the second has `b : B`. |
-| <code>match &amp;h with &#124; a b end.</code> | `h : A /\ B` | One goal, with `a : A` and `b : B`. |
-| <code>match &amp;h with &#124; w p end.</code> | `h : forsome n : Nat, P n` | One goal, with `w : Nat` and `p : P w`. |
-| <code>match &amp;h with &#124; _ b end.</code> | `h : A /\ B` | One goal, with `b : B`. `_` gives no name to the proof of `A`, and the context does not show it. |
-| <code>match &amp;n with &#124; &#124; n' end.</code> | `n : Nat` | Two goals. `One` has no argument, so the first branch is empty. The second goal has `n' : Nat`. |
-| <code>match &amp;n with &#124; One &#124; Successor n' end.</code> | `n : Nat` | The same two goals. Each branch starts with the name of its constructor. |
-| <code>match &amp;h with &#124; introduction_left a &#124; introduction_right b end.</code> | `h : A \/ B` | The same goals as the first line. The constructors of `\/` are `introduction_left` and `introduction_right`. |
-| <code>match &amp;h with &#124; a end.</code> | `h : A /\ B` | One goal, with `a : A` and `H : B`. Rocq selects the name that the branch does not give. |
-| `match &h with end.` | `h : A \/ B` | Two goals. Rocq selects all the names: `H : A` in the first goal, `H : B` in the second. |
-| `match &f with end.` | `f : Falsum` | No goal. `Falsum` has no constructor. |
+| <code>match h with &#124; a &#124; b end.</code> | `h : A \/ B` | Two goals. The first has `a : A`, the second has `b : B`. |
+| <code>match h with &#124; a b end.</code> | `h : A /\ B` | One goal, with `a : A` and `b : B`. |
+| <code>match h with &#124; w p end.</code> | `h : forsome n : Nat, P n` | One goal, with `w : Nat` and `p : P w`. |
+| <code>match h with &#124; _ b end.</code> | `h : A /\ B` | One goal, with `b : B`. `_` gives no name to the proof of `A`, and the context does not show it. |
+| <code>match n with &#124; &#124; n' end.</code> | `n : Nat` | Two goals. `One` has no argument, so the first branch is empty. The second goal has `n' : Nat`. |
+| <code>match n with &#124; One &#124; Successor n' end.</code> | `n : Nat` | The same two goals. Each branch starts with the name of its constructor. |
+| <code>match h with &#124; introduction_left a &#124; introduction_right b end.</code> | `h : A \/ B` | The same goals as the first line. The constructors of `\/` are `introduction_left` and `introduction_right`. |
+| <code>match h with &#124; a end.</code> | `h : A /\ B` | One goal, with `a : A` and `H : B`. Rocq selects the name that the branch does not give. |
+| `match h with end.` | `h : A \/ B` | Two goals. Rocq selects all the names: `H : A` in the first goal, `H : B` in the second. |
+| `match f with end.` | `f : Falsum` | No goal. `Falsum` has no constructor. |
 
 If one branch starts with the name of its constructor, every branch does.
 
@@ -77,10 +77,10 @@ If one branch starts with the name of its constructor, every branch does.
 
 | Line | The term | Result |
 |:---|:---|:---|
-| <code>match &amp;h : Exists with &#124; introduction w p end.</code> | `h : forsome n : Nat, P n` | One goal, with `w : Nat` and `p : P w`. |
-| <code>match &amp;h : Disjunction with &#124; introduction_left a &#124; introduction_right b end.</code> | `h : A \/ B` | Two goals. The first has `a : A`, the second has `b : B`. |
-| <code>match &amp;b : Bool with &#124; true &#124; false end &#124;- e.</code> | `b : Bool` | Two goals. The first has `e : b = true`, the second has `e : b = false`. |
-| <code>match &amp;n : Nat with &#124; One &#124; Successor (n' by IH) end by Nat.induction.</code> | `n : Nat` | The two goals of an induction on `n`. |
+| <code>match h : Exists with &#124; introduction w p end.</code> | `h : forsome n : Nat, P n` | One goal, with `w : Nat` and `p : P w`. |
+| <code>match h : Disjunction with &#124; introduction_left a &#124; introduction_right b end.</code> | `h : A \/ B` | Two goals. The first has `a : A`, the second has `b : B`. |
+| <code>match b : Bool with &#124; true &#124; false end &#124;- e.</code> | `b : Bool` | Two goals. The first has `e : b = true`, the second has `e : b = false`. |
+| <code>match n : Nat with &#124; One &#124; Successor (n' by IH) end by Nat.induction.</code> | `n : Nat` | The two goals of an induction on `n`. |
 
 A line with `: <T>` gives the same goals as the line without it. When `<T>` is not the type of the term, `match` refuses the line.
 
@@ -97,7 +97,7 @@ The state before. `e` uses `b`, and the goal uses `b`:
   c = b
 ```
 
-After `match &b with | | end.` there is one goal for `true` and one for `false`. In the first goal, `true` is written for `b` in `e` and in the goal. `b` is not in the context:
+After `match b with | | end.` there is one goal for `true` and one for `false`. In the first goal, `true` is written for `b` in `e` and in the goal. `b` is not in the context:
 
 ```
 2 goals
@@ -131,7 +131,7 @@ In the second goal, `false` is written for `b`:
   \not \not b = b
 ```
 
-After `match &b with | | end |- e.`, the first goal has `e : b = true`, and `b` stays in the context:
+After `match b with | | end |- e.`, the first goal has `e : b = true`, and `b` stays in the context:
 
 ```
 2 goals
@@ -166,7 +166,7 @@ The second goal has `e : b = false`:
   c = \not b
 ```
 
-After `match (\not &b) with | | end |- e.`, `true` is written for `\not b` in `h` and in the goal. `e` keeps the fact that `\not b` is `true`:
+After `match (\not b) with | | end |- e.`, `true` is written for `\not b` in `h` and in the goal. `e` keeps the fact that `\not b` is `true`:
 
 ```
 2 goals
@@ -210,7 +210,7 @@ Proof.
   Nat.add (Nat.add l m) n = Nat.add l (Nat.add m n)
 ```
 
-After `match &l with | | l' by IH end by Nat.induction.`, the first goal is the goal for `1`:
+After `match l with | | l' by IH end by Nat.induction.`, the first goal is the goal for `1`:
 
 ```
 2 goals
@@ -247,7 +247,7 @@ An argument of a constructor is recursive when its type is the type of the varia
 The branches can start with the names of the constructors:
 
 ```
-  match &l with
+  match l with
   | One
   | Successor (l' by IH)
   end by Nat.induction.
@@ -264,7 +264,7 @@ The state before. `e` uses `n`:
   m = n
 ```
 
-After `match &n with | | n' by IH end by Nat.induction.`, the first goal has `e` for `1`:
+After `match n with | | n' by IH end by Nat.induction.`, the first goal has `e` for `1`:
 
 ```
 2 goals
@@ -292,8 +292,8 @@ The second goal has `e` for `Nat.Successor n'`. `IH` has the statement of `e` fo
 `for <P>` after the eliminator states the property that the induction proves, as a function. `<P>` applied to the variable must be the goal as it is written. On the goal of `associativity`:
 
 ```
-  match &l with | | l' by IH end by Nat.induction
-    for (\fun (k : \Nat) . (k \add &m) \add &n = k \add (&m \add &n)).
+  match l with | | l' by IH end by Nat.induction
+    for (\fun (k : \Nat) . (k \add m) \add n = k \add (m \add n)).
 ```
 
 The two goals are the same as without `for`.
@@ -308,21 +308,21 @@ In the state `A, B : Prop`, `h : A \/ B`, with the goal `B \/ A`, unless the cau
 
 | Line | Cause | Message |
 |:---|:---|:---|
-| <code>match &amp;h with &#124; a end.</code> | One branch, and `\/` has two constructors | `Expects a disjunctive pattern with 2 branches.` |
-| <code>match &amp;h with &#124; introduction_left a end.</code> | The same, with the name of the constructor | `match: one branch per constructor, 2 of them, not 1` |
-| <code>match &amp;h with &#124; a a' &#124; b end.</code> | The first branch has two names, and `introduction_left` has one argument | `match: the branch of introduction_left names 2 where it takes 1` |
-| <code>match &amp;h with &#124; introduction_right b &#124; introduction_left a end.</code> | The branches are not in the order of the constructors | `match: the branches follow the constructors in order, so this one opens with introduction_left, not introduction_right` |
-| <code>match &amp;h with &#124; introduction_left a &#124; b end.</code> | The first branch starts with the name of its constructor, so `match` reads `b` as the name of a constructor | `match: the branches follow the constructors in order, so this one opens with introduction_right, not b` |
-| <code>match &amp;h with &#124; introduction_left a &#124; _ end.</code> | The first branch starts with the name of its constructor, the second with `_` | `match: every branch opens with its constructor's name, or none does; this one needs introduction_right` |
-| <code>match &amp;h : Conjunction with &#124; a b end.</code> | `h` is a disjunction, not a conjunction | `match: the term is not of the type written` |
-| <code>match &amp;h : Nat.LessThan with &#124; a &#124; b end.</code> | `Nat.LessThan` is a relation, not an inductive type | `match: the type written is not an inductive type` |
-| <code>match &amp;h with &#124; A &#124; b end.</code> | `A` is in the context | `A is already used.` |
-| <code>match &amp;h with &#124; a &#124; b end &#124;- h.</code> | `h` is in the context | `h is already used.` |
+| <code>match h with &#124; a end.</code> | One branch, and `\/` has two constructors | `Expects a disjunctive pattern with 2 branches.` |
+| <code>match h with &#124; introduction_left a end.</code> | The same, with the name of the constructor | `match: one branch per constructor, 2 of them, not 1` |
+| <code>match h with &#124; a a' &#124; b end.</code> | The first branch has two names, and `introduction_left` has one argument | `match: the branch of introduction_left names 2 where it takes 1` |
+| <code>match h with &#124; introduction_right b &#124; introduction_left a end.</code> | The branches are not in the order of the constructors | `match: the branches follow the constructors in order, so this one opens with introduction_left, not introduction_right` |
+| <code>match h with &#124; introduction_left a &#124; b end.</code> | The first branch starts with the name of its constructor, so `match` reads `b` as the name of a constructor | `match: the branches follow the constructors in order, so this one opens with introduction_right, not b` |
+| <code>match h with &#124; introduction_left a &#124; _ end.</code> | The first branch starts with the name of its constructor, the second with `_` | `match: every branch opens with its constructor's name, or none does; this one needs introduction_right` |
+| <code>match h : Conjunction with &#124; a b end.</code> | `h` is a disjunction, not a conjunction | `match: the term is not of the type written` |
+| <code>match h : Nat.LessThan with &#124; a &#124; b end.</code> | `Nat.LessThan` is a relation, not an inductive type | `match: the type written is not an inductive type` |
+| <code>match h with &#124; A &#124; b end.</code> | `A` is in the context | `A is already used.` |
+| <code>match h with &#124; a &#124; b end &#124;- h.</code> | `h` is in the context | `h is already used.` |
 | <code>match &amp;k with &#124; a &#124; b end.</code> | `k` is not in the context | `Hypothesis "k" not found` |
-| <code>match &amp;h with &#124; [a b] &#124; c end.</code> | `h : (A /\ B) \/ C`. The first branch splits its argument | `match: a branch takes names and _ only; name the part and match it again` |
-| <code>match &amp;f with &#124; x end.</code> | `f : A -> B`. The type of `f` has no constructors | `Not an inductive definition.` |
-| <code>match Nat0.successor &amp;n with &#124; &#124; end.</code> | `n : Nat0`. The application has no parentheses | `Syntax error: ':' or 'with' expected after [constr] (in [ltac2_expr]).` |
-| <code>match &amp;n with &#124; &#124; n' by IH end.</code> | `n : Nat`. `by` in a branch without `by <eliminator>` after `end` | `match: n' by names an induction hypothesis; add by <eliminator> after end` |
+| <code>match h with &#124; [a b] &#124; c end.</code> | `h : (A /\ B) \/ C`. The first branch splits its argument | `match: a branch takes names and _ only; name the part and match it again` |
+| <code>match f with &#124; x end.</code> | `f : A -> B`. The type of `f` has no constructors | `Not an inductive definition.` |
+| <code>match Nat0.successor n with &#124; &#124; end.</code> | `n : Nat0`. The application has no parentheses | `Syntax error: ':' or 'with' expected after [constr] (in [ltac2_expr]).` |
+| <code>match n with &#124; &#124; n' by IH end.</code> | `n : Nat`. `by` in a branch without `by <eliminator>` after `end` | `match: n' by names an induction hypothesis; add by <eliminator> after end` |
 
 ### Induction
 
@@ -330,22 +330,22 @@ In the state `n : Nat`, with the goal `n = n`, unless the cause gives another st
 
 | Line | Cause | Message |
 |:---|:---|:---|
-| <code>match &amp;n with &#124; &#124; n' end by Nat.induction.</code> | `n'` is recursive and has no `by` | `match: n' is recursive; name its induction hypothesis, n' by <IH>, or drop it, n' by _` |
-| `match &n with end by Nat.induction.` | No branches | `match: name the branches, and each induction hypothesis with by` |
-| <code>match &amp;n with &#124; n' by IH end by Nat.induction.</code> | One branch, and `Nat` has two constructors | `match: one branch per constructor, 2 of them, not 1` |
-| <code>match &amp;n with &#124; &#124; (n' by IH) k end by Nat.induction.</code> | Two names, and `Successor` has one argument | `match: the branch of Successor names 2 where it takes 1` |
-| <code>match &amp;l with &#124; &#124; (a by IH) (l' by IH') end by List.induction.</code> | `l : List Nat`. `a : Nat` is not recursive | `match: a is not recursive, so it has no induction hypothesis to name` |
-| <code>match &amp;n with &#124; &#124; n' by IH end by Nat.Law.addition.commutativity.</code> | The law is not an eliminator | `match: Nat.Law.addition.commutativity is no eliminator: none of its premises is a motive` |
-| <code>match &amp;n with &#124; &#124; n' by IH end by Nat.induction for (\fun (m : \Nat) . m = Nat.One).</code> | The function applied to `n` is `n = Nat.One`, and the goal is `n = n` | `match: the motive applied to n is (n = 1%n), not the goal (n = n)` |
-| <code>match &amp;n with &#124; &#124; n' by IH end by Nat.induction &#124;- e.</code> | `by <eliminator>` and <code>&#124;- e</code> in one line | <code>match: an induction takes no equation; drop &#124;- e</code> |
-| <code>match (Nat.Successor &amp;n) with &#124; &#124; n' by IH end by Nat.induction.</code> | The term is not a variable | `match: an induction takes apart a variable, and (Nat.Successor n) is not one; state the law for a variable, then apply it` |
+| <code>match n with &#124; &#124; n' end by Nat.induction.</code> | `n'` is recursive and has no `by` | `match: n' is recursive; name its induction hypothesis, n' by <IH>, or drop it, n' by _` |
+| `match n with end by Nat.induction.` | No branches | `match: name the branches, and each induction hypothesis with by` |
+| <code>match n with &#124; n' by IH end by Nat.induction.</code> | One branch, and `Nat` has two constructors | `match: one branch per constructor, 2 of them, not 1` |
+| <code>match n with &#124; &#124; (n' by IH) k end by Nat.induction.</code> | Two names, and `Successor` has one argument | `match: the branch of Successor names 2 where it takes 1` |
+| <code>match l with &#124; &#124; (a by IH) (l' by IH') end by List.induction.</code> | `l : List Nat`. `a : Nat` is not recursive | `match: a is not recursive, so it has no induction hypothesis to name` |
+| <code>match n with &#124; &#124; n' by IH end by Nat.Law.addition.commutativity.</code> | The law is not an eliminator | `match: Nat.Law.addition.commutativity is no eliminator: none of its premises is a motive` |
+| <code>match n with &#124; &#124; n' by IH end by Nat.induction for (\fun (m : \Nat) . m = Nat.One).</code> | The function applied to `n` is `n = Nat.One`, and the goal is `n = n` | `match: the motive applied to n is (n = 1%n), not the goal (n = n)` |
+| <code>match n with &#124; &#124; n' by IH end by Nat.induction &#124;- e.</code> | `by <eliminator>` and <code>&#124;- e</code> in one line | <code>match: an induction takes no equation; drop &#124;- e</code> |
+| <code>match (Nat.Successor n) with &#124; &#124; n' by IH end by Nat.induction.</code> | The term is not a variable | `match: an induction takes apart a variable, and (Nat.Successor n) is not one; state the law for a variable, then apply it` |
 
 ---
 
 ## Limits
 
 - A branch does not split an argument. Give the argument a name, and write a second `match` for it.
-- A term that the hypotheses and the goal do not contain is not an error. With the goal `c = c`, `match (\not &b) with | | end.` gives the goal `c = c` twice.
+- A term that the hypotheses and the goal do not contain is not an error. With the goal `c = c`, `match (\not b) with | | end.` gives the goal `c = c` twice.
 - In a proof, and in a file that imports the tactics, Ltac2's own `match ... with ... end` does not parse. This `match` is in its place.
 
 ---
@@ -356,4 +356,4 @@ The header of [`theories/Tactic/MATCH.v`](../../theories/Tactic/MATCH.v).
 
 ---
 
-*Last revision: 2026-12-13*
+*Last revision: 2026-12-19*

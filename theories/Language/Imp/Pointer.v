@@ -401,12 +401,12 @@ Lemma union_absence
       -> Map.Avl.find a h1 = None \Conjunction Map.Avl.find a h0 = None.
 Proof.
   intros h h1 h0 a e n.
-  let proof m := &e &a.
+  let proof m := e a.
   leibniz
-    -> &n,
-    -> (Memory.Heap.Law.union.retrieval &h1 &h0 &a)
-    in &m.
-  match (Map.Avl.find &a &h1) with | | v1 end; match (Map.Avl.find &a &h0) with | | v0 end;
+    -> n,
+    -> (Memory.Heap.Law.union.retrieval h1 h0 a)
+    in m.
+  match (Map.Avl.find a h1) with | | v1 end; match (Map.Avl.find a h0) with | | v0 end;
     try [ipso ((Identity.reflexivity None) \conj (Identity.reflexivity None))
         | quod est absurdum].
 Qed.
@@ -422,12 +422,12 @@ Lemma union_presence
       -> Map.Avl.find a h = Some v.
 Proof.
   intros h h1 h0 a v e f.
-  let proof m := &e &a.
+  let proof m := e a.
   leibniz
-    -> (Memory.Heap.Law.union.retrieval &h1 &h0 &a),
-    -> &f
-    in &m.
-  match (Map.Avl.find &a &h0) with | | w end; ipso &m.
+    -> (Memory.Heap.Law.union.retrieval h1 h0 a),
+    -> f
+    in m.
+  match (Map.Avl.find a h0) with | | w end; ipso m.
 Qed.
 
 (* The union of equivalent heaps is equivalent. *)
@@ -442,12 +442,12 @@ Proof.
   apply \delta-reduction Map.Avl.EquivalentTo to |- *.
   apply \beta-reduction to |- *.
   intro a.
-  euclid Map.Avl.find &a (Memory.Heap.union &h &k)
+  euclid Map.Avl.find a (Memory.Heap.union h k)
     = Option.adjoin (\left)
-        (Map.Avl.find &a &h') (Map.Avl.find &a &k')
-      per Memory.Heap.Law.union.retrieval &h &k &a, &e &a, &f &a
-    = Map.Avl.find &a (Memory.Heap.union &h' &k')
-      per Memory.Heap.Law.union.retrieval &h' &k' &a.
+        (Map.Avl.find a h') (Map.Avl.find a k')
+      per Memory.Heap.Law.union.retrieval h k a, e a, f a
+    = Map.Avl.find a (Memory.Heap.union h' k')
+      per Memory.Heap.Law.union.retrieval h' k' a.
 Qed.
 
 (* A heap equivalent to one disjoint from [k] is disjoint from [k]. *)
@@ -458,11 +458,11 @@ Lemma disjointness_congruence
       Map.Avl.EquivalentTo h h' -> Memory.Heap.DisjointFrom h k -> Memory.Heap.DisjointFrom h' k.
 Proof.
   intros h h' k e d.
-  apply \delta-reduction Memory.Heap.DisjointFrom to &d |- *.
-  apply \beta-reduction to &d |- *.
+  apply \delta-reduction Memory.Heap.DisjointFrom to d |- *.
+  apply \beta-reduction to d |- *.
   intro a.
-  leibniz (symm (&e &a)) in |- *.
-  ipso (&d &a).
+  leibniz (symm (e a)) in |- *.
+  ipso (d a).
 Qed.
 
 (* A union is disjoint from [k] exactly when both of its parts are. *)
@@ -480,33 +480,33 @@ Proof.
   - intro d.
     divide et impera.
     + intro a.
-      match (&d &a) with | n | n end.
+      match (d a) with | n | n end.
       * let proof both
-          := union_absence (Memory.Heap.union &h1 &h2) &h1 &h2 &a
-              (Map.Avl.Law.equivalence.reflexivity _) &n.
-        match &both with | n1 n2 end.
-        disj &n1, _.
-      * disj _, &n.
+          := union_absence (Memory.Heap.union h1 h2) h1 h2 a
+              (Map.Avl.Law.equivalence.reflexivity _) n.
+        match both with | n1 n2 end.
+        disj n1, _.
+      * disj _, n.
     + intro a.
-      match (&d &a) with | n | n end.
+      match (d a) with | n | n end.
       * let proof both
-          := union_absence (Memory.Heap.union &h1 &h2) &h1 &h2 &a
-              (Map.Avl.Law.equivalence.reflexivity _) &n.
-        match &both with | n1 n2 end.
-        disj &n2, _.
-      * disj _, &n.
+          := union_absence (Memory.Heap.union h1 h2) h1 h2 a
+              (Map.Avl.Law.equivalence.reflexivity _) n.
+        match both with | n1 n2 end.
+        disj n2, _.
+      * disj _, n.
   - intros ds a.
-    match &ds with | d1 d2 end.
-    match (&d1 &a) with | n1 | n end.
-    + match (&d2 &a) with | n2 | n end.
-      * let proof m := Memory.Heap.Law.union.retrieval &h1 &h2 &a.
+    match ds with | d1 d2 end.
+    match (d1 a) with | n1 | n end.
+    + match (d2 a) with | n2 | n end.
+      * let proof m := Memory.Heap.Law.union.retrieval h1 h2 a.
         leibniz
-          -> &n1,
-          -> &n2
-          in &m.
-        disj &m, _.
-      * disj _, &n.
-    + disj _, &n.
+          -> n1,
+          -> n2
+          in m.
+        disj m, _.
+      * disj _, n.
+    + disj _, n.
 Qed.
 
 (* Writing a cell of [h1] in [h], equivalent to [union h1 h0], writes it in
@@ -525,53 +525,53 @@ Lemma union_insertion
                         (Memory.Heap.union (Map.Avl.insert (a \product v) h1) h0).
 Proof.
   intros h h1 h0 a v w d e f.
-  lemma n : Map.Avl.find &a &h0 = None.
+  lemma n : Map.Avl.find a h0 = None.
   {
-    match (&d &a) with | n1 | n0 end.
-    - leibniz &f in &n1.
-      ex &n1 quodlibet.
-    - ipso &n0.
+    match (d a) with | n1 | n0 end.
+    - leibniz f in n1.
+      ex n1 quodlibet.
+    - ipso n0.
   }
   divide et impera.
   - apply \delta-reduction Memory.Heap.DisjointFrom to |- *.
     apply \beta-reduction to |- *.
     intro b.
-    match (&b == &a) with | | end |- t.
+    match (b == a) with | | end |- t.
     + let proof q
         := modus aequans
-            (Setoid.Decidable.reflection &b &a), &t.
-      leibniz &q in |- *.
-      disj _, &n.
+            (Setoid.Decidable.reflection b a), t.
+      leibniz q in |- *.
+      disj _, n.
     + let proof q
         := modus aequans
-            (Setoid.Decidable.Law.equality.refutation &b &a), &t.
-      leibniz (Map.Avl.Law.insertion.independence &b &a &v &h1 &q) in |- *.
-      ipso (&d &b).
+            (Setoid.Decidable.Law.equality.refutation b a), t.
+      leibniz (Map.Avl.Law.insertion.independence b a v h1 q) in |- *.
+      ipso (d b).
   - apply \delta-reduction Map.Avl.EquivalentTo to |- *.
     apply \beta-reduction to |- *.
     intro b.
-    match (&b == &a) with | | end |- t.
+    match (b == a) with | | end |- t.
     + let proof q
         := modus aequans
-            (Setoid.Decidable.reflection &b &a), &t.
-      leibniz &q in |- *.
-      let proof l := Map.Avl.Law.insertion.retrieval &a &v &h.
+            (Setoid.Decidable.reflection b a), t.
+      leibniz q in |- *.
+      let proof l := Map.Avl.Law.insertion.retrieval a v h.
       let proof r
-        := union_presence (Memory.Heap.union (Map.Avl.insert (&a \product &v) &h1) &h0)
-            (Map.Avl.insert (&a \product &v) &h1) &h0 &a &v
-            (Map.Avl.Law.equivalence.reflexivity _) (Map.Avl.Law.insertion.retrieval &a &v &h1).
-      ipso (trans &l, (symm &r)).
+        := union_presence (Memory.Heap.union (Map.Avl.insert (a \product v) h1) h0)
+            (Map.Avl.insert (a \product v) h1) h0 a v
+            (Map.Avl.Law.equivalence.reflexivity _) (Map.Avl.Law.insertion.retrieval a v h1).
+      ipso (trans l, (symm r)).
     + let proof q
         := modus aequans
-            (Setoid.Decidable.Law.equality.refutation &b &a), &t.
-      euclid Map.Avl.find &b (Map.Avl.insert (&a \product &v) &h)
+            (Setoid.Decidable.Law.equality.refutation b a), t.
+      euclid Map.Avl.find b (Map.Avl.insert (a \product v) h)
         = Option.adjoin (\left)
-            (Map.Avl.find &b &h1) (Map.Avl.find &b &h0)
-          per Map.Avl.Law.insertion.independence &b &a &v &h &q, &e &b,
-              Memory.Heap.Law.union.retrieval &h1 &h0 &b
-        = Map.Avl.find &b (Memory.Heap.union (Map.Avl.insert (&a \product &v) &h1) &h0)
-          per Map.Avl.Law.insertion.independence &b &a &v &h1 &q,
-              Memory.Heap.Law.union.retrieval (Map.Avl.insert (&a \product &v) &h1) &h0 &b.
+            (Map.Avl.find b h1) (Map.Avl.find b h0)
+          per Map.Avl.Law.insertion.independence b a v h q, e b,
+              Memory.Heap.Law.union.retrieval h1 h0 b
+        = Map.Avl.find b (Memory.Heap.union (Map.Avl.insert (a \product v) h1) h0)
+          per Map.Avl.Law.insertion.independence b a v h1 q,
+              Memory.Heap.Law.union.retrieval (Map.Avl.insert (a \product v) h1) h0 b.
 Qed.
 
 (* Freeing a cell of [h1] in [h], equivalent to [union h1 h0], frees it in
@@ -588,56 +588,56 @@ Lemma union_removal
                       (Map.Avl.remove a h) (Memory.Heap.union (Map.Avl.remove a h1) h0).
 Proof.
   intros h h1 h0 a w d e f.
-  lemma n : Map.Avl.find &a &h0 = None.
+  lemma n : Map.Avl.find a h0 = None.
   {
-    match (&d &a) with | n1 | n0 end.
-    - leibniz &f in &n1.
-      ex &n1 quodlibet.
-    - ipso &n0.
+    match (d a) with | n1 | n0 end.
+    - leibniz f in n1.
+      ex n1 quodlibet.
+    - ipso n0.
   }
   divide et impera.
   - apply \delta-reduction Memory.Heap.DisjointFrom to |- *.
     apply \beta-reduction to |- *.
     intro b.
-    match (&b == &a) with | | end |- t.
+    match (b == a) with | | end |- t.
     + let proof q
         := modus aequans
-            (Setoid.Decidable.reflection &b &a), &t.
-      leibniz &q in |- *.
-      disj _, &n.
+            (Setoid.Decidable.reflection b a), t.
+      leibniz q in |- *.
+      disj _, n.
     + let proof q
         := modus aequans
-            (Setoid.Decidable.Law.equality.refutation &b &a), &t.
-      leibniz (Map.Avl.Law.removal.independence &b &a &h1 &q) in |- *.
-      ipso (&d &b).
+            (Setoid.Decidable.Law.equality.refutation b a), t.
+      leibniz (Map.Avl.Law.removal.independence b a h1 q) in |- *.
+      ipso (d b).
   - apply \delta-reduction Map.Avl.EquivalentTo to |- *.
     apply \beta-reduction to |- *.
     intro b.
-    match (&b == &a) with | | end |- t.
+    match (b == a) with | | end |- t.
     + let proof q
         := modus aequans
-            (Setoid.Decidable.reflection &b &a), &t.
+            (Setoid.Decidable.reflection b a), t.
       leibniz
-        -> &q,
-        -> (Map.Avl.Law.removal.absence &a &h)
+        -> q,
+        -> (Map.Avl.Law.removal.absence a h)
         in |- *.
-      let proof m := Memory.Heap.Law.union.retrieval (Map.Avl.remove &a &h1) &h0 &a.
+      let proof m := Memory.Heap.Law.union.retrieval (Map.Avl.remove a h1) h0 a.
       leibniz
-        -> (Map.Avl.Law.removal.absence &a &h1),
-        -> &n
-        in &m.
-      ipso (symm &m).
+        -> (Map.Avl.Law.removal.absence a h1),
+        -> n
+        in m.
+      ipso (symm m).
     + let proof q
         := modus aequans
-            (Setoid.Decidable.Law.equality.refutation &b &a), &t.
-      euclid Map.Avl.find &b (Map.Avl.remove &a &h)
+            (Setoid.Decidable.Law.equality.refutation b a), t.
+      euclid Map.Avl.find b (Map.Avl.remove a h)
         = Option.adjoin (\left)
-            (Map.Avl.find &b &h1) (Map.Avl.find &b &h0)
-          per Map.Avl.Law.removal.independence &b &a &h &q, &e &b,
-              Memory.Heap.Law.union.retrieval &h1 &h0 &b
-        = Map.Avl.find &b (Memory.Heap.union (Map.Avl.remove &a &h1) &h0)
-          per Map.Avl.Law.removal.independence &b &a &h1 &q,
-              Memory.Heap.Law.union.retrieval (Map.Avl.remove &a &h1) &h0 &b.
+            (Map.Avl.find b h1) (Map.Avl.find b h0)
+          per Map.Avl.Law.removal.independence b a h q, e b,
+              Memory.Heap.Law.union.retrieval h1 h0 b
+        = Map.Avl.find b (Memory.Heap.union (Map.Avl.remove a h1) h0)
+          per Map.Avl.Law.removal.independence b a h1 q,
+              Memory.Heap.Law.union.retrieval (Map.Avl.remove a h1) h0 b.
 Qed.
 
 (* Cells [k] added to [h], equivalent to [union h1 h0], can be added to [h1]
@@ -655,29 +655,29 @@ Lemma union_allocation
                       (Memory.Heap.union h k) (Memory.Heap.union (Memory.Heap.union h1 k) h0).
 Proof.
   intros h h1 h0 k d e g.
-  let proof g' := disjointness_congruence &h (Memory.Heap.union &h1 &h0) &k &e &g.
-  modus aequans (disjointness_union &h1 &h0 &k), &g' |- parts.
-  match &parts with | g1 g0 end.
+  let proof g' := disjointness_congruence h (Memory.Heap.union h1 h0) k e g.
+  modus aequans (disjointness_union h1 h0 k), g' |- parts.
+  match parts with | g1 g0 end.
   let proof d'
-    := modus aequans (disjointness_union &h1 &k &h0),
-        (&d \conj (Memory.Heap.Law.disjointness.symmetry &h0 &k &g0)).
+    := modus aequans (disjointness_union h1 k h0),
+        (d \conj (Memory.Heap.Law.disjointness.symmetry h0 k g0)).
   let proof e1
-    := union_congruence &h (Memory.Heap.union &h1 &h0) &k &k
-        &e (Map.Avl.Law.equivalence.reflexivity &k).
+    := union_congruence h (Memory.Heap.union h1 h0) k k
+        e (Map.Avl.Law.equivalence.reflexivity k).
   let proof e2
     := Map.Avl.Law.equivalence.transitivity _ _ _
-        &e1 (Memory.Heap.Law.union.associativity &h1 &h0 &k).
+        e1 (Memory.Heap.Law.union.associativity h1 h0 k).
   let proof e3
     := Map.Avl.Law.equivalence.transitivity _ _ _
-        &e2
-        (union_congruence &h1 &h1 (Memory.Heap.union &h0 &k) (Memory.Heap.union &k &h0)
-          (Map.Avl.Law.equivalence.reflexivity &h1)
-            (Memory.Heap.Law.union.commutativity &h0 &k &g0)).
+        e2
+        (union_congruence h1 h1 (Memory.Heap.union h0 k) (Memory.Heap.union k h0)
+          (Map.Avl.Law.equivalence.reflexivity h1)
+            (Memory.Heap.Law.union.commutativity h0 k g0)).
   let proof e4
     := Map.Avl.Law.equivalence.transitivity _ _ _
-        &e3
-        (Map.Avl.Law.equivalence.symmetry _ _ (Memory.Heap.Law.union.associativity &h1 &k &h0)).
-  ipso (&g1 \conj (&d' \conj &e4)).
+        e3
+        (Map.Avl.Law.equivalence.symmetry _ _ (Memory.Heap.Law.union.associativity h1 k h0)).
+  ipso (g1 \conj (d' \conj e4)).
 Qed.
 
 (* A heap equivalent to the one cell [a] holding [v] holds [v] at [a]. *)
@@ -689,7 +689,7 @@ Lemma points_to_retrieval
       -> Map.Avl.find a h = Some v.
 Proof.
   intros h a v e.
-  ipso (trans (&e &a), (Map.Avl.Law.insertion.retrieval &a &v Memory.Heap.empty)).
+  ipso (trans (e a), (Map.Avl.Law.insertion.retrieval a v Memory.Heap.empty)).
 Qed.
 
 (* Writing [w] at [a] in a heap equivalent to [m] with [v] at [a] gives [m]
@@ -706,21 +706,21 @@ Proof.
   apply \delta-reduction Map.Avl.EquivalentTo to |- *.
   apply \beta-reduction to |- *.
   intro b.
-  match (&b == &a) with | | end |- t.
+  match (b == a) with | | end |- t.
   - let proof q
       := modus aequans
-          (Setoid.Decidable.reflection &b &a), &t.
-    leibniz &q in |- *.
-    ipso (trans (Map.Avl.Law.insertion.retrieval &a &w &h),
-            (symm (Map.Avl.Law.insertion.retrieval &a &w &m))).
+          (Setoid.Decidable.reflection b a), t.
+    leibniz q in |- *.
+    ipso (trans (Map.Avl.Law.insertion.retrieval a w h),
+            (symm (Map.Avl.Law.insertion.retrieval a w m))).
   - let proof q
       := modus aequans
-          (Setoid.Decidable.Law.equality.refutation &b &a), &t.
-    euclid Map.Avl.find &b (Map.Avl.insert (&a \product &w) &h)
-      = Map.Avl.find &b (Map.Avl.insert (&a \product &w) &m)
-        per Map.Avl.Law.insertion.independence &b &a &w &h &q, &e &b,
-            Map.Avl.Law.insertion.independence &b &a &v &m &q,
-            Map.Avl.Law.insertion.independence &b &a &w &m &q.
+          (Setoid.Decidable.Law.equality.refutation b a), t.
+    euclid Map.Avl.find b (Map.Avl.insert (a \product w) h)
+      = Map.Avl.find b (Map.Avl.insert (a \product w) m)
+        per Map.Avl.Law.insertion.independence b a w h q, e b,
+            Map.Avl.Law.insertion.independence b a v m q,
+            Map.Avl.Law.insertion.independence b a w m q.
 Qed.
 
 (* Freeing the one cell of a heap leaves no cell. *)
@@ -735,19 +735,19 @@ Proof.
   apply \delta-reduction Map.Avl.EquivalentTo to |- *.
   apply \beta-reduction to |- *.
   intro b.
-  match (&b == &a) with | | end |- t.
+  match (b == a) with | | end |- t.
   - let proof q
       := modus aequans
-          (Setoid.Decidable.reflection &b &a), &t.
-    leibniz &q in |- *.
-    ipso (Map.Avl.Law.removal.absence &a &h).
+          (Setoid.Decidable.reflection b a), t.
+    leibniz q in |- *.
+    ipso (Map.Avl.Law.removal.absence a h).
   - let proof q
       := modus aequans
-          (Setoid.Decidable.Law.equality.refutation &b &a), &t.
-    euclid Map.Avl.find &b (Map.Avl.remove &a &h)
-      = Map.Avl.find &b Memory.Heap.empty
-        per Map.Avl.Law.removal.independence &b &a &h &q, &e &b,
-            Map.Avl.Law.insertion.independence &b &a &v Memory.Heap.empty &q.
+          (Setoid.Decidable.Law.equality.refutation b a), t.
+    euclid Map.Avl.find b (Map.Avl.remove a h)
+      = Map.Avl.find b Memory.Heap.empty
+        per Map.Avl.Law.removal.independence b a h q, e b,
+            Map.Avl.Law.insertion.independence b a v Memory.Heap.empty q.
 Qed.
 
 (* A run changes no location outside those that [c] writes. *)
@@ -772,35 +772,35 @@ Proof.
         end.
   lemma at_skip
     : \forall (s : Imp.State) (h : Memory.Heap),
-        &P Imp.Pointer.Skip s h (Imp.Pointer.Outcome.Normal s h).
+        P Imp.Pointer.Skip s h (Imp.Pointer.Outcome.Normal s h).
   {
     intros s' h' x n.
     quod idem est.
   }
   lemma at_assignment
     : \forall (y : \Nat0) (a : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap),
-        &P (Imp.Pointer.Assignment y a) s h
+        P (Imp.Pointer.Assignment y a) s h
           (Imp.Pointer.Outcome.Normal
             (Assignment.McCarthy.store s (y \assignment Imp.Arithmetic.evaluate a s)) h).
   {
     intros y a s' h' x n.
     ipso
-      (symm (Assignment.McCarthy.Law.preservation &s' &y (Imp.Arithmetic.evaluate &a &s') &x &n)).
+      (symm (Assignment.McCarthy.Law.preservation s' y (Imp.Arithmetic.evaluate a s') x n)).
   }
   lemma at_lookup
     : \forall (y : \Nat0) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : \Integer),
         Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
-        -> &P (Imp.Pointer.Lookup y e) s h
+        -> P (Imp.Pointer.Lookup y e) s h
             (Imp.Pointer.Outcome.Normal (Assignment.McCarthy.store s (y \assignment v)) h).
   {
     intros y e s' h' v f x n.
-    ipso (symm (Assignment.McCarthy.Law.preservation &s' &y &v &x &n)).
+    ipso (symm (Assignment.McCarthy.Law.preservation s' y v x n)).
   }
   lemma at_mutation
     : \forall (e : Imp.Arithmetic) (e' : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
         (v : \Integer),
         Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
-        -> &P (Imp.Pointer.Mutation e e') s h
+        -> P (Imp.Pointer.Mutation e e') s h
             (Imp.Pointer.Outcome.Normal s
               (Map.Avl.insert
                 ((Imp.Arithmetic.evaluate e s) \product (Imp.Arithmetic.evaluate e' s)) h)).
@@ -814,7 +814,7 @@ Proof.
         Memory.Heap.DisjointFrom h
           (Memory.Heap.block a
             ((\fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es))
-        -> &P (Imp.Pointer.Allocation y es) s h
+        -> P (Imp.Pointer.Allocation y es) s h
             (Imp.Pointer.Outcome.Normal
               (Assignment.McCarthy.store s (y \assignment a))
               (Memory.Heap.union h
@@ -822,12 +822,12 @@ Proof.
                   ((\fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es)))).
   {
     intros y es s' h' a g x n.
-    ipso (symm (Assignment.McCarthy.Law.preservation &s' &y &a &x &n)).
+    ipso (symm (Assignment.McCarthy.Law.preservation s' y a x n)).
   }
   lemma at_deallocation
     : \forall (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : \Integer),
         Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
-        -> &P (Imp.Pointer.Deallocation e) s h
+        -> P (Imp.Pointer.Deallocation e) s h
             (Imp.Pointer.Outcome.Normal s
               (Map.Avl.remove (Imp.Arithmetic.evaluate e s) h)).
   {
@@ -837,7 +837,7 @@ Proof.
   lemma at_fault
     : \forall (c : Pointer) (s : Imp.State) (h : Memory.Heap) (a : \Integer),
         Imp.Pointer.address c s = Some a -> Map.Avl.find a h = None
-        -> &P c s h Imp.Pointer.Outcome.Fault.
+        -> P c s h Imp.Pointer.Outcome.Fault.
   {
     intros c' s' h' a f n.
     ipso \verum.
@@ -846,26 +846,26 @@ Proof.
     : \forall (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap) (t : Imp.State)
         (k : Memory.Heap) (o : Outcome),
         Execution c s h (Imp.Pointer.Outcome.Normal t k)
-        -> &P c s h (Imp.Pointer.Outcome.Normal t k)
-        -> Execution d t k o -> &P d t k o
-        -> &P (Imp.Pointer.Sequence c d) s h o.
+        -> P c s h (Imp.Pointer.Outcome.Normal t k)
+        -> Execution d t k o -> P d t k o
+        -> P (Imp.Pointer.Sequence c d) s h o.
   {
     intros c' d s' h' t k o' p IHc q IHd.
-    match &o' with | u m | end.
+    match o' with | u m | end.
     - intros x n.
       let proof nc
-        : \neg Imp.Pointer.Modifies &c' &x
-        := \fun (j : Imp.Pointer.Modifies &c' &x) . &n (&j \disj _).
+        : \neg Imp.Pointer.Modifies c' x
+        := \fun (j : Imp.Pointer.Modifies c' x) . n (j \disj _).
       let proof nd
-        : \neg Imp.Pointer.Modifies &d &x
-        := \fun (j : Imp.Pointer.Modifies &d &x) . &n (_ \disj &j).
-      ipso (trans (&IHc &x &nc), (&IHd &x &nd)).
+        : \neg Imp.Pointer.Modifies d x
+        := \fun (j : Imp.Pointer.Modifies d x) . n (_ \disj j).
+      ipso (trans (IHc x nc), (IHd x nd)).
     - ipso \verum.
   }
   lemma at_interruption
     : \forall (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap),
-        Execution c s h Imp.Pointer.Outcome.Fault -> &P c s h Imp.Pointer.Outcome.Fault
-        -> &P (Imp.Pointer.Sequence c d) s h Imp.Pointer.Outcome.Fault.
+        Execution c s h Imp.Pointer.Outcome.Fault -> P c s h Imp.Pointer.Outcome.Fault
+        -> P (Imp.Pointer.Sequence c d) s h Imp.Pointer.Outcome.Fault.
   {
     intros c' d s' h' p IH.
     ipso \verum.
@@ -873,31 +873,31 @@ Proof.
   lemma at_then
     : \forall (b : Imp.Boolean) (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap)
         (o : Outcome),
-        Imp.Boolean.evaluate b s = true -> Execution c s h o -> &P c s h o
-        -> &P (Imp.Pointer.Conditional b c d) s h o.
+        Imp.Boolean.evaluate b s = true -> Execution c s h o -> P c s h o
+        -> P (Imp.Pointer.Conditional b c d) s h o.
   {
     intros b c' d s' h' o' e p IH.
-    match &o' with | u m | end.
+    match o' with | u m | end.
     - intros x n.
-      ipso (&IH &x (\fun (j : Imp.Pointer.Modifies &c' &x) . &n (&j \disj _))).
+      ipso (IH x (\fun (j : Imp.Pointer.Modifies c' x) . n (j \disj _))).
     - ipso \verum.
   }
   lemma at_else
     : \forall (b : Imp.Boolean) (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap)
         (o : Outcome),
-        Imp.Boolean.evaluate b s = false -> Execution d s h o -> &P d s h o
-        -> &P (Imp.Pointer.Conditional b c d) s h o.
+        Imp.Boolean.evaluate b s = false -> Execution d s h o -> P d s h o
+        -> P (Imp.Pointer.Conditional b c d) s h o.
   {
     intros b c' d s' h' o' e p IH.
-    match &o' with | u m | end.
+    match o' with | u m | end.
     - intros x n.
-      ipso (&IH &x (\fun (j : Imp.Pointer.Modifies &d &x) . &n (_ \disj &j))).
+      ipso (IH x (\fun (j : Imp.Pointer.Modifies d x) . n (_ \disj j))).
     - ipso \verum.
   }
   lemma at_exit
     : \forall (b : Imp.Boolean) (c : Pointer) (s : Imp.State) (h : Memory.Heap),
         Imp.Boolean.evaluate b s = false
-        -> &P (Imp.Pointer.While b c) s h (Imp.Pointer.Outcome.Normal s h).
+        -> P (Imp.Pointer.While b c) s h (Imp.Pointer.Outcome.Normal s h).
   {
     intros b c' s' h' e x n.
     quod idem est.
@@ -906,27 +906,27 @@ Proof.
     : \forall (b : Imp.Boolean) (c : Pointer) (s : Imp.State) (h : Memory.Heap) (o : Outcome),
         Imp.Boolean.evaluate b s = true
         -> Execution (Imp.Pointer.Sequence c (Imp.Pointer.While b c)) s h o
-        -> &P (Imp.Pointer.Sequence c (Imp.Pointer.While b c)) s h o
-        -> &P (Imp.Pointer.While b c) s h o.
+        -> P (Imp.Pointer.Sequence c (Imp.Pointer.While b c)) s h o
+        -> P (Imp.Pointer.While b c) s h o.
   {
     intros b c' s' h' o' e p IH.
-    match &o' with | u m | end.
+    match o' with | u m | end.
     - intros x n.
-      lemma ns : \neg Imp.Pointer.Modifies (Imp.Pointer.Sequence &c' (Imp.Pointer.While &b &c')) &x.
+      lemma ns : \neg Imp.Pointer.Modifies (Imp.Pointer.Sequence c' (Imp.Pointer.While b c')) x.
       {
         intro j.
-        match &j with | j1 | j2 end.
-        - ex (&n &j1) quodlibet.
-        - ex (&n &j2) quodlibet.
+        match j with | j1 | j2 end.
+        - ex (n j1) quodlibet.
+        - ex (n j2) quodlibet.
       }
-      ipso (&IH &x &ns).
+      ipso (IH x ns).
     - ipso \verum.
   }
   let proof facto
-    := Imp.Pointer.Execution.induction &P
-        &at_skip &at_assignment &at_lookup &at_mutation &at_allocation &at_deallocation
-        &at_fault &at_sequence &at_interruption &at_then &at_else &at_exit &at_iteration
-        &c &s &h &o &r.
+    := Imp.Pointer.Execution.induction P
+        at_skip at_assignment at_lookup at_mutation at_allocation at_deallocation
+        at_fault at_sequence at_interruption at_then at_else at_exit at_iteration
+        c s h o r.
   ipso facto.
 Qed.
 
@@ -967,63 +967,63 @@ Proof.
                          end.
   lemma at_skip
     : \forall (s : Imp.State) (h : Memory.Heap),
-        &P Imp.Pointer.Skip s h (Imp.Pointer.Outcome.Normal s h).
+        P Imp.Pointer.Skip s h (Imp.Pointer.Outcome.Normal s h).
   {
     intros s' h' h1 h0 d g.
     ipso (_ \disj
-            (Exists.introduction &h1
-              ((Imp.Pointer.Execution.Skip &s' &h1) \conj (&d \conj &g)))).
+            (Exists.introduction h1
+              ((Imp.Pointer.Execution.Skip s' h1) \conj (d \conj g)))).
   }
   lemma at_assignment
     : \forall (y : \Nat0) (a : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap),
-        &P (Imp.Pointer.Assignment y a) s h
+        P (Imp.Pointer.Assignment y a) s h
           (Imp.Pointer.Outcome.Normal
             (Assignment.McCarthy.store s (y \assignment Imp.Arithmetic.evaluate a s)) h).
   {
     intros y a s' h' h1 h0 d g.
     ipso (_ \disj
-            (Exists.introduction &h1
-              ((Imp.Pointer.Execution.Assignment &y &a &s' &h1) \conj (&d \conj &g)))).
+            (Exists.introduction h1
+              ((Imp.Pointer.Execution.Assignment y a s' h1) \conj (d \conj g)))).
   }
   lemma at_lookup
     : \forall (y : \Nat0) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : \Integer),
         Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
-        -> &P (Imp.Pointer.Lookup y e) s h
+        -> P (Imp.Pointer.Lookup y e) s h
             (Imp.Pointer.Outcome.Normal (Assignment.McCarthy.store s (y \assignment v)) h).
   {
     intros y e s' h' v f h1 h0 d g.
-    match (Map.Avl.find (Imp.Arithmetic.evaluate &e &s') &h1) with | | w end |- n.
-    - ipso ((Imp.Pointer.Execution.Fault (Imp.Pointer.Lookup &y &e) &s' &h1
-                (Imp.Arithmetic.evaluate &e &s') (Identity.reflexivity _) &n) \disj _).
-    - let proof m := union_presence &h' &h1 &h0 (Imp.Arithmetic.evaluate &e &s') &w &g &n.
-      leibniz &f in &m.
-      let proof q := Option.Law.some.injectivity &m.
-      leibniz &q in |- *.
+    match (Map.Avl.find (Imp.Arithmetic.evaluate e s') h1) with | | w end |- n.
+    - ipso ((Imp.Pointer.Execution.Fault (Imp.Pointer.Lookup y e) s' h1
+                (Imp.Arithmetic.evaluate e s') (Identity.reflexivity _) n) \disj _).
+    - let proof m := union_presence h' h1 h0 (Imp.Arithmetic.evaluate e s') w g n.
+      leibniz f in m.
+      let proof q := Option.Law.some.injectivity m.
+      leibniz q in |- *.
       ipso (_ \disj
-              (Exists.introduction &h1
-                ((Imp.Pointer.Execution.Lookup &y &e &s' &h1 &w &n) \conj (&d \conj &g)))).
+              (Exists.introduction h1
+                ((Imp.Pointer.Execution.Lookup y e s' h1 w n) \conj (d \conj g)))).
   }
   lemma at_mutation
     : \forall (e : Imp.Arithmetic) (e' : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
         (v : \Integer),
         Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
-        -> &P (Imp.Pointer.Mutation e e') s h
+        -> P (Imp.Pointer.Mutation e e') s h
             (Imp.Pointer.Outcome.Normal s
               (Map.Avl.insert
                 ((Imp.Arithmetic.evaluate e s) \product (Imp.Arithmetic.evaluate e' s)) h)).
   {
     intros e e' s' h' v f h1 h0 d g.
-    match (Map.Avl.find (Imp.Arithmetic.evaluate &e &s') &h1) with | | w end |- n.
-    - ipso ((Imp.Pointer.Execution.Fault (Imp.Pointer.Mutation &e &e') &s' &h1
-                (Imp.Arithmetic.evaluate &e &s') (Identity.reflexivity _) &n) \disj _).
+    match (Map.Avl.find (Imp.Arithmetic.evaluate e s') h1) with | | w end |- n.
+    - ipso ((Imp.Pointer.Execution.Fault (Imp.Pointer.Mutation e e') s' h1
+                (Imp.Arithmetic.evaluate e s') (Identity.reflexivity _) n) \disj _).
     - let proof parts
-        := union_insertion &h' &h1 &h0
-            (Imp.Arithmetic.evaluate &e &s') (Imp.Arithmetic.evaluate &e' &s') &w &d &g &n.
-      match &parts with | d' g' end.
+        := union_insertion h' h1 h0
+            (Imp.Arithmetic.evaluate e s') (Imp.Arithmetic.evaluate e' s') w d g n.
+      match parts with | d' g' end.
       ipso (_ \disj
               (Exists.introduction _
-                ((Imp.Pointer.Execution.Mutation &e &e' &s' &h1 &w &n) \conj
-                  (&d' \conj &g')))).
+                ((Imp.Pointer.Execution.Mutation e e' s' h1 w n) \conj
+                  (d' \conj g')))).
   }
   lemma at_allocation
     : \forall (y : \Nat0) (es : \List.Plus[Imp.Arithmetic]) (s : Imp.State) (h : Memory.Heap)
@@ -1031,7 +1031,7 @@ Proof.
         Memory.Heap.DisjointFrom h
           (Memory.Heap.block a
             ((\fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es))
-        -> &P (Imp.Pointer.Allocation y es) s h
+        -> P (Imp.Pointer.Allocation y es) s h
             (Imp.Pointer.Outcome.Normal
               (Assignment.McCarthy.store s (y \assignment a))
               (Memory.Heap.union h
@@ -1039,151 +1039,151 @@ Proof.
                   ((\fun (e : Imp.Arithmetic) . Imp.Arithmetic.evaluate e s) \map es)))).
   {
     intros y es s' h' a b h1 h0 d g.
-    let proof parts := union_allocation &h' &h1 &h0 _ &d &g &b.
-    match &parts with | b1 rest end.
-    match &rest with | d' g' end.
+    let proof parts := union_allocation h' h1 h0 _ d g b.
+    match parts with | b1 rest end.
+    match rest with | d' g' end.
     ipso (_ \disj
             (Exists.introduction _
-              ((Imp.Pointer.Execution.Allocation &y &es &s' &h1 &a &b1) \conj
-                (&d' \conj &g')))).
+              ((Imp.Pointer.Execution.Allocation y es s' h1 a b1) \conj
+                (d' \conj g')))).
   }
   lemma at_deallocation
     : \forall (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : \Integer),
         Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v
-        -> &P (Imp.Pointer.Deallocation e) s h
+        -> P (Imp.Pointer.Deallocation e) s h
             (Imp.Pointer.Outcome.Normal s
               (Map.Avl.remove (Imp.Arithmetic.evaluate e s) h)).
   {
     intros e s' h' v f h1 h0 d g.
-    match (Map.Avl.find (Imp.Arithmetic.evaluate &e &s') &h1) with | | w end |- n.
-    - ipso ((Imp.Pointer.Execution.Fault (Imp.Pointer.Deallocation &e) &s' &h1
-                (Imp.Arithmetic.evaluate &e &s') (Identity.reflexivity _) &n) \disj _).
-    - let proof parts := union_removal &h' &h1 &h0 (Imp.Arithmetic.evaluate &e &s') &w &d &g &n.
-      match &parts with | d' g' end.
+    match (Map.Avl.find (Imp.Arithmetic.evaluate e s') h1) with | | w end |- n.
+    - ipso ((Imp.Pointer.Execution.Fault (Imp.Pointer.Deallocation e) s' h1
+                (Imp.Arithmetic.evaluate e s') (Identity.reflexivity _) n) \disj _).
+    - let proof parts := union_removal h' h1 h0 (Imp.Arithmetic.evaluate e s') w d g n.
+      match parts with | d' g' end.
       ipso (_ \disj
               (Exists.introduction _
-                ((Imp.Pointer.Execution.Deallocation &e &s' &h1 &w &n) \conj
-                  (&d' \conj &g')))).
+                ((Imp.Pointer.Execution.Deallocation e s' h1 w n) \conj
+                  (d' \conj g')))).
   }
   lemma at_fault
     : \forall (c : Pointer) (s : Imp.State) (h : Memory.Heap) (a : \Integer),
         Imp.Pointer.address c s = Some a -> Map.Avl.find a h = None
-        -> &P c s h Imp.Pointer.Outcome.Fault.
+        -> P c s h Imp.Pointer.Outcome.Fault.
   {
     intros c' s' h' a f n h1 h0 d g.
-    let proof both := union_absence &h' &h1 &h0 &a &g &n.
-    match &both with | n1 n0 end.
-    ipso ((Imp.Pointer.Execution.Fault &c' &s' &h1 &a &f &n1) \disj _).
+    let proof both := union_absence h' h1 h0 a g n.
+    match both with | n1 n0 end.
+    ipso ((Imp.Pointer.Execution.Fault c' s' h1 a f n1) \disj _).
   }
   lemma at_sequence
     : \forall (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap) (t : Imp.State)
         (k : Memory.Heap) (o : Outcome),
         Execution c s h (Imp.Pointer.Outcome.Normal t k)
-        -> &P c s h (Imp.Pointer.Outcome.Normal t k)
-        -> Execution d t k o -> &P d t k o
-        -> &P (Imp.Pointer.Sequence c d) s h o.
+        -> P c s h (Imp.Pointer.Outcome.Normal t k)
+        -> Execution d t k o -> P d t k o
+        -> P (Imp.Pointer.Sequence c d) s h o.
   {
     intros c' d s' h' t k o' p IHc q IHd h1 h0 j g.
-    match (&IHc &h1 &h0 &j &g) with | fc | nc end.
-    - ipso ((Imp.Pointer.Execution.Interruption &c' &d &s' &h1 &fc) \disj _).
-    - match &nc with | k1 nc1 end.
-      match &nc1 with | p1 nc2 end.
-      match &nc2 with | j1 g1 end.
-      match (&IHd &k1 &h0 &j1 &g1) with | fd | nd end.
-      + ipso ((Imp.Pointer.Execution.Sequence &c' &d &s' &h1 &t &k1 _ &p1 &fd) \disj _).
-      + match &o' with | u m | end.
-        * match &nd with | m1 nd1 end.
-          match &nd1 with | q1 nd2 end.
-          match &nd2 with | j2 g2 end.
+    match (IHc h1 h0 j g) with | fc | nc end.
+    - ipso ((Imp.Pointer.Execution.Interruption c' d s' h1 fc) \disj _).
+    - match nc with | k1 nc1 end.
+      match nc1 with | p1 nc2 end.
+      match nc2 with | j1 g1 end.
+      match (IHd k1 h0 j1 g1) with | fd | nd end.
+      + ipso ((Imp.Pointer.Execution.Sequence c' d s' h1 t k1 _ p1 fd) \disj _).
+      + match o' with | u m | end.
+        * match nd with | m1 nd1 end.
+          match nd1 with | q1 nd2 end.
+          match nd2 with | j2 g2 end.
           ipso (_ \disj
-                  (Exists.introduction &m1
-                    ((Imp.Pointer.Execution.Sequence &c' &d &s' &h1 &t &k1 _ &p1 &q1) \conj
-                      (&j2 \conj &g2)))).
-        * ex &nd quodlibet.
+                  (Exists.introduction m1
+                    ((Imp.Pointer.Execution.Sequence c' d s' h1 t k1 _ p1 q1) \conj
+                      (j2 \conj g2)))).
+        * ex nd quodlibet.
   }
   lemma at_interruption
     : \forall (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap),
-        Execution c s h Imp.Pointer.Outcome.Fault -> &P c s h Imp.Pointer.Outcome.Fault
-        -> &P (Imp.Pointer.Sequence c d) s h Imp.Pointer.Outcome.Fault.
+        Execution c s h Imp.Pointer.Outcome.Fault -> P c s h Imp.Pointer.Outcome.Fault
+        -> P (Imp.Pointer.Sequence c d) s h Imp.Pointer.Outcome.Fault.
   {
     intros c' d s' h' p IH h1 h0 j g.
-    match (&IH &h1 &h0 &j &g) with | f | f end.
-    - ipso ((Imp.Pointer.Execution.Interruption &c' &d &s' &h1 &f) \disj _).
-    - ex &f quodlibet.
+    match (IH h1 h0 j g) with | f | f end.
+    - ipso ((Imp.Pointer.Execution.Interruption c' d s' h1 f) \disj _).
+    - ex f quodlibet.
   }
   lemma at_then
     : \forall (b : Imp.Boolean) (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap)
         (o : Outcome),
-        Imp.Boolean.evaluate b s = true -> Execution c s h o -> &P c s h o
-        -> &P (Imp.Pointer.Conditional b c d) s h o.
+        Imp.Boolean.evaluate b s = true -> Execution c s h o -> P c s h o
+        -> P (Imp.Pointer.Conditional b c d) s h o.
   {
     intros b c' d s' h' o' e p IH h1 h0 j g.
-    match (&IH &h1 &h0 &j &g) with | f | n end.
-    - ipso ((Imp.Pointer.Execution.Consequent &b &c' &d &s' &h1 _ &e &f) \disj _).
-    - match &o' with | t k | end.
-      + match &n with | k1 n1 end.
-        match &n1 with | p1 n2 end.
-        match &n2 with | j1 g1 end.
+    match (IH h1 h0 j g) with | f | n end.
+    - ipso ((Imp.Pointer.Execution.Consequent b c' d s' h1 _ e f) \disj _).
+    - match o' with | t k | end.
+      + match n with | k1 n1 end.
+        match n1 with | p1 n2 end.
+        match n2 with | j1 g1 end.
         ipso (_ \disj
-                (Exists.introduction &k1
-                  ((Imp.Pointer.Execution.Consequent &b &c' &d &s' &h1 _ &e &p1) \conj
-                    (&j1 \conj &g1)))).
-      + ex &n quodlibet.
+                (Exists.introduction k1
+                  ((Imp.Pointer.Execution.Consequent b c' d s' h1 _ e p1) \conj
+                    (j1 \conj g1)))).
+      + ex n quodlibet.
   }
   lemma at_else
     : \forall (b : Imp.Boolean) (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap)
         (o : Outcome),
-        Imp.Boolean.evaluate b s = false -> Execution d s h o -> &P d s h o
-        -> &P (Imp.Pointer.Conditional b c d) s h o.
+        Imp.Boolean.evaluate b s = false -> Execution d s h o -> P d s h o
+        -> P (Imp.Pointer.Conditional b c d) s h o.
   {
     intros b c' d s' h' o' e p IH h1 h0 j g.
-    match (&IH &h1 &h0 &j &g) with | f | n end.
-    - ipso ((Imp.Pointer.Execution.Alternative &b &c' &d &s' &h1 _ &e &f) \disj _).
-    - match &o' with | t k | end.
-      + match &n with | k1 n1 end.
-        match &n1 with | p1 n2 end.
-        match &n2 with | j1 g1 end.
+    match (IH h1 h0 j g) with | f | n end.
+    - ipso ((Imp.Pointer.Execution.Alternative b c' d s' h1 _ e f) \disj _).
+    - match o' with | t k | end.
+      + match n with | k1 n1 end.
+        match n1 with | p1 n2 end.
+        match n2 with | j1 g1 end.
         ipso (_ \disj
-                (Exists.introduction &k1
-                  ((Imp.Pointer.Execution.Alternative &b &c' &d &s' &h1 _ &e &p1) \conj
-                    (&j1 \conj &g1)))).
-      + ex &n quodlibet.
+                (Exists.introduction k1
+                  ((Imp.Pointer.Execution.Alternative b c' d s' h1 _ e p1) \conj
+                    (j1 \conj g1)))).
+      + ex n quodlibet.
   }
   lemma at_exit
     : \forall (b : Imp.Boolean) (c : Pointer) (s : Imp.State) (h : Memory.Heap),
         Imp.Boolean.evaluate b s = false
-        -> &P (Imp.Pointer.While b c) s h (Imp.Pointer.Outcome.Normal s h).
+        -> P (Imp.Pointer.While b c) s h (Imp.Pointer.Outcome.Normal s h).
   {
     intros b c' s' h' e h1 h0 d g.
     ipso (_ \disj
-            (Exists.introduction &h1
-              ((Imp.Pointer.Execution.Exit &b &c' &s' &h1 &e) \conj (&d \conj &g)))).
+            (Exists.introduction h1
+              ((Imp.Pointer.Execution.Exit b c' s' h1 e) \conj (d \conj g)))).
   }
   lemma at_iteration
     : \forall (b : Imp.Boolean) (c : Pointer) (s : Imp.State) (h : Memory.Heap) (o : Outcome),
         Imp.Boolean.evaluate b s = true
         -> Execution (Imp.Pointer.Sequence c (Imp.Pointer.While b c)) s h o
-        -> &P (Imp.Pointer.Sequence c (Imp.Pointer.While b c)) s h o
-        -> &P (Imp.Pointer.While b c) s h o.
+        -> P (Imp.Pointer.Sequence c (Imp.Pointer.While b c)) s h o
+        -> P (Imp.Pointer.While b c) s h o.
   {
     intros b c' s' h' o' e p IH h1 h0 j g.
-    match (&IH &h1 &h0 &j &g) with | f | n end.
-    - ipso ((Imp.Pointer.Execution.Iteration &b &c' &s' &h1 _ &e &f) \disj _).
-    - match &o' with | t k | end.
-      + match &n with | k1 n1 end.
-        match &n1 with | p1 n2 end.
-        match &n2 with | j1 g1 end.
+    match (IH h1 h0 j g) with | f | n end.
+    - ipso ((Imp.Pointer.Execution.Iteration b c' s' h1 _ e f) \disj _).
+    - match o' with | t k | end.
+      + match n with | k1 n1 end.
+        match n1 with | p1 n2 end.
+        match n2 with | j1 g1 end.
         ipso (_ \disj
-                (Exists.introduction &k1
-                  ((Imp.Pointer.Execution.Iteration &b &c' &s' &h1 _ &e &p1) \conj
-                    (&j1 \conj &g1)))).
-      + ex &n quodlibet.
+                (Exists.introduction k1
+                  ((Imp.Pointer.Execution.Iteration b c' s' h1 _ e p1) \conj
+                    (j1 \conj g1)))).
+      + ex n quodlibet.
   }
   let proof facto
-    := Imp.Pointer.Execution.induction &P
-        &at_skip &at_assignment &at_lookup &at_mutation &at_allocation &at_deallocation
-        &at_fault &at_sequence &at_interruption &at_then &at_else &at_exit &at_iteration
-        &c &s &h &o &r.
+    := Imp.Pointer.Execution.induction P
+        at_skip at_assignment at_lookup at_mutation at_allocation at_deallocation
+        at_fault at_sequence at_interruption at_then at_else at_exit at_iteration
+        c s h o r.
   ipso facto.
 Qed.
 
@@ -1310,31 +1310,31 @@ Proof.
   lemma at_fault
     : \forall (c : Pointer) (s : Imp.State) (h : Memory.Heap) (a : \Integer),
         Imp.Pointer.address c s = Some a -> Map.Avl.find a h = None
-        -> &P c s h Imp.Pointer.Outcome.Fault.
+        -> P c s h Imp.Pointer.Outcome.Fault.
   {
     intros c' s' h' a f n.
-    match &c' with
+    match c' with
     | Skip | Assignment y a' | Lookup y e | Mutation e e' | Allocation y es | Deallocation e
     | Sequence c1 c2 | Conditional b c1 c2 | While b c1
     end.
     - quod est absurdum.
     - quod est absurdum.
-    - let proof q := Option.Law.some.injectivity &f.
-      leibniz (symm &q) in &n.
-      ipso (_ \disj (&n \conj (refl _))).
-    - let proof q := Option.Law.some.injectivity &f.
-      leibniz (symm &q) in &n.
-      ipso (_ \disj (&n \conj (refl _))).
+    - let proof q := Option.Law.some.injectivity f.
+      leibniz (symm q) in n.
+      ipso (_ \disj (n \conj (refl _))).
+    - let proof q := Option.Law.some.injectivity f.
+      leibniz (symm q) in n.
+      ipso (_ \disj (n \conj (refl _))).
     - quod est absurdum.
-    - let proof q := Option.Law.some.injectivity &f.
-      leibniz (symm &q) in &n.
-      ipso (_ \disj (&n \conj (refl _))).
+    - let proof q := Option.Law.some.injectivity f.
+      leibniz (symm q) in n.
+      ipso (_ \disj (n \conj (refl _))).
     - quod est absurdum.
     - quod est absurdum.
     - quod est absurdum.
   }
   let proof facto
-    := Imp.Pointer.Execution.induction &P
+    := Imp.Pointer.Execution.induction P
         (\fun (s : Imp.State) (h : Memory.Heap) . refl _)
         (\fun (x : \Nat0) (a : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) . refl _)
         (\fun (x : \Nat0) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : \Integer)
@@ -1352,7 +1352,7 @@ Proof.
         (\fun (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (v : \Integer)
             (f : Map.Avl.find (Imp.Arithmetic.evaluate e s) h = Some v) .
           (Exists.introduction v (f \conj (refl _))) \disj _)
-        &at_fault
+        at_fault
         (\fun (c : Pointer) (d : Pointer) (s : Imp.State) (h : Memory.Heap) (t : Imp.State)
             (k : Memory.Heap) (o : Outcome)
             (p : Execution c s h (Imp.Pointer.Outcome.Normal t k)) _ (q : Execution d t k o) _ .
@@ -1373,7 +1373,7 @@ Proof.
             (e : Imp.Boolean.evaluate b s = true)
             (p : Execution (Imp.Pointer.Sequence c (Imp.Pointer.While b c)) s h o) _ .
           _ \disj (e \conj p))
-        &c &s &h &o &r.
+        c s h o r.
   ipso facto.
 Qed.
 
@@ -1459,19 +1459,19 @@ Theorem commutativity
       (p ** q) s h -> (q ** p) s h.
 Proof.
   intros p q s h k.
-  apply \delta-reduction Assertion.Conjunction.Separating to &k |- *.
-  apply \beta-reduction to &k |- *.
-  match &k with | h1 k1 end.
-  match &k1 with | h2 k2 end.
-  match &k2 with | d k3 end.
-  match &k3 with | e k4 end.
-  match &k4 with | a b end.
+  apply \delta-reduction Assertion.Conjunction.Separating to k |- *.
+  apply \beta-reduction to k |- *.
+  match k with | h1 k1 end.
+  match k1 with | h2 k2 end.
+  match k2 with | d k3 end.
+  match k3 with | e k4 end.
+  match k4 with | a b end.
   let proof e'
     := Map.Avl.Law.equivalence.transitivity _ _ _
-        &e (Memory.Heap.Law.union.commutativity &h1 &h2 &d).
-  exists &h2.
-  exists &h1.
-  ipso ((Memory.Heap.Law.disjointness.symmetry &h1 &h2 &d) \conj (&e' \conj (&b \conj &a))).
+        e (Memory.Heap.Law.union.commutativity h1 h2 d).
+  exists h2.
+  exists h1.
+  ipso ((Memory.Heap.Law.disjointness.symmetry h1 h2 d) \conj (e' \conj (b \conj a))).
 Qed.
 
 (* Imp.Pointer.Assertion.Law.conjunction.separating.associativity *)
@@ -1482,84 +1482,84 @@ Proof.
   intros p q r s h.
   divide et impera.
   - intro k.
-    apply \delta-reduction Assertion.Conjunction.Separating to &k |- *.
-    apply \beta-reduction to &k |- *.
-    match &k with | h12 k1 end.
-    match &k1 with | h3 k2 end.
-    match &k2 with | d k3 end.
-    match &k3 with | e k4 end.
-    match &k4 with | pq c end.
-    match &pq with | h1 l1 end.
-    match &l1 with | h2 l2 end.
-    match &l2 with | d12 l3 end.
-    match &l3 with | e12 l4 end.
-    match &l4 with | a b end.
-    let proof d' := Law1.disjointness_congruence &h12 (Memory.Heap.union &h1 &h2) &h3 &e12 &d.
-    modus aequans (Law1.disjointness_union &h1 &h2 &h3), &d' |- parts.
-    match &parts with | d13 d23 end.
+    apply \delta-reduction Assertion.Conjunction.Separating to k |- *.
+    apply \beta-reduction to k |- *.
+    match k with | h12 k1 end.
+    match k1 with | h3 k2 end.
+    match k2 with | d k3 end.
+    match k3 with | e k4 end.
+    match k4 with | pq c end.
+    match pq with | h1 l1 end.
+    match l1 with | h2 l2 end.
+    match l2 with | d12 l3 end.
+    match l3 with | e12 l4 end.
+    match l4 with | a b end.
+    let proof d' := Law1.disjointness_congruence h12 (Memory.Heap.union h1 h2) h3 e12 d.
+    modus aequans (Law1.disjointness_union h1 h2 h3), d' |- parts.
+    match parts with | d13 d23 end.
     let proof d1
       := Memory.Heap.Law.disjointness.symmetry _ _
-          (modus aequans (Law1.disjointness_union &h2 &h3 &h1),
-            ((Memory.Heap.Law.disjointness.symmetry &h1 &h2 &d12) \conj
-              (Memory.Heap.Law.disjointness.symmetry &h1 &h3 &d13))).
+          (modus aequans (Law1.disjointness_union h2 h3 h1),
+            ((Memory.Heap.Law.disjointness.symmetry h1 h2 d12) \conj
+              (Memory.Heap.Law.disjointness.symmetry h1 h3 d13))).
     let proof e1
       := Map.Avl.Law.equivalence.transitivity _ _ _
-          &e
-          (Law1.union_congruence &h12 (Memory.Heap.union &h1 &h2) &h3 &h3
-            &e12 (Map.Avl.Law.equivalence.reflexivity &h3)).
+          e
+          (Law1.union_congruence h12 (Memory.Heap.union h1 h2) h3 h3
+            e12 (Map.Avl.Law.equivalence.reflexivity h3)).
     let proof e2
       := Map.Avl.Law.equivalence.transitivity _ _ _
-          &e1 (Memory.Heap.Law.union.associativity &h1 &h2 &h3).
+          e1 (Memory.Heap.Law.union.associativity h1 h2 h3).
     let proof qr
-      : (&q ** &r) &s (Memory.Heap.union &h2 &h3)
-      := Exists.introduction &h2
-          (Exists.introduction &h3
-            (&d23 \conj
-              ((Map.Avl.Law.equivalence.reflexivity _) \conj (&b \conj &c)))).
-    exists &h1.
-    exists (Memory.Heap.union &h2 &h3).
-    ipso (&d1 \conj (&e2 \conj (&a \conj &qr))).
+      : (q ** r) s (Memory.Heap.union h2 h3)
+      := Exists.introduction h2
+          (Exists.introduction h3
+            (d23 \conj
+              ((Map.Avl.Law.equivalence.reflexivity _) \conj (b \conj c)))).
+    exists h1.
+    exists (Memory.Heap.union h2 h3).
+    ipso (d1 \conj (e2 \conj (a \conj qr))).
   - intro k.
-    apply \delta-reduction Assertion.Conjunction.Separating to &k |- *.
-    apply \beta-reduction to &k |- *.
-    match &k  with | h1  k1 end.
-    match &k1 with | h23 k2 end.
-    match &k2 with | d   k3 end.
-    match &k3 with | e   k4 end.
-    match &k4 with | a   qr end.
-    match &qr with | h2  l1 end.
-    match &l1 with | h3  l2 end.
-    match &l2 with | d23 l3 end.
-    match &l3 with | e23 l4 end.
-    match &l4 with | b   c  end.
+    apply \delta-reduction Assertion.Conjunction.Separating to k |- *.
+    apply \beta-reduction to k |- *.
+    match k  with | h1  k1 end.
+    match k1 with | h23 k2 end.
+    match k2 with | d   k3 end.
+    match k3 with | e   k4 end.
+    match k4 with | a   qr end.
+    match qr with | h2  l1 end.
+    match l1 with | h3  l2 end.
+    match l2 with | d23 l3 end.
+    match l3 with | e23 l4 end.
+    match l4 with | b   c  end.
     let proof d'
-      := Law1.disjointness_congruence &h23 (Memory.Heap.union &h2 &h3) &h1
-          &e23 (Memory.Heap.Law.disjointness.symmetry &h1 &h23 &d).
-    modus aequans (Law1.disjointness_union &h2 &h3 &h1), &d' |- parts.
-    match &parts with | d21 d31 end.
-    let proof d12 := Memory.Heap.Law.disjointness.symmetry &h2 &h1 &d21.
+      := Law1.disjointness_congruence h23 (Memory.Heap.union h2 h3) h1
+          e23 (Memory.Heap.Law.disjointness.symmetry h1 h23 d).
+    modus aequans (Law1.disjointness_union h2 h3 h1), d' |- parts.
+    match parts with | d21 d31 end.
+    let proof d12 := Memory.Heap.Law.disjointness.symmetry h2 h1 d21.
     let proof d3
-      := modus aequans (Law1.disjointness_union &h1 &h2 &h3),
-          ((Memory.Heap.Law.disjointness.symmetry &h3 &h1 &d31) \conj &d23).
+      := modus aequans (Law1.disjointness_union h1 h2 h3),
+          ((Memory.Heap.Law.disjointness.symmetry h3 h1 d31) \conj d23).
     let proof e1
       := Map.Avl.Law.equivalence.transitivity _ _ _
-          &e
-          (Law1.union_congruence &h1 &h1 &h23 (Memory.Heap.union &h2 &h3)
-            (Map.Avl.Law.equivalence.reflexivity &h1) &e23).
+          e
+          (Law1.union_congruence h1 h1 h23 (Memory.Heap.union h2 h3)
+            (Map.Avl.Law.equivalence.reflexivity h1) e23).
     let proof e2
       := Map.Avl.Law.equivalence.transitivity _ _ _
-          &e1
+          e1
             (Map.Avl.Law.equivalence.symmetry _ _
-              (Memory.Heap.Law.union.associativity &h1 &h2 &h3)).
+              (Memory.Heap.Law.union.associativity h1 h2 h3)).
     let proof pq
-      : (&p ** &q) &s (Memory.Heap.union &h1 &h2)
-      := Exists.introduction &h1
-          (Exists.introduction &h2
-            (&d12 \conj
-              ((Map.Avl.Law.equivalence.reflexivity _) \conj (&a \conj &b)))).
-    exists (Memory.Heap.union &h1 &h2).
-    exists &h3.
-    ipso (&d3 \conj (&e2 \conj (&pq \conj &c))).
+      : (p ** q) s (Memory.Heap.union h1 h2)
+      := Exists.introduction h1
+          (Exists.introduction h2
+            (d12 \conj
+              ((Map.Avl.Law.equivalence.reflexivity _) \conj (a \conj b)))).
+    exists (Memory.Heap.union h1 h2).
+    exists h3.
+    ipso (d3 \conj (e2 \conj (pq \conj c))).
 Qed.
 
 (* Imp.Pointer.Assertion.Law.conjunction.separating.monotonicity *)
@@ -1569,16 +1569,16 @@ Theorem monotonicity
       -> (p ** q) s h -> (p' ** q) s h.
 Proof.
   intros p p' q s h f k.
-  apply \delta-reduction Assertion.Conjunction.Separating to &k |- *.
-  apply \beta-reduction to &k |- *.
-  match &k  with | h1 k1 end.
-  match &k1 with | h2 k2 end.
-  match &k2 with | d  k3 end.
-  match &k3 with | e  k4 end.
-  match &k4 with | a  b  end.
-  exists &h1.
-  exists &h2.
-  ipso (&d \conj (&e \conj ((&f &h1 &a) \conj &b))).
+  apply \delta-reduction Assertion.Conjunction.Separating to k |- *.
+  apply \beta-reduction to k |- *.
+  match k  with | h1 k1 end.
+  match k1 with | h2 k2 end.
+  match k2 with | d  k3 end.
+  match k3 with | e  k4 end.
+  match k4 with | a  b  end.
+  exists h1.
+  exists h2.
+  ipso (d \conj (e \conj ((f h1 a) \conj b))).
 Qed.
 
 End separating. (* Imp.Pointer.Assertion.Law.conjunction.separating *)
@@ -1610,25 +1610,25 @@ Proof.
   apply \delta-reduction Assertion.PointsTo to |- *.
   apply \beta-reduction to |- *.
   let proof l
-    : Imp.Arithmetic.evaluate (Imp.Arithmetic.Location &x)
-        (Assignment.McCarthy.store &s (&x \assignment &a)) = &a
-    := Assignment.McCarthy.Law.inverse &s &x &a.
+    : Imp.Arithmetic.evaluate (Imp.Arithmetic.Location x)
+        (Assignment.McCarthy.store s (x \assignment a)) = a
+    := Assignment.McCarthy.Law.inverse s x a.
   let proof m
     : (\fun (e' : Imp.Arithmetic) .
-        Imp.Arithmetic.evaluate e' (Assignment.McCarthy.store &s (&x \assignment &a)))
-        \map (Imp.Arithmetic.Number \map &vs)
-      = &vs
+        Imp.Arithmetic.evaluate e' (Assignment.McCarthy.store s (x \assignment a)))
+        \map (Imp.Arithmetic.Number \map vs)
+      = vs
     := trans
         (List.Plus.Law.mapping.composition _ _ _ Imp.Arithmetic.Number
           (\fun (e' : Imp.Arithmetic) .
-            Imp.Arithmetic.evaluate e' (Assignment.McCarthy.store &s (&x \assignment &a)))
-          &vs),
-        (List.Plus.Law.mapping.identity _ &vs).
+            Imp.Arithmetic.evaluate e' (Assignment.McCarthy.store s (x \assignment a)))
+          vs),
+        (List.Plus.Law.mapping.identity _ vs).
   leibniz
-    -> &l,
-    -> &m
+    -> l,
+    -> m
     in |- *.
-  ipso (Memory.Heap.Law.union.left.identity &h (Memory.Heap.block &a &vs) &e).
+  ipso (Memory.Heap.Law.union.left.identity h (Memory.Heap.block a vs) e).
 Qed.
 
 End Law2. (* Imp.Pointer.Law *)
@@ -1928,34 +1928,34 @@ Theorem frame
       -> Valid (p ** r) c (q ** r).
 Proof.
   intros p q r c v i s h g.
-  apply \delta-reduction Assertion.Conjunction.Separating to &g.
-  apply \beta-reduction to &g.
-  match &g with | h1 g1 end.
-  match &g1 with | h0 g2 end.
-  match &g2 with | d g3 end.
-  match &g3 with | e g4 end.
-  match &g4 with | a b end.
-  let proof w := &v &s &h1 &a.
-  match &w with | safe post end.
+  apply \delta-reduction Assertion.Conjunction.Separating to g.
+  apply \beta-reduction to g.
+  match g with | h1 g1 end.
+  match g1 with | h0 g2 end.
+  match g2 with | d g3 end.
+  match g3 with | e g4 end.
+  match g4 with | a b end.
+  let proof w := v s h1 a.
+  match w with | safe post end.
   divide et impera.
   - intro f.
-    match (Law1.locality &c &s &h Imp.Pointer.Outcome.Fault &f &h1 &h0 &d &e) with | f1 | n end.
-    + ex (&safe &f1) quodlibet.
-    + ex &n quodlibet.
+    match (Law1.locality c s h Imp.Pointer.Outcome.Fault f h1 h0 d e) with | f1 | n end.
+    + ex (safe f1) quodlibet.
+    + ex n quodlibet.
   - intros t k f.
-    match (Law1.locality &c &s &h (Imp.Pointer.Outcome.Normal &t &k) &f &h1 &h0 &d &e) with
+    match (Law1.locality c s h (Imp.Pointer.Outcome.Normal t k) f h1 h0 d e) with
     | f1 | n end.
-    + ex (&safe &f1) quodlibet.
-    + match &n with | k1 n1 end.
-      match &n1 with | f2 n2 end.
-      match &n2 with | d1 e1 end.
-      let proof qk := &post &t &k1 &f2.
-      let proof rk := &i &s &t &h0 (Law1.unmodified &c &s &h1 _ &f2) &b.
+    + ex (safe f1) quodlibet.
+    + match n with | k1 n1 end.
+      match n1 with | f2 n2 end.
+      match n2 with | d1 e1 end.
+      let proof qk := post t k1 f2.
+      let proof rk := i s t h0 (Law1.unmodified c s h1 _ f2) b.
       apply \delta-reduction Assertion.Conjunction.Separating to |- *.
       apply \beta-reduction to |- *.
-      exists &k1.
-      exists &h0.
-      ipso (&d1 \conj (&e1 \conj (&qk \conj &rk))).
+      exists k1.
+      exists h0.
+      ipso (d1 \conj (e1 \conj (qk \conj rk))).
 Qed.
 
 (* A loop whose body keeps [p] does not fault from a state where [p] holds,
@@ -1983,17 +1983,17 @@ Proof.
     := \fun (x : Pointer) (s : Imp.State) (h : Memory.Heap) (o : Outcome) .
         match x with
         | Imp.Pointer.While b' c' =>
-            b' = &b -> c' = &c -> &p s h
+            b' = b -> c' = c -> p s h
             -> match o with
                | Imp.Pointer.Outcome.Normal t k =>
-                  &p t k \Conjunction Imp.Boolean.evaluate &b t = false
+                  p t k \Conjunction Imp.Boolean.evaluate b t = false
                | Imp.Pointer.Outcome.Fault => \Falsum
                end
         | Imp.Pointer.Sequence c1 d1 =>
-            c1 = &c -> d1 = Imp.Pointer.While &b &c -> &p s h -> Imp.Boolean.evaluate &b s = true
+            c1 = c -> d1 = Imp.Pointer.While b c -> p s h -> Imp.Boolean.evaluate b s = true
             -> match o with
                | Imp.Pointer.Outcome.Normal t k =>
-                  &p t k \Conjunction Imp.Boolean.evaluate &b t = false
+                  p t k \Conjunction Imp.Boolean.evaluate b t = false
                | Imp.Pointer.Outcome.Fault => \Falsum
                end
         | _ => \Verum
@@ -2001,10 +2001,10 @@ Proof.
   lemma at_fault
     : \forall (x : Pointer) (s : Imp.State) (h : Memory.Heap) (a : \Integer),
         Imp.Pointer.address x s = Some a -> Map.Avl.find a h = None
-        -> &P x s h Imp.Pointer.Outcome.Fault.
+        -> P x s h Imp.Pointer.Outcome.Fault.
   {
     intros x s' h' a f n.
-    match &x with
+    match x with
     | Skip | Assignment y a' | Lookup y e | Mutation e e' | Allocation y es | Deallocation e
     | Sequence c1 c2 | Conditional b' c1 c2 | While b' c1
     end;
@@ -2014,51 +2014,51 @@ Proof.
     : \forall (c1 : Pointer) (d1 : Pointer) (s : Imp.State) (h : Memory.Heap) (t : Imp.State)
         (k : Memory.Heap) (o : Outcome),
         Execution c1 s h (Imp.Pointer.Outcome.Normal t k)
-        -> &P c1 s h (Imp.Pointer.Outcome.Normal t k)
-        -> Execution d1 t k o -> &P d1 t k o
-        -> &P (Imp.Pointer.Sequence c1 d1) s h o.
+        -> P c1 s h (Imp.Pointer.Outcome.Normal t k)
+        -> Execution d1 t k o -> P d1 t k o
+        -> P (Imp.Pointer.Sequence c1 d1) s h o.
   {
     intros c1 d1 s' h' t k o' q1 IH1 q2 IH2 e1 e2 g' e.
-    leibniz &e1 in &q1.
-    leibniz &e2 in &IH2.
-    let proof w := &v &s' &h' (&g' \conj &e).
-    match &w with | safe post end.
-    ipso (&IH2 (refl &b) (refl &c) (&post &t &k &q1)).
+    leibniz e1 in q1.
+    leibniz e2 in IH2.
+    let proof w := v s' h' (g' \conj e).
+    match w with | safe post end.
+    ipso (IH2 (refl b) (refl c) (post t k q1)).
   }
   lemma at_interruption
     : \forall (c1 : Pointer) (d1 : Pointer) (s : Imp.State) (h : Memory.Heap),
-        Execution c1 s h Imp.Pointer.Outcome.Fault -> &P c1 s h Imp.Pointer.Outcome.Fault
-        -> &P (Imp.Pointer.Sequence c1 d1) s h Imp.Pointer.Outcome.Fault.
+        Execution c1 s h Imp.Pointer.Outcome.Fault -> P c1 s h Imp.Pointer.Outcome.Fault
+        -> P (Imp.Pointer.Sequence c1 d1) s h Imp.Pointer.Outcome.Fault.
   {
     intros c1 d1 s' h' q IH e1 e2 g' e.
-    leibniz &e1 in &q.
-    let proof w := &v &s' &h' (&g' \conj &e).
-    match &w with | safe post end.
-    ex (&safe &q) quodlibet.
+    leibniz e1 in q.
+    let proof w := v s' h' (g' \conj e).
+    match w with | safe post end.
+    ex (safe q) quodlibet.
   }
   lemma at_exit
     : \forall (b' : Imp.Boolean) (c' : Pointer) (s : Imp.State) (h : Memory.Heap),
         Imp.Boolean.evaluate b' s = false
-        -> &P (Imp.Pointer.While b' c') s h (Imp.Pointer.Outcome.Normal s h).
+        -> P (Imp.Pointer.While b' c') s h (Imp.Pointer.Outcome.Normal s h).
   {
     intros b' c' s' h' f e1 e2 g'.
-    leibniz &e1 in &f.
-    conj &g', &f.
+    leibniz e1 in f.
+    conj g', f.
   }
   lemma at_iteration
     : \forall (b' : Imp.Boolean) (c' : Pointer) (s : Imp.State) (h : Memory.Heap) (o : Outcome),
         Imp.Boolean.evaluate b' s = true
         -> Execution (Imp.Pointer.Sequence c' (Imp.Pointer.While b' c')) s h o
-        -> &P (Imp.Pointer.Sequence c' (Imp.Pointer.While b' c')) s h o
-        -> &P (Imp.Pointer.While b' c') s h o.
+        -> P (Imp.Pointer.Sequence c' (Imp.Pointer.While b' c')) s h o
+        -> P (Imp.Pointer.While b' c') s h o.
   {
     intros b' c' s' h' o' f q IH e1 e2 g'.
-    leibniz &e1 in &f, &IH.
-    leibniz &e2 in &IH.
-    ipso (&IH (refl &c) (refl (Imp.Pointer.While &b &c)) &g' &f).
+    leibniz e1 in f, IH.
+    leibniz e2 in IH.
+    ipso (IH (refl c) (refl (Imp.Pointer.While b c)) g' f).
   }
   let proof facto
-    := Imp.Pointer.Execution.induction &P
+    := Imp.Pointer.Execution.induction P
         (\fun (s : Imp.State) (h : Memory.Heap) . \verum)
         (\fun (x : \Nat0) (a : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) . \verum)
         (\fun (x : \Nat0) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (w : \Integer) _ .
@@ -2070,16 +2070,16 @@ Proof.
             (a : \Integer) _ .
           \verum)
         (\fun (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap) (w : \Integer) _ . \verum)
-        &at_fault &at_sequence &at_interruption
+        at_fault at_sequence at_interruption
         (\fun (b' : Imp.Boolean) (c1 : Pointer) (c2 : Pointer) (s : Imp.State) (h : Memory.Heap)
             (o : Outcome) _ _ _ .
           \verum)
         (\fun (b' : Imp.Boolean) (c1 : Pointer) (c2 : Pointer) (s : Imp.State) (h : Memory.Heap)
             (o : Outcome) _ _ _ .
           \verum)
-        &at_exit &at_iteration
-        (Imp.Pointer.While &b &c) &s &h &o &r.
-  ipso (facto (refl &b) (refl &c) &g).
+        at_exit at_iteration
+        (Imp.Pointer.While b c) s h o r.
+  ipso (facto (refl b) (refl c) g).
 Qed.
 
 (* Every triple the rules give is valid. *)
@@ -2094,19 +2094,19 @@ Proof.
     divide et impera.
     - intro f.
       let proof i
-        : Imp.Pointer.Outcome.Fault = Imp.Pointer.Outcome.Normal &s &h
-        := Law1.execution_inversion Imp.Pointer.Skip &s &h _ &f.
-      ex &i quodlibet.
+        : Imp.Pointer.Outcome.Fault = Imp.Pointer.Outcome.Normal s h
+        := Law1.execution_inversion Imp.Pointer.Skip s h _ f.
+      ex i quodlibet.
     - intros t k f.
       let proof i
-        : Imp.Pointer.Outcome.Normal &t &k = Imp.Pointer.Outcome.Normal &s &h
-        := Law1.execution_inversion Imp.Pointer.Skip &s &h _ &f.
-      exue &i |- et ek.
+        : Imp.Pointer.Outcome.Normal t k = Imp.Pointer.Outcome.Normal s h
+        := Law1.execution_inversion Imp.Pointer.Skip s h _ f.
+      exue i |- et ek.
       leibniz
-        -> &et,
-        -> &ek
+        -> et,
+        -> ek
         in |- *.
-      ipso &g.
+      ipso g.
   }
   lemma at_assignment
     : \forall (q : Assertion) (x : \Nat0) (a : Imp.Arithmetic),
@@ -2121,21 +2121,21 @@ Proof.
       let proof i
         : Imp.Pointer.Outcome.Fault
           = Imp.Pointer.Outcome.Normal
-              (Assignment.McCarthy.store &s (&x \assignment Imp.Arithmetic.evaluate &a &s)) &h
-        := Law1.execution_inversion (Imp.Pointer.Assignment &x &a) &s &h _ &f.
-      ex &i quodlibet.
+              (Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s)) h
+        := Law1.execution_inversion (Imp.Pointer.Assignment x a) s h _ f.
+      ex i quodlibet.
     - intros t k f.
       let proof i
-        : Imp.Pointer.Outcome.Normal &t &k
+        : Imp.Pointer.Outcome.Normal t k
           = Imp.Pointer.Outcome.Normal
-              (Assignment.McCarthy.store &s (&x \assignment Imp.Arithmetic.evaluate &a &s)) &h
-        := Law1.execution_inversion (Imp.Pointer.Assignment &x &a) &s &h _ &f.
-      exue &i |- et ek.
+              (Assignment.McCarthy.store s (x \assignment Imp.Arithmetic.evaluate a s)) h
+        := Law1.execution_inversion (Imp.Pointer.Assignment x a) s h _ f.
+      exue i |- et ek.
       leibniz
-        -> &et,
-        -> &ek
+        -> et,
+        -> ek
         in |- *.
-      ipso &g.
+      ipso g.
   }
   lemma at_lookup
     : \forall (x : \Nat0) (e : Imp.Arithmetic) (a : \Integer) (v : \Integer),
@@ -2149,35 +2149,35 @@ Proof.
             \Conjunction (Imp.Arithmetic.Number a |-> [Imp.Arithmetic.Number v]%list_plus) s h).
   {
     intros x e a v s h g.
-    match &g with | ea pt end.
-    let proof m := Law1.points_to_retrieval &h &a &v &pt.
-    leibniz (symm &ea) in &m.
+    match g with | ea pt end.
+    let proof m := Law1.points_to_retrieval h a v pt.
+    leibniz (symm ea) in m.
     divide et impera.
     - intro f.
-      let proof i := Law1.execution_inversion (Imp.Pointer.Lookup &x &e) &s &h _ &f.
-      match &i with | i1 | i2 end.
-      + match &i1 with | w i3 end.
-        match &i3 with | m' e1 end.
-        ex &e1 quodlibet.
-      + match &i2 with | n e1 end.
-        leibniz &m in &n.
-        ex &n quodlibet.
+      let proof i := Law1.execution_inversion (Imp.Pointer.Lookup x e) s h _ f.
+      match i with | i1 | i2 end.
+      + match i1 with | w i3 end.
+        match i3 with | m' e1 end.
+        ex e1 quodlibet.
+      + match i2 with | n e1 end.
+        leibniz m in n.
+        ex n quodlibet.
     - intros t k f.
-      let proof i := Law1.execution_inversion (Imp.Pointer.Lookup &x &e) &s &h _ &f.
-      match &i with | i1 | i2 end.
-      + match &i1 with | w i3 end.
-        match &i3 with | m' e1 end.
-        exue &e1 |- et ek.
-        leibniz &m in &m'.
-        let proof vw := Option.Law.some.injectivity &m'.
-        leibniz (symm &vw) in &et.
+      let proof i := Law1.execution_inversion (Imp.Pointer.Lookup x e) s h _ f.
+      match i with | i1 | i2 end.
+      + match i1 with | w i3 end.
+        match i3 with | m' e1 end.
+        exue e1 |- et ek.
+        leibniz m in m'.
+        let proof vw := Option.Law.some.injectivity m'.
+        leibniz (symm vw) in et.
         leibniz
-          -> &et,
-          -> &ek
+          -> et,
+          -> ek
           in |- *.
-        ipso ((Assignment.McCarthy.Law.inverse &s &x &v) \conj &pt).
-      + match &i2 with | n e1 end.
-        ex &e1 quodlibet.
+        ipso ((Assignment.McCarthy.Law.inverse s x v) \conj pt).
+      + match i2 with | n e1 end.
+        ex e1 quodlibet.
   }
   lemma at_mutation
     : \forall (e : Imp.Arithmetic) (e' : Imp.Arithmetic),
@@ -2189,32 +2189,32 @@ Proof.
           (e |-> [e']%list_plus).
   {
     intros e e' s h g.
-    match &g with | v pt end.
-    let proof m := Law1.points_to_retrieval &h (Imp.Arithmetic.evaluate &e &s) &v &pt.
+    match g with | v pt end.
+    let proof m := Law1.points_to_retrieval h (Imp.Arithmetic.evaluate e s) v pt.
     divide et impera.
     - intro f.
-      let proof i := Law1.execution_inversion (Imp.Pointer.Mutation &e &e') &s &h _ &f.
-      match &i with | i1 | i2 end.
-      + match &i1 with | w i3 end.
-        match &i3 with | m' e1 end.
-        ex &e1 quodlibet.
-      + match &i2 with | n e1 end.
-        leibniz &m in &n.
-        ex &n quodlibet.
+      let proof i := Law1.execution_inversion (Imp.Pointer.Mutation e e') s h _ f.
+      match i with | i1 | i2 end.
+      + match i1 with | w i3 end.
+        match i3 with | m' e1 end.
+        ex e1 quodlibet.
+      + match i2 with | n e1 end.
+        leibniz m in n.
+        ex n quodlibet.
     - intros t k f.
-      let proof i := Law1.execution_inversion (Imp.Pointer.Mutation &e &e') &s &h _ &f.
-      match &i with | i1 | i2 end.
-      + match &i1 with | w i3 end.
-        match &i3 with | m' e1 end.
-        exue &e1 |- et ek.
+      let proof i := Law1.execution_inversion (Imp.Pointer.Mutation e e') s h _ f.
+      match i with | i1 | i2 end.
+      + match i1 with | w i3 end.
+        match i3 with | m' e1 end.
+        exue e1 |- et ek.
         leibniz
-          -> &et,
-          -> &ek
+          -> et,
+          -> ek
           in |- *.
-        ipso (Law1.insertion_overwriting &h Memory.Heap.empty (Imp.Arithmetic.evaluate &e &s) &v
-                (Imp.Arithmetic.evaluate &e' &s) &pt).
-      + match &i2 with | n e1 end.
-        ex &e1 quodlibet.
+        ipso (Law1.insertion_overwriting h Memory.Heap.empty (Imp.Arithmetic.evaluate e s) v
+                (Imp.Arithmetic.evaluate e' s) pt).
+      + match i2 with | n e1 end.
+        ex e1 quodlibet.
   }
   lemma at_allocation
     : \forall (x : \Nat0) (es : \List.Plus[Imp.Arithmetic]) (vs : \List.Plus[\Integer]),
@@ -2226,24 +2226,24 @@ Proof.
           (Imp.Arithmetic.Location x |-> (Imp.Arithmetic.Number \map vs)).
   {
     intros x es vs s h g.
-    match &g with | em ev end.
+    match g with | em ev end.
     divide et impera.
     - intro f.
-      let proof i := Law1.execution_inversion (Imp.Pointer.Allocation &x &es) &s &h _ &f.
-      match &i with | a i1 end.
-      match &i1 with | j e1 end.
-      ex &e1 quodlibet.
+      let proof i := Law1.execution_inversion (Imp.Pointer.Allocation x es) s h _ f.
+      match i with | a i1 end.
+      match i1 with | j e1 end.
+      ex e1 quodlibet.
     - intros t k f.
-      let proof i := Law1.execution_inversion (Imp.Pointer.Allocation &x &es) &s &h _ &f.
-      match &i with | a i1 end.
-      match &i1 with | j e1 end.
-      exue &e1 |- et ek.
-      leibniz &ev in &ek.
+      let proof i := Law1.execution_inversion (Imp.Pointer.Allocation x es) s h _ f.
+      match i with | a i1 end.
+      match i1 with | j e1 end.
+      exue e1 |- et ek.
+      leibniz ev in ek.
       leibniz
-        -> &et,
-        -> &ek
+        -> et,
+        -> ek
         in |- *.
-      ipso (Law2.points_to_allocation &h &s &x &a &vs &em).
+      ipso (Law2.points_to_allocation h s x a vs em).
   }
   lemma at_deallocation
     : \forall (e : Imp.Arithmetic),
@@ -2254,31 +2254,31 @@ Proof.
           (Imp.Pointer.Deallocation e) Assertion.Empty.
   {
     intros e s h g.
-    match &g with | v pt end.
-    let proof m := Law1.points_to_retrieval &h (Imp.Arithmetic.evaluate &e &s) &v &pt.
+    match g with | v pt end.
+    let proof m := Law1.points_to_retrieval h (Imp.Arithmetic.evaluate e s) v pt.
     divide et impera.
     - intro f.
-      let proof i := Law1.execution_inversion (Imp.Pointer.Deallocation &e) &s &h _ &f.
-      match &i with | i1 | i2 end.
-      + match &i1 with | w i3 end.
-        match &i3 with | m' e1 end.
-        ex &e1 quodlibet.
-      + match &i2 with | n e1 end.
-        leibniz &m in &n.
-        ex &n quodlibet.
+      let proof i := Law1.execution_inversion (Imp.Pointer.Deallocation e) s h _ f.
+      match i with | i1 | i2 end.
+      + match i1 with | w i3 end.
+        match i3 with | m' e1 end.
+        ex e1 quodlibet.
+      + match i2 with | n e1 end.
+        leibniz m in n.
+        ex n quodlibet.
     - intros t k f.
-      let proof i := Law1.execution_inversion (Imp.Pointer.Deallocation &e) &s &h _ &f.
-      match &i with | i1 | i2 end.
-      + match &i1 with | w i3 end.
-        match &i3 with | m' e1 end.
-        exue &e1 |- et ek.
+      let proof i := Law1.execution_inversion (Imp.Pointer.Deallocation e) s h _ f.
+      match i with | i1 | i2 end.
+      + match i1 with | w i3 end.
+        match i3 with | m' e1 end.
+        exue e1 |- et ek.
         leibniz
-          -> &et,
-          -> &ek
+          -> et,
+          -> ek
           in |- *.
-        ipso (Law1.removal_emptiness &h (Imp.Arithmetic.evaluate &e &s) &v &pt).
-      + match &i2 with | n e1 end.
-        ex &e1 quodlibet.
+        ipso (Law1.removal_emptiness h (Imp.Arithmetic.evaluate e s) v pt).
+      + match i2 with | n e1 end.
+        ex e1 quodlibet.
   }
   lemma at_composition
     : \forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Pointer) (d : Pointer),
@@ -2286,31 +2286,31 @@ Proof.
         -> Valid p (Imp.Pointer.Sequence c d) r.
   {
     intros p' q' r' c' d' k vc l vd s h g.
-    let proof wc := &vc &s &h &g.
-    match &wc with | safec postc end.
+    let proof wc := vc s h g.
+    match wc with | safec postc end.
     divide et impera.
     - intro f.
-      let proof i := Law1.execution_inversion (Imp.Pointer.Sequence &c' &d') &s &h _ &f.
-      match &i with | i1 | i2 end.
-      + match &i1 with | t i3 end.
-        match &i3 with | k' i4 end.
-        match &i4 with | f1 f2 end.
-        let proof wd := &vd &t &k' (&postc &t &k' &f1).
-        match &wd with | safed postd end.
-        ex (&safed &f2) quodlibet.
-      + match &i2 with | f1 e1 end.
-        ex (&safec &f1) quodlibet.
+      let proof i := Law1.execution_inversion (Imp.Pointer.Sequence c' d') s h _ f.
+      match i with | i1 | i2 end.
+      + match i1 with | t i3 end.
+        match i3 with | k' i4 end.
+        match i4 with | f1 f2 end.
+        let proof wd := vd t k' (postc t k' f1).
+        match wd with | safed postd end.
+        ex (safed f2) quodlibet.
+      + match i2 with | f1 e1 end.
+        ex (safec f1) quodlibet.
     - intros t k' f.
-      let proof i := Law1.execution_inversion (Imp.Pointer.Sequence &c' &d') &s &h _ &f.
-      match &i with | i1 | i2 end.
-      + match &i1 with | u i3 end.
-        match &i3 with | m i4 end.
-        match &i4 with | f1 f2 end.
-        let proof wd := &vd &u &m (&postc &u &m &f1).
-        match &wd with | safed postd end.
-        ipso (&postd &t &k' &f2).
-      + match &i2 with | f1 e1 end.
-        ex &e1 quodlibet.
+      let proof i := Law1.execution_inversion (Imp.Pointer.Sequence c' d') s h _ f.
+      match i with | i1 | i2 end.
+      + match i1 with | u i3 end.
+        match i3 with | m i4 end.
+        match i4 with | f1 f2 end.
+        let proof wd := vd u m (postc u m f1).
+        match wd with | safed postd end.
+        ipso (postd t k' f2).
+      + match i2 with | f1 e1 end.
+        ex e1 quodlibet.
   }
   lemma at_conditional
     : \forall (p : Assertion) (q : Assertion) (b : Imp.Boolean) (c : Pointer) (d : Pointer),
@@ -2335,27 +2335,27 @@ Proof.
     intros p' q' b c' d' k vc l vd s h g.
     divide et impera.
     - intro f.
-      let proof i := Law1.execution_inversion (Imp.Pointer.Conditional &b &c' &d') &s &h _ &f.
-      match &i with | i1 | i2 end.
-      + match &i1 with | e f1 end.
-        let proof w := &vc &s &h (&g \conj &e).
-        match &w with | safe post end.
-        ex (&safe &f1) quodlibet.
-      + match &i2 with | e f1 end.
-        let proof w := &vd &s &h (&g \conj &e).
-        match &w with | safe post end.
-        ex (&safe &f1) quodlibet.
+      let proof i := Law1.execution_inversion (Imp.Pointer.Conditional b c' d') s h _ f.
+      match i with | i1 | i2 end.
+      + match i1 with | e f1 end.
+        let proof w := vc s h (g \conj e).
+        match w with | safe post end.
+        ex (safe f1) quodlibet.
+      + match i2 with | e f1 end.
+        let proof w := vd s h (g \conj e).
+        match w with | safe post end.
+        ex (safe f1) quodlibet.
     - intros t k' f.
-      let proof i := Law1.execution_inversion (Imp.Pointer.Conditional &b &c' &d') &s &h _ &f.
-      match &i with | i1 | i2 end.
-      + match &i1 with | e f1 end.
-        let proof w := &vc &s &h (&g \conj &e).
-        match &w with | safe post end.
-        ipso (&post &t &k' &f1).
-      + match &i2 with | e f1 end.
-        let proof w := &vd &s &h (&g \conj &e).
-        match &w with | safe post end.
-        ipso (&post &t &k' &f1).
+      let proof i := Law1.execution_inversion (Imp.Pointer.Conditional b c' d') s h _ f.
+      match i with | i1 | i2 end.
+      + match i1 with | e f1 end.
+        let proof w := vc s h (g \conj e).
+        match w with | safe post end.
+        ipso (post t k' f1).
+      + match i2 with | e f1 end.
+        let proof w := vd s h (g \conj e).
+        match w with | safe post end.
+        ipso (post t k' f1).
   }
   lemma at_iteration
     : \forall (p : Assertion) (b : Imp.Boolean) (c : Pointer),
@@ -2376,10 +2376,10 @@ Proof.
     - intro f.
       let proof z
         : \Falsum
-        := loop &p' &b &c' &v &s &h _ &f &g.
-      ex &z quodlibet.
+        := loop p' b c' v s h _ f g.
+      ex z quodlibet.
     - intros t k' f.
-      ipso (loop &p' &b &c' &v &s &h _ &f &g).
+      ipso (loop p' b c' v s h _ f g).
   }
   lemma at_consequence
     : \forall (p : Assertion) (p' : Assertion) (q : Assertion) (q' : Assertion) (c : Pointer),
@@ -2388,12 +2388,12 @@ Proof.
         -> Valid p' c q'.
   {
     intros p1 p2 q1 q2 c' f k v l s h g.
-    let proof w := &v &s &h (&f &s &h &g).
-    match &w with | safe post end.
+    let proof w := v s h (f s h g).
+    match w with | safe post end.
     divide et impera.
-    - ipso &safe.
+    - ipso safe.
     - intros t k' e.
-      ipso (&l &t &k' (&post &t &k' &e)).
+      ipso (l t k' (post t k' e)).
   }
   lemma at_existential
     : \forall (A : \Universe) (p : A -> Assertion) (c : Pointer) (q : Assertion),
@@ -2401,8 +2401,8 @@ Proof.
         -> Valid (\fun (s : Imp.State) (h : Memory.Heap) . \forsome (v : A), p v s h) c q.
   {
     intros A p' c' q' k v s h g.
-    match &g with | w g' end.
-    ipso (&v &w &s &h &g').
+    match g with | w g' end.
+    ipso (v w s h g').
   }
   lemma at_frame
     : \forall (p : Assertion) (q : Assertion) (r : Assertion) (c : Pointer),
@@ -2410,13 +2410,13 @@ Proof.
         -> Valid (p ** r) c (q ** r).
   {
     intros p' q' r' c' k v i.
-    ipso (frame &p' &q' &r' &c' &v &i).
+    ipso (frame p' q' r' c' v i).
   }
   let proof facto
     := Derivable.induction (\fun (p : Assertion) (c : Pointer) (q : Assertion) . Valid p c q)
-        &at_skip &at_assignment &at_lookup &at_mutation &at_allocation &at_deallocation
-        &at_composition &at_conditional &at_iteration &at_consequence &at_existential &at_frame
-        &p &c &q &d.
+        at_skip at_assignment at_lookup at_mutation at_allocation at_deallocation
+        at_composition at_conditional at_iteration at_consequence at_existential at_frame
+        p c q d.
   ipso facto.
 Qed.
 

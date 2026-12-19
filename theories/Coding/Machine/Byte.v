@@ -990,14 +990,14 @@ Proof.
   intros a7 a6 a5 a4 a3 a2 a1 a0 b7 b6 b5 b4 b3 b2 b1 b0.
   intros e7 e6 e5 e4 e3 e2 e1 e0.
   leibniz
-    -> &e7,
-    -> &e6,
-    -> &e5,
-    -> &e4,
-    -> &e3,
-    -> &e2,
-    -> &e1,
-    -> &e0
+    -> e7,
+    -> e6,
+    -> e5,
+    -> e4,
+    -> e3,
+    -> e2,
+    -> e1,
+    -> e0
     in |- *.
   quod idem est.
 Qed.
@@ -1008,14 +1008,14 @@ Module not. (* Byte.Law.not *)
 Theorem involution : \forall (x : Byte), \not \not x = x.
 Proof.
   intros x.
-  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
   unfold (\not _) in |- *.
   ipso
     (congruence
-      (Bit.Law.not.involution &x7) (Bit.Law.not.involution &x6)
-      (Bit.Law.not.involution &x5) (Bit.Law.not.involution &x4)
-      (Bit.Law.not.involution &x3) (Bit.Law.not.involution &x2)
-      (Bit.Law.not.involution &x1) (Bit.Law.not.involution &x0)).
+      (Bit.Law.not.involution x7) (Bit.Law.not.involution x6)
+      (Bit.Law.not.involution x5) (Bit.Law.not.involution x4)
+      (Bit.Law.not.involution x3) (Bit.Law.not.involution x2)
+      (Bit.Law.not.involution x1) (Bit.Law.not.involution x0)).
 Qed.
 
 End not. (* Byte.Law.not *)
@@ -1028,20 +1028,20 @@ Theorem associativity
       (x \and y) \and z = x \and (y \and z).
 Proof.
   intros x y z.
-  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
-  match &z with | introduction z7 z6 z5 z4 z3 z2 z1 z0 end.
+  match x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
+  match z with | introduction z7 z6 z5 z4 z3 z2 z1 z0 end.
   unfold (_ \and _) in |- *.
   ipso
     (congruence
-      (Bit.Law.and.associativity &x7 &y7 &z7)
-      (Bit.Law.and.associativity &x6 &y6 &z6)
-      (Bit.Law.and.associativity &x5 &y5 &z5)
-      (Bit.Law.and.associativity &x4 &y4 &z4)
-      (Bit.Law.and.associativity &x3 &y3 &z3)
-      (Bit.Law.and.associativity &x2 &y2 &z2)
-      (Bit.Law.and.associativity &x1 &y1 &z1)
-      (Bit.Law.and.associativity &x0 &y0 &z0)).
+      (Bit.Law.and.associativity x7 y7 z7)
+      (Bit.Law.and.associativity x6 y6 z6)
+      (Bit.Law.and.associativity x5 y5 z5)
+      (Bit.Law.and.associativity x4 y4 z4)
+      (Bit.Law.and.associativity x3 y3 z3)
+      (Bit.Law.and.associativity x2 y2 z2)
+      (Bit.Law.and.associativity x1 y1 z1)
+      (Bit.Law.and.associativity x0 y0 z0)).
 Qed.
 
 (* Byte.Law.and.commutativity *)
@@ -1049,19 +1049,19 @@ Theorem commutativity
   : \forall (x : Byte) (y : Byte), x \and y = y \and x.
 Proof.
   intros x y.
-  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
+  match x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
   unfold (_ \and _) in |- *.
   ipso
     (congruence
-      (Bit.Law.and.commutativity &x7 &y7)
-      (Bit.Law.and.commutativity &x6 &y6)
-      (Bit.Law.and.commutativity &x5 &y5)
-      (Bit.Law.and.commutativity &x4 &y4)
-      (Bit.Law.and.commutativity &x3 &y3)
-      (Bit.Law.and.commutativity &x2 &y2)
-      (Bit.Law.and.commutativity &x1 &y1)
-      (Bit.Law.and.commutativity &x0 &y0)).
+      (Bit.Law.and.commutativity x7 y7)
+      (Bit.Law.and.commutativity x6 y6)
+      (Bit.Law.and.commutativity x5 y5)
+      (Bit.Law.and.commutativity x4 y4)
+      (Bit.Law.and.commutativity x3 y3)
+      (Bit.Law.and.commutativity x2 y2)
+      (Bit.Law.and.commutativity x1 y1)
+      (Bit.Law.and.commutativity x0 y0)).
 Qed.
 
 (* Byte.Law.and.identity *)
@@ -1070,10 +1070,10 @@ Theorem identity
 Proof.
   intros x.
   divide et impera.
-  - match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  - match x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     quod idem est.
-  - leibniz (and.commutativity &x (\not Zero)) in |- *.
-    match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  - leibniz (and.commutativity x (\not Zero)) in |- *.
+    match x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     quod idem est.
 Qed.
 
@@ -1081,18 +1081,18 @@ Qed.
 Theorem idempotence : \forall (x : Byte), x \and x = x.
 Proof.
   intros x.
-  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
   unfold (_ \and _) in |- *.
   ipso
     (congruence
-      (Bit.Law.and.idempotence &x7)
-      (Bit.Law.and.idempotence &x6)
-      (Bit.Law.and.idempotence &x5)
-      (Bit.Law.and.idempotence &x4)
-      (Bit.Law.and.idempotence &x3)
-      (Bit.Law.and.idempotence &x2)
-      (Bit.Law.and.idempotence &x1)
-      (Bit.Law.and.idempotence &x0)).
+      (Bit.Law.and.idempotence x7)
+      (Bit.Law.and.idempotence x6)
+      (Bit.Law.and.idempotence x5)
+      (Bit.Law.and.idempotence x4)
+      (Bit.Law.and.idempotence x3)
+      (Bit.Law.and.idempotence x2)
+      (Bit.Law.and.idempotence x1)
+      (Bit.Law.and.idempotence x0)).
 Qed.
 
 Module left. (* Byte.Law.and.left *)
@@ -1107,20 +1107,20 @@ Theorem xor
       x \and (y \xor z) = (x \and y) \xor (x \and z).
 Proof.
   intros x y z.
-  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
-  match &z with | introduction z7 z6 z5 z4 z3 z2 z1 z0 end.
+  match x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
+  match z with | introduction z7 z6 z5 z4 z3 z2 z1 z0 end.
   unfold (_ \xor _) in |- *.
   ipso
     (congruence
-      (Bit.Law.and.left.distributivity.over.xor &x7 &y7 &z7)
-      (Bit.Law.and.left.distributivity.over.xor &x6 &y6 &z6)
-      (Bit.Law.and.left.distributivity.over.xor &x5 &y5 &z5)
-      (Bit.Law.and.left.distributivity.over.xor &x4 &y4 &z4)
-      (Bit.Law.and.left.distributivity.over.xor &x3 &y3 &z3)
-      (Bit.Law.and.left.distributivity.over.xor &x2 &y2 &z2)
-      (Bit.Law.and.left.distributivity.over.xor &x1 &y1 &z1)
-      (Bit.Law.and.left.distributivity.over.xor &x0 &y0 &z0)).
+      (Bit.Law.and.left.distributivity.over.xor x7 y7 z7)
+      (Bit.Law.and.left.distributivity.over.xor x6 y6 z6)
+      (Bit.Law.and.left.distributivity.over.xor x5 y5 z5)
+      (Bit.Law.and.left.distributivity.over.xor x4 y4 z4)
+      (Bit.Law.and.left.distributivity.over.xor x3 y3 z3)
+      (Bit.Law.and.left.distributivity.over.xor x2 y2 z2)
+      (Bit.Law.and.left.distributivity.over.xor x1 y1 z1)
+      (Bit.Law.and.left.distributivity.over.xor x0 y0 z0)).
 Qed.
 
 End over. (* Byte.Law.and.left.distributivity.over *)
@@ -1141,20 +1141,20 @@ Theorem xor
       (y \xor z) \and x = (y \and x) \xor (z \and x).
 Proof.
   intros x y z.
-  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
-  match &z with | introduction z7 z6 z5 z4 z3 z2 z1 z0 end.
+  match x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
+  match z with | introduction z7 z6 z5 z4 z3 z2 z1 z0 end.
   unfold (_ \xor _) in |- *.
   ipso
     (congruence
-      (Bit.Law.and.right.distributivity.over.xor &x7 &y7 &z7)
-      (Bit.Law.and.right.distributivity.over.xor &x6 &y6 &z6)
-      (Bit.Law.and.right.distributivity.over.xor &x5 &y5 &z5)
-      (Bit.Law.and.right.distributivity.over.xor &x4 &y4 &z4)
-      (Bit.Law.and.right.distributivity.over.xor &x3 &y3 &z3)
-      (Bit.Law.and.right.distributivity.over.xor &x2 &y2 &z2)
-      (Bit.Law.and.right.distributivity.over.xor &x1 &y1 &z1)
-      (Bit.Law.and.right.distributivity.over.xor &x0 &y0 &z0)).
+      (Bit.Law.and.right.distributivity.over.xor x7 y7 z7)
+      (Bit.Law.and.right.distributivity.over.xor x6 y6 z6)
+      (Bit.Law.and.right.distributivity.over.xor x5 y5 z5)
+      (Bit.Law.and.right.distributivity.over.xor x4 y4 z4)
+      (Bit.Law.and.right.distributivity.over.xor x3 y3 z3)
+      (Bit.Law.and.right.distributivity.over.xor x2 y2 z2)
+      (Bit.Law.and.right.distributivity.over.xor x1 y1 z1)
+      (Bit.Law.and.right.distributivity.over.xor x0 y0 z0)).
 Qed.
 
 End over. (* Byte.Law.and.right.distributivity.over *)
@@ -1175,8 +1175,8 @@ Theorem xor
 Proof.
   intros x y z.
   divide et impera.
-  - ipso (and.left.distributivity.over.xor  &x &y &z).
-  - ipso (and.right.distributivity.over.xor &x &y &z).
+  - ipso (and.left.distributivity.over.xor  x y z).
+  - ipso (and.right.distributivity.over.xor x y z).
 Qed.
 
 End over. (* Byte.Law.and.distributivity.over *)
@@ -1193,20 +1193,20 @@ Theorem associativity
       (x \or y) \or z = x \or (y \or z).
 Proof.
   intros x y z.
-  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
-  match &z with | introduction z7 z6 z5 z4 z3 z2 z1 z0 end.
+  match x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
+  match z with | introduction z7 z6 z5 z4 z3 z2 z1 z0 end.
   unfold (_ \or _) in |- *.
   ipso
     (congruence
-      (Bit.Law.or.associativity &x7 &y7 &z7)
-      (Bit.Law.or.associativity &x6 &y6 &z6)
-      (Bit.Law.or.associativity &x5 &y5 &z5)
-      (Bit.Law.or.associativity &x4 &y4 &z4)
-      (Bit.Law.or.associativity &x3 &y3 &z3)
-      (Bit.Law.or.associativity &x2 &y2 &z2)
-      (Bit.Law.or.associativity &x1 &y1 &z1)
-      (Bit.Law.or.associativity &x0 &y0 &z0)).
+      (Bit.Law.or.associativity x7 y7 z7)
+      (Bit.Law.or.associativity x6 y6 z6)
+      (Bit.Law.or.associativity x5 y5 z5)
+      (Bit.Law.or.associativity x4 y4 z4)
+      (Bit.Law.or.associativity x3 y3 z3)
+      (Bit.Law.or.associativity x2 y2 z2)
+      (Bit.Law.or.associativity x1 y1 z1)
+      (Bit.Law.or.associativity x0 y0 z0)).
 Qed.
 
 (* Byte.Law.or.commutativity *)
@@ -1214,19 +1214,19 @@ Theorem commutativity
   : \forall (x : Byte) (y : Byte), x \or y = y \or x.
 Proof.
   intros x y.
-  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
+  match x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
   unfold (_ \or _) in |- *.
   ipso
     (congruence
-      (Bit.Law.or.commutativity &x7 &y7)
-      (Bit.Law.or.commutativity &x6 &y6)
-      (Bit.Law.or.commutativity &x5 &y5)
-      (Bit.Law.or.commutativity &x4 &y4)
-      (Bit.Law.or.commutativity &x3 &y3)
-      (Bit.Law.or.commutativity &x2 &y2)
-      (Bit.Law.or.commutativity &x1 &y1)
-      (Bit.Law.or.commutativity &x0 &y0)).
+      (Bit.Law.or.commutativity x7 y7)
+      (Bit.Law.or.commutativity x6 y6)
+      (Bit.Law.or.commutativity x5 y5)
+      (Bit.Law.or.commutativity x4 y4)
+      (Bit.Law.or.commutativity x3 y3)
+      (Bit.Law.or.commutativity x2 y2)
+      (Bit.Law.or.commutativity x1 y1)
+      (Bit.Law.or.commutativity x0 y0)).
 Qed.
 
 (* Byte.Law.or.identity *)
@@ -1235,10 +1235,10 @@ Theorem identity
 Proof.
   intros x.
   divide et impera.
-  - match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  - match x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     quod idem est.
-  - leibniz (or.commutativity &x Zero) in |- *.
-    match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  - leibniz (or.commutativity x Zero) in |- *.
+    match x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     quod idem est.
 Qed.
 
@@ -1246,18 +1246,18 @@ Qed.
 Theorem idempotence : \forall (x : Byte), x \or x = x.
 Proof.
   intros x.
-  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
   unfold (_ \or _) in |- *.
   ipso
     (congruence
-      (Bit.Law.or.idempotence &x7)
-      (Bit.Law.or.idempotence &x6)
-      (Bit.Law.or.idempotence &x5)
-      (Bit.Law.or.idempotence &x4)
-      (Bit.Law.or.idempotence &x3)
-      (Bit.Law.or.idempotence &x2)
-      (Bit.Law.or.idempotence &x1)
-      (Bit.Law.or.idempotence &x0)).
+      (Bit.Law.or.idempotence x7)
+      (Bit.Law.or.idempotence x6)
+      (Bit.Law.or.idempotence x5)
+      (Bit.Law.or.idempotence x4)
+      (Bit.Law.or.idempotence x3)
+      (Bit.Law.or.idempotence x2)
+      (Bit.Law.or.idempotence x1)
+      (Bit.Law.or.idempotence x0)).
 Qed.
 
 End or. (* Byte.Law.or *)
@@ -1270,20 +1270,20 @@ Theorem associativity
       (x \xor y) \xor z = x \xor (y \xor z).
 Proof.
   intros x y z.
-  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
-  match &z with | introduction z7 z6 z5 z4 z3 z2 z1 z0 end.
+  match x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
+  match z with | introduction z7 z6 z5 z4 z3 z2 z1 z0 end.
   unfold (_ \xor _) in |- *.
   ipso
     (congruence
-      (Bit.Law.xor.associativity &x7 &y7 &z7)
-      (Bit.Law.xor.associativity &x6 &y6 &z6)
-      (Bit.Law.xor.associativity &x5 &y5 &z5)
-      (Bit.Law.xor.associativity &x4 &y4 &z4)
-      (Bit.Law.xor.associativity &x3 &y3 &z3)
-      (Bit.Law.xor.associativity &x2 &y2 &z2)
-      (Bit.Law.xor.associativity &x1 &y1 &z1)
-      (Bit.Law.xor.associativity &x0 &y0 &z0)).
+      (Bit.Law.xor.associativity x7 y7 z7)
+      (Bit.Law.xor.associativity x6 y6 z6)
+      (Bit.Law.xor.associativity x5 y5 z5)
+      (Bit.Law.xor.associativity x4 y4 z4)
+      (Bit.Law.xor.associativity x3 y3 z3)
+      (Bit.Law.xor.associativity x2 y2 z2)
+      (Bit.Law.xor.associativity x1 y1 z1)
+      (Bit.Law.xor.associativity x0 y0 z0)).
 Qed.
 
 (* Byte.Law.xor.commutativity *)
@@ -1291,19 +1291,19 @@ Theorem commutativity
   : \forall (x : Byte) (y : Byte), x \xor y = y \xor x.
 Proof.
   intros x y.
-  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
+  match x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
   unfold (_ \xor _) in |- *.
   ipso
     (congruence
-      (Bit.Law.xor.commutativity &x7 &y7)
-      (Bit.Law.xor.commutativity &x6 &y6)
-      (Bit.Law.xor.commutativity &x5 &y5)
-      (Bit.Law.xor.commutativity &x4 &y4)
-      (Bit.Law.xor.commutativity &x3 &y3)
-      (Bit.Law.xor.commutativity &x2 &y2)
-      (Bit.Law.xor.commutativity &x1 &y1)
-      (Bit.Law.xor.commutativity &x0 &y0)).
+      (Bit.Law.xor.commutativity x7 y7)
+      (Bit.Law.xor.commutativity x6 y6)
+      (Bit.Law.xor.commutativity x5 y5)
+      (Bit.Law.xor.commutativity x4 y4)
+      (Bit.Law.xor.commutativity x3 y3)
+      (Bit.Law.xor.commutativity x2 y2)
+      (Bit.Law.xor.commutativity x1 y1)
+      (Bit.Law.xor.commutativity x0 y0)).
 Qed.
 
 (* Byte.Law.xor.identity *)
@@ -1312,10 +1312,10 @@ Theorem identity
 Proof.
   intros x.
   divide et impera.
-  - match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  - match x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     quod idem est.
-  - leibniz (xor.commutativity &x Zero) in |- *.
-    match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  - leibniz (xor.commutativity x Zero) in |- *.
+    match x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     quod idem est.
 Qed.
 
@@ -1323,15 +1323,15 @@ Qed.
 Theorem irreflexivity : \forall (x : Byte), x \xor x = Zero.
 Proof.
   intros x.
-  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
   unfold Zero in |- *.
   unfold (_ \xor _) in |- *.
   ipso
     (congruence
-      (Bit.Law.xor.irreflexivity &x7) (Bit.Law.xor.irreflexivity &x6)
-      (Bit.Law.xor.irreflexivity &x5) (Bit.Law.xor.irreflexivity &x4)
-      (Bit.Law.xor.irreflexivity &x3) (Bit.Law.xor.irreflexivity &x2)
-      (Bit.Law.xor.irreflexivity &x1) (Bit.Law.xor.irreflexivity &x0)).
+      (Bit.Law.xor.irreflexivity x7) (Bit.Law.xor.irreflexivity x6)
+      (Bit.Law.xor.irreflexivity x5) (Bit.Law.xor.irreflexivity x4)
+      (Bit.Law.xor.irreflexivity x3) (Bit.Law.xor.irreflexivity x2)
+      (Bit.Law.xor.irreflexivity x1) (Bit.Law.xor.irreflexivity x0)).
 Qed.
 
 (* Byte.Law.xor.inverse *)
@@ -1339,7 +1339,7 @@ Theorem inverse
   : \forall (x : Byte), (x \xor x = Zero) \Conjunction (x \xor x = Zero).
 Proof.
   intros x.
-  divide et impera; ipso (xor.irreflexivity &x).
+  divide et impera; ipso (xor.irreflexivity x).
 Qed.
 
 End xor. (* Byte.Law.xor *)
@@ -1350,7 +1350,7 @@ Module nand. (* Byte.Law.nand *)
 Theorem specification : \forall (x : Byte) (y : Byte), x \nand y = \not (x \and y).
 Proof.
   intros x y.
-  ipso (Identity.reflexivity (nand &x &y)).
+  ipso (Identity.reflexivity (nand x y)).
 Qed.
 
 End nand. (* Byte.Law.nand *)
@@ -1361,7 +1361,7 @@ Module nor. (* Byte.Law.nor *)
 Theorem specification : \forall (x : Byte) (y : Byte), x \nor y = \not (x \or y).
 Proof.
   intros x y.
-  ipso (Identity.reflexivity (nor &x &y)).
+  ipso (Identity.reflexivity (nor x y)).
 Qed.
 
 End nor. (* Byte.Law.nor *)
@@ -1372,7 +1372,7 @@ Module xnor. (* Byte.Law.xnor *)
 Theorem specification : \forall (x : Byte) (y : Byte), x \xnor y = \not (x \xor y).
 Proof.
   intros x y.
-  ipso (Identity.reflexivity (xnor &x &y)).
+  ipso (Identity.reflexivity (xnor x y)).
 Qed.
 
 End xnor. (* Byte.Law.xnor *)
@@ -1383,7 +1383,7 @@ Module implies. (* Byte.Law.implies *)
 Theorem specification : \forall (x : Byte) (y : Byte), x \implies y = (\not x) \or y.
 Proof.
   intros x y.
-  ipso (Identity.reflexivity (implies &x &y)).
+  ipso (Identity.reflexivity (implies x y)).
 Qed.
 
 End implies. (* Byte.Law.implies *)
@@ -1394,7 +1394,7 @@ Module nimplies. (* Byte.Law.nimplies *)
 Theorem specification : \forall (x : Byte) (y : Byte), x \nimplies y = x \and (\not y).
 Proof.
   intros x y.
-  ipso (Identity.reflexivity (nimplies &x &y)).
+  ipso (Identity.reflexivity (nimplies x y)).
 Qed.
 
 End nimplies. (* Byte.Law.nimplies *)
@@ -1410,16 +1410,16 @@ Theorem boundedness
   : \forall (x : Byte), (represent.nat0.fast x < (modulus \into \Nat0.Fast))%nat0_fast.
 Proof.
   intro x.
-  let proof strict := Ordered.reflection (represent.nat0.fast &x) (modulus \into \Nat0.Fast).
+  let proof strict := Ordered.reflection (represent.nat0.fast x) (modulus \into \Nat0.Fast).
   lemma less
-    : ((represent.nat0.fast &x) \precedes (modulus \into \Nat0.Fast)) = true.
+    : ((represent.nat0.fast x) \precedes (modulus \into \Nat0.Fast)) = true.
   {
-    match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
-    match &x7 with | | end; match &x6 with | | end; match &x5 with | | end;
-      match &x4 with | | end; match &x3 with | | end; match &x2 with | | end;
-      match &x1 with | | end; match &x0 with | | end; quod idem est.
+    match x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+    match x7 with | | end; match x6 with | | end; match x5 with | | end;
+      match x4 with | | end; match x3 with | | end; match x2 with | | end;
+      match x1 with | | end; match x0 with | | end; quod idem est.
   }
-  ipso (modus aequans &strict, &less).
+  ipso (modus aequans strict, less).
 Qed.
 
 (* Byte.Law.representation.nat0.fast.appending *)
@@ -1428,12 +1428,12 @@ Theorem appending
       append.nat0.fast n x = (n \mul (modulus \into \Nat0.Fast) \add represent.nat0.fast x).
 Proof.
   intros n x.
-  leibniz (Nat0.Fast.Law.multiplication.commutativity &n (modulus \into \Nat0.Fast)) in |- *.
-  match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &n with | | p end;
-    match &x7 with | | end; match &x6 with | | end; match &x5 with | | end;
-    match &x4 with | | end; match &x3 with | | end; match &x2 with | | end;
-    match &x1 with | | end; match &x0 with | | end; quod idem est.
+  leibniz (Nat0.Fast.Law.multiplication.commutativity n (modulus \into \Nat0.Fast)) in |- *.
+  match x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match n with | | p end;
+    match x7 with | | end; match x6 with | | end; match x5 with | | end;
+    match x4 with | | end; match x3 with | | end; match x2 with | | end;
+    match x1 with | | end; match x0 with | | end; quod idem est.
 Qed.
 
 Module highest. (* Byte.Law.representation.nat0.fast.highest *)
@@ -1447,18 +1447,18 @@ Theorem clear
       bit.highest x = Bit.Zero -> (represent.nat0.fast x < 10000000)%nat0_fast.
 Proof.
   intros x h.
-  let proof strict := Ordered.reflection (represent.nat0.fast &x) 10000000%nat0_fast.
+  let proof strict := Ordered.reflection (represent.nat0.fast x) 10000000%nat0_fast.
   lemma less
-    : ((represent.nat0.fast &x) \precedes 10000000%nat0_fast) = true.
+    : ((represent.nat0.fast x) \precedes 10000000%nat0_fast) = true.
   {
-    match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
-    match &x7 with | | end.
-    - match &x6 with | | end; match &x5 with | | end; match &x4 with | | end;
-        match &x3 with | | end; match &x2 with | | end; match &x1 with | | end;
-        match &x0 with | | end; quod idem est.
-    - ex &h quodlibet.
+    match x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+    match x7 with | | end.
+    - match x6 with | | end; match x5 with | | end; match x4 with | | end;
+        match x3 with | | end; match x2 with | | end; match x1 with | | end;
+        match x0 with | | end; quod idem est.
+    - ex h quodlibet.
   }
-  ipso (modus aequans &strict, &less).
+  ipso (modus aequans strict, less).
 Qed.
 
 (* A byte whose highest bit is set is 128 or more. *)
@@ -1468,21 +1468,21 @@ Theorem set
       bit.highest x = Bit.One -> (10000000 <= represent.nat0.fast x)%nat0_fast.
 Proof.
   intros x h.
-  let proof strict := Ordered.reflection (represent.nat0.fast &x) 10000000%nat0_fast.
-  lemma above : \neg (represent.nat0.fast &x < 10000000)%nat0_fast.
+  let proof strict := Ordered.reflection (represent.nat0.fast x) 10000000%nat0_fast.
+  lemma above : \neg (represent.nat0.fast x < 10000000)%nat0_fast.
   {
     intro l.
-    let proof e := modus aequans &strict, &l.
-    match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
-    match &x7 with | | end.
-    - ex &h quodlibet.
-    - match &x6 with | | end; match &x5 with | | end; match &x4 with | | end;
-        match &x3 with | | end; match &x2 with | | end; match &x1 with | | end;
-        match &x0 with | | end; ex &e quodlibet.
+    let proof e := modus aequans strict, l.
+    match x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+    match x7 with | | end.
+    - ex h quodlibet.
+    - match x6 with | | end; match x5 with | | end; match x4 with | | end;
+        match x3 with | | end; match x2 with | | end; match x1 with | | end;
+        match x0 with | | end; ex e quodlibet.
   }
   ipso
     (modus aequans
-      (Closure.Reflexive.Law.negation (represent.nat0.fast &x) 10000000%nat0_fast), &above).
+      (Closure.Reflexive.Law.negation (represent.nat0.fast x) 10000000%nat0_fast), above).
 Qed.
 
 End highest. (* Byte.Law.representation.nat0.fast.highest *)
@@ -1496,10 +1496,10 @@ Theorem prepending
           \add (c \into \Nat0.Fast) \mul 10000000)%nat0_fast.
 Proof.
   intros c x.
-  match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &c with | | end; match &x7 with | | end; match &x6 with | | end;
-    match &x5 with | | end; match &x4 with | | end; match &x3 with | | end;
-    match &x2 with | | end; match &x1 with | | end; quod idem est.
+  match x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match c with | | end; match x7 with | | end; match x6 with | | end;
+    match x5 with | | end; match x4 with | | end; match x3 with | | end;
+    match x2 with | | end; match x1 with | | end; quod idem est.
 Qed.
 
 Module appending. (* Byte.Law.representation.nat0.fast.appending *)
@@ -1516,11 +1516,11 @@ Theorem doubling
           (Nat0.Fast.append.bit (Bit.represent.bool (bit.highest x)) n) (append.bit c x).
 Proof.
   intros n x c.
-  match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &n with | | p end; match &c with | | end;
-    match &x7 with | | end; match &x6 with | | end; match &x5 with | | end;
-    match &x4 with | | end; match &x3 with | | end; match &x2 with | | end;
-    match &x1 with | | end; match &x0 with | | end; quod idem est.
+  match x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match n with | | p end; match c with | | end;
+    match x7 with | | end; match x6 with | | end; match x5 with | | end;
+    match x4 with | | end; match x3 with | | end; match x2 with | | end;
+    match x1 with | | end; match x0 with | | end; quod idem est.
 Qed.
 
 End appending. (* Byte.Law.representation.nat0.fast.appending *)
@@ -1542,10 +1542,10 @@ Theorem section
   : \forall (x : Byte), interpret.nat0.fast (represent.nat0.fast x) = x.
 Proof.
   intro x.
-  match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &x7 with | | end; match &x6 with | | end; match &x5 with | | end;
-    match &x4 with | | end; match &x3 with | | end; match &x2 with | | end;
-    match &x1 with | | end; match &x0 with | | end; quod idem est.
+  match x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match x7 with | | end; match x6 with | | end; match x5 with | | end;
+    match x4 with | | end; match x3 with | | end; match x2 with | | end;
+    match x1 with | | end; match x0 with | | end; quod idem est.
 Qed.
 
 Module appending. (* Byte.Law.interpretation.nat0.fast.appending *)
@@ -1561,15 +1561,15 @@ Theorem halving
           (Nat0.Fast.halve n) (prepend.bit (bit.lowest (interpret.nat0.fast n)) x).
 Proof.
   intros n x.
-  match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &n with | | p end.
-  - match &x7 with | | end; match &x6 with | | end; match &x5 with | | end;
-      match &x4 with | | end; match &x3 with | | end; match &x2 with | | end;
-      match &x1 with | | end; match &x0 with | | end; quod idem est.
-  - match &p with | | q | q end;
-      match &x7 with | | end; match &x6 with | | end; match &x5 with | | end;
-      match &x4 with | | end; match &x3 with | | end; match &x2 with | | end;
-      match &x1 with | | end; match &x0 with | | end; quod idem est.
+  match x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match n with | | p end.
+  - match x7 with | | end; match x6 with | | end; match x5 with | | end;
+      match x4 with | | end; match x3 with | | end; match x2 with | | end;
+      match x1 with | | end; match x0 with | | end; quod idem est.
+  - match p with | | q | q end;
+      match x7 with | | end; match x6 with | | end; match x5 with | | end;
+      match x4 with | | end; match x3 with | | end; match x2 with | | end;
+      match x1 with | | end; match x0 with | | end; quod idem est.
 Qed.
 
 End appending. (* Byte.Law.interpretation.nat0.fast.appending *)
@@ -1595,15 +1595,15 @@ Theorem section
   : \forall (x : Byte), x \into Literal.Byte \into Byte = x.
 Proof.
   intros x.
-  match &x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &x7 with | | end;
-    match &x6 with | | end;
-    match &x5 with | | end;
-    match &x4 with | | end;
-    match &x3 with | | end;
-    match &x2 with | | end;
-    match &x1 with | | end;
-    match &x0 with | | end;
+  match x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match x7 with | | end;
+    match x6 with | | end;
+    match x5 with | | end;
+    match x4 with | | end;
+    match x3 with | | end;
+    match x2 with | | end;
+    match x1 with | | end;
+    match x0 with | | end;
     quod idem est.
 Qed.
 
@@ -1612,7 +1612,7 @@ Theorem retraction
   : \forall (s : Literal.Byte), s \into Byte \into Literal.Byte = s.
 Proof.
   intros s.
-  match &s with
+  match s with
   | | | | | | | | | | | | | | | |
   | | | | | | | | | | | | | | | |
   | | | | | | | | | | | | | | | |
@@ -1643,12 +1643,12 @@ Theorem section
 Proof.
   intros l.
   let proof c
-    := List.Law.mapping.composition (\into Literal.Byte) (\into Byte) &l.
+    := List.Law.mapping.composition (\into Literal.Byte) (\into Byte) l.
   let proof e
     := List.Law.mapping.extensionality
         (\fun (b : Byte) . b \into Literal.Byte \into Byte)
-        (\identity) &l conversion1.literal.byte.section.
-  ipso (trans &c, (trans &e, (List.Law.mapping.identity &l))).
+        (\identity) l conversion1.literal.byte.section.
+  ipso (trans c, (trans e, (List.Law.mapping.identity l))).
 Qed.
 
 End mapping. (* Byte.Law.conversion.literal.byte.mapping *)
@@ -1669,16 +1669,16 @@ Lemma split_recomposition
       (append.nat0.fast (\pi_2 (split.nat0.fast n)) (\pi_1 (split.nat0.fast n))) = n.
 Proof.
   intro n.
-  match &n with | | p end.
+  match n with | | p end.
   - quod idem est.
-  - match &p with | | p1 | p1 end; try? [quod idem est];
-      match &p1 with | | p2 | p2 end; try? [quod idem est];
-      match &p2 with | | p3 | p3 end; try? [quod idem est];
-      match &p3 with | | p4 | p4 end; try? [quod idem est];
-      match &p4 with | | p5 | p5 end; try? [quod idem est];
-      match &p5 with | | p6 | p6 end; try? [quod idem est];
-      match &p6 with | | p7 | p7 end; try? [quod idem est];
-      match &p7 with | | p8 | p8 end; quod idem est.
+  - match p with | | p1 | p1 end; try? [quod idem est];
+      match p1 with | | p2 | p2 end; try? [quod idem est];
+      match p2 with | | p3 | p3 end; try? [quod idem est];
+      match p3 with | | p4 | p4 end; try? [quod idem est];
+      match p4 with | | p5 | p5 end; try? [quod idem est];
+      match p5 with | | p6 | p6 end; try? [quod idem est];
+      match p6 with | | p7 | p7 end; try? [quod idem est];
+      match p7 with | | p8 | p8 end; quod idem est.
 Qed.
 
 End fast. (* Byte.Law.conversion.nat0.fast *)
@@ -1705,24 +1705,24 @@ Lemma split_division
 Proof.
   intro n.
   lemma witness
-    : ((\pi_2 (split.nat0.fast &n)) \mul (modulus \into \Nat0.Fast)
-        \add represent.nat0.fast (interpret.nat0.fast &n) = &n
-      \Conjunction represent.nat0.fast (interpret.nat0.fast &n)
+    : ((\pi_2 (split.nat0.fast n)) \mul (modulus \into \Nat0.Fast)
+        \add represent.nat0.fast (interpret.nat0.fast n) = n
+      \Conjunction represent.nat0.fast (interpret.nat0.fast n)
                     < (modulus \into \Nat0.Fast))%nat0_fast.
   {
     divide et impera.
-    - leibniz (symm (representation1.nat0.fast.appending (\pi_2 (split.nat0.fast &n)) (interpret.nat0.fast &n))) in |- *.
-      ipso (conversion1.nat0.fast.split_recomposition &n).
-    - ipso (representation1.nat0.fast.boundedness (interpret.nat0.fast &n)).
+    - leibniz (symm (representation1.nat0.fast.appending (\pi_2 (split.nat0.fast n)) (interpret.nat0.fast n))) in |- *.
+      ipso (conversion1.nat0.fast.split_recomposition n).
+    - ipso (representation1.nat0.fast.boundedness (interpret.nat0.fast n)).
   }
-  match &witness with | sum below end.
-  mutatis mutandis (\Nat0.Fast -> \Nat0) in &sum, &below.
-  match (Nat0.Law.division.uniqueness _ _ _ _ (&sum \conj &below)) with | quotient remainder end.
+  match witness with | sum below end.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in sum, below.
+  match (Nat0.Law.division.uniqueness _ _ _ _ (sum \conj below)) with | quotient remainder end.
   divide et impera.
   - mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
-    ipso &quotient.
+    ipso quotient.
   - mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
-    ipso &remainder.
+    ipso remainder.
 Qed.
 
 (* Byte.Law.representation.nat0.fast.reduction *)
@@ -1731,8 +1731,8 @@ Theorem reduction
       represent.nat0.fast (interpret.nat0.fast n) = (n \modulo modulus).
 Proof.
   intro n.
-  match (representation2.nat0.fast.split_division &n) with | _ remainder end.
-  ipso &remainder.
+  match (representation2.nat0.fast.split_division n) with | _ remainder end.
+  ipso remainder.
 Qed.
 
 End fast. (* Byte.Law.representation.nat0.fast *)
@@ -1753,10 +1753,10 @@ Theorem splitting
       split.nat0.fast n = ((interpret.nat0.fast n) \product (n \div modulus)).
 Proof.
   intro n.
-  match (representation2.nat0.fast.split_division &n) with | quotient _ end.
-  leibniz &quotient in |- *.
+  match (representation2.nat0.fast.split_division n) with | quotient _ end.
+  leibniz quotient in |- *.
   unfold interpret.nat0.fast, (_ \compose _) in |- *.
-  match (split.nat0.fast &n) with | b r end.
+  match (split.nat0.fast n) with | b r end.
   quod idem est.
 Qed.
 
@@ -1781,11 +1781,11 @@ Theorem appending
   : \forall (n : \Nat0.Fast) (x : Byte), split.nat0.fast (append.nat0.fast n x) = (x \product n).
 Proof.
   intros n x.
-  match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
-  match &n with | | p end;
-    match &x7 with | | end; match &x6 with | | end; match &x5 with | | end;
-    match &x4 with | | end; match &x3 with | | end; match &x2 with | | end;
-    match &x1 with | | end; match &x0 with | | end; quod idem est.
+  match x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+  match n with | | p end;
+    match x7 with | | end; match x6 with | | end; match x5 with | | end;
+    match x4 with | | end; match x3 with | | end; match x2 with | | end;
+    match x1 with | | end; match x0 with | | end; quod idem est.
 Qed.
 
 End inversion. (* Byte.Law.conversion.nat0.fast.splitting.inversion *)
@@ -1803,7 +1803,7 @@ Lemma bit_appending
       = (10 \mul n \add (b \into \Nat0.Fast))%nat0_fast.
 Proof.
   intros b n.
-  match &b with | | end; match &n with | | p end; quod idem est.
+  match b with | | end; match n with | | p end; quod idem est.
 Qed.
 
 Module boundedness. (* Byte.Law.representation.nat0.fast.boundedness *)
@@ -1819,21 +1819,21 @@ Proof.
         (g < n -> Nat0.Fast.append.bit (Bit.represent.bool b) g < 10 \mul n)%nat0_fast.
   {
     intros g n b e.
-    leibniz (bit_appending &b &g) in |- *.
-    ipso (Bit.Law.conversion.binary.boundedness.propagation &g &n &b &e).
+    leibniz (bit_appending b g) in |- *.
+    ipso (Bit.Law.conversion.binary.boundedness.propagation g n b e).
   }
   lemma shape
-    : (&k \mul (modulus \into \Nat0.Fast)
-      = 10 \mul (10 \mul (10 \mul (10 \mul (10 \mul (10 \mul (10 \mul (10 \mul &k))))))))%nat0_fast.
+    : (k \mul (modulus \into \Nat0.Fast)
+      = 10 \mul (10 \mul (10 \mul (10 \mul (10 \mul (10 \mul (10 \mul (10 \mul k))))))))%nat0_fast.
   {
-    leibniz (Nat0.Fast.Law.multiplication.commutativity &k (modulus \into \Nat0.Fast)) in |- *.
-    match &k with | | q end; quod idem est.
+    leibniz (Nat0.Fast.Law.multiplication.commutativity k (modulus \into \Nat0.Fast)) in |- *.
+    match k with | | q end; quod idem est.
   }
-  leibniz &shape in |- *.
-  match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+  leibniz shape in |- *.
+  match x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
   ipso
-    (&step _ _ &x0 (&step _ _ &x1 (&step _ _ &x2 (&step _ _ &x3
-      (&step _ _ &x4 (&step _ _ &x5 (&step _ _ &x6 (&step _ _ &x7 &h)))))))).
+    (step _ _ x0 (step _ _ x1 (step _ _ x2 (step _ _ x3
+      (step _ _ x4 (step _ _ x5 (step _ _ x6 (step _ _ x7 h)))))))).
 Qed.
 
 Module lower. (* Byte.Law.conversion.nat0.fast.boundedness.lower *)
@@ -1847,20 +1847,20 @@ Theorem propagation
       (k <= m -> k \mul (modulus \into \Nat0.Fast) <= append.nat0.fast m x)%nat0_fast.
 Proof.
   intros m k x h.
-  leibniz (representation1.nat0.fast.appending &m &x) in |- *.
-  mutatis mutandis (\Nat0.Fast -> \Nat0) in &h |- *.
-  let m' := &m \into \Nat0 in &h |- *.
-  let k' := &k \into \Nat0 in &h |- *.
-  let i := (represent.nat0.fast &x) \into \Nat0 in |- *.
+  leibniz (representation1.nat0.fast.appending m x) in |- *.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in h |- *.
+  let m' := m \into \Nat0 in h |- *.
+  let k' := k \into \Nat0 in h |- *.
+  let i := (represent.nat0.fast x) \into \Nat0 in |- *.
   let u := modulus \into \Nat0.Fast \into \Nat0 in |- *.
-  let proof scaled := Nat0.Law.multiplication.left.order.monotonicity &u &k' &m' &h.
+  let proof scaled := Nat0.Law.multiplication.left.order.monotonicity u k' m' h.
   leibniz
-    -> (Nat0.Law.multiplication.commutativity &u &k'),
-    -> (Nat0.Law.multiplication.commutativity &u &m')
-    in &scaled.
-  let proof wide := Nat0.Law.addition.right.order.extensivity &i (&m' \mul &u).
-  leibniz (Nat0.Law.addition.commutativity &i (&m' \mul &u)) in &wide.
-  ipso (Closure.Reflexive.Law.transitivity _ _ _ &scaled &wide).
+    -> (Nat0.Law.multiplication.commutativity u k'),
+    -> (Nat0.Law.multiplication.commutativity u m')
+    in scaled.
+  let proof wide := Nat0.Law.addition.right.order.extensivity i (m' \mul u).
+  leibniz (Nat0.Law.addition.commutativity i (m' \mul u)) in wide.
+  ipso (Closure.Reflexive.Law.transitivity _ _ _ scaled wide).
 Qed.
 
 End lower. (* Byte.Law.conversion.nat0.fast.boundedness.lower *)
@@ -1880,17 +1880,17 @@ Proof.
   intros v c p t x e.
   match
     (Nat0.Fast.Law.multiplication.distributivity.over.addition
-      (modulus \into \Nat0.Fast) (&c \mul &p) &t)
+      (modulus \into \Nat0.Fast) (c \mul p) t)
     with | _ spread end.
   leibniz
-    -> &e,
-    -> (representation1.nat0.fast.appending (&c \mul &p \add &t) &x),
-    -> (representation1.nat0.fast.appending &t &x),
-    -> &spread,
-    -> (Nat0.Fast.Law.multiplication.associativity &c &p (modulus \into \Nat0.Fast)),
+    -> e,
+    -> (representation1.nat0.fast.appending (c \mul p \add t) x),
+    -> (representation1.nat0.fast.appending t x),
+    -> spread,
+    -> (Nat0.Fast.Law.multiplication.associativity c p (modulus \into \Nat0.Fast)),
     -> (Nat0.Fast.Law.addition.associativity
-      (&c \mul (&p \mul (modulus \into \Nat0.Fast))) (&t \mul (modulus \into \Nat0.Fast))
-        (represent.nat0.fast &x))
+      (c \mul (p \mul (modulus \into \Nat0.Fast))) (t \mul (modulus \into \Nat0.Fast))
+        (represent.nat0.fast x))
     in |- *.
   quod idem est.
 Qed.
@@ -1903,14 +1903,14 @@ Theorem injectivity
       append.nat0.fast a y = append.nat0.fast b z -> a = b \Conjunction y = z.
 Proof.
   intros a b y z e.
-  congru split.nat0.fast, &e |- s.
+  congru split.nat0.fast, e |- s.
   leibniz
-    -> (splitting.inversion.appending &a &y),
-    -> (splitting.inversion.appending &b &z)
-    in &s.
+    -> (splitting.inversion.appending a y),
+    -> (splitting.inversion.appending b z)
+    in s.
   divide et impera.
-  - ipso (congru \pi_2, &s).
-  - ipso (congru \pi_1, &s).
+  - ipso (congru \pi_2, s).
+  - ipso (congru \pi_1, s).
 Qed.
 
 (* Appending a byte keeps a remainder: the remainder by [k] with the byte
@@ -1923,34 +1923,34 @@ Theorem reduction
         = append.nat0.fast r x \modulo (k \mul modulus))%nat0_fast.
 Proof.
   intros r k x.
-  lemma decomposed : &r = ((&r \div &k) \mul (&k \into \Nat0.Fast) \add (&r \modulo &k)).
+  lemma decomposed : r = ((r \div k) \mul (k \into \Nat0.Fast) \add (r \modulo k)).
   {
     mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     ipso (Nat0.Law.division.dividend.reconstruction _ _).
   }
   let proof spread
     := appending_decomposition
-      &r (&r \div &k) (&k \into \Nat0.Fast) (&r \modulo &k) &x &decomposed.
-  lemma remainder : (&r \modulo &k < (&k \into \Nat0.Fast))%nat0_fast.
+      r (r \div k) (k \into \Nat0.Fast) (r \modulo k) x decomposed.
+  lemma remainder : (r \modulo k < (k \into \Nat0.Fast))%nat0_fast.
   {
     mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
     ipso (Nat0.Law.division.remainder.boundedness _ _).
   }
   lemma witness
-    : ((&r \div &k) \mul ((&k \mul modulus) \into \Nat0.Fast)
-        \add append.nat0.fast (&r \modulo &k) &x = append.nat0.fast &r &x
-      \Conjunction append.nat0.fast (&r \modulo &k) &x
-                    < ((&k \mul modulus) \into \Nat0.Fast))%nat0_fast.
+    : ((r \div k) \mul ((k \mul modulus) \into \Nat0.Fast)
+        \add append.nat0.fast (r \modulo k) x = append.nat0.fast r x
+      \Conjunction append.nat0.fast (r \modulo k) x
+                    < ((k \mul modulus) \into \Nat0.Fast))%nat0_fast.
   {
     divide et impera.
-    - ipso &spread.
-    - ipso (boundedness.propagation _ _ &x &remainder).
+    - ipso spread.
+    - ipso (boundedness.propagation _ _ x remainder).
   }
-  match &witness with | sum below end.
-  mutatis mutandis (\Nat0.Fast -> \Nat0) in &sum, &below.
-  match (Nat0.Law.division.uniqueness _ _ _ _ (&sum \conj &below)) with | _ rest end.
-  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &rest |- *.
-  ipso &rest.
+  match witness with | sum below end.
+  mutatis mutandis (\Nat0.Fast -> \Nat0) in sum, below.
+  match (Nat0.Law.division.uniqueness _ _ _ _ (sum \conj below)) with | _ rest end.
+  mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in rest |- *.
+  ipso rest.
 Qed.
 
 (* Appending a byte to [n \add c] adds [c \mul 256] to the number with the byte
@@ -1963,19 +1963,19 @@ Theorem additivity
 Proof.
   intros n c x.
   leibniz
-    -> (representation1.nat0.fast.appending (&n \add &c) &x),
-    -> (representation1.nat0.fast.appending &n &x)
+    -> (representation1.nat0.fast.appending (n \add c) x),
+    -> (representation1.nat0.fast.appending n x)
     in |- *.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
-  let n' := &n \into \Nat0 in |- *.
-  let c' := &c \into \Nat0 in |- *.
-  let i := (represent.nat0.fast &x) \into \Nat0 in |- *.
+  let n' := n \into \Nat0 in |- *.
+  let c' := c \into \Nat0 in |- *.
+  let i := (represent.nat0.fast x) \into \Nat0 in |- *.
   let u := modulus \into \Nat0.Fast \into \Nat0 in |- *.
   leibniz?
-    (Nat0.Law.multiplication.right.distributivity.over.addition &u &n' &c'),
-    (Nat0.Law.addition.associativity (&n' \mul &u) (&c' \mul &u) &i),
-    (Nat0.Law.addition.commutativity (&c' \mul &u) &i),
-    (Nat0.Law.addition.associativity (&n' \mul &u) &i (&c' \mul &u))
+    (Nat0.Law.multiplication.right.distributivity.over.addition u n' c'),
+    (Nat0.Law.addition.associativity (n' \mul u) (c' \mul u) i),
+    (Nat0.Law.addition.commutativity (c' \mul u) i),
+    (Nat0.Law.addition.associativity (n' \mul u) i (c' \mul u))
     in |- *.
   quod idem est.
 Qed.
@@ -1992,8 +1992,8 @@ Theorem propagation
       (append.nat0.fast t x = append.nat0.fast n x \add c \mul (modulus \into \Nat0.Fast)).
 Proof.
   intros n c x t e.
-  leibniz &e in |- *.
-  ipso (conversion2.nat0.fast.appending.additivity &n &c &x).
+  leibniz e in |- *.
+  ipso (conversion2.nat0.fast.appending.additivity n c x).
 Qed.
 
 End additivity. (* Byte.Law.conversion.nat0.fast.appending.additivity *)
@@ -2011,9 +2011,9 @@ Proof.
   intros n k.
   let proof facto
     := appending.reduction
-      (\pi_2 (split.nat0.fast &n)) &k (\pi_1 (split.nat0.fast &n)).
-  leibniz (conversion1.nat0.fast.split_recomposition &n) in &facto.
-  ipso &facto.
+      (\pi_2 (split.nat0.fast n)) k (\pi_1 (split.nat0.fast n)).
+  leibniz (conversion1.nat0.fast.split_recomposition n) in facto.
+  ipso facto.
 Qed.
 
 End reduction. (* Byte.Law.representation.nat0.fast.reduction *)
@@ -2035,12 +2035,12 @@ Theorem propagation
 Proof.
   intros n x c t k e.
   leibniz
-    -> &e,
-    -> (representation1.nat0.fast.appending.doubling &n &x &c)
+    -> e,
+    -> (representation1.nat0.fast.appending.doubling n x c)
     in |- *.
   ipso
     (appending.reduction
-      (Nat0.Fast.append.bit (Bit.represent.bool (bit.highest &x)) &n) &k (append.bit &c &x)).
+      (Nat0.Fast.append.bit (Bit.represent.bool (bit.highest x)) n) k (append.bit c x)).
 Qed.
 
 End doubling. (* Byte.Law.conversion.nat0.fast.doubling *)
@@ -2059,16 +2059,16 @@ Theorem propagation
       = Nat0.Fast.halve (append.nat0.fast (append.nat0.fast n y) x).
 Proof.
   intros n y x t e.
-  lemma last : interpret.nat0.fast (append.nat0.fast &n &y) = &y.
+  lemma last : interpret.nat0.fast (append.nat0.fast n y) = y.
   {
     unfold interpret.nat0.fast, (_ \compose _) in |- *.
-    leibniz (splitting.inversion.appending &n &y) in |- *.
+    leibniz (splitting.inversion.appending n y) in |- *.
     quod idem est.
   }
   leibniz
-    -> &e,
-    -> (interpretation1.nat0.fast.appending.halving (append.nat0.fast &n &y) &x),
-    -> &last
+    -> e,
+    -> (interpretation1.nat0.fast.appending.halving (append.nat0.fast n y) x),
+    -> last
     in |- *.
   quod idem est.
 Qed.
@@ -2141,47 +2141,47 @@ Proof.
   intros x y.
   divide et impera.
   - intro e.
-    match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
-    match &y with | y7 y6 y5 y4 y3 y2 y1 y0 end.
-    simpl &e.
-    modus aequans (Bool.Law.and.truth.specification _ _), &e |- s7.
-    match &s7 with | e7 r7 end.
-    modus aequans (Bool.Law.and.truth.specification _ _), &r7 |- s6.
-    match &s6 with | e6 r6 end.
-    modus aequans (Bool.Law.and.truth.specification _ _), &r6 |- s5.
-    match &s5 with | e5 r5 end.
-    modus aequans (Bool.Law.and.truth.specification _ _), &r5 |- s4.
-    match &s4 with | e4 r4 end.
-    modus aequans (Bool.Law.and.truth.specification _ _), &r4 |- s3.
-    match &s3 with | e3 r3 end.
-    modus aequans (Bool.Law.and.truth.specification _ _), &r3 |- s2.
-    match &s2 with | e2 r2 end.
-    modus aequans (Bool.Law.and.truth.specification _ _), &r2 |- s1.
-    match &s1 with | e1 e0 end.
+    match x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+    match y with | y7 y6 y5 y4 y3 y2 y1 y0 end.
+    simpl e.
+    modus aequans (Bool.Law.and.truth.specification _ _), e |- s7.
+    match s7 with | e7 r7 end.
+    modus aequans (Bool.Law.and.truth.specification _ _), r7 |- s6.
+    match s6 with | e6 r6 end.
+    modus aequans (Bool.Law.and.truth.specification _ _), r6 |- s5.
+    match s5 with | e5 r5 end.
+    modus aequans (Bool.Law.and.truth.specification _ _), r5 |- s4.
+    match s4 with | e4 r4 end.
+    modus aequans (Bool.Law.and.truth.specification _ _), r4 |- s3.
+    match s3 with | e3 r3 end.
+    modus aequans (Bool.Law.and.truth.specification _ _), r3 |- s2.
+    match s2 with | e2 r2 end.
+    modus aequans (Bool.Law.and.truth.specification _ _), r2 |- s1.
+    match s1 with | e1 e0 end.
     leibniz
-      -> (modus aequans (Bit.Law.equality.reflection &x7 &y7), &e7),
-      -> (modus aequans (Bit.Law.equality.reflection &x6 &y6), &e6),
-      -> (modus aequans (Bit.Law.equality.reflection &x5 &y5), &e5),
-      -> (modus aequans (Bit.Law.equality.reflection &x4 &y4), &e4),
-      -> (modus aequans (Bit.Law.equality.reflection &x3 &y3), &e3),
-      -> (modus aequans (Bit.Law.equality.reflection &x2 &y2), &e2),
-      -> (modus aequans (Bit.Law.equality.reflection &x1 &y1), &e1),
-      -> (modus aequans (Bit.Law.equality.reflection &x0 &y0), &e0)
+      -> (modus aequans (Bit.Law.equality.reflection x7 y7), e7),
+      -> (modus aequans (Bit.Law.equality.reflection x6 y6), e6),
+      -> (modus aequans (Bit.Law.equality.reflection x5 y5), e5),
+      -> (modus aequans (Bit.Law.equality.reflection x4 y4), e4),
+      -> (modus aequans (Bit.Law.equality.reflection x3 y3), e3),
+      -> (modus aequans (Bit.Law.equality.reflection x2 y2), e2),
+      -> (modus aequans (Bit.Law.equality.reflection x1 y1), e1),
+      -> (modus aequans (Bit.Law.equality.reflection x0 y0), e0)
       in |- *.
     quod idem est.
   - intro e.
-    leibniz (symm &e) in |- *.
-    match &x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
+    leibniz (symm e) in |- *.
+    match x with | x7 x6 x5 x4 x3 x2 x1 x0 end.
     simpl.
     leibniz
-      -> (modus aequans (Bit.Law.equality.reflection &x7 &x7), (Identity.reflexivity &x7)),
-      -> (modus aequans (Bit.Law.equality.reflection &x6 &x6), (Identity.reflexivity &x6)),
-      -> (modus aequans (Bit.Law.equality.reflection &x5 &x5), (Identity.reflexivity &x5)),
-      -> (modus aequans (Bit.Law.equality.reflection &x4 &x4), (Identity.reflexivity &x4)),
-      -> (modus aequans (Bit.Law.equality.reflection &x3 &x3), (Identity.reflexivity &x3)),
-      -> (modus aequans (Bit.Law.equality.reflection &x2 &x2), (Identity.reflexivity &x2)),
-      -> (modus aequans (Bit.Law.equality.reflection &x1 &x1), (Identity.reflexivity &x1)),
-      -> (modus aequans (Bit.Law.equality.reflection &x0 &x0), (Identity.reflexivity &x0))
+      -> (modus aequans (Bit.Law.equality.reflection x7 x7), (Identity.reflexivity x7)),
+      -> (modus aequans (Bit.Law.equality.reflection x6 x6), (Identity.reflexivity x6)),
+      -> (modus aequans (Bit.Law.equality.reflection x5 x5), (Identity.reflexivity x5)),
+      -> (modus aequans (Bit.Law.equality.reflection x4 x4), (Identity.reflexivity x4)),
+      -> (modus aequans (Bit.Law.equality.reflection x3 x3), (Identity.reflexivity x3)),
+      -> (modus aequans (Bit.Law.equality.reflection x2 x2), (Identity.reflexivity x2)),
+      -> (modus aequans (Bit.Law.equality.reflection x1 x1), (Identity.reflexivity x1)),
+      -> (modus aequans (Bit.Law.equality.reflection x0 x0), (Identity.reflexivity x0))
       in |- *.
     quod idem est.
 Qed.

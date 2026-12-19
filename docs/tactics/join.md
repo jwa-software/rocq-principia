@@ -33,7 +33,7 @@ Proof.
   A /\ B
 ```
 
-After `let proof h := &a \conj &b.`, the conjunction is in the context with the name `h`:
+After `let proof h := a \conj b.`, the conjunction is in the context with the name `h`:
 
 ```
   A, B : Prop
@@ -50,12 +50,12 @@ After `let proof h := &a \conj &b.`, the conjunction is in the context with the 
 
 | Junction | From | Builds | Meaning of the result |
 |:---|:---|:---|:---|
-| `&a \conj &b` | `a : A`, `b : B` | `A \Conjunction B` | `A` and `B`. |
-| `&a \disj _` | `a : A` | `A \Disjunction B` | `A` or `B`. The `_` is in the place of the side with no proof. |
-| `_ \disj &b` | `b : B` | `A \Disjunction B` | |
-| `&a \sej &nb` | `a : A`, `nb : ~ B` | `A \Sejunction B` | Exactly one of `A` and `B`. |
-| `&na \sej &b` | `na : ~ A`, `b : B` | `A \Sejunction B` | |
-| `&a \abj &nb` | `a : A`, `nb : ~ B` | `A \Abjunction B` | `A`, and not `B`. |
+| `a \conj b` | `a : A`, `b : B` | `A \Conjunction B` | `A` and `B`. |
+| `a \disj _` | `a : A` | `A \Disjunction B` | `A` or `B`. The `_` is in the place of the side with no proof. |
+| `_ \disj b` | `b : B` | `A \Disjunction B` | |
+| `a \sej nb` | `a : A`, `nb : ~ B` | `A \Sejunction B` | Exactly one of `A` and `B`. |
+| `na \sej b` | `na : ~ A`, `b : B` | `A \Sejunction B` | |
+| `a \abj nb` | `a : A`, `nb : ~ B` | `A \Abjunction B` | `A`, and not `B`. |
 
 `\sej` reads the types of its two proofs and selects the side from them.
 
@@ -67,14 +67,14 @@ After `let proof h := &a \conj &b.`, the conjunction is in the context with the 
 
 | Line | Effect |
 |:---|:---|
-| `ipso (&a \conj &b).` | Closes the goal `A /\ B`. |
-| `ipso (&a \disj _).` | Closes the goal `A \/ B`. `ipso` reads `B` from the goal. |
-| `ipso (&a \conj &b \conj &c).` | Closes the goal `A /\ B /\ C`. |
-| `ipso ((&a \conj &b) \conj &c).` | Closes the goal `(A /\ B) /\ C`. A junction can be a part of another junction. |
-| `let proof h := &a \conj &b.` | Adds `h : A /\ B`. |
-| `let proof h : &A \Disjunction &B := &a \disj _.` | Adds `h : A \/ B`. The type is stated, because `a` does not say what the other side is. |
+| `ipso (a \conj b).` | Closes the goal `A /\ B`. |
+| `ipso (a \disj _).` | Closes the goal `A \/ B`. `ipso` reads `B` from the goal. |
+| `ipso (a \conj b \conj c).` | Closes the goal `A /\ B /\ C`. |
+| `ipso ((a \conj b) \conj c).` | Closes the goal `(A /\ B) /\ C`. A junction can be a part of another junction. |
+| `let proof h := a \conj b.` | Adds `h : A /\ B`. |
+| `let proof h : A \Disjunction B := a \disj _.` | Adds `h : A \/ B`. The type is stated, because `a` does not say what the other side is. |
 
-**A proof groups as its statement does.** Each junction has the level of its connective, and `\conj`, `\sej` and `\disj` group to the right as `/\`, `_\/_` and `\/` do. So `&a \conj &b \conj &c` is `&a \conj (&b \conj &c)` and proves `A \Conjunction (B \Conjunction C)`, and `&a \conj &b \disj _` is `(&a \conj &b) \disj _` and proves `(A \Conjunction B) \Disjunction C`.
+**A proof groups as its statement does.** Each junction has the level of its connective, and `\conj`, `\sej` and `\disj` group to the right as `/\`, `_\/_` and `\/` do. So `a \conj b \conj c` is `a \conj (b \conj c)` and proves `A \Conjunction (B \Conjunction C)`, and `a \conj b \disj _` is `(a \conj b) \disj _` and proves `(A \Conjunction B) \Disjunction C`.
 
 **Rocq prints the proofs this way too.** A message shows `Conjunction.introduction b a` as `b \conj a`.
 
@@ -88,9 +88,9 @@ A proof of `B \Disjunction A` from `A \Disjunction B`, first with the terms, the
 Example swap : \forall (A : \Prop) (B : \Prop), A \Disjunction B -> B \Disjunction A.
 Proof.
   intros A B h.
-  match &h with | a | b end.
-  - ipso (_ \disj &a).
-  - ipso (&b \disj _).
+  match h with | a | b end.
+  - ipso (_ \disj a).
+  - ipso (b \disj _).
 Qed.
 ```
 
@@ -98,44 +98,44 @@ Qed.
 Example swap : \forall (A : \Prop) (B : \Prop), A \Disjunction B -> B \Disjunction A.
 Proof.
   intros A B h.
-  match &h with | a | b end.
-  - disj &a.
-  - disj &b.
+  match h with | a | b end.
+  - disj a.
+  - disj b.
 Qed.
 ```
 
-`disj &a` finds the side that `a` proves. The terms need the side written.
+`disj a` finds the side that `a` proves. The terms need the side written.
 
 | Line | Closes | Reason |
 |:---|:---|:---|
-| `conj &a, &b.` | `A /\ B` | `a : A`, `b : B`. |
-| `disj &c.` | `A \/ B` | `c : A` or `c : B`. The left side is tried first, then the right side. |
-| `disj &a, _.` | `A \/ B` | `a : A`. Only the left side is tried. |
-| `disj _, &b.` | `A \/ B` | `b : B`. Only the right side is tried. |
-| `sej &a, &nb.` | `A _\/_ B` | `a : A`, `nb : ~ B`. |
-| `sej &na, &b.` | `A _\/_ B` | `na : ~ A`, `b : B`. |
-| `abj &a, &nb.` | `A -/> B` | `a : A`, `nb : ~ B`. |
+| `conj a, b.` | `A /\ B` | `a : A`, `b : B`. |
+| `disj c.` | `A \/ B` | `c : A` or `c : B`. The left side is tried first, then the right side. |
+| `disj a, _.` | `A \/ B` | `a : A`. Only the left side is tried. |
+| `disj _, b.` | `A \/ B` | `b : B`. Only the right side is tried. |
+| `sej a, nb.` | `A _\/_ B` | `a : A`, `nb : ~ B`. |
+| `sej na, b.` | `A _\/_ B` | `na : ~ A`, `b : B`. |
+| `abj a, nb.` | `A -/> B` | `a : A`, `nb : ~ B`. |
 
 **Each proof is checked against its side as [`ipso`](ipso.md) checks a goal.** A side that is an equation, beneath any number of `~`, also takes a proof of the equation the other way round. With `e : n = m` and `a : A`:
 
 | Line | Closes |
 |:---|:---|
-| `ipso ((symm &e) \conj &a).` | `m = n /\ A` |
-| `conj &e, &a.` | `m = n /\ A` |
+| `ipso ((symm e) \conj a).` | `m = n /\ A` |
+| `conj e, a.` | `m = n /\ A` |
 
-**The goal is a junction once its head is computed.** A definition whose body is a junction is one: with `Closure.Reflexive R x y`, which is `x = y \Disjunction R x y`, and `h : R x y`, `disj _, &h.` closes the goal.
+**The goal is a junction once its head is computed.** A definition whose body is a junction is one: with `Closure.Reflexive R x y`, which is `x = y \Disjunction R x y`, and `h : R x y`, `disj _, h.` closes the goal.
 
-**Each tactic has a form with `?`**: `conj? &a, &b.`, `disj? &c.`, `disj? &a, _.`, `disj? _, &b.`, `sej? &a, &nb.`, `abj? &a, &nb.` The form with `?` closes the goal as the form without it does. When it cannot close the goal, it leaves the goal as it was and gives no error. After `;` it closes the goals that it can and leaves the others for the next lines:
+**Each tactic has a form with `?`**: `conj? a, b.`, `disj? c.`, `disj? a, _.`, `disj? _, b.`, `sej? a, nb.`, `abj? a, nb.` The form with `?` closes the goal as the form without it does. When it cannot close the goal, it leaves the goal as it was and gives no error. After `;` it closes the goals that it can and leaves the others for the next lines:
 
 ```
 Example swap : \forall (A : \Prop) (B : \Prop), A \Disjunction B -> B \Disjunction A.
 Proof.
   intros A B h.
-  match &h with | a | b end; disj? _, &a; disj &b, _.
+  match h with | a | b end; disj? _, a; disj b, _.
 Qed.
 ```
 
-`disj? _, &a` closes the goal that has `a : A`. It leaves the goal that has `b : B`, and `disj &b, _` closes it.
+`disj? _, a` closes the goal that has `a : A`. It leaves the goal that has `b : B`, and `disj b, _` closes it.
 
 ---
 
@@ -145,25 +145,25 @@ In the state `A, B : Prop`, `a : A`, `b : B`, with the goal `A /\ B`, unless the
 
 | Line | Cause | Message |
 |:---|:---|:---|
-| `ipso (&b \conj &a).` | The term proves `B /\ A`, and the goal is `A /\ B` | `The term "b \conj a" has type "B /\ A" while it is expected to have type "A /\ B".` |
-| `ipso (&a \sej &b).` | The goal is `A _\/_ B`. `\sej` needs a proof of one side and a proof that the other side does not hold | `\sej: give a proof of one side and a refutation of the other, as in a \sej nb or na \sej b` |
-| `ipso (&a \disj &b).` | The goal is `A \/ B`. `\disj` takes one proof and one `_` | `Syntax error: ',' or ')' expected after [term level 200] (in [term]).` |
-| `let proof h := &a \disj _.` | `A, B : Prop`, `a : A`. Nothing says what the other side is | `Cannot infer the implicit parameter B of Disjunction.introduction_left whose type is "Prop" in environment: A, B : Prop a : A` |
-| `let proof h := &a \abj &b.` | `a : A`, `b : B`. The right proof must refute `B` | `The term "b" has type "B" while it is expected to have type "~ ?B".` |
-| `conj &b, &a.` | The proofs are exchanged: `b` is checked against the left side `A` | `The term "b" has type "B" while it is expected to have type "A".` |
-| `disj &a.` | The goal `A /\ B` is not a disjunction | `disj: the goal is not a disjunction` |
-| `disj &c.` | The goal is `A \/ B`, and `c : C` proves neither side | `disj: the proof fits neither side of the disjunction` |
-| `disj _, &a.` | The goal is `A \/ B`. Only the right side `B` is tried | `The term "a" has type "A" while it is expected to have type "B".` |
-| `sej &a, &b.` | The goal is `A _\/_ B`. `sej` needs a proof of one side and a proof that the other side does not hold | `sej: the two proofs fit neither introduction of the sejunction` |
+| `ipso (b \conj a).` | The term proves `B /\ A`, and the goal is `A /\ B` | `The term "b \conj a" has type "B /\ A" while it is expected to have type "A /\ B".` |
+| `ipso (a \sej b).` | The goal is `A _\/_ B`. `\sej` needs a proof of one side and a proof that the other side does not hold | `\sej: give a proof of one side and a refutation of the other, as in a \sej nb or na \sej b` |
+| `ipso (a \disj b).` | The goal is `A \/ B`. `\disj` takes one proof and one `_` | `Syntax error: ',' or ')' expected after [term level 200] (in [term]).` |
+| `let proof h := a \disj _.` | `A, B : Prop`, `a : A`. Nothing says what the other side is | `Cannot infer the implicit parameter B of Disjunction.introduction_left whose type is "Prop" in environment: A, B : Prop a : A` |
+| `let proof h := a \abj b.` | `a : A`, `b : B`. The right proof must refute `B` | `The term "b" has type "B" while it is expected to have type "~ ?B".` |
+| `conj b, a.` | The proofs are exchanged: `b` is checked against the left side `A` | `The term "b" has type "B" while it is expected to have type "A".` |
+| `disj a.` | The goal `A /\ B` is not a disjunction | `disj: the goal is not a disjunction` |
+| `disj c.` | The goal is `A \/ B`, and `c : C` proves neither side | `disj: the proof fits neither side of the disjunction` |
+| `disj _, a.` | The goal is `A \/ B`. Only the right side `B` is tried | `The term "a" has type "A" while it is expected to have type "B".` |
+| `sej a, b.` | The goal is `A _\/_ B`. `sej` needs a proof of one side and a proof that the other side does not hold | `sej: the two proofs fit neither introduction of the sejunction` |
 
 ---
 
 ## Limits
 
-- A junction builds a statement. To take a statement apart, use [`match`](match.md): `match &h with | a b end.` gives the two parts of `h : A /\ B`.
+- A junction builds a statement. To take a statement apart, use [`match`](match.md): `match h with | a b end.` gives the two parts of `h : A /\ B`.
 - To split a goal `A /\ B` into the goals `A` and `B`, use [`divide et impera`](divide-et-impera.md).
 - `conj`, `disj`, `sej` and `abj` are not keywords: a variable can have one of these names. The terms carry a backslash, `\conj`, and no name can.
-- A junction has the level of its connective, so as an argument it needs parentheses: `f (&a \conj &b)`, `congru f, (&a \conj &b)`.
+- A junction has the level of its connective, so as an argument it needs parentheses: `f (a \conj b)`, `congru f, (a \conj b)`.
 - A form with `?` gives no error. A wrong proof in it leaves the goal open, and the error comes at a later line.
 
 ---
@@ -191,4 +191,4 @@ The headers of [`CONJ.v`](../../theories/Core/Tactic/Join/CONJ.v), [`DISJ.v`](..
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-19*

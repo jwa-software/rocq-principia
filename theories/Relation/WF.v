@@ -102,15 +102,15 @@ Definition accessibility
 Proof.
   intros A B R f b a.
   lemma descent
-    : Induction.Step &R
-        (\fun (c : &B) . \forall (x : &A), &R (&f x) c -> Accessible (Induced &R &f) x).
+    : Induction.Step R
+        (\fun (c : B) . \forall (x : A), R (f x) c -> Accessible (Induced R f) x).
   {
     intros c recurse x r.
     let proof facto := Accessible.introduction
       (\fun (y : A) (s : Induced R f y x) . recurse (f x) r y (Induced.Law.elimination s)).
     ipso facto.
   }
-  ipso (Accessible.recursion &descent &b &a).
+  ipso (Accessible.recursion descent b a).
 Defined.
 
 (* Let [A] and [B] be types, [R : B -> B -> \Prop] a binary relation
@@ -182,9 +182,9 @@ Proof.
   unfold WF.recursion in |- *.
   leibniz (Accessible.Law.recursion.computation step x (WF.accessibility x)) in |- *.
   lemma pointwise
-    : \forall (y : &A) (r : &R y &x),
-        Accessible.recursion &step y (Accessible.descend (WF.accessibility &x) r)
-        = Accessible.recursion &step y (WF.accessibility y).
+    : \forall (y : A) (r : R y x),
+        Accessible.recursion step y (Accessible.descend (WF.accessibility x) r)
+        = Accessible.recursion step y (WF.accessibility y).
   {
     intros y r.
     let proof facto := Accessible.Law.recursion.independence
@@ -194,7 +194,7 @@ Proof.
       (WF.accessibility y).
     ipso facto.
   }
-  ipso (extensional &x _ _ &pointwise).
+  ipso (extensional x _ _ pointwise).
 Qed.
 
 End recursion. (* WF.Law.recursion *)

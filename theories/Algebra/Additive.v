@@ -43,29 +43,29 @@ Theorem composition
       -> Additive add zero add'' zero'' (g \compose f).
 Proof.
   intros A B C add zero add' zero' add'' zero'' f g F G.
-  match &F with | fa end.
-  match &G with | ga end.
-  match &fa with | fs fz end.
-  match &ga with | gs gz end.
+  match F with | fa end.
+  match G with | ga end.
+  match fa with | fs fz end.
+  match ga with | gs gz end.
   lemma sum
-    : \forall (x : &A) (y : &A), &g (&f (&add x y)) = &add'' (&g (&f x)) (&g (&f y)).
+    : \forall (x : A) (y : A), g (f (add x y)) = add'' (g (f x)) (g (f y)).
   {
     intros x y.
     leibniz
-      -> (&fs &x &y),
-      -> (&gs (&f &x) (&f &y))
+      -> (fs x y),
+      -> (gs (f x) (f y))
       in |- *.
     quod idem est.
   }
-  lemma unit : &g (&f &zero) = &zero''.
+  lemma unit : g (f zero) = zero''.
   {
     leibniz
-      -> &fz,
-      -> &gz
+      -> fz,
+      -> gz
       in |- *.
     quod idem est.
   }
-  ipso {| additivity := &sum \conj &unit |}.
+  ipso {| additivity := sum \conj unit |}.
 Qed.
 
 End Law. (* Additive.Law *)
