@@ -131,7 +131,7 @@ List.Heterogeneous.get x i         (* Option: the element at place i *)
 
 **Write a context name bare unless Rocq can resolve it as a global at that point.** This holds for a hypothesis, a local definition and a type introduced by `intros`. A global may come from an import or from an earlier declaration in the same module. If a law named `reflexivity` is in scope, mark a hypothesis of that name with `&` both in a term (`ipso &reflexivity.`) and as a tactic argument (`rm &reflexivity.`).
 
-A name being introduced is always bare, as in `intro h`, `let proof p`, a branch of `match` or a binder of `λ`. Write `facto` bare throughout.
+A name being introduced is always bare, as in `intro h`, `let proof p`, a branch of `match` or a binder of `λ`. Write `facto` bare throughout. Folding or unfolding a local definition writes its name with `&` whatever is in scope, as part of the syntax of `let`, `unfold` and `apply δ-reduction`: `let &y in |- *`, `unfold &y in |- *`.
 
 ---
 
