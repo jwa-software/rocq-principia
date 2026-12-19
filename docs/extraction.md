@@ -18,7 +18,7 @@ A definition proved correct in Rocq can be run outside it. Rocq's extraction tur
 
 `extraction/Extract.v` extracts the modules of `Types` and `Coding` that compute, such as `Nat0`, `List`, `Menge` and `Json`, into one OCaml module, `Principia`, in `Principia.ml` and `Principia.mli`. That file lists them.
 
-- **What is left out** has no computation of its own: `Assert` is a proposition and erases entirely, and a class such as `Functor` or `Container` only names operations.
+- **What is left out** has no computation of its own: `Assert` is a proposition and erases entirely, and a class such as `Functor` or `Membership` only names operations.
 
 ---
 
@@ -68,4 +68,4 @@ A definition proved correct in Rocq can be run outside it. Rocq's extraction tur
 
 ---
 
-*Last revision: 2026-12-14*
+*Last revision: 2026-12-18*

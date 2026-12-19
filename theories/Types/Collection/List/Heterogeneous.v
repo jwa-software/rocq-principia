@@ -4,6 +4,7 @@
 
 From Principia Require Import Algebra.Commutative.
 From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Projection.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Algebra.Semi.Ring.
 From Principia Require Import Core.All.
@@ -26,7 +27,6 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
@@ -35,6 +35,7 @@ From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -123,6 +124,9 @@ Notation "[]" := List.Nil
 Notation "a :: l" := (List.Cons a l)
   (only parsing)
   : principia_list_heterogeneous_types_scope.
+#[global]
+Notation "( :: )" := List.Cons (only parsing)
+  : principia_list_heterogeneous_types_scope.
 
 (* [types] itself, a list of types. *)
 #[global]
@@ -150,6 +154,9 @@ Notation "( )" := (Nil \verum)
 
 #[global]
 Notation "a :: x" := (Cons a x) (only parsing)
+  : principia_list_heterogeneous_scope.
+#[global]
+Notation "( :: )" := Cons (only parsing)
   : principia_list_heterogeneous_scope.
 
 #[export]
@@ -214,6 +221,9 @@ End concat. (* List.Heterogeneous.concat *)
 #[global]
 Notation "types1 ++ types2" := (concat.types types1 types2)
   : principia_list_heterogeneous_types_scope.
+#[global]
+Notation "( ++ )" := concat.types (only parsing)
+  : principia_list_heterogeneous_types_scope.
 
 (* List.Heterogeneous.concat *)
 (* [\forall {types1 : \List[\Universe]} {types2 : \List[\Universe]},
@@ -228,7 +238,7 @@ Fixpoint concat {types1 : \List[\Universe]} {types2 : \List[\Universe]}
     \List.Heterogeneous[types1]
       -> \List.Heterogeneous[types2]
       -> \List.Heterogeneous[types1 ++ types2] with
-  | []           => \fun (_ : \List.Heterogeneous[]) (y : \List.Heterogeneous[types2]) . y
+  | []           => (\right)
   | A :: types1' =>
       \fun (x : \List.Heterogeneous[A :: types1']) (y : \List.Heterogeneous[types2]) .
         match x with
@@ -833,7 +843,7 @@ Instance List_Heterogeneous_comparable
 Instance List_Heterogeneous_empty_hash
   : Hash (\List.Heterogeneous[]) :=
   ({| Hash.absorb := \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code)
-        (_ : \List.Heterogeneous[]) (s : S) . s |}).
+        (_ : \List.Heterogeneous[]) . (\identity) |}).
 
 (* A heterogeneous list is read its first element first, then the rest. *)
 #[export]
@@ -879,4 +889,4 @@ Instance List_Heterogeneous_ordered
 Instance List_Heterogeneous_sized
   : \forall {types : \List[\Universe]}, Sized (\List.Heterogeneous[types]) :=
   \fun (types : \List[\Universe]) .
-    ({| Sized.cardinality := \fun (_ : \List.Heterogeneous[types]) . \cardinality types |}).
+    ({| Sized.cardinality := (\left) (\cardinality types) |}).

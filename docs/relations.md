@@ -10,7 +10,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **A relation is a function into `Prop`.** `R : A -> A -> \Prop` takes two values, and `R x y` is the proposition that they are related: `Nat0.LessThan 3 5`, written `(3 < 5)%n0`.
 - **A class is about a relation, not about a type.** `<` and `<=` on `Nat0` are two relations, with different properties.
 - **A class is a proposition, and its field is its law.** A field is written behind the name of its class and gives the law for the relation of the goal: `Transitive.transitivity l m n`, `Total.totality m n`.
-- **A single property has no instance of its own.** Each is held by a larger class: `Equivalence` for `=` and `<->`, the classes of [Order](order.md) for the `<` and `<=` of an ordered type, and the preorder of a [Lattice](lattice.md) for its order. A proof still asks for one property alone: `Transitive.transitivity` at `<` on `Nat0` is found through them.
+- **A single property has no instance of its own.** Each is held by a larger class: [`Setoid`](order.md#setoid-and-comparable) for `=` and `<->`, the classes of [Order](order.md) for the `<` and `<=` of an ordered type, and the preorder of a [Lattice](lattice.md) for its order. A proof still asks for one property alone: `Transitive.transitivity` at `<` on `Nat0` is found through them.
 - **The laws that follow from a class stand in its file**, in its module `Law`: those of `WF`, the well-founded relations, in `theories/Relation/WF.v`. `Search _ inside WF.Law.` lists them.
 
 `From Principia Require Import Relation.All` brings the classes, and with them the orders of [Order](order.md) and the lattices of [Lattice](lattice.md), which are built from them. Each section below gives the problem a class answers, its field, and what it does not give. The examples are in `Nat0`, under the key `%n0`.
@@ -43,7 +43,7 @@ Definition meeting_of_propositions
   := \fun (P : \Prop) (Q : \Prop) (C : \Prop) . meeting P Q C.
 ```
 
-`meeting` names no relation: two values related to a third are related to each other, under any relation that is symmetric and transitive. `meeting_of_propositions` is that proof at `<->`, both properties found through `Biconditional_equivalence`.
+`meeting` names no relation: two values related to a third are related to each other, under any relation that is symmetric and transitive. `meeting_of_propositions` is that proof at `<->`, both properties found through `Biconditional_setoid`, which `Types.All` brings.
 
 ---
 
@@ -106,14 +106,6 @@ Definition meeting_of_propositions
 
 ---
 
-## Equivalence
-
-- **The problem.** Some relations behave as `=` does without being it: `P \Biconditional Q` says two propositions hold together. A proof uses such a relation in either direction and chains it, so it needs the three laws at once.
-- **The class.** `Equivalence R` holds `Reflexive R`, `Symmetric R` and `Transitive R`, and adds no field: from the one instance a proof reads `Reflexive.reflexivity`, `Symmetric.symmetry` and `Transitive.transitivity`. The library declares it for `=` at every type, for `<->`, etc.
-- **What it does not say.** That a value may stand for an equivalent one inside a term. `leibniz` rewrites with `=` alone.
-
----
-
 ## WF (well-founded)
 
 - **The problem.** Rocq accepts a recursive function only when each call goes to a part of its argument. Euclid's algorithm goes from `(a, b)` to `(b, a \modulo b)`: the remainder is smaller than `b`, and is no part of it. "Smaller" has to be a reason to stop, and it is one exactly when no descent goes on for ever. From any `Nat0`, every descent `... < 2 < 5 < 9` ends at `0` or before; on `Integer`, `... < -3 < -2 < -1` never ends.
@@ -151,9 +143,9 @@ Both define a function whose calls do not go to a part of its argument. They dif
 
 The orders and the lattices are relations with several of these properties at once, and each has a guide of its own:
 
-- **[Order](order.md)**: the kinds of order, from the preorder to the strict total order, the reflexive and the transitive closure of a relation, and `Ordered` and `Comparable`, through which a type gets its `<`, its `<=` and its test of equality.
+- **[Order](order.md)**: the kinds of order, from the preorder to the strict total order, the reflexive and the transitive closure of a relation, `Setoid`, the class of the equivalences, and `Ordered` and `Comparable`, through which a type gets its `<`, its `<=` and its test of equality.
 - **[Lattice](lattice.md)**: an order with a meet and a join, the bounded, the distributive and the complete lattices, and the Knaster-Tarski theorem.
 
 ---
 
-*Last revision: 2026-12-14*
+*Last revision: 2026-12-16*

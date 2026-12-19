@@ -3,6 +3,8 @@
  *)
 
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Former.Assert.
@@ -189,8 +191,8 @@ Module hash. (* Time.hash *)
 (* Time.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Time -> S -> S] *)
 Definition absorb :=
-  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Time) (s : S) .
-  Nat0.Fast.hash.absorb (represent.nanoseconds x) s.
+  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} .
+    (Nat0.Fast.hash.absorb \compose represent.nanoseconds : Time -> S -> S).
 
 End hash. (* Time.hash *)
 
@@ -224,6 +226,19 @@ Notation "x1 > x2" := (Precedes x2 x1) (only parsing)
   : principia_time_scope.
 #[global]
 Notation "x1 >= x2" := (PrecedesOrEqualTo x2 x1) (only parsing)
+  : principia_time_scope.
+
+#[global]
+Notation "'(<)'" := Precedes (only parsing)
+  : principia_time_scope.
+#[global]
+Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
+  : principia_time_scope.
+#[global]
+Notation "'(>)'" := (\swap Precedes) (only parsing)
+  : principia_time_scope.
+#[global]
+Notation "'(>=)'" := (\swap PrecedesOrEqualTo) (only parsing)
   : principia_time_scope.
 
 Module Law. (* Time.Law *)
@@ -825,8 +840,8 @@ Module hash. (* Time.Unix.hash *)
 (* Time.Unix.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Unix -> S -> S] *)
 Definition absorb :=
-  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (u : Unix) (s : S) .
-  Bin.Signed.hash.absorb (represent.nanoseconds u) s.
+  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} .
+    (Bin.Signed.hash.absorb \compose represent.nanoseconds : Unix -> S -> S).
 
 End hash. (* Time.Unix.hash *)
 
@@ -859,6 +874,19 @@ Notation "u1 > u2" := (Precedes u2 u1) (only parsing)
   : principia_unix_scope.
 #[global]
 Notation "u1 >= u2" := (PrecedesOrEqualTo u2 u1) (only parsing)
+  : principia_unix_scope.
+
+#[global]
+Notation "'(<)'" := Precedes (only parsing)
+  : principia_unix_scope.
+#[global]
+Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
+  : principia_unix_scope.
+#[global]
+Notation "'(>)'" := (\swap Precedes) (only parsing)
+  : principia_unix_scope.
+#[global]
+Notation "'(>=)'" := (\swap PrecedesOrEqualTo) (only parsing)
   : principia_unix_scope.
 
 Module Law1. (* Time.Unix.Law *)
@@ -1107,9 +1135,19 @@ Existing Instance Time.Time_comparable.
 Existing Instance Time.Time_hash.
 #[export]
 Existing Instance Time.Time_ordered.
+
+#[export]
+Instance Time_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Time.Precedes) (\min) (\max) :=
+  Ordered.Law.lattice.distributivity.
 #[export]
 Existing Instance Time.Unix.Time_Unix_comparable.
 #[export]
 Existing Instance Time.Unix.Time_Unix_hash.
 #[export]
 Existing Instance Time.Unix.Time_Unix_ordered.
+
+#[export]
+Instance Time_Unix_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Time.Unix.Precedes) (\min) (\max) :=
+  Ordered.Law.lattice.distributivity.

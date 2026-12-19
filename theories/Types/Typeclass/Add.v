@@ -37,3 +37,6 @@ Notation "m \add n" := (Add.add m n) (only parsing)
 #[global]
 Notation "m + n" := (Add.add m n)
   : principia_type_scope.
+#[global]
+Notation "( + )" := Add.add (only parsing)
+  : principia_type_scope.

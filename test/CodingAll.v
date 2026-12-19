@@ -348,7 +348,7 @@ Example coding_all_delivers_json_induction
       (forall (s : Utf8.String), P (Json.String s)) ->
       (forall (l : List Json), List.All P l -> P (Json.Array l)) ->
       (forall (l : List (Utf8.String \Product Json)),
-        List.All (fun (p : Utf8.String \Product Json) . P (\pi_2 p)) l
+        List.All (P \compose \pi_2) l
         -> P (Json.Object l)) ->
       (forall (j : Json), P j)
   := Json.induction.
@@ -1169,7 +1169,7 @@ Example coding_all_computes_json_read_string_of_an_invalid_escape
   := Identity.reflexivity _.
 
 Example coding_all_computes_json_read_value_of_no_fuel
-  : Json.Readers.value Json.read.exhausted ("1"%utf8 \into \List[Utf8]) (fun q . q)
+  : Json.Readers.value Json.read.exhausted ("1"%utf8 \into \List[Utf8]) (\identity)
     = Error (Json.Error.OutOfFuel \product ("1"%utf8 \into \List[Utf8]))
   := Identity.reflexivity _.
 
@@ -1358,3 +1358,33 @@ Example coding_all_computes_json_hash
         ((true \product (false \product false))
           \product ((false \product (false \product false)) :: [])%list)
   := Identity.reflexivity _.
+
+Example coding_all_delivers_lattices
+  : forall (x : U8) (y : U8) (i : I64) (j : I64) (a : Ascii) (b : Ascii) (d : Date) (e : Date),
+      (x [= y)%lattice = Closure.Reflexive U8.LessThan x y
+      /\ (i [= j)%lattice = Closure.Reflexive I64.LessThan i j
+      /\ (a [= b)%lattice = Closure.Reflexive Ascii.Precedes a b
+      /\ (d [= e)%lattice = Closure.Reflexive Date.Precedes d e
+  := fun (x : U8) (y : U8) (i : I64) (j : I64) (a : Ascii) (b : Ascii) (d : Date) (e : Date) .
+    Identity.reflexivity _ \conj Identity.reflexivity _
+      \conj Identity.reflexivity _ \conj Identity.reflexivity _.
+
+Example coding_all_delivers_order_sections
+  : (forall (x : Date) (y : Date),
+      ((<)%date x y = (x < y)%date) /\ ((>)%date x y = (x > y)%date)
+      /\ ((<=)%date x y = (x <= y)%date) /\ ((>=)%date x y = (x >= y)%date))
+    /\ (forall (x : Time) (y : Time),
+         ((<)%time x y = (x < y)%time) /\ ((>)%time x y = (x > y)%time)
+         /\ ((<=)%time x y = (x <= y)%time) /\ ((>=)%time x y = (x >= y)%time))
+    /\ (forall (x : U8) (y : U8),
+         ((<)%u8 x y = (x < y)%u8) /\ ((>)%u8 x y = (x > y)%u8)
+         /\ ((<=)%u8 x y = (x <= y)%u8) /\ ((>=)%u8 x y = (x >= y)%u8))
+  := (fun (x : Date) (y : Date) .
+        Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+        \conj Identity.reflexivity _)
+       \conj (fun (x : Time) (y : Time) .
+               Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+               \conj Identity.reflexivity _)
+       \conj (fun (x : U8) (y : U8) .
+               Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+               \conj Identity.reflexivity _).

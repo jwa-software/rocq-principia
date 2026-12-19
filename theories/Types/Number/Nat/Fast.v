@@ -8,8 +8,10 @@ From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
 From Principia Require Import Relation.Accessible.
+From Principia Require Import Relation.Closure.
 From Principia Require Import Relation.Induced.
 From Principia Require Import Relation.Induction.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Relation.WF.
 From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Types.Base.Bool.
@@ -339,6 +341,9 @@ Definition LessThan := \fun (a : Fast) (b : Fast) . \forsome (k : Fast), a \add 
 #[global]
 Notation "'(<)'" := LessThan (only parsing)
   : principia_nat_fast_scope.
+#[global]
+Notation "'(>)'" := (\swap LessThan) (only parsing)
+  : principia_nat_fast_scope.
 
 #[global]
 Notation "a < b" := (LessThan a b) (only parsing)
@@ -350,6 +355,9 @@ Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 #[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+  : principia_nat_fast_scope.
+#[global]
+Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
   : principia_nat_fast_scope.
 
 #[global]
@@ -575,7 +583,7 @@ Definition numeral := \fun (b : Fast) .
 (* [Fast -> Literal.DEC.Unsigned] *)
 Fixpoint dec (b : Fast) : Literal.DEC.Unsigned :=
   let grow := \fun (r : \Bool \Product Literal.DEC.Unsigned) .
-    (select.digit (\pi_1 r) (\fun (rest : Literal.DEC.Unsigned) . rest)
+    (select.digit (\pi_1 r) (\identity)
       Literal.DEC.Unsigned.One (\pi_2 r)) in
   match b with
   | Unity   => Literal.DEC.Unsigned.One Literal.DEC.Unsigned.End
@@ -587,8 +595,7 @@ Module numeral. (* Nat.Fast.represent.numeral *)
 
 (* Nat.Fast.represent.numeral.dec *)
 (* [Fast -> Literal.Unsigned] *)
-Definition dec := \fun (b : Fast) .
-  Literal.Unsigned.DEC (represent.dec b).
+Definition dec := Literal.Unsigned.DEC \compose represent.dec.
 
 End numeral. (* Nat.Fast.represent.numeral *)
 
@@ -2512,6 +2519,11 @@ Existing Instance Nat.Fast.Nat_Fast_comparable.
 Existing Instance Nat.Fast.Nat_Fast_hash.
 #[export]
 Existing Instance Nat.Fast.Nat_Fast_ordered.
+
+#[export]
+Instance Nat_Fast_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Nat.Fast.LessThan) (\min) (\max) :=
+  Ordered.Law.lattice.distributivity.
 
 #[export]
 Instance Nat_Fast_add_semigroup

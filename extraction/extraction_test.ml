@@ -190,10 +190,8 @@ let () =
   check
     "Menge.Ordered.represent.list"
     (ints (Menge.Ordered.coq_Menge_Ordered_into_list e o s) = [ 1; 2; 3 ]);
-  check "Menge.Ordered.test.member" (Menge.Ordered.Coq_test.member e o (nat0 2) s);
-  check
-    "Menge.Ordered.test.member, absent"
-    (not (Menge.Ordered.Coq_test.member e o (nat0 4) s));
+  check "Menge.Ordered.belongs_to" (Menge.Ordered.belongs_to e o (nat0 2) s);
+  check "Menge.Ordered.belongs_to, absent" (not (Menge.Ordered.belongs_to e o (nat0 4) s));
   let t = Menge.Ordered.remove e o (nat0 2) s in
   check
     "Menge.Ordered.remove"
@@ -224,8 +222,8 @@ let () =
     (ints
        (Menge.Ordered.coq_Menge_Ordered_into_list e o (Menge.Ordered.difference e o u v))
      = [ 1; 2 ]);
-  check "Menge.Ordered.test.included" (Menge.Ordered.Coq_test.included e o t u);
-  check "Menge.Ordered.test.included, not" (not (Menge.Ordered.Coq_test.included e o v u));
+  check "Menge.Ordered.included_in" (Menge.Ordered.included_in e o t u);
+  check "Menge.Ordered.included_in, not" (not (Menge.Ordered.included_in e o v u));
   let m =
     Coq_Map.Avl.insert
       e
@@ -264,8 +262,8 @@ let () =
   check
     "Graph.Directed.Search.Depth.test.reachable, against the edges"
     (not (Coq0_Graph.Directed.Search.Depth.Coq_test.reachable e o (nat0 3) (nat0 1) g));
-  check "Map.Avl.test.member" (Coq_Map.Avl.Coq_test.member e o (nat0 3) m);
-  check "Map.Avl.test.member, absent" (not (Coq_Map.Avl.Coq_test.member e o (nat0 4) m));
+  check "Map.Avl.belongs_to" (Coq_Map.Avl.belongs_to e o (nat0 3) m);
+  check "Map.Avl.belongs_to, absent" (not (Coq_Map.Avl.belongs_to e o (nat0 4) m));
   let n = Coq_Map.Avl.remove e o (nat0 2) m in
   check "Map.Avl.remove" (pairs n = [ 1, true; 3, true ]);
   check "Map.Avl.size" (int_of_bin0 (Coq_Map.Avl.size e o n) = 2);
@@ -358,13 +356,13 @@ let () =
   in
   check "U8.add" (int_of_bin0 (U8.coq_T_into_nat0_fast sum) = 44);
   check
-    "Nat0.divides, Nat0.test.even, Nat0.test.odd, Nat0.coprime"
+    "Nat0.divides, Nat0.test.even, Nat0.test.odd, Nat0.test.coprime"
     (Nat0.divides (nat0 3) (nat0 12)
      && (not (Nat0.divides (nat0 5) (nat0 12)))
      && Nat0.Coq_test.even (nat0 6)
      && Nat0.Coq_test.odd (nat0 7)
-     && Nat0.coprime (nat0 8) (nat0 15)
-     && not (Nat0.coprime (nat0 6) (nat0 9)));
+     && Nat0.Coq_test.coprime (nat0 8) (nat0 15)
+     && not (Nat0.Coq_test.coprime (nat0 6) (nat0 9)));
   check
     "Nat0.test.prime, Nat0.test.composite"
     (Stdlib.List.filter
@@ -386,11 +384,11 @@ let () =
     if k < 0 then Integer.negate x else x
   in
   check
-    "Integer.divides, Integer.test.odd, Integer.coprime"
+    "Integer.divides, Integer.test.odd, Integer.test.coprime"
     (Integer.divides (integer (-3)) (integer 12)
      && Integer.Coq_test.odd (integer (-7))
      && (not (Integer.Coq_test.even (integer (-7))))
-     && Integer.coprime (integer (-8)) (integer 15));
+     && Integer.Coq_test.coprime (integer (-8)) (integer 15));
   check
     "Kleene3.Strong.and"
     (Coq_Kleene3.Strong.coq_and Kleene3.Coq_unknown Kleene3.Coq_false = Kleene3.Coq_false);
@@ -449,12 +447,12 @@ let () =
      && Result.Coq_unwrap.coq_or false (Error 1) = false);
   check
     "Setoid.Decidable.equal_to Result.equal_to"
-    (Setoid.Decidable.equal_to
+    (Coq_Setoid.Decidable.equal_to
        (Result.equal_to (Bool.equal_to, Bool.equal_to))
        (Ok true)
        (Ok true)
      && not
-          (Setoid.Decidable.equal_to
+          (Coq_Setoid.Decidable.equal_to
              (Result.equal_to (Bool.equal_to, Bool.equal_to))
              (Ok true)
              (Error true)));
@@ -642,10 +640,10 @@ let () =
      = String.make 100000 '[' ^ String.make 100000 ']');
   check
     "Setoid.Decidable.equal_to Json.equal_to"
-    (Setoid.Decidable.equal_to Json.equal_to json_value json_value);
+    (Coq_Setoid.Decidable.equal_to Json.equal_to json_value json_value);
   check
     "not Setoid.Decidable.equal_to Json.equal_to"
-    (not (Setoid.Decidable.equal_to Json.equal_to json_value Json.Null));
+    (not (Coq_Setoid.Decidable.equal_to Json.equal_to json_value Json.Null));
   check
     "Json.select"
     (match
@@ -653,7 +651,8 @@ let () =
          [ Json.Selector.Name (utf8_string "a"); Json.Selector.Index (bin0 3) ]
          json_value
      with
-     | Some v -> Setoid.Decidable.equal_to Json.equal_to v (Json.String (utf8_string "b"))
+     | Some v ->
+       Coq_Setoid.Decidable.equal_to Json.equal_to v (Json.String (utf8_string "b"))
      | None -> false);
   check
     "Json.select, no such part"
@@ -704,7 +703,7 @@ let check_json_reader name read =
   let parsed s = read (utf8_string s) in
   let reads s v =
     match parsed s with
-    | Ok w -> Setoid.Decidable.equal_to Json.equal_to w v
+    | Ok w -> Coq_Setoid.Decidable.equal_to Json.equal_to w v
     | Error _ -> false
   in
   let refused s =
@@ -719,7 +718,7 @@ let check_json_reader name read =
   check
     (name ^ " of Json.represent.utf8.string")
     (match read (Json.Coq_represent.Coq_utf8.string json_value) with
-     | Ok w -> Setoid.Decidable.equal_to Json.equal_to w json_value
+     | Ok w -> Coq_Setoid.Decidable.equal_to Json.equal_to w json_value
      | Error _ -> false);
   check
     (name ^ ", a surrogate pair")

@@ -3,6 +3,8 @@
  *)
 
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Former.Option.
@@ -205,8 +207,8 @@ Module hash. (* Month.hash *)
 (* Month.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Month -> S -> S] *)
 Definition absorb :=
-  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (m : Month) (s : S) .
-  Nat.Fast.hash.absorb (represent.nat.fast m) s.
+  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} .
+    (Nat.Fast.hash.absorb \compose represent.nat.fast : Month -> S -> S).
 
 End hash. (* Month.hash *)
 
@@ -633,3 +635,8 @@ Existing Instance Month.Month_comparable.
 Existing Instance Month.Month_hash.
 #[export]
 Existing Instance Month.Month_ordered.
+
+#[export]
+Instance Month_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Month.Precedes) (\min) (\max) :=
+  Ordered.Law.lattice.distributivity.

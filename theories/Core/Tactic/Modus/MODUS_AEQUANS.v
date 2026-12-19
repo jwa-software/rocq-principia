@@ -12,7 +12,7 @@ From Ltac2 Require Control Std.
 (* modus aequans <H1>, <H2>    A \Biconditional B, A |- B
  *                             A \Biconditional B, B |- A
  *
- * A fifth modus in the pattern of the four of traditional logic. Bare, it
+ * A modus built in the pattern of those of traditional logic. Bare, it
  * is a term: [ipso (modus aequans e, a)], [let proof h := modus aequans e,
  * a], or one nested in another. Only [... |- <p>] is a tactic. The premises
  * are taken in the order written, the connective first and the term

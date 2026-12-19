@@ -537,18 +537,12 @@ Definition bytes := \fun (e : Endian) (x : W128) .
   match e, x with
   | Endian.Little,
       Word.W128.introduction b15 b14 b13 b12 b11 b10 b9 b8 b7 b6 b5 b4 b3 b2 b1 b0 =>
-      List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3
-        (List.Cons b4 (List.Cons b5 (List.Cons b6 (List.Cons b7
-          (List.Cons b8 (List.Cons b9 (List.Cons b10 (List.Cons b11
-            (List.Cons b12 (List.Cons b13 (List.Cons b14 (List.Cons b15
-              List.Nil)))))))))))))))
+      (b0 :: b1 :: b2 :: b3 :: b4 :: b5 :: b6 :: b7
+        :: b8 :: b9 :: b10 :: b11 :: b12 :: b13 :: b14 :: b15 :: [])%list
   | Endian.Big,
       Word.W128.introduction b15 b14 b13 b12 b11 b10 b9 b8 b7 b6 b5 b4 b3 b2 b1 b0 =>
-      List.Cons b15 (List.Cons b14 (List.Cons b13 (List.Cons b12
-        (List.Cons b11 (List.Cons b10 (List.Cons b9 (List.Cons b8
-          (List.Cons b7 (List.Cons b6 (List.Cons b5 (List.Cons b4
-            (List.Cons b3 (List.Cons b2 (List.Cons b1 (List.Cons b0
-              List.Nil)))))))))))))))
+      (b15 :: b14 :: b13 :: b12 :: b11 :: b10 :: b9 :: b8
+        :: b7 :: b6 :: b5 :: b4 :: b3 :: b2 :: b1 :: b0 :: [])%list
   end.
 
 (* [x] as a literal of thirty-two hexadecimal digits, the most significant
@@ -651,18 +645,12 @@ End nat0. (* Word.W128.interpret.nat0 *)
 Definition bytes := \fun (e : Endian) (l : \List[Byte]) .
   match e, l with
   | Endian.Little,
-      List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3
-        (List.Cons b4 (List.Cons b5 (List.Cons b6 (List.Cons b7
-          (List.Cons b8 (List.Cons b9 (List.Cons b10 (List.Cons b11
-            (List.Cons b12 (List.Cons b13 (List.Cons b14 (List.Cons b15
-              List.Nil))))))))))))))) =>
+      (b0 :: b1 :: b2 :: b3 :: b4 :: b5 :: b6 :: b7
+        :: b8 :: b9 :: b10 :: b11 :: b12 :: b13 :: b14 :: b15 :: [])%list =>
       Some (Word.W128.introduction b15 b14 b13 b12 b11 b10 b9 b8 b7 b6 b5 b4 b3 b2 b1 b0)
   | Endian.Big,
-      List.Cons b15 (List.Cons b14 (List.Cons b13 (List.Cons b12
-        (List.Cons b11 (List.Cons b10 (List.Cons b9 (List.Cons b8
-          (List.Cons b7 (List.Cons b6 (List.Cons b5 (List.Cons b4
-            (List.Cons b3 (List.Cons b2 (List.Cons b1 (List.Cons b0
-              List.Nil))))))))))))))) =>
+      (b15 :: b14 :: b13 :: b12 :: b11 :: b10 :: b9 :: b8
+        :: b7 :: b6 :: b5 :: b4 :: b3 :: b2 :: b1 :: b0 :: [])%list =>
       Some (Word.W128.introduction b15 b14 b13 b12 b11 b10 b9 b8 b7 b6 b5 b4 b3 b2 b1 b0)
   | _, _ =>
       None
@@ -738,7 +726,7 @@ Module hash. (* Word.W128.hash *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> W128 -> S -> S] *)
 Definition absorb :=
   \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : W128) (s : S) .
-  List.fold.left (\fun (t : S) (b : Byte) . Byte.hash.absorb b t) s
+  List.fold.left (\swap Byte.hash.absorb) s
     (represent.bytes Endian.Big x).
 
 End hash. (* Word.W128.hash *)
@@ -1913,20 +1901,20 @@ Instance W128_or_idempotent
 
 #[export]
 Instance W128_xor_group
-  : Group (\xor) Word.W128.Zero (\fun (x : Word.W128) . x) :=
+  : Group (\xor) Word.W128.Zero (\identity) :=
   {| Group.monoid := W128_xor_monoid
    ; Group.inverse := Word.W128.Law.xor.inverse |}.
 
 #[export]
 Instance W128_xor_abelian_group
-  : Group.Abelian (\xor) Word.W128.Zero (\fun (x : Word.W128) . x) :=
+  : Group.Abelian (\xor) Word.W128.Zero (\identity) :=
   {| Group.Abelian.group := W128_xor_group
    ; Group.Abelian.commutativity := W128_xor_commutative |}.
 
 #[export]
 Instance W128_ring
   : Ring
-      (\xor) Word.W128.Zero (\fun (x : Word.W128) . x)
+      (\xor) Word.W128.Zero (\identity)
       (\and) (\not Word.W128.Zero) :=
   {| Ring.abelian_group := W128_xor_abelian_group
    ; Ring.monoid := W128_and_monoid

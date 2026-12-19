@@ -8,6 +8,8 @@ From Principia Require Import Coding.Machine.Bit.
 From Principia Require Import Coding.Machine.Byte.
 From Principia Require Import Coding.Machine.Unsigned.U8.
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Collection.List.
@@ -19,12 +21,12 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -165,7 +167,13 @@ Notation "x >= y" := (PrecedesOrEqualTo y x) (only parsing)
 Notation "'(<)'" := Precedes (only parsing)
   : principia_ascii_scope.
 #[global]
+Notation "'(>)'" := (\swap Precedes) (only parsing)
+  : principia_ascii_scope.
+#[global]
 Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
+  : principia_ascii_scope.
+#[global]
+Notation "'(>=)'" := (\swap PrecedesOrEqualTo) (only parsing)
   : principia_ascii_scope.
 
 (* Ascii.equal_to *)
@@ -179,8 +187,8 @@ Module hash. (* Ascii.hash *)
 (* Ascii.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Ascii -> S -> S] *)
 Definition absorb :=
-  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Ascii) (s : S) .
-  U8.hash.absorb (x \into U8) s.
+  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} .
+    (U8.hash.absorb \compose (\into U8) : Ascii -> S -> S).
 
 End hash. (* Ascii.hash *)
 
@@ -913,8 +921,7 @@ Module literal. (* Ascii.String.interpret.literal *)
 
 (* Ascii.String.interpret.literal.bytes *)
 (* [\List[Literal.Byte] -> Option String] *)
-Definition bytes := \fun (l : \List[Literal.Byte]) .
-  Ascii.String.introduction \map (list.from.literal.bytes l).
+Definition bytes := (\map) Ascii.String.introduction \compose list.from.literal.bytes.
 
 End literal. (* Ascii.String.interpret.literal *)
 
@@ -952,6 +959,9 @@ Definition concat := \fun (s : String) (t : String) .
 #[global]
 Notation "s ++ t" := (concat s t) (only parsing)
   : principia_ascii_string_scope.
+#[global]
+Notation "( ++ )" := concat (only parsing)
+  : principia_ascii_string_scope.
 
 (* Ascii.String.length *)
 (* [String -> \Nat0.Fast] *)
@@ -963,19 +973,17 @@ Instance Ascii_String_sized
   {| Sized.cardinality := length |}.
 
 (* [c] is a character of [s]. *)
-(* Ascii.String.Contains *)
-(* [Ascii -> String -> \Prop] *)
-Definition Contains := \fun (c : Ascii) (s : String) . List.Contains c (s \into \List[Ascii]).
-
-Module test. (* Ascii.String.test *)
+#[export]
+Instance Ascii_String_membership
+  : Membership String Ascii :=
+  {| Membership.BelongsTo :=
+      \fun (c : Ascii) (s : String) . c \in (s \into \List[Ascii]) |}.
 
 (* Whether [c] is a character of [s]. *)
-(* Ascii.String.test.member *)
+(* Ascii.String.belongs_to *)
 (* [Ascii -> String -> \Bool] *)
-Definition member := \fun (c : Ascii) (s : String) .
-  List.test.member c (s \into \List[Ascii]).
-
-End test. (* Ascii.String.test *)
+Definition belongs_to := \fun (c : Ascii) (s : String) .
+  List.belongs_to c (s \into \List[Ascii]).
 
 Module case. (* Ascii.String.case *)
 
@@ -1028,8 +1036,8 @@ Module hash. (* Ascii.String.hash *)
 (* Ascii.String.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> String -> S -> S] *)
 Definition absorb :=
-  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (t : String) (s : S) .
-  List.hash.absorb Ascii.hash.absorb (t \into \List[Ascii]) s.
+  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} .
+    (List.hash.absorb Ascii.hash.absorb \compose (\into \List[Ascii]) : String -> S -> S).
 
 End hash. (* Ascii.String.hash *)
 
@@ -1066,7 +1074,13 @@ Notation "s >= t" := (PrecedesOrEqualTo t s) (only parsing)
 Notation "'(<)'" := Precedes (only parsing)
   : principia_ascii_string_scope.
 #[global]
+Notation "'(>)'" := (\swap Precedes) (only parsing)
+  : principia_ascii_string_scope.
+#[global]
 Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
+  : principia_ascii_string_scope.
+#[global]
+Notation "'(>=)'" := (\swap PrecedesOrEqualTo) (only parsing)
   : principia_ascii_string_scope.
 
 (* A string walks as the list of its characters, the first character first. *)
@@ -1112,7 +1126,7 @@ Lemma loop
               end
           end)
           l r
-        = (\fun (k : \List[Ascii]) . List.fold.left (\fun (u : \List[Ascii]) (x : Ascii) . x :: u) k r)
+        = (\fun (k : \List[Ascii]) . List.fold.left (\swap (::)) k r)
             \map (list.from.literal.bytes l))
       \Conjunction
       (\forall (y : Literal.Byte) (r : \List[Ascii]),
@@ -1134,7 +1148,7 @@ Lemma loop
               end
           end)
           (y :: l) r
-        = (\fun (k : \List[Ascii]) . List.fold.left (\fun (u : \List[Ascii]) (x : Ascii) . x :: u) k r)
+        = (\fun (k : \List[Ascii]) . List.fold.left (\swap (::)) k r)
             \map (list.from.literal.bytes (y :: l))).
 Proof.
   intro l.
@@ -1182,13 +1196,13 @@ Theorem recurrence
   : \forall (s : Literal.Byte) (rest : \List[Literal.Byte]),
       list.from.literal.bytes (s :: rest)
       = match Ascii.interpret.literal.bytes (s :: []) with
-        | Some c => (List.Cons c) \map (list.from.literal.bytes rest)
+        | Some c => ((::) c) \map (list.from.literal.bytes rest)
         | None =>
             match rest with
             | [] => None
             | s2 :: rest' =>
                 match Ascii.interpret.literal.bytes (s :: s2 :: []) with
-                | Some c => (List.Cons c) \map (list.from.literal.bytes rest')
+                | Some c => ((::) c) \map (list.from.literal.bytes rest')
                 | None => None
                 end
             end
@@ -1238,7 +1252,7 @@ Lemma loop
         | Literal.DEC.Unsigned.Eight d' => go d' ((0x38%byte \into Ascii) :: r)
         | Literal.DEC.Unsigned.Nine d'  => go d' ((0x39%byte \into Ascii) :: r)
         end) d r
-      = List.fold.left (\fun (u : \List[Ascii]) (c : Ascii) . c :: u)
+      = List.fold.left (\swap (::))
           ((interpret.dec d) \into \List[Ascii]) r.
 Proof.
   intro d.
@@ -1436,7 +1450,7 @@ Module bytes. (* Ascii.String.Law.representation.literal.bytes *)
 Lemma prefix
   : \forall (c : Ascii) (rest : \List[Literal.Byte]),
       list.from.literal.bytes (Ascii.represent.literal.bytes c ++ rest)
-      = (List.Cons c) \map (list.from.literal.bytes rest).
+      = ((::) c) \map (list.from.literal.bytes rest).
 Proof.
   intros c rest.
   match &c with | introduction b end.
@@ -1641,7 +1655,7 @@ Proof.
         in |- *.
       quod idem est.
   }
-  apply \delta-reduction interpret.literal.bytes, represent.literal.bytes to |- *.
+  apply \delta-reduction interpret.literal.bytes, represent.literal.bytes, (_ \compose _) to |- *.
   apply \beta-reduction to |- *.
   leibniz
     -> (conversion.list.computation &l),
@@ -1699,12 +1713,21 @@ End interpretation. (* Ascii.String.Law.interpretation *)
 
 Module membership. (* Ascii.String.Law.membership *)
 
-(* Ascii.String.Law.membership.reflection *)
-Theorem reflection : \forall (c : Ascii) (s : String),
-  Assert (test.member c s) \Biconditional Contains c s.
+(* Ascii.String.Law.membership.specification *)
+Theorem specification
+  : \forall (c : Ascii) (s : String),
+      c \in s \Biconditional c \in (s \into \List[Ascii]).
 Proof.
   intros c s.
-  unfold test.member, Contains in |- *.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
+(* Ascii.String.Law.membership.reflection *)
+Theorem reflection : \forall (c : Ascii) (s : String),
+  Assert (belongs_to c s) \Biconditional c \in s.
+Proof.
+  intros c s.
+  unfold belongs_to in |- *.
   ipso (List.Law.membership.reflection &c (&s \into \List[Ascii])).
 Qed.
 
@@ -1760,6 +1783,13 @@ End concatenation. (* Ascii.String.Law.concatenation *)
 
 Module length. (* Ascii.String.Law.length *)
 
+(* Ascii.String.Law.length.specification *)
+Theorem specification : \forall (s : String), \cardinality s = length s.
+Proof.
+  intro s.
+  quod idem est.
+Qed.
+
 Module additivity. (* Ascii.String.Law.length.additivity *)
 
 Module over. (* Ascii.String.Law.length.additivity.over *)
@@ -1770,15 +1800,9 @@ Theorem concatenation
       \cardinality (s ++ t)%a = (\cardinality s \add \cardinality t).
 Proof.
   intros s t.
-  unfold (\cardinality _), Ascii_String_sized in |- *.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  unfold length, concat in |- *.
-  leibniz
-    -> (conversion.list.computation &l1),
-    -> (conversion.list.computation &l2),
-    -> (conversion.list.computation (&l1 ++ &l2))
-    in |- *.
+  unfold concat in |- *.
   ipso (List.Law.length.additivity.over.concatenation &l1 &l2).
 Qed.
 
@@ -1800,13 +1824,8 @@ Module preservation. (* Ascii.String.Law.casing.en.upper.preservation *)
 Theorem length : \forall (s : String), \cardinality (case.en.upper s) = \cardinality s.
 Proof.
   intros s.
-  unfold (\cardinality _), Ascii_String_sized in |- *.
   match &s with | introduction l end.
-  unfold length, case.en.upper in |- *.
-  leibniz
-    -> (conversion.list.computation &l),
-    -> (conversion.list.computation (Ascii.case.en.upper \map &l))
-    in |- *.
+  unfold case.en.upper in |- *.
   ipso (List.Law.mapping.preservation.length Ascii.case.en.upper &l).
 Qed.
 
@@ -1851,13 +1870,8 @@ Module preservation. (* Ascii.String.Law.casing.en.lower.preservation *)
 Theorem length : \forall (s : String), \cardinality (case.en.lower s) = \cardinality s.
 Proof.
   intros s.
-  unfold (\cardinality _), Ascii_String_sized in |- *.
   match &s with | introduction l end.
-  unfold length, case.en.lower in |- *.
-  leibniz
-    -> (conversion.list.computation &l),
-    -> (conversion.list.computation (Ascii.case.en.lower \map &l))
-    in |- *.
+  unfold case.en.lower in |- *.
   ipso (List.Law.mapping.preservation.length Ascii.case.en.lower &l).
 Qed.
 
@@ -1906,10 +1920,8 @@ Theorem specification
       (\forsome (c : Ascii), get s i = Some c) \Biconditional (i < \cardinality s)%nat0_fast.
 Proof.
   intros s i.
-  unfold (\cardinality _), Ascii_String_sized in |- *.
   match &s with | introduction l end.
-  unfold get, length in |- *.
-  leibniz (conversion.list.computation &l) in |- *.
+  unfold get in |- *.
   ipso (List.Law.indexing.specification &i &l).
 Qed.
 
@@ -1923,14 +1935,7 @@ Proof.
   intros s t i h.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  unfold (\cardinality _), Ascii_String_sized, length in &h.
-  leibniz (conversion.list.computation &l1) in &h.
   unfold get, concat in |- *.
-  leibniz
-    -> (conversion.list.computation &l1),
-    -> (conversion.list.computation &l2),
-    -> (conversion.list.computation (&l1 ++ &l2))
-    in |- *.
   ipso (List.Law.indexing.left.invariance &i &l1 &l2 &h).
 Qed.
 
@@ -1944,15 +1949,9 @@ Theorem translation
       get (s ++ t)%a (\cardinality s \add i) = get t i.
 Proof.
   intros s t i.
-  unfold (\cardinality _), Ascii_String_sized in |- *.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  unfold get, length, concat in |- *.
-  leibniz
-    -> (conversion.list.computation &l1),
-    -> (conversion.list.computation &l2),
-    -> (conversion.list.computation (&l1 ++ &l2))
-    in |- *.
+  unfold get, concat in |- *.
   ipso (List.Law.indexing.right.translation &i &l1 &l2).
 Qed.
 
@@ -1966,7 +1965,7 @@ Module substring. (* Ascii.String.Law.substring *)
 Theorem identity : \forall (s : String), substring s 0%nat0_fast (\cardinality s) = s.
 Proof.
   intros s.
-  unfold (\cardinality _), Ascii_String_sized in |- *.
+  leibniz (length.specification &s) in |- *.
   match &s with | introduction l end.
   unfold substring, length in |- *.
   leibniz
@@ -1984,7 +1983,10 @@ Theorem length
       = \min len (Nat0.Fast.sub.saturating (\cardinality s) start).
 Proof.
   intros s start len.
-  unfold (\cardinality _), Ascii_String_sized in |- *.
+  leibniz
+    -> (length.specification (substring &s &start &len)),
+    -> (length.specification &s)
+    in |- *.
   match &s with | introduction l end.
   unfold length, substring in |- *.
   leibniz
@@ -2151,6 +2153,11 @@ Existing Instance Ascii.Ascii_hash.
 #[export]
 Existing Instance Ascii.Ascii_ordered.
 
+#[export]
+Instance Ascii_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Ascii.Precedes) (\min) (\max) :=
+  Ordered.Law.lattice.distributivity.
+
 
 Export (notations) Ascii.String.
 
@@ -2190,6 +2197,4 @@ Instance Ascii_String_concat_monoid
    ; Monoid.identity := Ascii.String.Law.concatenation.identity |}.
 
 #[export]
-Instance Ascii_String_container
-  : Container Ascii.String Ascii :=
-  {| Container.Contains := Ascii.String.Contains |}.
+Existing Instance Ascii.String.Ascii_String_membership.

@@ -21,10 +21,10 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -105,7 +105,7 @@ Definition stride :=
 (* Range.advance *)
 (* [\forall {A : \Universe}, (A -> A) -> \Nat0.Fast -> A -> A] *)
 Definition advance := \fun {A : \Universe} (step : A -> A) (n : \Nat0.Fast) (a : A) .
-  Power.nat0.fast (\fun (f : A -> A) (g : A -> A) (x : A) . f (g x)) (\fun (x : A) . x) n step a.
+  Power.nat0.fast (\compose) (\identity) n step a.
 
 (* A state of the walk holds the element to give next, the [step]s left, and the stride:
  * [next] sees the state alone, so the stride rides along to tell it how far to go. No
@@ -244,30 +244,26 @@ Instance Range_into_list
 (* [x] is an element: [inferior] advanced by a multiple of [stride] below
  * [steps inferior superior].
  *)
-(* Range.Contains *)
-(* [\forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
- *    A -> Range step steps -> \Prop]
- *)
-Definition Contains :=
-  \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
-    (x : A) (r : Range step steps) .
-    \forsome (j : \Nat0.Fast),
-      (j \mul (stride r \into \Nat0.Fast) < steps (inferior r) (superior r))%nat0_fast
-      \Conjunction x = advance step (j \mul (stride r \into \Nat0.Fast)) (inferior r).
-
-Module test. (* Range.test *)
+#[export]
+Instance Range_membership
+  : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
+      Membership (Range step steps) A :=
+  \fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> \Nat0.Fast) .
+    ({| Membership.BelongsTo :=
+          \fun (x : A) (r : Range step steps) .
+            \forsome (j : \Nat0.Fast),
+              (j \mul (stride r \into \Nat0.Fast) < steps (inferior r) (superior r))%nat0_fast
+              \Conjunction x = advance step (j \mul (stride r \into \Nat0.Fast)) (inferior r) |}).
 
 (* Whether [x] is among the elements, each tested against [x] by [Comparable]. *)
-(* Range.test.member *)
+(* Range.belongs_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
  *    A -> Range step steps -> \Bool]
  *)
-Definition member :=
+Definition belongs_to :=
   \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
     (x : A) (r : Range step steps) .
     List.fold.right (\fun (y : A) (b : \Bool) . (x == y) \or b) false (r \into \List[A]).
-
-End test. (* Range.test *)
 
 (* A range starts its walk at [inferior], with all its [step]s left. *)
 #[export]
@@ -291,24 +287,12 @@ Module collection. (* Range.Law.collection *)
 (* Range.Law.collection.membership *)
 Theorem membership
   : \forall {A : \Universe} (step : A -> A) (x : A) (k : \Nat0.Fast) (c : A) (d : \Nat.Fast),
-      List.Contains x (List.collect (I := iterator step) ((c \product k) \product d))
+      x \in List.collect (I := iterator step) ((c \product k) \product d)
       \Biconditional \forsome (j : \Nat0.Fast),
             (j \mul (d \into \Nat0.Fast) < k)%nat0_fast
             \Conjunction x = advance step (j \mul (d \into \Nat0.Fast)) c.
 Proof.
   intros A step x bound.
-  lemma composition
-    : Monoid (\fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (\fun (y : &A) . y).
-  {
-    let proof associative
-      : Semi.Group (\fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y))
-      := @Semi.Group.Build_T (&A -> &A) (\fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) _
-          (@Associative.Build_T (&A -> &A) (\fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y))
-             (\fun (f : A -> A) (g : A -> A) (h : A -> A) . Identity.reflexivity _)).
-    ipso {| Monoid.semi_group := &associative
-          ; Monoid.identity :=
-              \fun (f : A -> A) . (Identity.reflexivity f) \conj (Identity.reflexivity f) |}.
-  }
   lemma additivity
     : \forall (m : \Nat0.Fast) (n : \Nat0.Fast) (a : &A),
         advance &step m (advance &step n a) = advance &step (m \add n) a.
@@ -316,15 +300,13 @@ Proof.
     lemma pointwise
       : \forall (k : \Nat0.Fast) (a : &A),
           advance &step k a
-          = Power.nat0 (\fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (\fun (y : &A) . y)
+          = Power.nat0 (\compose) (\identity)
               (k \into \Nat0) &step a.
     {
       intros k a.
       unfold advance in |- *.
       let proof facto := congru (\fun (f : A -> A) . f a),
-        (@Power.Law.nat0.fast.conversion (&A -> &A)
-          (\fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (\fun (y : &A) . y)
-          (Monoid.semi_group (T := &composition)) &step &k).
+        (Power.Law.nat0.fast.conversion (op := (\compose)) (e := (\identity)) &step &k).
       ipso facto.
     }
     intros m n a.
@@ -335,9 +317,7 @@ Proof.
       -> (Nat0.Fast.Law.conversion.addition &m &n)
       in |- *.
     let proof facto := congru (\fun (f : A -> A) . f a),
-      (@Power.Law.nat0.exponent.addition (&A -> &A)
-        (\fun (f : &A -> &A) (g : &A -> &A) (y : &A) . f (g y)) (\fun (y : &A) . y)
-        &composition &step
+      (Power.Law.nat0.exponent.addition (op := (\compose)) (e := (\identity)) &step
         (&m \into \Nat0) (&n \into \Nat0)).
     ipso facto.
   }
@@ -483,8 +463,7 @@ Proof.
     : Induction.Step (<)%nat0_fast
         (\fun (k : \Nat0.Fast) .
           \forall (c : &A) (d : \Nat.Fast),
-            List.Contains &x
-              (List.collect (I := iterator &step) ((c \product k) \product d))
+            &x \in List.collect (I := iterator &step) ((c \product k) \product d)
             \Biconditional \forsome (j : \Nat0.Fast),
                   (j \mul (d \into \Nat0.Fast) < k)%nat0_fast
                   \Conjunction &x = advance &step (j \mul (d \into \Nat0.Fast)) c).
@@ -513,7 +492,12 @@ Proof.
       let proof ih
         := &recurse (Nat0.Fast.sub.saturating (&p \into \Nat0.Fast) (&d \into \Nat0.Fast))
           (&decrease &p &d) (advance &step (&d \into \Nat0.Fast) &c) &d.
-      unfold List.Contains in |- *.
+      leibniz
+        (List.Law.membership.case.recurrence &x &c
+          (List.collect (I := iterator &step)
+            (((advance &step (&d \into \Nat0.Fast) &c) \product
+              (Nat0.Fast.sub.saturating (&p \into \Nat0.Fast) (&d \into \Nat0.Fast))) \product &d)))
+        in |- *.
       divide et impera.
       + intro h.
         match &h with | same | later end.
@@ -577,11 +561,10 @@ Module list. (* Range.Law.conversion.list *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
       (x : A) (r : Range step steps),
-      List.Contains x (r \into \List[A]) \Biconditional Contains x r.
+      x \in (r \into \List[A]) \Biconditional x \in r.
 Proof.
   intros A E step steps x r.
   match &r with | introduction a b d end.
-  unfold Contains, inferior, superior, stride in |- *.
   ipso (collection.membership &step &x (&steps &a &b) &a &d).
 Qed.
 
@@ -591,17 +574,30 @@ End conversion. (* Range.Law.conversion *)
 
 Module membership. (* Range.Law.membership *)
 
+(* Range.Law.membership.specification *)
+Theorem specification
+  : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
+      (x : A) (r : Range step steps),
+      x \in r
+      \Biconditional (\forsome (j : \Nat0.Fast),
+        (j \mul (stride r \into \Nat0.Fast) < steps (inferior r) (superior r))%nat0_fast
+        \Conjunction x = advance step (j \mul (stride r \into \Nat0.Fast)) (inferior r)).
+Proof.
+  intros A E step steps x r.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
 (* Range.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
       (x : A) (r : Range step steps),
-      Assert (test.member x r) \Biconditional Contains x r.
+      Assert (belongs_to x r) \Biconditional x \in r.
 Proof.
   intros A E step steps x r.
   lemma listed
     : \forall (l : \List[&A]),
         Assert (List.fold.right (\fun (y : &A) (b : \Bool) . (&x == y) \or b) false l)
-        \Biconditional List.Contains &x l.
+        \Biconditional &x \in l.
   {
     intro l.
     match &l with | | y l' by IH end by List.induction.
@@ -621,12 +617,11 @@ Proof.
       leibniz
         (List.Law.folding.right.case.recurrence (\fun (z : &A) (b : \Bool) . (&x == z) \or b) false &y &l')
         in |- *.
-      unfold List.Contains in |- *.
       ipso
         (Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
           (Disjunction.Law.congruence &head &IH)).
   }
-  apply \delta-reduction test.member to |- *.
+  apply \delta-reduction belongs_to to |- *.
   apply \beta-reduction to |- *.
   let proof facto := Biconditional.Law.transitivity
     (&listed (&r \into \List[&A])) (conversion.list.membership &x &r).
@@ -734,30 +729,26 @@ Instance Range_Inclusive_into_list
 (* [x] is an element: [inferior] advanced by a multiple of [stride] at most
  * [steps inferior superior].
  *)
-(* Range.Inclusive.Contains *)
-(* [\forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
- *    A -> Inclusive step steps -> \Prop]
- *)
-Definition Contains :=
-  \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
-    (x : A) (r : Inclusive step steps) .
-    \forsome (j : \Nat0.Fast),
-      (j \mul (stride r \into \Nat0.Fast) <= steps (inferior r) (superior r))%nat0_fast
-      \Conjunction x = Range.advance step (j \mul (stride r \into \Nat0.Fast)) (inferior r).
-
-Module test. (* Range.Inclusive.test *)
+#[export]
+Instance Range_Inclusive_membership
+  : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
+      Membership (Inclusive step steps) A :=
+  \fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> \Nat0.Fast) .
+    ({| Membership.BelongsTo :=
+          \fun (x : A) (r : Inclusive step steps) .
+            \forsome (j : \Nat0.Fast),
+              (j \mul (stride r \into \Nat0.Fast) <= steps (inferior r) (superior r))%nat0_fast
+              \Conjunction x = Range.advance step (j \mul (stride r \into \Nat0.Fast)) (inferior r) |}).
 
 (* Whether [x] is among the elements, each tested against [x] by [Comparable]. *)
-(* Range.Inclusive.test.member *)
+(* Range.Inclusive.belongs_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
  *    A -> Inclusive step steps -> \Bool]
  *)
-Definition member :=
+Definition belongs_to :=
   \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
     (x : A) (r : Inclusive step steps) .
     List.fold.right (\fun (y : A) (b : \Bool) . (x == y) \or b) false (r \into \List[A]).
-
-End test. (* Range.Inclusive.test *)
 
 (* An inclusive range takes one step more, so that [superior] is given too. *)
 #[export]
@@ -783,11 +774,10 @@ Module list. (* Range.Inclusive.Law.conversion.list *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
       (x : A) (r : Inclusive step steps),
-      List.Contains x (r \into \List[A]) \Biconditional Contains x r.
+      x \in (r \into \List[A]) \Biconditional x \in r.
 Proof.
   intros A E step steps x r.
   match &r with | introduction a b d end.
-  unfold Contains, inferior, superior, stride in |- *.
   lemma discrete
     : \forall (j : \Nat0.Fast),
         (j \mul (&d \into \Nat0.Fast) < &steps &a &b \add 1)%nat0_fast
@@ -805,8 +795,15 @@ Proof.
   - intro h.
     match (modus aequans &walk, &h) with | j both end.
     match &both with | below e end.
-    exists &j.
-    ipso ((modus aequans (&discrete &j), &below) \conj &e).
+    lemma witness
+      : \forsome (i : \Nat0.Fast),
+          (i \mul (&d \into \Nat0.Fast) <= &steps &a &b)%nat0_fast
+          \Conjunction &x = Range.advance &step (i \mul (&d \into \Nat0.Fast)) &a.
+    {
+      exists &j.
+      ipso ((modus aequans (&discrete &j), &below) \conj &e).
+    }
+    ipso &witness.
   - intro h.
     match &h with | j both end.
     match &both with | below e end.
@@ -827,17 +824,30 @@ End conversion. (* Range.Inclusive.Law.conversion *)
 
 Module membership. (* Range.Inclusive.Law.membership *)
 
+(* Range.Inclusive.Law.membership.specification *)
+Theorem specification
+  : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
+      (x : A) (r : Inclusive step steps),
+      x \in r
+      \Biconditional (\forsome (j : \Nat0.Fast),
+        (j \mul (stride r \into \Nat0.Fast) <= steps (inferior r) (superior r))%nat0_fast
+        \Conjunction x = Range.advance step (j \mul (stride r \into \Nat0.Fast)) (inferior r)).
+Proof.
+  intros A E step steps x r.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
 (* Range.Inclusive.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
       (x : A) (r : Inclusive step steps),
-      Assert (test.member x r) \Biconditional Contains x r.
+      Assert (belongs_to x r) \Biconditional x \in r.
 Proof.
   intros A E step steps x r.
   lemma listed
     : \forall (l : \List[&A]),
         Assert (List.fold.right (\fun (y : &A) (b : \Bool) . (&x == y) \or b) false l)
-        \Biconditional List.Contains &x l.
+        \Biconditional &x \in l.
   {
     intro l.
     match &l with | | y l' by IH end by List.induction.
@@ -857,12 +867,11 @@ Proof.
       leibniz
         (List.Law.folding.right.case.recurrence (\fun (z : &A) (b : \Bool) . (&x == z) \or b) false &y &l')
         in |- *.
-      unfold List.Contains in |- *.
       ipso
         (Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
           (Disjunction.Law.congruence &head &IH)).
   }
-  apply \delta-reduction test.member to |- *.
+  apply \delta-reduction belongs_to to |- *.
   apply \beta-reduction to |- *.
   let proof facto := Biconditional.Law.transitivity
     (&listed (&r \into \List[&A])) (conversion.list.membership &x &r).
@@ -898,18 +907,10 @@ End Range. (* Range *)
 Abbreviation Range := Range.T.
 
 #[export]
-Instance Range_container
-  : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
-      Container (Range step steps) A :=
-  \fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> \Nat0.Fast) .
-    ({| Container.Contains := @Range.Contains A E step steps |}).
+Existing Instance Range.Range_membership.
 
 #[export]
-Instance Range_Inclusive_container
-  : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
-      Container (Range.Inclusive step steps) A :=
-  \fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> \Nat0.Fast) .
-    ({| Container.Contains := @Range.Inclusive.Contains A E step steps |}).
+Existing Instance Range.Inclusive.Range_Inclusive_membership.
 
 #[export]
 Existing Instance Range.Range_iterable.

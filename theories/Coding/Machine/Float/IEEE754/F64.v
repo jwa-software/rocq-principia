@@ -5,6 +5,8 @@
 From Principia Require Import Coding.Machine.Float.IEEE754.
 From Principia Require Import Coding.Machine.Unsigned.U64.
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Number.Binary.Bin.
 From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat.Fast.
@@ -258,3 +260,8 @@ Existing Instance F64.F64_comparable.
 Existing Instance F64.F64_hash.
 #[export]
 Existing Instance F64.F64_ordered.
+
+#[export]
+Instance F64_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive F64.totalOrder.LessThan) (\min) (\max) :=
+  Ordered.Law.lattice.distributivity.

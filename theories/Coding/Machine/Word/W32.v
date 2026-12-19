@@ -321,9 +321,9 @@ End nat0. (* Word.W32.represent.nat0 *)
 Definition bytes := \fun (e : Endian) (x : W32) .
   match e, x with
   | Endian.Little, Word.W32.introduction b3 b2 b1 b0 =>
-      List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3 List.Nil)))
+      (b0 :: b1 :: b2 :: b3 :: [])%list
   | Endian.Big,    Word.W32.introduction b3 b2 b1 b0 =>
-      List.Cons b3 (List.Cons b2 (List.Cons b1 (List.Cons b0 List.Nil)))
+      (b3 :: b2 :: b1 :: b0 :: [])%list
   end.
 
 (* [x] as a literal of eight hexadecimal digits, the most significant byte's
@@ -375,9 +375,9 @@ End nat0. (* Word.W32.interpret.nat0 *)
 (* [Endian -> \List[Byte] -> Option W32] *)
 Definition bytes := \fun (e : Endian) (l : \List[Byte]) .
   match e, l with
-  | Endian.Little, List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3 List.Nil))) =>
+  | Endian.Little, (b0 :: b1 :: b2 :: b3 :: [])%list =>
       Some (Word.W32.introduction b3 b2 b1 b0)
-  | Endian.Big,    List.Cons b3 (List.Cons b2 (List.Cons b1 (List.Cons b0 List.Nil))) =>
+  | Endian.Big,    (b3 :: b2 :: b1 :: b0 :: [])%list =>
       Some (Word.W32.introduction b3 b2 b1 b0)
   | _,             _ =>
       None
@@ -452,7 +452,7 @@ Module hash. (* Word.W32.hash *)
 (* Word.W32.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> W32 -> S -> S] *)
 Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : W32) (s : S) .
-  List.fold.left (\fun (t : S) (b : Byte) . Byte.hash.absorb b t) s
+  List.fold.left (\swap Byte.hash.absorb) s
     (represent.bytes Endian.Big x).
 
 End hash. (* Word.W32.hash *)
@@ -1256,20 +1256,20 @@ Instance W32_or_idempotent
 
 #[export]
 Instance W32_xor_group
-  : Group (\xor) Word.W32.Zero (\fun (x : Word.W32) . x) :=
+  : Group (\xor) Word.W32.Zero (\identity) :=
   {| Group.monoid := W32_xor_monoid
    ; Group.inverse := Word.W32.Law.xor.inverse |}.
 
 #[export]
 Instance W32_xor_abelian_group
-  : Group.Abelian (\xor) Word.W32.Zero (\fun (x : Word.W32) . x) :=
+  : Group.Abelian (\xor) Word.W32.Zero (\identity) :=
   {| Group.Abelian.group := W32_xor_group
    ; Group.Abelian.commutativity := W32_xor_commutative |}.
 
 #[export]
 Instance W32_ring
   : Ring
-      (\xor) Word.W32.Zero (\fun (x : Word.W32) . x)
+      (\xor) Word.W32.Zero (\identity)
       (\and) (\not Word.W32.Zero) :=
   {| Ring.abelian_group := W32_xor_abelian_group
    ; Ring.monoid := W32_and_monoid

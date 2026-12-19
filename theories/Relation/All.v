@@ -2,14 +2,13 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-(* Orders, well-founded relations and equivalence relations. *)
+(* Orders, lattices and well-founded relations. *)
 
 From Principia Require Export Core.All.
 
 From Principia Require Export Relation.Accessible.
 From Principia Require Export Relation.Antisymmetric.
 From Principia Require Export Relation.Closure.
-From Principia Require Export Relation.Equivalence.
 From Principia Require Export Relation.Induced.
 From Principia Require Export Relation.Induction.
 From Principia Require Export Relation.Irreflexive.

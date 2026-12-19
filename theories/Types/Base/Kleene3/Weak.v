@@ -48,6 +48,9 @@ Definition and := \fun (v1 : Kleene3) (v2 : Kleene3) .
 #[global]
 Notation "v1 \and v2" := (and v1 v2)
   : principia_kleene3_weak_scope.
+#[global]
+Notation "( \and )" := and (only parsing)
+  : principia_kleene3_weak_scope.
 
 (* Kleene3.Weak.or *)
 (* [Kleene3 -> Kleene3 -> Kleene3] *)
@@ -66,6 +69,9 @@ Definition or := \fun (v1 : Kleene3) (v2 : Kleene3) .
 #[global]
 Notation "v1 \or v2" := (or v1 v2)
   : principia_kleene3_weak_scope.
+#[global]
+Notation "( \or )" := or (only parsing)
+  : principia_kleene3_weak_scope.
 
 (* The orders once more, so that one scope writes a whole formula. *)
 #[global]
@@ -80,8 +86,24 @@ Notation "v1 > v2" := (Kleene3.TruthPrecedes v2 v1) (only parsing)
 #[global]
 Notation "v1 >= v2" := (Kleene3.TruthPrecedesOrEqualTo v2 v1) (only parsing)
   : principia_kleene3_weak_scope.
+
+#[global]
+Notation "'(<)'" := Kleene3.TruthPrecedes (only parsing)
+  : principia_kleene3_weak_scope.
+#[global]
+Notation "'(<=)'" := Kleene3.TruthPrecedesOrEqualTo (only parsing)
+  : principia_kleene3_weak_scope.
+#[global]
+Notation "'(>)'" := (\swap Kleene3.TruthPrecedes) (only parsing)
+  : principia_kleene3_weak_scope.
+#[global]
+Notation "'(>=)'" := (\swap Kleene3.TruthPrecedesOrEqualTo) (only parsing)
+  : principia_kleene3_weak_scope.
 #[global]
 Notation "v1 [= v2" := (Kleene3.InformationPrecedesOrEqualTo v1 v2) (only parsing)
+  : principia_kleene3_weak_scope.
+#[global]
+Notation "( [= )" := Kleene3.InformationPrecedesOrEqualTo (only parsing)
   : principia_kleene3_weak_scope.
 
 (* The implication [(\not v1) \or v2] of this logic. *)
@@ -92,20 +114,23 @@ Definition implies := \fun (v1 : Kleene3) (v2 : Kleene3) . ((\not v1) \or v2)%k3
 #[global]
 Notation "v1 \implies v2" := (implies v1 v2)
   : principia_kleene3_weak_scope.
+#[global]
+Notation "( \implies )" := implies (only parsing)
+  : principia_kleene3_weak_scope.
 
 (* The [and] of the values of a list, [true] for the empty list. *)
 (* Kleene3.Weak.all *)
 (* [\List[Kleene3] -> Kleene3] *)
 Definition all := \fun (l : \List[Kleene3]) .
-  List.fold.map and Kleene3.true (\fun (v : Kleene3) . v) l.
+  List.fold.map and Kleene3.true (\identity) l.
 
 (* The [or] of the values of a list, [false] for the empty list. *)
 (* Kleene3.Weak.any *)
 (* [\List[Kleene3] -> Kleene3] *)
 Definition any := \fun (l : \List[Kleene3]) .
-  List.fold.map or Kleene3.false (\fun (v : Kleene3) . v) l.
+  List.fold.map or Kleene3.false (\identity) l.
 
-Module Law. (* Kleene3.Weak.Law *)
+Module Law1. (* Kleene3.Weak.Law *)
 
 Module not. (* Kleene3.Weak.Law.not *)
 
@@ -643,6 +668,25 @@ End approximation. (* Kleene3.Weak.Law.information.approximation *)
 
 End information. (* Kleene3.Weak.Law.information *)
 
+End Law1. (* Kleene3.Weak.Law *)
+Import Law1.
+
+#[export]
+Instance Kleene3_weak_and_monoid
+  : Monoid and Kleene3.true :=
+  {| Monoid.semi_group :=
+      {| Semi.Group.associativity := {| Associative.associativity := and.associativity |} |}
+   ; Monoid.identity   := and.identity |}.
+
+#[export]
+Instance Kleene3_weak_or_monoid
+  : Monoid or Kleene3.false :=
+  {| Monoid.semi_group :=
+      {| Semi.Group.associativity := {| Associative.associativity := or.associativity |} |}
+   ; Monoid.identity   := or.identity |}.
+
+Module Law2. (* Kleene3.Weak.Law *)
+
 Module all. (* Kleene3.Weak.Law.all *)
 
 Module case. (* Kleene3.Weak.Law.all.case *)
@@ -657,7 +701,7 @@ Qed.
 Theorem recurrence : \forall (v : Kleene3) (l : \List[Kleene3]), all (v :: l) = (v \and all l)%k3_weak.
 Proof.
   intros v l.
-  ipso (List.Law.folding.map.case.recurrence Kleene3.Weak.and Kleene3.true (\fun (w : Kleene3) . w) &v &l).
+  ipso (List.Law.folding.map.case.recurrence Kleene3.Weak.and Kleene3.true (\identity) &v &l).
 Qed.
 
 End case. (* Kleene3.Weak.Law.all.case *)
@@ -725,12 +769,7 @@ Theorem concatenation
     all (l1 ++ l2) = (all l1 \and all l2)%k3_weak.
 Proof.
   intros l1 l2.
-  let proof m
-    : Monoid and Kleene3.true
-    := {| Monoid.semi_group
-      := {| Semi.Group.associativity := {| Associative.associativity := and.associativity |} |}
-     ; Monoid.identity  := and.identity |}.
-  ipso (List.Law.folding.map.concatenation (M := &m) (\fun (v : Kleene3) . v) &l1 &l2).
+  ipso (List.Law.folding.map.concatenation (\identity) &l1 &l2).
 Qed.
 
 End over. (* Kleene3.Weak.Law.all.distributivity.over *)
@@ -752,7 +791,7 @@ Proof.
     apply \delta-reduction any to |- *.
     apply \beta-reduction to |- *.
     leibniz
-      (List.Law.folding.map.case.recurrence Kleene3.Weak.or Kleene3.false (\fun (v : Kleene3) . v) (\not &v)
+      (List.Law.folding.map.case.recurrence Kleene3.Weak.or Kleene3.false (\identity) (\not &v)
         ((\not) \map &l'))
       in |- *.
     ipso &c.
@@ -763,15 +802,15 @@ End De. (* Kleene3.Weak.Law.all.De *)
 (* Kleene3.Weak.Law.all.conversion *)
 Theorem conversion
   : \forall (l : \List[\Bool]),
-      (List.fold.map (\and) Bool.true (\fun (b : \Bool) . b) l \into Kleene3)
+      (List.fold.map (\and) Bool.true (\identity) l \into Kleene3)
       = all ((\into Kleene3) \map l).
 Proof.
   intros l.
   match &l with | | b l' by IH end by List.induction.
   - quod idem est.
-  - leibniz (List.Law.folding.map.case.recurrence (\and) Bool.true (\fun (b : \Bool) . b) &b &l') in |- *.
+  - leibniz (List.Law.folding.map.case.recurrence (\and) Bool.true (\identity) &b &l') in |- *.
     let proof c
-      := conversion.and &b (List.fold.map (\and) Bool.true (\fun (b : \Bool) . b) &l').
+      := conversion.and &b (List.fold.map (\and) Bool.true (\identity) &l').
     leibniz &IH in &c.
     leibniz (List.Law.mapping.case.recurrence (\into Kleene3) &b &l') in |- *.
     leibniz (all.case.recurrence (&b \into Kleene3) ((\into Kleene3) \map &l')) in |- *.
@@ -820,7 +859,7 @@ Qed.
 Theorem recurrence : \forall (v : Kleene3) (l : \List[Kleene3]), any (v :: l) = (v \or any l)%k3_weak.
 Proof.
   intros v l.
-  ipso (List.Law.folding.map.case.recurrence Kleene3.Weak.or Kleene3.false (\fun (w : Kleene3) . w) &v &l).
+  ipso (List.Law.folding.map.case.recurrence Kleene3.Weak.or Kleene3.false (\identity) &v &l).
 Qed.
 
 End case. (* Kleene3.Weak.Law.any.case *)
@@ -888,12 +927,7 @@ Theorem concatenation
     any (l1 ++ l2) = (any l1 \or any l2)%k3_weak.
 Proof.
   intros l1 l2.
-  let proof m
-    : Monoid or Kleene3.false
-    := {| Monoid.semi_group
-      := {| Semi.Group.associativity := {| Associative.associativity := or.associativity |} |}
-     ; Monoid.identity  := or.identity |}.
-  ipso (List.Law.folding.map.concatenation (M := &m) (\fun (v : Kleene3) . v) &l1 &l2).
+  ipso (List.Law.folding.map.concatenation (\identity) &l1 &l2).
 Qed.
 
 End over. (* Kleene3.Weak.Law.any.distributivity.over *)
@@ -921,15 +955,15 @@ End De. (* Kleene3.Weak.Law.any.De *)
 (* Kleene3.Weak.Law.any.conversion *)
 Theorem conversion
   : \forall (l : \List[\Bool]),
-      (List.fold.map (\or) Bool.false (\fun (b : \Bool) . b) l \into Kleene3)
+      (List.fold.map (\or) Bool.false (\identity) l \into Kleene3)
       = any ((\into Kleene3) \map l).
 Proof.
   intros l.
   match &l with | | b l' by IH end by List.induction.
   - quod idem est.
-  - leibniz (List.Law.folding.map.case.recurrence (\or) Bool.false (\fun (b : \Bool) . b) &b &l') in |- *.
+  - leibniz (List.Law.folding.map.case.recurrence (\or) Bool.false (\identity) &b &l') in |- *.
     let proof c
-      := conversion.or &b (List.fold.map (\or) Bool.false (\fun (b : \Bool) . b) &l').
+      := conversion.or &b (List.fold.map (\or) Bool.false (\identity) &l').
     leibniz &IH in &c.
     leibniz (List.Law.mapping.case.recurrence (\into Kleene3) &b &l') in |- *.
     leibniz (any.case.recurrence (&b \into Kleene3) ((\into Kleene3) \map &l')) in |- *.
@@ -964,7 +998,9 @@ End information. (* Kleene3.Weak.Law.any.information *)
 
 End any. (* Kleene3.Weak.Law.any *)
 
-End Law. (* Kleene3.Weak.Law *)
+End Law2. (* Kleene3.Weak.Law *)
+
+Module Law := Law1 <+ Law2. (* Kleene3.Weak.Law *)
 
 End Weak. (* Kleene3.Weak *)
 
@@ -973,20 +1009,10 @@ End Kleene3. (* Kleene3 *)
 Export (notations) Kleene3.Weak.
 
 #[export]
-Instance Kleene3_weak_and_monoid
-  : Monoid Kleene3.Weak.and Kleene3.true :=
-  {| Monoid.semi_group      :=
-      {| Semi.Group.associativity
-        := {| Associative.associativity := Kleene3.Weak.Law.and.associativity |} |}
-   ; Monoid.identity       := Kleene3.Weak.Law.and.identity |}.
+Existing Instance Kleene3.Weak.Kleene3_weak_and_monoid.
 
 #[export]
-Instance Kleene3_weak_or_monoid
-  : Monoid Kleene3.Weak.or Kleene3.false :=
-  {| Monoid.semi_group      :=
-      {| Semi.Group.associativity
-        := {| Associative.associativity := Kleene3.Weak.Law.or.associativity |} |}
-   ; Monoid.identity       := Kleene3.Weak.Law.or.identity |}.
+Existing Instance Kleene3.Weak.Kleene3_weak_or_monoid.
 
 #[export]
 Instance Kleene3_weak_and_commutative

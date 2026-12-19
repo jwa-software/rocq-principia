@@ -74,7 +74,7 @@ A law of reflection is a biconditional. Its left side is the test, and its right
 | Left side | Example |
 |:---|:---|
 | `f x = true` | `Nat0.Law.primality.reflection : forall n : Nat0, Nat0.test.prime n = true <-> Nat0.Prime n` |
-| `Assert (f x)` | `List.Law.membership.reflection : forall (A : Type) (C : Comparable A) (a : A) (l : List A), Assert (List.test.member a l) <-> a \in l` |
+| `Assert (f x)` | `List.Law.membership.reflection : forall (A : Type) (C : Comparable A) (a : A) (l : List A), Assert (List.belongs_to a l) <-> a \in l` |
 
 The tactic computes the left side:
 
@@ -106,7 +106,7 @@ The laws of the library are named `reflection`: the tests of the numbers, the me
 |:---|:---|
 | `Nat0.Fast.Law.conversion.primality.reflection` | `Nat0.Prime 97`, `\neg Nat0.Prime 91` |
 | `Nat0.Law.divisibility.reflection` | `Nat0.Divides 7 91`, `\neg Nat0.Divides 7 90` |
-| `Nat0.Law.coprimality.reflection` | `Nat0.Coprime 9 10` |
+| `Nat0.Law.coprimality.reflection` | `Nat0.CoprimeTo 9 10` |
 | `Nat0.Law.parity.even.reflection` | `Nat0.Even 90` |
 | `List.Law.membership.reflection` | `2%n0 \in (1%n0 :: 2%n0 :: 3%n0 :: [])%list`, `5%n0 \notin (1%n0 :: 2%n0 :: 3%n0 :: [])%list` |
 | `Comparable.Law.equality.reflection` | `Comparison.Less = Comparison.Less`, `\neg (Comparison.Less = Comparison.Equal)` |
@@ -214,4 +214,4 @@ The header of [`theories/Core/Tactic/PER_REFLEXIONEM.v`](../../theories/Core/Tac
 
 ---
 
-*Last revision: 2026-12-14*
+*Last revision: 2026-12-18*

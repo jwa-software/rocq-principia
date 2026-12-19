@@ -1190,19 +1190,19 @@ Instance Bit_or_idempotent
 
 #[export]
 Instance Bit_xor_group
-  : Group (\xor) 0%bit (\fun (b : Bit) . b) :=
+  : Group (\xor) 0%bit (\identity) :=
   {| Group.monoid := Bit_xor_monoid
    ; Group.inverse := Bit.Law.xor.inverse |}.
 
 #[export]
 Instance Bit_xor_abelian_group
-  : Group.Abelian (\xor) 0%bit (\fun (b : Bit) . b) :=
+  : Group.Abelian (\xor) 0%bit (\identity) :=
   {| Group.Abelian.group := Bit_xor_group
    ; Group.Abelian.commutativity := Bit_xor_commutative |}.
 
 #[export]
 Instance Bit_ring
-  : Ring (\xor) 0%bit (\fun (b : Bit) . b) (\and) 1%bit :=
+  : Ring (\xor) 0%bit (\identity) (\and) 1%bit :=
   {| Ring.abelian_group := Bit_xor_abelian_group
    ; Ring.monoid := Bit_and_monoid
    ; Ring.distributivity

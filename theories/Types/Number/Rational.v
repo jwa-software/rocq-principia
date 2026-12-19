@@ -10,6 +10,8 @@ From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Ring.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Tactic.SIMPL.
 From Principia Require Import Tactic.UNFOLD.
@@ -209,7 +211,13 @@ Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
 Notation "'(<)'" := LessThan (only parsing)
   : principia_rational_scope.
 #[global]
+Notation "'(>)'" := (\swap LessThan) (only parsing)
+  : principia_rational_scope.
+#[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+  : principia_rational_scope.
+#[global]
+Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
   : principia_rational_scope.
 
 (* Rational.equal_to *)
@@ -2731,6 +2739,11 @@ Instance Rational_ordered
    ; Ordered.irreflexivity := Rational.Law.order.strict.irreflexivity
    ; Ordered.transitivity  := Rational.Law.order.strict.transitivity
    ; Ordered.trichotomy    := Rational.Law.order.strict.trichotomy |}.
+
+#[export]
+Instance Rational_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Rational.LessThan) (\min) (\max) :=
+  Ordered.Law.lattice.distributivity.
 
 #[export]
 Instance Rational_add_monoid : Monoid (\add) Rational.Zero :=

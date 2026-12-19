@@ -25,7 +25,7 @@ Module Law. (* Additive.Law *)
 (* Additive.Law.identity *)
 Theorem identity
   : \forall {A : \Universe} {add : A -> A -> A} {zero : A},
-      Additive add zero add zero (\fun (x : A) . x).
+      Additive add zero add zero (\identity).
 Proof.
   intros A add zero.
   ipso {| additivity :=
@@ -40,7 +40,7 @@ Theorem composition
       {add'' : C -> C -> C} {zero'' : C} {f : A -> B} {g : B -> C},
       Additive add zero add' zero' f
       -> Additive add' zero' add'' zero'' g
-      -> Additive add zero add'' zero'' (\fun (x : A) . g (f x)).
+      -> Additive add zero add'' zero'' (g \compose f).
 Proof.
   intros A B C add zero add' zero' add'' zero'' f g F G.
   match &F with | fa end.

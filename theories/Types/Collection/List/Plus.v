@@ -29,7 +29,6 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
@@ -37,6 +36,7 @@ From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -85,6 +85,9 @@ Notation "\List.Plus[ A ]" := (T A) (only parsing, A at level 200)
 (* [List] gives the same token its own meaning in [principia_list_scope]; a scope
  * or a delimiter says which is meant.
  *)
+#[global]
+Notation "( :: )" := Cons
+  : principia_list_plus_scope.
 #[global]
 Notation "a :: x" := (Cons a x)
   : principia_list_plus_scope.
@@ -186,7 +189,7 @@ Instance List_Plus_into_list
   \fun (A : \Universe) .
     ({| Into.into :=
         \fun (x : \List.Plus[A]) .
-          List.reverse (fold.left (\fun (r : \List[A]) (a : A) . (a :: r)%list) []%list x) |}).
+          (List.reverse \compose fold.left (\swap (::)%list) []%list) x |}).
 
 (* The elements after the first are put one by one in front of the first, so
  * one pass of [fold.left] reverses the list in linear time.
@@ -196,7 +199,7 @@ Instance List_Plus_into_list
 Definition reverse := \fun {A : \Universe} (x : \List.Plus[A]) .
   match x with
   | Singleton a => Singleton a
-  | Cons a x' => fold.left (\fun (r : \List.Plus[A]) (b : A) . b :: r) (Singleton a) x'
+  | Cons a x' => fold.left (\swap (::)) (Singleton a) x'
   end.
 
 (* Joining two non-empty lists needs no empty case: the elements of [x],
@@ -205,29 +208,28 @@ Definition reverse := \fun {A : \Universe} (x : \List.Plus[A]) .
 (* List.Plus.concat *)
 (* [\forall {A : \Universe}, \List.Plus[A] -> \List.Plus[A] -> \List.Plus[A]] *)
 Definition concat := \fun {A : \Universe} (x : \List.Plus[A]) (y : \List.Plus[A]) .
-  fold.left (\fun (r : \List.Plus[A]) (a : A) . a :: r) y (reverse x).
+  fold.left (\swap (::)) y (reverse x).
 
 #[global]
 Notation "x ++ y" := (concat x y)
   : principia_list_plus_scope.
+#[global]
+Notation "( ++ )" := concat (only parsing)
+  : principia_list_plus_scope.
 
-(* Membership, defined by recursion into [\Prop]: at [Singleton b] there is one
- * element to be equal to, and at [Cons b x'] either that one or a member
- * of the rest.
+(* [a] is in [Singleton b] when it is [b], and in [Cons b x] when it is [b] or in [x].
+ * The instance stands here, since the laws below write membership with [\in].
  *)
-(* List.Plus.Contains *)
-(* [\forall {A : \Universe}, A -> \List.Plus[A] -> \Prop] *)
-Fixpoint Contains {A : \Universe} (a : A) (x : \List.Plus[A]) : \Prop :=
-  match x with
-  | Singleton b => a = b
-  | Cons b x' => a = b \Disjunction Contains a x'
-  end.
-
-(* As for [List], the laws below read membership through [Container]. *)
 #[export]
-Instance List_Plus_container
-  : \forall {A : \Universe}, Container \List.Plus[A] A :=
-  \fun (A : \Universe) . ({| Container.Contains := @Contains A |}).
+Instance List_Plus_membership
+  : \forall {A : \Universe}, Membership \List.Plus[A] A :=
+  \fun (A : \Universe) .
+    ({| Membership.BelongsTo :=
+          fix contains (a : A) (x : \List.Plus[A]) {struct x} : \Prop :=
+            match x with
+            | Singleton b => a = b
+            | Cons b x'   => a = b \Disjunction contains a x'
+            end |}).
 
 (* [map] applies [f] to every element and keeps the shape: one pass of
  * [fold.left] puts the images in front of the first, reversed, and a second
@@ -239,7 +241,7 @@ Definition map := \fun {A : \Universe} {B : \Universe} (f : A -> B) (x : \List.P
   match x with
   | Singleton a => Singleton (f a)
   | Cons a x' =>
-      reverse (fold.left (\fun (r : \List.Plus[B]) (b : A) . f b :: r) (Singleton (f a)) x')
+      reverse (fold.left (\swap ((::) \compose f)) (Singleton (f a)) x')
   end.
 
 (* Each element handed to [f], and the non-empty lists [f] gives joined in
@@ -391,25 +393,21 @@ Definition absorb := \fun {A : \Universe} {S : \Universe} {Code : \Universe} {H 
 
 End hash. (* List.Plus.hash *)
 
-Module test. (* List.Plus.test *)
-
 (* Whether [a] is an element of [x], each element tested by [Comparable]; the
  * walk stops at the first element equal to [a], so the call on the rest is
  * the last step.
  *)
-(* List.Plus.test.member *)
+(* List.Plus.belongs_to *)
 (* [\forall {A : \Universe} {C : Comparable A}, A -> \List.Plus[A] -> \Bool] *)
-Fixpoint member {A : \Universe} {C : Comparable A} (a : A) (x : \List.Plus[A]) : \Bool :=
+Fixpoint belongs_to {A : \Universe} {C : Comparable A} (a : A) (x : \List.Plus[A]) : \Bool :=
   match x with
   | Singleton b => (a == b)
   | Cons b x' =>
       match a == b with
       | true  => true
-      | false => member a x'
+      | false => belongs_to a x'
       end
   end.
-
-End test. (* List.Plus.test *)
 
 (* A non-empty list walks as the list it forgets into. *)
 #[export]
@@ -431,9 +429,9 @@ Module accumulator. (* List.Plus.Law.concatenation.accumulator *)
 (* List.Plus.Law.concatenation.accumulator.generality *)
 Theorem generality
   : \forall {A : \Universe} (k : \List.Plus[A]) (m : \List.Plus[A]) (x : \List.Plus[A]),
-      fold.left (\fun (r : \List.Plus[A]) (a : A) . a :: r) k
-        (fold.left (\fun (r : \List.Plus[A]) (a : A) . a :: r) m x)
-      = fold.left (\fun (r : \List.Plus[A]) (a : A) . a :: r) (x ++ k) m.
+      fold.left (\swap (::)) k
+        (fold.left (\swap (::)) m x)
+      = fold.left (\swap (::)) (x ++ k) m.
 Proof.
   intros A k m x.
   extro &m.
@@ -441,22 +439,22 @@ Proof.
   - intro m.
     quod idem est.
   - intro m.
-    euclid fold.left (\fun (r : \List.Plus[&A]) (b : &A) . b :: r) &k
-             (fold.left (\fun (r : \List.Plus[&A]) (b : &A) . b :: r) &m (&a :: &x'))
-      = fold.left (\fun (r : \List.Plus[&A]) (b : &A) . b :: r) &k
-          (fold.left (\fun (r : \List.Plus[&A]) (b : &A) . b :: r) (&a :: &m) &x')
+    euclid fold.left (\swap (::)) &k
+             (fold.left (\swap (::)) &m (&a :: &x'))
+      = fold.left (\swap (::)) &k
+          (fold.left (\swap (::)) (&a :: &m) &x')
           per definitionem
-      = fold.left (\fun (r : \List.Plus[&A]) (b : &A) . b :: r) (&x' ++ &k) (&a :: &m)
+      = fold.left (\swap (::)) (&x' ++ &k) (&a :: &m)
           per &IH (&a :: &m)
-      = fold.left (\fun (r : \List.Plus[&A]) (b : &A) . b :: r)
-          (fold.left (\fun (r : \List.Plus[&A]) (b : &A) . b :: r) (&x' ++ &k) (Singleton &a)) &m
+      = fold.left (\swap (::))
+          (fold.left (\swap (::)) (&x' ++ &k) (Singleton &a)) &m
           per definitionem
-      = fold.left (\fun (r : \List.Plus[&A]) (b : &A) . b :: r)
-          (fold.left (\fun (r : \List.Plus[&A]) (b : &A) . b :: r) &k
-            (fold.left (\fun (r : \List.Plus[&A]) (b : &A) . b :: r) (Singleton &a) &x'))
+      = fold.left (\swap (::))
+          (fold.left (\swap (::)) &k
+            (fold.left (\swap (::)) (Singleton &a) &x'))
           &m
           per &IH (Singleton &a)
-      = fold.left (\fun (r : \List.Plus[&A]) (b : &A) . b :: r) ((&a :: &x') ++ &k) &m
+      = fold.left (\swap (::)) ((&a :: &x') ++ &k) &m
           per definitionem.
 Qed.
 
@@ -471,10 +469,10 @@ Theorem recurrence
 Proof.
   intros A a x y.
   euclid (&a :: &x) ++ &y
-    = fold.left (\fun (r : \List.Plus[&A]) (b : &A) . b :: r) &y
-        (fold.left (\fun (r : \List.Plus[&A]) (b : &A) . b :: r) (Singleton &a) &x)
+    = fold.left (\swap (::)) &y
+        (fold.left (\swap (::)) (Singleton &a) &x)
         per definitionem
-    = fold.left (\fun (r : \List.Plus[&A]) (b : &A) . b :: r) (&x ++ &y) (Singleton &a)
+    = fold.left (\swap (::)) (&x ++ &y) (Singleton &a)
         per concatenation.accumulator.generality &y (Singleton &a) &x
     = &a :: (&x ++ &y)
         per definitionem.
@@ -695,6 +693,27 @@ End length. (* List.Plus.Law.length *)
 
 Module membership. (* List.Plus.Law.membership *)
 
+Module case. (* List.Plus.Law.membership.case *)
+
+(* List.Plus.Law.membership.case.base *)
+Theorem base
+  : \forall {A : \Universe} (a : A) (b : A), (a \in Singleton b) = (a = b).
+Proof.
+  intros A a b.
+  quod idem est.
+Qed.
+
+(* List.Plus.Law.membership.case.recurrence *)
+Theorem recurrence
+  : \forall {A : \Universe} (a : A) (b : A) (x : \List.Plus[A]),
+      (a \in b :: x) = (a = b \Disjunction a \in x).
+Proof.
+  intros A a b x.
+  quod idem est.
+Qed.
+
+End case. (* List.Plus.Law.membership.case *)
+
 Module distributivity. (* List.Plus.Law.membership.distributivity *)
 
 Module over. (* List.Plus.Law.membership.distributivity.over *)
@@ -710,13 +729,15 @@ Proof.
       : Singleton &b ++ &y = &b :: &y
       := Identity.reflexivity _.
     leibniz &u in |- *.
-    simpl.
     divide et impera.
     + ut supra.
     + intro h.
       ipso h.
-  - leibniz (concatenation.case.recurrence &b &x' &y) in |- *.
-    simpl.
+  - leibniz
+      -> (concatenation.case.recurrence &b &x' &y),
+      -> (membership.case.recurrence &a &b (&x' ++ &y)),
+      -> (membership.case.recurrence &a &b &x')
+      in |- *.
     divide et impera.
     + intro h.
       match h with | e | h' end.
@@ -743,7 +764,7 @@ End distributivity. (* List.Plus.Law.membership.distributivity *)
 (* List.Plus.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (x : \List.Plus[A]),
-      Assert (test.member a x) \Biconditional a \in x.
+      Assert (belongs_to a x) \Biconditional a \in x.
 Proof.
   intros A C a x.
   lemma head : \forall (b : &A), Assert (&a == b) \Biconditional &a = b.
@@ -755,11 +776,10 @@ Proof.
           (Setoid.Decidable.reflection &a b).
     ipso facto.
   }
-  unfold (_ \in _), List_Plus_container in |- *.
   match &x with | b | b x' by IH end by Plus.induction.
-  - unfold test.member, Plus.Contains in |- *.
+  - unfold belongs_to in |- *.
     ipso (&head &b).
-  - unfold test.member, Plus.Contains in |- *.
+  - unfold belongs_to in |- *.
     let proof facto
       := Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
           (Disjunction.Law.congruence (&head &b) &IH).
@@ -776,7 +796,7 @@ Module accumulator. (* List.Plus.Law.reversal.accumulator *)
 (* List.Plus.Law.reversal.accumulator.generality *)
 Theorem generality
   : \forall {A : \Universe} (y : \List.Plus[A]) (x : \List.Plus[A]),
-      fold.left (\fun (r : \List.Plus[A]) (a : A) . a :: r) y x = reverse x ++ y.
+      fold.left (\swap (::)) y x = reverse x ++ y.
 Proof.
   intros A y x.
   extro &y.
@@ -784,13 +804,13 @@ Proof.
   - intro y.
     quod idem est.
   - intro y.
-    euclid fold.left (\fun (r : \List.Plus[&A]) (b : &A) . b :: r) &y (&a :: &x')
-      = fold.left (\fun (r : \List.Plus[&A]) (b : &A) . b :: r) (&a :: &y) &x' per definitionem
+    euclid fold.left (\swap (::)) &y (&a :: &x')
+      = fold.left (\swap (::)) (&a :: &y) &x' per definitionem
       = reverse &x' ++ (&a :: &y)                                             per &IH (&a :: &y)
       = reverse &x' ++ (Singleton &a ++ &y)                                   per definitionem
       = (reverse &x' ++ Singleton &a) ++ &y
           per concatenation.associativity (reverse &x') (Singleton &a) &y
-      = fold.left (\fun (r : \List.Plus[&A]) (b : &A) . b :: r) (Singleton &a) &x' ++ &y
+      = fold.left (\swap (::)) (Singleton &a) &x' ++ &y
           per &IH (Singleton &a)
       = reverse (&a :: &x') ++ &y                                             per definitionem.
 Qed.
@@ -862,7 +882,7 @@ Module accumulator. (* List.Plus.Law.mapping.accumulator *)
 (* List.Plus.Law.mapping.accumulator.generality *)
 Theorem generality
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (y : \List.Plus[B]) (x : \List.Plus[A]),
-      fold.left (\fun (r : \List.Plus[B]) (a : A) . f a :: r) y x = reverse (map f x) ++ y.
+      fold.left (\swap ((::) \compose f)) y x = reverse (map f x) ++ y.
 Proof.
   intros A B f y x.
   extro &y.
@@ -870,37 +890,43 @@ Proof.
   - intro y.
     quod idem est.
   - intro y.
-    euclid fold.left (\fun (r : \List.Plus[&B]) (b : &A) . &f b :: r) &y (&a :: &x')
-      = fold.left (\fun (r : \List.Plus[&B]) (b : &A) . &f b :: r) (&f &a :: &y) &x'
+    euclid fold.left (\swap ((::) \compose &f)) &y (&a :: &x')
+      = fold.left (\swap ((::) \compose &f)) (&f &a :: &y) &x'
           per definitionem
       = reverse (map &f &x') ++ (&f &a :: &y)              per &IH (&f &a :: &y)
       = reverse (map &f &x') ++ (Singleton (&f &a) ++ &y)  per definitionem
       = (reverse (map &f &x') ++ Singleton (&f &a)) ++ &y
           per concatenation.associativity (reverse (map &f &x')) (Singleton (&f &a)) &y
-      = fold.left (\fun (r : \List.Plus[&B]) (b : &A) . &f b :: r) (Singleton (&f &a)) &x' ++ &y
+      = fold.left (\swap ((::) \compose &f)) (Singleton (&f &a)) &x' ++ &y
           per &IH (Singleton (&f &a))
       = reverse
           (reverse
-            (fold.left (\fun (r : \List.Plus[&B]) (b : &A) . &f b :: r) (Singleton (&f &a)) &x'))
+            (fold.left (\swap ((::) \compose &f)) (Singleton (&f &a)) &x'))
           ++ &y
           per reversal.involution
-                (fold.left (\fun (r : \List.Plus[&B]) (b : &A) . &f b :: r) (Singleton (&f &a)) &x')
+                (fold.left (\swap ((::) \compose &f)) (Singleton (&f &a)) &x')
       = reverse (map &f (&a :: &x')) ++ &y                  per definitionem.
 Qed.
 
 End accumulator. (* List.Plus.Law.mapping.accumulator *)
 
-Module case. (* List.Plus.Law.mapping.case *)
+End mapping1. (* List.Plus.Law.mapping *)
 
-(* The image of [a :: x] is the image of [a] before the image of [x]. *)
-(* List.Plus.Law.mapping.case.recurrence *)
-Theorem recurrence
+End Law1. (* List.Plus.Law *)
+Import Law1.
+
+(* [List.Plus.Law.mapping.case.recurrence] is stated with [\map] once the [Functor] instance
+ * stands; this lemma states it on [map], for the proofs that run on [map] before and after the
+ * instance.
+ *)
+#[local]
+Lemma mapping_case_recurrence
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (a : A) (x : \List.Plus[A]),
       map f (a :: x) = f a :: map f x.
 Proof.
   intros A B f a x.
   euclid map &f (&a :: &x)
-    = reverse (fold.left (\fun (r : \List.Plus[&B]) (b : &A) . &f b :: r) (Singleton (&f &a)) &x)
+    = reverse (fold.left (\swap ((::) \compose &f)) (Singleton (&f &a)) &x)
         per definitionem
     = reverse (reverse (map &f &x) ++ Singleton (&f &a))
         per mapping1.accumulator.generality &f (Singleton (&f &a)) &x
@@ -910,16 +936,18 @@ Proof.
     = &f &a :: map &f &x                                  per definitionem.
 Qed.
 
-End case. (* List.Plus.Law.mapping.case *)
+Module Law2. (* List.Plus.Law *)
+
+Module mapping2. (* List.Plus.Law.mapping *)
 
 (* List.Plus.Law.mapping.identity *)
 Theorem identity
-  : \forall (A : \Universe) (x : \List.Plus[A]), map (\fun (a : A) . a) x = x.
+  : \forall (A : \Universe) (x : \List.Plus[A]), map (\identity) x = x.
 Proof.
   intros A x.
   match &x with | a | a x' by IH end by Plus.induction; try? [quod idem est].
   leibniz
-    -> (mapping1.case.recurrence (\fun (b : &A) . b) &a &x'),
+    -> (mapping_case_recurrence (\identity) &a &x'),
     -> &IH
     in |- *.
   quod idem est.
@@ -929,19 +957,19 @@ Qed.
 Theorem composition
   : \forall (A : \Universe) (B : \Universe) (C : \Universe) (f : A -> B) (g : B -> C)
       (x : \List.Plus[A]),
-      map g (map f x) = map (\fun (a : A) . g (f a)) x.
+      map g (map f x) = map (g \compose f) x.
 Proof.
   intros A B C f g x.
   match &x with | a | a x' by IH end by Plus.induction; try? [quod idem est].
   euclid map &g (map &f (&a :: &x'))
-    = map &g (&f &a :: map &f &x')                        per mapping1.case.recurrence &f &a &x'
+    = map &g (&f &a :: map &f &x')                        per mapping_case_recurrence &f &a &x'
     = &g (&f &a) :: map &g (map &f &x')
-        per mapping1.case.recurrence &g (&f &a) (map &f &x')
-    = &g (&f &a) :: map (\fun (b : &A) . &g (&f b)) &x'   per &IH
-    = (\fun (b : &A) . &g (&f b)) &a :: map (\fun (b : &A) . &g (&f b)) &x'
+        per mapping_case_recurrence &g (&f &a) (map &f &x')
+    = &g (&f &a) :: map (&g \compose &f) &x'   per &IH
+    = (&g \compose &f) &a :: map (&g \compose &f) &x'
         per definitionem
-    = map (\fun (b : &A) . &g (&f b)) (&a :: &x')
-        per mapping1.case.recurrence (\fun (b : &A) . &g (&f b)) &a &x'.
+    = map (&g \compose &f) (&a :: &x')
+        per mapping_case_recurrence (&g \compose &f) &a &x'.
 Qed.
 
 (* List.Plus.Law.mapping.extensionality *)
@@ -953,9 +981,9 @@ Proof.
   match &x with | Singleton a | Cons a (x' by IH) end by Plus.induction.
   - ipso (congru Singleton, (&h &a)).
   - euclid map &f (&a :: &x')
-      = &f &a :: map &f &x' per mapping1.case.recurrence &f &a &x'
+      = &f &a :: map &f &x' per mapping_case_recurrence &f &a &x'
       = &g &a :: map &g &x' per &h &a, &IH
-      = map &g (&a :: &x')  per mapping1.case.recurrence &g &a &x'.
+      = map &g (&a :: &x')  per mapping_case_recurrence &g &a &x'.
 Qed.
 
 Module distributivity. (* List.Plus.Law.mapping.distributivity *)
@@ -971,37 +999,51 @@ Proof.
   match &x with | Singleton a | Cons a (x' by IH) end by Plus.induction.
   - euclid map &f (Singleton &a ++ &y)
       = map &f (&a :: &y)                per definitionem
-      = &f &a :: map &f &y               per mapping1.case.recurrence &f &a &y
+      = &f &a :: map &f &y               per mapping_case_recurrence &f &a &y
       = map &f (Singleton &a) ++ map &f &y per definitionem.
   - euclid map &f ((&a :: &x') ++ &y)
       = map &f (&a :: (&x' ++ &y))         per concatenation.case.recurrence &a &x' &y
-      = &f &a :: map &f (&x' ++ &y)        per mapping1.case.recurrence &f &a (&x' ++ &y)
+      = &f &a :: map &f (&x' ++ &y)        per mapping_case_recurrence &f &a (&x' ++ &y)
       = &f &a :: (map &f &x' ++ map &f &y) per &IH
       = (&f &a :: map &f &x') ++ map &f &y
           per concatenation.case.recurrence (&f &a) (map &f &x') (map &f &y)
-      = map &f (&a :: &x') ++ map &f &y    per mapping1.case.recurrence &f &a &x'.
+      = map &f (&a :: &x') ++ map &f &y    per mapping_case_recurrence &f &a &x'.
 Qed.
 
 End over. (* List.Plus.Law.mapping.distributivity.over *)
 
 End distributivity. (* List.Plus.Law.mapping.distributivity *)
 
-End mapping1. (* List.Plus.Law.mapping *)
+End mapping2. (* List.Plus.Law.mapping *)
 
-End Law1. (* List.Plus.Law *)
-Import Law1.
+End Law2. (* List.Plus.Law *)
+Import Law2.
 
 #[export]
 Instance List_Plus_functor
   : Functor Plus :=
   {| Functor.map            := \fun (A : \Universe) (B : \Universe) . map
-   ; Functor.identity       := @mapping1.identity
-   ; Functor.composition    := @mapping1.composition
-   ; Functor.extensionality := @mapping1.extensionality |}.
+   ; Functor.identity       := @mapping2.identity
+   ; Functor.composition    := @mapping2.composition
+   ; Functor.extensionality := @mapping2.extensionality |}.
 
-Module Law2. (* List.Plus.Law *)
+Module Law3. (* List.Plus.Law *)
 
-Module mapping2. (* List.Plus.Law.mapping *)
+Module mapping3. (* List.Plus.Law.mapping *)
+
+Module case. (* List.Plus.Law.mapping.case *)
+
+(* The image of [a :: x] is the image of [a] before the image of [x]. *)
+(* List.Plus.Law.mapping.case.recurrence *)
+Theorem recurrence
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (a : A) (x : \List.Plus[A]),
+      f \map (a :: x) = f a :: (f \map x).
+Proof.
+  intros A B f a x.
+  ipso (mapping_case_recurrence &f &a &x).
+Qed.
+
+End case. (* List.Plus.Law.mapping.case *)
 
 Module preservation. (* List.Plus.Law.mapping.preservation *)
 
@@ -1011,17 +1053,15 @@ Theorem membership
       a \in x -> f a \in f \map x.
 Proof.
   intros A B f a x.
-  apply \delta-reduction (_ \map _), List_Plus_functor to |- *.
-  apply \beta-reduction to |- *.
-  apply \iota-reduction to |- *.
-  apply \beta-reduction to |- *.
   match x with | b | b x' by IH end by Plus.induction.
-  - simpl.
-    intro e.
-    leibniz e in |- *.
+  - intro e.
+    leibniz (membership.case.base &a &b) in &e.
+    leibniz &e in |- *.
     quod idem est.
-  - leibniz (mapping1.case.recurrence &f &b &x') in |- *.
-    simpl.
+  - leibniz
+      -> (mapping3.case.recurrence &f &b &x'),
+      -> (membership.case.recurrence &a &b &x')
+      in |- *.
     intro h.
     match h with | e | h' end.
     + lemma facto : &f &a = &f &b.
@@ -1035,9 +1075,9 @@ Qed.
 
 End preservation. (* List.Plus.Law.mapping.preservation *)
 
-End mapping2. (* List.Plus.Law.mapping *)
+End mapping3. (* List.Plus.Law.mapping *)
 
-Module mapping := mapping1 <+ mapping2. (* List.Plus.Law.mapping *)
+Module mapping := mapping1 <+ mapping2 <+ mapping3. (* List.Plus.Law.mapping *)
 
 Module binding. (* List.Plus.Law.binding *)
 
@@ -1151,7 +1191,7 @@ Proof.
     match &x' with | Singleton a | Cons a (x'' by IH) end by Plus.induction;
       try? [quod idem est].
     leibniz
-      -> (mapping.case.recurrence &f &a &x''),
+      -> (mapping_case_recurrence &f &a &x''),
       -> (binding.case.recurrence &a &x'' (\fun (b : &A) . [&f b])),
       -> &IH
       in |- *.
@@ -1232,10 +1272,10 @@ End distributivity. (* List.Plus.Law.application.distributivity *)
 
 (* List.Plus.Law.application.identity *)
 Theorem identity
-  : \forall {A : \Universe} (x : \List.Plus[A]), ap [\fun (a : A) . a] x = x.
+  : \forall {A : \Universe} (x : \List.Plus[A]), ap [(\identity)] x = x.
 Proof.
   intros A x.
-  leibniz (symm (application.mapping (\fun (a : &A) . a) &x)) in |- *.
+  leibniz (symm (application.mapping (\identity) &x)) in |- *.
   ipso (mapping.identity &A &x).
 Qed.
 
@@ -1243,26 +1283,25 @@ Qed.
 Theorem composition
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} (u : \List.Plus[B -> C])
       (v : \List.Plus[A -> B]) (w : \List.Plus[A]),
-      ap (ap (ap [\fun (g : B -> C) (f : A -> B) (a : A) . g (f a)] u) v) w = ap u (ap v w).
+      ap (ap (ap [(\compose)] u) v) w = ap u (ap v w).
 Proof.
   intros A B C u v w.
   let proof composed
-    := application.mapping (\fun (g : &B -> &C) (f : &A -> &B) (a : &A) . g (f a)) &u.
+    := application.mapping (B := (&A -> &B) -> &A -> &C) (\compose) &u.
   leibniz (symm &composed) in |- *.
   rm &composed.
   lemma natural
     : \forall (g : &B -> &C) (v' : \List.Plus[&A -> &B]),
-        ap (map (\fun (f : &A -> &B) (a : &A) . g (f a)) v') &w = map g (ap v' &w).
+        ap (map ((\compose) g) v') &w = map g (ap v' &w).
   {
     intros g v'.
     match &v' with | Singleton f | Cons f (v'' by IH) end by Plus.induction.
     - ipso (mapping.composition &A &B &C &f &g &w).
     - leibniz
-        -> (mapping.case.recurrence (\fun (f' : &A -> &B) (a : &A) . &g (f' a)) &f &v''),
-        -> (application.case.recurrence ((\fun (f' : &A -> &B) (a : &A) . &g (f' a)) &f) (map (\fun (f' : &A -> &B) (a : &A) . &g (f' a)) &v'') &w),
+        -> (mapping_case_recurrence ((\compose) &g) &f &v''),
+        -> (application.case.recurrence (&g \compose &f) (map ((\compose) &g) &v'') &w),
         -> (application.case.recurrence &f &v'' &w)
         in |- *.
-      apply \beta-reduction to |- *.
       leibniz
         -> &IH,
         -> (mapping.distributivity.over.concatenation &g (map &f &w) (ap &v'' &w)),
@@ -1273,15 +1312,14 @@ Proof.
   match &u with | Singleton g | Cons g (u' by IH) end by Plus.induction.
   - ipso (&natural &g &v).
   - leibniz
-      -> (mapping.case.recurrence (\fun (g' : &B -> &C) (f : &A -> &B) (a : &A) . g' (f a)) &g &u'),
-      -> (application.case.recurrence ((\fun (g' : &B -> &C) (f : &A -> &B) (a : &A) . g' (f a)) &g) (map (\fun (g' : &B -> &C) (f : &A -> &B) (a : &A) . g' (f a)) &u') &v),
+      -> (mapping_case_recurrence (B := (&A -> &B) -> &A -> &C) (\compose) &g &u'),
+      -> (application.case.recurrence ((\compose) &g) (map (\compose) &u') &v),
       -> (application.case.recurrence &g &u' (ap &v &w))
       in |- *.
-    apply \beta-reduction to |- *.
     let proof joined
       := application.distributivity.over.concatenation
-          (map (\fun (f : &A -> &B) (a : &A) . &g (f a)) &v)
-          (ap (map (\fun (g' : &B -> &C) (f : &A -> &B) (a : &A) . g' (f a)) &u') &v) &w.
+          (map ((\compose) &g) &v)
+          (ap (map (\compose) &u') &v) &w.
     leibniz
       -> &joined,
       -> (&natural &g &v),
@@ -1308,7 +1346,7 @@ Proof.
   match &u with | Singleton f | Cons f (u' by IH) end by Plus.induction; try? [quod idem est].
   leibniz
     -> (application.case.recurrence &f &u' [&a]),
-    -> (mapping.case.recurrence (\fun (g : &A -> &B) . g &a) &f &u'),
+    -> (mapping_case_recurrence (\fun (g : &A -> &B) . g &a) &f &u'),
     -> &IH
     in |- *.
   quod idem est.
@@ -1366,11 +1404,11 @@ Proof.
   intros A ordering total transitive x.
   match x with | b | b x' by IH end by Plus.induction.
   - intros a h.
-    simpl h.
-    leibniz h in |- *.
+    leibniz (membership.case.base &a &b) in &h.
+    leibniz &h in |- *.
     ipso (List.Law.comparison.reflexivity total b).
   - intros a h.
-    simpl h.
+    leibniz (membership.case.recurrence &a &b &x') in &h.
     leibniz (maximum.via.case.recurrence ordering b x') in |- *.
     match (ordering b (maximum.via ordering x')) with end |- s.
     + match h with | e | m end.
@@ -1392,7 +1430,6 @@ Proof.
   intros A ordering x.
   match x with | b | b x' by IH end by Plus.induction; try? [quod idem est].
   leibniz (maximum.via.case.recurrence ordering b x') in |- *.
-  simpl.
   match (ordering b (maximum.via ordering x')) with end |- s.
   - ipso (_ \disj IH).
   - ipso ((refl b) \disj _).
@@ -1468,11 +1505,11 @@ Proof.
   intros A ordering total transitive x.
   match x with | b | b x' by IH end by Plus.induction.
   - intros a h.
-    simpl h.
-    leibniz h in |- *.
+    leibniz (membership.case.base &a &b) in &h.
+    leibniz &h in |- *.
     ipso (List.Law.comparison.reflexivity total b).
   - intros a h.
-    simpl h.
+    leibniz (membership.case.recurrence &a &b &x') in &h.
     leibniz (minimum.via.case.recurrence ordering b x') in |- *.
     match (ordering b (minimum.via ordering x')) with end |- s.
     + match h with | e | m end.
@@ -1494,7 +1531,6 @@ Proof.
   intros A ordering x.
   match x with | b | b x' by IH end by Plus.induction; try? [quod idem est].
   leibniz (minimum.via.case.recurrence ordering b x') in |- *.
-  simpl.
   match (ordering b (minimum.via ordering x')) with end |- s.
   - ipso ((refl b) \disj _).
   - ipso (_ \disj IH).
@@ -1532,6 +1568,14 @@ Module list. (* List.Plus.Law.conversion.into.list *)
 
 Module case. (* List.Plus.Law.conversion.into.list.case *)
 
+(* List.Plus.Law.conversion.into.list.case.base *)
+Theorem base
+  : \forall {A : \Universe} (a : A), (Singleton a) \into \List[A] = (a :: [])%list.
+Proof.
+  intros A a.
+  quod idem est.
+Qed.
+
 (* The list of [a :: x] is [a] before the list of [x]. *)
 (* List.Plus.Law.conversion.into.list.case.recurrence *)
 Theorem recurrence
@@ -1541,7 +1585,7 @@ Proof.
   intros A a x.
   lemma onto
     : \forall (y : \List.Plus[&A]) (k : \List[&A]),
-        fold.left (\fun (r : \List[&A]) (b : &A) . (b :: r)%list) k y = List.concat (fold.left (\fun (r : \List[&A]) (b : &A) . (b :: r)%list) []%list y) k.
+        fold.left (\swap (::)%list) k y = (fold.left (\swap (::)) [] y ++ k)%list.
   {
     intros y k.
     extro &k.
@@ -1549,21 +1593,31 @@ Proof.
     - intro k.
       quod idem est.
     - intro k.
-      euclid fold.left (\fun (r : \List[&A]) (b : &A) . (b :: r)%list) &k (&b :: &y')
-        = fold.left (\fun (r : \List[&A]) (b : &A) . (b :: r)%list) (&b :: &k)%list &y'                               per definitionem
-        = List.concat (fold.left (\fun (r : \List[&A]) (b : &A) . (b :: r)%list) []%list &y') (&b :: &k)%list          per &IH (&b :: &k)%list
-        = List.concat (fold.left (\fun (r : \List[&A]) (b : &A) . (b :: r)%list) []%list &y') (List.concat (&b :: [])%list &k) per definitionem
-        = List.concat (List.concat (fold.left (\fun (r : \List[&A]) (b : &A) . (b :: r)%list) []%list &y') (&b :: [])%list) &k
-            per List.Law.concatenation.associativity (fold.left (\fun (r : \List[&A]) (b : &A) . (b :: r)%list) []%list &y') (&b :: [])%list &k
-        = List.concat (fold.left (\fun (r : \List[&A]) (b : &A) . (b :: r)%list) (&b :: [])%list &y') &k                per &IH (&b :: [])%list
-        = List.concat (fold.left (\fun (r : \List[&A]) (b : &A) . (b :: r)%list) []%list (&b :: &y')) &k                per definitionem.
+      euclid fold.left (\swap (::)%list) &k (&b :: &y')
+        = fold.left (\swap (::)%list) (&b :: &k)%list &y'
+            per definitionem
+        = (fold.left (\swap (::)) [] &y' ++ (&b :: &k))%list
+            per &IH (&b :: &k)%list
+        = (fold.left (\swap (::)) [] &y' ++ ((&b :: []) ++ &k))%list
+            per definitionem
+        = ((fold.left (\swap (::)) [] &y' ++ (&b :: [])) ++ &k)%list
+            per List.Law.concatenation.associativity
+                  (fold.left (\swap (::)%list) []%list &y') (&b :: [])%list &k
+        = (fold.left (\swap (::)) (&b :: []) &y' ++ &k)%list
+            per &IH (&b :: [])%list
+        = (fold.left (\swap (::)) [] (&b :: &y')%list_plus ++ &k)%list
+            per definitionem.
   }
   euclid (&a :: &x) \into \List[&A]
-    = List.reverse (fold.left (\fun (r : \List[&A]) (b : &A) . (b :: r)%list) (&a :: [])%list &x)                      per definitionem
-    = List.reverse (List.concat (fold.left (\fun (r : \List[&A]) (b : &A) . (b :: r)%list) []%list &x) (&a :: [])%list) per &onto &x (&a :: [])%list
-    = List.concat (List.reverse (&a :: [])%list) (List.reverse (fold.left (\fun (r : \List[&A]) (b : &A) . (b :: r)%list) []%list &x))
-        per List.Law.reversal.antidistributivity.over.concatenation (fold.left (\fun (r : \List[&A]) (b : &A) . (b :: r)%list) []%list &x) (&a :: [])%list
-    = (&a :: (&x \into \List[&A]))%list                                    per definitionem.
+    = List.reverse (fold.left (\swap (::)%list) (&a :: [])%list &x)
+        per definitionem
+    = List.reverse (fold.left (\swap (::)) [] &x ++ (&a :: []))%list
+        per &onto &x (&a :: [])%list
+    = (List.reverse (&a :: []) ++ List.reverse (fold.left (\swap (::)) [] &x))%list
+        per List.Law.reversal.antidistributivity.over.concatenation
+              (fold.left (\swap (::)%list) []%list &x) (&a :: [])%list
+    = (&a :: (&x \into \List[&A]))%list
+        per definitionem.
 Qed.
 
 End case. (* List.Plus.Law.conversion.into.list.case *)
@@ -1583,7 +1637,7 @@ Module over. (* List.Plus.Law.conversion.distributivity.over *)
 (* List.Plus.Law.conversion.distributivity.over.concatenation *)
 Theorem concatenation
   : \forall {A : \Universe} (x : \List.Plus[A]) (y : \List.Plus[A]),
-      (x ++ y) \into \List[A] = List.concat (x \into \List[A]) (y \into \List[A]).
+      (x ++ y) \into \List[A] = ((x \into \List[A]) ++ (y \into \List[A]))%list.
 Proof.
   intros A x y.
   match &x with | a | a x' by IH end by Plus.induction.
@@ -1591,10 +1645,10 @@ Proof.
   - euclid ((&a :: &x') ++ &y)%list_plus \into \List[&A]
     = (&a :: (&x' ++ &y))%list_plus \into \List[&A]              per concatenation.case.recurrence &a &x' &y
     = (&a :: ((&x' ++ &y)%list_plus \into \List[&A]))%list per conversion.into.list.case.recurrence &a (&x' ++ &y)%list_plus
-    = (&a :: List.concat (&x' \into \List[&A]) (&y \into \List[&A]))%list per &IH
-    = List.concat (&a :: (&x' \into \List[&A]))%list (&y \into \List[&A])
+    = (&a :: ((&x' \into \List[&A]) ++ (&y \into \List[&A])))%list per &IH
+    = ((&a :: (&x' \into \List[&A])) ++ (&y \into \List[&A]))%list
         per List.Law.concatenation.case.recurrence &a (&x' \into \List[&A]) (&y \into \List[&A])
-    = List.concat ((&a :: &x')%list_plus \into \List[&A]) (&y \into \List[&A])
+    = (((&a :: &x')%list_plus \into \List[&A]) ++ (&y \into \List[&A]))%list
         per conversion.into.list.case.recurrence &a &x'.
 Qed.
 
@@ -1622,19 +1676,23 @@ Qed.
 (* List.Plus.Law.conversion.membership *)
 Theorem membership
   : \forall {A : \Universe} (a : A) (x : \List.Plus[A]),
-      a \in x \Biconditional List.Contains a (x \into \List[A]).
+      a \in x \Biconditional a \in (x \into \List[A]).
 Proof.
   intros A a x.
   match x with | b | b x' by IH end by Plus.induction.
-  - simpl.
+  - leibniz (conversion.into.list.case.base &b) in |- *.
     divide et impera.
     + intro e.
       ipso (e \disj _).
     + intro h.
+      leibniz (List.Law.membership.case.recurrence &a &b []%list) in &h.
       match h with | e | f end; try? [quod est absurdum].
       ipso e.
-  - leibniz (conversion.into.list.case.recurrence &b &x') in |- *.
-    simpl.
+  - leibniz
+      -> (conversion.into.list.case.recurrence &b &x'),
+      -> (membership.case.recurrence &a &b &x'),
+      -> (List.Law.membership.case.recurrence &a &b (&x' \into \List[&A]))
+      in |- *.
     divide et impera.
     + intro h.
       match h with | e | m end.
@@ -1880,10 +1938,10 @@ Qed.
 
 End iteration. (* List.Plus.Law.iteration *)
 
-End Law2. (* List.Plus.Law *)
-Import Law2.
+End Law3. (* List.Plus.Law *)
+Import Law3.
 
-Module Law := Law1 <+ Law2. (* List.Plus.Law *)
+Module Law := Law1 <+ Law2 <+ Law3. (* List.Plus.Law *)
 
 (* A list tells its values apart when its elements do. *)
 #[export]
@@ -1964,7 +2022,7 @@ Existing Instance List.Plus.List_Plus_hash.
 Existing Instance List.Plus.List_Plus_ordered.
 
 #[export]
-Existing Instance List.Plus.List_Plus_container.
+Existing Instance List.Plus.List_Plus_membership.
 
 #[export]
 Existing Instance List.Plus.List_Plus_iterable.

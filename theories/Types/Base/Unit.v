@@ -48,7 +48,8 @@ Module hash. (* Unit.hash *)
 (* Unit.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> \Unit -> S -> S] *)
 Definition absorb
-  := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (u : \Unit) (s : S) . s.
+  := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (u : \Unit) .
+    ((\identity) : S -> S).
 
 End hash. (* Unit.hash *)
 

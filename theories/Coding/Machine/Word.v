@@ -1514,7 +1514,7 @@ Proof.
     leibniz (W.Law.and.specification &x &x) in |- *.
     leibniz
       -> (W.Law.representation.bytes.and Endian.Big &x &x),
-      -> (List.Law.zipping.avec.diagonal (\and) (\fun (b : Byte) . b)
+      -> (List.Law.zipping.avec.diagonal (\and) (\identity)
         Byte.Law.and.idempotence (W.represent.bytes Endian.Big &x))
       in |- *.
     ipso (List.Law.mapping.identity (W.represent.bytes Endian.Big &x)).
@@ -1736,7 +1736,7 @@ Proof.
     leibniz (W.Law.or.specification &x &x) in |- *.
     leibniz
       -> (W.Law.representation.bytes.or Endian.Big &x &x),
-      -> (List.Law.zipping.avec.diagonal (\or) (\fun (b : Byte) . b)
+      -> (List.Law.zipping.avec.diagonal (\or) (\identity)
         Byte.Law.or.idempotence (W.represent.bytes Endian.Big &x))
       in |- *.
     ipso (List.Law.mapping.identity (W.represent.bytes Endian.Big &x)).

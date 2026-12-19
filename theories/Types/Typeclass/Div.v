@@ -37,3 +37,6 @@ Notation "m \div n" := (Div.div m n) (only parsing)
 #[global]
 Notation "m /. n" := (Div.div m n)
   : principia_type_scope.
+#[global]
+Notation "( /. )" := Div.div (only parsing)
+  : principia_type_scope.

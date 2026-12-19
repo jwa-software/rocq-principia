@@ -12,10 +12,10 @@ From Principia Require Import Types.Number.Nat.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Sized.
 
 #[local]
@@ -112,20 +112,19 @@ Instance Queue_into_list
           end |}).
 
 (* [a] is an element of [q], read on the list of its elements. *)
-(* Queue.Contains *)
-(* [\forall {A : \Universe}, A -> Queue A -> \Prop] *)
-Definition Contains := \fun {A : \Universe} (a : A) (q : Queue A) .
-  List.Contains a (q \into \List[A]).
-
-Module test. (* Queue.test *)
+#[export]
+Instance Queue_membership
+  : \forall {A : \Universe}, Membership (Queue A) A :=
+  \fun (A : \Universe) .
+    ({| Membership.BelongsTo :=
+          \fun (a : A) (q : Queue A) .
+            a \in (q \into \List[A]) |}).
 
 (* Whether [a] is an element of [q], read on the list of its elements. *)
-(* Queue.test.member *)
+(* Queue.belongs_to *)
 (* [\forall {A : \Universe} {C : Comparable A}, A -> Queue A -> \Bool] *)
-Definition member := \fun {A : \Universe} {C : Comparable A} (a : A) (q : Queue A) .
-  List.test.member a (q \into \List[A]).
-
-End test. (* Queue.test *)
+Definition belongs_to := \fun {A : \Universe} {C : Comparable A} (a : A) (q : Queue A) .
+  List.belongs_to a (q \into \List[A]).
 
 (* A queue walks as the list of its elements in the order [pop] takes them. *)
 #[export]
@@ -269,20 +268,19 @@ Instance Queue_DE_into_list
           end |}).
 
 (* [a] is an element of [d], read on the list of its elements. *)
-(* Queue.DE.Contains *)
-(* [\forall {A : \Universe}, A -> DE A -> \Prop] *)
-Definition Contains := \fun {A : \Universe} (a : A) (d : DE A) .
-  List.Contains a (d \into \List[A]).
-
-Module test. (* Queue.DE.test *)
+#[export]
+Instance Queue_DE_membership
+  : \forall {A : \Universe}, Membership (DE A) A :=
+  \fun (A : \Universe) .
+    ({| Membership.BelongsTo :=
+          \fun (a : A) (d : DE A) .
+            a \in (d \into \List[A]) |}).
 
 (* Whether [a] is an element of [d], read on the list of its elements. *)
-(* Queue.DE.test.member *)
+(* Queue.DE.belongs_to *)
 (* [\forall {A : \Universe} {C : Comparable A}, A -> DE A -> \Bool] *)
-Definition member := \fun {A : \Universe} {C : Comparable A} (a : A) (d : DE A) .
-  List.test.member a (d \into \List[A]).
-
-End test. (* Queue.DE.test *)
+Definition belongs_to := \fun {A : \Universe} {C : Comparable A} (a : A) (d : DE A) .
+  List.belongs_to a (d \into \List[A]).
 
 (* A deque walks as the list of its elements from the front end to the rear end. *)
 #[export]
@@ -655,13 +653,22 @@ End retrieval. (* Queue.DE.Law.retrieval *)
 
 Module membership. (* Queue.DE.Law.membership *)
 
+(* Queue.DE.Law.membership.specification *)
+Theorem specification
+  : \forall {A : \Universe} (a : A) (d : DE A),
+      a \in d \Biconditional a \in (d \into \List[A]).
+Proof.
+  intros A a d.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
 (* Queue.DE.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (d : DE A),
-      Assert (test.member a d) \Biconditional Contains a d.
+      Assert (belongs_to a d) \Biconditional a \in d.
 Proof.
   intros A C a d.
-  unfold test.member, Contains in |- *.
+  unfold belongs_to in |- *.
   ipso (List.Law.membership.reflection &a (&d \into \List[&A])).
 Qed.
 
@@ -727,9 +734,7 @@ Abbreviation All := Tree.Heap.All.
 Abbreviation Ranked := Tree.Heap.Ranked.
 
 #[export]
-Abbreviation Contains := Tree.Heap.Contains.
-
-Module test := Tree.Heap.test. (* Queue.Priority.test *)
+Abbreviation belongs_to := Tree.Heap.belongs_to.
 
 Module Min := Tree.Heap.Min. (* Queue.Priority.Min *)
 
@@ -898,13 +903,22 @@ End retrieval. (* Queue.Law.retrieval *)
 
 Module membership. (* Queue.Law.membership *)
 
+(* Queue.Law.membership.specification *)
+Theorem specification
+  : \forall {A : \Universe} (a : A) (q : Queue A),
+      a \in q \Biconditional a \in (q \into \List[A]).
+Proof.
+  intros A a q.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
 (* Queue.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (q : Queue A),
-      Assert (test.member a q) \Biconditional Contains a q.
+      Assert (belongs_to a q) \Biconditional a \in q.
 Proof.
   intros A C a q.
-  unfold test.member, Contains in |- *.
+  unfold belongs_to in |- *.
   ipso (List.Law.membership.reflection &a (&q \into \List[&A])).
 Qed.
 
@@ -949,9 +963,7 @@ Instance Queue_sized
     ({| Sized.cardinality := \fun (q : Queue A) . \cardinality (q \into \List[A]) |}).
 
 #[export]
-Instance Queue_container
-  : \forall {A : \Universe}, Container (Queue A) A :=
-  \fun (A : \Universe) . ({| Container.Contains := @Queue.Contains A |}).
+Existing Instance Queue.Queue_membership.
 
 #[export]
 Instance Queue_DE_sized
@@ -960,6 +972,4 @@ Instance Queue_DE_sized
     ({| Sized.cardinality := \fun (d : Queue.DE A) . \cardinality (d \into \List[A]) |}).
 
 #[export]
-Instance Queue_DE_container
-  : \forall {A : \Universe}, Container (Queue.DE A) A :=
-  \fun (A : \Universe) . ({| Container.Contains := @Queue.DE.Contains A |}).
+Existing Instance Queue.DE.Queue_DE_membership.

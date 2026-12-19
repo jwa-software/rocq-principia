@@ -26,8 +26,8 @@ From Principia Require Export Types.Number.Nat.
 From Principia Require Export Types.Number.Nat.Fast.
 From Principia Require Export Types.Number.Nat0.
 From Principia Require Export Types.Number.Nat0.Fast.
-From Principia Require Export Types.Typeclass.Container.
 From Principia Require Export Types.Typeclass.Iterable.
+From Principia Require Export Types.Typeclass.Membership.
 From Principia Require Export Types.Typeclass.Sized.
 
 From Principia Require Export Coding.Structure.Array.

@@ -198,9 +198,9 @@ Definition Zero := Model.introduction (W.interpret.nat0.fast 0%nat0_fast).
 Definition One := Model.introduction (W.interpret.nat0.fast 1%nat0_fast).
 
 (* The greatest value, one below the modulus: every bit set. *)
-(* Unsigned.Model.Max *)
+(* Unsigned.Model.max *)
 (* [T] *)
-Definition Max :=
+Definition max :=
   Model.introduction
     (W.interpret.nat0.fast
       (Nat0.Fast.sub.saturating (modulus \into \Nat0.Fast) 1%nat0_fast)).
@@ -949,8 +949,10 @@ Proof.
     unfold divide in |- *.
     leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation &d) in &e.
     leibniz &e in |- *.
-    unfold (_ \map _), Option.Option_functor, Option.map in |- *.
+    apply \iota-reduction to |- *.
     leibniz
+      -> (Option.Law.mapping.some (\into \Nat0.Fast)
+            (interpret.nat0.fast ((x \into \Nat0.Fast) \div &d))),
       -> (interpretation.reduction ((x \into \Nat0.Fast) \div &d)),
       -> (Modular.Law.remainder.identity ((x \into \Nat0.Fast) \div &d) modulus &below)
       in |- *.
@@ -983,8 +985,10 @@ Proof.
     unfold modulo in |- *.
     leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation &d) in &e.
     leibniz &e in |- *.
-    unfold (_ \map _), Option.Option_functor, Option.map in |- *.
+    apply \iota-reduction to |- *.
     leibniz
+      -> (Option.Law.mapping.some (\into \Nat0.Fast)
+            (interpret.nat0.fast ((x \into \Nat0.Fast) \modulo &d))),
       -> (interpretation.reduction ((x \into \Nat0.Fast) \modulo &d)),
       -> (Modular.Law.remainder.identity ((x \into \Nat0.Fast) \modulo &d) modulus &below)
       in |- *.
@@ -1377,9 +1381,9 @@ End flag. (* Unsigned.Model.Law.flag *)
 
 Module maximum. (* Unsigned.Model.Law.maximum *)
 
-(* [Max] is one below the modulus. *)
+(* [max] is one below the modulus. *)
 (* Unsigned.Model.Law.maximum.specification *)
-Theorem specification : ((Max \into \Nat0.Fast) \add 1 = (modulus \into \Nat0.Fast))%nat0_fast.
+Theorem specification : ((max \into \Nat0.Fast) \add 1 = (modulus \into \Nat0.Fast))%nat0_fast.
 Proof.
   match (Modular.Law.predecessor.specification modulus) with | below sum end.
   let proof read
@@ -1391,7 +1395,7 @@ Proof.
         (Nat0.Fast.sub.saturating (modulus \into \Nat0.Fast) 1%nat0_fast).
   leibniz (Modular.Law.remainder.identity _ modulus &below) in &read.
   lemma value
-    : (Max \into \Nat0.Fast)
+    : (max \into \Nat0.Fast)
       = Nat0.Fast.sub.saturating (modulus \into \Nat0.Fast) 1%nat0_fast.
   {
     ipso &read.
@@ -1435,13 +1439,13 @@ Qed.
 
 Module bound. (* Unsigned.Model.Law.bound *)
 
-(* A value above [Max] would be at least [Max \add 1], the modulus. *)
+(* A value above [max] would be at least [max \add 1], the modulus. *)
 (* Unsigned.Model.Law.bound.range *)
 Theorem range
-  : \forall (x : T), ((x \into \Nat0.Fast) <= (Max \into \Nat0.Fast))%nat0_fast.
+  : \forall (x : T), ((x \into \Nat0.Fast) <= (max \into \Nat0.Fast))%nat0_fast.
 Proof.
   intro x.
-  lemma above : \neg ((Max \into \Nat0.Fast) < (x \into \Nat0.Fast))%nat0_fast.
+  lemma above : \neg ((max \into \Nat0.Fast) < (x \into \Nat0.Fast))%nat0_fast.
   {
     intro g.
     let proof spec := maximum.specification.
@@ -1449,7 +1453,7 @@ Proof.
     mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &g, &spec, &bound.
     let proof s
       := Nat0.Law.order.succession
-        (Max \into \Nat0.Fast \into \Nat0)
+        (max \into \Nat0.Fast \into \Nat0)
         (&x \into \Nat0.Fast \into \Nat0) &g.
     leibniz &spec in &s.
     ex (Nat0.Law.order.strict.irreflexivity (modulus \into \Nat0.Fast \into \Nat0)
@@ -1458,7 +1462,7 @@ Proof.
   }
   let proof facto := modus aequans
     (Closure.Reflexive.Law.negation
-      (Max \into \Nat0.Fast) (&x \into \Nat0.Fast)),
+      (max \into \Nat0.Fast) (&x \into \Nat0.Fast)),
     &above.
   ipso facto.
 Qed.
@@ -1484,10 +1488,10 @@ Proof.
 Qed.
 
 (* Unsigned.Model.Law.bound.upper *)
-Theorem upper : \forall (x : T), x <= Max.
+Theorem upper : \forall (x : T), x <= max.
 Proof.
   intro x.
-  ipso (reflection &x Max (bound.range &x)).
+  ipso (reflection &x max (bound.range &x)).
 Qed.
 
 End bound. (* Unsigned.Model.Law.bound *)
@@ -1798,13 +1802,13 @@ End overflow. (* Unsigned.Model.Law.overflow *)
 
 Module incrementation. (* Unsigned.Model.Law.incrementation *)
 
-(* Away from [Max], the value is below the greatest, so one more is below
+(* Away from [max], the value is below the greatest, so one more is below
  * the modulus and the carry is clear.
  *)
 (* Unsigned.Model.Law.incrementation.exactness *)
 Theorem exactness
   : \forall (x : T),
-      \neg (x = Max)
+      \neg (x = max)
         -> (((x \add One) \into \Nat0.Fast) = (x \into \Nat0.Fast) \add 1)%nat0_fast.
 Proof.
   intros x h.
@@ -1825,12 +1829,12 @@ Proof.
           1%n0),
         ->
           (Nat0.Law.addition.commutativity
-            (Max \into \Nat0.Fast \into \Nat0)
+            (max \into \Nat0.Fast \into \Nat0)
           1%n0)
         in |- *.
       let proof facto := Nat0.Law.addition.order.strict.monotonicity 1%n0
         (&x \into \Nat0.Fast \into \Nat0)
-        (Max \into \Nat0.Fast \into \Nat0) &smaller.
+        (max \into \Nat0.Fast \into \Nat0) &smaller.
       ipso facto.
     }
     let proof clear := modus aequans (overflow.addition.specification &x One), &below.
@@ -1840,7 +1844,7 @@ Proof.
 Qed.
 
 (* Unsigned.Model.Law.incrementation.extensivity *)
-Theorem extensivity : \forall (x : T), \neg (x = Max) -> x < x \add One.
+Theorem extensivity : \forall (x : T), \neg (x = max) -> x < x \add One.
 Proof.
   intros x h.
   lemma g : ((x \into \Nat0.Fast) < (x \into \Nat0.Fast) \add 1)%nat0_fast.
@@ -1853,21 +1857,21 @@ Proof.
   ipso (modus aequans (order.strict.specification &x (&x \add One)), &g).
 Qed.
 
-(* [x < y] keeps [x] below [Max], so [x \add 1] is exact and at most [y]. *)
+(* [x < y] keeps [x] below [max], so [x \add 1] is exact and at most [y]. *)
 (* Unsigned.Model.Law.incrementation.specification *)
 Theorem specification
   : \forall (x : T) (y : T), x < y -> x \add One <= y.
 Proof.
   intros x y h.
   let proof g := modus aequans (order.strict.specification &x &y), &h.
-  lemma below : \neg (x = Max).
+  lemma below : \neg (x = max).
   {
     intro e.
     leibniz &e in &g.
     let proof r := Closure.Reflexive.Law.right.absorption &g (bound.range &y).
     mutatis mutandis (\Nat0.Fast -> \Nat0) in &r.
     ex (Nat0.Law.order.strict.irreflexivity
-          (Max \into \Nat0.Fast \into \Nat0) &r)
+          (max \into \Nat0.Fast \into \Nat0) &r)
       quodlibet.
   }
   lemma s : ((x \into \Nat0.Fast) \add 1 <= (y \into \Nat0.Fast))%nat0_fast.
@@ -1889,7 +1893,7 @@ Qed.
 (* Unsigned.Model.Law.incrementation.sufficiency *)
 Theorem sufficiency
   : \forall (x : T) (y : T),
-      \neg (x = Max) -> x \add One <= y -> x < y.
+      \neg (x = max) -> x \add One <= y -> x < y.
 Proof.
   intros x y h k.
   let proof first := incrementation.extensivity &x &h.

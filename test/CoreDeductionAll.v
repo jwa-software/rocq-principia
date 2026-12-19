@@ -66,3 +66,24 @@ Example core_deduction_all_delivers_junction_proofs
 Example core_deduction_all_delivers_falsum_induction
   : forall (P : Falsum -> Prop) (f : Falsum), P f
   := Falsum.induction.
+
+Example core_deduction_all_delivers_connective_sections
+  : forall (A : Prop) (B : Prop),
+      (((/\) A B = (A /\ B)) /\ ((\Conjunction) A B = (A \Conjunction B)))
+      /\ (((\/) A B = (A \/ B)) /\ ((\Disjunction) A B = (A \Disjunction B)))
+      /\ (((_\/_) A B = (A _\/_ B)) /\ ((\Sejunction) A B = (A \Sejunction B)))
+      /\ (((-/>) A B = (A -/> B)) /\ ((\Abjunction) A B = (A \Abjunction B)))
+      /\ (((<->) A B = (A <-> B)) /\ ((\Biconditional) A B = (A \Biconditional B)))
+      /\ (((~) A = (~ A)) /\ ((\Negation) A = (\Negation A)) /\ ((\neg) A = (\neg A)))
+  := fun (A : Prop) (B : Prop) .
+       (Identity.reflexivity _ \conj Identity.reflexivity _)
+       \conj (Identity.reflexivity _ \conj Identity.reflexivity _)
+       \conj (Identity.reflexivity _ \conj Identity.reflexivity _)
+       \conj (Identity.reflexivity _ \conj Identity.reflexivity _)
+       \conj (Identity.reflexivity _ \conj Identity.reflexivity _)
+       \conj (Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _).
+
+Example core_deduction_all_delivers_proof_sections
+  : forall (A : Prop) (B : Prop),
+      (A -> B -> A /\ B) /\ (A -> ~ B -> A -/> B) /\ ((A -> B) -> (B -> A) -> (A <-> B))
+  := fun (A : Prop) (B : Prop) . (\conj) \conj (\abj) \conj (\iff).

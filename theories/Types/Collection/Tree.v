@@ -16,13 +16,13 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -84,7 +84,7 @@ Definition size := \fun {A : \Universe} (t : Binary A) .
     | Leaf       => k Nat0.Fast.Zero
     | Node l _ r => go l (\fun (m : \Nat0.Fast) . go r (\fun (n : \Nat0.Fast) . k (\increment (m \add n))))
     end)
-    t (\fun (n : \Nat0.Fast) . n).
+    t (\identity).
 
 #[global]
 Arguments size : simpl never.
@@ -103,7 +103,7 @@ Definition height := \fun {A : \Universe} (t : Binary A) .
     | Leaf       => k Nat0.Fast.Zero
     | Node l _ r => go l (\fun (m : \Nat0.Fast) . go r (\fun (n : \Nat0.Fast) . k (\increment (\max m n))))
     end)
-    t (\fun (n : \Nat0.Fast) . n).
+    t (\identity).
 
 #[global]
 Arguments height : simpl never.
@@ -122,7 +122,7 @@ Instance Tree_Binary_into_list
             | Leaf       => k acc
             | Node l a r => go r acc (\fun (ys : \List[A]) . go l (a :: ys) k)
             end)
-            t [] (\fun (xs : \List[A]) . xs) |}).
+            t [] (\identity) |}).
 
 (* [map] applies [f] to every element and keeps the shape. *)
 (* Tree.Binary.map *)
@@ -131,9 +131,9 @@ Definition map := \fun {A : \Universe} {B : \Universe} (f : A -> B) (t : Binary 
   (fix go (t : Binary A) (k : Binary B -> Binary B) : Binary B :=
     match t with
     | Leaf       => k Leaf
-    | Node l a r => go l (\fun (l' : Binary B) . go r (\fun (r' : Binary B) . k (Node l' (f a) r')))
+    | Node l a r => go l (\fun (l' : Binary B) . go r (k \compose Node l' (f a)))
     end)
-    t (\fun (u : Binary B) . u).
+    t (\identity).
 
 #[global]
 Arguments map : simpl never.
@@ -147,25 +147,28 @@ Definition mirror := \fun {A : \Universe} (t : Binary A) .
     | Leaf       => k Leaf
     | Node l a r => go l (\fun (l' : Binary A) . go r (\fun (r' : Binary A) . k (Node r' a l')))
     end)
-    t (\fun (u : Binary A) . u).
+    t (\identity).
 
 #[global]
 Arguments mirror : simpl never.
 
-(* Membership, defined by recursion into [\Prop]: a leaf has no member, and
- * a member of a node is one of the left subtree, the element itself, or
- * one of the right subtree, in the order the conversion into [\List] gives.
+(* Nothing is in a leaf, and [a] is in a node when it is in the left subtree, is the element
+ * itself, or is in the right subtree, in the order the conversion into [\List] gives. The
+ * instance stands here, since the laws below write membership with [\in].
  *)
-(* Tree.Binary.Contains *)
-(* [\forall {A : \Universe}, A -> Binary A -> \Prop] *)
-Fixpoint Contains {A : \Universe} (a : A) (t : Binary A) : \Prop :=
-  match t with
-  | Leaf       => \Falsum
-  | Node l b r => Contains a l \Disjunction a = b \Disjunction Contains a r
-  end.
+#[export]
+Instance Tree_Binary_membership
+  : \forall {A : \Universe}, Membership (Binary A) A :=
+  \fun (A : \Universe) .
+    ({| Membership.BelongsTo :=
+          fix contains (a : A) (t : Binary A) {struct t} : \Prop :=
+            match t with
+            | Leaf       => \Falsum
+            | Node l b r => contains a l \Disjunction a = b \Disjunction contains a r
+            end |}).
 
 (* [All P] holds when every element satisfies [P], [Any P] when some
- * element does. Both recurse into [\Prop] as [Contains] does: a leaf gives
+ * element does. Both recurse into [\Prop] as membership does: a leaf gives
  * the neutral proposition, a node a conjunction or a disjunction.
  *)
 
@@ -185,20 +188,6 @@ Fixpoint Any {A : \Universe} (P : A -> \Prop) (t : Binary A) : \Prop :=
   | Node l a r => Any P l \Disjunction P a \Disjunction Any P r
   end.
 
-(* The test that every element passes [p], answered as a [Bool]. *)
-(* Tree.Binary.all *)
-(* [\forall {A : \Universe}, (A -> \Bool) -> Binary A -> \Bool] *)
-Definition all := \fun {A : \Universe} (p : A -> \Bool) (t : Binary A) .
-  (fix go (t : Binary A) (k : \Bool -> \Bool) : \Bool :=
-    match t with
-    | Leaf       => k true
-    | Node l a r => go l (\fun (x : \Bool) . go r (\fun (y : \Bool) . k (x \and ((p a) \and y))))
-    end)
-    t (\fun (b : \Bool) . b).
-
-#[global]
-Arguments all : simpl never.
-
 (* The same shape, and [tester] passes the two elements at each node.
  * [tester] is bound outside the [fix], so the recursion carries the two
  * trees and its continuation only.
@@ -213,7 +202,7 @@ Definition equal_to := \fun {A : \Universe} (tester : A -> A -> \Bool) (t : Bina
         go l1 l2 (\fun (x : \Bool) . go r1 r2 (\fun (y : \Bool) . k (x \and (tester a1 a2 \and y))))
     | _,             _             => k false
     end)
-    t u (\fun (b : \Bool) . b).
+    t u (\identity).
 
 #[global]
 Arguments equal_to : simpl never.
@@ -235,7 +224,7 @@ Definition absorb := \fun {A : \Universe} {S : \Universe} {Code : \Universe} {H 
     | Leaf       => k (Hasher.absorb false s)
     | Node l a r => go l (Hasher.absorb true s) (\fun (s' : S) . go r (absorber a s') k)
     end)
-    t s (\fun (s' : S) . s').
+    t s (\identity).
 
 #[global]
 Arguments absorb : simpl never.
@@ -244,23 +233,37 @@ End hash. (* Tree.Binary.hash *)
 
 Module test. (* Tree.Binary.test *)
 
+(* Whether every element of [t] passes [p]. *)
+(* Tree.Binary.test.all *)
+(* [\forall {A : \Universe}, (A -> \Bool) -> Binary A -> \Bool] *)
+Definition all := \fun {A : \Universe} (p : A -> \Bool) (t : Binary A) .
+  (fix go (t : Binary A) (k : \Bool -> \Bool) : \Bool :=
+    match t with
+    | Leaf       => k true
+    | Node l a r => go l (\fun (x : \Bool) . go r (\fun (y : \Bool) . k (x \and ((p a) \and y))))
+    end)
+    t (\identity).
+
+#[global]
+Arguments all : simpl never.
+
+End test. (* Tree.Binary.test *)
+
 (* Whether [a] is an element of [t], each element tested by [Comparable], in
- * the order of [Contains].
+ * the order of [\in].
  *)
-(* Tree.Binary.test.member *)
+(* Tree.Binary.belongs_to *)
 (* [\forall {A : \Universe} {C : Comparable A}, A -> Binary A -> \Bool] *)
-Definition member := \fun {A : \Universe} {C : Comparable A} (a : A) (t : Binary A) .
+Definition belongs_to := \fun {A : \Universe} {C : Comparable A} (a : A) (t : Binary A) .
   (fix go (t : Binary A) (k : \Bool -> \Bool) : \Bool :=
     match t with
     | Leaf       => k false
     | Node l b r => go l (\fun (x : \Bool) . go r (\fun (y : \Bool) . k (x \or ((a == b) \or y))))
     end)
-    t (\fun (b : \Bool) . b).
+    t (\identity).
 
 #[global]
-Arguments member : simpl never.
-
-End test. (* Tree.Binary.test *)
+Arguments belongs_to : simpl never.
 
 (* A tree walks as the list of its elements in order. *)
 #[export]
@@ -271,6 +274,36 @@ Instance Tree_Binary_iterable
       ; Iterable.seed := \fun (t : Binary A) . t \into \List[A]
       ; Iterable.iterator :=
           {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
+
+(* The loop of [map] hands the tree [map] builds to its continuation. *)
+#[local]
+Lemma mapping_loop
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Binary A) (k : Binary B -> Binary B),
+      (fix go (t : Binary A) (k : Binary B -> Binary B) : Binary B :=
+        match t with
+        | Leaf       => k Leaf
+        | Node l a r => go l (\fun (l' : Binary B) . go r (k \compose Node l' (f a)))
+        end)
+        t k
+      = k (map f t).
+Proof.
+  intros A B f t.
+  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
+    intro k; try? [quod idem est].
+  ipso (trans (trans (&IHl _), (&IHr _)), (symm (congru &k, (trans (&IHl _), (&IHr _))))).
+Qed.
+
+(* [Tree.Binary.Law.mapping.case.recurrence] is stated with [\map] once the [Functor] instance
+ * stands; this lemma states it on [map], for the proofs that run on [map] before the instance.
+ *)
+#[local]
+Lemma mapping_case_recurrence
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l : Binary A) (a : A) (r : Binary A),
+      map f (Node l a r) = Node (map f l) (f a) (map f r).
+Proof.
+  intros A B f l a r.
+  ipso (trans (mapping_loop &f &l _), (mapping_loop &f &r _)).
+Qed.
 
 Module Law1. (* Tree.Binary.Law *)
 
@@ -297,7 +330,7 @@ Qed.
 Module case. (* Tree.Binary.Law.size.case *)
 
 (* Tree.Binary.Law.size.case.base *)
-Theorem base : \forall {A : \Universe}, size (@Leaf A) = Nat0.Fast.Zero.
+Theorem base : \forall {A : \Universe}, \cardinality (@Leaf A) = Nat0.Fast.Zero.
 Proof.
   intro A.
   quod idem est.
@@ -306,7 +339,7 @@ Qed.
 (* Tree.Binary.Law.size.case.recurrence *)
 Theorem recurrence
   : \forall {A : \Universe} (l : Binary A) (a : A) (r : Binary A),
-      size (Node l a r) = \increment (size l \add size r).
+      \cardinality (Node l a r) = \increment (\cardinality l \add \cardinality r).
 Proof.
   intros A l a r.
   ipso (trans (size.loop &l _), (size.loop &r _)).
@@ -364,7 +397,6 @@ Theorem bound
   : \forall {A : \Universe} (t : Binary A), height t <= \cardinality t.
 Proof.
   intros A t.
-  unfold (\cardinality _), Tree_Binary_sized in |- *.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
   - ipso (Closure.Reflexive.Law.reflexivity Nat0.Fast.Zero).
   - leibniz
@@ -374,8 +406,8 @@ Proof.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in &IHl, &IHr |- *.
     let hl := (height &l) \into \Nat0 in &IHl |- *.
     let hr := (height &r) \into \Nat0 in &IHr |- *.
-    let sl := (size &l) \into \Nat0 in &IHl |- *.
-    let sr := (size &r) \into \Nat0 in &IHr |- *.
+    let sl := (\cardinality &l) \into \Nat0 in &IHl |- *.
+    let sr := (\cardinality &r) \into \Nat0 in &IHr |- *.
     lemma leftward : (&hl <= &sl \add &sr)%n0.
     {
       lemma summand : (&sl <= &sl \add &sr)%n0.
@@ -407,53 +439,15 @@ End height. (* Tree.Binary.Law.height *)
 
 Module mapping1. (* Tree.Binary.Law.mapping *)
 
-(* The loop of [map] hands the tree [map] builds to its continuation. *)
-#[local]
-Lemma loop
-  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Binary A) (k : Binary B -> Binary B),
-      (fix go (t : Binary A) (k : Binary B -> Binary B) : Binary B :=
-        match t with
-        | Leaf       => k Leaf
-        | Node l a r => go l (\fun (l' : Binary B) . go r (\fun (r' : Binary B) . k (Node l' (f a) r')))
-        end)
-        t k
-      = k (map f t).
-Proof.
-  intros A B f t.
-  match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
-    intro k; try? [quod idem est].
-  ipso (trans (trans (&IHl _), (&IHr _)), (symm (congru &k, (trans (&IHl _), (&IHr _))))).
-Qed.
-
-Module case. (* Tree.Binary.Law.mapping.case *)
-
-(* Tree.Binary.Law.mapping.case.base *)
-Theorem base : \forall {A : \Universe} {B : \Universe} (f : A -> B), map f (@Leaf A) = Leaf.
-Proof.
-  intros A B f.
-  quod idem est.
-Qed.
-
-(* Tree.Binary.Law.mapping.case.recurrence *)
-Theorem recurrence
-  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l : Binary A) (a : A) (r : Binary A),
-      map f (Node l a r) = Node (map f l) (f a) (map f r).
-Proof.
-  intros A B f l a r.
-  ipso (trans (mapping1.loop &f &l _), (mapping1.loop &f &r _)).
-Qed.
-
-End case. (* Tree.Binary.Law.mapping.case *)
-
 (* Tree.Binary.Law.mapping.identity *)
 Theorem identity
-  : \forall (A : \Universe) (t : Binary A), map (\fun (a : A) . a) t = t.
+  : \forall (A : \Universe) (t : Binary A), map (\identity) t = t.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
-    -> (mapping1.case.recurrence (\fun (a : A) . a) &l &a &r),
+    -> (mapping_case_recurrence (\identity) &l &a &r),
     -> &IHl,
     -> &IHr
     in |- *.
@@ -464,15 +458,15 @@ Qed.
 Theorem composition
   : \forall (A : \Universe) (B : \Universe) (C : \Universe) (f : A -> B) (g : B -> C)
       (t : Binary A),
-      map g (map f t) = map (\fun (a : A) . g (f a)) t.
+      map g (map f t) = map (g \compose f) t.
 Proof.
   intros A B C f g t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
-    -> (mapping1.case.recurrence &f &l &a &r),
-    -> (mapping1.case.recurrence &g (map &f &l) (&f &a) (map &f &r)),
-    -> (mapping1.case.recurrence (\fun (a : A) . &g (&f a)) &l &a &r),
+    -> (mapping_case_recurrence &f &l &a &r),
+    -> (mapping_case_recurrence &g (map &f &l) (&f &a) (map &f &r)),
+    -> (mapping_case_recurrence (&g \compose &f) &l &a &r),
     -> &IHl,
     -> &IHr
     in |- *.
@@ -488,8 +482,8 @@ Proof.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
-    -> (mapping1.case.recurrence &f &l &a &r),
-    -> (mapping1.case.recurrence &g &l &a &r),
+    -> (mapping_case_recurrence &f &l &a &r),
+    -> (mapping_case_recurrence &g &l &a &r),
     -> &IHl,
     -> (&h &a),
     -> &IHr
@@ -512,7 +506,51 @@ Instance Tree_Binary_functor
 
 Module Law2. (* Tree.Binary.Law *)
 
+Module membership1. (* Tree.Binary.Law.membership *)
+
+Module case. (* Tree.Binary.Law.membership.case *)
+
+(* Tree.Binary.Law.membership.case.base *)
+Theorem base : \forall {A : \Universe} (a : A), (a \in (@Leaf A)) = \Falsum.
+Proof.
+  intros A a.
+  quod idem est.
+Qed.
+
+(* Tree.Binary.Law.membership.case.recurrence *)
+Theorem recurrence
+  : \forall {A : \Universe} (a : A) (l : Binary A) (b : A) (r : Binary A),
+      (a \in Node l b r) = (a \in l \Disjunction a = b \Disjunction a \in r).
+Proof.
+  intros A a l b r.
+  quod idem est.
+Qed.
+
+End case. (* Tree.Binary.Law.membership.case *)
+
+End membership1. (* Tree.Binary.Law.membership *)
+
 Module mapping2. (* Tree.Binary.Law.mapping *)
+
+Module case. (* Tree.Binary.Law.mapping.case *)
+
+(* Tree.Binary.Law.mapping.case.base *)
+Theorem base : \forall {A : \Universe} {B : \Universe} (f : A -> B), f \map (@Leaf A) = Leaf.
+Proof.
+  intros A B f.
+  quod idem est.
+Qed.
+
+(* Tree.Binary.Law.mapping.case.recurrence *)
+Theorem recurrence
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (l : Binary A) (a : A) (r : Binary A),
+      f \map (Node l a r) = Node (f \map l) (f a) (f \map r).
+Proof.
+  intros A B f l a r.
+  ipso (mapping_case_recurrence &f &l &a &r).
+Qed.
+
+End case. (* Tree.Binary.Law.mapping.case *)
 
 Module preservation. (* Tree.Binary.Law.mapping.preservation *)
 
@@ -522,12 +560,11 @@ Theorem size
       \cardinality (f \map t) = \cardinality t.
 Proof.
   intros A B f t.
-  unfold (\cardinality _), Tree_Binary_sized, (_ \map _), Tree_Binary_functor in |- *.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
-    -> (mapping1.case.recurrence &f &l &a &r),
-    -> (size.case.recurrence (map &f &l) (&f &a) (map &f &r)),
+    -> (mapping2.case.recurrence &f &l &a &r),
+    -> (size.case.recurrence (&f \map &l) (&f &a) (&f \map &r)),
     -> (size.case.recurrence &l &a &r),
     -> &IHl,
     -> &IHr
@@ -541,12 +578,11 @@ Theorem height
       height (f \map t) = height t.
 Proof.
   intros A B f t.
-  unfold (_ \map _), Tree_Binary_functor in |- *.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
-    -> (mapping1.case.recurrence &f &l &a &r),
-    -> (height.case.recurrence (map &f &l) (&f &a) (map &f &r)),
+    -> (mapping2.case.recurrence &f &l &a &r),
+    -> (height.case.recurrence (&f \map &l) (&f &a) (&f \map &r)),
     -> (height.case.recurrence &l &a &r),
     -> &IHl,
     -> &IHr
@@ -560,15 +596,14 @@ Qed.
 (* Tree.Binary.Law.mapping.preservation.membership *)
 Theorem membership
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (a : A) (t : Binary A),
-      Contains a t -> Contains (f a) (f \map t).
+      a \in t -> f a \in (f \map t).
 Proof.
   intros A B f a t.
-  unfold (_ \map _), Tree_Binary_functor in |- *.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - ut supra.
-  - leibniz (mapping1.case.recurrence &f &l &b &r) in |- *.
-    simpl.
+  - leibniz (mapping2.case.recurrence &f &l &b &r) in |- *.
     intro h.
+    leibniz (membership1.case.recurrence &a &l &b &r) in &h.
     match &h with | m | h' end.
     + modus ponens &IHl, &m |- m'.
       disj &m', _.
@@ -652,7 +687,6 @@ Theorem size
   : \forall {A : \Universe} (t : Binary A), \cardinality (mirror t) = \cardinality t.
 Proof.
   intros A t.
-  unfold (\cardinality _), Tree_Binary_sized in |- *.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
@@ -662,7 +696,7 @@ Proof.
     -> &IHl,
     -> &IHr
     in |- *.
-  leibniz (Nat0.Fast.Law.addition.commutativity (size &r) (size &l)) in |- *.
+  leibniz (Nat0.Fast.Law.addition.commutativity (\cardinality &r) (\cardinality &l)) in |- *.
   quod idem est.
 Qed.
 
@@ -687,15 +721,15 @@ Qed.
 (* Tree.Binary.Law.mirroring.preservation.membership *)
 Theorem membership
   : \forall {A : \Universe} (a : A) (t : Binary A),
-      Contains a (mirror t) \Biconditional Contains a t.
+      a \in mirror t \Biconditional a \in t.
 Proof.
   intros A a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - divide et impera; intro h; ipso &h.
   - leibniz (mirroring.case.recurrence &l &b &r) in |- *.
-    simpl.
     divide et impera.
     + intro h.
+      leibniz (membership1.case.recurrence &a (mirror &r) &b (mirror &l)) in &h.
       match &h with | m | h' end.
       * modus aequans &IHr, &m |- m'.
         ipso (_ \disj (_ \disj &m')).
@@ -705,6 +739,7 @@ Proof.
           modus aequans &IHl, &m |- m'.
           disj &m', _.
     + intro h.
+      leibniz (membership1.case.recurrence &a &l &b &r) in &h.
       match &h with | m | h' end.
       * modus aequans &IHl, &m |- m'.
         ipso (_ \disj (_ \disj &m')).
@@ -799,36 +834,20 @@ Theorem size
   : \forall {A : \Universe} (t : Binary A), \cardinality (t \into \List[A]) = \cardinality t.
 Proof.
   intros A t.
-  apply \delta-reduction (\cardinality _), List.List_sized, Tree_Binary_sized to |- *.
-  apply \beta-reduction to |- *.
-  apply \iota-reduction to |- *.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
     -> (conversion.into.list.case.recurrence &l &a &r),
-    -> (size.case.recurrence &l &a &r)
-    in |- *.
-  let proof c
-    := List.Law.length.additivity.over.concatenation
-        (&l \into \List[&A]) (&a :: (&r \into \List[&A])).
-  apply \delta-reduction (\cardinality _), List.List_sized to &c.
-  apply \beta-reduction to &c.
-  apply \iota-reduction to &c.
-  let proof u := List.Law.length.case.recurrence &a (&r \into \List[&A]).
-  apply \delta-reduction (\cardinality _), List.List_sized to &u.
-  apply \beta-reduction to &u.
-  apply \iota-reduction to &u.
-  leibniz
-    -> &c,
-    -> &u
-    in |- *.
-  leibniz
+    -> (size.case.recurrence &l &a &r),
+    -> (List.Law.length.additivity.over.concatenation
+          (&l \into \List[&A]) (&a :: (&r \into \List[&A]))),
+    -> (List.Law.length.case.recurrence &a (&r \into \List[&A])),
     -> &IHl,
     -> &IHr
     in |- *.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
-  let sl := (size &l) \into \Nat0 in |- *.
-  let sr := (size &r) \into \Nat0 in |- *.
+  let sl := (\cardinality &l) \into \Nat0 in |- *.
+  let sr := (\cardinality &r) \into \Nat0 in |- *.
   leibniz
     -> (Nat0.Law.incrementation.specification &sr),
     -> (Nat0.Law.incrementation.specification (&sl \add &sr)),
@@ -843,13 +862,11 @@ Theorem mapping
       (f \map t) \into \List[B] = f \map (t \into \List[A]).
 Proof.
   intros A B f t.
-  unfold (_ \map _) at 1 in |- *.
-  unfold Tree_Binary_functor in |- *.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
     try? [quod idem est].
   leibniz
     -> (mapping.case.recurrence &f &l &a &r),
-    -> (conversion.into.list.case.recurrence (map &f &l) (&f &a) (map &f &r)),
+    -> (conversion.into.list.case.recurrence (&f \map &l) (&f &a) (&f \map &r)),
     -> (conversion.into.list.case.recurrence &l &a &r),
     -> &IHl,
     -> &IHr
@@ -891,25 +908,25 @@ Qed.
 (* Tree.Binary.Law.conversion.membership *)
 Theorem membership
   : \forall {A : \Universe} (a : A) (t : Binary A),
-      Contains a t \Biconditional List.Contains a (t \into \List[A]).
+      a \in t \Biconditional a \in (t \into \List[A]).
 Proof.
   intros A a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - divide et impera; intro h; ipso &h.
   - leibniz (conversion.into.list.case.recurrence &l &b &r) in |- *.
-    simpl.
     let proof split
-      : List.Contains &a ((&l \into \List[&A]) ++ &b :: (&r \into \List[&A]))
-        \Biconditional List.Contains &a (&l \into \List[&A]) \Disjunction &a = &b
-          \Disjunction List.Contains &a (&r \into \List[&A])
+      : &a \in ((&l \into \List[&A]) ++ &b :: (&r \into \List[&A]))
+        \Biconditional &a \in (&l \into \List[&A]) \Disjunction &a = &b
+          \Disjunction &a \in (&r \into \List[&A])
       := List.Law.membership.distributivity.over.concatenation &a (&l \into \List[&A])
         (&b :: (&r \into \List[&A])).
     divide et impera.
     + intro h.
       lemma facto
-        : List.Contains &a (&l \into \List[&A]) \Disjunction &a = &b
-          \Disjunction List.Contains &a (&r \into \List[&A]).
+        : &a \in (&l \into \List[&A]) \Disjunction &a = &b
+          \Disjunction &a \in (&r \into \List[&A]).
       {
+        leibniz (membership1.case.recurrence &a &l &b &r) in &h.
         match &h with | m | h' end.
         - modus aequans &IHl, &m |- m'.
           disj &m', _.
@@ -1016,7 +1033,7 @@ Module quantification. (* Tree.Binary.Law.quantification *)
 
 Module all. (* Tree.Binary.Law.quantification.all *)
 
-(* The loop of [all] hands the answer [all] gives to its continuation. *)
+(* The loop of [test.all] hands the answer [test.all] gives to its continuation. *)
 #[local]
 Lemma loop
   : \forall {A : \Universe} (p : A -> \Bool) (t : Binary A) (k : \Bool -> \Bool),
@@ -1026,7 +1043,7 @@ Lemma loop
         | Node l a r => go l (\fun (x : \Bool) . go r (\fun (y : \Bool) . k (x \and ((p a) \and y))))
         end)
         t k
-      = k (all p t).
+      = k (test.all p t).
 Proof.
   intros A p t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction;
@@ -1037,7 +1054,7 @@ Qed.
 Module case. (* Tree.Binary.Law.quantification.all.case *)
 
 (* Tree.Binary.Law.quantification.all.case.base *)
-Theorem base : \forall {A : \Universe} (p : A -> \Bool), all p (@Leaf A) = true.
+Theorem base : \forall {A : \Universe} (p : A -> \Bool), test.all p (@Leaf A) = true.
 Proof.
   intros A p.
   quod idem est.
@@ -1046,7 +1063,7 @@ Qed.
 (* Tree.Binary.Law.quantification.all.case.recurrence *)
 Theorem recurrence
   : \forall {A : \Universe} (p : A -> \Bool) (l : Binary A) (a : A) (r : Binary A),
-      all p (Node l a r) = (all p l) \and ((p a) \and (all p r)).
+      test.all p (Node l a r) = (test.all p l) \and ((p a) \and (test.all p r)).
 Proof.
   intros A p l a r.
   ipso (trans (quantification.all.loop &p &l _), (quantification.all.loop &p &r _)).
@@ -1057,7 +1074,7 @@ End case. (* Tree.Binary.Law.quantification.all.case *)
 (* Tree.Binary.Law.quantification.all.specification *)
 Theorem specification
   : \forall {A : \Universe} (P : A -> \Prop) (t : Binary A),
-      All P t \Biconditional (\forall (a : A), Contains a t -> P a).
+      All P t \Biconditional (\forall (a : A), a \in t -> P a).
 Proof.
   intros A P t.
   let proof listed := conversion.all &P &t.
@@ -1069,7 +1086,7 @@ Proof.
     modus aequans (conversion.membership &a &t), &m |- m'.
     ipso (&every &a &m').
   - intro h.
-    lemma every : \forall (a : &A), List.Contains a (&t \into \List[&A]) -> &P a.
+    lemma every : \forall (a : &A), a \in (&t \into \List[&A]) -> &P a.
     {
       intros a m'.
       modus aequans (conversion.membership &a &t), &m' |- m.
@@ -1086,7 +1103,7 @@ Theorem monotonicity
 Proof.
   intros A P Q t weaker h.
   modus aequans (quantification.all.specification &P &t), &h |- each.
-  lemma every : \forall (a : &A), Contains a &t -> &Q a.
+  lemma every : \forall (a : &A), a \in &t -> &Q a.
   {
     intros a m.
     ipso (&weaker &a (&each &a &m)).
@@ -1097,14 +1114,14 @@ Qed.
 (* Tree.Binary.Law.quantification.all.reflection *)
 Theorem reflection
   : \forall {A : \Universe} (p : A -> \Bool) (t : Binary A),
-      Assert (all p t) \Biconditional All (\fun (a : A) . Assert (p a)) t.
+      Assert (test.all p t) \Biconditional All (Assert \compose p) t.
 Proof.
   intros A p t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
   - ipso (Biconditional.Law.reflexivity _).
   - leibniz (quantification.all.case.recurrence &p &l &a &r) in |- *.
-    let proof c1 := Assert.Law.conjunction (all &p &l) ((&p &a) \and (all &p &r)).
-    let proof c2 := Assert.Law.conjunction (&p &a) (all &p &r).
+    let proof c1 := Assert.Law.conjunction (test.all &p &l) ((&p &a) \and (test.all &p &r)).
+    let proof c2 := Assert.Law.conjunction (&p &a) (test.all &p &r).
     divide et impera.
     + intro h.
       modus aequans &c1, &h |- h1.
@@ -1130,7 +1147,7 @@ Module any. (* Tree.Binary.Law.quantification.any *)
 (* Tree.Binary.Law.quantification.any.specification *)
 Theorem specification
   : \forall {A : \Universe} (P : A -> \Prop) (t : Binary A),
-      Any P t \Biconditional (\forsome (a : A), Contains a t \Conjunction P a).
+      Any P t \Biconditional (\forsome (a : A), a \in t \Conjunction P a).
 Proof.
   intros A P t.
   let proof listed := conversion.any &P &t.
@@ -1148,7 +1165,7 @@ Proof.
     match &h with | a both end.
     match &both with | m pa end.
     modus aequans (conversion.membership &a &t), &m |- m'.
-    lemma found : \forsome (b : &A), List.Contains b (&t \into \List[&A]) \Conjunction &P b.
+    lemma found : \forsome (b : &A), b \in (&t \into \List[&A]) \Conjunction &P b.
     {
       exists &a.
       conj &m', &pa.
@@ -1161,9 +1178,9 @@ End any. (* Tree.Binary.Law.quantification.any *)
 
 End quantification. (* Tree.Binary.Law.quantification *)
 
-Module membership. (* Tree.Binary.Law.membership *)
+Module membership2. (* Tree.Binary.Law.membership *)
 
-(* The loop of [test.member] hands the answer [test.member] gives to its continuation. *)
+(* The loop of [belongs_to] hands the answer [belongs_to] gives to its continuation. *)
 #[local]
 Lemma loop
   : \forall {A : \Universe} {C : Comparable A} (a : A) (t : Binary A) (k : \Bool -> \Bool),
@@ -1173,7 +1190,7 @@ Lemma loop
         | Node l b r => go l (\fun (x : \Bool) . go r (\fun (y : \Bool) . k (x \or ((a == b) \or y))))
         end)
         t k
-      = k (test.member a t).
+      = k (belongs_to a t).
 Proof.
   intros A C a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction;
@@ -1181,30 +1198,34 @@ Proof.
   ipso (trans (trans (&IHl _), (&IHr _)), (symm (congru &k, (trans (&IHl _), (&IHr _))))).
 Qed.
 
-Module case. (* Tree.Binary.Law.membership.case *)
+Module test. (* Tree.Binary.Law.membership.test *)
 
-(* Tree.Binary.Law.membership.case.base *)
-Theorem base : \forall {A : \Universe} {C : Comparable A} (a : A), test.member a (@Leaf A) = false.
+Module case. (* Tree.Binary.Law.membership.test.case *)
+
+(* Tree.Binary.Law.membership.test.case.base *)
+Theorem base : \forall {A : \Universe} {C : Comparable A} (a : A), belongs_to a (@Leaf A) = false.
 Proof.
   intros A C a.
   quod idem est.
 Qed.
 
-(* Tree.Binary.Law.membership.case.recurrence *)
+(* Tree.Binary.Law.membership.test.case.recurrence *)
 Theorem recurrence
   : \forall {A : \Universe} {C : Comparable A} (a : A) (l : Binary A) (b : A) (r : Binary A),
-      test.member a (Node l b r) = (test.member a l \or ((a == b) \or test.member a r)).
+      belongs_to a (Node l b r) = (belongs_to a l \or ((a == b) \or belongs_to a r)).
 Proof.
   intros A C a l b r.
-  ipso (trans (membership.loop &a &l _), (membership.loop &a &r _)).
+  ipso (trans (membership2.loop &a &l _), (membership2.loop &a &r _)).
 Qed.
 
-End case. (* Tree.Binary.Law.membership.case *)
+End case. (* Tree.Binary.Law.membership.test.case *)
+
+End test. (* Tree.Binary.Law.membership.test *)
 
 (* Tree.Binary.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (t : Binary A),
-      Assert (test.member a t) \Biconditional Contains a t.
+      Assert (belongs_to a t) \Biconditional a \in t.
 Proof.
   intros A C a t.
   lemma head : \forall (b : &A), Assert (&a == b) \Biconditional &a = b.
@@ -1218,7 +1239,7 @@ Proof.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - simpl.
     divide et impera; intro h; ex &h quodlibet.
-  - leibniz (membership.case.recurrence &a &l &b &r) in |- *.
+  - leibniz (membership2.test.case.recurrence &a &l &b &r) in |- *.
     let proof facto
       := Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
           (Disjunction.Law.congruence &IHl
@@ -1227,7 +1248,9 @@ Proof.
     ipso facto.
 Qed.
 
-End membership. (* Tree.Binary.Law.membership *)
+End membership2. (* Tree.Binary.Law.membership *)
+
+Module membership := membership1 <+ membership2. (* Tree.Binary.Law.membership *)
 
 Module equality. (* Tree.Binary.Law.equality *)
 
@@ -1458,6 +1481,4 @@ Existing Instance Tree.Binary.Tree_Binary_sized.
 Existing Instance Tree.Binary.Tree_Binary_functor.
 
 #[export]
-Instance Tree_Binary_container
-  : \forall {A : \Universe}, Container (Tree.Binary A) A :=
-  \fun (A : \Universe) . ({| Container.Contains := @Tree.Binary.Contains A |}).
+Existing Instance Tree.Binary.Tree_Binary_membership.

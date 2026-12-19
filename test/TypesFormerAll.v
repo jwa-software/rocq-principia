@@ -28,6 +28,10 @@ Example types_former_all_computes_product_first
   : \pi_1 (true \product false) = true
   := Identity.reflexivity _.
 
+Example types_former_all_computes_product_section
+  : (\product) true false = true \product false
+  := Identity.reflexivity _.
+
 Example types_former_all_delivers_assignment
   : Assignment Bool Bool
   := (true \assignment false).
@@ -98,7 +102,7 @@ Example types_former_all_delivers_coproduct
   := (true \coproduct _).
 
 Example types_former_all_computes_result_bind
-  : Result.bind (@Ok Bool Bool true) (fun (b : Bool) . Ok (\not b))
+  : Result.bind (@Ok Bool Bool true) (Ok \compose (\not))
     = Ok false
   := Identity.reflexivity _.
 
@@ -115,7 +119,7 @@ Example types_former_all_computes_option_map_infix
   := Identity.reflexivity _.
 
 Example types_former_all_computes_option_bind_infix
-  : (Some true) \bind (fun (b : Bool) . Some b) \bind (fun (b : Bool) . Some (\not b)) = Some false
+  : (Some true) \bind (fun (b : Bool) . Some b) \bind (Some \compose (\not)) = Some false
   := Identity.reflexivity _.
 
 Example types_former_all_computes_option_pure

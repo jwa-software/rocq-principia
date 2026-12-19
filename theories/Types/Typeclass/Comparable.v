@@ -4,7 +4,7 @@
 
 From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Bool.
-From Principia Require Export Types.Typeclass.Setoid.
+From Principia Require Export Types.Typeclass.Setoid.Decidable.
 
 Module Comparable. (* Comparable *)
 

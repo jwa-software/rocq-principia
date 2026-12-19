@@ -6,6 +6,8 @@ From Principia Require Import Coding.Calendar.Gregorian.Date.
 From Principia Require Import Coding.Calendar.Month.
 From Principia Require Import Coding.Calendar.Weekday.
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Former.Assert.
@@ -1332,8 +1334,8 @@ Module hash. (* IsoWeekDate.hash *)
 (* IsoWeekDate.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> IsoWeekDate -> S -> S] *)
 Definition absorb
-  := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : IsoWeekDate) (s : S) .
-  Date.hash.absorb (x \into Date) s.
+  := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} .
+    (Date.hash.absorb \compose (\into Date) : IsoWeekDate -> S -> S).
 
 End hash. (* IsoWeekDate.hash *)
 
@@ -1405,7 +1407,7 @@ Proof.
       ipso (Nat0.Law.subtraction.saturating.inversion.addition _ _).
     }
     leibniz &back in |- *.
-    unfold Date.weekday in |- *.
+    unfold Date.weekday, (_ \compose _) in |- *.
     leibniz (Date.Law.weekdays.specification (Date.day.number &d)) in |- *.
     match (Nat0.Fast.Law.multiplication.distributivity.over.addition
             (Weekday.week's.days \into \Nat0.Fast) &a (Nat0.Fast.sub.saturating &k &a))
@@ -1834,3 +1836,8 @@ Existing Instance IsoWeekDate.IsoWeekDate_comparable.
 Existing Instance IsoWeekDate.IsoWeekDate_hash.
 #[export]
 Existing Instance IsoWeekDate.IsoWeekDate_ordered.
+
+#[export]
+Instance IsoWeekDate_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive IsoWeekDate.Precedes) (\min) (\max) :=
+  Ordered.Law.lattice.distributivity.

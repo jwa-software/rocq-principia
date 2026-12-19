@@ -5,6 +5,9 @@
 (* Guards [Principia.Types.Typeclass.All] by importing that umbrella and nothing
  * else, so anything it fails to re-export is a build failure here.
  *)
+From Principia Require Import Relation.Reflexive.
+From Principia Require Import Relation.Symmetric.
+From Principia Require Import Relation.Transitive.
 From Principia Require Import Types.Typeclass.All.
 From Principia Require Import Types.Typeclass.Implies.
 From Principia Require Import Types.Typeclass.Increment.
@@ -13,11 +16,11 @@ From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Xor.
 
-Example types_typeclass_all_delivers_container_classes
+Example types_typeclass_all_delivers_membership_classes
   : forall (F : Type -> Type) (C : Type) (A : Type),
-      Functor F -> Monad F -> Container C A -> Sized C -> Verum
+      Functor F -> Monad F -> Membership C A -> Sized C -> Verum
   := fun (F : Type -> Type) (C : Type) (A : Type) (_ : Functor F) (_ : Monad F)
-      (_ : Container C A) (_ : Sized C) . \verum.
+      (_ : Membership C A) (_ : Sized C) . \verum.
 
 Example types_typeclass_all_delivers_bifunctor
   : forall (F : Type -> Type -> Type), Bifunctor F -> Verum
@@ -44,9 +47,32 @@ Example types_typeclass_all_delivers_setoid_classes
   : forall (A : Type) (R : A -> A -> Prop), Setoid R -> Setoid.Decidable R -> Verum
   := fun (A : Type) (R : A -> A -> Prop) (_ : Setoid R) (_ : Setoid.Decidable R) . \verum.
 
+Example types_typeclass_all_delivers_setoid_class_reflexivity
+  : forall (A : Type) (R : A -> A -> Prop) (S : Setoid R) (x : A), R x x
+  := fun (A : Type) (R : A -> A -> Prop) (S : Setoid R) . Reflexive.reflexivity.
+
+Example types_typeclass_all_delivers_setoid_class_symmetry
+  : forall (A : Type) (R : A -> A -> Prop) (S : Setoid R) (x : A) (y : A),
+      R x y -> R y x
+  := fun (A : Type) (R : A -> A -> Prop) (S : Setoid R) . Symmetric.symmetry.
+
+Example types_typeclass_all_delivers_setoid_class_transitivity
+  : forall (A : Type) (R : A -> A -> Prop) (S : Setoid R) (x : A) (y : A) (z : A),
+      R x y -> R y z -> R x z
+  := fun (A : Type) (R : A -> A -> Prop) (S : Setoid R) . Transitive.transitivity.
+
+Example types_typeclass_all_delivers_setoid_identity_instance
+  : forall (A : Type) (x : A) (y : A), x = y -> y = x
+  := fun (A : Type) (x : A) (y : A) . Symmetric.symmetry x y.
+
+Example types_typeclass_all_delivers_setoid_biconditional_instance
+  : forall (P : Prop) (Q : Prop) (S : Prop),
+      (P <-> Q) -> (Q <-> S) -> (P <-> S)
+  := fun (P : Prop) (Q : Prop) (S : Prop) . Transitive.transitivity P Q S.
+
 Example types_typeclass_all_delivers_comparable_as_decidable_setoid
   : forall (A : Type), Comparable A -> Setoid.Decidable (@Identity A)
-  := fun (A : Type) (E : Comparable A) . E.
+  := fun (A : Type) . (\identity).
 
 Example types_typeclass_all_delivers_setoid_transitivity
   : forall (A : Type) (R : A -> A -> Prop) (S : Setoid.Decidable R) (a : A) (b : A) (c : A),
@@ -60,17 +86,17 @@ Example types_typeclass_all_delivers_setoid_respect
   := fun (A : Type) (R : A -> A -> Prop) (S : Setoid.Decidable R) .
     Setoid.Decidable.Law.equality.respect.
 
-Example types_typeclass_all_delivers_container_membership_notation
-  : forall (C : Type) (A : Type) (T : Container C A) (a : A) (c : C),
+Example types_typeclass_all_delivers_membership_membership_notation
+  : forall (C : Type) (A : Type) (T : Membership C A) (a : A) (c : C),
       c \ni a <-> a \in c
-  := fun (C : Type) (A : Type) (T : Container C A) (a : A) (c : C) .
-      Biconditional.Law.reflexivity (Container.Contains a c).
+  := fun (C : Type) (A : Type) (T : Membership C A) (a : A) (c : C) .
+      Biconditional.Law.reflexivity (Membership.BelongsTo a c).
 
-Example types_typeclass_all_delivers_container_non_membership_notation
-  : forall (C : Type) (A : Type) (T : Container C A) (a : A) (c : C),
+Example types_typeclass_all_delivers_membership_non_membership_notation
+  : forall (C : Type) (A : Type) (T : Membership C A) (a : A) (c : C),
       c \notni a <-> a \notin c
-  := fun (C : Type) (A : Type) (T : Container C A) (a : A) (c : C) .
-      Biconditional.Law.reflexivity (~ (Container.Contains a c)).
+  := fun (C : Type) (A : Type) (T : Membership C A) (a : A) (c : C) .
+      Biconditional.Law.reflexivity (~ (Membership.BelongsTo a c)).
 
 Example types_typeclass_all_delivers_sized_test_empty
   : forall (C : Type) (S : Sized C), C -> Bool
@@ -419,3 +445,107 @@ Qed.
 
 Fail Definition types_typeclass_all_refuses_into_without_instance
   := fun (x : Nat0) . x \into Bool.
+
+Example types_typeclass_all_computes_transposition
+  : forall (A : Type) (B : Type) (C : Type) (D : Type) (R : Type) (f : A -> B -> C -> D -> R)
+      (a : A) (b : B) (c : C) (d : D),
+      \tau_{1, 4} f d b c a = f a b c d
+      /\ \tau_{4, 1} f d b c a = f a b c d
+      /\ \tau_{2, 3} f a c b d = f a b c d
+  := fun (A : Type) (B : Type) (C : Type) (D : Type) (R : Type) (f : A -> B -> C -> D -> R)
+      (a : A) (b : B) (c : C) (d : D) .
+    Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _.
+
+Example types_typeclass_all_delivers_transposition_type
+  : forall (A : Type) (B : Type) (C : Type) (D : Type) (R : Type),
+      (A -> B -> C -> D -> R) -> D -> B -> C -> A -> R
+  := fun (A : Type) (B : Type) (C : Type) (D : Type) (R : Type) . \tau_{1, 4}.
+
+Example types_typeclass_all_computes_transposition_twice
+  : forall (A : Type) (B : Type) (C : Type) (D : Type) (f : A -> B -> C -> D),
+      \tau_{1, 3} (\tau_{1, 3} f) = f
+  := fun (A : Type) (B : Type) (C : Type) (D : Type) (f : A -> B -> C -> D) .
+    Identity.reflexivity _.
+
+Example types_typeclass_all_delivers_transposition_adjacency
+  : forall (A : Type) (B : Type) (C : Type) (f : A -> B -> C), \tau_{1, 2} f = \swap f
+  := fun (A : Type) (B : Type) (C : Type) . Transposition.Law.adjacency.
+
+Fail Definition types_typeclass_all_refuses_transposition_past_the_arguments
+  := fun (A : Type) (B : Type) (C : Type) (f : A -> B -> C) . \tau_{1, 3} f.
+
+Example types_typeclass_all_delivers_transposition_identity
+  : forall (A : Type) (B : Type) (C : Type) (f : A -> B -> C),
+      \tau_{1, 1} f = f /\ \tau_{2, 2} f = f
+  := fun (A : Type) (B : Type) (C : Type) (f : A -> B -> C) .
+    Transposition.Law.identity.one f \conj Transposition.Law.identity.successor f.
+
+Fail Definition types_typeclass_all_refuses_transposition_of_an_argument_not_there
+  := fun (A : Type) (B : Type) (C : Type) (f : A -> B -> C) . \tau_{3, 3} f.
+
+Example types_typeclass_all_delivers_transposition_conjugation
+  : forall (A : Type) (B : Type) (C : Type) (D : Type) (f : A -> B -> C -> D),
+      \tau_{1, 3} f = \swap (\tau_{1, 2} \compose \swap f)
+  := fun (A : Type) (B : Type) (C : Type) (D : Type) . Transposition.Law.conjugation.
+
+Fail Definition types_typeclass_all_refuses_transposition_from_zero
+  := fun (A : Type) (B : Type) (C : Type) (f : A -> B -> C) . \tau_{0, 2} f.
+
+Example types_typeclass_all_computes_transposition_of_subtraction
+  : Nat0.sub.saturating 10%n0 3%n0 = 7%n0
+    /\ \tau_{1, 2} Nat0.sub.saturating 3%n0 10%n0 = 7%n0
+  := Identity.reflexivity _ \conj Identity.reflexivity _.
+
+Example types_typeclass_all_computes_transposition_after_the_first_argument
+  : forall (A : Type) (B : Type) (C : Type) (D : Type) (f : A -> B -> C -> D),
+      \tau_{2, 3} f = \tau_{1, 2} \compose f
+      /\ \tau_{3, 2} f = \tau_{2, 3} f
+  := fun (A : Type) (B : Type) (C : Type) (D : Type) (f : A -> B -> C -> D) .
+    Identity.reflexivity _ \conj Identity.reflexivity _.
+
+Example types_typeclass_all_computes_transposition_of_twelve_arguments
+  : forall (A : Type) (R : Type)
+      (f : A -> A -> A -> A -> A -> A -> A -> A -> A -> A -> A -> A -> R)
+      (a1 : A) (a2 : A) (a3 : A) (a4 : A) (a5 : A) (a6 : A)
+      (a7 : A) (a8 : A) (a9 : A) (a10 : A) (a11 : A) (a12 : A),
+      \tau_{3, 12} f a1 a2 a12 a4 a5 a6 a7 a8 a9 a10 a11 a3
+      = f a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12
+  := fun (A : Type) (R : Type)
+      (f : A -> A -> A -> A -> A -> A -> A -> A -> A -> A -> A -> A -> R)
+      (a1 : A) (a2 : A) (a3 : A) (a4 : A) (a5 : A) (a6 : A)
+      (a7 : A) (a8 : A) (a9 : A) (a10 : A) (a11 : A) (a12 : A) .
+    Identity.reflexivity _.
+
+Example types_typeclass_all_computes_transposition_three_times
+  : forall (A : Type) (B : Type) (C : Type) (D : Type) (f : A -> B -> C -> D),
+      \tau_{1, 2} (\tau_{2, 3} (\tau_{1, 2} f)) = \tau_{1, 3} f
+  := fun (A : Type) (B : Type) (C : Type) (D : Type) (f : A -> B -> C -> D) .
+    Identity.reflexivity _.
+
+Example types_typeclass_all_delivers_transposition_symmetry
+  : forall (A : Type) (B : Type) (C : Type) (D : Type) (f : A -> B -> C -> D),
+      \tau_{3, 1} f = \tau_{1, 3} f
+  := fun (A : Type) (B : Type) (C : Type) (D : Type) . Transposition.Law.symmetry.
+
+Example types_typeclass_all_delivers_transposition_recurrence
+  : forall (A : Type) (B : Type) (C : Type) (D : Type) (f : A -> B -> C -> D),
+      \tau_{2, 3} f = \tau_{1, 2} \compose f
+  := fun (A : Type) (B : Type) (C : Type) (D : Type) . Transposition.Law.recurrence.
+
+Example types_typeclass_all_delivers_inclusion_words
+  : forall (C : Type) (I : Inclusion C) (s : C) (t : C), (t \includes s) = (s \included_in t)
+  := fun (C : Type) (I : Inclusion C) (s : C) (t : C) . Identity.reflexivity _.
+
+Example types_typeclass_all_delivers_inclusion_sections
+  : forall (C : Type) (I : Inclusion C) (s : C) (t : C),
+      ((\included_in) s t = (s \included_in t)) /\ ((\includes) t s = (t \includes s))
+  := fun (C : Type) (I : Inclusion C) (s : C) (t : C) .
+       Identity.reflexivity _ \conj Identity.reflexivity _.
+
+Example types_typeclass_all_delivers_membership_sections
+  : forall (C : Type) (A : Type) (K : Membership C A) (a : A) (c : C),
+      ((\in) a c = (a \in c)) /\ ((\ni) c a = (c \ni a))
+      /\ ((\notin) a c = (a \notin c)) /\ ((\notni) c a = (c \notni a))
+  := fun (C : Type) (A : Type) (K : Membership C A) (a : A) (c : C) .
+       Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
+       \conj Identity.reflexivity _.

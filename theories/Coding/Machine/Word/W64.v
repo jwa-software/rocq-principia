@@ -393,11 +393,9 @@ End nat0. (* Word.W64.represent.nat0 *)
 Definition bytes := \fun (e : Endian) (x : W64) .
   match e, x with
   | Endian.Little, Word.W64.introduction b7 b6 b5 b4 b3 b2 b1 b0 =>
-      List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3
-        (List.Cons b4 (List.Cons b5 (List.Cons b6 (List.Cons b7 List.Nil)))))))
+      (b0 :: b1 :: b2 :: b3 :: b4 :: b5 :: b6 :: b7 :: [])%list
   | Endian.Big,    Word.W64.introduction b7 b6 b5 b4 b3 b2 b1 b0 =>
-      List.Cons b7 (List.Cons b6 (List.Cons b5 (List.Cons b4
-        (List.Cons b3 (List.Cons b2 (List.Cons b1 (List.Cons b0 List.Nil)))))))
+      (b7 :: b6 :: b5 :: b4 :: b3 :: b2 :: b1 :: b0 :: [])%list
   end.
 
 (* [x] as a literal of sixteen hexadecimal digits, the most significant
@@ -467,12 +465,10 @@ End nat0. (* Word.W64.interpret.nat0 *)
 Definition bytes := \fun (e : Endian) (l : \List[Byte]) .
   match e, l with
   | Endian.Little,
-      List.Cons b0 (List.Cons b1 (List.Cons b2 (List.Cons b3
-        (List.Cons b4 (List.Cons b5 (List.Cons b6 (List.Cons b7 List.Nil))))))) =>
+      (b0 :: b1 :: b2 :: b3 :: b4 :: b5 :: b6 :: b7 :: [])%list =>
       Some (Word.W64.introduction b7 b6 b5 b4 b3 b2 b1 b0)
   | Endian.Big,
-      List.Cons b7 (List.Cons b6 (List.Cons b5 (List.Cons b4
-        (List.Cons b3 (List.Cons b2 (List.Cons b1 (List.Cons b0 List.Nil))))))) =>
+      (b7 :: b6 :: b5 :: b4 :: b3 :: b2 :: b1 :: b0 :: [])%list =>
       Some (Word.W64.introduction b7 b6 b5 b4 b3 b2 b1 b0)
   | _, _ =>
       None
@@ -547,7 +543,7 @@ Module hash. (* Word.W64.hash *)
 (* Word.W64.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> W64 -> S -> S] *)
 Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : W64) (s : S) .
-  List.fold.left (\fun (t : S) (b : Byte) . Byte.hash.absorb b t) s
+  List.fold.left (\swap Byte.hash.absorb) s
     (represent.bytes Endian.Big x).
 
 End hash. (* Word.W64.hash *)
@@ -1465,20 +1461,20 @@ Instance W64_or_idempotent
 
 #[export]
 Instance W64_xor_group
-  : Group (\xor) Word.W64.Zero (\fun (x : Word.W64) . x) :=
+  : Group (\xor) Word.W64.Zero (\identity) :=
   {| Group.monoid := W64_xor_monoid
    ; Group.inverse := Word.W64.Law.xor.inverse |}.
 
 #[export]
 Instance W64_xor_abelian_group
-  : Group.Abelian (\xor) Word.W64.Zero (\fun (x : Word.W64) . x) :=
+  : Group.Abelian (\xor) Word.W64.Zero (\identity) :=
   {| Group.Abelian.group := W64_xor_group
    ; Group.Abelian.commutativity := W64_xor_commutative |}.
 
 #[export]
 Instance W64_ring
   : Ring
-      (\xor) Word.W64.Zero (\fun (x : Word.W64) . x)
+      (\xor) Word.W64.Zero (\identity)
       (\and) (\not Word.W64.Zero) :=
   {| Ring.abelian_group := W64_xor_abelian_group
    ; Ring.monoid := W64_and_monoid

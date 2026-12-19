@@ -52,7 +52,7 @@ Compute (0.5 \add 0.25)%q_fast.             (* 0.75%q_fast *)
 
 - **Every type shares the symbols**: `+`, `-`, `*`, `/.`, `%.`, `^` and the prefix `- x` stand for the classes `Add`, `Sub`, `Mul`, `Div`, `Modulo`, `Pow` and `Negate`, and the types of the operands choose the operation: `m + n` adds two `Nat0`s when `m` and `n` are `Nat0`s, two `Integer`s when they are `Integer`s. The key only types the numerals: `(2 + 3)%n0`, `(p /. q)%n0`, `(x * y)%q`.
 - **Every operand needs a known type.** An operand of another type is not converted by itself: `m \add p` with `m : Nat0` and `p : Nat` is refused, and `m \add (p : \Nat0)` converts `p` first. `\fun m n . m \add n`, whose operands have no type, is refused too.
-- **The source of the library writes each operation by its word**, `m \add n`, `m \sub n`, `m \mul n`, `m \div n`, `m \modulo n`, `m \pow n`, `\negate x`, which reads as the symbol and prints as it: see [Style](style.md).
+- **The source of the library writes each operation by its word**, `m \add n`, `m \sub n`, `m \mul n`, `m \div n`, `m \modulo n`, `m \pow n`, `\negate x`, which reads as the symbol and prints as it: see [Notation](notation.md).
 - **Subtraction answers in the type where it is total**, on `Integer`, `Rational` and `Bin.Signed`: `(3 \sub 5)%z` is `-2`. A chain is written grouped, `((1 \sub 2) \sub 3)%z`.
 - **On the natural numbers it answers an `Option`**, since there may be no answer: `(3 \sub 5)%n0` is `None`, and `(5 \sub 3)%n0` is `Some 2`. The subtraction that stops at zero is written by name: `Nat0.sub.saturating 3 5` is `0`.
 - **`m \pow n` is the power** on the types of natural numbers: `(2 \pow 10)%n0` is `1024`.
@@ -81,7 +81,7 @@ A property of a number is stated as a proposition and decided by a `Bool` test o
 | `Nat0.Even n` | `Nat0.test.even n` | `Nat0.test.even 7` is `false` |
 | `Nat0.Prime p` | `Nat0.test.prime p` | `Nat0.test.prime 13` is `true` |
 
-- **Others follow the same pattern**: `Odd`, `Coprime`, `Composite`, etc., on `Nat0` and, where they make sense, on `Integer`.
+- **Others follow the same pattern**: `Odd`, `CoprimeTo`, `Composite`, etc., on `Nat0` and, where they make sense, on `Integer`.
 - **`Nat0.gcd` and `Nat0.lcm`** are the greatest common divisor and the least common multiple: `Nat0.gcd 12 18` is `6`, and `Nat0.lcm 4 6` is `12`. Divisibility with these two is a lattice: see [Lattice](lattice.md).
 - **`Nat0.fibonacci n`** is the Fibonacci number `n`: `Nat0.fibonacci 10` is `55`.
 - **The unary tests are slow on large numbers.** `Nat0.test.prime` divides by trial, one constructor at a time; a large number is tested on `Nat0.Fast`.
@@ -108,4 +108,4 @@ A property of a number is stated as a proposition and decided by a `Bool` test o
 
 ---
 
-*Last revision: 2026-12-14*
+*Last revision: 2026-12-18*

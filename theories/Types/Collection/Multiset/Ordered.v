@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Import Algebra.Projection.
 From Principia Require Import Core.All.
 From Principia Require Import Relation.Lattice.
 From Principia Require Import Relation.Order.
@@ -20,16 +21,17 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Decrement.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Inclusion.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -230,24 +232,24 @@ Definition difference
   end.
 
 (* Every element occurs in [x] at most as often as in [y]. *)
-(* Multiset.Ordered.Included *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> Multiset.Ordered A -> Multiset.Ordered A -> \Prop]
- *)
-Definition Included
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
-      (y : T A) .
-  \forall (a : A), count a x <= count a y.
+#[export]
+Instance Multiset_Ordered_inclusion
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Inclusion (T A) :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Inclusion.IncludedIn :=
+          \fun (x : T A) (y : T A) .
+            \forall (a : A), count a x <= count a y |}).
 
 (* [a] occurs in [x] at least once. *)
-(* Multiset.Ordered.Contains *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> A -> Multiset.Ordered A -> \Prop]
- *)
-Definition Contains
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
-      (x : T A) .
-  \neg (count a x = Nat0.Fast.Zero).
+#[export]
+Instance Multiset_Ordered_membership
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Membership (T A) A :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Membership.BelongsTo :=
+          \fun (a : A) (x : T A) .
+            \neg (count a x = Nat0.Fast.Zero) |}).
 
 (* Whether [x] and [y] hold every element equally often. *)
 (* Multiset.Ordered.equal_to *)
@@ -261,31 +263,27 @@ Definition equal_to
   | Multiset.Ordered.introduction m1, Multiset.Ordered.introduction m2 => m1 == m2
   end.
 
-Module test. (* Multiset.Ordered.test *)
-
 (* Whether [a] occurs in [x] at least once. *)
-(* Multiset.Ordered.test.member *)
+(* Multiset.Ordered.belongs_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered R -> A -> Multiset.Ordered A -> \Bool]
  *)
-Definition member
+Definition belongs_to
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (x : T A) .
   match x with
-  | Multiset.Ordered.introduction m => Map.Ordered.test.member a m
+  | Multiset.Ordered.introduction m => Map.Ordered.belongs_to a m
   end.
 
 (* [x] is a submultiset of [y] when nothing of [x] is left after [y] is taken away. *)
-(* Multiset.Ordered.test.included *)
+(* Multiset.Ordered.included_in *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered R -> Multiset.Ordered A -> Multiset.Ordered A -> \Bool]
  *)
-Definition included
+Definition included_in
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
       (y : T A) .
   equal_to (difference x y) \empty.
-
-End test. (* Multiset.Ordered.test *)
 
 (* Each element of [x] once. *)
 (* Multiset.Ordered.distinct *)
@@ -296,7 +294,7 @@ Definition distinct
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A) .
   match x with
   | Multiset.Ordered.introduction m =>
-      Multiset.Ordered.introduction (Map.Ordered.map (\fun (_ : Multiplicity) . Nat.Fast.Unity) m)
+      Multiset.Ordered.introduction (Map.Ordered.map ((\left) Nat.Fast.Unity) m)
   end.
 
 (* The occurrences of the elements [p] accepts. *)
@@ -335,7 +333,7 @@ Instance List_into_multiset_ordered
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Into.into :=
         \fun (l : \List[A]) .
-          List.fold.left (\fun (x : T A) (a : A) . insert a x) \empty l |}).
+          List.fold.left (\swap insert) \empty l |}).
 
 (* The multiset of the elements written, each as often as it is written: [{ 1, 1, 2 }] holds
  * [1] twice.
@@ -922,10 +920,10 @@ Qed.
 Theorem infimum
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (y : T A) (z : T A),
-      Included z (intersection x y) \Biconditional (Included z x \Conjunction Included z y).
+      z \included_in intersection x y
+      \Biconditional (z \included_in x \Conjunction z \included_in y).
 Proof.
   intros A E R O x y z.
-  unfold Included in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -984,10 +982,9 @@ Qed.
 Theorem characterization
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (y : T A) (z : T A),
-      Included (supremum x y) z \Biconditional (Included x z \Conjunction Included y z).
+      supremum x y \included_in z \Biconditional (x \included_in z \Conjunction y \included_in z).
 Proof.
   intros A E R O x y z.
-  unfold Included in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -1088,15 +1085,26 @@ End difference. (* Multiset.Ordered.Law.difference *)
 
 Module inclusion. (* Multiset.Ordered.Law.inclusion *)
 
+(* Multiset.Ordered.Law.inclusion.specification *)
+Theorem specification
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : T A) (y : T A),
+      x \included_in y
+      \Biconditional (\forall (a : A), count a x <= count a y).
+Proof.
+  intros A E R O x y.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
 (* Multiset.Ordered.Law.inclusion.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (y : T A),
-      test.included x y = true \Biconditional (\forall (a : A), count a x <= count a y).
+      included_in x y = true \Biconditional (\forall (a : A), count a x <= count a y).
 Proof.
   intros A E R O x y.
   let proof r
-    : test.included &x &y = true \Biconditional difference &x &y = \empty
+    : included_in &x &y = true \Biconditional difference &x &y = \empty
     := equality.reflection (difference &x &y) \empty.
   divide et impera.
   - intros i a.
@@ -1128,10 +1136,9 @@ Qed.
 (* Multiset.Ordered.Law.inclusion.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (x : T A), Included x x.
+      (x : T A), x \included_in x.
 Proof.
   intros A E R O x.
-  unfold Included in |- *.
   intro a.
   ipso (Closure.Reflexive.Law.reflexivity (count &a &x)).
 Qed.
@@ -1140,10 +1147,9 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (y : T A) (z : T A),
-      Included x y -> Included y z -> Included x z.
+      x \included_in y -> y \included_in z -> x \included_in z.
 Proof.
   intros A E R O x y z xy yz.
-  unfold Included in &xy, &yz |- *.
   intro a.
   ipso (Closure.Reflexive.Law.transitivity _ _ _ (&xy &a) (&yz &a)).
 Qed.
@@ -1153,10 +1159,9 @@ Qed.
 Theorem antisymmetry
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (y : T A),
-      Included x y -> Included y x -> x = y.
+      x \included_in y -> y \included_in x -> x = y.
 Proof.
   intros A E R O x y xy yx.
-  unfold Included in &xy, &yx.
   lemma same : \forall (a : &A), count a &x = count a &y.
   {
     intro a.
@@ -1168,10 +1173,9 @@ Qed.
 (* Multiset.Ordered.Law.inclusion.bottom *)
 Theorem bottom
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (x : T A), Included \empty x.
+      (x : T A), \empty \included_in x.
 Proof.
   intros A E R O x.
-  unfold Included in |- *.
   intro a.
   leibniz (empty.counting &a) in |- *.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
@@ -1186,32 +1190,35 @@ Module membership. (* Multiset.Ordered.Law.membership *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (x : T A),
-      test.member a x = true \Biconditional \neg (count a x = Nat0.Fast.Zero).
+      a \in x \Biconditional \neg (count a x = Nat0.Fast.Zero).
 Proof.
   intros A E R O a x.
-  match &x : T with | introduction m end.
-  unfold test.member, Map.Ordered.test.member, count in |- *.
-  match (Map.Ordered.find &a &m) with | None | Some n end.
-  - divide et impera.
-    + quod est absurdum.
-    + intro h.
-      ex (&h (refl Nat0.Fast.Zero)) quodlibet.
-  - divide et impera.
-    + quod est absurdum.
-    + intro h.
-      quod idem est.
+  ipso (Biconditional.Law.reflexivity _).
 Qed.
 
 (* Multiset.Ordered.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (x : T A),
-      Assert (test.member a x) \Biconditional Contains a x.
+      Assert (belongs_to a x) \Biconditional a \in x.
 Proof.
   intros A E R O a x.
-  ipso
-    (Biconditional.Law.transitivity
-      (Assert.Law.specification (test.member &a &x)) (membership.specification &a &x)).
+  lemma decided
+    : belongs_to &a &x = true \Biconditional \neg (count &a &x = Nat0.Fast.Zero).
+  {
+    match &x : T with | introduction m end.
+    unfold belongs_to, Map.Ordered.belongs_to, count in |- *.
+    match (Map.Ordered.find &a &m) with | None | Some n end.
+    - divide et impera.
+      + quod est absurdum.
+      + intro h.
+        ex (&h (refl Nat0.Fast.Zero)) quodlibet.
+    - divide et impera.
+      + quod est absurdum.
+      + intro h.
+        quod idem est.
+  }
+  ipso (Biconditional.Law.transitivity (Assert.Law.specification (belongs_to &a &x)) &decided).
 Qed.
 
 End membership. (* Multiset.Ordered.Law.membership *)
@@ -1223,12 +1230,12 @@ Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (u : A),
       count u (distinct x)
-      = Support.iverson Nat0.Fast.Zero 1%nat0_fast (test.member u x).
+      = Support.iverson Nat0.Fast.Zero 1%nat0_fast (belongs_to u x).
 Proof.
   intros A E R O x u.
   match &x : T with | introduction m end.
-  unfold distinct, count, test.member, Map.Ordered.test.member in |- *.
-  leibniz (Map.Ordered.Law.mapping.search (\fun (_ : Multiplicity) . Nat.Fast.Unity) &u &m) in |- *.
+  unfold distinct, count, belongs_to, Map.Ordered.belongs_to in |- *.
+  leibniz (Map.Ordered.Law.mapping.search ((\left) Nat.Fast.Unity) &u &m) in |- *.
   match (Map.Ordered.find &u &m) with | None | Some n end; quod idem est.
 Qed.
 
@@ -1295,13 +1302,12 @@ Proof.
     -> &k,
     -> (size.additivity (singleton &a) &x)
     in |- *.
-  unfold (\cardinality _), Multiset_Ordered_sized in |- *.
   let proof o
-    : size (singleton &a) = 1%nat0_fast
+    : \cardinality (singleton &a) = 1%nat0_fast
     := Identity.reflexivity _.
   leibniz &o in |- *.
   mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
-  ipso (symm (Nat0.Law.incrementation.specification (size &x \into \Nat0))).
+  ipso (symm (Nat0.Law.incrementation.specification ((\cardinality &x) \into \Nat0))).
 Qed.
 
 End size. (* Multiset.Ordered.Law.size *)
@@ -1317,7 +1323,7 @@ Module accumulator. (* Multiset.Ordered.Law.conversion.from.accumulator *)
 Lemma generality
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (u : A) (l : \List[A]) (x : T A),
-      count u (List.fold.left (\fun (y : T A) (a : A) . insert a y) x l)
+      count u (List.fold.left (\swap insert) x l)
       = count u x \add List.count (\fun (b : A) . (b == u)) l.
 Proof.
   intros A E R O u l.
@@ -1330,8 +1336,8 @@ Proof.
     ipso &r.
   - intro x.
     let proof f
-      : List.fold.left (\fun (y : T &A) (b : &A) . insert b y) &x (&a :: &l')
-        = List.fold.left (\fun (y : T &A) (b : &A) . insert b y) (insert &a &x) &l'
+      : List.fold.left (\swap insert) &x (&a :: &l')
+        = List.fold.left (\swap insert) (insert &a &x) &l'
       := Identity.reflexivity _.
     let proof e
       : List.count (\fun (b : &A) . (b == &u)) (&a :: &l')
@@ -1553,6 +1559,9 @@ Existing Instance Multiset.Ordered.Multiset_Ordered_iterable.
 Existing Instance Multiset.Ordered.Multiset_Ordered_sized.
 
 #[export]
+Existing Instance Multiset.Ordered.Multiset_Ordered_inclusion.
+
+#[export]
 Existing Instance Multiset.Ordered.Multiset_Ordered_emptiable.
 
 (* Two multisets are equal when they hold every element equally often, which [==] decides. *)
@@ -1589,16 +1598,12 @@ Instance Multiset_Ordered_ordered
 
 (* A multiset contains the elements that occur in it at least once. *)
 #[export]
-Instance Multiset_Ordered_container
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
-      {O : Ordered R}, Container (Multiset.Ordered A) A :=
-  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Container.Contains := @Multiset.Ordered.Contains A E R O |}).
+Existing Instance Multiset.Ordered.Multiset_Ordered_membership.
 
 #[export]
 Instance Multiset_Ordered_included_partial_order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Order.Partial (@Multiset.Ordered.Included A E R O) :=
+      Order.Partial ((\included_in) : Multiset.Ordered A -> Multiset.Ordered A -> \Prop) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Order.Partial.pre_order :=
           {| Order.Pre.reflexivity :=
@@ -1608,14 +1613,14 @@ Instance Multiset_Ordered_included_partial_order
       ; Order.Partial.antisymmetry :=
           {| Antisymmetric.antisymmetry := Multiset.Ordered.Law.inclusion.antisymmetry |} |}).
 
-(* Under [Included], [intersection] is the greatest lower bound and [supremum] the least upper
+(* Under inclusion, [intersection] is the greatest lower bound and [supremum] the least upper
  * bound.
  *)
 #[export]
 Instance Multiset_Ordered_intersection_supremum_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Lattice (@Multiset.Ordered.Included A E R O) (@Multiset.Ordered.intersection A E R O)
-        (@Multiset.Ordered.supremum A E R O) :=
+      Lattice ((\included_in) : Multiset.Ordered A -> Multiset.Ordered A -> \Prop)
+        (@Multiset.Ordered.intersection A E R O) (@Multiset.Ordered.supremum A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.pre_order :=
           {| Order.Pre.reflexivity :=
@@ -1629,7 +1634,7 @@ Instance Multiset_Ordered_intersection_supremum_lattice
 #[export]
 Instance Multiset_Ordered_intersection_supremum_bounded_below_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Lattice.Bounded.Below (@Multiset.Ordered.Included A E R O)
+      Lattice.Bounded.Below ((\included_in) : Multiset.Ordered A -> Multiset.Ordered A -> \Prop)
         (@Multiset.Ordered.intersection A E R O) (@Multiset.Ordered.supremum A E R O)
         \empty :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
@@ -1639,14 +1644,14 @@ Instance Multiset_Ordered_intersection_supremum_bounded_below_lattice
 #[export]
 Instance Multiset_Ordered_intersection_supremum_distributive_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Lattice.Distributive (@Multiset.Ordered.Included A E R O)
+      Lattice.Distributive ((\included_in) : Multiset.Ordered A -> Multiset.Ordered A -> \Prop)
         (@Multiset.Ordered.intersection A E R O) (@Multiset.Ordered.supremum A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Distributive.lattice := Multiset_Ordered_intersection_supremum_lattice
       ; Lattice.Distributive.distributivity :=
           \fun (x : Multiset.Ordered A) (y : Multiset.Ordered A) (z : Multiset.Ordered A) .
             Identity.Leibniz
-              (Lattice.Equivalent
+              (Lattice.EquivalentTo
                 (Multiset.Ordered.intersection x (Multiset.Ordered.supremum y z)))
               (Multiset.Ordered.Law.supremum.left.distributivity.intersection x y z)
               (Lattice.Law.equivalence.reflexivity _) |}).

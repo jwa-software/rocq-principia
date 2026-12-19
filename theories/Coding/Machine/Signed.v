@@ -473,14 +473,14 @@ Definition Zero := Model.introduction (W.interpret.nat0.fast 0%nat0_fast).
 Definition One := Model.introduction (W.interpret.nat0.fast 1%nat0_fast).
 
 (* The least value, the negative of [half]: the top bit alone. *)
-(* Signed.Model.Min *)
+(* Signed.Model.min *)
 (* [T] *)
-Definition Min := Model.introduction (W.interpret.nat0.fast (half \into \Nat0.Fast)).
+Definition min := Model.introduction (W.interpret.nat0.fast (half \into \Nat0.Fast)).
 
 (* The greatest value, one below [half]: every bit but the top one. *)
-(* Signed.Model.Max *)
+(* Signed.Model.max *)
 (* [T] *)
-Definition Max :=
+Definition max :=
   Model.introduction
     (W.interpret.nat0.fast
       (Nat0.Fast.sub.saturating (half \into \Nat0.Fast) 1%nat0_fast)).
@@ -780,19 +780,19 @@ Module mul. (* Signed.Model.mul *)
 Module avec. (* Signed.Model.mul.avec *)
 
 (* The flag and the wrapped product: the flag is set when the product of the
- * signed values lies outside the range, below [Min] or above [Max].
+ * signed values lies outside the range, below [min] or above [max].
  *)
 (* Signed.Model.mul.avec.overflow *)
 (* [T -> T -> Bit \Product T] *)
 Definition overflow := \fun (x : T) (y : T) .
   (match
-    (((x \into Bin.Signed) \mul (y \into Bin.Signed)) <=> (Min \into Bin.Signed))
+    (((x \into Bin.Signed) \mul (y \into Bin.Signed)) <=> (min \into Bin.Signed))
     with
    | Comparison.Less    => 1%bit
    | Comparison.Equal   => 0%bit
    | Comparison.Greater =>
     match
-      (((x \into Bin.Signed) \mul (y \into Bin.Signed)) <=> (Max \into Bin.Signed))
+      (((x \into Bin.Signed) \mul (y \into Bin.Signed)) <=> (max \into Bin.Signed))
       with
     | Comparison.Less    => 0%bit
     | Comparison.Equal   => 0%bit
@@ -807,7 +807,7 @@ End mul. (* Signed.Model.mul *)
 
 (* The quotient through [Bin.Signed], toward zero, [None] when [y] is zero.
  * [Bin.Signed.divide] takes a positive divisor, so the divisor's sign is
- * matched here; [Min] over -1 wraps to itself.
+ * matched here; [min] over -1 wraps to itself.
  *)
 (* Signed.Model.divide *)
 (* [T -> T -> Option T] *)
@@ -2602,8 +2602,12 @@ Proof.
   {
     unfold divide in |- *.
     leibniz &e in |- *.
-    unfold (_ \map _), Option.Option_functor, Option.map in |- *.
-    leibniz &fits in |- *.
+    apply \iota-reduction to |- *.
+    leibniz
+      -> (Option.Law.mapping.some (\into Bin.Signed)
+            (interpret.bin.signed ((x \into Bin.Signed) \div &d))),
+      -> &fits
+      in |- *.
     quod idem est.
   }
   ipso facto.
@@ -2729,8 +2733,12 @@ Proof.
   {
     unfold divide in |- *.
     leibniz &e in |- *.
-    unfold (_ \map _), Option.Option_functor, Option.map in |- *.
-    leibniz &fits in |- *.
+    apply \iota-reduction to |- *.
+    leibniz
+      -> (Option.Law.mapping.some (\into Bin.Signed)
+            (interpret.bin.signed (\negate ((x \into Bin.Signed) \div &d)))),
+      -> &fits
+      in |- *.
     quod idem est.
   }
   ipso facto.
@@ -2759,8 +2767,12 @@ Proof.
   {
     unfold modulo in |- *.
     leibniz &e in |- *.
-    unfold (_ \map _), Option.Option_functor, Option.map in |- *.
-    leibniz (interpretation2.modulo.remainder_fitting &x &d &bounded) in |- *.
+    apply \iota-reduction to |- *.
+    leibniz
+      -> (Option.Law.mapping.some (\into Bin.Signed)
+            (interpret.bin.signed ((x \into Bin.Signed) \modulo &d))),
+      -> (interpretation2.modulo.remainder_fitting &x &d &bounded)
+      in |- *.
     quod idem est.
   }
   ipso facto.
@@ -2778,8 +2790,12 @@ Proof.
   {
     unfold modulo in |- *.
     leibniz &e in |- *.
-    unfold (_ \map _), Option.Option_functor, Option.map in |- *.
-    leibniz (interpretation2.modulo.remainder_fitting &x &d (conversion2.boundedness.negative &y &d &e)) in |- *.
+    apply \iota-reduction to |- *.
+    leibniz
+      -> (Option.Law.mapping.some (\into Bin.Signed)
+            (interpret.bin.signed ((x \into Bin.Signed) \modulo &d))),
+      -> (interpretation2.modulo.remainder_fitting &x &d (conversion2.boundedness.negative &y &d &e))
+      in |- *.
     quod idem est.
   }
   ipso facto.
@@ -2970,14 +2986,14 @@ Theorem specification
       mul.avec.overflow x y
       = (match
         (((x \into Bin.Signed) \mul (y \into Bin.Signed))
-          <=> (Min \into Bin.Signed))
+          <=> (min \into Bin.Signed))
         with
          | Comparison.Less    => 1%bit
          | Comparison.Equal   => 0%bit
          | Comparison.Greater =>
             match
               (((x \into Bin.Signed) \mul (y \into Bin.Signed))
-                <=> (Max \into Bin.Signed))
+                <=> (max \into Bin.Signed))
               with
             | Comparison.Less    => 0%bit
             | Comparison.Equal   => 0%bit
@@ -2996,11 +3012,11 @@ End flag. (* Signed.Model.Law.flag *)
 
 Module minimum. (* Signed.Model.Law.minimum *)
 
-(* [Min] is read without a sign as [half], and its top bit is set. *)
+(* [min] is read without a sign as [half], and its top bit is set. *)
 (* Signed.Model.Law.minimum.specification *)
-Theorem specification : (Min \into Bin.Signed) = Bin.Signed.Negative half.
+Theorem specification : (min \into Bin.Signed) = Bin.Signed.Negative half.
 Proof.
-  lemma value : reinterpret.unsigned Min = (half \into \Nat0.Fast).
+  lemma value : reinterpret.unsigned min = (half \into \Nat0.Fast).
   {
     let proof read
       : W.represent.nat0.fast (W.interpret.nat0.fast (half \into \Nat0.Fast))
@@ -3011,16 +3027,16 @@ Proof.
       in &read.
     ipso &read.
   }
-  lemma top : bit.sign Min = 1%bit.
+  lemma top : bit.sign min = 1%bit.
   {
-    match (bit.sign Min) with | Zero | One end |- s.
-    - let proof small := reinterpretation.sign.clear Min &s.
+    match (bit.sign min) with | Zero | One end |- s.
+    - let proof small := reinterpretation.sign.clear min &s.
       leibniz &value in &small.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in &small.
       ex (Nat0.Law.order.strict.irreflexivity _ &small) quodlibet.
     - quod idem est.
   }
-  leibniz (conversion.into.bin.signed.specification Min) in |- *.
+  leibniz (conversion.into.bin.signed.specification min) in |- *.
   leibniz
     -> &value,
     -> &top,
@@ -3033,9 +3049,9 @@ Proof.
 Qed.
 
 (* Signed.Model.Law.minimum.negation *)
-Theorem negation : \negate Min = Min.
+Theorem negation : \negate min = min.
 Proof.
-  lemma value : reinterpret.unsigned Min = (half \into \Nat0.Fast).
+  lemma value : reinterpret.unsigned min = (half \into \Nat0.Fast).
   {
     let proof read
       : W.represent.nat0.fast (W.interpret.nat0.fast (half \into \Nat0.Fast))
@@ -3046,12 +3062,12 @@ Proof.
       in &read.
     ipso &read.
   }
-  lemma doubled : Min \add Min = Zero.
+  lemma doubled : min \add min = Zero.
   {
-    lemma facto : reinterpret.unsigned (Min \add Min) = reinterpret.unsigned Zero.
+    lemma facto : reinterpret.unsigned (min \add min) = reinterpret.unsigned Zero.
     {
       leibniz
-        -> (reinterpretation.addition Min Min),
+        -> (reinterpretation.addition min min),
         -> &value,
         -> Law1.half_doubling,
         -> reinterpretation.zero
@@ -3060,13 +3076,13 @@ Proof.
     }
     ipso (reinterpretation.injectivity &facto).
   }
-  match (addition.identity (\negate Min)) with | _ right end.
-  match (addition.inverse Min) with | left _ end.
-  match (addition.identity Min) with | unit _ end.
+  match (addition.identity (\negate min)) with | _ right end.
+  match (addition.inverse min) with | left _ end.
+  match (addition.identity min) with | unit _ end.
   leibniz?
     &right,
     &doubled,
-    (addition.associativity (\negate Min) Min Min),
+    (addition.associativity (\negate min) min min),
     &left,
     &unit
     in |- *.
@@ -3077,19 +3093,19 @@ End minimum. (* Signed.Model.Law.minimum *)
 
 Module maximum. (* Signed.Model.Law.maximum *)
 
-(* [Max] is read without a sign as one below [half], and its top bit is
+(* [max] is read without a sign as one below [half], and its top bit is
  * clear.
  *)
 (* Signed.Model.Law.maximum.reading *)
 #[local]
 Lemma reading
-  : (Max \into Bin.Signed)
+  : (max \into Bin.Signed)
     = Bin.Signed.sub.nat0.fast
         (Nat0.Fast.sub.saturating (half \into \Nat0.Fast) 1%nat0_fast) 0%nat0_fast.
 Proof.
   match (Modular.Law.predecessor.specification half) with | below sum end.
   lemma value
-    : reinterpret.unsigned Max
+    : reinterpret.unsigned max
       = Nat0.Fast.sub.saturating (half \into \Nat0.Fast) 1%nat0_fast.
   {
     let proof read
@@ -3105,18 +3121,18 @@ Proof.
       in &read.
     ipso &read.
   }
-  lemma clear : bit.sign Max = 0%bit.
+  lemma clear : bit.sign max = 0%bit.
   {
-    match (bit.sign Max) with | Zero | One end |- s.
+    match (bit.sign max) with | Zero | One end |- s.
     - quod idem est.
-    - let proof big := reinterpretation.sign.set Max &s.
+    - let proof big := reinterpretation.sign.set max &s.
       leibniz &value in &big.
       mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in &big, &below.
       ex
         (Nat0.Law.order.strict.irreflexivity _ (Closure.Reflexive.Law.right.absorption &below &big))
         quodlibet.
   }
-  leibniz (conversion.into.bin.signed.specification Max) in |- *.
+  leibniz (conversion.into.bin.signed.specification max) in |- *.
   leibniz
     -> &value,
     -> &clear
@@ -3125,7 +3141,7 @@ Proof.
 Qed.
 
 (* Signed.Model.Law.maximum.specification *)
-Theorem specification : ((Max \into Bin.Signed) \add 1 = (half \into Bin.Signed))%b.
+Theorem specification : ((max \into Bin.Signed) \add 1 = (half \into Bin.Signed))%b.
 Proof.
   match (Modular.Law.predecessor.specification half) with | below sum end.
   let proof joined
@@ -3138,7 +3154,7 @@ Proof.
 Qed.
 
 (* Signed.Model.Law.maximum.positivity *)
-Theorem positivity : (0 < (Max \into Bin.Signed))%b.
+Theorem positivity : (0 < (max \into Bin.Signed))%b.
 Proof.
   match (Modular.Law.predecessor.specification half) with | below sum end.
   leibniz maximum.reading in |- *.
@@ -3245,7 +3261,7 @@ Qed.
 
 (* The least value is at most the greatest. *)
 (* Signed.Model.Law.ordered *)
-Lemma ordered : (Bin.Signed.Negative half <= (Max \into Bin.Signed))%b.
+Lemma ordered : (Bin.Signed.Negative half <= (max \into Bin.Signed))%b.
 Proof.
   let proof positive := maximum.positivity.
   mutatis mutandis (Bin.Signed -> \Integer) in &positive |- *.
@@ -3314,7 +3330,7 @@ Module bound. (* Signed.Model.Law.bound *)
 Theorem range
   : \forall (x : T),
     (Bin.Signed.Negative half <= (x \into Bin.Signed)
-      \Conjunction (x \into Bin.Signed) <= (Max \into Bin.Signed))%b.
+      \Conjunction (x \into Bin.Signed) <= (max \into Bin.Signed))%b.
 Proof.
   intro x.
   match (&x \into Bin.Signed) with | p | | p end |- e.
@@ -3355,7 +3371,7 @@ Proof.
       ipso (_ \disj
             (Integer.Law.order.strict.transitivity
               (Integer.Law.order.sign.negativity _) (Integer.Law.order.sign.positivity _))).
-    + lemma facto : (Bin.Signed.Positive p < (Max \into Bin.Signed) \add 1)%b.
+    + lemma facto : (Bin.Signed.Positive p < (max \into Bin.Signed) \add 1)%b.
       {
         leibniz maximum.specification in |- *.
         mutatis mutandis (Bin.Signed -> \Integer), (\Nat0.Fast -> \Nat0) in &b |- *.
@@ -3366,34 +3382,34 @@ Proof.
 Qed.
 
 (* Signed.Model.Law.bound.lower *)
-Theorem lower : \forall (x : T), Min <= x.
+Theorem lower : \forall (x : T), min <= x.
 Proof.
   intro x.
   match (bound.range &x) with | low _ end.
   match &low with | same | smaller end.
-  - lemma facto : (Min \into Bin.Signed) = (x \into Bin.Signed).
+  - lemma facto : (min \into Bin.Signed) = (x \into Bin.Signed).
     {
       leibniz minimum.specification in |- *.
       ipso &same.
     }
-    ipso (modus aequans (order.specification Min &x), ((injectivity &facto) \disj _)).
-  - lemma facto : Min < x.
+    ipso (modus aequans (order.specification min &x), ((injectivity &facto) \disj _)).
+  - lemma facto : min < x.
     {
       leibniz (symm minimum.specification) in &smaller.
-      ipso (modus aequans (order.strict.specification Min &x), &smaller).
+      ipso (modus aequans (order.strict.specification min &x), &smaller).
     }
-    ipso (modus aequans (order.specification Min &x), (_ \disj &facto)).
+    ipso (modus aequans (order.specification min &x), (_ \disj &facto)).
 Qed.
 
 (* Signed.Model.Law.bound.upper *)
-Theorem upper : \forall (x : T), x <= Max.
+Theorem upper : \forall (x : T), x <= max.
 Proof.
   intro x.
   match (bound.range &x) with | _ high end.
   match &high with | same | smaller end.
-  - ipso (modus aequans (order.specification &x Max), ((injectivity &same) \disj _)).
-  - let proof facto := modus aequans (order.specification &x Max),
-      (_ \disj (modus aequans (order.strict.specification &x Max), &smaller)).
+  - ipso (modus aequans (order.specification &x max), ((injectivity &same) \disj _)).
+  - let proof facto := modus aequans (order.specification &x max),
+      (_ \disj (modus aequans (order.strict.specification &x max), &smaller)).
     ipso facto.
 Qed.
 
@@ -3831,7 +3847,7 @@ Qed.
 (* Signed.Model.Law.wrapping.retraction *)
 Theorem retraction
   : \forall (z : Bin.Signed),
-      (Bin.Signed.Negative half <= z \Conjunction z <= (Max \into Bin.Signed))%b
+      (Bin.Signed.Negative half <= z \Conjunction z <= (max \into Bin.Signed))%b
       -> (interpret.bin.signed z \into Bin.Signed) = z.
 Proof.
   intros z h.
@@ -3932,7 +3948,7 @@ Qed.
 (* Signed.Model.Law.wrapping.upper *)
 Theorem upper
   : \forall (s : Bin.Signed),
-      ((Max \into Bin.Signed) < s \Conjunction s < (beyond \into Bin.Signed))%b
+      ((max \into Bin.Signed) < s \Conjunction s < (beyond \into Bin.Signed))%b
       -> (interpret.bin.signed s \into Bin.Signed) = (s \sub (modulus \into Bin.Signed)).
 Proof.
   intros s h.
@@ -3980,7 +3996,7 @@ Proof.
   }
   lemma low : (Bin.Signed.Negative half <= s \sub (modulus \into Bin.Signed))%b.
   {
-    lemma least : ((Max \into Bin.Signed) \add 1 <= s)%b.
+    lemma least : ((max \into Bin.Signed) \add 1 <= s)%b.
     {
       mutatis mutandis (Bin.Signed -> \Integer), (\Nat.Fast -> \Nat) in &above |- *.
       ipso (modus aequans (Integer.Law.order.incrementation.specification _ _), &above).
@@ -4014,7 +4030,7 @@ Proof.
     mutatis mutandis (Bin.Signed -> \Integer) in |- *.
     ipso (Integer.Law.subtraction.inversion.addition _ _).
   }
-  lemma high : (s \sub (modulus \into Bin.Signed) <= (Max \into Bin.Signed))%b.
+  lemma high : (s \sub (modulus \into Bin.Signed) <= (max \into Bin.Signed))%b.
   {
     lemma lowered
       : (s \sub (modulus \into Bin.Signed)
@@ -4104,7 +4120,7 @@ Proof.
       in |- *.
     quod idem est.
   }
-  lemma high : (s \add (modulus \into Bin.Signed) <= (Max \into Bin.Signed))%b.
+  lemma high : (s \add (modulus \into Bin.Signed) <= (max \into Bin.Signed))%b.
   {
     lemma raised
       : ((modulus \into Bin.Signed) \add s
@@ -4329,7 +4345,7 @@ Theorem specification
       \Biconditional (Bin.Signed.Negative half
         <= (x \into Bin.Signed) \add (y \into Bin.Signed)
           \Conjunction (x \into Bin.Signed) \add (y \into Bin.Signed)
-            <= (Max \into Bin.Signed))%b.
+            <= (max \into Bin.Signed))%b.
 Proof.
   intros x y.
   divide et impera.
@@ -4402,7 +4418,7 @@ Proof.
   lemma outside
     : \neg ((Bin.Signed.Negative half <= (x \into Bin.Signed) \add (y \into Bin.Signed)
           \Conjunction (x \into Bin.Signed) \add (y \into Bin.Signed)
-            <= (Max \into Bin.Signed))%b).
+            <= (max \into Bin.Signed))%b).
   {
     intro r.
     let proof c := modus aequans (overflow.addition.specification &x &y), &r.
@@ -4413,7 +4429,7 @@ Proof.
   match (bound.range &y) with | low_y high_y end.
   lemma top
     : ((x \into Bin.Signed) \add (y \into Bin.Signed)
-      <= (Max \into Bin.Signed) \add (Max \into Bin.Signed))%b.
+      <= (max \into Bin.Signed) \add (max \into Bin.Signed))%b.
   {
     mutatis mutandis (Bin.Signed -> \Integer) in &high_x, &high_y |- *.
     ipso (Integer.Law.addition.order.accumulation _ _ _ _ &high_x &high_y).
@@ -4426,17 +4442,17 @@ Proof.
     ipso (Integer.Law.addition.order.accumulation _ _ _ _ &low_x &low_y).
   }
   leibniz (wrapping.summation &x &y) in |- *.
-  (* [Max \into Bin.Signed] is below [half], so twice it is below
+  (* [max \into Bin.Signed] is below [half], so twice it is below
    * [modulus], which is below [beyond].
    *)
   lemma max_below
-    : ((Max \into Bin.Signed) < (Max \into Bin.Signed) \add 1)%b.
+    : ((max \into Bin.Signed) < (max \into Bin.Signed) \add 1)%b.
   {
     mutatis mutandis (Bin.Signed -> \Integer), (\Nat.Fast -> \Nat) in |- *.
     ipso (Integer.Law.order.incrementation.extensivity _).
   }
   leibniz maximum.specification in &max_below.
-  lemma max_at_most : ((Max \into Bin.Signed) <= (half \into Bin.Signed))%b.
+  lemma max_at_most : ((max \into Bin.Signed) <= (half \into Bin.Signed))%b.
   {
     disj _, &max_below.
   }
@@ -4447,10 +4463,10 @@ Proof.
     ipso beyond.specification.
   }
   lemma sum_below
-    : ((Max \into Bin.Signed) \add (Max \into Bin.Signed) < (beyond \into Bin.Signed))%b.
+    : ((max \into Bin.Signed) \add (max \into Bin.Signed) < (beyond \into Bin.Signed))%b.
   {
     lemma doubled
-      : ((Max \into Bin.Signed) \add (Max \into Bin.Signed)
+      : ((max \into Bin.Signed) \add (max \into Bin.Signed)
         < (half \into Bin.Signed) \add (half \into Bin.Signed))%b.
     {
       mutatis mutandis (Bin.Signed -> \Integer) in &max_at_most, &max_below |- *.
@@ -4475,7 +4491,7 @@ Proof.
     ipso &reversed.
   }
   match
-    (Ordered.trichotomy (Max \into Bin.Signed)
+    (Ordered.trichotomy (max \into Bin.Signed)
       ((&x \into Bin.Signed) \add (&y \into Bin.Signed)))
     with | above | rest end.
   - let proof below := Closure.Reflexive.Law.left.absorption &top &sum_below.
@@ -4487,10 +4503,10 @@ Proof.
     + lemma inside
         : (Bin.Signed.Negative half <= (x \into Bin.Signed) \add (y \into Bin.Signed)
           \Conjunction (x \into Bin.Signed) \add (y \into Bin.Signed)
-            <= (Max \into Bin.Signed))%b.
+            <= (max \into Bin.Signed))%b.
       {
         leibniz (symm &same) in |- *.
-        ipso (ordered \conj ((refl (Max \into Bin.Signed)) \disj _)).
+        ipso (ordered \conj ((refl (max \into Bin.Signed)) \disj _)).
       }
       ex (&outside &inside) quodlibet.
     + match
@@ -4505,7 +4521,7 @@ Proof.
       * lemma inside
           : (Bin.Signed.Negative half <= (x \into Bin.Signed) \add (y \into Bin.Signed)
             \Conjunction (x \into Bin.Signed) \add (y \into Bin.Signed)
-              <= (Max \into Bin.Signed))%b.
+              <= (max \into Bin.Signed))%b.
         {
           lemma low
             : (Bin.Signed.Negative half
@@ -4565,7 +4581,7 @@ Theorem specification
       \Biconditional (Bin.Signed.Negative half
         <= (x \into Bin.Signed) \sub (y \into Bin.Signed)
           \Conjunction (x \into Bin.Signed) \sub (y \into Bin.Signed)
-            <= (Max \into Bin.Signed))%b.
+            <= (max \into Bin.Signed))%b.
 Proof.
   intros x y.
   match (bound.range &x) with | low_x high_x end.
@@ -4576,18 +4592,18 @@ Proof.
     ipso (Integer.Law.order.negation.reversal _ _ &low_y).
   }
   lemma above_y
-    : (\negate (Max \into Bin.Signed)
+    : (\negate (max \into Bin.Signed)
       <= \negate (y \into Bin.Signed))%b.
   {
     mutatis mutandis (Bin.Signed -> \Integer) in &high_y |- *.
     ipso (Integer.Law.order.negation.reversal _ _ &high_y).
   }
   (* The ends of the range against [half], [modulus] and [beyond], from
-   * [Max \into Bin.Signed < half], [modulus = half \add half] and
+   * [max \into Bin.Signed < half], [modulus = half \add half] and
    * [beyond = modulus \add half].
    *)
   lemma max_below
-    : ((Max \into Bin.Signed) < (Max \into Bin.Signed) \add 1)%b.
+    : ((max \into Bin.Signed) < (max \into Bin.Signed) \add 1)%b.
   {
     mutatis mutandis (Bin.Signed -> \Integer), (\Nat.Fast -> \Nat) in |- *.
     ipso (Integer.Law.order.incrementation.extensivity _).
@@ -4599,16 +4615,16 @@ Proof.
     exists half.
     ipso beyond.specification.
   }
-  lemma negated_below : (Bin.Signed.Negative half < \negate (Max \into Bin.Signed))%b.
+  lemma negated_below : (Bin.Signed.Negative half < \negate (max \into Bin.Signed))%b.
   {
     mutatis mutandis (Bin.Signed -> \Integer) in &max_below |- *.
     ipso (modus aequans (Integer.Law.order.negation.strict.reversal _ _), &max_below).
   }
   lemma sum_below
-    : ((Max \into Bin.Signed) \add (half \into Bin.Signed) < (beyond \into Bin.Signed))%b.
+    : ((max \into Bin.Signed) \add (half \into Bin.Signed) < (beyond \into Bin.Signed))%b.
   {
     lemma raised
-      : ((half \into Bin.Signed) \add (Max \into Bin.Signed)
+      : ((half \into Bin.Signed) \add (max \into Bin.Signed)
         < (half \into Bin.Signed) \add (half \into Bin.Signed))%b.
     {
       mutatis mutandis (Bin.Signed -> \Integer) in &max_below |- *.
@@ -4616,20 +4632,20 @@ Proof.
     }
     leibniz?
       (Bin.Signed.Law.addition.commutativity (half \into Bin.Signed)
-        (Max \into Bin.Signed)),
+        (max \into Bin.Signed)),
       modulus.specification
       in &raised.
     ipso (Bin.Signed.Law.order.strict.transitivity &raised &modulus_below).
   }
   lemma sum_successor
-    : (((Max \into Bin.Signed) \add (half \into Bin.Signed)) \add 1
+    : (((max \into Bin.Signed) \add (half \into Bin.Signed)) \add 1
       = (modulus \into Bin.Signed))%b.
   {
     leibniz?
-      (Bin.Signed.Law.addition.associativity (Max \into Bin.Signed)
+      (Bin.Signed.Law.addition.associativity (max \into Bin.Signed)
         (half \into Bin.Signed) 1%b),
       (Bin.Signed.Law.addition.commutativity (half \into Bin.Signed) 1%b),
-      (Bin.Signed.Law.addition.associativity (Max \into Bin.Signed) 1%b
+      (Bin.Signed.Law.addition.associativity (max \into Bin.Signed) 1%b
         (half \into Bin.Signed)),
       maximum.specification,
       modulus.specification
@@ -4638,7 +4654,7 @@ Proof.
   }
   lemma halves_above
     : (\negate (modulus \into Bin.Signed)
-      < Bin.Signed.Negative half \add (\negate) (Max \into Bin.Signed))%b.
+      < Bin.Signed.Negative half \add (\negate) (max \into Bin.Signed))%b.
   {
     leibniz modulus.specification in |- *.
     mutatis mutandis (Bin.Signed -> \Integer) in &negated_below |- *.
@@ -4651,7 +4667,7 @@ Proof.
   }
   lemma beyond_above
     : (Bin.Signed.Negative beyond
-      < Bin.Signed.Negative half \add (\negate) (Max \into Bin.Signed))%b.
+      < Bin.Signed.Negative half \add (\negate) (max \into Bin.Signed))%b.
   {
     lemma reversed
       : (\negate ((beyond \into Bin.Signed))
@@ -4666,20 +4682,20 @@ Proof.
   - intro f.
     lemma top
       : ((x \into Bin.Signed) \sub (y \into Bin.Signed)
-        <= (Max \into Bin.Signed) \add (half \into Bin.Signed))%b.
+        <= (max \into Bin.Signed) \add (half \into Bin.Signed))%b.
     {
       mutatis mutandis (Bin.Signed -> \Integer) in &high_x, &below_y |- *.
       ipso (Integer.Law.addition.order.accumulation _ _ _ _ &high_x &below_y).
     }
     lemma bottom
-      : (Bin.Signed.Negative half \add (\negate) (Max \into Bin.Signed)
+      : (Bin.Signed.Negative half \add (\negate) (max \into Bin.Signed)
         <= (x \into Bin.Signed) \sub (y \into Bin.Signed))%b.
     {
       mutatis mutandis (Bin.Signed -> \Integer) in &low_x, &above_y |- *.
       ipso (Integer.Law.addition.order.accumulation _ _ _ _ &low_x &above_y).
     }
     match
-      (Ordered.trichotomy (Max \into Bin.Signed)
+      (Ordered.trichotomy (max \into Bin.Signed)
         ((&x \into Bin.Signed) \sub (&y \into Bin.Signed)))
       with | above | rest end.
     + (* Past the greatest: the result wraps below 0, [x] is nonnegative, [y]
@@ -4701,7 +4717,7 @@ Proof.
       {
         lemma under
           : ((x \into Bin.Signed) \sub (y \into Bin.Signed)
-            < ((Max \into Bin.Signed) \add (half \into Bin.Signed)) \add 1)%b.
+            < ((max \into Bin.Signed) \add (half \into Bin.Signed)) \add 1)%b.
         {
           mutatis mutandis (Bin.Signed -> \Integer), (\Nat.Fast -> \Nat) in &top |- *.
           ipso (modus aequans (Integer.Law.order.discreteness _ _), &top).
@@ -4728,7 +4744,7 @@ Proof.
           ++
             lemma small
               : ((x \into Bin.Signed) \sub (y \into Bin.Signed)
-                <= (Max \into Bin.Signed))%b.
+                <= (max \into Bin.Signed))%b.
             {
               let proof clear := sign.clear &y &sy.
               mutatis mutandis (Bin.Signed -> \Integer) in &clear, &high_x |- *.
@@ -4741,11 +4757,11 @@ Proof.
               let proof sum := Integer.Law.addition.order.accumulation _ _ _ _ &high_x &nonpositive.
               leibniz
                 (Integer.Law.addition.right.identity
-                  ((Max \into Bin.Signed \into \Integer)))
+                  ((max \into Bin.Signed \into \Integer)))
                 in &sum.
               ipso &sum.
             }
-            ex (Ordered.irreflexivity (Max \into Bin.Signed)
+            ex (Ordered.irreflexivity (max \into Bin.Signed)
                   (Closure.Reflexive.Law.right.absorption &above &small))
               quodlibet.
           ++
@@ -4759,7 +4775,7 @@ Proof.
         --
           lemma small
             : ((x \into Bin.Signed) \sub (y \into Bin.Signed)
-              <= (Max \into Bin.Signed))%b.
+              <= (max \into Bin.Signed))%b.
           {
             let proof negative := sign.set &x &sx.
             let proof spec := maximum.specification.
@@ -4777,17 +4793,17 @@ Proof.
               in &shrunk.
             ipso (modus aequans (Integer.Law.order.discreteness _ _), &shrunk).
           }
-          ex (Ordered.irreflexivity (Max \into Bin.Signed)
+          ex (Ordered.irreflexivity (max \into Bin.Signed)
                 (Closure.Reflexive.Law.right.absorption &above &small))
             quodlibet.
     + match &rest with | same | under end.
       * lemma inside
           : (Bin.Signed.Negative half <= (x \into Bin.Signed) \sub (y \into Bin.Signed)
             \Conjunction (x \into Bin.Signed) \sub (y \into Bin.Signed)
-              <= (Max \into Bin.Signed))%b.
+              <= (max \into Bin.Signed))%b.
         {
           leibniz (symm &same) in |- *.
-          ipso (ordered \conj ((refl (Max \into Bin.Signed)) \disj _)).
+          ipso (ordered \conj ((refl (max \into Bin.Signed)) \disj _)).
         }
         ipso &inside.
       * match (Ordered.trichotomy ((&x \into Bin.Signed) \sub (&y \into Bin.Signed))
@@ -4836,7 +4852,7 @@ Proof.
             match (bit.sign &x) with | Zero | One end |- sx.
             **
               lemma large
-                : (\negate (Max \into Bin.Signed)
+                : (\negate (max \into Bin.Signed)
                   <= (x \into Bin.Signed) \sub (y \into Bin.Signed))%b.
               {
                 let proof clear := sign.clear &x &sx.
@@ -4845,7 +4861,7 @@ Proof.
                 leibniz
                   (Integer.Law.addition.left.identity
                     ((\negate)
-                      ((Max \into Bin.Signed \into \Integer))))
+                      ((max \into Bin.Signed \into \Integer))))
                   in &grown.
                 ipso &grown.
               }
@@ -4898,7 +4914,7 @@ Proof.
           lemma inside
           : (Bin.Signed.Negative half <= (x \into Bin.Signed) \sub (y \into Bin.Signed)
               \Conjunction (x \into Bin.Signed) \sub (y \into Bin.Signed)
-                <= (Max \into Bin.Signed))%b.
+                <= (max \into Bin.Signed))%b.
           {
             lemma low
               : (Bin.Signed.Negative half
@@ -5063,7 +5079,7 @@ Theorem specification
       \Biconditional (Bin.Signed.Negative half
         <= (x \into Bin.Signed) \mul (y \into Bin.Signed)
           \Conjunction (x \into Bin.Signed) \mul (y \into Bin.Signed)
-            <= (Max \into Bin.Signed))%b.
+            <= (max \into Bin.Signed))%b.
 Proof.
   intros x y.
   leibniz
@@ -5079,11 +5095,11 @@ Proof.
       ((&x \into Bin.Signed) \mul (&y \into Bin.Signed)) (Bin.Signed.Negative half).
   let proof high
     := Ordered.Law.comparison.specification
-      ((&x \into Bin.Signed) \mul (&y \into Bin.Signed)) (Max \into Bin.Signed).
+      ((&x \into Bin.Signed) \mul (&y \into Bin.Signed)) (max \into Bin.Signed).
   match &high with | under top end.
   let proof past
     := Ordered.Law.comparison.strict.transposition.specification
-      ((&x \into Bin.Signed) \mul (&y \into Bin.Signed)) (Max \into Bin.Signed).
+      ((&x \into Bin.Signed) \mul (&y \into Bin.Signed)) (max \into Bin.Signed).
   match
     (((&x \into Bin.Signed) \mul (&y \into Bin.Signed)) <=> (Bin.Signed.Negative half))
     with | Less | Equal | Greater end |- c.
@@ -5105,7 +5121,7 @@ Proof.
   - let proof g := modus aequans &above, (refl Comparison.Greater).
     match
       (((&x \into Bin.Signed) \mul (&y \into Bin.Signed))
-        <=> (Max \into Bin.Signed))
+        <=> (max \into Bin.Signed))
       with | Less | Equal | Greater end |- d.
     + divide et impera.
       * intro e.
@@ -5122,7 +5138,7 @@ Proof.
       * intro r.
         match &r with | _ h end.
         let proof m := modus aequans &past, (refl Comparison.Greater).
-        ex (Ordered.irreflexivity (Max \into Bin.Signed)
+        ex (Ordered.irreflexivity (max \into Bin.Signed)
               (Closure.Reflexive.Law.right.absorption &m &h))
           quodlibet.
 Qed.
@@ -5231,18 +5247,18 @@ Qed.
 
 (* The least value has no positive counterpart, so its negation wraps to it. *)
 (* Signed.Model.Law.negation.minimum *)
-Theorem minimum : \negate Min = Min.
+Theorem minimum : \negate min = min.
 Proof.
   ipso minimum.negation.
 Qed.
 
-(* Away from [Min], the reading lies above the least, so its negation is in
+(* Away from [min], the reading lies above the least, so its negation is in
  * range.
  *)
 (* Signed.Model.Law.negation.exactness *)
 Theorem exactness
   : \forall (x : T),
-      \neg (x = Min)
+      \neg (x = min)
       -> ((\negate x) \into Bin.Signed) = \negate (x \into Bin.Signed).
 Proof.
   intros x h.
@@ -5250,7 +5266,7 @@ Proof.
   lemma above : (Bin.Signed.Negative half < (x \into Bin.Signed))%b.
   {
     match &low with | same | larger end.
-    - lemma e : (Min \into Bin.Signed) = (x \into Bin.Signed).
+    - lemma e : (min \into Bin.Signed) = (x \into Bin.Signed).
       {
         leibniz minimum.specification in |- *.
         ipso &same.
@@ -5270,19 +5286,19 @@ Proof.
   lemma negated_low : (Bin.Signed.Negative half <= \negate (x \into Bin.Signed))%b.
   {
     lemma max_below
-      : ((Max \into Bin.Signed) < (Max \into Bin.Signed) \add 1)%b.
+      : ((max \into Bin.Signed) < (max \into Bin.Signed) \add 1)%b.
     {
       mutatis mutandis (Bin.Signed -> \Integer), (\Nat.Fast -> \Nat) in |- *.
       ipso (Integer.Law.order.incrementation.extensivity _).
     }
     leibniz maximum.specification in &max_below.
-    lemma negated_below : (Bin.Signed.Negative half < \negate (Max \into Bin.Signed))%b.
+    lemma negated_below : (Bin.Signed.Negative half < \negate (max \into Bin.Signed))%b.
     {
       mutatis mutandis (Bin.Signed -> \Integer) in &max_below |- *.
       ipso (modus aequans (Integer.Law.order.negation.strict.reversal _ _), &max_below).
     }
     lemma reversed
-      : (\negate (Max \into Bin.Signed)
+      : (\negate (max \into Bin.Signed)
         <= \negate (x \into Bin.Signed))%b.
     {
       mutatis mutandis (Bin.Signed -> \Integer) in &high |- *.
@@ -5290,7 +5306,7 @@ Proof.
     }
     ipso (_ \disj (Closure.Reflexive.Law.right.absorption &negated_below &reversed)).
   }
-  lemma negated_high : (\negate (x \into Bin.Signed) <= (Max \into Bin.Signed))%b.
+  lemma negated_high : (\negate (x \into Bin.Signed) <= (max \into Bin.Signed))%b.
   {
     lemma reversed : (\negate (x \into Bin.Signed) < (half \into Bin.Signed))%b.
     {
@@ -5308,7 +5324,7 @@ Qed.
 (* Signed.Model.Law.negation.reversal *)
 Theorem reversal
   : \forall (x : T) (y : T),
-      \neg (x = Min) -> \neg (y = Min)
+      \neg (x = min) -> \neg (y = min)
       -> (x < y \Biconditional \negate y < \negate x).
 Proof.
   intros x y hx hy.
@@ -5350,18 +5366,18 @@ End negation. (* Signed.Model.Law.negation *)
 
 Module incrementation. (* Signed.Model.Law.incrementation *)
 
-(* Away from [Max], the reading is below the greatest, so one more is in
+(* Away from [max], the reading is below the greatest, so one more is in
  * range.
  *)
 (* Signed.Model.Law.incrementation.exactness *)
 Theorem exactness
   : \forall (x : T),
-      \neg (x = Max)
+      \neg (x = max)
       -> ((x \add One) \into Bin.Signed) = ((x \into Bin.Signed) \add 1)%b.
 Proof.
   intros x h.
   match (bound.range &x) with | low high end.
-  lemma below : ((x \into Bin.Signed) < (Max \into Bin.Signed))%b.
+  lemma below : ((x \into Bin.Signed) < (max \into Bin.Signed))%b.
   {
     match &high with | same | smaller end.
     - ex (&h (injectivity &same)) quodlibet.
@@ -5385,7 +5401,7 @@ Proof.
     }
     ipso (_ \disj (Closure.Reflexive.Law.left.absorption &low &raised)).
   }
-  lemma raised_high : ((x \into Bin.Signed) \add 1 <= (Max \into Bin.Signed))%b.
+  lemma raised_high : ((x \into Bin.Signed) \add 1 <= (max \into Bin.Signed))%b.
   {
     mutatis mutandis (Bin.Signed -> \Integer), (\Nat.Fast -> \Nat) in &below |- *.
     ipso (modus aequans (Integer.Law.order.incrementation.specification _ _), &below).
@@ -5394,7 +5410,7 @@ Proof.
 Qed.
 
 (* Signed.Model.Law.incrementation.extensivity *)
-Theorem extensivity : \forall (x : T), \neg (x = Max) -> x < x \add One.
+Theorem extensivity : \forall (x : T), \neg (x = max) -> x < x \add One.
 Proof.
   intros x h.
   lemma g : ((x \into Bin.Signed) < (x \into Bin.Signed) \add 1)%b.
@@ -5406,19 +5422,19 @@ Proof.
   ipso (modus aequans (order.strict.specification &x (&x \add One)), &g).
 Qed.
 
-(* [x < y] keeps [x] below [Max], so [x \add 1] is exact and at most [y]. *)
+(* [x < y] keeps [x] below [max], so [x \add 1] is exact and at most [y]. *)
 (* Signed.Model.Law.incrementation.specification *)
 Theorem specification
   : \forall (x : T) (y : T), x < y -> x \add One <= y.
 Proof.
   intros x y h.
   let proof g := modus aequans (order.strict.specification &x &y), &h.
-  lemma below : \neg (x = Max).
+  lemma below : \neg (x = max).
   {
     intro e.
     leibniz &e in &g.
     match (bound.range &y) with | _ high end.
-    ex (Ordered.irreflexivity (Max \into Bin.Signed)
+    ex (Ordered.irreflexivity (max \into Bin.Signed)
           (Closure.Reflexive.Law.right.absorption &g &high))
       quodlibet.
   }
@@ -5443,7 +5459,7 @@ Qed.
 (* Signed.Model.Law.incrementation.sufficiency *)
 Theorem sufficiency
   : \forall (x : T) (y : T),
-      \neg (x = Max) -> x \add One <= y -> x < y.
+      \neg (x = max) -> x \add One <= y -> x < y.
 Proof.
   intros x y h k.
   let proof first := incrementation.extensivity &x &h.
@@ -5461,11 +5477,11 @@ End incrementation. (* Signed.Model.Law.incrementation *)
 
 Module decrementation. (* Signed.Model.Law.decrementation *)
 
-(* Away from [Min], the reading is above the least, so one less is in range. *)
+(* Away from [min], the reading is above the least, so one less is in range. *)
 (* Signed.Model.Law.decrementation.exactness *)
 Theorem exactness
   : \forall (x : T),
-      \neg (x = Min)
+      \neg (x = min)
       -> ((x \sub One) \into Bin.Signed) = ((x \into Bin.Signed) \sub 1)%b.
 Proof.
   intros x h.
@@ -5473,7 +5489,7 @@ Proof.
   lemma above : (Bin.Signed.Negative half < (x \into Bin.Signed))%b.
   {
     match &low with | same | larger end.
-    - lemma e : (Min \into Bin.Signed) = (x \into Bin.Signed).
+    - lemma e : (min \into Bin.Signed) = (x \into Bin.Signed).
       {
         leibniz minimum.specification in |- *.
         ipso &same.
@@ -5517,7 +5533,7 @@ Proof.
       leibniz &restored in &lowered.
       disj _, &lowered.
   }
-  lemma lowered_high : ((x \into Bin.Signed) \sub 1 <= (Max \into Bin.Signed))%b.
+  lemma lowered_high : ((x \into Bin.Signed) \sub 1 <= (max \into Bin.Signed))%b.
   {
     lemma lowered : ((x \into Bin.Signed) \sub 1 < (x \into Bin.Signed))%b.
     {
@@ -5531,7 +5547,7 @@ Proof.
 Qed.
 
 (* Signed.Model.Law.decrementation.extensivity *)
-Theorem extensivity : \forall (x : T), \neg (x = Min) -> x \sub One < x.
+Theorem extensivity : \forall (x : T), \neg (x = min) -> x \sub One < x.
 Proof.
   intros x h.
   lemma g : ((x \into Bin.Signed) \sub 1 < (x \into Bin.Signed))%b.

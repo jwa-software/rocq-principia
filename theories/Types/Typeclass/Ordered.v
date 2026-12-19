@@ -76,16 +76,16 @@ Definition precedes_or_equal_to
  *   \Bool]
  *)
 Definition succeeds
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
-  Ordered.precedes n m.
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} .
+  (\swap Ordered.precedes : A -> A -> \Bool).
 
 (* Ordered.succeeds_or_equal_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A ->
  *   \Bool]
  *)
 Definition succeeds_or_equal_to
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (m : A) (n : A) .
-  precedes_or_equal_to n m.
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} .
+  (\swap precedes_or_equal_to : A -> A -> \Bool).
 
 (* Ordered.min *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> A -> A -> A] *)
@@ -1056,6 +1056,61 @@ Qed.
 
 End maximum. (* Ordered.Law.maximum *)
 
+(* Under the [<=] of [R], [min] is the greatest lower bound and [max] the least upper bound.
+ * It is no instance: a type with another order of its own, as the sets have their inclusion,
+ * would have two lattices to be read by [ [= ].
+ *)
+(* Ordered.Law.lattice *)
+Theorem lattice
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Lattice (Closure.Reflexive R) min max.
+Proof.
+  intros A E R O.
+  let proof facto
+    := {| Lattice.pre_order := Order.Partial.pre_order
+        ; Lattice.infimum :=
+            \fun (a : &A) (b : &A) (c : &A) .
+              (\fun (h : Closure.Reflexive &R c (min a b)) .
+                (Closure.Reflexive.Law.transitivity c (min a b) a h
+                    (minimum.left.projection a b)) \conj
+                  (Closure.Reflexive.Law.transitivity c (min a b) b h
+                    (minimum.right.projection a b))) \iff
+              (Biconditional.Law.backward.elimination
+                (Conjunction.Law.currying _ _ _) (minimum.universality c a b))
+        ; Lattice.supremum :=
+            \fun (a : &A) (b : &A) (c : &A) .
+              (\fun (h : Closure.Reflexive &R (max a b) c) .
+                (Closure.Reflexive.Law.transitivity a (max a b) c
+                    (maximum.left.injection a b) h) \conj
+                  (Closure.Reflexive.Law.transitivity b (max a b) c
+                    (maximum.right.injection a b) h)) \iff
+              (Biconditional.Law.backward.elimination
+                (Conjunction.Law.currying _ _ _) (maximum.universality c a b)) |}.
+  ipso facto.
+Qed.
+
+Module lattice. (* Ordered.Law.lattice *)
+
+(* [min] distributes over [max]. *)
+(* Ordered.Law.lattice.distributivity *)
+Theorem distributivity
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Lattice.Distributive (Closure.Reflexive R) min max.
+Proof.
+  intros A E R O.
+  let proof facto
+    := {| Lattice.Distributive.lattice := lattice
+        ; Lattice.Distributive.distributivity :=
+            \fun (a : &A) (b : &A) (c : &A) .
+              Identity.Leibniz
+                (\fun (d : &A) . Lattice.EquivalentTo (L := lattice) (min a (max b c)) d)
+                (maximum.left.distributivity.minimum a b c)
+                (Lattice.Law.equivalence.reflexivity (L := lattice) (min a (max b c))) |}.
+  ipso facto.
+Qed.
+
+End lattice. (* Ordered.Law.lattice *)
+
 End Law2. (* Ordered.Law *)
 Import Law2.
 
@@ -1163,45 +1218,5 @@ Instance Ordered_min_commutative
 Instance Ordered_max_commutative
   : Commutative (A := A) Ordered.max :=
   {| Commutative.commutativity := Ordered.Law.maximum.commutativity |}.
-
-(* Under the [<=] of [R], [min] is the greatest lower bound and [max] the least upper bound;
- * a lattice that a type declares itself is found first.
- *)
-#[export]
-Instance Ordered_min_max_lattice
-  : Lattice (Closure.Reflexive R) Ordered.min Ordered.max | 10 :=
-  {| Lattice.pre_order := Order.Partial.pre_order
-  ; Lattice.infimum :=
-      \fun (a : A) (b : A) (c : A) .
-          (\fun (h : Closure.Reflexive R c (Ordered.min a b)) .
-            (Closure.Reflexive.Law.transitivity c (Ordered.min a b) a h
-                (Ordered.Law.minimum.left.projection a b)) \conj
-              (Closure.Reflexive.Law.transitivity c (Ordered.min a b) b h
-                (Ordered.Law.minimum.right.projection a b))) \iff
-          (Biconditional.Law.backward.elimination
-            (Conjunction.Law.currying _ _ _) (Ordered.Law.minimum.universality c a b))
-  ; Lattice.supremum :=
-      \fun (a : A) (b : A) (c : A) .
-          (\fun (h : Closure.Reflexive R (Ordered.max a b) c) .
-            (Closure.Reflexive.Law.transitivity a (Ordered.max a b) c
-                (Ordered.Law.maximum.left.injection a b) h) \conj
-              (Closure.Reflexive.Law.transitivity b (Ordered.max a b) c
-                (Ordered.Law.maximum.right.injection a b) h)) \iff
-          (Biconditional.Law.backward.elimination
-            (Conjunction.Law.currying _ _ _) (Ordered.Law.maximum.universality c a b)) |}.
-
-(* The [min] of every ordered type distributes over its [max]; a distributive lattice that a
- * type declares itself is found first.
- *)
-#[export]
-Instance Ordered_min_max_distributive_lattice
-  : Lattice.Distributive (Closure.Reflexive R) Ordered.min Ordered.max | 10 :=
-  {| Lattice.Distributive.lattice := Ordered_min_max_lattice
-  ; Lattice.Distributive.distributivity :=
-      \fun (a : A) (b : A) (c : A) .
-        Identity.Leibniz
-          (\fun (d : A) . Lattice.Equivalent (Ordered.min a (Ordered.max b c)) d)
-          (Ordered.Law.maximum.left.distributivity.minimum a b c)
-          (Lattice.Law.equivalence.reflexivity (Ordered.min a (Ordered.max b c))) |}.
 
 End Orders.

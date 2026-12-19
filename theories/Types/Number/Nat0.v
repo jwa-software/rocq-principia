@@ -184,7 +184,13 @@ Notation "m >= n" := (LessThanOrEqualTo n m) (only parsing)
 Notation "'(<)'" := LessThan (only parsing)
   : principia_nat0_scope.
 #[global]
+Notation "'(>)'" := (\swap LessThan) (only parsing)
+  : principia_nat0_scope.
+#[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+  : principia_nat0_scope.
+#[global]
+Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
   : principia_nat0_scope.
 
 (* Nat0.equal_to *)
@@ -1761,13 +1767,9 @@ Definition lcm := \fun (a : \Nat0) (b : \Nat0) .
   end.
 
 (* [a] and [b] share no divisor but one. *)
-(* Nat0.Coprime *)
+(* Nat0.CoprimeTo *)
 (* [\Nat0 -> \Nat0 -> \Prop] *)
-Definition Coprime := \fun (a : \Nat0) (b : \Nat0) . gcd a b = + Nat.One.
-
-(* Nat0.coprime *)
-(* [\Nat0 -> \Nat0 -> \Bool] *)
-Definition coprime := \fun (a : \Nat0) (b : \Nat0) . ((gcd a b) == (+ Nat.One)).
+Definition CoprimeTo := \fun (a : \Nat0) (b : \Nat0) . gcd a b = + Nat.One.
 
 (* [p] is above one and divisible by one and itself alone. *)
 (* Nat0.Prime *)
@@ -1804,6 +1806,10 @@ Definition odd := \fun (n : \Nat0) . ((n \modulo two) == (+ Nat.One)).
 (* Nat0.test.bit *)
 (* [\Nat0 -> \Nat0 -> \Bool] *)
 Definition bit := \fun (n : \Nat0) (i : \Nat0) . test.odd (shift.right n i).
+
+(* Nat0.test.coprime *)
+(* [\Nat0 -> \Nat0 -> \Bool] *)
+Definition coprime := \fun (a : \Nat0) (b : \Nat0) . ((gcd a b) == (+ Nat.One)).
 
 (* [d \add 2] is prime when none of [2] to [d \add 1] divides it. *)
 (* Nat0.test.prime *)
@@ -4781,7 +4787,7 @@ Theorem distributive : Lattice.Distributive Divides gcd lcm.
 Proof.
   lemma distributivity
     : \forall (a : \Nat0) (b : \Nat0) (c : \Nat0),
-        Lattice.Equivalent (L := lattice.divisibility)
+        Lattice.EquivalentTo (L := lattice.divisibility)
           (gcd a (lcm b c)) (lcm (gcd a b) (gcd a c)).
   {
     intros a b c.
@@ -4805,10 +4811,10 @@ Module coprimality. (* Nat0.Law.coprimality *)
 
 (* Nat0.Law.coprimality.reflection *)
 Theorem reflection
-  : \forall (a : \Nat0) (b : \Nat0), coprime a b = true \Biconditional Coprime a b.
+  : \forall (a : \Nat0) (b : \Nat0), test.coprime a b = true \Biconditional CoprimeTo a b.
 Proof.
   intros a b.
-  unfold coprime, Coprime in |- *.
+  unfold test.coprime, CoprimeTo in |- *.
   ipso (Setoid.Decidable.reflection (gcd a b) (+ Nat.One)).
 Qed.
 
@@ -5208,12 +5214,12 @@ Qed.
 
 (* Nat0.Law.primality.coprimality *)
 Theorem coprimality
-  : \forall (p : \Nat0) (n : \Nat0), Prime p -> \neg (Divides p n) -> Coprime p n.
+  : \forall (p : \Nat0) (n : \Nat0), Prime p -> \neg (Divides p n) -> CoprimeTo p n.
 Proof.
   intros p n h free.
   unfold Prime in h.
   match h with | _ only end.
-  unfold Coprime in |- *.
+  unfold CoprimeTo in |- *.
   match (only (gcd p n) (gcd.left.divisibility p n)) with | one | whole end.
   - ipso one.
   - let proof shared := gcd.right.divisibility p n.
@@ -5514,10 +5520,10 @@ Proof.
 Qed.
 
 (* Nat0.Law.fibonacci.coprimality *)
-Theorem coprimality : \forall (n : \Nat0), Coprime (fibonacci n) (fibonacci (\increment n)).
+Theorem coprimality : \forall (n : \Nat0), CoprimeTo (fibonacci n) (fibonacci (\increment n)).
 Proof.
   intros n.
-  unfold Coprime in |- *.
+  unfold CoprimeTo in |- *.
   lemma core
   : \forall (p : \Nat) (d : \Nat0),
       Divides d (\pi_1 (fibonacci_pair p))
@@ -5777,7 +5783,7 @@ Proof.
                 (gcd d (fibonacci (\increment ((a \div q) \mul (+ q)))))
                 g3 g2.
           let proof c1 := fibonacci.coprimality ((a \div q) \mul (+ q)).
-          unfold Coprime in c1.
+          unfold CoprimeTo in c1.
           leibniz c1 in g4.
           let proof facto := divisibility.antisymmetry
             g4
@@ -7398,8 +7404,13 @@ Instance Nat0_divides_partial_order
 #[export]
 Instance Nat0_min_max_bounded_below_lattice
   : Lattice.Bounded.Below (Closure.Reflexive Nat0.LessThan) (\min) (\max) Nat0.Zero :=
-  {| Lattice.Bounded.Below.lattice := Ordered_min_max_lattice
+  {| Lattice.Bounded.Below.lattice := Ordered.Law.lattice
   ; Lattice.Bounded.Below.bottom := Nat0.Law.order.bottom |}.
+
+#[export]
+Instance Nat0_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Nat0.LessThan) (\min) (\max) :=
+  Ordered.Law.lattice.distributivity.
 
 #[export]
 Instance Nat0_and_semigroup

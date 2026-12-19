@@ -172,7 +172,7 @@ Module Law. (* Monoid.Homomorphism.Law *)
 
 (* Monoid.Homomorphism.Law.identity *)
 Theorem identity
-  : \forall {A : \Universe} {op : A -> A -> A} {e : A}, Homomorphism op e op e (\fun (x : A) . x).
+  : \forall {A : \Universe} {op : A -> A -> A} {e : A}, Homomorphism op e op e (\identity).
 Proof.
   intros A op e.
   ipso {| semi_group_homomorphism :=Semi.Group.Homomorphism.Law.identity
@@ -186,7 +186,7 @@ Theorem composition
       {f : A -> B} {g : B -> C},
       Homomorphism op e op' e' f
       -> Homomorphism op' e' op'' e'' g
-      -> Homomorphism op e op'' e'' (\fun (x : A) . g (f x)).
+      -> Homomorphism op e op'' e'' (g \compose f).
 Proof.
   intros A B C op e op' e' op'' e'' f g F G.
   match &F with | fh fu end.
@@ -223,3 +223,16 @@ Existing Instance Monoid.Abelian.monoid.
 Existing Instance Monoid.Abelian.commutativity.
 #[export]
 Existing Instance Monoid.Homomorphism.semi_group_homomorphism.
+
+(* The functions from a type to itself, under composition. *)
+#[export]
+Instance Combinator_compose_monoid
+  : \forall {A : \Universe}, Monoid (A := A -> A) (\compose) (\identity) :=
+  \fun (A : \Universe) .
+    ({| Monoid.semi_group :=
+          {| Semi.Group.associativity :=
+            {| Associative.associativity := Combinator.Law.composition.associativity |} |}
+      ; Monoid.identity :=
+          \fun (f : A -> A) .
+            (Combinator.Law.composition.left.identity f)
+              \conj (Combinator.Law.composition.right.identity f) |}).

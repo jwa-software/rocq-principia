@@ -192,7 +192,13 @@ Notation "m >= n" := (LessThanOrEqualTo n m) (only parsing)
 Notation "'(<)'" := LessThan (only parsing)
   : principia_nat0_fast_scope.
 #[global]
+Notation "'(>)'" := (\swap LessThan) (only parsing)
+  : principia_nat0_fast_scope.
+#[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+  : principia_nat0_fast_scope.
+#[global]
+Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
   : principia_nat0_fast_scope.
 
 (* Nat0.Fast.equal_to *)
@@ -514,11 +520,6 @@ Definition gcd := \fun (a : Fast) (b : Fast) .
   | + q => Euclid.avec.fuel q a (+ q)
   end.
 
-(* Whether [a] and [b] share no divisor but one. *)
-(* Nat0.Fast.coprime *)
-(* [Fast -> Fast -> \Bool] *)
-Definition coprime := \fun (a : Fast) (b : Fast) . equal_to (gcd a b) (+ Nat.Fast.Unity).
-
 Module and. (* Nat0.Fast.and *)
 
 Module nat. (* Nat0.Fast.and.nat *)
@@ -758,6 +759,11 @@ Definition bit := \fun (n : Fast) (i : Fast) .
   | + (_ :: 1)%nat_fast => true
   end.
 
+(* Whether [a] and [b] share no divisor but one. *)
+(* Nat0.Fast.test.coprime *)
+(* [Fast -> Fast -> \Bool] *)
+Definition coprime := \fun (a : Fast) (b : Fast) . equal_to (gcd a b) (+ Nat.Fast.Unity).
+
 (* [n] above one is prime when no [d] from [2] with [d \mul d <= n] divides it;
  * the range [2, 2 \add n) holds every such [d].
  *)
@@ -795,8 +801,7 @@ Module numeral. (* Nat0.Fast.represent.numeral *)
 
 (* Nat0.Fast.represent.numeral.dec *)
 (* [Fast -> Literal.Unsigned] *)
-Definition dec := \fun (n : Fast) .
-  Literal.Unsigned.DEC (represent.dec n).
+Definition dec := Literal.Unsigned.DEC \compose represent.dec.
 
 End numeral. (* Nat0.Fast.represent.numeral *)
 
@@ -2331,10 +2336,10 @@ Qed.
 (* Nat0.Fast.Law.conversion.coprime *)
 Theorem coprime
   : \forall (a : Fast) (b : Fast),
-      coprime a b = Nat0.coprime (a \into \Nat0) (b \into \Nat0).
+      test.coprime a b = Nat0.test.coprime (a \into \Nat0) (b \into \Nat0).
 Proof.
   intros a b.
-  unfold coprime, Nat0.coprime in |- *.
+  unfold test.coprime, Nat0.test.coprime in |- *.
   leibniz
     -> (conversion.comparison.equality (Fast.gcd &a &b) (+ Nat.Fast.Unity)),
     -> (conversion.gcd &a &b)
@@ -4986,6 +4991,11 @@ Instance Nat0_Fast_min_semigroup
     := {| Associative.associativity := Ordered.Law.minimum.associativity |} |}.
 
 #[export]
+Instance Nat0_Fast_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Nat0.Fast.LessThan) (\min) (\max) :=
+  Ordered.Law.lattice.distributivity.
+
+#[export]
 Instance Nat0_Fast_max_monoid
   : Monoid (\max) Nat0.Fast.Zero :=
   {| Monoid.semi_group :=
@@ -5082,12 +5092,12 @@ Instance Nat0_Fast_xor_commutative
 
 #[export]
 Instance Nat0_Fast_xor_group
-  : Group (\xor) Nat0.Fast.Zero (\fun (n : \Nat0.Fast) . n) :=
+  : Group (\xor) Nat0.Fast.Zero (\identity) :=
   {| Group.monoid  := Nat0_Fast_xor_monoid
    ; Group.inverse := Nat0.Fast.Law.bitwise.xor.inverse |}.
 
 #[export]
 Instance Nat0_Fast_xor_abelian_group
-  : Group.Abelian (\xor) Nat0.Fast.Zero (\fun (n : \Nat0.Fast) . n) :=
+  : Group.Abelian (\xor) Nat0.Fast.Zero (\identity) :=
   {| Group.Abelian.group       := Nat0_Fast_xor_group
    ; Group.Abelian.commutativity := Nat0_Fast_xor_commutative |}.

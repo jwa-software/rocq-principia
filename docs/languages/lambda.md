@@ -92,8 +92,8 @@ In the second line, the free variable `0` of the term is `Index 1` under its bin
 The laws are stated for every renaming `r`, substitution `s` and term `t`, under `Lambda.Law.renaming` and `Lambda.Law.substitution`:
 
 - **`extensionality`**: two renamings, or two substitutions, that agree at every index give the same term. A law between two of them is stated at every index, since no layer but `Axioms` has the extensionality of functions.
-- **`identity`**: `rename (\fun n . n) t = t` and `substitute Index t = t`.
-- **`composition`**: two renamings, or two substitutions, done one after the other are one: `substitute s (substitute s' t) = substitute (\fun n . substitute s (s' n)) t`. `renaming.composition.substitution` and `substitution.composition.renaming` do the same for a renaming and a substitution.
+- **`identity`**: `rename (\identity) t = t` and `substitute Index t = t`.
+- **`composition`**: two renamings, or two substitutions, done one after the other are one: `substitute s (substitute s' t) = substitute (substitute s \compose s') t`. `renaming.composition.substitution` and `substitution.composition.renaming` do the same for a renaming and a substitution.
 
 ## Computing
 
@@ -139,17 +139,17 @@ A term does not carry its type. `Lambda.Simple.Typing c t a` says that the term 
 
 | Rule | `Typing c t a` holds when |
 |:---|:---|
-| `Typing.index` | `t` is `Index n` and `c n = Some a`. |
-| `Typing.application` | `t` is `Application f u`, `f` has the type `Arrow b a` and `u` has the type `b`. |
-| `Typing.abstraction` | `t` is `Abstraction u`, `a` is `Arrow a1 a2`, and `u` has the type `a2` in the context `Binding.De.Bruijn.extend (Some a1) c`, where its index `0` has the type `a1`. |
+| `Typing.Index` | `t` is `Index n` and `c n = Some a`. |
+| `Typing.Application` | `t` is `Application f u`, `f` has the type `Arrow b a` and `u` has the type `b`. |
+| `Typing.Abstraction` | `t` is `Abstraction u`, `a` is `Arrow a1 a2`, and `u` has the type `a2` in the context `Binding.De.Bruijn.extend (Some a1) c`, where its index `0` has the type `a1`. |
 
 ```
 From Principia Require Import Language.All.
 
 Example identity
   : Lambda.Simple.Typing (\fun (n : \Nat0) . None) \lambda<{ lambda . 0 }> \simple<{ 0 -> 0 }>
-  := Lambda.Simple.Typing.abstraction _ _ _ _
-       (Lambda.Simple.Typing.index _ 0%n0 _ (Identity.reflexivity _)).
+  := Lambda.Simple.Typing.Abstraction _ _ _ _
+       (Lambda.Simple.Typing.Index _ 0%n0 _ (Identity.reflexivity _)).
 ```
 
 `fun x . x` has the type `o -> o`. Its body `Index 0` has the type `o`, since the abstraction gives its index `0` the type `o`.
@@ -194,4 +194,4 @@ With them, every term with a type is reducible at its type, and so strongly norm
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-16*

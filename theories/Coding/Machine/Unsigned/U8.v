@@ -13,6 +13,8 @@ From Principia Require Import Coding.Machine.Modular.
 From Principia Require Import Coding.Machine.Unsigned.
 From Principia Require Import Coding.Machine.Word.W8.
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
@@ -179,7 +181,13 @@ Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
 Notation "'(<)'" := LessThan (only parsing)
   : principia_u8_scope.
 #[global]
+Notation "'(>)'" := (\swap LessThan) (only parsing)
+  : principia_u8_scope.
+#[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+  : principia_u8_scope.
+#[global]
+Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
   : principia_u8_scope.
 
 
@@ -261,6 +269,11 @@ Existing Instance U8.U8_comparable.
 Existing Instance U8.U8_hash.
 #[export]
 Existing Instance U8.U8_ordered.
+
+#[export]
+Instance U8_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive U8.LessThan) (\min) (\max) :=
+  Ordered.Law.lattice.distributivity.
 
 #[export]
 Instance U8_add_monoid

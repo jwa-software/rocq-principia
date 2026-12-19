@@ -35,11 +35,11 @@ Separation logic (Reynolds, O'Hearn) splits the heap instead:
 |:---|:---|
 | `Memory.Heap.empty` | The heap with no cell. |
 | `Memory.Heap.block a vs` | The cells `a`, `a \add 1`, ..., which hold the values of the non-empty list `vs` in order. |
-| `Memory.Heap.Disjoint h1 h2` | No address is a cell of both heaps. |
+| `Memory.Heap.DisjointFrom h1 h2` | No address is a cell of both heaps. |
 | `Memory.Heap.union h1 h2` | The cells of both heaps. |
 
 - **A heap is finite**, as a computer's memory is. A finite heap always has a free address, so an allocation always finds one.
-- **Two heaps with the same cells can be two values**, since the tree inside a `Map.Avl` can have more than one shape. The assertions compare heaps by `Map.Avl.Equivalent`, the same value at every address, never by `=`.
+- **Two heaps with the same cells can be two values**, since the tree inside a `Map.Avl` can have more than one shape. The assertions compare heaps by `Map.Avl.EquivalentTo`, the same value at every address, never by `=`.
 
 ```
 From Principia Require Import Language.All.
@@ -106,11 +106,11 @@ Example run
         \Conjunction t Y = 7%z
   := Exists.introduction _
        (Exists.introduction _
-         ((Imp.Pointer.Execution.sequence _ _ _ _ _ _ _
-             (Imp.Pointer.Execution.allocation
+         ((Imp.Pointer.Execution.Sequence _ _ _ _ _ _ _
+             (Imp.Pointer.Execution.Allocation
                X [Imp.Arithmetic.Number 7%z]%list_plus (\fun (n : \Nat0) . 0%z)
                Memory.Heap.empty 5%z (\fun (a : \Integer) . (Identity.reflexivity _) \disj _))
-             (Imp.Pointer.Execution.lookup
+             (Imp.Pointer.Execution.Lookup
                Y (Imp.Arithmetic.Location X)
                (Assignment.McCarthy.store (\fun (n : \Nat0) . 0%z) (X \assignment 5%z))
                (Memory.Heap.union Memory.Heap.empty (Memory.Heap.block 5%z [7%z]%list_plus))
@@ -124,7 +124,7 @@ A lookup in the empty heap faults:
 Example fault
   : Imp.Pointer.Execution \pointer<{ #Y := [3] }>
       (\fun (n : \Nat0) . 0%z) Memory.Heap.empty Imp.Pointer.Outcome.Fault
-  := Imp.Pointer.Execution.fault \pointer<{ #Y := [3] }> (\fun (n : \Nat0) . 0%z)
+  := Imp.Pointer.Execution.Fault \pointer<{ #Y := [3] }> (\fun (n : \Nat0) . 0%z)
        Memory.Heap.empty 3%z (Identity.reflexivity _) (Identity.reflexivity _).
 ```
 
@@ -158,16 +158,16 @@ The triple `{{ p }} c {{ q }}` is `Imp.Pointer.Separation.Valid p c q`: `c`, sta
 
 | Constructor | Textbook rule |
 |:---|:---|
-| `lookup` | `{e = a /\ a \|-> v} x := [e] {x = v /\ a \|-> v}` |
-| `mutation` | `{e \|-> -} [e] := e' {e \|-> e'}` |
-| `allocation` | `{emp /\ es = vs} x := cons(es) {x \|-> vs}` |
-| `deallocation` | `{e \|-> -} dispose e {emp}` |
-| `skip`, `assignment`, `composition`, `conditional`, `iteration`, `consequence` | As in `Imp`, with a heap in every assertion. |
-| `existential` | From `{p v} c {q}` for every `v`: `{exists v. p v} c {q}`. |
-| `frame` | From `{p} c {q}`: `{p ** r} c {q ** r}`, when `r` reads no location that `c` writes. |
+| `Lookup` | `{e = a /\ a \|-> v} x := [e] {x = v /\ a \|-> v}` |
+| `Mutation` | `{e \|-> -} [e] := e' {e \|-> e'}` |
+| `Allocation` | `{emp /\ es = vs} x := cons(es) {x \|-> vs}` |
+| `Deallocation` | `{e \|-> -} dispose e {emp}` |
+| `Skip`, `Assignment`, `Composition`, `Conditional`, `Iteration`, `Consequence` | As in `Imp`, with a heap in every assertion. |
+| `Existential` | From `{p v} c {q}` for every `v`: `{exists v. p v} c {q}`. |
+| `Frame` | From `{p} c {q}`: `{p ** r} c {q ** r}`, when `r` reads no location that `c` writes. |
 
 - **The small axioms** are the four rules on the heap. Each speaks of the cells its command uses and of no other cell; `a`, `v` and `vs` are values that the triple names.
-- **The side condition of the frame rule** is `Imp.Pointer.Assertion.Independent r c`: `r` cannot tell apart two states that agree outside the locations that `c` writes, `Imp.Pointer.Modifies c`.
+- **The side condition of the frame rule** is `Imp.Pointer.Assertion.IndependentOf r c`: `r` cannot tell apart two states that agree outside the locations that `c` writes, `Imp.Pointer.Modifies c`.
 
 **`Imp.Pointer.Separation.Law.frame`**: the frame rule holds of valid triples. **`Imp.Pointer.Separation.Law.soundness`**: every triple the rules give is valid.
 
@@ -175,7 +175,7 @@ The triple `{{ p }} c {{ q }}` is `Imp.Pointer.Separation.Valid p c q`: `c`, sta
 Imp.Pointer.Separation.Law.frame
   : \forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (r : Imp.Pointer.Assertion)
       (c : Imp.Pointer),
-      ({{ p }} c {{ q }})%imp_pointer -> Imp.Pointer.Assertion.Independent r c
+      ({{ p }} c {{ q }})%imp_pointer -> Imp.Pointer.Assertion.IndependentOf r c
       -> ({{ p ** r }} c {{ q ** r }})%imp_pointer
 
 Imp.Pointer.Separation.Law.soundness
@@ -193,14 +193,14 @@ The program swaps the values of the cells that `x` and `y` point to, with `t1` a
 { a |-> n ** b |-> m }
 ```
 
-`composition` joins four steps. In each step `frame` joins a small axiom with the rest of the heap, and `consequence` reshapes the assertions:
+`Composition` joins four steps. In each step `Frame` joins a small axiom with the rest of the heap, and `Consequence` reshapes the assertions:
 
 | Step | Command | Small axiom, on the cell | Frame |
 |:---|:---|:---|:---|
-| 1 | `t1 := [x]` | `lookup`, on `a` | `x = a`, `y = b`, `b \|-> n` |
-| 2 | `t2 := [y]` | `lookup`, on `b` | `x = a`, `y = b`, `t1 = m`, `a \|-> m` |
-| 3 | `[x] := t2` | `mutation`, on `a` | the values of `x`, `y`, `t1`, `t2`, and `b \|-> n` |
-| 4 | `[y] := t1` | `mutation`, on `b` | the values of `x`, `y`, `t1`, `t2`, and `a \|-> n` |
+| 1 | `t1 := [x]` | `Lookup`, on `a` | `x = a`, `y = b`, `b \|-> n` |
+| 2 | `t2 := [y]` | `Lookup`, on `b` | `x = a`, `y = b`, `t1 = m`, `a \|-> m` |
+| 3 | `[x] := t2` | `Mutation`, on `a` | the values of `x`, `y`, `t1`, `t2`, and `b \|-> n` |
+| 4 | `[y] := t1` | `Mutation`, on `b` | the values of `x`, `y`, `t1`, `t2`, and `a \|-> n` |
 
 Steps 2 and 4 use the cell on the right of `**`, so they first swap the two sides by `commutativity`. The whole derivation is the example `language_all_derives_imp_pointer_swap` in [`test/LanguageAll.v`](../../test/LanguageAll.v), with the locations `0` to `3` for `x`, `y`, `t1` and `t2`.
 
@@ -234,7 +234,7 @@ Imp.Pointer.Separation.Law.reversal.derivability
           (Imp.Pointer.Assertion.LinkedList (List.reverse vs) (Imp.Arithmetic.Location j))
 ```
 
-The loop keeps two lists apart: the list at `i`, not yet reversed, and the list at `j`, reversed so far, whose values together give `List.reverse vs`. A turn of the loop takes the first node off the list at `i` by `existential`, reads and rewrites its second cell by `lookup` and `mutation`, each joined to the rest of the heap by `frame`, and puts the node in front of the list at `j`. The example `language_all_derives_imp_pointer_reverse` in [`test/LanguageAll.v`](../../test/LanguageAll.v) reverses the list `1`, `2`.
+The loop keeps two lists apart: the list at `i`, not yet reversed, and the list at `j`, reversed so far, whose values together give `List.reverse vs`. A turn of the loop takes the first node off the list at `i` by `Existential`, reads and rewrites its second cell by `Lookup` and `Mutation`, each joined to the rest of the heap by `Frame`, and puts the node in front of the list at `j`. The example `language_all_derives_imp_pointer_reverse` in [`test/LanguageAll.v`](../../test/LanguageAll.v) reverses the list `1`, `2`.
 
 ## What it does not say
 
@@ -246,4 +246,4 @@ The loop keeps two lists apart: the list at `i`, not yet reversed, and the list 
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-17*

@@ -97,7 +97,7 @@ Module nat0 := Byte.represent.nat0. (* Word.W8.represent.nat0 *)
 (* The one byte, which every order lays out alike. *)
 (* Word.W8.represent.bytes *)
 (* [Endian -> W8 -> \List[Byte]] *)
-Definition bytes := \fun (e : Endian) (x : W8) . List.Cons x List.Nil.
+Definition bytes := \fun (e : Endian) (x : W8) . (x :: [])%list.
 
 End represent. (* Word.W8.represent *)
 
@@ -110,8 +110,8 @@ Module nat0 := Byte.interpret.nat0. (* Word.W8.interpret.nat0 *)
 (* [Endian -> \List[Byte] -> Option W8] *)
 Definition bytes := \fun (e : Endian) (l : \List[Byte]) .
   match l with
-  | List.Cons x List.Nil => Some x
-  | _                    => None
+  | (x :: [])%list => Some x
+  | _              => None
   end.
 
 End interpret. (* Word.W8.interpret *)

@@ -28,7 +28,7 @@ Compute Ascii.String.substring "Hello, World" 7%nat0_fast_decimal 5%nat0_fast_de
                                                               (* "World"%a *)
 Compute Ascii.String.case.en.upper "Hello, World".            (* "HELLO, WORLD"%a *)
 Compute "Apple"%a <=> "apple"%a.                            (* Comparison.Less *)
-Compute Ascii.String.test.member "b"%ac "abc"%a.              (* true *)
+Compute Ascii.String.belongs_to "b"%ac "abc"%a.              (* true *)
 Compute Ascii.String.interpret.dec (Nat0.Fast.represent.dec 1100%nat0_fast).
                                                               (* "12"%a *)
 Compute "ab"%utf8 \into Option Ascii.String.               (* Some "ab"%a *)
@@ -73,4 +73,4 @@ Compute "ab"%utf8 \into Option Ascii.String.               (* Some "ab"%a *)
 
 ---
 
-*Last revision: 2026-12-14*
+*Last revision: 2026-12-18*

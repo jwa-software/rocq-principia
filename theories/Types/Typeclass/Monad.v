@@ -23,7 +23,7 @@ Class T (F : \Universe -> \Universe) : \Universe :=
       bind (bind m f) g = bind m (\fun (a : A) . bind (f a) g)
   ; application
     : \forall (A : \Universe) (B : \Universe) (fs : F (A -> B)) (xs : F A),
-      fs \ap xs = bind fs (\fun (f : A -> B) . bind xs (\fun (x : A) . \pure (f x))) }.
+      fs \ap xs = bind fs (\fun (f : A -> B) . bind xs ((\pure) \compose f)) }.
 
 #[global]
 Arguments bind : simpl never.
@@ -60,13 +60,13 @@ End left. (* Monad.Law.binding.left *)
 Theorem mapping
   : \forall {F : \Universe -> \Universe} {T : Monad F} {A : \Universe} {B : \Universe} (f : A -> B)
       (m : F A),
-      f \map m = bind m (\fun (a : A) . \pure (f a)).
+      f \map m = bind m ((\pure) \compose f).
 Proof.
   intros F T A B f m.
   leibniz
     -> (Applicative.mapping &A &B &f &m),
     -> (Monad.application &A &B (\pure &f) &m),
-    -> (binding.left.identity &f (\fun (h : &A -> &B) . bind &m (\fun (a : &A) . \pure (h a))))
+    -> (binding.left.identity &f (\fun (h : &A -> &B) . bind &m ((\pure) \compose h)))
     in |- *.
   quod idem est.
 Qed.
@@ -79,7 +79,7 @@ Theorem identity
       bind m (\fun (a : A) . \pure a) = m.
 Proof.
   intros F T A m.
-  ipso (trans (symm (binding.mapping (\fun (a : &A) . a) &m)), (Functor.identity &A &m)).
+  ipso (trans (symm (binding.mapping (\identity) &m)), (Functor.identity &A &m)).
 Qed.
 
 End right. (* Monad.Law.binding.right *)

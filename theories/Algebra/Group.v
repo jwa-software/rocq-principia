@@ -364,7 +364,7 @@ Module Law. (* Group.Homomorphism.Law *)
 (* Group.Homomorphism.Law.identity *)
 Theorem identity
   : \forall {A : \Universe} {op : A -> A -> A} {e : A} {inv : A -> A},
-      Homomorphism op e inv op e inv (\fun (x : A) . x).
+      Homomorphism op e inv op e inv (\identity).
 Proof.
   intros A op e inv.
   ipso {| monoid_homomorphism :=Monoid.Homomorphism.Law.identity |}.
@@ -379,7 +379,7 @@ Theorem composition
       {f : A -> B} {g : B -> C},
       Homomorphism op e inv op' e' inv' f
       -> Homomorphism op' e' inv' op'' e'' inv'' g
-      -> Homomorphism op e inv op'' e'' inv'' (\fun (x : A) . g (f x)).
+      -> Homomorphism op e inv op'' e'' inv'' (g \compose f).
 Proof.
   intros A B C op e inv op' e' inv' op'' e'' inv'' f g F G.
   match &F with | fh end.

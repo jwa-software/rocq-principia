@@ -9,6 +9,8 @@ From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Ring.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Tactic.SIMPL.
 From Principia Require Import Tactic.UNFOLD.
@@ -378,7 +380,13 @@ Notation "m >= n" := (LessThanOrEqualTo n m) (only parsing)
 Notation "'(<)'" := LessThan (only parsing)
   : principia_integer_scope.
 #[global]
+Notation "'(>)'" := (\swap LessThan) (only parsing)
+  : principia_integer_scope.
+#[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+  : principia_integer_scope.
+#[global]
+Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
   : principia_integer_scope.
 
 (* Integer.equal_to *)
@@ -460,8 +468,13 @@ Definition Even := \fun (n : \Integer) . Divides (+ two) n.
 Definition Odd := \fun (n : \Integer) .
   \forsome (k : \Integer), ((+ two) \mul k) \add (+ Nat.One) = n.
 
-(* Divisibility and parity do not see the sign, so the deciders ask [Nat0]
- * about the magnitudes.
+(* Integer.CoprimeTo *)
+(* [\Integer -> \Integer -> \Prop] *)
+Definition CoprimeTo := \fun (a : \Integer) (b : \Integer) .
+  Nat0.gcd (abs a) (abs b) = Nat0.Positive Nat.One.
+
+(* Divisibility, parity and coprimality do not see the sign, so the deciders ask
+ * [Nat0] about the magnitudes.
  *)
 (* Integer.divides *)
 (* [\Integer -> \Integer -> \Bool] *)
@@ -471,22 +484,17 @@ Module test. (* Integer.test *)
 
 (* Integer.test.even *)
 (* [\Integer -> \Bool] *)
-Definition even := \fun (n : \Integer) . Nat0.test.even (abs n).
+Definition even := Nat0.test.even \compose abs.
 
 (* Integer.test.odd *)
 (* [\Integer -> \Bool] *)
-Definition odd := \fun (n : \Integer) . Nat0.test.odd (abs n).
+Definition odd := Nat0.test.odd \compose abs.
+
+(* Integer.test.coprime *)
+(* [\Integer -> \Integer -> \Bool] *)
+Definition coprime := \fun (a : \Integer) (b : \Integer) . Nat0.test.coprime (abs a) (abs b).
 
 End test. (* Integer.test *)
-
-(* Integer.Coprime *)
-(* [\Integer -> \Integer -> \Prop] *)
-Definition Coprime := \fun (a : \Integer) (b : \Integer) .
-  Nat0.gcd (abs a) (abs b) = Nat0.Positive Nat.One.
-
-(* Integer.coprime *)
-(* [\Integer -> \Integer -> \Bool] *)
-Definition coprime := \fun (a : \Integer) (b : \Integer) . Nat0.coprime (abs a) (abs b).
 
 Module Law1. (* Integer.Law *)
 
@@ -3503,10 +3511,10 @@ Module coprimality. (* Integer.Law.coprimality *)
 
 (* Integer.Law.coprimality.reflection *)
 Theorem reflection
-  : \forall (a : \Integer) (b : \Integer), coprime a b = true \Biconditional Coprime a b.
+  : \forall (a : \Integer) (b : \Integer), test.coprime a b = true \Biconditional CoprimeTo a b.
 Proof.
   intros a b.
-  unfold coprime, Coprime in |- *.
+  unfold test.coprime, CoprimeTo in |- *.
   ipso (Nat0.Law.coprimality.reflection (abs a) (abs b)).
 Qed.
 
@@ -3698,6 +3706,11 @@ Existing Instance Integer.Integer_comparable.
 Existing Instance Integer.Integer_hash.
 #[export]
 Existing Instance Integer.Integer_ordered.
+
+#[export]
+Instance Integer_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Integer.LessThan) (\min) (\max) :=
+  Ordered.Law.lattice.distributivity.
 
 #[export]
 Instance Integer_add_monoid : Monoid (\add) Integer.Zero :=

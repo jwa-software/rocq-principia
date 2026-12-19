@@ -2,6 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Import Algebra.Projection.
 From Principia Require Import Core.All.
 From Principia Require Import Types.Base.Unit.
 From Principia Require Import Types.Collection.List.Fixed.
@@ -55,10 +56,10 @@ Definition set := \fun {n : \Nat0} {A : \Universe} (i : \Nat0.Fast) (b : A) (x :
         | Nat0.Fast.Zero       => k (List.Fixed.Cons c b x')
         | Nat0.Fast.Positive _ =>
             go (Nat0.Fast.sub.saturating i 1%nat0_fast) x'
-              (\fun (y : Array (Nat0.decrement.saturating m) A) . k (List.Fixed.Cons c a y))
+              (k \compose List.Fixed.Cons c a)
         end
     end)
-    n i x (\fun (y : Array n A) . y).
+    n i x (\identity).
 
 #[global]
 Arguments set : simpl never.
@@ -89,7 +90,7 @@ Lemma loop
             | Nat0.Fast.Zero       => k (List.Fixed.Cons c b x')
             | Nat0.Fast.Positive _ =>
                 go (Nat0.Fast.sub.saturating i 1%nat0_fast) x'
-                  (\fun (y : Array (Nat0.decrement.saturating m) A) . k (List.Fixed.Cons c a y))
+                  (k \compose List.Fixed.Cons c a)
             end
         end)
         m i x k
@@ -143,7 +144,7 @@ End case. (* Array.Law.setting.case *)
 (* Array.Law.setting.retrieval *)
 Theorem retrieval
   : \forall {n : \Nat0} {A : \Universe} (i : \Nat0.Fast) (b : A) (x : Array n A),
-      get i (set i b x) = (\fun (_ : A) . b) \map (get i x).
+      get i (set i b x) = ((\left) b) \map (get i x).
 Proof.
   intros n A i b x.
   extro &b.

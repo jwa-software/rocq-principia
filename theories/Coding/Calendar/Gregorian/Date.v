@@ -5,6 +5,8 @@
 From Principia Require Import Coding.Calendar.Month.
 From Principia Require Import Coding.Calendar.Weekday.
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Former.Assert.
@@ -467,7 +469,7 @@ End day's. (* Date.day's *)
 
 (* Date.weekday *)
 (* [Date -> Weekday] *)
-Definition weekday := \fun (x : Date) . day's.weekday.number (day.number x).
+Definition weekday := day's.weekday.number \compose day.number.
 
 (* Date.equal_to *)
 (* [Date -> Date -> \Bool] *)
@@ -521,6 +523,19 @@ Notation "x1 > x2" := (Precedes x2 x1) (only parsing)
   : principia_date_scope.
 #[global]
 Notation "x1 >= x2" := (PrecedesOrEqualTo x2 x1) (only parsing)
+  : principia_date_scope.
+
+#[global]
+Notation "'(<)'" := Precedes (only parsing)
+  : principia_date_scope.
+#[global]
+Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
+  : principia_date_scope.
+#[global]
+Notation "'(>)'" := (\swap Precedes) (only parsing)
+  : principia_date_scope.
+#[global]
+Notation "'(>=)'" := (\swap PrecedesOrEqualTo) (only parsing)
   : principia_date_scope.
 
 Module Law1. (* Date.Law *)
@@ -5306,3 +5321,8 @@ Existing Instance Date.Date_comparable.
 Existing Instance Date.Date_hash.
 #[export]
 Existing Instance Date.Date_ordered.
+
+#[export]
+Instance Date_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Date.Precedes) (\min) (\max) :=
+  Ordered.Law.lattice.distributivity.

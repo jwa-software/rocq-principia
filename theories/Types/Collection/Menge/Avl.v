@@ -4,7 +4,6 @@
 
 From Principia Require Import Algebra.Projection.
 From Principia Require Import Core.All.
-From Principia Require Import Relation.Equivalence.
 From Principia Require Import Relation.Lattice.
 From Principia Require Import Relation.Reflexive.
 From Principia Require Import Relation.Symmetric.
@@ -17,15 +16,17 @@ From Principia Require Import Types.Collection.Map.Avl.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
+From Principia Require Import Types.Typeclass.Inclusion.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Setoid.Decidable.
 From Principia Require Import Types.Typeclass.Sized.
 
 #[local]
@@ -134,7 +135,7 @@ Instance List_into_menge_avl
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Into.into :=
         \fun (l : \List[A]) .
-          List.fold.left (\fun (s : Avl A) (a : A) . insert a s) \empty l |}).
+          List.fold.left (\swap insert) \empty l |}).
 
 (* The set of the elements written, in any order and with repeats: [{ 3, 1, 3 }] holds [1] and
  * [3].
@@ -174,60 +175,49 @@ Definition fold
   | Menge.Avl.introduction m => Map.Avl.fold (\fun (b : B) (a : A) (_ : \Unit) . f b a) z m
   end.
 
-Module test. (* Menge.Avl.test *)
-
 (* Whether [a] is an element of [s]. *)
-(* Menge.Avl.test.member *)
+(* Menge.Avl.belongs_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *   Ordered R -> A -> Menge.Avl A -> \Bool]
  *)
-Definition member
+Definition belongs_to
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (s : Avl A) .
   match s with
-  | Menge.Avl.introduction m => Map.Avl.test.member a m
+  | Menge.Avl.introduction m => Map.Avl.belongs_to a m
   end.
 
 (* Whether every element of [s] is in [t]. *)
-(* Menge.Avl.test.included *)
+(* Menge.Avl.included_in *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *   Ordered R -> Menge.Avl A -> Menge.Avl A -> \Bool]
  *)
-Definition included
+Definition included_in
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A)
       (t : Avl A) .
   match s, t with
-  | Menge.Avl.introduction m1, Menge.Avl.introduction m2 => Map.Avl.test.included m1 m2
+  | Menge.Avl.introduction m1, Menge.Avl.introduction m2 => Map.Avl.included_in m1 m2
   end.
 
-End test. (* Menge.Avl.test *)
-
-(* [a] is an element of [s], which [test.member] decides. *)
-(* Menge.Avl.Contains *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *   Ordered R -> A -> Menge.Avl A -> \Prop]
- *)
-Definition Contains
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
-      (s : Avl A) .
-  test.member a s = true.
-
+(* [a] is an element of [s], which [belongs_to] decides. *)
 #[export]
-Instance Menge_Avl_container
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
-      {O : Ordered R}, Container (Avl A) A :=
+Instance Menge_Avl_membership
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Membership (Avl A) A :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Container.Contains := @Contains A E R O |}).
+    ({| Membership.BelongsTo :=
+          \fun (a : A) (s : Avl A) .
+            belongs_to a s = true |}).
 
 (* Every element of [s] is in [t]. *)
-(* Menge.Avl.Included *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *   Ordered R -> Menge.Avl A -> Menge.Avl A -> \Prop]
- *)
-Definition Included
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A)
-      (t : Avl A) .
-  \forall (a : A), a \in s -> a \in t.
+#[export]
+Instance Menge_Avl_inclusion
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Inclusion (Avl A) :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Inclusion.IncludedIn :=
+          \fun (s : Avl A) (t : Avl A) .
+            \forall (a : A), a \in s -> a \in t |}).
 
 (* The elements of [s] or of [t]. *)
 (* Menge.Avl.union *)
@@ -250,6 +240,12 @@ Notation "s ++ t" := (Menge.Avl.union s t)
 #[global]
 Notation "s \union t" := (Menge.Avl.union s t)
   (at level 60, right associativity, only parsing)
+  : principia_menge_avl_scope.
+#[global]
+Notation "( ++ )" := Menge.Avl.union (only parsing)
+  : principia_menge_avl_scope.
+#[global]
+Notation "( \union )" := Menge.Avl.union (only parsing)
   : principia_menge_avl_scope.
 
 (* The elements of both [s] and [t]. *)
@@ -275,6 +271,12 @@ Notation "s ** t" := (Menge.Avl.intersection s t)
 Notation "s \intersection t" := (Menge.Avl.intersection s t)
   (at level 40, left associativity, only parsing)
   : principia_menge_avl_scope.
+#[global]
+Notation "( ** )" := Menge.Avl.intersection (only parsing)
+  : principia_menge_avl_scope.
+#[global]
+Notation "( \intersection )" := Menge.Avl.intersection (only parsing)
+  : principia_menge_avl_scope.
 
 (* The elements of [s] that are not in [t]. *)
 (* Menge.Avl.difference *)
@@ -284,7 +286,7 @@ Notation "s \intersection t" := (Menge.Avl.intersection s t)
 Definition difference
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A)
       (t : Avl A) .
-  filter (\fun (a : A) . \not (test.member a t)) s.
+  filter (\fun (a : A) . \not (belongs_to a t)) s.
 
 #[global]
 Notation "s -- t" := (Menge.Avl.difference s t)
@@ -295,6 +297,12 @@ Notation "s -- t" := (Menge.Avl.difference s t)
 #[global]
 Notation "s \difference t" := (Menge.Avl.difference s t)
   (at level 50, left associativity, only parsing)
+  : principia_menge_avl_scope.
+#[global]
+Notation "( -- )" := Menge.Avl.difference (only parsing)
+  : principia_menge_avl_scope.
+#[global]
+Notation "( \difference )" := Menge.Avl.difference (only parsing)
   : principia_menge_avl_scope.
 
 (* The smallest element; [None] on the empty set. *)
@@ -344,11 +352,11 @@ Definition ceiling
   end.
 
 (* [s] and [t] hold the same elements. *)
-(* Menge.Avl.Equivalent *)
+(* Menge.Avl.EquivalentTo *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *   Ordered R -> Menge.Avl A -> Menge.Avl A -> \Prop]
  *)
-Definition Equivalent
+Definition EquivalentTo
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A)
       (t : Avl A) .
   \forall (a : A), a \in s \Biconditional a \in t.
@@ -442,7 +450,7 @@ Module membership. (* Menge.Avl.Law.membership *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : Avl A),
-      test.member a s = true \Biconditional a \in s.
+      belongs_to a s = true \Biconditional a \in s.
 Proof.
   intros A E R O a s.
   divide et impera; ut supra.
@@ -467,10 +475,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : Avl A) (s' : Avl A),
-      Equivalent s s' -> Equivalent (insert a s) (insert a s').
+      EquivalentTo s s' -> EquivalentTo (insert a s) (insert a s').
 Proof.
   intros A E R O a s s' h.
-  unfold Equivalent in &h |- *.
+  unfold EquivalentTo in &h |- *.
   intro b.
   let proof l := insertion.membership &a &b &s.
   let proof r := insertion.membership &a &b &s'.
@@ -496,11 +504,11 @@ Module iteration. (* Menge.Avl.Law.insertion.iteration *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s0 : Avl A) (k : \List[A]),
-      a \in List.fold.left (\fun (u : Avl A) (b : A) . insert b u) s0 k
+      a \in List.fold.left (\swap insert) s0 k
       \Biconditional a \in s0 \Disjunction a \in k.
 Proof.
   intros A E R O a s0 k.
-  let ins := \fun (u : Avl &A) (b : &A) . insert b u.
+  let ins : Avl &A -> &A -> Avl &A := (\swap insert).
   let &ins in |- *.
   extro &s0.
   match &k with | | b k' by IH end by List.induction.
@@ -535,7 +543,8 @@ Proof.
       match &d with | c0 | d' end.
       * modus aequans &m, (_ \disj &c0) |- c1.
         ipso (modus aequans &i, (&c1 \disj _)).
-      * match &d' with | e | ck end.
+      * leibniz (List.Law.membership.case.recurrence &a &b &k') in &d'.
+        match &d' with | e | ck end.
         --
           modus aequans &m, (&e \disj _) |- c1.
           ipso (modus aequans &i, (&c1 \disj _)).
@@ -577,10 +586,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (p : A -> \Bool) (s : Avl A) (s' : Avl A),
-      Equivalent s s' -> Equivalent (filter p s) (filter p s').
+      EquivalentTo s s' -> EquivalentTo (filter p s) (filter p s').
 Proof.
   intros A E R O p s s' h.
-  unfold Equivalent in &h |- *.
+  unfold EquivalentTo in &h |- *.
   intro b.
   let proof l := filtering.membership &p &b &s.
   let proof r := filtering.membership &p &b &s'.
@@ -614,10 +623,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : Avl A) (s' : Avl A),
-      Equivalent s s' -> Equivalent (remove a s) (remove a s').
+      EquivalentTo s s' -> EquivalentTo (remove a s) (remove a s').
 Proof.
   intros A E R O a s s' h.
-  unfold Equivalent in &h |- *.
+  unfold EquivalentTo in &h |- *.
   intro b.
   let proof l := removal.membership &a &b &s.
   let proof r := removal.membership &a &b &s'.
@@ -652,10 +661,9 @@ Qed.
 Theorem supremum
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A) (u : Avl A),
-      Included (union s t) u \Biconditional (Included s u \Conjunction Included t u).
+      union s t \included_in u \Biconditional (s \included_in u \Conjunction t \included_in u).
 Proof.
   intros A E R O s t u.
-  unfold Included in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -676,10 +684,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (s' : Avl A) (t : Avl A) (t' : Avl A),
-      Equivalent s s' -> Equivalent t t' -> Equivalent (union s t) (union s' t').
+      EquivalentTo s s' -> EquivalentTo t t' -> EquivalentTo (union s t) (union s' t').
 Proof.
   intros A E R O s s' t t' es et.
-  unfold Equivalent in &es, &et |- *.
+  unfold EquivalentTo in &es, &et |- *.
   intro b.
   let proof l := union.membership &b &s &t.
   let proof r := union.membership &b &s' &t'.
@@ -716,10 +724,10 @@ Qed.
 Theorem infimum
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A) (u : Avl A),
-      Included u (intersection s t) \Biconditional (Included u s \Conjunction Included u t).
+      u \included_in intersection s t
+      \Biconditional (u \included_in s \Conjunction u \included_in t).
 Proof.
   intros A E R O s t u.
-  unfold Included in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -741,10 +749,11 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (s' : Avl A) (t : Avl A) (t' : Avl A),
-      Equivalent s s' -> Equivalent t t' -> Equivalent (intersection s t) (intersection s' t').
+      EquivalentTo s s' -> EquivalentTo t t'
+      -> EquivalentTo (intersection s t) (intersection s' t').
 Proof.
   intros A E R O s s' t t' es et.
-  unfold Equivalent in &es, &et |- *.
+  unfold EquivalentTo in &es, &et |- *.
   intro b.
   let proof l := intersection.membership &b &s &t.
   let proof r := intersection.membership &b &s' &t'.
@@ -770,12 +779,11 @@ Module over. (* Menge.Avl.Law.intersection.left.distributivity.over *)
 Theorem union
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A) (u : Avl A),
-      Included (intersection s (union t u)) (union (intersection s t) (intersection s u))
-      \Conjunction Included (union (intersection s t) (intersection s u))
-                    (intersection s (union t u)).
+      intersection s (union t u) \included_in union (intersection s t) (intersection s u)
+      \Conjunction union (intersection s t) (intersection s u)
+                    \included_in intersection s (union t u).
 Proof.
   intros A E R O s t u.
-  unfold Included in |- *.
   divide et impera.
   - intros a h.
     modus aequans (intersection.membership &a &s (union &t &u)), &h |- both.
@@ -820,8 +828,8 @@ Theorem membership
       b \in difference s t \Biconditional b \in s \Conjunction b \notin t.
 Proof.
   intros A E R O b s t.
-  let proof f := filtering.membership (\fun (a : &A) . \not (test.member a &t)) &b &s.
-  let proof n := Bool.Law.not.truth.specification (test.member &b &t).
+  let proof f := filtering.membership (\fun (a : &A) . \not (belongs_to a &t)) &b &s.
+  let proof n := Bool.Law.not.truth.specification (belongs_to &b &t).
   divide et impera.
   - intro h.
     modus aequans &f, &h |- both.
@@ -831,7 +839,7 @@ Proof.
     {
       intro ct.
       let proof tb
-        : test.member &b &t = true
+        : belongs_to &b &t = true
         := &ct.
       leibniz &fb in &tb.
       ex &tb quodlibet.
@@ -839,9 +847,9 @@ Proof.
     conj &c, &absent.
   - intro h.
     match &h with | c absent end.
-    lemma fb : test.member &b &t = false.
+    lemma fb : belongs_to &b &t = false.
     {
-      match (Bool.Law.dichotomy (test.member &b &t)) with | tb | fb end.
+      match (Bool.Law.dichotomy (belongs_to &b &t)) with | tb | fb end.
       - let proof falso := &absent &tb.
         ex &falso quodlibet.
       - ipso &fb.
@@ -853,10 +861,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (s' : Avl A) (t : Avl A) (t' : Avl A),
-      Equivalent s s' -> Equivalent t t' -> Equivalent (difference s t) (difference s' t').
+      EquivalentTo s s' -> EquivalentTo t t' -> EquivalentTo (difference s t) (difference s' t').
 Proof.
   intros A E R O s s' t t' es et.
-  unfold Equivalent in &es, &et |- *.
+  unfold EquivalentTo in &es, &et |- *.
   intro b.
   let proof l := difference.membership &b &s &t.
   let proof r := difference.membership &b &s' &t'.
@@ -941,7 +949,7 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A),
-      Equivalent s t -> (s \into \List[A]) = (t \into \List[A]).
+      EquivalentTo s t -> (s \into \List[A]) = (t \into \List[A]).
 Proof.
   intros A E R O s t h.
   lemma same
@@ -991,7 +999,7 @@ Module size. (* Menge.Avl.Law.size *)
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A),
-      Equivalent s t -> \cardinality s = \cardinality t.
+      EquivalentTo s t -> \cardinality s = \cardinality t.
 Proof.
   intros A E R O s t h.
   leibniz
@@ -1006,11 +1014,22 @@ End size. (* Menge.Avl.Law.size *)
 
 Module inclusion. (* Menge.Avl.Law.inclusion *)
 
+(* Menge.Avl.Law.inclusion.specification *)
+Theorem specification
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (s : Avl A) (t : Avl A),
+      s \included_in t
+      \Biconditional (\forall (a : A), a \in s -> a \in t).
+Proof.
+  intros A E R O s t.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
 (* Menge.Avl.Law.inclusion.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A),
-      test.included s t = true \Biconditional Included s t.
+      included_in s t = true \Biconditional s \included_in t.
 Proof.
   intros A E R O s t.
   match &s : Avl with | introduction m1 end.
@@ -1019,16 +1038,12 @@ Proof.
   divide et impera.
   - intro h.
     modus aequans &r, &h |- i.
-    unfold Map.Avl.Included in &i.
-    unfold Included in |- *.
     intros a c.
     let proof f := modus aequans (membership_retrieval &a &m1), &c.
     ipso (modus aequans (membership_retrieval &a &m2), (&i &a Unit.introduction &f)).
   - intro h.
-    unfold Included in &h.
-    lemma i : Map.Avl.Included &m1 &m2.
+    lemma i : &m1 \included_in &m2.
     {
-      unfold Map.Avl.Included in |- *.
       intros a u f.
       match &u : Unit with | introduction end.
       let proof c := modus aequans (membership_retrieval &a &m1), &f.
@@ -1040,10 +1055,9 @@ Qed.
 (* Menge.Avl.Law.inclusion.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A),
-      Included s s.
+      s \included_in s.
 Proof.
   intros A E R O s.
-  unfold Included in |- *.
   intros a c.
   ipso &c.
 Qed.
@@ -1052,10 +1066,9 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A) (u : Avl A),
-      Included s t -> Included t u -> Included s u.
+      s \included_in t -> t \included_in u -> s \included_in u.
 Proof.
   intros A E R O s t u st tu.
-  unfold Included in &st, &tu |- *.
   intros a c.
   ipso (&tu &a (&st &a &c)).
 Qed.
@@ -1063,10 +1076,9 @@ Qed.
 (* Menge.Avl.Law.inclusion.bottom *)
 Theorem bottom
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A),
-      Included \empty s.
+      \empty \included_in s.
 Proof.
   intros A E R O s.
-  unfold Included in |- *.
   intros a c.
   let proof falso := empty.membership &a &c.
   ex &falso quodlibet.
@@ -1079,10 +1091,10 @@ Module equivalence. (* Menge.Avl.Law.equivalence *)
 (* Menge.Avl.Law.equivalence.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A),
-      Equivalent s s.
+      EquivalentTo s s.
 Proof.
   intros A E R O s.
-  unfold Equivalent in |- *.
+  unfold EquivalentTo in |- *.
   intro a.
   ipso (Biconditional.Law.reflexivity (&a \in &s)).
 Qed.
@@ -1091,10 +1103,10 @@ Qed.
 Theorem symmetry
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A),
-      Equivalent s t -> Equivalent t s.
+      EquivalentTo s t -> EquivalentTo t s.
 Proof.
   intros A E R O s t h.
-  unfold Equivalent in &h |- *.
+  unfold EquivalentTo in &h |- *.
   intro a.
   ipso (Biconditional.Law.symmetry (&h &a)).
 Qed.
@@ -1103,10 +1115,10 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A) (u : Avl A),
-      Equivalent s t -> Equivalent t u -> Equivalent s u.
+      EquivalentTo s t -> EquivalentTo t u -> EquivalentTo s u.
 Proof.
   intros A E R O s t u st tu.
-  unfold Equivalent in &st, &tu |- *.
+  unfold EquivalentTo in &st, &tu |- *.
   intro a.
   ipso (Biconditional.Law.transitivity (&st &a) (&tu &a)).
 Qed.
@@ -1119,7 +1131,7 @@ Module equality. (* Menge.Avl.Law.equality *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A),
-      equal_to s t = true \Biconditional Equivalent s t.
+      equal_to s t = true \Biconditional EquivalentTo s t.
 Proof.
   intros A E R O s t.
   match &s : Avl with | introduction m1 end.
@@ -1128,18 +1140,18 @@ Proof.
   divide et impera.
   - intro h.
     modus aequans &r, &h |- k.
-    unfold Map.Avl.Equivalent in &k.
-    unfold Equivalent in |- *.
+    unfold Map.Avl.EquivalentTo in &k.
+    unfold EquivalentTo in |- *.
     intro a.
     let proof e1 := membership_retrieval &a &m1.
     let proof e2 := membership_retrieval &a &m2.
     leibniz (&k &a) in &e1.
     ipso (Biconditional.Law.transitivity &e1 (Biconditional.Law.symmetry &e2)).
   - intro h.
-    unfold Equivalent in &h.
-    lemma k : Map.Avl.Equivalent &m1 &m2.
+    unfold EquivalentTo in &h.
+    lemma k : Map.Avl.EquivalentTo &m1 &m2.
     {
-      unfold Map.Avl.Equivalent in |- *.
+      unfold Map.Avl.EquivalentTo in |- *.
       intro a.
       let proof e := &h &a.
       match (Map.Avl.find &a &m1) with | | u end |- f1.
@@ -1199,28 +1211,31 @@ Existing Instance Menge.Avl.Menge_Avl_iterable.
 Existing Instance Menge.Avl.Menge_Avl_sized.
 
 #[export]
-Existing Instance Menge.Avl.Menge_Avl_container.
+Existing Instance Menge.Avl.Menge_Avl_inclusion.
+
+#[export]
+Existing Instance Menge.Avl.Menge_Avl_membership.
 
 #[export]
 Existing Instance Menge.Avl.Menge_Avl_emptiable.
 
 #[export]
-Instance Menge_Avl_Equivalent_equivalence
+Instance Menge_Avl_EquivalentTo_setoid
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Equivalence (@Menge.Avl.Equivalent A E R O) :=
+      Setoid (@Menge.Avl.EquivalentTo A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Equivalence.reflexivity :=
+    ({| Setoid.reflexivity :=
           {| Reflexive.reflexivity := Menge.Avl.Law.equivalence.reflexivity |}
-      ; Equivalence.symmetry :=
+      ; Setoid.symmetry :=
           {| Symmetric.symmetry := Menge.Avl.Law.equivalence.symmetry |}
-      ; Equivalence.transitivity :=
+      ; Setoid.transitivity :=
           {| Transitive.transitivity := Menge.Avl.Law.equivalence.transitivity |} |}).
 
 (* Two sets are equivalent when they hold the same elements, which [==] decides. *)
 #[export]
-Instance Menge_Avl_Equivalent_setoid_decidable
+Instance Menge_Avl_EquivalentTo_setoid_decidable
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      \Setoid.Decidable (@Menge.Avl.Equivalent A E R O) :=
+      \Setoid.Decidable (@Menge.Avl.EquivalentTo A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Setoid.Decidable.equal_to := @Menge.Avl.equal_to A E R O
       ; Setoid.Decidable.reflection := @Menge.Avl.Law.equality.reflection A E R O |}).
@@ -1233,14 +1248,14 @@ Instance Menge_Avl_hash
     ({| Hash.absorb :=
           \fun (S : \Universe) (Code : \Universe) (H : Hasher S Code) . Menge.Avl.hash.absorb |}).
 
-(* Under [Included], [intersection] is the greatest lower bound and [union] the least upper
+(* Under inclusion, [intersection] is the greatest lower bound and [union] the least upper
  * bound.
  *)
 #[export]
 Instance Menge_Avl_intersection_union_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Lattice (@Menge.Avl.Included A E R O) (@Menge.Avl.intersection A E R O)
-        (@Menge.Avl.union A E R O) :=
+      Lattice ((\included_in) : Menge.Avl A -> Menge.Avl A -> \Prop)
+        (@Menge.Avl.intersection A E R O) (@Menge.Avl.union A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.pre_order :=
           {| Order.Pre.reflexivity :=
@@ -1254,7 +1269,7 @@ Instance Menge_Avl_intersection_union_lattice
 #[export]
 Instance Menge_Avl_intersection_union_bounded_below_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Lattice.Bounded.Below (@Menge.Avl.Included A E R O)
+      Lattice.Bounded.Below ((\included_in) : Menge.Avl A -> Menge.Avl A -> \Prop)
         (@Menge.Avl.intersection A E R O) (@Menge.Avl.union A E R O)
         \empty :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
@@ -1264,7 +1279,7 @@ Instance Menge_Avl_intersection_union_bounded_below_lattice
 #[export]
 Instance Menge_Avl_intersection_union_distributive_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Lattice.Distributive (@Menge.Avl.Included A E R O)
+      Lattice.Distributive ((\included_in) : Menge.Avl A -> Menge.Avl A -> \Prop)
         (@Menge.Avl.intersection A E R O) (@Menge.Avl.union A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Distributive.lattice := Menge_Avl_intersection_union_lattice

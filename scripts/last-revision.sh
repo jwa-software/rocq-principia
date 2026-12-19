@@ -2,8 +2,9 @@
 # SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
 # SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
-# Check the footer of the documents: README.md, COMMERCIAL.md, CLA.md and
-# every Markdown file under docs/.
+# Check the footer of the documents: README.md, COMMERCIAL.md, CLA.md,
+# CONTRIBUTING.md, STYLE.md and every Markdown file under docs/ as it stands
+# on the disk, a new one that git does not track yet included.
 #
 #   sh scripts/last-revision.sh           every document ends with a footer
 #   sh scripts/last-revision.sh <base>    and a document whose text differs
@@ -43,7 +44,12 @@ if [ -n "$base" ]; then
   fork="$(git merge-base "$base" HEAD)"
 fi
 
-for file in README.md COMMERCIAL.md CLA.md $(git ls-files -- 'docs/*.md'); do
+for file in README.md COMMERCIAL.md CLA.md CONTRIBUTING.md STYLE.md \
+    $(git ls-files --cached --others --exclude-standard -- 'docs/*.md'); do
+  # git still lists a document deleted from the disk until the deletion is staged.
+  case "$file" in
+    docs/*) [ -f "$file" ] || continue ;;
+  esac
   if [ "$(text < "$file" | wc -l)" -eq "$(wc -l < "$file")" ]; then
     echo "last-revision: $file does not end with a footer"
     status=1

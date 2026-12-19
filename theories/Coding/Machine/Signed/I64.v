@@ -13,6 +13,8 @@ From Principia Require Import Coding.Machine.Modular.
 From Principia Require Import Coding.Machine.Signed.
 From Principia Require Import Coding.Machine.Word.W64.
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
@@ -234,7 +236,13 @@ Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
 Notation "'(<)'" := LessThan (only parsing)
   : principia_i64_scope.
 #[global]
+Notation "'(>)'" := (\swap LessThan) (only parsing)
+  : principia_i64_scope.
+#[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+  : principia_i64_scope.
+#[global]
+Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
   : principia_i64_scope.
 
 
@@ -311,6 +319,11 @@ Existing Instance I64.I64_comparable.
 Existing Instance I64.I64_hash.
 #[export]
 Existing Instance I64.I64_ordered.
+
+#[export]
+Instance I64_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive I64.LessThan) (\min) (\max) :=
+  Ordered.Law.lattice.distributivity.
 
 #[export]
 Instance I64_add_monoid

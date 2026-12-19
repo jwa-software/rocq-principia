@@ -22,11 +22,11 @@ Class T (F : \Universe -> \Universe) : \Universe :=
       F (A -> B) -> F A -> F B
   ; identity
     : \forall (A : \Universe) (x : F A),
-      ap (pure (\fun (a : A) . a)) x = x
+      ap (pure (\identity)) x = x
   ; composition
     : \forall (A : \Universe) (B : \Universe) (C : \Universe) (u : F (B -> C)) (v : F (A -> B))
         (w : F A),
-      ap (ap (ap (pure (\fun (g : B -> C) (f : A -> B) (a : A) . g (f a))) u) v) w = ap u (ap v w)
+      ap (ap (ap (pure (\compose)) u) v) w = ap u (ap v w)
   ; homomorphism
     : \forall (A : \Universe) (B : \Universe) (f : A -> B) (a : A),
       ap (pure f) (pure a) = pure (f a)
@@ -90,15 +90,15 @@ Module application. (* Applicative.Law.application *)
 Theorem naturality
   : \forall {F : \Universe -> \Universe} {T : Applicative F} {A : \Universe} {B : \Universe}
       {C : \Universe} (g : B -> C) (u : F (A -> B)) (v : F A),
-      g \map (ap u v) = ap ((\fun (f : A -> B) (a : A) . g (f a)) \map u) v.
+      g \map (ap u v) = ap (((\compose) g) \map u) v.
 Proof.
   intros F T A B C g u v.
   leibniz (Applicative.mapping &B &C &g (ap &u &v)) in |- *.
   leibniz (symm (Applicative.composition &A &B &C (pure (F := &F) &g) &u &v)) in |- *.
   leibniz
     -> (Applicative.homomorphism (F := &F) (&B -> &C) ((&A -> &B) -> &A -> &C)
-      (\fun (g' : &B -> &C) (f : &A -> &B) (a : &A) . g' (f a)) &g),
-    -> (Applicative.mapping (&A -> &B) (&A -> &C) (\fun (f : &A -> &B) (a : &A) . &g (f a)) &u)
+      (\compose) &g),
+    -> (Applicative.mapping (&A -> &B) (&A -> &C) ((\compose) &g) &u)
     in |- *.
   quod idem est.
 Qed.

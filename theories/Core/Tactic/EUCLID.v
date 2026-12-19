@@ -119,104 +119,104 @@ Arguments Related {A} _.
 (* One reason of a step, as it was written. *)
 (* EUCLID.Reason *)
 Inductive Reason : \Universe :=
-  | proof      : \forall {P : \Prop} (_ : P), Reason
-  | definition : Reason.
+  | Proof       : \forall {P : \Prop} (_ : P), Reason
+  | Computation : Reason.
 
 (* What follows a [per]: the reasons of the step it closes, then the steps
  * after it, each with its relation and its formula.
  *)
 (* EUCLID.Tail *)
 Inductive Tail (A : \Universe) : \Universe :=
-  | last : \forall (_ : Reason), Tail A
-  | more : \forall (_ : Reason) (_ : Tail A), Tail A
-  | step : \forall (_ : Reason) (_ : Relation A) (_ : A) (_ : Tail A), Tail A.
+  | Last : \forall (_ : Reason), Tail A
+  | More : \forall (_ : Reason) (_ : Tail A), Tail A
+  | Step : \forall (_ : Reason) (_ : Relation A) (_ : A) (_ : Tail A), Tail A.
 
 #[global]
-Arguments last {A} _.
+Arguments Last {A} _.
 #[global]
-Arguments more {A} _ _.
+Arguments More {A} _ _.
 #[global]
-Arguments step {A} _ _ _ _.
+Arguments Step {A} _ _ _ _.
 
 (* A chain as it was written, before any proof: the first formula, the
  * first step, and the rest. Every formula has the one type [A].
  *)
 (* EUCLID.Chain *)
 Inductive Chain : \Universe :=
-  | start : \forall {A : \Universe} (_ : A) (_ : Relation A) (_ : A) (_ : Tail A), Chain.
+  | Start : \forall {A : \Universe} (_ : A) (_ : Relation A) (_ : A) (_ : Tail A), Chain.
 
 End EUCLID. (* EUCLID *)
 
 #[global]
-Notation "j" := (EUCLID.proof j)
+Notation "j" := (EUCLID.Proof j)
   (in custom euclid_reason at level 69, j constr at level 69, only parsing).
 (* At the level of the one above, so that the word is read before a term is
  * tried.
  *)
 #[warnings="-closed-notation-not-level-0"]
 #[global]
-Notation "'definitionem'" := EUCLID.definition
+Notation "'definitionem'" := EUCLID.Computation
   (in custom euclid_reason at level 69, only parsing).
 
 #[global]
-Notation "r" := (EUCLID.last r)
+Notation "r" := (EUCLID.Last r)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69, only parsing).
 #[global]
-Notation "r , t" := (EUCLID.more r t)
+Notation "r , t" := (EUCLID.More r t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
   t custom euclid_tail at level 100, only parsing).
 #[global]
-Notation "r = b 'per' t" := (EUCLID.step r EUCLID.Equal b t)
+Notation "r = b 'per' t" := (EUCLID.Step r EUCLID.Equal b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
   b constr at level 69, t custom euclid_tail at level 100, only parsing).
 #[global]
-Notation "r < b 'per' t" := (EUCLID.step r EUCLID.Less b t)
+Notation "r < b 'per' t" := (EUCLID.Step r EUCLID.Less b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
   b constr at level 69, t custom euclid_tail at level 100, only parsing).
 #[global]
-Notation "r <= b 'per' t" := (EUCLID.step r EUCLID.LessEqual b t)
+Notation "r <= b 'per' t" := (EUCLID.Step r EUCLID.LessEqual b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
   b constr at level 69, t custom euclid_tail at level 100, only parsing).
 #[global]
-Notation "r > b 'per' t" := (EUCLID.step r EUCLID.Greater b t)
+Notation "r > b 'per' t" := (EUCLID.Step r EUCLID.Greater b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
   b constr at level 69, t custom euclid_tail at level 100, only parsing).
 #[global]
-Notation "r >= b 'per' t" := (EUCLID.step r EUCLID.GreaterEqual b t)
+Notation "r >= b 'per' t" := (EUCLID.Step r EUCLID.GreaterEqual b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
   b constr at level 69, t custom euclid_tail at level 100, only parsing).
 (* A formula of these two is a proposition and may hold a relation or a
  * connective below the step's own, as the levels of [->] and [<->] allow.
  *)
 #[global]
-Notation "r -> b 'per' t" := (EUCLID.step r EUCLID.Conditional b t)
+Notation "r -> b 'per' t" := (EUCLID.Step r EUCLID.Conditional b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
   b constr at level 98, t custom euclid_tail at level 100, only parsing).
 #[global]
-Notation "r <-> b 'per' t" := (EUCLID.step r EUCLID.Biconditional b t)
+Notation "r <-> b 'per' t" := (EUCLID.Step r EUCLID.Biconditional b t)
   (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
   b constr at level 94, t custom euclid_tail at level 100, only parsing).
 
 #[global]
-Notation "x = y 'per' t" := (EUCLID.start x EUCLID.Equal y t)
+Notation "x = y 'per' t" := (EUCLID.Start x EUCLID.Equal y t)
   (only parsing).
 #[global]
-Notation "x < y 'per' t" := (EUCLID.start x EUCLID.Less y t)
+Notation "x < y 'per' t" := (EUCLID.Start x EUCLID.Less y t)
   (only parsing).
 #[global]
-Notation "x <= y 'per' t" := (EUCLID.start x EUCLID.LessEqual y t)
+Notation "x <= y 'per' t" := (EUCLID.Start x EUCLID.LessEqual y t)
   (only parsing).
 #[global]
-Notation "x > y 'per' t" := (EUCLID.start x EUCLID.Greater y t)
+Notation "x > y 'per' t" := (EUCLID.Start x EUCLID.Greater y t)
   (only parsing).
 #[global]
-Notation "x >= y 'per' t" := (EUCLID.start x EUCLID.GreaterEqual y t)
+Notation "x >= y 'per' t" := (EUCLID.Start x EUCLID.GreaterEqual y t)
   (only parsing).
 #[global]
-Notation "x -> y 'per' t" := (EUCLID.start x EUCLID.Conditional y t)
+Notation "x -> y 'per' t" := (EUCLID.Start x EUCLID.Conditional y t)
   (only parsing).
 #[global]
-Notation "x <-> y 'per' t" := (EUCLID.start x EUCLID.Biconditional y t)
+Notation "x <-> y 'per' t" := (EUCLID.Start x EUCLID.Biconditional y t)
   (only parsing).
 
 (* The law that joins two steps of one relation,
@@ -283,8 +283,8 @@ Ltac2 read_relation (c : constr) : relation :=
 
 Ltac2 read_reason (c : constr) : reason :=
   let (head, arguments) := taken_apart c in
-  if Constr.equal head constr:(@EUCLID.proof) then Proved (Array.get arguments 1)
-  else if Constr.equal head constr:(EUCLID.definition) then Computation
+  if Constr.equal head constr:(@EUCLID.Proof) then Proved (Array.get arguments 1)
+  else if Constr.equal head constr:(EUCLID.Computation) then Computation
   else malformed c.
 
 (* The reasons of the step being read, then the steps after it, each with
@@ -292,13 +292,13 @@ Ltac2 read_reason (c : constr) : reason :=
  *)
 Ltac2 rec read_tail (t : constr) : reason list * (relation * constr * reason list) list :=
   let (head, arguments) := taken_apart t in
-  if Constr.equal head constr:(@EUCLID.last)
+  if Constr.equal head constr:(@EUCLID.Last)
   then ([read_reason (Array.get arguments 1)], [])
-  else if Constr.equal head constr:(@EUCLID.more)
+  else if Constr.equal head constr:(@EUCLID.More)
   then
     let (reasons, steps) := read_tail (Array.get arguments 2) in
     (read_reason (Array.get arguments 1) :: reasons, steps)
-  else if Constr.equal head constr:(@EUCLID.step)
+  else if Constr.equal head constr:(@EUCLID.Step)
   then
     let (reasons, steps) := read_tail (Array.get arguments 4) in
     ([read_reason (Array.get arguments 1)],
@@ -308,7 +308,7 @@ Ltac2 rec read_tail (t : constr) : reason list * (relation * constr * reason lis
 (* The type of the formulas, the first formula, and the steps. *)
 Ltac2 read_chain (c : constr) : constr * constr * (relation * constr * reason list) list :=
   let (head, arguments) := taken_apart c in
-  if Constr.equal head constr:(@EUCLID.start)
+  if Constr.equal head constr:(@EUCLID.Start)
   then
     let (reasons, steps) := read_tail (Array.get arguments 4) in
     (Array.get arguments 0, Array.get arguments 1,

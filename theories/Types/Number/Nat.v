@@ -8,8 +8,10 @@ From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
 From Principia Require Import Relation.Accessible.
+From Principia Require Import Relation.Closure.
 From Principia Require Import Relation.Induced.
 From Principia Require Import Relation.Induction.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Relation.WF.
 From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Types.Base.Bool.
@@ -118,6 +120,9 @@ Definition LessThan := \fun (m : \Nat) (n : \Nat) . \forsome (k : \Nat), m \add 
 #[global]
 Notation "'(<)'" := LessThan (only parsing)
   : principia_nat_scope.
+#[global]
+Notation "'(>)'" := (\swap LessThan) (only parsing)
+  : principia_nat_scope.
 
 #[global]
 Notation "m < n" := (LessThan m n) (only parsing)
@@ -128,6 +133,9 @@ Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
 #[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+  : principia_nat_scope.
+#[global]
+Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
   : principia_nat_scope.
 
 #[global]
@@ -417,7 +425,7 @@ Fixpoint digits (n : \Nat) : Literal.DEC.Unsigned :=
 (* [n] as a literal, in decimal. *)
 (* Nat.represent.numeral *)
 (* [\Nat -> Literal.Unsigned] *)
-Definition numeral := \fun (n : \Nat) . Literal.Unsigned.DEC (represent.digits n).
+Definition numeral := Literal.Unsigned.DEC \compose represent.digits.
 
 End represent. (* Nat.represent *)
 
@@ -1585,6 +1593,11 @@ Existing Instance Nat.Nat_comparable.
 Existing Instance Nat.Nat_hash.
 #[export]
 Existing Instance Nat.Nat_ordered.
+
+#[export]
+Instance Nat_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Nat.LessThan) (\min) (\max) :=
+  Ordered.Law.lattice.distributivity.
 
 #[export]
 Instance Nat_add_semigroup

@@ -33,9 +33,9 @@ Abbreviation Heap := T.
 Definition empty : Heap := \empty.
 
 (* No address is a cell of both heaps. *)
-(* Memory.Heap.Disjoint *)
+(* Memory.Heap.DisjointFrom *)
 (* [Heap -> Heap -> \Prop] *)
-Definition Disjoint := \fun (h1 : Heap) (h2 : Heap) .
+Definition DisjointFrom := \fun (h1 : Heap) (h2 : Heap) .
   \forall (a : \Integer), Map.Avl.find a h1 = None \Disjunction Map.Avl.find a h2 = None.
 
 (* The cells of both heaps; an address of both keeps its value in [h1]. *)
@@ -49,7 +49,7 @@ Definition union := \fun (h1 : Heap) (h2 : Heap) .
 (* [\Integer -> \List.Plus[\Integer] -> Heap] *)
 Definition block := \fun (a : \Integer) (vs : \List.Plus[\Integer]) .
   List.fold.left
-    (\fun (h : Heap) (c : \Integer \Product \Integer) . Map.Avl.insert c h)
+    (\swap Map.Avl.insert)
     empty
     ((fix go (a : \Integer) (vs : \List.Plus[\Integer]) (r : \List[\Integer \Product \Integer])
         {struct vs} : \List[\Integer \Product \Integer] :=
@@ -109,7 +109,7 @@ Qed.
 (* Memory.Heap.Law.block.case.recurrence *)
 Theorem recurrence
   : \forall (a : \Integer) (v : \Integer) (vs : \List.Plus[\Integer]),
-      block a (List.Plus.Cons v vs) = Map.Avl.insert (a \product v) (block (a \add 1)%z vs).
+      block a (v :: vs)%list_plus = Map.Avl.insert (a \product v) (block (a \add 1)%z vs).
 Proof.
   intros a v vs.
   apply \delta-reduction block to |- *.
@@ -129,10 +129,10 @@ Module disjointness. (* Memory.Heap.Law.disjointness *)
 
 (* Memory.Heap.Law.disjointness.symmetry *)
 Theorem symmetry
-  : \forall (h1 : Heap) (h2 : Heap), Disjoint h1 h2 -> Disjoint h2 h1.
+  : \forall (h1 : Heap) (h2 : Heap), DisjointFrom h1 h2 -> DisjointFrom h2 h1.
 Proof.
   intros h1 h2 d.
-  apply \delta-reduction Disjoint to &d |- *.
+  apply \delta-reduction DisjointFrom to &d |- *.
   apply \beta-reduction to &d |- *.
   intro a.
   ipso (Disjunction.Law.commutativity (&d &a)).
@@ -160,10 +160,10 @@ Qed.
 (* Memory.Heap.Law.union.commutativity *)
 Theorem commutativity
   : \forall (h1 : Heap) (h2 : Heap),
-      Disjoint h1 h2 -> Map.Avl.Equivalent (union h1 h2) (union h2 h1).
+      DisjointFrom h1 h2 -> Map.Avl.EquivalentTo (union h1 h2) (union h2 h1).
 Proof.
   intros h1 h2 d.
-  apply \delta-reduction Map.Avl.Equivalent to |- *.
+  apply \delta-reduction Map.Avl.EquivalentTo to |- *.
   apply \beta-reduction to |- *.
   intro a.
   let proof n := &d &a.
@@ -180,10 +180,10 @@ Qed.
 (* Memory.Heap.Law.union.associativity *)
 Theorem associativity
   : \forall (h1 : Heap) (h2 : Heap) (h3 : Heap),
-      Map.Avl.Equivalent (union (union h1 h2) h3) (union h1 (union h2 h3)).
+      Map.Avl.EquivalentTo (union (union h1 h2) h3) (union h1 (union h2 h3)).
 Proof.
   intros h1 h2 h3.
-  apply \delta-reduction Map.Avl.Equivalent to |- *.
+  apply \delta-reduction Map.Avl.EquivalentTo to |- *.
   apply \beta-reduction to |- *.
   intro a.
   euclid Map.Avl.find &a (union (union &h1 &h2) &h3)
@@ -208,10 +208,10 @@ Module left. (* Memory.Heap.Law.union.left *)
 (* Memory.Heap.Law.union.left.identity *)
 Theorem identity
   : \forall (h : Heap) (k : Heap),
-      Map.Avl.Equivalent h empty -> Map.Avl.Equivalent (union h k) k.
+      Map.Avl.EquivalentTo h empty -> Map.Avl.EquivalentTo (union h k) k.
 Proof.
   intros h k e.
-  apply \delta-reduction Map.Avl.Equivalent to |- *.
+  apply \delta-reduction Map.Avl.EquivalentTo to |- *.
   apply \beta-reduction to |- *.
   intro a.
   euclid Map.Avl.find &a (union &h &k)

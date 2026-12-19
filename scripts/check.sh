@@ -26,6 +26,13 @@ step() {
 "
 } 3>&2 4>&1
 
+# `step` catches what `time` prints, so a system without the utility would end
+# the script with no message.
+command time -p true 2>/dev/null || {
+  echo "scripts/check.sh: the utility time is not installed; on Debian: apt install time" >&2
+  exit 127
+}
+
 base=$1
 report=
 step clean opam exec -- dune clean

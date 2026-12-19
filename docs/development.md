@@ -20,7 +20,7 @@ The build needs opam 2.2 or later, and a switch that holds these packages from t
 | `ocaml` | the one `rocq-core` requires | The compiler of both |
 | `ocamlformat` | 0.30.0 | The format of the OCaml files |
 
-The versions tested are `rocq-core` 9.3.0, `dune` 3.23.1 and `ocaml` 5.4.1. From a fresh opam installation:
+The versions tested are `rocq-core` 9.3.0, `dune` 3.23.1 and `ocaml` 5.4.1. `make` also needs the utility `time`, with which it times each step; a minimal Debian or Ubuntu leaves it out, and `apt install time` adds it. From a fresh opam installation:
 
 1. **Create a switch** and make it the active one:
 
@@ -61,7 +61,7 @@ The versions tested are `rocq-core` 9.3.0, `dune` 3.23.1 and `ocaml` 5.4.1. From
 |:---|:---|
 | `make fmt-check` | Shows what `make fmt` would change, and changes nothing. |
 | `make fmt` | Reformats the `dune` and OCaml files in place. |
-| `make revision-check` | Checks that `README.md`, `COMMERCIAL.md`, `CLA.md` and each file of `docs/` end with a footer. |
+| `make revision-check` | Checks that `README.md`, `COMMERCIAL.md`, `CLA.md`, `CONTRIBUTING.md`, `STYLE.md` and each file of `docs/` end with a footer. |
 | `make revision-check BASE=main` | Checks also that a document whose text differs from `main` has the day of its last change in its footer. |
 
 **Before a release**
@@ -127,4 +127,4 @@ A new axiom or a proof left `Admitted` makes `make test` fail and show the diffe
 
 ---
 
-*Last revision: 2026-12-13*
+*Last revision: 2026-12-18*

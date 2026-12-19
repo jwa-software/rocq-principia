@@ -33,8 +33,8 @@ Example language_all_delivers_imp_execution
         (fun (n : Nat0) . 0%z) t
       /\ t 1%n0 = 2%z
   := Exists.introduction _
-      ((Imp.Execution.sequence _ _ _ _ _
-          (Imp.Execution.assignment _ _ _) (Imp.Execution.assignment _ _ _)) \conj
+      ((Imp.Execution.Sequence _ _ _ _ _
+          (Imp.Execution.Assignment _ _ _) (Imp.Execution.Assignment _ _ _)) \conj
         (Identity.reflexivity _)).
 
 Example language_all_parses_imp_assignment
@@ -134,14 +134,14 @@ Example language_all_delivers_imp_hoare_valid
   : ({{ fun (s : Imp.State) . s Nat0.Zero = 1%z }}
       \imp<{ skip }>
     {{ fun (s : Imp.State) . s Nat0.Zero = 1%z }})%imp
-  := Imp.Hoare.Law.soundness _ _ _ (Imp.Hoare.Derivable.skip _).
+  := Imp.Hoare.Law.soundness _ _ _ (Imp.Hoare.Derivable.Skip _).
 
 Example language_all_delivers_imp_hoare_derivable_assignment
   : Imp.Hoare.Derivable
       (fun (s : Imp.State) . (s Nat0.Zero + 1 = 2)%z)
       \imp<{ #Nat0.Zero := #Nat0.Zero + 1 }>
       (fun (s : Imp.State) . s Nat0.Zero = 2%z)
-  := Imp.Hoare.Derivable.assignment _ _ _.
+  := Imp.Hoare.Derivable.Assignment _ _ _.
 
 Example language_all_delivers_imp_execution_determinism
   : forall (c : Imp) (s : Imp.State) (t : Imp.State) (u : Imp.State),
@@ -190,26 +190,26 @@ Example language_all_delivers_memory_heap_union_retrieval
 
 Example language_all_delivers_memory_heap_disjointness_symmetry
   : forall (h1 : Memory.Heap) (h2 : Memory.Heap),
-      Memory.Heap.Disjoint h1 h2 -> Memory.Heap.Disjoint h2 h1
+      Memory.Heap.DisjointFrom h1 h2 -> Memory.Heap.DisjointFrom h2 h1
   := Memory.Heap.Law.disjointness.symmetry.
 
 Example language_all_delivers_memory_heap_union_commutativity
   : forall (h1 : Memory.Heap) (h2 : Memory.Heap),
-      Memory.Heap.Disjoint h1 h2
-      -> Map.Avl.Equivalent (Memory.Heap.union h1 h2) (Memory.Heap.union h2 h1)
+      Memory.Heap.DisjointFrom h1 h2
+      -> Map.Avl.EquivalentTo (Memory.Heap.union h1 h2) (Memory.Heap.union h2 h1)
   := Memory.Heap.Law.union.commutativity.
 
 Example language_all_delivers_memory_heap_union_associativity
   : forall (h1 : Memory.Heap) (h2 : Memory.Heap) (h3 : Memory.Heap),
-      Map.Avl.Equivalent
+      Map.Avl.EquivalentTo
         (Memory.Heap.union (Memory.Heap.union h1 h2) h3)
         (Memory.Heap.union h1 (Memory.Heap.union h2 h3))
   := Memory.Heap.Law.union.associativity.
 
 Example language_all_delivers_memory_heap_union_left_identity
   : forall (h : Memory.Heap) (k : Memory.Heap),
-      Map.Avl.Equivalent h Memory.Heap.empty
-      -> Map.Avl.Equivalent (Memory.Heap.union h k) k
+      Map.Avl.EquivalentTo h Memory.Heap.empty
+      -> Map.Avl.EquivalentTo (Memory.Heap.union h k) k
   := Memory.Heap.Law.union.left.identity.
 
 Example language_all_delivers_imp_pointer
@@ -242,11 +242,11 @@ Example language_all_delivers_imp_pointer_execution
         /\ t 1%n0 = 7%z
   := Exists.introduction _
       (Exists.introduction _
-        ((Imp.Pointer.Execution.sequence _ _ _ _ _ _ _
-            (Imp.Pointer.Execution.allocation
+        ((Imp.Pointer.Execution.Sequence _ _ _ _ _ _ _
+            (Imp.Pointer.Execution.Allocation
               0%n0 [Imp.Arithmetic.Number 7%z]%list_plus (fun (n : Nat0) . 0%z)
               Memory.Heap.empty 5%z (fun (a : Integer) . (Identity.reflexivity _) \disj _))
-            (Imp.Pointer.Execution.lookup
+            (Imp.Pointer.Execution.Lookup
               1%n0 (Imp.Arithmetic.Location 0%n0)
               (Assignment.McCarthy.store (fun (n : Nat0) . 0%z) (0%n0 \assignment 5%z))
               (Memory.Heap.union Memory.Heap.empty (Memory.Heap.block 5%z [7%z]%list_plus))
@@ -257,7 +257,7 @@ Example language_all_delivers_imp_pointer_execution_fault
   : Imp.Pointer.Execution
       (Imp.Pointer.Lookup 0%n0 (Imp.Arithmetic.Number 3%z))
       (fun (n : Nat0) . 0%z) Memory.Heap.empty Imp.Pointer.Outcome.Fault
-  := Imp.Pointer.Execution.fault
+  := Imp.Pointer.Execution.Fault
       (Imp.Pointer.Lookup 0%n0 (Imp.Arithmetic.Number 3%z)) (fun (n : Nat0) . 0%z)
       Memory.Heap.empty 3%z (Identity.reflexivity _) (Identity.reflexivity _).
 
@@ -292,7 +292,7 @@ Example language_all_delivers_imp_pointer_assertion_conjunction_separating_monot
 Example language_all_delivers_imp_pointer_separation_frame
   : forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (r : Imp.Pointer.Assertion)
       (c : Imp.Pointer),
-      ({{ p }} c {{ q }})%imp_pointer -> Imp.Pointer.Assertion.Independent r c
+      ({{ p }} c {{ q }})%imp_pointer -> Imp.Pointer.Assertion.IndependentOf r c
       -> ({{ p ** r }} c {{ q ** r }})%imp_pointer
   := Imp.Pointer.Separation.Law.frame.
 
@@ -303,7 +303,7 @@ Example language_all_delivers_imp_pointer_separation_derivable_mutation
           (Imp.Arithmetic.Number 5%z |-> [Imp.Arithmetic.Number v]%list_plus)%imp_pointer s h)
       (Imp.Pointer.Mutation (Imp.Arithmetic.Number 5%z) (Imp.Arithmetic.Number 7%z))
       (Imp.Arithmetic.Number 5%z |-> [Imp.Arithmetic.Number 7%z]%list_plus)%imp_pointer
-  := Imp.Pointer.Separation.Derivable.mutation _ _.
+  := Imp.Pointer.Separation.Derivable.Mutation _ _.
 
 Example language_all_delivers_imp_pointer_separation_derivable_existential
   : forall (A : Type) (p : A -> Imp.Pointer.Assertion) (c : Imp.Pointer)
@@ -311,7 +311,7 @@ Example language_all_delivers_imp_pointer_separation_derivable_existential
       (forall (v : A), Imp.Pointer.Separation.Derivable (p v) c q)
       -> Imp.Pointer.Separation.Derivable
           (fun (s : Imp.State) (h : Memory.Heap) . forsome (v : A), p v s h) c q
-  := @Imp.Pointer.Separation.Derivable.existential.
+  := @Imp.Pointer.Separation.Derivable.Existential.
 
 Example language_all_delivers_imp_pointer_separation_soundness
   : forall (p : Imp.Pointer.Assertion) (c : Imp.Pointer) (q : Imp.Pointer.Assertion),
@@ -393,7 +393,7 @@ Proof.
     let r : Imp.Pointer.Assertion
       := fun (s : Imp.State) (h : Memory.Heap) . s 0%n0 = &a /\ s 1%n0 = &b /\ &bn s h.
     lemma i
-      : Imp.Pointer.Assertion.Independent &r
+      : Imp.Pointer.Assertion.IndependentOf &r
           (Imp.Pointer.Lookup 2%n0 (Imp.Arithmetic.Location 0%n0)).
     {
       intros s t h f g.
@@ -442,9 +442,9 @@ Proof.
               (Exists.introduction &h1
                 (Exists.introduction &h2 (&j \conj (&e \conj (&x1 \conj &y3)))))))).
     }
-    ipso (Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
-            (Imp.Pointer.Separation.Derivable.frame _ _ &r _
-              (Imp.Pointer.Separation.Derivable.lookup 2%n0 (Imp.Arithmetic.Location 0%n0) &a &m)
+    ipso (Imp.Pointer.Separation.Derivable.Consequence _ _ _ _ _ &pre
+            (Imp.Pointer.Separation.Derivable.Frame _ _ &r _
+              (Imp.Pointer.Separation.Derivable.Lookup 2%n0 (Imp.Arithmetic.Location 0%n0) &a &m)
               &i)
             &post).
   }
@@ -461,7 +461,7 @@ Proof.
       := fun (s : Imp.State) (h : Memory.Heap) .
           s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ &am s h.
     lemma i
-      : Imp.Pointer.Assertion.Independent &r
+      : Imp.Pointer.Assertion.IndependentOf &r
           (Imp.Pointer.Lookup 3%n0 (Imp.Arithmetic.Location 1%n0)).
     {
       intros s t h f g.
@@ -522,9 +522,9 @@ Proof.
         := Imp.Pointer.Assertion.Law.conjunction.separating.commutativity &bn &am &s &h &ba.
       ipso (&y0 \conj (&y2 \conj (&y4 \conj (&x0 \conj &ab)))).
     }
-    ipso (Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
-            (Imp.Pointer.Separation.Derivable.frame _ _ &r _
-              (Imp.Pointer.Separation.Derivable.lookup 3%n0 (Imp.Arithmetic.Location 1%n0) &b &n)
+    ipso (Imp.Pointer.Separation.Derivable.Consequence _ _ _ _ _ &pre
+            (Imp.Pointer.Separation.Derivable.Frame _ _ &r _
+              (Imp.Pointer.Separation.Derivable.Lookup 3%n0 (Imp.Arithmetic.Location 1%n0) &b &n)
               &i)
             &post).
   }
@@ -542,7 +542,7 @@ Proof.
       := fun (s : Imp.State) (h : Memory.Heap) .
           s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ s 3%n0 = &n /\ &bn s h.
     lemma i
-      : Imp.Pointer.Assertion.Independent &r
+      : Imp.Pointer.Assertion.IndependentOf &r
           (Imp.Pointer.Mutation (Imp.Arithmetic.Location 0%n0) (Imp.Arithmetic.Location 3%n0)).
     {
       intros s t h f g.
@@ -552,7 +552,7 @@ Proof.
       match &g5 with | g6 g7 end.
       let proof none
         : forall (z : Nat0), Falsum -> Falsum
-        := fun (z : Nat0) (q : Falsum) . q.
+        := fun (z : Nat0) . (\identity).
       ipso ((trans (symm (&f 0%n0 (&none 0%n0))), &g0) \conj
               ((trans (symm (&f 1%n0 (&none 1%n0))), &g2) \conj
                 ((trans (symm (&f 2%n0 (&none 2%n0))), &g4) \conj
@@ -579,7 +579,7 @@ Proof.
       match &k2 with | j k3 end.
       match &k3 with | e k4 end.
       match &k4 with | x y end.
-      lemma x' : Map.Avl.Equivalent &h1 (Memory.Heap.block (&s 0%n0) [&m]%list_plus).
+      lemma x' : Map.Avl.EquivalentTo &h1 (Memory.Heap.block (&s 0%n0) [&m]%list_plus).
       {
         leibniz &g0 in |- *.
         ipso &x.
@@ -609,7 +609,7 @@ Proof.
       match &y1 with | y2 y3 end.
       match &y3 with | y4 y5 end.
       match &y5 with | y6 y7 end.
-      lemma x' : Map.Avl.Equivalent &h1 (Memory.Heap.block &a [&n]%list_plus).
+      lemma x' : Map.Avl.EquivalentTo &h1 (Memory.Heap.block &a [&n]%list_plus).
       {
         leibniz
           <- &y0,
@@ -623,9 +623,9 @@ Proof.
             (Exists.introduction &h2 (&j \conj (&e \conj (&x' \conj &y7)))).
       ipso (&y0 \conj (&y2 \conj (&y4 \conj (&y6 \conj &ab)))).
     }
-    ipso (Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
-            (Imp.Pointer.Separation.Derivable.frame _ _ &r _
-              (Imp.Pointer.Separation.Derivable.mutation
+    ipso (Imp.Pointer.Separation.Derivable.Consequence _ _ _ _ _ &pre
+            (Imp.Pointer.Separation.Derivable.Frame _ _ &r _
+              (Imp.Pointer.Separation.Derivable.Mutation
                 (Imp.Arithmetic.Location 0%n0) (Imp.Arithmetic.Location 3%n0))
               &i)
             &post).
@@ -642,7 +642,7 @@ Proof.
       := fun (s : Imp.State) (h : Memory.Heap) .
           s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ s 3%n0 = &n /\ &an s h.
     lemma i
-      : Imp.Pointer.Assertion.Independent &r
+      : Imp.Pointer.Assertion.IndependentOf &r
           (Imp.Pointer.Mutation (Imp.Arithmetic.Location 1%n0) (Imp.Arithmetic.Location 2%n0)).
     {
       intros s t h f g.
@@ -652,7 +652,7 @@ Proof.
       match &g5 with | g6 g7 end.
       let proof none
         : forall (z : Nat0), Falsum -> Falsum
-        := fun (z : Nat0) (q : Falsum) . q.
+        := fun (z : Nat0) . (\identity).
       ipso ((trans (symm (&f 0%n0 (&none 0%n0))), &g0) \conj
               ((trans (symm (&f 1%n0 (&none 1%n0))), &g2) \conj
                 ((trans (symm (&f 2%n0 (&none 2%n0))), &g4) \conj
@@ -681,7 +681,7 @@ Proof.
       match &k2 with | j k3 end.
       match &k3 with | e k4 end.
       match &k4 with | x y end.
-      lemma x' : Map.Avl.Equivalent &h1 (Memory.Heap.block (&s 1%n0) [&n]%list_plus).
+      lemma x' : Map.Avl.EquivalentTo &h1 (Memory.Heap.block (&s 1%n0) [&n]%list_plus).
       {
         leibniz &g2 in |- *.
         ipso &x.
@@ -710,7 +710,7 @@ Proof.
       match &y1 with | y2 y3 end.
       match &y3 with | y4 y5 end.
       match &y5 with | y6 y7 end.
-      lemma x' : Map.Avl.Equivalent &h1 (Memory.Heap.block &b [&m]%list_plus).
+      lemma x' : Map.Avl.EquivalentTo &h1 (Memory.Heap.block &b [&m]%list_plus).
       {
         leibniz
           <- &y2,
@@ -724,17 +724,17 @@ Proof.
             (Exists.introduction &h2 (&j \conj (&e \conj (&x' \conj &y7)))).
       ipso (Imp.Pointer.Assertion.Law.conjunction.separating.commutativity &bm &an &s &h &ba).
     }
-    ipso (Imp.Pointer.Separation.Derivable.consequence _ _ _ _ _ &pre
-            (Imp.Pointer.Separation.Derivable.frame _ _ &r _
-              (Imp.Pointer.Separation.Derivable.mutation
+    ipso (Imp.Pointer.Separation.Derivable.Consequence _ _ _ _ _ &pre
+            (Imp.Pointer.Separation.Derivable.Frame _ _ &r _
+              (Imp.Pointer.Separation.Derivable.Mutation
                 (Imp.Arithmetic.Location 1%n0) (Imp.Arithmetic.Location 2%n0))
               &i)
             &post).
   }
   let proof facto
-    := Imp.Pointer.Separation.Derivable.composition _ _ _ _ _ &d1
-        (Imp.Pointer.Separation.Derivable.composition _ _ _ _ _ &d2
-          (Imp.Pointer.Separation.Derivable.composition _ _ _ _ _ &d3 &d4)).
+    := Imp.Pointer.Separation.Derivable.Composition _ _ _ _ _ &d1
+        (Imp.Pointer.Separation.Derivable.Composition _ _ _ _ _ &d2
+          (Imp.Pointer.Separation.Derivable.Composition _ _ _ _ _ &d3 &d4)).
   ipso facto.
 Qed.
 
@@ -774,7 +774,7 @@ Example language_all_delivers_imp_pointer_assertion_linkage_invariance
 Example language_all_delivers_imp_pointer_assertion_linkage_congruence
   : forall (vs : List Integer) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
       (h' : Memory.Heap),
-      Map.Avl.Equivalent h h'
+      Map.Avl.EquivalentTo h h'
       -> Imp.Pointer.Assertion.LinkedList vs e s h
       -> Imp.Pointer.Assertion.LinkedList vs e s h'
   := Imp.Pointer.Assertion.Law.linkage.congruence.
@@ -847,8 +847,8 @@ Example language_all_parses_lambda_application
   := Identity.reflexivity _.
 
 Example language_all_computes_binding_de_bruijn_extend
-  : Binding.De.Bruijn.extend 7%n0 (fun (n : Nat0) . n) 0%n0 = 7%n0
-    /\ Binding.De.Bruijn.extend 7%n0 (fun (n : Nat0) . n) 3%n0 = 2%n0
+  : Binding.De.Bruijn.extend 7%n0 (\identity) 0%n0 = 7%n0
+    /\ Binding.De.Bruijn.extend 7%n0 (\identity) 3%n0 = 2%n0
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example language_all_computes_binding_de_bruijn_lift
@@ -881,7 +881,7 @@ Example language_all_delivers_lambda_renaming_extensionality
   := Lambda.Law.renaming.extensionality.
 
 Example language_all_delivers_lambda_renaming_identity
-  : forall (t : Lambda), Lambda.rename (fun (n : Nat0) . n) t = t
+  : forall (t : Lambda), Lambda.rename (\identity) t = t
   := Lambda.Law.renaming.identity.
 
 Example language_all_delivers_lambda_renaming_case_base
@@ -935,13 +935,13 @@ Example language_all_delivers_lambda_development_case_recurrence_application
 
 Example language_all_delivers_lambda_renaming_composition
   : forall (r : Nat0 -> Nat0) (r' : Nat0 -> Nat0) (t : Lambda),
-      Lambda.rename r (Lambda.rename r' t) = Lambda.rename (fun (n : Nat0) . r (r' n)) t
+      Lambda.rename r (Lambda.rename r' t) = Lambda.rename (r \compose r') t
   := Lambda.Law.renaming.composition.
 
 Example language_all_delivers_lambda_renaming_composition_substitution
   : forall (r : Nat0 -> Nat0) (s : Nat0 -> Lambda) (t : Lambda),
       Lambda.rename r (Lambda.substitute s t)
-      = Lambda.substitute (fun (n : Nat0) . Lambda.rename r (s n)) t
+      = Lambda.substitute (Lambda.rename r \compose s) t
   := Lambda.Law.renaming.composition.substitution.
 
 Example language_all_delivers_lambda_substitution_extensionality
@@ -956,13 +956,13 @@ Example language_all_delivers_lambda_substitution_identity
 
 Example language_all_delivers_lambda_substitution_composition_renaming
   : forall (s : Nat0 -> Lambda) (r : Nat0 -> Nat0) (t : Lambda),
-      Lambda.substitute s (Lambda.rename r t) = Lambda.substitute (fun (n : Nat0) . s (r n)) t
+      Lambda.substitute s (Lambda.rename r t) = Lambda.substitute (s \compose r) t
   := Lambda.Law.substitution.composition.renaming.
 
 Example language_all_delivers_lambda_substitution_composition
   : forall (s : Nat0 -> Lambda) (s' : Nat0 -> Lambda) (t : Lambda),
       Lambda.substitute s (Lambda.substitute s' t)
-      = Lambda.substitute (fun (n : Nat0) . Lambda.substitute s (s' n)) t
+      = Lambda.substitute (Lambda.substitute s \compose s') t
   := Lambda.Law.substitution.composition.
 
 Example language_all_computes_lambda_instantiate
@@ -975,7 +975,7 @@ Example language_all_delivers_lambda_step
   : Lambda.Step
       (Lambda.Application (Lambda.Abstraction (Lambda.Index 0%n0)) (Lambda.Index 5%n0))
       (Lambda.Index 5%n0)
-  := Lambda.Step.contraction (Lambda.Index 0%n0) (Lambda.Index 5%n0).
+  := Lambda.Step.Contraction (Lambda.Index 0%n0) (Lambda.Index 5%n0).
 
 Example language_all_computes_lambda_develop
   : Lambda.develop
@@ -1082,11 +1082,11 @@ Example language_all_delivers_lambda_simple_typing
       (Lambda.Simple.Arrow
         (Lambda.Simple.Arrow (Lambda.Simple.Base 0%n0) (Lambda.Simple.Base 0%n0))
         (Lambda.Simple.Arrow (Lambda.Simple.Base 0%n0) (Lambda.Simple.Base 0%n0)))
-  := Lambda.Simple.Typing.abstraction _ _ _ _
-      (Lambda.Simple.Typing.abstraction _ _ _ _
-        (Lambda.Simple.Typing.application _ _ _ _ _
-          (Lambda.Simple.Typing.index _ 1%n0 _ (Identity.reflexivity _))
-          (Lambda.Simple.Typing.index _ 0%n0 _ (Identity.reflexivity _)))).
+  := Lambda.Simple.Typing.Abstraction _ _ _ _
+      (Lambda.Simple.Typing.Abstraction _ _ _ _
+        (Lambda.Simple.Typing.Application _ _ _ _ _
+          (Lambda.Simple.Typing.Index _ 1%n0 _ (Identity.reflexivity _))
+          (Lambda.Simple.Typing.Index _ 0%n0 _ (Identity.reflexivity _)))).
 
 Example language_all_delivers_lambda_simple_typing_renaming
   : forall (r : Nat0 -> Nat0) (c : Lambda.Simple.Context) (d : Lambda.Simple.Context)
@@ -1184,5 +1184,13 @@ Example language_all_delivers_lambda_simple_typing_normalization_strong
 Example language_all_delivers_lambda_normalizing_strong
   : Lambda.Normalizing.Strong (Lambda.Abstraction (Lambda.Index 0%n0))
   := Lambda.Simple.Law.typing.normalization.strong (fun (n : Nat0) . None) _ _
-      (Lambda.Simple.Typing.abstraction _ _ (Lambda.Simple.Base 0%n0) _
-        (Lambda.Simple.Typing.index _ 0%n0 _ (Identity.reflexivity _))).
+      (Lambda.Simple.Typing.Abstraction _ _ (Lambda.Simple.Base 0%n0) _
+        (Lambda.Simple.Typing.Index _ 0%n0 _ (Identity.reflexivity _))).
+
+Example language_all_delivers_pointer_sections
+  : forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (e : Imp.Arithmetic)
+      (es : List.Plus Imp.Arithmetic),
+      (( ** )%imp_pointer p q = (p ** q)%imp_pointer)
+      /\ ((|->)%imp_pointer e es = (e |-> es)%imp_pointer)
+  := fun (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (e : Imp.Arithmetic)
+      (es : List.Plus Imp.Arithmetic) . Identity.reflexivity _ \conj Identity.reflexivity _.

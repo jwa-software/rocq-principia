@@ -282,8 +282,8 @@ End nat0. (* Word.W16.represent.nat0 *)
 (* [Endian -> W16 -> \List[Byte]] *)
 Definition bytes := \fun (e : Endian) (x : W16) .
   match e with
-  | Endian.Little => List.Cons (byte.zero x) (List.Cons (byte.one x) List.Nil)
-  | Endian.Big    => List.Cons (byte.one x) (List.Cons (byte.zero x) List.Nil)
+  | Endian.Little => (byte.zero x :: byte.one x :: [])%list
+  | Endian.Big    => (byte.one x :: byte.zero x :: [])%list
   end.
 
 (* [x] as a literal of four hexadecimal digits, the high byte's first. *)
@@ -324,9 +324,9 @@ End nat0. (* Word.W16.interpret.nat0 *)
 (* [Endian -> \List[Byte] -> Option W16] *)
 Definition bytes := \fun (e : Endian) (l : \List[Byte]) .
   match e, l with
-  | Endian.Little, List.Cons l0 (List.Cons h0 List.Nil) => Some (Word.W16.introduction h0 l0)
-  | Endian.Big,    List.Cons h0 (List.Cons l0 List.Nil) => Some (Word.W16.introduction h0 l0)
-  | _,             _                                    => None
+  | Endian.Little, (l0 :: h0 :: [])%list => Some (Word.W16.introduction h0 l0)
+  | Endian.Big,    (h0 :: l0 :: [])%list => Some (Word.W16.introduction h0 l0)
+  | _,             _                     => None
   end.
 
 (* [x] with the hexadecimal digits [h] appended, most significant first. *)
@@ -398,7 +398,7 @@ Module hash. (* Word.W16.hash *)
 (* Word.W16.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> W16 -> S -> S] *)
 Definition absorb := \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : W16) (s : S) .
-  List.fold.left (\fun (t : S) (b : Byte) . Byte.hash.absorb b t) s
+  List.fold.left (\swap Byte.hash.absorb) s
     (represent.bytes Endian.Big x).
 
 End hash. (* Word.W16.hash *)
@@ -1146,20 +1146,20 @@ Instance W16_or_idempotent
 
 #[export]
 Instance W16_xor_group
-  : Group (\xor) Word.W16.Zero (\fun (x : Word.W16) . x) :=
+  : Group (\xor) Word.W16.Zero (\identity) :=
   {| Group.monoid := W16_xor_monoid
    ; Group.inverse := Word.W16.Law.xor.inverse |}.
 
 #[export]
 Instance W16_xor_abelian_group
-  : Group.Abelian (\xor) Word.W16.Zero (\fun (x : Word.W16) . x) :=
+  : Group.Abelian (\xor) Word.W16.Zero (\identity) :=
   {| Group.Abelian.group := W16_xor_group
    ; Group.Abelian.commutativity := W16_xor_commutative |}.
 
 #[export]
 Instance W16_ring
   : Ring
-      (\xor) Word.W16.Zero (\fun (x : Word.W16) . x)
+      (\xor) Word.W16.Zero (\identity)
       (\and) (\not Word.W16.Zero) :=
   {| Ring.abelian_group := W16_xor_abelian_group
    ; Ring.monoid := W16_and_monoid

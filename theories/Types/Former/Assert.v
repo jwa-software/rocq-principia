@@ -89,9 +89,9 @@ Proof.
   match b1 with | | end; match b2 with | | end; simpl; divide et impera; intro h.
   - ex h quodlibet.
   - match h with | t nt | nt t end; ipso (modus ponens nt, t).
-  - ipso (\verum \sej (\fun (f : \Falsum) . f)).
+  - ipso (\verum \sej (\identity)).
   - ipso \verum.
-  - ipso ((\fun (f : \Falsum) . f) \sej \verum).
+  - ipso ((\identity) \sej \verum).
   - ipso \verum.
   - ex h quodlibet.
   - match h with | f _ | _ f end; ipso f.

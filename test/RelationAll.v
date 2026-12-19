@@ -10,12 +10,12 @@ Example relation_all_delivers
   : forall (A : Type) (R : A -> A -> Prop),
       Reflexive R -> Irreflexive R -> Symmetric R
       -> Antisymmetric R -> Transitive R -> Total R -> Trichotomous R
-      -> Equivalence R -> Order.Pre R -> Order.Partial.Strict R -> Order.Total.Strict R
+      -> Order.Pre R -> Order.Partial.Strict R -> Order.Total.Strict R
       -> Order.Partial R -> Order.Total R -> ~ Falsum -> Verum
   := fun (A : Type) (R : A -> A -> Prop)
       (_ : Reflexive R) (_ : Irreflexive R) (_ : Symmetric R)
       (_ : Antisymmetric R) (_ : Transitive R) (_ : Total R) (_ : Trichotomous R)
-      (_ : Equivalence R) (_ : Order.Pre R) (_ : Order.Partial.Strict R)
+      (_ : Order.Pre R) (_ : Order.Partial.Strict R)
       (_ : Order.Total.Strict R) (_ : Order.Partial R) (_ : Order.Total R) (_ : ~ Falsum) . \verum.
 
 Example relation_all_delivers_well_founded
@@ -81,35 +81,6 @@ Example relation_all_delivers_order_projections
   := fun (A : Type) (R : A -> A -> Prop) (t : Order.Total R) (x : A) .
       Reflexive.reflexivity x.
 
-Example relation_all_delivers_projections
-  : forall (A : Type) (R : A -> A -> Prop) (e : Equivalence R) (x : A),
-      R x x
-  := fun (A : Type) (R : A -> A -> Prop) (e : Equivalence R) (x : A) .
-      Reflexive.reflexivity x.
-
-Example relation_all_delivers_identity_instance
-  : forall (A : Type) (x : A) (y : A), x = y -> y = x
-  := fun (A : Type) (x : A) (y : A) . Symmetric.symmetry x y.
-
-Example relation_all_delivers_biconditional_instance
-  : forall (P : Prop) (Q : Prop) (S : Prop),
-      (P <-> Q) -> (Q <-> S) -> (P <-> S)
-  := fun (P : Prop) (Q : Prop) (S : Prop) . Transitive.transitivity P Q S.
-
-Example relation_all_delivers_equivalence_reflexivity
-  : forall (A : Type) (R : A -> A -> Prop) (e : Equivalence R) (x : A), R x x
-  := fun (A : Type) (R : A -> A -> Prop) (e : Equivalence R) . Reflexive.reflexivity.
-
-Example relation_all_delivers_equivalence_symmetry
-  : forall (A : Type) (R : A -> A -> Prop) (e : Equivalence R) (x : A) (y : A),
-      R x y -> R y x
-  := fun (A : Type) (R : A -> A -> Prop) (e : Equivalence R) . Symmetric.symmetry.
-
-Example relation_all_delivers_equivalence_transitivity
-  : forall (A : Type) (R : A -> A -> Prop) (e : Equivalence R) (x : A) (y : A) (z : A),
-      R x y -> R y z -> R x z
-  := fun (A : Type) (R : A -> A -> Prop) (e : Equivalence R) . Transitive.transitivity.
-
 Example relation_all_delivers_closure
   : forall (A : Type) (R : A -> A -> Prop) (s : Order.Total.Strict R) (m : A) (n : A),
       (~ R m n <-> Closure.Reflexive R n m) /\ Order.Total (Closure.Reflexive R)
@@ -165,10 +136,10 @@ Example relation_all_delivers_lattice_strictly_below
 Example relation_all_delivers_lattice_equivalent
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (L : Lattice le meet join) (a : A) (b : A),
-      Lattice.Equivalent a b = (a [= b /\ b [= a)%lattice
+      Lattice.EquivalentTo a b = (a [= b /\ b [= a)%lattice
   := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (L : Lattice le meet join) (a : A) (b : A) .
-      Identity.reflexivity (Lattice.Equivalent a b).
+      Identity.reflexivity (Lattice.EquivalentTo a b).
 
 Example relation_all_delivers_lattice_bounds
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
@@ -190,9 +161,9 @@ Example relation_all_delivers_lattice_bounds
 Example relation_all_delivers_lattice_meeting_laws
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (L : Lattice le meet join) (a : A) (a' : A) (b : A) (b' : A) (c : A),
-      Lattice.Equivalent (meet a b) (meet b a)
-      /\ Lattice.Equivalent (meet (meet a b) c) (meet a (meet b c))
-      /\ Lattice.Equivalent (meet a a) a
+      Lattice.EquivalentTo (meet a b) (meet b a)
+      /\ Lattice.EquivalentTo (meet (meet a b) c) (meet a (meet b c))
+      /\ Lattice.EquivalentTo (meet a a) a
       /\ ((a [= a')%lattice -> (b [= b')%lattice -> (meet a b [= meet a' b')%lattice)
   := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (L : Lattice le meet join) (a : A) (a' : A) (b : A) (b' : A) (c : A) .
@@ -202,16 +173,16 @@ Example relation_all_delivers_lattice_meeting_laws
 
 Example relation_all_delivers_lattice_duality
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A),
-      Lattice le meet join -> Lattice (fun (a : A) (b : A) . le b a) join meet
+      Lattice le meet join -> Lattice (\swap le) join meet
   := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A) .
       Lattice.Law.duality.
 
 Example relation_all_delivers_lattice_joining_laws
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (L : Lattice le meet join) (a : A) (a' : A) (b : A) (b' : A) (c : A),
-      Lattice.Equivalent (join a b) (join b a)
-      /\ Lattice.Equivalent (join (join a b) c) (join a (join b c))
-      /\ Lattice.Equivalent (join a a) a
+      Lattice.EquivalentTo (join a b) (join b a)
+      /\ Lattice.EquivalentTo (join (join a b) c) (join a (join b c))
+      /\ Lattice.EquivalentTo (join a a) a
       /\ ((a [= a')%lattice -> (b [= b')%lattice -> (join a b [= join a' b')%lattice)
   := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (L : Lattice le meet join) (a : A) (a' : A) (b : A) (b' : A) (c : A) .
@@ -222,7 +193,7 @@ Example relation_all_delivers_lattice_joining_laws
 Example relation_all_delivers_lattice_absorption
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (L : Lattice le meet join) (a : A) (b : A),
-      Lattice.Equivalent (meet a (join a b)) a /\ Lattice.Equivalent (join a (meet a b)) a
+      Lattice.EquivalentTo (meet a (join a b)) a /\ Lattice.EquivalentTo (join a (meet a b)) a
   := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (L : Lattice le meet join) (a : A) (b : A) .
       (Lattice.Law.meeting.absorption a b) \conj (Lattice.Law.joining.absorption a b).
@@ -230,9 +201,9 @@ Example relation_all_delivers_lattice_absorption
 Example relation_all_delivers_lattice_equivalence
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (L : Lattice le meet join) (a : A) (b : A) (c : A),
-      Lattice.Equivalent a a
-      /\ (Lattice.Equivalent a b -> Lattice.Equivalent b a)
-      /\ (Lattice.Equivalent a b -> Lattice.Equivalent b c -> Lattice.Equivalent a c)
+      Lattice.EquivalentTo a a
+      /\ (Lattice.EquivalentTo a b -> Lattice.EquivalentTo b a)
+      /\ (Lattice.EquivalentTo a b -> Lattice.EquivalentTo b c -> Lattice.EquivalentTo a c)
   := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (L : Lattice le meet join) (a : A) (b : A) (c : A) .
       (Lattice.Law.equivalence.reflexivity a) \conj
@@ -241,7 +212,7 @@ Example relation_all_delivers_lattice_equivalence
 Example relation_all_delivers_lattice_antisymmetry
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (L : Lattice le meet join) (P : Order.Partial le) (a : A) (b : A),
-      Lattice.Equivalent a b -> a = b
+      Lattice.EquivalentTo a b -> a = b
   := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (L : Lattice le meet join) (P : Order.Partial le) . Lattice.Law.equivalence.antisymmetry.
 
@@ -277,8 +248,8 @@ Example relation_all_delivers_lattice_bounded_below_laws
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (bottom : A) (B : Lattice.Bounded.Below le meet join bottom) (a : A),
       (bottom [= a)%lattice
-      /\ Lattice.Equivalent (meet a bottom) bottom
-      /\ Lattice.Equivalent (join a bottom) a
+      /\ Lattice.EquivalentTo (meet a bottom) bottom
+      /\ Lattice.EquivalentTo (join a bottom) a
   := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (bottom : A) (B : Lattice.Bounded.Below le meet join bottom) (a : A) .
       (Lattice.Bounded.Below.bottom a) \conj
@@ -297,8 +268,8 @@ Example relation_all_delivers_lattice_bounded_above_laws
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (top : A) (B : Lattice.Bounded.Above le meet join top) (a : A),
       (a [= top)%lattice
-      /\ Lattice.Equivalent (meet a top) a
-      /\ Lattice.Equivalent (join a top) top
+      /\ Lattice.EquivalentTo (meet a top) a
+      /\ Lattice.EquivalentTo (join a top) top
   := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (top : A) (B : Lattice.Bounded.Above le meet join top) (a : A) .
       (Lattice.Bounded.Above.top a) \conj
@@ -324,8 +295,8 @@ Example relation_all_delivers_lattice_distributive
 Example relation_all_delivers_lattice_distributive_laws
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (D : Lattice.Distributive le meet join) (a : A) (b : A) (c : A),
-      Lattice.Equivalent (meet a (join b c)) (join (meet a b) (meet a c))
-      /\ Lattice.Equivalent (join a (meet b c)) (meet (join a b) (join a c))
+      Lattice.EquivalentTo (meet a (join b c)) (join (meet a b) (meet a c))
+      /\ Lattice.EquivalentTo (join a (meet b c)) (meet (join a b) (join a c))
   := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (D : Lattice.Distributive le meet join) (a : A) (b : A) (c : A) .
       (Lattice.Distributive.Law.meeting.left.distributivity.over.joining a b c) \conj
@@ -360,7 +331,7 @@ Example relation_all_delivers_lattice_monotone
 Example relation_all_delivers_lattice_fixed
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (L : Lattice le meet join) (f : A -> A) (x : A),
-      Lattice.Fixed f x = Lattice.Equivalent (f x) x
+      Lattice.Fixed f x = Lattice.EquivalentTo (f x) x
   := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A)
       (L : Lattice le meet join) (f : A -> A) (x : A) .
       Identity.reflexivity (Lattice.Fixed f x).
@@ -382,7 +353,7 @@ Example relation_all_delivers_lattice_complete_laws
 
 Example relation_all_delivers_lattice_complete_duality
   : forall (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A),
-      Lattice.Complete le meet join -> Lattice.Complete (fun (a : A) (b : A) . le b a) join meet
+      Lattice.Complete le meet join -> Lattice.Complete (\swap le) join meet
   := fun (A : Type) (le : A -> A -> Prop) (meet : A -> A -> A) (join : A -> A -> A) .
       Lattice.Complete.Law.duality.
 

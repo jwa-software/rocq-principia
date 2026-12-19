@@ -9,6 +9,8 @@ From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Ring.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Tactic.SIMPL.
 From Principia Require Import Tactic.UNFOLD.
@@ -417,7 +419,13 @@ Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
 Notation "'(<)'" := LessThan (only parsing)
   : principia_bin_signed_scope.
 #[global]
+Notation "'(>)'" := (\swap LessThan) (only parsing)
+  : principia_bin_signed_scope.
+#[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+  : principia_bin_signed_scope.
+#[global]
+Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
   : principia_bin_signed_scope.
 
 (* Bin.Signed.equal_to *)
@@ -1503,6 +1511,11 @@ Instance Bin_Signed_ordered
    ; Ordered.irreflexivity := Bin.Signed.Law.order.strict.irreflexivity
    ; Ordered.transitivity  := @Bin.Signed.Law.order.strict.transitivity
    ; Ordered.trichotomy    := Bin.Signed.Law.order.strict.trichotomy |}.
+
+#[export]
+Instance Bin_Signed_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Bin.Signed.LessThan) (\min) (\max) :=
+  Ordered.Law.lattice.distributivity.
 
 (* The tests, [compare], [min] and [max] as the instances above write them, moved into
  * [Integer] by [mutatis mutandis] along the conversion into [Integer], an order embedding.

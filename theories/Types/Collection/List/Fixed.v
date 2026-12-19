@@ -4,6 +4,7 @@
 
 From Principia Require Import Algebra.Commutative.
 From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Projection.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Algebra.Semi.Ring.
 From Principia Require Import Core.All.
@@ -27,7 +28,6 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Applicative.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
@@ -36,6 +36,7 @@ From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -144,9 +145,9 @@ Definition map := \fun {n : \Nat0} {A : \Universe} {B : \Universe} (f : A -> B) 
     match x with
     | Nil e       => k (Nil e)
     | Cons c a x' =>
-        go x' (\fun (y : \List.Fixed[Nat0.decrement.saturating m, B]) . k (Cons c (f a) y))
+        go x' (k \compose Cons c (f a))
     end)
-    n x (\fun (y : \List.Fixed[n, B]) . y).
+    n x (\identity).
 
 #[global]
 Arguments map : simpl never.
@@ -171,9 +172,9 @@ Definition nat := \fun {A : \Universe} (k : \Nat) (a : A) .
         \fun (c
             : \List.Fixed[(Nat.Successor j') \into \Nat0, A]
               -> \List.Fixed[k \into \Nat0, A]) .
-          go j' (\fun (y : \List.Fixed[j' \into \Nat0, A]) . c (Cons \verum a y))
+          go j' (c \compose Cons \verum a)
     end)
-    k (\fun (y : \List.Fixed[k \into \Nat0, A]) . y).
+    k (\identity).
 
 #[global]
 Arguments nat : simpl never.
@@ -207,10 +208,10 @@ Definition ap := \fun {n : \Nat0} {A : \Universe} {B : \Universe} (fs : \List.Fi
         | Nil e        => k (Nil e)
         | Cons _ f fs' =>
             go fs' x'
-              (\fun (y : \List.Fixed[Nat0.decrement.saturating m, B]) . k (Cons c (f a) y))
+              (k \compose Cons c (f a))
         end
     end)
-    n fs x (\fun (y : \List.Fixed[n, B]) . y).
+    n fs x (\identity).
 
 #[global]
 Arguments ap : simpl never.
@@ -226,9 +227,9 @@ Instance List_Fixed_into_list
             {struct x} : \List[A] :=
             match x with
             | Nil _       => k []
-            | Cons _ a x' => go x' (\fun (l : \List[A]) . k (a :: l))
+            | Cons _ a x' => go x' (k \compose (::)%list a)
             end)
-            n x (\fun (l : \List[A]) . l) |}).
+            n x (\identity) |}).
 
 (* The length is the one the target type gives, since a list of any other length has no answer. *)
 #[export]
@@ -257,12 +258,10 @@ Instance List_into_option_list_fixed
                   | []      => c None
                   | a :: l' =>
                       go (Nat0.decrement.saturating (Nat0.Positive j)) l'
-                        (\fun (o
-                            : Option \List.Fixed[Nat0.decrement.saturating (Nat0.Positive j), A]) .
-                          c ((Cons (n := Nat0.Positive j) \verum a) \map o))
+                        (c \compose (\map) (Cons (n := Nat0.Positive j) \verum a))
                   end
             end k)
-            n l (\fun (o : Option \List.Fixed[n, A]) . o) |}).
+            n l (\identity) |}).
 
 (* List.Fixed.get *)
 (* [\forall {n : \Nat0} {A : \Universe}, \Nat0.Fast -> \List.Fixed[n, A] -> Option A] *)
@@ -306,27 +305,26 @@ Module hash. (* List.Fixed.hash *)
  *)
 Definition absorb
   := \fun {n : \Nat0} {A : \Universe} {S : \Universe} {Code : \Universe} {H : Hasher S Code}
-                    (absorber : A -> S -> S) (x : \List.Fixed[n, A]) (s : S) .
-  List.hash.absorb absorber (x \into \List[A]) s.
+      (absorber : A -> S -> S) .
+    (List.hash.absorb absorber \compose (\into \List[A]) : \List.Fixed[n, A] -> S -> S).
 
 End hash. (* List.Fixed.hash *)
 
 (* [a] is an element of [x], read on the list of its elements. *)
-(* List.Fixed.Contains *)
-(* [\forall {n : \Nat0} {A : \Universe}, A -> \List.Fixed[n, A] -> \Prop] *)
-Definition Contains := \fun {n : \Nat0} {A : \Universe} (a : A) (x : \List.Fixed[n, A]) .
-  List.Contains a (x \into \List[A]).
-
-Module test. (* List.Fixed.test *)
+#[export]
+Instance List_Fixed_membership
+  : \forall {n : \Nat0} {A : \Universe}, Membership \List.Fixed[n, A] A :=
+  \fun (n : \Nat0) (A : \Universe) .
+    ({| Membership.BelongsTo :=
+          \fun (a : A) (x : \List.Fixed[n, A]) .
+            a \in (x \into \List[A]) |}).
 
 (* Whether [a] is an element of [x], read on the list of its elements. *)
-(* List.Fixed.test.member *)
+(* List.Fixed.belongs_to *)
 (* [\forall {n : \Nat0} {A : \Universe} {C : Comparable A}, A -> \List.Fixed[n, A] -> \Bool] *)
-Definition member
+Definition belongs_to
   := \fun {n : \Nat0} {A : \Universe} {C : Comparable A} (a : A) (x : \List.Fixed[n, A]) .
-  List.test.member a (x \into \List[A]).
-
-End test. (* List.Fixed.test *)
+  List.belongs_to a (x \into \List[A]).
 
 (* A list of a fixed length walks as the list it converts into. *)
 #[export]
@@ -353,7 +351,7 @@ Lemma loop
         match x with
         | Nil e       => k (Nil e)
         | Cons c a x' =>
-            go x' (\fun (y : \List.Fixed[Nat0.decrement.saturating m, B]) . k (Cons c (f a) y))
+            go x' (k \compose Cons c (f a))
         end)
         m x k
       = k (map f x).
@@ -403,7 +401,7 @@ Lemma loop
         : \List[A] :=
         match x with
         | Nil _       => k []
-        | Cons _ a x' => go x' (\fun (l : \List[A]) . k (a :: l))
+        | Cons _ a x' => go x' (k \compose (::)%list a)
         end)
         m x k
       = k (x \into \List[A]).
@@ -466,8 +464,7 @@ Lemma loop
               | []      => c None
               | a :: l' =>
                   go (Nat0.decrement.saturating (Nat0.Positive j)) l'
-                    (\fun (o : Option \List.Fixed[Nat0.decrement.saturating (Nat0.Positive j), A]) .
-                      c ((Cons (n := Nat0.Positive j) \verum a) \map o))
+                    (c \compose (\map) (Cons (n := Nat0.Positive j) \verum a))
               end
         end k)
         m l k
@@ -584,13 +581,22 @@ End conversion. (* List.Fixed.Law.conversion *)
 
 Module membership. (* List.Fixed.Law.membership *)
 
+(* List.Fixed.Law.membership.specification *)
+Theorem specification
+  : \forall {n : \Nat0} {A : \Universe} (a : A) (x : \List.Fixed[n, A]),
+      a \in x \Biconditional a \in (x \into \List[A]).
+Proof.
+  intros n A a x.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
 (* List.Fixed.Law.membership.reflection *)
 Theorem reflection
   : \forall {n : \Nat0} {A : \Universe} {C : Comparable A} (a : A) (x : \List.Fixed[n, A]),
-      Assert (test.member a x) \Biconditional Contains a x.
+      Assert (belongs_to a x) \Biconditional a \in x.
 Proof.
   intros n A C a x.
-  unfold test.member, Contains in |- *.
+  unfold belongs_to in |- *.
   ipso (List.Law.membership.reflection &a (&x \into \List[&A])).
 Qed.
 
@@ -600,10 +606,10 @@ Module mapping2. (* List.Fixed.Law.mapping *)
 
 (* List.Fixed.Law.mapping.identity *)
 Theorem identity
-  : \forall {n : \Nat0} {A : \Universe} (x : \List.Fixed[n, A]), map (\fun (a : A) . a) x = x.
+  : \forall {n : \Nat0} {A : \Universe} (x : \List.Fixed[n, A]), map (\identity) x = x.
 Proof.
   intros n A x.
-  let proof h := conversion.list.naturality (\fun (a : A) . a) &x.
+  let proof h := conversion.list.naturality (\identity) &x.
   leibniz (Functor.identity _ (&x \into \List[&A])) in &h.
   ipso (conversion.list.injectivity _ _ &h).
 Qed.
@@ -612,13 +618,13 @@ Qed.
 Theorem composition
   : \forall {n : \Nat0} {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B) (g : B -> C)
       (x : \List.Fixed[n, A]),
-      map g (map f x) = map (\fun (a : A) . g (f a)) x.
+      map g (map f x) = map (g \compose f) x.
 Proof.
   intros n A B C f g x.
   let proof h := conversion.list.naturality &g (map &f &x).
   leibniz (conversion.list.naturality &f &x) in &h.
   leibniz (Functor.composition _ _ _ &f &g (&x \into \List[&A])) in &h.
-  leibniz (symm (conversion.list.naturality (\fun (a : A) . &g (&f a)) &x)) in &h.
+  leibniz (symm (conversion.list.naturality (&g \compose &f) &x)) in &h.
   ipso (conversion.list.injectivity _ _ &h).
 Qed.
 
@@ -663,7 +669,7 @@ Lemma loop
             \fun (c
                 : \List.Fixed[(Nat.Successor j') \into \Nat0, A]
                   -> \List.Fixed[k \into \Nat0, A]) .
-              go j' (\fun (y : \List.Fixed[j' \into \Nat0, A]) . c (Cons \verum a y))
+              go j' (c \compose Cons \verum a)
         end)
         j c
       = c (replicate.nat j a).
@@ -778,7 +784,7 @@ Lemma loop
             | Nil e        => k (Nil e)
             | Cons _ f fs' =>
                 go fs' x'
-                  (\fun (y : \List.Fixed[Nat0.decrement.saturating m, B]) . k (Cons c (f a) y))
+                  (k \compose Cons c (f a))
             end
         end)
         m fs x k
@@ -834,10 +840,10 @@ Qed.
 (* List.Fixed.Law.application.identity *)
 Theorem identity
   : \forall {n : \Nat0} {A : \Universe} (x : \List.Fixed[n, A]),
-      ap (replicate n (\fun (a : A) . a)) x = x.
+      ap (replicate n (\identity)) x = x.
 Proof.
   intros n A x.
-  leibniz (symm (application.mapping (\fun (a : &A) . a) &x)) in |- *.
+  leibniz (symm (application.mapping (\identity) &x)) in |- *.
   ipso (mapping.identity &x).
 Qed.
 
@@ -845,7 +851,7 @@ Qed.
 Theorem composition
   : \forall {n : \Nat0} {A : \Universe} {B : \Universe} {C : \Universe}
       (u : \List.Fixed[n, B -> C]) (v : \List.Fixed[n, A -> B]) (w : \List.Fixed[n, A]),
-      ap (ap (ap (replicate n (\fun (g : B -> C) (f : A -> B) (a : A) . g (f a))) u) v) w
+      ap (ap (ap (replicate n (\compose)) u) v) w
       = ap u (ap v w).
 Proof.
   intros n A B C u v w.
@@ -860,12 +866,21 @@ Proof.
         --
           let proof continued
             := replication.continuation &c
-                (\fun (g' : &B -> &C) (f' : &E -> &B) (x : &E) . g' (f' x)).
+                ((\compose) : (&B -> &C) -> (&E -> &B) -> &E -> &C).
           leibniz &continued in |- *.
           leibniz
-            -> (application.case.recurrence &c (\fun (g' : &B -> &C) (f' : &E -> &B) (x : &E) . g' (f' x)) (replicate (Nat0.decrement.saturating (Nat0.Positive &k)) (\fun (g' : &B -> &C) (f' : &E -> &B) (x : &E) . g' (f' x))) &c'' &g &u'),
-            -> (application.case.recurrence &c'' ((\fun (g' : &B -> &C) (f' : &E -> &B) (x : &E) . g' (f' x)) &g) (ap (replicate (Nat0.decrement.saturating (Nat0.Positive &k)) (\fun (g' : &B -> &C) (f' : &E -> &B) (x : &E) . g' (f' x))) &u') &c' &f &v'),
-            -> (application.case.recurrence &c' ((\fun (g' : &B -> &C) (f' : &E -> &B) (x : &E) . g' (f' x)) &g &f) (ap (ap (replicate (Nat0.decrement.saturating (Nat0.Positive &k)) (\fun (g' : &B -> &C) (f' : &E -> &B) (x : &E) . g' (f' x))) &u') &v') &c &a &w'),
+            -> (application.case.recurrence &c
+                  ((\compose) : (&B -> &C) -> (&E -> &B) -> &E -> &C)
+                  (replicate (Nat0.decrement.saturating (Nat0.Positive &k)) (\compose))
+                  &c'' &g &u'),
+            -> (application.case.recurrence &c'' ((\compose) &g)
+                  (ap (replicate (Nat0.decrement.saturating (Nat0.Positive &k)) (\compose)) &u')
+                  &c' &f &v'),
+            -> (application.case.recurrence &c' (&g \compose &f)
+                  (ap
+                    (ap (replicate (Nat0.decrement.saturating (Nat0.Positive &k)) (\compose)) &u')
+                    &v')
+                  &c &a &w'),
             -> (application.case.recurrence &c' &f &v' &c &a &w'),
             -> (application.case.recurrence &c'' &g &u' &c (&f &a) (ap &v' &w'))
             in |- *.
@@ -918,7 +933,7 @@ Proof.
       ipso (congru (Cons &c (&h &b &a)), (&IH &h)).
   }
   leibniz (symm (application.mapping (\fun (f : &A -> &B) . f &a) &u)) in |- *.
-  let proof h := mapped &n (&A -> &B) &u (\fun (f : &A -> &B) . f).
+  let proof h := mapped &n (&A -> &B) &u (\identity).
   leibniz (mapping.identity &u) in &h.
   ipso &h.
 Qed.
@@ -1104,10 +1119,7 @@ Instance List_Fixed_applicative
 Instance List_Fixed_sized
   : \forall {n : \Nat0} {A : \Universe}, Sized (List.Fixed n A) :=
   \fun (n : \Nat0) (A : \Universe) .
-    ({| Sized.cardinality := \fun (_ : List.Fixed n A) . n \into \Nat0.Fast |}).
+    ({| Sized.cardinality := (\left) (n \into \Nat0.Fast) |}).
 
 #[export]
-Instance List_Fixed_container
-  : \forall {n : \Nat0} {A : \Universe}, Container (List.Fixed n A) A :=
-  \fun (n : \Nat0) (A : \Universe) .
-    ({| Container.Contains := @List.Fixed.Contains n A |}).
+Existing Instance List.Fixed.List_Fixed_membership.

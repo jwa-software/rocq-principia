@@ -183,7 +183,13 @@ Notation "v1 >= v2" := (TruthPrecedesOrEqualTo v2 v1) (only parsing)
 Notation "'(<)'" := TruthPrecedes (only parsing)
   : principia_kleene3_scope.
 #[global]
+Notation "'(>)'" := (\swap TruthPrecedes) (only parsing)
+  : principia_kleene3_scope.
+#[global]
 Notation "'(<=)'" := TruthPrecedesOrEqualTo (only parsing)
+  : principia_kleene3_scope.
+#[global]
+Notation "'(>=)'" := (\swap TruthPrecedesOrEqualTo) (only parsing)
   : principia_kleene3_scope.
 
 (* The information order: [unknown] lies below the two known values, which
@@ -196,6 +202,9 @@ Definition InformationPrecedesOrEqualTo := \fun (v1 : Kleene3) (v2 : Kleene3) .
 
 #[global]
 Notation "v1 [= v2" := (InformationPrecedesOrEqualTo v1 v2) (only parsing)
+  : principia_kleene3_scope.
+#[global]
+Notation "( [= )" := InformationPrecedesOrEqualTo (only parsing)
   : principia_kleene3_scope.
 
 Module Law. (* Kleene3.Law *)
@@ -659,8 +668,13 @@ Instance Kleene3_min_max_bounded_lattice
   : Lattice.Bounded (Closure.Reflexive Kleene3.TruthPrecedes) (\min) (\max)
       Kleene3.false Kleene3.true :=
   {| Lattice.Bounded.bounded_below_lattice :=
-      {| Lattice.Bounded.Below.lattice := Ordered_min_max_lattice
+      {| Lattice.Bounded.Below.lattice := Ordered.Law.lattice
       ; Lattice.Bounded.Below.bottom := Kleene3.Law.truth.bottom |}
   ; Lattice.Bounded.bounded_above_lattice :=
-      {| Lattice.Bounded.Above.lattice := Ordered_min_max_lattice
+      {| Lattice.Bounded.Above.lattice := Ordered.Law.lattice
       ; Lattice.Bounded.Above.top := Kleene3.Law.truth.top |} |}.
+
+#[export]
+Instance Kleene3_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Kleene3.TruthPrecedes) (\min) (\max) :=
+  Ordered.Law.lattice.distributivity.

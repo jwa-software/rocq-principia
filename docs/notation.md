@@ -3,13 +3,13 @@ SPDX-FileCopyrightText: Junzhe Wang <research@junzhewang.de>
 SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 -->
 
-# Style
+# Notation
 
 Why the code of the library writes `\Conjunction`, `\forall` and `\Universe` where Rocq writes `/\`, `forall` and `Type`, and how to read it.
 
 - **The problem.** Logic is written with symbols: ⋀, ∀, Σ. A Rocq file is plain text, and its own spellings of them, `/\`, `forall`, `~`, are short ASCII marks that are hard to tell apart at a glance. A source written in Unicode is hard to type and to search.
 - **What the library does.** Its code writes a backslash word for each of them: `\Conjunction`, `\forall`, `\Sigma`, etc. A word is plain ASCII, so it is typed and searched like any other name, and an editor that conceals words draws it as its symbol.
-- **What stays.** Every symbol keeps working: `/\`, `forall` and `Type` are still notations of the library, and a project that uses it may write either form. Rocq prints the symbols in goals and messages, and `\Sigma` as itself. The documents write the words in their code, as the library does, and the symbols where they show what Rocq prints; the tests write the symbols.
+- **What stays.** Every symbol keeps working: `/\`, `forall` and `Type` are still notations of the library, and a project that uses it may write either form. Rocq prints the symbols in goals and messages, and a word that has no symbol of its own in Rocq, such as `\Sigma`, `\into` or `\compose`, as itself. The documents write the words in their code, as the library does, and the symbols where they show what Rocq prints; the tests write the symbols.
 
 ```
 From Principia Require Import All.
@@ -135,10 +135,12 @@ Each word stands for a name or a symbol that Rocq prints, and an editor that con
 
 | Word | Stands for | Drawn as | Code point |
 |:---|:---|:---|:---|
-| `a \in c` | `Container.Contains a c` | ∈ | U+2208 |
-| `a \notin c` | `~ Container.Contains a c` | ∉ | U+2209 |
-| `c \ni a` | `Container.Contains a c` | ∋ | U+220B |
-| `c \notni a` | `~ Container.Contains a c` | ∌ | U+220C |
+| `a \in c` | `Membership.BelongsTo a c` | ∈ | U+2208 |
+| `a \notin c` | `~ Membership.BelongsTo a c` | ∉ | U+2209 |
+| `c \ni a` | `Membership.BelongsTo a c` | ∋ | U+220B |
+| `c \notni a` | `~ Membership.BelongsTo a c` | ∌ | U+220C |
+| `s \included_in t` | `Inclusion.IncludedIn s t` | ⊆ | U+2286 |
+| `t \includes s` | `Inclusion.IncludedIn s t` | ⊇ | U+2287 |
 | `s \union t` | `Menge.union s t` | ∪ | U+222A |
 | `s \intersection t` | `Menge.intersection s t` | ∩ | U+2229 |
 | `s \difference t` | `Menge.difference s t` | ∖ | U+2216 |
@@ -152,6 +154,16 @@ Each word stands for a name or a symbol that Rocq prints, and an editor that con
 | `fs \ap xs` | `Applicative.ap fs xs` | ⊛ | U+229B |
 | `m \bind f` | `Monad.bind m f` | ⊚ | U+229A |
 | `\pure a` | `Applicative.pure a` | η | U+03B7 |
+
+### Combinators
+
+| Word | Stands for | Drawn as | Code point |
+|:---|:---|:---|:---|
+| `\identity x` | `Combinator.identity x`, which is `x`; the combinator I | | |
+| `f \compose g` | `Combinator.compose f g`, the function `\fun x . f (g x)`; the combinator B | ∘ | U+2218 |
+| `\swap f` | `Combinator.swap f`, the function `\fun y x . f x y`; the combinator C | ⤨ | U+2928 |
+| `f \compose.strong g` | `Combinator.compose.strong f g`, the function `\fun x . f x (g x)`; the combinator S | ∘꟱ | U+2218, U+A7F1 |
+| `\tau_{1, 4} f` | `Transposition.transpose f`, the function `f` with its first and fourth argument exchanged, `\fun x4 x2 x3 x1 . f x1 x2 x3 x4`; any two places, counted from one | τ₁,₄ | U+03C4, U+2081, U+2084 |
 
 ### Projections
 
@@ -181,7 +193,7 @@ Each word stands for a name or a symbol that Rocq prints, and an editor that con
 
 - **The arrow keeps its symbol.** `->` is written as it is, between propositions as between types.
 - **A word stands whole.** A type's word is written only where the type stands by itself: a path keeps the name (`Nat0.add`, `Integer.Law.addition.commutativity`), and so do the commands that take a name (`Register`, `Arguments`, `Bind Scope`).
-- **A function by itself** is its word in parentheses: `(\add)`, `(\map)`, `(\left)`.
+- **A function by itself** is its word or its symbol in parentheses: `(\add)`, `(\map)`, `(\in)`, `(<)`. A word that reads another one backward has its own, `(\ni)` for `(\in)`, `(\includes)` for `(\included_in)`, `(>)` for `(<)`, and so has a negated one, `(\notin)`. `( * )` and `( ** )` are written with spaces, since `(*` opens a comment.
 
 ---
 
@@ -195,4 +207,4 @@ Each word stands for a name or a symbol that Rocq prints, and an editor that con
 
 ---
 
-*Last revision: 2026-12-14*
+*Last revision: 2026-12-18*

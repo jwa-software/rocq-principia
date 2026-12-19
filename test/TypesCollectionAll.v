@@ -10,7 +10,6 @@ From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Projection.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Relation.Accessible.
-From Principia Require Import Relation.Equivalence.
 From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.Unit.
 From Principia Require Import Types.Collection.All.
@@ -28,10 +27,23 @@ From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Pow.
+From Principia Require Import Types.Typeclass.Setoid.Decidable.
 
 Example types_collection_all_delivers
   : forall (A : Type) (a : A), List A
   := fun (A : Type) (a : A) . (a :: [])%list.
+
+Example types_collection_all_delivers_list_section
+  : forall (A : Type) (a : A) (l : List A), (::)%list a l = (a :: l)%list
+  := fun (A : Type) (a : A) (l : List A) . Identity.reflexivity _.
+
+Example types_collection_all_delivers_list_concat_section
+  : forall (A : Type) (l1 : List A) (l2 : List A), (++)%list l1 l2 = (l1 ++ l2)%list
+  := fun (A : Type) (l1 : List A) (l2 : List A) . Identity.reflexivity _.
+
+Example types_collection_all_delivers_list_plus_section
+  : forall (A : Type) (a : A) (x : List+ A), (::)%list_plus a x = (a :: x)%list_plus
+  := fun (A : Type) (a : A) (x : List+ A) . Identity.reflexivity _.
 
 Example types_collection_all_delivers_operations
   : forall (A : Type) (l : List A), List A
@@ -41,13 +53,13 @@ Example types_collection_all_delivers_sized
   : forall (A : Type) (l : List A), Nat0.Fast
   := fun (A : Type) (l : List A) . Sized.cardinality l.
 
-Example types_collection_all_delivers_container
+Example types_collection_all_delivers_membership
   : forall (A : Type) (a : A), Prop
-  := fun (A : Type) (a : A) . Container.Contains a (a :: [])%list.
+  := fun (A : Type) (a : A) . Membership.BelongsTo a (a :: [])%list.
 
 Example types_collection_all_delivers_list_plus
   : forall (A : Type) (a : A), List+ A
-  := fun (A : Type) (a : A) . List.Plus.Cons a (List.Plus.Singleton a).
+  := fun (A : Type) . List.Plus.Cons \compose.strong List.Plus.Singleton.
 
 Example types_collection_all_delivers_list_plus_head
   : forall (A : Type) (x : List+ A), A
@@ -74,13 +86,13 @@ Example types_collection_all_delivers_list_plus_sized
   : forall (A : Type) (x : List+ A), Nat0.Fast
   := fun (A : Type) (x : List+ A) . Sized.cardinality x.
 
-Example types_collection_all_delivers_list_plus_container
+Example types_collection_all_delivers_list_plus_membership
   : forall (A : Type) (a : A), Prop
-  := fun (A : Type) (a : A) . Container.Contains a (List.Plus.Singleton a).
+  := fun (A : Type) . Membership.BelongsTo \compose.strong List.Plus.Singleton.
 
 Example types_collection_all_delivers_list_plus_functor
   : forall (A : Type) (x : List+ A), List+ A
-  := fun (A : Type) (x : List+ A) . Functor.map (fun (a : A) . a) x.
+  := fun (A : Type) (x : List+ A) . Functor.map (\identity) x.
 
 Example types_collection_all_delivers_list_plus_extrema
   : forall (A : Type) (ordering : A -> A -> Bool) (x : List+ A), A
@@ -201,13 +213,13 @@ Example types_collection_all_delivers_list_fixed_sized
   : forall (n : Nat0) (A : Type), List.Fixed n A -> Nat0.Fast
   := fun (n : Nat0) (A : Type) (x : List.Fixed n A) . Sized.cardinality x.
 
-Example types_collection_all_delivers_list_fixed_container
+Example types_collection_all_delivers_list_fixed_membership
   : forall (n : Nat0) (A : Type), A -> List.Fixed n A -> Prop
-  := fun (n : Nat0) (A : Type) (a : A) (x : List.Fixed n A) . Container.Contains a x.
+  := fun (n : Nat0) (A : Type) (a : A) (x : List.Fixed n A) . Membership.BelongsTo a x.
 
 Example types_collection_all_delivers_list_fixed_functor
   : forall (n : Nat0) (A : Type), List.Fixed n A -> List.Fixed n A
-  := fun (n : Nat0) (A : Type) (x : List.Fixed n A) . Functor.map (fun (a : A) . a) x.
+  := fun (n : Nat0) (A : Type) (x : List.Fixed n A) . Functor.map (\identity) x.
 
 Example types_collection_all_delivers_list_indexing_left
   : forall (A : Type) (i : Nat0.Fast) (l1 : List A) (l2 : List A),
@@ -299,6 +311,39 @@ Example types_collection_all_delivers_list_order_strict_trichotomy
       List.Precedes R l m \/ l = m \/ List.Precedes R m l
   := @List.Law.order.strict.trichotomy.
 
+Example types_collection_all_delivers_list_precedes_tail
+  : List.Precedes Nat0.LessThan (1%n0 :: 2%n0 :: [])%list (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+  := List.Precedes.Tail 1%n0 _ _ (List.Precedes.Tail 2%n0 _ _ (List.Precedes.Empty 3%n0 []%list)).
+
+Example types_collection_all_delivers_list_order_strict_inversion
+  : forall (A : Type) (R : A -> A -> Prop) (a : A) (l : List A) (b : A) (m : List A),
+      List.Precedes R (a :: l)%list (b :: m)%list -> R a b \/ (a = b /\ List.Precedes R l m)
+  := fun (A : Type) (R : A -> A -> Prop) (a : A) (l : List A) (b : A) (m : List A)
+      (h : List.Precedes R (a :: l)%list (b :: m)%list) . List.Law.order.strict.inversion h.
+
+Example types_collection_all_delivers_list_bounded
+  : forall (A : Type) (a : A) (n : Nat0), List.Bounded (Increment.increment n) (a :: [])%list
+  := fun (A : Type) (a : A) (n : Nat0) . List.Bounded.Step n a []%list (List.Bounded.Empty n).
+
+Example types_collection_all_delivers_list_bounding_inversion
+  : forall (A : Type) (n : Nat0) (a : A) (l : List A),
+      List.Bounded n (a :: l)%list
+      -> forsome (m : Nat0), n = Increment.increment m /\ List.Bounded m l
+  := @List.Law.bounding.inversion.
+
+Example types_collection_all_delivers_list_bounding_descent
+  : forall (A : Type) (n : Nat0) (a : A) (l : List A),
+      List.Bounded (Increment.increment n) (a :: l)%list -> List.Bounded n l
+  := @List.Law.bounding.descent.
+
+Example types_collection_all_delivers_list_bounding_exclusion
+  : forall (A : Type) (a : A) (l : List A), ~ List.Bounded 0%n0 (a :: l)%list
+  := @List.Law.bounding.exclusion.
+
+Example types_collection_all_delivers_list_bounding_singleton
+  : forall (A : Type) (p : Nat) (a : A), List.Bounded (p \into \Nat0) (a :: [])%list
+  := @List.Law.bounding.singleton.
+
 Example types_collection_all_delivers_tree_binary
   : forall (A : Type) (a : A), Tree.Binary A
   := fun (A : Type) (a : A) . Tree.Binary.Node Tree.Binary.Leaf a Tree.Binary.Leaf.
@@ -349,7 +394,7 @@ Example types_collection_all_computes_tree_binary_mirror
 
 Example types_collection_all_delivers_tree_binary_contains
   : forall (A : Type) (a : A) (t : Tree.Binary A), Prop
-  := fun (A : Type) (a : A) (t : Tree.Binary A) . Tree.Binary.Contains a t.
+  := fun (A : Type) (a : A) (t : Tree.Binary A) . a \in t.
 
 Example types_collection_all_delivers_tree_binary_quantifiers
   : forall (A : Type) (P : A -> Prop) (t : Tree.Binary A), Prop
@@ -360,10 +405,10 @@ Example types_collection_all_delivers_tree_binary_sized
   : forall (A : Type) (t : Tree.Binary A), Nat0.Fast
   := fun (A : Type) (t : Tree.Binary A) . Sized.cardinality t.
 
-Example types_collection_all_delivers_tree_binary_container
+Example types_collection_all_delivers_tree_binary_membership
   : forall (A : Type) (a : A), Prop
   := fun (A : Type) (a : A) .
-      Container.Contains a (Tree.Binary.Node Tree.Binary.Leaf a Tree.Binary.Leaf).
+      Membership.BelongsTo a (Tree.Binary.Node Tree.Binary.Leaf a Tree.Binary.Leaf).
 
 Example types_collection_all_computes_tree_binary_iterable
   : List.collect
@@ -380,16 +425,16 @@ Example types_collection_all_delivers_tree_binary_iteration_specification
 
 Example types_collection_all_delivers_tree_binary_functor
   : forall (A : Type) (t : Tree.Binary A), Tree.Binary A
-  := fun (A : Type) (t : Tree.Binary A) . Functor.map (fun (a : A) . a) t.
+  := fun (A : Type) (t : Tree.Binary A) . Functor.map (\identity) t.
 
 Example types_collection_all_delivers_tree_binary_mapping_identity
-  : forall (A : Type) (t : Tree.Binary A), Tree.Binary.map (fun (a : A) . a) t = t
+  : forall (A : Type) (t : Tree.Binary A), Tree.Binary.map (\identity) t = t
   := Tree.Binary.Law.mapping.identity.
 
 Example types_collection_all_delivers_tree_binary_mapping_composition
   : forall (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C)
       (t : Tree.Binary A),
-      Tree.Binary.map g (Tree.Binary.map f t) = Tree.Binary.map (fun (a : A) . g (f a)) t
+      Tree.Binary.map g (Tree.Binary.map f t) = Tree.Binary.map (g \compose f) t
   := Tree.Binary.Law.mapping.composition.
 
 Example types_collection_all_delivers_tree_binary_mapping_preservation_size
@@ -419,7 +464,7 @@ Example types_collection_all_delivers_tree_binary_mapping_preservation_height
 
 Example types_collection_all_delivers_tree_binary_mapping_preservation_membership
   : forall (A : Type) (B : Type) (f : A -> B) (a : A) (t : Tree.Binary A),
-      Tree.Binary.Contains a t -> Tree.Binary.Contains (f a) (Tree.Binary.map f t)
+      a \in t -> f a \in Tree.Binary.map f t
   := @Tree.Binary.Law.mapping.preservation.membership.
 
 Example types_collection_all_delivers_tree_binary_mirroring_involution
@@ -427,13 +472,13 @@ Example types_collection_all_delivers_tree_binary_mirroring_involution
   := @Tree.Binary.Law.mirroring.involution.
 
 Example types_collection_all_delivers_tree_binary_size_case_base
-  : forall (A : Type), Tree.Binary.size (@Tree.Binary.Leaf A) = Nat0.Fast.Zero
+  : forall (A : Type), \cardinality (@Tree.Binary.Leaf A) = Nat0.Fast.Zero
   := @Tree.Binary.Law.size.case.base.
 
 Example types_collection_all_delivers_tree_binary_size_case_recurrence
   : forall (A : Type) (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
-      Tree.Binary.size (Tree.Binary.Node l a r)
-      = Increment.increment (Tree.Binary.size l + Tree.Binary.size r)
+      \cardinality (Tree.Binary.Node l a r)
+      = Increment.increment (\cardinality l + \cardinality r)
   := @Tree.Binary.Law.size.case.recurrence.
 
 Example types_collection_all_delivers_tree_binary_height_case_base
@@ -447,13 +492,13 @@ Example types_collection_all_delivers_tree_binary_height_case_recurrence
   := @Tree.Binary.Law.height.case.recurrence.
 
 Example types_collection_all_delivers_tree_binary_mapping_case_base
-  : forall (A : Type) (B : Type) (f : A -> B), Tree.Binary.map f (@Tree.Binary.Leaf A) = Tree.Binary.Leaf
+  : forall (A : Type) (B : Type) (f : A -> B), Functor.map f (@Tree.Binary.Leaf A) = Tree.Binary.Leaf
   := @Tree.Binary.Law.mapping.case.base.
 
 Example types_collection_all_delivers_tree_binary_mapping_case_recurrence
   : forall (A : Type) (B : Type) (f : A -> B) (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
-      Tree.Binary.map f (Tree.Binary.Node l a r)
-      = Tree.Binary.Node (Tree.Binary.map f l) (f a) (Tree.Binary.map f r)
+      Functor.map f (Tree.Binary.Node l a r)
+      = Tree.Binary.Node (Functor.map f l) (f a) (Functor.map f r)
   := @Tree.Binary.Law.mapping.case.recurrence.
 
 Example types_collection_all_delivers_tree_binary_mirroring_case_base
@@ -477,24 +522,24 @@ Example types_collection_all_delivers_tree_binary_conversion_case_recurrence
   := @Tree.Binary.Law.conversion.into.list.case.recurrence.
 
 Example types_collection_all_delivers_tree_binary_quantification_all_case_base
-  : forall (A : Type) (p : A -> Bool), Tree.Binary.all p (@Tree.Binary.Leaf A) = true
+  : forall (A : Type) (p : A -> Bool), Tree.Binary.test.all p (@Tree.Binary.Leaf A) = true
   := @Tree.Binary.Law.quantification.all.case.base.
 
 Example types_collection_all_delivers_tree_binary_quantification_all_case_recurrence
   : forall (A : Type) (p : A -> Bool) (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
-      Tree.Binary.all p (Tree.Binary.Node l a r)
-      = And.and (Tree.Binary.all p l) (And.and (p a) (Tree.Binary.all p r))
+      Tree.Binary.test.all p (Tree.Binary.Node l a r)
+      = And.and (Tree.Binary.test.all p l) (And.and (p a) (Tree.Binary.test.all p r))
   := @Tree.Binary.Law.quantification.all.case.recurrence.
 
-Example types_collection_all_delivers_tree_binary_membership_case_base
-  : forall (A : Type) (C : Comparable A) (a : A), Tree.Binary.test.member a (@Tree.Binary.Leaf A) = false
-  := @Tree.Binary.Law.membership.case.base.
+Example types_collection_all_delivers_tree_binary_membership_test_case_base
+  : forall (A : Type) (C : Comparable A) (a : A), Tree.Binary.belongs_to a (@Tree.Binary.Leaf A) = false
+  := @Tree.Binary.Law.membership.test.case.base.
 
-Example types_collection_all_delivers_tree_binary_membership_case_recurrence
+Example types_collection_all_delivers_tree_binary_membership_test_case_recurrence
   : forall (A : Type) (C : Comparable A) (a : A) (l : Tree.Binary A) (b : A) (r : Tree.Binary A),
-      Tree.Binary.test.member a (Tree.Binary.Node l b r)
-      = Or.or (Tree.Binary.test.member a l) (Or.or (a == b) (Tree.Binary.test.member a r))
-  := @Tree.Binary.Law.membership.case.recurrence.
+      Tree.Binary.belongs_to a (Tree.Binary.Node l b r)
+      = Or.or (Tree.Binary.belongs_to a l) (Or.or (a == b) (Tree.Binary.belongs_to a r))
+  := @Tree.Binary.Law.membership.test.case.recurrence.
 
 Example types_collection_all_delivers_tree_binary_equality_case_base
   : forall (A : Type) (tester : A -> A -> Bool),
@@ -545,7 +590,7 @@ Example types_collection_all_delivers_tree_binary_mirroring_preservation_height
 
 Example types_collection_all_delivers_tree_binary_mirroring_preservation_membership
   : forall (A : Type) (a : A) (t : Tree.Binary A),
-      Tree.Binary.Contains a (Tree.Binary.mirror t) <-> Tree.Binary.Contains a t
+      a \in Tree.Binary.mirror t <-> a \in t
   := @Tree.Binary.Law.mirroring.preservation.membership.
 
 Example types_collection_all_delivers_tree_binary_conversion_mirroring
@@ -556,7 +601,7 @@ Example types_collection_all_delivers_tree_binary_conversion_mirroring
 
 Example types_collection_all_delivers_tree_binary_conversion_membership
   : forall (A : Type) (a : A) (t : Tree.Binary A),
-      Tree.Binary.Contains a t <-> List.Contains a (t \into \List[A])
+      a \in t <-> a \in (t \into \List[A])
   := @Tree.Binary.Law.conversion.membership.
 
 Example types_collection_all_delivers_tree_binary_conversion_all
@@ -571,22 +616,22 @@ Example types_collection_all_delivers_tree_binary_conversion_any
 
 Example types_collection_all_delivers_tree_binary_quantification_all_specification
   : forall (A : Type) (P : A -> Prop) (t : Tree.Binary A),
-      Tree.Binary.All P t <-> (forall (a : A), Tree.Binary.Contains a t -> P a)
+      Tree.Binary.All P t <-> (forall (a : A), a \in t -> P a)
   := @Tree.Binary.Law.quantification.all.specification.
 
 Example types_collection_all_delivers_tree_binary_quantification_any_specification
   : forall (A : Type) (P : A -> Prop) (t : Tree.Binary A),
-      Tree.Binary.Any P t <-> (forsome (a : A), Tree.Binary.Contains a t /\ P a)
+      Tree.Binary.Any P t <-> (forsome (a : A), a \in t /\ P a)
   := @Tree.Binary.Law.quantification.any.specification.
 
-Example types_collection_all_computes_tree_binary_all
-  : Tree.Binary.all ((\precedes_or_equal_to) 2%n0)
+Example types_collection_all_computes_tree_binary_test_all
+  : Tree.Binary.test.all ((\precedes_or_equal_to) 2%n0)
       (Tree.Binary.Node
         (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf)
         5%n0
         (Tree.Binary.Node Tree.Binary.Leaf 8%n0 Tree.Binary.Leaf))
     = true
-    /\ Tree.Binary.all ((\precedes_or_equal_to) 3%n0)
+    /\ Tree.Binary.test.all ((\precedes_or_equal_to) 3%n0)
         (Tree.Binary.Node
           (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf)
           5%n0
@@ -596,21 +641,21 @@ Example types_collection_all_computes_tree_binary_all
 
 Example types_collection_all_delivers_tree_binary_quantification_all_reflection
   : forall (A : Type) (p : A -> Bool) (t : Tree.Binary A),
-      Assert (Tree.Binary.all p t) <-> Tree.Binary.All (fun (a : A) . Assert (p a)) t
+      Assert (Tree.Binary.test.all p t) <-> Tree.Binary.All (Assert \compose p) t
   := @Tree.Binary.Law.quantification.all.reflection.
 
 Example types_collection_all_delivers_tree_bst_ordered
   : forall (A : Type) (R : A -> A -> Prop) (t : Tree.Binary A), Prop
   := fun (A : Type) (R : A -> A -> Prop) (t : Tree.Binary A) . Tree.Bst.Ordered R t.
 
-Example types_collection_all_computes_tree_bst_test_member
-  : Tree.Bst.test.member 8%n0
+Example types_collection_all_computes_tree_bst_belongs_to
+  : Tree.Bst.belongs_to 8%n0
       (Tree.Binary.Node
         (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf)
         5%n0
         (Tree.Binary.Node Tree.Binary.Leaf 8%n0 Tree.Binary.Leaf))
     = true
-    /\ Tree.Bst.test.member 3%n0
+    /\ Tree.Bst.belongs_to 3%n0
         (Tree.Binary.Node
           (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf)
           5%n0
@@ -621,7 +666,7 @@ Example types_collection_all_computes_tree_bst_test_member
 Example types_collection_all_delivers_tree_bst_search_specification
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       forall (a : A) (t : Tree.Binary A),
-        Tree.Bst.Ordered R t -> (Tree.Bst.test.member a t = true <-> Tree.Binary.Contains a t)
+        Tree.Bst.Ordered R t -> (Tree.Bst.belongs_to a t = true <-> a \in t)
   := @Tree.Bst.Law.search.specification.
 
 Example types_collection_all_computes_tree_bst_test_ordered
@@ -659,8 +704,8 @@ Example types_collection_all_delivers_tree_bst_order_case_recurrence
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R)
       (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
       Tree.Bst.test.ordered (Tree.Binary.Node l a r)
-      = And.and (Tree.Binary.all (fun (b : A) . b \precedes a) l)
-          (And.and (Tree.Binary.all (fun (b : A) . a \precedes b) r)
+      = And.and (Tree.Binary.test.all (fun (b : A) . b \precedes a) l)
+          (And.and (Tree.Binary.test.all (fun (b : A) . a \precedes b) r)
             (And.and (Tree.Bst.test.ordered l) (Tree.Bst.test.ordered r)))
   := @Tree.Bst.Law.order.case.recurrence.
 
@@ -789,7 +834,7 @@ Example types_collection_all_computes_list_tests
 Example types_collection_all_computes_list_tests_as_their_gates
   : forall (A : Type) (C : Comparable A) (p : A -> Bool) (t : A -> A -> Bool) (a : A) (b : A)
       (l : List A) (m : List A) (x : List.Plus A) (y : List.Plus A),
-      List.test.member a (b :: l)%list = ((a == b) \or List.test.member a l)
+      List.belongs_to a (b :: l)%list = ((a == b) \or List.belongs_to a l)
       /\ List.test.any p (a :: l)%list = (p a \or List.test.any p l)
       /\ List.test.all p (a :: l)%list = (p a \and List.test.all p l)
       /\ List.test.distinct (a :: l)%list
@@ -988,7 +1033,7 @@ Example types_collection_all_computes_list_sort_merge
 
 Example types_collection_all_computes_list_fold_left
   : List.fold.left
-      (fun (acc : List Nat0) (a : Nat0) . (a :: acc)%list) []%list (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+      (\swap List.Cons) []%list (1%n0 :: 2%n0 :: 3%n0 :: [])%list
     = (3%n0 :: 2%n0 :: 1%n0 :: [])%list
   := Identity.reflexivity _.
 
@@ -1041,10 +1086,10 @@ Example types_collection_all_computes_list_bind
 
 Example types_collection_all_delivers_list_monad
   : List Nat0
-  := Monad.bind (1%n0 :: [])%list (fun (n : Nat0) . Applicative.pure (Nat0.increment n)).
+  := Monad.bind (1%n0 :: [])%list ((\pure) \compose (\increment)).
 
 Example types_collection_all_computes_list_ap
-  : ((\not) :: (fun (b : Bool) . b) :: [])%list \ap (true :: false :: [])%list
+  : ((\not) :: (\identity) :: [])%list \ap (true :: false :: [])%list
     = (false :: true :: true :: false :: [])%list
   := Identity.reflexivity _.
 
@@ -1217,7 +1262,7 @@ Example types_collection_all_delivers_list_folding_left_composition_over_concate
 
 Example types_collection_all_delivers_list_folding_left_reversal
   : forall (A : Type) (B : Type) (f : B -> A -> B) (z : B) (l : List A),
-      List.fold.left f z l = List.fold.right (fun (a : A) (b : B) . f b a) z (List.reverse l)
+      List.fold.left f z l = List.fold.right (\swap f) z (List.reverse l)
   := @List.Law.folding.left.reversal.
 
 Example types_collection_all_computes_list_reverse
@@ -1242,7 +1287,7 @@ Example types_collection_all_delivers_list_reversal_case_recurrence
 
 Example types_collection_all_delivers_list_reversal_accumulator_generality
   : forall (A : Type) (k : List A) (l : List A),
-      List.fold.left (fun (r : List A) (a : A) . (a :: r)%list) k l = (List.reverse l ++ k)%list
+      List.fold.left (\swap List.Cons) k l = (List.reverse l ++ k)%list
   := @List.Law.reversal.accumulator.generality.
 
 Example types_collection_all_computes_list_map
@@ -1260,7 +1305,7 @@ Example types_collection_all_delivers_list_mapping_case_recurrence
 
 Example types_collection_all_delivers_list_mapping_accumulator_generality
   : forall (A : Type) (B : Type) (f : A -> B) (k : List B) (l : List A),
-      List.fold.left (fun (r : List B) (a : A) . (f a :: r)%list) k l
+      List.fold.left (\swap (List.Cons \compose f)) k l
       = (List.reverse (List.map f l) ++ k)%list
   := @List.Law.mapping.accumulator.generality.
 
@@ -1318,12 +1363,12 @@ Example types_collection_all_delivers_list_application_case_recurrence
   := @List.Law.application.case.recurrence.
 
 Example types_collection_all_delivers_list_binding_case_base
-  : forall (A : Type) (B : Type) (f : A -> List B), List.bind []%list f = []%list
+  : forall (A : Type) (B : Type) (f : A -> List B), ([]%list \bind f) = []%list
   := @List.Law.binding.case.base.
 
 Example types_collection_all_delivers_list_binding_case_recurrence
   : forall (A : Type) (B : Type) (a : A) (l : List A) (f : A -> List B),
-      List.bind (a :: l)%list f = (f a ++ List.bind l f)%list
+      ((a :: l)%list \bind f) = (f a ++ (l \bind f))%list
   := @List.Law.binding.case.recurrence.
 
 Example types_collection_all_delivers_list_partitioning_case_base
@@ -1435,7 +1480,8 @@ Example types_collection_all_delivers_list_folding_map_case_base
   := @List.Law.folding.map.case.base.
 
 Example types_collection_all_delivers_list_folding_map_case_recurrence
-  : forall (X : Type) (A : Type) (plus : A -> A -> A) (zero : A) (g : X -> A) (x : X) (l : List X),
+  : forall (X : Type) (A : Type) (plus : A -> A -> A) (zero : A) (M : Monoid plus zero)
+      (g : X -> A) (x : X) (l : List X),
       List.fold.map plus zero g (x :: l)%list = plus (g x) (List.fold.map plus zero g l)
   := @List.Law.folding.map.case.recurrence.
 
@@ -1654,7 +1700,7 @@ Example types_collection_all_delivers_list_plus_case_recurrence_laws
   : (forall (A : Type) (a : A) (x : List+ A) (y : List+ A),
        List.Plus.concat (List.Plus.Cons a x) y = List.Plus.Cons a (List.Plus.concat x y))
     /\ (forall (A : Type) (B : Type) (f : A -> B) (a : A) (x : List+ A),
-       List.Plus.map f (List.Plus.Cons a x) = List.Plus.Cons (f a) (List.Plus.map f x))
+       Functor.map f (List.Plus.Cons a x) = List.Plus.Cons (f a) (Functor.map f x))
     /\ (forall (A : Type) (a : A) (x : List+ A),
        (List.Plus.Cons a x) \into \List[A] = (a :: (x \into \List[A]))%list)
   := Conjunction.introduction (@List.Plus.Law.concatenation.case.recurrence)
@@ -1705,7 +1751,7 @@ Example types_collection_all_delivers_tree_bst_insertion_all
 Example types_collection_all_delivers_tree_bst_insertion_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       forall (a : A) (b : A) (t : Tree.Binary A),
-        Tree.Binary.Contains b (Tree.Bst.insert a t) <-> b = a \/ Tree.Binary.Contains b t
+        b \in Tree.Bst.insert a t <-> b = a \/ b \in t
   := @Tree.Bst.Law.insertion.membership.
 
 Example types_collection_all_delivers_tree_bst_insertion_preservation
@@ -1765,7 +1811,7 @@ Example types_collection_all_delivers_tree_bst_popping_minimum_absence_specifica
 Example types_collection_all_delivers_tree_bst_popping_minimum_membership
   : forall (A : Type) (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
       Tree.Bst.pop.minimum t = Some (m \product rest) ->
-      forall (b : A), Tree.Binary.Contains b t <-> b = m \/ Tree.Binary.Contains b rest
+      forall (b : A), b \in t <-> b = m \/ b \in rest
   := @Tree.Bst.Law.popping.minimum.membership.
 
 Example types_collection_all_delivers_tree_bst_popping_minimum_minimality
@@ -1784,8 +1830,8 @@ Example types_collection_all_delivers_tree_bst_popping_minimum_preservation
 
 Example types_collection_all_delivers_tree_bst_joining_membership
   : forall (A : Type) (l : Tree.Binary A) (r : Tree.Binary A) (b : A),
-      Tree.Binary.Contains b (Tree.Bst.join l r)
-      <-> Tree.Binary.Contains b l \/ Tree.Binary.Contains b r
+      b \in Tree.Bst.join l r
+      <-> b \in l \/ b \in r
   := @Tree.Bst.Law.joining.membership.
 
 Example types_collection_all_delivers_tree_bst_joining_preservation
@@ -1801,7 +1847,7 @@ Example types_collection_all_delivers_tree_bst_removal_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       forall (a : A) (b : A) (t : Tree.Binary A),
         Tree.Bst.Ordered R t ->
-        (Tree.Binary.Contains b (Tree.Bst.remove a t) <-> Tree.Binary.Contains b t /\ ~ (b = a))
+        (b \in Tree.Bst.remove a t <-> b \in t /\ ~ (b = a))
   := @Tree.Bst.Law.removal.membership.
 
 Example types_collection_all_delivers_tree_bst_removal_preservation
@@ -1942,12 +1988,12 @@ Example types_collection_all_delivers_tree_avl_ordered
   : forall (A : Type) (R : A -> A -> Prop) (t : Tree.Avl A), Prop
   := fun (A : Type) (R : A -> A -> Prop) (t : Tree.Avl A) . Tree.Avl.Ordered R t.
 
-Example types_collection_all_computes_tree_avl_test_member
-  : Tree.Avl.test.member 3%n0
+Example types_collection_all_computes_tree_avl_belongs_to
+  : Tree.Avl.belongs_to 3%n0
       (Tree.Avl.insert 3%n0
         (Tree.Avl.insert 2%n0 (Tree.Avl.insert 1%n0 Tree.Avl.Leaf)))
     = true
-    /\ Tree.Avl.test.member 4%n0
+    /\ Tree.Avl.belongs_to 4%n0
         (Tree.Avl.insert 3%n0
           (Tree.Avl.insert 2%n0 (Tree.Avl.insert 1%n0 Tree.Avl.Leaf)))
         = false
@@ -1964,13 +2010,13 @@ Example types_collection_all_delivers_tree_avl_search_specification
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       forall (a : A) (t : Tree.Avl A),
         Tree.Avl.Ordered R t ->
-        (Tree.Avl.test.member a t = true <-> Tree.Binary.Contains a (t \into Tree.Binary A))
+        (Tree.Avl.belongs_to a t = true <-> a \in (t \into Tree.Binary A))
   := @Tree.Avl.Law.search.specification.
 
 Example types_collection_all_delivers_tree_avl_rotation_right_membership
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A) (b : A),
-      Tree.Binary.Contains b ((Tree.Avl.rotate.right l a r) \into Tree.Binary A)
-      <-> Tree.Binary.Contains b ((Tree.Avl.node l a r) \into Tree.Binary A)
+      b \in ((Tree.Avl.rotate.right l a r) \into Tree.Binary A)
+      <-> b \in ((Tree.Avl.node l a r) \into Tree.Binary A)
   := @Tree.Avl.Law.rotation.right.membership.
 
 Example types_collection_all_delivers_tree_avl_rotation_right_order
@@ -1982,8 +2028,8 @@ Example types_collection_all_delivers_tree_avl_rotation_right_order
 
 Example types_collection_all_delivers_tree_avl_rotation_left_membership
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A) (b : A),
-      Tree.Binary.Contains b ((Tree.Avl.rotate.left l a r) \into Tree.Binary A)
-      <-> Tree.Binary.Contains b ((Tree.Avl.node l a r) \into Tree.Binary A)
+      b \in ((Tree.Avl.rotate.left l a r) \into Tree.Binary A)
+      <-> b \in ((Tree.Avl.node l a r) \into Tree.Binary A)
   := @Tree.Avl.Law.rotation.left.membership.
 
 Example types_collection_all_delivers_tree_avl_rotation_left_order
@@ -1995,8 +2041,8 @@ Example types_collection_all_delivers_tree_avl_rotation_left_order
 
 Example types_collection_all_delivers_tree_avl_balancing_membership
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A) (b : A),
-      Tree.Binary.Contains b ((Tree.Avl.balance l a r) \into Tree.Binary A)
-      <-> Tree.Binary.Contains b ((Tree.Avl.node l a r) \into Tree.Binary A)
+      b \in ((Tree.Avl.balance l a r) \into Tree.Binary A)
+      <-> b \in ((Tree.Avl.node l a r) \into Tree.Binary A)
   := @Tree.Avl.Law.balancing.membership.
 
 Example types_collection_all_delivers_tree_avl_balancing_order
@@ -2009,8 +2055,8 @@ Example types_collection_all_delivers_tree_avl_balancing_order
 Example types_collection_all_delivers_tree_avl_insertion_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       forall (a : A) (b : A) (t : Tree.Avl A),
-        Tree.Binary.Contains b ((Tree.Avl.insert a t) \into Tree.Binary A)
-        <-> b = a \/ Tree.Binary.Contains b (t \into Tree.Binary A)
+        b \in ((Tree.Avl.insert a t) \into Tree.Binary A)
+        <-> b = a \/ b \in (t \into Tree.Binary A)
   := @Tree.Avl.Law.insertion.membership.
 
 Example types_collection_all_delivers_tree_avl_insertion_preservation_order
@@ -2073,8 +2119,8 @@ Example types_collection_all_delivers_tree_avl_popping_minimum_membership
   : forall (A : Type) (t : Tree.Avl A) (m : A) (rest : Tree.Avl A),
       Tree.Avl.pop.minimum t = Some (m \product rest) ->
       forall (b : A),
-        Tree.Binary.Contains b (t \into Tree.Binary A)
-          <-> b = m \/ Tree.Binary.Contains b (rest \into Tree.Binary A)
+        b \in (t \into Tree.Binary A)
+          <-> b = m \/ b \in (rest \into Tree.Binary A)
   := @Tree.Avl.Law.popping.minimum.membership.
 
 Example types_collection_all_delivers_tree_avl_popping_minimum_minimality
@@ -2119,9 +2165,9 @@ Example types_collection_all_delivers_tree_avl_popping_minimum_shrinkage
 
 Example types_collection_all_delivers_tree_avl_joining_membership
   : forall (A : Type) (l : Tree.Avl A) (r : Tree.Avl A) (b : A),
-      Tree.Binary.Contains b ((Tree.Avl.join l r) \into Tree.Binary A)
-      <-> Tree.Binary.Contains b (l \into Tree.Binary A)
-        \/ Tree.Binary.Contains b (r \into Tree.Binary A)
+      b \in ((Tree.Avl.join l r) \into Tree.Binary A)
+      <-> b \in (l \into Tree.Binary A)
+        \/ b \in (r \into Tree.Binary A)
   := @Tree.Avl.Law.joining.membership.
 
 Example types_collection_all_delivers_tree_avl_joining_preservation_order
@@ -2151,8 +2197,8 @@ Example types_collection_all_delivers_tree_avl_removal_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       forall (a : A) (b : A) (t : Tree.Avl A),
         Tree.Avl.Ordered R t ->
-        (Tree.Binary.Contains b ((Tree.Avl.remove a t) \into Tree.Binary A)
-          <-> Tree.Binary.Contains b (t \into Tree.Binary A) /\ ~ (b = a))
+        (b \in ((Tree.Avl.remove a t) \into Tree.Binary A)
+          <-> b \in (t \into Tree.Binary A) /\ ~ (b = a))
   := @Tree.Avl.Law.removal.membership.
 
 Example types_collection_all_delivers_tree_avl_removal_preservation_order
@@ -2242,7 +2288,7 @@ Example types_collection_all_delivers_tree_avl_joining_size
 Example types_collection_all_delivers_tree_avl_insertion_size_growth
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A)
         (t : Tree.Avl A),
-      Tree.Avl.test.member a t = false ->
+      Tree.Avl.belongs_to a t = false ->
       Tree.Binary.size ((Tree.Avl.insert a t) \into Tree.Binary A)
       = (\increment (Tree.Binary.size (t \into Tree.Binary A)))%nat0_fast
   := @Tree.Avl.Law.insertion.size.growth.
@@ -2250,7 +2296,7 @@ Example types_collection_all_delivers_tree_avl_insertion_size_growth
 Example types_collection_all_delivers_tree_avl_removal_size_shrinkage
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A)
         (t : Tree.Avl A),
-      Tree.Avl.test.member a t = true ->
+      Tree.Avl.belongs_to a t = true ->
       (\increment (Tree.Binary.size ((Tree.Avl.remove a t) \into Tree.Binary A)))%nat0_fast
       = Tree.Binary.size (t \into Tree.Binary A)
   := @Tree.Avl.Law.removal.size.shrinkage.
@@ -2332,15 +2378,15 @@ Example types_collection_all_delivers_tree_avl_mapping_preservation_size
 
 Example types_collection_all_delivers_tree_avl_mapping_preservation_membership
   : forall (A : Type) (B : Type) (f : A -> B) (a : A) (t : Tree.Avl A),
-      Tree.Binary.Contains a (t \into Tree.Binary A)
-      -> Tree.Binary.Contains (f a) ((Tree.Avl.map f t) \into Tree.Binary B)
+      a \in (t \into Tree.Binary A)
+      -> f a \in ((Tree.Avl.map f t) \into Tree.Binary B)
   := @Tree.Avl.Law.mapping.preservation.membership.
 
 Example types_collection_all_delivers_tree_avl_contains
   : forall (A : Type) (a : A) (t : Tree.Avl A),
-      Tree.Avl.Contains a t = Tree.Binary.Contains a (t \into Tree.Binary A)
+      (a \in t) = (a \in (t \into Tree.Binary A))
   := fun (A : Type) (a : A) (t : Tree.Avl A) .
-      Identity.reflexivity (Tree.Binary.Contains a (t \into Tree.Binary A)).
+      Identity.reflexivity (a \in (t \into Tree.Binary A)).
 
 Example types_collection_all_delivers_tree_avl_sized
   : forall (A : Type) (t : Tree.Avl A),
@@ -2348,9 +2394,9 @@ Example types_collection_all_delivers_tree_avl_sized
   := fun (A : Type) (t : Tree.Avl A) .
       Identity.reflexivity (Tree.Binary.size (t \into Tree.Binary A)).
 
-Example types_collection_all_delivers_tree_avl_container
-  : forall (A : Type) (a : A) (t : Tree.Avl A), Container.Contains a t = Tree.Avl.Contains a t
-  := fun (A : Type) (a : A) (t : Tree.Avl A) . Identity.reflexivity (Tree.Avl.Contains a t).
+Example types_collection_all_delivers_tree_avl_membership
+  : forall (A : Type) (a : A) (t : Tree.Avl A), Membership.BelongsTo a t = (a \in t)
+  := fun (A : Type) (a : A) (t : Tree.Avl A) . Identity.reflexivity (a \in t).
 
 Example types_collection_all_computes_tree_avl_iterable
   : List.collect
@@ -2369,8 +2415,6 @@ Example types_collection_all_delivers_tree_avl_iteration_specification
 Example types_collection_all_delivers_tree_avl_membership_notation
   : 2%n0 \in Tree.Avl.insert 2%n0 (Tree.Avl.insert 1%n0 Tree.Avl.Leaf).
 Proof.
-  unfold Container.Contains, Tree_Avl_container, Tree.Avl.Contains in |- *.
-  simpl.
   ipso (_ \disj (_ \disj (_ \disj ((refl 2%n0) \disj _)))).
 Qed.
 
@@ -2406,8 +2450,8 @@ Example types_collection_all_delivers_tree_heap_min_merging_preservation_order
       (forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
       forall (h1 : Tree.Heap A) (h2 : Tree.Heap A),
-        Tree.Heap.Min.Ordered.via ordering h1 -> Tree.Heap.Min.Ordered.via ordering h2
-        -> Tree.Heap.Min.Ordered.via ordering (Tree.Heap.Min.merge.via ordering h1 h2)
+        Tree.Heap.Min.Ordered.Via ordering h1 -> Tree.Heap.Min.Ordered.Via ordering h2
+        -> Tree.Heap.Min.Ordered.Via ordering (Tree.Heap.Min.merge.via ordering h1 h2)
   := @Tree.Heap.Min.Law.merging.via.preservation.order.
 
 Example types_collection_all_delivers_tree_heap_min_merging_preservation_rank
@@ -2439,7 +2483,7 @@ Example types_collection_all_delivers_tree_heap_min_top_minimality
   : forall (A : Type) (ordering : A -> A -> Bool),
       (forall (a : A) (b : A), ordering a b = true \/ ordering b a = true) ->
       forall (h : Tree.Heap A) (m : A),
-        Tree.Heap.Min.Ordered.via ordering h -> Tree.Heap.top h = Some m
+        Tree.Heap.Min.Ordered.Via ordering h -> Tree.Heap.top h = Some m
         -> Tree.Heap.All (fun (b : A) . ordering m b = true) h
   := @Tree.Heap.Min.Law.top.via.minimality.
 
@@ -2455,15 +2499,15 @@ Example types_collection_all_delivers_tree_heap_max_top_maximality
   : forall (A : Type) (ordering : A -> A -> Bool),
       (forall (a : A) (b : A), ordering a b = true \/ ordering b a = true) ->
       forall (h : Tree.Heap A) (m : A),
-        Tree.Heap.Max.Ordered.via ordering h -> Tree.Heap.top h = Some m
+        Tree.Heap.Max.Ordered.Via ordering h -> Tree.Heap.top h = Some m
         -> Tree.Heap.All (fun (b : A) . ordering b m = true) h
   := @Tree.Heap.Max.Law.top.via.maximality.
 
 Example types_collection_all_delivers_tree_heap_contains
   : forall (A : Type) (a : A) (h : Tree.Heap A),
-      Tree.Heap.Contains a h = List.Contains a (h \into \List[A])
+      (a \in h) = (a \in (h \into \List[A]))
   := fun (A : Type) (a : A) (h : Tree.Heap A) .
-      Identity.reflexivity (List.Contains a (h \into \List[A])).
+      Identity.reflexivity (a \in (h \into \List[A])).
 
 Example types_collection_all_delivers_tree_heap_sized
   : forall (A : Type) (h : Tree.Heap A),
@@ -2471,9 +2515,9 @@ Example types_collection_all_delivers_tree_heap_sized
   := fun (A : Type) (h : Tree.Heap A) .
       Identity.reflexivity (List.length (h \into \List[A])).
 
-Example types_collection_all_delivers_tree_heap_container
-  : forall (A : Type) (a : A) (h : Tree.Heap A), Container.Contains a h = Tree.Heap.Contains a h
-  := fun (A : Type) (a : A) (h : Tree.Heap A) . Identity.reflexivity (Tree.Heap.Contains a h).
+Example types_collection_all_delivers_tree_heap_membership
+  : forall (A : Type) (a : A) (h : Tree.Heap A), Membership.BelongsTo a h = (a \in h)
+  := fun (A : Type) (a : A) (h : Tree.Heap A) . Identity.reflexivity (a \in h).
 
 Example types_collection_all_delivers_tree_heap_iteration_specification
   : forall (A : Type) (h : Tree.Heap A),
@@ -2484,8 +2528,6 @@ Example types_collection_all_delivers_tree_heap_membership_notation
   : 2%n0 \in Tree.Heap.Min.push 2%n0
       (Tree.Heap.Min.push 1%n0 Tree.Heap.Leaf).
 Proof.
-  unfold Container.Contains, Tree_Heap_container, Tree.Heap.Contains in |- *.
-  simpl.
   ipso ((refl 2%n0) \disj _).
 Qed.
 
@@ -2529,12 +2571,12 @@ Example types_collection_all_computes_menge_ordered_operation_words
   := (Identity.reflexivity _) \conj
       ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
-Example types_collection_all_computes_menge_ordered_test_member
-  : Menge.Ordered.test.member 3%n0
+Example types_collection_all_computes_menge_ordered_belongs_to
+  : Menge.Ordered.belongs_to 3%n0
       (Menge.Ordered.insert 2%n0
         (Menge.Ordered.insert 3%n0 (Menge.Ordered.insert 1%n0 (Menge.Ordered.empty))))
     = true
-    /\ Menge.Ordered.test.member 4%n0
+    /\ Menge.Ordered.belongs_to 4%n0
         (Menge.Ordered.insert 2%n0
           (Menge.Ordered.insert 3%n0 (Menge.Ordered.insert 1%n0 (Menge.Ordered.empty))))
         = false
@@ -2563,19 +2605,18 @@ Example types_collection_all_delivers_menge_ordered_extensionality
 Example types_collection_all_delivers_menge_ordered_membership_extensionality
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (s : Menge.Ordered A)
         (t : Menge.Ordered A),
-      (forall (a : A), Menge.Ordered.test.member a s = Menge.Ordered.test.member a t) -> s = t
+      (forall (a : A), Menge.Ordered.belongs_to a s = Menge.Ordered.belongs_to a t) -> s = t
   := @Menge.Ordered.Law.membership.extensionality.
 
 Example types_collection_all_delivers_menge_ordered_emptiness
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A),
-      Menge.Ordered.test.member a (Menge.Ordered.empty) = false
+      a \notin (\empty : Menge.Ordered A)
   := @Menge.Ordered.Law.empty.membership.
 
 Example types_collection_all_delivers_menge_ordered_insertion_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (b : A) (s : Menge.Ordered A),
-      Menge.Ordered.test.member b (Menge.Ordered.insert a s) = true
-      <-> b = a \/ Menge.Ordered.test.member b s = true
+      b \in Menge.Ordered.insert a s <-> b = a \/ b \in s
   := @Menge.Ordered.Law.insertion.membership.
 
 Example types_collection_all_computes_menge_ordered_remove
@@ -2594,8 +2635,7 @@ Example types_collection_all_computes_menge_ordered_remove
 Example types_collection_all_delivers_menge_ordered_removal_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (b : A) (s : Menge.Ordered A),
-      Menge.Ordered.test.member b (Menge.Ordered.remove a s) = true
-      <-> Menge.Ordered.test.member b s = true /\ ~ (b = a)
+      b \in Menge.Ordered.remove a s <-> b \in s /\ ~ (b = a)
   := @Menge.Ordered.Law.removal.membership.
 
 Example types_collection_all_delivers_menge_ordered_conversion_size
@@ -2606,29 +2646,27 @@ Example types_collection_all_delivers_menge_ordered_conversion_size
 Example types_collection_all_delivers_menge_ordered_insertion_size_growth
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (s : Menge.Ordered A),
-      Menge.Ordered.test.member a s = false ->
+      a \notin s ->
       Menge.Ordered.size (Menge.Ordered.insert a s) = (\increment (Menge.Ordered.size s))%nat0_fast
   := @Menge.Ordered.Law.insertion.size.growth.
 
 Example types_collection_all_delivers_menge_ordered_insertion_size_invariance
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (s : Menge.Ordered A),
-      Menge.Ordered.test.member a s = true
-        -> Menge.Ordered.size (Menge.Ordered.insert a s) = Menge.Ordered.size s
+      a \in s -> Menge.Ordered.size (Menge.Ordered.insert a s) = Menge.Ordered.size s
   := @Menge.Ordered.Law.insertion.size.invariance.
 
 Example types_collection_all_delivers_menge_ordered_removal_size_shrinkage
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (s : Menge.Ordered A),
-      Menge.Ordered.test.member a s = true ->
+      a \in s ->
       (\increment (Menge.Ordered.size (Menge.Ordered.remove a s)))%nat0_fast = Menge.Ordered.size s
   := @Menge.Ordered.Law.removal.size.shrinkage.
 
 Example types_collection_all_delivers_menge_ordered_removal_size_invariance
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (s : Menge.Ordered A),
-      Menge.Ordered.test.member a s = false
-        -> Menge.Ordered.size (Menge.Ordered.remove a s) = Menge.Ordered.size s
+      a \notin s -> Menge.Ordered.size (Menge.Ordered.remove a s) = Menge.Ordered.size s
   := @Menge.Ordered.Law.removal.size.invariance.
 
 Example types_collection_all_computes_menge_ordered_from_list_fold
@@ -2655,7 +2693,7 @@ Example types_collection_all_delivers_menge_ordered_conversion_list_appending
 Example types_collection_all_delivers_menge_ordered_conversion_list_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (l : List A),
-      Menge.Ordered.test.member a (l \into Menge.Ordered A) = true <-> a \in l
+      a \in (l \into Menge.Ordered A) <-> a \in l
   := @Menge.Ordered.Law.conversion.list.membership.
 
 Example types_collection_all_computes_menge_ordered_operations
@@ -2671,7 +2709,7 @@ Example types_collection_all_computes_menge_ordered_operations
         ((1%n0 :: 2%n0 :: 3%n0 :: [])%list \into Menge.Ordered Nat0)
         ((3%n0 :: 4%n0 :: [])%list \into Menge.Ordered Nat0)) \into \List[Nat0]
         = (1%n0 :: 2%n0 :: [])%list
-    /\ Menge.Ordered.test.included
+    /\ Menge.Ordered.included_in
         ((2%n0 :: 3%n0 :: [])%list \into Menge.Ordered Nat0)
         ((1%n0 :: 2%n0 :: 3%n0 :: [])%list \into Menge.Ordered Nat0)
         = true
@@ -2682,23 +2720,19 @@ Example types_collection_all_computes_menge_ordered_operations
 Example types_collection_all_delivers_menge_ordered_insertion_iteration_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (s0 : Menge.Ordered A) (k : List A),
-      Menge.Ordered.test.member a
-        (List.fold.left (fun (u : Menge.Ordered A) (b : A) . Menge.Ordered.insert b u) s0 k)
-      = true
-      <-> Menge.Ordered.test.member a s0 = true \/ a \in k
+      a \in List.fold.left (\swap Menge.Ordered.insert) s0 k <-> a \in s0 \/ a \in k
   := @Menge.Ordered.Law.insertion.iteration.membership.
 
 Example types_collection_all_delivers_menge_ordered_conversion_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (s : Menge.Ordered A),
-      Menge.Ordered.test.member a s = true <-> a \in (s \into \List[A])
+      a \in s <-> a \in (s \into \List[A])
   := @Menge.Ordered.Law.conversion.membership.
 
 Example types_collection_all_delivers_menge_ordered_filtering_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (p : A -> Bool) (b : A) (s : Menge.Ordered A),
-      Menge.Ordered.test.member b (Menge.Ordered.filter p s) = true
-      <-> Menge.Ordered.test.member b s = true /\ p b = true
+      b \in Menge.Ordered.filter p s <-> b \in s /\ p b = true
   := @Menge.Ordered.Law.filtering.membership.
 
 Example types_collection_all_delivers_menge_ordered_filtering_size_bound
@@ -2710,8 +2744,7 @@ Example types_collection_all_delivers_menge_ordered_filtering_size_bound
 Example types_collection_all_delivers_menge_ordered_union_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (b : A) (s : Menge.Ordered A) (t : Menge.Ordered A),
-      Menge.Ordered.test.member b (Menge.Ordered.union s t) = true
-      <-> Menge.Ordered.test.member b s = true \/ Menge.Ordered.test.member b t = true
+      b \in Menge.Ordered.union s t <-> b \in s \/ b \in t
   := @Menge.Ordered.Law.union.membership.
 
 Example types_collection_all_delivers_menge_ordered_union_size_extensivity
@@ -2723,8 +2756,7 @@ Example types_collection_all_delivers_menge_ordered_union_size_extensivity
 Example types_collection_all_delivers_menge_ordered_intersection_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (b : A) (s : Menge.Ordered A) (t : Menge.Ordered A),
-      Menge.Ordered.test.member b (Menge.Ordered.intersection s t) = true
-      <-> Menge.Ordered.test.member b s = true /\ Menge.Ordered.test.member b t = true
+      b \in Menge.Ordered.intersection s t <-> b \in s /\ b \in t
   := @Menge.Ordered.Law.intersection.membership.
 
 Example types_collection_all_delivers_menge_ordered_intersection_size_bound
@@ -2736,76 +2768,77 @@ Example types_collection_all_delivers_menge_ordered_intersection_size_bound
 Example types_collection_all_delivers_menge_ordered_difference_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (b : A) (s : Menge.Ordered A) (t : Menge.Ordered A),
-      Menge.Ordered.test.member b (Menge.Ordered.difference s t) = true
-      <-> Menge.Ordered.test.member b s = true /\ Menge.Ordered.test.member b t = false
+      b \in Menge.Ordered.difference s t <-> b \in s /\ b \notin t
   := @Menge.Ordered.Law.difference.membership.
 
 Example types_collection_all_delivers_menge_ordered_inclusion_reflection
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (s : Menge.Ordered A) (t : Menge.Ordered A),
-      Menge.Ordered.test.included s t = true
+      Menge.Ordered.included_in s t = true
       <-> (forall (x : A),
-        Menge.Ordered.test.member x s = true -> Menge.Ordered.test.member x t = true)
+        x \in s -> x \in t)
   := @Menge.Ordered.Law.inclusion.reflection.
 
 Example types_collection_all_delivers_menge_ordered_inclusion_reflexivity
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (s : Menge.Ordered A),
-      Menge.Ordered.Included s s
+      s \included_in s
   := @Menge.Ordered.Law.inclusion.reflexivity.
 
 Example types_collection_all_delivers_menge_ordered_inclusion_transitivity
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (s : Menge.Ordered A)
         (t : Menge.Ordered A)
       (u : Menge.Ordered A),
-      Menge.Ordered.Included s t -> Menge.Ordered.Included t u -> Menge.Ordered.Included s u
+      s \included_in t -> t \included_in u -> s \included_in u
   := @Menge.Ordered.Law.inclusion.transitivity.
 
 Example types_collection_all_delivers_menge_ordered_intersection_infimum
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (s : Menge.Ordered A) (t : Menge.Ordered A) (u : Menge.Ordered A),
-      Menge.Ordered.Included u (Menge.Ordered.intersection s t)
-      <-> (Menge.Ordered.Included u s /\ Menge.Ordered.Included u t)
+      u \included_in Menge.Ordered.intersection s t
+      <-> (u \included_in s /\ u \included_in t)
   := @Menge.Ordered.Law.intersection.infimum.
 
 Example types_collection_all_delivers_menge_ordered_union_supremum
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (s : Menge.Ordered A) (t : Menge.Ordered A) (u : Menge.Ordered A),
-      Menge.Ordered.Included (Menge.Ordered.union s t) u
-      <-> (Menge.Ordered.Included s u /\ Menge.Ordered.Included t u)
+      Menge.Ordered.union s t \included_in u
+      <-> (s \included_in u /\ t \included_in u)
   := @Menge.Ordered.Law.union.supremum.
 
 Example types_collection_all_delivers_menge_ordered_intersection_union_lattice
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (s : Menge.Ordered A) (t : Menge.Ordered A) (u : Menge.Ordered A),
-      Menge.Ordered.Included u (Menge.Ordered.intersection s t)
-      <-> (Menge.Ordered.Included u s /\ Menge.Ordered.Included u t)
+      u \included_in Menge.Ordered.intersection s t
+      <-> (u \included_in s /\ u \included_in t)
   := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) .
       Lattice.infimum.
 
 Example types_collection_all_delivers_menge_ordered_lattice_meeting_commutativity
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (s : Menge.Ordered A) (t : Menge.Ordered A),
-      Menge.Ordered.Included (Menge.Ordered.intersection s t) (Menge.Ordered.intersection t s)
-      /\ Menge.Ordered.Included (Menge.Ordered.intersection t s) (Menge.Ordered.intersection s t)
+      Menge.Ordered.intersection s t \included_in Menge.Ordered.intersection t s
+      /\ Menge.Ordered.intersection t s \included_in Menge.Ordered.intersection s t
   := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R)
       (s : Menge.Ordered A) (t : Menge.Ordered A) .
       Lattice.Law.meeting.commutativity s t.
 
 Example types_collection_all_delivers_menge_ordered_inclusion_bottom
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (s : Menge.Ordered A),
-      Menge.Ordered.Included (Menge.Ordered.empty) s
+      Menge.Ordered.empty \included_in s
   := @Menge.Ordered.Law.inclusion.bottom.
 
 Example types_collection_all_delivers_menge_ordered_intersection_union_bounded_below_lattice
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
-      Lattice.Bounded.Below (@Menge.Ordered.Included A E R O) (@Menge.Ordered.intersection A E R O)
+      Lattice.Bounded.Below ((\included_in) : Menge.Ordered A -> Menge.Ordered A -> Prop)
+        (@Menge.Ordered.intersection A E R O)
         (@Menge.Ordered.union A E R O) (Menge.Ordered.empty)
   := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) .
       _.
 
 Example types_collection_all_delivers_menge_ordered_intersection_union_distributive_lattice
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
-      Lattice.Distributive (@Menge.Ordered.Included A E R O) (@Menge.Ordered.intersection A E R O)
+      Lattice.Distributive ((\included_in) : Menge.Ordered A -> Menge.Ordered A -> Prop)
+        (@Menge.Ordered.intersection A E R O)
         (@Menge.Ordered.union A E R O)
   := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) .
       _.
@@ -2813,8 +2846,8 @@ Example types_collection_all_delivers_menge_ordered_intersection_union_distribut
 Example types_collection_all_delivers_menge_ordered_lattice_joining_right_identity
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (s : Menge.Ordered A),
-      Menge.Ordered.Included (Menge.Ordered.union s (Menge.Ordered.empty)) s
-      /\ Menge.Ordered.Included s (Menge.Ordered.union s (Menge.Ordered.empty))
+      Menge.Ordered.union s (Menge.Ordered.empty) \included_in s
+      /\ s \included_in Menge.Ordered.union s (Menge.Ordered.empty)
   := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R)
       (s : Menge.Ordered A) .
       Lattice.Bounded.Below.Law.joining.right.identity s.
@@ -2822,12 +2855,10 @@ Example types_collection_all_delivers_menge_ordered_lattice_joining_right_identi
 Example types_collection_all_delivers_menge_ordered_lattice_distributivity
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (s : Menge.Ordered A) (t : Menge.Ordered A) (u : Menge.Ordered A),
-      Menge.Ordered.Included
-        (Menge.Ordered.intersection s (Menge.Ordered.union t u))
-        (Menge.Ordered.union (Menge.Ordered.intersection s t) (Menge.Ordered.intersection s u))
-      /\ Menge.Ordered.Included
-          (Menge.Ordered.union (Menge.Ordered.intersection s t) (Menge.Ordered.intersection s u))
-          (Menge.Ordered.intersection s (Menge.Ordered.union t u))
+      Menge.Ordered.intersection s (Menge.Ordered.union t u)
+        \included_in Menge.Ordered.union (Menge.Ordered.intersection s t) (Menge.Ordered.intersection s u)
+      /\ Menge.Ordered.union (Menge.Ordered.intersection s t) (Menge.Ordered.intersection s u)
+          \included_in Menge.Ordered.intersection s (Menge.Ordered.union t u)
   := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R)
       (s : Menge.Ordered A) (t : Menge.Ordered A) (u : Menge.Ordered A) .
       Lattice.Distributive.Law.meeting.left.distributivity.over.joining s t u.
@@ -2835,10 +2866,10 @@ Example types_collection_all_delivers_menge_ordered_lattice_distributivity
 Example types_collection_all_delivers_menge_ordered_contains
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A)
         (s : Menge.Ordered A),
-      Menge.Ordered.Contains a s = (Menge.Ordered.test.member a s = true)
+      (a \in s) = (Menge.Ordered.belongs_to a s = true)
   := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A)
     (s : Menge.Ordered A) .
-      Identity.reflexivity (Menge.Ordered.test.member a s = true).
+      Identity.reflexivity (Menge.Ordered.belongs_to a s = true).
 
 Example types_collection_all_delivers_menge_ordered_sized
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (s : Menge.Ordered A),
@@ -2846,13 +2877,13 @@ Example types_collection_all_delivers_menge_ordered_sized
   := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (s : Menge.Ordered A) .
       Identity.reflexivity (Menge.Ordered.size s).
 
-Example types_collection_all_delivers_menge_ordered_container
+Example types_collection_all_delivers_menge_ordered_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A)
         (s : Menge.Ordered A),
-      Container.Contains a s = Menge.Ordered.Contains a s
+      Membership.BelongsTo a s = (a \in s)
   := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A)
     (s : Menge.Ordered A) .
-      Identity.reflexivity (Menge.Ordered.Contains a s).
+      Identity.reflexivity (a \in s).
 
 Example types_collection_all_computes_menge_ordered_iterable
   : List.collect
@@ -2898,14 +2929,14 @@ Example types_collection_all_delivers_menge_ordered_intersection_left_distributi
 
 Example types_collection_all_delivers_menge_ordered_inclusion_antisymmetry
   : forall (s : Menge.Ordered Nat0) (t : Menge.Ordered Nat0),
-      Menge.Ordered.Included s t -> Menge.Ordered.Included t s -> s = t
+      s \included_in t -> t \included_in s -> s = t
   := Menge.Ordered.Law.inclusion.antisymmetry.
 
 Example types_collection_all_delivers_menge_ordered_lattice_order
   : forall (s : Menge.Ordered Nat0) (t : Menge.Ordered Nat0),
-      (s [= t)%lattice = Menge.Ordered.Included s t
+      (s [= t)%lattice = (s \included_in t)
   := fun (s : Menge.Ordered Nat0) (t : Menge.Ordered Nat0) .
-      Identity.reflexivity (Menge.Ordered.Included s t).
+      Identity.reflexivity (s \included_in t).
 
 Example types_collection_all_delivers_menge_ordered_absorption
   : forall (s : Menge.Ordered Nat0) (t : Menge.Ordered Nat0),
@@ -2944,13 +2975,12 @@ Example types_collection_all_delivers_menge_ordered_order_strict_trichotomy
 
 Example types_collection_all_delivers_menge_ordered_membership_reflection
   : forall (a : Nat0) (s : Menge.Ordered Nat0),
-      Menge.Ordered.test.member a s = true <-> Menge.Ordered.Contains a s
+      Menge.Ordered.belongs_to a s = true <-> a \in s
   := Menge.Ordered.Law.membership.reflection.
 
 Example types_collection_all_delivers_menge_ordered_membership_by_reflection
   : 2%n0 \in ({ 1%n0, 2%n0 }%menge_ordered : Menge.Ordered Nat0).
 Proof.
-  unfold Container.Contains, Menge_Ordered_container in |- *.
   per reflexionem Menge.Ordered.Law.membership.reflection.
 Qed.
 
@@ -2970,8 +3000,8 @@ Example types_collection_all_computes_menge_operations
     /\ ((s \union t)%menge == (s ++ t)%menge) = true
     /\ ((s ** t)%menge == { 2%n0 }%menge) = true
     /\ ((s -- t)%menge == { 1%n0, 3%n0 }%menge) = true
-    /\ Menge.test.member 4%n0 s = false
-    /\ Menge.test.member 1%n0 (Menge.remove 1%n0 s) = false
+    /\ Menge.belongs_to 4%n0 s = false
+    /\ Menge.belongs_to 1%n0 (Menge.remove 1%n0 s) = false
     /\ (s == t) = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
       \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
@@ -2985,66 +3015,62 @@ Example types_collection_all_computes_menge_of_menge
 Example types_collection_all_delivers_menge_membership_reflection
   : 2%n0 \in ({ 1%n0, 2%n0 }%menge : Menge Nat0).
 Proof.
-  unfold Container.Contains, Menge_container in |- *.
   per reflexionem Menge.Law.membership.reflection.
 Qed.
 
 Example types_collection_all_delivers_menge_inclusion_reflection
-  : Menge.Included ({ 2%n0 }%menge : Menge Nat0) { 1%n0, 2%n0 }%menge.
+  : ({ 2%n0 }%menge : Menge Nat0) \included_in { 1%n0, 2%n0 }%menge.
 Proof.
   per reflexionem Menge.Law.inclusion.reflection.
 Qed.
 
 Example types_collection_all_delivers_menge_membership_respect
   : forall (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) (a : A) (b : A) (s : Menge A),
-      R a b -> Menge.test.member a s = Menge.test.member b s
+      R a b -> Menge.belongs_to a s = Menge.belongs_to b s
   := @Menge.Law.membership.respect.
 
 Example types_collection_all_delivers_menge_insertion_membership
   : forall (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) (a : A) (b : A) (s : Menge A),
-      Menge.test.member b (Menge.insert a s) = true <-> R b a \/ Menge.test.member b s = true
+      b \in Menge.insert a s <-> R b a \/ b \in s
   := @Menge.Law.insertion.membership.
 
 Example types_collection_all_delivers_menge_removal_membership
   : forall (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) (a : A) (b : A) (s : Menge A),
-      Menge.test.member b (Menge.remove a s) = true <-> Menge.test.member b s = true /\ ~ (R b a)
+      b \in Menge.remove a s <-> b \in s /\ ~ (R b a)
   := @Menge.Law.removal.membership.
 
 Example types_collection_all_delivers_menge_filtering_membership
   : forall (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) (p : A -> Bool) (b : A)
         (s : Menge A),
       (forall (x : A) (y : A), R x y -> p x = p y) ->
-      Menge.test.member b (Menge.filter p s) = true <-> Menge.test.member b s = true /\ p b = true
+      b \in Menge.filter p s <-> b \in s /\ p b = true
   := @Menge.Law.filtering.membership.
 
 Example types_collection_all_delivers_menge_union_membership
   : forall (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) (b : A) (s : Menge A)
         (t : Menge A),
-      Menge.test.member b (Menge.union s t) = true
-      <-> Menge.test.member b s = true \/ Menge.test.member b t = true
+      b \in Menge.union s t <-> b \in s \/ b \in t
   := @Menge.Law.union.membership.
 
 Example types_collection_all_delivers_menge_intersection_membership
   : forall (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) (b : A) (s : Menge A)
         (t : Menge A),
-      Menge.test.member b (Menge.intersection s t) = true
-      <-> Menge.test.member b s = true /\ Menge.test.member b t = true
+      b \in Menge.intersection s t <-> b \in s /\ b \in t
   := @Menge.Law.intersection.membership.
 
 Example types_collection_all_delivers_menge_difference_membership
   : forall (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) (b : A) (s : Menge A)
         (t : Menge A),
-      Menge.test.member b (Menge.difference s t) = true
-      <-> Menge.test.member b s = true /\ Menge.test.member b t = false
+      b \in Menge.difference s t <-> b \in s /\ b \notin t
   := @Menge.Law.difference.membership.
 
 Example types_collection_all_delivers_menge_equality_reflection
-  : forall (s : Menge Nat0) (t : Menge Nat0), (s == t) = true <-> Menge.Equivalent s t
+  : forall (s : Menge Nat0) (t : Menge Nat0), (s == t) = true <-> Menge.EquivalentTo s t
   := Menge.Law.equality.reflection.
 
 Example types_collection_all_delivers_menge_lattice_order
-  : forall (s : Menge Nat0) (t : Menge Nat0), (s [= t)%lattice = Menge.Included s t
-  := fun (s : Menge Nat0) (t : Menge Nat0) . Identity.reflexivity (Menge.Included s t).
+  : forall (s : Menge Nat0) (t : Menge Nat0), (s [= t)%lattice = (s \included_in t)
+  := fun (s : Menge Nat0) (t : Menge Nat0) . Identity.reflexivity (s \included_in t).
 
 Example types_collection_all_delivers_menge_iteration_specification
   : forall (s : Menge Nat0),
@@ -3066,7 +3092,7 @@ Example types_collection_all_delivers_menge_conversion_bool
           (Menge.union s t) \into \Bool
           = (s \into \Bool) \or (t \into \Bool))
     /\ (forall (s : Menge Unit) (t : Menge Unit),
-          Menge.Included s t
+          s \included_in t
           <-> ((s \into \Bool) \implies (t \into \Bool)) = true)
   := Menge.Law.conversion.bool.retraction \conj Menge.Law.conversion.bool.section
        \conj Menge.Law.conversion.bool.union \conj Menge.Law.conversion.bool.inclusion.
@@ -3095,63 +3121,63 @@ Example types_collection_all_computes_menge_ordered_lookups
 Example types_collection_all_delivers_menge_ordered_minimum_absence_specification
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (s : Menge.Ordered A),
-      Menge.Ordered.minimum s = None <-> (forall (a : A), Menge.Ordered.test.member a s = false)
+      Menge.Ordered.minimum s = None <-> (forall (a : A), a \notin s)
   := @Menge.Ordered.Law.minimum.absence.specification.
 
 Example types_collection_all_delivers_menge_ordered_minimum_specification
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (s : Menge.Ordered A),
       Menge.Ordered.minimum s = Some a
-      <-> Menge.Ordered.test.member a s = true
-          /\ (forall (b : A), Menge.Ordered.test.member b s = true -> Closure.Reflexive R a b)
+      <-> a \in s
+          /\ (forall (b : A), b \in s -> Closure.Reflexive R a b)
   := @Menge.Ordered.Law.minimum.specification.
 
 Example types_collection_all_delivers_menge_ordered_maximum_absence_specification
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (s : Menge.Ordered A),
-      Menge.Ordered.maximum s = None <-> (forall (a : A), Menge.Ordered.test.member a s = false)
+      Menge.Ordered.maximum s = None <-> (forall (a : A), a \notin s)
   := @Menge.Ordered.Law.maximum.absence.specification.
 
 Example types_collection_all_delivers_menge_ordered_maximum_specification
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (s : Menge.Ordered A),
       Menge.Ordered.maximum s = Some a
-      <-> Menge.Ordered.test.member a s = true
-          /\ (forall (b : A), Menge.Ordered.test.member b s = true -> Closure.Reflexive R b a)
+      <-> a \in s
+          /\ (forall (b : A), b \in s -> Closure.Reflexive R b a)
   := @Menge.Ordered.Law.maximum.specification.
 
 Example types_collection_all_delivers_menge_ordered_floor_absence_specification
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (s : Menge.Ordered A),
       Menge.Ordered.floor a s = None
-      <-> (forall (b : A), Menge.Ordered.test.member b s = true -> R a b)
+      <-> (forall (b : A), b \in s -> R a b)
   := @Menge.Ordered.Law.floor.absence.specification.
 
 Example types_collection_all_delivers_menge_ordered_floor_specification
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (b : A) (s : Menge.Ordered A),
       Menge.Ordered.floor a s = Some b
-      <-> Menge.Ordered.test.member b s = true
+      <-> b \in s
           /\ Closure.Reflexive R b a
           /\ (forall (c : A),
-                R b c -> Closure.Reflexive R c a -> Menge.Ordered.test.member c s = false)
+                R b c -> Closure.Reflexive R c a -> c \notin s)
   := @Menge.Ordered.Law.floor.specification.
 
 Example types_collection_all_delivers_menge_ordered_ceiling_absence_specification
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (s : Menge.Ordered A),
       Menge.Ordered.ceiling a s = None
-      <-> (forall (b : A), Menge.Ordered.test.member b s = true -> R b a)
+      <-> (forall (b : A), b \in s -> R b a)
   := @Menge.Ordered.Law.ceiling.absence.specification.
 
 Example types_collection_all_delivers_menge_ordered_ceiling_specification
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (b : A) (s : Menge.Ordered A),
       Menge.Ordered.ceiling a s = Some b
-      <-> Menge.Ordered.test.member b s = true
+      <-> b \in s
           /\ Closure.Reflexive R a b
           /\ (forall (c : A),
-                R c b -> Closure.Reflexive R a c -> Menge.Ordered.test.member c s = false)
+                R c b -> Closure.Reflexive R a c -> c \notin s)
   := @Menge.Ordered.Law.ceiling.specification.
 
 Example types_collection_all_computes_multiset_avl_count
@@ -3185,25 +3211,25 @@ Example types_collection_all_computes_multiset_avl_difference
     = (1%n0 :: 2%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_multiset_avl_test_included
-  : Multiset.Avl.test.included
+Example types_collection_all_computes_multiset_avl_included_in
+  : Multiset.Avl.included_in
       (((1%n0 :: [])%list \into Multiset.Avl Nat0))
       (((1%n0 :: 1%n0 :: 2%n0 :: [])%list \into Multiset.Avl Nat0))
     = true
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_multiset_avl_test_included_refusal
-  : Multiset.Avl.test.included
+Example types_collection_all_computes_multiset_avl_included_in_refusal
+  : Multiset.Avl.included_in
       (((1%n0 :: 1%n0 :: [])%list \into Multiset.Avl Nat0))
       (((1%n0 :: [])%list \into Multiset.Avl Nat0))
     = false
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_multiset_avl_test_member
-  : Multiset.Avl.test.member 2%n0
+Example types_collection_all_computes_multiset_avl_belongs_to
+  : Multiset.Avl.belongs_to 2%n0
       (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset.Avl Nat0))
     = true
-    /\ Multiset.Avl.test.member 3%n0
+    /\ Multiset.Avl.belongs_to 3%n0
         (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset.Avl Nat0))
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
@@ -3223,14 +3249,14 @@ Example types_collection_all_computes_multiset_avl_filter
 Example types_collection_all_delivers_multiset_avl_membership_specification
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (a : K)
         (x : Multiset.Avl K),
-      Multiset.Avl.test.member a x = true <-> ~ (Multiset.Avl.count a x = Nat0.Fast.Zero)
+      a \in x <-> ~ (Multiset.Avl.count a x = Nat0.Fast.Zero)
   := @Multiset.Avl.Law.membership.specification.
 
 Example types_collection_all_delivers_multiset_avl_distinct_specification
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : Multiset.Avl K)
         (u : K),
       Multiset.Avl.count u (Multiset.Avl.distinct x)
-      = Support.iverson Nat0.Fast.Zero 1%nat0_fast (Multiset.Avl.test.member u x)
+      = Support.iverson Nat0.Fast.Zero 1%nat0_fast (Multiset.Avl.belongs_to u x)
   := @Multiset.Avl.Law.distinct.specification.
 
 Example types_collection_all_delivers_multiset_avl_filtering_specification
@@ -3243,7 +3269,7 @@ Example types_collection_all_delivers_multiset_avl_filtering_specification
 Example types_collection_all_delivers_multiset_avl_membership_reflection
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (a : K)
         (x : Multiset.Avl K),
-      Assert (Multiset.Avl.test.member a x) <-> Multiset.Avl.Contains a x
+      Assert (Multiset.Avl.belongs_to a x) <-> a \in x
   := @Multiset.Avl.Law.membership.reflection.
 
 Example types_collection_all_delivers_multiset_avl_union_specification
@@ -3263,9 +3289,15 @@ Example types_collection_all_delivers_multiset_avl_intersection_specification
 Example types_collection_all_delivers_multiset_avl_inclusion_reflection
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
       (x : Multiset.Avl K) (y : Multiset.Avl K),
-      Multiset.Avl.test.included x y = true
+      Multiset.Avl.included_in x y = true
       <-> (forall (a : K), (Multiset.Avl.count a x <= Multiset.Avl.count a y)%nat0_fast)
   := @Multiset.Avl.Law.inclusion.reflection.
+
+Example types_collection_all_delivers_multiset_avl_size_specification
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R)
+      (x : Multiset.Avl A),
+      \cardinality x = Multiset.Avl.size x
+  := @Multiset.Avl.Law.size.specification.
 
 Example types_collection_all_delivers_multiset_avl_size_insertion
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
@@ -3276,8 +3308,8 @@ Example types_collection_all_delivers_multiset_avl_size_insertion
 Example types_collection_all_delivers_multiset_avl_insertion_congruence
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
       (a : K) (x : Multiset.Avl K) (x' : Multiset.Avl K),
-      Multiset.Avl.Equivalent x x' ->
-      Multiset.Avl.Equivalent (Multiset.Avl.insert a x) (Multiset.Avl.insert a x')
+      Multiset.Avl.EquivalentTo x x' ->
+      Multiset.Avl.EquivalentTo (Multiset.Avl.insert a x) (Multiset.Avl.insert a x')
   := @Multiset.Avl.Law.insertion.congruence.
 
 Example types_collection_all_delivers_multiset_avl_conversion_from_specification
@@ -3324,61 +3356,63 @@ Example types_collection_all_delivers_multiset_avl_supremum_specification
 Example types_collection_all_delivers_multiset_avl_supremum_congruence
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
       (x : Multiset.Avl K) (x' : Multiset.Avl K) (y : Multiset.Avl K) (y' : Multiset.Avl K),
-      Multiset.Avl.Equivalent x x' ->
-      Multiset.Avl.Equivalent y y' ->
-      Multiset.Avl.Equivalent
+      Multiset.Avl.EquivalentTo x x' ->
+      Multiset.Avl.EquivalentTo y y' ->
+      Multiset.Avl.EquivalentTo
         (Multiset.Avl.supremum x y) (Multiset.Avl.supremum x' y')
   := @Multiset.Avl.Law.supremum.congruence.
 
 Example types_collection_all_delivers_multiset_avl_supremum_characterization
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
       (x : Multiset.Avl K) (y : Multiset.Avl K) (z : Multiset.Avl K),
-      Multiset.Avl.Included (Multiset.Avl.supremum x y) z
-      <-> (Multiset.Avl.Included x z /\ Multiset.Avl.Included y z)
+      Multiset.Avl.supremum x y \included_in z
+      <-> (x \included_in z /\ y \included_in z)
   := @Multiset.Avl.Law.supremum.characterization.
 
 Example types_collection_all_delivers_multiset_avl_intersection_infimum
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
       (x : Multiset.Avl K) (y : Multiset.Avl K) (z : Multiset.Avl K),
-      Multiset.Avl.Included z (Multiset.Avl.intersection x y)
-      <-> (Multiset.Avl.Included z x /\ Multiset.Avl.Included z y)
+      z \included_in Multiset.Avl.intersection x y
+      <-> (z \included_in x /\ z \included_in y)
   := @Multiset.Avl.Law.intersection.infimum.
 
 Example types_collection_all_delivers_multiset_avl_inclusion_reflexivity
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : Multiset.Avl K),
-        Multiset.Avl.Included x x
+        x \included_in x
   := @Multiset.Avl.Law.inclusion.reflexivity.
 
 Example types_collection_all_delivers_multiset_avl_inclusion_transitivity
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : Multiset.Avl K)
         (y : Multiset.Avl K)
       (z : Multiset.Avl K),
-      Multiset.Avl.Included x y -> Multiset.Avl.Included y z -> Multiset.Avl.Included x z
+      x \included_in y -> y \included_in z -> x \included_in z
   := @Multiset.Avl.Law.inclusion.transitivity.
 
 Example types_collection_all_delivers_multiset_avl_intersection_supremum_lattice
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
       (x : Multiset.Avl K) (y : Multiset.Avl K) (z : Multiset.Avl K),
-      Multiset.Avl.Included (Multiset.Avl.supremum x y) z
-      <-> (Multiset.Avl.Included x z /\ Multiset.Avl.Included y z)
+      Multiset.Avl.supremum x y \included_in z
+      <-> (x \included_in z /\ y \included_in z)
   := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) .
       Lattice.supremum.
 
 Example types_collection_all_delivers_multiset_avl_inclusion_bottom
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : Multiset.Avl K),
-      Multiset.Avl.Included (Multiset.Avl.empty) x
+      Multiset.Avl.empty \included_in x
   := @Multiset.Avl.Law.inclusion.bottom.
 
 Example types_collection_all_delivers_multiset_avl_intersection_supremum_bounded_below_lattice
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R),
-      Lattice.Bounded.Below (@Multiset.Avl.Included K E R O) (@Multiset.Avl.intersection K E R O)
+      Lattice.Bounded.Below ((\included_in) : Multiset.Avl K -> Multiset.Avl K -> Prop)
+        (@Multiset.Avl.intersection K E R O)
         (@Multiset.Avl.supremum K E R O) (Multiset.Avl.empty)
   := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) .
       _.
 
 Example types_collection_all_delivers_multiset_avl_intersection_supremum_distributive_lattice
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R),
-      Lattice.Distributive (@Multiset.Avl.Included K E R O) (@Multiset.Avl.intersection K E R O)
+      Lattice.Distributive ((\included_in) : Multiset.Avl K -> Multiset.Avl K -> Prop)
+        (@Multiset.Avl.intersection K E R O)
         (@Multiset.Avl.supremum K E R O)
   := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) .
       _.
@@ -3386,9 +3420,8 @@ Example types_collection_all_delivers_multiset_avl_intersection_supremum_distrib
 Example types_collection_all_delivers_multiset_avl_lattice_meeting_right_annihilation
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
       (x : Multiset.Avl K),
-      Multiset.Avl.Included (Multiset.Avl.intersection x (Multiset.Avl.empty)) (Multiset.Avl.empty)
-      /\ Multiset.Avl.Included
-          (Multiset.Avl.empty) (Multiset.Avl.intersection x (Multiset.Avl.empty))
+      Multiset.Avl.intersection x (Multiset.Avl.empty) \included_in Multiset.Avl.empty
+      /\ Multiset.Avl.empty \included_in Multiset.Avl.intersection x (Multiset.Avl.empty)
   := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
       (x : Multiset.Avl K) .
       Lattice.Bounded.Below.Law.meeting.right.annihilation x.
@@ -3396,12 +3429,10 @@ Example types_collection_all_delivers_multiset_avl_lattice_meeting_right_annihil
 Example types_collection_all_delivers_multiset_avl_lattice_distributivity
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
       (x : Multiset.Avl K) (y : Multiset.Avl K) (z : Multiset.Avl K),
-      Multiset.Avl.Included
-        (Multiset.Avl.supremum x (Multiset.Avl.intersection y z))
-        (Multiset.Avl.intersection (Multiset.Avl.supremum x y) (Multiset.Avl.supremum x z))
-      /\ Multiset.Avl.Included
-          (Multiset.Avl.intersection (Multiset.Avl.supremum x y) (Multiset.Avl.supremum x z))
-          (Multiset.Avl.supremum x (Multiset.Avl.intersection y z))
+      Multiset.Avl.supremum x (Multiset.Avl.intersection y z)
+        \included_in Multiset.Avl.intersection (Multiset.Avl.supremum x y) (Multiset.Avl.supremum x z)
+      /\ Multiset.Avl.intersection (Multiset.Avl.supremum x y) (Multiset.Avl.supremum x z)
+          \included_in Multiset.Avl.supremum x (Multiset.Avl.intersection y z)
   := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
       (x : Multiset.Avl K) (y : Multiset.Avl K) (z : Multiset.Avl K) .
       Lattice.Distributive.Law.joining.left.distributivity.over.meeting x y z.
@@ -3412,13 +3443,13 @@ Example types_collection_all_delivers_multiset_avl_sized
   := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : Multiset.Avl K) .
       Identity.reflexivity (Multiset.Avl.size x).
 
-Example types_collection_all_delivers_multiset_avl_container
+Example types_collection_all_delivers_multiset_avl_membership
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (a : K)
         (x : Multiset.Avl K),
-      Container.Contains a x = Multiset.Avl.Contains a x
+      Membership.BelongsTo a x = (a \in x)
   := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (a : K)
     (x : Multiset.Avl K) .
-      Identity.reflexivity (Multiset.Avl.Contains a x).
+      Identity.reflexivity (a \in x).
 
 Example types_collection_all_computes_multiset_avl_iterable
   : List.collect
@@ -3434,7 +3465,6 @@ Example types_collection_all_delivers_multiset_avl_iteration_specification
 Example types_collection_all_delivers_multiset_avl_membership_notation
   : 2%n0 \in ((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset.Avl Nat0).
 Proof.
-  unfold Container.Contains, Multiset_Avl_container, Multiset.Avl.Contains in |- *.
   intro e.
   let proof f
     : 1%nat0_fast = 0%nat0_fast
@@ -3497,20 +3527,20 @@ Example types_collection_all_computes_multiset_ordered_difference
     = 1%nat0_fast_decimal
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_multiset_ordered_test_member
-  : Multiset.Ordered.test.member 2%n0
+Example types_collection_all_computes_multiset_ordered_belongs_to
+  : Multiset.Ordered.belongs_to 2%n0
     (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset.Ordered Nat0))
     = true
-    /\ Multiset.Ordered.test.member 3%n0
+    /\ Multiset.Ordered.belongs_to 3%n0
       (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset.Ordered Nat0))
       = false
   := Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _).
 
-Example types_collection_all_computes_multiset_ordered_test_included
-  : Multiset.Ordered.test.included (((1%n0 :: [])%list \into Multiset.Ordered Nat0))
+Example types_collection_all_computes_multiset_ordered_included_in
+  : Multiset.Ordered.included_in (((1%n0 :: [])%list \into Multiset.Ordered Nat0))
     (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset.Ordered Nat0))
     = true
-    /\ Multiset.Ordered.test.included
+    /\ Multiset.Ordered.included_in
       (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset.Ordered Nat0))
       (((1%n0 :: 3%n0 :: [])%list \into Multiset.Ordered Nat0))
       = false
@@ -3558,17 +3588,17 @@ Example types_collection_all_computes_multiset_difference
     = 1%nat0_fast_decimal
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_multiset_test_member
-  : Multiset.test.member 2%n0 (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset Nat0)) = true
-    /\ Multiset.test.member 3%n0 (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset Nat0))
+Example types_collection_all_computes_multiset_belongs_to
+  : Multiset.belongs_to 2%n0 (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset Nat0)) = true
+    /\ Multiset.belongs_to 3%n0 (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset Nat0))
       = false
   := Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _).
 
-Example types_collection_all_computes_multiset_test_included
-  : Multiset.test.included (((1%n0 :: [])%list \into Multiset Nat0))
+Example types_collection_all_computes_multiset_included_in
+  : Multiset.included_in (((1%n0 :: [])%list \into Multiset Nat0))
     (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset Nat0))
     = true
-    /\ Multiset.test.included (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset Nat0))
+    /\ Multiset.included_in (((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset Nat0))
       (((1%n0 :: 3%n0 :: [])%list \into Multiset Nat0))
       = false
   := Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _).
@@ -3678,60 +3708,60 @@ Example types_collection_all_computes_map_avl_equality
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_collection_all_delivers_map_avl_equivalent_equivalence
-  : Equivalence (@Map.Avl.Equivalent Nat0 _ _ _ Bool)
+Example types_collection_all_delivers_map_avl_equivalent_setoid
+  : Setoid (@Map.Avl.EquivalentTo Nat0 _ _ _ Bool)
   := _.
 
 Example types_collection_all_delivers_map_avl_equivalent_setoid_decidable
-  : Setoid.Decidable (@Map.Avl.Equivalent Nat0 _ _ _ Bool)
+  : Setoid.Decidable (@Map.Avl.EquivalentTo Nat0 _ _ _ Bool)
   := _.
 
 Example types_collection_all_delivers_map_avl_equality_reflection
   : forall (m1 : Map.Avl Nat0 Nat0) (m2 : Map.Avl Nat0 Nat0),
-      (m1 == m2) = true <-> Map.Avl.Equivalent m1 m2
+      (m1 == m2) = true <-> Map.Avl.EquivalentTo m1 m2
   := Map.Avl.Law.equality.reflection.
 
 Example types_collection_all_delivers_map_avl_insertion_commutation
   : forall (j : Nat0) (k : Nat0) (v : Bool) (w : Bool) (m : Map.Avl Nat0 Bool),
       ~ (j = k) ->
-      Map.Avl.Equivalent
+      Map.Avl.EquivalentTo
         (Map.Avl.insert (j \product v) (Map.Avl.insert (k \product w) m))
           (Map.Avl.insert (k \product w) (Map.Avl.insert (j \product v) m))
   := Map.Avl.Law.insertion.commutation.
 
 Example types_collection_all_delivers_map_avl_insertion_congruence
   : forall (k : Nat0) (v : Bool) (m1 : Map.Avl Nat0 Bool) (m2 : Map.Avl Nat0 Bool),
-      Map.Avl.Equivalent m1 m2 ->
-      Map.Avl.Equivalent (Map.Avl.insert (k \product v) m1) (Map.Avl.insert (k \product v) m2)
+      Map.Avl.EquivalentTo m1 m2 ->
+      Map.Avl.EquivalentTo (Map.Avl.insert (k \product v) m1) (Map.Avl.insert (k \product v) m2)
   := Map.Avl.Law.insertion.congruence.
 
 Example types_collection_all_delivers_map_avl_removal_congruence
   : forall (k : Nat0) (m1 : Map.Avl Nat0 Bool) (m2 : Map.Avl Nat0 Bool),
-      Map.Avl.Equivalent m1 m2 ->
-      Map.Avl.Equivalent (Map.Avl.remove k m1) (Map.Avl.remove k m2)
+      Map.Avl.EquivalentTo m1 m2 ->
+      Map.Avl.EquivalentTo (Map.Avl.remove k m1) (Map.Avl.remove k m2)
   := Map.Avl.Law.removal.congruence.
 
 Example types_collection_all_delivers_map_avl_mapping_congruence
   : forall (f : Bool -> Nat0) (m1 : Map.Avl Nat0 Bool) (m2 : Map.Avl Nat0 Bool),
-      Map.Avl.Equivalent m1 m2 ->
-      Map.Avl.Equivalent (Map.Avl.map f m1) (Map.Avl.map f m2)
+      Map.Avl.EquivalentTo m1 m2 ->
+      Map.Avl.EquivalentTo (Map.Avl.map f m1) (Map.Avl.map f m2)
   := Map.Avl.Law.mapping.congruence.
 
 Example types_collection_all_delivers_map_avl_filtering_congruence
   : forall (p : Nat0 -> Bool -> Bool) (m1 : Map.Avl Nat0 Bool)
       (m2 : Map.Avl Nat0 Bool),
-      Map.Avl.Equivalent m1 m2 ->
-      Map.Avl.Equivalent (Map.Avl.filter p m1) (Map.Avl.filter p m2)
+      Map.Avl.EquivalentTo m1 m2 ->
+      Map.Avl.EquivalentTo (Map.Avl.filter p m1) (Map.Avl.filter p m2)
   := Map.Avl.Law.filtering.congruence.
 
-Example types_collection_all_computes_map_avl_test_member
-  : Map.Avl.test.member 3%n0
+Example types_collection_all_computes_map_avl_belongs_to
+  : Map.Avl.belongs_to 3%n0
       (Map.Avl.insert (2%n0 \product false)
         (Map.Avl.insert (3%n0 \product true)
           (Map.Avl.insert (1%n0 \product true)
             (Map.Avl.insert (2%n0 \product true) (Map.Avl.empty)))))
     = true
-    /\ Map.Avl.test.member 4%n0
+    /\ Map.Avl.belongs_to 4%n0
         (Map.Avl.insert (2%n0 \product false)
           (Map.Avl.insert (3%n0 \product true)
             (Map.Avl.insert (1%n0 \product true)
@@ -3795,9 +3825,9 @@ Example types_collection_all_delivers_map_avl_tree_insertion_membership
   : forall (K : Type) (V : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R),
       forall (k : K) (v : V) (t : Tree.Avl (Product K V)) (p : Product K V),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
-        (Tree.Binary.Contains p ((Map.Avl.tree.insert k v t) \into Tree.Binary (K \Product V))
+        (p \in ((Map.Avl.tree.insert k v t) \into Tree.Binary (K \Product V))
           <-> p = (k \product v)
-              \/ (Tree.Binary.Contains p (t \into Tree.Binary (K \Product V))
+              \/ (p \in (t \into Tree.Binary (K \Product V))
                   /\ ~ (\pi_1 p = k)))
   := @Map.Avl.Law.tree.insertion.membership.
 
@@ -3805,8 +3835,8 @@ Example types_collection_all_delivers_map_avl_tree_removal_membership
   : forall (K : Type) (V : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R),
       forall (k : K) (t : Tree.Avl (Product K V)) (p : Product K V),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
-        (Tree.Binary.Contains p ((Map.Avl.tree.remove k t) \into Tree.Binary (K \Product V))
-          <-> Tree.Binary.Contains p (t \into Tree.Binary (K \Product V)) /\ ~ (\pi_1 p = k))
+        (p \in ((Map.Avl.tree.remove k t) \into Tree.Binary (K \Product V))
+          <-> p \in (t \into Tree.Binary (K \Product V)) /\ ~ (\pi_1 p = k))
   := @Map.Avl.Law.tree.removal.membership.
 
 Example types_collection_all_delivers_map_avl_tree_search_specification
@@ -3814,7 +3844,7 @@ Example types_collection_all_delivers_map_avl_tree_search_specification
       forall (k : K) (v : V) (t : Tree.Avl (Product K V)),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
         (Map.Avl.tree.find k t = Some v
-          <-> Tree.Binary.Contains (k \product v) (t \into Tree.Binary (K \Product V)))
+          <-> (k \product v) \in (t \into Tree.Binary (K \Product V)))
   := @Map.Avl.Law.tree.search.specification.
 
 Example types_collection_all_delivers_map_avl_conversion_injectivity
@@ -3852,14 +3882,14 @@ Example types_collection_all_delivers_map_avl_emptiness
 Example types_collection_all_delivers_map_avl_membership_projection
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type) (k : K)
         (m : Map.Avl K V),
-      Map.Avl.test.member k m
-      = Tree.Avl.test.member k (Tree.Avl.map \pi_1 (m \into Tree.Avl (K \Product V)))
+      Map.Avl.belongs_to k m
+      = Tree.Avl.belongs_to k (Tree.Avl.map \pi_1 (m \into Tree.Avl (K \Product V)))
   := @Map.Avl.Law.membership.projection.
 
 Example types_collection_all_delivers_map_avl_membership_specification
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type) (k : K)
         (m : Map.Avl K V),
-      Map.Avl.test.member k m = true <-> (forsome (v : V), Map.Avl.find k m = Some v)
+      k \in m <-> (forsome (v : V), Map.Avl.find k m = Some v)
   := @Map.Avl.Law.membership.specification.
 
 Example types_collection_all_delivers_map_avl_insertion_retrieval
@@ -3874,18 +3904,23 @@ Example types_collection_all_delivers_map_avl_insertion_independence
       ~ (j = k) -> Map.Avl.find j (Map.Avl.insert (k \product v) m) = Map.Avl.find j m
   := @Map.Avl.Law.insertion.independence.
 
+Example types_collection_all_delivers_map_avl_size_specification
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type)
+      (m : Map.Avl K V),
+      \cardinality m = Map.Avl.size m
+  := @Map.Avl.Law.size.specification.
+
 Example types_collection_all_delivers_map_avl_insertion_size_growth
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (k : K) (v : V) (m : Map.Avl K V),
-      Map.Avl.test.member k m = false ->
+      k \notin m ->
       Map.Avl.size (Map.Avl.insert (k \product v) m) = (\increment (Map.Avl.size m))%nat0_fast
   := @Map.Avl.Law.insertion.size.growth.
 
 Example types_collection_all_delivers_map_avl_insertion_size_invariance
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (k : K) (v : V) (m : Map.Avl K V),
-      Map.Avl.test.member k m = true
-        -> Map.Avl.size (Map.Avl.insert (k \product v) m) = Map.Avl.size m
+      k \in m -> Map.Avl.size (Map.Avl.insert (k \product v) m) = Map.Avl.size m
   := @Map.Avl.Law.insertion.size.invariance.
 
 Example types_collection_all_delivers_map_avl_removal_absence
@@ -3903,14 +3938,13 @@ Example types_collection_all_delivers_map_avl_removal_independence
 Example types_collection_all_delivers_map_avl_removal_size_shrinkage
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (k : K) (m : Map.Avl K V),
-      Map.Avl.test.member k m = true ->
-      (\increment (Map.Avl.size (Map.Avl.remove k m)))%nat0_fast = Map.Avl.size m
+      k \in m -> (\increment (Map.Avl.size (Map.Avl.remove k m)))%nat0_fast = Map.Avl.size m
   := @Map.Avl.Law.removal.size.shrinkage.
 
 Example types_collection_all_delivers_map_avl_removal_size_invariance
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (k : K) (m : Map.Avl K V),
-      Map.Avl.test.member k m = false -> Map.Avl.size (Map.Avl.remove k m) = Map.Avl.size m
+      k \notin m -> Map.Avl.size (Map.Avl.remove k m) = Map.Avl.size m
   := @Map.Avl.Law.removal.size.invariance.
 
 Example types_collection_all_computes_map_avl_from_list
@@ -3986,7 +4020,7 @@ Example types_collection_all_delivers_map_avl_keys_length
 Example types_collection_all_delivers_map_avl_keys_membership
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (k : K) (m : Map.Avl K V),
-      Map.Avl.test.member k m = true <-> k \in Map.Avl.keys.list m
+      k \in m <-> k \in Map.Avl.keys.list m
   := @Map.Avl.Law.keys.list.membership.
 
 Example types_collection_all_delivers_map_avl_values_length
@@ -4015,10 +4049,10 @@ Example types_collection_all_computes_map_avl_map
 Example types_collection_all_delivers_map_avl_contains
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type) (k : K)
         (m : Map.Avl K V),
-      Map.Avl.Contains k m = (Map.Avl.test.member k m = true)
+      (k \in m) = (Map.Avl.belongs_to k m = true)
   := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type) (k : K)
     (m : Map.Avl K V) .
-      Identity.reflexivity (Map.Avl.test.member k m = true).
+      Identity.reflexivity (Map.Avl.belongs_to k m = true).
 
 Example types_collection_all_delivers_map_avl_sized
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type)
@@ -4028,13 +4062,13 @@ Example types_collection_all_delivers_map_avl_sized
     (m : Map.Avl K V) .
       Identity.reflexivity (Map.Avl.size m).
 
-Example types_collection_all_delivers_map_avl_container
+Example types_collection_all_delivers_map_avl_membership
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type) (k : K)
         (m : Map.Avl K V),
-      Container.Contains k m = Map.Avl.Contains k m
+      Membership.BelongsTo k m = (k \in m)
   := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type) (k : K)
     (m : Map.Avl K V) .
-      Identity.reflexivity (Map.Avl.Contains k m).
+      Identity.reflexivity (k \in m).
 
 Example types_collection_all_computes_map_avl_iterable
   : List.collect
@@ -4057,7 +4091,7 @@ Example types_collection_all_delivers_map_avl_membership_notation
 
 Example types_collection_all_delivers_tree_avl_mapping_composition
   : forall (A : Type) (B : Type) (C : Type) (f : A -> B) (g : B -> C) (t : Tree.Avl A),
-      Tree.Avl.map g (Tree.Avl.map f t) = Tree.Avl.map (fun (a : A) . g (f a)) t
+      Tree.Avl.map g (Tree.Avl.map f t) = Tree.Avl.map (g \compose f) t
   := @Tree.Avl.Law.mapping.composition.
 
 Example types_collection_all_delivers_tree_avl_mapping_extensionality
@@ -4066,7 +4100,7 @@ Example types_collection_all_delivers_tree_avl_mapping_extensionality
   := @Tree.Avl.Law.mapping.extensionality.
 
 Example types_collection_all_delivers_tree_avl_mapping_identity
-  : forall (A : Type) (t : Tree.Avl A), Tree.Avl.map (fun (a : A) . a) t = t
+  : forall (A : Type) (t : Tree.Avl A), Tree.Avl.map (\identity) t = t
   := @Tree.Avl.Law.mapping.identity.
 
 Example types_collection_all_computes_tree_avl_minimum_maximum
@@ -4082,15 +4116,15 @@ Example types_collection_all_computes_tree_avl_minimum_maximum
   := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_collection_all_computes_tree_avl_floor_ceiling
-  : Tree.Avl.floor (fun (n : Nat0) . n) 4%n0
+  : Tree.Avl.floor (\identity) 4%n0
       (Tree.Avl.insert 5%n0
         (Tree.Avl.insert 1%n0 (Tree.Avl.insert 3%n0 Tree.Avl.Leaf)))
     = Some 3%n0
-    /\ Tree.Avl.ceiling (fun (n : Nat0) . n) 4%n0
+    /\ Tree.Avl.ceiling (\identity) 4%n0
         (Tree.Avl.insert 5%n0
           (Tree.Avl.insert 1%n0 (Tree.Avl.insert 3%n0 Tree.Avl.Leaf)))
         = Some 5%n0
-    /\ Tree.Avl.floor (fun (n : Nat0) . n) 0%n0
+    /\ Tree.Avl.floor (\identity) 0%n0
         (Tree.Avl.insert 5%n0
           (Tree.Avl.insert 1%n0 (Tree.Avl.insert 3%n0 Tree.Avl.Leaf)))
         = None
@@ -4099,7 +4133,7 @@ Example types_collection_all_computes_tree_avl_floor_ceiling
 Example types_collection_all_delivers_tree_avl_minimum_absence_specification
   : forall (A : Type) (t : Tree.Avl A),
       Tree.Avl.minimum t = None
-      <-> (forall (a : A), ~ Tree.Binary.Contains a (t \into Tree.Binary A))
+      <-> (forall (a : A), a \notin (t \into Tree.Binary A))
   := @Tree.Avl.Law.minimum.absence.specification.
 
 Example types_collection_all_delivers_tree_avl_minimum_specification
@@ -4107,16 +4141,16 @@ Example types_collection_all_delivers_tree_avl_minimum_specification
       forall (key : A -> K) (a : A) (t : Tree.Avl A),
         Tree.Avl.Ordered R (Tree.Avl.map key t)
         -> (Tree.Avl.minimum t = Some a
-            <-> Tree.Binary.Contains a (t \into Tree.Binary A)
+            <-> a \in (t \into Tree.Binary A)
                 /\ (forall (b : A),
-                      Tree.Binary.Contains b (t \into Tree.Binary A)
+                      b \in (t \into Tree.Binary A)
                       -> Closure.Reflexive R (key a) (key b)))
   := @Tree.Avl.Law.minimum.specification.
 
 Example types_collection_all_delivers_tree_avl_maximum_absence_specification
   : forall (A : Type) (t : Tree.Avl A),
       Tree.Avl.maximum t = None
-      <-> (forall (a : A), ~ Tree.Binary.Contains a (t \into Tree.Binary A))
+      <-> (forall (a : A), a \notin (t \into Tree.Binary A))
   := @Tree.Avl.Law.maximum.absence.specification.
 
 Example types_collection_all_delivers_tree_avl_maximum_specification
@@ -4124,9 +4158,9 @@ Example types_collection_all_delivers_tree_avl_maximum_specification
       forall (key : A -> K) (a : A) (t : Tree.Avl A),
         Tree.Avl.Ordered R (Tree.Avl.map key t)
         -> (Tree.Avl.maximum t = Some a
-            <-> Tree.Binary.Contains a (t \into Tree.Binary A)
+            <-> a \in (t \into Tree.Binary A)
                 /\ (forall (b : A),
-                      Tree.Binary.Contains b (t \into Tree.Binary A)
+                      b \in (t \into Tree.Binary A)
                       -> Closure.Reflexive R (key b) (key a)))
   := @Tree.Avl.Law.maximum.specification.
 
@@ -4136,7 +4170,7 @@ Example types_collection_all_delivers_tree_avl_floor_absence_specification
         Tree.Avl.Ordered R (Tree.Avl.map key t)
         -> (Tree.Avl.floor key k t = None
             <-> (forall (a : A),
-                  Tree.Binary.Contains a (t \into Tree.Binary A) -> R k (key a)))
+                  a \in (t \into Tree.Binary A) -> R k (key a)))
   := @Tree.Avl.Law.floor.absence.specification.
 
 Example types_collection_all_delivers_tree_avl_floor_specification
@@ -4144,10 +4178,10 @@ Example types_collection_all_delivers_tree_avl_floor_specification
       forall (key : A -> K) (k : K) (a : A) (t : Tree.Avl A),
         Tree.Avl.Ordered R (Tree.Avl.map key t)
         -> (Tree.Avl.floor key k t = Some a
-            <-> Tree.Binary.Contains a (t \into Tree.Binary A)
+            <-> a \in (t \into Tree.Binary A)
                 /\ Closure.Reflexive R (key a) k
                 /\ (forall (b : A),
-                      Tree.Binary.Contains b (t \into Tree.Binary A)
+                      b \in (t \into Tree.Binary A)
                       -> R (key a) (key b) -> ~ Closure.Reflexive R (key b) k))
   := @Tree.Avl.Law.floor.specification.
 
@@ -4157,7 +4191,7 @@ Example types_collection_all_delivers_tree_avl_ceiling_absence_specification
         Tree.Avl.Ordered R (Tree.Avl.map key t)
         -> (Tree.Avl.ceiling key k t = None
             <-> (forall (a : A),
-                  Tree.Binary.Contains a (t \into Tree.Binary A) -> R (key a) k))
+                  a \in (t \into Tree.Binary A) -> R (key a) k))
   := @Tree.Avl.Law.ceiling.absence.specification.
 
 Example types_collection_all_delivers_tree_avl_ceiling_specification
@@ -4165,16 +4199,16 @@ Example types_collection_all_delivers_tree_avl_ceiling_specification
       forall (key : A -> K) (k : K) (a : A) (t : Tree.Avl A),
         Tree.Avl.Ordered R (Tree.Avl.map key t)
         -> (Tree.Avl.ceiling key k t = Some a
-            <-> Tree.Binary.Contains a (t \into Tree.Binary A)
+            <-> a \in (t \into Tree.Binary A)
                 /\ Closure.Reflexive R k (key a)
                 /\ (forall (b : A),
-                      Tree.Binary.Contains b (t \into Tree.Binary A)
+                      b \in (t \into Tree.Binary A)
                       -> R (key b) (key a) -> ~ Closure.Reflexive R k (key b)))
   := @Tree.Avl.Law.ceiling.specification.
 
 Example types_collection_all_computes_tree_avl_link
   : ((Tree.Avl.link
-        (List.fold.left (fun (t : Tree.Avl Nat0) (a : Nat0) . Tree.Avl.insert a t) Tree.Avl.Leaf
+        (List.fold.left (\swap Tree.Avl.insert) Tree.Avl.Leaf
             (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: [])%list)
         5%n0
         Tree.Avl.Leaf) \into Tree.Binary Nat0) \into \List[Nat0]
@@ -4183,21 +4217,21 @@ Example types_collection_all_computes_tree_avl_link
 
 Example types_collection_all_computes_tree_avl_split
   : ((\pi_1
-        (Tree.Avl.split (fun (n : Nat0) . n) 3%n0
-          (List.fold.left (fun (t : Tree.Avl Nat0) (a : Nat0) . Tree.Avl.insert a t) Tree.Avl.Leaf
+        (Tree.Avl.split (\identity) 3%n0
+          (List.fold.left (\swap Tree.Avl.insert) Tree.Avl.Leaf
             (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list))) \into Tree.Binary Nat0)
       \into \List[Nat0]
     = (1%n0 :: 2%n0 :: [])%list
     /\ \pi_1
         (\pi_2
-          (Tree.Avl.split (fun (n : Nat0) . n) 3%n0
-            (List.fold.left (fun (t : Tree.Avl Nat0) (a : Nat0) . Tree.Avl.insert a t) Tree.Avl.Leaf
+          (Tree.Avl.split (\identity) 3%n0
+            (List.fold.left (\swap Tree.Avl.insert) Tree.Avl.Leaf
               (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list)))
         = Some 3%n0
     /\ ((\pi_2
           (\pi_2
-            (Tree.Avl.split (fun (n : Nat0) . n) 3%n0
-              (List.fold.left (fun (t : Tree.Avl Nat0) (a : Nat0) . Tree.Avl.insert a t)
+            (Tree.Avl.split (\identity) 3%n0
+              (List.fold.left (\swap Tree.Avl.insert)
                 Tree.Avl.Leaf
             (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list)))) \into Tree.Binary Nat0)
         \into \List[Nat0]
@@ -4207,8 +4241,8 @@ Example types_collection_all_computes_tree_avl_split
 
 Example types_collection_all_delivers_tree_avl_linking_right_membership
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A) (c : A),
-      Tree.Binary.Contains c ((Tree.Avl.link.right l a r) \into Tree.Binary A)
-      <-> Tree.Binary.Contains c ((Tree.Avl.node l a r) \into Tree.Binary A)
+      c \in ((Tree.Avl.link.right l a r) \into Tree.Binary A)
+      <-> c \in ((Tree.Avl.node l a r) \into Tree.Binary A)
   := @Tree.Avl.Law.linking.right.membership.
 
 Example types_collection_all_delivers_tree_avl_linking_right_measurement
@@ -4235,8 +4269,8 @@ Example types_collection_all_delivers_tree_avl_linking_right_order
 
 Example types_collection_all_delivers_tree_avl_linking_left_membership
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A) (c : A),
-      Tree.Binary.Contains c ((Tree.Avl.link.left l a r) \into Tree.Binary A)
-      <-> Tree.Binary.Contains c ((Tree.Avl.node l a r) \into Tree.Binary A)
+      c \in ((Tree.Avl.link.left l a r) \into Tree.Binary A)
+      <-> c \in ((Tree.Avl.node l a r) \into Tree.Binary A)
   := @Tree.Avl.Law.linking.left.membership.
 
 Example types_collection_all_delivers_tree_avl_linking_left_measurement
@@ -4263,8 +4297,8 @@ Example types_collection_all_delivers_tree_avl_linking_left_order
 
 Example types_collection_all_delivers_tree_avl_linking_membership
   : forall (A : Type) (l : Tree.Avl A) (a : A) (r : Tree.Avl A) (c : A),
-      Tree.Binary.Contains c ((Tree.Avl.link l a r) \into Tree.Binary A)
-      <-> Tree.Binary.Contains c ((Tree.Avl.node l a r) \into Tree.Binary A)
+      c \in ((Tree.Avl.link l a r) \into Tree.Binary A)
+      <-> c \in ((Tree.Avl.node l a r) \into Tree.Binary A)
   := @Tree.Avl.Law.linking.membership.
 
 Example types_collection_all_delivers_tree_avl_linking_preservation_order
@@ -4306,16 +4340,15 @@ Example types_collection_all_delivers_tree_avl_mapping_commutation_splitting
       (f : A -> B) (k : K) (t : Tree.Avl A),
       Tree.Avl.split key k (Tree.Avl.map f t)
       = Product.map (Tree.Avl.map f) (Product.map (Option.map f) (Tree.Avl.map f))
-          (Tree.Avl.split (fun (a : A) . key (f a)) k t)
+          (Tree.Avl.split (key \compose f) k t)
   := @Tree.Avl.Law.mapping.commutation.splitting.
 
 Example types_collection_all_delivers_tree_avl_splitting_below
   : forall (A : Type) (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R),
       forall (key : A -> K) (k : K) (t : Tree.Avl A) (c : A),
         Tree.Avl.Ordered R (Tree.Avl.map key t)
-        -> (Tree.Binary.Contains c
-              ((\pi_1 (Tree.Avl.split key k t)) \into Tree.Binary A)
-            <-> Tree.Binary.Contains c (t \into Tree.Binary A) /\ R (key c) k)
+        -> (c \in ((\pi_1 (Tree.Avl.split key k t)) \into Tree.Binary A)
+            <-> c \in (t \into Tree.Binary A) /\ R (key c) k)
   := @Tree.Avl.Law.splitting.below.
 
 Example types_collection_all_delivers_tree_avl_splitting_middle
@@ -4323,16 +4356,15 @@ Example types_collection_all_delivers_tree_avl_splitting_middle
       forall (key : A -> K) (k : K) (t : Tree.Avl A) (b : A),
         Tree.Avl.Ordered R (Tree.Avl.map key t)
         -> (\pi_1 (\pi_2 (Tree.Avl.split key k t)) = Some b
-            <-> Tree.Binary.Contains b (t \into Tree.Binary A) /\ key b = k)
+            <-> b \in (t \into Tree.Binary A) /\ key b = k)
   := @Tree.Avl.Law.splitting.middle.
 
 Example types_collection_all_delivers_tree_avl_splitting_above
   : forall (A : Type) (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R),
       forall (key : A -> K) (k : K) (t : Tree.Avl A) (c : A),
         Tree.Avl.Ordered R (Tree.Avl.map key t)
-        -> (Tree.Binary.Contains c
-              ((\pi_2 (\pi_2 (Tree.Avl.split key k t))) \into Tree.Binary A)
-            <-> Tree.Binary.Contains c (t \into Tree.Binary A) /\ R k (key c))
+        -> (c \in ((\pi_2 (\pi_2 (Tree.Avl.split key k t))) \into Tree.Binary A)
+            <-> c \in (t \into Tree.Binary A) /\ R k (key c))
   := @Tree.Avl.Law.splitting.above.
 
 Example types_collection_all_delivers_tree_avl_splitting_preservation_measurement
@@ -4389,11 +4421,11 @@ Example types_collection_all_computes_tree_canonical_test_canonical_refusal
     = false
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_tree_canonical_test_member
+Example types_collection_all_computes_tree_canonical_belongs_to
   : let t : Tree.Canonical Nat0 :=
       Tree.Canonical.introduction
         (Tree.Canonical.build (1%n0 :: 2%n0 :: 3%n0 :: 4%n0 :: 5%n0 :: [])%list) \verum in
-    Tree.Canonical.test.member 4%n0 t = true /\ Tree.Canonical.test.member 6%n0 t = false
+    Tree.Canonical.belongs_to 4%n0 t = true /\ Tree.Canonical.belongs_to 6%n0 t = false
   := Identity.reflexivity _ \conj Identity.reflexivity _.
 
 Example types_collection_all_computes_tree_canonical_into_list
@@ -4439,7 +4471,7 @@ Example types_collection_all_delivers_tree_canonical_extensionality
 
 Example types_collection_all_delivers_tree_canonical_membership_reflection
   : forall (a : Nat0) (t : Tree.Canonical Nat0),
-      Tree.Canonical.test.member a t = true <-> a \in t
+      Tree.Canonical.belongs_to a t = true <-> a \in t
   := Tree.Canonical.Law.membership.reflection.
 
 Example types_collection_all_delivers_tree_canonical_equality_reflection
@@ -4491,7 +4523,7 @@ Example types_collection_all_delivers_map_avl_mapping_size
   := @Map.Avl.Law.mapping.size.
 
 Example types_collection_all_computes_map_avl_filter
-  : (Map.Avl.filter (fun (k : Nat0) (b : Bool) . b)
+  : (Map.Avl.filter (fun (k : Nat0) . (\identity))
       (((1%n0 \product true)
           :: (2%n0 \product false)
           :: (3%n0 \product true)
@@ -4674,32 +4706,50 @@ Example types_collection_all_delivers_map_avl_tree_restriction_membership
   : forall (K : Type) (V : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R),
       forall (i : Interval K) (t : Tree.Avl (Product K V)) (p : Product K V),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
-        (Tree.Binary.Contains p ((Map.Avl.tree.restrict i t) \into Tree.Binary (K \Product V))
-          <-> Tree.Binary.Contains p (t \into Tree.Binary (K \Product V))
-              /\ Interval.Contains (\pi_1 p) i)
+        (p \in ((Map.Avl.tree.restrict i t) \into Tree.Binary (K \Product V))
+          <-> p \in (t \into Tree.Binary (K \Product V))
+              /\ (\pi_1 p) \in i)
   := @Map.Avl.Law.tree.restriction.membership.
 
 Example types_collection_all_delivers_map_avl_restriction_retrieval
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (i : Interval K) (k : K) (v : V) (m : Map.Avl K V),
       Map.Avl.find k (Map.Avl.restrict i m) = Some v
-      <-> Map.Avl.find k m = Some v /\ Interval.Contains k i
+      <-> Map.Avl.find k m = Some v /\ k \in i
   := @Map.Avl.Law.restriction.retrieval.
 
 Example types_collection_all_computes_list_fold_map
   : List.fold.map Nat0.add Nat0.Zero Nat0.increment (1%n0 :: 2%n0 :: 3%n0 :: [])%list = 9%n0
   := Identity.reflexivity _.
 
+Example types_collection_all_delivers_list_folding_duality
+  : forall (X : Type) (A : Type) (plus : A -> A -> A) (zero : A) (M : Monoid plus zero)
+      (g : X -> A) (l : List X),
+      List.fold.left (fun (acc : A) (x : X) . plus acc (g x)) zero l
+      = List.fold.right (plus \compose g) zero l
+  := @List.Law.folding.duality.
+
+Example types_collection_all_delivers_list_sum_catamorphism
+  : forall (l : List Nat0.Fast),
+      List.sum.nat0.fast l = List.fold.right (\add) Nat0.Fast.Zero l
+  := List.Law.summation.nat0.fast.catamorphism.
+
+Example types_collection_all_delivers_list_product_catamorphism
+  : forall (l : List Nat0.Fast),
+      List.product.nat0.fast l = List.fold.right (\mul) 1%nat0_fast l
+  := List.Law.product.nat0.fast.catamorphism.
+
 Example types_collection_all_delivers_list_folding_map_catamorphism
-  : forall (X : Type) (A : Type) (plus : A -> A -> A) (zero : A) (g : X -> A) (l : List X),
+  : forall (X : Type) (A : Type) (plus : A -> A -> A) (zero : A) (M : Monoid plus zero)
+      (g : X -> A) (l : List X),
       List.fold.map plus zero g l
-      = List.fold.right (fun (x : X) (acc : A) . plus (g x) acc) zero l
+      = List.fold.right (plus \compose g) zero l
   := @List.Law.folding.map.catamorphism.
 
 Example types_collection_all_delivers_list_folding_map_specialization
   : forall (l : List Nat0.Fast),
-      List.fold.map Nat0.Fast.add Nat0.Fast.Zero (fun (x : Nat0.Fast) . x) l = List.sum.nat0.fast l
-      /\ List.fold.map Nat0.Fast.mul 1%nat0_fast (fun (x : Nat0.Fast) . x) l = List.product.nat0.fast l
+      List.fold.map Nat0.Fast.add Nat0.Fast.Zero (\identity) l = List.sum.nat0.fast l
+      /\ List.fold.map Nat0.Fast.mul 1%nat0_fast (\identity) l = List.product.nat0.fast l
   := fun (l : List Nat0.Fast) .
       (List.Law.folding.map.specialization.sum.nat0.fast l) \conj (List.Law.folding.map.specialization.product.nat0.fast l).
 
@@ -4707,7 +4757,7 @@ Example types_collection_all_delivers_list_folding_map_mapping
   : forall (X : Type) (Y : Type) (A : Type) (plus : A -> A -> A) (zero : A) (g : Y -> A)
       (phi : X -> Y) (l : List X),
       List.fold.map plus zero g (List.map phi l)
-      = List.fold.map plus zero (fun (x : X) . g (phi x)) l
+      = List.fold.map plus zero (g \compose phi) l
   := @List.Law.folding.map.mapping.
 
 Example types_collection_all_delivers_list_folding_map_concatenation
@@ -4761,7 +4811,7 @@ Example types_collection_all_computes_map_avl_annotated_add
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_map_avl_annotated_scale
-  : (Map.Avl.Annotated.scale Nat0.mul (fun (k : Nat0) . k)
+  : (Map.Avl.Annotated.scale Nat0.mul (\identity)
       types_collection_all_delivers_map_avl_annotated) \into \List[Nat0 \Product Nat0]
     =((1%n0 \product 3%n0)
         :: (2%n0 \product 10%n0)
@@ -4872,7 +4922,7 @@ Example types_collection_all_delivers_map_avl_annotated_normalization_coincidenc
 
 Example types_collection_all_delivers_map_avl_annotated_normalization_support
   : forall (m : Map.Avl Nat0 Nat0) (k : Nat0),
-      Map.Avl.test.member k (Map.Avl.Annotated.normalize Nat0.Zero m)
+      Map.Avl.belongs_to k (Map.Avl.Annotated.normalize Nat0.Zero m)
       = Support.test Nat0.Zero (Map.Avl.Annotated.annotation Nat0.Zero k m)
   := Map.Avl.Annotated.Law.normalization.support Nat0.Zero.
 
@@ -4923,7 +4973,7 @@ Example types_collection_all_delivers_map_avl_annotated_sum_splitting
       = Nat0.add
           (Map.Avl.Annotated.sum Nat0.add Nat0.Zero
             (Map.Avl.Annotated.scale Nat0.mul
-              (fun (k : Nat0) . Support.iverson Nat0.Zero (Nat0.Positive Nat.One) (p k)) m))
+              (Support.iverson Nat0.Zero (Nat0.Positive Nat.One) \compose p) m))
           (Map.Avl.Annotated.sum Nat0.add Nat0.Zero
             (Map.Avl.Annotated.scale Nat0.mul
               (fun (k : Nat0) .
@@ -5040,7 +5090,7 @@ Example types_collection_all_delivers_map_avl_annotated_pushing_forward_composit
       Map.Avl.Annotated.Coincident Nat0.Zero
         (Map.Avl.Annotated.push.forward Nat0.add Nat0.Zero h2
           (Map.Avl.Annotated.push.forward Nat0.add Nat0.Zero h1 m))
-        (Map.Avl.Annotated.push.forward Nat0.add Nat0.Zero (fun (k : Nat0) . h2 (h1 k)) m)
+        (Map.Avl.Annotated.push.forward Nat0.add Nat0.Zero (h2 \compose h1) m)
   := Map.Avl.Annotated.Law.pushing.forward.composition.
 
 Example types_collection_all_delivers_map_avl_annotated_scaling_extensionality
@@ -5145,34 +5195,33 @@ Example types_collection_all_computes_interval_superior
     = Interval.Endpoint.Open (Finite 5%n0)
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_interval_test_member
-  : Interval.test.member 2%n0
+Example types_collection_all_computes_interval_belongs_to
+  : Interval.belongs_to 2%n0
       (Interval.introduction
         (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open (Finite 5%n0)))
     = true
-    /\ Interval.test.member 5%n0
+    /\ Interval.belongs_to 5%n0
         (Interval.introduction
           (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open (Finite 5%n0)))
         = false
-    /\ Interval.test.member 1%n0
+    /\ Interval.belongs_to 1%n0
         (Interval.introduction
           (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open +inf))
         = false
   := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
-Example types_collection_all_delivers_interval_container
+Example types_collection_all_delivers_interval_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (x : A)
         (i : Interval A),
-      Container.Contains x i = Interval.Contains x i
+      Membership.BelongsTo x i = (x \in i)
   := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (x : A)
     (i : Interval A) .
-      Identity.reflexivity (Interval.Contains x i).
+      Identity.reflexivity (x \in i).
 
 Example types_collection_all_delivers_interval_membership_notation
   : 3%n0 \in Interval.introduction
       (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open (Finite 5%n0)).
 Proof.
-  unfold Container.Contains, Interval_container in |- *.
   per reflexionem Interval.Law.membership.reflection.
 Qed.
 
@@ -5237,7 +5286,7 @@ Example types_collection_all_delivers_interval_endpoint_superiority_negative_exc
 Example types_collection_all_delivers_interval_membership_reflection
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (x : A)
         (i : Interval A),
-      Assert (Interval.test.member x i) <-> Interval.Contains x i
+      Assert (Interval.belongs_to x i) <-> x \in i
   := @Interval.Law.membership.reflection.
 
 Example types_collection_all_computes_interval_start_finish
@@ -5312,6 +5361,21 @@ Example types_collection_all_computes_interval_allen_relate_infinite_end
         = Interval.Allen.during
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
+Example types_collection_all_computes_interval_allen_test_composition_sound
+  : Interval.Allen.test.composition.sound (0%n0 :: 1%n0 :: 2%n0 :: [])%list = true
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_interval_allen_test_composition_realizable
+  : Interval.Allen.test.composition.realizable Interval.Allen.composition.places
+      Interval.Allen.before Interval.Allen.meets Interval.Allen.before = true
+    /\ Interval.Allen.test.composition.realizable Interval.Allen.composition.places
+         Interval.Allen.before Interval.Allen.meets Interval.Allen.after = false
+  := Conjunction.introduction (Identity.reflexivity _) (Identity.reflexivity _).
+
+Example types_collection_all_computes_interval_allen_test_composition_complete
+  : Interval.Allen.test.composition.complete Interval.Allen.meets Interval.Allen.during = true
+  := Identity.reflexivity _.
+
 Example types_collection_all_delivers_interval_allen_relation_specification
   : forall (r : Interval.Allen) (i : Interval Nat0) (j : Interval Nat0),
       Interval.Allen.Proper i -> Interval.Allen.Proper j
@@ -5369,7 +5433,7 @@ Example types_collection_all_computes_interval_allen_compose
 
 Example types_collection_all_computes_interval_allen_compose_membership
   : Interval.Allen.equals \in Interval.Allen.compose Interval.Allen.during Interval.Allen.contains
-    /\ Menge.Ordered.test.member Interval.Allen.after
+    /\ Menge.Ordered.belongs_to Interval.Allen.after
         (Interval.Allen.compose Interval.Allen.before Interval.Allen.before)
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
@@ -5424,16 +5488,16 @@ Example types_collection_all_delivers_interval_allen_composition_completeness_un
 
 Example types_collection_all_range
   : Range Nat0.Fast.increment
-      (fun (a : Nat0.Fast) (b : Nat0.Fast) . Nat0.Fast.sub.saturating b a)
+      (\swap Nat0.Fast.sub.saturating)
   := Range.introduction Nat0.Fast.increment
-      (fun (a : Nat0.Fast) (b : Nat0.Fast) . Nat0.Fast.sub.saturating b a)
+      (\swap Nat0.Fast.sub.saturating)
       2%nat0_fast_decimal 8%nat0_fast_decimal 3%nat_fast_decimal.
 
 Example types_collection_all_range_inclusive
   : Range.Inclusive Nat0.Fast.increment
-      (fun (a : Nat0.Fast) (b : Nat0.Fast) . Nat0.Fast.sub.saturating b a)
+      (\swap Nat0.Fast.sub.saturating)
   := Range.Inclusive.introduction Nat0.Fast.increment
-      (fun (a : Nat0.Fast) (b : Nat0.Fast) . Nat0.Fast.sub.saturating b a)
+      (\swap Nat0.Fast.sub.saturating)
       2%nat0_fast_decimal 8%nat0_fast_decimal 3%nat_fast_decimal.
 
 Example types_collection_all_delivers_range_induction
@@ -5460,10 +5524,10 @@ Example types_collection_all_computes_range_into_list
     =(2%nat0_fast_decimal :: 5%nat0_fast_decimal :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_range_test_member
-  : Range.test.member 5%nat0_fast_decimal types_collection_all_range = true
-    /\ Range.test.member 8%nat0_fast_decimal types_collection_all_range = false
-    /\ Range.test.member 3%nat0_fast_decimal types_collection_all_range = false
+Example types_collection_all_computes_range_belongs_to
+  : Range.belongs_to 5%nat0_fast_decimal types_collection_all_range = true
+    /\ Range.belongs_to 8%nat0_fast_decimal types_collection_all_range = false
+    /\ Range.belongs_to 3%nat0_fast_decimal types_collection_all_range = false
   := (Identity.reflexivity _) \conj ((Identity.reflexivity _) \conj (Identity.reflexivity _)).
 
 Example types_collection_all_delivers_range_wf
@@ -5479,8 +5543,7 @@ Example types_collection_all_delivers_range_iterator
 
 Example types_collection_all_delivers_range_conversion_iterator_membership
   : forall (A : Type) (step : A -> A) (x : A) (k : Nat0.Fast) (c : A) (d : Nat.Fast),
-      List.Contains x
-        (List.collect (I := Range.iterator step) ((c \product k) \product d))
+      x \in List.collect (I := Range.iterator step) ((c \product k) \product d)
       <-> forsome (j : Nat0.Fast),
             (j * Nat0.Fast.Positive d < k)%nat0_fast
             /\ x = Range.advance step (j * Nat0.Fast.Positive d)%nat0_fast c
@@ -5489,22 +5552,22 @@ Example types_collection_all_delivers_range_conversion_iterator_membership
 Example types_collection_all_delivers_range_conversion_list_membership
   : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
       (x : A) (r : Range step steps),
-      List.Contains x (r \into \List[A]) <-> Range.Contains x r
+      x \in (r \into \List[A]) <-> x \in r
   := @Range.Law.conversion.list.membership.
 
 Example types_collection_all_delivers_range_membership_reflection
   : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
       (x : A) (r : Range step steps),
-      Assert (Range.test.member x r) <-> Range.Contains x r
+      Assert (Range.belongs_to x r) <-> x \in r
   := @Range.Law.membership.reflection.
 
-Example types_collection_all_delivers_range_container
+Example types_collection_all_delivers_range_membership
   : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
       (x : A) (r : Range step steps),
-      Container.Contains x r = Range.Contains x r
+      Membership.BelongsTo x r = (x \in r)
   := fun (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
       (x : A) (r : Range step steps) .
-      Identity.reflexivity (Range.Contains x r).
+      Identity.reflexivity (x \in r).
 
 Example types_collection_all_computes_range_iterable
   : List.collect (Iterable.seed types_collection_all_range)
@@ -5536,31 +5599,31 @@ Example types_collection_all_computes_range_inclusive_into_list
     =(2%nat0_fast_decimal :: 5%nat0_fast_decimal :: 8%nat0_fast_decimal :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_range_inclusive_test_member
-  : Range.Inclusive.test.member 8%nat0_fast_decimal types_collection_all_range_inclusive = true
-    /\ Range.Inclusive.test.member 9%nat0_fast_decimal types_collection_all_range_inclusive
+Example types_collection_all_computes_range_inclusive_belongs_to
+  : Range.Inclusive.belongs_to 8%nat0_fast_decimal types_collection_all_range_inclusive = true
+    /\ Range.Inclusive.belongs_to 9%nat0_fast_decimal types_collection_all_range_inclusive
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_range_inclusive_conversion_list_membership
   : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
       (x : A) (r : Range.Inclusive step steps),
-      List.Contains x (r \into \List[A]) <-> Range.Inclusive.Contains x r
+      x \in (r \into \List[A]) <-> x \in r
   := @Range.Inclusive.Law.conversion.list.membership.
 
 Example types_collection_all_delivers_range_inclusive_membership_reflection
   : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
       (x : A) (r : Range.Inclusive step steps),
-      Assert (Range.Inclusive.test.member x r) <-> Range.Inclusive.Contains x r
+      Assert (Range.Inclusive.belongs_to x r) <-> x \in r
   := @Range.Inclusive.Law.membership.reflection.
 
-Example types_collection_all_delivers_range_inclusive_container
+Example types_collection_all_delivers_range_inclusive_membership
   : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
       (x : A) (r : Range.Inclusive step steps),
-      Container.Contains x r = Range.Inclusive.Contains x r
+      Membership.BelongsTo x r = (x \in r)
   := fun (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
       (x : A) (r : Range.Inclusive step steps) .
-      Identity.reflexivity (Range.Inclusive.Contains x r).
+      Identity.reflexivity (x \in r).
 
 Example types_collection_all_computes_range_inclusive_iterable
   : List.collect (Iterable.seed types_collection_all_range_inclusive)
@@ -5573,43 +5636,43 @@ Example types_collection_all_delivers_range_inclusive_iteration_specification
       List.collect (Iterable.seed r) = r \into \List[A]
   := @Range.Inclusive.Law.iteration.specification.
 
-Example types_collection_all_computes_list_test_member
-  : List.test.member 3%n0 (1%n0 :: 3%n0 :: 5%n0 :: [])%list = true
-    /\ List.test.member 4%n0 (1%n0 :: 3%n0 :: 5%n0 :: [])%list = false
+Example types_collection_all_computes_list_belongs_to
+  : List.belongs_to 3%n0 (1%n0 :: 3%n0 :: 5%n0 :: [])%list = true
+    /\ List.belongs_to 4%n0 (1%n0 :: 3%n0 :: 5%n0 :: [])%list = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_membership_reflection
-  : forall (a : Nat0) (l : List Nat0), Assert (List.test.member a l) <-> Container.Contains a l
+  : forall (a : Nat0) (l : List Nat0), Assert (List.belongs_to a l) <-> Membership.BelongsTo a l
   := List.Law.membership.reflection.
 
-Example types_collection_all_computes_list_plus_test_member
-  : List.Plus.test.member 3%n0 (List.Plus.Cons 1%n0 (List.Plus.Singleton 3%n0)) = true
-    /\ List.Plus.test.member 2%n0 (List.Plus.Cons 1%n0 (List.Plus.Singleton 3%n0)) = false
+Example types_collection_all_computes_list_plus_belongs_to
+  : List.Plus.belongs_to 3%n0 (List.Plus.Cons 1%n0 (List.Plus.Singleton 3%n0)) = true
+    /\ List.Plus.belongs_to 2%n0 (List.Plus.Cons 1%n0 (List.Plus.Singleton 3%n0)) = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_plus_membership_reflection
   : forall (a : Nat0) (x : List.Plus Nat0),
-      Assert (List.Plus.test.member a x) <-> Container.Contains a x
+      Assert (List.Plus.belongs_to a x) <-> Membership.BelongsTo a x
   := List.Plus.Law.membership.reflection.
 
-Example types_collection_all_computes_list_fixed_test_member
-  : List.Fixed.test.member Nat0.Zero types_collection_all_delivers_list_fixed = true
-    /\ List.Fixed.test.member 1%n0 types_collection_all_delivers_list_fixed = false
+Example types_collection_all_computes_list_fixed_belongs_to
+  : List.Fixed.belongs_to Nat0.Zero types_collection_all_delivers_list_fixed = true
+    /\ List.Fixed.belongs_to 1%n0 types_collection_all_delivers_list_fixed = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_fixed_membership_reflection
   : forall (n : Nat0) (a : Nat0) (x : List.Fixed n Nat0),
-      Assert (List.Fixed.test.member a x) <-> List.Fixed.Contains a x
+      Assert (List.Fixed.belongs_to a x) <-> a \in x
   := fun (n : Nat0) (a : Nat0) (x : List.Fixed n Nat0) . List.Fixed.Law.membership.reflection a x.
 
-Example types_collection_all_computes_tree_binary_test_member
-  : Tree.Binary.test.member 8%n0
+Example types_collection_all_computes_tree_binary_belongs_to
+  : Tree.Binary.belongs_to 8%n0
       (Tree.Binary.Node
         (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf)
         5%n0
         (Tree.Binary.Node Tree.Binary.Leaf 8%n0 Tree.Binary.Leaf))
     = true
-    /\ Tree.Binary.test.member 3%n0
+    /\ Tree.Binary.belongs_to 3%n0
         (Tree.Binary.Node
           (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf)
           5%n0
@@ -5619,16 +5682,16 @@ Example types_collection_all_computes_tree_binary_test_member
 
 Example types_collection_all_delivers_tree_binary_membership_reflection
   : forall (a : Nat0) (t : Tree.Binary Nat0),
-      Assert (Tree.Binary.test.member a t) <-> Tree.Binary.Contains a t
+      Assert (Tree.Binary.belongs_to a t) <-> a \in t
   := Tree.Binary.Law.membership.reflection.
 
-Example types_collection_all_computes_tree_heap_test_member
-  : Tree.Heap.test.member 2%n0
+Example types_collection_all_computes_tree_heap_belongs_to
+  : Tree.Heap.belongs_to 2%n0
       (Tree.Heap.Min.push 2%n0
         (Tree.Heap.Min.push 1%n0
           (Tree.Heap.Min.push 3%n0 Tree.Heap.Leaf)))
     = true
-    /\ Tree.Heap.test.member 4%n0
+    /\ Tree.Heap.belongs_to 4%n0
         (Tree.Heap.Min.push 2%n0
           (Tree.Heap.Min.push 1%n0
             (Tree.Heap.Min.push 3%n0 Tree.Heap.Leaf)))
@@ -5637,7 +5700,7 @@ Example types_collection_all_computes_tree_heap_test_member
 
 Example types_collection_all_delivers_tree_heap_membership_reflection
   : forall (a : Nat0) (h : Tree.Heap Nat0),
-      Assert (Tree.Heap.test.member a h) <-> Tree.Heap.Contains a h
+      Assert (Tree.Heap.belongs_to a h) <-> a \in h
   := Tree.Heap.Law.membership.reflection.
 
 Example types_collection_all_graph_directed
@@ -5702,11 +5765,11 @@ Fail Example types_collection_all_refuses_graph_directed_as_map
   : Map.Ordered Nat0 (Menge.Ordered Nat0)
   := Graph.Directed.insert.edge 1%n0 2%n0 Graph.Directed.empty.
 
-Example types_collection_all_delivers_graph_directed_container
+Example types_collection_all_delivers_graph_directed_membership
   : forall (v : Nat0) (g : Graph.Directed Nat0),
-      Container.Contains v g = Graph.Directed.Contains v g
+      Membership.BelongsTo v g = (v \in g)
   := fun (v : Nat0) (g : Graph.Directed Nat0) .
-      Identity.reflexivity (Graph.Directed.Contains v g).
+      Identity.reflexivity (v \in g).
 
 Example types_collection_all_delivers_graph_directed_comparable
   : Comparable (Graph.Directed Nat0)
@@ -5736,7 +5799,7 @@ Example types_collection_all_delivers_graph_directed_removal_vertex_adjacency
 Example types_collection_all_delivers_graph_directed_edges_adjacency
   : forall (u : Nat0) (v : Nat0) (g : Graph.Directed Nat0),
       Graph.Directed.test.edge u v g = true
-      <-> Container.Contains (u \product v) (Graph.Directed.edges g)
+      <-> Membership.BelongsTo (u \product v) (Graph.Directed.edges g)
   := Graph.Directed.Law.edges.adjacency.
 
 Example types_collection_all_delivers_graph_directed_conversion_list_validity
@@ -5812,6 +5875,24 @@ Example types_collection_all_computes_graph_directed_path_shortest
       = None
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
+Example types_collection_all_delivers_graph_directed_walking_inversion
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : K) (y : K)
+      (l : List K) (g : Graph.Directed K),
+      Graph.Directed.Walk (x :: y :: l)%list g
+      -> x \in g /\ Graph.Directed.Edge x y g /\ Graph.Directed.Walk (y :: l)%list g
+  := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : K) (y : K)
+      (l : List K) (g : Graph.Directed K) (h : Graph.Directed.Walk (x :: y :: l)%list g) .
+      Graph.Directed.Law.walking.inversion h.
+
+Example types_collection_all_delivers_graph_directed_walking_reverse_inversion
+  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : K) (y : K)
+      (l : List K) (g : Graph.Directed K),
+      Graph.Directed.Walk.Reverse (x :: y :: l)%list g
+      -> x \in g /\ Graph.Directed.Edge y x g /\ Graph.Directed.Walk.Reverse (y :: l)%list g
+  := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : K) (y : K)
+      (l : List K) (g : Graph.Directed K) (h : Graph.Directed.Walk.Reverse (x :: y :: l)%list g) .
+      Graph.Directed.Law.walking.reverse.inversion h.
+
 Example types_collection_all_computes_graph_directed_path_longest
   : Graph.Directed.Topological.path.longest types_collection_all_graph_directed
     = Some (1%n0 :: 2%n0 :: 3%n0 :: [])%list
@@ -5882,7 +5963,7 @@ Example types_collection_all_delivers_graph_directed_paths_longest_failure
 
 Example types_collection_all_delivers_graph_directed_extensionality
   : forall (g1 : Graph.Directed Nat0) (g2 : Graph.Directed Nat0),
-      (forall (v : Nat0), Graph.Directed.test.member v g1 = Graph.Directed.test.member v g2)
+      (forall (v : Nat0), Graph.Directed.belongs_to v g1 = Graph.Directed.belongs_to v g2)
       -> (forall (u : Nat0) (v : Nat0),
         Graph.Directed.test.edge u v g1 = Graph.Directed.test.edge u v g2)
       -> g1 = g2
@@ -6009,8 +6090,8 @@ Example types_collection_all_delivers_map_ordered_sized
   : Sized (Map.Ordered Nat0 Nat0)
   := _.
 
-Example types_collection_all_delivers_map_ordered_container
-  : Container (Map.Ordered Nat0 Nat0) Nat0
+Example types_collection_all_delivers_map_ordered_membership
+  : Membership (Map.Ordered Nat0 Nat0) Nat0
   := _.
 
 Example types_collection_all_delivers_map_ordered_iterable
@@ -6018,7 +6099,7 @@ Example types_collection_all_delivers_map_ordered_iterable
   := _.
 
 Example types_collection_all_delivers_map_ordered_included_partial_order
-  : Order.Partial (@Map.Ordered.Included Nat0 _ _ _ Nat0 _ _ _)
+  : Order.Partial ((\included_in) : Map.Ordered Nat0 Nat0 -> Map.Ordered Nat0 Nat0 -> Prop)
   := _.
 
 Example types_collection_all_delivers_map_ordered_ordered
@@ -6056,7 +6137,7 @@ Example types_collection_all_delivers_map_ordered_conversion_list_appending
 
 Example types_collection_all_delivers_map_ordered_insertion_size_growth
   : forall (k : Nat0) (v : Nat0) (m : Map.Ordered Nat0 Nat0),
-      Map.Ordered.test.member k m = false
+      k \notin m
       -> Map.Ordered.size (Map.Ordered.insert (k \product v) m)
          = (\increment (Map.Ordered.size m))%nat0_fast
   := Map.Ordered.Law.insertion.size.growth.
@@ -6193,11 +6274,11 @@ Example types_collection_all_computes_map_avl_intersection_inclusion
       (Map.Avl.insert (3%n0 \product 3%n0) (Map.Avl.insert (2%n0 \product 5%n0) Map.Avl.empty)))
       \into \List[Nat0 \Product Nat0]
     =((2%n0 \product 7%n0) :: [])%list
-    /\ Map.Avl.test.included
+    /\ Map.Avl.included_in
         (Map.Avl.insert (1%n0 \product 1%n0) Map.Avl.empty)
         (Map.Avl.insert (2%n0 \product 2%n0) (Map.Avl.insert (1%n0 \product 1%n0) Map.Avl.empty))
         = true
-    /\ Map.Avl.test.included
+    /\ Map.Avl.included_in
         (Map.Avl.insert (1%n0 \product 9%n0) Map.Avl.empty)
         (Map.Avl.insert (2%n0 \product 2%n0) (Map.Avl.insert (1%n0 \product 1%n0) Map.Avl.empty))
         = false
@@ -6219,12 +6300,12 @@ Example types_collection_all_computes_map_extend
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_map_avl_included_pre_order
-  : Order.Pre (@Map.Avl.Included Nat0 _ _ _ Nat0)
+  : Order.Pre ((\included_in) : Map.Avl Nat0 Nat0 -> Map.Avl Nat0 Nat0 -> Prop)
   := _.
 
 Example types_collection_all_delivers_map_avl_union_associativity
   : forall (m1 : Map.Avl Nat0 Nat0) (m2 : Map.Avl Nat0 Nat0) (m3 : Map.Avl Nat0 Nat0),
-      Map.Avl.Equivalent
+      Map.Avl.EquivalentTo
         (Map.Avl.union Nat0.add (Map.Avl.union Nat0.add m1 m2) m3)
         (Map.Avl.union Nat0.add m1 (Map.Avl.union Nat0.add m2 m3))
   := Map.Avl.Law.union.associativity Nat0.add.
@@ -6315,15 +6396,15 @@ Example types_collection_all_computes_map_equality
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_map_setoid_decidable
-  : Setoid.Decidable (@Map.Equivalent Nat0 _ _ Nat0)
+  : Setoid.Decidable (@Map.EquivalentTo Nat0 _ _ Nat0)
   := _.
 
 Example types_collection_all_delivers_map_sized
   : Sized (Map Nat0 Nat0)
   := _.
 
-Example types_collection_all_delivers_map_container
-  : Container (Map Nat0 Nat0) Nat0
+Example types_collection_all_delivers_map_membership
+  : Membership (Map Nat0 Nat0) Nat0
   := _.
 
 Example types_collection_all_delivers_map_iterable
@@ -6331,10 +6412,10 @@ Example types_collection_all_delivers_map_iterable
   := _.
 
 Example types_collection_all_delivers_map_included_pre_order
-  : Order.Pre (@Map.Included Nat0 _ _ Nat0)
+  : Order.Pre ((\included_in) : Map Nat0 Nat0 -> Map Nat0 Nat0 -> Prop)
   := _.
 
-(* One mapping can sit in two lists, so [==] decides [Equivalent] and not [=]. *)
+(* One mapping can sit in two lists, so [==] decides [EquivalentTo] and not [=]. *)
 Fail Example types_collection_all_refuses_map_comparable
   : Comparable (Map Nat0 Nat0)
   := _.
@@ -6342,8 +6423,7 @@ Fail Example types_collection_all_refuses_map_comparable
 Example types_collection_all_delivers_map_insertion_membership
   : forall (K : Type) (R : K -> K -> Prop) (D : Setoid.Decidable R) (V : Type)
       (j : K) (k : K) (v : V) (m : Map K V),
-      Map.test.member j (Map.insert (k \product v) m) = true
-      <-> R j k \/ Map.test.member j m = true
+      j \in Map.insert (k \product v) m <-> R j k \/ j \in m
   := @Map.Law.insertion.membership.
 
 Example types_collection_all_delivers_map_filtering_retrieval
@@ -6361,7 +6441,7 @@ Example types_collection_all_delivers_map_union_retrieval
 
 Example types_collection_all_delivers_map_intersection_commutativity
   : forall (m1 : Map Nat0 Nat0) (m2 : Map Nat0 Nat0),
-      Map.Equivalent (Map.intersection Nat0.add m1 m2) (Map.intersection Nat0.add m2 m1)
+      Map.EquivalentTo (Map.intersection Nat0.add m1 m2) (Map.intersection Nat0.add m2 m1)
   := Map.Law.intersection.commutativity Nat0.add.
 
 (* [keys.menge] is the keys of a map as a set. *)
@@ -6391,7 +6471,7 @@ Example types_collection_all_delivers_map_keys_menge_homomorphism
 
 Example types_collection_all_delivers_map_keys_menge_union
   : forall (m1 : Map Nat0 Nat0) (m2 : Map Nat0 Nat0),
-      Menge.Equivalent (Map.keys.menge (Map.union Nat0.add m1 m2))
+      Menge.EquivalentTo (Map.keys.menge (Map.union Nat0.add m1 m2))
         (Menge.union (Map.keys.menge m1) (Map.keys.menge m2))
   := Map.Law.keys.menge.union Nat0.add.
 
@@ -6457,7 +6537,7 @@ Example types_collection_all_computes_list_plus_bind
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_list_plus_ap
-  : List.Plus.ap ((\not) :: [fun (b : Bool) . b])%list_plus (true :: [false])%list_plus
+  : List.Plus.ap ((\not) :: [(\identity)])%list_plus (true :: [false])%list_plus
     = (false :: true :: true :: [false])%list_plus
   := Identity.reflexivity _.
 
@@ -6466,7 +6546,7 @@ Example types_collection_all_delivers_list_plus_applicative
   := _.
 
 Example types_collection_all_computes_list_plus_applicative
-  : ((\not) :: [fun (b : Bool) . b])%list_plus \ap (\pure true)
+  : ((\not) :: [(\identity)])%list_plus \ap (\pure true)
     = (false :: [true])%list_plus
   := Identity.reflexivity _.
 
@@ -6475,7 +6555,7 @@ Example types_collection_all_delivers_list_plus_monad
   := _.
 
 Example types_collection_all_computes_list_plus_monad
-  : (1%n0 :: [2%n0])%list_plus \bind (fun (n : Nat0) . \pure (Nat0.increment n))
+  : (1%n0 :: [2%n0])%list_plus \bind ((\pure) \compose (\increment))
     = (2%n0 :: [3%n0])%list_plus
   := Identity.reflexivity _.
 
@@ -6517,7 +6597,7 @@ Example types_collection_all_delivers_list_fixed_replication_conversion
 
 Example types_collection_all_computes_list_fixed_ap
   : (List.Fixed.ap
-      (List.Fixed.Cons (n := Nat0.Positive (Nat.Successor Nat.One)) \verum (fun (a : Nat0) . a)
+      (List.Fixed.Cons (n := Nat0.Positive (Nat.Successor Nat.One)) \verum (\identity)
         (List.Fixed.Cons \verum (fun (_ : Nat0) . 5%n0) (List.Fixed.Nil \verum)))
       (List.Fixed.Cons \verum 1%n0 (List.Fixed.Cons \verum 2%n0 (List.Fixed.Nil \verum))))
       \into \List[Nat0]
@@ -6677,36 +6757,35 @@ Example types_collection_all_computes_menge_avl_size
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_menge_avl_fold
-  : Menge.Avl.fold (fun (acc : List Nat0) (a : Nat0) . (a :: acc)%list) []%list
+  : Menge.Avl.fold (\swap List.Cons) []%list
       (((3%n0 :: 1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0))
     = (3%n0 :: 2%n0 :: 1%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_menge_avl_test_member
-  : Menge.Avl.test.member 2%n0 (((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0)) = true
-    /\ Menge.Avl.test.member 3%n0 (((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0))
+Example types_collection_all_computes_menge_avl_belongs_to
+  : Menge.Avl.belongs_to 2%n0 (((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0)) = true
+    /\ Menge.Avl.belongs_to 3%n0 (((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0))
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_collection_all_computes_menge_avl_test_included
-  : Menge.Avl.test.included
+Example types_collection_all_computes_menge_avl_included_in
+  : Menge.Avl.included_in
       (((2%n0 :: [])%list \into Menge.Avl Nat0))
       (((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0))
     = true
-    /\ Menge.Avl.test.included
+    /\ Menge.Avl.included_in
         (((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0))
         (((2%n0 :: [])%list \into Menge.Avl Nat0))
         = false
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_menge_avl_contains
-  : Menge.Avl.Contains 2%n0 (((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0))
+  : 2%n0 \in ((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0)
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_menge_avl_included
-  : Menge.Avl.Included
-      (((2%n0 :: [])%list \into Menge.Avl Nat0))
-      (((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0)).
+  : ((2%n0 :: [])%list \into Menge.Avl Nat0)
+      \included_in ((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0).
 Proof.
   per reflexionem Menge.Avl.Law.inclusion.reflection.
 Qed.
@@ -6759,7 +6838,7 @@ Example types_collection_all_computes_menge_avl_ceiling
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_menge_avl_equivalent
-  : Menge.Avl.Equivalent
+  : Menge.Avl.EquivalentTo
       (((1%n0 :: 2%n0 :: 3%n0 :: [])%list \into Menge.Avl Nat0))
       (((3%n0 :: 2%n0 :: 1%n0 :: [])%list \into Menge.Avl Nat0)).
 Proof.
@@ -6794,14 +6873,14 @@ Example types_collection_all_computes_menge_avl_iterable
     = (1%n0 :: 2%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_delivers_menge_avl_container
+Example types_collection_all_delivers_menge_avl_membership
   : 2%n0 \in ((1%n0 :: 2%n0 :: [])%list \into Menge.Avl Nat0).
 Proof.
   per reflexionem Menge.Avl.Law.membership.reflection.
 Qed.
 
-Example types_collection_all_delivers_menge_avl_equivalent_equivalence
-  : Equivalence (@Menge.Avl.Equivalent Nat0 _ _ _)
+Example types_collection_all_delivers_menge_avl_equivalent_setoid
+  : Setoid (@Menge.Avl.EquivalentTo Nat0 _ _ _)
   := _.
 
 Example types_collection_all_computes_menge_avl_equivalent_setoid_decidable
@@ -6820,21 +6899,23 @@ Example types_collection_all_computes_menge_avl_hash
 Example types_collection_all_delivers_menge_avl_intersection_union_lattice
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R)
       (s : Menge.Avl A) (t : Menge.Avl A) (u : Menge.Avl A),
-      Menge.Avl.Included u (Menge.Avl.intersection s t)
-      <-> (Menge.Avl.Included u s /\ Menge.Avl.Included u t)
+      u \included_in Menge.Avl.intersection s t
+      <-> (u \included_in s /\ u \included_in t)
   := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) .
       Lattice.infimum.
 
 Example types_collection_all_delivers_menge_avl_intersection_union_bounded_below_lattice
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
-      Lattice.Bounded.Below (@Menge.Avl.Included A E R O) (@Menge.Avl.intersection A E R O)
+      Lattice.Bounded.Below ((\included_in) : Menge.Avl A -> Menge.Avl A -> Prop)
+        (@Menge.Avl.intersection A E R O)
         (@Menge.Avl.union A E R O) (Menge.Avl.empty)
   := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) .
       _.
 
 Example types_collection_all_delivers_menge_avl_intersection_union_distributive_lattice
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
-      Lattice.Distributive (@Menge.Avl.Included A E R O) (@Menge.Avl.intersection A E R O)
+      Lattice.Distributive ((\included_in) : Menge.Avl A -> Menge.Avl A -> Prop)
+        (@Menge.Avl.intersection A E R O)
         (@Menge.Avl.union A E R O)
   := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) .
       _.
@@ -6973,3 +7054,158 @@ Example types_collection_all_reads_multiset_avl_braces_by_type
 Example types_collection_all_reads_multiset_ordered_braces_by_type
   : Multiset.Ordered Nat0
   := {}.
+
+Example types_collection_all_delivers_inclusion_specification
+  : (forall (s : Menge Nat0) (t : Menge Nat0),
+      s \included_in t <-> (forall (a : Nat0), a \in s -> a \in t))
+    /\ (forall (s : Menge.Avl Nat0) (t : Menge.Avl Nat0),
+         s \included_in t <-> (forall (a : Nat0), a \in s -> a \in t))
+    /\ (forall (s : Menge.Ordered Nat0) (t : Menge.Ordered Nat0),
+         s \included_in t <-> (forall (a : Nat0), a \in s -> a \in t))
+    /\ (forall (m1 : Map Nat0 Bool) (m2 : Map Nat0 Bool),
+         m1 \included_in m2
+         <-> (forall (k : Nat0) (v : Bool), Map.find k m1 = Some v -> Map.find k m2 = Some v))
+    /\ (forall (m1 : Map.Avl Nat0 Bool) (m2 : Map.Avl Nat0 Bool),
+         m1 \included_in m2
+         <-> (forall (k : Nat0) (v : Bool),
+               Map.Avl.find k m1 = Some v -> Map.Avl.find k m2 = Some v))
+    /\ (forall (m1 : Map.Ordered Nat0 Nat0) (m2 : Map.Ordered Nat0 Nat0),
+         m1 \included_in m2
+         <-> (forall (k : Nat0) (v : Nat0),
+               Map.Ordered.find k m1 = Some v -> Map.Ordered.find k m2 = Some v))
+    /\ (forall (x : Multiset Nat0) (y : Multiset Nat0),
+         x \included_in y
+         <-> (forall (a : Nat0), (Multiset.count a x <= Multiset.count a y)%nat0_fast))
+    /\ (forall (x : Multiset.Avl Nat0) (y : Multiset.Avl Nat0),
+         x \included_in y
+         <-> (forall (a : Nat0), (Multiset.Avl.count a x <= Multiset.Avl.count a y)%nat0_fast))
+    /\ (forall (x : Multiset.Ordered Nat0) (y : Multiset.Ordered Nat0),
+         x \included_in y
+         <-> (forall (a : Nat0),
+               (Multiset.Ordered.count a x <= Multiset.Ordered.count a y)%nat0_fast))
+  := Menge.Law.inclusion.specification \conj Menge.Avl.Law.inclusion.specification
+       \conj Menge.Ordered.Law.inclusion.specification \conj Map.Law.inclusion.specification
+       \conj Map.Avl.Law.inclusion.specification \conj Map.Ordered.Law.inclusion.specification
+       \conj Multiset.Law.inclusion.specification \conj Multiset.Avl.Law.inclusion.specification
+       \conj Multiset.Ordered.Law.inclusion.specification.
+
+Example types_collection_all_computes_inclusion_reversed
+  : ({ 1%n0, 2%n0 }%menge : Menge Nat0) \includes { 2%n0 }%menge.
+Proof.
+  per reflexionem Menge.Law.inclusion.reflection.
+Qed.
+
+Example types_collection_all_delivers_list_membership_cases
+  : (forall (A : Type) (a : A), (a \in ([]%list : \List[A])) = Falsum)
+    /\ (forall (A : Type) (a : A) (b : A) (l : \List[A]),
+         (a \in (b :: l)%list) = (a = b \/ a \in l))
+  := @List.Law.membership.case.base \conj @List.Law.membership.case.recurrence.
+
+Example types_collection_all_delivers_list_plus_membership_cases
+  : (forall (A : Type) (a : A) (b : A), (a \in List.Plus.Singleton b) = (a = b))
+    /\ (forall (A : Type) (a : A) (b : A) (x : \List.Plus[A]),
+         (a \in (b :: x)%list_plus) = (a = b \/ a \in x))
+  := @List.Plus.Law.membership.case.base \conj @List.Plus.Law.membership.case.recurrence.
+
+Example types_collection_all_delivers_list_plus_conversion_list_base
+  : forall (A : Type) (a : A), (List.Plus.Singleton a) \into \List[A] = (a :: [])%list
+  := @List.Plus.Law.conversion.into.list.case.base.
+
+Example types_collection_all_delivers_tree_binary_membership_cases
+  : (forall (A : Type) (a : A), (a \in (Tree.Binary.Leaf : Tree.Binary A)) = Falsum)
+    /\ (forall (A : Type) (a : A) (l : Tree.Binary A) (b : A) (r : Tree.Binary A),
+         (a \in Tree.Binary.Node l b r) = (a \in l \/ a = b \/ a \in r))
+  := @Tree.Binary.Law.membership.case.base \conj @Tree.Binary.Law.membership.case.recurrence.
+
+Example types_collection_all_delivers_tree_avl_conversion_membership
+  : (forall (A : Type) (a : A) (l : Tree.Avl A) (b : A) (r : Tree.Avl A) (h : Nat0.Fast),
+      (a \in ((Tree.Avl.Node l b r h) \into Tree.Binary A))
+      = (a \in (l \into Tree.Binary A) \/ a = b \/ a \in (r \into Tree.Binary A)))
+    /\ (forall (A : Type) (a : A) (l : Tree.Avl A) (b : A) (r : Tree.Avl A),
+         (a \in ((Tree.Avl.node l b r) \into Tree.Binary A))
+         = (a \in (l \into Tree.Binary A) \/ a = b \/ a \in (r \into Tree.Binary A)))
+  := @Tree.Avl.Law.conversion.membership.case.recurrence
+       \conj @Tree.Avl.Law.conversion.membership.construction.
+
+Example types_collection_all_delivers_membership_specification_by_conversion
+  : (forall (n : Nat0) (A : Type) (a : A) (x : List.Fixed n A), a \in x <-> a \in (x \into \List[A]))
+    /\ (forall (A : Type) (a : A) (h : Tree.Heap A), a \in h <-> a \in (h \into \List[A]))
+    /\ (forall (A : Type) (a : A) (t : Tree.Avl A), a \in t <-> a \in (t \into Tree.Binary A))
+    /\ (forall (a : Nat0) (t : Tree.Canonical Nat0), a \in t <-> a \in (t \into \List[Nat0]))
+  := @List.Fixed.Law.membership.specification \conj @Tree.Heap.Law.membership.specification
+       \conj @Tree.Avl.Law.membership.specification \conj Tree.Canonical.Law.membership.specification.
+
+Example types_collection_all_delivers_map_membership_specification
+  : (forall (k : Nat0) (m : Map Nat0 Bool), k \in m <-> (forsome (v : Bool), Map.find k m = Some v))
+    /\ (forall (k : Nat0) (m : Map.Avl Nat0 Bool),
+         k \in m <-> (forsome (v : Bool), Map.Avl.find k m = Some v))
+    /\ (forall (k : Nat0) (m : Map.Ordered Nat0 Nat0),
+         k \in m <-> (forsome (v : Nat0), Map.Ordered.find k m = Some v))
+  := Map.Law.membership.specification \conj Map.Avl.Law.membership.specification
+       \conj Map.Ordered.Law.membership.specification.
+
+Example types_collection_all_delivers_map_membership_absence
+  : (forall (k : Nat0) (m : Map Nat0 Bool), k \notin m <-> Map.find k m = None)
+    /\ (forall (k : Nat0) (m : Map.Avl Nat0 Bool), k \notin m <-> Map.Avl.find k m = None)
+    /\ (forall (k : Nat0) (m : Map.Ordered Nat0 Nat0), k \notin m <-> Map.Ordered.find k m = None)
+  := Map.Law.membership.absence \conj Map.Avl.Law.membership.absence
+       \conj Map.Ordered.Law.membership.absence.
+
+Example types_collection_all_delivers_map_membership_reflection
+  : (forall (k : Nat0) (m : Map Nat0 Bool), Map.belongs_to k m = true <-> k \in m)
+    /\ (forall (k : Nat0) (m : Map.Avl Nat0 Bool), Map.Avl.belongs_to k m = true <-> k \in m)
+    /\ (forall (k : Nat0) (m : Map.Ordered Nat0 Nat0),
+         Map.Ordered.belongs_to k m = true <-> k \in m)
+  := Map.Law.membership.reflection \conj Map.Avl.Law.membership.reflection
+       \conj Map.Ordered.Law.membership.reflection.
+
+Example types_collection_all_delivers_multiset_membership_specification
+  : (forall (a : Nat0) (x : Multiset Nat0), a \in x <-> ~ (Multiset.count a x = Nat0.Fast.Zero))
+    /\ (forall (a : Nat0) (x : Multiset.Avl Nat0),
+         a \in x <-> ~ (Multiset.Avl.count a x = Nat0.Fast.Zero))
+    /\ (forall (a : Nat0) (x : Multiset.Ordered Nat0),
+         a \in x <-> ~ (Multiset.Ordered.count a x = Nat0.Fast.Zero))
+  := Multiset.Law.membership.specification \conj Multiset.Avl.Law.membership.specification
+       \conj Multiset.Ordered.Law.membership.specification.
+
+Example types_collection_all_delivers_menge_membership_specification
+  : forall (a : Nat0) (s : Menge Nat0),
+      a \in s <-> List.test.any (fun (b : Nat0) . a == b) (s \into \List[Nat0]) = true
+  := Menge.Law.membership.specification.
+
+Example types_collection_all_delivers_interval_membership_specification
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (x : A)
+      (i : Interval A),
+      x \in i
+      <-> (Interval.Endpoint.Inferior R (Interval.inferior i) x
+            /\ Interval.Endpoint.Superior R (Interval.superior i) x)
+  := @Interval.Law.membership.specification.
+
+Example types_collection_all_delivers_range_membership_specification
+  : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
+      (x : A) (r : Range step steps),
+      x \in r
+      <-> (forsome (j : Nat0.Fast),
+            (Mul.mul j (Range.stride r \into Nat0.Fast)
+              < steps (Range.inferior r) (Range.superior r))%nat0_fast
+            /\ x = Range.advance step (Mul.mul j (Range.stride r \into Nat0.Fast)) (Range.inferior r))
+  := @Range.Law.membership.specification.
+
+Example types_collection_all_delivers_range_inclusive_membership_specification
+  : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)
+      (x : A) (r : Range.Inclusive step steps),
+      x \in r
+      <-> (forsome (j : Nat0.Fast),
+            (Mul.mul j (Range.Inclusive.stride r \into Nat0.Fast)
+              <= steps (Range.Inclusive.inferior r) (Range.Inclusive.superior r))%nat0_fast
+            /\ x = Range.advance step (Mul.mul j (Range.Inclusive.stride r \into Nat0.Fast))
+                    (Range.Inclusive.inferior r))
+  := @Range.Inclusive.Law.membership.specification.
+
+Example types_collection_all_delivers_list_sections
+  : (forall (l : List Nat0) (k : List Nat0), (++)%list l k = (l ++ k)%list)
+    /\ (forall (x : List.Plus Nat0) (y : List.Plus Nat0), (++)%list_plus x y = (x ++ y)%list_plus)
+    /\ (forall (k : Nat0) (v : Nat0), (\mapsto)%map k v = (k \mapsto v)%map)
+  := (fun (l : List Nat0) (k : List Nat0) . Identity.reflexivity _)
+       \conj (fun (x : List.Plus Nat0) (y : List.Plus Nat0) . Identity.reflexivity _)
+       \conj (fun (k : Nat0) (v : Nat0) . Identity.reflexivity _).

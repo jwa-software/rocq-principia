@@ -14,6 +14,7 @@
  * takes [Core] writes its proofs, and without the tactic language it would fall
  * back to Rocq's default proof mode, where every built-in tactic is open again.
  *)
+From Principia Require Export Core.Combinator.
 From Principia Require Export Core.Deduction.All.
 From Principia Require Export Core.Identity.
 From Principia Require Export Core.Notations.

@@ -124,7 +124,7 @@ Principia is licensed under the **PolyForm Noncommercial License 1.0.0** ([`LICE
 
 - **Free for any noncommercial purpose:** research, teaching, study and personal projects, and any use by an educational institution or a public research organization, whatever its funding. You may change Principia and build on it, and your own work may take any license; the part of Principia in it keeps these terms and the `Required Notice:` line at the top of [`LICENSE`](LICENSE).
 - **Commercial use needs a commercial license.** Write to [licensing@junzhewang.de](mailto:licensing@junzhewang.de).
-- **Contributions are accepted under the [Contributor License Agreement](CLA.md)**, agreed to by ticking its box in the pull request, so that they can be part of both licenses.
+- **Contributions are accepted under the [Contributor License Agreement](CLA.md)**, agreed to by ticking its box in the pull request, so that they can be part of both licenses. [Contributing](CONTRIBUTING.md) gives the steps of a contribution.
 
 ---
 
@@ -132,7 +132,8 @@ Principia is licensed under the **PolyForm Noncommercial License 1.0.0** ([`LICE
 
 - [Usage](docs/usage.md): the library in a project of your own.
 - [Layout](docs/layout.md): the layers and what each depends on.
-- [Style](docs/style.md): why the code writes `\Conjunction` and `\forall` for `/\` and `forall`, and how an editor shows them as symbols.
+- [Notation](docs/notation.md): why the code writes `\Conjunction` and `\forall` for `/\` and `forall`, and how an editor shows them as symbols.
+- [Style](STYLE.md): how a definition, a proof and a comment are written.
 - [The tactic language](docs/tactic.md): the tactics that take the place of Rocq's own.
 - [Algebra](docs/algebra.md): the algebraic classes, `Magma`, `Monoid`, `Ring`, etc.
 - [Relations](docs/relations.md): the properties of a relation, well-founded relations, and from there the orders and the lattices.
@@ -148,4 +149,4 @@ Principia is licensed under the **PolyForm Noncommercial License 1.0.0** ([`LICE
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-18*

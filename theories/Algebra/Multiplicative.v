@@ -25,7 +25,7 @@ Module Law. (* Multiplicative.Law *)
 (* Multiplicative.Law.identity *)
 Theorem identity
   : \forall {A : \Universe} {mul : A -> A -> A} {one : A},
-      Multiplicative mul one mul one (\fun (x : A) . x).
+      Multiplicative mul one mul one (\identity).
 Proof.
   intros A mul one.
   ipso {| multiplicativity :=
@@ -40,7 +40,7 @@ Theorem composition
       {mul'' : C -> C -> C} {one'' : C} {f : A -> B} {g : B -> C},
       Multiplicative mul one mul' one' f
       -> Multiplicative mul' one' mul'' one'' g
-      -> Multiplicative mul one mul'' one'' (\fun (x : A) . g (f x)).
+      -> Multiplicative mul one mul'' one'' (g \compose f).
 Proof.
   intros A B C mul one mul' one' mul'' one'' f g F G.
   match &F with | fm end.

@@ -37,3 +37,6 @@ Notation "m \pow n" := (Pow.pow m n) (only parsing)
 #[global]
 Notation "m ^ n" := (Pow.pow m n)
   : principia_type_scope.
+#[global]
+Notation "( ^ )" := Pow.pow (only parsing)
+  : principia_type_scope.

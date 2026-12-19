@@ -17,13 +17,13 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Pow.
@@ -88,7 +88,7 @@ Definition fill := \fun {A : \Universe} (fuel : \List[A]) (n : \Nat0.Fast) (l : 
                 end)
         end
     end)
-    fuel n l (\fun (p : Tree.Binary A \Product \List[A]) . p).
+    fuel n l (\identity).
 
 #[global]
 Arguments fill : simpl never.
@@ -154,19 +154,19 @@ Module test. (* Tree.Canonical.test *)
 #[export]
 Abbreviation canonical := Tree.Canonical.canonical.
 
-(* The search of [Tree.Bst.test.member] on the tree inside, which follows
+End test. (* Tree.Canonical.test *)
+
+(* The search of [Tree.Bst.belongs_to] on the tree inside, which follows
  * one path from the root.
  *)
-(* Tree.Canonical.test.member *)
+(* Tree.Canonical.belongs_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered R -> A -> Canonical A -> \Bool]
  *)
-Definition member
+Definition belongs_to
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (t : Canonical A) .
-  Tree.Bst.test.member a (t \into Tree.Binary A).
-
-End test. (* Tree.Canonical.test *)
+  Tree.Bst.belongs_to a (t \into Tree.Binary A).
 
 (* Whether [s] and [t] hold the same tree, which is whether they hold the
  * same elements.
@@ -181,14 +181,14 @@ Definition equal_to
   (s \into Tree.Binary A) == (t \into Tree.Binary A).
 
 (* [a] is an element of [t]. *)
-(* Tree.Canonical.Contains *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> A -> Canonical A -> \Prop]
- *)
-Definition Contains
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
-      (t : Canonical A) .
-  Tree.Binary.Contains a (t \into Tree.Binary A).
+#[export]
+Instance Tree_Canonical_membership
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Membership (Canonical A) A :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Membership.BelongsTo :=
+          \fun (a : A) (t : Canonical A) .
+            a \in (t \into Tree.Binary A) |}).
 
 (* The number of elements. *)
 (* Tree.Canonical.size *)
@@ -640,21 +640,13 @@ Theorem specification
         \Conjunction \cardinality (\pi_1 (fill fuel n l)) = n.
 Proof.
   intros A fuel.
-  apply \delta-reduction (\cardinality _), List.List_sized, Tree.Binary.Tree_Binary_sized to |- *.
-  apply \beta-reduction to |- *.
-  apply \iota-reduction to |- *.
-  lemma cons : \forall (a : &A) (m : \List[&A]), List.length (a :: m) = \increment (List.length m).
-  {
-    intros a m.
-    ipso (List.Law.length.case.recurrence &a &m).
-  }
   match &fuel with | | b (fuel' by IH) end by List.induction.
   - intros n l hf hl.
     simpl.
     let proof zero := bottom_uniqueness &n &hf.
     conj (refl &l), (symm &zero).
   - intros n l hf hl.
-    leibniz (&cons &b &fuel') in &hf.
+    leibniz (List.Law.length.case.recurrence &b &fuel') in &hf.
     match (zero_dichotomy &n) with | z | z end.
     + leibniz &z in |- *.
       simpl.
@@ -673,22 +665,15 @@ Proof.
       match &first with | tl tk end.
       let proof len
         := List.Law.length.additivity.over.concatenation (&t \into \List[&A]) &rest.
-      let proof count := Tree.Binary.Law.conversion.size &t.
-      apply \delta-reduction (\cardinality _), List.List_sized to &len.
-      apply \beta-reduction to &len.
-      apply \iota-reduction to &len.
-      apply \delta-reduction (\cardinality _), List.List_sized, Tree.Binary.Tree_Binary_sized to &count.
-      apply \beta-reduction to &count.
-      apply \iota-reduction to &count.
       leibniz
         -> &tl,
-        -> &count,
+        -> (Tree.Binary.Law.conversion.size &t),
         -> &tk
         in &len.
       let proof r := remainder_bound &k &j &n _ _ &e &hl &len.
       match &rest with | | a rest' end.
       * ex (increment_bottom &j &r) quodlibet.
-      * leibniz (&cons &a &rest') in &r.
+      * leibniz (List.Law.length.case.recurrence &a &rest') in &r.
         let proof jr := increment_cancellation &j _ &r.
         let proof second := &IH &j &rest' &jf &jr.
         match (fill &fuel' &j &rest') with | u rest'' end.
@@ -945,24 +930,17 @@ Module membership. (* Tree.Canonical.Law.membership *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (t : Canonical A),
-      test.member a t = true \Biconditional (a \in (t \into \List[A]))%list.
+      a \in t \Biconditional (a \in (t \into \List[A]))%list.
 Proof.
   intros A E R O a t.
-  match &t : Canonical with | introduction u p end.
-  unfold test.canonical in &p.
-  modus aequans (Assert.Law.conjunction _ _), &p |- parts.
-  match &parts with | o _ end.
-  modus aequans (Tree.Bst.Law.order.reflection &u), &o |- o'.
-  let proof found := Tree.Bst.Law.search.specification &a &u &o'.
-  let proof listed := Tree.Binary.Law.conversion.membership &a &u.
-  ipso (Biconditional.Law.transitivity &found &listed).
+  ipso (Tree.Binary.Law.conversion.membership &a (&t \into Tree.Binary &A)).
 Qed.
 
 (* Tree.Canonical.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (t : Canonical A),
-      test.member a t = true \Biconditional Contains a t.
+      belongs_to a t = true \Biconditional a \in t.
 Proof.
   intros A E R O a t.
   match &t : Canonical with | introduction u p end.
@@ -1032,11 +1010,7 @@ Instance Tree_Canonical_comparable
       ; Setoid.Decidable.reflection := @Tree.Canonical.Law.equality.reflection A E R O |}).
 
 #[export]
-Instance Tree_Canonical_container
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
-      {O : Ordered R}, Container (Tree.Canonical A) A :=
-  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Container.Contains := @Tree.Canonical.Contains A E R O |}).
+Existing Instance Tree.Canonical.Tree_Canonical_membership.
 
 (* A canonical tree walks as the list of its elements in order. *)
 #[export]

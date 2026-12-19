@@ -16,13 +16,13 @@ From Principia Require Import Types.Former.Product.
 From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -48,6 +48,9 @@ Arguments introduction {K} {E} {R} {O} m.
 
 #[export]
 Abbreviation Directed := T.
+
+#[local]
+Open Scope principia_list_scope.
 
 (* The graph with no vertex. *)
 (* Graph.Directed.empty *)
@@ -172,7 +175,7 @@ Definition edges
     \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
   (vertices g)
     \bind (\fun (u : K) .
-      (Product.introduction u) \map ((successors u g) \into \List[K])).
+      ((\product) u) \map ((successors u g) \into \List[K])).
 
 Module count. (* Graph.Directed.count *)
 
@@ -223,18 +226,6 @@ Instance List_into_graph_directed
 
 Module test. (* Graph.Directed.test *)
 
-(* Whether [v] is a vertex of [g]. *)
-(* Graph.Directed.test.member *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> K -> Directed K -> \Bool]
- *)
-Definition member
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K)
-      (g : Directed K) .
-  match g with
-  | Graph.Directed.introduction m => Map.Ordered.test.member v m
-  end.
-
 (* Whether [g] has the edge from [u] to [v]. *)
 (* Graph.Directed.test.edge *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
@@ -243,19 +234,31 @@ Definition member
 Definition edge
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
       (g : Directed K) .
-  Menge.Ordered.test.member v (successors u g).
+  Menge.Ordered.belongs_to v (successors u g).
 
 End test. (* Graph.Directed.test *)
 
-(* [v] is a vertex of [g]. *)
-(* Graph.Directed.Contains *)
+(* Whether [v] is a vertex of [g]. *)
+(* Graph.Directed.belongs_to *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> K -> Directed K -> \Prop]
+ *   Ordered R -> K -> Directed K -> \Bool]
  *)
-Definition Contains
+Definition belongs_to
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K)
       (g : Directed K) .
-  test.member v g = true.
+  match g with
+  | Graph.Directed.introduction m => Map.Ordered.belongs_to v m
+  end.
+
+(* [v] is a vertex of [g]. *)
+#[export]
+Instance Graph_Directed_membership
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
+      Membership (Directed K) K :=
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
+    ({| Membership.BelongsTo :=
+          \fun (v : K) (g : Directed K) .
+            belongs_to v g = true |}).
 
 (* [g] has the edge from [u] to [v]. *)
 (* Graph.Directed.Edge *)
@@ -288,46 +291,94 @@ Definition Acyclic
   \forall (v : K), \neg Closure.Transitive (\fun (x : K) (y : K) . Edge x y g) v v.
 
 (* Every vertex of [l] is a vertex of [g], with an edge to the next one. *)
-(* Graph.Directed.Walk *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> \List[K] -> Directed K -> \Prop]
- *)
-Fixpoint Walk {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-  (l : \List[K]) (g : Directed K)
-  : \Prop :=
-  match l with
-  | List.Nil       => \Verum
-  | List.Cons x l' =>
-      Contains x g
-      \Conjunction (match l' with
-                    | List.Nil      => \Verum
-                    | List.Cons y _ => Edge x y g
-                    end)
-      \Conjunction Walk l' g
-  end.
-
 Module Walk. (* Graph.Directed.Walk *)
 
+(* Graph.Directed.Walk.T *)
+Inductive T {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  : \List[K] -> Directed K -> \Prop :=
+  | Empty
+      : \forall (g : Directed K), T [] g
+  | Singleton
+      : \forall (x : K) (g : Directed K), x \in g -> T (x :: []) g
+  | Step
+      : \forall (x : K) (y : K) (l : \List[K]) (g : Directed K),
+          x \in g -> Edge x y g -> T (y :: l) g -> T (x :: y :: l) g.
+
+#[export]
+Abbreviation Walk := T.
+
+(* The eliminator that [match ... by] takes, written out. *)
+(* Graph.Directed.Walk.induction *)
+Definition induction
+  : \forall (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
+      (P : \List[K] -> Directed K -> \Prop),
+      (\forall (g : Directed K), P [] g) ->
+      (\forall (x : K) (g : Directed K), x \in g -> P (x :: []) g) ->
+      (\forall (x : K) (y : K) (l : \List[K]) (g : Directed K),
+        x \in g -> Edge x y g -> T (y :: l) g -> P (y :: l) g -> P (x :: y :: l) g) ->
+      \forall (l : \List[K]) (g : Directed K), T l g -> P l g
+  := \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
+      (P : \List[K] -> Directed K -> \Prop)
+      (at_empty : \forall (g : Directed K), P [] g)
+      (at_singleton : \forall (x : K) (g : Directed K), x \in g -> P (x :: []) g)
+      (at_step : \forall (x : K) (y : K) (l : \List[K]) (g : Directed K),
+        x \in g -> Edge x y g -> T (y :: l) g -> P (y :: l) g -> P (x :: y :: l) g) .
+      fix go (l : \List[K]) (g : Directed K) (h : T l g) {struct h} : P l g :=
+        match h in T l' g' return P l' g' with
+        | Empty g            => at_empty g
+        | Singleton x g c    => at_singleton x g c
+        | Step x y l g c e t => at_step x y l g c e t (go (y :: l) g t)
+        end.
+
 (* [r], read backward, is a walk of [g]. *)
-(* Graph.Directed.Walk.Reverse *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> \List[K] -> Directed K -> \Prop]
- *)
-Fixpoint Reverse {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-  (r : \List[K])
-  (g : Directed K) : \Prop :=
-  match r with
-  | List.Nil       => \Verum
-  | List.Cons v r' =>
-      Contains v g
-      \Conjunction (match r' with
-                    | List.Nil      => \Verum
-                    | List.Cons w _ => Edge w v g
-                    end)
-      \Conjunction Reverse r' g
-  end.
+Module Reverse. (* Graph.Directed.Walk.Reverse *)
+
+(* Graph.Directed.Walk.Reverse.T *)
+Inductive T {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+  : \List[K] -> Directed K -> \Prop :=
+  | Empty
+      : \forall (g : Directed K), T [] g
+  | Singleton
+      : \forall (v : K) (g : Directed K), v \in g -> T (v :: []) g
+  | Step
+      : \forall (v : K) (w : K) (l : \List[K]) (g : Directed K),
+          v \in g -> Edge w v g -> T (w :: l) g -> T (v :: w :: l) g.
+
+#[export]
+Abbreviation Reverse := T.
+
+(* The eliminator that [match ... by] takes, written out. *)
+(* Graph.Directed.Walk.Reverse.induction *)
+Definition induction
+  : \forall (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
+      (P : \List[K] -> Directed K -> \Prop),
+      (\forall (g : Directed K), P [] g) ->
+      (\forall (v : K) (g : Directed K), v \in g -> P (v :: []) g) ->
+      (\forall (v : K) (w : K) (l : \List[K]) (g : Directed K),
+        v \in g -> Edge w v g -> T (w :: l) g -> P (w :: l) g -> P (v :: w :: l) g) ->
+      \forall (l : \List[K]) (g : Directed K), T l g -> P l g
+  := \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
+      (P : \List[K] -> Directed K -> \Prop)
+      (at_empty : \forall (g : Directed K), P [] g)
+      (at_singleton : \forall (v : K) (g : Directed K), v \in g -> P (v :: []) g)
+      (at_step : \forall (v : K) (w : K) (l : \List[K]) (g : Directed K),
+        v \in g -> Edge w v g -> T (w :: l) g -> P (w :: l) g -> P (v :: w :: l) g) .
+      fix go (l : \List[K]) (g : Directed K) (h : T l g) {struct h} : P l g :=
+        match h in T l' g' return P l' g' with
+        | Empty g            => at_empty g
+        | Singleton v g c    => at_singleton v g c
+        | Step v w l g c e t => at_step v w l g c e t (go (w :: l) g t)
+        end.
+
+End Reverse. (* Graph.Directed.Walk.Reverse *)
+
+#[export]
+Abbreviation Reverse := Reverse.T.
 
 End Walk. (* Graph.Directed.Walk *)
+
+#[export]
+Abbreviation Walk := Walk.T.
 
 (* Every successor is a vertex: the operations keep it, but a map written by
  * hand need not have it.
@@ -339,7 +390,7 @@ End Walk. (* Graph.Directed.Walk *)
 Definition Valid
   :=
     \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
-  \forall (u : K) (v : K), Edge u v g -> Contains v g.
+  \forall (u : K) (v : K), Edge u v g -> v \in g.
 
 (* Whether [g1] and [g2] have the same vertices and the same edges. *)
 (* Graph.Directed.equal_to *)
@@ -401,11 +452,10 @@ Module membership. (* Graph.Directed.Law.membership *)
 Theorem reflection
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K)
       (g : Directed K),
-      Assert (test.member v g) \Biconditional Contains v g.
+      Assert (belongs_to v g) \Biconditional v \in g.
 Proof.
   intros K E R O v g.
-  unfold Contains in |- *.
-  ipso (Assert.Law.specification (test.member &v &g)).
+  ipso (Assert.Law.specification (belongs_to &v &g)).
 Qed.
 
 End membership. (* Graph.Directed.Law.membership *)
@@ -430,12 +480,10 @@ Module empty. (* Graph.Directed.Law.empty *)
 (* Graph.Directed.Law.empty.membership *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K),
-      test.member v \empty = false.
+      v \notin (\empty : Directed _).
 Proof.
-  intros K E R O v.
-  unfold test.member, Map.Ordered.test.member, (\empty), Graph_Directed_emptiable, empty in |- *.
-  leibniz (Map.Ordered.Law.empty.search (V := Menge.Ordered &K) &v) in |- *.
-  quod idem est.
+  intros K E R O v c.
+  ex &c quodlibet.
 Qed.
 
 (* Graph.Directed.Law.empty.adjacency *)
@@ -445,10 +493,7 @@ Theorem adjacency
       test.edge u v \empty = false.
 Proof.
   intros K E R O u v.
-  unfold test.edge, successors, (\empty), Graph_Directed_emptiable, empty in |- *.
-  leibniz (Map.Ordered.Law.empty.search (V := Menge.Ordered &K) &u) in |- *.
-  unfold Option.unwrap.or in |- *.
-  ipso (Menge.Ordered.Law.empty.membership &v).
+  quod idem est.
 Qed.
 
 (* Graph.Directed.Law.empty.validity *)
@@ -472,12 +517,10 @@ Module vertex. (* Graph.Directed.Law.insertion.vertex *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (v : K) (x : K) (g : Directed K),
-      test.member x (insert.vertex v g) = true
-        \Biconditional x = v \Disjunction test.member x g = true.
+      x \in insert.vertex v g \Biconditional x = v \Disjunction x \in g.
 Proof.
   intros K E R O v x g.
   match &g : Directed with | introduction m end.
-  unfold test.member, insert.vertex in |- *.
   ipso
     (Map.Ordered.Law.insertion.membership &x &v (successors &v (Graph.Directed.introduction &m))
       &m).
@@ -521,9 +564,8 @@ Proof.
   unfold Edge in &h.
   leibniz (insertion.vertex.adjacency &v &x &y &g) in &h.
   let proof inside
-    : Contains &y &g
+    : &y \in &g
     := &valid &x &y &h.
-  unfold Contains in |- *.
   ipso (modus aequans (insertion.vertex.membership &v &y &g), (_ \disj &inside)).
 Qed.
 
@@ -535,8 +577,7 @@ Module edge. (* Graph.Directed.Law.insertion.edge *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (v : K) (x : K) (g : Directed K),
-      test.member x (insert.edge u v g) = true
-        \Biconditional x = u \Disjunction x = v \Disjunction test.member x g = true.
+      x \in insert.edge u v g \Biconditional x = u \Disjunction x = v \Disjunction x \in g.
 Proof.
   intros K E R O u v x g.
   match (insert.vertex &v &g) : Directed with | introduction inner end |- f.
@@ -612,18 +653,17 @@ Proof.
       in |- *.
     let proof m :=
       Menge.Ordered.Law.insertion.membership &v &y (successors &u (insert.vertex &v &g)).
-    leibniz &kept in &m.
     divide et impera.
     + intro h.
       modus aequans &m, &h |- d.
       match &d with | ye | found end.
       * ipso (((refl &u) \conj &ye) \disj _).
-      * disj _, &found.
+      * ipso (_ \disj (trans (symm &kept), &found)).
     + intro h.
       match &h with | both | found end.
       * match &both with | _ ye end.
         ipso (modus aequans &m, (&ye \disj _)).
-      * ipso (modus aequans &m, (_ \disj &found)).
+      * ipso (modus aequans &m, (_ \disj (trans &kept, &found))).
   - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &u), &n.
     leibniz
       (&there &x &u (Menge.Ordered.insert &v (successors &u (insert.vertex &v &g))) &inner
@@ -650,12 +690,11 @@ Proof.
   intros K E R O u v g valid x y h.
   unfold Edge in &h.
   modus aequans (insertion.edge.adjacency &u &v &x &y &g), &h |- d.
-  unfold Contains in |- *.
   match &d with | both | found end.
   - match &both with | _ ye end.
     ipso (modus aequans (insertion.edge.membership &u &v &y &g), (_ \disj (&ye \disj _))).
   - let proof inside
-      : Contains &y &g
+      : &y \in &g
       := &valid &x &y &found.
     ipso (modus aequans (insertion.edge.membership &u &v &y &g), (_ \disj (_ \disj &inside))).
 Qed.
@@ -672,16 +711,19 @@ Module vertex. (* Graph.Directed.Law.removal.vertex *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (v : K) (x : K) (g : Directed K),
-      test.member x (remove.vertex v g) = true
-        \Biconditional test.member x g = true \Conjunction (\neg (x = v)).
+      x \in remove.vertex v g \Biconditional x \in g \Conjunction (\neg (x = v)).
 Proof.
   intros K E R O v x g.
   match &g : Directed with | introduction m end.
-  unfold test.member, remove.vertex in |- *.
+  let proof r
+    : Map.Ordered.belongs_to &x (Map.Ordered.remove &v &m) = true
+      \Biconditional &x \in &m \Conjunction (\neg (&x = &v))
+    := Map.Ordered.Law.removal.membership &x &v &m.
   leibniz
-    (Map.Ordered.Law.mapping.membership (Menge.Ordered.remove &v) &x (Map.Ordered.remove &v &m))
-    in |- *.
-  ipso (Map.Ordered.Law.removal.membership &x &v &m).
+    (symm (Map.Ordered.Law.mapping.membership (Menge.Ordered.remove &v) &x
+            (Map.Ordered.remove &v &m)))
+    in &r.
+  ipso &r.
 Qed.
 
 (* Graph.Directed.Law.removal.vertex.adjacency *)
@@ -700,8 +742,10 @@ Proof.
   - let proof same := modus aequans (Setoid.Decidable.reflection &x &v), &e.
     leibniz &same in |- *.
     leibniz (Map.Ordered.Law.removal.absence &v &m) in |- *.
-    unfold (_ \map _), Option.Option_functor, Option.map, Option.unwrap.or in |- *.
-    leibniz (Menge.Ordered.Law.empty.membership &y) in |- *.
+    leibniz
+      -> (Option.Law.mapping.none (Menge.Ordered.remove &v)),
+      -> (Option.Law.unwrapping.or.fallback (\empty : Menge.Ordered &K))
+      in |- *.
     divide et impera.
     + quod est absurdum.
     + intro h.
@@ -711,15 +755,16 @@ Proof.
   - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &v), &n.
     leibniz (Map.Ordered.Law.removal.independence &x &v &m &different) in |- *.
     match (Map.Ordered.find &x &m) with | | s end.
-    + unfold (_ \map _), Option.Option_functor, Option.map, Option.unwrap.or in |- *.
-      leibniz (Menge.Ordered.Law.empty.membership &y) in |- *.
+    + leibniz
+        -> (Option.Law.mapping.none (Menge.Ordered.remove &v)),
+        -> (Option.Law.unwrapping.or.fallback (\empty : Menge.Ordered &K))
+        in |- *.
       divide et impera.
       * quod est absurdum.
       * intro h.
         match &h with | f _ end.
         ex &f quodlibet.
-    + unfold (_ \map _), Option.Option_functor, Option.map, Option.unwrap.or in |- *.
-      let proof r := Menge.Ordered.Law.removal.membership &v &y &s.
+    + let proof r := Menge.Ordered.Law.removal.membership &v &y &s.
       divide et impera.
       * intro h.
         modus aequans &r, &h |- p.
@@ -743,9 +788,8 @@ Proof.
   match &p with | found rest end.
   match &rest with | _ yv end.
   let proof inside
-    : Contains &y &g
+    : &y \in &g
     := &valid &x &y &found.
-  unfold Contains in |- *.
   ipso (modus aequans (removal.vertex.membership &v &y &g), (&inside \conj &yv)).
 Qed.
 
@@ -757,7 +801,7 @@ Module edge. (* Graph.Directed.Law.removal.edge *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (v : K) (x : K) (g : Directed K),
-      test.member x (remove.edge u v g) = test.member x g.
+      belongs_to x (remove.edge u v g) = belongs_to x g.
 Proof.
   intros K E R O u v x g.
   match &g : Directed with | introduction m end.
@@ -781,18 +825,18 @@ Proof.
       quod idem est.
     }
     leibniz &built in |- *.
-    unfold test.member in |- *.
+    unfold belongs_to in |- *.
     match (Bool.Law.dichotomy (&x == &u)) with | e | n end.
     + let proof same := modus aequans (Setoid.Decidable.reflection &x &u), &e.
       leibniz &same in |- *.
-      unfold Map.Ordered.test.member in |- *.
+      unfold Map.Ordered.belongs_to in |- *.
       leibniz
         -> (Map.Ordered.Law.insertion.retrieval &u (Menge.Ordered.remove &v &s) &m),
         -> &f
         in |- *.
       quod idem est.
     + let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation &x &u), &n.
-      unfold Map.Ordered.test.member in |- *.
+      unfold Map.Ordered.belongs_to in |- *.
       leibniz
         (Map.Ordered.Law.insertion.independence &x &u (Menge.Ordered.remove &v &s) &m &different)
         in |- *.
@@ -848,8 +892,7 @@ Proof.
         unfold successors in &h.
         leibniz &f in &h.
         unfold Option.unwrap.or in &h.
-        leibniz (Menge.Ordered.Law.empty.membership &y) in &h.
-        ex &h quodlibet.
+        ex (Menge.Ordered.Law.empty.membership &y &h) quodlibet.
     + intro h.
       match &h with | found _ end.
       ipso &found.
@@ -919,11 +962,14 @@ Proof.
   modus aequans (removal.edge.adjacency &u &v &x &y &g), &h |- p.
   match &p with | found _ end.
   let proof inside
-    : Contains &y &g
+    : &y \in &g
     := &valid &x &y &found.
-  unfold Contains in |- *.
-  leibniz (removal.edge.membership &u &v &y &g) in |- *.
-  ipso &inside.
+  lemma held : belongs_to &y (remove.edge &u &v &g) = true.
+  {
+    leibniz (removal.edge.membership &u &v &y &g) in |- *.
+    ipso &inside.
+  }
+  ipso &held.
 Qed.
 
 End edge. (* Graph.Directed.Law.removal.edge *)
@@ -936,7 +982,7 @@ Module vertices. (* Graph.Directed.Law.vertices *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (v : K) (g : Directed K),
-      test.member v g = true \Biconditional v \in vertices g.
+      v \in g \Biconditional v \in vertices g.
 Proof.
   intros K E R O v g.
   match &g : Directed with | introduction m end.
@@ -958,27 +1004,26 @@ Proof.
   let proof b
     := List.Law.binding.membership (vertices &g)
         (\fun (w : &K) .
-          (Product.introduction w) \map ((successors w &g) \into \List[&K]))
+          ((\product) w) \map ((successors w &g) \into \List[&K]))
         (&u \product &v).
   divide et impera.
   - intro h.
-    lemma vertex : test.member &u &g = true.
+    lemma vertex : belongs_to &u &g = true.
     {
       unfold test.edge in &h.
       match &g : Directed with | introduction inner end.
-      unfold test.member, Map.Ordered.test.member in |- *.
+      unfold belongs_to, Map.Ordered.belongs_to in |- *.
       unfold successors in &h.
       match (Map.Ordered.find &u &inner) with | | s end.
       - unfold Option.unwrap.or in &h.
-        leibniz (Menge.Ordered.Law.empty.membership &v) in &h.
-        ex &h quodlibet.
+        ex (Menge.Ordered.Law.empty.membership &v &h) quodlibet.
       - quod idem est.
     }
     let proof listed := modus aequans (vertices.membership &u &g), &vertex.
     let proof inside
       := modus aequans (Menge.Ordered.Law.conversion.membership &v (successors &u &g)), &h.
     let proof mapped
-      := List.Law.mapping.preservation.membership (Product.introduction &u) &v
+      := List.Law.mapping.preservation.membership ((\product) &u) &v
           ((successors &u &g) \into \List[&K]) &inside.
     ipso (modus aequans &b, (Exists.introduction &u (&listed \conj &mapped))).
   - intro h.
@@ -986,7 +1031,7 @@ Proof.
     match &w with | w' c end.
     match &c with | _ m end.
     modus aequans
-      (List.Law.mapping.membership.specification (Product.introduction &w') (&u \product &v)
+      (List.Law.mapping.membership.specification ((\product) &w') (&u \product &v)
         ((successors &w' &g) \into \List[&K])), &m |- z.
     match &z with | z' d end.
     match &d with | inside e end.
@@ -1012,8 +1057,6 @@ Theorem specification
 Proof.
   intros K E R O g.
   match &g : Directed with | introduction m end.
-  unfold (\cardinality _), Graph_Directed_sized in |- *.
-  unfold count.vertices, vertices in |- *.
   ipso (symm (Map.Ordered.Law.keys.list.length &m)).
 Qed.
 
@@ -1021,22 +1064,19 @@ Qed.
 Theorem empty
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Directed K),
-      \cardinality g = Nat0.Fast.Zero \Biconditional \forall (v : K), test.member v g = false.
+      \cardinality g = Nat0.Fast.Zero \Biconditional \forall (v : K), v \notin g.
 Proof.
   intros K E R O g.
   leibniz (counting.vertices.specification &g) in |- *.
-  lemma listed : \forall (v : &K), test.member v &g = true \Biconditional v \in vertices &g.
+  lemma listed : \forall (v : &K), v \in &g \Biconditional v \in vertices &g.
   {
     intro v.
     ipso (vertices.membership &v &g).
   }
   match (vertices &g) with | | b l end.
   - divide et impera.
-    + intros z v.
-      match (Bool.Law.dichotomy (test.member &v &g)) with | t | f end.
-      * modus aequans (&listed &v), &t |- c.
-        ex &c quodlibet.
-      * ipso &f.
+    + intros z v c.
+      ex (modus aequans (&listed &v), &c) quodlibet.
     + intro h.
       quod idem est.
   - divide et impera.
@@ -1050,14 +1090,11 @@ Proof.
       leibniz (List.Law.length.case.recurrence &b &l) in &h.
       ex (&positive _ &h) quodlibet.
     + intro h.
-      lemma first : &b \in (&b :: &l)%list.
+      lemma first : &b \in (&b :: &l).
       {
-        unfold (_ \in _), List.List_container, List.Contains in |- *.
         ipso ((refl &b) \disj _).
       }
-      modus aequans (&listed &b), &first |- m.
-      leibniz (&h &b) in &m.
-      ex &m quodlibet.
+      ex (&h &b (modus aequans (&listed &b), &first)) quodlibet.
 Qed.
 
 End vertices. (* Graph.Directed.Law.counting.vertices *)
@@ -1087,7 +1124,6 @@ Proof.
         \Biconditional (&x \product &y) \in l' \Disjunction test.edge &x &y g0 = true.
   {
     intro l'.
-    unfold (_ \in _), List.List_container in |- *.
     match &l' with | | p l'' by IH end by List.induction.
     - intro g0.
       simpl.
@@ -1099,7 +1135,7 @@ Proof.
         * ex &z quodlibet.
         * ipso &h'.
     - intro g0.
-      unfold List.fold.left, List.Contains in |- *.
+      unfold List.fold.left in |- *.
       match &p with | a c end.
       let proof step := &IH (insert.edge &a &c &g0).
       let proof added := insertion.edge.adjacency &a &c &x &y &g0.
@@ -1121,7 +1157,8 @@ Proof.
           -- disj _, &old.
       + intro h.
         match &h with | front | old end.
-        * match &front with | e | later end.
+        * leibniz (List.Law.membership.case.recurrence (&x \product &y) (&a \product &c) &l'') in &front.
+          match &front with | e | later end.
           --
             match (Product.Law.injectivity &e) with | xa yc end.
             ipso
@@ -1179,7 +1216,7 @@ End conversion. (* Graph.Directed.Law.conversion *)
 Theorem extensionality
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (g1 : Directed K) (g2 : Directed K),
-      (\forall (v : K), test.member v g1 = test.member v g2)
+      (\forall (v : K), belongs_to v g1 = belongs_to v g2)
       -> (\forall (u : K) (v : K), test.edge u v g1 = test.edge u v g2)
       -> g1 = g2.
 Proof.
@@ -1196,7 +1233,7 @@ Proof.
           (&e &u).
     let proof member := &m &u.
     unfold successors in &same.
-    unfold test.member, Map.Ordered.test.member in &member.
+    unfold belongs_to, Map.Ordered.belongs_to in &member.
     match (Map.Ordered.find &u &m1) with | | s1 end;
       match (Map.Ordered.find &u &m2) with | | s2 end.
     - quod idem est.
@@ -1245,14 +1282,68 @@ Proof.
   quod idem est.
 Qed.
 
+(* What a walk is made of: its first vertex, the edge to the next one, and the walk after it. *)
+(* Graph.Directed.Law.walking.inversion *)
+Theorem inversion
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {l : \List[K]} {g : Directed K},
+      Walk l g
+      -> match l with
+         | []      => \Verum
+         | x :: l' =>
+             x \in g
+             \Conjunction (match l' with
+                           | []     => \Verum
+                           | y :: _ => Edge x y g
+                           end)
+             \Conjunction Walk l' g
+         end.
+Proof.
+  intros K E R O l g h.
+  match &h with | Empty g | Singleton x g v | Step x y l' g v e w end.
+  - ipso \verum.
+  - ipso (&v \conj (\verum \conj (Walk.Empty &g))).
+  - ipso (&v \conj (&e \conj &w)).
+Qed.
+
+Module reverse. (* Graph.Directed.Law.walking.reverse *)
+
+(* What a walk read backward is made of: its first vertex, the edge from the next one, and the walk
+ * after it.
+ *)
+(* Graph.Directed.Law.walking.reverse.inversion *)
+Theorem inversion
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {r : \List[K]} {g : Directed K},
+      Walk.Reverse r g
+      -> match r with
+         | []      => \Verum
+         | v :: r' =>
+             v \in g
+             \Conjunction (match r' with
+                           | []     => \Verum
+                           | w :: _ => Edge w v g
+                           end)
+             \Conjunction Walk.Reverse r' g
+         end.
+Proof.
+  intros K E R O r g h.
+  match &h with | Empty g | Singleton v g c | Step v w r' g c e b end.
+  - ipso \verum.
+  - ipso (&c \conj (\verum \conj (Walk.Reverse.Empty &g))).
+  - ipso (&c \conj (&e \conj &b)).
+Qed.
+
+End reverse. (* Graph.Directed.Law.walking.reverse *)
+
 (* Graph.Directed.Law.walking.extension *)
 #[local]
 Lemma extension
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (g : Directed K)
       (r : \List[K]) (x : K),
-      Walk.Reverse (r ++ x :: [])%list g
-      \Biconditional Walk.Reverse r g \Conjunction Contains x g
+      Walk.Reverse (r ++ x :: []) g
+      \Biconditional Walk.Reverse r g \Conjunction x \in g
           \Conjunction (match List.last r with
                         | None   => \Verum
                         | Some w => Edge x w g
@@ -1262,43 +1353,45 @@ Proof.
   match &r with | | v r' by IH end by List.induction.
   - divide et impera.
     + intro h.
-      match &h with | cx _ end.
-      ipso (\verum \conj (&cx \conj \verum)).
+      match (walking.reverse.inversion &h) with | cx _ end.
+      ipso ((Walk.Reverse.Empty &g) \conj (&cx \conj \verum)).
     + intro h.
       match &h with | _ rest end.
       match &rest with | cx _ end.
-      ipso (&cx \conj (\verum \conj \verum)).
+      ipso (Walk.Reverse.Singleton &x &g &cx).
   - match &r' with | | w r'' end.
     + divide et impera.
       * intro h.
-        match &h with | cv rest end.
+        match (walking.reverse.inversion &h) with | cv rest end.
         match &rest with | e bx end.
-        match &bx with | cx _ end.
-        ipso ((&cv \conj (\verum \conj \verum)) \conj (&cx \conj &e)).
+        match (walking.reverse.inversion &bx) with | cx _ end.
+        ipso ((Walk.Reverse.Singleton &v &g &cv) \conj (&cx \conj &e)).
       * intro h.
         match &h with | bv rest end.
-        match &bv with | cv _ end.
+        match (walking.reverse.inversion &bv) with | cv _ end.
         match &rest with | cx e end.
-        ipso (&cv \conj (&e \conj (&cx \conj (\verum \conj \verum)))).
+        ipso (Walk.Reverse.Step &v &x [] &g &cv &e (Walk.Reverse.Singleton &x &g &cx)).
     + leibniz
         -> (List.Law.last.invariance &v &w &r''),
-        -> (List.Law.concatenation.case.recurrence &v (&w :: &r'')%list (&x :: [])%list),
-        -> (List.Law.concatenation.case.recurrence &w &r'' (&x :: [])%list)
+        -> (List.Law.concatenation.case.recurrence &v (&w :: &r'') (&x :: [])),
+        -> (List.Law.concatenation.case.recurrence &w &r'' (&x :: []))
         in |- *.
-      leibniz (List.Law.concatenation.case.recurrence &w &r'' (&x :: [])%list) in &IH.
+      leibniz (List.Law.concatenation.case.recurrence &w &r'' (&x :: [])) in &IH.
       divide et impera.
       * intro h.
-        match &h with | cv rest end.
+        match (walking.reverse.inversion &h) with | cv rest end.
         match &rest with | e b end.
         match (modus aequans &IH, &b) with | bw rest' end.
         match &rest' with | cx f end.
-        ipso ((&cv \conj (&e \conj &bw)) \conj (&cx \conj &f)).
+        ipso ((Walk.Reverse.Step &v &w &r'' &g &cv &e &bw) \conj (&cx \conj &f)).
       * intro h.
         match &h with | bv rest end.
-        match &bv with | cv rest' end.
+        match (walking.reverse.inversion &bv) with | cv rest' end.
         match &rest' with | e bw end.
         match &rest with | cx f end.
-        ipso (&cv \conj (&e \conj (modus aequans &IH, (&bw \conj (&cx \conj &f))))).
+        ipso
+          (Walk.Reverse.Step &v &w (&r'' ++ &x :: []) &g &cv &e
+            (modus aequans &IH, (&bw \conj (&cx \conj &f)))).
 Qed.
 
 (* Graph.Directed.Law.walking.reversal *)
@@ -1312,30 +1405,30 @@ Proof.
   match &l with | | x l' by IH end by List.induction.
   - divide et impera.
     + intro h.
-      ipso \verum.
+      ipso (Walk.Reverse.Empty &g).
     + intro h.
-      ipso \verum.
+      ipso (Walk.Empty &g).
   - leibniz (List.Law.reversal.case.recurrence &x &l') in |- *.
     let proof b := walking.extension &g (List.reverse &l') &x.
     leibniz (walking.head &l') in &b.
     match &l' with | | y l'' end.
     + divide et impera.
       * intro h.
-        match &h with | cx _ end.
-        ipso (modus aequans &b, (\verum \conj (&cx \conj \verum))).
+        match (walking.inversion &h) with | cx _ end.
+        ipso (modus aequans &b, ((Walk.Reverse.Empty &g) \conj (&cx \conj \verum))).
       * intro h.
         match (modus aequans &b, &h) with | _ rest end.
         match &rest with | cx _ end.
-        ipso (&cx \conj (\verum \conj \verum)).
+        ipso (Walk.Singleton &x &g &cx).
     + divide et impera.
       * intro h.
-        match &h with | cx rest end.
+        match (walking.inversion &h) with | cx rest end.
         match &rest with | f w end.
         ipso (modus aequans &b, ((modus aequans &IH, &w) \conj (&cx \conj &f))).
       * intro h.
         match (modus aequans &b, &h) with | br rest end.
         match &rest with | cx f end.
-        ipso (&cx \conj (&f \conj (modus aequans &IH, &br))).
+        ipso (Walk.Step &x &y &l'' &g &cx &f (modus aequans &IH, &br)).
 Qed.
 
 (* A walk read backward, turned around, is a walk from its last vertex to its first. *)
@@ -1475,11 +1568,7 @@ Existing Instance Graph.Directed.Graph_Directed_emptiable.
 
 (* A graph contains its vertices. *)
 #[export]
-Instance Graph_Directed_container
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
-      {O : Ordered R}, Container (Graph.Directed K) K :=
-  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
-    ({| Container.Contains := @Graph.Directed.Contains K E R O |}).
+Existing Instance Graph.Directed.Graph_Directed_membership.
 
 (* Two graphs are equal when they have the same vertices and the same edges. *)
 #[export]

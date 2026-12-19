@@ -16,9 +16,9 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
 From Principia Require Import Types.Typeclass.Functor.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
 
@@ -65,37 +65,37 @@ Definition ordered
     | Tree.Binary.Leaf       => k true
     | Tree.Binary.Node l a r =>
         go l (\fun (x : \Bool) . go r (\fun (y : \Bool) .
-          k ((Tree.Binary.all (\fun (b : A) . (b \precedes a)) l)
-            \and ((Tree.Binary.all (\fun (b : A) . (a \precedes b)) r) \and (x \and y)))))
+          k ((Tree.Binary.test.all (\fun (b : A) . (b \precedes a)) l)
+            \and ((Tree.Binary.test.all (\fun (b : A) . (a \precedes b)) r) \and (x \and y)))))
     end)
-    t (\fun (b : \Bool) . b).
+    t (\identity).
 
 #[global]
 Arguments ordered : simpl never.
+
+End test. (* Tree.Bst.test *)
 
 (* [a <=> b] picks one subtree at each node, so the search follows one path
  * and never reads the other subtree. Its answer is the tree's membership
  * only where the tree is [Ordered].
  *)
-(* Tree.Bst.test.member *)
+(* Tree.Bst.belongs_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered.Ordered R -> A -> Tree.Binary A -> \Bool]
  *)
-Fixpoint member {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
+Fixpoint belongs_to {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
   (a : A) (t : Tree.Binary A) : \Bool :=
   match t with
   | Tree.Binary.Leaf       => false
   | Tree.Binary.Node l b r =>
       match (a <=> b) with
-      | Comparison.Less    => member a l
+      | Comparison.Less    => belongs_to a l
       | Comparison.Equal   => true
-      | Comparison.Greater => member a r
+      | Comparison.Greater => belongs_to a r
       end
   end.
 
-End test. (* Tree.Bst.test *)
-
-(* [insert] walks the path [test.member] walks and puts [a] at the leaf it
+(* [insert] walks the path [belongs_to] walks and puts [a] at the leaf it
  * ends on. An element the tree already holds is not added again, so the
  * tree holds each element once.
  *)
@@ -113,10 +113,10 @@ Definition insert
         match (a <=> b) with
         | Comparison.Less    => go l (\fun (l' : Tree.Binary A) . k (Tree.Binary.Node l' b r))
         | Comparison.Equal   => k (Tree.Binary.Node l b r)
-        | Comparison.Greater => go r (\fun (r' : Tree.Binary A) . k (Tree.Binary.Node l b r'))
+        | Comparison.Greater => go r (k \compose Tree.Binary.Node l b)
         end
     end)
-    t (\fun (t' : Tree.Binary A) . t').
+    t (\identity).
 
 #[global]
 Arguments insert : simpl never.
@@ -142,7 +142,7 @@ Definition minimum := \fun {A : \Universe} (t : Tree.Binary A) .
              | Some (m \product l') => Some (m \product (Tree.Binary.Node l' a r))
              end))
     end)
-    t (\fun (o : Option (A \Product Tree.Binary A)) . o).
+    t (\identity).
 
 #[global]
 Arguments minimum : simpl never.
@@ -161,7 +161,7 @@ Definition join := \fun {A : \Universe} (l : Tree.Binary A) (r : Tree.Binary A) 
   | Some (m \product r') => Tree.Binary.Node l m r'
   end.
 
-(* [remove] walks the path [test.member] walks. Where it finds [a], the node
+(* [remove] walks the path [belongs_to] walks. Where it finds [a], the node
  * goes and its two subtrees are joined.
  *)
 (* Tree.Bst.remove *)
@@ -178,10 +178,10 @@ Definition remove
         match (a <=> b) with
         | Comparison.Less    => go l (\fun (l' : Tree.Binary A) . k (Tree.Binary.Node l' b r))
         | Comparison.Equal   => k (join l r)
-        | Comparison.Greater => go r (\fun (r' : Tree.Binary A) . k (Tree.Binary.Node l b r'))
+        | Comparison.Greater => go r (k \compose Tree.Binary.Node l b)
         end
     end)
-    t (\fun (t' : Tree.Binary A) . t').
+    t (\identity).
 
 #[global]
 Arguments remove : simpl never.
@@ -278,8 +278,8 @@ Lemma loop
         | Tree.Binary.Leaf       => k true
         | Tree.Binary.Node l a r =>
             go l (\fun (x : \Bool) . go r (\fun (y : \Bool) .
-              k ((Tree.Binary.all (\fun (b : A) . (b \precedes a)) l)
-                \and ((Tree.Binary.all (\fun (b : A) . (a \precedes b)) r) \and (x \and y)))))
+              k ((Tree.Binary.test.all (\fun (b : A) . (b \precedes a)) l)
+                \and ((Tree.Binary.test.all (\fun (b : A) . (a \precedes b)) r) \and (x \and y)))))
         end)
         t k
       = k (test.ordered t).
@@ -306,8 +306,8 @@ Theorem recurrence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
       test.ordered (Tree.Binary.Node l a r)
-      = (Tree.Binary.all (\fun (b : A) . (b \precedes a)) l)
-        \and ((Tree.Binary.all (\fun (b : A) . (a \precedes b)) r)
+      = (Tree.Binary.test.all (\fun (b : A) . (b \precedes a)) l)
+        \and ((Tree.Binary.test.all (\fun (b : A) . (a \precedes b)) r)
           \and ((test.ordered l) \and (test.ordered r))).
 Proof.
   intros A E R O l a r.
@@ -468,7 +468,7 @@ Module search. (* Tree.Bst.Law.search *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Tree.Binary A),
-        Ordered R t -> (test.member a t = true \Biconditional Tree.Binary.Contains a t).
+        Ordered R t -> (belongs_to a t = true \Biconditional a \in t).
 Proof.
   intros A E R O a t.
   match &t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
@@ -494,6 +494,7 @@ Proof.
         modus aequans &left, &e |- m.
         disj &m, _.
       * intro h.
+        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &b &r) in &h.
         match &h with | m | h' end.
         -- ipso (modus aequans &left, &m).
         --
@@ -525,6 +526,7 @@ Proof.
         modus aequans &right, &e |- m.
         ipso (_ \disj (_ \disj &m)).
       * intro h.
+        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &b &r) in &h.
         match &h with | m | h' end.
         --
           modus aequans
@@ -559,7 +561,7 @@ Lemma loop
             match (a <=> b) with
             | Comparison.Less    => go l (\fun (l' : Tree.Binary A) . k (Tree.Binary.Node l' b r))
             | Comparison.Equal   => k (Tree.Binary.Node l b r)
-            | Comparison.Greater => go r (\fun (r' : Tree.Binary A) . k (Tree.Binary.Node l b r'))
+            | Comparison.Greater => go r (k \compose Tree.Binary.Node l b)
             end
         end)
         t k
@@ -696,18 +698,16 @@ Qed.
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (b : A) (t : Tree.Binary A),
-        Tree.Binary.Contains b (insert a t)
-          \Biconditional b = a \Disjunction Tree.Binary.Contains b t.
+        b \in insert a t
+          \Biconditional b = a \Disjunction b \in t.
 Proof.
   intros A E R O a b t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) end by Tree.Binary.induction.
   - leibniz (insertion.case.base &a) in |- *.
-    apply \delta-reduction Tree.Binary.Contains to |- *.
-    apply \iota-reduction to |- *.
-    apply \beta-reduction to |- *.
-    apply \iota-reduction to |- *.
-    apply \beta-reduction to |- *.
-    apply \iota-reduction to |- *.
+    leibniz
+      -> (Tree.Binary.Law.membership.case.recurrence &b Tree.Binary.Leaf &a Tree.Binary.Leaf),
+      -> (Tree.Binary.Law.membership.case.base &b)
+      in |- *.
     divide et impera.
     + intro h.
       match &h with | f | h' end; try? [quod est absurdum].
@@ -717,11 +717,10 @@ Proof.
       match &h with | e | f end; try? [quod est absurdum].
       ipso (_ \disj (&e \disj _)).
   - leibniz (insertion.case.recurrence &a &l &c &r) in |- *.
-    simpl.
     match (&a <=> &c) with | Less | Equal | Greater end |- k.
-    + simpl.
-      divide et impera.
+    + divide et impera.
       * intro h.
+        leibniz (Tree.Binary.Law.membership.case.recurrence &b (insert &a &l) &c &r) in &h.
         match &h with | m | rest end.
         --
           modus aequans &IHl, &m |- found.
@@ -735,6 +734,7 @@ Proof.
           modus aequans &IHl, (&e \disj _) |- m.
           disj &m, _.
         --
+          leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &c &r) in &h'.
           match &h' with | m | rest end.
           ++
             modus aequans &IHl, (_ \disj &m) |- m'.
@@ -742,7 +742,6 @@ Proof.
           ++ disj _, &rest.
     (* [a] is [c], already in the tree: [b = a] is [b = c]. *)
     + modus aequans (Ordered.Law.comparison.equality.specification &a &c), &k |- ac.
-      simpl.
       divide et impera.
       * intro h.
         disj _, &h.
@@ -752,9 +751,9 @@ Proof.
           trans &e, &ac |- bc.
           ipso (_ \disj (&bc \disj _)).
         -- ipso &present.
-    + simpl.
-      divide et impera.
+    + divide et impera.
       * intro h.
+        leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &c (insert &a &r)) in &h.
         match &h with | m | h' end.
         -- ipso (_ \disj (&m \disj _)).
         --
@@ -771,6 +770,7 @@ Proof.
           modus aequans &IHr, (&e \disj _) |- m.
           ipso (_ \disj (_ \disj &m)).
         --
+          leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &c &r) in &h1.
           match &h1 with | m | h2 end.
           ++ disj &m, _.
           ++
@@ -917,14 +917,13 @@ Theorem membership
   : \forall {A : \Universe} (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
       pop.minimum t = Some (m \product rest) ->
       \forall (b : A),
-        Tree.Binary.Contains b t \Biconditional b = m \Disjunction Tree.Binary.Contains b rest.
+        b \in t \Biconditional b = m \Disjunction b \in rest.
 Proof.
   intros A t.
   match &t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
   - quod est absurdum.
   - intros m rest.
     leibniz (popping.minimum.case.recurrence &l &a &r) in |- *.
-    simpl.
     match (pop.minimum &l) with | None | Some p end |- found.
     + intros e b.
       modus aequans (popping.minimum.absence.specification &l), &found |- empty.
@@ -936,9 +935,9 @@ Proof.
         <- &am,
         <- &rr
         in |- *.
-      simpl.
       divide et impera.
       * intro h.
+        leibniz (Tree.Binary.Law.membership.case.recurrence &b Tree.Binary.Leaf &a &r) in &h.
         match &h with | f | h' end; try? [quod est absurdum].
         ipso &h'.
       * intro h.
@@ -952,10 +951,10 @@ Proof.
         <- &mm,
         <- &nr
         in |- *.
-      simpl.
       let proof spec := &IHl &m' &l' (refl (Some (&m' \product &l'))) &b.
       divide et impera.
       * intro h.
+        leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &a &r) in &h.
         match &h with | inside | others end.
         --
           modus aequans &spec, &inside |- d.
@@ -969,6 +968,7 @@ Proof.
           modus aequans &spec, (&least \disj _) |- inside.
           disj &inside, _.
         --
+          leibniz (Tree.Binary.Law.membership.case.recurrence &b &l' &a &r) in &h'.
           match &h' with | kept | others end.
           ++
             modus aequans &spec, (_ \disj &kept) |- inside.
@@ -1020,7 +1020,7 @@ Proof.
         in |- *.
       simpl.
       let proof smaller := &IHl &m' &l' &lower (refl (Some (&m' \product &l'))).
-      lemma inside : Tree.Binary.Contains &m' &l.
+      lemma inside : &m' \in &l.
       {
         modus aequans
           (popping.minimum.membership &l &m' &l' &found &m'), ((refl &m') \disj _)
@@ -1077,7 +1077,7 @@ Proof.
       modus aequans
         (Tree.Binary.Law.quantification.all.specification (\fun (b : &A) . &R b &a) &l), &below
         |- each.
-      lemma every : \forall (x : &A), Tree.Binary.Contains x &l' -> &R x &a.
+      lemma every : \forall (x : &A), x \in &l' -> &R x &a.
       {
         intros x member.
         modus aequans (popping.minimum.membership &l &m' &l' &found &x), (_ \disj &member) |-
@@ -1086,7 +1086,7 @@ Proof.
       }
       let proof after
         : Tree.Binary.All (\fun (b : &A) . &R b &a) &l'
-          \Biconditional (\forall (x : &A), Tree.Binary.Contains x &l' -> &R x &a)
+          \Biconditional (\forall (x : &A), x \in &l' -> &R x &a)
         := Tree.Binary.Law.quantification.all.specification (\fun (b : &A) . &R b &a) &l'.
       modus aequans &after, &every |- smaller.
       ipso (&smaller \conj (&above \conj (&kept \conj &upper))).
@@ -1101,15 +1101,14 @@ Module joining. (* Tree.Bst.Law.joining *)
 (* Tree.Bst.Law.joining.membership *)
 Theorem membership
   : \forall {A : \Universe} (l : Tree.Binary A) (r : Tree.Binary A) (b : A),
-      Tree.Binary.Contains b (join l r)
-        \Biconditional Tree.Binary.Contains b l \Disjunction Tree.Binary.Contains b r.
+      b \in join l r
+        \Biconditional b \in l \Disjunction b \in r.
 Proof.
   intros A l r b.
   unfold join in |- *.
   match (pop.minimum &r) with | None | Some p end |- found.
   - modus aequans (popping.minimum.absence.specification &r), &found |- empty.
     leibniz &empty in |- *.
-    simpl.
     divide et impera.
     + intro h.
       disj &h, _.
@@ -1117,10 +1116,10 @@ Proof.
       match &h with | m | f end; try? [quod est absurdum].
       ipso &m.
   - match &p with | m r' end.
-    simpl.
     let proof spec := popping.minimum.membership &r &m &r' &found &b.
     divide et impera.
     + intro h.
+      leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &m &r') in &h.
       match &h with | inside | rest end.
       * disj &inside, _.
       * ipso (_ \disj (modus aequans &spec, &rest)).
@@ -1149,7 +1148,7 @@ Proof.
   - ipso &lower.
   - match &p with | m r' end.
     simpl.
-    lemma inside : Tree.Binary.Contains &m &r.
+    lemma inside : &m \in &r.
     {
       modus aequans
         (popping.minimum.membership &r &m &r' &found &m), ((refl &m) \disj _)
@@ -1190,7 +1189,7 @@ Lemma loop
             match (a <=> b) with
             | Comparison.Less    => go l (\fun (l' : Tree.Binary A) . k (Tree.Binary.Node l' b r))
             | Comparison.Equal   => k (join l r)
-            | Comparison.Greater => go r (\fun (r' : Tree.Binary A) . k (Tree.Binary.Node l b r'))
+            | Comparison.Greater => go r (k \compose Tree.Binary.Node l b)
             end
         end)
         t k
@@ -1252,13 +1251,12 @@ Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (b : A) (t : Tree.Binary A),
         Ordered R t ->
-        (Tree.Binary.Contains b (remove a t)
-          \Biconditional Tree.Binary.Contains b t \Conjunction (\neg (b = a))).
+        (b \in remove a t
+          \Biconditional b \in t \Conjunction (\neg (b = a))).
 Proof.
   intros A E R O a b t.
   match &t with | Leaf | Node (l by IHl) c (r by IHr) end by Tree.Binary.induction.
   - intro o.
-    simpl.
     divide et impera.
     + quod est absurdum.
     + intro h.
@@ -1278,13 +1276,12 @@ Proof.
       (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R &c x) &r), &above
       |- over.
     leibniz (removal.case.recurrence &a &l &c &r) in |- *.
-    simpl.
     match (&a <=> &c) with | Less | Equal | Greater end |- k.
     (* [a] is below [c]: it is removed from the left subtree. *)
     + modus aequans (Ordered.Law.comparison.strict.specification &a &c), &k |- ac.
-      simpl.
       divide et impera.
       * intro h.
+        leibniz (Tree.Binary.Law.membership.case.recurrence &b (remove &a &l) &c &r) in &h.
         match &h with | m | h' end.
         --
           modus aequans &left, &m |- both.
@@ -1314,6 +1311,7 @@ Proof.
             ipso ((_ \disj (_ \disj &m)) \conj &differs).
       * intro h.
         match &h with | present differs end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &c &r) in &present.
         match &present with | m | rest end.
         --
           modus aequans &left, (&m \conj &differs) |- kept.
@@ -1352,6 +1350,7 @@ Proof.
           ipso ((_ \disj (_ \disj &m)) \conj &differs).
       * intro h.
         match &h with | present differs end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &c &r) in &present.
         match &present with | m | rest end.
         -- ipso (modus aequans &joined, (&m \disj _)).
         --
@@ -1363,9 +1362,9 @@ Proof.
     (* [a] is above [c]: it is removed from the right subtree. *)
     + modus aequans
         (Ordered.Law.comparison.strict.transposition.specification &a &c), &k |- ca.
-      simpl.
       divide et impera.
       * intro h.
+        leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &c (remove &a &r)) in &h.
         match &h with | m | h' end.
         --
           lemma differs : \neg (&b = &a).
@@ -1395,6 +1394,7 @@ Proof.
             ipso ((_ \disj (_ \disj &inside)) \conj &differs).
       * intro h.
         match &h with | present differs end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &c &r) in &present.
         match &present with | m | rest end.
         -- disj &m, _.
         --
@@ -1432,7 +1432,7 @@ Proof.
       modus aequans
         (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R x &c) &l), &below
         |- under.
-      lemma every : \forall (x : &A), Tree.Binary.Contains x (remove &a &l) -> &R x &c.
+      lemma every : \forall (x : &A), x \in remove &a &l -> &R x &c.
       {
         intros x member.
         modus aequans (removal.membership &a &x &l &lower), &member |- both.
@@ -1441,7 +1441,7 @@ Proof.
       }
       let proof after
         : Tree.Binary.All (\fun (x : &A) . &R x &c) (remove &a &l)
-          \Biconditional (\forall (x : &A), Tree.Binary.Contains x (remove &a &l) -> &R x &c)
+          \Biconditional (\forall (x : &A), x \in remove &a &l -> &R x &c)
         := Tree.Binary.Law.quantification.all.specification
           (\fun (x : &A) . &R x &c) (remove &a &l).
       modus aequans &after, &every |- smaller.
@@ -1457,7 +1457,7 @@ Proof.
       modus aequans
         (Tree.Binary.Law.quantification.all.specification (\fun (x : &A) . &R &c x) &r), &above
         |- over.
-      lemma every : \forall (x : &A), Tree.Binary.Contains x (remove &a &r) -> &R &c x.
+      lemma every : \forall (x : &A), x \in remove &a &r -> &R &c x.
       {
         intros x member.
         modus aequans (removal.membership &a &x &r &upper), &member |- both.
@@ -1466,7 +1466,7 @@ Proof.
       }
       let proof after
         : Tree.Binary.All (\fun (x : &A) . &R &c x) (remove &a &r)
-          \Biconditional (\forall (x : &A), Tree.Binary.Contains x (remove &a &r) -> &R &c x)
+          \Biconditional (\forall (x : &A), x \in remove &a &r -> &R &c x)
         := Tree.Binary.Law.quantification.all.specification
           (\fun (x : &A) . &R &c x) (remove &a &r).
       modus aequans &after, &every |- larger.
@@ -1481,8 +1481,8 @@ End removal. (* Tree.Bst.Law.removal *)
 Lemma order_decomposition
   : \forall {A : \Universe} {R : A -> A -> \Prop} (l : Tree.Binary A) (b : A) (r : Tree.Binary A),
       Ordered R (Tree.Binary.Node l b r)
-      -> (\forall (c : A), Tree.Binary.Contains c l -> R c b)
-        \Conjunction (\forall (c : A), Tree.Binary.Contains c r -> R b c)
+      -> (\forall (c : A), c \in l -> R c b)
+        \Conjunction (\forall (c : A), c \in r -> R b c)
         \Conjunction Ordered R l
         \Conjunction Ordered R r.
 Proof.
@@ -1591,20 +1591,15 @@ Module absence. (* Tree.Bst.Law.minimum.absence *)
 (* Tree.Bst.Law.minimum.absence.specification *)
 Theorem specification
   : \forall {A : \Universe} (t : Tree.Binary A),
-      minimum t = None \Biconditional (\forall (a : A), \neg Tree.Binary.Contains a t).
+      minimum t = None \Biconditional (\forall (a : A), a \notin t).
 Proof.
   intros A t.
   match &t with | Leaf | Node l x r end.
-  - apply \delta-reduction Tree.Binary.Contains to |- *.
-    apply \iota-reduction to |- *.
-    apply \beta-reduction to |- *.
-    apply \iota-reduction to |- *.
-    divide et impera.
+  - divide et impera.
     + quod est absurdum.
     + intro n.
       quod idem est.
   - leibniz (minimum.case.recurrence &l &x &r) in |- *.
-    simpl.
     divide et impera.
     + match (minimum &l) with | None | Some y end |- found; intro e; ex &e quodlibet.
     + intro n.
@@ -1619,8 +1614,8 @@ Theorem specification
       (a : A) (t : Tree.Binary A),
         Ordered R t
         -> (minimum t = Some a
-            \Biconditional Tree.Binary.Contains a t
-                \Conjunction (\forall (b : A), Tree.Binary.Contains b t
+            \Biconditional a \in t
+                \Conjunction (\forall (b : A), b \in t
                   -> Closure.Reflexive R a b)).
 Proof.
   intros A E R O a t.
@@ -1637,7 +1632,6 @@ Proof.
     match &rest with | above rest' end.
     match &rest' with | ol or end.
     leibniz (minimum.case.recurrence &l &x &r) in |- *.
-    simpl.
     match (minimum &l) with | None | Some y end |- found.
     + modus aequans (minimum.absence.specification &l), &found |- empty.
       divide et impera.
@@ -1646,11 +1640,11 @@ Proof.
         leibniz (symm &xa) in |- *.
         lemma least
           : \forall (b : &A),
-              Tree.Binary.Contains b (Tree.Binary.Node &l &x &r) -> Closure.Reflexive &R &x b.
+              b \in Tree.Binary.Node &l &x &r -> Closure.Reflexive &R &x b.
         {
           intros b m.
-          simpl &m.
           apply \delta-reduction Closure.Reflexive to |- *.
+          leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &x &r) in &m.
           match &m with | mb | m' end.
           - ex (&empty &b &mb) quodlibet.
           - match &m' with | same | mr end.
@@ -1661,6 +1655,7 @@ Proof.
         ipso ((_ \disj ((refl &x) \disj _)) \conj &least).
       * intro d.
         match &d with | m least end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &x &r) in &m.
         match &m with | ml | m' end.
         -- ex (&empty &a &ml) quodlibet.
         --
@@ -1679,10 +1674,10 @@ Proof.
         leibniz (symm &ya) in |- *.
         lemma least
           : \forall (b : &A),
-              Tree.Binary.Contains b (Tree.Binary.Node &l &x &r) -> Closure.Reflexive &R &y b.
+              b \in Tree.Binary.Node &l &x &r -> Closure.Reflexive &R &y b.
         {
           intros b m.
-          simpl &m.
+          leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &x &r) in &m.
           match &m with | mb | m' end.
           - ipso (&below' &b &mb).
           - apply \delta-reduction Closure.Reflexive to |- *.
@@ -1697,10 +1692,11 @@ Proof.
         ipso ((&my \disj _) \conj &least).
       * intro d.
         match &d with | m least end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &x &r) in &m.
         match &m with | ml | m' end.
         --
           lemma inside
-            : \forall (b : &A), Tree.Binary.Contains b &l -> Closure.Reflexive &R &a b.
+            : \forall (b : &A), b \in &l -> Closure.Reflexive &R &a b.
           {
             intros b mb.
             ipso (&least &b (&mb \disj _)).
@@ -1778,20 +1774,15 @@ Module absence. (* Tree.Bst.Law.maximum.absence *)
 (* Tree.Bst.Law.maximum.absence.specification *)
 Theorem specification
   : \forall {A : \Universe} (t : Tree.Binary A),
-      maximum t = None \Biconditional (\forall (a : A), \neg Tree.Binary.Contains a t).
+      maximum t = None \Biconditional (\forall (a : A), a \notin t).
 Proof.
   intros A t.
   match &t with | Leaf | Node l x r end.
-  - apply \delta-reduction Tree.Binary.Contains to |- *.
-    apply \iota-reduction to |- *.
-    apply \beta-reduction to |- *.
-    apply \iota-reduction to |- *.
-    divide et impera.
+  - divide et impera.
     + quod est absurdum.
     + intro n.
       quod idem est.
   - leibniz (maximum.case.recurrence &l &x &r) in |- *.
-    simpl.
     divide et impera.
     + match (maximum &r) with | None | Some y end |- found; intro e; ex &e quodlibet.
     + intro n.
@@ -1806,8 +1797,8 @@ Theorem specification
       (a : A) (t : Tree.Binary A),
         Ordered R t
         -> (maximum t = Some a
-            \Biconditional Tree.Binary.Contains a t
-                \Conjunction (\forall (b : A), Tree.Binary.Contains b t
+            \Biconditional a \in t
+                \Conjunction (\forall (b : A), b \in t
                   -> Closure.Reflexive R b a)).
 Proof.
   intros A E R O a t.
@@ -1824,7 +1815,6 @@ Proof.
     match &rest with | above rest' end.
     match &rest' with | ol or end.
     leibniz (maximum.case.recurrence &l &x &r) in |- *.
-    simpl.
     match (maximum &r) with | None | Some y end |- found.
     + modus aequans (maximum.absence.specification &r), &found |- empty.
       divide et impera.
@@ -1833,11 +1823,11 @@ Proof.
         leibniz (symm &xa) in |- *.
         lemma greatest
           : \forall (b : &A),
-              Tree.Binary.Contains b (Tree.Binary.Node &l &x &r) -> Closure.Reflexive &R b &x.
+              b \in Tree.Binary.Node &l &x &r -> Closure.Reflexive &R b &x.
         {
           intros b m.
-          simpl &m.
           apply \delta-reduction Closure.Reflexive to |- *.
+          leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &x &r) in &m.
           match &m with | mb | m' end.
           - ipso (_ \disj (&below &b &mb)).
           - match &m' with | same | mr end.
@@ -1848,6 +1838,7 @@ Proof.
         ipso ((_ \disj ((refl &x) \disj _)) \conj &greatest).
       * intro d.
         match &d with | m greatest end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &x &r) in &m.
         match &m with | ml | m' end.
         --
           let proof xa := &greatest &x (_ \disj ((refl &x) \disj _)).
@@ -1866,10 +1857,10 @@ Proof.
         leibniz (symm &ya) in |- *.
         lemma greatest
           : \forall (b : &A),
-              Tree.Binary.Contains b (Tree.Binary.Node &l &x &r) -> Closure.Reflexive &R b &y.
+              b \in Tree.Binary.Node &l &x &r -> Closure.Reflexive &R b &y.
         {
           intros b m.
-          simpl &m.
+          leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &x &r) in &m.
           match &m with | mb | m' end.
           - apply \delta-reduction Closure.Reflexive to |- *.
             let proof facto := Ordered.transitivity &b &x &y (&below &b &mb) (&above &y &my).
@@ -1883,6 +1874,7 @@ Proof.
         ipso ((_ \disj (_ \disj &my)) \conj &greatest).
       * intro d.
         match &d with | m greatest end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &x &r) in &m.
         match &m with | ml | m' end.
         --
           let proof ya := &greatest &y (_ \disj (_ \disj &my)).
@@ -1896,7 +1888,7 @@ Proof.
             ex (closure_exclusion &x &y (&above &y &my) &yx) quodlibet.
           ++
             lemma inside
-              : \forall (b : &A), Tree.Binary.Contains b &r -> Closure.Reflexive &R b &a.
+              : \forall (b : &A), b \in &r -> Closure.Reflexive &R b &a.
             {
               intros b mb.
               ipso (&greatest &b (_ \disj (_ \disj &mb))).
@@ -1994,7 +1986,7 @@ Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (k : A) (t : Tree.Binary A),
         Ordered R t
-        -> (floor k t = None \Biconditional (\forall (a : A), Tree.Binary.Contains a t -> R k a)).
+        -> (floor k t = None \Biconditional (\forall (a : A), a \in t -> R k a)).
 Proof.
   intros A E R O k t.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) end by Tree.Binary.induction.
@@ -2008,11 +2000,11 @@ Proof.
     match &rest with | above rest' end.
     match &rest' with | ol or end.
     leibniz (floor.case.recurrence &k &l &x &r) in |- *.
-    simpl.
     match (&k <=> &x) with | Less | Equal | Greater end |- c.
     + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification &k &x), &c.
       divide et impera.
       * intros e a m.
+        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &x &r) in &m.
         match &m with | ml | m' end.
         --
           modus aequans (&IHl &ol), &e |- every.
@@ -2026,7 +2018,7 @@ Proof.
             let proof facto := Ordered.transitivity &k &x &a &kx (&above &a &mr).
             ipso facto.
       * intro every.
-        lemma left : \forall (a : &A), Tree.Binary.Contains a &l -> &R &k a.
+        lemma left : \forall (a : &A), a \in &l -> &R &k a.
         {
           intros a m.
           ipso (&every &a (&m \disj _)).
@@ -2057,10 +2049,10 @@ Theorem specification
       (k : A) (a : A) (t : Tree.Binary A),
         Ordered R t
         -> (floor k t = Some a
-            \Biconditional Tree.Binary.Contains a t
+            \Biconditional a \in t
                 \Conjunction Closure.Reflexive R a k
                 \Conjunction (\forall (b : A),
-                                Tree.Binary.Contains b t -> R a b -> \neg Closure.Reflexive R b k)).
+                                b \in t -> R a b -> \neg Closure.Reflexive R b k)).
 Proof.
   intros A E R O k a t.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) end by Tree.Binary.induction.
@@ -2075,7 +2067,6 @@ Proof.
     match &rest with | above rest' end.
     match &rest' with | ol or end.
     leibniz (floor.case.recurrence &k &l &x &r) in |- *.
-    simpl.
     match (&k <=> &x) with | Less | Equal | Greater end |- c.
     + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification &k &x), &c.
       divide et impera.
@@ -2085,11 +2076,11 @@ Proof.
         match &rest2 with | ak between end.
         lemma beyond
           : \forall (b : &A),
-              Tree.Binary.Contains b (Tree.Binary.Node &l &x &r)
+              b \in Tree.Binary.Node &l &x &r
               -> &R &a b -> \neg Closure.Reflexive &R b &k.
         {
           intros b m g.
-          simpl &m.
+          leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &x &r) in &m.
           match &m with | mb | m' end.
           - ipso (&between &b &mb &g).
           - match &m' with | same | mb end.
@@ -2102,11 +2093,12 @@ Proof.
       * intro d.
         match &d with | m rest2 end.
         match &rest2 with | ak between end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &x &r) in &m.
         match &m with | ml | m' end.
         --
           lemma inside
             : \forall (b : &A),
-                Tree.Binary.Contains b &l -> &R &a b -> \neg Closure.Reflexive &R b &k.
+                b \in &l -> &R &a b -> \neg Closure.Reflexive &R b &k.
           {
             intros b mb g.
             ipso (&between &b (&mb \disj _) &g).
@@ -2133,7 +2125,7 @@ Proof.
         leibniz (symm &xa) in |- *.
         lemma beyond
           : \forall (b : &A),
-              Tree.Binary.Contains b (Tree.Binary.Node &l &x &r)
+              b \in Tree.Binary.Node &l &x &r
               -> &R &x b -> \neg Closure.Reflexive &R b &k.
         {
           intros b m g.
@@ -2144,6 +2136,7 @@ Proof.
       * intro d.
         match &d with | m rest2 end.
         match &rest2 with | ak between end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &x &r) in &m.
         match &m with | ml | m' end.
         -- ex (&between &x (_ \disj ((refl &x) \disj _)) (&below &a &ml) &xk) quodlibet.
         --
@@ -2165,11 +2158,11 @@ Proof.
           modus aequans (floor.absence.specification &k &r &or), &found |- higher.
           lemma beyond
             : \forall (b : &A),
-                Tree.Binary.Contains b (Tree.Binary.Node &l &x &r)
+                b \in Tree.Binary.Node &l &x &r
                 -> &R &x b -> \neg Closure.Reflexive &R b &k.
           {
             intros b m g.
-            simpl &m.
+            leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &x &r) in &m.
             match &m with | mb | m' end.
             - let proof bx := &below &b &mb.
               ex (Order.Partial.Strict.Law.asymmetry &b &x &bx &g) quodlibet.
@@ -2186,11 +2179,11 @@ Proof.
           match &rest2 with | ak between end.
           lemma beyond
             : \forall (b : &A),
-                Tree.Binary.Contains b (Tree.Binary.Node &l &x &r)
+                b \in Tree.Binary.Node &l &x &r
                 -> &R &a b -> \neg Closure.Reflexive &R b &k.
           {
             intros b m g.
-            simpl &m.
+            leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &x &r) in &m.
             match &m with | mb | m' end.
             - let proof bx := &below &b &mb.
               let proof xa := &above &a &mr.
@@ -2206,6 +2199,7 @@ Proof.
       * intro d.
         match &d with | m rest2 end.
         match &rest2 with | ak between end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &x &r) in &m.
         match &m with | ml | m' end.
         --
           let proof xk' := &between &x (_ \disj ((refl &x) \disj _)) (&below &a &ml).
@@ -2214,7 +2208,7 @@ Proof.
           match &m' with | same | mr end.
           ++
             leibniz &same in &between |- *.
-            lemma higher : \forall (b : &A), Tree.Binary.Contains b &r -> &R &k b.
+            lemma higher : \forall (b : &A), b \in &r -> &R &k b.
             {
               intros b mb.
               let proof n := &between &b (_ \disj (_ \disj &mb)) (&above &b &mb).
@@ -2226,7 +2220,7 @@ Proof.
           ++
             lemma inside
               : \forall (b : &A),
-                  Tree.Binary.Contains b &r -> &R &a b -> \neg Closure.Reflexive &R b &k.
+                  b \in &r -> &R &a b -> \neg Closure.Reflexive &R b &k.
             {
               intros b mb g.
               ipso (&between &b (_ \disj (_ \disj &mb)) &g).
@@ -2328,7 +2322,7 @@ Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (k : A) (t : Tree.Binary A),
         Ordered R t
-        -> (ceiling k t = None \Biconditional (\forall (a : A), Tree.Binary.Contains a t -> R a k)).
+        -> (ceiling k t = None \Biconditional (\forall (a : A), a \in t -> R a k)).
 Proof.
   intros A E R O k t.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) end by Tree.Binary.induction.
@@ -2342,7 +2336,6 @@ Proof.
     match &rest with | above rest' end.
     match &rest' with | ol or end.
     leibniz (ceiling.case.recurrence &k &l &x &r) in |- *.
-    simpl.
     match (&k <=> &x) with | Less | Equal | Greater end |- c.
     + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification &k &x), &c.
       divide et impera.
@@ -2362,6 +2355,7 @@ Proof.
         := modus aequans (Ordered.Law.comparison.strict.transposition.specification &k &x), &c.
       divide et impera.
       * intros e a m.
+        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &x &r) in &m.
         match &m with | ml | m' end.
         --
           let proof facto := Ordered.transitivity &a &x &k (&below &a &ml) &xk.
@@ -2375,7 +2369,7 @@ Proof.
             modus aequans (&IHr &or), &e |- every.
             ipso (&every &a &mr).
       * intro every.
-        lemma right : \forall (a : &A), Tree.Binary.Contains a &r -> &R a &k.
+        lemma right : \forall (a : &A), a \in &r -> &R a &k.
         {
           intros a m.
           ipso (&every &a (_ \disj (_ \disj &m))).
@@ -2391,10 +2385,10 @@ Theorem specification
       (k : A) (a : A) (t : Tree.Binary A),
         Ordered R t
         -> (ceiling k t = Some a
-            \Biconditional Tree.Binary.Contains a t
+            \Biconditional a \in t
                 \Conjunction Closure.Reflexive R k a
                 \Conjunction (\forall (b : A),
-                                Tree.Binary.Contains b t -> R b a -> \neg Closure.Reflexive R k b)).
+                                b \in t -> R b a -> \neg Closure.Reflexive R k b)).
 Proof.
   intros A E R O k a t.
   match &t with | Leaf | Node (l by IHl) x (r by IHr) end by Tree.Binary.induction.
@@ -2409,7 +2403,6 @@ Proof.
     match &rest with | above rest' end.
     match &rest' with | ol or end.
     leibniz (ceiling.case.recurrence &k &l &x &r) in |- *.
-    simpl.
     match (&k <=> &x) with | Less | Equal | Greater end |- c.
     + let proof kx := modus aequans (Ordered.Law.comparison.strict.specification &k &x), &c.
       divide et impera.
@@ -2421,11 +2414,11 @@ Proof.
           modus aequans (ceiling.absence.specification &k &l &ol), &found |- lower.
           lemma beyond
             : \forall (b : &A),
-                Tree.Binary.Contains b (Tree.Binary.Node &l &x &r)
+                b \in Tree.Binary.Node &l &x &r
                 -> &R b &x -> \neg Closure.Reflexive &R &k b.
           {
             intros b m g.
-            simpl &m.
+            leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &x &r) in &m.
             match &m with | mb | m' end.
             - ipso (closure_exclusion &b &k (&lower &b &mb)).
             - match &m' with | same | mr end.
@@ -2442,11 +2435,11 @@ Proof.
           match &rest2 with | ak between end.
           lemma beyond
             : \forall (b : &A),
-                Tree.Binary.Contains b (Tree.Binary.Node &l &x &r)
+                b \in Tree.Binary.Node &l &x &r
                 -> &R b &a -> \neg Closure.Reflexive &R &k b.
           {
             intros b m g.
-            simpl &m.
+            leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &x &r) in &m.
             match &m with | mb | m' end.
             - ipso (&between &b &mb &g).
             - match &m' with | same | mb end.
@@ -2462,11 +2455,12 @@ Proof.
       * intro d.
         match &d with | m rest2 end.
         match &rest2 with | ak between end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &x &r) in &m.
         match &m with | ml | m' end.
         --
           lemma inside
             : \forall (b : &A),
-                Tree.Binary.Contains b &l -> &R b &a -> \neg Closure.Reflexive &R &k b.
+                b \in &l -> &R b &a -> \neg Closure.Reflexive &R &k b.
           {
             intros b mb g.
             ipso (&between &b (&mb \disj _) &g).
@@ -2478,7 +2472,7 @@ Proof.
           match &m' with | same | mr end.
           ++
             leibniz &same in &between |- *.
-            lemma lower : \forall (b : &A), Tree.Binary.Contains b &l -> &R b &k.
+            lemma lower : \forall (b : &A), b \in &l -> &R b &k.
             {
               intros b mb.
               let proof n := &between &b (&mb \disj _) (&below &b &mb).
@@ -2502,7 +2496,7 @@ Proof.
         leibniz (symm &xa) in |- *.
         lemma beyond
           : \forall (b : &A),
-              Tree.Binary.Contains b (Tree.Binary.Node &l &x &r)
+              b \in Tree.Binary.Node &l &x &r
               -> &R b &x -> \neg Closure.Reflexive &R &k b.
         {
           intros b m g.
@@ -2513,6 +2507,7 @@ Proof.
       * intro d.
         match &d with | m rest2 end.
         match &rest2 with | ak between end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &x &r) in &m.
         match &m with | ml | m' end.
         --
           leibniz &kx in &ak.
@@ -2532,11 +2527,11 @@ Proof.
         match &rest2 with | ak between end.
         lemma beyond
           : \forall (b : &A),
-              Tree.Binary.Contains b (Tree.Binary.Node &l &x &r)
+              b \in Tree.Binary.Node &l &x &r
               -> &R b &a -> \neg Closure.Reflexive &R &k b.
         {
           intros b m g.
-          simpl &m.
+          leibniz (Tree.Binary.Law.membership.case.recurrence &b &l &x &r) in &m.
           match &m with | mb | m' end.
           - let proof bk := Ordered.transitivity &b &x &k (&below &b &mb) &xk.
             ipso (closure_exclusion &b &k &bk).
@@ -2549,6 +2544,7 @@ Proof.
       * intro d.
         match &d with | m rest2 end.
         match &rest2 with | ak between end.
+        leibniz (Tree.Binary.Law.membership.case.recurrence &a &l &x &r) in &m.
         match &m with | ml | m' end.
         --
           let proof ak' := Ordered.transitivity &a &x &k (&below &a &ml) &xk.
@@ -2561,7 +2557,7 @@ Proof.
           ++
             lemma inside
               : \forall (b : &A),
-                  Tree.Binary.Contains b &r -> &R b &a -> \neg Closure.Reflexive &R &k b.
+                  b \in &r -> &R b &a -> \neg Closure.Reflexive &R &k b.
             {
               intros b mb g.
               ipso (&between &b (_ \disj (_ \disj &mb)) &g).

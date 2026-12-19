@@ -3,6 +3,7 @@
  *)
 
 From Principia Require Import Algebra.Monoid.
+From Principia Require Import Algebra.Projection.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Coding.Machine.Bit.
 From Principia Require Import Coding.Machine.Byte.
@@ -10,6 +11,8 @@ From Principia Require Import Coding.Machine.Unsigned.U32.
 From Principia Require Import Coding.Machine.Word.W32.
 From Principia Require Import Coding.Text.Ascii.
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
 From Principia Require Import Types.Collection.List.
@@ -21,12 +24,12 @@ From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Functor.
 From Principia Require Import Types.Typeclass.Hash.
 From Principia Require Import Types.Typeclass.Hasher.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
@@ -450,7 +453,13 @@ Notation "x >= y" := (PrecedesOrEqualTo y x) (only parsing)
 Notation "'(<)'" := Precedes (only parsing)
   : principia_utf8_scope.
 #[global]
+Notation "'(>)'" := (\swap Precedes) (only parsing)
+  : principia_utf8_scope.
+#[global]
 Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
+  : principia_utf8_scope.
+#[global]
+Notation "'(>=)'" := (\swap PrecedesOrEqualTo) (only parsing)
   : principia_utf8_scope.
 
 (* Utf8.equal_to *)
@@ -464,8 +473,8 @@ Module hash. (* Utf8.hash *)
 (* Utf8.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> Utf8 -> S -> S] *)
 Definition absorb :=
-  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (x : Utf8) (s : S) .
-  U32.hash.absorb (x \into U32) s.
+  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} .
+    (U32.hash.absorb \compose (\into U32) : Utf8 -> S -> S).
 
 End hash. (* Utf8.hash *)
 
@@ -717,7 +726,7 @@ Proof.
    *)
   lemma agreement
     : (\into Utf8) \map (&c \into Option Ascii)
-      = (\fun (_ : Ascii) . &c) \map (&c \into Option Ascii).
+      = ((\left) &c) \map (&c \into Option Ascii).
   {
     match &c with
     | OneByte x p | TwoBytes x y p | ThreeBytes x y z p | FourBytes x y z w p
@@ -1656,9 +1665,7 @@ Instance Utf8_String_into_list_byte
 #[export]
 Instance List_Byte_into_option_utf8_string
   : \List[Byte] \Into Option String :=
-  {| Into.into :=
-      \fun (l : \List[Byte]) .
-        Utf8.String.introduction \map (list.from.bytes l) |}.
+  {| Into.into := (\map) Utf8.String.introduction \compose list.from.bytes |}.
 
 (* Every character of an [Ascii.String], read as Latin-1. *)
 #[export]
@@ -1756,6 +1763,9 @@ Definition concat := \fun (s : String) (t : String) .
 #[global]
 Notation "s ++ t" := (concat s t) (only parsing)
   : principia_utf8_string_scope.
+#[global]
+Notation "( ++ )" := concat (only parsing)
+  : principia_utf8_string_scope.
 
 (* The number of characters, which is not the number of bytes. *)
 (* Utf8.String.length *)
@@ -1768,18 +1778,16 @@ Instance Utf8_String_sized
   {| Sized.cardinality := length |}.
 
 (* [c] is a character of [s]. *)
-(* Utf8.String.Contains *)
-(* [Utf8 -> String -> \Prop] *)
-Definition Contains := \fun (c : Utf8) (s : String) . List.Contains c (s \into \List[Utf8]).
-
-Module test. (* Utf8.String.test *)
+#[export]
+Instance Utf8_String_membership
+  : Membership String Utf8 :=
+  {| Membership.BelongsTo :=
+      \fun (c : Utf8) (s : String) . c \in (s \into \List[Utf8]) |}.
 
 (* Whether [c] is a character of [s]. *)
-(* Utf8.String.test.member *)
+(* Utf8.String.belongs_to *)
 (* [Utf8 -> String -> \Bool] *)
-Definition member := \fun (c : Utf8) (s : String) . List.test.member c (s \into \List[Utf8]).
-
-End test. (* Utf8.String.test *)
+Definition belongs_to := \fun (c : Utf8) (s : String) . List.belongs_to c (s \into \List[Utf8]).
 
 Module case. (* Utf8.String.case *)
 
@@ -1832,8 +1840,8 @@ Module hash. (* Utf8.String.hash *)
 (* Utf8.String.hash.absorb *)
 (* [\forall {S : \Universe} {Code : \Universe}, Hasher S Code -> String -> S -> S] *)
 Definition absorb :=
-  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} (t : String) (s : S) .
-  List.hash.absorb Utf8.hash.absorb (t \into \List[Utf8]) s.
+  \fun {S : \Universe} {Code : \Universe} {H : Hasher S Code} .
+    (List.hash.absorb Utf8.hash.absorb \compose (\into \List[Utf8]) : String -> S -> S).
 
 End hash. (* Utf8.String.hash *)
 
@@ -1870,7 +1878,13 @@ Notation "s >= t" := (PrecedesOrEqualTo t s) (only parsing)
 Notation "'(<)'" := Precedes (only parsing)
   : principia_utf8_string_scope.
 #[global]
+Notation "'(>)'" := (\swap Precedes) (only parsing)
+  : principia_utf8_string_scope.
+#[global]
 Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
+  : principia_utf8_string_scope.
+#[global]
+Notation "'(>=)'" := (\swap PrecedesOrEqualTo) (only parsing)
   : principia_utf8_string_scope.
 
 (* A string walks as the list of its characters, the first character first. *)
@@ -1962,7 +1976,7 @@ Lemma loop
               end
           end)
           l r
-        = (\fun (k : \List[Utf8]) . List.fold.left (\fun (u : \List[Utf8]) (c : Utf8) . c :: u) k r)
+        = (\fun (k : \List[Utf8]) . List.fold.left (\swap (::)) k r)
             \map (list.from.bytes l))
       \Conjunction
       (\forall (y : Byte) (r : \List[Utf8]),
@@ -2000,7 +2014,7 @@ Lemma loop
               end
           end)
           (y :: l) r
-        = (\fun (k : \List[Utf8]) . List.fold.left (\fun (u : \List[Utf8]) (c : Utf8) . c :: u) k r)
+        = (\fun (k : \List[Utf8]) . List.fold.left (\swap (::)) k r)
             \map (list.from.bytes (y :: l)))
       \Conjunction
       (\forall (y : Byte) (z : Byte) (r : \List[Utf8]),
@@ -2038,7 +2052,7 @@ Lemma loop
               end
           end)
           (y :: z :: l) r
-        = (\fun (k : \List[Utf8]) . List.fold.left (\fun (u : \List[Utf8]) (c : Utf8) . c :: u) k r)
+        = (\fun (k : \List[Utf8]) . List.fold.left (\swap (::)) k r)
             \map (list.from.bytes (y :: z :: l)))
       \Conjunction
       (\forall (y : Byte) (z : Byte) (w : Byte) (r : \List[Utf8]),
@@ -2076,7 +2090,7 @@ Lemma loop
               end
           end)
           (y :: z :: w :: l) r
-        = (\fun (k : \List[Utf8]) . List.fold.left (\fun (u : \List[Utf8]) (c : Utf8) . c :: u) k r)
+        = (\fun (k : \List[Utf8]) . List.fold.left (\swap (::)) k r)
             \map (list.from.bytes (y :: z :: w :: l))).
 Proof.
   intro l.
@@ -2176,25 +2190,25 @@ Theorem recurrence
   : \forall (x : Byte) (l1 : \List[Byte]),
       list.from.bytes (x :: l1)
       = match ((x :: []) \into Option Utf8) with
-        | Some c => (List.Cons c) \map (list.from.bytes l1)
+        | Some c => ((::) c) \map (list.from.bytes l1)
         | None =>
             match l1 with
             | [] => None
             | y :: l2 =>
                 match ((x :: y :: []) \into Option Utf8) with
-                | Some c => (List.Cons c) \map (list.from.bytes l2)
+                | Some c => ((::) c) \map (list.from.bytes l2)
                 | None =>
                     match l2 with
                     | [] => None
                     | z :: l3 =>
                         match ((x :: y :: z :: []) \into Option Utf8) with
-                        | Some c => (List.Cons c) \map (list.from.bytes l3)
+                        | Some c => ((::) c) \map (list.from.bytes l3)
                         | None =>
                             match l3 with
                             | [] => None
                             | w :: l4 =>
                                 match ((x :: y :: z :: w :: []) \into Option Utf8) with
-                                | Some c => (List.Cons c) \map (list.from.bytes l4)
+                                | Some c => ((::) c) \map (list.from.bytes l4)
                                 | None => None
                                 end
                             end
@@ -2237,7 +2251,7 @@ End case. (* Utf8.String.Law.conversion.bytes.case *)
 Lemma prefix
   : \forall (c : Utf8) (rest : \List[Byte]),
       list.from.bytes ((c \into \List[Byte]) ++ rest)
-      = (List.Cons c) \map (list.from.bytes rest).
+      = ((::) c) \map (list.from.bytes rest).
 Proof.
   intros c rest.
   match &c with
@@ -2486,7 +2500,7 @@ Lemma loop
         | Literal.DEC.Unsigned.Eight d' => go d' ("8"%utf8c :: r)
         | Literal.DEC.Unsigned.Nine d'  => go d' ("9"%utf8c :: r)
         end) d r
-      = List.fold.left (\fun (u : \List[Utf8]) (c : Utf8) . c :: u)
+      = List.fold.left (\swap (::))
           ((interpret.dec d) \into \List[Utf8]) r.
 Proof.
   intro d.
@@ -2776,7 +2790,7 @@ Lemma loop
             end
         end)
         l r
-      = (\fun (k : \List[Ascii]) . List.fold.left (\fun (u : \List[Ascii]) (a : Ascii) . a :: u) k r)
+      = (\fun (k : \List[Ascii]) . List.fold.left (\swap (::)) k r)
           \map (list.into.ascii l).
 Proof.
   intro l.
@@ -2808,7 +2822,7 @@ Theorem recurrence
   : \forall (c : Utf8) (rest : \List[Utf8]),
       list.into.ascii (c :: rest)
       = match (c \into Option Ascii) with
-        | Some a => (List.Cons a) \map (list.into.ascii rest)
+        | Some a => ((::) a) \map (list.into.ascii rest)
         | None => None
         end.
 Proof.
@@ -2926,8 +2940,6 @@ Theorem length : \forall (s : Ascii.String),
   \cardinality (s \into String) = \cardinality s.
 Proof.
   intros s.
-  unfold (\cardinality _), Utf8_String_sized in |- *.
-  unfold length in |- *.
   ipso (List.Law.mapping.preservation.length (\into Utf8) (&s \into \List[Ascii])).
 Qed.
 
@@ -2943,12 +2955,21 @@ Module conversion := conversion1 <+ conversion2. (* Utf8.String.Law.conversion *
 
 Module membership. (* Utf8.String.Law.membership *)
 
-(* Utf8.String.Law.membership.reflection *)
-Theorem reflection : \forall (c : Utf8) (s : String),
-  Assert (test.member c s) \Biconditional Contains c s.
+(* Utf8.String.Law.membership.specification *)
+Theorem specification
+  : \forall (c : Utf8) (s : String),
+      c \in s \Biconditional c \in (s \into \List[Utf8]).
 Proof.
   intros c s.
-  unfold test.member, Contains in |- *.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
+(* Utf8.String.Law.membership.reflection *)
+Theorem reflection : \forall (c : Utf8) (s : String),
+  Assert (belongs_to c s) \Biconditional c \in s.
+Proof.
+  intros c s.
+  unfold belongs_to in |- *.
   ipso (List.Law.membership.reflection &c (&s \into \List[Utf8])).
 Qed.
 
@@ -3004,6 +3025,13 @@ End concatenation. (* Utf8.String.Law.concatenation *)
 
 Module length. (* Utf8.String.Law.length *)
 
+(* Utf8.String.Law.length.specification *)
+Theorem specification : \forall (s : String), \cardinality s = length s.
+Proof.
+  intro s.
+  quod idem est.
+Qed.
+
 Module additivity. (* Utf8.String.Law.length.additivity *)
 
 Module over. (* Utf8.String.Law.length.additivity.over *)
@@ -3014,10 +3042,9 @@ Theorem concatenation
       \cardinality (s ++ t)%utf8 = (\cardinality s \add \cardinality t).
 Proof.
   intros s t.
-  unfold (\cardinality _), Utf8_String_sized in |- *.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  unfold length, concat in |- *.
+  unfold concat in |- *.
   ipso (List.Law.length.additivity.over.concatenation &l1 &l2).
 Qed.
 
@@ -3039,9 +3066,8 @@ Module preservation. (* Utf8.String.Law.casing.en.upper.preservation *)
 Theorem length : \forall (s : String), \cardinality (case.en.upper s) = \cardinality s.
 Proof.
   intros s.
-  unfold (\cardinality _), Utf8_String_sized in |- *.
   match &s with | introduction l end.
-  unfold length, case.en.upper in |- *.
+  unfold case.en.upper in |- *.
   ipso (List.Law.mapping.preservation.length Utf8.case.en.upper &l).
 Qed.
 
@@ -3079,9 +3105,8 @@ Module preservation. (* Utf8.String.Law.casing.en.lower.preservation *)
 Theorem length : \forall (s : String), \cardinality (case.en.lower s) = \cardinality s.
 Proof.
   intros s.
-  unfold (\cardinality _), Utf8_String_sized in |- *.
   match &s with | introduction l end.
-  unfold length, case.en.lower in |- *.
+  unfold case.en.lower in |- *.
   ipso (List.Law.mapping.preservation.length Utf8.case.en.lower &l).
 Qed.
 
@@ -3123,9 +3148,8 @@ Theorem specification
       (\forsome (c : Utf8), get s i = Some c) \Biconditional (i < \cardinality s)%nat0_fast.
 Proof.
   intros s i.
-  unfold (\cardinality _), Utf8_String_sized in |- *.
   match &s with | introduction l end.
-  unfold get, length in |- *.
+  unfold get in |- *.
   ipso (List.Law.indexing.specification &i &l).
 Qed.
 
@@ -3139,7 +3163,6 @@ Proof.
   intros s t i h.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  unfold (\cardinality _), Utf8_String_sized, length in &h.
   unfold get, concat in |- *.
   ipso (List.Law.indexing.left.invariance &i &l1 &l2 &h).
 Qed.
@@ -3154,10 +3177,9 @@ Theorem translation
       get (s ++ t)%utf8 (\cardinality s \add i) = get t i.
 Proof.
   intros s t i.
-  unfold (\cardinality _), Utf8_String_sized in |- *.
   match &s with | introduction l1 end.
   match &t with | introduction l2 end.
-  unfold get, length, concat in |- *.
+  unfold get, concat in |- *.
   ipso (List.Law.indexing.right.translation &i &l1 &l2).
 Qed.
 
@@ -3171,7 +3193,7 @@ Module substring. (* Utf8.String.Law.substring *)
 Theorem identity : \forall (s : String), substring s Nat0.Fast.Zero (\cardinality s) = s.
 Proof.
   intros s.
-  unfold (\cardinality _), Utf8_String_sized in |- *.
+  leibniz (length.specification &s) in |- *.
   match &s with | introduction l end.
   unfold substring, length in |- *.
   leibniz (conversion.list.computation &l) in |- *.
@@ -3189,7 +3211,10 @@ Theorem length
       = \min len (Nat0.Fast.sub.saturating (\cardinality s) start).
 Proof.
   intros s start len.
-  unfold (\cardinality _), Utf8_String_sized in |- *.
+  leibniz
+    -> (length.specification (substring &s &start &len)),
+    -> (length.specification &s)
+    in |- *.
   match &s with | introduction l end.
   unfold length, substring in |- *.
   leibniz
@@ -3356,6 +3381,11 @@ Existing Instance Utf8.Utf8_hash.
 #[export]
 Existing Instance Utf8.Utf8_ordered.
 
+#[export]
+Instance Utf8_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Utf8.Precedes) (\min) (\max) :=
+  Ordered.Law.lattice.distributivity.
+
 
 Export (notations) Utf8.String.
 
@@ -3403,6 +3433,4 @@ Instance Utf8_String_concat_monoid
    ; Monoid.identity := Utf8.String.Law.concatenation.identity |}.
 
 #[export]
-Instance Utf8_String_container
-  : Container Utf8.String Utf8 :=
-  {| Container.Contains := Utf8.String.Contains |}.
+Existing Instance Utf8.String.Utf8_String_membership.

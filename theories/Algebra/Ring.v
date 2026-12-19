@@ -248,7 +248,7 @@ Module Law. (* Ring.Homomorphism.Law *)
 Theorem identity
   : \forall {A : \Universe} {add : A -> A -> A} {zero : A} {negate : A -> A}
       {mul : A -> A -> A} {one : A},
-      Homomorphism add zero negate mul one add zero negate mul one (\fun (x : A) . x).
+      Homomorphism add zero negate mul one add zero negate mul one (\identity).
 Proof.
   intros A add zero negate mul one.
   ipso {| semi_ring_homomorphism :=Semi.Ring.Homomorphism.Law.identity |}.
@@ -264,7 +264,7 @@ Theorem composition
       Homomorphism add zero negate mul one add' zero' negate' mul' one' f
       -> Homomorphism add' zero' negate' mul' one' add'' zero'' negate'' mul'' one'' g
       -> Homomorphism add zero negate mul one add'' zero'' negate'' mul'' one''
-           (\fun (x : A) . g (f x)).
+           (g \compose f).
 Proof.
   intros A B C add zero negate mul one add' zero' negate' mul' one'
     add'' zero'' negate'' mul'' one'' f g F G.

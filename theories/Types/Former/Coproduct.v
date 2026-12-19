@@ -215,7 +215,7 @@ Module left. (* Coproduct.Law.mapping.left *)
 (* Coproduct.Law.mapping.left.identity *)
 Theorem identity
   : \forall {A : \Universe} {B : \Universe} (cp : Coproduct A B),
-      map.left (\fun (a : A) . a) cp = cp.
+      map.left (\identity) cp = cp.
 Proof.
   intros A B cp.
   match cp with | a | b end; quod idem est.
@@ -225,7 +225,7 @@ Qed.
 Theorem composition
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe}
       (f : A -> C) (g : C -> D) (cp : Coproduct A B),
-      map.left g (map.left f cp) = map.left (\fun (a : A) . g (f a)) cp.
+      map.left g (map.left f cp) = map.left (g \compose f) cp.
 Proof.
   intros A B C D f g cp.
   match cp with | a | b end; quod idem est.
@@ -238,7 +238,7 @@ Module right. (* Coproduct.Law.mapping.right *)
 (* Coproduct.Law.mapping.right.identity *)
 Theorem identity
   : \forall {A : \Universe} {B : \Universe} (cp : Coproduct A B),
-      map.right (\fun (b : B) . b) cp = cp.
+      map.right (\identity) cp = cp.
 Proof.
   intros A B cp.
   match cp with | a | b end; quod idem est.
@@ -248,7 +248,7 @@ Qed.
 Theorem composition
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe}
       (f : B -> C) (g : C -> D) (cp : Coproduct A B),
-      map.right g (map.right f cp) = map.right (\fun (b : B) . g (f b)) cp.
+      map.right g (map.right f cp) = map.right (g \compose f) cp.
 Proof.
   intros A B C D f g cp.
   match cp with | a | b end; quod idem est.
@@ -269,7 +269,7 @@ Qed.
 (* Coproduct.Law.mapping.identity *)
 Theorem identity
   : \forall {A : \Universe} {B : \Universe} (cp : Coproduct A B),
-      map (\fun (a : A) . a) (\fun (b : B) . b) cp = cp.
+      map (\identity) (\identity) cp = cp.
 Proof.
   intros A B cp.
   match cp with | a | b end; quod idem est.
@@ -281,7 +281,7 @@ Theorem composition
       {F : \Universe}
       (f1 : A -> C) (f2 : B -> D) (g1 : C -> E) (g2 : D -> F) (cp : Coproduct A B),
       map g1 g2 (map f1 f2 cp)
-      = map (\fun (a : A) . g1 (f1 a)) (\fun (b : B) . g2 (f2 b)) cp.
+      = map (g1 \compose f1) (g2 \compose f2) cp.
 Proof.
   intros A B C D E F f1 f2 g1 g2 cp.
   match cp with | a | b end; quod idem est.
@@ -314,7 +314,7 @@ Qed.
 Theorem naturality
   : \forall {A : \Universe} {B : \Universe} {C : \Universe} {D : \Universe}
       (f : A -> C) (g : B -> C) (h : C -> D) (cp : Coproduct A B),
-      h (copair f g cp) = copair (\fun (a : A) . h (f a)) (\fun (b : B) . h (g b)) cp.
+      h (copair f g cp) = copair (h \compose f) (h \compose g) cp.
 Proof.
   intros A B C D f g h cp.
   match cp with | a | b end; quod idem est.
@@ -388,6 +388,8 @@ Existing Instance Coproduct.Coproduct_hash.
 
 #[global]
 Notation "A \Coproduct B" := (Coproduct A B).
+#[global]
+Notation "( \Coproduct )" := Coproduct (only parsing).
 
 #[export]
 Instance Coproduct_bifunctor

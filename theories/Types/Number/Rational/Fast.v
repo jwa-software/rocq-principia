@@ -10,6 +10,8 @@ From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Ring.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
+From Principia Require Import Relation.Lattice.
 From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Tactic.SIMPL.
 From Principia Require Import Tactic.UNFOLD.
@@ -54,7 +56,7 @@ Module Fast. (* Rational.Fast *)
 Inductive T : \Universe :=
   | introduction
       : \forall (n : Bin.Signed) (d : Nat.Fast),
-          Assert (Nat0.Fast.coprime (Bin.Signed.abs n) (d \into \Nat0.Fast)) -> T.
+          Assert (Nat0.Fast.test.coprime (Bin.Signed.abs n) (d \into \Nat0.Fast)) -> T.
 
 #[export]
 Abbreviation Fast := T.
@@ -102,7 +104,7 @@ Theorem irreducibility
   : \forall (n : Bin.Signed) (d : \Nat.Fast) (g : \Nat.Fast) (d' : \Nat.Fast),
       Nat0.Fast.gcd (Bin.Signed.abs n) (d \into \Nat0.Fast) = (g \into \Nat0.Fast) ->
       ((d \into \Nat0.Fast) \div g) = (d' \into \Nat0.Fast) ->
-      Assert (Nat0.Fast.coprime (Bin.Signed.abs (n \div g)) (d' \into \Nat0.Fast)).
+      Assert (Nat0.Fast.test.coprime (Bin.Signed.abs (n \div g)) (d' \into \Nat0.Fast)).
 Proof.
   intros n d g d' eg ed.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in &eg, &ed.
@@ -122,7 +124,7 @@ Proof.
   leibniz &quotient in &lowest.
   leibniz &common in &lowest.
   lemma truth
-    : Nat0.Fast.coprime (Bin.Signed.abs (&n \div &g)) (&d' \into \Nat0.Fast) = true.
+    : Nat0.Fast.test.coprime (Bin.Signed.abs (&n \div &g)) (&d' \into \Nat0.Fast) = true.
   {
     leibniz
       -> (Nat0.Fast.Law.conversion.coprime
@@ -131,11 +133,11 @@ Proof.
       -> (Bin.Signed.Law.conversion.division &n &g)
       in |- *.
     lemma coprime
-      : Nat0.Coprime
+      : Nat0.CoprimeTo
           (Integer.abs ((&n \into \Integer) \div (&g \into \Nat)))
           (&d' \into \Nat \into \Nat0).
     {
-      unfold Nat0.Coprime in |- *.
+      unfold Nat0.CoprimeTo in |- *.
       leibniz
         -> (Nat0.Law.conversion.from.nat.computation (&d' \into \Nat)),
         -> (Nat0.Law.gcd.nat.specification
@@ -181,11 +183,11 @@ Definition make := \fun (n : Bin.Signed) (d : \Nat.Fast) .
         | Nat0.Fast.Positive d' =>
             \fun (ed : ((d \into \Nat0.Fast) \div g) = Nat0.Fast.Positive d') .
               Rational.Fast.introduction (n \div g) d'
-                (match Nat0.Fast.coprime (Bin.Signed.abs (n \div g)) (d' \into \Nat0.Fast)
+                (match Nat0.Fast.test.coprime (Bin.Signed.abs (n \div g)) (d' \into \Nat0.Fast)
                   as b return Assert b -> Assert b
                 with
                  | true  => \fun (_ : Assert true) . \verum
-                 | false => \fun (p : Assert false) . p
+                 | false => (\identity)
                  end (making.irreducibility n d g d' eg ed))
         end (Identity.reflexivity ((d \into \Nat0.Fast) \div g))
   end (Identity.reflexivity (Nat0.Fast.gcd (Bin.Signed.abs n) (d \into \Nat0.Fast))).
@@ -283,9 +285,15 @@ Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
 #[global]
 Notation "'(<)'" := LessThan (only parsing)
   : principia_rational_fast_scope.
+#[global]
+Notation "'(>)'" := (\swap LessThan) (only parsing)
+  : principia_rational_fast_scope.
 
 #[global]
 Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+  : principia_rational_fast_scope.
+#[global]
+Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
   : principia_rational_fast_scope.
 
 (* Rational.Fast.equal_to *)
@@ -479,7 +487,7 @@ Proof.
     -> (Bin.Signed.Law.conversion.magnitude &n)
     in &truth.
   modus aequans (Nat0.Law.coprimality.reflection _ _), &truth |- coprime.
-  unfold Nat0.Coprime in &coprime.
+  unfold Nat0.CoprimeTo in &coprime.
   ipso (Nat0.Law.positive.injectivity
           (trans (symm (Nat0.Law.gcd.nat.specification
                           (&d \into \Nat) (Integer.abs (&n \into \Integer)))), &coprime)).
@@ -571,12 +579,12 @@ Proof.
                 | Nat0.Fast.Positive d' =>
                     \fun (ed : ((&d \into \Nat0.Fast) \div g) = Nat0.Fast.Positive d') .
                       Rational.Fast.introduction (&n \div g) d'
-                        (match Nat0.Fast.coprime
+                        (match Nat0.Fast.test.coprime
                                 (Bin.Signed.abs (&n \div g)) (d' \into \Nat0.Fast)
                           as b return Assert b -> Assert b
                         with
                         | true  => \fun (_ : Assert true) . \verum
-                        | false => \fun (p : Assert false) . p
+                        | false => (\identity)
                         end (making.irreducibility &n &d g d' eg' ed))
                 end (Identity.reflexivity ((&d \into \Nat0.Fast) \div g))
           end eg) \into \Rational)
@@ -608,12 +616,12 @@ Proof.
             | Nat0.Fast.Positive d' =>
                 \fun (ed' : ((&d \into \Nat0.Fast) \div &g) = Nat0.Fast.Positive d') .
                   Rational.Fast.introduction (&n \div &g) d'
-                    (match Nat0.Fast.coprime
+                    (match Nat0.Fast.test.coprime
                             (Bin.Signed.abs (&n \div &g)) (d' \into \Nat0.Fast)
                       as b return Assert b -> Assert b
                     with
                     | true  => \fun (_ : Assert true) . \verum
-                    | false => \fun (p : Assert false) . p
+                    | false => (\identity)
                     end (making.irreducibility &n &d &g d' &eg ed'))
             end ed) \into \Rational)
           = Rational.make (&n \into \Integer) (&d \into \Nat).
@@ -788,13 +796,9 @@ Proof.
     in |- *.
   unfold inverse in |- *.
   match (Fast.numerator &x) with | p | | p end.
-  - unfold (_ \map _), Option.Option_functor, Option.map in |- *.
-    leibniz (conversion.making (Bin.Signed.Negative (Fast.denominator &x)) &p) in |- *.
-    quod idem est.
+  - ipso (congru Some, (conversion.making (Bin.Signed.Negative (Fast.denominator &x)) &p)).
   - quod idem est.
-  - unfold (_ \map _), Option.Option_functor, Option.map in |- *.
-    leibniz (conversion.making ((Fast.denominator &x) \into Bin.Signed) &p) in |- *.
-    quod idem est.
+  - ipso (congru Some, (conversion.making ((Fast.denominator &x) \into Bin.Signed) &p)).
 Qed.
 
 Module comparison. (* Rational.Fast.Law.conversion.comparison *)
@@ -950,13 +954,11 @@ Proof.
       in |- *.
     unfold reciprocal in |- *.
     match (inverse x) with | | y end |- e.
-    - unfold (_ \map _), Option.Option_functor, Option.map in c.
-      symm in c.
+    - symm in c.
       modus aequans (Rational.Law.inverse.definedness (x \into \Rational)), c |- z.
       leibniz (symm conversion.zero) in z.
       ex (n (conversion.injectivity z)) quodlibet.
-    - unfold (_ \map _), Option.Option_functor, Option.map in c.
-      symm in c.
+    - symm in c.
       ipso
         (Rational.Law.inverse.specification (x \into \Rational) (y \into \Rational) c).
   }
@@ -1273,6 +1275,11 @@ Instance Rational_Fast_ordered
    ; Ordered.irreflexivity := Rational.Fast.Law.order.strict.irreflexivity
    ; Ordered.transitivity  := Rational.Fast.Law.order.strict.transitivity
    ; Ordered.trichotomy    := Rational.Fast.Law.order.strict.trichotomy |}.
+
+#[export]
+Instance Rational_Fast_min_max_distributive_lattice
+  : Lattice.Distributive (Closure.Reflexive Rational.Fast.LessThan) (\min) (\max) :=
+  Ordered.Law.lattice.distributivity.
 
 (* The tests, [compare], [min] and [max] as the instances above write them, moved into
  * [Rational] by [mutatis mutandis] along the conversion into [Rational], an order embedding.

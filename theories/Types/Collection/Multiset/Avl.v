@@ -2,8 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
+From Principia Require Import Algebra.Projection.
 From Principia Require Import Core.All.
-From Principia Require Import Relation.Equivalence.
 From Principia Require Import Relation.Lattice.
 From Principia Require Import Relation.Reflexive.
 From Principia Require Import Relation.Symmetric.
@@ -24,14 +24,16 @@ From Principia Require Import Types.Number.Nat0.
 From Principia Require Import Types.Number.Nat0.Fast.
 From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.Comparable.
-From Principia Require Import Types.Typeclass.Container.
 From Principia Require Import Types.Typeclass.Emptiable.
 From Principia Require Import Types.Typeclass.Functor.
+From Principia Require Import Types.Typeclass.Inclusion.
 From Principia Require Import Types.Typeclass.Increment.
 From Principia Require Import Types.Typeclass.Into.
 From Principia Require Import Types.Typeclass.Iterable.
+From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Monad.
 From Principia Require Import Types.Typeclass.Ordered.
+From Principia Require Import Types.Typeclass.Setoid.Decidable.
 From Principia Require Import Types.Typeclass.Sized.
 
 #[local]
@@ -223,31 +225,31 @@ Definition difference
   end.
 
 (* Every element occurs in [x] at most as often as in [y]. *)
-(* Multiset.Avl.Included *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *   Ordered R -> Multiset.Avl A -> Multiset.Avl A -> \Prop]
- *)
-Definition Included
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
-      (y : Avl A) .
-  \forall (a : A), count a x <= count a y.
+#[export]
+Instance Multiset_Avl_inclusion
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Inclusion (Avl A) :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Inclusion.IncludedIn :=
+          \fun (x : Avl A) (y : Avl A) .
+            \forall (a : A), count a x <= count a y |}).
 
 (* [a] occurs in [x] at least once. *)
-(* Multiset.Avl.Contains *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *   Ordered R -> A -> Multiset.Avl A -> \Prop]
- *)
-Definition Contains
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
-      (x : Avl A) .
-  \neg (count a x = 0).
+#[export]
+Instance Multiset_Avl_membership
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Membership (Avl A) A :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Membership.BelongsTo :=
+          \fun (a : A) (x : Avl A) .
+            \neg (count a x = 0) |}).
 
 (* Every element occurs in [x] as often as in [y]. *)
-(* Multiset.Avl.Equivalent *)
+(* Multiset.Avl.EquivalentTo *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *   Ordered R -> Multiset.Avl A -> Multiset.Avl A -> \Prop]
  *)
-Definition Equivalent
+Definition EquivalentTo
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
       (y : Avl A) .
   \forall (a : A), count a x = count a y.
@@ -264,29 +266,25 @@ Definition equal_to
   | Multiset.Avl.introduction m1, Multiset.Avl.introduction m2 => Map.Avl.equal_to m1 m2
   end.
 
-Module test. (* Multiset.Avl.test *)
-
 (* Whether [a] occurs in [x] at least once. *)
-(* Multiset.Avl.test.member *)
+(* Multiset.Avl.belongs_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *   Ordered R -> A -> Multiset.Avl A -> \Bool]
  *)
-Definition member
+Definition belongs_to
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (x : Avl A) .
   Support.test 0 (count a x).
 
 (* [x] is a submultiset of [y] when nothing of [x] is left after [y] is taken away. *)
-(* Multiset.Avl.test.included *)
+(* Multiset.Avl.included_in *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *   Ordered R -> Multiset.Avl A -> Multiset.Avl A -> \Bool]
  *)
-Definition included
+Definition included_in
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
       (y : Avl A) .
   equal_to (difference x y) \empty.
-
-End test. (* Multiset.Avl.test *)
 
 (* Each element of [x] once. *)
 (* Multiset.Avl.distinct *)
@@ -297,7 +295,7 @@ Definition distinct
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A) .
   match x with
   | Multiset.Avl.introduction m =>
-      Multiset.Avl.introduction (Map.Avl.map (\fun (_ : Multiplicity) . Nat.Fast.Unity) m)
+      Multiset.Avl.introduction (Map.Avl.map ((\left) Nat.Fast.Unity) m)
   end.
 
 (* The occurrences of the elements [p] accepts. *)
@@ -336,7 +334,7 @@ Instance List_into_multiset_avl
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Into.into :=
         \fun (l : \List[A]) .
-          List.fold.left (\fun (x : Avl A) (a : A) . insert a x) \empty l |}).
+          List.fold.left (\swap insert) \empty l |}).
 
 (* The multiset of the elements written, each as often as it is written: [{ 1, 1, 2 }] holds
  * [1] twice.
@@ -391,7 +389,7 @@ Proof.
   - let proof d := modus aequans (Setoid.Decidable.Law.equality.refutation &a &u), &c.
     leibniz
       (Map.Avl.Law.insertion.independence &u &a &n &m
-        (\fun (e : &u = &a) . &d (Identity.symmetry e)))
+        (&d \compose Identity.symmetry))
       in |- *.
     quod idem est.
 Qed.
@@ -414,7 +412,7 @@ Proof.
   - let proof d := modus aequans (Setoid.Decidable.Law.equality.refutation &a &u), &c.
     leibniz
       (Map.Avl.Law.removal.independence &u &a &m
-        (\fun (e : &u = &a) . &d (Identity.symmetry e)))
+        (&d \compose Identity.symmetry))
       in |- *.
     quod idem est.
 Qed.
@@ -497,7 +495,7 @@ Proof.
   - intros acc elsewhere here s c.
     simpl &s.
     match &s with | head sorted end.
-    simpl &c.
+    leibniz (List.Law.membership.case.recurrence (&u \product &v) &q &l') in &c.
     match &c with | e | c' end.
     + leibniz (symm &e) in &head |- *.
       lemma rest : \forall (p : &A \Product &V), p \in &l' -> \neg (\pi_1 p = &u).
@@ -616,10 +614,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (x : Avl A) (x' : Avl A),
-      Equivalent x x' -> Equivalent (insert a x) (insert a x').
+      EquivalentTo x x' -> EquivalentTo (insert a x) (insert a x').
 Proof.
   intros A E R O a x x' h.
-  unfold Equivalent in &h |- *.
+  unfold EquivalentTo in &h |- *.
   intro u.
   leibniz
     -> (insertion.specification &a &x &u),
@@ -673,10 +671,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (x : Avl A) (x' : Avl A),
-      Equivalent x x' -> Equivalent (remove a x) (remove a x').
+      EquivalentTo x x' -> EquivalentTo (remove a x) (remove a x').
 Proof.
   intros A E R O a x x' h.
-  unfold Equivalent in &h |- *.
+  unfold EquivalentTo in &h |- *.
   intro u.
   leibniz
     -> (removal.specification &a &x &u),
@@ -710,10 +708,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (x' : Avl A) (y : Avl A) (y' : Avl A),
-      Equivalent x x' -> Equivalent y y' -> Equivalent (union x y) (union x' y').
+      EquivalentTo x x' -> EquivalentTo y y' -> EquivalentTo (union x y) (union x' y').
 Proof.
   intros A E R O x x' y y' hx hy.
-  unfold Equivalent in &hx, &hy |- *.
+  unfold EquivalentTo in &hx, &hy |- *.
   intro u.
   leibniz
     -> (union.specification &x &y &u),
@@ -759,10 +757,11 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (x' : Avl A) (y : Avl A) (y' : Avl A),
-      Equivalent x x' -> Equivalent y y' -> Equivalent (intersection x y) (intersection x' y').
+      EquivalentTo x x' -> EquivalentTo y y'
+      -> EquivalentTo (intersection x y) (intersection x' y').
 Proof.
   intros A E R O x x' y y' hx hy.
-  unfold Equivalent in &hx, &hy |- *.
+  unfold EquivalentTo in &hx, &hy |- *.
   intro u.
   leibniz
     -> (intersection.specification &x &y &u),
@@ -777,10 +776,10 @@ Qed.
 Theorem infimum
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (y : Avl A) (z : Avl A),
-      Included z (intersection x y) \Biconditional (Included z x \Conjunction Included z y).
+      z \included_in intersection x y
+      \Biconditional (z \included_in x \Conjunction z \included_in y).
 Proof.
   intros A E R O x y z.
-  unfold Included in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -840,10 +839,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (x' : Avl A) (y : Avl A) (y' : Avl A),
-      Equivalent x x' -> Equivalent y y' -> Equivalent (supremum x y) (supremum x' y').
+      EquivalentTo x x' -> EquivalentTo y y' -> EquivalentTo (supremum x y) (supremum x' y').
 Proof.
   intros A E R O x x' y y' hx hy.
-  unfold Equivalent in &hx, &hy |- *.
+  unfold EquivalentTo in &hx, &hy |- *.
   intro u.
   leibniz
     -> (supremum.specification &x &y &u),
@@ -858,10 +857,9 @@ Qed.
 Theorem characterization
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (y : Avl A) (z : Avl A),
-      Included (supremum x y) z \Biconditional (Included x z \Conjunction Included y z).
+      supremum x y \included_in z \Biconditional (x \included_in z \Conjunction y \included_in z).
 Proof.
   intros A E R O x y z.
-  unfold Included in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -895,12 +893,11 @@ Module distributivity. (* Multiset.Avl.Law.supremum.left.distributivity *)
 Theorem intersection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (y : Avl A) (z : Avl A),
-      Included (intersection x (supremum y z)) (supremum (intersection x y) (intersection x z))
-      \Conjunction Included (supremum (intersection x y) (intersection x z))
-                    (intersection x (supremum y z)).
+      intersection x (supremum y z) \included_in supremum (intersection x y) (intersection x z)
+      \Conjunction supremum (intersection x y) (intersection x z)
+                    \included_in intersection x (supremum y z).
 Proof.
   intros A E R O x y z.
-  unfold Included in |- *.
   divide et impera.
   - intro u.
     leibniz
@@ -913,7 +910,7 @@ Proof.
     let proof d
       := Lattice.Distributive.Law.meeting.left.distributivity.over.joining
         (count &u &x) (count &u &y) (count &u &z).
-    unfold Lattice.Equivalent in &d.
+    unfold Lattice.EquivalentTo in &d.
     match &d with | forth _ end.
     ipso &forth.
   - intro u.
@@ -927,7 +924,7 @@ Proof.
     let proof d
       := Lattice.Distributive.Law.meeting.left.distributivity.over.joining
         (count &u &x) (count &u &y) (count &u &z).
-    unfold Lattice.Equivalent in &d.
+    unfold Lattice.EquivalentTo in &d.
     match &d with | _ back end.
     ipso &back.
 Qed.
@@ -973,7 +970,7 @@ Proof.
     end; try? [quod idem est].
     ipso
       (Map.Avl.Law.insertion.independence &u &k &c &acc
-        (\fun (e : &u = &k) . &d (Identity.symmetry e))).
+        (&d \compose Identity.symmetry)).
   }
   lemma here
     : \forall (acc : Map.Avl &A Multiplicity) (acc' : Map.Avl &A Multiplicity) (n : Multiplicity),
@@ -1047,10 +1044,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (x' : Avl A) (y : Avl A) (y' : Avl A),
-      Equivalent x x' -> Equivalent y y' -> Equivalent (difference x y) (difference x' y').
+      EquivalentTo x x' -> EquivalentTo y y' -> EquivalentTo (difference x y) (difference x' y').
 Proof.
   intros A E R O x x' y y' hx hy.
-  unfold Equivalent in &hx, &hy |- *.
+  unfold EquivalentTo in &hx, &hy |- *.
   intro u.
   leibniz
     -> (difference.specification &x &y &u),
@@ -1068,10 +1065,10 @@ Module equivalence. (* Multiset.Avl.Law.equivalence *)
 (* Multiset.Avl.Law.equivalence.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (x : Avl A), Equivalent x x.
+      (x : Avl A), EquivalentTo x x.
 Proof.
   intros A E R O x.
-  unfold Equivalent in |- *.
+  unfold EquivalentTo in |- *.
   intro a.
   quod idem est.
 Qed.
@@ -1080,10 +1077,10 @@ Qed.
 Theorem symmetry
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (y : Avl A),
-      Equivalent x y -> Equivalent y x.
+      EquivalentTo x y -> EquivalentTo y x.
 Proof.
   intros A E R O x y h.
-  unfold Equivalent in &h |- *.
+  unfold EquivalentTo in &h |- *.
   intro a.
   ipso (Identity.symmetry (&h &a)).
 Qed.
@@ -1092,10 +1089,10 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (y : Avl A) (z : Avl A),
-      Equivalent x y -> Equivalent y z -> Equivalent x z.
+      EquivalentTo x y -> EquivalentTo y z -> EquivalentTo x z.
 Proof.
   intros A E R O x y z xy yz.
-  unfold Equivalent in &xy, &yz |- *.
+  unfold EquivalentTo in &xy, &yz |- *.
   intro a.
   ipso (Identity.transitivity (&xy &a) (&yz &a)).
 Qed.
@@ -1108,7 +1105,7 @@ Module equality. (* Multiset.Avl.Law.equality *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (y : Avl A),
-      equal_to x y = true \Biconditional Equivalent x y.
+      equal_to x y = true \Biconditional EquivalentTo x y.
 Proof.
   intros A E R O x y.
   match &x with | introduction m1 end.
@@ -1117,16 +1114,16 @@ Proof.
   divide et impera.
   - intro h.
     let proof k := modus aequans &r, &h.
-    unfold Map.Avl.Equivalent in &k.
-    unfold Equivalent in |- *.
+    unfold Map.Avl.EquivalentTo in &k.
+    unfold EquivalentTo in |- *.
     intro a.
     unfold count in |- *.
     leibniz (&k &a) in |- *.
     quod idem est.
   - intro h.
-    lemma k : Map.Avl.Equivalent &m1 &m2.
+    lemma k : Map.Avl.EquivalentTo &m1 &m2.
     {
-      unfold Map.Avl.Equivalent in |- *.
+      unfold Map.Avl.EquivalentTo in |- *.
       intro a.
       let proof e := &h &a.
       unfold count in &e.
@@ -1148,20 +1145,31 @@ End equality. (* Multiset.Avl.Law.equality *)
 
 Module inclusion. (* Multiset.Avl.Law.inclusion *)
 
+(* Multiset.Avl.Law.inclusion.specification *)
+Theorem specification
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : Avl A) (y : Avl A),
+      x \included_in y
+      \Biconditional (\forall (a : A), count a x <= count a y).
+Proof.
+  intros A E R O x y.
+  ipso (Biconditional.Law.reflexivity _).
+Qed.
+
 (* Multiset.Avl.Law.inclusion.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (y : Avl A),
-      test.included x y = true \Biconditional (\forall (a : A), count a x <= count a y).
+      included_in x y = true \Biconditional (\forall (a : A), count a x <= count a y).
 Proof.
   intros A E R O x y.
   let proof r
-    : test.included &x &y = true \Biconditional Equivalent (difference &x &y) \empty
+    : included_in &x &y = true \Biconditional EquivalentTo (difference &x &y) \empty
     := equality.reflection (difference &x &y) \empty.
   divide et impera.
   - intros i a.
     modus aequans &r, &i |- k.
-    unfold Equivalent in &k.
+    unfold EquivalentTo in &k.
     let proof e
       : count &a (difference &x &y) = count &a \empty
       := &k &a.
@@ -1172,9 +1180,9 @@ Proof.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in &e |- *.
     ipso (modus aequans (Nat0.Law.subtraction.saturating.zero.specification _ _), &e).
   - intro l.
-    lemma k : Equivalent (difference &x &y) \empty.
+    lemma k : EquivalentTo (difference &x &y) \empty.
     {
-      unfold Equivalent in |- *.
+      unfold EquivalentTo in |- *.
       intro a.
       leibniz
         -> (difference.specification &x &y &a),
@@ -1190,10 +1198,9 @@ Qed.
 (* Multiset.Avl.Law.inclusion.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (x : Avl A), Included x x.
+      (x : Avl A), x \included_in x.
 Proof.
   intros A E R O x.
-  unfold Included in |- *.
   intro a.
   ipso (Closure.Reflexive.Law.reflexivity (count &a &x)).
 Qed.
@@ -1202,10 +1209,9 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (y : Avl A) (z : Avl A),
-      Included x y -> Included y z -> Included x z.
+      x \included_in y -> y \included_in z -> x \included_in z.
 Proof.
   intros A E R O x y z xy yz.
-  unfold Included in &xy, &yz |- *.
   intro a.
   ipso (Closure.Reflexive.Law.transitivity _ _ _ (&xy &a) (&yz &a)).
 Qed.
@@ -1213,10 +1219,9 @@ Qed.
 (* Multiset.Avl.Law.inclusion.bottom *)
 Theorem bottom
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (x : Avl A), Included \empty x.
+      (x : Avl A), \empty \included_in x.
 Proof.
   intros A E R O x.
-  unfold Included in |- *.
   intro a.
   leibniz (empty.counting &a) in |- *.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
@@ -1231,22 +1236,23 @@ Module membership. (* Multiset.Avl.Law.membership *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (x : Avl A),
-      test.member a x = true \Biconditional \neg (count a x = 0).
+      a \in x \Biconditional \neg (count a x = 0).
 Proof.
   intros A E R O a x.
-  ipso (Support.Law.testing.reflection 0 (count &a &x)).
+  ipso (Biconditional.Law.reflexivity _).
 Qed.
 
 (* Multiset.Avl.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (x : Avl A),
-      Assert (test.member a x) \Biconditional Contains a x.
+      Assert (belongs_to a x) \Biconditional a \in x.
 Proof.
   intros A E R O a x.
   ipso
     (Biconditional.Law.transitivity
-      (Assert.Law.specification (test.member &a &x)) (membership.specification &a &x)).
+      (Assert.Law.specification (belongs_to &a &x))
+      (Support.Law.testing.reflection 0 (count &a &x))).
 Qed.
 
 End membership. (* Multiset.Avl.Law.membership *)
@@ -1257,12 +1263,12 @@ Module distinct. (* Multiset.Avl.Law.distinct *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (u : A),
-      count u (distinct x) = Support.iverson 0 1 (test.member u x).
+      count u (distinct x) = Support.iverson 0 1 (belongs_to u x).
 Proof.
   intros A E R O x u.
   match &x with | introduction m end.
-  unfold distinct, test.member, count in |- *.
-  leibniz (Map.Avl.Law.mapping.search (\fun (_ : Multiplicity) . Nat.Fast.Unity) &u &m) in |- *.
+  unfold distinct, belongs_to, count in |- *.
+  leibniz (Map.Avl.Law.mapping.search ((\left) Nat.Fast.Unity) &u &m) in |- *.
   match (Map.Avl.find &u &m) with | | n end; quod idem est.
 Qed.
 
@@ -1270,16 +1276,16 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (x' : Avl A),
-      Equivalent x x' -> Equivalent (distinct x) (distinct x').
+      EquivalentTo x x' -> EquivalentTo (distinct x) (distinct x').
 Proof.
   intros A E R O x x' h.
-  unfold Equivalent in &h |- *.
+  unfold EquivalentTo in &h |- *.
   intro u.
   leibniz
     -> (distinct.specification &x &u),
     -> (distinct.specification &x' &u)
     in |- *.
-  unfold test.member in |- *.
+  unfold belongs_to in |- *.
   leibniz (&h &u) in |- *.
   quod idem est.
 Qed.
@@ -1319,10 +1325,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (p : A -> \Bool) (x : Avl A) (x' : Avl A),
-      Equivalent x x' -> Equivalent (filter p x) (filter p x').
+      EquivalentTo x x' -> EquivalentTo (filter p x) (filter p x').
 Proof.
   intros A E R O p x x' h.
-  unfold Equivalent in &h |- *.
+  unfold EquivalentTo in &h |- *.
   intro u.
   leibniz
     -> (filtering.specification &p &x &u),
@@ -1336,16 +1342,28 @@ End filtering. (* Multiset.Avl.Law.filtering *)
 
 Module size. (* Multiset.Avl.Law.size *)
 
+(* Multiset.Avl.Law.size.specification *)
+Theorem specification
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A),
+      \cardinality x = size x.
+Proof.
+  intros A E R O x.
+  quod idem est.
+Qed.
+
 (* Multiset.Avl.Law.size.congruence *)
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (x' : Avl A),
-      Equivalent x x' -> \cardinality x = \cardinality x'.
+      EquivalentTo x x' -> \cardinality x = \cardinality x'.
 Proof.
   intros A E R O x x' h.
+  leibniz
+    -> (size.specification &x),
+    -> (size.specification &x')
+    in |- *.
   match &x with | introduction m1 end.
   match &x' with | introduction m2 end.
-  unfold (\cardinality _), Multiset_Avl_sized in |- *.
   unfold size in |- *.
   lemma k
     : Map.Avl.Annotated.Coincident 0
@@ -1369,9 +1387,13 @@ Theorem additivity
       \cardinality (union x y) = \cardinality x \add \cardinality y.
 Proof.
   intros A E R O x y.
+  leibniz
+    -> (size.specification (union &x &y)),
+    -> (size.specification &x),
+    -> (size.specification &y)
+    in |- *.
   match &x with | introduction m1 end.
   match &y with | introduction m2 end.
-  unfold (\cardinality _), Multiset_Avl_sized in |- *.
   unfold size, union in |- *.
   lemma k
     : Map.Avl.Annotated.Coincident 0
@@ -1407,9 +1429,9 @@ Theorem insertion
       \cardinality (insert a x) = (\increment \cardinality x).
 Proof.
   intros A E R O a x.
-  lemma k : Equivalent (insert &a &x) (union (singleton &a) &x).
+  lemma k : EquivalentTo (insert &a &x) (union (singleton &a) &x).
   {
-    unfold Equivalent in |- *.
+    unfold EquivalentTo in |- *.
     intro u.
     leibniz
       -> (insertion.specification &a &x &u),
@@ -1422,13 +1444,12 @@ Proof.
     -> (size.congruence (insert &a &x) (union (singleton &a) &x) &k),
     -> (size.additivity (singleton &a) &x)
     in |- *.
-  unfold (\cardinality _), Multiset_Avl_sized in |- *.
   let proof o
-    : size (singleton &a) = 1
+    : \cardinality (singleton &a) = 1
     := Identity.reflexivity _.
   leibniz &o in |- *.
   mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
-  ipso (symm (Nat0.Law.incrementation.specification ((size &x) \into \Nat0))).
+  ipso (symm (Nat0.Law.incrementation.specification ((\cardinality &x) \into \Nat0))).
 Qed.
 
 End size. (* Multiset.Avl.Law.size *)
@@ -1444,7 +1465,7 @@ Module accumulator. (* Multiset.Avl.Law.conversion.from.accumulator *)
 Lemma generality
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (u : A) (l : \List[A]) (x : Avl A),
-      count u (List.fold.left (\fun (y : Avl A) (a : A) . insert a y) x l)
+      count u (List.fold.left (\swap insert) x l)
       = count u x \add List.count (\fun (b : A) . (b == u)) l.
 Proof.
   intros A E R O u l.
@@ -1455,8 +1476,8 @@ Proof.
     ipso &r.
   - intro x.
     let proof f
-      : List.fold.left (\fun (y : Avl &A) (b : &A) . insert b y) &x (&a :: &l')
-        = List.fold.left (\fun (y : Avl &A) (b : &A) . insert b y) (insert &a &x) &l'
+      : List.fold.left (\swap insert) &x (&a :: &l')
+        = List.fold.left (\swap insert) (insert &a &x) &l'
       := Identity.reflexivity _.
     let proof e
       : List.count (\fun (b : &A) . (b == &u)) (&a :: &l')
@@ -1621,47 +1642,46 @@ Existing Instance Multiset.Avl.Multiset_Avl_iterable.
 Existing Instance Multiset.Avl.Multiset_Avl_sized.
 
 #[export]
+Existing Instance Multiset.Avl.Multiset_Avl_inclusion.
+
+#[export]
 Existing Instance Multiset.Avl.Multiset_Avl_emptiable.
 
 (* A multiset contains the elements that occur in it at least once. *)
 #[export]
-Instance Multiset_Avl_container
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
-      {O : Ordered R}, Container (Multiset.Avl A) A :=
-  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Container.Contains := @Multiset.Avl.Contains A E R O |}).
+Existing Instance Multiset.Avl.Multiset_Avl_membership.
 
 #[export]
-Instance Multiset_Avl_Equivalent_equivalence
+Instance Multiset_Avl_EquivalentTo_setoid
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Equivalence (@Multiset.Avl.Equivalent A E R O) :=
+      Setoid (@Multiset.Avl.EquivalentTo A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Equivalence.reflexivity :=
+    ({| Setoid.reflexivity :=
           {| Reflexive.reflexivity := Multiset.Avl.Law.equivalence.reflexivity |}
-      ; Equivalence.symmetry :=
+      ; Setoid.symmetry :=
           {| Symmetric.symmetry := Multiset.Avl.Law.equivalence.symmetry |}
-      ; Equivalence.transitivity :=
+      ; Setoid.transitivity :=
           {| Transitive.transitivity := Multiset.Avl.Law.equivalence.transitivity |} |}).
 
 (* Two multisets are equivalent when every element occurs in both as often, which [==]
  * decides.
  *)
 #[export]
-Instance Multiset_Avl_Equivalent_setoid_decidable
+Instance Multiset_Avl_EquivalentTo_setoid_decidable
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      \Setoid.Decidable (@Multiset.Avl.Equivalent A E R O) :=
+      \Setoid.Decidable (@Multiset.Avl.EquivalentTo A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Setoid.Decidable.equal_to := @Multiset.Avl.equal_to A E R O
       ; Setoid.Decidable.reflection := @Multiset.Avl.Law.equality.reflection A E R O |}).
 
-(* Under [Included], [intersection] is the greatest lower bound and [supremum] the least upper
+(* Under inclusion, [intersection] is the greatest lower bound and [supremum] the least upper
  * bound.
  *)
 #[export]
 Instance Multiset_Avl_intersection_supremum_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Lattice (@Multiset.Avl.Included A E R O) (@Multiset.Avl.intersection A E R O)
-        (@Multiset.Avl.supremum A E R O) :=
+      Lattice ((\included_in) : Multiset.Avl A -> Multiset.Avl A -> \Prop)
+        (@Multiset.Avl.intersection A E R O) (@Multiset.Avl.supremum A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.pre_order :=
           {| Order.Pre.reflexivity :=
@@ -1675,7 +1695,7 @@ Instance Multiset_Avl_intersection_supremum_lattice
 #[export]
 Instance Multiset_Avl_intersection_supremum_bounded_below_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Lattice.Bounded.Below (@Multiset.Avl.Included A E R O)
+      Lattice.Bounded.Below ((\included_in) : Multiset.Avl A -> Multiset.Avl A -> \Prop)
         (@Multiset.Avl.intersection A E R O) (@Multiset.Avl.supremum A E R O)
         \empty :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
@@ -1685,7 +1705,7 @@ Instance Multiset_Avl_intersection_supremum_bounded_below_lattice
 #[export]
 Instance Multiset_Avl_intersection_supremum_distributive_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Lattice.Distributive (@Multiset.Avl.Included A E R O)
+      Lattice.Distributive ((\included_in) : Multiset.Avl A -> Multiset.Avl A -> \Prop)
         (@Multiset.Avl.intersection A E R O) (@Multiset.Avl.supremum A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Distributive.lattice := Multiset_Avl_intersection_supremum_lattice
