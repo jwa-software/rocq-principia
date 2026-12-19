@@ -59,8 +59,8 @@ Without the tactic:
 
 ```
   intros h.
-  let proof e := Biconditional.Law.backward.elimination (Nat0.Law.primality.reflection 91%n0) &h.
-  ex &e quodlibet.
+  let proof e := Biconditional.Law.backward.elimination (Nat0.Law.primality.reflection 91%n0) h.
+  ex e quodlibet.
 ```
 
 `per reflexionem Nat0.Fast.Law.conversion.primality.reflection.` closes this goal in one line. The test of 91 computes to `false`. From `Nat0.Prime 91` the law gives `false = true`, which is impossible.
@@ -95,7 +95,7 @@ A line names the law in one of these forms:
 |:---|:---|:---|
 | `per reflexionem Nat0.Law.primality.reflection.` | `Nat0.Prime 97` | A law by its name. The goal gives the values of its variables. |
 | `per reflexionem (Nat0.Law.primality.reflection 97%n0).` | `Nat0.Prime 97` | A law with its arguments, in parentheses. |
-| <code>per reflexionem &amp;r.</code> | `P 7%n0`, with `r : forall n : Nat0, Nat0.test.prime n = true <-> P n` in the context | An item of the context. |
+| <code>per reflexionem r.</code> | `P 7%n0`, with `r : forall n : Nat0, Nat0.test.prime n = true <-> P n` in the context | An item of the context. |
 | `per reflexionem (Ordered.reflection (A := Nat0)).` | `Nat0.LessThan 3 5` | A law for each type with an instance of `Ordered`, with the type named, since its right side `R m n` does not tell it. The tactic finds the instance of `Nat0`. |
 | `per reflexionem Tree.Avl.Law.order.reflection.` | `Tree.Avl.Ordered R Tree.Avl.Leaf`, with `o : Ordered R` in the context | A law that takes an instance of a class. The tactic finds `o` in the context. |
 | `per reflexionem Nat0.Law.divisibility.reflection.` | `Nat0.Even 90` | The right side of the law is `Nat0.Divides d n`. `Nat0.Even 90` computes to `Nat0.Divides 2 90`. |
@@ -168,7 +168,7 @@ Theorem reflection : \forall (s : Switch), lit s = true \Biconditional Lit s.
 Proof.
   intros s.
   unfold Lit in |- *.
-  match &s with | | end; divide et impera; intro e; try [quod idem est | ex &e quodlibet].
+  match s with | | end; divide et impera; intro e; try [quod idem est | ex e quodlibet].
 Qed.
 ```
 
@@ -214,4 +214,4 @@ The header of [`theories/Core/Tactic/PER_REFLEXIONEM.v`](../../theories/Core/Tac
 
 ---
 
-*Last revision: 2026-12-18*
+*Last revision: 2026-12-19*

@@ -17,7 +17,7 @@ Back to [The tactic language](../tactic.md).
 Example december : \forall (m : Month), Month.next m = Month.January -> m = Month.December.
 Proof.
   intros m e.
-  match &m with | | | | | | | | | | | | end; unfold Month.next in &e.
+  match m with | | | | | | | | | | | | end; unfold Month.next in e.
 ```
 
 There are twelve goals, one for each month:
@@ -52,7 +52,7 @@ goal 12 is:
  Month.December = Month.December
 ```
 
-In each of the first eleven goals `e` is impossible, and `ex &e quodlibet` closes the goal. The twelfth goal is different:
+In each of the first eleven goals `e` is impossible, and `ex e quodlibet` closes the goal. The twelfth goal is different:
 
 ```
   e : Month.January = Month.January
@@ -63,25 +63,25 @@ In each of the first eleven goals `e` is impossible, and `ex &e quodlibet` close
 Here `e` is not impossible, and `quod idem est` closes the goal. Without `try`, each goal has its own line:
 
 ```
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
-  - ex &e quodlibet.
+  - ex e quodlibet.
+  - ex e quodlibet.
+  - ex e quodlibet.
+  - ex e quodlibet.
+  - ex e quodlibet.
+  - ex e quodlibet.
+  - ex e quodlibet.
+  - ex e quodlibet.
+  - ex e quodlibet.
+  - ex e quodlibet.
+  - ex e quodlibet.
   - quod idem est.
 ```
 
 With `try`, the line that makes the goals continues after a `;` and closes all twelve:
 
 ```
-  match &m with | | | | | | | | | | | | end; unfold Month.next in &e;
-    try [ex &e quodlibet | quod idem est].
+  match m with | | | | | | | | | | | | end; unfold Month.next in e;
+    try [ex e quodlibet | quod idem est].
 ```
 
 ---
@@ -89,7 +89,7 @@ With `try`, the line that makes the goals continues after a `;` and closes all t
 ## `try`
 
 - **`try` runs the tactics from the left.** It uses the first tactic that closes the goal and does not run the tactics after it.
-- **After `;`, `try` treats each goal by itself.** In the proof above, `ex &e quodlibet` closes the first eleven goals. On the twelfth goal `ex &e quodlibet` fails, and `quod idem est` closes it.
+- **After `;`, `try` treats each goal by itself.** In the proof above, `ex e quodlibet` closes the first eleven goals. On the twelfth goal `ex e quodlibet` fails, and `quod idem est` closes it.
 - **A tactic closes the goal when no goal is left after it.** A tactic that changes the goal and leaves it open counts as a tactic that fails. `try` puts the goal back before it runs the next tactic.
 - **One goal that no tactic closes is an error for the whole line.**
 
@@ -104,7 +104,7 @@ The examples start from this state:
 
 | Line | Result | Reason |
 |:---|:---|:---|
-| <code>try [quod idem est &#124; ipso &amp;e].</code> | The goal is closed | `quod idem est` fails, because the two sides are different. `ipso &e` closes the goal. |
+| <code>try [quod idem est &#124; ipso e].</code> | The goal is closed | `quod idem est` fails, because the two sides are different. `ipso e` closes the goal. |
 | `try [quod idem est].` | Error | The only tactic of the list fails. |
 | <code>try [symm in &#124;- *].</code> | Error | `symm` changes the goal to `m = Month.December` and leaves it open. |
 | `try [ipso &f].` | Error | `f` is not in the context, so `ipso &f` fails. |
@@ -117,14 +117,14 @@ The examples start from this state:
 
 | Line | Result | Reason |
 |:---|:---|:---|
-| <code>try? [quod idem est &#124; ipso &amp;e].</code> | The goal is closed | As with `try`. |
+| <code>try? [quod idem est &#124; ipso e].</code> | The goal is closed | As with `try`. |
 | `try? [quod idem est].` | The goal stays `Month.December = m` | `quod idem est` fails. |
 | <code>try? [symm in &#124;- *].</code> | The goal stays `Month.December = m` | `symm` leaves the goal open, so `try?` puts the goal back. |
 
 After `;`, `try?` closes the goals that it can and leaves the others. On the twelve goals of `december`:
 
 ```
-  match &m with | | | | | | | | | | | | end; unfold Month.next in &e; try? [ex &e quodlibet].
+  match m with | | | | | | | | | | | | end; unfold Month.next in e; try? [ex e quodlibet].
 ```
 
 One goal is left, for the lines below:
@@ -139,7 +139,7 @@ One goal is left, for the lines below:
 
 ## `try verbose` and `try? verbose`
 
-With `verbose` after `try` or `try?`, each goal that is closed prints one line. The line gives the place of the tactic in the list. On the twelve goals, `try verbose [ex &e quodlibet | quod idem est].` prints:
+With `verbose` after `try` or `try?`, each goal that is closed prints one line. The line gives the place of the tactic in the list. On the twelve goals, `try verbose [ex e quodlibet | quod idem est].` prints:
 
 ```
 try: tactic 1 closes the goal
@@ -156,7 +156,7 @@ try: tactic 1 closes the goal
 try: tactic 2 closes the goal
 ```
 
-`try? verbose [ex &e quodlibet].` prints `try?: tactic 1 closes the goal` eleven times. For the goal that it leaves it prints `try?: no tactic of the list closes the goal`.
+`try? verbose [ex e quodlibet].` prints `try?: tactic 1 closes the goal` eleven times. For the goal that it leaves it prints `try?: no tactic of the list closes the goal`.
 
 A build prints these lines too. Write `verbose` to see what a line does, then remove it.
 
@@ -179,9 +179,9 @@ The list has one tactic or more, in brackets, with `|` between them. Each tactic
 
 | Line | Rule |
 |:---|:---|
-| <code>try [ex &amp;e quodlibet &#124; quod idem est].</code> | Two tactics. |
-| <code>try [unfold Month.next in &amp;e; ex &amp;e quodlibet &#124; quod idem est].</code> | A sequence with `;` is one tactic of the list. |
-| <code>try [euclid a = c per &amp;e1, &amp;e2 &#124; quod idem est].</code> | A tactic with commas of its own is one tactic of the list too. |
+| <code>try [ex e quodlibet &#124; quod idem est].</code> | Two tactics. |
+| <code>try [unfold Month.next in e; ex e quodlibet &#124; quod idem est].</code> | A sequence with `;` is one tactic of the list. |
+| <code>try [euclid a = c per e1, e2 &#124; quod idem est].</code> | A tactic with commas of its own is one tactic of the list too. |
 
 ---
 
@@ -189,8 +189,8 @@ The list has one tactic or more, in brackets, with `|` between them. Each tactic
 
 | Line | Cause | Message |
 |:---|:---|:---|
-| <code>match &amp;m with &#124; &#124; &#124; &#124; &#124; &#124; &#124; &#124; &#124; &#124; &#124; &#124; end; unfold Month.next in &amp;e; try [ex &amp;e quodlibet].</code> | `ex &e quodlibet` closes eleven goals and fails on the twelfth | `try: no tactic of the list closes the goal` |
-| `try ipso &e.` | The list has no brackets, so Rocq reads `try` as the name of a value | `Unbound value try` |
+| <code>match m with &#124; &#124; &#124; &#124; &#124; &#124; &#124; &#124; &#124; &#124; &#124; &#124; end; unfold Month.next in e; try [ex e quodlibet].</code> | `ex e quodlibet` closes eleven goals and fails on the twelfth | `try: no tactic of the list closes the goal` |
+| `try ipso e.` | The list has no brackets, so Rocq reads `try` as the name of a value | `Unbound value try` |
 
 ---
 
@@ -208,4 +208,4 @@ The header of [`theories/Tactic/TRY.v`](../../theories/Tactic/TRY.v).
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-19*

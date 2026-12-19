@@ -92,11 +92,11 @@ List.Heterogeneous.get x i         (* Option: the element at place i *)
 
 ```rocq
       * intro h.
-        match &h with | h1 | h2 end.
+        match h with | h1 | h2 end.
         --
-          let proof facto := modus aequans &p, (disjoin (modus aequans &q, (disjoin &h1, _)), _).
+          let proof facto := modus aequans p, (disjoin (modus aequans q, (disjoin h1, _)), _).
           ipso facto.
-        -- ipso (modus aequans &p, (disjoin _, &h2)).
+        -- ipso (modus aequans p, (disjoin _, h2)).
 ```
 
 ### B2 -- A `let proof` with a type puts its type and its value on lines of their own
@@ -108,7 +108,7 @@ List.Heterogeneous.get x i         (* Option: the element at place i *)
     := positive.injectivity e.
   let proof h
     : Nat0.LessThan m n
-    := order.strict.transitivity &a &b.
+    := order.strict.transitivity a b.
 ```
 
 ### B3 -- A `leibniz` with several equations puts each on a line of its own
@@ -116,16 +116,22 @@ List.Heterogeneous.get x i         (* Option: the element at place i *)
 **A single equation stays on the line of `leibniz`, with no arrow, its converse written `(symm <e>)`; several equations stand one per line below `leibniz`, indented by two, each with its arrow, and `in <places>.` takes the last line**: `->` on every line or `<-` on every line, and `leibniz?` with no arrow where their directions differ. The tactic refuses every other shape.
 
 ```rocq
-  leibniz (symm (concatenation.associativity &p &q &r)) in |- *.
+  leibniz (symm (concatenation.associativity p q r)) in |- *.
   leibniz
-    <- (Tree.Canonical.Law.building.flattening &l),
-    <- (keys (Tree.Canonical.build &l))
-    in &mapped.
+    <- (Tree.Canonical.Law.building.flattening l),
+    <- (keys (Tree.Canonical.build l))
+    in mapped.
   leibniz?
-    &e,
-    &ab
-    in &ax.
+    e,
+    ab
+    in ax.
 ```
+
+### B4 -- Context names and globals
+
+**Write a context name bare unless Rocq can resolve it as a global at that point.** This holds for a hypothesis, a local definition and a type introduced by `intros`. A global may come from an import or from an earlier declaration in the same module. If a law named `reflexivity` is in scope, mark a hypothesis of that name with `&` both in a term (`ipso &reflexivity.`) and as a tactic argument (`rm &reflexivity.`).
+
+A name being introduced is always bare, as in `intro h`, `let proof p`, a branch of `match` or a binder of `λ`. Write `facto` bare throughout.
 
 ---
 
@@ -370,4 +376,4 @@ Notation "a ∧ b" := (And.and a b)
 
 ---
 
-*Last revision: 2026-12-18*
+*Last revision: 2026-12-19*

@@ -27,7 +27,7 @@ Proof.
   B
 ```
 
-After `modus ponens &f, &a |- b.`, the conclusion is in the context with the name `b`:
+After `modus ponens f, a |- b.`, the conclusion is in the context with the name `b`:
 
 ```
   A, B : Prop
@@ -68,9 +68,9 @@ After `modus ponens &f, &a |- b.`, the conclusion is in the context with the nam
 
 | Line | Effect |
 |:---|:---|
-| `ipso (modus ponens &f, &a).` | Closes the goal `B`. |
-| `let proof b := modus ponens &f, &a.` | Adds `b : B`. |
-| `ipso (modus ponens &g, (modus ponens &f, &a)).` | With `g : B -> C`, closes the goal `C`. A mood can be a premise of another mood. |
+| `ipso (modus ponens f, a).` | Closes the goal `B`. |
+| `let proof b := modus ponens f, a.` | Adds `b : B`. |
+| `ipso (modus ponens g, (modus ponens f, a)).` | With `g : B -> C`, closes the goal `C`. A mood can be a premise of another mood. |
 
 ---
 
@@ -87,7 +87,7 @@ A law as the first premise:
   m = n
 ```
 
-After `modus ponens Nat.Law.successor.injectivity, &e |- f.`:
+After `modus ponens Nat.Law.successor.injectivity, e |- f.`:
 
 ```
   m, n : Nat
@@ -108,7 +108,7 @@ The second premise can be an equation with its sides exchanged. Here `h` needs `
   P
 ```
 
-After `modus ponens &h, &e |- p.`:
+After `modus ponens h, e |- p.`:
 
 ```
   m, n : Nat
@@ -130,17 +130,17 @@ In the state `A, B, C : Prop`, `f : A -> B`, `a : A`, `c : C`, with the goal `B`
 
 | Line | Cause | Message |
 |:---|:---|:---|
-| <code>modus ponens &amp;a, &amp;f &#124;- b.</code> | The premises are exchanged | `Illegal application (Non-functional construction): The expression "a" of type "A" cannot be applied to the term "f" : "A -> B"` |
-| <code>modus ponens &amp;f, &amp;c &#124;- b.</code> | `f` needs a proof of `A`, and `c` proves `C` | `The term "c" has type "C" while it is expected to have type "A".` |
-| <code>modus tollens &amp;f, &amp;a &#124;- n.</code> | `modus tollens` needs a proof of `~ B`, and `a` proves `A` | `The term "a" has type "A" while it is expected to have type "~ B".` |
-| <code>modus ponens &amp;f, &amp;a &#124;- c.</code> | `c` is in the context | `c is already used.` |
-| `modus ponens &f, &a.` | Without <code>&#124;-</code> a mood is a term, and a term is not a line of a proof | <code>Syntax error: '&#124;-' expected after [constr] (in [ltac2_expr]).</code> |
-| <code>modus ponens &amp;f, &amp;z &#124;- b.</code> | `z` is not in the context | `Hypothesis "z" not found` |
-| <code>modus tollendo ponens &amp;h, &amp;nc &#124;- b.</code> | `h : A \/ B`, `nc : ~ C`. `C` is not a side of `h` | `modus tollendo ponens: h proves (A \/ B) and nc proves (~ C); the rule takes A \/ B with ~ A, or A \/ B with ~ B` |
-| <code>modus tollendo ponens &amp;h, &amp;na &#124;- b.</code> | `h : A /\ B`, `na : ~ A`. `h` is not a disjunction | `modus tollendo ponens: h proves (A /\ B) and na proves (~ A); the rule takes A \/ B with ~ A, or A \/ B with ~ B` |
-| <code>modus ponendo tollens &amp;h, &amp;c &#124;- nb.</code> | `h : ~ (A /\ B)`, `c : C`. `C` is not a side of `h` | `modus ponendo tollens: h proves (~ (A /\ B)) and c proves C; the rule takes ~ (A /\ B) or A _\/_ B, with A or with B` |
-| <code>modus aequans &amp;e, &amp;c &#124;- b.</code> | `e : A <-> B`, `c : C`. `C` is not a side of `e` | `modus aequans: e proves (A <-> B) and c proves C; the rule takes A <-> B with A, or A <-> B with B` |
-| <code>modus aequans &amp;f, &amp;a &#124;- b.</code> | `f : A -> B` is not a biconditional | `modus aequans: f proves (A -> B) and a proves A; the rule takes A <-> B with A, or A <-> B with B` |
+| <code>modus ponens a, f &#124;- b.</code> | The premises are exchanged | `Illegal application (Non-functional construction): The expression "a" of type "A" cannot be applied to the term "f" : "A -> B"` |
+| <code>modus ponens f, c &#124;- b.</code> | `f` needs a proof of `A`, and `c` proves `C` | `The term "c" has type "C" while it is expected to have type "A".` |
+| <code>modus tollens f, a &#124;- n.</code> | `modus tollens` needs a proof of `~ B`, and `a` proves `A` | `The term "a" has type "A" while it is expected to have type "~ B".` |
+| <code>modus ponens f, a &#124;- c.</code> | `c` is in the context | `c is already used.` |
+| `modus ponens f, a.` | Without <code>&#124;-</code> a mood is a term, and a term is not a line of a proof | <code>Syntax error: '&#124;-' expected after [constr] (in [ltac2_expr]).</code> |
+| <code>modus ponens f, &amp;z &#124;- b.</code> | `z` is not in the context | `Hypothesis "z" not found` |
+| <code>modus tollendo ponens h, nc &#124;- b.</code> | `h : A \/ B`, `nc : ~ C`. `C` is not a side of `h` | `modus tollendo ponens: h proves (A \/ B) and nc proves (~ C); the rule takes A \/ B with ~ A, or A \/ B with ~ B` |
+| <code>modus tollendo ponens h, na &#124;- b.</code> | `h : A /\ B`, `na : ~ A`. `h` is not a disjunction | `modus tollendo ponens: h proves (A /\ B) and na proves (~ A); the rule takes A \/ B with ~ A, or A \/ B with ~ B` |
+| <code>modus ponendo tollens h, c &#124;- nb.</code> | `h : ~ (A /\ B)`, `c : C`. `C` is not a side of `h` | `modus ponendo tollens: h proves (~ (A /\ B)) and c proves C; the rule takes ~ (A /\ B) or A _\/_ B, with A or with B` |
+| <code>modus aequans e, c &#124;- b.</code> | `e : A <-> B`, `c : C`. `C` is not a side of `e` | `modus aequans: e proves (A <-> B) and c proves C; the rule takes A <-> B with A, or A <-> B with B` |
+| <code>modus aequans f, a &#124;- b.</code> | `f : A -> B` is not a biconditional | `modus aequans: f proves (A -> B) and a proves A; the rule takes A <-> B with A, or A <-> B with B` |
 
 ---
 
@@ -173,4 +173,4 @@ The headers of [`MODUS_PONENS.v`](../../theories/Core/Tactic/Modus/MODUS_PONENS.
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-19*

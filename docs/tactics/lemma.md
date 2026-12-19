@@ -47,7 +47,7 @@ The block proves the first goal:
 
 ```
   {
-    ipso (f &a).
+    ipso (f a).
   }
 ```
 
@@ -63,7 +63,7 @@ After the block the old goal is back, and the context has `b : B`:
   C
 ```
 
-`ipso (g &b).` closes it.
+`ipso (g b).` closes it.
 
 ---
 
@@ -72,7 +72,7 @@ After the block the old goal is back, and the context has `b : B`:
 - **The block follows the `lemma` line at once.** Inside the block the context is the same as before the `lemma` line.
 - **The name must be new.** A name that is in the context is an error.
 - **A fact that is proved only to close the goal is named `facto`.** The last line of the proof is then `ipso facto.`, as [`ipso`](ipso.md) describes.
-- **`lemma` or `let proof`.** If the proof of the fact is one term, [`let proof`](let.md) is shorter: `let proof b := f &a.` If the proof needs several lines, use `lemma`.
+- **`lemma` or `let proof`.** If the proof of the fact is one term, [`let proof`](let.md) is shorter: `let proof b := f a.` If the proof needs several lines, use `lemma`.
 
 ---
 
@@ -90,4 +90,4 @@ The header of [`theories/Tactic/LEMMA.v`](../../theories/Tactic/LEMMA.v).
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-19*

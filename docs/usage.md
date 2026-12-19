@@ -67,7 +67,7 @@ Theorem commutation
   : \forall (m : \Nat0) (n : \Nat0), m \add n = n \add m.
 Proof.
   intros m n.
-  ipso (Nat0.Law.addition.commutativity &m &n).
+  ipso (Nat0.Law.addition.commutativity m n).
 Qed.
 
 Theorem wrapping
@@ -80,7 +80,7 @@ Qed.
 What differs from a file written against Rocq's own library:
 
 - **The tactics are the library's.** `ipso` closes a goal with a term that proves it, where Rocq writes `exact`; Rocq's own tactics are not loaded. See [The tactic language](tactic.md).
-- **`&` marks a name of the proof context.** `&m` is the `m` that `intros` introduced, told apart from `Nat0.Law.addition.commutativity`, a name of the library. The mark is optional: a bare `m` is accepted too.
+- **Principia writes context names bare unless they also name globals.** Here `m` and `n` are the names that `intros` introduced. If a global named `m` were in scope, the proof would write `&m` for the local variable. The tactics accept either spelling by default.
 - **A key says whose notation is meant.** Under `%n0` the numbers and `+` are those of `Nat0`, under `%u8` those of `U8`. See [Numbers](numbers.md) and [Machine units](machine.md).
 
 ---
@@ -117,4 +117,4 @@ The guides listed in the [README](../README.md#documentation) describe each part
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-19*

@@ -28,7 +28,7 @@ Proof.
   b + a = c
 ```
 
-After `mutatis mutandis (Nat.Fast -> Nat) in &e |- *.`, `e` and the goal are statements about `Nat`. The conversion `x \into \Nat` stands on each variable:
+After `mutatis mutandis (Nat.Fast -> Nat) in e |- *.`, `e` and the goal are statements about `Nat`. The conversion `x \into \Nat` stands on each variable:
 
 ```
   a, b, c : Nat.Fast.T
@@ -37,13 +37,13 @@ After `mutatis mutandis (Nat.Fast -> Nat) in &e |- *.`, `e` and the goal are sta
   (b \into Nat) + (a \into Nat) = c \into Nat
 ```
 
-The law of `Nat` now applies: `leibniz (Nat.Law.addition.commutativity (&b \into \Nat) (&a \into \Nat)) in |- *.`
+The law of `Nat` now applies: `leibniz (Nat.Law.addition.commutativity (b \into \Nat) (a \into \Nat)) in |- *.`
 
 ---
 
 ## The conversions named
 
-The line names each conversion it moves along by its type, `(<source> -> <target>)`, several separated by commas. The type picks one registered conversion, so a type with conversions into two types moves into the one the line names. A statement about `Nat0.Fast` whose values hold a `Nat.Fast`, as `Nat0.Fast.Positive d` does, can need both: `mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in &h |- *.` A conversion named along which nothing moves is refused.
+The line names each conversion it moves along by its type, `(<source> -> <target>)`, several separated by commas. The type picks one registered conversion, so a type with conversions into two types moves into the one the line names. A statement about `Nat0.Fast` whose values hold a `Nat.Fast`, as `Nat0.Fast.Positive d` does, can need both: `mutatis mutandis (Nat0.Fast -> Nat0), (Nat.Fast -> Nat) in h |- *.` A conversion named along which nothing moves is refused.
 
 ---
 
@@ -96,7 +96,7 @@ Two of these lines in one state. Before:
   Nat0.Fast.LessThan (k + m) (k + n)
 ```
 
-After `mutatis mutandis (Nat0.Fast -> Nat0) in &h |- *.`:
+After `mutatis mutandis (Nat0.Fast -> Nat0) in h |- *.`:
 
 ```
   m, n, k : Nat0.Fast.T
@@ -144,7 +144,7 @@ The injectivity law says that two values with the same conversion are the same v
 Theorem injectivity : \forall {s : Switch} {t : Switch}, into s = into t -> s = t.
 Proof.
   intros s t e.
-  match &s with | | end; match &t with | | end; try [quod idem est | ex &e quodlibet].
+  match s with | | end; match t with | | end; try [quod idem est | ex e quodlibet].
 Qed.
 ```
 
@@ -163,7 +163,7 @@ The third column is "flip, then convert". The fifth column is "convert, then neg
 Theorem flipping : \forall (s : Switch), into (flip s) = \not (into s).
 Proof.
   intros s.
-  match &s with | | end; quod idem est.
+  match s with | | end; quod idem est.
 Qed.
 ```
 
@@ -229,7 +229,7 @@ The new goal follows from the old goal in three steps, one for each use of a reg
 | 2 | `\not (into (flip s)) = into s` | `flipping (flip s)` |
 | 3 | `\not (\not (into s)) = into s` | `flipping s` |
 
-`into s` stays, because `s` is a variable. A law of `Bool` proves the last goal: `ipso (Bool.Law.not.involution (into &s)).`
+`into s` stays, because `s` is a variable. A law of `Bool` proves the last goal: `ipso (Bool.Law.not.involution (into s)).`
 
 What each step of the registration gives:
 
@@ -239,7 +239,7 @@ What each step of the registration gives:
 | The conversion only | `into (flip (flip s)) = into s`. The tactic has no law for `flip`, so the conversion stays on `flip (flip s)`. |
 | The conversion and `flipping` | `\not (\not (into s)) = into s` |
 
-The conversion is computed on a constructor. With `e : flip s = On` and the goal `s = Off`, `mutatis mutandis (Switch -> Bool) in &e |- *.` gives:
+The conversion is computed on a constructor. With `e : flip s = On` and the goal `s = Off`, `mutatis mutandis (Switch -> Bool) in e |- *.` gives:
 
 ```
   s : Switch
@@ -264,11 +264,11 @@ The place is always written. The examples start from this state:
 | Line | Result |
 |:---|:---|
 | <code>mutatis mutandis (Nat0.Fast -> Nat0) in &#124;- *.</code> | The goal is `n \into Nat0 = m \into Nat0`. `e` does not change. |
-| `mutatis mutandis (Nat0.Fast -> Nat0) in &e.` | `e : m \into Nat0 = n \into Nat0`. The goal does not change. |
-| <code>mutatis mutandis (Nat0.Fast -> Nat0) in &amp;e &#124;- *.</code> | `e` and the goal both change. |
+| `mutatis mutandis (Nat0.Fast -> Nat0) in e.` | `e : m \into Nat0 = n \into Nat0`. The goal does not change. |
+| <code>mutatis mutandis (Nat0.Fast -> Nat0) in e &#124;- *.</code> | `e` and the goal both change. |
 | `mutatis mutandis (Nat0.Fast -> Nat0) in *.` | The same as the line before. |
 
-Several hypotheses are separated by commas: `mutatis mutandis (Nat0.Fast -> Nat0) in &h1, &h2.`
+Several hypotheses are separated by commas: `mutatis mutandis (Nat0.Fast -> Nat0) in h1, h2.`
 
 `in *` moves every place that has something to move. It does not stop at a place that has nothing to move.
 
@@ -280,11 +280,11 @@ In the state `m : Nat0.Fast.T`, `x : Nat0`, `e : x = x`, with the goal `m = m`, 
 
 | Line | Cause | Message |
 |:---|:---|:---|
-| `mutatis mutandis (Nat0.Fast -> Nat0) in &e.` | `e` is a statement about `Nat0`, and the tactic has no conversion from `Nat0` | `mutatis mutandis: e has nothing to move` |
-| <code>mutatis mutandis (Nat0.Fast -> Nat0) in &amp;e &#124;- *.</code> | The goal has something to move, and `e` has nothing | `mutatis mutandis: e has nothing to move` |
-| `mutatis mutandis (Nat0.Fast -> Nat0) in &z.` | `z` is not in the context | `mutatis mutandis: z is not in the context` |
-| `mutatis mutandis (Nat0.Fast -> Nat0) in &m.` | `m` is a variable, not a statement | `mutatis mutandis: m is not a proposition` |
-| `mutatis mutandis (Nat0.Fast -> Nat0) in &y.` | `y := x + x : Nat0` is a local definition | `mutatis mutandis: y is a local definition, which mutatis mutandis does not move` |
+| `mutatis mutandis (Nat0.Fast -> Nat0) in e.` | `e` is a statement about `Nat0`, and the tactic has no conversion from `Nat0` | `mutatis mutandis: e has nothing to move` |
+| <code>mutatis mutandis (Nat0.Fast -> Nat0) in e &#124;- *.</code> | The goal has something to move, and `e` has nothing | `mutatis mutandis: e has nothing to move` |
+| `mutatis mutandis (Nat0.Fast -> Nat0) in z.` | `z` is not in the context | `mutatis mutandis: z is not in the context` |
+| `mutatis mutandis (Nat0.Fast -> Nat0) in m.` | `m` is a variable, not a statement | `mutatis mutandis: m is not a proposition` |
+| `mutatis mutandis (Nat0.Fast -> Nat0) in y.` | `y := x + x : Nat0` is a local definition | `mutatis mutandis: y is a local definition, which mutatis mutandis does not move` |
 | <code>mutatis mutandis (Nat0.Fast -> Nat0) in &#124;- *.</code> | The goal is `m \into Nat0 = m \into Nat0`: it has moved already | `mutatis mutandis: the goal has nothing to move` |
 | `mutatis mutandis (Nat0.Fast -> Nat0) in *.` | The goal is `x = x` | `mutatis mutandis: nothing moves, neither in the context nor in the goal` |
 | <code>mutatis mutandis (Nat0.Fast -> Nat0) in &#124;- *.</code> | `m, n : Nat0.Fast.T`, and the goal is `n = m /\ m = n` | `mutatis mutandis: the goal has nothing to move` |
@@ -309,4 +309,4 @@ The header of [`theories/Core/Tactic/MUTATIS_MUTANDIS.v`](../../theories/Core/Ta
 
 ---
 
-*Last revision: 2026-12-14*
+*Last revision: 2026-12-19*

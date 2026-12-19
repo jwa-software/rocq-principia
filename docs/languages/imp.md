@@ -215,11 +215,11 @@ Lemma start
       s X = m \Conjunction s Y = n -> (0 \add s X \mul s Y = m \mul n)%z.
 Proof.
   intros m n s h.
-  match &h with | hx hy end.
+  match h with | hx hy end.
   leibniz
-    -> &hx,
-    -> &hy,
-    -> (Integer.Law.addition.left.identity (&m \mul &n))
+    -> hx,
+    -> hy,
+    -> (Integer.Law.addition.left.identity (m \mul n))
     in |- *.
   quod idem est.
 Qed.
@@ -230,26 +230,26 @@ Lemma round
       -> ((s Z \add s Y) \add (s X \sub 1) \mul s Y = m \mul n)%z.
 Proof.
   intros m n s h.
-  euclid ((&s Z \add &s Y) \add (&s X \sub 1) \mul &s Y)%z
-    = ((&s Z \add &s Y) \add (&s X \add (\negate (1))) \mul &s Y)%z
-        per Integer.Law.subtraction.specification (&s X) 1%z
-    = ((&s Z \add &s Y) \add (&s X \mul &s Y \add (\negate (1)) \mul &s Y))%z
-        per Integer.Law.multiplication.right.distributivity.over.addition (&s Y) (&s X)
+  euclid ((s Z \add s Y) \add (s X \sub 1) \mul s Y)%z
+    = ((s Z \add s Y) \add (s X \add (\negate (1))) \mul s Y)%z
+        per Integer.Law.subtraction.specification (s X) 1%z
+    = ((s Z \add s Y) \add (s X \mul s Y \add (\negate (1)) \mul s Y))%z
+        per Integer.Law.multiplication.right.distributivity.over.addition (s Y) (s X)
               (\negate (1))%z
-    = ((&s Z \add &s Y) \add (&s X \mul &s Y \add (\negate (1 \mul &s Y))))%z
-        per Integer.Law.multiplication.left.negation 1%z (&s Y)
-    = ((&s Z \add &s Y) \add (&s X \mul &s Y \add (\negate (&s Y))))
-        per Integer.Law.multiplication.left.identity (&s Y)
-    = (&s Z \add (&s Y \add (&s X \mul &s Y \add (\negate (&s Y)))))
-        per Integer.Law.addition.associativity (&s Z) (&s Y) (&s X \mul &s Y \add (\negate (&s Y)))
-    = (&s Z \add (&s X \mul &s Y \add (&s Y \add (\negate (&s Y)))))
-        per Integer.Law.addition.left.commutativity (&s Y) (&s X \mul &s Y) (\negate (&s Y))
-    = (&s Z \add (&s X \mul &s Y \add 0))%z
-        per Integer.Law.addition.right.inverse (&s Y)
-    = (&s Z \add &s X \mul &s Y)
-        per Integer.Law.addition.right.identity (&s X \mul &s Y)
-    = (&m \mul &n)
-        per &h.
+    = ((s Z \add s Y) \add (s X \mul s Y \add (\negate (1 \mul s Y))))%z
+        per Integer.Law.multiplication.left.negation 1%z (s Y)
+    = ((s Z \add s Y) \add (s X \mul s Y \add (\negate (s Y))))
+        per Integer.Law.multiplication.left.identity (s Y)
+    = (s Z \add (s Y \add (s X \mul s Y \add (\negate (s Y)))))
+        per Integer.Law.addition.associativity (s Z) (s Y) (s X \mul s Y \add (\negate (s Y)))
+    = (s Z \add (s X \mul s Y \add (s Y \add (\negate (s Y)))))
+        per Integer.Law.addition.left.commutativity (s Y) (s X \mul s Y) (\negate (s Y))
+    = (s Z \add (s X \mul s Y \add 0))%z
+        per Integer.Law.addition.right.inverse (s Y)
+    = (s Z \add s X \mul s Y)
+        per Integer.Law.addition.right.identity (s X \mul s Y)
+    = (m \mul n)
+        per h.
 Qed.
 
 Lemma finish
@@ -259,15 +259,15 @@ Lemma finish
       -> s Z = (m \mul n).
 Proof.
   intros m n s h f.
-  let proof g := congru (\not), &f.
-  leibniz (Bool.Law.not.involution ((&s X) == 0%z)) in &g.
-  let proof x0 := modus aequans (Setoid.Decidable.reflection (&s X) 0%z), &g.
+  let proof g := congru (\not), f.
+  leibniz (Bool.Law.not.involution ((s X) == 0%z)) in g.
+  let proof x0 := modus aequans (Setoid.Decidable.reflection (s X) 0%z), g.
   leibniz
-    -> &x0,
-    -> (Integer.Law.multiplication.left.annihilation (&s Y)),
-    -> (Integer.Law.addition.right.identity (&s Z))
-    in &h.
-  ipso &h.
+    -> x0,
+    -> (Integer.Law.multiplication.left.annihilation (s Y)),
+    -> (Integer.Law.addition.right.identity (s Z))
+    in h.
+  ipso h.
 Qed.
 ```
 
@@ -285,39 +285,39 @@ Proof.
                 (Imp.Boolean.Equal (Imp.Arithmetic.Location X) (Imp.Arithmetic.Number 0%z)).
   let proof initialization
     : Imp.Hoare.Derivable
-        (\fun (s : Imp.State) . s X = &m \Conjunction s Y = &n) \imp<{ #Z := 0 }> (invariant &m &n)
+        (\fun (s : Imp.State) . s X = m \Conjunction s Y = n) \imp<{ #Z := 0 }> (invariant m n)
     := Imp.Hoare.Derivable.Consequence _ _ _ _ _
-         (\fun (s : Imp.State) (h : s X = &m \Conjunction s Y = &n) . start &m &n s h)
-         (Imp.Hoare.Derivable.Assignment (invariant &m &n) Z (Imp.Arithmetic.Number 0%z))
+         (\fun (s : Imp.State) (h : s X = m \Conjunction s Y = n) . start m n s h)
+         (Imp.Hoare.Derivable.Assignment (invariant m n) Z (Imp.Arithmetic.Number 0%z))
          (\fun (s : Imp.State) . (\identity)).
   let proof body
     : Imp.Hoare.Derivable
-        (\fun (s : Imp.State) . invariant &m &n s \Conjunction Imp.Boolean.evaluate &test s = true)
+        (\fun (s : Imp.State) . invariant m n s \Conjunction Imp.Boolean.evaluate test s = true)
         \imp<{ #Z := #Z + #Y ; #X := #X - 1 }>
-        (invariant &m &n)
+        (invariant m n)
     := Imp.Hoare.Derivable.Consequence _ _ _ _ _
          (\fun (s : Imp.State)
-             (h : invariant &m &n s \Conjunction Imp.Boolean.evaluate &test s = true) .
-           match h with Conjunction.introduction a _ => round &m &n s a end)
+             (h : invariant m n s \Conjunction Imp.Boolean.evaluate test s = true) .
+           match h with Conjunction.introduction a _ => round m n s a end)
          (Imp.Hoare.Derivable.Composition _ _ _ _ _
            (Imp.Hoare.Derivable.Assignment _ Z
              (Imp.Arithmetic.Addition (Imp.Arithmetic.Location Z) (Imp.Arithmetic.Location Y)))
-           (Imp.Hoare.Derivable.Assignment (invariant &m &n) X
+           (Imp.Hoare.Derivable.Assignment (invariant m n) X
              (Imp.Arithmetic.Subtraction
                (Imp.Arithmetic.Location X) (Imp.Arithmetic.Number 1%z))))
          (\fun (s : Imp.State) . (\identity)).
   let proof loop
     : Imp.Hoare.Derivable
-        (invariant &m &n) (Imp.While &test \imp<{ #Z := #Z + #Y ; #X := #X - 1 }>)
-        (\fun (s : Imp.State) . s Z = (&m \mul &n))
+        (invariant m n) (Imp.While test \imp<{ #Z := #Z + #Y ; #X := #X - 1 }>)
+        (\fun (s : Imp.State) . s Z = (m \mul n))
     := Imp.Hoare.Derivable.Consequence _ _ _ _ _
          (\fun (s : Imp.State) . (\identity))
-         (Imp.Hoare.Derivable.Iteration (invariant &m &n) &test _ &body)
+         (Imp.Hoare.Derivable.Iteration (invariant m n) test _ body)
          (\fun (s : Imp.State)
-             (h : invariant &m &n s \Conjunction Imp.Boolean.evaluate &test s = false) .
-           match h with Conjunction.introduction a b => finish &m &n s a b end).
+             (h : invariant m n s \Conjunction Imp.Boolean.evaluate test s = false) .
+           match h with Conjunction.introduction a b => finish m n s a b end).
   let proof facto
-    := Imp.Hoare.Law.soundness _ _ _ (Imp.Hoare.Derivable.Composition _ _ _ _ _ &initialization &loop).
+    := Imp.Hoare.Law.soundness _ _ _ (Imp.Hoare.Derivable.Composition _ _ _ _ _ initialization loop).
   ipso facto.
 Qed.
 ```
@@ -382,20 +382,20 @@ Example multiplication_correct_by_conditions
       {{ \fun (s : Imp.State) . s Z = (m \mul n) }}.
 Proof.
   intros m n.
-  let post := \fun (s : Imp.State) . s Z = (&m \mul &n).
+  let post := \fun (s : Imp.State) . s Z = (m \mul n).
   let proof conditions
-    : Imp.Hoare.Annotated.Conditions (annotated &m &n) &post
+    : Imp.Hoare.Annotated.Conditions (annotated m n) post
     := \verum \conj
          ((\fun (s : Imp.State) h .
-             match h with Conjunction.introduction a _ => round &m &n s a end) \conj
+             match h with Conjunction.introduction a _ => round m n s a end) \conj
            ((\verum \conj \verum) \conj
              (\fun (s : Imp.State) h .
-               match h with Conjunction.introduction a b => finish &m &n s a b end))).
+               match h with Conjunction.introduction a b => finish m n s a b end))).
   let proof facto
     := Imp.Hoare.Law.soundness _ _ _
       (Imp.Hoare.Derivable.Consequence _ _ _ _ _
-        (\fun (s : Imp.State) (h : s X = &m \Conjunction s Y = &n) . start &m &n s h)
-        (Imp.Hoare.Annotated.Law.conditions.soundness (annotated &m &n) &post &conditions)
+        (\fun (s : Imp.State) (h : s X = m \Conjunction s Y = n) . start m n s h)
+        (Imp.Hoare.Annotated.Law.conditions.soundness (annotated m n) post conditions)
         (\fun (s : Imp.State) . (\identity))).
   ipso facto.
 Qed.
@@ -413,4 +413,4 @@ Qed.
 
 ---
 
-*Last revision: 2026-12-16*
+*Last revision: 2026-12-19*

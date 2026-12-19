@@ -32,7 +32,7 @@ Proof.
   intros A R S x y forward.
   unfold (\neg _) in |- *.
   intro backward.
-  ex (Irreflexive.irreflexivity &x (Transitive.transitivity &x &y &x &forward &backward))
+  ex (Irreflexive.irreflexivity x (Transitive.transitivity x y x forward backward))
     quodlibet.
 Qed.
 
@@ -134,4 +134,4 @@ Definition asymmetry_of_strings
 
 ---
 
-*Last revision: 2026-12-18*
+*Last revision: 2026-12-19*

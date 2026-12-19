@@ -27,7 +27,7 @@ Proof.
   A -> C
 ```
 
-`B` is the middle term. After `hs &f, &g |- h.`, the conclusion is in the context with the name `h`:
+`B` is the middle term. After `hs f, g |- h.`, the conclusion is in the context with the name `h`:
 
 ```
   A, B, C : Prop
@@ -60,7 +60,7 @@ Proof.
   forall x : Nat, S x -> P x
 ```
 
-After `barbara &mp, &sm |- sp.`:
+After `barbara mp, sm |- sp.`:
 
 ```
   M, P, S : Nat -> Prop
@@ -81,9 +81,9 @@ After `barbara &mp, &sm |- sp.`:
 
 | Line | Effect |
 |:---|:---|
-| `ipso (hs &f, &g).` | Closes the goal `A -> C`. |
-| `ipso (barbara &mp, &sm).` | Closes the goal `forall x : Nat, S x -> P x`. |
-| `ipso (hs (hs &f, &g), &h).` | With `f : A -> B`, `g : B -> C`, `h : C -> D`, closes the goal `A -> D`. A syllogism can be a premise of another syllogism. |
+| `ipso (hs f, g).` | Closes the goal `A -> C`. |
+| `ipso (barbara mp, sm).` | Closes the goal `forall x : Nat, S x -> P x`. |
+| `ipso (hs (hs f, g), h).` | With `f : A -> B`, `g : B -> C`, `h : C -> D`, closes the goal `A -> D`. A syllogism can be a premise of another syllogism. |
 
 ---
 
@@ -93,11 +93,11 @@ In the state `A, B, C : Prop`, `f : A -> B`, `g : B -> C`, with the goal `A -> C
 
 | Line | Cause | Message |
 |:---|:---|:---|
-| <code>hs &amp;g, &amp;f &#124;- h.</code> | The premises are exchanged. After `g : B -> C`, the second premise must start with `C` | `The term "f" has type "A -> B" while it is expected to have type "C -> ?C" (cannot unify "A" and "C").` |
-| <code>hs &amp;f, &amp;g &#124;- f.</code> | `f` is in the context | `f is already used.` |
-| `hs &f, &g.` | Without <code>&#124;-</code> a syllogism is a term, and a term is not a line of a proof | <code>Syntax error: '&#124;-' expected after [constr] (in [ltac2_expr]).</code> |
-| <code>barbara &amp;sm, &amp;mp &#124;- sp.</code> | `mp : forall x : Nat, M x -> P x`, `sm : forall x : Nat, S x -> M x`. The premises are exchanged | `The term "mp" has type "forall x : Nat, M x -> P x" while it is expected to have type "forall x : Nat, M x -> S x" (cannot unify "P x" and "S x").` |
-| <code>hs &amp;sm, &amp;mp &#124;- sp.</code> | The same `mp` and `sm`. `hs` joins statements `A -> B`, not statements about every `x` | `The term "sm" has type "forall x : Nat, S x -> M x" while it is expected to have type "?A -> ?B" (unable to find a well-typed instantiation for "?A": cannot ensure that "Set" is a subtype of "Prop").` |
+| <code>hs g, f &#124;- h.</code> | The premises are exchanged. After `g : B -> C`, the second premise must start with `C` | `The term "f" has type "A -> B" while it is expected to have type "C -> ?C" (cannot unify "A" and "C").` |
+| <code>hs f, g &#124;- f.</code> | `f` is in the context | `f is already used.` |
+| `hs f, g.` | Without <code>&#124;-</code> a syllogism is a term, and a term is not a line of a proof | <code>Syntax error: '&#124;-' expected after [constr] (in [ltac2_expr]).</code> |
+| <code>barbara sm, mp &#124;- sp.</code> | `mp : forall x : Nat, M x -> P x`, `sm : forall x : Nat, S x -> M x`. The premises are exchanged | `The term "mp" has type "forall x : Nat, M x -> P x" while it is expected to have type "forall x : Nat, M x -> S x" (cannot unify "P x" and "S x").` |
+| <code>hs sm, mp &#124;- sp.</code> | The same `mp` and `sm`. `hs` joins statements `A -> B`, not statements about every `x` | `The term "sm" has type "forall x : Nat, S x -> M x" while it is expected to have type "?A -> ?B" (unable to find a well-typed instantiation for "?A": cannot ensure that "Set" is a subtype of "Prop").` |
 
 ---
 
@@ -124,4 +124,4 @@ The headers of [`HS.v`](../../theories/Core/Tactic/Syllogism/HS.v) and [`BARBARA
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-19*

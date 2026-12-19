@@ -36,16 +36,16 @@ Theorem chaining
   : forall (A : Prop) (B : Prop) (C : Prop), (A -> B) -> (B -> C) -> A -> C.
 Proof.
   intros A B C f g a.
-  modus ponens &f, &a |- b.
-  modus ponens &g, &b |- c.
-  ipso &c.
+  modus ponens f, a |- b.
+  modus ponens g, b |- c.
+  ipso c.
 Qed.
 
 Theorem regrouping
   : forall (a : Nat0) (b : Nat0) (c : Nat0), ((a + b) + c = (b + a) + c)%n0.
 Proof.
   intros a b c.
-  leibniz (Nat0.addition.commutativity &a &b) in |- *.
+  leibniz (Nat0.addition.commutativity a b) in |- *.
   quod idem est.
 Qed.
 
@@ -53,9 +53,9 @@ Theorem rotating
   : forall (a : Nat0) (b : Nat0) (c : Nat0), ((a + b) + c = c + (b + a))%n0.
 Proof.
   intros a b c.
-  euclid ((&a + &b) + &c)%n0
-    = ((&b + &a) + &c)%n0   per Nat0.addition.commutativity &a &b
-    = (&c + (&b + &a))%n0   per Nat0.addition.commutativity (&b + &a)%n0 &c.
+  euclid ((a + b) + c)%n0
+    = ((b + a) + c)%n0   per Nat0.addition.commutativity a b
+    = (c + (b + a))%n0   per Nat0.addition.commutativity (b + a)%n0 c.
 Qed.
 ```
 
@@ -149,4 +149,4 @@ Principia is licensed under the **PolyForm Noncommercial License 1.0.0** ([`LICE
 
 ---
 
-*Last revision: 2026-12-18*
+*Last revision: 2026-12-19*

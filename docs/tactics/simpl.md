@@ -49,11 +49,11 @@ After `simpl.`, `Nat.add 1 m` is computed:
 | Line | Result |
 |:---|:---|
 | `simpl.` | The goal is `k = Nat.Successor m`. `h` does not change. |
-| `simpl &h.` | `h : Nat.Successor m = k`. The goal does not change. |
-| <code>simpl &amp;h &#124;- *.</code> | `h : Nat.Successor m = k`, and the goal is `k = Nat.Successor m`. |
+| `simpl h.` | `h : Nat.Successor m = k`. The goal does not change. |
+| <code>simpl h &#124;- *.</code> | `h : Nat.Successor m = k`, and the goal is `k = Nat.Successor m`. |
 | `simpl *.` | The same as the line before. |
 
-Several hypotheses are separated by commas: `simpl &h1, &h2.`
+Several hypotheses are separated by commas: `simpl h1, h2.`
 
 ---
 
@@ -71,9 +71,9 @@ Several hypotheses are separated by commas: `simpl &h1, &h2.`
 
 ---
 
-## `simpl &h` as a term
+## `simpl h` as a term
 
-`simpl &h` is the proof `h` with its statement computed. It stands where a proof stands.
+`simpl h` is the proof `h` with its statement computed. It stands where a proof stands.
 
 ```
   m, k : Nat
@@ -82,7 +82,7 @@ Several hypotheses are separated by commas: `simpl &h1, &h2.`
   k = Nat.Successor m
 ```
 
-After `let proof e := simpl &h.`, `e` has the computed statement and `h` does not change:
+After `let proof e := simpl h.`, `e` has the computed statement and `h` does not change:
 
 ```
   m, k : Nat
@@ -100,11 +100,11 @@ In the state `m, k : Nat`, `h : m = k`, with the goal `k = Nat.add 1 m`, unless 
 
 | Line | Cause | Message |
 |:---|:---|:---|
-| `simpl &h.` | `h` has nothing to compute | `simpl: h has nothing to reduce` |
-| <code>simpl &amp;h &#124;- *.</code> | The goal has `Nat.add 1 m`, but `h` has nothing to compute | `simpl: h has nothing to reduce` |
-| `let proof e := simpl &h.` | `h` has nothing to compute | `simpl: h has nothing to reduce` |
-| `simpl &j.` | `j` is not in the context | `simpl: j is not in the context` |
-| `simpl in &h.` | `simpl` takes no `in` | `Syntax error: [ltac2_use_default] expected after [ltac2_expr] (in [ltac2_command]).` |
+| `simpl h.` | `h` has nothing to compute | `simpl: h has nothing to reduce` |
+| <code>simpl h &#124;- *.</code> | The goal has `Nat.add 1 m`, but `h` has nothing to compute | `simpl: h has nothing to reduce` |
+| `let proof e := simpl h.` | `h` has nothing to compute | `simpl: h has nothing to reduce` |
+| `simpl j.` | `j` is not in the context | `simpl: j is not in the context` |
+| `simpl in h.` | `simpl` takes no `in` | `Syntax error: [ltac2_use_default] expected after [ltac2_expr] (in [ltac2_command]).` |
 | <code>simpl &#124;- *.</code> | `simpl` alone is the goal, and <code>&#124;- *</code> follows a hypothesis | `Syntax error: [ltac2_use_default] expected after [ltac2_expr] (in [ltac2_command]).` |
 | <code>simpl double in &#124;- *.</code> | `simpl` takes no definition | `Syntax error: [ltac2_use_default] expected after [ltac2_expr] (in [ltac2_command]).` |
 | `simpl.` | The goal is `Nat.add m 1 = Nat.add m 1` | `simpl: the goal has nothing to reduce` |
@@ -124,4 +124,4 @@ The header of [`theories/Tactic/SIMPL.v`](../../theories/Tactic/SIMPL.v).
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-19*

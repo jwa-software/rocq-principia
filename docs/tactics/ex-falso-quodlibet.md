@@ -26,7 +26,7 @@ Proof.
   A
 ```
 
-February is not January, so `e` is impossible. After `ex &e quodlibet.` the goal is closed.
+February is not January, so `e` is impossible. After `ex e quodlibet.` the goal is closed.
 
 ---
 
@@ -36,9 +36,9 @@ The proof between `ex` and `quodlibet` is one of three kinds.
 
 | Line | The proof | Reason |
 |:---|:---|:---|
-| `ex &h quodlibet.` | `h : Falsum` | `Falsum` has no proof. |
-| `ex &e quodlibet.` | `e : Month.February = Month.January` | Different constructors build the two sides, so they are never equal. |
-| `ex (&n &a) quodlibet.` | `n : ~ A` and `a : A` | `n &a` proves `Falsum`. A proof that is an application stands in parentheses. |
+| `ex h quodlibet.` | `h : Falsum` | `Falsum` has no proof. |
+| `ex e quodlibet.` | `e : Month.February = Month.January` | Different constructors build the two sides, so they are never equal. |
+| `ex (n a) quodlibet.` | `n : ~ A` and `a : A` | `n a` proves `Falsum`. A proof that is an application stands in parentheses. |
 
 The goal can be any statement.
 
@@ -57,7 +57,7 @@ The goal can be any statement.
   A
 ```
 
-`ex &h quodlibet.` closes the goal.
+`ex h quodlibet.` closes the goal.
 
 **The sides of an equation are computed.** `Month.next Month.January` computes to `Month.February`:
 
@@ -68,7 +68,7 @@ The goal can be any statement.
   A
 ```
 
-`ex &e quodlibet.` closes the goal.
+`ex e quodlibet.` closes the goal.
 
 **The constructors are compared at every depth.** `5%n` is `Nat.One` under four `Nat.Successor`, and `6%n` is `Nat.One` under five. Under the first four the left side is `Nat.One` and the right side is `Nat.Successor Nat.One`:
 
@@ -79,7 +79,7 @@ The goal can be any statement.
   A
 ```
 
-`ex &e quodlibet.` closes the goal.
+`ex e quodlibet.` closes the goal.
 
 **A variable is not divided into cases.** `Nat.add` computes by the cases of its first argument. The left side has the variable `n` there, so it stays `Nat.add n 1`, and no constructor stands on the left to compare with `Nat.One` on the right:
 
@@ -91,10 +91,10 @@ The goal can be any statement.
   A
 ```
 
-`ex &e quodlibet.` stops with an error. With the case analysis first, the line closes both goals:
+`ex e quodlibet.` stops with an error. With the case analysis first, the line closes both goals:
 
 ```
-  match &n with | One | Successor n' end; ex &e quodlibet.
+  match n with | One | Successor n' end; ex e quodlibet.
 ```
 
 ---
@@ -103,10 +103,10 @@ The goal can be any statement.
 
 | Line | The proof | Message |
 |:---|:---|:---|
-| `ex &a quodlibet.` | `a : A`, which is not impossible | `ex quodlibet: the premise is neither an empty type nor an identity between distinct constructors` |
-| `ex &e quodlibet.` | `e : Month.January = Month.January`, the same constructor on both sides | `ex quodlibet: the premise is neither an empty type nor an identity between distinct constructors` |
-| `ex &e quodlibet.` | `e : Nat.add n 1 = 1%n`, impossible only after a case analysis on `n` | `ex quodlibet: the premise is neither an empty type nor an identity between distinct constructors` |
-| `ex &n quodlibet.` | `n : ~ A`, not yet applied to a proof of `A` | `ex quodlibet: the premise is a function, to be applied first` |
+| `ex a quodlibet.` | `a : A`, which is not impossible | `ex quodlibet: the premise is neither an empty type nor an identity between distinct constructors` |
+| `ex e quodlibet.` | `e : Month.January = Month.January`, the same constructor on both sides | `ex quodlibet: the premise is neither an empty type nor an identity between distinct constructors` |
+| `ex e quodlibet.` | `e : Nat.add n 1 = 1%n`, impossible only after a case analysis on `n` | `ex quodlibet: the premise is neither an empty type nor an identity between distinct constructors` |
+| `ex n quodlibet.` | `n : ~ A`, not yet applied to a proof of `A` | `ex quodlibet: the premise is a function, to be applied first` |
 
 ---
 
@@ -122,4 +122,4 @@ The header of [`theories/Tactic/EX_FALSO_QUODLIBET.v`](../../theories/Tactic/EX_
 
 ---
 
-*Last revision: 2026-12-12*
+*Last revision: 2026-12-19*
