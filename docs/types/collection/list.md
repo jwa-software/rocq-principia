@@ -7,89 +7,316 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 A list holds elements in an order and may hold one element twice: the digits of a number, the characters of a text, the steps of a path. `theories/Types/Collection/List.v` and `theories/Types/Collection/List/` hold the lists, and `From Principia Require Import Types.Collection.All` brings them.
 
+**This page writes the words of the code drawn as symbols**, as an editor shows them ([Reading the words as symbols](../../notation.md#reading-the-words-as-symbols)): where it shows `ℒ[A]`, the file holds `\List[A]`.
+
 Back to [Collections](../../collections.md).
 
 - **The problem.** A use of a sequence often knows more about it: that it is not empty, that it has exactly `n` elements, or that each place holds a value of its own type. A plain list cannot say so, and every proof that uses it pays with an `Option` or a length checked by hand.
-- **The lists.** `\List[A]` is any sequence, `\List.Plus[A]` one of one element or more, `\List.Fixed[n, A]` one of exactly `n` elements, and `\List.Heterogeneous[A, B, ...]` one whose places each have a type of their own. The table at the end of this page sets them side by side.
-
-```
-From Principia Require Import Coding.All.
-
-Local Open Scope principia_nat0_scope.
-
-Compute List.Plus.maximum (3 :: 1 :: [2])%list_plus.          (* 3 *)
-Compute (1 :: 2 :: [])%list \into Option \List.Fixed[2, \Nat0].   (* Some ... *)
-Compute (1 :: 2 :: [])%list \into Option \List.Fixed[3, \Nat0].   (* None *)
-
-Definition x : \List.Heterogeneous[\Nat0, \Bool] := (1, true)%list_heterogeneous.
-Compute List.Heterogeneous.get 1 x.                            (* Some true *)
-Compute (x == x).                                              (* true *)
-```
+- **The lists.** `ℒ[A]` is any sequence, `ℒ⁺[A]` one of one element or more, `ℒⁿ[A]` one of exactly `n` elements, and `[A × B × ...]` one whose places each have a type of their own. Each has a section of its own below, and the table at the end of this page sets them side by side.
 
 ---
 
 ## List
 
-- **The type.** `\List[A]` is empty, `[]`, or an element before a list, `a :: l`, both under the key `%list`. The constructors are `List.Nil` and `List.Cons`.
-- **The operations.** `l1 ++ l2` joins two lists, `f \map l` changes every element, `List.filter p l` keeps the elements that pass, and `List.fold.right f z l` combines them into one value. `\cardinality l` counts the elements. `List.reverse`, `List.nth`, `List.take`, etc., stand in the same file. Each walks the list from its head, once or twice, carrying what it has built so far, so it takes time in proportion to the length, `List.reverse` included, and none of them deepens the stack of an extracted program. `l1 ++ l2` cancels on either side (`List.Law.concatenation.cancellativity`, the instance of `Cancellative`).
-- **An end is an `Option`.** `List.head`, `List.last` and `List.tail` answer `None` on the empty list, since it has no end.
-- **Sorting follows the order of the elements.** `List.sort.merge l` sorts by the `Ordered` instance of the element type, and `List.sort.insertion l` does the same more slowly; their laws take no premise. `List.insert`, `List.merge`, `List.maximum` and `List.minimum` go the same way.
-- **Another order is given by `.via`.** `List.sort.merge.via ordering l` sorts by a test `ordering : A -> A -> \Bool`, for an order that is not the instance's (descending, by a key), and so do `List.insert.via` and its kin. Their laws take the totality and the transitivity of `ordering` as premises.
-- **What it does not say.** That a list has an element; that is `List.Plus`. Nor that its elements are distinct or in order; those are the sets and the sorted collections.
+- **The problem.** A program often holds values of one type whose number it learns only as it runs: the digits of a number, the characters of a text, the steps of a path. A pair or a tuple fixes that number in its type, so it cannot hold them.
+- **What it does not say.** That a list has at least one element; that is `List.Plus`. Nor that its elements are distinct or in order; those are the sets and the sorted collections.
+
+### Inductive
+
+A list is empty, or one element in front of a list:
+
+```
+ℒ[A]  =  []                  List.Nil
+      |  a :: l              List.Cons, with a : A and l : ℒ[A]
+```
+
+So every list ends in `[]`. The list `1 :: 2 :: 3 :: []` is three `::` around it, the first element outermost:
+
+```
+ ::
+ ├── 1
+ └── ::
+     ├── 2
+     └── ::
+         ├── 3
+         └── []
+```
+
+A proof by `match l with | Nil | Cons a (l' by IH) end by List.induction` answers for `[]`, and for `a :: l'` with `IH`, what holds of `l'`.
+
+### Notations
+
+| Notation | Written | What it is |
+|:---|:---|:---|
+| `ℒ[A]` | `\List[A]` | the type of the lists of elements of `A` |
+| `[]` | `[]` | the empty list, `List.Nil` |
+| `a :: l` | `a :: l` | `a` in front of `l`, `List.Cons a l`; `(::)` is the constructor by itself |
+| `l1 ++ l2` | `l1 ++ l2` | the elements of `l1`, then those of `l2`, `List.concat l1 l2`; `(++)` by itself |
+
+`[]`, `::` and `++` read under the key `%list`: `((1 :: []) ++ (2 :: []))%list`. A list also has the notations of the classes it is an instance of:
+
+| Notation | Written | What it is |
+|:---|:---|:---|
+| `f ⊙ l` | `f \map l` | `f` applied to every element (`Functor`) |
+| `η a` | `\pure a` | the list of `a` alone, `a :: []` (`Applicative`) |
+| `fs ⊛ l` | `fs \ap l` | each function of `fs` applied to every element of `l` (`Applicative`) |
+| `l ⊚ f` | `l \bind f` | the lists that `f` gives on the elements, joined in order (`Monad`) |
+| `ξ l` | `\cardinality l` | the number of elements, an `ℕ₀` (`Sized`) |
+| `a ∈ l` | `a \in l` | `a` is an element of `l` (`Membership`) |
+| `a ∉ l` | `a \notin l` | `a` is no element of `l` |
+| `l ∋ a` | `l \ni a` | `a ∈ l`, the list written first |
+| `l ∌ a` | `l \notni a` | `a ∉ l`, the list written first |
+| `l1 == l2` | `l1 == l2` | whether the two lists hold equal elements at each place, where the elements have `==` |
+| `l1 ≺ l2` | `l1 \precedes l2` | whether `l1` comes first, element by element, where the elements are `Ordered` |
+
+### Operations
+
+The folds, `++`, `List.reverse`, `List.map`, `List.filter`, `List.nth`, `List.take` and their kin walk the list from its head, once or twice, carrying what they have built so far: each takes time in proportion to the length, `List.reverse` included, and none deepens the stack of an extracted program.
+
+**Folding.**
+
+| Operation | Type | What it gives |
+|:---|:---|:---|
+| `List.fold.left` | `∀ (A : 𝒰) (B : 𝒰) (f : B -> A -> B) (z : B) (l : ℒ[A]), B` | `f` applied from the left, starting at `z`: `f (f z a) b` for `l = a :: b :: []` |
+| `List.fold.right` | `∀ (A : 𝒰) (B : 𝒰) (f : A -> B -> B) (z : B) (l : ℒ[A]), B` | `f` applied from the right, ending at `z`: `f a (f b z)` for `l = a :: b :: []` |
+| `List.fold.map` | `∀ (A : 𝒰) (B : 𝒰) (plus : B -> B -> B) (z : B) (g : A -> B) (l : ℒ[A]), B` | `g` applied to each element, the results combined by `plus` from the left, starting at `z`: `plus (plus z (g a)) (g b)` for `l = a :: b :: []`; its laws ask `plus` and `z` to be a `Monoid` |
+
+**Building.**
+
+| Operation | Type | What it gives |
+|:---|:---|:---|
+| `List.prepend` | `∀ (A : 𝒰) (a : A) (l : ℒ[A]), ℒ[A]` | `a :: l`, as a function |
+| `List.append` | `∀ (A : 𝒰) (a : A) (l : ℒ[A]), ℒ[A]` | `l` with `a` added at its end |
+| `List.concat` | `∀ (A : 𝒰) (l1 : ℒ[A]) (l2 : ℒ[A]), ℒ[A]` | the elements of `l1`, then those of `l2`: `l1 ++ l2`, which cancels on either side (`List.Law.concatenation.cancellativity`) |
+| `List.reverse` | `∀ (A : 𝒰) (l : ℒ[A]), ℒ[A]` | the elements of `l` in the opposite order |
+| `List.replicate` | `∀ (A : 𝒰) (n : ℕ₀) (a : A), ℒ[A]` | `n` copies of `a` |
+| `List.replicate.nat` | `∀ (A : 𝒰) (k : ℕ) (a : A), ℒ[A]` | `k` copies of `a`, `k` a unary number |
+| `List.range` | `∀ (start : ℕ₀) (stop : ℕ₀), ℒ[ℕ₀]` | the numbers from `start` up to `stop`, `stop` left out |
+| `List.range.inclusive` | `∀ (start : ℕ₀) (stop : ℕ₀), ℒ[ℕ₀]` | the numbers from `start` up to `stop`, `stop` included |
+| `List.collect` | `∀ (S : 𝒰) (A : 𝒰) [Iterator S A] (s : S), ℒ[A]` | the elements the iterator yields from `s`, in that order |
+
+**Changing the elements.**
+
+| Operation | Type | What it gives |
+|:---|:---|:---|
+| `List.map` | `∀ (A : 𝒰) (B : 𝒰) (f : A -> B) (l : ℒ[A]), ℒ[B]` | `f` applied to every element of `l`: `f ⊙ l` |
+| `List.bind` | `∀ (A : 𝒰) (B : 𝒰) (l : ℒ[A]) (f : A -> ℒ[B]), ℒ[B]` | the lists `f` gives on the elements of `l`, joined in order: `l ⊚ f` |
+| `List.ap` | `∀ (A : 𝒰) (B : 𝒰) (fs : ℒ[A -> B]) (l : ℒ[A]), ℒ[B]` | each function of `fs` applied to every element of `l`: `fs ⊛ l` |
+| `List.filter` | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), ℒ[A]` | the elements of `l` that `p` answers `true` on, in their order |
+| `List.partition` | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), ℒ[A] ∏ ℒ[A]` | `l` split in two by `p`, a pair of lists: first the elements `p` answers `true` on, then those it answers `false` on, each kept in the order of `l`: `(2 :: 4 :: []) × (1 :: 3 :: [])` for `p` the test of evenness and `l = 1 :: 2 :: 3 :: 4 :: []` |
+| `List.zip` | `∀ (A : 𝒰) (B : 𝒰) (l1 : ℒ[A]) (l2 : ℒ[B]), ℒ[A ∏ B]` | the elements of `l1` and `l2` paired place by place, up to the shorter list |
+| `List.zip.f` | `∀ (A : 𝒰) (B : 𝒰) (C : 𝒰) (f : A -> B -> C) (l1 : ℒ[A]) (l2 : ℒ[B]), ℒ[C]` | `f` applied to the elements of `l1` and `l2` place by place, up to the shorter list |
+| `List.unzip` | `∀ (A : 𝒰) (B : 𝒰) (l : ℒ[A ∏ B]), ℒ[A] ∏ ℒ[B]` | the first components of the pairs of `l`, and their second components |
+
+**Ends and places.** An end of the empty list does not exist, so each answers `None` there.
+
+| Operation | Type | What it gives |
+|:---|:---|:---|
+| `List.head` | `∀ (A : 𝒰) (l : ℒ[A]), Option A` | the first element of `l`, `None` on `[]` |
+| `List.last` | `∀ (A : 𝒰) (l : ℒ[A]), Option A` | the last element of `l`, `None` on `[]` |
+| `List.tail` | `∀ (A : 𝒰) (l : ℒ[A]), Option ℒ[A]` | `l` without its first element, `None` on `[]` |
+| `List.initial` | `∀ (A : 𝒰) (l : ℒ[A]), Option ℒ[A]` | `l` without its last element, `None` on `[]` |
+| `List.pop` | `∀ (A : 𝒰) (l : ℒ[A]), Option (A ∏ ℒ[A])` | the first element of `l` and the rest, in one answer; `None` on `[]` |
+| `List.nth` | `∀ (A : 𝒰) (i : ℕ₀) (l : ℒ[A]), Option A` | the element `i` places from the front of `l`, the first at `0`; `None` past the end |
+| `List.take` | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), ℒ[A]` | the first `n` elements of `l`, all of `l` when it has fewer |
+| `List.drop` | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), ℒ[A]` | `l` without its first `n` elements |
+| `List.drop.while` | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), ℒ[A]` | `l` from its first element that `p` answers `false` on |
+| `List.split.index` | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), ℒ[A] ∏ ℒ[A]` | `take n l` and `drop n l` |
+
+**Counting.**
+
+| Operation | Type | What it gives |
+|:---|:---|:---|
+| `List.length` | `∀ (A : 𝒰) (l : ℒ[A]), ℕ₀` | the number of elements of `l`: `ξ l` |
+| `List.count` | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), ℕ₀` | how many elements of `l` `p` answers `true` on |
+| `List.sum.nat0.fast` | `∀ (l : ℒ[ℕ₀]), ℕ₀` | the sum of the numbers of `l` |
+| `List.product.nat0.fast` | `∀ (l : ℒ[ℕ₀]), ℕ₀` | the product of the numbers of `l` |
+| `List.Bounded` | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), 𝒰ₚ` | `l` has at most `n` elements |
+
+**Order.** Each definition here orders by the `Ordered` instance of the elements, and its laws take no premise. Its `.via` sibling orders by a test `ordering : A -> A -> 𝔹` given to it, which answers whether its first argument may come first, for an order that is not the instance's (descending, by a key); the laws of a `.via` take the totality and the transitivity of `ordering` as premises. `List.Precedes` and `List.Sorted` take their order as an argument.
+
+| Operation | Type | What it gives |
+|:---|:---|:---|
+| `List.insert` | `∀ (A : 𝒰) [Ordered A] (a : A) (l : ℒ[A]), ℒ[A]` | `a` put into `l` in front of the first element above it |
+| `List.insert.via` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (a : A) (l : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
+| `List.merge` | `∀ (A : 𝒰) [Ordered A] (l1 : ℒ[A]) (l2 : ℒ[A]), ℒ[A]` | `l1` and `l2`, both sorted, merged into one sorted list; of two equal elements the one of `l1` first |
+| `List.merge.via` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l1 : ℒ[A]) (l2 : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
+| `List.sort.insertion` | `∀ (A : 𝒰) [Ordered A] (l : ℒ[A]), ℒ[A]` | `l` sorted, its elements inserted one by one |
+| `List.sort.insertion.via` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
+| `List.sort.merge` | `∀ (A : 𝒰) [Ordered A] (l : ℒ[A]), ℒ[A]` | `l` sorted, by merging sorted runs; faster than by insertion |
+| `List.sort.merge.via` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
+| `List.sort.merge.push.via` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]) (s : ℒ[ℒ[A]]), ℒ[ℒ[A]]` | the step of the merge sort: `l`, a sorted run, added to the stack `s` of runs as a carry to a binary number: an empty place takes it, a full one is merged with it and the merge passed on |
+| `List.maximum` | `∀ (A : 𝒰) [Ordered A] (l : ℒ[A]), Option A` | the greatest element of `l`, `None` on `[]` |
+| `List.maximum.via` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), Option A` | the same, with `ordering` for the order |
+| `List.minimum` | `∀ (A : 𝒰) [Ordered A] (l : ℒ[A]), Option A` | the least element of `l`, `None` on `[]` |
+| `List.minimum.via` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), Option A` | the same, with `ordering` for the order |
+| `List.precedes` | `∀ (A : 𝒰) [Ordered A] (l : ℒ[A]) (m : ℒ[A]), 𝔹` | whether `l ≺ m`: `[]` before any other list, then by the first elements, the rests compared only where the first elements are equal |
+| `List.Precedes` | `∀ (A : 𝒰) (R : A -> A -> 𝒰ₚ) (l : ℒ[A]) (m : ℒ[A]), 𝒰ₚ` | `l` comes before `m` in the order `R`, read element by element: the statement that `List.precedes` decides |
+| `List.Sorted` | `∀ (A : 𝒰) (r : A -> A -> 𝔹) (l : ℒ[A]), 𝒰ₚ` | every element of `l` passes `r` with each element after it |
+
+**A sorted list as a set.** Each takes lists sorted by the order of the elements and gives one.
+
+| Operation | Type | What it gives |
+|:---|:---|:---|
+| `List.sorted.insert` | `∀ (A : 𝒰) [Ordered A] (a : A) (l : ℒ[A]), ℒ[A]` | `l` with `a` in its place, `l` itself where it holds `a` |
+| `List.sorted.remove` | `∀ (A : 𝒰) [Ordered A] (a : A) (l : ℒ[A]), ℒ[A]` | `l` without `a` |
+| `List.sorted.union` | `∀ (A : 𝒰) [Ordered A] (l : ℒ[A]) (m : ℒ[A]), ℒ[A]` | the elements of `l` or of `m` |
+| `List.sorted.intersection` | `∀ (A : 𝒰) [Ordered A] (l : ℒ[A]) (m : ℒ[A]), ℒ[A]` | the elements of both `l` and `m` |
+| `List.sorted.difference` | `∀ (A : 𝒰) [Ordered A] (l : ℒ[A]) (m : ℒ[A]), ℒ[A]` | the elements of `l` that are not in `m` |
+| `List.sorted.deduplicate` | `∀ (A : 𝒰) [Comparable A] (l : ℒ[A]), ℒ[A]` | `l` with each run of equal neighbors kept once |
+
+**Tests and propositions.**
+
+| Operation | Type | What it gives |
+|:---|:---|:---|
+| `List.belongs_to` | `∀ (A : 𝒰) [Comparable A] (a : A) (l : ℒ[A]), 𝔹` | whether `a ∈ l`, each element compared with `a` by `==` |
+| `List.test.any` | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), 𝔹` | whether some element of `l` passes `p` |
+| `List.test.all` | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), 𝔹` | whether every element of `l` passes `p` |
+| `List.test.distinct` | `∀ (A : 𝒰) [𝕊ᵈ A] (l : ℒ[A]), 𝔹` | whether no two elements of `l` are related by the equivalence that `==` decides |
+| `List.Any` | `∀ (A : 𝒰) (P : A -> 𝒰ₚ) (l : ℒ[A]), 𝒰ₚ` | some element of `l` has the property `P` |
+| `List.All` | `∀ (A : 𝒰) (P : A -> 𝒰ₚ) (l : ℒ[A]), 𝒰ₚ` | every element of `l` has the property `P` |
+| `List.distinct.insert` | `∀ (A : 𝒰) [𝕊ᵈ A] (a : A) (l : ℒ[A]), ℒ[A]` | `a :: l`, or `l` itself where it holds an element related to `a` |
+
+**What the instances are built from.** These fill the instances behind the notations above.
+
+| Operation | Type | What it gives |
+|:---|:---|:---|
+| `List.equal_to` | `∀ (A : 𝒰) (tester : A -> A -> 𝔹) (l : ℒ[A]) (m : ℒ[A]), 𝔹` | whether `l` and `m` are as long as each other and `tester` passes the elements at each place: `==` on lists |
+| `List.iterator` | `∀ (A : 𝒰), Iterator ℒ[A] A` | the walk of a list by `List.pop` |
+| `List.hash.absorb` | `∀ (A : 𝒰) (S : 𝒰) (Code : 𝒰) (H : Hasher S Code) (absorber : A -> S -> S) (l : ℒ[A]) (s : S), S` | the elements of `l` read into the state `s` by `absorber`, each after a `1` and the end marked by a `0`: `Hash` on lists |
+
+### Instances
+
+**The classes.** Each is declared in `theories/Types/Collection/List.v`.
+
+| Instance | Type | What it gives |
+|:---|:---|:---|
+| `List_emptiable` | `∀ (A : 𝒰), Emptiable ℒ[A]` | `ε` is `[]` |
+| `List_sized` | `∀ (A : 𝒰), Sized ℒ[A]` | `ξ l` is `List.length l` |
+| `List_membership` | `∀ (A : 𝒰), Membership ℒ[A] A` | `a ∈ l`: `a` is equal to some element of `l` |
+| `List_iterable` | `∀ (A : 𝒰), Iterable ℒ[A] A` | a list walked by `List.iterator` |
+| `List_functor` | `Functor List` | `⊙` is `List.map` |
+| `List_applicative` | `Applicative List` | `η a` is `a :: []`, and `⊛` is `List.ap` |
+| `List_monad` | `Monad List` | `⊚` is `List.bind` |
+| `List_comparable` | `∀ (A : 𝒰) [Comparable A], Comparable ℒ[A]` | `==` by `List.equal_to` |
+| `List_hash` | `∀ (A : 𝒰) [Hash A], Hash ℒ[A]` | the hash by `List.hash.absorb` |
+| `List_ordered` | `∀ (A : 𝒰) (R : A -> A -> 𝒰ₚ) [Ordered A], Ordered (List.Precedes R)` | `≺` by `List.precedes`, its relation `List.Precedes R` |
+| `List_concat_monoid` | `∀ (A : 𝒰), Monoid (++) []` | `++` is associative, with `[]` on either side changing nothing |
+| `List_concat_cancellative` | `∀ (A : 𝒰), Cancellative (++)` | `++` cancels on either side |
+| `List_length_homomorphism` | `∀ (A : 𝒰), Monoid.Homomorphism (++) [] (+) 0 List.length` | the length of `l1 ++ l2` is the sum of their lengths |
+
+**The conversions out of a list.** `l ▷ B` converts `l` into `B`; each instance is declared in the file of `B`.
+
+| Instance | Type | What it gives |
+|:---|:---|:---|
+| `List_into_menge` | `∀ (A : 𝒰) [𝕊ᵈ A], ℒ[A] ⇀ Menge A` | the set of the elements |
+| `List_into_menge_ordered` | `∀ (A : 𝒰) [Ordered A], ℒ[A] ⇀ Menge.Ordered A` | the same, in a sorted set |
+| `List_into_menge_avl` | `∀ (A : 𝒰) [Ordered A], ℒ[A] ⇀ Menge.Avl A` | the same, in a balanced tree |
+| `List_into_multiset` | `∀ (A : 𝒰) [𝕊ᵈ A], ℒ[A] ⇀ Multiset A` | the elements with their counts |
+| `List_into_multiset_ordered` | `∀ (A : 𝒰) [Ordered A], ℒ[A] ⇀ Multiset.Ordered A` | the same, in a sorted map |
+| `List_into_multiset_avl` | `∀ (A : 𝒰) [Ordered A], ℒ[A] ⇀ Multiset.Avl A` | the same, in a balanced tree |
+| `List_into_map` | `∀ (K : 𝒰) (V : 𝒰) [𝕊ᵈ K], ℒ[K ∏ V] ⇀ Map K V` | the pairs as a map, of two pairs at one key the later |
+| `List_into_map_avl` | `∀ (K : 𝒰) (V : 𝒰) [Ordered K], ℒ[K ∏ V] ⇀ Map.Avl K V` | the same, in a balanced tree |
+| `List_into_map_ordered` | `∀ (K : 𝒰) (V : 𝒰) [Ordered K] [Ordered V], ℒ[K ∏ V] ⇀ Map.Ordered K V` | the same, in a sorted map |
+| `List_into_graph_directed` | `∀ (K : 𝒰) [Ordered K], ℒ[K ∏ K] ⇀ Graph.Directed K` | the pairs as edges, their ends as vertices |
+| `List_into_option_list_fixed` | `∀ (n : ℕ₀) (A : 𝒰), ℒ[A] ⇀ Option ℒⁿ[A]` | the list as one of length `n`, `None` for another length |
+| `List_into_ascii_string` | `ℒ[Ascii] ⇀ Ascii.String` | the characters as a text |
+| `List_into_utf8_string` | `ℒ[Utf8] ⇀ Utf8.String` | the characters as a text |
+| `List_Byte_into_option_utf8` | `ℒ[Byte] ⇀ Option Utf8` | the one character the bytes spell, `None` where they spell no single character |
+| `List_Byte_into_option_utf8_string` | `ℒ[Byte] ⇀ Option Utf8.String` | the text the bytes spell, `None` where they spell none |
+
+```
+From Principia Require Import All.
+
+Local Open Scope principia_nat0_scope.
+
+Compute ((1 :: 2 :: []) ++ (3 :: []))%list.        (* 1 :: 2 :: 3 :: [] *)
+Compute List.head (1 :: 2 :: [])%list.              (* Some 1 *)
+Compute List.sort.merge (3 :: 1 :: 2 :: [])%list.   (* 1 :: 2 :: 3 :: [] *)
+```
 
 ---
 
 ## List.Plus
 
 - **The problem.** The greatest element of a list exists only when the list is not empty, so on a `List` it is an `Option`. Where a sequence is known to hold something, that `Option` is noise in every proof that uses it.
-- **The type.** `\List.Plus[A]`, in `theories/Types/Collection/List/Plus.v`, is a list of one element or more: `[a]`, or an element before such a list, `a :: x`, under the key `%list_plus`. The constructors are `List.Plus.Singleton` and `List.Plus.Cons`. The name is that of the Kleene plus.
+- **The type.** `ℒ⁺[A]`, in `theories/Types/Collection/List/Plus.v`, is a list of one element or more: `[a]`, or an element before such a list, `a :: x`, under the key `%list_plus`. The constructors are `List.Plus.Singleton` and `List.Plus.Cons`. The name is that of the Kleene plus.
 - **The ends are total.** `List.Plus.head (5 :: 6 :: [7])` is `5`, with no `Option`, and so are `List.Plus.last`, `List.Plus.maximum` and `List.Plus.minimum`.
 - **Its length is a `Nat.Fast`**, the binary number with no zero.
-- **As a `List` does,** it is a `Monad`: `\pure a` is `[a]`, and `fs \ap xs` and `m \bind f` stay non-empty. It is ordered as the list of its elements, `x \precedes y`, and `++` cancels on either side.
-- **`x \into \List[A]`** gives the same elements as a `List`.
+- **As a `List` does,** it is a `Monad`: `η a` is `[a]`, and `fs ⊛ xs` and `m ⊚ f` stay non-empty. It is ordered as the list of its elements, `x ≺ y`, and `++` cancels on either side.
+- **`x ▷ ℒ[A]`** gives the same elements as a `List`.
+
+```
+From Principia Require Import All.
+
+Local Open Scope principia_nat0_scope.
+
+Compute List.Plus.head (5 :: 6 :: [7])%list_plus.      (* 5 *)
+Compute List.Plus.maximum (3 :: 1 :: [2])%list_plus.   (* 3 *)
+```
 
 ---
 
 ## List.Fixed
 
 - **The problem.** The coordinates of a point in three dimensions, a row of a table of fixed width: a list whose length is part of its type, so that a function on it never meets a list of another length.
-- **The type.** `\List.Fixed[n, A]`, in `theories/Types/Collection/List/Fixed.v`, is empty, `List.Fixed.Nil`, where `n` is `0`, and otherwise an element before a list of one element fewer, `List.Fixed.Cons`. Each constructor carries the proof that `n` fits it (`List.Fixed.Ended n`, `List.Fixed.Continued n`), so a list of another length cannot be built.
-- **The operations.** `f \map x` changes every element and keeps the length. `List.Fixed.get i x` gives the element at place `i`, `None` past the end. `x \into \List[A]` gives the elements as a `List`, and `l \into Option \List.Fixed[n, A]` answers `None` for a list of any other length. `\cardinality x` is `n` itself. `==`, `\in`, `Hash` and `\precedes` read the list of the elements.
+- **The type.** `ℒⁿ[A]`, in `theories/Types/Collection/List/Fixed.v`, is empty, `List.Fixed.Nil`, where `n` is `0`, and otherwise an element before a list of one element fewer, `List.Fixed.Cons`. Each constructor carries the proof that `n` fits it (`List.Fixed.Ended n`, `List.Fixed.Continued n`), so a list of another length cannot be built.
+- **The operations.** `f ⊙ x` changes every element and keeps the length. `List.Fixed.get i x` gives the element at place `i`, `None` past the end. `x ▷ ℒ[A]` gives the elements as a `List`, and `l ▷ Option ℒⁿ[A]` answers `None` for a list of any other length. `ξ x` is `n` itself. `==`, `∈`, `Hash` and `≺` read the list of the elements.
 - **Written as a tuple.** A value is written `(1, 2, 3)%list_fixed`, one element with a comma after it, `(1, )%list_fixed`, and none `( )%list_fixed`; the type fixes the length.
-- **Place by place.** `List.Fixed.replicate n a` holds `n` copies of `a`, and is `\pure a`: `fs \ap xs` applies each function to the element at its place, an `Applicative` that keeps the length.
+- **Place by place.** `List.Fixed.replicate n a` holds `n` copies of `a`, and is `η a`: `fs ⊛ xs` applies each function to the element at its place, an `Applicative` that keeps the length.
 - **Proofs.** `match ... by List.Fixed.induction` goes through a list of any length; a `match` takes apart a list of a given length without solving for it.
 - **`Array`** is its name in `theories/Coding/Structure/Array.v`, which names `List.Fixed.replicate` `Array.make` and adds `Array.set i b x`.
+
+```
+From Principia Require Import All.
+
+Local Open Scope principia_nat0_scope.
+
+Compute (1 :: 2 :: [])%list ▷ Option ℒ²[ℕ₀].   (* Some of the list 1, 2 *)
+Compute (1 :: 2 :: [])%list ▷ Option ℒ³[ℕ₀].   (* None *)
+```
 
 ---
 
 ## List.Heterogeneous
 
 - **The problem.** A record of a name, an age and a flag holds a fixed number of values of different types. A list cannot hold them, and a nested `Product` has to be written anew for each number of places.
-- **The type.** `\List.Heterogeneous[A, B, ...]`, in `theories/Types/Collection/List/Heterogeneous.v`, holds one element of each of the types, in order: `\List.Heterogeneous[A,]` with one type, `\List.Heterogeneous[]` with none, and `\List.Heterogeneous[types]`, with no comma, for a list `types` of types. A value is written as a tuple under the key `%list_heterogeneous`: `(1, true)`, one element with a comma after it, `(1, )`, and none `( )`; `a :: x` puts `a` in front of a heterogeneous list `x`. The constructors are `List.Heterogeneous.Nil` and `List.Heterogeneous.Cons`.
-- **The operations.** `List.Heterogeneous.get i x` gives the element at place `i`, of the type `List.Heterogeneous.Element i types`. `\cardinality x` is the number of types in `types`. `List.Heterogeneous.concat` joins two, and `List.Heterogeneous.split` takes them apart again. `represent.product` and `interpret.product` go between a list of two places and a pair.
-- **Nesting and the classes.** A heterogeneous list may hold another one. `==`, `Hash` and `\precedes` (first elements first) read it when each of its types has them.
-- **What it does not say.** That an element is in it: its places have different types, so it has no membership and no `\map`.
+- **The type.** `[A × B × ...]`, in `theories/Types/Collection/List/Heterogeneous.v`, holds one element of each of the types, in order: `[A × ]` with one type, `[]` with none, and `[types]`, with no comma, for a list `types` of types. A value is written as a tuple under the key `%list_heterogeneous`: `(1, true)`, one element with a comma after it, `(1, )`, and none `( )`; `a :: x` puts `a` in front of a heterogeneous list `x`. The constructors are `List.Heterogeneous.Nil` and `List.Heterogeneous.Cons`.
+- **The operations.** `List.Heterogeneous.get i x` gives the element at place `i`, of the type `List.Heterogeneous.Element i types`. `ξ x` is the number of types in `types`. `List.Heterogeneous.concat` joins two, and `List.Heterogeneous.split` takes them apart again. `represent.product` and `interpret.product` go between a list of two places and a pair.
+- **Nesting and the classes.** A heterogeneous list may hold another one. `==`, `Hash` and `≺` (first elements first) read it when each of its types has them.
+- **What it does not say.** That an element is in it: its places have different types, so it has no membership and no `⊙`.
 - **`Tuple`** is its name in `theories/Coding/Structure/Tuple.v`, which adds `Tuple.first` and `Tuple.rest`.
+
+```
+From Principia Require Import All.
+
+Local Open Scope principia_nat0_scope.
+
+Definition x : [ℕ₀ × 𝔹] := (1, true)%list_heterogeneous.
+
+Compute List.Heterogeneous.get 1 x.   (* Some true *)
+Compute (x == x).                     (* true *)
+```
 
 ---
 
 ## The lists side by side
 
-| | `\List[A]` | `\List.Plus[A]` | `\List.Fixed[n, A]` | `\List.Heterogeneous[A, B, ...]` |
+| | `ℒ[A]` | `ℒ⁺[A]` | `ℒⁿ[A]` | `[A × B × ...]` |
 |:---|:---|:---|:---|:---|
 | Length | any | one or more | exactly `n`, in the type | that of `types`, in the type |
 | Elements | of type `A` | of type `A` | of type `A` | each of its own type |
-| `\map` | yes | yes | yes, the length kept | no |
-| `\cardinality` | a `Nat0.Fast` | a `Nat.Fast` | `n`, as a `Nat0.Fast` | the number of types, as a `Nat0.Fast` |
-| `\in` | yes | yes | yes | no |
+| `⊙` | yes | yes | yes, the length kept | no |
+| `ξ` | a `Nat0.Fast` | a `Nat.Fast` | `n`, as a `Nat0.Fast` | the number of types, as a `Nat0.Fast` |
+| `∈` | yes | yes | yes | no |
 | `==` | when `A` has it | when `A` has it | when `A` has it | when each type has it |
-| `Hash`, `\precedes` | when `A` has it | when `A` has it | when `A` has it | when each type has it |
-| `\pure`, `\ap` | yes | yes | yes, place by place | no |
-| `\bind` | yes | yes | no | no |
+| `Hash`, `≺` | when `A` has it | when `A` has it | when `A` has it | when each type has it |
+| `η`, `⊛` | yes | yes | yes, place by place | no |
+| `⊚` | yes | yes | no | no |
 | `++` cancels | yes | yes | no `++` | no `++` |
 | A value written | `(1 :: 2 :: [])%list` | `(1 :: [2])%list_plus` | `(1, 2)%list_fixed` | `(1, true)%list_heterogeneous` |
 | Name in `Coding/Structure` | `Stack` (at its head) | none | `Array` | `Tuple` |
 
 ---
 
-*Last revision: 2026-12-14*
+*Last revision: 2026-12-20*
