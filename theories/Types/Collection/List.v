@@ -1655,12 +1655,12 @@ End concatenation2. (* List.Law.concatenation *)
 
 Module concatenation := concatenation1 <+ concatenation2. (* List.Law.concatenation *)
 
-Module reversal1. (* List.Law.reversal *)
+Module reversing1. (* List.Law.reversing *)
 
-Module accumulator. (* List.Law.reversal.accumulator *)
+Module accumulator. (* List.Law.reversing.accumulator *)
 
 (* Reversing onto [k] puts the reversed list in front of [k]. *)
-(* List.Law.reversal.accumulator.generality *)
+(* List.Law.reversing.accumulator.generality *)
 Theorem generality
   : \forall {A : \Universe} (k : \List[A]) (l : \List[A]),
       fold.left (\swap (::)) k l = reverse l ++ k.
@@ -1682,11 +1682,11 @@ Proof.
       = reverse (a :: l') ++ k                                          per definitionem.
 Qed.
 
-End accumulator. (* List.Law.reversal.accumulator *)
+End accumulator. (* List.Law.reversing.accumulator *)
 
-Module case. (* List.Law.reversal.case *)
+Module case. (* List.Law.reversing.case *)
 
-(* List.Law.reversal.case.base *)
+(* List.Law.reversing.case.base *)
 Theorem base : \forall {A : \Universe}, reverse (@List.Nil A) = [].
 Proof.
   intro A.
@@ -1694,21 +1694,21 @@ Proof.
 Qed.
 
 (* The reversal of [a :: l] puts [a] after the reversal of [l]. *)
-(* List.Law.reversal.case.recurrence *)
+(* List.Law.reversing.case.recurrence *)
 Theorem recurrence
   : \forall {A : \Universe} (a : A) (l : \List[A]), reverse (a :: l) = reverse l ++ a :: [].
 Proof.
   intros A a l.
-  ipso (reversal1.accumulator.generality (a :: []) l).
+  ipso (reversing1.accumulator.generality (a :: []) l).
 Qed.
 
-End case. (* List.Law.reversal.case *)
+End case. (* List.Law.reversing.case *)
 
-Module antidistributivity. (* List.Law.reversal.antidistributivity *)
+Module antidistributivity. (* List.Law.reversing.antidistributivity *)
 
-Module over. (* List.Law.reversal.antidistributivity.over *)
+Module over. (* List.Law.reversing.antidistributivity.over *)
 
-(* List.Law.reversal.antidistributivity.over.concatenation *)
+(* List.Law.reversing.antidistributivity.over.concatenation *)
 Theorem concatenation
   : \forall {A : \Universe} (l1 : \List[A]) (l2 : \List[A]),
       reverse (l1 ++ l2) = reverse l2 ++ reverse l1.
@@ -1717,39 +1717,39 @@ Proof.
   match l1 with | | a l1' by IH end by List.induction.
   - leibniz
       -> (concatenation.left.identity l2),
-      -> (@reversal1.case.base A),
+      -> (@reversing1.case.base A),
       -> (concatenation.right.identity (reverse l2))
       in |- *.
     quod idem est.
   - leibniz
       -> (concatenation.case.recurrence a l1' l2),
-      -> (reversal1.case.recurrence a (l1' ++ l2)),
-      -> (reversal1.case.recurrence a l1'),
+      -> (reversing1.case.recurrence a (l1' ++ l2)),
+      -> (reversing1.case.recurrence a l1'),
       -> IH,
       -> (concatenation.associativity (reverse l2) (reverse l1') (a :: []))
       in |- *.
     quod idem est.
 Qed.
 
-End over. (* List.Law.reversal.antidistributivity.over *)
+End over. (* List.Law.reversing.antidistributivity.over *)
 
-End antidistributivity. (* List.Law.reversal.antidistributivity *)
+End antidistributivity. (* List.Law.reversing.antidistributivity *)
 
-(* List.Law.reversal.involution *)
+(* List.Law.reversing.involution *)
 Theorem involution
   : \forall {A : \Universe} (l : \List[A]), reverse (reverse l) = l.
 Proof.
   intros A l.
   match l with | | a l' by IH end by List.induction; try? [quod idem est].
   leibniz
-    -> (reversal1.case.recurrence a l'),
-    -> (reversal1.antidistributivity.over.concatenation (reverse l') (a :: []))
+    -> (reversing1.case.recurrence a l'),
+    -> (reversing1.antidistributivity.over.concatenation (reverse l') (a :: []))
     in |- *.
   leibniz IH in |- *.
   quod idem est.
 Qed.
 
-End reversal1. (* List.Law.reversal *)
+End reversing1. (* List.Law.reversing *)
 
 Module folding1. (* List.Law.folding *)
 
@@ -1782,14 +1782,14 @@ End composition. (* List.Law.folding.left.composition *)
 (* Folding from the left is folding the reversed list from the right, with
  * the arguments of [f] swapped.
  *)
-(* List.Law.folding.left.reversal *)
-Theorem reversal
+(* List.Law.folding.left.reversing *)
+Theorem reversing
   : \forall {A : \Universe} {B : \Universe} (f : B -> A -> B) (z : B) (l : \List[A]),
       fold.left f z l = fold.right (\swap f) z (reverse l).
 Proof.
   intros A B f z l.
   euclid fold.left f z l
-    = fold.left f z (reverse (reverse l))                         per reversal1.involution l
+    = fold.left f z (reverse (reverse l))                         per reversing1.involution l
     = fold.right (\swap f) z (reverse l)   per definitionem.
 Qed.
 
@@ -1817,7 +1817,7 @@ Proof.
   euclid fold.right f z (a :: l)
     = fold.left (\swap f) z (reverse (a :: l))   per definitionem
     = fold.left (\swap f) z (reverse l ++ a :: [])
-        per reversal1.case.recurrence a l
+        per reversing1.case.recurrence a l
     = fold.left (\swap f)
         (fold.left (\swap f) z (reverse l)) (a :: [])
         per folding1.left.composition.over.concatenation
@@ -1927,14 +1927,14 @@ Proof.
     + leibniz
         -> (IH (a :: k)),
         -> (IH (a :: [])),
-        -> (reversal1.involution (reverse (filter p l') ++ (a :: []))),
+        -> (reversing1.involution (reverse (filter p l') ++ (a :: []))),
         -> (concatenation.associativity (reverse (filter p l')) (a :: []) k)
         in |- *.
       quod idem est.
     + leibniz
         -> (IH k),
         -> (IH []),
-        -> (reversal1.involution (reverse (filter p l') ++ [])),
+        -> (reversing1.involution (reverse (filter p l') ++ [])),
         -> (concatenation.right.identity (reverse (filter p l')))
         in |- *.
       quod idem est.
@@ -1969,9 +1969,9 @@ Proof.
   simpl.
   leibniz
     -> (filtering1.accumulator.generality p (match p a with | true => a :: [] | false => [] end) l),
-    -> (reversal1.antidistributivity.over.concatenation (reverse (filter p l))
+    -> (reversing1.antidistributivity.over.concatenation (reverse (filter p l))
           (match p a with | true => a :: [] | false => [] end)),
-    -> (reversal1.involution (filter p l))
+    -> (reversing1.involution (filter p l))
     in |- *.
   match (p a) with | | end; quod idem est.
 Qed.
@@ -2155,7 +2155,7 @@ Proof.
           per IH (f a :: [])
       = reverse (reverse (fold.left (\swap ((::) \compose f)) (f a :: []) l'))
           ++ k
-          per reversal1.involution
+          per reversing1.involution
                 (fold.left (\swap ((::) \compose f)) (f a :: []) l')
       = reverse (map f (a :: l')) ++ k                  per definitionem.
 Qed.
@@ -2183,8 +2183,8 @@ Proof.
     = reverse (reverse (map f l) ++ (f a :: []))
         per mapping1.accumulator.generality f (f a :: []) l
     = reverse (f a :: []) ++ reverse (reverse (map f l))
-        per reversal1.antidistributivity.over.concatenation (reverse (map f l)) (f a :: [])
-    = reverse (f a :: []) ++ map f l                  per reversal1.involution (map f l)
+        per reversing1.antidistributivity.over.concatenation (reverse (map f l)) (f a :: [])
+    = reverse (f a :: []) ++ map f l                  per reversing1.involution (map f l)
     = f a :: map f l                                  per definitionem.
 Qed.
 
@@ -2969,13 +2969,13 @@ End membership2. (* List.Law.membership *)
 
 Module membership := membership1 <+ membership2. (* List.Law.membership *)
 
-Module reversal2. (* List.Law.reversal *)
+Module reversing2. (* List.Law.reversing *)
 
-Module forward. (* List.Law.reversal.forward *)
+Module forward. (* List.Law.reversing.forward *)
 
-Module preservation. (* List.Law.reversal.forward.preservation *)
+Module preservation. (* List.Law.reversing.forward.preservation *)
 
-(* List.Law.reversal.forward.preservation.membership *)
+(* List.Law.reversing.forward.preservation.membership *)
 Lemma membership
   : \forall {A : \Universe} {a : A} {l : \List[A]},
       a \in reverse l -> a \in l.
@@ -2983,7 +2983,7 @@ Proof.
   intros A a l.
   match l with | | b l' by IH end by List.induction.
   - ut supra.
-  - leibniz (reversal1.case.recurrence b l') in |- *.
+  - leibniz (reversing1.case.recurrence b l') in |- *.
     intro h.
     match (membership.forward.distributivity.over.concatenation h) with | h1 | h2 end.
     + ipso (_ \disj (IH h1)).
@@ -2991,15 +2991,15 @@ Proof.
       ipso (e \disj _).
 Qed.
 
-End preservation. (* List.Law.reversal.forward.preservation *)
+End preservation. (* List.Law.reversing.forward.preservation *)
 
-End forward. (* List.Law.reversal.forward *)
+End forward. (* List.Law.reversing.forward *)
 
-Module backward. (* List.Law.reversal.backward *)
+Module backward. (* List.Law.reversing.backward *)
 
-Module preservation. (* List.Law.reversal.backward.preservation *)
+Module preservation. (* List.Law.reversing.backward.preservation *)
 
-(* List.Law.reversal.backward.preservation.membership *)
+(* List.Law.reversing.backward.preservation.membership *)
 Lemma membership
   : \forall {A : \Universe} {a : A} {l : \List[A]},
       a \in l -> a \in reverse l.
@@ -3007,7 +3007,7 @@ Proof.
   intros A a l.
   match l with | | b l' by IH end by List.induction.
   - ut supra.
-  - leibniz (reversal1.case.recurrence b l') in |- *.
+  - leibniz (reversing1.case.recurrence b l') in |- *.
     intro h.
     lemma facto : a \in reverse l' \Disjunction a \in (b :: []).
     {
@@ -3023,31 +3023,31 @@ Proof.
     ipso (membership.backward.distributivity.over.concatenation facto).
 Qed.
 
-End preservation. (* List.Law.reversal.backward.preservation *)
+End preservation. (* List.Law.reversing.backward.preservation *)
 
-End backward. (* List.Law.reversal.backward *)
+End backward. (* List.Law.reversing.backward *)
 
-Module preservation. (* List.Law.reversal.preservation *)
+Module preservation. (* List.Law.reversing.preservation *)
 
-(* List.Law.reversal.preservation.membership *)
+(* List.Law.reversing.preservation.membership *)
 Theorem membership
   : \forall {A : \Universe} (a : A) (l : \List[A]),
       a \in reverse l \Biconditional a \in l.
 Proof.
   intros A a l.
   divide et impera.
-  - ipso (@reversal2.forward.preservation.membership  A a l).
-  - ipso (@reversal2.backward.preservation.membership A a l).
+  - ipso (@reversing2.forward.preservation.membership  A a l).
+  - ipso (@reversing2.backward.preservation.membership A a l).
 Qed.
 
-(* List.Law.reversal.preservation.length *)
+(* List.Law.reversing.preservation.length *)
 Theorem length
   : \forall {A : \Universe} (l : \List[A]), \cardinality (reverse l) = \cardinality l.
 Proof.
   intros A l.
   match l with | | a l' by IH end by List.induction; try? [quod idem est].
   euclid \cardinality (reverse (a :: l'))
-    = \cardinality (reverse l' ++ (a :: []))                   per reversal1.case.recurrence a l'
+    = \cardinality (reverse l' ++ (a :: []))                   per reversing1.case.recurrence a l'
     = (\cardinality (reverse l')) \add (\cardinality (a :: []))
         per length.additivity.over.concatenation (reverse l') (a :: [])
     = (\cardinality l') \add (\cardinality (a :: []))          per IH
@@ -3057,11 +3057,11 @@ Proof.
     = \cardinality (a :: l')                                   per definitionem.
 Qed.
 
-End preservation. (* List.Law.reversal.preservation *)
+End preservation. (* List.Law.reversing.preservation *)
 
-End reversal2. (* List.Law.reversal *)
+End reversing2. (* List.Law.reversing *)
 
-Module reversal := reversal1 <+ reversal2. (* List.Law.reversal *)
+Module reversing := reversing1 <+ reversing2. (* List.Law.reversing *)
 
 Module appending. (* List.Law.appending *)
 
@@ -3117,13 +3117,13 @@ Proof.
     ipso (membership.backward.distributivity.over.concatenation facto).
 Qed.
 
-(* List.Law.appending.reversal *)
-Theorem reversal
+(* List.Law.appending.reversing *)
+Theorem reversing
   : \forall {A : \Universe} (a : A) (l : \List[A]), reverse (append a l) = a :: reverse l.
 Proof.
   intros A a l.
   leibniz (appending.specification a l) in |- *.
-  leibniz (reversal.antidistributivity.over.concatenation l (a :: [])) in |- *.
+  leibniz (reversing.antidistributivity.over.concatenation l (a :: [])) in |- *.
   quod idem est.
 Qed.
 
@@ -3805,8 +3805,8 @@ Proof.
   exists (reverse r).
   congru reverse, e |- e'.
   leibniz
-    -> (reversal.involution l),
-    -> (reversal.case.recurrence a r)
+    -> (reversing.involution l),
+    -> (reversing.case.recurrence a r)
     in e'.
   ipso e'.
 Qed.
@@ -3826,7 +3826,7 @@ Proof.
   unfold last in |- *.
   euclid head (reverse l)
     = head (reverse (append a l')) per e
-    = head (a :: reverse l')       per appending.reversal a l'
+    = head (a :: reverse l')       per appending.reversing a l'
     = Some a                        per definitionem.
 Qed.
 
@@ -3843,8 +3843,8 @@ Proof.
   - ipso (@last.backward.specification A a l).
 Qed.
 
-(* List.Law.last.reversal *)
-Theorem reversal
+(* List.Law.last.reversing *)
+Theorem reversing
   : \forall {A : \Universe} (l : \List[A]), last l = head (reverse l).
 Proof.
   intros A l.
@@ -3859,10 +3859,10 @@ Theorem invariance
 Proof.
   intros A a b l.
   leibniz
-    -> (last.reversal (a :: b :: l)),
-    -> (last.reversal (b :: l)),
-    -> (reversal.case.recurrence a (b :: l)),
-    -> (reversal.case.recurrence b l)
+    -> (last.reversing (a :: b :: l)),
+    -> (last.reversing (b :: l)),
+    -> (reversing.case.recurrence a (b :: l)),
+    -> (reversing.case.recurrence b l)
     in |- *.
   match (reverse l) with | | z t end.
   - quod idem est.
@@ -3896,8 +3896,8 @@ Proof.
     exists b.
     congru reverse, er |- er'.
     leibniz
-      -> (reversal.involution l),
-      -> (reversal.case.recurrence b r),
+      -> (reversing.involution l),
+      -> (reversing.case.recurrence b r),
       -> e'
       in er'.
     ipso er'.
@@ -3917,10 +3917,10 @@ Proof.
   match h with | a e end.
   unfold initial in |- *.
   leibniz e in |- *.
-  leibniz (appending.reversal a l') in |- *.
+  leibniz (appending.reversing a l') in |- *.
   unfold (_ \map _) in |- *.
   simpl.
-  leibniz (reversal.involution l') in |- *.
+  leibniz (reversing.involution l') in |- *.
   quod idem est.
 Qed.
 
@@ -9218,7 +9218,7 @@ Proof.
     lemma shift
       : \forall (x : \List[\Nat0.Fast]) (m : \Nat0.Fast), reverse x ++ m :: r = reverse (m :: x) ++ r.
     { intros x m.
-      leibniz (reversal.case.recurrence m x) in |- *.
+      leibniz (reversing.case.recurrence m x) in |- *.
       leibniz (concatenation.associativity (reverse x) (m :: []) r) in |- *.
       quod idem est. }
     simpl.
@@ -9247,7 +9247,7 @@ Proof.
   leibniz
     (ranging.walk (repeat (Nat0.Fast.sub.saturating stop start) Unit.introduction) start [])
     in |- *.
-  ipso (trans (congru reverse, (concatenation.right.identity _)), (reversal.involution _)).
+  ipso (trans (congru reverse, (concatenation.right.identity _)), (reversing.involution _)).
 Qed.
 
 (* List.Law.ranging.length *)
@@ -10290,7 +10290,7 @@ Proof.
     -> (Iterator.Law.folding.case.recurrence (\swap (::))
           [] s a s' e),
     -> (collecting.loop s' ((\swap (::)) [] a)),
-    -> (reversal.antidistributivity.over.concatenation
+    -> (reversing.antidistributivity.over.concatenation
           (Iterator.fold (\swap (::)) [] s')
           ((\swap (::)) [] a))
     in |- *.

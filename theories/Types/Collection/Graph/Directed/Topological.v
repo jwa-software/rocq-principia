@@ -1733,13 +1733,13 @@ Proof.
         : Graph.Directed.Walk.Reverse
             (List.reverse (List.reverse (tallest (chain g order []) []))) g.
       {
-        leibniz (List.Law.reversal.involution
+        leibniz (List.Law.reversing.involution
           (tallest (chain g order []) [])) in |- *.
         ipso (backs (tallest (chain g order []) []) inside).
       }
       ipso
         (modus aequans
-          (Graph.Directed.Law.walking.reversal g
+          (Graph.Directed.Law.walking.reversing g
             (List.reverse (tallest (chain g order []) []))),
           b).
 Qed.
@@ -1763,7 +1763,7 @@ Proof.
       : Some (List.reverse (tallest (chain g order []) [])) = Some l
       := e.
     leibniz (symm (Option.Law.some.injectivity e')) in |- *.
-    leibniz (List.Law.reversal.preservation.length
+    leibniz (List.Law.reversing.preservation.length
       (tallest (chain g order []) [])) in |- *.
     let proof t := sorting.soundness g order s.
     let proof t' := t.
@@ -1781,8 +1781,8 @@ Proof.
     + lemma final : \forsome (v : K), List.last (y :: l'') = Some v.
       {
         leibniz
-          -> (List.Law.last.reversal (y :: l'')),
-          -> (List.Law.reversal.case.recurrence y l'')
+          -> (List.Law.last.reversing (y :: l'')),
+          -> (List.Law.reversing.case.recurrence y l'')
           in |- *.
         match (List.reverse l'') with | | z m end.
         - exists y.
@@ -1819,7 +1819,7 @@ Proof.
               ((\cardinality (tallest (chain g order []) [])) \into \Nat0)
             (List.reverse (y :: l''))
             bound.
-      leibniz (List.Law.reversal.preservation.length (y :: l'')) in below.
+      leibniz (List.Law.reversing.preservation.length (y :: l'')) in below.
       ipso
         (modus aequans
           (Nat0.Fast.Law.conversion.reflexive.order (\cardinality (y :: l''))

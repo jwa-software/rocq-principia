@@ -342,7 +342,7 @@ Proof.
     -> (conversion.into.list.computation [] l)
     in |- *.
   let proof r
-    := List.Law.reversal.antidistributivity.over.concatenation (List.take k l) (List.drop k l).
+    := List.Law.reversing.antidistributivity.over.concatenation (List.take k l) (List.drop k l).
   leibniz (List.Law.splitting.decomposition l k) in r.
   ipso r.
 Qed.
@@ -370,7 +370,7 @@ Proof.
     -> (List.Law.concatenation.right.identity l)
     in |- *.
   euclid List.take k l ++ List.reverse (List.reverse (List.drop k l))
-    = List.take k l ++ List.drop k l per List.Law.reversal.involution (List.drop k l)
+    = List.take k l ++ List.drop k l per List.Law.reversing.involution (List.drop k l)
     = l                                 per List.Law.splitting.decomposition l k.
 Qed.
 
@@ -442,7 +442,7 @@ Proof.
     in |- *.
   unfold List.append in |- *.
   leibniz
-    -> (List.Law.reversal.case.recurrence a r),
+    -> (List.Law.reversing.case.recurrence a r),
     -> (List.Law.concatenation.associativity f (List.reverse r) (a :: []))
     in |- *.
   quod idem est.
@@ -551,7 +551,7 @@ Proof.
       leibniz (balancing.conversion (DE.introduction [] r)) in |- *.
       euclid Some (a \product List.reverse ((DE.introduction [] r) \into \List[A]))
         = Some (a \product List.reverse (List.reverse r)) per definitionem
-        = Some (a \product r)                             per List.Law.reversal.involution r
+        = Some (a \product r)                             per List.Law.reversing.involution r
         = List.pop (a :: r)                               per definitionem.
   - let proof g
       : (Product.map.second (\fun (d' : DE A) . List.reverse (d' \into \List[A])))
@@ -564,17 +564,17 @@ Proof.
       -> (conversion.into.list.computation f r'),
       -> (conversion.into.list.computation f (a :: r'))
       in |- *.
-    leibniz (List.Law.reversal.antidistributivity.over.concatenation f (List.reverse r')) in |- *.
+    leibniz (List.Law.reversing.antidistributivity.over.concatenation f (List.reverse r')) in |- *.
     let proof s
       : List.reverse (a :: r') = List.append a (List.reverse r')
-      := List.Law.reversal.case.recurrence a r'.
+      := List.Law.reversing.case.recurrence a r'.
     leibniz s in |- *.
     leibniz
-      (List.Law.reversal.antidistributivity.over.concatenation
+      (List.Law.reversing.antidistributivity.over.concatenation
         f (List.append a (List.reverse r')))
       in |- *.
-    leibniz (List.Law.appending.reversal a (List.reverse r')) in |- *.
-    leibniz (List.Law.reversal.involution r') in |- *.
+    leibniz (List.Law.appending.reversing a (List.reverse r')) in |- *.
+    leibniz (List.Law.reversing.involution r') in |- *.
     ipso (congru List.pop, (List.Law.concatenation.case.recurrence a r' (List.reverse f))).
 Qed.
 
@@ -631,17 +631,17 @@ Proof.
       := Identity.reflexivity _.
     let proof s
       : List.reverse (a :: r') = List.append a (List.reverse r')
-      := List.Law.reversal.case.recurrence a r'.
+      := List.Law.reversing.case.recurrence a r'.
     leibniz
       -> e,
       -> (conversion.into.list.computation f (a :: r')),
       -> s
       in |- *.
     leibniz
-      (List.Law.reversal.antidistributivity.over.concatenation
+      (List.Law.reversing.antidistributivity.over.concatenation
         f (List.append a (List.reverse r')))
       in |- *.
-    leibniz (List.Law.appending.reversal a (List.reverse r')) in |- *.
+    leibniz (List.Law.appending.reversing a (List.reverse r')) in |- *.
     ipso
       (congru List.head,
         (List.Law.concatenation.case.recurrence a (List.reverse (List.reverse r')) (List.reverse f))).
@@ -835,7 +835,7 @@ Proof.
     in |- *.
   unfold List.append in |- *.
   leibniz
-    -> (List.Law.reversal.case.recurrence a rear),
+    -> (List.Law.reversing.case.recurrence a rear),
     -> (List.Law.concatenation.associativity front (List.reverse rear) (a :: []))
     in |- *.
   quod idem est.

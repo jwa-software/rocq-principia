@@ -788,12 +788,12 @@ Qed.
 
 End membership. (* List.Plus.Law.membership *)
 
-Module reversal. (* List.Plus.Law.reversal *)
+Module reversing. (* List.Plus.Law.reversing *)
 
-Module accumulator. (* List.Plus.Law.reversal.accumulator *)
+Module accumulator. (* List.Plus.Law.reversing.accumulator *)
 
 (* Reversing onto [y] puts the reversed list in front of [y]. *)
-(* List.Plus.Law.reversal.accumulator.generality *)
+(* List.Plus.Law.reversing.accumulator.generality *)
 Theorem generality
   : \forall {A : \Universe} (y : \List.Plus[A]) (x : \List.Plus[A]),
       fold.left (\swap (::)) y x = reverse x ++ y.
@@ -815,26 +815,26 @@ Proof.
       = reverse (a :: x') ++ y                                             per definitionem.
 Qed.
 
-End accumulator. (* List.Plus.Law.reversal.accumulator *)
+End accumulator. (* List.Plus.Law.reversing.accumulator *)
 
-Module case. (* List.Plus.Law.reversal.case *)
+Module case. (* List.Plus.Law.reversing.case *)
 
 (* The reversal of [a :: x] puts [a] after the reversal of [x]. *)
-(* List.Plus.Law.reversal.case.recurrence *)
+(* List.Plus.Law.reversing.case.recurrence *)
 Theorem recurrence
   : \forall {A : \Universe} (a : A) (x : \List.Plus[A]), reverse (a :: x) = reverse x ++ Singleton a.
 Proof.
   intros A a x.
-  ipso (reversal.accumulator.generality (Singleton a) x).
+  ipso (reversing.accumulator.generality (Singleton a) x).
 Qed.
 
-End case. (* List.Plus.Law.reversal.case *)
+End case. (* List.Plus.Law.reversing.case *)
 
-Module antidistributivity. (* List.Plus.Law.reversal.antidistributivity *)
+Module antidistributivity. (* List.Plus.Law.reversing.antidistributivity *)
 
-Module over. (* List.Plus.Law.reversal.antidistributivity.over *)
+Module over. (* List.Plus.Law.reversing.antidistributivity.over *)
 
-(* List.Plus.Law.reversal.antidistributivity.over.concatenation *)
+(* List.Plus.Law.reversing.antidistributivity.over.concatenation *)
 Theorem concatenation
   : \forall {A : \Universe} (x : \List.Plus[A]) (y : \List.Plus[A]),
       reverse (x ++ y) = reverse y ++ reverse x.
@@ -843,36 +843,36 @@ Proof.
   match x with | a | a x' by IH end by Plus.induction.
   - euclid reverse (Singleton a ++ y)
       = reverse (a :: y)               per definitionem
-      = reverse y ++ Singleton a       per reversal.case.recurrence a y
+      = reverse y ++ Singleton a       per reversing.case.recurrence a y
       = reverse y ++ reverse (Singleton a) per definitionem.
   - euclid reverse ((a :: x') ++ y)
       = reverse (a :: (x' ++ y))                 per concatenation.case.recurrence a x' y
-      = reverse (x' ++ y) ++ Singleton a         per reversal.case.recurrence a (x' ++ y)
+      = reverse (x' ++ y) ++ Singleton a         per reversing.case.recurrence a (x' ++ y)
       = (reverse y ++ reverse x') ++ Singleton a per IH
       = reverse y ++ (reverse x' ++ Singleton a)
           per concatenation.associativity (reverse y) (reverse x') (Singleton a)
-      = reverse y ++ reverse (a :: x')           per reversal.case.recurrence a x'.
+      = reverse y ++ reverse (a :: x')           per reversing.case.recurrence a x'.
 Qed.
 
-End over. (* List.Plus.Law.reversal.antidistributivity.over *)
+End over. (* List.Plus.Law.reversing.antidistributivity.over *)
 
-End antidistributivity. (* List.Plus.Law.reversal.antidistributivity *)
+End antidistributivity. (* List.Plus.Law.reversing.antidistributivity *)
 
-(* List.Plus.Law.reversal.involution *)
+(* List.Plus.Law.reversing.involution *)
 Theorem involution
   : \forall {A : \Universe} (x : \List.Plus[A]), reverse (reverse x) = x.
 Proof.
   intros A x.
   match x with | a | a x' by IH end by Plus.induction; try? [quod idem est].
   euclid reverse (reverse (a :: x'))
-    = reverse (reverse x' ++ Singleton a)            per reversal.case.recurrence a x'
+    = reverse (reverse x' ++ Singleton a)            per reversing.case.recurrence a x'
     = reverse (Singleton a) ++ reverse (reverse x')
-        per reversal.antidistributivity.over.concatenation (reverse x') (Singleton a)
+        per reversing.antidistributivity.over.concatenation (reverse x') (Singleton a)
     = reverse (Singleton a) ++ x'                     per IH
     = a :: x'                                         per definitionem.
 Qed.
 
-End reversal. (* List.Plus.Law.reversal *)
+End reversing. (* List.Plus.Law.reversing *)
 
 Module mapping1. (* List.Plus.Law.mapping *)
 
@@ -903,7 +903,7 @@ Proof.
           (reverse
             (fold.left (\swap ((::) \compose f)) (Singleton (f a)) x'))
           ++ y
-          per reversal.involution
+          per reversing.involution
                 (fold.left (\swap ((::) \compose f)) (Singleton (f a)) x')
       = reverse (map f (a :: x')) ++ y                  per definitionem.
 Qed.
@@ -931,8 +931,8 @@ Proof.
     = reverse (reverse (map f x) ++ Singleton (f a))
         per mapping1.accumulator.generality f (Singleton (f a)) x
     = reverse (Singleton (f a)) ++ reverse (reverse (map f x))
-        per reversal.antidistributivity.over.concatenation (reverse (map f x)) (Singleton (f a))
-    = reverse (Singleton (f a)) ++ map f x           per reversal.involution (map f x)
+        per reversing.antidistributivity.over.concatenation (reverse (map f x)) (Singleton (f a))
+    = reverse (Singleton (f a)) ++ map f x           per reversing.involution (map f x)
     = f a :: map f x                                  per definitionem.
 Qed.
 
@@ -1092,7 +1092,7 @@ Proof.
   intros A B a x f.
   apply \delta-reduction bind to |- *.
   apply \beta-reduction to |- *.
-  leibniz (reversal.case.recurrence a x) in |- *.
+  leibniz (reversing.case.recurrence a x) in |- *.
   match (reverse x) with | c | c r end.
   - quod idem est.
   - leibniz (concatenation.case.recurrence c r (Singleton a)) in |- *.
@@ -1373,7 +1373,7 @@ Proof.
   intros A ordering a x.
   apply \delta-reduction maximum.via to |- *.
   apply \beta-reduction to |- *.
-  leibniz (reversal.case.recurrence a x) in |- *.
+  leibniz (reversing.case.recurrence a x) in |- *.
   match (reverse x) with | c | c r end.
   - quod idem est.
   - leibniz (concatenation.case.recurrence c r (Singleton a)) in |- *.
@@ -1478,7 +1478,7 @@ Proof.
   intros A ordering a x.
   apply \delta-reduction minimum.via to |- *.
   apply \beta-reduction to |- *.
-  leibniz (reversal.case.recurrence a x) in |- *.
+  leibniz (reversing.case.recurrence a x) in |- *.
   match (reverse x) with | c | c r end.
   - quod idem est.
   - leibniz (concatenation.case.recurrence c r (Singleton a)) in |- *.
@@ -1614,7 +1614,7 @@ Proof.
     = List.reverse (fold.left (\swap (::)) [] x ++ (a :: []))%list
         per onto x (a :: [])%list
     = (List.reverse (a :: []) ++ List.reverse (fold.left (\swap (::)) [] x))%list
-        per List.Law.reversal.antidistributivity.over.concatenation
+        per List.Law.reversing.antidistributivity.over.concatenation
               (fold.left (\swap (::)%list) []%list x) (a :: [])%list
     = (a :: (x \into \List[A]))%list
         per definitionem.

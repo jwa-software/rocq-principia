@@ -1276,8 +1276,8 @@ Lemma head : \forall {K : \Universe} (l : \List[K]), List.last (List.reverse l) 
 Proof.
   intros K l.
   leibniz
-    -> (List.Law.last.reversal (List.reverse l)),
-    -> (List.Law.reversal.involution l)
+    -> (List.Law.last.reversing (List.reverse l)),
+    -> (List.Law.reversing.involution l)
     in |- *.
   quod idem est.
 Qed.
@@ -1394,8 +1394,8 @@ Proof.
             (modus aequans IH, (bw \conj (cx \conj f)))).
 Qed.
 
-(* Graph.Directed.Law.walking.reversal *)
-Theorem reversal
+(* Graph.Directed.Law.walking.reversing *)
+Theorem reversing
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (g : Directed K)
       (l : \List[K]),
@@ -1408,7 +1408,7 @@ Proof.
       ipso (Walk.Reverse.Empty g).
     + intro h.
       ipso (Walk.Empty g).
-  - leibniz (List.Law.reversal.case.recurrence x l') in |- *.
+  - leibniz (List.Law.reversing.case.recurrence x l') in |- *.
     let proof b := walking.extension g (List.reverse l') x.
     leibniz (walking.head l') in b.
     match l' with | | y l'' end.
@@ -1446,18 +1446,18 @@ Proof.
   divide et impera.
   - lemma b' : Walk.Reverse (List.reverse (List.reverse p)) g.
     {
-      leibniz (List.Law.reversal.involution p) in |- *.
+      leibniz (List.Law.reversing.involution p) in |- *.
       ipso b.
     }
-    ipso (modus aequans (walking.reversal g (List.reverse p)), b').
+    ipso (modus aequans (walking.reversing g (List.reverse p)), b').
   - divide et impera.
     + let proof h := walking.head (List.reverse p).
-      leibniz (List.Law.reversal.involution p) in h.
+      leibniz (List.Law.reversing.involution p) in h.
       leibniz (symm h) in |- *.
       ipso bp.
     + leibniz
-        -> (List.Law.last.reversal (List.reverse p)),
-        -> (List.Law.reversal.involution p)
+        -> (List.Law.last.reversing (List.reverse p)),
+        -> (List.Law.reversing.involution p)
         in |- *.
       ipso hp.
 Qed.
@@ -1475,9 +1475,9 @@ Theorem backward
 Proof.
   intros K E R O g l u v w hl ll.
   divide et impera.
-  - ipso (modus aequans (walking.reversal g l), w).
+  - ipso (modus aequans (walking.reversing g l), w).
   - divide et impera.
-    + leibniz (symm (List.Law.last.reversal l)) in |- *.
+    + leibniz (symm (List.Law.last.reversing l)) in |- *.
       ipso ll.
     + leibniz (walking.head l) in |- *.
       ipso hl.

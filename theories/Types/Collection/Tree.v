@@ -894,11 +894,11 @@ Proof.
     -> IHl,
     -> IHr
     in |- *.
-  leibniz (List.Law.reversal.antidistributivity.over.concatenation (l \into \List[A])
+  leibniz (List.Law.reversing.antidistributivity.over.concatenation (l \into \List[A])
     (a :: (r \into \List[A])))
     in |- *.
   leibniz
-    -> (List.Law.reversal.case.recurrence a (r \into \List[A])),
+    -> (List.Law.reversing.case.recurrence a (r \into \List[A])),
     -> (List.Law.concatenation.associativity
       (List.reverse (r \into \List[A])) (a :: []) (List.reverse (l \into \List[A])))
     in |- *.

@@ -35,7 +35,7 @@ Compute Graph.Directed.Topological.sort (Graph.Directed.insert.edge 4 1 g).
 
 - **The type.** `Graph.Directed K`, in `theories/Types/Collection/Graph/Directed.v`, holds a `Map.Ordered` from each vertex to the `Menge.Ordered` of its successors, under its own ctor `Graph.Directed.introduction`, so it is a type of its own and not a map. The vertices need an `Ordered` instance. An edge from `u` to `v` is not one from `v` to `u`.
 - **The operations.** `Graph.Directed.insert.vertex`, `insert.edge`, `remove.vertex` and `remove.edge` change a graph, and `l \into Graph.Directed A` builds one from a list of edges. `Graph.Directed.vertices`, `edges`, `count.vertices` and `count.edges` read it; `Graph.Directed.belongs_to` and `test.edge` test a vertex and an edge.
-- **Walks backward.** `Graph.Directed.Walk.Reverse r g` reads `r` from its end: `Graph.Directed.Law.walking.reversal` states that `l` is a walk exactly when its reversal is a walk read backward, and `walking.forward` and `walking.backward` carry the two ends of the walk across.
+- **Walks backward.** `Graph.Directed.Walk.Reverse r g` reads `r` from its end: `Graph.Directed.Law.walking.reversing` states that `l` is a walk exactly when its reversal is a walk read backward, and `walking.forward` and `walking.backward` carry the two ends of the walk across.
 - **Equality and order.** Two graphs with the same vertices and the same edges are equal (`Graph.Directed.Law.extensionality`), and `g1 == g2` decides it (`Graph.Directed.Law.equality.reflection`). Graphs are ordered by their pairs of a vertex and its successors, lexicographically, so a set of graphs is a `Menge.Ordered`, and a graph is `Hash` when its vertices are.
 - **What it does not say.** Anything of weights on the edges.
 
@@ -77,4 +77,4 @@ Compute Graph.Directed.Topological.sort (Graph.Directed.insert.edge 4 1 g).
 
 ---
 
-*Last revision: 2026-12-18*
+*Last revision: 2026-12-20*

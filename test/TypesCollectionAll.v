@@ -1265,10 +1265,10 @@ Example types_collection_all_delivers_list_folding_left_composition_over_concate
       List.fold.left f z (l1 ++ l2)%list = List.fold.left f (List.fold.left f z l1) l2
   := @List.Law.folding.left.composition.over.concatenation.
 
-Example types_collection_all_delivers_list_folding_left_reversal
+Example types_collection_all_delivers_list_folding_left_reversing
   : forall (A : Type) (B : Type) (f : B -> A -> B) (z : B) (l : List A),
       List.fold.left f z l = List.fold.right (\swap f) z (List.reverse l)
-  := @List.Law.folding.left.reversal.
+  := @List.Law.folding.left.reversing.
 
 Example types_collection_all_computes_list_reverse
   : List.reverse (1%n0 :: 2%n0 :: 3%n0 :: [])%list = (3%n0 :: 2%n0 :: 1%n0 :: [])%list
@@ -1282,18 +1282,18 @@ Example types_collection_all_computes_list_append
   : List.append 3%n0 (1%n0 :: 2%n0 :: [])%list = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_delivers_list_reversal_case_base
+Example types_collection_all_delivers_list_reversing_case_base
   : forall (A : Type), List.reverse (@List.Nil A) = []%list
-  := @List.Law.reversal.case.base.
+  := @List.Law.reversing.case.base.
 
-Example types_collection_all_delivers_list_reversal_case_recurrence
+Example types_collection_all_delivers_list_reversing_case_recurrence
   : forall (A : Type) (a : A) (l : List A), List.reverse (a :: l)%list = (List.reverse l ++ a :: [])%list
-  := @List.Law.reversal.case.recurrence.
+  := @List.Law.reversing.case.recurrence.
 
-Example types_collection_all_delivers_list_reversal_accumulator_generality
+Example types_collection_all_delivers_list_reversing_accumulator_generality
   : forall (A : Type) (k : List A) (l : List A),
       List.fold.left (\swap List.Cons) k l = (List.reverse l ++ k)%list
-  := @List.Law.reversal.accumulator.generality.
+  := @List.Law.reversing.accumulator.generality.
 
 Example types_collection_all_computes_list_map
   : List.map Nat0.increment (1%n0 :: 2%n0 :: 3%n0 :: [])%list = (2%n0 :: 3%n0 :: 4%n0 :: [])%list

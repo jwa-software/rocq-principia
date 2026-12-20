@@ -442,9 +442,9 @@ Proof.
     ipso (List.Law.bounding.ascent (\increment m) y (a' ++ x :: []) (IH m b)).
 Qed.
 
-(* Graph.Directed.Search.Breadth.Law.layering.bounding.reversal *)
+(* Graph.Directed.Search.Breadth.Law.layering.bounding.reversing *)
 #[local]
-Lemma reversal
+Lemma reversing
   : \forall {K : \Universe} (l : \List[K]) (n : \Nat0),
       List.Bounded n l
       -> List.Bounded n (List.reverse l).
@@ -454,7 +454,7 @@ Proof.
   - intros n h.
     ipso \verum.
   - intros n h.
-    leibniz (List.Law.reversal.case.recurrence x l') in |- *.
+    leibniz (List.Law.reversing.case.recurrence x l') in |- *.
     match (List.Law.bounding.inversion h) with | m rest end.
     match rest with | nm b end.
     leibniz nm in |- *.
@@ -1688,7 +1688,7 @@ Proof.
       * divide et impera.
         -- ipso ll.
         --
-          leibniz (List.Law.reversal.preservation.length p) in |- *.
+          leibniz (List.Law.reversing.preservation.length p) in |- *.
           match p with | | x p' end.
           ++ ex hp quodlibet.
           ++
@@ -1720,7 +1720,7 @@ Proof.
     let proof bound
       := least v p f (List.reverse l) br hr botr
           (((\cardinality l) \into \Nat0))
-          (layering.bounding.reversal l (((\cardinality l) \into \Nat0))
+          (layering.bounding.reversing l (((\cardinality l) \into \Nat0))
             (List.Law.bounding.length l)).
     let proof order
       := List.Law.bounding.order (((\cardinality l) \into \Nat0)) p bound.
@@ -1838,11 +1838,11 @@ Proof.
     let proof bound
       := least v p f (List.reverse l') br hr botr
           (((\cardinality l') \into \Nat0))
-          (layering.bounding.reversal l' (((\cardinality l') \into \Nat0))
+          (layering.bounding.reversing l' (((\cardinality l') \into \Nat0))
             (List.Law.bounding.length l')).
     let proof order
       := List.Law.bounding.order (((\cardinality l') \into \Nat0)) (List.reverse p)
-          (layering.bounding.reversal p (((\cardinality l') \into \Nat0)) bound).
+          (layering.bounding.reversing p (((\cardinality l') \into \Nat0)) bound).
     ipso
       (modus aequans
         (Nat0.Fast.Law.conversion.reflexive.order (\cardinality (List.reverse p))
