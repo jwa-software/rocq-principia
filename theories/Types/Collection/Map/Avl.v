@@ -234,7 +234,7 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (k : K) (v : V) (t : Tree.Avl (K \Product V)) (p : K \Product V),
-        Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
+        Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 t) ->
         (p \in ((insert k v t) \into Tree.Binary (K \Product V))
           \Biconditional p = (k \product v)
               \Disjunction (p \in (t \into Tree.Binary (K \Product V))
@@ -258,7 +258,7 @@ Proof.
   - intro o.
     match b with | introduction bk bv end.
     let proof o0 := simpl o.
-    unfold Tree.Avl.Ordered in o0.
+    unfold Tree.Avl.Proposition.Ordered in o0.
     simpl o0.
     match o0 with | al rest end.
     match rest with | ar rest' end.
@@ -495,7 +495,7 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (k : K) (t : Tree.Avl (K \Product V)) (p : K \Product V),
-        Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
+        Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 t) ->
         (p \in ((remove k t) \into Tree.Binary (K \Product V))
           \Biconditional p \in (t \into Tree.Binary (K \Product V))
             \Conjunction (\neg (\pi_1 p = k))).
@@ -512,7 +512,7 @@ Proof.
   - intro o.
     match b with | introduction bk bv end.
     let proof o0 := simpl o.
-    unfold Tree.Avl.Ordered in o0.
+    unfold Tree.Avl.Proposition.Ordered in o0.
     simpl o0.
     match o0 with | al rest end.
     match rest with | ar rest' end.
@@ -678,7 +678,7 @@ Module search. (* Map.Avl.Law.tree.search *)
 Theorem specification
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (k : K) (v : V) (t : Tree.Avl (K \Product V)),
-        Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
+        Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 t) ->
         (find k t = Some v
           \Biconditional (k \product v) \in (t \into Tree.Binary (K \Product V))).
 Proof.
@@ -693,7 +693,7 @@ Proof.
   - intro o.
     match b with | introduction bk bv end.
     let proof o0 := simpl o.
-    unfold Tree.Avl.Ordered in o0.
+    unfold Tree.Avl.Proposition.Ordered in o0.
     simpl o0.
     match o0 with | al rest end.
     match rest with | ar rest' end.
@@ -842,7 +842,7 @@ Module restriction. (* Map.Avl.Law.tree.restriction *)
 Lemma inferior_cut
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (b : Interval.Endpoint K) (u : Tree.Avl (K \Product V)) (w : Tree.Avl (K \Product V)),
-        Tree.Avl.Ordered R (Tree.Avl.map \pi_1 u) ->
+        Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 u) ->
         w = match b with
             | Interval.Endpoint.Closed a        =>
                 match Tree.Avl.split \pi_1 a u with
@@ -855,15 +855,15 @@ Lemma inferior_cut
             | Interval.Endpoint.Open \ninf      => u
             | Interval.Endpoint.Open \pinf      => Tree.Avl.Leaf
             end ->
-        Tree.Avl.Ordered R (Tree.Avl.map \pi_1 w)
-        \Conjunction (Tree.Avl.Measured (Tree.Avl.map \pi_1 u)
-                      -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 u)
-                      -> Tree.Avl.Measured (Tree.Avl.map \pi_1 w)
-                        \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 w))
+        Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 w)
+        \Conjunction (Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 u)
+                      -> Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 u)
+                      -> Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 w)
+                        \Conjunction Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 w))
         \Conjunction (\forall (p : K \Product V),
                         p \in (w \into Tree.Binary (K \Product V))
                         \Biconditional p \in (u \into Tree.Binary (K \Product V))
-                            \Conjunction Interval.Endpoint.Inferior R b (\pi_1 p)).
+                            \Conjunction Interval.Endpoint.Proposition.Inferior R b (\pi_1 p)).
 Proof.
   intros K V E R O b u w o e.
   leibniz e in |- *.
@@ -889,10 +889,10 @@ Proof.
     simpl comm, so, sa, sm.
     match so with | o1 o2 end.
     lemma shape
-      : Tree.Avl.Measured (Tree.Avl.map \pi_1 u)
-        -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 u)
-        -> Tree.Avl.Measured (Tree.Avl.map \pi_1 s2)
-          \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 s2).
+      : Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 u)
+        -> Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 u)
+        -> Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 s2)
+          \Conjunction Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 s2).
     {
       intros mu bu.
       let proof sm'
@@ -913,7 +913,7 @@ Proof.
         : \forall (p : K \Product V),
             p \in (s2 \into Tree.Binary (K \Product V))
             \Biconditional p \in (u \into Tree.Binary (K \Product V))
-                \Conjunction Interval.Endpoint.Inferior R (Interval.Endpoint.Closed a)
+                \Conjunction Interval.Endpoint.Proposition.Inferior R (Interval.Endpoint.Closed a)
                               (\pi_1 p).
       {
         intro p.
@@ -947,7 +947,7 @@ Proof.
       match dq with | qu qa end.
       simpl qa.
       lemma ordered
-        : Tree.Avl.Ordered R (Tree.Avl.map \pi_1 (insert kq vq s2)).
+        : Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 (insert kq vq s2)).
       {
         leibniz (tree.insertion.projection kq vq s2) in |- *.
         let proof facto
@@ -955,10 +955,10 @@ Proof.
         ipso facto.
       }
       lemma shape'
-        : Tree.Avl.Measured (Tree.Avl.map \pi_1 u)
-          -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 u)
-          -> Tree.Avl.Measured (Tree.Avl.map \pi_1 (insert kq vq s2))
-            \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 (insert kq vq s2)).
+        : Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 u)
+          -> Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 u)
+          -> Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 (insert kq vq s2))
+            \Conjunction Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 (insert kq vq s2)).
       {
         intros mu bu.
         match (shape mu bu) with | m2 b2 end.
@@ -975,7 +975,7 @@ Proof.
         : \forall (p : K \Product V),
             p \in ((insert kq vq s2) \into Tree.Binary (K \Product V))
             \Biconditional p \in (u \into Tree.Binary (K \Product V))
-                \Conjunction Interval.Endpoint.Inferior R (Interval.Endpoint.Closed a)
+                \Conjunction Interval.Endpoint.Proposition.Inferior R (Interval.Endpoint.Closed a)
                               (\pi_1 p).
       {
         intro p.
@@ -1033,7 +1033,7 @@ Proof.
         : \forall (p : K \Product V),
             p \in (u \into Tree.Binary (K \Product V))
             \Biconditional p \in (u \into Tree.Binary (K \Product V))
-                \Conjunction Interval.Endpoint.Inferior R (Interval.Endpoint.Open \ninf)
+                \Conjunction Interval.Endpoint.Proposition.Inferior R (Interval.Endpoint.Open \ninf)
                               (\pi_1 p).
       {
         intro p.
@@ -1047,10 +1047,10 @@ Proof.
           ipso m.
       }
       lemma shape
-        : Tree.Avl.Measured (Tree.Avl.map \pi_1 u)
-          -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 u)
-          -> Tree.Avl.Measured (Tree.Avl.map \pi_1 u)
-            \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 u).
+        : Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 u)
+          -> Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 u)
+          -> Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 u)
+            \Conjunction Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 u).
       {
         intros mu bu.
         conj mu, bu.
@@ -1075,10 +1075,10 @@ Proof.
       simpl comm, so, sa |- *.
       match so with | o1 o2 end.
       lemma shape
-        : Tree.Avl.Measured (Tree.Avl.map \pi_1 u)
-          -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 u)
-          -> Tree.Avl.Measured (Tree.Avl.map \pi_1 s2)
-            \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 s2).
+        : Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 u)
+          -> Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 u)
+          -> Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 s2)
+            \Conjunction Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 s2).
       {
         intros mu bu.
         let proof sm'
@@ -1097,7 +1097,7 @@ Proof.
         : \forall (p : K \Product V),
             p \in (s2 \into Tree.Binary (K \Product V))
             \Biconditional p \in (u \into Tree.Binary (K \Product V))
-                \Conjunction Interval.Endpoint.Inferior R (Interval.Endpoint.Open (Finite a))
+                \Conjunction Interval.Endpoint.Proposition.Inferior R (Interval.Endpoint.Open (Finite a))
                               (\pi_1 p).
       {
         intro p.
@@ -1118,7 +1118,7 @@ Proof.
         : \forall (p : K \Product V),
             p \in ((@Tree.Avl.Leaf (K \Product V)) \into Tree.Binary (K \Product V))
             \Biconditional p \in (u \into Tree.Binary (K \Product V))
-                \Conjunction Interval.Endpoint.Inferior R (Interval.Endpoint.Open \pinf)
+                \Conjunction Interval.Endpoint.Proposition.Inferior R (Interval.Endpoint.Open \pinf)
                               (\pi_1 p).
       {
         intro p.
@@ -1131,10 +1131,10 @@ Proof.
           ex (none inf) quodlibet.
       }
       lemma shape
-        : Tree.Avl.Measured (Tree.Avl.map \pi_1 u)
-          -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 u)
-          -> Tree.Avl.Measured (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (K \Product V)))
-            \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (K \Product V))).
+        : Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 u)
+          -> Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 u)
+          -> Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (K \Product V)))
+            \Conjunction Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (K \Product V))).
       {
         intros mu bu.
         conj \verum, \verum.
@@ -1150,7 +1150,7 @@ Qed.
 Lemma superior_cut
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (b : Interval.Endpoint K) (u : Tree.Avl (K \Product V)) (w : Tree.Avl (K \Product V)),
-        Tree.Avl.Ordered R (Tree.Avl.map \pi_1 u) ->
+        Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 u) ->
         w = match b with
             | Interval.Endpoint.Closed c        =>
                 match Tree.Avl.split \pi_1 c u with
@@ -1163,15 +1163,15 @@ Lemma superior_cut
             | Interval.Endpoint.Open \ninf      => Tree.Avl.Leaf
             | Interval.Endpoint.Open \pinf      => u
             end ->
-        Tree.Avl.Ordered R (Tree.Avl.map \pi_1 w)
-        \Conjunction (Tree.Avl.Measured (Tree.Avl.map \pi_1 u)
-                      -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 u)
-                      -> Tree.Avl.Measured (Tree.Avl.map \pi_1 w)
-                        \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 w))
+        Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 w)
+        \Conjunction (Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 u)
+                      -> Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 u)
+                      -> Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 w)
+                        \Conjunction Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 w))
         \Conjunction (\forall (p : K \Product V),
                         p \in (w \into Tree.Binary (K \Product V))
                         \Biconditional p \in (u \into Tree.Binary (K \Product V))
-                            \Conjunction Interval.Endpoint.Superior R b (\pi_1 p)).
+                            \Conjunction Interval.Endpoint.Proposition.Superior R b (\pi_1 p)).
 Proof.
   intros K V E R O b u w o e.
   leibniz e in |- *.
@@ -1197,10 +1197,10 @@ Proof.
     simpl comm, so, sb, sm.
     match so with | o1 o2 end.
     lemma shape
-      : Tree.Avl.Measured (Tree.Avl.map \pi_1 u)
-        -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 u)
-        -> Tree.Avl.Measured (Tree.Avl.map \pi_1 s1)
-          \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 s1).
+      : Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 u)
+        -> Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 u)
+        -> Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 s1)
+          \Conjunction Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 s1).
     {
       intros mu bu.
       let proof sm'
@@ -1221,7 +1221,7 @@ Proof.
         : \forall (p : K \Product V),
             p \in (s1 \into Tree.Binary (K \Product V))
             \Biconditional p \in (u \into Tree.Binary (K \Product V))
-                \Conjunction Interval.Endpoint.Superior R (Interval.Endpoint.Closed c)
+                \Conjunction Interval.Endpoint.Proposition.Superior R (Interval.Endpoint.Closed c)
                               (\pi_1 p).
       {
         intro p.
@@ -1255,7 +1255,7 @@ Proof.
       match dq with | qu qa end.
       simpl qa.
       lemma ordered
-        : Tree.Avl.Ordered R (Tree.Avl.map \pi_1 (insert kq vq s1)).
+        : Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 (insert kq vq s1)).
       {
         leibniz (tree.insertion.projection kq vq s1) in |- *.
         let proof facto
@@ -1263,10 +1263,10 @@ Proof.
         ipso facto.
       }
       lemma shape'
-        : Tree.Avl.Measured (Tree.Avl.map \pi_1 u)
-          -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 u)
-          -> Tree.Avl.Measured (Tree.Avl.map \pi_1 (insert kq vq s1))
-            \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 (insert kq vq s1)).
+        : Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 u)
+          -> Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 u)
+          -> Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 (insert kq vq s1))
+            \Conjunction Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 (insert kq vq s1)).
       {
         intros mu bu.
         match (shape mu bu) with | m1 b1 end.
@@ -1283,7 +1283,7 @@ Proof.
         : \forall (p : K \Product V),
             p \in ((insert kq vq s1) \into Tree.Binary (K \Product V))
             \Biconditional p \in (u \into Tree.Binary (K \Product V))
-                \Conjunction Interval.Endpoint.Superior R (Interval.Endpoint.Closed c)
+                \Conjunction Interval.Endpoint.Proposition.Superior R (Interval.Endpoint.Closed c)
                               (\pi_1 p).
       {
         intro p.
@@ -1341,7 +1341,7 @@ Proof.
         : \forall (p : K \Product V),
             p \in ((@Tree.Avl.Leaf (K \Product V)) \into Tree.Binary (K \Product V))
             \Biconditional p \in (u \into Tree.Binary (K \Product V))
-                \Conjunction Interval.Endpoint.Superior R (Interval.Endpoint.Open \ninf)
+                \Conjunction Interval.Endpoint.Proposition.Superior R (Interval.Endpoint.Open \ninf)
                               (\pi_1 p).
       {
         intro p.
@@ -1354,10 +1354,10 @@ Proof.
           ex (none sup) quodlibet.
       }
       lemma shape
-        : Tree.Avl.Measured (Tree.Avl.map \pi_1 u)
-          -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 u)
-          -> Tree.Avl.Measured (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (K \Product V)))
-            \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (K \Product V))).
+        : Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 u)
+          -> Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 u)
+          -> Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (K \Product V)))
+            \Conjunction Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 (@Tree.Avl.Leaf (K \Product V))).
       {
         intros mu bu.
         conj \verum, \verum.
@@ -1382,10 +1382,10 @@ Proof.
       simpl comm, so, sb |- *.
       match so with | o1 o2 end.
       lemma shape
-        : Tree.Avl.Measured (Tree.Avl.map \pi_1 u)
-          -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 u)
-          -> Tree.Avl.Measured (Tree.Avl.map \pi_1 s1)
-            \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 s1).
+        : Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 u)
+          -> Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 u)
+          -> Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 s1)
+            \Conjunction Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 s1).
       {
         intros mu bu.
         let proof sm'
@@ -1404,7 +1404,7 @@ Proof.
         : \forall (p : K \Product V),
             p \in (s1 \into Tree.Binary (K \Product V))
             \Biconditional p \in (u \into Tree.Binary (K \Product V))
-                \Conjunction Interval.Endpoint.Superior R (Interval.Endpoint.Open (Finite c))
+                \Conjunction Interval.Endpoint.Proposition.Superior R (Interval.Endpoint.Open (Finite c))
                               (\pi_1 p).
       {
         intro p.
@@ -1425,7 +1425,7 @@ Proof.
         : \forall (p : K \Product V),
             p \in (u \into Tree.Binary (K \Product V))
             \Biconditional p \in (u \into Tree.Binary (K \Product V))
-                \Conjunction Interval.Endpoint.Superior R (Interval.Endpoint.Open \pinf)
+                \Conjunction Interval.Endpoint.Proposition.Superior R (Interval.Endpoint.Open \pinf)
                               (\pi_1 p).
       {
         intro p.
@@ -1439,10 +1439,10 @@ Proof.
           ipso m.
       }
       lemma shape
-        : Tree.Avl.Measured (Tree.Avl.map \pi_1 u)
-          -> Tree.Avl.Balanced (Tree.Avl.map \pi_1 u)
-          -> Tree.Avl.Measured (Tree.Avl.map \pi_1 u)
-            \Conjunction Tree.Avl.Balanced (Tree.Avl.map \pi_1 u).
+        : Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 u)
+          -> Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 u)
+          -> Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 u)
+            \Conjunction Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 u).
       {
         intros mu bu.
         conj mu, bu.
@@ -1482,7 +1482,7 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (i : Interval K) (t : Tree.Avl (K \Product V)) (p : K \Product V),
-        Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
+        Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 t) ->
         (p \in ((restrict i t) \into Tree.Binary (K \Product V))
           \Biconditional p \in (t \into Tree.Binary (K \Product V))
               \Conjunction (\pi_1 p) \in i).
@@ -1892,8 +1892,10 @@ Definition equal_to
   List.equal_to (Product.equal_to ((==) \product (==)))
     (m1 \into \List[K \Product V]) (m2 \into \List[K \Product V]).
 
+Module Proposition. (* Map.Avl.Proposition *)
+
 (* The same value, or none, at every key: the maps hold the same pairs. *)
-(* Map.Avl.EquivalentTo *)
+(* Map.Avl.Proposition.EquivalentTo *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> \forall {V : \Universe}, Avl K V -> Avl K V -> \Prop]
  *)
@@ -1902,6 +1904,8 @@ Definition EquivalentTo
       {V : \Universe}
                           (m1 : Avl K V) (m2 : Avl K V) .
   \forall (k : K), find k m1 = find k m2.
+
+End Proposition. (* Map.Avl.Proposition *)
 
 (* Every pair of [m1] is a pair of [m2]: [m1] is a submap of [m2]. *)
 #[export]
@@ -1975,7 +1979,7 @@ End conversion1. (* Map.Avl.Law.conversion *)
 Theorem order
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (m : Avl K V),
-      Tree.Avl.Ordered R (Tree.Avl.map \pi_1 (m \into Tree.Avl (K \Product V))).
+      Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 (m \into Tree.Avl (K \Product V))).
 Proof.
   intros K E V R O m.
   match m with | introduction t p end.
@@ -2116,10 +2120,10 @@ Proof.
   intros K E V R O k v m.
   match m with | introduction t p end.
   let proof o
-    : Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t)
+    : Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 t)
     := order (Map.Avl.introduction t p).
   let proof o'
-    : Tree.Avl.Ordered R (Tree.Avl.map \pi_1 (tree.insert k v t))
+    : Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 (tree.insert k v t))
     := order (insert (k \product v) (Map.Avl.introduction t p)).
   unfold find, insert, \pi_1, \pi_2 in |- *.
   leibniz
@@ -2143,10 +2147,10 @@ Proof.
   intros K E V R O j k v m ne.
   match m with | introduction t p end.
   let proof o
-    : Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t)
+    : Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 t)
     := order (Map.Avl.introduction t p).
   let proof o'
-    : Tree.Avl.Ordered R (Tree.Avl.map \pi_1 (tree.insert k v t))
+    : Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 (tree.insert k v t))
     := order (insert (k \product v) (Map.Avl.introduction t p)).
   unfold find, insert, \pi_1, \pi_2 in |- *.
   leibniz
@@ -2215,10 +2219,10 @@ Qed.
 Theorem congruence
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m1 : Avl K V) (m2 : Avl K V),
-      EquivalentTo m1 m2 -> EquivalentTo (insert (k \product v) m1) (insert (k \product v) m2).
+      Proposition.EquivalentTo m1 m2 -> Proposition.EquivalentTo (insert (k \product v) m1) (insert (k \product v) m2).
 Proof.
   intros K E V R O k v m1 m2 h.
-  unfold EquivalentTo in h |- *.
+  unfold Proposition.EquivalentTo in h |- *.
   intro j.
   match (j == k) with | true | false end |- t.
   - let proof e := modus aequans (Setoid.Decidable.reflection j k), t.
@@ -2242,11 +2246,11 @@ Theorem commutation
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (j : K) (k : K) (v : V) (w : V) (m : Avl K V),
       \neg (j = k)
-        -> EquivalentTo (insert (j \product v) (insert (k \product w) m))
+        -> Proposition.EquivalentTo (insert (j \product v) (insert (k \product w) m))
           (insert (k \product w) (insert (j \product v) m)).
 Proof.
   intros K E V R O j k v w m ne.
-  unfold EquivalentTo in |- *.
+  unfold Proposition.EquivalentTo in |- *.
   intro i.
   match (i == j) with | true | false end |- t.
   - let proof e := modus aequans (Setoid.Decidable.reflection i j), t.
@@ -2537,10 +2541,10 @@ Proof.
   intros K E V R O k m.
   match m with | introduction t p end.
   let proof o
-    : Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t)
+    : Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 t)
     := order (Map.Avl.introduction t p).
   let proof o'
-    : Tree.Avl.Ordered R (Tree.Avl.map \pi_1 (tree.remove k t))
+    : Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 (tree.remove k t))
     := order (remove k (Map.Avl.introduction t p)).
   unfold find, remove in |- *.
   leibniz
@@ -2563,10 +2567,10 @@ Proof.
   intros K E V R O j k m ne.
   match m with | introduction t p end.
   let proof o
-    : Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t)
+    : Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 t)
     := order (Map.Avl.introduction t p).
   let proof o'
-    : Tree.Avl.Ordered R (Tree.Avl.map \pi_1 (tree.remove k t))
+    : Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 (tree.remove k t))
     := order (remove k (Map.Avl.introduction t p)).
   unfold find, remove in |- *.
   leibniz
@@ -2630,10 +2634,10 @@ Qed.
 Theorem congruence
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (m1 : Avl K V) (m2 : Avl K V),
-      EquivalentTo m1 m2 -> EquivalentTo (remove k m1) (remove k m2).
+      Proposition.EquivalentTo m1 m2 -> Proposition.EquivalentTo (remove k m1) (remove k m2).
 Proof.
   intros K E V R O k m1 m2 h.
-  unfold EquivalentTo in h |- *.
+  unfold Proposition.EquivalentTo in h |- *.
   intro j.
   match (j == k) with | true | false end |- t.
   - let proof e := modus aequans (Setoid.Decidable.reflection j k), t.
@@ -2768,9 +2772,9 @@ Proof.
   leibniz (conversion1.into.list.factorization m) in |- *.
   match m with | introduction t p end.
   let proof o
-    : Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t)
+    : Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 t)
     := order (Map.Avl.introduction t p).
-  unfold Tree.Avl.Ordered in o.
+  unfold Tree.Avl.Proposition.Ordered in o.
   leibniz (Tree.Avl.Law.mapping.commutation.conversion.tree \pi_1 t) in o.
   let proof s
     := Tree.Bst.Law.order.sortedness (\pi_1 \map (t \into Tree.Binary (K \Product V))) o.
@@ -2796,7 +2800,7 @@ Proof.
   intros K E V R O k v m.
   leibniz (conversion1.into.list.factorization m) in |- *.
   let proof o
-    : Tree.Avl.Ordered R (Tree.Avl.map \pi_1 (m \into Tree.Avl (K \Product V)))
+    : Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 (m \into Tree.Avl (K \Product V)))
     := Law2.order m.
   let proof found := tree.search.specification k v (m \into Tree.Avl (K \Product V)) o.
   let proof listed
@@ -2927,7 +2931,7 @@ Theorem membership
 Proof.
   intros K E V R O k m.
   let proof o
-    : Tree.Avl.Ordered R (Tree.Avl.map \pi_1 (m \into Tree.Avl (K \Product V)))
+    : Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 (m \into Tree.Avl (K \Product V)))
     := Law2.order m.
   let proof cs := membership.specification k m.
   let proof ks
@@ -3175,10 +3179,10 @@ Theorem congruence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       {W : \Universe}
       (f : V -> W) (m1 : Avl K V) (m2 : Avl K V),
-      EquivalentTo m1 m2 -> EquivalentTo (map f m1) (map f m2).
+      Proposition.EquivalentTo m1 m2 -> Proposition.EquivalentTo (map f m1) (map f m2).
 Proof.
   intros K E R O V W f m1 m2 h.
-  unfold EquivalentTo in h |- *.
+  unfold Proposition.EquivalentTo in h |- *.
   intro k.
   leibniz
     -> (mapping.search f k m1),
@@ -3344,10 +3348,10 @@ Qed.
 Theorem congruence
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (p : K -> V -> \Bool) (m1 : Avl K V) (m2 : Avl K V),
-      EquivalentTo m1 m2 -> EquivalentTo (filter p m1) (filter p m2).
+      Proposition.EquivalentTo m1 m2 -> Proposition.EquivalentTo (filter p m1) (filter p m2).
 Proof.
   intros K E V R O p m1 m2 h.
-  unfold EquivalentTo in h |- *.
+  unfold Proposition.EquivalentTo in h |- *.
   intro k.
   match (find k (filter p m1)) with | | v end |- f1.
   - match (find k (filter p m2)) with | | w end |- f2; try? [quod idem est].
@@ -3870,7 +3874,7 @@ Proof.
     match (find k m1) with | None | Some v1 end; quod idem est.
 Qed.
 
-(* The laws of an algebra hold of a union up to [EquivalentTo]. *)
+(* The laws of an algebra hold of a union up to [Proposition.EquivalentTo]. *)
 (* Map.Avl.Law.union.membership *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
@@ -3913,10 +3917,10 @@ Theorem associativity
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) {S : Semi.Group f}
       (m1 : Avl K V) (m2 : Avl K V) (m3 : Avl K V),
-      EquivalentTo (union f (union f m1 m2) m3) (union f m1 (union f m2 m3)).
+      Proposition.EquivalentTo (union f (union f m1 m2) m3) (union f m1 (union f m2 m3)).
 Proof.
   intros K E V R O f S m1 m2 m3.
-  unfold EquivalentTo in |- *.
+  unfold Proposition.EquivalentTo in |- *.
   intro k.
   euclid find k (union f (union f m1 m2) m3)
     = Option.adjoin f (find k (union f m1 m2)) (find k m3)
@@ -3935,10 +3939,10 @@ Qed.
 Theorem commutativity
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) {C : Commutative f} (m1 : Avl K V) (m2 : Avl K V),
-      EquivalentTo (union f m1 m2) (union f m2 m1).
+      Proposition.EquivalentTo (union f m1 m2) (union f m2 m1).
 Proof.
   intros K E V R O f C m1 m2.
-  unfold EquivalentTo in |- *.
+  unfold Proposition.EquivalentTo in |- *.
   intro k.
   leibniz (retrieval f k m1 m2) in |- *.
   leibniz (retrieval f k m2 m1) in |- *.
@@ -3949,10 +3953,10 @@ Qed.
 Theorem idempotence
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) {D : Idempotent f} (m : Avl K V),
-      EquivalentTo (union f m m) m.
+      Proposition.EquivalentTo (union f m m) m.
 Proof.
   intros K E V R O f D m.
-  unfold EquivalentTo in |- *.
+  unfold Proposition.EquivalentTo in |- *.
   intro k.
   leibniz (retrieval f k m m) in |- *.
   ipso (Option.Law.adjoining.idempotence _).
@@ -3964,10 +3968,10 @@ Module left. (* Map.Avl.Law.union.left *)
 Theorem identity
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) (m : Avl K V),
-      EquivalentTo (union f \empty m) m.
+      Proposition.EquivalentTo (union f \empty m) m.
 Proof.
   intros K E V R O f m.
-  unfold EquivalentTo in |- *.
+  unfold Proposition.EquivalentTo in |- *.
   intro k.
   leibniz (retrieval f k \empty m) in |- *.
   leibniz (empty1.search V k) in |- *.
@@ -3982,10 +3986,10 @@ Module right. (* Map.Avl.Law.union.right *)
 Theorem identity
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) (m : Avl K V),
-      EquivalentTo (union f m \empty) m.
+      Proposition.EquivalentTo (union f m \empty) m.
 Proof.
   intros K E V R O f m.
-  unfold EquivalentTo in |- *.
+  unfold Proposition.EquivalentTo in |- *.
   intro k.
   leibniz (retrieval f k m \empty) in |- *.
   leibniz (empty1.search V k) in |- *.
@@ -4205,11 +4209,11 @@ Theorem associativity
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) {S : Semi.Group f}
       (m1 : Avl K V) (m2 : Avl K V) (m3 : Avl K V),
-      EquivalentTo (intersection f (intersection f m1 m2) m3)
+      Proposition.EquivalentTo (intersection f (intersection f m1 m2) m3)
         (intersection f m1 (intersection f m2 m3)).
 Proof.
   intros K E V R O f S m1 m2 m3.
-  unfold EquivalentTo in |- *.
+  unfold Proposition.EquivalentTo in |- *.
   intro k.
   leibniz (retrieval f k (intersection f m1 m2) m3) in |- *.
   leibniz (retrieval f k m1 m2) in |- *.
@@ -4225,10 +4229,10 @@ Qed.
 Theorem commutativity
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) {C : Commutative f} (m1 : Avl K V) (m2 : Avl K V),
-      EquivalentTo (intersection f m1 m2) (intersection f m2 m1).
+      Proposition.EquivalentTo (intersection f m1 m2) (intersection f m2 m1).
 Proof.
   intros K E V R O f C m1 m2.
-  unfold EquivalentTo in |- *.
+  unfold Proposition.EquivalentTo in |- *.
   intro k.
   leibniz (retrieval f k m1 m2) in |- *.
   leibniz (retrieval f k m2 m1) in |- *.
@@ -4240,10 +4244,10 @@ Qed.
 Theorem idempotence
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) {D : Idempotent f} (m : Avl K V),
-      EquivalentTo (intersection f m m) m.
+      Proposition.EquivalentTo (intersection f m m) m.
 Proof.
   intros K E V R O f D m.
-  unfold EquivalentTo in |- *.
+  unfold Proposition.EquivalentTo in |- *.
   intro k.
   leibniz (retrieval f k m m) in |- *.
   match (find k m) with | | a end; try? [quod idem est].
@@ -4255,21 +4259,21 @@ Qed.
 Theorem annihilativity
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) (m : Avl K V),
-      EquivalentTo (intersection f \empty m) \empty
-        \Conjunction EquivalentTo (intersection f m \empty) \empty.
+      Proposition.EquivalentTo (intersection f \empty m) \empty
+        \Conjunction Proposition.EquivalentTo (intersection f m \empty) \empty.
 Proof.
   intros K E V R O f m.
-  lemma left : EquivalentTo (intersection f \empty m) \empty.
+  lemma left : Proposition.EquivalentTo (intersection f \empty m) \empty.
   {
-    unfold EquivalentTo in |- *.
+    unfold Proposition.EquivalentTo in |- *.
     intro k.
     leibniz (retrieval f k \empty m) in |- *.
     leibniz (empty1.search V k) in |- *.
     quod idem est.
   }
-  lemma right : EquivalentTo (intersection f m \empty) \empty.
+  lemma right : Proposition.EquivalentTo (intersection f m \empty) \empty.
   {
-    unfold EquivalentTo in |- *.
+    unfold Proposition.EquivalentTo in |- *.
     intro k.
     leibniz (retrieval f k m \empty) in |- *.
     leibniz (empty1.search V k) in |- *.
@@ -4440,10 +4444,10 @@ Qed.
 Theorem antisymmetry
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (m1 : Avl K V) (m2 : Avl K V),
-      m1 \included_in m2 -> m2 \included_in m1 -> EquivalentTo m1 m2.
+      m1 \included_in m2 -> m2 \included_in m1 -> Proposition.EquivalentTo m1 m2.
 Proof.
   intros K E V R O m1 m2 h12 h21.
-  unfold EquivalentTo in |- *.
+  unfold Proposition.EquivalentTo in |- *.
   intro k.
   match (find k m1) with | | v end |- f1.
   - match (find k m2) with | | w end |- f2.
@@ -4557,10 +4561,10 @@ Module equivalence. (* Map.Avl.Law.equivalence *)
 Theorem reflexivity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (m : Avl K V),
-      EquivalentTo m m.
+      Proposition.EquivalentTo m m.
 Proof.
   intros K E R O V m.
-  unfold EquivalentTo in |- *.
+  unfold Proposition.EquivalentTo in |- *.
   intro k.
   quod idem est.
 Qed.
@@ -4569,10 +4573,10 @@ Qed.
 Theorem symmetry
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (m1 : Avl K V) (m2 : Avl K V),
-      EquivalentTo m1 m2 -> EquivalentTo m2 m1.
+      Proposition.EquivalentTo m1 m2 -> Proposition.EquivalentTo m2 m1.
 Proof.
   intros K E R O V m1 m2 h.
-  unfold EquivalentTo in h |- *.
+  unfold Proposition.EquivalentTo in h |- *.
   intro k.
   ipso (h k).
 Qed.
@@ -4581,10 +4585,10 @@ Qed.
 Theorem transitivity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (m1 : Avl K V) (m2 : Avl K V) (m3 : Avl K V),
-      EquivalentTo m1 m2 -> EquivalentTo m2 m3 -> EquivalentTo m1 m3.
+      Proposition.EquivalentTo m1 m2 -> Proposition.EquivalentTo m2 m3 -> Proposition.EquivalentTo m1 m3.
 Proof.
   intros K E R O V m1 m2 m3 h12 h23.
-  unfold EquivalentTo in h12, h23 |- *.
+  unfold Proposition.EquivalentTo in h12, h23 |- *.
   intro k.
   ipso (Identity.transitivity (h12 k) (h23 k)).
 Qed.
@@ -4598,7 +4602,7 @@ Module equality. (* Map.Avl.Law.equality *)
 Theorem reflection
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} {D : Comparable V} (m1 : Avl K V) (m2 : Avl K V),
-      equal_to m1 m2 = true \Biconditional EquivalentTo m1 m2.
+      equal_to m1 m2 = true \Biconditional Proposition.EquivalentTo m1 m2.
 Proof.
   intros K E V R O D m1 m2.
   unfold equal_to in |- *.
@@ -4607,9 +4611,9 @@ Proof.
         (m1 \into \List[K \Product V]) (m2 \into \List[K \Product V]).
   lemma lists
     : m1 \into \List[K \Product V] = m2 \into \List[K \Product V]
-      \Biconditional EquivalentTo m1 m2.
+      \Biconditional Proposition.EquivalentTo m1 m2.
   {
-    unfold EquivalentTo in |- *.
+    unfold Proposition.EquivalentTo in |- *.
     divide et impera.
     - intros e k.
       match (find k m1) with | | v end |- f1.
@@ -4717,7 +4721,7 @@ Existing Instance Map.Avl.Map_Avl_membership.
 Instance Map_Avl_EquivalentTo_setoid
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
     {V : \Universe},
-      Setoid (@Map.Avl.EquivalentTo K E R O V) :=
+      Setoid (@Map.Avl.Proposition.EquivalentTo K E R O V) :=
   \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe} .
     ({| Setoid.reflexivity :=
           {| Reflexive.reflexivity := Map.Avl.Law.equivalence.reflexivity |}
@@ -4731,7 +4735,7 @@ Instance Map_Avl_EquivalentTo_setoid
 Instance Map_Avl_EquivalentTo_setoid_decidable
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       {D : Comparable V},
-      \Setoid.Decidable (@Map.Avl.EquivalentTo K E R O V) :=
+      \Setoid.Decidable (@Map.Avl.Proposition.EquivalentTo K E R O V) :=
   \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe)
     (D : Comparable V) .
     ({| Setoid.Decidable.equal_to := @Map.Avl.equal_to K E R O V D

@@ -54,27 +54,31 @@ Definition induction
       | Endpoint.Open e   => open e
       end.
 
+Module Proposition. (* Interval.Endpoint.Proposition *)
+
 (* The inferior end [b] admits [x], in the order [R]: [x] is not below [a] for [Closed a],
  * and [Finite x] is above [e] for [Open e].
  *)
-(* Interval.Endpoint.Inferior *)
+(* Interval.Endpoint.Proposition.Inferior *)
 (* [\forall {A : \Universe}, (A -> A -> \Prop) -> Endpoint A -> A -> \Prop] *)
 Definition Inferior := \fun {A : \Universe} (R : A -> A -> \Prop) (b : Endpoint A) (x : A) .
   match b with
   | Endpoint.Closed a => \neg (R x a)
-  | Endpoint.Open   e => Extended.Precedes R e (Finite x)
+  | Endpoint.Open   e => Extended.Proposition.Precedes R e (Finite x)
   end.
 
 (* The superior end [b] admits [x], in the order [R]: [x] is not above [c] for [Closed c],
  * and [Finite x] is below [e] for [Open e].
  *)
-(* Interval.Endpoint.Superior *)
+(* Interval.Endpoint.Proposition.Superior *)
 (* [\forall {A : \Universe}, (A -> A -> \Prop) -> Endpoint A -> A -> \Prop] *)
 Definition Superior := \fun {A : \Universe} (R : A -> A -> \Prop) (b : Endpoint A) (x : A) .
   match b with
   | Endpoint.Closed c => \neg (R c x)
-  | Endpoint.Open   e => Extended.Precedes R (Finite x) e
+  | Endpoint.Open   e => Extended.Proposition.Precedes R (Finite x) e
   end.
+
+End Proposition. (* Interval.Endpoint.Proposition *)
 
 Module test. (* Interval.Endpoint.test *)
 
@@ -114,11 +118,11 @@ Module inferiority. (* Interval.Endpoint.Law.inferiority *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (b : Endpoint A) (x : A),
-      Assert (test.inferior b x) \Biconditional Inferior R b x.
+      Assert (test.inferior b x) \Biconditional Proposition.Inferior R b x.
 Proof.
   intros A E R O b x.
   match b with | Closed a | Open e end.
-  - unfold test.inferior, Inferior, (\precedes_or_equal_to) in |- *.
+  - unfold test.inferior, Proposition.Inferior, (\precedes_or_equal_to) in |- *.
     match (x \precedes a) with | true | false end |- c;
       simpl;
       divide et impera.
@@ -131,7 +135,7 @@ Proof.
       ex t quodlibet.
     + intro n.
       ipso \verum.
-  - unfold test.inferior, Inferior in |- *.
+  - unfold test.inferior, Proposition.Inferior in |- *.
     let proof facto
       := Biconditional.Law.transitivity (Assert.Law.specification _)
           (Ordered.reflection e (Finite x)).
@@ -144,10 +148,10 @@ Module closed. (* Interval.Endpoint.Law.inferiority.closed *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
     (a : A) (x : A),
-      Inferior R (Endpoint.Closed a) x \Biconditional Closure.Reflexive R a x.
+      Proposition.Inferior R (Endpoint.Closed a) x \Biconditional Closure.Reflexive R a x.
 Proof.
   intros A E R O a x.
-  unfold Inferior in |- *.
+  unfold Proposition.Inferior in |- *.
   divide et impera.
   - intro n.
     match (Ordered.trichotomy a x) : Disjunction with
@@ -171,10 +175,10 @@ Module open. (* Interval.Endpoint.Law.inferiority.open *)
 (* Interval.Endpoint.Law.inferiority.open.specification *)
 Theorem specification
   : \forall {A : \Universe} (R : A -> A -> \Prop) (a : A) (x : A),
-      Inferior R (Endpoint.Open (Finite a)) x \Biconditional R a x.
+      Proposition.Inferior R (Endpoint.Open (Finite a)) x \Biconditional R a x.
 Proof.
   intros A R a x.
-  unfold Inferior in |- *.
+  unfold Proposition.Inferior in |- *.
   ipso (Extended.Law.order.embedding R a x).
 Qed.
 
@@ -185,10 +189,10 @@ Module negative. (* Interval.Endpoint.Law.inferiority.negative *)
 (* Interval.Endpoint.Law.inferiority.negative.universality *)
 Theorem universality
   : \forall {A : \Universe} (R : A -> A -> \Prop) (x : A),
-      Inferior R (Endpoint.Open \ninf) x.
+      Proposition.Inferior R (Endpoint.Open \ninf) x.
 Proof.
   intros A R x.
-  unfold Inferior, Extended.Precedes in |- *.
+  unfold Proposition.Inferior, Extended.Proposition.Precedes in |- *.
   ipso \verum.
 Qed.
 
@@ -199,10 +203,10 @@ Module positive. (* Interval.Endpoint.Law.inferiority.positive *)
 (* Interval.Endpoint.Law.inferiority.positive.exclusion *)
 Theorem exclusion
   : \forall {A : \Universe} (R : A -> A -> \Prop) (x : A),
-      \neg Inferior R (Endpoint.Open \pinf) x.
+      \neg Proposition.Inferior R (Endpoint.Open \pinf) x.
 Proof.
   intros A R x.
-  unfold Inferior, Extended.Precedes, (\neg _) in |- *.
+  unfold Proposition.Inferior, Extended.Proposition.Precedes, (\neg _) in |- *.
   quod est absurdum.
 Qed.
 
@@ -210,22 +214,22 @@ End positive. (* Interval.Endpoint.Law.inferiority.positive *)
 
 End inferiority. (* Interval.Endpoint.Law.inferiority *)
 
-(* [Superior R (Closed c) x] is [Inferior R (Closed x) c]. *)
+(* [Proposition.Superior R (Closed c) x] is [Proposition.Inferior R (Closed x) c]. *)
 Module superiority. (* Interval.Endpoint.Law.superiority *)
 
 (* Interval.Endpoint.Law.superiority.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (b : Endpoint A) (x : A),
-      Assert (test.superior b x) \Biconditional Superior R b x.
+      Assert (test.superior b x) \Biconditional Proposition.Superior R b x.
 Proof.
   intros A E R O b x.
   match b with | Closed c | Open e end.
-  - unfold test.superior, Superior in |- *.
+  - unfold test.superior, Proposition.Superior in |- *.
     let proof r := inferiority.reflection (Endpoint.Closed x) c.
-    unfold test.inferior, Inferior in r.
+    unfold test.inferior, Proposition.Inferior in r.
     ipso r.
-  - unfold test.superior, Superior in |- *.
+  - unfold test.superior, Proposition.Superior in |- *.
     let proof facto
       := Biconditional.Law.transitivity (Assert.Law.specification _)
           (Ordered.reflection (Finite x) e).
@@ -238,15 +242,15 @@ Module closed. (* Interval.Endpoint.Law.superiority.closed *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
     (c : A) (x : A),
-      Superior R (Endpoint.Closed c) x \Biconditional Closure.Reflexive R x c.
+      Proposition.Superior R (Endpoint.Closed c) x \Biconditional Closure.Reflexive R x c.
 Proof.
   intros A E R O c x.
-  unfold Superior in |- *.
-  lemma facto : Inferior R (Endpoint.Closed x) c \Biconditional Closure.Reflexive R x c.
+  unfold Proposition.Superior in |- *.
+  lemma facto : Proposition.Inferior R (Endpoint.Closed x) c \Biconditional Closure.Reflexive R x c.
   {
     ipso (inferiority.closed.specification x c).
   }
-  unfold Inferior in facto.
+  unfold Proposition.Inferior in facto.
   ipso facto.
 Qed.
 
@@ -257,10 +261,10 @@ Module open. (* Interval.Endpoint.Law.superiority.open *)
 (* Interval.Endpoint.Law.superiority.open.specification *)
 Theorem specification
   : \forall {A : \Universe} (R : A -> A -> \Prop) (c : A) (x : A),
-      Superior R (Endpoint.Open (Finite c)) x \Biconditional R x c.
+      Proposition.Superior R (Endpoint.Open (Finite c)) x \Biconditional R x c.
 Proof.
   intros A R c x.
-  unfold Superior in |- *.
+  unfold Proposition.Superior in |- *.
   ipso (Extended.Law.order.embedding R x c).
 Qed.
 
@@ -271,10 +275,10 @@ Module positive. (* Interval.Endpoint.Law.superiority.positive *)
 (* Interval.Endpoint.Law.superiority.positive.universality *)
 Theorem universality
   : \forall {A : \Universe} (R : A -> A -> \Prop) (x : A),
-      Superior R (Endpoint.Open \pinf) x.
+      Proposition.Superior R (Endpoint.Open \pinf) x.
 Proof.
   intros A R x.
-  unfold Superior, Extended.Precedes in |- *.
+  unfold Proposition.Superior, Extended.Proposition.Precedes in |- *.
   ipso \verum.
 Qed.
 
@@ -285,10 +289,10 @@ Module negative. (* Interval.Endpoint.Law.superiority.negative *)
 (* Interval.Endpoint.Law.superiority.negative.exclusion *)
 Theorem exclusion
   : \forall {A : \Universe} (R : A -> A -> \Prop) (x : A),
-      \neg Superior R (Endpoint.Open \ninf) x.
+      \neg Proposition.Superior R (Endpoint.Open \ninf) x.
 Proof.
   intros A R x.
-  unfold Superior, Extended.Precedes, (\neg _) in |- *.
+  unfold Proposition.Superior, Extended.Proposition.Precedes, (\neg _) in |- *.
   quod est absurdum.
 Qed.
 

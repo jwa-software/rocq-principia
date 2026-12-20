@@ -3052,7 +3052,7 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_by_a_law_that_takes_an_instance
-  : Tree.Avl.Ordered Nat0.LessThan (Tree.Avl.insert 2%n0 Tree.Avl.Leaf).
+  : Tree.Avl.Proposition.Ordered Nat0.LessThan (Tree.Avl.insert 2%n0 Tree.Avl.Leaf).
 Proof.
   per reflexionem Tree.Avl.Law.order.reflection.
 Qed.

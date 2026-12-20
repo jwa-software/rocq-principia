@@ -97,8 +97,10 @@ Definition finish
   | Interval.Endpoint.Open   e => e
   end.
 
+Module Proposition. (* Interval.Proposition *)
+
 (* Both ends of [i] lie at values of [A], at neither [\ninf] nor [\pinf]. *)
-(* Interval.Bounded *)
+(* Interval.Proposition.Bounded *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}, Ordered R -> Interval A ->
  *   \Prop]
  *)
@@ -106,6 +108,8 @@ Definition Bounded
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
     (i : Interval A) .
   \forsome (x : A) (y : A), start i = Finite x \Conjunction finish i = Finite y.
+
+End Proposition. (* Interval.Proposition *)
 
 (* [x] lies in [i]: both its inferior and its superior end admit [x]. *)
 #[export]
@@ -115,8 +119,8 @@ Instance Interval_membership
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Membership.BelongsTo :=
           \fun (x : A) (i : Interval A) .
-            Interval.Endpoint.Inferior R (inferior i) x
-            \Conjunction Interval.Endpoint.Superior R (superior i) x |}).
+            Interval.Endpoint.Proposition.Inferior R (inferior i) x
+            \Conjunction Interval.Endpoint.Proposition.Superior R (superior i) x |}).
 
 (* Whether [x] lies in [i]. *)
 (* Interval.belongs_to *)
@@ -138,8 +142,8 @@ Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : A) (i : Interval A),
       x \in i
-      \Biconditional (Interval.Endpoint.Inferior R (inferior i) x
-                      \Conjunction Interval.Endpoint.Superior R (superior i) x).
+      \Biconditional (Interval.Endpoint.Proposition.Inferior R (inferior i) x
+                      \Conjunction Interval.Endpoint.Proposition.Superior R (superior i) x).
 Proof.
   intros A E R O x i.
   ipso (Biconditional.Law.reflexivity _).

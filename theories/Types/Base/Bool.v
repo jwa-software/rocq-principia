@@ -172,10 +172,14 @@ Definition equal_to := \fun (b1 : \Bool) (b2 : \Bool) .
   | _,     _     => false
   end.
 
+Module Proposition. (* Bool.Proposition *)
+
 (* [a] is below [b] when [a] true makes [b] true. *)
-(* Bool.PrecedesOrEqualTo *)
+(* Bool.Proposition.PrecedesOrEqualTo *)
 (* [\Bool -> \Bool -> \Prop] *)
 Definition PrecedesOrEqualTo := \fun (a : \Bool) (b : \Bool) . a = true -> b = true.
+
+End Proposition. (* Bool.Proposition *)
 
 Module Law. (* Bool.Law *)
 
@@ -410,11 +414,11 @@ End truth. (* Bool.Law.and.truth *)
 #[local]
 Lemma infimum
   : \forall (b1 : \Bool) (b2 : \Bool) (c : \Bool),
-      PrecedesOrEqualTo c (b1 \and b2)
-      \Biconditional (PrecedesOrEqualTo c b1 \Conjunction PrecedesOrEqualTo c b2).
+      Proposition.PrecedesOrEqualTo c (b1 \and b2)
+      \Biconditional (Proposition.PrecedesOrEqualTo c b1 \Conjunction Proposition.PrecedesOrEqualTo c b2).
 Proof.
   intros b1 b2 c.
-  unfold PrecedesOrEqualTo in |- *.
+  unfold Proposition.PrecedesOrEqualTo in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -581,11 +585,11 @@ Qed.
 #[local]
 Lemma supremum
   : \forall (b1 : \Bool) (b2 : \Bool) (c : \Bool),
-      PrecedesOrEqualTo (b1 \or b2) c
-      \Biconditional (PrecedesOrEqualTo b1 c \Conjunction PrecedesOrEqualTo b2 c).
+      Proposition.PrecedesOrEqualTo (b1 \or b2) c
+      \Biconditional (Proposition.PrecedesOrEqualTo b1 c \Conjunction Proposition.PrecedesOrEqualTo b2 c).
 Proof.
   intros b1 b2 c.
-  unfold PrecedesOrEqualTo in |- *.
+  unfold Proposition.PrecedesOrEqualTo in |- *.
   divide et impera.
   - intro h.
     divide et impera.
@@ -970,14 +974,14 @@ Instance Bool_not_or_and_homomorphism
 
 #[export]
 Instance Bool_and_or_lattice
-  : Lattice Bool.PrecedesOrEqualTo (\and) (\or) :=
+  : Lattice Bool.Proposition.PrecedesOrEqualTo (\and) (\or) :=
   {| Lattice.pre_order :=
       {| Order.Pre.reflexivity :=
           {| Reflexive.reflexivity := \fun (b : \Bool) . (\identity) |}
       ; Order.Pre.transitivity :=
           {| Transitive.transitivity :=
               \fun (a : \Bool) (b : \Bool) (c : \Bool)
-                (ab : Bool.PrecedesOrEqualTo a b) (bc : Bool.PrecedesOrEqualTo b c)
+                (ab : Bool.Proposition.PrecedesOrEqualTo a b) (bc : Bool.Proposition.PrecedesOrEqualTo b c)
                 (h : a = true) .
                 bc (ab h) |} |}
   ; Lattice.infimum := Bool.Law.and.infimum
@@ -986,7 +990,7 @@ Instance Bool_and_or_lattice
 (* [false] is below every value, and every value is below [true]. *)
 #[export]
 Instance Bool_and_or_bounded_lattice
-  : Lattice.Bounded Bool.PrecedesOrEqualTo (\and) (\or) false true :=
+  : Lattice.Bounded Bool.Proposition.PrecedesOrEqualTo (\and) (\or) false true :=
   {| Lattice.Bounded.bounded_below_lattice :=
       {| Lattice.Bounded.Below.lattice := Bool_and_or_lattice
       ; Lattice.Bounded.Below.bottom :=
@@ -999,7 +1003,7 @@ Instance Bool_and_or_bounded_lattice
 
 #[export]
 Instance Bool_and_or_distributive_lattice
-  : Lattice.Distributive Bool.PrecedesOrEqualTo (\and) (\or) :=
+  : Lattice.Distributive Bool.Proposition.PrecedesOrEqualTo (\and) (\or) :=
   {| Lattice.Distributive.lattice := Bool_and_or_lattice
   ; Lattice.Distributive.distributivity :=
       \fun (a : \Bool) (b : \Bool) (c : \Bool) .

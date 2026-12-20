@@ -51,8 +51,10 @@ Definition annotation
   | Some a => a
   end.
 
+Module Proposition. (* Map.Avl.Annotated.Proposition *)
+
 (* The same annotation at every key. *)
-(* Map.Avl.Annotated.Coincident *)
+(* Map.Avl.Annotated.Proposition.Coincident *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> \forall {A : \Universe}, A -> Avl K A -> Avl K A -> \Prop]
  *)
@@ -60,6 +62,8 @@ Definition Coincident
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
       (zero : A) (m1 : Map.Avl K A) (m2 : Map.Avl K A) .
   \forall (k : K), annotation zero k m1 = annotation zero k m2.
+
+End Proposition. (* Map.Avl.Annotated.Proposition *)
 
 (* [a] at [k], [zero] elsewhere. *)
 (* Map.Avl.Annotated.singleton *)
@@ -609,10 +613,10 @@ Theorem congruence
       {A : \Universe} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (f : K -> A) (m1 : Map.Avl K A)
       (m2 : Map.Avl K A),
-      Coincident zero m1 m2 -> Coincident zero (scale times f m1) (scale times f m2).
+      Proposition.Coincident zero m1 m2 -> Proposition.Coincident zero (scale times f m1) (scale times f m2).
 Proof.
   intros K E R O A plus zero times one S f m1 m2 h.
-  unfold Coincident in h |- *.
+  unfold Proposition.Coincident in h |- *.
   intro k.
   leibniz
     -> (scaling.specification f k m1),
@@ -628,10 +632,10 @@ Theorem extensionality
       {A : \Universe} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (f : K -> A) (g : K -> A) (m : Map.Avl K A),
       (\forall (k : K), f k = g k \Disjunction annotation zero k m = zero) ->
-      Coincident zero (scale times f m) (scale times g m).
+      Proposition.Coincident zero (scale times f m) (scale times g m).
 Proof.
   intros K E R O A plus zero times one S f g m h.
-  unfold Coincident in |- *.
+  unfold Proposition.Coincident in |- *.
   intro k.
   leibniz
     -> (scaling.specification f k m),
@@ -1232,12 +1236,12 @@ Lemma coincidence
       {M : Monoid plus zero} (f : K \Product V -> A) (m1 : Map.Avl K V)
       (m2 : Map.Avl K V),
       (\forall (k : K), f (k \product zeroV) = zero) ->
-      Coincident zeroV m1 m2 ->
+      Proposition.Coincident zeroV m1 m2 ->
       List.fold.left.map plus zero f (m1 \into \List[K \Product V])
       = List.fold.left.map plus zero f (m2 \into \List[K \Product V]).
 Proof.
   intros K E R O V zeroV A plus zero M f m1 m2 z e.
-  unfold Coincident in e.
+  unfold Proposition.Coincident in e.
   let proof value := accumulation.retrieval (K := K) zeroV.
   let proof vacancy := accumulation.vacancy (K := K) zeroV.
   lemma h1
@@ -1287,7 +1291,7 @@ Proof.
   ipso facto.
 Qed.
 
-(* [accumulate] respects [Coincident] where [g] sends [zeroV] to [zero]. *)
+(* [accumulate] respects [Proposition.Coincident] where [g] sends [zeroV] to [zero]. *)
 (* Map.Avl.Annotated.Law.accumulation.congruence *)
 Theorem congruence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
@@ -1298,11 +1302,11 @@ Theorem congruence
       (h : K -> K') (g : K -> V -> A)
       (m1 : Map.Avl K V) (m2 : Map.Avl K V) (init : Map.Avl K' A),
       (\forall (k : K), g k zeroV = zero) ->
-      Coincident zeroV m1 m2 ->
-      Coincident zero (accumulate plus zero h g m1 init) (accumulate plus zero h g m2 init).
+      Proposition.Coincident zeroV m1 m2 ->
+      Proposition.Coincident zero (accumulate plus zero h g m1 init) (accumulate plus zero h g m2 init).
 Proof.
   intros K E R O V zeroV A plus zero M K' E' R' O' h g m1 m2 init z e.
-  unfold Coincident in |- *.
+  unfold Proposition.Coincident in |- *.
   intro u.
   leibniz
     -> (accumulation.specification h g m1 init u),
@@ -1360,11 +1364,11 @@ Theorem congruence
       {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (m1 : Map.Avl K A) (m1' : Map.Avl K A) (m2 : Map.Avl K A)
       (m2' : Map.Avl K A),
-      Coincident zero m1 m1' -> Coincident zero m2 m2' ->
-      Coincident zero (add plus zero m1 m2) (add plus zero m1' m2').
+      Proposition.Coincident zero m1 m1' -> Proposition.Coincident zero m2 m2' ->
+      Proposition.Coincident zero (add plus zero m1 m2) (add plus zero m1' m2').
 Proof.
   intros K E R O A plus zero M m1 m1' m2 m2' h1 h2.
-  unfold Coincident in h1, h2 |- *.
+  unfold Proposition.Coincident in h1, h2 |- *.
   intro k.
   leibniz
     -> (addition.specification m1 m2 k),
@@ -1555,7 +1559,7 @@ Theorem congruence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (m1 : Map.Avl K A) (m2 : Map.Avl K A),
-      Coincident zero m1 m2 -> sum plus zero m1 = sum plus zero m2.
+      Proposition.Coincident zero m1 m2 -> sum plus zero m1 = sum plus zero m2.
 Proof.
   intros K E R O A plus zero M m1 m2 h.
   leibniz
@@ -2306,10 +2310,10 @@ Theorem congruence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
       {B : \Universe} (zero : A) (zero' : B)
       (g : A -> B) (m1 : Map.Avl K A) (m2 : Map.Avl K A),
-      g zero = zero' -> Coincident zero m1 m2 -> Coincident zero' (map g m1) (map g m2).
+      g zero = zero' -> Proposition.Coincident zero m1 m2 -> Proposition.Coincident zero' (map g m1) (map g m2).
 Proof.
   intros K E R O A B zero zero' g m1 m2 e h.
-  unfold Coincident in h |- *.
+  unfold Proposition.Coincident in h |- *.
   intro k.
   euclid annotation zero' k (map g m1)
     = g (annotation zero k m1)        per mapping.specification zero zero' g k m1 e
@@ -2425,8 +2429,8 @@ Theorem congruence
       {A : \Universe} {K' : \Universe} {E' : Comparable K'} {R' : K' -> K' -> \Prop}
       {O' : Ordered R'} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (h : K -> K') (m1 : Map.Avl K A) (m2 : Map.Avl K A),
-      Coincident zero m1 m2 ->
-      Coincident zero (push.forward plus zero h m1) (push.forward plus zero h m2).
+      Proposition.Coincident zero m1 m2 ->
+      Proposition.Coincident zero (push.forward plus zero h m1) (push.forward plus zero h m2).
 Proof.
   intros K E R O A K' E' R' O' plus zero M h m1 m2 c.
   let proof facto
@@ -2443,12 +2447,12 @@ Theorem composition
       {R2 : K2 -> K2 -> \Prop} {O2 : Ordered R2}
       {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (h1 : K -> K1) (h2 : K1 -> K2) (m : Map.Avl K A),
-      Coincident zero
+      Proposition.Coincident zero
         (push.forward plus zero h2 (push.forward plus zero h1 m))
         (push.forward plus zero (h2 \compose h1) m).
 Proof.
   intros K E R O A K1 E1 R1 O1 K2 E2 R2 O2 plus zero times one S h1 h2 m.
-  unfold Coincident in |- *.
+  unfold Proposition.Coincident in |- *.
   intro w.
   leibniz
     -> (pushing.forward.specification (times := times) h2 (push.forward plus zero h1 m) w),
@@ -2485,10 +2489,10 @@ Theorem extensionality
       {O' : Ordered R'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (h1 : K -> K') (h2 : K -> K') (m : Map.Avl K A),
       (\forall (k : K), h1 k = h2 k \Disjunction annotation zero k m = zero) ->
-      Coincident zero (push.forward plus zero h1 m) (push.forward plus zero h2 m).
+      Proposition.Coincident zero (push.forward plus zero h1 m) (push.forward plus zero h2 m).
 Proof.
   intros K E R O A K' E' R' O' plus zero times one S h1 h2 m h.
-  unfold Coincident in |- *.
+  unfold Proposition.Coincident in |- *.
   intro u.
   lemma weights
     : \forall (k : K),
@@ -2934,12 +2938,12 @@ Theorem congruence
       {O' : Ordered R'} {plus : A -> A -> A} {zero : A} {times : A -> A -> A} {one : A}
       {S : Semi.Ring plus zero times one} (h : K1 -> K2 -> K') (m1 : Map.Avl K1 A)
       (m1' : Map.Avl K1 A) (m2 : Map.Avl K2 A) (m2' : Map.Avl K2 A),
-      Coincident zero m1 m1' -> Coincident zero m2 m2' ->
-      Coincident zero (convolve plus zero times h m1 m2)
+      Proposition.Coincident zero m1 m1' -> Proposition.Coincident zero m2 m2' ->
+      Proposition.Coincident zero (convolve plus zero times h m1 m2)
         (convolve plus zero times h m1' m2').
 Proof.
   intros K1 E1 R1 O1 K2 E2 R2 O2 A K' E' R' O' plus zero times one S h m1 m1' m2 m2' c1 c2.
-  unfold Coincident in |- *.
+  unfold Proposition.Coincident in |- *.
   intro u.
   leibniz
     -> (convolution.specification (one := one) h m1 m2 u),
@@ -3135,10 +3139,10 @@ Theorem coincidence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {A : \Universe} {D : Comparable A} (zero : A)
       (m : Map.Avl K A),
-      Coincident zero (normalize zero m) m.
+      Proposition.Coincident zero (normalize zero m) m.
 Proof.
   intros K E R O A D zero m.
-  unfold Coincident in |- *.
+  unfold Proposition.Coincident in |- *.
   intro k.
   match (Support.test zero (annotation zero k m)) with | | end |- t.
   - unfold annotation at 1 in |- *.
@@ -3174,10 +3178,10 @@ Theorem canonicity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {A : \Universe} {D : Comparable A} (zero : A)
       (m1 : Map.Avl K A) (m2 : Map.Avl K A),
-      Coincident zero m1 m2 -> normalize zero m1 = normalize zero m2.
+      Proposition.Coincident zero m1 m2 -> normalize zero m1 = normalize zero m2.
 Proof.
   intros K E R O A D zero m1 m2 h.
-  unfold Coincident in h.
+  unfold Proposition.Coincident in h.
   lemma same
     : \forall (p : K \Product A),
         (p \in List.filter (Support.test zero \compose \pi_2)
@@ -3246,10 +3250,10 @@ Theorem reflexivity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
       (zero : A)
       (m : Map.Avl K A),
-      Coincident zero m m.
+      Proposition.Coincident zero m m.
 Proof.
   intros K E R O A zero m.
-  unfold Coincident in |- *.
+  unfold Proposition.Coincident in |- *.
   intro k.
   quod idem est.
 Qed.
@@ -3259,10 +3263,10 @@ Theorem symmetry
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
       (zero : A)
       (m1 : Map.Avl K A) (m2 : Map.Avl K A),
-      Coincident zero m1 m2 -> Coincident zero m2 m1.
+      Proposition.Coincident zero m1 m2 -> Proposition.Coincident zero m2 m1.
 Proof.
   intros K E R O A zero m1 m2 h.
-  unfold Coincident in h |- *.
+  unfold Proposition.Coincident in h |- *.
   intro k.
   ipso (h k).
 Qed.
@@ -3272,10 +3276,10 @@ Theorem transitivity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
       (zero : A)
       (m1 : Map.Avl K A) (m2 : Map.Avl K A) (m3 : Map.Avl K A),
-      Coincident zero m1 m2 -> Coincident zero m2 m3 -> Coincident zero m1 m3.
+      Proposition.Coincident zero m1 m2 -> Proposition.Coincident zero m2 m3 -> Proposition.Coincident zero m1 m3.
 Proof.
   intros K E R O A zero m1 m2 m3 h12 h23.
-  unfold Coincident in h12, h23 |- *.
+  unfold Proposition.Coincident in h12, h23 |- *.
   intro k.
   ipso (Identity.transitivity (h12 k) (h23 k)).
 Qed.
@@ -3285,7 +3289,7 @@ Theorem reflection
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {A : \Universe} {D : Comparable A} (zero : A)
       (m1 : Map.Avl K A) (m2 : Map.Avl K A),
-      test.coincident zero m1 m2 = true \Biconditional Coincident zero m1 m2.
+      test.coincident zero m1 m2 = true \Biconditional Proposition.Coincident zero m1 m2.
 Proof.
   intros K E R O A D zero m1 m2.
   unfold test.coincident in |- *.
@@ -3294,9 +3298,9 @@ Proof.
   divide et impera.
   - intro t.
     let proof e := modus aequans r, t.
-    lemma between : Coincident zero (normalize zero m1) (normalize zero m2).
+    lemma between : Proposition.Coincident zero (normalize zero m1) (normalize zero m2).
     {
-      unfold Coincident in |- *.
+      unfold Proposition.Coincident in |- *.
       intro k.
       unfold annotation in |- *.
       let proof ek := e k.
@@ -3314,9 +3318,9 @@ Proof.
     ipso facto.
   - intro c.
     let proof n := normalization.canonicity zero m1 m2 c.
-    lemma same : Map.Avl.EquivalentTo (normalize zero m1) (normalize zero m2).
+    lemma same : Map.Avl.Proposition.EquivalentTo (normalize zero m1) (normalize zero m2).
     {
-      unfold Map.Avl.EquivalentTo in |- *.
+      unfold Map.Avl.Proposition.EquivalentTo in |- *.
       intro k.
       leibniz n in |- *.
       quod idem est.
@@ -3341,7 +3345,7 @@ End Map. (* Map *)
 Instance Map_Avl_Annotated_Coincident_setoid
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
       (zero : A),
-      Setoid (@Map.Avl.Annotated.Coincident K E R O A zero) :=
+      Setoid (@Map.Avl.Annotated.Proposition.Coincident K E R O A zero) :=
   \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
     (zero : A) .
     ({| Setoid.reflexivity :=

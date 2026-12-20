@@ -249,8 +249,10 @@ Definition longest
 
 End path. (* Graph.Directed.Topological.path *)
 
+Module Proposition. (* Graph.Directed.Topological.Proposition *)
+
 (* [l] holds every vertex of [g] once, each before its successors. *)
-(* Graph.Directed.Topological.Ordering *)
+(* Graph.Directed.Topological.Proposition.Ordering *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> \List[K] -> Graph.Directed K -> \Prop]
  *)
@@ -262,7 +264,9 @@ Definition Ordering
                   l = (l1 ++ v :: l2) ->
                   \neg (v \in l2)
                   \Conjunction (\forall (u : K), u \in (v :: l2)
-                                -> \neg Graph.Directed.Edge u v g)).
+                                -> \neg Graph.Directed.Proposition.Edge u v g)).
+
+End Proposition. (* Graph.Directed.Topological.Proposition *)
 
 Module Law. (* Graph.Directed.Topological.Law *)
 
@@ -273,14 +277,14 @@ Module arranging. (* Graph.Directed.Topological.Law.arranging *)
 Lemma origin
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
       (g : Graph.Directed K),
-      Graph.Directed.Edge u v g -> u \in g.
+      Graph.Directed.Proposition.Edge u v g -> u \in g.
 Proof.
   intros K E R O u v g h.
   match g : Graph.Directed with | introduction m end.
   lemma found : Graph.Directed.belongs_to u (Graph.Directed.introduction m) = true.
   {
     unfold Graph.Directed.belongs_to, Map.Ordered.belongs_to in |- *.
-    unfold Graph.Directed.Edge, Graph.Directed.test.edge, Graph.Directed.successors in h.
+    unfold Graph.Directed.Proposition.Edge, Graph.Directed.test.edge, Graph.Directed.successors in h.
     match (Map.Ordered.find u m) with | | s end.
     - unfold Option.unwrap.or in h.
       ex (Menge.Ordered.Law.empty.membership v h) quodlibet.
@@ -298,7 +302,7 @@ Lemma absence
     (g : Graph.Directed K)
       (v : K)
       (l : \List[K]),
-      entered g v l = false -> \forall (u : K), u \in l -> \neg Graph.Directed.Edge u v g.
+      entered g v l = false -> \forall (u : K), u \in l -> \neg Graph.Directed.Proposition.Edge u v g.
 Proof.
   intros K E R O g v l.
   match l with | | x l' by IH end by List.induction.
@@ -310,7 +314,7 @@ Proof.
       leibniz (List.Law.membership.case.recurrence u x l') in c.
       match c with | same | later end.
       * leibniz same in |- *.
-        unfold (\neg _), Graph.Directed.Edge, Graph.Directed.test.edge in |- *.
+        unfold (\neg _), Graph.Directed.Proposition.Edge, Graph.Directed.test.edge in |- *.
         intro f.
         leibniz m in f.
         ex f quodlibet.
@@ -324,7 +328,7 @@ Lemma presence
     (g : Graph.Directed K)
       (v : K)
       (l : \List[K]),
-      entered g v l = true -> \forsome (u : K), u \in l \Conjunction Graph.Directed.Edge u v g.
+      entered g v l = true -> \forsome (u : K), u \in l \Conjunction Graph.Directed.Proposition.Edge u v g.
 Proof.
   intros K E R O g v l.
   match l with | | x l' by IH end by List.induction.
@@ -336,7 +340,7 @@ Proof.
       exists x.
       divide et impera.
       * ipso ((refl x) \disj _).
-      * unfold Graph.Directed.Edge, Graph.Directed.test.edge in |- *.
+      * unfold Graph.Directed.Proposition.Edge, Graph.Directed.test.edge in |- *.
         ipso m.
     + intro e.
       match (IH e) with | introduction u h end.
@@ -495,7 +499,7 @@ Proof.
   intros K l b e.
   match l with | | x l' end.
   - ex e quodlibet.
-  - ex (List.Law.bounded.exclusion x l' b) quodlibet.
+  - ex (List.Law.bounded.absurdity x l' b) quodlibet.
 Qed.
 
 (* Graph.Directed.Topological.Law.arranging.finishing.empty *)
@@ -647,7 +651,7 @@ Lemma empty
                       @List.Nil K = (l1 ++ v :: l2) ->
                       \neg (v \in l2)
                       \Conjunction (\forall (u : K), u \in (v :: l2)
-                                    -> \neg Graph.Directed.Edge u v g)).
+                                    -> \neg Graph.Directed.Proposition.Edge u v g)).
 Proof.
   intros K E R O g.
   divide et impera.
@@ -699,17 +703,17 @@ Qed.
 Lemma ordering
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (s : K) (rest : \List[K]) (l : \List[K]),
-      (\forall (u : K), u \in l -> \neg Graph.Directed.Edge u s g) ->
+      (\forall (u : K), u \in l -> \neg Graph.Directed.Proposition.Edge u s g) ->
       (\forall (v : K), v \in rest \Biconditional v \in others s l) ->
       (\forall (v : K), v \in (s :: rest) \Biconditional v \in l) ->
       (\forall (l1 : \List[K]) (v : K) (l2 : \List[K]),
         rest = (l1 ++ v :: l2) ->
         \neg (v \in l2)
-        \Conjunction (\forall (u : K), u \in (v :: l2) -> \neg Graph.Directed.Edge u v g)) ->
+        \Conjunction (\forall (u : K), u \in (v :: l2) -> \neg Graph.Directed.Proposition.Edge u v g)) ->
       \forall (l1 : \List[K]) (v : K) (l2 : \List[K]),
         (s :: rest) = (l1 ++ v :: l2) ->
         \neg (v \in l2)
-        \Conjunction (\forall (u : K), u \in (v :: l2) -> \neg Graph.Directed.Edge u v g).
+        \Conjunction (\forall (u : K), u \in (v :: l2) -> \neg Graph.Directed.Proposition.Edge u v g).
 Proof.
   intros K E R O g s rest l blocked covered coverage ordered l1 v l2.
   match l1 with | | y l1' end.
@@ -747,13 +751,13 @@ Lemma placing
       (\forall (l1 : \List[K]) (v : K) (l2 : \List[K]),
         rest = (l1 ++ v :: l2) ->
         \neg (v \in l2)
-        \Conjunction (\forall (u : K), u \in (v :: l2) -> \neg Graph.Directed.Edge u v g)) ->
+        \Conjunction (\forall (u : K), u \in (v :: l2) -> \neg Graph.Directed.Proposition.Edge u v g)) ->
       (\forall (v : K), v \in (s :: rest) \Biconditional v \in l)
       \Conjunction (\forall (l1 : \List[K]) (v : K) (l2 : \List[K]),
                       (s :: rest) = (l1 ++ v :: l2) ->
                       \neg (v \in l2)
                       \Conjunction (\forall (u : K), u \in (v :: l2)
-                                    -> \neg Graph.Directed.Edge u v g)).
+                                    -> \neg Graph.Directed.Proposition.Edge u v g)).
 Proof.
   intros K E R O g l s rest choice covered ordered.
   match (arranging.selection g l l s choice) with | inside free end.
@@ -779,7 +783,7 @@ Lemma soundness
                       order = (l1 ++ v :: l2) ->
                       \neg (v \in l2)
                       \Conjunction (\forall (u : K), u \in (v :: l2)
-                                    -> \neg Graph.Directed.Edge u v g)).
+                                    -> \neg Graph.Directed.Proposition.Edge u v g)).
 Proof.
   intros K E R O g fuel.
   match fuel with | | p end.
@@ -866,8 +870,8 @@ Lemma cycle
       (\forall (m : K), m \in l ->
         \forsome (u : K),
           u \in l \Conjunction Closure.Transitive
-            (\fun (x : K) (y : K) . Graph.Directed.Edge x y g) u m) ->
-      \forsome (v : K), Closure.Transitive (\fun (x : K) (y : K) . Graph.Directed.Edge x y g) v v.
+            (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g) u m) ->
+      \forsome (v : K), Closure.Transitive (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g) v v.
 Proof.
   intros K E R O g l.
   match l with | | x l' by IH end by List.induction.
@@ -887,7 +891,7 @@ Proof.
             \forsome (p : K),
               p \in l'
               \Conjunction Closure.Transitive
-                (\fun (a : K) (b : K) . Graph.Directed.Edge a b g) p m.
+                (\fun (a : K) (b : K) . Graph.Directed.Proposition.Edge a b g) p m.
       {
         intros m c.
         match (all m (_ \disj c)) with | introduction p hp end.
@@ -913,7 +917,7 @@ Lemma stuck
     (g : Graph.Directed K)
       (x : K)
       (l : \List[K]),
-      Graph.Directed.Acyclic g -> source g (x :: l) (x :: l) = None -> \Falsum.
+      Graph.Directed.Proposition.Acyclic g -> source g (x :: l) (x :: l) = None -> \Falsum.
 Proof.
   intros K E R O g x l a choice.
   let proof none := arranging.exhaustion g (x :: l) (x :: l) choice.
@@ -921,7 +925,7 @@ Proof.
     : \forall (m : K), m \in (x :: l) ->
         \forsome (u : K),
           u \in (x :: l)
-          \Conjunction Closure.Transitive (\fun (p : K) (q : K) . Graph.Directed.Edge p q g) u m.
+          \Conjunction Closure.Transitive (\fun (p : K) (q : K) . Graph.Directed.Proposition.Edge p q g) u m.
   {
     intros m c.
     match (arranging.entering.presence g m (x :: l) (none m c))
@@ -945,7 +949,7 @@ Qed.
 Lemma completeness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (fuel : \Nat0) (l : \List[K]),
-      Graph.Directed.Acyclic g -> List.Proposition.Bounded fuel l -> arrange g fuel l = None -> \Falsum.
+      Graph.Directed.Proposition.Acyclic g -> List.Proposition.Bounded fuel l -> arrange g fuel l = None -> \Falsum.
 Proof.
   intros K E R O g fuel.
   match fuel with | | p end.
@@ -1006,7 +1010,7 @@ Lemma acyclicity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
     (g : Graph.Directed K)
       (order : \List[K]),
-      Ordering order g -> Graph.Directed.Acyclic g.
+      Proposition.Ordering order g -> Graph.Directed.Proposition.Acyclic g.
 Proof.
   intros K E R O g order h.
   match h with | covered ordered end.
@@ -1041,7 +1045,7 @@ Proof.
     quod idem est.
   }
   lemma before
-    : \forall (a : K) (b : K), Graph.Directed.Edge a b g ->
+    : \forall (a : K) (b : K), Graph.Directed.Proposition.Edge a b g ->
         \forall (l1 : \List[K]) (l2 : \List[K]), order = (l1 ++ b :: l2) -> a \in l1.
   {
     intros a b f l1 l2 e.
@@ -1055,7 +1059,7 @@ Proof.
       ex (none a right f) quodlibet.
   }
   lemma beyond
-    : \forall (a : K) (b : K) (c : K), Graph.Directed.Edge a b g ->
+    : \forall (a : K) (b : K) (c : K), Graph.Directed.Proposition.Edge a b g ->
         (\forall (l1 : \List[K]) (l2 : \List[K]),
           order = (l1 ++ c :: l2) -> b \in l1) ->
         \forall (l1 : \List[K]) (l2 : \List[K]), order = (l1 ++ c :: l2) -> a \in l1.
@@ -1079,33 +1083,33 @@ Proof.
   }
   lemma earlier
     : \forall (a : K) (b : K),
-        Closure.Transitive (\fun (x : K) (y : K) . Graph.Directed.Edge x y g) a b ->
+        Closure.Transitive (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g) a b ->
         \forall (l1 : \List[K]) (l2 : \List[K]), order = (l1 ++ b :: l2) -> a \in l1.
   {
     ipso
-      (Closure.Transitive.induction K (\fun (x : K) (y : K) . Graph.Directed.Edge x y g)
+      (Closure.Transitive.induction K (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g)
         (\fun (a : K) (b : K) .
           \forall (l1 : \List[K]) (l2 : \List[K]),
             order = (l1 ++ b :: l2) -> a \in l1)
         before
-        (\fun (a : K) (b : K) (c : K) (f : Graph.Directed.Edge a b g)
-            (_ : Closure.Transitive (\fun (x : K) (y : K) . Graph.Directed.Edge x y g) b c)
+        (\fun (a : K) (b : K) (c : K) (f : Graph.Directed.Proposition.Edge a b g)
+            (_ : Closure.Transitive (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g) b c)
             (IH : \forall (l1 : \List[K]) (l2 : \List[K]),
               order = (l1 ++ c :: l2) -> b \in l1) .
           beyond a b c f IH)).
   }
-  apply \delta-reduction Graph.Directed.Acyclic to |- *.
+  apply \delta-reduction Graph.Directed.Proposition.Acyclic to |- *.
   apply \beta-reduction to |- *.
   intro v.
   intro t.
   lemma vertex : v \in g.
   {
     ipso
-      (Closure.Transitive.induction K (\fun (x : K) (y : K) . Graph.Directed.Edge x y g)
+      (Closure.Transitive.induction K (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g)
         (\fun (a : K) (_ : K) . a \in g)
-        (\fun (a : K) (b : K) (f : Graph.Directed.Edge a b g) . arranging.origin a b g f)
-        (\fun (a : K) (b : K) (c : K) (f : Graph.Directed.Edge a b g)
-            (_ : Closure.Transitive (\fun (x : K) (y : K) . Graph.Directed.Edge x y g) b c)
+        (\fun (a : K) (b : K) (f : Graph.Directed.Proposition.Edge a b g) . arranging.origin a b g f)
+        (\fun (a : K) (b : K) (c : K) (f : Graph.Directed.Proposition.Edge a b g)
+            (_ : Closure.Transitive (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g) b c)
             (_ : b \in g) .
           arranging.origin a b g f)
         v v t).
@@ -1140,14 +1144,14 @@ Module sorting. (* Graph.Directed.Topological.Law.sorting *)
 Theorem soundness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (l : \List[K]),
-      sort g = Some l -> Ordering l g.
+      sort g = Some l -> Proposition.Ordering l g.
 Proof.
   intros K E R O g l e.
   match
     (arranging.soundness g ((\cardinality g) \into \Nat0)
       (Graph.Directed.vertices g) l e)
     with | covered ordered end.
-  unfold Ordering in |- *.
+  unfold Proposition.Ordering in |- *.
   divide et impera.
   - intro v.
     divide et impera.
@@ -1164,7 +1168,7 @@ Qed.
 Theorem failure
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K),
-      sort g = None \Biconditional \neg Graph.Directed.Acyclic g.
+      sort g = None \Biconditional \neg Graph.Directed.Proposition.Acyclic g.
 Proof.
   intros K E R O g.
   divide et impera.
@@ -1194,7 +1198,7 @@ Module acyclicity. (* Graph.Directed.Topological.Law.acyclicity *)
 Theorem reflection
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K),
-      Assert (test.acyclic g) \Biconditional Graph.Directed.Acyclic g.
+      Assert (test.acyclic g) \Biconditional Graph.Directed.Proposition.Acyclic g.
 Proof.
   intros K E R O g.
   unfold test.acyclic, Option.test.some in |- *.
@@ -1287,11 +1291,11 @@ Lemma feeding
         \Disjunction (feeder g v done best \in done
                       \Conjunction \forsome (x : K),
                         List.head (feeder g v done best) = Some x
-                        \Conjunction Graph.Directed.Edge x v g))
+                        \Conjunction Graph.Directed.Proposition.Edge x v g))
       \Conjunction (\forall (n : \Nat0), List.Proposition.Bounded n (feeder g v done best)
                     -> List.Proposition.Bounded n best)
       \Conjunction (\forall (q : \List[K]) (x : K),
-                      q \in done -> List.head q = Some x -> Graph.Directed.Edge x v g ->
+                      q \in done -> List.head q = Some x -> Graph.Directed.Proposition.Edge x v g ->
                       \forall (n : \Nat0),
                         List.Proposition.Bounded n (feeder g v done best) -> List.Proposition.Bounded n q).
 Proof.
@@ -1403,7 +1407,7 @@ Proof.
               leibniz same in hq.
               let proof xx := Option.Law.some.injectivity hq.
               leibniz xx in m.
-              unfold Graph.Directed.Edge, Graph.Directed.test.edge in exv.
+              unfold Graph.Directed.Proposition.Edge, Graph.Directed.test.edge in exv.
               leibniz m in exv.
               ex exv quodlibet.
             ** ipso (third q x later hq exv).
@@ -1491,7 +1495,7 @@ Lemma precedence
     (g : Graph.Directed K)
       (order : \List[K])
       (a : K) (b : K) (l1 : \List[K]) (l2 : \List[K]),
-      Ordering order g -> Graph.Directed.Edge a b g -> order = (l1 ++ b :: l2) -> a \in l1.
+      Proposition.Ordering order g -> Graph.Directed.Proposition.Edge a b g -> order = (l1 ++ b :: l2) -> a \in l1.
 Proof.
   intros K E R O g order a b l1 l2 h f e.
   match h with | covered ordered end.
@@ -1515,7 +1519,7 @@ Lemma chaining
     (g : Graph.Directed K)
       (order : \List[K])
       (rest : \List[K]) (P : \List[K]) (D : \List[\List[K]]),
-      Ordering order g -> order = (P ++ rest) ->
+      Proposition.Ordering order g -> order = (P ++ rest) ->
       (\forall (q : \List[K]), q \in D -> Graph.Directed.Walk.Reverse q g) ->
       (\forall (x : K), x \in P ->
         \forsome (q : \List[K]), q \in D \Conjunction List.head q = Some x) ->
@@ -1668,7 +1672,7 @@ Lemma start
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
     (g : Graph.Directed K)
       (order : \List[K]),
-      Ordering order g ->
+      Proposition.Ordering order g ->
       (\forall (q : \List[K]), q \in chain g order [] -> Graph.Directed.Walk.Reverse q g)
       \Conjunction (\forall (x : K), x \in order ->
                       \forsome (q : \List[K]),
@@ -1831,7 +1835,7 @@ Qed.
 Theorem failure
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K),
-      path.longest g = None \Biconditional \neg Graph.Directed.Acyclic g.
+      path.longest g = None \Biconditional \neg Graph.Directed.Proposition.Acyclic g.
 Proof.
   intros K E R O g.
   lemma same : path.longest g = None \Biconditional sort g = None.

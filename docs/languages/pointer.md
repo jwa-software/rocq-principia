@@ -39,7 +39,7 @@ Separation logic (Reynolds, O'Hearn) splits the heap instead:
 | `Memory.Heap.union h1 h2` | The cells of both heaps. |
 
 - **A heap is finite**, as a computer's memory is. A finite heap always has a free address, so an allocation always finds one.
-- **Two heaps with the same cells can be two values**, since the tree inside a `Map.Avl` can have more than one shape. The assertions compare heaps by `Map.Avl.EquivalentTo`, the same value at every address, never by `=`.
+- **Two heaps with the same cells can be two values**, since the tree inside a `Map.Avl` can have more than one shape. The assertions compare heaps by `Map.Avl.Proposition.EquivalentTo`, the same value at every address, never by `=`.
 
 ```
 From Principia Require Import Language.All.
@@ -246,4 +246,4 @@ The loop keeps two lists apart: the list at `i`, not yet reversed, and the list 
 
 ---
 
-*Last revision: 2026-12-17*
+*Last revision: 2026-12-21*

@@ -92,7 +92,9 @@ Definition precedes := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \P
   | Finite a, Finite b => (a \precedes b)
   end.
 
-(* Extended.Precedes *)
+Module Proposition. (* Extended.Proposition *)
+
+(* Extended.Proposition.Precedes *)
 (* [\forall {A : \Universe}, (A -> A -> \Prop) -> Extended A -> Extended A -> \Prop] *)
 Definition Precedes := \fun {A : \Universe} (R : A -> A -> \Prop)
                       (p : Extended A) (q : Extended A) .
@@ -104,6 +106,8 @@ Definition Precedes := \fun {A : \Universe} (R : A -> A -> \Prop)
   | _, \pinf           => \Verum
   | Finite a, Finite b => R a b
   end.
+
+End Proposition. (* Extended.Proposition *)
 
 (* Extended.equal_to *)
 (* [\forall {A : \Universe}, (A -> A -> \Bool) -> Extended A -> Extended A -> \Bool] *)
@@ -227,7 +231,7 @@ Module strict. (* Extended.Law.order.strict *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (p : Extended A) (q : Extended A),
-      precedes p q = true \Biconditional Precedes R p q.
+      precedes p q = true \Biconditional Proposition.Precedes R p q.
 Proof.
   intros A E R O p q.
   divide et impera.
@@ -249,7 +253,7 @@ Qed.
 Theorem irreflexivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (p : Extended A),
-      \neg (Precedes R p p).
+      \neg (Proposition.Precedes R p p).
 Proof.
   intros A E R O p h.
   match p with | NegativeInfinity | Finite a | PositiveInfinity end;
@@ -262,7 +266,7 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (p : Extended A) (q : Extended A) (r : Extended A),
-      Precedes R p q -> Precedes R q r -> Precedes R p r.
+      Proposition.Precedes R p q -> Proposition.Precedes R q r -> Proposition.Precedes R p r.
 Proof.
   intros A E R O p q r h1 h2.
   match p with | NegativeInfinity | Finite a | PositiveInfinity end;
@@ -277,7 +281,7 @@ Qed.
 Theorem trichotomy
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (p : Extended A) (q : Extended A),
-      Precedes R p q \Disjunction p = q \Disjunction Precedes R q p.
+      Proposition.Precedes R p q \Disjunction p = q \Disjunction Proposition.Precedes R q p.
 Proof.
   intros A E R O p q.
   match p with | NegativeInfinity | Finite a | PositiveInfinity end.
@@ -309,17 +313,17 @@ End strict. (* Extended.Law.order.strict *)
 (* Extended.Law.order.embedding *)
 Theorem embedding
   : \forall {A : \Universe} (R : A -> A -> \Prop) (a : A) (b : A),
-      Precedes R (Finite a) (Finite b) \Biconditional R a b.
+      Proposition.Precedes R (Finite a) (Finite b) \Biconditional R a b.
 Proof.
   intros A R a b.
-  unfold Precedes in |- *.
+  unfold Proposition.Precedes in |- *.
   divide et impera; intro h; ipso h.
 Qed.
 
 (* Extended.Law.order.bottom *)
 Theorem bottom
   : \forall {A : \Universe} (R : A -> A -> \Prop) (e : Extended A),
-      Closure.Reflexive (Precedes R) \ninf e.
+      Closure.Reflexive (Proposition.Precedes R) \ninf e.
 Proof.
   intros A R e.
   match e with | NegativeInfinity | Finite a | PositiveInfinity end.
@@ -331,7 +335,7 @@ Qed.
 (* Extended.Law.order.top *)
 Theorem top
   : \forall {A : \Universe} (R : A -> A -> \Prop) (e : Extended A),
-      Closure.Reflexive (Precedes R) e \pinf.
+      Closure.Reflexive (Proposition.Precedes R) e \pinf.
 Proof.
   intros A R e.
   match e with | NegativeInfinity | Finite a | PositiveInfinity end.
@@ -364,7 +368,7 @@ Instance Extended_hash
 #[export]
 Instance Extended_ordered
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Ordered (Precedes R) :=
+      Ordered (Proposition.Precedes R) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Ordered.precedes      := precedes
       ; Ordered.reflection    := Extended.Law1.order.strict.reflection
@@ -577,7 +581,7 @@ Instance Extended_min_max_bounded_below_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
       Lattice.Bounded.Below
-        (Closure.Reflexive (Precedes R))
+        (Closure.Reflexive (Proposition.Precedes R))
         (Ordered.min (A := Extended A)) (Ordered.max (A := Extended A)) \ninf :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Bounded.Below.lattice := Ordered.Law.lattice
@@ -589,7 +593,7 @@ Instance Extended_min_max_bounded_above_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
       Lattice.Bounded.Above
-        (Closure.Reflexive (Precedes R))
+        (Closure.Reflexive (Proposition.Precedes R))
         (Ordered.min (A := Extended A)) (Ordered.max (A := Extended A)) \pinf :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Lattice.Bounded.Above.lattice := Ordered.Law.lattice
@@ -600,7 +604,7 @@ Instance Extended_min_max_bounded_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
       Lattice.Bounded
-        (Closure.Reflexive (Precedes R))
+        (Closure.Reflexive (Proposition.Precedes R))
         (Ordered.min (A := Extended A)) (Ordered.max (A := Extended A))
         \ninf \pinf :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
@@ -612,7 +616,7 @@ Instance Extended_min_max_distributive_lattice
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop}
       {O : Ordered R},
       Lattice.Distributive
-        (Closure.Reflexive (Precedes R))
+        (Closure.Reflexive (Proposition.Precedes R))
         (Ordered.min (A := Extended A)) (Ordered.max (A := Extended A)) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     Ordered.Law.lattice.distributivity.

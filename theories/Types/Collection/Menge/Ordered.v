@@ -398,10 +398,12 @@ Definition equal_to
       (t : T A) .
   (s \into Tree.Canonical A) == (t \into Tree.Canonical A).
 
+Module Proposition. (* Menge.Ordered.Proposition *)
+
 (* [s] comes before [t] when its elements in increasing order come before those of [t]
  * lexicographically.
  *)
-(* Menge.Ordered.Precedes *)
+(* Menge.Ordered.Proposition.Precedes *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> \Prop]
  *)
@@ -409,6 +411,8 @@ Definition Precedes
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
       (t : T A) .
   List.Proposition.Precedes R (s \into \List[A]) (t \into \List[A]).
+
+End Proposition. (* Menge.Ordered.Proposition *)
 
 (* Menge.Ordered.precedes *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
@@ -1914,7 +1918,7 @@ Module strict. (* Menge.Ordered.Law.order.strict *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
-      precedes s t = true \Biconditional Precedes s t.
+      precedes s t = true \Biconditional Proposition.Precedes s t.
 Proof.
   intros A E R O s t.
   ipso (List.Law.order.strict.reflection (s \into \List[A]) (t \into \List[A])).
@@ -1923,7 +1927,7 @@ Qed.
 (* Menge.Ordered.Law.order.strict.irreflexivity *)
 Theorem irreflexivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A),
-      \neg (Precedes s s).
+      \neg (Proposition.Precedes s s).
 Proof.
   intros A E R O s.
   ipso (List.Law.order.strict.irreflexivity (s \into \List[A])).
@@ -1933,7 +1937,7 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A) (u : T A),
-      Precedes s t -> Precedes t u -> Precedes s u.
+      Proposition.Precedes s t -> Proposition.Precedes t u -> Proposition.Precedes s u.
 Proof.
   intros A E R O s t u.
   ipso (List.Law.order.strict.transitivity _ _ _).
@@ -1943,7 +1947,7 @@ Qed.
 Theorem trichotomy
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
-      Precedes s t \Disjunction s = t \Disjunction Precedes t s.
+      Proposition.Precedes s t \Disjunction s = t \Disjunction Proposition.Precedes t s.
 Proof.
   intros A E R O s t.
   let proof cases := List.Law.order.strict.trichotomy (s \into \List[A]) (t \into \List[A]).
@@ -2025,7 +2029,7 @@ Instance Menge_Ordered_hash
 #[export]
 Instance Menge_Ordered_ordered
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Ordered (@Menge.Ordered.Precedes A E R O) :=
+      Ordered (@Menge.Ordered.Proposition.Precedes A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Ordered.precedes      := @Menge.Ordered.precedes A E R O
       ; Ordered.reflection    := Menge.Ordered.Law.order.strict.reflection

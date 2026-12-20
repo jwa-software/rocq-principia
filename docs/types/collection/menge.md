@@ -32,7 +32,7 @@ Compute (s == ((2 :: 1 :: 3 :: [])%list \into Menge.Avl \Nat0)).
 - **The type.** `Menge A` needs of `A` only a `Setoid.Decidable R`: an equivalence `R` and the test `==` that decides it. It holds a list of which no two elements are related by `R`, together with the proof of it.
 - **The operations.** `Menge.empty`, `Menge.insert a s`, `Menge.remove a s`, `Menge.filter p s`, `Menge.union`, `Menge.intersection`, `Menge.difference`, and `Menge.belongs_to a s`, which asks whether `s` holds an element related to `a`; each reads the list, in time linear in its length. A law about `Menge.filter p s` takes the premise that `p` gives related values the same answer.
 - **Writing a set.** The scope `%menge` gives the notations of `%menge_ordered`: `{}`, `{ 3, 1, 3 }`, `s ++ t`, `s ** t`, `s -- t`, and the words `\union`, `\intersection` and `\difference`.
-- **Comparing sets.** `s == t` decides whether two sets hold the same elements, which `Menge.EquivalentTo s t` states, so a `Menge` of `Menge`s holds no two sets with the same elements: `{ { 1, 2 }, { 2, 1 } }` holds one. The inclusion `s \included_in t` is a preorder, with the intersection, the union and `{}` as a distributive lattice bounded below: `(s [= t)%lattice` reads it.
+- **Comparing sets.** `s == t` decides whether two sets hold the same elements, which `Menge.Proposition.EquivalentTo s t` states, so a `Menge` of `Menge`s holds no two sets with the same elements: `{ { 1, 2 }, { 2, 1 } }` holds one. The inclusion `s \included_in t` is a preorder, with the intersection, the union and `{}` as a distributive lattice bounded below: `(s [= t)%lattice` reads it.
 - **The sets of `Unit` are `Bool`.** `Unit` has one value, so a set of it is empty or holds that value. `s \into \Bool` and `b \into Menge \Unit` turn the one into `false` and the other into `true` and back, and the operations agree: the union of two such sets is `\or`, the intersection `\and`, the difference `\nimplies`, and inclusion `\implies` (`Menge.Law.conversion.bool.union` and its siblings).
 - **What it does not say.** That two sets with the same elements are `=`: the list inside keeps the order of the insertions. A `Menge` has no order and no `Hash` of its own, since both would read the order of the list.
 
@@ -42,8 +42,8 @@ Compute (s == ((2 :: 1 :: 3 :: [])%list \into Menge.Avl \Nat0)).
 
 - **The type.** `Menge.Avl A`, in `theories/Types/Collection/Menge/Avl.v`, holds a `Map.Avl A \Unit`: an AVL tree of its elements, each given the one value of `Unit`. The elements need an `Ordered` instance.
 - **The operations.** `Menge.Avl.belongs_to a s`, `Menge.Avl.insert a s` and `Menge.Avl.remove a s` follow one path of the tree, in time logarithmic in its size. `Menge.Avl.union` and `Menge.Avl.intersection` put the elements of one set into the other, or keep those the other holds; `Menge.Avl.difference` keeps the elements of the first set that the second does not hold. `Menge.Avl.get.minimum`, `maximum`, `floor` and `ceiling` follow one path, as for `Menge.Ordered`. `s \into \List[A]` gives the elements in increasing order.
-- **Comparing sets.** `s == t` compares the elements in increasing order, not the trees, and decides `Menge.Avl.EquivalentTo s t`: the same elements in both (`Menge.Avl.Law.equality.reflection`). `Hash` reads the elements in increasing order, so two equivalent sets have one hash. The inclusion, the intersection, the union and the empty set make a distributive lattice bounded below.
-- **What it does not say.** That two sets with the same elements are `=`. An AVL tree takes its shape from the order of the insertions, so one set can sit in two trees; the laws of each operation hold up to `Menge.Avl.EquivalentTo`, as its `congruence` laws state. It has no order on the sets. The scope `%menge_avl` gives the notations of `%menge_ordered`: `{}`, `{ 3, 1, 3 }`, `s ++ t`, `s ** t`, `s -- t`, and the words `\union`, `\intersection` and `\difference`.
+- **Comparing sets.** `s == t` compares the elements in increasing order, not the trees, and decides `Menge.Avl.Proposition.EquivalentTo s t`: the same elements in both (`Menge.Avl.Law.equality.reflection`). `Hash` reads the elements in increasing order, so two equivalent sets have one hash. The inclusion, the intersection, the union and the empty set make a distributive lattice bounded below.
+- **What it does not say.** That two sets with the same elements are `=`. An AVL tree takes its shape from the order of the insertions, so one set can sit in two trees; the laws of each operation hold up to `Menge.Avl.Proposition.EquivalentTo`, as its `congruence` laws state. It has no order on the sets. The scope `%menge_avl` gives the notations of `%menge_ordered`: `{}`, `{ 3, 1, 3 }`, `s ++ t`, `s ** t`, `s -- t`, and the words `\union`, `\intersection` and `\difference`.
 
 ---
 
@@ -67,13 +67,13 @@ Compute (s == ((2 :: 1 :: 3 :: [])%list \into Menge.Avl \Nat0)).
 | One set, one value | no: the list follows the order of the insertions | no: the shape follows the order of the insertions | yes |
 | `belongs_to` | linear | logarithmic | logarithmic |
 | `insert`, `remove` | linear | logarithmic | linear, the tree built again |
-| `==` decides | `Menge.EquivalentTo` | `Menge.Avl.EquivalentTo` | `=` |
+| `==` decides | `Menge.Proposition.EquivalentTo` | `Menge.Avl.Proposition.EquivalentTo` | `=` |
 | Ordered itself | no | no | yes, as the lists of the elements |
 | `Hash` | no | yes, on the elements in increasing order | yes |
 | Notations | `%menge` | `%menge_avl` | `%menge_ordered` |
-| Laws of the operations | up to `Menge.EquivalentTo` | up to `Menge.Avl.EquivalentTo` | up to `=` |
+| Laws of the operations | up to `Menge.Proposition.EquivalentTo` | up to `Menge.Avl.Proposition.EquivalentTo` | up to `=` |
 | Instances | `Setoid.Decidable`, `Setoid`, `Iterable`, `Sized`, `Membership`, `Inclusion`, and the lattices of `intersection` and `union` | `Setoid.Decidable`, `Setoid`, `Iterable`, `Sized`, `Membership`, `Inclusion`, `Hash`, and the lattices of `intersection` and `union` | `Comparable`, `Ordered`, `Hash`, `Iterable`, `Sized`, `Membership`, `Inclusion`, `Order.Partial` of `\included_in`, and the lattices of `intersection` and `union` |
 
 ---
 
-*Last revision: 2026-12-20*
+*Last revision: 2026-12-21*

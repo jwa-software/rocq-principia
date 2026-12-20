@@ -179,8 +179,10 @@ Definition shortest
 
 End path. (* Graph.Directed.Search.Breadth.path *)
 
+Module Proposition. (* Graph.Directed.Search.Breadth.Proposition *)
+
 (* Every entry of [T] is a walk from [u] to its key, read backward. *)
-(* Graph.Directed.Search.Breadth.Sound *)
+(* Graph.Directed.Search.Breadth.Proposition.Sound *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> K -> Graph.Directed K -> Map.Avl K (\List[K]) -> \Prop]
  *)
@@ -196,7 +198,7 @@ Definition Sound
         \Conjunction List.last p = Some u.
 
 (* No walk from [u] to a key of [T] is shorter than the entry of the key. *)
-(* Graph.Directed.Search.Breadth.Least *)
+(* Graph.Directed.Search.Breadth.Proposition.Least *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> K -> Graph.Directed K -> Map.Avl K (\List[K]) -> \Prop]
  *)
@@ -214,7 +216,7 @@ Definition Least
 (* Every walk of [F] is the entry of the vertex it ends at, with at most [k]
  * vertices.
  *)
-(* Graph.Directed.Search.Breadth.Front *)
+(* Graph.Directed.Search.Breadth.Proposition.Front *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> \List[\List[K]] -> Map.Avl K (\List[K]) -> \Nat0 -> \Prop]
  *)
@@ -231,7 +233,7 @@ Definition Front
 (* Every vertex with a walk to it from [u] of at most [k] vertices is a key of
  * [T].
  *)
-(* Graph.Directed.Search.Breadth.Near *)
+(* Graph.Directed.Search.Breadth.Proposition.Near *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> K -> Graph.Directed K -> Map.Avl K (\List[K]) -> \Nat0 -> \Prop]
  *)
@@ -250,7 +252,7 @@ Definition Near
 (* A vertex that a key of [T] has an edge to is a key too, or the key ends a
  * walk of [F].
  *)
-(* Graph.Directed.Search.Breadth.Open *)
+(* Graph.Directed.Search.Breadth.Proposition.Open *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> Graph.Directed K -> \List[\List[K]] -> Map.Avl K (\List[K]) -> \Prop]
  *)
@@ -260,12 +262,12 @@ Definition Open
     (g : Graph.Directed K)
       (F : \List[\List[K]]) (T : Map.Avl K (\List[K])) .
   \forall (v : K) (p : \List[K]) (y : K),
-    Map.Avl.find v T = Some p -> Graph.Directed.Edge v y g -> y \in g ->
+    Map.Avl.find v T = Some p -> Graph.Directed.Proposition.Edge v y g -> y \in g ->
     y \in T
     \Disjunction \forsome (q : \List[K]), q \in F \Conjunction List.head q = Some v.
 
 (* A vertex that a key of [T] has an edge to is a key too. *)
-(* Graph.Directed.Search.Breadth.Closed *)
+(* Graph.Directed.Search.Breadth.Proposition.Closed *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> Graph.Directed K -> Map.Avl K (\List[K]) -> \Prop]
  *)
@@ -275,8 +277,10 @@ Definition Closed
     (g : Graph.Directed K)
       (T : Map.Avl K (\List[K])) .
   \forall (v : K) (p : \List[K]) (y : K),
-    Map.Avl.find v T = Some p -> Graph.Directed.Edge v y g -> y \in g ->
+    Map.Avl.find v T = Some p -> Graph.Directed.Proposition.Edge v y g -> y \in g ->
     y \in T.
+
+End Proposition. (* Graph.Directed.Search.Breadth.Proposition *)
 
 (* The vertices of [g] that are no keys of [T]. *)
 (* Graph.Directed.Search.Breadth.unreached *)
@@ -304,7 +308,7 @@ Proof.
   intros K a y b c.
   match a with | | x a' end.
   - ex c quodlibet.
-  - ex (List.Law.bounded.exclusion x a' b) quodlibet.
+  - ex (List.Law.bounded.absurdity x a' b) quodlibet.
 Qed.
 
 (* A list of [x] and what [q] holds fits each bound that [r] meets, where [r]
@@ -869,7 +873,7 @@ Lemma candidacy
         \Conjunction \forsome (y : K),
                       p = (y :: q)
                         \Conjunction \forsome (x : K), List.head q = Some x
-                        \Conjunction Graph.Directed.Edge x y g.
+                        \Conjunction Graph.Directed.Proposition.Edge x y g.
 Proof.
   intros K E R O g F p h.
   unfold candidates in h.
@@ -902,7 +906,7 @@ Proof.
         divide et impera.
         -- quod idem est.
         --
-          unfold Graph.Directed.Edge, Graph.Directed.test.edge in |- *.
+          unfold Graph.Directed.Proposition.Edge, Graph.Directed.test.edge in |- *.
           ipso
             (modus aequans
               (Menge.Ordered.Law.conversion.membership y (Graph.Directed.successors x g)), iny).
@@ -914,7 +918,7 @@ Lemma offering
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (F : \List[\List[K]]) (q : \List[K]) (x : K)
       (y : K),
-      q \in F -> List.head q = Some x -> Graph.Directed.Edge x y g ->
+      q \in F -> List.head q = Some x -> Graph.Directed.Proposition.Edge x y g ->
       (y :: q) \in candidates g F.
 Proof.
   intros K E R O g F q x y inside hd f.
@@ -923,7 +927,7 @@ Proof.
   - ex hd quodlibet.
   - let proof same := Option.Law.some.injectivity hd.
     leibniz same in inside |- *.
-    unfold Graph.Directed.Edge, Graph.Directed.test.edge in f.
+    unfold Graph.Directed.Proposition.Edge, Graph.Directed.test.edge in f.
     let proof listed
       := modus aequans
         (Menge.Ordered.Law.conversion.membership y (Graph.Directed.successors x g)), f.
@@ -958,7 +962,7 @@ Lemma novelty
       v \notin T ->
       \forsome (q : \List[K]),
         q \in F \Conjunction p = (v :: q)
-        \Conjunction \forsome (x : K), List.head q = Some x \Conjunction Graph.Directed.Edge x v g.
+        \Conjunction \forsome (x : K), List.head q = Some x \Conjunction Graph.Directed.Proposition.Edge x v g.
 Proof.
   intros K E R O g F T v p e n.
   match (layering.admitting.origin g (candidates g F) [] T v p e) with | old | new end.
@@ -986,11 +990,11 @@ Lemma soundness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (g : Graph.Directed K) (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (j : \Nat),
-      Sound u g T -> Front F T (Nat0.Positive j) ->
-      Sound u g (\pi_2 (admit g (candidates g F) [] T)).
+      Proposition.Sound u g T -> Proposition.Front F T (Nat0.Positive j) ->
+      Proposition.Sound u g (\pi_2 (admit g (candidates g F) [] T)).
 Proof.
   intros K E R O u g F T j s f.
-  unfold Sound in |- *.
+  unfold Proposition.Sound in |- *.
   intros v p e.
   match (Bool.Law.dichotomy (Map.Avl.belongs_to v T)) with | t | n end.
   - match (modus aequans (Map.Avl.Law.membership.specification v T), t) with
@@ -1035,11 +1039,11 @@ Lemma leastness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (g : Graph.Directed K) (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (j : \Nat),
-      Least u g T -> Front F T (Nat0.Positive j) -> Near u g T (Nat0.Positive j) ->
-      Least u g (\pi_2 (admit g (candidates g F) [] T)).
+      Proposition.Least u g T -> Proposition.Front F T (Nat0.Positive j) -> Proposition.Near u g T (Nat0.Positive j) ->
+      Proposition.Least u g (\pi_2 (admit g (candidates g F) [] T)).
 Proof.
   intros K E R O u g F T j l f near.
-  unfold Least in |- *.
+  unfold Proposition.Least in |- *.
   intros v p e r br hr botr n bound.
   match (Bool.Law.dichotomy (Map.Avl.belongs_to v T)) with | t | nv end.
   - match (modus aequans (Map.Avl.Law.membership.specification v T), t) with
@@ -1071,12 +1075,12 @@ Lemma front
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (j : \Nat),
-      Front F T (Nat0.Positive j) ->
-      Front (\pi_1 (admit g (candidates g F) [] T))
+      Proposition.Front F T (Nat0.Positive j) ->
+      Proposition.Front (\pi_1 (admit g (candidates g F) [] T))
         (\pi_2 (admit g (candidates g F) [] T)) (Nat0.Positive (Nat.Successor j)).
 Proof.
   intros K E R O g F T j f.
-  unfold Front in |- *.
+  unfold Proposition.Front in |- *.
   intros q h.
   match (layering.admitting.frontier g (candidates g F) [] T q h) with | old | new end.
   - ex old quodlibet.
@@ -1103,12 +1107,12 @@ Lemma nearness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (g : Graph.Directed K) (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (j : \Nat),
-      Near u g T (Nat0.Positive j) -> Open g F T ->
-      Near u g (\pi_2 (admit g (candidates g F) [] T))
+      Proposition.Near u g T (Nat0.Positive j) -> Proposition.Open g F T ->
+      Proposition.Near u g (\pi_2 (admit g (candidates g F) [] T))
         (Nat0.Positive (Nat.Successor j)).
 Proof.
   intros K E R O u g F T j near open.
-  unfold Near in |- *.
+  unfold Proposition.Near in |- *.
   intros r v br hr botr bound.
   match r with | | v' r' end.
   - ex hr quodlibet.
@@ -1146,12 +1150,12 @@ Lemma openness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])),
-      Open g F T ->
-      Open g (\pi_1 (admit g (candidates g F) [] T))
+      Proposition.Open g F T ->
+      Proposition.Open g (\pi_1 (admit g (candidates g F) [] T))
         (\pi_2 (admit g (candidates g F) [] T)).
 Proof.
   intros K E R O g F T open.
-  unfold Open in |- *.
+  unfold Proposition.Open in |- *.
   intros v p y e f cy.
   match (Bool.Law.dichotomy (Map.Avl.belongs_to v T)) with | t | nv end.
   - match (modus aequans (Map.Avl.Law.membership.specification v T), t) with
@@ -1294,12 +1298,12 @@ Lemma loop
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (g : Graph.Directed K) (p : \Nat) (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (j : \Nat),
-      Sound u g T -> Least u g T -> Front F T (Nat0.Positive j) -> Near u g T (Nat0.Positive j) ->
-      Open g F T ->
+      Proposition.Sound u g T -> Proposition.Least u g T -> Proposition.Front F T (Nat0.Positive j) -> Proposition.Near u g T (Nat0.Positive j) ->
+      Proposition.Open g F T ->
       (\forall (q : \List[K]), q \in F -> List.Proposition.Bounded (Nat0.Positive p) (unreached g T)) ->
-      Sound u g (layers g (Nat0.Positive p) F T)
-      \Conjunction Least u g (layers g (Nat0.Positive p) F T)
-      \Conjunction Closed g (layers g (Nat0.Positive p) F T)
+      Proposition.Sound u g (layers g (Nat0.Positive p) F T)
+      \Conjunction Proposition.Least u g (layers g (Nat0.Positive p) F T)
+      \Conjunction Proposition.Closed g (layers g (Nat0.Positive p) F T)
       \Conjunction (\forall (v : K),
                       v \in T -> v \in layers g (Nat0.Positive p) F T).
 Proof.
@@ -1308,9 +1312,9 @@ Proof.
   - intros F T j s l f near open fuel.
     match F with | | q0 F' end.
     + leibniz (layering.case.base g Nat.One T) in |- *.
-      lemma closed : Closed g T.
+      lemma closed : Proposition.Closed g T.
       {
-        unfold Closed in |- *.
+        unfold Proposition.Closed in |- *.
         intros v p y e e' cy.
         match (open v p y e e' cy) with | old | frontal end.
         - ipso old.
@@ -1330,9 +1334,9 @@ Proof.
       let proof l' := layering.growth.leastness u g (q0 :: F') T j l f near.
       let proof open' := layering.growth.openness g (q0 :: F') T open.
       lemma closed
-        : Closed g (\pi_2 (admit g (candidates g (q0 :: F')) [] T)).
+        : Proposition.Closed g (\pi_2 (admit g (candidates g (q0 :: F')) [] T)).
       {
-        unfold Closed in |- *.
+        unfold Proposition.Closed in |- *.
         intros v p y e e' cy.
         match (open' v p y e e' cy) with | old | frontal end.
         - ipso old.
@@ -1387,9 +1391,9 @@ Proof.
   - intros F T j s l f near open fuel.
     match F with | | q0 F' end.
     + leibniz (layering.case.base g (Nat.Successor p') T) in |- *.
-      lemma closed : Closed g T.
+      lemma closed : Proposition.Closed g T.
       {
-        unfold Closed in |- *.
+        unfold Proposition.Closed in |- *.
         intros v p y e e' cy.
         match (open v p y e e' cy) with | old | frontal end.
         - ipso old.
@@ -1464,9 +1468,9 @@ Qed.
 Lemma result
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (g : Graph.Directed K),
-      Sound u g (reached u g)
-        \Conjunction Least u g (reached u g)
-        \Conjunction Closed g (reached u g)
+      Proposition.Sound u g (reached u g)
+        \Conjunction Proposition.Least u g (reached u g)
+        \Conjunction Proposition.Closed g (reached u g)
       \Conjunction (u \in g -> u \in reached u g).
 Proof.
   intros K E R O u g.
@@ -1484,9 +1488,9 @@ Proof.
     }
     match (((\cardinality g) \into \Nat0)) with | | p end |- ev.
     + ex (layering.bounded.empty (Graph.Directed.vertices g) u start inu) quodlibet.
-    + lemma s0 : Sound u g (Map.Avl.insert (u \product (u :: [])) \empty).
+    + lemma s0 : Proposition.Sound u g (Map.Avl.insert (u \product (u :: [])) \empty).
       {
-        unfold Sound in |- *.
+        unfold Proposition.Sound in |- *.
         intros v p0 e.
         match (layering.beginning u v p0 e) with | vu pu end.
         leibniz
@@ -1495,9 +1499,9 @@ Proof.
           in |- *.
         ipso ((refl _) \conj ((Graph.Directed.Walk.Reverse.Singleton u g m) \conj (refl _))).
       }
-      lemma l0 : Least u g (Map.Avl.insert (u \product (u :: [])) \empty).
+      lemma l0 : Proposition.Least u g (Map.Avl.insert (u \product (u :: [])) \empty).
       {
-        unfold Least in |- *.
+        unfold Proposition.Least in |- *.
         intros v p0 e r br hr botr n b.
         match (layering.beginning u v p0 e) with | _ pu end.
         leibniz pu in |- *.
@@ -1509,11 +1513,11 @@ Proof.
           ipso (List.Law.bounded.ascent k u [] \verum).
       }
       lemma f0
-        : Front ((u :: []) :: [])
+        : Proposition.Front ((u :: []) :: [])
             (Map.Avl.insert (u \product (u :: [])) \empty)
             (Nat0.Positive Nat.One).
       {
-        unfold Front in |- *.
+        unfold Proposition.Front in |- *.
         intros q inq.
         match inq with | same | none end.
         - leibniz same in |- *.
@@ -1526,10 +1530,10 @@ Proof.
         - ex none quodlibet.
       }
       lemma n0
-        : Near u g (Map.Avl.insert (u \product (u :: [])) \empty)
+        : Proposition.Near u g (Map.Avl.insert (u \product (u :: [])) \empty)
             (Nat0.Positive Nat.One).
       {
-        unfold Near in |- *.
+        unfold Proposition.Near in |- *.
         intros r v br hr botr b.
         match r with | | x r' end.
         - ex hr quodlibet.
@@ -1543,15 +1547,15 @@ Proof.
                 (Map.Avl.Law.insertion.membership u u (u :: []) \empty),
                 ((refl u) \disj _)).
           + ex
-              (List.Law.bounded.exclusion w r''
+              (List.Law.bounded.absurdity w r''
                 (List.Law.bounded.descent (n := Nat0.Zero) b))
               quodlibet.
       }
       lemma o0
-        : Open g ((u :: []) :: [])
+        : Proposition.Open g ((u :: []) :: [])
             (Map.Avl.insert (u \product (u :: [])) \empty).
       {
-        unfold Open in |- *.
+        unfold Proposition.Open in |- *.
         intros v p0 y e e' cy.
         match (layering.beginning u v p0 e) with | vu _ end.
         leibniz vu in |- *.
@@ -1600,16 +1604,16 @@ Proof.
       ex e quodlibet.
     }
     divide et impera.
-    + unfold Sound in |- *.
+    + unfold Proposition.Sound in |- *.
       intros v p e.
       ex (nothing v p e) quodlibet.
     + divide et impera.
-      * unfold Least in |- *.
+      * unfold Proposition.Least in |- *.
         intros v p e.
         ex (nothing v p e) quodlibet.
       * divide et impera.
         --
-          unfold Closed in |- *.
+          unfold Proposition.Closed in |- *.
           intros v p y e.
           ex (nothing v p e) quodlibet.
         --
@@ -1628,7 +1632,7 @@ Lemma completeness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K)
       (g : Graph.Directed K)
       (T : Map.Avl K (\List[K])),
-      Closed g T -> (u \in g -> u \in T) ->
+      Proposition.Closed g T -> (u \in g -> u \in T) ->
       \forall (r : \List[K]) (v : K),
         Graph.Directed.Walk.Reverse r g
           -> List.head r = Some v
