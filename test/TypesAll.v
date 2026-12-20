@@ -593,7 +593,7 @@ Example types_all_delivers_repeat
 
 Example types_all_delivers_list_sum_nat0_fast
   : Nat0.Fast
-  := Nat0.Fast.add (List.sum.nat0.fast (List.Cons 1%nat0_fast List.Nil)) (List.product.nat0.fast List.Nil).
+  := Nat0.Fast.add (List.sum (List.Cons 1%nat0_fast List.Nil)) (List.product (@List.Nil Nat0.Fast)).
 
 Example types_all_delivers_count
   : Nat0.Fast
@@ -601,7 +601,7 @@ Example types_all_delivers_count
 
 Example types_all_delivers_sorting
   : forall (l : List Nat0),
-      List.Sorted (\precedes_or_equal_to) (List.sort.insertion l)
+      List.Sorted (Closure.Reflexive Nat0.LessThan) (List.sort.insertion l)
   := List.Law.sorting.insertion.sortedness.
 
 Example types_all_delivers_integer
@@ -657,7 +657,7 @@ Example types_all_delivers_extrema
     \product (List.get.minimum (List.Cons Nat0.Zero List.Nil))).
 
 Example types_all_delivers_gauss
-  : Nat0.Fast.mul 2%nat0_fast_decimal (List.sum.nat0.fast (List.range Nat0.Fast.Zero 2%nat0_fast_decimal))
+  : Nat0.Fast.mul 2%nat0_fast_decimal (List.sum (List.range Nat0.Fast.Zero 2%nat0_fast_decimal))
     = Nat0.Fast.mul 1%nat0_fast 2%nat0_fast_decimal
   := List.Law.ranging.sum.closed.form Nat.Fast.Unity.
 

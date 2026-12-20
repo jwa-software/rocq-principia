@@ -704,6 +704,24 @@ Fixpoint get {A : \Universe} (i : \Nat0.Fast) (l : \List[A]) {struct l} : Option
       end
   end.
 
+(* [l] with the element at place [i] made [b]; past the end, [l] itself. *)
+(* List.set *)
+(* [\forall {A : \Universe}, \Nat0.Fast -> A -> \List[A] -> \List[A]] *)
+Definition set := \fun {A : \Universe} (i : \Nat0.Fast) (b : A) (l : \List[A]) .
+  (fix go (k : \Nat0.Fast) (m : \List[A]) (r : \List[A]) {struct m} : \List[A] :=
+    match m with
+    | []      => reverse r
+    | a :: m' =>
+        match k with
+        | Nat0.Fast.Zero       => fold.left (\swap (::)) (b :: m') r
+        | Nat0.Fast.Positive _ => go (Nat0.Fast.sub.saturating k 1) m' (a :: r)
+        end
+    end)
+    i l [].
+
+#[global]
+Arguments set : simpl never.
+
 (* [take n l] is the first [n] elements, all of [l] when there are fewer;
  * [drop n l] is what is left. Both recurse on the list, taking one from the
  * count at each step, as [get] does.
@@ -819,30 +837,19 @@ Definition repeat := \fun {A : \Universe} (n : \Nat0.Fast) (a : A) .
         p (a :: []) []
   end.
 
-Module sum. (* List.sum *)
+(* The sum of the elements of [l], from the identity [zero] of [\add]. *)
+(* List.sum *)
+(* [\forall {A : \Universe} {I : Add A A A} {zero : A}, Monoid (\add) zero -> \List[A] -> A] *)
+Definition sum
+  := \fun {A : \Universe} {I : Add A A A} {zero : A} {M : Monoid (\add) zero} (l : \List[A]) .
+  fold.left (\add) zero l.
 
-Module nat0. (* List.sum.nat0 *)
-
-(* List.sum.nat0.fast *)
-(* [\List[\Nat0.Fast] -> \Nat0.Fast] *)
-Definition fast := \fun (l : \List[\Nat0.Fast]) . fold.left (\add) Nat0.Fast.Zero l.
-
-End nat0. (* List.sum.nat0 *)
-
-End sum. (* List.sum *)
-
-Module product. (* List.product *)
-
-Module nat0. (* List.product.nat0 *)
-
-(* List.product.nat0.fast *)
-(* [\List[\Nat0.Fast] -> \Nat0.Fast] *)
-Definition fast := \fun (l : \List[\Nat0.Fast]) .
-  fold.left (\mul) 1 l.
-
-End nat0. (* List.product.nat0 *)
-
-End product. (* List.product *)
+(* The product of the elements of [l], from the identity [one] of [\mul]. *)
+(* List.product *)
+(* [\forall {A : \Universe} {I : Mul A A A} {one : A}, Monoid (\mul) one -> \List[A] -> A] *)
+Definition product
+  := \fun {A : \Universe} {I : Mul A A A} {one : A} {M : Monoid (\mul) one} (l : \List[A]) .
+  fold.left (\mul) one l.
 
 (* [count p l] is how many elements [p] answers [true] on. *)
 (* List.count *)
@@ -997,18 +1004,17 @@ Definition merge
 
 End sort. (* List.sort *)
 
-(* Sortedness by the test [r]: every element passes [r] with each that
- * follows it, so [(\precedes)] asks for a strictly increasing list and
- * [(\precedes_or_equal_to)] for a non-decreasing one. Stated with [All]
- * rather than on neighbors, so that [insert] is checked one element at a
- * time.
+(* Sortedness by the relation [R]: every element stands in [R] to each that follows it,
+ * so the relation of an order asks for a strictly increasing list and its reflexive
+ * closure for a non-decreasing one. Stated with [All] rather than on neighbors, so that a
+ * list is checked one element at a time.
  *)
 (* List.Sorted *)
-(* [\forall {A : \Universe}, (A -> A -> \Bool) -> \List[A] -> \Prop] *)
-Fixpoint Sorted {A : \Universe} (r : A -> A -> \Bool) (l : \List[A]) : \Prop :=
+(* [\forall {A : \Universe}, (A -> A -> \Prop) -> \List[A] -> \Prop] *)
+Fixpoint Sorted {A : \Universe} (R : A -> A -> \Prop) (l : \List[A]) : \Prop :=
   match l with
   | []      => \Verum
-  | a :: l' => All (\fun (b : A) . r a b = true) l' \Conjunction Sorted r l'
+  | a :: l' => All (R a) l' \Conjunction Sorted R l'
   end.
 
 (* Operations on lists strictly increasing by the order of their elements, each in one pass
@@ -4752,6 +4758,149 @@ End right. (* List.Law.getting.right *)
 
 End getting1. (* List.Law.getting *)
 
+Module setting. (* List.Law.setting *)
+
+(* The loop of [set] puts its accumulator, reversed, in front of what [set] gives. *)
+#[local]
+Lemma loop
+  : \forall {A : \Universe} (b : A) (m : \List[A]) (k : \Nat0.Fast) (r : \List[A]),
+      (fix go (k : \Nat0.Fast) (m : \List[A]) (r : \List[A]) {struct m} : \List[A] :=
+        match m with
+        | []      => reverse r
+        | a :: m' =>
+            match k with
+            | Nat0.Fast.Zero       => fold.left (\swap (::)) (b :: m') r
+            | Nat0.Fast.Positive _ => go (Nat0.Fast.sub.saturating k 1) m' (a :: r)
+            end
+        end)
+        k m r
+      = fold.left (\swap (::)) (set k b m) r.
+Proof.
+  intros A b m.
+  match m with | Nil | Cons a (m' by IH) end by List.induction.
+  - intros k r.
+    quod idem est.
+  - intros k r.
+    match k with | Zero | Positive p end; try? [quod idem est].
+    apply \delta-reduction set to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    leibniz
+      -> (IH (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1) (a :: r)),
+      -> (IH (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1) (a :: []))
+      in |- *.
+    quod idem est.
+Qed.
+
+Module case. (* List.Law.setting.case *)
+
+Module base. (* List.Law.setting.case.base *)
+
+(* List.Law.setting.case.base.nil *)
+Theorem nil
+  : \forall {A : \Universe} (i : \Nat0.Fast) (b : A), set i b (@List.Nil A) = [].
+Proof.
+  intros A i b.
+  quod idem est.
+Qed.
+
+(* List.Law.setting.case.base.zero *)
+Theorem zero
+  : \forall {A : \Universe} (b : A) (a : A) (l : \List[A]),
+      set Nat0.Fast.Zero b (a :: l) = b :: l.
+Proof.
+  intros A b a l.
+  quod idem est.
+Qed.
+
+End base. (* List.Law.setting.case.base *)
+
+(* List.Law.setting.case.recurrence *)
+Theorem recurrence
+  : \forall {A : \Universe} (p : \Nat.Fast) (b : A) (a : A) (l : \List[A]),
+      set (Nat0.Fast.Positive p) b (a :: l)
+      = a :: set (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1) b l.
+Proof.
+  intros A p b a l.
+  ipso (setting.loop b l (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1) (a :: [])).
+Qed.
+
+End case. (* List.Law.setting.case *)
+
+(* The place set holds the new element, where the list has that place. *)
+(* List.Law.setting.retrieval *)
+Theorem retrieval
+  : \forall {A : \Universe} (i : \Nat0.Fast) (b : A) (l : \List[A]),
+      get i (set i b l) = ((\left) b) \map (get i l).
+Proof.
+  intros A i b l.
+  extro i.
+  match l with | Nil | Cons a (l' by IH) end by List.induction.
+  - intro i.
+    quod idem est.
+  - intro i.
+    match i with | Zero | Positive p end.
+    + leibniz (setting.case.base.zero b a l') in |- *.
+      quod idem est.
+    + leibniz (setting.case.recurrence p b a l') in |- *.
+      ipso (IH (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1)).
+Qed.
+
+(* A positive place is one more than what is left of it after one step, so
+ * two distinct places stay distinct after the step.
+ *)
+(* List.Law.setting.independence *)
+Theorem independence
+  : \forall {A : \Universe} (i : \Nat0.Fast) (j : \Nat0.Fast) (b : A) (l : \List[A]),
+      \neg (i = j) -> get j (set i b l) = get j l.
+Proof.
+  intros A i j b l.
+  extro j.
+  extro i.
+  lemma step
+    : \forall (q : \Nat.Fast),
+        Nat0.Fast.Positive q
+        = \increment (Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1).
+  {
+    intros q.
+    mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
+    match (q \into \Nat) with | | r end; quod idem est.
+  }
+  match l with | Nil | Cons a (l' by IH) end by List.induction.
+  - intros i j ne.
+    quod idem est.
+  - intros i j ne.
+    match i with | Zero | Positive p end; match j with | Zero | Positive q end.
+    + ex (ne (Identity.reflexivity _)) quodlibet.
+    + leibniz (setting.case.base.zero b a l') in |- *.
+      quod idem est.
+    + leibniz (setting.case.recurrence p b a l') in |- *.
+      quod idem est.
+    + leibniz (setting.case.recurrence p b a l') in |- *.
+      lemma d
+        : \neg (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1
+            = Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1).
+      {
+        intro e.
+        lemma same : Nat0.Fast.Positive p = Nat0.Fast.Positive q.
+        {
+          leibniz
+            -> (step p),
+            -> (step q)
+            in |- *.
+          ipso (congru (\increment), e).
+        }
+        ipso (ne same).
+      }
+      ipso
+        (IH (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1)
+          (Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1) d).
+Qed.
+
+End setting. (* List.Law.setting *)
+
 (* A fact of [Nat0.Fast] that the proofs below share. *)
 (* List.Law.incrementation_exhaustion *)
 #[local]
@@ -5329,117 +5478,93 @@ Qed.
 
 End repeating. (* List.Law.repeating *)
 
-Module summation. (* List.Law.summation *)
+Module sum. (* List.Law.sum *)
 
-Module nat0. (* List.Law.summation.nat0 *)
-
-Module fast. (* List.Law.summation.nat0.fast *)
-
-(* List.Law.summation.nat0.fast.catamorphism *)
+(* List.Law.sum.catamorphism *)
 Theorem catamorphism
-  : \forall (l : \List[\Nat0.Fast]), sum.nat0.fast l = fold.right (\add) Nat0.Fast.Zero l.
+  : \forall {A : \Universe} {I : Add A A A} {zero : A} {M : Monoid (\add) zero} (l : \List[A]),
+      sum l = fold.right (\add) zero l.
 Proof.
-  intro l.
-  ipso (folding2.duality (\add) Nat0.Fast.Zero (\identity) l).
+  intros A I zero M l.
+  ipso (folding2.duality (\add) zero (\identity) l).
 Qed.
 
-Module additivity. (* List.Law.summation.nat0.fast.additivity *)
+Module additivity. (* List.Law.sum.additivity *)
 
-Module over. (* List.Law.summation.nat0.fast.additivity.over *)
+Module over. (* List.Law.sum.additivity.over *)
 
-(* List.Law.summation.nat0.fast.additivity.over.concatenation *)
+(* List.Law.sum.additivity.over.concatenation *)
 Theorem concatenation
-  : \forall (l1 : \List[\Nat0.Fast]) (l2 : \List[\Nat0.Fast]),
-      sum.nat0.fast (l1 ++ l2) = sum.nat0.fast l1 \add sum.nat0.fast l2.
+  : \forall {A : \Universe} {I : Add A A A} {zero : A} {M : Monoid (\add) zero}
+      (l1 : \List[A]) (l2 : \List[A]),
+      sum (l1 ++ l2) = sum l1 \add sum l2.
 Proof.
-  intros l1 l2.
+  intros A I zero M l1 l2.
   leibniz
-    -> (summation.nat0.fast.catamorphism (l1 ++ l2)),
-    -> (summation.nat0.fast.catamorphism l1),
-    -> (summation.nat0.fast.catamorphism l2)
+    -> (sum.catamorphism (l1 ++ l2)),
+    -> (sum.catamorphism l1),
+    -> (sum.catamorphism l2)
     in |- *.
-  match l1 with | | a l1' by IH end by List.induction; try? [quod idem est].
-  leibniz
-    -> (concatenation.case.recurrence a l1' l2),
-    -> (folding1.right.case.recurrence (\add) Nat0.Fast.Zero a (l1' ++ l2)),
-    -> (folding1.right.case.recurrence (\add) Nat0.Fast.Zero a l1')
-    in |- *.
-  leibniz IH in |- *.
-  ipso (Nat0.Fast.Law.addition.associativity
-    a (fold.right (\add) Nat0.Fast.Zero l1')
-    (fold.right (\add) Nat0.Fast.Zero l2)).
+  match l1 with | | a l1' by IH end by List.induction.
+  - match (Monoid.identity (fold.right (\add) zero l2)) with | left _ end.
+    ipso (symm left).
+  - leibniz
+      -> (concatenation.case.recurrence a l1' l2),
+      -> (folding1.right.case.recurrence (\add) zero a (l1' ++ l2)),
+      -> (folding1.right.case.recurrence (\add) zero a l1')
+      in |- *.
+    leibniz IH in |- *.
+    ipso (Associative.associativity a (fold.right (\add) zero l1') (fold.right (\add) zero l2)).
 Qed.
 
-End over. (* List.Law.summation.nat0.fast.additivity.over *)
+End over. (* List.Law.sum.additivity.over *)
 
-End additivity. (* List.Law.summation.nat0.fast.additivity *)
+End additivity. (* List.Law.sum.additivity *)
 
-End fast. (* List.Law.summation.nat0.fast *)
-
-End nat0. (* List.Law.summation.nat0 *)
-
-End summation. (* List.Law.summation *)
+End sum. (* List.Law.sum *)
 
 Module product. (* List.Law.product *)
 
-Module nat0. (* List.Law.product.nat0 *)
-
-Module fast. (* List.Law.product.nat0.fast *)
-
-(* List.Law.product.nat0.fast.catamorphism *)
+(* List.Law.product.catamorphism *)
 Theorem catamorphism
-  : \forall (l : \List[\Nat0.Fast]), List.product.nat0.fast l = fold.right (\mul) 1 l.
+  : \forall {A : \Universe} {I : Mul A A A} {one : A} {M : Monoid (\mul) one} (l : \List[A]),
+      product l = fold.right (\mul) one l.
 Proof.
-  intro l.
-  ipso (folding2.duality (\mul) 1 (\identity) l).
+  intros A I one M l.
+  ipso (folding2.duality (\mul) one (\identity) l).
 Qed.
 
-Module multiplicativity. (* List.Law.product.nat0.fast.multiplicativity *)
+Module multiplicativity. (* List.Law.product.multiplicativity *)
 
-Module over. (* List.Law.product.nat0.fast.multiplicativity.over *)
+Module over. (* List.Law.product.multiplicativity.over *)
 
-(* List.Law.product.nat0.fast.multiplicativity.over.concatenation *)
+(* List.Law.product.multiplicativity.over.concatenation *)
 Theorem concatenation
-  : \forall (l1 : \List[\Nat0.Fast]) (l2 : \List[\Nat0.Fast]),
-      product.nat0.fast (l1 ++ l2) = product.nat0.fast l1 \mul product.nat0.fast l2.
+  : \forall {A : \Universe} {I : Mul A A A} {one : A} {M : Monoid (\mul) one}
+      (l1 : \List[A]) (l2 : \List[A]),
+      product (l1 ++ l2) = product l1 \mul product l2.
 Proof.
-  intros l1 l2.
+  intros A I one M l1 l2.
   leibniz
-    -> (product.nat0.fast.catamorphism (l1 ++ l2)),
-    -> (product.nat0.fast.catamorphism l1),
-    -> (product.nat0.fast.catamorphism l2)
+    -> (product.catamorphism (l1 ++ l2)),
+    -> (product.catamorphism l1),
+    -> (product.catamorphism l2)
     in |- *.
   match l1 with | | a l1' by IH end by List.induction.
-  - leibniz (concatenation.left.identity l2) in |- *.
-    lemma facto
-      : fold.right (\mul) 1 l2
-        = 1 \mul fold.right (\mul) 1 l2.
-    {
-      match (Nat0.Fast.Law.multiplication.identity (fold.right (\mul) 1 l2)) with
-      | left _ end.
-      leibniz left in |- *.
-      quod idem est.
-    }
-    ipso facto.
+  - match (Monoid.identity (fold.right (\mul) one l2)) with | left _ end.
+    ipso (symm left).
   - leibniz
       -> (concatenation.case.recurrence a l1' l2),
-      -> (folding1.right.case.recurrence (\mul) 1 a (l1' ++ l2)),
-      -> (folding1.right.case.recurrence (\mul) 1 a l1')
+      -> (folding1.right.case.recurrence (\mul) one a (l1' ++ l2)),
+      -> (folding1.right.case.recurrence (\mul) one a l1')
       in |- *.
     leibniz IH in |- *.
-    leibniz (Nat0.Fast.Law.multiplication.associativity
-              a (fold.right (\mul) 1 l1')
-              (fold.right (\mul) 1 l2)) in |- *.
-    quod idem est.
+    ipso (Associative.associativity a (fold.right (\mul) one l1') (fold.right (\mul) one l2)).
 Qed.
 
-End over. (* List.Law.product.nat0.fast.multiplicativity.over *)
+End over. (* List.Law.product.multiplicativity.over *)
 
-End multiplicativity. (* List.Law.product.nat0.fast.multiplicativity *)
-
-End fast. (* List.Law.product.nat0.fast *)
-
-End nat0. (* List.Law.product.nat0 *)
+End multiplicativity. (* List.Law.product.multiplicativity *)
 
 End product. (* List.Law.product *)
 
@@ -5722,15 +5847,15 @@ Module sortedness. (* List.Law.sortedness *)
  *)
 (* List.Law.sortedness.concatenation *)
 Theorem concatenation
-  : \forall {A : \Universe} (ordering : A -> A -> \Bool),
+  : \forall {A : \Universe} (R : A -> A -> \Prop),
       (\forall (a : A) (b : A) (c : A),
-        ordering a b = true -> ordering b c = true -> ordering a c = true) ->
+        R a b -> R b c -> R a c) ->
       \forall (l : \List[A]) (a : A) (m : \List[A]),
-        Sorted ordering l -> Sorted ordering m ->
-        All (\fun (b : A) . ordering b a = true) l -> All (\fun (b : A) . ordering a b = true) m ->
-        Sorted ordering (l ++ a :: m).
+        Sorted R l -> Sorted R m ->
+        All (\fun (b : A) . R b a) l -> All (\fun (b : A) . R a b) m ->
+        Sorted R (l ++ a :: m).
 Proof.
-  intros A ordering transitive l a m.
+  intros A R transitive l a m.
   match l with | | b l' by IH end by List.induction.
   - intros sl sm al am.
     simpl.
@@ -5743,15 +5868,15 @@ Proof.
     leibniz (concatenation.case.recurrence b l' (a :: m)) in |- *.
     simpl.
     divide et impera.
-    + lemma bm : All (\fun (c : A) . ordering b c = true) m.
+    + lemma bm : All (\fun (c : A) . R b c) m.
       {
         let proof facto
           := quantification.all.monotonicity
-              (\fun (c : A) (e : ordering a c = true) . transitive b a c ba e) am.
+              (\fun (c : A) (e : R a c) . transitive b a c ba e) am.
         ipso facto.
       }
       let proof bam
-        : All (\fun (c : A) . ordering b c = true) (a :: m)
+        : All (\fun (c : A) . R b c) (a :: m)
         := ba \conj bm.
       let proof facto
         := quantification.all.backward.distributivity.over.concatenation (bl \conj bam).
@@ -5764,13 +5889,13 @@ Qed.
  *)
 (* List.Law.sortedness.decomposition *)
 Theorem decomposition
-  : \forall {A : \Universe} (ordering : A -> A -> \Bool) (l : \List[A]) (a : A) (m : \List[A]),
-      Sorted ordering (l ++ a :: m) ->
-        Sorted ordering l \Conjunction Sorted ordering m
-        \Conjunction All (\fun (b : A) . ordering b a = true) l
-                      \Conjunction All (\fun (b : A) . ordering a b = true) m.
+  : \forall {A : \Universe} (R : A -> A -> \Prop) (l : \List[A]) (a : A) (m : \List[A]),
+      Sorted R (l ++ a :: m) ->
+        Sorted R l \Conjunction Sorted R m
+        \Conjunction All (\fun (b : A) . R b a) l
+                      \Conjunction All (\fun (b : A) . R a b) m.
 Proof.
-  intros A ordering l a m.
+  intros A R l a m.
   match l with | | b l' by IH end by List.induction.
   - intro s.
     let proof s0 := simpl s.
@@ -5793,12 +5918,12 @@ Qed.
 
 (* List.Law.sortedness.mapping *)
 Theorem mapping
-  : \forall {A : \Universe} {B : \Universe} (ordering : B -> B -> \Bool) (f : A -> B)
+  : \forall {A : \Universe} {B : \Universe} (R : B -> B -> \Prop) (f : A -> B)
         (l : \List[A]),
-      Sorted ordering (f \map l)
-        \Biconditional Sorted (\fun (a : A) (b : A) . ordering (f a) (f b)) l.
+      Sorted R (f \map l)
+        \Biconditional Sorted (\fun (a : A) (b : A) . R (f a) (f b)) l.
 Proof.
-  intros A B ordering f l.
+  intros A B R f l.
   lemma under
     : \forall (P : B -> \Prop) (k : \List[A]),
         All P (f \map k) \Biconditional All (P \compose f) k.
@@ -5819,7 +5944,7 @@ Proof.
     ipso (Biconditional.Law.reflexivity _).
   - leibniz (mapping.case.recurrence f a l') in |- *.
     simpl.
-    let proof q := under (\fun (b : B) . ordering (f a) b = true) l'.
+    let proof q := under (R (f a)) l'.
     divide et impera;
       intro w;
       match w with | al sl end;
@@ -5828,10 +5953,10 @@ Qed.
 
 (* List.Law.sortedness.filtering *)
 Theorem filtering
-  : \forall {A : \Universe} (ordering : A -> A -> \Bool) (p : A -> \Bool) (l : \List[A]),
-      Sorted ordering l -> Sorted ordering (filter p l).
+  : \forall {A : \Universe} (R : A -> A -> \Prop) (p : A -> \Bool) (l : \List[A]),
+      Sorted R l -> Sorted R (filter p l).
 Proof.
-  intros A ordering p l.
+  intros A R p l.
   match l with | | a l' by IH end by List.induction.
   - ut supra.
   - intro s.
@@ -5840,7 +5965,7 @@ Proof.
     leibniz (filtering.case.recurrence p a l') in |- *.
     match (p a) with | | end.
     + simpl.
-      lemma below : \forall (b : A), b \in filter p l' -> ordering a b = true.
+      lemma below : \forall (b : A), b \in filter p l' -> R a b.
       {
         intros b c.
         let proof m := modus aequans (filtering.specification p b l'), c.
@@ -5858,16 +5983,16 @@ Qed.
  *)
 (* List.Law.sortedness.uniqueness *)
 Theorem uniqueness
-  : \forall {A : \Universe} (ordering : A -> A -> \Bool),
-      (\forall (a : A), ordering a a = false) ->
+  : \forall {A : \Universe} (R : A -> A -> \Prop),
+      (\forall (a : A), \neg (R a a)) ->
       (\forall (a : A) (b : A) (c : A),
-        ordering a b = true -> ordering b c = true -> ordering a c = true) ->
+        R a b -> R b c -> R a c) ->
       \forall (l1 : \List[A]) (l2 : \List[A]),
-        Sorted ordering l1 -> Sorted ordering l2 ->
+        Sorted R l1 -> Sorted R l2 ->
         (\forall (a : A), a \in l1 \Biconditional a \in l2) ->
         l1 = l2.
 Proof.
-  intros A ordering irreflexive transitive l1.
+  intros A R irreflexive transitive l1.
   match l1 with | | a l1' by IH end by List.induction.
   - intros l2 s1 s2 same.
     match l2 with | | b l2' end; try? [quod idem est].
@@ -5906,8 +6031,7 @@ Proof.
           + ipso e.
           + let proof ab' := quantification.all.forward.specification a1 b bin'.
             let proof aa := transitive a b a ab' ba.
-            leibniz (irreflexive a) in aa.
-            ex aa quodlibet.
+            ex (irreflexive a aa) quodlibet.
       }
       lemma same' : \forall (x : A), x \in l1' \Biconditional x \in l2'.
       {
@@ -5922,12 +6046,11 @@ Proof.
           leibniz (membership.case.recurrence x b l2') in c2.
           match c2 with | e | c3 end.
           + let proof ax
-              : ordering a x = true
+              : R a x
               := quantification.all.forward.specification a1 x c.
             leibniz e in ax.
             leibniz (symm ab) in ax.
-            leibniz (irreflexive a) in ax.
-            ex ax quodlibet.
+            ex (irreflexive a ax) quodlibet.
           + ipso c3.
         - intro c.
           lemma c1 : x \in (b :: l2').
@@ -5938,14 +6061,13 @@ Proof.
           leibniz (membership.case.recurrence x a l1') in c2.
           match c2 with | e | c3 end.
           + let proof bx
-              : ordering b x = true
+              : R b x
               := quantification.all.forward.specification b2 x c.
             leibniz
               -> e,
               -> ab
               in bx.
-            leibniz (irreflexive b) in bx.
-            ex bx quodlibet.
+            ex (irreflexive b bx) quodlibet.
           + ipso c3.
       }
       leibniz
@@ -5955,6 +6077,82 @@ Proof.
       quod idem est.
 Qed.
 
+(* A list sorted by [R] is sorted by every relation that holds wherever [R] does. *)
+(* List.Law.sortedness.monotonicity *)
+Theorem monotonicity
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {S : A -> A -> \Prop},
+      (\forall (a : A) (b : A), R a b -> S a b) ->
+      \forall (l : \List[A]), Sorted R l -> Sorted S l.
+Proof.
+  intros A R S inclusion l.
+  match l with | | a l' by IH end by List.induction.
+  - intro s.
+    ipso \verum.
+  - intro s.
+    simpl s.
+    match s with | al sl end.
+    ipso ((quantification.all.monotonicity (inclusion a) al) \conj (IH sl)).
+Qed.
+
+Module order. (* List.Law.sortedness.order *)
+
+Module strict. (* List.Law.sortedness.order.strict *)
+
+(* A list is sorted by the test [(\precedes)] exactly when it is sorted by the order. *)
+(* List.Law.sortedness.order.strict.reflection *)
+Theorem reflection
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (l : \List[A]),
+      Sorted (\fun (x : A) (y : A) . (x \precedes y) = true) l \Biconditional Sorted R l.
+Proof.
+  intros A E R O l.
+  divide et impera.
+  - lemma forth : \forall (a : A) (b : A), (a \precedes b) = true -> R a b.
+    {
+      intros a b t.
+      ipso (modus aequans (Ordered.reflection a b), t).
+    }
+    ipso (sortedness.monotonicity forth l).
+  - lemma back : \forall (a : A) (b : A), R a b -> (a \precedes b) = true.
+    {
+      intros a b r.
+      ipso (modus aequans (Ordered.reflection a b), r).
+    }
+    ipso (sortedness.monotonicity back l).
+Qed.
+
+End strict. (* List.Law.sortedness.order.strict *)
+
+(* A list is sorted by the test [(\precedes_or_equal_to)] exactly when it is sorted by the
+ * order or equality.
+ *)
+(* List.Law.sortedness.order.reflection *)
+Theorem reflection
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (l : \List[A]),
+      Sorted (\fun (x : A) (y : A) . (x \precedes_or_equal_to y) = true) l
+      \Biconditional Sorted (Closure.Reflexive R) l.
+Proof.
+  intros A E R O l.
+  divide et impera.
+  - lemma forth
+      : \forall (a : A) (b : A), (a \precedes_or_equal_to b) = true -> Closure.Reflexive R a b.
+    {
+      intros a b t.
+      ipso (modus aequans (Ordered.Law.order.reflection a b), t).
+    }
+    ipso (sortedness.monotonicity forth l).
+  - lemma back
+      : \forall (a : A) (b : A), Closure.Reflexive R a b -> (a \precedes_or_equal_to b) = true.
+    {
+      intros a b r.
+      ipso (modus aequans (Ordered.Law.order.reflection a b), r).
+    }
+    ipso (sortedness.monotonicity back l).
+Qed.
+
+End order. (* List.Law.sortedness.order *)
+
 Module length. (* List.Law.sortedness.length *)
 
 (* Under a strict order, a sorted list whose elements all lie in another sorted list is no
@@ -5962,17 +6160,17 @@ Module length. (* List.Law.sortedness.length *)
  *)
 (* List.Law.sortedness.length.monotonicity *)
 Theorem monotonicity
-  : \forall {A : \Universe} (ordering : A -> A -> \Bool),
-      (\forall (a : A), ordering a a = false) ->
+  : \forall {A : \Universe} (R : A -> A -> \Prop),
+      (\forall (a : A), \neg (R a a)) ->
       (\forall (a : A) (b : A) (c : A),
-        ordering a b = true -> ordering b c = true -> ordering a c = true) ->
+        R a b -> R b c -> R a c) ->
       \forall (l : \List[A]) (m : \List[A]),
-        Sorted ordering l
-          -> Sorted ordering m
+        Sorted R l
+          -> Sorted R m
           -> (\forall (a : A), a \in l -> a \in m)
           -> \cardinality l <= \cardinality m.
 Proof.
-  intros A ordering irreflexive transitive l m.
+  intros A R irreflexive transitive l m.
   lemma bottom : \forall (x : \Nat0.Fast), 0 <= x.
   {
     intro x.
@@ -6035,12 +6233,11 @@ Proof.
           leibniz (membership.case.recurrence x b m') in xm.
           match xm with | xb | xm' end.
           - let proof ax
-              : ordering a x = true
+              : R a x
               := quantification.all.forward.specification al x xl.
             leibniz xb in ax.
             leibniz (symm ab) in ax.
-            leibniz (irreflexive a) in ax.
-            ex ax quodlibet.
+            ex (irreflexive a ax) quodlibet.
           - ipso xm'.
         }
         leibniz
@@ -6049,7 +6246,7 @@ Proof.
           in |- *.
         ipso (lift _ _ (IH l' rl rm within)).
       * let proof ba
-          : ordering b a = true
+          : R b a
           := quantification.all.forward.specification bm a am'.
         lemma within : \forall (x : A), x \in (a :: l') -> x \in m'.
         {
@@ -6061,15 +6258,13 @@ Proof.
             match xl with | xa | xl' end.
             + leibniz xa in xb.
               leibniz xb in ba.
-              leibniz (irreflexive b) in ba.
-              ex ba quodlibet.
+              ex (irreflexive b ba) quodlibet.
             + let proof ax
-                : ordering a x = true
+                : R a x
                 := quantification.all.forward.specification al x xl'.
               leibniz xb in ax.
               let proof aa := transitive a b a ax ba.
-              leibniz (irreflexive a) in aa.
-              ex aa quodlibet.
+              ex (irreflexive a aa) quodlibet.
           - ipso xm'.
         }
         leibniz (length.case.recurrence b m') in |- *.
@@ -6188,7 +6383,7 @@ Lemma sortedness
       (\forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
       \forall (a : A) (l : \List[A]),
-        Sorted ordering l -> Sorted ordering (insert.under ordering a l).
+        Sorted (\fun (x : A) (y : A) . ordering x y = true) l -> Sorted (\fun (x : A) (y : A) . ordering x y = true) (insert.under ordering a l).
 Proof.
   intros A ordering total transitive a l.
   match l with | | b l' by IH end by List.induction.
@@ -6355,10 +6550,14 @@ Qed.
 Theorem sortedness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (l : \List[A]),
-      Sorted (\precedes_or_equal_to) l -> Sorted (\precedes_or_equal_to) (insert a l).
+      Sorted (Closure.Reflexive R) l -> Sorted (Closure.Reflexive R) (insert a l).
 Proof.
-  intros A E R O a l.
-  ipso (insertion.under.sortedness Ordered.Law.order.totality Ordered.Law.order.transitivity a l).
+  intros A E R O a l s.
+  let proof test := modus aequans (sortedness.order.reflection l), s.
+  let proof done
+    := insertion.under.sortedness Ordered.Law.order.totality Ordered.Law.order.transitivity a l
+        test.
+  ipso (modus aequans (sortedness.order.reflection (insert a l)), done).
 Qed.
 
 End insertion. (* List.Law.insertion *)
@@ -6668,7 +6867,7 @@ Theorem sortedness
       (\forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
       \forall (l1 : \List[A]) (l2 : \List[A]),
-        Sorted ordering l1 -> Sorted ordering l2 -> Sorted ordering (merge.under ordering l1 l2).
+        Sorted (\fun (x : A) (y : A) . ordering x y = true) l1 -> Sorted (\fun (x : A) (y : A) . ordering x y = true) l2 -> Sorted (\fun (x : A) (y : A) . ordering x y = true) (merge.under ordering l1 l2).
 Proof.
   intros A ordering total transitive l1.
   match l1 with | | a l1' by IH1 end by List.induction.
@@ -6766,11 +6965,16 @@ Qed.
 Theorem sortedness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (l1 : \List[A]) (l2 : \List[A]),
-      Sorted (\precedes_or_equal_to) l1 -> Sorted (\precedes_or_equal_to) l2
-      -> Sorted (\precedes_or_equal_to) (merge l1 l2).
+      Sorted (Closure.Reflexive R) l1 -> Sorted (Closure.Reflexive R) l2
+      -> Sorted (Closure.Reflexive R) (merge l1 l2).
 Proof.
-  intros A E R O l1 l2.
-  ipso (merging.under.sortedness Ordered.Law.order.totality Ordered.Law.order.transitivity l1 l2).
+  intros A E R O l1 l2 s1 s2.
+  let proof t1 := modus aequans (sortedness.order.reflection l1), s1.
+  let proof t2 := modus aequans (sortedness.order.reflection l2), s2.
+  let proof done
+    := merging.under.sortedness Ordered.Law.order.totality Ordered.Law.order.transitivity l1 l2
+        t1 t2.
+  ipso (modus aequans (sortedness.order.reflection (merge l1 l2)), done).
 Qed.
 
 End merging. (* List.Law.merging *)
@@ -6808,7 +7012,7 @@ Theorem sortedness
       (\forall (a : A) (b : A), ordering a b = true \Disjunction ordering b a = true) ->
       (\forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
-      \forall (l : \List[A]), Sorted ordering (sort.insertion.under ordering l).
+      \forall (l : \List[A]), Sorted (\fun (x : A) (y : A) . ordering x y = true) (sort.insertion.under ordering l).
 Proof.
   intros A ordering total transitive l.
   match l with | | a l' by IH end by List.induction.
@@ -6927,11 +7131,13 @@ End under. (* List.Law.sorting.insertion.under *)
 Theorem sortedness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (l : \List[A]),
-      Sorted (\precedes_or_equal_to) (sort.insertion l).
+      Sorted (Closure.Reflexive R) (sort.insertion l).
 Proof.
   intros A E R O l.
-  ipso
-    (sorting.insertion.under.sortedness Ordered.Law.order.totality Ordered.Law.order.transitivity l).
+  let proof done
+    := sorting.insertion.under.sortedness Ordered.Law.order.totality
+        Ordered.Law.order.transitivity l.
+  ipso (modus aequans (sortedness.order.reflection (sort.insertion l)), done).
 Qed.
 
 Module preservation. (* List.Law.sorting.insertion.preservation *)
@@ -7220,9 +7426,9 @@ Lemma sortedness
       (\forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
       \forall (s : \List[\List[A]]) (l : \List[A]),
-        Sorted ordering l
-          -> All (Sorted ordering) s
-          -> All (Sorted ordering) (sort.merge.push.under ordering l s).
+        Sorted (\fun (x : A) (y : A) . ordering x y = true) l
+          -> All (Sorted (\fun (x : A) (y : A) . ordering x y = true)) s
+          -> All (Sorted (\fun (x : A) (y : A) . ordering x y = true)) (sort.merge.push.under ordering l s).
 Proof.
   intros A ordering total transitive s.
   match s with | | m s' by IH end by List.induction.
@@ -7259,13 +7465,13 @@ Theorem sortedness
       (\forall (a : A) (b : A), ordering a b = true \Disjunction ordering b a = true) ->
       (\forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
-      \forall (l : \List[A]), Sorted ordering (sort.merge.under ordering l).
+      \forall (l : \List[A]), Sorted (\fun (x : A) (y : A) . ordering x y = true) (sort.merge.under ordering l).
 Proof.
   intros A ordering total transitive l.
   apply \delta-reduction sort.merge.under to |- *.
   apply \beta-reduction to |- *.
   lemma runs
-    : All (Sorted ordering)
+    : All (Sorted (\fun (x : A) (y : A) . ordering x y = true))
         (fold.right
           (\fun (a : A) (s : \List[\List[A]]) . sort.merge.push.under ordering (a :: []) s) [] l).
   {
@@ -7275,7 +7481,7 @@ Proof.
         (folding1.right.case.recurrence
           (\fun (b : A) (s : \List[\List[A]]) . sort.merge.push.under ordering (b :: []) s) [] a l')
         in |- *.
-      lemma single : Sorted ordering (a :: []).
+      lemma single : Sorted (\fun (x : A) (y : A) . ordering x y = true) (a :: []).
       {
         simpl.
         ipso (\verum \conj \verum).
@@ -7286,7 +7492,7 @@ Proof.
   }
   lemma collapse
     : \forall (s : \List[\List[A]]),
-        All (Sorted ordering) s -> Sorted ordering (fold.right (List.merge.under ordering) [] s).
+        All (Sorted (\fun (x : A) (y : A) . ordering x y = true)) s -> Sorted (\fun (x : A) (y : A) . ordering x y = true) (fold.right (List.merge.under ordering) [] s).
   {
     intros s.
     match s with | | m s' by IH end by List.induction.
@@ -7476,10 +7682,12 @@ End under. (* List.Law.sorting.merge.under *)
 Theorem sortedness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (l : \List[A]),
-      Sorted (\precedes_or_equal_to) (sort.merge l).
+      Sorted (Closure.Reflexive R) (sort.merge l).
 Proof.
   intros A E R O l.
-  ipso (sorting.merge.under.sortedness Ordered.Law.order.totality Ordered.Law.order.transitivity l).
+  let proof done
+    := sorting.merge.under.sortedness Ordered.Law.order.totality Ordered.Law.order.transitivity l.
+  ipso (modus aequans (sortedness.order.reflection (sort.merge l)), done).
 Qed.
 
 Module preservation. (* List.Law.sorting.merge.preservation *)
@@ -7642,7 +7850,7 @@ Qed.
 Theorem sortedness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (l : \List[A]),
-      Sorted (\precedes) l -> Sorted (\precedes) (sorted.insert a l).
+      Sorted R l -> Sorted R (sorted.insert a l).
 Proof.
   intros A E R O a l.
   match l with | Nil | Cons c (l' by IH) end by List.induction.
@@ -7654,23 +7862,21 @@ Proof.
     leibniz (sorted.insertion.case.recurrence a c l') in |- *.
     match (a <=> c) with | Less | Equal | Greater end |- e.
     + modus aequans (Ordered.Law.comparison.strict.specification a c), e |- ac.
-      modus aequans (Ordered.reflection a c), ac |- ac'.
       let proof al
         := quantification.all.monotonicity
-            (\fun (x : A) (h : (c \precedes x) = true) .
-              Ordered.Law.order.strict.transitivity a c x ac' h)
+            (\fun (x : A) (h : R c x) .
+              Ordered.transitivity a c x ac h)
             cl.
-      ipso ((ac' \conj al) \conj (cl \conj sl)).
+      ipso ((ac \conj al) \conj (cl \conj sl)).
     + conj cl, sl.
     + modus aequans (Ordered.Law.comparison.strict.transposition.specification a c), e |- ca.
-      modus aequans (Ordered.reflection c a), ca |- ca'.
-      lemma above : \forall (x : A), x \in sorted.insert a l' -> (c \precedes x) = true.
+      lemma above : \forall (x : A), x \in sorted.insert a l' -> R c x.
       {
         intros x m.
         modus aequans (sorted.insertion.membership a x l'), m |- d.
         match d with | xa | xl end.
         - leibniz xa in |- *.
-          ipso ca'.
+          ipso ca.
         - ipso (quantification.all.forward.specification cl x xl).
       }
       ipso ((quantification.all.backward.specification above) \conj (IH sl)).
@@ -7719,7 +7925,7 @@ Qed.
 Theorem invariance
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (l : \List[A]),
-      Sorted (\precedes) l -> a \in l -> \cardinality (sorted.insert a l) = \cardinality l.
+      Sorted R l -> a \in l -> \cardinality (sorted.insert a l) = \cardinality l.
 Proof.
   intros A E R O a l.
   match l with | Nil | Cons c (l' by IH) end by List.induction.
@@ -7736,10 +7942,9 @@ Proof.
       * leibniz ac' in ac.
         ex (Ordered.irreflexivity c ac) quodlibet.
       * let proof ca
-          : (c \precedes a) = true
+          : R c a
           := quantification.all.forward.specification cl a al.
-        modus aequans (Ordered.reflection c a), ca |- ca'.
-        ex (Order.Partial.Strict.Law.asymmetry a c ac ca') quodlibet.
+        ex (Order.Partial.Strict.Law.asymmetry a c ac ca) quodlibet.
     + quod idem est.
     + modus aequans (Ordered.Law.comparison.strict.transposition.specification a c), e |- ca.
       leibniz (membership.case.recurrence a c l') in h.
@@ -7836,7 +8041,7 @@ End case. (* List.Law.sorted.removing.case *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (b : A) (l : \List[A]),
-      Sorted (\precedes) l
+      Sorted R l
         -> (b \in sorted.remove a l \Biconditional b \in l \Conjunction (\neg (b = a))).
 Proof.
   intros A E R O a b l.
@@ -7863,11 +8068,10 @@ Proof.
           leibniz bc in ac.
           ex (Ordered.irreflexivity c ac) quodlibet.
         - let proof cb
-            : (c \precedes b) = true
+            : R c b
             := quantification.all.forward.specification cl b bl.
-          modus aequans (Ordered.reflection c b), cb |- cb'.
-          leibniz ba in cb'.
-          ex (Order.Partial.Strict.Law.asymmetry a c ac cb') quodlibet.
+          leibniz ba in cb.
+          ex (Order.Partial.Strict.Law.asymmetry a c ac cb) quodlibet.
       }
       divide et impera.
       * intro h.
@@ -7882,14 +8086,13 @@ Proof.
         {
           intro ba.
           let proof cb
-            : (c \precedes b) = true
+            : R c b
             := quantification.all.forward.specification cl b h.
-          modus aequans (Ordered.reflection c b), cb |- cb'.
           leibniz
             -> ba,
             -> ac
-            in cb'.
-          ex (Ordered.irreflexivity c cb') quodlibet.
+            in cb.
+          ex (Ordered.irreflexivity c cb) quodlibet.
         }
         ipso ((_ \disj h) \conj differs).
       * intro h.
@@ -7929,7 +8132,7 @@ Qed.
 Theorem sortedness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (l : \List[A]),
-      Sorted (\precedes) l -> Sorted (\precedes) (sorted.remove a l).
+      Sorted R l -> Sorted R (sorted.remove a l).
 Proof.
   intros A E R O a l.
   match l with | Nil | Cons c (l' by IH) end by List.induction.
@@ -7941,7 +8144,7 @@ Proof.
     match (a <=> c) with | Less | Equal | Greater end |- e.
     + conj cl, sl.
     + ipso sl.
-    + lemma above : \forall (x : A), x \in sorted.remove a l' -> (c \precedes x) = true.
+    + lemma above : \forall (x : A), x \in sorted.remove a l' -> R c x.
       {
         intros x m.
         modus aequans (sorted.removing.membership a x l' sl), m |- d.
@@ -7957,7 +8160,7 @@ Module length. (* List.Law.sorted.removing.length *)
 Theorem shrinkage
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (l : \List[A]),
-      Sorted (\precedes) l
+      Sorted R l
         -> a \in l
         -> (\increment \cardinality (sorted.remove a l)) = \cardinality l.
 Proof.
@@ -7976,10 +8179,9 @@ Proof.
       * leibniz ac' in ac.
         ex (Ordered.irreflexivity c ac) quodlibet.
       * let proof ca
-          : (c \precedes a) = true
+          : R c a
           := quantification.all.forward.specification cl a al.
-        modus aequans (Ordered.reflection c a), ca |- ca'.
-        ex (Order.Partial.Strict.Law.asymmetry a c ac ca') quodlibet.
+        ex (Order.Partial.Strict.Law.asymmetry a c ac ca) quodlibet.
     + ipso (length.case.recurrence c l').
     + modus aequans (Ordered.Law.comparison.strict.transposition.specification a c), e |- ca.
       leibniz (membership.case.recurrence a c l') in h.
@@ -8246,7 +8448,7 @@ Qed.
 Theorem sortedness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (l : \List[A]) (m : \List[A]),
-      Sorted (\precedes) l -> Sorted (\precedes) m -> Sorted (\precedes) (sorted.union l m).
+      Sorted R l -> Sorted R m -> Sorted R (sorted.union l m).
 Proof.
   intros A E R O l.
   match l with | Nil | Cons a (l' by IH1) end by List.induction.
@@ -8262,9 +8464,8 @@ Proof.
       leibniz (sorted.union.case.recurrence a c l' m') in |- *.
       match (a <=> c) with | Less | Equal | Greater end |- e.
       * modus aequans (Ordered.Law.comparison.strict.specification a c), e |- ac.
-        modus aequans (Ordered.reflection a c), ac |- ac'.
         lemma above
-          : \forall (x : A), x \in sorted.union l' (c :: m') -> (a \precedes x) = true.
+          : \forall (x : A), x \in sorted.union l' (c :: m') -> R a x.
         {
           intros x h.
           match (modus aequans (sorted.union.membership l' (c :: m') x), h) with | xl | xm end.
@@ -8272,38 +8473,37 @@ Proof.
           - leibniz (membership.case.recurrence x c m') in xm.
             match xm with | xc | xm' end.
             + leibniz xc in |- *.
-              ipso ac'.
+              ipso ac.
             + let proof cx := quantification.all.forward.specification cm x xm'.
-              ipso (Ordered.Law.order.strict.transitivity a c x ac' cx).
+              ipso (Ordered.transitivity a c x ac cx).
         }
         ipso ((quantification.all.backward.specification above) \conj (IH1 (c :: m') rl s2)).
       * modus aequans (Ordered.Law.comparison.equality.specification a c), e |- ac.
         lemma above
-          : \forall (x : A), x \in sorted.union l' m' -> (a \precedes x) = true.
+          : \forall (x : A), x \in sorted.union l' m' -> R a x.
         {
           intros x h.
           match (modus aequans (sorted.union.membership l' m' x), h) with | xl | xm end.
           - ipso (quantification.all.forward.specification al x xl).
           - let proof cx
-              : (c \precedes x) = true
+              : R c x
               := quantification.all.forward.specification cm x xm.
             leibniz (symm ac) in cx.
             ipso cx.
         }
         ipso ((quantification.all.backward.specification above) \conj (IH1 m' rl rm)).
       * modus aequans (Ordered.Law.comparison.strict.transposition.specification a c), e |- ca.
-        modus aequans (Ordered.reflection c a), ca |- ca'.
         lemma above
-          : \forall (x : A), x \in sorted.union (a :: l') m' -> (c \precedes x) = true.
+          : \forall (x : A), x \in sorted.union (a :: l') m' -> R c x.
         {
           intros x h.
           match (modus aequans (sorted.union.membership (a :: l') m' x), h) with | xl | xm end.
           - leibniz (membership.case.recurrence x a l') in xl.
             match xl with | xa | xl' end.
             + leibniz xa in |- *.
-              ipso ca'.
+              ipso ca.
             + let proof ax := quantification.all.forward.specification al x xl'.
-              ipso (Ordered.Law.order.strict.transitivity c a x ca' ax).
+              ipso (Ordered.transitivity c a x ca ax).
           - ipso (quantification.all.forward.specification cm x xm).
         }
         ipso ((quantification.all.backward.specification above) \conj (IH2 s1 rm)).
@@ -8424,7 +8624,7 @@ End case. (* List.Law.sorted.intersection.case *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (l : \List[A]) (m : \List[A]) (b : A),
-      Sorted (\precedes) l -> Sorted (\precedes) m
+      Sorted R l -> Sorted R m
       -> (b \in sorted.intersection l m \Biconditional b \in l \Conjunction b \in m).
 Proof.
   intros A E R O l.
@@ -8466,16 +8666,15 @@ Proof.
           ++
             leibniz ba in bm.
             leibniz (membership.case.recurrence a c m') in bm.
-            match bm with | ac' | am end.
+            match bm with | same | am end.
             **
-              leibniz ac' in ac.
+              leibniz same in ac.
               ex (Ordered.irreflexivity c ac) quodlibet.
             **
               let proof ca
-                : (c \precedes a) = true
+                : R c a
                 := quantification.all.forward.specification cm a am.
-              modus aequans (Ordered.reflection c a), ca |- ca'.
-              ex (Order.Partial.Strict.Law.asymmetry a c ac ca') quodlibet.
+              ex (Order.Partial.Strict.Law.asymmetry a c ac ca) quodlibet.
           ++ ipso (modus aequans r, (bl \conj bm)).
       * modus aequans (Ordered.Law.comparison.equality.specification a c), e |- ac.
         let proof r := IH1 m' b rl rm.
@@ -8516,16 +8715,15 @@ Proof.
           ++
             leibniz bc in bl.
             leibniz (membership.case.recurrence c a l') in bl.
-            match bl with | ca' | cl end.
+            match bl with | same | cl end.
             **
-              leibniz ca' in ca.
+              leibniz same in ca.
               ex (Ordered.irreflexivity a ca) quodlibet.
             **
               let proof ac
-                : (a \precedes c) = true
+                : R a c
                 := quantification.all.forward.specification al c cl.
-              modus aequans (Ordered.reflection a c), ac |- ac'.
-              ex (Order.Partial.Strict.Law.asymmetry a c ac' ca) quodlibet.
+              ex (Order.Partial.Strict.Law.asymmetry a c ac ca) quodlibet.
           ++ ipso (modus aequans r, (bl \conj bm)).
 Qed.
 
@@ -8533,8 +8731,8 @@ Qed.
 Theorem sortedness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (l : \List[A]) (m : \List[A]),
-      Sorted (\precedes) l -> Sorted (\precedes) m
-      -> Sorted (\precedes) (sorted.intersection l m).
+      Sorted R l -> Sorted R m
+      -> Sorted R (sorted.intersection l m).
 Proof.
   intros A E R O l.
   match l with | Nil | Cons a (l' by IH1) end by List.induction.
@@ -8553,7 +8751,7 @@ Proof.
       match (a <=> c) with | Less | Equal | Greater end |- e.
       * ipso (IH1 (c :: m') rl s2).
       * lemma above
-          : \forall (x : A), x \in sorted.intersection l' m' -> (a \precedes x) = true.
+          : \forall (x : A), x \in sorted.intersection l' m' -> R a x.
         {
           intros x h.
           modus aequans (sorted.intersection.membership l' m' x rl rm), h |- both.
@@ -8679,7 +8877,7 @@ End case. (* List.Law.sorted.difference.case *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (l : \List[A]) (m : \List[A]) (b : A),
-      Sorted (\precedes) l -> Sorted (\precedes) m
+      Sorted R l -> Sorted R m
       -> (b \in sorted.difference l m \Biconditional b \in l \Conjunction (\neg (b \in m))).
 Proof.
   intros A E R O l.
@@ -8716,14 +8914,13 @@ Proof.
         {
           intro h.
           leibniz (membership.case.recurrence a c m') in h.
-          match h with | ac' | am end.
-          - leibniz ac' in ac.
+          match h with | same | am end.
+          - leibniz same in ac.
             ex (Ordered.irreflexivity c ac) quodlibet.
           - let proof ca
-              : (c \precedes a) = true
+              : R c a
               := quantification.all.forward.specification cm a am.
-            modus aequans (Ordered.reflection c a), ca |- ca'.
-            ex (Order.Partial.Strict.Law.asymmetry a c ac ca') quodlibet.
+            ex (Order.Partial.Strict.Law.asymmetry a c ac ca) quodlibet.
         }
         divide et impera.
         --
@@ -8760,10 +8957,9 @@ Proof.
                 ac
                 in bl.
               let proof aa
-                : (a \precedes a) = true
+                : R a a
                 := quantification.all.forward.specification al a bl.
-              modus aequans (Ordered.reflection a a), aa |- aa'.
-              ex (Ordered.irreflexivity a aa') quodlibet.
+              ex (Ordered.irreflexivity a aa) quodlibet.
             - ex (n bm) quodlibet.
           }
           ipso ((_ \disj bl) \conj outside).
@@ -8795,14 +8991,13 @@ Proof.
             match d with | bc | bm end.
             - leibniz bc in bl.
               leibniz (membership.case.recurrence c a l') in bl.
-              match bl with | ca' | cl end.
-              + leibniz ca' in ca.
+              match bl with | same | cl end.
+              + leibniz same in ca.
                 ex (Ordered.irreflexivity a ca) quodlibet.
               + let proof ac
-                  : (a \precedes c) = true
+                  : R a c
                   := quantification.all.forward.specification al c cl.
-                modus aequans (Ordered.reflection a c), ac |- ac'.
-                ex (Order.Partial.Strict.Law.asymmetry a c ac' ca) quodlibet.
+                ex (Order.Partial.Strict.Law.asymmetry a c ac ca) quodlibet.
             - ex (n bm) quodlibet.
           }
           conj bl, outside.
@@ -8821,8 +9016,8 @@ Qed.
 Theorem sortedness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (l : \List[A]) (m : \List[A]),
-      Sorted (\precedes) l -> Sorted (\precedes) m
-      -> Sorted (\precedes) (sorted.difference l m).
+      Sorted R l -> Sorted R m
+      -> Sorted R (sorted.difference l m).
 Proof.
   intros A E R O l.
   match l with | Nil | Cons a (l' by IH1) end by List.induction.
@@ -8839,7 +9034,7 @@ Proof.
       leibniz (sorted.difference.case.recurrence a c l' m') in |- *.
       match (a <=> c) with | Less | Equal | Greater end |- e.
       * lemma above
-          : \forall (x : A), x \in sorted.difference l' (c :: m') -> (a \precedes x) = true.
+          : \forall (x : A), x \in sorted.difference l' (c :: m') -> R a x.
         {
           intros x h.
           modus aequans (sorted.difference.membership l' (c :: m') x rl s2), h |- both.
@@ -8977,7 +9172,7 @@ Qed.
 (* List.Law.sorted.deduplication.sortedness *)
 Theorem sortedness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A]),
-      Sorted (\precedes_or_equal_to) l -> Sorted (\precedes) (sorted.deduplicate l).
+      Sorted (Closure.Reflexive R) l -> Sorted R (sorted.deduplicate l).
 Proof.
   intros A E R O l.
   match l with | Nil | Cons a (l' by IH) end by List.induction.
@@ -8987,8 +9182,7 @@ Proof.
       ipso (\verum \conj \verum).
     + intro s.
       let proof s0
-        : All (\fun (x : A) . (a \precedes_or_equal_to x) = true) (c :: k)
-          \Conjunction Sorted (\precedes_or_equal_to) (c :: k)
+        : All (Closure.Reflexive R a) (c :: k) \Conjunction Sorted (Closure.Reflexive R) (c :: k)
         := s.
       match s0 with | al sc end.
       leibniz (deduplication.case.recurrence a (c :: k)) in |- *.
@@ -9002,38 +9196,33 @@ Proof.
           ipso ((Identity.reflexivity c) \disj _).
         }
         let proof below
-          : (a \precedes_or_equal_to c) = true
+          : Closure.Reflexive R a c
           := quantification.all.forward.specification al c held.
         lemma above
-          : \forall (x : A), x \in sorted.deduplicate (c :: k) -> (a \precedes x) = true.
+          : \forall (x : A), x \in sorted.deduplicate (c :: k) -> R a x.
         {
           intros x h.
           modus aequans (sorted.deduplication.membership x (c :: k)), h |- xm.
           let proof ax
-            : (a \precedes_or_equal_to x) = true
+            : Closure.Reflexive R a x
             := quantification.all.forward.specification al x xm.
-          modus aequans (Ordered.Law.order.reflection a x), ax |- ax'.
-          apply \delta-reduction Closure.Reflexive to ax'.
-          apply \beta-reduction to ax'.
-          match ax' with | same | less end.
+          apply \delta-reduction Closure.Reflexive to ax.
+          apply \beta-reduction to ax.
+          match ax with | same | less end.
           - leibniz (symm same) in xm.
             leibniz (membership.case.recurrence a c k) in xm.
             match xm with | same' | ak end.
             + ex (ac same') quodlibet.
             + let proof sc0
-                : All (\fun (y : A) . (c \precedes_or_equal_to y) = true) k
-                  \Conjunction Sorted (\precedes_or_equal_to) k
+                : All (Closure.Reflexive R c) k \Conjunction Sorted (Closure.Reflexive R) k
                 := sc.
               match sc0 with | ck _ end.
               let proof above
-                : (c \precedes_or_equal_to a) = true
+                : Closure.Reflexive R c a
                 := quantification.all.forward.specification ck a ak.
-              let proof equal
-                := Closure.Reflexive.Law.antisymmetry a c
-                    (modus aequans (Ordered.Law.order.reflection a c), below)
-                    (modus aequans (Ordered.Law.order.reflection c a), above).
+              let proof equal := Closure.Reflexive.Law.antisymmetry a c below above.
               ex (ac equal) quodlibet.
-          - ipso (modus aequans (Ordered.reflection a x), less).
+          - ipso less.
         }
         ipso ((quantification.all.backward.specification above) \conj (IH sc)).
 Qed.
@@ -9510,14 +9699,14 @@ Module sum. (* List.Law.ranging.sum *)
 
 Module closed. (* List.Law.ranging.sum.closed *)
 
-(* [sum.nat0.fast (range 0 n)] without walking the list: [n \mul (n \sub 1) / 2], with both
+(* [sum (range 0 n)] without walking the list: [n \mul (n \sub 1) / 2], with both
  * sides multiplied by two since there is no division. It is stated from [0];
  * another start gives a different sum.
  *)
 (* List.Law.ranging.sum.closed.form *)
 Theorem form
   : \forall (p : \Nat.Fast),
-      2%nat0_fast_decimal \mul sum.nat0.fast (range 0 ((\increment p) \into \Nat0.Fast))
+      2%nat0_fast_decimal \mul sum (range 0 ((\increment p) \into \Nat0.Fast))
       = (p \into \Nat0.Fast) \mul ((\increment p) \into \Nat0.Fast).
 Proof.
   intros p.
@@ -9658,7 +9847,7 @@ Proof.
   }
   let proof up := ranging.ascent 0 ((\increment p) \into \Nat0.Fast).
   leibniz
-    -> (summation.nat0.fast.catamorphism (range 0 ((\increment p) \into \Nat0.Fast))),
+    -> (sum.catamorphism (range 0 ((\increment p) \into \Nat0.Fast))),
     -> up,
     -> whole
     in |- *.
@@ -11123,7 +11312,7 @@ Theorem selection
       {O : Ordered R} {B : \Universe} {plus : B -> B -> B} {zero : B} {M : Monoid plus zero}
       (key : A -> K) (u : K) (t : A -> \Bool) (g : A -> B) (l : \List[A]) (y : A),
       (\forall (x : A), t x = true \Biconditional key x = u) ->
-      Sorted (\fun (x1 : A) (x2 : A) . ((key x1) \precedes (key x2))) l ->
+      Sorted (\fun (x1 : A) (x2 : A) . R (key x1) (key x2)) l ->
       y \in l -> key y = u ->
       fold.left.map plus zero (\fun (x : A) . Support.iverson zero (g x) (t x)) l = g y.
 Proof.
@@ -11150,7 +11339,8 @@ Proof.
         match (t z) with | | end |- d; try? [quod idem est].
         let proof kz := modus aequans (ht z), d.
         let proof lz
-          := modus aequans (Ordered.reflection (key x) (key z)), az.
+          : R (key x) (key z)
+          := az.
         leibniz
           -> e,
           -> kz
@@ -11166,7 +11356,8 @@ Proof.
         match (t x) with | | end |- d; try? [quod idem est].
         let proof kx := modus aequans (ht x), d.
         let proof ly
-          := modus aequans (Ordered.reflection (key x) (key y)), ay.
+          : R (key x) (key y)
+          := ay.
         leibniz
           -> kx,
           -> e
@@ -11191,45 +11382,28 @@ Proof.
   ipso (folding2.duality plus zero g l).
 Qed.
 
-(* [sum.nat0.fast] and [product.nat0.fast] are [fold.left.map] of the elements
- * themselves, under the addition and under the multiplication of [Nat0.Fast],
- * so the laws above hold of both.
+(* [sum] and [product] are [fold.left.map] of the elements themselves, under [\add] and under
+ * [\mul], so the laws above hold of both.
  *)
 Module specialization. (* List.Law.folding.left.map.specialization *)
 
-Module sum. (* List.Law.folding.left.map.specialization.sum *)
-
-Module nat0. (* List.Law.folding.left.map.specialization.sum.nat0 *)
-
-(* List.Law.folding.left.map.specialization.sum.nat0.fast *)
-Theorem fast
-  : \forall (l : \List[\Nat0.Fast]),
-      fold.left.map (\add) Nat0.Fast.Zero (\identity) l = List.sum.nat0.fast l.
+(* List.Law.folding.left.map.specialization.sum *)
+Theorem sum
+  : \forall {A : \Universe} {I : Add A A A} {zero : A} {M : Monoid (\add) zero} (l : \List[A]),
+      fold.left.map (\add) zero (\identity) l = List.sum l.
 Proof.
-  intro l.
+  intros A I zero M l.
   quod idem est.
 Qed.
 
-End nat0. (* List.Law.folding.left.map.specialization.sum.nat0 *)
-
-End sum. (* List.Law.folding.left.map.specialization.sum *)
-
-Module product. (* List.Law.folding.left.map.specialization.product *)
-
-Module nat0. (* List.Law.folding.left.map.specialization.product.nat0 *)
-
-(* List.Law.folding.left.map.specialization.product.nat0.fast *)
-Theorem fast
-  : \forall (l : \List[\Nat0.Fast]),
-      fold.left.map (\mul) 1 (\identity) l = List.product.nat0.fast l.
+(* List.Law.folding.left.map.specialization.product *)
+Theorem product
+  : \forall {A : \Universe} {I : Mul A A A} {one : A} {M : Monoid (\mul) one} (l : \List[A]),
+      fold.left.map (\mul) one (\identity) l = List.product l.
 Proof.
-  intro l.
+  intros A I one M l.
   quod idem est.
 Qed.
-
-End nat0. (* List.Law.folding.left.map.specialization.product.nat0 *)
-
-End product. (* List.Law.folding.left.map.specialization.product *)
 
 End specialization. (* List.Law.folding.left.map.specialization *)
 

@@ -268,7 +268,7 @@ Definition filter
       (Biconditional.Law.backward.elimination
         (Assert.Law.specification _)
         (Tree.Canonical.Law.building.canonicity _
-          (List.Law.sortedness.filtering (\precedes) p _
+          (List.Law.sortedness.filtering R p _
             (Tree.Canonical.Law.conversion.sortedness (s \into Tree.Canonical A)))))).
 
 (* The elements of [s] or of [t]. *)
@@ -502,8 +502,8 @@ Proof.
         (Biconditional.Law.symmetry ms) (Biconditional.Law.transitivity (same a) mt)).
   }
   let proof equal
-    := List.Law.sortedness.uniqueness (\precedes)
-        Ordered.Law.order.strict.irreflexivity Ordered.Law.order.strict.transitivity
+    := List.Law.sortedness.uniqueness R
+        Ordered.irreflexivity Ordered.transitivity
         (s \into \List[A]) (t \into \List[A])
         (Tree.Canonical.Law.conversion.sortedness (s \into Tree.Canonical A))
         (Tree.Canonical.Law.conversion.sortedness (t \into Tree.Canonical A))
@@ -613,7 +613,7 @@ Qed.
 (* Menge.Ordered.Law.conversion.sortedness *)
 Theorem sortedness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A),
-      List.Sorted (\precedes) (s \into \List[A]).
+      List.Sorted R (s \into \List[A]).
 Proof.
   intros A E R O s.
   ipso (Tree.Canonical.Law.conversion.sortedness (s \into Tree.Canonical A)).
@@ -657,7 +657,7 @@ Qed.
 (* Menge.Ordered.Law.conversion.list.retraction *)
 Theorem retraction
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A]),
-      List.Sorted (\precedes) l -> l \into T A \into \List[A] = l.
+      List.Sorted R l -> l \into T A \into \List[A] = l.
 Proof.
   intros A E R O l s.
   lemma same : \forall (a : A),
@@ -670,8 +670,8 @@ Proof.
         (conversion.list.membership a l)).
   }
   ipso
-    (List.Law.sortedness.uniqueness (\precedes)
-      Ordered.Law.order.strict.irreflexivity Ordered.Law.order.strict.transitivity
+    (List.Law.sortedness.uniqueness R
+      Ordered.irreflexivity Ordered.transitivity
       (l \into T A \into \List[A]) l
       (conversion.sortedness (l \into T A)) s same).
 Qed.
@@ -1396,10 +1396,10 @@ Proof.
     ipso inside.
   }
   ipso
-    (List.Law.sortedness.length.monotonicity (\precedes)
-      Ordered.Law.order.strict.irreflexivity Ordered.Law.order.strict.transitivity
+    (List.Law.sortedness.length.monotonicity R
+      Ordered.irreflexivity Ordered.transitivity
       (List.filter p (s \into \List[A])) (s \into \List[A])
-      (List.Law.sortedness.filtering (\precedes) p _ (conversion.sortedness s))
+      (List.Law.sortedness.filtering R p _ (conversion.sortedness s))
       (conversion.sortedness s) within).
 Qed.
 
@@ -1502,8 +1502,8 @@ Proof.
         (h \disj _)).
   }
   ipso
-    (List.Law.sortedness.length.monotonicity (\precedes)
-      Ordered.Law.order.strict.irreflexivity Ordered.Law.order.strict.transitivity
+    (List.Law.sortedness.length.monotonicity R
+      Ordered.irreflexivity Ordered.transitivity
       (s \into \List[A]) (List.sorted.union (s \into \List[A]) (t \into \List[A]))
       (conversion.sortedness s)
       (List.Law.sorted.union.sortedness _ _ (conversion.sortedness s) (conversion.sortedness t))
@@ -1669,8 +1669,8 @@ Proof.
     ipso inside.
   }
   ipso
-    (List.Law.sortedness.length.monotonicity (\precedes)
-      Ordered.Law.order.strict.irreflexivity Ordered.Law.order.strict.transitivity
+    (List.Law.sortedness.length.monotonicity R
+      Ordered.irreflexivity Ordered.transitivity
       (List.sorted.intersection (s \into \List[A]) (t \into \List[A]))
       (s \into \List[A])
       (List.Law.sorted.intersection.sortedness _ _

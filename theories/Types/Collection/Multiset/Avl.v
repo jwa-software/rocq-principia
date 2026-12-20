@@ -485,7 +485,7 @@ Lemma fold_presence
         Map.Avl.find u b = Map.Avl.find u b' ->
         Map.Avl.find u (f b u w) = Map.Avl.find u (f b' u w)) ->
       List.Sorted
-        (\fun (p : A \Product V) (q : A \Product V) . ((\pi_1 p) \precedes (\pi_1 q))) l ->
+        (\fun (p : A \Product V) (q : A \Product V) . R (\pi_1 p) (\pi_1 q)) l ->
       (u \product v) \in l ->
       Map.Avl.find u
         (List.fold.left (\fun (b : Map.Avl A W) (p : A \Product V) . f b (\pi_1 p) (\pi_2 p)) acc l)
@@ -503,10 +503,11 @@ Proof.
       lemma rest : \forall (p : A \Product V), p \in l' -> \neg (\pi_1 p = u).
       {
         intros p cp d.
-        let proof up := List.Law.quantification.all.forward.specification head p cp.
-        let proof lp := modus aequans (Ordered.reflection u (\pi_1 p)), up.
-        leibniz d in lp.
-        ex (Ordered.irreflexivity u lp) quodlibet.
+        let proof up
+          : R u (\pi_1 p)
+          := List.Law.quantification.all.forward.specification head p cp.
+        leibniz d in up.
+        ex (Ordered.irreflexivity u up) quodlibet.
       }
       ipso (fold_absence f u l' (f acc u v) elsewhere rest).
     + let proof hq
@@ -514,9 +515,8 @@ Proof.
       lemma k : \neg (\pi_1 q = u).
       {
         intro d.
-        let proof lq := modus aequans (Ordered.reflection (\pi_1 q) u), hq.
-        leibniz d in lq.
-        ex (Ordered.irreflexivity u lq) quodlibet.
+        leibniz d in hq.
+        ex (Ordered.irreflexivity u hq) quodlibet.
       }
       ipso
         (Identity.transitivity

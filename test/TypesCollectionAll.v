@@ -248,6 +248,36 @@ Example types_collection_all_computes_list_get
     /\ List.get 3%nat0_fast_decimal (7%n0 :: 8%n0 :: 9%n0 :: [])%list = None
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
+Example types_collection_all_computes_list_set
+  : List.set 1%nat0_fast_decimal 9%n0 (5%n0 :: 6%n0 :: 7%n0 :: [])%list = (5%n0 :: 9%n0 :: 7%n0 :: [])%list
+    /\ List.set 3%nat0_fast_decimal 9%n0 (5%n0 :: 6%n0 :: 7%n0 :: [])%list = (5%n0 :: 6%n0 :: 7%n0 :: [])%list
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_list_setting_case_base_nil
+  : forall (A : Type) (i : Nat0.Fast) (b : A), List.set i b (@List.Nil A) = []%list
+  := @List.Law.setting.case.base.nil.
+
+Example types_collection_all_delivers_list_setting_case_base_zero
+  : forall (A : Type) (b : A) (a : A) (l : List A),
+      List.set Nat0.Fast.Zero b (a :: l)%list = (b :: l)%list
+  := @List.Law.setting.case.base.zero.
+
+Example types_collection_all_delivers_list_setting_case_recurrence
+  : forall (A : Type) (p : Nat.Fast) (b : A) (a : A) (l : List A),
+      List.set (Nat0.Fast.Positive p) b (a :: l)%list
+      = (a :: List.set (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1%nat0_fast) b l)%list
+  := @List.Law.setting.case.recurrence.
+
+Example types_collection_all_delivers_list_setting_retrieval
+  : forall (A : Type) (i : Nat0.Fast) (b : A) (l : List A),
+      List.get i (List.set i b l) = ((\left) b) \map (List.get i l)
+  := @List.Law.setting.retrieval.
+
+Example types_collection_all_delivers_list_setting_independence
+  : forall (A : Type) (i : Nat0.Fast) (j : Nat0.Fast) (b : A) (l : List A),
+      ~ (i = j) -> List.get j (List.set i b l) = List.get j l
+  := @List.Law.setting.independence.
+
 Example types_collection_all_computes_list_split_at
   : List.split.index 2%nat0_fast_decimal (7%n0 :: 8%n0 :: 9%n0 :: [])%list
     = ((7%n0 :: 8%n0 :: [])%list \product (9%n0 :: [])%list)
@@ -727,7 +757,7 @@ Example types_collection_all_delivers_tree_bst_order_reflection
 Example types_collection_all_delivers_tree_bst_order_sortedness
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       forall (t : Tree.Binary A),
-        Tree.Bst.Ordered R t -> List.Sorted (\precedes) (t \into \List[A])
+        Tree.Bst.Ordered R t -> List.Sorted R (t \into \List[A])
   := @Tree.Bst.Law.order.sortedness.
 
 Example types_collection_all_delivers_tree_bst_order_case_base
@@ -916,20 +946,20 @@ Example types_collection_all_delivers_list_distinct_laws
       \conj (List.Law.distinct.filtering.membership p b l).
 
 Example types_collection_all_delivers_list_sortedness_concatenation
-  : forall (A : Type) (ordering : A -> A -> Bool),
+  : forall (A : Type) (R : A -> A -> Prop),
       (forall (a : A) (b : A) (c : A),
-        ordering a b = true -> ordering b c = true -> ordering a c = true) ->
+        R a b -> R b c -> R a c) ->
       forall (l : List A) (a : A) (m : List A),
-        List.Sorted ordering l -> List.Sorted ordering m ->
-        List.All (fun (b : A) . ordering b a = true) l
-          -> List.All (fun (b : A) . ordering a b = true) m ->
-        List.Sorted ordering (l ++ a :: m)%list
+        List.Sorted R l -> List.Sorted R m ->
+        List.All (fun (b : A) . R b a) l
+          -> List.All (fun (b : A) . R a b) m ->
+        List.Sorted R (l ++ a :: m)%list
   := @List.Law.sortedness.concatenation.
 
 Example types_collection_all_delivers_list_sortedness_mapping
-  : forall (A : Type) (B : Type) (ordering : B -> B -> Bool) (f : A -> B) (l : List A),
-      List.Sorted ordering (List.map f l)
-        <-> List.Sorted (fun (a : A) (b : A) . ordering (f a) (f b)) l
+  : forall (A : Type) (B : Type) (R : B -> B -> Prop) (f : A -> B) (l : List A),
+      List.Sorted R (List.map f l)
+        <-> List.Sorted (fun (a : A) (b : A) . R (f a) (f b)) l
   := @List.Law.sortedness.mapping.
 
 Example types_collection_all_delivers_list_merge
@@ -958,9 +988,9 @@ Example types_collection_all_delivers_list_merging_sortedness
       (forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
       forall (l1 : List A) (l2 : List A),
-        List.Sorted ordering l1
-          -> List.Sorted ordering l2
-          -> List.Sorted ordering (List.merge.under ordering l1 l2)
+        List.Sorted (fun (x : A) (y : A) . ordering x y = true) l1
+          -> List.Sorted (fun (x : A) (y : A) . ordering x y = true) l2
+          -> List.Sorted (fun (x : A) (y : A) . ordering x y = true) (List.merge.under ordering l1 l2)
   := @List.Law.merging.under.sortedness.
 
 Example types_collection_all_delivers_list_sort_merge
@@ -1002,8 +1032,8 @@ Example types_collection_all_delivers_list_sorting_merge_push_sortedness
       (forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
       forall (s : List (List A)) (l : List A),
-        List.Sorted ordering l -> List.All (List.Sorted ordering) s
-        -> List.All (List.Sorted ordering) (List.sort.merge.push.under ordering l s)
+        List.Sorted (fun (x : A) (y : A) . ordering x y = true) l -> List.All (List.Sorted (fun (x : A) (y : A) . ordering x y = true)) s
+        -> List.All (List.Sorted (fun (x : A) (y : A) . ordering x y = true)) (List.sort.merge.push.under ordering l s)
   := @List.Law.sorting.merge.push.under.sortedness.
 
 Example types_collection_all_delivers_list_sorting_merge_sortedness
@@ -1011,7 +1041,7 @@ Example types_collection_all_delivers_list_sorting_merge_sortedness
       (forall (a : A) (b : A), ordering a b = true \/ ordering b a = true) ->
       (forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
-      forall (l : List A), List.Sorted ordering (List.sort.merge.under ordering l)
+      forall (l : List A), List.Sorted (fun (x : A) (y : A) . ordering x y = true) (List.sort.merge.under ordering l)
   := @List.Law.sorting.merge.under.sortedness.
 
 Example types_collection_all_computes_list_sort_by_the_instance
@@ -1025,7 +1055,7 @@ Example types_collection_all_computes_list_sort_by_the_instance
      \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_sorting_merge_sortedness_by_the_instance
-  : forall (l : List Nat0), List.Sorted (\precedes_or_equal_to) (List.sort.merge l)
+  : forall (l : List Nat0), List.Sorted (Closure.Reflexive Nat0.LessThan) (List.sort.merge l)
   := List.Law.sorting.merge.sortedness.
 
 Example types_collection_all_delivers_tree_heap_min_merging_order_by_the_instance
@@ -3982,7 +4012,7 @@ Example types_collection_all_delivers_map_avl_conversion_order
       (O : Ordered R) (m : Map.Avl K V),
       List.Sorted
         (fun (p : Product K V) (q : Product K V) .
-          ((\pi_1 p) \precedes (\pi_1 q)))
+          R (\pi_1 p) (\pi_1 q))
         (m \into \List[K \Product V])
   := @Map.Avl.Law.conversion.order.
 
@@ -4126,7 +4156,7 @@ Example types_collection_all_computes_map_avl_keys_values_fold
 Example types_collection_all_delivers_map_avl_keys_order
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (m : Map.Avl K V),
-      List.Sorted (\precedes) (Map.Avl.keys.list m)
+      List.Sorted R (Map.Avl.keys.list m)
   := @Map.Avl.Law.keys.list.order.
 
 Example types_collection_all_delivers_map_avl_keys_length
@@ -4573,7 +4603,7 @@ Example types_collection_all_delivers_tree_canonical_building_flattening
 
 Example types_collection_all_delivers_tree_canonical_building_canonicity
   : forall (l : List Nat0),
-      List.Sorted (\precedes) l -> Tree.Canonical.test.canonical (Tree.Canonical.build l) = true
+      List.Sorted Nat0.LessThan l -> Tree.Canonical.test.canonical (Tree.Canonical.build l) = true
   := Tree.Canonical.Law.building.canonicity.
 
 Example types_collection_all_delivers_tree_canonical_building_height
@@ -4848,14 +4878,38 @@ Example types_collection_all_delivers_list_folding_duality
   := @List.Law.folding.duality.
 
 Example types_collection_all_delivers_list_sum_catamorphism
-  : forall (l : List Nat0.Fast),
-      List.sum.nat0.fast l = List.fold.right (\add) Nat0.Fast.Zero l
-  := List.Law.summation.nat0.fast.catamorphism.
+  : forall (A : Type) (I : Add A A A) (zero : A) (M : Monoid (\add) zero) (l : List A),
+      List.sum l = List.fold.right (\add) zero l
+  := @List.Law.sum.catamorphism.
+
+Example types_collection_all_delivers_list_sum_additivity_over_concatenation
+  : forall (A : Type) (I : Add A A A) (zero : A) (M : Monoid (\add) zero)
+      (l1 : List A) (l2 : List A),
+      List.sum (l1 ++ l2)%list = List.sum l1 \add List.sum l2
+  := @List.Law.sum.additivity.over.concatenation.
+
+Example types_collection_all_computes_list_sum
+  : List.sum (1%nat0_fast_decimal :: 2%nat0_fast_decimal :: 3%nat0_fast_decimal :: [])%list
+    = 6%nat0_fast_decimal
+    /\ List.sum (@List.Nil Nat0.Fast) = Nat0.Fast.Zero
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_product_catamorphism
-  : forall (l : List Nat0.Fast),
-      List.product.nat0.fast l = List.fold.right (\mul) 1%nat0_fast l
-  := List.Law.product.nat0.fast.catamorphism.
+  : forall (A : Type) (I : Mul A A A) (one : A) (M : Monoid (\mul) one) (l : List A),
+      List.product l = List.fold.right (\mul) one l
+  := @List.Law.product.catamorphism.
+
+Example types_collection_all_delivers_list_product_multiplicativity_over_concatenation
+  : forall (A : Type) (I : Mul A A A) (one : A) (M : Monoid (\mul) one)
+      (l1 : List A) (l2 : List A),
+      List.product (l1 ++ l2)%list = List.product l1 \mul List.product l2
+  := @List.Law.product.multiplicativity.over.concatenation.
+
+Example types_collection_all_computes_list_product
+  : List.product (2%nat0_fast_decimal :: 3%nat0_fast_decimal :: 4%nat0_fast_decimal :: [])%list
+    = 24%nat0_fast_decimal
+    /\ List.product (@List.Nil Nat0.Fast) = 1%nat0_fast
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_folding_left_map_catamorphism
   : forall (X : Type) (A : Type) (plus : A -> A -> A) (zero : A) (M : Monoid plus zero)
@@ -4865,11 +4919,14 @@ Example types_collection_all_delivers_list_folding_left_map_catamorphism
   := @List.Law.folding.left.map.catamorphism.
 
 Example types_collection_all_delivers_list_folding_left_map_specialization
-  : forall (l : List Nat0.Fast),
-      List.fold.left.map Nat0.Fast.add Nat0.Fast.Zero (\identity) l = List.sum.nat0.fast l
-      /\ List.fold.left.map Nat0.Fast.mul 1%nat0_fast (\identity) l = List.product.nat0.fast l
-  := fun (l : List Nat0.Fast) .
-      (List.Law.folding.left.map.specialization.sum.nat0.fast l) \conj (List.Law.folding.left.map.specialization.product.nat0.fast l).
+  : forall (A : Type) (I : Add A A A) (zero : A) (M : Monoid (\add) zero) (l : List A),
+      List.fold.left.map (\add) zero (\identity) l = List.sum l
+  := @List.Law.folding.left.map.specialization.sum.
+
+Example types_collection_all_delivers_list_folding_left_map_specialization_product
+  : forall (A : Type) (I : Mul A A A) (one : A) (M : Monoid (\mul) one) (l : List A),
+      List.fold.left.map (\mul) one (\identity) l = List.product l
+  := @List.Law.folding.left.map.specialization.product.
 
 Example types_collection_all_delivers_list_folding_left_map_mapping
   : forall (X : Type) (Y : Type) (A : Type) (plus : A -> A -> A) (zero : A) (g : Y -> A)
@@ -4991,20 +5048,41 @@ Example types_collection_all_computes_map_avl_annotated_test_coincident
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_sortedness_uniqueness
-  : forall (A : Type) (ordering : A -> A -> Bool),
-      (forall (a : A), ordering a a = false) ->
+  : forall (A : Type) (R : A -> A -> Prop),
+      (forall (a : A), ~ R a a) ->
       (forall (a : A) (b : A) (c : A),
-        ordering a b = true -> ordering b c = true -> ordering a c = true) ->
+        R a b -> R b c -> R a c) ->
       forall (l1 : List A) (l2 : List A),
-        List.Sorted ordering l1 -> List.Sorted ordering l2 ->
+        List.Sorted R l1 -> List.Sorted R l2 ->
         (forall (a : A), (a \in l1 <-> a \in l2)) ->
         l1 = l2
   := @List.Law.sortedness.uniqueness.
 
 Example types_collection_all_delivers_list_sortedness_filtering
-  : forall (A : Type) (ordering : A -> A -> Bool) (p : A -> Bool) (l : List A),
-      List.Sorted ordering l -> List.Sorted ordering (List.filter p l)
+  : forall (A : Type) (R : A -> A -> Prop) (p : A -> Bool) (l : List A),
+      List.Sorted R l -> List.Sorted R (List.filter p l)
   := @List.Law.sortedness.filtering.
+
+Example types_collection_all_delivers_list_sortedness_monotonicity
+  : forall (A : Type) (R : A -> A -> Prop) (S : A -> A -> Prop),
+      (forall (a : A) (b : A), R a b -> S a b) ->
+      forall (l : List A), List.Sorted R l -> List.Sorted S l
+  := @List.Law.sortedness.monotonicity.
+
+Example types_collection_all_delivers_list_sortedness_order_strict_reflection
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (l : List A),
+      List.Sorted (fun (x : A) (y : A) . (x \precedes y) = true) l <-> List.Sorted R l
+  := @List.Law.sortedness.order.strict.reflection.
+
+Example types_collection_all_delivers_list_sortedness_order_reflection
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (l : List A),
+      List.Sorted (fun (x : A) (y : A) . (x \precedes_or_equal_to y) = true) l
+      <-> List.Sorted (Closure.Reflexive R) l
+  := @List.Law.sortedness.order.reflection.
+
+Example types_collection_all_computes_list_sorted_singleton
+  : List.Sorted Nat0.LessThan (1%n0 :: [])%list
+  := \verum \conj \verum.
 
 Example types_collection_all_delivers_map_avl_insertion_iteration_absence
   : forall (k : Nat0) (m0 : Map.Avl Nat0 Bool) (l : List (Product Nat0 Bool)),
@@ -5022,7 +5100,7 @@ Example types_collection_all_delivers_map_avl_insertion_iteration_presence
       (l : List (Product Nat0 Bool)),
       List.Sorted
         (fun (p : Product Nat0 Bool) (q : Product Nat0 Bool) .
-          ((\pi_1 p) \precedes (\pi_1 q)))
+          Nat0.LessThan (\pi_1 p) (\pi_1 q))
         l ->
       (k \product v) \in l ->
       Map.Avl.find k

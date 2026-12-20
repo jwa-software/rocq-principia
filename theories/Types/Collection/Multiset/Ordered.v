@@ -536,7 +536,7 @@ Lemma expansion
       (u : A) (l : \List[A \Product Multiplicity]),
       List.Sorted
         (\fun (a : A \Product Multiplicity) (b : A \Product Multiplicity) .
-          (\pi_1 a) \precedes (\pi_1 b))
+          R (\pi_1 a) (\pi_1 b))
         l ->
       match Map.Ordered.list.find u l with
       | None   => Nat0.Fast.Zero
@@ -565,11 +565,10 @@ Proof.
     apply \beta-reduction to |- *.
     match (u <=> (\pi_1 q)) with | Less | Equal | Greater end |- c.
     + modus aequans (Ordered.Law.comparison.strict.specification u (\pi_1 q)), c |- uq.
-      modus aequans (Ordered.reflection u (\pi_1 q)), uq |- uq'.
       let proof ul
         := List.Law.quantification.all.monotonicity
-            (\fun (x : A \Product Multiplicity) (h : ((\pi_1 q) \precedes (\pi_1 x)) = true) .
-              Ordered.Law.order.strict.transitivity u (\pi_1 q) (\pi_1 x) uq' h)
+            (\fun (x : A \Product Multiplicity) (h : R (\pi_1 q) (\pi_1 x)) .
+              Ordered.transitivity u (\pi_1 q) (\pi_1 x) uq h)
             above.
       leibniz (Map.Ordered.Law.list.search.lower u l' ul) in r.
       lemma qu : ((\pi_1 q) == u) = false.

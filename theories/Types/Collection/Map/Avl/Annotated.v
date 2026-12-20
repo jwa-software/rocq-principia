@@ -774,7 +774,7 @@ Lemma ordering
       (q : K \Product V),
       List.Sorted
         (\fun (a : K \Product V) (b : K \Product V) .
-          ((\pi_1 a) \precedes (\pi_1 b)))
+          R (\pi_1 a) (\pi_1 b))
         (p :: l)%list ->
       (q \in l)%list -> R (\pi_1 p) (\pi_1 q).
 Proof.
@@ -784,12 +784,10 @@ Proof.
     := modus aequans
         (List.Law.quantification.all.specification
           (\fun (b : K \Product V) .
-            ((\pi_1 p) \precedes (\pi_1 b)) = true)
+            R (\pi_1 p) (\pi_1 b))
           l),
         a.
-  let proof facto
-    := modus aequans (Ordered.reflection (\pi_1 p) (\pi_1 q)),
-        (r q c).
+  let proof facto := (r q c).
   ipso facto.
 Qed.
 
@@ -801,7 +799,7 @@ Lemma absence
       {O : Ordered R} {V : \Universe} (k : K) (p : K \Product V) (l : \List[K \Product V]),
       List.Sorted
         (\fun (a : K \Product V) (b : K \Product V) .
-          ((\pi_1 a) \precedes (\pi_1 b)))
+          R (\pi_1 a) (\pi_1 b))
         (p :: l)%list ->
       R k (\pi_1 p) ->
       \forall (w : V), \neg ((k \product w) \in (p :: l)%list)%list.
@@ -856,11 +854,11 @@ Lemma merging
       (\forall (k : K), f (k \product zeroV) = zero) ->
       List.Sorted
         (\fun (a : K \Product V) (b : K \Product V) .
-          ((\pi_1 a) \precedes (\pi_1 b)))
+          R (\pi_1 a) (\pi_1 b))
         l1 ->
       List.Sorted
         (\fun (a : K \Product V) (b : K \Product V) .
-          ((\pi_1 a) \precedes (\pi_1 b)))
+          R (\pi_1 a) (\pi_1 b))
         l2 ->
       (\forall (k : K) (v1 : V) (v2 : V),
         ((k \product v1) \in l1)%list ->
@@ -1193,18 +1191,18 @@ Qed.
 Lemma pairing
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (a : K -> V) (L : \List[K]),
-      List.Sorted (\precedes) L ->
+      List.Sorted R L ->
       List.Sorted
         (\fun (p : K \Product V) (q : K \Product V) .
-          ((\pi_1 p) \precedes (\pi_1 q)))
+          R (\pi_1 p) (\pi_1 q))
         (((\product) \compose.strong a) \map L).
 Proof.
   intros K E R O V a L.
   lemma all
     : \forall (x : K) (l : \List[K]),
-        List.All (\fun (b : K) . (x \precedes b) = true) l ->
+        List.All (\fun (b : K) . R x b) l ->
         List.All
-          (\fun (q : K \Product V) . (x \precedes (\pi_1 q)) = true)
+          (\fun (q : K \Product V) . R x (\pi_1 q))
           (((\product) \compose.strong a) \map l).
   {
     intros x l.
@@ -1435,7 +1433,7 @@ Theorem representation
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (m : Map.Avl K A) (L : \List[K]),
-      List.Sorted (\precedes) L ->
+      List.Sorted R L ->
       (\forall (k : K), k \in m -> k \in L) ->
       sum plus zero m = List.fold.left.map plus zero (\fun (k : K) . annotation zero k m) L.
 Proof.
@@ -3083,7 +3081,7 @@ Proof.
   let proof s
     := List.Law.sortedness.filtering
         (\fun (p : K \Product A) (q : K \Product A) .
-          ((\pi_1 p) \precedes (\pi_1 q)))
+          R (\pi_1 p) (\pi_1 q))
         (Support.test zero \compose \pi_2)
         (m \into \List[K \Product A]) (Map.Avl.Law.conversion.order m).
   let proof c
@@ -3204,22 +3202,22 @@ Proof.
   let proof lists
     := List.Law.sortedness.uniqueness
         (\fun (p : K \Product A) (q : K \Product A) .
-          ((\pi_1 p) \precedes (\pi_1 q)))
-        (\fun (p : K \Product A) . Ordered.Law.order.strict.irreflexivity (\pi_1 p))
+          R (\pi_1 p) (\pi_1 q))
+        (\fun (p : K \Product A) . Ordered.irreflexivity (\pi_1 p))
         (\fun (p : K \Product A) (q : K \Product A) (r : K \Product A) .
-          Ordered.Law.order.strict.transitivity (\pi_1 p) (\pi_1 q) (\pi_1 r))
+          Ordered.transitivity (\pi_1 p) (\pi_1 q) (\pi_1 r))
         (List.filter (Support.test zero \compose \pi_2)
           (m1 \into \List[K \Product A]))
         (List.filter (Support.test zero \compose \pi_2)
           (m2 \into \List[K \Product A]))
         (List.Law.sortedness.filtering
           (\fun (p : K \Product A) (q : K \Product A) .
-            ((\pi_1 p) \precedes (\pi_1 q)))
+            R (\pi_1 p) (\pi_1 q))
           (Support.test zero \compose \pi_2)
           (m1 \into \List[K \Product A]) (Map.Avl.Law.conversion.order m1))
         (List.Law.sortedness.filtering
           (\fun (p : K \Product A) (q : K \Product A) .
-            ((\pi_1 p) \precedes (\pi_1 q)))
+            R (\pi_1 p) (\pi_1 q))
           (Support.test zero \compose \pi_2)
           (m2 \into \List[K \Product A]) (Map.Avl.Law.conversion.order m2))
         same.

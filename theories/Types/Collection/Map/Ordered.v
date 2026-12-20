@@ -334,8 +334,8 @@ Theorem lexicography
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (l : \List[K \Product V]),
-      List.Sorted (\fun (p : K \Product V) (q : K \Product V) . (\pi_1 p) \precedes (\pi_1 q)) l
-      -> List.Sorted (\precedes) l.
+      List.Sorted (\fun (p : K \Product V) (q : K \Product V) . R (\pi_1 p) (\pi_1 q)) l
+      -> List.Sorted (Product.Precedes R RV) l.
 Proof.
   intros K E R O V EV RV OV l.
   match l with | | p l' by IH end by List.induction.
@@ -346,8 +346,10 @@ Proof.
     match s with | pl sl end.
     let proof al
       := List.Law.quantification.all.monotonicity
-          (\fun (q : K \Product V) (h : ((\pi_1 p) \precedes (\pi_1 q)) = true) .
-            Product.Law.order.strict.precedence p q h)
+          (\fun (q : K \Product V) (h : R (\pi_1 p) (\pi_1 q)) .
+            modus aequans (Product.Law.order.strict.reflection p q),
+              (Product.Law.order.strict.precedence p q
+                (modus aequans (Ordered.reflection (\pi_1 p) (\pi_1 q)), h)))
           pl.
     ipso (al \conj (IH sl)).
 Qed.
@@ -361,7 +363,7 @@ Module search. (* Map.Ordered.Law.list.search *)
 Theorem lower
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (l : \List[K \Product V]),
-      List.All (\fun (q : K \Product V) . (k \precedes (\pi_1 q)) = true) l -> find k l = None.
+      List.All (\fun (q : K \Product V) . R k (\pi_1 q)) l -> find k l = None.
 Proof.
   intros K E R O V k l.
   match l with | | q l' by IH end by List.induction.
@@ -370,8 +372,7 @@ Proof.
   - intro a.
     simpl a.
     match a with | kq _ end.
-    modus aequans (Ordered.reflection k (\pi_1 q)), kq |- kq'.
-    modus aequans (Ordered.Law.comparison.strict.specification k (\pi_1 q)), kq' |- c.
+    modus aequans (Ordered.Law.comparison.strict.specification k (\pi_1 q)), kq |- c.
     simpl.
     leibniz c in |- *.
     quod idem est.
@@ -400,7 +401,7 @@ Qed.
 Theorem suffix
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (l : \List[K \Product V]) (m : \List[K \Product V]),
-      List.All (\fun (q : K \Product V) . ((\pi_1 q) \precedes k) = true) l
+      List.All (\fun (q : K \Product V) . R (\pi_1 q) k) l
       -> find k (l ++ m) = find k m.
 Proof.
   intros K E R O V k l m.
@@ -410,8 +411,7 @@ Proof.
   - intro a.
     simpl a.
     match a with | qk a' end.
-    modus aequans (Ordered.reflection (\pi_1 q) k), qk |- qk'.
-    modus aequans (Ordered.Law.comparison.strict.transposition.specification k (\pi_1 q)), qk'
+    modus aequans (Ordered.Law.comparison.strict.transposition.specification k (\pi_1 q)), qk
       |- c.
     leibniz (List.Law.concatenation.case.recurrence q l' m) in |- *.
     simpl.
@@ -597,9 +597,9 @@ Qed.
 Theorem order
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (p : K \Product V) (l : \List[K \Product V]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) l
+      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
       -> List.Sorted
-          (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b))
+          (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b))
           (insert p l).
 Proof.
   intros K E R O V p l.
@@ -612,28 +612,26 @@ Proof.
     leibniz (list.insertion.case.recurrence p q l') in |- *.
     match ((\pi_1 p) <=> (\pi_1 q)) with | Less | Equal | Greater end |- e.
     + modus aequans (Ordered.Law.comparison.strict.specification (\pi_1 p) (\pi_1 q)), e |- pq.
-      modus aequans (Ordered.reflection (\pi_1 p) (\pi_1 q)), pq |- pq'.
       let proof al
         := List.Law.quantification.all.monotonicity
-            (\fun (x : K \Product V) (h : ((\pi_1 q) \precedes (\pi_1 x)) = true) .
-              Ordered.Law.order.strict.transitivity (\pi_1 p) (\pi_1 q) (\pi_1 x) pq' h)
+            (\fun (x : K \Product V) (h : R (\pi_1 q) (\pi_1 x)) .
+              Ordered.transitivity (\pi_1 p) (\pi_1 q) (\pi_1 x) pq h)
             ql.
-      ipso ((pq' \conj al) \conj (ql \conj sl)).
+      ipso ((pq \conj al) \conj (ql \conj sl)).
     + modus aequans (Ordered.Law.comparison.equality.specification (\pi_1 p) (\pi_1 q)), e |- pq.
       leibniz (symm pq) in ql.
       conj ql, sl.
     + modus aequans
         (Ordered.Law.comparison.strict.transposition.specification (\pi_1 p) (\pi_1 q)), e
         |- qp.
-      modus aequans (Ordered.reflection (\pi_1 q) (\pi_1 p)), qp |- qp'.
       lemma above
         : \forall (x : K \Product V),
-              x \in insert p l' -> ((\pi_1 q) \precedes (\pi_1 x)) = true.
+              x \in insert p l' -> R (\pi_1 q) (\pi_1 x).
       {
         intros x m.
         match (inclusion p x l' m) with | xp | xl end.
         - leibniz xp in |- *.
-          ipso qp'.
+          ipso qp.
         - ipso (List.Law.quantification.all.forward.specification ql x xl).
       }
       ipso ((List.Law.quantification.all.backward.specification above) \conj (IH sl)).
@@ -723,7 +721,7 @@ End case. (* Map.Ordered.Law.list.removing.case *)
 Theorem absence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (l : \List[K \Product V]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) l
+      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
       -> find k (remove k l) = None.
 Proof.
   intros K E R O V k l.
@@ -750,7 +748,7 @@ Qed.
 Theorem independence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (j : K) (k : K) (l : \List[K \Product V]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) l
+      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
       -> \neg (j = k) -> find j (remove k l) = find j l.
 Proof.
   intros K E R O V j k l.
@@ -767,11 +765,10 @@ Proof.
     + modus aequans (Ordered.Law.comparison.equality.specification k (\pi_1 q)), e |- kq.
       match (j <=> (\pi_1 q)) with | Less | Equal | Greater end |- c.
       * modus aequans (Ordered.Law.comparison.strict.specification j (\pi_1 q)), c |- jq.
-        modus aequans (Ordered.reflection j (\pi_1 q)), jq |- jq'.
         let proof below
           := List.Law.quantification.all.monotonicity
-              (\fun (x : K \Product V) (h : ((\pi_1 q) \precedes (\pi_1 x)) = true) .
-                Ordered.Law.order.strict.transitivity j (\pi_1 q) (\pi_1 x) jq' h)
+              (\fun (x : K \Product V) (h : R (\pi_1 q) (\pi_1 x)) .
+                Ordered.transitivity j (\pi_1 q) (\pi_1 x) jq h)
               ql.
         ipso (search.lower j l' below).
       * modus aequans (Ordered.Law.comparison.equality.specification j (\pi_1 q)), c |- jq.
@@ -811,9 +808,9 @@ Qed.
 Theorem order
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (l : \List[K \Product V]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) l
+      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
       -> List.Sorted
-          (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b))
+          (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b))
           (remove k l).
 Proof.
   intros K E R O V k l.
@@ -829,7 +826,7 @@ Proof.
     + ipso sl.
     + lemma above
         : \forall (x : K \Product V),
-              x \in remove k l' -> ((\pi_1 q) \precedes (\pi_1 x)) = true.
+              x \in remove k l' -> R (\pi_1 q) (\pi_1 x).
       {
         intros x m.
         ipso (List.Law.quantification.all.forward.specification ql x (inclusion k x l' m)).
@@ -962,9 +959,9 @@ End case. (* Map.Ordered.Law.list.merging.case *)
 Theorem bound
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (f : V -> V -> V) (b : K) (l : \List[K \Product V]) (m : \List[K \Product V]),
-      List.All (\fun (x : K \Product V) . (b \precedes (\pi_1 x)) = true) l
-      -> List.All (\fun (x : K \Product V) . (b \precedes (\pi_1 x)) = true) m
-      -> List.All (\fun (x : K \Product V) . (b \precedes (\pi_1 x)) = true) (merge f l m).
+      List.All (\fun (x : K \Product V) . R b (\pi_1 x)) l
+      -> List.All (\fun (x : K \Product V) . R b (\pi_1 x)) m
+      -> List.All (\fun (x : K \Product V) . R b (\pi_1 x)) (merge f l m).
 Proof.
   intros K E R O V f b l.
   match l with | | p l' by IH1 end by List.induction.
@@ -990,10 +987,10 @@ Qed.
 Theorem order
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (f : V -> V -> V) (l : \List[K \Product V]) (m : \List[K \Product V]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) l
-      -> List.Sorted (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) m
+      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
+      -> List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) m
       -> List.Sorted
-          (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b))
+          (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b))
           (merge f l m).
 Proof.
   intros K E R O V f l.
@@ -1013,13 +1010,12 @@ Proof.
       match ((\pi_1 p) <=> (\pi_1 q)) with | Less | Equal | Greater end |- e.
       * modus aequans (Ordered.Law.comparison.strict.specification (\pi_1 p) (\pi_1 q)), e
           |- pq.
-        modus aequans (Ordered.reflection (\pi_1 p) (\pi_1 q)), pq |- pq'.
         let proof pm
           := List.Law.quantification.all.monotonicity
-              (\fun (x : K \Product V) (h : ((\pi_1 q) \precedes (\pi_1 x)) = true) .
-                Ordered.Law.order.strict.transitivity (\pi_1 p) (\pi_1 q) (\pi_1 x) pq' h)
+              (\fun (x : K \Product V) (h : R (\pi_1 q) (\pi_1 x)) .
+                Ordered.transitivity (\pi_1 p) (\pi_1 q) (\pi_1 x) pq h)
               qm.
-        let proof above := bound f (\pi_1 p) l' (q :: m') pl (pq' \conj pm).
+        let proof above := bound f (\pi_1 p) l' (q :: m') pl (pq \conj pm).
         ipso (above \conj (IH1 (q :: m') sl' sm)).
       * modus aequans (Ordered.Law.comparison.equality.specification (\pi_1 p) (\pi_1 q)), e
           |- pq.
@@ -1029,13 +1025,12 @@ Proof.
       * modus aequans
           (Ordered.Law.comparison.strict.transposition.specification (\pi_1 p) (\pi_1 q)), e
           |- qp.
-        modus aequans (Ordered.reflection (\pi_1 q) (\pi_1 p)), qp |- qp'.
         let proof ql
           := List.Law.quantification.all.monotonicity
-              (\fun (x : K \Product V) (h : ((\pi_1 p) \precedes (\pi_1 x)) = true) .
-                Ordered.Law.order.strict.transitivity (\pi_1 q) (\pi_1 p) (\pi_1 x) qp' h)
+              (\fun (x : K \Product V) (h : R (\pi_1 p) (\pi_1 x)) .
+                Ordered.transitivity (\pi_1 q) (\pi_1 p) (\pi_1 x) qp h)
               pl.
-        let proof above := bound f (\pi_1 q) (p :: l') m' (qp' \conj ql) qm.
+        let proof above := bound f (\pi_1 q) (p :: l') m' (qp \conj ql) qm.
         ipso (above \conj (IH2 sl sm')).
 Qed.
 
@@ -1228,8 +1223,8 @@ End case. (* Map.Ordered.Law.list.intersecting.case *)
 Theorem bound
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (f : V -> V -> V) (b : K) (l : \List[K \Product V]) (m : \List[K \Product V]),
-      List.All (\fun (x : K \Product V) . (b \precedes (\pi_1 x)) = true) l
-      -> List.All (\fun (x : K \Product V) . (b \precedes (\pi_1 x)) = true) (intersect f l m).
+      List.All (\fun (x : K \Product V) . R b (\pi_1 x)) l
+      -> List.All (\fun (x : K \Product V) . R b (\pi_1 x)) (intersect f l m).
 Proof.
   intros K E R O V f b l.
   match l with | | p l' by IH1 end by List.induction.
@@ -1253,9 +1248,9 @@ Qed.
 Theorem order
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (f : V -> V -> V) (l : \List[K \Product V]) (m : \List[K \Product V]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) l
+      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
       -> List.Sorted
-          (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b))
+          (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b))
           (intersect f l m).
 Proof.
   intros K E R O V f l.
@@ -1281,7 +1276,7 @@ Qed.
 Theorem retrieval
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (f : V -> V -> V) (k : K) (l : \List[K \Product V]) (m : \List[K \Product V]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) l
+      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
       -> find k (intersect f l m)
          = (find k l) \bind (\fun (a : V) . (f a) \map (find k m)).
 Proof.
@@ -1291,7 +1286,7 @@ Proof.
    *)
   lemma tail
     : \forall (p : K \Product V) (n : \List[K \Product V]) (o : \List[K \Product V]),
-        List.All (\fun (x : K \Product V) . ((\pi_1 p) \precedes (\pi_1 x)) = true) n
+        List.All (\fun (x : K \Product V) . R (\pi_1 p) (\pi_1 x)) n
         -> (k <=> (\pi_1 p)) = Comparison.Less \Disjunction (k <=> (\pi_1 p)) = Comparison.Equal
         -> find k (intersect f n o) = None.
   {
@@ -1299,11 +1294,10 @@ Proof.
     let proof a' := bound f (\pi_1 p) n o a.
     match d with | c | c end.
     - modus aequans (Ordered.Law.comparison.strict.specification k (\pi_1 p)), c |- kp.
-      modus aequans (Ordered.reflection k (\pi_1 p)), kp |- kp'.
       let proof below
         := List.Law.quantification.all.monotonicity
-            (\fun (x : K \Product V) (h : ((\pi_1 p) \precedes (\pi_1 x)) = true) .
-              Ordered.Law.order.strict.transitivity k (\pi_1 p) (\pi_1 x) kp' h)
+            (\fun (x : K \Product V) (h : R (\pi_1 p) (\pi_1 x)) .
+              Ordered.transitivity k (\pi_1 p) (\pi_1 x) kp h)
             a'.
       ipso (search.lower k _ below).
     - modus aequans (Ordered.Law.comparison.equality.specification k (\pi_1 p)), c |- kp.
@@ -1360,13 +1354,12 @@ Proof.
               \Conjunction (k <=> (\pi_1 p)) = Comparison.Less.
         {
           intro kp.
-          modus aequans (Ordered.reflection k (\pi_1 p)), kp |- kp'.
           let proof rest
             := List.Law.quantification.all.monotonicity
-                (\fun (x : K \Product V) (h : ((\pi_1 p) \precedes (\pi_1 x)) = true) .
-                  Ordered.Law.order.strict.transitivity k (\pi_1 p) (\pi_1 x) kp' h)
+                (\fun (x : K \Product V) (h : R (\pi_1 p) (\pi_1 x)) .
+                  Ordered.transitivity k (\pi_1 p) (\pi_1 x) kp h)
                 pl.
-          let proof none := search.lower k _ (bound f k (p :: l') m' (kp' \conj rest)).
+          let proof none := search.lower k _ (bound f k (p :: l') m' (kp \conj rest)).
           modus aequans (Ordered.Law.comparison.strict.specification k (\pi_1 p)), kp |- c'.
           conj none, c'.
         }
@@ -1395,14 +1388,14 @@ Module mapping. (* Map.Ordered.Law.list.mapping *)
 Theorem order
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {W : \Universe} (f : V -> W) (l : \List[K \Product V]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) l
+      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
       -> List.Sorted
-          (\fun (a : K \Product W) (b : K \Product W) . (\pi_1 a) \precedes (\pi_1 b))
+          (\fun (a : K \Product W) (b : K \Product W) . R (\pi_1 a) (\pi_1 b))
           ((\fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) \map l).
 Proof.
   intros K E R O V W f l s.
   ipso (modus aequans (List.Law.sortedness.mapping
-            (\fun (a : K \Product W) (b : K \Product W) . (\pi_1 a) \precedes (\pi_1 b))
+            (\fun (a : K \Product W) (b : K \Product W) . R (\pi_1 a) (\pi_1 b))
             (\fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) l), s).
 Qed.
 
@@ -1524,14 +1517,14 @@ End flush. (* Map.Ordered.Law.list.stacking.flush *)
 Theorem order
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (r : \List[K \Product V]) (s : \List[Option (\List[K \Product V])]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) r
+      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) r
       -> List.All
           (\fun (o : Option (\List[K \Product V])) .
             match o with
             | None   => \Verum
             | Some q =>
                 List.Sorted
-                  (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) q
+                  (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) q
             end)
           s
       -> List.All
@@ -1540,7 +1533,7 @@ Theorem order
             | None   => \Verum
             | Some q =>
                 List.Sorted
-                  (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) q
+                  (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) q
             end)
           (push r s).
 Proof.
@@ -1569,11 +1562,11 @@ Theorem flattening
           | None   => \Verum
           | Some q =>
               List.Sorted
-                (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) q
+                (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) q
           end)
         s
       -> List.Sorted
-          (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b))
+          (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b))
           (flush s).
 Proof.
   intros K E R O V s.
@@ -1599,7 +1592,7 @@ Theorem iteration
           | None   => \Verum
           | Some q =>
               List.Sorted
-                (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) q
+                (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) q
           end)
         s
       -> List.All
@@ -1608,7 +1601,7 @@ Theorem iteration
             | None   => \Verum
             | Some q =>
                 List.Sorted
-                  (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) q
+                  (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) q
             end)
           (List.fold.left
             (\fun (t : \List[Option (\List[K \Product V])]) (p : K \Product V) . push (p :: []) t)
@@ -1676,8 +1669,8 @@ End stacking. (* Map.Ordered.Law.list.stacking *)
 Theorem extensionality
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (l : \List[K \Product V]) (m : \List[K \Product V]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) l
-      -> List.Sorted (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) m
+      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
+      -> List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) m
       -> (\forall (k : K), find k l = find k m)
       -> l = m.
 Proof.
@@ -1693,18 +1686,17 @@ Proof.
   (* At or below the key of [p], pairs whose keys are above it find nothing. *)
   lemma tail
     : \forall (n : \List[K \Product V]) (p : K \Product V) (k : K),
-        List.All (\fun (x : K \Product V) . ((\pi_1 p) \precedes (\pi_1 x)) = true) n
+        List.All (\fun (x : K \Product V) . R (\pi_1 p) (\pi_1 x)) n
         -> (k <=> (\pi_1 p)) = Comparison.Less \Disjunction (k <=> (\pi_1 p)) = Comparison.Equal
         -> find k n = None.
   {
     intros n p k a d.
     match d with | c | c end.
     - modus aequans (Ordered.Law.comparison.strict.specification k (\pi_1 p)), c |- kp.
-      modus aequans (Ordered.reflection k (\pi_1 p)), kp |- kp'.
       let proof below
         := List.Law.quantification.all.monotonicity
-            (\fun (x : K \Product V) (h : ((\pi_1 p) \precedes (\pi_1 x)) = true) .
-              Ordered.Law.order.strict.transitivity k (\pi_1 p) (\pi_1 x) kp' h)
+            (\fun (x : K \Product V) (h : R (\pi_1 p) (\pi_1 x)) .
+              Ordered.transitivity k (\pi_1 p) (\pi_1 x) kp h)
             a.
       ipso (search.lower k n below).
     - modus aequans (Ordered.Law.comparison.equality.specification k (\pi_1 p)), c |- kp.
@@ -1844,13 +1836,13 @@ Proof.
     modus aequans (Tree.Binary.Law.quantification.all.specification _ _), al |- below.
     lemma inside
       : \forall (q : K \Product V),
-          (q \in (l \into \List[K \Product V])) -> ((\pi_1 q) \precedes (\pi_1 b)) = true.
+          (q \in (l \into \List[K \Product V])) -> R (\pi_1 q) (\pi_1 b).
     {
       intros q m.
       modus aequans (Tree.Binary.Law.conversion.membership _ _), m |- c.
       let proof lq :=
         below (\pi_1 q) (Tree.Binary.Law.mapping.preservation.membership \pi_1 q l c).
-      ipso (modus aequans (Ordered.reflection (\pi_1 q) (\pi_1 b)), lq).
+      ipso lq.
     }
     let proof front := List.Law.quantification.all.backward.specification inside.
     simpl.
@@ -1875,11 +1867,10 @@ Proof.
       quod idem est.
     + modus aequans (Ordered.Law.comparison.strict.transposition.specification k (\pi_1 b)), c
         |- bk.
-      modus aequans (Ordered.reflection (\pi_1 b) k), bk |- bk'.
       let proof front'
         := List.Law.quantification.all.monotonicity
-            (\fun (q : K \Product V) (h : ((\pi_1 q) \precedes (\pi_1 b)) = true) .
-              Ordered.Law.order.strict.transitivity (\pi_1 q) (\pi_1 b) k h bk')
+            (\fun (q : K \Product V) (h : R (\pi_1 q) (\pi_1 b)) .
+              Ordered.transitivity (\pi_1 q) (\pi_1 b) k h bk)
             front.
       let proof s := list.search.suffix k (l \into \List[K \Product V])
         (b :: (r \into \List[K \Product V])) front'.
@@ -1912,11 +1903,11 @@ Qed.
 Theorem building
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (l : \List[K \Product V]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) l
+      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
       -> Assert (Tree.Bst.test.ordered (\pi_1 \map (Tree.Canonical.build l))).
 Proof.
   intros K E R O V l s.
-  let proof mapped := modus aequans (List.Law.sortedness.mapping (\precedes) \pi_1 l), s.
+  let proof mapped := modus aequans (List.Law.sortedness.mapping R \pi_1 l), s.
   leibniz
     <- (Tree.Canonical.Law.building.flattening l),
     <- (keys (Tree.Canonical.build l))
@@ -1931,14 +1922,14 @@ Theorem order
       (t : Tree.Binary (K \Product V)),
       Assert (Tree.Bst.test.ordered (\pi_1 \map t))
       -> List.Sorted
-          (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b))
+          (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b))
           (t \into \List[K \Product V]).
 Proof.
   intros K E R O V t p.
   let proof o := modus aequans (Tree.Bst.Law.order.reflection _), p.
   let proof s := modus aequans (Tree.Bst.Law.order.characterization _), o.
   leibniz (keys t) in s.
-  ipso (modus aequans (List.Law.sortedness.mapping (\precedes) \pi_1 _), s).
+  ipso (modus aequans (List.Law.sortedness.mapping R \pi_1 _), s).
 Qed.
 
 (* Map.Ordered.Law.assertion.search *)
@@ -1961,14 +1952,14 @@ End Law1. (* Map.Ordered.Law *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *    Ordered R -> \forall {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop},
  *    Ordered RV -> \forall (l : \List[K \Product V]),
- *    List.Sorted (fun a b . (\pi_1 a) \precedes (\pi_1 b)) l -> Map.Ordered K V]
+ *    List.Sorted (fun a b . R (\pi_1 a) (\pi_1 b)) l -> Map.Ordered K V]
  *)
 Definition build
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (l : \List[K \Product V])
       (s : List.Sorted
-            (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) l) .
+            (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l) .
   @Map.Ordered.introduction K E R O V EV RV OV
     (Tree.Canonical.introduction
       (Tree.Canonical.build l)
@@ -2484,7 +2475,7 @@ Module Law2. (* Map.Ordered.Law *)
 Lemma found
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (v : V) (l : \List[K \Product V]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) l
+      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
       -> (Map.Ordered.list.find k l = Some v \Biconditional (k \product v) \in l).
 Proof.
   intros K E R O V k v l.
@@ -2513,8 +2504,7 @@ Proof.
         --
           let proof ak := List.Law.quantification.all.forward.specification ql _ inside.
           simpl ak.
-          modus aequans (Ordered.reflection a k), ak |- ak'.
-          ex (Order.Partial.Strict.Law.asymmetry k a ka ak') quodlibet.
+          ex (Order.Partial.Strict.Law.asymmetry k a ka ak) quodlibet.
     + modus aequans (Ordered.Law.comparison.equality.specification k a), c |- ka.
       divide et impera.
       * intro h.
@@ -2535,8 +2525,7 @@ Proof.
           let proof ak := List.Law.quantification.all.forward.specification ql _ inside.
           simpl ak.
           leibniz ka in ak.
-          leibniz (Ordered.Law.order.strict.irreflexivity a) in ak.
-          ex ak quodlibet.
+          ex (Ordered.irreflexivity a ak) quodlibet.
     + modus aequans (Ordered.Law.comparison.strict.transposition.specification k a), c |- ak.
       divide et impera.
       * intro h.
@@ -2559,7 +2548,7 @@ Qed.
 Lemma filtered
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (p : K -> V -> \Bool) (k : K) (l : \List[K \Product V]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) l
+      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
       -> Map.Ordered.list.find k (List.filter (\fun (x : K \Product V) . p (\pi_1 x) (\pi_2 x)) l)
          = (Map.Ordered.list.find k l)
              \bind (\fun (v : V) . match p k v with | true => Some v | false => None end).
@@ -2583,7 +2572,7 @@ Proof.
       lemma kept
         : \forall (x : K \Product V),
             (x \in List.filter (\fun (y : K \Product V) . p (\pi_1 y) (\pi_2 y)) l')
-            -> ((\pi_1 q) \precedes (\pi_1 x)) = true.
+            -> R (\pi_1 q) (\pi_1 x).
       {
         intros x m.
         modus aequans (List.Law.filtering.specification _ _ _), m |- parts.
@@ -2593,11 +2582,10 @@ Proof.
       let proof a := List.Law.quantification.all.backward.specification kept.
       match d with | c | c end.
       - modus aequans (Ordered.Law.comparison.strict.specification k (\pi_1 q)), c |- kq.
-        modus aequans (Ordered.reflection k (\pi_1 q)), kq |- kq'.
         let proof a'
           := List.Law.quantification.all.monotonicity
-              (\fun (x : K \Product V) (h : ((\pi_1 q) \precedes (\pi_1 x)) = true) .
-                Ordered.Law.order.strict.transitivity k (\pi_1 q) (\pi_1 x) kq' h)
+              (\fun (x : K \Product V) (h : R (\pi_1 q) (\pi_1 x)) .
+                Ordered.transitivity k (\pi_1 q) (\pi_1 x) kq h)
               a.
         ipso (Law1.list.search.lower k _ a').
       - modus aequans (Ordered.Law.comparison.equality.specification k (\pi_1 q)), c |- kq.
@@ -2666,7 +2654,7 @@ Theorem order
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V),
       List.Sorted
-        (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b))
+        (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b))
         (m \into \List[K \Product V]).
 Proof.
   intros K E R O V EV RV OV m.
@@ -2681,7 +2669,7 @@ Theorem building
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (l : \List[K \Product V])
       (s : List.Sorted
-            (\fun (a : K \Product V) (b : K \Product V) . (\pi_1 a) \precedes (\pi_1 b)) l),
+            (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l),
       (build l s) \into \List[K \Product V] = l.
 Proof.
   intros K E R O V EV RV OV l s.
@@ -3200,7 +3188,7 @@ Theorem presence
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (v : V) (m0 : T K V) (l : \List[K \Product V]),
       List.Sorted
-        (\fun (p : K \Product V) (q : K \Product V) . ((\pi_1 p) \precedes (\pi_1 q)))
+        (\fun (p : K \Product V) (q : K \Product V) . R (\pi_1 p) (\pi_1 q))
         l ->
       ((k \product v) \in l)%list ->
       find k (List.fold.left (\swap insert) m0 l)
@@ -3228,10 +3216,9 @@ Proof.
         intro u.
         intro cu.
         let proof b
-          : (j \precedes j) = true
+          : R j j
           := List.Law.quantification.all.forward.specification below (j \product u) cu.
-        let proof r := modus aequans (Ordered.reflection j j), b.
-        ex (Ordered.irreflexivity j r) quodlibet.
+        ex (Ordered.irreflexivity j b) quodlibet.
       }
       let proof facto
         := Identity.transitivity
@@ -4019,10 +4006,10 @@ Theorem order
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V),
-      List.Sorted (\precedes) (keys.list m).
+      List.Sorted R (keys.list m).
 Proof.
   intros K E R O V EV RV OV m.
-  ipso (modus aequans (List.Law.sortedness.mapping (\precedes) \pi_1
+  ipso (modus aequans (List.Law.sortedness.mapping R \pi_1
           (m \into \List[K \Product V])),
           (Law2.conversion1.order m)).
 Qed.

@@ -385,7 +385,7 @@ Qed.
 Theorem sortedness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (t : Tree.Binary A),
-        Ordered R t -> List.Sorted (\precedes) (t \into \List[A]).
+        Ordered R t -> List.Sorted R (t \into \List[A]).
 Proof.
   intros A E R O t.
   match t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
@@ -397,32 +397,12 @@ Proof.
     match o0 with | al rest end.
     match rest with | ar rest' end.
     match rest' with | ol or end.
-    modus aequans (Tree.Binary.Law.conversion.all _ _), al |- al'.
-    modus aequans (Tree.Binary.Law.conversion.all _ _), ar |- ar'.
-    lemma below
-      : List.All
-          (\fun (x : A) . (x \precedes a) = true) (l \into \List[A]).
-    {
-      let proof facto
-        := List.Law.quantification.all.monotonicity
-            (\fun (x : A) (h : R x a) . modus aequans (Ordered.reflection x a), h)
-            al'.
-      ipso facto.
-    }
-    lemma above
-      : List.All
-          (\fun (x : A) . (a \precedes x) = true) (r \into \List[A]).
-    {
-      let proof facto
-        := List.Law.quantification.all.monotonicity
-            (\fun (x : A) (h : R a x) . modus aequans (Ordered.reflection a x), h)
-            ar'.
-      ipso facto.
-    }
+    modus aequans (Tree.Binary.Law.conversion.all _ _), al |- below.
+    modus aequans (Tree.Binary.Law.conversion.all _ _), ar |- above.
     leibniz (Tree.Binary.Law.conversion.into.list.case.recurrence l a r) in |- *.
     let proof facto
       := List.Law.sortedness.concatenation
-          (\precedes) Ordered.Law.order.strict.transitivity (l \into \List[A]) a
+          R Ordered.transitivity (l \into \List[A]) a
           (r \into \List[A]) (IHl ol) (IHr or) below above.
     ipso facto.
 Qed.
@@ -432,12 +412,12 @@ Qed.
 Theorem characterization
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (t : Tree.Binary A),
-        Ordered R t \Biconditional List.Sorted (\precedes) (t \into \List[A]).
+        Ordered R t \Biconditional List.Sorted R (t \into \List[A]).
 Proof.
   intros A E R O t.
   lemma backward
     : \forall (u : Tree.Binary A),
-        List.Sorted (\precedes) (u \into \List[A]) -> Ordered R u.
+        List.Sorted R (u \into \List[A]) -> Ordered R u.
   {
     intro u.
     match u with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
@@ -449,22 +429,12 @@ Proof.
       ipso \verum.
     - intro s.
       leibniz (Tree.Binary.Law.conversion.into.list.case.recurrence l a r) in s.
-      let proof parts := List.Law.sortedness.decomposition (\precedes) _ a _ s.
+      let proof parts := List.Law.sortedness.decomposition R _ a _ s.
       match parts with | sl rest end.
       match rest with | sr rest' end.
       match rest' with | al ar end.
-      let proof al'
-        := List.Law.quantification.all.monotonicity
-            (\fun (b : A) (h : (b \precedes a) = true) . modus aequans (Ordered.reflection b a),
-              h)
-            al.
-      let proof ar'
-        := List.Law.quantification.all.monotonicity
-            (\fun (b : A) (h : (a \precedes b) = true) . modus aequans (Ordered.reflection a b),
-              h)
-            ar.
-      modus aequans (Tree.Binary.Law.conversion.all _ l), al' |- below.
-      modus aequans (Tree.Binary.Law.conversion.all _ r), ar' |- above.
+      modus aequans (Tree.Binary.Law.conversion.all _ l), al |- below.
+      modus aequans (Tree.Binary.Law.conversion.all _ r), ar |- above.
       simpl.
       ipso (below \conj above \conj (IHl sl) \conj (IHr sr)).
   }

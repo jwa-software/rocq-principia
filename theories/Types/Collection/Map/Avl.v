@@ -2406,7 +2406,7 @@ Theorem presence
       {O : Ordered R} (k : K) (v : V) (m0 : Avl K V) (l : \List[K \Product V]),
       List.Sorted
         (\fun (p : K \Product V) (q : K \Product V) .
-          ((\pi_1 p) \precedes (\pi_1 q)))
+          R (\pi_1 p) (\pi_1 q))
         l ->
       ((k \product v) \in l)%list ->
       find k
@@ -2437,10 +2437,9 @@ Proof.
         intro u.
         intro cu.
         let proof b
-          : (j \precedes j) = true
+          : R j j
           := List.Law.quantification.all.forward.specification below (j \product u) cu.
-        let proof r := modus aequans (Ordered.reflection j j), b.
-        ex (Ordered.irreflexivity j r) quodlibet.
+        ex (Ordered.irreflexivity j b) quodlibet.
       }
       let proof facto
         := Identity.transitivity
@@ -2762,7 +2761,7 @@ Theorem order
       {O : Ordered R} (m : Avl K V),
       List.Sorted
         (\fun (p : K \Product V) (q : K \Product V) .
-          ((\pi_1 p) \precedes (\pi_1 q)))
+          R (\pi_1 p) (\pi_1 q))
         (m \into \List[K \Product V]).
 Proof.
   intros K E V R O m.
@@ -2781,7 +2780,7 @@ Proof.
   let proof facto
     := modus aequans
         (List.Law.sortedness.mapping
-          (\precedes) \pi_1
+          R \pi_1
           (t \into Tree.Binary (K \Product V) \into \List[K \Product V])),
         s.
   ipso facto.
@@ -2895,13 +2894,13 @@ Module list. (* Map.Avl.Law.keys.list *)
 Theorem order
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (m : Avl K V),
-      List.Sorted (\precedes) (keys.list m).
+      List.Sorted R (keys.list m).
 Proof.
   intros K E V R O m.
   unfold keys.list in |- *.
   let proof facto
     := modus aequans
-        (List.Law.sortedness.mapping (\precedes) \pi_1 (m \into \List[K \Product V])),
+        (List.Law.sortedness.mapping R \pi_1 (m \into \List[K \Product V])),
         (conversion.order m).
   ipso facto.
 Qed.
@@ -3790,7 +3789,7 @@ Proof.
         (acc : Avl K V),
         List.Sorted
           (\fun (p : K \Product V) (q : K \Product V) .
-            ((\pi_1 p) \precedes (\pi_1 q)))
+            R (\pi_1 p) (\pi_1 q))
           l
         -> ((i \product w) \in l)%list
         -> find i
@@ -3821,10 +3820,9 @@ Proof.
           intro z.
           intro cz.
           let proof b
-            : (j \precedes j) = true
+            : R j j
             := List.Law.quantification.all.forward.specification below (j \product z) cz.
-          let proof r := modus aequans (Ordered.reflection j j), b.
-          ex (Ordered.irreflexivity j r) quodlibet.
+          ex (Ordered.irreflexivity j b) quodlibet.
         }
         let proof facto
           := Identity.transitivity
@@ -4061,7 +4059,7 @@ Proof.
   lemma visited
     : \forall (i : K) (w : V) (l : \List[K \Product V]) (acc : Avl K V),
         List.Sorted
-          (\fun (p : K \Product V) (q : K \Product V) . ((\pi_1 p) \precedes (\pi_1 q)))
+          (\fun (p : K \Product V) (q : K \Product V) . R (\pi_1 p) (\pi_1 q))
           l
         -> ((i \product w) \in l)%list
         -> find i
@@ -4098,10 +4096,9 @@ Proof.
           intro z.
           intro cz.
           let proof b
-            : (j \precedes j) = true
+            : R j j
             := List.Law.quantification.all.forward.specification below (j \product z) cz.
-          let proof r := modus aequans (Ordered.reflection j j), b.
-          ex (Ordered.irreflexivity j r) quodlibet.
+          ex (Ordered.irreflexivity j b) quodlibet.
         }
         simpl.
         match (find j m2) with | | v2 end.
@@ -4112,14 +4109,13 @@ Proof.
                 (insertion.retrieval j (f u v2) acc).
           ipso facto.
       + let proof b
-          : (j \precedes i) = true
+          : R j i
           := List.Law.quantification.all.forward.specification below (i \product w) c'.
-        let proof ji := modus aequans (Ordered.reflection j i), b.
         lemma ne : \neg (i = j).
         {
           intro e.
-          leibniz e in ji.
-          ex (Ordered.irreflexivity j ji) quodlibet.
+          leibniz e in b.
+          ex (Ordered.irreflexivity j b) quodlibet.
         }
         simpl.
         let proof ih
@@ -4649,10 +4645,10 @@ Proof.
       let proof facto
         := List.Law.sortedness.uniqueness
             (\fun (p : K \Product V) (q : K \Product V) .
-              ((\pi_1 p) \precedes (\pi_1 q)))
-            (\fun (p : K \Product V) . Ordered.Law.order.strict.irreflexivity (\pi_1 p))
+              R (\pi_1 p) (\pi_1 q))
+            (\fun (p : K \Product V) . Ordered.irreflexivity (\pi_1 p))
             (\fun (p : K \Product V) (q : K \Product V) (s : K \Product V) .
-              Ordered.Law.order.strict.transitivity (\pi_1 p) (\pi_1 q) (\pi_1 s))
+              Ordered.transitivity (\pi_1 p) (\pi_1 q) (\pi_1 s))
             (m1 \into \List[K \Product V]) (m2 \into \List[K \Product V])
             (conversion.order m1) (conversion.order m2)
             same.

@@ -118,6 +118,7 @@ The folds, `++`, `List.reverse`, `List.map`, `List.filter`, `List.get`, `List.ta
 | `List.initial` | `∀ (A : 𝒰) (l : ℒ[A]), Option ℒ[A]` | `l` without its last element, `None` on `[]` |
 | `List.pop` | `∀ (A : 𝒰) (l : ℒ[A]), ℒ[A]` | `l` without its first element, and `[]` on `[]`; the element itself is `List.head l` |
 | `List.get` | `∀ (A : 𝒰) (i : ℕ₀) (l : ℒ[A]), Option A` | the element `i` places from the front of `l`, the first at `0`; `None` past the end |
+| `List.set` | `∀ (A : 𝒰) (i : ℕ₀) (b : A) (l : ℒ[A]), ℒ[A]` | `l` with the element `i` places from the front made `b`; `l` itself where `i` is past the end |
 | `List.take` | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), ℒ[A]` | the first `n` elements of `l`, all of `l` when it has fewer |
 | `List.take.while` | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), ℒ[A]` | the elements of `l` before its first element that `p` answers `false` on |
 | `List.drop` | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), ℒ[A]` | `l` without its first `n` elements |
@@ -130,8 +131,8 @@ The folds, `++`, `List.reverse`, `List.map`, `List.filter`, `List.get`, `List.ta
 |:---|:---|:---|
 | `List.length` | `∀ (A : 𝒰) (l : ℒ[A]), ℕ₀` | the number of elements of `l`: `ξ l` |
 | `List.count` | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), ℕ₀` | how many elements of `l` `p` answers `true` on |
-| `List.sum.nat0.fast` | `∀ (l : ℒ[ℕ₀]), ℕ₀` | the sum of the numbers of `l` |
-| `List.product.nat0.fast` | `∀ (l : ℒ[ℕ₀]), ℕ₀` | the product of the numbers of `l` |
+| `List.sum` | `∀ (A : 𝒰) [Add A] [Monoid (+) zero] (l : ℒ[A]), A` | the sum of the elements of `l`, the identity `zero` of `+` on `[]` |
+| `List.product` | `∀ (A : 𝒰) [Mul A] [Monoid (*) one] (l : ℒ[A]), A` | the product of the elements of `l`, the identity `one` of `*` on `[]` |
 | `List.Bounded` | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), 𝒰ₚ` | `l` has at most `n` elements |
 
 **Order.** Each definition here orders by the `Ordered` instance of the elements, and its laws take no premise. Its `.under` sibling orders by a test `ordering : A -> A -> 𝔹` given to it, which answers whether its first argument may come first, for an order that is not the instance's (descending, by a key); the laws of a `.under` take the totality and the transitivity of `ordering` as premises. `List.Precedes` and `List.Sorted` take their order as an argument.
@@ -154,7 +155,7 @@ The folds, `++`, `List.reverse`, `List.map`, `List.filter`, `List.get`, `List.ta
 | `List.precedes` | `∀ (A : 𝒰) [Ordered A] (l : ℒ[A]) (m : ℒ[A]), 𝔹` | whether `l ≺ m`: `[]` before any other list, then by the first elements, the rests compared only where the first elements are equal |
 | `List.precedes.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]) (m : ℒ[A]), 𝔹` | the same, with `ordering` for the order: the rests are compared only where `ordering` answers `true` on the first elements both ways |
 | `List.Precedes` | `∀ (A : 𝒰) (R : A -> A -> 𝒰ₚ) (l : ℒ[A]) (m : ℒ[A]), 𝒰ₚ` | `l` comes before `m` in the order `R`, read element by element: the statement that `List.precedes` decides |
-| `List.Sorted` | `∀ (A : 𝒰) (r : A -> A -> 𝔹) (l : ℒ[A]), 𝒰ₚ` | every element of `l` passes `r` with each element after it |
+| `List.Sorted` | `∀ (A : 𝒰) (R : A -> A -> 𝒰ₚ) (l : ℒ[A]), 𝒰ₚ` | every element of `l` stands in `R` to each element after it: strictly increasing for the relation of an order, non-decreasing for its reflexive closure |
 
 **A sorted list as a set.** Each takes lists sorted by the order of the elements and gives one.
 

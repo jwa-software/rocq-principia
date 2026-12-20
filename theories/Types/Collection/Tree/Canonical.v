@@ -801,7 +801,7 @@ Qed.
 (* Tree.Canonical.Law.building.order *)
 Theorem order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A]),
-      List.Sorted (\precedes) l -> Tree.Bst.Ordered R (build l).
+      List.Sorted R l -> Tree.Bst.Ordered R (build l).
 Proof.
   intros A E R O l s.
   let proof c := Tree.Bst.Law.order.characterization (build l).
@@ -812,7 +812,7 @@ Qed.
 (* Tree.Canonical.Law.building.canonicity *)
 Theorem canonicity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A]),
-      List.Sorted (\precedes) l -> test.canonical (build l) = true.
+      List.Sorted R l -> test.canonical (build l) = true.
 Proof.
   intros A E R O l s.
   unfold test.canonical in |- *.
@@ -881,7 +881,7 @@ Qed.
 Theorem sortedness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
     (t : Canonical A),
-      List.Sorted (\precedes) (t \into \List[A]).
+      List.Sorted R (t \into \List[A]).
 Proof.
   intros A E R O t.
   ipso (Tree.Bst.Law.order.sortedness (t \into Tree.Binary A) (conversion.order t)).
