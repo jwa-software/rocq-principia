@@ -614,7 +614,9 @@ let () =
   check
     "List.collect, an iterator of 1000000 elements"
     (List.collect
-       { Iterator.curr = (fun n -> if n = 0 then None else Some n); Iterator.next = (fun n -> n - 1) }
+       { Iterator.curr = (fun n -> if n = 0 then None else Some n)
+       ; Iterator.next = (fun n -> n - 1)
+       }
        1000000
      = Stdlib.List.init 1000000 (fun i -> 1000000 - i))
 ;;
