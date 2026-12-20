@@ -33,7 +33,7 @@ Abbreviation Array := T.
 Abbreviation map := List.Fixed.map.
 
 #[export]
-Abbreviation make := List.Fixed.replicate.
+Abbreviation make := List.Fixed.repeat.
 
 #[export]
 Abbreviation get := List.Fixed.get.
@@ -72,7 +72,7 @@ Module mapping := List.Fixed.Law.mapping. (* Array.Law.mapping *)
 
 Module equality := List.Fixed.Law.equality. (* Array.Law.equality *)
 
-Module making := List.Fixed.Law.replication. (* Array.Law.making *)
+Module making := List.Fixed.Law.repeating. (* Array.Law.making *)
 
 Module setting. (* Array.Law.setting *)
 

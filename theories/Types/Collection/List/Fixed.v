@@ -152,9 +152,9 @@ Definition map := \fun {n : \Nat0} {A : \Universe} {B : \Universe} (f : A -> B) 
 #[global]
 Arguments map : simpl never.
 
-Module replicate. (* List.Fixed.replicate *)
+Module repeat. (* List.Fixed.repeat *)
 
-(* List.Fixed.replicate.nat *)
+(* List.Fixed.repeat.nat *)
 (* [\forall {A : \Universe} (k : \Nat), A -> \List.Fixed[k \into \Nat0, A]] *)
 Definition nat := \fun {A : \Universe} (k : \Nat) (a : A) .
   (fix go (j : \Nat)
@@ -179,17 +179,17 @@ Definition nat := \fun {A : \Universe} (k : \Nat) (a : A) .
 #[global]
 Arguments nat : simpl never.
 
-End replicate. (* List.Fixed.replicate *)
+End repeat. (* List.Fixed.repeat *)
 
 (* [n] copies of [a]. *)
-(* List.Fixed.replicate *)
+(* List.Fixed.repeat *)
 (* [\forall (n : \Nat0) {A : \Universe}, A -> \List.Fixed[n, A]] *)
-Definition replicate
+Definition repeat
   : \forall (n : \Nat0) {A : \Universe}, A -> \List.Fixed[n, A]
   := \fun (n : \Nat0) {A : \Universe} (a : A) .
       match n return \List.Fixed[n, A] with
       | Nat0.Zero       => Nil \verum
-      | Nat0.Positive k => replicate.nat k a
+      | Nat0.Positive k => repeat.nat k a
       end.
 
 (* The function at each place of [fs] applied to the element at the same place of [x]. *)
@@ -645,11 +645,11 @@ End mapping2. (* List.Fixed.Law.mapping *)
 
 Module mapping := mapping1 <+ mapping2. (* List.Fixed.Law.mapping *)
 
-Module replication. (* List.Fixed.Law.replication *)
+Module repeating. (* List.Fixed.Law.repeating *)
 
-Module nat. (* List.Fixed.Law.replication.nat *)
+Module nat. (* List.Fixed.Law.repeating.nat *)
 
-(* The loop of [replicate.nat] hands the list it gives to its continuation. *)
+(* The loop of [repeat.nat] hands the list it gives to its continuation. *)
 #[local]
 Lemma loop
   : \forall {A : \Universe} (a : A) (j : \Nat) (k : \Nat)
@@ -672,7 +672,7 @@ Lemma loop
               go j' (c \compose Cons \verum a)
         end)
         j c
-      = c (replicate.nat j a).
+      = c (repeat.nat j a).
 Proof.
   intros A a j.
   match j with | One | Successor (j' by IH) end by Nat.induction;
@@ -680,71 +680,71 @@ Proof.
   ipso (trans (IH _ _), (symm (congru c, (IH _ _)))).
 Qed.
 
-Module case. (* List.Fixed.Law.replication.nat.case *)
+Module case. (* List.Fixed.Law.repeating.nat.case *)
 
-(* List.Fixed.Law.replication.nat.case.base *)
-Theorem base : \forall {A : \Universe} (a : A), replicate.nat Nat.One a = Cons \verum a (Nil \verum).
+(* List.Fixed.Law.repeating.nat.case.base *)
+Theorem base : \forall {A : \Universe} (a : A), repeat.nat Nat.One a = Cons \verum a (Nil \verum).
 Proof.
   intros A a.
   quod idem est.
 Qed.
 
-(* List.Fixed.Law.replication.nat.case.recurrence *)
+(* List.Fixed.Law.repeating.nat.case.recurrence *)
 Theorem recurrence
   : \forall {A : \Universe} (k : \Nat) (a : A),
-      replicate.nat (Nat.Successor k) a = Cons \verum a (replicate.nat k a).
+      repeat.nat (Nat.Successor k) a = Cons \verum a (repeat.nat k a).
 Proof.
   intros A k a.
-  ipso (replication.nat.loop a k _ _).
+  ipso (repeating.nat.loop a k _ _).
 Qed.
 
-End case. (* List.Fixed.Law.replication.nat.case *)
+End case. (* List.Fixed.Law.repeating.nat.case *)
 
-(* List.Fixed.Law.replication.nat.conversion *)
+(* List.Fixed.Law.repeating.nat.conversion *)
 Lemma conversion
   : \forall {A : \Universe} (k : \Nat) (a : A),
-      replicate.nat k a \into \List[A] = List.replicate.nat k a.
+      repeat.nat k a \into \List[A] = List.repeat.nat k a.
 Proof.
   intros A k a.
   match k with | | k' by IH end by Nat.induction.
   - quod idem est.
   - leibniz
-      -> (replication.nat.case.recurrence k' a),
-      -> (List.Law.replication.nat.case.recurrence k' a),
+      -> (repeating.nat.case.recurrence k' a),
+      -> (List.Law.repeating.nat.case.recurrence k' a),
       -> (symm IH)
       in |- *.
     ipso (conversion.into.list.case.recurrence _ _ _).
 Qed.
 
-End nat. (* List.Fixed.Law.replication.nat *)
+End nat. (* List.Fixed.Law.repeating.nat *)
 
-(* [List.Law.replication.specification] turns [List.replicate] into
- * [List.replicate.nat], which [replication.nat.conversion] is stated with.
+(* [List.Law.repeating.specification] turns [List.repeat] into
+ * [List.repeat.nat], which [repeating.nat.conversion] is stated with.
  *)
-(* List.Fixed.Law.replication.conversion *)
+(* List.Fixed.Law.repeating.conversion *)
 Theorem conversion
   : \forall (n : \Nat0) {A : \Universe} (a : A),
-      replicate n a \into \List[A] = List.replicate (n \into \Nat0.Fast) a.
+      repeat n a \into \List[A] = List.repeat (n \into \Nat0.Fast) a.
 Proof.
   intros n A a.
   match n with | | k end.
   - quod idem est.
-  - euclid (replicate (k \into \Nat0) a) \into \List[A]
-      = (replicate.nat k a) \into \List[A]
+  - euclid (repeat (k \into \Nat0) a) \into \List[A]
+      = (repeat.nat k a) \into \List[A]
         per definitionem
-      = List.replicate.nat k a
-        per replication.nat.conversion k a
-      = List.replicate.nat (k \into \Nat.Fast \into \Nat) a
+      = List.repeat.nat k a
+        per repeating.nat.conversion k a
+      = List.repeat.nat (k \into \Nat.Fast \into \Nat) a
         per Nat.Fast.Law.conversion.retraction k
-      = List.replicate (k \into \Nat.Fast \into \Nat0.Fast) a
-        per List.Law.replication.specification (k \into \Nat.Fast) a
-      = List.replicate (k \into \Nat0 \into \Nat0.Fast) a
+      = List.repeat (k \into \Nat.Fast \into \Nat0.Fast) a
+        per List.Law.repeating.specification (k \into \Nat.Fast) a
+      = List.repeat (k \into \Nat0 \into \Nat0.Fast) a
         per definitionem.
 Qed.
 
-(* List.Fixed.Law.replication.ending *)
+(* List.Fixed.Law.repeating.ending *)
 Lemma ending
-  : \forall {n : \Nat0} {A : \Universe} (e : Ended n) (a : A), replicate n a = Nil e.
+  : \forall {n : \Nat0} {A : \Universe} (e : Ended n) (a : A), repeat n a = Nil e.
 Proof.
   intros n A e a.
   match n : Nat0 with | Zero | Positive k end.
@@ -753,20 +753,20 @@ Proof.
   - match e with end.
 Qed.
 
-(* List.Fixed.Law.replication.continuation *)
+(* List.Fixed.Law.repeating.continuation *)
 Lemma continuation
   : \forall {n : \Nat0} {A : \Universe} (c : Continued n) (a : A),
-      replicate n a = Cons c a (replicate (Nat0.decrement.saturating n) a).
+      repeat n a = Cons c a (repeat (Nat0.decrement.saturating n) a).
 Proof.
   intros n A c a.
   match n : Nat0 with | Zero | Positive k end.
   - match c with end.
   - match c : Verum with | introduction end.
     match k with | One | Successor k' end; try? [quod idem est].
-    ipso (replication.nat.case.recurrence k' a).
+    ipso (repeating.nat.case.recurrence k' a).
 Qed.
 
-End replication. (* List.Fixed.Law.replication *)
+End repeating. (* List.Fixed.Law.repeating *)
 
 Module application. (* List.Fixed.Law.application *)
 
@@ -824,15 +824,15 @@ End case. (* List.Fixed.Law.application.case *)
 (* List.Fixed.Law.application.mapping *)
 Theorem mapping
   : \forall {n : \Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (x : \List.Fixed[n, A]),
-      map f x = ap (replicate n f) x.
+      map f x = ap (repeat n f) x.
 Proof.
   intros n A B f x.
   match x with | m E e | m E c a (x' by IH) end by List.Fixed.induction.
   - quod idem est.
-  - leibniz (replication.continuation c f) in |- *.
+  - leibniz (repeating.continuation c f) in |- *.
     leibniz
       -> (mapping.case.recurrence f c a x'),
-      -> (application.case.recurrence c f (replicate (Nat0.decrement.saturating m) f) c a x')
+      -> (application.case.recurrence c f (repeat (Nat0.decrement.saturating m) f) c a x')
       in |- *.
     ipso (congru (Cons c (f a)), (IH f)).
 Qed.
@@ -840,7 +840,7 @@ Qed.
 (* List.Fixed.Law.application.identity *)
 Theorem identity
   : \forall {n : \Nat0} {A : \Universe} (x : \List.Fixed[n, A]),
-      ap (replicate n (\identity)) x = x.
+      ap (repeat n (\identity)) x = x.
 Proof.
   intros n A x.
   leibniz (symm (application.mapping (\identity) x)) in |- *.
@@ -851,7 +851,7 @@ Qed.
 Theorem composition
   : \forall {n : \Nat0} {A : \Universe} {B : \Universe} {C : \Universe}
       (u : \List.Fixed[n, B -> C]) (v : \List.Fixed[n, A -> B]) (w : \List.Fixed[n, A]),
-      ap (ap (ap (replicate n (\compose)) u) v) w
+      ap (ap (ap (repeat n (\compose)) u) v) w
       = ap u (ap v w).
 Proof.
   intros n A B C u v w.
@@ -865,20 +865,20 @@ Proof.
         -- match e with end.
         --
           let proof continued
-            := replication.continuation c
+            := repeating.continuation c
                 ((\compose) : (B -> C) -> (E -> B) -> E -> C).
           leibniz continued in |- *.
           leibniz
             -> (application.case.recurrence c
                   ((\compose) : (B -> C) -> (E -> B) -> E -> C)
-                  (replicate (Nat0.decrement.saturating (Nat0.Positive k)) (\compose))
+                  (repeat (Nat0.decrement.saturating (Nat0.Positive k)) (\compose))
                   c'' g u'),
             -> (application.case.recurrence c'' ((\compose) g)
-                  (ap (replicate (Nat0.decrement.saturating (Nat0.Positive k)) (\compose)) u')
+                  (ap (repeat (Nat0.decrement.saturating (Nat0.Positive k)) (\compose)) u')
                   c' f v'),
             -> (application.case.recurrence c' (g \compose f)
                   (ap
-                    (ap (replicate (Nat0.decrement.saturating (Nat0.Positive k)) (\compose)) u')
+                    (ap (repeat (Nat0.decrement.saturating (Nat0.Positive k)) (\compose)) u')
                     v')
                   c a w'),
             -> (application.case.recurrence c' f v' c a w'),
@@ -890,7 +890,7 @@ Qed.
 (* List.Fixed.Law.application.homomorphism *)
 Theorem homomorphism
   : \forall {n : \Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (a : A),
-      ap (replicate n f) (replicate n a) = replicate n (f a).
+      ap (repeat n f) (repeat n a) = repeat n (f a).
 Proof.
   intros n A B f a.
   match n : Nat0 with | Zero | Positive k end.
@@ -899,9 +899,9 @@ Proof.
     match k with | One | Successor (k' by IH) end by Nat.induction.
     + quod idem est.
     + leibniz
-        -> (replication.nat.case.recurrence k' f),
-        -> (replication.nat.case.recurrence k' a),
-        -> (replication.nat.case.recurrence k' (f a)),
+        -> (repeating.nat.case.recurrence k' f),
+        -> (repeating.nat.case.recurrence k' a),
+        -> (repeating.nat.case.recurrence k' (f a)),
         -> (symm IH)
         in |- *.
       ipso (application.case.recurrence _ _ _ _ _ _).
@@ -910,24 +910,24 @@ Qed.
 (* List.Fixed.Law.application.interchange *)
 Theorem interchange
   : \forall {n : \Nat0} {A : \Universe} {B : \Universe} (u : \List.Fixed[n, A -> B]) (a : A),
-      ap u (replicate n a) = ap (replicate n (\fun (f : A -> B) . f a)) u.
+      ap u (repeat n a) = ap (repeat n (\fun (f : A -> B) . f a)) u.
 Proof.
   intros n A B u a.
   lemma mapped
     : \forall (m : \Nat0) (D : \Universe) (y : \List.Fixed[m, D]) (h : D -> A -> B),
-        ap (map h y) (replicate m a) = map (\fun (d : D) . h d a) y.
+        ap (map h y) (repeat m a) = map (\fun (d : D) . h d a) y.
   {
     intros m D y.
     match y with | k F e | k F c b (y' by IH) end by List.Fixed.induction.
     - intro h.
-      leibniz (replication.ending e a) in |- *.
+      leibniz (repeating.ending e a) in |- *.
       quod idem est.
     - intro h.
-      leibniz (replication.continuation c a) in |- *.
+      leibniz (repeating.continuation c a) in |- *.
       leibniz
         -> (mapping.case.recurrence h c b y'),
         -> (application.case.recurrence c (h b) (map h y') c a
-              (replicate (Nat0.decrement.saturating k) a)),
+              (repeat (Nat0.decrement.saturating k) a)),
         -> (mapping.case.recurrence (\fun (d : F) . h d a) c b y')
         in |- *.
       ipso (congru (Cons c (h b a)), (IH h)).
@@ -1106,7 +1106,7 @@ Instance List_Fixed_applicative
   : \forall {n : \Nat0}, Applicative (List.Fixed n) :=
   \fun (n : \Nat0) .
     ({| Applicative.functor      := List_Fixed_functor
-      ; Applicative.pure         := \fun (A : \Universe) (a : A) . List.Fixed.replicate n a
+      ; Applicative.pure         := \fun (A : \Universe) (a : A) . List.Fixed.repeat n a
       ; Applicative.ap           := \fun (A : \Universe) (B : \Universe) . @List.Fixed.ap n A B
       ; Applicative.identity     := @List.Fixed.Law.application.identity n
       ; Applicative.composition  := @List.Fixed.Law.application.composition n

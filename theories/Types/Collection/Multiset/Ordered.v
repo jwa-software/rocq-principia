@@ -322,7 +322,7 @@ Instance Multiset_Ordered_into_list
           | Multiset.Ordered.introduction m =>
               (m \into \List[A \Product Multiplicity])
                 \bind (\fun (p : A \Product Multiplicity) .
-                        List.replicate ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p))
+                        List.repeat ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p))
           end |}).
 
 (* Each element of [l] inserted in turn. *)
@@ -1347,7 +1347,7 @@ Proof.
     let proof s
       : List.count (\fun (b : A) . (b == u)) (a :: [])
         = Support.iverson Nat0.Fast.Zero 1%nat0_fast (a == u)
-      := List.Law.counting.replication _ 1%nat0_fast a.
+      := List.Law.counting.repeating _ 1%nat0_fast a.
     leibniz
       -> f,
       -> (IH (insert a x)),
@@ -1397,7 +1397,7 @@ Theorem computation
       (Multiset.Ordered.introduction m) \into \List[A]
       = (m \into \List[A \Product Multiplicity])
         \bind (\fun (p : A \Product Multiplicity) .
-                List.replicate ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p)).
+                List.repeat ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p)).
 Proof.
   intros A E R O m.
   quod idem est.
@@ -1430,28 +1430,28 @@ Proof.
   - let proof b
       : (q :: ps')
           \bind (\fun (p : A \Product Multiplicity) .
-                  List.replicate ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p))
-        = List.replicate ((\pi_2 q) \into \Nat0.Fast) (\pi_1 q)
+                  List.repeat ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p))
+        = List.repeat ((\pi_2 q) \into \Nat0.Fast) (\pi_1 q)
           ++ (ps'
               \bind (\fun (p : A \Product Multiplicity) .
-                      List.replicate ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p)))
+                      List.repeat ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p)))
       := List.Law.binding.case.recurrence q ps'
-          (\fun (p : A \Product Multiplicity) . List.replicate ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p)).
+          (\fun (p : A \Product Multiplicity) . List.repeat ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p)).
     leibniz b in |- *.
     leibniz
       (List.Law.counting.additivity.over.concatenation
         (\fun (b : A) . (b == u))
-        (List.replicate ((\pi_2 q) \into \Nat0.Fast) (\pi_1 q))
+        (List.repeat ((\pi_2 q) \into \Nat0.Fast) (\pi_1 q))
         (ps'
           \bind (\fun (p : A \Product Multiplicity) .
-                  List.replicate ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p))))
+                  List.repeat ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p))))
       in |- *.
     leibniz IH in |- *.
     let proof r
       : List.count (\fun (b : A) . (b == u))
-          (List.replicate ((\pi_2 q) \into \Nat0.Fast) (\pi_1 q))
+          (List.repeat ((\pi_2 q) \into \Nat0.Fast) (\pi_1 q))
         = Support.iverson Nat0.Fast.Zero ((\pi_2 q) \into \Nat0.Fast) ((\pi_1 q) == u)
-      := List.Law.counting.replication _ ((\pi_2 q) \into \Nat0.Fast) (\pi_1 q).
+      := List.Law.counting.repeating _ ((\pi_2 q) \into \Nat0.Fast) (\pi_1 q).
     leibniz r in |- *.
     ipso (List.Law.folding.left.map.case.recurrence _ _ _ _ _).
 Qed.

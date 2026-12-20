@@ -89,8 +89,8 @@ The folds, `++`, `List.reverse`, `List.map`, `List.filter`, `List.nth`, `List.ta
 | `List.append` | `∀ (A : 𝒰) (a : A) (l : ℒ[A]), ℒ[A]` | `l` with `a` added at its end |
 | `List.concat` | `∀ (A : 𝒰) (l1 : ℒ[A]) (l2 : ℒ[A]), ℒ[A]` | the elements of `l1`, then those of `l2`: `l1 ++ l2`, which cancels on either side (`List.Law.concatenation.cancellativity`) |
 | `List.reverse` | `∀ (A : 𝒰) (l : ℒ[A]), ℒ[A]` | the elements of `l` in the opposite order |
-| `List.replicate` | `∀ (A : 𝒰) (n : ℕ₀) (a : A), ℒ[A]` | `n` copies of `a` |
-| `List.replicate.nat` | `∀ (A : 𝒰) (k : ℕ) (a : A), ℒ[A]` | `k` copies of `a`, `k` a unary number |
+| `List.repeat` | `∀ (A : 𝒰) (n : ℕ₀) (a : A), ℒ[A]` | `n` copies of `a`, `n` a binary number (`Nat0.Fast`) |
+| `List.repeat.nat` | `∀ (A : 𝒰) (k : ℕ) (a : A), ℒ[A]` | `k` copies of `a`, `k` a unary number (`Nat`) |
 | `List.range` | `∀ (start : ℕ₀) (stop : ℕ₀), ℒ[ℕ₀]` | the numbers from `start` up to `stop`, `stop` left out |
 | `List.range.inclusive` | `∀ (start : ℕ₀) (stop : ℕ₀), ℒ[ℕ₀]` | the numbers from `start` up to `stop`, `stop` included |
 | `List.collect` | `∀ (S : 𝒰) (A : 𝒰) [Iterator S A] (s : S), ℒ[A]` | the elements the iterator yields from `s`, in that order |
@@ -263,9 +263,9 @@ Compute List.Plus.maximum (3 :: 1 :: [2])%list_plus.   (* 3 *)
 - **The type.** `ℒⁿ[A]`, in `theories/Types/Collection/List/Fixed.v`, is empty, `List.Fixed.Nil`, where `n` is `0`, and otherwise an element before a list of one element fewer, `List.Fixed.Cons`. Each constructor carries the proof that `n` fits it (`List.Fixed.Ended n`, `List.Fixed.Continued n`), so a list of another length cannot be built.
 - **The operations.** `f ⊙ x` changes every element and keeps the length. `List.Fixed.get i x` gives the element at place `i`, `None` past the end. `x ▷ ℒ[A]` gives the elements as a `List`, and `l ▷ Option ℒⁿ[A]` answers `None` for a list of any other length. `ξ x` is `n` itself. `==`, `∈`, `Hash` and `≺` read the list of the elements.
 - **Written as a tuple.** A value is written `(1, 2, 3)%list_fixed`, one element with a comma after it, `(1, )%list_fixed`, and none `( )%list_fixed`; the type fixes the length.
-- **Place by place.** `List.Fixed.replicate n a` holds `n` copies of `a`, and is `η a`: `fs ⊛ xs` applies each function to the element at its place, an `Applicative` that keeps the length.
+- **Place by place.** `List.Fixed.repeat n a` holds `n` copies of `a`, and is `η a`: `fs ⊛ xs` applies each function to the element at its place, an `Applicative` that keeps the length.
 - **Proofs.** `match ... by List.Fixed.induction` goes through a list of any length; a `match` takes apart a list of a given length without solving for it.
-- **`Array`** is its name in `theories/Coding/Structure/Array.v`, which names `List.Fixed.replicate` `Array.make` and adds `Array.set i b x`.
+- **`Array`** is its name in `theories/Coding/Structure/Array.v`, which names `List.Fixed.repeat` `Array.make` and adds `Array.set i b x`.
 
 ```
 From Principia Require Import All.

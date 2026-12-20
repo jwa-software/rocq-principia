@@ -40,7 +40,7 @@ Example coding_structure_all_delivers_array_is_the_fixed_list
 
 Example coding_structure_all_delivers_array_making
   : forall (n : Nat0) (A : Type) (a : A),
-      (Array.make n a) \into \List[A] = List.replicate (n \into \Nat0.Fast) a
+      (Array.make n a) \into \List[A] = List.repeat (n \into \Nat0.Fast) a
   := @Array.Law.making.conversion.
 
 Example coding_structure_all_delivers_array_setting_retrieval

@@ -172,10 +172,10 @@ Proof.
     ipso (Idempotent.idempotence x).
 Qed.
 
-(* Power.Law.nat.replication *)
-Theorem replication
+(* Power.Law.nat.repeating *)
+Theorem repeating
   : \forall {A : \Universe} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A) (a : \Nat),
-      nat op a x = List.fold.right op e (List.replicate.nat a x).
+      nat op a x = List.fold.right op e (List.repeat.nat a x).
 Proof.
   intros A op e M x a.
   match a with | | a' by IH end by Nat.induction.
@@ -187,8 +187,8 @@ Proof.
     ipso r.
   - simpl.
     leibniz
-      -> (List.Law.replication.nat.case.recurrence a' x),
-      -> (List.Law.folding.right.case.recurrence op e x (List.replicate.nat a' x))
+      -> (List.Law.repeating.nat.case.recurrence a' x),
+      -> (List.Law.folding.right.case.recurrence op e x (List.repeat.nat a' x))
       in |- *.
     leibniz IH in |- *.
     quod idem est.
@@ -362,14 +362,14 @@ Proof.
   - ipso (nat.idempotence x p).
 Qed.
 
-(* [List.Law.replication.specification] turns [List.replicate] into
- * [List.replicate.nat], which [nat.replication] is stated with.
+(* [List.Law.repeating.specification] turns [List.repeat] into
+ * [List.repeat.nat], which [nat.repeating] is stated with.
  *)
-(* Power.Law.nat0.replication *)
-Theorem replication
+(* Power.Law.nat0.repeating *)
+Theorem repeating
   : \forall {A : \Universe} {op : A -> A -> A} {e : A} {M : Monoid op e} (x : A) (a : \Nat0),
       nat0 op e a x
-      = List.fold.right op e (List.replicate (a \into \Nat0.Fast) x).
+      = List.fold.right op e (List.repeat (a \into \Nat0.Fast) x).
 Proof.
   intros A op e M x a.
   match a with | | p end.
@@ -387,10 +387,10 @@ Proof.
     leibniz
       -> power,
       -> count,
-      -> (List.Law.replication.specification (p \into \Nat.Fast) x),
+      -> (List.Law.repeating.specification (p \into \Nat.Fast) x),
       -> (Nat.Fast.Law.conversion.retraction p)
       in |- *.
-    ipso (nat.replication x p).
+    ipso (nat.repeating x p).
 Qed.
 
 (* Power.Law.nat0.specialization *)

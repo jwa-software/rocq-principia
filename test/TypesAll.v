@@ -587,9 +587,9 @@ Example types_all_delivers_split_at
   : List Bool \Product List Bool
   := List.split.index 1%nat0_fast (List.Cons true (List.Cons false List.Nil)).
 
-Example types_all_delivers_replicate
+Example types_all_delivers_repeat
   : List Bool
-  := List.replicate 1%nat0_fast true.
+  := List.repeat 1%nat0_fast true.
 
 Example types_all_delivers_list_sum_nat0_fast
   : Nat0.Fast
@@ -1116,11 +1116,11 @@ Example types_all_delivers_power_nat0_idempotence
   : forall (x : Bool) (a : Nat0), ~ (a = Nat0.Zero) -> Power.nat0 (\or) false a x = x
   := Power.Law.nat0.idempotence.
 
-Example types_all_delivers_power_nat0_replication
+Example types_all_delivers_power_nat0_repeating
   : forall (x : Nat0) (a : Nat0),
       Power.nat0 Nat0.add Nat0.Zero a x
-      = List.fold.right Nat0.add Nat0.Zero (List.replicate (a \into Nat0.Fast) x)
-  := Power.Law.nat0.replication.
+      = List.fold.right Nat0.add Nat0.Zero (List.repeat (a \into Nat0.Fast) x)
+  := Power.Law.nat0.repeating.
 
 Example types_all_delivers_power_nat_fast_conversion
   : forall (x : Nat) (k : Nat.Fast), Power.nat.fast Nat.add k x

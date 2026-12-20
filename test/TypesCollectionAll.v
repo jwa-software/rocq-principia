@@ -253,16 +253,16 @@ Example types_collection_all_computes_list_split_at
     = ((7%n0 :: 8%n0 :: [])%list \product (9%n0 :: [])%list)
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_list_replicate
-  : List.replicate 5%nat0_fast_decimal true
+Example types_collection_all_computes_list_repeat
+  : List.repeat 5%nat0_fast_decimal true
     = (true :: true :: true :: true :: true :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_delivers_list_replication_specification
+Example types_collection_all_delivers_list_repeating_specification
   : forall {A : Type} (q : Nat.Fast) (a : A),
-      List.replicate (Nat0.Fast.Positive q) a
-      = List.replicate.nat (q \into \Nat) a
-  := @List.Law.replication.specification.
+      List.repeat (Nat0.Fast.Positive q) a
+      = List.repeat.nat (q \into \Nat) a
+  := @List.Law.repeating.specification.
 
 Example types_collection_all_computes_list_range_inclusive
   : List.range.inclusive 3%nat0_fast_decimal 6%nat0_fast_decimal
@@ -1533,18 +1533,18 @@ Example types_collection_all_delivers_list_taking_case_recurrence
       = (a :: List.take (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1%nat0_fast) l)%list
   := @List.Law.taking.case.recurrence.
 
-Example types_collection_all_delivers_list_replication_case_base
-  : forall (A : Type) (a : A), List.replicate Nat0.Fast.Zero a = []%list
-  := @List.Law.replication.case.base.
+Example types_collection_all_delivers_list_repeating_case_base
+  : forall (A : Type) (a : A), List.repeat Nat0.Fast.Zero a = []%list
+  := @List.Law.repeating.case.base.
 
-Example types_collection_all_delivers_list_replication_nat_case_base
-  : forall (A : Type) (a : A), List.replicate.nat Nat.One a = (a :: [])%list
-  := @List.Law.replication.nat.case.base.
+Example types_collection_all_delivers_list_repeating_nat_case_base
+  : forall (A : Type) (a : A), List.repeat.nat Nat.One a = (a :: [])%list
+  := @List.Law.repeating.nat.case.base.
 
-Example types_collection_all_delivers_list_replication_nat_case_recurrence
+Example types_collection_all_delivers_list_repeating_nat_case_recurrence
   : forall (A : Type) (k : Nat) (a : A),
-      List.replicate.nat (Nat.Successor k) a = (a :: List.replicate.nat k a)%list
-  := @List.Law.replication.nat.case.recurrence.
+      List.repeat.nat (Nat.Successor k) a = (a :: List.repeat.nat k a)%list
+  := @List.Law.repeating.nat.case.recurrence.
 
 Example types_collection_all_delivers_list_insertion_by_case_base
   : forall (A : Type) (ordering : A -> A -> Bool) (a : A),
@@ -1711,10 +1711,10 @@ Example types_collection_all_delivers_list_plus_case_recurrence_laws
   := Conjunction.introduction (@List.Plus.Law.concatenation.case.recurrence)
        (Conjunction.introduction (@List.Plus.Law.mapping.case.recurrence) (@List.Plus.Law.conversion.into.list.case.recurrence)).
 
-Example types_collection_all_delivers_list_counting_replication
+Example types_collection_all_delivers_list_counting_repeating
   : forall (A : Type) (p : A -> Bool) (n : Nat0.Fast) (a : A),
-      List.count p (List.replicate n a) = Support.iverson Nat0.Fast.Zero n (p a)
-  := @List.Law.counting.replication.
+      List.count p (List.repeat n a) = Support.iverson Nat0.Fast.Zero n (p a)
+  := @List.Law.counting.repeating.
 
 Example types_collection_all_delivers_list_counting_additivity_over_concatenation
   : forall (A : Type) (p : A -> Bool) (l1 : List A) (l2 : List A),
@@ -6588,17 +6588,17 @@ Example types_collection_all_delivers_list_plus_conversion_injectivity
       x \into \List[A] = y \into \List[A] -> x = y
   := @List.Plus.Law.conversion.injectivity.
 
-Example types_collection_all_computes_list_fixed_replicate
-  : (List.Fixed.replicate (Nat0.Positive (Nat.Successor Nat.One)) 7%n0) \into \List[Nat0]
+Example types_collection_all_computes_list_fixed_repeat
+  : (List.Fixed.repeat (Nat0.Positive (Nat.Successor Nat.One)) 7%n0) \into \List[Nat0]
     = (7%n0 :: 7%n0 :: [])%list
-    /\ (List.Fixed.replicate Nat0.Zero 7%n0) \into \List[Nat0] = []%list
+    /\ (List.Fixed.repeat Nat0.Zero 7%n0) \into \List[Nat0] = []%list
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_collection_all_delivers_list_fixed_replication_conversion
+Example types_collection_all_delivers_list_fixed_repeating_conversion
   : forall (n : Nat0) (A : Type) (a : A),
-      (List.Fixed.replicate n a) \into \List[A]
-      = List.replicate (n \into \Nat0.Fast) a
-  := @List.Fixed.Law.replication.conversion.
+      (List.Fixed.repeat n a) \into \List[A]
+      = List.repeat (n \into \Nat0.Fast) a
+  := @List.Fixed.Law.repeating.conversion.
 
 Example types_collection_all_computes_list_fixed_ap
   : (List.Fixed.ap
@@ -6623,8 +6623,8 @@ Example types_collection_all_computes_list_fixed_applicative
 
 Example types_collection_all_delivers_list_fixed_application_homomorphism
   : forall (n : Nat0) (A : Type) (B : Type) (f : A -> B) (a : A),
-      List.Fixed.ap (List.Fixed.replicate n f) (List.Fixed.replicate n a)
-      = List.Fixed.replicate n (f a)
+      List.Fixed.ap (List.Fixed.repeat n f) (List.Fixed.repeat n a)
+      = List.Fixed.repeat n (f a)
   := @List.Fixed.Law.application.homomorphism.
 
 Example types_collection_all_delivers_list_fixed_precedes
@@ -6690,16 +6690,16 @@ Example types_collection_all_delivers_list_fixed_conversion_list_from_case_recur
           (l \into Option \List.Fixed[Nat0.decrement.saturating (j \into \Nat0), A])
   := @List.Fixed.Law.conversion.from.list.case.recurrence.
 
-Example types_collection_all_delivers_list_fixed_replication_nat_case_base
+Example types_collection_all_delivers_list_fixed_repeating_nat_case_base
   : forall (A : Type) (a : A),
-      List.Fixed.replicate.nat Nat.One a = List.Fixed.Cons Verum.introduction a (List.Fixed.Nil Verum.introduction)
-  := @List.Fixed.Law.replication.nat.case.base.
+      List.Fixed.repeat.nat Nat.One a = List.Fixed.Cons Verum.introduction a (List.Fixed.Nil Verum.introduction)
+  := @List.Fixed.Law.repeating.nat.case.base.
 
-Example types_collection_all_delivers_list_fixed_replication_nat_case_recurrence
+Example types_collection_all_delivers_list_fixed_repeating_nat_case_recurrence
   : forall (A : Type) (k : Nat) (a : A),
-      List.Fixed.replicate.nat (Nat.Successor k) a
-      = List.Fixed.Cons Verum.introduction a (List.Fixed.replicate.nat k a)
-  := @List.Fixed.Law.replication.nat.case.recurrence.
+      List.Fixed.repeat.nat (Nat.Successor k) a
+      = List.Fixed.Cons Verum.introduction a (List.Fixed.repeat.nat k a)
+  := @List.Fixed.Law.repeating.nat.case.recurrence.
 
 Example types_collection_all_delivers_list_fixed_application_case_base
   : forall (n : Nat0) (A : Type) (B : Type) (fs : List.Fixed n (A -> B)) (e : List.Fixed.Ended n),
@@ -6718,7 +6718,7 @@ Example types_collection_all_computes_list_fixed_map_and_ap
   : (List.Fixed.map (fun (k : Nat0) . (k + 1)%n0) ((1%n0, 2%n0, 3%n0)%list_fixed : List.Fixed 3 Nat0))
       \into \List[Nat0]
     = (2%n0 :: 3%n0 :: 4%n0 :: [])%list
-    /\ (List.Fixed.ap (List.Fixed.replicate 2 (fun (k : Nat0) . (k * 2)%n0))
+    /\ (List.Fixed.ap (List.Fixed.repeat 2 (fun (k : Nat0) . (k * 2)%n0))
           ((5%n0, 6%n0)%list_fixed : List.Fixed 2 Nat0)) \into \List[Nat0]
        =(10%n0 :: 12%n0 :: [])%list
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).

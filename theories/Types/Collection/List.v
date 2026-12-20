@@ -760,12 +760,12 @@ Definition index := \fun {A : \Universe} (n : \Nat0.Fast) (l : \List[A]) .
 
 End split. (* List.split *)
 
-Module replicate. (* List.replicate *)
+Module repeat. (* List.repeat *)
 
-(* [replicate.nat k a] is [a] repeated [k] times, one element for each step
+(* [repeat.nat k a] is [a] repeated [k] times, one element for each step
  * of the unary [k].
  *)
-(* List.replicate.nat *)
+(* List.repeat.nat *)
 (* [\forall {A : \Universe}, \Nat -> A -> \List[A]] *)
 Definition nat := \fun {A : \Universe} (k : \Nat) (a : A) .
   (fix go (j : \Nat) (r : \List[A]) : \List[A] :=
@@ -775,16 +775,16 @@ Definition nat := \fun {A : \Universe} (k : \Nat) (a : A) .
     end)
     k [].
 
-End replicate. (* List.replicate *)
+End repeat. (* List.repeat *)
 
-(* [replicate n a] is [a] repeated [n] times. [Nat0.Fast.Zero] gives [Nil]; a
+(* [repeat n a] is [a] repeated [n] times. [Nat0.Fast.Zero] gives [Nil]; a
  * positive count is read from its bits, the lowest first: [block] holds [a]
  * as many times as the place of the bit, doubled at each bit, and is added
  * to the result where the bit is one, so the steps are as many as the bits.
  *)
-(* List.replicate *)
+(* List.repeat *)
 (* [\forall {A : \Universe}, \Nat0.Fast -> A -> \List[A]] *)
-Definition replicate := \fun {A : \Universe} (n : \Nat0.Fast) (a : A) .
+Definition repeat := \fun {A : \Universe} (n : \Nat0.Fast) (a : A) .
   match n with
   | Nat0.Fast.Zero       => []
   | Nat0.Fast.Positive p =>
@@ -1152,7 +1152,7 @@ Definition inclusive := \fun (start : \Nat0.Fast) (stop : \Nat0.Fast) .
           | (k \product r) => ((\increment k) \product (k :: r))
           end)
         (start \product [])
-        (replicate (Nat0.Fast.sub.saturating (\increment stop) start) Unit.introduction))).
+        (repeat (Nat0.Fast.sub.saturating (\increment stop) start) Unit.introduction))).
 
 End range. (* List.range *)
 
@@ -1172,7 +1172,7 @@ Definition range := \fun (start : \Nat0.Fast) (stop : \Nat0.Fast) .
           | (k \product r) => ((\increment k) \product (k :: r))
           end)
         (start \product [])
-        (replicate (Nat0.Fast.sub.saturating stop start) Unit.introduction))).
+        (repeat (Nat0.Fast.sub.saturating stop start) Unit.introduction))).
 
 Module maximum. (* List.maximum *)
 
@@ -5075,11 +5075,11 @@ Qed.
 
 End splitting. (* List.Law.splitting *)
 
-Module replication. (* List.Law.replication *)
+Module repeating. (* List.Law.repeating *)
 
-Module nat. (* List.Law.replication.nat *)
+Module nat. (* List.Law.repeating.nat *)
 
-(* The loop of [replicate.nat] moves one [a] from its accumulator to the front. *)
+(* The loop of [repeat.nat] moves one [a] from its accumulator to the front. *)
 #[local]
 Lemma loop
   : \forall {A : \Universe} (a : A) (j : \Nat) (r : \List[A]),
@@ -5105,62 +5105,62 @@ Proof.
     ipso (IH (a :: r)).
 Qed.
 
-Module case. (* List.Law.replication.nat.case *)
+Module case. (* List.Law.repeating.nat.case *)
 
-(* List.Law.replication.nat.case.base *)
-Theorem base : \forall {A : \Universe} (a : A), replicate.nat Nat.One a = a :: [].
+(* List.Law.repeating.nat.case.base *)
+Theorem base : \forall {A : \Universe} (a : A), repeat.nat Nat.One a = a :: [].
 Proof.
   intros A a.
   quod idem est.
 Qed.
 
-(* List.Law.replication.nat.case.recurrence *)
+(* List.Law.repeating.nat.case.recurrence *)
 Theorem recurrence
   : \forall {A : \Universe} (k : \Nat) (a : A),
-      replicate.nat (Nat.Successor k) a = a :: replicate.nat k a.
+      repeat.nat (Nat.Successor k) a = a :: repeat.nat k a.
 Proof.
   intros A k a.
-  ipso (replication.nat.loop a k []).
+  ipso (repeating.nat.loop a k []).
 Qed.
 
-End case. (* List.Law.replication.nat.case *)
+End case. (* List.Law.repeating.nat.case *)
 
-End nat. (* List.Law.replication.nat *)
+End nat. (* List.Law.repeating.nat *)
 
-Module case. (* List.Law.replication.case *)
+Module case. (* List.Law.repeating.case *)
 
-(* List.Law.replication.case.base *)
-Theorem base : \forall {A : \Universe} (a : A), replicate Nat0.Fast.Zero a = [].
+(* List.Law.repeating.case.base *)
+Theorem base : \forall {A : \Universe} (a : A), repeat Nat0.Fast.Zero a = [].
 Proof.
   intros A a.
   quod idem est.
 Qed.
 
-End case. (* List.Law.replication.case *)
+End case. (* List.Law.repeating.case *)
 
-(* [replicate] reads its count from the bits; [replicate.nat] walks it in unary. *)
-(* List.Law.replication.specification *)
+(* [repeat] reads its count from the bits; [repeat.nat] walks it in unary. *)
+(* List.Law.repeating.specification *)
 Theorem specification
   : \forall {A : \Universe} (q : \Nat.Fast) (a : A),
-      replicate (q \into \Nat0.Fast) a = replicate.nat (q \into \Nat) a.
+      repeat (q \into \Nat0.Fast) a = repeat.nat (q \into \Nat) a.
 Proof.
   intros A q a.
   lemma split
     : \forall (m : \Nat) (k : \Nat),
-        replicate.nat (m \add k) a = concat (replicate.nat m a) (replicate.nat k a).
+        repeat.nat (m \add k) a = concat (repeat.nat m a) (repeat.nat k a).
   {
     intros m k.
     match m with | One | Successor (m' by IH) end by Nat.induction.
-    - ipso (replication.nat.case.recurrence k a).
-    - euclid replicate.nat ((Nat.Successor m') \add k) a
-        = replicate.nat (Nat.Successor (m' \add k)) a       per definitionem
-        = a :: replicate.nat (m' \add k) a
-            per replication.nat.case.recurrence (m' \add k) a
-        = a :: concat (replicate.nat m' a) (replicate.nat k a) per IH
-        = concat (a :: replicate.nat m' a) (replicate.nat k a)
-            per concatenation.case.recurrence a (replicate.nat m' a) (replicate.nat k a)
-        = concat (replicate.nat (Nat.Successor m') a) (replicate.nat k a)
-            per replication.nat.case.recurrence m' a.
+    - ipso (repeating.nat.case.recurrence k a).
+    - euclid repeat.nat ((Nat.Successor m') \add k) a
+        = repeat.nat (Nat.Successor (m' \add k)) a       per definitionem
+        = a :: repeat.nat (m' \add k) a
+            per repeating.nat.case.recurrence (m' \add k) a
+        = a :: concat (repeat.nat m' a) (repeat.nat k a) per IH
+        = concat (a :: repeat.nat m' a) (repeat.nat k a)
+            per concatenation.case.recurrence a (repeat.nat m' a) (repeat.nat k a)
+        = concat (repeat.nat (Nat.Successor m') a) (repeat.nat k a)
+            per repeating.nat.case.recurrence m' a.
   }
   lemma doubling
     : \forall (p : \Nat.Fast) (m : \Nat) (r : \List[A]),
@@ -5170,8 +5170,8 @@ Proof.
           | Nat.Fast.AppendZero b => go b (block ++ block) r
           | Nat.Fast.AppendOne b  => go b (block ++ block) (block ++ r)
           end)
-          p (replicate.nat m a) r
-        = replicate.nat ((p \into \Nat) \mul m) a ++ r.
+          p (repeat.nat m a) r
+        = repeat.nat ((p \into \Nat) \mul m) a ++ r.
   {
     intro p.
     match p with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end
@@ -5190,10 +5190,10 @@ Proof.
       quod idem est.
     - intros m r.
       leibniz (symm (split m m)) in |- *.
-      leibniz (IH (m \add m) (replicate.nat m a ++ r)) in |- *.
+      leibniz (IH (m \add m) (repeat.nat m a ++ r)) in |- *.
       leibniz (symm (concatenation.associativity
-                      (replicate.nat ((b \into \Nat) \mul (m \add m)) a)
-                      (replicate.nat m a) r)) in |- *.
+                      (repeat.nat ((b \into \Nat) \mul (m \add m)) a)
+                      (repeat.nat m a) r)) in |- *.
       leibniz (symm (split ((b \into \Nat) \mul (m \add m)) m)) in |- *.
       leibniz (Nat.Law.multiplication.left.distributivity.over.addition
                 (b \into \Nat) m m) in |- *.
@@ -5207,44 +5207,44 @@ Proof.
   let proof d := doubling q Nat.One [].
   leibniz
     -> (Nat.Law.multiplication.right.identity (q \into \Nat)),
-    -> (concatenation.right.identity (replicate.nat (q \into \Nat) a))
+    -> (concatenation.right.identity (repeat.nat (q \into \Nat) a))
     in d.
   ipso d.
 Qed.
 
-(* A positive count is [replicate.nat] of it, which adds one element for each step of the
+(* A positive count is [repeat.nat] of it, which adds one element for each step of the
  * count.
  *)
-(* List.Law.replication.length *)
+(* List.Law.repeating.length *)
 Theorem length
-  : \forall {A : \Universe} (n : \Nat0.Fast) (a : A), \cardinality (replicate n a) = n.
+  : \forall {A : \Universe} (n : \Nat0.Fast) (a : A), \cardinality (repeat n a) = n.
 Proof.
   intros A n a.
   match n with | Zero | Positive q end; try? [quod idem est].
   lemma counting
     : \forall (k : \Nat),
-        \cardinality (replicate.nat k a) = (k \into \Nat.Fast \into \Nat0.Fast).
+        \cardinality (repeat.nat k a) = (k \into \Nat.Fast \into \Nat0.Fast).
   {
     intro k.
     match k with | One | Successor (k' by IH) end by Nat.induction.
     - quod idem est.
     - leibniz
-        -> (replication.nat.case.recurrence k' a),
-        -> (length.case.recurrence a (replicate.nat k' a)),
+        -> (repeating.nat.case.recurrence k' a),
+        -> (length.case.recurrence a (repeat.nat k' a)),
         -> IH
         in |- *.
       quod idem est.
   }
   leibniz (symm (Nat0.Fast.Law.conversion.from.nat.fast.computation q)) in |- *.
   leibniz
-    -> (replication.specification q a),
+    -> (repeating.specification q a),
     -> (counting (q \into \Nat)),
     -> (Nat.Fast.Law.conversion.section q)
     in |- *.
   quod idem est.
 Qed.
 
-End replication. (* List.Law.replication *)
+End repeating. (* List.Law.repeating *)
 
 Module summation. (* List.Law.summation *)
 
@@ -5517,13 +5517,13 @@ End over. (* List.Law.counting.additivity.over *)
 
 End additivity. (* List.Law.counting.additivity *)
 
-(* A positive count is [replicate.nat] of it, each step of which adds one [a], counted or not as
+(* A positive count is [repeat.nat] of it, each step of which adds one [a], counted or not as
  * [p a] says.
  *)
-(* List.Law.counting.replication *)
-Theorem replication
+(* List.Law.counting.repeating *)
+Theorem repeating
   : \forall {A : \Universe} (p : A -> \Bool) (n : \Nat0.Fast) (a : A),
-      count p (replicate n a) = Support.iverson Nat0.Fast.Zero n (p a).
+      count p (repeat n a) = Support.iverson Nat0.Fast.Zero n (p a).
 Proof.
   intros A p n a.
   match (p a) with | | end |- c.
@@ -5534,26 +5534,26 @@ Proof.
     leibniz (symm (Nat0.Fast.Law.conversion.from.nat.fast.computation q)) in |- *.
     lemma counted
       : \forall (k : \Nat),
-          count p (replicate.nat k a) = (k \into \Nat.Fast \into \Nat0.Fast).
+          count p (repeat.nat k a) = (k \into \Nat.Fast \into \Nat0.Fast).
     {
       intro k.
       match k with | One | Successor (k' by IH) end by Nat.induction.
       - leibniz
-          -> (replication.nat.case.base a),
+          -> (repeating.nat.case.base a),
           -> (counting.case.recurrence p a []),
           -> c
           in |- *.
         quod idem est.
       - leibniz
-          -> (replication.nat.case.recurrence k' a),
-          -> (counting.case.recurrence p a (replicate.nat k' a)),
+          -> (repeating.nat.case.recurrence k' a),
+          -> (counting.case.recurrence p a (repeat.nat k' a)),
           -> c,
           -> IH
           in |- *.
         quod idem est.
     }
     leibniz
-      -> (replication.specification q a),
+      -> (repeating.specification q a),
       -> (counted (q \into \Nat)),
       -> (Nat.Fast.Law.conversion.section q)
       in |- *.
@@ -5562,26 +5562,26 @@ Proof.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
     match n with | Zero | Positive q end; try? [quod idem est].
-    lemma uncounted : \forall (k : \Nat), count p (replicate.nat k a) = 0.
+    lemma uncounted : \forall (k : \Nat), count p (repeat.nat k a) = 0.
     {
       intro k.
       match k with | One | Successor (k' by IH) end by Nat.induction.
       - leibniz
-          -> (replication.nat.case.base a),
+          -> (repeating.nat.case.base a),
           -> (counting.case.recurrence p a []),
           -> c
           in |- *.
         quod idem est.
       - leibniz
-          -> (replication.nat.case.recurrence k' a),
-          -> (counting.case.recurrence p a (replicate.nat k' a)),
+          -> (repeating.nat.case.recurrence k' a),
+          -> (counting.case.recurrence p a (repeat.nat k' a)),
           -> c,
           -> IH
           in |- *.
         quod idem est.
     }
     leibniz (symm (Nat0.Fast.Law.conversion.from.nat.fast.computation q)) in |- *.
-    leibniz (replication.specification q a) in |- *.
+    leibniz (repeating.specification q a) in |- *.
     ipso (uncounted (q \into \Nat)).
 Qed.
 
@@ -9239,13 +9239,13 @@ Lemma ascent
           | []      => []
           | _ :: l' => n :: go l' (\increment n)
           end)
-          (replicate (Nat0.Fast.sub.saturating stop start) Unit.introduction) start.
+          (repeat (Nat0.Fast.sub.saturating stop start) Unit.introduction) start.
 Proof.
   intros start stop.
   apply \delta-reduction range to |- *.
   apply \beta-reduction to |- *.
   leibniz
-    (enumeration.walk (replicate (Nat0.Fast.sub.saturating stop start) Unit.introduction) start [])
+    (enumeration.walk (repeat (Nat0.Fast.sub.saturating stop start) Unit.introduction) start [])
     in |- *.
   ipso (trans (congru reverse, (concatenation.right.identity _)), (reversal.involution _)).
 Qed.
@@ -9277,9 +9277,9 @@ Proof.
       ipso (length.case.recurrence n _).
   }
   leibniz (enumeration.ascent start stop) in |- *.
-  leibniz (&walk (replicate (Nat0.Fast.sub.saturating stop start) Unit.introduction) start)
+  leibniz (&walk (repeat (Nat0.Fast.sub.saturating stop start) Unit.introduction) start)
     in |- *.
-  let proof facto := replication.length (Nat0.Fast.sub.saturating stop start) Unit.introduction.
+  let proof facto := repeating.length (Nat0.Fast.sub.saturating stop start) Unit.introduction.
   ipso facto.
 Qed.
 
@@ -9386,8 +9386,8 @@ Proof.
   }
   leibniz (enumeration.ascent start stop) in |- *.
   let proof w
-    := &walk (replicate (Nat0.Fast.sub.saturating stop start) Unit.introduction) start i.
-  let proof count := replication.length (Nat0.Fast.sub.saturating stop start) Unit.introduction.
+    := &walk (repeat (Nat0.Fast.sub.saturating stop start) Unit.introduction) start i.
+  let proof count := repeating.length (Nat0.Fast.sub.saturating stop start) Unit.introduction.
   leibniz &count in w.
   match (Closure.Reflexive.Law.totality start stop) with | below | above end.
   - lemma reach : start \add Nat0.Fast.sub.saturating stop start = stop.
@@ -9579,8 +9579,8 @@ Proof.
     -> up,
     -> whole
     in |- *.
-  let proof g := gauss (replicate ((\increment p) \into \Nat0.Fast) Unit.introduction) 0.
-  let proof count := replication.length ((\increment p) \into \Nat0.Fast) Unit.introduction.
+  let proof g := gauss (repeat ((\increment p) \into \Nat0.Fast) Unit.introduction) 0.
+  let proof count := repeating.length ((\increment p) \into \Nat0.Fast) Unit.introduction.
   leibniz &count in g.
   match (Nat0.Fast.Law.addition.identity 0) with | zero _ end.
   match (Nat0.Fast.Law.addition.identity ((\increment p) \into \Nat0.Fast)) with | left _ end.
@@ -9596,7 +9596,7 @@ Proof.
           | []      => []
           | _ :: l' => n :: go l' (\increment n)
           end)
-          (replicate ((\increment p) \into \Nat0.Fast) Unit.introduction) 0)).
+          (repeat ((\increment p) \into \Nat0.Fast) Unit.introduction) 0)).
   ipso (trans doubled, (cancellation _ _ g)).
 Qed.
 
