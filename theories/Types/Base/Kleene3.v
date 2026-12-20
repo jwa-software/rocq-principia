@@ -139,8 +139,10 @@ Definition precedes := \fun (v1 : Kleene3) (v2 : Kleene3) .
   end.
 
 
+Module Proposition. (* Kleene3.Proposition *)
+
 (* The strict truth order, [false < unknown < true]. *)
-(* Kleene3.TruthPrecedes *)
+(* Kleene3.Proposition.TruthPrecedes *)
 (* [Kleene3 -> Kleene3 -> \Prop] *)
 Definition TruthPrecedes := \fun (v1 : Kleene3) (v2 : Kleene3) .
   match v1 with
@@ -159,52 +161,54 @@ Definition TruthPrecedes := \fun (v1 : Kleene3) (v2 : Kleene3) .
       end
   end.
 
-#[global]
-Notation "v1 < v2" := (TruthPrecedes v1 v2) (only parsing)
-  : principia_kleene3_scope.
-
 (* The truth order, [false <= unknown <= true]. *)
-(* Kleene3.TruthPrecedesOrEqualTo *)
+(* Kleene3.Proposition.TruthPrecedesOrEqualTo *)
 (* [Kleene3 -> Kleene3 -> \Prop] *)
 Definition TruthPrecedesOrEqualTo := Closure.Reflexive TruthPrecedes.
-
-#[global]
-Notation "v1 <= v2" := (TruthPrecedesOrEqualTo v1 v2) (only parsing)
-  : principia_kleene3_scope.
-
-#[global]
-Notation "v1 > v2" := (TruthPrecedes v2 v1) (only parsing)
-  : principia_kleene3_scope.
-#[global]
-Notation "v1 >= v2" := (TruthPrecedesOrEqualTo v2 v1) (only parsing)
-  : principia_kleene3_scope.
-
-#[global]
-Notation "'(<)'" := TruthPrecedes (only parsing)
-  : principia_kleene3_scope.
-#[global]
-Notation "'(>)'" := (\swap TruthPrecedes) (only parsing)
-  : principia_kleene3_scope.
-#[global]
-Notation "'(<=)'" := TruthPrecedesOrEqualTo (only parsing)
-  : principia_kleene3_scope.
-#[global]
-Notation "'(>=)'" := (\swap TruthPrecedesOrEqualTo) (only parsing)
-  : principia_kleene3_scope.
 
 (* The information order: [unknown] lies below the two known values, which
  * are not comparable, so the order is not total.
  *)
-(* Kleene3.InformationPrecedesOrEqualTo *)
+(* Kleene3.Proposition.InformationPrecedesOrEqualTo *)
 (* [Kleene3 -> Kleene3 -> \Prop] *)
 Definition InformationPrecedesOrEqualTo := \fun (v1 : Kleene3) (v2 : Kleene3) .
   v1 = unknown \Disjunction v1 = v2.
 
+End Proposition. (* Kleene3.Proposition *)
+
 #[global]
-Notation "v1 [= v2" := (InformationPrecedesOrEqualTo v1 v2) (only parsing)
+Notation "v1 < v2" := (Proposition.TruthPrecedes v1 v2) (only parsing)
+  : principia_kleene3_scope.
+
+#[global]
+Notation "v1 <= v2" := (Proposition.TruthPrecedesOrEqualTo v1 v2) (only parsing)
+  : principia_kleene3_scope.
+
+#[global]
+Notation "v1 > v2" := (Proposition.TruthPrecedes v2 v1) (only parsing)
   : principia_kleene3_scope.
 #[global]
-Notation "( [= )" := InformationPrecedesOrEqualTo (only parsing)
+Notation "v1 >= v2" := (Proposition.TruthPrecedesOrEqualTo v2 v1) (only parsing)
+  : principia_kleene3_scope.
+
+#[global]
+Notation "'(<)'" := Proposition.TruthPrecedes (only parsing)
+  : principia_kleene3_scope.
+#[global]
+Notation "'(>)'" := (\swap Proposition.TruthPrecedes) (only parsing)
+  : principia_kleene3_scope.
+#[global]
+Notation "'(<=)'" := Proposition.TruthPrecedesOrEqualTo (only parsing)
+  : principia_kleene3_scope.
+#[global]
+Notation "'(>=)'" := (\swap Proposition.TruthPrecedesOrEqualTo) (only parsing)
+  : principia_kleene3_scope.
+
+#[global]
+Notation "v1 [= v2" := (Proposition.InformationPrecedesOrEqualTo v1 v2) (only parsing)
+  : principia_kleene3_scope.
+#[global]
+Notation "( [= )" := Proposition.InformationPrecedesOrEqualTo (only parsing)
   : principia_kleene3_scope.
 
 Module Law. (* Kleene3.Law *)
@@ -490,10 +494,10 @@ Proof.
   - match v1 with | true | unknown | false end;
       match v2 with | true | unknown | false end;
       unfold precedes in h;
-      unfold TruthPrecedes in |- *; try [ipso \verum | ex h quodlibet].
+      unfold Proposition.TruthPrecedes in |- *; try [ipso \verum | ex h quodlibet].
   - match v1 with | true | unknown | false end;
       match v2 with | true | unknown | false end;
-      unfold TruthPrecedes in h;
+      unfold Proposition.TruthPrecedes in h;
       unfold precedes in |- *; try [quod idem est | ex h quodlibet].
 Qed.
 
@@ -503,7 +507,7 @@ End strict. (* Kleene3.Law.truth.strict *)
 Theorem bottom : \forall (v : Kleene3), false <= v.
 Proof.
   intros v.
-  unfold TruthPrecedesOrEqualTo, Closure.Reflexive in |- *.
+  unfold Proposition.TruthPrecedesOrEqualTo, Closure.Reflexive in |- *.
   match v with | true | unknown | false end; simpl;
     try [ipso (_ \disj \verum) | ipso ((refl false) \disj _)].
 Qed.
@@ -512,7 +516,7 @@ Qed.
 Theorem top : \forall (v : Kleene3), v <= true.
 Proof.
   intros v.
-  unfold TruthPrecedesOrEqualTo, Closure.Reflexive in |- *.
+  unfold Proposition.TruthPrecedesOrEqualTo, Closure.Reflexive in |- *.
   match v with | true | unknown | false end; simpl;
     try [ipso (_ \disj \verum) | ipso ((refl true) \disj _)].
 Qed.
@@ -653,7 +657,7 @@ Existing Instance Kleene3.Kleene3_ordered.
 
 #[export]
 Instance Kleene3_information_partial_order
-  : Order.Partial Kleene3.InformationPrecedesOrEqualTo :=
+  : Order.Partial Kleene3.Proposition.InformationPrecedesOrEqualTo :=
   {| Order.Partial.pre_order :=
       {| Order.Pre.reflexivity :=
           {| Reflexive.reflexivity := Kleene3.Law.information.reflexivity |}
@@ -665,7 +669,7 @@ Instance Kleene3_information_partial_order
 (* In the truth order [false] is below every value, and every value is below [true]. *)
 #[export]
 Instance Kleene3_min_max_bounded_lattice
-  : Lattice.Bounded (Closure.Reflexive Kleene3.TruthPrecedes) (\min) (\max)
+  : Lattice.Bounded (Closure.Reflexive Kleene3.Proposition.TruthPrecedes) (\min) (\max)
       Kleene3.false Kleene3.true :=
   {| Lattice.Bounded.bounded_below_lattice :=
       {| Lattice.Bounded.Below.lattice := Ordered.Law.lattice
@@ -676,5 +680,5 @@ Instance Kleene3_min_max_bounded_lattice
 
 #[export]
 Instance Kleene3_min_max_distributive_lattice
-  : Lattice.Distributive (Closure.Reflexive Kleene3.TruthPrecedes) (\min) (\max) :=
+  : Lattice.Distributive (Closure.Reflexive Kleene3.Proposition.TruthPrecedes) (\min) (\max) :=
   Ordered.Law.lattice.distributivity.

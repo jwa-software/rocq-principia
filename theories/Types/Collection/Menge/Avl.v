@@ -355,8 +355,10 @@ Definition ceiling
   | Menge.Avl.introduction m => \pi_1 \map (Map.Avl.ceiling a m)
   end.
 
+Module Proposition. (* Menge.Avl.Proposition *)
+
 (* [s] and [t] hold the same elements. *)
-(* Menge.Avl.EquivalentTo *)
+(* Menge.Avl.Proposition.EquivalentTo *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *   Ordered R -> Menge.Avl A -> Menge.Avl A -> \Prop]
  *)
@@ -364,6 +366,8 @@ Definition EquivalentTo
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A)
       (t : Avl A) .
   \forall (a : A), a \in s \Biconditional a \in t.
+
+End Proposition. (* Menge.Avl.Proposition *)
 
 (* Whether [s] and [t] hold the same elements. *)
 (* Menge.Avl.equal_to *)
@@ -481,10 +485,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : Avl A) (s' : Avl A),
-      EquivalentTo s s' -> EquivalentTo (insert a s) (insert a s').
+      Proposition.EquivalentTo s s' -> Proposition.EquivalentTo (insert a s) (insert a s').
 Proof.
   intros A E R O a s s' h.
-  unfold EquivalentTo in h |- *.
+  unfold Proposition.EquivalentTo in h |- *.
   intro b.
   let proof l := insertion.membership a b s.
   let proof r := insertion.membership a b s'.
@@ -592,10 +596,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (p : A -> \Bool) (s : Avl A) (s' : Avl A),
-      EquivalentTo s s' -> EquivalentTo (filter p s) (filter p s').
+      Proposition.EquivalentTo s s' -> Proposition.EquivalentTo (filter p s) (filter p s').
 Proof.
   intros A E R O p s s' h.
-  unfold EquivalentTo in h |- *.
+  unfold Proposition.EquivalentTo in h |- *.
   intro b.
   let proof l := filtering.membership p b s.
   let proof r := filtering.membership p b s'.
@@ -629,10 +633,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : Avl A) (s' : Avl A),
-      EquivalentTo s s' -> EquivalentTo (remove a s) (remove a s').
+      Proposition.EquivalentTo s s' -> Proposition.EquivalentTo (remove a s) (remove a s').
 Proof.
   intros A E R O a s s' h.
-  unfold EquivalentTo in h |- *.
+  unfold Proposition.EquivalentTo in h |- *.
   intro b.
   let proof l := removing.membership a b s.
   let proof r := removing.membership a b s'.
@@ -690,10 +694,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (s' : Avl A) (t : Avl A) (t' : Avl A),
-      EquivalentTo s s' -> EquivalentTo t t' -> EquivalentTo (union s t) (union s' t').
+      Proposition.EquivalentTo s s' -> Proposition.EquivalentTo t t' -> Proposition.EquivalentTo (union s t) (union s' t').
 Proof.
   intros A E R O s s' t t' es et.
-  unfold EquivalentTo in es, et |- *.
+  unfold Proposition.EquivalentTo in es, et |- *.
   intro b.
   let proof l := union.membership b s t.
   let proof r := union.membership b s' t'.
@@ -755,11 +759,11 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (s' : Avl A) (t : Avl A) (t' : Avl A),
-      EquivalentTo s s' -> EquivalentTo t t'
-      -> EquivalentTo (intersection s t) (intersection s' t').
+      Proposition.EquivalentTo s s' -> Proposition.EquivalentTo t t'
+      -> Proposition.EquivalentTo (intersection s t) (intersection s' t').
 Proof.
   intros A E R O s s' t t' es et.
-  unfold EquivalentTo in es, et |- *.
+  unfold Proposition.EquivalentTo in es, et |- *.
   intro b.
   let proof l := intersection.membership b s t.
   let proof r := intersection.membership b s' t'.
@@ -867,10 +871,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (s' : Avl A) (t : Avl A) (t' : Avl A),
-      EquivalentTo s s' -> EquivalentTo t t' -> EquivalentTo (difference s t) (difference s' t').
+      Proposition.EquivalentTo s s' -> Proposition.EquivalentTo t t' -> Proposition.EquivalentTo (difference s t) (difference s' t').
 Proof.
   intros A E R O s s' t t' es et.
-  unfold EquivalentTo in es, et |- *.
+  unfold Proposition.EquivalentTo in es, et |- *.
   intro b.
   let proof l := difference.membership b s t.
   let proof r := difference.membership b s' t'.
@@ -955,7 +959,7 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A),
-      EquivalentTo s t -> (s \into \List[A]) = (t \into \List[A]).
+      Proposition.EquivalentTo s t -> (s \into \List[A]) = (t \into \List[A]).
 Proof.
   intros A E R O s t h.
   lemma same
@@ -1005,7 +1009,7 @@ Module size. (* Menge.Avl.Law.size *)
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A),
-      EquivalentTo s t -> \cardinality s = \cardinality t.
+      Proposition.EquivalentTo s t -> \cardinality s = \cardinality t.
 Proof.
   intros A E R O s t h.
   leibniz
@@ -1097,10 +1101,10 @@ Module equivalence. (* Menge.Avl.Law.equivalence *)
 (* Menge.Avl.Law.equivalence.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A),
-      EquivalentTo s s.
+      Proposition.EquivalentTo s s.
 Proof.
   intros A E R O s.
-  unfold EquivalentTo in |- *.
+  unfold Proposition.EquivalentTo in |- *.
   intro a.
   ipso (Biconditional.Law.reflexivity (a \in s)).
 Qed.
@@ -1109,10 +1113,10 @@ Qed.
 Theorem symmetry
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A),
-      EquivalentTo s t -> EquivalentTo t s.
+      Proposition.EquivalentTo s t -> Proposition.EquivalentTo t s.
 Proof.
   intros A E R O s t h.
-  unfold EquivalentTo in h |- *.
+  unfold Proposition.EquivalentTo in h |- *.
   intro a.
   ipso (Biconditional.Law.symmetry (h a)).
 Qed.
@@ -1121,10 +1125,10 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A) (u : Avl A),
-      EquivalentTo s t -> EquivalentTo t u -> EquivalentTo s u.
+      Proposition.EquivalentTo s t -> Proposition.EquivalentTo t u -> Proposition.EquivalentTo s u.
 Proof.
   intros A E R O s t u st tu.
-  unfold EquivalentTo in st, tu |- *.
+  unfold Proposition.EquivalentTo in st, tu |- *.
   intro a.
   ipso (Biconditional.Law.transitivity (st a) (tu a)).
 Qed.
@@ -1137,7 +1141,7 @@ Module equality. (* Menge.Avl.Law.equality *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A),
-      equal_to s t = true \Biconditional EquivalentTo s t.
+      equal_to s t = true \Biconditional Proposition.EquivalentTo s t.
 Proof.
   intros A E R O s t.
   match s : Avl with | introduction m1 end.
@@ -1146,18 +1150,18 @@ Proof.
   divide et impera.
   - intro h.
     modus aequans r, h |- k.
-    unfold Map.Avl.EquivalentTo in k.
-    unfold EquivalentTo in |- *.
+    unfold Map.Avl.Proposition.EquivalentTo in k.
+    unfold Proposition.EquivalentTo in |- *.
     intro a.
     let proof e1 := membership_retrieval a m1.
     let proof e2 := membership_retrieval a m2.
     leibniz (k a) in e1.
     ipso (Biconditional.Law.transitivity e1 (Biconditional.Law.symmetry e2)).
   - intro h.
-    unfold EquivalentTo in h.
-    lemma k : Map.Avl.EquivalentTo m1 m2.
+    unfold Proposition.EquivalentTo in h.
+    lemma k : Map.Avl.Proposition.EquivalentTo m1 m2.
     {
-      unfold Map.Avl.EquivalentTo in |- *.
+      unfold Map.Avl.Proposition.EquivalentTo in |- *.
       intro a.
       let proof e := h a.
       match (Map.Avl.find a m1) with | | u end |- f1.
@@ -1228,7 +1232,7 @@ Existing Instance Menge.Avl.Menge_Avl_emptiable.
 #[export]
 Instance Menge_Avl_EquivalentTo_setoid
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Setoid (@Menge.Avl.EquivalentTo A E R O) :=
+      Setoid (@Menge.Avl.Proposition.EquivalentTo A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Setoid.reflexivity :=
           {| Reflexive.reflexivity := Menge.Avl.Law.equivalence.reflexivity |}
@@ -1241,7 +1245,7 @@ Instance Menge_Avl_EquivalentTo_setoid
 #[export]
 Instance Menge_Avl_EquivalentTo_setoid_decidable
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      \Setoid.Decidable (@Menge.Avl.EquivalentTo A E R O) :=
+      \Setoid.Decidable (@Menge.Avl.Proposition.EquivalentTo A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Setoid.Decidable.equal_to := @Menge.Avl.equal_to A E R O
       ; Setoid.Decidable.reflection := @Menge.Avl.Law.equality.reflection A E R O |}).

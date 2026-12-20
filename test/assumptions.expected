@@ -6,3 +6,4 @@
 * Inductives whose positivity is assumed: <none>
 * Inductives relying on indices not mattering:
     Principia.Core.Identity.Identity.T
+    Principia.Types.Former.Assert.Assert.T

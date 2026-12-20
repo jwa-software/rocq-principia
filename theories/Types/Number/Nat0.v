@@ -77,6 +77,28 @@ Notation "+ p" := (Positive p)
 #[local]
 Abbreviation two := (Nat.Successor Nat.One) (only parsing).
 
+Module Proposition. (* Nat0.Proposition *)
+
+(* [n] is [0]. *)
+(* Nat0.Proposition.Zero *)
+(* [\Nat0 -> \Prop] *)
+Definition Zero := \fun (n : \Nat0) .
+  match n with
+  | 0   => \Verum
+  | + _ => \Falsum
+  end.
+
+(* [n] is not [0]. *)
+(* Nat0.Proposition.Positive *)
+(* [\Nat0 -> \Prop] *)
+Definition Positive := \fun (n : \Nat0) .
+  match n with
+  | 0   => \Falsum
+  | + _ => \Verum
+  end.
+
+End Proposition. (* Nat0.Proposition *)
+
 (* Nat0.add *)
 (* [\Nat0 -> \Nat0 -> \Nat0] *)
 Definition add := \fun (m : \Nat0) (n : \Nat0) .

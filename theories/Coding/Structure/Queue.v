@@ -711,11 +711,7 @@ Abbreviation node := Tree.Heap.node.
 #[export]
 Abbreviation peek := Tree.Heap.peek.
 
-#[export]
-Abbreviation All := Tree.Heap.All.
-
-#[export]
-Abbreviation Ranked := Tree.Heap.Ranked.
+Module Proposition := Tree.Heap.Proposition. (* Queue.Priority.Proposition *)
 
 #[export]
 Abbreviation belongs_to := Tree.Heap.belongs_to.

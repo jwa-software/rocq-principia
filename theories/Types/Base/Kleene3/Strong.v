@@ -72,35 +72,35 @@ Instance Kleene3_or
 
 (* The orders once more, so that one scope writes a whole formula. *)
 #[global]
-Notation "v1 < v2" := (Kleene3.TruthPrecedes v1 v2) (only parsing)
+Notation "v1 < v2" := (Kleene3.Proposition.TruthPrecedes v1 v2) (only parsing)
   : principia_kleene3_strong_scope.
 #[global]
-Notation "v1 <= v2" := (Kleene3.TruthPrecedesOrEqualTo v1 v2) (only parsing)
+Notation "v1 <= v2" := (Kleene3.Proposition.TruthPrecedesOrEqualTo v1 v2) (only parsing)
   : principia_kleene3_strong_scope.
 #[global]
-Notation "v1 > v2" := (Kleene3.TruthPrecedes v2 v1) (only parsing)
+Notation "v1 > v2" := (Kleene3.Proposition.TruthPrecedes v2 v1) (only parsing)
   : principia_kleene3_strong_scope.
 #[global]
-Notation "v1 >= v2" := (Kleene3.TruthPrecedesOrEqualTo v2 v1) (only parsing)
+Notation "v1 >= v2" := (Kleene3.Proposition.TruthPrecedesOrEqualTo v2 v1) (only parsing)
   : principia_kleene3_strong_scope.
 
 #[global]
-Notation "'(<)'" := Kleene3.TruthPrecedes (only parsing)
+Notation "'(<)'" := Kleene3.Proposition.TruthPrecedes (only parsing)
   : principia_kleene3_strong_scope.
 #[global]
-Notation "'(<=)'" := Kleene3.TruthPrecedesOrEqualTo (only parsing)
+Notation "'(<=)'" := Kleene3.Proposition.TruthPrecedesOrEqualTo (only parsing)
   : principia_kleene3_strong_scope.
 #[global]
-Notation "'(>)'" := (\swap Kleene3.TruthPrecedes) (only parsing)
+Notation "'(>)'" := (\swap Kleene3.Proposition.TruthPrecedes) (only parsing)
   : principia_kleene3_strong_scope.
 #[global]
-Notation "'(>=)'" := (\swap Kleene3.TruthPrecedesOrEqualTo) (only parsing)
+Notation "'(>=)'" := (\swap Kleene3.Proposition.TruthPrecedesOrEqualTo) (only parsing)
   : principia_kleene3_strong_scope.
 #[global]
-Notation "v1 [= v2" := (Kleene3.InformationPrecedesOrEqualTo v1 v2) (only parsing)
+Notation "v1 [= v2" := (Kleene3.Proposition.InformationPrecedesOrEqualTo v1 v2) (only parsing)
   : principia_kleene3_strong_scope.
 #[global]
-Notation "( [= )" := Kleene3.InformationPrecedesOrEqualTo (only parsing)
+Notation "( [= )" := Kleene3.Proposition.InformationPrecedesOrEqualTo (only parsing)
   : principia_kleene3_strong_scope.
 
 #[local]

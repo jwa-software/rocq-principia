@@ -729,10 +729,10 @@ Lemma extension
     (g : Graph.Directed K)
       (u : K) (x : K)
       (w : K),
-      Graph.Directed.Reachable u x g -> Graph.Directed.Edge x w g -> Graph.Directed.Reachable u w g.
+      Graph.Directed.Proposition.Reachable u x g -> Graph.Directed.Proposition.Edge x w g -> Graph.Directed.Proposition.Reachable u w g.
 Proof.
   intros K E R O g u x w r e.
-  unfold Graph.Directed.Reachable in r |- *.
+  unfold Graph.Directed.Proposition.Reachable in r |- *.
   match r with | same | path end.
   - leibniz same in |- *.
     ipso (_ \disj (Closure.Transitive.Step _ x w e)).
@@ -750,28 +750,28 @@ Lemma soundness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (u : K)
       (p : (\List[K]) \Product (Menge.Ordered K)),
-      (\forall (v : K), v \in \pi_2 p -> Graph.Directed.Reachable u v g) ->
-      (\forall (v : K), v \in \pi_1 p -> Graph.Directed.Reachable u v g) ->
-      \forall (v : K), v \in search g p -> Graph.Directed.Reachable u v g.
+      (\forall (v : K), v \in \pi_2 p -> Graph.Directed.Proposition.Reachable u v g) ->
+      (\forall (v : K), v \in \pi_1 p -> Graph.Directed.Proposition.Reachable u v g) ->
+      \forall (v : K), v \in search g p -> Graph.Directed.Proposition.Reachable u v g.
 Proof.
   intros K E R O g u p.
   lemma step
     : \forall (q : (\List[K]) \Product (Menge.Ordered K)),
         (\forall (q' : (\List[K]) \Product (Menge.Ordered K)),
           Induced (<)%n0 (measure g) q' q ->
-          (\forall (v : K), v \in \pi_2 q' -> Graph.Directed.Reachable u v g) ->
-          (\forall (v : K), v \in \pi_1 q' -> Graph.Directed.Reachable u v g) ->
-          \forall (v : K), v \in search g q' -> Graph.Directed.Reachable u v g) ->
-        (\forall (v : K), v \in \pi_2 q -> Graph.Directed.Reachable u v g) ->
-        (\forall (v : K), v \in \pi_1 q -> Graph.Directed.Reachable u v g) ->
-        \forall (v : K), v \in search g q -> Graph.Directed.Reachable u v g.
+          (\forall (v : K), v \in \pi_2 q' -> Graph.Directed.Proposition.Reachable u v g) ->
+          (\forall (v : K), v \in \pi_1 q' -> Graph.Directed.Proposition.Reachable u v g) ->
+          \forall (v : K), v \in search g q' -> Graph.Directed.Proposition.Reachable u v g) ->
+        (\forall (v : K), v \in \pi_2 q -> Graph.Directed.Proposition.Reachable u v g) ->
+        (\forall (v : K), v \in \pi_1 q -> Graph.Directed.Proposition.Reachable u v g) ->
+        \forall (v : K), v \in search g q -> Graph.Directed.Proposition.Reachable u v g.
   {
     intros q IH visited listed v m.
     match q with | introduction todo s end.
     match todo with | | x rest end.
     - leibniz (searching.case.base g s) in m.
       ipso (visited v m).
-    - lemma later : \forall (w : K), w \in rest -> Graph.Directed.Reachable u w g.
+    - lemma later : \forall (w : K), w \in rest -> Graph.Directed.Proposition.Reachable u w g.
       {
         intros w c.
         ipso (listed w (_ \disj c)).
@@ -781,7 +781,7 @@ Proof.
         ipso (IH _ (Law1.measure.skipping g x rest s) visited later v m).
       + leibniz (searching.visiting g x rest s e) in m.
         lemma visited'
-          : \forall (w : K), w \in Menge.Ordered.insert x s -> Graph.Directed.Reachable u w g.
+          : \forall (w : K), w \in Menge.Ordered.insert x s -> Graph.Directed.Proposition.Reachable u w g.
         {
           intros w z.
           modus aequans (Menge.Ordered.Law.insertion.membership x w s), z |- d.
@@ -793,7 +793,7 @@ Proof.
         lemma listed'
           : \forall (w : K),
               w \in ((Graph.Directed.successors x g) \into \List[K]) ++ rest
-              -> Graph.Directed.Reachable u w g.
+              -> Graph.Directed.Proposition.Reachable u w g.
         {
           intros w c.
           modus aequans
@@ -801,7 +801,7 @@ Proof.
               ((Graph.Directed.successors x g) \into \List[K]) rest), c |- d.
           match d with | next | old end.
           - let proof edge
-              : Graph.Directed.Edge x w g
+              : Graph.Directed.Proposition.Edge x w g
               := modus aequans
                   (Menge.Ordered.Law.conversion.membership w
                     (Graph.Directed.successors x g)), next.
@@ -813,9 +813,9 @@ Proof.
   ipso
     (@WF.recursion ((\List[K]) \Product (Menge.Ordered K)) (Induced (<)%n0 (measure g))
       (\fun (q : (\List[K]) \Product (Menge.Ordered K)) .
-        (\forall (v : K), v \in \pi_2 q -> Graph.Directed.Reachable u v g) ->
-        (\forall (v : K), v \in \pi_1 q -> Graph.Directed.Reachable u v g) ->
-        \forall (v : K), v \in search g q -> Graph.Directed.Reachable u v g)
+        (\forall (v : K), v \in \pi_2 q -> Graph.Directed.Proposition.Reachable u v g) ->
+        (\forall (v : K), v \in \pi_1 q -> Graph.Directed.Proposition.Reachable u v g) ->
+        \forall (v : K), v \in search g q -> Graph.Directed.Proposition.Reachable u v g)
       (WF.induced.preservation (<)%n0 (measure g) Nat0_less_than_well_founded)
       step p).
 Qed.
@@ -831,12 +831,12 @@ Lemma completeness
       {O : Ordered R} (g : Graph.Directed K)
       (p : (\List[K]) \Product (Menge.Ordered K)),
       (\forall (w : K) (y : K),
-        w \in \pi_2 p -> Graph.Directed.Edge w y g ->
+        w \in \pi_2 p -> Graph.Directed.Proposition.Edge w y g ->
         y \in \pi_2 p \Disjunction y \in \pi_1 p) ->
       (\forall (v : K), v \in \pi_2 p -> v \in search g p)
       \Conjunction (\forall (v : K), v \in \pi_1 p -> v \in search g p)
       \Conjunction (\forall (w : K) (y : K),
-                      w \in search g p -> Graph.Directed.Edge w y g ->
+                      w \in search g p -> Graph.Directed.Proposition.Edge w y g ->
                       y \in search g p).
 Proof.
   intros K E R O g p.
@@ -845,20 +845,20 @@ Proof.
         (\forall (q' : (\List[K]) \Product (Menge.Ordered K)),
           Induced (<)%n0 (measure g) q' q ->
           (\forall (w : K) (y : K),
-            w \in \pi_2 q' -> Graph.Directed.Edge w y g ->
+            w \in \pi_2 q' -> Graph.Directed.Proposition.Edge w y g ->
             y \in \pi_2 q' \Disjunction y \in \pi_1 q') ->
           (\forall (v : K), v \in \pi_2 q' -> v \in search g q')
           \Conjunction (\forall (v : K), v \in \pi_1 q' -> v \in search g q')
           \Conjunction (\forall (w : K) (y : K),
-                          w \in search g q' -> Graph.Directed.Edge w y g ->
+                          w \in search g q' -> Graph.Directed.Proposition.Edge w y g ->
                           y \in search g q')) ->
         (\forall (w : K) (y : K),
-          w \in \pi_2 q -> Graph.Directed.Edge w y g ->
+          w \in \pi_2 q -> Graph.Directed.Proposition.Edge w y g ->
           y \in \pi_2 q \Disjunction y \in \pi_1 q) ->
         (\forall (v : K), v \in \pi_2 q -> v \in search g q)
         \Conjunction (\forall (v : K), v \in \pi_1 q -> v \in search g q)
         \Conjunction (\forall (w : K) (y : K),
-                        w \in search g q -> Graph.Directed.Edge w y g ->
+                        w \in search g q -> Graph.Directed.Proposition.Edge w y g ->
                         y \in search g q).
   {
     intros q IH closed.
@@ -879,7 +879,7 @@ Proof.
       + leibniz (searching.skipping g x rest s e) in |- *.
         lemma closed'
           : \forall (w : K) (y : K),
-              w \in s -> Graph.Directed.Edge w y g ->
+              w \in s -> Graph.Directed.Proposition.Edge w y g ->
               y \in s \Disjunction y \in rest.
         {
           intros w y z f.
@@ -928,7 +928,7 @@ Proof.
         }
         lemma closed'
           : \forall (w : K) (y : K),
-              w \in Menge.Ordered.insert x s -> Graph.Directed.Edge w y g ->
+              w \in Menge.Ordered.insert x s -> Graph.Directed.Proposition.Edge w y g ->
               y \in Menge.Ordered.insert x s
               \Disjunction y \in ((Graph.Directed.successors x g) \into \List[K]) ++ rest.
         {
@@ -969,12 +969,12 @@ Proof.
     (@WF.recursion ((\List[K]) \Product (Menge.Ordered K)) (Induced (<)%n0 (measure g))
       (\fun (q : (\List[K]) \Product (Menge.Ordered K)) .
         (\forall (w : K) (y : K),
-          w \in \pi_2 q -> Graph.Directed.Edge w y g ->
+          w \in \pi_2 q -> Graph.Directed.Proposition.Edge w y g ->
           y \in \pi_2 q \Disjunction y \in \pi_1 q) ->
         (\forall (v : K), v \in \pi_2 q -> v \in search g q)
         \Conjunction (\forall (v : K), v \in \pi_1 q -> v \in search g q)
         \Conjunction (\forall (w : K) (y : K),
-                        w \in search g q -> Graph.Directed.Edge w y g ->
+                        w \in search g q -> Graph.Directed.Proposition.Edge w y g ->
                         y \in search g q))
       (WF.induced.preservation (<)%n0 (measure g) Nat0_less_than_well_founded)
       step p).
@@ -988,20 +988,20 @@ Module reachability. (* Graph.Directed.Search.Depth.Law.reachability *)
 Theorem reflection
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (v : K) (g : Graph.Directed K),
-      Assert (test.reachable u v g) \Biconditional Graph.Directed.Reachable u v g.
+      Assert (test.reachable u v g) \Biconditional Graph.Directed.Proposition.Reachable u v g.
 Proof.
   intros K E R O u v g.
   divide et impera.
   - intro h.
     let proof m := modus aequans (Assert.Law.specification (test.reachable u v g)), h.
     lemma visited
-      : \forall (w : K), w \in (\empty : Menge.Ordered K) -> Graph.Directed.Reachable u w g.
+      : \forall (w : K), w \in (\empty : Menge.Ordered K) -> Graph.Directed.Proposition.Reachable u w g.
     {
       intros w z.
       ex (Menge.Ordered.Law.empty.membership w z) quodlibet.
     }
     lemma listed
-      : \forall (w : K), w \in (u :: []) -> Graph.Directed.Reachable u w g.
+      : \forall (w : K), w \in (u :: []) -> Graph.Directed.Proposition.Reachable u w g.
     {
       intros w c.
       match c with | same | z end.
@@ -1016,7 +1016,7 @@ Proof.
   - intro r.
     lemma closed
       : \forall (w : K) (y : K),
-          w \in (\empty : Menge.Ordered K) -> Graph.Directed.Edge w y g ->
+          w \in (\empty : Menge.Ordered K) -> Graph.Directed.Proposition.Edge w y g ->
           y \in (\empty : Menge.Ordered K) \Disjunction y \in (u :: []).
     {
       intros w y z f.
@@ -1033,21 +1033,21 @@ Proof.
     }
     lemma along
       : \forall (a : K) (b : K),
-          Closure.Transitive (\fun (x : K) (y : K) . Graph.Directed.Edge x y g) a b ->
+          Closure.Transitive (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g) a b ->
           a \in reachable.vertices u g -> b \in reachable.vertices u g.
     {
       ipso
-        (Closure.Transitive.induction K (\fun (x : K) (y : K) . Graph.Directed.Edge x y g)
+        (Closure.Transitive.induction K (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g)
           (\fun (a : K) (b : K) .
             a \in reachable.vertices u g -> b \in reachable.vertices u g)
           (\fun (a : K) (b : K) . \swap (closure a b))
-          (\fun (a : K) (b : K) (c : K) (f : Graph.Directed.Edge a b g)
-              (t : Closure.Transitive (\fun (x : K) (y : K) . Graph.Directed.Edge x y g) b c)
+          (\fun (a : K) (b : K) (c : K) (f : Graph.Directed.Proposition.Edge a b g)
+              (t : Closure.Transitive (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g) b c)
               (IH : b \in reachable.vertices u g -> c \in reachable.vertices u g)
               (z : a \in reachable.vertices u g) .
             IH (closure a b z f))).
     }
-    unfold Graph.Directed.Reachable in r.
+    unfold Graph.Directed.Proposition.Reachable in r.
     match r with | same | path end.
     + leibniz (symm same) in |- *.
       ipso (modus aequans (Assert.Law.specification (test.reachable u u g)), start).

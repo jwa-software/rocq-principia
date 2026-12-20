@@ -502,7 +502,7 @@ Definition precedes := \fun (x1 : Date) (x2 : Date) .
 (* Date.Precedes *)
 (* [Date -> Date -> \Prop] *)
 Definition Precedes := \fun (x1 : Date) (x2 : Date) .
-  Product.Precedes Nat.Fast.LessThan (Product.Precedes Month.Precedes Nat.Fast.LessThan)
+  Product.Proposition.Precedes Nat.Fast.LessThan (Product.Proposition.Precedes Month.Precedes Nat.Fast.LessThan)
     ((year x1) \product ((month x1) \product (day x1)))
     ((year x2) \product ((month x2) \product (day x2))).
 
@@ -3669,7 +3669,7 @@ Proof.
   {
     match d1 with | introduction y1 m1 d1 a1 end.
     match d2 with | introduction y2 m2 d2 a2 end.
-    unfold Product.Precedes, year, month, day in h.
+    unfold Product.Proposition.Precedes, year, month, day in h.
     unfold \pi_1, \pi_2 in h.
     match h : Disjunction with | introduction_left earlier | introduction_right rest end.
     - match earlier with | k e end.

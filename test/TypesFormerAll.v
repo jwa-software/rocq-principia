@@ -18,7 +18,7 @@ Example types_former_all_delivers_types
 
 Example types_former_all_delivers_assert
   : Assert true
-  := \verum.
+  := Assert.introduction.
 
 Example types_former_all_computes_option_map
   : Option.map (\not) (Some true) = Some false
@@ -107,7 +107,7 @@ Example types_former_all_computes_result_bind
   := Identity.reflexivity _.
 
 Example types_former_all_computes_sigma_witness
-  : Sigma.witness (Sigma.introduction true \verum : Sigma Bool (fun (b : Bool) . Assert b)) = true
+  : Sigma.witness (Sigma.introduction true Assert.introduction : Sigma Bool (fun (b : Bool) . Assert b)) = true
   := Identity.reflexivity _.
 
 Example types_former_all_delivers_option_functor

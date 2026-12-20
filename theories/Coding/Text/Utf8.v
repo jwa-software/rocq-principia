@@ -316,12 +316,12 @@ Instance Ascii_into_utf8
       \fun (a : Ascii) .
         match a with
         | Ascii.introduction (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) =>
-            Utf8.OneByte (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) \verum
+            Utf8.OneByte (Byte.introduction 0 b6 b5 b4 b3 b2 b1 b0) Assert.introduction
         | Ascii.introduction (Byte.introduction 1 b6 b5 b4 b3 b2 b1 b0) =>
             Utf8.TwoBytes
               (Byte.introduction 1 1 0 0 0 0 1 b6)
               (Byte.introduction 1 0 b5 b4 b3 b2 b1 b0)
-              \verum
+              Assert.introduction
         end |}.
 
 (* The code point of a character, U+0000 to U+10FFFF: the bits its bytes spell. *)
@@ -492,8 +492,8 @@ Module bytes := bytes. (* Utf8.test.bytes *)
 (* Utf8.test.digit *)
 (* [Utf8 -> \Bool] *)
 Definition digit := \fun (c : Utf8) .
-  (\not (precedes c (Utf8.OneByte 0x30%byte \verum))) \and
-    (\not (precedes (Utf8.OneByte 0x39%byte \verum) c)).
+  (\not (precedes c (Utf8.OneByte 0x30%byte Assert.introduction))) \and
+    (\not (precedes (Utf8.OneByte 0x39%byte Assert.introduction) c)).
 
 (* The letters of the English alphabet, [A] to [Z] in either case; other
  * alphabets have letters of their own.
@@ -504,15 +504,15 @@ Module en. (* Utf8.test.en *)
 (* Utf8.test.en.upper *)
 (* [Utf8 -> \Bool] *)
 Definition upper := \fun (c : Utf8) .
-  (\not (precedes c (Utf8.OneByte 0x41%byte \verum))) \and
-    (\not (precedes (Utf8.OneByte 0x5a%byte \verum) c)).
+  (\not (precedes c (Utf8.OneByte 0x41%byte Assert.introduction))) \and
+    (\not (precedes (Utf8.OneByte 0x5a%byte Assert.introduction) c)).
 
 (* The lower case letters [a] to [z], U+0061 to U+007A. *)
 (* Utf8.test.en.lower *)
 (* [Utf8 -> \Bool] *)
 Definition lower := \fun (c : Utf8) .
-  (\not (precedes c (Utf8.OneByte 0x61%byte \verum))) \and
-    (\not (precedes (Utf8.OneByte 0x7a%byte \verum) c)).
+  (\not (precedes c (Utf8.OneByte 0x61%byte Assert.introduction))) \and
+    (\not (precedes (Utf8.OneByte 0x7a%byte Assert.introduction) c)).
 
 (* The ASCII letters of either case; no other letter is one of them. *)
 (* Utf8.test.en.letter *)
@@ -527,9 +527,9 @@ End en. (* Utf8.test.en *)
 (* Utf8.test.whitespace *)
 (* [Utf8 -> \Bool] *)
 Definition whitespace := \fun (c : Utf8) .
-  (equal_to c (Utf8.OneByte 0x20%byte \verum)) \or
-    ((\not (precedes c (Utf8.OneByte 0x09%byte \verum))) \and
-      (\not (precedes (Utf8.OneByte 0x0d%byte \verum) c))).
+  (equal_to c (Utf8.OneByte 0x20%byte Assert.introduction)) \or
+    ((\not (precedes c (Utf8.OneByte 0x09%byte Assert.introduction))) \and
+      (\not (precedes (Utf8.OneByte 0x0d%byte Assert.introduction) c))).
 
 Module c0. (* Utf8.test.c0 *)
 
@@ -733,28 +733,28 @@ Proof.
     end.
     - match x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
       match b7 with | Zero | One end;
-        simpl p;
-        match p with end;
+        try? [ex (Assert.Law.absurdity p) quodlibet];
+        leibniz (Assert.Law.uniqueness _ p Assert.introduction) in |- *;
         quod idem est.
     - match x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
       match y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
       match b7 with | Zero | One end;
-        try? [simpl p; match p with end];
+        try? [ex (Assert.Law.absurdity p) quodlibet];
         match b6 with | Zero | One end;
-        try? [simpl p; match p with end];
+        try? [ex (Assert.Law.absurdity p) quodlibet];
         match b5 with | Zero | One end;
-        try? [simpl p; match p with end];
+        try? [ex (Assert.Law.absurdity p) quodlibet];
         match b4 with | Zero | One end;
         match b3 with | Zero | One end;
         match b2 with | Zero | One end;
         match b1 with | Zero | One end;
         match b0 with | Zero | One end;
-        try? [simpl p; match p with end];
+        try? [ex (Assert.Law.absurdity p) quodlibet];
         match y7 with | Zero | One end;
-        try? [simpl p; match p with end];
+        try? [ex (Assert.Law.absurdity p) quodlibet];
         match y6 with | Zero | One end;
-        simpl p;
-        match p with end;
+        try? [ex (Assert.Law.absurdity p) quodlibet];
+        leibniz (Assert.Law.uniqueness _ p Assert.introduction) in |- *;
         quod idem est.
     - quod idem est.
     - quod idem est.
@@ -856,36 +856,36 @@ Proof.
   end.
   - match x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     match x7 with | Zero | One end.
-    2: simpl p; match p with end.
+    2: ex (Assert.Law.absurdity p) quodlibet.
     quod idem est.
   - match x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     match y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
     match x7 with | Zero | One end.
-    1: simpl p; match p with end.
+    1: ex (Assert.Law.absurdity p) quodlibet.
     match x6 with | Zero | One end.
-    1: simpl p; match p with end.
+    1: ex (Assert.Law.absurdity p) quodlibet.
     match x5 with | Zero | One end.
-    2: simpl p; match p with end.
+    2: ex (Assert.Law.absurdity p) quodlibet.
     match x4 with | Zero | One end;
       match x3 with | Zero | One end;
       match x2 with | Zero | One end;
       match x1 with | Zero | One end;
       match y7 with | Zero | One end;
       match y6 with | Zero | One end;
-      simpl p;
-      match p with end;
+      try? [ex (Assert.Law.absurdity p) quodlibet];
+      leibniz (Assert.Law.uniqueness _ p Assert.introduction) in |- *;
       quod idem est.
   - match x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     match y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
     match z with | introduction z7 z6 z5 z4 z3 z2 z1 z0 end.
     match x7 with | Zero | One end.
-    1: simpl p; match p with end.
+    1: ex (Assert.Law.absurdity p) quodlibet.
     match x6 with | Zero | One end.
-    1: simpl p; match p with end.
+    1: ex (Assert.Law.absurdity p) quodlibet.
     match x5 with | Zero | One end.
-    1: simpl p; match p with end.
+    1: ex (Assert.Law.absurdity p) quodlibet.
     match x4 with | Zero | One end.
-    2: simpl p; match p with end.
+    2: ex (Assert.Law.absurdity p) quodlibet.
     match x3 with | Zero | One end;
       match x2 with | Zero | One end;
       match x1 with | Zero | One end;
@@ -893,27 +893,27 @@ Proof.
       match y7 with | Zero | One end;
       match y6 with | Zero | One end;
       match y5 with | Zero | One end;
-      try? [simpl p; match p with end];
+      try? [ex (Assert.Law.absurdity p) quodlibet];
       match z7 with | Zero | One end;
-      try? [simpl p; match p with end];
+      try? [ex (Assert.Law.absurdity p) quodlibet];
       match z6 with | Zero | One end;
-      simpl p;
-      match p with end;
+      try? [ex (Assert.Law.absurdity p) quodlibet];
+      leibniz (Assert.Law.uniqueness _ p Assert.introduction) in |- *;
       quod idem est.
   - match x with | introduction x7 x6 x5 x4 x3 x2 x1 x0 end.
     match y with | introduction y7 y6 y5 y4 y3 y2 y1 y0 end.
     match z with | introduction z7 z6 z5 z4 z3 z2 z1 z0 end.
     match w with | introduction w7 w6 w5 w4 w3 w2 w1 w0 end.
     match x7 with | Zero | One end.
-    1: simpl p; match p with end.
+    1: ex (Assert.Law.absurdity p) quodlibet.
     match x6 with | Zero | One end.
-    1: simpl p; match p with end.
+    1: ex (Assert.Law.absurdity p) quodlibet.
     match x5 with | Zero | One end.
-    1: simpl p; match p with end.
+    1: ex (Assert.Law.absurdity p) quodlibet.
     match x4 with | Zero | One end.
-    1: simpl p; match p with end.
+    1: ex (Assert.Law.absurdity p) quodlibet.
     match x3 with | Zero | One end.
-    2: simpl p; match p with end.
+    2: ex (Assert.Law.absurdity p) quodlibet.
     match x2 with | Zero | One end;
       match x1 with | Zero | One end;
       match x0 with | Zero | One end;
@@ -921,16 +921,16 @@ Proof.
       match y6 with | Zero | One end;
       match y5 with | Zero | One end;
       match y4 with | Zero | One end;
-      try? [simpl p; match p with end];
+      try? [ex (Assert.Law.absurdity p) quodlibet];
       match z7 with | Zero | One end;
-      try? [simpl p; match p with end];
+      try? [ex (Assert.Law.absurdity p) quodlibet];
       match z6 with | Zero | One end;
-      try? [simpl p; match p with end];
+      try? [ex (Assert.Law.absurdity p) quodlibet];
       match w7 with | Zero | One end;
-      try? [simpl p; match p with end];
+      try? [ex (Assert.Law.absurdity p) quodlibet];
       match w6 with | Zero | One end;
-      simpl p;
-      match p with end;
+      try? [ex (Assert.Law.absurdity p) quodlibet];
+      leibniz (Assert.Law.uniqueness _ p Assert.introduction) in |- *;
       quod idem est.
 Qed.
 
@@ -1195,14 +1195,14 @@ Module digit. (* Utf8.Law.classification.digit *)
 Theorem specification
   : \forall (c : Utf8),
       test.digit c = true
-        \Biconditional Utf8.OneByte 0x30%byte \verum <= c
-          \Conjunction c <= Utf8.OneByte 0x39%byte \verum.
+        \Biconditional Utf8.OneByte 0x30%byte Assert.introduction <= c
+          \Conjunction c <= Utf8.OneByte 0x39%byte Assert.introduction.
 Proof.
   intros c.
   unfold test.digit in |- *.
   ipso
     (classification.range.specification
-      (Utf8.OneByte 0x30%byte \verum) (Utf8.OneByte 0x39%byte \verum) c).
+      (Utf8.OneByte 0x30%byte Assert.introduction) (Utf8.OneByte 0x39%byte Assert.introduction) c).
 Qed.
 
 End digit. (* Utf8.Law.classification.digit *)
@@ -1213,14 +1213,14 @@ Module upper. (* Utf8.Law.classification.upper *)
 Theorem specification
   : \forall (c : Utf8),
       test.en.upper c = true
-        \Biconditional Utf8.OneByte 0x41%byte \verum <= c
-          \Conjunction c <= Utf8.OneByte 0x5a%byte \verum.
+        \Biconditional Utf8.OneByte 0x41%byte Assert.introduction <= c
+          \Conjunction c <= Utf8.OneByte 0x5a%byte Assert.introduction.
 Proof.
   intros c.
   unfold test.en.upper in |- *.
   ipso
     (classification.range.specification
-      (Utf8.OneByte 0x41%byte \verum) (Utf8.OneByte 0x5a%byte \verum) c).
+      (Utf8.OneByte 0x41%byte Assert.introduction) (Utf8.OneByte 0x5a%byte Assert.introduction) c).
 Qed.
 
 End upper. (* Utf8.Law.classification.upper *)
@@ -1231,14 +1231,14 @@ Module lower. (* Utf8.Law.classification.lower *)
 Theorem specification
   : \forall (c : Utf8),
       test.en.lower c = true
-        \Biconditional Utf8.OneByte 0x61%byte \verum <= c
-          \Conjunction c <= Utf8.OneByte 0x7a%byte \verum.
+        \Biconditional Utf8.OneByte 0x61%byte Assert.introduction <= c
+          \Conjunction c <= Utf8.OneByte 0x7a%byte Assert.introduction.
 Proof.
   intros c.
   unfold test.en.lower in |- *.
   ipso
     (classification.range.specification
-      (Utf8.OneByte 0x61%byte \verum) (Utf8.OneByte 0x7a%byte \verum) c).
+      (Utf8.OneByte 0x61%byte Assert.introduction) (Utf8.OneByte 0x7a%byte Assert.introduction) c).
 Qed.
 
 End lower. (* Utf8.Law.classification.lower *)
@@ -1277,26 +1277,26 @@ Module whitespace. (* Utf8.Law.classification.whitespace *)
 Theorem specification
   : \forall (c : Utf8),
       test.whitespace c = true
-      \Biconditional c = Utf8.OneByte 0x20%byte \verum
-        \Disjunction (Utf8.OneByte 0x09%byte \verum <= c
-                      \Conjunction c <= Utf8.OneByte 0x0d%byte \verum).
+      \Biconditional c = Utf8.OneByte 0x20%byte Assert.introduction
+        \Disjunction (Utf8.OneByte 0x09%byte Assert.introduction <= c
+                      \Conjunction c <= Utf8.OneByte 0x0d%byte Assert.introduction).
 Proof.
   intros c.
   let proof r
     := classification.range.specification
-      (Utf8.OneByte 0x09%byte \verum) (Utf8.OneByte 0x0d%byte \verum) c.
+      (Utf8.OneByte 0x09%byte Assert.introduction) (Utf8.OneByte 0x0d%byte Assert.introduction) c.
   unfold test.whitespace in |- *.
   unfold (\or) in |- *.
-  match (equal_to c (Utf8.OneByte 0x20%byte \verum)) with | | end |- e.
+  match (equal_to c (Utf8.OneByte 0x20%byte Assert.introduction)) with | | end |- e.
   - let proof s
-      := equality.reflection c (Utf8.OneByte 0x20%byte \verum).
+      := equality.reflection c (Utf8.OneByte 0x20%byte Assert.introduction).
     divide et impera.
     + intro t.
       ipso ((modus aequans s, e) \disj _).
     + intro d.
       quod idem est.
   - let proof s
-      := equality.reflection c (Utf8.OneByte 0x20%byte \verum).
+      := equality.reflection c (Utf8.OneByte 0x20%byte Assert.introduction).
     divide et impera.
     + intro t.
       ipso (_ \disj (modus aequans r, t)).
@@ -1326,11 +1326,11 @@ Proof.
       let proof b
         := Closure.Reflexive.Law.transitivity
           (R := Precedes)
-          (Utf8.OneByte 0x61%byte \verum) c (Utf8.OneByte 0x5a%byte \verum) low high.
+          (Utf8.OneByte 0x61%byte Assert.introduction) c (Utf8.OneByte 0x5a%byte Assert.introduction) low high.
       let proof r
         := Ordered.Law.order.reflection
           (R := Precedes)
-          (Utf8.OneByte 0x61%byte \verum) (Utf8.OneByte 0x5a%byte \verum).
+          (Utf8.OneByte 0x61%byte Assert.introduction) (Utf8.OneByte 0x5a%byte Assert.introduction).
       let proof f := modus aequans r, b.
       ex f quodlibet.
     + quod idem est.
@@ -2278,7 +2278,7 @@ Proof.
     {
       match x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
       match b7 with | Zero | One end.
-      - ex p quodlibet.
+      - ex (Assert.Law.absurdity p) quodlibet.
       - quod idem est.
     }
     euclid ((x :: y :: []) \into Option Utf8)
@@ -2304,18 +2304,18 @@ Proof.
     {
       match x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
       match b7 with | Zero | One end.
-      - ex p quodlibet.
+      - ex (Assert.Law.absurdity p) quodlibet.
       - quod idem est.
     }
     lemma two : ((x :: y :: []) \into Option Utf8) = None.
     {
       match x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
       match b7 with | Zero | One end.
-      - ex p quodlibet.
+      - ex (Assert.Law.absurdity p) quodlibet.
       - match b6 with | Zero | One end.
-        + ex p quodlibet.
+        + ex (Assert.Law.absurdity p) quodlibet.
         + match b5 with | Zero | One end.
-          * ex p quodlibet.
+          * ex (Assert.Law.absurdity p) quodlibet.
           * quod idem est.
     }
     euclid ((x :: y :: z :: []) \into Option Utf8)
@@ -2346,31 +2346,31 @@ Proof.
     {
       match x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
       match b7 with | Zero | One end.
-      - ex p quodlibet.
+      - ex (Assert.Law.absurdity p) quodlibet.
       - quod idem est.
     }
     lemma two : ((x :: y :: []) \into Option Utf8) = None.
     {
       match x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
       match b7 with | Zero | One end.
-      - ex p quodlibet.
+      - ex (Assert.Law.absurdity p) quodlibet.
       - match b6 with | Zero | One end.
-        + ex p quodlibet.
+        + ex (Assert.Law.absurdity p) quodlibet.
         + match b5 with | Zero | One end.
-          * ex p quodlibet.
+          * ex (Assert.Law.absurdity p) quodlibet.
           * quod idem est.
     }
     lemma three : ((x :: y :: z :: []) \into Option Utf8) = None.
     {
       match x with | introduction b7 b6 b5 b4 b3 b2 b1 b0 end.
       match b7 with | Zero | One end.
-      - ex p quodlibet.
+      - ex (Assert.Law.absurdity p) quodlibet.
       - match b6 with | Zero | One end.
-        + ex p quodlibet.
+        + ex (Assert.Law.absurdity p) quodlibet.
         + match b5 with | Zero | One end.
-          * ex p quodlibet.
+          * ex (Assert.Law.absurdity p) quodlibet.
           * match b4 with | Zero | One end.
-            -- ex p quodlibet.
+            -- ex (Assert.Law.absurdity p) quodlibet.
             -- quod idem est.
     }
     euclid ((x :: y :: z :: w :: []) \into Option Utf8)

@@ -904,7 +904,7 @@ Lemma option_unwrapping_or_guard
 Proof.
   intros c R f d r h.
   match c with | | end.
-  - ipso (_ \disj (Exists.introduction \verum h)).
+  - ipso (_ \disj (Exists.introduction Assert.introduction h)).
   - disj h, _.
 Qed.
 
@@ -3890,11 +3890,11 @@ Definition LessThan := \fun (x : T) (y : T) .
   let b := y \into F.Bits in
   match field.sign a, field.sign b with
   | Bit.Zero, Bit.Zero =>
-      Product.Precedes Nat0.Fast.LessThan Nat0.Fast.LessThan
+      Product.Proposition.Precedes Nat0.Fast.LessThan Nat0.Fast.LessThan
         ((field.exponent a) \product (field.significand.trailing a))
         ((field.exponent b) \product (field.significand.trailing b))
   | Bit.One, Bit.One =>
-      Product.Precedes Nat0.Fast.LessThan Nat0.Fast.LessThan
+      Product.Proposition.Precedes Nat0.Fast.LessThan Nat0.Fast.LessThan
         ((field.exponent b) \product (field.significand.trailing b))
         ((field.exponent a) \product (field.significand.trailing a))
   | Bit.Zero, Bit.One => \Falsum
@@ -5014,8 +5014,7 @@ Proof.
           -> short,
           -> &sub
           in |- *.
-        simpl.
-        ipso \verum.
+        ipso Assert.introduction.
       }
       unfold decode in |- *.
       leibniz (symm (Nat0.Fast.Law.conversion.from.nat.fast.computation r)) in |- *.
@@ -5145,8 +5144,7 @@ Proof.
                 \sub (F.width.significand.trailing \into Bin.Signed))).
       {
         leibniz normal in |- *.
-        simpl.
-        ipso \verum.
+        ipso Assert.introduction.
       }
       lemma facto
         : decode s (q \into \Nat0.Fast) trailing
@@ -5269,8 +5267,7 @@ Proof.
         lemma a : Assert (Representation.test.bounds.payload (r \into \Nat0.Fast)).
         {
           leibniz payload in |- *.
-          simpl.
-          ipso \verum.
+          ipso Assert.introduction.
         }
         lemma facto
           : decode s (q \into \Nat0.Fast) (r \into \Nat0.Fast)
@@ -6224,7 +6221,7 @@ Lemma guarding
 Proof.
   intros X x b f.
   match b with | | end.
-  - ipso (_ \disj (Exists.introduction \verum (refl _))).
+  - ipso (_ \disj (Exists.introduction Assert.introduction (refl _))).
   - ipso ((refl _) \disj _).
 Qed.
 
@@ -12629,7 +12626,7 @@ Lemma order
                                           ((p \into \Nat0.Fast \into Bin.Signed)
                                             \sub (F.bias \into Bin.Signed)
                                             \sub (F.width.significand.trailing \into Bin.Signed)))
-      -> Product.Precedes Nat0.Fast.LessThan Nat0.Fast.LessThan (E1 \product T1) (E2 \product T2)
+      -> Product.Proposition.Precedes Nat0.Fast.LessThan Nat0.Fast.LessThan (E1 \product T1) (E2 \product T2)
       -> (q1 < q2)%q.
 Proof.
   lemma integer_rearrangement
@@ -13024,7 +13021,7 @@ Lemma reversal
                                           ((p \into \Nat0.Fast \into Bin.Signed)
                                             \sub (F.bias \into Bin.Signed)
                                             \sub (F.width.significand.trailing \into Bin.Signed)))
-      -> Product.Precedes Nat0.Fast.LessThan Nat0.Fast.LessThan (E1 \product T1) (E2 \product T2)
+      -> Product.Proposition.Precedes Nat0.Fast.LessThan Nat0.Fast.LessThan (E1 \product T1) (E2 \product T2)
       -> (q2 < q1)%q.
 Proof.
   intros E1 T1 q1 E2 T2 q2 bound h1 h2 c.
@@ -13209,13 +13206,13 @@ Theorem specification
       totalOrder.LessThan x y
       = match field.sign (x \into F.Bits), field.sign (y \into F.Bits) with
         | Bit.Zero, Bit.Zero =>
-            Product.Precedes Nat0.Fast.LessThan Nat0.Fast.LessThan
+            Product.Proposition.Precedes Nat0.Fast.LessThan Nat0.Fast.LessThan
               ((field.exponent (x \into F.Bits))
                 \product (field.significand.trailing (x \into F.Bits)))
               ((field.exponent (y \into F.Bits))
                 \product (field.significand.trailing (y \into F.Bits)))
         | Bit.One, Bit.One =>
-            Product.Precedes Nat0.Fast.LessThan Nat0.Fast.LessThan
+            Product.Proposition.Precedes Nat0.Fast.LessThan Nat0.Fast.LessThan
               ((field.exponent (y \into F.Bits))
                 \product (field.significand.trailing (y \into F.Bits)))
               ((field.exponent (x \into F.Bits))
@@ -13601,12 +13598,12 @@ Proof.
     : \forall (q : \Nat.Fast) (n : \Nat0.Fast),
         Assert (Representation.test.bounds.payload n)
         -> \neg ((q <=> (F.bias :: 1)%nat_fast) = Comparison.Less)
-        -> Product.Precedes Nat0.Fast.LessThan Nat0.Fast.LessThan
+        -> Product.Proposition.Precedes Nat0.Fast.LessThan Nat0.Fast.LessThan
             (((F.bias :: 1)%nat_fast \into \Nat0.Fast) \product 0%nat0_fast)
             ((q \into \Nat0.Fast) \product n).
   {
     intros q n a l.
-    unfold Product.Precedes in |- *.
+    unfold Product.Proposition.Precedes in |- *.
     unfold \pi_1, \pi_2 in |- *.
     let proof t
       := Ordered.trichotomy ((F.bias :: 1)%nat_fast \into \Nat0.Fast) (q \into \Nat0.Fast).
@@ -13614,7 +13611,7 @@ Proof.
     - disj less, _.
     - match rest : Disjunction with | introduction_left same | introduction_right greater end.
       + match n : Nat0.Fast with | Zero | Positive t end.
-        * ex a quodlibet.
+        * ex (Assert.Law.absurdity a) quodlibet.
         * disj _, (same \conj (positive_order_positivity t)).
       + let proof c
           := modus aequans
@@ -13670,12 +13667,12 @@ Proof.
     : \forall (q : \Nat.Fast) (n : \Nat0.Fast),
         Assert (Representation.test.bounds.payload n)
         -> \neg ((q <=> (F.bias :: 1)%nat_fast) = Comparison.Less)
-        -> Product.Precedes Nat0.Fast.LessThan Nat0.Fast.LessThan
+        -> Product.Proposition.Precedes Nat0.Fast.LessThan Nat0.Fast.LessThan
             (((F.bias :: 1)%nat_fast \into \Nat0.Fast) \product 0%nat0_fast)
             ((q \into \Nat0.Fast) \product n).
   {
     intros q n a l.
-    unfold Product.Precedes in |- *.
+    unfold Product.Proposition.Precedes in |- *.
     unfold \pi_1, \pi_2 in |- *.
     let proof t
       := Ordered.trichotomy ((F.bias :: 1)%nat_fast \into \Nat0.Fast) (q \into \Nat0.Fast).
@@ -13683,7 +13680,7 @@ Proof.
     - disj less, _.
     - match rest : Disjunction with | introduction_left same | introduction_right greater end.
       + match n : Nat0.Fast with | Zero | Positive t end.
-        * ex a quodlibet.
+        * ex (Assert.Law.absurdity a) quodlibet.
         * disj _, (same \conj (positive_order_positivity t)).
       + let proof c
           := modus aequans
@@ -14007,7 +14004,7 @@ Proof.
       in l.
     let proof less := modus aequans (Ordered.Law.comparison.strict.specification _ _), l.
     let proof ordered
-      : Product.Precedes Nat0.Fast.LessThan Nat0.Fast.LessThan
+      : Product.Proposition.Precedes Nat0.Fast.LessThan Nat0.Fast.LessThan
           ((p \into \Nat0.Fast) \product t)
           (((F.bias :: 1)%nat_fast \into \Nat0.Fast) \product u)
       := less \disj _.
@@ -14109,7 +14106,7 @@ Proof.
       in l.
     let proof less := modus aequans (Ordered.Law.comparison.strict.specification _ _), l.
     let proof ordered
-      : Product.Precedes Nat0.Fast.LessThan Nat0.Fast.LessThan
+      : Product.Proposition.Precedes Nat0.Fast.LessThan Nat0.Fast.LessThan
           ((p \into \Nat0.Fast) \product t)
           (((F.bias :: 1)%nat_fast \into \Nat0.Fast) \product u)
       := less \disj _.

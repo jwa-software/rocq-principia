@@ -81,6 +81,7 @@ The tactic computes the left side:
 | Left side | The test holds | The test fails |
 |:---|:---|:---|
 | An equation | The two sides compute to the same term. | The two sides compute to two different constructors. |
+| A proposition that a value decides, as `Assert (f x)` | The value computes to the one at which the proposition holds: `true` for `Assert`. | The value computes to the one at which it fails: `false` for `Assert`. |
 | Another proposition | It computes to `Verum`. | It computes to `Falsum`. |
 
 So `true` is not the only value that a test can give. A law `(m <=> n) = Comparison.Less \Biconditional R m n` is a law of reflection too.
@@ -97,7 +98,7 @@ A line names the law in one of these forms:
 | `per reflexionem (Nat0.Law.primality.reflection 97%n0).` | `Nat0.Prime 97` | A law with its arguments, in parentheses. |
 | <code>per reflexionem r.</code> | `P 7%n0`, with `r : forall n : Nat0, Nat0.test.prime n = true <-> P n` in the context | An item of the context. |
 | `per reflexionem (Ordered.reflection (A := Nat0)).` | `Nat0.LessThan 3 5` | A law for each type with an instance of `Ordered`, with the type named, since its right side `R m n` does not tell it. The tactic finds the instance of `Nat0`. |
-| `per reflexionem Tree.Avl.Law.order.reflection.` | `Tree.Avl.Ordered R Tree.Avl.Leaf`, with `o : Ordered R` in the context | A law that takes an instance of a class. The tactic finds `o` in the context. |
+| `per reflexionem Tree.Avl.Law.order.reflection.` | `Tree.Avl.Proposition.Ordered R Tree.Avl.Leaf`, with `o : Ordered R` in the context | A law that takes an instance of a class. The tactic finds `o` in the context. |
 | `per reflexionem Nat0.Law.divisibility.reflection.` | `Nat0.Even 90` | The right side of the law is `Nat0.Divides d n`. `Nat0.Even 90` computes to `Nat0.Divides 2 90`. |
 
 The laws of the library are named `reflection`: the tests of the numbers, the membership of each collection, etc. Some of them:
@@ -111,7 +112,7 @@ The laws of the library are named `reflection`: the tests of the numbers, the me
 | `List.Law.membership.reflection` | `2%n0 \in (1%n0 :: 2%n0 :: 3%n0 :: [])%list`, `5%n0 \notin (1%n0 :: 2%n0 :: 3%n0 :: [])%list` |
 | `Comparable.Law.equality.reflection` | `Comparison.Less = Comparison.Less`, `\neg (Comparison.Less = Comparison.Equal)` |
 | `Sized.Law.empty.reflection` | `\cardinality ([] : \List[Nat0])%list = 0%nat0_fast` |
-| `Tree.Avl.Law.order.reflection` | `Tree.Avl.Ordered Nat0.LessThan (Tree.Avl.insert 2%n0 Tree.Avl.Leaf)` |
+| `Tree.Avl.Law.order.reflection` | `Tree.Avl.Proposition.Ordered Nat0.LessThan (Tree.Avl.insert 2%n0 Tree.Avl.Leaf)` |
 
 - `Comparable.Law.equality.reflection` reflects the equality of every type with an instance of `Comparable`.
 - `Nat0.Prime` has two laws. `Nat0.Fast.Law.conversion.primality.reflection` tests on a binary number; `Nat0.Law.primality.reflection` tests in `Nat0`, which is unary. See [Limits](#limits).
@@ -214,4 +215,4 @@ The header of [`theories/Core/Tactic/PER_REFLEXIONEM.v`](../../theories/Core/Tac
 
 ---
 
-*Last revision: 2026-12-19*
+*Last revision: 2026-12-21*

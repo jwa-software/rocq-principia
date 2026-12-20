@@ -53,24 +53,6 @@ Open Scope principia_nat0_fast_scope.
 
 Module Fixed. (* List.Fixed *)
 
-(* [n] is [0]. *)
-(* List.Fixed.Ended *)
-(* [\Nat0 -> \Prop] *)
-Definition Ended := \fun (n : \Nat0) .
-  match n with
-  | Nat0.Zero       => \Verum
-  | Nat0.Positive _ => \Falsum
-  end.
-
-(* [n] is not [0]. *)
-(* List.Fixed.Continued *)
-(* [\Nat0 -> \Prop] *)
-Definition Continued := \fun (n : \Nat0) .
-  match n with
-  | Nat0.Zero       => \Falsum
-  | Nat0.Positive _ => \Verum
-  end.
-
 (* A list of exactly [n] elements, all of type [A]: empty where [n] is [0],
  * else an element in front of a list of one fewer. [n] is the same in every
  * constructor's result, so that a list of a given length is taken apart
@@ -78,8 +60,8 @@ Definition Continued := \fun (n : \Nat0) .
  *)
 (* List.Fixed.T *)
 Inductive T | (n : \Nat0) (A : \Universe) : \Universe :=
-  | Nil  : Ended n -> T n A
-  | Cons : Continued n -> A -> T (Nat0.decrement.saturating n) A -> T n A.
+  | Nil  : Nat0.Proposition.Zero n -> T n A
+  | Cons : Nat0.Proposition.Positive n -> A -> T (Nat0.decrement.saturating n) A -> T n A.
 
 #[global]
 Arguments Nil {n} {A} & e.
@@ -119,14 +101,14 @@ Instance List_Fixed_emptiable
 (* List.Fixed.induction *)
 Definition induction
   : \forall (P : \forall (n : \Nat0) (A : \Universe), \List.Fixed[n, A] -> \Prop),
-      (\forall (n : \Nat0) (A : \Universe) (e : Ended n), P n A (Nil e)) ->
-      (\forall (n : \Nat0) (A : \Universe) (c : Continued n) (a : A)
+      (\forall (n : \Nat0) (A : \Universe) (e : Nat0.Proposition.Zero n), P n A (Nil e)) ->
+      (\forall (n : \Nat0) (A : \Universe) (c : Nat0.Proposition.Positive n) (a : A)
          (x : \List.Fixed[Nat0.decrement.saturating n, A]),
          P (Nat0.decrement.saturating n) A x -> P n A (Cons c a x)) ->
       \forall (n : \Nat0) (A : \Universe) (x : \List.Fixed[n, A]), P n A x
   := \fun (P : \forall (n : \Nat0) (A : \Universe), \List.Fixed[n, A] -> \Prop)
-      (base : \forall (n : \Nat0) (A : \Universe) (e : Ended n), P n A (Nil e))
-      (step : \forall (n : \Nat0) (A : \Universe) (c : Continued n) (a : A)
+      (base : \forall (n : \Nat0) (A : \Universe) (e : Nat0.Proposition.Zero n), P n A (Nil e))
+      (step : \forall (n : \Nat0) (A : \Universe) (c : Nat0.Proposition.Positive n) (a : A)
                 (x : \List.Fixed[Nat0.decrement.saturating n, A]),
                 P (Nat0.decrement.saturating n) A x -> P n A (Cons c a x)) .
       fix go (n : \Nat0) (A : \Universe) (x : \List.Fixed[n, A]) {struct x} : P n A x :=
@@ -277,8 +259,10 @@ Definition equal_to
                         (y : \List.Fixed[n, A]) .
   List.equal_to tester (x \into \List[A]) (y \into \List[A]).
 
+Module Proposition. (* List.Fixed.Proposition *)
+
 (* [x] comes before [y] when its elements come before those of [y] lexicographically. *)
-(* List.Fixed.Precedes *)
+(* List.Fixed.Proposition.Precedes *)
 (* [\forall {n : \Nat0} {A : \Universe},
  *    (A -> A -> \Prop) -> \List.Fixed[n, A] -> \List.Fixed[n, A] -> \Prop]
  *)
@@ -286,6 +270,8 @@ Definition Precedes
   := \fun {n : \Nat0} {A : \Universe} (R : A -> A -> \Prop) (x : \List.Fixed[n, A])
       (y : \List.Fixed[n, A]) .
   List.Proposition.Precedes R (x \into \List[A]) (y \into \List[A]).
+
+End Proposition. (* List.Fixed.Proposition *)
 
 (* List.Fixed.precedes *)
 (* [\forall {n : \Nat0} {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
@@ -368,7 +354,7 @@ Module case. (* List.Fixed.Law.mapping.case *)
 
 (* List.Fixed.Law.mapping.case.base *)
 Theorem base
-  : \forall {n : \Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (e : Ended n),
+  : \forall {n : \Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (e : Nat0.Proposition.Zero n),
       map f (Nil (A := A) e) = Nil e.
 Proof.
   intros n A B f e.
@@ -377,7 +363,7 @@ Qed.
 
 (* List.Fixed.Law.mapping.case.recurrence *)
 Theorem recurrence
-  : \forall {n : \Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (c : Continued n) (a : A)
+  : \forall {n : \Nat0} {A : \Universe} {B : \Universe} (f : A -> B) (c : Nat0.Proposition.Positive n) (a : A)
       (x : \List.Fixed[Nat0.decrement.saturating n, A]),
       map f (Cons c a x) = Cons c (f a) (map f x).
 Proof.
@@ -418,7 +404,7 @@ Module case. (* List.Fixed.Law.conversion.into.list.case *)
 
 (* List.Fixed.Law.conversion.into.list.case.base *)
 Theorem base
-  : \forall {n : \Nat0} {A : \Universe} (e : Ended n), Nil (A := A) e \into \List[A] = [].
+  : \forall {n : \Nat0} {A : \Universe} (e : Nat0.Proposition.Zero n), Nil (A := A) e \into \List[A] = [].
 Proof.
   intros n A e.
   quod idem est.
@@ -426,7 +412,7 @@ Qed.
 
 (* List.Fixed.Law.conversion.into.list.case.recurrence *)
 Theorem recurrence
-  : \forall {n : \Nat0} {A : \Universe} (c : Continued n) (a : A)
+  : \forall {n : \Nat0} {A : \Universe} (c : Nat0.Proposition.Positive n) (a : A)
       (x : \List.Fixed[Nat0.decrement.saturating n, A]),
       Cons c a x \into \List[A] = a :: (x \into \List[A]).
 Proof.
@@ -746,7 +732,7 @@ Qed.
 
 (* List.Fixed.Law.repeating.ending *)
 Lemma ending
-  : \forall {n : \Nat0} {A : \Universe} (e : Ended n) (a : A), repeat n a = Nil e.
+  : \forall {n : \Nat0} {A : \Universe} (e : Nat0.Proposition.Zero n) (a : A), repeat n a = Nil e.
 Proof.
   intros n A e a.
   match n : Nat0 with | Zero | Positive k end.
@@ -757,7 +743,7 @@ Qed.
 
 (* List.Fixed.Law.repeating.continuation *)
 Lemma continuation
-  : \forall {n : \Nat0} {A : \Universe} (c : Continued n) (a : A),
+  : \forall {n : \Nat0} {A : \Universe} (c : Nat0.Proposition.Positive n) (a : A),
       repeat n a = Cons c a (repeat (Nat0.decrement.saturating n) a).
 Proof.
   intros n A c a.
@@ -803,7 +789,7 @@ Module case. (* List.Fixed.Law.application.case *)
 
 (* List.Fixed.Law.application.case.base *)
 Theorem base
-  : \forall {n : \Nat0} {A : \Universe} {B : \Universe} (fs : \List.Fixed[n, A -> B]) (e : Ended n),
+  : \forall {n : \Nat0} {A : \Universe} {B : \Universe} (fs : \List.Fixed[n, A -> B]) (e : Nat0.Proposition.Zero n),
       ap fs (Nil e) = Nil e.
 Proof.
   intros n A B fs e.
@@ -812,8 +798,8 @@ Qed.
 
 (* List.Fixed.Law.application.case.recurrence *)
 Theorem recurrence
-  : \forall {n : \Nat0} {A : \Universe} {B : \Universe} (c' : Continued n) (f : A -> B)
-      (fs : \List.Fixed[Nat0.decrement.saturating n, A -> B]) (c : Continued n) (a : A)
+  : \forall {n : \Nat0} {A : \Universe} {B : \Universe} (c' : Nat0.Proposition.Positive n) (f : A -> B)
+      (fs : \List.Fixed[Nat0.decrement.saturating n, A -> B]) (c : Nat0.Proposition.Positive n) (a : A)
       (x : \List.Fixed[Nat0.decrement.saturating n, A]),
       ap (Cons c' f fs) (Cons c a x) = Cons c (f a) (ap fs x).
 Proof.
@@ -971,7 +957,7 @@ Module strict. (* List.Fixed.Law.order.strict *)
 Theorem reflection
   : \forall {n : \Nat0} {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : \List.Fixed[n, A]) (y : \List.Fixed[n, A]),
-      precedes x y = true \Biconditional Precedes R x y.
+      precedes x y = true \Biconditional Proposition.Precedes R x y.
 Proof.
   intros n A E R O x y.
   ipso (List.Law.order.strict.reflection (x \into \List[A]) (y \into \List[A])).
@@ -981,7 +967,7 @@ Qed.
 Theorem irreflexivity
   : \forall {n : \Nat0} {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : \List.Fixed[n, A]),
-      \neg (Precedes R x x).
+      \neg (Proposition.Precedes R x x).
 Proof.
   intros n A E R O x.
   ipso (List.Law.order.strict.irreflexivity (x \into \List[A])).
@@ -991,7 +977,7 @@ Qed.
 Theorem transitivity
   : \forall {n : \Nat0} {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : \List.Fixed[n, A]) (y : \List.Fixed[n, A]) (z : \List.Fixed[n, A]),
-      Precedes R x y -> Precedes R y z -> Precedes R x z.
+      Proposition.Precedes R x y -> Proposition.Precedes R y z -> Proposition.Precedes R x z.
 Proof.
   intros n A E R O x y z.
   ipso
@@ -1003,7 +989,7 @@ Qed.
 Theorem trichotomy
   : \forall {n : \Nat0} {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : \List.Fixed[n, A]) (y : \List.Fixed[n, A]),
-      Precedes R x y \Disjunction x = y \Disjunction Precedes R y x.
+      Proposition.Precedes R x y \Disjunction x = y \Disjunction Proposition.Precedes R y x.
 Proof.
   intros n A E R O x y.
   let proof cases := List.Law.order.strict.trichotomy (x \into \List[A]) (y \into \List[A]).
@@ -1052,7 +1038,7 @@ Instance List_Fixed_hash
 #[export]
 Instance List_Fixed_ordered
   : \forall {n : \Nat0} {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Ordered (Precedes (n := n) R) :=
+      Ordered (Proposition.Precedes (n := n) R) :=
   \fun (n : \Nat0) (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Ordered.precedes      := precedes
       ; Ordered.reflection    := List.Fixed.Law.order.strict.reflection

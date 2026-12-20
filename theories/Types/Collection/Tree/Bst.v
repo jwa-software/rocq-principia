@@ -31,21 +31,25 @@ Module Tree. (* Tree *)
  *)
 Module Bst. (* Tree.Bst *)
 
-(* A node speaks of its whole subtrees, through [Tree.Binary.All], and not
+Module Proposition. (* Tree.Bst.Proposition *)
+
+(* A node speaks of its whole subtrees, through [Tree.Binary.Proposition.All], and not
  * of its two children alone: a child below its parent may still have a
  * descendant above it.
  *)
-(* Tree.Bst.Ordered *)
+(* Tree.Bst.Proposition.Ordered *)
 (* [\forall {A : \Universe}, (A -> A -> \Prop) -> Tree.Binary A -> \Prop] *)
 Fixpoint Ordered {A : \Universe} (R : A -> A -> \Prop) (t : Tree.Binary A) : \Prop :=
   match t with
   | Tree.Binary.Leaf       => \Verum
   | Tree.Binary.Node l a r =>
-      Tree.Binary.All (\fun (b : A) . R b a) l
-      \Conjunction Tree.Binary.All (\fun (b : A) . R a b) r
+      Tree.Binary.Proposition.All (\fun (b : A) . R b a) l
+      \Conjunction Tree.Binary.Proposition.All (\fun (b : A) . R a b) r
       \Conjunction Ordered R l
       \Conjunction Ordered R r
   end.
+
+End Proposition. (* Tree.Bst.Proposition *)
 
 Module test. (* Tree.Bst.test *)
 
@@ -77,7 +81,7 @@ End test. (* Tree.Bst.test *)
 
 (* [a <=> b] picks one subtree at each node, so the search follows one path
  * and never reads the other subtree. Its answer is the tree's membership
- * only where the tree is [Ordered].
+ * only where the tree is [Proposition.Ordered].
  *)
 (* Tree.Bst.belongs_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
@@ -330,7 +334,7 @@ End case. (* Tree.Bst.Law.order.case *)
 (* Tree.Bst.Law.order.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
-      (t : Tree.Binary A), Assert (test.ordered t) \Biconditional Ordered R t.
+      (t : Tree.Binary A), Assert (test.ordered t) \Biconditional Proposition.Ordered R t.
 Proof.
   intros A E R O t.
   lemma equal : \forall (x : A) (y : A), Assert (x \precedes y) \Biconditional R x y.
@@ -341,7 +345,7 @@ Proof.
   match t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
   - leibniz (@order.case.base A E R O) in |- *.
     simpl.
-    ipso (Biconditional.Law.reflexivity _).
+    ipso ((\fun (_ : Assert true) . \verum) \iff (\fun (_ : \Verum) . Assert.introduction)).
   - leibniz (order.case.recurrence l a r) in |- *.
     simpl.
     divide et impera.
@@ -385,7 +389,7 @@ Qed.
 Theorem sortedness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (t : Tree.Binary A),
-        Ordered R t -> List.Proposition.Sorted R (t \into \List[A]).
+        Proposition.Ordered R t -> List.Proposition.Sorted R (t \into \List[A]).
 Proof.
   intros A E R O t.
   match t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
@@ -412,17 +416,17 @@ Qed.
 Theorem characterization
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (t : Tree.Binary A),
-        Ordered R t \Biconditional List.Proposition.Sorted R (t \into \List[A]).
+        Proposition.Ordered R t \Biconditional List.Proposition.Sorted R (t \into \List[A]).
 Proof.
   intros A E R O t.
   lemma backward
     : \forall (u : Tree.Binary A),
-        List.Proposition.Sorted R (u \into \List[A]) -> Ordered R u.
+        List.Proposition.Sorted R (u \into \List[A]) -> Proposition.Ordered R u.
   {
     intro u.
     match u with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
     - intro s.
-      apply \delta-reduction Ordered to |- *.
+      apply \delta-reduction Proposition.Ordered to |- *.
       apply \iota-reduction to |- *.
       apply \beta-reduction to |- *.
       apply \iota-reduction to |- *.
@@ -449,7 +453,7 @@ Module search. (* Tree.Bst.Law.search *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Tree.Binary A),
-        Ordered R t -> (belongs_to a t = true \Biconditional a \in t).
+        Proposition.Ordered R t -> (belongs_to a t = true \Biconditional a \in t).
 Proof.
   intros A E R O a t.
   match t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
@@ -606,12 +610,12 @@ End case. (* Tree.Bst.Law.insertion.case *)
 Theorem all
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (P : A -> \Prop) (a : A) (t : Tree.Binary A),
-        Tree.Binary.All P (insert a t) \Biconditional P a \Conjunction Tree.Binary.All P t.
+        Tree.Binary.Proposition.All P (insert a t) \Biconditional P a \Conjunction Tree.Binary.Proposition.All P t.
 Proof.
   intros A E R O P a t.
   match t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - leibniz (insertion.case.base a) in |- *.
-    apply \delta-reduction Tree.Binary.All to |- *.
+    apply \delta-reduction Tree.Binary.Proposition.All to |- *.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
@@ -765,13 +769,13 @@ Qed.
 (* Tree.Bst.Law.insertion.preservation *)
 Theorem preservation
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
-      (a : A) (t : Tree.Binary A), Ordered R t -> Ordered R (insert a t).
+      (a : A) (t : Tree.Binary A), Proposition.Ordered R t -> Proposition.Ordered R (insert a t).
 Proof.
   intros A E R O a t.
   match t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - intro o.
     leibniz (insertion.case.base a) in |- *.
-    apply \delta-reduction Ordered, Tree.Binary.All to |- *.
+    apply \delta-reduction Proposition.Ordered, Tree.Binary.Proposition.All to |- *.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
@@ -789,8 +793,8 @@ Proof.
     + modus aequans (Ordered.Law.comparison.strict.specification a b), c |- ab.
       simpl.
       let proof spec
-        : Tree.Binary.All (\fun (x : A) . R x b) (insert a l)
-          \Biconditional R a b \Conjunction Tree.Binary.All (\fun (x : A) . R x b) l
+        : Tree.Binary.Proposition.All (\fun (x : A) . R x b) (insert a l)
+          \Biconditional R a b \Conjunction Tree.Binary.Proposition.All (\fun (x : A) . R x b) l
         := insertion.all (\fun (x : A) . R x b) a l.
       modus aequans spec, (ab \conj below) |- inserted.
       modus ponens IHl, lower |- kept.
@@ -802,8 +806,8 @@ Proof.
         (Ordered.Law.comparison.strict.transposition.specification a b), c |- ba.
       simpl.
       let proof spec
-        : Tree.Binary.All (\fun (x : A) . R b x) (insert a r)
-          \Biconditional R b a \Conjunction Tree.Binary.All (\fun (x : A) . R b x) r
+        : Tree.Binary.Proposition.All (\fun (x : A) . R b x) (insert a r)
+          \Biconditional R b a \Conjunction Tree.Binary.Proposition.All (\fun (x : A) . R b x) r
         := insertion.all (\fun (x : A) . R b x) a r.
       modus aequans spec, (ba \conj above) |- inserted.
       modus ponens IHr, upper |- kept.
@@ -817,11 +821,11 @@ End insertion. (* Tree.Bst.Law.insertion *)
 #[local]
 Lemma order_decomposition
   : \forall {A : \Universe} {R : A -> A -> \Prop} (l : Tree.Binary A) (b : A) (r : Tree.Binary A),
-      Ordered R (Tree.Binary.Node l b r)
+      Proposition.Ordered R (Tree.Binary.Node l b r)
       -> (\forall (c : A), c \in l -> R c b)
         \Conjunction (\forall (c : A), c \in r -> R b c)
-        \Conjunction Ordered R l
-        \Conjunction Ordered R r.
+        \Conjunction Proposition.Ordered R l
+        \Conjunction Proposition.Ordered R r.
 Proof.
   intros A R l b r o.
   simpl o.
@@ -951,7 +955,7 @@ End absence. (* Tree.Bst.Law.getting.minimum.absence *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Tree.Binary A),
-        Ordered R t
+        Proposition.Ordered R t
         -> (get.minimum t = Some a
             \Biconditional a \in t
                 \Conjunction (\forall (b : A), b \in t
@@ -1134,7 +1138,7 @@ End absence. (* Tree.Bst.Law.getting.maximum.absence *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Tree.Binary A),
-        Ordered R t
+        Proposition.Ordered R t
         -> (get.maximum t = Some a
             \Biconditional a \in t
                 \Conjunction (\forall (b : A), b \in t
@@ -1366,8 +1370,8 @@ Theorem minimality
   : \forall {A : \Universe} {R : A -> A -> \Prop},
       (\forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
       \forall (t : Tree.Binary A) (m : A),
-        Ordered R t -> get.minimum t = Some m ->
-        Tree.Binary.All (\fun (b : A) . R m b) (remove.minimum t).
+        Proposition.Ordered R t -> get.minimum t = Some m ->
+        Tree.Binary.Proposition.All (\fun (b : A) . R m b) (remove.minimum t).
 Proof.
   intros A R transitive t.
   match t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
@@ -1407,7 +1411,7 @@ Proof.
       let proof ma
         : R m' a
         := each m' inside.
-      lemma beyond : Tree.Binary.All (\fun (b : A) . R m' b) r.
+      lemma beyond : Tree.Binary.Proposition.All (\fun (b : A) . R m' b) r.
       {
         let proof facto
           := Tree.Binary.Law.quantification.all.monotonicity
@@ -1420,7 +1424,7 @@ Qed.
 (* Tree.Bst.Law.removing.minimum.preservation *)
 Theorem preservation
   : \forall {A : \Universe} {R : A -> A -> \Prop} (t : Tree.Binary A),
-      Ordered R t -> Ordered R (remove.minimum t).
+      Proposition.Ordered R t -> Proposition.Ordered R (remove.minimum t).
 Proof.
   intros A R t.
   match t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
@@ -1448,7 +1452,7 @@ Proof.
         ipso (each x inside).
       }
       let proof after
-        : Tree.Binary.All (\fun (b : A) . R b a) (remove.minimum l)
+        : Tree.Binary.Proposition.All (\fun (b : A) . R b a) (remove.minimum l)
           \Biconditional (\forall (x : A), x \in remove.minimum l -> R x a)
         := Tree.Binary.Law.quantification.all.specification
             (\fun (b : A) . R b a) (remove.minimum l).
@@ -1590,8 +1594,8 @@ Theorem maximality
   : \forall {A : \Universe} {R : A -> A -> \Prop},
       (\forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
       \forall (t : Tree.Binary A) (m : A),
-        Ordered R t -> get.maximum t = Some m ->
-        Tree.Binary.All (\fun (b : A) . R b m) (remove.maximum t).
+        Proposition.Ordered R t -> get.maximum t = Some m ->
+        Tree.Binary.Proposition.All (\fun (b : A) . R b m) (remove.maximum t).
 Proof.
   intros A R transitive t.
   match t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
@@ -1631,7 +1635,7 @@ Proof.
       let proof am
         : R a m'
         := each m' inside.
-      lemma beyond : Tree.Binary.All (\fun (b : A) . R b m') l.
+      lemma beyond : Tree.Binary.Proposition.All (\fun (b : A) . R b m') l.
       {
         let proof facto
           := Tree.Binary.Law.quantification.all.monotonicity
@@ -1644,7 +1648,7 @@ Qed.
 (* Tree.Bst.Law.removing.maximum.preservation *)
 Theorem preservation
   : \forall {A : \Universe} {R : A -> A -> \Prop} (t : Tree.Binary A),
-      Ordered R t -> Ordered R (remove.maximum t).
+      Proposition.Ordered R t -> Proposition.Ordered R (remove.maximum t).
 Proof.
   intros A R t.
   match t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
@@ -1672,7 +1676,7 @@ Proof.
         ipso (each x inside).
       }
       let proof after
-        : Tree.Binary.All (\fun (b : A) . R a b) (remove.maximum r)
+        : Tree.Binary.Proposition.All (\fun (b : A) . R a b) (remove.maximum r)
           \Biconditional (\forall (x : A), x \in remove.maximum r -> R a x)
         := Tree.Binary.Law.quantification.all.specification
             (\fun (b : A) . R a b) (remove.maximum r).
@@ -1725,9 +1729,9 @@ Theorem preservation
   : \forall {A : \Universe} {R : A -> A -> \Prop},
       (\forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
       \forall (b : A) (l : Tree.Binary A) (r : Tree.Binary A),
-        Tree.Binary.All (\fun (x : A) . R x b) l ->
-        Tree.Binary.All (\fun (x : A) . R b x) r ->
-        Ordered R l -> Ordered R r -> Ordered R (join l r).
+        Tree.Binary.Proposition.All (\fun (x : A) . R x b) l ->
+        Tree.Binary.Proposition.All (\fun (x : A) . R b x) r ->
+        Proposition.Ordered R l -> Proposition.Ordered R r -> Proposition.Ordered R (join l r).
 Proof.
   intros A R transitive b l r below above lower upper.
   unfold join in |- *.
@@ -1747,7 +1751,7 @@ Proof.
     let proof bm
       : R b m
       := each m inside.
-    lemma smaller : Tree.Binary.All (\fun (x : A) . R x m) l.
+    lemma smaller : Tree.Binary.Proposition.All (\fun (x : A) . R x m) l.
     {
       let proof facto
         := Tree.Binary.Law.quantification.all.monotonicity
@@ -1836,7 +1840,7 @@ End case. (* Tree.Bst.Law.removing.case *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (b : A) (t : Tree.Binary A),
-        Ordered R t ->
+        Proposition.Ordered R t ->
         (b \in remove a t
           \Biconditional b \in t \Conjunction (\neg (b = a))).
 Proof.
@@ -1994,13 +1998,13 @@ Qed.
 (* Tree.Bst.Law.removing.preservation *)
 Theorem preservation
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
-      (a : A) (t : Tree.Binary A), Ordered R t -> Ordered R (remove a t).
+      (a : A) (t : Tree.Binary A), Proposition.Ordered R t -> Proposition.Ordered R (remove a t).
 Proof.
   intros A E R O a t.
   match t with | Leaf | Node (l by IHl) c (r by IHr) end by Tree.Binary.induction.
   - intro o.
     leibniz (removing2.case.base a) in |- *.
-    apply \delta-reduction Ordered to |- *.
+    apply \delta-reduction Proposition.Ordered to |- *.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
@@ -2026,7 +2030,7 @@ Proof.
         ipso (under x inside).
       }
       let proof after
-        : Tree.Binary.All (\fun (x : A) . R x c) (remove a l)
+        : Tree.Binary.Proposition.All (\fun (x : A) . R x c) (remove a l)
           \Biconditional (\forall (x : A), x \in remove a l -> R x c)
         := Tree.Binary.Law.quantification.all.specification
           (\fun (x : A) . R x c) (remove a l).
@@ -2051,7 +2055,7 @@ Proof.
         ipso (over x inside).
       }
       let proof after
-        : Tree.Binary.All (\fun (x : A) . R c x) (remove a r)
+        : Tree.Binary.Proposition.All (\fun (x : A) . R c x) (remove a r)
           \Biconditional (\forall (x : A), x \in remove a r -> R c x)
         := Tree.Binary.Law.quantification.all.specification
           (\fun (x : A) . R c x) (remove a r).
@@ -2150,7 +2154,7 @@ Module absence. (* Tree.Bst.Law.floor.absence *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (k : A) (t : Tree.Binary A),
-        Ordered R t
+        Proposition.Ordered R t
         -> (floor k t = None \Biconditional (\forall (a : A), a \in t -> R k a)).
 Proof.
   intros A E R O k t.
@@ -2212,7 +2216,7 @@ End absence. (* Tree.Bst.Law.floor.absence *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (k : A) (a : A) (t : Tree.Binary A),
-        Ordered R t
+        Proposition.Ordered R t
         -> (floor k t = Some a
             \Biconditional a \in t
                 \Conjunction Closure.Reflexive R a k
@@ -2486,7 +2490,7 @@ Module absence. (* Tree.Bst.Law.ceiling.absence *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (k : A) (t : Tree.Binary A),
-        Ordered R t
+        Proposition.Ordered R t
         -> (ceiling k t = None \Biconditional (\forall (a : A), a \in t -> R a k)).
 Proof.
   intros A E R O k t.
@@ -2548,7 +2552,7 @@ End absence. (* Tree.Bst.Law.ceiling.absence *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (k : A) (a : A) (t : Tree.Binary A),
-        Ordered R t
+        Proposition.Ordered R t
         -> (ceiling k t = Some a
             \Biconditional a \in t
                 \Conjunction Closure.Reflexive R k a

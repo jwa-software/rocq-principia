@@ -335,7 +335,7 @@ Theorem lexicography
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (l : \List[K \Product V]),
       List.Proposition.Sorted (\fun (p : K \Product V) (q : K \Product V) . R (\pi_1 p) (\pi_1 q)) l
-      -> List.Proposition.Sorted (Product.Precedes R RV) l.
+      -> List.Proposition.Sorted (Product.Proposition.Precedes R RV) l.
 Proof.
   intros K E R O V EV RV OV l.
   match l with | | p l' by IH end by List.induction.
@@ -1819,7 +1819,7 @@ Module search. (* Map.Ordered.Law.tree.search *)
 Theorem conversion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (t : Tree.Binary (K \Product V)),
-      Tree.Bst.Ordered R (\pi_1 \map t)
+      Tree.Bst.Proposition.Ordered R (\pi_1 \map t)
       -> Map.Ordered.tree.find k t = Map.Ordered.list.find k (t \into \List[K \Product V]).
 Proof.
   intros K E R O V k t.
@@ -1937,7 +1937,7 @@ Theorem search
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (t : Tree.Binary (K \Product V)),
       Assert (Tree.Bst.test.ordered (\pi_1 \map t))
-      -> Tree.Bst.Ordered R (\pi_1 \map t).
+      -> Tree.Bst.Proposition.Ordered R (\pi_1 \map t).
 Proof.
   intros K E R O V t p.
   ipso (modus aequans (Tree.Bst.Law.order.reflection _), p).
@@ -1978,7 +1978,7 @@ Definition empty
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV} .
   @Map.Ordered.introduction K E R O V EV RV OV
-    (Tree.Canonical.introduction Tree.Binary.Leaf \verum) \verum.
+    (Tree.Canonical.introduction Tree.Binary.Leaf Assert.introduction) Assert.introduction.
 
 (* The empty map. *)
 #[global]
@@ -2406,10 +2406,12 @@ Definition equal_to
       (m1 : T K V) (m2 : T K V) .
   (m1 \into Tree.Canonical (K \Product V)) == (m2 \into Tree.Canonical (K \Product V)).
 
+Module Proposition. (* Map.Ordered.Proposition *)
+
 (* [m1] comes before [m2] when its pairs, in order, come before those of [m2]
  * lexicographically.
  *)
-(* Map.Ordered.Precedes *)
+(* Map.Ordered.Proposition.Precedes *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *    Ordered R -> \forall {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop},
  *    Ordered RV -> Map.Ordered K V -> Map.Ordered K V -> \Prop]
@@ -2418,8 +2420,10 @@ Definition Precedes
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m1 : T K V) (m2 : T K V) .
-  List.Proposition.Precedes (Product.Precedes R RV)
+  List.Proposition.Precedes (Product.Proposition.Precedes R RV)
     (m1 \into \List[K \Product V]) (m2 \into \List[K \Product V]).
+
+End Proposition. (* Map.Ordered.Proposition *)
 
 (* Map.Ordered.precedes *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
@@ -4419,7 +4423,7 @@ Theorem reflection
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m1 : T K V) (m2 : T K V),
-      precedes m1 m2 = true \Biconditional Precedes m1 m2.
+      precedes m1 m2 = true \Biconditional Proposition.Precedes m1 m2.
 Proof.
   intros K E R O V EV RV OV m1 m2.
   ipso (List.Law.order.strict.reflection
@@ -4431,7 +4435,7 @@ Theorem irreflexivity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V),
-      \neg (Precedes m m).
+      \neg (Proposition.Precedes m m).
 Proof.
   intros K E R O V EV RV OV m.
   ipso (List.Law.order.strict.irreflexivity (m \into \List[K \Product V])).
@@ -4442,7 +4446,7 @@ Theorem transitivity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m1 : T K V) (m2 : T K V) (m3 : T K V),
-      Precedes m1 m2 -> Precedes m2 m3 -> Precedes m1 m3.
+      Proposition.Precedes m1 m2 -> Proposition.Precedes m2 m3 -> Proposition.Precedes m1 m3.
 Proof.
   intros K E R O V EV RV OV m1 m2 m3.
   ipso (List.Law.order.strict.transitivity _ _ _).
@@ -4453,7 +4457,7 @@ Theorem trichotomy
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m1 : T K V) (m2 : T K V),
-      Precedes m1 m2 \Disjunction m1 = m2 \Disjunction Precedes m2 m1.
+      Proposition.Precedes m1 m2 \Disjunction m1 = m2 \Disjunction Proposition.Precedes m2 m1.
 Proof.
   intros K E R O V EV RV OV m1 m2.
   let proof cases
@@ -4622,7 +4626,7 @@ Lemma lexical
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (v : V) (j : K) (w : V) (m : T K V),
       find k m = Some v -> find j m = Some w
-      -> (Closure.Reflexive (Product.Precedes R RV) (k \product v) (j \product w)
+      -> (Closure.Reflexive (Product.Proposition.Precedes R RV) (k \product v) (j \product w)
           \Biconditional Closure.Reflexive R k j).
 Proof.
   intros K E R O V EV RV OV k v j w m fk fj.
@@ -4631,7 +4635,7 @@ Proof.
   - intro d.
     match d with | e | l end.
     + disj (congru \pi_1, e), _.
-    + unfold Product.Precedes in l.
+    + unfold Product.Proposition.Precedes in l.
       match l with | kj | same end.
       * disj _, kj.
       * match same with | kj _ end.
@@ -4699,7 +4703,7 @@ Lemma key_left
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (j : K) (w : V)
       (l : Tree.Binary (K \Product V)) (b : K \Product V) (r : Tree.Binary (K \Product V)),
-      Tree.Bst.Ordered R (\pi_1 \map (Tree.Binary.Node l b r))
+      Tree.Bst.Proposition.Ordered R (\pi_1 \map (Tree.Binary.Node l b r))
       -> Map.Ordered.tree.find j l = Some w -> R j (\pi_1 b).
 Proof.
   intros K E R O V j w l b r o f.
@@ -4718,7 +4722,7 @@ Lemma key_right
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (j : K) (w : V)
       (l : Tree.Binary (K \Product V)) (b : K \Product V) (r : Tree.Binary (K \Product V)),
-      Tree.Bst.Ordered R (\pi_1 \map (Tree.Binary.Node l b r))
+      Tree.Bst.Proposition.Ordered R (\pi_1 \map (Tree.Binary.Node l b r))
       -> Map.Ordered.tree.find j r = Some w -> R (\pi_1 b) j.
 Proof.
   intros K E R O V j w l b r o f.
@@ -4817,7 +4821,7 @@ Qed.
 Lemma floor_absence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (t : Tree.Binary (K \Product V)),
-      Tree.Bst.Ordered R (\pi_1 \map t)
+      Tree.Bst.Proposition.Ordered R (\pi_1 \map t)
       -> (Map.Ordered.tree.floor k t = None
           \Biconditional (\forall (j : K) (w : V), Map.Ordered.tree.find j t = Some w -> R k j)).
 Proof.
@@ -4901,7 +4905,7 @@ Qed.
 Lemma floor_specification
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (t : Tree.Binary (K \Product V)),
-      Tree.Bst.Ordered R (\pi_1 \map t)
+      Tree.Bst.Proposition.Ordered R (\pi_1 \map t)
       -> \forall (k' : K) (v : V),
           (Map.Ordered.tree.floor k t = Some (k' \product v)
            \Biconditional Map.Ordered.tree.find k' t = Some v
@@ -5251,7 +5255,7 @@ Qed.
 Lemma ceiling_absence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (t : Tree.Binary (K \Product V)),
-      Tree.Bst.Ordered R (\pi_1 \map t)
+      Tree.Bst.Proposition.Ordered R (\pi_1 \map t)
       -> (Map.Ordered.tree.ceiling k t = None
           \Biconditional (\forall (j : K) (w : V), Map.Ordered.tree.find j t = Some w -> R j k)).
 Proof.
@@ -5335,7 +5339,7 @@ Qed.
 Lemma ceiling_specification
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (t : Tree.Binary (K \Product V)),
-      Tree.Bst.Ordered R (\pi_1 \map t)
+      Tree.Bst.Proposition.Ordered R (\pi_1 \map t)
       -> \forall (k' : K) (v : V),
           (Map.Ordered.tree.ceiling k t = Some (k' \product v)
            \Biconditional Map.Ordered.tree.find k' t = Some v
@@ -5678,7 +5682,7 @@ Proof.
     lemma pairs
       : \forall (p : K \Product V),
           p \in (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V))
-          -> Closure.Reflexive (Product.Precedes R RV) (k \product v) p.
+          -> Closure.Reflexive (Product.Proposition.Precedes R RV) (k \product v) p.
     {
       intros p c.
       match p with | introduction j w end.
@@ -5756,7 +5760,7 @@ Proof.
     lemma pairs
       : \forall (p : K \Product V),
           p \in (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V))
-          -> Closure.Reflexive (Product.Precedes R RV) p (k \product v).
+          -> Closure.Reflexive (Product.Proposition.Precedes R RV) p (k \product v).
     {
       intros p c.
       match p with | introduction j w end.
@@ -5847,7 +5851,7 @@ Instance Map_Ordered_hash
 Instance Map_Ordered_ordered
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV},
-      Ordered (@Map.Ordered.Precedes K E R O V EV RV OV) :=
+      Ordered (@Map.Ordered.Proposition.Precedes K E R O V EV RV OV) :=
   \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
     (V : \Universe) (EV : Comparable V) (RV : V -> V -> \Prop) (OV : Ordered RV) .
     ({| Ordered.precedes      := @Map.Ordered.precedes K E R O V EV RV OV
