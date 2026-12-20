@@ -3313,7 +3313,7 @@ Theorem specification
   : \forall (s : String), List.collect (Iterable.seed s) = s \into \List[Utf8].
 Proof.
   intros s.
-  ipso (List.Law.collection.identity (s \into \List[Utf8])).
+  ipso (List.Law.collecting.identity (s \into \List[Utf8])).
 Qed.
 
 End iteration. (* Utf8.String.Law.iteration *)

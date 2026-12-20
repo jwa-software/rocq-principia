@@ -394,7 +394,7 @@ Theorem specification
       List.collect (Iterable.seed h) = h \into \List[A].
 Proof.
   intros A h.
-  ipso (List.Law.collection.identity (h \into \List[A])).
+  ipso (List.Law.collecting.identity (h \into \List[A])).
 Qed.
 
 End iteration. (* Tree.Heap.Law.iteration *)

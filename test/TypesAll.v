@@ -659,7 +659,7 @@ Example types_all_delivers_extrema
 Example types_all_delivers_gauss
   : Nat0.Fast.mul 2%nat0_fast_decimal (List.sum.nat0.fast (List.range Nat0.Fast.Zero 2%nat0_fast_decimal))
     = Nat0.Fast.mul 1%nat0_fast 2%nat0_fast_decimal
-  := List.Law.enumeration.sum.closed.form Nat.Fast.Unity.
+  := List.Law.ranging.sum.closed.form Nat.Fast.Unity.
 
 Example types_all_delivers_divides
   : Prop

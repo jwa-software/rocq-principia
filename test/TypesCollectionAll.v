@@ -1188,25 +1188,25 @@ Example types_collection_all_computes_list_collect
 Example types_collection_all_delivers_list_conversion_iterator_exhaustion
   : forall (S : Type) (A : Type) (I : Iterator S A) (s : S),
       Iterator.next s = None -> List.collect s = []%list
-  := @List.Law.collection.exhaustion.
+  := @List.Law.collecting.exhaustion.
 
 Example types_collection_all_delivers_list_conversion_iterator_recurrence
   : forall (S : Type) (A : Type) (I : Iterator S A) (s : S) (a : A) (s' : S),
       Iterator.next s = Some (a \product s')
       -> List.collect s = (a :: List.collect s')%list
-  := @List.Law.collection.recurrence.
+  := @List.Law.collecting.recurrence.
 
 Example types_collection_all_delivers_list_conversion_iterator_folding
   : forall (S : Type) (A : Type) (I : Iterator S A) (B : Type) (f : B -> A -> B) (z : B) (s : S),
       Iterator.fold f z s = List.fold.left f z (List.collect s)
-  := @List.Law.collection.folding.
+  := @List.Law.collecting.folding.
 
 Example types_collection_all_delivers_list_conversion_iterator_fuel_sufficiency
   : forall (S : Type) (A : Type) (I : Iterator S A) (B : Type)
       (fuel : Nat.Fast) (f : B -> A -> B) (z : B) (s : S),
       (List.length (List.collect s) < (fuel \into \Nat0.Fast))%nat0_fast
       -> Iterator.fold.avec.fuel fuel f z s = ((Iterator.fold f z s) \product None)
-  := @List.Law.collection.fuel.sufficiency.
+  := @List.Law.collecting.fuel.sufficiency.
 
 Example types_collection_all_delivers_list_wf
   : forall (A : Type),
@@ -1227,7 +1227,7 @@ Example types_collection_all_computes_list_iterator
 
 Example types_collection_all_delivers_list_conversion_iterator_identity
   : forall (A : Type) (l : List A), List.collect (I := List.iterator) l = l
-  := @List.Law.collection.identity.
+  := @List.Law.collecting.identity.
 
 Example types_collection_all_computes_list_iterable
   : List.collect (Iterable.seed (1%n0 :: 2%n0 :: [])%list) = (1%n0 :: 2%n0 :: [])%list
@@ -5552,7 +5552,7 @@ Example types_collection_all_delivers_range_conversion_iterator_membership
       <-> forsome (j : Nat0.Fast),
             (j * Nat0.Fast.Positive d < k)%nat0_fast
             /\ x = Range.advance step (j * Nat0.Fast.Positive d)%nat0_fast c
-  := @Range.Law.collection.membership.
+  := @Range.Law.collecting.membership.
 
 Example types_collection_all_delivers_range_conversion_list_membership
   : forall (A : Type) (E : Comparable A) (step : A -> A) (steps : A -> A -> Nat0.Fast)

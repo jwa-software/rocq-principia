@@ -1182,7 +1182,7 @@ Theorem specification
       List.collect (Iterable.seed s) = s \into \List[A].
 Proof.
   intros A E R O s.
-  ipso (List.Law.collection.identity (s \into \List[A])).
+  ipso (List.Law.collecting.identity (s \into \List[A])).
 Qed.
 
 End iteration. (* Menge.Avl.Law.iteration *)

@@ -279,12 +279,12 @@ Instance Range_iterable
 
 Module Law. (* Range.Law *)
 
-Module collection. (* Range.Law.collection *)
+Module collecting. (* Range.Law.collecting *)
 
 (* From the state [(c \product k) \product d] the walk gives [c] advanced by the multiples of
  * [d] below [k]. Each element spends [d] of the [k] steps, so the proof recurses on [k].
  *)
-(* Range.Law.collection.membership *)
+(* Range.Law.collecting.membership *)
 Theorem membership
   : \forall {A : \Universe} (step : A -> A) (x : A) (k : \Nat0.Fast) (c : A) (d : \Nat.Fast),
       x \in List.collect (I := iterator step) ((c \product k) \product d)
@@ -471,7 +471,7 @@ Proof.
     intros k recurse c d.
     match k with | | p end.
     - leibniz
-        (List.Law.collection.exhaustion (I := iterator step)
+        (List.Law.collecting.exhaustion (I := iterator step)
           ((c \product Nat0.Fast.Zero) \product d)
           (Identity.reflexivity _))
         in |- *.
@@ -483,7 +483,7 @@ Proof.
         mutatis mutandis (\Nat0.Fast -> \Nat0) in below.
         ex (nothing _ below) quodlibet.
     - leibniz
-        (List.Law.collection.recurrence (I := iterator step)
+        (List.Law.collecting.recurrence (I := iterator step)
           ((c \product (Nat0.Fast.Positive p)) \product d) c
           (((advance step (d \into \Nat0.Fast) c) \product
             (Nat0.Fast.sub.saturating (p \into \Nat0.Fast) (d \into \Nat0.Fast))) \product d)
@@ -551,7 +551,7 @@ Proof.
   ipso (Accessible.recursion descent bound (WF.accessibility bound) c d).
 Qed.
 
-End collection. (* Range.Law.collection *)
+End collecting. (* Range.Law.collecting *)
 
 Module conversion. (* Range.Law.conversion *)
 
@@ -565,7 +565,7 @@ Theorem membership
 Proof.
   intros A E step steps x r.
   match r with | introduction a b d end.
-  ipso (collection.membership step x (steps a b) a d).
+  ipso (collecting.membership step x (steps a b) a d).
 Qed.
 
 End list. (* Range.Law.conversion.list *)
@@ -790,7 +790,7 @@ Proof.
       ipso (modus aequans (Nat0.Law.order.discreteness _ _), h).
   }
   let proof walk
-    := Range.Law.collection.membership step x (steps a b \add 1)%nat0_fast a d.
+    := Range.Law.collecting.membership step x (steps a b \add 1)%nat0_fast a d.
   divide et impera.
   - intro h.
     match (modus aequans walk, h) with | j both end.

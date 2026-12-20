@@ -7418,7 +7418,7 @@ Theorem specification
 Proof.
   intros A t.
   let proof facto
-    := List.Law.collection.identity (t \into Tree.Binary A \into \List[A]).
+    := List.Law.collecting.identity (t \into Tree.Binary A \into \List[A]).
   ipso facto.
 Qed.
 

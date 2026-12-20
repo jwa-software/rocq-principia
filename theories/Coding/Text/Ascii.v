@@ -2091,7 +2091,7 @@ Theorem specification
   : \forall (s : String), List.collect (Iterable.seed s) = s \into \List[Ascii].
 Proof.
   intros s.
-  ipso (List.Law.collection.identity (s \into \List[Ascii])).
+  ipso (List.Law.collecting.identity (s \into \List[Ascii])).
 Qed.
 
 End iteration. (* Ascii.String.Law.iteration *)

@@ -1138,7 +1138,7 @@ End sorted. (* List.sorted *)
 Module range. (* List.range *)
 
 (* [range.inclusive start stop] reaches [stop] itself: it is [range] run one
- * further, as [enumeration.inclusive.specification] states, and is written as
+ * further, as [ranging.inclusive.specification] states, and is written as
  * [range] is.
  *)
 (* List.range.inclusive *)
@@ -9186,11 +9186,11 @@ End distinct. (* List.Law.distinct *)
 (* The laws of [range] and of the operations in the module [range], under a
  * noun of their own since [range] names that module.
  *)
-Module enumeration. (* List.Law.enumeration *)
+Module ranging. (* List.Law.ranging *)
 
 (* The range walks a list as long as it, so its length is that list's. *)
 (* The numbers the walk of [range] gathers onto [r], read off the walk that counts up from [n]. *)
-(* List.Law.enumeration.walk *)
+(* List.Law.ranging.walk *)
 #[local]
 Lemma walk
   : \forall (l : \List[\Unit]) (n : \Nat0.Fast) (r : \List[\Nat0.Fast]),
@@ -9229,7 +9229,7 @@ Qed.
 (* [range start stop] is the walk that counts up from [start] over as many steps as the
  * difference of the two.
  *)
-(* List.Law.enumeration.ascent *)
+(* List.Law.ranging.ascent *)
 #[local]
 Lemma ascent
   : \forall (start : \Nat0.Fast) (stop : \Nat0.Fast),
@@ -9245,12 +9245,12 @@ Proof.
   apply \delta-reduction range to |- *.
   apply \beta-reduction to |- *.
   leibniz
-    (enumeration.walk (repeat (Nat0.Fast.sub.saturating stop start) Unit.introduction) start [])
+    (ranging.walk (repeat (Nat0.Fast.sub.saturating stop start) Unit.introduction) start [])
     in |- *.
   ipso (trans (congru reverse, (concatenation.right.identity _)), (reversal.involution _)).
 Qed.
 
-(* List.Law.enumeration.length *)
+(* List.Law.ranging.length *)
 Theorem length
   : \forall (start : \Nat0.Fast) (stop : \Nat0.Fast),
       \cardinality (range start stop) = Nat0.Fast.sub.saturating stop start.
@@ -9276,19 +9276,19 @@ Proof.
       leibniz (symm (IH (\increment n))) in |- *.
       ipso (length.case.recurrence n _).
   }
-  leibniz (enumeration.ascent start stop) in |- *.
+  leibniz (ranging.ascent start stop) in |- *.
   leibniz (&walk (repeat (Nat0.Fast.sub.saturating stop start) Unit.introduction) start)
     in |- *.
   let proof facto := repeating.length (Nat0.Fast.sub.saturating stop start) Unit.introduction.
   ipso facto.
 Qed.
 
-Module membership. (* List.Law.enumeration.membership *)
+Module membership. (* List.Law.ranging.membership *)
 
 (* The walk from [n] down [k] elements holds the numbers from [n] up to
  * [n \add k], not reaching it.
  *)
-(* List.Law.enumeration.membership.specification *)
+(* List.Law.ranging.membership.specification *)
 Theorem specification
   : \forall (start : \Nat0.Fast) (stop : \Nat0.Fast) (i : \Nat0.Fast),
       i \in range start stop \Biconditional start <= i \Conjunction i < stop.
@@ -9384,7 +9384,7 @@ Proof.
           ipso
             (_ \disj (modus aequans (IH (\increment n) j), ((succession _ _ lt) \conj high))).
   }
-  leibniz (enumeration.ascent start stop) in |- *.
+  leibniz (ranging.ascent start stop) in |- *.
   let proof w
     := &walk (repeat (Nat0.Fast.sub.saturating stop start) Unit.introduction) start i.
   let proof count := repeating.length (Nat0.Fast.sub.saturating stop start) Unit.introduction.
@@ -9421,17 +9421,17 @@ Proof.
       * ex (Order.Partial.Strict.Law.asymmetry i stop high lt) quodlibet.
 Qed.
 
-End membership. (* List.Law.enumeration.membership *)
+End membership. (* List.Law.ranging.membership *)
 
-Module sum. (* List.Law.enumeration.sum *)
+Module sum. (* List.Law.ranging.sum *)
 
-Module closed. (* List.Law.enumeration.sum.closed *)
+Module closed. (* List.Law.ranging.sum.closed *)
 
 (* [sum.nat0.fast (range 0 n)] without walking the list: [n \mul (n \sub 1) / 2], with both
  * sides multiplied by two since there is no division. It is stated from [0];
  * another start gives a different sum.
  *)
-(* List.Law.enumeration.sum.closed.form *)
+(* List.Law.ranging.sum.closed.form *)
 Theorem form
   : \forall (p : \Nat.Fast),
       2%nat0_fast_decimal \mul sum.nat0.fast (range 0 ((\increment p) \into \Nat0.Fast))
@@ -9573,7 +9573,7 @@ Proof.
     mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
     ipso (Nat0.Law.subtraction.saturating.right.identity _).
   }
-  let proof up := enumeration.ascent 0 ((\increment p) \into \Nat0.Fast).
+  let proof up := ranging.ascent 0 ((\increment p) \into \Nat0.Fast).
   leibniz
     -> (summation.nat0.fast.catamorphism (range 0 ((\increment p) \into \Nat0.Fast))),
     -> up,
@@ -9600,13 +9600,13 @@ Proof.
   ipso (trans doubled, (cancellation _ _ g)).
 Qed.
 
-End closed. (* List.Law.enumeration.sum.closed *)
+End closed. (* List.Law.ranging.sum.closed *)
 
-End sum. (* List.Law.enumeration.sum *)
+End sum. (* List.Law.ranging.sum *)
 
-Module inclusive. (* List.Law.enumeration.inclusive *)
+Module inclusive. (* List.Law.ranging.inclusive *)
 
-(* List.Law.enumeration.inclusive.specification *)
+(* List.Law.ranging.inclusive.specification *)
 Theorem specification
   : \forall (start : \Nat0.Fast) (stop : \Nat0.Fast),
       range.inclusive start stop = range start (\increment stop).
@@ -9615,20 +9615,20 @@ Proof.
   quod idem est.
 Qed.
 
-(* List.Law.enumeration.inclusive.length *)
+(* List.Law.ranging.inclusive.length *)
 Theorem length
   : \forall (start : \Nat0.Fast) (stop : \Nat0.Fast),
       \cardinality (range.inclusive start stop)
       = Nat0.Fast.sub.saturating (\increment stop) start.
 Proof.
   intros start stop.
-  leibniz (enumeration.inclusive.specification start stop) in |- *.
-  ipso (enumeration.length start (\increment stop)).
+  leibniz (ranging.inclusive.specification start stop) in |- *.
+  ipso (ranging.length start (\increment stop)).
 Qed.
 
-Module membership. (* List.Law.enumeration.inclusive.membership *)
+Module membership. (* List.Law.ranging.inclusive.membership *)
 
-(* List.Law.enumeration.inclusive.membership.specification *)
+(* List.Law.ranging.inclusive.membership.specification *)
 Theorem specification
   : \forall (start : \Nat0.Fast) (stop : \Nat0.Fast) (i : \Nat0.Fast),
       i \in range.inclusive start stop \Biconditional start <= i \Conjunction i <= stop.
@@ -9660,10 +9660,10 @@ Proof.
       := modus aequans (Nat0.Law.order.discreteness (m \into \Nat0) x), h.
     ipso facto.
   }
-  leibniz (enumeration.inclusive.specification start stop) in |- *.
+  leibniz (ranging.inclusive.specification start stop) in |- *.
   divide et impera.
   - intro h.
-    modus aequans (enumeration.membership.specification start (\increment stop) i), h |- c.
+    modus aequans (ranging.membership.specification start (\increment stop) i), h |- c.
     match c with | low high end.
     ipso (low \conj (lower _ _ high)).
   - intro c.
@@ -9673,15 +9673,15 @@ Proof.
       ipso (low \conj (upper _ _ high)).
     }
     let proof facto
-      := modus aequans (enumeration.membership.specification start (\increment stop) i), bounds.
+      := modus aequans (ranging.membership.specification start (\increment stop) i), bounds.
     ipso facto.
 Qed.
 
-End membership. (* List.Law.enumeration.inclusive.membership *)
+End membership. (* List.Law.ranging.inclusive.membership *)
 
-End inclusive. (* List.Law.enumeration.inclusive *)
+End inclusive. (* List.Law.ranging.inclusive *)
 
-End enumeration. (* List.Law.enumeration *)
+End ranging. (* List.Law.ranging *)
 
 Module comparison. (* List.Law.comparison *)
 
@@ -10218,10 +10218,10 @@ End option. (* List.Law.conversion.option *)
 
 End conversion. (* List.Law.conversion *)
 
-Module collection. (* List.Law.collection *)
+Module collecting. (* List.Law.collecting *)
 
 (* The loop of [collect] puts the elements it walks, last first, before [acc]. *)
-(* List.Law.collection.loop *)
+(* List.Law.collecting.loop *)
 #[local]
 Lemma loop
   : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} (s : S) (acc : \List[A]),
@@ -10265,7 +10265,7 @@ Proof.
   ipso (WF.recursion (W := Iterator.wf) step s).
 Qed.
 
-(* List.Law.collection.exhaustion *)
+(* List.Law.collecting.exhaustion *)
 Theorem exhaustion
   : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} (s : S),
       Iterator.next s = None -> collect s = [].
@@ -10278,7 +10278,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* List.Law.collection.recurrence *)
+(* List.Law.collecting.recurrence *)
 Theorem recurrence
   : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} (s : S) (a : A) (s' : S),
       Iterator.next s = Some (a \product s') ->
@@ -10289,7 +10289,7 @@ Proof.
   leibniz
     -> (Iterator.Law.folding.case.recurrence (\swap (::))
           [] s a s' e),
-    -> (collection.loop s' ((\swap (::)) [] a)),
+    -> (collecting.loop s' ((\swap (::)) [] a)),
     -> (reversal.antidistributivity.over.concatenation
           (Iterator.fold (\swap (::)) [] s')
           ((\swap (::)) [] a))
@@ -10297,7 +10297,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* List.Law.collection.folding *)
+(* List.Law.collecting.folding *)
 Theorem folding
   : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe} (f : B -> A -> B)
         (z : B) (s : S),
@@ -10315,13 +10315,13 @@ Proof.
     match (Iterator.next x) with | | p end |- e.
     - leibniz
         -> (Iterator.Law.folding.case.base f y x e),
-        -> (collection.exhaustion x e)
+        -> (collecting.exhaustion x e)
         in |- *.
       quod idem est.
     - match p with | a x' end.
       leibniz
         -> (Iterator.Law.folding.case.recurrence f y x a x' e),
-        -> (collection.recurrence x a x' e)
+        -> (collecting.recurrence x a x' e)
         in |- *.
       simpl.
       let proof facto
@@ -10331,22 +10331,22 @@ Proof.
   ipso (WF.recursion (W := Iterator.wf) step s z).
 Qed.
 
-(* List.Law.collection.identity *)
+(* List.Law.collecting.identity *)
 Theorem identity
   : \forall {A : \Universe} (l : \List[A]), collect (I := iterator) l = l.
 Proof.
   intros A l.
   match l with | | a l' by IH end by List.induction.
-  - ipso (collection.exhaustion (I := iterator) [] (Identity.reflexivity None)).
-  - leibniz (collection.recurrence (I := iterator) (a :: l') a l'
+  - ipso (collecting.exhaustion (I := iterator) [] (Identity.reflexivity None)).
+  - leibniz (collecting.recurrence (I := iterator) (a :: l') a l'
               (Identity.reflexivity (Some (a \product l')))) in |- *.
     leibniz IH in |- *.
     quod idem est.
 Qed.
 
-Module fuel. (* List.Law.collection.fuel *)
+Module fuel. (* List.Law.collecting.fuel *)
 
-(* List.Law.collection.fuel.sufficiency *)
+(* List.Law.collecting.fuel.sufficiency *)
 Theorem sufficiency
   : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe}
       (fuel : \Nat.Fast) (f : B -> A -> B) (z : B) (s : S),
@@ -10363,7 +10363,7 @@ Proof.
   {
     intros x a x' e.
     leibniz
-      -> (collection.recurrence x a x' e),
+      -> (collecting.recurrence x a x' e),
       -> (length.case.recurrence a (collect x'))
       in |- *.
     leibniz (symm (Nat0.Law.incrementation.specification
@@ -10570,9 +10570,9 @@ Proof.
   ipso (main fuel z s h).
 Qed.
 
-End fuel. (* List.Law.collection.fuel *)
+End fuel. (* List.Law.collecting.fuel *)
 
-End collection. (* List.Law.collection *)
+End collecting. (* List.Law.collecting *)
 
 Module iteration. (* List.Law.iteration *)
 
@@ -10581,7 +10581,7 @@ Theorem specification
   : \forall {A : \Universe} (l : \List[A]), collect (Iterable.seed l) = l.
 Proof.
   intros A l.
-  ipso (collection.identity l).
+  ipso (collecting.identity l).
 Qed.
 
 End iteration. (* List.Law.iteration *)

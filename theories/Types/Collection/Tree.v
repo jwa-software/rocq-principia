@@ -1430,7 +1430,7 @@ Theorem specification
       List.collect (Iterable.seed t) = t \into \List[A].
 Proof.
   intros A t.
-  ipso (List.Law.collection.identity (t \into \List[A])).
+  ipso (List.Law.collecting.identity (t \into \List[A])).
 Qed.
 
 End iteration. (* Tree.Binary.Law.iteration *)

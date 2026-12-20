@@ -682,7 +682,7 @@ Theorem specification
       List.collect (Iterable.seed d) = d \into \List[A].
 Proof.
   intros A d.
-  ipso (List.Law.collection.identity (d \into \List[A])).
+  ipso (List.Law.collecting.identity (d \into \List[A])).
 Qed.
 
 End iteration. (* Queue.DE.Law.iteration *)
@@ -932,7 +932,7 @@ Theorem specification
       List.collect (Iterable.seed q) = q \into \List[A].
 Proof.
   intros A q.
-  ipso (List.Law.collection.identity (q \into \List[A])).
+  ipso (List.Law.collecting.identity (q \into \List[A])).
 Qed.
 
 End iteration. (* Queue.Law.iteration *)

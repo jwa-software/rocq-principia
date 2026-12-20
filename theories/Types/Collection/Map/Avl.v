@@ -4664,7 +4664,7 @@ Theorem specification
       List.collect (Iterable.seed m) = m \into \List[K \Product V].
 Proof.
   intros K E R O V m.
-  ipso (List.Law.collection.identity (m \into \List[K \Product V])).
+  ipso (List.Law.collecting.identity (m \into \List[K \Product V])).
 Qed.
 
 End iteration. (* Map.Avl.Law.iteration *)

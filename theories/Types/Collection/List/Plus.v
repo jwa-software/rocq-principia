@@ -1933,7 +1933,7 @@ Theorem specification
       List.collect (Iterable.seed x) = x \into \List[A].
 Proof.
   intros A x.
-  ipso (List.Law.collection.identity (x \into \List[A])).
+  ipso (List.Law.collecting.identity (x \into \List[A])).
 Qed.
 
 End iteration. (* List.Plus.Law.iteration *)
