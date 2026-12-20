@@ -933,7 +933,7 @@ Qed.
 (* Menge.Avl.Law.conversion.sortedness *)
 Theorem sortedness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A),
-      List.Sorted R (s \into \List[A]).
+      List.Proposition.Sorted R (s \into \List[A]).
 Proof.
   intros A E R O s.
   match s : Avl with | introduction m end.

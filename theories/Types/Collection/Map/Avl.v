@@ -2404,7 +2404,7 @@ Qed.
 Theorem presence
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m0 : Avl K V) (l : \List[K \Product V]),
-      List.Sorted
+      List.Proposition.Sorted
         (\fun (p : K \Product V) (q : K \Product V) .
           R (\pi_1 p) (\pi_1 q))
         l ->
@@ -2759,7 +2759,7 @@ Qed.
 Theorem order
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (m : Avl K V),
-      List.Sorted
+      List.Proposition.Sorted
         (\fun (p : K \Product V) (q : K \Product V) .
           R (\pi_1 p) (\pi_1 q))
         (m \into \List[K \Product V]).
@@ -2894,7 +2894,7 @@ Module list. (* Map.Avl.Law.keys.list *)
 Theorem order
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (m : Avl K V),
-      List.Sorted R (keys.list m).
+      List.Proposition.Sorted R (keys.list m).
 Proof.
   intros K E V R O m.
   unfold keys.list in |- *.
@@ -3787,7 +3787,7 @@ Proof.
   lemma visited
     : \forall (g : K -> V -> V) (i : K) (w : V) (l : \List[K \Product V])
         (acc : Avl K V),
-        List.Sorted
+        List.Proposition.Sorted
           (\fun (p : K \Product V) (q : K \Product V) .
             R (\pi_1 p) (\pi_1 q))
           l
@@ -4058,7 +4058,7 @@ Proof.
   (* The pair at [i] in a list sorted by key is merged with the value of [m2], if any. *)
   lemma visited
     : \forall (i : K) (w : V) (l : \List[K \Product V]) (acc : Avl K V),
-        List.Sorted
+        List.Proposition.Sorted
           (\fun (p : K \Product V) (q : K \Product V) . R (\pi_1 p) (\pi_1 q))
           l
         -> ((i \product w) \in l)%list

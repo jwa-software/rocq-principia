@@ -346,9 +346,9 @@ Example coding_all_delivers_json_induction
       (forall (significand : Bin.Signed) (exponent : Bin.Signed),
         P (Json.Number significand exponent)) ->
       (forall (s : Utf8.String), P (Json.String s)) ->
-      (forall (l : List Json), List.All P l -> P (Json.Array l)) ->
+      (forall (l : List Json), List.Proposition.All P l -> P (Json.Array l)) ->
       (forall (l : List (Utf8.String \Product Json)),
-        List.All (P \compose \pi_2) l
+        List.Proposition.All (P \compose \pi_2) l
         -> P (Json.Object l)) ->
       (forall (j : Json), P j)
   := Json.induction.

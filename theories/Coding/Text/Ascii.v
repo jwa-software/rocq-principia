@@ -1049,7 +1049,7 @@ Definition precedes := \fun (s : String) (t : String) .
 (* Ascii.String.Precedes *)
 (* [String -> String -> \Prop] *)
 Definition Precedes := \fun (s : String) (t : String) .
-  List.Precedes Ascii.Precedes (s \into \List[Ascii]) (t \into \List[Ascii]).
+  List.Proposition.Precedes Ascii.Precedes (s \into \List[Ascii]) (t \into \List[Ascii]).
 
 #[global]
 Notation "s < t" := (Precedes s t) (only parsing)

@@ -772,7 +772,7 @@ Lemma ordering
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} {V : \Universe} (p : K \Product V) (l : \List[K \Product V])
       (q : K \Product V),
-      List.Sorted
+      List.Proposition.Sorted
         (\fun (a : K \Product V) (b : K \Product V) .
           R (\pi_1 a) (\pi_1 b))
         (p :: l)%list ->
@@ -797,7 +797,7 @@ Qed.
 Lemma absence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} {V : \Universe} (k : K) (p : K \Product V) (l : \List[K \Product V]),
-      List.Sorted
+      List.Proposition.Sorted
         (\fun (a : K \Product V) (b : K \Product V) .
           R (\pi_1 a) (\pi_1 b))
         (p :: l)%list ->
@@ -852,11 +852,11 @@ Lemma merging
       {M : Monoid plus zero} (f : K \Product V -> A) (l1 : \List[K \Product V])
       (l2 : \List[K \Product V]),
       (\forall (k : K), f (k \product zeroV) = zero) ->
-      List.Sorted
+      List.Proposition.Sorted
         (\fun (a : K \Product V) (b : K \Product V) .
           R (\pi_1 a) (\pi_1 b))
         l1 ->
-      List.Sorted
+      List.Proposition.Sorted
         (\fun (a : K \Product V) (b : K \Product V) .
           R (\pi_1 a) (\pi_1 b))
         l2 ->
@@ -1191,8 +1191,8 @@ Qed.
 Lemma pairing
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (a : K -> V) (L : \List[K]),
-      List.Sorted R L ->
-      List.Sorted
+      List.Proposition.Sorted R L ->
+      List.Proposition.Sorted
         (\fun (p : K \Product V) (q : K \Product V) .
           R (\pi_1 p) (\pi_1 q))
         (((\product) \compose.strong a) \map L).
@@ -1200,8 +1200,8 @@ Proof.
   intros K E R O V a L.
   lemma all
     : \forall (x : K) (l : \List[K]),
-        List.All (\fun (b : K) . R x b) l ->
-        List.All
+        List.Proposition.All (\fun (b : K) . R x b) l ->
+        List.Proposition.All
           (\fun (q : K \Product V) . R x (\pi_1 q))
           (((\product) \compose.strong a) \map l).
   {
@@ -1433,7 +1433,7 @@ Theorem representation
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (m : Map.Avl K A) (L : \List[K]),
-      List.Sorted R L ->
+      List.Proposition.Sorted R L ->
       (\forall (k : K), k \in m -> k \in L) ->
       sum plus zero m = List.fold.left.map plus zero (\fun (k : K) . annotation zero k m) L.
 Proof.

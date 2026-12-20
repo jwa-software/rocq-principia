@@ -285,7 +285,7 @@ Definition equal_to
 Definition Precedes
   := \fun {n : \Nat0} {A : \Universe} (R : A -> A -> \Prop) (x : \List.Fixed[n, A])
       (y : \List.Fixed[n, A]) .
-  List.Precedes R (x \into \List[A]) (y \into \List[A]).
+  List.Proposition.Precedes R (x \into \List[A]) (y \into \List[A]).
 
 (* List.Fixed.precedes *)
 (* [\forall {n : \Nat0} {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},

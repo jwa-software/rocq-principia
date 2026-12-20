@@ -68,7 +68,7 @@ Open Scope principia_list_scope.
 
 (* The eliminator that [match ... by] takes, written out. An array's step
  * takes [P] of every element and an object's step [P] of every member's
- * value, each as one [List.All] stated right after the list.
+ * value, each as one [List.Proposition.All] stated right after the list.
  *)
 (* Json.induction *)
 Definition induction
@@ -78,9 +78,9 @@ Definition induction
       (\forall (significand : Bin.Signed) (exponent : Bin.Signed),
         P (Json.Number significand exponent)) ->
       (\forall (s : Utf8.String), P (Json.String s)) ->
-      (\forall (l : \List[Json]), List.All P l -> P (Json.Array l)) ->
+      (\forall (l : \List[Json]), List.Proposition.All P l -> P (Json.Array l)) ->
       (\forall (l : \List[Utf8.String \Product Json]),
-        List.All (P \compose \pi_2) l
+        List.Proposition.All (P \compose \pi_2) l
         -> P (Json.Object l)) ->
       (\forall (j : Json), P j)
   := \fun (P : Json -> \Prop) (null : P Json.Null)
@@ -88,9 +88,9 @@ Definition induction
       (number : \forall (significand : Bin.Signed) (exponent : Bin.Signed),
         P (Json.Number significand exponent))
       (string : \forall (s : Utf8.String), P (Json.String s))
-      (array : \forall (l : \List[Json]), List.All P l -> P (Json.Array l))
+      (array : \forall (l : \List[Json]), List.Proposition.All P l -> P (Json.Array l))
       (object : \forall (l : \List[Utf8.String \Product Json]),
-        List.All (P \compose \pi_2) l
+        List.Proposition.All (P \compose \pi_2) l
         -> P (Json.Object l)) .
       fix go (j : Json) : P j :=
         match j with
@@ -100,7 +100,7 @@ Definition induction
         | Json.String s                 => string s
         | Json.Array l                  =>
             array l
-              ((fix all (l : \List[Json]) : List.All P l :=
+              ((fix all (l : \List[Json]) : List.Proposition.All P l :=
                   match l with
                   | []      => \verum
                   | a :: l' => (go a) \conj (all l')
@@ -108,7 +108,7 @@ Definition induction
         | Json.Object l                 =>
             object l
               ((fix all (l : \List[Utf8.String \Product Json])
-                  : List.All (P \compose \pi_2) l :=
+                  : List.Proposition.All (P \compose \pi_2) l :=
                   match l with
                   | []      => \verum
                   | p :: l' =>
@@ -2233,7 +2233,7 @@ Proof.
     + divide et impera; intro e; ex e quodlibet.
     + divide et impera; intro e; ex e quodlibet.
     + lemma members
-        : List.All
+        : List.Proposition.All
             (\fun (p : Utf8.String \Product Json) .
               \forall (q : Utf8.String \Product Json),
                 Product.equal_to ((==) \product equal_to) p q = true \Biconditional p = q)
@@ -2274,7 +2274,7 @@ Module absorbing. (* Json.Law.absorbing *)
 Lemma elements
   : \forall {S : \Universe} {Code : \Universe} {H : Hasher S Code}
       (g : Json -> S -> (S -> S) -> S) (l : \List[Json]),
-      List.All
+      List.Proposition.All
         (\fun (b : Json) . \forall (s : S) (k : S -> S), g b s k = k (hash.absorb b s))
         l
       -> \forall (s : S) (k : S -> S),
@@ -2300,7 +2300,7 @@ Qed.
 Lemma members
   : \forall {S : \Universe} {Code : \Universe} {H : Hasher S Code}
       (g : Json -> S -> (S -> S) -> S) (l : \List[Utf8.String \Product Json]),
-      List.All
+      List.Proposition.All
         (\fun (p : Utf8.String \Product Json) .
           \forall (s : S) (k : S -> S), g (\pi_2 p) s k = k (hash.absorb (\pi_2 p) s))
         l
@@ -2906,7 +2906,7 @@ Qed.
 Lemma elements
   : \forall (g : Json -> Utf8.String -> (Utf8.String -> Utf8.String) -> Utf8.String)
       (l : \List[Json]),
-      List.All
+      List.Proposition.All
         (\fun (b : Json) .
           \forall (acc : Utf8.String) (k : Utf8.String -> Utf8.String),
             g b acc k = k (generator.utf8.string b ++ acc)%utf8)
@@ -2944,7 +2944,7 @@ Qed.
 Lemma members
   : \forall (g : Json -> Utf8.String -> (Utf8.String -> Utf8.String) -> Utf8.String)
       (l : \List[Utf8.String \Product Json]),
-      List.All
+      List.Proposition.All
         (\fun (p : Utf8.String \Product Json) .
           \forall (acc : Utf8.String) (k : Utf8.String -> Utf8.String),
             g (\pi_2 p) acc k = k (generator.utf8.string (\pi_2 p) ++ acc)%utf8)
@@ -5610,7 +5610,7 @@ End case. (* Json.Law.reading.elements.case *)
 (* Json.Law.reading.elements.inversion *)
 Lemma inversion
   : \forall (vs : \List[Json]),
-      List.All
+      List.Proposition.All
         (\fun (a : Json) .
           \forall (f : \Nat.Fast) (l : \List[Utf8]),
             read.digits l = (Literal.DEC.Unsigned.End \product l) ->
@@ -5878,7 +5878,7 @@ Qed.
 (* Json.Law.reading.members.inversion *)
 Lemma inversion
   : \forall (ms : \List[Utf8.String \Product Json]),
-      List.All
+      List.Proposition.All
         (\fun (p : Utf8.String \Product Json) .
           \forall (f : \Nat.Fast) (l : \List[Utf8]),
             read.digits l = (Literal.DEC.Unsigned.End \product l) ->

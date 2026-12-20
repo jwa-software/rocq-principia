@@ -408,7 +408,7 @@ Definition equal_to
 Definition Precedes
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
       (t : T A) .
-  List.Precedes R (s \into \List[A]) (t \into \List[A]).
+  List.Proposition.Precedes R (s \into \List[A]) (t \into \List[A]).
 
 (* Menge.Ordered.precedes *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
@@ -613,7 +613,7 @@ Qed.
 (* Menge.Ordered.Law.conversion.sortedness *)
 Theorem sortedness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A),
-      List.Sorted R (s \into \List[A]).
+      List.Proposition.Sorted R (s \into \List[A]).
 Proof.
   intros A E R O s.
   ipso (Tree.Canonical.Law.conversion.sortedness (s \into Tree.Canonical A)).
@@ -657,7 +657,7 @@ Qed.
 (* Menge.Ordered.Law.conversion.list.retraction *)
 Theorem retraction
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A]),
-      List.Sorted R l -> l \into T A \into \List[A] = l.
+      List.Proposition.Sorted R l -> l \into T A \into \List[A] = l.
 Proof.
   intros A E R O l s.
   lemma same : \forall (a : A),

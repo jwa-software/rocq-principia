@@ -321,7 +321,7 @@ Example types_collection_all_delivers_list_concatenation_suffix_descent
 Example types_collection_all_delivers_list_order_strict_reflection
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R)
       (l : List A) (m : List A),
-      List.precedes l m = true <-> List.Precedes R l m
+      List.precedes l m = true <-> List.Proposition.Precedes R l m
   := @List.Law.order.strict.reflection.
 
 Example types_collection_all_computes_list_precedes_under
@@ -356,57 +356,57 @@ Example types_collection_all_delivers_list_order_strict_under_transitivity
 
 Example types_collection_all_delivers_list_order_strict_irreflexivity
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (l : List A),
-      ~ (List.Precedes R l l)
+      ~ (List.Proposition.Precedes R l l)
   := @List.Law.order.strict.irreflexivity.
 
 Example types_collection_all_delivers_list_order_strict_transitivity
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R)
       (l : List A) (m : List A) (n : List A),
-      List.Precedes R l m -> List.Precedes R m n -> List.Precedes R l n
+      List.Proposition.Precedes R l m -> List.Proposition.Precedes R m n -> List.Proposition.Precedes R l n
   := @List.Law.order.strict.transitivity.
 
 Example types_collection_all_delivers_list_order_strict_trichotomy
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R)
       (l : List A) (m : List A),
-      List.Precedes R l m \/ l = m \/ List.Precedes R m l
+      List.Proposition.Precedes R l m \/ l = m \/ List.Proposition.Precedes R m l
   := @List.Law.order.strict.trichotomy.
 
-Example types_collection_all_delivers_list_precedes_tail
-  : List.Precedes Nat0.LessThan (1%n0 :: 2%n0 :: [])%list (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+Example types_collection_all_delivers_list_proposition_precedes_tail
+  : List.Proposition.Precedes Nat0.LessThan (1%n0 :: 2%n0 :: [])%list (1%n0 :: 2%n0 :: 3%n0 :: [])%list
   := _ \disj ((Identity.reflexivity 1%n0) \conj (_ \disj ((Identity.reflexivity 2%n0) \conj \verum))).
 
-Example types_collection_all_computes_list_precedes_cons
+Example types_collection_all_computes_list_proposition_precedes_cons
   : forall (A : Type) (R : A -> A -> Prop) (a : A) (l : List A) (b : A) (m : List A),
-      List.Precedes R (a :: l)%list (b :: m)%list = (R a b \/ (a = b /\ List.Precedes R l m))
+      List.Proposition.Precedes R (a :: l)%list (b :: m)%list = (R a b \/ (a = b /\ List.Proposition.Precedes R l m))
   := fun (A : Type) (R : A -> A -> Prop) (a : A) (l : List A) (b : A) (m : List A) .
       Identity.reflexivity _.
 
-Example types_collection_all_delivers_list_bounded
-  : forall (A : Type) (a : A) (n : Nat0), List.Bounded (Increment.increment n) (a :: [])%list
+Example types_collection_all_delivers_list_proposition_bounded
+  : forall (A : Type) (a : A) (n : Nat0), List.Proposition.Bounded (Increment.increment n) (a :: [])%list
   := fun (A : Type) (a : A) (n : Nat0) . List.Law.bounded.ascent n a []%list \verum.
 
 Example types_collection_all_delivers_list_bounded_ascent
   : forall (A : Type) (n : Nat0) (a : A) (l : List A),
-      List.Bounded n l -> List.Bounded (Increment.increment n) (a :: l)%list
+      List.Proposition.Bounded n l -> List.Proposition.Bounded (Increment.increment n) (a :: l)%list
   := @List.Law.bounded.ascent.
 
 Example types_collection_all_delivers_list_bounded_inversion
   : forall (A : Type) (n : Nat0) (a : A) (l : List A),
-      List.Bounded n (a :: l)%list
-      -> forsome (m : Nat0), n = Increment.increment m /\ List.Bounded m l
+      List.Proposition.Bounded n (a :: l)%list
+      -> forsome (m : Nat0), n = Increment.increment m /\ List.Proposition.Bounded m l
   := @List.Law.bounded.inversion.
 
 Example types_collection_all_delivers_list_bounded_descent
   : forall (A : Type) (n : Nat0) (a : A) (l : List A),
-      List.Bounded (Increment.increment n) (a :: l)%list -> List.Bounded n l
+      List.Proposition.Bounded (Increment.increment n) (a :: l)%list -> List.Proposition.Bounded n l
   := @List.Law.bounded.descent.
 
 Example types_collection_all_delivers_list_bounded_exclusion
-  : forall (A : Type) (a : A) (l : List A), ~ List.Bounded 0%n0 (a :: l)%list
+  : forall (A : Type) (a : A) (l : List A), ~ List.Proposition.Bounded 0%n0 (a :: l)%list
   := @List.Law.bounded.exclusion.
 
 Example types_collection_all_delivers_list_bounded_singleton
-  : forall (A : Type) (p : Nat) (a : A), List.Bounded (p \into \Nat0) (a :: [])%list
+  : forall (A : Type) (p : Nat) (a : A), List.Proposition.Bounded (p \into \Nat0) (a :: [])%list
   := @List.Law.bounded.singleton.
 
 Example types_collection_all_computes_list_test_bounded
@@ -416,7 +416,7 @@ Example types_collection_all_computes_list_test_bounded
 
 Example types_collection_all_delivers_list_bounded_reflection
   : forall (A : Type) (n : Nat0.Fast) (l : List A),
-      List.test.bounded n l = true <-> List.Bounded (n \into \Nat0) l
+      List.test.bounded n l = true <-> List.Proposition.Bounded (n \into \Nat0) l
   := @List.Law.bounded.reflection.
 
 Example types_collection_all_delivers_tree_binary
@@ -681,12 +681,12 @@ Example types_collection_all_delivers_tree_binary_conversion_membership
 
 Example types_collection_all_delivers_tree_binary_conversion_all
   : forall (A : Type) (P : A -> Prop) (t : Tree.Binary A),
-      Tree.Binary.All P t <-> List.All P (t \into \List[A])
+      Tree.Binary.All P t <-> List.Proposition.All P (t \into \List[A])
   := @Tree.Binary.Law.conversion.all.
 
 Example types_collection_all_delivers_tree_binary_conversion_any
   : forall (A : Type) (P : A -> Prop) (t : Tree.Binary A),
-      Tree.Binary.Any P t <-> List.Any P (t \into \List[A])
+      Tree.Binary.Any P t <-> List.Proposition.Any P (t \into \List[A])
   := @Tree.Binary.Law.conversion.any.
 
 Example types_collection_all_delivers_tree_binary_quantification_all_specification
@@ -767,7 +767,7 @@ Example types_collection_all_delivers_tree_bst_order_reflection
 Example types_collection_all_delivers_tree_bst_order_sortedness
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       forall (t : Tree.Binary A),
-        Tree.Bst.Ordered R t -> List.Sorted R (t \into \List[A])
+        Tree.Bst.Ordered R t -> List.Proposition.Sorted R (t \into \List[A])
   := @Tree.Bst.Law.order.sortedness.
 
 Example types_collection_all_delivers_tree_bst_order_case_base
@@ -960,16 +960,16 @@ Example types_collection_all_delivers_list_sortedness_concatenation
       (forall (a : A) (b : A) (c : A),
         R a b -> R b c -> R a c) ->
       forall (l : List A) (a : A) (m : List A),
-        List.Sorted R l -> List.Sorted R m ->
-        List.All (fun (b : A) . R b a) l
-          -> List.All (fun (b : A) . R a b) m ->
-        List.Sorted R (l ++ a :: m)%list
+        List.Proposition.Sorted R l -> List.Proposition.Sorted R m ->
+        List.Proposition.All (fun (b : A) . R b a) l
+          -> List.Proposition.All (fun (b : A) . R a b) m ->
+        List.Proposition.Sorted R (l ++ a :: m)%list
   := @List.Law.sortedness.concatenation.
 
 Example types_collection_all_delivers_list_sortedness_mapping
   : forall (A : Type) (B : Type) (R : B -> B -> Prop) (f : A -> B) (l : List A),
-      List.Sorted R (List.map f l)
-        <-> List.Sorted (fun (a : A) (b : A) . R (f a) (f b)) l
+      List.Proposition.Sorted R (List.map f l)
+        <-> List.Proposition.Sorted (fun (a : A) (b : A) . R (f a) (f b)) l
   := @List.Law.sortedness.mapping.
 
 Example types_collection_all_delivers_list_sorted_merge
@@ -998,9 +998,9 @@ Example types_collection_all_delivers_list_sorted_merging_sortedness
       (forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
       forall (l1 : List A) (l2 : List A),
-        List.Sorted (fun (x : A) (y : A) . ordering x y = true) l1
-          -> List.Sorted (fun (x : A) (y : A) . ordering x y = true) l2
-          -> List.Sorted (fun (x : A) (y : A) . ordering x y = true) (List.sorted.merge.under ordering l1 l2)
+        List.Proposition.Sorted (fun (x : A) (y : A) . ordering x y = true) l1
+          -> List.Proposition.Sorted (fun (x : A) (y : A) . ordering x y = true) l2
+          -> List.Proposition.Sorted (fun (x : A) (y : A) . ordering x y = true) (List.sorted.merge.under ordering l1 l2)
   := @List.Law.sorted.merging.under.sortedness.
 
 Example types_collection_all_delivers_list_sort_merge
@@ -1042,8 +1042,8 @@ Example types_collection_all_delivers_list_sorting_merge_push_sortedness
       (forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
       forall (s : List (List A)) (l : List A),
-        List.Sorted (fun (x : A) (y : A) . ordering x y = true) l -> List.All (List.Sorted (fun (x : A) (y : A) . ordering x y = true)) s
-        -> List.All (List.Sorted (fun (x : A) (y : A) . ordering x y = true)) (List.sort.merge.push.under ordering l s)
+        List.Proposition.Sorted (fun (x : A) (y : A) . ordering x y = true) l -> List.Proposition.All (List.Proposition.Sorted (fun (x : A) (y : A) . ordering x y = true)) s
+        -> List.Proposition.All (List.Proposition.Sorted (fun (x : A) (y : A) . ordering x y = true)) (List.sort.merge.push.under ordering l s)
   := @List.Law.sorting.merge.push.under.sortedness.
 
 Example types_collection_all_delivers_list_sorting_merge_sortedness
@@ -1051,7 +1051,7 @@ Example types_collection_all_delivers_list_sorting_merge_sortedness
       (forall (a : A) (b : A), ordering a b = true \/ ordering b a = true) ->
       (forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
-      forall (l : List A), List.Sorted (fun (x : A) (y : A) . ordering x y = true) (List.sort.merge.under ordering l)
+      forall (l : List A), List.Proposition.Sorted (fun (x : A) (y : A) . ordering x y = true) (List.sort.merge.under ordering l)
   := @List.Law.sorting.merge.under.sortedness.
 
 Example types_collection_all_computes_list_sort_by_the_instance
@@ -1065,7 +1065,7 @@ Example types_collection_all_computes_list_sort_by_the_instance
      \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_sorting_merge_sortedness_by_the_instance
-  : forall (l : List Nat0), List.Sorted (Closure.Reflexive Nat0.LessThan) (List.sort.merge l)
+  : forall (l : List Nat0), List.Proposition.Sorted (Closure.Reflexive Nat0.LessThan) (List.sort.merge l)
   := List.Law.sorting.merge.sortedness.
 
 Example types_collection_all_delivers_tree_heap_min_merging_order_by_the_instance
@@ -3805,7 +3805,7 @@ Example types_collection_all_computes_map_avl_find
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_ordered
-  : Ordered (List.Precedes Nat0.LessThan)
+  : Ordered (List.Proposition.Precedes Nat0.LessThan)
   := _.
 
 Example types_collection_all_delivers_product_ordered
@@ -4020,7 +4020,7 @@ Example types_collection_all_delivers_map_avl_conversion_size
 Example types_collection_all_delivers_map_avl_conversion_order
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (m : Map.Avl K V),
-      List.Sorted
+      List.Proposition.Sorted
         (fun (p : Product K V) (q : Product K V) .
           R (\pi_1 p) (\pi_1 q))
         (m \into \List[K \Product V])
@@ -4166,7 +4166,7 @@ Example types_collection_all_computes_map_avl_keys_values_fold
 Example types_collection_all_delivers_map_avl_keys_order
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (m : Map.Avl K V),
-      List.Sorted R (Map.Avl.keys.list m)
+      List.Proposition.Sorted R (Map.Avl.keys.list m)
   := @Map.Avl.Law.keys.list.order.
 
 Example types_collection_all_delivers_map_avl_keys_length
@@ -4613,7 +4613,7 @@ Example types_collection_all_delivers_tree_canonical_building_flattening
 
 Example types_collection_all_delivers_tree_canonical_building_canonicity
   : forall (l : List Nat0),
-      List.Sorted Nat0.LessThan l -> Tree.Canonical.test.canonical (Tree.Canonical.build l) = true
+      List.Proposition.Sorted Nat0.LessThan l -> Tree.Canonical.test.canonical (Tree.Canonical.build l) = true
   := Tree.Canonical.Law.building.canonicity.
 
 Example types_collection_all_delivers_tree_canonical_building_height
@@ -5063,35 +5063,35 @@ Example types_collection_all_delivers_list_sortedness_uniqueness
       (forall (a : A) (b : A) (c : A),
         R a b -> R b c -> R a c) ->
       forall (l1 : List A) (l2 : List A),
-        List.Sorted R l1 -> List.Sorted R l2 ->
+        List.Proposition.Sorted R l1 -> List.Proposition.Sorted R l2 ->
         (forall (a : A), (a \in l1 <-> a \in l2)) ->
         l1 = l2
   := @List.Law.sortedness.uniqueness.
 
 Example types_collection_all_delivers_list_sortedness_filtering
   : forall (A : Type) (R : A -> A -> Prop) (p : A -> Bool) (l : List A),
-      List.Sorted R l -> List.Sorted R (List.filter p l)
+      List.Proposition.Sorted R l -> List.Proposition.Sorted R (List.filter p l)
   := @List.Law.sortedness.filtering.
 
 Example types_collection_all_delivers_list_sortedness_monotonicity
   : forall (A : Type) (R : A -> A -> Prop) (S : A -> A -> Prop),
       (forall (a : A) (b : A), R a b -> S a b) ->
-      forall (l : List A), List.Sorted R l -> List.Sorted S l
+      forall (l : List A), List.Proposition.Sorted R l -> List.Proposition.Sorted S l
   := @List.Law.sortedness.monotonicity.
 
 Example types_collection_all_delivers_list_sortedness_order_strict_reflection
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (l : List A),
-      List.Sorted (fun (x : A) (y : A) . (x \precedes y) = true) l <-> List.Sorted R l
+      List.Proposition.Sorted (fun (x : A) (y : A) . (x \precedes y) = true) l <-> List.Proposition.Sorted R l
   := @List.Law.sortedness.order.strict.reflection.
 
 Example types_collection_all_delivers_list_sortedness_order_reflection
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (l : List A),
-      List.Sorted (fun (x : A) (y : A) . (x \precedes_or_equal_to y) = true) l
-      <-> List.Sorted (Closure.Reflexive R) l
+      List.Proposition.Sorted (fun (x : A) (y : A) . (x \precedes_or_equal_to y) = true) l
+      <-> List.Proposition.Sorted (Closure.Reflexive R) l
   := @List.Law.sortedness.order.reflection.
 
 Example types_collection_all_computes_list_sorted_singleton
-  : List.Sorted Nat0.LessThan (1%n0 :: [])%list
+  : List.Proposition.Sorted Nat0.LessThan (1%n0 :: [])%list
   := \verum \conj \verum.
 
 Example types_collection_all_delivers_map_avl_insertion_iteration_absence
@@ -5108,7 +5108,7 @@ Example types_collection_all_delivers_map_avl_insertion_iteration_absence
 Example types_collection_all_delivers_map_avl_insertion_iteration_presence
   : forall (k : Nat0) (v : Bool) (m0 : Map.Avl Nat0 Bool)
       (l : List (Product Nat0 Bool)),
-      List.Sorted
+      List.Proposition.Sorted
         (fun (p : Product Nat0 Bool) (q : Product Nat0 Bool) .
           Nat0.LessThan (\pi_1 p) (\pi_1 q))
         l ->
@@ -6830,7 +6830,7 @@ Example types_collection_all_delivers_list_fixed_application_homomorphism
 
 Example types_collection_all_delivers_list_fixed_precedes
   : forall (n : Nat0) (A : Type) (R : A -> A -> Prop) (x : List.Fixed n A) (y : List.Fixed n A),
-      List.Fixed.Precedes R x y = List.Precedes R (x \into \List[A])
+      List.Fixed.Precedes R x y = List.Proposition.Precedes R (x \into \List[A])
         (y \into \List[A])
   := fun (n : Nat0) (A : Type) (R : A -> A -> Prop) (x : List.Fixed n A) (y : List.Fixed n A) .
        Identity.reflexivity _.

@@ -953,7 +953,7 @@ Qed.
 (* Tree.Binary.Law.conversion.all *)
 Theorem all
   : \forall {A : \Universe} (P : A -> \Prop) (t : Binary A),
-      All P t \Biconditional List.All P (t \into \List[A]).
+      All P t \Biconditional List.Proposition.All P (t \into \List[A]).
 Proof.
   intros A P t.
   match t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
@@ -961,9 +961,9 @@ Proof.
   - leibniz (conversion.into.list.case.recurrence l a r) in |- *.
     simpl.
     let proof split
-      : List.All P ((l \into \List[A]) ++ a :: (r \into \List[A]))
-        \Biconditional List.All P (l \into \List[A]) \Conjunction P a
-          \Conjunction List.All P (r \into \List[A])
+      : List.Proposition.All P ((l \into \List[A]) ++ a :: (r \into \List[A]))
+        \Biconditional List.Proposition.All P (l \into \List[A]) \Conjunction P a
+          \Conjunction List.Proposition.All P (r \into \List[A])
       := List.Law.quantification.all.distributivity.over.concatenation
         P (l \into \List[A]) (a :: (r \into \List[A])).
     divide et impera.
@@ -985,7 +985,7 @@ Qed.
 (* Tree.Binary.Law.conversion.any *)
 Theorem any
   : \forall {A : \Universe} (P : A -> \Prop) (t : Binary A),
-      Any P t \Biconditional List.Any P (t \into \List[A]).
+      Any P t \Biconditional List.Proposition.Any P (t \into \List[A]).
 Proof.
   intros A P t.
   match t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
@@ -993,16 +993,16 @@ Proof.
   - leibniz (conversion.into.list.case.recurrence l a r) in |- *.
     simpl.
     let proof split
-      : List.Any P ((l \into \List[A]) ++ a :: (r \into \List[A]))
-        \Biconditional List.Any P (l \into \List[A]) \Disjunction P a
-          \Disjunction List.Any P (r \into \List[A])
+      : List.Proposition.Any P ((l \into \List[A]) ++ a :: (r \into \List[A]))
+        \Biconditional List.Proposition.Any P (l \into \List[A]) \Disjunction P a
+          \Disjunction List.Proposition.Any P (r \into \List[A])
       := List.Law.quantification.any.distributivity.over.concatenation
         P (l \into \List[A]) (a :: (r \into \List[A])).
     divide et impera.
     + intro h.
       lemma facto
-        : List.Any P (l \into \List[A]) \Disjunction P a
-          \Disjunction List.Any P (r \into \List[A]).
+        : List.Proposition.Any P (l \into \List[A]) \Disjunction P a
+          \Disjunction List.Proposition.Any P (r \into \List[A]).
       {
         match h with | m | h' end.
         - modus aequans IHl, m |- m'.

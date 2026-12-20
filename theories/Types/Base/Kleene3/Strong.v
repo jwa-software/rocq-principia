@@ -866,7 +866,7 @@ Module truth. (* Kleene3.Strong.Law.all.truth *)
 (* Kleene3.Strong.Law.all.truth.specification *)
 Theorem specification
   : \forall (l : \List[Kleene3]),
-      all l = Kleene3.true \Biconditional List.All (\fun (v : Kleene3) . v = Kleene3.true) l.
+      all l = Kleene3.true \Biconditional List.Proposition.All (\fun (v : Kleene3) . v = Kleene3.true) l.
 Proof.
   intros l.
   match l with | Nil | Cons v (l' by IH) end by List.induction.
@@ -892,7 +892,7 @@ Module falsity. (* Kleene3.Strong.Law.all.falsity *)
 (* Kleene3.Strong.Law.all.falsity.specification *)
 Theorem specification
   : \forall (l : \List[Kleene3]),
-      all l = Kleene3.false \Biconditional List.Any (\fun (v : Kleene3) . v = Kleene3.false) l.
+      all l = Kleene3.false \Biconditional List.Proposition.Any (\fun (v : Kleene3) . v = Kleene3.false) l.
 Proof.
   intros l.
   match l with | Nil | Cons v (l' by IH) end by List.induction.
@@ -978,7 +978,7 @@ Module information. (* Kleene3.Strong.Law.all.information *)
 (* Kleene3.Strong.Law.all.information.monotonicity *)
 Theorem monotonicity
   : \forall {X : \Universe} (f : X -> Kleene3) (g : X -> Kleene3) (l : \List[X]),
-      List.All (\fun (x : X) . f x [= g x) l -> all (f \map l) [= all (g \map l).
+      List.Proposition.All (\fun (x : X) . f x [= g x) l -> all (f \map l) [= all (g \map l).
 Proof.
   intros X f g l.
   match l with | Nil | Cons x (l' by IH) end by List.induction.
@@ -1026,7 +1026,7 @@ Module truth. (* Kleene3.Strong.Law.any.truth *)
 (* Kleene3.Strong.Law.any.truth.specification *)
 Theorem specification
   : \forall (l : \List[Kleene3]),
-      any l = Kleene3.true \Biconditional List.Any (\fun (v : Kleene3) . v = Kleene3.true) l.
+      any l = Kleene3.true \Biconditional List.Proposition.Any (\fun (v : Kleene3) . v = Kleene3.true) l.
 Proof.
   intros l.
   match l with | Nil | Cons v (l' by IH) end by List.induction.
@@ -1055,7 +1055,7 @@ Module falsity. (* Kleene3.Strong.Law.any.falsity *)
 (* Kleene3.Strong.Law.any.falsity.specification *)
 Theorem specification
   : \forall (l : \List[Kleene3]),
-      any l = Kleene3.false \Biconditional List.All (\fun (v : Kleene3) . v = Kleene3.false) l.
+      any l = Kleene3.false \Biconditional List.Proposition.All (\fun (v : Kleene3) . v = Kleene3.false) l.
 Proof.
   intros l.
   match l with | Nil | Cons v (l' by IH) end by List.induction.
@@ -1132,7 +1132,7 @@ Module information. (* Kleene3.Strong.Law.any.information *)
 (* Kleene3.Strong.Law.any.information.monotonicity *)
 Theorem monotonicity
   : \forall {X : \Universe} (f : X -> Kleene3) (g : X -> Kleene3) (l : \List[X]),
-      List.All (\fun (x : X) . f x [= g x) l -> any (f \map l) [= any (g \map l).
+      List.Proposition.All (\fun (x : X) . f x [= g x) l -> any (f \map l) [= any (g \map l).
 Proof.
   intros X f g l.
   match l with | Nil | Cons x (l' by IH) end by List.induction.

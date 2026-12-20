@@ -445,8 +445,8 @@ Module bounded. (* Graph.Directed.Topological.Law.arranging.bounded *)
 Lemma strictness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (s : K) (l : \List[K]) (x : K) (fuel : \Nat0),
-      s \in (x :: l) -> List.Bounded fuel l ->
-      List.Bounded fuel (others s (x :: l)).
+      s \in (x :: l) -> List.Proposition.Bounded fuel l ->
+      List.Proposition.Bounded fuel (others s (x :: l)).
 Proof.
   intros K E R O s l.
   match l with | | y l' by IH end by List.induction.
@@ -490,7 +490,7 @@ Module finishing. (* Graph.Directed.Topological.Law.arranging.finishing *)
 (* Graph.Directed.Topological.Law.arranging.finishing.boundedness *)
 #[local]
 Lemma boundedness
-  : \forall {K : \Universe} (l : \List[K]), List.Bounded Nat0.Zero l -> finish l = None -> \Falsum.
+  : \forall {K : \Universe} (l : \List[K]), List.Proposition.Bounded Nat0.Zero l -> finish l = None -> \Falsum.
 Proof.
   intros K l b e.
   match l with | | x l' end.
@@ -945,7 +945,7 @@ Qed.
 Lemma completeness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (fuel : \Nat0) (l : \List[K]),
-      Graph.Directed.Acyclic g -> List.Bounded fuel l -> arrange g fuel l = None -> \Falsum.
+      Graph.Directed.Acyclic g -> List.Proposition.Bounded fuel l -> arrange g fuel l = None -> \Falsum.
 Proof.
   intros K E R O g fuel.
   match fuel with | | p end.
@@ -1170,7 +1170,7 @@ Proof.
   divide et impera.
   - intro e.
     intro a.
-    lemma start : List.Bounded ((\cardinality g) \into \Nat0)
+    lemma start : List.Proposition.Bounded ((\cardinality g) \into \Nat0)
       (Graph.Directed.vertices g).
     {
       leibniz (Graph.Directed.Law.counting.vertices.specification g) in |- *.
@@ -1221,7 +1221,7 @@ Module fitting. (* Graph.Directed.Topological.Law.lengthening.fitting *)
 #[local]
 Lemma soundness
   : \forall {K : \Universe} (a : \List[K]) (b : \List[K]),
-      fits a b = true -> \forall (n : \Nat0), List.Bounded n b -> List.Bounded n a.
+      fits a b = true -> \forall (n : \Nat0), List.Proposition.Bounded n b -> List.Proposition.Bounded n a.
 Proof.
   intros K a.
   match a with | | x a' by IH end by List.induction.
@@ -1288,12 +1288,12 @@ Lemma feeding
                       \Conjunction \forsome (x : K),
                         List.head (feeder g v done best) = Some x
                         \Conjunction Graph.Directed.Edge x v g))
-      \Conjunction (\forall (n : \Nat0), List.Bounded n (feeder g v done best)
-                    -> List.Bounded n best)
+      \Conjunction (\forall (n : \Nat0), List.Proposition.Bounded n (feeder g v done best)
+                    -> List.Proposition.Bounded n best)
       \Conjunction (\forall (q : \List[K]) (x : K),
                       q \in done -> List.head q = Some x -> Graph.Directed.Edge x v g ->
                       \forall (n : \Nat0),
-                        List.Bounded n (feeder g v done best) -> List.Bounded n q).
+                        List.Proposition.Bounded n (feeder g v done best) -> List.Proposition.Bounded n q).
 Proof.
   intros K E R O g v done.
   match done with | | q0 done' by IH end by List.induction.
@@ -1354,7 +1354,7 @@ Proof.
           match rest with | second third end.
           lemma back
             : \forall (n : \Nat0),
-                List.Bounded n (feeder g v done' (x0 :: s)) -> List.Bounded n best.
+                List.Proposition.Bounded n (feeder g v done' (x0 :: s)) -> List.Proposition.Bounded n best.
           {
             intros n bound.
             ipso
@@ -1417,10 +1417,10 @@ Qed.
 Lemma tallness
   : \forall {K : \Universe} (done : \List[\List[K]]) (best : \List[K]),
       (tallest done best = best \Disjunction tallest done best \in done)
-      \Conjunction (\forall (n : \Nat0), List.Bounded n (tallest done best) -> List.Bounded n best)
+      \Conjunction (\forall (n : \Nat0), List.Proposition.Bounded n (tallest done best) -> List.Proposition.Bounded n best)
       \Conjunction (\forall (q : \List[K]),
                       q \in done ->
-                      \forall (n : \Nat0), List.Bounded n (tallest done best) -> List.Bounded n q).
+                      \forall (n : \Nat0), List.Proposition.Bounded n (tallest done best) -> List.Proposition.Bounded n q).
 Proof.
   intros K done.
   match done with | | q0 done' by IH end by List.induction.
@@ -1523,7 +1523,7 @@ Lemma chaining
         q \in D ->
         \forall (r : \List[K]),
           Graph.Directed.Walk.Reverse r g -> List.head r = List.head q -> \forall (n : \Nat0),
-            List.Bounded n q -> List.Bounded n r) ->
+            List.Proposition.Bounded n q -> List.Proposition.Bounded n r) ->
       (\forall (q : \List[K]), q \in chain g rest D -> Graph.Directed.Walk.Reverse q g)
       \Conjunction (\forall (x : K), x \in order ->
                       \forsome (q : \List[K]),
@@ -1532,7 +1532,7 @@ Lemma chaining
                       q \in chain g rest D ->
                       \forall (r : \List[K]),
                         Graph.Directed.Walk.Reverse r g -> List.head r = List.head q ->
-                        \forall (n : \Nat0), List.Bounded n q -> List.Bounded n r).
+                        \forall (n : \Nat0), List.Proposition.Bounded n q -> List.Proposition.Bounded n r).
 Proof.
   intros K E R O g order rest.
   match rest with | | v rest' by IH end by List.induction.
@@ -1609,7 +1609,7 @@ Proof.
           q \in ((v :: feeder g v D []) :: D) ->
           \forall (r : \List[K]),
             Graph.Directed.Walk.Reverse r g -> List.head r = List.head q ->
-            \forall (n : \Nat0), List.Bounded n q -> List.Bounded n r.
+            \forall (n : \Nat0), List.Proposition.Bounded n q -> List.Proposition.Bounded n r.
     {
       intros q inq.
       leibniz (List.Law.membership.case.recurrence q (v :: feeder g v D []) D) in inq.
@@ -1635,7 +1635,7 @@ Proof.
             match h with | inqx hqx end.
             lemma step
               : \forall (m : \Nat0),
-                  List.Bounded m (feeder g v D []) -> List.Bounded m (x :: r'').
+                  List.Proposition.Bounded m (feeder g v D []) -> List.Proposition.Bounded m (x :: r'').
             {
               intros m bm.
               ipso
@@ -1677,7 +1677,7 @@ Lemma start
                       q \in chain g order [] ->
                       \forall (r : \List[K]),
                         Graph.Directed.Walk.Reverse r g -> List.head r = List.head q ->
-                        \forall (n : \Nat0), List.Bounded n q -> List.Bounded n r).
+                        \forall (n : \Nat0), List.Proposition.Bounded n q -> List.Proposition.Bounded n r).
 Proof.
   intros K E R O g order t.
   lemma backs : \forall (q : \List[K]),
@@ -1697,7 +1697,7 @@ Proof.
         q \in @List.Nil (\List[K]) ->
         \forall (r : \List[K]),
           Graph.Directed.Walk.Reverse r g -> List.head r = List.head q -> \forall (n : \Nat0),
-            List.Bounded n q -> List.Bounded n r.
+            List.Proposition.Bounded n q -> List.Proposition.Bounded n r.
   {
     quod est absurdum.
   }

@@ -358,7 +358,7 @@ Definition precedes
 (* [\forall {A : \Universe}, (A -> A -> \Prop) -> \List.Plus[A] -> \List.Plus[A] -> \Prop] *)
 Definition Precedes
   := \fun {A : \Universe} (R : A -> A -> \Prop) (x : \List.Plus[A]) (y : \List.Plus[A]) .
-  List.Precedes R (x \into \List[A]) (y \into \List[A]).
+  List.Proposition.Precedes R (x \into \List[A]) (y \into \List[A]).
 
 (* [x] and [y] are as long as each other, and [tester] passes each element of
  * [x] with the element of [y] at its place. [tester] is bound outside the

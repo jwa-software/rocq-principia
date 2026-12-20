@@ -601,7 +601,7 @@ Example types_all_delivers_count
 
 Example types_all_delivers_sorting
   : forall (l : List Nat0),
-      List.Sorted (Closure.Reflexive Nat0.LessThan) (List.sort.insertion l)
+      List.Proposition.Sorted (Closure.Reflexive Nat0.LessThan) (List.sort.insertion l)
   := List.Law.sorting.insertion.sortedness.
 
 Example types_all_delivers_integer
@@ -1030,29 +1030,29 @@ Example types_all_delivers_kleene3_strong_all_distributivity_over_concatenation
 
 Example types_all_delivers_kleene3_strong_all_truth_specification
   : forall (l : List Kleene3),
-      Kleene3.Strong.all l = Kleene3.true <-> List.All (fun (v : Kleene3) . v = Kleene3.true) l
+      Kleene3.Strong.all l = Kleene3.true <-> List.Proposition.All (fun (v : Kleene3) . v = Kleene3.true) l
   := Kleene3.Strong.Law.all.truth.specification.
 
 Example types_all_delivers_kleene3_strong_all_falsity_specification
   : forall (l : List Kleene3),
-      Kleene3.Strong.all l = Kleene3.false <-> List.Any (fun (v : Kleene3) . v = Kleene3.false) l
+      Kleene3.Strong.all l = Kleene3.false <-> List.Proposition.Any (fun (v : Kleene3) . v = Kleene3.false) l
   := Kleene3.Strong.Law.all.falsity.specification.
 
 Example types_all_delivers_kleene3_weak_all_unknown_specification
   : forall (l : List Kleene3),
       Kleene3.Weak.all l = Kleene3.unknown
-      <-> List.Any (fun (v : Kleene3) . v = Kleene3.unknown) l
+      <-> List.Proposition.Any (fun (v : Kleene3) . v = Kleene3.unknown) l
   := Kleene3.Weak.Law.all.unknown.specification.
 
 Example types_all_delivers_kleene3_strong_any_truth_specification
   : forall (l : List Kleene3),
-      Kleene3.Strong.any l = Kleene3.true <-> List.Any (fun (v : Kleene3) . v = Kleene3.true) l
+      Kleene3.Strong.any l = Kleene3.true <-> List.Proposition.Any (fun (v : Kleene3) . v = Kleene3.true) l
   := Kleene3.Strong.Law.any.truth.specification.
 
 Example types_all_delivers_kleene3_weak_any_unknown_specification
   : forall (l : List Kleene3),
       Kleene3.Weak.any l = Kleene3.unknown
-      <-> List.Any (fun (v : Kleene3) . v = Kleene3.unknown) l
+      <-> List.Proposition.Any (fun (v : Kleene3) . v = Kleene3.unknown) l
   := Kleene3.Weak.Law.any.unknown.specification.
 
 Example types_all_delivers_kleene3_weak_any_de_morgan
@@ -1068,7 +1068,7 @@ Example types_all_delivers_kleene3_strong_all_conversion
 
 Example types_all_delivers_kleene3_weak_all_information_monotonicity
   : forall (X : Type) (f : X -> Kleene3) (g : X -> Kleene3) (l : List X),
-      List.All (fun (x : X) . (f x [= g x)%k3) l
+      List.Proposition.All (fun (x : X) . (f x [= g x)%k3) l
       -> (Kleene3.Weak.all (List.map f l) [= Kleene3.Weak.all (List.map g l))%k3
   := @Kleene3.Weak.Law.all.information.monotonicity.
 
@@ -1602,7 +1602,7 @@ Example types_all_delivers_bool_and_truth_specification
 
 Example types_all_delivers_list_equality_local_reflection
   : forall (A : Type) (tester : A -> A -> Bool) (l : List A),
-      List.All (fun (a : A) . forall (b : A), tester a b = true <-> a = b) l ->
+      List.Proposition.All (fun (a : A) . forall (b : A), tester a b = true <-> a = b) l ->
       forall (m : List A), List.equal_to tester l m = true <-> l = m
   := @List.Law.equality.local.reflection.
 

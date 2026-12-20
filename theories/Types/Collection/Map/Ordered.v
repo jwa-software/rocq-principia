@@ -334,8 +334,8 @@ Theorem lexicography
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (l : \List[K \Product V]),
-      List.Sorted (\fun (p : K \Product V) (q : K \Product V) . R (\pi_1 p) (\pi_1 q)) l
-      -> List.Sorted (Product.Precedes R RV) l.
+      List.Proposition.Sorted (\fun (p : K \Product V) (q : K \Product V) . R (\pi_1 p) (\pi_1 q)) l
+      -> List.Proposition.Sorted (Product.Precedes R RV) l.
 Proof.
   intros K E R O V EV RV OV l.
   match l with | | p l' by IH end by List.induction.
@@ -363,7 +363,7 @@ Module search. (* Map.Ordered.Law.list.search *)
 Theorem lower
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (l : \List[K \Product V]),
-      List.All (\fun (q : K \Product V) . R k (\pi_1 q)) l -> find k l = None.
+      List.Proposition.All (\fun (q : K \Product V) . R k (\pi_1 q)) l -> find k l = None.
 Proof.
   intros K E R O V k l.
   match l with | | q l' by IH end by List.induction.
@@ -401,7 +401,7 @@ Qed.
 Theorem suffix
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (l : \List[K \Product V]) (m : \List[K \Product V]),
-      List.All (\fun (q : K \Product V) . R (\pi_1 q) k) l
+      List.Proposition.All (\fun (q : K \Product V) . R (\pi_1 q) k) l
       -> find k (l ++ m) = find k m.
 Proof.
   intros K E R O V k l m.
@@ -597,8 +597,8 @@ Qed.
 Theorem order
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (p : K \Product V) (l : \List[K \Product V]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
-      -> List.Sorted
+      List.Proposition.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
+      -> List.Proposition.Sorted
           (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b))
           (insert p l).
 Proof.
@@ -721,7 +721,7 @@ End case. (* Map.Ordered.Law.list.removing.case *)
 Theorem absence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (l : \List[K \Product V]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
+      List.Proposition.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
       -> find k (remove k l) = None.
 Proof.
   intros K E R O V k l.
@@ -748,7 +748,7 @@ Qed.
 Theorem independence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (j : K) (k : K) (l : \List[K \Product V]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
+      List.Proposition.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
       -> \neg (j = k) -> find j (remove k l) = find j l.
 Proof.
   intros K E R O V j k l.
@@ -808,8 +808,8 @@ Qed.
 Theorem order
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (l : \List[K \Product V]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
-      -> List.Sorted
+      List.Proposition.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
+      -> List.Proposition.Sorted
           (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b))
           (remove k l).
 Proof.
@@ -959,9 +959,9 @@ End case. (* Map.Ordered.Law.list.merging.case *)
 Theorem bound
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (f : V -> V -> V) (b : K) (l : \List[K \Product V]) (m : \List[K \Product V]),
-      List.All (\fun (x : K \Product V) . R b (\pi_1 x)) l
-      -> List.All (\fun (x : K \Product V) . R b (\pi_1 x)) m
-      -> List.All (\fun (x : K \Product V) . R b (\pi_1 x)) (merge f l m).
+      List.Proposition.All (\fun (x : K \Product V) . R b (\pi_1 x)) l
+      -> List.Proposition.All (\fun (x : K \Product V) . R b (\pi_1 x)) m
+      -> List.Proposition.All (\fun (x : K \Product V) . R b (\pi_1 x)) (merge f l m).
 Proof.
   intros K E R O V f b l.
   match l with | | p l' by IH1 end by List.induction.
@@ -987,9 +987,9 @@ Qed.
 Theorem order
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (f : V -> V -> V) (l : \List[K \Product V]) (m : \List[K \Product V]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
-      -> List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) m
-      -> List.Sorted
+      List.Proposition.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
+      -> List.Proposition.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) m
+      -> List.Proposition.Sorted
           (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b))
           (merge f l m).
 Proof.
@@ -1223,8 +1223,8 @@ End case. (* Map.Ordered.Law.list.intersecting.case *)
 Theorem bound
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (f : V -> V -> V) (b : K) (l : \List[K \Product V]) (m : \List[K \Product V]),
-      List.All (\fun (x : K \Product V) . R b (\pi_1 x)) l
-      -> List.All (\fun (x : K \Product V) . R b (\pi_1 x)) (intersect f l m).
+      List.Proposition.All (\fun (x : K \Product V) . R b (\pi_1 x)) l
+      -> List.Proposition.All (\fun (x : K \Product V) . R b (\pi_1 x)) (intersect f l m).
 Proof.
   intros K E R O V f b l.
   match l with | | p l' by IH1 end by List.induction.
@@ -1248,8 +1248,8 @@ Qed.
 Theorem order
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (f : V -> V -> V) (l : \List[K \Product V]) (m : \List[K \Product V]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
-      -> List.Sorted
+      List.Proposition.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
+      -> List.Proposition.Sorted
           (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b))
           (intersect f l m).
 Proof.
@@ -1276,7 +1276,7 @@ Qed.
 Theorem retrieval
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (f : V -> V -> V) (k : K) (l : \List[K \Product V]) (m : \List[K \Product V]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
+      List.Proposition.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
       -> find k (intersect f l m)
          = (find k l) \bind (\fun (a : V) . (f a) \map (find k m)).
 Proof.
@@ -1286,7 +1286,7 @@ Proof.
    *)
   lemma tail
     : \forall (p : K \Product V) (n : \List[K \Product V]) (o : \List[K \Product V]),
-        List.All (\fun (x : K \Product V) . R (\pi_1 p) (\pi_1 x)) n
+        List.Proposition.All (\fun (x : K \Product V) . R (\pi_1 p) (\pi_1 x)) n
         -> (k <=> (\pi_1 p)) = Comparison.Less \Disjunction (k <=> (\pi_1 p)) = Comparison.Equal
         -> find k (intersect f n o) = None.
   {
@@ -1388,8 +1388,8 @@ Module mapping. (* Map.Ordered.Law.list.mapping *)
 Theorem order
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {W : \Universe} (f : V -> W) (l : \List[K \Product V]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
-      -> List.Sorted
+      List.Proposition.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
+      -> List.Proposition.Sorted
           (\fun (a : K \Product W) (b : K \Product W) . R (\pi_1 a) (\pi_1 b))
           ((\fun (x : K \Product V) . ((\pi_1 x) \product (f (\pi_2 x)))) \map l).
 Proof.
@@ -1517,22 +1517,22 @@ End flush. (* Map.Ordered.Law.list.stacking.flush *)
 Theorem order
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (r : \List[K \Product V]) (s : \List[Option (\List[K \Product V])]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) r
-      -> List.All
+      List.Proposition.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) r
+      -> List.Proposition.All
           (\fun (o : Option (\List[K \Product V])) .
             match o with
             | None   => \Verum
             | Some q =>
-                List.Sorted
+                List.Proposition.Sorted
                   (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) q
             end)
           s
-      -> List.All
+      -> List.Proposition.All
           (\fun (o : Option (\List[K \Product V])) .
             match o with
             | None   => \Verum
             | Some q =>
-                List.Sorted
+                List.Proposition.Sorted
                   (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) q
             end)
           (push r s).
@@ -1556,16 +1556,16 @@ Qed.
 Theorem flattening
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (s : \List[Option (\List[K \Product V])]),
-      List.All
+      List.Proposition.All
         (\fun (o : Option (\List[K \Product V])) .
           match o with
           | None   => \Verum
           | Some q =>
-              List.Sorted
+              List.Proposition.Sorted
                 (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) q
           end)
         s
-      -> List.Sorted
+      -> List.Proposition.Sorted
           (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b))
           (flush s).
 Proof.
@@ -1586,21 +1586,21 @@ Qed.
 Theorem iteration
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (l : \List[K \Product V]) (s : \List[Option (\List[K \Product V])]),
-      List.All
+      List.Proposition.All
         (\fun (o : Option (\List[K \Product V])) .
           match o with
           | None   => \Verum
           | Some q =>
-              List.Sorted
+              List.Proposition.Sorted
                 (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) q
           end)
         s
-      -> List.All
+      -> List.Proposition.All
           (\fun (o : Option (\List[K \Product V])) .
             match o with
             | None   => \Verum
             | Some q =>
-                List.Sorted
+                List.Proposition.Sorted
                   (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) q
             end)
           (List.fold.left
@@ -1669,8 +1669,8 @@ End stacking. (* Map.Ordered.Law.list.stacking *)
 Theorem extensionality
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (l : \List[K \Product V]) (m : \List[K \Product V]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
-      -> List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) m
+      List.Proposition.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
+      -> List.Proposition.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) m
       -> (\forall (k : K), find k l = find k m)
       -> l = m.
 Proof.
@@ -1686,7 +1686,7 @@ Proof.
   (* At or below the key of [p], pairs whose keys are above it find nothing. *)
   lemma tail
     : \forall (n : \List[K \Product V]) (p : K \Product V) (k : K),
-        List.All (\fun (x : K \Product V) . R (\pi_1 p) (\pi_1 x)) n
+        List.Proposition.All (\fun (x : K \Product V) . R (\pi_1 p) (\pi_1 x)) n
         -> (k <=> (\pi_1 p)) = Comparison.Less \Disjunction (k <=> (\pi_1 p)) = Comparison.Equal
         -> find k n = None.
   {
@@ -1903,7 +1903,7 @@ Qed.
 Theorem building
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (l : \List[K \Product V]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
+      List.Proposition.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
       -> Assert (Tree.Bst.test.ordered (\pi_1 \map (Tree.Canonical.build l))).
 Proof.
   intros K E R O V l s.
@@ -1921,7 +1921,7 @@ Theorem order
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (t : Tree.Binary (K \Product V)),
       Assert (Tree.Bst.test.ordered (\pi_1 \map t))
-      -> List.Sorted
+      -> List.Proposition.Sorted
           (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b))
           (t \into \List[K \Product V]).
 Proof.
@@ -1952,13 +1952,13 @@ End Law1. (* Map.Ordered.Law *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *    Ordered R -> \forall {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop},
  *    Ordered RV -> \forall (l : \List[K \Product V]),
- *    List.Sorted (fun a b . R (\pi_1 a) (\pi_1 b)) l -> Map.Ordered K V]
+ *    List.Proposition.Sorted (fun a b . R (\pi_1 a) (\pi_1 b)) l -> Map.Ordered K V]
  *)
 Definition build
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (l : \List[K \Product V])
-      (s : List.Sorted
+      (s : List.Proposition.Sorted
             (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l) .
   @Map.Ordered.introduction K E R O V EV RV OV
     (Tree.Canonical.introduction
@@ -2418,7 +2418,7 @@ Definition Precedes
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m1 : T K V) (m2 : T K V) .
-  List.Precedes (Product.Precedes R RV)
+  List.Proposition.Precedes (Product.Precedes R RV)
     (m1 \into \List[K \Product V]) (m2 \into \List[K \Product V]).
 
 (* Map.Ordered.precedes *)
@@ -2475,7 +2475,7 @@ Module Law2. (* Map.Ordered.Law *)
 Lemma found
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (v : V) (l : \List[K \Product V]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
+      List.Proposition.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
       -> (Map.Ordered.list.find k l = Some v \Biconditional (k \product v) \in l).
 Proof.
   intros K E R O V k v l.
@@ -2548,7 +2548,7 @@ Qed.
 Lemma filtered
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (p : K -> V -> \Bool) (k : K) (l : \List[K \Product V]),
-      List.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
+      List.Proposition.Sorted (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l
       -> Map.Ordered.list.find k (List.filter (\fun (x : K \Product V) . p (\pi_1 x) (\pi_2 x)) l)
          = (Map.Ordered.list.find k l)
              \bind (\fun (v : V) . match p k v with | true => Some v | false => None end).
@@ -2653,7 +2653,7 @@ Theorem order
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V),
-      List.Sorted
+      List.Proposition.Sorted
         (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b))
         (m \into \List[K \Product V]).
 Proof.
@@ -2668,7 +2668,7 @@ Theorem building
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (l : \List[K \Product V])
-      (s : List.Sorted
+      (s : List.Proposition.Sorted
             (\fun (a : K \Product V) (b : K \Product V) . R (\pi_1 a) (\pi_1 b)) l),
       (build l s) \into \List[K \Product V] = l.
 Proof.
@@ -3187,7 +3187,7 @@ Theorem presence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (v : V) (m0 : T K V) (l : \List[K \Product V]),
-      List.Sorted
+      List.Proposition.Sorted
         (\fun (p : K \Product V) (q : K \Product V) . R (\pi_1 p) (\pi_1 q))
         l ->
       ((k \product v) \in l)%list ->
@@ -4006,7 +4006,7 @@ Theorem order
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V),
-      List.Sorted R (keys.list m).
+      List.Proposition.Sorted R (keys.list m).
 Proof.
   intros K E R O V EV RV OV m.
   ipso (modus aequans (List.Law.sortedness.mapping R \pi_1

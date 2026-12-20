@@ -209,7 +209,7 @@ Definition Least
     Map.Avl.find v T = Some p ->
     \forall (r : \List[K]),
       Graph.Directed.Walk.Reverse r g -> List.head r = Some v -> List.last r = Some u ->
-      \forall (n : \Nat0), List.Bounded n r -> List.Bounded n p.
+      \forall (n : \Nat0), List.Proposition.Bounded n r -> List.Proposition.Bounded n p.
 
 (* Every walk of [F] is the entry of the vertex it ends at, with at most [k]
  * vertices.
@@ -226,7 +226,7 @@ Definition Front
   \forall (q : \List[K]),
     q \in F ->
     (\forsome (v : K), List.head q = Some v \Conjunction Map.Avl.find v T = Some q)
-      \Conjunction List.Bounded k q.
+      \Conjunction List.Proposition.Bounded k q.
 
 (* Every vertex with a walk to it from [u] of at most [k] vertices is a key of
  * [T].
@@ -244,7 +244,7 @@ Definition Near
     Graph.Directed.Walk.Reverse r g
       -> List.head r = Some v
       -> List.last r = Some u
-      -> List.Bounded k r ->
+      -> List.Proposition.Bounded k r ->
     v \in T.
 
 (* A vertex that a key of [T] has an edge to is a key too, or the key ends a
@@ -299,7 +299,7 @@ Module bounded. (* Graph.Directed.Search.Breadth.Law.layering.bounded *)
 (* Graph.Directed.Search.Breadth.Law.layering.bounded.empty *)
 #[local]
 Lemma empty
-  : \forall {K : \Universe} (a : \List[K]) (y : K), List.Bounded Nat0.Zero a -> y \in a -> \Falsum.
+  : \forall {K : \Universe} (a : \List[K]) (y : K), List.Proposition.Bounded Nat0.Zero a -> y \in a -> \Falsum.
 Proof.
   intros K a y b c.
   match a with | | x a' end.
@@ -314,7 +314,7 @@ Qed.
 #[local]
 Lemma exchange
   : \forall {K : \Universe} (r : \List[K]) (n : \Nat0) (k : \Nat0) (q : \List[K]) (x : K),
-      List.Bounded n r -> \neg List.Bounded k r -> List.Bounded k q -> List.Bounded n (x :: q).
+      List.Proposition.Bounded n r -> \neg List.Proposition.Bounded k r -> List.Proposition.Bounded k q -> List.Proposition.Bounded n (x :: q).
 Proof.
   intros K r.
   match r with | | y r' by IH end by List.induction.
@@ -330,8 +330,8 @@ Proof.
       match rest' with | kj bq' end.
       leibniz kj in nb.
       let proof nb'
-        : \neg List.Bounded j r'
-        := \fun (c : List.Bounded j r') . nb (List.Law.bounded.ascent j y r' c).
+        : \neg List.Proposition.Bounded j r'
+        := \fun (c : List.Proposition.Bounded j r') . nb (List.Law.bounded.ascent j y r' c).
       ipso (List.Law.bounded.ascent m x (z :: q') (IH m j q' z br nb' bq')).
 Qed.
 
@@ -340,7 +340,7 @@ Qed.
 Lemma weakening
   : \forall {K : \Universe} (q : K -> \Bool) (q' : K -> \Bool) (l : \List[K]) (n : \Nat0),
       (\forall (x : K), q' x = true -> q x = true) ->
-      List.Bounded n (List.filter q l) -> List.Bounded n (List.filter q' l).
+      List.Proposition.Bounded n (List.filter q l) -> List.Proposition.Bounded n (List.filter q' l).
 Proof.
   intros K q q' l.
   match l with | | x l' by IH end by List.induction.
@@ -373,8 +373,8 @@ Qed.
 Lemma shrinking
   : \forall {K : \Universe} (q : K -> \Bool) (q' : K -> \Bool) (l : \List[K]) (y : K) (n : \Nat0),
       (\forall (x : K), q' x = true -> q x = true) -> y \in l -> q y = true ->
-      q' y = false -> List.Bounded (\increment n) (List.filter q l) ->
-      List.Bounded n (List.filter q' l).
+      q' y = false -> List.Proposition.Bounded (\increment n) (List.filter q l) ->
+      List.Proposition.Bounded n (List.filter q' l).
 Proof.
   intros K q q' l y.
   match l with | | x l' by IH end by List.induction.
@@ -428,7 +428,7 @@ Qed.
 #[local]
 Lemma appending
   : \forall {K : \Universe} (a : \List[K]) (x : K) (k : \Nat0),
-      List.Bounded k a -> List.Bounded (\increment k) (a ++ x :: []).
+      List.Proposition.Bounded k a -> List.Proposition.Bounded (\increment k) (a ++ x :: []).
 Proof.
   intros K a x.
   match a with | | y a' by IH end by List.induction.
@@ -446,8 +446,8 @@ Qed.
 #[local]
 Lemma reversing
   : \forall {K : \Universe} (l : \List[K]) (n : \Nat0),
-      List.Bounded n l
-      -> List.Bounded n (List.reverse l).
+      List.Proposition.Bounded n l
+      -> List.Proposition.Bounded n (List.reverse l).
 Proof.
   intros K l.
   match l with | | x l' by IH end by List.induction.
@@ -1057,7 +1057,7 @@ Proof.
     match h' with | pe _ end.
     leibniz pe in |- *.
     match (f q inq) with | _ bq end.
-    lemma missing : \neg List.Bounded (Nat0.Positive j) r.
+    lemma missing : \neg List.Proposition.Bounded (Nat0.Positive j) r.
     {
       intro b.
       ex (absent (near r v br hr botr b)) quodlibet.
@@ -1184,9 +1184,9 @@ Lemma shrinkage
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (q : \List[K]) (n : \Nat0),
-      List.Bounded (\increment n) (unreached g T) ->
+      List.Proposition.Bounded (\increment n) (unreached g T) ->
       q \in \pi_1 (admit g (candidates g F) [] T) ->
-      List.Bounded n (unreached g (\pi_2 (admit g (candidates g F) [] T))).
+      List.Proposition.Bounded n (unreached g (\pi_2 (admit g (candidates g F) [] T))).
 Proof.
   intros K E R O g F T q n b inq.
   match (layering.admitting.frontier g (candidates g F) [] T q inq)
@@ -1296,7 +1296,7 @@ Lemma loop
       (T : Map.Avl K (\List[K])) (j : \Nat),
       Sound u g T -> Least u g T -> Front F T (Nat0.Positive j) -> Near u g T (Nat0.Positive j) ->
       Open g F T ->
-      (\forall (q : \List[K]), q \in F -> List.Bounded (Nat0.Positive p) (unreached g T)) ->
+      (\forall (q : \List[K]), q \in F -> List.Proposition.Bounded (Nat0.Positive p) (unreached g T)) ->
       Sound u g (layers g (Nat0.Positive p) F T)
       \Conjunction Least u g (layers g (Nat0.Positive p) F T)
       \Conjunction Closed g (layers g (Nat0.Positive p) F T)
@@ -1414,7 +1414,7 @@ Proof.
       lemma fuel'
         : \forall (q : \List[K]),
             q \in \pi_1 (admit g (candidates g (q0 :: F')) [] T) ->
-            List.Bounded
+            List.Proposition.Bounded
               (Nat0.Positive p')
               (unreached g
                 (\pi_2 (admit g (candidates g (q0 :: F')) [] T))).
@@ -1473,7 +1473,7 @@ Proof.
   unfold reached in |- *.
   match (Graph.Directed.belongs_to u g) with | | end |- m.
   - lemma start
-      : List.Bounded (((\cardinality g) \into \Nat0)) (Graph.Directed.vertices g).
+      : List.Proposition.Bounded (((\cardinality g) \into \Nat0)) (Graph.Directed.vertices g).
     {
       leibniz (Graph.Directed.Law.counting.vertices.specification g) in |- *.
       ipso (List.Law.bounded.length (Graph.Directed.vertices g)).
@@ -1562,7 +1562,7 @@ Proof.
       lemma fuel0
         : \forall (q : \List[K]),
             q \in ((u :: []) :: []) ->
-            List.Bounded
+            List.Proposition.Bounded
               (Nat0.Positive p)
               (unreached g (Map.Avl.insert (u \product (u :: [])) \empty)).
       {

@@ -385,7 +385,7 @@ Qed.
 Theorem sortedness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (t : Tree.Binary A),
-        Ordered R t -> List.Sorted R (t \into \List[A]).
+        Ordered R t -> List.Proposition.Sorted R (t \into \List[A]).
 Proof.
   intros A E R O t.
   match t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
@@ -412,12 +412,12 @@ Qed.
 Theorem characterization
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (t : Tree.Binary A),
-        Ordered R t \Biconditional List.Sorted R (t \into \List[A]).
+        Ordered R t \Biconditional List.Proposition.Sorted R (t \into \List[A]).
 Proof.
   intros A E R O t.
   lemma backward
     : \forall (u : Tree.Binary A),
-        List.Sorted R (u \into \List[A]) -> Ordered R u.
+        List.Proposition.Sorted R (u \into \List[A]) -> Ordered R u.
   {
     intro u.
     match u with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.

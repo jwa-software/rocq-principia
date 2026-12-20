@@ -534,7 +534,7 @@ Qed.
 Lemma expansion
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (u : A) (l : \List[A \Product Multiplicity]),
-      List.Sorted
+      List.Proposition.Sorted
         (\fun (a : A \Product Multiplicity) (b : A \Product Multiplicity) .
           R (\pi_1 a) (\pi_1 b))
         l ->

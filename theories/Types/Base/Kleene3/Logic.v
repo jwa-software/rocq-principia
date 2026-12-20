@@ -281,7 +281,7 @@ Module truth. (* Kleene3.Logic.Law.all.truth *)
 (* Kleene3.Logic.Law.all.truth.specification *)
 Parameter specification
   : \forall (l : \List[Kleene3]),
-      all l = Kleene3.true \Biconditional List.All (\fun (v : Kleene3) . v = Kleene3.true) l.
+      all l = Kleene3.true \Biconditional List.Proposition.All (\fun (v : Kleene3) . v = Kleene3.true) l.
 
 End truth. (* Kleene3.Logic.Law.all.truth *)
 
@@ -316,7 +316,7 @@ Module information. (* Kleene3.Logic.Law.all.information *)
 (* Kleene3.Logic.Law.all.information.monotonicity *)
 Parameter monotonicity
   : \forall {X : \Universe} (f : X -> Kleene3) (g : X -> Kleene3) (l : \List[X]),
-      List.All (\fun (x : X) . f x [= g x) l -> all (f \map l) [= all (g \map l).
+      List.Proposition.All (\fun (x : X) . f x [= g x) l -> all (f \map l) [= all (g \map l).
 
 End information. (* Kleene3.Logic.Law.all.information *)
 
@@ -329,7 +329,7 @@ Module falsity. (* Kleene3.Logic.Law.any.falsity *)
 (* Kleene3.Logic.Law.any.falsity.specification *)
 Parameter specification
   : \forall (l : \List[Kleene3]),
-      any l = Kleene3.false \Biconditional List.All (\fun (v : Kleene3) . v = Kleene3.false) l.
+      any l = Kleene3.false \Biconditional List.Proposition.All (\fun (v : Kleene3) . v = Kleene3.false) l.
 
 End falsity. (* Kleene3.Logic.Law.any.falsity *)
 
@@ -364,7 +364,7 @@ Module information. (* Kleene3.Logic.Law.any.information *)
 (* Kleene3.Logic.Law.any.information.monotonicity *)
 Parameter monotonicity
   : \forall {X : \Universe} (f : X -> Kleene3) (g : X -> Kleene3) (l : \List[X]),
-      List.All (\fun (x : X) . f x [= g x) l -> any (f \map l) [= any (g \map l).
+      List.Proposition.All (\fun (x : X) . f x [= g x) l -> any (f \map l) [= any (g \map l).
 
 End information. (* Kleene3.Logic.Law.any.information *)
 

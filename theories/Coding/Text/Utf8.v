@@ -1853,7 +1853,7 @@ Definition precedes := \fun (s : String) (t : String) .
 (* Utf8.String.Precedes *)
 (* [String -> String -> \Prop] *)
 Definition Precedes := \fun (s : String) (t : String) .
-  List.Precedes Utf8.Precedes (s \into \List[Utf8]) (t \into \List[Utf8]).
+  List.Proposition.Precedes Utf8.Precedes (s \into \List[Utf8]) (t \into \List[Utf8]).
 
 #[global]
 Notation "s < t" := (Precedes s t) (only parsing)
