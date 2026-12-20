@@ -119,6 +119,7 @@ The folds, `++`, `List.reverse`, `List.map`, `List.filter`, `List.nth`, `List.ta
 | `List.pop` | `∀ (A : 𝒰) (l : ℒ[A]), ℒ[A]` | `l` without its first element, and `[]` on `[]`; the element itself is `List.head l` |
 | `List.nth` | `∀ (A : 𝒰) (i : ℕ₀) (l : ℒ[A]), Option A` | the element `i` places from the front of `l`, the first at `0`; `None` past the end |
 | `List.take` | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), ℒ[A]` | the first `n` elements of `l`, all of `l` when it has fewer |
+| `List.take.while` | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), ℒ[A]` | the elements of `l` before its first element that `p` answers `false` on |
 | `List.drop` | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), ℒ[A]` | `l` without its first `n` elements |
 | `List.drop.while` | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), ℒ[A]` | `l` from its first element that `p` answers `false` on |
 | `List.split.index` | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), ℒ[A] ∏ ℒ[A]` | `take n l` and `drop n l` |

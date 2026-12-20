@@ -722,6 +722,28 @@ Definition take := \fun {A : \Universe} (n : \Nat0.Fast) (l : \List[A]) .
     end)
     n l [].
 
+Module take. (* List.take *)
+
+(* The elements of [l] before its first element [p] answers [false] on. *)
+(* List.take.while *)
+(* [\forall {A : \Universe}, (A -> \Bool) -> \List[A] -> \List[A]] *)
+Definition while := \fun {A : \Universe} (p : A -> \Bool) (l : \List[A]) .
+  (fix go (m : \List[A]) (r : \List[A]) {struct m} : \List[A] :=
+    match m with
+    | []      => reverse r
+    | a :: m' =>
+        match p a with
+        | true  => go m' (a :: r)
+        | false => reverse r
+        end
+    end)
+    l [].
+
+#[global]
+Arguments while : simpl never.
+
+End take. (* List.take *)
+
 (* List.drop *)
 (* [\forall {A : \Universe}, \Nat0.Fast -> \List[A] -> \List[A]] *)
 Fixpoint drop {A : \Universe} (n : \Nat0.Fast) (l : \List[A]) : \List[A] :=
@@ -4884,6 +4906,105 @@ Proof.
     = a :: take (\cardinality l') l'               per taking.increment a l' (\cardinality l')
     = a :: l'                                      per IH.
 Qed.
+
+Module while. (* List.Law.taking.while *)
+
+(* The loop of [take.while] puts its accumulator, reversed, in front of what
+ * [take.while] gives.
+ *)
+#[local]
+Lemma loop
+  : \forall {A : \Universe} (p : A -> \Bool) (m : \List[A]) (r : \List[A]),
+      (fix go (m : \List[A]) (r : \List[A]) {struct m} : \List[A] :=
+        match m with
+        | []      => reverse r
+        | a :: m' =>
+            match p a with
+            | true  => go m' (a :: r)
+            | false => reverse r
+            end
+        end)
+        m r
+      = fold.left (\swap (::)) (take.while p m) r.
+Proof.
+  intros A p m.
+  match m with | Nil | Cons a (m' by IH) end by List.induction.
+  - intros r.
+    quod idem est.
+  - intros r.
+    apply \delta-reduction take.while to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    match (p a) with | true | false end; try? [quod idem est].
+    leibniz
+      -> (IH (a :: r)),
+      -> (IH (a :: []))
+      in |- *.
+    quod idem est.
+Qed.
+
+Module case. (* List.Law.taking.while.case *)
+
+(* List.Law.taking.while.case.base *)
+Theorem base : \forall {A : \Universe} (p : A -> \Bool), take.while p (@List.Nil A) = [].
+Proof.
+  intros A p.
+  quod idem est.
+Qed.
+
+(* List.Law.taking.while.case.recurrence *)
+Theorem recurrence
+  : \forall {A : \Universe} (p : A -> \Bool) (a : A) (l : \List[A]),
+      take.while p (a :: l)
+      = match p a with
+        | true  => a :: take.while p l
+        | false => []
+        end.
+Proof.
+  intros A p a l.
+  apply \delta-reduction take.while to |- * at 1.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  apply \beta-reduction to |- *.
+  apply \iota-reduction to |- *.
+  match (p a) with | true | false end; try? [quod idem est].
+  ipso (taking.while.loop p l (a :: [])).
+Qed.
+
+End case. (* List.Law.taking.while.case *)
+
+(* What [take.while p] keeps of [l], then what [drop.while p] leaves of it, is [l]. *)
+(* List.Law.taking.while.concatenation *)
+Theorem concatenation
+  : \forall {A : \Universe} (p : A -> \Bool) (l : \List[A]),
+      take.while p l ++ drop.while p l = l.
+Proof.
+  intros A p l.
+  match l with | Nil | Cons a (l' by IH) end by List.induction; try? [quod idem est].
+  leibniz (taking.while.case.recurrence p a l') in |- *.
+  simpl.
+  match (p a) with | true | false end; try? [quod idem est].
+  leibniz
+    -> (concatenation.case.recurrence a (take.while p l') (drop.while p l')),
+    -> IH
+    in |- *.
+  quod idem est.
+Qed.
+
+(* What [take.while p] keeps of [l] is a prefix of [l]. *)
+(* List.Law.taking.while.prefix *)
+Theorem prefix
+  : \forall {A : \Universe} (p : A -> \Bool) (l : \List[A]),
+      \forsome (q : \List[A]), l = take.while p l ++ q.
+Proof.
+  intros A p l.
+  exists (drop.while p l).
+  ipso (taking.while.concatenation p l).
+Qed.
+
+End while. (* List.Law.taking.while *)
 
 End taking. (* List.Law.taking *)
 

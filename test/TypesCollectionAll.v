@@ -1551,6 +1551,37 @@ Example types_collection_all_delivers_list_taking_case_recurrence
       = (a :: List.take (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1%nat0_fast) l)%list
   := @List.Law.taking.case.recurrence.
 
+Example types_collection_all_computes_list_take_while
+  : List.take.while Nat0.test.even (2%n0 :: 4%n0 :: 5%n0 :: 6%n0 :: [])%list = (2%n0 :: 4%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_list_take_while_none
+  : List.take.while Nat0.test.even (1%n0 :: 2%n0 :: [])%list = []%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_delivers_list_taking_while_case_base
+  : forall (A : Type) (p : A -> Bool), List.take.while p (@List.Nil A) = []%list
+  := @List.Law.taking.while.case.base.
+
+Example types_collection_all_delivers_list_taking_while_case_recurrence
+  : forall (A : Type) (p : A -> Bool) (a : A) (l : List A),
+      List.take.while p (a :: l)%list
+      = match p a with
+        | true  => (a :: List.take.while p l)%list
+        | false => []%list
+        end
+  := @List.Law.taking.while.case.recurrence.
+
+Example types_collection_all_delivers_list_taking_while_concatenation
+  : forall (A : Type) (p : A -> Bool) (l : List A),
+      (List.take.while p l ++ List.drop.while p l)%list = l
+  := @List.Law.taking.while.concatenation.
+
+Example types_collection_all_delivers_list_taking_while_prefix
+  : forall (A : Type) (p : A -> Bool) (l : List A),
+      forsome (q : List A), l = (List.take.while p l ++ q)%list
+  := @List.Law.taking.while.prefix.
+
 Example types_collection_all_delivers_list_repeating_case_base
   : forall (A : Type) (a : A), List.repeat Nat0.Fast.Zero a = []%list
   := @List.Law.repeating.case.base.
