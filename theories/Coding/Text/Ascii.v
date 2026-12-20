@@ -1090,7 +1090,9 @@ Instance Ascii_String_iterable
   {| Iterable.State := \List[Ascii]
    ; Iterable.seed := \fun (s : String) . s \into \List[Ascii]
    ; Iterable.iterator :=
-      {| Iterator.next := \fun (l : \List[Ascii]) . List.pop l ; Iterator.wf := List.wf |} |}.
+      {| Iterator.curr := \fun (l : \List[Ascii]) . List.head l
+       ; Iterator.next := \fun (l : \List[Ascii]) . List.pop l
+       ; Iterator.wf   := List.wf |} |}.
 
 Module Law. (* Ascii.String.Law *)
 

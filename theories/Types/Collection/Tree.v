@@ -273,7 +273,9 @@ Instance Tree_Binary_iterable
     ({| Iterable.State := \List[A]
       ; Iterable.seed := \fun (t : Binary A) . t \into \List[A]
       ; Iterable.iterator :=
-          {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.curr := \fun (l : \List[A]) . List.head l
+           ; Iterator.next := \fun (l : \List[A]) . List.pop l
+           ; Iterator.wf   := List.wf |} |}).
 
 (* The loop of [map] hands the tree [map] builds to its continuation. *)
 #[local]

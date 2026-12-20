@@ -107,53 +107,60 @@ Definition stride :=
 Definition advance := \fun {A : \Universe} (step : A -> A) (n : \Nat0.Fast) (a : A) .
   Power.nat0.fast (\compose) (\identity) n step a.
 
-(* A state of the walk holds the element to give next, the [step]s left, and the stride:
- * [next] sees the state alone, so the stride rides along to tell it how far to go. No
- * [step] is left, and the walk ends; else it gives the element and goes a stride on.
+(* A state of the walk holds the element it stands at, the [step]s left, and the stride: [next]
+ * sees the state alone, so the stride rides along to tell it how far to go. With no [step] left
+ * the walk stands at no element.
  *)
+(* Range.curr *)
+(* [\forall {A : \Universe}, A \Product \Nat0.Fast \Product \Nat.Fast -> Option A] *)
+Definition curr := \fun {A : \Universe} (s : A \Product \Nat0.Fast \Product \Nat.Fast) .
+  match s with
+  | ((_ \product Nat0.Fast.Zero) \product _)         => None
+  | ((a \product (Nat0.Fast.Positive _)) \product _) => Some a
+  end.
+
+(* The state a stride on, one [step] spent; with no [step] left the state stays. *)
 (* Range.next *)
 (* [\forall {A : \Universe}, (A -> A) -> A \Product \Nat0.Fast \Product \Nat.Fast
- *    -> Option (A \Product (A \Product \Nat0.Fast \Product \Nat.Fast))]
+ *    -> A \Product \Nat0.Fast \Product \Nat.Fast]
  *)
 Definition next :=
   \fun {A : \Universe} (step : A -> A) (s : A \Product \Nat0.Fast \Product \Nat.Fast) .
   match s with
-  | ((a \product Nat0.Fast.Zero) \product _) => None
+  | ((a \product Nat0.Fast.Zero) \product d) => ((a \product Nat0.Fast.Zero) \product d)
   | ((a \product (Nat0.Fast.Positive k)) \product d) =>
-      Some (a \product
-        (((advance step (d \into \Nat0.Fast) a) \product
-          (Nat0.Fast.sub.saturating (k \into \Nat0.Fast) (d \into \Nat0.Fast))) \product
-        d))
+      (((advance step (d \into \Nat0.Fast) a) \product
+        (Nat0.Fast.sub.saturating (k \into \Nat0.Fast) (d \into \Nat0.Fast))) \product
+      d)
   end.
 
-(* The well-foundedness of the walk: each step spends at least one of the [step]s left, and
- * [Nat0.Fast]'s [<] is well founded. It ends in [Defined] so that a walk computes.
+(* The well-foundedness of the walk: each step from a state that stands at an element spends at
+ * least one of the [step]s left, and [Nat0.Fast]'s [<] is well founded. It ends in [Defined] so
+ * that a walk computes.
  *)
 (* Range.wf *)
 Theorem wf
   : \forall {A : \Universe} (step : A -> A),
       WF (\fun (s' : A \Product \Nat0.Fast \Product \Nat.Fast)
         (s : A \Product \Nat0.Fast \Product \Nat.Fast) .
-            \forsome (a : A), next step s = Some (a \product s')).
+            \forsome (a : A), curr s = Some a \Conjunction next step s = s').
 Proof.
   intros A step.
   lemma decrease
     : \forall (s' : A \Product \Nat0.Fast \Product \Nat.Fast)
         (s : A \Product \Nat0.Fast \Product \Nat.Fast),
-        (\forsome (a : A), next step s = Some (a \product s')) ->
+        (\forsome (a : A), curr s = Some a \Conjunction next step s = s') ->
         (\pi_2 (\pi_1 s') < \pi_2 (\pi_1 s))%nat0_fast.
   {
     intros s' s h.
     match h with | a e end.
+    match e with | found moved end.
     match s with | p d end.
     match p with | c k end.
     match k with | | q end.
-    - ex e quodlibet.
-    - unfold next in e.
-      let proof same := Option.Law.some.injectivity e.
-      congru \pi_2, same |- later.
-      simpl later.
-      leibniz (symm later) in |- *.
+    - ex found quodlibet.
+    - unfold next in moved.
+      leibniz (symm moved) in |- *.
       simpl.
       mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
       match (Ordered.trichotomy
@@ -188,7 +195,7 @@ Proof.
           Accessible
             (\fun (s' : A \Product \Nat0.Fast \Product \Nat.Fast)
               (s : A \Product \Nat0.Fast \Product \Nat.Fast) .
-              \forsome (a : A), next step s = Some (a \product s'))
+              \forsome (a : A), curr s = Some a \Conjunction next step s = s')
             s.
   {
     lemma descent
@@ -199,13 +206,13 @@ Proof.
               Accessible
                 (\fun (s' : A \Product \Nat0.Fast \Product \Nat.Fast)
                   (s : A \Product \Nat0.Fast \Product \Nat.Fast) .
-                  \forsome (a : A), next step s = Some (a \product s'))
+                  \forsome (a : A), curr s = Some a \Conjunction next step s = s')
                 s).
     {
       intros b recurse s r.
       let proof facto := Accessible.introduction
         (\fun (y : A \Product \Nat0.Fast \Product \Nat.Fast)
-            (h : \forsome (a : A), next step s = Some (a \product y)) .
+            (h : \forsome (a : A), curr s = Some a \Conjunction next step s = y) .
           recurse (\pi_2 (\pi_1 s)) r y (decrease y s h)).
       ipso facto.
     }
@@ -216,7 +223,7 @@ Proof.
             \fun (s : A \Product \Nat0.Fast \Product \Nat.Fast) .
               Accessible.introduction
                 (\fun (y : A \Product \Nat0.Fast \Product \Nat.Fast)
-                    (h : \forsome (a : A), next step s = Some (a \product y)) .
+                    (h : \forsome (a : A), curr s = Some a \Conjunction next step s = y) .
                   reach (\pi_2 (\pi_1 s)) (WF.accessibility (\pi_2 (\pi_1 s))) y
                     (decrease y s h)) |}.
 Defined.
@@ -227,7 +234,7 @@ Defined.
 (* Range.iterator *)
 (* [\forall {A : \Universe}, (A -> A) -> Iterator (A \Product \Nat0.Fast \Product \Nat.Fast) A] *)
 Definition iterator := \fun {A : \Universe} (step : A -> A) .
-  ({| Iterator.next := next step ; Iterator.wf := wf step |}
+  ({| Iterator.curr := @curr A ; Iterator.next := next step ; Iterator.wf := wf step |}
     : Iterator (A \Product \Nat0.Fast \Product \Nat.Fast) A).
 
 (* The elements in the order the walk gives them. *)
@@ -482,13 +489,15 @@ Proof.
         match b with | below _ end.
         mutatis mutandis (\Nat0.Fast -> \Nat0) in below.
         ex (nothing _ below) quodlibet.
-    - leibniz
-        (List.Law.collecting.recurrence (I := iterator step)
-          ((c \product (Nat0.Fast.Positive p)) \product d) c
-          (((advance step (d \into \Nat0.Fast) c) \product
-            (Nat0.Fast.sub.saturating (p \into \Nat0.Fast) (d \into \Nat0.Fast))) \product d)
-          (Identity.reflexivity _))
-        in |- *.
+    - let proof walked
+        : List.collect (I := iterator step) ((c \product (Nat0.Fast.Positive p)) \product d)
+          = (c :: List.collect (I := iterator step)
+              (((advance step (d \into \Nat0.Fast) c) \product
+                (Nat0.Fast.sub.saturating (p \into \Nat0.Fast) (d \into \Nat0.Fast)))
+                \product d))%list
+        := List.Law.collecting.recurrence (I := iterator step)
+            ((c \product (Nat0.Fast.Positive p)) \product d) c (Identity.reflexivity _).
+      leibniz walked in |- *.
       let proof ih
         := recurse (Nat0.Fast.sub.saturating (p \into \Nat0.Fast) (d \into \Nat0.Fast))
           (decrease p d) (advance step (d \into \Nat0.Fast) c) d.

@@ -334,7 +334,9 @@ Instance List_Fixed_iterable
     ({| Iterable.State := \List[A]
       ; Iterable.seed := \fun (x : \List.Fixed[n, A]) . x \into \List[A]
       ; Iterable.iterator :=
-          {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.curr := \fun (l : \List[A]) . List.head l
+           ; Iterator.next := \fun (l : \List[A]) . List.pop l
+           ; Iterator.wf   := List.wf |} |}).
 
 
 Module Law. (* List.Fixed.Law *)

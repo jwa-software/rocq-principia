@@ -1108,21 +1108,32 @@ Example types_collection_all_computes_list_from_option
     /\ (@None Nat0) \into \List[Nat0] = []%list
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_collection_all_countdown_next
-  : Nat0 -> Option (Nat0 \Product Nat0)
+Example types_collection_all_countdown_curr
+  : Nat0 -> Option Nat0
   := fun (n : Nat0) .
       match n with
-      | Nat0.Zero                       => None
-      | Nat0.Positive Nat.One           => Some (n \product Nat0.Zero)
-      | Nat0.Positive (Nat.Successor m) => Some (n \product (Nat0.Positive m))
+      | Nat0.Zero       => None
+      | Nat0.Positive _ => Some n
+      end.
+
+Example types_collection_all_countdown_next
+  : Nat0 -> Nat0
+  := fun (n : Nat0) .
+      match n with
+      | Nat0.Zero                       => Nat0.Zero
+      | Nat0.Positive Nat.One           => Nat0.Zero
+      | Nat0.Positive (Nat.Successor m) => Nat0.Positive m
       end.
 
 Example types_collection_all_countdown_wf
   : WF (fun (s' : Nat0) (s : Nat0) .
-          forsome (a : Nat0), types_collection_all_countdown_next s = Some (a \product s')).
+          forsome (a : Nat0),
+            types_collection_all_countdown_curr s = Some a
+            /\ types_collection_all_countdown_next s = s').
 Proof.
   let R := fun (s' : Nat0) (s : Nat0) .
-    forsome (a : Nat0), types_collection_all_countdown_next s = Some (a \product s').
+    forsome (a : Nat0),
+      types_collection_all_countdown_curr s = Some a /\ types_collection_all_countdown_next s = s'.
   lemma zero : Accessible &R Nat0.Zero.
   {
     lemma below : forall (y : Nat0), &R y Nat0.Zero -> Accessible &R y.
@@ -1130,7 +1141,8 @@ Proof.
       intros y r.
       unfold &R in &r.
       match &r with | a e end.
-      ex &e quodlibet.
+      match &e with | found moved end.
+      ex &found quodlibet.
     }
     ipso (Accessible.introduction &below).
   }
@@ -1143,11 +1155,9 @@ Proof.
         intros y r.
         unfold &R in &r.
         match &r with | a e end.
-        simpl &e.
-        congru (fun (o : Option (Nat0 \Product Nat0)) .
-                  match o with | Some q => \pi_2 q | None => Nat0.Zero end), &e |- e'.
-        simpl &e'.
-        leibniz (symm &e') in |- *.
+        match &e with | found moved end.
+        simpl &moved.
+        leibniz (symm &moved) in |- *.
         ipso &zero.
       }
       ipso (Accessible.introduction &below).
@@ -1157,11 +1167,9 @@ Proof.
         intros y r.
         unfold &R in &r.
         match &r with | a e end.
-        simpl &e.
-        congru (fun (o : Option (Nat0 \Product Nat0)) .
-                  match o with | Some q => \pi_2 q | None => Nat0.Zero end), &e |- e'.
-        simpl &e'.
-        leibniz (symm &e') in |- *.
+        match &e with | found moved end.
+        simpl &moved.
+        leibniz (symm &moved) in |- *.
         ipso &IH.
       }
       ipso (Accessible.introduction &below).
@@ -1176,7 +1184,8 @@ Defined.
 
 Example types_collection_all_countdown
   : Iterator Nat0 Nat0
-  := {| Iterator.next := types_collection_all_countdown_next;
+  := {| Iterator.curr := types_collection_all_countdown_curr;
+        Iterator.next := types_collection_all_countdown_next;
         Iterator.wf := types_collection_all_countdown_wf |}.
 
 Example types_collection_all_computes_list_collect
@@ -1187,13 +1196,13 @@ Example types_collection_all_computes_list_collect
 
 Example types_collection_all_delivers_list_conversion_iterator_exhaustion
   : forall (S : Type) (A : Type) (I : Iterator S A) (s : S),
-      Iterator.next s = None -> List.collect s = []%list
+      Iterator.curr s = None -> List.collect s = []%list
   := @List.Law.collecting.exhaustion.
 
 Example types_collection_all_delivers_list_conversion_iterator_recurrence
-  : forall (S : Type) (A : Type) (I : Iterator S A) (s : S) (a : A) (s' : S),
-      Iterator.next s = Some (a \product s')
-      -> List.collect s = (a :: List.collect s')%list
+  : forall (S : Type) (A : Type) (I : Iterator S A) (s : S) (a : A),
+      Iterator.curr s = Some a
+      -> List.collect s = (a :: List.collect (Iterator.next s))%list
   := @List.Law.collecting.recurrence.
 
 Example types_collection_all_delivers_list_conversion_iterator_folding
@@ -1210,7 +1219,7 @@ Example types_collection_all_delivers_list_conversion_iterator_fuel_sufficiency
 
 Example types_collection_all_delivers_list_wf
   : forall (A : Type),
-      WF (fun (l' : List A) (l : List A) . forsome (a : A), List.pop l = Some (a \product l'))
+      WF (fun (l' : List A) (l : List A) . forsome (a : A), List.head l = Some a /\ List.pop l = l')
   := @List.wf.
 
 Example types_collection_all_delivers_list_iterator
@@ -1766,8 +1775,8 @@ Example types_collection_all_delivers_tree_bst_insertion_preservation
   := @Tree.Bst.Law.insertion.preservation.
 
 Example types_collection_all_delivers_product
-  : forall (A : Type) (l : List A), Option A
-  := fun (A : Type) (l : List A) . Option.map \pi_1 (List.pop l).
+  : forall (A : Type) (a : A) (l : List A), A
+  := fun (A : Type) (a : A) (l : List A) . \pi_1 (a \product l).
 
 Example types_collection_all_delivers_tree_binary_quantification_all_monotonicity
   : forall (A : Type) (P : A -> Prop) (Q : A -> Prop) (t : Tree.Binary A),
@@ -5539,7 +5548,7 @@ Example types_collection_all_delivers_range_wf
   : forall (A : Type) (step : A -> A),
       WF (fun (s' : A \Product Nat0.Fast \Product Nat.Fast)
         (s : A \Product Nat0.Fast \Product Nat.Fast) .
-            forsome (a : A), Range.next step s = Some (a \product s'))
+            forsome (a : A), Range.curr s = Some a /\ Range.next step s = s')
   := @Range.wf.
 
 Example types_collection_all_delivers_range_iterator

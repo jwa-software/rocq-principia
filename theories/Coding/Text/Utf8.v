@@ -1894,7 +1894,9 @@ Instance Utf8_String_iterable
   {| Iterable.State := \List[Utf8]
    ; Iterable.seed := \fun (s : String) . s \into \List[Utf8]
    ; Iterable.iterator :=
-      {| Iterator.next := \fun (l : \List[Utf8]) . List.pop l ; Iterator.wf := List.wf |} |}.
+      {| Iterator.curr := \fun (l : \List[Utf8]) . List.head l
+       ; Iterator.next := \fun (l : \List[Utf8]) . List.pop l
+       ; Iterator.wf   := List.wf |} |}.
 
 Module Law. (* Utf8.String.Law *)
 

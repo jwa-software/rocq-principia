@@ -160,7 +160,9 @@ Instance Tree_Heap_iterable
     ({| Iterable.State := \List[A]
       ; Iterable.seed := \fun (h : Heap A) . h \into \List[A]
       ; Iterable.iterator :=
-          {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.curr := \fun (l : \List[A]) . List.head l
+           ; Iterator.next := \fun (l : \List[A]) . List.pop l
+           ; Iterator.wf   := List.wf |} |}).
 
 Module Law. (* Tree.Heap.Law *)
 

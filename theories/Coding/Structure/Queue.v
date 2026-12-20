@@ -75,19 +75,18 @@ Definition push := \fun {A : \Universe} (a : A) (q : Queue A) .
   | Queue.introduction front rear => balance (Queue.introduction front (a :: rear))
   end.
 
-(* The head of the front list and the queue left; a front list that is empty
- * while the rear is not, which [balance] never leaves, is read reversed.
+(* The queue without the head of its front list, and the empty queue stays empty; a front list
+ * that is empty while the rear is not, which [balance] never leaves, is read reversed.
  *)
 (* Queue.pop *)
-(* [\forall {A : \Universe}, Queue A -> Option (A \Product Queue A)] *)
+(* [\forall {A : \Universe}, Queue A -> Queue A] *)
 Definition pop := \fun {A : \Universe} (q : Queue A) .
-  match q return Option (A \Product Queue A) with
-  | Queue.introduction (a :: front) rear =>
-      Some (a \product (balance (Queue.introduction front rear)))
+  match q with
+  | Queue.introduction (_ :: front) rear => balance (Queue.introduction front rear)
   | Queue.introduction [] rear           =>
       match List.reverse rear with
-      | []         => None
-      | a :: front => Some (a \product (Queue.introduction front) [])
+      | []         => Queue.introduction [] []
+      | _ :: front => Queue.introduction front []
       end
   end.
 
@@ -134,7 +133,9 @@ Instance Queue_iterable
     ({| Iterable.State := \List[A]
       ; Iterable.seed := \fun (q : Queue A) . q \into \List[A]
       ; Iterable.iterator :=
-          {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.curr := \fun (l : \List[A]) . List.head l
+           ; Iterator.next := \fun (l : \List[A]) . List.pop l
+           ; Iterator.wf   := List.wf |} |}).
 
 (* [DE] is the double-ended queue, the deque: a front list and a rear list,
  * held reversed, so that both ends are reached at a head.
@@ -207,30 +208,31 @@ End push. (* Queue.DE.push *)
 
 Module pop. (* Queue.DE.pop *)
 
-(* A side that is empty while the other is not, which [balance] leaves only
- * with one element, is read from the other side reversed.
+(* The queue without the element at one end, and the empty queue stays empty; a side that is
+ * empty while the other is not, which [balance] leaves only with one element, is read from the
+ * other side reversed.
  *)
 (* Queue.DE.pop.front *)
-(* [\forall {A : \Universe}, DE A -> Option (A \Product DE A)] *)
+(* [\forall {A : \Universe}, DE A -> DE A] *)
 Definition front := \fun {A : \Universe} (d : DE A) .
-  match d return Option (A \Product DE A) with
-  | DE.introduction (a :: f) r => Some (a \product (balance (DE.introduction f r)))
+  match d with
+  | DE.introduction (_ :: f) r => balance (DE.introduction f r)
   | DE.introduction [] r       =>
       match List.reverse r with
-      | []     => None
-      | a :: f => Some (a \product (balance (DE.introduction f [])))
+      | []     => DE.introduction [] []
+      | _ :: f => balance (DE.introduction f [])
       end
   end.
 
 (* Queue.DE.pop.rear *)
-(* [\forall {A : \Universe}, DE A -> Option (A \Product DE A)] *)
+(* [\forall {A : \Universe}, DE A -> DE A] *)
 Definition rear := \fun {A : \Universe} (d : DE A) .
-  match d return Option (A \Product DE A) with
-  | DE.introduction f (a :: r) => Some (a \product (balance (DE.introduction f r)))
+  match d with
+  | DE.introduction f (_ :: r) => balance (DE.introduction f r)
   | DE.introduction f []       =>
       match List.reverse f with
-      | []     => None
-      | a :: r => Some (a \product (balance (DE.introduction [] r)))
+      | []     => DE.introduction [] []
+      | _ :: r => balance (DE.introduction [] r)
       end
   end.
 
@@ -290,7 +292,9 @@ Instance Queue_DE_iterable
     ({| Iterable.State := \List[A]
       ; Iterable.seed := \fun (d : DE A) . d \into \List[A]
       ; Iterable.iterator :=
-          {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.curr := \fun (l : \List[A]) . List.head l
+           ; Iterator.next := \fun (l : \List[A]) . List.pop l
+           ; Iterator.wf   := List.wf |} |}).
 
 Module Law. (* Queue.DE.Law *)
 
@@ -459,8 +463,7 @@ Module front. (* Queue.DE.Law.popping.front *)
 (* Queue.DE.Law.popping.front.conversion *)
 Theorem conversion
   : \forall {A : \Universe} (d : DE A),
-      (Product.map.second (\into \List[A])) \map (pop.front d)
-      = List.pop (d \into \List[A]).
+      (pop.front d) \into \List[A] = List.pop (d \into \List[A]).
 Proof.
   intros A d.
   match d with | f r end.
@@ -468,8 +471,8 @@ Proof.
   - let proof e
       : pop.front (DE.introduction [] r)
         = match List.reverse r with
-          | []     => None
-          | a :: f => Some (a \product (balance (DE.introduction f [])))
+          | []     => DE.introduction [] []
+          | _ :: f => balance (DE.introduction f [])
           end
       := Identity.reflexivity _.
     leibniz
@@ -478,15 +481,8 @@ Proof.
       in |- *.
     match (List.reverse r) with | | a f end.
     + quod idem est.
-    + let proof g
-        : (Product.map.second (\into \List[A]))
-            \map (Some (a \product (balance (DE.introduction f []))))
-          = Some (a \product ((balance (DE.introduction f [])) \into \List[A]))
-        := Identity.reflexivity _.
-      leibniz g in |- *.
-      leibniz (balancing.conversion (DE.introduction f [])) in |- *.
+    + leibniz (balancing.conversion (DE.introduction f [])) in |- *.
       leibniz (conversion.into.list.computation f []) in |- *.
-      simpl.
       let proof z
         : List.reverse (@List.Nil A) = []
         := Identity.reflexivity _.
@@ -496,9 +492,7 @@ Proof.
         in |- *.
       quod idem est.
   - let proof g
-      : (Product.map.second (\into \List[A]))
-          \map (pop.front (DE.introduction (a :: f') r))
-        = Some (a \product ((balance (DE.introduction f' r)) \into \List[A]))
+      : pop.front (DE.introduction (a :: f') r) = balance (DE.introduction f' r)
       := Identity.reflexivity _.
     leibniz g in |- *.
     leibniz (balancing.conversion (DE.introduction f' r)) in |- *.
@@ -517,9 +511,7 @@ Module rear. (* Queue.DE.Law.popping.rear *)
 (* Queue.DE.Law.popping.rear.conversion *)
 Theorem conversion
   : \forall {A : \Universe} (d : DE A),
-      (Product.map.second (\fun (d' : DE A) . List.reverse (d' \into \List[A])))
-        \map (pop.rear d)
-      = List.pop (List.reverse (d \into \List[A])).
+      List.reverse ((pop.rear d) \into \List[A]) = List.pop (List.reverse (d \into \List[A])).
 Proof.
   intros A d.
   match d with | f r end.
@@ -527,8 +519,8 @@ Proof.
   - let proof e
       : pop.rear (DE.introduction f [])
         = match List.reverse f with
-          | []     => None
-          | a :: r => Some (a \product (balance (DE.introduction [] r)))
+          | []     => DE.introduction [] []
+          | _ :: r => balance (DE.introduction [] r)
           end
       := Identity.reflexivity _.
     let proof z
@@ -542,21 +534,13 @@ Proof.
       in |- *.
     match (List.reverse f) with | | a r end.
     + quod idem est.
-    + let proof g
-        : (Product.map.second (\fun (d' : DE A) . List.reverse (d' \into \List[A])))
-            \map (Some (a \product (balance (DE.introduction [] r))))
-          = Some (a \product (List.reverse ((balance (DE.introduction [] r)) \into \List[A])))
-        := Identity.reflexivity _.
-      leibniz g in |- *.
-      leibniz (balancing.conversion (DE.introduction [] r)) in |- *.
-      euclid Some (a \product List.reverse ((DE.introduction [] r) \into \List[A]))
-        = Some (a \product List.reverse (List.reverse r)) per definitionem
-        = Some (a \product r)                             per List.Law.reversing.involution r
-        = List.pop (a :: r)                               per definitionem.
+    + leibniz (balancing.conversion (DE.introduction [] r)) in |- *.
+      euclid List.reverse ((DE.introduction [] r) \into \List[A])
+        = List.reverse (List.reverse r) per definitionem
+        = r                             per List.Law.reversing.involution r
+        = List.pop (a :: r)             per definitionem.
   - let proof g
-      : (Product.map.second (\fun (d' : DE A) . List.reverse (d' \into \List[A])))
-          \map (pop.rear (DE.introduction f (a :: r')))
-        = Some (a \product (List.reverse ((balance (DE.introduction f r')) \into \List[A])))
+      : pop.rear (DE.introduction f (a :: r')) = balance (DE.introduction f r')
       := Identity.reflexivity _.
     leibniz g in |- *.
     leibniz (balancing.conversion (DE.introduction f r')) in |- *.
@@ -848,31 +832,35 @@ Module popping. (* Queue.Law.popping *)
 (* Queue.Law.popping.conversion *)
 Theorem conversion
   : \forall {A : \Universe} (q : Queue A),
-      (Product.map.second (\into \List[A])) \map (pop q)
-      = List.pop (q \into \List[A]).
+      (pop q) \into \List[A] = List.pop (q \into \List[A]).
 Proof.
   intros A q.
   match q with | front rear end.
   match front with | | a front' end.
-  -
-    apply \delta-reduction (_ \map _) to |- *.
-    apply \beta-reduction to |- *.
-    simpl.
-    leibniz (conversion.into.list.computation [] rear) in |- *.
+  - let proof e
+      : pop (Queue.introduction [] rear)
+        = match List.reverse rear with
+          | []         => Queue.introduction [] []
+          | _ :: front => Queue.introduction front []
+          end
+      := Identity.reflexivity _.
+    leibniz
+      -> e,
+      -> (conversion.into.list.computation [] rear)
+      in |- *.
     match (List.reverse rear) with | | a front end.
     + quod idem est.
-    + simpl.
-      leibniz (conversion.into.list.computation front []) in |- *.
-      apply \delta-reduction List.reverse to |- *.
-      apply \beta-reduction to |- *.
-      simpl.
-      leibniz (List.Law.concatenation.right.identity front) in |- *.
+    + leibniz (conversion.into.list.computation front []) in |- *.
+      let proof z
+        : List.reverse (@List.Nil A) = []
+        := Identity.reflexivity _.
+      leibniz
+        -> z,
+        -> (List.Law.concatenation.right.identity front)
+        in |- *.
       quod idem est.
-  - (* [simpl] would open [balance] too, so the two steps before it are stated. *)
-    let proof e
-      : (Product.map.second (\into \List[A]))
-          \map (pop (Queue.introduction (a :: front') rear))
-        = Some (a \product ((balance (Queue.introduction front' rear)) \into \List[A]))
+  - let proof e
+      : pop (Queue.introduction (a :: front') rear) = balance (Queue.introduction front' rear)
       := Identity.reflexivity _.
     leibniz e in |- *.
     leibniz (balancing.conversion (Queue.introduction front' rear)) in |- *.

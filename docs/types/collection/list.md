@@ -116,7 +116,7 @@ The folds, `++`, `List.reverse`, `List.map`, `List.filter`, `List.nth`, `List.ta
 | `List.last` | `∀ (A : 𝒰) (l : ℒ[A]), Option A` | the last element of `l`, `None` on `[]` |
 | `List.tail` | `∀ (A : 𝒰) (l : ℒ[A]), Option ℒ[A]` | `l` without its first element, `None` on `[]` |
 | `List.initial` | `∀ (A : 𝒰) (l : ℒ[A]), Option ℒ[A]` | `l` without its last element, `None` on `[]` |
-| `List.pop` | `∀ (A : 𝒰) (l : ℒ[A]), Option (A ∏ ℒ[A])` | the first element of `l` and the rest, in one answer; `None` on `[]` |
+| `List.pop` | `∀ (A : 𝒰) (l : ℒ[A]), ℒ[A]` | `l` without its first element, and `[]` on `[]`; the element itself is `List.head l` |
 | `List.nth` | `∀ (A : 𝒰) (i : ℕ₀) (l : ℒ[A]), Option A` | the element `i` places from the front of `l`, the first at `0`; `None` past the end |
 | `List.take` | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), ℒ[A]` | the first `n` elements of `l`, all of `l` when it has fewer |
 | `List.drop` | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), ℒ[A]` | `l` without its first `n` elements |
@@ -182,7 +182,7 @@ The folds, `++`, `List.reverse`, `List.map`, `List.filter`, `List.nth`, `List.ta
 | Operation | Type | What it gives |
 |:---|:---|:---|
 | `List.equal_to` | `∀ (A : 𝒰) (tester : A -> A -> 𝔹) (l : ℒ[A]) (m : ℒ[A]), 𝔹` | whether `l` and `m` are as long as each other and `tester` passes the elements at each place: `==` on lists |
-| `List.iterator` | `∀ (A : 𝒰), Iterator ℒ[A] A` | the walk of a list by `List.pop` |
+| `List.iterator` | `∀ (A : 𝒰), Iterator ℒ[A] A` | the walk of a list by `List.head` and `List.pop` |
 | `List.hash.absorb` | `∀ (A : 𝒰) (S : 𝒰) (Code : 𝒰) (H : Hasher S Code) (absorber : A -> S -> S) (l : ℒ[A]) (s : S), S` | the elements of `l` read into the state `s` by `absorber`, each after a `1` and the end marked by a `0`: `Hash` on lists |
 
 ### Instances

@@ -91,13 +91,12 @@ Example coding_structure_all_computes_stack
 
 Example coding_structure_all_delivers_stack_popping_inversion_pushing
   : forall (A : Type) (a : A) (s : Stack A),
-      Stack.pop (Stack.push a s) = Some (a \product s)
+      Stack.pop (Stack.push a s) = s
   := @Stack.Law.popping.inversion.pushing.
 
 Example coding_structure_all_computes_queue_pop
-  : Option.map \pi_1
-      (Queue.pop (Queue.push 3%n0 (Queue.push 2%n0 (Queue.push 1%n0 Queue.empty))))
-    = Some 1%n0
+  : (Queue.pop (Queue.push 3%n0 (Queue.push 2%n0 (Queue.push 1%n0 Queue.empty)))) \into \List[Nat0]
+    = (2%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example coding_structure_all_computes_queue_into_list
@@ -107,7 +106,7 @@ Example coding_structure_all_computes_queue_into_list
 
 Example coding_structure_all_delivers_queue_popping_conversion
   : forall (A : Type) (q : Queue A),
-      Option.map (Product.map.second (\into \List[A])) (Queue.pop q)
+      (Queue.pop q) \into \List[A]
       = List.pop (q \into \List[A])
   := @Queue.Law.popping.conversion.
 
@@ -149,19 +148,17 @@ Example coding_structure_all_computes_queue_de_into_list
   := Identity.reflexivity _.
 
 Example coding_structure_all_computes_queue_de_pop_rear
-  : Option.map \pi_1
-      (Queue.DE.pop.rear
+  : (Queue.DE.pop.rear
         (Queue.DE.push.front 3%n0
-          (Queue.DE.push.front 2%n0 (Queue.DE.push.front 1%n0 Queue.DE.empty))))
-    = Some 1%n0
+          (Queue.DE.push.front 2%n0 (Queue.DE.push.front 1%n0 Queue.DE.empty)))) \into \List[Nat0]
+    = (3%n0 :: 2%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example coding_structure_all_computes_queue_de_pop_front
-  : Option.map \pi_1
-      (Queue.DE.pop.front
+  : (Queue.DE.pop.front
         (Queue.DE.push.rear 3%n0
-          (Queue.DE.push.rear 2%n0 (Queue.DE.push.rear 1%n0 Queue.DE.empty))))
-    = Some 1%n0
+          (Queue.DE.push.rear 2%n0 (Queue.DE.push.rear 1%n0 Queue.DE.empty)))) \into \List[Nat0]
+    = (2%n0 :: 3%n0 :: [])%list
   := Identity.reflexivity _.
 
 Example coding_structure_all_delivers_queue_de_pushing_front_conversion

@@ -303,15 +303,13 @@ Definition last := \fun {A : \Universe} (l : \List[A]) . head (reverse l).
 Definition initial := \fun {A : \Universe} (l : \List[A]) .
   reverse \map (tail (reverse l)).
 
-(* [head] and [tail] in one answer: [None] on the empty list, else the
- * first element paired with the rest.
- *)
+(* [l] without its first element; the empty list stays empty. *)
 (* List.pop *)
-(* [\forall {A : \Universe}, \List[A] -> Option (A \Product \List[A])] *)
+(* [\forall {A : \Universe}, \List[A] -> \List[A]] *)
 Definition pop := \fun {A : \Universe} (l : \List[A]) .
-  match l return Option (A \Product \List[A]) with
-  | []      => None
-  | a :: l' => Some (a \product l')
+  match l with
+  | []      => []
+  | _ :: l' => l'
   end.
 
 Module Law1. (* List.Law *)
@@ -559,30 +557,30 @@ End length. (* List.Law.length *)
 End Law1. (* List.Law *)
 Import Law1.
 
-(* The well-foundedness of the walk by [pop]: each [pop] leaves a shorter list, and
- * [Nat0.Fast]'s [<] is well founded. It ends in [Defined] so that a walk computes.
+(* The well-foundedness of the walk by [head] and [pop]: each [pop] of a list with a [head]
+ * leaves a shorter list, and [Nat0.Fast]'s [<] is well founded. It ends in [Defined] so that a
+ * walk computes.
  *)
 (* List.wf *)
 Theorem wf
   : \forall {A : \Universe},
-      WF (\fun (l' : \List[A]) (l : \List[A]) . \forsome (a : A), pop l = Some (a \product l')).
+      WF
+        (\fun (l' : \List[A]) (l : \List[A]) .
+          \forsome (a : A), head l = Some a \Conjunction pop l = l').
 Proof.
   intros A.
   lemma decrease
     : \forall (l' : \List[A]) (l : \List[A]),
-        (\forsome (a : A), pop l = Some (a \product l')) -> (\cardinality l' < \cardinality l)%nat0_fast.
+        (\forsome (a : A), head l = Some a \Conjunction pop l = l')
+        -> (\cardinality l' < \cardinality l)%nat0_fast.
   {
     intros l' l h.
     match h with | a e end.
+    match e with | found popped end.
     match l with | | b m end; try? [quod est absurdum].
-    apply \delta-reduction pop to e.
-    apply \beta-reduction to e.
-    apply \iota-reduction to e.
-    let proof same := Option.Law.some.injectivity e.
-    congru \pi_2, same |- later.
-    apply \delta-reduction \pi_2 to later.
-    apply \beta-reduction to later.
-    apply \iota-reduction to later.
+    let proof later
+      : m = l'
+      := popped.
     leibniz (symm later) in |- *.
     leibniz (Law1.length.case.recurrence b m) in |- *.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in |- *.
@@ -595,7 +593,7 @@ Proof.
           (length l < b)%nat0_fast ->
           Accessible
             (\fun (l' : \List[A]) (l : \List[A]) .
-              \forsome (a : A), pop l = Some (a \product l'))
+              \forsome (a : A), head l = Some a \Conjunction pop l = l')
             l.
   {
     lemma descent
@@ -605,12 +603,12 @@ Proof.
               (length l < b)%nat0_fast ->
               Accessible
                 (\fun (l' : \List[A]) (l : \List[A]) .
-                  \forsome (a : A), pop l = Some (a \product l'))
+                  \forsome (a : A), head l = Some a \Conjunction pop l = l')
                 l).
     {
       intros b recurse l r.
       let proof facto := Accessible.introduction
-        (\fun (y : \List[A]) (h : \forsome (a : A), pop l = Some (a \product y)) .
+        (\fun (y : \List[A]) (h : \forsome (a : A), head l = Some a \Conjunction pop l = y) .
           recurse (length l) r y (decrease y l h)).
       ipso facto.
     }
@@ -620,17 +618,19 @@ Proof.
   ipso {| WF.accessibility :=
             \fun (l : \List[A]) .
               Accessible.introduction
-                (\fun (y : \List[A]) (h : \forsome (a : A), pop l = Some (a \product y)) .
+                (\fun (y : \List[A]) (h : \forsome (a : A), head l = Some a \Conjunction pop l = y) .
                   reach (length l) (WF.accessibility (length l)) y (decrease y l h)) |}.
 Defined.
 
-(* The walk by [pop] as an iterator. A [Definition], not an instance, so that a state of
- * type [List A] iterates only where an [Iterable] instance names it.
+(* The walk by [head] and [pop] as an iterator. A [Definition], not an instance, so that a state
+ * of type [List A] iterates only where an [Iterable] instance names it.
  *)
 (* List.iterator *)
 (* [\forall {A : \Universe}, Iterator \List[A] A] *)
 Definition iterator := \fun {A : \Universe} .
-  ({| Iterator.next := @pop A ; Iterator.wf := @wf A |} : Iterator \List[A] A).
+  ({| Iterator.curr := @head A
+    ; Iterator.next := @pop A
+    ; Iterator.wf   := @wf A |} : Iterator \List[A] A).
 
 (* List.zip *)
 (* [\forall {A : \Universe} {B : \Universe}, \List[A] -> \List[B] -> \List[A \Product B]] *)
@@ -1318,8 +1318,8 @@ Instance Option_into_list
           | Some a => a :: []
           end |}).
 
-(* The elements in the order [Iterator.next] yields them from [s], gathered last first and turned
- * round once.
+(* The elements the walk from [s] reads by [Iterator.curr], in their order, gathered last first
+ * and turned round once.
  *)
 (* List.collect *)
 (* [\forall {S : \Universe} {A : \Universe} {I : Iterator S A}, S -> \List[A]] *)
@@ -1401,9 +1401,9 @@ Definition insert
 
 End distinct. (* List.distinct *)
 
-(* A list is its own starting state, walked by [pop]. Both fields are written as functions,
- * the iterator not named [iterator], so that the OCaml extraction of the record is a value
- * that the value restriction leaves polymorphic.
+(* A list is its own starting state, walked by [head] and [pop]. The fields are written as
+ * functions, the iterator not named [iterator], so that the OCaml extraction of the record is a
+ * value that the value restriction leaves polymorphic.
  *)
 #[export]
 Instance List_iterable
@@ -1412,7 +1412,9 @@ Instance List_iterable
     ({| Iterable.State := \List[A]
       ; Iterable.seed := \fun (l : \List[A]) . l
       ; Iterable.iterator :=
-          {| Iterator.next := \fun (l : \List[A]) . pop l ; Iterator.wf := wf |} |}).
+          {| Iterator.curr := \fun (l : \List[A]) . head l
+           ; Iterator.next := \fun (l : \List[A]) . pop l
+           ; Iterator.wf   := wf |} |}).
 
 Module Law2. (* List.Law *)
 
@@ -3941,80 +3943,23 @@ End initial. (* List.Law.initial *)
 
 Module popping. (* List.Law.popping *)
 
-Module forward. (* List.Law.popping.forward *)
+Module case. (* List.Law.popping.case *)
 
-(* List.Law.popping.forward.specification *)
-Lemma specification
-  : \forall {A : \Universe} {a : A} {l' : \List[A]} {l : \List[A]},
-      pop l = Some (a \product l') -> l = a :: l'.
+(* List.Law.popping.case.base *)
+Theorem base : \forall {A : \Universe}, pop ([] : \List[A]) = [].
 Proof.
-  intros A a l' l.
-  match l with | | b rest end.
-  - simpl.
-    quod est absurdum.
-  - simpl.
-    intro e.
-    let proof e' := Option.Law.some.injectivity e.
-    let proof e'' := Product.Law.injectivity e'.
-    match e'' with | eb erest end.
-    leibniz eb in |- *.
-    leibniz erest in |- *.
-    quod idem est.
-Qed.
-
-End forward. (* List.Law.popping.forward *)
-
-Module backward. (* List.Law.popping.backward *)
-
-(* List.Law.popping.backward.specification *)
-Lemma specification
-  : \forall {A : \Universe} {a : A} {l' : \List[A]} {l : \List[A]},
-      l = a :: l' -> pop l = Some (a \product l').
-Proof.
-  intros A a l' l e.
-  leibniz e in |- *.
+  intros A.
   quod idem est.
 Qed.
 
-End backward. (* List.Law.popping.backward *)
-
-(* [pop] answers [Some (a \product l')] exactly on [Cons a l']. *)
-(* List.Law.popping.specification *)
-Theorem specification
-  : \forall {A : \Universe} (a : A) (l' : \List[A]) (l : \List[A]),
-      pop l = Some (a \product l') \Biconditional l = a :: l'.
+(* List.Law.popping.case.recurrence *)
+Theorem recurrence : \forall {A : \Universe} (a : A) (l : \List[A]), pop (a :: l) = l.
 Proof.
-  intros A a l' l.
-  divide et impera.
-  - ipso (@popping.forward.specification  A a l' l).
-  - ipso (@popping.backward.specification A a l' l).
+  intros A a l.
+  quod idem est.
 Qed.
 
-(* Projecting a [pop] gives back [head] and [tail]. *)
-
-Module head. (* List.Law.popping.head *)
-
-(* List.Law.popping.head.projection *)
-Theorem projection
-  : \forall {A : \Universe} (l : \List[A]), \pi_1 \map (pop l) = head l.
-Proof.
-  intros A l.
-  match l with | | a l' end; quod idem est.
-Qed.
-
-End head. (* List.Law.popping.head *)
-
-Module tail. (* List.Law.popping.tail *)
-
-(* List.Law.popping.tail.projection *)
-Theorem projection
-  : \forall {A : \Universe} (l : \List[A]), \pi_2 \map (pop l) = tail l.
-Proof.
-  intros A l.
-  match l with | | a l' end; quod idem est.
-Qed.
-
-End tail. (* List.Law.popping.tail *)
+End case. (* List.Law.popping.case *)
 
 End popping. (* List.Law.popping *)
 
@@ -10231,7 +10176,8 @@ Proof.
   intros S A I s.
   lemma step
     : Induction.Step
-        (\fun (x' : S) (x : S) . \forsome (a : A), Iterator.next x = Some (a \product x'))
+        (\fun (x' : S) (x : S) .
+          \forsome (a : A), Iterator.curr x = Some a \Conjunction Iterator.next x = x')
         (\fun (x : S) .
           \forall (acc : \List[A]),
             Iterator.fold (\swap (::)) acc x
@@ -10239,20 +10185,19 @@ Proof.
   {
     unfold Induction.Step in |- *.
     intros x recurse acc.
-    match (Iterator.next x) with | | p end |- e.
+    match (Iterator.curr x) with | | a end |- e.
     - leibniz
         -> (Iterator.Law.folding.case.base (\swap (::)) acc x e),
         -> (Iterator.Law.folding.case.base (\swap (::)) [] x e)
         in |- *.
       quod idem est.
-    - match p with | a x' end.
-      leibniz
-        -> (Iterator.Law.folding.case.recurrence (\swap (::))
-              acc x a x' e),
-        -> (Iterator.Law.folding.case.recurrence (\swap (::))
-              [] x a x' e)
+    - leibniz
+        -> (Iterator.Law.folding.case.recurrence (\swap (::)) acc x a e),
+        -> (Iterator.Law.folding.case.recurrence (\swap (::)) [] x a e)
         in |- *.
-      let proof r := recurse x' (Exists.introduction a (refl (Some (a \product x')))).
+      let proof r
+        := recurse (Iterator.next x)
+            (Exists.introduction a ((refl (Some a)) \conj (refl (Iterator.next x)))).
       leibniz
         -> (r ((\swap (::)) acc a)),
         -> (r ((\swap (::)) [] a))
@@ -10260,7 +10205,7 @@ Proof.
       ipso
         (symm
           (concatenation.associativity
-            (Iterator.fold (\swap (::)) [] x') (a :: []) acc)).
+            (Iterator.fold (\swap (::)) [] (Iterator.next x)) (a :: []) acc)).
   }
   ipso (WF.recursion (W := Iterator.wf) step s).
 Qed.
@@ -10268,7 +10213,7 @@ Qed.
 (* List.Law.collecting.exhaustion *)
 Theorem exhaustion
   : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} (s : S),
-      Iterator.next s = None -> collect s = [].
+      Iterator.curr s = None -> collect s = [].
 Proof.
   intros S A I s e.
   unfold collect in |- *.
@@ -10280,18 +10225,17 @@ Qed.
 
 (* List.Law.collecting.recurrence *)
 Theorem recurrence
-  : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} (s : S) (a : A) (s' : S),
-      Iterator.next s = Some (a \product s') ->
-      collect s = a :: collect s'.
+  : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} (s : S) (a : A),
+      Iterator.curr s = Some a ->
+      collect s = a :: collect (Iterator.next s).
 Proof.
-  intros S A I s a s' e.
+  intros S A I s a e.
   unfold collect in |- *.
   leibniz
-    -> (Iterator.Law.folding.case.recurrence (\swap (::))
-          [] s a s' e),
-    -> (collecting.loop s' ((\swap (::)) [] a)),
+    -> (Iterator.Law.folding.case.recurrence (\swap (::)) [] s a e),
+    -> (collecting.loop (Iterator.next s) ((\swap (::)) [] a)),
     -> (reversing.antidistributivity.over.concatenation
-          (Iterator.fold (\swap (::)) [] s')
+          (Iterator.fold (\swap (::)) [] (Iterator.next s))
           ((\swap (::)) [] a))
     in |- *.
   quod idem est.
@@ -10306,26 +10250,27 @@ Proof.
   intros S A I B f z s.
   lemma step
     : Induction.Step
-        (\fun (x' : S) (x : S) . \forsome (a : A), Iterator.next x = Some (a \product x'))
+        (\fun (x' : S) (x : S) .
+          \forsome (a : A), Iterator.curr x = Some a \Conjunction Iterator.next x = x')
         (\fun (x : S) .
           \forall (y : B), Iterator.fold f y x = fold.left f y (collect x)).
   {
     unfold Induction.Step in |- *.
     intros x recurse y.
-    match (Iterator.next x) with | | p end |- e.
+    match (Iterator.curr x) with | | a end |- e.
     - leibniz
         -> (Iterator.Law.folding.case.base f y x e),
         -> (collecting.exhaustion x e)
         in |- *.
       quod idem est.
-    - match p with | a x' end.
-      leibniz
-        -> (Iterator.Law.folding.case.recurrence f y x a x' e),
-        -> (collecting.recurrence x a x' e)
+    - leibniz
+        -> (Iterator.Law.folding.case.recurrence f y x a e),
+        -> (collecting.recurrence x a e)
         in |- *.
       simpl.
       let proof facto
-        := recurse x' (Exists.introduction a (refl (Some (a \product x')))) (f y a).
+        := recurse (Iterator.next x)
+            (Exists.introduction a ((refl (Some a)) \conj (refl (Iterator.next x)))) (f y a).
       ipso facto.
   }
   ipso (WF.recursion (W := Iterator.wf) step s z).
@@ -10338,8 +10283,10 @@ Proof.
   intros A l.
   match l with | | a l' by IH end by List.induction.
   - ipso (collecting.exhaustion (I := iterator) [] (Identity.reflexivity None)).
-  - leibniz (collecting.recurrence (I := iterator) (a :: l') a l'
-              (Identity.reflexivity (Some (a \product l')))) in |- *.
+  - let proof step
+      : collect (I := iterator) (a :: l') = a :: collect (I := iterator) l'
+      := collecting.recurrence (I := iterator) (a :: l') a (Identity.reflexivity (Some a)).
+    leibniz step in |- *.
     leibniz IH in |- *.
     quod idem est.
 Qed.
@@ -10356,19 +10303,20 @@ Proof.
   intros S A I B fuel f z s h.
   mutatis mutandis (\Nat0.Fast -> \Nat0) in h.
   lemma step
-    : \forall (x : S) (a : A) (x' : S),
-        Iterator.next x = Some (a \product x') ->
+    : \forall (x : S) (a : A),
+        Iterator.curr x = Some a ->
         (\cardinality (collect x)) \into \Nat0
-        = (1%n0 \add ((\cardinality (collect x')) \into \Nat0)).
+        = (1%n0 \add ((\cardinality (collect (Iterator.next x))) \into \Nat0)).
   {
-    intros x a x' e.
+    intros x a e.
     leibniz
-      -> (collecting.recurrence x a x' e),
-      -> (length.case.recurrence a (collect x'))
+      -> (collecting.recurrence x a e),
+      -> (length.case.recurrence a (collect (Iterator.next x)))
       in |- *.
     leibniz (symm (Nat0.Law.incrementation.specification
-                  (((\cardinality (collect x')) \into \Nat0)))) in |- *.
-    let proof facto := Nat0.Fast.Law.conversion.incrementation (\cardinality (collect x')).
+                  (((\cardinality (collect (Iterator.next x))) \into \Nat0)))) in |- *.
+    let proof facto
+      := Nat0.Fast.Law.conversion.incrementation (\cardinality (collect (Iterator.next x))).
     ipso facto.
   }
   lemma doubling
@@ -10410,15 +10358,14 @@ Proof.
     match n with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end by Nat.Fast.induction.
     - intros y x y' x' e.
       simpl e.
-      match (Iterator.next x) with | | p end |- en.
+      match (Iterator.curr x) with | | a end |- en.
       + congru \pi_2, e |- e'.
         ex e' quodlibet.
-      + match p with | a x1 end.
-        congru \pi_2, e |- e'.
+      + congru \pi_2, e |- e'.
         simpl e'.
         let proof same := Option.Law.some.injectivity e'.
         leibniz (symm same) in |- *.
-        leibniz (step x a x1 en) in |- *.
+        leibniz (step x a en) in |- *.
         quod idem est.
     - intros y x y' x' e.
       simpl e.
@@ -10445,15 +10392,14 @@ Proof.
           = ((\cardinality (collect x)) \into \Nat0)   per h1.
     - intros y x y' x' e.
       simpl e.
-      match (Iterator.next x) with | | p end |- en.
+      match (Iterator.curr x) with | | a end |- en.
       + congru \pi_2, e |- e'.
         ex e' quodlibet.
-      + match p with | a x0 end.
-        match (Iterator.fold.avec.fuel b f (f y a) x0) with | y1 o end |- e1.
+      + match (Iterator.fold.avec.fuel b f (f y a) (Iterator.next x)) with | y1 o end |- e1.
         match o with | | x1 end.
         * congru \pi_2, e |- e'.
           ex e' quodlibet.
-        * let proof h1 := IH (f y a) x0 y1 x1 e1.
+        * let proof h1 := IH (f y a) (Iterator.next x) y1 x1 e1.
           let proof h2 := IH y1 x1 y' x' e.
           euclid ((Nat.Fast.AppendOne b \into \Nat \into \Nat0)
                   \add ((\cardinality (collect x')) \into \Nat0))
@@ -10483,10 +10429,10 @@ Proof.
                   \add ((\cardinality (collect x1)) \into \Nat0)))
                 per h2
             = (1%n0
-              \add ((\cardinality (collect x0)) \into \Nat0))
+              \add ((\cardinality (collect (Iterator.next x))) \into \Nat0))
                 per h1
             = ((\cardinality (collect x)) \into \Nat0)
-                per step x a x0 en.
+                per step x a en.
   }
   lemma main
     : \forall (n : \Nat.Fast) (y : B) (x : S),
@@ -10498,21 +10444,20 @@ Proof.
     match n with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end by Nat.Fast.induction.
     - intros y x hx.
       simpl.
-      match (Iterator.next x) with | | p end |- en.
+      match (Iterator.curr x) with | | a end |- en.
       + leibniz (Iterator.Law.folding.case.base f y x en) in |- *.
         quod idem est.
-      + match p with | a x1 end.
-        leibniz (step x a x1 en) in hx.
+      + leibniz (step x a en) in hx.
         let proof below
           := Nat0.Law.addition.order.strict.cancellation
                 1%n0
-                ((\cardinality (collect x1)) \into \Nat0)
+                ((\cardinality (collect (Iterator.next x))) \into \Nat0)
                 0%n0
                 hx.
         apply \delta-reduction ( _ < _ )%n0 to below.
         apply \beta-reduction to below.
         match below with | k e end.
-        match (((\cardinality (collect x1)) \into \Nat0)) with | | q end;
+        match (((\cardinality (collect (Iterator.next x))) \into \Nat0)) with | | q end;
           ex e quodlibet.
     - intros y x hx.
       simpl.
@@ -10535,28 +10480,27 @@ Proof.
         ipso (IH y1 x1 below).
     - intros y x hx.
       simpl.
-      match (Iterator.next x) with | | p end |- en.
+      match (Iterator.curr x) with | | a end |- en.
       + leibniz (Iterator.Law.folding.case.base f y x en) in |- *.
         quod idem est.
-      + match p with | a x0 end.
-        leibniz
+      + leibniz
           -> (succession b),
-          -> (step x a x0 en)
+          -> (step x a en)
           in hx.
         let proof hx0
           := Nat0.Law.addition.order.strict.cancellation
                 1%n0
-                ((\cardinality (collect x0)) \into \Nat0)
+                ((\cardinality (collect (Iterator.next x))) \into \Nat0)
                 ((b \into \Nat \into \Nat0) \add (b \into \Nat \into \Nat0))
                 hx.
-        leibniz (Iterator.Law.folding.case.recurrence f y x a x0 en) in |- *.
-        match (Iterator.fold.avec.fuel b f (f y a) x0) with | y1 o end |- e1.
-        let proof r := Iterator.Law.folding.fuel.resumption b f (f y a) x0.
+        leibniz (Iterator.Law.folding.case.recurrence f y x a en) in |- *.
+        match (Iterator.fold.avec.fuel b f (f y a) (Iterator.next x)) with | y1 o end |- e1.
+        let proof r := Iterator.Law.folding.fuel.resumption b f (f y a) (Iterator.next x).
         leibniz e1 in r.
         match o with | | x1 end.
         * leibniz r in |- *.
           quod idem est.
-        * let proof c := consumption b (f y a) x0 y1 x1 e1.
+        * let proof c := consumption b (f y a) (Iterator.next x) y1 x1 e1.
           leibniz (symm c) in hx0.
           let proof below
             := Nat0.Law.addition.order.strict.cancellation

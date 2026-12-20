@@ -776,8 +776,9 @@ Instance Map_iterable
     ({| Iterable.State := \List[K \Product V]
       ; Iterable.seed := \fun (m : T K V) . m \into \List[K \Product V]
       ; Iterable.iterator :=
-          {| Iterator.next := \fun (l : \List[K \Product V]) . List.pop l
-           ; Iterator.wf := List.wf |} |}).
+          {| Iterator.curr := \fun (l : \List[K \Product V]) . List.head l
+           ; Iterator.next := \fun (l : \List[K \Product V]) . List.pop l
+           ; Iterator.wf   := List.wf |} |}).
 
 Module Law2. (* Map.Law *)
 

@@ -12,16 +12,20 @@ From Principia Require Import Types.Number.Nat.Fast.
 
 Module Iterator. (* Iterator *)
 
-(* A state of [S] yields elements of [A] one at a time: [next s] is the next element and the state
- * after it, or [None] when nothing is left.
+(* A state of [S] yields elements of [A] one at a time: [curr s] is the element the state stands
+ * at, or [None] when nothing is left, and [next s] is the state after it.
  *)
 (* Iterator.T *)
 Class T (S : \Universe) (A : \Universe) : \Universe :=
-  { next
-    : S -> Option (A \Product S)
-    (* [next] cannot step forever, so [fold] terminates by [WF.recursion]. *)
+  { curr
+    : S -> Option A
+  ; next
+    : S -> S
+    (* [next] cannot step forever from states that stand at an element, so [fold] terminates by
+     * [WF.recursion].
+     *)
   ; wf
-    : WF (\fun (s' : S) (s : S) . \forsome (a : A), next s = Some (a \product s')) }.
+    : WF (\fun (s' : S) (s : S) . \forsome (a : A), curr s = Some a \Conjunction next s = s') }.
 
 #[global]
 Hint Mode T ! - : typeclass_instances.
@@ -31,37 +35,40 @@ Abbreviation Iterator := T.
 
 Module fold. (* Iterator.fold *)
 
-(* One step of [fold] at [s], given the accumulator [b]: [b] where [next s] is [None], and the walk
- * from [s'] given [f b a] where [next s] is [Some (a \product s')], so that the walk goes on by a
- * tail call.
+(* One step of [fold] at [s], given the accumulator [b]: [b] where [curr s] is [None], and the walk
+ * from [next s] given [f b a] where [curr s] is [Some a], so that the walk goes on by a tail call.
  *)
 (* Iterator.fold.step *)
 (* [\forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe},
  *    (B -> A -> B) ->
- *    Induction.Step (fun (s' : S) (s : S) . \forsome (a : A), next s = Some (a, s'))
+ *    Induction.Step
+ *      (fun (s' : S) (s : S) . \forsome (a : A), curr s = Some a \Conjunction next s = s')
  *      (fun (_ : S) . B -> B)]
  *)
 Definition step
   : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe},
       (B -> A -> B) ->
-      Induction.Step (\fun (s' : S) (s : S) . \forsome (a : A), next s = Some (a \product s'))
+      Induction.Step
+        (\fun (s' : S) (s : S) . \forsome (a : A), curr s = Some a \Conjunction next s = s')
         (\fun (_ : S) . B -> B)
   := \fun {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe} (f : B -> A -> B)
       (s : S)
-      (recurse : \forall (s' : S), (\forsome (a : A), next s = Some (a \product s')) -> B -> B) .
-      match next s as o return next s = o -> B -> B with
-      | None                 => \fun (_ : next s = None) . (\identity)
-      | Some (a \product s') =>
-          \fun (e : next s = Some (a \product s')) (b : B) .
-            recurse s' (Exists.introduction a e) (f b a)
-      end (Identity.reflexivity (next s)).
+      (recurse
+        : \forall (s' : S), (\forsome (a : A), curr s = Some a \Conjunction next s = s') -> B -> B) .
+      match curr s as o return curr s = o -> B -> B with
+      | None   => \fun (_ : curr s = None) . (\identity)
+      | Some a =>
+          \fun (e : curr s = Some a) (b : B) .
+            recurse (next s) (Exists.introduction a (e \conj (Identity.reflexivity (next s))))
+              (f b a)
+      end (Identity.reflexivity (curr s)).
 
 Module avec. (* Iterator.fold.avec *)
 
-(* At most [bound] calls of [next], by recursion on the bits of [bound]: [Unity] makes one call,
- * [b :: 0] runs [b] twice, and [b :: 1] makes one call and then runs [b] twice. The answer is
- * [z' \product None] once [next] answers [None], and [z' \product (Some s')] when the calls
- * run out at [s'].
+(* At most [bound] steps, by recursion on the bits of [bound]: [Unity] makes one step, [b :: 0]
+ * runs [b] twice, and [b :: 1] makes one step and then runs [b] twice. The answer is
+ * [z' \product None] once [curr] answers [None], and [z' \product (Some s')] when the steps run
+ * out at [s'].
  *)
 (* Iterator.fold.avec.fuel *)
 (* [\forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe},
@@ -71,22 +78,22 @@ Fixpoint fuel {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe}
   (bound : \Nat.Fast) (f : B -> A -> B) (z : B) (s : S) {struct bound} : B \Product Option S :=
   match bound with
   | Nat.Fast.Unity =>
-      match next s with
-      | None         => (z \product None)
-      | Some (a \product s') => ((f z a) \product (Some s'))
+      match curr s with
+      | None   => (z \product None)
+      | Some a => ((f z a) \product (Some (next s)))
       end
   | Nat.Fast.AppendZero bound' =>
       match fuel bound' f z s with
-      | (z' \product None)    => (z' \product None)
+      | (z' \product None)      => (z' \product None)
       | (z' \product (Some s')) => fuel bound' f z' s'
       end
   | Nat.Fast.AppendOne bound' =>
-      match next s with
-      | None         => (z \product None)
-      | Some (a \product s') =>
-          match fuel bound' f (f z a) s' with
-          | (z' \product None)     => (z' \product None)
-          | (z' \product (Some s'')) => fuel bound' f z' s''
+      match curr s with
+      | None   => (z \product None)
+      | Some a =>
+          match fuel bound' f (f z a) (next s) with
+          | (z' \product None)      => (z' \product None)
+          | (z' \product (Some s')) => fuel bound' f z' s'
           end
       end
   end.
@@ -111,9 +118,9 @@ Theorem computation
   : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe}
       (f : B -> A -> B) (z : B) (s : S),
       fold f z s
-    = match next s with
-      | None                 => z
-      | Some (a \product s') => fold f (f z a) s'
+    = match curr s with
+      | None   => z
+      | Some a => fold f (f z a) (next s)
       end.
 Proof.
   intros S A I B f z s.
@@ -123,31 +130,32 @@ Proof.
     intros x g h k.
     unfold fold.step in |- *.
     lemma general
-      : \forall (o : Option (A \Product S)) (e : next x = o),
-          match o as o' return next x = o' -> B -> B with
-          | None                 => \fun (_ : next x = None) . (\identity)
-          | Some (a \product s') =>
-              \fun (e' : next x = Some (a \product s')) (b : B) .
-                g s' (Exists.introduction a e') (f b a)
+      : \forall (o : Option A) (e : curr x = o),
+          match o as o' return curr x = o' -> B -> B with
+          | None   => \fun (_ : curr x = None) . (\identity)
+          | Some a =>
+              \fun (e' : curr x = Some a) (b : B) .
+                g (next x) (Exists.introduction a (e' \conj (Identity.reflexivity (next x))))
+                  (f b a)
           end e
-        = match o as o' return next x = o' -> B -> B with
-          | None                 => \fun (_ : next x = None) . (\identity)
-          | Some (a \product s') =>
-              \fun (e' : next x = Some (a \product s')) (b : B) .
-                h s' (Exists.introduction a e') (f b a)
+        = match o as o' return curr x = o' -> B -> B with
+          | None   => \fun (_ : curr x = None) . (\identity)
+          | Some a =>
+              \fun (e' : curr x = Some a) (b : B) .
+                h (next x) (Exists.introduction a (e' \conj (Identity.reflexivity (next x))))
+                  (f b a)
           end e.
     {
       intros o.
-      match o with | | p end.
+      match o with | | a end.
       - intros e.
         quod idem est.
-      - match p with | a s' end.
-        intros e.
+      - intros e.
         ipso
           (congru (\fun (u : B -> B) (b : B) . u (f b a)),
-            (k s' (Exists.introduction a e))).
+            (k (next x) (Exists.introduction a (e \conj (Identity.reflexivity (next x)))))).
     }
-    ipso (general (next x) (Identity.reflexivity (next x))).
+    ipso (general (curr x) (Identity.reflexivity (curr x))).
   }
   unfold fold, (\swap _) in |- *.
   congru (\fun (u : B -> B) . u z),
@@ -156,10 +164,9 @@ Proof.
   leibniz u in |- *.
   rm u.
   unfold fold.step at 1 in |- *.
-  match (next s) with | | p end.
+  match (curr s) with | | a end.
   - quod idem est.
-  - match p with | a s' end.
-    quod idem est.
+  - quod idem est.
 Qed.
 
 Module folding. (* Iterator.Law.folding *)
@@ -170,7 +177,7 @@ Module case. (* Iterator.Law.folding.case *)
 Theorem base
   : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe} (f : B -> A -> B)
     (z : B) (s : S),
-      next s = None -> fold f z s = z.
+      curr s = None -> fold f z s = z.
 Proof.
   intros S A I B f z s e.
   leibniz
@@ -183,10 +190,10 @@ Qed.
 (* Iterator.Law.folding.case.recurrence *)
 Theorem recurrence
   : \forall {S : \Universe} {A : \Universe} {I : Iterator S A} {B : \Universe}
-      (f : B -> A -> B) (z : B) (s : S) (a : A) (s' : S),
-      next s = Some (a \product s') -> fold f z s = fold f (f z a) s'.
+      (f : B -> A -> B) (z : B) (s : S) (a : A),
+      curr s = Some a -> fold f z s = fold f (f z a) (next s).
 Proof.
-  intros S A I B f z s a s' e.
+  intros S A I B f z s a e.
   leibniz
     -> (computation f z s),
     -> e
@@ -212,10 +219,9 @@ Proof.
   match fuel with | Unity | AppendZero (b by IH) | AppendOne (b by IH) end by Nat.Fast.induction.
   - intros z s.
     simpl.
-    match (next s) with | | p end |- e.
+    match (curr s) with | | a end |- e.
     + ipso (folding.case.base f z s e).
-    + match p with | a s' end.
-      ipso (folding.case.recurrence f z s a s' e).
+    + ipso (folding.case.recurrence f z s a e).
   - intros z s.
     simpl.
     let proof h := IH z s.
@@ -226,12 +232,11 @@ Proof.
       ipso (IH z' s').
   - intros z s.
     simpl.
-    match (next s) with | | p end |- n.
+    match (curr s) with | | a end |- n.
     + ipso (folding.case.base f z s n).
-    + match p with | a s1 end.
-      leibniz (folding.case.recurrence f z s a s1 n) in |- *.
-      let proof h := IH (f z a) s1.
-      match (fold.avec.fuel b f (f z a) s1) with | z' o end.
+    + leibniz (folding.case.recurrence f z s a n) in |- *.
+      let proof h := IH (f z a) (next s).
+      match (fold.avec.fuel b f (f z a) (next s)) with | z' o end.
       match o with | | s' end.
       * ipso h.
       * leibniz h in |- *.

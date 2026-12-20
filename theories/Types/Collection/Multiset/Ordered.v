@@ -352,7 +352,9 @@ Instance Multiset_Ordered_iterable
     ({| Iterable.State := \List[A]
       ; Iterable.seed := \fun (x : T A) . x \into \List[A]
       ; Iterable.iterator :=
-          {| Iterator.next := \fun (l : \List[A]) . List.pop l ; Iterator.wf := List.wf |} |}).
+          {| Iterator.curr := \fun (l : \List[A]) . List.head l
+           ; Iterator.next := \fun (l : \List[A]) . List.pop l
+           ; Iterator.wf   := List.wf |} |}).
 
 (* [x] comes before [y] when its elements and their counts, in increasing order of the elements,
  * come before those of [y] lexicographically.
