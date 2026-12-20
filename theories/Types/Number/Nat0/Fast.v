@@ -3250,7 +3250,7 @@ End primality. (* Nat0.Fast.Law.conversion.primality *)
 
 End conversion. (* Nat0.Fast.Law.conversion *)
 
-Module incrementation. (* Nat0.Fast.Law.incrementation *)
+Module incrementation1. (* Nat0.Fast.Law.incrementation *)
 
 (* Nat0.Fast.Law.incrementation.zero *)
 Theorem zero : \increment 0 = + Nat.Fast.Unity.
@@ -3265,7 +3265,7 @@ Proof.
   quod idem est.
 Qed.
 
-End incrementation. (* Nat0.Fast.Law.incrementation *)
+End incrementation1. (* Nat0.Fast.Law.incrementation *)
 
 Module addition. (* Nat0.Fast.Law.addition *)
 
@@ -3682,6 +3682,62 @@ Ltac2 Set MUTATIS_MUTANDIS.laws as known :=
     :: known ().
 
 Module Law2. (* Nat0.Fast.Law *)
+
+Module incrementation2. (* Nat0.Fast.Law.incrementation *)
+
+(* One more than a number is positive. *)
+(* Nat0.Fast.Law.incrementation.positivity *)
+Theorem positivity : \forall (n : Fast), \forsome (q : \Nat.Fast), \increment n = + q.
+Proof.
+  intro n.
+  match n with | | p end.
+  - exists Nat.Fast.Unity.
+    quod idem est.
+  - exists (\increment p).
+    quod idem est.
+Qed.
+
+(* A number is [0] or one more than another. *)
+(* Nat0.Fast.Law.incrementation.exhaustion *)
+Theorem exhaustion
+  : \forall (n : Fast), n = 0 \Disjunction \forsome (j : Fast), n = \increment j.
+Proof.
+  intros n.
+  match n with | | p end.
+  - ipso ((refl Zero) \disj _).
+  - lemma facto : \forsome (j : Fast), + p = \increment j.
+    {
+      exists (sub.saturating (+ p) (+ Nat.Fast.Unity)).
+      mutatis mutandis (Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
+      match (p \into \Nat) with | | r end; quod idem est.
+    }
+    disj _, facto.
+Qed.
+
+Module order. (* Nat0.Fast.Law.incrementation.order *)
+
+Module strict. (* Nat0.Fast.Law.incrementation.order.strict *)
+
+(* Nat0.Fast.Law.incrementation.order.strict.cancellation *)
+Theorem cancellation
+  : \forall (m : Fast) (n : Fast), (\increment m) < (\increment n) -> m < n.
+Proof.
+  intros m n lt.
+  mutatis mutandis (Fast -> \Nat0) in lt |- *.
+  leibniz
+    -> (Nat0.Law.incrementation.specification (m \into \Nat0)),
+    -> (Nat0.Law.incrementation.specification (n \into \Nat0))
+    in lt.
+  ipso (Nat0.Law.addition.order.strict.cancellation 1%n0 _ _ lt).
+Qed.
+
+End strict. (* Nat0.Fast.Law.incrementation.order.strict *)
+
+End order. (* Nat0.Fast.Law.incrementation.order *)
+
+End incrementation2. (* Nat0.Fast.Law.incrementation *)
+
+Module incrementation := incrementation1 <+ incrementation2. (* Nat0.Fast.Law.incrementation *)
 
 Module radication. (* Nat0.Fast.Law.radication *)
 

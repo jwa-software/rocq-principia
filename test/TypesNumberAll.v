@@ -2498,3 +2498,16 @@ Example types_number_all_computes_rational_fast_arithmetic
     /\ (- 0.5)%q_fast = (-0.5)%q_fast
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
      \conj (Identity.reflexivity _).
+
+Example types_number_all_delivers_nat0_fast_incrementation_positivity
+  : forall (n : Nat0.Fast), forsome (q : Nat.Fast), \increment n = Nat0.Fast.Positive q
+  := Nat0.Fast.Law.incrementation.positivity.
+
+Example types_number_all_delivers_nat0_fast_incrementation_exhaustion
+  : forall (n : Nat0.Fast), n = Nat0.Fast.Zero \/ forsome (j : Nat0.Fast), n = \increment j
+  := Nat0.Fast.Law.incrementation.exhaustion.
+
+Example types_number_all_delivers_nat0_fast_incrementation_order_strict_cancellation
+  : forall (m : Nat0.Fast) (n : Nat0.Fast),
+      Nat0.Fast.LessThan (\increment m) (\increment n) -> Nat0.Fast.LessThan m n
+  := Nat0.Fast.Law.incrementation.order.strict.cancellation.

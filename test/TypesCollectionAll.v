@@ -7415,3 +7415,24 @@ Example types_collection_all_delivers_list_sections
   := (fun (l : List Nat0) (k : List Nat0) . Identity.reflexivity _)
        \conj (fun (x : List.Plus Nat0) (y : List.Plus Nat0) . Identity.reflexivity _)
        \conj (fun (k : Nat0) (v : Nat0) . Identity.reflexivity _).
+
+Example types_collection_all_delivers_list_sorting_merge_push_under_folding_absorption
+  : forall (A : Type) (ordering : A -> A -> Bool) (l : List A) (d : A) (m' : List A)
+      (s : List (List A)),
+      List.fold.right (List.sorted.merge.under ordering) []%list
+        (List.sort.merge.push.under ordering l ((d :: m') :: s)%list)
+      = List.fold.right (List.sorted.merge.under ordering) []%list
+          (List.sort.merge.push.under ordering (List.sorted.merge.under ordering l (d :: m')%list) s)
+  := @List.Law.sorting.merge.push.under.folding.absorption.
+
+Example types_collection_all_delivers_list_sorting_merge_push_under_folding_recurrence
+  : forall (A : Type) (ordering : A -> A -> Bool) (m : List A) (s : List (List A)),
+      List.fold.right (List.sorted.merge.under ordering) []%list (m :: s)%list
+      = List.sorted.merge.under ordering m
+          (List.fold.right (List.sorted.merge.under ordering) []%list s)
+  := @List.Law.sorting.merge.push.under.folding.recurrence.
+
+Example types_collection_all_delivers_list_sorted_deduplication_head
+  : forall (A : Type) (E : Comparable A) (b : A) (t : List A),
+      forsome (u : List A), List.sorted.deduplicate (b :: t)%list = (b :: u)%list
+  := @List.Law.sorted.deduplication.head.

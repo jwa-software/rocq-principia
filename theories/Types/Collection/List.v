@@ -4588,36 +4588,7 @@ Qed.
 
 End partition. (* List.Law.partition *)
 
-(* A fact of [Nat0.Fast] that the proofs below share. *)
-(* List.Law.incrementation_positivity *)
-#[local]
-Lemma incrementation_positivity
-  : \forall (n : \Nat0.Fast), \forsome (q : \Nat.Fast), (\increment n) = Nat0.Fast.Positive q.
-Proof.
-  intro n.
-  match n with | | p end.
-  - exists Nat.Fast.Unity.
-    quod idem est.
-  - exists (\increment p).
-    quod idem est.
-Qed.
-
 Module getting1. (* List.Law.getting *)
-
-(* A fact of [Nat0.Fast] that the proofs below share. *)
-(* List.Law.getting.incrementation_order_strict_cancellation *)
-#[local]
-Lemma incrementation_order_strict_cancellation
-  : \forall (m : \Nat0.Fast) (n : \Nat0.Fast), (\increment m) < (\increment n) -> m < n.
-Proof.
-  intros m n lt.
-  mutatis mutandis (\Nat0.Fast -> \Nat0) in lt |- *.
-  leibniz
-    -> (Nat0.Law.incrementation.specification (m \into \Nat0)),
-    -> (Nat0.Law.incrementation.specification (n \into \Nat0))
-    in lt.
-  ipso (Nat0.Law.addition.order.strict.cancellation 1%n0 _ _ lt).
-Qed.
 
 (* A fact of [Nat0.Fast] that the proofs below share. *)
 (* List.Law.getting.positive_predecessor *)
@@ -4708,7 +4679,7 @@ Proof.
     + leibniz (symm (Nat0.Fast.Law.conversion.from.nat.fast.computation p)) in h.
       leibniz (positive_predecessor p) in h.
       leibniz (length.case.recurrence b l') in h.
-      let proof lt := incrementation_order_strict_cancellation _ _ h.
+      let proof lt := Nat0.Fast.Law.incrementation.order.strict.cancellation _ _ h.
       simpl.
       ipso (IH _ lt).
 Qed.
@@ -4745,7 +4716,7 @@ Proof.
         1%n0.
     ipso facto.
   }
-  let proof positive := incrementation_positivity i.
+  let proof positive := Nat0.Fast.Law.incrementation.positivity i.
   match positive with | introduction q e end.
   leibniz e in back |- *.
   simpl.
@@ -4781,7 +4752,7 @@ Proof.
     leibniz (symm (Nat0.Fast.Law.conversion.from.nat.fast.computation p)) in h.
     leibniz (positive_predecessor p) in h.
     leibniz (length.case.recurrence b l') in h.
-    let proof lt := incrementation_order_strict_cancellation _ _ h.
+    let proof lt := Nat0.Fast.Law.incrementation.order.strict.cancellation _ _ h.
     simpl.
     ipso (IH _ lt).
 Qed.
@@ -4965,25 +4936,6 @@ Qed.
 
 End setting. (* List.Law.setting *)
 
-(* A fact of [Nat0.Fast] that the proofs below share. *)
-(* List.Law.incrementation_exhaustion *)
-#[local]
-Lemma incrementation_exhaustion
-  : \forall (n : \Nat0.Fast), n = 0 \Disjunction \forsome (j : \Nat0.Fast), n = (\increment j).
-Proof.
-  intros n.
-  match n with | | p end.
-  - ipso ((refl Nat0.Fast.Zero) \disj _).
-  - lemma facto : \forsome (j : \Nat0.Fast), (p \into \Nat0.Fast) = (\increment j).
-    {
-      exists (Nat0.Fast.sub.saturating (p \into \Nat0.Fast) 1).
-      leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation p) in |- *.
-      mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
-      match (p \into \Nat) with | | r end; quod idem est.
-    }
-    disj _, facto.
-Qed.
-
 Module taking. (* List.Law.taking *)
 
 (* The loop of [take] puts its accumulator, reversed, in front of what [take] gives. *)
@@ -5071,7 +5023,7 @@ Proof.
         1%n0.
     ipso facto.
   }
-  let proof positive := incrementation_positivity n.
+  let proof positive := Nat0.Fast.Law.incrementation.positivity n.
   match positive with | introduction q e end.
   leibniz e in back |- *.
   leibniz
@@ -5094,7 +5046,7 @@ Proof.
     leibniz (Nat0.Law.minimum.right.annihilation (n \into \Nat0)) in |- *.
     quod idem est.
   - intros n.
-    match (incrementation_exhaustion n) with | zero | positive end.
+    match (Nat0.Fast.Law.incrementation.exhaustion n) with | zero | positive end.
     + leibniz
         -> zero,
         -> (length.case.recurrence a l')
@@ -5262,7 +5214,7 @@ Proof.
           1%n0.
       ipso facto.
     }
-    let proof positive := incrementation_positivity k.
+    let proof positive := Nat0.Fast.Law.incrementation.positivity k.
     match positive with | introduction q e end.
     leibniz e in back |- *.
     simpl.
@@ -5274,7 +5226,7 @@ Proof.
     match n with | | p end;
       quod idem est.
   - intros n.
-    match (incrementation_exhaustion n) with | zero | positive end.
+    match (Nat0.Fast.Law.incrementation.exhaustion n) with | zero | positive end.
     + leibniz zero in |- *.
       lemma dropped
         : \cardinality (drop Nat0.Fast.Zero (a :: l')) = \increment (\cardinality l').
@@ -7316,12 +7268,13 @@ Qed.
 
 End case. (* List.Law.sorting.merge.push.under.case *)
 
+Module folding. (* List.Law.sorting.merge.push.under.folding *)
+
 (* A slot that holds a list merges it into the list pushed, which moves on to
  * the next slot.
  *)
-(* List.Law.sorting.merge.push.under.push_recurrence *)
-#[local]
-Lemma push_recurrence
+(* List.Law.sorting.merge.push.under.folding.absorption *)
+Lemma absorption
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (l : \List[A]) (d : A) (m' : \List[A])
       (s : \List[\List[A]]),
       fold.right (List.sorted.merge.under ordering) [] (sort.merge.push.under ordering l ((d :: m') :: s))
@@ -7337,9 +7290,8 @@ Proof.
 Qed.
 
 (* Merging the slots from the right takes the first slot last. *)
-(* List.Law.sorting.merge.push.under.fold_merging *)
-#[local]
-Lemma fold_merging
+(* List.Law.sorting.merge.push.under.folding.recurrence *)
+Lemma recurrence
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (m : \List[A]) (s : \List[\List[A]]),
       fold.right (List.sorted.merge.under ordering) [] (m :: s)
       = List.sorted.merge.under ordering m (fold.right (List.sorted.merge.under ordering) [] s).
@@ -7347,6 +7299,8 @@ Proof.
   intros A ordering m s.
   ipso (folding1.right.case.recurrence (List.sorted.merge.under ordering) [] m s).
 Qed.
+
+End folding. (* List.Law.sorting.merge.push.under.folding *)
 
 (* List.Law.sorting.merge.push.under.membership *)
 Lemma membership
@@ -7364,8 +7318,8 @@ Proof.
     + leibniz (sorting.merge.push.under.case.recurrence ordering l [] s') in |- *.
       apply \iota-reduction to |- *.
       leibniz
-        -> (fold_merging ordering l s'),
-        -> (fold_merging ordering [] s')
+        -> (sorting.merge.push.under.folding.recurrence ordering l s'),
+        -> (sorting.merge.push.under.folding.recurrence ordering [] s')
         in |- *.
       let proof facto := sorted1.merging.under.membership
         ordering l (fold.right (List.sorted.merge.under ordering) [] s') b.
@@ -7375,8 +7329,8 @@ Proof.
       let proof r := sorted1.merging.under.membership
                       ordering (d :: m') (fold.right (List.sorted.merge.under ordering) [] s') b.
       leibniz
-        -> (push_recurrence ordering l d m' s'),
-        -> (fold_merging ordering (d :: m') s')
+        -> (sorting.merge.push.under.folding.absorption ordering l d m' s'),
+        -> (sorting.merge.push.under.folding.recurrence ordering (d :: m') s')
         in |- *.
       divide et impera.
       * intro h.
@@ -7410,7 +7364,7 @@ Proof.
   - intros l.
     leibniz (sorting.merge.push.under.case.base ordering l) in |- *.
     leibniz
-      -> (fold_merging ordering l []),
+      -> (sorting.merge.push.under.folding.recurrence ordering l []),
       -> (folding1.right.case.base (List.sorted.merge.under ordering) [])
       in |- *.
     leibniz (sorted1.merging.under.length ordering l []) in |- *.
@@ -7420,17 +7374,17 @@ Proof.
     + leibniz (sorting.merge.push.under.case.recurrence ordering l [] s') in |- *.
       apply \iota-reduction to |- *.
       leibniz
-        -> (fold_merging ordering l s'),
-        -> (fold_merging ordering [] s')
+        -> (sorting.merge.push.under.folding.recurrence ordering l s'),
+        -> (sorting.merge.push.under.folding.recurrence ordering [] s')
         in |- *.
       leibniz (sorted1.merging.under.length
                 ordering l (fold.right (List.sorted.merge.under ordering) [] s'))
         in |- *.
       quod idem est.
     + leibniz
-        -> (push_recurrence ordering l d m' s'),
+        -> (sorting.merge.push.under.folding.absorption ordering l d m' s'),
         -> (IH (List.sorted.merge.under ordering l (d :: m'))),
-        -> (fold_merging ordering (d :: m') s')
+        -> (sorting.merge.push.under.folding.recurrence ordering (d :: m') s')
         in |- *.
       leibniz
         -> (sorted1.merging.under.length ordering l (d :: m')),
@@ -7455,7 +7409,7 @@ Proof.
   - intros l.
     leibniz (sorting.merge.push.under.case.base ordering l) in |- *.
     leibniz
-      -> (fold_merging ordering l []),
+      -> (sorting.merge.push.under.folding.recurrence ordering l []),
       -> (folding1.right.case.base (List.sorted.merge.under ordering) [])
       in |- *.
     leibniz (sorted1.merging.under.count ordering p l []) in |- *.
@@ -7465,16 +7419,16 @@ Proof.
     + leibniz (sorting.merge.push.under.case.recurrence ordering l [] s') in |- *.
       apply \iota-reduction to |- *.
       leibniz
-        -> (fold_merging ordering l s'),
-        -> (fold_merging ordering [] s')
+        -> (sorting.merge.push.under.folding.recurrence ordering l s'),
+        -> (sorting.merge.push.under.folding.recurrence ordering [] s')
         in |- *.
       leibniz (sorted1.merging.under.count ordering p l (fold.right (List.sorted.merge.under ordering) [] s'))
         in |- *.
       quod idem est.
     + leibniz
-        -> (push_recurrence ordering l d m' s'),
+        -> (sorting.merge.push.under.folding.absorption ordering l d m' s'),
         -> (IH (List.sorted.merge.under ordering l (d :: m'))),
-        -> (fold_merging ordering (d :: m') s')
+        -> (sorting.merge.push.under.folding.recurrence ordering (d :: m') s')
         in |- *.
       leibniz
         -> (sorted1.merging.under.count ordering p l (d :: m')),
@@ -7659,12 +7613,11 @@ End preservation. (* List.Law.sorting.merge.under.backward.preservation *)
 
 End backward. (* List.Law.sorting.merge.under.backward *)
 
-Module preservation. (* List.Law.sorting.merge.under.preservation *)
+Module case. (* List.Law.sorting.merge.under.case *)
 
 (* The first element of the list goes in last, as a list of its own. *)
-(* List.Law.sorting.merge.under.preservation.sort_recurrence *)
-#[local]
-Lemma sort_recurrence
+(* List.Law.sorting.merge.under.case.recurrence *)
+Lemma recurrence
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (a : A) (l : \List[A]),
       fold.right (List.sorted.merge.under ordering) []
         (fold.right (\fun (x : A) (s : \List[\List[A]]) . sort.merge.push.under ordering (x :: []) s)
@@ -7682,6 +7635,10 @@ Proof.
     in |- *.
   quod idem est.
 Qed.
+
+End case. (* List.Law.sorting.merge.under.case *)
+
+Module preservation. (* List.Law.sorting.merge.under.preservation *)
 
 (* List.Law.sorting.merge.under.preservation.membership *)
 Theorem membership
@@ -7703,7 +7660,7 @@ Proof.
   apply \delta-reduction sort.merge.under to |- *.
   apply \beta-reduction to |- *.
   match l with | | a l' by IH end by List.induction; try? [quod idem est].
-  leibniz (sort_recurrence ordering a l') in |- *.
+  leibniz (sorting.merge.under.case.recurrence ordering a l') in |- *.
   leibniz (sorting.merge.push.under.length ordering
             (fold.right
               (\fun (x : A) (s : \List[\List[A]]) . sort.merge.push.under ordering (x :: []) s) []
@@ -7731,7 +7688,7 @@ Proof.
   intros A ordering p l.
   unfold sort.merge.under in |- *.
   match l with | | a l' by IH end by List.induction; try? [quod idem est].
-  leibniz (sort_recurrence ordering a l') in |- *.
+  leibniz (sorting.merge.under.case.recurrence ordering a l') in |- *.
   leibniz (sorting.merge.push.under.count ordering p
             (fold.right
               (\fun (x : A) (s : \List[\List[A]]) . sort.merge.push.under ordering (x :: []) s) []
@@ -9139,7 +9096,6 @@ Qed.
 
 (* The deduplication of a list that starts with [b] starts with [b]. *)
 (* List.Law.sorted.deduplication.head *)
-#[local]
 Lemma head
   : \forall {A : \Universe} {E : Comparable A} (b : A) (t : \List[A]),
       \forsome (u : \List[A]), sorted.deduplicate (b :: t) = b :: u.
