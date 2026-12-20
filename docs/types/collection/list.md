@@ -139,10 +139,10 @@ The folds, `++`, `List.reverse`, `List.map`, `List.filter`, `List.get`, `List.ta
 
 | Operation | Type | What it gives |
 |:---|:---|:---|
-| `List.insert` | `∀ (A : 𝒰) [Ordered A] (a : A) (l : ℒ[A]), ℒ[A]` | `a` put into `l` in front of the first element above it |
-| `List.insert.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (a : A) (l : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
-| `List.merge` | `∀ (A : 𝒰) [Ordered A] (l1 : ℒ[A]) (l2 : ℒ[A]), ℒ[A]` | `l1` and `l2`, both sorted, merged into one sorted list; of two equal elements the one of `l1` first |
-| `List.merge.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l1 : ℒ[A]) (l2 : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
+| `List.sorted.insert` | `∀ (A : 𝒰) [Ordered A] (a : A) (l : ℒ[A]), ℒ[A]` | `a` put into the sorted `l` in front of the first element above it, also where `l` holds `a` already: `3` into `1 :: 3 :: 5 :: []` gives `1 :: 3 :: 3 :: 5 :: []` |
+| `List.sorted.insert.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (a : A) (l : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
+| `List.sorted.merge` | `∀ (A : 𝒰) [Ordered A] (l1 : ℒ[A]) (l2 : ℒ[A]), ℒ[A]` | `l1` and `l2`, both sorted, merged into one sorted list; of two equal elements the one of `l1` first |
+| `List.sorted.merge.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l1 : ℒ[A]) (l2 : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
 | `List.sort.insertion` | `∀ (A : 𝒰) [Ordered A] (l : ℒ[A]), ℒ[A]` | `l` sorted, its elements inserted one by one |
 | `List.sort.insertion.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
 | `List.sort.merge` | `∀ (A : 𝒰) [Ordered A] (l : ℒ[A]), ℒ[A]` | `l` sorted, by merging sorted runs; faster than by insertion |
@@ -161,7 +161,7 @@ The folds, `++`, `List.reverse`, `List.map`, `List.filter`, `List.get`, `List.ta
 
 | Operation | Type | What it gives |
 |:---|:---|:---|
-| `List.sorted.insert` | `∀ (A : 𝒰) [Ordered A] (a : A) (l : ℒ[A]), ℒ[A]` | `l` with `a` in its place, `l` itself where it holds `a` |
+| `List.sorted.insert_if_absent` | `∀ (A : 𝒰) [Ordered A] (a : A) (l : ℒ[A]), ℒ[A]` | `a` put in its place in the strictly increasing `l`, and `l` itself where it holds `a`: `4` into `1 :: 3 :: 5 :: []` gives `1 :: 3 :: 4 :: 5 :: []`, `3` gives `1 :: 3 :: 5 :: []` |
 | `List.sorted.remove` | `∀ (A : 𝒰) [Ordered A] (a : A) (l : ℒ[A]), ℒ[A]` | `l` without `a` |
 | `List.sorted.union` | `∀ (A : 𝒰) [Ordered A] (l : ℒ[A]) (m : ℒ[A]), ℒ[A]` | the elements of `l` or of `m` |
 | `List.sorted.intersection` | `∀ (A : 𝒰) [Ordered A] (l : ℒ[A]) (m : ℒ[A]), ℒ[A]` | the elements of both `l` and `m` |
@@ -178,7 +178,7 @@ The folds, `++`, `List.reverse`, `List.map`, `List.filter`, `List.get`, `List.ta
 | `List.test.distinct` | `∀ (A : 𝒰) [𝕊ᵈ A] (l : ℒ[A]), 𝔹` | whether no two elements of `l` are related by the equivalence that `==` decides |
 | `List.Any` | `∀ (A : 𝒰) (P : A -> 𝒰ₚ) (l : ℒ[A]), 𝒰ₚ` | some element of `l` has the property `P` |
 | `List.All` | `∀ (A : 𝒰) (P : A -> 𝒰ₚ) (l : ℒ[A]), 𝒰ₚ` | every element of `l` has the property `P` |
-| `List.distinct.insert` | `∀ (A : 𝒰) [𝕊ᵈ A] (a : A) (l : ℒ[A]), ℒ[A]` | `a :: l`, or `l` itself where it holds an element related to `a` |
+| `List.distinct.insert` | `∀ (A : 𝒰) [𝕊ᵈ A] (a : A) (l : ℒ[A]), ℒ[A]` | `a :: l`, in whatever order `l` is, or `l` itself where it holds an element related to `a`: `4` into `5 :: 1 :: 3 :: []` gives `4 :: 5 :: 1 :: 3 :: []`, `3` gives `5 :: 1 :: 3 :: []` |
 
 **What the instances are built from.** These fill the instances behind the notations above.
 

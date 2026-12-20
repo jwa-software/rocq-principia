@@ -274,7 +274,7 @@ Module maximum. (* List.Plus.get.maximum *)
 
 (* The greatest element under [ordering], with no [Option] around it: every value
  * of this type carries one. [ordering a b] answers whether [a] may precede [b],
- * as it does for [List.insert.under] and [List.sort.insertion.under].
+ * as it does for [List.sorted.insert.under] and [List.sort.insertion.under].
  *)
 (* The elements are taken from the last, each kept when [ordering] does not let
  * it precede the greatest so far, in one pass of [fold.left] over the reversed

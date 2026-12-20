@@ -962,27 +962,27 @@ Example types_collection_all_delivers_list_sortedness_mapping
         <-> List.Sorted (fun (a : A) (b : A) . R (f a) (f b)) l
   := @List.Law.sortedness.mapping.
 
-Example types_collection_all_delivers_list_merge
+Example types_collection_all_delivers_list_sorted_merge
   : forall (A : Type), (A -> A -> Bool) -> List A -> List A -> List A
-  := @List.merge.under.
+  := @List.sorted.merge.under.
 
-Example types_collection_all_delivers_list_merging_membership
+Example types_collection_all_delivers_list_sorted_merging_membership
   : forall (A : Type) (ordering : A -> A -> Bool) (l1 : List A) (l2 : List A) (b : A),
-      b \in List.merge.under ordering l1 l2
+      b \in List.sorted.merge.under ordering l1 l2
       <-> b \in l1 \/ b \in l2
-  := @List.Law.merging.under.membership.
+  := @List.Law.sorted.merging.under.membership.
 
-Example types_collection_all_delivers_list_merging_length
+Example types_collection_all_delivers_list_sorted_merging_length
   : forall (A : Type) (ordering : A -> A -> Bool) (l1 : List A) (l2 : List A),
-      List.length (List.merge.under ordering l1 l2) = (List.length l1 + List.length l2)%nat0_fast
-  := @List.Law.merging.under.length.
+      List.length (List.sorted.merge.under ordering l1 l2) = (List.length l1 + List.length l2)%nat0_fast
+  := @List.Law.sorted.merging.under.length.
 
-Example types_collection_all_delivers_list_merging_count
+Example types_collection_all_delivers_list_sorted_merging_count
   : forall (A : Type) (ordering : A -> A -> Bool) (p : A -> Bool) (l1 : List A) (l2 : List A),
-      List.count p (List.merge.under ordering l1 l2) = (List.count p l1 + List.count p l2)%nat0_fast
-  := @List.Law.merging.under.count.
+      List.count p (List.sorted.merge.under ordering l1 l2) = (List.count p l1 + List.count p l2)%nat0_fast
+  := @List.Law.sorted.merging.under.count.
 
-Example types_collection_all_delivers_list_merging_sortedness
+Example types_collection_all_delivers_list_sorted_merging_sortedness
   : forall (A : Type) (ordering : A -> A -> Bool),
       (forall (a : A) (b : A), ordering a b = true \/ ordering b a = true) ->
       (forall (a : A) (b : A) (c : A),
@@ -990,8 +990,8 @@ Example types_collection_all_delivers_list_merging_sortedness
       forall (l1 : List A) (l2 : List A),
         List.Sorted (fun (x : A) (y : A) . ordering x y = true) l1
           -> List.Sorted (fun (x : A) (y : A) . ordering x y = true) l2
-          -> List.Sorted (fun (x : A) (y : A) . ordering x y = true) (List.merge.under ordering l1 l2)
-  := @List.Law.merging.under.sortedness.
+          -> List.Sorted (fun (x : A) (y : A) . ordering x y = true) (List.sorted.merge.under ordering l1 l2)
+  := @List.Law.sorted.merging.under.sortedness.
 
 Example types_collection_all_delivers_list_sort_merge
   : forall (A : Type), (A -> A -> Bool) -> List A -> List A
@@ -1004,26 +1004,26 @@ Example types_collection_all_delivers_list_sort_merge_push
 Example types_collection_all_delivers_list_sorting_merge_push_membership
   : forall (A : Type) (ordering : A -> A -> Bool) (s : List (List A)) (l : List A) (b : A),
       b
-        \in List.fold.right (List.merge.under ordering) List.Nil
+        \in List.fold.right (List.sorted.merge.under ordering) List.Nil
           (List.sort.merge.push.under ordering l s)
       <-> b \in l
-          \/ b \in List.fold.right (List.merge.under ordering) List.Nil s
+          \/ b \in List.fold.right (List.sorted.merge.under ordering) List.Nil s
   := @List.Law.sorting.merge.push.under.membership.
 
 Example types_collection_all_delivers_list_sorting_merge_push_length
   : forall (A : Type) (ordering : A -> A -> Bool) (s : List (List A)) (l : List A),
       List.length
-        (List.fold.right (List.merge.under ordering) List.Nil (List.sort.merge.push.under ordering l s))
+        (List.fold.right (List.sorted.merge.under ordering) List.Nil (List.sort.merge.push.under ordering l s))
       = (List.length l
-        + List.length (List.fold.right (List.merge.under ordering) List.Nil s))%nat0_fast
+        + List.length (List.fold.right (List.sorted.merge.under ordering) List.Nil s))%nat0_fast
   := @List.Law.sorting.merge.push.under.length.
 
 Example types_collection_all_delivers_list_sorting_merge_push_count
   : forall (A : Type) (ordering : A -> A -> Bool) (p : A -> Bool) (s : List (List A)) (l : List A),
       List.count p
-        (List.fold.right (List.merge.under ordering) List.Nil (List.sort.merge.push.under ordering l s))
+        (List.fold.right (List.sorted.merge.under ordering) List.Nil (List.sort.merge.push.under ordering l s))
       = (List.count p l
-        + List.count p (List.fold.right (List.merge.under ordering) List.Nil s))%nat0_fast
+        + List.count p (List.fold.right (List.sorted.merge.under ordering) List.Nil s))%nat0_fast
   := @List.Law.sorting.merge.push.under.count.
 
 Example types_collection_all_delivers_list_sorting_merge_push_sortedness
@@ -1047,8 +1047,8 @@ Example types_collection_all_delivers_list_sorting_merge_sortedness
 Example types_collection_all_computes_list_sort_by_the_instance
   : List.sort.merge (3%n0 :: 1%n0 :: 2%n0 :: [])%list = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
     /\ List.sort.insertion (3%n0 :: 1%n0 :: 2%n0 :: [])%list = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
-    /\ List.insert 2%n0 (1%n0 :: 3%n0 :: [])%list = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
-    /\ List.merge (1%n0 :: 3%n0 :: [])%list (2%n0 :: [])%list = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+    /\ List.sorted.insert 2%n0 (1%n0 :: 3%n0 :: [])%list = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+    /\ List.sorted.merge (1%n0 :: 3%n0 :: [])%list (2%n0 :: [])%list = (1%n0 :: 2%n0 :: 3%n0 :: [])%list
     /\ List.get.maximum (3%n0 :: 1%n0 :: 2%n0 :: [])%list = Some 3%n0
     /\ List.get.minimum (3%n0 :: 1%n0 :: 2%n0 :: [])%list = Some 1%n0
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
@@ -1089,10 +1089,10 @@ Example types_collection_all_delivers_list_sorting_merge_preservation_count
       List.count p (List.sort.merge.under ordering l) = List.count p l
   := @List.Law.sorting.merge.under.preservation.count.
 
-Example types_collection_all_delivers_list_insertion_count
+Example types_collection_all_delivers_list_sorted_insertion_count
   : forall (A : Type) (ordering : A -> A -> Bool) (p : A -> Bool) (a : A) (l : List A),
-      List.count p (List.insert.under ordering a l) = List.count p (a :: l)%list
-  := @List.Law.insertion.under.count.
+      List.count p (List.sorted.insert.under ordering a l) = List.count p (a :: l)%list
+  := @List.Law.sorted.insertion.under.count.
 
 Example types_collection_all_delivers_list_sorting_insertion_preservation_count
   : forall (A : Type) (ordering : A -> A -> Bool) (p : A -> Bool) (l : List A),
@@ -1503,7 +1503,7 @@ Example types_collection_all_delivers_list_sorting_insertion_by_case_base
 Example types_collection_all_delivers_list_sorting_insertion_by_case_recurrence
   : forall (A : Type) (ordering : A -> A -> Bool) (a : A) (l : List A),
       List.sort.insertion.under ordering (a :: l)%list
-      = List.insert.under ordering a (List.sort.insertion.under ordering l)
+      = List.sorted.insert.under ordering a (List.sort.insertion.under ordering l)
   := @List.Law.sorting.insertion.under.case.recurrence.
 
 Example types_collection_all_delivers_list_sorted_deduplication_case_base
@@ -1655,38 +1655,38 @@ Example types_collection_all_delivers_list_repeating_nat_case_recurrence
       List.repeat.nat (Nat.Successor k) a = (a :: List.repeat.nat k a)%list
   := @List.Law.repeating.nat.case.recurrence.
 
-Example types_collection_all_delivers_list_insertion_by_case_base
+Example types_collection_all_delivers_list_sorted_insertion_by_case_base
   : forall (A : Type) (ordering : A -> A -> Bool) (a : A),
-      List.insert.under ordering a []%list = (a :: [])%list
-  := @List.Law.insertion.under.case.base.
+      List.sorted.insert.under ordering a []%list = (a :: [])%list
+  := @List.Law.sorted.insertion.under.case.base.
 
-Example types_collection_all_delivers_list_insertion_by_case_recurrence
+Example types_collection_all_delivers_list_sorted_insertion_by_case_recurrence
   : forall (A : Type) (ordering : A -> A -> Bool) (a : A) (b : A) (l : List A),
-      List.insert.under ordering a (b :: l)%list
+      List.sorted.insert.under ordering a (b :: l)%list
       = match ordering a b with
         | true  => (a :: b :: l)%list
-        | false => (b :: List.insert.under ordering a l)%list
+        | false => (b :: List.sorted.insert.under ordering a l)%list
         end
-  := @List.Law.insertion.under.case.recurrence.
+  := @List.Law.sorted.insertion.under.case.recurrence.
 
-Example types_collection_all_delivers_list_merging_by_case_base_left
+Example types_collection_all_delivers_list_sorted_merging_by_case_base_left
   : forall (A : Type) (ordering : A -> A -> Bool) (l2 : List A),
-      List.merge.under ordering []%list l2 = l2
-  := @List.Law.merging.under.case.base.left.
+      List.sorted.merge.under ordering []%list l2 = l2
+  := @List.Law.sorted.merging.under.case.base.left.
 
-Example types_collection_all_delivers_list_merging_by_case_base_right
+Example types_collection_all_delivers_list_sorted_merging_by_case_base_right
   : forall (A : Type) (ordering : A -> A -> Bool) (l1 : List A),
-      List.merge.under ordering l1 []%list = l1
-  := @List.Law.merging.under.case.base.right.
+      List.sorted.merge.under ordering l1 []%list = l1
+  := @List.Law.sorted.merging.under.case.base.right.
 
-Example types_collection_all_delivers_list_merging_by_case_recurrence
+Example types_collection_all_delivers_list_sorted_merging_by_case_recurrence
   : forall (A : Type) (ordering : A -> A -> Bool) (a : A) (b : A) (l1 : List A) (l2 : List A),
-      List.merge.under ordering (a :: l1)%list (b :: l2)%list
+      List.sorted.merge.under ordering (a :: l1)%list (b :: l2)%list
       = match ordering a b with
-        | true  => (a :: List.merge.under ordering l1 (b :: l2))%list
-        | false => (b :: List.merge.under ordering (a :: l1) l2)%list
+        | true  => (a :: List.sorted.merge.under ordering l1 (b :: l2))%list
+        | false => (b :: List.sorted.merge.under ordering (a :: l1) l2)%list
         end
-  := @List.Law.merging.under.case.recurrence.
+  := @List.Law.sorted.merging.under.case.recurrence.
 
 Example types_collection_all_delivers_list_sorting_merge_push_by_case_base
   : forall (A : Type) (ordering : A -> A -> Bool) (l : List A),
@@ -1698,25 +1698,25 @@ Example types_collection_all_delivers_list_sorting_merge_push_by_case_recurrence
       List.sort.merge.push.under ordering l (m :: s)%list
       = match m with
         | List.Nil => (l :: s)%list
-        | List.Cons _ _ => ([] :: List.sort.merge.push.under ordering (List.merge.under ordering l m) s)%list
+        | List.Cons _ _ => ([] :: List.sort.merge.push.under ordering (List.sorted.merge.under ordering l m) s)%list
         end
   := @List.Law.sorting.merge.push.under.case.recurrence.
 
-Example types_collection_all_delivers_list_sorted_insertion_case_base
+Example types_collection_all_delivers_list_sorted_insert_if_absent_case_base
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A),
-      List.sorted.insert a []%list = (a :: [])%list
-  := @List.Law.sorted.insertion.case.base.
+      List.sorted.insert_if_absent a []%list = (a :: [])%list
+  := @List.Law.sorted.insert_if_absent.case.base.
 
-Example types_collection_all_delivers_list_sorted_insertion_case_recurrence
+Example types_collection_all_delivers_list_sorted_insert_if_absent_case_recurrence
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A) (b : A)
       (l : List A),
-      List.sorted.insert a (b :: l)%list
+      List.sorted.insert_if_absent a (b :: l)%list
       = match a <=> b with
         | Comparison.Less    => (a :: b :: l)%list
         | Comparison.Equal   => (b :: l)%list
-        | Comparison.Greater => (b :: List.sorted.insert a l)%list
+        | Comparison.Greater => (b :: List.sorted.insert_if_absent a l)%list
         end
-  := @List.Law.sorted.insertion.case.recurrence.
+  := @List.Law.sorted.insert_if_absent.case.recurrence.
 
 Example types_collection_all_delivers_list_sorted_removing_case_base
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A),

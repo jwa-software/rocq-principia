@@ -132,11 +132,11 @@ Definition insert
       (s : T A) .
   Menge.Ordered.introduction
     (Tree.Canonical.introduction
-      (Tree.Canonical.build (List.sorted.insert a (s \into Tree.Canonical A \into \List[A])))
+      (Tree.Canonical.build (List.sorted.insert_if_absent a (s \into Tree.Canonical A \into \List[A])))
       (Biconditional.Law.backward.elimination
         (Assert.Law.specification _)
         (Tree.Canonical.Law.building.canonicity _
-          (List.Law.sorted.insertion.sortedness a _
+          (List.Law.sorted.insert_if_absent.sortedness a _
             (Tree.Canonical.Law.conversion.sortedness (s \into Tree.Canonical A)))))).
 
 (* [s] without [a]. *)
@@ -697,7 +697,7 @@ Proof.
   intros A E R O l a.
   let proof listed
     : (insert a (l \into T A)) \into \List[A]
-      = List.sorted.insert a (l \into T A \into Tree.Canonical A \into \List[A])
+      = List.sorted.insert_if_absent a (l \into T A \into Tree.Canonical A \into \List[A])
     := construction_listing _ _.
   leibniz (symm (conversion.into.list.factorization (l \into T A))) in listed.
   lemma same
@@ -711,7 +711,7 @@ Proof.
     let proof right := conversion.membership b (insert a (l \into T A)).
     leibniz listed in right.
     let proof inserted
-      := List.Law.sorted.insertion.membership a b (l \into T A \into \List[A]).
+      := List.Law.sorted.insert_if_absent.membership a b (l \into T A \into \List[A]).
     let proof before := conversion.membership b (l \into T A).
     let proof listed' := conversion.list.membership b l.
     divide et impera.
@@ -752,12 +752,12 @@ Proof.
   intros A E R O a b s.
   let proof listed
     : (insert a s) \into \List[A]
-      = List.sorted.insert a (s \into Tree.Canonical A \into \List[A])
+      = List.sorted.insert_if_absent a (s \into Tree.Canonical A \into \List[A])
     := construction_listing _ _.
   leibniz (symm (conversion.into.list.factorization s)) in listed.
   let proof after := conversion.membership b (insert a s).
   leibniz listed in after.
-  let proof added := List.Law.sorted.insertion.membership a b (s \into \List[A]).
+  let proof added := List.Law.sorted.insert_if_absent.membership a b (s \into \List[A]).
   let proof before := conversion.membership b s.
   divide et impera.
   - intro h.
@@ -885,7 +885,7 @@ Proof.
   }
   let proof listed
     : (insert a s) \into \List[A]
-      = List.sorted.insert a (s \into Tree.Canonical A \into \List[A])
+      = List.sorted.insert_if_absent a (s \into Tree.Canonical A \into \List[A])
     := construction_listing _ _.
   leibniz (symm (conversion.into.list.factorization s)) in listed.
   leibniz?
@@ -893,7 +893,7 @@ Proof.
     (conversion.size s),
     listed
     in |- *.
-  ipso (List.Law.sorted.insertion.length.growth a (s \into \List[A]) absent).
+  ipso (List.Law.sorted.insert_if_absent.length.growth a (s \into \List[A]) absent).
 Qed.
 
 (* Menge.Ordered.Law.insertion.size.invariance *)
@@ -906,7 +906,7 @@ Proof.
   modus aequans (conversion.membership a s), h |- present.
   let proof listed
     : (insert a s) \into \List[A]
-      = List.sorted.insert a (s \into Tree.Canonical A \into \List[A])
+      = List.sorted.insert_if_absent a (s \into Tree.Canonical A \into \List[A])
     := construction_listing _ _.
   leibniz (symm (conversion.into.list.factorization s)) in listed.
   leibniz?
@@ -915,7 +915,7 @@ Proof.
     listed
     in |- *.
   ipso
-    (List.Law.sorted.insertion.length.invariance
+    (List.Law.sorted.insert_if_absent.length.invariance
       a (s \into \List[A]) (conversion.sortedness s) present).
 Qed.
 
