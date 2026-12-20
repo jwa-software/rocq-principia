@@ -409,11 +409,11 @@ Proof.
   match (a == u) with | true | false end |- c.
   - let proof e := modus aequans (Setoid.Decidable.reflection a u), c.
     leibniz e in |- *.
-    leibniz (Map.Avl.Law.removal.absence u m) in |- *.
+    leibniz (Map.Avl.Law.removing.absence u m) in |- *.
     quod idem est.
   - let proof d := modus aequans (Setoid.Decidable.Law.equality.refutation a u), c.
     leibniz
-      (Map.Avl.Law.removal.independence u a m
+      (Map.Avl.Law.removing.independence u a m
         (d \compose Identity.symmetry))
       in |- *.
     quod idem est.
@@ -631,9 +631,9 @@ Qed.
 
 End insertion. (* Multiset.Avl.Law.insertion *)
 
-Module removal. (* Multiset.Avl.Law.removal *)
+Module removing. (* Multiset.Avl.Law.removing *)
 
-(* Multiset.Avl.Law.removal.specification *)
+(* Multiset.Avl.Law.removing.specification *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (x : Avl A) (u : A),
@@ -669,7 +669,7 @@ Proof.
           ((count u (Multiset.Avl.introduction m)) \into \Nat0)).
 Qed.
 
-(* Multiset.Avl.Law.removal.congruence *)
+(* Multiset.Avl.Law.removing.congruence *)
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (x : Avl A) (x' : Avl A),
@@ -679,14 +679,14 @@ Proof.
   unfold EquivalentTo in h |- *.
   intro u.
   leibniz
-    -> (removal.specification a x u),
-    -> (removal.specification a x' u),
+    -> (removing.specification a x u),
+    -> (removing.specification a x' u),
     -> (h u)
     in |- *.
   quod idem est.
 Qed.
 
-End removal. (* Multiset.Avl.Law.removal *)
+End removing. (* Multiset.Avl.Law.removing *)
 
 Module union. (* Multiset.Avl.Law.union *)
 

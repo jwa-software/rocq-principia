@@ -114,13 +114,13 @@ Definition assign
           Multiset.introduction (Map.list.remove a l)
             (Biconditional.Law.backward.elimination
               (Assert.Law.specification _)
-              (Map.Law.list.removal.distinctness a l
+              (Map.Law.list.removing.distinctness a l
                 (Biconditional.Law.forward.elimination (Assert.Law.specification _) d)))
       | Nat0.Fast.Positive m =>
           Multiset.introduction ((a \product m) :: Map.list.remove a l)
             (Biconditional.Law.backward.elimination
               (Assert.Law.specification _)
-              (Map.Law.list.removal.insertion (a \product m) l
+              (Map.Law.list.removing.insertion (a \product m) l
                 (Biconditional.Law.forward.elimination (Assert.Law.specification _) d)))
       end
   end.
@@ -376,9 +376,9 @@ Qed.
 (* Taking away the occurrences of [k] leaves none of an element related to [k] and the count
  * of every other element as it was.
  *)
-(* Multiset.Law.counting.removal *)
+(* Multiset.Law.counting.removing *)
 #[local]
-Lemma removal
+Lemma removing
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (k : A) (u : A)
       (l : \List[A \Product Multiplicity]),
       List.fold.left.map (\add) Nat0.Fast.Zero
@@ -452,7 +452,7 @@ Lemma assignment
 Proof.
   intros A R D k n x u.
   match x : Multiset with | introduction l d end.
-  let proof e := counting.removal k u l.
+  let proof e := counting.removing k u l.
   match n : Nat0.Fast with | Zero | Positive m end.
   - ipso e.
   - lemma facto
@@ -687,9 +687,9 @@ Qed.
 
 End insertion. (* Multiset.Law.insertion *)
 
-Module removal. (* Multiset.Law.removal *)
+Module removing. (* Multiset.Law.removing *)
 
-(* Multiset.Law.removal.specification *)
+(* Multiset.Law.removing.specification *)
 Theorem specification
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A)
       (u : A),
@@ -717,7 +717,7 @@ Proof.
         ((count u x) \into \Nat0)).
 Qed.
 
-(* Multiset.Law.removal.congruence *)
+(* Multiset.Law.removing.congruence *)
 Theorem congruence
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A)
       (x' : T A),
@@ -727,14 +727,14 @@ Proof.
   unfold EquivalentTo in h |- *.
   intro u.
   leibniz
-    -> (removal.specification a x u),
-    -> (removal.specification a x' u),
+    -> (removing.specification a x u),
+    -> (removing.specification a x' u),
     -> (h u)
     in |- *.
   quod idem est.
 Qed.
 
-End removal. (* Multiset.Law.removal *)
+End removing. (* Multiset.Law.removing *)
 
 Module union. (* Multiset.Law.union *)
 

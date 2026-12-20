@@ -7620,7 +7620,7 @@ End length. (* List.Law.sorted.insertion.length *)
 
 End insertion. (* List.Law.sorted.insertion *)
 
-Module removal. (* List.Law.sorted.removal *)
+Module removing. (* List.Law.sorted.removing *)
 
 (* The loop of [sorted.remove] puts its accumulator, reversed, in front of what [sorted.remove]
  * gives.
@@ -7660,9 +7660,9 @@ Proof.
     quod idem est.
 Qed.
 
-Module case. (* List.Law.sorted.removal.case *)
+Module case. (* List.Law.sorted.removing.case *)
 
-(* List.Law.sorted.removal.case.base *)
+(* List.Law.sorted.removing.case.base *)
 Theorem base
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A),
       sorted.remove a [] = [].
@@ -7671,7 +7671,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* List.Law.sorted.removal.case.recurrence *)
+(* List.Law.sorted.removing.case.recurrence *)
 Theorem recurrence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (b : A) (l : \List[A]),
@@ -7689,12 +7689,12 @@ Proof.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
   match (a <=> b) with | Less | Equal | Greater end; try? [quod idem est].
-  ipso (sorted.removal.loop a l (b :: [])).
+  ipso (sorted.removing.loop a l (b :: [])).
 Qed.
 
-End case. (* List.Law.sorted.removal.case *)
+End case. (* List.Law.sorted.removing.case *)
 
-(* List.Law.sorted.removal.membership *)
+(* List.Law.sorted.removing.membership *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (b : A) (l : \List[A]),
@@ -7712,7 +7712,7 @@ Proof.
   - intro s.
     let proof s0 := simpl s.
     match s0 with | cl sl end.
-    leibniz (sorted.removal.case.recurrence a c l') in |- *.
+    leibniz (sorted.removing.case.recurrence a c l') in |- *.
     match (a <=> c) with | Less | Equal | Greater end |- e.
     + modus aequans (Ordered.Law.comparison.strict.specification a c), e |- ac.
       lemma differs : b \in (c :: l') -> \neg (b = a).
@@ -7787,7 +7787,7 @@ Proof.
         -- ipso (_ \disj (modus aequans r, (bl \conj n))).
 Qed.
 
-(* List.Law.sorted.removal.sortedness *)
+(* List.Law.sorted.removing.sortedness *)
 Theorem sortedness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (l : \List[A]),
@@ -7799,23 +7799,23 @@ Proof.
   - intro s.
     let proof s0 := simpl s.
     match s0 with | cl sl end.
-    leibniz (sorted.removal.case.recurrence a c l') in |- *.
+    leibniz (sorted.removing.case.recurrence a c l') in |- *.
     match (a <=> c) with | Less | Equal | Greater end |- e.
     + conj cl, sl.
     + ipso sl.
     + lemma above : \forall (x : A), x \in sorted.remove a l' -> (c \precedes x) = true.
       {
         intros x m.
-        modus aequans (sorted.removal.membership a x l' sl), m |- d.
+        modus aequans (sorted.removing.membership a x l' sl), m |- d.
         match d with | xl _ end.
         ipso (quantification.all.forward.specification cl x xl).
       }
       ipso ((quantification.all.backward.specification above) \conj (IH sl)).
 Qed.
 
-Module length. (* List.Law.sorted.removal.length *)
+Module length. (* List.Law.sorted.removing.length *)
 
-(* List.Law.sorted.removal.length.shrinkage *)
+(* List.Law.sorted.removing.length.shrinkage *)
 Theorem shrinkage
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (l : \List[A]),
@@ -7830,7 +7830,7 @@ Proof.
   - intros s h.
     let proof s0 := simpl s.
     match s0 with | cl sl end.
-    leibniz (sorted.removal.case.recurrence a c l') in |- *.
+    leibniz (sorted.removing.case.recurrence a c l') in |- *.
     match (a <=> c) with | Less | Equal | Greater end |- e.
     + modus aequans (Ordered.Law.comparison.strict.specification a c), e |- ac.
       leibniz (membership.case.recurrence a c l') in h.
@@ -7856,7 +7856,7 @@ Proof.
         quod idem est.
 Qed.
 
-(* List.Law.sorted.removal.length.invariance *)
+(* List.Law.sorted.removing.length.invariance *)
 Theorem invariance
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (l : \List[A]),
@@ -7867,7 +7867,7 @@ Proof.
   - intro n.
     quod idem est.
   - intro n.
-    leibniz (sorted.removal.case.recurrence a c l') in |- *.
+    leibniz (sorted.removing.case.recurrence a c l') in |- *.
     match (a <=> c) with | Less | Equal | Greater end |- e.
     + quod idem est.
     + modus aequans (Ordered.Law.comparison.equality.specification a c), e |- ac.
@@ -7893,9 +7893,9 @@ Proof.
       quod idem est.
 Qed.
 
-End length. (* List.Law.sorted.removal.length *)
+End length. (* List.Law.sorted.removing.length *)
 
-End removal. (* List.Law.sorted.removal *)
+End removing. (* List.Law.sorted.removing *)
 
 Module union. (* List.Law.sorted.union *)
 

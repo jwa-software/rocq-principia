@@ -703,11 +703,11 @@ End edge. (* Graph.Directed.Law.insertion.edge *)
 
 End insertion. (* Graph.Directed.Law.insertion *)
 
-Module removal. (* Graph.Directed.Law.removal *)
+Module removing. (* Graph.Directed.Law.removing *)
 
-Module vertex. (* Graph.Directed.Law.removal.vertex *)
+Module vertex. (* Graph.Directed.Law.removing.vertex *)
 
-(* Graph.Directed.Law.removal.vertex.membership *)
+(* Graph.Directed.Law.removing.vertex.membership *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (v : K) (x : K) (g : Directed K),
@@ -718,7 +718,7 @@ Proof.
   let proof r
     : Map.Ordered.belongs_to x (Map.Ordered.remove v m) = true
       \Biconditional x \in m \Conjunction (\neg (x = v))
-    := Map.Ordered.Law.removal.membership x v m.
+    := Map.Ordered.Law.removing.membership x v m.
   leibniz
     (symm (Map.Ordered.Law.mapping.membership (Menge.Ordered.remove v) x
             (Map.Ordered.remove v m)))
@@ -726,7 +726,7 @@ Proof.
   ipso r.
 Qed.
 
-(* Graph.Directed.Law.removal.vertex.adjacency *)
+(* Graph.Directed.Law.removing.vertex.adjacency *)
 Theorem adjacency
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (v : K) (x : K) (y : K) (g : Directed K),
@@ -741,7 +741,7 @@ Proof.
   match (Bool.Law.dichotomy (x == v)) with | e | n end.
   - let proof same := modus aequans (Setoid.Decidable.reflection x v), e.
     leibniz same in |- *.
-    leibniz (Map.Ordered.Law.removal.absence v m) in |- *.
+    leibniz (Map.Ordered.Law.removing.absence v m) in |- *.
     leibniz
       -> (Option.Law.mapping.none (Menge.Ordered.remove v)),
       -> (Option.Law.unwrapping.or.fallback (\empty : Menge.Ordered K))
@@ -753,7 +753,7 @@ Proof.
       match rest with | xv _ end.
       ex (xv (refl v)) quodlibet.
   - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation x v), n.
-    leibniz (Map.Ordered.Law.removal.independence x v m different) in |- *.
+    leibniz (Map.Ordered.Law.removing.independence x v m different) in |- *.
     match (Map.Ordered.find x m) with | | s end.
     + leibniz
         -> (Option.Law.mapping.none (Menge.Ordered.remove v)),
@@ -764,7 +764,7 @@ Proof.
       * intro h.
         match h with | f _ end.
         ex f quodlibet.
-    + let proof r := Menge.Ordered.Law.removal.membership v y s.
+    + let proof r := Menge.Ordered.Law.removing.membership v y s.
       divide et impera.
       * intro h.
         modus aequans r, h |- p.
@@ -776,7 +776,7 @@ Proof.
         ipso (modus aequans r, (found \conj yv)).
 Qed.
 
-(* Graph.Directed.Law.removal.vertex.validity *)
+(* Graph.Directed.Law.removing.vertex.validity *)
 Theorem validity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (v : K) (g : Directed K),
@@ -784,20 +784,20 @@ Theorem validity
 Proof.
   intros K E R O v g valid x y h.
   unfold Edge in h.
-  modus aequans (removal.vertex.adjacency v x y g), h |- p.
+  modus aequans (removing.vertex.adjacency v x y g), h |- p.
   match p with | found rest end.
   match rest with | _ yv end.
   let proof inside
     : y \in g
     := valid x y found.
-  ipso (modus aequans (removal.vertex.membership v y g), (inside \conj yv)).
+  ipso (modus aequans (removing.vertex.membership v y g), (inside \conj yv)).
 Qed.
 
-End vertex. (* Graph.Directed.Law.removal.vertex *)
+End vertex. (* Graph.Directed.Law.removing.vertex *)
 
-Module edge. (* Graph.Directed.Law.removal.edge *)
+Module edge. (* Graph.Directed.Law.removing.edge *)
 
-(* Graph.Directed.Law.removal.edge.membership *)
+(* Graph.Directed.Law.removing.edge.membership *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (v : K) (x : K) (g : Directed K),
@@ -843,7 +843,7 @@ Proof.
       quod idem est.
 Qed.
 
-(* Graph.Directed.Law.removal.edge.adjacency *)
+(* Graph.Directed.Law.removing.edge.adjacency *)
 Theorem adjacency
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (v : K) (x : K) (y : K) (g : Directed K),
@@ -917,7 +917,7 @@ Proof.
         quod idem est.
       }
       leibniz stored in |- *.
-      let proof r := Menge.Ordered.Law.removal.membership v y s.
+      let proof r := Menge.Ordered.Law.removing.membership v y s.
       divide et impera.
       * intro h.
         modus aequans r, h |- p.
@@ -951,7 +951,7 @@ Proof.
         ipso found.
 Qed.
 
-(* Graph.Directed.Law.removal.edge.validity *)
+(* Graph.Directed.Law.removing.edge.validity *)
 Theorem validity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (v : K) (g : Directed K),
@@ -959,22 +959,22 @@ Theorem validity
 Proof.
   intros K E R O u v g valid x y h.
   unfold Edge in h.
-  modus aequans (removal.edge.adjacency u v x y g), h |- p.
+  modus aequans (removing.edge.adjacency u v x y g), h |- p.
   match p with | found _ end.
   let proof inside
     : y \in g
     := valid x y found.
   lemma held : belongs_to y (remove.edge u v g) = true.
   {
-    leibniz (removal.edge.membership u v y g) in |- *.
+    leibniz (removing.edge.membership u v y g) in |- *.
     ipso inside.
   }
   ipso held.
 Qed.
 
-End edge. (* Graph.Directed.Law.removal.edge *)
+End edge. (* Graph.Directed.Law.removing.edge *)
 
-End removal. (* Graph.Directed.Law.removal *)
+End removing. (* Graph.Directed.Law.removing *)
 
 Module vertices. (* Graph.Directed.Law.vertices *)
 

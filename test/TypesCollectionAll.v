@@ -731,25 +731,34 @@ Example types_collection_all_delivers_tree_bst_insertion_case_recurrence
         end
   := @Tree.Bst.Law.insertion.case.recurrence.
 
-Example types_collection_all_delivers_tree_bst_popping_minimum_case_base
-  : forall (A : Type), Tree.Bst.pop.minimum (@Tree.Binary.Leaf A) = None
-  := @Tree.Bst.Law.popping.minimum.case.base.
+Example types_collection_all_delivers_tree_bst_removing_minimum_case_base
+  : forall (A : Type), Tree.Bst.remove.minimum (@Tree.Binary.Leaf A) = Tree.Binary.Leaf
+  := @Tree.Bst.Law.removing.minimum.case.base.
 
-Example types_collection_all_delivers_tree_bst_popping_minimum_case_recurrence
+Example types_collection_all_delivers_tree_bst_removing_minimum_case_recurrence
   : forall (A : Type) (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
-      Tree.Bst.pop.minimum (Tree.Binary.Node l a r)
-      = match Tree.Bst.pop.minimum l with
-        | None                 => Some (a \product r)
-        | Some (m \product l') => Some (m \product Tree.Binary.Node l' a r)
+      Tree.Bst.remove.minimum (Tree.Binary.Node l a r)
+      = match Tree.Bst.minimum l with
+        | None   => r
+        | Some _ => Tree.Binary.Node (Tree.Bst.remove.minimum l) a r
         end
-  := @Tree.Bst.Law.popping.minimum.case.recurrence.
+  := @Tree.Bst.Law.removing.minimum.case.recurrence.
 
-Example types_collection_all_delivers_tree_bst_removal_case_base
+Example types_collection_all_delivers_tree_bst_removing_maximum_case_recurrence
+  : forall (A : Type) (l : Tree.Binary A) (a : A) (r : Tree.Binary A),
+      Tree.Bst.remove.maximum (Tree.Binary.Node l a r)
+      = match Tree.Bst.maximum r with
+        | None   => l
+        | Some _ => Tree.Binary.Node l a (Tree.Bst.remove.maximum r)
+        end
+  := @Tree.Bst.Law.removing.maximum.case.recurrence.
+
+Example types_collection_all_delivers_tree_bst_removing_case_base
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A),
       Tree.Bst.remove a (@Tree.Binary.Leaf A) = Tree.Binary.Leaf
-  := @Tree.Bst.Law.removal.case.base.
+  := @Tree.Bst.Law.removing.case.base.
 
-Example types_collection_all_delivers_tree_bst_removal_case_recurrence
+Example types_collection_all_delivers_tree_bst_removing_case_recurrence
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R)
       (a : A) (l : Tree.Binary A) (b : A) (r : Tree.Binary A),
       Tree.Bst.remove a (Tree.Binary.Node l b r)
@@ -758,7 +767,7 @@ Example types_collection_all_delivers_tree_bst_removal_case_recurrence
         | Comparison.Equal   => Tree.Bst.join l r
         | Comparison.Greater => Tree.Binary.Node l b (Tree.Bst.remove a r)
         end
-  := @Tree.Bst.Law.removal.case.recurrence.
+  := @Tree.Bst.Law.removing.case.recurrence.
 
 Example types_collection_all_delivers_tree_bst_minimum_case_base
   : forall (A : Type), Tree.Bst.minimum (@Tree.Binary.Leaf A) = None
@@ -1618,12 +1627,12 @@ Example types_collection_all_delivers_list_sorted_insertion_case_recurrence
         end
   := @List.Law.sorted.insertion.case.recurrence.
 
-Example types_collection_all_delivers_list_sorted_removal_case_base
+Example types_collection_all_delivers_list_sorted_removing_case_base
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A),
       List.sorted.remove a []%list = []%list
-  := @List.Law.sorted.removal.case.base.
+  := @List.Law.sorted.removing.case.base.
 
-Example types_collection_all_delivers_list_sorted_removal_case_recurrence
+Example types_collection_all_delivers_list_sorted_removing_case_recurrence
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A) (b : A)
       (l : List A),
       List.sorted.remove a (b :: l)%list
@@ -1632,7 +1641,7 @@ Example types_collection_all_delivers_list_sorted_removal_case_recurrence
         | Comparison.Equal   => l
         | Comparison.Greater => (b :: List.sorted.remove a l)%list
         end
-  := @List.Law.sorted.removal.case.recurrence.
+  := @List.Law.sorted.removing.case.recurrence.
 
 Example types_collection_all_delivers_list_sorted_union_case_base_left
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (m : List A),
@@ -1783,18 +1792,26 @@ Example types_collection_all_delivers_tree_binary_quantification_all_monotonicit
       (forall (a : A), P a -> Q a) -> Tree.Binary.All P t -> Tree.Binary.All Q t
   := @Tree.Binary.Law.quantification.all.monotonicity.
 
-Example types_collection_all_computes_tree_bst_pop_minimum
-  : Tree.Bst.pop.minimum
+Example types_collection_all_computes_tree_bst_remove_minimum
+  : Tree.Bst.remove.minimum
       (Tree.Binary.Node
         (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf)
         5%n0
         (Tree.Binary.Node Tree.Binary.Leaf 8%n0 Tree.Binary.Leaf))
-    = Some
-        (2%n0 \product (Tree.Binary.Node
-            Tree.Binary.Leaf
-            5%n0
-            (Tree.Binary.Node Tree.Binary.Leaf 8%n0 Tree.Binary.Leaf)))
-  := Identity.reflexivity _.
+    = Tree.Binary.Node
+        Tree.Binary.Leaf
+        5%n0
+        (Tree.Binary.Node Tree.Binary.Leaf 8%n0 Tree.Binary.Leaf)
+    /\ Tree.Bst.remove.maximum
+      (Tree.Binary.Node
+        (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf)
+        5%n0
+        (Tree.Binary.Node Tree.Binary.Leaf 8%n0 Tree.Binary.Leaf))
+    = Tree.Binary.Node
+        (Tree.Binary.Node Tree.Binary.Leaf 2%n0 Tree.Binary.Leaf)
+        5%n0
+        Tree.Binary.Leaf
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_tree_bst_remove_root
   : Tree.Bst.remove 5%n0
@@ -1818,29 +1835,43 @@ Example types_collection_all_computes_tree_bst_remove_in_order
     = (3%n0 :: 8%n0 :: [])%list
   := Identity.reflexivity _.
 
-Example types_collection_all_delivers_tree_bst_popping_minimum_absence_specification
-  : forall (A : Type) (t : Tree.Binary A), Tree.Bst.pop.minimum t = None <-> t = Tree.Binary.Leaf
-  := @Tree.Bst.Law.popping.minimum.absence.specification.
+Example types_collection_all_delivers_tree_bst_removing_minimum_membership
+  : forall (A : Type) (t : Tree.Binary A) (m : A),
+      Tree.Bst.minimum t = Some m ->
+      forall (b : A), b \in t <-> b = m \/ b \in Tree.Bst.remove.minimum t
+  := @Tree.Bst.Law.removing.minimum.membership.
 
-Example types_collection_all_delivers_tree_bst_popping_minimum_membership
-  : forall (A : Type) (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
-      Tree.Bst.pop.minimum t = Some (m \product rest) ->
-      forall (b : A), b \in t <-> b = m \/ b \in rest
-  := @Tree.Bst.Law.popping.minimum.membership.
+Example types_collection_all_delivers_tree_bst_removing_maximum_membership
+  : forall (A : Type) (t : Tree.Binary A) (m : A),
+      Tree.Bst.maximum t = Some m ->
+      forall (b : A), b \in t <-> b = m \/ b \in Tree.Bst.remove.maximum t
+  := @Tree.Bst.Law.removing.maximum.membership.
 
-Example types_collection_all_delivers_tree_bst_popping_minimum_minimality
+Example types_collection_all_delivers_tree_bst_removing_minimum_minimality
   : forall (A : Type) (R : A -> A -> Prop),
       (forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
-      forall (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
-        Tree.Bst.Ordered R t -> Tree.Bst.pop.minimum t = Some (m \product rest) ->
-        Tree.Binary.All (fun (b : A) . R m b) rest
-  := @Tree.Bst.Law.popping.minimum.minimality.
+      forall (t : Tree.Binary A) (m : A),
+        Tree.Bst.Ordered R t -> Tree.Bst.minimum t = Some m ->
+        Tree.Binary.All (fun (b : A) . R m b) (Tree.Bst.remove.minimum t)
+  := @Tree.Bst.Law.removing.minimum.minimality.
 
-Example types_collection_all_delivers_tree_bst_popping_minimum_preservation
-  : forall (A : Type) (R : A -> A -> Prop) (t : Tree.Binary A) (m : A) (rest : Tree.Binary A),
-      Tree.Bst.Ordered R t -> Tree.Bst.pop.minimum t = Some (m \product rest) ->
-      Tree.Bst.Ordered R rest
-  := @Tree.Bst.Law.popping.minimum.preservation.
+Example types_collection_all_delivers_tree_bst_removing_maximum_maximality
+  : forall (A : Type) (R : A -> A -> Prop),
+      (forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
+      forall (t : Tree.Binary A) (m : A),
+        Tree.Bst.Ordered R t -> Tree.Bst.maximum t = Some m ->
+        Tree.Binary.All (fun (b : A) . R b m) (Tree.Bst.remove.maximum t)
+  := @Tree.Bst.Law.removing.maximum.maximality.
+
+Example types_collection_all_delivers_tree_bst_removing_minimum_preservation
+  : forall (A : Type) (R : A -> A -> Prop) (t : Tree.Binary A),
+      Tree.Bst.Ordered R t -> Tree.Bst.Ordered R (Tree.Bst.remove.minimum t)
+  := @Tree.Bst.Law.removing.minimum.preservation.
+
+Example types_collection_all_delivers_tree_bst_removing_maximum_preservation
+  : forall (A : Type) (R : A -> A -> Prop) (t : Tree.Binary A),
+      Tree.Bst.Ordered R t -> Tree.Bst.Ordered R (Tree.Bst.remove.maximum t)
+  := @Tree.Bst.Law.removing.maximum.preservation.
 
 Example types_collection_all_delivers_tree_bst_joining_membership
   : forall (A : Type) (l : Tree.Binary A) (r : Tree.Binary A) (b : A),
@@ -1857,18 +1888,18 @@ Example types_collection_all_delivers_tree_bst_joining_preservation
         Tree.Bst.Ordered R l -> Tree.Bst.Ordered R r -> Tree.Bst.Ordered R (Tree.Bst.join l r)
   := @Tree.Bst.Law.joining.preservation.
 
-Example types_collection_all_delivers_tree_bst_removal_membership
+Example types_collection_all_delivers_tree_bst_removing_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       forall (a : A) (b : A) (t : Tree.Binary A),
         Tree.Bst.Ordered R t ->
         (b \in Tree.Bst.remove a t <-> b \in t /\ ~ (b = a))
-  := @Tree.Bst.Law.removal.membership.
+  := @Tree.Bst.Law.removing.membership.
 
-Example types_collection_all_delivers_tree_bst_removal_preservation
+Example types_collection_all_delivers_tree_bst_removing_preservation
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       forall (a : A) (t : Tree.Binary A),
         Tree.Bst.Ordered R t -> Tree.Bst.Ordered R (Tree.Bst.remove a t)
-  := @Tree.Bst.Law.removal.preservation.
+  := @Tree.Bst.Law.removing.preservation.
 
 Example types_collection_all_delivers_tree_avl
   : forall (A : Type) (a : A), Tree.Avl A
@@ -2079,15 +2110,20 @@ Example types_collection_all_delivers_tree_avl_insertion_preservation_order
         Tree.Avl.Ordered R t -> Tree.Avl.Ordered R (Tree.Avl.insert a t)
   := @Tree.Avl.Law.insertion.preservation.order.
 
-Example types_collection_all_computes_tree_avl_pop_minimum
-  : Tree.Avl.pop.minimum
+Example types_collection_all_computes_tree_avl_remove_minimum
+  : Tree.Avl.remove.minimum
       (Tree.Avl.insert 3%n0
         (Tree.Avl.insert 2%n0 (Tree.Avl.insert 1%n0 Tree.Avl.Leaf)))
-    = Some
-        (1%n0 \product (Tree.Avl.Node Tree.Avl.Leaf 2%n0
-            (Tree.Avl.Node Tree.Avl.Leaf 3%n0 Tree.Avl.Leaf 1%nat0_fast_decimal)
-              2%nat0_fast_decimal))
-  := Identity.reflexivity _.
+    = Tree.Avl.Node Tree.Avl.Leaf 2%n0
+        (Tree.Avl.Node Tree.Avl.Leaf 3%n0 Tree.Avl.Leaf 1%nat0_fast_decimal)
+        2%nat0_fast_decimal
+    /\ Tree.Avl.remove.maximum
+      (Tree.Avl.insert 3%n0
+        (Tree.Avl.insert 2%n0 (Tree.Avl.insert 1%n0 Tree.Avl.Leaf)))
+    = Tree.Avl.Node
+        (Tree.Avl.Node Tree.Avl.Leaf 1%n0 Tree.Avl.Leaf 1%nat0_fast_decimal) 2%n0 Tree.Avl.Leaf
+        2%nat0_fast_decimal
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_computes_tree_avl_remove_root
   : Tree.Avl.remove 2%n0
@@ -2125,57 +2161,66 @@ Example types_collection_all_computes_tree_avl_remove_rotation
         = 3%nat0_fast_decimal
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_collection_all_delivers_tree_avl_popping_minimum_absence_specification
-  : forall (A : Type) (t : Tree.Avl A), Tree.Avl.pop.minimum t = None <-> t = Tree.Avl.Leaf
-  := @Tree.Avl.Law.popping.minimum.absence.specification.
-
-Example types_collection_all_delivers_tree_avl_popping_minimum_membership
-  : forall (A : Type) (t : Tree.Avl A) (m : A) (rest : Tree.Avl A),
-      Tree.Avl.pop.minimum t = Some (m \product rest) ->
+Example types_collection_all_delivers_tree_avl_removing_minimum_membership
+  : forall (A : Type) (t : Tree.Avl A) (m : A),
+      Tree.Avl.minimum t = Some m ->
       forall (b : A),
         b \in (t \into Tree.Binary A)
-          <-> b = m \/ b \in (rest \into Tree.Binary A)
-  := @Tree.Avl.Law.popping.minimum.membership.
+        <-> b = m \/ b \in ((Tree.Avl.remove.minimum t) \into Tree.Binary A)
+  := @Tree.Avl.Law.removing.minimum.membership.
 
-Example types_collection_all_delivers_tree_avl_popping_minimum_minimality
+Example types_collection_all_delivers_tree_avl_removing_maximum_membership
+  : forall (A : Type) (t : Tree.Avl A) (m : A),
+      Tree.Avl.maximum t = Some m ->
+      forall (b : A),
+        b \in (t \into Tree.Binary A)
+        <-> b = m \/ b \in ((Tree.Avl.remove.maximum t) \into Tree.Binary A)
+  := @Tree.Avl.Law.removing.maximum.membership.
+
+Example types_collection_all_delivers_tree_avl_removing_minimum_minimality
   : forall (A : Type) (R : A -> A -> Prop),
       (forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
-      forall (t : Tree.Avl A) (m : A) (rest : Tree.Avl A),
-        Tree.Avl.Ordered R t -> Tree.Avl.pop.minimum t = Some (m \product rest) ->
-        Tree.Binary.All (fun (b : A) . R m b) (rest \into Tree.Binary A)
-  := @Tree.Avl.Law.popping.minimum.minimality.
+      forall (t : Tree.Avl A) (m : A),
+        Tree.Avl.Ordered R t -> Tree.Avl.minimum t = Some m ->
+        Tree.Binary.All (fun (b : A) . R m b) ((Tree.Avl.remove.minimum t) \into Tree.Binary A)
+  := @Tree.Avl.Law.removing.minimum.minimality.
 
-Example types_collection_all_delivers_tree_avl_popping_minimum_preservation_order
+Example types_collection_all_delivers_tree_avl_removing_maximum_maximality
   : forall (A : Type) (R : A -> A -> Prop),
       (forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
-      forall (t : Tree.Avl A) (m : A) (rest : Tree.Avl A),
-        Tree.Avl.Ordered R t -> Tree.Avl.pop.minimum t = Some (m \product rest) ->
-        Tree.Avl.Ordered R rest
-  := @Tree.Avl.Law.popping.minimum.preservation.order.
+      forall (t : Tree.Avl A) (m : A),
+        Tree.Avl.Ordered R t -> Tree.Avl.maximum t = Some m ->
+        Tree.Binary.All (fun (b : A) . R b m) ((Tree.Avl.remove.maximum t) \into Tree.Binary A)
+  := @Tree.Avl.Law.removing.maximum.maximality.
 
-Example types_collection_all_delivers_tree_avl_popping_minimum_preservation_measurement
-  : forall (A : Type) (t : Tree.Avl A) (m : A) (rest : Tree.Avl A),
-      Tree.Avl.Measured t
-        -> Tree.Avl.pop.minimum t = Some (m \product rest)
-        -> Tree.Avl.Measured rest
-  := @Tree.Avl.Law.popping.minimum.preservation.measurement.
+Example types_collection_all_delivers_tree_avl_removing_minimum_preservation_order
+  : forall (A : Type) (R : A -> A -> Prop),
+      (forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
+      forall (t : Tree.Avl A),
+        Tree.Avl.Ordered R t -> Tree.Avl.Ordered R (Tree.Avl.remove.minimum t)
+  := @Tree.Avl.Law.removing.minimum.preservation.order.
 
-Example types_collection_all_delivers_tree_avl_popping_minimum_preservation_balance
-  : forall (A : Type) (t : Tree.Avl A) (m : A) (rest : Tree.Avl A),
-      Tree.Avl.Measured t
-        -> Tree.Avl.Balanced t
-        -> Tree.Avl.pop.minimum t = Some (m \product rest) ->
-      Tree.Avl.Balanced rest
-  := @Tree.Avl.Law.popping.minimum.preservation.balance.
+Example types_collection_all_delivers_tree_avl_removing_minimum_preservation_measurement
+  : forall (A : Type) (t : Tree.Avl A),
+      Tree.Avl.Measured t -> Tree.Avl.Measured (Tree.Avl.remove.minimum t)
+  := @Tree.Avl.Law.removing.minimum.preservation.measurement.
 
-Example types_collection_all_delivers_tree_avl_popping_minimum_shrinkage
-  : forall (A : Type) (t : Tree.Avl A) (m : A) (rest : Tree.Avl A),
-      Tree.Avl.Measured t
-        -> Tree.Avl.Balanced t
-        -> Tree.Avl.pop.minimum t = Some (m \product rest) ->
-      Tree.Avl.height rest = Tree.Avl.height t
-        \/ (\increment (Tree.Avl.height rest))%nat0_fast = Tree.Avl.height t
-  := @Tree.Avl.Law.popping.minimum.shrinkage.
+Example types_collection_all_delivers_tree_avl_removing_minimum_preservation_balance
+  : forall (A : Type) (t : Tree.Avl A),
+      Tree.Avl.Measured t -> Tree.Avl.Balanced t -> Tree.Avl.Balanced (Tree.Avl.remove.minimum t)
+  := @Tree.Avl.Law.removing.minimum.preservation.balance.
+
+Example types_collection_all_delivers_tree_avl_removing_maximum_preservation_balance
+  : forall (A : Type) (t : Tree.Avl A),
+      Tree.Avl.Measured t -> Tree.Avl.Balanced t -> Tree.Avl.Balanced (Tree.Avl.remove.maximum t)
+  := @Tree.Avl.Law.removing.maximum.preservation.balance.
+
+Example types_collection_all_delivers_tree_avl_removing_minimum_shrinkage
+  : forall (A : Type) (t : Tree.Avl A),
+      Tree.Avl.Measured t -> Tree.Avl.Balanced t ->
+      Tree.Avl.height (Tree.Avl.remove.minimum t) = Tree.Avl.height t
+        \/ (\increment (Tree.Avl.height (Tree.Avl.remove.minimum t)))%nat0_fast = Tree.Avl.height t
+  := @Tree.Avl.Law.removing.minimum.shrinkage.
 
 Example types_collection_all_delivers_tree_avl_joining_membership
   : forall (A : Type) (l : Tree.Avl A) (r : Tree.Avl A) (b : A),
@@ -2207,39 +2252,39 @@ Example types_collection_all_delivers_tree_avl_joining_preservation_balance
       Tree.Avl.Balanced (Tree.Avl.join l r)
   := @Tree.Avl.Law.joining.preservation.balance.
 
-Example types_collection_all_delivers_tree_avl_removal_membership
+Example types_collection_all_delivers_tree_avl_removing_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       forall (a : A) (b : A) (t : Tree.Avl A),
         Tree.Avl.Ordered R t ->
         (b \in ((Tree.Avl.remove a t) \into Tree.Binary A)
           <-> b \in (t \into Tree.Binary A) /\ ~ (b = a))
-  := @Tree.Avl.Law.removal.membership.
+  := @Tree.Avl.Law.removing.membership.
 
-Example types_collection_all_delivers_tree_avl_removal_preservation_order
+Example types_collection_all_delivers_tree_avl_removing_preservation_order
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
       forall (a : A) (t : Tree.Avl A),
         Tree.Avl.Ordered R t -> Tree.Avl.Ordered R (Tree.Avl.remove a t)
-  := @Tree.Avl.Law.removal.preservation.order.
+  := @Tree.Avl.Law.removing.preservation.order.
 
-Example types_collection_all_delivers_tree_avl_removal_preservation_measurement
+Example types_collection_all_delivers_tree_avl_removing_preservation_measurement
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A)
         (t : Tree.Avl A),
       Tree.Avl.Measured t -> Tree.Avl.Measured (Tree.Avl.remove a t)
-  := @Tree.Avl.Law.removal.preservation.measurement.
+  := @Tree.Avl.Law.removing.preservation.measurement.
 
-Example types_collection_all_delivers_tree_avl_removal_preservation_balance
+Example types_collection_all_delivers_tree_avl_removing_preservation_balance
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A)
         (t : Tree.Avl A),
       Tree.Avl.Measured t -> Tree.Avl.Balanced t -> Tree.Avl.Balanced (Tree.Avl.remove a t)
-  := @Tree.Avl.Law.removal.preservation.balance.
+  := @Tree.Avl.Law.removing.preservation.balance.
 
-Example types_collection_all_delivers_tree_avl_removal_shrinkage
+Example types_collection_all_delivers_tree_avl_removing_shrinkage
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A)
         (t : Tree.Avl A),
       Tree.Avl.Measured t -> Tree.Avl.Balanced t ->
       Tree.Avl.height (Tree.Avl.remove a t) = Tree.Avl.height t
       \/ (\increment (Tree.Avl.height (Tree.Avl.remove a t)))%nat0_fast = Tree.Avl.height t
-  := @Tree.Avl.Law.removal.shrinkage.
+  := @Tree.Avl.Law.removing.shrinkage.
 
 Example types_collection_all_computes_tree_avl_test_valid
   : Tree.Avl.test.valid
@@ -2307,13 +2352,13 @@ Example types_collection_all_delivers_tree_avl_insertion_size_growth
       = (\increment (Tree.Binary.size (t \into Tree.Binary A)))%nat0_fast
   := @Tree.Avl.Law.insertion.size.growth.
 
-Example types_collection_all_delivers_tree_avl_removal_size_shrinkage
+Example types_collection_all_delivers_tree_avl_removing_size_shrinkage
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A)
         (t : Tree.Avl A),
       Tree.Avl.belongs_to a t = true ->
       (\increment (Tree.Binary.size ((Tree.Avl.remove a t) \into Tree.Binary A)))%nat0_fast
       = Tree.Binary.size (t \into Tree.Binary A)
-  := @Tree.Avl.Law.removal.size.shrinkage.
+  := @Tree.Avl.Law.removing.size.shrinkage.
 
 Example types_collection_all_computes_tree_avl_insert_present_size
   : Tree.Binary.size
@@ -2357,11 +2402,10 @@ Example types_collection_all_delivers_tree_avl_mapping_commutation_balancing
         = Tree.Avl.balance (Tree.Avl.map f l) (f a) (Tree.Avl.map f r)
   := @Tree.Avl.Law.mapping.commutation.balancing.
 
-Example types_collection_all_delivers_tree_avl_mapping_commutation_popping_minimum
+Example types_collection_all_delivers_tree_avl_mapping_commutation_removing_minimum
   : forall (A : Type) (B : Type) (f : A -> B) (t : Tree.Avl A),
-      Tree.Avl.pop.minimum (Tree.Avl.map f t)
-        = Option.map (Product.map f (Tree.Avl.map f)) (Tree.Avl.pop.minimum t)
-  := @Tree.Avl.Law.mapping.commutation.popping.minimum.
+      Tree.Avl.remove.minimum (Tree.Avl.map f t) = Tree.Avl.map f (Tree.Avl.remove.minimum t)
+  := @Tree.Avl.Law.mapping.commutation.removing.minimum.
 
 Example types_collection_all_delivers_tree_avl_mapping_commutation_joining
   : forall (A : Type) (B : Type) (f : A -> B) (l : Tree.Avl A) (r : Tree.Avl A),
@@ -2433,25 +2477,25 @@ Proof.
 Qed.
 
 Example types_collection_all_computes_tree_heap_min_pop
-  : Option.map \pi_1
+  : Tree.Heap.peek
       (Tree.Heap.Min.pop
         (Tree.Heap.Min.push 2%n0
           (Tree.Heap.Min.push 1%n0
             (Tree.Heap.Min.push 3%n0 Tree.Heap.Leaf))))
-    = Some 1%n0
+    = Some 2%n0
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_tree_heap_max_pop
-  : Option.map \pi_1
+  : Tree.Heap.peek
       (Tree.Heap.Max.pop
         (Tree.Heap.Max.push 2%n0
           (Tree.Heap.Max.push 1%n0
             (Tree.Heap.Max.push 3%n0 Tree.Heap.Leaf))))
-    = Some 3%n0
+    = Some 2%n0
   := Identity.reflexivity _.
 
-Example types_collection_all_computes_tree_heap_top
-  : Tree.Heap.top
+Example types_collection_all_computes_tree_heap_peek
+  : Tree.Heap.peek
       (Tree.Heap.Min.merge
         (Tree.Heap.Min.push 4%n0 Tree.Heap.Leaf)
         (Tree.Heap.Min.push 2%n0 Tree.Heap.Leaf))
@@ -2493,29 +2537,28 @@ Example types_collection_all_delivers_tree_heap_conversion_case_recurrence
       = ((l \into \List[A]) ++ a :: (r \into \List[A]))%list
   := @Tree.Heap.Law.conversion.into.list.case.recurrence.
 
-Example types_collection_all_delivers_tree_heap_min_top_minimality
+Example types_collection_all_delivers_tree_heap_min_peeking_minimality
   : forall (A : Type) (ordering : A -> A -> Bool),
       (forall (a : A) (b : A), ordering a b = true \/ ordering b a = true) ->
       forall (h : Tree.Heap A) (m : A),
-        Tree.Heap.Min.Ordered.Via ordering h -> Tree.Heap.top h = Some m
+        Tree.Heap.Min.Ordered.Via ordering h -> Tree.Heap.peek h = Some m
         -> Tree.Heap.All (fun (b : A) . ordering m b = true) h
-  := @Tree.Heap.Min.Law.top.via.minimality.
+  := @Tree.Heap.Min.Law.peeking.via.minimality.
 
 Example types_collection_all_delivers_tree_heap_min_popping_counting
-  : forall (A : Type) (ordering : A -> A -> Bool) (p : A -> Bool) (h : Tree.Heap A) (a : A)
-      (h' : Tree.Heap A),
-      Tree.Heap.Min.pop.via ordering h = Some (a \product h')
+  : forall (A : Type) (ordering : A -> A -> Bool) (p : A -> Bool) (h : Tree.Heap A) (a : A),
+      Tree.Heap.peek h = Some a
       -> List.count p (h \into \List[A])
-        = List.count p (a :: (h' \into \List[A]))%list
+        = List.count p (a :: ((Tree.Heap.Min.pop.via ordering h) \into \List[A]))%list
   := @Tree.Heap.Min.Law.popping.via.counting.
 
-Example types_collection_all_delivers_tree_heap_max_top_maximality
+Example types_collection_all_delivers_tree_heap_max_peeking_maximality
   : forall (A : Type) (ordering : A -> A -> Bool),
       (forall (a : A) (b : A), ordering a b = true \/ ordering b a = true) ->
       forall (h : Tree.Heap A) (m : A),
-        Tree.Heap.Max.Ordered.Via ordering h -> Tree.Heap.top h = Some m
+        Tree.Heap.Max.Ordered.Via ordering h -> Tree.Heap.peek h = Some m
         -> Tree.Heap.All (fun (b : A) . ordering b m = true) h
-  := @Tree.Heap.Max.Law.top.via.maximality.
+  := @Tree.Heap.Max.Law.peeking.via.maximality.
 
 Example types_collection_all_delivers_tree_heap_contains
   : forall (A : Type) (a : A) (h : Tree.Heap A),
@@ -2646,11 +2689,11 @@ Example types_collection_all_computes_menge_ordered_remove
         = 2%nat0_fast_decimal
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example types_collection_all_delivers_menge_ordered_removal_membership
+Example types_collection_all_delivers_menge_ordered_removing_membership
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (b : A) (s : Menge.Ordered A),
       b \in Menge.Ordered.remove a s <-> b \in s /\ ~ (b = a)
-  := @Menge.Ordered.Law.removal.membership.
+  := @Menge.Ordered.Law.removing.membership.
 
 Example types_collection_all_delivers_menge_ordered_conversion_size
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (s : Menge.Ordered A),
@@ -2670,18 +2713,18 @@ Example types_collection_all_delivers_menge_ordered_insertion_size_invariance
       a \in s -> Menge.Ordered.size (Menge.Ordered.insert a s) = Menge.Ordered.size s
   := @Menge.Ordered.Law.insertion.size.invariance.
 
-Example types_collection_all_delivers_menge_ordered_removal_size_shrinkage
+Example types_collection_all_delivers_menge_ordered_removing_size_shrinkage
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (s : Menge.Ordered A),
       a \in s ->
       (\increment (Menge.Ordered.size (Menge.Ordered.remove a s)))%nat0_fast = Menge.Ordered.size s
-  := @Menge.Ordered.Law.removal.size.shrinkage.
+  := @Menge.Ordered.Law.removing.size.shrinkage.
 
-Example types_collection_all_delivers_menge_ordered_removal_size_invariance
+Example types_collection_all_delivers_menge_ordered_removing_size_invariance
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
       (O : Ordered R) (a : A) (s : Menge.Ordered A),
       a \notin s -> Menge.Ordered.size (Menge.Ordered.remove a s) = Menge.Ordered.size s
-  := @Menge.Ordered.Law.removal.size.invariance.
+  := @Menge.Ordered.Law.removing.size.invariance.
 
 Example types_collection_all_computes_menge_ordered_from_list_fold
   : ((3%n0 :: 1%n0 :: 3%n0 :: 2%n0 :: [])%list \into Menge.Ordered Nat0) \into \List[Nat0]
@@ -3048,10 +3091,10 @@ Example types_collection_all_delivers_menge_insertion_membership
       b \in Menge.insert a s <-> R b a \/ b \in s
   := @Menge.Law.insertion.membership.
 
-Example types_collection_all_delivers_menge_removal_membership
+Example types_collection_all_delivers_menge_removing_membership
   : forall (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) (a : A) (b : A) (s : Menge A),
       b \in Menge.remove a s <-> b \in s /\ ~ (R b a)
-  := @Menge.Law.removal.membership.
+  := @Menge.Law.removing.membership.
 
 Example types_collection_all_delivers_menge_filtering_membership
   : forall (A : Type) (R : A -> A -> Prop) (D : Setoid.Decidable R) (p : A -> Bool) (b : A)
@@ -3749,11 +3792,11 @@ Example types_collection_all_delivers_map_avl_insertion_congruence
       Map.Avl.EquivalentTo (Map.Avl.insert (k \product v) m1) (Map.Avl.insert (k \product v) m2)
   := Map.Avl.Law.insertion.congruence.
 
-Example types_collection_all_delivers_map_avl_removal_congruence
+Example types_collection_all_delivers_map_avl_removing_congruence
   : forall (k : Nat0) (m1 : Map.Avl Nat0 Bool) (m2 : Map.Avl Nat0 Bool),
       Map.Avl.EquivalentTo m1 m2 ->
       Map.Avl.EquivalentTo (Map.Avl.remove k m1) (Map.Avl.remove k m2)
-  := Map.Avl.Law.removal.congruence.
+  := Map.Avl.Law.removing.congruence.
 
 Example types_collection_all_delivers_map_avl_mapping_congruence
   : forall (f : Bool -> Nat0) (m1 : Map.Avl Nat0 Bool) (m2 : Map.Avl Nat0 Bool),
@@ -3821,19 +3864,19 @@ Example types_collection_all_delivers_map_avl_tree_insertion_validity
         Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 (Map.Avl.tree.insert k v t)))
   := @Map.Avl.Law.tree.insertion.validity.
 
-Example types_collection_all_delivers_map_avl_tree_removal_projection
+Example types_collection_all_delivers_map_avl_tree_removing_projection
   : forall (K : Type) (V : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (k : K)
         (t : Tree.Avl (Product K V)),
       Tree.Avl.map \pi_1 (Map.Avl.tree.remove k t)
       = Tree.Avl.remove k (Tree.Avl.map \pi_1 t)
-  := @Map.Avl.Law.tree.removal.projection.
+  := @Map.Avl.Law.tree.removing.projection.
 
-Example types_collection_all_delivers_map_avl_tree_removal_validity
+Example types_collection_all_delivers_map_avl_tree_removing_validity
   : forall (K : Type) (V : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R),
       forall (k : K) (t : Tree.Avl (Product K V)),
         Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 t)) ->
         Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 (Map.Avl.tree.remove k t)))
-  := @Map.Avl.Law.tree.removal.validity.
+  := @Map.Avl.Law.tree.removing.validity.
 
 Example types_collection_all_delivers_map_avl_tree_insertion_membership
   : forall (K : Type) (V : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R),
@@ -3845,13 +3888,13 @@ Example types_collection_all_delivers_map_avl_tree_insertion_membership
                   /\ ~ (\pi_1 p = k)))
   := @Map.Avl.Law.tree.insertion.membership.
 
-Example types_collection_all_delivers_map_avl_tree_removal_membership
+Example types_collection_all_delivers_map_avl_tree_removing_membership
   : forall (K : Type) (V : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R),
       forall (k : K) (t : Tree.Avl (Product K V)) (p : Product K V),
         Tree.Avl.Ordered R (Tree.Avl.map \pi_1 t) ->
         (p \in ((Map.Avl.tree.remove k t) \into Tree.Binary (K \Product V))
           <-> p \in (t \into Tree.Binary (K \Product V)) /\ ~ (\pi_1 p = k))
-  := @Map.Avl.Law.tree.removal.membership.
+  := @Map.Avl.Law.tree.removing.membership.
 
 Example types_collection_all_delivers_map_avl_tree_search_specification
   : forall (K : Type) (V : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R),
@@ -3937,29 +3980,29 @@ Example types_collection_all_delivers_map_avl_insertion_size_invariance
       k \in m -> Map.Avl.size (Map.Avl.insert (k \product v) m) = Map.Avl.size m
   := @Map.Avl.Law.insertion.size.invariance.
 
-Example types_collection_all_delivers_map_avl_removal_absence
+Example types_collection_all_delivers_map_avl_removing_absence
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (k : K) (m : Map.Avl K V),
       Map.Avl.find k (Map.Avl.remove k m) = None
-  := @Map.Avl.Law.removal.absence.
+  := @Map.Avl.Law.removing.absence.
 
-Example types_collection_all_delivers_map_avl_removal_independence
+Example types_collection_all_delivers_map_avl_removing_independence
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (j : K) (k : K) (m : Map.Avl K V),
       ~ (j = k) -> Map.Avl.find j (Map.Avl.remove k m) = Map.Avl.find j m
-  := @Map.Avl.Law.removal.independence.
+  := @Map.Avl.Law.removing.independence.
 
-Example types_collection_all_delivers_map_avl_removal_size_shrinkage
+Example types_collection_all_delivers_map_avl_removing_size_shrinkage
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (k : K) (m : Map.Avl K V),
       k \in m -> (\increment (Map.Avl.size (Map.Avl.remove k m)))%nat0_fast = Map.Avl.size m
-  := @Map.Avl.Law.removal.size.shrinkage.
+  := @Map.Avl.Law.removing.size.shrinkage.
 
-Example types_collection_all_delivers_map_avl_removal_size_invariance
+Example types_collection_all_delivers_map_avl_removing_size_invariance
   : forall (K : Type) (E : Comparable K) (V : Type) (R : K -> K -> Prop)
       (O : Ordered R) (k : K) (m : Map.Avl K V),
       k \notin m -> Map.Avl.size (Map.Avl.remove k m) = Map.Avl.size m
-  := @Map.Avl.Law.removal.size.invariance.
+  := @Map.Avl.Law.removing.size.invariance.
 
 Example types_collection_all_computes_map_avl_from_list
   : (((2%n0 \product true)
@@ -5804,11 +5847,11 @@ Example types_collection_all_delivers_graph_directed_insertion_edge_adjacency
       <-> (x = u /\ y = v) \/ Graph.Directed.test.edge x y g = true
   := Graph.Directed.Law.insertion.edge.adjacency.
 
-Example types_collection_all_delivers_graph_directed_removal_vertex_adjacency
+Example types_collection_all_delivers_graph_directed_removing_vertex_adjacency
   : forall (v : Nat0) (x : Nat0) (y : Nat0) (g : Graph.Directed Nat0),
       Graph.Directed.test.edge x y (Graph.Directed.remove.vertex v g) = true
       <-> Graph.Directed.test.edge x y g = true /\ ~ (x = v) /\ ~ (y = v)
-  := Graph.Directed.Law.removal.vertex.adjacency.
+  := Graph.Directed.Law.removing.vertex.adjacency.
 
 Example types_collection_all_delivers_graph_directed_edges_adjacency
   : forall (u : Nat0) (v : Nat0) (g : Graph.Directed Nat0),
@@ -6181,12 +6224,12 @@ Example types_collection_all_delivers_map_ordered_list_insertion_case_recurrence
         end
   := @Map.Ordered.Law.list.insertion.case.recurrence.
 
-Example types_collection_all_delivers_map_ordered_list_removal_case_base
+Example types_collection_all_delivers_map_ordered_list_removing_case_base
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type) (k : K),
       Map.Ordered.list.remove k (@List.Nil (K \Product V)) = []%list
-  := @Map.Ordered.Law.list.removal.case.base.
+  := @Map.Ordered.Law.list.removing.case.base.
 
-Example types_collection_all_delivers_map_ordered_list_removal_case_recurrence
+Example types_collection_all_delivers_map_ordered_list_removing_case_recurrence
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type) (k : K)
       (q : K \Product V) (l : List (K \Product V)),
       Map.Ordered.list.remove k (q :: l)%list
@@ -6195,7 +6238,7 @@ Example types_collection_all_delivers_map_ordered_list_removal_case_recurrence
         | Comparison.Equal   => l
         | Comparison.Greater => (q :: Map.Ordered.list.remove k l)%list
         end
-  := @Map.Ordered.Law.list.removal.case.recurrence.
+  := @Map.Ordered.Law.list.removing.case.recurrence.
 
 Example types_collection_all_delivers_map_ordered_list_merging_case_base_left
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type)

@@ -237,9 +237,9 @@ Qed.
 
 End search. (* Map.Law.list.search *)
 
-Module removal. (* Map.Law.list.removal *)
+Module removing. (* Map.Law.list.removing *)
 
-(* Map.Law.list.removal.negation *)
+(* Map.Law.list.removing.negation *)
 #[local]
 Lemma negation
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} (a : K) (b : K),
@@ -249,7 +249,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Map.Law.list.removal.absence *)
+(* Map.Law.list.removing.absence *)
 Theorem absence
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (l : \List[K \Product V]),
@@ -273,7 +273,7 @@ Proof.
       ipso IH.
 Qed.
 
-(* Map.Law.list.removal.independence *)
+(* Map.Law.list.removing.independence *)
 Theorem independence
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (j : K) (k : K) (l : \List[K \Product V]),
@@ -303,7 +303,7 @@ Proof.
 Qed.
 
 (* Removing the pairs whose key is related to [k] keeps no two keys related. *)
-(* Map.Law.list.removal.distinctness *)
+(* Map.Law.list.removing.distinctness *)
 Theorem distinctness
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (l : \List[K \Product V]),
@@ -315,7 +315,7 @@ Proof.
 Qed.
 
 (* Putting [p] before the pairs without its key keeps no two keys related. *)
-(* Map.Law.list.removal.insertion *)
+(* Map.Law.list.removing.insertion *)
 Theorem insertion
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (p : K \Product V) (l : \List[K \Product V]),
@@ -361,7 +361,7 @@ Proof.
   ipso (distinctness (\pi_1 p) l d).
 Qed.
 
-End removal. (* Map.Law.list.removal *)
+End removing. (* Map.Law.list.removing *)
 
 Module mapping. (* Map.Law.list.mapping *)
 
@@ -476,7 +476,7 @@ Definition insert
       Map.introduction (p :: Map.list.remove (\pi_1 p) l)
         (Biconditional.Law.backward.elimination
           (Assert.Law.specification _)
-          (Law1.list.removal.insertion p l
+          (Law1.list.removing.insertion p l
             (Biconditional.Law.forward.elimination (Assert.Law.specification _) d)))
   end.
 
@@ -493,7 +493,7 @@ Definition remove
       Map.introduction (Map.list.remove k l)
         (Biconditional.Law.backward.elimination
           (Assert.Law.specification _)
-          (Law1.list.removal.distinctness k l
+          (Law1.list.removing.distinctness k l
             (Biconditional.Law.forward.elimination (Assert.Law.specification _) d)))
   end.
 
@@ -800,7 +800,7 @@ Proof.
       (List.Law.filtering.case.recurrence ((=/=) k \compose \pi_1) q l')
       in |- *.
     unfold (_ \compose _) at 1 in |- *.
-    leibniz (Law1.list.removal.negation k (\pi_1 q)) in |- *.
+    leibniz (Law1.list.removing.negation k (\pi_1 q)) in |- *.
     simpl.
     match (k == (\pi_1 q)) with | | end |- c.
     + intro h.
@@ -862,7 +862,7 @@ Proof.
           (List.Law.filtering.case.recurrence ((=/=) k \compose \pi_1) q l')
           in |- *.
         unfold (_ \compose _) at 1 in |- *.
-        leibniz (Law1.list.removal.negation k (\pi_1 q)) in |- *.
+        leibniz (Law1.list.removing.negation k (\pi_1 q)) in |- *.
         leibniz c in |- *.
         simpl.
         ipso (untouched k l' none).
@@ -878,7 +878,7 @@ Proof.
           (List.Law.filtering.case.recurrence ((=/=) k \compose \pi_1) q l')
           in |- *.
         unfold (_ \compose _) at 1 in |- *.
-        leibniz (Law1.list.removal.negation k (\pi_1 q)) in |- *.
+        leibniz (Law1.list.removing.negation k (\pi_1 q)) in |- *.
         leibniz c in |- *.
         quod idem est.
       }
@@ -1099,7 +1099,7 @@ Proof.
   let proof c := modus aequans (Setoid.Decidable.Law.equality.refutation j k), jk.
   simpl.
   leibniz c in |- *.
-  ipso (Law1.list.removal.independence j k _ jk).
+  ipso (Law1.list.removing.independence j k _ jk).
 Qed.
 
 (* Map.Law.insertion.membership *)
@@ -1411,9 +1411,9 @@ End size. (* Map.Law.extension.size *)
 
 End extension. (* Map.Law.extension *)
 
-Module removal. (* Map.Law.removal *)
+Module removing. (* Map.Law.removing *)
 
-(* Map.Law.removal.conversion *)
+(* Map.Law.removing.conversion *)
 Theorem conversion
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
@@ -1424,7 +1424,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Map.Law.removal.absence *)
+(* Map.Law.removing.absence *)
 Theorem absence
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
@@ -1433,10 +1433,10 @@ Proof.
   intros K R D V k m.
   leibniz (conversion1.search k (remove k m)) in |- *.
   leibniz (conversion k m) in |- *.
-  ipso (Law1.list.removal.absence k _).
+  ipso (Law1.list.removing.absence k _).
 Qed.
 
-(* Map.Law.removal.independence *)
+(* Map.Law.removing.independence *)
 Theorem independence
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (j : K) (k : K) (m : T K V),
@@ -1449,12 +1449,12 @@ Proof.
     = Map.list.find j (Map.list.remove k (m \into \List[K \Product V]))
       per conversion k m
     = Map.list.find j (m \into \List[K \Product V])
-      per Law1.list.removal.independence j k (m \into \List[K \Product V]) jk
+      per Law1.list.removing.independence j k (m \into \List[K \Product V]) jk
     = find j m
       per conversion1.search j m.
 Qed.
 
-(* Map.Law.removal.membership *)
+(* Map.Law.removing.membership *)
 Theorem membership
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (j : K) (k : K) (m : T K V),
@@ -1488,9 +1488,9 @@ Proof.
   ipso decided.
 Qed.
 
-Module size. (* Map.Law.removal.size *)
+Module size. (* Map.Law.removing.size *)
 
-(* Map.Law.removal.size.shrinkage *)
+(* Map.Law.removing.size.shrinkage *)
 Theorem shrinkage
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
@@ -1507,7 +1507,7 @@ Proof.
   ipso (dropped k w _ (conversion1.distinctness m) f).
 Qed.
 
-(* Map.Law.removal.size.invariance *)
+(* Map.Law.removing.size.invariance *)
 Theorem invariance
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
@@ -1525,9 +1525,9 @@ Proof.
   quod idem est.
 Qed.
 
-End size. (* Map.Law.removal.size *)
+End size. (* Map.Law.removing.size *)
 
-End removal. (* Map.Law.removal *)
+End removing. (* Map.Law.removing *)
 
 (* When [k] finds nothing, no pair has a key related to [k]. *)
 (* Map.Law.unrelated *)

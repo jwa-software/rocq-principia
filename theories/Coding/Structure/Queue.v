@@ -709,7 +709,7 @@ Abbreviation rank := Tree.Heap.rank.
 Abbreviation node := Tree.Heap.node.
 
 #[export]
-Abbreviation top := Tree.Heap.top.
+Abbreviation peek := Tree.Heap.peek.
 
 #[export]
 Abbreviation All := Tree.Heap.All.

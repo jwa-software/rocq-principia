@@ -153,7 +153,7 @@ Definition remove
       (Biconditional.Law.backward.elimination
         (Assert.Law.specification _)
         (Tree.Canonical.Law.building.canonicity _
-          (List.Law.sorted.removal.sortedness a _
+          (List.Law.sorted.removing.sortedness a _
             (Tree.Canonical.Law.conversion.sortedness (s \into Tree.Canonical A)))))).
 
 (* The number of elements. *)
@@ -919,9 +919,9 @@ End size. (* Menge.Ordered.Law.insertion.size *)
 
 End insertion. (* Menge.Ordered.Law.insertion *)
 
-Module removal. (* Menge.Ordered.Law.removal *)
+Module removing. (* Menge.Ordered.Law.removing *)
 
-(* Menge.Ordered.Law.removal.membership *)
+(* Menge.Ordered.Law.removing.membership *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (b : A) (s : T A),
@@ -936,7 +936,7 @@ Proof.
   let proof after := conversion.membership b (remove a s).
   leibniz listed in after.
   let proof removed
-    := List.Law.sorted.removal.membership a b (s \into \List[A]) (conversion.sortedness s).
+    := List.Law.sorted.removing.membership a b (s \into \List[A]) (conversion.sortedness s).
   let proof before := conversion.membership b s.
   divide et impera.
   - intro h.
@@ -951,9 +951,9 @@ Proof.
     ipso (modus aequans after, h1).
 Qed.
 
-Module size. (* Menge.Ordered.Law.removal.size *)
+Module size. (* Menge.Ordered.Law.removing.size *)
 
-(* Menge.Ordered.Law.removal.size.shrinkage *)
+(* Menge.Ordered.Law.removing.size.shrinkage *)
 Theorem shrinkage
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
@@ -972,11 +972,11 @@ Proof.
     listed
     in |- *.
   ipso
-    (List.Law.sorted.removal.length.shrinkage
+    (List.Law.sorted.removing.length.shrinkage
       a (s \into \List[A]) (conversion.sortedness s) present).
 Qed.
 
-(* Menge.Ordered.Law.removal.size.invariance *)
+(* Menge.Ordered.Law.removing.size.invariance *)
 Theorem invariance
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
@@ -998,12 +998,12 @@ Proof.
     (conversion.size s),
     listed
     in |- *.
-  ipso (List.Law.sorted.removal.length.invariance a (s \into \List[A]) absent).
+  ipso (List.Law.sorted.removing.length.invariance a (s \into \List[A]) absent).
 Qed.
 
-End size. (* Menge.Ordered.Law.removal.size *)
+End size. (* Menge.Ordered.Law.removing.size *)
 
-End removal. (* Menge.Ordered.Law.removal *)
+End removing. (* Menge.Ordered.Law.removing *)
 
 Module minimum. (* Menge.Ordered.Law.minimum *)
 

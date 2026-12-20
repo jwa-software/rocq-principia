@@ -828,9 +828,9 @@ Qed.
 
 End insertion. (* Multiset.Ordered.Law.insertion *)
 
-Module removal. (* Multiset.Ordered.Law.removal *)
+Module removing. (* Multiset.Ordered.Law.removing *)
 
-(* Multiset.Ordered.Law.removal.specification *)
+(* Multiset.Ordered.Law.removing.specification *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (x : T A) (u : A),
@@ -850,7 +850,7 @@ Proof.
       quod idem est.
     + leibniz (saturating_decrement n) in |- *.
       match (\decrement n) with | None | Some n' end.
-      * leibniz (Map.Ordered.Law.removal.absence u m) in |- *.
+      * leibniz (Map.Ordered.Law.removing.absence u m) in |- *.
         quod idem est.
       * leibniz (Map.Ordered.Law.insertion.retrieval u n' m) in |- *.
         quod idem est.
@@ -863,13 +863,13 @@ Proof.
     match (Map.Ordered.find a m) with | None | Some k end.
     + match (Map.Ordered.find u m) with | None | Some v end; quod idem est.
     + match (\decrement k) with | None | Some k' end.
-      * leibniz (Map.Ordered.Law.removal.independence u a m n) in |- *.
+      * leibniz (Map.Ordered.Law.removing.independence u a m n) in |- *.
         match (Map.Ordered.find u m) with | None | Some v end; quod idem est.
       * leibniz (Map.Ordered.Law.insertion.independence u a k' m n) in |- *.
         match (Map.Ordered.find u m) with | None | Some v end; quod idem est.
 Qed.
 
-End removal. (* Multiset.Ordered.Law.removal *)
+End removing. (* Multiset.Ordered.Law.removing *)
 
 Module union. (* Multiset.Ordered.Law.union *)
 

@@ -641,7 +641,7 @@ Qed.
 
 End insertion. (* Map.Ordered.Law.list.insertion *)
 
-Module removal. (* Map.Ordered.Law.list.removal *)
+Module removing. (* Map.Ordered.Law.list.removing *)
 
 (* The loop of [list.remove] puts its accumulator, reversed, in front of what [list.remove]
  * gives.
@@ -684,9 +684,9 @@ Proof.
     quod idem est.
 Qed.
 
-Module case. (* Map.Ordered.Law.list.removal.case *)
+Module case. (* Map.Ordered.Law.list.removing.case *)
 
-(* Map.Ordered.Law.list.removal.case.base *)
+(* Map.Ordered.Law.list.removing.case.base *)
 Theorem base
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} (k : K),
@@ -696,7 +696,7 @@ Proof.
   quod idem est.
 Qed.
 
-(* Map.Ordered.Law.list.removal.case.recurrence *)
+(* Map.Ordered.Law.list.removing.case.recurrence *)
 Theorem recurrence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} (k : K) (q : K \Product V) (l : \List[K \Product V]),
@@ -714,12 +714,12 @@ Proof.
   apply \beta-reduction to |- *.
   apply \iota-reduction to |- *.
   match (k <=> (\pi_1 q)) with | Less | Equal | Greater end; try? [quod idem est].
-  ipso (list.removal.loop k l (q :: [])).
+  ipso (list.removing.loop k l (q :: [])).
 Qed.
 
-End case. (* Map.Ordered.Law.list.removal.case *)
+End case. (* Map.Ordered.Law.list.removing.case *)
 
-(* Map.Ordered.Law.list.removal.absence *)
+(* Map.Ordered.Law.list.removing.absence *)
 Theorem absence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (l : \List[K \Product V]),
@@ -733,7 +733,7 @@ Proof.
   - intro s.
     let proof s0 := simpl s.
     match s0 with | ql sl end.
-    leibniz (list.removal.case.recurrence k q l') in |- *.
+    leibniz (list.removing.case.recurrence k q l') in |- *.
     match (k <=> (\pi_1 q)) with | Less | Equal | Greater end |- e.
     + simpl.
       leibniz e in |- *.
@@ -746,7 +746,7 @@ Proof.
       ipso (IH sl).
 Qed.
 
-(* Map.Ordered.Law.list.removal.independence *)
+(* Map.Ordered.Law.list.removing.independence *)
 Theorem independence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (j : K) (k : K) (l : \List[K \Product V]),
@@ -760,7 +760,7 @@ Proof.
   - intros s jk.
     let proof s0 := simpl s.
     match s0 with | ql sl end.
-    leibniz (list.removal.case.recurrence k q l') in |- *.
+    leibniz (list.removing.case.recurrence k q l') in |- *.
     simpl.
     match (k <=> (\pi_1 q)) with | Less | Equal | Greater end |- e.
     + quod idem est.
@@ -784,7 +784,7 @@ Proof.
       * ipso (IH sl jk).
 Qed.
 
-(* Map.Ordered.Law.list.removal.inclusion *)
+(* Map.Ordered.Law.list.removing.inclusion *)
 Theorem inclusion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (x : K \Product V) (l : \List[K \Product V]),
@@ -794,7 +794,7 @@ Proof.
   match l with | | q l' by IH end by List.induction.
   - intro h.
     ipso h.
-  - leibniz (list.removal.case.recurrence k q l') in |- *.
+  - leibniz (list.removing.case.recurrence k q l') in |- *.
     match (k <=> (\pi_1 q)) with | Less | Equal | Greater end |- e.
     + intro h.
       ipso h.
@@ -807,7 +807,7 @@ Proof.
       * ipso (_ \disj (IH inside)).
 Qed.
 
-(* Map.Ordered.Law.list.removal.order *)
+(* Map.Ordered.Law.list.removing.order *)
 Theorem order
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (k : K) (l : \List[K \Product V]),
@@ -823,7 +823,7 @@ Proof.
   - intro s.
     let proof s0 := simpl s.
     match s0 with | ql sl end.
-    leibniz (list.removal.case.recurrence k q l') in |- *.
+    leibniz (list.removing.case.recurrence k q l') in |- *.
     match (k <=> (\pi_1 q)) with | Less | Equal | Greater end |- e.
     + ipso s.
     + ipso sl.
@@ -837,7 +837,7 @@ Proof.
       ipso ((List.Law.quantification.all.backward.specification above) \conj (IH sl)).
 Qed.
 
-End removal. (* Map.Ordered.Law.list.removal *)
+End removing. (* Map.Ordered.Law.list.removing *)
 
 Module merging. (* Map.Ordered.Law.list.merging *)
 
@@ -2049,7 +2049,7 @@ Definition remove
   | Map.Ordered.introduction t q =>
       build
         (Map.Ordered.list.remove k (t \into \List[K \Product V]))
-        (Law1.list.removal.order k _ (Law1.assertion.order _ q))
+        (Law1.list.removing.order k _ (Law1.assertion.order _ q))
   end.
 
 (* [m] with the pair [p] when [m] does not hold its key, and [m] as it is otherwise. *)
@@ -2931,7 +2931,7 @@ Proof.
   match l with | | q l' by IH end by List.induction.
   - intro h.
     ex h quodlibet.
-  - leibniz (Law1.list.removal.case.recurrence k q l') in |- *.
+  - leibniz (Law1.list.removing.case.recurrence k q l') in |- *.
     simpl.
     match (k <=> (\pi_1 q)) with | Less | Equal | Greater end |- c.
     + intro h.
@@ -2959,7 +2959,7 @@ Proof.
   match l with | | q l' by IH end by List.induction.
   - intro h.
     quod idem est.
-  - leibniz (Law1.list.removal.case.recurrence k q l') in |- *.
+  - leibniz (Law1.list.removing.case.recurrence k q l') in |- *.
     simpl.
     match (k <=> (\pi_1 q)) with | Less | Equal | Greater end |- c.
     + intro h.
@@ -3335,9 +3335,9 @@ End size. (* Map.Ordered.Law.extension.size *)
 
 End extension. (* Map.Ordered.Law.extension *)
 
-Module removal. (* Map.Ordered.Law.removal *)
+Module removing. (* Map.Ordered.Law.removing *)
 
-(* Map.Ordered.Law.removal.conversion *)
+(* Map.Ordered.Law.removing.conversion *)
 Theorem conversion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
@@ -3350,7 +3350,7 @@ Proof.
   ipso (Tree.Canonical.Law.building.flattening _).
 Qed.
 
-(* Map.Ordered.Law.removal.absence *)
+(* Map.Ordered.Law.removing.absence *)
 Theorem absence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
@@ -3360,10 +3360,10 @@ Proof.
   intros K E R O V EV RV OV k m.
   leibniz (Law2.conversion1.search k (remove k m)) in |- *.
   leibniz (conversion k m) in |- *.
-  ipso (Law1.list.removal.absence k _ (Law2.conversion1.order m)).
+  ipso (Law1.list.removing.absence k _ (Law2.conversion1.order m)).
 Qed.
 
-(* Map.Ordered.Law.removal.independence *)
+(* Map.Ordered.Law.removing.independence *)
 Theorem independence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
@@ -3377,12 +3377,12 @@ Proof.
     = Map.Ordered.list.find j (Map.Ordered.list.remove k (m \into \List[K \Product V]))
       per conversion k m
     = Map.Ordered.list.find j (m \into \List[K \Product V])
-      per Law1.list.removal.independence j k _ (Law2.conversion1.order m) jk
+      per Law1.list.removing.independence j k _ (Law2.conversion1.order m) jk
     = find j m
       per Law2.conversion1.search j m.
 Qed.
 
-(* Map.Ordered.Law.removal.membership *)
+(* Map.Ordered.Law.removing.membership *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
@@ -3416,9 +3416,9 @@ Proof.
   ipso decided.
 Qed.
 
-Module size. (* Map.Ordered.Law.removal.size *)
+Module size. (* Map.Ordered.Law.removing.size *)
 
-(* Map.Ordered.Law.removal.size.shrinkage *)
+(* Map.Ordered.Law.removing.size.shrinkage *)
 Theorem shrinkage
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
@@ -3436,7 +3436,7 @@ Proof.
   ipso (shortened k w _ f).
 Qed.
 
-(* Map.Ordered.Law.removal.size.invariance *)
+(* Map.Ordered.Law.removing.size.invariance *)
 Theorem invariance
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
@@ -3454,9 +3454,9 @@ Proof.
   ipso (unshortened k _ f).
 Qed.
 
-End size. (* Map.Ordered.Law.removal.size *)
+End size. (* Map.Ordered.Law.removing.size *)
 
-End removal. (* Map.Ordered.Law.removal *)
+End removing. (* Map.Ordered.Law.removing *)
 
 Module union. (* Map.Ordered.Law.union *)
 

@@ -608,7 +608,7 @@ Proof.
     + let proof q
         := modus aequans
             (Setoid.Decidable.Law.equality.refutation b a), t.
-      leibniz (Map.Avl.Law.removal.independence b a h1 q) in |- *.
+      leibniz (Map.Avl.Law.removing.independence b a h1 q) in |- *.
       ipso (d b).
   - apply \delta-reduction Map.Avl.EquivalentTo to |- *.
     apply \beta-reduction to |- *.
@@ -619,11 +619,11 @@ Proof.
             (Setoid.Decidable.reflection b a), t.
       leibniz
         -> q,
-        -> (Map.Avl.Law.removal.absence a h)
+        -> (Map.Avl.Law.removing.absence a h)
         in |- *.
       let proof m := Memory.Heap.Law.union.retrieval (Map.Avl.remove a h1) h0 a.
       leibniz
-        -> (Map.Avl.Law.removal.absence a h1),
+        -> (Map.Avl.Law.removing.absence a h1),
         -> n
         in m.
       ipso (symm m).
@@ -633,10 +633,10 @@ Proof.
       euclid Map.Avl.find b (Map.Avl.remove a h)
         = Option.adjoin (\left)
             (Map.Avl.find b h1) (Map.Avl.find b h0)
-          per Map.Avl.Law.removal.independence b a h q, e b,
+          per Map.Avl.Law.removing.independence b a h q, e b,
               Memory.Heap.Law.union.retrieval h1 h0 b
         = Map.Avl.find b (Memory.Heap.union (Map.Avl.remove a h1) h0)
-          per Map.Avl.Law.removal.independence b a h1 q,
+          per Map.Avl.Law.removing.independence b a h1 q,
               Memory.Heap.Law.union.retrieval (Map.Avl.remove a h1) h0 b.
 Qed.
 
@@ -740,13 +740,13 @@ Proof.
       := modus aequans
           (Setoid.Decidable.reflection b a), t.
     leibniz q in |- *.
-    ipso (Map.Avl.Law.removal.absence a h).
+    ipso (Map.Avl.Law.removing.absence a h).
   - let proof q
       := modus aequans
           (Setoid.Decidable.Law.equality.refutation b a), t.
     euclid Map.Avl.find b (Map.Avl.remove a h)
       = Map.Avl.find b Memory.Heap.empty
-        per Map.Avl.Law.removal.independence b a h q, e b,
+        per Map.Avl.Law.removing.independence b a h q, e b,
             Map.Avl.Law.insertion.independence b a v Memory.Heap.empty q.
 Qed.
 

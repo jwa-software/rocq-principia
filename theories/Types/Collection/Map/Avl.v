@@ -440,9 +440,9 @@ Qed.
 
 End insertion. (* Map.Avl.Law.tree.insertion *)
 
-Module removal. (* Map.Avl.Law.tree.removal *)
+Module removing. (* Map.Avl.Law.tree.removing *)
 
-(* Map.Avl.Law.tree.removal.projection *)
+(* Map.Avl.Law.tree.removing.projection *)
 Theorem projection
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
     (k : K)
@@ -467,7 +467,7 @@ Proof.
     quod idem est.
 Qed.
 
-(* Map.Avl.Law.tree.removal.validity *)
+(* Map.Avl.Law.tree.removing.validity *)
 Theorem validity
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (k : K) (t : Tree.Avl (K \Product V)),
@@ -475,7 +475,7 @@ Theorem validity
         Assert (Tree.Avl.test.valid (Tree.Avl.map \pi_1 (remove k t))).
 Proof.
   intros K V E R O k t p.
-  leibniz (tree.removal.projection k t) in |- *.
+  leibniz (tree.removing.projection k t) in |- *.
   let proof parts
     := Biconditional.Law.forward.elimination
         (Tree.Avl.Law.validity.reflection (Tree.Avl.map \pi_1 t)) p.
@@ -484,14 +484,14 @@ Proof.
   let proof facto
     := Biconditional.Law.backward.elimination
         (Tree.Avl.Law.validity.reflection (Tree.Avl.remove k (Tree.Avl.map \pi_1 t)))
-        ((Tree.Avl.Law.removal.preservation.measurement k (Tree.Avl.map \pi_1 t) m) \conj
-          ((Tree.Avl.Law.removal.preservation.balance k (Tree.Avl.map \pi_1 t) m b) \conj
-            (Tree.Avl.Law.removal.preservation.order k (Tree.Avl.map \pi_1 t) o))).
+        ((Tree.Avl.Law.removing.preservation.measurement k (Tree.Avl.map \pi_1 t) m) \conj
+          ((Tree.Avl.Law.removing.preservation.balance k (Tree.Avl.map \pi_1 t) m b) \conj
+            (Tree.Avl.Law.removing.preservation.order k (Tree.Avl.map \pi_1 t) o))).
   ipso facto.
 Qed.
 
 (* When the keys are ordered, the pairs after [remove] are those before at other keys. *)
-(* Map.Avl.Law.tree.removal.membership *)
+(* Map.Avl.Law.tree.removing.membership *)
 Theorem membership
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (k : K) (t : Tree.Avl (K \Product V)) (p : K \Product V),
@@ -669,7 +669,7 @@ Proof.
             ipso (modus aequans bm, (_ \disj (_ \disj ci))).
 Qed.
 
-End removal. (* Map.Avl.Law.tree.removal *)
+End removing. (* Map.Avl.Law.tree.removing *)
 
 Module search. (* Map.Avl.Law.tree.search *)
 
@@ -1562,7 +1562,7 @@ Definition remove
       (k : K) (m : Avl K V) .
   match m with
   | Map.Avl.introduction t p =>
-      Map.Avl.introduction (tree.remove k t) (tree.removal.validity k t p)
+      Map.Avl.introduction (tree.remove k t) (tree.removing.validity k t p)
   end.
 
 (* The AVL tree that holds the pairs of [m]. *)
@@ -2523,9 +2523,9 @@ End size. (* Map.Avl.Law.extension.size *)
 
 End extension. (* Map.Avl.Law.extension *)
 
-Module removal. (* Map.Avl.Law.removal *)
+Module removing. (* Map.Avl.Law.removing *)
 
-(* Map.Avl.Law.removal.absence *)
+(* Map.Avl.Law.removing.absence *)
 Theorem absence
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (m : Avl K V),
@@ -2541,17 +2541,17 @@ Proof.
     := order (remove k (Map.Avl.introduction t p)).
   unfold find, remove in |- *.
   leibniz
-    (conversion1.into.avl.computation (tree.remove k t) (tree.removal.validity k t p))
+    (conversion1.into.avl.computation (tree.remove k t) (tree.removing.validity k t p))
     in |- *.
   match (tree.find k (tree.remove k t)) with | | w end |- e;
     try? [quod idem est].
   modus aequans (tree.search.specification k w (tree.remove k t) o'), e |- ci.
-  modus aequans (tree.removal.membership k t (k \product w) o), ci |- z.
+  modus aequans (tree.removing.membership k t (k \product w) o), ci |- z.
   match z with | _ ne end.
   ex (ne (Identity.reflexivity k)) quodlibet.
 Qed.
 
-(* Map.Avl.Law.removal.independence *)
+(* Map.Avl.Law.removing.independence *)
 Theorem independence
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (j : K) (k : K) (m : Avl K V),
@@ -2568,28 +2568,28 @@ Proof.
   unfold find, remove in |- *.
   leibniz
     -> (conversion1.into.avl.computation t p),
-    -> (conversion1.into.avl.computation (tree.remove k t) (tree.removal.validity k t p))
+    -> (conversion1.into.avl.computation (tree.remove k t) (tree.removing.validity k t p))
     in |- *.
   match (tree.find j t) with | | w end |- e.
   - match (tree.find j (tree.remove k t)) with | | w end |- e';
       try? [quod idem est].
     modus aequans (tree.search.specification j w (tree.remove k t) o'), e'
       |- ci.
-    modus aequans (tree.removal.membership k t (j \product w) o), ci
+    modus aequans (tree.removing.membership k t (j \product w) o), ci
       |- z.
     match z with | cj _ end.
     modus aequans (tree.search.specification j w t o), cj |- f.
     ex (trans (symm e), f) quodlibet.
   - modus aequans (tree.search.specification j w t o), e |- cj.
     modus aequans
-      (tree.removal.membership k t (j \product w) o), (cj \conj ne)
+      (tree.removing.membership k t (j \product w) o), (cj \conj ne)
       |- ci.
     let proof facto
       := modus aequans (tree.search.specification j w (tree.remove k t) o'), ci.
     ipso facto.
 Qed.
 
-(* Map.Avl.Law.removal.membership *)
+(* Map.Avl.Law.removing.membership *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (j : K) (k : K) (m : Avl K V),
@@ -2604,7 +2604,7 @@ Proof.
     - let proof same := modus aequans (Setoid.Decidable.reflection j k), e.
       leibniz same in |- *.
       unfold belongs_to in |- *.
-      leibniz (removal.absence k m) in |- *.
+      leibniz (removing.absence k m) in |- *.
       divide et impera.
       + quod est absurdum.
       + intro h.
@@ -2612,7 +2612,7 @@ Proof.
         ex (different (refl k)) quodlibet.
     - let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation j k), n.
       unfold belongs_to in |- *.
-      leibniz (removal.independence j k m different) in |- *.
+      leibniz (removing.independence j k m different) in |- *.
       divide et impera.
       + intro h.
         conj h, different.
@@ -2623,7 +2623,7 @@ Proof.
   ipso decided.
 Qed.
 
-(* Map.Avl.Law.removal.congruence *)
+(* Map.Avl.Law.removing.congruence *)
 Theorem congruence
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (m1 : Avl K V) (m2 : Avl K V),
@@ -2636,21 +2636,21 @@ Proof.
   - let proof e := modus aequans (Setoid.Decidable.reflection j k), t.
     leibniz e in |- *.
     leibniz
-      -> (removal.absence k m1),
-      -> (removal.absence k m2)
+      -> (removing.absence k m1),
+      -> (removing.absence k m2)
       in |- *.
     quod idem est.
   - let proof ne := modus aequans (Setoid.Decidable.Law.equality.refutation j k), t.
     leibniz
-      -> (removal.independence j k m1 ne),
-      -> (removal.independence j k m2 ne)
+      -> (removing.independence j k m1 ne),
+      -> (removing.independence j k m2 ne)
       in |- *.
     ipso (h j).
 Qed.
 
-Module size. (* Map.Avl.Law.removal.size *)
+Module size. (* Map.Avl.Law.removing.size *)
 
-(* Map.Avl.Law.removal.size.shrinkage *)
+(* Map.Avl.Law.removing.size.shrinkage *)
 Theorem shrinkage
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (m : Avl K V),
@@ -2670,19 +2670,19 @@ Proof.
   unfold size, remove in |- *.
   leibniz
     -> (conversion1.into.avl.computation t p),
-    -> (conversion1.into.avl.computation (tree.remove k t) (tree.removal.validity k t p))
+    -> (conversion1.into.avl.computation (tree.remove k t) (tree.removing.validity k t p))
     in |- *.
   leibniz?
     (Tree.Avl.Law.mapping.preservation.size \pi_1 (tree.remove k t)),
     (Tree.Avl.Law.mapping.preservation.size \pi_1 t),
-    (tree.removal.projection k t)
+    (tree.removing.projection k t)
     in |- *.
   let proof facto
-    := Tree.Avl.Law.removal.size.shrinkage k (Tree.Avl.map \pi_1 t) found.
+    := Tree.Avl.Law.removing.size.shrinkage k (Tree.Avl.map \pi_1 t) found.
   ipso facto.
 Qed.
 
-(* Map.Avl.Law.removal.size.invariance *)
+(* Map.Avl.Law.removing.size.invariance *)
 Theorem invariance
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (m : Avl K V),
@@ -2700,21 +2700,21 @@ Proof.
   unfold size, remove in |- *.
   leibniz
     -> (conversion1.into.avl.computation t p),
-    -> (conversion1.into.avl.computation (tree.remove k t) (tree.removal.validity k t p))
+    -> (conversion1.into.avl.computation (tree.remove k t) (tree.removing.validity k t p))
     in |- *.
   leibniz?
     (Tree.Avl.Law.mapping.preservation.size \pi_1 (tree.remove k t)),
     (Tree.Avl.Law.mapping.preservation.size \pi_1 t),
-    (tree.removal.projection k t)
+    (tree.removing.projection k t)
     in |- *.
   let proof facto
-    := Tree.Avl.Law.removal.size.invariance k (Tree.Avl.map \pi_1 t) missing.
+    := Tree.Avl.Law.removing.size.invariance k (Tree.Avl.map \pi_1 t) missing.
   ipso facto.
 Qed.
 
-End size. (* Map.Avl.Law.removal.size *)
+End size. (* Map.Avl.Law.removing.size *)
 
-End removal. (* Map.Avl.Law.removal *)
+End removing. (* Map.Avl.Law.removing *)
 
 Module conversion2. (* Map.Avl.Law.conversion *)
 
@@ -3271,7 +3271,7 @@ Proof.
             intro h.
             modus aequans i, h |- both.
             match both with | fr _ end.
-            leibniz (removal.absence j acc) in fr.
+            leibniz (removing.absence j acc) in fr.
             ex fr quodlibet.
           --
             intro h.
@@ -3280,7 +3280,7 @@ Proof.
             leibniz c in pu.
             ex pu quodlibet.
         * modus aequans (Setoid.Decidable.Law.equality.refutation k j), d |- nkj.
-          let proof same := removal.independence k j acc nkj.
+          let proof same := removing.independence k j acc nkj.
           leibniz same in i.
           divide et impera.
           --

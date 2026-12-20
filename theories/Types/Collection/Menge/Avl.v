@@ -608,9 +608,9 @@ Qed.
 
 End filtering. (* Menge.Avl.Law.filtering *)
 
-Module removal. (* Menge.Avl.Law.removal *)
+Module removing. (* Menge.Avl.Law.removing *)
 
-(* Menge.Avl.Law.removal.membership *)
+(* Menge.Avl.Law.removing.membership *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (b : A) (s : Avl A),
@@ -618,10 +618,10 @@ Theorem membership
 Proof.
   intros A E R O a b s.
   match s : Avl with | introduction m end.
-  ipso (Map.Avl.Law.removal.membership b a m).
+  ipso (Map.Avl.Law.removing.membership b a m).
 Qed.
 
-(* Menge.Avl.Law.removal.congruence *)
+(* Menge.Avl.Law.removing.congruence *)
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : Avl A) (s' : Avl A),
@@ -630,8 +630,8 @@ Proof.
   intros A E R O a s s' h.
   unfold EquivalentTo in h |- *.
   intro b.
-  let proof l := removal.membership a b s.
-  let proof r := removal.membership a b s'.
+  let proof l := removing.membership a b s.
+  let proof r := removing.membership a b s'.
   divide et impera.
   - intro c.
     modus aequans l, c |- d.
@@ -643,7 +643,7 @@ Proof.
     ipso (modus aequans l, ((modus aequans (h b), cs) \conj n)).
 Qed.
 
-End removal. (* Menge.Avl.Law.removal *)
+End removing. (* Menge.Avl.Law.removing *)
 
 Module union. (* Menge.Avl.Law.union *)
 

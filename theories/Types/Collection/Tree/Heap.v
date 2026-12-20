@@ -92,9 +92,9 @@ Definition node := \fun {A : \Universe} (l : Heap A) (a : A) (r : Heap A) .
   end.
 
 (* The element at the root, and [None] on a leaf. *)
-(* Tree.Heap.top *)
+(* Tree.Heap.peek *)
 (* [\forall {A : \Universe}, Heap A -> Option A] *)
-Definition top := \fun {A : \Universe} (h : Heap A) .
+Definition peek := \fun {A : \Universe} (h : Heap A) .
   match h with
   | Tree.Heap.Leaf         => None
   | Tree.Heap.Node _ a _ _ => Some a
@@ -403,7 +403,7 @@ End iteration. (* Tree.Heap.Law.iteration *)
 
 End Law. (* Tree.Heap.Law *)
 
-(* The heap whose root may come first under [ordering], so that [top] is the least element. *)
+(* The heap whose root may come first under [ordering], so that [peek] is the least element. *)
 Module Min. (* Tree.Heap.Min *)
 
 Module Ordered. (* Tree.Heap.Min.Ordered *)
@@ -464,13 +464,13 @@ End push. (* Tree.Heap.Min.push *)
 
 Module pop. (* Tree.Heap.Min.pop *)
 
-(* The root, with the merge of its two subtrees, and [None] on a leaf. *)
+(* The merge of the two subtrees of the root, and a leaf on a leaf. *)
 (* Tree.Heap.Min.pop.via *)
-(* [\forall {A : \Universe}, (A -> A -> \Bool) -> Heap A -> Option (A \Product Heap A)] *)
+(* [\forall {A : \Universe}, (A -> A -> \Bool) -> Heap A -> Heap A] *)
 Definition via := \fun {A : \Universe} (ordering : A -> A -> \Bool) (h : Heap A) .
-  match h return Option (A \Product Heap A) with
-  | Leaf         => None
-  | Node l a r _ => Some (a \product (merge.via ordering l r))
+  match h with
+  | Leaf         => Leaf
+  | Node l _ r _ => merge.via ordering l r
   end.
 
 End pop. (* Tree.Heap.Min.pop *)
@@ -495,10 +495,10 @@ Definition push
       (h : Heap A) .
   push.via (\precedes_or_equal_to) a h.
 
-(* The least element of [h], with the rest of [h], by the order of the elements. *)
+(* [h] without its least element, by the order of the elements. *)
 (* Tree.Heap.Min.pop *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> Heap A -> Option (A \Product Heap A)]
+ *    Ordered R -> Heap A -> Heap A]
  *)
 Definition pop
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (h : Heap A) .
@@ -553,16 +553,16 @@ Qed.
 
 End construction. (* Tree.Heap.Min.Law.construction *)
 
-Module top. (* Tree.Heap.Min.Law.top *)
+Module peeking. (* Tree.Heap.Min.Law.peeking *)
 
-Module via. (* Tree.Heap.Min.Law.top.via *)
+Module via. (* Tree.Heap.Min.Law.peeking.via *)
 
-(* Tree.Heap.Min.Law.top.via.minimality *)
+(* Tree.Heap.Min.Law.peeking.via.minimality *)
 Theorem minimality
   : \forall {A : \Universe} {ordering : A -> A -> \Bool},
       (\forall (a : A) (b : A), ordering a b = true \Disjunction ordering b a = true) ->
       \forall (h : Heap A) (m : A),
-        Ordered.Via ordering h -> top h = Some m -> All (\fun (b : A) . ordering m b = true) h.
+        Ordered.Via ordering h -> peek h = Some m -> All (\fun (b : A) . ordering m b = true) h.
 Proof.
   intros A ordering total h m s e.
   match h with | | l a r k end; try? [quod est absurdum].
@@ -580,19 +580,19 @@ Proof.
   ipso (al \conj (aa \conj ar)).
 Qed.
 
-End via. (* Tree.Heap.Min.Law.top.via *)
+End via. (* Tree.Heap.Min.Law.peeking.via *)
 
-(* Tree.Heap.Min.Law.top.minimality *)
+(* Tree.Heap.Min.Law.peeking.minimality *)
 Theorem minimality
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (h : Heap A) (m : A),
-      Ordered h -> top h = Some m -> All (\fun (b : A) . (m \precedes_or_equal_to b) = true) h.
+      Ordered h -> peek h = Some m -> All (\fun (b : A) . (m \precedes_or_equal_to b) = true) h.
 Proof.
   intros A E R O h m.
-  ipso (top.via.minimality Ordered.Law.order.totality h m).
+  ipso (peeking.via.minimality Ordered.Law.order.totality h m).
 Qed.
 
-End top. (* Tree.Heap.Min.Law.top *)
+End peeking. (* Tree.Heap.Min.Law.peeking *)
 
 Module merging. (* Tree.Heap.Min.Law.merging *)
 
@@ -767,9 +767,9 @@ Proof.
       ipso s1.
     + intros s1 s2.
       let proof m1
-        := top.via.minimality total (Node l1 a1 r1 k1) a1 s1 (Identity.reflexivity _).
+        := peeking.via.minimality total (Node l1 a1 r1 k1) a1 s1 (Identity.reflexivity _).
       let proof m2
-        := top.via.minimality total (Node l2 a2 r2 k2) a2 s2 (Identity.reflexivity _).
+        := peeking.via.minimality total (Node l2 a2 r2 k2) a2 s2 (Identity.reflexivity _).
       let proof q1 := simpl s1.
       match q1 with | al1 q1' end.
       match q1' with | ar1 q1'' end.
@@ -1132,58 +1132,47 @@ Theorem order
       (\forall (a : A) (b : A), ordering a b = true \Disjunction ordering b a = true) ->
       (\forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
-      \forall (h : Heap A) (a : A) (h' : Heap A),
-        Ordered.Via ordering h -> pop.via ordering h = Some (a \product h')
-          -> Ordered.Via ordering h'.
+      \forall (h : Heap A),
+        Ordered.Via ordering h -> Ordered.Via ordering (pop.via ordering h).
 Proof.
-  intros A ordering total transitive h a h' s e.
-  match h with | | l b r k end; try? [quod est absurdum].
-  simpl e.
-  let proof f := Option.Law.some.injectivity e.
-  match (Product.Law.injectivity f) with | _ g end.
-  leibniz (symm g) in |- *.
-  let proof s0 := simpl s.
-  match s0 with | _ s1 end.
-  match s1 with | _ s2 end.
-  match s2 with | sl sr end.
-  ipso (merging.via.preservation.order total transitive _ _ sl sr).
+  intros A ordering total transitive h s.
+  match h with | | l b r k end.
+  - ipso s.
+  - let proof s0 := simpl s.
+    match s0 with | _ s1 end.
+    match s1 with | _ s2 end.
+    match s2 with | sl sr end.
+    ipso (merging.via.preservation.order total transitive _ _ sl sr).
 Qed.
 
 (* Tree.Heap.Min.Law.popping.via.preservation.rank *)
 Theorem rank
-  : \forall {A : \Universe} (ordering : A -> A -> \Bool) (h : Heap A) (a : A) (h' : Heap A),
-      Ranked h -> pop.via ordering h = Some (a \product h') -> Ranked h'.
+  : \forall {A : \Universe} (ordering : A -> A -> \Bool) (h : Heap A),
+      Ranked h -> Ranked (pop.via ordering h).
 Proof.
-  intros A ordering h a h' g e.
-  match h with | | l b r k end; try? [quod est absurdum].
-  simpl e.
-  let proof f := Option.Law.some.injectivity e.
-  match (Product.Law.injectivity f) with | _ d end.
-  leibniz (symm d) in |- *.
-  let proof g0 := simpl g.
-  match g0 with | _ g1 end.
-  match g1 with | _ g2 end.
-  match g2 with | gl gr end.
-  ipso (merging.via.preservation.rank ordering _ _ gl gr).
+  intros A ordering h g.
+  match h with | | l b r k end.
+  - ipso g.
+  - let proof g0 := simpl g.
+    match g0 with | _ g1 end.
+    match g1 with | _ g2 end.
+    match g2 with | gl gr end.
+    ipso (merging.via.preservation.rank ordering _ _ gl gr).
 Qed.
 
 End preservation. (* Tree.Heap.Min.Law.popping.via.preservation *)
 
 (* Tree.Heap.Min.Law.popping.via.minimality *)
 Theorem minimality
-  : \forall {A : \Universe} {ordering : A -> A -> \Bool} (h : Heap A) (a : A) (h' : Heap A),
-      Ordered.Via ordering h -> pop.via ordering h = Some (a \product h')
-        -> All (\fun (b : A) . ordering a b = true) h'.
+  : \forall {A : \Universe} {ordering : A -> A -> \Bool} (h : Heap A) (a : A),
+      Ordered.Via ordering h -> peek h = Some a
+        -> All (\fun (b : A) . ordering a b = true) (pop.via ordering h).
 Proof.
-  intros A ordering h a h' s e.
+  intros A ordering h a s e.
   match h with | | l b r k end; try? [quod est absurdum].
   simpl e.
-  let proof f := Option.Law.some.injectivity e.
-  match (Product.Law.injectivity f) with | ba g end.
-  leibniz
-    <- g,
-    <- ba
-    in |- *.
+  let proof ba := Option.Law.some.injectivity e.
+  leibniz (symm ba) in |- *.
   let proof s0 := simpl s.
   match s0 with | al s1 end.
   match s1 with | ar _ end.
@@ -1192,20 +1181,20 @@ Qed.
 
 (* Tree.Heap.Min.Law.popping.via.counting *)
 Theorem counting
-  : \forall {A : \Universe} (ordering : A -> A -> \Bool) (p : A -> \Bool) (h : Heap A) (a : A)
-      (h' : Heap A),
-      pop.via ordering h = Some (a \product h') ->
-      List.count p (h \into \List[A]) = List.count p (a :: (h' \into \List[A])).
+  : \forall {A : \Universe} (ordering : A -> A -> \Bool) (p : A -> \Bool) (h : Heap A) (a : A),
+      peek h = Some a ->
+      List.count p (h \into \List[A])
+      = List.count p (a :: ((pop.via ordering h) \into \List[A])).
 Proof.
-  intros A ordering p h a h' e.
+  intros A ordering p h a e.
   match h with | | l b r k end; try? [quod est absurdum].
   simpl e.
-  let proof f := Option.Law.some.injectivity e.
-  match (Product.Law.injectivity f) with | ba g end.
-  leibniz
-    <- g,
-    <- ba
-    in |- *.
+  let proof ba := Option.Law.some.injectivity e.
+  leibniz (symm ba) in |- *.
+  let proof u
+    : pop.via ordering (Node l b r k) = merge.via ordering l r
+    := Identity.reflexivity _.
+  leibniz u in |- *.
   leibniz (Tree.Heap.Law.conversion.counting p l b r k) in |- *.
   let proof d
     : b :: ((merge.via ordering l r) \into \List[A])
@@ -1233,23 +1222,23 @@ Module preservation. (* Tree.Heap.Min.Law.popping.preservation *)
 (* Tree.Heap.Min.Law.popping.preservation.order *)
 Theorem order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
-      (h : Heap A) (a : A) (h' : Heap A),
-      Ordered h -> pop h = Some (a \product h') -> Ordered h'.
+      (h : Heap A),
+      Ordered h -> Ordered (pop h).
 Proof.
-  intros A E R O h a h'.
+  intros A E R O h.
   ipso
     (popping.via.preservation.order Ordered.Law.order.totality Ordered.Law.order.transitivity
-      h a h').
+      h).
 Qed.
 
 (* Tree.Heap.Min.Law.popping.preservation.rank *)
 Theorem rank
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
-      (h : Heap A) (a : A) (h' : Heap A),
-      Ranked h -> pop h = Some (a \product h') -> Ranked h'.
+      (h : Heap A),
+      Ranked h -> Ranked (pop h).
 Proof.
-  intros A E R O h a h'.
-  ipso (popping.via.preservation.rank (\precedes_or_equal_to) h a h').
+  intros A E R O h.
+  ipso (popping.via.preservation.rank (\precedes_or_equal_to) h).
 Qed.
 
 End preservation. (* Tree.Heap.Min.Law.popping.preservation *)
@@ -1257,23 +1246,23 @@ End preservation. (* Tree.Heap.Min.Law.popping.preservation *)
 (* Tree.Heap.Min.Law.popping.minimality *)
 Theorem minimality
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
-      (h : Heap A) (a : A) (h' : Heap A),
-      Ordered h -> pop h = Some (a \product h')
-      -> All (\fun (b : A) . (a \precedes_or_equal_to b) = true) h'.
+      (h : Heap A) (a : A),
+      Ordered h -> peek h = Some a
+      -> All (\fun (b : A) . (a \precedes_or_equal_to b) = true) (pop h).
 Proof.
-  intros A E R O h a h'.
-  ipso (popping.via.minimality (ordering := (\precedes_or_equal_to)) h a h').
+  intros A E R O h a.
+  ipso (popping.via.minimality (ordering := (\precedes_or_equal_to)) h a).
 Qed.
 
 (* Tree.Heap.Min.Law.popping.counting *)
 Theorem counting
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
-      (p : A -> \Bool) (h : Heap A) (a : A) (h' : Heap A),
-      pop h = Some (a \product h')
-      -> List.count p (h \into \List[A]) = List.count p (a :: (h' \into \List[A])).
+      (p : A -> \Bool) (h : Heap A) (a : A),
+      peek h = Some a
+      -> List.count p (h \into \List[A]) = List.count p (a :: ((pop h) \into \List[A])).
 Proof.
-  intros A E R O p h a h'.
-  ipso (popping.via.counting (\precedes_or_equal_to) p h a h').
+  intros A E R O p h a.
+  ipso (popping.via.counting (\precedes_or_equal_to) p h a).
 Qed.
 
 End popping. (* Tree.Heap.Min.Law.popping *)
@@ -1282,7 +1271,7 @@ End Law. (* Tree.Heap.Min.Law *)
 
 End Min. (* Tree.Heap.Min *)
 
-(* The heap whose root may come last under [ordering], so that [top] is the
+(* The heap whose root may come last under [ordering], so that [peek] is the
  * greatest element; each operation is [Min]'s under the converse order.
  *)
 Module Max. (* Tree.Heap.Max *)
@@ -1317,7 +1306,7 @@ End push. (* Tree.Heap.Max.push *)
 Module pop. (* Tree.Heap.Max.pop *)
 
 (* Tree.Heap.Max.pop.via *)
-(* [\forall {A : \Universe}, (A -> A -> \Bool) -> Heap A -> Option (A \Product Heap A)] *)
+(* [\forall {A : \Universe}, (A -> A -> \Bool) -> Heap A -> Heap A] *)
 Definition via := \fun {A : \Universe} (ordering : A -> A -> \Bool) (h : Heap A) .
   Min.pop.via (\swap ordering) h.
 
@@ -1343,10 +1332,10 @@ Definition push
       (h : Heap A) .
   push.via (\precedes_or_equal_to) a h.
 
-(* The greatest element of [h], with the rest of [h], by the order of the elements. *)
+(* [h] without its greatest element, by the order of the elements. *)
 (* Tree.Heap.Max.pop *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> Heap A -> Option (A \Product Heap A)]
+ *    Ordered R -> Heap A -> Heap A]
  *)
 Definition pop
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (h : Heap A) .
@@ -1398,37 +1387,37 @@ Qed.
 
 End construction. (* Tree.Heap.Max.Law.construction *)
 
-Module top. (* Tree.Heap.Max.Law.top *)
+Module peeking. (* Tree.Heap.Max.Law.peeking *)
 
-Module via. (* Tree.Heap.Max.Law.top.via *)
+Module via. (* Tree.Heap.Max.Law.peeking.via *)
 
-(* Tree.Heap.Max.Law.top.via.maximality *)
+(* Tree.Heap.Max.Law.peeking.via.maximality *)
 Theorem maximality
   : \forall {A : \Universe} {ordering : A -> A -> \Bool},
       (\forall (a : A) (b : A), ordering a b = true \Disjunction ordering b a = true) ->
       \forall (h : Heap A) (m : A),
-        Ordered.Via ordering h -> top h = Some m -> All (\fun (b : A) . ordering b m = true) h.
+        Ordered.Via ordering h -> peek h = Some m -> All (\fun (b : A) . ordering b m = true) h.
 Proof.
   intros A ordering total h m s e.
   let proof facto
-    := @Tree.Heap.Min.Law.top.via.minimality A (\swap ordering)
+    := @Tree.Heap.Min.Law.peeking.via.minimality A (\swap ordering)
         (\fun (x : A) (y : A) . total y x) h m s e.
   ipso facto.
 Qed.
 
-End via. (* Tree.Heap.Max.Law.top.via *)
+End via. (* Tree.Heap.Max.Law.peeking.via *)
 
-(* Tree.Heap.Max.Law.top.maximality *)
+(* Tree.Heap.Max.Law.peeking.maximality *)
 Theorem maximality
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (h : Heap A) (m : A),
-      Ordered h -> top h = Some m -> All (\fun (b : A) . (b \precedes_or_equal_to m) = true) h.
+      Ordered h -> peek h = Some m -> All (\fun (b : A) . (b \precedes_or_equal_to m) = true) h.
 Proof.
   intros A E R O h m.
-  ipso (top.via.maximality Ordered.Law.order.totality h m).
+  ipso (peeking.via.maximality Ordered.Law.order.totality h m).
 Qed.
 
-End top. (* Tree.Heap.Max.Law.top *)
+End peeking. (* Tree.Heap.Max.Law.peeking *)
 
 Module merging. (* Tree.Heap.Max.Law.merging *)
 
@@ -1756,58 +1745,49 @@ Theorem order
       (\forall (a : A) (b : A), ordering a b = true \Disjunction ordering b a = true) ->
       (\forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
-      \forall (h : Heap A) (a : A) (h' : Heap A),
-        Ordered.Via ordering h -> pop.via ordering h = Some (a \product h')
-          -> Ordered.Via ordering h'.
+      \forall (h : Heap A),
+        Ordered.Via ordering h -> Ordered.Via ordering (pop.via ordering h).
 Proof.
-  intros A ordering total transitive h a h' s e.
+  intros A ordering total transitive h s.
   let proof facto
     := @Tree.Heap.Min.Law.popping.via.preservation.order A (\swap ordering)
         (\fun (x : A) (y : A) . total y x)
         (\fun (x : A) (y : A) (z : A) . \swap (transitive z y x))
-        h a h' s e.
+        h s.
   ipso facto.
 Qed.
 
 (* Tree.Heap.Max.Law.popping.via.preservation.rank *)
 Theorem rank
-  : \forall {A : \Universe} (ordering : A -> A -> \Bool) (h : Heap A) (a : A) (h' : Heap A),
-      Ranked h -> pop.via ordering h = Some (a \product h') -> Ranked h'.
+  : \forall {A : \Universe} (ordering : A -> A -> \Bool) (h : Heap A),
+      Ranked h -> Ranked (pop.via ordering h).
 Proof.
-  intros A ordering h a h' g e.
-  let proof facto
-    :=
-      Tree.Heap.Min.Law.popping.via.preservation.rank (\swap ordering) h a
-        h' g e.
-  ipso facto.
+  intros A ordering h g.
+  ipso (Tree.Heap.Min.Law.popping.via.preservation.rank (\swap ordering) h g).
 Qed.
 
 End preservation. (* Tree.Heap.Max.Law.popping.via.preservation *)
 
 (* Tree.Heap.Max.Law.popping.via.maximality *)
 Theorem maximality
-  : \forall {A : \Universe} {ordering : A -> A -> \Bool} (h : Heap A) (a : A) (h' : Heap A),
-      Ordered.Via ordering h -> pop.via ordering h = Some (a \product h')
-        -> All (\fun (b : A) . ordering b a = true) h'.
+  : \forall {A : \Universe} {ordering : A -> A -> \Bool} (h : Heap A) (a : A),
+      Ordered.Via ordering h -> peek h = Some a
+        -> All (\fun (b : A) . ordering b a = true) (pop.via ordering h).
 Proof.
-  intros A ordering h a h' s e.
-  let proof facto :=
-    @Tree.Heap.Min.Law.popping.via.minimality A (\swap ordering) h a h'
-      s e.
+  intros A ordering h a s e.
+  let proof facto := @Tree.Heap.Min.Law.popping.via.minimality A (\swap ordering) h a s e.
   ipso facto.
 Qed.
 
 (* Tree.Heap.Max.Law.popping.via.counting *)
 Theorem counting
-  : \forall {A : \Universe} (ordering : A -> A -> \Bool) (p : A -> \Bool) (h : Heap A) (a : A)
-      (h' : Heap A),
-      pop.via ordering h = Some (a \product h') ->
-      List.count p (h \into \List[A]) = List.count p (a :: (h' \into \List[A])).
+  : \forall {A : \Universe} (ordering : A -> A -> \Bool) (p : A -> \Bool) (h : Heap A) (a : A),
+      peek h = Some a ->
+      List.count p (h \into \List[A])
+      = List.count p (a :: ((pop.via ordering h) \into \List[A])).
 Proof.
-  intros A ordering p h a h' e.
-  ipso
-    (Tree.Heap.Min.Law.popping.via.counting (\swap ordering) p h a h'
-      e).
+  intros A ordering p h a e.
+  ipso (Tree.Heap.Min.Law.popping.via.counting (\swap ordering) p h a e).
 Qed.
 
 End via. (* Tree.Heap.Max.Law.popping.via *)
@@ -1817,23 +1797,23 @@ Module preservation. (* Tree.Heap.Max.Law.popping.preservation *)
 (* Tree.Heap.Max.Law.popping.preservation.order *)
 Theorem order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
-      (h : Heap A) (a : A) (h' : Heap A),
-      Ordered h -> pop h = Some (a \product h') -> Ordered h'.
+      (h : Heap A),
+      Ordered h -> Ordered (pop h).
 Proof.
-  intros A E R O h a h'.
+  intros A E R O h.
   ipso
     (popping.via.preservation.order Ordered.Law.order.totality Ordered.Law.order.transitivity
-      h a h').
+      h).
 Qed.
 
 (* Tree.Heap.Max.Law.popping.preservation.rank *)
 Theorem rank
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
-      (h : Heap A) (a : A) (h' : Heap A),
-      Ranked h -> pop h = Some (a \product h') -> Ranked h'.
+      (h : Heap A),
+      Ranked h -> Ranked (pop h).
 Proof.
-  intros A E R O h a h'.
-  ipso (popping.via.preservation.rank (\precedes_or_equal_to) h a h').
+  intros A E R O h.
+  ipso (popping.via.preservation.rank (\precedes_or_equal_to) h).
 Qed.
 
 End preservation. (* Tree.Heap.Max.Law.popping.preservation *)
@@ -1841,23 +1821,23 @@ End preservation. (* Tree.Heap.Max.Law.popping.preservation *)
 (* Tree.Heap.Max.Law.popping.maximality *)
 Theorem maximality
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
-      (h : Heap A) (a : A) (h' : Heap A),
-      Ordered h -> pop h = Some (a \product h')
-      -> All (\fun (b : A) . (b \precedes_or_equal_to a) = true) h'.
+      (h : Heap A) (a : A),
+      Ordered h -> peek h = Some a
+      -> All (\fun (b : A) . (b \precedes_or_equal_to a) = true) (pop h).
 Proof.
-  intros A E R O h a h'.
-  ipso (popping.via.maximality (ordering := (\precedes_or_equal_to)) h a h').
+  intros A E R O h a.
+  ipso (popping.via.maximality (ordering := (\precedes_or_equal_to)) h a).
 Qed.
 
 (* Tree.Heap.Max.Law.popping.counting *)
 Theorem counting
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
-      (p : A -> \Bool) (h : Heap A) (a : A) (h' : Heap A),
-      pop h = Some (a \product h')
-      -> List.count p (h \into \List[A]) = List.count p (a :: (h' \into \List[A])).
+      (p : A -> \Bool) (h : Heap A) (a : A),
+      peek h = Some a
+      -> List.count p (h \into \List[A]) = List.count p (a :: ((pop h) \into \List[A])).
 Proof.
-  intros A E R O p h a h'.
-  ipso (popping.via.counting (\precedes_or_equal_to) p h a h').
+  intros A E R O p h a.
+  ipso (popping.via.counting (\precedes_or_equal_to) p h a).
 Qed.
 
 End popping. (* Tree.Heap.Max.Law.popping *)

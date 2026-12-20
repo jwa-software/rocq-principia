@@ -476,9 +476,9 @@ Qed.
 
 End filtering. (* Menge.Law.filtering *)
 
-Module removal. (* Menge.Law.removal *)
+Module removing. (* Menge.Law.removing *)
 
-(* Menge.Law.removal.membership *)
+(* Menge.Law.removing.membership *)
 Theorem membership
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (b : A)
     (s : T A),
@@ -521,7 +521,7 @@ Proof.
     ipso (modus aequans f, (c \conj (modus aequans n, nab))).
 Qed.
 
-End removal. (* Menge.Law.removal *)
+End removing. (* Menge.Law.removing *)
 
 Module union. (* Menge.Law.union *)
 
