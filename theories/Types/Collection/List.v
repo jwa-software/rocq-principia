@@ -1414,6 +1414,19 @@ Fixpoint distinct {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R
       end
   end.
 
+(* Whether [l] has at most [n] elements. *)
+(* List.test.bounded *)
+(* [\forall {A : \Universe}, \Nat0.Fast -> \List[A] -> \Bool] *)
+Fixpoint bounded {A : \Universe} (n : \Nat0.Fast) (l : \List[A]) {struct l} : \Bool :=
+  match l with
+  | []      => true
+  | _ :: l' =>
+      match n with
+      | Nat0.Fast.Zero       => false
+      | Nat0.Fast.Positive _ => bounded (Nat0.Fast.sub.saturating n 1) l'
+      end
+  end.
+
 End test. (* List.test *)
 
 (* Whether [a] is an element of [l], each element tested by [Comparable]. *)
@@ -2028,10 +2041,10 @@ End case. (* List.Law.filtering.case *)
 
 End filtering1. (* List.Law.filtering *)
 
-Module bounding. (* List.Law.bounding *)
+Module bounded. (* List.Law.bounded *)
 
 (* A bound of [l] one greater bounds [a :: l]. *)
-(* List.Law.bounding.ascent *)
+(* List.Law.bounded.ascent *)
 Theorem ascent
   : \forall {A : \Universe} (n : \Nat0) (a : A) (l : \List[A]),
       Bounded n l -> Bounded (\increment n) (a :: l).
@@ -2041,7 +2054,7 @@ Proof.
 Qed.
 
 (* A bound of [a :: l] is one more than a bound of [l]. *)
-(* List.Law.bounding.inversion *)
+(* List.Law.bounded.inversion *)
 Theorem inversion
   : \forall {A : \Universe} {n : \Nat0} {a : A} {l : \List[A]},
       Bounded n (a :: l) -> \forsome (m : \Nat0), n = (\increment m) \Conjunction Bounded m l.
@@ -2056,19 +2069,19 @@ Proof.
       conj (refl (Nat0.Positive (Nat.Successor p'))), h.
 Qed.
 
-(* List.Law.bounding.descent *)
+(* List.Law.bounded.descent *)
 Theorem descent
   : \forall {A : \Universe} {n : \Nat0} {a : A} {l : \List[A]},
       Bounded (\increment n) (a :: l) -> Bounded n l.
 Proof.
   intros A n a l h.
-  match (bounding.inversion h) with | m r end.
+  match (bounded.inversion h) with | m r end.
   match r with | e b end.
   leibniz (Nat0.Law.incrementation.injectivity e) in |- *.
   ipso b.
 Qed.
 
-(* List.Law.bounding.exclusion *)
+(* List.Law.bounded.exclusion *)
 Theorem exclusion
   : \forall {A : \Universe} (a : A) (l : \List[A]), \neg (Bounded Nat0.Zero (a :: l)).
 Proof.
@@ -2076,7 +2089,7 @@ Proof.
   ex h quodlibet.
 Qed.
 
-(* List.Law.bounding.singleton *)
+(* List.Law.bounded.singleton *)
 Theorem singleton
   : \forall {A : \Universe} (p : \Nat) (a : A), Bounded (p \into \Nat0) (a :: []).
 Proof.
@@ -2084,7 +2097,7 @@ Proof.
   ipso \verum.
 Qed.
 
-(* List.Law.bounding.length *)
+(* List.Law.bounded.length *)
 Theorem length
   : \forall {A : \Universe} (l : \List[A]),
         Bounded ((\cardinality l) \into \Nat0) l.
@@ -2100,10 +2113,10 @@ Proof.
       ipso (Nat0.Fast.Law.conversion.incrementation (\cardinality l')).
     }
     leibniz step in |- *.
-    ipso (bounding.ascent _ x l' IH).
+    ipso (bounded.ascent _ x l' IH).
 Qed.
 
-(* List.Law.bounding.extension *)
+(* List.Law.bounded.extension *)
 Theorem extension
   : \forall {A : \Universe} (n : \Nat0) (l : \List[A]), Bounded n l -> Bounded (\increment n) l.
 Proof.
@@ -2113,13 +2126,13 @@ Proof.
   - intros n h.
     ipso \verum.
   - intros n h.
-    match (bounding.inversion h) with | m r end.
+    match (bounded.inversion h) with | m r end.
     match r with | e b end.
     leibniz e in |- *.
-    ipso (bounding.ascent (\increment m) x l' (IH m b)).
+    ipso (bounded.ascent (\increment m) x l' (IH m b)).
 Qed.
 
-(* List.Law.bounding.filtering *)
+(* List.Law.bounded.filtering *)
 Theorem filtering
   : \forall {A : \Universe} (p : A -> \Bool) (n : \Nat0) (l : \List[A]),
       Bounded n l -> Bounded n (filter p l).
@@ -2130,16 +2143,16 @@ Proof.
   - intros n h.
     ipso \verum.
   - intros n h.
-    match (bounding.inversion h) with | m r end.
+    match (bounded.inversion h) with | m r end.
     match r with | e b end.
     leibniz e in |- *.
     leibniz (filtering1.case.recurrence p x l') in |- *.
     match (p x) with | | end.
-    + ipso (bounding.ascent m x (filter p l') (IH m b)).
-    + ipso (bounding.extension m (filter p l') (IH m b)).
+    + ipso (bounded.ascent m x (filter p l') (IH m b)).
+    + ipso (bounded.extension m (filter p l') (IH m b)).
 Qed.
 
-(* List.Law.bounding.order *)
+(* List.Law.bounded.order *)
 Theorem order
   : \forall {A : \Universe} (n : \Nat0) (l : \List[A]),
       Bounded n l -> ((\cardinality l) \into \Nat0 <= n)%n0.
@@ -2150,7 +2163,7 @@ Proof.
   - intros n h.
     ipso (Nat0.Law.order.bottom n).
   - intros n h.
-    match (bounding.inversion h) with | m r end.
+    match (bounded.inversion h) with | m r end.
     match r with | e b end.
     lemma step
       : (\cardinality (x :: l')) \into \Nat0
@@ -2169,7 +2182,57 @@ Proof.
       (Nat0.Law.addition.order.monotonicity 1%n0 ((\cardinality l') \into \Nat0) m (IH m b)).
 Qed.
 
-End bounding. (* List.Law.bounding *)
+(* List.Law.bounded.reflection *)
+Theorem reflection
+  : \forall {A : \Universe} (n : \Nat0.Fast) (l : \List[A]),
+      test.bounded n l = true \Biconditional Bounded (n \into \Nat0) l.
+Proof.
+  intros A n l.
+  extro n.
+  match l with | Nil | Cons a (l' by IH) end by List.induction.
+  - intro n.
+    divide et impera.
+    + intro t.
+      ipso \verum.
+    + intro h.
+      quod idem est.
+  - intro n.
+    match n with | Zero | Positive q end.
+    + lemma zero : (Nat0.Fast.Zero \into \Nat0) = Nat0.Zero.
+      {
+        quod idem est.
+      }
+      leibniz zero in |- *.
+      simpl.
+      divide et impera; quod est absurdum.
+    + lemma step
+        : Nat0.Fast.Positive q
+          = \increment (Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1).
+      {
+        mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in |- *.
+        match (q \into \Nat) with | | r end; quod idem est.
+      }
+      let proof e
+        : (Nat0.Fast.Positive q) \into \Nat0
+          = \increment ((Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1) \into \Nat0)
+        := trans (congru (\into \Nat0), step),
+            (Nat0.Fast.Law.conversion.incrementation
+              (Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1)).
+      leibniz e in |- *.
+      divide et impera.
+      * intro t.
+        let proof rest
+          : test.bounded (Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1) l' = true
+          := t.
+        ipso
+          (bounded.ascent _ a l'
+            (modus aequans (IH (Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1)), rest)).
+      * intro h.
+        let proof b := bounded.descent h.
+        ipso (modus aequans (IH (Nat0.Fast.sub.saturating (Nat0.Fast.Positive q) 1)), b).
+Qed.
+
+End bounded. (* List.Law.bounded *)
 
 End Law2. (* List.Law *)
 Import Law2.

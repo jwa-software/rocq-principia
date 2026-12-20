@@ -176,6 +176,7 @@ The folds, `++`, `List.reverse`, `List.map`, `List.filter`, `List.get`, `List.ta
 | `List.test.any` | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), 𝔹` | whether some element of `l` passes `p` |
 | `List.test.all` | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), 𝔹` | whether every element of `l` passes `p` |
 | `List.test.distinct` | `∀ (A : 𝒰) (D : 𝕊ᵈ A) (l : ℒ[A]), 𝔹` | whether no two elements of `l` are related by the equivalence that `==` decides |
+| `List.test.bounded` | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), 𝔹` | whether `l` has at most `n` elements, `n` a binary number (`Nat0.Fast`); it reads no more than `n + 1` elements |
 | `List.Any` | `∀ (A : 𝒰) (P : A -> 𝒰ₚ) (l : ℒ[A]), 𝒰ₚ` | some element of `l` has the property `P` |
 | `List.All` | `∀ (A : 𝒰) (P : A -> 𝒰ₚ) (l : ℒ[A]), 𝒰ₚ` | every element of `l` has the property `P` |
 | `List.distinct.insert` | `∀ (A : 𝒰) (D : 𝕊ᵈ A) (a : A) (l : ℒ[A]), ℒ[A]` | `a :: l`, in whatever order `l` is, or `l` itself where it holds an element related to `a`: `4` into `5 :: 1 :: 3 :: []` gives `4 :: 5 :: 1 :: 3 :: []`, `3` gives `5 :: 1 :: 3 :: []` |

@@ -383,31 +383,41 @@ Example types_collection_all_computes_list_precedes_cons
 
 Example types_collection_all_delivers_list_bounded
   : forall (A : Type) (a : A) (n : Nat0), List.Bounded (Increment.increment n) (a :: [])%list
-  := fun (A : Type) (a : A) (n : Nat0) . List.Law.bounding.ascent n a []%list \verum.
+  := fun (A : Type) (a : A) (n : Nat0) . List.Law.bounded.ascent n a []%list \verum.
 
-Example types_collection_all_delivers_list_bounding_ascent
+Example types_collection_all_delivers_list_bounded_ascent
   : forall (A : Type) (n : Nat0) (a : A) (l : List A),
       List.Bounded n l -> List.Bounded (Increment.increment n) (a :: l)%list
-  := @List.Law.bounding.ascent.
+  := @List.Law.bounded.ascent.
 
-Example types_collection_all_delivers_list_bounding_inversion
+Example types_collection_all_delivers_list_bounded_inversion
   : forall (A : Type) (n : Nat0) (a : A) (l : List A),
       List.Bounded n (a :: l)%list
       -> forsome (m : Nat0), n = Increment.increment m /\ List.Bounded m l
-  := @List.Law.bounding.inversion.
+  := @List.Law.bounded.inversion.
 
-Example types_collection_all_delivers_list_bounding_descent
+Example types_collection_all_delivers_list_bounded_descent
   : forall (A : Type) (n : Nat0) (a : A) (l : List A),
       List.Bounded (Increment.increment n) (a :: l)%list -> List.Bounded n l
-  := @List.Law.bounding.descent.
+  := @List.Law.bounded.descent.
 
-Example types_collection_all_delivers_list_bounding_exclusion
+Example types_collection_all_delivers_list_bounded_exclusion
   : forall (A : Type) (a : A) (l : List A), ~ List.Bounded 0%n0 (a :: l)%list
-  := @List.Law.bounding.exclusion.
+  := @List.Law.bounded.exclusion.
 
-Example types_collection_all_delivers_list_bounding_singleton
+Example types_collection_all_delivers_list_bounded_singleton
   : forall (A : Type) (p : Nat) (a : A), List.Bounded (p \into \Nat0) (a :: [])%list
-  := @List.Law.bounding.singleton.
+  := @List.Law.bounded.singleton.
+
+Example types_collection_all_computes_list_test_bounded
+  : List.test.bounded 3%nat0_fast_decimal (7%n0 :: 8%n0 :: 9%n0 :: [])%list = true
+    /\ List.test.bounded 2%nat0_fast_decimal (7%n0 :: 8%n0 :: 9%n0 :: [])%list = false
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_list_bounded_reflection
+  : forall (A : Type) (n : Nat0.Fast) (l : List A),
+      List.test.bounded n l = true <-> List.Bounded (n \into \Nat0) l
+  := @List.Law.bounded.reflection.
 
 Example types_collection_all_delivers_tree_binary
   : forall (A : Type) (a : A), Tree.Binary A

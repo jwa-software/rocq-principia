@@ -438,9 +438,9 @@ Proof.
     ipso (modus aequans f, (inside \conj kept)).
 Qed.
 
-Module bounding. (* Graph.Directed.Topological.Law.arranging.bounding *)
+Module bounded. (* Graph.Directed.Topological.Law.arranging.bounded *)
 (* [x :: l] without one of its vertices is bounded where [l] is. *)
-(* Graph.Directed.Topological.Law.arranging.bounding.strictness *)
+(* Graph.Directed.Topological.Law.arranging.bounded.strictness *)
 #[local]
 Lemma strictness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
@@ -470,20 +470,20 @@ Proof.
     apply \beta-reduction to |- *.
     match (x == s) with | true | false end |- q.
     + ipso
-        (List.Law.bounding.filtering
+        (List.Law.bounded.filtering
           (\fun (v : K) . \not (v == s)) fuel (y :: l')
           b).
     + leibniz (List.Law.membership.case.recurrence s x (y :: l')) in c.
       match c with | same | later end.
       * let proof other := modus aequans (Setoid.Decidable.Law.equality.refutation x s), q.
         ex (other (symm same)) quodlibet.
-      * match (List.Law.bounding.inversion b) with | r rest end.
+      * match (List.Law.bounded.inversion b) with | r rest end.
         match rest with | er b' end.
         leibniz er in |- *.
-        ipso (List.Law.bounding.ascent r x (others s (y :: l')) (IH y r later b')).
+        ipso (List.Law.bounded.ascent r x (others s (y :: l')) (IH y r later b')).
 Qed.
 
-End bounding. (* Graph.Directed.Topological.Law.arranging.bounding *)
+End bounded. (* Graph.Directed.Topological.Law.arranging.bounded *)
 
 Module finishing. (* Graph.Directed.Topological.Law.arranging.finishing *)
 
@@ -495,7 +495,7 @@ Proof.
   intros K l b e.
   match l with | | x l' end.
   - ex e quodlibet.
-  - ex (List.Law.bounding.exclusion x l' b) quodlibet.
+  - ex (List.Law.bounded.exclusion x l' b) quodlibet.
 Qed.
 
 (* Graph.Directed.Topological.Law.arranging.finishing.empty *)
@@ -969,8 +969,8 @@ Proof.
               with | inside _ end.
             ipso
               (arranging.finishing.boundedness (others s (x :: l'))
-                (arranging.bounding.strictness s l' x Nat0.Zero inside
-                  (List.Law.bounding.descent (n := Nat0.Zero) b))
+                (arranging.bounded.strictness s l' x Nat0.Zero inside
+                  (List.Law.bounded.descent (n := Nat0.Zero) b))
                 r).
           ++
             quod est absurdum.
@@ -992,8 +992,8 @@ Proof.
               with | inside _ end.
             ipso
               (IH (others s (x :: l')) a
-                (arranging.bounding.strictness s l' x (Nat0.Positive q) inside
-                  (List.Law.bounding.descent (n := Nat0.Positive q) b))
+                (arranging.bounded.strictness s l' x (Nat0.Positive q) inside
+                  (List.Law.bounded.descent (n := Nat0.Positive q) b))
                 r).
           ++
             quod est absurdum.
@@ -1174,7 +1174,7 @@ Proof.
       (Graph.Directed.vertices g).
     {
       leibniz (Graph.Directed.Law.counting.vertices.specification g) in |- *.
-      ipso (List.Law.bounding.length (Graph.Directed.vertices g)).
+      ipso (List.Law.bounded.length (Graph.Directed.vertices g)).
     }
     ipso
       (arranging.completeness g ((\cardinality g) \into \Nat0)
@@ -1230,10 +1230,10 @@ Proof.
   - intros b h n bb.
     match b with | | y b' end.
     + ex h quodlibet.
-    + match (List.Law.bounding.inversion bb) with | p rest end.
+    + match (List.Law.bounded.inversion bb) with | p rest end.
       match rest with | e bb' end.
       leibniz e in |- *.
-      ipso (List.Law.bounding.ascent p x a' (IH b' h p bb')).
+      ipso (List.Law.bounded.ascent p x a' (IH b' h p bb')).
 Qed.
 
 (* Graph.Directed.Topological.Law.lengthening.fitting.totality *)
@@ -1618,11 +1618,11 @@ Proof.
         intros r br hr n bound.
         match r with | | v' r' end.
         + ipso \verum.
-        + match (List.Law.bounding.inversion bound) with | p rest0 end.
+        + match (List.Law.bounded.inversion bound) with | p rest0 end.
           match rest0 with | np bp end.
           leibniz np in |- *.
           match r' with | | x r'' end.
-          * ipso (List.Law.bounding.ascent p v' [] \verum).
+          * ipso (List.Law.bounded.ascent p v' [] \verum).
           * match (Graph.Directed.Law.walking.reverse.inversion br) with | _ rest'' end.
             match rest'' with | exv' br' end.
             let proof vv := Option.Law.some.injectivity hr.
@@ -1642,7 +1642,7 @@ Proof.
                 (longest qx inqx (x :: r'') br' (symm hqx) m
                   (third qx x inqx hqx exv' m bm)).
             }
-            ipso (List.Law.bounding.ascent p v' (x :: r'') (step p bp)).
+            ipso (List.Law.bounded.ascent p v' (x :: r'') (step p bp)).
       - ipso (longest q later).
     }
     lemma e' : order = ((P ++ v :: []) ++ rest').
@@ -1813,9 +1813,9 @@ Proof.
             ((\cardinality (tallest (chain g order []) [])) \into \Nat0)
             (third q inq
               ((\cardinality (tallest (chain g order []) [])) \into \Nat0)
-              (List.Law.bounding.length (tallest (chain g order []) []))).
+              (List.Law.bounded.length (tallest (chain g order []) []))).
       let proof below
-        := List.Law.bounding.order
+        := List.Law.bounded.order
               ((\cardinality (tallest (chain g order []) [])) \into \Nat0)
             (List.reverse (y :: l''))
             bound.

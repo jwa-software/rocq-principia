@@ -294,9 +294,9 @@ Module Law. (* Graph.Directed.Search.Breadth.Law *)
 
 Module layering. (* Graph.Directed.Search.Breadth.Law.layering *)
 
-Module bounding. (* Graph.Directed.Search.Breadth.Law.layering.bounding *)
+Module bounded. (* Graph.Directed.Search.Breadth.Law.layering.bounded *)
 
-(* Graph.Directed.Search.Breadth.Law.layering.bounding.empty *)
+(* Graph.Directed.Search.Breadth.Law.layering.bounded.empty *)
 #[local]
 Lemma empty
   : \forall {K : \Universe} (a : \List[K]) (y : K), List.Bounded Nat0.Zero a -> y \in a -> \Falsum.
@@ -304,13 +304,13 @@ Proof.
   intros K a y b c.
   match a with | | x a' end.
   - ex c quodlibet.
-  - ex (List.Law.bounding.exclusion x a' b) quodlibet.
+  - ex (List.Law.bounded.exclusion x a' b) quodlibet.
 Qed.
 
 (* A list of [x] and what [q] holds fits each bound that [r] meets, where [r]
  * misses [k] and [q] meets it.
  *)
-(* Graph.Directed.Search.Breadth.Law.layering.bounding.exchange *)
+(* Graph.Directed.Search.Breadth.Law.layering.bounded.exchange *)
 #[local]
 Lemma exchange
   : \forall {K : \Universe} (r : \List[K]) (n : \Nat0) (k : \Nat0) (q : \List[K]) (x : K),
@@ -321,21 +321,21 @@ Proof.
   - intros n k q x b nb bq.
     ex (nb \verum) quodlibet.
   - intros n k q x b nb bq.
-    match (List.Law.bounding.inversion b) with | m rest end.
+    match (List.Law.bounded.inversion b) with | m rest end.
     match rest with | nm br end.
     leibniz nm in |- *.
     match q with | | z q' end.
-    + ipso (List.Law.bounding.ascent m x [] \verum).
-    + match (List.Law.bounding.inversion bq) with | j rest' end.
+    + ipso (List.Law.bounded.ascent m x [] \verum).
+    + match (List.Law.bounded.inversion bq) with | j rest' end.
       match rest' with | kj bq' end.
       leibniz kj in nb.
       let proof nb'
         : \neg List.Bounded j r'
-        := \fun (c : List.Bounded j r') . nb (List.Law.bounding.ascent j y r' c).
-      ipso (List.Law.bounding.ascent m x (z :: q') (IH m j q' z br nb' bq')).
+        := \fun (c : List.Bounded j r') . nb (List.Law.bounded.ascent j y r' c).
+      ipso (List.Law.bounded.ascent m x (z :: q') (IH m j q' z br nb' bq')).
 Qed.
 
-(* Graph.Directed.Search.Breadth.Law.layering.bounding.weakening *)
+(* Graph.Directed.Search.Breadth.Law.layering.bounded.weakening *)
 #[local]
 Lemma weakening
   : \forall {K : \Universe} (q : K -> \Bool) (q' : K -> \Bool) (l : \List[K]) (n : \Nat0),
@@ -352,23 +352,23 @@ Proof.
     match (Bool.Law.dichotomy (q' x)) with | t' | f' end.
     + leibniz t' in |- *.
       leibniz (s x t') in h.
-      match (List.Law.bounding.inversion h) with | m rest end.
+      match (List.Law.bounded.inversion h) with | m rest end.
       match rest with | nm b end.
       leibniz nm in |- *.
-      ipso (List.Law.bounding.ascent m x (List.filter q' l') (IH m s b)).
+      ipso (List.Law.bounded.ascent m x (List.filter q' l') (IH m s b)).
     + leibniz f' in |- *.
       match (Bool.Law.dichotomy (q x)) with | t | f end.
       * leibniz t in h.
-        match (List.Law.bounding.inversion h) with | m rest end.
+        match (List.Law.bounded.inversion h) with | m rest end.
         match rest with | nm b end.
         leibniz nm in |- *.
-        ipso (List.Law.bounding.extension m (List.filter q' l') (IH m s b)).
+        ipso (List.Law.bounded.extension m (List.filter q' l') (IH m s b)).
       * leibniz f in h.
         ipso (IH n s h).
 Qed.
 
 (* A filter that drops a vertex the other keeps is bounded one lower. *)
-(* Graph.Directed.Search.Breadth.Law.layering.bounding.shrinking *)
+(* Graph.Directed.Search.Breadth.Law.layering.bounded.shrinking *)
 #[local]
 Lemma shrinking
   : \forall {K : \Universe} (q : K -> \Bool) (q' : K -> \Bool) (l : \List[K]) (y : K) (n : \Nat0),
@@ -394,23 +394,23 @@ Proof.
           ex q'y quodlibet.
         - ipso later.
       }
-      let proof b := List.Law.bounding.descent h.
+      let proof b := List.Law.bounded.descent h.
       lemma inside : y \in List.filter q l'.
       {
         ipso (modus aequans (List.Law.filtering.specification q y l'), (later \conj qy)).
       }
       match (List.filter q l') with | | z k end |- e.
       * ex inside quodlibet.
-      * match (List.Law.bounding.inversion b) with | m rest end.
+      * match (List.Law.bounded.inversion b) with | m rest end.
         match rest with | nm _ end.
         leibniz nm in b |- *.
-        ipso (List.Law.bounding.ascent m x (List.filter q' l') (IH m s later qy q'y b)).
+        ipso (List.Law.bounded.ascent m x (List.filter q' l') (IH m s later qy q'y b)).
     + leibniz f' in |- *.
       match (Bool.Law.dichotomy (q x)) with | t | f end.
       * leibniz t in h.
         ipso
-          (layering.bounding.weakening q q' l' n s
-            (List.Law.bounding.descent h)).
+          (layering.bounded.weakening q q' l' n s
+            (List.Law.bounded.descent h)).
       * leibniz f in h.
         lemma later : y \in l'.
         {
@@ -424,7 +424,7 @@ Proof.
         ipso (IH n s later qy q'y h).
 Qed.
 
-(* Graph.Directed.Search.Breadth.Law.layering.bounding.appending *)
+(* Graph.Directed.Search.Breadth.Law.layering.bounded.appending *)
 #[local]
 Lemma appending
   : \forall {K : \Universe} (a : \List[K]) (x : K) (k : \Nat0),
@@ -433,16 +433,16 @@ Proof.
   intros K a x.
   match a with | | y a' by IH end by List.induction.
   - intros k h.
-    ipso (List.Law.bounding.ascent k x [] \verum).
+    ipso (List.Law.bounded.ascent k x [] \verum).
   - intros k h.
     leibniz (List.Law.concatenation.case.recurrence y a' (x :: [])) in |- *.
-    match (List.Law.bounding.inversion h) with | m rest end.
+    match (List.Law.bounded.inversion h) with | m rest end.
     match rest with | km b end.
     leibniz km in |- *.
-    ipso (List.Law.bounding.ascent (\increment m) y (a' ++ x :: []) (IH m b)).
+    ipso (List.Law.bounded.ascent (\increment m) y (a' ++ x :: []) (IH m b)).
 Qed.
 
-(* Graph.Directed.Search.Breadth.Law.layering.bounding.reversing *)
+(* Graph.Directed.Search.Breadth.Law.layering.bounded.reversing *)
 #[local]
 Lemma reversing
   : \forall {K : \Universe} (l : \List[K]) (n : \Nat0),
@@ -455,13 +455,13 @@ Proof.
     ipso \verum.
   - intros n h.
     leibniz (List.Law.reversing.case.recurrence x l') in |- *.
-    match (List.Law.bounding.inversion h) with | m rest end.
+    match (List.Law.bounded.inversion h) with | m rest end.
     match rest with | nm b end.
     leibniz nm in |- *.
-    ipso (layering.bounding.appending (List.reverse l') x m (IH m b)).
+    ipso (layering.bounded.appending (List.reverse l') x m (IH m b)).
 Qed.
 
-End bounding. (* Graph.Directed.Search.Breadth.Law.layering.bounding *)
+End bounded. (* Graph.Directed.Search.Breadth.Law.layering.bounded *)
 
 Module admitting. (* Graph.Directed.Search.Breadth.Law.layering.admitting *)
 
@@ -1062,7 +1062,7 @@ Proof.
       intro b.
       ex (absent (near r v br hr botr b)) quodlibet.
     }
-    ipso (layering.bounding.exchange r n (Nat0.Positive j) q v bound missing bq).
+    ipso (layering.bounded.exchange r n (Nat0.Positive j) q v bound missing bq).
 Qed.
 
 (* Graph.Directed.Search.Breadth.Law.layering.growth.front *)
@@ -1094,7 +1094,7 @@ Proof.
       match h2 with | qe _ end.
       match (f q0 inq) with | _ bq end.
       leibniz qe in |- *.
-      ipso (List.Law.bounding.ascent (Nat0.Positive j) y q0 bq).
+      ipso (List.Law.bounded.ascent (Nat0.Positive j) y q0 bq).
 Qed.
 
 (* Graph.Directed.Search.Breadth.Law.layering.growth.nearness *)
@@ -1119,7 +1119,7 @@ Proof.
       lemma inside : v \in T.
       {
         ipso (near (v :: []) v br (Identity.reflexivity _) botr
-                (List.Law.bounding.singleton j v)).
+                (List.Law.bounded.singleton j v)).
       }
       ipso (layering.admitting.keeping g (candidates g F) [] T v inside).
     + match (Graph.Directed.Law.walking.reverse.inversion br) with | cv rest end.
@@ -1127,7 +1127,7 @@ Proof.
       leibniz (List.Law.last.invariance v w r'') in botr.
       let proof mw
         := near (w :: r'') w bw (Identity.reflexivity _) botr
-            (List.Law.bounding.descent (n := Nat0.Positive j) bound).
+            (List.Law.bounded.descent (n := Nat0.Positive j) bound).
       match (modus aequans (Map.Avl.Law.membership.specification w T), mw) with
       | introduction p e
       end.
@@ -1236,7 +1236,7 @@ Proof.
       quod idem est.
     }
     ipso
-      (layering.bounding.shrinking (\fun (x : K) . \not (Map.Avl.belongs_to x T))
+      (layering.bounded.shrinking (\fun (x : K) . \not (Map.Avl.belongs_to x T))
         (\fun (x : K) .
           \not (Map.Avl.belongs_to x (\pi_2 (admit g (candidates g F) [] T))))
         (Graph.Directed.vertices g) w n sub inw qw q'w b).
@@ -1371,7 +1371,7 @@ Proof.
                     \conj kept)).
             }
             ex
-              (layering.bounding.empty
+              (layering.bounded.empty
                 (unreached g
                   (\pi_2 (admit g (candidates g (q0 :: F')) [] T)))
                 y none iny)
@@ -1476,14 +1476,14 @@ Proof.
       : List.Bounded (((\cardinality g) \into \Nat0)) (Graph.Directed.vertices g).
     {
       leibniz (Graph.Directed.Law.counting.vertices.specification g) in |- *.
-      ipso (List.Law.bounding.length (Graph.Directed.vertices g)).
+      ipso (List.Law.bounded.length (Graph.Directed.vertices g)).
     }
     lemma inu : u \in Graph.Directed.vertices g.
     {
       ipso (modus aequans (Graph.Directed.Law.vertices.membership u g), m).
     }
     match (((\cardinality g) \into \Nat0)) with | | p end |- ev.
-    + ex (layering.bounding.empty (Graph.Directed.vertices g) u start inu) quodlibet.
+    + ex (layering.bounded.empty (Graph.Directed.vertices g) u start inu) quodlibet.
     + lemma s0 : Sound u g (Map.Avl.insert (u \product (u :: [])) \empty).
       {
         unfold Sound in |- *.
@@ -1503,10 +1503,10 @@ Proof.
         leibniz pu in |- *.
         match r with | | x r' end.
         - ex hr quodlibet.
-        - match (List.Law.bounding.inversion b) with | k rest end.
+        - match (List.Law.bounded.inversion b) with | k rest end.
           match rest with | nk _ end.
           leibniz nk in |- *.
-          ipso (List.Law.bounding.ascent k u [] \verum).
+          ipso (List.Law.bounded.ascent k u [] \verum).
       }
       lemma f0
         : Front ((u :: []) :: [])
@@ -1522,7 +1522,7 @@ Proof.
             ipso
               ((refl _) \conj
                 (Map.Avl.Law.insertion.retrieval u (u :: []) \empty)).
-          + ipso (List.Law.bounding.singleton Nat.One u).
+          + ipso (List.Law.bounded.singleton Nat.One u).
         - ex none quodlibet.
       }
       lemma n0
@@ -1543,8 +1543,8 @@ Proof.
                 (Map.Avl.Law.insertion.membership u u (u :: []) \empty),
                 ((refl u) \disj _)).
           + ex
-              (List.Law.bounding.exclusion w r''
-                (List.Law.bounding.descent (n := Nat0.Zero) b))
+              (List.Law.bounded.exclusion w r''
+                (List.Law.bounded.descent (n := Nat0.Zero) b))
               quodlibet.
       }
       lemma o0
@@ -1568,7 +1568,7 @@ Proof.
       {
         intros q inq.
         ipso
-          (List.Law.bounding.filtering
+          (List.Law.bounded.filtering
             (\fun (x : K) .
               \not (Map.Avl.belongs_to x
                   (Map.Avl.insert (u \product (u :: [])) \empty)))
@@ -1720,10 +1720,10 @@ Proof.
     let proof bound
       := least v p f (List.reverse l) br hr botr
           (((\cardinality l) \into \Nat0))
-          (layering.bounding.reversing l (((\cardinality l) \into \Nat0))
-            (List.Law.bounding.length l)).
+          (layering.bounded.reversing l (((\cardinality l) \into \Nat0))
+            (List.Law.bounded.length l)).
     let proof order
-      := List.Law.bounding.order (((\cardinality l) \into \Nat0)) p bound.
+      := List.Law.bounded.order (((\cardinality l) \into \Nat0)) p bound.
     match (sound v p f) with | hp _ end.
     match p with | | x p' end.
     + ex hp quodlibet.
@@ -1838,11 +1838,11 @@ Proof.
     let proof bound
       := least v p f (List.reverse l') br hr botr
           (((\cardinality l') \into \Nat0))
-          (layering.bounding.reversing l' (((\cardinality l') \into \Nat0))
-            (List.Law.bounding.length l')).
+          (layering.bounded.reversing l' (((\cardinality l') \into \Nat0))
+            (List.Law.bounded.length l')).
     let proof order
-      := List.Law.bounding.order (((\cardinality l') \into \Nat0)) (List.reverse p)
-          (layering.bounding.reversing p (((\cardinality l') \into \Nat0)) bound).
+      := List.Law.bounded.order (((\cardinality l') \into \Nat0)) (List.reverse p)
+          (layering.bounded.reversing p (((\cardinality l') \into \Nat0)) bound).
     ipso
       (modus aequans
         (Nat0.Fast.Law.conversion.reflexive.order (\cardinality (List.reverse p))
