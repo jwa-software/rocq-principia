@@ -514,7 +514,7 @@ Example coding_all_delivers_json_selection_name
 
 Example coding_all_delivers_json_selection_index
   : forall (i : Nat0.Fast) (l : List Json),
-      Json.select (Json.Selector.Index i :: [])%list (Json.Array l) = List.nth i l
+      Json.select (Json.Selector.Index i :: [])%list (Json.Array l) = List.get i l
   := Json.Law.selection.index.
 
 Example coding_all_delivers_json_test_null_of_null

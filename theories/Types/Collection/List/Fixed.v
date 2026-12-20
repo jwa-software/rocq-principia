@@ -266,7 +266,7 @@ Instance List_into_option_list_fixed
 (* List.Fixed.get *)
 (* [\forall {n : \Nat0} {A : \Universe}, \Nat0.Fast -> \List.Fixed[n, A] -> Option A] *)
 Definition get := \fun {n : \Nat0} {A : \Universe} (i : \Nat0.Fast) (x : \List.Fixed[n, A]) .
-  List.nth i (x \into \List[A]).
+  List.get i (x \into \List[A]).
 
 (* List.Fixed.equal_to *)
 (* [\forall {n : \Nat0} {A : \Universe}, (A -> A -> \Bool) -> \List.Fixed[n, A] -> \List.Fixed[n, A]

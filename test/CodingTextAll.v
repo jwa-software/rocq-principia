@@ -427,20 +427,20 @@ Example coding_text_all_computes_ascii_string_case
     /\ Ascii.String.case.en.lower "Hello, World"%a = "hello, world"%a
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
-Example coding_text_all_delivers_ascii_string_indexing_specification
+Example coding_text_all_delivers_ascii_string_getting_specification
   : forall (s : Ascii.String) (i : Nat0.Fast),
       (forsome (c : Ascii), Ascii.String.get s i = Some c) <-> (i < Ascii.String.length s)%nat0_fast
-  := Ascii.String.Law.indexing.specification.
+  := Ascii.String.Law.getting.specification.
 
-Example coding_text_all_delivers_ascii_string_indexing_left
+Example coding_text_all_delivers_ascii_string_getting_left
   : forall (s : Ascii.String) (t : Ascii.String) (i : Nat0.Fast),
       (i < Ascii.String.length s)%nat0_fast -> Ascii.String.get (s ++ t)%a i = Ascii.String.get s i
-  := Ascii.String.Law.indexing.left.invariance.
+  := Ascii.String.Law.getting.left.invariance.
 
-Example coding_text_all_delivers_ascii_string_indexing_right
+Example coding_text_all_delivers_ascii_string_getting_right
   : forall (s : Ascii.String) (t : Ascii.String) (i : Nat0.Fast),
       Ascii.String.get (s ++ t)%a (Ascii.String.length s + i)%nat0_fast = Ascii.String.get t i
-  := Ascii.String.Law.indexing.right.translation.
+  := Ascii.String.Law.getting.right.translation.
 
 Example coding_text_all_delivers_ascii_string_substring_identity
   : forall (s : Ascii.String), Ascii.String.substring s Nat0.Fast.Zero (Ascii.String.length s) = s
@@ -1196,20 +1196,20 @@ Example coding_text_all_computes_utf8_string_case_beyond_ascii
     = (("A"%utf8c :: Utf8.TwoBytes 0xc3%byte 0xa9%byte \verum :: [])%list \into Utf8.String)
   := Identity.reflexivity _.
 
-Example coding_text_all_delivers_utf8_string_indexing_specification
+Example coding_text_all_delivers_utf8_string_getting_specification
   : forall (s : Utf8.String) (i : Nat0.Fast),
       (forsome (c : Utf8), Utf8.String.get s i = Some c) <-> (i < Utf8.String.length s)%nat0_fast
-  := Utf8.String.Law.indexing.specification.
+  := Utf8.String.Law.getting.specification.
 
-Example coding_text_all_delivers_utf8_string_indexing_left
+Example coding_text_all_delivers_utf8_string_getting_left
   : forall (s : Utf8.String) (t : Utf8.String) (i : Nat0.Fast),
       (i < Utf8.String.length s)%nat0_fast -> Utf8.String.get (s ++ t)%utf8 i = Utf8.String.get s i
-  := Utf8.String.Law.indexing.left.invariance.
+  := Utf8.String.Law.getting.left.invariance.
 
-Example coding_text_all_delivers_utf8_string_indexing_right
+Example coding_text_all_delivers_utf8_string_getting_right
   : forall (s : Utf8.String) (t : Utf8.String) (i : Nat0.Fast),
       Utf8.String.get (s ++ t)%utf8 (Utf8.String.length s + i)%nat0_fast = Utf8.String.get t i
-  := Utf8.String.Law.indexing.right.translation.
+  := Utf8.String.Law.getting.right.translation.
 
 Example coding_text_all_delivers_utf8_string_substring_identity
   : forall (s : Utf8.String), Utf8.String.substring s Nat0.Fast.Zero (Utf8.String.length s) = s

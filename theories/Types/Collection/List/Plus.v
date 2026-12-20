@@ -268,19 +268,21 @@ Definition bind := \fun {A : \Universe} {B : \Universe} (x : \List.Plus[A]) (f :
 Definition ap := \fun {A : \Universe} {B : \Universe} (fs : \List.Plus[A -> B]) (x : \List.Plus[A]) .
   bind fs (\fun (f : A -> B) . map f x).
 
-Module maximum. (* List.Plus.maximum *)
+Module get. (* List.Plus.get *)
+
+Module maximum. (* List.Plus.get.maximum *)
 
 (* The greatest element under [ordering], with no [Option] around it: every value
  * of this type carries one. [ordering a b] answers whether [a] may precede [b],
- * as it does for [List.insert.via] and [List.sort.insertion.via].
+ * as it does for [List.insert.under] and [List.sort.insertion.under].
  *)
 (* The elements are taken from the last, each kept when [ordering] does not let
  * it precede the greatest so far, in one pass of [fold.left] over the reversed
  * list.
  *)
-(* List.Plus.maximum.via *)
+(* List.Plus.get.maximum.under *)
 (* [\forall {A : \Universe}, (A -> A -> \Bool) -> \List.Plus[A] -> A] *)
-Definition via := \fun {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.Plus[A]) .
+Definition under := \fun {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.Plus[A]) .
   match reverse x with
   | Singleton a => a
   | Cons a x' =>
@@ -293,10 +295,10 @@ Definition via := \fun {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.P
         a x'
   end.
 
-End maximum. (* List.Plus.maximum *)
+End maximum. (* List.Plus.get.maximum *)
 
 (* The greatest element of [x] by the order of the elements. *)
-(* List.Plus.maximum *)
+(* List.Plus.get.maximum *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered R -> \List.Plus[A] -> A]
  *)
@@ -304,16 +306,16 @@ Definition maximum
   :=
     \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : \List.Plus[A]) .
-  maximum.via (\precedes_or_equal_to) x.
+  get.maximum.under (\precedes_or_equal_to) x.
 
-Module minimum. (* List.Plus.minimum *)
+Module minimum. (* List.Plus.get.minimum *)
 
 (* The elements are taken from the last, each kept when [ordering] lets it
  * precede the least so far, in one pass of [fold.left] over the reversed list.
  *)
-(* List.Plus.minimum.via *)
+(* List.Plus.get.minimum.under *)
 (* [\forall {A : \Universe}, (A -> A -> \Bool) -> \List.Plus[A] -> A] *)
-Definition via := \fun {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.Plus[A]) .
+Definition under := \fun {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.Plus[A]) .
   match reverse x with
   | Singleton a => a
   | Cons a x' =>
@@ -326,10 +328,10 @@ Definition via := \fun {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.P
         a x'
   end.
 
-End minimum. (* List.Plus.minimum *)
+End minimum. (* List.Plus.get.minimum *)
 
 (* The least element of [x] by the order of the elements. *)
-(* List.Plus.minimum *)
+(* List.Plus.get.minimum *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered R -> \List.Plus[A] -> A]
  *)
@@ -337,7 +339,9 @@ Definition minimum
   :=
     \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : \List.Plus[A]) .
-  minimum.via (\precedes_or_equal_to) x.
+  get.minimum.under (\precedes_or_equal_to) x.
+
+End get. (* List.Plus.get *)
 
 (* Whether [x] precedes [y] lexicographically, read on the lists of their elements. *)
 (* List.Plus.precedes *)
@@ -1356,24 +1360,26 @@ Qed.
 
 End application. (* List.Plus.Law.application *)
 
-Module maximum. (* List.Plus.Law.maximum *)
+Module getting. (* List.Plus.Law.getting *)
 
-Module via. (* List.Plus.Law.maximum.via *)
+Module maximum. (* List.Plus.Law.getting.maximum *)
 
-Module case. (* List.Plus.Law.maximum.via.case *)
+Module under. (* List.Plus.Law.getting.maximum.under *)
+
+Module case. (* List.Plus.Law.getting.maximum.under.case *)
 
 (* Taking the maximum of [a :: x] compares [a] with the maximum of [x]. *)
-(* List.Plus.Law.maximum.via.case.recurrence *)
+(* List.Plus.Law.getting.maximum.under.case.recurrence *)
 Theorem recurrence
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (a : A) (x : \List.Plus[A]),
-      maximum.via ordering (a :: x)
-      = match ordering a (maximum.via ordering x) with
-        | true  => maximum.via ordering x
+      get.maximum.under ordering (a :: x)
+      = match ordering a (get.maximum.under ordering x) with
+        | true  => get.maximum.under ordering x
         | false => a
         end.
 Proof.
   intros A ordering a x.
-  apply \delta-reduction maximum.via to |- *.
+  apply \delta-reduction get.maximum.under to |- *.
   apply \beta-reduction to |- *.
   leibniz (reversing.case.recurrence a x) in |- *.
   match (reverse x) with | c | c r end.
@@ -1388,20 +1394,20 @@ Proof.
     quod idem est.
 Qed.
 
-End case. (* List.Plus.Law.maximum.via.case *)
+End case. (* List.Plus.Law.getting.maximum.under.case *)
 
 (* Neither law below needs a premise that the list is non-empty, nor reads a
  * [Some]: what [List] states around an [Option] is stated here about the
  * element itself.
  *)
-(* List.Plus.Law.maximum.via.bound *)
+(* List.Plus.Law.getting.maximum.under.bound *)
 Theorem bound
   : \forall {A : \Universe} {ordering : A -> A -> \Bool},
       (\forall (a : A) (b : A), ordering a b = true \Disjunction ordering b a = true) ->
       (\forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
       \forall (x : \List.Plus[A]) (a : A),
-        a \in x -> ordering a (maximum.via ordering x) = true.
+        a \in x -> ordering a (get.maximum.under ordering x) = true.
 Proof.
   intros A ordering total transitive x.
   match x with | b | b x' by IH end by Plus.induction.
@@ -1411,8 +1417,8 @@ Proof.
     ipso (List.Law.comparison.reflexivity total b).
   - intros a h.
     leibniz (membership.case.recurrence a b x') in h.
-    leibniz (maximum.via.case.recurrence ordering b x') in |- *.
-    match (ordering b (maximum.via ordering x')) with end |- s.
+    leibniz (getting.maximum.under.case.recurrence ordering b x') in |- *.
+    match (ordering b (get.maximum.under ordering x')) with end |- s.
     + match h with | e | m end.
       * leibniz e in |- *.
         ipso s.
@@ -1421,64 +1427,64 @@ Proof.
       match h with | e | m end.
       * leibniz e in |- *.
         ipso (List.Law.comparison.reflexivity total b).
-      * ipso (transitive a (maximum.via ordering x') b (IH a m) ha).
+      * ipso (transitive a (get.maximum.under ordering x') b (IH a m) ha).
 Qed.
 
-(* List.Plus.Law.maximum.via.membership *)
+(* List.Plus.Law.getting.maximum.under.membership *)
 Theorem membership
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.Plus[A]),
-      maximum.via ordering x \in x.
+      get.maximum.under ordering x \in x.
 Proof.
   intros A ordering x.
   match x with | b | b x' by IH end by Plus.induction; try? [quod idem est].
-  leibniz (maximum.via.case.recurrence ordering b x') in |- *.
-  match (ordering b (maximum.via ordering x')) with end |- s.
+  leibniz (getting.maximum.under.case.recurrence ordering b x') in |- *.
+  match (ordering b (get.maximum.under ordering x')) with end |- s.
   - ipso (_ \disj IH).
   - ipso ((refl b) \disj _).
 Qed.
 
-End via. (* List.Plus.Law.maximum.via *)
+End under. (* List.Plus.Law.getting.maximum.under *)
 
-(* List.Plus.Law.maximum.bound *)
+(* List.Plus.Law.getting.maximum.bound *)
 Theorem bound
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : \List.Plus[A]) (a : A),
-      a \in x -> (a \precedes_or_equal_to (maximum x)) = true.
+      a \in x -> (a \precedes_or_equal_to (get.maximum x)) = true.
 Proof.
   intros A E R O x a.
-  ipso (maximum.via.bound Ordered.Law.order.totality Ordered.Law.order.transitivity x a).
+  ipso (getting.maximum.under.bound Ordered.Law.order.totality Ordered.Law.order.transitivity x a).
 Qed.
 
-(* List.Plus.Law.maximum.membership *)
+(* List.Plus.Law.getting.maximum.membership *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : \List.Plus[A]),
-      maximum x \in x.
+      get.maximum x \in x.
 Proof.
   intros A E R O x.
-  ipso (maximum.via.membership (\precedes_or_equal_to) x).
+  ipso (getting.maximum.under.membership (\precedes_or_equal_to) x).
 Qed.
 
-End maximum. (* List.Plus.Law.maximum *)
+End maximum. (* List.Plus.Law.getting.maximum *)
 
-Module minimum. (* List.Plus.Law.minimum *)
+Module minimum. (* List.Plus.Law.getting.minimum *)
 
-Module via. (* List.Plus.Law.minimum.via *)
+Module under. (* List.Plus.Law.getting.minimum.under *)
 
-Module case. (* List.Plus.Law.minimum.via.case *)
+Module case. (* List.Plus.Law.getting.minimum.under.case *)
 
 (* Taking the minimum of [a :: x] compares [a] with the minimum of [x]. *)
-(* List.Plus.Law.minimum.via.case.recurrence *)
+(* List.Plus.Law.getting.minimum.under.case.recurrence *)
 Theorem recurrence
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (a : A) (x : \List.Plus[A]),
-      minimum.via ordering (a :: x)
-      = match ordering a (minimum.via ordering x) with
+      get.minimum.under ordering (a :: x)
+      = match ordering a (get.minimum.under ordering x) with
         | true  => a
-        | false => minimum.via ordering x
+        | false => get.minimum.under ordering x
         end.
 Proof.
   intros A ordering a x.
-  apply \delta-reduction minimum.via to |- *.
+  apply \delta-reduction get.minimum.under to |- *.
   apply \beta-reduction to |- *.
   leibniz (reversing.case.recurrence a x) in |- *.
   match (reverse x) with | c | c r end.
@@ -1493,16 +1499,16 @@ Proof.
     quod idem est.
 Qed.
 
-End case. (* List.Plus.Law.minimum.via.case *)
+End case. (* List.Plus.Law.getting.minimum.under.case *)
 
-(* List.Plus.Law.minimum.via.bound *)
+(* List.Plus.Law.getting.minimum.under.bound *)
 Theorem bound
   : \forall {A : \Universe} {ordering : A -> A -> \Bool},
       (\forall (a : A) (b : A), ordering a b = true \Disjunction ordering b a = true) ->
       (\forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
       \forall (x : \List.Plus[A]) (a : A),
-        a \in x -> ordering (minimum.via ordering x) a = true.
+        a \in x -> ordering (get.minimum.under ordering x) a = true.
 Proof.
   intros A ordering total transitive x.
   match x with | b | b x' by IH end by Plus.induction.
@@ -1512,12 +1518,12 @@ Proof.
     ipso (List.Law.comparison.reflexivity total b).
   - intros a h.
     leibniz (membership.case.recurrence a b x') in h.
-    leibniz (minimum.via.case.recurrence ordering b x') in |- *.
-    match (ordering b (minimum.via ordering x')) with end |- s.
+    leibniz (getting.minimum.under.case.recurrence ordering b x') in |- *.
+    match (ordering b (get.minimum.under ordering x')) with end |- s.
     + match h with | e | m end.
       * leibniz e in |- *.
         ipso (List.Law.comparison.reflexivity total b).
-      * ipso (transitive b (minimum.via ordering x') a s (IH a m)).
+      * ipso (transitive b (get.minimum.under ordering x') a s (IH a m)).
     + let proof ha := List.Law.comparison.contraposition total s.
       match h with | e | m end.
       * leibniz e in |- *.
@@ -1525,42 +1531,44 @@ Proof.
       * ipso (IH a m).
 Qed.
 
-(* List.Plus.Law.minimum.via.membership *)
+(* List.Plus.Law.getting.minimum.under.membership *)
 Theorem membership
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.Plus[A]),
-      minimum.via ordering x \in x.
+      get.minimum.under ordering x \in x.
 Proof.
   intros A ordering x.
   match x with | b | b x' by IH end by Plus.induction; try? [quod idem est].
-  leibniz (minimum.via.case.recurrence ordering b x') in |- *.
-  match (ordering b (minimum.via ordering x')) with end |- s.
+  leibniz (getting.minimum.under.case.recurrence ordering b x') in |- *.
+  match (ordering b (get.minimum.under ordering x')) with end |- s.
   - ipso ((refl b) \disj _).
   - ipso (_ \disj IH).
 Qed.
 
-End via. (* List.Plus.Law.minimum.via *)
+End under. (* List.Plus.Law.getting.minimum.under *)
 
-(* List.Plus.Law.minimum.bound *)
+(* List.Plus.Law.getting.minimum.bound *)
 Theorem bound
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : \List.Plus[A]) (a : A),
-      a \in x -> ((minimum x) \precedes_or_equal_to a) = true.
+      a \in x -> ((get.minimum x) \precedes_or_equal_to a) = true.
 Proof.
   intros A E R O x a.
-  ipso (minimum.via.bound Ordered.Law.order.totality Ordered.Law.order.transitivity x a).
+  ipso (getting.minimum.under.bound Ordered.Law.order.totality Ordered.Law.order.transitivity x a).
 Qed.
 
-(* List.Plus.Law.minimum.membership *)
+(* List.Plus.Law.getting.minimum.membership *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : \List.Plus[A]),
-      minimum x \in x.
+      get.minimum x \in x.
 Proof.
   intros A E R O x.
-  ipso (minimum.via.membership (\precedes_or_equal_to) x).
+  ipso (getting.minimum.under.membership (\precedes_or_equal_to) x).
 Qed.
 
-End minimum. (* List.Plus.Law.minimum *)
+End minimum. (* List.Plus.Law.getting.minimum *)
+
+End getting. (* List.Plus.Law.getting *)
 
 Module conversion. (* List.Plus.Law.conversion *)
 
@@ -1745,71 +1753,75 @@ Proof.
       quod idem est.
 Qed.
 
+Module get. (* List.Plus.Law.conversion.get *)
+
 (* The [Option] that [List]'s extrema carry is about emptiness and nothing
  * else: on a list that came from here it is always a [Some], and what it
  * wraps is the answer this type gives outright.
  *)
-Module maximum. (* List.Plus.Law.conversion.maximum *)
+Module maximum. (* List.Plus.Law.conversion.get.maximum *)
 
-(* List.Plus.Law.conversion.maximum.via *)
-Theorem via
+(* List.Plus.Law.conversion.get.maximum.under *)
+Theorem under
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.Plus[A]),
-      List.maximum.via ordering (x \into \List[A]) = Some (List.Plus.maximum.via ordering x).
+      List.get.maximum.under ordering (x \into \List[A]) = Some (List.Plus.get.maximum.under ordering x).
 Proof.
   intros A ordering x.
   match x with | a | a x' by IH end by Plus.induction; try? [quod idem est].
   leibniz
     -> (conversion.into.list.case.recurrence a x'),
-    -> (maximum.via.case.recurrence ordering a x')
+    -> (getting.maximum.under.case.recurrence ordering a x')
     in |- *.
-  leibniz (List.Law.maximum.via.case.recurrence ordering a (x' \into \List[A])) in |- *.
+  leibniz (List.Law.getting.maximum.under.case.recurrence ordering a (x' \into \List[A])) in |- *.
   leibniz IH in |- *.
   apply \iota-reduction to |- *.
-  match (ordering a (List.Plus.maximum.via ordering x')) with end |- s; quod idem est.
+  match (ordering a (List.Plus.get.maximum.under ordering x')) with end |- s; quod idem est.
 Qed.
 
-End maximum. (* List.Plus.Law.conversion.maximum *)
+End maximum. (* List.Plus.Law.conversion.get.maximum *)
 
-(* List.Plus.Law.conversion.maximum *)
+(* List.Plus.Law.conversion.get.maximum *)
 Theorem maximum
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : \List.Plus[A]),
-      List.maximum (x \into \List[A]) = Some (maximum x).
+      List.get.maximum (x \into \List[A]) = Some (get.maximum x).
 Proof.
   intros A E R O x.
-  ipso (conversion.maximum.via (\precedes_or_equal_to) x).
+  ipso (conversion.get.maximum.under (\precedes_or_equal_to) x).
 Qed.
 
-Module minimum. (* List.Plus.Law.conversion.minimum *)
+Module minimum. (* List.Plus.Law.conversion.get.minimum *)
 
-(* List.Plus.Law.conversion.minimum.via *)
-Theorem via
+(* List.Plus.Law.conversion.get.minimum.under *)
+Theorem under
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.Plus[A]),
-      List.minimum.via ordering (x \into \List[A]) = Some (List.Plus.minimum.via ordering x).
+      List.get.minimum.under ordering (x \into \List[A]) = Some (List.Plus.get.minimum.under ordering x).
 Proof.
   intros A ordering x.
   match x with | a | a x' by IH end by Plus.induction; try? [quod idem est].
   leibniz
     -> (conversion.into.list.case.recurrence a x'),
-    -> (minimum.via.case.recurrence ordering a x')
+    -> (getting.minimum.under.case.recurrence ordering a x')
     in |- *.
-  leibniz (List.Law.minimum.via.case.recurrence ordering a (x' \into \List[A])) in |- *.
+  leibniz (List.Law.getting.minimum.under.case.recurrence ordering a (x' \into \List[A])) in |- *.
   leibniz IH in |- *.
   apply \iota-reduction to |- *.
-  match (ordering a (List.Plus.minimum.via ordering x')) with end |- s; quod idem est.
+  match (ordering a (List.Plus.get.minimum.under ordering x')) with end |- s; quod idem est.
 Qed.
 
-End minimum. (* List.Plus.Law.conversion.minimum *)
+End minimum. (* List.Plus.Law.conversion.get.minimum *)
 
-(* List.Plus.Law.conversion.minimum *)
+(* List.Plus.Law.conversion.get.minimum *)
 Theorem minimum
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : \List.Plus[A]),
-      List.minimum (x \into \List[A]) = Some (minimum x).
+      List.get.minimum (x \into \List[A]) = Some (get.minimum x).
 Proof.
   intros A E R O x.
-  ipso (conversion.minimum.via (\precedes_or_equal_to) x).
+  ipso (conversion.get.minimum.under (\precedes_or_equal_to) x).
 Qed.
+
+End get. (* List.Plus.Law.conversion.get *)
 
 End conversion. (* List.Plus.Law.conversion *)
 

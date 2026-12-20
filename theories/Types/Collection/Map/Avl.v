@@ -1641,8 +1641,10 @@ Definition extend
   | Some _ => m
   end.
 
+Module get. (* Map.Avl.get *)
+
 (* The pair with the smallest key; [None] on the empty map. *)
-(* Map.Avl.minimum *)
+(* Map.Avl.get.minimum *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> \forall {V : \Universe}, Avl K V -> Option (K \Product V)]
  *)
@@ -1650,10 +1652,10 @@ Definition minimum
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe}
                       (m : Avl K V) .
-  Tree.Avl.minimum (m \into Tree.Avl (K \Product V)).
+  Tree.Avl.get.minimum (m \into Tree.Avl (K \Product V)).
 
 (* The pair with the greatest key; [None] on the empty map. *)
-(* Map.Avl.maximum *)
+(* Map.Avl.get.maximum *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> \forall {V : \Universe}, Avl K V -> Option (K \Product V)]
  *)
@@ -1661,7 +1663,9 @@ Definition maximum
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe}
                       (m : Avl K V) .
-  Tree.Avl.maximum (m \into Tree.Avl (K \Product V)).
+  Tree.Avl.get.maximum (m \into Tree.Avl (K \Product V)).
+
+End get. (* Map.Avl.get *)
 
 (* The pair whose key is the greatest at or below [k]; [None] where every key
  * is above [k].
@@ -3392,19 +3396,21 @@ Proof.
     ex found quodlibet.
 Qed.
 
-Module minimum. (* Map.Avl.Law.minimum *)
+Module getting. (* Map.Avl.Law.getting *)
 
-Module absence. (* Map.Avl.Law.minimum.absence *)
+Module minimum. (* Map.Avl.Law.getting.minimum *)
 
-(* Map.Avl.Law.minimum.absence.specification *)
+Module absence. (* Map.Avl.Law.getting.minimum.absence *)
+
+(* Map.Avl.Law.getting.minimum.absence.specification *)
 Theorem specification
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (m : Avl K V),
-      minimum m = None \Biconditional (\forall (k : K), find k m = None).
+      get.minimum m = None \Biconditional (\forall (k : K), find k m = None).
 Proof.
   intros K E V R O m.
   let proof lookup
-    := Tree.Avl.Law.minimum.absence.specification (m \into Tree.Avl (K \Product V)).
+    := Tree.Avl.Law.getting.minimum.absence.specification (m \into Tree.Avl (K \Product V)).
   divide et impera.
   - intro e.
     modus aequans lookup, e |- empty.
@@ -3414,13 +3420,13 @@ Proof.
     ipso (modus aequans lookup, &empty).
 Qed.
 
-End absence. (* Map.Avl.Law.minimum.absence *)
+End absence. (* Map.Avl.Law.getting.minimum.absence *)
 
-(* Map.Avl.Law.minimum.specification *)
+(* Map.Avl.Law.getting.minimum.specification *)
 Theorem specification
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m : Avl K V),
-      minimum m = Some (k \product v)
+      get.minimum m = Some (k \product v)
       \Biconditional find k m = Some v
           \Conjunction (\forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive R k j).
 Proof.
@@ -3430,7 +3436,7 @@ Proof.
     := \fun (j : K) (w : V) .
         tree.search.specification j w (m \into Tree.Avl (K \Product V)) o.
   let proof lookup
-    := Tree.Avl.Law.minimum.specification
+    := Tree.Avl.Law.getting.minimum.specification
         \pi_1 (k \product v) (m \into Tree.Avl (K \Product V)) o.
   divide et impera.
   - intro e.
@@ -3461,21 +3467,21 @@ Proof.
     ipso (modus aequans lookup, (c \conj least')).
 Qed.
 
-End minimum. (* Map.Avl.Law.minimum *)
+End minimum. (* Map.Avl.Law.getting.minimum *)
 
-Module maximum. (* Map.Avl.Law.maximum *)
+Module maximum. (* Map.Avl.Law.getting.maximum *)
 
-Module absence. (* Map.Avl.Law.maximum.absence *)
+Module absence. (* Map.Avl.Law.getting.maximum.absence *)
 
-(* Map.Avl.Law.maximum.absence.specification *)
+(* Map.Avl.Law.getting.maximum.absence.specification *)
 Theorem specification
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (m : Avl K V),
-      maximum m = None \Biconditional (\forall (k : K), find k m = None).
+      get.maximum m = None \Biconditional (\forall (k : K), find k m = None).
 Proof.
   intros K E V R O m.
   let proof lookup
-    := Tree.Avl.Law.maximum.absence.specification (m \into Tree.Avl (K \Product V)).
+    := Tree.Avl.Law.getting.maximum.absence.specification (m \into Tree.Avl (K \Product V)).
   divide et impera.
   - intro e.
     modus aequans lookup, e |- empty.
@@ -3485,13 +3491,13 @@ Proof.
     ipso (modus aequans lookup, &empty).
 Qed.
 
-End absence. (* Map.Avl.Law.maximum.absence *)
+End absence. (* Map.Avl.Law.getting.maximum.absence *)
 
-(* Map.Avl.Law.maximum.specification *)
+(* Map.Avl.Law.getting.maximum.specification *)
 Theorem specification
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m : Avl K V),
-      maximum m = Some (k \product v)
+      get.maximum m = Some (k \product v)
       \Biconditional find k m = Some v
           \Conjunction (\forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive R j k).
 Proof.
@@ -3501,7 +3507,7 @@ Proof.
     := \fun (j : K) (w : V) .
         tree.search.specification j w (m \into Tree.Avl (K \Product V)) o.
   let proof lookup
-    := Tree.Avl.Law.maximum.specification
+    := Tree.Avl.Law.getting.maximum.specification
         \pi_1 (k \product v) (m \into Tree.Avl (K \Product V)) o.
   divide et impera.
   - intro e.
@@ -3532,7 +3538,9 @@ Proof.
     ipso (modus aequans lookup, (c \conj greatest')).
 Qed.
 
-End maximum. (* Map.Avl.Law.maximum *)
+End maximum. (* Map.Avl.Law.getting.maximum *)
+
+End getting. (* Map.Avl.Law.getting *)
 
 Module floor. (* Map.Avl.Law.floor *)
 

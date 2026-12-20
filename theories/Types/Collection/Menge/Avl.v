@@ -305,27 +305,31 @@ Notation "( -- )" := Menge.Avl.difference (only parsing)
 Notation "( \difference )" := Menge.Avl.difference (only parsing)
   : principia_menge_avl_scope.
 
+Module get. (* Menge.Avl.get *)
+
 (* The smallest element; [None] on the empty set. *)
-(* Menge.Avl.minimum *)
+(* Menge.Avl.get.minimum *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *   Ordered R -> Menge.Avl A -> Option A]
  *)
 Definition minimum
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A) .
   match s with
-  | Menge.Avl.introduction m => \pi_1 \map (Map.Avl.minimum m)
+  | Menge.Avl.introduction m => \pi_1 \map (Map.Avl.get.minimum m)
   end.
 
 (* The greatest element; [None] on the empty set. *)
-(* Menge.Avl.maximum *)
+(* Menge.Avl.get.maximum *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *   Ordered R -> Menge.Avl A -> Option A]
  *)
 Definition maximum
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A) .
   match s with
-  | Menge.Avl.introduction m => \pi_1 \map (Map.Avl.maximum m)
+  | Menge.Avl.introduction m => \pi_1 \map (Map.Avl.get.maximum m)
   end.
+
+End get. (* Menge.Avl.get *)
 
 (* The greatest element at or below [a]; [None] where every element is above [a]. *)
 (* Menge.Avl.floor *)

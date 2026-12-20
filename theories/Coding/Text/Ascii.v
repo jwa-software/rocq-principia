@@ -1010,7 +1010,7 @@ End case. (* Ascii.String.case *)
  *)
 (* Ascii.String.get *)
 (* [String -> \Nat0.Fast -> Option Ascii] *)
-Definition get := \fun (s : String) (i : \Nat0.Fast) . List.nth i (s \into \List[Ascii]).
+Definition get := \fun (s : String) (i : \Nat0.Fast) . List.get i (s \into \List[Ascii]).
 
 (* The [len] characters of [s] from position [start], fewer where [s] ends
  * sooner.
@@ -1914,9 +1914,9 @@ End en. (* Ascii.String.Law.casing.en *)
 
 End casing. (* Ascii.String.Law.casing *)
 
-Module indexing. (* Ascii.String.Law.indexing *)
+Module getting. (* Ascii.String.Law.getting *)
 
-(* Ascii.String.Law.indexing.specification *)
+(* Ascii.String.Law.getting.specification *)
 Theorem specification
   : \forall (s : String) (i : \Nat0.Fast),
       (\forsome (c : Ascii), get s i = Some c) \Biconditional (i < \cardinality s)%nat0_fast.
@@ -1924,12 +1924,12 @@ Proof.
   intros s i.
   match s with | introduction l end.
   unfold get in |- *.
-  ipso (List.Law.indexing.specification i l).
+  ipso (List.Law.getting.specification i l).
 Qed.
 
-Module left. (* Ascii.String.Law.indexing.left *)
+Module left. (* Ascii.String.Law.getting.left *)
 
-(* Ascii.String.Law.indexing.left.invariance *)
+(* Ascii.String.Law.getting.left.invariance *)
 Theorem invariance
   : \forall (s : String) (t : String) (i : \Nat0.Fast),
       (i < \cardinality s)%nat0_fast -> get (s ++ t)%a i = get s i.
@@ -1938,14 +1938,14 @@ Proof.
   match s with | introduction l1 end.
   match t with | introduction l2 end.
   unfold get, concat in |- *.
-  ipso (List.Law.indexing.left.invariance i l1 l2 h).
+  ipso (List.Law.getting.left.invariance i l1 l2 h).
 Qed.
 
-End left. (* Ascii.String.Law.indexing.left *)
+End left. (* Ascii.String.Law.getting.left *)
 
-Module right. (* Ascii.String.Law.indexing.right *)
+Module right. (* Ascii.String.Law.getting.right *)
 
-(* Ascii.String.Law.indexing.right.translation *)
+(* Ascii.String.Law.getting.right.translation *)
 Theorem translation
   : \forall (s : String) (t : String) (i : \Nat0.Fast),
       get (s ++ t)%a (\cardinality s \add i) = get t i.
@@ -1954,12 +1954,12 @@ Proof.
   match s with | introduction l1 end.
   match t with | introduction l2 end.
   unfold get, concat in |- *.
-  ipso (List.Law.indexing.right.translation i l1 l2).
+  ipso (List.Law.getting.right.translation i l1 l2).
 Qed.
 
-End right. (* Ascii.String.Law.indexing.right *)
+End right. (* Ascii.String.Law.getting.right *)
 
-End indexing. (* Ascii.String.Law.indexing *)
+End getting. (* Ascii.String.Law.getting *)
 
 Module substring. (* Ascii.String.Law.substring *)
 

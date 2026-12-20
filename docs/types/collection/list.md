@@ -71,7 +71,7 @@ A proof by `match l with | Nil | Cons a (l' by IH) end by List.induction` answer
 
 ### Operations
 
-The folds, `++`, `List.reverse`, `List.map`, `List.filter`, `List.nth`, `List.take` and their kin walk the list from its head, once or twice, carrying what they have built so far: each takes time in proportion to the length, `List.reverse` included, and none deepens the stack of an extracted program.
+The folds, `++`, `List.reverse`, `List.map`, `List.filter`, `List.get`, `List.take` and their kin walk the list from its head, once or twice, carrying what they have built so far: each takes time in proportion to the length, `List.reverse` included, and none deepens the stack of an extracted program.
 
 **Folding.**
 
@@ -117,7 +117,7 @@ The folds, `++`, `List.reverse`, `List.map`, `List.filter`, `List.nth`, `List.ta
 | `List.tail` | `∀ (A : 𝒰) (l : ℒ[A]), Option ℒ[A]` | `l` without its first element, `None` on `[]` |
 | `List.initial` | `∀ (A : 𝒰) (l : ℒ[A]), Option ℒ[A]` | `l` without its last element, `None` on `[]` |
 | `List.pop` | `∀ (A : 𝒰) (l : ℒ[A]), ℒ[A]` | `l` without its first element, and `[]` on `[]`; the element itself is `List.head l` |
-| `List.nth` | `∀ (A : 𝒰) (i : ℕ₀) (l : ℒ[A]), Option A` | the element `i` places from the front of `l`, the first at `0`; `None` past the end |
+| `List.get` | `∀ (A : 𝒰) (i : ℕ₀) (l : ℒ[A]), Option A` | the element `i` places from the front of `l`, the first at `0`; `None` past the end |
 | `List.take` | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), ℒ[A]` | the first `n` elements of `l`, all of `l` when it has fewer |
 | `List.take.while` | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), ℒ[A]` | the elements of `l` before its first element that `p` answers `false` on |
 | `List.drop` | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), ℒ[A]` | `l` without its first `n` elements |
@@ -134,24 +134,25 @@ The folds, `++`, `List.reverse`, `List.map`, `List.filter`, `List.nth`, `List.ta
 | `List.product.nat0.fast` | `∀ (l : ℒ[ℕ₀]), ℕ₀` | the product of the numbers of `l` |
 | `List.Bounded` | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), 𝒰ₚ` | `l` has at most `n` elements |
 
-**Order.** Each definition here orders by the `Ordered` instance of the elements, and its laws take no premise. Its `.via` sibling orders by a test `ordering : A -> A -> 𝔹` given to it, which answers whether its first argument may come first, for an order that is not the instance's (descending, by a key); the laws of a `.via` take the totality and the transitivity of `ordering` as premises. `List.Precedes` and `List.Sorted` take their order as an argument.
+**Order.** Each definition here orders by the `Ordered` instance of the elements, and its laws take no premise. Its `.under` sibling orders by a test `ordering : A -> A -> 𝔹` given to it, which answers whether its first argument may come first, for an order that is not the instance's (descending, by a key); the laws of a `.under` take the totality and the transitivity of `ordering` as premises. `List.Precedes` and `List.Sorted` take their order as an argument.
 
 | Operation | Type | What it gives |
 |:---|:---|:---|
 | `List.insert` | `∀ (A : 𝒰) [Ordered A] (a : A) (l : ℒ[A]), ℒ[A]` | `a` put into `l` in front of the first element above it |
-| `List.insert.via` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (a : A) (l : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
+| `List.insert.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (a : A) (l : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
 | `List.merge` | `∀ (A : 𝒰) [Ordered A] (l1 : ℒ[A]) (l2 : ℒ[A]), ℒ[A]` | `l1` and `l2`, both sorted, merged into one sorted list; of two equal elements the one of `l1` first |
-| `List.merge.via` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l1 : ℒ[A]) (l2 : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
+| `List.merge.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l1 : ℒ[A]) (l2 : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
 | `List.sort.insertion` | `∀ (A : 𝒰) [Ordered A] (l : ℒ[A]), ℒ[A]` | `l` sorted, its elements inserted one by one |
-| `List.sort.insertion.via` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
+| `List.sort.insertion.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
 | `List.sort.merge` | `∀ (A : 𝒰) [Ordered A] (l : ℒ[A]), ℒ[A]` | `l` sorted, by merging sorted runs; faster than by insertion |
-| `List.sort.merge.via` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
-| `List.sort.merge.push.via` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]) (s : ℒ[ℒ[A]]), ℒ[ℒ[A]]` | the step of the merge sort: `l`, a sorted run, added to the stack `s` of runs as a carry to a binary number: an empty place takes it, a full one is merged with it and the merge passed on |
-| `List.maximum` | `∀ (A : 𝒰) [Ordered A] (l : ℒ[A]), Option A` | the greatest element of `l`, `None` on `[]` |
-| `List.maximum.via` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), Option A` | the same, with `ordering` for the order |
-| `List.minimum` | `∀ (A : 𝒰) [Ordered A] (l : ℒ[A]), Option A` | the least element of `l`, `None` on `[]` |
-| `List.minimum.via` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), Option A` | the same, with `ordering` for the order |
+| `List.sort.merge.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
+| `List.sort.merge.push.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]) (s : ℒ[ℒ[A]]), ℒ[ℒ[A]]` | the step of the merge sort: `l`, a sorted run, added to the stack `s` of runs as a carry to a binary number: an empty place takes it, a full one is merged with it and the merge passed on |
+| `List.get.maximum` | `∀ (A : 𝒰) [Ordered A] (l : ℒ[A]), Option A` | the greatest element of `l`, `None` on `[]` |
+| `List.get.maximum.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), Option A` | the same, with `ordering` for the order |
+| `List.get.minimum` | `∀ (A : 𝒰) [Ordered A] (l : ℒ[A]), Option A` | the least element of `l`, `None` on `[]` |
+| `List.get.minimum.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), Option A` | the same, with `ordering` for the order |
 | `List.precedes` | `∀ (A : 𝒰) [Ordered A] (l : ℒ[A]) (m : ℒ[A]), 𝔹` | whether `l ≺ m`: `[]` before any other list, then by the first elements, the rests compared only where the first elements are equal |
+| `List.precedes.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]) (m : ℒ[A]), 𝔹` | the same, with `ordering` for the order: the rests are compared only where `ordering` answers `true` on the first elements both ways |
 | `List.Precedes` | `∀ (A : 𝒰) (R : A -> A -> 𝒰ₚ) (l : ℒ[A]) (m : ℒ[A]), 𝒰ₚ` | `l` comes before `m` in the order `R`, read element by element: the statement that `List.precedes` decides |
 | `List.Sorted` | `∀ (A : 𝒰) (r : A -> A -> 𝔹) (l : ℒ[A]), 𝒰ₚ` | every element of `l` passes `r` with each element after it |
 
@@ -242,7 +243,7 @@ Compute List.sort.merge (3 :: 1 :: 2 :: [])%list.   (* 1 :: 2 :: 3 :: [] *)
 
 - **The problem.** The greatest element of a list exists only when the list is not empty, so on a `List` it is an `Option`. Where a sequence is known to hold something, that `Option` is noise in every proof that uses it.
 - **The type.** `ℒ⁺[A]`, in `theories/Types/Collection/List/Plus.v`, is a list of one element or more: `[a]`, or an element before such a list, `a :: x`, under the key `%list_plus`. The constructors are `List.Plus.Singleton` and `List.Plus.Cons`. The name is that of the Kleene plus.
-- **The ends are total.** `List.Plus.head (5 :: 6 :: [7])` is `5`, with no `Option`, and so are `List.Plus.last`, `List.Plus.maximum` and `List.Plus.minimum`.
+- **The ends are total.** `List.Plus.head (5 :: 6 :: [7])` is `5`, with no `Option`, and so are `List.Plus.last`, `List.Plus.get.maximum` and `List.Plus.get.minimum`.
 - **Its length is a `Nat.Fast`**, the binary number with no zero.
 - **As a `List` does,** it is a `Monad`: `η a` is `[a]`, and `fs ⊛ xs` and `m ⊚ f` stay non-empty. It is ordered as the list of its elements, `x ≺ y`, and `++` cancels on either side.
 - **`x ▷ ℒ[A]`** gives the same elements as a `List`.
@@ -253,7 +254,7 @@ From Principia Require Import All.
 Local Open Scope principia_nat0_scope.
 
 Compute List.Plus.head (5 :: 6 :: [7])%list_plus.      (* 5 *)
-Compute List.Plus.maximum (3 :: 1 :: [2])%list_plus.   (* 3 *)
+Compute List.Plus.get.maximum (3 :: 1 :: [2])%list_plus.   (* 3 *)
 ```
 
 ---

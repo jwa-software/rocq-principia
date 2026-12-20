@@ -212,23 +212,27 @@ Instance Menge_Ordered_membership
           \fun (a : A) (s : T A) .
             belongs_to a s = true |}).
 
+Module get. (* Menge.Ordered.get *)
+
 (* The smallest element; [None] on the empty set. *)
-(* Menge.Ordered.minimum *)
+(* Menge.Ordered.get.minimum *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered R -> Menge.Ordered A -> Option A]
  *)
 Definition minimum
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A) .
-  Tree.Bst.minimum (s \into Tree.Canonical A \into Tree.Binary A).
+  Tree.Bst.get.minimum (s \into Tree.Canonical A \into Tree.Binary A).
 
 (* The greatest element; [None] on the empty set. *)
-(* Menge.Ordered.maximum *)
+(* Menge.Ordered.get.maximum *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered R -> Menge.Ordered A -> Option A]
  *)
 Definition maximum
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A) .
-  Tree.Bst.maximum (s \into Tree.Canonical A \into Tree.Binary A).
+  Tree.Bst.get.maximum (s \into Tree.Canonical A \into Tree.Binary A).
+
+End get. (* Menge.Ordered.get *)
 
 (* The greatest element at or below [a]; [None] where every element is above [a]. *)
 (* Menge.Ordered.floor *)
@@ -1005,19 +1009,21 @@ End size. (* Menge.Ordered.Law.removing.size *)
 
 End removing. (* Menge.Ordered.Law.removing *)
 
-Module minimum. (* Menge.Ordered.Law.minimum *)
+Module getting. (* Menge.Ordered.Law.getting *)
 
-Module absence. (* Menge.Ordered.Law.minimum.absence *)
+Module minimum. (* Menge.Ordered.Law.getting.minimum *)
 
-(* Menge.Ordered.Law.minimum.absence.specification *)
+Module absence. (* Menge.Ordered.Law.getting.minimum.absence *)
+
+(* Menge.Ordered.Law.getting.minimum.absence.specification *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A),
-      minimum s = None \Biconditional (\forall (a : A), a \notin s).
+      get.minimum s = None \Biconditional (\forall (a : A), a \notin s).
 Proof.
   intros A E R O s.
   let proof o := Tree.Canonical.Law.conversion.order (s \into Tree.Canonical A).
   let proof lookup
-    := Tree.Bst.Law.minimum.absence.specification
+    := Tree.Bst.Law.getting.minimum.absence.specification
         (s \into Tree.Canonical A \into Tree.Binary A).
   divide et impera.
   - intro e.
@@ -1039,19 +1045,19 @@ Proof.
     ipso (modus aequans lookup, &empty).
 Qed.
 
-End absence. (* Menge.Ordered.Law.minimum.absence *)
+End absence. (* Menge.Ordered.Law.getting.minimum.absence *)
 
-(* Menge.Ordered.Law.minimum.specification *)
+(* Menge.Ordered.Law.getting.minimum.specification *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
-      minimum s = Some a
+      get.minimum s = Some a
       \Biconditional a \in s
           \Conjunction (\forall (b : A), b \in s -> Closure.Reflexive R a b).
 Proof.
   intros A E R O a s.
   let proof o := Tree.Canonical.Law.conversion.order (s \into Tree.Canonical A).
-  let proof lookup := Tree.Bst.Law.minimum.specification a _ o.
+  let proof lookup := Tree.Bst.Law.getting.minimum.specification a _ o.
   divide et impera.
   - intro e.
     modus aequans lookup, e |- d.
@@ -1083,21 +1089,21 @@ Proof.
     ipso (modus aequans lookup, (c \conj least')).
 Qed.
 
-End minimum. (* Menge.Ordered.Law.minimum *)
+End minimum. (* Menge.Ordered.Law.getting.minimum *)
 
-Module maximum. (* Menge.Ordered.Law.maximum *)
+Module maximum. (* Menge.Ordered.Law.getting.maximum *)
 
-Module absence. (* Menge.Ordered.Law.maximum.absence *)
+Module absence. (* Menge.Ordered.Law.getting.maximum.absence *)
 
-(* Menge.Ordered.Law.maximum.absence.specification *)
+(* Menge.Ordered.Law.getting.maximum.absence.specification *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A),
-      maximum s = None \Biconditional (\forall (a : A), a \notin s).
+      get.maximum s = None \Biconditional (\forall (a : A), a \notin s).
 Proof.
   intros A E R O s.
   let proof o := Tree.Canonical.Law.conversion.order (s \into Tree.Canonical A).
   let proof lookup
-    := Tree.Bst.Law.maximum.absence.specification
+    := Tree.Bst.Law.getting.maximum.absence.specification
         (s \into Tree.Canonical A \into Tree.Binary A).
   divide et impera.
   - intro e.
@@ -1119,19 +1125,19 @@ Proof.
     ipso (modus aequans lookup, &empty).
 Qed.
 
-End absence. (* Menge.Ordered.Law.maximum.absence *)
+End absence. (* Menge.Ordered.Law.getting.maximum.absence *)
 
-(* Menge.Ordered.Law.maximum.specification *)
+(* Menge.Ordered.Law.getting.maximum.specification *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
-      maximum s = Some a
+      get.maximum s = Some a
       \Biconditional a \in s
           \Conjunction (\forall (b : A), b \in s -> Closure.Reflexive R b a).
 Proof.
   intros A E R O a s.
   let proof o := Tree.Canonical.Law.conversion.order (s \into Tree.Canonical A).
-  let proof lookup := Tree.Bst.Law.maximum.specification a _ o.
+  let proof lookup := Tree.Bst.Law.getting.maximum.specification a _ o.
   divide et impera.
   - intro e.
     modus aequans lookup, e |- d.
@@ -1163,7 +1169,9 @@ Proof.
     ipso (modus aequans lookup, (c \conj greatest')).
 Qed.
 
-End maximum. (* Menge.Ordered.Law.maximum *)
+End maximum. (* Menge.Ordered.Law.getting.maximum *)
+
+End getting. (* Menge.Ordered.Law.getting *)
 
 Module floor. (* Menge.Ordered.Law.floor *)
 

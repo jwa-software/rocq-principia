@@ -181,7 +181,7 @@ Fixpoint Element (i : \Nat0) (types : \List[\Universe]) {struct types} : \Univer
   end.
 
 (* The element at place [i], [None] past the end; the index is peeled as
- * [List.nth] peels it.
+ * [List.get] peels it.
  *)
 (* List.Heterogeneous.get *)
 (* [\forall {types : \List[\Universe]} (i : \Nat0),

@@ -9,7 +9,7 @@ A collection holds several values of one type: a list, a tree, a set, a map. `th
 
 - **Membership is a proposition and a test.** `a \in c` states that `a` is an element of `c`, whatever collection `c` is, and `a \notin c` that it is not; `c \ni a` and `c \notni a` read the same, with the collection first. `<Type>.belongs_to a c` computes the answer, a `Bool`, and a law such as `List.Law.membership.reflection` ties the two.
 - **Inclusion has one notation too.** `s \included_in t` states that what `s` holds is in `t`, for the sets, the maps and the multisets: every element, every pair, every count at most that of `t`. `t \includes s` reads the same, with the larger first, `<Type>.Law.inclusion.specification` spells it out, and `<Type>.included_in` decides it.
-- **A count or a position is a binary number**, a `Nat0.Fast`, so that no count is walked one unit at a time: `\cardinality c`, `List.nth`.
+- **A count or a position is a binary number**, a `Nat0.Fast`, so that no count is walked one unit at a time: `\cardinality c`, `List.get`.
 - **An order is the element type's.** A sorted collection reads the `Ordered` instance of the type of its elements or keys, `Menge.Ordered \Nat0`, and a sort takes a test `ordering`.
 - **The laws of a type stand in its file**, in its module `Law`, under the noun of each operation: `List.Law.concatenation.associativity` in `theories/Types/Collection/List.v`. `Search _ inside List.Law.concatenation.` lists the laws of one operation.
 
@@ -75,7 +75,7 @@ Compute Multiset.Avl.count 1 b.                              (* 10%nat0_fast, tw
 - **The type.** An AVL tree keeps the heights of the two subtrees of every node within one of each other. `Tree.Avl A` is a type of its own, since each node stores the height of the subtree there: `Tree.Avl.Node l a r h`.
 - **The rules.** `Tree.Avl.Measured` states that every stored height is right, `Tree.Avl.Balanced` that the heights of two siblings are equal or one apart, and `Tree.Avl.Ordered` that the tree is a search tree. `Tree.Avl.test.valid` tests the three at once.
 - **The operations.** `Tree.Avl.insert` and `Tree.Avl.remove` rebalance by rotations on the way back up, and `Tree.Avl.belongs_to` follows one path. Each operation keeps each rule.
-- **Lookups by position.** `Tree.Avl.minimum` and `Tree.Avl.maximum` answer the first and the last element, and `Tree.Avl.remove.minimum` and `Tree.Avl.remove.maximum` give back the tree without it. `Tree.Avl.floor key k t` answers the element nearest to `k` from below, and `Tree.Avl.ceiling` the one nearest from above. `key` gives the part of an element that is compared, so a tree of pairs is searched by the first component of each pair.
+- **Lookups by position.** `Tree.Avl.get.minimum` and `Tree.Avl.get.maximum` answer the first and the last element, and `Tree.Avl.remove.minimum` and `Tree.Avl.remove.maximum` give back the tree without it. `Tree.Avl.floor key k t` answers the element nearest to `k` from below, and `Tree.Avl.ceiling` the one nearest from above. `key` gives the part of an element that is compared, so a tree of pairs is searched by the first component of each pair.
 - **Joining and splitting.** `Tree.Avl.link l a r` builds one tree from the elements of `l`, then `a`, then the elements of `r`, whatever the heights of `l` and `r`: it walks down one side of the higher tree only. `Tree.Avl.split key k t` answers three parts: the elements whose key is below `k`, the element whose key is `k` if there is one, and the elements whose key is above `k`. It walks down the one path that comparing with `k` picks and joins the pieces with `link`.
 - **What it does not say.** That a tree keeps the rules by its type. A tree put together by hand may break them, so each law that needs a rule has it as a premise. `Tree.Canonical` and `Map.Avl` carry the proof with the tree.
 
@@ -95,7 +95,7 @@ Compute Multiset.Avl.count 1 b.                              (* 10%nat0_fast, tw
 
 - **The problem.** A program often needs only the element that comes first, again and again: the next job, the nearest vertex. Keeping everything sorted for that is more work than it takes.
 - **The type.** A heap keeps at its root the element that comes first. `Tree.Heap A` is a leftist heap: each node stores its rank, the length of its rightmost path, and the merge of two heaps walks down that path, which stays short.
-- **The operations.** `Tree.Heap.Min` keeps the least element at the root and `Tree.Heap.Max` the greatest, each with `push`, `pop` and `merge` by the order of the elements: `Tree.Heap.Min.push a h`. `Tree.Heap.peek h` reads the root, and `pop` gives back the heap without it. Another order is given by `.via`: `Tree.Heap.Min.push.via ordering a h`.
+- **The operations.** `Tree.Heap.Min` keeps the least element at the root and `Tree.Heap.Max` the greatest, each with `push`, `pop` and `merge` by the order of the elements: `Tree.Heap.Min.push a h`. `Tree.Heap.peek h` reads the root, and `pop` gives back the heap without it. Another order is given by `.under`: `Tree.Heap.Min.push.under ordering a h`.
 - **What it does not say.** That the other elements are in order: `h \into \List[A]` lists them as the tree holds them, which is not sorted.
 
 ---

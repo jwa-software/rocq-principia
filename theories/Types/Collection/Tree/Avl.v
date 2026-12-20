@@ -339,8 +339,10 @@ Fixpoint insert {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Or
       end
   end.
 
+Module get. (* Tree.Avl.get *)
+
 (* The first element in order, the leftmost one; [None] on a leaf. *)
-(* Tree.Avl.minimum *)
+(* Tree.Avl.get.minimum *)
 (* [\forall {A : \Universe}, Avl A -> Option A] *)
 Fixpoint minimum {A : \Universe} (t : Avl A) : Option A :=
   match t with
@@ -353,7 +355,7 @@ Fixpoint minimum {A : \Universe} (t : Avl A) : Option A :=
   end.
 
 (* The last element in order, the rightmost one; [None] on a leaf. *)
-(* Tree.Avl.maximum *)
+(* Tree.Avl.get.maximum *)
 (* [\forall {A : \Universe}, Avl A -> Option A] *)
 Fixpoint maximum {A : \Universe} (t : Avl A) : Option A :=
   match t with
@@ -364,6 +366,8 @@ Fixpoint maximum {A : \Universe} (t : Avl A) : Option A :=
       | Some m => Some m
       end
   end.
+
+End get. (* Tree.Avl.get *)
 
 Module remove. (* Tree.Avl.remove *)
 
@@ -406,7 +410,7 @@ End remove. (* Tree.Avl.remove *)
 (* Tree.Avl.join *)
 (* [\forall {A : \Universe}, Avl A -> Avl A -> Avl A] *)
 Definition join := \fun {A : \Universe} (l : Avl A) (r : Avl A) .
-  match minimum r with
+  match get.minimum r with
   | None   => l
   | Some m => balance l m (remove.minimum r)
   end.
@@ -3066,7 +3070,7 @@ Qed.
 Theorem recurrence
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (h : \Nat0.Fast),
       remove.minimum (Tree.Avl.Node l a r h)
-      = match minimum l with
+      = match get.minimum l with
         | None   => r
         | Some _ => balance (remove.minimum l) a r
         end.
@@ -3075,7 +3079,7 @@ Proof.
   match l with | Leaf | Node ll la lr lh end.
   - quod idem est.
   - simpl.
-    match (minimum ll) with | | x end; quod idem est.
+    match (get.minimum ll) with | | x end; quod idem est.
 Qed.
 
 End case. (* Tree.Avl.Law.removing.minimum.case *)
@@ -3086,7 +3090,7 @@ End case. (* Tree.Avl.Law.removing.minimum.case *)
 (* Tree.Avl.Law.removing.minimum.membership *)
 Theorem membership
   : \forall {A : \Universe} (t : Avl A) (m : A),
-      minimum t = Some m ->
+      get.minimum t = Some m ->
       \forall (b : A),
         b \in (t \into Tree.Binary A)
           \Biconditional b = m \Disjunction b \in ((remove.minimum t) \into Tree.Binary A).
@@ -3097,14 +3101,14 @@ Proof.
   - intros m.
     leibniz (removing1.minimum.case.recurrence l a r n) in |- *.
     simpl.
-    match (minimum l) with | None | Some m' end |- found.
+    match (get.minimum l) with | None | Some m' end |- found.
     + intros e b.
       lemma empty : l = Tree.Avl.Leaf.
       {
         match l with | Leaf | Node ll la lr ln end.
         - quod idem est.
         - simpl found.
-          match (minimum ll) with | | x end; quod est absurdum.
+          match (get.minimum ll) with | | x end; quod est absurdum.
       }
       let proof am := Option.Law.some.injectivity e.
       leibniz empty in |- *.
@@ -3163,7 +3167,7 @@ Theorem minimality
   : \forall {A : \Universe} {R : A -> A -> \Prop},
       (\forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
       \forall (t : Avl A) (m : A),
-        Ordered R t -> minimum t = Some m ->
+        Ordered R t -> get.minimum t = Some m ->
         Tree.Binary.All (\fun (b : A) . R m b) ((remove.minimum t) \into Tree.Binary A).
 Proof.
   intros A R transitive t.
@@ -3178,7 +3182,7 @@ Proof.
     match o2 with | lower upper end.
     leibniz (removing1.minimum.case.recurrence l a r h) in |- *.
     simpl.
-    match (minimum l) with | None | Some m' end |- found.
+    match (get.minimum l) with | None | Some m' end |- found.
     + intro e.
       let proof am := Option.Law.some.injectivity e.
       leibniz (symm am) in |- *.
@@ -3263,7 +3267,7 @@ Proof.
     match o1 with | above o2 end.
     match o2 with | lower upper end.
     leibniz (removing1.minimum.case.recurrence l a r h) in |- *.
-    match (minimum l) with | None | Some m' end |- found.
+    match (get.minimum l) with | None | Some m' end |- found.
     + ipso upper.
     + let proof kept := IHl lower.
       modus aequans
@@ -3306,7 +3310,7 @@ Proof.
     match m0 with | _ m' end.
     match m' with | ml mr end.
     leibniz (removing1.minimum.case.recurrence l a r h) in |- *.
-    match (minimum l) with | None | Some x end |- found.
+    match (get.minimum l) with | None | Some x end |- found.
     + ipso mr.
     + let proof ml' := IHl ml.
       ipso (balancing.measurement (remove.minimum l) a r ml' mr).
@@ -3336,13 +3340,13 @@ Proof.
     match b0 with | rel b' end.
     match b' with | bl br end.
     leibniz (removing1.minimum.case.recurrence l a r h) in |- *.
-    match (minimum l) with | None | Some x end |- found.
+    match (get.minimum l) with | None | Some x end |- found.
     + lemma empty : l = Tree.Avl.Leaf.
       {
         match l with | Leaf | Node ll la lr ln end.
         - quod idem est.
         - simpl found.
-          match (minimum ll) with | | y end; quod est absurdum.
+          match (get.minimum ll) with | | y end; quod est absurdum.
       }
       divide et impera.
       * ipso br.
@@ -3412,7 +3416,7 @@ Qed.
 (* Tree.Avl.Law.removing.minimum.size *)
 Theorem size
   : \forall {A : \Universe} (t : Avl A) (m : A),
-      minimum t = Some m ->
+      get.minimum t = Some m ->
       (\increment (\cardinality ((remove.minimum t) \into Tree.Binary A)))
       = \cardinality (t \into Tree.Binary A).
 Proof.
@@ -3426,14 +3430,14 @@ Proof.
       -> (Tree.Avl.Law.conversion.into.tree.case.recurrence l a r n),
       -> (Tree.Binary.Law.size.case.recurrence (l \into Tree.Binary A) a (r \into Tree.Binary A))
       in |- *.
-    match (minimum l) with | None | Some m' end |- found.
+    match (get.minimum l) with | None | Some m' end |- found.
     + intro e.
       lemma empty : l = Tree.Avl.Leaf.
       {
         match l with | Leaf | Node ll la lr ln end.
         - quod idem est.
         - simpl found.
-          match (minimum ll) with | | y end; quod est absurdum.
+          match (get.minimum ll) with | | y end; quod est absurdum.
       }
       leibniz empty in |- *.
       quod idem est.
@@ -3480,7 +3484,7 @@ Qed.
 Theorem recurrence
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (h : \Nat0.Fast),
       remove.maximum (Tree.Avl.Node l a r h)
-      = match maximum r with
+      = match get.maximum r with
         | None   => l
         | Some _ => balance l a (remove.maximum r)
         end.
@@ -3489,7 +3493,7 @@ Proof.
   match r with | Leaf | Node rl ra rr rh end.
   - quod idem est.
   - simpl.
-    match (maximum rr) with | | x end; quod idem est.
+    match (get.maximum rr) with | | x end; quod idem est.
 Qed.
 
 End case. (* Tree.Avl.Law.removing.maximum.case *)
@@ -3500,7 +3504,7 @@ End case. (* Tree.Avl.Law.removing.maximum.case *)
 (* Tree.Avl.Law.removing.maximum.membership *)
 Theorem membership
   : \forall {A : \Universe} (t : Avl A) (m : A),
-      maximum t = Some m ->
+      get.maximum t = Some m ->
       \forall (b : A),
         b \in (t \into Tree.Binary A)
           \Biconditional b = m \Disjunction b \in ((remove.maximum t) \into Tree.Binary A).
@@ -3511,14 +3515,14 @@ Proof.
   - intros m.
     leibniz (removing1.maximum.case.recurrence l a r n) in |- *.
     simpl.
-    match (maximum r) with | None | Some m' end |- found.
+    match (get.maximum r) with | None | Some m' end |- found.
     + intros e b.
       lemma empty : r = Tree.Avl.Leaf.
       {
         match r with | Leaf | Node rl ra rr rn end.
         - quod idem est.
         - simpl found.
-          match (maximum rr) with | | x end; quod est absurdum.
+          match (get.maximum rr) with | | x end; quod est absurdum.
       }
       let proof am := Option.Law.some.injectivity e.
       leibniz empty in |- *.
@@ -3591,7 +3595,7 @@ Theorem maximality
   : \forall {A : \Universe} {R : A -> A -> \Prop},
       (\forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
       \forall (t : Avl A) (m : A),
-        Ordered R t -> maximum t = Some m ->
+        Ordered R t -> get.maximum t = Some m ->
         Tree.Binary.All (\fun (b : A) . R b m) ((remove.maximum t) \into Tree.Binary A).
 Proof.
   intros A R transitive t.
@@ -3606,7 +3610,7 @@ Proof.
     match o2 with | lower upper end.
     leibniz (removing1.maximum.case.recurrence l a r h) in |- *.
     simpl.
-    match (maximum r) with | None | Some m' end |- found.
+    match (get.maximum r) with | None | Some m' end |- found.
     + intro e.
       let proof am := Option.Law.some.injectivity e.
       leibniz (symm am) in |- *.
@@ -3691,7 +3695,7 @@ Proof.
     match o1 with | above o2 end.
     match o2 with | lower upper end.
     leibniz (removing1.maximum.case.recurrence l a r h) in |- *.
-    match (maximum r) with | None | Some m' end |- found.
+    match (get.maximum r) with | None | Some m' end |- found.
     + ipso lower.
     + let proof kept := IHr upper.
       modus aequans
@@ -3734,7 +3738,7 @@ Proof.
     match m0 with | _ m' end.
     match m' with | ml mr end.
     leibniz (removing1.maximum.case.recurrence l a r h) in |- *.
-    match (maximum r) with | None | Some x end |- found.
+    match (get.maximum r) with | None | Some x end |- found.
     + ipso ml.
     + let proof mr' := IHr mr.
       ipso (balancing.measurement l a (remove.maximum r) ml mr').
@@ -3763,13 +3767,13 @@ Proof.
     match b0 with | rel b' end.
     match b' with | bl br end.
     leibniz (removing1.maximum.case.recurrence l a r h) in |- *.
-    match (maximum r) with | None | Some x end |- found.
+    match (get.maximum r) with | None | Some x end |- found.
     + lemma empty : r = Tree.Avl.Leaf.
       {
         match r with | Leaf | Node rl ra rr rn end.
         - quod idem est.
         - simpl found.
-          match (maximum rr) with | | y end; quod est absurdum.
+          match (get.maximum rr) with | | y end; quod est absurdum.
       }
       divide et impera.
       * ipso bl.
@@ -3839,7 +3843,7 @@ Qed.
 (* Tree.Avl.Law.removing.maximum.size *)
 Theorem size
   : \forall {A : \Universe} (t : Avl A) (m : A),
-      maximum t = Some m ->
+      get.maximum t = Some m ->
       (\increment (\cardinality ((remove.maximum t) \into Tree.Binary A)))
       = \cardinality (t \into Tree.Binary A).
 Proof.
@@ -3853,14 +3857,14 @@ Proof.
       -> (Tree.Avl.Law.conversion.into.tree.case.recurrence l a r n),
       -> (Tree.Binary.Law.size.case.recurrence (l \into Tree.Binary A) a (r \into Tree.Binary A))
       in |- *.
-    match (maximum r) with | None | Some m' end |- found.
+    match (get.maximum r) with | None | Some m' end |- found.
     + intro e.
       lemma empty : r = Tree.Avl.Leaf.
       {
         match r with | Leaf | Node rl ra rr rn end.
         - quod idem est.
         - simpl found.
-          match (maximum rr) with | | y end; quod est absurdum.
+          match (get.maximum rr) with | | y end; quod est absurdum.
       }
       leibniz empty in |- *.
       leibniz (Tree.Avl.Law.conversion.into.tree.case.base (A := A)) in |- *.
@@ -3909,13 +3913,13 @@ Theorem membership
 Proof.
   intros A l r b.
   unfold join in |- *.
-  match (minimum r) with | None | Some m end |- found.
+  match (get.minimum r) with | None | Some m end |- found.
   - lemma empty : r = Tree.Avl.Leaf.
     {
       match r with | Leaf | Node rl ra rr rn end.
       - quod idem est.
       - simpl found.
-        match (minimum rl) with | | y end; quod est absurdum.
+        match (get.minimum rl) with | | y end; quod est absurdum.
     }
     leibniz empty in |- *.
     divide et impera.
@@ -3955,13 +3959,13 @@ Theorem size
 Proof.
   intros A l r.
   unfold join in |- *.
-  match (minimum r) with | None | Some m end |- found.
+  match (get.minimum r) with | None | Some m end |- found.
   - lemma empty : r = Tree.Avl.Leaf.
     {
       match r with | Leaf | Node rl ra rr rn end.
       - quod idem est.
       - simpl found.
-        match (minimum rl) with | | y end; quod est absurdum.
+        match (get.minimum rl) with | | y end; quod est absurdum.
     }
     leibniz empty in |- *.
     leibniz (Tree.Avl.Law.conversion.into.tree.case.base (A := A)) in |- *.
@@ -4011,7 +4015,7 @@ Theorem order
 Proof.
   intros A R transitive b l r below above lower upper.
   unfold join in |- *.
-  match (minimum r) with | None | Some m end |- found.
+  match (get.minimum r) with | None | Some m end |- found.
   - ipso lower.
   - let r' := remove.minimum r in |- *.
     lemma inside : m \in (r \into Tree.Binary A).
@@ -4054,7 +4058,7 @@ Theorem measurement
 Proof.
   intros A l r ml mr.
   unfold join in |- *.
-  match (minimum r) with | None | Some m end |- found.
+  match (get.minimum r) with | None | Some m end |- found.
   - ipso ml.
   - let r' := remove.minimum r in |- *.
     let proof facto
@@ -4076,7 +4080,7 @@ Theorem balance
 Proof.
   intros A l r ml mr bl br rel.
   unfold join in |- *.
-  match (minimum r) with | None | Some m end |- found.
+  match (get.minimum r) with | None | Some m end |- found.
   - ipso bl.
   - let r' := remove.minimum r in |- *.
     let proof mr' := removing1.minimum.preservation.measurement r mr.
@@ -5628,14 +5632,14 @@ Proof.
       * ipso (joining.preservation.balance l r ml mr bl br rel).
       * leibniz e in |- *.
         unfold join in |- *.
-        match (minimum r) with | None | Some m end |- found.
+        match (get.minimum r) with | None | Some m end |- found.
         --
           lemma empty : r = Tree.Avl.Leaf.
           {
             match r with | Leaf | Node rl ra rr rn end.
             - quod idem est.
             - simpl found.
-              match (minimum rl) with | | y end; quod est absurdum.
+              match (get.minimum rl) with | | y end; quod est absurdum.
           }
           leibniz empty in |- *.
           let proof z
@@ -6028,21 +6032,21 @@ Theorem joining
       map f (join l r) = join (map f l) (map f r).
 Proof.
   intros A B f l r.
-  lemma least : \forall (t : Avl A), minimum (map f t) = f \map (minimum t).
+  lemma least : \forall (t : Avl A), get.minimum (map f t) = f \map (get.minimum t).
   {
     intro t.
     match t with | Leaf | Node (tl by IHl) ta (tr by IHr) th end by Tree.Avl.induction;
       try? [quod idem est].
     simpl.
     leibniz IHl in |- *.
-    match (minimum tl) with | | x end; quod idem est.
+    match (get.minimum tl) with | | x end; quod idem est.
   }
   unfold join in |- *.
   leibniz
     -> (least r),
     -> (mapping.commutation.removing.minimum f r)
     in |- *.
-  match (minimum r) with | | m end; try? [quod idem est].
+  match (get.minimum r) with | | m end; try? [quod idem est].
   ipso (mapping.commutation.balancing f l m (remove.minimum r)).
 Qed.
 
@@ -6510,14 +6514,16 @@ Proof.
     ex (n reflexive) quodlibet.
 Qed.
 
-Module minimum. (* Tree.Avl.Law.minimum *)
+Module getting. (* Tree.Avl.Law.getting *)
 
-Module absence. (* Tree.Avl.Law.minimum.absence *)
+Module minimum. (* Tree.Avl.Law.getting.minimum *)
 
-(* Tree.Avl.Law.minimum.absence.specification *)
+Module absence. (* Tree.Avl.Law.getting.minimum.absence *)
+
+(* Tree.Avl.Law.getting.minimum.absence.specification *)
 Theorem specification
   : \forall {A : \Universe} (t : Avl A),
-      minimum t = None
+      get.minimum t = None
         \Biconditional (\forall (a : A), a \notin (t \into Tree.Binary A)).
 Proof.
   intros A t.
@@ -6529,20 +6535,20 @@ Proof.
       quod idem est.
   - simpl.
     divide et impera.
-    + match (minimum l) with | None | Some y end |- found; intro e; ex e quodlibet.
+    + match (get.minimum l) with | None | Some y end |- found; intro e; ex e quodlibet.
     + intro n.
       ex (n x (_ \disj ((refl x) \disj _))) quodlibet.
 Qed.
 
-End absence. (* Tree.Avl.Law.minimum.absence *)
+End absence. (* Tree.Avl.Law.getting.minimum.absence *)
 
-(* Tree.Avl.Law.minimum.specification *)
+(* Tree.Avl.Law.getting.minimum.specification *)
 Theorem specification
   : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
     {O : Ordered.Ordered R}
       (key : A -> K) (a : A) (t : Avl A),
         Ordered R (map key t)
-        -> (minimum t = Some a
+        -> (get.minimum t = Some a
             \Biconditional a \in (t \into Tree.Binary A)
                 \Conjunction (\forall (b : A),
                                 b \in (t \into Tree.Binary A)
@@ -6562,8 +6568,8 @@ Proof.
     match rest with | above rest' end.
     match rest' with | ol or end.
     simpl.
-    match (minimum l) with | None | Some y end |- found.
-    + modus aequans (minimum.absence.specification l), found |- empty.
+    match (get.minimum l) with | None | Some y end |- found.
+    + modus aequans (getting.minimum.absence.specification l), found |- empty.
       divide et impera.
       * intro e.
         let proof xa := Option.Law.some.injectivity e.
@@ -6649,16 +6655,16 @@ Proof.
             ex (closure_exclusion (key y) (key a) ya ay) quodlibet.
 Qed.
 
-End minimum. (* Tree.Avl.Law.minimum *)
+End minimum. (* Tree.Avl.Law.getting.minimum *)
 
-Module maximum. (* Tree.Avl.Law.maximum *)
+Module maximum. (* Tree.Avl.Law.getting.maximum *)
 
-Module absence. (* Tree.Avl.Law.maximum.absence *)
+Module absence. (* Tree.Avl.Law.getting.maximum.absence *)
 
-(* Tree.Avl.Law.maximum.absence.specification *)
+(* Tree.Avl.Law.getting.maximum.absence.specification *)
 Theorem specification
   : \forall {A : \Universe} (t : Avl A),
-      maximum t = None
+      get.maximum t = None
         \Biconditional (\forall (a : A), a \notin (t \into Tree.Binary A)).
 Proof.
   intros A t.
@@ -6670,20 +6676,20 @@ Proof.
       quod idem est.
   - simpl.
     divide et impera.
-    + match (maximum r) with | None | Some y end |- found; intro e; ex e quodlibet.
+    + match (get.maximum r) with | None | Some y end |- found; intro e; ex e quodlibet.
     + intro n.
       ex (n x (_ \disj ((refl x) \disj _))) quodlibet.
 Qed.
 
-End absence. (* Tree.Avl.Law.maximum.absence *)
+End absence. (* Tree.Avl.Law.getting.maximum.absence *)
 
-(* Tree.Avl.Law.maximum.specification *)
+(* Tree.Avl.Law.getting.maximum.specification *)
 Theorem specification
   : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
     {O : Ordered.Ordered R}
       (key : A -> K) (a : A) (t : Avl A),
         Ordered R (map key t)
-        -> (maximum t = Some a
+        -> (get.maximum t = Some a
             \Biconditional a \in (t \into Tree.Binary A)
                 \Conjunction (\forall (b : A),
                                 b \in (t \into Tree.Binary A)
@@ -6703,8 +6709,8 @@ Proof.
     match rest with | above rest' end.
     match rest' with | ol or end.
     simpl.
-    match (maximum r) with | None | Some y end |- found.
-    + modus aequans (maximum.absence.specification r), found |- empty.
+    match (get.maximum r) with | None | Some y end |- found.
+    + modus aequans (getting.maximum.absence.specification r), found |- empty.
       divide et impera.
       * intro e.
         let proof xa := Option.Law.some.injectivity e.
@@ -6790,7 +6796,9 @@ Proof.
             ipso (modus aequans (IHr a or), (mr \conj inside)).
 Qed.
 
-End maximum. (* Tree.Avl.Law.maximum *)
+End maximum. (* Tree.Avl.Law.getting.maximum *)
+
+End getting. (* Tree.Avl.Law.getting *)
 
 Module floor. (* Tree.Avl.Law.floor *)
 

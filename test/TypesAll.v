@@ -579,9 +579,9 @@ Example types_all_delivers_division
   := ((Nat0.divide (Nat0.Positive Nat.One) Nat.One)
     \product (Nat0.modulo (Nat0.Positive Nat.One) Nat.One)).
 
-Example types_all_delivers_nth
+Example types_all_delivers_get
   : Option Bool
-  := List.nth Nat0.Fast.Zero (List.Cons true List.Nil).
+  := List.get Nat0.Fast.Zero (List.Cons true List.Nil).
 
 Example types_all_delivers_split_at
   : List Bool \Product List Bool
@@ -653,8 +653,8 @@ Example types_all_delivers_range_inclusive
 
 Example types_all_delivers_extrema
   : Option Nat0 \Product Option Nat0
-  := ((List.maximum (List.Cons Nat0.Zero List.Nil))
-    \product (List.minimum (List.Cons Nat0.Zero List.Nil))).
+  := ((List.get.maximum (List.Cons Nat0.Zero List.Nil))
+    \product (List.get.minimum (List.Cons Nat0.Zero List.Nil))).
 
 Example types_all_delivers_gauss
   : Nat0.Fast.mul 2%nat0_fast_decimal (List.sum.nat0.fast (List.range Nat0.Fast.Zero 2%nat0_fast_decimal))

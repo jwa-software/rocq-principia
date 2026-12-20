@@ -287,7 +287,7 @@ Abbreviation Selector := Selector.T.
 Abbreviation Path := (\List[Selector]).
 
 (* The part one selector picks: a member by [member], an element by
- * [List.nth]; [None] when the value has no such part.
+ * [List.get]; [None] when the value has no such part.
  *)
 (* Json.child *)
 (* [Selector -> Json -> Option Json] *)
@@ -296,7 +296,7 @@ Definition child := \fun (s : Selector) (j : Json) .
   | Selector.Name name   => member name j
   | Selector.Index index =>
       match j with
-      | Json.Array l => List.nth index l
+      | Json.Array l => List.get index l
       | _            => None
       end
   end.
@@ -1923,11 +1923,11 @@ Qed.
 (* Json.Law.selection.index *)
 Theorem index
   : \forall (i : \Nat0.Fast) (l : \List[Json]),
-      select (Selector.Index i :: []) (Json.Array l) = List.nth i l.
+      select (Selector.Index i :: []) (Json.Array l) = List.get i l.
 Proof.
   intros i l.
   unfold select, child in |- *.
-  match (List.nth i l) with | | k end; quod idem est.
+  match (List.get i l) with | | k end; quod idem est.
 Qed.
 
 End selection. (* Json.Law.selection *)

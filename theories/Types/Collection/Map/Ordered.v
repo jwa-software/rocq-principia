@@ -2292,8 +2292,10 @@ Instance Map_Ordered_sized
     (V : \Universe) (EV : Comparable V) (RV : V -> V -> \Prop) (OV : Ordered RV) .
     ({| Sized.cardinality := @size K E R O V EV RV OV |}).
 
+Module get. (* Map.Ordered.get *)
+
 (* The pair of the least key. *)
-(* Map.Ordered.minimum *)
+(* Map.Ordered.get.minimum *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *    Ordered R -> \forall {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop},
  *    Ordered RV -> Map.Ordered K V -> Option (K \Product V)]
@@ -2302,10 +2304,10 @@ Definition minimum
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V) .
-  Tree.Bst.minimum (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V)).
+  Tree.Bst.get.minimum (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V)).
 
 (* The pair of the greatest key. *)
-(* Map.Ordered.maximum *)
+(* Map.Ordered.get.maximum *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *    Ordered R -> \forall {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop},
  *    Ordered RV -> Map.Ordered K V -> Option (K \Product V)]
@@ -2314,7 +2316,9 @@ Definition maximum
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V) .
-  Tree.Bst.maximum (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V)).
+  Tree.Bst.get.maximum (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V)).
+
+End get. (* Map.Ordered.get *)
 
 (* The pair whose key is the greatest at or below [k]. *)
 (* Map.Ordered.floor *)
@@ -5619,19 +5623,21 @@ Qed.
 
 End ceiling. (* Map.Ordered.Law.ceiling *)
 
-Module minimum. (* Map.Ordered.Law.minimum *)
+Module getting. (* Map.Ordered.Law.getting *)
 
-Module absence. (* Map.Ordered.Law.minimum.absence *)
+Module minimum. (* Map.Ordered.Law.getting.minimum *)
 
-(* Map.Ordered.Law.minimum.absence.specification *)
+Module absence. (* Map.Ordered.Law.getting.minimum.absence *)
+
+(* Map.Ordered.Law.getting.minimum.absence.specification *)
 Theorem specification
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V),
-      minimum m = None \Biconditional (\forall (k : K), find k m = None).
+      get.minimum m = None \Biconditional (\forall (k : K), find k m = None).
 Proof.
   intros K E R O V EV RV OV m.
-  let proof b := Tree.Bst.Law.minimum.absence.specification
+  let proof b := Tree.Bst.Law.getting.minimum.absence.specification
     (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V)).
   divide et impera.
   - intros n k.
@@ -5653,19 +5659,19 @@ Proof.
     ipso (modus aequans b, &empty).
 Qed.
 
-End absence. (* Map.Ordered.Law.minimum.absence *)
+End absence. (* Map.Ordered.Law.getting.minimum.absence *)
 
-(* Map.Ordered.Law.minimum.specification *)
+(* Map.Ordered.Law.getting.minimum.specification *)
 Theorem specification
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (v : V) (m : T K V),
-      minimum m = Some (k \product v)
+      get.minimum m = Some (k \product v)
       \Biconditional find k m = Some v
           \Conjunction (\forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive R k j).
 Proof.
   intros K E R O V EV RV OV k v m.
-  let proof b := Tree.Bst.Law.minimum.specification (k \product v)
+  let proof b := Tree.Bst.Law.getting.minimum.specification (k \product v)
     (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V))
     (Tree.Canonical.Law.conversion.order (m \into Tree.Canonical (K \Product V))).
   divide et impera.
@@ -5695,21 +5701,21 @@ Proof.
     ipso (modus aequans b, ((modus aequans (contained k v m), fk) \conj pairs)).
 Qed.
 
-End minimum. (* Map.Ordered.Law.minimum *)
+End minimum. (* Map.Ordered.Law.getting.minimum *)
 
-Module maximum. (* Map.Ordered.Law.maximum *)
+Module maximum. (* Map.Ordered.Law.getting.maximum *)
 
-Module absence. (* Map.Ordered.Law.maximum.absence *)
+Module absence. (* Map.Ordered.Law.getting.maximum.absence *)
 
-(* Map.Ordered.Law.maximum.absence.specification *)
+(* Map.Ordered.Law.getting.maximum.absence.specification *)
 Theorem specification
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (m : T K V),
-      maximum m = None \Biconditional (\forall (k : K), find k m = None).
+      get.maximum m = None \Biconditional (\forall (k : K), find k m = None).
 Proof.
   intros K E R O V EV RV OV m.
-  let proof b := Tree.Bst.Law.maximum.absence.specification
+  let proof b := Tree.Bst.Law.getting.maximum.absence.specification
     (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V)).
   divide et impera.
   - intros n k.
@@ -5731,19 +5737,19 @@ Proof.
     ipso (modus aequans b, &empty).
 Qed.
 
-End absence. (* Map.Ordered.Law.maximum.absence *)
+End absence. (* Map.Ordered.Law.getting.maximum.absence *)
 
-(* Map.Ordered.Law.maximum.specification *)
+(* Map.Ordered.Law.getting.maximum.specification *)
 Theorem specification
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe} {EV : Comparable V} {RV : V -> V -> \Prop} {OV : Ordered RV}
       (k : K) (v : V) (m : T K V),
-      maximum m = Some (k \product v)
+      get.maximum m = Some (k \product v)
       \Biconditional find k m = Some v
           \Conjunction (\forall (j : K) (w : V), find j m = Some w -> Closure.Reflexive R j k).
 Proof.
   intros K E R O V EV RV OV k v m.
-  let proof b := Tree.Bst.Law.maximum.specification (k \product v)
+  let proof b := Tree.Bst.Law.getting.maximum.specification (k \product v)
     (m \into Tree.Canonical (K \Product V) \into Tree.Binary (K \Product V))
     (Tree.Canonical.Law.conversion.order (m \into Tree.Canonical (K \Product V))).
   divide et impera.
@@ -5773,7 +5779,9 @@ Proof.
     ipso (modus aequans b, ((modus aequans (contained k v m), fk) \conj pairs)).
 Qed.
 
-End maximum. (* Map.Ordered.Law.maximum *)
+End maximum. (* Map.Ordered.Law.getting.maximum *)
+
+End getting. (* Map.Ordered.Law.getting *)
 
 Module iteration. (* Map.Ordered.Law.iteration *)
 
