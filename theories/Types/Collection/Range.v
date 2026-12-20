@@ -610,9 +610,9 @@ Proof.
   {
     intro l.
     match l with | | y l' by IH end by List.induction.
-    - divide et impera.
-      + intro h.
-        ex (Assert.Law.absurdity h) quodlibet.
+    - simpl.
+      divide et impera.
+      + quod est absurdum.
       + intro h.
         ex h quodlibet.
     - lemma head : Assert (x == y) \Biconditional x = y.
@@ -860,9 +860,9 @@ Proof.
   {
     intro l.
     match l with | | y l' by IH end by List.induction.
-    - divide et impera.
-      + intro h.
-        ex (Assert.Law.absurdity h) quodlibet.
+    - simpl.
+      divide et impera.
+      + quod est absurdum.
       + intro h.
         ex h quodlibet.
     - lemma head : Assert (x == y) \Biconditional x = y.

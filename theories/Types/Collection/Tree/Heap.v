@@ -125,9 +125,7 @@ Instance Tree_Heap_membership
           \fun (a : A) (h : Heap A) .
             a \in (h \into \List[A]) |}).
 
-Module Proposition. (* Tree.Heap.Proposition *)
-
-(* Tree.Heap.Proposition.All *)
+(* Tree.Heap.All *)
 (* [\forall {A : \Universe}, (A -> \Prop) -> Heap A -> \Prop] *)
 Fixpoint All {A : \Universe} (P : A -> \Prop) (h : Heap A) : \Prop :=
   match h with
@@ -138,7 +136,7 @@ Fixpoint All {A : \Universe} (P : A -> \Prop) (h : Heap A) : \Prop :=
 (* The leftist property: each stored rank is one above the right subtree's,
  * and no right subtree has a higher rank than its left sibling.
  *)
-(* Tree.Heap.Proposition.Ranked *)
+(* Tree.Heap.Ranked *)
 (* [\forall {A : \Universe}, Heap A -> \Prop] *)
 Fixpoint Ranked {A : \Universe} (h : Heap A) : \Prop :=
   match h with
@@ -147,8 +145,6 @@ Fixpoint Ranked {A : \Universe} (h : Heap A) : \Prop :=
       k = (\increment rank r) \Conjunction rank r <= rank l \Conjunction Ranked l
         \Conjunction Ranked r
   end.
-
-End Proposition. (* Tree.Heap.Proposition *)
 
 (* Whether [a] is an element of [h], read on the list of its elements. *)
 (* Tree.Heap.belongs_to *)
@@ -177,7 +173,7 @@ Module all. (* Tree.Heap.Law.quantification.all *)
 (* Tree.Heap.Law.quantification.all.monotonicity *)
 Theorem monotonicity
   : \forall {A : \Universe} {P : A -> \Prop} {Q : A -> \Prop} {h : Heap A},
-      (\forall (a : A), P a -> Q a) -> Proposition.All P h -> Proposition.All Q h.
+      (\forall (a : A), P a -> Q a) -> All P h -> All Q h.
 Proof.
   intros A P Q h weaker.
   match h with | Leaf | Node (l by IHl) a (r by IHr) k end by Tree.Heap.induction.
@@ -326,7 +322,7 @@ Module construction. (* Tree.Heap.Law.construction *)
 (* Tree.Heap.Law.construction.quantification *)
 Theorem quantification
   : \forall {A : \Universe} (P : A -> \Prop) (l : Heap A) (a : A) (r : Heap A),
-      Proposition.All P l -> P a -> Proposition.All P r -> Proposition.All P (node l a r).
+      All P l -> P a -> All P r -> All P (node l a r).
 Proof.
   intros A P l a r pl pa pr.
   unfold node in |- *.
@@ -371,7 +367,7 @@ Qed.
 (* Tree.Heap.Law.construction.rank *)
 Theorem rank
   : \forall {A : \Universe} (l : Heap A) (a : A) (r : Heap A),
-      Proposition.Ranked l -> Proposition.Ranked r -> Proposition.Ranked (node l a r).
+      Ranked l -> Ranked r -> Ranked (node l a r).
 Proof.
   intros A l a r rl rr.
   unfold node in |- *.
@@ -410,35 +406,22 @@ End Law. (* Tree.Heap.Law *)
 (* The heap whose root may come first under [ordering], so that [peek] is the least element. *)
 Module Min. (* Tree.Heap.Min *)
 
-Module Proposition. (* Tree.Heap.Min.Proposition *)
-
-Module Ordered. (* Tree.Heap.Min.Proposition.Ordered *)
+Module Ordered. (* Tree.Heap.Min.Ordered *)
 
 (* Heap order: each element may come before every element below it. *)
-(* Tree.Heap.Min.Proposition.Ordered.Under *)
+(* Tree.Heap.Min.Ordered.Under *)
 (* [\forall {A : \Universe}, (A -> A -> \Bool) -> Heap A -> \Prop] *)
 Fixpoint Under {A : \Universe} (ordering : A -> A -> \Bool) (h : Heap A) : \Prop :=
   match h with
   | Leaf         => \Verum
   | Node l a r _ =>
-      Heap.Proposition.All (\fun (b : A) . ordering a b = true) l
-      \Conjunction Heap.Proposition.All (\fun (b : A) . ordering a b = true) r
+      All (\fun (b : A) . ordering a b = true) l
+      \Conjunction All (\fun (b : A) . ordering a b = true) r
       \Conjunction Under ordering l
       \Conjunction Under ordering r
   end.
 
-End Ordered. (* Tree.Heap.Min.Proposition.Ordered *)
-
-(* Heap order by the order of the elements. *)
-(* Tree.Heap.Min.Proposition.Ordered *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> Heap A -> \Prop]
- *)
-Definition Ordered
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (h : Heap A) .
-  Proposition.Ordered.Under (\precedes_or_equal_to) h.
-
-End Proposition. (* Tree.Heap.Min.Proposition *)
+End Ordered. (* Tree.Heap.Min.Ordered *)
 
 Module merge. (* Tree.Heap.Min.merge *)
 
@@ -521,6 +504,15 @@ Definition pop
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (h : Heap A) .
   pop.under (\precedes_or_equal_to) h.
 
+(* Heap order by the order of the elements. *)
+(* Tree.Heap.Min.Ordered *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Heap A -> \Prop]
+ *)
+Definition Ordered
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (h : Heap A) .
+  Ordered.Under (\precedes_or_equal_to) h.
+
 Module Law. (* Tree.Heap.Min.Law *)
 
 Module construction. (* Tree.Heap.Min.Law.construction *)
@@ -530,9 +522,9 @@ Module under. (* Tree.Heap.Min.Law.construction.under *)
 (* Tree.Heap.Min.Law.construction.under.order *)
 Theorem order
   : \forall {A : \Universe} {ordering : A -> A -> \Bool} (l : Heap A) (a : A) (r : Heap A),
-      Heap.Proposition.All (\fun (b : A) . ordering a b = true) l ->
-      Heap.Proposition.All (\fun (b : A) . ordering a b = true) r ->
-      Proposition.Ordered.Under ordering l -> Proposition.Ordered.Under ordering r -> Proposition.Ordered.Under ordering (node l a r).
+      All (\fun (b : A) . ordering a b = true) l ->
+      All (\fun (b : A) . ordering a b = true) r ->
+      Ordered.Under ordering l -> Ordered.Under ordering r -> Ordered.Under ordering (node l a r).
 Proof.
   intros A ordering l a r al ar sl sr.
   unfold node in |- *.
@@ -551,9 +543,9 @@ End under. (* Tree.Heap.Min.Law.construction.under *)
 Theorem order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (l : Heap A) (a : A) (r : Heap A),
-      Heap.Proposition.All (\fun (b : A) . (a \precedes_or_equal_to b) = true) l ->
-      Heap.Proposition.All (\fun (b : A) . (a \precedes_or_equal_to b) = true) r ->
-      Proposition.Ordered l -> Proposition.Ordered r -> Proposition.Ordered (node l a r).
+      All (\fun (b : A) . (a \precedes_or_equal_to b) = true) l ->
+      All (\fun (b : A) . (a \precedes_or_equal_to b) = true) r ->
+      Ordered l -> Ordered r -> Ordered (node l a r).
 Proof.
   intros A E R O l a r.
   ipso (construction.under.order (ordering := (\precedes_or_equal_to)) l a r).
@@ -570,7 +562,7 @@ Theorem minimality
   : \forall {A : \Universe} {ordering : A -> A -> \Bool},
       (\forall (a : A) (b : A), ordering a b = true \Disjunction ordering b a = true) ->
       \forall (h : Heap A) (m : A),
-        Proposition.Ordered.Under ordering h -> peek h = Some m -> Heap.Proposition.All (\fun (b : A) . ordering m b = true) h.
+        Ordered.Under ordering h -> peek h = Some m -> All (\fun (b : A) . ordering m b = true) h.
 Proof.
   intros A ordering total h m s e.
   match h with | | l a r k end; try? [quod est absurdum].
@@ -594,7 +586,7 @@ End under. (* Tree.Heap.Min.Law.peeking.under *)
 Theorem minimality
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (h : Heap A) (m : A),
-      Proposition.Ordered h -> peek h = Some m -> Heap.Proposition.All (\fun (b : A) . (m \precedes_or_equal_to b) = true) h.
+      Ordered h -> peek h = Some m -> All (\fun (b : A) . (m \precedes_or_equal_to b) = true) h.
 Proof.
   intros A E R O h m.
   ipso (peeking.under.minimality Ordered.Law.order.totality h m).
@@ -721,7 +713,7 @@ Module preservation. (* Tree.Heap.Min.Law.merging.under.preservation *)
 Theorem quantification
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (P : A -> \Prop) (h1 : Heap A)
       (h2 : Heap A),
-      Heap.Proposition.All P h1 -> Heap.Proposition.All P h2 -> Heap.Proposition.All P (merge.under ordering h1 h2).
+      All P h1 -> All P h2 -> All P (merge.under ordering h1 h2).
 Proof.
   intros A ordering P h1.
   match h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end by Tree.Heap.induction.
@@ -760,8 +752,8 @@ Theorem order
       (\forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
       \forall (h1 : Heap A) (h2 : Heap A),
-        Proposition.Ordered.Under ordering h1 -> Proposition.Ordered.Under ordering h2
-          -> Proposition.Ordered.Under ordering (merge.under ordering h1 h2).
+        Ordered.Under ordering h1 -> Ordered.Under ordering h2
+          -> Ordered.Under ordering (merge.under ordering h1 h2).
 Proof.
   intros A ordering total transitive h1.
   match h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end by Tree.Heap.induction.
@@ -790,7 +782,7 @@ Proof.
       * leibniz (merging.under.left.specification ordering l1 a1 r1 k1 l2 a2 r2 k2 c)
           in |- *.
         let proof b2
-          : Heap.Proposition.All (\fun (b : A) . ordering a1 b = true) (Node l2 a2 r2 k2)
+          : All (\fun (b : A) . ordering a1 b = true) (Node l2 a2 r2 k2)
           := Tree.Heap.Law.quantification.all.monotonicity
               (\fun (b : A) (t : ordering a2 b = true) . transitive a1 a2 b c t) m2.
         let proof facto
@@ -808,7 +800,7 @@ Proof.
         leibniz (merging.under.right.specification ordering l1 a1 r1 k1 l2 a2 r2 k2 c)
           in |- *.
         let proof b1
-          : Heap.Proposition.All (\fun (b : A) . ordering a2 b = true) (Node l1 a1 r1 k1)
+          : All (\fun (b : A) . ordering a2 b = true) (Node l1 a1 r1 k1)
           := Tree.Heap.Law.quantification.all.monotonicity
               (\fun (b : A) (t : ordering a1 b = true) . transitive a2 a1 b d t) m1.
         let proof facto
@@ -821,7 +813,7 @@ Qed.
 (* Tree.Heap.Min.Law.merging.under.preservation.rank *)
 Theorem rank
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (h1 : Heap A) (h2 : Heap A),
-      Heap.Proposition.Ranked h1 -> Heap.Proposition.Ranked h2 -> Heap.Proposition.Ranked (merge.under ordering h1 h2).
+      Ranked h1 -> Ranked h2 -> Ranked (merge.under ordering h1 h2).
 Proof.
   intros A ordering h1.
   match h1 with | Leaf | Node (l1 by _) a1 (r1 by IH1) k1 end by Tree.Heap.induction.
@@ -984,7 +976,7 @@ Module preservation. (* Tree.Heap.Min.Law.merging.preservation *)
 Theorem quantification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (P : A -> \Prop) (h1 : Heap A) (h2 : Heap A),
-      Heap.Proposition.All P h1 -> Heap.Proposition.All P h2 -> Heap.Proposition.All P (merge h1 h2).
+      All P h1 -> All P h2 -> All P (merge h1 h2).
 Proof.
   intros A E R O P h1 h2.
   ipso (merging.under.preservation.quantification (\precedes_or_equal_to) P h1 h2).
@@ -994,7 +986,7 @@ Qed.
 Theorem order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (h1 : Heap A) (h2 : Heap A),
-      Proposition.Ordered h1 -> Proposition.Ordered h2 -> Proposition.Ordered (merge h1 h2).
+      Ordered h1 -> Ordered h2 -> Ordered (merge h1 h2).
 Proof.
   intros A E R O h1 h2.
   ipso
@@ -1006,7 +998,7 @@ Qed.
 Theorem rank
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (h1 : Heap A) (h2 : Heap A),
-      Heap.Proposition.Ranked h1 -> Heap.Proposition.Ranked h2 -> Heap.Proposition.Ranked (merge h1 h2).
+      Ranked h1 -> Ranked h2 -> Ranked (merge h1 h2).
 Proof.
   intros A E R O h1 h2.
   ipso (merging.under.preservation.rank (\precedes_or_equal_to) h1 h2).
@@ -1040,7 +1032,7 @@ Theorem order
       (\forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
       \forall (a : A) (h : Heap A),
-        Proposition.Ordered.Under ordering h -> Proposition.Ordered.Under ordering (push.under ordering a h).
+        Ordered.Under ordering h -> Ordered.Under ordering (push.under ordering a h).
 Proof.
   intros A ordering total transitive a h s.
   unfold push.under in |- *.
@@ -1053,7 +1045,7 @@ Qed.
 (* Tree.Heap.Min.Law.pushing.under.preservation.rank *)
 Theorem rank
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (a : A) (h : Heap A),
-      Heap.Proposition.Ranked h -> Heap.Proposition.Ranked (push.under ordering a h).
+      Ranked h -> Ranked (push.under ordering a h).
 Proof.
   intros A ordering a h g.
   unfold push.under in |- *.
@@ -1097,7 +1089,7 @@ Module preservation. (* Tree.Heap.Min.Law.pushing.preservation *)
 Theorem order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (h : Heap A),
-      Proposition.Ordered h -> Proposition.Ordered (push a h).
+      Ordered h -> Ordered (push a h).
 Proof.
   intros A E R O a h.
   ipso
@@ -1108,7 +1100,7 @@ Qed.
 Theorem rank
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (h : Heap A),
-      Heap.Proposition.Ranked h -> Heap.Proposition.Ranked (push a h).
+      Ranked h -> Ranked (push a h).
 Proof.
   intros A E R O a h.
   ipso (pushing.under.preservation.rank (\precedes_or_equal_to) a h).
@@ -1141,7 +1133,7 @@ Theorem order
       (\forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
       \forall (h : Heap A),
-        Proposition.Ordered.Under ordering h -> Proposition.Ordered.Under ordering (pop.under ordering h).
+        Ordered.Under ordering h -> Ordered.Under ordering (pop.under ordering h).
 Proof.
   intros A ordering total transitive h s.
   match h with | | l b r k end.
@@ -1156,7 +1148,7 @@ Qed.
 (* Tree.Heap.Min.Law.popping.under.preservation.rank *)
 Theorem rank
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (h : Heap A),
-      Heap.Proposition.Ranked h -> Heap.Proposition.Ranked (pop.under ordering h).
+      Ranked h -> Ranked (pop.under ordering h).
 Proof.
   intros A ordering h g.
   match h with | | l b r k end.
@@ -1173,8 +1165,8 @@ End preservation. (* Tree.Heap.Min.Law.popping.under.preservation *)
 (* Tree.Heap.Min.Law.popping.under.minimality *)
 Theorem minimality
   : \forall {A : \Universe} {ordering : A -> A -> \Bool} (h : Heap A) (a : A),
-      Proposition.Ordered.Under ordering h -> peek h = Some a
-        -> Heap.Proposition.All (\fun (b : A) . ordering a b = true) (pop.under ordering h).
+      Ordered.Under ordering h -> peek h = Some a
+        -> All (\fun (b : A) . ordering a b = true) (pop.under ordering h).
 Proof.
   intros A ordering h a s e.
   match h with | | l b r k end; try? [quod est absurdum].
@@ -1231,7 +1223,7 @@ Module preservation. (* Tree.Heap.Min.Law.popping.preservation *)
 Theorem order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (h : Heap A),
-      Proposition.Ordered h -> Proposition.Ordered (pop h).
+      Ordered h -> Ordered (pop h).
 Proof.
   intros A E R O h.
   ipso
@@ -1243,7 +1235,7 @@ Qed.
 Theorem rank
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (h : Heap A),
-      Heap.Proposition.Ranked h -> Heap.Proposition.Ranked (pop h).
+      Ranked h -> Ranked (pop h).
 Proof.
   intros A E R O h.
   ipso (popping.under.preservation.rank (\precedes_or_equal_to) h).
@@ -1255,8 +1247,8 @@ End preservation. (* Tree.Heap.Min.Law.popping.preservation *)
 Theorem minimality
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (h : Heap A) (a : A),
-      Proposition.Ordered h -> peek h = Some a
-      -> Heap.Proposition.All (\fun (b : A) . (a \precedes_or_equal_to b) = true) (pop h).
+      Ordered h -> peek h = Some a
+      -> All (\fun (b : A) . (a \precedes_or_equal_to b) = true) (pop h).
 Proof.
   intros A E R O h a.
   ipso (popping.under.minimality (ordering := (\precedes_or_equal_to)) h a).
@@ -1284,27 +1276,14 @@ End Min. (* Tree.Heap.Min *)
  *)
 Module Max. (* Tree.Heap.Max *)
 
-Module Proposition. (* Tree.Heap.Max.Proposition *)
+Module Ordered. (* Tree.Heap.Max.Ordered *)
 
-Module Ordered. (* Tree.Heap.Max.Proposition.Ordered *)
-
-(* Tree.Heap.Max.Proposition.Ordered.Under *)
+(* Tree.Heap.Max.Ordered.Under *)
 (* [\forall {A : \Universe}, (A -> A -> \Bool) -> Heap A -> \Prop] *)
 Definition Under := \fun {A : \Universe} (ordering : A -> A -> \Bool) (h : Heap A) .
-  Min.Proposition.Ordered.Under (\swap ordering) h.
+  Min.Ordered.Under (\swap ordering) h.
 
-End Ordered. (* Tree.Heap.Max.Proposition.Ordered *)
-
-(* Heap order with the greatest element at the root, by the order of the elements. *)
-(* Tree.Heap.Max.Proposition.Ordered *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> Heap A -> \Prop]
- *)
-Definition Ordered
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (h : Heap A) .
-  Proposition.Ordered.Under (\precedes_or_equal_to) h.
-
-End Proposition. (* Tree.Heap.Max.Proposition *)
+End Ordered. (* Tree.Heap.Max.Ordered *)
 
 Module merge. (* Tree.Heap.Max.merge *)
 
@@ -1362,6 +1341,15 @@ Definition pop
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (h : Heap A) .
   pop.under (\precedes_or_equal_to) h.
 
+(* Heap order with the greatest element at the root, by the order of the elements. *)
+(* Tree.Heap.Max.Ordered *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Heap A -> \Prop]
+ *)
+Definition Ordered
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (h : Heap A) .
+  Ordered.Under (\precedes_or_equal_to) h.
+
 Module Law. (* Tree.Heap.Max.Law *)
 
 Module construction. (* Tree.Heap.Max.Law.construction *)
@@ -1371,9 +1359,9 @@ Module under. (* Tree.Heap.Max.Law.construction.under *)
 (* Tree.Heap.Max.Law.construction.under.order *)
 Theorem order
   : \forall {A : \Universe} {ordering : A -> A -> \Bool} (l : Heap A) (a : A) (r : Heap A),
-      Heap.Proposition.All (\fun (b : A) . ordering b a = true) l ->
-      Heap.Proposition.All (\fun (b : A) . ordering b a = true) r ->
-      Proposition.Ordered.Under ordering l -> Proposition.Ordered.Under ordering r -> Proposition.Ordered.Under ordering (node l a r).
+      All (\fun (b : A) . ordering b a = true) l ->
+      All (\fun (b : A) . ordering b a = true) r ->
+      Ordered.Under ordering l -> Ordered.Under ordering r -> Ordered.Under ordering (node l a r).
 Proof.
   intros A ordering l a r al ar sl sr.
   let proof facto
@@ -1389,9 +1377,9 @@ End under. (* Tree.Heap.Max.Law.construction.under *)
 Theorem order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (l : Heap A) (a : A) (r : Heap A),
-      Heap.Proposition.All (\fun (b : A) . (b \precedes_or_equal_to a) = true) l ->
-      Heap.Proposition.All (\fun (b : A) . (b \precedes_or_equal_to a) = true) r ->
-      Proposition.Ordered l -> Proposition.Ordered r -> Proposition.Ordered (node l a r).
+      All (\fun (b : A) . (b \precedes_or_equal_to a) = true) l ->
+      All (\fun (b : A) . (b \precedes_or_equal_to a) = true) r ->
+      Ordered l -> Ordered r -> Ordered (node l a r).
 Proof.
   intros A E R O l a r.
   ipso (construction.under.order (ordering := (\precedes_or_equal_to)) l a r).
@@ -1408,7 +1396,7 @@ Theorem maximality
   : \forall {A : \Universe} {ordering : A -> A -> \Bool},
       (\forall (a : A) (b : A), ordering a b = true \Disjunction ordering b a = true) ->
       \forall (h : Heap A) (m : A),
-        Proposition.Ordered.Under ordering h -> peek h = Some m -> Heap.Proposition.All (\fun (b : A) . ordering b m = true) h.
+        Ordered.Under ordering h -> peek h = Some m -> All (\fun (b : A) . ordering b m = true) h.
 Proof.
   intros A ordering total h m s e.
   let proof facto
@@ -1423,7 +1411,7 @@ End under. (* Tree.Heap.Max.Law.peeking.under *)
 Theorem maximality
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (h : Heap A) (m : A),
-      Proposition.Ordered h -> peek h = Some m -> Heap.Proposition.All (\fun (b : A) . (b \precedes_or_equal_to m) = true) h.
+      Ordered h -> peek h = Some m -> All (\fun (b : A) . (b \precedes_or_equal_to m) = true) h.
 Proof.
   intros A E R O h m.
   ipso (peeking.under.maximality Ordered.Law.order.totality h m).
@@ -1499,7 +1487,7 @@ Module preservation. (* Tree.Heap.Max.Law.merging.under.preservation *)
 Theorem quantification
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (P : A -> \Prop) (h1 : Heap A)
       (h2 : Heap A),
-      Heap.Proposition.All P h1 -> Heap.Proposition.All P h2 -> Heap.Proposition.All P (merge.under ordering h1 h2).
+      All P h1 -> All P h2 -> All P (merge.under ordering h1 h2).
 Proof.
   intros A ordering P h1 h2 p1 p2.
   let proof facto
@@ -1517,8 +1505,8 @@ Theorem order
       (\forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
       \forall (h1 : Heap A) (h2 : Heap A),
-        Proposition.Ordered.Under ordering h1 -> Proposition.Ordered.Under ordering h2
-          -> Proposition.Ordered.Under ordering (merge.under ordering h1 h2).
+        Ordered.Under ordering h1 -> Ordered.Under ordering h2
+          -> Ordered.Under ordering (merge.under ordering h1 h2).
 Proof.
   intros A ordering total transitive h1 h2 s1 s2.
   let proof facto
@@ -1532,7 +1520,7 @@ Qed.
 (* Tree.Heap.Max.Law.merging.under.preservation.rank *)
 Theorem rank
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (h1 : Heap A) (h2 : Heap A),
-      Heap.Proposition.Ranked h1 -> Heap.Proposition.Ranked h2 -> Heap.Proposition.Ranked (merge.under ordering h1 h2).
+      Ranked h1 -> Ranked h2 -> Ranked (merge.under ordering h1 h2).
 Proof.
   intros A ordering h1 h2 g1 g2.
   let proof facto
@@ -1615,7 +1603,7 @@ Module preservation. (* Tree.Heap.Max.Law.merging.preservation *)
 Theorem quantification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (P : A -> \Prop) (h1 : Heap A) (h2 : Heap A),
-      Heap.Proposition.All P h1 -> Heap.Proposition.All P h2 -> Heap.Proposition.All P (merge h1 h2).
+      All P h1 -> All P h2 -> All P (merge h1 h2).
 Proof.
   intros A E R O P h1 h2.
   ipso (merging.under.preservation.quantification (\precedes_or_equal_to) P h1 h2).
@@ -1625,7 +1613,7 @@ Qed.
 Theorem order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (h1 : Heap A) (h2 : Heap A),
-      Proposition.Ordered h1 -> Proposition.Ordered h2 -> Proposition.Ordered (merge h1 h2).
+      Ordered h1 -> Ordered h2 -> Ordered (merge h1 h2).
 Proof.
   intros A E R O h1 h2.
   ipso
@@ -1637,7 +1625,7 @@ Qed.
 Theorem rank
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (h1 : Heap A) (h2 : Heap A),
-      Heap.Proposition.Ranked h1 -> Heap.Proposition.Ranked h2 -> Heap.Proposition.Ranked (merge h1 h2).
+      Ranked h1 -> Ranked h2 -> Ranked (merge h1 h2).
 Proof.
   intros A E R O h1 h2.
   ipso (merging.under.preservation.rank (\precedes_or_equal_to) h1 h2).
@@ -1671,7 +1659,7 @@ Theorem order
       (\forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
       \forall (a : A) (h : Heap A),
-        Proposition.Ordered.Under ordering h -> Proposition.Ordered.Under ordering (push.under ordering a h).
+        Ordered.Under ordering h -> Ordered.Under ordering (push.under ordering a h).
 Proof.
   intros A ordering total transitive a h s.
   let proof facto
@@ -1685,7 +1673,7 @@ Qed.
 (* Tree.Heap.Max.Law.pushing.under.preservation.rank *)
 Theorem rank
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (a : A) (h : Heap A),
-      Heap.Proposition.Ranked h -> Heap.Proposition.Ranked (push.under ordering a h).
+      Ranked h -> Ranked (push.under ordering a h).
 Proof.
   intros A ordering a h g.
   let proof facto :=
@@ -1714,7 +1702,7 @@ Module preservation. (* Tree.Heap.Max.Law.pushing.preservation *)
 Theorem order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (h : Heap A),
-      Proposition.Ordered h -> Proposition.Ordered (push a h).
+      Ordered h -> Ordered (push a h).
 Proof.
   intros A E R O a h.
   ipso
@@ -1725,7 +1713,7 @@ Qed.
 Theorem rank
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (h : Heap A),
-      Heap.Proposition.Ranked h -> Heap.Proposition.Ranked (push a h).
+      Ranked h -> Ranked (push a h).
 Proof.
   intros A E R O a h.
   ipso (pushing.under.preservation.rank (\precedes_or_equal_to) a h).
@@ -1758,7 +1746,7 @@ Theorem order
       (\forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
       \forall (h : Heap A),
-        Proposition.Ordered.Under ordering h -> Proposition.Ordered.Under ordering (pop.under ordering h).
+        Ordered.Under ordering h -> Ordered.Under ordering (pop.under ordering h).
 Proof.
   intros A ordering total transitive h s.
   let proof facto
@@ -1772,7 +1760,7 @@ Qed.
 (* Tree.Heap.Max.Law.popping.under.preservation.rank *)
 Theorem rank
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (h : Heap A),
-      Heap.Proposition.Ranked h -> Heap.Proposition.Ranked (pop.under ordering h).
+      Ranked h -> Ranked (pop.under ordering h).
 Proof.
   intros A ordering h g.
   ipso (Tree.Heap.Min.Law.popping.under.preservation.rank (\swap ordering) h g).
@@ -1783,8 +1771,8 @@ End preservation. (* Tree.Heap.Max.Law.popping.under.preservation *)
 (* Tree.Heap.Max.Law.popping.under.maximality *)
 Theorem maximality
   : \forall {A : \Universe} {ordering : A -> A -> \Bool} (h : Heap A) (a : A),
-      Proposition.Ordered.Under ordering h -> peek h = Some a
-        -> Heap.Proposition.All (\fun (b : A) . ordering b a = true) (pop.under ordering h).
+      Ordered.Under ordering h -> peek h = Some a
+        -> All (\fun (b : A) . ordering b a = true) (pop.under ordering h).
 Proof.
   intros A ordering h a s e.
   let proof facto := @Tree.Heap.Min.Law.popping.under.minimality A (\swap ordering) h a s e.
@@ -1810,7 +1798,7 @@ Module preservation. (* Tree.Heap.Max.Law.popping.preservation *)
 Theorem order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (h : Heap A),
-      Proposition.Ordered h -> Proposition.Ordered (pop h).
+      Ordered h -> Ordered (pop h).
 Proof.
   intros A E R O h.
   ipso
@@ -1822,7 +1810,7 @@ Qed.
 Theorem rank
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (h : Heap A),
-      Heap.Proposition.Ranked h -> Heap.Proposition.Ranked (pop h).
+      Ranked h -> Ranked (pop h).
 Proof.
   intros A E R O h.
   ipso (popping.under.preservation.rank (\precedes_or_equal_to) h).
@@ -1834,8 +1822,8 @@ End preservation. (* Tree.Heap.Max.Law.popping.preservation *)
 Theorem maximality
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (h : Heap A) (a : A),
-      Proposition.Ordered h -> peek h = Some a
-      -> Heap.Proposition.All (\fun (b : A) . (b \precedes_or_equal_to a) = true) (pop h).
+      Ordered h -> peek h = Some a
+      -> All (\fun (b : A) . (b \precedes_or_equal_to a) = true) (pop h).
 Proof.
   intros A E R O h a.
   ipso (popping.under.maximality (ordering := (\precedes_or_equal_to)) h a).

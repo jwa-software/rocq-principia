@@ -32,12 +32,10 @@ From Ltac2 Require Array Constr Control Fresh Int Message Std Unification.
  * negation whose test holds, and a test that computes to neither, as a test
  * on a variable does.
  *
- * In general the left side is an equation, a proposition that a value decides, or another
- * proposition. An equation holds where its sides compute to the same term and fails where
- * they compute to two different constructors. A proposition that a value decides, as
- * [Assert b] is decided by [b], holds where that value computes to the one its file names
- * and fails where it computes to the other. Another proposition holds where it computes
- * to [\Verum] and fails where it computes to [\Falsum].
+ * In general the left side is an equation or another proposition. An
+ * equation holds where its sides compute to the same term and fails where
+ * they compute to two different constructors; another proposition holds
+ * where it computes to [\Verum] and fails where it computes to [\Falsum].
  *
  * <law> is a law by name, a law put to arguments in parentheses, or a name
  * of the context; a law that takes a proof before its statement is written
@@ -140,27 +138,9 @@ Ltac2 weak_head (t : constr) : constr :=
       Std.rCofix := true; Std.rZeta := true; Std.rDelta := true; Std.rConst := [] }
     t.
 
-(* The propositions that a value decides, each with its head, the value at which it holds
- * and the proof of that, the value at which it fails and the refutation of that. The
- * deciding value is the last argument. A file that declares such a proposition adds it
- * with [#[global] Ltac2 Set PER_REFLEXIONEM.decided as known].
- *)
-Ltac2 mutable decided : unit -> (constr * constr * constr * constr * constr) list :=
-  fun () => [].
-
-(* The entry of [decided] whose head is <f>. *)
-Ltac2 rec decision (f : constr) (known : (constr * constr * constr * constr * constr) list)
-  : (constr * constr * constr * constr) option :=
-  match known with
-  | [] => None
-  | entry :: rest =>
-      let (head, yes, proof, no, refutation) := entry in
-      if Constr.equal f head then Some (yes, proof, no, refutation) else decision f rest
-  end.
-
 (* What the test <left> computes to, and <left> as computed: an equation
- * with each side computed to its head, a proposition that a value decides at that value
- * as computed, or the proposition computed to its head.
+ * with each side computed to its head, or the proposition computed to its
+ * head.
  *)
 Ltac2 computed (left : constr) : verdict * constr :=
   let proposition () :=
@@ -182,20 +162,7 @@ Ltac2 computed (left : constr) : verdict * constr :=
         else if Unification.conv_full x y
         then (Holds, t)
         else (Neither, t)
-      else
-        match decision f (decided ()) with
-        | Some (yes, _, no, _) =>
-            let last := Int.sub (Array.length args) 1 in
-            let v := weak_head (Array.get args last) in
-            let put (x : constr) :=
-              let a := Array.copy args in
-              Array.set a last x;
-              Constr.Unsafe.make (Constr.Unsafe.App f a) in
-            if Constr.equal v yes
-            then (Holds, put yes)
-            else if Constr.equal v no then (Fails, put no) else (Neither, left)
-        | None => proposition ()
-        end
+      else proposition ()
   | _ => proposition ()
   end.
 
@@ -214,8 +181,7 @@ Ltac2 eliminated (rule : constr) (instance : constr) (premise : constr) : constr
   end.
 
 (* Closes the goal, the right side of <instance>: <left> holds by
- * [Identity.reflexivity], by the proof [decided] names or by [\verum] where the test
- * computes so.
+ * [Identity.reflexivity] or by [\verum] where the test computes so.
  *)
 Ltac2 affirm (instance : constr) (left : constr) :=
   let proof :=
@@ -225,11 +191,7 @@ Ltac2 affirm (instance : constr) (left : constr) :=
         then
           let y := Array.get args 2 in
           constr:(Identity.reflexivity $y)
-        else
-          match decision f (decided ()) with
-          | Some (_, proof, _, _) => proof
-          | None => constr:(\verum)
-          end
+        else constr:(\verum)
     | _ => constr:(\verum)
     end in
   if Unification.conv_full (Constr.type proof) left
@@ -257,17 +219,7 @@ Ltac2 deny (instance : constr) (left : constr) :=
         (Std.AssertType
           (Some (Std.IntroNaming (Std.IntroIdentifier k))) t
           (Some (fun () => Std.exact_no_check e)));
-      let absurd () :=
-        match Constr.Unsafe.kind t with
-        | Constr.Unsafe.App f _ =>
-            match decision f (decided ()) with
-            | Some (_, _, _, refutation) =>
-                Constr.Unsafe.make (Constr.Unsafe.App refutation [| Control.hyp k |])
-            | None => Control.hyp k
-            end
-        | _ => Control.hyp k
-        end in
-      EX_FALSO_QUODLIBET.ex_quodlibet absurd
+      EX_FALSO_QUODLIBET.ex_quodlibet (fun () => Control.hyp k)
   | (Holds, _) => refuse "the statement is true, so its negation is not provable"
   | (Neither, _) => neither ()
   end.

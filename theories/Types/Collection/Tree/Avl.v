@@ -118,15 +118,13 @@ Instance Tree_Avl_membership
           \fun (a : A) (t : Avl A) .
             a \in (t \into Tree.Binary A) |}).
 
-Module Proposition. (* Tree.Avl.Proposition *)
-
 (* Every stored height is right: at each node, one above the higher of the
  * heights its two subtrees store. A tree built by hand may store any number,
  * so this is a proposition about a tree, not a property of the type; with
  * it, the stored height is the height of the tree without its heights, by
  * [measurement.specification].
  *)
-(* Tree.Avl.Proposition.Measured *)
+(* Tree.Avl.Measured *)
 (* [\forall {A : \Universe}, Avl A -> \Prop] *)
 Fixpoint Measured {A : \Universe} (t : Avl A) : \Prop :=
   match t with
@@ -138,7 +136,7 @@ Fixpoint Measured {A : \Universe} (t : Avl A) : \Prop :=
 (* At each node the heights of the two subtrees are equal or one apart. Each
  * case is an equation, so that a proof meets no inequality.
  *)
-(* Tree.Avl.Proposition.Balanced *)
+(* Tree.Avl.Balanced *)
 (* [\forall {A : \Universe}, Avl A -> \Prop] *)
 Fixpoint Balanced {A : \Universe} (t : Avl A) : \Prop :=
   match t with
@@ -154,16 +152,14 @@ Fixpoint Balanced {A : \Universe} (t : Avl A) : \Prop :=
  * every node the left subtree holds what is below the node's element, and
  * the right subtree what is above it.
  *)
-(* Tree.Avl.Proposition.Ordered *)
+(* Tree.Avl.Ordered *)
 (* [\forall {A : \Universe}, (A -> A -> \Prop) -> Avl A -> \Prop] *)
 Definition Ordered := \fun {A : \Universe} (R : A -> A -> \Prop) (t : Avl A) .
-  Tree.Bst.Proposition.Ordered R (t \into Tree.Binary A).
-
-End Proposition. (* Tree.Avl.Proposition *)
+  Tree.Bst.Ordered R (t \into Tree.Binary A).
 
 Module test. (* Tree.Avl.test *)
 
-(* The test that a tree is [Proposition.Measured], answered as a [Bool]. *)
+(* The test that a tree is [Measured], answered as a [Bool]. *)
 (* Tree.Avl.test.measured *)
 (* [\forall {A : \Universe}, Avl A -> \Bool] *)
 Fixpoint measured {A : \Universe} (t : Avl A) : \Bool :=
@@ -174,7 +170,7 @@ Fixpoint measured {A : \Universe} (t : Avl A) : \Bool :=
         ((measured l) \and (measured r))
   end.
 
-(* The test that a tree is [Proposition.Balanced], answered as a [Bool]. *)
+(* The test that a tree is [Balanced], answered as a [Bool]. *)
 (* Tree.Avl.test.balanced *)
 (* [\forall {A : \Universe}, Avl A -> \Bool] *)
 Fixpoint balanced {A : \Universe} (t : Avl A) : \Bool :=
@@ -213,7 +209,7 @@ End test. (* Tree.Avl.test *)
 
 (* [a <=> b] picks one subtree at each node, so the search follows one path
  * from the root down. Its answer is the tree's membership only where the
- * tree is [Proposition.Ordered].
+ * tree is [Ordered].
  *)
 (* Tree.Avl.belongs_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
@@ -688,7 +684,7 @@ Module construction. (* Tree.Avl.Law.construction *)
 (* Tree.Avl.Law.construction.measurement *)
 Theorem measurement
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Proposition.Measured l -> Proposition.Measured r -> Proposition.Measured (node l a r).
+      Measured l -> Measured r -> Measured (node l a r).
 Proof.
   intros A l a r ml mr.
   unfold node in |- *.
@@ -703,7 +699,7 @@ Module measurement. (* Tree.Avl.Law.measurement *)
 (* Tree.Avl.Law.measurement.specification *)
 Theorem specification
   : \forall {A : \Universe} (t : Avl A),
-    Proposition.Measured t -> height t = Tree.Binary.height (t \into Tree.Binary A).
+    Measured t -> height t = Tree.Binary.height (t \into Tree.Binary A).
 Proof.
   intros A t.
   match t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction.
@@ -727,12 +723,12 @@ Qed.
 
 (* Tree.Avl.Law.measurement.reflection *)
 Theorem reflection
-  : \forall {A : \Universe} (t : Avl A), Assert (test.measured t) \Biconditional Proposition.Measured t.
+  : \forall {A : \Universe} (t : Avl A), Assert (test.measured t) \Biconditional Measured t.
 Proof.
   intros A t.
   match t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction.
   - simpl.
-    ipso ((\fun (_ : Assert true) . \verum) \iff (\fun (_ : \Verum) . Assert.introduction)).
+    ipso (Biconditional.Law.reflexivity _).
   - simpl.
     let proof q
       := Biconditional.Law.transitivity
@@ -761,14 +757,14 @@ Qed.
 
 End measurement. (* Tree.Avl.Law.measurement *)
 
-(* The laws of the rule [Proposition.Balanced], under a noun of their own: [balance]
+(* The laws of the rule [Balanced], under a noun of their own: [balance]
  * and [balancing] are the operation and its laws.
  *)
 Module equilibrium. (* Tree.Avl.Law.equilibrium *)
 
 (* Tree.Avl.Law.equilibrium.reflection *)
 Theorem reflection
-  : \forall {A : \Universe} (t : Avl A), Assert (test.balanced t) \Biconditional Proposition.Balanced t.
+  : \forall {A : \Universe} (t : Avl A), Assert (test.balanced t) \Biconditional Balanced t.
 Proof.
   intros A t.
   lemma equation
@@ -783,7 +779,7 @@ Proof.
   }
   match t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction.
   - simpl.
-    ipso ((\fun (_ : Assert true) . \verum) \iff (\fun (_ : \Verum) . Assert.introduction)).
+    ipso (Biconditional.Law.reflexivity _).
   - simpl.
     lemma rel
       : Assert
@@ -854,7 +850,7 @@ Module order. (* Tree.Avl.Law.order *)
 (* Tree.Avl.Law.order.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
-      (t : Avl A), Assert (test.ordered t) \Biconditional Proposition.Ordered R t.
+      (t : Avl A), Assert (test.ordered t) \Biconditional Ordered R t.
 Proof.
   intros A E R O t.
   ipso (Tree.Bst.Law.order.reflection (t \into Tree.Binary A)).
@@ -869,7 +865,7 @@ Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (t : Avl A),
         Assert (test.valid t)
-          \Biconditional Proposition.Measured t \Conjunction Proposition.Balanced t \Conjunction Proposition.Ordered R t.
+          \Biconditional Measured t \Conjunction Balanced t \Conjunction Ordered R t.
 Proof.
   intros A E R O t.
   let proof qm := measurement.reflection t.
@@ -904,7 +900,7 @@ Module search. (* Tree.Avl.Law.search *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Avl A),
-        Proposition.Ordered R t
+        Ordered R t
           -> (belongs_to a t = true \Biconditional a \in (t \into Tree.Binary A)).
 Proof.
   intros A E R O a t.
@@ -1070,11 +1066,11 @@ Theorem order
   : \forall {A : \Universe} {R : A -> A -> \Prop},
       (\forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
       \forall (l : Avl A) (a : A) (r : Avl A),
-        Proposition.Ordered R (node l a r) -> Proposition.Ordered R (rotate.right l a r).
+        Ordered R (node l a r) -> Ordered R (rotate.right l a r).
 Proof.
   intros A R tr l a r o.
-  unfold Proposition.Ordered, node in o.
-  unfold Proposition.Ordered, rotate.right in |- *.
+  unfold Ordered, node in o.
+  unfold Ordered, rotate.right in |- *.
   let proof o0 := simpl o.
   match o0 with | below o1 end.
   match o1 with | above o2 end.
@@ -1130,7 +1126,7 @@ Qed.
 (* Tree.Avl.Law.rotation.right.measurement *)
 Theorem measurement
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Proposition.Measured l -> Proposition.Measured r -> Proposition.Measured (rotate.right l a r).
+      Measured l -> Measured r -> Measured (rotate.right l a r).
 Proof.
   intros A l a r ml mr.
   unfold rotate.right in |- *.
@@ -1152,15 +1148,15 @@ Proof.
     + ipso (construction.measurement _ _ _ mll (construction.measurement _ _ _ mlr mr)).
 Qed.
 
-(* Each case of [Proposition.Balanced l] fixes the heights of [l]'s subtrees in terms of
+(* Each case of [Balanced l] fixes the heights of [l]'s subtrees in terms of
  * [height r]; every height of the result is then rewritten into one number,
  * and each balance condition closes as an equation of that number.
  *)
 (* Tree.Avl.Law.rotation.right.balance *)
 Theorem balance
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Proposition.Measured l -> Proposition.Balanced l -> Proposition.Balanced r ->
-      height l = (\increment (\increment (height r))) -> Proposition.Balanced (rotate.right l a r).
+      Measured l -> Balanced l -> Balanced r ->
+      height l = (\increment (\increment (height r))) -> Balanced (rotate.right l a r).
 Proof.
   intros A l a r ml bl br h.
   match l with | Leaf | Node ll b lr hl end.
@@ -1305,7 +1301,7 @@ Qed.
 (* Tree.Avl.Law.rotation.right.growth *)
 Theorem growth
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Proposition.Measured l -> Proposition.Balanced l -> height l = (\increment (\increment (height r))) ->
+      Measured l -> Balanced l -> height l = (\increment (\increment (height r))) ->
       height (rotate.right l a r) = height l
         \Disjunction height (rotate.right l a r) = (\increment (height l)).
 Proof.
@@ -1495,11 +1491,11 @@ Theorem order
   : \forall {A : \Universe} {R : A -> A -> \Prop},
       (\forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
       \forall (l : Avl A) (a : A) (r : Avl A),
-        Proposition.Ordered R (node l a r) -> Proposition.Ordered R (rotate.left l a r).
+        Ordered R (node l a r) -> Ordered R (rotate.left l a r).
 Proof.
   intros A R tr l a r o.
-  unfold Proposition.Ordered, node in o.
-  unfold Proposition.Ordered, rotate.left in |- *.
+  unfold Ordered, node in o.
+  unfold Ordered, rotate.left in |- *.
   let proof o0 := simpl o.
   match o0 with | below o1 end.
   match o1 with | above o2 end.
@@ -1555,7 +1551,7 @@ Qed.
 (* Tree.Avl.Law.rotation.left.measurement *)
 Theorem measurement
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Proposition.Measured l -> Proposition.Measured r -> Proposition.Measured (rotate.left l a r).
+      Measured l -> Measured r -> Measured (rotate.left l a r).
 Proof.
   intros A l a r ml mr.
   unfold rotate.left in |- *.
@@ -1580,8 +1576,8 @@ Qed.
 (* Tree.Avl.Law.rotation.left.balance *)
 Theorem balance
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Proposition.Measured r -> Proposition.Balanced l -> Proposition.Balanced r ->
-      height r = (\increment (\increment (height l))) -> Proposition.Balanced (rotate.left l a r).
+      Measured r -> Balanced l -> Balanced r ->
+      height r = (\increment (\increment (height l))) -> Balanced (rotate.left l a r).
 Proof.
   intros A l a r mr bl br h.
   match r with | Leaf | Node rl b rr hr end.
@@ -1724,7 +1720,7 @@ Qed.
 (* Tree.Avl.Law.rotation.left.growth *)
 Theorem growth
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Proposition.Measured r -> Proposition.Balanced r -> height r = (\increment (\increment (height l))) ->
+      Measured r -> Balanced r -> height r = (\increment (\increment (height l))) ->
       height (rotate.left l a r) = height r
         \Disjunction height (rotate.left l a r) = (\increment (height r)).
 Proof.
@@ -1868,7 +1864,7 @@ Module balancing. (* Tree.Avl.Law.balancing *)
 (* Tree.Avl.Law.balancing.measurement *)
 Theorem measurement
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Proposition.Measured l -> Proposition.Measured r -> Proposition.Measured (balance l a r).
+      Measured l -> Measured r -> Measured (balance l a r).
 Proof.
   intros A l a r ml mr.
   unfold balance in |- *.
@@ -1885,13 +1881,13 @@ Qed.
 (* Tree.Avl.Law.balancing.balance *)
 Theorem balance
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Proposition.Measured l -> Proposition.Measured r -> Proposition.Balanced l -> Proposition.Balanced r ->
+      Measured l -> Measured r -> Balanced l -> Balanced r ->
       height l = height r
         \Disjunction height l = (\increment (height r))
         \Disjunction height r = (\increment (height l))
         \Disjunction height l = (\increment (\increment (height r)))
         \Disjunction height r = (\increment (\increment (height l))) ->
-      Proposition.Balanced (balance l a r).
+      Balanced (balance l a r).
 Proof.
   intros A l a r ml mr bl br near.
   unfold balance in |- *.
@@ -1958,7 +1954,7 @@ Theorem order
   : \forall {A : \Universe} {R : A -> A -> \Prop},
       (\forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
       \forall (l : Avl A) (a : A) (r : Avl A),
-        Proposition.Ordered R (node l a r) -> Proposition.Ordered R (Tree.Avl.balance l a r).
+        Ordered R (node l a r) -> Ordered R (Tree.Avl.balance l a r).
 Proof.
   intros A R tr l a r o.
   unfold Tree.Avl.balance in |- *.
@@ -1993,7 +1989,7 @@ Module shrinkage. (* Tree.Avl.Law.balancing.shrinkage *)
 (* Tree.Avl.Law.balancing.shrinkage.left *)
 Lemma left
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (h : \Nat0.Fast),
-      Proposition.Measured r -> Proposition.Balanced r ->
+      Measured r -> Balanced r ->
       h = height r \Disjunction h = (\increment (height r))
         \Disjunction height r = (\increment h) ->
       height l = h \Disjunction (\increment (height l)) = h ->
@@ -2147,7 +2143,7 @@ Qed.
 (* Tree.Avl.Law.balancing.shrinkage.right *)
 Lemma right
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (h : \Nat0.Fast),
-      Proposition.Measured l -> Proposition.Balanced l ->
+      Measured l -> Balanced l ->
       height l = h \Disjunction height l = (\increment h)
         \Disjunction h = (\increment (height l)) ->
       height r = h \Disjunction (\increment (height r)) = h ->
@@ -2400,7 +2396,7 @@ Module preservation. (* Tree.Avl.Law.insertion.preservation *)
 Theorem measurement
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Avl A),
-      Proposition.Measured t -> Proposition.Measured (insert a t).
+      Measured t -> Measured (insert a t).
 Proof.
   intros A E R O a t.
   match t with | Leaf | Node (l by IHl) b (r by IHr) h end by Tree.Avl.induction.
@@ -2422,22 +2418,22 @@ Qed.
 (* Tree.Avl.Law.insertion.preservation.order *)
 Theorem order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
-      (a : A) (t : Avl A), Proposition.Ordered R t -> Proposition.Ordered R (insert a t).
+      (a : A) (t : Avl A), Ordered R t -> Ordered R (insert a t).
 Proof.
   intros A E R O a t.
   match t with | Leaf | Node (l by IHl) b (r by IHr) h end by Tree.Avl.induction.
   - intro o.
-    unfold Proposition.Ordered in |- *.
+    unfold Ordered in |- *.
     simpl.
     ipso (\verum \conj (\verum \conj (\verum \conj \verum))).
   - intro o.
-    unfold Proposition.Ordered in o.
+    unfold Ordered in o.
     leibniz (Tree.Avl.Law.conversion.into.tree.case.recurrence l b r h) in o.
     let proof o0 := simpl o.
     match o0 with | below o1 end.
     match o1 with | above o2 end.
     match o2 with | ordl ordr end.
-    unfold Proposition.Ordered in |- *.
+    unfold Ordered in |- *.
     simpl.
     match (a <=> b) with | Less | Equal | Greater end |- c.
     (* [a] goes into the left subtree, and is below [b] as all of it is. *)
@@ -2463,9 +2459,9 @@ Proof.
           (\fun (y : A) . R y b) ((insert a l) \into Tree.Binary A)),
         each
         |- inserted.
-      lemma on : Proposition.Ordered R (node (insert a l) b r).
+      lemma on : Ordered R (node (insert a l) b r).
       {
-        unfold Proposition.Ordered, node in |- *.
+        unfold Ordered, node in |- *.
         simpl.
         ipso (inserted \conj (above \conj (kept \conj ordr))).
       }
@@ -2499,9 +2495,9 @@ Proof.
           (\fun (y : A) . R b y) ((insert a r) \into Tree.Binary A)),
         each
         |- inserted.
-      lemma on : Proposition.Ordered R (node l b (insert a r)).
+      lemma on : Ordered R (node l b (insert a r)).
       {
-        unfold Proposition.Ordered, node in |- *.
+        unfold Ordered, node in |- *.
         simpl.
         ipso (below \conj (inserted \conj (ordl \conj kept))).
       }
@@ -2521,8 +2517,8 @@ Qed.
 Lemma invariance
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Avl A),
-      Proposition.Measured t -> Proposition.Balanced t ->
-        Proposition.Balanced (insert a t)
+      Measured t -> Balanced t ->
+        Balanced (insert a t)
         \Conjunction (height (insert a t) = height t
                       \Disjunction height (insert a t) = (\increment (height t))).
 Proof.
@@ -2911,7 +2907,7 @@ Qed.
 Theorem balance
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Avl A),
-      Proposition.Measured t -> Proposition.Balanced t -> Proposition.Balanced (insert a t).
+      Measured t -> Balanced t -> Balanced (insert a t).
 Proof.
   intros A E R O a t m bt.
   match (insertion.preservation.invariance a t m bt) with | kept _ end.
@@ -2924,7 +2920,7 @@ End preservation. (* Tree.Avl.Law.insertion.preservation *)
 Theorem growth
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Avl A),
-      Proposition.Measured t -> Proposition.Balanced t ->
+      Measured t -> Balanced t ->
       height (insert a t) = height t \Disjunction height (insert a t) = (\increment (height t)).
 Proof.
   intros A E R O a t m bt.
@@ -3171,14 +3167,14 @@ Theorem minimality
   : \forall {A : \Universe} {R : A -> A -> \Prop},
       (\forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
       \forall (t : Avl A) (m : A),
-        Proposition.Ordered R t -> get.minimum t = Some m ->
-        Tree.Binary.Proposition.All (\fun (b : A) . R m b) ((remove.minimum t) \into Tree.Binary A).
+        Ordered R t -> get.minimum t = Some m ->
+        Tree.Binary.All (\fun (b : A) . R m b) ((remove.minimum t) \into Tree.Binary A).
 Proof.
   intros A R transitive t.
   match t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction.
   - quod est absurdum.
   - intros m o.
-    unfold Proposition.Ordered in o.
+    unfold Ordered in o.
     leibniz (Tree.Avl.Law.conversion.into.tree.case.recurrence l a r h) in o.
     simpl o.
     match o with | below o1 end.
@@ -3213,7 +3209,7 @@ Proof.
       let proof ma
         : R m' a
         := each m' inside.
-      lemma beyond : Tree.Binary.Proposition.All (\fun (b : A) . R m' b) (r \into Tree.Binary A).
+      lemma beyond : Tree.Binary.All (\fun (b : A) . R m' b) (r \into Tree.Binary A).
       {
         let proof facto
           := Tree.Binary.Law.quantification.all.monotonicity
@@ -3221,7 +3217,7 @@ Proof.
         ipso facto.
       }
       lemma whole
-        : Tree.Binary.Proposition.All (\fun (b : A) . R m' b)
+        : Tree.Binary.All (\fun (b : A) . R m' b)
             ((node (remove.minimum l) a r) \into Tree.Binary A).
       {
         unfold node in |- *.
@@ -3257,14 +3253,14 @@ Theorem order
   : \forall {A : \Universe} {R : A -> A -> \Prop},
       (\forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
       \forall (t : Avl A),
-        Proposition.Ordered R t -> Proposition.Ordered R (remove.minimum t).
+        Ordered R t -> Ordered R (remove.minimum t).
 Proof.
   intros A R transitive t.
   match t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction.
   - intro o.
     ipso o.
   - intro o.
-    unfold Proposition.Ordered in o.
+    unfold Ordered in o.
     leibniz (Tree.Avl.Law.conversion.into.tree.case.recurrence l a r h) in o.
     simpl o.
     match o with | below o1 end.
@@ -3291,9 +3287,9 @@ Proof.
           ((remove.minimum l) \into Tree.Binary A)),
         every
         |- smaller.
-      lemma on : Proposition.Ordered R (node (remove.minimum l) a r).
+      lemma on : Ordered R (node (remove.minimum l) a r).
       {
-        unfold Proposition.Ordered, node in |- *.
+        unfold Ordered, node in |- *.
         simpl.
         ipso (smaller \conj (above \conj (kept \conj upper))).
       }
@@ -3303,7 +3299,7 @@ Qed.
 (* Tree.Avl.Law.removing.minimum.preservation.measurement *)
 Theorem measurement
   : \forall {A : \Universe} (t : Avl A),
-      Proposition.Measured t -> Proposition.Measured (remove.minimum t).
+      Measured t -> Measured (remove.minimum t).
 Proof.
   intros A t.
   match t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction.
@@ -3327,8 +3323,8 @@ Qed.
 (* Tree.Avl.Law.removing.minimum.preservation.invariance *)
 Lemma invariance
   : \forall {A : \Universe} (t : Avl A),
-      Proposition.Measured t -> Proposition.Balanced t ->
-      Proposition.Balanced (remove.minimum t)
+      Measured t -> Balanced t ->
+      Balanced (remove.minimum t)
         \Conjunction (height (remove.minimum t) = height t
                       \Disjunction (\increment (height (remove.minimum t))) = height t).
 Proof.
@@ -3396,7 +3392,7 @@ Qed.
 (* Tree.Avl.Law.removing.minimum.preservation.balance *)
 Theorem balance
   : \forall {A : \Universe} (t : Avl A),
-      Proposition.Measured t -> Proposition.Balanced t -> Proposition.Balanced (remove.minimum t).
+      Measured t -> Balanced t -> Balanced (remove.minimum t).
 Proof.
   intros A t mt bt.
   match (removing1.minimum.preservation.invariance t mt bt) with | kept _ end.
@@ -3408,7 +3404,7 @@ End preservation. (* Tree.Avl.Law.removing.minimum.preservation *)
 (* Tree.Avl.Law.removing.minimum.shrinkage *)
 Theorem shrinkage
   : \forall {A : \Universe} (t : Avl A),
-      Proposition.Measured t -> Proposition.Balanced t ->
+      Measured t -> Balanced t ->
       height (remove.minimum t) = height t
       \Disjunction (\increment (height (remove.minimum t))) = height t.
 Proof.
@@ -3599,14 +3595,14 @@ Theorem maximality
   : \forall {A : \Universe} {R : A -> A -> \Prop},
       (\forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
       \forall (t : Avl A) (m : A),
-        Proposition.Ordered R t -> get.maximum t = Some m ->
-        Tree.Binary.Proposition.All (\fun (b : A) . R b m) ((remove.maximum t) \into Tree.Binary A).
+        Ordered R t -> get.maximum t = Some m ->
+        Tree.Binary.All (\fun (b : A) . R b m) ((remove.maximum t) \into Tree.Binary A).
 Proof.
   intros A R transitive t.
   match t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction.
   - quod est absurdum.
   - intros m o.
-    unfold Proposition.Ordered in o.
+    unfold Ordered in o.
     leibniz (Tree.Avl.Law.conversion.into.tree.case.recurrence l a r h) in o.
     simpl o.
     match o with | below o1 end.
@@ -3641,7 +3637,7 @@ Proof.
       let proof am
         : R a m'
         := each m' inside.
-      lemma beyond : Tree.Binary.Proposition.All (\fun (b : A) . R b m') (l \into Tree.Binary A).
+      lemma beyond : Tree.Binary.All (\fun (b : A) . R b m') (l \into Tree.Binary A).
       {
         let proof facto
           := Tree.Binary.Law.quantification.all.monotonicity
@@ -3649,7 +3645,7 @@ Proof.
         ipso facto.
       }
       lemma whole
-        : Tree.Binary.Proposition.All (\fun (b : A) . R b m')
+        : Tree.Binary.All (\fun (b : A) . R b m')
             ((node l a (remove.maximum r)) \into Tree.Binary A).
       {
         unfold node in |- *.
@@ -3685,14 +3681,14 @@ Theorem order
   : \forall {A : \Universe} {R : A -> A -> \Prop},
       (\forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
       \forall (t : Avl A),
-        Proposition.Ordered R t -> Proposition.Ordered R (remove.maximum t).
+        Ordered R t -> Ordered R (remove.maximum t).
 Proof.
   intros A R transitive t.
   match t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction.
   - intro o.
     ipso o.
   - intro o.
-    unfold Proposition.Ordered in o.
+    unfold Ordered in o.
     leibniz (Tree.Avl.Law.conversion.into.tree.case.recurrence l a r h) in o.
     simpl o.
     match o with | below o1 end.
@@ -3719,9 +3715,9 @@ Proof.
           ((remove.maximum r) \into Tree.Binary A)),
         every
         |- larger.
-      lemma on : Proposition.Ordered R (node l a (remove.maximum r)).
+      lemma on : Ordered R (node l a (remove.maximum r)).
       {
-        unfold Proposition.Ordered, node in |- *.
+        unfold Ordered, node in |- *.
         simpl.
         ipso (below \conj (larger \conj (lower \conj kept))).
       }
@@ -3731,7 +3727,7 @@ Qed.
 (* Tree.Avl.Law.removing.maximum.preservation.measurement *)
 Theorem measurement
   : \forall {A : \Universe} (t : Avl A),
-      Proposition.Measured t -> Proposition.Measured (remove.maximum t).
+      Measured t -> Measured (remove.maximum t).
 Proof.
   intros A t.
   match t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction.
@@ -3754,8 +3750,8 @@ Qed.
 (* Tree.Avl.Law.removing.maximum.preservation.invariance *)
 Lemma invariance
   : \forall {A : \Universe} (t : Avl A),
-      Proposition.Measured t -> Proposition.Balanced t ->
-      Proposition.Balanced (remove.maximum t)
+      Measured t -> Balanced t ->
+      Balanced (remove.maximum t)
         \Conjunction (height (remove.maximum t) = height t
                       \Disjunction (\increment (height (remove.maximum t))) = height t).
 Proof.
@@ -3823,7 +3819,7 @@ Qed.
 (* Tree.Avl.Law.removing.maximum.preservation.balance *)
 Theorem balance
   : \forall {A : \Universe} (t : Avl A),
-      Proposition.Measured t -> Proposition.Balanced t -> Proposition.Balanced (remove.maximum t).
+      Measured t -> Balanced t -> Balanced (remove.maximum t).
 Proof.
   intros A t mt bt.
   match (removing1.maximum.preservation.invariance t mt bt) with | kept _ end.
@@ -3835,7 +3831,7 @@ End preservation. (* Tree.Avl.Law.removing.maximum.preservation *)
 (* Tree.Avl.Law.removing.maximum.shrinkage *)
 Theorem shrinkage
   : \forall {A : \Universe} (t : Avl A),
-      Proposition.Measured t -> Proposition.Balanced t ->
+      Measured t -> Balanced t ->
       height (remove.maximum t) = height t
       \Disjunction (\increment (height (remove.maximum t))) = height t.
 Proof.
@@ -4013,9 +4009,9 @@ Theorem order
   : \forall {A : \Universe} {R : A -> A -> \Prop},
       (\forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
       \forall (b : A) (l : Avl A) (r : Avl A),
-        Tree.Binary.Proposition.All (\fun (x : A) . R x b) (l \into Tree.Binary A) ->
-        Tree.Binary.Proposition.All (\fun (x : A) . R b x) (r \into Tree.Binary A) ->
-        Proposition.Ordered R l -> Proposition.Ordered R r -> Proposition.Ordered R (join l r).
+        Tree.Binary.All (\fun (x : A) . R x b) (l \into Tree.Binary A) ->
+        Tree.Binary.All (\fun (x : A) . R b x) (r \into Tree.Binary A) ->
+        Ordered R l -> Ordered R r -> Ordered R (join l r).
 Proof.
   intros A R transitive b l r below above lower upper.
   unfold join in |- *.
@@ -4037,7 +4033,7 @@ Proof.
     let proof bm
       : R b m
       := each m inside.
-    lemma smaller : Tree.Binary.Proposition.All (\fun (x : A) . R x m) (l \into Tree.Binary A).
+    lemma smaller : Tree.Binary.All (\fun (x : A) . R x m) (l \into Tree.Binary A).
     {
       let proof facto
         := Tree.Binary.Law.quantification.all.monotonicity
@@ -4046,9 +4042,9 @@ Proof.
     }
     let proof larger := removing1.minimum.minimality transitive r m upper found.
     let proof kept := removing1.minimum.preservation.order transitive r upper.
-    lemma on : Proposition.Ordered R (node l m r').
+    lemma on : Ordered R (node l m r').
     {
-      unfold Proposition.Ordered, node in |- *.
+      unfold Ordered, node in |- *.
       simpl.
       ipso (smaller \conj (larger \conj (lower \conj kept))).
     }
@@ -4058,7 +4054,7 @@ Qed.
 (* Tree.Avl.Law.joining.preservation.measurement *)
 Theorem measurement
   : \forall {A : \Universe} (l : Avl A) (r : Avl A),
-      Proposition.Measured l -> Proposition.Measured r -> Proposition.Measured (join l r).
+      Measured l -> Measured r -> Measured (join l r).
 Proof.
   intros A l r ml mr.
   unfold join in |- *.
@@ -4077,10 +4073,10 @@ Qed.
 (* Tree.Avl.Law.joining.preservation.balance *)
 Theorem balance
   : \forall {A : \Universe} (l : Avl A) (r : Avl A),
-      Proposition.Measured l -> Proposition.Measured r -> Proposition.Balanced l -> Proposition.Balanced r ->
+      Measured l -> Measured r -> Balanced l -> Balanced r ->
       height l = height r \Disjunction height l = (\increment (height r))
         \Disjunction height r = (\increment (height l)) ->
-      Proposition.Balanced (join l r).
+      Balanced (join l r).
 Proof.
   intros A l r ml mr bl br rel.
   unfold join in |- *.
@@ -4358,11 +4354,11 @@ Qed.
 #[local]
 Lemma rebalance_right
   : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A) (y : \Nat0.Fast),
-      Proposition.Measured p -> Proposition.Measured q -> Proposition.Balanced p -> Proposition.Balanced q ->
+      Measured p -> Measured q -> Balanced p -> Balanced q ->
       height p = y \Disjunction height p = (\increment y)
         \Disjunction y = (\increment (height p)) ->
       height q = y \Disjunction height q = (\increment y) ->
-      Proposition.Balanced (Tree.Avl.balance p b q)
+      Balanced (Tree.Avl.balance p b q)
       \Conjunction (height (Tree.Avl.balance p b q) = (\increment (\max (height p) y))
                     \Disjunction height (Tree.Avl.balance p b q)
                       = (\increment (\increment (\max (height p) y)))).
@@ -4497,11 +4493,11 @@ Qed.
 #[local]
 Lemma rebalance_left
   : \forall {A : \Universe} (p : Avl A) (b : A) (q : Avl A) (y : \Nat0.Fast),
-      Proposition.Measured p -> Proposition.Measured q -> Proposition.Balanced p -> Proposition.Balanced q ->
+      Measured p -> Measured q -> Balanced p -> Balanced q ->
       y = height q \Disjunction y = (\increment (height q))
         \Disjunction height q = (\increment y) ->
       height p = y \Disjunction height p = (\increment y) ->
-      Proposition.Balanced (Tree.Avl.balance p b q)
+      Balanced (Tree.Avl.balance p b q)
       \Conjunction (height (Tree.Avl.balance p b q) = (\increment (\max y (height q)))
                     \Disjunction height (Tree.Avl.balance p b q)
                       = (\increment (\increment (\max y (height q))))).
@@ -4699,9 +4695,9 @@ Qed.
 #[local]
 Lemma link_base_right
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Proposition.Balanced l -> Proposition.Balanced r -> height r <= height l
+      Balanced l -> Balanced r -> height r <= height l
         -> \neg ((\increment (height r)) < height l) ->
-      Proposition.Balanced (node l a r)
+      Balanced (node l a r)
       \Conjunction (height (node l a r) = height l
                     \Disjunction height (node l a r) = (\increment (height l))).
 Proof.
@@ -4730,9 +4726,9 @@ Qed.
 #[local]
 Lemma link_base_left
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Proposition.Balanced l -> Proposition.Balanced r -> height l <= height r
+      Balanced l -> Balanced r -> height l <= height r
         -> \neg ((\increment (height l)) < height r) ->
-      Proposition.Balanced (node l a r)
+      Balanced (node l a r)
       \Conjunction (height (node l a r) = height r
                     \Disjunction height (node l a r) = (\increment (height r))).
 Proof.
@@ -4868,7 +4864,7 @@ Qed.
 (* Tree.Avl.Law.linking.right.measurement *)
 Theorem measurement
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Proposition.Measured l -> Proposition.Measured r -> Proposition.Measured (link.right l a r).
+      Measured l -> Measured r -> Measured (link.right l a r).
 Proof.
   intros A l a r.
   match l with | Leaf | Node (ll by IHll) b (lr by IHlr) h end by Tree.Avl.induction.
@@ -4896,8 +4892,8 @@ Qed.
 (* Tree.Avl.Law.linking.right.invariance *)
 Lemma invariance
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Proposition.Measured l -> Proposition.Measured r -> Proposition.Balanced l -> Proposition.Balanced r -> height r <= height l ->
-      Proposition.Balanced (link.right l a r)
+      Measured l -> Measured r -> Balanced l -> Balanced r -> height r <= height l ->
+      Balanced (link.right l a r)
       \Conjunction (height (link.right l a r) = height l
                     \Disjunction height (link.right l a r) = (\increment (height l))).
 Proof.
@@ -4933,7 +4929,7 @@ Theorem order
   : \forall {A : \Universe} {R : A -> A -> \Prop},
       (\forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
       \forall (l : Avl A) (a : A) (r : Avl A),
-        Proposition.Ordered R (node l a r) -> Proposition.Ordered R (link.right l a r).
+        Ordered R (node l a r) -> Ordered R (link.right l a r).
 Proof.
   intros A R transitive l a r.
   match l with | Leaf | Node (ll by IHll) b (lr by IHlr) h end by Tree.Avl.induction.
@@ -4945,7 +4941,7 @@ Proof.
   - intro o.
     match (strict_decision (\increment (height r)) h) with | g | n end.
     + leibniz (link_right_descent ll b lr h a r g) in |- *.
-      unfold Tree.Avl.Proposition.Ordered in o.
+      unfold Tree.Avl.Ordered in o.
       simpl o.
       match o with | below rest end.
       match below with | below_ll rest1 end.
@@ -4955,7 +4951,7 @@ Proof.
       match ol with | ll_b rest3 end.
       match rest3 with | b_lr rest4 end.
       match rest4 with | oll olr end.
-      lemma inner : Proposition.Ordered R (node lr a r).
+      lemma inner : Ordered R (node lr a r).
       {
         ipso (below_lr \conj (above \conj (olr \conj orr))).
       }
@@ -5026,7 +5022,7 @@ Qed.
 (* Tree.Avl.Law.linking.left.measurement *)
 Theorem measurement
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Proposition.Measured l -> Proposition.Measured r -> Proposition.Measured (link.left l a r).
+      Measured l -> Measured r -> Measured (link.left l a r).
 Proof.
   intros A l a r.
   match r with | Leaf | Node (rl by IHrl) b (rr by IHrr) h end by Tree.Avl.induction.
@@ -5052,8 +5048,8 @@ Qed.
 (* Tree.Avl.Law.linking.left.invariance *)
 Lemma invariance
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Proposition.Measured l -> Proposition.Measured r -> Proposition.Balanced l -> Proposition.Balanced r -> height l <= height r ->
-      Proposition.Balanced (link.left l a r)
+      Measured l -> Measured r -> Balanced l -> Balanced r -> height l <= height r ->
+      Balanced (link.left l a r)
       \Conjunction (height (link.left l a r) = height r
                     \Disjunction height (link.left l a r) = (\increment (height r))).
 Proof.
@@ -5103,7 +5099,7 @@ Theorem order
   : \forall {A : \Universe} {R : A -> A -> \Prop},
       (\forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
       \forall (l : Avl A) (a : A) (r : Avl A),
-        Proposition.Ordered R (node l a r) -> Proposition.Ordered R (link.left l a r).
+        Ordered R (node l a r) -> Ordered R (link.left l a r).
 Proof.
   intros A R transitive l a r.
   match r with | Leaf | Node (rl by IHrl) b (rr by IHrr) h end by Tree.Avl.induction.
@@ -5115,7 +5111,7 @@ Proof.
   - intro o.
     match (strict_decision (\increment (height l)) h) with | g | n end.
     + leibniz (link_left_descent l a rl b rr h g) in |- *.
-      unfold Tree.Avl.Proposition.Ordered in o.
+      unfold Tree.Avl.Ordered in o.
       simpl o.
       match o with | below rest end.
       match rest with | above rest1 end.
@@ -5125,7 +5121,7 @@ Proof.
       match orr with | rl_b rest3 end.
       match rest3 with | b_rr rest4 end.
       match rest4 with | orl orr' end.
-      lemma inner : Proposition.Ordered R (node l a rl).
+      lemma inner : Ordered R (node l a rl).
       {
         ipso (below \conj (above_rl \conj (ol \conj orl))).
       }
@@ -5166,8 +5162,8 @@ End left. (* Tree.Avl.Law.linking.left *)
 #[local]
 Lemma link_invariance
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Proposition.Measured l -> Proposition.Measured r -> Proposition.Balanced l -> Proposition.Balanced r ->
-      Proposition.Balanced (link l a r)
+      Measured l -> Measured r -> Balanced l -> Balanced r ->
+      Balanced (link l a r)
       \Conjunction (height (link l a r) = \max (height l) (height r)
                     \Disjunction height (link l a r) = (\increment (\max (height l) (height r)))).
 Proof.
@@ -5231,7 +5227,7 @@ Theorem order
   : \forall {A : \Universe} {R : A -> A -> \Prop},
       (\forall (x : A) (y : A) (z : A), R x y -> R y z -> R x z) ->
       \forall (l : Avl A) (a : A) (r : Avl A),
-        Proposition.Ordered R (node l a r) -> Proposition.Ordered R (link l a r).
+        Ordered R (node l a r) -> Ordered R (link l a r).
 Proof.
   intros A R transitive l a r o.
   unfold link in |- *.
@@ -5244,7 +5240,7 @@ Qed.
 (* Tree.Avl.Law.linking.preservation.measurement *)
 Theorem measurement
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Proposition.Measured l -> Proposition.Measured r -> Proposition.Measured (link l a r).
+      Measured l -> Measured r -> Measured (link l a r).
 Proof.
   intros A l a r ml mr.
   unfold link in |- *.
@@ -5257,7 +5253,7 @@ Qed.
 (* Tree.Avl.Law.linking.preservation.balance *)
 Theorem balance
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Proposition.Measured l -> Proposition.Measured r -> Proposition.Balanced l -> Proposition.Balanced r -> Proposition.Balanced (link l a r).
+      Measured l -> Measured r -> Balanced l -> Balanced r -> Balanced (link l a r).
 Proof.
   intros A l a r ml mr bl br.
   match (linking.link_invariance l a r ml mr bl br) with | bal h end.
@@ -5270,7 +5266,7 @@ End preservation. (* Tree.Avl.Law.linking.preservation *)
 (* Tree.Avl.Law.linking.height *)
 Theorem height
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A),
-      Proposition.Measured l -> Proposition.Measured r -> Proposition.Balanced l -> Proposition.Balanced r ->
+      Measured l -> Measured r -> Balanced l -> Balanced r ->
       height (link l a r) = \max (height l) (height r)
       \Disjunction height (link l a r) = (\increment (\max (height l) (height r))).
 Proof.
@@ -5287,7 +5283,7 @@ Module removing2. (* Tree.Avl.Law.removing *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (b : A) (t : Avl A),
-        Proposition.Ordered R t ->
+        Ordered R t ->
         (b \in ((remove a t) \into Tree.Binary A)
           \Biconditional b \in (t \into Tree.Binary A) \Conjunction (\neg (b = a))).
 Proof.
@@ -5301,7 +5297,7 @@ Proof.
       match h with | f differs end.
       ex f quodlibet.
   - intro o.
-    unfold Proposition.Ordered in o.
+    unfold Ordered in o.
     leibniz (Tree.Avl.Law.conversion.into.tree.case.recurrence l c r n) in o.
     simpl o.
     match o with | below o1 end.
@@ -5465,14 +5461,14 @@ Module preservation. (* Tree.Avl.Law.removing.preservation *)
 (* Tree.Avl.Law.removing.preservation.order *)
 Theorem order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
-      (a : A) (t : Avl A), Proposition.Ordered R t -> Proposition.Ordered R (remove a t).
+      (a : A) (t : Avl A), Ordered R t -> Ordered R (remove a t).
 Proof.
   intros A E R O a t.
   match t with | Leaf | Node (l by IHl) c (r by IHr) n end by Tree.Avl.induction.
   - intro o.
     ipso \verum.
   - intro o.
-    unfold Proposition.Ordered in o.
+    unfold Ordered in o.
     leibniz (Tree.Avl.Law.conversion.into.tree.case.recurrence l c r n) in o.
     let proof o0 := simpl o.
     match o0 with | below o1 end.
@@ -5500,9 +5496,9 @@ Proof.
           (\fun (x : A) . R x c) ((remove a l) \into Tree.Binary A)),
         every
         |- smaller.
-      lemma on : Proposition.Ordered R (node (remove a l) c r).
+      lemma on : Ordered R (node (remove a l) c r).
       {
-        unfold Proposition.Ordered, node in |- *.
+        unfold Ordered, node in |- *.
         simpl.
         ipso (smaller \conj (above \conj (kept \conj upper))).
       }
@@ -5536,9 +5532,9 @@ Proof.
           (\fun (x : A) . R c x) ((remove a r) \into Tree.Binary A)),
         every
         |- larger.
-      lemma on : Proposition.Ordered R (node l c (remove a r)).
+      lemma on : Ordered R (node l c (remove a r)).
       {
-        unfold Proposition.Ordered, node in |- *.
+        unfold Ordered, node in |- *.
         simpl.
         ipso (below \conj (larger \conj (lower \conj kept))).
       }
@@ -5553,7 +5549,7 @@ Qed.
 Theorem measurement
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Avl A),
-      Proposition.Measured t -> Proposition.Measured (remove a t).
+      Measured t -> Measured (remove a t).
 Proof.
   intros A E R O a t.
   match t with | Leaf | Node (l by IHl) c (r by IHr) n end by Tree.Avl.induction.
@@ -5580,8 +5576,8 @@ Qed.
 Lemma invariance
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Avl A),
-      Proposition.Measured t -> Proposition.Balanced t ->
-        Proposition.Balanced (remove a t)
+      Measured t -> Balanced t ->
+        Balanced (remove a t)
         \Conjunction (height (remove a t) = height t
                       \Disjunction (\increment (height (remove a t))) = height t).
 Proof.
@@ -5698,7 +5694,7 @@ Qed.
 Theorem balance
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Avl A),
-      Proposition.Measured t -> Proposition.Balanced t -> Proposition.Balanced (remove a t).
+      Measured t -> Balanced t -> Balanced (remove a t).
 Proof.
   intros A E R O a t m bt.
   match (removing2.preservation.invariance a t m bt) with | kept _ end.
@@ -5711,7 +5707,7 @@ End preservation. (* Tree.Avl.Law.removing.preservation *)
 Theorem shrinkage
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Avl A),
-      Proposition.Measured t -> Proposition.Balanced t ->
+      Measured t -> Balanced t ->
       height (remove a t) = height t \Disjunction (\increment (height (remove a t))) = height t.
 Proof.
   intros A E R O a t m bt.
@@ -6254,7 +6250,7 @@ Module preservation. (* Tree.Avl.Law.mapping.preservation *)
 (* Tree.Avl.Law.mapping.preservation.measurement *)
 Theorem measurement
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Avl A),
-    Proposition.Measured t -> Proposition.Measured (map f t).
+    Measured t -> Measured (map f t).
 Proof.
   intros A B f t.
   match t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction.
@@ -6276,7 +6272,7 @@ Qed.
 (* Tree.Avl.Law.mapping.preservation.balance *)
 Theorem balance
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (t : Avl A),
-    Proposition.Balanced t -> Proposition.Balanced (map f t).
+    Balanced t -> Balanced (map f t).
 Proof.
   intros A B f t.
   match t with | Leaf | Node (l by IHl) a (r by IHr) h end by Tree.Avl.induction.
@@ -6451,15 +6447,15 @@ End equality. (* Tree.Avl.Law.equality *)
 Lemma order_decomposition
   : \forall {A : \Universe} {K : \Universe} {R : K -> K -> \Prop} (key : A -> K) (l : Avl A) (b : A)
       (r : Avl A) (h : \Nat0.Fast),
-      Proposition.Ordered R (map key (Tree.Avl.Node l b r h))
+      Ordered R (map key (Tree.Avl.Node l b r h))
       -> (\forall (c : A), c \in (l \into Tree.Binary A) -> R (key c) (key b))
         \Conjunction (\forall (c : A), c \in (r \into Tree.Binary A)
                       -> R (key b) (key c))
-        \Conjunction Proposition.Ordered R (map key l)
-        \Conjunction Proposition.Ordered R (map key r).
+        \Conjunction Ordered R (map key l)
+        \Conjunction Ordered R (map key r).
 Proof.
   intros A K R key l b r h o.
-  unfold Tree.Avl.Proposition.Ordered in o.
+  unfold Tree.Avl.Ordered in o.
   simpl o.
   match o with | al rest end.
   match rest with | ar rest' end.
@@ -6551,7 +6547,7 @@ Theorem specification
   : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
     {O : Ordered.Ordered R}
       (key : A -> K) (a : A) (t : Avl A),
-        Proposition.Ordered R (map key t)
+        Ordered R (map key t)
         -> (get.minimum t = Some a
             \Biconditional a \in (t \into Tree.Binary A)
                 \Conjunction (\forall (b : A),
@@ -6692,7 +6688,7 @@ Theorem specification
   : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
     {O : Ordered.Ordered R}
       (key : A -> K) (a : A) (t : Avl A),
-        Proposition.Ordered R (map key t)
+        Ordered R (map key t)
         -> (get.maximum t = Some a
             \Biconditional a \in (t \into Tree.Binary A)
                 \Conjunction (\forall (b : A),
@@ -6813,7 +6809,7 @@ Theorem specification
   : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
     {O : Ordered.Ordered R}
       (key : A -> K) (k : K) (t : Avl A),
-        Proposition.Ordered R (map key t)
+        Ordered R (map key t)
         -> (floor key k t = None
             \Biconditional (\forall (a : A), a \in (t \into Tree.Binary A)
               -> R k (key a))).
@@ -6881,7 +6877,7 @@ Theorem specification
   : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
     {O : Ordered.Ordered R}
       (key : A -> K) (k : K) (a : A) (t : Avl A),
-        Proposition.Ordered R (map key t)
+        Ordered R (map key t)
         -> (floor key k t = Some a
             \Biconditional a \in (t \into Tree.Binary A)
                 \Conjunction Closure.Reflexive R (key a) k
@@ -7081,7 +7077,7 @@ Theorem specification
   : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
     {O : Ordered.Ordered R}
       (key : A -> K) (k : K) (t : Avl A),
-        Proposition.Ordered R (map key t)
+        Ordered R (map key t)
         -> (ceiling key k t = None
             \Biconditional (\forall (a : A), a \in (t \into Tree.Binary A)
               -> R (key a) k)).
@@ -7149,7 +7145,7 @@ Theorem specification
   : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
     {O : Ordered.Ordered R}
       (key : A -> K) (k : K) (a : A) (t : Avl A),
-        Proposition.Ordered R (map key t)
+        Ordered R (map key t)
         -> (ceiling key k t = Some a
             \Biconditional a \in (t \into Tree.Binary A)
                 \Conjunction Closure.Reflexive R k (key a)
@@ -7348,7 +7344,7 @@ End ceiling. (* Tree.Avl.Law.ceiling *)
 Lemma all_mapping
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (P : B -> \Prop) (t : Avl A),
       (\forall (c : A), c \in (t \into Tree.Binary A) -> P (f c))
-      -> Tree.Binary.Proposition.All P ((map f t) \into Tree.Binary B).
+      -> Tree.Binary.All P ((map f t) \into Tree.Binary B).
 Proof.
   intros A B f P t.
   match t with | Leaf | Node (l by IHl) b (r by IHr) h end by Tree.Avl.induction.
@@ -7376,7 +7372,7 @@ Theorem below
   : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
     {O : Ordered.Ordered R}
       (key : A -> K) (k : K) (t : Avl A) (c : A),
-        Proposition.Ordered R (map key t)
+        Ordered R (map key t)
         -> (c \in ((\pi_1 (split key k t)) \into Tree.Binary A)
             \Biconditional c \in (t \into Tree.Binary A) \Conjunction R (key c) k).
 Proof.
@@ -7488,7 +7484,7 @@ Theorem middle
   : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
     {O : Ordered.Ordered R}
       (key : A -> K) (k : K) (t : Avl A) (b : A),
-        Proposition.Ordered R (map key t)
+        Ordered R (map key t)
         -> (\pi_1 (\pi_2 (split key k t)) = Some b
             \Biconditional b \in (t \into Tree.Binary A) \Conjunction key b = k).
 Proof.
@@ -7596,7 +7592,7 @@ Theorem above
   : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
     {O : Ordered.Ordered R}
       (key : A -> K) (k : K) (t : Avl A) (c : A),
-        Proposition.Ordered R (map key t)
+        Ordered R (map key t)
         -> (c \in ((\pi_2 (\pi_2 (split key k t))) \into Tree.Binary A)
             \Biconditional c \in (t \into Tree.Binary A) \Conjunction R k (key c)).
 Proof.
@@ -7712,9 +7708,9 @@ Theorem measurement
     {O : Ordered.Ordered R}
       (key : A -> K) (k : K)
       (t : Avl A),
-      Proposition.Measured t
-      -> Proposition.Measured (\pi_1 (split key k t))
-        \Conjunction Proposition.Measured (\pi_2 (\pi_2 (split key k t))).
+      Measured t
+      -> Measured (\pi_1 (split key k t))
+        \Conjunction Measured (\pi_2 (\pi_2 (split key k t))).
 Proof.
   intros A K E R O key k t.
   match t with | Leaf | Node (l by IHl) x (r by IHr) h end by Tree.Avl.induction.
@@ -7747,9 +7743,9 @@ Theorem balance
     {O : Ordered.Ordered R}
       (key : A -> K) (k : K)
       (t : Avl A),
-      Proposition.Measured t -> Proposition.Balanced t
-      -> Proposition.Balanced (\pi_1 (split key k t))
-        \Conjunction Proposition.Balanced (\pi_2 (\pi_2 (split key k t))).
+      Measured t -> Balanced t
+      -> Balanced (\pi_1 (split key k t))
+        \Conjunction Balanced (\pi_2 (\pi_2 (split key k t))).
 Proof.
   intros A K E R O key k t.
   match t with | Leaf | Node (l by IHl) x (r by IHr) h end by Tree.Avl.induction.
@@ -7789,9 +7785,9 @@ Theorem order
   : \forall {A : \Universe} {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
     {O : Ordered.Ordered R}
       (key : A -> K) (k : K) (t : Avl A),
-        Proposition.Ordered R (map key t)
-        -> Proposition.Ordered R (map key (\pi_1 (split key k t)))
-          \Conjunction Proposition.Ordered R (map key (\pi_2 (\pi_2 (split key k t)))).
+        Ordered R (map key t)
+        -> Ordered R (map key (\pi_1 (split key k t)))
+          \Conjunction Ordered R (map key (\pi_2 (\pi_2 (split key k t)))).
 Proof.
   intros A K E R O key k t.
   let proof transitive

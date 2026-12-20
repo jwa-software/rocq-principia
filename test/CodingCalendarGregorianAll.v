@@ -20,11 +20,11 @@ Example coding_calendar_gregorian_all_delivers_types
 
 Example coding_calendar_gregorian_all_delivers_date
   : Date
-  := Date.introduction 2024 Month.February 29 Assert.introduction.
+  := Date.introduction 2024 Month.February 29 \verum.
 
 Example coding_calendar_gregorian_all_delivers_iso_week_date
   : IsoWeekDate
-  := IsoWeekDate.introduction 2025 1 Weekday.Monday Assert.introduction.
+  := IsoWeekDate.introduction 2025 1 Weekday.Monday \verum.
 
 Example coding_calendar_gregorian_all_delivers_date_order_notation
   : forall (x1 : Date) (x2 : Date),
@@ -32,13 +32,13 @@ Example coding_calendar_gregorian_all_delivers_date_order_notation
   := Date.Law.number.order.
 
 Example coding_calendar_gregorian_all_computes_date_precedes_or_equal_to
-  : ((Date.introduction 1970 Month.January 1 Assert.introduction)
-    \precedes_or_equal_to (Date.introduction 2000 Month.January 1 Assert.introduction))
+  : ((Date.introduction 1970 Month.January 1 \verum)
+    \precedes_or_equal_to (Date.introduction 2000 Month.January 1 \verum))
     = true
   := Identity.reflexivity _.
 
 Example coding_calendar_gregorian_all_computes_date_day_number
-  : Date.day.number (Date.introduction 1970 Month.January 1 Assert.introduction) = 719162%nat0_fast_decimal
+  : Date.day.number (Date.introduction 1970 Month.January 1 \verum) = 719162%nat0_fast_decimal
   := Identity.reflexivity _.
 
 Example coding_calendar_gregorian_all_delivers_date_ordered

@@ -141,7 +141,7 @@ Qed.
 Theorem congruence
   : \forall (vs : \List[\Integer]) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
       (h' : Memory.Heap),
-      Map.Avl.Proposition.EquivalentTo h h'
+      Map.Avl.EquivalentTo h h'
       -> Imp.Pointer.Assertion.LinkedList vs e s h
       -> Imp.Pointer.Assertion.LinkedList vs e s h'.
 Proof.
@@ -779,7 +779,7 @@ Proof.
       {
         exists n.
         lemma b''
-          : Map.Avl.Proposition.EquivalentTo h1
+          : Map.Avl.EquivalentTo h1
               (Memory.Heap.block (Imp.Arithmetic.evaluate e1 s) [n]%list_plus).
         {
           leibniz q in |- *.
@@ -817,7 +817,7 @@ Proof.
         : Imp.Arithmetic.evaluate e1 s = (p \add 1)%z
         := congru (\fun (y : \Integer) . (y \add 1)%z), si.
       lemma x'
-        : Map.Avl.Proposition.EquivalentTo h1
+        : Map.Avl.EquivalentTo h1
             (Memory.Heap.block (Imp.Arithmetic.evaluate e1 s) [s j]%list_plus).
       {
         ipso x.
@@ -956,7 +956,7 @@ Proof.
             {
               intros m' y'.
               lemma y''
-                : Map.Avl.Proposition.EquivalentTo m'
+                : Map.Avl.EquivalentTo m'
                     (Memory.Heap.block
                       (Imp.Arithmetic.evaluate (Imp.Arithmetic.Location j)
                         s2)
@@ -977,7 +977,7 @@ Proof.
             {
               intros m' y'.
               lemma y''
-                : Map.Avl.Proposition.EquivalentTo m'
+                : Map.Avl.EquivalentTo m'
                     (Memory.Heap.block
                       (Imp.Arithmetic.evaluate
                         e2

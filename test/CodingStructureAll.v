@@ -54,18 +54,18 @@ Example coding_structure_all_delivers_array_setting_independence
   := @Array.Law.setting.independence.
 
 Example coding_structure_all_delivers_array_setting_case_base_nil
-  : forall (n : Nat0) (A : Type) (i : Nat0.Fast) (b : A) (e : Nat0.Proposition.Zero n),
+  : forall (n : Nat0) (A : Type) (i : Nat0.Fast) (b : A) (e : List.Fixed.Ended n),
       Array.set i b (List.Fixed.Nil e) = List.Fixed.Nil e
   := @Array.Law.setting.case.base.nil.
 
 Example coding_structure_all_delivers_array_setting_case_base_zero
-  : forall (n : Nat0) (A : Type) (b : A) (c : Nat0.Proposition.Positive n) (a : A)
+  : forall (n : Nat0) (A : Type) (b : A) (c : List.Fixed.Continued n) (a : A)
       (x : Array (Nat0.decrement.saturating n) A),
       Array.set Nat0.Fast.Zero b (List.Fixed.Cons c a x) = List.Fixed.Cons c b x
   := @Array.Law.setting.case.base.zero.
 
 Example coding_structure_all_delivers_array_setting_case_recurrence
-  : forall (n : Nat0) (A : Type) (p : Nat.Fast) (b : A) (c : Nat0.Proposition.Positive n) (a : A)
+  : forall (n : Nat0) (A : Type) (p : Nat.Fast) (b : A) (c : List.Fixed.Continued n) (a : A)
       (x : Array (Nat0.decrement.saturating n) A),
       Array.set (Nat0.Fast.Positive p) b (List.Fixed.Cons c a x)
       = List.Fixed.Cons c a (Array.set (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1%nat0_fast) b x)
@@ -222,8 +222,8 @@ Example coding_structure_all_delivers_queue_priority_shared_law
   : forall (A : Type) (ordering : A -> A -> Bool),
       (forall (a : A) (b : A), ordering a b = true \/ ordering b a = true) ->
       forall (h : Queue.Priority A) (m : A),
-        Queue.Priority.Min.Proposition.Ordered.Under ordering h -> Queue.Priority.peek h = Some m
-        -> Queue.Priority.Proposition.All (fun (b : A) . ordering m b = true) h
+        Queue.Priority.Min.Ordered.Under ordering h -> Queue.Priority.peek h = Some m
+        -> Queue.Priority.All (fun (b : A) . ordering m b = true) h
   := @Tree.Heap.Min.Law.peeking.under.minimality.
 
 Example coding_structure_all_computes_queue_belongs_to

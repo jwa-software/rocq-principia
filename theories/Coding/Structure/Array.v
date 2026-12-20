@@ -109,7 +109,7 @@ Module base. (* Array.Law.setting.case.base *)
 
 (* Array.Law.setting.case.base.nil *)
 Theorem nil
-  : \forall {n : \Nat0} {A : \Universe} (i : \Nat0.Fast) (b : A) (e : Nat0.Proposition.Zero n),
+  : \forall {n : \Nat0} {A : \Universe} (i : \Nat0.Fast) (b : A) (e : List.Fixed.Ended n),
       set i b (List.Fixed.Nil e) = List.Fixed.Nil e.
 Proof.
   intros n A i b e.
@@ -118,7 +118,7 @@ Qed.
 
 (* Array.Law.setting.case.base.zero *)
 Theorem zero
-  : \forall {n : \Nat0} {A : \Universe} (b : A) (c : Nat0.Proposition.Positive n) (a : A)
+  : \forall {n : \Nat0} {A : \Universe} (b : A) (c : List.Fixed.Continued n) (a : A)
       (x : Array (Nat0.decrement.saturating n) A),
       set Nat0.Fast.Zero b (List.Fixed.Cons c a x) = List.Fixed.Cons c b x.
 Proof.
@@ -130,7 +130,7 @@ End base. (* Array.Law.setting.case.base *)
 
 (* Array.Law.setting.case.recurrence *)
 Theorem recurrence
-  : \forall {n : \Nat0} {A : \Universe} (p : \Nat.Fast) (b : A) (c : Nat0.Proposition.Positive n) (a : A)
+  : \forall {n : \Nat0} {A : \Universe} (p : \Nat.Fast) (b : A) (c : List.Fixed.Continued n) (a : A)
       (x : Array (Nat0.decrement.saturating n) A),
       set (Nat0.Fast.Positive p) b (List.Fixed.Cons c a x)
       = List.Fixed.Cons c a (set (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1%nat0_fast) b x).

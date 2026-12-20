@@ -48,11 +48,11 @@ The goal can be any statement.
 
 `ex ... quodlibet` computes the statement of the proof before it reads it. The context stays as it was. So no line that computes stands before `ex ... quodlibet`.
 
-**A function is run.** `List.Proposition.Any P []` computes to `Falsum`:
+**A function is run.** `Assert false` computes to `Falsum`:
 
 ```
   A : Prop
-  h : List.Proposition.Any (fun _ : Nat0 . Verum) []%list
+  h : Assert false
   ============================
   A
 ```
@@ -122,4 +122,4 @@ The header of [`theories/Tactic/EX_FALSO_QUODLIBET.v`](../../theories/Tactic/EX_
 
 ---
 
-*Last revision: 2026-12-21*
+*Last revision: 2026-12-19*

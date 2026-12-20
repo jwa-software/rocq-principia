@@ -60,7 +60,7 @@ Module january. (* IsoWeekDate.year's.january *)
 (* January 4 of [y]: every month has a day 4, so its proof is [\verum]. *)
 (* IsoWeekDate.year's.january.fourth *)
 (* [Year -> Date] *)
-Definition fourth := \fun (y : Year) . Date.introduction y Month.January 4 Assert.introduction.
+Definition fourth := \fun (y : Year) . Date.introduction y Month.January 4 \verum.
 
 End january. (* IsoWeekDate.year's.january *)
 

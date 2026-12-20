@@ -801,7 +801,7 @@ Qed.
 (* Tree.Canonical.Law.building.order *)
 Theorem order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A]),
-      List.Proposition.Sorted R l -> Tree.Bst.Proposition.Ordered R (build l).
+      List.Proposition.Sorted R l -> Tree.Bst.Ordered R (build l).
 Proof.
   intros A E R O l s.
   let proof c := Tree.Bst.Law.order.characterization (build l).
@@ -867,7 +867,7 @@ End into. (* Tree.Canonical.Law.conversion.into *)
 Theorem order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
     (t : Canonical A),
-      Tree.Bst.Proposition.Ordered R (t \into Tree.Binary A).
+      Tree.Bst.Ordered R (t \into Tree.Binary A).
 Proof.
   intros A E R O t.
   match t : Canonical with | introduction u p end.

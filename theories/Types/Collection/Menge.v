@@ -51,7 +51,7 @@ Open Scope principia_list_scope.
 (* Menge.empty *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> Menge A] *)
 Definition empty := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} .
-  @Menge.introduction A R D [] Assert.introduction.
+  @Menge.introduction A R D [] \verum.
 
 (* The empty set. *)
 #[global]
@@ -290,18 +290,14 @@ Instance Menge_inclusion
           \fun (s : T A) (t : T A) .
             \forall (a : A), a \in s -> a \in t |}).
 
-Module Proposition. (* Menge.Proposition *)
-
 (* [s] and [t] hold the same elements. *)
-(* Menge.Proposition.EquivalentTo *)
+(* Menge.EquivalentTo *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
  *    \Setoid.Decidable R -> Menge A -> Menge A -> \Prop]
  *)
 Definition EquivalentTo :=
   \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A) .
   \forall (a : A), belongs_to a s = belongs_to a t.
-
-End Proposition. (* Menge.Proposition *)
 
 (* Whether [s] and [t] hold the same elements. *)
 (* Menge.equal_to *)
@@ -798,10 +794,10 @@ Module equivalence. (* Menge.Law.equivalence *)
 (* Menge.Law.equivalence.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A),
-      Proposition.EquivalentTo s s.
+      EquivalentTo s s.
 Proof.
   intros A R D s.
-  unfold Proposition.EquivalentTo in |- *.
+  unfold EquivalentTo in |- *.
   intro a.
   quod idem est.
 Qed.
@@ -809,10 +805,10 @@ Qed.
 (* Menge.Law.equivalence.symmetry *)
 Theorem symmetry
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A),
-      Proposition.EquivalentTo s t -> Proposition.EquivalentTo t s.
+      EquivalentTo s t -> EquivalentTo t s.
 Proof.
   intros A R D s t e.
-  unfold Proposition.EquivalentTo in e |- *.
+  unfold EquivalentTo in e |- *.
   intro a.
   ipso (symm (e a)).
 Qed.
@@ -821,10 +817,10 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A)
       (u : T A),
-      Proposition.EquivalentTo s t -> Proposition.EquivalentTo t u -> Proposition.EquivalentTo s u.
+      EquivalentTo s t -> EquivalentTo t u -> EquivalentTo s u.
 Proof.
   intros A R D s t u st tu.
-  unfold Proposition.EquivalentTo in st, tu |- *.
+  unfold EquivalentTo in st, tu |- *.
   intro a.
   ipso (trans (st a), (tu a)).
 Qed.
@@ -836,7 +832,7 @@ Module equality. (* Menge.Law.equality *)
 (* Menge.Law.equality.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A),
-      equal_to s t = true \Biconditional Proposition.EquivalentTo s t.
+      equal_to s t = true \Biconditional EquivalentTo s t.
 Proof.
   intros A R D s t.
   let proof both := Bool.Law.and.truth.specification (included_in s t) (included_in t s).
@@ -848,11 +844,11 @@ Proof.
     match parts with | i j end.
     let proof sti := modus aequans st, i.
     let proof tsi := modus aequans ts, j.
-    unfold Proposition.EquivalentTo in |- *.
+    unfold EquivalentTo in |- *.
     intro a.
     ipso (Bool.Law.truth.extensionality _ _ ((sti a) \iff (tsi a))).
   - intro e.
-    unfold Proposition.EquivalentTo in e.
+    unfold EquivalentTo in e.
     lemma sti : s \included_in t.
     {
       intros a c.
@@ -907,7 +903,8 @@ Proof.
   - match u : Unit with | introduction end.
     match l' : List with | Nil | Cons u' l'' end.
     + ipso (_ \disj (same _ p _)).
-    + ex (Assert.Law.absurdity p) quodlibet.
+    + simpl p.
+      ex p quodlibet.
 Qed.
 
 (* Menge.Law.conversion.bool.retraction *)
@@ -1010,7 +1007,7 @@ Existing Instance Menge.Menge_emptiable.
 #[export]
 Instance Menge_EquivalentTo_setoid
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Setoid (@Menge.Proposition.EquivalentTo A R D) :=
+      Setoid (@Menge.EquivalentTo A R D) :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Setoid.reflexivity :=
           {| Reflexive.reflexivity := Menge.Law.equivalence.reflexivity |}
@@ -1023,7 +1020,7 @@ Instance Menge_EquivalentTo_setoid
 #[export]
 Instance Menge_EquivalentTo_setoid_decidable
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      \Setoid.Decidable (@Menge.Proposition.EquivalentTo A R D) :=
+      \Setoid.Decidable (@Menge.EquivalentTo A R D) :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
     ({| Setoid.Decidable.equal_to := @Menge.equal_to A R D
       ; Setoid.Decidable.reflection := @Menge.Law.equality.reflection A R D |}).

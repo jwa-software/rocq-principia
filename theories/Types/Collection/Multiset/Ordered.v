@@ -356,12 +356,10 @@ Instance Multiset_Ordered_iterable
            ; Iterator.next := \fun (l : \List[A]) . List.pop l
            ; Iterator.wf   := List.wf |} |}).
 
-Module Proposition. (* Multiset.Ordered.Proposition *)
-
 (* [x] comes before [y] when its elements and their counts, in increasing order of the elements,
  * come before those of [y] lexicographically.
  *)
-(* Multiset.Ordered.Proposition.Precedes *)
+(* Multiset.Ordered.Precedes *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered R -> Multiset.Ordered A -> Multiset.Ordered A -> \Prop]
  *)
@@ -369,10 +367,8 @@ Definition Precedes
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
       (y : T A) .
   match x, y with
-  | Multiset.Ordered.introduction m1, Multiset.Ordered.introduction m2 => Map.Ordered.Proposition.Precedes m1 m2
+  | Multiset.Ordered.introduction m1, Multiset.Ordered.introduction m2 => Map.Ordered.Precedes m1 m2
   end.
-
-End Proposition. (* Multiset.Ordered.Proposition *)
 
 (* Multiset.Ordered.precedes *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
@@ -1486,7 +1482,7 @@ Module strict. (* Multiset.Ordered.Law.order.strict *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (y : T A),
-      precedes x y = true \Biconditional Proposition.Precedes x y.
+      precedes x y = true \Biconditional Precedes x y.
 Proof.
   intros A E R O x y.
   match x : T with | introduction m1 end.
@@ -1497,7 +1493,7 @@ Qed.
 (* Multiset.Ordered.Law.order.strict.irreflexivity *)
 Theorem irreflexivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A),
-      \neg (Proposition.Precedes x x).
+      \neg (Precedes x x).
 Proof.
   intros A E R O x.
   match x : T with | introduction m end.
@@ -1508,7 +1504,7 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (y : T A) (z : T A),
-      Proposition.Precedes x y -> Proposition.Precedes y z -> Proposition.Precedes x z.
+      Precedes x y -> Precedes y z -> Precedes x z.
 Proof.
   intros A E R O x y z.
   match x : T with | introduction m1 end.
@@ -1521,7 +1517,7 @@ Qed.
 Theorem trichotomy
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (y : T A),
-      Proposition.Precedes x y \Disjunction x = y \Disjunction Proposition.Precedes y x.
+      Precedes x y \Disjunction x = y \Disjunction Precedes y x.
 Proof.
   intros A E R O x y.
   match x : T with | introduction m1 end.
@@ -1593,7 +1589,7 @@ Instance Multiset_Ordered_hash
 #[export]
 Instance Multiset_Ordered_ordered
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Ordered (@Multiset.Ordered.Proposition.Precedes A E R O) :=
+      Ordered (@Multiset.Ordered.Precedes A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Ordered.precedes      := @Multiset.Ordered.precedes A E R O
       ; Ordered.reflection    := Multiset.Ordered.Law.order.strict.reflection

@@ -1225,7 +1225,7 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_ex_quodlibet_on_what_computes_to_an_empty_type
-  : forall (A : Prop), List.Proposition.Any (fun (n : Nat0) . Verum) []%list -> A.
+  : forall (A : Prop), Assert false -> A.
 Proof.
   intros A h.
   ex &h quodlibet.
@@ -1431,7 +1431,7 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_quod_est_absurdum_on_a_statement_that_computes
-  : forall (A : Prop), List.Proposition.Any (fun (n : Nat0) . Verum) []%list -> A.
+  : forall (A : Prop), Assert false -> A.
 Proof.
   intros A h.
   quod est absurdum.
@@ -3052,7 +3052,7 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_by_a_law_that_takes_an_instance
-  : Tree.Avl.Proposition.Ordered Nat0.LessThan (Tree.Avl.insert 2%n0 Tree.Avl.Leaf).
+  : Tree.Avl.Ordered Nat0.LessThan (Tree.Avl.insert 2%n0 Tree.Avl.Leaf).
 Proof.
   per reflexionem Tree.Avl.Law.order.reflection.
 Qed.

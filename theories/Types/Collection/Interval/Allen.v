@@ -174,9 +174,7 @@ End hash. (* Interval.Allen.hash *)
 Definition precedes := \fun (r : Allen) (s : Allen) .
   ((index r) \precedes (index s)).
 
-Module Proposition. (* Interval.Allen.Proposition *)
-
-(* Interval.Allen.Proposition.Precedes *)
+(* Interval.Allen.Precedes *)
 (* [Allen -> Allen -> \Prop] *)
 Definition Precedes := \fun (r : Allen) (s : Allen) .
   (index r < index s)%n0.
@@ -184,7 +182,7 @@ Definition Precedes := \fun (r : Allen) (s : Allen) .
 (* An interval whose start lies strictly before its finish: the intervals that Allen's
  * relations are defined on.
  *)
-(* Interval.Allen.Proposition.Proper *)
+(* Interval.Allen.Proper *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *   Ordered R -> Interval A -> \Prop]
  *)
@@ -193,8 +191,40 @@ Definition Proper
     (i : Interval A) .
   ((Interval.start i) <=> (Interval.finish i)) = Comparison.Less.
 
+(* The relation [r] such that [i] stands in relation [r] to [j], read off four comparisons
+ * of their ends.
+ *)
+(* Interval.Allen.relate *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *   Ordered R -> Interval A -> Interval A -> Allen]
+ *)
+Definition relate := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+                      (i : Interval A) (j : Interval A) .
+  match ((Interval.finish i) <=> (Interval.start j)) with
+  | Comparison.Less    => Allen.before
+  | Comparison.Equal   => Allen.meets
+  | Comparison.Greater =>
+      match ((Interval.finish j) <=> (Interval.start i)) with
+      | Comparison.Less    => Allen.after
+      | Comparison.Equal   => Allen.met_by
+      | Comparison.Greater =>
+          match ((Interval.start i) <=> (Interval.start j)),
+                ((Interval.finish i) <=> (Interval.finish j)) with
+          | Comparison.Less,    Comparison.Less    => Allen.overlaps
+          | Comparison.Less,    Comparison.Equal   => Allen.finished_by
+          | Comparison.Less,    Comparison.Greater => Allen.contains
+          | Comparison.Equal,   Comparison.Less    => Allen.starts
+          | Comparison.Equal,   Comparison.Equal   => Allen.equals
+          | Comparison.Equal,   Comparison.Greater => Allen.started_by
+          | Comparison.Greater, Comparison.Less    => Allen.during
+          | Comparison.Greater, Comparison.Equal   => Allen.finishes
+          | Comparison.Greater, Comparison.Greater => Allen.overlapped_by
+          end
+      end
+  end.
+
 (* [i] stands in relation [r] to [j], by Allen's conditions on their ends. *)
-(* Interval.Allen.Proposition.Holds *)
+(* Interval.Allen.Holds *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *   Ordered R -> Allen -> Interval A -> Interval A -> \Prop]
  *)
@@ -238,40 +268,6 @@ Definition Holds := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop
       Interval.finish j = Interval.start i
   | Allen.after         =>
       ((Interval.finish j) <=> (Interval.start i)) = Comparison.Less
-  end.
-
-End Proposition. (* Interval.Allen.Proposition *)
-
-(* The relation [r] such that [i] stands in relation [r] to [j], read off four comparisons
- * of their ends.
- *)
-(* Interval.Allen.relate *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *   Ordered R -> Interval A -> Interval A -> Allen]
- *)
-Definition relate := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-                      (i : Interval A) (j : Interval A) .
-  match ((Interval.finish i) <=> (Interval.start j)) with
-  | Comparison.Less    => Allen.before
-  | Comparison.Equal   => Allen.meets
-  | Comparison.Greater =>
-      match ((Interval.finish j) <=> (Interval.start i)) with
-      | Comparison.Less    => Allen.after
-      | Comparison.Equal   => Allen.met_by
-      | Comparison.Greater =>
-          match ((Interval.start i) <=> (Interval.start j)),
-                ((Interval.finish i) <=> (Interval.finish j)) with
-          | Comparison.Less,    Comparison.Less    => Allen.overlaps
-          | Comparison.Less,    Comparison.Equal   => Allen.finished_by
-          | Comparison.Less,    Comparison.Greater => Allen.contains
-          | Comparison.Equal,   Comparison.Less    => Allen.starts
-          | Comparison.Equal,   Comparison.Equal   => Allen.equals
-          | Comparison.Equal,   Comparison.Greater => Allen.started_by
-          | Comparison.Greater, Comparison.Less    => Allen.during
-          | Comparison.Greater, Comparison.Equal   => Allen.finishes
-          | Comparison.Greater, Comparison.Greater => Allen.overlapped_by
-          end
-      end
   end.
 
 Module Law1. (* Interval.Allen.Law *)
@@ -321,36 +317,36 @@ Module strict. (* Interval.Allen.Law.order.strict *)
 
 (* Interval.Allen.Law.order.strict.reflection *)
 Theorem reflection : \forall (r : Allen) (s : Allen),
-  precedes r s = true \Biconditional Proposition.Precedes r s.
+  precedes r s = true \Biconditional Precedes r s.
 Proof.
   intros r s.
-  unfold precedes, Proposition.Precedes in |- *.
+  unfold precedes, Precedes in |- *.
   ipso (Ordered.reflection (index r) (index s)).
 Qed.
 
 (* Interval.Allen.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : \forall (r : Allen), \neg (Proposition.Precedes r r).
+Theorem irreflexivity : \forall (r : Allen), \neg (Precedes r r).
 Proof.
   intros r.
-  unfold Proposition.Precedes in |- *.
+  unfold Precedes in |- *.
   ipso (Ordered.irreflexivity (index r)).
 Qed.
 
 (* Interval.Allen.Law.order.strict.transitivity *)
 Theorem transitivity
-  : \forall {r : Allen} {s : Allen} {t : Allen}, Proposition.Precedes r s -> Proposition.Precedes s t -> Proposition.Precedes r t.
+  : \forall {r : Allen} {s : Allen} {t : Allen}, Precedes r s -> Precedes s t -> Precedes r t.
 Proof.
   intros r s t h1 h2.
-  unfold Proposition.Precedes in h1, h2 |- *.
+  unfold Precedes in h1, h2 |- *.
   ipso (Nat0.Law.order.strict.transitivity h1 h2).
 Qed.
 
 (* Interval.Allen.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : \forall (r : Allen) (s : Allen), Proposition.Precedes r s \Disjunction r = s \Disjunction Proposition.Precedes s r.
+  : \forall (r : Allen) (s : Allen), Precedes r s \Disjunction r = s \Disjunction Precedes s r.
 Proof.
   intros r s.
-  unfold Proposition.Precedes in |- *.
+  unfold Precedes in |- *.
   match (Ordered.trichotomy (index r) (index s)) : Disjunction with
   | introduction_left l | introduction_right rest
   end.
@@ -380,7 +376,7 @@ Instance Interval_Allen_hash
 
 #[export]
 Instance Interval_Allen_ordered
-  : Ordered Proposition.Precedes :=
+  : Ordered Precedes :=
   {| Ordered.precedes      := precedes
    ; Ordered.reflection    := Interval.Allen.Law1.order.strict.reflection
    ; Ordered.irreflexivity := Interval.Allen.Law1.order.strict.irreflexivity
@@ -1004,18 +1000,18 @@ Qed.
 
 Module relation. (* Interval.Allen.Law.relation *)
 
-(* Between two proper intervals, [Proposition.Holds r] holds for the one relation [relate] reads, and
+(* Between two proper intervals, [Holds r] holds for the one relation [relate] reads, and
  * for no other.
  *)
 (* Interval.Allen.Law.relation.specification *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (r : Allen) (i : Interval A) (j : Interval A),
-        Proposition.Proper i -> Proposition.Proper j -> (Proposition.Holds r i j \Biconditional relate i j = r).
+        Proper i -> Proper j -> (Holds r i j \Biconditional relate i j = r).
 Proof.
   intros A E R O r i j pi pj.
-  unfold Proposition.Proper in pi, pj.
-  unfold Proposition.Holds, relate in |- *.
+  unfold Proper in pi, pj.
+  unfold Holds, relate in |- *.
   extros pi pj.
   let sa := Interval.start i in |- *.
   let proof sa := sa.
@@ -1199,18 +1195,18 @@ Qed.
 Theorem converse
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (i : Interval A) (j : Interval A),
-        Proposition.Proper i -> Proposition.Proper j -> relate j i = Allen.converse (relate i j).
+        Proper i -> Proper j -> relate j i = Allen.converse (relate i j).
 Proof.
   intros A E R O i j pi pj.
   let proof h
     := modus aequans (specification (relate i j) i j pi pj), (refl (relate i j)).
-  lemma facto : Proposition.Holds (Allen.converse (relate i j)) j i.
+  lemma facto : Holds (Allen.converse (relate i j)) j i.
   {
     match (relate i j) with
     | before | meets | overlaps | starts | during | finishes | equals
     | finished_by | contains | started_by | overlapped_by | met_by | after
     end;
-      unfold Proposition.Holds in h |- *.
+      unfold Holds in h |- *.
     - ipso h.
     - ipso h.
     - ipso h.
@@ -1539,11 +1535,11 @@ Qed.
 Lemma ranking_membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (ps : \List[Extended A]) (i : Interval A),
-        Proposition.Proper i -> Interval.start i \in ps -> Interval.finish i \in ps
+        Proper i -> Interval.start i \in ps -> Interval.finish i \in ps
         -> composition.ranking ps i \in composition.spans (composition.ranks ps).
 Proof.
   intros A E R O ps i p si fi.
-  unfold Proposition.Proper in p.
+  unfold Proper in p.
   let proof c := rank_preservation ps _ _ si fi.
   leibniz p in c.
   let proof facto
@@ -1586,7 +1582,7 @@ Qed.
 Theorem soundness
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (i : Interval A) (j : Interval A) (k : Interval A),
-        Proposition.Proper i -> Proposition.Proper j -> Proposition.Proper k
+        Proper i -> Proper j -> Proper k
         -> relate i k \in compose (relate i j) (relate j k).
 Proof.
   intros A E R O i j k pi pj pk.
@@ -1731,7 +1727,7 @@ Lemma lifting_properness
         -> ((f m) <=> (f n)) = (m <=> n))
       -> \forall (m : \Nat0) (n : \Nat0),
           m \in composition.places -> n \in composition.places
-          -> (m <=> n) = Comparison.Less -> Proposition.Proper (composition.lift f m n).
+          -> (m <=> n) = Comparison.Less -> Proper (composition.lift f m n).
 Proof.
   intros A E R O f e m n hm hn c.
   ipso (trans (e m n hm hn), c).
@@ -1936,13 +1932,13 @@ Theorem completeness
         -> \forall (r : Allen) (s : Allen) (t : Allen),
             t \in compose r s
             -> \forsome (i : Interval A) (j : Interval A) (k : Interval A),
-                Proposition.Proper i \Conjunction Proposition.Proper j \Conjunction Proposition.Proper k
+                Proper i \Conjunction Proper j \Conjunction Proper k
                 \Conjunction relate i j = r \Conjunction relate j k = s \Conjunction relate i k = t.
 Proof.
   intros A E R O q0 q1 q2 q3 q4 q5 l01 l12 l23 l34 l45.
   let f := composition.position q0 q1 q2 q3 q4 q5.
   let proof e := placement q0 q1 q2 q3 q4 q5 l01 l12 l23 l34 l45.
-  ipso (realization f Proposition.Proper e (lifting_properness f e)).
+  ipso (realization f Proper e (lifting_properness f e)).
 Qed.
 
 Module completeness. (* Interval.Allen.Law.composition.completeness *)
@@ -1956,9 +1952,9 @@ Theorem bounded
         -> \forall (r : Allen) (s : Allen) (t : Allen),
             t \in compose r s
             -> \forsome (i : Interval A) (j : Interval A) (k : Interval A),
-                (Proposition.Proper i \Conjunction Interval.Proposition.Bounded i)
-                  \Conjunction (Proposition.Proper j \Conjunction Interval.Proposition.Bounded j)
-                \Conjunction (Proposition.Proper k \Conjunction Interval.Proposition.Bounded k)
+                (Proper i \Conjunction Interval.Bounded i)
+                  \Conjunction (Proper j \Conjunction Interval.Bounded j)
+                \Conjunction (Proper k \Conjunction Interval.Bounded k)
                 \Conjunction relate i j = r \Conjunction relate j k = s \Conjunction relate i k = t.
 Proof.
   intros A E R O a0 a1 a2 a3 a4 a5 l01 l12 l23 l34 l45.
@@ -1988,8 +1984,8 @@ Proof.
     : \forall (m : \Nat0) (n : \Nat0),
         m \in composition.places -> n \in composition.places
         -> (m <=> n) = Comparison.Less
-        -> Proposition.Proper (composition.lift f m n)
-          \Conjunction Interval.Proposition.Bounded (composition.lift f m n).
+        -> Proper (composition.lift f m n)
+          \Conjunction Interval.Bounded (composition.lift f m n).
   {
     intros m n hm hn c.
     match (finite m hm) with | x ex end.
@@ -2000,7 +1996,7 @@ Proof.
   }
   let proof facto
     := realization f
-      (\fun (i : Interval A) . Proposition.Proper i \Conjunction Interval.Proposition.Bounded i) e boundedness.
+      (\fun (i : Interval A) . Proper i \Conjunction Interval.Bounded i) e boundedness.
   ipso facto.
 Qed.
 
@@ -2015,7 +2011,7 @@ Theorem unbounded
         -> \forall (r : Allen) (s : Allen) (t : Allen),
             t \in compose r s
             -> \forsome (i : Interval A) (j : Interval A) (k : Interval A),
-                Proposition.Proper i \Conjunction Proposition.Proper j \Conjunction Proposition.Proper k
+                Proper i \Conjunction Proper j \Conjunction Proper k
                 \Conjunction relate i j = r \Conjunction relate j k = s \Conjunction relate i k = t.
 Proof.
   intros A E R O a0 a1 a2 a3 l01 l12 l23.

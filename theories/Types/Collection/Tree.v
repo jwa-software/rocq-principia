@@ -172,9 +172,7 @@ Instance Tree_Binary_membership
  * the neutral proposition, a node a conjunction or a disjunction.
  *)
 
-Module Proposition. (* Tree.Binary.Proposition *)
-
-(* Tree.Binary.Proposition.All *)
+(* Tree.Binary.All *)
 (* [\forall {A : \Universe}, (A -> \Prop) -> Binary A -> \Prop] *)
 Fixpoint All {A : \Universe} (P : A -> \Prop) (t : Binary A) : \Prop :=
   match t with
@@ -182,15 +180,13 @@ Fixpoint All {A : \Universe} (P : A -> \Prop) (t : Binary A) : \Prop :=
   | Node l a r => All P l \Conjunction P a \Conjunction All P r
   end.
 
-(* Tree.Binary.Proposition.Any *)
+(* Tree.Binary.Any *)
 (* [\forall {A : \Universe}, (A -> \Prop) -> Binary A -> \Prop] *)
 Fixpoint Any {A : \Universe} (P : A -> \Prop) (t : Binary A) : \Prop :=
   match t with
   | Leaf       => \Falsum
   | Node l a r => Any P l \Disjunction P a \Disjunction Any P r
   end.
-
-End Proposition. (* Tree.Binary.Proposition *)
 
 (* The same shape, and [tester] passes the two elements at each node.
  * [tester] is bound outside the [fix], so the recursion carries the two
@@ -957,7 +953,7 @@ Qed.
 (* Tree.Binary.Law.conversion.all *)
 Theorem all
   : \forall {A : \Universe} (P : A -> \Prop) (t : Binary A),
-      Proposition.All P t \Biconditional List.Proposition.All P (t \into \List[A]).
+      All P t \Biconditional List.Proposition.All P (t \into \List[A]).
 Proof.
   intros A P t.
   match t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
@@ -989,7 +985,7 @@ Qed.
 (* Tree.Binary.Law.conversion.any *)
 Theorem any
   : \forall {A : \Universe} (P : A -> \Prop) (t : Binary A),
-      Proposition.Any P t \Biconditional List.Proposition.Any P (t \into \List[A]).
+      Any P t \Biconditional List.Proposition.Any P (t \into \List[A]).
 Proof.
   intros A P t.
   match t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
@@ -1080,7 +1076,7 @@ End case. (* Tree.Binary.Law.quantification.all.case *)
 (* Tree.Binary.Law.quantification.all.specification *)
 Theorem specification
   : \forall {A : \Universe} (P : A -> \Prop) (t : Binary A),
-      Proposition.All P t \Biconditional (\forall (a : A), a \in t -> P a).
+      All P t \Biconditional (\forall (a : A), a \in t -> P a).
 Proof.
   intros A P t.
   let proof listed := conversion.all P t.
@@ -1105,7 +1101,7 @@ Qed.
 (* Tree.Binary.Law.quantification.all.monotonicity *)
 Theorem monotonicity
   : \forall {A : \Universe} {P : A -> \Prop} {Q : A -> \Prop} {t : Binary A},
-      (\forall (a : A), P a -> Q a) -> Proposition.All P t -> Proposition.All Q t.
+      (\forall (a : A), P a -> Q a) -> All P t -> All Q t.
 Proof.
   intros A P Q t weaker h.
   modus aequans (quantification.all.specification P t), h |- each.
@@ -1120,15 +1116,11 @@ Qed.
 (* Tree.Binary.Law.quantification.all.reflection *)
 Theorem reflection
   : \forall {A : \Universe} (p : A -> \Bool) (t : Binary A),
-      Assert (test.all p t) \Biconditional Proposition.All (Assert \compose p) t.
+      Assert (test.all p t) \Biconditional All (Assert \compose p) t.
 Proof.
   intros A p t.
   match t with | Leaf | Node (l by IHl) a (r by IHr) end by Tree.Binary.induction.
-  - divide et impera.
-    + intro h.
-      ipso \verum.
-    + intro h.
-      ipso Assert.introduction.
+  - ipso (Biconditional.Law.reflexivity _).
   - leibniz (quantification.all.case.recurrence p l a r) in |- *.
     let proof c1 := Assert.Law.conjunction (test.all p l) ((p a) \and (test.all p r)).
     let proof c2 := Assert.Law.conjunction (p a) (test.all p r).
@@ -1157,7 +1149,7 @@ Module any. (* Tree.Binary.Law.quantification.any *)
 (* Tree.Binary.Law.quantification.any.specification *)
 Theorem specification
   : \forall {A : \Universe} (P : A -> \Prop) (t : Binary A),
-      Proposition.Any P t \Biconditional (\forsome (a : A), a \in t \Conjunction P a).
+      Any P t \Biconditional (\forsome (a : A), a \in t \Conjunction P a).
 Proof.
   intros A P t.
   let proof listed := conversion.any P t.
@@ -1247,11 +1239,8 @@ Proof.
     ipso facto.
   }
   match t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
-  - divide et impera.
-    + intro h.
-      ex (Assert.Law.absurdity h) quodlibet.
-    + intro h.
-      ex h quodlibet.
+  - simpl.
+    divide et impera; intro h; ex h quodlibet.
   - leibniz (membership2.test.case.recurrence a l b r) in |- *.
     let proof facto
       := Biconditional.Law.transitivity (Assert.Law.disjunction _ _)

@@ -3,7 +3,6 @@
  *)
 
 From Principia Require Import Coding.Machine.All.
-From Principia Require Import Types.Former.Assert.
 From Principia Require Import Types.Number.Rational.
 From Principia Require Import Types.Typeclass.Add.
 From Principia Require Import Types.Typeclass.And.
@@ -3280,7 +3279,7 @@ Example coding_machine_all_computes_f32_classify_signaling_nan
 
 Example coding_machine_all_computes_f32_into_representation
   : (0x3F800000%u32 \into F32) \into F32.Representation
-      = F32.Representation.Finite 0 100000000000000000000000%nat0_fast (-10111)%b Assert.introduction
+      = F32.Representation.Finite 0 100000000000000000000000%nat0_fast (-10111)%b \verum
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f32_nan_quiet
@@ -3326,12 +3325,12 @@ Example coding_machine_all_delivers_f32_negation_sign
 
 Example coding_machine_all_computes_f32_round_ties_even_tie
   : (F32.round.ties.even 0 16777217%nat0_fast_decimal 1%nat_fast 0%b) \into F32.Representation
-      = F32.Representation.Finite 0 8388608%nat0_fast_decimal 1%b Assert.introduction
+      = F32.Representation.Finite 0 8388608%nat0_fast_decimal 1%b \verum
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f32_round_ties_away_tie
   : (F32.round.ties.away 0 16777217%nat0_fast_decimal 1%nat_fast 0%b) \into F32.Representation
-      = F32.Representation.Finite 0 8388609%nat0_fast_decimal 1%b Assert.introduction
+      = F32.Representation.Finite 0 8388609%nat0_fast_decimal 1%b \verum
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f32_round_ties_even_underflow
@@ -3346,7 +3345,7 @@ Example coding_machine_all_computes_f32_round_ties_even_underflow
 Example coding_machine_all_computes_f32_round_ties_away_underflow
   : (F32.round.ties.away
       0 1%nat0_fast (2%nat_fast_decimal ^ 150%nat_fast_decimal)%nat_fast 0%b) \into F32.Representation
-      = F32.Representation.Finite 0 1%nat0_fast (- (149%nat0_fast_decimal \into Bin.Signed))%b Assert.introduction
+      = F32.Representation.Finite 0 1%nat0_fast (- (149%nat0_fast_decimal \into Bin.Signed))%b \verum
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f32_round_overflow
@@ -3369,7 +3368,7 @@ Example coding_machine_all_computes_f32_round_overflow
 Example coding_machine_all_computes_f32_round_ties_even_representable
   : (F32.round.ties.even 0 3%nat0_fast_decimal 1%nat_fast 0%b) \into F32.Representation
       = F32.Representation.Finite
-          0 12582912%nat0_fast_decimal (- (22%nat0_fast_decimal \into Bin.Signed))%b Assert.introduction
+          0 12582912%nat0_fast_decimal (- (22%nat0_fast_decimal \into Bin.Signed))%b \verum
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f32_add
@@ -3414,7 +3413,7 @@ Example coding_machine_all_computes_f64_classify_signaling_nan
 Example coding_machine_all_computes_f64_into_representation
   : (0x3FF0000000000000%u64 \into F64) \into F64.Representation
       = F64.Representation.Finite
-          0 10000000000000000000000000000000000000000000000000000%nat0_fast (-110100)%b Assert.introduction
+          0 10000000000000000000000000000000000000000000000000000%nat0_fast (-110100)%b \verum
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f64_nan_quiet
@@ -3437,14 +3436,14 @@ Example coding_machine_all_delivers_f64_conversion_representation_section
 
 Example coding_machine_all_computes_f64_round_ties_even_tie
   : (F64.round.ties.even 0 9007199254740995%nat0_fast_decimal 1%nat_fast 0%b) \into F64.Representation
-      = F64.Representation.Finite 0 4503599627370498%nat0_fast_decimal 1%b Assert.introduction
+      = F64.Representation.Finite 0 4503599627370498%nat0_fast_decimal 1%b \verum
     /\ (F64.round.ties.even 0 9007199254740997%nat0_fast_decimal 1%nat_fast 0%b) \into F64.Representation
-        = F64.Representation.Finite 0 4503599627370498%nat0_fast_decimal 1%b Assert.introduction
+        = F64.Representation.Finite 0 4503599627370498%nat0_fast_decimal 1%b \verum
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example coding_machine_all_computes_f64_round_ties_away_tie
   : (F64.round.ties.away 0 9007199254740997%nat0_fast_decimal 1%nat_fast 0%b) \into F64.Representation
-      = F64.Representation.Finite 0 4503599627370499%nat0_fast_decimal 1%b Assert.introduction
+      = F64.Representation.Finite 0 4503599627370499%nat0_fast_decimal 1%b \verum
   := Identity.reflexivity _.
 
 Example coding_machine_all_computes_f64_add

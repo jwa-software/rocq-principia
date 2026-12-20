@@ -191,15 +191,6 @@ Definition append := \fun {A : \Universe} (a : A) (l : \List[A]) . l ++ (a :: []
 
 Module Proposition. (* List.Proposition *)
 
-(* [l] has no element. *)
-(* List.Proposition.Empty *)
-(* [\forall {A : \Universe}, \List[A] -> \Prop] *)
-Definition Empty := \fun {A : \Universe} (l : \List[A]) .
-  match l with
-  | []     => \Verum
-  | _ :: _ => \Falsum
-  end.
-
 (* [l] has at most [n] elements. *)
 (* List.Proposition.Bounded *)
 (* [\forall {A : \Universe}, \Nat0 -> \List[A] -> \Prop] *)
@@ -2125,8 +2116,8 @@ Proof.
   ipso b.
 Qed.
 
-(* List.Law.bounded.absurdity *)
-Theorem absurdity
+(* List.Law.bounded.exclusion *)
+Theorem exclusion
   : \forall {A : \Universe} (a : A) (l : \List[A]), \neg (Proposition.Bounded Nat0.Zero (a :: l)).
 Proof.
   intros A a l h.
@@ -3110,8 +3101,7 @@ Proof.
   match l with | | b l' by IH end by List.induction.
   - simpl.
     divide et impera.
-    + intro h.
-      ex (Assert.Law.absurdity h) quodlibet.
+    + quod est absurdum.
     + intro h.
       ex h quodlibet.
   - unfold belongs_to in |- *.

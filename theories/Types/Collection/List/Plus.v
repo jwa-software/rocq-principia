@@ -353,16 +353,12 @@ Definition precedes
       (x : \List.Plus[A]) (y : \List.Plus[A]) .
   (x \into \List[A]) \precedes (y \into \List[A]).
 
-Module Proposition. (* List.Plus.Proposition *)
-
 (* [x] precedes [y] lexicographically, read on the lists of their elements. *)
-(* List.Plus.Proposition.Precedes *)
+(* List.Plus.Precedes *)
 (* [\forall {A : \Universe}, (A -> A -> \Prop) -> \List.Plus[A] -> \List.Plus[A] -> \Prop] *)
 Definition Precedes
   := \fun {A : \Universe} (R : A -> A -> \Prop) (x : \List.Plus[A]) (y : \List.Plus[A]) .
   List.Proposition.Precedes R (x \into \List[A]) (y \into \List[A]).
-
-End Proposition. (* List.Plus.Proposition *)
 
 (* [x] and [y] are as long as each other, and [tester] passes each element of
  * [x] with the element of [y] at its place. [tester] is bound outside the
@@ -1837,10 +1833,10 @@ Module strict. (* List.Plus.Law.order.strict *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : \List.Plus[A]) (y : \List.Plus[A]),
-      precedes x y = true \Biconditional Proposition.Precedes R x y.
+      precedes x y = true \Biconditional Precedes R x y.
 Proof.
   intros A E R O x y.
-  unfold precedes, Proposition.Precedes in |- *.
+  unfold precedes, Precedes in |- *.
   ipso (List.Law.order.strict.reflection (x \into \List[A]) (y \into \List[A])).
 Qed.
 
@@ -1848,10 +1844,10 @@ Qed.
 Theorem irreflexivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : \List.Plus[A]),
-      \neg (Proposition.Precedes R x x).
+      \neg (Precedes R x x).
 Proof.
   intros A E R O x.
-  unfold Proposition.Precedes in |- *.
+  unfold Precedes in |- *.
   ipso (List.Law.order.strict.irreflexivity (x \into \List[A])).
 Qed.
 
@@ -1859,10 +1855,10 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : \List.Plus[A]) (y : \List.Plus[A]) (z : \List.Plus[A]),
-      Proposition.Precedes R x y -> Proposition.Precedes R y z -> Proposition.Precedes R x z.
+      Precedes R x y -> Precedes R y z -> Precedes R x z.
 Proof.
   intros A E R O x y z.
-  unfold Proposition.Precedes in |- *.
+  unfold Precedes in |- *.
   let proof facto
     := List.Law.order.strict.transitivity
         (x \into \List[A]) (y \into \List[A]) (z \into \List[A]).
@@ -1873,10 +1869,10 @@ Qed.
 Theorem trichotomy
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : \List.Plus[A]) (y : \List.Plus[A]),
-      Proposition.Precedes R x y \Disjunction x = y \Disjunction Proposition.Precedes R y x.
+      Precedes R x y \Disjunction x = y \Disjunction Precedes R y x.
 Proof.
   intros A E R O x y.
-  unfold Proposition.Precedes in |- *.
+  unfold Precedes in |- *.
   let proof t := List.Law.order.strict.trichotomy (x \into \List[A]) (y \into \List[A]).
   match t : Disjunction with | introduction_left l | introduction_right rest end.
   - disj l, _.
@@ -1980,7 +1976,7 @@ Instance List_Plus_hash
 #[export]
 Instance List_Plus_ordered
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Ordered (Proposition.Precedes R) :=
+      Ordered (Precedes R) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Ordered.precedes      := precedes
       ; Ordered.reflection    := List.Plus.Law.order.strict.reflection

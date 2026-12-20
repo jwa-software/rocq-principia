@@ -176,7 +176,7 @@ Definition make := \fun (h : \Nat0.Fast) (m : \Nat0.Fast) (s : \Nat0.Fast) (ns :
 
 (* Time.midnight *)
 (* [Time] *)
-Definition midnight : Time := Time.introduction 0%nat0_fast Assert.introduction.
+Definition midnight : Time := Time.introduction 0%nat0_fast \verum.
 
 (* Time.equal_to *)
 (* [Time -> Time -> \Bool] *)

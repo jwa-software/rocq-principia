@@ -15,7 +15,6 @@ From Principia Require Import Relation.WF.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Collection.Map.Avl.
-From Principia Require Import Types.Former.Assert.
 From Principia Require Import Types.Former.Coproduct.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
@@ -483,14 +482,14 @@ End unescape. (* Json.unescape *)
 (* [Utf8 -> Option Utf8] *)
 Definition unescape := \fun (e : Utf8) .
   match e with
-  | Utf8.OneByte (Byte.introduction 0 0 1 0 0 0 1 0) _ => Some (Utf8.OneByte 0x22%byte Assert.introduction)
-  | Utf8.OneByte (Byte.introduction 0 1 0 1 1 1 0 0) _ => Some (Utf8.OneByte 0x5c%byte Assert.introduction)
-  | Utf8.OneByte (Byte.introduction 0 0 1 0 1 1 1 1) _ => Some (Utf8.OneByte 0x2f%byte Assert.introduction)
-  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 0 1 0) _ => Some (Utf8.OneByte 0x08%byte Assert.introduction)
-  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 1 1 0) _ => Some (Utf8.OneByte 0x0c%byte Assert.introduction)
-  | Utf8.OneByte (Byte.introduction 0 1 1 0 1 1 1 0) _ => Some (Utf8.OneByte 0x0a%byte Assert.introduction)
-  | Utf8.OneByte (Byte.introduction 0 1 1 1 0 0 1 0) _ => Some (Utf8.OneByte 0x0d%byte Assert.introduction)
-  | Utf8.OneByte (Byte.introduction 0 1 1 1 0 1 0 0) _ => Some (Utf8.OneByte 0x09%byte Assert.introduction)
+  | Utf8.OneByte (Byte.introduction 0 0 1 0 0 0 1 0) _ => Some (Utf8.OneByte 0x22%byte \verum)
+  | Utf8.OneByte (Byte.introduction 0 1 0 1 1 1 0 0) _ => Some (Utf8.OneByte 0x5c%byte \verum)
+  | Utf8.OneByte (Byte.introduction 0 0 1 0 1 1 1 1) _ => Some (Utf8.OneByte 0x2f%byte \verum)
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 0 1 0) _ => Some (Utf8.OneByte 0x08%byte \verum)
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 0 1 1 0) _ => Some (Utf8.OneByte 0x0c%byte \verum)
+  | Utf8.OneByte (Byte.introduction 0 1 1 0 1 1 1 0) _ => Some (Utf8.OneByte 0x0a%byte \verum)
+  | Utf8.OneByte (Byte.introduction 0 1 1 1 0 0 1 0) _ => Some (Utf8.OneByte 0x0d%byte \verum)
+  | Utf8.OneByte (Byte.introduction 0 1 1 1 0 1 0 0) _ => Some (Utf8.OneByte 0x09%byte \verum)
   | _                                                  => None
   end.
 
@@ -4858,12 +4857,12 @@ Proof.
     try? [ipso (reading.characters1.loop l l (Exists.introduction [] (Identity.reflexivity _)) (_ :: []))].
   match x with | b7 b6 b5 b4 b3 b2 b1 b0 end.
   match b7 with | | end.
-  - leibniz (Assert.Law.uniqueness _ p Assert.introduction) in |- *.
+  - match p with end.
     match b6 with | | end; match b5 with | | end; match b4 with | | end;
       match b3 with | | end; match b2 with | | end; match b1 with | | end;
       match b0 with | | end;
       ipso (reading.characters1.loop l l (Exists.introduction [] (Identity.reflexivity _)) (_ :: [])).
-  - ex (Assert.Law.absurdity p) quodlibet.
+  - ex p quodlibet.
 Qed.
 
 End character. (* Json.Law.reading.character *)
@@ -5631,7 +5630,7 @@ Lemma inversion
           = Result.Ok (a \product l)) ->
         \forall (f : \Nat.Fast) (l : \List[Utf8]) (X : \List[Utf8]),
           ((generator.utf8.string (Json.Array (a :: vs))) \into \List[Utf8]) ++ l
-          = Utf8.OneByte 0x5b%byte Assert.introduction :: X ->
+          = Utf8.OneByte 0x5b%byte \verum :: X ->
           read.elements (\increment (fuel f X)) X
           = Result.Ok ((a :: vs) \product l).
 Proof.
@@ -5901,7 +5900,7 @@ Lemma inversion
         \forall (f : \Nat.Fast) (l : \List[Utf8]) (X : \List[Utf8]),
           ((generator.utf8.string (Json.Object ((n \product w) :: ms))) \into \List[Utf8])
             ++ l
-          = Utf8.OneByte 0x7b%byte Assert.introduction :: X ->
+          = Utf8.OneByte 0x7b%byte \verum :: X ->
           read.members (\increment (fuel f X)) X
           = Result.Ok (((n \product w) :: ms) \product l).
 Proof.
@@ -6483,7 +6482,7 @@ Module opening. (* Json.Law.reading.value.opening *)
 Lemma array
   : \forall (v : Json) (Y : \List[Utf8]) (n : \Nat.Fast),
       read.value (\increment n)
-        (Utf8.OneByte 0x5b%byte Assert.introduction
+        (Utf8.OneByte 0x5b%byte \verum
           :: (((generator.utf8.string v) \into \List[Utf8]) ++ Y))
       = (Product.map.first Json.Array)
           \map (read.elements n (((generator.utf8.string v) \into \List[Utf8]) ++ Y)).
@@ -6491,7 +6490,7 @@ Proof.
   intros v Y n.
   leibniz
     (reading.value.case.recurrence n
-      (Utf8.OneByte 0x5b%byte Assert.introduction
+      (Utf8.OneByte 0x5b%byte \verum
         :: (((generator.utf8.string v) \into \List[Utf8]) ++ Y)))
     in |- *.
   match v with | | b | m x | s | l | l end.
@@ -6716,11 +6715,11 @@ Qed.
 (* Json.Law.reading.value.opening.object *)
 Lemma object
   : \forall (n : \Nat.Fast) (X : \List[Utf8]),
-      read.value (\increment n) (Utf8.OneByte 0x7b%byte Assert.introduction :: """"%utf8c :: X)
+      read.value (\increment n) (Utf8.OneByte 0x7b%byte \verum :: """"%utf8c :: X)
       = (Product.map.first Json.Object) \map (read.members n (""""%utf8c :: X)).
 Proof.
   intros n X.
-  leibniz (reading.value.case.recurrence n (Utf8.OneByte 0x7b%byte Assert.introduction :: """"%utf8c :: X)) in |- *.
+  leibniz (reading.value.case.recurrence n (Utf8.OneByte 0x7b%byte \verum :: """"%utf8c :: X)) in |- *.
   quod idem est.
 Qed.
 
@@ -7049,7 +7048,7 @@ Proof.
         let proof H1 := trans (symm (List.Law.concatenation.associativity _ _ _)), H.
         match (List.Law.cons.injectivity H1) with | ec eX end.
         leibniz (symm ec) in H0 |- *.
-        leibniz (fuel.case.recurrence f (Utf8.OneByte 0x5b%byte Assert.introduction) X) in |- *.
+        leibniz (fuel.case.recurrence f (Utf8.OneByte 0x5b%byte \verum) X) in |- *.
         let proof eA
           : \forsome (Y : \List[Utf8]),
               X = ((generator.utf8.string a) \into \List[Utf8]) ++ Y
@@ -7098,7 +7097,7 @@ Proof.
         --
           match (List.Law.cons.injectivity eX3) with | ex _ end.
           leibniz (symm ex) in H0 |- *.
-          leibniz (fuel.case.recurrence f (Utf8.OneByte 0x7b%byte Assert.introduction) (""""%utf8c :: X1)) in |- *.
+          leibniz (fuel.case.recurrence f (Utf8.OneByte 0x7b%byte \verum) (""""%utf8c :: X1)) in |- *.
           leibniz
             (reading.value.opening.object (\increment (fuel f (""""%utf8c :: X1)))%nat_fast X1)
             in |- *.

@@ -72,6 +72,15 @@ Definition tail := \fun (types : \List[\Universe]) .
   | _ :: types' => types'
   end.
 
+(* [types] has no place. *)
+(* List.Heterogeneous.Ended *)
+(* [\List[\Universe] -> \Prop] *)
+Definition Ended := \fun (types : \List[\Universe]) .
+  match types with
+  | []     => \Verum
+  | _ :: _ => \Falsum
+  end.
+
 (* A list whose every place has a type of its own, the one [types] gives it:
  * empty where [types] is, else an element of the first type in front of a
  * list of the rest. [types] is the same in every constructor's result, so
@@ -79,7 +88,7 @@ Definition tail := \fun (types : \List[\Universe]) .
  *)
 (* List.Heterogeneous.T *)
 Inductive T | (types : \List[\Universe]) : \Universe :=
-  | Nil  : List.Proposition.Empty types -> T types
+  | Nil  : Ended types -> T types
   | Cons : Head types -> T (tail types) -> T types.
 
 #[global]
@@ -337,12 +346,10 @@ Definition precedes := \fun {A : \Universe} {types : \List[\Universe]}
       end
   end.
 
-Module Proposition. (* List.Heterogeneous.Proposition *)
-
 (* [x] precedes [y] when its first element precedes, or the first elements are
  * equal and its rest precedes.
  *)
-(* List.Heterogeneous.Proposition.Precedes *)
+(* List.Heterogeneous.Precedes *)
 (* [\forall {A : \Universe} {types : \List[\Universe]},
  *    (A -> A -> \Prop) -> (\List.Heterogeneous[types] -> \List.Heterogeneous[types] -> \Prop) ->
  *    \List.Heterogeneous[A :: types] -> \List.Heterogeneous[A :: types] -> \Prop]
@@ -358,8 +365,6 @@ Definition Precedes := \fun {A : \Universe} {types : \List[\Universe]} (RA : A -
       | Cons b y' => RA a b \Disjunction (a = b \Conjunction RT x' y')
       end
   end.
-
-End Proposition. (* List.Heterogeneous.Proposition *)
 
 
 (* List.Heterogeneous.List_Heterogeneous_into_product *)
@@ -596,14 +601,14 @@ Theorem reflection
       {ET : Comparable (\List.Heterogeneous[types])}
       {RT : \List.Heterogeneous[types] -> \List.Heterogeneous[types] -> \Prop} {OT : Ordered RT}
       (x : \List.Heterogeneous[A :: types]) (y : \List.Heterogeneous[A :: types]),
-      precedes x y = true \Biconditional Proposition.Precedes RA RT x y.
+      precedes x y = true \Biconditional Precedes RA RT x y.
 Proof.
   intros A types EA RA OA ET RT OT x y.
   match x with | e | a x' end.
   { match e with end. }
   match y with | e | b y' end.
   { match e with end. }
-  unfold precedes, Proposition.Precedes in |- *.
+  unfold precedes, Precedes in |- *.
   simpl a, b, x', y' |- *.
   match (a \precedes b) with | true | false end |- c.
   - divide et impera.
@@ -647,12 +652,12 @@ Theorem irreflexivity
       {ET : Comparable (\List.Heterogeneous[types])}
       {RT : \List.Heterogeneous[types] -> \List.Heterogeneous[types] -> \Prop} {OT : Ordered RT}
       (x : \List.Heterogeneous[A :: types]),
-      \neg (Proposition.Precedes RA RT x x).
+      \neg (Precedes RA RT x x).
 Proof.
   intros A types EA RA OA ET RT OT x h.
   match x with | e | a x' end.
   { match e with end. }
-  unfold Proposition.Precedes in h.
+  unfold Precedes in h.
   simpl a, x'.
   match h : Disjunction with | introduction_left l | introduction_right r end.
   - ex (Ordered.irreflexivity a l) quodlibet.
@@ -668,7 +673,7 @@ Theorem transitivity
       {RT : \List.Heterogeneous[types] -> \List.Heterogeneous[types] -> \Prop} {OT : Ordered RT}
       (x : \List.Heterogeneous[A :: types]) (y : \List.Heterogeneous[A :: types])
       (z : \List.Heterogeneous[A :: types]),
-      Proposition.Precedes RA RT x y -> Proposition.Precedes RA RT y z -> Proposition.Precedes RA RT x z.
+      Precedes RA RT x y -> Precedes RA RT y z -> Precedes RA RT x z.
 Proof.
   intros A types EA RA OA ET RT OT x y z h1 h2.
   match x with | e | a1 x1 end.
@@ -677,7 +682,7 @@ Proof.
   { match e with end. }
   match z with | e | a3 x3 end.
   { match e with end. }
-  unfold Proposition.Precedes in h1, h2 |- *.
+  unfold Precedes in h1, h2 |- *.
   simpl a1, a2, a3, x1, x2, x3.
   match h1 : Disjunction with | introduction_left l1 | introduction_right r1 end;
     match h2 : Disjunction with | introduction_left l2 | introduction_right r2 end.
@@ -700,14 +705,14 @@ Theorem trichotomy
       {ET : Comparable (\List.Heterogeneous[types])}
       {RT : \List.Heterogeneous[types] -> \List.Heterogeneous[types] -> \Prop} {OT : Ordered RT}
       (x : \List.Heterogeneous[A :: types]) (y : \List.Heterogeneous[A :: types]),
-      Proposition.Precedes RA RT x y \Disjunction x = y \Disjunction Proposition.Precedes RA RT y x.
+      Precedes RA RT x y \Disjunction x = y \Disjunction Precedes RA RT y x.
 Proof.
   intros A types EA RA OA ET RT OT x y.
   match x with | e | a1 x1 end.
   { match e with end. }
   match y with | e | a2 x2 end.
   { match e with end. }
-  unfold Proposition.Precedes in |- *.
+  unfold Precedes in |- *.
   simpl a1, a2, x1, x2.
   match (Ordered.trichotomy a1 a2) : Disjunction with
   | introduction_left l | introduction_right rest
@@ -868,7 +873,7 @@ Instance List_Heterogeneous_ordered
       {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
       {ET : Comparable (\List.Heterogeneous[types])}
       {RT : \List.Heterogeneous[types] -> \List.Heterogeneous[types] -> \Prop} {OT : Ordered RT},
-      Ordered (List.Heterogeneous.Proposition.Precedes RA RT) :=
+      Ordered (List.Heterogeneous.Precedes RA RT) :=
   \fun (A : \Universe) (types : \List[\Universe])
     (EA : Comparable A) (RA : A -> A -> \Prop) (OA : Ordered RA)
     (ET : Comparable (\List.Heterogeneous[types]))

@@ -85,12 +85,12 @@ Definition denominator := \fun (x : Fast) .
  *)
 (* Rational.Fast.Zero *)
 (* [Fast] *)
-Definition Zero := Rational.Fast.introduction Bin.Signed.Zero Nat.Fast.Unity Assert.introduction.
+Definition Zero := Rational.Fast.introduction Bin.Signed.Zero Nat.Fast.Unity \verum.
 
 (* Rational.Fast.One *)
 (* [Fast] *)
 Definition One :=
-  Rational.Fast.introduction 1%b Nat.Fast.Unity Assert.introduction.
+  Rational.Fast.introduction 1%b Nat.Fast.Unity \verum.
 
 Module Law1. (* Rational.Fast.Law *)
 
@@ -186,7 +186,7 @@ Definition make := \fun (n : Bin.Signed) (d : \Nat.Fast) .
                 (match Nat0.Fast.test.coprime (Bin.Signed.abs (n \div g)) (d' \into \Nat0.Fast)
                   as b return Assert b -> Assert b
                 with
-                 | true  => \fun (_ : Assert true) . Assert.introduction
+                 | true  => \fun (_ : Assert true) . \verum
                  | false => (\identity)
                  end (making.irreducibility n d g d' eg ed))
         end (Identity.reflexivity ((d \into \Nat0.Fast) \div g))
@@ -583,7 +583,7 @@ Proof.
                                 (Bin.Signed.abs (n \div g)) (d' \into \Nat0.Fast)
                           as b return Assert b -> Assert b
                         with
-                        | true  => \fun (_ : Assert true) . Assert.introduction
+                        | true  => \fun (_ : Assert true) . \verum
                         | false => (\identity)
                         end (making.irreducibility n d g d' eg' ed))
                 end (Identity.reflexivity ((d \into \Nat0.Fast) \div g))
@@ -620,7 +620,7 @@ Proof.
                             (Bin.Signed.abs (n \div g)) (d' \into \Nat0.Fast)
                       as b return Assert b -> Assert b
                     with
-                    | true  => \fun (_ : Assert true) . Assert.introduction
+                    | true  => \fun (_ : Assert true) . \verum
                     | false => (\identity)
                     end (making.irreducibility n d g d' eg ed'))
             end ed) \into \Rational)

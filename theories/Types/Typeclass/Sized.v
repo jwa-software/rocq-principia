@@ -60,13 +60,13 @@ Theorem reflection
 Proof.
   intros C S x.
   unfold test.empty in |- *.
-  match (cardinality x) with | | p end |- c; divide et impera.
+  match (cardinality x) with | | p end |- c; divide et impera; simpl.
   - intro h.
     quod idem est.
   - intro e.
-    ipso Assert.introduction.
+    ipso \verum.
   - intro h.
-    ex (Assert.Law.absurdity h) quodlibet.
+    ex h quodlibet.
   - quod est absurdum.
 Qed.
 

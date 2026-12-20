@@ -189,12 +189,10 @@ Definition precedes := \fun {A : \Universe} {B : \Universe}
       end
   end.
 
-Module Proposition. (* Product.Proposition *)
-
 (* [p] is below [q] when its first component is below, or the first components are equal and
  * its second is below.
  *)
-(* Product.Proposition.Precedes *)
+(* Product.Precedes *)
 (* [\forall {A : \Universe} {B : \Universe},
  *    (A -> A -> \Prop) -> (B -> B -> \Prop) -> Product A B -> Product A B -> \Prop]
  *)
@@ -202,8 +200,6 @@ Definition Precedes := \fun {A : \Universe} {B : \Universe}
                       (RA : A -> A -> \Prop) (RB : B -> B -> \Prop)
                       (p : Product A B) (q : Product A B) .
   RA (first p) (first q) \Disjunction (first p = first q \Conjunction RB (second p) (second q)).
-
-End Proposition. (* Product.Proposition *)
 
 Module Law. (* Product.Law *)
 
@@ -568,7 +564,7 @@ Module strict. (* Product.Law.order.strict *)
 Theorem specification
   : \forall {A : \Universe} {B : \Universe} (RA : A -> A -> \Prop) (RB : B -> B -> \Prop)
       (p : Product A B) (q : Product A B),
-      Proposition.Precedes RA RB p q
+      Precedes RA RB p q
       = (RA (first p) (first q)
         \Disjunction (first p = first q \Conjunction RB (second p) (second q))).
 Proof.
@@ -582,12 +578,12 @@ Theorem reflection
       {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
       {EB : Comparable B} {RB : B -> B -> \Prop} {OB : Ordered RB}
       (p : Product A B) (q : Product A B),
-      precedes p q = true \Biconditional Proposition.Precedes RA RB p q.
+      precedes p q = true \Biconditional Precedes RA RB p q.
 Proof.
   intros A B EA RA OA EB RB OB p q.
   match p : Product with | introduction a1 b1 end.
   match q : Product with | introduction a2 b2 end.
-  unfold precedes, Proposition.Precedes in |- *.
+  unfold precedes, Precedes in |- *.
   unfold first, second in |- *.
   match (a1 \precedes a2) with | true | false end |- c.
   - divide et impera.
@@ -630,10 +626,10 @@ Theorem irreflexivity
       {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
       {EB : Comparable B} {RB : B -> B -> \Prop} {OB : Ordered RB}
       (p : Product A B),
-      \neg (Proposition.Precedes RA RB p p).
+      \neg (Precedes RA RB p p).
 Proof.
   intros A B EA RA OA EB RB OB p h.
-  unfold Proposition.Precedes in h.
+  unfold Precedes in h.
   match h : Disjunction with | introduction_left l | introduction_right r end.
   - ex (Ordered.irreflexivity (first p) l) quodlibet.
   - match r : Conjunction with | introduction _ s end.
@@ -646,13 +642,13 @@ Theorem transitivity
       {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
       {EB : Comparable B} {RB : B -> B -> \Prop} {OB : Ordered RB}
       (p : Product A B) (q : Product A B) (r : Product A B),
-      Proposition.Precedes RA RB p q -> Proposition.Precedes RA RB q r -> Proposition.Precedes RA RB p r.
+      Precedes RA RB p q -> Precedes RA RB q r -> Precedes RA RB p r.
 Proof.
   intros A B EA RA OA EB RB OB p q r h1 h2.
   match p : Product with | introduction a1 b1 end.
   match q : Product with | introduction a2 b2 end.
   match r : Product with | introduction a3 b3 end.
-  unfold Proposition.Precedes in h1, h2 |- *.
+  unfold Precedes in h1, h2 |- *.
   unfold first, second in h1, h2 |- *.
   match h1 : Disjunction with | introduction_left l1 | introduction_right r1 end;
     match h2 : Disjunction with | introduction_left l2 | introduction_right r2 end.
@@ -674,12 +670,12 @@ Theorem trichotomy
       {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
       {EB : Comparable B} {RB : B -> B -> \Prop} {OB : Ordered RB}
       (p : Product A B) (q : Product A B),
-      Proposition.Precedes RA RB p q \Disjunction p = q \Disjunction Proposition.Precedes RA RB q p.
+      Precedes RA RB p q \Disjunction p = q \Disjunction Precedes RA RB q p.
 Proof.
   intros A B EA RA OA EB RB OB p q.
   match p : Product with | introduction a1 b1 end.
   match q : Product with | introduction a2 b2 end.
-  unfold Proposition.Precedes in |- *.
+  unfold Precedes in |- *.
   unfold first, second in |- *.
   match (Ordered.trichotomy a1 a2) : Disjunction with
   | introduction_left l | introduction_right rest
@@ -745,7 +741,7 @@ Instance Product_ordered
   : \forall {A : \Universe} {B : \Universe}
       {EA : Comparable A} {RA : A -> A -> \Prop} {OA : Ordered RA}
       {EB : Comparable B} {RB : B -> B -> \Prop} {OB : Ordered RB},
-      Ordered (Proposition.Precedes RA RB) :=
+      Ordered (Precedes RA RB) :=
   \fun (A : \Universe) (B : \Universe)
     (EA : Comparable A) (RA : A -> A -> \Prop) (OA : Ordered RA)
     (EB : Comparable B) (RB : B -> B -> \Prop) (OB : Ordered RB) .

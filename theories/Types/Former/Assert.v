@@ -11,33 +11,25 @@ From Principia Require Import Types.Typeclass.Not.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Xor.
 
+(* The bridge from a computed answer to a statement. [Assert true] is
+ * [\Verum] and [Assert false] is [\Falsum] by reduction, so case analysis on
+ * a [Bool] turns each law below into a concrete implication in both
+ * directions.
+ *)
+(* Assert *)
+(* [\Bool -> \Prop] *)
+Definition Assert := \fun (b : \Bool) .
+  match b with
+  | true  => \Verum
+  | false => \Falsum
+  end.
 
-#[local]
-Unset Elimination Schemes.
-
+(* The laws carry the name of what they are about, as a type's do; the
+ * bridge itself is declared above them.
+ *)
 Module Assert. (* Assert *)
 
-(* The bridge from a computed answer to a statement: [Assert b] has a proof exactly when [b]
- * is [true].
- *)
-(* Assert.T *)
-(* [\Bool -> \Prop] *)
-Inductive T : \Bool -> \Prop :=
-  | introduction : T true.
-
-#[export]
-Abbreviation Assert := T.
-
-(* The eliminator that [match ... by] takes, written out. *)
-(* Assert.induction *)
-Definition induction
-  : \forall (P : \Bool -> \Prop), P true -> \forall (b : \Bool), T b -> P b
-  := \fun (P : \Bool -> \Prop) (base : P true) (b : \Bool) (h : T b) .
-      match h in T r return P r with
-      | introduction => base
-      end.
-
-(* [Some (f Assert.introduction)] when [b] is [true], [None] otherwise: [f] is applied only
+(* [Some (f \verum)] when [b] is [true], [None] otherwise: [f] is applied only
  * where its premise holds, so a value that needs a proof of [Assert b] is
  * built from a [b] computed at run time.
  *)
@@ -45,33 +37,11 @@ Definition induction
 (* [\forall {X : \Universe} (b : \Bool), (Assert b -> X) -> Option X] *)
 Definition guard := \fun {X : \Universe} (b : \Bool) (f : Assert b -> X) .
   match b as r return (Assert r -> X) -> Option X with
-  | true => \fun (g : Assert true -> X) . Some (g Assert.introduction)
+  | true => \fun (g : Assert true -> X) . Some (g \verum)
   | false => \fun (_ : Assert false -> X) . None
   end f.
 
 Module Law. (* Assert.Law *)
-
-(* Assert.Law.specification *)
-Theorem specification : \forall (b : \Bool), Assert b \Biconditional b = true.
-Proof.
-  intros b.
-  divide et impera.
-  - intro h.
-    match h with | introduction end.
-    quod idem est.
-  - intro e.
-    leibniz e in |- *.
-    ipso Assert.introduction.
-Qed.
-
-(* [Assert false] has no proof. *)
-(* Assert.Law.absurdity *)
-Theorem absurdity : \neg (Assert false).
-Proof.
-  intro h.
-  let proof e := modus aequans (specification false), h.
-  ex e quodlibet.
-Qed.
 
 (* Assert.Law.conjunction *)
 Theorem conjunction
@@ -79,17 +49,16 @@ Theorem conjunction
       Assert (b1 \and b2) \Biconditional Assert b1 \Conjunction Assert b2.
 Proof.
   intros b1 b2.
-  match b1 with | | end; match b2 with | | end; unfold (_ \and _) in |- *; simpl;
-    divide et impera; intro h.
-  - divide et impera; ipso Assert.introduction.
-  - ipso Assert.introduction.
-  - ex (absurdity h) quodlibet.
+  match b1 with | | end; match b2 with | | end; simpl; divide et impera; intro h.
+  - divide et impera; ipso \verum.
+  - ipso \verum.
+  - ex h quodlibet.
   - match h with | _ h end.
     ipso h.
-  - ex (absurdity h) quodlibet.
+  - ex h quodlibet.
   - match h with | h _ end.
     ipso h.
-  - ex (absurdity h) quodlibet.
+  - ex h quodlibet.
   - match h with | h _ end.
     ipso h.
 Qed.
@@ -100,15 +69,14 @@ Theorem disjunction
       Assert (b1 \or b2) \Biconditional Assert b1 \Disjunction Assert b2.
 Proof.
   intros b1 b2.
-  match b1 with | | end; match b2 with | | end; unfold (_ \or _) in |- *; simpl;
-    divide et impera; intro h.
-  - ipso (Assert.introduction \disj _).
-  - ipso Assert.introduction.
-  - ipso (Assert.introduction \disj _).
-  - ipso Assert.introduction.
-  - ipso (_ \disj Assert.introduction).
-  - ipso Assert.introduction.
-  - ex (absurdity h) quodlibet.
+  match b1 with | | end; match b2 with | | end; simpl; divide et impera; intro h.
+  - ipso (\verum \disj _).
+  - ipso \verum.
+  - ipso (\verum \disj _).
+  - ipso \verum.
+  - ipso (_ \disj \verum).
+  - ipso \verum.
+  - ex h quodlibet.
   - match h with | h1 | h2 end; ut supra.
 Qed.
 
@@ -118,15 +86,14 @@ Theorem sejunction
       Assert (b1 \xor b2) \Biconditional Assert b1 \Sejunction Assert b2.
 Proof.
   intros b1 b2.
-  match b1 with | | end; match b2 with | | end; unfold (_ \xor _) in |- *; simpl;
-    divide et impera; intro h.
-  - ex (absurdity h) quodlibet.
-  - match h with | t nt | nt t end; ex (modus ponens nt, t) quodlibet.
-  - ipso (Assert.introduction \sej absurdity).
-  - ipso Assert.introduction.
-  - ipso (absurdity \sej Assert.introduction).
-  - ipso Assert.introduction.
-  - ex (absurdity h) quodlibet.
+  match b1 with | | end; match b2 with | | end; simpl; divide et impera; intro h.
+  - ex h quodlibet.
+  - match h with | t nt | nt t end; ipso (modus ponens nt, t).
+  - ipso (\verum \sej (\identity)).
+  - ipso \verum.
+  - ipso ((\identity) \sej \verum).
+  - ipso \verum.
+  - ex h quodlibet.
   - match h with | f _ | _ f end; ipso f.
 Qed.
 
@@ -136,38 +103,36 @@ Theorem negation
 Proof.
   intros b.
   unfold (\neg _) in |- *.
-  match b with | | end; unfold (\not _) in |- *; simpl; divide et impera; intro h.
-  - ex (absurdity h) quodlibet.
-  - ex (modus ponens h, Assert.introduction) quodlibet.
-  - ipso absurdity.
-  - ipso Assert.introduction.
+  match b with | | end; simpl; divide et impera; intro h.
+  - ex h quodlibet.
+  - ipso (modus ponens h, \verum).
+  - intro k.
+    match k with end.
+  - ipso \verum.
 Qed.
 
-(* Two proofs of one [Assert b] are equal: [Assert true] has one, [Assert false] none. *)
+(* Assert.Law.specification *)
+Theorem specification : \forall (b : \Bool), Assert b \Biconditional b = true.
+Proof.
+  intros b.
+  match b with | | end; simpl; divide et impera; intro h.
+  - quod idem est.
+  - ipso \verum.
+  - ex h quodlibet.
+  - ex h quodlibet.
+Qed.
+
+(* Two proofs of one [Assert b] are equal: [\Verum] has one, [\Falsum] none. *)
 (* Assert.Law.uniqueness *)
 Theorem uniqueness : \forall (b : \Bool) (p : Assert b) (q : Assert b), p = q.
 Proof.
   intros b p q.
-  lemma canonical
-    : \forall (r : \Bool) (h : Assert r),
-        match r return Assert r -> \Prop with
-        | true  => \fun (k : Assert true) . k = Assert.introduction
-        | false => \fun (_ : Assert false) . \Verum
-        end h.
-  {
-    intros r h.
-    match h with | introduction end.
-    quod idem est.
-  }
   match b with | | end.
-  - let proof first
-      : p = Assert.introduction
-      := canonical true p.
-    let proof second
-      : q = Assert.introduction
-      := canonical true q.
-    ipso (trans first, (symm second)).
-  - ex (absurdity p) quodlibet.
+  - unfold Assert in p, q.
+    match p with end.
+    match q with end.
+    quod idem est.
+  - ex p quodlibet.
 Qed.
 
 Module guarding. (* Assert.Law.guarding *)
@@ -179,9 +144,9 @@ Proof.
   intros X b f p.
   match b with | | end.
   - unfold guard in |- *.
-    leibniz (uniqueness true p Assert.introduction) in |- *.
+    leibniz (uniqueness true p \verum) in |- *.
     quod idem est.
-  - ex (absurdity p) quodlibet.
+  - ex p quodlibet.
 Qed.
 
 (* Assert.Law.guarding.inversion *)
@@ -192,7 +157,7 @@ Proof.
   intros X b f x h.
   match b with | | end.
   - unfold guard in h.
-    exists Assert.introduction.
+    exists \verum.
     ipso (Option.Law.some.injectivity h).
   - ex h quodlibet.
 Qed.
@@ -202,13 +167,3 @@ End guarding. (* Assert.Law.guarding *)
 End Law. (* Assert.Law *)
 
 End Assert. (* Assert *)
-
-#[export]
-Abbreviation Assert := Assert.T.
-
-(* [Assert b] is decided by [b]: it holds at [true] and fails at [false]. *)
-#[global]
-Ltac2 Set PER_REFLEXIONEM.decided as known := fun () =>
-  (constr:(@Assert.T), constr:(true), constr:(Assert.introduction), constr:(false),
-   constr:(Assert.Law.absurdity))
-  :: known ().

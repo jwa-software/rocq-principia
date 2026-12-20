@@ -273,7 +273,7 @@ Compute List.Plus.get.maximum (3 :: 1 :: [2])%list_plus.   (* 3 *)
 ## List.Fixed
 
 - **The problem.** The coordinates of a point in three dimensions, a row of a table of fixed width: a list whose length is part of its type, so that a function on it never meets a list of another length.
-- **The type.** `ℒⁿ[A]`, in `theories/Types/Collection/List/Fixed.v`, is empty, `List.Fixed.Nil`, where `n` is `0`, and otherwise an element before a list of one element fewer, `List.Fixed.Cons`. Each constructor carries the proof that `n` fits it (`Nat0.Proposition.Zero n`, `Nat0.Proposition.Positive n`), so a list of another length cannot be built.
+- **The type.** `ℒⁿ[A]`, in `theories/Types/Collection/List/Fixed.v`, is empty, `List.Fixed.Nil`, where `n` is `0`, and otherwise an element before a list of one element fewer, `List.Fixed.Cons`. Each constructor carries the proof that `n` fits it (`List.Fixed.Ended n`, `List.Fixed.Continued n`), so a list of another length cannot be built.
 - **The operations.** `f ⊙ x` changes every element and keeps the length. `List.Fixed.get i x` gives the element at place `i`, `None` past the end. `x ▷ ℒ[A]` gives the elements as a `List`, and `l ▷ Option ℒⁿ[A]` answers `None` for a list of any other length. `ξ x` is `n` itself. `==`, `∈`, `Hash` and `≺` read the list of the elements.
 - **Written as a tuple.** A value is written `(1, 2, 3)%list_fixed`, one element with a comma after it, `(1, )%list_fixed`, and none `( )%list_fixed`; the type fixes the length.
 - **Place by place.** `List.Fixed.repeat n a` holds `n` copies of `a`, and is `η a`: `fs ⊛ xs` applies each function to the element at its place, an `Applicative` that keeps the length.
@@ -332,4 +332,4 @@ Compute (x == x).                     (* true *)
 
 ---
 
-*Last revision: 2026-12-21*
+*Last revision: 2026-12-20*

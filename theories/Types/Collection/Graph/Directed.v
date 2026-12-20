@@ -260,10 +260,8 @@ Instance Graph_Directed_membership
           \fun (v : K) (g : Directed K) .
             belongs_to v g = true |}).
 
-Module Proposition. (* Graph.Directed.Proposition *)
-
 (* [g] has the edge from [u] to [v]. *)
-(* Graph.Directed.Proposition.Edge *)
+(* Graph.Directed.Edge *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> K -> K -> Directed K -> \Prop]
  *)
@@ -273,50 +271,24 @@ Definition Edge
   test.edge u v g = true.
 
 (* [v] is reached from [u] by zero or more edges. *)
-(* Graph.Directed.Proposition.Reachable *)
+(* Graph.Directed.Reachable *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> K -> K -> Directed K -> \Prop]
  *)
 Definition Reachable
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
       (g : Directed K) .
-  Closure.Reflexive (Closure.Transitive (\fun (x : K) (y : K) . Proposition.Edge x y g)) u v.
+  Closure.Reflexive (Closure.Transitive (\fun (x : K) (y : K) . Edge x y g)) u v.
 
 (* No vertex is reached from itself by one edge or more. *)
-(* Graph.Directed.Proposition.Acyclic *)
+(* Graph.Directed.Acyclic *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> Directed K -> \Prop]
  *)
 Definition Acyclic
   :=
     \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
-  \forall (v : K), \neg Closure.Transitive (\fun (x : K) (y : K) . Proposition.Edge x y g) v v.
-
-(* Every successor is a vertex: the operations keep it, but a map written by
- * hand need not have it.
- *)
-(* Graph.Directed.Proposition.Valid *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> Directed K -> \Prop]
- *)
-Definition Valid
-  :=
-    \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
-  \forall (u : K) (v : K), Proposition.Edge u v g -> v \in g.
-
-(* The order of graphs by their pairs of a vertex and its successors, lexicographically. *)
-(* Graph.Directed.Proposition.Precedes *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> Directed K -> Directed K -> \Prop]
- *)
-Definition Precedes
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g1 : Directed K)
-      (g2 : Directed K) .
-  match g1, g2 with
-  | Graph.Directed.introduction m1, Graph.Directed.introduction m2 => Map.Ordered.Proposition.Precedes m1 m2
-  end.
-
-End Proposition. (* Graph.Directed.Proposition *)
+  \forall (v : K), \neg Closure.Transitive (\fun (x : K) (y : K) . Edge x y g) v v.
 
 (* Every vertex of [l] is a vertex of [g], with an edge to the next one. *)
 Module Walk. (* Graph.Directed.Walk *)
@@ -330,7 +302,7 @@ Inductive T {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordere
       : \forall (x : K) (g : Directed K), x \in g -> T (x :: []) g
   | Step
       : \forall (x : K) (y : K) (l : \List[K]) (g : Directed K),
-          x \in g -> Proposition.Edge x y g -> T (y :: l) g -> T (x :: y :: l) g.
+          x \in g -> Edge x y g -> T (y :: l) g -> T (x :: y :: l) g.
 
 #[export]
 Abbreviation Walk := T.
@@ -343,14 +315,14 @@ Definition induction
       (\forall (g : Directed K), P [] g) ->
       (\forall (x : K) (g : Directed K), x \in g -> P (x :: []) g) ->
       (\forall (x : K) (y : K) (l : \List[K]) (g : Directed K),
-        x \in g -> Proposition.Edge x y g -> T (y :: l) g -> P (y :: l) g -> P (x :: y :: l) g) ->
+        x \in g -> Edge x y g -> T (y :: l) g -> P (y :: l) g -> P (x :: y :: l) g) ->
       \forall (l : \List[K]) (g : Directed K), T l g -> P l g
   := \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
       (P : \List[K] -> Directed K -> \Prop)
       (at_empty : \forall (g : Directed K), P [] g)
       (at_singleton : \forall (x : K) (g : Directed K), x \in g -> P (x :: []) g)
       (at_step : \forall (x : K) (y : K) (l : \List[K]) (g : Directed K),
-        x \in g -> Proposition.Edge x y g -> T (y :: l) g -> P (y :: l) g -> P (x :: y :: l) g) .
+        x \in g -> Edge x y g -> T (y :: l) g -> P (y :: l) g -> P (x :: y :: l) g) .
       fix go (l : \List[K]) (g : Directed K) (h : T l g) {struct h} : P l g :=
         match h in T l' g' return P l' g' with
         | Empty g            => at_empty g
@@ -370,7 +342,7 @@ Inductive T {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordere
       : \forall (v : K) (g : Directed K), v \in g -> T (v :: []) g
   | Step
       : \forall (v : K) (w : K) (l : \List[K]) (g : Directed K),
-          v \in g -> Proposition.Edge w v g -> T (w :: l) g -> T (v :: w :: l) g.
+          v \in g -> Edge w v g -> T (w :: l) g -> T (v :: w :: l) g.
 
 #[export]
 Abbreviation Reverse := T.
@@ -383,14 +355,14 @@ Definition induction
       (\forall (g : Directed K), P [] g) ->
       (\forall (v : K) (g : Directed K), v \in g -> P (v :: []) g) ->
       (\forall (v : K) (w : K) (l : \List[K]) (g : Directed K),
-        v \in g -> Proposition.Edge w v g -> T (w :: l) g -> P (w :: l) g -> P (v :: w :: l) g) ->
+        v \in g -> Edge w v g -> T (w :: l) g -> P (w :: l) g -> P (v :: w :: l) g) ->
       \forall (l : \List[K]) (g : Directed K), T l g -> P l g
   := \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
       (P : \List[K] -> Directed K -> \Prop)
       (at_empty : \forall (g : Directed K), P [] g)
       (at_singleton : \forall (v : K) (g : Directed K), v \in g -> P (v :: []) g)
       (at_step : \forall (v : K) (w : K) (l : \List[K]) (g : Directed K),
-        v \in g -> Proposition.Edge w v g -> T (w :: l) g -> P (w :: l) g -> P (v :: w :: l) g) .
+        v \in g -> Edge w v g -> T (w :: l) g -> P (w :: l) g -> P (v :: w :: l) g) .
       fix go (l : \List[K]) (g : Directed K) (h : T l g) {struct h} : P l g :=
         match h in T l' g' return P l' g' with
         | Empty g            => at_empty g
@@ -408,6 +380,18 @@ End Walk. (* Graph.Directed.Walk *)
 #[export]
 Abbreviation Walk := Walk.T.
 
+(* Every successor is a vertex: the operations keep it, but a map written by
+ * hand need not have it.
+ *)
+(* Graph.Directed.Valid *)
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> \Prop]
+ *)
+Definition Valid
+  :=
+    \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
+  \forall (u : K) (v : K), Edge u v g -> v \in g.
+
 (* Whether [g1] and [g2] have the same vertices and the same edges. *)
 (* Graph.Directed.equal_to *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
@@ -418,6 +402,18 @@ Definition equal_to
       (g2 : Directed K) .
   match g1, g2 with
   | Graph.Directed.introduction m1, Graph.Directed.introduction m2 => m1 == m2
+  end.
+
+(* The order of graphs by their pairs of a vertex and its successors, lexicographically. *)
+(* Graph.Directed.Precedes *)
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> Directed K -> Directed K -> \Prop]
+ *)
+Definition Precedes
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g1 : Directed K)
+      (g2 : Directed K) .
+  match g1, g2 with
+  | Graph.Directed.introduction m1, Graph.Directed.introduction m2 => Map.Ordered.Precedes m1 m2
   end.
 
 (* Graph.Directed.precedes *)
@@ -470,10 +466,10 @@ Module adjacency. (* Graph.Directed.Law.adjacency *)
 Theorem reflection
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
       (g : Directed K),
-      Assert (test.edge u v g) \Biconditional Proposition.Edge u v g.
+      Assert (test.edge u v g) \Biconditional Edge u v g.
 Proof.
   intros K E R O u v g.
-  unfold Proposition.Edge in |- *.
+  unfold Edge in |- *.
   ipso (Assert.Law.specification (test.edge u v g)).
 Qed.
 
@@ -503,10 +499,10 @@ Qed.
 (* Graph.Directed.Law.empty.validity *)
 Theorem validity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
-      Proposition.Valid ((\empty : T K)).
+      Valid ((\empty : T K)).
 Proof.
   intros K E R O u v h.
-  unfold Proposition.Edge in h.
+  unfold Edge in h.
   leibniz (empty.adjacency u v) in h.
   ex h quodlibet.
 Qed.
@@ -562,10 +558,10 @@ Qed.
 Theorem validity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (v : K) (g : Directed K),
-      Proposition.Valid g -> Proposition.Valid (insert.vertex v g).
+      Valid g -> Valid (insert.vertex v g).
 Proof.
   intros K E R O v g valid x y h.
-  unfold Proposition.Edge in h.
+  unfold Edge in h.
   leibniz (insertion.vertex.adjacency v x y g) in h.
   let proof inside
     : y \in g
@@ -689,10 +685,10 @@ Qed.
 Theorem validity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (v : K) (g : Directed K),
-      Proposition.Valid g -> Proposition.Valid (insert.edge u v g).
+      Valid g -> Valid (insert.edge u v g).
 Proof.
   intros K E R O u v g valid x y h.
-  unfold Proposition.Edge in h.
+  unfold Edge in h.
   modus aequans (insertion.edge.adjacency u v x y g), h |- d.
   match d with | both | found end.
   - match both with | _ ye end.
@@ -784,10 +780,10 @@ Qed.
 Theorem validity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (v : K) (g : Directed K),
-      Proposition.Valid g -> Proposition.Valid (remove.vertex v g).
+      Valid g -> Valid (remove.vertex v g).
 Proof.
   intros K E R O v g valid x y h.
-  unfold Proposition.Edge in h.
+  unfold Edge in h.
   modus aequans (removing.vertex.adjacency v x y g), h |- p.
   match p with | found rest end.
   match rest with | _ yv end.
@@ -959,10 +955,10 @@ Qed.
 Theorem validity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (v : K) (g : Directed K),
-      Proposition.Valid g -> Proposition.Valid (remove.edge u v g).
+      Valid g -> Valid (remove.edge u v g).
 Proof.
   intros K E R O u v g valid x y h.
-  unfold Proposition.Edge in h.
+  unfold Edge in h.
   modus aequans (removing.edge.adjacency u v x y g), h |- p.
   match p with | found _ end.
   let proof inside
@@ -1187,13 +1183,13 @@ Qed.
 Theorem validity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (l : \List[K \Product K]),
-      Proposition.Valid (l \into Directed K).
+      Valid (l \into Directed K).
 Proof.
   intros K E R O l.
   lemma folded
     : \forall (l' : \List[K \Product K]) (g0 : Directed K),
-        Proposition.Valid g0
-        -> Proposition.Valid
+        Valid g0
+        -> Valid
             (List.fold.left
               (\fun (g : Directed K) (p : K \Product K) .
                 insert.edge (\pi_1 p) (\pi_2 p) g)
@@ -1298,7 +1294,7 @@ Theorem inversion
              x \in g
              \Conjunction (match l' with
                            | []     => \Verum
-                           | y :: _ => Proposition.Edge x y g
+                           | y :: _ => Edge x y g
                            end)
              \Conjunction Walk l' g
          end.
@@ -1326,7 +1322,7 @@ Theorem inversion
              v \in g
              \Conjunction (match r' with
                            | []     => \Verum
-                           | w :: _ => Proposition.Edge w v g
+                           | w :: _ => Edge w v g
                            end)
              \Conjunction Walk.Reverse r' g
          end.
@@ -1350,7 +1346,7 @@ Lemma extension
       \Biconditional Walk.Reverse r g \Conjunction x \in g
           \Conjunction (match List.last r with
                         | None   => \Verum
-                        | Some w => Proposition.Edge x w g
+                        | Some w => Edge x w g
                         end).
 Proof.
   intros K E R O g r x.
@@ -1497,7 +1493,7 @@ Module strict. (* Graph.Directed.Law.order.strict *)
 Theorem reflection
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (g1 : Directed K) (g2 : Directed K),
-      precedes g1 g2 = true \Biconditional Proposition.Precedes g1 g2.
+      precedes g1 g2 = true \Biconditional Precedes g1 g2.
 Proof.
   intros K E R O g1 g2.
   match g1 : Directed with | introduction m1 end.
@@ -1509,7 +1505,7 @@ Qed.
 Theorem irreflexivity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (g : Directed K),
-      \neg (Proposition.Precedes g g).
+      \neg (Precedes g g).
 Proof.
   intros K E R O g.
   match g : Directed with | introduction m end.
@@ -1520,7 +1516,7 @@ Qed.
 Theorem transitivity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (g1 : Directed K) (g2 : Directed K) (g3 : Directed K),
-      Proposition.Precedes g1 g2 -> Proposition.Precedes g2 g3 -> Proposition.Precedes g1 g3.
+      Precedes g1 g2 -> Precedes g2 g3 -> Precedes g1 g3.
 Proof.
   intros K E R O g1 g2 g3.
   match g1 : Directed with | introduction m1 end.
@@ -1533,7 +1529,7 @@ Qed.
 Theorem trichotomy
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (g1 : Directed K) (g2 : Directed K),
-      Proposition.Precedes g1 g2 \Disjunction g1 = g2 \Disjunction Proposition.Precedes g2 g1.
+      Precedes g1 g2 \Disjunction g1 = g2 \Disjunction Precedes g2 g1.
 Proof.
   intros K E R O g1 g2.
   match g1 : Directed with | introduction m1 end.
@@ -1596,7 +1592,7 @@ Instance Graph_Directed_hash
 #[export]
 Instance Graph_Directed_ordered
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
-      Ordered (@Graph.Directed.Proposition.Precedes K E R O) :=
+      Ordered (@Graph.Directed.Precedes K E R O) :=
   \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
     ({| Ordered.precedes      := @Graph.Directed.precedes K E R O
       ; Ordered.reflection    := Graph.Directed.Law.order.strict.reflection

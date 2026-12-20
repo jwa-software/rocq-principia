@@ -137,14 +137,14 @@ Module completeness. (* Classical.Law.completeness *)
  * [false] and [true] are in a set.
  *)
 (* Classical.Law.completeness.bool *)
-Theorem bool : Lattice.Complete Bool.Proposition.PrecedesOrEqualTo (\and) (\or).
+Theorem bool : Lattice.Complete Bool.PrecedesOrEqualTo (\and) (\or).
 Proof.
   lemma infimum : \forall (S : \Bool -> \Prop), \forsome (m : \Bool), Lattice.Infimum S m.
   {
     intro S.
     unfold Lattice.Infimum in |- *.
     unfold Lattice.Below in |- *.
-    unfold Bool.Proposition.PrecedesOrEqualTo in |- *.
+    unfold Bool.PrecedesOrEqualTo in |- *.
     match (excluded.middle (S false)) with | low | high end.
     - exists false.
       intro c.
@@ -168,7 +168,7 @@ Proof.
     intro S.
     unfold Lattice.Supremum in |- *.
     unfold Lattice.Below in |- *.
-    unfold Bool.Proposition.PrecedesOrEqualTo in |- *.
+    unfold Bool.PrecedesOrEqualTo in |- *.
     match (excluded.middle (S true)) with | high | low end.
     - exists true.
       intro c.
