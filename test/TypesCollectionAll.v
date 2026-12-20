@@ -313,17 +313,22 @@ Example types_collection_all_delivers_list_order_strict_trichotomy
 
 Example types_collection_all_delivers_list_precedes_tail
   : List.Precedes Nat0.LessThan (1%n0 :: 2%n0 :: [])%list (1%n0 :: 2%n0 :: 3%n0 :: [])%list
-  := List.Precedes.Tail 1%n0 _ _ (List.Precedes.Tail 2%n0 _ _ (List.Precedes.Empty 3%n0 []%list)).
+  := _ \disj ((Identity.reflexivity 1%n0) \conj (_ \disj ((Identity.reflexivity 2%n0) \conj \verum))).
 
-Example types_collection_all_delivers_list_order_strict_inversion
+Example types_collection_all_computes_list_precedes_cons
   : forall (A : Type) (R : A -> A -> Prop) (a : A) (l : List A) (b : A) (m : List A),
-      List.Precedes R (a :: l)%list (b :: m)%list -> R a b \/ (a = b /\ List.Precedes R l m)
-  := fun (A : Type) (R : A -> A -> Prop) (a : A) (l : List A) (b : A) (m : List A)
-      (h : List.Precedes R (a :: l)%list (b :: m)%list) . List.Law.order.strict.inversion h.
+      List.Precedes R (a :: l)%list (b :: m)%list = (R a b \/ (a = b /\ List.Precedes R l m))
+  := fun (A : Type) (R : A -> A -> Prop) (a : A) (l : List A) (b : A) (m : List A) .
+      Identity.reflexivity _.
 
 Example types_collection_all_delivers_list_bounded
   : forall (A : Type) (a : A) (n : Nat0), List.Bounded (Increment.increment n) (a :: [])%list
-  := fun (A : Type) (a : A) (n : Nat0) . List.Bounded.Step n a []%list (List.Bounded.Empty n).
+  := fun (A : Type) (a : A) (n : Nat0) . List.Law.bounding.ascent n a []%list \verum.
+
+Example types_collection_all_delivers_list_bounding_ascent
+  : forall (A : Type) (n : Nat0) (a : A) (l : List A),
+      List.Bounded n l -> List.Bounded (Increment.increment n) (a :: l)%list
+  := @List.Law.bounding.ascent.
 
 Example types_collection_all_delivers_list_bounding_inversion
   : forall (A : Type) (n : Nat0) (a : A) (l : List A),
@@ -1038,7 +1043,7 @@ Example types_collection_all_computes_list_fold_left
   := Identity.reflexivity _.
 
 Example types_collection_all_computes_list_zip_with
-  : List.zip.avec Nat0.add (1%n0 :: 2%n0 :: 3%n0 :: [])%list (10%n0 :: 20%n0 :: [])%list
+  : List.zip.f Nat0.add (1%n0 :: 2%n0 :: 3%n0 :: [])%list (10%n0 :: 20%n0 :: [])%list
     = (11%n0 :: 22%n0 :: [])%list
   := Identity.reflexivity _.
 
@@ -1046,14 +1051,14 @@ Example types_collection_all_delivers_list_zipping_with_associativity
   : forall (A : Type) (f : A -> A -> A),
       (forall (a : A) (b : A) (c : A), f (f a b) c = f a (f b c)) ->
       forall (l : List A) (m : List A) (n : List A),
-        List.zip.avec f (List.zip.avec f l m) n = List.zip.avec f l (List.zip.avec f m n)
-  := @List.Law.zipping.avec.associativity.
+        List.zip.f f (List.zip.f f l m) n = List.zip.f f l (List.zip.f f m n)
+  := @List.Law.zipping.f.associativity.
 
 Example types_collection_all_delivers_list_zipping_with_left_identity
   : forall (A : Type) (f : A -> A -> A) (g : A -> A),
       (forall (a : A), f (g a) a = a) ->
-      forall (l : List A), List.zip.avec f (List.map g l) l = l
-  := @List.Law.zipping.avec.left.identity.
+      forall (l : List A), List.zip.f f (List.map g l) l = l
+  := @List.Law.zipping.f.left.identity.
 
 Example types_collection_all_delivers_list_mapping_involution
   : forall (A : Type) (f : A -> A),
@@ -1500,19 +1505,19 @@ Example types_collection_all_delivers_list_zipping_case_recurrence
 
 Example types_collection_all_delivers_list_zipping_with_case_base_left
   : forall (A : Type) (B : Type) (C : Type) (f : A -> B -> C) (l2 : List B),
-      List.zip.avec f []%list l2 = []%list
-  := @List.Law.zipping.avec.case.base.left.
+      List.zip.f f []%list l2 = []%list
+  := @List.Law.zipping.f.case.base.left.
 
 Example types_collection_all_delivers_list_zipping_with_case_base_right
   : forall (A : Type) (B : Type) (C : Type) (f : A -> B -> C) (l1 : List A),
-      List.zip.avec f l1 []%list = []%list
-  := @List.Law.zipping.avec.case.base.right.
+      List.zip.f f l1 []%list = []%list
+  := @List.Law.zipping.f.case.base.right.
 
 Example types_collection_all_delivers_list_zipping_with_case_recurrence
   : forall (A : Type) (B : Type) (C : Type) (f : A -> B -> C) (a : A) (b : B) (l1 : List A)
       (l2 : List B),
-      List.zip.avec f (a :: l1)%list (b :: l2)%list = (f a b :: List.zip.avec f l1 l2)%list
-  := @List.Law.zipping.avec.case.recurrence.
+      List.zip.f f (a :: l1)%list (b :: l2)%list = (f a b :: List.zip.f f l1 l2)%list
+  := @List.Law.zipping.f.case.recurrence.
 
 Example types_collection_all_delivers_list_taking_case_base_left
   : forall (A : Type) (l : List A), List.take Nat0.Fast.Zero l = []%list

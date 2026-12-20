@@ -456,7 +456,7 @@ Proof.
     leibniz (List.Law.filtering.case.recurrence (\fun (v : K) . \not (v == s)) x []) in |- *.
     apply \beta-reduction to |- *.
     match (x == s) with | true | false end |- q.
-    + ipso (List.Bounded.Empty fuel).
+    + ipso \verum.
     + match c with | same | z end.
       * let proof other := modus aequans (Setoid.Decidable.Law.equality.refutation x s), q.
         ex (other (symm same)) quodlibet.
@@ -480,7 +480,7 @@ Proof.
       * match (List.Law.bounding.inversion b) with | r rest end.
         match rest with | er b' end.
         leibniz er in |- *.
-        ipso (List.Bounded.Step r x (others s (y :: l')) (IH y r later b')).
+        ipso (List.Law.bounding.ascent r x (others s (y :: l')) (IH y r later b')).
 Qed.
 
 End bounding. (* Graph.Directed.Topological.Law.arranging.bounding *)
@@ -1226,14 +1226,14 @@ Proof.
   intros K a.
   match a with | | x a' by IH end by List.induction.
   - intros b h n bb.
-    ipso (List.Bounded.Empty n).
+    ipso \verum.
   - intros b h n bb.
     match b with | | y b' end.
     + ex h quodlibet.
     + match (List.Law.bounding.inversion bb) with | p rest end.
       match rest with | e bb' end.
       leibniz e in |- *.
-      ipso (List.Bounded.Step p x a' (IH b' h p bb')).
+      ipso (List.Law.bounding.ascent p x a' (IH b' h p bb')).
 Qed.
 
 (* Graph.Directed.Topological.Law.lengthening.fitting.totality *)
@@ -1617,12 +1617,12 @@ Proof.
       - leibniz same in |- *.
         intros r br hr n bound.
         match r with | | v' r' end.
-        + ipso (List.Bounded.Empty n).
+        + ipso \verum.
         + match (List.Law.bounding.inversion bound) with | p rest0 end.
           match rest0 with | np bp end.
           leibniz np in |- *.
           match r' with | | x r'' end.
-          * ipso (List.Bounded.Step p v' [] (List.Bounded.Empty p)).
+          * ipso (List.Law.bounding.ascent p v' [] \verum).
           * match (Graph.Directed.Law.walking.reverse.inversion br) with | _ rest'' end.
             match rest'' with | exv' br' end.
             let proof vv := Option.Law.some.injectivity hr.
@@ -1642,7 +1642,7 @@ Proof.
                 (longest qx inqx (x :: r'') br' (symm hqx) m
                   (third qx x inqx hqx exv' m bm)).
             }
-            ipso (List.Bounded.Step p v' (x :: r'') (step p bp)).
+            ipso (List.Law.bounding.ascent p v' (x :: r'') (step p bp)).
       - ipso (longest q later).
     }
     lemma e' : order = ((P ++ v :: []) ++ rest').

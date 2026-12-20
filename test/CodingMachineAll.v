@@ -1807,7 +1807,7 @@ Example coding_machine_all_delivers_w16_bytes_injectivity
 Example coding_machine_all_delivers_w16_conversion_bytes_and
   : forall (e : Endian) (x : Word.W16) (y : Word.W16),
       Word.W16.represent.bytes e (x \and y)%w16
-      = List.zip.avec Byte.and (Word.W16.represent.bytes e x) (Word.W16.represent.bytes e y)
+      = List.zip.f Byte.and (Word.W16.represent.bytes e x) (Word.W16.represent.bytes e y)
   := Word.W16.Law.representation.bytes.and.
 
 (* Each width, and so each architecture's name for it, is a [Word.Width]. *)

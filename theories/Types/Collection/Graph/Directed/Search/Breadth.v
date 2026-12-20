@@ -319,20 +319,20 @@ Proof.
   intros K r.
   match r with | | y r' by IH end by List.induction.
   - intros n k q x b nb bq.
-    ex (nb (List.Bounded.Empty k)) quodlibet.
+    ex (nb \verum) quodlibet.
   - intros n k q x b nb bq.
     match (List.Law.bounding.inversion b) with | m rest end.
     match rest with | nm br end.
     leibniz nm in |- *.
     match q with | | z q' end.
-    + ipso (List.Bounded.Step m x [] (List.Bounded.Empty m)).
+    + ipso (List.Law.bounding.ascent m x [] \verum).
     + match (List.Law.bounding.inversion bq) with | j rest' end.
       match rest' with | kj bq' end.
       leibniz kj in nb.
       let proof nb'
         : \neg List.Bounded j r'
-        := \fun (c : List.Bounded j r') . nb (List.Bounded.Step j y r' c).
-      ipso (List.Bounded.Step m x (z :: q') (IH m j q' z br nb' bq')).
+        := \fun (c : List.Bounded j r') . nb (List.Law.bounding.ascent j y r' c).
+      ipso (List.Law.bounding.ascent m x (z :: q') (IH m j q' z br nb' bq')).
 Qed.
 
 (* Graph.Directed.Search.Breadth.Law.layering.bounding.weakening *)
@@ -345,7 +345,7 @@ Proof.
   intros K q q' l.
   match l with | | x l' by IH end by List.induction.
   - intros n s h.
-    ipso (List.Bounded.Empty n).
+    ipso \verum.
   - intros n s h.
     leibniz (List.Law.filtering.case.recurrence q x l') in h.
     leibniz (List.Law.filtering.case.recurrence q' x l') in |- *.
@@ -355,7 +355,7 @@ Proof.
       match (List.Law.bounding.inversion h) with | m rest end.
       match rest with | nm b end.
       leibniz nm in |- *.
-      ipso (List.Bounded.Step m x (List.filter q' l') (IH m s b)).
+      ipso (List.Law.bounding.ascent m x (List.filter q' l') (IH m s b)).
     + leibniz f' in |- *.
       match (Bool.Law.dichotomy (q x)) with | t | f end.
       * leibniz t in h.
@@ -404,7 +404,7 @@ Proof.
       * match (List.Law.bounding.inversion b) with | m rest end.
         match rest with | nm _ end.
         leibniz nm in b |- *.
-        ipso (List.Bounded.Step m x (List.filter q' l') (IH m s later qy q'y b)).
+        ipso (List.Law.bounding.ascent m x (List.filter q' l') (IH m s later qy q'y b)).
     + leibniz f' in |- *.
       match (Bool.Law.dichotomy (q x)) with | t | f end.
       * leibniz t in h.
@@ -433,13 +433,13 @@ Proof.
   intros K a x.
   match a with | | y a' by IH end by List.induction.
   - intros k h.
-    ipso (List.Bounded.Step k x [] (List.Bounded.Empty k)).
+    ipso (List.Law.bounding.ascent k x [] \verum).
   - intros k h.
     leibniz (List.Law.concatenation.case.recurrence y a' (x :: [])) in |- *.
     match (List.Law.bounding.inversion h) with | m rest end.
     match rest with | km b end.
     leibniz km in |- *.
-    ipso (List.Bounded.Step (\increment m) y (a' ++ x :: []) (IH m b)).
+    ipso (List.Law.bounding.ascent (\increment m) y (a' ++ x :: []) (IH m b)).
 Qed.
 
 (* Graph.Directed.Search.Breadth.Law.layering.bounding.reversal *)
@@ -452,7 +452,7 @@ Proof.
   intros K l.
   match l with | | x l' by IH end by List.induction.
   - intros n h.
-    ipso (List.Bounded.Empty n).
+    ipso \verum.
   - intros n h.
     leibniz (List.Law.reversal.case.recurrence x l') in |- *.
     match (List.Law.bounding.inversion h) with | m rest end.
@@ -1094,7 +1094,7 @@ Proof.
       match h2 with | qe _ end.
       match (f q0 inq) with | _ bq end.
       leibniz qe in |- *.
-      ipso (List.Bounded.Step (Nat0.Positive j) y q0 bq).
+      ipso (List.Law.bounding.ascent (Nat0.Positive j) y q0 bq).
 Qed.
 
 (* Graph.Directed.Search.Breadth.Law.layering.growth.nearness *)
@@ -1506,7 +1506,7 @@ Proof.
         - match (List.Law.bounding.inversion b) with | k rest end.
           match rest with | nk _ end.
           leibniz nk in |- *.
-          ipso (List.Bounded.Step k u [] (List.Bounded.Empty k)).
+          ipso (List.Law.bounding.ascent k u [] \verum).
       }
       lemma f0
         : Front ((u :: []) :: [])
