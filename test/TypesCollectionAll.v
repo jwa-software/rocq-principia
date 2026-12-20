@@ -1454,11 +1454,11 @@ Example types_collection_all_delivers_list_binding_case_recurrence
       ((a :: l)%list \bind f) = (f a ++ (l \bind f))%list
   := @List.Law.binding.case.recurrence.
 
-Example types_collection_all_delivers_list_partitioning_case_base
+Example types_collection_all_delivers_list_partition_case_base
   : forall (A : Type) (p : A -> Bool), List.partition p []%list = ([]%list \product []%list)
-  := @List.Law.partitioning.case.base.
+  := @List.Law.partition.case.base.
 
-Example types_collection_all_delivers_list_partitioning_case_recurrence
+Example types_collection_all_delivers_list_partition_case_recurrence
   : forall (A : Type) (p : A -> Bool) (a : A) (l : List A),
       List.partition p (a :: l)%list
       = match List.partition p l with
@@ -1468,7 +1468,7 @@ Example types_collection_all_delivers_list_partitioning_case_recurrence
             | false => (yes \product (a :: no)%list)
             end
         end
-  := @List.Law.partitioning.case.recurrence.
+  := @List.Law.partition.case.recurrence.
 
 Example types_collection_all_delivers_list_counting_case_base
   : forall (A : Type) (p : A -> Bool), List.count p []%list = Nat0.Fast.Zero

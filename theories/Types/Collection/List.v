@@ -4476,18 +4476,18 @@ End inversion. (* List.Law.unzipping.inversion *)
 
 End unzipping. (* List.Law.unzipping *)
 
-Module partitioning. (* List.Law.partitioning *)
+Module partition. (* List.Law.partition *)
 
-Module case. (* List.Law.partitioning.case *)
+Module case. (* List.Law.partition.case *)
 
-(* List.Law.partitioning.case.base *)
+(* List.Law.partition.case.base *)
 Theorem base : \forall {A : \Universe} (p : A -> \Bool), partition p [] = ([] \product []).
 Proof.
   intros A p.
   quod idem est.
 Qed.
 
-(* List.Law.partitioning.case.recurrence *)
+(* List.Law.partition.case.recurrence *)
 Theorem recurrence
   : \forall {A : \Universe} (p : A -> \Bool) (a : A) (l : \List[A]),
       partition p (a :: l)
@@ -4503,9 +4503,9 @@ Proof.
   ipso (folding1.right.case.recurrence _ _ a l).
 Qed.
 
-End case. (* List.Law.partitioning.case *)
+End case. (* List.Law.partition.case *)
 
-(* List.Law.partitioning.specification *)
+(* List.Law.partition.specification *)
 Theorem specification
   : \forall {A : \Universe} (p : A -> \Bool) (l : \List[A]),
       partition p l
@@ -4513,7 +4513,7 @@ Theorem specification
 Proof.
   intros A p l.
   match l with | | a l' by IH end by List.induction; try? [quod idem est].
-  leibniz (partitioning.case.recurrence p a l') in |- *.
+  leibniz (partition.case.recurrence p a l') in |- *.
   leibniz
     -> IH,
     -> (filtering.case.recurrence p a l'),
@@ -4523,7 +4523,7 @@ Proof.
   match (p a) with | | end |- pa; quod idem est.
 Qed.
 
-End partitioning. (* List.Law.partitioning *)
+End partition. (* List.Law.partition *)
 
 (* A fact of [Nat0.Fast] that the proofs below share. *)
 (* List.Law.incrementation_positivity *)
