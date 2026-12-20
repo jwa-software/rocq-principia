@@ -1431,6 +1431,37 @@ Fixpoint bounded {A : \Universe} (n : \Nat0.Fast) (l : \List[A]) {struct l} : \B
       end
   end.
 
+Module sorted. (* List.test.sorted *)
+
+(* Whether each element of [l] passes [ordering] with the element after it. *)
+(* List.test.sorted.under *)
+(* [\forall {A : \Universe}, (A -> A -> \Bool) -> \List[A] -> \Bool] *)
+Fixpoint under {A : \Universe} (ordering : A -> A -> \Bool) (l : \List[A]) : \Bool :=
+  match l with
+  | []      => true
+  | a :: l' =>
+      match l' with
+      | []     => true
+      | b :: _ =>
+          match ordering a b with
+          | true  => under ordering l'
+          | false => false
+          end
+      end
+  end.
+
+End sorted. (* List.test.sorted *)
+
+(* Whether no element of [l] precedes the element before it. *)
+(* List.test.sorted *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> \List[A] -> \Bool]
+ *)
+Definition sorted
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+       (l : \List[A]) .
+  test.sorted.under (\precedes_or_equal_to) l.
+
 End test. (* List.test *)
 
 (* Whether [a] is an element of [l], each element tested by [Comparable]. *)
@@ -6172,6 +6203,84 @@ Proof.
 Qed.
 
 End order. (* List.Law.sortedness.order *)
+
+Module under. (* List.Law.sortedness.under *)
+
+(* Where [ordering] is transitive, [test.sorted.under ordering] decides sortedness by it. *)
+(* List.Law.sortedness.under.reflection *)
+Theorem reflection
+  : \forall {A : \Universe} {ordering : A -> A -> \Bool},
+      (\forall (a : A) (b : A) (c : A),
+        ordering a b = true -> ordering b c = true -> ordering a c = true) ->
+      \forall (l : \List[A]),
+        test.sorted.under ordering l = true
+        \Biconditional Proposition.Sorted (\fun (x : A) (y : A) . ordering x y = true) l.
+Proof.
+  intros A ordering transitive l.
+  match l with | | a l' by IH end by List.induction.
+  - divide et impera.
+    + intro t.
+      ipso \verum.
+    + intro s.
+      quod idem est.
+  - match l' with | Nil | Cons b l'' end.
+    + divide et impera.
+      * intro t.
+        ipso (\verum \conj \verum).
+      * intro s.
+        quod idem est.
+    + lemma step
+        : test.sorted.under ordering (a :: b :: l'')
+          = match ordering a b with
+            | true  => test.sorted.under ordering (b :: l'')
+            | false => false
+            end.
+      {
+        quod idem est.
+      }
+      divide et impera.
+      * intro t.
+        leibniz step in t.
+        match (ordering a b) with | | end |- ab.
+        --
+          let proof s := modus aequans IH, t.
+          let proof s0 := simpl s.
+          match s0 with | bl rl end.
+          lemma al : Proposition.All (\fun (y : A) . ordering a y = true) l''.
+          {
+            ipso
+              (quantification.all.monotonicity
+                (\fun (x : A) (bx : ordering b x = true) . transitive a b x ab bx) bl).
+          }
+          ipso ((ab \conj al) \conj s).
+        -- ex t quodlibet.
+      * intro s.
+        let proof s0 := simpl s.
+        match s0 with | here beyond end.
+        match here with | ab al end.
+        leibniz step in |- *.
+        leibniz ab in |- *.
+        ipso (modus aequans IH, beyond).
+Qed.
+
+End under. (* List.Law.sortedness.under *)
+
+(* [test.sorted] decides that a list is sorted by the order or equality. *)
+(* List.Law.sortedness.reflection *)
+Theorem reflection
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (l : \List[A]),
+      test.sorted l = true \Biconditional Proposition.Sorted (Closure.Reflexive R) l.
+Proof.
+  intros A E R O l.
+  let proof tested := sortedness.under.reflection Ordered.Law.order.transitivity l.
+  let proof bridge := sortedness.order.reflection l.
+  divide et impera.
+  - intro t.
+    ipso (modus aequans bridge, (modus aequans tested, t)).
+  - intro s.
+    ipso (modus aequans tested, (modus aequans bridge, s)).
+Qed.
 
 Module length. (* List.Law.sortedness.length *)
 

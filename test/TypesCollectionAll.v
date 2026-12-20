@@ -419,6 +419,30 @@ Example types_collection_all_delivers_list_bounded_reflection
       List.test.bounded n l = true <-> List.Proposition.Bounded (n \into \Nat0) l
   := @List.Law.bounded.reflection.
 
+Example types_collection_all_computes_list_test_sorted
+  : List.test.sorted (1%n0 :: 2%n0 :: 2%n0 :: 5%n0 :: [])%list = true
+    /\ List.test.sorted (1%n0 :: 3%n0 :: 2%n0 :: [])%list = false
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_test_sorted_under
+  : List.test.sorted.under Ordered.precedes (1%n0 :: 2%n0 :: 5%n0 :: [])%list = true
+    /\ List.test.sorted.under Ordered.precedes (1%n0 :: 2%n0 :: 2%n0 :: 5%n0 :: [])%list = false
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_list_sortedness_under_reflection
+  : forall (A : Type) (ordering : A -> A -> Bool),
+      (forall (a : A) (b : A) (c : A),
+        ordering a b = true -> ordering b c = true -> ordering a c = true) ->
+      forall (l : List A),
+        List.test.sorted.under ordering l = true
+        <-> List.Proposition.Sorted (fun (x : A) (y : A) . ordering x y = true) l
+  := @List.Law.sortedness.under.reflection.
+
+Example types_collection_all_delivers_list_sortedness_reflection
+  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (l : List A),
+      List.test.sorted l = true <-> List.Proposition.Sorted (Closure.Reflexive R) l
+  := @List.Law.sortedness.reflection.
+
 Example types_collection_all_delivers_tree_binary
   : forall (A : Type) (a : A), Tree.Binary A
   := fun (A : Type) (a : A) . Tree.Binary.Node Tree.Binary.Leaf a Tree.Binary.Leaf.

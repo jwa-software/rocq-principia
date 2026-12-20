@@ -71,7 +71,13 @@ The type -- which class, for which type -- is the point of an instance; on its o
 
 **The test is whether the name, applied to all its arguments, can stand after a `:`. A `Definition` or `Fixpoint` that can is a type or a proposition, and is CamelCase; one that cannot is a value it computes, and is lowercase**, so a reader knows from the name alone whether it states or computes. The line is not drawn between `𝒰ₚ` and everything else: `Nat0.Divides d n` can be the statement of a theorem and `List.Heterogeneous.Element types i` the type of a variable, so both are CamelCase, while nothing has the type `Nat0.divides d n`, which is `true` or `false`. A value standing for a constructor keeps its casing (`Rational.Zero`). **Every constructor is CamelCase, of a data type and of a `Prop` alike** (`Lambda.Abstraction`, `Lambda.Simple.Typing.Abstraction`, `Closure.Transitive.Step`), so that a constructor is told from a function and from a law (which has `.Law.` in its path). The exception is a constructor whose name is written in lowercase wherever it is used, in the literature of its subject or in every language: `true`, `false`, Allen's relations between intervals (`before`, `finished_by`), the bytes of `Literal.Byte` (`x00`), `introduction` for the one constructor of a type, etc.
 
+**The path tells what a capitalized name is.** A proposition stated by a `Definition` or a `Fixpoint` stands in the module `Proposition` of its type (`List.Proposition.Sorted`), as a law stands in `Law` (`List.Law.sortedness.reflection`) and a test read with "is" in `test` (`List.test.sorted`): a name with `.Proposition.` in its path states, one with `.Law.` is proved, one with `.test.` computes a `𝔹`. A proposition declared by an `Inductive` has a module of its own (`Closure.Transitive`) and stands in no `Proposition`; a constructor and a type have none of the three in their path.
+
 ```rocq
+List.Proposition.Sorted R l        (* 𝒰ₚ: states that l is sorted by R *)
+List.test.sorted l                 (* 𝔹: computes whether it is *)
+List.Law.sortedness.reflection l   (* a proof that the two agree *)
+
 Nat0.LessThan m n                  (* 𝒰ₚ: states that m is less than n *)
 Nat0.less_than m n                 (* 𝔹: computes whether it is *)
 
@@ -376,4 +382,4 @@ Notation "a ∧ b" := (And.and a b)
 
 ---
 
-*Last revision: 2026-12-19*
+*Last revision: 2026-12-20*
