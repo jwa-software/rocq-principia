@@ -93,7 +93,7 @@ Definition count
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A) .
   match x with
   | Multiset.introduction l _ =>
-      List.fold.map (\add) Nat0.Fast.Zero
+      List.fold.left.map (\add) Nat0.Fast.Zero
         (\fun (p : A \Product Multiplicity) .
           Support.iverson Nat0.Fast.Zero ((\pi_2 p) \into \Nat0.Fast) ((\pi_1 p) == a))
         l
@@ -158,7 +158,7 @@ Definition size
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) .
   match x with
   | Multiset.introduction l _ =>
-      List.fold.map (\add) Nat0.Fast.Zero
+      List.fold.left.map (\add) Nat0.Fast.Zero
         (\fun (p : A \Product Multiplicity) . ((\pi_2 p) \into \Nat0.Fast)) l
   end.
 
@@ -368,7 +368,7 @@ Proof.
       in |- *.
     quod idem est.
   }
-  ipso (List.Law.folding.map.extensionality (\add) Nat0.Fast.Zero _ _ l same).
+  ipso (List.Law.folding.left.map.extensionality (\add) Nat0.Fast.Zero _ _ l same).
 Qed.
 
 (* Taking away the occurrences of [k] leaves none of an element related to [k] and the count
@@ -379,12 +379,12 @@ Qed.
 Lemma removal
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (k : A) (u : A)
       (l : \List[A \Product Multiplicity]),
-      List.fold.map (\add) Nat0.Fast.Zero
+      List.fold.left.map (\add) Nat0.Fast.Zero
         (\fun (p : A \Product Multiplicity) .
           Support.iverson Nat0.Fast.Zero ((\pi_2 p) \into \Nat0.Fast) ((\pi_1 p) == u))
         (Map.list.remove k l)
       = Support.iverson
-          (List.fold.map (\add) Nat0.Fast.Zero
+          (List.fold.left.map (\add) Nat0.Fast.Zero
             (\fun (p : A \Product Multiplicity) .
               Support.iverson Nat0.Fast.Zero ((\pi_2 p) \into \Nat0.Fast) ((\pi_1 p) == u))
             l)
@@ -409,7 +409,7 @@ Proof.
       apply \beta-reduction to |- *.
       simpl.
       leibniz
-        (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero
+        (List.Law.folding.left.map.case.recurrence (\add) Nat0.Fast.Zero
           (\fun (p : A \Product Multiplicity) .
             Support.iverson Nat0.Fast.Zero ((\pi_2 p) \into \Nat0.Fast) ((\pi_1 p) == u))
           q l')
@@ -423,10 +423,10 @@ Proof.
       apply \beta-reduction to |- *.
       simpl.
       leibniz
-        -> (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero
+        -> (List.Law.folding.left.map.case.recurrence (\add) Nat0.Fast.Zero
               (\fun (p : A \Product Multiplicity) . Support.iverson Nat0.Fast.Zero ((\pi_2 p) \into \Nat0.Fast) ((\pi_1 p) == u))
               q (List.filter ((=/=) k \compose \pi_1) l')),
-        -> (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero
+        -> (List.Law.folding.left.map.case.recurrence (\add) Nat0.Fast.Zero
               (\fun (p : A \Product Multiplicity) . Support.iverson Nat0.Fast.Zero ((\pi_2 p) \into \Nat0.Fast) ((\pi_1 p) == u))
               q l')
         in |- *.
@@ -456,12 +456,12 @@ Proof.
   - lemma facto
       : count u (assign k (Nat0.Fast.Positive m) (Multiset.introduction l d))
         = Support.iverson Nat0.Fast.Zero (Nat0.Fast.Positive m) (k == u)
-          \add List.fold.map (\add) Nat0.Fast.Zero
+          \add List.fold.left.map (\add) Nat0.Fast.Zero
                 (\fun (p : A \Product Multiplicity) .
                   Support.iverson Nat0.Fast.Zero ((\pi_2 p) \into \Nat0.Fast) ((\pi_1 p) == u))
                 (Map.list.remove k l).
     {
-      ipso (List.Law.folding.map.case.recurrence _ _ _ _ _).
+      ipso (List.Law.folding.left.map.case.recurrence _ _ _ _ _).
     }
     leibniz
       -> facto,
@@ -512,7 +512,7 @@ Lemma occurrence
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (u : A)
       (l : \List[A \Product Multiplicity]),
       Support.test Nat0.Fast.Zero
-        (List.fold.map (\add) Nat0.Fast.Zero
+        (List.fold.left.map (\add) Nat0.Fast.Zero
           (\fun (p : A \Product Multiplicity) .
             Support.iverson Nat0.Fast.Zero ((\pi_2 p) \into \Nat0.Fast) ((\pi_1 p) == u))
           l)
@@ -529,7 +529,7 @@ Proof.
   match l with | | q l' by IH end by List.induction.
   - quod idem est.
   - leibniz
-      (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero
+      (List.Law.folding.left.map.case.recurrence (\add) Nat0.Fast.Zero
         (\fun (p : A \Product Multiplicity) . Support.iverson Nat0.Fast.Zero ((\pi_2 p) \into \Nat0.Fast) ((\pi_1 p) == u))
         q l')
       in |- *.
@@ -751,7 +751,7 @@ Lemma generality
             assign (\pi_1 p) (count (\pi_1 p) w \add ((\pi_2 p) \into \Nat0.Fast)) w)
           z l)
       = count u z
-        \add List.fold.map (\add) Nat0.Fast.Zero
+        \add List.fold.left.map (\add) Nat0.Fast.Zero
               (\fun (p : A \Product Multiplicity) .
                 Support.iverson Nat0.Fast.Zero ((\pi_2 p) \into \Nat0.Fast) ((\pi_1 p) == u))
               l.
@@ -764,7 +764,7 @@ Proof.
   - intro z.
     simpl.
     leibniz
-      -> (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero
+      -> (List.Law.folding.left.map.case.recurrence (\add) Nat0.Fast.Zero
             (\fun (p : A \Product Multiplicity) . Support.iverson Nat0.Fast.Zero ((\pi_2 p) \into \Nat0.Fast) ((\pi_1 p) == u))
             q l'),
       -> (IH (assign (\pi_1 q) (count (\pi_1 q) z \add ((\pi_2 q) \into \Nat0.Fast)) z)),
@@ -1398,13 +1398,13 @@ Module size. (* Multiset.Law.size *)
 Lemma partition
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (k : A)
       (l : \List[A \Product Multiplicity]),
-      List.fold.map (\add) Nat0.Fast.Zero
+      List.fold.left.map (\add) Nat0.Fast.Zero
         (\fun (p : A \Product Multiplicity) . ((\pi_2 p) \into \Nat0.Fast)) (Map.list.remove k l)
-      \add List.fold.map (\add) Nat0.Fast.Zero
+      \add List.fold.left.map (\add) Nat0.Fast.Zero
             (\fun (p : A \Product Multiplicity) .
               Support.iverson Nat0.Fast.Zero ((\pi_2 p) \into \Nat0.Fast) ((\pi_1 p) == k))
             l
-      = List.fold.map (\add) Nat0.Fast.Zero
+      = List.fold.left.map (\add) Nat0.Fast.Zero
           (\fun (p : A \Product Multiplicity) . ((\pi_2 p) \into \Nat0.Fast)) l.
 Proof.
   intros A R D k l.
@@ -1428,8 +1428,8 @@ Proof.
       in |- *.
     unfold (_ \compose _) at 1 in |- *.
     leibniz
-      -> (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (p : A \Product Multiplicity) . Support.iverson Nat0.Fast.Zero ((\pi_2 p) \into \Nat0.Fast) ((\pi_1 p) == k)) q l'),
-      -> (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (p : A \Product Multiplicity) . ((\pi_2 p) \into \Nat0.Fast)) q l')
+      -> (List.Law.folding.left.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (p : A \Product Multiplicity) . Support.iverson Nat0.Fast.Zero ((\pi_2 p) \into \Nat0.Fast) ((\pi_1 p) == k)) q l'),
+      -> (List.Law.folding.left.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (p : A \Product Multiplicity) . ((\pi_2 p) \into \Nat0.Fast)) q l')
       in |- *.
     apply \beta-reduction to |- *.
     lemma n : (k =/= (\pi_1 q)) = \not (k == (\pi_1 q)).
@@ -1449,7 +1449,7 @@ Proof.
       apply \beta-reduction to |- *.
       simpl.
       leibniz
-        (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (p : A \Product Multiplicity) . ((\pi_2 p) \into \Nat0.Fast)) q
+        (List.Law.folding.left.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (p : A \Product Multiplicity) . ((\pi_2 p) \into \Nat0.Fast)) q
           (List.filter ((=/=) k \compose \pi_1) l'))
         in |- *.
       apply \beta-reduction to |- *.
@@ -1504,9 +1504,9 @@ Proof.
     lemma first
       : size (assign k (Nat0.Fast.Positive m) (Multiset.introduction l d))
         = Nat0.Fast.Positive m
-          \add List.fold.map (\add) Nat0.Fast.Zero
+          \add List.fold.left.map (\add) Nat0.Fast.Zero
                 (\fun (p : A \Product Multiplicity) . ((\pi_2 p) \into \Nat0.Fast)) (Map.list.remove k l).
-    { ipso (List.Law.folding.map.case.recurrence _ _ _ _ _). }
+    { ipso (List.Law.folding.left.map.case.recurrence _ _ _ _ _). }
     leibniz first in |- *.
     ipso (rearrangement (Nat0.Fast.Positive m) _ _ _ e).
 Qed.
@@ -1581,7 +1581,7 @@ Proof.
           = Support.iverson Nat0.Fast.Zero ((\pi_2 q) \into \Nat0.Fast) ((\pi_1 q) == u)
             \add count u (Multiset.introduction l' d').
       {
-        ipso (List.Law.folding.map.case.recurrence _ _ _ _ _).
+        ipso (List.Law.folding.left.map.case.recurrence _ _ _ _ _).
       }
       leibniz?
         (counting.assignment (\pi_1 q) Nat0.Fast.Zero x' u),
@@ -1604,7 +1604,7 @@ Proof.
               ((\pi_1 q) == (\pi_1 q))
             \add count (\pi_1 q) (Multiset.introduction l' d').
       {
-        ipso (List.Law.folding.map.case.recurrence _ _ _ _ _).
+        ipso (List.Law.folding.left.map.case.recurrence _ _ _ _ _).
       }
       leibniz (symm (e (\pi_1 q))) in |- *.
       leibniz
@@ -1628,7 +1628,7 @@ Proof.
       lemma first
         : size (Multiset.introduction (q :: l') d)
           = ((\pi_2 q) \into \Nat0.Fast) \add size (Multiset.introduction l' d').
-      { ipso (List.Law.folding.map.case.recurrence _ _ _ _ _). }
+      { ipso (List.Law.folding.left.map.case.recurrence _ _ _ _ _). }
       leibniz
         <- s,
         <- g
@@ -1657,7 +1657,7 @@ Lemma generality
             assign (\pi_1 p) (count (\pi_1 p) w \add ((\pi_2 p) \into \Nat0.Fast)) w)
           z l)
       = size z
-        \add List.fold.map (\add) Nat0.Fast.Zero
+        \add List.fold.left.map (\add) Nat0.Fast.Zero
               (\fun (p : A \Product Multiplicity) . ((\pi_2 p) \into \Nat0.Fast)) l.
 Proof.
   intros A R D l.
@@ -1673,7 +1673,7 @@ Proof.
           (size.assignment (\pi_1 q) (count (\pi_1 q) z \add ((\pi_2 q) \into \Nat0.Fast)) z).
     leibniz g in |- *.
     leibniz
-      (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero
+      (List.Law.folding.left.map.case.recurrence (\add) Nat0.Fast.Zero
         (\fun (p : A \Product Multiplicity) . ((\pi_2 p) \into \Nat0.Fast)) q l')
       in |- *.
     ipso (Nat0.Fast.Law.addition.associativity _ _ _).
@@ -1826,7 +1826,7 @@ Proof.
     : \forall (k : \List[A \Product Multiplicity]),
         List.count (\fun (b : A) . (b == u))
           (k \bind (\fun (p : A \Product Multiplicity) . List.replicate ((\pi_2 p) \into \Nat0.Fast) (\pi_1 p)))
-        = List.fold.map (\add) Nat0.Fast.Zero
+        = List.fold.left.map (\add) Nat0.Fast.Zero
             (\fun (p : A \Product Multiplicity) .
               Support.iverson Nat0.Fast.Zero ((\pi_2 p) \into \Nat0.Fast) ((\pi_1 p) == u))
             k.
@@ -1856,7 +1856,7 @@ Proof.
           = Support.iverson Nat0.Fast.Zero ((\pi_2 q) \into \Nat0.Fast) ((\pi_1 q) == u)
         := List.Law.counting.replication _ ((\pi_2 q) \into \Nat0.Fast) (\pi_1 q).
       leibniz r in |- *.
-      ipso (List.Law.folding.map.case.recurrence _ _ _ _ _).
+      ipso (List.Law.folding.left.map.case.recurrence _ _ _ _ _).
   }
   ipso (facto l).
 Qed.

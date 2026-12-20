@@ -1062,7 +1062,7 @@ Example types_all_delivers_kleene3_weak_any_de_morgan
 
 Example types_all_delivers_kleene3_strong_all_conversion
   : forall (l : List Bool),
-      (List.fold.map (\and) true (\identity) l) \into Kleene3
+      (List.fold.left.map (\and) true (\identity) l) \into Kleene3
       = Kleene3.Strong.all (List.map (\into Kleene3) l)
   := Kleene3.Strong.Law.all.conversion.
 

@@ -79,7 +79,7 @@ The folds, `++`, `List.reverse`, `List.map`, `List.filter`, `List.nth`, `List.ta
 |:---|:---|:---|
 | `List.fold.left` | `∀ (A : 𝒰) (B : 𝒰) (f : B -> A -> B) (z : B) (l : ℒ[A]), B` | `f` applied from the left, starting at `z`: `f (f z a) b` for `l = a :: b :: []` |
 | `List.fold.right` | `∀ (A : 𝒰) (B : 𝒰) (f : A -> B -> B) (z : B) (l : ℒ[A]), B` | `f` applied from the right, ending at `z`: `f a (f b z)` for `l = a :: b :: []` |
-| `List.fold.map` | `∀ (A : 𝒰) (B : 𝒰) (plus : B -> B -> B) (z : B) (g : A -> B) (l : ℒ[A]), B` | `g` applied to each element, the results combined by `plus` from the left, starting at `z`: `plus (plus z (g a)) (g b)` for `l = a :: b :: []`; its laws ask `plus` and `z` to be a `Monoid` |
+| `List.fold.left.map` | `∀ (A : 𝒰) (B : 𝒰) (plus : B -> B -> B) (z : B) (g : A -> B) (l : ℒ[A]), B` | `g` applied to each element, the results combined by `plus` from the left, starting at `z`: `plus (plus z (g a)) (g b)` for `l = a :: b :: []`; its laws ask `plus` and `z` to be a `Monoid` |
 
 **Building.**
 

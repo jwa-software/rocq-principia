@@ -1556,7 +1556,7 @@ Proof.
     := @Map.Avl.Annotated.Law.annotation.expansion A E R O \Nat0.Fast (\add) 0 _ u
         (Map.Avl.map (\into \Nat0.Fast) m).
   let proof s
-    := List.Law.folding.map.mapping (\add) 0
+    := List.Law.folding.left.map.mapping (\add) 0
         (\fun (p : A \Product \Nat0.Fast) . Support.iverson 0 (\pi_2 p) ((\pi_1 p) == u))
         (Product.map.second (\into \Nat0.Fast))
         (m \into \List[A \Product Multiplicity]).
@@ -1597,7 +1597,7 @@ Proof.
     leibniz
       (List.Law.counting.replication (\fun (b : A) . (b == u)) (n \into \Nat0.Fast) k)
       in |- *.
-    ipso (List.Law.folding.map.case.recurrence _ _ _ _ _).
+    ipso (List.Law.folding.left.map.case.recurrence _ _ _ _ _).
 Qed.
 
 End into. (* Multiset.Avl.Law.conversion.into *)

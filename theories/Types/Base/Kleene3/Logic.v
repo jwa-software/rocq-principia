@@ -308,7 +308,7 @@ End De. (* Kleene3.Logic.Law.all.De *)
 (* Kleene3.Logic.Law.all.conversion *)
 Parameter conversion
   : \forall (l : \List[\Bool]),
-      (List.fold.map (\and) Bool.true (\identity) l \into Kleene3)
+      (List.fold.left.map (\and) Bool.true (\identity) l \into Kleene3)
       = all ((\into Kleene3) \map l).
 
 Module information. (* Kleene3.Logic.Law.all.information *)
@@ -356,7 +356,7 @@ End De. (* Kleene3.Logic.Law.any.De *)
 (* Kleene3.Logic.Law.any.conversion *)
 Parameter conversion
   : \forall (l : \List[\Bool]),
-      (List.fold.map (\or) Bool.false (\identity) l \into Kleene3)
+      (List.fold.left.map (\or) Bool.false (\identity) l \into Kleene3)
       = any ((\into Kleene3) \map l).
 
 Module information. (* Kleene3.Logic.Law.any.information *)

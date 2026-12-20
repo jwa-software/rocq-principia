@@ -1479,16 +1479,16 @@ Example types_collection_all_delivers_list_minimum_by_case_recurrence
         end
   := @List.Law.minimum.via.case.recurrence.
 
-Example types_collection_all_delivers_list_folding_map_case_base
+Example types_collection_all_delivers_list_folding_left_map_case_base
   : forall (X : Type) (A : Type) (plus : A -> A -> A) (zero : A) (g : X -> A),
-      List.fold.map plus zero g []%list = zero
-  := @List.Law.folding.map.case.base.
+      List.fold.left.map plus zero g []%list = zero
+  := @List.Law.folding.left.map.case.base.
 
-Example types_collection_all_delivers_list_folding_map_case_recurrence
+Example types_collection_all_delivers_list_folding_left_map_case_recurrence
   : forall (X : Type) (A : Type) (plus : A -> A -> A) (zero : A) (M : Monoid plus zero)
       (g : X -> A) (x : X) (l : List X),
-      List.fold.map plus zero g (x :: l)%list = plus (g x) (List.fold.map plus zero g l)
-  := @List.Law.folding.map.case.recurrence.
+      List.fold.left.map plus zero g (x :: l)%list = plus (g x) (List.fold.left.map plus zero g l)
+  := @List.Law.folding.left.map.case.recurrence.
 
 Example types_collection_all_delivers_list_zipping_case_base_left
   : forall (A : Type) (B : Type) (l2 : List B), List.zip (@List.Nil A) l2 = []%list
@@ -4723,8 +4723,8 @@ Example types_collection_all_delivers_map_avl_restriction_retrieval
       <-> Map.Avl.find k m = Some v /\ k \in i
   := @Map.Avl.Law.restriction.retrieval.
 
-Example types_collection_all_computes_list_fold_map
-  : List.fold.map Nat0.add Nat0.Zero Nat0.increment (1%n0 :: 2%n0 :: 3%n0 :: [])%list = 9%n0
+Example types_collection_all_computes_list_fold_left_map
+  : List.fold.left.map Nat0.add Nat0.Zero Nat0.increment (1%n0 :: 2%n0 :: 3%n0 :: [])%list = 9%n0
   := Identity.reflexivity _.
 
 Example types_collection_all_delivers_list_folding_duality
@@ -4744,46 +4744,46 @@ Example types_collection_all_delivers_list_product_catamorphism
       List.product.nat0.fast l = List.fold.right (\mul) 1%nat0_fast l
   := List.Law.product.nat0.fast.catamorphism.
 
-Example types_collection_all_delivers_list_folding_map_catamorphism
+Example types_collection_all_delivers_list_folding_left_map_catamorphism
   : forall (X : Type) (A : Type) (plus : A -> A -> A) (zero : A) (M : Monoid plus zero)
       (g : X -> A) (l : List X),
-      List.fold.map plus zero g l
+      List.fold.left.map plus zero g l
       = List.fold.right (plus \compose g) zero l
-  := @List.Law.folding.map.catamorphism.
+  := @List.Law.folding.left.map.catamorphism.
 
-Example types_collection_all_delivers_list_folding_map_specialization
+Example types_collection_all_delivers_list_folding_left_map_specialization
   : forall (l : List Nat0.Fast),
-      List.fold.map Nat0.Fast.add Nat0.Fast.Zero (\identity) l = List.sum.nat0.fast l
-      /\ List.fold.map Nat0.Fast.mul 1%nat0_fast (\identity) l = List.product.nat0.fast l
+      List.fold.left.map Nat0.Fast.add Nat0.Fast.Zero (\identity) l = List.sum.nat0.fast l
+      /\ List.fold.left.map Nat0.Fast.mul 1%nat0_fast (\identity) l = List.product.nat0.fast l
   := fun (l : List Nat0.Fast) .
-      (List.Law.folding.map.specialization.sum.nat0.fast l) \conj (List.Law.folding.map.specialization.product.nat0.fast l).
+      (List.Law.folding.left.map.specialization.sum.nat0.fast l) \conj (List.Law.folding.left.map.specialization.product.nat0.fast l).
 
-Example types_collection_all_delivers_list_folding_map_mapping
+Example types_collection_all_delivers_list_folding_left_map_mapping
   : forall (X : Type) (Y : Type) (A : Type) (plus : A -> A -> A) (zero : A) (g : Y -> A)
       (phi : X -> Y) (l : List X),
-      List.fold.map plus zero g (List.map phi l)
-      = List.fold.map plus zero (g \compose phi) l
-  := @List.Law.folding.map.mapping.
+      List.fold.left.map plus zero g (List.map phi l)
+      = List.fold.left.map plus zero (g \compose phi) l
+  := @List.Law.folding.left.map.mapping.
 
-Example types_collection_all_delivers_list_folding_map_concatenation
+Example types_collection_all_delivers_list_folding_left_map_concatenation
   : forall (g : Nat0 -> Nat0) (l1 : List Nat0) (l2 : List Nat0),
-      List.fold.map Nat0.add Nat0.Zero g (l1 ++ l2)%list
-      = Nat0.add (List.fold.map Nat0.add Nat0.Zero g l1) (List.fold.map Nat0.add Nat0.Zero g l2)
-  := List.Law.folding.map.concatenation.
+      List.fold.left.map Nat0.add Nat0.Zero g (l1 ++ l2)%list
+      = Nat0.add (List.fold.left.map Nat0.add Nat0.Zero g l1) (List.fold.left.map Nat0.add Nat0.Zero g l2)
+  := List.Law.folding.left.map.concatenation.
 
-Example types_collection_all_delivers_list_folding_map_additivity
+Example types_collection_all_delivers_list_folding_left_map_additivity
   : forall (g1 : Nat0 -> Nat0) (g2 : Nat0 -> Nat0) (l : List Nat0),
-      List.fold.map Nat0.add Nat0.Zero (fun (x : Nat0) . Nat0.add (g1 x) (g2 x)) l
-      = Nat0.add (List.fold.map Nat0.add Nat0.Zero g1 l) (List.fold.map Nat0.add Nat0.Zero g2 l)
-  := List.Law.folding.map.additivity.
+      List.fold.left.map Nat0.add Nat0.Zero (fun (x : Nat0) . Nat0.add (g1 x) (g2 x)) l
+      = Nat0.add (List.fold.left.map Nat0.add Nat0.Zero g1 l) (List.fold.left.map Nat0.add Nat0.Zero g2 l)
+  := List.Law.folding.left.map.additivity.
 
-Example types_collection_all_delivers_list_folding_map_interchange
+Example types_collection_all_delivers_list_folding_left_map_interchange
   : forall (f : Nat0 -> Nat0 -> Nat0) (l1 : List Nat0) (l2 : List Nat0),
-      List.fold.map Nat0.add Nat0.Zero
-        (fun (x : Nat0) . List.fold.map Nat0.add Nat0.Zero (fun (y : Nat0) . f x y) l2) l1
-      = List.fold.map Nat0.add Nat0.Zero
-          (fun (y : Nat0) . List.fold.map Nat0.add Nat0.Zero (fun (x : Nat0) . f x y) l1) l2
-  := List.Law.folding.map.interchange.
+      List.fold.left.map Nat0.add Nat0.Zero
+        (fun (x : Nat0) . List.fold.left.map Nat0.add Nat0.Zero (fun (y : Nat0) . f x y) l2) l1
+      = List.fold.left.map Nat0.add Nat0.Zero
+          (fun (y : Nat0) . List.fold.left.map Nat0.add Nat0.Zero (fun (x : Nat0) . f x y) l1) l2
+  := List.Law.folding.left.map.interchange.
 
 (* The counts 3, 5 and 7 at the keys 1, 2 and 3. *)
 Example types_collection_all_delivers_map_avl_annotated
@@ -5045,9 +5045,9 @@ Example types_collection_all_delivers_map_avl_annotated_sum_weighting_convolutio
       Map.Avl.Annotated.sum Nat0.add Nat0.Zero
         (Map.Avl.Annotated.scale Nat0.mul f
           (Map.Avl.Annotated.convolve Nat0.add Nat0.Zero Nat0.mul h m1 m2))
-      = List.fold.map Nat0.add Nat0.Zero
+      = List.fold.left.map Nat0.add Nat0.Zero
           (fun (p1 : Product Nat0 Nat0) .
-            List.fold.map Nat0.add Nat0.Zero
+            List.fold.left.map Nat0.add Nat0.Zero
               (fun (p2 : Product Nat0 Nat0) .
                 Nat0.mul (f (h (\pi_1 p1) (\pi_1 p2)))
                   (Nat0.mul (\pi_2 p1) (\pi_2 p2)))
@@ -5063,7 +5063,7 @@ Example types_collection_all_delivers_map_avl_annotated_sum_weighting
           (Map.Avl.Annotated.accumulate Nat0.add Nat0.Zero h g m init))
       = Nat0.add
           (Map.Avl.Annotated.sum Nat0.add Nat0.Zero (Map.Avl.Annotated.scale Nat0.mul f init))
-          (List.fold.map Nat0.add Nat0.Zero
+          (List.fold.left.map Nat0.add Nat0.Zero
             (fun (p : Product Nat0 Nat0) .
               Nat0.mul (f (h (\pi_1 p))) (g (\pi_1 p) (\pi_2 p)))
             (m \into \List[Nat0 \Product Nat0]))

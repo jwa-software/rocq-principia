@@ -122,13 +122,13 @@ Notation "( \implies )" := implies (only parsing)
 (* Kleene3.Weak.all *)
 (* [\List[Kleene3] -> Kleene3] *)
 Definition all := \fun (l : \List[Kleene3]) .
-  List.fold.map and Kleene3.true (\identity) l.
+  List.fold.left.map and Kleene3.true (\identity) l.
 
 (* The [or] of the values of a list, [false] for the empty list. *)
 (* Kleene3.Weak.any *)
 (* [\List[Kleene3] -> Kleene3] *)
 Definition any := \fun (l : \List[Kleene3]) .
-  List.fold.map or Kleene3.false (\identity) l.
+  List.fold.left.map or Kleene3.false (\identity) l.
 
 Module Law1. (* Kleene3.Weak.Law *)
 
@@ -701,7 +701,7 @@ Qed.
 Theorem recurrence : \forall (v : Kleene3) (l : \List[Kleene3]), all (v :: l) = (v \and all l)%k3_weak.
 Proof.
   intros v l.
-  ipso (List.Law.folding.map.case.recurrence Kleene3.Weak.and Kleene3.true (\identity) v l).
+  ipso (List.Law.folding.left.map.case.recurrence Kleene3.Weak.and Kleene3.true (\identity) v l).
 Qed.
 
 End case. (* Kleene3.Weak.Law.all.case *)
@@ -769,7 +769,7 @@ Theorem concatenation
     all (l1 ++ l2) = (all l1 \and all l2)%k3_weak.
 Proof.
   intros l1 l2.
-  ipso (List.Law.folding.map.concatenation (\identity) l1 l2).
+  ipso (List.Law.folding.left.map.concatenation (\identity) l1 l2).
 Qed.
 
 End over. (* Kleene3.Weak.Law.all.distributivity.over *)
@@ -791,7 +791,7 @@ Proof.
     apply \delta-reduction any to |- *.
     apply \beta-reduction to |- *.
     leibniz
-      (List.Law.folding.map.case.recurrence Kleene3.Weak.or Kleene3.false (\identity) (\not v)
+      (List.Law.folding.left.map.case.recurrence Kleene3.Weak.or Kleene3.false (\identity) (\not v)
         ((\not) \map l'))
       in |- *.
     ipso c.
@@ -802,15 +802,15 @@ End De. (* Kleene3.Weak.Law.all.De *)
 (* Kleene3.Weak.Law.all.conversion *)
 Theorem conversion
   : \forall (l : \List[\Bool]),
-      (List.fold.map (\and) Bool.true (\identity) l \into Kleene3)
+      (List.fold.left.map (\and) Bool.true (\identity) l \into Kleene3)
       = all ((\into Kleene3) \map l).
 Proof.
   intros l.
   match l with | | b l' by IH end by List.induction.
   - quod idem est.
-  - leibniz (List.Law.folding.map.case.recurrence (\and) Bool.true (\identity) b l') in |- *.
+  - leibniz (List.Law.folding.left.map.case.recurrence (\and) Bool.true (\identity) b l') in |- *.
     let proof c
-      := conversion.and b (List.fold.map (\and) Bool.true (\identity) l').
+      := conversion.and b (List.fold.left.map (\and) Bool.true (\identity) l').
     leibniz IH in c.
     leibniz (List.Law.mapping.case.recurrence (\into Kleene3) b l') in |- *.
     leibniz (all.case.recurrence (b \into Kleene3) ((\into Kleene3) \map l')) in |- *.
@@ -859,7 +859,7 @@ Qed.
 Theorem recurrence : \forall (v : Kleene3) (l : \List[Kleene3]), any (v :: l) = (v \or any l)%k3_weak.
 Proof.
   intros v l.
-  ipso (List.Law.folding.map.case.recurrence Kleene3.Weak.or Kleene3.false (\identity) v l).
+  ipso (List.Law.folding.left.map.case.recurrence Kleene3.Weak.or Kleene3.false (\identity) v l).
 Qed.
 
 End case. (* Kleene3.Weak.Law.any.case *)
@@ -927,7 +927,7 @@ Theorem concatenation
     any (l1 ++ l2) = (any l1 \or any l2)%k3_weak.
 Proof.
   intros l1 l2.
-  ipso (List.Law.folding.map.concatenation (\identity) l1 l2).
+  ipso (List.Law.folding.left.map.concatenation (\identity) l1 l2).
 Qed.
 
 End over. (* Kleene3.Weak.Law.any.distributivity.over *)
@@ -955,15 +955,15 @@ End De. (* Kleene3.Weak.Law.any.De *)
 (* Kleene3.Weak.Law.any.conversion *)
 Theorem conversion
   : \forall (l : \List[\Bool]),
-      (List.fold.map (\or) Bool.false (\identity) l \into Kleene3)
+      (List.fold.left.map (\or) Bool.false (\identity) l \into Kleene3)
       = any ((\into Kleene3) \map l).
 Proof.
   intros l.
   match l with | | b l' by IH end by List.induction.
   - quod idem est.
-  - leibniz (List.Law.folding.map.case.recurrence (\or) Bool.false (\identity) b l') in |- *.
+  - leibniz (List.Law.folding.left.map.case.recurrence (\or) Bool.false (\identity) b l') in |- *.
     let proof c
-      := conversion.or b (List.fold.map (\or) Bool.false (\identity) l').
+      := conversion.or b (List.fold.left.map (\or) Bool.false (\identity) l').
     leibniz IH in c.
     leibniz (List.Law.mapping.case.recurrence (\into Kleene3) b l') in |- *.
     leibniz (any.case.recurrence (b \into Kleene3) ((\into Kleene3) \map l')) in |- *.

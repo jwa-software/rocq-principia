@@ -163,7 +163,7 @@ Definition size
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A) .
   match x with
   | Multiset.Ordered.introduction m =>
-      List.fold.map (\add) Nat0.Fast.Zero
+      List.fold.left.map (\add) Nat0.Fast.Zero
         (\fun (p : A \Product Multiplicity) . ((\pi_2 p) \into \Nat0.Fast))
         (m \into \List[A \Product Multiplicity])
   end.
@@ -540,7 +540,7 @@ Lemma expansion
       | None   => Nat0.Fast.Zero
       | Some n => (n \into \Nat0.Fast)
       end
-      = List.fold.map (\add) Nat0.Fast.Zero
+      = List.fold.left.map (\add) Nat0.Fast.Zero
           (\fun (q : A \Product Multiplicity) .
             Support.iverson Nat0.Fast.Zero ((\pi_2 q) \into \Nat0.Fast) ((\pi_1 q) == u))
           l.
@@ -555,7 +555,7 @@ Proof.
     let proof r := IH s'.
     simpl.
     leibniz
-      (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero
+      (List.Law.folding.left.map.case.recurrence (\add) Nat0.Fast.Zero
         (\fun (p : A \Product Multiplicity) .
           Support.iverson Nat0.Fast.Zero ((\pi_2 p) \into \Nat0.Fast) ((\pi_1 p) == u))
         q l')
@@ -612,7 +612,7 @@ Proof.
       leibniz r in |- *.
       match
         (Nat0.Fast.Law.addition.identity
-          (List.fold.map (\add) Nat0.Fast.Zero
+          (List.fold.left.map (\add) Nat0.Fast.Zero
             (\fun (q : A \Product Multiplicity) .
               Support.iverson Nat0.Fast.Zero ((\pi_2 q) \into \Nat0.Fast) ((\pi_1 q) == u))
             l')) : Conjunction with
@@ -627,12 +627,12 @@ Qed.
 Lemma merging
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (l1 : \List[A \Product Multiplicity]) (l2 : \List[A \Product Multiplicity]),
-      List.fold.map (\add) Nat0.Fast.Zero
+      List.fold.left.map (\add) Nat0.Fast.Zero
         (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast))
         (Map.Ordered.list.merge (\add) l1 l2)
-      = (List.fold.map (\add) Nat0.Fast.Zero
+      = (List.fold.left.map (\add) Nat0.Fast.Zero
           (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) l1)
-        \add (List.fold.map (\add) Nat0.Fast.Zero
+        \add (List.fold.left.map (\add) Nat0.Fast.Zero
           (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) l2).
 Proof.
   intros A E R O l1.
@@ -640,7 +640,7 @@ Proof.
   - intro l2.
     match
       (Nat0.Fast.Law.addition.identity
-        (List.fold.map (\add) Nat0.Fast.Zero
+        (List.fold.left.map (\add) Nat0.Fast.Zero
           (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) l2))
       : Conjunction with
     | introduction z _
@@ -650,7 +650,7 @@ Proof.
     match l2 with | Nil | Cons q (l2' by IH2) end by List.induction.
     + match
         (Nat0.Fast.Law.addition.identity
-          (List.fold.map (\add) Nat0.Fast.Zero
+          (List.fold.left.map (\add) Nat0.Fast.Zero
             (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) (p :: l1')))
         : Conjunction with
       | introduction _ z
@@ -658,18 +658,18 @@ Proof.
       ipso (symm z).
     + leibniz (Map.Ordered.Law.list.merging.case.recurrence (\add) p q l1' l2') in |- *.
       match ((\pi_1 p) <=> (\pi_1 q)) with | Less | Equal | Greater end.
-      * leibniz (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) p l1') in |- *.
+      * leibniz (List.Law.folding.left.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) p l1') in |- *.
         ipso
-          (trans (List.Law.folding.map.case.recurrence _ _ _ _ _),
+          (trans (List.Law.folding.left.map.case.recurrence _ _ _ _ _),
           (trans
             (congru ((\add) ((\pi_2 p) \into \Nat0.Fast)), (IH1 (q :: l2'))),
             (symm (Nat0.Fast.Law.addition.associativity _ _ _)))).
       * leibniz
-          -> (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) p l1'),
-          -> (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) q l2')
+          -> (List.Law.folding.left.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) p l1'),
+          -> (List.Law.folding.left.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) q l2')
           in |- *.
         ipso
-          (trans (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero
+          (trans (List.Law.folding.left.map.case.recurrence (\add) Nat0.Fast.Zero
                   (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast))
                   ((\pi_1 p) \product ((\pi_2 p) \add (\pi_2 q)))
                   (Map.Ordered.list.merge (\add) l1' l2')),
@@ -678,9 +678,9 @@ Proof.
               ((\add) (((\pi_2 p) \into \Nat0.Fast) \add ((\pi_2 q) \into \Nat0.Fast))),
               (IH1 l2')),
             (interchange _ _ _ _))).
-      * leibniz (List.Law.folding.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) q l2') in |- *.
+      * leibniz (List.Law.folding.left.map.case.recurrence (\add) Nat0.Fast.Zero (\fun (q : A \Product Multiplicity) . ((\pi_2 q) \into \Nat0.Fast)) q l2') in |- *.
         ipso
-          (trans (List.Law.folding.map.case.recurrence _ _ _ _ _),
+          (trans (List.Law.folding.left.map.case.recurrence _ _ _ _ _),
           (trans
             (congru ((\add) ((\pi_2 q) \into \Nat0.Fast)), IH2),
             (left_commutativity _ _ _))).
@@ -1453,7 +1453,7 @@ Proof.
         = Support.iverson Nat0.Fast.Zero ((\pi_2 q) \into \Nat0.Fast) ((\pi_1 q) == u)
       := List.Law.counting.replication _ ((\pi_2 q) \into \Nat0.Fast) (\pi_1 q).
     leibniz r in |- *.
-    ipso (List.Law.folding.map.case.recurrence _ _ _ _ _).
+    ipso (List.Law.folding.left.map.case.recurrence _ _ _ _ _).
 Qed.
 
 End into. (* Multiset.Ordered.Law.conversion.into *)

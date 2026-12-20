@@ -353,7 +353,7 @@ Theorem expansion
       {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (u : K) (m : Map.Avl K A),
       annotation zero u m
-      = List.fold.map plus zero
+      = List.fold.left.map plus zero
           (\fun (p : K \Product A) .
             Support.iverson zero (\pi_2 p) ((\pi_1 p) == u))
           (m \into \List[K \Product A]).
@@ -385,14 +385,14 @@ Proof.
     }
     let proof facto
       := Identity.symmetry
-          (List.Law.folding.map.rejection
+          (List.Law.folding.left.map.rejection
             (\fun (p : K \Product A) . ((\pi_1 p) == u))
             \pi_2 (m \into \List[K \Product A]) none).
     ipso facto.
   - let proof cp := modus aequans (Map.Avl.Law.conversion.retrieval u v m), f.
     let proof facto
       := Identity.symmetry
-          (List.Law.folding.map.selection \pi_1 u
+          (List.Law.folding.left.map.selection \pi_1 u
             (\fun (p : K \Product A) . ((\pi_1 p) == u))
             \pi_2 (m \into \List[K \Product A]) (u \product v) ht s cp
             (Identity.reflexivity u)).
@@ -696,7 +696,7 @@ Theorem specification
       (u : K'),
       annotation zero u (accumulate plus zero h g m init)
       = plus (annotation zero u init)
-          (List.fold.map plus zero
+          (List.fold.left.map plus zero
             (\fun (p : K \Product V) .
               Support.iverson zero (g (\pi_1 p) (\pi_2 p))
                 ((h (\pi_1 p)) == u))
@@ -735,7 +735,7 @@ Proof.
                 acc0)
             acc l)
         = plus (annotation zero u acc)
-            (List.fold.map plus zero
+            (List.fold.left.map plus zero
               (\fun (p : K \Product V) .
                 Support.iverson zero (g (\pi_1 p) (\pi_2 p))
                   ((h (\pi_1 p)) == u))
@@ -755,7 +755,7 @@ Proof.
               acc).
       leibniz (step acc (\pi_1 p) (\pi_2 p)) in i.
       leibniz
-        (List.Law.folding.map.case.recurrence plus zero
+        (List.Law.folding.left.map.case.recurrence plus zero
           (\fun (p : K \Product V) .
             Support.iverson zero (g (\pi_1 p) (\pi_2 p)) ((h (\pi_1 p)) == u))
           p l')
@@ -825,20 +825,20 @@ Qed.
 Lemma dropping
   : \forall {X : \Universe} {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (f : X -> A) (x : X) (l : \List[X]),
-      f x = zero -> List.fold.map plus zero f (x :: l)%list = List.fold.map plus zero f l.
+      f x = zero -> List.fold.left.map plus zero f (x :: l)%list = List.fold.left.map plus zero f l.
 Proof.
   intros X A plus zero M f x l e.
   lemma step
-    : List.fold.map plus zero f (x :: l)%list
-      = plus (f x) (List.fold.map plus zero f l).
+    : List.fold.left.map plus zero f (x :: l)%list
+      = plus (f x) (List.fold.left.map plus zero f l).
   {
-    ipso (List.Law.folding.map.case.recurrence plus zero f x l).
+    ipso (List.Law.folding.left.map.case.recurrence plus zero f x l).
   }
   leibniz
     -> step,
     -> e
     in |- *.
-  match (Monoid.identity (List.fold.map plus zero f l)) with | left _ end.
+  match (Monoid.identity (List.fold.left.map plus zero f l)) with | left _ end.
   ipso left.
 Qed.
 
@@ -871,7 +871,7 @@ Lemma merging
       (\forall (k : K) (v : V),
         ((k \product v) \in l2)%list ->
         (\forall (w : V), \neg ((k \product w) \in l1)%list) -> v = zeroV) ->
-      List.fold.map plus zero f l1 = List.fold.map plus zero f l2.
+      List.fold.left.map plus zero f l1 = List.fold.left.map plus zero f l2.
 Proof.
   intros K E R O V zeroV A plus zero M f l1.
   match l1 with | | p1 l1' by IH1 end by List.induction.
@@ -1022,16 +1022,16 @@ Proof.
         let proof vv := h1 k1 v1 v2 ((refl _) \disj _) ((refl _) \disj _).
         leibniz (symm vv) in s2, h1, h2, h3 |- *.
         lemma step1
-          : List.fold.map plus zero f ((k1 \product v1) :: l1')%list
-            = plus (f (k1 \product v1)) (List.fold.map plus zero f l1').
+          : List.fold.left.map plus zero f ((k1 \product v1) :: l1')%list
+            = plus (f (k1 \product v1)) (List.fold.left.map plus zero f l1').
         {
-          ipso (List.Law.folding.map.case.recurrence plus zero f (k1 \product v1) l1').
+          ipso (List.Law.folding.left.map.case.recurrence plus zero f (k1 \product v1) l1').
         }
         lemma step2
-          : List.fold.map plus zero f ((k1 \product v1) :: l2')%list
-            = plus (f (k1 \product v1)) (List.fold.map plus zero f l2').
+          : List.fold.left.map plus zero f ((k1 \product v1) :: l2')%list
+            = plus (f (k1 \product v1)) (List.fold.left.map plus zero f l2').
         {
-          ipso (List.Law.folding.map.case.recurrence plus zero f (k1 \product v1) l2').
+          ipso (List.Law.folding.left.map.case.recurrence plus zero f (k1 \product v1) l2').
         }
         leibniz
           -> step1,
@@ -1235,8 +1235,8 @@ Lemma coincidence
       (m2 : Map.Avl K V),
       (\forall (k : K), f (k \product zeroV) = zero) ->
       Coincident zeroV m1 m2 ->
-      List.fold.map plus zero f (m1 \into \List[K \Product V])
-      = List.fold.map plus zero f (m2 \into \List[K \Product V]).
+      List.fold.left.map plus zero f (m1 \into \List[K \Product V])
+      = List.fold.left.map plus zero f (m2 \into \List[K \Product V]).
 Proof.
   intros K E R O V zeroV A plus zero M f m1 m2 z e.
   unfold Coincident in e.
@@ -1418,14 +1418,14 @@ Theorem expansion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
       {plus : A -> A -> A} {zero : A}
       {M : Monoid plus zero} (m : Map.Avl K A),
-      sum plus zero m = List.fold.map plus zero \pi_2 (m \into \List[K \Product A]).
+      sum plus zero m = List.fold.left.map plus zero \pi_2 (m \into \List[K \Product A]).
 Proof.
   intros K E R O A plus zero M m.
-  match (Monoid.identity (List.fold.map plus zero \pi_2 (m \into \List[K \Product A])))
+  match (Monoid.identity (List.fold.left.map plus zero \pi_2 (m \into \List[K \Product A])))
     with | z _ end.
   let proof facto
     := Identity.transitivity
-        (List.Law.folding.map.folding \pi_2 (m \into \List[K \Product A]) zero) z.
+        (List.Law.folding.left.map.folding \pi_2 (m \into \List[K \Product A]) zero) z.
   ipso facto.
 Qed.
 
@@ -1437,7 +1437,7 @@ Theorem representation
       (m : Map.Avl K A) (L : \List[K]),
       List.Sorted (\precedes) L ->
       (\forall (k : K), k \in m -> k \in L) ->
-      sum plus zero m = List.fold.map plus zero (\fun (k : K) . annotation zero k m) L.
+      sum plus zero m = List.fold.left.map plus zero (\fun (k : K) . annotation zero k m) L.
 Proof.
   intros K E R O A plus zero M m L sL hL.
   lemma origin
@@ -1512,7 +1512,7 @@ Proof.
             ((\fun (j : K) . (j \product (annotation zero j m))) \map L)
             (\fun (k : K) . Identity.reflexivity zero) (Map.Avl.Law.conversion.order m)
             (accumulation.pairing (\fun (j : K) . annotation zero j m) L sL) h1 h2 h3)
-          (List.Law.folding.map.mapping plus zero \pi_2
+          (List.Law.folding.left.map.mapping plus zero \pi_2
             (\fun (j : K) . (j \product (annotation zero j m))) L)).
   ipso facto.
 Qed.
@@ -1522,14 +1522,14 @@ Theorem values
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {A : \Universe}
       {plus : A -> A -> A} {zero : A}
       {M : Monoid plus zero} (m : Map.Avl K A),
-      sum plus zero m = List.fold.map plus zero (\identity) (Map.Avl.values m).
+      sum plus zero m = List.fold.left.map plus zero (\identity) (Map.Avl.values m).
 Proof.
   intros K E R O A plus zero M m.
   let proof facto
     := Identity.transitivity
         (sum.expansion m)
         (Identity.symmetry
-          (List.Law.folding.map.mapping plus zero (\identity) \pi_2
+          (List.Law.folding.left.map.mapping plus zero (\identity) \pi_2
             (m \into \List[K \Product A]))).
   ipso facto.
 Qed.
@@ -1540,14 +1540,14 @@ Theorem scaling
       {plus : A -> A -> A} {zero : A}
       {M : Monoid plus zero} (times : A -> A -> A) (f : K -> A) (m : Map.Avl K A),
       sum plus zero (scale times f m)
-      = List.fold.map plus zero (\fun (p : K \Product A) . times (f (\pi_1 p)) (\pi_2 p))
+      = List.fold.left.map plus zero (\fun (p : K \Product A) . times (f (\pi_1 p)) (\pi_2 p))
           (m \into \List[K \Product A]).
 Proof.
   intros K E R O A plus zero M times f m.
   leibniz (sum.expansion (scale times f m)) in |- *.
   leibniz (scaling.conversion times f m) in |- *.
   let proof facto
-    := List.Law.folding.map.mapping plus zero \pi_2
+    := List.Law.folding.left.map.mapping plus zero \pi_2
         (tree.revalue (times \compose f)) (m \into \List[K \Product A]).
   ipso facto.
 Qed.
@@ -1607,11 +1607,11 @@ Proof.
         (sum.representation (add plus zero m1 m2) (Map.Avl.keys.list (add plus zero m1 m2))
           sL in3)
         (Identity.transitivity
-          (List.Law.folding.map.extensionality plus zero
+          (List.Law.folding.left.map.extensionality plus zero
             (\fun (k : K) . annotation zero k (add plus zero m1 m2))
             (\fun (k : K) . plus (annotation zero k m1) (annotation zero k m2))
             (Map.Avl.keys.list (add plus zero m1 m2)) pointwise)
-          (List.Law.folding.map.additivity (\fun (k : K) . annotation zero k m1)
+          (List.Law.folding.left.map.additivity (\fun (k : K) . annotation zero k m1)
             (\fun (k : K) . annotation zero k m2)
               (Map.Avl.keys.list (add plus zero m1 m2)))).
   ipso facto.
@@ -1630,7 +1630,7 @@ Proof.
   let proof facto
     := Identity.transitivity
         (sum.scaling (plus := plus) times ((\left) a) m)
-        (List.Law.folding.map.homogeneity.left a \pi_2 (m \into \List[K \Product A])).
+        (List.Law.folding.left.map.homogeneity.left a \pi_2 (m \into \List[K \Product A])).
   ipso facto.
 Qed.
 
@@ -1686,13 +1686,13 @@ Proof.
     := Identity.transitivity
         (sum.expansion (plus := plus) m)
         (Identity.transitivity
-          (List.Law.folding.map.extensionality plus zero \pi_2
+          (List.Law.folding.left.map.extensionality plus zero \pi_2
             (\fun (q : K \Product A) .
               plus (times (Support.iverson zero one (p (\pi_1 q))) (\pi_2 q))
                 (times (Support.iverson zero one (\not (p (\pi_1 q))))
                   (\pi_2 q)))
             (m \into \List[K \Product A]) point)
-          (List.Law.folding.map.additivity
+          (List.Law.folding.left.map.additivity
             (\fun (q : K \Product A) .
               times (Support.iverson zero one (p (\pi_1 q))) (\pi_2 q))
             (\fun (q : K \Product A) .
@@ -1802,14 +1802,14 @@ Proof.
       ipso (modus aequans r, e).
   }
   lemma sel
-    : List.fold.map plus zero
+    : List.fold.left.map plus zero
         (\fun (k : K) . Support.iverson zero (times (f k) w) (u == k))
         (Map.Avl.keys.list (Map.Avl.insert (u \product (plus (annotation zero u acc) w))
           acc))
       = times (f u) w.
   {
     let proof facto
-      := List.Law.folding.map.selection (plus := plus) (\identity) u
+      := List.Law.folding.left.map.selection (plus := plus) (\identity) u
           (\fun (k : K) . (u == k)) (\fun (k : K) . times (f k) w)
           (Map.Avl.keys.list (Map.Avl.insert (u \product (plus (annotation zero u acc) w))
             acc))
@@ -1831,7 +1831,7 @@ Proof.
             acc))
           sL inN)
         (Identity.transitivity
-          (List.Law.folding.map.extensionality plus zero
+          (List.Law.folding.left.map.extensionality plus zero
             (\fun (k : K) .
               annotation zero k
                 (scale times f
@@ -1842,7 +1842,7 @@ Proof.
             (Map.Avl.keys.list (Map.Avl.insert (u \product (plus (annotation zero u acc) w))
               acc))
             point)
-          (List.Law.folding.map.additivity
+          (List.Law.folding.left.map.additivity
             (\fun (k : K) . annotation zero k (scale times f acc))
             (\fun (k : K) .
               Support.iverson zero (times (f k) w) (u == k))
@@ -1864,7 +1864,7 @@ Theorem weighting
       (m : Map.Avl K V) (init : Map.Avl K' A),
       sum plus zero (scale times f (accumulate plus zero h g m init))
       = plus (sum plus zero (scale times f init))
-          (List.fold.map plus zero
+          (List.fold.left.map plus zero
             (\fun (p : K \Product V) .
               times (f (h (\pi_1 p))) (g (\pi_1 p) (\pi_2 p)))
             (m \into \List[K \Product V])).
@@ -1882,7 +1882,7 @@ Proof.
                   acc0)
               acc l))
         = plus (sum plus zero (scale times f acc))
-            (List.fold.map plus zero
+            (List.fold.left.map plus zero
               (\fun (p : K \Product V) .
                 times (f (h (\pi_1 p))) (g (\pi_1 p) (\pi_2 p)))
               l).
@@ -1904,7 +1904,7 @@ Proof.
           (g (\pi_1 p) (\pi_2 p)) acc)
         in i.
       leibniz
-        (List.Law.folding.map.case.recurrence plus zero
+        (List.Law.folding.left.map.case.recurrence plus zero
           (\fun (p : K \Product V) . times (f (h (\pi_1 p))) (g (\pi_1 p) (\pi_2 p))) p l')
         in |- *.
       let proof facto := Identity.transitivity i (Associative.associativity (op := plus) _ _ _).
@@ -1949,7 +1949,7 @@ Proof.
     in |- *.
   match
     (Monoid.identity (op := plus)
-      (List.fold.map plus zero
+      (List.fold.left.map plus zero
         (times one \compose \pi_2)
         (m \into \List[K \Product A])))
     with | z _ end.
@@ -1974,7 +1974,7 @@ Proof.
   intros K1 E1 R1 O1 K2 E2 R2 O2 A K' E' R' O' plus zero times one S h m1 m2.
   lemma inner
     : \forall (a : A),
-        List.fold.map plus zero
+        List.fold.left.map plus zero
           (\fun (p : K2 \Product A) . times one (times a (\pi_2 p)))
           (m2 \into \List[K2 \Product A])
         = times a (sum plus zero m2).
@@ -1992,11 +1992,11 @@ Proof.
     leibniz (sum.expansion (plus := plus) m2) in |- *.
     let proof facto
       := Identity.transitivity
-          (List.Law.folding.map.extensionality plus zero
+          (List.Law.folding.left.map.extensionality plus zero
             (\fun (p : K2 \Product A) . times one (times a (\pi_2 p)))
             (times a \compose \pi_2)
             (m2 \into \List[K2 \Product A]) unit)
-          (List.Law.folding.map.homogeneity.left a \pi_2 (m2 \into \List[K2 \Product A])).
+          (List.Law.folding.left.map.homogeneity.left a \pi_2 (m2 \into \List[K2 \Product A])).
     ipso facto.
   }
   lemma step
@@ -2028,7 +2028,7 @@ Proof.
                 ((\left) (times (\pi_2 p))) m2 acc0)
             acc l)
         = plus (sum plus zero acc)
-            (List.fold.map plus zero
+            (List.fold.left.map plus zero
               (\fun (p : K1 \Product A) . times (\pi_2 p) (sum plus zero m2)) l).
   {
     intro l.
@@ -2043,7 +2043,7 @@ Proof.
               ((\left) (times (\pi_2 p))) m2 acc).
       leibniz (step (\pi_1 p) (\pi_2 p) acc) in i.
       leibniz
-        (List.Law.folding.map.case.recurrence plus zero
+        (List.Law.folding.left.map.case.recurrence plus zero
           (\fun (p : K1 \Product A) . times (\pi_2 p) (sum plus zero m2)) p l')
         in |- *.
       let proof facto := Identity.transitivity i (Associative.associativity (op := plus) _ _ _).
@@ -2052,7 +2052,7 @@ Proof.
   lemma whole
     : sum plus zero (convolve plus zero times h m1 m2)
       = plus zero
-          (List.fold.map plus zero
+          (List.fold.left.map plus zero
             (\fun (p : K1 \Product A) . times (\pi_2 p) (sum plus zero m2))
             (m1 \into \List[K1 \Product A])).
   {
@@ -2062,13 +2062,13 @@ Proof.
   leibniz whole in |- *.
   match
     (Monoid.identity (op := plus)
-      (List.fold.map plus zero
+      (List.fold.left.map plus zero
         (\fun (p : K1 \Product A) . times (\pi_2 p) (sum plus zero m2))
         (m1 \into \List[K1 \Product A])))
     with | z _ end.
   leibniz z in |- *.
   leibniz
-    (List.Law.folding.map.homogeneity.right (sum plus zero m2) \pi_2
+    (List.Law.folding.left.map.homogeneity.right (sum plus zero m2) \pi_2
       (m1 \into \List[K1 \Product A]))
     in |- *.
   leibniz (symm (sum.expansion (plus := plus) m1)) in |- *.
@@ -2090,9 +2090,9 @@ Theorem convolution
       {S : Semi.Ring plus zero times one} (f : K' -> A) (h : K1 -> K2 -> K')
       (m1 : Map.Avl K1 A) (m2 : Map.Avl K2 A),
       sum plus zero (scale times f (convolve plus zero times h m1 m2))
-      = List.fold.map plus zero
+      = List.fold.left.map plus zero
           (\fun (p1 : K1 \Product A) .
-            List.fold.map plus zero
+            List.fold.left.map plus zero
               (\fun (p2 : K2 \Product A) .
                 times (f (h (\pi_1 p1) (\pi_1 p2)))
                   (times (\pi_2 p1) (\pi_2 p2)))
@@ -2110,9 +2110,9 @@ Proof.
                   ((\left) (times (\pi_2 p))) m2 acc0)
               acc l))
         = plus (sum plus zero (scale times f acc))
-            (List.fold.map plus zero
+            (List.fold.left.map plus zero
               (\fun (p1 : K1 \Product A) .
-                List.fold.map plus zero
+                List.fold.left.map plus zero
                   (\fun (p2 : K2 \Product A) .
                     times (f (h (\pi_1 p1) (\pi_1 p2)))
                       (times (\pi_2 p1) (\pi_2 p2)))
@@ -2134,8 +2134,8 @@ Proof.
           ((\left) (times (\pi_2 p))) m2 acc)
         in i.
       leibniz
-        (List.Law.folding.map.case.recurrence plus zero
-          (\fun (p1 : K1 \Product A) . List.fold.map plus zero (\fun (p2 : K2 \Product A) . times (f (h (\pi_1 p1) (\pi_1 p2))) (times (\pi_2 p1) (\pi_2 p2))) (m2 \into \List[K2 \Product A])) p l')
+        (List.Law.folding.left.map.case.recurrence plus zero
+          (\fun (p1 : K1 \Product A) . List.fold.left.map plus zero (\fun (p2 : K2 \Product A) . times (f (h (\pi_1 p1) (\pi_1 p2))) (times (\pi_2 p1) (\pi_2 p2))) (m2 \into \List[K2 \Product A])) p l')
         in |- *.
       let proof facto := Identity.transitivity i (Associative.associativity (op := plus) _ _ _).
       ipso facto.
@@ -2143,9 +2143,9 @@ Proof.
   lemma whole
     : sum plus zero (scale times f (convolve plus zero times h m1 m2))
       = plus zero
-          (List.fold.map plus zero
+          (List.fold.left.map plus zero
             (\fun (p1 : K1 \Product A) .
-              List.fold.map plus zero
+              List.fold.left.map plus zero
                 (\fun (p2 : K2 \Product A) .
                   times (f (h (\pi_1 p1) (\pi_1 p2)))
                     (times (\pi_2 p1) (\pi_2 p2)))
@@ -2158,9 +2158,9 @@ Proof.
   leibniz whole in |- *.
   match
     (Monoid.identity (op := plus)
-      (List.fold.map plus zero
+      (List.fold.left.map plus zero
         (\fun (p1 : K1 \Product A) .
-          List.fold.map plus zero
+          List.fold.left.map plus zero
             (\fun (p2 : K2 \Product A) .
               times (f (h (\pi_1 p1) (\pi_1 p2)))
                 (times (\pi_2 p1) (\pi_2 p2)))
@@ -2191,20 +2191,20 @@ Proof.
   let proof in2 := addition.right_inclusion plus zero m1 m2.
   lemma pointwise
     : \forall (L : \List[K]),
-        Q (List.fold.map plus zero (\fun (k : K) . annotation zero k m1) L)
-          (List.fold.map plus zero (\fun (k : K) . annotation zero k m2) L).
+        Q (List.fold.left.map plus zero (\fun (k : K) . annotation zero k m1) L)
+          (List.fold.left.map plus zero (\fun (k : K) . annotation zero k m2) L).
   {
     intro L.
     match L with | | k L' by IH end by List.induction.
     - ipso base.
     - leibniz
-        -> (List.Law.folding.map.case.recurrence plus zero (\fun (k : K) . annotation zero k m1) k L'),
-        -> (List.Law.folding.map.case.recurrence plus zero (\fun (k : K) . annotation zero k m2) k L')
+        -> (List.Law.folding.left.map.case.recurrence plus zero (\fun (k : K) . annotation zero k m1) k L'),
+        -> (List.Law.folding.left.map.case.recurrence plus zero (\fun (k : K) . annotation zero k m2) k L')
         in |- *.
       let proof facto := step (annotation zero k m1)
-        (List.fold.map plus zero (\fun (j : K) . annotation zero j m1) L')
+        (List.fold.left.map plus zero (\fun (j : K) . annotation zero j m1) L')
         (annotation zero k m2)
-        (List.fold.map plus zero (\fun (j : K) . annotation zero j m2) L')
+        (List.fold.left.map plus zero (\fun (j : K) . annotation zero j m2) L')
         (h k) IH.
       ipso facto.
   }
@@ -2232,28 +2232,28 @@ Proof.
   lemma bounded
     : \forall (L : \List[K]), (k \in L)%list ->
         Q (annotation zero k m)
-          (List.fold.map plus zero (\fun (j : K) . annotation zero j m) L).
+          (List.fold.left.map plus zero (\fun (j : K) . annotation zero j m) L).
   {
     intro L.
     match L with | | j L' by IH end by List.induction.
     - quod est absurdum.
     - intro c.
       leibniz
-        (List.Law.folding.map.case.recurrence plus zero (\fun (j : K) . annotation zero j m) j L')
+        (List.Law.folding.left.map.case.recurrence plus zero (\fun (j : K) . annotation zero j m) j L')
         in |- *.
       leibniz (List.Law.membership.case.recurrence k j L') in c.
       match c with | e | c' end.
       + leibniz (symm e) in |- *.
         let proof s := step (annotation zero k m) zero (annotation zero k m)
-                        (List.fold.map plus zero (\fun (i : K) . annotation zero i m) L')
+                        (List.fold.left.map plus zero (\fun (i : K) . annotation zero i m) L')
                         (reflexive (annotation zero k m))
                         (bottom
-                          (List.fold.map plus zero (\fun (i : K) . annotation zero i m) L')).
+                          (List.fold.left.map plus zero (\fun (i : K) . annotation zero i m) L')).
         match (Monoid.identity (annotation zero k m)) with | _ r end.
         leibniz r in s.
         ipso s.
       + let proof s := step zero (annotation zero k m) (annotation zero j m)
-                        (List.fold.map plus zero (\fun (i : K) . annotation zero i m) L')
+                        (List.fold.left.map plus zero (\fun (i : K) . annotation zero i m) L')
                         (bottom (annotation zero j m)) (IH c').
         match (Monoid.identity (annotation zero k m)) with | l _ end.
         leibniz l in s.
@@ -2279,7 +2279,7 @@ Proof.
     }
     leibniz vanishing in |- *.
     let proof facto := bottom
-      (List.fold.map plus zero (\fun (j : K) . annotation zero j m)
+      (List.fold.left.map plus zero (\fun (j : K) . annotation zero j m)
         (Map.Avl.keys.list m)).
     ipso facto.
 Qed.
@@ -2339,11 +2339,11 @@ Proof.
     in |- *.
   unfold map in |- *.
   leibniz (Map.Avl.Law.mapping.values f m) in |- *.
-  leibniz (List.Law.folding.map.mapping plus' zero' (\identity) f
+  leibniz (List.Law.folding.left.map.mapping plus' zero' (\identity) f
     (Map.Avl.values m)) in |- *.
   let proof facto
     := Identity.symmetry
-        (List.Law.folding.map.homomorphism plus zero plus' zero' f (\identity)
+        (List.Law.folding.left.map.homomorphism plus zero plus' zero' f (\identity)
           (Map.Avl.values m)
           sums).
   ipso facto.
@@ -2383,7 +2383,7 @@ Proof.
   }
   lemma e
     : annotation zero u (push.forward plus zero h m)
-      = List.fold.map plus zero
+      = List.fold.left.map plus zero
           (\fun (p : K \Product A) .
             Support.iverson zero (\pi_2 p) ((h (\pi_1 p)) == u))
           (m \into \List[K \Product A]).
@@ -2396,7 +2396,7 @@ Proof.
     leibniz (empty.annotation zero u) in |- *.
     match
       (Monoid.identity (op := plus)
-        (List.fold.map plus zero
+        (List.fold.left.map plus zero
           (\fun (p : K \Product A) .
             Support.iverson zero (\pi_2 p)
               ((h (\pi_1 p)) == u))
@@ -2407,7 +2407,7 @@ Proof.
   leibniz e in |- *.
   let proof facto
     := Identity.transitivity
-        (List.Law.folding.map.extensionality plus zero
+        (List.Law.folding.left.map.extensionality plus zero
           (\fun (p : K \Product A) .
             Support.iverson zero (\pi_2 p) ((h (\pi_1 p)) == u))
           (\fun (p : K \Product A) .
@@ -2464,7 +2464,7 @@ Proof.
     in |- *.
   match
     (Monoid.identity (op := plus)
-      (List.fold.map plus zero
+      (List.fold.left.map plus zero
         (\fun (p : K \Product A) .
           times (Support.iverson zero one ((h2 (h1 (\pi_1 p))) == w))
             (\pi_2 p))
@@ -2682,14 +2682,14 @@ Proof.
         m),
       -> (annotation.expansion (plus := plus) (g u) m)
       in |- *.
-    leibniz (symm (List.Law.folding.map.homogeneity.left
+    leibniz (symm (List.Law.folding.left.map.homogeneity.left
           (Support.iverson zero one ((h (g u)) == u))
           (\fun (p : K \Product A) .
             Support.iverson zero (\pi_2 p)
               ((\pi_1 p) == (g u)))
           (m \into \List[K \Product A]))) in |- *.
     let proof facto
-      := List.Law.folding.map.extensionality plus zero
+      := List.Law.folding.left.map.extensionality plus zero
           (\fun (p : K \Product A) .
             times
               (Support.iverson zero
@@ -2747,9 +2747,9 @@ Proof.
                 ((\left) (times (\pi_2 p))) m2 acc0)
             acc l)
         = plus (annotation zero u acc)
-            (List.fold.map plus zero
+            (List.fold.left.map plus zero
               (\fun (p1 : K1 \Product A) .
-                List.fold.map plus zero
+                List.fold.left.map plus zero
                   (\fun (p2 : K2 \Product A) .
                     Support.iverson zero (times (\pi_2 p1) (\pi_2 p2))
                       ((h (\pi_1 p1) (\pi_1 p2)) == u))
@@ -2771,17 +2771,17 @@ Proof.
           ((\left) (times (\pi_2 p))) m2 acc u)
         in i.
       leibniz
-        (List.Law.folding.map.case.recurrence plus zero
-          (\fun (p1 : K1 \Product A) . List.fold.map plus zero (\fun (p2 : K2 \Product A) . Support.iverson zero (times (\pi_2 p1) (\pi_2 p2)) ((h (\pi_1 p1) (\pi_1 p2)) == u)) (m2 \into \List[K2 \Product A])) p l')
+        (List.Law.folding.left.map.case.recurrence plus zero
+          (\fun (p1 : K1 \Product A) . List.fold.left.map plus zero (\fun (p2 : K2 \Product A) . Support.iverson zero (times (\pi_2 p1) (\pi_2 p2)) ((h (\pi_1 p1) (\pi_1 p2)) == u)) (m2 \into \List[K2 \Product A])) p l')
         in |- *.
       let proof facto := Identity.transitivity i (Associative.associativity (op := plus) _ _ _).
       ipso facto.
   }
   lemma lhs
     : annotation zero u (convolve plus zero times h m1 m2)
-      = List.fold.map plus zero
+      = List.fold.left.map plus zero
           (\fun (p1 : K1 \Product A) .
-            List.fold.map plus zero
+            List.fold.left.map plus zero
               (\fun (p2 : K2 \Product A) .
                 Support.iverson zero (times (\pi_2 p1) (\pi_2 p2))
                   ((h (\pi_1 p1) (\pi_1 p2)) == u))
@@ -2792,9 +2792,9 @@ Proof.
     leibniz (empty.annotation zero u) in g.
     match
       (Monoid.identity (op := plus)
-        (List.fold.map plus zero
+        (List.fold.left.map plus zero
           (\fun (p1 : K1 \Product A) .
-            List.fold.map plus zero
+            List.fold.left.map plus zero
               (\fun (p2 : K2 \Product A) .
                 Support.iverson zero (times (\pi_2 p1) (\pi_2 p2))
                   ((h (\pi_1 p1) (\pi_1 p2)) == u))
@@ -2827,7 +2827,7 @@ Proof.
   lemma inner
     : \forall (k2 : K2),
         annotation zero u (push.forward plus zero (\fun (k1 : K1) . h k1 k2) m1)
-        = List.fold.map plus zero
+        = List.fold.left.map plus zero
             (\fun (p1 : K1 \Product A) .
               times (Support.iverson zero one ((h (\pi_1 p1) k2) == u))
                 (\pi_2 p1))
@@ -2849,7 +2849,7 @@ Proof.
           (annotation zero u
             (push.forward plus zero (\fun (k1 : K1) . h k1 (\pi_1 p2)) m1))
           (\pi_2 p2)
-        = List.fold.map plus zero
+        = List.fold.left.map plus zero
             (\fun (p1 : K1 \Product A) .
               Support.iverson zero (times (\pi_2 p1) (\pi_2 p2))
                 ((h (\pi_1 p1) (\pi_1 p2)) == u))
@@ -2857,7 +2857,7 @@ Proof.
   {
     intros p2 _.
     leibniz (inner (\pi_1 p2)) in |- *.
-    leibniz (symm (List.Law.folding.map.homogeneity.right (\pi_2 p2)
+    leibniz (symm (List.Law.folding.left.map.homogeneity.right (\pi_2 p2)
           (\fun (p1 : K1 \Product A) .
             times
               (Support.iverson zero one
@@ -2882,7 +2882,7 @@ Proof.
       ipso facto.
     }
     let proof facto
-      := List.Law.folding.map.extensionality plus zero
+      := List.Law.folding.left.map.extensionality plus zero
           (\fun (p1 : K1 \Product A) .
             times
               (times
@@ -2905,20 +2905,20 @@ Proof.
     in |- *.
   let proof facto
     := Identity.transitivity
-        (List.Law.folding.map.interchange
+        (List.Law.folding.left.map.interchange
           (\fun (p1 : K1 \Product A) (p2 : K2 \Product A) .
             Support.iverson zero (times (\pi_2 p1) (\pi_2 p2))
               ((h (\pi_1 p1) (\pi_1 p2)) == u))
           (m1 \into \List[K1 \Product A]) (m2 \into \List[K2 \Product A]))
         (Identity.symmetry
-          (List.Law.folding.map.extensionality plus zero
+          (List.Law.folding.left.map.extensionality plus zero
             (\fun (p2 : K2 \Product A) .
               times
                 (annotation zero u
                   (push.forward plus zero (\fun (k1 : K1) . h k1 (\pi_1 p2)) m1))
                 (\pi_2 p2))
             (\fun (p2 : K2 \Product A) .
-              List.fold.map plus zero
+              List.fold.left.map plus zero
                 (\fun (p1 : K1 \Product A) .
                   Support.iverson zero (times (\pi_2 p1) (\pi_2 p2))
                     ((h (\pi_1 p1) (\pi_1 p2)) == u))
@@ -2989,7 +2989,7 @@ Proof.
                 (push.forward plus zero (\fun (k1 : K1) . h k1 k2) m1))
             m2')
           (Identity.transitivity
-            (List.Law.folding.map.extensionality plus zero
+            (List.Law.folding.left.map.extensionality plus zero
               (\fun (p : K2 \Product A) .
                 times
                   (annotation zero u
