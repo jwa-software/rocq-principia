@@ -2445,7 +2445,7 @@ Import Law4.
 #[export]
 Instance List_functor
   : Functor List :=
-  {| Functor.map            := \fun (A : \Universe) (B : \Universe) . map
+  {| Functor.map            := @map
    ; Functor.identity       := @mapping2.identity
    ; Functor.composition    := @mapping2.composition
    ; Functor.extensionality := @mapping2.extensionality |}.

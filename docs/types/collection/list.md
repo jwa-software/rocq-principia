@@ -212,31 +212,11 @@ A proposition is a statement about a list. It computes nothing: a law proves it,
 | `List_applicative` | `Applicative List` | `η a` is `a :: []`, and `⊛` is `List.ap` |
 | `List_monad` | `Monad List` | `⊚` is `List.bind` |
 | `List_comparable` | `∀ (A : 𝒰) (E : Comparable A), Comparable ℒ[A]` | `==` by `List.equal_to` |
-| `List_hash` | `∀ (A : 𝒰) [Hash A], Hash ℒ[A]` | the hash by `List.hash.absorb` |
+| `List_hash` | `∀ (A : 𝒰) (H : Hash A), Hash ℒ[A]` | the hash by `List.hash.absorb` |
 | `List_ordered` | `∀ (A : 𝒰) (R : A -> A -> 𝒰ₚ) (O : Ordered A), Ordered (List.Proposition.Precedes R)` | `≺` by `List.precedes`, its relation `List.Proposition.Precedes R` |
 | `List_concat_monoid` | `∀ (A : 𝒰), Monoid (++) []` | `++` is associative, with `[]` on either side changing nothing |
 | `List_concat_cancellative` | `∀ (A : 𝒰), Cancellative (++)` | `++` cancels on either side |
 | `List_length_homomorphism` | `∀ (A : 𝒰), Monoid.Homomorphism (++) [] (+) 0 List.length` | the length of `l1 ++ l2` is the sum of their lengths |
-
-**The conversions out of a list.** `l ▷ B` converts `l` into `B`; each instance is declared in the file of `B`.
-
-| Instance | Type | What it gives |
-|:---|:---|:---|
-| `List_into_menge` | `∀ (A : 𝒰) (D : 𝕊ᵈ A), ℒ[A] ⇀ Menge A` | the set of the elements |
-| `List_into_menge_ordered` | `∀ (A : 𝒰) (O : Ordered A), ℒ[A] ⇀ Menge.Ordered A` | the same, in a sorted set |
-| `List_into_menge_avl` | `∀ (A : 𝒰) (O : Ordered A), ℒ[A] ⇀ Menge.Avl A` | the same, in a balanced tree |
-| `List_into_multiset` | `∀ (A : 𝒰) (D : 𝕊ᵈ A), ℒ[A] ⇀ Multiset A` | the elements with their counts |
-| `List_into_multiset_ordered` | `∀ (A : 𝒰) (O : Ordered A), ℒ[A] ⇀ Multiset.Ordered A` | the same, in a sorted map |
-| `List_into_multiset_avl` | `∀ (A : 𝒰) (O : Ordered A), ℒ[A] ⇀ Multiset.Avl A` | the same, in a balanced tree |
-| `List_into_map` | `∀ (K : 𝒰) (V : 𝒰) (D : 𝕊ᵈ K), ℒ[K ∏ V] ⇀ Map K V` | the pairs as a map, of two pairs at one key the later |
-| `List_into_map_avl` | `∀ (K : 𝒰) (V : 𝒰) (O : Ordered K), ℒ[K ∏ V] ⇀ Map.Avl K V` | the same, in a balanced tree |
-| `List_into_map_ordered` | `∀ (K : 𝒰) (V : 𝒰) (O : Ordered K) (OV : Ordered V), ℒ[K ∏ V] ⇀ Map.Ordered K V` | the same, in a sorted map |
-| `List_into_graph_directed` | `∀ (K : 𝒰) (O : Ordered K), ℒ[K ∏ K] ⇀ Graph.Directed K` | the pairs as edges, their ends as vertices |
-| `List_into_option_list_fixed` | `∀ (n : ℕ₀) (A : 𝒰), ℒ[A] ⇀ Option ℒⁿ[A]` | the list as one of length `n`, `None` for another length |
-| `List_into_ascii_string` | `ℒ[Ascii] ⇀ Ascii.String` | the characters as a text |
-| `List_into_utf8_string` | `ℒ[Utf8] ⇀ Utf8.String` | the characters as a text |
-| `List_Byte_into_option_utf8` | `ℒ[Byte] ⇀ Option Utf8` | the one character the bytes spell, `None` where they spell no single character |
-| `List_Byte_into_option_utf8_string` | `ℒ[Byte] ⇀ Option Utf8.String` | the text the bytes spell, `None` where they spell none |
 
 ```
 From Principia Require Import All.
