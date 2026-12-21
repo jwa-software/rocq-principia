@@ -88,13 +88,13 @@ Example types_typeclass_all_delivers_setoid_respect
 
 Example types_typeclass_all_delivers_membership_membership_notation
   : forall (C : Type) (A : Type) (T : Membership C A) (a : A) (c : C),
-      c \ni a <-> a \in c
+      Membership.BelongsTo a c <-> Membership.BelongsTo a c
   := fun (C : Type) (A : Type) (T : Membership C A) (a : A) (c : C) .
       Biconditional.Law.reflexivity (Membership.BelongsTo a c).
 
 Example types_typeclass_all_delivers_membership_non_membership_notation
   : forall (C : Type) (A : Type) (T : Membership C A) (a : A) (c : C),
-      c \notni a <-> a \notin c
+      \neg (Membership.BelongsTo a c) <-> \neg (Membership.BelongsTo a c)
   := fun (C : Type) (A : Type) (T : Membership C A) (a : A) (c : C) .
       Biconditional.Law.reflexivity (~ (Membership.BelongsTo a c)).
 
@@ -544,19 +544,19 @@ Example types_typeclass_all_delivers_transposition_recurrence
   := fun (A : Type) (B : Type) (C : Type) (D : Type) . Transposition.Law.recurrence.
 
 Example types_typeclass_all_delivers_inclusion_words
-  : forall (C : Type) (I : Inclusion C) (s : C) (t : C), (t \includes s) = (s \included_in t)
+  : forall (C : Type) (I : Inclusion C) (s : C) (t : C), (Inclusion.IncludedIn s t) = (Inclusion.IncludedIn s t)
   := fun (C : Type) (I : Inclusion C) (s : C) (t : C) . Identity.reflexivity _.
 
 Example types_typeclass_all_delivers_inclusion_sections
   : forall (C : Type) (I : Inclusion C) (s : C) (t : C),
-      ((\included_in) s t = (s \included_in t)) /\ ((\includes) t s = (t \includes s))
+      (Inclusion.IncludedIn s t = (Inclusion.IncludedIn s t)) /\ ((\swap Inclusion.IncludedIn) t s = (Inclusion.IncludedIn s t))
   := fun (C : Type) (I : Inclusion C) (s : C) (t : C) .
        Identity.reflexivity _ \conj Identity.reflexivity _.
 
 Example types_typeclass_all_delivers_membership_sections
   : forall (C : Type) (A : Type) (K : Membership C A) (a : A) (c : C),
-      ((\in) a c = (a \in c)) /\ ((\ni) c a = (c \ni a))
-      /\ ((\notin) a c = (a \notin c)) /\ ((\notni) c a = (c \notni a))
+      (Membership.BelongsTo a c = (Membership.BelongsTo a c)) /\ ((\swap Membership.BelongsTo) c a = (Membership.BelongsTo a c))
+      /\ ((\fun a c . \neg (Membership.BelongsTo a c)) a c = (\neg (Membership.BelongsTo a c))) /\ ((\fun c a . \neg (Membership.BelongsTo a c)) c a = (\neg (Membership.BelongsTo a c)))
   := fun (C : Type) (A : Type) (K : Membership C A) (a : A) (c : C) .
        Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
        \conj Identity.reflexivity _.

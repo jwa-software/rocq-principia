@@ -231,25 +231,62 @@ Definition difference
           (Map.Ordered.union Nat.Fast.sub.saturating m1 m2))
   end.
 
+Module Proposition. (* Multiset.Ordered.Proposition *)
+
 (* Every element occurs in [x] at most as often as in [y]. *)
+(* Multiset.Ordered.Proposition.IncludedIn *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+ *    T A -> T A -> \Prop]
+ *)
+Definition IncludedIn :=
+  \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : T A) (y : T A) .
+    \forall (a : A), count a x <= count a y.
+
+#[global]
+Arguments IncludedIn : simpl never.
+
+(* [a] occurs in [x] at least once. *)
+(* Multiset.Ordered.Proposition.BelongsTo *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+ *    A -> T A -> \Prop]
+ *)
+Definition BelongsTo :=
+  \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A) (x : T A) .
+    \neg (count a x = Nat0.Fast.Zero).
+
+#[global]
+Arguments BelongsTo : simpl never.
+
+(* [x] comes before [y] when its elements and their counts, in increasing order of the elements,
+ * come before those of [y] lexicographically.
+ *)
+(* Multiset.Ordered.Proposition.Precedes *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Multiset.Ordered A -> Multiset.Ordered A -> \Prop]
+ *)
+Definition Precedes
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
+      (y : T A) .
+  match x, y with
+  | Multiset.Ordered.introduction m1, Multiset.Ordered.introduction m2 => Map.Ordered.Proposition.Precedes m1 m2
+  end.
+
+End Proposition. (* Multiset.Ordered.Proposition *)
+
 #[export]
 Instance Multiset_Ordered_inclusion
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Inclusion (T A) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Inclusion.IncludedIn :=
-          \fun (x : T A) (y : T A) .
-            \forall (a : A), count a x <= count a y |}).
+    ({| Inclusion.IncludedIn := @Proposition.IncludedIn A E R O |}).
 
-(* [a] occurs in [x] at least once. *)
 #[export]
 Instance Multiset_Ordered_membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Membership (T A) A :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Membership.BelongsTo :=
-          \fun (a : A) (x : T A) .
-            \neg (count a x = Nat0.Fast.Zero) |}).
+    ({| Membership.BelongsTo := @Proposition.BelongsTo A E R O |}).
 
 (* Whether [x] and [y] hold every element equally often. *)
 (* Multiset.Ordered.equal_to *)
@@ -355,24 +392,6 @@ Instance Multiset_Ordered_iterable
           {| Iterator.curr := \fun (l : \List[A]) . List.head l
            ; Iterator.next := \fun (l : \List[A]) . List.pop l
            ; Iterator.wf   := List.wf |} |}).
-
-Module Proposition. (* Multiset.Ordered.Proposition *)
-
-(* [x] comes before [y] when its elements and their counts, in increasing order of the elements,
- * come before those of [y] lexicographically.
- *)
-(* Multiset.Ordered.Proposition.Precedes *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> Multiset.Ordered A -> Multiset.Ordered A -> \Prop]
- *)
-Definition Precedes
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
-      (y : T A) .
-  match x, y with
-  | Multiset.Ordered.introduction m1, Multiset.Ordered.introduction m2 => Map.Ordered.Proposition.Precedes m1 m2
-  end.
-
-End Proposition. (* Multiset.Ordered.Proposition *)
 
 (* Multiset.Ordered.precedes *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
@@ -925,8 +944,8 @@ Qed.
 Theorem infimum
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (y : T A) (z : T A),
-      z \included_in intersection x y
-      \Biconditional (z \included_in x \Conjunction z \included_in y).
+      Proposition.IncludedIn z (intersection x y)
+      \Biconditional (Proposition.IncludedIn z x \Conjunction Proposition.IncludedIn z y).
 Proof.
   intros A E R O x y z.
   divide et impera.
@@ -987,7 +1006,7 @@ Qed.
 Theorem characterization
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (y : T A) (z : T A),
-      supremum x y \included_in z \Biconditional (x \included_in z \Conjunction y \included_in z).
+      Proposition.IncludedIn (supremum x y) z \Biconditional (Proposition.IncludedIn x z \Conjunction Proposition.IncludedIn y z).
 Proof.
   intros A E R O x y z.
   divide et impera.
@@ -1094,7 +1113,7 @@ Module inclusion. (* Multiset.Ordered.Law.inclusion *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (y : T A),
-      x \included_in y
+      Proposition.IncludedIn x y
       \Biconditional (\forall (a : A), count a x <= count a y).
 Proof.
   intros A E R O x y.
@@ -1141,7 +1160,7 @@ Qed.
 (* Multiset.Ordered.Law.inclusion.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (x : T A), x \included_in x.
+      (x : T A), Proposition.IncludedIn x x.
 Proof.
   intros A E R O x.
   intro a.
@@ -1152,7 +1171,7 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (y : T A) (z : T A),
-      x \included_in y -> y \included_in z -> x \included_in z.
+      Proposition.IncludedIn x y -> Proposition.IncludedIn y z -> Proposition.IncludedIn x z.
 Proof.
   intros A E R O x y z xy yz.
   intro a.
@@ -1164,7 +1183,7 @@ Qed.
 Theorem antisymmetry
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (y : T A),
-      x \included_in y -> y \included_in x -> x = y.
+      Proposition.IncludedIn x y -> Proposition.IncludedIn y x -> x = y.
 Proof.
   intros A E R O x y xy yx.
   lemma same : \forall (a : A), count a x = count a y.
@@ -1178,7 +1197,7 @@ Qed.
 (* Multiset.Ordered.Law.inclusion.bottom *)
 Theorem bottom
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (x : T A), \empty \included_in x.
+      (x : T A), Proposition.IncludedIn \empty x.
 Proof.
   intros A E R O x.
   intro a.
@@ -1195,7 +1214,7 @@ Module membership. (* Multiset.Ordered.Law.membership *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (x : T A),
-      a \in x \Biconditional \neg (count a x = Nat0.Fast.Zero).
+      Proposition.BelongsTo a x \Biconditional \neg (count a x = Nat0.Fast.Zero).
 Proof.
   intros A E R O a x.
   ipso (Biconditional.Law.reflexivity _).
@@ -1205,7 +1224,7 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (x : T A),
-      Assert (belongs_to a x) \Biconditional a \in x.
+      Assert (belongs_to a x) \Biconditional Proposition.BelongsTo a x.
 Proof.
   intros A E R O a x.
   lemma decided
@@ -1608,7 +1627,7 @@ Existing Instance Multiset.Ordered.Multiset_Ordered_membership.
 #[export]
 Instance Multiset_Ordered_included_partial_order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Order.Partial ((\included_in) : Multiset.Ordered A -> Multiset.Ordered A -> \Prop) :=
+      Order.Partial (Multiset.Ordered.Proposition.IncludedIn : Multiset.Ordered A -> Multiset.Ordered A -> \Prop) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Order.Partial.pre_order :=
           {| Order.Pre.reflexivity :=

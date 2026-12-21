@@ -195,14 +195,50 @@ Definition included_in
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A) .
   List.test.all (\fun (a : A) . belongs_to a t) (s \into \List[A]).
 
+Module Proposition. (* Menge.Proposition *)
+
 (* [s] holds an element related to [a], which [belongs_to] decides. *)
+(* Menge.Proposition.BelongsTo *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, A -> T A -> \Prop] *)
+Definition BelongsTo :=
+  \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (s : T A) .
+    belongs_to a s = true.
+
+#[global]
+Arguments BelongsTo : simpl never.
+
+(* Every element of [s] is in [t]. *)
+(* Menge.Proposition.IncludedIn *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, T A -> T A -> \Prop] *)
+Definition IncludedIn :=
+  \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A) .
+    \forall (a : A), Proposition.BelongsTo a s -> Proposition.BelongsTo a t.
+
+#[global]
+Arguments IncludedIn : simpl never.
+
+(* [s] and [t] hold the same elements. *)
+(* Menge.Proposition.Equivalent *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
+ *    \Setoid.Decidable R -> Menge A -> Menge A -> \Prop]
+ *)
+Definition Equivalent :=
+  \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A) .
+  \forall (a : A), belongs_to a s = belongs_to a t.
+
+End Proposition. (* Menge.Proposition *)
+
 #[export]
 Instance Menge_membership
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, Membership (T A) A :=
   \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
-    ({| Membership.BelongsTo :=
-          \fun (a : A) (s : T A) .
-            belongs_to a s = true |}).
+    ({| Membership.BelongsTo := @Proposition.BelongsTo A R D |}).
+
+#[export]
+Instance Menge_inclusion
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, Inclusion (T A) :=
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
+    ({| Inclusion.IncludedIn := @Proposition.IncludedIn A R D |}).
 
 (* The elements of [s] or of [t]. *)
 (* Menge.union *)
@@ -281,28 +317,6 @@ Notation "( -- )" := Menge.difference (only parsing)
 Notation "( \difference )" := Menge.difference (only parsing)
   : principia_menge_scope.
 
-(* Every element of [s] is in [t]. *)
-#[export]
-Instance Menge_inclusion
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, Inclusion (T A) :=
-  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
-    ({| Inclusion.IncludedIn :=
-          \fun (s : T A) (t : T A) .
-            \forall (a : A), a \in s -> a \in t |}).
-
-Module Proposition. (* Menge.Proposition *)
-
-(* [s] and [t] hold the same elements. *)
-(* Menge.Proposition.Equivalent *)
-(* [\forall {A : \Universe} {R : A -> A -> \Prop},
- *    \Setoid.Decidable R -> Menge A -> Menge A -> \Prop]
- *)
-Definition Equivalent :=
-  \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A) .
-  \forall (a : A), belongs_to a s = belongs_to a t.
-
-End Proposition. (* Menge.Proposition *)
-
 (* Whether [s] and [t] hold the same elements. *)
 (* Menge.equal_to *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
@@ -331,7 +345,7 @@ Module empty. (* Menge.Law.empty *)
 (* Menge.Law.empty.membership *)
 Theorem membership
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A),
-      a \notin (\empty : T _).
+      \neg (Proposition.BelongsTo a (\empty : T _)).
 Proof.
   intros A R D a c.
   ex c quodlibet.
@@ -354,7 +368,7 @@ Module membership. (* Menge.Law.membership *)
 (* Menge.Law.membership.specification *)
 Theorem specification
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (s : T A),
-      a \in s \Biconditional List.test.any (\fun (b : A) . a == b) (s \into \List[A]) = true.
+      Proposition.BelongsTo a s \Biconditional List.test.any (\fun (b : A) . a == b) (s \into \List[A]) = true.
 Proof.
   intros A R D a s.
   ipso (Biconditional.Law.reflexivity _).
@@ -363,7 +377,7 @@ Qed.
 (* Menge.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (s : T A),
-      belongs_to a s = true \Biconditional a \in s.
+      belongs_to a s = true \Biconditional Proposition.BelongsTo a s.
 Proof.
   intros A R D a s.
   divide et impera; ut supra.
@@ -388,7 +402,7 @@ Module insertion. (* Menge.Law.insertion *)
 Theorem membership
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (b : A)
     (s : T A),
-      b \in insert a s \Biconditional R b a \Disjunction b \in s.
+      Proposition.BelongsTo b (insert a s) \Biconditional R b a \Disjunction Proposition.BelongsTo b s.
 Proof.
   intros A R D a b s.
   match s : T with | introduction l p end.
@@ -404,8 +418,8 @@ Module iteration. (* Menge.Law.insertion.iteration *)
 Theorem membership
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (s0 : T A)
       (k : \List[A]),
-      a \in List.fold.left (\swap insert) s0 k
-      \Biconditional a \in s0 \Disjunction List.test.any (\fun (x : A) . a == x) k = true.
+      Proposition.BelongsTo a (List.fold.left (\swap insert) s0 k)
+      \Biconditional Proposition.BelongsTo a s0 \Disjunction List.test.any (\fun (x : A) . a == x) k = true.
 Proof.
   intros A R D a s0 k.
   let ins : T A -> A -> T A := (\swap insert).
@@ -471,7 +485,7 @@ Theorem membership
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (p : A -> \Bool) (b : A)
       (s : T A),
       (\forall (x : A) (y : A), R x y -> p x = p y) ->
-      b \in filter p s \Biconditional b \in s \Conjunction p b = true.
+      Proposition.BelongsTo b (filter p s) \Biconditional Proposition.BelongsTo b s \Conjunction p b = true.
 Proof.
   intros A R D p b s respectful.
   match s : T with | introduction l q end.
@@ -486,7 +500,7 @@ Module removing. (* Menge.Law.removing *)
 Theorem membership
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (b : A)
     (s : T A),
-      b \in remove a s \Biconditional b \in s \Conjunction (\neg (R b a)).
+      Proposition.BelongsTo b (remove a s) \Biconditional Proposition.BelongsTo b s \Conjunction (\neg (R b a)).
 Proof.
   intros A R D a b s.
   lemma respectful : \forall (x : A) (y : A), R x y -> (a =/= x) = (a =/= y).
@@ -533,7 +547,7 @@ Module union. (* Menge.Law.union *)
 Theorem membership
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (b : A) (s : T A)
     (t : T A),
-      b \in union s t \Biconditional b \in s \Disjunction b \in t.
+      Proposition.BelongsTo b (union s t) \Biconditional Proposition.BelongsTo b s \Disjunction Proposition.BelongsTo b t.
 Proof.
   intros A R D b s t.
   ipso (insertion.iteration.membership b s (t \into \List[A])).
@@ -543,7 +557,7 @@ Qed.
 Theorem supremum
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A)
       (u : T A),
-      union s t \included_in u \Biconditional (s \included_in u \Conjunction t \included_in u).
+      Proposition.IncludedIn (union s t) u \Biconditional (Proposition.IncludedIn s u \Conjunction Proposition.IncludedIn t u).
 Proof.
   intros A R D s t u.
   divide et impera.
@@ -570,7 +584,7 @@ Module intersection. (* Menge.Law.intersection *)
 Theorem membership
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (b : A) (s : T A)
     (t : T A),
-      b \in intersection s t \Biconditional b \in s \Conjunction b \in t.
+      Proposition.BelongsTo b (intersection s t) \Biconditional Proposition.BelongsTo b s \Conjunction Proposition.BelongsTo b t.
 Proof.
   intros A R D b s t.
   let proof respectful
@@ -582,8 +596,8 @@ Qed.
 Theorem infimum
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A)
       (u : T A),
-      u \included_in intersection s t
-      \Biconditional (u \included_in s \Conjunction u \included_in t).
+      Proposition.IncludedIn u (intersection s t)
+      \Biconditional (Proposition.IncludedIn u s \Conjunction Proposition.IncludedIn u t).
 Proof.
   intros A R D s t u.
   divide et impera.
@@ -615,9 +629,8 @@ Module over. (* Menge.Law.intersection.left.distributivity.over *)
 Lemma union
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A)
       (u : T A),
-      intersection s (union t u) \included_in union (intersection s t) (intersection s u)
-      \Conjunction union (intersection s t) (intersection s u)
-                    \included_in intersection s (union t u).
+      Proposition.IncludedIn (intersection s (union t u)) (union (intersection s t) (intersection s u))
+      \Conjunction Proposition.IncludedIn (union (intersection s t) (intersection s u)) (intersection s (union t u)).
 Proof.
   intros A R D s t u.
   divide et impera.
@@ -661,7 +674,7 @@ Module difference. (* Menge.Law.difference *)
 Theorem membership
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (b : A) (s : T A)
     (t : T A),
-      b \in difference s t \Biconditional b \in s \Conjunction b \notin t.
+      Proposition.BelongsTo b (difference s t) \Biconditional Proposition.BelongsTo b s \Conjunction (\neg (Proposition.BelongsTo b t)).
 Proof.
   intros A R D b s t.
   let proof respectful
@@ -687,7 +700,7 @@ Module inclusion. (* Menge.Law.inclusion *)
 Theorem specification
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}
       (s : T A) (t : T A),
-      s \included_in t \Biconditional (\forall (a : A), a \in s -> a \in t).
+      Proposition.IncludedIn s t \Biconditional (\forall (a : A), Proposition.BelongsTo a s -> Proposition.BelongsTo a t).
 Proof.
   intros A R D s t.
   ipso (Biconditional.Law.reflexivity _).
@@ -700,7 +713,7 @@ Lemma listing
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (l : \List[A])
     (t : T A),
       List.test.all (\fun (a : A) . belongs_to a t) l = true
-      \Biconditional (\forall (a : A), List.test.any (\fun (x : A) . a == x) l = true -> a \in t).
+      \Biconditional (\forall (a : A), List.test.any (\fun (x : A) . a == x) l = true -> Proposition.BelongsTo a t).
 Proof.
   intros A R D l t.
   match l with | Nil | Cons x (l' by IH) end by List.induction.
@@ -726,7 +739,7 @@ Proof.
         ipso (trans (membership.respect a x t r), mx).
       * ipso (all a al).
     + intro h.
-      lemma mx : x \in t.
+      lemma mx : Proposition.BelongsTo x t.
       {
         let proof o
           := Bool.Law.or.truth.specification (x == x)
@@ -738,7 +751,7 @@ Proof.
       {
         lemma below
           : \forall (a : A),
-              List.test.any (\fun (y : A) . a == y) l' = true -> a \in t.
+              List.test.any (\fun (y : A) . a == y) l' = true -> Proposition.BelongsTo a t.
         {
           intros a al.
           let proof o
@@ -755,7 +768,7 @@ Qed.
 (* Menge.Law.inclusion.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A),
-      included_in s t = true \Biconditional s \included_in t.
+      included_in s t = true \Biconditional Proposition.IncludedIn s t.
 Proof.
   intros A R D s t.
   ipso (inclusion.listing (s \into \List[A]) t).
@@ -764,7 +777,7 @@ Qed.
 (* Menge.Law.inclusion.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A),
-      s \included_in s.
+      Proposition.IncludedIn s s.
 Proof.
   intros A R D s.
   ut supra.
@@ -774,7 +787,7 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A) (t : T A)
       (u : T A),
-      s \included_in t -> t \included_in u -> s \included_in u.
+      Proposition.IncludedIn s t -> Proposition.IncludedIn t u -> Proposition.IncludedIn s u.
 Proof.
   intros A R D s t u st tu.
   intros a c.
@@ -784,7 +797,7 @@ Qed.
 (* Menge.Law.inclusion.bottom *)
 Theorem bottom
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (s : T A),
-      \empty \included_in s.
+      Proposition.IncludedIn \empty s.
 Proof.
   intros A R D s.
   intros a c.
@@ -853,12 +866,12 @@ Proof.
     ipso (Bool.Law.truth.extensionality _ _ ((sti a) \iff (tsi a))).
   - intro e.
     unfold Proposition.Equivalent in e.
-    lemma sti : s \included_in t.
+    lemma sti : Proposition.IncludedIn s t.
     {
       intros a c.
       ipso (trans (symm (e a)), c).
     }
-    lemma tsi : t \included_in s.
+    lemma tsi : Proposition.IncludedIn t s.
     {
       intros a c.
       ipso (trans (e a), c).
@@ -958,7 +971,7 @@ Qed.
 (* Menge.Law.conversion.bool.inclusion *)
 Theorem inclusion
   : \forall (s : T \Unit) (t : T \Unit),
-      s \included_in t \Biconditional ((s \into \Bool) \implies (t \into \Bool)) = true.
+      Proposition.IncludedIn s t \Biconditional ((s \into \Bool) \implies (t \into \Bool)) = true.
 Proof.
   intros s t.
   lemma computation

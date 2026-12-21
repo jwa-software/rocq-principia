@@ -198,25 +198,59 @@ Definition included_in
   | Menge.Avl.introduction m1, Menge.Avl.introduction m2 => Map.Avl.included_in m1 m2
   end.
 
+Module Proposition. (* Menge.Avl.Proposition *)
+
 (* [a] is an element of [s], which [belongs_to] decides. *)
+(* Menge.Avl.Proposition.BelongsTo *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+ *    A -> Avl A -> \Prop]
+ *)
+Definition BelongsTo :=
+  \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (a : A) (s : Avl A) .
+    belongs_to a s = true.
+
+#[global]
+Arguments BelongsTo : simpl never.
+
+(* Every element of [s] is in [t]. *)
+(* Menge.Avl.Proposition.IncludedIn *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+ *    Avl A -> Avl A -> \Prop]
+ *)
+Definition IncludedIn :=
+  \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (s : Avl A) (t : Avl A) .
+    \forall (a : A), Proposition.BelongsTo a s -> Proposition.BelongsTo a t.
+
+#[global]
+Arguments IncludedIn : simpl never.
+
+(* [s] and [t] hold the same elements. *)
+(* Menge.Avl.Proposition.Equivalent *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *   Ordered R -> Menge.Avl A -> Menge.Avl A -> \Prop]
+ *)
+Definition Equivalent
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A)
+      (t : Avl A) .
+  \forall (a : A), Proposition.BelongsTo a s \Biconditional Proposition.BelongsTo a t.
+
+End Proposition. (* Menge.Avl.Proposition *)
+
 #[export]
 Instance Menge_Avl_membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Membership (Avl A) A :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Membership.BelongsTo :=
-          \fun (a : A) (s : Avl A) .
-            belongs_to a s = true |}).
+    ({| Membership.BelongsTo := @Proposition.BelongsTo A E R O |}).
 
-(* Every element of [s] is in [t]. *)
 #[export]
 Instance Menge_Avl_inclusion
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Inclusion (Avl A) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Inclusion.IncludedIn :=
-          \fun (s : Avl A) (t : Avl A) .
-            \forall (a : A), a \in s -> a \in t |}).
+    ({| Inclusion.IncludedIn := @Proposition.IncludedIn A E R O |}).
 
 (* The elements of [s] or of [t]. *)
 (* Menge.Avl.union *)
@@ -354,20 +388,6 @@ Definition ceiling
   | Menge.Avl.introduction m => \pi_1 \map (Map.Avl.ceiling a m)
   end.
 
-Module Proposition. (* Menge.Avl.Proposition *)
-
-(* [s] and [t] hold the same elements. *)
-(* Menge.Avl.Proposition.Equivalent *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *   Ordered R -> Menge.Avl A -> Menge.Avl A -> \Prop]
- *)
-Definition Equivalent
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A)
-      (t : Avl A) .
-  \forall (a : A), a \in s \Biconditional a \in t.
-
-End Proposition. (* Menge.Avl.Proposition *)
-
 (* Whether [s] and [t] hold the same elements. *)
 (* Menge.Avl.equal_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
@@ -418,7 +438,7 @@ Module Law. (* Menge.Avl.Law *)
 Lemma membership_retrieval
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (m : Map.Avl A \Unit),
-      a \in m \Biconditional Map.Avl.find a m = Some Unit.introduction.
+      Map.Avl.Proposition.BelongsTo a m \Biconditional Map.Avl.find a m = Some Unit.introduction.
 Proof.
   intros A E R O a m.
   let proof r := Map.Avl.Law.membership.specification a m.
@@ -442,7 +462,7 @@ Module empty. (* Menge.Avl.Law.empty *)
 (* Menge.Avl.Law.empty.membership *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A),
-      a \notin (\empty : T _).
+      \neg (Proposition.BelongsTo a (\empty : T _)).
 Proof.
   intros A E R O a.
   intro c.
@@ -459,7 +479,7 @@ Module membership. (* Menge.Avl.Law.membership *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : Avl A),
-      belongs_to a s = true \Biconditional a \in s.
+      belongs_to a s = true \Biconditional Proposition.BelongsTo a s.
 Proof.
   intros A E R O a s.
   divide et impera; ut supra.
@@ -473,7 +493,7 @@ Module insertion. (* Menge.Avl.Law.insertion *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (b : A) (s : Avl A),
-      b \in insert a s \Biconditional b = a \Disjunction b \in s.
+      Proposition.BelongsTo b (insert a s) \Biconditional b = a \Disjunction Proposition.BelongsTo b s.
 Proof.
   intros A E R O a b s.
   match s : Avl with | introduction m end.
@@ -513,8 +533,8 @@ Module iteration. (* Menge.Avl.Law.insertion.iteration *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s0 : Avl A) (k : \List[A]),
-      a \in List.fold.left (\swap insert) s0 k
-      \Biconditional a \in s0 \Disjunction a \in k.
+      Proposition.BelongsTo a (List.fold.left (\swap insert) s0 k)
+      \Biconditional Proposition.BelongsTo a s0 \Disjunction List.Proposition.BelongsTo a k.
 Proof.
   intros A E R O a s0 k.
   let ins : Avl A -> A -> Avl A := (\swap insert).
@@ -570,7 +590,7 @@ Module filtering. (* Menge.Avl.Law.filtering *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (p : A -> \Bool) (b : A) (s : Avl A),
-      b \in filter p s \Biconditional b \in s \Conjunction p b = true.
+      Proposition.BelongsTo b (filter p s) \Biconditional Proposition.BelongsTo b s \Conjunction p b = true.
 Proof.
   intros A E R O p b s.
   match s : Avl with | introduction m end.
@@ -621,7 +641,7 @@ Module removing. (* Menge.Avl.Law.removing *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (b : A) (s : Avl A),
-      b \in remove a s \Biconditional b \in s \Conjunction (\neg (b = a)).
+      Proposition.BelongsTo b (remove a s) \Biconditional Proposition.BelongsTo b s \Conjunction (\neg (b = a)).
 Proof.
   intros A E R O a b s.
   match s : Avl with | introduction m end.
@@ -658,7 +678,7 @@ Module union. (* Menge.Avl.Law.union *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (b : A) (s : Avl A) (t : Avl A),
-      b \in union s t \Biconditional b \in s \Disjunction b \in t.
+      Proposition.BelongsTo b (union s t) \Biconditional Proposition.BelongsTo b s \Disjunction Proposition.BelongsTo b t.
 Proof.
   intros A E R O b s t.
   match s : Avl with | introduction m1 end.
@@ -670,7 +690,7 @@ Qed.
 Theorem supremum
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A) (u : Avl A),
-      union s t \included_in u \Biconditional (s \included_in u \Conjunction t \included_in u).
+      Proposition.IncludedIn (union s t) u \Biconditional (Proposition.IncludedIn s u \Conjunction Proposition.IncludedIn t u).
 Proof.
   intros A E R O s t u.
   divide et impera.
@@ -721,7 +741,7 @@ Module intersection. (* Menge.Avl.Law.intersection *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (b : A) (s : Avl A) (t : Avl A),
-      b \in intersection s t \Biconditional b \in s \Conjunction b \in t.
+      Proposition.BelongsTo b (intersection s t) \Biconditional Proposition.BelongsTo b s \Conjunction Proposition.BelongsTo b t.
 Proof.
   intros A E R O b s t.
   match s : Avl with | introduction m1 end.
@@ -733,8 +753,8 @@ Qed.
 Theorem infimum
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A) (u : Avl A),
-      u \included_in intersection s t
-      \Biconditional (u \included_in s \Conjunction u \included_in t).
+      Proposition.IncludedIn u (intersection s t)
+      \Biconditional (Proposition.IncludedIn u s \Conjunction Proposition.IncludedIn u t).
 Proof.
   intros A E R O s t u.
   divide et impera.
@@ -788,9 +808,8 @@ Module over. (* Menge.Avl.Law.intersection.left.distributivity.over *)
 Theorem union
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A) (u : Avl A),
-      intersection s (union t u) \included_in union (intersection s t) (intersection s u)
-      \Conjunction union (intersection s t) (intersection s u)
-                    \included_in intersection s (union t u).
+      Proposition.IncludedIn (intersection s (union t u)) (union (intersection s t) (intersection s u))
+      \Conjunction Proposition.IncludedIn (union (intersection s t) (intersection s u)) (intersection s (union t u)).
 Proof.
   intros A E R O s t u.
   divide et impera.
@@ -834,7 +853,7 @@ Module difference. (* Menge.Avl.Law.difference *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (b : A) (s : Avl A) (t : Avl A),
-      b \in difference s t \Biconditional b \in s \Conjunction b \notin t.
+      Proposition.BelongsTo b (difference s t) \Biconditional Proposition.BelongsTo b s \Conjunction (\neg (Proposition.BelongsTo b t)).
 Proof.
   intros A E R O b s t.
   let proof f := filtering.membership (\fun (a : A) . \not (belongs_to a t)) b s.
@@ -844,7 +863,7 @@ Proof.
     modus aequans f, h |- both.
     match both with | c nb end.
     modus aequans n, nb |- fb.
-    lemma absent : b \notin t.
+    lemma absent : \neg (Proposition.BelongsTo b t).
     {
       intro ct.
       let proof tb
@@ -881,7 +900,7 @@ Proof.
   - intro c.
     modus aequans l, c |- d.
     match d with | cs nt end.
-    lemma nt' : b \notin t'.
+    lemma nt' : \neg (Proposition.BelongsTo b t').
     {
       intro ct.
       let proof falso := nt (modus aequans (et b), ct).
@@ -891,7 +910,7 @@ Proof.
   - intro c.
     modus aequans r, c |- d.
     match d with | cs nt end.
-    lemma nt' : b \notin t.
+    lemma nt' : \neg (Proposition.BelongsTo b t).
     {
       intro ct.
       let proof falso := nt (modus aequans (et b), ct).
@@ -926,7 +945,7 @@ End into. (* Menge.Avl.Law.conversion.into *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : Avl A),
-      a \in s \Biconditional a \in (s \into \List[A]).
+      Proposition.BelongsTo a s \Biconditional List.Proposition.BelongsTo a (s \into \List[A]).
 Proof.
   intros A E R O a s.
   match s : Avl with | introduction m end.
@@ -962,7 +981,7 @@ Theorem congruence
 Proof.
   intros A E R O s t h.
   lemma same
-    : \forall (a : A), a \in (s \into \List[A]) \Biconditional a \in (t \into \List[A]).
+    : \forall (a : A), List.Proposition.BelongsTo a (s \into \List[A]) \Biconditional List.Proposition.BelongsTo a (t \into \List[A]).
   {
     intro a.
     ipso
@@ -983,7 +1002,7 @@ Module list. (* Menge.Avl.Law.conversion.list *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (l : \List[A]),
-      a \in (l \into Avl A) \Biconditional a \in l.
+      Proposition.BelongsTo a (l \into Avl A) \Biconditional List.Proposition.BelongsTo a l.
 Proof.
   intros A E R O a l.
   let proof i := insertion.iteration.membership a \empty l.
@@ -1027,8 +1046,8 @@ Module inclusion. (* Menge.Avl.Law.inclusion *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A),
-      s \included_in t
-      \Biconditional (\forall (a : A), a \in s -> a \in t).
+      Proposition.IncludedIn s t
+      \Biconditional (\forall (a : A), Proposition.BelongsTo a s -> Proposition.BelongsTo a t).
 Proof.
   intros A E R O s t.
   ipso (Biconditional.Law.reflexivity _).
@@ -1038,7 +1057,7 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A),
-      included_in s t = true \Biconditional s \included_in t.
+      included_in s t = true \Biconditional Proposition.IncludedIn s t.
 Proof.
   intros A E R O s t.
   match s : Avl with | introduction m1 end.
@@ -1051,7 +1070,7 @@ Proof.
     let proof f := modus aequans (membership_retrieval a m1), c.
     ipso (modus aequans (membership_retrieval a m2), (i a Unit.introduction f)).
   - intro h.
-    lemma i : m1 \included_in m2.
+    lemma i : Map.Avl.Proposition.IncludedIn m1 m2.
     {
       intros a u f.
       match u : Unit with | introduction end.
@@ -1064,7 +1083,7 @@ Qed.
 (* Menge.Avl.Law.inclusion.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A),
-      s \included_in s.
+      Proposition.IncludedIn s s.
 Proof.
   intros A E R O s.
   intros a c.
@@ -1075,7 +1094,7 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : Avl A) (t : Avl A) (u : Avl A),
-      s \included_in t -> t \included_in u -> s \included_in u.
+      Proposition.IncludedIn s t -> Proposition.IncludedIn t u -> Proposition.IncludedIn s u.
 Proof.
   intros A E R O s t u st tu.
   intros a c.
@@ -1085,7 +1104,7 @@ Qed.
 (* Menge.Avl.Law.inclusion.bottom *)
 Theorem bottom
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : Avl A),
-      \empty \included_in s.
+      Proposition.IncludedIn \empty s.
 Proof.
   intros A E R O s.
   intros a c.
@@ -1105,7 +1124,7 @@ Proof.
   intros A E R O s.
   unfold Proposition.Equivalent in |- *.
   intro a.
-  ipso (Biconditional.Law.reflexivity (a \in s)).
+  ipso (Biconditional.Law.reflexivity (Proposition.BelongsTo a s)).
 Qed.
 
 (* Menge.Avl.Law.equivalence.symmetry *)

@@ -234,9 +234,9 @@ Theorem membership
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (k : K) (v : V) (t : Tree.Avl (K \Product V)) (p : K \Product V),
         Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 t) ->
-        (p \in ((insert k v t) \into Tree.Binary (K \Product V))
+        (Tree.Binary.Proposition.BelongsTo p ((insert k v t) \into Tree.Binary (K \Product V))
           \Biconditional p = (k \product v)
-              \Disjunction (p \in (t \into Tree.Binary (K \Product V))
+              \Disjunction (Tree.Binary.Proposition.BelongsTo p (t \into Tree.Binary (K \Product V))
                 \Conjunction (\neg (\pi_1 p = k)))).
 Proof.
   intros K V E R O k v t p.
@@ -495,8 +495,8 @@ Theorem membership
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (k : K) (t : Tree.Avl (K \Product V)) (p : K \Product V),
         Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 t) ->
-        (p \in ((remove k t) \into Tree.Binary (K \Product V))
-          \Biconditional p \in (t \into Tree.Binary (K \Product V))
+        (Tree.Binary.Proposition.BelongsTo p ((remove k t) \into Tree.Binary (K \Product V))
+          \Biconditional Tree.Binary.Proposition.BelongsTo p (t \into Tree.Binary (K \Product V))
             \Conjunction (\neg (\pi_1 p = k))).
 Proof.
   intros K V E R O k t p.
@@ -679,7 +679,7 @@ Theorem specification
       (k : K) (v : V) (t : Tree.Avl (K \Product V)),
         Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 t) ->
         (find k t = Some v
-          \Biconditional (k \product v) \in (t \into Tree.Binary (K \Product V))).
+          \Biconditional Tree.Binary.Proposition.BelongsTo (k \product v) (t \into Tree.Binary (K \Product V))).
 Proof.
   intros K V E R O k v t.
   match t with | Leaf | Node (l by IHl) b (r by IHr) h end by Tree.Avl.induction.
@@ -860,8 +860,8 @@ Lemma inferior_cut
                       -> Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 w)
                         \Conjunction Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 w))
         \Conjunction (\forall (p : K \Product V),
-                        p \in (w \into Tree.Binary (K \Product V))
-                        \Biconditional p \in (u \into Tree.Binary (K \Product V))
+                        Tree.Binary.Proposition.BelongsTo p (w \into Tree.Binary (K \Product V))
+                        \Biconditional Tree.Binary.Proposition.BelongsTo p (u \into Tree.Binary (K \Product V))
                             \Conjunction Interval.Endpoint.Proposition.Inferior R b (\pi_1 p)).
 Proof.
   intros K V E R O b u w o e.
@@ -910,8 +910,8 @@ Proof.
     + simpl.
       lemma members
         : \forall (p : K \Product V),
-            p \in (s2 \into Tree.Binary (K \Product V))
-            \Biconditional p \in (u \into Tree.Binary (K \Product V))
+            Tree.Binary.Proposition.BelongsTo p (s2 \into Tree.Binary (K \Product V))
+            \Biconditional Tree.Binary.Proposition.BelongsTo p (u \into Tree.Binary (K \Product V))
                 \Conjunction Interval.Endpoint.Proposition.Inferior R (Interval.Endpoint.Closed a)
                               (\pi_1 p).
       {
@@ -970,8 +970,8 @@ Proof.
       }
       lemma members
         : \forall (p : K \Product V),
-            p \in ((insert kq vq s2) \into Tree.Binary (K \Product V))
-            \Biconditional p \in (u \into Tree.Binary (K \Product V))
+            Tree.Binary.Proposition.BelongsTo p ((insert kq vq s2) \into Tree.Binary (K \Product V))
+            \Biconditional Tree.Binary.Proposition.BelongsTo p (u \into Tree.Binary (K \Product V))
                 \Conjunction Interval.Endpoint.Proposition.Inferior R (Interval.Endpoint.Closed a)
                               (\pi_1 p).
       {
@@ -1025,8 +1025,8 @@ Proof.
   - match z with | NegativeInfinity | Finite a | PositiveInfinity end.
       + lemma members
         : \forall (p : K \Product V),
-            p \in (u \into Tree.Binary (K \Product V))
-            \Biconditional p \in (u \into Tree.Binary (K \Product V))
+            Tree.Binary.Proposition.BelongsTo p (u \into Tree.Binary (K \Product V))
+            \Biconditional Tree.Binary.Proposition.BelongsTo p (u \into Tree.Binary (K \Product V))
                 \Conjunction Interval.Endpoint.Proposition.Inferior R (Interval.Endpoint.Open \ninf)
                               (\pi_1 p).
       {
@@ -1089,8 +1089,8 @@ Proof.
       }
       lemma members
         : \forall (p : K \Product V),
-            p \in (s2 \into Tree.Binary (K \Product V))
-            \Biconditional p \in (u \into Tree.Binary (K \Product V))
+            Tree.Binary.Proposition.BelongsTo p (s2 \into Tree.Binary (K \Product V))
+            \Biconditional Tree.Binary.Proposition.BelongsTo p (u \into Tree.Binary (K \Product V))
                 \Conjunction Interval.Endpoint.Proposition.Inferior R (Interval.Endpoint.Open (Finite a))
                               (\pi_1 p).
       {
@@ -1110,8 +1110,8 @@ Proof.
       ipso (o2 \conj (shape \conj members)).
     + lemma members
         : \forall (p : K \Product V),
-            p \in ((@Tree.Avl.Leaf (K \Product V)) \into Tree.Binary (K \Product V))
-            \Biconditional p \in (u \into Tree.Binary (K \Product V))
+            Tree.Binary.Proposition.BelongsTo p ((@Tree.Avl.Leaf (K \Product V)) \into Tree.Binary (K \Product V))
+            \Biconditional Tree.Binary.Proposition.BelongsTo p (u \into Tree.Binary (K \Product V))
                 \Conjunction Interval.Endpoint.Proposition.Inferior R (Interval.Endpoint.Open \pinf)
                               (\pi_1 p).
       {
@@ -1163,8 +1163,8 @@ Lemma superior_cut
                       -> Tree.Avl.Proposition.Measured (Tree.Avl.map \pi_1 w)
                         \Conjunction Tree.Avl.Proposition.Balanced (Tree.Avl.map \pi_1 w))
         \Conjunction (\forall (p : K \Product V),
-                        p \in (w \into Tree.Binary (K \Product V))
-                        \Biconditional p \in (u \into Tree.Binary (K \Product V))
+                        Tree.Binary.Proposition.BelongsTo p (w \into Tree.Binary (K \Product V))
+                        \Biconditional Tree.Binary.Proposition.BelongsTo p (u \into Tree.Binary (K \Product V))
                             \Conjunction Interval.Endpoint.Proposition.Superior R b (\pi_1 p)).
 Proof.
   intros K V E R O b u w o e.
@@ -1213,8 +1213,8 @@ Proof.
     + simpl.
       lemma members
         : \forall (p : K \Product V),
-            p \in (s1 \into Tree.Binary (K \Product V))
-            \Biconditional p \in (u \into Tree.Binary (K \Product V))
+            Tree.Binary.Proposition.BelongsTo p (s1 \into Tree.Binary (K \Product V))
+            \Biconditional Tree.Binary.Proposition.BelongsTo p (u \into Tree.Binary (K \Product V))
                 \Conjunction Interval.Endpoint.Proposition.Superior R (Interval.Endpoint.Closed c)
                               (\pi_1 p).
       {
@@ -1273,8 +1273,8 @@ Proof.
       }
       lemma members
         : \forall (p : K \Product V),
-            p \in ((insert kq vq s1) \into Tree.Binary (K \Product V))
-            \Biconditional p \in (u \into Tree.Binary (K \Product V))
+            Tree.Binary.Proposition.BelongsTo p ((insert kq vq s1) \into Tree.Binary (K \Product V))
+            \Biconditional Tree.Binary.Proposition.BelongsTo p (u \into Tree.Binary (K \Product V))
                 \Conjunction Interval.Endpoint.Proposition.Superior R (Interval.Endpoint.Closed c)
                               (\pi_1 p).
       {
@@ -1328,8 +1328,8 @@ Proof.
   - match z with | NegativeInfinity | Finite c | PositiveInfinity end.
     + lemma members
         : \forall (p : K \Product V),
-            p \in ((@Tree.Avl.Leaf (K \Product V)) \into Tree.Binary (K \Product V))
-            \Biconditional p \in (u \into Tree.Binary (K \Product V))
+            Tree.Binary.Proposition.BelongsTo p ((@Tree.Avl.Leaf (K \Product V)) \into Tree.Binary (K \Product V))
+            \Biconditional Tree.Binary.Proposition.BelongsTo p (u \into Tree.Binary (K \Product V))
                 \Conjunction Interval.Endpoint.Proposition.Superior R (Interval.Endpoint.Open \ninf)
                               (\pi_1 p).
       {
@@ -1391,8 +1391,8 @@ Proof.
       }
       lemma members
         : \forall (p : K \Product V),
-            p \in (s1 \into Tree.Binary (K \Product V))
-            \Biconditional p \in (u \into Tree.Binary (K \Product V))
+            Tree.Binary.Proposition.BelongsTo p (s1 \into Tree.Binary (K \Product V))
+            \Biconditional Tree.Binary.Proposition.BelongsTo p (u \into Tree.Binary (K \Product V))
                 \Conjunction Interval.Endpoint.Proposition.Superior R (Interval.Endpoint.Open (Finite c))
                               (\pi_1 p).
       {
@@ -1412,8 +1412,8 @@ Proof.
       ipso (o1 \conj (shape \conj members)).
       + lemma members
         : \forall (p : K \Product V),
-            p \in (u \into Tree.Binary (K \Product V))
-            \Biconditional p \in (u \into Tree.Binary (K \Product V))
+            Tree.Binary.Proposition.BelongsTo p (u \into Tree.Binary (K \Product V))
+            \Biconditional Tree.Binary.Proposition.BelongsTo p (u \into Tree.Binary (K \Product V))
                 \Conjunction Interval.Endpoint.Proposition.Superior R (Interval.Endpoint.Open \pinf)
                               (\pi_1 p).
       {
@@ -1472,9 +1472,9 @@ Theorem membership
   : \forall {K : \Universe} {V : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (i : Interval K) (t : Tree.Avl (K \Product V)) (p : K \Product V),
         Tree.Avl.Proposition.Ordered R (Tree.Avl.map \pi_1 t) ->
-        (p \in ((restrict i t) \into Tree.Binary (K \Product V))
-          \Biconditional p \in (t \into Tree.Binary (K \Product V))
-              \Conjunction (\pi_1 p) \in i).
+        (Tree.Binary.Proposition.BelongsTo p ((restrict i t) \into Tree.Binary (K \Product V))
+          \Biconditional Tree.Binary.Proposition.BelongsTo p (t \into Tree.Binary (K \Product V))
+              \Conjunction Interval.Proposition.BelongsTo (\pi_1 p) i).
 Proof.
   intros K V E R O i t p o.
   let proof lower := inferior_cut (Interval.inferior i) t _ o (Identity.reflexivity _).
@@ -1712,7 +1712,47 @@ Definition included_in
       end)
     (m1 \into \List[K \Product V]).
 
+Module Proposition. (* Map.Avl.Proposition *)
+
 (* [k] is a key of [m], which [belongs_to] decides. *)
+(* Map.Avl.Proposition.BelongsTo *)
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe},
+ *    K -> Avl K V -> \Prop]
+ *)
+Definition BelongsTo :=
+  \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+      (k : K) (m : Avl K V) .
+    belongs_to k m = true.
+
+#[global]
+Arguments BelongsTo : simpl never.
+
+(* Every pair of [m1] is a pair of [m2]: [m1] is a submap of [m2]. *)
+(* Map.Avl.Proposition.IncludedIn *)
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe},
+ *    Avl K V -> Avl K V -> \Prop]
+ *)
+Definition IncludedIn :=
+  \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
+      (m1 : Avl K V) (m2 : Avl K V) .
+    \forall (k : K) (v : V), find k m1 = Some v -> find k m2 = Some v.
+
+#[global]
+Arguments IncludedIn : simpl never.
+
+(* The same value, or none, at every key: the maps hold the same pairs. *)
+(* Map.Avl.Proposition.Equivalent *)
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
+ *   Ordered R -> \forall {V : \Universe}, Avl K V -> Avl K V -> \Prop]
+ *)
+Definition Equivalent
+  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe}
+                          (m1 : Avl K V) (m2 : Avl K V) .
+  \forall (k : K), find k m1 = find k m2.
+
+End Proposition. (* Map.Avl.Proposition *)
+
 #[export]
 Instance Map_Avl_membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
@@ -1720,9 +1760,16 @@ Instance Map_Avl_membership
       Membership (Avl K V) K :=
   \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
       (V : \Universe) .
-    ({| Membership.BelongsTo :=
-          \fun (k : K) (m : Avl K V) .
-            belongs_to k m = true |}).
+    ({| Membership.BelongsTo := @Proposition.BelongsTo K E R O V |}).
+
+#[export]
+Instance Map_Avl_inclusion
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      {V : \Universe},
+      Inclusion (Avl K V) :=
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
+      (V : \Universe) .
+    ({| Inclusion.IncludedIn := @Proposition.IncludedIn K E R O V |}).
 
 (* The number of keys. *)
 (* Map.Avl.size *)
@@ -1881,33 +1928,6 @@ Definition equal_to
   List.equal_to (Product.equal_to ((==) \product (==)))
     (m1 \into \List[K \Product V]) (m2 \into \List[K \Product V]).
 
-Module Proposition. (* Map.Avl.Proposition *)
-
-(* The same value, or none, at every key: the maps hold the same pairs. *)
-(* Map.Avl.Proposition.Equivalent *)
-(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
- *   Ordered R -> \forall {V : \Universe}, Avl K V -> Avl K V -> \Prop]
- *)
-Definition Equivalent
-  := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      {V : \Universe}
-                          (m1 : Avl K V) (m2 : Avl K V) .
-  \forall (k : K), find k m1 = find k m2.
-
-End Proposition. (* Map.Avl.Proposition *)
-
-(* Every pair of [m1] is a pair of [m2]: [m1] is a submap of [m2]. *)
-#[export]
-Instance Map_Avl_inclusion
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
-      {V : \Universe},
-      Inclusion (Avl K V) :=
-  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
-      (V : \Universe) .
-    ({| Inclusion.IncludedIn :=
-          \fun (m1 : Avl K V) (m2 : Avl K V) .
-            \forall (k : K) (v : V), find k m1 = Some v -> find k m2 = Some v |}).
-
 (* A map iterates over its pairs in increasing order of their keys. *)
 #[export]
 Instance Map_Avl_iterable
@@ -2024,7 +2044,7 @@ Theorem specification
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
     (k : K)
       (m : Avl K V),
-      k \in m \Biconditional (\forsome (v : V), find k m = Some v).
+      Proposition.BelongsTo k m \Biconditional (\forsome (v : V), find k m = Some v).
 Proof.
   intros K E R O V k m.
   lemma decided
@@ -2052,7 +2072,7 @@ Theorem absence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
     (k : K)
       (m : Avl K V),
-      k \notin m \Biconditional find k m = None.
+      \neg (Proposition.BelongsTo k m) \Biconditional find k m = None.
 Proof.
   intros K E R O V k m.
   divide et impera.
@@ -2076,7 +2096,7 @@ Theorem reflection
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
     (k : K)
       (m : Avl K V),
-      belongs_to k m = true \Biconditional k \in m.
+      belongs_to k m = true \Biconditional Proposition.BelongsTo k m.
 Proof.
   intros K E R O V k m.
   ipso (Biconditional.Law.reflexivity _).
@@ -2173,7 +2193,7 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (j : K) (k : K) (v : V) (m : Avl K V),
-      j \in insert (k \product v) m \Biconditional j = k \Disjunction j \in m.
+      Proposition.BelongsTo j (insert (k \product v) m) \Biconditional j = k \Disjunction Proposition.BelongsTo j m.
 Proof.
   intros K E V R O j k v m.
   lemma decided
@@ -2279,7 +2299,7 @@ Module size. (* Map.Avl.Law.insertion.size *)
 Theorem growth
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m : Avl K V),
-      k \notin m -> \cardinality (insert (k \product v) m) = (\increment (\cardinality m)).
+      \neg (Proposition.BelongsTo k m) -> \cardinality (insert (k \product v) m) = (\increment (\cardinality m)).
 Proof.
   intros K E V R O k v m e.
   modus aequans (Bool.Law.falsity.specification (belongs_to k m)), e |- missing.
@@ -2310,7 +2330,7 @@ Qed.
 Theorem invariance
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m : Avl K V),
-      k \in m -> \cardinality (insert (k \product v) m) = \cardinality m.
+      Proposition.BelongsTo k m -> \cardinality (insert (k \product v) m) = \cardinality m.
 Proof.
   intros K E V R O k v m e.
   let proof found
@@ -2349,7 +2369,7 @@ Module iteration. (* Map.Avl.Law.insertion.iteration *)
 Theorem absence
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (m0 : Avl K V) (l : \List[K \Product V]),
-      (\forall (v : V), \neg ((k \product v) \in l)%list) ->
+      (\forall (v : V), \neg (List.Proposition.BelongsTo (k \product v) l)%list) ->
       find k
         (List.fold.left
           (\fun (m : Avl K V) (p : K \Product V) . insert ((\pi_1 p) \product (\pi_2 p)) m)
@@ -2366,18 +2386,18 @@ Proof.
     lemma ne : \neg (k = j).
     {
       intro e.
-      lemma c : ((k \product w) \in ((j \product w) :: l'))%list.
+      lemma c : (List.Proposition.BelongsTo (k \product w) ((j \product w) :: l'))%list.
       {
         leibniz e in |- *.
         ipso ((Identity.reflexivity (j \product w)) \disj _).
       }
       ex (h w c) quodlibet.
     }
-    lemma h' : \forall (v : V), \neg ((k \product v) \in l')%list.
+    lemma h' : \forall (v : V), \neg (List.Proposition.BelongsTo (k \product v) l')%list.
     {
       intro v.
       intro c.
-      lemma c' : ((k \product v) \in ((j \product w) :: l'))%list.
+      lemma c' : (List.Proposition.BelongsTo (k \product v) ((j \product w) :: l'))%list.
       {
         disj _, c.
       }
@@ -2401,7 +2421,7 @@ Theorem presence
         (\fun (p : K \Product V) (q : K \Product V) .
           R (\pi_1 p) (\pi_1 q))
         l ->
-      ((k \product v) \in l)%list ->
+      (List.Proposition.BelongsTo (k \product v) l)%list ->
       find k
         (List.fold.left
           (\fun (m : Avl K V) (p : K \Product V) . insert ((\pi_1 p) \product (\pi_2 p)) m)
@@ -2425,7 +2445,7 @@ Proof.
         -> kj,
         -> vw
         in |- *.
-      lemma none : \forall (u : V), \neg ((j \product u) \in l')%list.
+      lemma none : \forall (u : V), \neg (List.Proposition.BelongsTo (j \product u) l')%list.
       {
         intro u.
         intro cu.
@@ -2452,7 +2472,7 @@ Module extension. (* Map.Avl.Law.extension *)
 Theorem retrieval
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m : Avl K V),
-      k \notin m -> find k (extend (k \product v) m) = Some v.
+      \neg (Proposition.BelongsTo k m) -> find k (extend (k \product v) m) = Some v.
 Proof.
   intros K E V R O k v m t.
   modus aequans (membership.absence k m), t |- none.
@@ -2466,7 +2486,7 @@ Qed.
 Theorem preservation
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m : Avl K V),
-      k \in m -> extend (k \product v) m = m.
+      Proposition.BelongsTo k m -> extend (k \product v) m = m.
 Proof.
   intros K E V R O k v m t.
   match (modus aequans (membership.specification k m), t) with | introduction w found end.
@@ -2494,7 +2514,7 @@ Module size. (* Map.Avl.Law.extension.size *)
 Theorem growth
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m : Avl K V),
-      k \notin m -> \cardinality (extend (k \product v) m) = (\increment (\cardinality m)).
+      \neg (Proposition.BelongsTo k m) -> \cardinality (extend (k \product v) m) = (\increment (\cardinality m)).
 Proof.
   intros K E V R O k v m t.
   let proof g := insertion.size.growth k v m t.
@@ -2508,7 +2528,7 @@ Qed.
 Theorem invariance
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m : Avl K V),
-      k \in m -> \cardinality (extend (k \product v) m) = \cardinality m.
+      Proposition.BelongsTo k m -> \cardinality (extend (k \product v) m) = \cardinality m.
 Proof.
   intros K E V R O k v m t.
   leibniz (preservation k v m t) in |- *.
@@ -2589,7 +2609,7 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (j : K) (k : K) (m : Avl K V),
-      j \in remove k m \Biconditional j \in m \Conjunction (\neg (j = k)).
+      Proposition.BelongsTo j (remove k m) \Biconditional Proposition.BelongsTo j m \Conjunction (\neg (j = k)).
 Proof.
   intros K E V R O j k m.
   lemma decided
@@ -2650,7 +2670,7 @@ Module size. (* Map.Avl.Law.removing.size *)
 Theorem shrinkage
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (m : Avl K V),
-      k \in m -> (\increment (\cardinality (remove k m))) = \cardinality m.
+      Proposition.BelongsTo k m -> (\increment (\cardinality (remove k m))) = \cardinality m.
 Proof.
   intros K E V R O k m e.
   let proof found
@@ -2682,7 +2702,7 @@ Qed.
 Theorem invariance
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (m : Avl K V),
-      k \notin m -> \cardinality (remove k m) = \cardinality m.
+      \neg (Proposition.BelongsTo k m) -> \cardinality (remove k m) = \cardinality m.
 Proof.
   intros K E V R O k m e.
   modus aequans (Bool.Law.falsity.specification (belongs_to k m)), e |- missing.
@@ -2784,7 +2804,7 @@ Qed.
 Theorem retrieval
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m : Avl K V),
-      find k m = Some v \Biconditional ((k \product v) \in (m \into \List[K \Product V]))%list.
+      find k m = Some v \Biconditional (List.Proposition.BelongsTo (k \product v) (m \into \List[K \Product V]))%list.
 Proof.
   intros K E V R O k v m.
   leibniz (conversion1.into.list.factorization m) in |- *.
@@ -2916,7 +2936,7 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (m : Avl K V),
-      k \in m \Biconditional k \in keys.list m.
+      Proposition.BelongsTo k m \Biconditional List.Proposition.BelongsTo k (keys.list m).
 Proof.
   intros K E V R O k m.
   let proof o
@@ -3205,7 +3225,7 @@ Proof.
           = Some v
         \Biconditional find k acc = Some v
             \Conjunction (\forall (w : V),
-                            ((k \product w) \in l)%list -> p k w = true).
+                            (List.Proposition.BelongsTo (k \product w) l)%list -> p k w = true).
   {
     intro l.
     match l with | | q l' by IH end by List.induction.
@@ -3233,7 +3253,7 @@ Proof.
           lemma every
             : \forall (w : V),
                 ((k \product w) = (j \product u)
-                  \Disjunction ((k \product w) \in l')%list)
+                  \Disjunction (List.Proposition.BelongsTo (k \product w) l')%list)
                 -> p k w = true.
           {
             intros w d.
@@ -3251,7 +3271,7 @@ Proof.
           match h with | fa every end.
           lemma rest
             : \forall (w : V),
-                ((k \product w) \in l')%list -> p k w = true.
+                (List.Proposition.BelongsTo (k \product w) l')%list -> p k w = true.
           {
             intros w mk.
             ipso (every w (_ \disj mk)).
@@ -3286,7 +3306,7 @@ Proof.
             lemma every
               : \forall (w : V),
                   ((k \product w) = (j \product u)
-                    \Disjunction ((k \product w) \in l')%list)
+                    \Disjunction (List.Proposition.BelongsTo (k \product w) l')%list)
                   -> p k w = true.
             {
               intros w e.
@@ -3301,7 +3321,7 @@ Proof.
             match h with | fa every end.
             lemma rest
               : \forall (w : V),
-                  ((k \product w) \in l')%list -> p k w = true.
+                  (List.Proposition.BelongsTo (k \product w) l')%list -> p k w = true.
             {
               intros w mk.
               ipso (every w (_ \disj mk)).
@@ -3320,7 +3340,7 @@ Proof.
     match h with | fa pv end.
     lemma every
       : \forall (w : V),
-          ((k \product w) \in (m \into \List[K \Product V]))%list
+          (List.Proposition.BelongsTo (k \product w) (m \into \List[K \Product V]))%list
           -> p k w = true.
     {
       intros w mk.
@@ -3365,7 +3385,7 @@ Lemma tree_vacancy
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (m : Avl K V),
       (\forall (b : K \Product V),
-          b \notin (m \into Tree.Avl (K \Product V) \into Tree.Binary (K \Product V)))
+          \neg (Tree.Binary.Proposition.BelongsTo b (m \into Tree.Avl (K \Product V) \into Tree.Binary (K \Product V))))
       \Biconditional (\forall (k : K), find k m = None).
 Proof.
   intros K E V R O m.
@@ -3448,7 +3468,7 @@ Proof.
     let proof c := modus aequans (search k v), found.
     lemma least'
       : \forall (b : K \Product V),
-          b \in (m \into Tree.Avl (K \Product V) \into Tree.Binary (K \Product V))
+          Tree.Binary.Proposition.BelongsTo b (m \into Tree.Avl (K \Product V) \into Tree.Binary (K \Product V))
           -> Closure.Reflexive R k (\pi_1 b).
     {
       intros b cb.
@@ -3519,7 +3539,7 @@ Proof.
     let proof c := modus aequans (search k v), found.
     lemma greatest'
       : \forall (b : K \Product V),
-          b \in (m \into Tree.Avl (K \Product V) \into Tree.Binary (K \Product V))
+          Tree.Binary.Proposition.BelongsTo b (m \into Tree.Avl (K \Product V) \into Tree.Binary (K \Product V))
           -> Closure.Reflexive R (\pi_1 b) k.
     {
       intros b cb.
@@ -3559,7 +3579,7 @@ Proof.
   - intro above.
     lemma above'
       : \forall (b : K \Product V),
-          b \in (m \into Tree.Avl (K \Product V) \into Tree.Binary (K \Product V))
+          Tree.Binary.Proposition.BelongsTo b (m \into Tree.Avl (K \Product V) \into Tree.Binary (K \Product V))
           -> R k (\pi_1 b).
     {
       intros b cb.
@@ -3610,7 +3630,7 @@ Proof.
     let proof c := modus aequans (search k' v), found.
     lemma between
       : \forall (b : K \Product V),
-          b \in (m \into Tree.Avl (K \Product V) \into Tree.Binary (K \Product V))
+          Tree.Binary.Proposition.BelongsTo b (m \into Tree.Avl (K \Product V) \into Tree.Binary (K \Product V))
           -> R k' (\pi_1 b) -> \neg Closure.Reflexive R (\pi_1 b) k.
     {
       intros b cb g.
@@ -3652,7 +3672,7 @@ Proof.
   - intro below.
     lemma below'
       : \forall (b : K \Product V),
-          b \in (m \into Tree.Avl (K \Product V) \into Tree.Binary (K \Product V))
+          Tree.Binary.Proposition.BelongsTo b (m \into Tree.Avl (K \Product V) \into Tree.Binary (K \Product V))
           -> R (\pi_1 b) k.
     {
       intros b cb.
@@ -3703,7 +3723,7 @@ Proof.
     let proof c := modus aequans (search k' v), found.
     lemma between
       : \forall (b : K \Product V),
-          b \in (m \into Tree.Avl (K \Product V) \into Tree.Binary (K \Product V))
+          Tree.Binary.Proposition.BelongsTo b (m \into Tree.Avl (K \Product V) \into Tree.Binary (K \Product V))
           -> R (\pi_1 b) k' -> \neg Closure.Reflexive R k (\pi_1 b).
     {
       intros b cb g.
@@ -3735,7 +3755,7 @@ Proof.
   intros K E V R O f k m1 m2.
   lemma unvisited
     : \forall (g : K -> V -> V) (i : K) (l : \List[K \Product V]) (acc : Avl K V),
-        (\forall (w : V), \neg ((i \product w) \in l)%list)
+        (\forall (w : V), \neg (List.Proposition.BelongsTo (i \product w) l)%list)
         -> find i
             (List.fold.left
               (\fun (a : Avl K V) (p : K \Product V) .
@@ -3753,19 +3773,19 @@ Proof.
       {
         intro e.
         lemma c
-          : ((i \product w) \in ((j \product w) :: l'))%list.
+          : (List.Proposition.BelongsTo (i \product w) ((j \product w) :: l'))%list.
         {
           leibniz e in |- *.
           ipso ((Identity.reflexivity (j \product w)) \disj _).
         }
         ex (h w c) quodlibet.
       }
-      lemma h' : \forall (u : V), \neg ((i \product u) \in l')%list.
+      lemma h' : \forall (u : V), \neg (List.Proposition.BelongsTo (i \product u) l')%list.
       {
         intro u.
         intro c.
         lemma c'
-          : ((i \product u) \in ((j \product w) :: l'))%list.
+          : (List.Proposition.BelongsTo (i \product u) ((j \product w) :: l'))%list.
         {
           disj _, c.
         }
@@ -3784,7 +3804,7 @@ Proof.
           (\fun (p : K \Product V) (q : K \Product V) .
             R (\pi_1 p) (\pi_1 q))
           l
-        -> ((i \product w) \in l)%list
+        -> (List.Proposition.BelongsTo (i \product w) l)%list
         -> find i
             (List.fold.left
               (\fun (a : Avl K V) (p : K \Product V) .
@@ -3808,7 +3828,7 @@ Proof.
           -> ij,
           -> wu
           in |- *.
-        lemma none : \forall (z : V), \neg ((j \product z) \in l')%list.
+        lemma none : \forall (z : V), \neg (List.Proposition.BelongsTo (j \product z) l')%list.
         {
           intro z.
           intro cz.
@@ -3832,7 +3852,7 @@ Proof.
         end.
   match (find k m2) with | None | Some w end |- found.
   - lemma h
-      : \forall (w : V), \neg ((k \product w) \in (m2 \into \List[K \Product V]))%list.
+      : \forall (w : V), \neg (List.Proposition.BelongsTo (k \product w) (m2 \into \List[K \Product V]))%list.
     {
       intro w.
       intro c.
@@ -3868,7 +3888,7 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) (k : K) (m1 : Avl K V) (m2 : Avl K V),
-      k \in union f m1 m2 \Biconditional k \in m1 \Disjunction k \in m2.
+      Proposition.BelongsTo k (union f m1 m2) \Biconditional Proposition.BelongsTo k m1 \Disjunction Proposition.BelongsTo k m2.
 Proof.
   intros K E V R O f k m1 m2.
   lemma decided
@@ -4002,7 +4022,7 @@ Proof.
   (* A key with no pair in [l] keeps the value it had in [acc]. *)
   lemma unvisited
     : \forall (i : K) (l : \List[K \Product V]) (acc : Avl K V),
-        (\forall (w : V), \neg ((i \product w) \in l)%list)
+        (\forall (w : V), \neg (List.Proposition.BelongsTo (i \product w) l)%list)
         -> find i
             (List.fold.left
               (\fun (a : Avl K V) (p : K \Product V) .
@@ -4022,18 +4042,18 @@ Proof.
       lemma ne : \neg (i = j).
       {
         intro e.
-        lemma c : ((i \product w) \in ((j \product w) :: l'))%list.
+        lemma c : (List.Proposition.BelongsTo (i \product w) ((j \product w) :: l'))%list.
         {
           leibniz e in |- *.
           ipso ((Identity.reflexivity (j \product w)) \disj _).
         }
         ex (h w c) quodlibet.
       }
-      lemma h' : \forall (u : V), \neg ((i \product u) \in l')%list.
+      lemma h' : \forall (u : V), \neg (List.Proposition.BelongsTo (i \product u) l')%list.
       {
         intro u.
         intro c.
-        lemma c' : ((i \product u) \in ((j \product w) :: l'))%list.
+        lemma c' : (List.Proposition.BelongsTo (i \product u) ((j \product w) :: l'))%list.
         {
           disj _, c.
         }
@@ -4054,7 +4074,7 @@ Proof.
         List.Proposition.Sorted
           (\fun (p : K \Product V) (q : K \Product V) . R (\pi_1 p) (\pi_1 q))
           l
-        -> ((i \product w) \in l)%list
+        -> (List.Proposition.BelongsTo (i \product w) l)%list
         -> find i
             (List.fold.left
               (\fun (a : Avl K V) (p : K \Product V) .
@@ -4084,7 +4104,7 @@ Proof.
           -> ij,
           -> wu
           in |- *.
-        lemma none : \forall (z : V), \neg ((j \product z) \in l')%list.
+        lemma none : \forall (z : V), \neg (List.Proposition.BelongsTo (j \product z) l')%list.
         {
           intro z.
           intro cz.
@@ -4126,7 +4146,7 @@ Proof.
           -- quod idem est.
   }
   match (find k m1) with | None | Some v1 end |- found.
-  - lemma h : \forall (w : V), \neg ((k \product w) \in (m1 \into \List[K \Product V]))%list.
+  - lemma h : \forall (w : V), \neg (List.Proposition.BelongsTo (k \product w) (m1 \into \List[K \Product V]))%list.
     {
       intro w.
       intro c.
@@ -4159,7 +4179,7 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) (k : K) (m1 : Avl K V) (m2 : Avl K V),
-      k \in intersection f m1 m2 \Biconditional k \in m1 \Conjunction k \in m2.
+      Proposition.BelongsTo k (intersection f m1 m2) \Biconditional Proposition.BelongsTo k m1 \Conjunction Proposition.BelongsTo k m2.
 Proof.
   intros K E V R O f k m1 m2.
   lemma decided
@@ -4399,7 +4419,7 @@ Theorem specification
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe}
       (m1 : Avl K V) (m2 : Avl K V),
-      m1 \included_in m2
+      Proposition.IncludedIn m1 m2
       \Biconditional (\forall (k : K) (v : V), find k m1 = Some v -> find k m2 = Some v).
 Proof.
   intros K E R O V m1 m2.
@@ -4410,7 +4430,7 @@ Qed.
 Theorem reflexivity
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (m : Avl K V),
-      m \included_in m.
+      Proposition.IncludedIn m m.
 Proof.
   intros K E V R O m.
   intros k v h.
@@ -4421,7 +4441,7 @@ Qed.
 Theorem transitivity
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (m1 : Avl K V) (m2 : Avl K V) (m3 : Avl K V),
-      m1 \included_in m2 -> m2 \included_in m3 -> m1 \included_in m3.
+      Proposition.IncludedIn m1 m2 -> Proposition.IncludedIn m2 m3 -> Proposition.IncludedIn m1 m3.
 Proof.
   intros K E V R O m1 m2 m3 h12 h23.
   intros k v h.
@@ -4433,7 +4453,7 @@ Qed.
 Theorem antisymmetry
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (m1 : Avl K V) (m2 : Avl K V),
-      m1 \included_in m2 -> m2 \included_in m1 -> Proposition.Equivalent m1 m2.
+      Proposition.IncludedIn m1 m2 -> Proposition.IncludedIn m2 m1 -> Proposition.Equivalent m1 m2.
 Proof.
   intros K E V R O m1 m2 h12 h21.
   unfold Proposition.Equivalent in |- *.
@@ -4451,7 +4471,7 @@ Qed.
 Theorem reflection
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} {D : Comparable V} (m1 : Avl K V) (m2 : Avl K V),
-      included_in m1 m2 = true \Biconditional m1 \included_in m2.
+      included_in m1 m2 = true \Biconditional Proposition.IncludedIn m1 m2.
 Proof.
   intros K E V R O D m1 m2.
   unfold included_in in |- *.
@@ -4497,7 +4517,7 @@ Proof.
   - intro h.
     lemma each
       : \forall (p : K \Product V),
-          (p \in (m1 \into \List[K \Product V]))
+          (List.Proposition.BelongsTo p (m1 \into \List[K \Product V]))
           -> (match find (\pi_1 p) m2 with
               | None   => false
               | Some w => (\pi_2 p) == w
@@ -4520,7 +4540,7 @@ Theorem retrieval
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (i : Interval K) (k : K) (v : V) (m : Avl K V),
       find k (restrict i m) = Some v \Biconditional find k m = Some v
-        \Conjunction k \in i.
+        \Conjunction Interval.Proposition.BelongsTo k i.
 Proof.
   intros K E V R O i k v m.
   match m with | introduction t p end.
@@ -4618,8 +4638,8 @@ Proof.
     - intro h.
       lemma same
         : \forall (p : K \Product V),
-            (p \in (m1 \into \List[K \Product V]))%list
-            \Biconditional (p \in (m2 \into \List[K \Product V]))%list.
+            (List.Proposition.BelongsTo p (m1 \into \List[K \Product V]))%list
+            \Biconditional (List.Proposition.BelongsTo p (m2 \into \List[K \Product V]))%list.
       {
         intro p.
         match p with | introduction k v end.
@@ -4737,7 +4757,7 @@ Instance Map_Avl_Equivalent_setoid_decidable
 Instance Map_Avl_included_pre_order
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
     {V : \Universe},
-      Order.Pre ((\included_in) : Map.Avl K V -> Map.Avl K V -> \Prop) :=
+      Order.Pre (Map.Avl.Proposition.IncludedIn : Map.Avl K V -> Map.Avl K V -> \Prop) :=
   \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe) .
     ({| Order.Pre.reflexivity :=
           {| Reflexive.reflexivity := Map.Avl.Law.inclusion.reflexivity |}

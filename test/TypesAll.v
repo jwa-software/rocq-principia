@@ -434,19 +434,19 @@ Example types_all_delivers_list_functor
 
 Example types_all_delivers_in
   : Prop
-  := true \in List.Cons true List.Nil.
+  := List.Proposition.BelongsTo true (List.Cons true List.Nil).
 
 Example types_all_delivers_ni
   : Prop
-  := List.Cons true List.Nil \ni true.
+  := List.Proposition.BelongsTo true (List.Cons true List.Nil).
 
 Example types_all_delivers_notin
   : Prop
-  := true \notin List.Nil.
+  := \neg (List.Proposition.BelongsTo true List.Nil).
 
 Example types_all_delivers_notni
   : Prop
-  := @List.Nil Bool \notni true.
+  := \neg (List.Proposition.BelongsTo true (@List.Nil Bool)).
 
 Example types_all_delivers_nat_order
   : Prop

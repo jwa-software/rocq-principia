@@ -259,11 +259,11 @@ Module Proposition. (* Graph.Directed.Topological.Proposition *)
 Definition Ordering
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (l : \List[K])
       (g : Graph.Directed K) .
-  (\forall (v : K), v \in l \Biconditional v \in g)
+  (\forall (v : K), List.Proposition.BelongsTo v l \Biconditional Graph.Directed.Proposition.BelongsTo v g)
   \Conjunction (\forall (l1 : \List[K]) (v : K) (l2 : \List[K]),
                   l = (l1 ++ v :: l2) ->
-                  \neg (v \in l2)
-                  \Conjunction (\forall (u : K), u \in (v :: l2)
+                  \neg (List.Proposition.BelongsTo v l2)
+                  \Conjunction (\forall (u : K), List.Proposition.BelongsTo u (v :: l2)
                                 -> \neg Graph.Directed.Proposition.Edge u v g)).
 
 End Proposition. (* Graph.Directed.Topological.Proposition *)
@@ -277,7 +277,7 @@ Module arranging. (* Graph.Directed.Topological.Law.arranging *)
 Lemma origin
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
       (g : Graph.Directed K),
-      Graph.Directed.Proposition.Edge u v g -> u \in g.
+      Graph.Directed.Proposition.Edge u v g -> Graph.Directed.Proposition.BelongsTo u g.
 Proof.
   intros K E R O u v g h.
   match g : Graph.Directed with | introduction m end.
@@ -302,7 +302,7 @@ Lemma absence
     (g : Graph.Directed K)
       (v : K)
       (l : \List[K]),
-      entered g v l = false -> \forall (u : K), u \in l -> \neg Graph.Directed.Proposition.Edge u v g.
+      entered g v l = false -> \forall (u : K), List.Proposition.BelongsTo u l -> \neg Graph.Directed.Proposition.Edge u v g.
 Proof.
   intros K E R O g v l.
   match l with | | x l' by IH end by List.induction.
@@ -328,7 +328,7 @@ Lemma presence
     (g : Graph.Directed K)
       (v : K)
       (l : \List[K]),
-      entered g v l = true -> \forsome (u : K), u \in l \Conjunction Graph.Directed.Proposition.Edge u v g.
+      entered g v l = true -> \forsome (u : K), List.Proposition.BelongsTo u l \Conjunction Graph.Directed.Proposition.Edge u v g.
 Proof.
   intros K E R O g v l.
   match l with | | x l' by IH end by List.induction.
@@ -360,7 +360,7 @@ Lemma selection
     (g : Graph.Directed K)
       (l : \List[K])
       (c : \List[K]) (s : K),
-      source g l c = Some s -> s \in c \Conjunction entered g s l = false.
+      source g l c = Some s -> List.Proposition.BelongsTo s c \Conjunction entered g s l = false.
 Proof.
   intros K E R O g l c s.
   match c with | | v c' by IH end by List.induction.
@@ -388,7 +388,7 @@ Lemma exhaustion
     (g : Graph.Directed K)
       (l : \List[K])
       (c : \List[K]),
-      source g l c = None -> \forall (v : K), v \in c -> entered g v l = true.
+      source g l c = None -> \forall (v : K), List.Proposition.BelongsTo v c -> entered g v l = true.
 Proof.
   intros K E R O g l c.
   match c with | | w c' by IH end by List.induction.
@@ -409,7 +409,7 @@ Qed.
 Lemma exclusion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (s : K) (l : \List[K]) (v : K),
-      v \in others s l \Biconditional v \in l \Conjunction (\neg (v = s)).
+      List.Proposition.BelongsTo v (others s l) \Biconditional List.Proposition.BelongsTo v l \Conjunction (\neg (v = s)).
 Proof.
   intros K E R O s l v.
   unfold others in |- *.
@@ -449,7 +449,7 @@ Module bounded. (* Graph.Directed.Topological.Law.arranging.bounded *)
 Lemma strictness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (s : K) (l : \List[K]) (x : K) (fuel : \Nat0),
-      s \in (x :: l) -> List.Proposition.Bounded fuel l ->
+      List.Proposition.BelongsTo s (x :: l) -> List.Proposition.Bounded fuel l ->
       List.Proposition.Bounded fuel (others s (x :: l)).
 Proof.
   intros K E R O s l.
@@ -646,11 +646,11 @@ End stepping. (* Graph.Directed.Topological.Law.arranging.stepping *)
 Lemma empty
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
     (g : Graph.Directed K),
-      (\forall (v : K), v \in @List.Nil K \Biconditional v \in @List.Nil K)
+      (\forall (v : K), List.Proposition.BelongsTo v (@List.Nil K) \Biconditional List.Proposition.BelongsTo v (@List.Nil K))
       \Conjunction (\forall (l1 : \List[K]) (v : K) (l2 : \List[K]),
                       @List.Nil K = (l1 ++ v :: l2) ->
-                      \neg (v \in l2)
-                      \Conjunction (\forall (u : K), u \in (v :: l2)
+                      \neg (List.Proposition.BelongsTo v l2)
+                      \Conjunction (\forall (u : K), List.Proposition.BelongsTo u (v :: l2)
                                     -> \neg Graph.Directed.Proposition.Edge u v g)).
 Proof.
   intros K E R O g.
@@ -673,9 +673,9 @@ Qed.
 Lemma covering
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (s : K) (rest : \List[K]) (l : \List[K]),
-      s \in l ->
-      (\forall (v : K), v \in rest \Biconditional v \in others s l) ->
-      \forall (v : K), v \in (s :: rest) \Biconditional v \in l.
+      List.Proposition.BelongsTo s l ->
+      (\forall (v : K), List.Proposition.BelongsTo v rest \Biconditional List.Proposition.BelongsTo v (others s l)) ->
+      \forall (v : K), List.Proposition.BelongsTo v (s :: rest) \Biconditional List.Proposition.BelongsTo v l.
 Proof.
   intros K E R O s rest l inside covered v.
   divide et impera.
@@ -703,17 +703,17 @@ Qed.
 Lemma ordering
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (s : K) (rest : \List[K]) (l : \List[K]),
-      (\forall (u : K), u \in l -> \neg Graph.Directed.Proposition.Edge u s g) ->
-      (\forall (v : K), v \in rest \Biconditional v \in others s l) ->
-      (\forall (v : K), v \in (s :: rest) \Biconditional v \in l) ->
+      (\forall (u : K), List.Proposition.BelongsTo u l -> \neg Graph.Directed.Proposition.Edge u s g) ->
+      (\forall (v : K), List.Proposition.BelongsTo v rest \Biconditional List.Proposition.BelongsTo v (others s l)) ->
+      (\forall (v : K), List.Proposition.BelongsTo v (s :: rest) \Biconditional List.Proposition.BelongsTo v l) ->
       (\forall (l1 : \List[K]) (v : K) (l2 : \List[K]),
         rest = (l1 ++ v :: l2) ->
-        \neg (v \in l2)
-        \Conjunction (\forall (u : K), u \in (v :: l2) -> \neg Graph.Directed.Proposition.Edge u v g)) ->
+        \neg (List.Proposition.BelongsTo v l2)
+        \Conjunction (\forall (u : K), List.Proposition.BelongsTo u (v :: l2) -> \neg Graph.Directed.Proposition.Edge u v g)) ->
       \forall (l1 : \List[K]) (v : K) (l2 : \List[K]),
         (s :: rest) = (l1 ++ v :: l2) ->
-        \neg (v \in l2)
-        \Conjunction (\forall (u : K), u \in (v :: l2) -> \neg Graph.Directed.Proposition.Edge u v g).
+        \neg (List.Proposition.BelongsTo v l2)
+        \Conjunction (\forall (u : K), List.Proposition.BelongsTo u (v :: l2) -> \neg Graph.Directed.Proposition.Edge u v g).
 Proof.
   intros K E R O g s rest l blocked covered coverage ordered l1 v l2.
   match l1 with | | y l1' end.
@@ -747,16 +747,16 @@ Lemma placing
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (l : \List[K]) (s : K) (rest : \List[K]),
       source g l l = Some s ->
-      (\forall (v : K), v \in rest \Biconditional v \in others s l) ->
+      (\forall (v : K), List.Proposition.BelongsTo v rest \Biconditional List.Proposition.BelongsTo v (others s l)) ->
       (\forall (l1 : \List[K]) (v : K) (l2 : \List[K]),
         rest = (l1 ++ v :: l2) ->
-        \neg (v \in l2)
-        \Conjunction (\forall (u : K), u \in (v :: l2) -> \neg Graph.Directed.Proposition.Edge u v g)) ->
-      (\forall (v : K), v \in (s :: rest) \Biconditional v \in l)
+        \neg (List.Proposition.BelongsTo v l2)
+        \Conjunction (\forall (u : K), List.Proposition.BelongsTo u (v :: l2) -> \neg Graph.Directed.Proposition.Edge u v g)) ->
+      (\forall (v : K), List.Proposition.BelongsTo v (s :: rest) \Biconditional List.Proposition.BelongsTo v l)
       \Conjunction (\forall (l1 : \List[K]) (v : K) (l2 : \List[K]),
                       (s :: rest) = (l1 ++ v :: l2) ->
-                      \neg (v \in l2)
-                      \Conjunction (\forall (u : K), u \in (v :: l2)
+                      \neg (List.Proposition.BelongsTo v l2)
+                      \Conjunction (\forall (u : K), List.Proposition.BelongsTo u (v :: l2)
                                     -> \neg Graph.Directed.Proposition.Edge u v g)).
 Proof.
   intros K E R O g l s rest choice covered ordered.
@@ -778,11 +778,11 @@ Lemma soundness
       {O : Ordered R} (g : Graph.Directed K) (fuel : \Nat0) (l : \List[K])
       (order : \List[K]),
       arrange g fuel l = Some order ->
-      (\forall (v : K), v \in order \Biconditional v \in l)
+      (\forall (v : K), List.Proposition.BelongsTo v order \Biconditional List.Proposition.BelongsTo v l)
       \Conjunction (\forall (l1 : \List[K]) (v : K) (l2 : \List[K]),
                       order = (l1 ++ v :: l2) ->
-                      \neg (v \in l2)
-                      \Conjunction (\forall (u : K), u \in (v :: l2)
+                      \neg (List.Proposition.BelongsTo v l2)
+                      \Conjunction (\forall (u : K), List.Proposition.BelongsTo u (v :: l2)
                                     -> \neg Graph.Directed.Proposition.Edge u v g)).
 Proof.
   intros K E R O g fuel.
@@ -824,8 +824,8 @@ Proof.
             match (arranging.empty g) with | _ ordered end.
             lemma covered
               : \forall (v : K),
-                  v \in @List.Nil K
-                  \Biconditional v \in others s (x :: l').
+                  List.Proposition.BelongsTo v (@List.Nil K)
+                  \Biconditional List.Proposition.BelongsTo v (others s (x :: l')).
             {
               intro v.
               leibniz none in |- *.
@@ -866,10 +866,10 @@ Lemma cycle
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
     (g : Graph.Directed K)
       (l : \List[K]),
-      (\forsome (w : K), w \in l) ->
-      (\forall (m : K), m \in l ->
+      (\forsome (w : K), List.Proposition.BelongsTo w l) ->
+      (\forall (m : K), List.Proposition.BelongsTo m l ->
         \forsome (u : K),
-          u \in l \Conjunction Closure.Transitive
+          List.Proposition.BelongsTo u l \Conjunction Closure.Transitive
             (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g) u m) ->
       \forsome (v : K), Closure.Transitive (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g) v v.
 Proof.
@@ -887,9 +887,9 @@ Proof.
       exists x.
       ipso t.
     + lemma all'
-        : \forall (m : K), m \in l' ->
+        : \forall (m : K), List.Proposition.BelongsTo m l' ->
             \forsome (p : K),
-              p \in l'
+              List.Proposition.BelongsTo p l'
               \Conjunction Closure.Transitive
                 (\fun (a : K) (b : K) . Graph.Directed.Proposition.Edge a b g) p m.
       {
@@ -922,9 +922,9 @@ Proof.
   intros K E R O g x l a choice.
   let proof none := arranging.exhaustion g (x :: l) (x :: l) choice.
   lemma all
-    : \forall (m : K), m \in (x :: l) ->
+    : \forall (m : K), List.Proposition.BelongsTo m (x :: l) ->
         \forsome (u : K),
-          u \in (x :: l)
+          List.Proposition.BelongsTo u (x :: l)
           \Conjunction Closure.Transitive (\fun (p : K) (q : K) . Graph.Directed.Proposition.Edge p q g) u m.
   {
     intros m c.
@@ -1016,7 +1016,7 @@ Proof.
   match h with | covered ordered end.
   lemma split
     : \forall (a : K) (l : \List[K]),
-        a \in l -> \forsome (q : \List[K]), \forsome (r : \List[K]), l = (q ++ a :: r).
+        List.Proposition.BelongsTo a l -> \forsome (q : \List[K]), \forsome (r : \List[K]), l = (q ++ a :: r).
   {
     intros a l.
     match l with | | y l' by IH end by List.induction.
@@ -1046,7 +1046,7 @@ Proof.
   }
   lemma before
     : \forall (a : K) (b : K), Graph.Directed.Proposition.Edge a b g ->
-        \forall (l1 : \List[K]) (l2 : \List[K]), order = (l1 ++ b :: l2) -> a \in l1.
+        \forall (l1 : \List[K]) (l2 : \List[K]), order = (l1 ++ b :: l2) -> List.Proposition.BelongsTo a l1.
   {
     intros a b f l1 l2 e.
     let proof inside := modus aequans (covered a), (arranging.origin a b g f).
@@ -1061,8 +1061,8 @@ Proof.
   lemma beyond
     : \forall (a : K) (b : K) (c : K), Graph.Directed.Proposition.Edge a b g ->
         (\forall (l1 : \List[K]) (l2 : \List[K]),
-          order = (l1 ++ c :: l2) -> b \in l1) ->
-        \forall (l1 : \List[K]) (l2 : \List[K]), order = (l1 ++ c :: l2) -> a \in l1.
+          order = (l1 ++ c :: l2) -> List.Proposition.BelongsTo b l1) ->
+        \forall (l1 : \List[K]) (l2 : \List[K]), order = (l1 ++ c :: l2) -> List.Proposition.BelongsTo a l1.
   {
     intros a b c f IH l1 l2 e.
     match (split b l1 (IH l1 l2 e)) with | introduction q h' end.
@@ -1084,7 +1084,7 @@ Proof.
   lemma earlier
     : \forall (a : K) (b : K),
         Closure.Transitive (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g) a b ->
-        \forall (l1 : \List[K]) (l2 : \List[K]), order = (l1 ++ b :: l2) -> a \in l1.
+        \forall (l1 : \List[K]) (l2 : \List[K]), order = (l1 ++ b :: l2) -> List.Proposition.BelongsTo a l1.
   {
     ipso
       (Closure.Transitive.induction K (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g)
@@ -1092,30 +1092,30 @@ Proof.
             (_ : Closure.Transitive
               (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g) a b) .
           \forall (l1 : \List[K]) (l2 : \List[K]),
-            order = (l1 ++ b :: l2) -> a \in l1)
+            order = (l1 ++ b :: l2) -> List.Proposition.BelongsTo a l1)
         before
         (\fun (a : K) (b : K) (c : K) (f : Graph.Directed.Proposition.Edge a b g)
             (_ : Closure.Transitive (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g) b c)
             (IH : \forall (l1 : \List[K]) (l2 : \List[K]),
-              order = (l1 ++ c :: l2) -> b \in l1) .
+              order = (l1 ++ c :: l2) -> List.Proposition.BelongsTo b l1) .
           beyond a b c f IH)).
   }
   apply \delta-reduction Graph.Directed.Proposition.Acyclic to |- *.
   apply \beta-reduction to |- *.
   intro v.
   intro t.
-  lemma vertex : v \in g.
+  lemma vertex : Graph.Directed.Proposition.BelongsTo v g.
   {
     ipso
       (Closure.Transitive.induction K (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g)
         (\fun (a : K) (b : K)
             (_ : Closure.Transitive
               (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g) a b) .
-          a \in g)
+          Graph.Directed.Proposition.BelongsTo a g)
         (\fun (a : K) (b : K) (f : Graph.Directed.Proposition.Edge a b g) . arranging.origin a b g f)
         (\fun (a : K) (b : K) (c : K) (f : Graph.Directed.Proposition.Edge a b g)
             (_ : Closure.Transitive (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g) b c)
-            (_ : b \in g) .
+            (_ : Graph.Directed.Proposition.BelongsTo b g) .
           arranging.origin a b g f)
         v v t).
   }
@@ -1293,14 +1293,14 @@ Lemma feeding
       (v : K)
       (done : \List[\List[K]]) (best : \List[K]),
       (feeder g v done best = best
-        \Disjunction (feeder g v done best \in done
+        \Disjunction (List.Proposition.BelongsTo (feeder g v done best) done
                       \Conjunction \forsome (x : K),
                         List.head (feeder g v done best) = Some x
                         \Conjunction Graph.Directed.Proposition.Edge x v g))
       \Conjunction (\forall (n : \Nat0), List.Proposition.Bounded n (feeder g v done best)
                     -> List.Proposition.Bounded n best)
       \Conjunction (\forall (q : \List[K]) (x : K),
-                      q \in done -> List.head q = Some x -> Graph.Directed.Proposition.Edge x v g ->
+                      List.Proposition.BelongsTo q done -> List.head q = Some x -> Graph.Directed.Proposition.Edge x v g ->
                       \forall (n : \Nat0),
                         List.Proposition.Bounded n (feeder g v done best) -> List.Proposition.Bounded n q).
 Proof.
@@ -1425,10 +1425,10 @@ Qed.
 #[local]
 Lemma tallness
   : \forall {K : \Universe} (done : \List[\List[K]]) (best : \List[K]),
-      (tallest done best = best \Disjunction tallest done best \in done)
+      (tallest done best = best \Disjunction List.Proposition.BelongsTo (tallest done best) done)
       \Conjunction (\forall (n : \Nat0), List.Proposition.Bounded n (tallest done best) -> List.Proposition.Bounded n best)
       \Conjunction (\forall (q : \List[K]),
-                      q \in done ->
+                      List.Proposition.BelongsTo q done ->
                       \forall (n : \Nat0), List.Proposition.Bounded n (tallest done best) -> List.Proposition.Bounded n q).
 Proof.
   intros K done.
@@ -1500,7 +1500,7 @@ Lemma precedence
     (g : Graph.Directed K)
       (order : \List[K])
       (a : K) (b : K) (l1 : \List[K]) (l2 : \List[K]),
-      Proposition.Ordering order g -> Graph.Directed.Proposition.Edge a b g -> order = (l1 ++ b :: l2) -> a \in l1.
+      Proposition.Ordering order g -> Graph.Directed.Proposition.Edge a b g -> order = (l1 ++ b :: l2) -> List.Proposition.BelongsTo a l1.
 Proof.
   intros K E R O g order a b l1 l2 h f e.
   match h with | covered ordered end.
@@ -1525,20 +1525,20 @@ Lemma chaining
       (order : \List[K])
       (rest : \List[K]) (P : \List[K]) (D : \List[\List[K]]),
       Proposition.Ordering order g -> order = (P ++ rest) ->
-      (\forall (q : \List[K]), q \in D -> Graph.Directed.Walk.Reverse q g) ->
-      (\forall (x : K), x \in P ->
-        \forsome (q : \List[K]), q \in D \Conjunction List.head q = Some x) ->
+      (\forall (q : \List[K]), List.Proposition.BelongsTo q D -> Graph.Directed.Walk.Reverse q g) ->
+      (\forall (x : K), List.Proposition.BelongsTo x P ->
+        \forsome (q : \List[K]), List.Proposition.BelongsTo q D \Conjunction List.head q = Some x) ->
       (\forall (q : \List[K]),
-        q \in D ->
+        List.Proposition.BelongsTo q D ->
         \forall (r : \List[K]),
           Graph.Directed.Walk.Reverse r g -> List.head r = List.head q -> \forall (n : \Nat0),
             List.Proposition.Bounded n q -> List.Proposition.Bounded n r) ->
-      (\forall (q : \List[K]), q \in chain g rest D -> Graph.Directed.Walk.Reverse q g)
-      \Conjunction (\forall (x : K), x \in order ->
+      (\forall (q : \List[K]), List.Proposition.BelongsTo q (chain g rest D) -> Graph.Directed.Walk.Reverse q g)
+      \Conjunction (\forall (x : K), List.Proposition.BelongsTo x order ->
                       \forsome (q : \List[K]),
-                        q \in chain g rest D \Conjunction List.head q = Some x)
+                        List.Proposition.BelongsTo q (chain g rest D) \Conjunction List.head q = Some x)
       \Conjunction (\forall (q : \List[K]),
-                      q \in chain g rest D ->
+                      List.Proposition.BelongsTo q (chain g rest D) ->
                       \forall (r : \List[K]),
                         Graph.Directed.Walk.Reverse r g -> List.head r = List.head q ->
                         \forall (n : \Nat0), List.Proposition.Bounded n q -> List.Proposition.Bounded n r).
@@ -1559,7 +1559,7 @@ Proof.
   - intros P D t e backs entries longest.
     match (lengthening.feeding g v D []) with | first rest end.
     match rest with | second third end.
-    lemma inv : v \in order.
+    lemma inv : List.Proposition.BelongsTo v order.
     {
       leibniz e in |- *.
       ipso
@@ -1572,7 +1572,7 @@ Proof.
     let proof cv := modus aequans (covered v), inv.
     lemma backs'
       : \forall (q : \List[K]),
-          q \in ((v :: feeder g v D []) :: D) -> Graph.Directed.Walk.Reverse q g.
+          List.Proposition.BelongsTo q ((v :: feeder g v D []) :: D) -> Graph.Directed.Walk.Reverse q g.
     {
       intros q inq.
       leibniz (List.Law.membership.case.recurrence q (v :: feeder g v D []) D) in inq.
@@ -1594,9 +1594,9 @@ Proof.
     }
     lemma entries'
       : \forall (x : K),
-          x \in (P ++ v :: []) ->
+          List.Proposition.BelongsTo x (P ++ v :: []) ->
           \forsome (q : \List[K]),
-            q \in ((v :: feeder g v D []) :: D)
+            List.Proposition.BelongsTo q ((v :: feeder g v D []) :: D)
             \Conjunction List.head q = Some x.
     {
       intros x inx.
@@ -1615,7 +1615,7 @@ Proof.
     }
     lemma longest'
       : \forall (q : \List[K]),
-          q \in ((v :: feeder g v D []) :: D) ->
+          List.Proposition.BelongsTo q ((v :: feeder g v D []) :: D) ->
           \forall (r : \List[K]),
             Graph.Directed.Walk.Reverse r g -> List.head r = List.head q ->
             \forall (n : \Nat0), List.Proposition.Bounded n q -> List.Proposition.Bounded n r.
@@ -1636,7 +1636,7 @@ Proof.
             match rest'' with | exv' br' end.
             let proof vv := Option.Law.some.injectivity hr.
             leibniz vv in exv'.
-            lemma inp : x \in P.
+            lemma inp : List.Proposition.BelongsTo x P.
             {
               ipso (lengthening.precedence g order x v P rest' t exv' e).
             }
@@ -1678,32 +1678,32 @@ Lemma start
     (g : Graph.Directed K)
       (order : \List[K]),
       Proposition.Ordering order g ->
-      (\forall (q : \List[K]), q \in chain g order [] -> Graph.Directed.Walk.Reverse q g)
-      \Conjunction (\forall (x : K), x \in order ->
+      (\forall (q : \List[K]), List.Proposition.BelongsTo q (chain g order []) -> Graph.Directed.Walk.Reverse q g)
+      \Conjunction (\forall (x : K), List.Proposition.BelongsTo x order ->
                       \forsome (q : \List[K]),
-                        q \in chain g order [] \Conjunction List.head q = Some x)
+                        List.Proposition.BelongsTo q (chain g order []) \Conjunction List.head q = Some x)
       \Conjunction (\forall (q : \List[K]),
-                      q \in chain g order [] ->
+                      List.Proposition.BelongsTo q (chain g order []) ->
                       \forall (r : \List[K]),
                         Graph.Directed.Walk.Reverse r g -> List.head r = List.head q ->
                         \forall (n : \Nat0), List.Proposition.Bounded n q -> List.Proposition.Bounded n r).
 Proof.
   intros K E R O g order t.
   lemma backs : \forall (q : \List[K]),
-    q \in @List.Nil (\List[K]) -> Graph.Directed.Walk.Reverse q g.
+    List.Proposition.BelongsTo q (@List.Nil (\List[K])) -> Graph.Directed.Walk.Reverse q g.
   {
     quod est absurdum.
   }
   lemma entries
     : \forall (x : K),
-        x \in @List.Nil K ->
-        \forsome (q : \List[K]), q \in @List.Nil (\List[K]) \Conjunction List.head q = Some x.
+        List.Proposition.BelongsTo x (@List.Nil K) ->
+        \forsome (q : \List[K]), List.Proposition.BelongsTo q (@List.Nil (\List[K])) \Conjunction List.head q = Some x.
   {
     quod est absurdum.
   }
   lemma longest
     : \forall (q : \List[K]),
-        q \in @List.Nil (\List[K]) ->
+        List.Proposition.BelongsTo q (@List.Nil (\List[K])) ->
         \forall (r : \List[K]),
           Graph.Directed.Walk.Reverse r g -> List.head r = List.head q -> \forall (n : \Nat0),
             List.Proposition.Bounded n q -> List.Proposition.Bounded n r.
@@ -1804,7 +1804,7 @@ Proof.
         (Identity.reflexivity _) lv)
         with | br rest3 end.
       match rest3 with | hr _ end.
-      lemma cv : v \in g.
+      lemma cv : Graph.Directed.Proposition.BelongsTo v g.
       {
         match (List.reverse (y :: l'')) with | | v' r' end |- er.
         - ex hr quodlibet.

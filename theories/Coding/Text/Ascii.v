@@ -974,12 +974,33 @@ Instance Ascii_String_sized
   : Sized String :=
   {| Sized.cardinality := length |}.
 
+Module Proposition. (* Ascii.String.Proposition *)
+
 (* [c] is a character of [s]. *)
+(* Ascii.String.Proposition.BelongsTo *)
+(* [Ascii -> String -> \Prop] *)
+Definition BelongsTo :=
+  \fun (c : Ascii) (s : String) .
+    List.Proposition.BelongsTo c (s \into \List[Ascii]).
+
+#[global]
+Arguments BelongsTo : simpl never.
+
+(* Ascii.String.Proposition.Precedes *)
+(* [String -> String -> \Prop] *)
+Definition Precedes := \fun (s : String) (t : String) .
+  List.Proposition.Precedes Ascii.Proposition.Precedes (s \into \List[Ascii]) (t \into \List[Ascii]).
+
+(* Ascii.String.Proposition.PrecedesOrEqualTo *)
+(* [String -> String -> \Prop] *)
+Definition PrecedesOrEqualTo := Closure.Reflexive Proposition.Precedes.
+
+End Proposition. (* Ascii.String.Proposition *)
+
 #[export]
 Instance Ascii_String_membership
   : Membership String Ascii :=
-  {| Membership.BelongsTo :=
-      \fun (c : Ascii) (s : String) . c \in (s \into \List[Ascii]) |}.
+  {| Membership.BelongsTo := @Proposition.BelongsTo |}.
 
 (* Whether [c] is a character of [s]. *)
 (* Ascii.String.belongs_to *)
@@ -1047,19 +1068,6 @@ End hash. (* Ascii.String.hash *)
 (* [String -> String -> \Bool] *)
 Definition precedes := \fun (s : String) (t : String) .
   ((s \into \List[Ascii]) \precedes (t \into \List[Ascii])).
-
-Module Proposition. (* Ascii.String.Proposition *)
-
-(* Ascii.String.Proposition.Precedes *)
-(* [String -> String -> \Prop] *)
-Definition Precedes := \fun (s : String) (t : String) .
-  List.Proposition.Precedes Ascii.Proposition.Precedes (s \into \List[Ascii]) (t \into \List[Ascii]).
-
-(* Ascii.String.Proposition.PrecedesOrEqualTo *)
-(* [String -> String -> \Prop] *)
-Definition PrecedesOrEqualTo := Closure.Reflexive Proposition.Precedes.
-
-End Proposition. (* Ascii.String.Proposition *)
 
 #[global]
 Notation "s < t" := (Proposition.Precedes s t) (only parsing)
@@ -1724,7 +1732,7 @@ Module membership. (* Ascii.String.Law.membership *)
 (* Ascii.String.Law.membership.specification *)
 Theorem specification
   : \forall (c : Ascii) (s : String),
-      c \in s \Biconditional c \in (s \into \List[Ascii]).
+      Proposition.BelongsTo c s \Biconditional List.Proposition.BelongsTo c (s \into \List[Ascii]).
 Proof.
   intros c s.
   ipso (Biconditional.Law.reflexivity _).
@@ -1732,7 +1740,7 @@ Qed.
 
 (* Ascii.String.Law.membership.reflection *)
 Theorem reflection : \forall (c : Ascii) (s : String),
-  Assert (belongs_to c s) \Biconditional c \in s.
+  Assert (belongs_to c s) \Biconditional Proposition.BelongsTo c s.
 Proof.
   intros c s.
   unfold belongs_to in |- *.

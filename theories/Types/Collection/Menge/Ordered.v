@@ -201,15 +201,60 @@ Definition included_in
       (t : T A) .
   fold (\fun (b : \Bool) (a : A) . b \and (belongs_to a t)) true s.
 
+Module Proposition. (* Menge.Ordered.Proposition *)
+
 (* [a] is an element of [s], which [belongs_to] decides. *)
+(* Menge.Ordered.Proposition.BelongsTo *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+ *    A -> T A -> \Prop]
+ *)
+Definition BelongsTo :=
+  \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A) (s : T A) .
+    belongs_to a s = true.
+
+#[global]
+Arguments BelongsTo : simpl never.
+
+(* Every element of [s] is in [t]. *)
+(* Menge.Ordered.Proposition.IncludedIn *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+ *    T A -> T A -> \Prop]
+ *)
+Definition IncludedIn :=
+  \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (s : T A) (t : T A) .
+    \forall (a : A), Proposition.BelongsTo a s -> Proposition.BelongsTo a t.
+
+#[global]
+Arguments IncludedIn : simpl never.
+
+(* [s] comes before [t] when its elements in increasing order come before those of [t]
+ * lexicographically.
+ *)
+(* Menge.Ordered.Proposition.Precedes *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> \Prop]
+ *)
+Definition Precedes
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
+      (t : T A) .
+  List.Proposition.Precedes R (s \into \List[A]) (t \into \List[A]).
+
+End Proposition. (* Menge.Ordered.Proposition *)
+
 #[export]
 Instance Menge_Ordered_membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Membership (T A) A :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Membership.BelongsTo :=
-          \fun (a : A) (s : T A) .
-            belongs_to a s = true |}).
+    ({| Membership.BelongsTo := @Proposition.BelongsTo A E R O |}).
+
+#[export]
+Instance Menge_Ordered_inclusion
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Inclusion (T A) :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Inclusion.IncludedIn := @Proposition.IncludedIn A E R O |}).
 
 Module get. (* Menge.Ordered.get *)
 
@@ -377,16 +422,6 @@ Notation "( -- )" := Menge.Ordered.difference (only parsing)
 Notation "( \difference )" := Menge.Ordered.difference (only parsing)
   : principia_menge_ordered_scope.
 
-(* Every element of [s] is in [t]. *)
-#[export]
-Instance Menge_Ordered_inclusion
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Inclusion (T A) :=
-  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Inclusion.IncludedIn :=
-          \fun (s : T A) (t : T A) .
-            \forall (a : A), a \in s -> a \in t |}).
-
 (* Whether [s] and [t] hold the same elements. *)
 (* Menge.Ordered.equal_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
@@ -396,22 +431,6 @@ Definition equal_to
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
       (t : T A) .
   (s \into Tree.Canonical A) == (t \into Tree.Canonical A).
-
-Module Proposition. (* Menge.Ordered.Proposition *)
-
-(* [s] comes before [t] when its elements in increasing order come before those of [t]
- * lexicographically.
- *)
-(* Menge.Ordered.Proposition.Precedes *)
-(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
- *    Ordered R -> Menge.Ordered A -> Menge.Ordered A -> \Prop]
- *)
-Definition Precedes
-  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
-      (t : T A) .
-  List.Proposition.Precedes R (s \into \List[A]) (t \into \List[A]).
-
-End Proposition. (* Menge.Ordered.Proposition *)
 
 (* Menge.Ordered.precedes *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
@@ -485,11 +504,11 @@ Qed.
 Lemma membership_extensionality
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
-      (\forall (a : A), a \in s \Biconditional a \in t) -> s = t.
+      (\forall (a : A), Proposition.BelongsTo a s \Biconditional Proposition.BelongsTo a t) -> s = t.
 Proof.
   intros A E R O s t same.
   lemma listed : \forall (a : A),
-    a \in (s \into \List[A]) \Biconditional a \in (t \into \List[A]).
+    List.Proposition.BelongsTo a (s \into \List[A]) \Biconditional List.Proposition.BelongsTo a (t \into \List[A]).
   {
     intro a.
     let proof ms
@@ -519,7 +538,7 @@ Module empty. (* Menge.Ordered.Law.empty *)
 (* Menge.Ordered.Law.empty.membership *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A),
-      a \notin (\empty : T _).
+      \neg (Proposition.BelongsTo a (\empty : T _)).
 Proof.
   intros A E R O a c.
   ex c quodlibet.
@@ -533,7 +552,7 @@ Module membership. (* Menge.Ordered.Law.membership *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
-      belongs_to a s = true \Biconditional a \in s.
+      belongs_to a s = true \Biconditional Proposition.BelongsTo a s.
 Proof.
   intros A E R O a s.
   divide et impera; ut supra.
@@ -604,7 +623,7 @@ Qed.
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
-      a \in s \Biconditional a \in (s \into \List[A]).
+      Proposition.BelongsTo a s \Biconditional List.Proposition.BelongsTo a (s \into \List[A]).
 Proof.
   intros A E R O a s.
   ipso
@@ -641,7 +660,7 @@ End case. (* Menge.Ordered.Law.conversion.list.case *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (l : \List[A]),
-      a \in (l \into T A) \Biconditional a \in l.
+      Proposition.BelongsTo a (l \into T A) \Biconditional List.Proposition.BelongsTo a l.
 Proof.
   intros A E R O a l.
   let proof listed
@@ -664,7 +683,7 @@ Theorem retraction
 Proof.
   intros A E R O l s.
   lemma same : \forall (a : A),
-    a \in (l \into T A \into \List[A]) \Biconditional a \in l.
+    List.Proposition.BelongsTo a (l \into T A \into \List[A]) \Biconditional List.Proposition.BelongsTo a l.
   {
     intro a.
     ipso
@@ -705,8 +724,8 @@ Proof.
   leibniz (symm (conversion.into.list.factorization (l \into T A))) in listed.
   lemma same
     : \forall (b : A),
-        b \in ((List.append a l) \into T A)
-        \Biconditional b \in insert a (l \into T A).
+        Proposition.BelongsTo b ((List.append a l) \into T A)
+        \Biconditional Proposition.BelongsTo b (insert a (l \into T A)).
   {
     intro b.
     let proof left := conversion.list.membership b (List.append a l).
@@ -721,7 +740,7 @@ Proof.
     - intro h.
       modus aequans left, h |- h1.
       modus aequans appended, h1 |- d.
-      lemma d' : b = a \Disjunction b \in (l \into T A \into \List[A]).
+      lemma d' : b = a \Disjunction List.Proposition.BelongsTo b (l \into T A \into \List[A]).
       {
         match d with | ba | bl end.
         - disj ba, _.
@@ -750,7 +769,7 @@ Module insertion. (* Menge.Ordered.Law.insertion *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (b : A) (s : T A),
-      b \in insert a s \Biconditional b = a \Disjunction b \in s.
+      Proposition.BelongsTo b (insert a s) \Biconditional b = a \Disjunction Proposition.BelongsTo b s.
 Proof.
   intros A E R O a b s.
   let proof listed
@@ -786,8 +805,8 @@ Proof.
   intros A E R O a b s.
   lemma same
     : \forall (c : A),
-        c \in insert a (insert b s)
-        \Biconditional c \in insert b (insert a s).
+        Proposition.BelongsTo c (insert a (insert b s))
+        \Biconditional Proposition.BelongsTo c (insert b (insert a s)).
   {
     intro c.
     let proof l1 := insertion.membership a c (insert b s).
@@ -824,7 +843,7 @@ Module iteration. (* Menge.Ordered.Law.insertion.iteration *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s0 : T A) (k : \List[A]),
-      a \in List.fold.left (\swap insert) s0 k \Biconditional a \in s0 \Disjunction a \in k.
+      Proposition.BelongsTo a (List.fold.left (\swap insert) s0 k) \Biconditional Proposition.BelongsTo a s0 \Disjunction List.Proposition.BelongsTo a k.
 Proof.
   intros A E R O a s0 k.
   let ins : T A -> A -> T A := (\swap insert).
@@ -878,10 +897,10 @@ Module size. (* Menge.Ordered.Law.insertion.size *)
 Theorem growth
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
-      a \notin s -> \cardinality (insert a s) = (\increment (\cardinality s)).
+      \neg (Proposition.BelongsTo a s) -> \cardinality (insert a s) = (\increment (\cardinality s)).
 Proof.
   intros A E R O a s f.
-  lemma absent : a \notin (s \into \List[A]).
+  lemma absent : \neg (List.Proposition.BelongsTo a (s \into \List[A])).
   {
     intro h.
     ex (f (modus aequans (conversion.membership a s), h)) quodlibet.
@@ -903,7 +922,7 @@ Qed.
 Theorem invariance
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
-      a \in s -> \cardinality (insert a s) = \cardinality s.
+      Proposition.BelongsTo a s -> \cardinality (insert a s) = \cardinality s.
 Proof.
   intros A E R O a s h.
   modus aequans (conversion.membership a s), h |- present.
@@ -932,7 +951,7 @@ Module removing. (* Menge.Ordered.Law.removing *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (b : A) (s : T A),
-      b \in remove a s \Biconditional b \in s \Conjunction (\neg (b = a)).
+      Proposition.BelongsTo b (remove a s) \Biconditional Proposition.BelongsTo b s \Conjunction (\neg (b = a)).
 Proof.
   intros A E R O a b s.
   let proof listed
@@ -964,7 +983,7 @@ Module size. (* Menge.Ordered.Law.removing.size *)
 Theorem shrinkage
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
-      a \in s -> (\increment (\cardinality (remove a s))) = \cardinality s.
+      Proposition.BelongsTo a s -> (\increment (\cardinality (remove a s))) = \cardinality s.
 Proof.
   intros A E R O a s h.
   modus aequans (conversion.membership a s), h |- present.
@@ -987,10 +1006,10 @@ Qed.
 Theorem invariance
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
-      a \notin s -> \cardinality (remove a s) = \cardinality s.
+      \neg (Proposition.BelongsTo a s) -> \cardinality (remove a s) = \cardinality s.
 Proof.
   intros A E R O a s f.
-  lemma absent : a \notin (s \into \List[A]).
+  lemma absent : \neg (List.Proposition.BelongsTo a (s \into \List[A])).
   {
     intro h.
     ex (f (modus aequans (conversion.membership a s), h)) quodlibet.
@@ -1021,7 +1040,7 @@ Module absence. (* Menge.Ordered.Law.getting.minimum.absence *)
 (* Menge.Ordered.Law.getting.minimum.absence.specification *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A),
-      get.minimum s = None \Biconditional (\forall (a : A), a \notin s).
+      get.minimum s = None \Biconditional (\forall (a : A), \neg (Proposition.BelongsTo a s)).
 Proof.
   intros A E R O s.
   let proof o := Tree.Canonical.Law.conversion.order (s \into Tree.Canonical A).
@@ -1037,11 +1056,11 @@ Proof.
   - intro none.
     lemma empty
       : \forall (a : A),
-          a \notin (s \into Tree.Canonical A \into Tree.Binary A).
+          \neg (Tree.Binary.Proposition.BelongsTo a (s \into Tree.Canonical A \into Tree.Binary A)).
     {
       intros a c.
       let proof found
-        : a \in s
+        : Proposition.BelongsTo a s
         := modus aequans (Tree.Bst.Law.search.specification a _ o), c.
       ex (none a found) quodlibet.
     }
@@ -1055,8 +1074,8 @@ Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
       get.minimum s = Some a
-      \Biconditional a \in s
-          \Conjunction (\forall (b : A), b \in s -> Closure.Reflexive R a b).
+      \Biconditional Proposition.BelongsTo a s
+          \Conjunction (\forall (b : A), Proposition.BelongsTo b s -> Closure.Reflexive R a b).
 Proof.
   intros A E R O a s.
   let proof o := Tree.Canonical.Law.conversion.order (s \into Tree.Canonical A).
@@ -1066,9 +1085,9 @@ Proof.
     modus aequans lookup, e |- d.
     match d with | c least end.
     let proof found
-      : a \in s
+      : Proposition.BelongsTo a s
       := modus aequans (Tree.Bst.Law.search.specification a _ o), c.
-    lemma least' : \forall (b : A), b \in s -> Closure.Reflexive R a b.
+    lemma least' : \forall (b : A), Proposition.BelongsTo b s -> Closure.Reflexive R a b.
     {
       intros b fb.
       let proof cb := modus aequans (Tree.Bst.Law.search.specification b _ o), fb.
@@ -1080,12 +1099,12 @@ Proof.
     let proof c := modus aequans (Tree.Bst.Law.search.specification a _ o), found.
     lemma least'
       : \forall (b : A),
-          b \in (s \into Tree.Canonical A \into Tree.Binary A)
+          Tree.Binary.Proposition.BelongsTo b (s \into Tree.Canonical A \into Tree.Binary A)
           -> Closure.Reflexive R a b.
     {
       intros b cb.
       let proof fb
-        : b \in s
+        : Proposition.BelongsTo b s
         := modus aequans (Tree.Bst.Law.search.specification b _ o), cb.
       ipso (least b fb).
     }
@@ -1101,7 +1120,7 @@ Module absence. (* Menge.Ordered.Law.getting.maximum.absence *)
 (* Menge.Ordered.Law.getting.maximum.absence.specification *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A),
-      get.maximum s = None \Biconditional (\forall (a : A), a \notin s).
+      get.maximum s = None \Biconditional (\forall (a : A), \neg (Proposition.BelongsTo a s)).
 Proof.
   intros A E R O s.
   let proof o := Tree.Canonical.Law.conversion.order (s \into Tree.Canonical A).
@@ -1117,11 +1136,11 @@ Proof.
   - intro none.
     lemma empty
       : \forall (a : A),
-          a \notin (s \into Tree.Canonical A \into Tree.Binary A).
+          \neg (Tree.Binary.Proposition.BelongsTo a (s \into Tree.Canonical A \into Tree.Binary A)).
     {
       intros a c.
       let proof found
-        : a \in s
+        : Proposition.BelongsTo a s
         := modus aequans (Tree.Bst.Law.search.specification a _ o), c.
       ex (none a found) quodlibet.
     }
@@ -1135,8 +1154,8 @@ Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
       get.maximum s = Some a
-      \Biconditional a \in s
-          \Conjunction (\forall (b : A), b \in s -> Closure.Reflexive R b a).
+      \Biconditional Proposition.BelongsTo a s
+          \Conjunction (\forall (b : A), Proposition.BelongsTo b s -> Closure.Reflexive R b a).
 Proof.
   intros A E R O a s.
   let proof o := Tree.Canonical.Law.conversion.order (s \into Tree.Canonical A).
@@ -1146,9 +1165,9 @@ Proof.
     modus aequans lookup, e |- d.
     match d with | c greatest end.
     let proof found
-      : a \in s
+      : Proposition.BelongsTo a s
       := modus aequans (Tree.Bst.Law.search.specification a _ o), c.
-    lemma greatest' : \forall (b : A), b \in s -> Closure.Reflexive R b a.
+    lemma greatest' : \forall (b : A), Proposition.BelongsTo b s -> Closure.Reflexive R b a.
     {
       intros b fb.
       let proof cb := modus aequans (Tree.Bst.Law.search.specification b _ o), fb.
@@ -1160,12 +1179,12 @@ Proof.
     let proof c := modus aequans (Tree.Bst.Law.search.specification a _ o), found.
     lemma greatest'
       : \forall (b : A),
-          b \in (s \into Tree.Canonical A \into Tree.Binary A)
+          Tree.Binary.Proposition.BelongsTo b (s \into Tree.Canonical A \into Tree.Binary A)
           -> Closure.Reflexive R b a.
     {
       intros b cb.
       let proof fb
-        : b \in s
+        : Proposition.BelongsTo b s
         := modus aequans (Tree.Bst.Law.search.specification b _ o), cb.
       ipso (greatest b fb).
     }
@@ -1184,7 +1203,7 @@ Module absence. (* Menge.Ordered.Law.floor.absence *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
-      floor a s = None \Biconditional (\forall (b : A), b \in s -> R a b).
+      floor a s = None \Biconditional (\forall (b : A), Proposition.BelongsTo b s -> R a b).
 Proof.
   intros A E R O a s.
   let proof o := Tree.Canonical.Law.conversion.order (s \into Tree.Canonical A).
@@ -1197,12 +1216,12 @@ Proof.
   - intro above.
     lemma above'
       : \forall (b : A),
-          b \in (s \into Tree.Canonical A \into Tree.Binary A)
+          Tree.Binary.Proposition.BelongsTo b (s \into Tree.Canonical A \into Tree.Binary A)
           -> R a b.
     {
       intros b cb.
       let proof fb
-        : b \in s
+        : Proposition.BelongsTo b s
         := modus aequans (Tree.Bst.Law.search.specification b _ o), cb.
       ipso (above b fb).
     }
@@ -1216,9 +1235,9 @@ Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (b : A) (s : T A),
       floor a s = Some b
-      \Biconditional b \in s
+      \Biconditional Proposition.BelongsTo b s
           \Conjunction Closure.Reflexive R b a
-          \Conjunction (\forall (c : A), R b c -> Closure.Reflexive R c a -> c \notin s).
+          \Conjunction (\forall (c : A), R b c -> Closure.Reflexive R c a -> \neg (Proposition.BelongsTo c s)).
 Proof.
   intros A E R O a b s.
   let proof o := Tree.Canonical.Law.conversion.order (s \into Tree.Canonical A).
@@ -1229,9 +1248,9 @@ Proof.
     match d with | cb rest end.
     match rest with | below between end.
     let proof found
-      : b \in s
+      : Proposition.BelongsTo b s
       := modus aequans (Tree.Bst.Law.search.specification b _ o), cb.
-    lemma absent : \forall (c : A), R b c -> Closure.Reflexive R c a -> c \notin s.
+    lemma absent : \forall (c : A), R b c -> Closure.Reflexive R c a -> \neg (Proposition.BelongsTo c s).
     {
       intros c g r fc.
       let proof cc := modus aequans (Tree.Bst.Law.search.specification c _ o), fc.
@@ -1244,12 +1263,12 @@ Proof.
     let proof cb := modus aequans (Tree.Bst.Law.search.specification b _ o), found.
     lemma between
       : \forall (c : A),
-          c \in (s \into Tree.Canonical A \into Tree.Binary A)
+          Tree.Binary.Proposition.BelongsTo c (s \into Tree.Canonical A \into Tree.Binary A)
           -> R b c -> \neg Closure.Reflexive R c a.
     {
       intros c cc g r.
       let proof fc
-        : c \in s
+        : Proposition.BelongsTo c s
         := modus aequans (Tree.Bst.Law.search.specification c _ o), cc.
       ex (absent c g r fc) quodlibet.
     }
@@ -1266,7 +1285,7 @@ Module absence. (* Menge.Ordered.Law.ceiling.absence *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
-      ceiling a s = None \Biconditional (\forall (b : A), b \in s -> R b a).
+      ceiling a s = None \Biconditional (\forall (b : A), Proposition.BelongsTo b s -> R b a).
 Proof.
   intros A E R O a s.
   let proof o := Tree.Canonical.Law.conversion.order (s \into Tree.Canonical A).
@@ -1279,12 +1298,12 @@ Proof.
   - intro below.
     lemma below'
       : \forall (b : A),
-          b \in (s \into Tree.Canonical A \into Tree.Binary A)
+          Tree.Binary.Proposition.BelongsTo b (s \into Tree.Canonical A \into Tree.Binary A)
           -> R b a.
     {
       intros b cb.
       let proof fb
-        : b \in s
+        : Proposition.BelongsTo b s
         := modus aequans (Tree.Bst.Law.search.specification b _ o), cb.
       ipso (below b fb).
     }
@@ -1298,9 +1317,9 @@ Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (b : A) (s : T A),
       ceiling a s = Some b
-      \Biconditional b \in s
+      \Biconditional Proposition.BelongsTo b s
           \Conjunction Closure.Reflexive R a b
-          \Conjunction (\forall (c : A), R c b -> Closure.Reflexive R a c -> c \notin s).
+          \Conjunction (\forall (c : A), R c b -> Closure.Reflexive R a c -> \neg (Proposition.BelongsTo c s)).
 Proof.
   intros A E R O a b s.
   let proof o := Tree.Canonical.Law.conversion.order (s \into Tree.Canonical A).
@@ -1311,9 +1330,9 @@ Proof.
     match d with | cb rest end.
     match rest with | above between end.
     let proof found
-      : b \in s
+      : Proposition.BelongsTo b s
       := modus aequans (Tree.Bst.Law.search.specification b _ o), cb.
-    lemma absent : \forall (c : A), R c b -> Closure.Reflexive R a c -> c \notin s.
+    lemma absent : \forall (c : A), R c b -> Closure.Reflexive R a c -> \neg (Proposition.BelongsTo c s).
     {
       intros c g r fc.
       let proof cc := modus aequans (Tree.Bst.Law.search.specification c _ o), fc.
@@ -1326,12 +1345,12 @@ Proof.
     let proof cb := modus aequans (Tree.Bst.Law.search.specification b _ o), found.
     lemma between
       : \forall (c : A),
-          c \in (s \into Tree.Canonical A \into Tree.Binary A)
+          Tree.Binary.Proposition.BelongsTo c (s \into Tree.Canonical A \into Tree.Binary A)
           -> R c b -> \neg Closure.Reflexive R a c.
     {
       intros c cc g r.
       let proof fc
-        : c \in s
+        : Proposition.BelongsTo c s
         := modus aequans (Tree.Bst.Law.search.specification c _ o), cc.
       ex (absent c g r fc) quodlibet.
     }
@@ -1346,7 +1365,7 @@ Module filtering. (* Menge.Ordered.Law.filtering *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (p : A -> \Bool) (b : A) (s : T A),
-      b \in filter p s \Biconditional b \in s \Conjunction p b = true.
+      Proposition.BelongsTo b (filter p s) \Biconditional Proposition.BelongsTo b s \Conjunction p b = true.
 Proof.
   intros A E R O p b s.
   let proof listed
@@ -1391,7 +1410,7 @@ Proof.
     listed
     in |- *.
   lemma within
-    : \forall (a : A), a \in List.filter p (s \into \List[A]) -> a \in (s \into \List[A]).
+    : \forall (a : A), List.Proposition.BelongsTo a (List.filter p (s \into \List[A])) -> List.Proposition.BelongsTo a (s \into \List[A]).
   {
     intros a h.
     modus aequans (List.Law.filtering.specification p a (s \into \List[A])), h |- both.
@@ -1416,7 +1435,7 @@ Module union. (* Menge.Ordered.Law.union *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (b : A) (s : T A) (t : T A),
-      b \in union s t \Biconditional b \in s \Disjunction b \in t.
+      Proposition.BelongsTo b (union s t) \Biconditional Proposition.BelongsTo b s \Disjunction Proposition.BelongsTo b t.
 Proof.
   intros A E R O b s t.
   let proof listed
@@ -1451,7 +1470,7 @@ Qed.
 Theorem supremum
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A) (u : T A),
-      union s t \included_in u \Biconditional (s \included_in u \Conjunction t \included_in u).
+      Proposition.IncludedIn (union s t) u \Biconditional (Proposition.IncludedIn s u \Conjunction Proposition.IncludedIn t u).
 Proof.
   intros A E R O s t u.
   divide et impera.
@@ -1495,8 +1514,8 @@ Proof.
     in |- *.
   lemma within
     : \forall (a : A),
-        a \in (s \into \List[A])
-        -> a \in List.sorted.union (s \into \List[A]) (t \into \List[A]).
+        List.Proposition.BelongsTo a (s \into \List[A])
+        -> List.Proposition.BelongsTo a (List.sorted.union (s \into \List[A]) (t \into \List[A])).
   {
     intros a h.
     ipso
@@ -1523,7 +1542,7 @@ Module intersection. (* Menge.Ordered.Law.intersection *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (b : A) (s : T A) (t : T A),
-      b \in intersection s t \Biconditional b \in s \Conjunction b \in t.
+      Proposition.BelongsTo b (intersection s t) \Biconditional Proposition.BelongsTo b s \Conjunction Proposition.BelongsTo b t.
 Proof.
   intros A E R O b s t.
   let proof listed
@@ -1559,8 +1578,8 @@ Qed.
 Theorem infimum
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A) (u : T A),
-      u \included_in intersection s t
-      \Biconditional (u \included_in s \Conjunction u \included_in t).
+      Proposition.IncludedIn u (intersection s t)
+      \Biconditional (Proposition.IncludedIn u s \Conjunction Proposition.IncludedIn u t).
 Proof.
   intros A E R O s t u.
   divide et impera.
@@ -1595,8 +1614,8 @@ Proof.
   intros A E R O s t u.
   lemma same
     : \forall (a : A),
-        a \in intersection s (union t u)
-        \Biconditional a \in union (intersection s t) (intersection s u).
+        Proposition.BelongsTo a (intersection s (union t u))
+        \Biconditional Proposition.BelongsTo a (union (intersection s t) (intersection s u)).
   {
     intro a.
     divide et impera.
@@ -1659,8 +1678,8 @@ Proof.
     in |- *.
   lemma within
     : \forall (a : A),
-        a \in List.sorted.intersection (s \into \List[A]) (t \into \List[A])
-        -> a \in (s \into \List[A]).
+        List.Proposition.BelongsTo a (List.sorted.intersection (s \into \List[A]) (t \into \List[A]))
+        -> List.Proposition.BelongsTo a (s \into \List[A]).
   {
     intros a h.
     modus aequans
@@ -1691,7 +1710,7 @@ Module difference. (* Menge.Ordered.Law.difference *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (b : A) (s : T A) (t : T A),
-      b \in difference s t \Biconditional b \in s \Conjunction b \notin t.
+      Proposition.BelongsTo b (difference s t) \Biconditional Proposition.BelongsTo b s \Conjunction (\neg (Proposition.BelongsTo b t)).
 Proof.
   intros A E R O b s t.
   let proof listed
@@ -1715,7 +1734,7 @@ Proof.
     modus aequans m, h |- h1.
     modus aequans left, h1 |- both.
     match both with | bs n end.
-    lemma absent : b \notin t.
+    lemma absent : \neg (Proposition.BelongsTo b t).
     {
       intro bt.
       ex (n (modus aequans mt, bt)) quodlibet.
@@ -1723,7 +1742,7 @@ Proof.
     ipso ((modus aequans ms, bs) \conj absent).
   - intro h.
     match h with | bs absent end.
-    lemma n : b \notin (t \into \List[A]).
+    lemma n : \neg (List.Proposition.BelongsTo b (t \into \List[A])).
     {
       intro inside.
       ex (absent (modus aequans mt, inside)) quodlibet.
@@ -1739,7 +1758,7 @@ Module inclusion. (* Menge.Ordered.Law.inclusion *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
-      s \included_in t \Biconditional (\forall (a : A), a \in s -> a \in t).
+      Proposition.IncludedIn s t \Biconditional (\forall (a : A), Proposition.BelongsTo a s -> Proposition.BelongsTo a t).
 Proof.
   intros A E R O s t.
   ipso (Biconditional.Law.reflexivity _).
@@ -1749,7 +1768,7 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
-      included_in s t = true \Biconditional (\forall (x : A), x \in s -> x \in t).
+      included_in s t = true \Biconditional (\forall (x : A), Proposition.BelongsTo x s -> Proposition.BelongsTo x t).
 Proof.
   intros A E R O s t.
   let all := \fun (b : \Bool) (a : A) . b \and (belongs_to a t).
@@ -1757,7 +1776,7 @@ Proof.
     : \forall (k : \List[A]) (b0 : \Bool),
         List.fold.left all b0 k = true
         \Biconditional b0 = true
-          \Conjunction (\forall (x : A), x \in k -> x \in t).
+          \Conjunction (\forall (x : A), List.Proposition.BelongsTo x k -> Proposition.BelongsTo x t).
   {
     intro k.
     match k with | Nil | Cons a (k' by IH) end by List.induction.
@@ -1765,7 +1784,7 @@ Proof.
       simpl.
       divide et impera.
       + intro e.
-        lemma none : \forall (x : A), \Falsum -> x \in t.
+        lemma none : \forall (x : A), \Falsum -> Proposition.BelongsTo x t.
         {
           quod est absurdum.
         }
@@ -1788,7 +1807,7 @@ Proof.
         match h' with | head rest end.
         modus aequans both, head |- parts.
         match parts with | e ta end.
-        lemma every : \forall (x : A), x \in (a :: k') -> x \in t.
+        lemma every : \forall (x : A), List.Proposition.BelongsTo x (a :: k') -> Proposition.BelongsTo x t.
         {
           intros x m.
           leibniz (List.Law.membership.case.recurrence x a k') in m.
@@ -1802,7 +1821,7 @@ Proof.
         match h with | e every end.
         let proof ta := every a ((refl a) \disj _).
         modus aequans both, (e \conj ta) |- head.
-        lemma rest : \forall (x : A), x \in k' -> x \in t.
+        lemma rest : \forall (x : A), List.Proposition.BelongsTo x k' -> Proposition.BelongsTo x t.
         {
           intros x m.
           ipso (every x (_ \disj m)).
@@ -1820,7 +1839,7 @@ Proof.
     ipso (every x (modus aequans (conversion.membership x s), c)).
   - intro h.
     lemma every
-      : \forall (x : A), x \in (s \into \List[A]) -> x \in t.
+      : \forall (x : A), List.Proposition.BelongsTo x (s \into \List[A]) -> Proposition.BelongsTo x t.
     {
       intros x m.
       ipso (h x (modus aequans (conversion.membership x s), m)).
@@ -1831,7 +1850,7 @@ Qed.
 (* Menge.Ordered.Law.inclusion.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A),
-      s \included_in s.
+      Proposition.IncludedIn s s.
 Proof.
   intros A E R O s.
   ut supra.
@@ -1841,7 +1860,7 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A) (u : T A),
-      s \included_in t -> t \included_in u -> s \included_in u.
+      Proposition.IncludedIn s t -> Proposition.IncludedIn t u -> Proposition.IncludedIn s u.
 Proof.
   intros A E R O s t u st tu.
   intros a c.
@@ -1853,10 +1872,10 @@ Qed.
 Theorem antisymmetry
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
-      s \included_in t -> t \included_in s -> s = t.
+      Proposition.IncludedIn s t -> Proposition.IncludedIn t s -> s = t.
 Proof.
   intros A E R O s t st ts.
-  lemma same : \forall (a : A), a \in s \Biconditional a \in t.
+  lemma same : \forall (a : A), Proposition.BelongsTo a s \Biconditional Proposition.BelongsTo a t.
   {
     intro a.
     ipso ((st a) \iff (ts a)).
@@ -1867,7 +1886,7 @@ Qed.
 (* Menge.Ordered.Law.inclusion.bottom *)
 Theorem bottom
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A),
-      \empty \included_in s.
+      Proposition.IncludedIn \empty s.
 Proof.
   intros A E R O s.
   intros a c.
@@ -2042,7 +2061,7 @@ Existing Instance Menge.Ordered.Menge_Ordered_membership.
 #[export]
 Instance Menge_Ordered_included_partial_order
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Order.Partial ((\included_in) : Menge.Ordered A -> Menge.Ordered A -> \Prop) :=
+      Order.Partial (Menge.Ordered.Proposition.IncludedIn : Menge.Ordered A -> Menge.Ordered A -> \Prop) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Order.Partial.pre_order :=
           {| Order.Pre.reflexivity :=

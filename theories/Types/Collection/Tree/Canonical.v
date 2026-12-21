@@ -180,15 +180,29 @@ Definition equal_to
       (s : Canonical A) (t : Canonical A) .
   (s \into Tree.Binary A) == (t \into Tree.Binary A).
 
+Module Proposition. (* Tree.Canonical.Proposition *)
+
 (* [a] is an element of [t]. *)
+(* Tree.Canonical.Proposition.BelongsTo *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+ *    A -> Canonical A -> \Prop]
+ *)
+Definition BelongsTo :=
+  \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (a : A) (t : Canonical A) .
+    Tree.Binary.Proposition.BelongsTo a (t \into Tree.Binary A).
+
+#[global]
+Arguments BelongsTo : simpl never.
+
+End Proposition. (* Tree.Canonical.Proposition *)
+
 #[export]
 Instance Tree_Canonical_membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Membership (Canonical A) A :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Membership.BelongsTo :=
-          \fun (a : A) (t : Canonical A) .
-            a \in (t \into Tree.Binary A) |}).
+    ({| Membership.BelongsTo := @Proposition.BelongsTo A E R O |}).
 
 (* The number of elements. *)
 (* Tree.Canonical.size *)
@@ -930,7 +944,7 @@ Module membership. (* Tree.Canonical.Law.membership *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (t : Canonical A),
-      a \in t \Biconditional (a \in (t \into \List[A]))%list.
+      Proposition.BelongsTo a t \Biconditional (List.Proposition.BelongsTo a (t \into \List[A]))%list.
 Proof.
   intros A E R O a t.
   ipso (Tree.Binary.Law.conversion.membership a (t \into Tree.Binary A)).
@@ -940,7 +954,7 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (t : Canonical A),
-      belongs_to a t = true \Biconditional a \in t.
+      belongs_to a t = true \Biconditional Proposition.BelongsTo a t.
 Proof.
   intros A E R O a t.
   match t : Canonical with | introduction u p end.

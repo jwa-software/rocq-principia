@@ -74,7 +74,7 @@ A law of reflection is a biconditional. Its left side is the test, and its right
 | Left side | Example |
 |:---|:---|
 | `f x = true` | `Nat0.Law.primality.reflection : forall n : Nat0, Nat0.test.prime n = true <-> Nat0.Proposition.Prime n` |
-| `Assert (f x)` | `List.Law.membership.reflection : forall (A : Type) (C : Comparable A) (a : A) (l : List A), Assert (List.belongs_to a l) <-> a \in l` |
+| `Assert (f x)` | `List.Law.membership.reflection : forall (A : Type) (C : Comparable A) (a : A) (l : List A), Assert (List.belongs_to a l) <-> List.Proposition.BelongsTo a l` |
 
 The tactic computes the left side:
 
@@ -108,14 +108,14 @@ The laws of the library are named `reflection`: the tests of the numbers, the me
 | `Nat0.Law.divisibility.reflection` | `Nat0.Proposition.Divides 7 91`, `\neg Nat0.Proposition.Divides 7 90` |
 | `Nat0.Law.coprimality.reflection` | `Nat0.Proposition.Coprime 9 10` |
 | `Nat0.Law.parity.even.reflection` | `Nat0.Proposition.Even 90` |
-| `List.Law.membership.reflection` | `2%n0 \in (1%n0 :: 2%n0 :: 3%n0 :: [])%list`, `5%n0 \notin (1%n0 :: 2%n0 :: 3%n0 :: [])%list` |
+| `List.Law.membership.reflection` | `List.Proposition.BelongsTo 2%n0 (1%n0 :: 2%n0 :: 3%n0 :: [])%list`, `\neg (List.Proposition.BelongsTo 5%n0 (1%n0 :: 2%n0 :: 3%n0 :: [])%list)` |
 | `Comparable.Law.equality.reflection` | `Comparison.Less = Comparison.Less`, `\neg (Comparison.Less = Comparison.Equal)` |
 | `Sized.Law.empty.reflection` | `\cardinality ([] : \List[Nat0])%list = 0%nat0_fast` |
 | `Tree.Avl.Law.order.reflection` | `Tree.Avl.Proposition.Ordered Nat0.Proposition.LessThan (Tree.Avl.insert 2%n0 Tree.Avl.Leaf)` |
 
 - `Comparable.Law.equality.reflection` reflects the equality of every type with an instance of `Comparable`.
 - `Nat0.Proposition.Prime` has two laws. `Nat0.Fast.Law.conversion.primality.reflection` tests on a binary number; `Nat0.Law.primality.reflection` tests in `Nat0`, which is unary. See [Limits](#limits).
-- A law that takes an instance of a class needs one: for `a \in (a :: [])%list` with `a : A` and `A` a variable, `per reflexionem List.Law.membership.reflection.` gives `per reflexionem: the law does not reflect the goal`.
+- A law that takes an instance of a class needs one: for `List.Proposition.BelongsTo a (a :: [])%list` with `a : A` and `A` a variable, `per reflexionem List.Law.membership.reflection.` gives `per reflexionem: the law does not reflect the goal`.
 - After a `;`, the tactic treats each goal by itself: `divide et impera; per reflexionem Nat0.Fast.Law.conversion.primality.reflection.` closes `Nat0.Proposition.Prime 5 \Conjunction (\neg Nat0.Proposition.Prime 6)`.
 
 ---

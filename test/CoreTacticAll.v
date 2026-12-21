@@ -2886,13 +2886,13 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_on_a_test_under_assert
-  : 2%n0 \in (1%n0 :: 2%n0 :: 3%n0 :: [])%list.
+  : List.Proposition.BelongsTo 2%n0 (1%n0 :: 2%n0 :: 3%n0 :: [])%list.
 Proof.
   per reflexionem List.Law.membership.reflection.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_on_a_negation_with_a_test_under_assert
-  : ~ (5%n0 \in (1%n0 :: 2%n0 :: 3%n0 :: [])%list).
+  : ~ (List.Proposition.BelongsTo 5%n0 (1%n0 :: 2%n0 :: 3%n0 :: [])%list).
 Proof.
   per reflexionem List.Law.membership.reflection.
 Qed.
@@ -2942,7 +2942,7 @@ Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_refusing_a_law_whose_class_has_no_instance
   : forall (A : Type) (a : A),
-      a \in (a :: [])%list -> a \in (a :: [])%list.
+      List.Proposition.BelongsTo a (a :: [])%list -> List.Proposition.BelongsTo a (a :: [])%list.
 Proof.
   intros A a h.
   refuses "per reflexionem: the law does not reflect the goal"

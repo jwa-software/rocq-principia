@@ -109,18 +109,28 @@ Definition Bounded
     (i : Interval A) .
   \forsome (x : A) (y : A), start i = Finite x \Conjunction finish i = Finite y.
 
+(* [x] lies in [i]: both its inferior and its superior end admit [x]. *)
+(* Interval.Proposition.BelongsTo *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+ *    A -> Interval A -> \Prop]
+ *)
+Definition BelongsTo :=
+  \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : A) (i : Interval A) .
+    Interval.Endpoint.Proposition.Inferior R (inferior i) x
+                \Conjunction Interval.Endpoint.Proposition.Superior R (superior i) x.
+
+#[global]
+Arguments BelongsTo : simpl never.
+
 End Proposition. (* Interval.Proposition *)
 
-(* [x] lies in [i]: both its inferior and its superior end admit [x]. *)
 #[export]
 Instance Interval_membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
       Membership (Interval A) A :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Membership.BelongsTo :=
-          \fun (x : A) (i : Interval A) .
-            Interval.Endpoint.Proposition.Inferior R (inferior i) x
-            \Conjunction Interval.Endpoint.Proposition.Superior R (superior i) x |}).
+    ({| Membership.BelongsTo := @Proposition.BelongsTo A E R O |}).
 
 (* Whether [x] lies in [i]. *)
 (* Interval.belongs_to *)
@@ -141,7 +151,7 @@ Module membership. (* Interval.Law.membership *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : A) (i : Interval A),
-      x \in i
+      Proposition.BelongsTo x i
       \Biconditional (Interval.Endpoint.Proposition.Inferior R (inferior i) x
                       \Conjunction Interval.Endpoint.Proposition.Superior R (superior i) x).
 Proof.
@@ -153,7 +163,7 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : A) (i : Interval A),
-      Assert (belongs_to x i) \Biconditional x \in i.
+      Assert (belongs_to x i) \Biconditional Proposition.BelongsTo x i.
 Proof.
   intros A E R O x i.
   unfold belongs_to in |- *.

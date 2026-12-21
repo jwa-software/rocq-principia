@@ -224,25 +224,27 @@ Definition difference
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A) .
   tabulate (\fun (k : A) . Nat0.Fast.sub.saturating (count k x) (count k y)) \empty x.
 
+Module Proposition. (* Multiset.Proposition *)
+
 (* Every element occurs in [x] at most as often as in [y]. *)
-#[export]
-Instance Multiset_inclusion
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, Inclusion (T A) :=
-  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
-    ({| Inclusion.IncludedIn :=
-          \fun (x : T A) (y : T A) .
-            \forall (a : A), count a x <= count a y |}).
+(* Multiset.Proposition.IncludedIn *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, T A -> T A -> \Prop] *)
+Definition IncludedIn :=
+  \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A) .
+    \forall (a : A), count a x <= count a y.
+
+#[global]
+Arguments IncludedIn : simpl never.
 
 (* [a] occurs in [x] at least once. *)
-#[export]
-Instance Multiset_membership
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, Membership (T A) A :=
-  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
-    ({| Membership.BelongsTo :=
-          \fun (a : A) (x : T A) .
-            \neg (count a x = Nat0.Fast.Zero) |}).
+(* Multiset.Proposition.BelongsTo *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, A -> T A -> \Prop] *)
+Definition BelongsTo :=
+  \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A) .
+    \neg (count a x = Nat0.Fast.Zero).
 
-Module Proposition. (* Multiset.Proposition *)
+#[global]
+Arguments BelongsTo : simpl never.
 
 (* Every element occurs in [x] as often as in [y]. *)
 (* Multiset.Proposition.Equivalent *)
@@ -254,6 +256,18 @@ Definition Equivalent
   \forall (a : A), count a x = count a y.
 
 End Proposition. (* Multiset.Proposition *)
+
+#[export]
+Instance Multiset_inclusion
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, Inclusion (T A) :=
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
+    ({| Inclusion.IncludedIn := @Proposition.IncludedIn A R D |}).
+
+#[export]
+Instance Multiset_membership
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, Membership (T A) A :=
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
+    ({| Membership.BelongsTo := @Proposition.BelongsTo A R D |}).
 
 (* Whether [a] occurs in [x] at least once. *)
 (* Multiset.belongs_to *)
@@ -362,7 +376,7 @@ Proof.
   intros A R D a b x r.
   match x : Multiset with | introduction l d end.
   lemma same
-    : \forall (p : A \Product Multiplicity), p \in l ->
+    : \forall (p : A \Product Multiplicity), List.Proposition.BelongsTo p l ->
         Support.iverson Nat0.Fast.Zero ((\pi_2 p) \into \Nat0.Fast) ((\pi_1 p) == a)
         = Support.iverson Nat0.Fast.Zero ((\pi_2 p) \into \Nat0.Fast) ((\pi_1 p) == b).
   {
@@ -877,8 +891,8 @@ Qed.
 Theorem infimum
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A)
       (z : T A),
-      z \included_in intersection x y
-      \Biconditional (z \included_in x \Conjunction z \included_in y).
+      Proposition.IncludedIn z (intersection x y)
+      \Biconditional (Proposition.IncludedIn z x \Conjunction Proposition.IncludedIn z y).
 Proof.
   intros A R D x y z.
   divide et impera.
@@ -966,7 +980,7 @@ Qed.
 Theorem characterization
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A)
       (z : T A),
-      supremum x y \included_in z \Biconditional (x \included_in z \Conjunction y \included_in z).
+      Proposition.IncludedIn (supremum x y) z \Biconditional (Proposition.IncludedIn x z \Conjunction Proposition.IncludedIn y z).
 Proof.
   intros A R D x y z.
   divide et impera.
@@ -1002,9 +1016,8 @@ Module distributivity. (* Multiset.Law.supremum.left.distributivity *)
 Theorem intersection
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A)
       (z : T A),
-      intersection x (supremum y z) \included_in supremum (intersection x y) (intersection x z)
-      \Conjunction supremum (intersection x y) (intersection x z)
-                    \included_in intersection x (supremum y z).
+      Proposition.IncludedIn (intersection x (supremum y z)) (supremum (intersection x y) (intersection x z))
+      \Conjunction Proposition.IncludedIn (supremum (intersection x y) (intersection x z)) (intersection x (supremum y z)).
 Proof.
   intros A R D x y z.
   divide et impera.
@@ -1109,7 +1122,7 @@ Module inclusion. (* Multiset.Law.inclusion *)
 Theorem specification
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}
       (x : T A) (y : T A),
-      x \included_in y
+      Proposition.IncludedIn x y
       \Biconditional (\forall (a : A), count a x <= count a y).
 Proof.
   intros A R D x y.
@@ -1148,7 +1161,7 @@ Qed.
 (* Multiset.Law.inclusion.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A),
-      x \included_in x.
+      Proposition.IncludedIn x x.
 Proof.
   intros A R D x.
   intro a.
@@ -1159,7 +1172,7 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A)
       (z : T A),
-      x \included_in y -> y \included_in z -> x \included_in z.
+      Proposition.IncludedIn x y -> Proposition.IncludedIn y z -> Proposition.IncludedIn x z.
 Proof.
   intros A R D x y z xy yz.
   intro a.
@@ -1169,7 +1182,7 @@ Qed.
 (* Multiset.Law.inclusion.bottom *)
 Theorem bottom
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A),
-      \empty \included_in x.
+      Proposition.IncludedIn \empty x.
 Proof.
   intros A R D x.
   intro a.
@@ -1262,7 +1275,7 @@ Module membership. (* Multiset.Law.membership *)
 (* Multiset.Law.membership.specification *)
 Theorem specification
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A),
-      a \in x \Biconditional \neg (count a x = Nat0.Fast.Zero).
+      Proposition.BelongsTo a x \Biconditional \neg (count a x = Nat0.Fast.Zero).
 Proof.
   intros A R D a x.
   ipso (Biconditional.Law.reflexivity _).
@@ -1271,7 +1284,7 @@ Qed.
 (* Multiset.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A),
-      Assert (belongs_to a x) \Biconditional a \in x.
+      Assert (belongs_to a x) \Biconditional Proposition.BelongsTo a x.
 Proof.
   intros A R D a x.
   ipso

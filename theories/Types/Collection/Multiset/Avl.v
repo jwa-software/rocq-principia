@@ -224,27 +224,33 @@ Definition difference
           \empty m)
   end.
 
+Module Proposition. (* Multiset.Avl.Proposition *)
+
 (* Every element occurs in [x] at most as often as in [y]. *)
-#[export]
-Instance Multiset_Avl_inclusion
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Inclusion (Avl A) :=
-  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Inclusion.IncludedIn :=
-          \fun (x : Avl A) (y : Avl A) .
-            \forall (a : A), count a x <= count a y |}).
+(* Multiset.Avl.Proposition.IncludedIn *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+ *    Avl A -> Avl A -> \Prop]
+ *)
+Definition IncludedIn :=
+  \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : Avl A) (y : Avl A) .
+    \forall (a : A), count a x <= count a y.
+
+#[global]
+Arguments IncludedIn : simpl never.
 
 (* [a] occurs in [x] at least once. *)
-#[export]
-Instance Multiset_Avl_membership
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Membership (Avl A) A :=
-  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Membership.BelongsTo :=
-          \fun (a : A) (x : Avl A) .
-            \neg (count a x = 0) |}).
+(* Multiset.Avl.Proposition.BelongsTo *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+ *    A -> Avl A -> \Prop]
+ *)
+Definition BelongsTo :=
+  \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (a : A) (x : Avl A) .
+    \neg (count a x = 0).
 
-Module Proposition. (* Multiset.Avl.Proposition *)
+#[global]
+Arguments BelongsTo : simpl never.
 
 (* Every element occurs in [x] as often as in [y]. *)
 (* Multiset.Avl.Proposition.Equivalent *)
@@ -257,6 +263,20 @@ Definition Equivalent
   \forall (a : A), count a x = count a y.
 
 End Proposition. (* Multiset.Avl.Proposition *)
+
+#[export]
+Instance Multiset_Avl_inclusion
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Inclusion (Avl A) :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Inclusion.IncludedIn := @Proposition.IncludedIn A E R O |}).
+
+#[export]
+Instance Multiset_Avl_membership
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Membership (Avl A) A :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Membership.BelongsTo := @Proposition.BelongsTo A E R O |}).
 
 (* Whether every element occurs in [x] as often as in [y]. *)
 (* Multiset.Avl.equal_to *)
@@ -448,7 +468,7 @@ Lemma fold_absence
       (l : \List[A \Product V]) (acc : Map.Avl A W),
       (\forall (b : Map.Avl A W) (k : A) (v : V),
         \neg (k = u) -> Map.Avl.find u (f b k v) = Map.Avl.find u b) ->
-      (\forall (p : A \Product V), p \in l -> \neg (\pi_1 p = u)) ->
+      (\forall (p : A \Product V), List.Proposition.BelongsTo p l -> \neg (\pi_1 p = u)) ->
       Map.Avl.find u
         (List.fold.left (\fun (b : Map.Avl A W) (p : A \Product V) . f b (\pi_1 p) (\pi_2 p)) acc l)
       = Map.Avl.find u acc.
@@ -462,7 +482,7 @@ Proof.
     {
       ipso (absent q (Identity.reflexivity q \disj _)).
     }
-    lemma rest : \forall (p : A \Product V), p \in l' -> \neg (\pi_1 p = u).
+    lemma rest : \forall (p : A \Product V), List.Proposition.BelongsTo p l' -> \neg (\pi_1 p = u).
     {
       intros p c.
       ipso (absent p (_ \disj c)).
@@ -490,7 +510,7 @@ Lemma fold_presence
         Map.Avl.find u (f b u w) = Map.Avl.find u (f b' u w)) ->
       List.Proposition.Sorted
         (\fun (p : A \Product V) (q : A \Product V) . R (\pi_1 p) (\pi_1 q)) l ->
-      (u \product v) \in l ->
+      List.Proposition.BelongsTo (u \product v) l ->
       Map.Avl.find u
         (List.fold.left (\fun (b : Map.Avl A W) (p : A \Product V) . f b (\pi_1 p) (\pi_2 p)) acc l)
       = Map.Avl.find u (f acc u v).
@@ -504,7 +524,7 @@ Proof.
     leibniz (List.Law.membership.case.recurrence (u \product v) q l') in c.
     match c with | e | c' end.
     + leibniz (symm e) in head |- *.
-      lemma rest : \forall (p : A \Product V), p \in l' -> \neg (\pi_1 p = u).
+      lemma rest : \forall (p : A \Product V), List.Proposition.BelongsTo p l' -> \neg (\pi_1 p = u).
       {
         intros p cp d.
         let proof up
@@ -782,8 +802,8 @@ Qed.
 Theorem infimum
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (y : Avl A) (z : Avl A),
-      z \included_in intersection x y
-      \Biconditional (z \included_in x \Conjunction z \included_in y).
+      Proposition.IncludedIn z (intersection x y)
+      \Biconditional (Proposition.IncludedIn z x \Conjunction Proposition.IncludedIn z y).
 Proof.
   intros A E R O x y z.
   divide et impera.
@@ -863,7 +883,7 @@ Qed.
 Theorem characterization
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (y : Avl A) (z : Avl A),
-      supremum x y \included_in z \Biconditional (x \included_in z \Conjunction y \included_in z).
+      Proposition.IncludedIn (supremum x y) z \Biconditional (Proposition.IncludedIn x z \Conjunction Proposition.IncludedIn y z).
 Proof.
   intros A E R O x y z.
   divide et impera.
@@ -899,9 +919,8 @@ Module distributivity. (* Multiset.Avl.Law.supremum.left.distributivity *)
 Theorem intersection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (y : Avl A) (z : Avl A),
-      intersection x (supremum y z) \included_in supremum (intersection x y) (intersection x z)
-      \Conjunction supremum (intersection x y) (intersection x z)
-                    \included_in intersection x (supremum y z).
+      Proposition.IncludedIn (intersection x (supremum y z)) (supremum (intersection x y) (intersection x z))
+      \Conjunction Proposition.IncludedIn (supremum (intersection x y) (intersection x z)) (intersection x (supremum y z)).
 Proof.
   intros A E R O x y z.
   divide et impera.
@@ -1006,7 +1025,7 @@ Proof.
   match (Map.Avl.find u m) with | | v end |- g.
   - lemma absent
       : \forall (p : A \Product Multiplicity),
-          p \in (m \into \List[A \Product Multiplicity]) ->
+          List.Proposition.BelongsTo p (m \into \List[A \Product Multiplicity]) ->
           \neg (\pi_1 p = u).
     {
       intros p cp d.
@@ -1155,7 +1174,7 @@ Module inclusion. (* Multiset.Avl.Law.inclusion *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (y : Avl A),
-      x \included_in y
+      Proposition.IncludedIn x y
       \Biconditional (\forall (a : A), count a x <= count a y).
 Proof.
   intros A E R O x y.
@@ -1204,7 +1223,7 @@ Qed.
 (* Multiset.Avl.Law.inclusion.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (x : Avl A), x \included_in x.
+      (x : Avl A), Proposition.IncludedIn x x.
 Proof.
   intros A E R O x.
   intro a.
@@ -1215,7 +1234,7 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (y : Avl A) (z : Avl A),
-      x \included_in y -> y \included_in z -> x \included_in z.
+      Proposition.IncludedIn x y -> Proposition.IncludedIn y z -> Proposition.IncludedIn x z.
 Proof.
   intros A E R O x y z xy yz.
   intro a.
@@ -1225,7 +1244,7 @@ Qed.
 (* Multiset.Avl.Law.inclusion.bottom *)
 Theorem bottom
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (x : Avl A), \empty \included_in x.
+      (x : Avl A), Proposition.IncludedIn \empty x.
 Proof.
   intros A E R O x.
   intro a.
@@ -1242,7 +1261,7 @@ Module membership. (* Multiset.Avl.Law.membership *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (x : Avl A),
-      a \in x \Biconditional \neg (count a x = 0).
+      Proposition.BelongsTo a x \Biconditional \neg (count a x = 0).
 Proof.
   intros A E R O a x.
   ipso (Biconditional.Law.reflexivity _).
@@ -1252,7 +1271,7 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (x : Avl A),
-      Assert (belongs_to a x) \Biconditional a \in x.
+      Assert (belongs_to a x) \Biconditional Proposition.BelongsTo a x.
 Proof.
   intros A E R O a x.
   ipso

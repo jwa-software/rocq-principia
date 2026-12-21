@@ -250,17 +250,20 @@ Definition belongs_to
   | Graph.Directed.introduction m => Map.Ordered.belongs_to v m
   end.
 
-(* [v] is a vertex of [g]. *)
-#[export]
-Instance Graph_Directed_membership
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
-      Membership (Directed K) K :=
-  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
-    ({| Membership.BelongsTo :=
-          \fun (v : K) (g : Directed K) .
-            belongs_to v g = true |}).
-
 Module Proposition. (* Graph.Directed.Proposition *)
+
+(* [v] is a vertex of [g]. *)
+(* Graph.Directed.Proposition.BelongsTo *)
+(* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
+ *    K -> Directed K -> \Prop]
+ *)
+Definition BelongsTo :=
+  \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
+      (v : K) (g : Directed K) .
+    belongs_to v g = true.
+
+#[global]
+Arguments BelongsTo : simpl never.
 
 (* [g] has the edge from [u] to [v]. *)
 (* Graph.Directed.Proposition.Edge *)
@@ -302,7 +305,7 @@ Definition Acyclic
 Definition Valid
   :=
     \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (g : Directed K) .
-  \forall (u : K) (v : K), Proposition.Edge u v g -> v \in g.
+  \forall (u : K) (v : K), Proposition.Edge u v g -> Proposition.BelongsTo v g.
 
 (* The order of graphs by their pairs of a vertex and its successors, lexicographically. *)
 (* Graph.Directed.Proposition.Precedes *)
@@ -318,6 +321,13 @@ Definition Precedes
 
 End Proposition. (* Graph.Directed.Proposition *)
 
+#[export]
+Instance Graph_Directed_membership
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
+      Membership (Directed K) K :=
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
+    ({| Membership.BelongsTo := @Proposition.BelongsTo K E R O |}).
+
 (* Every vertex of [l] is a vertex of [g], with an edge to the next one. *)
 Module Walk. (* Graph.Directed.Walk *)
 
@@ -327,10 +337,10 @@ Inductive T {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordere
   | Empty
       : \forall (g : Directed K), T [] g
   | Singleton
-      : \forall (x : K) (g : Directed K), x \in g -> T (x :: []) g
+      : \forall (x : K) (g : Directed K), Proposition.BelongsTo x g -> T (x :: []) g
   | Step
       : \forall (x : K) (y : K) (l : \List[K]) (g : Directed K),
-          x \in g -> Proposition.Edge x y g -> T (y :: l) g -> T (x :: y :: l) g.
+          Proposition.BelongsTo x g -> Proposition.Edge x y g -> T (y :: l) g -> T (x :: y :: l) g.
 
 #[export]
 Abbreviation Walk := T.
@@ -341,16 +351,16 @@ Definition induction
   : \forall (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
       (P : \List[K] -> Directed K -> \Prop),
       (\forall (g : Directed K), P [] g) ->
-      (\forall (x : K) (g : Directed K), x \in g -> P (x :: []) g) ->
+      (\forall (x : K) (g : Directed K), Proposition.BelongsTo x g -> P (x :: []) g) ->
       (\forall (x : K) (y : K) (l : \List[K]) (g : Directed K),
-        x \in g -> Proposition.Edge x y g -> T (y :: l) g -> P (y :: l) g -> P (x :: y :: l) g) ->
+        Proposition.BelongsTo x g -> Proposition.Edge x y g -> T (y :: l) g -> P (y :: l) g -> P (x :: y :: l) g) ->
       \forall (l : \List[K]) (g : Directed K), T l g -> P l g
   := \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
       (P : \List[K] -> Directed K -> \Prop)
       (at_empty : \forall (g : Directed K), P [] g)
-      (at_singleton : \forall (x : K) (g : Directed K), x \in g -> P (x :: []) g)
+      (at_singleton : \forall (x : K) (g : Directed K), Proposition.BelongsTo x g -> P (x :: []) g)
       (at_step : \forall (x : K) (y : K) (l : \List[K]) (g : Directed K),
-        x \in g -> Proposition.Edge x y g -> T (y :: l) g -> P (y :: l) g -> P (x :: y :: l) g) .
+        Proposition.BelongsTo x g -> Proposition.Edge x y g -> T (y :: l) g -> P (y :: l) g -> P (x :: y :: l) g) .
       fix go (l : \List[K]) (g : Directed K) (h : T l g) {struct h} : P l g :=
         match h in T l' g' return P l' g' with
         | Empty g            => at_empty g
@@ -367,10 +377,10 @@ Inductive T {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordere
   | Empty
       : \forall (g : Directed K), T [] g
   | Singleton
-      : \forall (v : K) (g : Directed K), v \in g -> T (v :: []) g
+      : \forall (v : K) (g : Directed K), Proposition.BelongsTo v g -> T (v :: []) g
   | Step
       : \forall (v : K) (w : K) (l : \List[K]) (g : Directed K),
-          v \in g -> Proposition.Edge w v g -> T (w :: l) g -> T (v :: w :: l) g.
+          Proposition.BelongsTo v g -> Proposition.Edge w v g -> T (w :: l) g -> T (v :: w :: l) g.
 
 #[export]
 Abbreviation Reverse := T.
@@ -381,16 +391,16 @@ Definition induction
   : \forall (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
       (P : \List[K] -> Directed K -> \Prop),
       (\forall (g : Directed K), P [] g) ->
-      (\forall (v : K) (g : Directed K), v \in g -> P (v :: []) g) ->
+      (\forall (v : K) (g : Directed K), Proposition.BelongsTo v g -> P (v :: []) g) ->
       (\forall (v : K) (w : K) (l : \List[K]) (g : Directed K),
-        v \in g -> Proposition.Edge w v g -> T (w :: l) g -> P (w :: l) g -> P (v :: w :: l) g) ->
+        Proposition.BelongsTo v g -> Proposition.Edge w v g -> T (w :: l) g -> P (w :: l) g -> P (v :: w :: l) g) ->
       \forall (l : \List[K]) (g : Directed K), T l g -> P l g
   := \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R)
       (P : \List[K] -> Directed K -> \Prop)
       (at_empty : \forall (g : Directed K), P [] g)
-      (at_singleton : \forall (v : K) (g : Directed K), v \in g -> P (v :: []) g)
+      (at_singleton : \forall (v : K) (g : Directed K), Proposition.BelongsTo v g -> P (v :: []) g)
       (at_step : \forall (v : K) (w : K) (l : \List[K]) (g : Directed K),
-        v \in g -> Proposition.Edge w v g -> T (w :: l) g -> P (w :: l) g -> P (v :: w :: l) g) .
+        Proposition.BelongsTo v g -> Proposition.Edge w v g -> T (w :: l) g -> P (w :: l) g -> P (v :: w :: l) g) .
       fix go (l : \List[K]) (g : Directed K) (h : T l g) {struct h} : P l g :=
         match h in T l' g' return P l' g' with
         | Empty g            => at_empty g
@@ -456,7 +466,7 @@ Module membership. (* Graph.Directed.Law.membership *)
 Theorem reflection
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K)
       (g : Directed K),
-      Assert (belongs_to v g) \Biconditional v \in g.
+      Assert (belongs_to v g) \Biconditional Proposition.BelongsTo v g.
 Proof.
   intros K E R O v g.
   ipso (Assert.Law.specification (belongs_to v g)).
@@ -484,7 +494,7 @@ Module empty. (* Graph.Directed.Law.empty *)
 (* Graph.Directed.Law.empty.membership *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K),
-      v \notin (\empty : Directed _).
+      \neg (Proposition.BelongsTo v (\empty : Directed _)).
 Proof.
   intros K E R O v c.
   ex c quodlibet.
@@ -521,7 +531,7 @@ Module vertex. (* Graph.Directed.Law.insertion.vertex *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (v : K) (x : K) (g : Directed K),
-      x \in insert.vertex v g \Biconditional x = v \Disjunction x \in g.
+      Proposition.BelongsTo x (insert.vertex v g) \Biconditional x = v \Disjunction Proposition.BelongsTo x g.
 Proof.
   intros K E R O v x g.
   match g : Directed with | introduction m end.
@@ -568,7 +578,7 @@ Proof.
   unfold Proposition.Edge in h.
   leibniz (insertion.vertex.adjacency v x y g) in h.
   let proof inside
-    : y \in g
+    : Proposition.BelongsTo y g
     := valid x y h.
   ipso (modus aequans (insertion.vertex.membership v y g), (_ \disj inside)).
 Qed.
@@ -581,7 +591,7 @@ Module edge. (* Graph.Directed.Law.insertion.edge *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (v : K) (x : K) (g : Directed K),
-      x \in insert.edge u v g \Biconditional x = u \Disjunction x = v \Disjunction x \in g.
+      Proposition.BelongsTo x (insert.edge u v g) \Biconditional x = u \Disjunction x = v \Disjunction Proposition.BelongsTo x g.
 Proof.
   intros K E R O u v x g.
   match (insert.vertex v g) : Directed with | introduction inner end |- f.
@@ -698,7 +708,7 @@ Proof.
   - match both with | _ ye end.
     ipso (modus aequans (insertion.edge.membership u v y g), (_ \disj (ye \disj _))).
   - let proof inside
-      : y \in g
+      : Proposition.BelongsTo y g
       := valid x y found.
     ipso (modus aequans (insertion.edge.membership u v y g), (_ \disj (_ \disj inside))).
 Qed.
@@ -715,13 +725,13 @@ Module vertex. (* Graph.Directed.Law.removing.vertex *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (v : K) (x : K) (g : Directed K),
-      x \in remove.vertex v g \Biconditional x \in g \Conjunction (\neg (x = v)).
+      Proposition.BelongsTo x (remove.vertex v g) \Biconditional Proposition.BelongsTo x g \Conjunction (\neg (x = v)).
 Proof.
   intros K E R O v x g.
   match g : Directed with | introduction m end.
   let proof r
     : Map.Ordered.belongs_to x (Map.Ordered.remove v m) = true
-      \Biconditional x \in m \Conjunction (\neg (x = v))
+      \Biconditional Map.Ordered.Proposition.BelongsTo x m \Conjunction (\neg (x = v))
     := Map.Ordered.Law.removing.membership x v m.
   leibniz
     (symm (Map.Ordered.Law.mapping.membership (Menge.Ordered.remove v) x
@@ -792,7 +802,7 @@ Proof.
   match p with | found rest end.
   match rest with | _ yv end.
   let proof inside
-    : y \in g
+    : Proposition.BelongsTo y g
     := valid x y found.
   ipso (modus aequans (removing.vertex.membership v y g), (inside \conj yv)).
 Qed.
@@ -966,7 +976,7 @@ Proof.
   modus aequans (removing.edge.adjacency u v x y g), h |- p.
   match p with | found _ end.
   let proof inside
-    : y \in g
+    : Proposition.BelongsTo y g
     := valid x y found.
   lemma held : belongs_to y (remove.edge u v g) = true.
   {
@@ -986,7 +996,7 @@ Module vertices. (* Graph.Directed.Law.vertices *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (v : K) (g : Directed K),
-      v \in g \Biconditional v \in vertices g.
+      Proposition.BelongsTo v g \Biconditional List.Proposition.BelongsTo v (vertices g).
 Proof.
   intros K E R O v g.
   match g : Directed with | introduction m end.
@@ -1001,7 +1011,7 @@ Module edges. (* Graph.Directed.Law.edges *)
 Theorem adjacency
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (v : K) (g : Directed K),
-      test.edge u v g = true \Biconditional (u \product v) \in edges g.
+      test.edge u v g = true \Biconditional List.Proposition.BelongsTo (u \product v) (edges g).
 Proof.
   intros K E R O u v g.
   unfold edges in |- *.
@@ -1068,11 +1078,11 @@ Qed.
 Theorem empty
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Directed K),
-      \cardinality g = Nat0.Fast.Zero \Biconditional \forall (v : K), v \notin g.
+      \cardinality g = Nat0.Fast.Zero \Biconditional \forall (v : K), \neg (Proposition.BelongsTo v g).
 Proof.
   intros K E R O g.
   leibniz (counting.vertices.specification g) in |- *.
-  lemma listed : \forall (v : K), v \in g \Biconditional v \in vertices g.
+  lemma listed : \forall (v : K), Proposition.BelongsTo v g \Biconditional List.Proposition.BelongsTo v (vertices g).
   {
     intro v.
     ipso (vertices.membership v g).
@@ -1094,7 +1104,7 @@ Proof.
       leibniz (List.Law.length.case.recurrence b l) in h.
       ex (positive _ h) quodlibet.
     + intro h.
-      lemma first : b \in (b :: l).
+      lemma first : List.Proposition.BelongsTo b (b :: l).
       {
         ipso ((refl b) \disj _).
       }
@@ -1114,7 +1124,7 @@ Theorem adjacency
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (l : \List[K \Product K]) (x : K) (y : K),
       test.edge x y (l \into Directed K) = true
-      \Biconditional (x \product y) \in l.
+      \Biconditional List.Proposition.BelongsTo (x \product y) l.
 Proof.
   intros K E R O l x y.
   lemma folded
@@ -1125,7 +1135,7 @@ Proof.
               insert.edge (\pi_1 p) (\pi_2 p) g)
             g0 l')
         = true
-        \Biconditional (x \product y) \in l' \Disjunction test.edge x y g0 = true.
+        \Biconditional List.Proposition.BelongsTo (x \product y) l' \Disjunction test.edge x y g0 = true.
   {
     intro l'.
     match l' with | | p l'' by IH end by List.induction.
@@ -1295,7 +1305,7 @@ Theorem inversion
       -> match l with
          | []      => \Verum
          | x :: l' =>
-             x \in g
+             Proposition.BelongsTo x g
              \Conjunction (match l' with
                            | []     => \Verum
                            | y :: _ => Proposition.Edge x y g
@@ -1323,7 +1333,7 @@ Theorem inversion
       -> match r with
          | []      => \Verum
          | v :: r' =>
-             v \in g
+             Proposition.BelongsTo v g
              \Conjunction (match r' with
                            | []     => \Verum
                            | w :: _ => Proposition.Edge w v g
@@ -1347,7 +1357,7 @@ Lemma extension
       (g : Directed K)
       (r : \List[K]) (x : K),
       Walk.Reverse (r ++ x :: []) g
-      \Biconditional Walk.Reverse r g \Conjunction x \in g
+      \Biconditional Walk.Reverse r g \Conjunction Proposition.BelongsTo x g
           \Conjunction (match List.last r with
                         | None   => \Verum
                         | Some w => Proposition.Edge x w g

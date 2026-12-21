@@ -116,16 +116,17 @@ Instance Tree_Heap_into_list
             end)
             h [] (\identity) |}).
 
-(* [a] is an element of [h], read on the list of its elements. *)
-#[export]
-Instance Tree_Heap_membership
-  : \forall {A : \Universe}, Membership (Heap A) A :=
-  \fun (A : \Universe) .
-    ({| Membership.BelongsTo :=
-          \fun (a : A) (h : Heap A) .
-            a \in (h \into \List[A]) |}).
-
 Module Proposition. (* Tree.Heap.Proposition *)
+
+(* [a] is an element of [h], read on the list of its elements. *)
+(* Tree.Heap.Proposition.BelongsTo *)
+(* [\forall {A : \Universe}, A -> Heap A -> \Prop] *)
+Definition BelongsTo :=
+  \fun {A : \Universe} (a : A) (h : Heap A) .
+    List.Proposition.BelongsTo a (h \into \List[A]).
+
+#[global]
+Arguments BelongsTo : simpl never.
 
 (* Tree.Heap.Proposition.All *)
 (* [\forall {A : \Universe}, (A -> \Prop) -> Heap A -> \Prop] *)
@@ -149,6 +150,12 @@ Fixpoint Ranked {A : \Universe} (h : Heap A) : \Prop :=
   end.
 
 End Proposition. (* Tree.Heap.Proposition *)
+
+#[export]
+Instance Tree_Heap_membership
+  : \forall {A : \Universe}, Membership (Heap A) A :=
+  \fun (A : \Universe) .
+    ({| Membership.BelongsTo := @Proposition.BelongsTo A |}).
 
 (* Whether [a] is an element of [h], read on the list of its elements. *)
 (* Tree.Heap.belongs_to *)
@@ -291,7 +298,7 @@ Module membership. (* Tree.Heap.Law.membership *)
 (* Tree.Heap.Law.membership.specification *)
 Theorem specification
   : \forall {A : \Universe} (a : A) (h : Heap A),
-      a \in h \Biconditional a \in (h \into \List[A]).
+      Proposition.BelongsTo a h \Biconditional List.Proposition.BelongsTo a (h \into \List[A]).
 Proof.
   intros A a h.
   ipso (Biconditional.Law.reflexivity _).
@@ -300,7 +307,7 @@ Qed.
 (* Tree.Heap.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (h : Heap A),
-      Assert (belongs_to a h) \Biconditional a \in h.
+      Assert (belongs_to a h) \Biconditional Proposition.BelongsTo a h.
 Proof.
   intros A C a h.
   unfold belongs_to in |- *.

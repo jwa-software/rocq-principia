@@ -271,6 +271,16 @@ Definition Precedes
       (y : \List.Fixed[n, A]) .
   List.Proposition.Precedes R (x \into \List[A]) (y \into \List[A]).
 
+(* [a] is an element of [x], read on the list of its elements. *)
+(* List.Fixed.Proposition.BelongsTo *)
+(* [\forall {n : \Nat0} {A : \Universe}, A -> \List.Fixed[n, A] -> \Prop] *)
+Definition BelongsTo :=
+  \fun {n : \Nat0} {A : \Universe} (a : A) (x : \List.Fixed[n, A]) .
+    List.Proposition.BelongsTo a (x \into \List[A]).
+
+#[global]
+Arguments BelongsTo : simpl never.
+
 End Proposition. (* List.Fixed.Proposition *)
 
 (* List.Fixed.precedes *)
@@ -296,14 +306,11 @@ Definition absorb
 
 End hash. (* List.Fixed.hash *)
 
-(* [a] is an element of [x], read on the list of its elements. *)
 #[export]
 Instance List_Fixed_membership
   : \forall {n : \Nat0} {A : \Universe}, Membership \List.Fixed[n, A] A :=
   \fun (n : \Nat0) (A : \Universe) .
-    ({| Membership.BelongsTo :=
-          \fun (a : A) (x : \List.Fixed[n, A]) .
-            a \in (x \into \List[A]) |}).
+    ({| Membership.BelongsTo := @Proposition.BelongsTo n A |}).
 
 (* Whether [a] is an element of [x], read on the list of its elements. *)
 (* List.Fixed.belongs_to *)
@@ -572,7 +579,7 @@ Module membership. (* List.Fixed.Law.membership *)
 (* List.Fixed.Law.membership.specification *)
 Theorem specification
   : \forall {n : \Nat0} {A : \Universe} (a : A) (x : \List.Fixed[n, A]),
-      a \in x \Biconditional a \in (x \into \List[A]).
+      Proposition.BelongsTo a x \Biconditional List.Proposition.BelongsTo a (x \into \List[A]).
 Proof.
   intros n A a x.
   ipso (Biconditional.Law.reflexivity _).
@@ -581,7 +588,7 @@ Qed.
 (* List.Fixed.Law.membership.reflection *)
 Theorem reflection
   : \forall {n : \Nat0} {A : \Universe} {C : Comparable A} (a : A) (x : \List.Fixed[n, A]),
-      Assert (belongs_to a x) \Biconditional a \in x.
+      Assert (belongs_to a x) \Biconditional Proposition.BelongsTo a x.
 Proof.
   intros n A C a x.
   unfold belongs_to in |- *.

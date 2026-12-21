@@ -109,16 +109,17 @@ Instance Tree_Avl_into_tree
             end)
             t |}).
 
-(* [a] is an element of [t], read on the tree without its heights. *)
-#[export]
-Instance Tree_Avl_membership
-  : \forall {A : \Universe}, Membership (Avl A) A :=
-  \fun (A : \Universe) .
-    ({| Membership.BelongsTo :=
-          \fun (a : A) (t : Avl A) .
-            a \in (t \into Tree.Binary A) |}).
-
 Module Proposition. (* Tree.Avl.Proposition *)
+
+(* [a] is an element of [t], read on the tree without its heights. *)
+(* Tree.Avl.Proposition.BelongsTo *)
+(* [\forall {A : \Universe}, A -> Avl A -> \Prop] *)
+Definition BelongsTo :=
+  \fun {A : \Universe} (a : A) (t : Avl A) .
+    Tree.Binary.Proposition.BelongsTo a (t \into Tree.Binary A).
+
+#[global]
+Arguments BelongsTo : simpl never.
 
 (* Every stored height is right: at each node, one above the higher of the
  * heights its two subtrees store. A tree built by hand may store any number,
@@ -160,6 +161,12 @@ Definition Ordered := \fun {A : \Universe} (R : A -> A -> \Prop) (t : Avl A) .
   Tree.Bst.Proposition.Ordered R (t \into Tree.Binary A).
 
 End Proposition. (* Tree.Avl.Proposition *)
+
+#[export]
+Instance Tree_Avl_membership
+  : \forall {A : \Universe}, Membership (Avl A) A :=
+  \fun (A : \Universe) .
+    ({| Membership.BelongsTo := @Proposition.BelongsTo A |}).
 
 Module test. (* Tree.Avl.test *)
 
@@ -630,9 +637,9 @@ Module case. (* Tree.Avl.Law.conversion.membership.case *)
 (* Tree.Avl.Law.conversion.membership.case.recurrence *)
 Theorem recurrence
   : \forall {A : \Universe} (a : A) (l : Avl A) (b : A) (r : Avl A) (h : \Nat0.Fast),
-      (a \in ((Tree.Avl.Node l b r h) \into Tree.Binary A))
-      = (a \in (l \into Tree.Binary A) \Disjunction a = b
-          \Disjunction a \in (r \into Tree.Binary A)).
+      (Tree.Binary.Proposition.BelongsTo a ((Tree.Avl.Node l b r h) \into Tree.Binary A))
+      = (Tree.Binary.Proposition.BelongsTo a (l \into Tree.Binary A) \Disjunction a = b
+          \Disjunction Tree.Binary.Proposition.BelongsTo a (r \into Tree.Binary A)).
 Proof.
   intros A a l b r h.
   quod idem est.
@@ -643,9 +650,9 @@ End case. (* Tree.Avl.Law.conversion.membership.case *)
 (* Tree.Avl.Law.conversion.membership.construction *)
 Theorem construction
   : \forall {A : \Universe} (a : A) (l : Avl A) (b : A) (r : Avl A),
-      (a \in ((node l b r) \into Tree.Binary A))
-      = (a \in (l \into Tree.Binary A) \Disjunction a = b
-          \Disjunction a \in (r \into Tree.Binary A)).
+      (Tree.Binary.Proposition.BelongsTo a ((node l b r) \into Tree.Binary A))
+      = (Tree.Binary.Proposition.BelongsTo a (l \into Tree.Binary A) \Disjunction a = b
+          \Disjunction Tree.Binary.Proposition.BelongsTo a (r \into Tree.Binary A)).
 Proof.
   intros A a l b r.
   quod idem est.
@@ -660,7 +667,7 @@ Module membership. (* Tree.Avl.Law.membership *)
 (* Tree.Avl.Law.membership.specification *)
 Theorem specification
   : \forall {A : \Universe} (a : A) (t : Avl A),
-      a \in t \Biconditional a \in (t \into Tree.Binary A).
+      Proposition.BelongsTo a t \Biconditional Tree.Binary.Proposition.BelongsTo a (t \into Tree.Binary A).
 Proof.
   intros A a t.
   ipso (Biconditional.Law.reflexivity _).
@@ -905,7 +912,7 @@ Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Avl A),
         Proposition.Ordered R t
-          -> (belongs_to a t = true \Biconditional a \in (t \into Tree.Binary A)).
+          -> (belongs_to a t = true \Biconditional Tree.Binary.Proposition.BelongsTo a (t \into Tree.Binary A)).
 Proof.
   intros A E R O a t.
   lemma same : belongs_to a t = Tree.Bst.belongs_to a (t \into Tree.Binary A).
@@ -1035,8 +1042,8 @@ Qed.
 (* Tree.Avl.Law.rotation.right.membership *)
 Theorem membership
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (b : A),
-      b \in ((rotate.right l a r) \into Tree.Binary A)
-      \Biconditional b \in ((node l a r) \into Tree.Binary A).
+      Tree.Binary.Proposition.BelongsTo b ((rotate.right l a r) \into Tree.Binary A)
+      \Biconditional Tree.Binary.Proposition.BelongsTo b ((node l a r) \into Tree.Binary A).
 Proof.
   intros A l a r b.
   let proof here
@@ -1463,8 +1470,8 @@ Qed.
 (* Tree.Avl.Law.rotation.left.membership *)
 Theorem membership
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (b : A),
-      b \in ((rotate.left l a r) \into Tree.Binary A)
-      \Biconditional b \in ((node l a r) \into Tree.Binary A).
+      Tree.Binary.Proposition.BelongsTo b ((rotate.left l a r) \into Tree.Binary A)
+      \Biconditional Tree.Binary.Proposition.BelongsTo b ((node l a r) \into Tree.Binary A).
 Proof.
   intros A l a r b.
   let proof here
@@ -1940,8 +1947,8 @@ Qed.
 (* Tree.Avl.Law.balancing.membership *)
 Theorem membership
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (b : A),
-      b \in ((Tree.Avl.balance l a r) \into Tree.Binary A)
-      \Biconditional b \in ((node l a r) \into Tree.Binary A).
+      Tree.Binary.Proposition.BelongsTo b ((Tree.Avl.balance l a r) \into Tree.Binary A)
+      \Biconditional Tree.Binary.Proposition.BelongsTo b ((node l a r) \into Tree.Binary A).
 Proof.
   intros A l a r b.
   unfold Tree.Avl.balance in |- *.
@@ -2301,8 +2308,8 @@ Module insertion. (* Tree.Avl.Law.insertion *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (b : A) (t : Avl A),
-        b \in ((insert a t) \into Tree.Binary A)
-        \Biconditional b = a \Disjunction b \in (t \into Tree.Binary A).
+        Tree.Binary.Proposition.BelongsTo b ((insert a t) \into Tree.Binary A)
+        \Biconditional b = a \Disjunction Tree.Binary.Proposition.BelongsTo b (t \into Tree.Binary A).
 Proof.
   intros A E R O a b t.
   match t with | Leaf | Node (l by IHl) c (r by IHr) n end by Tree.Avl.induction.
@@ -2320,13 +2327,13 @@ Proof.
     + let proof bm := balancing.membership (insert a l) c r b.
       unfold node in bm.
       lemma shift
-        : (b \in ((insert a l) \into Tree.Binary A)
+        : (Tree.Binary.Proposition.BelongsTo b ((insert a l) \into Tree.Binary A)
             \Disjunction b = c
-            \Disjunction b \in (r \into Tree.Binary A))
+            \Disjunction Tree.Binary.Proposition.BelongsTo b (r \into Tree.Binary A))
           \Biconditional b = a
-            \Disjunction b \in (l \into Tree.Binary A)
+            \Disjunction Tree.Binary.Proposition.BelongsTo b (l \into Tree.Binary A)
             \Disjunction b = c
-            \Disjunction b \in (r \into Tree.Binary A).
+            \Disjunction Tree.Binary.Proposition.BelongsTo b (r \into Tree.Binary A).
       {
         divide et impera.
         - intro h.
@@ -2360,13 +2367,13 @@ Proof.
     + let proof bm := balancing.membership l c (insert a r) b.
       unfold node in bm.
       lemma shift
-        : (b \in (l \into Tree.Binary A)
+        : (Tree.Binary.Proposition.BelongsTo b (l \into Tree.Binary A)
             \Disjunction b = c
-            \Disjunction b \in ((insert a r) \into Tree.Binary A))
+            \Disjunction Tree.Binary.Proposition.BelongsTo b ((insert a r) \into Tree.Binary A))
           \Biconditional b = a
-            \Disjunction b \in (l \into Tree.Binary A)
+            \Disjunction Tree.Binary.Proposition.BelongsTo b (l \into Tree.Binary A)
             \Disjunction b = c
-            \Disjunction b \in (r \into Tree.Binary A).
+            \Disjunction Tree.Binary.Proposition.BelongsTo b (r \into Tree.Binary A).
       {
         divide et impera.
         - intro h.
@@ -2443,7 +2450,7 @@ Proof.
     + modus aequans (Ordered.Law.comparison.strict.specification a b), c |- ab.
       modus ponens IHl, ordl |- kept.
       lemma each
-        : \forall (x : A), x \in ((insert a l) \into Tree.Binary A) -> R x b.
+        : \forall (x : A), Tree.Binary.Proposition.BelongsTo x ((insert a l) \into Tree.Binary A) -> R x b.
       {
         intros x m.
         modus aequans (insertion.membership a x l), m |- w.
@@ -2479,7 +2486,7 @@ Proof.
         (Ordered.Law.comparison.strict.transposition.specification a b), c |- ba.
       modus ponens IHr, ordr |- kept.
       lemma each
-        : \forall (x : A), x \in ((insert a r) \into Tree.Binary A) -> R b x.
+        : \forall (x : A), Tree.Binary.Proposition.BelongsTo x ((insert a r) \into Tree.Binary A) -> R b x.
       {
         intros x m.
         modus aequans (insertion.membership a x r), m |- w.
@@ -3095,8 +3102,8 @@ Theorem membership
   : \forall {A : \Universe} (t : Avl A) (m : A),
       get.minimum t = Some m ->
       \forall (b : A),
-        b \in (t \into Tree.Binary A)
-          \Biconditional b = m \Disjunction b \in ((remove.minimum t) \into Tree.Binary A).
+        Tree.Binary.Proposition.BelongsTo b (t \into Tree.Binary A)
+          \Biconditional b = m \Disjunction Tree.Binary.Proposition.BelongsTo b ((remove.minimum t) \into Tree.Binary A).
 Proof.
   intros A t.
   match t with | Leaf | Node (l by IHl) a (r by IHr) n end by Tree.Avl.induction.
@@ -3197,7 +3204,7 @@ Proof.
       let proof mm := Option.Law.some.injectivity e.
       leibniz (symm mm) in |- *.
       let proof smaller := IHl m' lower (refl (Some m')).
-      lemma inside : m' \in (l \into Tree.Binary A).
+      lemma inside : Tree.Binary.Proposition.BelongsTo m' (l \into Tree.Binary A).
       {
         modus aequans
           (removing1.minimum.membership l m' found m'), ((refl m') \disj _)
@@ -3234,7 +3241,7 @@ Proof.
         |- every.
       lemma moved
         : \forall (x : A),
-          x \in ((balance (remove.minimum l) a r) \into Tree.Binary A) -> R m' x.
+          Tree.Binary.Proposition.BelongsTo x ((balance (remove.minimum l) a r) \into Tree.Binary A) -> R m' x.
       {
         intros x member.
         modus aequans (balancing.membership (remove.minimum l) a r x), member |- there.
@@ -3278,7 +3285,7 @@ Proof.
           (l \into Tree.Binary A)),
         below
         |- each.
-      lemma every : \forall (x : A), x \in ((remove.minimum l) \into Tree.Binary A) -> R x a.
+      lemma every : \forall (x : A), Tree.Binary.Proposition.BelongsTo x ((remove.minimum l) \into Tree.Binary A) -> R x a.
       {
         intros x member.
         modus aequans (removing1.minimum.membership l m' found x), (_ \disj member)
@@ -3509,8 +3516,8 @@ Theorem membership
   : \forall {A : \Universe} (t : Avl A) (m : A),
       get.maximum t = Some m ->
       \forall (b : A),
-        b \in (t \into Tree.Binary A)
-          \Biconditional b = m \Disjunction b \in ((remove.maximum t) \into Tree.Binary A).
+        Tree.Binary.Proposition.BelongsTo b (t \into Tree.Binary A)
+          \Biconditional b = m \Disjunction Tree.Binary.Proposition.BelongsTo b ((remove.maximum t) \into Tree.Binary A).
 Proof.
   intros A t.
   match t with | Leaf | Node (l by IHl) a (r by IHr) n end by Tree.Avl.induction.
@@ -3625,7 +3632,7 @@ Proof.
       let proof mm := Option.Law.some.injectivity e.
       leibniz (symm mm) in |- *.
       let proof larger := IHr m' upper (refl (Some m')).
-      lemma inside : m' \in (r \into Tree.Binary A).
+      lemma inside : Tree.Binary.Proposition.BelongsTo m' (r \into Tree.Binary A).
       {
         modus aequans
           (removing1.maximum.membership r m' found m'), ((refl m') \disj _)
@@ -3662,7 +3669,7 @@ Proof.
         |- every.
       lemma moved
         : \forall (x : A),
-          x \in ((balance l a (remove.maximum r)) \into Tree.Binary A) -> R x m'.
+          Tree.Binary.Proposition.BelongsTo x ((balance l a (remove.maximum r)) \into Tree.Binary A) -> R x m'.
       {
         intros x member.
         modus aequans (balancing.membership l a (remove.maximum r) x), member |- there.
@@ -3706,7 +3713,7 @@ Proof.
           (r \into Tree.Binary A)),
         above
         |- each.
-      lemma every : \forall (x : A), x \in ((remove.maximum r) \into Tree.Binary A) -> R a x.
+      lemma every : \forall (x : A), Tree.Binary.Proposition.BelongsTo x ((remove.maximum r) \into Tree.Binary A) -> R a x.
       {
         intros x member.
         modus aequans (removing1.maximum.membership r m' found x), (_ \disj member)
@@ -3910,9 +3917,9 @@ Module joining. (* Tree.Avl.Law.joining *)
 (* Tree.Avl.Law.joining.membership *)
 Theorem membership
   : \forall {A : \Universe} (l : Avl A) (r : Avl A) (b : A),
-      b \in ((join l r) \into Tree.Binary A)
-      \Biconditional b \in (l \into Tree.Binary A)
-        \Disjunction b \in (r \into Tree.Binary A).
+      Tree.Binary.Proposition.BelongsTo b ((join l r) \into Tree.Binary A)
+      \Biconditional Tree.Binary.Proposition.BelongsTo b (l \into Tree.Binary A)
+        \Disjunction Tree.Binary.Proposition.BelongsTo b (r \into Tree.Binary A).
 Proof.
   intros A l r b.
   unfold join in |- *.
@@ -4021,7 +4028,7 @@ Proof.
   match (get.minimum r) with | None | Some m end |- found.
   - ipso lower.
   - let r' := remove.minimum r in |- *.
-    lemma inside : m \in (r \into Tree.Binary A).
+    lemma inside : Tree.Binary.Proposition.BelongsTo m (r \into Tree.Binary A).
     {
       modus aequans
         (removing1.minimum.membership r m found m), ((refl m) \disj _)
@@ -4836,8 +4843,8 @@ Module right. (* Tree.Avl.Law.linking.right *)
 (* Tree.Avl.Law.linking.right.membership *)
 Theorem membership
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (c : A),
-      c \in ((link.right l a r) \into Tree.Binary A)
-      \Biconditional c \in ((node l a r) \into Tree.Binary A).
+      Tree.Binary.Proposition.BelongsTo c ((link.right l a r) \into Tree.Binary A)
+      \Biconditional Tree.Binary.Proposition.BelongsTo c ((node l a r) \into Tree.Binary A).
 Proof.
   intros A l a r c.
   match l with | Leaf | Node (ll by IHll) b (lr by IHlr) h end by Tree.Avl.induction.
@@ -4850,12 +4857,12 @@ Proof.
       let proof outer := balancing.membership ll b (link.right lr a r) c.
       let proof middle
         := disjunction_last_congruence
-            (c \in (ll \into Tree.Binary A)) (c = b) _ _ IHlr.
+            (Tree.Binary.Proposition.BelongsTo c (ll \into Tree.Binary A)) (c = b) _ _ IHlr.
       let proof regrouped
         := regrouping
-            (c \in (ll \into Tree.Binary A)) (c = b)
-            (c \in (lr \into Tree.Binary A)) (c = a)
-            (c \in (r \into Tree.Binary A)).
+            (Tree.Binary.Proposition.BelongsTo c (ll \into Tree.Binary A)) (c = b)
+            (Tree.Binary.Proposition.BelongsTo c (lr \into Tree.Binary A)) (c = a)
+            (Tree.Binary.Proposition.BelongsTo c (r \into Tree.Binary A)).
       let proof facto
         := Biconditional.Law.transitivity outer
           (Biconditional.Law.transitivity middle regrouped).
@@ -4963,7 +4970,7 @@ Proof.
       modus aequans (Tree.Binary.Law.quantification.all.specification _ _), above |- above'.
       lemma after
         : \forall (c : A),
-            c \in ((link.right lr a r) \into Tree.Binary A) -> R b c.
+            Tree.Binary.Proposition.BelongsTo c ((link.right lr a r) \into Tree.Binary A) -> R b c.
       {
         intros c m.
         modus aequans (linking.right.membership lr a r c), m |- m'.
@@ -4993,8 +5000,8 @@ Module left. (* Tree.Avl.Law.linking.left *)
 (* Tree.Avl.Law.linking.left.membership *)
 Theorem membership
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (c : A),
-      c \in ((link.left l a r) \into Tree.Binary A)
-      \Biconditional c \in ((node l a r) \into Tree.Binary A).
+      Tree.Binary.Proposition.BelongsTo c ((link.left l a r) \into Tree.Binary A)
+      \Biconditional Tree.Binary.Proposition.BelongsTo c ((node l a r) \into Tree.Binary A).
 Proof.
   intros A l a r c.
   match r with | Leaf | Node (rl by IHrl) b (rr by IHrr) h end by Tree.Avl.induction.
@@ -5007,13 +5014,13 @@ Proof.
       let proof outer := balancing.membership (link.left l a rl) b rr c.
       let proof middle
         := disjunction_first_congruence
-            _ _ (c = b) (c \in (rr \into Tree.Binary A)) IHrl.
+            _ _ (c = b) (Tree.Binary.Proposition.BelongsTo c (rr \into Tree.Binary A)) IHrl.
       let proof regrouped
         := Biconditional.Law.symmetry
             (regrouping
-              (c \in (l \into Tree.Binary A)) (c = a)
-              (c \in (rl \into Tree.Binary A)) (c = b)
-              (c \in (rr \into Tree.Binary A))).
+              (Tree.Binary.Proposition.BelongsTo c (l \into Tree.Binary A)) (c = a)
+              (Tree.Binary.Proposition.BelongsTo c (rl \into Tree.Binary A)) (c = b)
+              (Tree.Binary.Proposition.BelongsTo c (rr \into Tree.Binary A))).
       let proof facto
         := Biconditional.Law.transitivity outer
           (Biconditional.Law.transitivity middle regrouped).
@@ -5133,7 +5140,7 @@ Proof.
       modus aequans (Tree.Binary.Law.quantification.all.specification _ _), below |- below'.
       lemma before
         : \forall (c : A),
-            c \in ((link.left l a rl) \into Tree.Binary A) -> R c b.
+            Tree.Binary.Proposition.BelongsTo c ((link.left l a rl) \into Tree.Binary A) -> R c b.
       {
         intros c m.
         modus aequans (linking.left.membership l a rl c), m |- m'.
@@ -5212,8 +5219,8 @@ Qed.
 (* Tree.Avl.Law.linking.membership *)
 Theorem membership
   : \forall {A : \Universe} (l : Avl A) (a : A) (r : Avl A) (c : A),
-      c \in ((link l a r) \into Tree.Binary A)
-      \Biconditional c \in ((node l a r) \into Tree.Binary A).
+      Tree.Binary.Proposition.BelongsTo c ((link l a r) \into Tree.Binary A)
+      \Biconditional Tree.Binary.Proposition.BelongsTo c ((node l a r) \into Tree.Binary A).
 Proof.
   intros A l a r c.
   unfold link in |- *.
@@ -5287,8 +5294,8 @@ Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (b : A) (t : Avl A),
         Proposition.Ordered R t ->
-        (b \in ((remove a t) \into Tree.Binary A)
-          \Biconditional b \in (t \into Tree.Binary A) \Conjunction (\neg (b = a))).
+        (Tree.Binary.Proposition.BelongsTo b ((remove a t) \into Tree.Binary A)
+          \Biconditional Tree.Binary.Proposition.BelongsTo b (t \into Tree.Binary A) \Conjunction (\neg (b = a))).
 Proof.
   intros A E R O a b t.
   match t with | Leaf | Node (l by IHl) c (r by IHr) n end by Tree.Avl.induction.
@@ -5325,12 +5332,12 @@ Proof.
       let proof bm := balancing.membership (remove a l) c r b.
       unfold node in bm.
       lemma shift
-        : (b \in ((remove a l) \into Tree.Binary A)
+        : (Tree.Binary.Proposition.BelongsTo b ((remove a l) \into Tree.Binary A)
             \Disjunction b = c
-            \Disjunction b \in (r \into Tree.Binary A))
-          \Biconditional (b \in (l \into Tree.Binary A)
+            \Disjunction Tree.Binary.Proposition.BelongsTo b (r \into Tree.Binary A))
+          \Biconditional (Tree.Binary.Proposition.BelongsTo b (l \into Tree.Binary A)
                 \Disjunction b = c
-                \Disjunction b \in (r \into Tree.Binary A))
+                \Disjunction Tree.Binary.Proposition.BelongsTo b (r \into Tree.Binary A))
               \Conjunction (\neg (b = a)).
       {
         divide et impera.
@@ -5414,12 +5421,12 @@ Proof.
       let proof bm := balancing.membership l c (remove a r) b.
       unfold node in bm.
       lemma shift
-        : (b \in (l \into Tree.Binary A)
+        : (Tree.Binary.Proposition.BelongsTo b (l \into Tree.Binary A)
             \Disjunction b = c
-            \Disjunction b \in ((remove a r) \into Tree.Binary A))
-          \Biconditional (b \in (l \into Tree.Binary A)
+            \Disjunction Tree.Binary.Proposition.BelongsTo b ((remove a r) \into Tree.Binary A))
+          \Biconditional (Tree.Binary.Proposition.BelongsTo b (l \into Tree.Binary A)
                 \Disjunction b = c
-                \Disjunction b \in (r \into Tree.Binary A))
+                \Disjunction Tree.Binary.Proposition.BelongsTo b (r \into Tree.Binary A))
               \Conjunction (\neg (b = a)).
       {
         divide et impera.
@@ -5487,7 +5494,7 @@ Proof.
         below
         |- under.
       lemma every
-        : \forall (x : A), x \in ((remove a l) \into Tree.Binary A) -> R x c.
+        : \forall (x : A), Tree.Binary.Proposition.BelongsTo x ((remove a l) \into Tree.Binary A) -> R x c.
       {
         intros x member.
         modus aequans (removing2.membership a x l lower), member |- both.
@@ -5523,7 +5530,7 @@ Proof.
         above
         |- over.
       lemma every
-        : \forall (x : A), x \in ((remove a r) \into Tree.Binary A) -> R c x.
+        : \forall (x : A), Tree.Binary.Proposition.BelongsTo x ((remove a r) \into Tree.Binary A) -> R c x.
       {
         intros x member.
         modus aequans (removing2.membership a x r upper), member |- both.
@@ -6310,8 +6317,8 @@ Qed.
 (* Tree.Avl.Law.mapping.preservation.membership *)
 Theorem membership
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (a : A) (t : Avl A),
-      a \in (t \into Tree.Binary A)
-      -> f a \in ((map f t) \into Tree.Binary B).
+      Tree.Binary.Proposition.BelongsTo a (t \into Tree.Binary A)
+      -> Tree.Binary.Proposition.BelongsTo (f a) ((map f t) \into Tree.Binary B).
 Proof.
   intros A B f a t c.
   leibniz (mapping.commutation.conversion.tree f t) in |- *.
@@ -6451,8 +6458,8 @@ Lemma order_decomposition
   : \forall {A : \Universe} {K : \Universe} {R : K -> K -> \Prop} (key : A -> K) (l : Avl A) (b : A)
       (r : Avl A) (h : \Nat0.Fast),
       Proposition.Ordered R (map key (Tree.Avl.Node l b r h))
-      -> (\forall (c : A), c \in (l \into Tree.Binary A) -> R (key c) (key b))
-        \Conjunction (\forall (c : A), c \in (r \into Tree.Binary A)
+      -> (\forall (c : A), Tree.Binary.Proposition.BelongsTo c (l \into Tree.Binary A) -> R (key c) (key b))
+        \Conjunction (\forall (c : A), Tree.Binary.Proposition.BelongsTo c (r \into Tree.Binary A)
                       -> R (key b) (key c))
         \Conjunction Proposition.Ordered R (map key l)
         \Conjunction Proposition.Ordered R (map key r).
@@ -6466,13 +6473,13 @@ Proof.
   modus aequans (Tree.Binary.Law.quantification.all.specification _ _), al |- below.
   modus aequans (Tree.Binary.Law.quantification.all.specification _ _), ar |- above.
   lemma left
-    : \forall (c : A), c \in (l \into Tree.Binary A) -> R (key c) (key b).
+    : \forall (c : A), Tree.Binary.Proposition.BelongsTo c (l \into Tree.Binary A) -> R (key c) (key b).
   {
     intros c m.
     ipso (below (key c) (mapping.preservation.membership key c l m)).
   }
   lemma right
-    : \forall (c : A), c \in (r \into Tree.Binary A) -> R (key b) (key c).
+    : \forall (c : A), Tree.Binary.Proposition.BelongsTo c (r \into Tree.Binary A) -> R (key b) (key c).
   {
     intros c m.
     ipso (above (key c) (mapping.preservation.membership key c r m)).
@@ -6525,7 +6532,7 @@ Module absence. (* Tree.Avl.Law.getting.minimum.absence *)
 Theorem specification
   : \forall {A : \Universe} (t : Avl A),
       get.minimum t = None
-        \Biconditional (\forall (a : A), a \notin (t \into Tree.Binary A)).
+        \Biconditional (\forall (a : A), \neg (Tree.Binary.Proposition.BelongsTo a (t \into Tree.Binary A))).
 Proof.
   intros A t.
   match t with | Leaf | Node l x r h end.
@@ -6550,9 +6557,9 @@ Theorem specification
       (key : A -> K) (a : A) (t : Avl A),
         Proposition.Ordered R (map key t)
         -> (get.minimum t = Some a
-            \Biconditional a \in (t \into Tree.Binary A)
+            \Biconditional Tree.Binary.Proposition.BelongsTo a (t \into Tree.Binary A)
                 \Conjunction (\forall (b : A),
-                                b \in (t \into Tree.Binary A)
+                                Tree.Binary.Proposition.BelongsTo b (t \into Tree.Binary A)
                                 -> Closure.Reflexive R (key a) (key b))).
 Proof.
   intros A K E R O key a t.
@@ -6577,7 +6584,7 @@ Proof.
         leibniz (symm xa) in |- *.
         lemma least
           : \forall (b : A),
-              b \in ((Tree.Avl.Node l x r h) \into Tree.Binary A)
+              Tree.Binary.Proposition.BelongsTo b ((Tree.Avl.Node l x r h) \into Tree.Binary A)
               -> Closure.Reflexive R (key x) (key b).
         {
           intros b m.
@@ -6611,7 +6618,7 @@ Proof.
         leibniz (symm ya) in |- *.
         lemma least
           : \forall (b : A),
-              b \in ((Tree.Avl.Node l x r h) \into Tree.Binary A)
+              Tree.Binary.Proposition.BelongsTo b ((Tree.Avl.Node l x r h) \into Tree.Binary A)
               -> Closure.Reflexive R (key y) (key b).
         {
           intros b m.
@@ -6634,7 +6641,7 @@ Proof.
         --
           lemma inside
           : \forall (b : A),
-              b \in (l \into Tree.Binary A)
+              Tree.Binary.Proposition.BelongsTo b (l \into Tree.Binary A)
               -> Closure.Reflexive R (key a) (key b).
           {
             intros b mb.
@@ -6664,7 +6671,7 @@ Module absence. (* Tree.Avl.Law.getting.maximum.absence *)
 Theorem specification
   : \forall {A : \Universe} (t : Avl A),
       get.maximum t = None
-        \Biconditional (\forall (a : A), a \notin (t \into Tree.Binary A)).
+        \Biconditional (\forall (a : A), \neg (Tree.Binary.Proposition.BelongsTo a (t \into Tree.Binary A))).
 Proof.
   intros A t.
   match t with | Leaf | Node l x r h end.
@@ -6689,9 +6696,9 @@ Theorem specification
       (key : A -> K) (a : A) (t : Avl A),
         Proposition.Ordered R (map key t)
         -> (get.maximum t = Some a
-            \Biconditional a \in (t \into Tree.Binary A)
+            \Biconditional Tree.Binary.Proposition.BelongsTo a (t \into Tree.Binary A)
                 \Conjunction (\forall (b : A),
-                                b \in (t \into Tree.Binary A)
+                                Tree.Binary.Proposition.BelongsTo b (t \into Tree.Binary A)
                                 -> Closure.Reflexive R (key b) (key a))).
 Proof.
   intros A K E R O key a t.
@@ -6716,7 +6723,7 @@ Proof.
         leibniz (symm xa) in |- *.
         lemma greatest
           : \forall (b : A),
-              b \in ((Tree.Avl.Node l x r h) \into Tree.Binary A)
+              Tree.Binary.Proposition.BelongsTo b ((Tree.Avl.Node l x r h) \into Tree.Binary A)
               -> Closure.Reflexive R (key b) (key x).
         {
           intros b m.
@@ -6750,7 +6757,7 @@ Proof.
         leibniz (symm ya) in |- *.
         lemma greatest
           : \forall (b : A),
-              b \in ((Tree.Avl.Node l x r h) \into Tree.Binary A)
+              Tree.Binary.Proposition.BelongsTo b ((Tree.Avl.Node l x r h) \into Tree.Binary A)
               -> Closure.Reflexive R (key b) (key y).
         {
           intros b m.
@@ -6783,7 +6790,7 @@ Proof.
           ++
             lemma inside
             : \forall (b : A),
-                b \in (r \into Tree.Binary A)
+                Tree.Binary.Proposition.BelongsTo b (r \into Tree.Binary A)
                 -> Closure.Reflexive R (key b) (key a).
             {
               intros b mb.
@@ -6807,7 +6814,7 @@ Theorem specification
       (key : A -> K) (k : K) (t : Avl A),
         Proposition.Ordered R (map key t)
         -> (floor key k t = None
-            \Biconditional (\forall (a : A), a \in (t \into Tree.Binary A)
+            \Biconditional (\forall (a : A), Tree.Binary.Proposition.BelongsTo a (t \into Tree.Binary A)
               -> R k (key a))).
 Proof.
   intros A K E R O key k t.
@@ -6841,7 +6848,7 @@ Proof.
             ipso facto.
       * intro every.
         lemma left
-          : \forall (a : A), a \in (l \into Tree.Binary A) -> R k (key a).
+          : \forall (a : A), Tree.Binary.Proposition.BelongsTo a (l \into Tree.Binary A) -> R k (key a).
         {
           intros a m.
           ipso (every a (m \disj _)).
@@ -6875,10 +6882,10 @@ Theorem specification
       (key : A -> K) (k : K) (a : A) (t : Avl A),
         Proposition.Ordered R (map key t)
         -> (floor key k t = Some a
-            \Biconditional a \in (t \into Tree.Binary A)
+            \Biconditional Tree.Binary.Proposition.BelongsTo a (t \into Tree.Binary A)
                 \Conjunction Closure.Reflexive R (key a) k
                 \Conjunction (\forall (b : A),
-                                b \in (t \into Tree.Binary A)
+                                Tree.Binary.Proposition.BelongsTo b (t \into Tree.Binary A)
                                 -> R (key a) (key b) -> \neg Closure.Reflexive R (key b) k)).
 Proof.
   intros A K E R O key k a t.
@@ -6903,7 +6910,7 @@ Proof.
         match rest2 with | ak between end.
         lemma beyond
           : \forall (b : A),
-              b \in ((Tree.Avl.Node l x r h) \into Tree.Binary A)
+              Tree.Binary.Proposition.BelongsTo b ((Tree.Avl.Node l x r h) \into Tree.Binary A)
               -> R (key a) (key b) -> \neg Closure.Reflexive R (key b) k.
         {
           intros b m g.
@@ -6925,7 +6932,7 @@ Proof.
         --
           lemma inside
           : \forall (b : A),
-              b \in (l \into Tree.Binary A)
+              Tree.Binary.Proposition.BelongsTo b (l \into Tree.Binary A)
               -> R (key a) (key b) -> \neg Closure.Reflexive R (key b) k.
           {
             intros b mb g.
@@ -6953,7 +6960,7 @@ Proof.
         leibniz (symm xa) in |- *.
         lemma beyond
           : \forall (b : A),
-              b \in ((Tree.Avl.Node l x r h) \into Tree.Binary A)
+              Tree.Binary.Proposition.BelongsTo b ((Tree.Avl.Node l x r h) \into Tree.Binary A)
               -> R (key x) (key b) -> \neg Closure.Reflexive R (key b) k.
         {
           intros b m g.
@@ -6987,7 +6994,7 @@ Proof.
           modus aequans (floor.absence.specification key k r or), found |- higher.
           lemma beyond
             : \forall (b : A),
-                b \in ((Tree.Avl.Node l x r h) \into Tree.Binary A)
+                Tree.Binary.Proposition.BelongsTo b ((Tree.Avl.Node l x r h) \into Tree.Binary A)
                 -> R (key x) (key b) -> \neg Closure.Reflexive R (key b) k.
           {
             intros b m g.
@@ -7008,7 +7015,7 @@ Proof.
           match rest2 with | ak between end.
           lemma beyond
             : \forall (b : A),
-                b \in ((Tree.Avl.Node l x r h) \into Tree.Binary A)
+                Tree.Binary.Proposition.BelongsTo b ((Tree.Avl.Node l x r h) \into Tree.Binary A)
                 -> R (key a) (key b) -> \neg Closure.Reflexive R (key b) k.
           {
             intros b m g.
@@ -7038,7 +7045,7 @@ Proof.
           ++
             leibniz same in between |- *.
             lemma higher
-              : \forall (b : A), b \in (r \into Tree.Binary A) -> R k (key b).
+              : \forall (b : A), Tree.Binary.Proposition.BelongsTo b (r \into Tree.Binary A) -> R k (key b).
             {
               intros b mb.
               let proof n := between b (_ \disj (_ \disj mb)) (above b mb).
@@ -7050,7 +7057,7 @@ Proof.
           ++
             lemma inside
             : \forall (b : A),
-                b \in (r \into Tree.Binary A)
+                Tree.Binary.Proposition.BelongsTo b (r \into Tree.Binary A)
                 -> R (key a) (key b) -> \neg Closure.Reflexive R (key b) k.
             {
               intros b mb g.
@@ -7074,7 +7081,7 @@ Theorem specification
       (key : A -> K) (k : K) (t : Avl A),
         Proposition.Ordered R (map key t)
         -> (ceiling key k t = None
-            \Biconditional (\forall (a : A), a \in (t \into Tree.Binary A)
+            \Biconditional (\forall (a : A), Tree.Binary.Proposition.BelongsTo a (t \into Tree.Binary A)
               -> R (key a) k)).
 Proof.
   intros A K E R O key k t.
@@ -7125,7 +7132,7 @@ Proof.
             ipso (every a mr).
       * intro every.
         lemma right
-          : \forall (a : A), a \in (r \into Tree.Binary A) -> R (key a) k.
+          : \forall (a : A), Tree.Binary.Proposition.BelongsTo a (r \into Tree.Binary A) -> R (key a) k.
         {
           intros a m.
           ipso (every a (_ \disj (_ \disj m))).
@@ -7142,10 +7149,10 @@ Theorem specification
       (key : A -> K) (k : K) (a : A) (t : Avl A),
         Proposition.Ordered R (map key t)
         -> (ceiling key k t = Some a
-            \Biconditional a \in (t \into Tree.Binary A)
+            \Biconditional Tree.Binary.Proposition.BelongsTo a (t \into Tree.Binary A)
                 \Conjunction Closure.Reflexive R k (key a)
                 \Conjunction (\forall (b : A),
-                                b \in (t \into Tree.Binary A)
+                                Tree.Binary.Proposition.BelongsTo b (t \into Tree.Binary A)
                                 -> R (key b) (key a) -> \neg Closure.Reflexive R k (key b))).
 Proof.
   intros A K E R O key k a t.
@@ -7172,7 +7179,7 @@ Proof.
           modus aequans (ceiling.absence.specification key k l ol), found |- lower.
           lemma beyond
             : \forall (b : A),
-                b \in ((Tree.Avl.Node l x r h) \into Tree.Binary A)
+                Tree.Binary.Proposition.BelongsTo b ((Tree.Avl.Node l x r h) \into Tree.Binary A)
                 -> R (key b) (key x) -> \neg Closure.Reflexive R k (key b).
           {
             intros b m g.
@@ -7193,7 +7200,7 @@ Proof.
           match rest2 with | ak between end.
           lemma beyond
             : \forall (b : A),
-                b \in ((Tree.Avl.Node l x r h) \into Tree.Binary A)
+                Tree.Binary.Proposition.BelongsTo b ((Tree.Avl.Node l x r h) \into Tree.Binary A)
                 -> R (key b) (key a) -> \neg Closure.Reflexive R k (key b).
           {
             intros b m g.
@@ -7218,7 +7225,7 @@ Proof.
         --
           lemma inside
           : \forall (b : A),
-              b \in (l \into Tree.Binary A)
+              Tree.Binary.Proposition.BelongsTo b (l \into Tree.Binary A)
               -> R (key b) (key a) -> \neg Closure.Reflexive R k (key b).
           {
             intros b mb g.
@@ -7232,7 +7239,7 @@ Proof.
           ++
             leibniz same in between |- *.
             lemma lower
-              : \forall (b : A), b \in (l \into Tree.Binary A) -> R (key b) k.
+              : \forall (b : A), Tree.Binary.Proposition.BelongsTo b (l \into Tree.Binary A) -> R (key b) k.
             {
               intros b mb.
               let proof n := between b (mb \disj _) (below b mb).
@@ -7256,7 +7263,7 @@ Proof.
         leibniz (symm xa) in |- *.
         lemma beyond
           : \forall (b : A),
-              b \in ((Tree.Avl.Node l x r h) \into Tree.Binary A)
+              Tree.Binary.Proposition.BelongsTo b ((Tree.Avl.Node l x r h) \into Tree.Binary A)
               -> R (key b) (key x) -> \neg Closure.Reflexive R k (key b).
         {
           intros b m g.
@@ -7288,7 +7295,7 @@ Proof.
         match rest2 with | ak between end.
         lemma beyond
           : \forall (b : A),
-              b \in ((Tree.Avl.Node l x r h) \into Tree.Binary A)
+              Tree.Binary.Proposition.BelongsTo b ((Tree.Avl.Node l x r h) \into Tree.Binary A)
               -> R (key b) (key a) -> \neg Closure.Reflexive R k (key b).
         {
           intros b m g.
@@ -7318,7 +7325,7 @@ Proof.
           ++
             lemma inside
             : \forall (b : A),
-                b \in (r \into Tree.Binary A)
+                Tree.Binary.Proposition.BelongsTo b (r \into Tree.Binary A)
                 -> R (key b) (key a) -> \neg Closure.Reflexive R k (key b).
             {
               intros b mb g.
@@ -7337,7 +7344,7 @@ End ceiling. (* Tree.Avl.Law.ceiling *)
 #[local]
 Lemma all_mapping
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (P : B -> \Prop) (t : Avl A),
-      (\forall (c : A), c \in (t \into Tree.Binary A) -> P (f c))
+      (\forall (c : A), Tree.Binary.Proposition.BelongsTo c (t \into Tree.Binary A) -> P (f c))
       -> Tree.Binary.Proposition.All P ((map f t) \into Tree.Binary B).
 Proof.
   intros A B f P t.
@@ -7345,12 +7352,12 @@ Proof.
   - intro every.
     ipso \verum.
   - intro every.
-    lemma left : \forall (c : A), c \in (l \into Tree.Binary A) -> P (f c).
+    lemma left : \forall (c : A), Tree.Binary.Proposition.BelongsTo c (l \into Tree.Binary A) -> P (f c).
     {
       intros c m.
       ipso (every c (m \disj _)).
     }
-    lemma right : \forall (c : A), c \in (r \into Tree.Binary A) -> P (f c).
+    lemma right : \forall (c : A), Tree.Binary.Proposition.BelongsTo c (r \into Tree.Binary A) -> P (f c).
     {
       intros c m.
       ipso (every c (_ \disj (_ \disj m))).
@@ -7367,8 +7374,8 @@ Theorem below
     {O : Ordered.Ordered R}
       (key : A -> K) (k : K) (t : Avl A) (c : A),
         Proposition.Ordered R (map key t)
-        -> (c \in ((\pi_1 (split key k t)) \into Tree.Binary A)
-            \Biconditional c \in (t \into Tree.Binary A) \Conjunction R (key c) k).
+        -> (Tree.Binary.Proposition.BelongsTo c ((\pi_1 (split key k t)) \into Tree.Binary A)
+            \Biconditional Tree.Binary.Proposition.BelongsTo c (t \into Tree.Binary A) \Conjunction R (key c) k).
 Proof.
   intros A K E R O key k t c.
   match t with | Leaf | Node (l by IHl) x (r by IHr) h end by Tree.Avl.induction.
@@ -7480,7 +7487,7 @@ Theorem middle
       (key : A -> K) (k : K) (t : Avl A) (b : A),
         Proposition.Ordered R (map key t)
         -> (\pi_1 (\pi_2 (split key k t)) = Some b
-            \Biconditional b \in (t \into Tree.Binary A) \Conjunction key b = k).
+            \Biconditional Tree.Binary.Proposition.BelongsTo b (t \into Tree.Binary A) \Conjunction key b = k).
 Proof.
   intros A K E R O key k t b.
   match t with | Leaf | Node (l by IHl) x (r by IHr) h end by Tree.Avl.induction.
@@ -7587,8 +7594,8 @@ Theorem above
     {O : Ordered.Ordered R}
       (key : A -> K) (k : K) (t : Avl A) (c : A),
         Proposition.Ordered R (map key t)
-        -> (c \in ((\pi_2 (\pi_2 (split key k t))) \into Tree.Binary A)
-            \Biconditional c \in (t \into Tree.Binary A) \Conjunction R k (key c)).
+        -> (Tree.Binary.Proposition.BelongsTo c ((\pi_2 (\pi_2 (split key k t))) \into Tree.Binary A)
+            \Biconditional Tree.Binary.Proposition.BelongsTo c (t \into Tree.Binary A) \Conjunction R k (key c)).
 Proof.
   intros A K E R O key k t c.
   match t with | Leaf | Node (l by IHl) x (r by IHr) h end by Tree.Avl.induction.
@@ -7799,8 +7806,8 @@ Proof.
     + let proof ih := IHl ol.
       lemma sub
         : \forall (c : A),
-            c \in ((\pi_2 (\pi_2 (split key k l))) \into Tree.Binary A)
-            -> c \in (l \into Tree.Binary A).
+            Tree.Binary.Proposition.BelongsTo c ((\pi_2 (\pi_2 (split key k l))) \into Tree.Binary A)
+            -> Tree.Binary.Proposition.BelongsTo c (l \into Tree.Binary A).
       {
         intros c m.
         modus aequans (splitting.above key k l c ol), m |- d.
@@ -7814,7 +7821,7 @@ Proof.
       leibniz (mapping.commutation.linking key s2 x r) in |- *.
       let proof left
         := all_mapping key (\fun (y : K) . R y (key x)) s2
-            (\fun (c : A) (m : c \in (s2 \into Tree.Binary A)) .
+            (\fun (c : A) (m : Tree.Binary.Proposition.BelongsTo c (s2 \into Tree.Binary A)) .
               &below c (sub c m)).
       let proof right := all_mapping key (\fun (y : K) . R (key x) y) r &above.
       let proof joined
@@ -7826,8 +7833,8 @@ Proof.
     + let proof ih := IHr or.
       lemma sub
         : \forall (c : A),
-            c \in ((\pi_1 (split key k r)) \into Tree.Binary A)
-            -> c \in (r \into Tree.Binary A).
+            Tree.Binary.Proposition.BelongsTo c ((\pi_1 (split key k r)) \into Tree.Binary A)
+            -> Tree.Binary.Proposition.BelongsTo c (r \into Tree.Binary A).
       {
         intros c m.
         modus aequans (splitting.below key k r c or), m |- d.
@@ -7842,7 +7849,7 @@ Proof.
       let proof left := all_mapping key (\fun (y : K) . R y (key x)) l &below.
       let proof right
         := all_mapping key (\fun (y : K) . R (key x) y) s1
-            (\fun (c : A) (m : c \in (s1 \into Tree.Binary A)) .
+            (\fun (c : A) (m : Tree.Binary.Proposition.BelongsTo c (s1 \into Tree.Binary A)) .
               &above c (sub c m)).
       let proof joined
         := linking.preservation.order

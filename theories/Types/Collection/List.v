@@ -266,6 +266,18 @@ Fixpoint Precedes {A : \Universe} (R : A -> A -> \Prop) (l : \List[A]) (m : \Lis
   | a :: l', b :: m' => R a b \Disjunction (a = b \Conjunction Precedes R l' m')
   end.
 
+(* [a] is in [b :: l] when it is [b] or in [l], and nothing is in [ [] ]. *)
+(* List.Proposition.BelongsTo *)
+(* [\forall {A : \Universe}, A -> \List[A] -> \Prop] *)
+Fixpoint BelongsTo {A : \Universe} (a : A) (l : \List[A]) : \Prop :=
+  match l with
+  | []      => \Falsum
+  | b :: l' => a = b \Disjunction BelongsTo a l'
+  end.
+
+#[global]
+Arguments BelongsTo : simpl never.
+
 End Proposition. (* List.Proposition *)
 
 (* List.map *)
@@ -287,19 +299,11 @@ Definition bind := \fun {A : \Universe} {B : \Universe} (l : \List[A]) (f : A ->
 Definition ap := \fun {A : \Universe} {B : \Universe} (fs : \List[A -> B]) (l : \List[A]) .
   fold.right (\fun (f : A -> B) (r : \List[B]) . map f l ++ r) [] fs.
 
-(* [a] is in [b :: l] when it is [b] or in [l], and nothing is in [ [] ].
- * The instance stands here, since the laws below write membership with [\in].
- *)
 #[export]
 Instance List_membership
   : \forall {A : \Universe}, Membership \List[A] A :=
   \fun (A : \Universe) .
-    ({| Membership.BelongsTo :=
-          fix contains (a : A) (l : \List[A]) {struct l} : \Prop :=
-            match l with
-            | []      => \Falsum
-            | b :: l' => a = b \Disjunction contains a l'
-            end |}).
+    ({| Membership.BelongsTo := @Proposition.BelongsTo A |}).
 
 (* [filter p] keeps the elements [p] answers [true] on, in their order: one
  * pass of [fold.left] puts them in front of an accumulator, reversed, and a
@@ -1555,7 +1559,7 @@ Module membership1. (* List.Law.membership *)
 Module case. (* List.Law.membership.case *)
 
 (* List.Law.membership.case.base *)
-Theorem base : \forall {A : \Universe} (a : A), (a \in ([] : \List[A])) = \Falsum.
+Theorem base : \forall {A : \Universe} (a : A), (Proposition.BelongsTo a ([] : \List[A])) = \Falsum.
 Proof.
   intros A a.
   quod idem est.
@@ -1564,7 +1568,7 @@ Qed.
 (* List.Law.membership.case.recurrence *)
 Theorem recurrence
   : \forall {A : \Universe} (a : A) (b : A) (l : \List[A]),
-      (a \in b :: l) = (a = b \Disjunction a \in l).
+      (Proposition.BelongsTo a (b :: l)) = (a = b \Disjunction Proposition.BelongsTo a l).
 Proof.
   intros A a b l.
   quod idem est.
@@ -2534,7 +2538,7 @@ Module preservation. (* List.Law.mapping.preservation *)
 (* List.Law.mapping.preservation.membership *)
 Theorem membership
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (a : A) (l : \List[A]),
-      a \in l -> f a \in f \map l.
+      Proposition.BelongsTo a l -> Proposition.BelongsTo (f a) (f \map l).
 Proof.
   intros A B f a l.
   match l with | | b l' by IH end by List.induction.
@@ -2577,8 +2581,8 @@ Module membership. (* List.Law.mapping.membership *)
 (* List.Law.mapping.membership.specification *)
 Theorem specification
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (b : B) (l : \List[A]),
-      b \in f \map l
-      \Biconditional \forsome (a : A), a \in l \Conjunction b = f a.
+      Proposition.BelongsTo b (f \map l)
+      \Biconditional \forsome (a : A), Proposition.BelongsTo a l \Conjunction b = f a.
 Proof.
   intros A B f b l.
   divide et impera.
@@ -2945,8 +2949,8 @@ End case. (* List.Law.binding.case *)
 (* List.Law.binding.membership *)
 Theorem membership
   : \forall {A : \Universe} {B : \Universe} (l : \List[A]) (f : A -> \List[B]) (b : B),
-      b \in l \bind f
-      \Biconditional \forsome (a : A), a \in l \Conjunction b \in f a.
+      Proposition.BelongsTo b (l \bind f)
+      \Biconditional \forsome (a : A), Proposition.BelongsTo a l \Conjunction Proposition.BelongsTo b (f a).
 Proof.
   intros A B l f b.
   match l with | | a l' by IH end by List.induction.
@@ -2959,7 +2963,7 @@ Proof.
   - leibniz (binding2.case.recurrence a l' f) in |- *.
     lemma joined
       : \forall (l1 : \List[B]) (l2 : \List[B]),
-          b \in l1 ++ l2 \Biconditional b \in l1 \Disjunction b \in l2.
+          Proposition.BelongsTo b (l1 ++ l2) \Biconditional Proposition.BelongsTo b l1 \Disjunction Proposition.BelongsTo b l2.
     {
       intros l1 l2.
       match l1 with | | c l1' by IHc end by List.induction.
@@ -3021,7 +3025,7 @@ Module membership2. (* List.Law.membership *)
 (* Nothing belongs to the empty list, so its membership is vacuously false. *)
 (* List.Law.membership.vacuity *)
 Theorem vacuity
-  : \forall {A : \Universe} (a : A), a \notin [].
+  : \forall {A : \Universe} (a : A), \neg (Proposition.BelongsTo a []).
 Proof.
   intros A a.
   unfold (\neg _) in |- *.
@@ -3037,7 +3041,7 @@ Module over. (* List.Law.membership.forward.distributivity.over *)
 (* List.Law.membership.forward.distributivity.over.concatenation *)
 Lemma concatenation
   : \forall {A : \Universe} {a : A} {l1 : \List[A]} {l2 : \List[A]},
-      a \in l1 ++ l2 -> a \in l1 \Disjunction a \in l2.
+      Proposition.BelongsTo a (l1 ++ l2) -> Proposition.BelongsTo a l1 \Disjunction Proposition.BelongsTo a l2.
 Proof.
   intros A a l1 l2.
   match l1 with | | b l1' by IH end by List.induction.
@@ -3068,7 +3072,7 @@ Module over. (* List.Law.membership.backward.distributivity.over *)
 (* List.Law.membership.backward.distributivity.over.concatenation *)
 Lemma concatenation
   : \forall {A : \Universe} {a : A} {l1 : \List[A]} {l2 : \List[A]},
-      a \in l1 \Disjunction a \in l2 -> a \in l1 ++ l2.
+      Proposition.BelongsTo a l1 \Disjunction Proposition.BelongsTo a l2 -> Proposition.BelongsTo a (l1 ++ l2).
 Proof.
   intros A a l1 l2.
   match l1 with | | b l1' by IH end by List.induction.
@@ -3098,7 +3102,7 @@ Module over. (* List.Law.membership.distributivity.over *)
 (* List.Law.membership.distributivity.over.concatenation *)
 Theorem concatenation
   : \forall {A : \Universe} (a : A) (l1 : \List[A]) (l2 : \List[A]),
-      a \in l1 ++ l2 \Biconditional a \in l1 \Disjunction a \in l2.
+      Proposition.BelongsTo a (l1 ++ l2) \Biconditional Proposition.BelongsTo a l1 \Disjunction Proposition.BelongsTo a l2.
 Proof.
   intros A a l1 l2.
   divide et impera.
@@ -3113,7 +3117,7 @@ End distributivity. (* List.Law.membership.distributivity *)
 (* List.Law.membership.catamorphism *)
 Theorem catamorphism
   : \forall {A : \Universe} (a : A) (l : \List[A]),
-      (a \in l)
+      (Proposition.BelongsTo a l)
       = fold.right (\fun (b : A) (rest : \Prop) . a = b \Disjunction rest) \Falsum l.
 Proof.
   intros A a l.
@@ -3125,7 +3129,7 @@ Qed.
 (* List.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (l : \List[A]),
-      Assert (belongs_to a l) \Biconditional a \in l.
+      Assert (belongs_to a l) \Biconditional Proposition.BelongsTo a l.
 Proof.
   intros A C a l.
   lemma head : \forall (b : A), Assert (a == b) \Biconditional a = b.
@@ -3162,7 +3166,7 @@ Module preservation. (* List.Law.reversing.forward.preservation *)
 (* List.Law.reversing.forward.preservation.membership *)
 Lemma membership
   : \forall {A : \Universe} {a : A} {l : \List[A]},
-      a \in reverse l -> a \in l.
+      Proposition.BelongsTo a (reverse l) -> Proposition.BelongsTo a l.
 Proof.
   intros A a l.
   match l with | | b l' by IH end by List.induction.
@@ -3186,18 +3190,18 @@ Module preservation. (* List.Law.reversing.backward.preservation *)
 (* List.Law.reversing.backward.preservation.membership *)
 Lemma membership
   : \forall {A : \Universe} {a : A} {l : \List[A]},
-      a \in l -> a \in reverse l.
+      Proposition.BelongsTo a l -> Proposition.BelongsTo a (reverse l).
 Proof.
   intros A a l.
   match l with | | b l' by IH end by List.induction.
   - ut supra.
   - leibniz (reversing1.case.recurrence b l') in |- *.
     intro h.
-    lemma facto : a \in reverse l' \Disjunction a \in (b :: []).
+    lemma facto : Proposition.BelongsTo a (reverse l') \Disjunction Proposition.BelongsTo a (b :: []).
     {
       leibniz (membership.case.recurrence a b l') in h.
       match h with | e | h' end.
-      + lemma singleton : a \in (b :: []).
+      + lemma singleton : Proposition.BelongsTo a (b :: []).
         {
           ipso (e \disj _).
         }
@@ -3216,7 +3220,7 @@ Module preservation. (* List.Law.reversing.preservation *)
 (* List.Law.reversing.preservation.membership *)
 Theorem membership
   : \forall {A : \Universe} (a : A) (l : \List[A]),
-      a \in reverse l \Biconditional a \in l.
+      Proposition.BelongsTo a (reverse l) \Biconditional Proposition.BelongsTo a l.
 Proof.
   intros A a l.
   divide et impera.
@@ -3277,7 +3281,7 @@ Qed.
 (* List.Law.appending.membership *)
 Theorem membership
   : \forall {A : \Universe} (a : A) (l : \List[A]) (b : A),
-      b \in append a l \Biconditional b = a \Disjunction b \in l.
+      Proposition.BelongsTo b (append a l) \Biconditional b = a \Disjunction Proposition.BelongsTo b l.
 Proof.
   intros A a l b.
   leibniz (appending.specification a l) in |- *.
@@ -3288,10 +3292,10 @@ Proof.
     + match h2 with | e | f end; try? [quod est absurdum].
       ipso (e \disj _).
   - intro h.
-    lemma facto : b \in l \Disjunction b \in (a :: []).
+    lemma facto : Proposition.BelongsTo b l \Disjunction Proposition.BelongsTo b (a :: []).
     {
       match h with | e | h' end.
-      + lemma singleton : b \in (a :: []).
+      + lemma singleton : Proposition.BelongsTo b (a :: []).
         {
           ipso (e \disj _).
         }
@@ -3373,7 +3377,7 @@ Module forward. (* List.Law.filtering.forward *)
 (* List.Law.filtering.forward.specification *)
 Lemma specification
   : \forall {A : \Universe} {p : A -> \Bool} {a : A} {l : \List[A]},
-      a \in filter p l -> a \in l \Conjunction p a = true.
+      Proposition.BelongsTo a (filter p l) -> Proposition.BelongsTo a l \Conjunction p a = true.
 Proof.
   intros A p a l.
   match l with | | b l' by IH end by List.induction.
@@ -3407,7 +3411,7 @@ Module backward. (* List.Law.filtering.backward *)
 (* List.Law.filtering.backward.specification *)
 Lemma specification
   : \forall {A : \Universe} {p : A -> \Bool} {a : A} {l : \List[A]},
-      a \in l \Conjunction p a = true -> a \in filter p l.
+      Proposition.BelongsTo a l \Conjunction p a = true -> Proposition.BelongsTo a (filter p l).
 Proof.
   intros A p a l.
   match l with | | b l' by IH end by List.induction.
@@ -3433,7 +3437,7 @@ End backward. (* List.Law.filtering.backward *)
 (* List.Law.filtering.specification *)
 Theorem specification
   : \forall {A : \Universe} (p : A -> \Bool) (a : A) (l : \List[A]),
-      a \in filter p l \Biconditional a \in l \Conjunction p a = true.
+      Proposition.BelongsTo a (filter p l) \Biconditional Proposition.BelongsTo a l \Conjunction p a = true.
 Proof.
   intros A p a l.
   divide et impera.
@@ -3513,7 +3517,7 @@ End distributivity. (* List.Law.quantification.all.forward.distributivity *)
 (* List.Law.quantification.all.forward.specification *)
 Lemma specification
   : \forall {A : \Universe} {P : A -> \Prop} {l : \List[A]},
-      Proposition.All P l -> \forall (a : A), a \in l -> P a.
+      Proposition.All P l -> \forall (a : A), Proposition.BelongsTo a l -> P a.
 Proof.
   intros A P l.
   match l with | | b l' by IH end by List.induction.
@@ -3566,7 +3570,7 @@ End distributivity. (* List.Law.quantification.all.backward.distributivity *)
 (* List.Law.quantification.all.backward.specification *)
 Lemma specification
   : \forall {A : \Universe} {P : A -> \Prop} {l : \List[A]},
-      (\forall (a : A), a \in l -> P a) -> Proposition.All P l.
+      (\forall (a : A), Proposition.BelongsTo a l -> P a) -> Proposition.All P l.
 Proof.
   intros A P l.
   match l with | | b l' by IH end by List.induction.
@@ -3577,7 +3581,7 @@ Proof.
     intro h.
     divide et impera.
     + ipso (h b ((refl b) \disj _)).
-    + lemma members : \forall (a : A), a \in l' -> P a.
+    + lemma members : \forall (a : A), Proposition.BelongsTo a l' -> P a.
       {
         intros a ha.
         ipso (h a (_ \disj ha)).
@@ -3611,7 +3615,7 @@ End distributivity. (* List.Law.quantification.all.distributivity *)
 (* List.Law.quantification.all.specification *)
 Theorem specification
   : \forall {A : \Universe} (P : A -> \Prop) (l : \List[A]),
-      Proposition.All P l \Biconditional (\forall (a : A), a \in l -> P a).
+      Proposition.All P l \Biconditional (\forall (a : A), Proposition.BelongsTo a l -> P a).
 Proof.
   intros A P l.
   divide et impera.
@@ -3710,7 +3714,7 @@ End distributivity. (* List.Law.quantification.any.forward.distributivity *)
 (* List.Law.quantification.any.forward.specification *)
 Lemma specification
   : \forall {A : \Universe} {P : A -> \Prop} {l : \List[A]},
-      Proposition.Any P l -> \forsome (a : A), a \in l \Conjunction P a.
+      Proposition.Any P l -> \forsome (a : A), Proposition.BelongsTo a l \Conjunction P a.
 Proof.
   intros A P l.
   match l with | | b l' by IH end by List.induction.
@@ -3767,7 +3771,7 @@ End distributivity. (* List.Law.quantification.any.backward.distributivity *)
 (* List.Law.quantification.any.backward.specification *)
 Lemma specification
   : \forall {A : \Universe} {P : A -> \Prop} {l : \List[A]},
-      (\forsome (a : A), a \in l \Conjunction P a) -> Proposition.Any P l.
+      (\forsome (a : A), Proposition.BelongsTo a l \Conjunction P a) -> Proposition.Any P l.
 Proof.
   intros A P l.
   match l with | | b l' by IH end by List.induction.
@@ -3784,7 +3788,7 @@ Proof.
     match ha' with | e | ha'' end.
     + leibniz e in pa.
       ipso (pa \disj _).
-    + lemma witness : \forsome (x : A), x \in l' \Conjunction P x.
+    + lemma witness : \forsome (x : A), Proposition.BelongsTo x l' \Conjunction P x.
       {
         exists a.
         conj ha'', pa.
@@ -3818,7 +3822,7 @@ End distributivity. (* List.Law.quantification.any.distributivity *)
 (* List.Law.quantification.any.specification *)
 Theorem specification
   : \forall {A : \Universe} (P : A -> \Prop) (l : \List[A]),
-      Proposition.Any P l \Biconditional (\forsome (a : A), a \in l \Conjunction P a).
+      Proposition.Any P l \Biconditional (\forsome (a : A), Proposition.BelongsTo a l \Conjunction P a).
 Proof.
   intros A P l.
   divide et impera.
@@ -6168,7 +6172,7 @@ Proof.
     leibniz (filtering.case.recurrence p a l') in |- *.
     match (p a) with | | end.
     + simpl.
-      lemma below : \forall (b : A), b \in filter p l' -> R a b.
+      lemma below : \forall (b : A), Proposition.BelongsTo b (filter p l') -> R a b.
       {
         intros b c.
         let proof m := modus aequans (filtering.specification p b l'), c.
@@ -6192,21 +6196,21 @@ Theorem uniqueness
         R a b -> R b c -> R a c) ->
       \forall (l1 : \List[A]) (l2 : \List[A]),
         Proposition.Sorted R l1 -> Proposition.Sorted R l2 ->
-        (\forall (a : A), a \in l1 \Biconditional a \in l2) ->
+        (\forall (a : A), Proposition.BelongsTo a l1 \Biconditional Proposition.BelongsTo a l2) ->
         l1 = l2.
 Proof.
   intros A R irreflexive transitive l1.
   match l1 with | | a l1' by IH end by List.induction.
   - intros l2 s1 s2 same.
     match l2 with | | b l2' end; try? [quod idem est].
-    lemma held : b \in (b :: l2').
+    lemma held : Proposition.BelongsTo b (b :: l2').
     {
       ipso ((Identity.reflexivity b) \disj _).
     }
     let proof c := modus aequans (same b), held.
     ex c quodlibet.
   - intros l2 s1 s2 same.
-    lemma held : a \in (a :: l1').
+    lemma held : Proposition.BelongsTo a (a :: l1').
     {
       ipso ((Identity.reflexivity a) \disj _).
     }
@@ -6224,7 +6228,7 @@ Proof.
         match ain with | e | ain' end.
         - ipso e.
         - let proof ba := quantification.all.forward.specification b2 a ain'.
-          lemma bheld : b \in (b :: l2').
+          lemma bheld : Proposition.BelongsTo b (b :: l2').
           {
             ipso ((Identity.reflexivity b) \disj _).
           }
@@ -6236,12 +6240,12 @@ Proof.
             let proof aa := transitive a b a ab' ba.
             ex (irreflexive a aa) quodlibet.
       }
-      lemma same' : \forall (x : A), x \in l1' \Biconditional x \in l2'.
+      lemma same' : \forall (x : A), Proposition.BelongsTo x l1' \Biconditional Proposition.BelongsTo x l2'.
       {
         intro x.
         divide et impera.
         - intro c.
-          lemma c1 : x \in (a :: l1').
+          lemma c1 : Proposition.BelongsTo x (a :: l1').
           {
             disj _, c.
           }
@@ -6256,7 +6260,7 @@ Proof.
             ex (irreflexive a ax) quodlibet.
           + ipso c3.
         - intro c.
-          lemma c1 : x \in (b :: l2').
+          lemma c1 : Proposition.BelongsTo x (b :: l2').
           {
             disj _, c.
           }
@@ -6448,7 +6452,7 @@ Theorem monotonicity
       \forall (l : \List[A]) (m : \List[A]),
         Proposition.Sorted R l
           -> Proposition.Sorted R m
-          -> (\forall (a : A), a \in l -> a \in m)
+          -> (\forall (a : A), Proposition.BelongsTo a l -> Proposition.BelongsTo a m)
           -> \cardinality l <= \cardinality m.
 Proof.
   intros A R irreflexive transitive l m.
@@ -6484,7 +6488,7 @@ Proof.
   - intros l sl sm inside.
     match l with | Nil | Cons a l' end.
     + ipso (Closure.Reflexive.Law.reflexivity _).
-    + lemma held : a \in (a :: l').
+    + lemma held : Proposition.BelongsTo a (a :: l').
       {
         ipso ((Identity.reflexivity a) \disj _).
       }
@@ -6496,17 +6500,17 @@ Proof.
       match sl0 with | al rl end.
       let proof sm0 := simpl sm.
       match sm0 with | bm rm end.
-      lemma held : a \in (a :: l').
+      lemma held : Proposition.BelongsTo a (a :: l').
       {
         ipso ((Identity.reflexivity a) \disj _).
       }
       let proof am := inside a held.
       leibniz (membership.case.recurrence a b m') in am.
       match am with | ab | am' end.
-      * lemma within : \forall (x : A), x \in l' -> x \in m'.
+      * lemma within : \forall (x : A), Proposition.BelongsTo x l' -> Proposition.BelongsTo x m'.
         {
           intros x xl.
-          lemma xl' : x \in (a :: l').
+          lemma xl' : Proposition.BelongsTo x (a :: l').
           {
             disj _, xl.
           }
@@ -6529,7 +6533,7 @@ Proof.
       * let proof ba
           : R b a
           := quantification.all.forward.specification bm a am'.
-        lemma within : \forall (x : A), x \in (a :: l') -> x \in m'.
+        lemma within : \forall (x : A), Proposition.BelongsTo x (a :: l') -> Proposition.BelongsTo x m'.
         {
           intros x xl.
           let proof xm := inside x xl.
@@ -6703,7 +6707,7 @@ Module forward. (* List.Law.sorted.insertion.under.forward *)
 (* List.Law.sorted.insertion.under.forward.membership *)
 Lemma membership
   : \forall {A : \Universe} {ordering : A -> A -> \Bool} {a : A} {b : A} {l : \List[A]},
-      b \in sorted.insert.under ordering a l -> b = a \Disjunction b \in l.
+      Proposition.BelongsTo b (sorted.insert.under ordering a l) -> b = a \Disjunction Proposition.BelongsTo b l.
 Proof.
   intros A ordering a b l.
   match l with | | c l' by IH end by List.induction.
@@ -6729,7 +6733,7 @@ Module backward. (* List.Law.sorted.insertion.under.backward *)
 (* List.Law.sorted.insertion.under.backward.membership *)
 Lemma membership
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (a : A) (b : A) (l : \List[A]),
-      b = a \Disjunction b \in l -> b \in sorted.insert.under ordering a l.
+      b = a \Disjunction Proposition.BelongsTo b l -> Proposition.BelongsTo b (sorted.insert.under ordering a l).
 Proof.
   intros A ordering a b l.
   match l with | | c l' by IH end by List.induction.
@@ -6751,7 +6755,7 @@ End backward. (* List.Law.sorted.insertion.under.backward *)
 (* List.Law.sorted.insertion.under.membership *)
 Theorem membership
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (a : A) (b : A) (l : \List[A]),
-      b \in sorted.insert.under ordering a l \Biconditional b = a \Disjunction b \in l.
+      Proposition.BelongsTo b (sorted.insert.under ordering a l) \Biconditional b = a \Disjunction Proposition.BelongsTo b l.
 Proof.
   intros A ordering a b l.
   divide et impera.
@@ -6803,7 +6807,7 @@ End under. (* List.Law.sorted.insertion.under *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (b : A) (l : \List[A]),
-      b \in sorted.insert a l \Biconditional b = a \Disjunction b \in l.
+      Proposition.BelongsTo b (sorted.insert a l) \Biconditional b = a \Disjunction Proposition.BelongsTo b l.
 Proof.
   intros A E R O a b l.
   ipso (sorted1.insertion.under.membership (\precedes_or_equal_to) a b l).
@@ -6951,8 +6955,8 @@ End case. (* List.Law.sorted.merging.under.case *)
 (* List.Law.sorted.merging.under.membership *)
 Theorem membership
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (l1 : \List[A]) (l2 : \List[A]) (b : A),
-      b \in sorted.merge.under ordering l1 l2
-      \Biconditional b \in l1 \Disjunction b \in l2.
+      Proposition.BelongsTo b (sorted.merge.under ordering l1 l2)
+      \Biconditional Proposition.BelongsTo b l1 \Disjunction Proposition.BelongsTo b l2.
 Proof.
   intros A ordering l1.
   match l1 with | | a l1' by IH1 end by List.induction.
@@ -7167,7 +7171,7 @@ Proof.
       match (ordering a c) with | | end |- e.
       * simpl.
         lemma each
-          : \forall (x : A), x \in sorted.merge.under ordering l1' (c :: l2') -> ordering a x = true.
+          : \forall (x : A), Proposition.BelongsTo x (sorted.merge.under ordering l1' (c :: l2')) -> ordering a x = true.
         {
           intros x h.
           match (modus aequans (sorted1.merging.under.membership ordering l1' (c :: l2') x), h)
@@ -7193,7 +7197,7 @@ Proof.
           - ipso ca'.
         }
         lemma each
-          : \forall (x : A), x \in sorted.merge.under ordering (a :: l1') l2' -> ordering c x = true.
+          : \forall (x : A), Proposition.BelongsTo x (sorted.merge.under ordering (a :: l1') l2') -> ordering c x = true.
         {
           intros x h.
           match (modus aequans (sorted1.merging.under.membership ordering (a :: l1') l2' x), h)
@@ -7218,7 +7222,7 @@ End under. (* List.Law.sorted.merging.under *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (l1 : \List[A]) (l2 : \List[A]) (b : A),
-      b \in sorted.merge l1 l2 \Biconditional b \in l1 \Disjunction b \in l2.
+      Proposition.BelongsTo b (sorted.merge l1 l2) \Biconditional Proposition.BelongsTo b l1 \Disjunction Proposition.BelongsTo b l2.
 Proof.
   intros A E R O l1 l2 b.
   ipso (sorted1.merging.under.membership (\precedes_or_equal_to) l1 l2 b).
@@ -7315,7 +7319,7 @@ Module preservation. (* List.Law.sorting.insertion.under.forward.preservation *)
 (* List.Law.sorting.insertion.under.forward.preservation.membership *)
 Lemma membership
   : \forall {A : \Universe} {ordering : A -> A -> \Bool} {a : A} {l : \List[A]},
-      a \in sort.insertion.under ordering l -> a \in l.
+      Proposition.BelongsTo a (sort.insertion.under ordering l) -> Proposition.BelongsTo a l.
 Proof.
   intros A ordering a l.
   match l with | | b l' by IH end by List.induction.
@@ -7339,14 +7343,14 @@ Module preservation. (* List.Law.sorting.insertion.under.backward.preservation *
 (* List.Law.sorting.insertion.under.backward.preservation.membership *)
 Lemma membership
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (a : A) (l : \List[A]),
-      a \in l -> a \in sort.insertion.under ordering l.
+      Proposition.BelongsTo a l -> Proposition.BelongsTo a (sort.insertion.under ordering l).
 Proof.
   intros A ordering a l.
   match l with | | b l' by IH end by List.induction.
   - ut supra.
   - leibniz (sorting.insertion.under.case.recurrence ordering b l') in |- *.
     intro h.
-    lemma facto : a = b \Disjunction a \in sort.insertion.under ordering l'.
+    lemma facto : a = b \Disjunction Proposition.BelongsTo a (sort.insertion.under ordering l').
     {
       leibniz (membership.case.recurrence a b l') in h.
       match h with | e | h' end.
@@ -7367,7 +7371,7 @@ Module preservation. (* List.Law.sorting.insertion.under.preservation *)
 (* List.Law.sorting.insertion.under.preservation.membership *)
 Theorem membership
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (a : A) (l : \List[A]),
-      a \in sort.insertion.under ordering l \Biconditional a \in l.
+      Proposition.BelongsTo a (sort.insertion.under ordering l) \Biconditional Proposition.BelongsTo a l.
 Proof.
   intros A ordering a l.
   divide et impera.
@@ -7431,7 +7435,7 @@ Module preservation. (* List.Law.sorting.insertion.preservation *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (l : \List[A]),
-      a \in sort.insertion l \Biconditional a \in l.
+      Proposition.BelongsTo a (sort.insertion l) \Biconditional Proposition.BelongsTo a l.
 Proof.
   intros A E R O a l.
   ipso (sorting.insertion.under.preservation.membership (\precedes_or_equal_to) a l).
@@ -7571,8 +7575,8 @@ End folding. (* List.Law.sorting.merge.step.under.folding *)
 Lemma membership
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (s : \List[\List[A]]) (l : \List[A])
         (b : A),
-      b \in fold.right (List.sorted.merge.under ordering) [] (sort.merge.step.under ordering l s)
-      \Biconditional b \in l \Disjunction b \in fold.right (List.sorted.merge.under ordering) [] s.
+      Proposition.BelongsTo b (fold.right (List.sorted.merge.under ordering) [] (sort.merge.step.under ordering l s))
+      \Biconditional Proposition.BelongsTo b l \Disjunction Proposition.BelongsTo b (fold.right (List.sorted.merge.under ordering) [] s).
 Proof.
   intros A ordering s.
   match s with | | m s' by IH end by List.induction.
@@ -7801,7 +7805,7 @@ Module preservation. (* List.Law.sorting.merge.under.forward.preservation *)
 (* List.Law.sorting.merge.under.forward.preservation.membership *)
 Lemma membership
   : \forall {A : \Universe} {ordering : A -> A -> \Bool} {a : A} {l : \List[A]},
-      a \in sort.merge.under ordering l -> a \in l.
+      Proposition.BelongsTo a (sort.merge.under ordering l) -> Proposition.BelongsTo a l.
 Proof.
   intros A ordering a l.
   apply \delta-reduction sort.merge.under to |- *.
@@ -7836,7 +7840,7 @@ Module preservation. (* List.Law.sorting.merge.under.backward.preservation *)
 (* List.Law.sorting.merge.under.backward.preservation.membership *)
 Lemma membership
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (a : A) (l : \List[A]),
-      a \in l -> a \in sort.merge.under ordering l.
+      Proposition.BelongsTo a l -> Proposition.BelongsTo a (sort.merge.under ordering l).
 Proof.
   intros A ordering a l.
   apply \delta-reduction sort.merge.under to |- *.
@@ -7845,16 +7849,16 @@ Proof.
   - ut supra.
   - intro h.
     lemma facto
-      : a \in (b :: [])
-        \Disjunction a \in fold.right (List.sorted.merge.under ordering) []
+      : Proposition.BelongsTo a (b :: [])
+        \Disjunction Proposition.BelongsTo a (fold.right (List.sorted.merge.under ordering) []
                       (fold.right
                         (\fun (x : A) (s : \List[\List[A]]) .
                           sort.merge.step.under ordering (x :: []) s)
-                          [] l').
+                          [] l')).
     {
       leibniz (membership.case.recurrence a b l') in h.
       match h with | e | h' end.
-      + lemma single : a \in (b :: []).
+      + lemma single : Proposition.BelongsTo a (b :: []).
         {
           disj e, _.
         }
@@ -7908,7 +7912,7 @@ Module preservation. (* List.Law.sorting.merge.under.preservation *)
 (* List.Law.sorting.merge.under.preservation.membership *)
 Theorem membership
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (a : A) (l : \List[A]),
-      a \in sort.merge.under ordering l \Biconditional a \in l.
+      Proposition.BelongsTo a (sort.merge.under ordering l) \Biconditional Proposition.BelongsTo a l.
 Proof.
   intros A ordering a l.
   divide et impera.
@@ -7986,7 +7990,7 @@ Module preservation. (* List.Law.sorting.merge.preservation *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (l : \List[A]),
-      a \in sort.merge l \Biconditional a \in l.
+      Proposition.BelongsTo a (sort.merge l) \Biconditional Proposition.BelongsTo a l.
 Proof.
   intros A E R O a l.
   ipso (sorting.merge.under.preservation.membership (\precedes_or_equal_to) a l).
@@ -8098,7 +8102,7 @@ End case. (* List.Law.sorted.insert_if_absent.case *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (b : A) (l : \List[A]),
-      b \in sorted.insert_if_absent a l \Biconditional b = a \Disjunction b \in l.
+      Proposition.BelongsTo b (sorted.insert_if_absent a l) \Biconditional b = a \Disjunction Proposition.BelongsTo b l.
 Proof.
   intros A E R O a b l.
   match l with | Nil | Cons c (l' by IH) end by List.induction.
@@ -8160,7 +8164,7 @@ Proof.
       ipso ((ac \conj al) \conj (cl \conj sl)).
     + conj cl, sl.
     + modus aequans (Ordered.Law.comparison.strict.transposition.specification a c), e |- ca.
-      lemma above : \forall (x : A), x \in sorted.insert_if_absent a l' -> R c x.
+      lemma above : \forall (x : A), Proposition.BelongsTo x (sorted.insert_if_absent a l') -> R c x.
       {
         intros x m.
         modus aequans (sorted2.insert_if_absent.membership a x l'), m |- d.
@@ -8178,7 +8182,7 @@ Module length. (* List.Law.sorted.insert_if_absent.length *)
 Theorem growth
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (l : \List[A]),
-      \neg (a \in l) -> \cardinality (sorted.insert_if_absent a l) = (\increment \cardinality l).
+      \neg (Proposition.BelongsTo a l) -> \cardinality (sorted.insert_if_absent a l) = (\increment \cardinality l).
 Proof.
   intros A E R O a l.
   match l with | Nil | Cons c (l' by IH) end by List.induction.
@@ -8189,15 +8193,15 @@ Proof.
     match (a <=> c) with | Less | Equal | Greater end |- e.
     + ipso (length.case.recurrence a (c :: l')).
     + modus aequans (Ordered.Law.comparison.equality.specification a c), e |- ac.
-      lemma held : a \in (c :: l').
+      lemma held : Proposition.BelongsTo a (c :: l').
       {
         disj ac, _.
       }
       ex (n held) quodlibet.
-    + lemma n' : \neg (a \in l').
+    + lemma n' : \neg (Proposition.BelongsTo a l').
       {
         intro h.
-        lemma held : a \in (c :: l').
+        lemma held : Proposition.BelongsTo a (c :: l').
         {
           disj _, h.
         }
@@ -8215,7 +8219,7 @@ Qed.
 Theorem invariance
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (l : \List[A]),
-      Proposition.Sorted R l -> a \in l -> \cardinality (sorted.insert_if_absent a l) = \cardinality l.
+      Proposition.Sorted R l -> Proposition.BelongsTo a l -> \cardinality (sorted.insert_if_absent a l) = \cardinality l.
 Proof.
   intros A E R O a l.
   match l with | Nil | Cons c (l' by IH) end by List.induction.
@@ -8332,7 +8336,7 @@ Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (b : A) (l : \List[A]),
       Proposition.Sorted R l
-        -> (b \in sorted.remove a l \Biconditional b \in l \Conjunction (\neg (b = a))).
+        -> (Proposition.BelongsTo b (sorted.remove a l) \Biconditional Proposition.BelongsTo b l \Conjunction (\neg (b = a))).
 Proof.
   intros A E R O a b l.
   match l with | Nil | Cons c (l' by IH) end by List.induction.
@@ -8348,7 +8352,7 @@ Proof.
     leibniz (sorted2.removing.case.recurrence a c l') in |- *.
     match (a <=> c) with | Less | Equal | Greater end |- e.
     + modus aequans (Ordered.Law.comparison.strict.specification a c), e |- ac.
-      lemma differs : b \in (c :: l') -> \neg (b = a).
+      lemma differs : Proposition.BelongsTo b (c :: l') -> \neg (b = a).
       {
         intro h.
         intro ba.
@@ -8434,7 +8438,7 @@ Proof.
     match (a <=> c) with | Less | Equal | Greater end |- e.
     + conj cl, sl.
     + ipso sl.
-    + lemma above : \forall (x : A), x \in sorted.remove a l' -> R c x.
+    + lemma above : \forall (x : A), Proposition.BelongsTo x (sorted.remove a l') -> R c x.
       {
         intros x m.
         modus aequans (sorted2.removing.membership a x l' sl), m |- d.
@@ -8451,7 +8455,7 @@ Theorem shrinkage
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (l : \List[A]),
       Proposition.Sorted R l
-        -> a \in l
+        -> Proposition.BelongsTo a l
         -> (\increment \cardinality (sorted.remove a l)) = \cardinality l.
 Proof.
   intros A E R O a l.
@@ -8490,7 +8494,7 @@ Qed.
 Theorem invariance
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (l : \List[A]),
-      \neg (a \in l) -> \cardinality (sorted.remove a l) = \cardinality l.
+      \neg (Proposition.BelongsTo a l) -> \cardinality (sorted.remove a l) = \cardinality l.
 Proof.
   intros A E R O a l.
   match l with | Nil | Cons c (l' by IH) end by List.induction.
@@ -8501,15 +8505,15 @@ Proof.
     match (a <=> c) with | Less | Equal | Greater end |- e.
     + quod idem est.
     + modus aequans (Ordered.Law.comparison.equality.specification a c), e |- ac.
-      lemma held : a \in (c :: l').
+      lemma held : Proposition.BelongsTo a (c :: l').
       {
         disj ac, _.
       }
       ex (n held) quodlibet.
-    + lemma n' : \neg (a \in l').
+    + lemma n' : \neg (Proposition.BelongsTo a l').
       {
         intro h.
-        lemma held : a \in (c :: l').
+        lemma held : Proposition.BelongsTo a (c :: l').
         {
           disj _, h.
         }
@@ -8644,7 +8648,7 @@ End case. (* List.Law.sorted.union.case *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (l : \List[A]) (m : \List[A]) (b : A),
-      b \in sorted.union l m \Biconditional b \in l \Disjunction b \in m.
+      Proposition.BelongsTo b (sorted.union l m) \Biconditional Proposition.BelongsTo b l \Disjunction Proposition.BelongsTo b m.
 Proof.
   intros A E R O l.
   match l with | Nil | Cons a (l' by IH1) end by List.induction.
@@ -8755,7 +8759,7 @@ Proof.
       match (a <=> c) with | Less | Equal | Greater end |- e.
       * modus aequans (Ordered.Law.comparison.strict.specification a c), e |- ac.
         lemma above
-          : \forall (x : A), x \in sorted.union l' (c :: m') -> R a x.
+          : \forall (x : A), Proposition.BelongsTo x (sorted.union l' (c :: m')) -> R a x.
         {
           intros x h.
           match (modus aequans (sorted2.union.membership l' (c :: m') x), h) with | xl | xm end.
@@ -8770,7 +8774,7 @@ Proof.
         ipso ((quantification.all.backward.specification above) \conj (IH1 (c :: m') rl s2)).
       * modus aequans (Ordered.Law.comparison.equality.specification a c), e |- ac.
         lemma above
-          : \forall (x : A), x \in sorted.union l' m' -> R a x.
+          : \forall (x : A), Proposition.BelongsTo x (sorted.union l' m') -> R a x.
         {
           intros x h.
           match (modus aequans (sorted2.union.membership l' m' x), h) with | xl | xm end.
@@ -8784,7 +8788,7 @@ Proof.
         ipso ((quantification.all.backward.specification above) \conj (IH1 m' rl rm)).
       * modus aequans (Ordered.Law.comparison.strict.transposition.specification a c), e |- ca.
         lemma above
-          : \forall (x : A), x \in sorted.union (a :: l') m' -> R c x.
+          : \forall (x : A), Proposition.BelongsTo x (sorted.union (a :: l') m') -> R c x.
         {
           intros x h.
           match (modus aequans (sorted2.union.membership (a :: l') m' x), h) with | xl | xm end.
@@ -8915,7 +8919,7 @@ Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (l : \List[A]) (m : \List[A]) (b : A),
       Proposition.Sorted R l -> Proposition.Sorted R m
-      -> (b \in sorted.intersection l m \Biconditional b \in l \Conjunction b \in m).
+      -> (Proposition.BelongsTo b (sorted.intersection l m) \Biconditional Proposition.BelongsTo b l \Conjunction Proposition.BelongsTo b m).
 Proof.
   intros A E R O l.
   match l with | Nil | Cons a (l' by IH1) end by List.induction.
@@ -9041,7 +9045,7 @@ Proof.
       match (a <=> c) with | Less | Equal | Greater end |- e.
       * ipso (IH1 (c :: m') rl s2).
       * lemma above
-          : \forall (x : A), x \in sorted.intersection l' m' -> R a x.
+          : \forall (x : A), Proposition.BelongsTo x (sorted.intersection l' m') -> R a x.
         {
           intros x h.
           modus aequans (sorted2.intersection.membership l' m' x rl rm), h |- both.
@@ -9168,7 +9172,7 @@ Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (l : \List[A]) (m : \List[A]) (b : A),
       Proposition.Sorted R l -> Proposition.Sorted R m
-      -> (b \in sorted.difference l m \Biconditional b \in l \Conjunction (\neg (b \in m))).
+      -> (Proposition.BelongsTo b (sorted.difference l m) \Biconditional Proposition.BelongsTo b l \Conjunction (\neg (Proposition.BelongsTo b m))).
 Proof.
   intros A E R O l.
   match l with | Nil | Cons a (l' by IH1) end by List.induction.
@@ -9181,7 +9185,7 @@ Proof.
   - intro m.
     match m with | Nil | Cons c (m' by IH2) end by List.induction.
     + intros b s1 s2.
-      lemma absent : \neg (b \in ([] : \List[A])).
+      lemma absent : \neg (Proposition.BelongsTo b ([] : \List[A])).
       {
         quod est absurdum.
       }
@@ -9200,7 +9204,7 @@ Proof.
       match (a <=> c) with | Less | Equal | Greater end |- e.
       * modus aequans (Ordered.Law.comparison.strict.specification a c), e |- ac.
         let proof r := IH1 (c :: m') b rl s2.
-        lemma outside : \neg (a \in (c :: m')).
+        lemma outside : \neg (Proposition.BelongsTo a (c :: m')).
         {
           intro h.
           leibniz (membership.case.recurrence a c m') in h.
@@ -9238,7 +9242,7 @@ Proof.
           intro h.
           modus aequans r, h |- both.
           match both with | bl n end.
-          lemma outside : \neg (b = c \Disjunction b \in m').
+          lemma outside : \neg (b = c \Disjunction Proposition.BelongsTo b m').
           {
             intro d.
             match d with | bc | bm end.
@@ -9262,7 +9266,7 @@ Proof.
             let proof bc := trans ba, ac.
             ex (n (bc \disj _)) quodlibet.
           ++
-            lemma n' : \neg (b \in m').
+            lemma n' : \neg (Proposition.BelongsTo b m').
             {
               intro bm.
               ex (n (_ \disj bm)) quodlibet.
@@ -9275,7 +9279,7 @@ Proof.
           intro h.
           modus aequans r, h |- both.
           match both with | bl n end.
-          lemma outside : \neg (b = c \Disjunction b \in m').
+          lemma outside : \neg (b = c \Disjunction Proposition.BelongsTo b m').
           {
             intro d.
             match d with | bc | bm end.
@@ -9294,7 +9298,7 @@ Proof.
         --
           intro h.
           match h with | bl n end.
-          lemma n' : \neg (b \in m').
+          lemma n' : \neg (Proposition.BelongsTo b m').
           {
             intro bm.
             ex (n (_ \disj bm)) quodlibet.
@@ -9324,7 +9328,7 @@ Proof.
       leibniz (sorted2.difference.case.recurrence a c l' m') in |- *.
       match (a <=> c) with | Less | Equal | Greater end |- e.
       * lemma above
-          : \forall (x : A), x \in sorted.difference l' (c :: m') -> R a x.
+          : \forall (x : A), Proposition.BelongsTo x (sorted.difference l' (c :: m')) -> R a x.
         {
           intros x h.
           modus aequans (sorted2.difference.membership l' (c :: m') x rl s2), h |- both.
@@ -9422,7 +9426,7 @@ End case. (* List.Law.sorted.deduplication.case *)
 (* List.Law.sorted.deduplication.membership *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} (b : A) (l : \List[A]),
-      b \in sorted.deduplicate l \Biconditional b \in l.
+      Proposition.BelongsTo b (sorted.deduplicate l) \Biconditional Proposition.BelongsTo b l.
 Proof.
   intros A E b l.
   match l with | Nil | Cons a (l' by IH) end by List.induction.
@@ -9480,7 +9484,7 @@ Proof.
         ipso (IH sc).
       * leibniz e in |- *.
         modus aequans (Setoid.Decidable.Law.equality.refutation a c), e |- ac.
-        lemma held : c \in (c :: k).
+        lemma held : Proposition.BelongsTo c (c :: k).
         {
           ipso ((Identity.reflexivity c) \disj _).
         }
@@ -9488,7 +9492,7 @@ Proof.
           : Closure.Reflexive R a c
           := quantification.all.forward.specification al c held.
         lemma above
-          : \forall (x : A), x \in sorted.deduplicate (c :: k) -> R a x.
+          : \forall (x : A), Proposition.BelongsTo x (sorted.deduplicate (c :: k)) -> R a x.
         {
           intros x h.
           modus aequans (sorted2.deduplication.membership x (c :: k)), h |- xm.
@@ -9852,7 +9856,7 @@ Module membership. (* List.Law.ranging.membership *)
 (* List.Law.ranging.membership.specification *)
 Theorem specification
   : \forall (start : \Nat0.Fast) (stop : \Nat0.Fast) (i : \Nat0.Fast),
-      i \in range start stop \Biconditional start <= i \Conjunction i < stop.
+      Proposition.BelongsTo i (range start stop) \Biconditional start <= i \Conjunction i < stop.
 Proof.
   intros start stop i.
   lemma next : \forall (m : \Nat0.Fast), m < (\increment m).
@@ -9888,12 +9892,12 @@ Proof.
   }
   lemma walk
     : \forall (l : \List[\Unit]) (n : \Nat0.Fast) (j : \Nat0.Fast),
-        j \in (fix go (l : \List[\Unit]) (n : \Nat0.Fast) : \List[\Nat0.Fast] :=
+        Proposition.BelongsTo j ((fix go (l : \List[\Unit]) (n : \Nat0.Fast) : \List[\Nat0.Fast] :=
           match l with
           | []      => []
           | _ :: l' => n :: go l' (\increment n)
           end)
-          l n
+          l n)
         \Biconditional n <= j \Conjunction j < n \add \cardinality l.
   {
     intros l.
@@ -10192,7 +10196,7 @@ Module membership. (* List.Law.ranging.inclusive.membership *)
 (* List.Law.ranging.inclusive.membership.specification *)
 Theorem specification
   : \forall (start : \Nat0.Fast) (stop : \Nat0.Fast) (i : \Nat0.Fast),
-      i \in range.inclusive start stop \Biconditional start <= i \Conjunction i <= stop.
+      Proposition.BelongsTo i (range.inclusive start stop) \Biconditional start <= i \Conjunction i <= stop.
 Proof.
   intros start stop i.
   lemma lower : \forall (m : \Nat0.Fast) (n : \Nat0.Fast), m < (\increment n) -> m <= n.
@@ -10592,7 +10596,7 @@ Qed.
 (* List.Law.getting.maximum.under.membership *)
 Theorem membership
   : \forall {A : \Universe} {ordering : A -> A -> \Bool} {l : \List[A]} {m : A},
-      get.maximum.under ordering l = Some m -> m \in l.
+      get.maximum.under ordering l = Some m -> Proposition.BelongsTo m l.
 Proof.
   intros A ordering l.
   match l with | | a l' by IH end by List.induction.
@@ -10640,7 +10644,7 @@ Qed.
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       {l : \List[A]} {m : A},
-      get.maximum l = Some m -> m \in l.
+      get.maximum l = Some m -> Proposition.BelongsTo m l.
 Proof.
   intros A E R O l m e.
   ipso (getting2.maximum.under.membership e).
@@ -10746,7 +10750,7 @@ Qed.
 (* List.Law.getting.minimum.under.membership *)
 Theorem membership
   : \forall {A : \Universe} {ordering : A -> A -> \Bool} {l : \List[A]} {m : A},
-      get.minimum.under ordering l = Some m -> m \in l.
+      get.minimum.under ordering l = Some m -> Proposition.BelongsTo m l.
 Proof.
   intros A ordering l.
   match l with | | a l' by IH end by List.induction.
@@ -10794,7 +10798,7 @@ Qed.
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       {l : \List[A]} {m : A},
-      get.minimum l = Some m -> m \in l.
+      get.minimum l = Some m -> Proposition.BelongsTo m l.
 Proof.
   intros A E R O l m e.
   ipso (getting2.minimum.under.membership e).
@@ -10813,7 +10817,7 @@ Module option. (* List.Law.conversion.option *)
 (* List.Law.conversion.option.membership *)
 Theorem membership
   : \forall {A : \Universe} (o : Option A) (a : A),
-      a \in (o \into \List[A]) \Biconditional o = Some a.
+      Proposition.BelongsTo a (o \into \List[A]) \Biconditional o = Some a.
 Proof.
   intros A o a.
   match o with | | b end.
@@ -11280,7 +11284,7 @@ Proof.
   {
     let proof facto
       := quantification.all.backward.specification
-          (\fun (a : A) (c : a \in l) . Setoid.Decidable.reflection a).
+          (\fun (a : A) (c : Proposition.BelongsTo a l) . Setoid.Decidable.reflection a).
     ipso facto.
   }
   ipso (equality.local.reflection (==) l all m).
@@ -11459,7 +11463,7 @@ End homogeneity. (* List.Law.folding.left.map.homogeneity *)
 Theorem extensionality
   : \forall {A : \Universe} {B : \Universe} (plus : B -> B -> B) (zero : B) (g1 : A -> B) (g2 : A -> B)
       (l : \List[A]),
-      (\forall (a : A), a \in l -> g1 a = g2 a) ->
+      (\forall (a : A), Proposition.BelongsTo a l -> g1 a = g2 a) ->
       fold.left.map plus zero g1 l = fold.left.map plus zero g2 l.
 Proof.
   intros A B plus zero g1 g2 l.
@@ -11470,14 +11474,14 @@ Proof.
   - intros b h.
     quod idem est.
   - intros b h.
-    lemma ca : a \in (a :: l').
+    lemma ca : Proposition.BelongsTo a (a :: l').
     {
       ipso ((Identity.reflexivity a) \disj _).
     }
-    lemma h' : \forall (a' : A), a' \in l' -> g1 a' = g2 a'.
+    lemma h' : \forall (a' : A), Proposition.BelongsTo a' l' -> g1 a' = g2 a'.
     {
       intros a' c.
-      lemma c' : a' \in (a :: l').
+      lemma c' : Proposition.BelongsTo a' (a :: l').
       {
         disj _, c.
       }
@@ -11506,7 +11510,7 @@ Proof.
             l2.
     { ipso
         (folding3.left.map.extensionality plus zero _ _ l2
-          (\fun (b : B) (_ : b \in l2) .
+          (\fun (b : B) (_ : Proposition.BelongsTo b l2) .
             folding3.left.map.case.recurrence plus zero (\fun (a0 : A) . f a0 b) a l')). }
     leibniz
       -> inner,
@@ -11572,12 +11576,12 @@ Qed.
 Theorem rejection
   : \forall {A : \Universe} {B : \Universe} {plus : B -> B -> B} {zero : B} {M : Monoid plus zero}
       (t : A -> \Bool) (g : A -> B) (l : \List[A]),
-      (\forall (a : A), a \in l -> t a = false) ->
+      (\forall (a : A), Proposition.BelongsTo a l -> t a = false) ->
       fold.left.map plus zero (\fun (a : A) . Support.iverson zero (g a) (t a)) l = zero.
 Proof.
   intros A B plus zero M t g l h.
   lemma same
-    : \forall (a : A), a \in l ->
+    : \forall (a : A), Proposition.BelongsTo a l ->
         Support.iverson zero (g a) (t a) = ((\left) zero) a.
   {
     intros a c.
@@ -11602,7 +11606,7 @@ Theorem selection
       (key : A -> K) (u : K) (t : A -> \Bool) (g : A -> B) (l : \List[A]) (y : A),
       (\forall (x : A), t x = true \Biconditional key x = u) ->
       Proposition.Sorted (\fun (x1 : A) (x2 : A) . R (key x1) (key x2)) l ->
-      y \in l -> key y = u ->
+      Proposition.BelongsTo y l -> key y = u ->
       fold.left.map plus zero (\fun (x : A) . Support.iverson zero (g x) (t x)) l = g y.
 Proof.
   intros A K E R O B plus zero M key u t g l y ht.
@@ -11621,7 +11625,7 @@ Proof.
       leibniz yx in |- *.
       let proof tx := modus aequans (ht x), e.
       leibniz tx in |- *.
-      lemma rest : \forall (z : A), z \in l' -> t z = false.
+      lemma rest : \forall (z : A), Proposition.BelongsTo z l' -> t z = false.
       {
         intros z cz.
         let proof az := quantification.all.forward.specification ax z cz.

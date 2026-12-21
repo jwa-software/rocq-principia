@@ -133,7 +133,7 @@ Import Map.list.
 #[local]
 Lemma anywhere
   : \forall {A : \Universe} (p : A -> \Bool) (a : A) (l : \List[A]),
-      a \in l -> p a = true -> List.test.any p l = true.
+      List.Proposition.BelongsTo a l -> p a = true -> List.test.any p l = true.
 Proof.
   intros A p a l.
   match l with | | x l' by IH end by List.induction.
@@ -172,7 +172,7 @@ Qed.
 Theorem provenance
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (l : \List[K \Product V]),
-      find k l = Some v -> \forsome (k' : K), R k k' \Conjunction ((k' \product v) \in l).
+      find k l = Some v -> \forsome (k' : K), R k k' \Conjunction (List.Proposition.BelongsTo (k' \product v) l).
 Proof.
   intros K R D V k v l.
   match l with | | q l' by IH end by List.induction.
@@ -205,7 +205,7 @@ Theorem membership
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (q : K \Product V) (l : \List[K \Product V]),
       @List.test.distinct _ _ (@keyed K R D V) l = true
-      -> (q \in l) -> find (\pi_1 q) l = Some (\pi_2 q).
+      -> (List.Proposition.BelongsTo q l) -> find (\pi_1 q) l = Some (\pi_2 q).
 Proof.
   intros K R D V q l.
   match l with | | x l' by IH end by List.induction.
@@ -727,27 +727,33 @@ Definition included_in
       end)
     (m1 \into \List[K \Product V]).
 
+Module Proposition. (* Map.Proposition *)
+
 (* [k] is related to a key of [m], which [belongs_to] decides. *)
-#[export]
-Instance Map_membership
-  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe},
-      Membership (T K V) K :=
-  \fun (K : \Universe) (R : K -> K -> \Prop) (D : \Setoid.Decidable R) (V : \Universe) .
-    ({| Membership.BelongsTo :=
-          \fun (k : K) (m : T K V) .
-            belongs_to k m = true |}).
+(* Map.Proposition.BelongsTo *)
+(* [\forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe},
+ *    K -> T K V -> \Prop]
+ *)
+Definition BelongsTo :=
+  \fun {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
+      (k : K) (m : T K V) .
+    belongs_to k m = true.
+
+#[global]
+Arguments BelongsTo : simpl never.
 
 (* [m1] is a submap of [m2] when every value at a key in [m1] is the value there in [m2]. *)
-#[export]
-Instance Map_inclusion
-  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe},
-      Inclusion (T K V) :=
-  \fun (K : \Universe) (R : K -> K -> \Prop) (D : \Setoid.Decidable R) (V : \Universe) .
-    ({| Inclusion.IncludedIn :=
-          \fun (m1 : T K V) (m2 : T K V) .
-            \forall (k : K) (v : V), find k m1 = Some v -> find k m2 = Some v |}).
+(* Map.Proposition.IncludedIn *)
+(* [\forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe},
+ *    T K V -> T K V -> \Prop]
+ *)
+Definition IncludedIn :=
+  \fun {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
+      (m1 : T K V) (m2 : T K V) .
+    \forall (k : K) (v : V), find k m1 = Some v -> find k m2 = Some v.
 
-Module Proposition. (* Map.Proposition *)
+#[global]
+Arguments IncludedIn : simpl never.
 
 (* Two maps are equivalent when they have the same value, or none, at every key. *)
 (* Map.Proposition.Equivalent *)
@@ -760,6 +766,20 @@ Definition Equivalent
   \forall (k : K), find k m1 = find k m2.
 
 End Proposition. (* Map.Proposition *)
+
+#[export]
+Instance Map_membership
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe},
+      Membership (T K V) K :=
+  \fun (K : \Universe) (R : K -> K -> \Prop) (D : \Setoid.Decidable R) (V : \Universe) .
+    ({| Membership.BelongsTo := @Proposition.BelongsTo K R D V |}).
+
+#[export]
+Instance Map_inclusion
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe},
+      Inclusion (T K V) :=
+  \fun (K : \Universe) (R : K -> K -> \Prop) (D : \Setoid.Decidable R) (V : \Universe) .
+    ({| Inclusion.IncludedIn := @Proposition.IncludedIn K R D V |}).
 
 (* Whether two maps are equivalent: each a submap of the other. *)
 (* Map.equal_to *)
@@ -926,7 +946,7 @@ Theorem retrieval
       (k : K) (v : V) (m : T K V),
       find k m = Some v
       \Biconditional (\forsome (k' : K), R k k'
-        \Conjunction ((k' \product v) \in (m \into \List[K \Product V]))).
+        \Conjunction (List.Proposition.BelongsTo (k' \product v) (m \into \List[K \Product V]))).
 Proof.
   intros K R D V k v m.
   leibniz (search k m) in |- *.
@@ -992,7 +1012,7 @@ Module membership. (* Map.Law.membership *)
 Theorem specification
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
-      k \in m \Biconditional (\forsome (v : V), find k m = Some v).
+      Proposition.BelongsTo k m \Biconditional (\forsome (v : V), find k m = Some v).
 Proof.
   intros K R D V k m.
   lemma decided
@@ -1019,7 +1039,7 @@ Qed.
 Theorem absence
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
-      k \notin m \Biconditional find k m = None.
+      \neg (Proposition.BelongsTo k m) \Biconditional find k m = None.
 Proof.
   intros K R D V k m.
   divide et impera.
@@ -1042,7 +1062,7 @@ Qed.
 Theorem reflection
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
-      belongs_to k m = true \Biconditional k \in m.
+      belongs_to k m = true \Biconditional Proposition.BelongsTo k m.
 Proof.
   intros K R D V k m.
   ipso (Biconditional.Law.reflexivity _).
@@ -1110,7 +1130,7 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (j : K) (k : K) (v : V) (m : T K V),
-      j \in insert (k \product v) m \Biconditional R j k \Disjunction j \in m.
+      Proposition.BelongsTo j (insert (k \product v) m) \Biconditional R j k \Disjunction Proposition.BelongsTo j m.
 Proof.
   intros K R D V j k v m.
   lemma decided
@@ -1194,7 +1214,7 @@ Module size. (* Map.Law.insertion.size *)
 Theorem growth
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
-      k \notin m -> \cardinality (insert (k \product v) m) = (\increment (\cardinality m)).
+      \neg (Proposition.BelongsTo k m) -> \cardinality (insert (k \product v) m) = (\increment (\cardinality m)).
 Proof.
   intros K R D V k v m t.
   modus aequans (membership.absence k m), t |- f.
@@ -1215,7 +1235,7 @@ Qed.
 Theorem invariance
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
-      k \in m -> \cardinality (insert (k \product v) m) = \cardinality m.
+      Proposition.BelongsTo k m -> \cardinality (insert (k \product v) m) = \cardinality m.
 Proof.
   intros K R D V k v m t.
   match (modus aequans (membership.specification k m), t) with | introduction w f end.
@@ -1241,7 +1261,7 @@ Module iteration. (* Map.Law.insertion.iteration *)
 Theorem absence
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (m0 : T K V) (l : \List[K \Product V]),
-      (\forall (k' : K) (v : V), ((k' \product v) \in l)%list -> \neg (R k k')) ->
+      (\forall (k' : K) (v : V), (List.Proposition.BelongsTo (k' \product v) l)%list -> \neg (R k k')) ->
       find k (List.fold.left (\swap insert) m0 l)
       = find k m0.
 Proof.
@@ -1257,7 +1277,7 @@ Proof.
       ipso (h j w ((Identity.reflexivity _) \disj _)).
     }
     lemma h'
-      : \forall (k' : K) (v : V), ((k' \product v) \in l')%list -> \neg (R k k').
+      : \forall (k' : K) (v : V), (List.Proposition.BelongsTo (k' \product v) l')%list -> \neg (R k k').
     {
       intros k' v c.
       ipso (h k' v (_ \disj c)).
@@ -1277,7 +1297,7 @@ Theorem presence
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (k' : K) (v : V) (m0 : T K V) (l : \List[K \Product V]),
       @List.test.distinct _ _ (@keyed K R D V) l = true ->
-      ((k' \product v) \in l)%list ->
+      (List.Proposition.BelongsTo (k' \product v) l)%list ->
       R k k' ->
       find k (List.fold.left (\swap insert) m0 l)
       = Some v.
@@ -1295,7 +1315,7 @@ Proof.
     match c with | e | c' end.
     + leibniz (symm e) in n |- *.
       lemma none
-        : \forall (k'' : K) (u : V), ((k'' \product u) \in l')%list -> \neg (R k k'').
+        : \forall (k'' : K) (u : V), (List.Proposition.BelongsTo (k'' \product u) l')%list -> \neg (R k k'').
       {
         intros k'' u cu rk.
         let proof kk := @Transitive.transitivity K R _ k' k k''
@@ -1349,7 +1369,7 @@ Module extension. (* Map.Law.extension *)
 Theorem retrieval
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
-      k \notin m -> find k (extend (k \product v) m) = Some v.
+      \neg (Proposition.BelongsTo k m) -> find k (extend (k \product v) m) = Some v.
 Proof.
   intros K R D V k v m t.
   modus aequans (membership.absence k m), t |- none.
@@ -1362,7 +1382,7 @@ Qed.
 Theorem preservation
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
-      k \in m -> extend (k \product v) m = m.
+      Proposition.BelongsTo k m -> extend (k \product v) m = m.
 Proof.
   intros K R D V k v m t.
   match (modus aequans (membership.specification k m), t) with | introduction w found end.
@@ -1390,7 +1410,7 @@ Module size. (* Map.Law.extension.size *)
 Theorem growth
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
-      k \notin m -> \cardinality (extend (k \product v) m) = (\increment (\cardinality m)).
+      \neg (Proposition.BelongsTo k m) -> \cardinality (extend (k \product v) m) = (\increment (\cardinality m)).
 Proof.
   intros K R D V k v m t.
   let proof g := insertion.size.growth k v m t.
@@ -1404,7 +1424,7 @@ Qed.
 Theorem invariance
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (v : V) (m : T K V),
-      k \in m -> \cardinality (extend (k \product v) m) = \cardinality m.
+      Proposition.BelongsTo k m -> \cardinality (extend (k \product v) m) = \cardinality m.
 Proof.
   intros K R D V k v m t.
   leibniz (preservation k v m t) in |- *.
@@ -1462,7 +1482,7 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (j : K) (k : K) (m : T K V),
-      j \in remove k m \Biconditional j \in m \Conjunction (\neg (R j k)).
+      Proposition.BelongsTo j (remove k m) \Biconditional Proposition.BelongsTo j m \Conjunction (\neg (R j k)).
 Proof.
   intros K R D V j k m.
   lemma decided
@@ -1498,7 +1518,7 @@ Module size. (* Map.Law.removing.size *)
 Theorem shrinkage
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
-      k \in m -> (\increment (\cardinality (remove k m))) = \cardinality m.
+      Proposition.BelongsTo k m -> (\increment (\cardinality (remove k m))) = \cardinality m.
 Proof.
   intros K R D V k m t.
   match (modus aequans (membership.specification k m), t) with | introduction w f end.
@@ -1515,7 +1535,7 @@ Qed.
 Theorem invariance
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
-      k \notin m -> \cardinality (remove k m) = \cardinality m.
+      \neg (Proposition.BelongsTo k m) -> \cardinality (remove k m) = \cardinality m.
 Proof.
   intros K R D V k m t.
   modus aequans (membership.absence k m), t |- f.
@@ -1541,7 +1561,7 @@ Lemma unrelated
       (k : K) (l : \List[K \Product V]),
       @List.test.distinct _ _ (@keyed K R D V) l = true
       -> Map.list.find k l = None
-      -> \forall (q : K \Product V), (q \in l)%list -> \neg (R k (\pi_1 q)).
+      -> \forall (q : K \Product V), (List.Proposition.BelongsTo q l)%list -> \neg (R k (\pi_1 q)).
 Proof.
   intros K R D V k l d n q c r.
   let proof f := Law1.list.search.membership q l d c.
@@ -1579,7 +1599,7 @@ Qed.
 Lemma untraversed
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (g : K \Product V -> V) (k : K) (m0 : T K V) (l : \List[K \Product V]),
-      (\forall (q : K \Product V), (q \in l)%list -> \neg (R k (\pi_1 q)))
+      (\forall (q : K \Product V), (List.Proposition.BelongsTo q l)%list -> \neg (R k (\pi_1 q)))
       -> find k
           (List.fold.left
             (\fun (m : T K V) (q : K \Product V) . insert ((\pi_1 q) \product (g q)) m) m0 l)
@@ -1588,7 +1608,7 @@ Proof.
   intros K R D V g k m0 l h.
   lemma none
     : \forall (k' : K) (v : V),
-        ((k' \product v) \in (\fun (x : K \Product V) . ((\pi_1 x) \product (g x))) \map l)%list
+        (List.Proposition.BelongsTo (k' \product v) ((\fun (x : K \Product V) . ((\pi_1 x) \product (g x))) \map l))%list
         -> \neg (R k k').
   {
     intros k' v c.
@@ -1617,7 +1637,7 @@ Lemma traversed
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (g : K \Product V -> V) (k : K) (k' : K) (w : V) (m0 : T K V) (l : \List[K \Product V]),
       @List.test.distinct _ _ (@keyed K R D V) l = true
-      -> ((k' \product w) \in l)%list
+      -> (List.Proposition.BelongsTo (k' \product w) l)%list
       -> R k k'
       -> find k
           (List.fold.left
@@ -1626,8 +1646,7 @@ Lemma traversed
 Proof.
   intros K R D V g k k' w m0 l d c r.
   let proof c'
-    : ((k' \product (g (k' \product w)))
-        \in (\fun (x : K \Product V) . ((\pi_1 x) \product (g x))) \map l)%list
+    : (List.Proposition.BelongsTo (k' \product (g (k' \product w))) ((\fun (x : K \Product V) . ((\pi_1 x) \product (g x))) \map l))%list
     := List.Law.mapping.preservation.membership
         (\fun (x : K \Product V) . ((\pi_1 x) \product (g x))) (k' \product w) l c.
   let proof facto
@@ -1685,7 +1704,7 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) (k : K) (m1 : T K V) (m2 : T K V),
-      k \in union f m1 m2 \Biconditional k \in m1 \Disjunction k \in m2.
+      Proposition.BelongsTo k (union f m1 m2) \Biconditional Proposition.BelongsTo k m1 \Disjunction Proposition.BelongsTo k m2.
 Proof.
   intros K R D V f k m1 m2.
   lemma decided
@@ -1819,14 +1838,13 @@ Proof.
   match (Map.list.find k (m1 \into \List[K \Product V])) with | | a end |- found.
   - lemma h
       : \forall (q : K \Product V),
-          (q
-            \in List.filter
+          (List.Proposition.BelongsTo q (List.filter
                   (\fun (x : K \Product V) .
                     match find (\pi_1 x) m2 with
                     | None   => false
                     | Some _ => true
                     end)
-                  (m1 \into \List[K \Product V]))%list
+                  (m1 \into \List[K \Product V])))%list
           -> \neg (R k (\pi_1 q)).
     {
       intros q c.
@@ -1850,14 +1868,13 @@ Proof.
     match (find k' m2) with | | b end |- e.
     + lemma h
         : \forall (q : K \Product V),
-            (q
-              \in List.filter
+            (List.Proposition.BelongsTo q (List.filter
                     (\fun (x : K \Product V) .
                       match find (\pi_1 x) m2 with
                       | None   => false
                       | Some _ => true
                       end)
-                    (m1 \into \List[K \Product V]))%list
+                    (m1 \into \List[K \Product V])))%list
             -> \neg (R k (\pi_1 q)).
       {
         intros q cq rq.
@@ -1929,7 +1946,7 @@ Qed.
 Theorem membership
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (f : V -> V -> V) (k : K) (m1 : T K V) (m2 : T K V),
-      k \in intersection f m1 m2 \Biconditional k \in m1 \Conjunction k \in m2.
+      Proposition.BelongsTo k (intersection f m1 m2) \Biconditional Proposition.BelongsTo k m1 \Conjunction Proposition.BelongsTo k m2.
 Proof.
   intros K R D V f k m1 m2.
   lemma decided
@@ -2229,7 +2246,7 @@ Module list. (* Map.Law.keys.list *)
 Theorem membership
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
-      k \in m \Biconditional (\forsome (k' : K), R k k' \Conjunction k' \in keys.list m).
+      Proposition.BelongsTo k m \Biconditional (\forsome (k' : K), R k k' \Conjunction List.Proposition.BelongsTo k' (keys.list m)).
 Proof.
   intros K R D V k m.
   let proof s := membership.specification k m.
@@ -2286,7 +2303,7 @@ Proof.
   let proof a := List.Law.quantification.any.reflection (\fun (x : K) . k == x) (keys.list m).
   let proof b
     := List.Law.quantification.any.specification (\fun (x : K) . (k == x) = true) (keys.list m).
-  lemma x : k \in keys.menge m \Biconditional k \in m.
+  lemma x : Menge.Proposition.BelongsTo k (keys.menge m) \Biconditional Proposition.BelongsTo k m.
   {
     divide et impera.
     - intro t.
@@ -2294,7 +2311,7 @@ Proof.
       + ex (Menge.Law.empty.membership k e) quodlibet.
       + match (modus aequans b, (modus aequans a, y)) with | introduction k' parts end.
         match parts with | c r end.
-        lemma w : \forsome (z : K), R k z \Conjunction (z \in keys.list m).
+        lemma w : \forsome (z : K), R k z \Conjunction (List.Proposition.BelongsTo z (keys.list m)).
         {
           exists k'.
           ipso ((modus aequans (Setoid.Decidable.reflection k k'), r) \conj c).
@@ -2303,7 +2320,7 @@ Proof.
     - intro t.
       match (modus aequans s, t) with | introduction k' parts end.
       match parts with | r c end.
-      lemma w : \forsome (z : K), (z \in keys.list m) \Conjunction (k == z) = true.
+      lemma w : \forsome (z : K), (List.Proposition.BelongsTo z (keys.list m)) \Conjunction (k == z) = true.
       {
         exists k'.
         ipso (c \conj (modus aequans (Setoid.Decidable.reflection k k'), r)).
@@ -2521,7 +2538,7 @@ Module inclusion. (* Map.Law.inclusion *)
 Theorem specification
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (m1 : T K V) (m2 : T K V),
-      m1 \included_in m2
+      Proposition.IncludedIn m1 m2
       \Biconditional (\forall (k : K) (v : V), find k m1 = Some v -> find k m2 = Some v).
 Proof.
   intros K R D V m1 m2.
@@ -2532,7 +2549,7 @@ Qed.
 Theorem reflexivity
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
     (m : T K V),
-      m \included_in m.
+      Proposition.IncludedIn m m.
 Proof.
   intros K R D V m.
   intros k v h.
@@ -2543,7 +2560,7 @@ Qed.
 Theorem transitivity
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (m1 : T K V) (m2 : T K V) (m3 : T K V),
-      m1 \included_in m2 -> m2 \included_in m3 -> m1 \included_in m3.
+      Proposition.IncludedIn m1 m2 -> Proposition.IncludedIn m2 m3 -> Proposition.IncludedIn m1 m3.
 Proof.
   intros K R D V m1 m2 m3 h12 h23.
   intros k v h.
@@ -2554,7 +2571,7 @@ Qed.
 Theorem antisymmetry
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (m1 : T K V) (m2 : T K V),
-      m1 \included_in m2 -> m2 \included_in m1 -> Proposition.Equivalent m1 m2.
+      Proposition.IncludedIn m1 m2 -> Proposition.IncludedIn m2 m1 -> Proposition.Equivalent m1 m2.
 Proof.
   intros K R D V m1 m2 h12 h21.
   unfold Proposition.Equivalent in |- *.
@@ -2572,7 +2589,7 @@ Qed.
 Theorem reflection
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       {DV : Comparable V} (m1 : T K V) (m2 : T K V),
-      included_in m1 m2 = true \Biconditional m1 \included_in m2.
+      included_in m1 m2 = true \Biconditional Proposition.IncludedIn m1 m2.
 Proof.
   intros K R D V DV m1 m2.
   unfold included_in in |- *.
@@ -2622,7 +2639,7 @@ Proof.
   - intro h.
     lemma each
       : \forall (p : K \Product V),
-          (p \in (m1 \into \List[K \Product V]))
+          (List.Proposition.BelongsTo p (m1 \into \List[K \Product V]))
           -> (match find (\pi_1 p) m2 with
               | None   => false
               | Some w => (\pi_2 p) == w
@@ -2660,13 +2677,13 @@ Proof.
     ipso (inclusion.antisymmetry m1 m2 (modus aequans i12, t12) (modus aequans i21, t21)).
   - intro h.
     unfold Proposition.Equivalent in h.
-    lemma s12 : m1 \included_in m2.
+    lemma s12 : Proposition.IncludedIn m1 m2.
     {
       intros k v f.
       leibniz (symm (h k)) in |- *.
       ipso f.
     }
-    lemma s21 : m2 \included_in m1.
+    lemma s21 : Proposition.IncludedIn m2 m1.
     {
       intros k v f.
       leibniz (h k) in |- *.
@@ -2753,7 +2770,7 @@ Instance Map_Equivalent_setoid_decidable
 #[export]
 Instance Map_included_pre_order
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe},
-      Order.Pre ((\included_in) : Map K V -> Map K V -> \Prop) :=
+      Order.Pre (Map.Proposition.IncludedIn : Map K V -> Map K V -> \Prop) :=
   \fun (K : \Universe) (R : K -> K -> \Prop) (D : \Setoid.Decidable R) (V : \Universe) .
     ({| Order.Pre.reflexivity :=
           {| Reflexive.reflexivity := Map.Law.inclusion.reflexivity |}

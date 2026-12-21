@@ -112,17 +112,17 @@ Example coding_structure_all_delivers_queue_popping_conversion
 
 Example coding_structure_all_delivers_queue_contains
   : forall (A : Type) (a : A) (q : Queue A),
-      (a \in q) = (a \in (q \into \List[A]))
+      (Queue.Proposition.BelongsTo a q) = (List.Proposition.BelongsTo a (q \into \List[A]))
   := fun (A : Type) (a : A) (q : Queue A) .
-      Identity.reflexivity (a \in (q \into \List[A])).
+      Identity.reflexivity (List.Proposition.BelongsTo a (q \into \List[A])).
 
 Example coding_structure_all_delivers_queue_sized
   : forall (A : Type) (q : Queue A), Sized.cardinality q = List.length (q \into \List[A])
   := fun (A : Type) (q : Queue A) . Identity.reflexivity (List.length (q \into \List[A])).
 
 Example coding_structure_all_delivers_queue_membership
-  : forall (A : Type) (a : A) (q : Queue A), Membership.BelongsTo a q = (a \in q)
-  := fun (A : Type) (a : A) (q : Queue A) . Identity.reflexivity (a \in q).
+  : forall (A : Type) (a : A) (q : Queue A), Queue.Proposition.BelongsTo a q = (Queue.Proposition.BelongsTo a q)
+  := fun (A : Type) (a : A) (q : Queue A) . Identity.reflexivity (Queue.Proposition.BelongsTo a q).
 
 Example coding_structure_all_computes_queue_iterable
   : List.collect
@@ -136,7 +136,7 @@ Example coding_structure_all_delivers_queue_iteration_specification
   := @Queue.Law.iteration.specification.
 
 Example coding_structure_all_delivers_queue_membership_notation
-  : 2%n0 \in Queue.push 2%n0 (Queue.push 1%n0 Queue.empty).
+  : Queue.Proposition.BelongsTo 2%n0 (Queue.push 2%n0 (Queue.push 1%n0 Queue.empty)).
 Proof.
   ipso (_ \disj ((refl 2%n0) \disj _)).
 Qed.
@@ -173,9 +173,9 @@ Example coding_structure_all_delivers_queue_de_retrieval_rear_conversion
 
 Example coding_structure_all_delivers_queue_de_contains
   : forall (A : Type) (a : A) (d : Queue.DE A),
-      (a \in d) = (a \in (d \into \List[A]))
+      (Queue.DE.Proposition.BelongsTo a d) = (List.Proposition.BelongsTo a (d \into \List[A]))
   := fun (A : Type) (a : A) (d : Queue.DE A) .
-      Identity.reflexivity (a \in (d \into \List[A])).
+      Identity.reflexivity (List.Proposition.BelongsTo a (d \into \List[A])).
 
 Example coding_structure_all_delivers_queue_de_sized
   : forall (A : Type) (d : Queue.DE A),
@@ -184,8 +184,8 @@ Example coding_structure_all_delivers_queue_de_sized
       Identity.reflexivity (List.length (d \into \List[A])).
 
 Example coding_structure_all_delivers_queue_de_membership
-  : forall (A : Type) (a : A) (d : Queue.DE A), Membership.BelongsTo a d = (a \in d)
-  := fun (A : Type) (a : A) (d : Queue.DE A) . Identity.reflexivity (a \in d).
+  : forall (A : Type) (a : A) (d : Queue.DE A), Queue.DE.Proposition.BelongsTo a d = (Queue.DE.Proposition.BelongsTo a d)
+  := fun (A : Type) (a : A) (d : Queue.DE A) . Identity.reflexivity (Queue.DE.Proposition.BelongsTo a d).
 
 Example coding_structure_all_computes_queue_de_iterable
   : List.collect
@@ -201,7 +201,7 @@ Example coding_structure_all_delivers_queue_de_iteration_specification
   := @Queue.DE.Law.iteration.specification.
 
 Example coding_structure_all_delivers_queue_de_membership_notation
-  : 2%n0 \in Queue.DE.push.rear 2%n0 (Queue.DE.push.front 1%n0 Queue.DE.empty).
+  : Queue.DE.Proposition.BelongsTo 2%n0 (Queue.DE.push.rear 2%n0 (Queue.DE.push.front 1%n0 Queue.DE.empty)).
 Proof.
   ipso (_ \disj ((refl 2%n0) \disj _)).
 Qed.
@@ -237,7 +237,7 @@ Example coding_structure_all_computes_queue_belongs_to
 
 Example coding_structure_all_delivers_queue_membership_reflection
   : forall (A : Type) (C : Comparable.Comparable A) (a : A) (q : Queue A),
-      Assert.Assert (Queue.belongs_to a q) <-> a \in q
+      Assert.Assert (Queue.belongs_to a q) <-> Queue.Proposition.BelongsTo a q
   := @Queue.Law.membership.reflection.
 
 Example coding_structure_all_computes_queue_de_belongs_to
@@ -260,15 +260,15 @@ Example coding_structure_all_computes_queue_priority_belongs_to
 
 Example coding_structure_all_delivers_queue_priority_membership_reflection
   : forall (A : Type) (C : Comparable.Comparable A) (a : A) (h : Queue.Priority A),
-      Assert.Assert (Queue.Priority.belongs_to a h) <-> a \in h
+      Assert.Assert (Queue.Priority.belongs_to a h) <-> Tree.Heap.Proposition.BelongsTo a h
   := @Queue.Priority.Law.membership.reflection.
 
 Example coding_structure_all_delivers_queue_de_membership_reflection
   : forall (A : Type) (C : Comparable.Comparable A) (a : A) (d : Queue.DE A),
-      Assert.Assert (Queue.DE.belongs_to a d) <-> a \in d
+      Assert.Assert (Queue.DE.belongs_to a d) <-> Queue.DE.Proposition.BelongsTo a d
   := @Queue.DE.Law.membership.reflection.
 
 Example coding_structure_all_delivers_membership_specification
-  : (forall (A : Type) (a : A) (q : Queue A), a \in q <-> a \in (q \into \List[A]))
-    /\ (forall (A : Type) (a : A) (d : Queue.DE A), a \in d <-> a \in (d \into \List[A]))
+  : (forall (A : Type) (a : A) (q : Queue A), Queue.Proposition.BelongsTo a q <-> List.Proposition.BelongsTo a (q \into \List[A]))
+    /\ (forall (A : Type) (a : A) (d : Queue.DE A), Queue.DE.Proposition.BelongsTo a d <-> List.Proposition.BelongsTo a (d \into \List[A]))
   := @Queue.Law.membership.specification \conj @Queue.DE.Law.membership.specification.

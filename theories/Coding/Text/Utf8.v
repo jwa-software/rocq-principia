@@ -1779,12 +1779,33 @@ Instance Utf8_String_sized
   : Sized String :=
   {| Sized.cardinality := length |}.
 
+Module Proposition. (* Utf8.String.Proposition *)
+
 (* [c] is a character of [s]. *)
+(* Utf8.String.Proposition.BelongsTo *)
+(* [Utf8 -> String -> \Prop] *)
+Definition BelongsTo :=
+  \fun (c : Utf8) (s : String) .
+    List.Proposition.BelongsTo c (s \into \List[Utf8]).
+
+#[global]
+Arguments BelongsTo : simpl never.
+
+(* Utf8.String.Proposition.Precedes *)
+(* [String -> String -> \Prop] *)
+Definition Precedes := \fun (s : String) (t : String) .
+  List.Proposition.Precedes Utf8.Proposition.Precedes (s \into \List[Utf8]) (t \into \List[Utf8]).
+
+(* Utf8.String.Proposition.PrecedesOrEqualTo *)
+(* [String -> String -> \Prop] *)
+Definition PrecedesOrEqualTo := Closure.Reflexive Proposition.Precedes.
+
+End Proposition. (* Utf8.String.Proposition *)
+
 #[export]
 Instance Utf8_String_membership
   : Membership String Utf8 :=
-  {| Membership.BelongsTo :=
-      \fun (c : Utf8) (s : String) . c \in (s \into \List[Utf8]) |}.
+  {| Membership.BelongsTo := @Proposition.BelongsTo |}.
 
 (* Whether [c] is a character of [s]. *)
 (* Utf8.String.belongs_to *)
@@ -1851,19 +1872,6 @@ End hash. (* Utf8.String.hash *)
 (* [String -> String -> \Bool] *)
 Definition precedes := \fun (s : String) (t : String) .
   ((s \into \List[Utf8]) \precedes (t \into \List[Utf8])).
-
-Module Proposition. (* Utf8.String.Proposition *)
-
-(* Utf8.String.Proposition.Precedes *)
-(* [String -> String -> \Prop] *)
-Definition Precedes := \fun (s : String) (t : String) .
-  List.Proposition.Precedes Utf8.Proposition.Precedes (s \into \List[Utf8]) (t \into \List[Utf8]).
-
-(* Utf8.String.Proposition.PrecedesOrEqualTo *)
-(* [String -> String -> \Prop] *)
-Definition PrecedesOrEqualTo := Closure.Reflexive Proposition.Precedes.
-
-End Proposition. (* Utf8.String.Proposition *)
 
 #[global]
 Notation "s < t" := (Proposition.Precedes s t) (only parsing)
@@ -2966,7 +2974,7 @@ Module membership. (* Utf8.String.Law.membership *)
 (* Utf8.String.Law.membership.specification *)
 Theorem specification
   : \forall (c : Utf8) (s : String),
-      c \in s \Biconditional c \in (s \into \List[Utf8]).
+      Proposition.BelongsTo c s \Biconditional List.Proposition.BelongsTo c (s \into \List[Utf8]).
 Proof.
   intros c s.
   ipso (Biconditional.Law.reflexivity _).
@@ -2974,7 +2982,7 @@ Qed.
 
 (* Utf8.String.Law.membership.reflection *)
 Theorem reflection : \forall (c : Utf8) (s : String),
-  Assert (belongs_to c s) \Biconditional c \in s.
+  Assert (belongs_to c s) \Biconditional Proposition.BelongsTo c s.
 Proof.
   intros c s.
   unfold belongs_to in |- *.

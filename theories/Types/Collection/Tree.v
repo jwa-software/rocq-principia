@@ -152,27 +152,21 @@ Definition mirror := \fun {A : \Universe} (t : Binary A) .
 #[global]
 Arguments mirror : simpl never.
 
-(* Nothing is in a leaf, and [a] is in a node when it is in the left subtree, is the element
- * itself, or is in the right subtree, in the order the conversion into [\List] gives. The
- * instance stands here, since the laws below write membership with [\in].
- *)
-#[export]
-Instance Tree_Binary_membership
-  : \forall {A : \Universe}, Membership (Binary A) A :=
-  \fun (A : \Universe) .
-    ({| Membership.BelongsTo :=
-          fix contains (a : A) (t : Binary A) {struct t} : \Prop :=
-            match t with
-            | Leaf       => \Falsum
-            | Node l b r => contains a l \Disjunction a = b \Disjunction contains a r
-            end |}).
-
-(* [All P] holds when every element satisfies [P], [Any P] when some
- * element does. Both recurse into [\Prop] as membership does: a leaf gives
- * the neutral proposition, a node a conjunction or a disjunction.
- *)
-
 Module Proposition. (* Tree.Binary.Proposition *)
+
+(* Nothing is in a leaf, and [a] is in a node when it is in the left subtree, is the element
+ * itself, or is in the right subtree, in the order the conversion into [\List] gives.
+ *)
+(* Tree.Binary.Proposition.BelongsTo *)
+(* [\forall {A : \Universe}, A -> Binary A -> \Prop] *)
+Fixpoint BelongsTo {A : \Universe} (a : A) (t : Binary A) : \Prop :=
+  match t with
+  | Leaf       => \Falsum
+  | Node l b r => BelongsTo a l \Disjunction a = b \Disjunction BelongsTo a r
+  end.
+
+#[global]
+Arguments BelongsTo : simpl never.
 
 (* Tree.Binary.Proposition.All *)
 (* [\forall {A : \Universe}, (A -> \Prop) -> Binary A -> \Prop] *)
@@ -191,6 +185,17 @@ Fixpoint Any {A : \Universe} (P : A -> \Prop) (t : Binary A) : \Prop :=
   end.
 
 End Proposition. (* Tree.Binary.Proposition *)
+
+#[export]
+Instance Tree_Binary_membership
+  : \forall {A : \Universe}, Membership (Binary A) A :=
+  \fun (A : \Universe) .
+    ({| Membership.BelongsTo := @Proposition.BelongsTo A |}).
+
+(* [All P] holds when every element satisfies [P], [Any P] when some
+ * element does. Both recurse into [\Prop] as membership does: a leaf gives
+ * the neutral proposition, a node a conjunction or a disjunction.
+ *)
 
 (* The same shape, and [tester] passes the two elements at each node.
  * [tester] is bound outside the [fix], so the recursion carries the two
@@ -254,7 +259,7 @@ Arguments all : simpl never.
 End test. (* Tree.Binary.test *)
 
 (* Whether [a] is an element of [t], each element tested by [Comparable], in
- * the order of [\in].
+ * the order of [Proposition.BelongsTo].
  *)
 (* Tree.Binary.belongs_to *)
 (* [\forall {A : \Universe} {C : Comparable A}, A -> Binary A -> \Bool] *)
@@ -517,7 +522,7 @@ Module membership1. (* Tree.Binary.Law.membership *)
 Module case. (* Tree.Binary.Law.membership.case *)
 
 (* Tree.Binary.Law.membership.case.base *)
-Theorem base : \forall {A : \Universe} (a : A), (a \in (@Leaf A)) = \Falsum.
+Theorem base : \forall {A : \Universe} (a : A), (Proposition.BelongsTo a (@Leaf A)) = \Falsum.
 Proof.
   intros A a.
   quod idem est.
@@ -526,7 +531,7 @@ Qed.
 (* Tree.Binary.Law.membership.case.recurrence *)
 Theorem recurrence
   : \forall {A : \Universe} (a : A) (l : Binary A) (b : A) (r : Binary A),
-      (a \in Node l b r) = (a \in l \Disjunction a = b \Disjunction a \in r).
+      (Proposition.BelongsTo a (Node l b r)) = (Proposition.BelongsTo a l \Disjunction a = b \Disjunction Proposition.BelongsTo a r).
 Proof.
   intros A a l b r.
   quod idem est.
@@ -602,7 +607,7 @@ Qed.
 (* Tree.Binary.Law.mapping.preservation.membership *)
 Theorem membership
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (a : A) (t : Binary A),
-      a \in t -> f a \in (f \map t).
+      Proposition.BelongsTo a t -> Proposition.BelongsTo (f a) (f \map t).
 Proof.
   intros A B f a t.
   match t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
@@ -727,7 +732,7 @@ Qed.
 (* Tree.Binary.Law.mirroring.preservation.membership *)
 Theorem membership
   : \forall {A : \Universe} (a : A) (t : Binary A),
-      a \in mirror t \Biconditional a \in t.
+      Proposition.BelongsTo a (mirror t) \Biconditional Proposition.BelongsTo a t.
 Proof.
   intros A a t.
   match t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
@@ -914,23 +919,23 @@ Qed.
 (* Tree.Binary.Law.conversion.membership *)
 Theorem membership
   : \forall {A : \Universe} (a : A) (t : Binary A),
-      a \in t \Biconditional a \in (t \into \List[A]).
+      Proposition.BelongsTo a t \Biconditional List.Proposition.BelongsTo a (t \into \List[A]).
 Proof.
   intros A a t.
   match t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction.
   - divide et impera; intro h; ipso h.
   - leibniz (conversion.into.list.case.recurrence l b r) in |- *.
     let proof split
-      : a \in ((l \into \List[A]) ++ b :: (r \into \List[A]))
-        \Biconditional a \in (l \into \List[A]) \Disjunction a = b
-          \Disjunction a \in (r \into \List[A])
+      : List.Proposition.BelongsTo a ((l \into \List[A]) ++ b :: (r \into \List[A]))
+        \Biconditional List.Proposition.BelongsTo a (l \into \List[A]) \Disjunction a = b
+          \Disjunction List.Proposition.BelongsTo a (r \into \List[A])
       := List.Law.membership.distributivity.over.concatenation a (l \into \List[A])
         (b :: (r \into \List[A])).
     divide et impera.
     + intro h.
       lemma facto
-        : a \in (l \into \List[A]) \Disjunction a = b
-          \Disjunction a \in (r \into \List[A]).
+        : List.Proposition.BelongsTo a (l \into \List[A]) \Disjunction a = b
+          \Disjunction List.Proposition.BelongsTo a (r \into \List[A]).
       {
         leibniz (membership1.case.recurrence a l b r) in h.
         match h with | m | h' end.
@@ -1080,7 +1085,7 @@ End case. (* Tree.Binary.Law.quantification.all.case *)
 (* Tree.Binary.Law.quantification.all.specification *)
 Theorem specification
   : \forall {A : \Universe} (P : A -> \Prop) (t : Binary A),
-      Proposition.All P t \Biconditional (\forall (a : A), a \in t -> P a).
+      Proposition.All P t \Biconditional (\forall (a : A), Proposition.BelongsTo a t -> P a).
 Proof.
   intros A P t.
   let proof listed := conversion.all P t.
@@ -1092,7 +1097,7 @@ Proof.
     modus aequans (conversion.membership a t), m |- m'.
     ipso (every a m').
   - intro h.
-    lemma every : \forall (a : A), a \in (t \into \List[A]) -> P a.
+    lemma every : \forall (a : A), List.Proposition.BelongsTo a (t \into \List[A]) -> P a.
     {
       intros a m'.
       modus aequans (conversion.membership a t), m' |- m.
@@ -1109,7 +1114,7 @@ Theorem monotonicity
 Proof.
   intros A P Q t weaker h.
   modus aequans (quantification.all.specification P t), h |- each.
-  lemma every : \forall (a : A), a \in t -> Q a.
+  lemma every : \forall (a : A), Proposition.BelongsTo a t -> Q a.
   {
     intros a m.
     ipso (weaker a (each a m)).
@@ -1153,7 +1158,7 @@ Module any. (* Tree.Binary.Law.quantification.any *)
 (* Tree.Binary.Law.quantification.any.specification *)
 Theorem specification
   : \forall {A : \Universe} (P : A -> \Prop) (t : Binary A),
-      Proposition.Any P t \Biconditional (\forsome (a : A), a \in t \Conjunction P a).
+      Proposition.Any P t \Biconditional (\forsome (a : A), Proposition.BelongsTo a t \Conjunction P a).
 Proof.
   intros A P t.
   let proof listed := conversion.any P t.
@@ -1171,7 +1176,7 @@ Proof.
     match h with | a both end.
     match both with | m pa end.
     modus aequans (conversion.membership a t), m |- m'.
-    lemma found : \forsome (b : A), b \in (t \into \List[A]) \Conjunction P b.
+    lemma found : \forsome (b : A), List.Proposition.BelongsTo b (t \into \List[A]) \Conjunction P b.
     {
       exists a.
       conj m', pa.
@@ -1231,7 +1236,7 @@ End test. (* Tree.Binary.Law.membership.test *)
 (* Tree.Binary.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (t : Binary A),
-      Assert (belongs_to a t) \Biconditional a \in t.
+      Assert (belongs_to a t) \Biconditional Proposition.BelongsTo a t.
 Proof.
   intros A C a t.
   lemma head : \forall (b : A), Assert (a == b) \Biconditional a = b.

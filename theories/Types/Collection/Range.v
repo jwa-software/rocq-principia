@@ -248,19 +248,33 @@ Instance Range_into_list
           List.collect (I := iterator step)
             (((inferior r) \product (steps (inferior r) (superior r))) \product (stride r)) |}).
 
+Module Proposition. (* Range.Proposition *)
+
 (* [x] is an element: [inferior] advanced by a multiple of [stride] below
  * [steps inferior superior].
  *)
+(* Range.Proposition.BelongsTo *)
+(* [\forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
+ *    A -> Range step steps -> \Prop]
+ *)
+Definition BelongsTo :=
+  \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
+      (x : A) (r : Range step steps) .
+    \forsome (j : \Nat0.Fast),
+                  (j \mul (stride r \into \Nat0.Fast) < steps (inferior r) (superior r))%nat0_fast
+                  \Conjunction x = advance step (j \mul (stride r \into \Nat0.Fast)) (inferior r).
+
+#[global]
+Arguments BelongsTo : simpl never.
+
+End Proposition. (* Range.Proposition *)
+
 #[export]
 Instance Range_membership
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
       Membership (Range step steps) A :=
   \fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> \Nat0.Fast) .
-    ({| Membership.BelongsTo :=
-          \fun (x : A) (r : Range step steps) .
-            \forsome (j : \Nat0.Fast),
-              (j \mul (stride r \into \Nat0.Fast) < steps (inferior r) (superior r))%nat0_fast
-              \Conjunction x = advance step (j \mul (stride r \into \Nat0.Fast)) (inferior r) |}).
+    ({| Membership.BelongsTo := @Proposition.BelongsTo A E step steps |}).
 
 (* Whether [x] is among the elements, each tested against [x] by [Comparable]. *)
 (* Range.belongs_to *)
@@ -294,7 +308,7 @@ Module collecting. (* Range.Law.collecting *)
 (* Range.Law.collecting.membership *)
 Theorem membership
   : \forall {A : \Universe} (step : A -> A) (x : A) (k : \Nat0.Fast) (c : A) (d : \Nat.Fast),
-      x \in List.collect (I := iterator step) ((c \product k) \product d)
+      List.Proposition.BelongsTo x (List.collect (I := iterator step) ((c \product k) \product d))
       \Biconditional \forsome (j : \Nat0.Fast),
             (j \mul (d \into \Nat0.Fast) < k)%nat0_fast
             \Conjunction x = advance step (j \mul (d \into \Nat0.Fast)) c.
@@ -470,7 +484,7 @@ Proof.
     : Induction.Step (<)%nat0_fast
         (\fun (k : \Nat0.Fast) .
           \forall (c : A) (d : \Nat.Fast),
-            x \in List.collect (I := iterator step) ((c \product k) \product d)
+            List.Proposition.BelongsTo x (List.collect (I := iterator step) ((c \product k) \product d))
             \Biconditional \forsome (j : \Nat0.Fast),
                   (j \mul (d \into \Nat0.Fast) < k)%nat0_fast
                   \Conjunction x = advance step (j \mul (d \into \Nat0.Fast)) c).
@@ -570,7 +584,7 @@ Module list. (* Range.Law.conversion.list *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
       (x : A) (r : Range step steps),
-      x \in (r \into \List[A]) \Biconditional x \in r.
+      List.Proposition.BelongsTo x (r \into \List[A]) \Biconditional Proposition.BelongsTo x r.
 Proof.
   intros A E step steps x r.
   match r with | introduction a b d end.
@@ -587,7 +601,7 @@ Module membership. (* Range.Law.membership *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
       (x : A) (r : Range step steps),
-      x \in r
+      Proposition.BelongsTo x r
       \Biconditional (\forsome (j : \Nat0.Fast),
         (j \mul (stride r \into \Nat0.Fast) < steps (inferior r) (superior r))%nat0_fast
         \Conjunction x = advance step (j \mul (stride r \into \Nat0.Fast)) (inferior r)).
@@ -600,13 +614,13 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
       (x : A) (r : Range step steps),
-      Assert (belongs_to x r) \Biconditional x \in r.
+      Assert (belongs_to x r) \Biconditional Proposition.BelongsTo x r.
 Proof.
   intros A E step steps x r.
   lemma listed
     : \forall (l : \List[A]),
         Assert (List.fold.right (\fun (y : A) (b : \Bool) . (x == y) \or b) false l)
-        \Biconditional x \in l.
+        \Biconditional List.Proposition.BelongsTo x l.
   {
     intro l.
     match l with | | y l' by IH end by List.induction.
@@ -735,19 +749,33 @@ Instance Range_Inclusive_into_list
             (((inferior r) \product (steps (inferior r) (superior r) \add 1)%nat0_fast)
               \product (stride r)) |}).
 
+Module Proposition. (* Range.Inclusive.Proposition *)
+
 (* [x] is an element: [inferior] advanced by a multiple of [stride] at most
  * [steps inferior superior].
  *)
+(* Range.Inclusive.Proposition.BelongsTo *)
+(* [\forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
+ *    A -> Inclusive step steps -> \Prop]
+ *)
+Definition BelongsTo :=
+  \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
+      (x : A) (r : Inclusive step steps) .
+    \forsome (j : \Nat0.Fast),
+                  (j \mul (stride r \into \Nat0.Fast) <= steps (inferior r) (superior r))%nat0_fast
+                  \Conjunction x = Range.advance step (j \mul (stride r \into \Nat0.Fast)) (inferior r).
+
+#[global]
+Arguments BelongsTo : simpl never.
+
+End Proposition. (* Range.Inclusive.Proposition *)
+
 #[export]
 Instance Range_Inclusive_membership
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
       Membership (Inclusive step steps) A :=
   \fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> \Nat0.Fast) .
-    ({| Membership.BelongsTo :=
-          \fun (x : A) (r : Inclusive step steps) .
-            \forsome (j : \Nat0.Fast),
-              (j \mul (stride r \into \Nat0.Fast) <= steps (inferior r) (superior r))%nat0_fast
-              \Conjunction x = Range.advance step (j \mul (stride r \into \Nat0.Fast)) (inferior r) |}).
+    ({| Membership.BelongsTo := @Proposition.BelongsTo A E step steps |}).
 
 (* Whether [x] is among the elements, each tested against [x] by [Comparable]. *)
 (* Range.Inclusive.belongs_to *)
@@ -783,7 +811,7 @@ Module list. (* Range.Inclusive.Law.conversion.list *)
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
       (x : A) (r : Inclusive step steps),
-      x \in (r \into \List[A]) \Biconditional x \in r.
+      List.Proposition.BelongsTo x (r \into \List[A]) \Biconditional Proposition.BelongsTo x r.
 Proof.
   intros A E step steps x r.
   match r with | introduction a b d end.
@@ -837,7 +865,7 @@ Module membership. (* Range.Inclusive.Law.membership *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
       (x : A) (r : Inclusive step steps),
-      x \in r
+      Proposition.BelongsTo x r
       \Biconditional (\forsome (j : \Nat0.Fast),
         (j \mul (stride r \into \Nat0.Fast) <= steps (inferior r) (superior r))%nat0_fast
         \Conjunction x = Range.advance step (j \mul (stride r \into \Nat0.Fast)) (inferior r)).
@@ -850,13 +878,13 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
       (x : A) (r : Inclusive step steps),
-      Assert (belongs_to x r) \Biconditional x \in r.
+      Assert (belongs_to x r) \Biconditional Proposition.BelongsTo x r.
 Proof.
   intros A E step steps x r.
   lemma listed
     : \forall (l : \List[A]),
         Assert (List.fold.right (\fun (y : A) (b : \Bool) . (x == y) \or b) false l)
-        \Biconditional x \in l.
+        \Biconditional List.Proposition.BelongsTo x l.
   {
     intro l.
     match l with | | y l' by IH end by List.induction.

@@ -371,17 +371,17 @@ Example coding_text_all_delivers_ascii_string_length_additivity
 
 Example coding_text_all_delivers_ascii_string_contains
   : forall (c : Ascii) (s : Ascii.String),
-      (c \in s) = (c \in (s \into \List[Ascii]))
+      (Ascii.String.Proposition.BelongsTo c s) = (List.Proposition.BelongsTo c (s \into \List[Ascii]))
   := fun (c : Ascii) (s : Ascii.String) .
-      Identity.reflexivity (c \in (s \into \List[Ascii])).
+      Identity.reflexivity (List.Proposition.BelongsTo c (s \into \List[Ascii])).
 
 Example coding_text_all_delivers_ascii_string_sized
   : forall (s : Ascii.String), Sized.cardinality s = Ascii.String.length s
   := fun (s : Ascii.String) . Identity.reflexivity (Ascii.String.length s).
 
 Example coding_text_all_delivers_ascii_string_membership
-  : forall (c : Ascii) (s : Ascii.String), Membership.BelongsTo c s = (c \in s)
-  := fun (c : Ascii) (s : Ascii.String) . Identity.reflexivity (c \in s).
+  : forall (c : Ascii) (s : Ascii.String), Ascii.String.Proposition.BelongsTo c s = (Ascii.String.Proposition.BelongsTo c s)
+  := fun (c : Ascii) (s : Ascii.String) . Identity.reflexivity (Ascii.String.Proposition.BelongsTo c s).
 
 Example coding_text_all_computes_ascii_string_iterable
   : List.collect (Iterable.seed "ab"%a) = ("a"%ac :: "b"%ac :: [])%list
@@ -393,7 +393,7 @@ Example coding_text_all_delivers_ascii_string_iteration_specification
   := Ascii.String.Law.iteration.specification.
 
 Example coding_text_all_delivers_ascii_string_membership_notation
-  : "b"%ac \in "abc"%a.
+  : Ascii.String.Proposition.BelongsTo ("b"%ac) ("abc"%a).
 Proof.
   ipso (_ \disj ((refl "b"%ac) \disj _)).
 Qed.
@@ -812,17 +812,17 @@ Example coding_text_all_delivers_utf8_string_length_additivity
 
 Example coding_text_all_delivers_utf8_string_contains
   : forall (c : Utf8) (s : Utf8.String),
-      (c \in s) = (c \in (s \into \List[Utf8]))
+      (Utf8.String.Proposition.BelongsTo c s) = (List.Proposition.BelongsTo c (s \into \List[Utf8]))
   := fun (c : Utf8) (s : Utf8.String) .
-      Identity.reflexivity (c \in (s \into \List[Utf8])).
+      Identity.reflexivity (List.Proposition.BelongsTo c (s \into \List[Utf8])).
 
 Example coding_text_all_delivers_utf8_string_sized
   : forall (s : Utf8.String), Sized.cardinality s = Utf8.String.length s
   := fun (s : Utf8.String) . Identity.reflexivity (Utf8.String.length s).
 
 Example coding_text_all_delivers_utf8_string_membership
-  : forall (c : Utf8) (s : Utf8.String), Membership.BelongsTo c s = (c \in s)
-  := fun (c : Utf8) (s : Utf8.String) . Identity.reflexivity (c \in s).
+  : forall (c : Utf8) (s : Utf8.String), Utf8.String.Proposition.BelongsTo c s = (Utf8.String.Proposition.BelongsTo c s)
+  := fun (c : Utf8) (s : Utf8.String) . Identity.reflexivity (Utf8.String.Proposition.BelongsTo c s).
 
 Example coding_text_all_computes_utf8_string_iterable
   : List.collect (Iterable.seed "ab"%utf8) = ("a"%utf8c :: "b"%utf8c :: [])%list
@@ -834,7 +834,7 @@ Example coding_text_all_delivers_utf8_string_iteration_specification
   := Utf8.String.Law.iteration.specification.
 
 Example coding_text_all_delivers_utf8_string_membership_notation
-  : "b"%utf8c \in "abc"%utf8.
+  : Utf8.String.Proposition.BelongsTo ("b"%utf8c) ("abc"%utf8).
 Proof.
   ipso (_ \disj ((refl "b"%utf8c) \disj _)).
 Qed.
@@ -1280,7 +1280,7 @@ Example coding_text_all_computes_ascii_string_belongs_to
 
 Example coding_text_all_delivers_ascii_string_membership_reflection
   : forall (c : Ascii) (s : Ascii.String),
-      Assert (Ascii.String.belongs_to c s) <-> c \in s
+      Assert (Ascii.String.belongs_to c s) <-> Ascii.String.Proposition.BelongsTo c s
   := Ascii.String.Law.membership.reflection.
 
 Example coding_text_all_computes_utf8_string_belongs_to
@@ -1290,12 +1290,12 @@ Example coding_text_all_computes_utf8_string_belongs_to
 
 Example coding_text_all_delivers_utf8_string_membership_reflection
   : forall (c : Utf8) (s : Utf8.String),
-      Assert (Utf8.String.belongs_to c s) <-> c \in s
+      Assert (Utf8.String.belongs_to c s) <-> Utf8.String.Proposition.BelongsTo c s
   := Utf8.String.Law.membership.reflection.
 
 Example coding_text_all_delivers_membership_specification
-  : (forall (c : Ascii) (s : Ascii.String), c \in s <-> c \in (s \into \List[Ascii]))
-    /\ (forall (c : Utf8) (s : Utf8.String), c \in s <-> c \in (s \into \List[Utf8]))
+  : (forall (c : Ascii) (s : Ascii.String), Ascii.String.Proposition.BelongsTo c s <-> List.Proposition.BelongsTo c (s \into \List[Ascii]))
+    /\ (forall (c : Utf8) (s : Utf8.String), Utf8.String.Proposition.BelongsTo c s <-> List.Proposition.BelongsTo c (s \into \List[Utf8]))
   := Ascii.String.Law.membership.specification \conj Utf8.String.Law.membership.specification.
 
 Example coding_text_all_delivers_string_sections

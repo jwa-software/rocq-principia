@@ -374,7 +374,7 @@ Proof.
   unfold annotation in |- *.
   match (Map.Avl.find u m) with | | v end |- f.
   - lemma none
-      : \forall (p : K \Product A), (p \in (m \into \List[K \Product A]))%list ->
+      : \forall (p : K \Product A), (List.Proposition.BelongsTo p (m \into \List[K \Product A]))%list ->
           ((\pi_1 p) == u) = false.
     {
       intros p cp.
@@ -428,7 +428,7 @@ Module membership. (* Map.Avl.Annotated.Law.membership *)
 Theorem insertion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {A : \Universe} (j : K) (k : K) (a : A) (m : Map.Avl K A),
-      j = k \Disjunction j \in m -> j \in Map.Avl.insert (k \product a) m.
+      j = k \Disjunction Map.Avl.Proposition.BelongsTo j m -> Map.Avl.Proposition.BelongsTo j (Map.Avl.insert (k \product a) m).
 Proof.
   intros K E R O A j k a m h.
   ipso (modus aequans (Map.Avl.Law.insertion.membership j k a m), h).
@@ -463,21 +463,21 @@ Theorem accumulation
       {O' : Ordered R'} (plus : A -> A -> A) (zero : A) (h : K -> K') (g : K -> V -> A)
       (m : Map.Avl K V) (init : Map.Avl K' A)
       (u : K'),
-      u \in init
+      Map.Avl.Proposition.BelongsTo u init
       \Disjunction (\forsome (p : K \Product V),
-                      (p \in (m \into \List[K \Product V]))%list \Conjunction h (\pi_1 p) = u) ->
-      u \in accumulate plus zero h g m init.
+                      (List.Proposition.BelongsTo p (m \into \List[K \Product V]))%list \Conjunction h (\pi_1 p) = u) ->
+      Map.Avl.Proposition.BelongsTo u (accumulate plus zero h g m init).
 Proof.
   intros K E R O V A K' E' R' O' plus zero h g m init u hu.
   lemma kept
     : \forall (l : \List[K \Product V]) (acc : Map.Avl K' A),
-        u \in acc ->
-        u \in List.fold.left
+        Map.Avl.Proposition.BelongsTo u acc ->
+        Map.Avl.Proposition.BelongsTo u (List.fold.left
           (\fun (acc0 : Map.Avl K' A) (p : K \Product V) .
             Map.Avl.insert ((h (\pi_1 p)) \product (plus (annotation zero (h (\pi_1 p)) acc0)
                 (g (\pi_1 p) (\pi_2 p))))
               acc0)
-          acc l.
+          acc l).
   {
     intro l.
     match l with | | p l' by IH end by List.induction.
@@ -496,13 +496,13 @@ Proof.
   }
   lemma added
     : \forall (l : \List[K \Product V]) (acc : Map.Avl K' A),
-        (\forsome (p : K \Product V), (p \in l)%list \Conjunction h (\pi_1 p) = u) ->
-        u \in List.fold.left
+        (\forsome (p : K \Product V), (List.Proposition.BelongsTo p l)%list \Conjunction h (\pi_1 p) = u) ->
+        Map.Avl.Proposition.BelongsTo u (List.fold.left
           (\fun (acc0 : Map.Avl K' A) (p : K \Product V) .
             Map.Avl.insert ((h (\pi_1 p)) \product (plus (annotation zero (h (\pi_1 p)) acc0)
                 (g (\pi_1 p) (\pi_2 p))))
               acc0)
-          acc l.
+          acc l).
   {
     intro l.
     match l with | | q l' by IH end by List.induction.
@@ -528,7 +528,7 @@ Proof.
                 acc ((Identity.symmetry e) \disj _)).
         ipso facto.
       + lemma w'
-          : \forsome (p0 : K \Product V), (p0 \in l')%list \Conjunction h (\pi_1 p0) = u.
+          : \forsome (p0 : K \Product V), (List.Proposition.BelongsTo p0 l')%list \Conjunction h (\pi_1 p0) = u.
         {
           exists p.
           conj pl, e.
@@ -552,7 +552,7 @@ Theorem addition
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {A : \Universe} (plus : A -> A -> A) (zero : A) (m1 : Map.Avl K A)
       (m2 : Map.Avl K A) (k : K),
-      k \in m1 \Disjunction k \in m2 -> k \in add plus zero m1 m2.
+      Map.Avl.Proposition.BelongsTo k m1 \Disjunction Map.Avl.Proposition.BelongsTo k m2 -> Map.Avl.Proposition.BelongsTo k (add plus zero m1 m2).
 Proof.
   intros K E R O A plus zero m1 m2 k h.
   match h with | c1 | c2 end.
@@ -566,7 +566,7 @@ Proof.
     let proof cp := modus aequans (Map.Avl.Law.conversion.retrieval k v m2), f.
     lemma w
       : \forsome (p : K \Product A),
-          (p \in (m2 \into \List[K \Product A]))%list
+          (List.Proposition.BelongsTo p (m2 \into \List[K \Product A]))%list
           \Conjunction (\identity) (\pi_1 p) = k.
     {
       exists (k \product v).
@@ -780,7 +780,7 @@ Lemma ordering
         (\fun (a : K \Product V) (b : K \Product V) .
           R (\pi_1 a) (\pi_1 b))
         (p :: l)%list ->
-      (q \in l)%list -> R (\pi_1 p) (\pi_1 q).
+      (List.Proposition.BelongsTo q l)%list -> R (\pi_1 p) (\pi_1 q).
 Proof.
   intros K E R O V p l q s c.
   match s with | a _ end.
@@ -806,7 +806,7 @@ Lemma absence
           R (\pi_1 a) (\pi_1 b))
         (p :: l)%list ->
       R k (\pi_1 p) ->
-      \forall (w : V), \neg ((k \product w) \in (p :: l)%list)%list.
+      \forall (w : V), \neg (List.Proposition.BelongsTo (k \product w) (p :: l)%list)%list.
 Proof.
   intros K E R O V k p l s below w.
   intro c.
@@ -865,14 +865,14 @@ Lemma merging
           R (\pi_1 a) (\pi_1 b))
         l2 ->
       (\forall (k : K) (v1 : V) (v2 : V),
-        ((k \product v1) \in l1)%list ->
-        ((k \product v2) \in l2)%list -> v1 = v2) ->
+        (List.Proposition.BelongsTo (k \product v1) l1)%list ->
+        (List.Proposition.BelongsTo (k \product v2) l2)%list -> v1 = v2) ->
       (\forall (k : K) (v : V),
-        ((k \product v) \in l1)%list ->
-        (\forall (w : V), \neg ((k \product w) \in l2)%list) -> v = zeroV) ->
+        (List.Proposition.BelongsTo (k \product v) l1)%list ->
+        (\forall (w : V), \neg (List.Proposition.BelongsTo (k \product w) l2)%list) -> v = zeroV) ->
       (\forall (k : K) (v : V),
-        ((k \product v) \in l2)%list ->
-        (\forall (w : V), \neg ((k \product w) \in l1)%list) -> v = zeroV) ->
+        (List.Proposition.BelongsTo (k \product v) l2)%list ->
+        (\forall (w : V), \neg (List.Proposition.BelongsTo (k \product w) l1)%list) -> v = zeroV) ->
       List.fold.left.map plus zero f l1 = List.fold.left.map plus zero f l2.
 Proof.
   intros K E R O V zeroV A plus zero M f l1.
@@ -885,7 +885,7 @@ Proof.
       match p2 with | introduction k2 v2 end.
       lemma none
         : \forall (w : V),
-            \neg ((k2 \product w) \in @List.Nil (K \Product V))%list.
+            \neg (List.Proposition.BelongsTo (k2 \product w) (@List.Nil (K \Product V)))%list.
       {
         quod est absurdum.
       }
@@ -895,24 +895,24 @@ Proof.
       match s2 with | _ s2' end.
       lemma h1'
         : \forall (k : K) (a : V) (b : V),
-            ((k \product a) \in @List.Nil (K \Product V))%list ->
-            ((k \product b) \in l2')%list -> a = b.
+            (List.Proposition.BelongsTo (k \product a) (@List.Nil (K \Product V)))%list ->
+            (List.Proposition.BelongsTo (k \product b) l2')%list -> a = b.
       {
         quod est absurdum.
       }
       lemma h2'
         : \forall (k : K) (v : V),
-            ((k \product v) \in @List.Nil (K \Product V))%list ->
-            (\forall (w : V), \neg ((k \product w) \in l2')%list) ->
+            (List.Proposition.BelongsTo (k \product v) (@List.Nil (K \Product V)))%list ->
+            (\forall (w : V), \neg (List.Proposition.BelongsTo (k \product w) l2')%list) ->
             v = zeroV.
       {
         quod est absurdum.
       }
       lemma h3'
         : \forall (k : K) (v : V),
-            ((k \product v) \in l2')%list ->
+            (List.Proposition.BelongsTo (k \product v) l2')%list ->
             (\forall (w : V),
-              \neg ((k \product w) \in @List.Nil (K \Product V))%list) ->
+              \neg (List.Proposition.BelongsTo (k \product w) (@List.Nil (K \Product V)))%list) ->
             v = zeroV.
       {
         intros k v cb n.
@@ -925,7 +925,7 @@ Proof.
     + intros z s1 s2 h1 h2 h3.
       lemma none
         : \forall (w : V),
-            \neg ((k1 \product w) \in @List.Nil (K \Product V))%list.
+            \neg (List.Proposition.BelongsTo (k1 \product w) (@List.Nil (K \Product V)))%list.
       {
         quod est absurdum.
       }
@@ -935,16 +935,16 @@ Proof.
       match s1 with | _ s1' end.
       lemma h1'
         : \forall (k : K) (a : V) (b : V),
-            ((k \product a) \in l1')%list ->
-            ((k \product b) \in @List.Nil (K \Product V))%list -> a = b.
+            (List.Proposition.BelongsTo (k \product a) l1')%list ->
+            (List.Proposition.BelongsTo (k \product b) (@List.Nil (K \Product V)))%list -> a = b.
       {
         quod est absurdum.
       }
       lemma h2'
         : \forall (k : K) (v : V),
-            ((k \product v) \in l1')%list ->
+            (List.Proposition.BelongsTo (k \product v) l1')%list ->
             (\forall (w : V),
-              \neg ((k \product w) \in @List.Nil (K \Product V))%list) ->
+              \neg (List.Proposition.BelongsTo (k \product w) (@List.Nil (K \Product V)))%list) ->
             v = zeroV.
       {
         intros k v ca n.
@@ -952,8 +952,8 @@ Proof.
       }
       lemma h3'
         : \forall (k : K) (v : V),
-            ((k \product v) \in @List.Nil (K \Product V))%list ->
-            (\forall (w : V), \neg ((k \product w) \in l1')%list) ->
+            (List.Proposition.BelongsTo (k \product v) (@List.Nil (K \Product V)))%list ->
+            (\forall (w : V), \neg (List.Proposition.BelongsTo (k \product w) l1')%list) ->
             v = zeroV.
       {
         quod est absurdum.
@@ -974,8 +974,8 @@ Proof.
         leibniz (accumulation.dropping f (k1 \product zeroV) l1' (z k1)) in |- *.
         lemma h1'
           : \forall (k : K) (a : V) (b : V),
-              ((k \product a) \in l1')%list ->
-              ((k \product b) \in ((k2 \product v2) :: l2')%list)%list ->
+              (List.Proposition.BelongsTo (k \product a) l1')%list ->
+              (List.Proposition.BelongsTo (k \product b) ((k2 \product v2) :: l2')%list)%list ->
               a = b.
         {
           intros k a b ca cb.
@@ -983,10 +983,9 @@ Proof.
         }
         lemma h2'
           : \forall (k : K) (v : V),
-              ((k \product v) \in l1')%list ->
+              (List.Proposition.BelongsTo (k \product v) l1')%list ->
               (\forall (w : V),
-                \neg ((k \product w)
-                  \in ((k2 \product v2) :: l2')%list)%list) ->
+                \neg (List.Proposition.BelongsTo (k \product w) ((k2 \product v2) :: l2')%list)%list) ->
               v = zeroV.
         {
           intros k v ca n.
@@ -994,14 +993,14 @@ Proof.
         }
         lemma h3'
           : \forall (k : K) (v : V),
-              ((k \product v) \in ((k2 \product v2) :: l2')%list)%list ->
-              (\forall (w : V), \neg ((k \product w) \in l1')%list) ->
+              (List.Proposition.BelongsTo (k \product v) ((k2 \product v2) :: l2')%list)%list ->
+              (\forall (w : V), \neg (List.Proposition.BelongsTo (k \product w) l1')%list) ->
               v = zeroV.
         {
           intros k v cb n.
           lemma n'
             : \forall (w : V),
-                \neg ((k \product w) \in ((k1 \product v1) :: l1')%list)%list.
+                \neg (List.Proposition.BelongsTo (k \product w) ((k1 \product v1) :: l1')%list)%list.
           {
             intro w.
             intro ca.
@@ -1041,22 +1040,22 @@ Proof.
           in |- *.
         lemma h1'
           : \forall (k : K) (a : V) (b : V),
-              ((k \product a) \in l1')%list ->
-              ((k \product b) \in l2')%list -> a = b.
+              (List.Proposition.BelongsTo (k \product a) l1')%list ->
+              (List.Proposition.BelongsTo (k \product b) l2')%list -> a = b.
         {
           intros k a b ca cb.
           ipso (h1 k a b (_ \disj ca) (_ \disj cb)).
         }
         lemma h2'
           : \forall (k : K) (v : V),
-              ((k \product v) \in l1')%list ->
-              (\forall (w : V), \neg ((k \product w) \in l2')%list) ->
+              (List.Proposition.BelongsTo (k \product v) l1')%list ->
+              (\forall (w : V), \neg (List.Proposition.BelongsTo (k \product w) l2')%list) ->
               v = zeroV.
         {
           intros k v ca n.
           lemma n'
             : \forall (w : V),
-                \neg ((k \product w) \in ((k1 \product v1) :: l2')%list)%list.
+                \neg (List.Proposition.BelongsTo (k \product w) ((k1 \product v1) :: l2')%list)%list.
           {
             intro w.
             intro cb.
@@ -1076,14 +1075,14 @@ Proof.
         }
         lemma h3'
           : \forall (k : K) (v : V),
-              ((k \product v) \in l2')%list ->
-              (\forall (w : V), \neg ((k \product w) \in l1')%list) ->
+              (List.Proposition.BelongsTo (k \product v) l2')%list ->
+              (\forall (w : V), \neg (List.Proposition.BelongsTo (k \product w) l1')%list) ->
               v = zeroV.
         {
           intros k v cb n.
           lemma n'
             : \forall (w : V),
-                \neg ((k \product w) \in ((k1 \product v1) :: l1')%list)%list.
+                \neg (List.Proposition.BelongsTo (k \product w) ((k1 \product v1) :: l1')%list)%list.
           {
             intro w.
             intro ca.
@@ -1112,22 +1111,22 @@ Proof.
         leibniz (accumulation.dropping f (k2 \product zeroV) l2' (z k2)) in |- *.
         lemma h1'
           : \forall (k : K) (a : V) (b : V),
-              ((k \product a) \in ((k1 \product v1) :: l1')%list)%list ->
-              ((k \product b) \in l2')%list -> a = b.
+              (List.Proposition.BelongsTo (k \product a) ((k1 \product v1) :: l1')%list)%list ->
+              (List.Proposition.BelongsTo (k \product b) l2')%list -> a = b.
         {
           intros k a b ca cb.
           ipso (h1 k a b ca (_ \disj cb)).
         }
         lemma h2'
           : \forall (k : K) (v : V),
-              ((k \product v) \in ((k1 \product v1) :: l1')%list)%list ->
-              (\forall (w : V), \neg ((k \product w) \in l2')%list) ->
+              (List.Proposition.BelongsTo (k \product v) ((k1 \product v1) :: l1')%list)%list ->
+              (\forall (w : V), \neg (List.Proposition.BelongsTo (k \product w) l2')%list) ->
               v = zeroV.
         {
           intros k v ca n.
           lemma n'
             : \forall (w : V),
-                \neg ((k \product w) \in ((k2 \product v2) :: l2')%list)%list.
+                \neg (List.Proposition.BelongsTo (k \product w) ((k2 \product v2) :: l2')%list)%list.
           {
             intro w.
             intro cb.
@@ -1144,10 +1143,9 @@ Proof.
         }
         lemma h3'
           : \forall (k : K) (v : V),
-              ((k \product v) \in l2')%list ->
+              (List.Proposition.BelongsTo (k \product v) l2')%list ->
               (\forall (w : V),
-                \neg ((k \product w)
-                  \in ((k1 \product v1) :: l1')%list)%list) ->
+                \neg (List.Proposition.BelongsTo (k \product w) ((k1 \product v1) :: l1')%list)%list) ->
               v = zeroV.
         {
           intros k v cb n.
@@ -1162,7 +1160,7 @@ Qed.
 Lemma retrieval
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} {V : \Universe} (zeroV : V) (m : Map.Avl K V) (k : K) (v : V),
-      ((k \product v) \in (m \into \List[K \Product V]))%list ->
+      (List.Proposition.BelongsTo (k \product v) (m \into \List[K \Product V]))%list ->
       annotation zeroV k m = v.
 Proof.
   intros K E R O V zeroV m k v c.
@@ -1178,7 +1176,7 @@ Lemma vacancy
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} {V : \Universe} (zeroV : V) (m : Map.Avl K V) (k : K),
       (\forall (w : V),
-        \neg ((k \product w) \in (m \into \List[K \Product V]))%list) ->
+        \neg (List.Proposition.BelongsTo (k \product w) (m \into \List[K \Product V]))%list) ->
       annotation zeroV k m = zeroV.
 Proof.
   intros K E R O V zeroV m k n.
@@ -1246,8 +1244,8 @@ Proof.
   let proof vacancy := accumulation.vacancy (K := K) zeroV.
   lemma h1
     : \forall (k : K) (a : V) (b : V),
-        ((k \product a) \in (m1 \into \List[K \Product V]))%list ->
-        ((k \product b) \in (m2 \into \List[K \Product V]))%list -> a = b.
+        (List.Proposition.BelongsTo (k \product a) (m1 \into \List[K \Product V]))%list ->
+        (List.Proposition.BelongsTo (k \product b) (m2 \into \List[K \Product V]))%list -> a = b.
   {
     intros k a b ca cb.
     leibniz
@@ -1258,9 +1256,9 @@ Proof.
   }
   lemma h2
     : \forall (k : K) (v : V),
-        ((k \product v) \in (m1 \into \List[K \Product V]))%list ->
+        (List.Proposition.BelongsTo (k \product v) (m1 \into \List[K \Product V]))%list ->
         (\forall (w : V),
-          \neg ((k \product w) \in (m2 \into \List[K \Product V]))%list) ->
+          \neg (List.Proposition.BelongsTo (k \product w) (m2 \into \List[K \Product V]))%list) ->
         v = zeroV.
   {
     intros k v ca n.
@@ -1272,9 +1270,9 @@ Proof.
   }
   lemma h3
     : \forall (k : K) (v : V),
-        ((k \product v) \in (m2 \into \List[K \Product V]))%list ->
+        (List.Proposition.BelongsTo (k \product v) (m2 \into \List[K \Product V]))%list ->
         (\forall (w : V),
-          \neg ((k \product w) \in (m1 \into \List[K \Product V]))%list) ->
+          \neg (List.Proposition.BelongsTo (k \product w) (m1 \into \List[K \Product V]))%list) ->
         v = zeroV.
   {
     intros k v cb n.
@@ -1386,7 +1384,7 @@ Lemma left_inclusion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} {A : \Universe} (plus : A -> A -> A) (zero : A)
       (m1 : Map.Avl K A) (m2 : Map.Avl K A) (k : K),
-      k \in m1 -> k \in Map.Avl.keys.list (add plus zero m1 m2).
+      Map.Avl.Proposition.BelongsTo k m1 -> List.Proposition.BelongsTo k (Map.Avl.keys.list (add plus zero m1 m2)).
 Proof.
   intros K E R O A plus zero m1 m2 k c.
   let proof facto
@@ -1402,7 +1400,7 @@ Lemma right_inclusion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} {A : \Universe} (plus : A -> A -> A) (zero : A)
       (m1 : Map.Avl K A) (m2 : Map.Avl K A) (k : K),
-      k \in m2 -> k \in Map.Avl.keys.list (add plus zero m1 m2).
+      Map.Avl.Proposition.BelongsTo k m2 -> List.Proposition.BelongsTo k (Map.Avl.keys.list (add plus zero m1 m2)).
 Proof.
   intros K E R O A plus zero m1 m2 k c.
   let proof facto
@@ -1438,14 +1436,13 @@ Theorem representation
       {A : \Universe} {plus : A -> A -> A} {zero : A} {M : Monoid plus zero}
       (m : Map.Avl K A) (L : \List[K]),
       List.Proposition.Sorted R L ->
-      (\forall (k : K), k \in m -> k \in L) ->
+      (\forall (k : K), Map.Avl.Proposition.BelongsTo k m -> List.Proposition.BelongsTo k L) ->
       sum plus zero m = List.fold.left.map plus zero (\fun (k : K) . annotation zero k m) L.
 Proof.
   intros K E R O A plus zero M m L sL hL.
   lemma origin
     : \forall (k : K) (b : A),
-        ((k \product b)
-          \in (\fun (j : K) . (j \product (annotation zero j m))) \map L)%list ->
+        (List.Proposition.BelongsTo (k \product b) ((\fun (j : K) . (j \product (annotation zero j m))) \map L))%list ->
         b = annotation zero k m.
   {
     intros k b cb.
@@ -1464,9 +1461,8 @@ Proof.
   }
   lemma h1
     : \forall (k : K) (a : A) (b : A),
-        ((k \product a) \in (m \into \List[K \Product A]))%list ->
-        ((k \product b)
-          \in (\fun (j : K) . (j \product (annotation zero j m))) \map L)%list ->
+        (List.Proposition.BelongsTo (k \product a) (m \into \List[K \Product A]))%list ->
+        (List.Proposition.BelongsTo (k \product b) ((\fun (j : K) . (j \product (annotation zero j m))) \map L))%list ->
         a = b.
   {
     intros k a b ca cb.
@@ -1475,11 +1471,10 @@ Proof.
   }
   lemma h2
     : \forall (k : K) (a : A),
-        ((k \product a) \in (m \into \List[K \Product A]))%list ->
+        (List.Proposition.BelongsTo (k \product a) (m \into \List[K \Product A]))%list ->
         (\forall (w : A),
-          \neg ((k \product w)
-            \in (\fun (j : K) . (j \product (annotation zero j m)))
-              \map L)%list) ->
+          \neg (List.Proposition.BelongsTo (k \product w) ((\fun (j : K) . (j \product (annotation zero j m)))
+              \map L))%list) ->
         a = zero.
   {
     intros k a ca n.
@@ -1496,10 +1491,9 @@ Proof.
   }
   lemma h3
     : \forall (k : K) (b : A),
-        ((k \product b)
-          \in (\fun (j : K) . (j \product (annotation zero j m))) \map L)%list ->
+        (List.Proposition.BelongsTo (k \product b) ((\fun (j : K) . (j \product (annotation zero j m))) \map L))%list ->
         (\forall (w : A),
-          \neg ((k \product w) \in (m \into \List[K \Product A]))%list) ->
+          \neg (List.Proposition.BelongsTo (k \product w) (m \into \List[K \Product A]))%list) ->
         b = zero.
   {
     intros k b cb n.
@@ -1585,7 +1579,7 @@ Proof.
   let proof in2 := addition.right_inclusion plus zero m1 m2.
   lemma in3
     : \forall (k : K),
-        k \in add plus zero m1 m2 -> k \in Map.Avl.keys.list (add plus zero m1 m2).
+        Map.Avl.Proposition.BelongsTo k (add plus zero m1 m2) -> List.Proposition.BelongsTo k (Map.Avl.keys.list (add plus zero m1 m2)).
   {
     intros k c.
     let proof facto
@@ -1593,7 +1587,7 @@ Proof.
     ipso facto.
   }
   lemma pointwise
-    : \forall (k : K), (k \in Map.Avl.keys.list (add plus zero m1 m2))%list ->
+    : \forall (k : K), (List.Proposition.BelongsTo k (Map.Avl.keys.list (add plus zero m1 m2)))%list ->
         annotation zero k (add plus zero m1 m2)
         = plus (annotation zero k m1) (annotation zero k m2).
   {
@@ -1650,7 +1644,7 @@ Proof.
   intros K E R O A plus zero times one S p m.
   lemma point
     : \forall (q : K \Product A),
-        (q \in (m \into \List[K \Product A]))%list ->
+        (List.Proposition.BelongsTo q (m \into \List[K \Product A]))%list ->
         \pi_2 q
         = plus (times (Support.iverson zero one (p (\pi_1 q))) (\pi_2 q))
             (times (Support.iverson zero one (\not (p (\pi_1 q))))
@@ -1724,8 +1718,8 @@ Proof.
           (scale times f
             (Map.Avl.insert (u \product (plus (annotation zero u acc) w)) acc))
         = true ->
-        (k \in Map.Avl.keys.list
-          (Map.Avl.insert (u \product (plus (annotation zero u acc) w)) acc))%list.
+        (List.Proposition.BelongsTo k (Map.Avl.keys.list
+          (Map.Avl.insert (u \product (plus (annotation zero u acc) w)) acc)))%list.
   {
     intros k c.
     leibniz
@@ -1741,8 +1735,8 @@ Proof.
   }
   lemma inacc
     : \forall (k : K), Map.Avl.belongs_to k (scale times f acc) = true ->
-        (k \in Map.Avl.keys.list
-          (Map.Avl.insert (u \product (plus (annotation zero u acc) w)) acc))%list.
+        (List.Proposition.BelongsTo k (Map.Avl.keys.list
+          (Map.Avl.insert (u \product (plus (annotation zero u acc) w)) acc)))%list.
   {
     intros k c.
     leibniz (membership.scaling times f k acc) in c.
@@ -1754,8 +1748,8 @@ Proof.
     ipso facto.
   }
   lemma inu
-    : (u \in Map.Avl.keys.list
-      (Map.Avl.insert (u \product (plus (annotation zero u acc) w)) acc))%list.
+    : (List.Proposition.BelongsTo u (Map.Avl.keys.list
+      (Map.Avl.insert (u \product (plus (annotation zero u acc) w)) acc)))%list.
   {
     let proof facto
       := modus aequans
@@ -1767,8 +1761,8 @@ Proof.
   }
   lemma point
     : \forall (k : K),
-        (k \in Map.Avl.keys.list
-          (Map.Avl.insert (u \product (plus (annotation zero u acc) w)) acc))%list ->
+        (List.Proposition.BelongsTo k (Map.Avl.keys.list
+          (Map.Avl.insert (u \product (plus (annotation zero u acc) w)) acc)))%list ->
         annotation zero k
           (scale times f
             (Map.Avl.insert (u \product (plus (annotation zero u acc) w)) acc))
@@ -1983,7 +1977,7 @@ Proof.
   {
     intro a.
     lemma unit
-      : \forall (p : K2 \Product A), (p \in (m2 \into \List[K2 \Product A]))%list ->
+      : \forall (p : K2 \Product A), (List.Proposition.BelongsTo p (m2 \into \List[K2 \Product A]))%list ->
           times one (times a (\pi_2 p))
           = (times a \compose \pi_2) p.
     {
@@ -2232,7 +2226,7 @@ Theorem bound
 Proof.
   intros K E R O A plus zero M Q m k reflexive bottom step.
   lemma bounded
-    : \forall (L : \List[K]), (k \in L)%list ->
+    : \forall (L : \List[K]), (List.Proposition.BelongsTo k L)%list ->
         Q (annotation zero k m)
           (List.fold.left.map plus zero (\fun (j : K) . annotation zero j m) L).
   {
@@ -2262,7 +2256,7 @@ Proof.
         ipso s.
   }
   lemma listed
-    : \forall (j : K), j \in m -> j \in Map.Avl.keys.list m.
+    : \forall (j : K), Map.Avl.Proposition.BelongsTo j m -> List.Proposition.BelongsTo j (Map.Avl.keys.list m).
   {
     intros j c.
     ipso (modus aequans (Map.Avl.Law.keys.list.membership j m), c).
@@ -2369,7 +2363,7 @@ Theorem specification
 Proof.
   intros K E R O A K' E' R' O' plus zero times one S h m u.
   lemma point
-    : \forall (p : K \Product A), (p \in (m \into \List[K \Product A]))%list ->
+    : \forall (p : K \Product A), (List.Proposition.BelongsTo p (m \into \List[K \Product A]))%list ->
         Support.iverson zero (\pi_2 p) ((h (\pi_1 p)) == u)
         = times (Support.iverson zero one ((h (\pi_1 p)) == u))
             (\pi_2 p).
@@ -2644,7 +2638,7 @@ Proof.
     ipso facto.
   }
   lemma point
-    : \forall (p : K \Product A), (p \in (m \into \List[K \Product A]))%list ->
+    : \forall (p : K \Product A), (List.Proposition.BelongsTo p (m \into \List[K \Product A]))%list ->
         times
           (Support.iverson zero
             (Support.iverson zero one ((h (g u)) == u))
@@ -2846,7 +2840,7 @@ Proof.
     ipso facto.
   }
   lemma point
-    : \forall (p2 : K2 \Product A), (p2 \in (m2 \into \List[K2 \Product A]))%list ->
+    : \forall (p2 : K2 \Product A), (List.Proposition.BelongsTo p2 (m2 \into \List[K2 \Product A]))%list ->
         times
           (annotation zero u
             (push.forward plus zero (\fun (k1 : K1) . h k1 (\pi_1 p2)) m1))
@@ -2867,7 +2861,7 @@ Proof.
               (\pi_2 p1))
           (m1 \into \List[K1 \Product A]))) in |- *.
     lemma each
-      : \forall (p1 : K1 \Product A), (p1 \in (m1 \into \List[K1 \Product A]))%list ->
+      : \forall (p1 : K1 \Product A), (List.Proposition.BelongsTo p1 (m1 \into \List[K1 \Product A]))%list ->
           times
             (times
               (Support.iverson zero one
@@ -2950,7 +2944,7 @@ Proof.
     -> (convolution.specification (one := one) h m1' m2' u)
     in |- *.
   lemma same
-    : \forall (p : K2 \Product A), (p \in (m2' \into \List[K2 \Product A]))%list ->
+    : \forall (p : K2 \Product A), (List.Proposition.BelongsTo p (m2' \into \List[K2 \Product A]))%list ->
         times
           (annotation zero u
             (push.forward plus zero (\fun (k1 : K1) . h k1 (\pi_1 p)) m1))
@@ -3024,9 +3018,8 @@ Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {A : \Universe} {D : Comparable A} (zero : A)
       (m : Map.Avl K A) (k : K) (v : A),
-      ((k \product v)
-        \in List.filter (Support.test zero \compose \pi_2)
-          (m \into \List[K \Product A]))%list
+      (List.Proposition.BelongsTo (k \product v) (List.filter (Support.test zero \compose \pi_2)
+          (m \into \List[K \Product A])))%list
       \Biconditional annotation zero k m = v \Conjunction Support.test zero v = true.
 Proof.
   intros K E R O A D zero m k v.
@@ -3061,7 +3054,7 @@ Proof.
         := a.
       leibniz z in g.
       lemma both
-        : ((k \product v) \in (m \into \List[K \Product A]))%list
+        : (List.Proposition.BelongsTo (k \product v) (m \into \List[K \Product A]))%list
           \Conjunction (Support.test zero \compose \pi_2)
                         (k \product v)
                         = true.
@@ -3111,9 +3104,8 @@ Proof.
   intros K E R O A D zero m k t.
   lemma none
     : \forall (v : A),
-        \neg ((k \product v)
-          \in List.filter (Support.test zero \compose \pi_2)
-            (m \into \List[K \Product A]))%list.
+        \neg (List.Proposition.BelongsTo (k \product v) (List.filter (Support.test zero \compose \pi_2)
+            (m \into \List[K \Product A])))%list.
   {
     intro v.
     intro c.
@@ -3184,10 +3176,10 @@ Proof.
   unfold Proposition.Coincident in h.
   lemma same
     : \forall (p : K \Product A),
-        (p \in List.filter (Support.test zero \compose \pi_2)
-          (m1 \into \List[K \Product A]))%list
-        \Biconditional (p \in List.filter (Support.test zero \compose \pi_2)
-              (m2 \into \List[K \Product A]))%list.
+        (List.Proposition.BelongsTo p (List.filter (Support.test zero \compose \pi_2)
+          (m1 \into \List[K \Product A])))%list
+        \Biconditional (List.Proposition.BelongsTo p (List.filter (Support.test zero \compose \pi_2)
+              (m2 \into \List[K \Product A])))%list.
   {
     intro p.
     match p with | introduction k v end.

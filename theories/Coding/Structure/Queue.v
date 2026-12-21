@@ -110,14 +110,25 @@ Instance Queue_into_list
           | Queue.introduction front rear => front ++ List.reverse rear
           end |}).
 
+Module Proposition. (* Queue.Proposition *)
+
 (* [a] is an element of [q], read on the list of its elements. *)
+(* Queue.Proposition.BelongsTo *)
+(* [\forall {A : \Universe}, A -> Queue A -> \Prop] *)
+Definition BelongsTo :=
+  \fun {A : \Universe} (a : A) (q : Queue A) .
+    List.Proposition.BelongsTo a (q \into \List[A]).
+
+#[global]
+Arguments BelongsTo : simpl never.
+
+End Proposition. (* Queue.Proposition *)
+
 #[export]
 Instance Queue_membership
   : \forall {A : \Universe}, Membership (Queue A) A :=
   \fun (A : \Universe) .
-    ({| Membership.BelongsTo :=
-          \fun (a : A) (q : Queue A) .
-            a \in (q \into \List[A]) |}).
+    ({| Membership.BelongsTo := @Proposition.BelongsTo A |}).
 
 (* Whether [a] is an element of [q], read on the list of its elements. *)
 (* Queue.belongs_to *)
@@ -269,14 +280,25 @@ Instance Queue_DE_into_list
           | DE.introduction f r => f ++ List.reverse r
           end |}).
 
+Module Proposition. (* Queue.DE.Proposition *)
+
 (* [a] is an element of [d], read on the list of its elements. *)
+(* Queue.DE.Proposition.BelongsTo *)
+(* [\forall {A : \Universe}, A -> DE A -> \Prop] *)
+Definition BelongsTo :=
+  \fun {A : \Universe} (a : A) (d : DE A) .
+    List.Proposition.BelongsTo a (d \into \List[A]).
+
+#[global]
+Arguments BelongsTo : simpl never.
+
+End Proposition. (* Queue.DE.Proposition *)
+
 #[export]
 Instance Queue_DE_membership
   : \forall {A : \Universe}, Membership (DE A) A :=
   \fun (A : \Universe) .
-    ({| Membership.BelongsTo :=
-          \fun (a : A) (d : DE A) .
-            a \in (d \into \List[A]) |}).
+    ({| Membership.BelongsTo := @Proposition.BelongsTo A |}).
 
 (* Whether [a] is an element of [d], read on the list of its elements. *)
 (* Queue.DE.belongs_to *)
@@ -640,7 +662,7 @@ Module membership. (* Queue.DE.Law.membership *)
 (* Queue.DE.Law.membership.specification *)
 Theorem specification
   : \forall {A : \Universe} (a : A) (d : DE A),
-      a \in d \Biconditional a \in (d \into \List[A]).
+      Proposition.BelongsTo a d \Biconditional List.Proposition.BelongsTo a (d \into \List[A]).
 Proof.
   intros A a d.
   ipso (Biconditional.Law.reflexivity _).
@@ -649,7 +671,7 @@ Qed.
 (* Queue.DE.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (d : DE A),
-      Assert (belongs_to a d) \Biconditional a \in d.
+      Assert (belongs_to a d) \Biconditional Proposition.BelongsTo a d.
 Proof.
   intros A C a d.
   unfold belongs_to in |- *.
@@ -890,7 +912,7 @@ Module membership. (* Queue.Law.membership *)
 (* Queue.Law.membership.specification *)
 Theorem specification
   : \forall {A : \Universe} (a : A) (q : Queue A),
-      a \in q \Biconditional a \in (q \into \List[A]).
+      Proposition.BelongsTo a q \Biconditional List.Proposition.BelongsTo a (q \into \List[A]).
 Proof.
   intros A a q.
   ipso (Biconditional.Law.reflexivity _).
@@ -899,7 +921,7 @@ Qed.
 (* Queue.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (q : Queue A),
-      Assert (belongs_to a q) \Biconditional a \in q.
+      Assert (belongs_to a q) \Biconditional Proposition.BelongsTo a q.
 Proof.
   intros A C a q.
   unfold belongs_to in |- *.

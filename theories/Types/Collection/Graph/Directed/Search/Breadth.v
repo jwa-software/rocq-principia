@@ -226,7 +226,7 @@ Definition Front
     (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (k : \Nat0) .
   \forall (q : \List[K]),
-    q \in F ->
+    List.Proposition.BelongsTo q F ->
     (\forsome (v : K), List.head q = Some v \Conjunction Map.Avl.find v T = Some q)
       \Conjunction List.Proposition.Bounded k q.
 
@@ -247,7 +247,7 @@ Definition Near
       -> List.head r = Some v
       -> List.last r = Some u
       -> List.Proposition.Bounded k r ->
-    v \in T.
+    Map.Avl.Proposition.BelongsTo v T.
 
 (* A vertex that a key of [T] has an edge to is a key too, or the key ends a
  * walk of [F].
@@ -262,9 +262,9 @@ Definition Open
     (g : Graph.Directed K)
       (F : \List[\List[K]]) (T : Map.Avl K (\List[K])) .
   \forall (v : K) (p : \List[K]) (y : K),
-    Map.Avl.find v T = Some p -> Graph.Directed.Proposition.Edge v y g -> y \in g ->
-    y \in T
-    \Disjunction \forsome (q : \List[K]), q \in F \Conjunction List.head q = Some v.
+    Map.Avl.find v T = Some p -> Graph.Directed.Proposition.Edge v y g -> Graph.Directed.Proposition.BelongsTo y g ->
+    Map.Avl.Proposition.BelongsTo y T
+    \Disjunction \forsome (q : \List[K]), List.Proposition.BelongsTo q F \Conjunction List.head q = Some v.
 
 (* A vertex that a key of [T] has an edge to is a key too. *)
 (* Graph.Directed.Search.Breadth.Proposition.Closed *)
@@ -277,8 +277,8 @@ Definition Closed
     (g : Graph.Directed K)
       (T : Map.Avl K (\List[K])) .
   \forall (v : K) (p : \List[K]) (y : K),
-    Map.Avl.find v T = Some p -> Graph.Directed.Proposition.Edge v y g -> y \in g ->
-    y \in T.
+    Map.Avl.find v T = Some p -> Graph.Directed.Proposition.Edge v y g -> Graph.Directed.Proposition.BelongsTo y g ->
+    Map.Avl.Proposition.BelongsTo y T.
 
 End Proposition. (* Graph.Directed.Search.Breadth.Proposition *)
 
@@ -303,7 +303,7 @@ Module bounded. (* Graph.Directed.Search.Breadth.Law.layering.bounded *)
 (* Graph.Directed.Search.Breadth.Law.layering.bounded.empty *)
 #[local]
 Lemma empty
-  : \forall {K : \Universe} (a : \List[K]) (y : K), List.Proposition.Bounded Nat0.Zero a -> y \in a -> \Falsum.
+  : \forall {K : \Universe} (a : \List[K]) (y : K), List.Proposition.Bounded Nat0.Zero a -> List.Proposition.BelongsTo y a -> \Falsum.
 Proof.
   intros K a y b c.
   match a with | | x a' end.
@@ -376,7 +376,7 @@ Qed.
 #[local]
 Lemma shrinking
   : \forall {K : \Universe} (q : K -> \Bool) (q' : K -> \Bool) (l : \List[K]) (y : K) (n : \Nat0),
-      (\forall (x : K), q' x = true -> q x = true) -> y \in l -> q y = true ->
+      (\forall (x : K), q' x = true -> q x = true) -> List.Proposition.BelongsTo y l -> q y = true ->
       q' y = false -> List.Proposition.Bounded (\increment n) (List.filter q l) ->
       List.Proposition.Bounded n (List.filter q' l).
 Proof.
@@ -389,7 +389,7 @@ Proof.
     match (Bool.Law.dichotomy (q' x)) with | t' | f' end.
     + leibniz t' in |- *.
       leibniz (s x t') in h.
-      lemma later : y \in l'.
+      lemma later : List.Proposition.BelongsTo y l'.
       {
         leibniz (List.Law.membership.case.recurrence y x l') in c.
         match c with | same | later end.
@@ -399,7 +399,7 @@ Proof.
         - ipso later.
       }
       let proof b := List.Law.bounded.descent h.
-      lemma inside : y \in List.filter q l'.
+      lemma inside : List.Proposition.BelongsTo y (List.filter q l').
       {
         ipso (modus aequans (List.Law.filtering.specification q y l'), (later \conj qy)).
       }
@@ -416,7 +416,7 @@ Proof.
           (layering.bounded.weakening q q' l' n s
             (List.Law.bounded.descent h)).
       * leibniz f in h.
-        lemma later : y \in l'.
+        lemma later : List.Proposition.BelongsTo y l'.
         {
           leibniz (List.Law.membership.case.recurrence y x l') in c.
           match c with | same | later end.
@@ -495,7 +495,7 @@ Lemma insertion
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (T : Map.Avl K (\List[K])) (y : K) (q : \List[K]) (v : K)
       (p : \List[K]),
-      y \notin T -> Map.Avl.find v T = Some p ->
+      \neg (Map.Avl.Proposition.BelongsTo y T) -> Map.Avl.find v T = Some p ->
       Map.Avl.find v (Map.Avl.insert (y \product q) T) = Some p.
 Proof.
   intros K E R O T y q v p n e.
@@ -542,7 +542,7 @@ Lemma keeping
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (c : \List[\List[K]]) (N : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (v : K),
-      v \in T -> v \in \pi_2 (admit g c N T).
+      Map.Avl.Proposition.BelongsTo v T -> Map.Avl.Proposition.BelongsTo v (\pi_2 (admit g c N T)).
 Proof.
   intros K E R O g c N T v h.
   match (modus aequans (Map.Avl.Law.membership.specification v T), h) with
@@ -561,10 +561,10 @@ Lemma origin
       (T : Map.Avl K (\List[K])) (v : K) (p : \List[K]),
       Map.Avl.find v (\pi_2 (admit g c N T)) = Some p ->
       Map.Avl.find v T = Some p
-      \Disjunction (p \in c
+      \Disjunction (List.Proposition.BelongsTo p c
         \Conjunction List.head p = Some v
-        \Conjunction v \in g
-                    \Conjunction v \notin T).
+        \Conjunction Graph.Directed.Proposition.BelongsTo v g
+                    \Conjunction (\neg (Map.Avl.Proposition.BelongsTo v T))).
 Proof.
   intros K E R O g c.
   match c with | | q c' by IH end by List.induction.
@@ -572,12 +572,12 @@ Proof.
     disj e, _.
   - intros N T v p e.
     lemma shift
-      : (p \in c' \Conjunction List.head p = Some v \Conjunction v \in g
-          \Conjunction v \notin T) ->
-        p \in (q :: c')
+      : (List.Proposition.BelongsTo p c' \Conjunction List.head p = Some v \Conjunction Graph.Directed.Proposition.BelongsTo v g
+          \Conjunction (\neg (Map.Avl.Proposition.BelongsTo v T))) ->
+        List.Proposition.BelongsTo p (q :: c')
           \Conjunction List.head p = Some v
-          \Conjunction v \in g
-        \Conjunction v \notin T.
+          \Conjunction Graph.Directed.Proposition.BelongsTo v g
+        \Conjunction (\neg (Map.Avl.Proposition.BelongsTo v T)).
     {
       intro h.
       match h with | inside rest end.
@@ -620,7 +620,7 @@ Proof.
             match new with | inside rest end.
             match rest with | hd rest' end.
             match rest' with | cv nv end.
-            lemma nv' : v \notin T.
+            lemma nv' : \neg (Map.Avl.Proposition.BelongsTo v T).
             {
               intro t.
               let proof both
@@ -639,7 +639,7 @@ Qed.
 Lemma absence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (T : Map.Avl K (\List[K])) (y : K) (q : \List[K]) (v : K),
-      v \notin Map.Avl.insert (y \product q) T -> v \notin T.
+      \neg (Map.Avl.Proposition.BelongsTo v (Map.Avl.insert (y \product q) T)) -> \neg (Map.Avl.Proposition.BelongsTo v T).
 Proof.
   intros K E R O T y q v h t.
   let proof both := modus aequans (Map.Avl.Law.insertion.membership v y q T), (_ \disj t).
@@ -652,13 +652,13 @@ Lemma frontier
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (c : \List[\List[K]]) (N : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (q : \List[K]),
-      q \in \pi_1 (admit g c N T) ->
-      q \in N
-      \Disjunction (q \in c
+      List.Proposition.BelongsTo q (\pi_1 (admit g c N T)) ->
+      List.Proposition.BelongsTo q N
+      \Disjunction (List.Proposition.BelongsTo q c
                     \Conjunction \forsome (v : K),
-                                    List.head q = Some v \Conjunction v \in g
+                                    List.head q = Some v \Conjunction Graph.Directed.Proposition.BelongsTo v g
                                     \Conjunction Map.Avl.find v (\pi_2 (admit g c N T)) = Some q
-                                    \Conjunction v \notin T).
+                                    \Conjunction (\neg (Map.Avl.Proposition.BelongsTo v T))).
 Proof.
   intros K E R O g c.
   match c with | | q0 c' by IH end by List.induction.
@@ -725,8 +725,8 @@ Lemma coverage
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (c : \List[\List[K]]) (N : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (q : \List[K]) (y : K),
-      q \in c -> List.head q = Some y -> y \in g ->
-      y \in \pi_2 (admit g c N T).
+      List.Proposition.BelongsTo q c -> List.head q = Some y -> Graph.Directed.Proposition.BelongsTo y g ->
+      Map.Avl.Proposition.BelongsTo y (\pi_2 (admit g c N T)).
 Proof.
   intros K E R O g c.
   match c with | | q0 c' by IH end by List.induction.
@@ -786,7 +786,7 @@ Lemma retention
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (c : \List[\List[K]]) (N : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (q : \List[K]),
-      q \in N -> q \in \pi_1 (admit g c N T).
+      List.Proposition.BelongsTo q N -> List.Proposition.BelongsTo q (\pi_1 (admit g c N T)).
 Proof.
   intros K E R O g c.
   match c with | | q0 c' by IH end by List.induction.
@@ -812,7 +812,7 @@ Lemma queue
       {O : Ordered R} (g : Graph.Directed K) (c : \List[\List[K]]) (N : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (v : K) (p : \List[K]),
       Map.Avl.find v (\pi_2 (admit g c N T)) = Some p ->
-      v \notin T -> p \in \pi_1 (admit g c N T).
+      \neg (Map.Avl.Proposition.BelongsTo v T) -> List.Proposition.BelongsTo p (\pi_1 (admit g c N T)).
 Proof.
   intros K E R O g c.
   match c with | | q0 c' by IH end by List.induction.
@@ -845,7 +845,7 @@ Proof.
                   ((refl _) \disj _)).
           ++
             let proof other := modus aequans (Setoid.Decidable.Law.equality.refutation v y), f.
-            lemma n' : v \notin Map.Avl.insert (y \product (y :: s)) T.
+            lemma n' : \neg (Map.Avl.Proposition.BelongsTo v (Map.Avl.insert (y \product (y :: s)) T)).
             {
               intro t'.
               modus aequans (Map.Avl.Law.insertion.membership v y (y :: s) T), t' |- d.
@@ -867,9 +867,9 @@ End admitting. (* Graph.Directed.Search.Breadth.Law.layering.admitting *)
 Lemma candidacy
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (F : \List[\List[K]]) (p : \List[K]),
-      p \in candidates g F ->
+      List.Proposition.BelongsTo p (candidates g F) ->
       \forsome (q : \List[K]),
-        q \in F
+        List.Proposition.BelongsTo q F
         \Conjunction \forsome (y : K),
                       p = (y :: q)
                         \Conjunction \forsome (x : K), List.head q = Some x
@@ -918,8 +918,8 @@ Lemma offering
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (F : \List[\List[K]]) (q : \List[K]) (x : K)
       (y : K),
-      q \in F -> List.head q = Some x -> Graph.Directed.Proposition.Edge x y g ->
-      (y :: q) \in candidates g F.
+      List.Proposition.BelongsTo q F -> List.head q = Some x -> Graph.Directed.Proposition.Edge x y g ->
+      List.Proposition.BelongsTo (y :: q) (candidates g F).
 Proof.
   intros K E R O g F q x y inside hd f.
   unfold candidates in |- *.
@@ -932,9 +932,8 @@ Proof.
       := modus aequans
         (Menge.Ordered.Law.conversion.membership y (Graph.Directed.successors x g)), f.
     let proof mapped
-      : (y :: x :: s)
-          \in (\fun (z : K) . z :: (x :: s))
-            \map (((Graph.Directed.successors x g) \into \List[K]))
+      : List.Proposition.BelongsTo (y :: x :: s) ((\fun (z : K) . z :: (x :: s))
+            \map (((Graph.Directed.successors x g) \into \List[K])))
       := List.Law.mapping.preservation.membership (\fun (z : K) . z :: (x :: s)) y
           (((Graph.Directed.successors x g) \into \List[K])) listed.
     ipso
@@ -959,9 +958,9 @@ Lemma novelty
       {O : Ordered R} (g : Graph.Directed K) (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (v : K) (p : \List[K]),
       Map.Avl.find v (\pi_2 (admit g (candidates g F) [] T)) = Some p ->
-      v \notin T ->
+      \neg (Map.Avl.Proposition.BelongsTo v T) ->
       \forsome (q : \List[K]),
-        q \in F \Conjunction p = (v :: q)
+        List.Proposition.BelongsTo q F \Conjunction p = (v :: q)
         \Conjunction \forsome (x : K), List.head q = Some x \Conjunction Graph.Directed.Proposition.Edge x v g.
 Proof.
   intros K E R O g F T v p e n.
@@ -1120,7 +1119,7 @@ Proof.
     leibniz vv in br, botr, bound.
     match r' with | | w r'' end.
     + let proof uv := Option.Law.some.injectivity botr.
-      lemma inside : v \in T.
+      lemma inside : Map.Avl.Proposition.BelongsTo v T.
       {
         ipso (near (v :: []) v br (Identity.reflexivity _) botr
                 (List.Law.bounded.singleton j v)).
@@ -1189,7 +1188,7 @@ Lemma shrinkage
       {O : Ordered R} (g : Graph.Directed K) (F : \List[\List[K]])
       (T : Map.Avl K (\List[K])) (q : \List[K]) (n : \Nat0),
       List.Proposition.Bounded (\increment n) (unreached g T) ->
-      q \in \pi_1 (admit g (candidates g F) [] T) ->
+      List.Proposition.BelongsTo q (\pi_1 (admit g (candidates g F) [] T)) ->
       List.Proposition.Bounded n (unreached g (\pi_2 (admit g (candidates g F) [] T))).
 Proof.
   intros K E R O g F T q n b inq.
@@ -1217,7 +1216,7 @@ Proof.
       - leibniz f in |- *.
         quod idem est.
     }
-    lemma inw : w \in Graph.Directed.vertices g.
+    lemma inw : List.Proposition.BelongsTo w (Graph.Directed.vertices g).
     {
       ipso (modus aequans (Graph.Directed.Law.vertices.membership w g), cw).
     }
@@ -1300,12 +1299,12 @@ Lemma loop
       (T : Map.Avl K (\List[K])) (j : \Nat),
       Proposition.Sound u g T -> Proposition.Least u g T -> Proposition.Front F T (Nat0.Positive j) -> Proposition.Near u g T (Nat0.Positive j) ->
       Proposition.Open g F T ->
-      (\forall (q : \List[K]), q \in F -> List.Proposition.Bounded (Nat0.Positive p) (unreached g T)) ->
+      (\forall (q : \List[K]), List.Proposition.BelongsTo q F -> List.Proposition.Bounded (Nat0.Positive p) (unreached g T)) ->
       Proposition.Sound u g (layers g (Nat0.Positive p) F T)
       \Conjunction Proposition.Least u g (layers g (Nat0.Positive p) F T)
       \Conjunction Proposition.Closed g (layers g (Nat0.Positive p) F T)
       \Conjunction (\forall (v : K),
-                      v \in T -> v \in layers g (Nat0.Positive p) F T).
+                      Map.Avl.Proposition.BelongsTo v T -> Map.Avl.Proposition.BelongsTo v (layers g (Nat0.Positive p) F T)).
 Proof.
   intros K E R O u g p.
   match p with | | p' by IH end by Nat.induction.
@@ -1328,7 +1327,7 @@ Proof.
             (closed \conj
               (\fun (v : K) .
                 ((\identity)
-                  : v \in T -> v \in T))))).
+                  : Map.Avl.Proposition.BelongsTo v T -> Map.Avl.Proposition.BelongsTo v T))))).
     + leibniz (layering.case.last g q0 F' T) in |- *.
       let proof s' := layering.growth.soundness u g (q0 :: F') T j s f.
       let proof l' := layering.growth.leastness u g (q0 :: F') T j l f near.
@@ -1351,8 +1350,8 @@ Proof.
             with | t | nt end.
           + ipso t.
           + lemma iny
-              : y \in unreached g
-                  (\pi_2 (admit g (candidates g (q0 :: F')) [] T)).
+              : List.Proposition.BelongsTo y (unreached g
+                  (\pi_2 (admit g (candidates g (q0 :: F')) [] T))).
             {
               unfold unreached in |- *.
               lemma kept
@@ -1385,7 +1384,7 @@ Proof.
         (s' \conj
           (l' \conj
             (closed \conj
-              (\fun (v : K) (h : v \in T) .
+              (\fun (v : K) (h : Map.Avl.Proposition.BelongsTo v T) .
                 layering.admitting.keeping g (candidates g (q0 :: F')) [] T v
                   h)))).
   - intros F T j s l f near open fuel.
@@ -1407,7 +1406,7 @@ Proof.
             (closed \conj
               (\fun (v : K) .
                 ((\identity)
-                  : v \in T -> v \in T))))).
+                  : Map.Avl.Proposition.BelongsTo v T -> Map.Avl.Proposition.BelongsTo v T))))).
     + leibniz (layering.case.recurrence g p' q0 F' T) in |- *.
       let proof s' := layering.growth.soundness u g (q0 :: F') T j s f.
       let proof l' := layering.growth.leastness u g (q0 :: F') T j l f near.
@@ -1417,7 +1416,7 @@ Proof.
       let proof keep := layering.admitting.keeping g (candidates g (q0 :: F')) [] T.
       lemma fuel'
         : \forall (q : \List[K]),
-            q \in \pi_1 (admit g (candidates g (q0 :: F')) [] T) ->
+            List.Proposition.BelongsTo q (\pi_1 (admit g (candidates g (q0 :: F')) [] T)) ->
             List.Proposition.Bounded
               (Nat0.Positive p')
               (unreached g
@@ -1437,7 +1436,7 @@ Proof.
         (s'' \conj
           (l'' \conj
             (closed \conj
-              (\fun (v : K) (h : v \in T) . keep' v (keep v h))))).
+              (\fun (v : K) (h : Map.Avl.Proposition.BelongsTo v T) . keep' v (keep v h))))).
 Qed.
 
 (* Graph.Directed.Search.Breadth.Law.layering.beginning *)
@@ -1471,7 +1470,7 @@ Lemma result
       Proposition.Sound u g (reached u g)
         \Conjunction Proposition.Least u g (reached u g)
         \Conjunction Proposition.Closed g (reached u g)
-      \Conjunction (u \in g -> u \in reached u g).
+      \Conjunction (Graph.Directed.Proposition.BelongsTo u g -> Map.Avl.Proposition.BelongsTo u (reached u g)).
 Proof.
   intros K E R O u g.
   unfold reached in |- *.
@@ -1482,7 +1481,7 @@ Proof.
       leibniz (Graph.Directed.Law.counting.vertices.specification g) in |- *.
       ipso (List.Law.bounded.length (Graph.Directed.vertices g)).
     }
-    lemma inu : u \in Graph.Directed.vertices g.
+    lemma inu : List.Proposition.BelongsTo u (Graph.Directed.vertices g).
     {
       ipso (modus aequans (Graph.Directed.Law.vertices.membership u g), m).
     }
@@ -1565,7 +1564,7 @@ Proof.
       }
       lemma fuel0
         : \forall (q : \List[K]),
-            q \in ((u :: []) :: []) ->
+            List.Proposition.BelongsTo q ((u :: []) :: []) ->
             List.Proposition.Bounded
               (Nat0.Positive p)
               (unreached g (Map.Avl.insert (u \product (u :: [])) \empty)).
@@ -1585,7 +1584,7 @@ Proof.
       match rest with | l rest' end.
       match rest' with | closed keep end.
       lemma inside
-        : u \in Map.Avl.insert (u \product (u :: [])) \empty.
+        : Map.Avl.Proposition.BelongsTo u (Map.Avl.insert (u \product (u :: [])) \empty).
       {
         ipso
           (modus aequans
@@ -1594,7 +1593,7 @@ Proof.
       }
       ipso
         (s \conj
-          (l \conj (closed \conj (\fun (_ : u \in g) . keep u inside)))).
+          (l \conj (closed \conj (\fun (_ : Graph.Directed.Proposition.BelongsTo u g) . keep u inside)))).
   - lemma nothing
       : \forall (v : K) (p : \List[K]),
           Map.Avl.find v \empty = Some p -> \Falsum.
@@ -1632,12 +1631,12 @@ Lemma completeness
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K)
       (g : Graph.Directed K)
       (T : Map.Avl K (\List[K])),
-      Proposition.Closed g T -> (u \in g -> u \in T) ->
+      Proposition.Closed g T -> (Graph.Directed.Proposition.BelongsTo u g -> Map.Avl.Proposition.BelongsTo u T) ->
       \forall (r : \List[K]) (v : K),
         Graph.Directed.Walk.Reverse r g
           -> List.head r = Some v
           -> List.last r = Some u
-          -> v \in T.
+          -> Map.Avl.Proposition.BelongsTo v T.
 Proof.
   intros K E R O u g T closed start r.
   match r with | | x r' by IH end by List.induction.

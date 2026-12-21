@@ -215,19 +215,34 @@ Notation "x ++ y" := (concat x y)
 Notation "( ++ )" := concat (only parsing)
   : principia_list_plus_scope.
 
-(* [a] is in [Singleton b] when it is [b], and in [Cons b x] when it is [b] or in [x].
- * The instance stands here, since the laws below write membership with [\in].
- *)
+Module Proposition. (* List.Plus.Proposition *)
+
+(* [a] is in [Singleton b] when it is [b], and in [Cons b x] when it is [b] or in [x]. *)
+(* List.Plus.Proposition.BelongsTo *)
+(* [\forall {A : \Universe}, A -> \List.Plus[A] -> \Prop] *)
+Fixpoint BelongsTo {A : \Universe} (a : A) (x : \List.Plus[A]) : \Prop :=
+  match x with
+  | Singleton b => a = b
+  | Cons b x'   => a = b \Disjunction BelongsTo a x'
+  end.
+
+#[global]
+Arguments BelongsTo : simpl never.
+
+(* [x] precedes [y] lexicographically, read on the lists of their elements. *)
+(* List.Plus.Proposition.Precedes *)
+(* [\forall {A : \Universe}, (A -> A -> \Prop) -> \List.Plus[A] -> \List.Plus[A] -> \Prop] *)
+Definition Precedes
+  := \fun {A : \Universe} (R : A -> A -> \Prop) (x : \List.Plus[A]) (y : \List.Plus[A]) .
+  List.Proposition.Precedes R (x \into \List[A]) (y \into \List[A]).
+
+End Proposition. (* List.Plus.Proposition *)
+
 #[export]
 Instance List_Plus_membership
   : \forall {A : \Universe}, Membership \List.Plus[A] A :=
   \fun (A : \Universe) .
-    ({| Membership.BelongsTo :=
-          fix contains (a : A) (x : \List.Plus[A]) {struct x} : \Prop :=
-            match x with
-            | Singleton b => a = b
-            | Cons b x'   => a = b \Disjunction contains a x'
-            end |}).
+    ({| Membership.BelongsTo := @Proposition.BelongsTo A |}).
 
 (* [map] applies [f] to every element and keeps the shape: one pass of
  * [fold.left] puts the images in front of the first, reversed, and a second
@@ -350,17 +365,6 @@ Definition precedes
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : \List.Plus[A]) (y : \List.Plus[A]) .
   (x \into \List[A]) \precedes (y \into \List[A]).
-
-Module Proposition. (* List.Plus.Proposition *)
-
-(* [x] precedes [y] lexicographically, read on the lists of their elements. *)
-(* List.Plus.Proposition.Precedes *)
-(* [\forall {A : \Universe}, (A -> A -> \Prop) -> \List.Plus[A] -> \List.Plus[A] -> \Prop] *)
-Definition Precedes
-  := \fun {A : \Universe} (R : A -> A -> \Prop) (x : \List.Plus[A]) (y : \List.Plus[A]) .
-  List.Proposition.Precedes R (x \into \List[A]) (y \into \List[A]).
-
-End Proposition. (* List.Plus.Proposition *)
 
 (* [x] and [y] are as long as each other, and [tester] passes each element of
  * [x] with the element of [y] at its place. [tester] is bound outside the
@@ -705,7 +709,7 @@ Module case. (* List.Plus.Law.membership.case *)
 
 (* List.Plus.Law.membership.case.base *)
 Theorem base
-  : \forall {A : \Universe} (a : A) (b : A), (a \in Singleton b) = (a = b).
+  : \forall {A : \Universe} (a : A) (b : A), (Proposition.BelongsTo a (Singleton b)) = (a = b).
 Proof.
   intros A a b.
   quod idem est.
@@ -714,7 +718,7 @@ Qed.
 (* List.Plus.Law.membership.case.recurrence *)
 Theorem recurrence
   : \forall {A : \Universe} (a : A) (b : A) (x : \List.Plus[A]),
-      (a \in b :: x) = (a = b \Disjunction a \in x).
+      (Proposition.BelongsTo a (b :: x)) = (a = b \Disjunction Proposition.BelongsTo a x).
 Proof.
   intros A a b x.
   quod idem est.
@@ -729,7 +733,7 @@ Module over. (* List.Plus.Law.membership.distributivity.over *)
 (* List.Plus.Law.membership.distributivity.over.concatenation *)
 Theorem concatenation
   : \forall {A : \Universe} (a : A) (x : \List.Plus[A]) (y : \List.Plus[A]),
-      a \in (x ++ y) \Biconditional a \in x \Disjunction a \in y.
+      Proposition.BelongsTo a (x ++ y) \Biconditional Proposition.BelongsTo a x \Disjunction Proposition.BelongsTo a y.
 Proof.
   intros A a x y.
   match x with | b | b x' by IH end by Plus.induction.
@@ -772,7 +776,7 @@ End distributivity. (* List.Plus.Law.membership.distributivity *)
 (* List.Plus.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (x : \List.Plus[A]),
-      Assert (belongs_to a x) \Biconditional a \in x.
+      Assert (belongs_to a x) \Biconditional Proposition.BelongsTo a x.
 Proof.
   intros A C a x.
   lemma head : \forall (b : A), Assert (a == b) \Biconditional a = b.
@@ -1058,7 +1062,7 @@ Module preservation. (* List.Plus.Law.mapping.preservation *)
 (* List.Plus.Law.mapping.preservation.membership *)
 Theorem membership
   : \forall {A : \Universe} {B : \Universe} (f : A -> B) (a : A) (x : \List.Plus[A]),
-      a \in x -> f a \in f \map x.
+      Proposition.BelongsTo a x -> Proposition.BelongsTo (f a) (f \map x).
 Proof.
   intros A B f a x.
   match x with | b | b x' by IH end by Plus.induction.
@@ -1409,7 +1413,7 @@ Theorem bound
       (\forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
       \forall (x : \List.Plus[A]) (a : A),
-        a \in x -> ordering a (get.maximum.under ordering x) = true.
+        Proposition.BelongsTo a x -> ordering a (get.maximum.under ordering x) = true.
 Proof.
   intros A ordering total transitive x.
   match x with | b | b x' by IH end by Plus.induction.
@@ -1435,7 +1439,7 @@ Qed.
 (* List.Plus.Law.getting.maximum.under.membership *)
 Theorem membership
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.Plus[A]),
-      get.maximum.under ordering x \in x.
+      Proposition.BelongsTo (get.maximum.under ordering x) x.
 Proof.
   intros A ordering x.
   match x with | b | b x' by IH end by Plus.induction; try? [quod idem est].
@@ -1451,7 +1455,7 @@ End under. (* List.Plus.Law.getting.maximum.under *)
 Theorem bound
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : \List.Plus[A]) (a : A),
-      a \in x -> (a \precedes_or_equal_to (get.maximum x)) = true.
+      Proposition.BelongsTo a x -> (a \precedes_or_equal_to (get.maximum x)) = true.
 Proof.
   intros A E R O x a.
   ipso (getting.maximum.under.bound Ordered.Law.order.totality Ordered.Law.order.transitivity x a).
@@ -1461,7 +1465,7 @@ Qed.
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : \List.Plus[A]),
-      get.maximum x \in x.
+      Proposition.BelongsTo (get.maximum x) x.
 Proof.
   intros A E R O x.
   ipso (getting.maximum.under.membership (\precedes_or_equal_to) x).
@@ -1510,7 +1514,7 @@ Theorem bound
       (\forall (a : A) (b : A) (c : A),
         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
       \forall (x : \List.Plus[A]) (a : A),
-        a \in x -> ordering (get.minimum.under ordering x) a = true.
+        Proposition.BelongsTo a x -> ordering (get.minimum.under ordering x) a = true.
 Proof.
   intros A ordering total transitive x.
   match x with | b | b x' by IH end by Plus.induction.
@@ -1536,7 +1540,7 @@ Qed.
 (* List.Plus.Law.getting.minimum.under.membership *)
 Theorem membership
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.Plus[A]),
-      get.minimum.under ordering x \in x.
+      Proposition.BelongsTo (get.minimum.under ordering x) x.
 Proof.
   intros A ordering x.
   match x with | b | b x' by IH end by Plus.induction; try? [quod idem est].
@@ -1552,7 +1556,7 @@ End under. (* List.Plus.Law.getting.minimum.under *)
 Theorem bound
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : \List.Plus[A]) (a : A),
-      a \in x -> ((get.minimum x) \precedes_or_equal_to a) = true.
+      Proposition.BelongsTo a x -> ((get.minimum x) \precedes_or_equal_to a) = true.
 Proof.
   intros A E R O x a.
   ipso (getting.minimum.under.bound Ordered.Law.order.totality Ordered.Law.order.transitivity x a).
@@ -1562,7 +1566,7 @@ Qed.
 Theorem membership
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : \List.Plus[A]),
-      get.minimum x \in x.
+      Proposition.BelongsTo (get.minimum x) x.
 Proof.
   intros A E R O x.
   ipso (getting.minimum.under.membership (\precedes_or_equal_to) x).
@@ -1688,7 +1692,7 @@ Qed.
 (* List.Plus.Law.conversion.membership *)
 Theorem membership
   : \forall {A : \Universe} (a : A) (x : \List.Plus[A]),
-      a \in x \Biconditional a \in (x \into \List[A]).
+      Proposition.BelongsTo a x \Biconditional List.Proposition.BelongsTo a (x \into \List[A]).
 Proof.
   intros A a x.
   match x with | b | b x' by IH end by Plus.induction.
