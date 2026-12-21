@@ -4,11 +4,20 @@
 
 From Principia Require Import Relation.Closure.
 
-Example relation_closure_delivers
+Example relation_closure_delivers_specification
   : forall (A : Type) (R : A -> A -> Prop) (x : A) (y : A),
-      Closure.Reflexive R x y = (x = y \/ R x y)
-  := fun (A : Type) (R : A -> A -> Prop) (x : A) (y : A) .
-      Identity.reflexivity (Closure.Reflexive R x y).
+      Closure.Reflexive R x y <-> x = y \/ R x y
+  := fun (A : Type) (R : A -> A -> Prop) . Closure.Reflexive.Law.specification.
+
+Example relation_closure_delivers_same
+  : forall (A : Type) (R : A -> A -> Prop) (x : A) (y : A), x = y -> Closure.Reflexive R x y
+  := fun (A : Type) (R : A -> A -> Prop) (x : A) (y : A) (e : x = y) .
+      Closure.Reflexive.Same e.
+
+Example relation_closure_delivers_step
+  : forall (A : Type) (R : A -> A -> Prop) (x : A) (y : A), R x y -> Closure.Reflexive R x y
+  := fun (A : Type) (R : A -> A -> Prop) (x : A) (y : A) (r : R x y) .
+      Closure.Reflexive.Step r.
 
 Example relation_closure_delivers_order_classes
   : forall (A : Type) (R : A -> A -> Prop),

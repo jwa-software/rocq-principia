@@ -336,7 +336,6 @@ Theorem refutation
     Ordered.precedes m n = false \Biconditional Closure.Reflexive R n m.
 Proof.
   intros A E R O m n.
-  unfold Closure.Reflexive in |- *.
   divide et impera.
   - intro f.
     match (Ordered.trichotomy m n) with | less | rest end.
@@ -344,8 +343,8 @@ Proof.
       leibniz t in f.
       ex f quodlibet.
     + match rest with | same | greater end.
-      * ipso ((symm same) \disj _).
-      * ipso (_ \disj greater).
+      * ipso (Closure.Reflexive.Same (symm same)).
+      * ipso (Closure.Reflexive.Step greater).
   - intro h.
     match (Ordered.precedes m n) with | | end |- t.
     + let proof less := modus aequans (Ordered.reflection m n), t.
@@ -523,14 +522,13 @@ Proof.
   modus aequans (order.reflection m n), mn |- mn'.
   lemma facto : Closure.Reflexive R l n.
   {
-    unfold Closure.Reflexive in lm', mn' |- *.
     match lm' with | e | below end.
     - leibniz e in |- *.
       ipso mn'.
     - match mn' with | e | above end.
       + leibniz (symm e) in |- *.
-        disj _, below.
-      + disj _, (Ordered.transitivity l m n below above).
+        ipso (Closure.Reflexive.Step below).
+      + ipso (Closure.Reflexive.Step (Ordered.transitivity l m n below above)).
   }
   ipso (modus aequans (order.reflection l n), facto).
 Qed.
@@ -609,10 +607,8 @@ Proof.
   - let proof less := modus aequans (Ordered.reflection n m), c.
     divide et impera.
     + intro e.
-      unfold Closure.Reflexive in |- *.
-      ipso ((symm e) \disj _).
+      ipso (Closure.Reflexive.Same (symm e)).
     + intro h.
-      unfold Closure.Reflexive in h.
       match h with | same | greater end.
       * ipso (symm same).
       * ex (Ordered.irreflexivity n (Ordered.transitivity n m n less greater)) quodlibet.
@@ -636,10 +632,9 @@ Lemma projection
 Proof.
   intros A E R O l r.
   unfold min in |- *.
-  unfold Closure.Reflexive in |- *.
   match (Ordered.precedes r l) with | | end |- c.
-  - ipso (_ \disj (modus aequans (Ordered.reflection r l), c)).
-  - ipso ((refl l) \disj _).
+  - ipso (Closure.Reflexive.Step (modus aequans (Ordered.reflection r l), c)).
+  - ipso (Closure.Reflexive.Same (refl l)).
 Qed.
 
 End left. (* Ordered.Law.minimum.left *)
@@ -658,8 +653,7 @@ Proof.
   intros A E R O l r.
   unfold min in |- *.
   match (Ordered.precedes r l) with | | end |- c.
-  - unfold Closure.Reflexive in |- *.
-    ipso ((refl r) \disj _).
+  - ipso (Closure.Reflexive.Same (refl r)).
   - ipso (modus aequans (order.strict.refutation r l), c).
 Qed.
 
@@ -806,10 +800,8 @@ Proof.
   - let proof less := modus aequans (Ordered.reflection m n), c.
     divide et impera.
     + intro e.
-      unfold Closure.Reflexive in |- *.
-      ipso (e \disj _).
+      ipso (Closure.Reflexive.Same e).
     + intro h.
-      unfold Closure.Reflexive in h.
       match h with | same | greater end.
       * ipso same.
       * ex (Ordered.irreflexivity m (Ordered.transitivity m n m less greater)) quodlibet.
@@ -834,8 +826,7 @@ Proof.
   intros A E R O l r.
   unfold max in |- *.
   match (Ordered.precedes l r) with | | end |- c.
-  - unfold Closure.Reflexive in |- *.
-    ipso ((refl r) \disj _).
+  - ipso (Closure.Reflexive.Same (refl r)).
   - ipso (modus aequans (order.strict.refutation l r), c).
 Qed.
 
@@ -869,10 +860,9 @@ Lemma injection
 Proof.
   intros A E R O l r.
   unfold max in |- *.
-  unfold Closure.Reflexive in |- *.
   match (Ordered.precedes l r) with | | end |- c.
-  - ipso (_ \disj (modus aequans (Ordered.reflection l r), c)).
-  - ipso ((refl l) \disj _).
+  - ipso (Closure.Reflexive.Step (modus aequans (Ordered.reflection l r), c)).
+  - ipso (Closure.Reflexive.Same (refl l)).
 Qed.
 
 Module distributivity. (* Ordered.Law.maximum.left.distributivity *)

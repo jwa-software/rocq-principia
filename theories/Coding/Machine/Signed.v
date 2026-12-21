@@ -1053,7 +1053,7 @@ Proof.
       : ((carry \into \Nat0.Fast) \add u <= (modulus \into \Nat0.Fast))%nat0_fast.
     {
       match carry with | Zero | One end.
-      - disj _, left.
+      - ipso (Closure.Reflexive.Step left).
       - lemma facto
           : (1 \add W.represent.nat0.fast a <= (modulus \into \Nat0.Fast))%nat0_fast.
         {
@@ -1112,7 +1112,7 @@ Proof.
     : ((borrow \into \Nat0.Fast) \add v <= (modulus \into \Nat0.Fast))%nat0_fast.
   {
     match borrow with | Zero | One end.
-    - disj _, right.
+    - ipso (Closure.Reflexive.Step right).
     - lemma facto
         : (1 \add W.represent.nat0.fast b <= (modulus \into \Nat0.Fast))%nat0_fast.
       {
@@ -2165,10 +2165,10 @@ Proof.
     match (Ordered.trichotomy (p \into \Nat0.Fast) (half \into \Nat0.Fast)) with
     | below | rest end.
     + unfold Nat0.Fast.Proposition.LessThanOrEqualTo in |- *.
-      disj _, below.
+      ipso (Closure.Reflexive.Step below).
     + match rest with | same | above end.
       * unfold Nat0.Fast.Proposition.LessThanOrEqualTo in |- *.
-        disj same, _.
+        ipso (Closure.Reflexive.Same same).
       * lemma double : ((half \into \Nat0.Fast) \add (half \into \Nat0.Fast) = (modulus \into \Nat0.Fast)).
         {
           ipso Law1.half_doubling.
@@ -2500,7 +2500,7 @@ Proof.
     + lemma bounded : ((q \into \Nat0.Fast) <= (half \into \Nat0.Fast))%nat0_fast.
       {
         unfold Nat0.Fast.Proposition.LessThanOrEqualTo in |- *.
-        disj _, b.
+        ipso (Closure.Reflexive.Step b).
       }
       ipso (interpretation2.retraction.negative q bounded).
   - ipso origin.
@@ -2587,7 +2587,7 @@ Proof.
           - leibniz same in b.
             ipso b.
           - unfold Nat0.Fast.Proposition.LessThanOrEqualTo in |- *.
-            ipso (_ \disj (Closure.Reflexive.Law.left.absorption b smaller)).
+            ipso (Closure.Reflexive.Step (Closure.Reflexive.Law.left.absorption b smaller)).
         }
         ipso (interpretation2.retraction.negative q bounded).
     - ipso origin.
@@ -2728,7 +2728,7 @@ Proof.
       + lemma bounded : ((q \into \Nat0.Fast) <= (half \into \Nat0.Fast))%nat0_fast.
         {
           unfold Nat0.Fast.Proposition.LessThanOrEqualTo in |- *.
-          ipso (_ \disj (Closure.Reflexive.Law.left.absorption b r)).
+          ipso (Closure.Reflexive.Step (Closure.Reflexive.Law.left.absorption b r)).
         }
         ipso (interpretation2.retraction.negative q bounded).
   }
@@ -2764,7 +2764,7 @@ Proof.
   lemma bounded : ((d \into \Nat0.Fast) <= (half \into \Nat0.Fast))%nat0_fast.
   {
     unfold Nat0.Fast.Proposition.LessThanOrEqualTo in |- *.
-    disj _, r.
+    ipso (Closure.Reflexive.Step r).
   }
   lemma facto
     : (\into Bin.Signed) \map (modulo x y) = Some ((x \into Bin.Signed) \modulo d).
@@ -2939,10 +2939,7 @@ End strict. (* Signed.Model.Law.order.strict *)
 Theorem specification : \forall (x : T) (y : T), x <= y \Biconditional x = y \Disjunction x < y.
 Proof.
   intros x y.
-  divide et impera.
-  - ut supra.
-  - intro h.
-    ipso h.
+  ipso (Closure.Reflexive.Law.specification x y).
 Qed.
 
 End order. (* Signed.Model.Law.order *)
@@ -3270,7 +3267,7 @@ Proof.
   let proof positive := maximum.positivity.
   mutatis mutandis (Bin.Signed -> \Integer) in positive |- *.
   ipso
-    (_ \disj
+    (Closure.Reflexive.Step
       (Integer.Law.order.strict.transitivity (Integer.Law.order.sign.negativity _) positive)).
 Qed.
 
@@ -3351,7 +3348,7 @@ Proof.
           ipso facto.
         }
         leibniz facto in |- *.
-        ipso ((refl (Bin.Signed.Negative p)) \disj _).
+        ipso (Closure.Reflexive.Same (refl (Bin.Signed.Negative p))).
       * lemma facto : (Bin.Signed.Negative half < Bin.Signed.Negative p)%b.
         {
           mutatis mutandis (Bin.Signed -> \Integer), (\Nat0.Fast -> \Nat0) in smaller |- *.
@@ -3359,20 +3356,20 @@ Proof.
             := modus aequans (Integer.Law.order.embedding.preservation _ _), smaller.
           ipso (modus aequans (Integer.Law.order.negation.strict.reversal _ _), lifted).
         }
-        disj _, facto.
+        ipso (Closure.Reflexive.Step facto).
     + let proof positive := maximum.positivity.
       mutatis mutandis (Bin.Signed -> \Integer) in positive |- *.
-      ipso (_ \disj
+      ipso (Closure.Reflexive.Step
             (Integer.Law.order.strict.transitivity (Integer.Law.order.sign.negativity _)
               positive)).
   - divide et impera.
     + mutatis mutandis (Bin.Signed -> \Integer) in |- *.
-      ipso (_ \disj (Integer.Law.order.sign.negativity _)).
-    + ipso (_ \disj maximum.positivity).
+      ipso (Closure.Reflexive.Step (Integer.Law.order.sign.negativity _)).
+    + ipso (Closure.Reflexive.Step maximum.positivity).
   - let proof b := conversion.boundedness.positive x p e.
     divide et impera.
     + mutatis mutandis (Bin.Signed -> \Integer) in |- *.
-      ipso (_ \disj
+      ipso (Closure.Reflexive.Step
             (Integer.Law.order.strict.transitivity
               (Integer.Law.order.sign.negativity _) (Integer.Law.order.sign.positivity _))).
     + lemma facto : (Bin.Signed.Positive p < (max \into Bin.Signed) \add 1)%b.
@@ -3871,7 +3868,7 @@ Proof.
           ipso facto.
         }
         leibniz facto in |- *.
-        ipso ((refl (p \into \Nat0.Fast)) \disj _).
+        ipso (Closure.Reflexive.Same (refl (p \into \Nat0.Fast))).
       + mutatis mutandis (Bin.Signed -> \Integer), (\Nat0.Fast -> \Nat0) in smaller |- *.
         leibniz
           -> (Nat0.Fast.Law.conversion.from.nat.fast.computation p),
@@ -3899,7 +3896,7 @@ Proof.
           -> (symm (Integer.Law.conversion.from.nat.factorization (p \into \Nat))),
           -> (symm (Integer.Law.conversion.from.nat.factorization (half \into \Nat)))
           in reversed.
-        ipso (_ \disj
+        ipso (Closure.Reflexive.Step
                 (modus aequans (Integer.Law.order.embedding.preservation _ _), reversed)).
     }
     ipso (interpretation.retraction.negative p b).
@@ -4011,7 +4008,7 @@ Proof.
         same,
         folded
         in |- *.
-      ipso ((refl (Bin.Signed.Negative half)) \disj _).
+      ipso (Closure.Reflexive.Same (refl (Bin.Signed.Negative half))).
     + lemma lowered
         : ((half \into Bin.Signed) \sub (modulus \into Bin.Signed)
           < s \sub (modulus \into Bin.Signed))%b.
@@ -4020,7 +4017,7 @@ Proof.
         ipso (Integer.Law.order.subtraction.left.monotonicity _ _ _ smaller).
       }
       leibniz folded in lowered.
-      disj _, lowered.
+      ipso (Closure.Reflexive.Step lowered).
   }
   (* [(modulus \add half) \sub modulus] is [half]. *)
   lemma restored
@@ -4105,7 +4102,7 @@ Proof.
       -> (Bin.Signed.Law.addition.commutativity (modulus \into Bin.Signed) s),
       -> folded
       in raised.
-    disj _, raised.
+    ipso (Closure.Reflexive.Step raised).
   }
   (* [(\negate half) \add (half \add half)] regrouped. *)
   lemma unfolded
@@ -4458,7 +4455,7 @@ Proof.
   leibniz maximum.specification in max_below.
   lemma max_at_most : ((max \into Bin.Signed) <= (half \into Bin.Signed))%b.
   {
-    disj _, max_below.
+    ipso (Closure.Reflexive.Step max_below).
   }
   lemma modulus_below : ((modulus \into Bin.Signed) < (beyond \into Bin.Signed))%b.
   {
@@ -4510,7 +4507,7 @@ Proof.
             <= (max \into Bin.Signed))%b.
       {
         leibniz (symm same) in |- *.
-        ipso (ordered \conj ((refl (max \into Bin.Signed)) \disj _)).
+        ipso (ordered \conj (Closure.Reflexive.Same (refl (max \into Bin.Signed)))).
       }
       ex (outside inside) quodlibet.
     + match
@@ -4533,10 +4530,10 @@ Proof.
           {
             match remainder with | same | over end.
             - leibniz same in |- *.
-              ipso ((refl (Bin.Signed.Negative half)) \disj _).
-            - disj _, over.
+              ipso (Closure.Reflexive.Same (refl (Bin.Signed.Negative half))).
+            - ipso (Closure.Reflexive.Step over).
           }
-          ipso (low \conj (_ \disj under)).
+          ipso (low \conj (Closure.Reflexive.Step under)).
         }
         ex (outside inside) quodlibet.
 Qed.
@@ -4807,7 +4804,7 @@ Proof.
               <= (max \into Bin.Signed))%b.
         {
           leibniz (symm same) in |- *.
-          ipso (ordered \conj ((refl (max \into Bin.Signed)) \disj _)).
+          ipso (ordered \conj (Closure.Reflexive.Same (refl (max \into Bin.Signed)))).
         }
         ipso inside.
       * match (Ordered.trichotomy ((x \into Bin.Signed) \sub (y \into Bin.Signed))
@@ -4849,7 +4846,7 @@ Proof.
               -> (Bin.Signed.Law.addition.commutativity (modulus \into Bin.Signed)
                 ((x \into Bin.Signed) \sub (y \into Bin.Signed)))
               in raised.
-            disj _, raised.
+            ipso (Closure.Reflexive.Step raised).
           }
           match (bit.sign (x \sub y)) with | Zero | One end |- sr.
           ++
@@ -4927,10 +4924,10 @@ Proof.
               match remainder with | same | over end.
               ++
                 leibniz same in |- *.
-                ipso ((refl (Bin.Signed.Negative half)) \disj _).
-              ++ disj _, over.
+                ipso (Closure.Reflexive.Same (refl (Bin.Signed.Negative half))).
+              ++ ipso (Closure.Reflexive.Step over).
             }
-            ipso (low \conj (_ \disj under)).
+            ipso (low \conj (Closure.Reflexive.Step under)).
           }
           ipso inside.
   - intro r.
@@ -5119,7 +5116,7 @@ Proof.
     + intro e.
       let proof q := modus aequans equal, (refl Comparison.Equal).
       leibniz q in |- *.
-      ipso (((refl (Bin.Signed.Negative half)) \disj _) \conj ordered).
+      ipso ((Closure.Reflexive.Same (refl (Bin.Signed.Negative half))) \conj ordered).
     + intro r.
       quod idem est.
   - let proof g := modus aequans above, (refl Comparison.Greater).
@@ -5129,12 +5126,12 @@ Proof.
       with | Less | Equal | Greater end |- d.
     + divide et impera.
       * intro e.
-        ipso ((_ \disj g) \conj (_ \disj (modus aequans under, (refl Comparison.Less)))).
+        ipso ((Closure.Reflexive.Step g) \conj (Closure.Reflexive.Step (modus aequans under, (refl Comparison.Less)))).
       * intro r.
         quod idem est.
     + divide et impera.
       * intro e.
-        ipso ((_ \disj g) \conj ((modus aequans top, (refl Comparison.Equal)) \disj _)).
+        ipso ((Closure.Reflexive.Step g) \conj (Closure.Reflexive.Same (modus aequans top, (refl Comparison.Equal)))).
       * intro r.
         quod idem est.
     + divide et impera.
@@ -5308,7 +5305,7 @@ Proof.
       mutatis mutandis (Bin.Signed -> \Integer) in high |- *.
       ipso (Integer.Law.order.negation.reversal _ _ high).
     }
-    ipso (_ \disj (Closure.Reflexive.Law.right.absorption negated_below reversed)).
+    ipso (Closure.Reflexive.Step (Closure.Reflexive.Law.right.absorption negated_below reversed)).
   }
   lemma negated_high : (\negate (x \into Bin.Signed) <= (max \into Bin.Signed))%b.
   {
@@ -5403,7 +5400,7 @@ Proof.
       mutatis mutandis (Bin.Signed -> \Integer), (\Nat.Fast -> \Nat) in |- *.
       ipso (Integer.Law.order.incrementation.extensivity _).
     }
-    ipso (_ \disj (Closure.Reflexive.Law.left.absorption low raised)).
+    ipso (Closure.Reflexive.Step (Closure.Reflexive.Law.left.absorption low raised)).
   }
   lemma raised_high : ((x \into Bin.Signed) \add 1 <= (max \into Bin.Signed))%b.
   {
@@ -5527,7 +5524,7 @@ Proof.
         same,
         restored
         in |- *.
-      ipso ((refl (Bin.Signed.Negative half)) \disj _).
+      ipso (Closure.Reflexive.Same (refl (Bin.Signed.Negative half))).
     - lemma lowered
         : (Bin.Signed.Negative half \add 1 \sub 1 < (x \into Bin.Signed) \sub 1)%b.
       {
@@ -5535,7 +5532,7 @@ Proof.
         ipso (Integer.Law.order.subtraction.left.monotonicity _ _ _ smaller).
       }
       leibniz restored in lowered.
-      disj _, lowered.
+      ipso (Closure.Reflexive.Step lowered).
   }
   lemma lowered_high : ((x \into Bin.Signed) \sub 1 <= (max \into Bin.Signed))%b.
   {
@@ -5544,7 +5541,7 @@ Proof.
       mutatis mutandis (Bin.Signed -> \Integer), (\Nat.Fast -> \Nat) in |- *.
       ipso (Integer.Law.order.decrementation.extensivity _).
     }
-    ipso (_ \disj (Closure.Reflexive.Law.right.absorption lowered high)).
+    ipso (Closure.Reflexive.Step (Closure.Reflexive.Law.right.absorption lowered high)).
   }
   ipso
     (wrapping.retraction ((x \into Bin.Signed) \sub 1)%b (lowered_low \conj lowered_high)).

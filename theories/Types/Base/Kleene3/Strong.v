@@ -175,7 +175,7 @@ Proof.
     match v2 with | true | unknown | false end;
     unfold (_ <= _) in |- *;
     unfold (\not _), (_ \or _), (_ \and _) in |- *;
-    try [ipso (_ \disj \verum) | ipso ((refl Kleene3.unknown) \disj _)].
+    try [ipso (Closure.Reflexive.Step \verum) | ipso (Closure.Reflexive.Same (refl Kleene3.unknown))].
 Qed.
 
 End not. (* Kleene3.Strong.Law.not *)

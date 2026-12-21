@@ -696,7 +696,7 @@ Proof.
       : ((carry \into \Nat0.Fast) \add u <= (modulus \into \Nat0.Fast))%nat0_fast.
     {
       match carry with | Zero | One end.
-      - disj _, left.
+      - ipso (Closure.Reflexive.Step left).
       - lemma facto
           : (1 \add W.represent.nat0.fast a <= (modulus \into \Nat0.Fast))%nat0_fast.
         {
@@ -753,7 +753,7 @@ Proof.
     : ((borrow \into \Nat0.Fast) \add v <= (modulus \into \Nat0.Fast))%nat0_fast.
   {
     match borrow with | Zero | One end.
-    - disj _, right.
+    - ipso (Closure.Reflexive.Step right).
     - lemma facto
         : (1 \add W.represent.nat0.fast b <= (modulus \into \Nat0.Fast))%nat0_fast.
       {
@@ -1300,10 +1300,7 @@ End strict. (* Unsigned.Model.Law.order.strict *)
 Theorem specification : \forall (x : T) (y : T), x <= y \Biconditional x = y \Disjunction x < y.
 Proof.
   intros x y.
-  divide et impera.
-  - ut supra.
-  - intro h.
-    ipso h.
+  ipso (Closure.Reflexive.Law.specification x y).
 Qed.
 
 End order. (* Unsigned.Model.Law.order *)
@@ -1420,8 +1417,8 @@ Proof.
   intros x y h.
   match (modus aequans (order.specification x y), h) with | e | smaller end.
   - leibniz e in |- *.
-    ipso ((refl (y \into \Nat0.Fast)) \disj _).
-  - ipso (_ \disj (modus aequans (order.strict.specification x y), smaller)).
+    ipso (Closure.Reflexive.Same (refl (y \into \Nat0.Fast))).
+  - ipso (Closure.Reflexive.Step (modus aequans (order.strict.specification x y), smaller)).
 Qed.
 
 (* The order of the values is the order of the type. *)
@@ -1478,14 +1475,14 @@ Proof.
   lemma low : (0 <= (x \into \Nat0.Fast))%nat0_fast.
   {
     match (x \into \Nat0.Fast) with | | p end.
-    - ipso ((refl 0%nat0_fast) \disj _).
+    - ipso (Closure.Reflexive.Same (refl 0%nat0_fast)).
     - lemma facto : (0 < Nat0.Fast.Positive p)%nat0_fast.
       {
         unfold Nat0.Fast.Proposition.LessThan in |- *.
         exists p.
         quod idem est.
       }
-      disj _, facto.
+      ipso (Closure.Reflexive.Step facto).
   }
   leibniz (symm conversion.zero) in low.
   ipso (reflection Zero x low).

@@ -50,6 +50,12 @@ Example relation_all_delivers_induced_rules
   := fun (A : Type) (B : Type) (f : A -> B) (R : B -> B -> Prop) (y : A) (x : A) .
       Induced.Law.introduction \conj Induced.Law.elimination.
 
+Example relation_all_delivers_induced_constructor
+  : forall (A : Type) (B : Type) (R : B -> B -> Prop) (f : A -> B) (y : A) (x : A),
+      R (f y) (f x) -> Induced R f y x
+  := fun (A : Type) (B : Type) (R : B -> B -> Prop) (f : A -> B) (y : A) (x : A)
+      (r : R (f y) (f x)) . Induced.introduction r.
+
 Example relation_all_delivers_induction_step_proposition_extensional
   : forall (A : Type) (R : A -> A -> Prop) (P : A -> Type) (step : Induction.Step R P),
       Induction.Step.Proposition.Extensional step -> Verum

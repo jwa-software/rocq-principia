@@ -1834,10 +1834,10 @@ Lemma context
       -> \forall (x : Lambda) (y : Lambda), Proposition.Reduction x y -> Proposition.Reduction (F x) (F y).
 Proof.
   intros F c x y h.
-  apply \delta-reduction Proposition.Reduction, Closure.Reflexive to h |- *.
+  apply \delta-reduction Proposition.Reduction to h |- *.
   apply \beta-reduction to h |- *.
   match h with | e | chain end.
-  - ipso ((congru F, e) \disj _).
+  - ipso (Closure.Reflexive.Same (congru F, e)).
   - let proof facto
       := Closure.Transitive.induction Lambda Step
         (\fun (a : Lambda) (b : Lambda) . Closure.Transitive Step (F a) (F b))
@@ -1847,7 +1847,7 @@ Proof.
             (IH : Closure.Transitive Step (F b) (F d)) .
           Closure.Transitive.Extension Step (F a) (F b) (F d) (c a b s) IH)
         x y chain.
-    disj _, facto.
+    ipso (Closure.Reflexive.Step facto).
 Qed.
 
 Module congruence. (* Lambda.Law.reduction.congruence *)
@@ -1923,7 +1923,7 @@ Proof.
         -> \forsome (w : Lambda), Proposition.Reduction y w \Conjunction Parallel z w.
   {
     intros x z r.
-    apply \delta-reduction Proposition.Reduction, Closure.Reflexive to r.
+    apply \delta-reduction Proposition.Reduction to r.
     apply \beta-reduction to r.
     match r with | e | chain end.
     - intros y p.
@@ -1974,7 +1974,7 @@ Proof.
           base more x z chain.
       ipso facto.
   }
-  apply \delta-reduction Proposition.Reduction, Closure.Reflexive to h.
+  apply \delta-reduction Proposition.Reduction to h.
   apply \beta-reduction to h.
   match h with | e | chain end.
   - exists v.
@@ -2798,7 +2798,7 @@ Theorem reduction
       Typing c t a -> Proposition.Reduction t u -> Typing c u a.
 Proof.
   intros c t u a h k.
-  apply \delta-reduction Proposition.Reduction, Closure.Reflexive to k.
+  apply \delta-reduction Proposition.Reduction to k.
   apply \beta-reduction to k.
   match k with | e | chain end.
   - leibniz (symm e) in |- *.

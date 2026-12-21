@@ -1418,8 +1418,8 @@ Proof.
   intros x y z h.
   match h with | e | smaller end.
   - leibniz e in |- *.
-    ipso ((refl (x \add z)) \disj _).
-  - ipso (_ \disj (addition.order.strict.monotonicity x y z smaller)).
+    ipso (Closure.Reflexive.Same (refl (x \add z))).
+  - ipso (Closure.Reflexive.Step (addition.order.strict.monotonicity x y z smaller)).
 Qed.
 
 Module mixed. (* Integer.Law.addition.order.mixed *)
@@ -1474,7 +1474,7 @@ Proof.
       -> (addition.commutativity d c)
       in s.
     ipso s.
-  - ipso (_ \disj (addition.order.mixed.monotonicity a b c d h smaller)).
+  - ipso (Closure.Reflexive.Step (addition.order.mixed.monotonicity a b c d h smaller)).
 Qed.
 
 End order. (* Integer.Law.addition.order *)
@@ -1763,8 +1763,8 @@ Proof.
   intros x y h.
   match h with | e | smaller end.
   - leibniz e in |- *.
-    ipso ((refl (\negate y)) \disj _).
-  - ipso (_ \disj (modus aequans (order.negation.strict.reversal x y), smaller)).
+    ipso (Closure.Reflexive.Same (refl (\negate y))).
+  - ipso (Closure.Reflexive.Step (modus aequans (order.negation.strict.reversal x y), smaller)).
 Qed.
 
 End negation. (* Integer.Law.order.negation *)
@@ -1890,7 +1890,7 @@ Proof.
     unfold ( _ < _ ) in h.
     match h with | k e end.
     match k with | One | Successor j end.
-    + disj e, _.
+    + ipso (Closure.Reflexive.Same e).
     + lemma facto : (x \add (+ Nat.One)) \add (+ j) = y.
       {
         leibniz (addition.associativity x (+ Nat.One) (+ j)) in |- *.
@@ -1902,7 +1902,7 @@ Proof.
         exists j.
         ipso facto.
       }
-      disj _, later.
+      ipso (Closure.Reflexive.Step later).
   - intro h.
     match h with | e | later end.
     + leibniz (symm e) in |- *.
@@ -1954,12 +1954,12 @@ Proof.
   - intro h.
     match (modus aequans (order.incrementation.specification x (y \add (+ Nat.One))), h)
       with | e | smaller end.
-    + ipso ((addition.right.cancellation e) \disj _).
+    + ipso (Closure.Reflexive.Same (addition.right.cancellation e)).
     + leibniz
         -> (addition.commutativity x (+ Nat.One)),
         -> (addition.commutativity y (+ Nat.One))
         in smaller.
-      ipso (_ \disj (addition.order.strict.cancellation (+ Nat.One) x y smaller)).
+      ipso (Closure.Reflexive.Step (addition.order.strict.cancellation (+ Nat.One) x y smaller)).
   - intro h.
     match h with | e | smaller end.
     + leibniz e in |- *.
@@ -2010,8 +2010,8 @@ Theorem nonnegativity : \forall (n : \Nat0), 0 <= (n \into \Integer).
 Proof.
   intro n.
   match n with | | p end.
-  - ipso ((refl 0) \disj _).
-  - ipso (_ \disj (order.sign.positivity p)).
+  - ipso (Closure.Reflexive.Same (refl 0)).
+  - ipso (Closure.Reflexive.Step (order.sign.positivity p)).
 Qed.
 
 End embedding. (* Integer.Law.order.embedding *)
@@ -2286,11 +2286,11 @@ Proof.
       -> (multiplication.left.annihilation m),
       -> (multiplication.left.annihilation n)
       in |- *.
-    ipso ((refl 0) \disj _).
+    ipso (Closure.Reflexive.Same (refl 0)).
   - match h with | e | smaller end.
     + leibniz e in |- *.
-      ipso ((refl (k \mul n)) \disj _).
-    + ipso (_ \disj
+      ipso (Closure.Reflexive.Same (refl (k \mul n))).
+    + ipso (Closure.Reflexive.Step
               (multiplication.left.order.strict.monotonicity k m n positive smaller)).
 Qed.
 
@@ -3628,8 +3628,8 @@ Proof.
         exists p.
         ipso (addition.left.inverse (+ p)).
       }
-      ipso (_ \disj below).
-    + ipso ((refl 0) \disj _).
+      ipso (Closure.Reflexive.Step below).
+    + ipso (Closure.Reflexive.Same (refl 0)).
     + ex e quodlibet.
   - intro h.
     unfold ( _ <= _ ) in h.

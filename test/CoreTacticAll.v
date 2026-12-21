@@ -2331,7 +2331,7 @@ Proof.
   intros a b h.
   mutatis mutandis (Nat.Fast -> Nat) in &h |- *.
   unfold Nat.Proposition.LessThanOrEqualTo in |- *.
-  disj _, &h.
+  ipso (Closure.Reflexive.Step &h).
 Qed.
 
 Example core_tactic_all_delivers_mutatis_mutandis_through_several_operations

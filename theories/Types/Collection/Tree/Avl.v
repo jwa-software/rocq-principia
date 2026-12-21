@@ -994,8 +994,7 @@ Proof.
   intros n.
   lemma r : Closure.Reflexive Nat0.Fast.Proposition.LessThan n (\increment n).
   {
-    unfold Closure.Reflexive in |- *.
-    ipso (_ \disj (incrementation_order_extensivity n)).
+    ipso (Closure.Reflexive.Step (incrementation_order_extensivity n)).
   }
   ipso (modus aequans (Ordered.Law.maximum.specification (\increment n) n), r).
 Qed.
@@ -4187,7 +4186,7 @@ Proof.
       := modus aequans
         (Ordered.Law.comparison.strict.transposition.specification (\increment z) w), c.
     let proof wz := incrementation_order_discreteness w z g.
-    unfold (_ <= _), Closure.Reflexive in wz, le.
+    unfold (_ <= _) in wz, le.
     match wz with | e | s end.
     + disj e, _.
     + match le with | e' | s' end.
@@ -4209,20 +4208,20 @@ Proof.
   let proof g' := incrementation_order_discreteness (\increment z) (\max x y) g.
   lemma zm : z < (\max) x y.
   {
-    unfold (_ <= _), Closure.Reflexive in g'.
+    unfold (_ <= _) in g'.
     match g' with | e | s end.
     - leibniz (symm e) in |- *.
       ipso (incrementation_order_extensivity z).
     - let proof zz := incrementation_order_extensivity z.
       ipso (Ordered.transitivity z (\increment z) (\max x y) zz s).
   }
-  unfold (_ <= _), Closure.Reflexive in |- *.
+  unfold (_ <= _) in |- *.
   match rel with | e | rel' end.
   - leibniz
       -> e,
       -> (Ordered.Law.maximum.idempotence y)
       in zm.
-    disj _, zm.
+    ipso (Closure.Reflexive.Step zm).
   - match rel' with | e | e end.
     + leibniz e in zm.
       let proof m1 := maximum_incrementation_left y.
@@ -4234,7 +4233,7 @@ Proof.
       let proof m2 := maximum_incrementation_right x.
       leibniz m2 in zm.
       leibniz (symm e) in zm.
-      disj _, zm.
+      ipso (Closure.Reflexive.Step zm).
 Qed.
 
 (* Heights two apart are none of equal and one apart. *)
@@ -5178,8 +5177,8 @@ Proof.
       := modus aequans (Ordered.Law.comparison.strict.specification (height l) (height r)), c.
     lemma le : height l <= height r.
     {
-      unfold (_ <= _), Closure.Reflexive in |- *.
-      disj _, g.
+      unfold (_ <= _) in |- *.
+      ipso (Closure.Reflexive.Step g).
     }
     let proof m := modus aequans (Ordered.Law.maximum.specification (height r) (height l)), le.
     leibniz
@@ -5191,8 +5190,8 @@ Proof.
       := modus aequans (Ordered.Law.comparison.equality.specification (height l) (height r)), c.
     lemma le : height r <= height l.
     {
-      unfold (_ <= _), Closure.Reflexive in |- *.
-      ipso ((symm e) \disj _).
+      unfold (_ <= _) in |- *.
+      ipso (Closure.Reflexive.Same (symm e)).
     }
     let proof m := modus aequans (Ordered.Law.maximum.specification (height l) (height r)), le.
     leibniz m in |- *.
@@ -5202,8 +5201,8 @@ Proof.
           (Ordered.Law.comparison.strict.transposition.specification (height l) (height r)), c.
     lemma le : height r <= height l.
     {
-      unfold (_ <= _), Closure.Reflexive in |- *.
-      disj _, g.
+      unfold (_ <= _) in |- *.
+      ipso (Closure.Reflexive.Step g).
     }
     let proof m := modus aequans (Ordered.Law.maximum.specification (height l) (height r)), le.
     leibniz m in |- *.
@@ -6490,7 +6489,6 @@ Lemma closure_exclusion
 Proof.
   intros K E R O x y g.
   unfold (\neg _) in |- *.
-  unfold Closure.Reflexive in |- *.
   intro d.
   match d with | e | g' end.
   - leibniz e in g.
@@ -6510,10 +6508,9 @@ Proof.
   - ipso g.
   - lemma reflexive : Closure.Reflexive R y x.
     {
-      unfold Closure.Reflexive in |- *.
       match d with | e | g end.
-      * ipso ((symm e) \disj _).
-      * disj _, g.
+      * ipso (Closure.Reflexive.Same (symm e)).
+      * ipso (Closure.Reflexive.Step g).
     }
     ex (n reflexive) quodlibet.
 Qed.
@@ -6584,14 +6581,13 @@ Proof.
               -> Closure.Reflexive R (key x) (key b).
         {
           intros b m.
-          unfold Closure.Reflexive in |- *.
           leibniz (Tree.Avl.Law.conversion.membership.case.recurrence b l x r h) in m.
           match m with | mb | m' end.
           - ex (empty b mb) quodlibet.
           - match m' with | same | mr end.
             + leibniz same in |- *.
-              ipso ((refl (key x)) \disj _).
-            + ipso (_ \disj (above b mr)).
+              ipso (Closure.Reflexive.Same (refl (key x))).
+            + ipso (Closure.Reflexive.Step (above b mr)).
         }
         ipso ((_ \disj ((refl x) \disj _)) \conj least).
       * intro d.
@@ -6622,14 +6618,13 @@ Proof.
           leibniz (Tree.Avl.Law.conversion.membership.case.recurrence b l x r h) in m.
           match m with | mb | m' end.
           - ipso (below' b mb).
-          - unfold Closure.Reflexive in |- *.
-            match m' with | same | mr end.
+          - match m' with | same | mr end.
             + leibniz same in |- *.
-              ipso (_ \disj (below y my)).
+              ipso (Closure.Reflexive.Step (below y my)).
             + let proof yx := below y my.
               let proof xb := above b mr.
               let proof yb := Ordered.transitivity (key y) (key x) (key b) yx xb.
-              disj _, yb.
+              ipso (Closure.Reflexive.Step yb).
         }
         ipso ((my \disj _) \conj least).
       * intro d.
@@ -6725,13 +6720,12 @@ Proof.
               -> Closure.Reflexive R (key b) (key x).
         {
           intros b m.
-          unfold Closure.Reflexive in |- *.
           leibniz (Tree.Avl.Law.conversion.membership.case.recurrence b l x r h) in m.
           match m with | mb | m' end.
-          - ipso (_ \disj (below b mb)).
+          - ipso (Closure.Reflexive.Step (below b mb)).
           - match m' with | same | mr end.
             + leibniz same in |- *.
-              ipso ((refl (key x)) \disj _).
+              ipso (Closure.Reflexive.Same (refl (key x))).
             + ex (empty b mr) quodlibet.
         }
         ipso ((_ \disj ((refl x) \disj _)) \conj greatest).
@@ -6762,14 +6756,12 @@ Proof.
           intros b m.
           leibniz (Tree.Avl.Law.conversion.membership.case.recurrence b l x r h) in m.
           match m with | mb | m' end.
-          - unfold Closure.Reflexive in |- *.
-            let proof facto
+          - let proof facto
               := Ordered.transitivity (key b) (key x) (key y) (below b mb) (above y my).
-            disj _, facto.
+            ipso (Closure.Reflexive.Step facto).
           - match m' with | same | mr end.
-            + unfold Closure.Reflexive in |- *.
-              leibniz same in |- *.
-              ipso (_ \disj (above y my)).
+            + leibniz same in |- *.
+              ipso (Closure.Reflexive.Step (above y my)).
             + ipso (above' b mr).
         }
         ipso ((_ \disj (_ \disj my)) \conj greatest).
@@ -6953,8 +6945,7 @@ Proof.
         := modus aequans (Ordered.Law.comparison.equality.specification k (key x)), c.
       lemma xk : Closure.Reflexive R (key x) k.
       {
-        unfold Closure.Reflexive in |- *.
-        ipso ((symm kx) \disj _).
+        ipso (Closure.Reflexive.Same (symm kx)).
       }
       divide et impera.
       * intro e.
@@ -7009,7 +7000,7 @@ Proof.
                 ex (Ordered.irreflexivity (key x) g) quodlibet.
               + ipso (closure_exclusion k (key b) (higher b mr)).
           }
-          ipso ((_ \disj ((refl x) \disj _)) \conj ((_ \disj xk) \conj beyond)).
+          ipso ((_ \disj ((refl x) \disj _)) \conj ((Closure.Reflexive.Step xk) \conj beyond)).
         --
           intro e.
           modus aequans (IHr or), e |- inner.
@@ -7041,7 +7032,7 @@ Proof.
         match m with | ml | m' end.
         --
           let proof xk' := between x (_ \disj ((refl x) \disj _)) (below a ml).
-          ex (xk' (_ \disj xk)) quodlibet.
+          ex (xk' (Closure.Reflexive.Step xk)) quodlibet.
         --
           match m' with | same | mr end.
           ++
@@ -7194,7 +7185,7 @@ Proof.
               + let proof xb := above b mr.
                 ex (Order.Partial.Strict.Law.asymmetry (key x) (key b) xb g) quodlibet.
           }
-          ipso ((_ \disj ((refl x) \disj _)) \conj ((_ \disj kx) \conj beyond)).
+          ipso ((_ \disj ((refl x) \disj _)) \conj ((Closure.Reflexive.Step kx) \conj beyond)).
         --
           intro e.
           modus aequans (IHl ol), e |- inner.
@@ -7252,13 +7243,12 @@ Proof.
             quod idem est.
           ++
             let proof kx' := between x (_ \disj ((refl x) \disj _)) (above a mr).
-            ex (kx' (_ \disj kx)) quodlibet.
+            ex (kx' (Closure.Reflexive.Step kx)) quodlibet.
     + let proof kx
         := modus aequans (Ordered.Law.comparison.equality.specification k (key x)), c.
       lemma kx' : Closure.Reflexive R k (key x).
       {
-        unfold Closure.Reflexive in |- *.
-        disj kx, _.
+        ipso (Closure.Reflexive.Same kx).
       }
       divide et impera.
       * intro e.

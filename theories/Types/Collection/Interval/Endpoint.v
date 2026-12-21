@@ -157,12 +157,12 @@ Proof.
     match (Ordered.trichotomy a x) : Disjunction with
     | introduction_left l | introduction_right rest
     end.
-    + disj _, l.
+    + ipso (Closure.Reflexive.Step l).
     + match rest : Disjunction with | introduction_left e | introduction_right g end.
-      * disj e, _.
+      * ipso (Closure.Reflexive.Same e).
       * ex (n g) quodlibet.
   - intros h l.
-    match h : Disjunction with | introduction_left e | introduction_right g end.
+    match h with | Same e | Step g end.
     + leibniz e in l.
       ex (Ordered.irreflexivity x l) quodlibet.
     + ex (Ordered.irreflexivity a (Ordered.transitivity a x a g l)) quodlibet.

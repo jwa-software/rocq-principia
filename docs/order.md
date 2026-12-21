@@ -92,7 +92,7 @@ Definition asymmetry_of_strings
 ## Closure.Reflexive
 
 - **The problem.** A strict order gives `<`, and a proof keeps needing `<=` beside it: `n <= n` holds where `n < n` does not. Defining `<=` for each order and proving its laws there repeats one argument once per order.
-- **The definition.** `Closure.Reflexive R x y`, in `theories/Relation/Closure.v`, is `x = y \Disjunction R x y`: `R` with every value put below itself. Every ordered type defines its `<=` so: `Nat0.Proposition.LessThanOrEqualTo` is `Closure.Reflexive Nat0.Proposition.LessThan`.
+- **The definition.** `Closure.Reflexive R x y`, in `theories/Relation/Closure.v`, is `R` with every value put below itself. It is an inductive proposition with two constructors: `Closure.Reflexive.Same e` from `e : x = y`, and `Closure.Reflexive.Step r` from `r : R x y`. A proof takes one apart by `match h with | Same e | Step r end`, and `Closure.Reflexive.Law.specification` states it as `x = y \Disjunction R x y`. Every ordered type defines its `<=` so: `Nat0.Proposition.LessThanOrEqualTo` is `Closure.Reflexive Nat0.Proposition.LessThan`.
 - **What it gives.** The closure of a strict partial order is an `Order.Partial`, and the closure of a strict total order is an `Order.Total`, each by an instance. The laws that mix `<` and `<=`, such as `Closure.Reflexive.Law.left.absorption`, which gives `l < n` from `l <= m` and `m < n`, stand in the same file and serve every ordered type.
 - **What it does not say.** That `R` is an order. Each law asks only for the properties of `R` it uses.
 

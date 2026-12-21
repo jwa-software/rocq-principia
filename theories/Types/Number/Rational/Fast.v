@@ -929,13 +929,13 @@ Proof.
   -
     intro h.
     match h with | e | l end.
-    + ipso ((congru (\into \Rational), e) \disj _).
-    + ipso (_ \disj (modus aequans (conversion.order x y), l)).
+    + ipso (Closure.Reflexive.Same (congru (\into \Rational), e)).
+    + ipso (Closure.Reflexive.Step (modus aequans (conversion.order x y), l)).
   -
     intro h.
     match h with | e | l end.
-    + ipso ((conversion.injectivity e) \disj _).
-    + ipso (_ \disj (modus aequans (conversion.order x y), l)).
+    + ipso (Closure.Reflexive.Same (conversion.injectivity e)).
+    + ipso (Closure.Reflexive.Step (modus aequans (conversion.order x y), l)).
 Qed.
 
 End reflexive. (* Rational.Fast.Law.conversion.reflexive *)

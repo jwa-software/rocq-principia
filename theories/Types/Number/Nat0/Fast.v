@@ -1270,14 +1270,14 @@ Proof.
     intro h.
     let proof le
       : (p \into \Nat <= q \into \Nat)%n
-      := _ \disj h.
+      := Closure.Reflexive.Step h.
     leibniz (Nat.Law.subtraction.truncation le) in |- *.
     quod idem est.
   -
     intro h.
     let proof le
       : (p \into \Nat <= q \into \Nat)%n
-      := h \disj _.
+      := Closure.Reflexive.Same h.
     leibniz (Nat.Law.subtraction.truncation le) in |- *.
     quod idem est.
   -
@@ -1381,13 +1381,13 @@ Proof.
   -
     intro h.
     match h with | e | l end.
-    + ipso ((congru (\into \Nat0), e) \disj _).
-    + ipso (_ \disj (modus aequans (conversion.order m n), l)).
+    + ipso (Closure.Reflexive.Same (congru (\into \Nat0), e)).
+    + ipso (Closure.Reflexive.Step (modus aequans (conversion.order m n), l)).
   -
     intro h.
     match h with | e | l end.
-    + ipso ((conversion.injectivity e) \disj _).
-    + ipso (_ \disj (modus aequans (conversion.order m n), l)).
+    + ipso (Closure.Reflexive.Same (conversion.injectivity e)).
+    + ipso (Closure.Reflexive.Step (modus aequans (conversion.order m n), l)).
 Qed.
 
 End reflexive. (* Nat0.Fast.Law.conversion.reflexive *)
@@ -2164,11 +2164,11 @@ Proof.
                 (Nat0.Positive (f \into \Nat)))
             with | less | rest end.
           -
-            disj _, less.
+            ipso (Closure.Reflexive.Step less).
           -
             match rest with | same | greater end.
             {
-              disj same, _.
+              ipso (Closure.Reflexive.Same same).
             }
             {
               let proof one := Nat0.Law.addition.order.strict.monotonicity
@@ -2289,9 +2289,9 @@ Proof.
       match h with | same | less end.
       -
         leibniz same in |- *.
-        disj _, step.
+        ipso (Closure.Reflexive.Step step).
       -
-        ipso (_ \disj (Nat0.Law.order.strict.transitivity less step)).
+        ipso (Closure.Reflexive.Step (Nat0.Law.order.strict.transitivity less step)).
     }
     lemma same : Euclid.avec.fuel (f :: 0)%nat_fast a b
       = Euclid.avec.fuel (f :: 1)%nat_fast a b.
@@ -2331,7 +2331,7 @@ Proof.
       {
         quod idem est.
       }
-      disj same, _.
+      ipso (Closure.Reflexive.Same same).
     }
     unfold gcd in |- *.
     ipso (conversion.gcd.sufficiency q a (+ q) enough).
@@ -2763,10 +2763,10 @@ Proof.
       match rest'' with | same | above end.
       +
         ipso (_ \disj
-          (Exists.introduction d (((symm same) \disj _) \conj (high \conj rest')))).
+          (Exists.introduction d ((Closure.Reflexive.Same (symm same)) \conj (high \conj rest')))).
       +
         ipso (_ \disj
-          (Exists.introduction d ((_ \disj above) \conj (high \conj rest')))).
+          (Exists.introduction d ((Closure.Reflexive.Step above) \conj (high \conj rest')))).
   }
   lemma extension : \forall (a : \Nat0) (b : \Nat0), (a <= a \add b)%n0.
   {
@@ -2855,7 +2855,7 @@ Proof.
           mutatis mutandis (Fast -> \Nat0) in m.
           modus aequans (Nat0.Law.divisibility.remainder _ _), m |- dv.
           leibniz (symm (magnitude q)) in dv.
-          ipso (((refl ((+ q) \into \Nat0)) \disj _) \conj
+          ipso ((Closure.Reflexive.Same (refl ((+ q) \into \Nat0))) \conj
             (step \conj (reached \conj dv))).
         *
           intro h.
@@ -3165,7 +3165,7 @@ Proof.
           lemma within : (d <= ((+ p) \into \Nat0))%n0.
           {
             let proof scaled
-              := Nat0.Law.multiplication.left.order.monotonicity d _ _ (_ \disj big).
+              := Nat0.Law.multiplication.left.order.monotonicity d _ _ (Closure.Reflexive.Step big).
             leibniz (Nat0.Law.multiplication.right.identity d) in scaled.
             ipso (Closure.Reflexive.Law.transitivity _ _ _ scaled small).
           }

@@ -7,6 +7,7 @@ From Principia Require Import Algebra.Idempotent.
 From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Kleene3.
 From Principia Require Import Types.Base.Kleene3.Logic.
@@ -167,7 +168,7 @@ Theorem normality : \forall (v1 : Kleene3) (v2 : Kleene3),
 Proof.
   intros v1 v2.
   match v1 with | | | end; match v2 with | | | end; unfold (_ <= _) in |- *;
-    simpl; try [ipso (_ \disj \verum) | ipso ((refl Kleene3.unknown) \disj _)].
+    simpl; try [ipso (Closure.Reflexive.Step \verum) | ipso (Closure.Reflexive.Same (refl Kleene3.unknown))].
 Qed.
 
 End not. (* Kleene3.Weak.Law.not *)

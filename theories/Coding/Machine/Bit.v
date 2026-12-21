@@ -9,6 +9,7 @@ From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Ring.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
+From Principia Require Import Relation.Closure.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Former.Option.
 From Principia Require Import Types.Former.Product.
@@ -949,8 +950,8 @@ Proof.
     unfold Nat0.Proposition.LessThanOrEqualTo in |- *.
     match padded with | same | above end.
     + leibniz (symm same) in |- *.
-      disj _, twice.
-    + ipso (_ \disj (Nat0.Law.order.strict.transitivity twice above)).
+      ipso (Closure.Reflexive.Step twice).
+    + ipso (Closure.Reflexive.Step (Nat0.Law.order.strict.transitivity twice above)).
 Qed.
 
 End lower. (* Bit.Law.conversion.binary.boundedness.lower *)

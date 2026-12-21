@@ -1715,14 +1715,14 @@ Proof.
   let proof s := value.scaling 1%nat0_fast Nat.Fast.Unity (v \sub u) u.
   leibniz (signed_addition_inversion_subtraction v u) in s.
   leibniz s in |- *.
-  unfold Rational.Proposition.LessThanOrEqualTo, Closure.Reflexive in |- *.
+  unfold Rational.Proposition.LessThanOrEqualTo in |- *.
   match h with | same | less end.
   - leibniz
       -> same,
       -> (signed_subtraction_specification v v),
       -> (signed_addition_right_inverse v)
       in |- *.
-    ipso ((refl _) \disj _).
+    ipso (Closure.Reflexive.Same (refl _)).
   - let proof p := modus aequans (signed_order_subtraction_positivity u v), less.
     match ((v \sub u)) with | r | | r end.
     + ex
@@ -1748,13 +1748,12 @@ Proof.
           ipso equal.
         }
         ipso
-          ((modus aequans
+          (Closure.Reflexive.Same (modus aequans
               (value.equality
                 1%nat0_fast Nat.Fast.Unity
                 (((10 \pow r)%nat_fast \into \Nat0.Fast) \mul 1%nat0_fast)%nat0_fast
                 (Nat.Fast.Unity \mul Nat.Fast.Unity) u),
-              facto) \disj
-            _).
+              facto)).
       * lemma facto
           : (1%nat0_fast \mul ((Nat.Fast.Unity \mul Nat.Fast.Unity) \into \Nat0.Fast)
             < (((10 \pow r)%nat_fast \into \Nat0.Fast) \mul 1%nat0_fast)
@@ -1767,7 +1766,7 @@ Proof.
           ipso below.
         }
         ipso
-          (_ \disj
+          (Closure.Reflexive.Step
             (modus aequans
               (value.order
                 1%nat0_fast Nat.Fast.Unity
@@ -1914,7 +1913,7 @@ Proof.
             ((Nat.Fast.length a \into Bin.Signed) \sub (Nat.Fast.length d \into Bin.Signed) \add e)).
       }
       leibniz down in |- *.
-      unfold Rational.Proposition.LessThanOrEqualTo, Closure.Reflexive in |- *.
+      unfold Rational.Proposition.LessThanOrEqualTo in |- *.
       match lower with | same | below end.
       * lemma facto
           : (1%nat0_fast
@@ -1935,7 +1934,7 @@ Proof.
           ipso same.
         }
         ipso
-          ((modus aequans
+          (Closure.Reflexive.Same (modus aequans
               (value.equality
                 1%nat0_fast 10%nat_fast
                 (((scale ((Nat.Fast.length d \into Bin.Signed) \sub (Nat.Fast.length a \into Bin.Signed)))
@@ -1944,8 +1943,7 @@ Proof.
                 (scale ((Nat.Fast.length a \into Bin.Signed) \sub (Nat.Fast.length d \into Bin.Signed))
                   \mul d)%nat_fast
                 ((Nat.Fast.length a \into Bin.Signed) \sub (Nat.Fast.length d \into Bin.Signed) \add e)),
-              facto) \disj
-            _).
+              facto)).
       * lemma facto
           : (1%nat0_fast
             \mul ((scale ((Nat.Fast.length a \into Bin.Signed) \sub (Nat.Fast.length d \into Bin.Signed))
@@ -1965,7 +1963,7 @@ Proof.
           ipso below.
         }
         ipso
-          (_ \disj
+          (Closure.Reflexive.Step
             (modus aequans
               (value.order
                 1%nat0_fast 10%nat_fast
@@ -2012,7 +2010,7 @@ Proof.
         c.
     match (long more) with | lower upper end.
     divide et impera.
-    + unfold Rational.Proposition.LessThanOrEqualTo, Closure.Reflexive in |- *.
+    + unfold Rational.Proposition.LessThanOrEqualTo in |- *.
       match lower with | same | below end.
       * lemma facto
           : (1%nat0_fast
@@ -2027,7 +2025,7 @@ Proof.
           ipso same.
         }
         ipso
-          ((modus aequans
+          (Closure.Reflexive.Same (modus aequans
               (value.equality
                 1%nat0_fast Nat.Fast.Unity
                 (((scale ((Nat.Fast.length d \into Bin.Signed) \sub (Nat.Fast.length a \into Bin.Signed)))
@@ -2036,8 +2034,7 @@ Proof.
                 (scale ((Nat.Fast.length a \into Bin.Signed) \sub (Nat.Fast.length d \into Bin.Signed))
                   \mul d)%nat_fast
                 ((Nat.Fast.length a \into Bin.Signed) \sub (Nat.Fast.length d \into Bin.Signed) \add e)),
-              facto) \disj
-            _).
+              facto)).
       * lemma facto
           : (1%nat0_fast
             \mul ((scale ((Nat.Fast.length a \into Bin.Signed) \sub (Nat.Fast.length d \into Bin.Signed))
@@ -2051,7 +2048,7 @@ Proof.
           ipso below.
         }
         ipso
-          (_ \disj
+          (Closure.Reflexive.Step
             (modus aequans
               (value.order
                 1%nat0_fast Nat.Fast.Unity
@@ -2655,10 +2652,10 @@ Lemma order
       (c <= c')%nat0_fast -> (value 0%bit c v g <= value 0%bit c' v g)%q.
 Proof.
   intros c c' v g h.
-  unfold Rational.Proposition.LessThanOrEqualTo, Closure.Reflexive in |- *.
+  unfold Rational.Proposition.LessThanOrEqualTo in |- *.
   match h with | same | less end.
   - leibniz same in |- *.
-    ipso ((refl _) \disj _).
+    ipso (Closure.Reflexive.Same (refl _)).
   - let proof l
       := multiplication_left_order_strict_monotonicity
         (v \into \Nat0.Fast) _ _ (positive_order_positivity v) less.
@@ -2666,7 +2663,7 @@ Proof.
       -> (Nat0.Fast.Law.multiplication.commutativity (v \into \Nat0.Fast) c),
       -> (Nat0.Fast.Law.multiplication.commutativity (v \into \Nat0.Fast) c')
       in l.
-    ipso (_ \disj (modus aequans (value.order c v c' v g), l)).
+    ipso (Closure.Reflexive.Step (modus aequans (value.order c v c' v g), l)).
 Qed.
 
 (* IEEE754.distance.equality *)
@@ -2755,10 +2752,10 @@ Lemma comparison
       -> (value 0%bit u v g <= value 0%bit u' v' g)%q.
 Proof.
   intros u v u' v' g h.
-  unfold Rational.Proposition.LessThanOrEqualTo, Closure.Reflexive in |- *.
+  unfold Rational.Proposition.LessThanOrEqualTo in |- *.
   match h with | same | less end.
-  - ipso ((modus aequans (value.equality u v u' v' g), same) \disj _).
-  - ipso (_ \disj (modus aequans (value.order u v u' v' g), less)).
+  - ipso (Closure.Reflexive.Same (modus aequans (value.equality u v u' v' g), same)).
+  - ipso (Closure.Reflexive.Step (modus aequans (value.order u v u' v' g), less)).
 Qed.
 
 (* Multiplying by [2^-c] multiplies the denominator by [2^c]. *)
@@ -4493,7 +4490,7 @@ Proof.
           ((10 \pow F.width.exponent)%nat_fast \into \Nat0.Fast) exponent
           ((10 \pow F.width.exponent)%nat_fast \into \Nat0.Fast)
           ((10 \pow F.width.exponent)%nat_fast \into \Nat0.Fast)
-          ((refl ((10 \pow F.width.exponent)%nat_fast \into \Nat0.Fast)) \disj _) h.
+          (Closure.Reflexive.Same (refl ((10 \pow F.width.exponent)%nat_fast \into \Nat0.Fast))) h.
       leibniz
         (symm (multiplication_left_doubling ((10 \pow F.width.exponent)%nat_fast \into \Nat0.Fast)))
         in sum.
@@ -5051,7 +5048,7 @@ Proof.
             ((10 \pow F.width.significand.trailing)%nat_fast \into \Nat0.Fast) trailing
             ((10 \pow F.width.significand.trailing)%nat_fast \into \Nat0.Fast)
             ((10 \pow F.width.significand.trailing)%nat_fast \into \Nat0.Fast)
-            ((refl ((10 \pow F.width.significand.trailing)%nat_fast \into \Nat0.Fast)) \disj _)
+            (Closure.Reflexive.Same (refl ((10 \pow F.width.significand.trailing)%nat_fast \into \Nat0.Fast)))
             k.
         leibniz
           (Nat0.Fast.Law.addition.commutativity
@@ -6345,7 +6342,7 @@ Lemma quantum
                                     \sub (F.width.significand.trailing \into Bin.Signed))%b).
 Proof.
   intros a d e.
-  unfold round.quantum, (\max), Bin.Signed.Proposition.LessThanOrEqualTo, Closure.Reflexive in |- *.
+  unfold round.quantum, (\max), Bin.Signed.Proposition.LessThanOrEqualTo in |- *.
   match
     ((round.exponent a d e \sub (F.width.significand.trailing \into Bin.Signed)) \precedes
       (F.exponent.minimum \sub (F.width.significand.trailing \into Bin.Signed)))
@@ -6457,7 +6454,7 @@ Proof.
         -> punit
         in u.
       ipso u.
-    + unfold Nat0.Fast.Proposition.LessThanOrEqualTo, Closure.Reflexive in |- *.
+    + unfold Nat0.Fast.Proposition.LessThanOrEqualTo in |- *.
       match lower with | same | below end.
       * let proof l
           : ((((10 \pow F.width.significand.trailing)%nat_fast \into \Nat0.Fast) \mul 1%nat0_fast)
@@ -6480,7 +6477,7 @@ Proof.
           -> xunit,
           -> tunit
           in l.
-        ipso (_ \disj (l \disj _)).
+        ipso (_ \disj (Closure.Reflexive.Same l)).
       * let proof l
           : ((((10 \pow F.width.significand.trailing)%nat_fast \into \Nat0.Fast) \mul 1%nat0_fast)
               \mul ((scale
@@ -6502,7 +6499,7 @@ Proof.
           -> xunit,
           -> tunit
           in l.
-        ipso (_ \disj (_ \disj l)).
+        ipso (_ \disj (Closure.Reflexive.Step l)).
   - match subnormal with | k bound end.
     divide et impera.
     + let proof step
@@ -6618,13 +6615,13 @@ Proof.
       -> F.Law.exponent.minimum.specification,
       -> F.Law.exponent.maximum.specification
       in |- *.
-    unfold Bin.Signed.Proposition.LessThanOrEqualTo, Closure.Reflexive in |- *.
+    unfold Bin.Signed.Proposition.LessThanOrEqualTo in |- *.
     match
       (Ordered.trichotomy (1 \sub (F.bias \into Bin.Signed))%b (F.bias \into Bin.Signed))
       : Disjunction with | introduction_left less | introduction_right rest end.
-    - disj _, less.
+    - ipso (Closure.Reflexive.Step less).
     - match rest with | same | greater end.
-      + disj same, _.
+      + ipso (Closure.Reflexive.Same same).
       + let proof g := signed_addition_order_strict_monotonicity
           (F.bias \into Bin.Signed) _ _ greater.
         leibniz
@@ -6656,11 +6653,11 @@ Proof.
           ex (signed_order_strict_irreflexivity _ (Bin.Signed.Law.order.strict.transitivity g b))
             quodlibet.
   }
-  unfold Bin.Signed.Proposition.LessThanOrEqualTo, Closure.Reflexive in |- *.
+  unfold Bin.Signed.Proposition.LessThanOrEqualTo in |- *.
   match order with | same | less end.
   - leibniz same in |- *.
-    ipso ((refl _) \disj _).
-  - ipso (_ \disj (signed_order_subtraction_left_monotonicity _ _ _ less)).
+    ipso (Closure.Reflexive.Same (refl _)).
+  - ipso (Closure.Reflexive.Step (signed_order_subtraction_left_monotonicity _ _ _ less)).
 Qed.
 
 (* What the assertion of a finite representation says of its significand
@@ -7198,7 +7195,7 @@ Proof.
           <= ((scale (e \sub round.quantum a d e) \mul a)%nat_fast \into \Nat0.Fast)
             \mul 10%nat0_fast)%nat0_fast.
       {
-        unfold Nat0.Fast.Proposition.LessThanOrEqualTo, Closure.Reflexive in |- *.
+        unfold Nat0.Fast.Proposition.LessThanOrEqualTo in |- *.
         match h with | equal | less end.
         - let proof l
             : ((1%nat0_fast
@@ -7210,7 +7207,7 @@ Proof.
                 \mul 10%nat0_fast)%nat0_fast
             := modus aequans (value.equality _ _ _ _ _), equal.
           leibniz tleft in l.
-          disj l, _.
+          ipso (Closure.Reflexive.Same l).
         - let proof l
             : ((1%nat0_fast
                   \mul Nat0.Fast.sub.saturating
@@ -7221,7 +7218,7 @@ Proof.
                 \mul 10%nat0_fast)%nat0_fast
             := modus aequans (value.order _ _ _ _ _), less.
           leibniz tleft in l.
-          disj _, l.
+          ipso (Closure.Reflexive.Step l).
       }
       let proof extended
         := addition_right_order_extensivity
@@ -9834,13 +9831,13 @@ Proof.
   intros m s1 n1 d1 e1 s2 n2 d2 e2 r1 r2 hq h1 h2.
   let proof N1 := rounding.nearest m s1 n1 d1 e1 (round m s2 n2 d2 e2) r1 r2 h1 h2.
   let proof N2 := rounding.nearest m s2 n2 d2 e2 (round m s1 n1 d1 e1) r2 r1 h2 h1.
-  unfold Rational.Proposition.LessThanOrEqualTo, Closure.Reflexive in |- *.
+  unfold Rational.Proposition.LessThanOrEqualTo in |- *.
   match (Ordered.trichotomy r1 r2) : Disjunction with
   | introduction_left less | introduction_right rest
   end.
-  - disj _, less.
+  - ipso (Closure.Reflexive.Step less).
   - match rest with | same | greater end.
-    + disj same, _.
+    + ipso (Closure.Reflexive.Same same).
     + lemma absurd : \Falsum.
       {
         match hq with | qe | ql end.
@@ -10504,7 +10501,7 @@ Proof.
           (Ordered.Law.comparison.equality.specification _ _), d.
       let proof le
         : (ay <= ax)%nat0_fast
-        := (symm same) \disj _.
+        := Closure.Reflexive.Same (symm same).
       let proof back := subtraction_saturating_specification _ _ le.
       exists sx, (Nat0.Fast.sub.saturating ax ay).
       ipso

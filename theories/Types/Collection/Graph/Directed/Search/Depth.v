@@ -735,9 +735,9 @@ Proof.
   unfold Graph.Directed.Proposition.Reachable in r |- *.
   match r with | same | path end.
   - leibniz same in |- *.
-    ipso (_ \disj (Closure.Transitive.Step _ x w e)).
+    ipso (Closure.Reflexive.Step (Closure.Transitive.Step _ x w e)).
   - ipso
-      (_ \disj
+      (Closure.Reflexive.Step
         (Closure.Transitive.Law.transitivity u x w path (Closure.Transitive.Step _ x w e))).
 Qed.
 

@@ -337,7 +337,7 @@ Proof.
       match rest with | same | greater end.
       - leibniz same in |- *.
         ipso (Closure.Reflexive.Law.reflexivity _).
-      - disj _, greater.
+      - ipso (Closure.Reflexive.Step greater).
     }
     leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation (d \mul k)) in h.
     leibniz (Nat0.Fast.Law.conversion.from.nat.fast.computation k) in above.

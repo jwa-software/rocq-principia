@@ -925,14 +925,12 @@ Proof.
           match d with | mu g end.
           lemma le : Closure.Reflexive R a (\pi_1 p).
           {
-            unfold Closure.Reflexive in |- *.
-            disj _, g.
+            ipso (Closure.Reflexive.Step g).
           }
           ipso (mu \conj (modus aequans closed, le)).
         - intro d.
           match d with | mu inf end.
           modus aequans closed, inf |- le.
-          unfold Closure.Reflexive in le.
           match le with | f | g end.
           + let proof none := modus aequans (sm p), (mu \conj (symm f)).
             ex none quodlibet.
@@ -989,8 +987,7 @@ Proof.
           + leibniz ep in |- *.
             lemma le : Closure.Reflexive R a kq.
             {
-              unfold Closure.Reflexive in |- *.
-              ipso ((symm qa) \disj _).
+              ipso (Closure.Reflexive.Same (symm qa)).
             }
             let proof inf
               := modus aequans (Interval.Endpoint.Law.inferiority.closed.specification a kq), le.
@@ -1000,14 +997,12 @@ Proof.
             match d'' with | mu g end.
             lemma le : Closure.Reflexive R a (\pi_1 p).
             {
-              unfold Closure.Reflexive in |- *.
-              disj _, g.
+              ipso (Closure.Reflexive.Step g).
             }
             ipso (mu \conj (modus aequans closed, le)).
         - intro d.
           match d with | mu inf end.
           modus aequans closed, inf |- le.
-          unfold Closure.Reflexive in le.
           match le with | f | g end.
           + let proof same := modus aequans (sm p), (mu \conj (symm f)).
             let proof qp := Option.Law.some.injectivity same.
@@ -1233,14 +1228,12 @@ Proof.
           match d with | mu g end.
           lemma le : Closure.Reflexive R (\pi_1 p) c.
           {
-            unfold Closure.Reflexive in |- *.
-            disj _, g.
+            ipso (Closure.Reflexive.Step g).
           }
           ipso (mu \conj (modus aequans closed, le)).
         - intro d.
           match d with | mu sup end.
           modus aequans closed, sup |- le.
-          unfold Closure.Reflexive in le.
           match le with | f | g end.
           + let proof none := modus aequans (sm p), (mu \conj f).
             ex none quodlibet.
@@ -1297,8 +1290,7 @@ Proof.
           + leibniz ep in |- *.
             lemma le : Closure.Reflexive R kq c.
             {
-              unfold Closure.Reflexive in |- *.
-              disj qa, _.
+              ipso (Closure.Reflexive.Same qa).
             }
             let proof sup
               := modus aequans (Interval.Endpoint.Law.superiority.closed.specification c kq), le.
@@ -1308,14 +1300,12 @@ Proof.
             match d'' with | mu g end.
             lemma le : Closure.Reflexive R (\pi_1 p) c.
             {
-              unfold Closure.Reflexive in |- *.
-              disj _, g.
+              ipso (Closure.Reflexive.Step g).
             }
             ipso (mu \conj (modus aequans closed, le)).
         - intro d.
           match d with | mu sup end.
           modus aequans closed, sup |- le.
-          unfold Closure.Reflexive in le.
           match le with | f | g end.
           + let proof same := modus aequans (sm p), (mu \conj f).
             let proof qp := Option.Law.some.injectivity same.

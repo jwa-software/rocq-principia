@@ -927,7 +927,7 @@ Proof.
     unfold ( _ <= _ ) in |- *.
     match k with | One | Successor k' end.
     + leibniz (addition.commutativity m 1) in e.
-      ipso ((successor.injectivity e) \disj _).
+      ipso (Closure.Reflexive.Same (successor.injectivity e)).
     + leibniz (addition.right.successor m k') in e.
       lemma below : m < n.
       {
@@ -935,11 +935,11 @@ Proof.
         exists k'.
         ipso (successor.injectivity e).
       }
-      disj _, below.
+      ipso (Closure.Reflexive.Step below).
   - intro h.
     unfold ( _ <= _ ) in h.
     unfold ( _ < _ ) in |- *.
-    match h : Disjunction with | introduction_left e | introduction_right lt end.
+    match h with | Same e | Step lt end.
     + exists 1.
       leibniz e in |- *.
       leibniz (addition.commutativity n 1) in |- *.
@@ -1312,7 +1312,7 @@ Theorem truncation
 Proof.
   intros m n h.
   unfold ( _ <= _ ) in h.
-  match h : Disjunction with | introduction_left e | introduction_right lt end.
+  match h with | Same e | Step lt end.
   -
     leibniz e in |- *.
     rm e.

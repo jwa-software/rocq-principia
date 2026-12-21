@@ -9352,8 +9352,6 @@ Proof.
           let proof ax
             : Closure.Reflexive R a x
             := quantification.all.forward.specification al x xm.
-          apply \delta-reduction Closure.Reflexive to ax.
-          apply \beta-reduction to ax.
           match ax with | same | less end.
           - leibniz (symm same) in xm.
             leibniz (membership.case.recurrence a c k) in xm.

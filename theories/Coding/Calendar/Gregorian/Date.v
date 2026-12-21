@@ -1663,7 +1663,7 @@ Proof.
         <= days.before.year (y \add 1)%nat_fast.
     {
       leibniz (year.succession y) in |- *.
-      ipso ((refl (days.before.year y \add (year's2.days y \into \Nat0.Fast))) \disj _).
+      ipso (Closure.Reflexive.Same (refl (days.before.year y \add (year's2.days y \into \Nat0.Fast)))).
     }
     ipso facto.
   - lemma shift : \forall (b : \Nat.Fast), (y \add (\increment b)) = ((y \add b) \add 1)%nat_fast.
@@ -1799,8 +1799,8 @@ Proof.
     - lemma reached : x <= days.
       {
         match rest with | same | greater end.
-        - ipso ((symm same) \disj _).
-        - disj _, greater.
+        - ipso (Closure.Reflexive.Same (symm same)).
+        - ipso (Closure.Reflexive.Step greater).
       }
       let proof t := modus aequans (Ordered.Law.order.reflection x days), reached.
       leibniz f in t.
@@ -1948,7 +1948,7 @@ Proof.
   lemma within : (d \into \Nat0.Fast) <= (year's2.days y \into \Nat0.Fast).
   {
     match b with | e | s end.
-    - ipso ((congru (\into \Nat0.Fast), e) \disj _).
+    - ipso (Closure.Reflexive.Same (congru (\into \Nat0.Fast), e)).
     - match s with | k e end.
       lemma facto : (d \into \Nat0.Fast) < (year's2.days y \into \Nat0.Fast).
       {
@@ -1956,7 +1956,7 @@ Proof.
         exists k.
         ipso (congru (\into \Nat0.Fast), e).
       }
-      disj _, facto.
+      ipso (Closure.Reflexive.Step facto).
   }
   lemma earlier : Nat0.Fast.sub.saturating (d \into \Nat0.Fast) 1%nat0_fast_decimal < (d \into \Nat0.Fast).
   {
@@ -1989,7 +1989,7 @@ Proof.
   lemma fits : (d \into \Nat0.Fast) <= (month's1.days y m \into \Nat0.Fast).
   {
     match b with | e | s end.
-    - ipso ((congru (\into \Nat0.Fast), e) \disj _).
+    - ipso (Closure.Reflexive.Same (congru (\into \Nat0.Fast), e)).
     - match s with | k e end.
       lemma facto : (d \into \Nat0.Fast) < (month's1.days y m \into \Nat0.Fast).
       {
@@ -1997,7 +1997,7 @@ Proof.
         exists k.
         ipso (congru (\into \Nat0.Fast), e).
       }
-      disj _, facto.
+      ipso (Closure.Reflexive.Step facto).
   }
   lemma earlier : Nat0.Fast.sub.saturating (d \into \Nat0.Fast) 1%nat0_fast_decimal < (d \into \Nat0.Fast).
   {
@@ -2181,9 +2181,9 @@ Proof.
   {
     intros x y g.
     match (Ordered.trichotomy x y) with | smaller | rest end.
-    - disj _, smaller.
+    - ipso (Closure.Reflexive.Step smaller).
     - match rest with | same | greater end.
-      + disj same, _.
+      + ipso (Closure.Reflexive.Same same).
       + mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in greater, g.
         let proof after := Nat0.Law.order.succession _ _ greater.
         let proof loop := Closure.Reflexive.Law.left.absorption after g.
@@ -2242,7 +2242,7 @@ Proof.
   {
     match four with | same | smaller end.
     - leibniz (symm same) in |- *.
-      ipso ((refl (4%nat0_fast_decimal \mul (d \into \Nat0.Fast))) \disj _).
+      ipso (Closure.Reflexive.Same (refl (4%nat0_fast_decimal \mul (d \into \Nat0.Fast)))).
     - lemma f : (d \into \Nat0.Fast) \mul 4%nat0_fast_decimal < (d \into \Nat0.Fast) \mul (r \div d).
       {
         mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in smaller |- *.
@@ -2252,7 +2252,7 @@ Proof.
         -> (Nat0.Fast.Law.multiplication.commutativity (d \into \Nat0.Fast) 4%nat0_fast_decimal),
         -> (Nat0.Fast.Law.multiplication.commutativity (d \into \Nat0.Fast) (r \div d))
         in f.
-      disj _, f.
+      ipso (Closure.Reflexive.Step f).
   }
   lemma widened : (r \div d) \mul (d \into \Nat0.Fast) <= r.
   {
@@ -2330,7 +2330,7 @@ Proof.
   {
     match below with | same | smaller end.
     - leibniz same in |- *.
-      ipso ((refl ((r \div d) \mul (d \into \Nat0.Fast))) \disj _).
+      ipso (Closure.Reflexive.Same (refl ((r \div d) \mul (d \into \Nat0.Fast)))).
     - lemma f : (d \into \Nat0.Fast) \mul q < (d \into \Nat0.Fast) \mul (r \div d).
       {
         mutatis mutandis (\Nat0.Fast -> \Nat0) in smaller |- *.
@@ -2340,7 +2340,7 @@ Proof.
         -> (Nat0.Fast.Law.multiplication.commutativity (d \into \Nat0.Fast) q),
         -> (Nat0.Fast.Law.multiplication.commutativity (d \into \Nat0.Fast) (r \div d))
         in f.
-      disj _, f.
+      ipso (Closure.Reflexive.Step f).
   }
   lemma reconstruction : ((r \div d) \mul (d \into \Nat0.Fast)) \add (r \modulo d) = r.
   {
@@ -2773,7 +2773,7 @@ Proof.
     intros k a b h.
     match h with | same | smaller end.
     - leibniz same in |- *.
-      ipso ((refl (b \mul (k \into \Nat0.Fast))) \disj _).
+      ipso (Closure.Reflexive.Same (refl (b \mul (k \into \Nat0.Fast)))).
     - lemma f : (k \into \Nat0.Fast) \mul a < (k \into \Nat0.Fast) \mul b.
       {
         mutatis mutandis (\Nat0.Fast -> \Nat0) in smaller |- *.
@@ -2783,7 +2783,7 @@ Proof.
         -> (Nat0.Fast.Law.multiplication.commutativity (k \into \Nat0.Fast) a),
         -> (Nat0.Fast.Law.multiplication.commutativity (k \into \Nat0.Fast) b)
         in f.
-      disj _, f.
+      ipso (Closure.Reflexive.Step f).
   }
   lemma next : \forall (a : \Nat0.Fast) (b : \Nat0.Fast), a <= b -> a < b \add 1%nat0_fast_decimal.
   {
@@ -2867,10 +2867,10 @@ Proof.
     lemma century_bounded : r100 <= (century's.days \into \Nat0.Fast).
     {
       match bc with | below | rest end.
-      - disj _, below.
+      - ipso (Closure.Reflexive.Step below).
       - match rest with | _ more end.
         match more with | full _ end.
-        disj full, _.
+        ipso (Closure.Reflexive.Same full).
     }
     lemma quadrennia_bounded : q4 <= 24%nat0_fast_decimal.
     {
@@ -2891,9 +2891,9 @@ Proof.
         ipso f.
       }
       match (Ordered.trichotomy q4 24%nat0_fast_decimal) with | smaller | rest end.
-      - disj _, smaller.
+      - ipso (Closure.Reflexive.Step smaller).
       - match rest with | same | greater end.
-        + disj same, _.
+        + ipso (Closure.Reflexive.Same same).
         + lemma g : 24%nat0_fast_decimal \add 1%nat0_fast_decimal <= q4.
           {
             mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in greater |- *.
@@ -3415,7 +3415,7 @@ Proof.
   lemma widened : (d \into \Nat0.Fast) <= (month's.days y m \into \Nat0.Fast).
   {
     match b with | e | s end.
-    - ipso ((congru (\into \Nat0.Fast), e) \disj _).
+    - ipso (Closure.Reflexive.Same (congru (\into \Nat0.Fast), e)).
     - match s with | k e end.
       lemma facto : (d \into \Nat0.Fast) < (month's.days y m \into \Nat0.Fast).
       {
@@ -3423,7 +3423,7 @@ Proof.
         exists k.
         ipso (congru (\into \Nat0.Fast), e).
       }
-      disj _, facto.
+      ipso (Closure.Reflexive.Step facto).
   }
   lemma shifted
     : days.before.month y m \add (d \into \Nat0.Fast)
@@ -3431,7 +3431,7 @@ Proof.
   {
     match widened with | e | s end.
     - leibniz e in |- *.
-      ipso ((refl (days.before.month y m \add (month's.days y m \into \Nat0.Fast))) \disj _).
+      ipso (Closure.Reflexive.Same (refl (days.before.month y m \add (month's.days y m \into \Nat0.Fast)))).
     - lemma strict
         : days.before.month y m \add (d \into \Nat0.Fast)
           < days.before.month y m \add (month's.days y m \into \Nat0.Fast).
@@ -3439,7 +3439,7 @@ Proof.
         mutatis mutandis (\Nat0.Fast -> \Nat0) in s |- *.
         ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _ s).
       }
-      disj _, strict.
+      ipso (Closure.Reflexive.Step strict).
   }
   euclid days.before.month y m \add (d \into \Nat0.Fast)
     <= days.before.month y m \add (month's.days y m \into \Nat0.Fast)   per shifted
@@ -3539,7 +3539,7 @@ Proof.
   let proof t := modus aequans (Assert.Law.specification _), a.
   let proof b := modus aequans (Ordered.Law.order.reflection d (month's.days y m)), t.
   match b with | e | s end.
-  - ipso ((congru (\into \Nat0.Fast), e) \disj _).
+  - ipso (Closure.Reflexive.Same (congru (\into \Nat0.Fast), e)).
   - match s with | k e end.
     lemma facto : (d \into \Nat0.Fast) < (month's.days y m \into \Nat0.Fast).
     {
@@ -3547,7 +3547,7 @@ Proof.
       exists k.
       ipso (congru (\into \Nat0.Fast), e).
     }
-    disj _, facto.
+    ipso (Closure.Reflexive.Step facto).
 Qed.
 
 End validity. (* Date.Law.validity *)
@@ -3684,7 +3684,7 @@ Proof.
       {
         match through with | same | smaller end.
         - leibniz same in |- *.
-          ipso ((refl (days.before.year y1 \add (year's.days y1 \into \Nat0.Fast))) \disj _).
+          ipso (Closure.Reflexive.Same (refl (days.before.year y1 \add (year's.days y1 \into \Nat0.Fast)))).
         - lemma strict
             : days.before.year y1 \add (year's.day (introduction y1 m1 d1 a1) \into \Nat0.Fast)
               < days.before.year y1 \add (year's.days y1 \into \Nat0.Fast).
@@ -3692,7 +3692,7 @@ Proof.
             mutatis mutandis (\Nat0.Fast -> \Nat0) in smaller |- *.
             ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _ smaller).
           }
-          disj _, strict.
+          ipso (Closure.Reflexive.Step strict).
       }
       lemma second
         : days.before.year y1 \add (year's.days y1 \into \Nat0.Fast) <= days.before.year y2.
@@ -3747,8 +3747,9 @@ Proof.
           {
             match valid with | same | smaller end.
             - leibniz same in |- *.
-              ipso ((refl (days.before.month y1 m1 \add (month's.days y1 m1 \into \Nat0.Fast)))
-                \disj _).
+              ipso
+                (Closure.Reflexive.Same
+                  (refl (days.before.month y1 m1 \add (month's.days y1 m1 \into \Nat0.Fast)))).
             - lemma strict
                 : days.before.month y1 m1 \add (d1 \into \Nat0.Fast)
                   < days.before.month y1 m1 \add (month's.days y1 m1 \into \Nat0.Fast).
@@ -3756,7 +3757,7 @@ Proof.
                 mutatis mutandis (\Nat0.Fast -> \Nat0) in smaller |- *.
                 ipso (Nat0.Law.addition.order.strict.monotonicity _ _ _ smaller).
               }
-              disj _, strict.
+              ipso (Closure.Reflexive.Step strict).
           }
           lemma third : days.before.month y1 m2 < days.before.month y1 m2 \add (d2 \into \Nat0.Fast).
           {
@@ -5043,8 +5044,8 @@ Proof.
         lemma reached : k <= day.number x.
         {
           match rest with | same | greater end.
-          - ipso ((symm same) \disj _).
-          - disj _, greater.
+          - ipso (Closure.Reflexive.Same (symm same)).
+          - ipso (Closure.Reflexive.Step greater).
         }
         let proof t := modus aequans (Ordered.Law.order.reflection k (day.number x)), reached.
         leibniz c in t.

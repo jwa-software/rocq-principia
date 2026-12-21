@@ -8,6 +8,9 @@ From Principia Require Import Relation.Reflexive.
 From Principia Require Import Relation.Symmetric.
 From Principia Require Import Relation.Transitive.
 
+#[local]
+Unset Elimination Schemes.
+
 Module Induced. (* Induced *)
 
 (* Let [A] and [B] be types, [R : B -> B -> \Prop] a binary relation
@@ -28,10 +31,15 @@ Module Induced. (* Induced *)
  *      (A -> B) ->
  *      (A -> A -> \Prop)]
  *)
-Definition T :=
-  \fun {A : \Universe} {B : \Universe}
-    (R : B -> B -> \Prop) (f : A -> B) (y : A) (x : A) .
-    (R (f y) (f x)).
+Inductive T {A : \Universe} {B : \Universe} (R : B -> B -> \Prop) (f : A -> B) (y : A) (x : A)
+  : \Prop :=
+  | introduction : R (f y) (f x) -> T R f y x.
+
+(* The relation, the function and the two values come from the expected type, which is
+ * read before the proof given.
+ *)
+#[global]
+Arguments Induced.introduction {A} {B} {R} {f} {y} {x} & r.
 
 #[export]
 Abbreviation Induced := T.
@@ -45,7 +53,8 @@ Theorem introduction
       {R : B -> B -> \Prop} {f : A -> B} {y : A} {x : A},
       R (f y) (f x) -> Induced R f y x.
 Proof.
-  ut supra.
+  intros A B R f y x r.
+  ipso (Induced.introduction r).
 Qed.
 
 (* Given a proof of [Induced R f y x], we can conclude that [R (f y) (f x)] holds. *)
@@ -55,7 +64,9 @@ Theorem elimination
       {R : B -> B -> \Prop} {f : A -> B} {y : A} {x : A},
       Induced R f y x -> R (f y) (f x).
 Proof.
-  ut supra.
+  intros A B R f y x h.
+  match h : Induced with | introduction r end.
+  ipso r.
 Qed.
 
 (* If [R] is reflexive, then [Induced R f x x] holds for every [x : A]. *)
@@ -67,7 +78,7 @@ Theorem reflexivity
 Proof.
   intros A B R f P.
   ipso {| Reflexive.reflexivity :=
-          \fun (x : A) . Reflexive.reflexivity (f x) |}.
+          \fun (x : A) . Induced.introduction (Reflexive.reflexivity (f x)) |}.
 Qed.
 
 (* If [R] is irreflexive, then [Induced R f x x] does not hold for any [x : A]. *)
@@ -79,7 +90,8 @@ Theorem irreflexivity
 Proof.
   intros A B R f P.
   ipso {| Irreflexive.irreflexivity :=
-            \fun (x : A) . Irreflexive.irreflexivity (f x) |}.
+            \fun (x : A) (h : Induced R f x x) .
+              Irreflexive.irreflexivity (f x) (elimination h) |}.
 Qed.
 
 (* If [R] is symmetric, then for any [x : A] and [y : A],
@@ -94,7 +106,7 @@ Proof.
   intros A B R f P.
   ipso {| Symmetric.symmetry :=
             \fun (x : A) (y : A) (h : Induced R f x y) .
-              Symmetric.symmetry (f x) (f y) (elimination h) |}.
+              Induced.introduction (Symmetric.symmetry (f x) (f y) (elimination h)) |}.
 Qed.
 
 (* If [R] is transitive, then for any [x : A], [y : A], and [z : A],
@@ -109,8 +121,8 @@ Proof.
   intros A B R f P.
   ipso {| Transitive.transitivity :=
             \fun (x : A) (y : A) (z : A) (h : Induced R f x y) (k : Induced R f y z) .
-              Transitive.transitivity (f x) (f y) (f z)
-                (elimination h) (elimination k) |}.
+              Induced.introduction
+                (Transitive.transitivity (f x) (f y) (f z) (elimination h) (elimination k)) |}.
 Qed.
 
 End Law. (* Induced.Law *)

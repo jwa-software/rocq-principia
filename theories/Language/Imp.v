@@ -581,7 +581,7 @@ Proof.
     match y with | c2 s2 end.
     ipso (Step.Sequence c1 c2 d s1 s2 k).
   }
-  apply \delta-reduction Proposition.Reduction, Closure.Reflexive to h |- *.
+  apply \delta-reduction Proposition.Reduction to h |- *.
   apply \beta-reduction to h |- *.
   match h with | e | chain end.
   - exue e |- e1 e2.
@@ -589,7 +589,7 @@ Proof.
       <- e1,
       <- e2
       in |- *.
-    ipso ((refl _) \disj _).
+    ipso (Closure.Reflexive.Same (refl _)).
   - let proof facto
       := Closure.Transitive.induction (Imp \Product State) Step
         (\fun (x : Imp \Product State) (y : Imp \Product State) .
@@ -605,7 +605,7 @@ Proof.
                     ((Imp.Sequence (\pi_1 z) d) \product (\pi_2 z))) .
           Closure.Transitive.Extension Step _ _ _ (lifted x y k) IH)
         (c \product s) (c' \product s') chain.
-    disj _, facto.
+    ipso (Closure.Reflexive.Step facto).
 Qed.
 
 (* A run gives a reduction to [Skip] with the state it stops in. *)
@@ -795,7 +795,7 @@ Theorem execution
       Proposition.Reduction (c \product s) (Imp.Skip \product t) -> Execution c s t.
 Proof.
   intros c s t h.
-  apply \delta-reduction Proposition.Reduction, Closure.Reflexive to h.
+  apply \delta-reduction Proposition.Reduction to h.
   apply \beta-reduction to h.
   match h with | e | chain end.
   - exue e |- e1 e2.

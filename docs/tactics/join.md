@@ -123,7 +123,7 @@ Qed.
 | `ipso ((symm e) \conj a).` | `m = n /\ A` |
 | `conj e, a.` | `m = n /\ A` |
 
-**The goal is a junction once its head is computed.** A definition whose body is a junction is one: with `Closure.Reflexive R x y`, which is `x = y \Disjunction R x y`, and `h : R x y`, `disj _, h.` closes the goal.
+**The goal is a junction once its head is computed.** A definition whose body is a junction is one: with `Lattice.Proposition.Equivalent a b`, which is `a [= b \Conjunction b [= a`, `ab : a [= b` and `ba : b [= a`, `conj ab, ba.` closes the goal.
 
 **Each tactic has a form with `?`**: `conj? a, b.`, `disj? c.`, `disj? a, _.`, `disj? _, b.`, `sej? a, nb.`, `abj? a, nb.` The form with `?` closes the goal as the form without it does. When it cannot close the goal, it leaves the goal as it was and gives no error. After `;` it closes the goals that it can and leaves the others for the next lines:
 
@@ -191,4 +191,4 @@ The headers of [`CONJ.v`](../../theories/Core/Tactic/Join/CONJ.v), [`DISJ.v`](..
 
 ---
 
-*Last revision: 2026-12-19*
+*Last revision: 2026-12-21*

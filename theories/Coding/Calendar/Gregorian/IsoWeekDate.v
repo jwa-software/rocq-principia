@@ -941,8 +941,8 @@ Proof.
       ex (Nat0.Law.order.strict.irreflexivity _ g) quodlibet.
     +
       match rest with | same | greater end.
-      * ipso ((symm same) \disj _).
-      * disj _, greater.
+      * ipso (Closure.Reflexive.Same (symm same)).
+      * ipso (Closure.Reflexive.Step greater).
   -
     lemma s
       : k \mul (Weekday.week's.days \into \Nat0.Fast) \add 3%nat0_fast_decimal \add 1%nat0_fast_decimal
@@ -1122,7 +1122,7 @@ Proof.
     {
       match lower with | same | smaller end.
       - leibniz same in |- *.
-        ipso ((Identity.reflexivity (k \mul (Weekday.week's.days \into \Nat0.Fast))) \disj _).
+        ipso (Closure.Reflexive.Same (Identity.reflexivity (k \mul (Weekday.week's.days \into \Nat0.Fast)))).
       - leibniz
           -> (Nat0.Fast.Law.multiplication.commutativity a
             (Weekday.week's.days \into \Nat0.Fast)),
@@ -1136,7 +1136,7 @@ Proof.
           mutatis mutandis (\Nat0.Fast -> \Nat0) in smaller |- *.
           ipso (Nat0.Law.multiplication.left.order.strict.monotonicity _ _ _ smaller).
         }
-        disj _, strict.
+        ipso (Closure.Reflexive.Step strict).
     }
     lemma m3
       : 3%nat0_fast_decimal \add a \mul (Weekday.week's.days \into \Nat0.Fast)

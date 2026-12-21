@@ -179,8 +179,8 @@ Proof.
         {
           match rest with | equal | above end.
           - leibniz equal in |- *.
-            ipso ((refl _) \disj _).
-          - disj _, above.
+            ipso (Closure.Reflexive.Same (refl _)).
+          - ipso (Closure.Reflexive.Step above).
         }
         leibniz (Nat0.Law.subtraction.saturating.truncation short) in |- *.
         unfold Nat0.Proposition.LessThan in |- *.
@@ -347,14 +347,14 @@ Proof.
   {
     intro t.
     match t with | One | Successor u end.
-    - ipso ((refl _) \disj _).
+    - ipso (Closure.Reflexive.Same (refl _)).
     - lemma below : (1 < ((Nat.Successor u) \into \Nat0))%n0.
       {
         unfold Nat0.Proposition.LessThan in |- *.
         exists u.
         quod idem est.
       }
-      disj _, below.
+      ipso (Closure.Reflexive.Step below).
   }
   lemma decrease
     : \forall (p : \Nat.Fast) (d : \Nat.Fast),
@@ -379,8 +379,8 @@ Proof.
       {
         match rest with | equal | above end.
         - leibniz equal in |- *.
-          ipso ((refl _) \disj _).
-        - disj _, above.
+          ipso (Closure.Reflexive.Same (refl _)).
+        - ipso (Closure.Reflexive.Step above).
       }
       leibniz (Nat0.Law.subtraction.saturating.truncation short) in |- *.
       unfold Nat0.Proposition.LessThan in |- *.
@@ -450,8 +450,8 @@ Proof.
         {
           match rest with | equal | above end.
           - leibniz equal in |- *.
-            ipso ((refl _) \disj _).
-          - disj _, above.
+            ipso (Closure.Reflexive.Same (refl _)).
+          - ipso (Closure.Reflexive.Step above).
         }
         leibniz (Nat0.Law.subtraction.saturating.truncation short) in h.
         ex (nothing _ h) quodlibet.

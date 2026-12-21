@@ -327,9 +327,9 @@ Theorem bottom
 Proof.
   intros A R e.
   match e with | NegativeInfinity | Finite a | PositiveInfinity end.
-  - disj (refl \ninf).
-  - disj \verum.
-  - disj \verum.
+  - ipso (Closure.Reflexive.Same (refl \ninf)).
+  - ipso (Closure.Reflexive.Step \verum).
+  - ipso (Closure.Reflexive.Step \verum).
 Qed.
 
 (* Extended.Law.order.top *)
@@ -339,9 +339,9 @@ Theorem top
 Proof.
   intros A R e.
   match e with | NegativeInfinity | Finite a | PositiveInfinity end.
-  - disj \verum.
-  - disj \verum.
-  - disj (refl \pinf).
+  - ipso (Closure.Reflexive.Step \verum).
+  - ipso (Closure.Reflexive.Step \verum).
+  - ipso (Closure.Reflexive.Same (refl \pinf)).
 Qed.
 
 End order. (* Extended.Law.order *)

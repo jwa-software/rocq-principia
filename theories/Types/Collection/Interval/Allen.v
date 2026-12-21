@@ -1270,7 +1270,7 @@ Lemma increment_lift
 Proof.
   intros a b h.
   let proof s := Nat0.Law.incrementation.order.extensivity b.
-  unfold Nat0.Proposition.LessThanOrEqualTo, Closure.Reflexive in h.
+  unfold Nat0.Proposition.LessThanOrEqualTo in h.
   match h with | e | l end.
   - leibniz e in |- *.
     ipso s.
@@ -1314,7 +1314,7 @@ Proof.
   intros A E R O ps x y h.
   match ps with | Nil | Cons p (ps' by IH) end by List.induction.
   - unfold composition.rank in |- *.
-    disj (refl 0%n0).
+    ipso (Closure.Reflexive.Same (refl 0%n0)).
   - leibniz
       -> (rank_recurrence x p ps'),
       -> (rank_recurrence y p ps')
@@ -1326,11 +1326,11 @@ Proof.
       leibniz py in |- *.
       ipso (increment_order _ _ IH).
     + match (p <=> y) with | Less | Equal | Greater end.
-      * disj _, (increment_lift _ _ IH).
+      * ipso (Closure.Reflexive.Step (increment_lift _ _ IH)).
       * ipso IH.
       * ipso IH.
     + match (p <=> y) with | Less | Equal | Greater end.
-      * disj _, (increment_lift _ _ IH).
+      * ipso (Closure.Reflexive.Step (increment_lift _ _ IH)).
       * ipso IH.
       * ipso IH.
 Qed.

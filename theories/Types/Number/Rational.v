@@ -2331,7 +2331,7 @@ Proof.
   let proof l := modus aequans (order.strict.reflection c Zero), k.
   lemma loop : c < c.
   {
-    match h : Disjunction with | introduction_left same | introduction_right above end.
+    match h with | Same same | Step above end.
     - leibniz same in l.
       ipso l.
     - ipso (order.strict.transitivity c Zero c l above).

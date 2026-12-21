@@ -378,16 +378,16 @@ Proof.
   match ((rank l) <=> (rank r)) with | Less | Equal | Greater end |- c.
   - modus aequans (Ordered.Law.comparison.strict.specification (rank l) (rank r)), c |- lt.
     simpl.
-    ipso ((refl _) \conj ((_ \disj lt) \conj (rr \conj rl))).
+    ipso ((refl _) \conj ((Closure.Reflexive.Step lt) \conj (rr \conj rl))).
   - modus aequans (Ordered.Law.comparison.equality.specification (rank l) (rank r)), c |- e.
     simpl.
-    ipso ((refl _) \conj (((symm e) \disj _) \conj (rl \conj rr))).
+    ipso ((refl _) \conj ((Closure.Reflexive.Same (symm e)) \conj (rl \conj rr))).
   - let proof t := Ordered.Law.comparison.antisymmetry (rank r) (rank l).
     leibniz c in t.
     simpl t.
     modus aequans (Ordered.Law.comparison.strict.specification (rank r) (rank l)), t |- lt.
     simpl.
-    ipso ((refl _) \conj ((_ \disj lt) \conj (rl \conj rr))).
+    ipso ((refl _) \conj ((Closure.Reflexive.Step lt) \conj (rl \conj rr))).
 Qed.
 
 End construction. (* Tree.Heap.Law.construction *)

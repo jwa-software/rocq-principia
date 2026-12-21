@@ -846,7 +846,6 @@ Lemma closure_exclusion
 Proof.
   intros A E R O x y g.
   unfold (\neg _) in |- *.
-  unfold Closure.Reflexive in |- *.
   intro d.
   match d with | e | g' end.
   - leibniz e in g.
@@ -866,10 +865,9 @@ Proof.
   - ipso g.
   - lemma reflexive : Closure.Reflexive R y x.
     {
-      unfold Closure.Reflexive in |- *.
       match d with | e | g end.
-      * ipso ((symm e) \disj _).
-      * disj _, g.
+      * ipso (Closure.Reflexive.Same (symm e)).
+      * ipso (Closure.Reflexive.Step g).
     }
     ex (n reflexive) quodlibet.
 Qed.
@@ -986,14 +984,13 @@ Proof.
               b \in Tree.Binary.Node l x r -> Closure.Reflexive R x b.
         {
           intros b m.
-          apply \delta-reduction Closure.Reflexive to |- *.
           leibniz (Tree.Binary.Law.membership.case.recurrence b l x r) in m.
           match m with | mb | m' end.
           - ex (empty b mb) quodlibet.
           - match m' with | same | mr end.
             + leibniz same in |- *.
-              ipso ((refl x) \disj _).
-            + ipso (_ \disj (above b mr)).
+              ipso (Closure.Reflexive.Same (refl x)).
+            + ipso (Closure.Reflexive.Step (above b mr)).
         }
         ipso ((_ \disj ((refl x) \disj _)) \conj least).
       * intro d.
@@ -1023,14 +1020,13 @@ Proof.
           leibniz (Tree.Binary.Law.membership.case.recurrence b l x r) in m.
           match m with | mb | m' end.
           - ipso (below' b mb).
-          - apply \delta-reduction Closure.Reflexive to |- *.
-            match m' with | same | mr end.
+          - match m' with | same | mr end.
             + leibniz same in |- *.
-              ipso (_ \disj (below y my)).
+              ipso (Closure.Reflexive.Step (below y my)).
             + let proof yx := below y my.
               let proof xb := above b mr.
               let proof yb := Ordered.transitivity y x b yx xb.
-              disj _, yb.
+              ipso (Closure.Reflexive.Step yb).
         }
         ipso ((my \disj _) \conj least).
       * intro d.
@@ -1169,13 +1165,12 @@ Proof.
               b \in Tree.Binary.Node l x r -> Closure.Reflexive R b x.
         {
           intros b m.
-          apply \delta-reduction Closure.Reflexive to |- *.
           leibniz (Tree.Binary.Law.membership.case.recurrence b l x r) in m.
           match m with | mb | m' end.
-          - ipso (_ \disj (below b mb)).
+          - ipso (Closure.Reflexive.Step (below b mb)).
           - match m' with | same | mr end.
             + leibniz same in |- *.
-              ipso ((refl x) \disj _).
+              ipso (Closure.Reflexive.Same (refl x)).
             + ex (empty b mr) quodlibet.
         }
         ipso ((_ \disj ((refl x) \disj _)) \conj greatest).
@@ -1205,13 +1200,11 @@ Proof.
           intros b m.
           leibniz (Tree.Binary.Law.membership.case.recurrence b l x r) in m.
           match m with | mb | m' end.
-          - apply \delta-reduction Closure.Reflexive to |- *.
-            let proof facto := Ordered.transitivity b x y (below b mb) (above y my).
-            disj _, facto.
+          - let proof facto := Ordered.transitivity b x y (below b mb) (above y my).
+            ipso (Closure.Reflexive.Step facto).
           - match m' with | same | mr end.
-            + apply \delta-reduction Closure.Reflexive to |- *.
-              leibniz same in |- *.
-              ipso (_ \disj (above y my)).
+            + leibniz same in |- *.
+              ipso (Closure.Reflexive.Step (above y my)).
             + ipso (above' b mr).
         }
         ipso ((_ \disj (_ \disj my)) \conj greatest).
@@ -2285,8 +2278,7 @@ Proof.
     + let proof kx := modus aequans (Ordered.Law.comparison.equality.specification k x), c.
       lemma xk : Closure.Reflexive R x k.
       {
-        apply \delta-reduction Closure.Reflexive to |- *.
-        ipso ((symm kx) \disj _).
+        ipso (Closure.Reflexive.Same (symm kx)).
       }
       divide et impera.
       * intro e.
@@ -2340,7 +2332,7 @@ Proof.
                 ex (Ordered.irreflexivity x g) quodlibet.
               + ipso (closure_exclusion k b (higher b mr)).
           }
-          ipso ((_ \disj ((refl x) \disj _)) \conj ((_ \disj xk) \conj beyond)).
+          ipso ((_ \disj ((refl x) \disj _)) \conj ((Closure.Reflexive.Step xk) \conj beyond)).
         --
           intro e.
           modus aequans (IHr or), e |- inner.
@@ -2372,7 +2364,7 @@ Proof.
         match m with | ml | m' end.
         --
           let proof xk' := between x (_ \disj ((refl x) \disj _)) (below a ml).
-          ex (xk' (_ \disj xk)) quodlibet.
+          ex (xk' (Closure.Reflexive.Step xk)) quodlibet.
         --
           match m' with | same | mr end.
           ++
@@ -2596,7 +2588,7 @@ Proof.
               + let proof xb := above b mr.
                 ex (Order.Partial.Strict.Law.asymmetry x b xb g) quodlibet.
           }
-          ipso ((_ \disj ((refl x) \disj _)) \conj ((_ \disj kx) \conj beyond)).
+          ipso ((_ \disj ((refl x) \disj _)) \conj ((Closure.Reflexive.Step kx) \conj beyond)).
         --
           intro e.
           modus aequans (IHl ol), e |- inner.
@@ -2652,12 +2644,11 @@ Proof.
             quod idem est.
           ++
             let proof kx' := between x (_ \disj ((refl x) \disj _)) (above a mr).
-            ex (kx' (_ \disj kx)) quodlibet.
+            ex (kx' (Closure.Reflexive.Step kx)) quodlibet.
     + let proof kx := modus aequans (Ordered.Law.comparison.equality.specification k x), c.
       lemma kx' : Closure.Reflexive R k x.
       {
-        apply \delta-reduction Closure.Reflexive to |- *.
-        disj kx, _.
+        ipso (Closure.Reflexive.Same kx).
       }
       divide et impera.
       * intro e.

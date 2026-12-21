@@ -1706,14 +1706,14 @@ Proof.
     simpl.
     let proof le
       : ((a \into \Nat) <= (b \into \Nat))%n
-      := _ \disj h.
+      := Closure.Reflexive.Step h.
     ipso (Nat.Law.subtraction.truncation le).
   -
     intro h.
     simpl.
     let proof le
       : ((a \into \Nat) <= (b \into \Nat))%n
-      := h \disj _.
+      := Closure.Reflexive.Same h.
     ipso (Nat.Law.subtraction.truncation le).
   -
     intro h.
@@ -1841,20 +1841,20 @@ Proof.
   divide et impera.
   -
     intro h.
-    match h : Disjunction with
-    | introduction_left e
-    | introduction_right l
+    match h with
+    | Same e
+    | Step l
     end.
-    + disj (congru (\into \Nat), e), _.
-    + disj _, (modus aequans (conversion.order a b), l).
+    + ipso (Closure.Reflexive.Same (congru (\into \Nat), e)).
+    + ipso (Closure.Reflexive.Step (modus aequans (conversion.order a b), l)).
   -
     intro h.
-    match h : Disjunction with
-    | introduction_left e
-    | introduction_right l
+    match h with
+    | Same e
+    | Step l
     end.
-    + disj (conversion.injectivity e), _.
-    + disj _, (modus aequans (conversion.order a b), l).
+    + ipso (Closure.Reflexive.Same (conversion.injectivity e)).
+    + ipso (Closure.Reflexive.Step (modus aequans (conversion.order a b), l)).
 Qed.
 
 End reflexive. (* Nat.Fast.Law.conversion.reflexive *)
@@ -2159,7 +2159,7 @@ Proof.
   lemma kept : \forall (x : Fast) (y : Fast), x <= y -> (x :: 0) <= (y :: 0).
   {
     intros x y h.
-    match h : Disjunction with | introduction_left same | introduction_right less end.
+    match h with | Same same | Step less end.
     - leibniz same in |- *.
       ipso (Closure.Reflexive.Law.reflexivity (y :: 0)).
     - ipso (Closure.Reflexive.Law.inclusion _ _ (doubled x y less)).
@@ -2167,7 +2167,7 @@ Proof.
   lemma left : \forall (x : Fast) (y : Fast) (z : Fast), x <= y -> y < z -> x < z.
   {
     intros x y z h k.
-    match h : Disjunction with | introduction_left same | introduction_right less end.
+    match h with | Same same | Step less end.
     - leibniz same in |- *.
       ipso k.
     - ipso (order.strict.transitivity less k).
@@ -2175,7 +2175,7 @@ Proof.
   lemma right : \forall (x : Fast) (y : Fast) (z : Fast), x < y -> y <= z -> x < z.
   {
     intros x y z h k.
-    match k : Disjunction with | introduction_left same | introduction_right less end.
+    match k with | Same same | Step less end.
     - leibniz (symm same) in |- *.
       ipso h.
     - ipso (order.strict.transitivity h less).

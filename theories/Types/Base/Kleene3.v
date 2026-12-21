@@ -507,18 +507,18 @@ End strict. (* Kleene3.Law.truth.strict *)
 Theorem bottom : \forall (v : Kleene3), false <= v.
 Proof.
   intros v.
-  unfold Proposition.TruthPrecedesOrEqualTo, Closure.Reflexive in |- *.
-  match v with | true | unknown | false end; simpl;
-    try [ipso (_ \disj \verum) | ipso ((refl false) \disj _)].
+  unfold Proposition.TruthPrecedesOrEqualTo in |- *.
+  match v with | true | unknown | false end;
+    try [ipso (Closure.Reflexive.Step \verum) | ipso (Closure.Reflexive.Same (refl false))].
 Qed.
 
 (* Kleene3.Law.truth.top *)
 Theorem top : \forall (v : Kleene3), v <= true.
 Proof.
   intros v.
-  unfold Proposition.TruthPrecedesOrEqualTo, Closure.Reflexive in |- *.
-  match v with | true | unknown | false end; simpl;
-    try [ipso (_ \disj \verum) | ipso ((refl true) \disj _)].
+  unfold Proposition.TruthPrecedesOrEqualTo in |- *.
+  match v with | true | unknown | false end;
+    try [ipso (Closure.Reflexive.Step \verum) | ipso (Closure.Reflexive.Same (refl true))].
 Qed.
 
 End truth. (* Kleene3.Law.truth *)

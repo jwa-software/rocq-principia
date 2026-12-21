@@ -4630,16 +4630,15 @@ Lemma lexical
           \Biconditional Closure.Reflexive R k j).
 Proof.
   intros K E R O V EV RV OV k v j w m fk fj.
-  unfold Closure.Reflexive in |- *.
   divide et impera.
   - intro d.
     match d with | e | l end.
-    + disj (congru \pi_1, e), _.
+    + ipso (Closure.Reflexive.Same (congru \pi_1, e)).
     + unfold Product.Proposition.Precedes in l.
       match l with | kj | same end.
-      * disj _, kj.
+      * ipso (Closure.Reflexive.Step kj).
       * match same with | kj _ end.
-        disj kj, _.
+        ipso (Closure.Reflexive.Same kj).
   - intro d.
     match d with | kj | kj end.
     + leibniz kj in fk.
@@ -4649,8 +4648,8 @@ Proof.
         -> kj,
         -> vw
         in |- *.
-      disj (Identity.reflexivity _), _.
-    + ipso (_ \disj (kj \disj _)).
+      ipso (Closure.Reflexive.Same (Identity.reflexivity _)).
+    + ipso (Closure.Reflexive.Step (kj \disj _)).
 Qed.
 
 (* Facts about [find] at a node of a tree ordered by its keys. *)
@@ -5005,7 +5004,7 @@ Proof.
             ex (Ordered.irreflexivity _ a) quodlibet.
           - ex (Order.Partial.Strict.Law.asymmetry _ _ a jb) quodlibet.
         }
-        ipso (root \conj (((symm kb) \disj _) \conj gaps)).
+        ipso (root \conj ((Closure.Reflexive.Same (symm kb)) \conj gaps)).
       * intro h.
         match h with | f rest end.
         match rest with | le gaps end.
@@ -5018,7 +5017,7 @@ Proof.
           leibniz (symm bv) in |- *.
           ipso (congru Some, (eta b)).
         --
-          let proof g := gaps k kk ((Identity.reflexivity _) \disj _).
+          let proof g := gaps k kk (Closure.Reflexive.Same (Identity.reflexivity _)).
           leibniz kb in g.
           leibniz root in g.
           ex g quodlibet.
@@ -5056,7 +5055,7 @@ Proof.
                 ex (Ordered.irreflexivity _ kj) quodlibet.
               + ex (Order.Partial.Strict.Law.asymmetry _ _ jk kj) quodlibet.
           }
-          ipso (root \conj ((_ \disj bk) \conj gaps)).
+          ipso (root \conj ((Closure.Reflexive.Step bk) \conj gaps)).
         --
           intro h.
           match h with | f rest end.
@@ -5064,7 +5063,7 @@ Proof.
           match (k' <=> (\pi_1 b)) with | Less | Equal | Greater end |- d.
           ++
             modus aequans (Ordered.Law.comparison.strict.specification k' (\pi_1 b)), d |- kb'.
-            let proof g := gaps (\pi_1 b) kb' (_ \disj bk).
+            let proof g := gaps (\pi_1 b) kb' (Closure.Reflexive.Step bk).
             leibniz root in g.
             ex g quodlibet.
           ++
@@ -5116,7 +5115,7 @@ Proof.
           match (k' <=> (\pi_1 b)) with | Less | Equal | Greater end |- d.
           ++
             modus aequans (Ordered.Law.comparison.strict.specification k' (\pi_1 b)), d |- kb'.
-            let proof g := gaps (\pi_1 b) kb' (_ \disj bk).
+            let proof g := gaps (\pi_1 b) kb' (Closure.Reflexive.Step bk).
             leibniz root in g.
             ex g quodlibet.
           ++
@@ -5401,7 +5400,7 @@ Proof.
                 ex (Ordered.irreflexivity _ jk) quodlibet.
               + ex (Order.Partial.Strict.Law.asymmetry _ _ kj jk) quodlibet.
           }
-          ipso (root \conj ((_ \disj kb) \conj gaps)).
+          ipso (root \conj ((Closure.Reflexive.Step kb) \conj gaps)).
         --
           intro h.
           match h with | f rest end.
@@ -5428,7 +5427,7 @@ Proof.
             modus aequans
               (Ordered.Law.comparison.strict.transposition.specification k' (\pi_1 b)), d
                 |- bk'.
-            let proof g := gaps (\pi_1 b) bk' (_ \disj kb).
+            let proof g := gaps (\pi_1 b) bk' (Closure.Reflexive.Step kb).
             leibniz root in g.
             ex g quodlibet.
       * let proof ih := IHl ol k' v.
@@ -5485,7 +5484,7 @@ Proof.
             modus aequans
               (Ordered.Law.comparison.strict.transposition.specification k' (\pi_1 b)), d
                 |- bk'.
-            let proof g := gaps (\pi_1 b) bk' (_ \disj kb).
+            let proof g := gaps (\pi_1 b) bk' (Closure.Reflexive.Step kb).
             leibniz root in g.
             ex g quodlibet.
     + modus aequans (Ordered.Law.comparison.equality.specification k (\pi_1 b)), c |- kb.
@@ -5514,7 +5513,7 @@ Proof.
             ex (Ordered.irreflexivity _ a) quodlibet.
           - ex (Order.Partial.Strict.Law.asymmetry _ _ a bj) quodlibet.
         }
-        ipso (root \conj ((kb \disj _) \conj gaps)).
+        ipso (root \conj ((Closure.Reflexive.Same kb) \conj gaps)).
       * intro h.
         match h with | f rest end.
         match rest with | le gaps end.
@@ -5527,7 +5526,7 @@ Proof.
           leibniz (symm bv) in |- *.
           ipso (congru Some, (eta b)).
         --
-          let proof g := gaps k kk ((Identity.reflexivity _) \disj _).
+          let proof g := gaps k kk (Closure.Reflexive.Same (Identity.reflexivity _)).
           leibniz kb in g.
           leibniz root in g.
           ex g quodlibet.

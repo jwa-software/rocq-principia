@@ -16,9 +16,17 @@ Module Reflexive. (* Closure.Reflexive *)
  *)
 (* Closure.Reflexive.T *)
 (* [\forall {A : \Universe}, (A -> A -> \Prop) -> A -> A -> \Prop] *)
-Definition T :=
-  \fun {A : \Universe} (R : A -> A -> \Prop) (x : A) (y : A) .
-    (x = y \Disjunction R x y).
+Inductive T {A : \Universe} (R : A -> A -> \Prop) (x : A) (y : A) : \Prop :=
+  | Same : x = y -> T R x y
+  | Step : R x y -> T R x y.
+
+(* The relation and the two values come from the expected type, which is read before
+ * the proof given: a relation that computes cannot be read back from that proof.
+ *)
+#[global]
+Arguments Closure.Reflexive.Same {A} {R} {x} {y} & e.
+#[global]
+Arguments Closure.Reflexive.Step {A} {R} {x} {y} & r.
 
 (* Inside [Module Closure] the name [Reflexive] is the closure; no law here
  * asks for the class of reflexive relations.
@@ -28,13 +36,31 @@ Abbreviation Reflexive := T.
 
 Module Law. (* Closure.Reflexive.Law *)
 
+(* [x] is below [y] under the closure exactly when the two are the same or [R x y] holds. *)
+(* Closure.Reflexive.Law.specification *)
+Theorem specification
+  : \forall {A : \Universe} {R : A -> A -> \Prop} (x : A) (y : A),
+      Reflexive R x y \Biconditional x = y \Disjunction R x y.
+Proof.
+  intros A R x y.
+  divide et impera.
+  - intro h.
+    match h with | Same e | Step r end.
+    + disj e, _.
+    + disj _, r.
+  - intro h.
+    match h with | e | r end.
+    + ipso (Closure.Reflexive.Same e).
+    + ipso (Closure.Reflexive.Step r).
+Qed.
+
 (* Closure.Reflexive.Law.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {R : A -> A -> \Prop} (x : A),
       Reflexive R x x.
 Proof.
   intros A R x.
-  ipso ((Identity.reflexivity x) \disj _).
+  ipso (Closure.Reflexive.Same (Identity.reflexivity x)).
 Qed.
 
 (* Closure.Reflexive.Law.inclusion *)
@@ -43,7 +69,7 @@ Theorem inclusion
       R x y -> Reflexive R x y.
 Proof.
   intros A R x y h.
-  disj _, h.
+  ipso (Closure.Reflexive.Step h).
 Qed.
 
 (* Closure.Reflexive.Law.transitivity *)
@@ -52,14 +78,13 @@ Theorem transitivity
       Reflexive R l m -> Reflexive R m n -> Reflexive R l n.
 Proof.
   intros A R Tr l m n h1 h2.
-  unfold T in h1, h2 |- *.
-  match h1 with | e1 | below1 end.
+  match h1 with | Same e1 | Step below1 end.
   - leibniz e1 in |- *.
     ipso h2.
-  - match h2 with | e2 | below2 end.
+  - match h2 with | Same e2 | Step below2 end.
     + leibniz e2 in below1.
-      disj _, below1.
-    + ipso (_ \disj (Transitive.transitivity l m n below1 below2)).
+      ipso (Closure.Reflexive.Step below1).
+    + ipso (Closure.Reflexive.Step (Transitive.transitivity l m n below1 below2)).
 Qed.
 
 Module left. (* Closure.Reflexive.Law.left *)
@@ -73,8 +98,7 @@ Theorem absorption
       Reflexive R l m -> R m n -> R l n.
 Proof.
   intros A R Tr l m n h k.
-  unfold T in h.
-  match h with | e | below end.
+  match h with | Same e | Step below end.
   - leibniz e in |- *.
     ipso k.
   - ipso (Transitive.transitivity l m n below k).
@@ -93,8 +117,7 @@ Theorem absorption
       R l m -> Reflexive R m n -> R l n.
 Proof.
   intros A R Tr l m n h k.
-  unfold T in k.
-  match k with | e | below end.
+  match k with | Same e | Step below end.
   - leibniz e in h.
     ipso h.
   - ipso (Transitive.transitivity l m n h below).
@@ -111,10 +134,9 @@ Theorem antisymmetry
       Reflexive R m n -> Reflexive R n m -> m = n.
 Proof.
   intros A R S m n h1 h2.
-  unfold T in h1, h2.
-  match h1 with | e1 | below1 end.
+  match h1 with | Same e1 | Step below1 end.
   - ipso e1.
-  - match h2 with | e2 | below2 end.
+  - match h2 with | Same e2 | Step below2 end.
     + ipso e2.
     + ex (Order.Partial.Strict.Law.asymmetry m n below1 below2) quodlibet.
 Qed.
@@ -125,12 +147,11 @@ Theorem totality
       Reflexive R m n \Disjunction Reflexive R n m.
 Proof.
   intros A R Tc m n.
-  unfold T in |- *.
   match (Trichotomous.trichotomy m n) with | below | rest end.
-  - ipso ((_ \disj below) \disj _).
+  - ipso ((Closure.Reflexive.Step below) \disj _).
   - match rest with | e | above end.
-    + ipso ((e \disj _) \disj _).
-    + ipso (_ \disj (_ \disj above)).
+    + ipso ((Closure.Reflexive.Same e) \disj _).
+    + ipso (_ \disj (Closure.Reflexive.Step above)).
 Qed.
 
 (* By trichotomy one of [R m n], [m = n] and [R n m] holds, so ruling out the
@@ -143,17 +164,16 @@ Theorem negation
       \neg R m n \Biconditional Reflexive R n m.
 Proof.
   intros A R S m n.
-  unfold T in |- *.
   divide et impera.
   - intro h.
     match (Trichotomous.trichotomy m n) with | below | rest end.
     + ex (h below) quodlibet.
     + match rest with | e | above end.
-      * ipso ((Identity.symmetry e) \disj _).
-      * disj _, above.
+      * ipso (Closure.Reflexive.Same (Identity.symmetry e)).
+      * ipso (Closure.Reflexive.Step above).
   - intro h.
     intro below.
-    match h with | e | above end.
+    match h with | Same e | Step above end.
     + leibniz e in below.
       ipso (Irreflexive.irreflexivity m below).
     + ipso (Order.Partial.Strict.Law.asymmetry m n below above).

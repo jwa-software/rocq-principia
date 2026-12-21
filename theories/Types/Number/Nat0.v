@@ -673,14 +673,14 @@ Proof.
   intros m n.
   unfold ( _ <= _ ) in |- *.
   match m with | | m' end.
-  - ipso ((refl n) \disj _).
+  - ipso (Closure.Reflexive.Same (refl n)).
   - lemma facto : n < (+ m') \add n.
     {
       unfold ( _ < _ ) in |- *.
       exists m'.
       ipso (addition.commutativity n (+ m')).
     }
-    disj _, facto.
+    ipso (Closure.Reflexive.Step facto).
 Qed.
 
 (* Nat0.Law.addition.right.order.positivity *)
@@ -788,9 +788,9 @@ Proof.
   match h with | e | lt end.
   - leibniz e in |- *.
     unfold ( _ <= _ ) in |- *.
-    ipso ((refl (k \add n)) \disj _).
+    ipso (Closure.Reflexive.Same (refl (k \add n))).
   - unfold ( _ <= _ ) in |- *.
-    ipso (_ \disj (addition.order.strict.monotonicity k m n lt)).
+    ipso (Closure.Reflexive.Step (addition.order.strict.monotonicity k m n lt)).
 Qed.
 
 (* Nat0.Law.addition.order.cancellation *)
@@ -800,8 +800,8 @@ Proof.
   intros k m n h.
   unfold ( _ <= _ ) in h |- *.
   match h with | same | smaller end.
-  - ipso ((addition.left.cancellation same) \disj _).
-  - ipso (_ \disj (addition.order.strict.cancellation k m n smaller)).
+  - ipso (Closure.Reflexive.Same (addition.left.cancellation same)).
+  - ipso (Closure.Reflexive.Step (addition.order.strict.cancellation k m n smaller)).
 Qed.
 
 (* Both sums move up by the two gaps, the gap of [a \add b] below [c \add d] being their sum. *)
@@ -818,16 +818,16 @@ Proof.
         -> ac,
         -> bd
         in |- *.
-      ipso ((refl (c \add d)) \disj _).
+      ipso (Closure.Reflexive.Same (refl (c \add d))).
     + leibniz ac in |- *.
-      ipso (_ \disj (addition.order.strict.monotonicity c b d bd)).
+      ipso (Closure.Reflexive.Step (addition.order.strict.monotonicity c b d bd)).
   - match hbd with | bd | bd end.
     + leibniz
         -> bd,
         -> (addition.commutativity a d),
         -> (addition.commutativity c d)
         in |- *.
-      ipso (_ \disj (addition.order.strict.monotonicity d a c ac)).
+      ipso (Closure.Reflexive.Step (addition.order.strict.monotonicity d a c ac)).
     + lemma strict : a \add b < c \add d.
       {
         unfold ( _ < _ ) in ac, bd |- *.
@@ -852,7 +852,7 @@ Proof.
           = d \add c                                 per ep
           = c \add d                                 per addition.commutativity d c.
       }
-      disj _, strict.
+      ipso (Closure.Reflexive.Step strict).
 Qed.
 
 End order. (* Nat0.Law.addition.order *)
@@ -1041,7 +1041,7 @@ Proof.
   unfold ( _ <= _ ) in h |- *.
   match h with | same | smaller end.
   - leibniz same in |- *.
-    ipso ((refl (k \mul n)) \disj _).
+    ipso (Closure.Reflexive.Same (refl (k \mul n))).
   - match k with | | c end.
     + match (multiplication.annihilativity m) with | zm _ end.
       match (multiplication.annihilativity n) with | zn _ end.
@@ -1049,8 +1049,8 @@ Proof.
         -> zm,
         -> zn
         in |- *.
-      ipso ((refl 0) \disj _).
-    + ipso (_ \disj (multiplication.left.order.strict.monotonicity c m n smaller)).
+      ipso (Closure.Reflexive.Same (refl 0)).
+    + ipso (Closure.Reflexive.Step (multiplication.left.order.strict.monotonicity c m n smaller)).
 Qed.
 
 (* Nat0.Law.multiplication.left.order.cancellation *)
@@ -1060,8 +1060,8 @@ Proof.
   intros k m n h l.
   unfold ( _ <= _ ) in l |- *.
   match l with | same | less end.
-  - ipso ((multiplication.left.cancellation k m n h same) \disj _).
-  - ipso (_ \disj (multiplication.left.order.strict.cancellation k m n less)).
+  - ipso (Closure.Reflexive.Same (multiplication.left.cancellation k m n h same)).
+  - ipso (Closure.Reflexive.Step (multiplication.left.order.strict.cancellation k m n less)).
 Qed.
 
 End order. (* Nat0.Law.multiplication.left.order *)
@@ -1116,9 +1116,9 @@ Proof.
   intros k n.
   unfold ( _ <= _ ) in |- *.
   match n with | | p end.
-  - ipso ((refl 0) \disj _).
+  - ipso (Closure.Reflexive.Same (refl 0)).
   - match k with | | k' end.
-    + ipso ((refl (+ p)) \disj _).
+    + ipso (Closure.Reflexive.Same (refl (+ p))).
     + lemma facto
       : (+ p) < (+ Nat.Successor k') \mul (+ p).
       {
@@ -1126,7 +1126,7 @@ Proof.
         exists (k' \mul p).
         quod idem est.
       }
-      disj _, facto.
+      ipso (Closure.Reflexive.Step facto).
 Qed.
 
 End order. (* Nat0.Law.multiplication.right.order *)
@@ -1343,7 +1343,7 @@ Proof.
     unfold ( _ <= _ ) in |- *.
     match h with | k e end.
     match k with | | k' end.
-    + ipso ((addition.right.cancellation e) \disj _).
+    + ipso (Closure.Reflexive.Same (addition.right.cancellation e)).
     + lemma facto : m < n.
       {
         unfold ( _ < _ ) in |- *.
@@ -1355,7 +1355,7 @@ Proof.
         leibniz (symm (addition.associativity m (+ k') (+ Nat.One))) in e.
         ipso (addition.right.cancellation e).
       }
-      disj _, facto.
+      ipso (Closure.Reflexive.Step facto).
   - intro h.
     unfold ( _ <= _ ) in h.
     unfold ( _ < _ )  in |- *.
@@ -1421,14 +1421,14 @@ Theorem bottom : \forall (n : \Nat0), 0 <= n.
 Proof.
   intros n.
   match n with | | p end.
-  - ipso ((refl 0) \disj _).
+  - ipso (Closure.Reflexive.Same (refl 0)).
   - lemma facto : 0 < (+ p).
     {
       unfold Proposition.LessThan in |- *.
       exists p.
       quod idem est.
     }
-    disj _, facto.
+    ipso (Closure.Reflexive.Step facto).
 Qed.
 
 (* A gap of one closes the order, a wider gap leaves [m \add 1] below [n]. *)
@@ -1441,7 +1441,7 @@ Proof.
   match h with | k e end.
   unfold ( _ <= _ ) in |- *.
   match k with | One | Successor k' end.
-  - disj e, _.
+  - ipso (Closure.Reflexive.Same e).
   - lemma facto : m \add (+ Nat.One) < n.
     {
       unfold Proposition.LessThan in |- *.
@@ -1456,7 +1456,7 @@ Proof.
         in |- *.
       ipso e.
     }
-    disj _, facto.
+    ipso (Closure.Reflexive.Step facto).
 Qed.
 
 Module positional. (* Nat0.Law.order.positional *)
@@ -2283,7 +2283,7 @@ Proof.
     match m with | | m' end; try? [quod idem est].
     simpl.
     leibniz
-      (Nat.Law.subtraction.truncation (_ \disj (Nat.Law.addition.order.extensivity m' k))) in |- *.
+      (Nat.Law.subtraction.truncation (Closure.Reflexive.Step (Nat.Law.addition.order.extensivity m' k))) in |- *.
     quod idem est.
 Qed.
 
@@ -2335,7 +2335,7 @@ Proof.
     quod idem est.
   - simpl.
     leibniz
-      (Nat.Law.subtraction.truncation (_ \disj (Nat.Law.addition.order.extensivity k' n'))) in |- *.
+      (Nat.Law.subtraction.truncation (Closure.Reflexive.Step (Nat.Law.addition.order.extensivity k' n'))) in |- *.
     quod idem est.
   - simpl.
     leibniz (Nat.Law
@@ -2359,10 +2359,10 @@ Proof.
     match (order.strict.trichotomy m n) : Disjunction with
     | introduction_left l | introduction_right rest
     end.
-    + disj _, l.
+    + ipso (Closure.Reflexive.Step l).
     + match rest : Disjunction with | introduction_left e | introduction_right l end.
-      * disj e, _.
-      * let proof s := @subtraction.saturating.specification m n (_ \disj l).
+      * ipso (Closure.Reflexive.Same e).
+      * let proof s := @subtraction.saturating.specification m n (Closure.Reflexive.Step l).
         leibniz z in s.
         leibniz (addition.right.identity n) in s.
         ex (order.strict.distinction l s) quodlibet.
@@ -2385,7 +2385,6 @@ Proof.
   match (n \precedes_or_equal_to m) with | | end |- c; try? [quod idem est].
   let proof r := Ordered.Law.order.reflection n m.
   modus aequans r, c |- order.
-  unfold Closure.Reflexive in order.
   match order with | e | lt end.
   - leibniz e in h.
     let proof i := order.strict.irreflexivity m.
@@ -2667,8 +2666,8 @@ Proof.
     ipso padded.
   - match padded with | same | below' end.
     + leibniz same in below.
-      disj _, below.
-    + ipso (_ \disj (order.strict.transitivity below below')).
+      ipso (Closure.Reflexive.Step below).
+    + ipso (Closure.Reflexive.Step (order.strict.transitivity below below')).
 Qed.
 
 Module strict. (* Nat0.Law.division.quotient.strict *)
@@ -3006,12 +3005,12 @@ Proof.
     intros a b h.
     match h with | same | smaller end.
     - leibniz same in |- *.
-      ipso ((Identity.reflexivity (b \mul (+ d))) \disj _).
+      ipso (Closure.Reflexive.Same (Identity.reflexivity (b \mul (+ d)))).
     - leibniz
         -> (multiplication.commutativity a (+ d)),
         -> (multiplication.commutativity b (+ d))
         in |- *.
-      ipso (_ \disj (multiplication.left.order.strict.monotonicity d a b smaller)).
+      ipso (Closure.Reflexive.Step (multiplication.left.order.strict.monotonicity d a b smaller)).
   }
   lemma lowered : \forall (a : \Nat0) (b : \Nat0), a \mul (+ d) < b \mul (+ d) -> a < b.
   {
@@ -3021,8 +3020,8 @@ Proof.
     - lemma reversed : b \mul (+ d) <= a \mul (+ d).
       {
         match rest with | same | greater end.
-        - ipso (raised b a ((symm same) \disj _)).
-        - ipso (raised b a (_ \disj greater)).
+        - ipso (raised b a (Closure.Reflexive.Same (symm same))).
+        - ipso (raised b a (Closure.Reflexive.Step greater)).
       }
       ex (order.strict.irreflexivity (a \mul (+ d))
             (Closure.Reflexive.Law.right.absorption h reversed)) quodlibet.
@@ -3043,9 +3042,9 @@ Proof.
     let proof f := Closure.Reflexive.Law.left.absorption h next.
     let proof g := lowered m (q \add (+ Nat.One)) f.
     match (Ordered.trichotomy m q) with | smaller | rest end.
-    + disj _, smaller.
+    + ipso (Closure.Reflexive.Step smaller).
     + match rest with | same | greater end.
-      * disj same, _.
+      * ipso (Closure.Reflexive.Same same).
       * let proof s := order.succession q m greater.
         ex (order.strict.irreflexivity m (Closure.Reflexive.Law.right.absorption g s))
           quodlibet.
@@ -3673,8 +3672,7 @@ Proof.
         in dist.
       symm in dist.
       ipso (addition.left.cancellation dist).
-    + unfold Closure.Reflexive in ge.
-      match ge with | eq | lt end.
+    + match ge with | eq | lt end.
       * leibniz eq in e2.
         leibniz e1 in e2.
         let proof e3
@@ -3982,7 +3980,7 @@ Proof.
     {
       let proof facto := fuel.exhaustion (a \modulo Nat.One) Nat.One
         (division.remainder.boundedness a Nat.One)
-        ((refl _) \disj _).
+        (Closure.Reflexive.Same (refl _)).
       ipso facto.
     }
     leibniz r in |- *.
@@ -4002,8 +4000,8 @@ Proof.
       leibniz E in B.
       let proof facto := fuel.sufficiency q' r (+ Nat.Successor q') (+ r)
         (fuel.bound (+ r) (Nat.Successor q') q' B
-          ((refl _) \disj _))
-        ((refl _) \disj _).
+          (Closure.Reflexive.Same (refl _)))
+        (Closure.Reflexive.Same (refl _)).
       ipso facto.
 Qed.
 
@@ -4884,7 +4882,7 @@ Proof.
       modus aequans (divisibility.reflection (+ two) n), h |- dv.
       exists Nat.One.
       divide et impera.
-      * ipso ((refl Nat.One) \disj _).
+      * ipso (Closure.Reflexive.Same (refl Nat.One)).
       * ipso dv.
     + intro h.
       match h with | e he end.
@@ -4906,7 +4904,7 @@ Proof.
         |- dv.
         exists (Nat.Successor d').
         divide et impera.
-        -- ipso ((refl (Nat.Successor d')) \disj _).
+        -- ipso (Closure.Reflexive.Same (refl (Nat.Successor d'))).
         -- ipso dv.
       * simpl h.
         modus aequans IH, h |- w.
@@ -4915,7 +4913,7 @@ Proof.
         match (Nat.Law.order.discreteness e d') with | _ back end.
         exists e.
         divide et impera.
-        -- ipso (_ \disj (back bounded)).
+        -- ipso (Closure.Reflexive.Step (back bounded)).
         -- ipso dv.
     + intro h.
       match h with | e he end.
@@ -5069,10 +5067,10 @@ Proof.
   match dv with | k e end.
   match (Ordered.trichotomy (d \mul d) n) with | small | rest'' end.
   - exists d.
-    ipso (above \conj ((_ \disj small) \conj (Exists.introduction k e))).
+    ipso (above \conj ((Closure.Reflexive.Step small) \conj (Exists.introduction k e))).
   - match rest'' with | same | big end.
     + exists d.
-      ipso (above \conj ((same \disj _) \conj (Exists.introduction k e))).
+      ipso (above \conj ((Closure.Reflexive.Same same) \conj (Exists.introduction k e))).
     + lemma smaller : k < d.
       {
         match (Ordered.trichotomy k d) with | less | rest3 end.
@@ -5080,8 +5078,8 @@ Proof.
         - lemma lower : d <= k.
           {
             match rest3 with | same' | greater end.
-            - ipso ((symm same') \disj _).
-            - disj _, greater.
+            - ipso (Closure.Reflexive.Same (symm same')).
+            - ipso (Closure.Reflexive.Step greater).
           }
           lemma reached : d \mul d <= n.
           {
@@ -5114,7 +5112,7 @@ Proof.
             e,
             (multiplication.commutativity d k)
             in |- *.
-          let proof facto := multiplication.left.order.monotonicity k k d (_ \disj smaller).
+          let proof facto := multiplication.left.order.monotonicity k k d (Closure.Reflexive.Step smaller).
           ipso facto.
         }
         ipso (Exists.introduction d (trans (multiplication.commutativity k d), e)).
@@ -5556,12 +5554,12 @@ Proof.
       exists Nat.One.
       quod idem est.
     }
-    disj _, below.
+    ipso (Closure.Reflexive.Step below).
   - simpl.
     match p with | | q end.
     + simpl.
       unfold ( _ <= _ ) in |- *.
-      ipso ((refl (+ Nat.One)) \disj _).
+      ipso (Closure.Reflexive.Same (refl (+ Nat.One))).
     + simpl.
       let proof facto := addition.right.order.extensivity
         (\pi_1 (fibonacci_pair q))

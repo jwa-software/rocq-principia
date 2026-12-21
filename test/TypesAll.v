@@ -1751,7 +1751,7 @@ Example types_all_computes_well_founded_recursion_on_the_length
                   -> Nat0) .
               Nat0.increment
                 (r l'
-                  (Identity.Leibniz
+                  (Induced.introduction (Identity.Leibniz
                     (fun (n : Nat0.Fast) .
                       ((List.length l') \into Nat0 < n \into Nat0)%n0)
                     (Identity.symmetry (List.Law.length.case.recurrence c l'))
@@ -1759,7 +1759,7 @@ Example types_all_computes_well_founded_recursion_on_the_length
                       (fun (n : Nat0) . ((List.length l') \into Nat0 < n)%n0)
                       (Identity.symmetry (Nat0.Fast.Law.conversion.incrementation (List.length l')))
                       (Nat0.Law.incrementation.order.extensivity
-                        ((List.length l') \into Nat0)))))
+                        ((List.length l') \into Nat0))))))
         end recurse)
       (Nat.One :: Nat.One :: Nat.One :: [])%list
     = 3%n0
