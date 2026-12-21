@@ -1144,13 +1144,13 @@ Definition insertion
 
 Module merge. (* List.sort.merge *)
 
-Module push. (* List.sort.merge.push *)
+Module step. (* List.sort.merge.step *)
 
 (* [l] added to a stack of sorted runs as a carry to a binary number: an
  * empty place takes it, a full one is merged with it, left empty, and the
  * merge passed on to the next place.
  *)
-(* List.sort.merge.push.under *)
+(* List.sort.merge.step.under *)
 (* [\forall {A : \Universe}, (A -> A -> \Bool) -> \List[A] -> \List[\List[A]] -> \List[\List[A]]] *)
 Definition under
   := \fun {A : \Universe} (ordering : A -> A -> \Bool) (l : \List[A]) (s : \List[\List[A]]) .
@@ -1165,9 +1165,19 @@ Definition under
     end)
     l s [].
 
-End push. (* List.sort.merge.push *)
+End step. (* List.sort.merge.step *)
 
-(* Bottom-up merge sort: every element is pushed as a run of one, and the
+(* [l] added to a stack of sorted runs, by the order of the elements. *)
+(* List.sort.merge.step *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> \List[A] -> \List[\List[A]] -> \List[\List[A]]]
+ *)
+Definition step
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (l : \List[A])
+    (s : \List[\List[A]]) .
+  sort.merge.step.under (\precedes_or_equal_to) l s.
+
+(* Bottom-up merge sort: every element enters the stack as a run of one, and the
  * runs left on the stack are merged from the last. Each recursion is
  * structural, on the list or on the stack, so no fuel and no well-founded
  * order is needed.
@@ -1176,7 +1186,7 @@ End push. (* List.sort.merge.push *)
 (* [\forall {A : \Universe}, (A -> A -> \Bool) -> \List[A] -> \List[A]] *)
 Definition under := \fun {A : \Universe} (ordering : A -> A -> \Bool) (l : \List[A]) .
   fold.right (List.sorted.merge.under ordering) []
-    (fold.right (\fun (a : A) (s : \List[\List[A]]) . sort.merge.push.under ordering (a :: []) s) []
+    (fold.right (\fun (a : A) (s : \List[\List[A]]) . sort.merge.step.under ordering (a :: []) s) []
       l).
 
 End merge. (* List.sort.merge *)
@@ -7324,12 +7334,12 @@ End insertion. (* List.Law.sorting.insertion *)
 
 Module merge. (* List.Law.sorting.merge *)
 
-Module push. (* List.Law.sorting.merge.push *)
+Module step. (* List.Law.sorting.merge.step *)
 
-Module under. (* List.Law.sorting.merge.push.under *)
+Module under. (* List.Law.sorting.merge.step.under *)
 
-(* The loop of [sort.merge.push.under] puts its accumulator, reversed, in front of what
- * [sort.merge.push.under] gives.
+(* The loop of [sort.merge.step.under] puts its accumulator, reversed, in front of what
+ * [sort.merge.step.under] gives.
  *)
 #[local]
 Lemma loop
@@ -7346,7 +7356,7 @@ Lemma loop
         end)
         c t r
       = fold.left (\swap (::))
-          (sort.merge.push.under ordering c t) r.
+          (sort.merge.step.under ordering c t) r.
 Proof.
   intros A ordering t.
   match t with | Nil | Cons m (t' by IH) end by List.induction.
@@ -7354,7 +7364,7 @@ Proof.
     quod idem est.
   - intros c r.
     match m with | Nil | Cons x m' end; try? [quod idem est].
-    apply \delta-reduction sort.merge.push.under to |- *.
+    apply \delta-reduction sort.merge.step.under to |- *.
     apply \beta-reduction to |- *.
     apply \iota-reduction to |- *.
     apply \beta-reduction to |- *.
@@ -7366,57 +7376,57 @@ Proof.
     quod idem est.
 Qed.
 
-Module case. (* List.Law.sorting.merge.push.under.case *)
+Module case. (* List.Law.sorting.merge.step.under.case *)
 
-(* List.Law.sorting.merge.push.under.case.base *)
+(* List.Law.sorting.merge.step.under.case.base *)
 Theorem base
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (l : \List[A]),
-      sort.merge.push.under ordering l [] = l :: [].
+      sort.merge.step.under ordering l [] = l :: [].
 Proof.
   intros A ordering l.
   quod idem est.
 Qed.
 
-(* List.Law.sorting.merge.push.under.case.recurrence *)
+(* List.Law.sorting.merge.step.under.case.recurrence *)
 Theorem recurrence
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (l : \List[A]) (m : \List[A])
       (s : \List[\List[A]]),
-      sort.merge.push.under ordering l (m :: s)
+      sort.merge.step.under ordering l (m :: s)
       = match m with
         | []     => l :: s
-        | _ :: _ => [] :: sort.merge.push.under ordering (List.sorted.merge.under ordering l m) s
+        | _ :: _ => [] :: sort.merge.step.under ordering (List.sorted.merge.under ordering l m) s
         end.
 Proof.
   intros A ordering l m s.
   match m with | Nil | Cons x m' end; try? [quod idem est].
-  ipso (sorting.merge.push.under.loop ordering s (List.sorted.merge.under ordering l (x :: m')) ([] :: [])).
+  ipso (sorting.merge.step.under.loop ordering s (List.sorted.merge.under ordering l (x :: m')) ([] :: [])).
 Qed.
 
-End case. (* List.Law.sorting.merge.push.under.case *)
+End case. (* List.Law.sorting.merge.step.under.case *)
 
-Module folding. (* List.Law.sorting.merge.push.under.folding *)
+Module folding. (* List.Law.sorting.merge.step.under.folding *)
 
-(* A slot that holds a list merges it into the list pushed, which moves on to
+(* A slot that holds a list merges it into the list added, which moves on to
  * the next slot.
  *)
-(* List.Law.sorting.merge.push.under.folding.absorption *)
+(* List.Law.sorting.merge.step.under.folding.absorption *)
 Lemma absorption
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (l : \List[A]) (d : A) (m' : \List[A])
       (s : \List[\List[A]]),
-      fold.right (List.sorted.merge.under ordering) [] (sort.merge.push.under ordering l ((d :: m') :: s))
+      fold.right (List.sorted.merge.under ordering) [] (sort.merge.step.under ordering l ((d :: m') :: s))
       = fold.right (List.sorted.merge.under ordering) []
-        (sort.merge.push.under ordering (List.sorted.merge.under ordering l (d :: m')) s).
+        (sort.merge.step.under ordering (List.sorted.merge.under ordering l (d :: m')) s).
 Proof.
   intros A ordering l d m' s.
-  leibniz (sorting.merge.push.under.case.recurrence ordering l (d :: m') s) in |- *.
+  leibniz (sorting.merge.step.under.case.recurrence ordering l (d :: m') s) in |- *.
   let proof facto
     := folding1.right.case.recurrence (List.sorted.merge.under ordering) [] []
-        (sort.merge.push.under ordering (List.sorted.merge.under ordering l (d :: m')) s).
+        (sort.merge.step.under ordering (List.sorted.merge.under ordering l (d :: m')) s).
   ipso facto.
 Qed.
 
 (* Merging the slots from the right takes the first slot last. *)
-(* List.Law.sorting.merge.push.under.folding.recurrence *)
+(* List.Law.sorting.merge.step.under.folding.recurrence *)
 Lemma recurrence
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (m : \List[A]) (s : \List[\List[A]]),
       fold.right (List.sorted.merge.under ordering) [] (m :: s)
@@ -7426,13 +7436,13 @@ Proof.
   ipso (folding1.right.case.recurrence (List.sorted.merge.under ordering) [] m s).
 Qed.
 
-End folding. (* List.Law.sorting.merge.push.under.folding *)
+End folding. (* List.Law.sorting.merge.step.under.folding *)
 
-(* List.Law.sorting.merge.push.under.membership *)
+(* List.Law.sorting.merge.step.under.membership *)
 Lemma membership
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (s : \List[\List[A]]) (l : \List[A])
         (b : A),
-      b \in fold.right (List.sorted.merge.under ordering) [] (sort.merge.push.under ordering l s)
+      b \in fold.right (List.sorted.merge.under ordering) [] (sort.merge.step.under ordering l s)
       \Biconditional b \in l \Disjunction b \in fold.right (List.sorted.merge.under ordering) [] s.
 Proof.
   intros A ordering s.
@@ -7441,11 +7451,11 @@ Proof.
     ipso (sorted1.merging.under.membership ordering l [] b).
   - intros l b.
     match m with | | d m' end.
-    + leibniz (sorting.merge.push.under.case.recurrence ordering l [] s') in |- *.
+    + leibniz (sorting.merge.step.under.case.recurrence ordering l [] s') in |- *.
       apply \iota-reduction to |- *.
       leibniz
-        -> (sorting.merge.push.under.folding.recurrence ordering l s'),
-        -> (sorting.merge.push.under.folding.recurrence ordering [] s')
+        -> (sorting.merge.step.under.folding.recurrence ordering l s'),
+        -> (sorting.merge.step.under.folding.recurrence ordering [] s')
         in |- *.
       let proof facto := sorted1.merging.under.membership
         ordering l (fold.right (List.sorted.merge.under ordering) [] s') b.
@@ -7455,8 +7465,8 @@ Proof.
       let proof r := sorted1.merging.under.membership
                       ordering (d :: m') (fold.right (List.sorted.merge.under ordering) [] s') b.
       leibniz
-        -> (sorting.merge.push.under.folding.absorption ordering l d m' s'),
-        -> (sorting.merge.push.under.folding.recurrence ordering (d :: m') s')
+        -> (sorting.merge.step.under.folding.absorption ordering l d m' s'),
+        -> (sorting.merge.step.under.folding.recurrence ordering (d :: m') s')
         in |- *.
       divide et impera.
       * intro h.
@@ -7479,38 +7489,38 @@ Proof.
           ++ ipso (modus aequans p, (_ \disj j2)).
 Qed.
 
-(* List.Law.sorting.merge.push.under.length *)
+(* List.Law.sorting.merge.step.under.length *)
 Lemma length
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (s : \List[\List[A]]) (l : \List[A]),
-      \cardinality (fold.right (List.sorted.merge.under ordering) [] (sort.merge.push.under ordering l s))
+      \cardinality (fold.right (List.sorted.merge.under ordering) [] (sort.merge.step.under ordering l s))
       = \cardinality l \add \cardinality (fold.right (List.sorted.merge.under ordering) [] s).
 Proof.
   intros A ordering s.
   match s with | | m s' by IH end by List.induction.
   - intros l.
-    leibniz (sorting.merge.push.under.case.base ordering l) in |- *.
+    leibniz (sorting.merge.step.under.case.base ordering l) in |- *.
     leibniz
-      -> (sorting.merge.push.under.folding.recurrence ordering l []),
+      -> (sorting.merge.step.under.folding.recurrence ordering l []),
       -> (folding1.right.case.base (List.sorted.merge.under ordering) [])
       in |- *.
     leibniz (sorted1.merging.under.length ordering l []) in |- *.
     quod idem est.
   - intros l.
     match m with | | d m' end.
-    + leibniz (sorting.merge.push.under.case.recurrence ordering l [] s') in |- *.
+    + leibniz (sorting.merge.step.under.case.recurrence ordering l [] s') in |- *.
       apply \iota-reduction to |- *.
       leibniz
-        -> (sorting.merge.push.under.folding.recurrence ordering l s'),
-        -> (sorting.merge.push.under.folding.recurrence ordering [] s')
+        -> (sorting.merge.step.under.folding.recurrence ordering l s'),
+        -> (sorting.merge.step.under.folding.recurrence ordering [] s')
         in |- *.
       leibniz (sorted1.merging.under.length
                 ordering l (fold.right (List.sorted.merge.under ordering) [] s'))
         in |- *.
       quod idem est.
     + leibniz
-        -> (sorting.merge.push.under.folding.absorption ordering l d m' s'),
+        -> (sorting.merge.step.under.folding.absorption ordering l d m' s'),
         -> (IH (List.sorted.merge.under ordering l (d :: m'))),
-        -> (sorting.merge.push.under.folding.recurrence ordering (d :: m') s')
+        -> (sorting.merge.step.under.folding.recurrence ordering (d :: m') s')
         in |- *.
       leibniz
         -> (sorted1.merging.under.length ordering l (d :: m')),
@@ -7523,38 +7533,38 @@ Proof.
       ipso facto.
 Qed.
 
-(* List.Law.sorting.merge.push.under.count *)
+(* List.Law.sorting.merge.step.under.count *)
 Lemma count
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (p : A -> \Bool) (s : \List[\List[A]])
         (l : \List[A]),
-      count p (fold.right (List.sorted.merge.under ordering) [] (sort.merge.push.under ordering l s))
+      count p (fold.right (List.sorted.merge.under ordering) [] (sort.merge.step.under ordering l s))
       = count p l \add count p (fold.right (List.sorted.merge.under ordering) [] s).
 Proof.
   intros A ordering p s.
   match s with | | m s' by IH end by List.induction.
   - intros l.
-    leibniz (sorting.merge.push.under.case.base ordering l) in |- *.
+    leibniz (sorting.merge.step.under.case.base ordering l) in |- *.
     leibniz
-      -> (sorting.merge.push.under.folding.recurrence ordering l []),
+      -> (sorting.merge.step.under.folding.recurrence ordering l []),
       -> (folding1.right.case.base (List.sorted.merge.under ordering) [])
       in |- *.
     leibniz (sorted1.merging.under.count ordering p l []) in |- *.
     quod idem est.
   - intros l.
     match m with | | d m' end.
-    + leibniz (sorting.merge.push.under.case.recurrence ordering l [] s') in |- *.
+    + leibniz (sorting.merge.step.under.case.recurrence ordering l [] s') in |- *.
       apply \iota-reduction to |- *.
       leibniz
-        -> (sorting.merge.push.under.folding.recurrence ordering l s'),
-        -> (sorting.merge.push.under.folding.recurrence ordering [] s')
+        -> (sorting.merge.step.under.folding.recurrence ordering l s'),
+        -> (sorting.merge.step.under.folding.recurrence ordering [] s')
         in |- *.
       leibniz (sorted1.merging.under.count ordering p l (fold.right (List.sorted.merge.under ordering) [] s'))
         in |- *.
       quod idem est.
     + leibniz
-        -> (sorting.merge.push.under.folding.absorption ordering l d m' s'),
+        -> (sorting.merge.step.under.folding.absorption ordering l d m' s'),
         -> (IH (List.sorted.merge.under ordering l (d :: m'))),
-        -> (sorting.merge.push.under.folding.recurrence ordering (d :: m') s')
+        -> (sorting.merge.step.under.folding.recurrence ordering (d :: m') s')
         in |- *.
       leibniz
         -> (sorted1.merging.under.count ordering p l (d :: m')),
@@ -7567,7 +7577,7 @@ Proof.
       ipso facto.
 Qed.
 
-(* List.Law.sorting.merge.push.under.sortedness *)
+(* List.Law.sorting.merge.step.under.sortedness *)
 Lemma sortedness
   : \forall {A : \Universe} {ordering : A -> A -> \Bool},
       (\forall (a : A) (b : A), ordering a b = true \Disjunction ordering b a = true) ->
@@ -7576,7 +7586,7 @@ Lemma sortedness
       \forall (s : \List[\List[A]]) (l : \List[A]),
         Proposition.Sorted (\fun (x : A) (y : A) . ordering x y = true) l
           -> Proposition.All (Proposition.Sorted (\fun (x : A) (y : A) . ordering x y = true)) s
-          -> Proposition.All (Proposition.Sorted (\fun (x : A) (y : A) . ordering x y = true)) (sort.merge.push.under ordering l s).
+          -> Proposition.All (Proposition.Sorted (\fun (x : A) (y : A) . ordering x y = true)) (sort.merge.step.under ordering l s).
 Proof.
   intros A ordering total transitive s.
   match s with | | m s' by IH end by List.induction.
@@ -7587,11 +7597,11 @@ Proof.
     let proof all' := simpl all.
     match all' with | sm rest end.
     match m with | | d m' end.
-    + leibniz (sorting.merge.push.under.case.recurrence ordering l [] s') in |- *.
+    + leibniz (sorting.merge.step.under.case.recurrence ordering l [] s') in |- *.
       apply \iota-reduction to |- *.
       simpl.
       conj sl, rest.
-    + leibniz (sorting.merge.push.under.case.recurrence ordering l (d :: m') s') in |- *.
+    + leibniz (sorting.merge.step.under.case.recurrence ordering l (d :: m') s') in |- *.
       apply \iota-reduction to |- *.
       simpl.
       let proof facto := \verum \conj
@@ -7601,9 +7611,9 @@ Proof.
       ipso facto.
 Qed.
 
-End under. (* List.Law.sorting.merge.push.under *)
+End under. (* List.Law.sorting.merge.step.under *)
 
-End push. (* List.Law.sorting.merge.push *)
+End step. (* List.Law.sorting.merge.step *)
 
 Module under. (* List.Law.sorting.merge.under *)
 
@@ -7621,13 +7631,13 @@ Proof.
   lemma runs
     : Proposition.All (Proposition.Sorted (\fun (x : A) (y : A) . ordering x y = true))
         (fold.right
-          (\fun (a : A) (s : \List[\List[A]]) . sort.merge.push.under ordering (a :: []) s) [] l).
+          (\fun (a : A) (s : \List[\List[A]]) . sort.merge.step.under ordering (a :: []) s) [] l).
   {
     match l with | | a l' by IH end by List.induction.
     - ipso \verum.
     - leibniz
         (folding1.right.case.recurrence
-          (\fun (b : A) (s : \List[\List[A]]) . sort.merge.push.under ordering (b :: []) s) [] a l')
+          (\fun (b : A) (s : \List[\List[A]]) . sort.merge.step.under ordering (b :: []) s) [] a l')
         in |- *.
       lemma single : Proposition.Sorted (\fun (x : A) (y : A) . ordering x y = true) (a :: []).
       {
@@ -7635,7 +7645,7 @@ Proof.
         ipso (\verum \conj \verum).
       }
       let proof facto :=
-        sorting.merge.push.under.sortedness total transitive _ (a :: []) single IH.
+        sorting.merge.step.under.sortedness total transitive _ (a :: []) single IH.
       ipso facto.
   }
   lemma collapse
@@ -7672,12 +7682,12 @@ Proof.
   - intro h.
     leibniz
       (folding1.right.case.recurrence
-        (\fun (x : A) (s : \List[\List[A]]) . sort.merge.push.under ordering (x :: []) s) [] b l')
+        (\fun (x : A) (s : \List[\List[A]]) . sort.merge.step.under ordering (x :: []) s) [] b l')
       in h.
     match (modus aequans
-            (sorting.merge.push.under.membership ordering
+            (sorting.merge.step.under.membership ordering
               (fold.right
-                (\fun (x : A) (s : \List[\List[A]]) . sort.merge.push.under ordering (x :: []) s)
+                (\fun (x : A) (s : \List[\List[A]]) . sort.merge.step.under ordering (x :: []) s)
                   [] l')
               (b :: []) a),
             h) with | k1 | k2 end.
@@ -7710,7 +7720,7 @@ Proof.
         \Disjunction a \in fold.right (List.sorted.merge.under ordering) []
                       (fold.right
                         (\fun (x : A) (s : \List[\List[A]]) .
-                          sort.merge.push.under ordering (x :: []) s)
+                          sort.merge.step.under ordering (x :: []) s)
                           [] l').
     {
       leibniz (membership.case.recurrence a b l') in h.
@@ -7723,14 +7733,14 @@ Proof.
       + ipso (_ \disj (IH h')).
     }
     let proof facto := modus aequans
-      (sorting.merge.push.under.membership ordering
+      (sorting.merge.step.under.membership ordering
         (fold.right
-          (\fun (x : A) (s : \List[\List[A]]) . sort.merge.push.under ordering (x :: []) s) [] l')
+          (\fun (x : A) (s : \List[\List[A]]) . sort.merge.step.under ordering (x :: []) s) [] l')
         (b :: []) a),
       facto.
     leibniz
       (folding1.right.case.recurrence
-        (\fun (x : A) (s : \List[\List[A]]) . sort.merge.push.under ordering (x :: []) s) [] b l')
+        (\fun (x : A) (s : \List[\List[A]]) . sort.merge.step.under ordering (x :: []) s) [] b l')
       in |- *.
     ipso facto.
 Qed.
@@ -7746,18 +7756,18 @@ Module case. (* List.Law.sorting.merge.under.case *)
 Lemma recurrence
   : \forall {A : \Universe} (ordering : A -> A -> \Bool) (a : A) (l : \List[A]),
       fold.right (List.sorted.merge.under ordering) []
-        (fold.right (\fun (x : A) (s : \List[\List[A]]) . sort.merge.push.under ordering (x :: []) s)
+        (fold.right (\fun (x : A) (s : \List[\List[A]]) . sort.merge.step.under ordering (x :: []) s)
           [] (a :: l))
       = fold.right (List.sorted.merge.under ordering) []
-          (sort.merge.push.under ordering (a :: [])
+          (sort.merge.step.under ordering (a :: [])
             (fold.right
-              (\fun (x : A) (s : \List[\List[A]]) . sort.merge.push.under ordering (x :: []) s) []
+              (\fun (x : A) (s : \List[\List[A]]) . sort.merge.step.under ordering (x :: []) s) []
               l)).
 Proof.
   intros A ordering a l.
   leibniz
     (folding1.right.case.recurrence
-      (\fun (x : A) (s : \List[\List[A]]) . sort.merge.push.under ordering (x :: []) s) [] a l)
+      (\fun (x : A) (s : \List[\List[A]]) . sort.merge.step.under ordering (x :: []) s) [] a l)
     in |- *.
   quod idem est.
 Qed.
@@ -7787,9 +7797,9 @@ Proof.
   apply \beta-reduction to |- *.
   match l with | | a l' by IH end by List.induction; try? [quod idem est].
   leibniz (sorting.merge.under.case.recurrence ordering a l') in |- *.
-  leibniz (sorting.merge.push.under.length ordering
+  leibniz (sorting.merge.step.under.length ordering
             (fold.right
-              (\fun (x : A) (s : \List[\List[A]]) . sort.merge.push.under ordering (x :: []) s) []
+              (\fun (x : A) (s : \List[\List[A]]) . sort.merge.step.under ordering (x :: []) s) []
                 l')
             (a :: []))
     in |- *.
@@ -7815,9 +7825,9 @@ Proof.
   unfold sort.merge.under in |- *.
   match l with | | a l' by IH end by List.induction; try? [quod idem est].
   leibniz (sorting.merge.under.case.recurrence ordering a l') in |- *.
-  leibniz (sorting.merge.push.under.count ordering p
+  leibniz (sorting.merge.step.under.count ordering p
             (fold.right
-              (\fun (x : A) (s : \List[\List[A]]) . sort.merge.push.under ordering (x :: []) s) []
+              (\fun (x : A) (s : \List[\List[A]]) . sort.merge.step.under ordering (x :: []) s) []
                 l')
             (a :: []))
     in |- *.

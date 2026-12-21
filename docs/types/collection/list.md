@@ -146,7 +146,8 @@ The folds, `++`, `List.reverse`, `List.map`, `List.filter`, `List.get`, `List.ta
 | `List.sort.insertion.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
 | `List.sort.merge` | `∀ (A : 𝒰) (O : Ordered A) (l : ℒ[A]), ℒ[A]` | the elements of `l`, which may stand in any order, put in order by merge sort: sorted runs are merged two by two; faster than insertion sort |
 | `List.sort.merge.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
-| `List.sort.merge.push.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]) (s : ℒ[ℒ[A]]), ℒ[ℒ[A]]` | the step of the merge sort: `l`, a sorted run, added to the stack `s` of runs as a carry to a binary number: an empty place takes it, a full one is merged with it and the merge passed on |
+| `List.sort.merge.step` | `∀ (A : 𝒰) (O : Ordered A) (l : ℒ[A]) (s : ℒ[ℒ[A]]), ℒ[ℒ[A]]` | the step of the merge sort: `l`, a sorted run, added to the stack `s` of runs as a carry to a binary number: an empty place takes it, a full one is merged with it and the merge passed on; `(1 :: [])` added to `(2 :: []) :: []` gives `[] :: (1 :: 2 :: []) :: []` |
+| `List.sort.merge.step.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]) (s : ℒ[ℒ[A]]), ℒ[ℒ[A]]` | the same, with `ordering` for the order |
 | `List.get.maximum` | `∀ (A : 𝒰) (O : Ordered A) (l : ℒ[A]), Option A` | the greatest element of `l`, `None` on `[]` |
 | `List.get.maximum.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), Option A` | the same, with `ordering` for the order |
 | `List.get.minimum` | `∀ (A : 𝒰) (O : Ordered A) (l : ℒ[A]), Option A` | the least element of `l`, `None` on `[]` |
