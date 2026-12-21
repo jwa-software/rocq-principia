@@ -1131,7 +1131,9 @@ Definition under := \fun {A : \Universe} (ordering : A -> A -> \Bool) (l : \List
 
 End insertion. (* List.sort.insertion *)
 
-(* [l] sorted by insertion, by the order of the elements. *)
+(* The elements of [l], which may stand in any order, arranged by the order of
+ * the elements: an insertion sort.
+ *)
 (* List.sort.insertion *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered R -> \List[A] -> \List[A]]
@@ -1179,7 +1181,9 @@ Definition under := \fun {A : \Universe} (ordering : A -> A -> \Bool) (l : \List
 
 End merge. (* List.sort.merge *)
 
-(* [l] sorted by merging, by the order of the elements. *)
+(* The elements of [l], which may stand in any order, arranged by the order of
+ * the elements: a merge sort.
+ *)
 (* List.sort.merge *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *    Ordered R -> \List[A] -> \List[A]]
