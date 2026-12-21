@@ -1656,7 +1656,7 @@ Instance Multiset_Ordered_intersection_supremum_distributive_lattice
       ; Lattice.Distributive.distributivity :=
           \fun (x : Multiset.Ordered A) (y : Multiset.Ordered A) (z : Multiset.Ordered A) .
             Identity.Leibniz
-              (Lattice.Equivalent
+              (Lattice.Proposition.Equivalent
                 (Multiset.Ordered.intersection x (Multiset.Ordered.supremum y z)))
               (Multiset.Ordered.Law.supremum.left.distributivity.intersection x y z)
               (Lattice.Law.equivalence.reflexivity _) |}).

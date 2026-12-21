@@ -121,7 +121,7 @@ Definition LessThan := \fun (m : \Nat) (n : \Nat) . \forsome (k : \Nat), m \add 
 
 (* Nat.Proposition.LessThanOrEqualTo *)
 (* [\Nat -> \Nat -> \Prop] *)
-Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
+Definition LessThanOrEqualTo := Closure.Reflexive Proposition.LessThan.
 
 End Proposition. (* Nat.Proposition *)
 

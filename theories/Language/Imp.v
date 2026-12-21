@@ -368,11 +368,15 @@ End Step. (* Imp.Step *)
 #[export]
 Abbreviation Step := Step.T.
 
+Module Proposition. (* Imp.Proposition *)
+
 (* Zero steps or more. *)
-(* Imp.Reduction *)
+(* Imp.Proposition.Reduction *)
 (* [Imp \Product State -> Imp \Product State -> \Prop] *)
 Definition Reduction := \fun (x : Imp \Product State) (y : Imp \Product State) .
   Closure.Reflexive (Closure.Transitive Step) x y.
+
+End Proposition. (* Imp.Proposition *)
 
 (* A property of a state. *)
 (* Imp.Assertion *)
@@ -561,8 +565,8 @@ Qed.
 #[local]
 Lemma sequence_reduction
   : \forall (c : Imp) (c' : Imp) (d : Imp) (s : State) (s' : State),
-      Reduction (c \product s) (c' \product s')
-        -> Reduction ((Imp.Sequence c d) \product s) ((Imp.Sequence c' d) \product s').
+      Proposition.Reduction (c \product s) (c' \product s')
+        -> Proposition.Reduction ((Imp.Sequence c d) \product s) ((Imp.Sequence c' d) \product s').
 Proof.
   intros c c' d s s' h.
   lemma lifted
@@ -577,7 +581,7 @@ Proof.
     match y with | c2 s2 end.
     ipso (Step.Sequence c1 c2 d s1 s2 k).
   }
-  apply \delta-reduction Reduction, Closure.Reflexive to h |- *.
+  apply \delta-reduction Proposition.Reduction, Closure.Reflexive to h |- *.
   apply \beta-reduction to h |- *.
   match h with | e | chain end.
   - exue e |- e1 e2.
@@ -608,19 +612,19 @@ Qed.
 (* Imp.Law.execution.reduction *)
 Theorem reduction
   : \forall (c : Imp) (s : State) (t : State),
-      Execution c s t -> Reduction (c \product s) (Imp.Skip \product t).
+      Execution c s t -> Proposition.Reduction (c \product s) (Imp.Skip \product t).
 Proof.
   intros c s t h.
-  lemma one : \forall (x : Imp \Product State) (y : Imp \Product State), Step x y -> Reduction x y.
+  lemma one : \forall (x : Imp \Product State) (y : Imp \Product State), Step x y -> Proposition.Reduction x y.
   {
     intros x y k.
     ipso (Closure.Reflexive.Law.inclusion x y (Closure.Transitive.Law.inclusion x y k)).
   }
   lemma at_sequence
     : \forall (c : Imp) (d : Imp) (s : State) (t : State) (u : State),
-        Execution c s t -> Reduction (c \product s) (Imp.Skip \product t)
-        -> Execution d t u -> Reduction (d \product t) (Imp.Skip \product u)
-        -> Reduction ((Imp.Sequence c d) \product s) (Imp.Skip \product u).
+        Execution c s t -> Proposition.Reduction (c \product s) (Imp.Skip \product t)
+        -> Execution d t u -> Proposition.Reduction (d \product t) (Imp.Skip \product u)
+        -> Proposition.Reduction ((Imp.Sequence c d) \product s) (Imp.Skip \product u).
   {
     intros c' d s' t' u' p IHc q IHd.
     let proof facto
@@ -633,8 +637,8 @@ Proof.
   lemma at_then
     : \forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
         Imp.Boolean.evaluate b s = true -> Execution c s t
-          -> Reduction (c \product s) (Imp.Skip \product t)
-        -> Reduction ((Imp.Conditional b c d) \product s) (Imp.Skip \product t).
+          -> Proposition.Reduction (c \product s) (Imp.Skip \product t)
+        -> Proposition.Reduction ((Imp.Conditional b c d) \product s) (Imp.Skip \product t).
   {
     intros b c' d s' t' e p IH.
     let proof facto
@@ -645,8 +649,8 @@ Proof.
   lemma at_else
     : \forall (b : Boolean) (c : Imp) (d : Imp) (s : State) (t : State),
         Imp.Boolean.evaluate b s = false -> Execution d s t
-          -> Reduction (d \product s) (Imp.Skip \product t)
-        -> Reduction ((Imp.Conditional b c d) \product s) (Imp.Skip \product t).
+          -> Proposition.Reduction (d \product s) (Imp.Skip \product t)
+        -> Proposition.Reduction ((Imp.Conditional b c d) \product s) (Imp.Skip \product t).
   {
     intros b c' d s' t' e p IH.
     let proof facto
@@ -657,7 +661,7 @@ Proof.
   lemma at_exit
     : \forall (b : Boolean) (c : Imp) (s : State),
         Imp.Boolean.evaluate b s = false
-          -> Reduction ((Imp.While b c) \product s) (Imp.Skip \product s).
+          -> Proposition.Reduction ((Imp.While b c) \product s) (Imp.Skip \product s).
   {
     intros b c' s' e.
     let proof facto
@@ -670,14 +674,14 @@ Proof.
   lemma at_iteration
     : \forall (b : Boolean) (c : Imp) (s : State) (t : State) (u : State),
         Imp.Boolean.evaluate b s = true -> Execution c s t
-          -> Reduction (c \product s) (Imp.Skip \product t)
+          -> Proposition.Reduction (c \product s) (Imp.Skip \product t)
         -> Execution (Imp.While b c) t u
-          -> Reduction ((Imp.While b c) \product t) (Imp.Skip \product u)
-        -> Reduction ((Imp.While b c) \product s) (Imp.Skip \product u).
+          -> Proposition.Reduction ((Imp.While b c) \product t) (Imp.Skip \product u)
+        -> Proposition.Reduction ((Imp.While b c) \product s) (Imp.Skip \product u).
   {
     intros b c' s' t' u' e p IHc q IHw.
     lemma body
-      : Reduction ((Imp.Sequence c' (Imp.While b c')) \product s') (Imp.Skip \product u').
+      : Proposition.Reduction ((Imp.Sequence c' (Imp.While b c')) \product s') (Imp.Skip \product u').
     {
       ipso (at_sequence c' (Imp.While b c') s' t' u' p IHc q IHw).
     }
@@ -693,7 +697,7 @@ Proof.
   let proof facto
     := Execution.induction
       (\fun (c' : Imp) (s' : State) (t' : State) .
-        Reduction (c' \product s') (Imp.Skip \product t'))
+        Proposition.Reduction (c' \product s') (Imp.Skip \product t'))
       (\fun (s' : State) . Closure.Reflexive.Law.reflexivity (Imp.Skip \product s'))
       (\fun (x : \Nat0) (a : Arithmetic) (s' : State) . one _ _ (Step.Assignment x a s'))
       at_sequence at_then at_else at_exit at_iteration
@@ -788,10 +792,10 @@ Qed.
 (* Imp.Law.reduction.execution *)
 Theorem execution
   : \forall (c : Imp) (s : State) (t : State),
-      Reduction (c \product s) (Imp.Skip \product t) -> Execution c s t.
+      Proposition.Reduction (c \product s) (Imp.Skip \product t) -> Execution c s t.
 Proof.
   intros c s t h.
-  apply \delta-reduction Reduction, Closure.Reflexive to h.
+  apply \delta-reduction Proposition.Reduction, Closure.Reflexive to h.
   apply \beta-reduction to h.
   match h with | e | chain end.
   - exue e |- e1 e2.
@@ -827,16 +831,20 @@ End Law. (* Imp.Law *)
  *)
 Module Hoare. (* Imp.Hoare *)
 
+Module Proposition. (* Imp.Hoare.Proposition *)
+
 (* [c], started in a state where [p] holds, stops, if it stops, in a state
  * where [q] holds.
  *)
-(* Imp.Hoare.Valid *)
+(* Imp.Hoare.Proposition.Valid *)
 (* [Assertion -> Imp -> Assertion -> \Prop] *)
 Definition Valid := \fun (p : Assertion) (c : Imp) (q : Assertion) .
   \forall (s : State) (t : State), p s -> Execution c s t -> q t.
 
+End Proposition. (* Imp.Hoare.Proposition *)
+
 #[global]
-Notation "{{ p }} c {{ q }}" := (Imp.Hoare.Valid p c q)
+Notation "{{ p }} c {{ q }}" := (Imp.Hoare.Proposition.Valid p c q)
   (at level 0, p at level 200, c at level 0, q at level 200) : principia_imp_scope.
 
 #[local]
@@ -1048,11 +1056,13 @@ Fixpoint Precondition (c : Annotated) (q : Assertion) : Assertion :=
   | Imp.Hoare.Annotated.While i b c       => i
   end.
 
+Module Proposition. (* Imp.Hoare.Annotated.Proposition *)
+
 (* What is left to prove for [c] to reach [q] from its precondition: for each
  * loop, that a turn keeps the invariant and that the invariant gives what
  * follows the loop.
  *)
-(* Imp.Hoare.Annotated.Conditions *)
+(* Imp.Hoare.Annotated.Proposition.Conditions *)
 (* [Annotated -> Assertion -> \Prop] *)
 Fixpoint Conditions (c : Annotated) (q : Assertion) : \Prop :=
   match c with
@@ -1066,6 +1076,8 @@ Fixpoint Conditions (c : Annotated) (q : Assertion) : \Prop :=
       \Conjunction Conditions c i
       \Conjunction (\forall (s : State), i s \Conjunction Imp.Boolean.evaluate b s = false -> q s)
   end.
+
+End Proposition. (* Imp.Hoare.Annotated.Proposition *)
 
 Module Law. (* Imp.Hoare.Annotated.Law *)
 
@@ -1166,7 +1178,7 @@ Module conditions. (* Imp.Hoare.Annotated.Law.conditions *)
 (* Imp.Hoare.Annotated.Law.conditions.soundness *)
 Theorem soundness
   : \forall (c : Annotated) (q : Assertion),
-      Conditions c q -> Derivable (Precondition c q) (erase c) q.
+      Proposition.Conditions c q -> Derivable (Precondition c q) (erase c) q.
 Proof.
   intros c.
   match c with

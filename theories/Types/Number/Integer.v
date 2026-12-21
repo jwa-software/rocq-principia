@@ -358,7 +358,7 @@ Definition LessThan := \fun (m : \Integer) (n : \Integer) .
 
 (* Integer.Proposition.LessThanOrEqualTo *)
 (* [\Integer -> \Integer -> \Prop] *)
-Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
+Definition LessThanOrEqualTo := Closure.Reflexive Proposition.LessThan.
 
 (* Integer.Proposition.Divides *)
 (* [\Integer -> \Integer -> \Prop] *)

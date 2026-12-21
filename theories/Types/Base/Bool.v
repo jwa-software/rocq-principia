@@ -1007,6 +1007,6 @@ Instance Bool_and_or_distributive_lattice
   {| Lattice.Distributive.lattice := Bool_and_or_lattice
   ; Lattice.Distributive.distributivity :=
       \fun (a : \Bool) (b : \Bool) (c : \Bool) .
-        Identity.Leibniz (\fun (d : \Bool) . Lattice.Equivalent (a \and (b \or c)) d)
+        Identity.Leibniz (\fun (d : \Bool) . Lattice.Proposition.Equivalent (a \and (b \or c)) d)
           (Bool.Law.and.left.distributivity.over.or a b c)
           (Lattice.Law.equivalence.reflexivity (a \and (b \or c))) |}.

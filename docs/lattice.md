@@ -23,8 +23,8 @@ A lattice is an order in which any two values have a greatest value below both, 
   - `Lattice.infimum`: `le c (meet a b) \Biconditional (le c a \Conjunction le c b)`. `meet a b` is below `a` and `b`, and above everything that is below both.
   - `Lattice.supremum`: `le (join a b) c \Biconditional (le a c \Conjunction le b c)`, the same for `join` from above.
 - **Why a preorder.** A partial order also asks that two values each below the other be equal. That fails on `Menge`, which keeps its elements in a list in the order they came: `Menge.insert 1 (Menge.insert 2 \empty)` and `Menge.insert 2 (Menge.insert 1 \empty)` hold the same members, so each is included in the other, but their lists differ and so they are two values. A class over a partial order could not take the inclusion of such sets at all.
-- **Equivalence instead of equality.** `Lattice.Equivalent a b` says that each of `a` and `b` is below the other. Every law of a lattice that would be an equation is stated with it: `Lattice.Law.meeting.commutativity a b` proves `Lattice.Equivalent (meet a b) (meet b a)`, which holds on every lattice, sets included.
-- **Back to an equation.** Where the order is a partial order, `Lattice.Law.equivalence.antisymmetry` turns `Lattice.Equivalent a b` into `a = b`. Over a partial order the meet and the join are also a `Semi.Group`, a `Commutative` and an `Idempotent` of [Algebra](algebra.md), and together an `Absorptive meet join`, by the instance `Lattice_meet_join_absorptive`.
+- **Equivalence instead of equality.** `Lattice.Proposition.Equivalent a b` says that each of `a` and `b` is below the other. Every law of a lattice that would be an equation is stated with it: `Lattice.Law.meeting.commutativity a b` proves `Lattice.Proposition.Equivalent (meet a b) (meet b a)`, which holds on every lattice, sets included.
+- **Back to an equation.** Where the order is a partial order, `Lattice.Law.equivalence.antisymmetry` turns `Lattice.Proposition.Equivalent a b` into `a = b`. Over a partial order the meet and the join are also a `Semi.Group`, a `Commutative` and an `Idempotent` of [Algebra](algebra.md), and together an `Absorptive meet join`, by the instance `Lattice_meet_join_absorptive`.
 
 ---
 
@@ -33,7 +33,7 @@ A lattice is an order in which any two values have a greatest value below both, 
 - **`[=` is the order.** `(a [= b)%lattice` is `le a b` of the lattice found for the type of `a`: on `Nat0` it is `a <= b`, and on `Bool` it is `a = true -> b = true`.
 - **`[[` is the strict order.** `(a [[ b)%lattice` is `a [= b \Conjunction (\neg (b [= a))`.
 - **The scope is delimited, not opened.** Both live under the key `%lattice`, so they never take the place of another notation.
-- **`meet`, `join` and `Equivalent` have no notation.** They are written as the type writes them: `\min`, `\and`, `Lattice.Equivalent a b`.
+- **`meet`, `join` and `Equivalent` have no notation.** They are written as the type writes them: `\min`, `\and`, `Lattice.Proposition.Equivalent a b`.
 
 ---
 
@@ -91,7 +91,7 @@ Definition absorption_of_numbers
 ## Lattice.Distributive
 
 - **The problem.** `a \and (b \or c)` is `(a \and b) \or (a \and c)`, and `\min a (\max b c)` is `\max (\min a b) (\min a c)`. Not every lattice has this law, so it is a class of its own.
-- **The class.** `Lattice.Distributive le meet join` holds `Lattice le meet join` and adds `Lattice.Distributive.distributivity`: `Lattice.Equivalent (meet a (join b c)) (join (meet a b) (meet a c))`. That `join` distributes over `meet` is proved from it, so an instance gives one law and gets both.
+- **The class.** `Lattice.Distributive le meet join` holds `Lattice le meet join` and adds `Lattice.Distributive.distributivity`: `Lattice.Proposition.Equivalent (meet a (join b c)) (join (meet a b) (meet a c))`. That `join` distributes over `meet` is proved from it, so an instance gives one law and gets both.
 - **What it does not say.** That the lattice is bounded. `Nat0` under `<=` is distributive and has no greatest number: the two kinds are independent.
 
 ---
@@ -100,13 +100,13 @@ Definition absorption_of_numbers
 
 - **The problem.** A lattice gives the meet and the join of two values, and so of any finite set. Some arguments need them for every set, infinite ones included: the least fixed point of the next section is the meet of an infinite set.
 - **A bound of a set.** A set is written here as `A -> \Prop`.
-  - `Lattice.Infimum S m`: for every `c`, `c [= m \Biconditional (\forall a, S a -> c [= a)`. `m` is a greatest lower bound of `S`.
-  - `Lattice.Supremum S m`: for every `c`, `m [= c \Biconditional (\forall a, S a -> a [= c)`, a least upper bound.
+  - `Lattice.Proposition.Infimum S m`: for every `c`, `c [= m \Biconditional (\forall a, S a -> c [= a)`. `m` is a greatest lower bound of `S`.
+  - `Lattice.Proposition.Supremum S m`: for every `c`, `m [= c \Biconditional (\forall a, S a -> a [= c)`, a least upper bound.
   - Under a preorder, two infima of one set are equivalent but may be two values, hence "a" bound and not "the" bound.
 - **The class.** `Lattice.Complete le meet join` holds `Lattice le meet join` and adds two fields:
-  - `Lattice.Complete.infimum`: `\forall S, \forsome m, Lattice.Infimum S m`.
-  - `Lattice.Complete.supremum`: `\forall S, \forsome m, Lattice.Supremum S m`.
-- **Existence, not an operation.** The class says that the bounds exist; nothing computes them, since a set given by a predicate cannot be searched. A proof takes one out of the `forsome` and works with what `Lattice.Infimum` says of it.
+  - `Lattice.Complete.infimum`: `\forall S, \forsome m, Lattice.Proposition.Infimum S m`.
+  - `Lattice.Complete.supremum`: `\forall S, \forsome m, Lattice.Proposition.Supremum S m`.
+- **Existence, not an operation.** The class says that the bounds exist; nothing computes them, since a set given by a predicate cannot be searched. A proof takes one out of the `forsome` and works with what `Lattice.Proposition.Infimum` says of it.
 - **Complete only classically.** The infimum of a set of booleans is `false` exactly when `false` is in the set, and no constructive proof can ask that of an arbitrary set. `Bool`, and divisibility on `Nat0`, are complete lattices by the excluded middle, so they are theorems of the layer of axioms, `Classical.Law.completeness.bool` and `Classical.Law.completeness.nat0.divisibility`, and never instances. A proof passes them by name, as it passes `Nat0.Law.lattice.divisibility`.
 - **What it does not say.** That the lattice is bounded or distributive: `Lattice.Complete` holds neither class.
 
@@ -116,11 +116,11 @@ Definition absorption_of_numbers
 
 - **The problem.** A set defined by a rule, such as "`0` is in it, and so is the successor of each member", is the smallest set that the rule adds nothing to: the least fixed point of the map that applies the rule once. The Knaster-Tarski fixed-point theorem says that such a point exists whenever the map keeps the order.
 - **The definitions.** Both are read through the lattice found for the type, as `[=` is.
-  - `Lattice.Monotone f`: `a [= b -> f a [= f b` for every `a` and `b`.
-  - `Lattice.Fixed f x`: `Lattice.Equivalent (f x) x`. Under a preorder a fixed point is one up to equivalence.
+  - `Lattice.Proposition.Monotone f`: `a [= b -> f a [= f b` for every `a` and `b`.
+  - `Lattice.Proposition.Fixed f x`: `Lattice.Proposition.Equivalent (f x) x`. Under a preorder a fixed point is one up to equivalence.
 - **The theorems.** Each takes a monotone `f` on a complete lattice, its class argument named `C`:
-  - `Lattice.Complete.Law.Knaster.Tarski.minimum`: `\forsome x, Lattice.Fixed f x \Conjunction (\forall y, Lattice.Fixed f y -> x [= y)`, a least fixed point.
-  - `Lattice.Complete.Law.Knaster.Tarski.maximum`: `\forsome x, Lattice.Fixed f x \Conjunction (\forall y, Lattice.Fixed f y -> y [= x)`, a greatest fixed point.
+  - `Lattice.Complete.Law.Knaster.Tarski.minimum`: `\forsome x, Lattice.Proposition.Fixed f x \Conjunction (\forall y, Lattice.Proposition.Fixed f y -> x [= y)`, a least fixed point.
+  - `Lattice.Complete.Law.Knaster.Tarski.maximum`: `\forsome x, Lattice.Proposition.Fixed f x \Conjunction (\forall y, Lattice.Proposition.Fixed f y -> y [= x)`, a greatest fixed point.
 - **Constructive.** The proofs use the order and the bound the class gives, nothing more, so on a complete lattice given without an axiom the fixed points come without one.
 
 ---

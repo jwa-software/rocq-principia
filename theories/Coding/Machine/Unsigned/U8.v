@@ -166,28 +166,28 @@ Include Unsigned.Model Width.
 Abbreviation U8 := T.
 
 #[global]
-Notation "x < y" := (LessThan x y) (only parsing)
+Notation "x < y" := (Proposition.LessThan x y) (only parsing)
   : principia_u8_scope.
 #[global]
-Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
+Notation "x <= y" := (Proposition.LessThanOrEqualTo x y) (only parsing)
   : principia_u8_scope.
 #[global]
-Notation "x > y" := (LessThan y x) (only parsing)
+Notation "x > y" := (Proposition.LessThan y x) (only parsing)
   : principia_u8_scope.
 #[global]
-Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
+Notation "x >= y" := (Proposition.LessThanOrEqualTo y x) (only parsing)
   : principia_u8_scope.
 #[global]
-Notation "'(<)'" := LessThan (only parsing)
+Notation "'(<)'" := Proposition.LessThan (only parsing)
   : principia_u8_scope.
 #[global]
-Notation "'(>)'" := (\swap LessThan) (only parsing)
+Notation "'(>)'" := (\swap Proposition.LessThan) (only parsing)
   : principia_u8_scope.
 #[global]
-Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+Notation "'(<=)'" := Proposition.LessThanOrEqualTo (only parsing)
   : principia_u8_scope.
 #[global]
-Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
+Notation "'(>=)'" := (\swap Proposition.LessThanOrEqualTo) (only parsing)
   : principia_u8_scope.
 
 
@@ -272,7 +272,7 @@ Existing Instance U8.U8_ordered.
 
 #[export]
 Instance U8_min_max_distributive_lattice
-  : Lattice.Distributive (Closure.Reflexive U8.LessThan) (\min) (\max) :=
+  : Lattice.Distributive (Closure.Reflexive U8.Proposition.LessThan) (\min) (\max) :=
   Ordered.Law.lattice.distributivity.
 
 #[export]

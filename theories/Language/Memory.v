@@ -32,11 +32,15 @@ Abbreviation Heap := T.
 (* [Heap] *)
 Definition empty : Heap := \empty.
 
+Module Proposition. (* Memory.Heap.Proposition *)
+
 (* No address is a cell of both heaps. *)
-(* Memory.Heap.DisjointFrom *)
+(* Memory.Heap.Proposition.Disjoint *)
 (* [Heap -> Heap -> \Prop] *)
-Definition DisjointFrom := \fun (h1 : Heap) (h2 : Heap) .
+Definition Disjoint := \fun (h1 : Heap) (h2 : Heap) .
   \forall (a : \Integer), Map.Avl.find a h1 = None \Disjunction Map.Avl.find a h2 = None.
+
+End Proposition. (* Memory.Heap.Proposition *)
 
 (* The cells of both heaps; an address of both keeps its value in [h1]. *)
 (* Memory.Heap.union *)
@@ -129,10 +133,10 @@ Module disjointness. (* Memory.Heap.Law.disjointness *)
 
 (* Memory.Heap.Law.disjointness.symmetry *)
 Theorem symmetry
-  : \forall (h1 : Heap) (h2 : Heap), DisjointFrom h1 h2 -> DisjointFrom h2 h1.
+  : \forall (h1 : Heap) (h2 : Heap), Proposition.Disjoint h1 h2 -> Proposition.Disjoint h2 h1.
 Proof.
   intros h1 h2 d.
-  apply \delta-reduction DisjointFrom to d |- *.
+  apply \delta-reduction Proposition.Disjoint to d |- *.
   apply \beta-reduction to d |- *.
   intro a.
   ipso (Disjunction.Law.commutativity (d a)).
@@ -160,7 +164,7 @@ Qed.
 (* Memory.Heap.Law.union.commutativity *)
 Theorem commutativity
   : \forall (h1 : Heap) (h2 : Heap),
-      DisjointFrom h1 h2 -> Map.Avl.Proposition.Equivalent (union h1 h2) (union h2 h1).
+      Proposition.Disjoint h1 h2 -> Map.Avl.Proposition.Equivalent (union h1 h2) (union h2 h1).
 Proof.
   intros h1 h2 d.
   apply \delta-reduction Map.Avl.Proposition.Equivalent to |- *.

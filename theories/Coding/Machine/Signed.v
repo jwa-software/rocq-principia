@@ -840,14 +840,18 @@ Instance T_modulo
   : Modulo T T (Option T) :=
   {| Modulo.modulo := modulo |}.
 
-(* Signed.Model.LessThan *)
+Module Proposition. (* Signed.Model.Proposition *)
+
+(* Signed.Model.Proposition.LessThan *)
 (* [T -> T -> \Prop] *)
 Definition LessThan := \fun (x : T) (y : T) .
   ((x \into Bin.Signed) < (y \into Bin.Signed))%b.
 
-(* Signed.Model.LessThanOrEqualTo *)
+(* Signed.Model.Proposition.LessThanOrEqualTo *)
 (* [T -> T -> \Prop] *)
-Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
+Definition LessThanOrEqualTo := Closure.Reflexive Proposition.LessThan.
+
+End Proposition. (* Signed.Model.Proposition *)
 
 (* Signed.Model.equal_to *)
 (* [T -> T -> \Bool] *)
@@ -860,10 +864,10 @@ Definition less_than := \fun (x : T) (y : T) .
   ((x \into Bin.Signed) \precedes (y \into Bin.Signed)).
 
 #[local]
-Notation "x < y" := (LessThan x y) (only parsing)
+Notation "x < y" := (Proposition.LessThan x y) (only parsing)
   : principia_signed_scope.
 #[local]
-Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
+Notation "x <= y" := (Proposition.LessThanOrEqualTo x y) (only parsing)
   : principia_signed_scope.
 #[local]
 Bind Scope principia_signed_scope with T.
@@ -2871,7 +2875,7 @@ Module strict. (* Signed.Model.Law.order.strict *)
 (* Signed.Model.Law.order.strict.specification *)
 Theorem specification
   : \forall (x : T) (y : T),
-      LessThan x y
+      Proposition.LessThan x y
       \Biconditional Bin.Signed.Proposition.LessThan (x \into Bin.Signed) (y \into Bin.Signed).
 Proof.
   intros x y.

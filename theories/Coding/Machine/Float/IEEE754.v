@@ -3877,13 +3877,15 @@ Definition equal_to := \fun (x : T) (y : T) .
 (* IEEE 754's [totalOrder], the standard's own term, spelled as it spells it. *)
 Module totalOrder. (* IEEE754.Model.totalOrder *)
 
+Module Proposition. (* IEEE754.Model.totalOrder.Proposition *)
+
 (* The order reads the bits as sign and magnitude: every negative value comes
  * before every positive one, and within one sign the biased exponent decides,
  * then the trailing significand, in reverse for the negative values. So -0
  * comes before +0, and a NaN lies beyond the infinity of its sign, where the
  * numeric order places neither.
  *)
-(* IEEE754.Model.totalOrder.LessThan *)
+(* IEEE754.Model.totalOrder.Proposition.LessThan *)
 (* [T -> T -> \Prop] *)
 Definition LessThan := \fun (x : T) (y : T) .
   let a := x \into F.Bits in
@@ -3900,6 +3902,8 @@ Definition LessThan := \fun (x : T) (y : T) .
   | Bit.Zero, Bit.One => \Falsum
   | Bit.One, Bit.Zero => \Verum
   end.
+
+End Proposition. (* IEEE754.Model.totalOrder.Proposition *)
 
 (* IEEE754.Model.totalOrder.less_than *)
 (* [T -> T -> \Bool] *)
@@ -13206,7 +13210,7 @@ Module totalOrder. (* IEEE754.Model.Law.comparison.totalOrder *)
 (* IEEE754.Model.Law.comparison.totalOrder.specification *)
 Theorem specification
   : \forall (x : T) (y : T),
-      totalOrder.LessThan x y
+      totalOrder.Proposition.LessThan x y
       = match field.sign (x \into F.Bits), field.sign (y \into F.Bits) with
         | Bit.Zero, Bit.Zero =>
             Product.Proposition.Precedes Nat0.Fast.Proposition.LessThan Nat0.Fast.Proposition.LessThan
@@ -13229,11 +13233,11 @@ Proof.
 Qed.
 
 (* IEEE754.Model.Law.comparison.totalOrder.irreflexivity *)
-Theorem irreflexivity : \forall (x : T), \neg (totalOrder.LessThan x x).
+Theorem irreflexivity : \forall (x : T), \neg (totalOrder.Proposition.LessThan x x).
 Proof.
   intro x.
   unfold (\neg _) in |- *.
-  unfold totalOrder.LessThan in |- *.
+  unfold totalOrder.Proposition.LessThan in |- *.
   match (field.sign (x \into F.Bits)) : Bit with | Zero | One end;
     ipso (Ordered.irreflexivity _).
 Qed.
@@ -13241,7 +13245,7 @@ Qed.
 (* IEEE754.Model.Law.comparison.totalOrder.transitivity *)
 Theorem transitivity
   : \forall (x : T) (y : T) (z : T),
-      totalOrder.LessThan x y -> totalOrder.LessThan y z -> totalOrder.LessThan x z.
+      totalOrder.Proposition.LessThan x y -> totalOrder.Proposition.LessThan y z -> totalOrder.Proposition.LessThan x z.
 Proof.
   intros x y z h k.
   leibniz (comparison.totalOrder.specification x y) in h.
@@ -13263,10 +13267,10 @@ Qed.
 (* IEEE754.Model.Law.comparison.totalOrder.trichotomy *)
 Theorem trichotomy
   : \forall (x : T) (y : T),
-      totalOrder.LessThan x y \Disjunction x = y \Disjunction totalOrder.LessThan y x.
+      totalOrder.Proposition.LessThan x y \Disjunction x = y \Disjunction totalOrder.Proposition.LessThan y x.
 Proof.
   intros x y.
-  unfold totalOrder.LessThan in |- *.
+  unfold totalOrder.Proposition.LessThan in |- *.
   match (field.sign (x \into F.Bits)) : Bit with | Zero | One end |- sx;
     match (field.sign (y \into F.Bits)) : Bit with | Zero | One end |- sy.
   - match
@@ -13297,10 +13301,10 @@ Qed.
 
 (* IEEE754.Model.Law.comparison.totalOrder.reflection *)
 Theorem reflection
-  : \forall (x : T) (y : T), totalOrder.less_than x y = true \Biconditional totalOrder.LessThan x y.
+  : \forall (x : T) (y : T), totalOrder.less_than x y = true \Biconditional totalOrder.Proposition.LessThan x y.
 Proof.
   intros x y.
-  unfold totalOrder.less_than, totalOrder.LessThan in |- *.
+  unfold totalOrder.less_than, totalOrder.Proposition.LessThan in |- *.
   match (field.sign (x \into F.Bits)) : Bit with | Zero | One end;
     match (field.sign (y \into F.Bits)) : Bit with | Zero | One end.
   - ipso (Ordered.reflection _ _).
@@ -13320,7 +13324,7 @@ Theorem agreement
       (x \into Option \Rational) = Some qx
       -> (y \into Option \Rational) = Some qy
       -> (qx < qy)%q
-      -> totalOrder.LessThan x y.
+      -> totalOrder.Proposition.LessThan x y.
 Proof.
   lemma nonnegative
     : \forall (m : \Nat0.Fast) (e : Bin.Signed),
@@ -13366,7 +13370,7 @@ Proof.
     leibniz same in l.
     ex (Ordered.irreflexivity _ l) quodlibet.
   }
-  unfold totalOrder.LessThan in |- *.
+  unfold totalOrder.Proposition.LessThan in |- *.
   match (field.sign (x \into F.Bits)) : Bit with | Zero | One end |- sx;
     match (field.sign (y \into F.Bits)) : Bit with | Zero | One end |- sy.
   - match
@@ -13437,7 +13441,7 @@ Theorem monotonicity
   : \forall (x : T) (y : T) (qx : \Rational) (qy : \Rational),
       (x \into Option \Rational) = Some qx
       -> (y \into Option \Rational) = Some qy
-      -> totalOrder.LessThan x y
+      -> totalOrder.Proposition.LessThan x y
       -> (qx < qy)%q \Disjunction (test.zero x = true \Conjunction test.zero y = true).
 Proof.
   lemma zero
@@ -13557,7 +13561,7 @@ Qed.
 
 (* -0 comes before +0, which the numeric order holds equal. *)
 (* IEEE754.Model.Law.comparison.totalOrder.zero *)
-Theorem zero : totalOrder.LessThan zero.negative zero.positive.
+Theorem zero : totalOrder.Proposition.LessThan zero.negative zero.positive.
 Proof.
   match
     (assembly.retraction 1%bit 0%nat0_fast 0%nat0_fast
@@ -13577,7 +13581,7 @@ Proof.
     <- (conversion.from.representation.zero.computation 0%bit),
     <- zero.positive.specification
     in sp.
-  unfold totalOrder.LessThan in |- *.
+  unfold totalOrder.Proposition.LessThan in |- *.
   leibniz
     -> sn,
     -> sp
@@ -13595,7 +13599,7 @@ Theorem positive
   : \forall (x : T),
       test.nan x = true
       -> test.sign.minus x = false
-      -> totalOrder.LessThan infinity.positive x.
+      -> totalOrder.Proposition.LessThan infinity.positive x.
 Proof.
   lemma beyond
     : \forall (q : \Nat.Fast) (n : \Nat0.Fast),
@@ -13645,7 +13649,7 @@ Proof.
     match rest'' with | q rest''' end.
     match rest''' with | ee l end.
     match s with | | end.
-    + unfold totalOrder.LessThan in |- *.
+    + unfold totalOrder.Proposition.LessThan in |- *.
       leibniz
         -> si,
         -> ei,
@@ -13664,7 +13668,7 @@ Theorem negative
   : \forall (x : T),
       test.nan x = true
       -> test.sign.minus x = true
-      -> totalOrder.LessThan x infinity.negative.
+      -> totalOrder.Proposition.LessThan x infinity.negative.
 Proof.
   lemma beyond
     : \forall (q : \Nat.Fast) (n : \Nat0.Fast),
@@ -13715,7 +13719,7 @@ Proof.
     match rest''' with | ee l end.
     match s with | | end.
     + ex m quodlibet.
-    + unfold totalOrder.LessThan in |- *.
+    + unfold totalOrder.Proposition.LessThan in |- *.
       leibniz
         -> si,
         -> ei,
@@ -13755,7 +13759,7 @@ Qed.
 #[local]
 Lemma precedence
   : \forall (x : T) (y : T),
-      totalOrder.LessThan x y -> equal_to x y = false \Conjunction totalOrder.less_than x y = true.
+      totalOrder.Proposition.LessThan x y -> equal_to x y = false \Conjunction totalOrder.less_than x y = true.
 Proof.
   intros x y l.
   divide et impera.
@@ -13771,7 +13775,7 @@ Qed.
 #[local]
 Lemma succession
   : \forall (x : T) (y : T),
-      totalOrder.LessThan y x -> equal_to x y = false \Conjunction totalOrder.less_than x y = false.
+      totalOrder.Proposition.LessThan y x -> equal_to x y = false \Conjunction totalOrder.less_than x y = false.
 Proof.
   intros x y l.
   divide et impera.

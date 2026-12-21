@@ -273,7 +273,7 @@ Definition LessThan := \fun (x : Fast) (y : Fast) .
 
 (* Rational.Fast.Proposition.LessThanOrEqualTo *)
 (* [Fast -> Fast -> \Prop] *)
-Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
+Definition LessThanOrEqualTo := Closure.Reflexive Proposition.LessThan.
 
 End Proposition. (* Rational.Fast.Proposition *)
 

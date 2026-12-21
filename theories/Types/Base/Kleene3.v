@@ -164,7 +164,7 @@ Definition TruthPrecedes := \fun (v1 : Kleene3) (v2 : Kleene3) .
 (* The truth order, [false <= unknown <= true]. *)
 (* Kleene3.Proposition.TruthPrecedesOrEqualTo *)
 (* [Kleene3 -> Kleene3 -> \Prop] *)
-Definition TruthPrecedesOrEqualTo := Closure.Reflexive TruthPrecedes.
+Definition TruthPrecedesOrEqualTo := Closure.Reflexive Proposition.TruthPrecedes.
 
 (* The information order: [unknown] lies below the two known values, which
  * are not comparable, so the order is not total.

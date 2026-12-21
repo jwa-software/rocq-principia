@@ -173,7 +173,7 @@ Definition LessThan := \fun (m : Fast) (n : Fast) .
 
 (* Nat0.Fast.Proposition.LessThanOrEqualTo *)
 (* [Fast -> Fast -> \Prop] *)
-Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
+Definition LessThanOrEqualTo := Closure.Reflexive Proposition.LessThan.
 
 (* [d] divides [n] when some multiple of [d] is [n]. *)
 (* Nat0.Fast.Proposition.Divides *)

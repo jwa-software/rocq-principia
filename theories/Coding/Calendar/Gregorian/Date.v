@@ -498,44 +498,48 @@ Definition precedes := \fun (x1 : Date) (x2 : Date) .
     ((year x2) \product ((month x2) \product (day x2)))).
 
 
+Module Proposition. (* Date.Proposition *)
+
 (* [x1] comes before [x2] in the order of time. *)
-(* Date.Precedes *)
+(* Date.Proposition.Precedes *)
 (* [Date -> Date -> \Prop] *)
 Definition Precedes := \fun (x1 : Date) (x2 : Date) .
-  Product.Proposition.Precedes Nat.Fast.Proposition.LessThan (Product.Proposition.Precedes Month.Precedes Nat.Fast.Proposition.LessThan)
+  Product.Proposition.Precedes Nat.Fast.Proposition.LessThan (Product.Proposition.Precedes Month.Proposition.Precedes Nat.Fast.Proposition.LessThan)
     ((year x1) \product ((month x1) \product (day x1)))
     ((year x2) \product ((month x2) \product (day x2))).
 
-#[global]
-Notation "x1 < x2" := (Precedes x1 x2) (only parsing)
-  : principia_date_scope.
-
-(* Date.PrecedesOrEqualTo *)
+(* Date.Proposition.PrecedesOrEqualTo *)
 (* [Date -> Date -> \Prop] *)
-Definition PrecedesOrEqualTo := Closure.Reflexive Precedes.
+Definition PrecedesOrEqualTo := Closure.Reflexive Proposition.Precedes.
+
+End Proposition. (* Date.Proposition *)
 
 #[global]
-Notation "x1 <= x2" := (PrecedesOrEqualTo x1 x2) (only parsing)
-  : principia_date_scope.
-
-#[global]
-Notation "x1 > x2" := (Precedes x2 x1) (only parsing)
-  : principia_date_scope.
-#[global]
-Notation "x1 >= x2" := (PrecedesOrEqualTo x2 x1) (only parsing)
+Notation "x1 < x2" := (Proposition.Precedes x1 x2) (only parsing)
   : principia_date_scope.
 
 #[global]
-Notation "'(<)'" := Precedes (only parsing)
+Notation "x1 <= x2" := (Proposition.PrecedesOrEqualTo x1 x2) (only parsing)
+  : principia_date_scope.
+
+#[global]
+Notation "x1 > x2" := (Proposition.Precedes x2 x1) (only parsing)
   : principia_date_scope.
 #[global]
-Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
+Notation "x1 >= x2" := (Proposition.PrecedesOrEqualTo x2 x1) (only parsing)
+  : principia_date_scope.
+
+#[global]
+Notation "'(<)'" := Proposition.Precedes (only parsing)
   : principia_date_scope.
 #[global]
-Notation "'(>)'" := (\swap Precedes) (only parsing)
+Notation "'(<=)'" := Proposition.PrecedesOrEqualTo (only parsing)
   : principia_date_scope.
 #[global]
-Notation "'(>=)'" := (\swap PrecedesOrEqualTo) (only parsing)
+Notation "'(>)'" := (\swap Proposition.Precedes) (only parsing)
+  : principia_date_scope.
+#[global]
+Notation "'(>=)'" := (\swap Proposition.PrecedesOrEqualTo) (only parsing)
   : principia_date_scope.
 
 Module Law1. (* Date.Law *)
@@ -3335,7 +3339,7 @@ Module strict. (* Date.Law.order.strict *)
 Theorem irreflexivity : \forall (x : Date), \neg (x < x)%date.
 Proof.
   intro x.
-  unfold Precedes in |- *.
+  unfold Proposition.Precedes in |- *.
   ipso (Ordered.irreflexivity _).
 Qed.
 
@@ -3345,7 +3349,7 @@ Theorem transitivity
       (x1 < x2)%date -> (x2 < x3)%date -> (x1 < x3)%date.
 Proof.
   intros x1 x2 x3 h1 h2.
-  unfold Precedes in h1, h2 |- *.
+  unfold Proposition.Precedes in h1, h2 |- *.
   ipso (Ordered.transitivity _ _ _ h1 h2).
 Qed.
 
@@ -3355,7 +3359,7 @@ Theorem trichotomy
     \Disjunction (x2 < x1)%date.
 Proof.
   intros x1 x2.
-  unfold Precedes in |- *.
+  unfold Proposition.Precedes in |- *.
   let proof t
     := Ordered.trichotomy
         ((year x1) \product ((month x1) \product (day x1)))
@@ -3377,7 +3381,7 @@ Theorem reflection
   : \forall (x1 : Date) (x2 : Date), precedes x1 x2 = true \Biconditional (x1 < x2)%date.
 Proof.
   intros x1 x2.
-  unfold precedes, Precedes in |- *.
+  unfold precedes, Proposition.Precedes in |- *.
   ipso (Ordered.reflection _ _).
 Qed.
 
@@ -3629,11 +3633,11 @@ Qed.
  *)
 (* Date.Law.number.monotonicity *)
 Theorem monotonicity
-  : \forall (d1 : Date) (d2 : Date), Precedes d1 d2
+  : \forall (d1 : Date) (d2 : Date), Proposition.Precedes d1 d2
     -> Nat0.Fast.Proposition.LessThan (day.number d1) (day.number d2).
 Proof.
   intros d1 d2 h.
-  unfold Precedes in h.
+  unfold Proposition.Precedes in h.
   lemma cancelled
     : \forall (a : \Nat0.Fast) (b : \Nat0.Fast), a \add 1%nat0_fast_decimal < b \add 1%nat0_fast_decimal
       -> a < b.
@@ -3801,7 +3805,7 @@ Qed.
 (* Spec law 9: the order of dates is the order of their day numbers. *)
 (* Date.Law.number.order *)
 Theorem order
-  : \forall (d1 : Date) (d2 : Date), Precedes d1 d2
+  : \forall (d1 : Date) (d2 : Date), Proposition.Precedes d1 d2
     \Biconditional Nat0.Fast.Proposition.LessThan (day.number d1) (day.number d2).
 Proof.
   intros d1 d2.
@@ -5301,7 +5305,7 @@ Instance Date_hash
 
 #[export]
 Instance Date_ordered
-  : Ordered Precedes :=
+  : Ordered Proposition.Precedes :=
   {| Ordered.precedes      := precedes
    ; Ordered.reflection    := Date.Law.order.strict.reflection
    ; Ordered.irreflexivity := Date.Law.order.strict.irreflexivity
@@ -5324,5 +5328,5 @@ Existing Instance Date.Date_ordered.
 
 #[export]
 Instance Date_min_max_distributive_lattice
-  : Lattice.Distributive (Closure.Reflexive Date.Precedes) (\min) (\max) :=
+  : Lattice.Distributive (Closure.Reflexive Date.Proposition.Precedes) (\min) (\max) :=
   Ordered.Law.lattice.distributivity.

@@ -203,42 +203,46 @@ Definition precedes := \fun (x1 : Time) (x2 : Time) .
   ((represent.nanoseconds x1) \precedes (represent.nanoseconds x2)).
 
 
+Module Proposition. (* Time.Proposition *)
+
 (* [x1] comes before [x2] in the day. *)
-(* Time.Precedes *)
+(* Time.Proposition.Precedes *)
 (* [Time -> Time -> \Prop] *)
 Definition Precedes := \fun (x1 : Time) (x2 : Time) .
   represent.nanoseconds x1 < represent.nanoseconds x2.
 
-#[global]
-Notation "x1 < x2" := (Precedes x1 x2) (only parsing)
-  : principia_time_scope.
-
-(* Time.PrecedesOrEqualTo *)
+(* Time.Proposition.PrecedesOrEqualTo *)
 (* [Time -> Time -> \Prop] *)
-Definition PrecedesOrEqualTo := Closure.Reflexive Precedes.
+Definition PrecedesOrEqualTo := Closure.Reflexive Proposition.Precedes.
+
+End Proposition. (* Time.Proposition *)
 
 #[global]
-Notation "x1 <= x2" := (PrecedesOrEqualTo x1 x2) (only parsing)
-  : principia_time_scope.
-
-#[global]
-Notation "x1 > x2" := (Precedes x2 x1) (only parsing)
-  : principia_time_scope.
-#[global]
-Notation "x1 >= x2" := (PrecedesOrEqualTo x2 x1) (only parsing)
+Notation "x1 < x2" := (Proposition.Precedes x1 x2) (only parsing)
   : principia_time_scope.
 
 #[global]
-Notation "'(<)'" := Precedes (only parsing)
+Notation "x1 <= x2" := (Proposition.PrecedesOrEqualTo x1 x2) (only parsing)
+  : principia_time_scope.
+
+#[global]
+Notation "x1 > x2" := (Proposition.Precedes x2 x1) (only parsing)
   : principia_time_scope.
 #[global]
-Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
+Notation "x1 >= x2" := (Proposition.PrecedesOrEqualTo x2 x1) (only parsing)
+  : principia_time_scope.
+
+#[global]
+Notation "'(<)'" := Proposition.Precedes (only parsing)
   : principia_time_scope.
 #[global]
-Notation "'(>)'" := (\swap Precedes) (only parsing)
+Notation "'(<=)'" := Proposition.PrecedesOrEqualTo (only parsing)
   : principia_time_scope.
 #[global]
-Notation "'(>=)'" := (\swap PrecedesOrEqualTo) (only parsing)
+Notation "'(>)'" := (\swap Proposition.Precedes) (only parsing)
+  : principia_time_scope.
+#[global]
+Notation "'(>=)'" := (\swap Proposition.PrecedesOrEqualTo) (only parsing)
   : principia_time_scope.
 
 Module Law. (* Time.Law *)
@@ -719,23 +723,23 @@ Theorem transitivity
       (x1 < x2)%time -> (x2 < x3)%time -> (x1 < x3)%time.
 Proof.
   intros x1 x2 x3 h1 h2.
-  unfold Precedes in h1, h2 |- *.
+  unfold Proposition.Precedes in h1, h2 |- *.
   ipso (Nat0.Fast.Law.order.strict.transitivity h1 h2).
 Qed.
 
 
 (* Time.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : \forall (x : Time), \neg (Precedes x x).
+Theorem irreflexivity : \forall (x : Time), \neg (Proposition.Precedes x x).
 Proof.
   intro x.
-  unfold Precedes in |- *.
+  unfold Proposition.Precedes in |- *.
   ipso (Nat0.Fast.Law.order.strict.irreflexivity (represent.nanoseconds x)).
 Qed.
 
 (* Time.Law.order.strict.trichotomy *)
 Theorem trichotomy
   : \forall (x1 : Time) (x2 : Time),
-      Precedes x1 x2 \Disjunction x1 = x2 \Disjunction Precedes x2 x1.
+      Proposition.Precedes x1 x2 \Disjunction x1 = x2 \Disjunction Proposition.Precedes x2 x1.
 Proof.
   intros x1 x2.
   let proof t :=
@@ -750,10 +754,10 @@ Qed.
 
 (* Time.Law.order.strict.reflection *)
 Theorem reflection : \forall (x1 : Time) (x2 : Time),
-  precedes x1 x2 = true \Biconditional Precedes x1 x2.
+  precedes x1 x2 = true \Biconditional Proposition.Precedes x1 x2.
 Proof.
   intros x1 x2.
-  unfold precedes, Precedes in |- *.
+  unfold precedes, Proposition.Precedes in |- *.
   ipso (Ordered.reflection (represent.nanoseconds x1) (represent.nanoseconds x2)).
 Qed.
 
@@ -776,7 +780,7 @@ Instance Time_hash
 
 #[export]
 Instance Time_ordered
-  : Ordered Precedes :=
+  : Ordered Proposition.Precedes :=
   {| Ordered.precedes      := precedes
    ; Ordered.reflection    := Time.Law.order.strict.reflection
    ; Ordered.irreflexivity := Time.Law.order.strict.irreflexivity
@@ -851,42 +855,46 @@ Definition precedes := \fun (u1 : Unix) (u2 : Unix) .
   ((represent.nanoseconds u1) \precedes (represent.nanoseconds u2)).
 
 
+Module Proposition. (* Time.Unix.Proposition *)
+
 (* [u1] comes before [u2]. *)
-(* Time.Unix.Precedes *)
+(* Time.Unix.Proposition.Precedes *)
 (* [Unix -> Unix -> \Prop] *)
 Definition Precedes := \fun (u1 : Unix) (u2 : Unix) .
   (represent.nanoseconds u1 < represent.nanoseconds u2)%b.
 
-#[global]
-Notation "u1 < u2" := (Precedes u1 u2) (only parsing)
-  : principia_unix_scope.
-
-(* Time.Unix.PrecedesOrEqualTo *)
+(* Time.Unix.Proposition.PrecedesOrEqualTo *)
 (* [Unix -> Unix -> \Prop] *)
-Definition PrecedesOrEqualTo := Closure.Reflexive Precedes.
+Definition PrecedesOrEqualTo := Closure.Reflexive Proposition.Precedes.
+
+End Proposition. (* Time.Unix.Proposition *)
 
 #[global]
-Notation "u1 <= u2" := (PrecedesOrEqualTo u1 u2) (only parsing)
-  : principia_unix_scope.
-
-#[global]
-Notation "u1 > u2" := (Precedes u2 u1) (only parsing)
-  : principia_unix_scope.
-#[global]
-Notation "u1 >= u2" := (PrecedesOrEqualTo u2 u1) (only parsing)
+Notation "u1 < u2" := (Proposition.Precedes u1 u2) (only parsing)
   : principia_unix_scope.
 
 #[global]
-Notation "'(<)'" := Precedes (only parsing)
+Notation "u1 <= u2" := (Proposition.PrecedesOrEqualTo u1 u2) (only parsing)
+  : principia_unix_scope.
+
+#[global]
+Notation "u1 > u2" := (Proposition.Precedes u2 u1) (only parsing)
   : principia_unix_scope.
 #[global]
-Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
+Notation "u1 >= u2" := (Proposition.PrecedesOrEqualTo u2 u1) (only parsing)
+  : principia_unix_scope.
+
+#[global]
+Notation "'(<)'" := Proposition.Precedes (only parsing)
   : principia_unix_scope.
 #[global]
-Notation "'(>)'" := (\swap Precedes) (only parsing)
+Notation "'(<=)'" := Proposition.PrecedesOrEqualTo (only parsing)
   : principia_unix_scope.
 #[global]
-Notation "'(>=)'" := (\swap PrecedesOrEqualTo) (only parsing)
+Notation "'(>)'" := (\swap Proposition.Precedes) (only parsing)
+  : principia_unix_scope.
+#[global]
+Notation "'(>=)'" := (\swap Proposition.PrecedesOrEqualTo) (only parsing)
   : principia_unix_scope.
 
 Module Law1. (* Time.Unix.Law *)
@@ -1049,23 +1057,23 @@ Theorem transitivity
       (u1 < u2)%unix -> (u2 < u3)%unix -> (u1 < u3)%unix.
 Proof.
   intros u1 u2 u3 h1 h2.
-  unfold Precedes in h1, h2 |- *.
+  unfold Proposition.Precedes in h1, h2 |- *.
   ipso (Bin.Signed.Law.order.strict.transitivity h1 h2).
 Qed.
 
 
 (* Time.Unix.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : \forall (u : Unix), \neg (Precedes u u).
+Theorem irreflexivity : \forall (u : Unix), \neg (Proposition.Precedes u u).
 Proof.
   intro u.
-  unfold Precedes in |- *.
+  unfold Proposition.Precedes in |- *.
   ipso (Bin.Signed.Law.order.strict.irreflexivity (represent.nanoseconds u)).
 Qed.
 
 (* Time.Unix.Law.order.strict.trichotomy *)
 Theorem trichotomy
   : \forall (u1 : Unix) (u2 : Unix),
-      Precedes u1 u2 \Disjunction u1 = u2 \Disjunction Precedes u2 u1.
+      Proposition.Precedes u1 u2 \Disjunction u1 = u2 \Disjunction Proposition.Precedes u2 u1.
 Proof.
   intros u1 u2.
   let proof t :=
@@ -1080,10 +1088,10 @@ Qed.
 
 (* Time.Unix.Law.order.strict.reflection *)
 Theorem reflection : \forall (u1 : Unix) (u2 : Unix),
-  precedes u1 u2 = true \Biconditional Precedes u1 u2.
+  precedes u1 u2 = true \Biconditional Proposition.Precedes u1 u2.
 Proof.
   intros u1 u2.
-  unfold precedes, Precedes in |- *.
+  unfold precedes, Proposition.Precedes in |- *.
   ipso (Ordered.reflection (represent.nanoseconds u1) (represent.nanoseconds u2)).
 Qed.
 
@@ -1109,7 +1117,7 @@ Instance Time_Unix_hash
 
 #[export]
 Instance Time_Unix_ordered
-  : Ordered Precedes :=
+  : Ordered Proposition.Precedes :=
   {| Ordered.precedes      := precedes
    ; Ordered.reflection    := Time.Unix.Law.order.strict.reflection
    ; Ordered.irreflexivity := Time.Unix.Law.order.strict.irreflexivity
@@ -1138,7 +1146,7 @@ Existing Instance Time.Time_ordered.
 
 #[export]
 Instance Time_min_max_distributive_lattice
-  : Lattice.Distributive (Closure.Reflexive Time.Precedes) (\min) (\max) :=
+  : Lattice.Distributive (Closure.Reflexive Time.Proposition.Precedes) (\min) (\max) :=
   Ordered.Law.lattice.distributivity.
 #[export]
 Existing Instance Time.Unix.Time_Unix_comparable.
@@ -1149,5 +1157,5 @@ Existing Instance Time.Unix.Time_Unix_ordered.
 
 #[export]
 Instance Time_Unix_min_max_distributive_lattice
-  : Lattice.Distributive (Closure.Reflexive Time.Unix.Precedes) (\min) (\max) :=
+  : Lattice.Distributive (Closure.Reflexive Time.Unix.Proposition.Precedes) (\min) (\max) :=
   Ordered.Law.lattice.distributivity.

@@ -30,17 +30,19 @@ Definition Step :=
 
 Module Step. (* Induction.Step *)
 
+Module Proposition. (* Induction.Step.Proposition *)
+
 (* Let [A] be a type, [R : A -> A -> \Prop] a binary relation on [A],
  * [F : A -> \Universe] a family of types indexed by [A], and
  * [step : Step R F] an induction step.
- * The application [Step.Extensional step] returns the proposition that
+ * The application [Step.Proposition.Extensional step] returns the proposition that
  * the result of [step] depends only on the values supplied by the
  * induction hypothesis.
  * For any [x : A] and any two induction hypotheses [f] and [g] at [x],
  * [step x f = step x g] whenever [f y r = g y r] for every [y : A]
  * and every proof [r : R y x].
  *)
-(* Induction.Step.Extensional *)
+(* Induction.Step.Proposition.Extensional *)
 (* Type:
  *   [\forall {A : \Universe} {R : A -> A -> \Prop} {F : A -> \Universe},
  *      Step R F -> \Prop]
@@ -60,6 +62,8 @@ Definition Extensional :=
       (f : \forall (y : A), R y x -> F y)
       (g : \forall (y : A), R y x -> F y),
       (\forall (y : A) (r : R y x), f y r = g y r) -> step x f = step x g).
+
+End Proposition. (* Induction.Step.Proposition *)
 
 End Step. (* Induction.Step *)
 

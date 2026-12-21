@@ -218,28 +218,28 @@ Include Signed.Model Width.
 Abbreviation I32 := T.
 
 #[global]
-Notation "x < y" := (LessThan x y) (only parsing)
+Notation "x < y" := (Proposition.LessThan x y) (only parsing)
   : principia_i32_scope.
 #[global]
-Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
+Notation "x <= y" := (Proposition.LessThanOrEqualTo x y) (only parsing)
   : principia_i32_scope.
 #[global]
-Notation "x > y" := (LessThan y x) (only parsing)
+Notation "x > y" := (Proposition.LessThan y x) (only parsing)
   : principia_i32_scope.
 #[global]
-Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
+Notation "x >= y" := (Proposition.LessThanOrEqualTo y x) (only parsing)
   : principia_i32_scope.
 #[global]
-Notation "'(<)'" := LessThan (only parsing)
+Notation "'(<)'" := Proposition.LessThan (only parsing)
   : principia_i32_scope.
 #[global]
-Notation "'(>)'" := (\swap LessThan) (only parsing)
+Notation "'(>)'" := (\swap Proposition.LessThan) (only parsing)
   : principia_i32_scope.
 #[global]
-Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+Notation "'(<=)'" := Proposition.LessThanOrEqualTo (only parsing)
   : principia_i32_scope.
 #[global]
-Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
+Notation "'(>=)'" := (\swap Proposition.LessThanOrEqualTo) (only parsing)
   : principia_i32_scope.
 
 
@@ -319,7 +319,7 @@ Existing Instance I32.I32_ordered.
 
 #[export]
 Instance I32_min_max_distributive_lattice
-  : Lattice.Distributive (Closure.Reflexive I32.LessThan) (\min) (\max) :=
+  : Lattice.Distributive (Closure.Reflexive I32.Proposition.LessThan) (\min) (\max) :=
   Ordered.Law.lattice.distributivity.
 
 #[export]

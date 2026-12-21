@@ -139,41 +139,45 @@ End literal. (* Ascii.interpret.literal *)
 
 End interpret. (* Ascii.interpret *)
 
+Module Proposition. (* Ascii.Proposition *)
+
 (* Characters are ordered by their codes. *)
-(* Ascii.Precedes *)
+(* Ascii.Proposition.Precedes *)
 (* [Ascii -> Ascii -> \Prop] *)
 Definition Precedes := \fun (x : Ascii) (y : Ascii) . ((x \into U8) < (y \into U8))%u8.
 
-#[global]
-Notation "x < y" := (Precedes x y) (only parsing)
-  : principia_ascii_scope.
-
-(* Ascii.PrecedesOrEqualTo *)
+(* Ascii.Proposition.PrecedesOrEqualTo *)
 (* [Ascii -> Ascii -> \Prop] *)
-Definition PrecedesOrEqualTo := Closure.Reflexive Precedes.
+Definition PrecedesOrEqualTo := Closure.Reflexive Proposition.Precedes.
+
+End Proposition. (* Ascii.Proposition *)
 
 #[global]
-Notation "x <= y" := (PrecedesOrEqualTo x y) (only parsing)
-  : principia_ascii_scope.
-
-#[global]
-Notation "x > y" := (Precedes y x) (only parsing)
-  : principia_ascii_scope.
-#[global]
-Notation "x >= y" := (PrecedesOrEqualTo y x) (only parsing)
+Notation "x < y" := (Proposition.Precedes x y) (only parsing)
   : principia_ascii_scope.
 
 #[global]
-Notation "'(<)'" := Precedes (only parsing)
+Notation "x <= y" := (Proposition.PrecedesOrEqualTo x y) (only parsing)
+  : principia_ascii_scope.
+
+#[global]
+Notation "x > y" := (Proposition.Precedes y x) (only parsing)
   : principia_ascii_scope.
 #[global]
-Notation "'(>)'" := (\swap Precedes) (only parsing)
+Notation "x >= y" := (Proposition.PrecedesOrEqualTo y x) (only parsing)
+  : principia_ascii_scope.
+
+#[global]
+Notation "'(<)'" := Proposition.Precedes (only parsing)
   : principia_ascii_scope.
 #[global]
-Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
+Notation "'(>)'" := (\swap Proposition.Precedes) (only parsing)
   : principia_ascii_scope.
 #[global]
-Notation "'(>=)'" := (\swap PrecedesOrEqualTo) (only parsing)
+Notation "'(<=)'" := Proposition.PrecedesOrEqualTo (only parsing)
+  : principia_ascii_scope.
+#[global]
+Notation "'(>=)'" := (\swap Proposition.PrecedesOrEqualTo) (only parsing)
   : principia_ascii_scope.
 
 (* Ascii.equal_to *)
@@ -413,7 +417,7 @@ Theorem transitivity
   : \forall {x : Ascii} {y : Ascii} {z : Ascii}, x < y -> y < z -> x < z.
 Proof.
   intros x y z h1 h2.
-  unfold Precedes in h1, h2 |- *.
+  unfold Proposition.Precedes in h1, h2 |- *.
   ipso (U8.Law.order.strict.transitivity h1 h2).
 Qed.
 
@@ -422,7 +426,7 @@ Qed.
 Theorem irreflexivity : \forall (x : Ascii), \neg (x < x).
 Proof.
   intro x.
-  unfold Precedes in |- *.
+  unfold Proposition.Precedes in |- *.
   ipso (U8.Law.order.strict.irreflexivity (x \into U8)).
 Qed.
 
@@ -442,7 +446,7 @@ Qed.
 Theorem reflection : \forall (x : Ascii) (y : Ascii), precedes x y = true \Biconditional x < y.
 Proof.
   intros x y.
-  unfold precedes, Precedes in |- *.
+  unfold precedes, Proposition.Precedes in |- *.
   ipso (Ordered.reflection (x \into U8) (y \into U8)).
 Qed.
 
@@ -487,10 +491,10 @@ Lemma specification
       \Biconditional low <= c \Conjunction c <= high.
 Proof.
   intros low high c.
-  let proof h := Ordered.Law.order.reflection (R := Precedes) c high.
+  let proof h := Ordered.Law.order.reflection (R := Proposition.Precedes) c high.
   unfold (\and) in |- *.
   match (low \precedes_or_equal_to c) with | | end |- el.
-  - let proof l := Ordered.Law.order.reflection (R := Precedes) low c.
+  - let proof l := Ordered.Law.order.reflection (R := Proposition.Precedes) low c.
     divide et impera.
     + intro e.
       divide et impera.
@@ -499,7 +503,7 @@ Proof.
     + intro p.
       match p with | _ q end.
       ipso (modus aequans h, q).
-  - let proof l := Ordered.Law.order.reflection (R := Precedes) low c.
+  - let proof l := Ordered.Law.order.reflection (R := Proposition.Precedes) low c.
     divide et impera.
     + quod est absurdum.
     + intro p.
@@ -1046,41 +1050,45 @@ End hash. (* Ascii.String.hash *)
 Definition precedes := \fun (s : String) (t : String) .
   ((s \into \List[Ascii]) \precedes (t \into \List[Ascii])).
 
-(* Ascii.String.Precedes *)
+Module Proposition. (* Ascii.String.Proposition *)
+
+(* Ascii.String.Proposition.Precedes *)
 (* [String -> String -> \Prop] *)
 Definition Precedes := \fun (s : String) (t : String) .
-  List.Proposition.Precedes Ascii.Precedes (s \into \List[Ascii]) (t \into \List[Ascii]).
+  List.Proposition.Precedes Ascii.Proposition.Precedes (s \into \List[Ascii]) (t \into \List[Ascii]).
 
-#[global]
-Notation "s < t" := (Precedes s t) (only parsing)
-  : principia_ascii_string_scope.
-
-(* Ascii.String.PrecedesOrEqualTo *)
+(* Ascii.String.Proposition.PrecedesOrEqualTo *)
 (* [String -> String -> \Prop] *)
-Definition PrecedesOrEqualTo := Closure.Reflexive Precedes.
+Definition PrecedesOrEqualTo := Closure.Reflexive Proposition.Precedes.
+
+End Proposition. (* Ascii.String.Proposition *)
 
 #[global]
-Notation "s <= t" := (PrecedesOrEqualTo s t) (only parsing)
-  : principia_ascii_string_scope.
-
-#[global]
-Notation "s > t" := (Precedes t s) (only parsing)
-  : principia_ascii_string_scope.
-#[global]
-Notation "s >= t" := (PrecedesOrEqualTo t s) (only parsing)
+Notation "s < t" := (Proposition.Precedes s t) (only parsing)
   : principia_ascii_string_scope.
 
 #[global]
-Notation "'(<)'" := Precedes (only parsing)
+Notation "s <= t" := (Proposition.PrecedesOrEqualTo s t) (only parsing)
+  : principia_ascii_string_scope.
+
+#[global]
+Notation "s > t" := (Proposition.Precedes t s) (only parsing)
   : principia_ascii_string_scope.
 #[global]
-Notation "'(>)'" := (\swap Precedes) (only parsing)
+Notation "s >= t" := (Proposition.PrecedesOrEqualTo t s) (only parsing)
+  : principia_ascii_string_scope.
+
+#[global]
+Notation "'(<)'" := Proposition.Precedes (only parsing)
   : principia_ascii_string_scope.
 #[global]
-Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
+Notation "'(>)'" := (\swap Proposition.Precedes) (only parsing)
   : principia_ascii_string_scope.
 #[global]
-Notation "'(>=)'" := (\swap PrecedesOrEqualTo) (only parsing)
+Notation "'(<=)'" := Proposition.PrecedesOrEqualTo (only parsing)
+  : principia_ascii_string_scope.
+#[global]
+Notation "'(>=)'" := (\swap Proposition.PrecedesOrEqualTo) (only parsing)
   : principia_ascii_string_scope.
 
 (* A string walks as the list of its characters, the first character first. *)
@@ -2039,27 +2047,27 @@ Theorem transitivity
   : \forall {s : String} {t : String} {u : String}, (s < t -> t < u -> s < u)%a.
 Proof.
   intros s t u h1 h2.
-  unfold Precedes in h1, h2 |- *.
+  unfold Proposition.Precedes in h1, h2 |- *.
   ipso (Ordered.transitivity _ _ _ h1 h2).
 Qed.
 
 
 (* Ascii.String.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : \forall (s : String), \neg (Precedes s s).
+Theorem irreflexivity : \forall (s : String), \neg (Proposition.Precedes s s).
 Proof.
   intro s.
-  unfold Precedes in |- *.
+  unfold Proposition.Precedes in |- *.
   ipso (Ordered.irreflexivity _).
 Qed.
 
 (* Ascii.String.Law.order.strict.trichotomy *)
 Theorem trichotomy : \forall (s : String) (t : String),
-  Precedes s t \Disjunction s = t \Disjunction Precedes t s.
+  Proposition.Precedes s t \Disjunction s = t \Disjunction Proposition.Precedes t s.
 Proof.
   intros s t.
   match s with | introduction l end.
   match t with | introduction m end.
-  unfold Precedes in |- *.
+  unfold Proposition.Precedes in |- *.
   leibniz
     -> (conversion.list.computation l),
     -> (conversion.list.computation m)
@@ -2075,10 +2083,10 @@ Qed.
 
 (* Ascii.String.Law.order.strict.reflection *)
 Theorem reflection : \forall (s : String) (t : String),
-  precedes s t = true \Biconditional Precedes s t.
+  precedes s t = true \Biconditional Proposition.Precedes s t.
 Proof.
   intros s t.
-  unfold precedes, Precedes in |- *.
+  unfold precedes, Proposition.Precedes in |- *.
   ipso (Ordered.reflection _ _).
 Qed.
 
@@ -2113,7 +2121,7 @@ Instance Ascii_String_hash
 
 #[export]
 Instance Ascii_String_ordered
-  : Ordered Precedes :=
+  : Ordered Proposition.Precedes :=
   {| Ordered.precedes      := precedes
    ; Ordered.reflection    := Ascii.String.Law.order.strict.reflection
    ; Ordered.irreflexivity := Ascii.String.Law.order.strict.irreflexivity
@@ -2157,7 +2165,7 @@ Existing Instance Ascii.Ascii_ordered.
 
 #[export]
 Instance Ascii_min_max_distributive_lattice
-  : Lattice.Distributive (Closure.Reflexive Ascii.Precedes) (\min) (\max) :=
+  : Lattice.Distributive (Closure.Reflexive Ascii.Proposition.Precedes) (\min) (\max) :=
   Ordered.Law.lattice.distributivity.
 
 

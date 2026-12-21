@@ -85,16 +85,16 @@ Example types_base_all_delivers_bool_and_or_distributive_lattice
   := _.
 
 Example types_base_all_delivers_bool_lattice_meeting_right_annihilation
-  : forall (a : Bool), Lattice.Equivalent (a \and false) false
+  : forall (a : Bool), Lattice.Proposition.Equivalent (a \and false) false
   := Lattice.Bounded.Below.Law.meeting.right.annihilation.
 
 Example types_base_all_delivers_bool_lattice_joining_right_annihilation
-  : forall (a : Bool), Lattice.Equivalent (a \or true) true
+  : forall (a : Bool), Lattice.Proposition.Equivalent (a \or true) true
   := Lattice.Bounded.Above.Law.joining.right.annihilation.
 
 Example types_base_all_delivers_bool_lattice_distributivity
   : forall (a : Bool) (b : Bool) (c : Bool),
-      Lattice.Equivalent (a \and (b \or c)) ((a \and b) \or (a \and c))
+      Lattice.Proposition.Equivalent (a \and (b \or c)) ((a \and b) \or (a \and c))
   := Lattice.Distributive.Law.meeting.left.distributivity.over.joining.
 
 Example types_base_all_delivers_bool_and_idempotence
@@ -195,11 +195,11 @@ Example types_base_all_delivers_kleene3_min_max_bounded_lattice
   := _.
 
 Example types_base_all_delivers_kleene3_lattice_meeting_right_identity
-  : forall (v : Kleene3), Lattice.Equivalent (\min v Kleene3.true) v
+  : forall (v : Kleene3), Lattice.Proposition.Equivalent (\min v Kleene3.true) v
   := Lattice.Bounded.Above.Law.meeting.right.identity.
 
 Example types_base_all_delivers_kleene3_lattice_joining_right_identity
-  : forall (v : Kleene3), Lattice.Equivalent (\max v Kleene3.false) v
+  : forall (v : Kleene3), Lattice.Proposition.Equivalent (\max v Kleene3.false) v
   := Lattice.Bounded.Below.Law.joining.right.identity.
 
 Example types_base_all_delivers_kleene3_strong_and_minimum

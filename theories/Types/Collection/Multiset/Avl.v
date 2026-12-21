@@ -916,7 +916,7 @@ Proof.
     let proof d
       := Lattice.Distributive.Law.meeting.left.distributivity.over.joining
         (count u x) (count u y) (count u z).
-    unfold Lattice.Equivalent in d.
+    unfold Lattice.Proposition.Equivalent in d.
     match d with | forth _ end.
     ipso forth.
   - intro u.
@@ -930,7 +930,7 @@ Proof.
     let proof d
       := Lattice.Distributive.Law.meeting.left.distributivity.over.joining
         (count u x) (count u y) (count u z).
-    unfold Lattice.Equivalent in d.
+    unfold Lattice.Proposition.Equivalent in d.
     match d with | _ back end.
     ipso back.
 Qed.

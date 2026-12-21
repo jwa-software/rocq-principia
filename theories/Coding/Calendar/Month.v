@@ -219,10 +219,14 @@ Definition precedes := \fun (m1 : Month) (m2 : Month) .
   ((represent.nat.fast m1) \precedes (represent.nat.fast m2)).
 
 
-(* Month.Precedes *)
+Module Proposition. (* Month.Proposition *)
+
+(* Month.Proposition.Precedes *)
 (* [Month -> Month -> \Prop] *)
 Definition Precedes := \fun (m1 : Month) (m2 : Month) .
   (represent.nat.fast m1 < represent.nat.fast m2)%nat_fast.
+
+End Proposition. (* Month.Proposition *)
 
 Module Law. (* Month.Law *)
 
@@ -558,26 +562,26 @@ Module strict. (* Month.Law.order.strict *)
 (* Month.Law.order.strict.transitivity *)
 Theorem transitivity
   : \forall {m1 : Month} {m2 : Month} {m3 : Month},
-      Precedes m1 m2 -> Precedes m2 m3 -> Precedes m1 m3.
+      Proposition.Precedes m1 m2 -> Proposition.Precedes m2 m3 -> Proposition.Precedes m1 m3.
 Proof.
   intros m1 m2 m3 h1 h2.
-  unfold Precedes in h1, h2 |- *.
+  unfold Proposition.Precedes in h1, h2 |- *.
   ipso (Nat.Fast.Law.order.strict.transitivity h1 h2).
 Qed.
 
 
 (* Month.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : \forall (m : Month), \neg (Precedes m m).
+Theorem irreflexivity : \forall (m : Month), \neg (Proposition.Precedes m m).
 Proof.
   intro m.
-  unfold Precedes in |- *.
+  unfold Proposition.Precedes in |- *.
   ipso (Nat.Fast.Law.order.strict.irreflexivity (represent.nat.fast m)).
 Qed.
 
 (* Month.Law.order.strict.trichotomy *)
 Theorem trichotomy
   : \forall (m1 : Month) (m2 : Month),
-        Precedes m1 m2 \Disjunction m1 = m2 \Disjunction Precedes m2 m1.
+        Proposition.Precedes m1 m2 \Disjunction m1 = m2 \Disjunction Proposition.Precedes m2 m1.
 Proof.
   intros m1 m2.
   let proof t
@@ -591,10 +595,10 @@ Qed.
 
 (* Month.Law.order.strict.reflection *)
 Theorem reflection : \forall (m1 : Month) (m2 : Month),
-  precedes m1 m2 = true \Biconditional Precedes m1 m2.
+  precedes m1 m2 = true \Biconditional Proposition.Precedes m1 m2.
 Proof.
   intros m1 m2.
-  unfold precedes, Precedes in |- *.
+  unfold precedes, Proposition.Precedes in |- *.
   ipso (Ordered.reflection (represent.nat.fast m1) (represent.nat.fast m2)).
 Qed.
 
@@ -617,7 +621,7 @@ Instance Month_hash
 
 #[export]
 Instance Month_ordered
-  : Ordered Precedes :=
+  : Ordered Proposition.Precedes :=
   {| Ordered.precedes      := precedes
    ; Ordered.reflection    := Month.Law.order.strict.reflection
    ; Ordered.irreflexivity := Month.Law.order.strict.irreflexivity
@@ -638,5 +642,5 @@ Existing Instance Month.Month_ordered.
 
 #[export]
 Instance Month_min_max_distributive_lattice
-  : Lattice.Distributive (Closure.Reflexive Month.Precedes) (\min) (\max) :=
+  : Lattice.Distributive (Closure.Reflexive Month.Proposition.Precedes) (\min) (\max) :=
   Ordered.Law.lattice.distributivity.

@@ -3501,11 +3501,11 @@ Example coding_machine_all_computes_f64_root_square_zero
   := Identity.reflexivity _.
 
 Example coding_machine_all_delivers_f32_ordered
-  : forall (x : F32) (y : F32), F32.totalOrder.LessThan x y \/ x = y \/ F32.totalOrder.LessThan y x
+  : forall (x : F32) (y : F32), F32.totalOrder.Proposition.LessThan x y \/ x = y \/ F32.totalOrder.Proposition.LessThan y x
   := Ordered.trichotomy.
 
 Example coding_machine_all_delivers_f64_ordered
-  : forall (x : F64) (y : F64), F64.totalOrder.LessThan x y \/ x = y \/ F64.totalOrder.LessThan y x
+  : forall (x : F64) (y : F64), F64.totalOrder.Proposition.LessThan x y \/ x = y \/ F64.totalOrder.Proposition.LessThan y x
   := Ordered.trichotomy.
 
 Example coding_machine_all_computes_f32_totalOrder_zero
@@ -3546,14 +3546,14 @@ Example coding_machine_all_delivers_f32_comparison_totalOrder_agreement
       x \into Option \Rational = Some qx
       -> y \into Option \Rational = Some qy
       -> Rational.Rational.Proposition.LessThan qx qy
-      -> F32.totalOrder.LessThan x y
+      -> F32.totalOrder.Proposition.LessThan x y
   := F32.Law.comparison.totalOrder.agreement.
 
 Example coding_machine_all_delivers_f32_comparison_totalOrder_monotonicity
   : forall (x : F32) (y : F32) (qx : Rational.Rational) (qy : Rational.Rational),
       x \into Option \Rational = Some qx
       -> y \into Option \Rational = Some qy
-      -> F32.totalOrder.LessThan x y
+      -> F32.totalOrder.Proposition.LessThan x y
       -> Rational.Rational.Proposition.LessThan qx qy \/ (F32.test.zero x = true /\ F32.test.zero y = true)
   := F32.Law.comparison.totalOrder.monotonicity.
 
@@ -3561,14 +3561,14 @@ Example coding_machine_all_delivers_f32_comparison_totalOrder_nan_positive
   : forall (x : F32),
       F32.test.nan x = true
       -> F32.test.sign.minus x = false
-      -> F32.totalOrder.LessThan F32.infinity.positive x
+      -> F32.totalOrder.Proposition.LessThan F32.infinity.positive x
   := F32.Law.comparison.totalOrder.nan.positive.
 
 Example coding_machine_all_delivers_f64_comparison_totalOrder_nan_negative
   : forall (x : F64),
       F64.test.nan x = true
       -> F64.test.sign.minus x = true
-      -> F64.totalOrder.LessThan x F64.infinity.negative
+      -> F64.totalOrder.Proposition.LessThan x F64.infinity.negative
   := F64.Law.comparison.totalOrder.nan.negative.
 
 Example coding_machine_all_delivers_f32_comparison_numeric_agreement

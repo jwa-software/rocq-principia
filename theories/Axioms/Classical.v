@@ -139,11 +139,11 @@ Module completeness. (* Classical.Law.completeness *)
 (* Classical.Law.completeness.bool *)
 Theorem bool : Lattice.Complete Bool.Proposition.PrecedesOrEqualTo (\and) (\or).
 Proof.
-  lemma infimum : \forall (S : \Bool -> \Prop), \forsome (m : \Bool), Lattice.Infimum S m.
+  lemma infimum : \forall (S : \Bool -> \Prop), \forsome (m : \Bool), Lattice.Proposition.Infimum S m.
   {
     intro S.
-    unfold Lattice.Infimum in |- *.
-    unfold Lattice.Below in |- *.
+    unfold Lattice.Proposition.Infimum in |- *.
+    unfold Lattice.Proposition.Below in |- *.
     unfold Bool.Proposition.PrecedesOrEqualTo in |- *.
     match (excluded.middle (S false)) with | low | high end.
     - exists false.
@@ -163,11 +163,11 @@ Proof.
       + intros _ ct.
         quod idem est.
   }
-  lemma supremum : \forall (S : \Bool -> \Prop), \forsome (m : \Bool), Lattice.Supremum S m.
+  lemma supremum : \forall (S : \Bool -> \Prop), \forsome (m : \Bool), Lattice.Proposition.Supremum S m.
   {
     intro S.
-    unfold Lattice.Supremum in |- *.
-    unfold Lattice.Below in |- *.
+    unfold Lattice.Proposition.Supremum in |- *.
+    unfold Lattice.Proposition.Below in |- *.
     unfold Bool.Proposition.PrecedesOrEqualTo in |- *.
     match (excluded.middle (S true)) with | high | low end.
     - exists true.
@@ -238,11 +238,11 @@ Proof.
   }
   lemma infimum
     : \forall (S : \Nat0 -> \Prop),
-        \forsome (m : \Nat0), Lattice.Infimum (L := Nat0.Law.lattice.divisibility) S m.
+        \forsome (m : \Nat0), Lattice.Proposition.Infimum (L := Nat0.Law.lattice.divisibility) S m.
   {
     intro S.
-    unfold Lattice.Infimum in |- *.
-    unfold Lattice.Below in |- *.
+    unfold Lattice.Proposition.Infimum in |- *.
+    unfold Lattice.Proposition.Below in |- *.
     match (excluded.middle (\forsome (a : \Nat0), S a \Conjunction (\neg (a = Nat0.Zero))))
     with | some | none end.
     - match some with | a0 h0 end.
@@ -307,11 +307,11 @@ Proof.
   }
   lemma supremum
     : \forall (S : \Nat0 -> \Prop),
-        \forsome (m : \Nat0), Lattice.Supremum (L := Nat0.Law.lattice.divisibility) S m.
+        \forsome (m : \Nat0), Lattice.Proposition.Supremum (L := Nat0.Law.lattice.divisibility) S m.
   {
     intro S.
-    unfold Lattice.Supremum in |- *.
-    unfold Lattice.Below in |- *.
+    unfold Lattice.Proposition.Supremum in |- *.
+    unfold Lattice.Proposition.Below in |- *.
     match
       (excluded.middle
         (\forsome (u : \Nat0), (\forall (a : \Nat0), S a -> Nat0.Proposition.Divides a u)

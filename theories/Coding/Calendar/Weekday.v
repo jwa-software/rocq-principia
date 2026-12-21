@@ -183,10 +183,14 @@ Definition precedes := \fun (w1 : Weekday) (w2 : Weekday) .
   ((represent.nat.fast w1) \precedes (represent.nat.fast w2)).
 
 
-(* Weekday.Precedes *)
+Module Proposition. (* Weekday.Proposition *)
+
+(* Weekday.Proposition.Precedes *)
 (* [Weekday -> Weekday -> \Prop] *)
 Definition Precedes := \fun (w1 : Weekday) (w2 : Weekday) .
   (represent.nat.fast w1 < represent.nat.fast w2)%nat_fast.
+
+End Proposition. (* Weekday.Proposition *)
 
 Module Law. (* Weekday.Law *)
 
@@ -449,26 +453,26 @@ Module strict. (* Weekday.Law.order.strict *)
 (* Weekday.Law.order.strict.transitivity *)
 Theorem transitivity
   : \forall {w1 : Weekday} {w2 : Weekday} {w3 : Weekday},
-      Precedes w1 w2 -> Precedes w2 w3 -> Precedes w1 w3.
+      Proposition.Precedes w1 w2 -> Proposition.Precedes w2 w3 -> Proposition.Precedes w1 w3.
 Proof.
   intros w1 w2 w3 h1 h2.
-  unfold Precedes in h1, h2 |- *.
+  unfold Proposition.Precedes in h1, h2 |- *.
   ipso (Nat.Fast.Law.order.strict.transitivity h1 h2).
 Qed.
 
 
 (* Weekday.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : \forall (w : Weekday), \neg (Precedes w w).
+Theorem irreflexivity : \forall (w : Weekday), \neg (Proposition.Precedes w w).
 Proof.
   intro w.
-  unfold Precedes in |- *.
+  unfold Proposition.Precedes in |- *.
   ipso (Nat.Fast.Law.order.strict.irreflexivity (represent.nat.fast w)).
 Qed.
 
 (* Weekday.Law.order.strict.trichotomy *)
 Theorem trichotomy
-  : \forall (w1 : Weekday) (w2 : Weekday), Precedes w1 w2 \Disjunction w1 = w2
-    \Disjunction Precedes w2 w1.
+  : \forall (w1 : Weekday) (w2 : Weekday), Proposition.Precedes w1 w2 \Disjunction w1 = w2
+    \Disjunction Proposition.Precedes w2 w1.
 Proof.
   intros w1 w2.
   let proof t
@@ -482,10 +486,10 @@ Qed.
 
 (* Weekday.Law.order.strict.reflection *)
 Theorem reflection
-  : \forall (w1 : Weekday) (w2 : Weekday), precedes w1 w2 = true \Biconditional Precedes w1 w2.
+  : \forall (w1 : Weekday) (w2 : Weekday), precedes w1 w2 = true \Biconditional Proposition.Precedes w1 w2.
 Proof.
   intros w1 w2.
-  unfold precedes, Precedes in |- *.
+  unfold precedes, Proposition.Precedes in |- *.
   ipso (Ordered.reflection (represent.nat.fast w1) (represent.nat.fast w2)).
 Qed.
 
@@ -508,7 +512,7 @@ Instance Weekday_hash
 
 #[export]
 Instance Weekday_ordered
-  : Ordered Precedes :=
+  : Ordered Proposition.Precedes :=
   {| Ordered.precedes      := precedes
    ; Ordered.reflection    := Weekday.Law.order.strict.reflection
    ; Ordered.irreflexivity := Weekday.Law.order.strict.irreflexivity
@@ -529,5 +533,5 @@ Existing Instance Weekday.Weekday_ordered.
 
 #[export]
 Instance Weekday_min_max_distributive_lattice
-  : Lattice.Distributive (Closure.Reflexive Weekday.Precedes) (\min) (\max) :=
+  : Lattice.Distributive (Closure.Reflexive Weekday.Proposition.Precedes) (\min) (\max) :=
   Ordered.Law.lattice.distributivity.

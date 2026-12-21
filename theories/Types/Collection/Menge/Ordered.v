@@ -2091,6 +2091,6 @@ Instance Menge_Ordered_intersection_union_distributive_lattice
       ; Lattice.Distributive.distributivity :=
           \fun (s : Menge.Ordered A) (t : Menge.Ordered A) (u : Menge.Ordered A) .
             Identity.Leibniz
-              (Lattice.Equivalent (Menge.Ordered.intersection s (Menge.Ordered.union t u)))
+              (Lattice.Proposition.Equivalent (Menge.Ordered.intersection s (Menge.Ordered.union t u)))
               (Menge.Ordered.Law.intersection.left.distributivity.over.union s t u)
               (Lattice.Law.equivalence.reflexivity _) |}).

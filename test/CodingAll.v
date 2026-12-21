@@ -976,7 +976,7 @@ Example coding_all_delivers_json_fuel_decomposition
   := Json.Law.fuel.decomposition.
 
 Example coding_all_delivers_json_fuel_exhaustion_uniformity
-  : Json.read.Uniform (fun (X : Type) . @Json.read.exhausted X)
+  : Json.Readers.Proposition.Uniform (fun (X : Type) . @Json.read.exhausted X)
   := Json.Law.fuel.exhaustion.uniformity.
 
 Example coding_all_delivers_json_reading_whitespace_consumption
@@ -1361,10 +1361,10 @@ Example coding_all_computes_json_hash
 
 Example coding_all_delivers_lattices
   : forall (x : U8) (y : U8) (i : I64) (j : I64) (a : Ascii) (b : Ascii) (d : Date) (e : Date),
-      (x [= y)%lattice = Closure.Reflexive U8.LessThan x y
-      /\ (i [= j)%lattice = Closure.Reflexive I64.LessThan i j
-      /\ (a [= b)%lattice = Closure.Reflexive Ascii.Precedes a b
-      /\ (d [= e)%lattice = Closure.Reflexive Date.Precedes d e
+      (x [= y)%lattice = Closure.Reflexive U8.Proposition.LessThan x y
+      /\ (i [= j)%lattice = Closure.Reflexive I64.Proposition.LessThan i j
+      /\ (a [= b)%lattice = Closure.Reflexive Ascii.Proposition.Precedes a b
+      /\ (d [= e)%lattice = Closure.Reflexive Date.Proposition.Precedes d e
   := fun (x : U8) (y : U8) (i : I64) (j : I64) (a : Ascii) (b : Ascii) (d : Date) (e : Date) .
     Identity.reflexivity _ \conj Identity.reflexivity _
       \conj Identity.reflexivity _ \conj Identity.reflexivity _.

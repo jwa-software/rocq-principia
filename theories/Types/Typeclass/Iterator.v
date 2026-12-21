@@ -124,9 +124,9 @@ Theorem computation
       end.
 Proof.
   intros S A I B f z s.
-  lemma extensional : Induction.Step.Extensional (fold.step (S := S) f).
+  lemma extensional : Induction.Step.Proposition.Extensional (fold.step (S := S) f).
   {
-    unfold Induction.Step.Extensional in |- *.
+    unfold Induction.Step.Proposition.Extensional in |- *.
     intros x g h k.
     unfold fold.step in |- *.
     lemma general

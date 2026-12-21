@@ -342,7 +342,7 @@ Definition LessThan := \fun (a : Fast) (b : Fast) . \forsome (k : Fast), a \add 
 
 (* Nat.Fast.Proposition.LessThanOrEqualTo *)
 (* [Fast -> Fast -> \Prop] *)
-Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
+Definition LessThanOrEqualTo := Closure.Reflexive Proposition.LessThan.
 
 End Proposition. (* Nat.Fast.Proposition *)
 

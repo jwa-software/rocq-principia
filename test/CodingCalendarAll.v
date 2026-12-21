@@ -45,7 +45,7 @@ Example coding_calendar_all_delivers_month_succession_backward_inverse
   := Month.Law.succession.backward.inverse.
 
 Example coding_calendar_all_delivers_month_ordered
-  : Ordered Month.Precedes
+  : Ordered Month.Proposition.Precedes
   := _.
 
 Example coding_calendar_all_computes_month_represent_nat_fast
@@ -358,7 +358,7 @@ Example coding_calendar_all_delivers_date_number_injectivity
   := @Date.Law.number.injectivity.
 
 Example coding_calendar_all_delivers_date_ordered
-  : Ordered Date.Precedes
+  : Ordered Date.Proposition.Precedes
   := _.
 
 Example coding_calendar_all_delivers_date_calendar_boundedness
@@ -1076,16 +1076,16 @@ Example coding_calendar_all_computes_iso_week_date_into_date_2020_53_7
   := Identity.reflexivity _.
 
 Example coding_calendar_all_delivers_weekday_ordered
-  : Ordered Weekday.Precedes
+  : Ordered Weekday.Proposition.Precedes
   := _.
 
 Example coding_calendar_all_delivers_weekday_order_strict_transitivity
   : forall (w1 : Weekday) (w2 : Weekday) (w3 : Weekday),
-      Weekday.Precedes w1 w2 -> Weekday.Precedes w2 w3 -> Weekday.Precedes w1 w3
+      Weekday.Proposition.Precedes w1 w2 -> Weekday.Proposition.Precedes w2 w3 -> Weekday.Proposition.Precedes w1 w3
   := @Weekday.Law.order.strict.transitivity.
 
 Example coding_calendar_all_delivers_weekday_order_strict_reflection
-  : forall (w1 : Weekday) (w2 : Weekday), Weekday.precedes w1 w2 = true <-> Weekday.Precedes w1 w2
+  : forall (w1 : Weekday) (w2 : Weekday), Weekday.precedes w1 w2 = true <-> Weekday.Proposition.Precedes w1 w2
   := Weekday.Law.order.strict.reflection.
 
 Example coding_calendar_all_delivers_weekday_equality_reflection
@@ -1101,7 +1101,7 @@ Example coding_calendar_all_computes_weekday_compare_friday_friday
   := Identity.reflexivity _.
 
 Example coding_calendar_all_delivers_iso_week_date_ordered
-  : Ordered IsoWeekDate.Precedes
+  : Ordered IsoWeekDate.Proposition.Precedes
   := _.
 
 Example coding_calendar_all_delivers_iso_week_date_conversion_date_injectivity
@@ -1111,12 +1111,12 @@ Example coding_calendar_all_delivers_iso_week_date_conversion_date_injectivity
 
 Example coding_calendar_all_delivers_iso_week_date_order_strict_transitivity
   : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate) (x3 : IsoWeekDate),
-      IsoWeekDate.Precedes x1 x2 -> IsoWeekDate.Precedes x2 x3 -> IsoWeekDate.Precedes x1 x3
+      IsoWeekDate.Proposition.Precedes x1 x2 -> IsoWeekDate.Proposition.Precedes x2 x3 -> IsoWeekDate.Proposition.Precedes x1 x3
   := @IsoWeekDate.Law.order.strict.transitivity.
 
 Example coding_calendar_all_delivers_iso_week_date_order_strict_reflection
   : forall (x1 : IsoWeekDate) (x2 : IsoWeekDate), IsoWeekDate.precedes x1 x2 = true
-    <-> IsoWeekDate.Precedes x1 x2
+    <-> IsoWeekDate.Proposition.Precedes x1 x2
   := IsoWeekDate.Law.order.strict.reflection.
 
 Example coding_calendar_all_delivers_iso_week_date_equality_reflection
@@ -1248,7 +1248,7 @@ Example coding_calendar_all_delivers_time_equality_reflection
   := Time.Law.equality.reflection.
 
 Example coding_calendar_all_delivers_time_ordered
-  : Ordered Time.Precedes
+  : Ordered Time.Proposition.Precedes
   := _.
 
 Example coding_calendar_all_delivers_time_unix
@@ -1310,5 +1310,5 @@ Example coding_calendar_all_delivers_time_unix_equality_reflection
   := Time.Unix.Law.equality.reflection.
 
 Example coding_calendar_all_delivers_time_unix_ordered
-  : Ordered Time.Unix.Precedes
+  : Ordered Time.Unix.Proposition.Precedes
   := _.

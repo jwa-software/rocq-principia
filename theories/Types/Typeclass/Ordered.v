@@ -1103,7 +1103,7 @@ Proof.
         ; Lattice.Distributive.distributivity :=
             \fun (a : A) (b : A) (c : A) .
               Identity.Leibniz
-                (\fun (d : A) . Lattice.Equivalent (L := lattice) (min a (max b c)) d)
+                (\fun (d : A) . Lattice.Proposition.Equivalent (L := lattice) (min a (max b c)) d)
                 (maximum.left.distributivity.minimum a b c)
                 (Lattice.Law.equivalence.reflexivity (L := lattice) (min a (max b c))) |}.
   ipso facto.

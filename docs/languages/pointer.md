@@ -35,7 +35,7 @@ Separation logic (Reynolds, O'Hearn) splits the heap instead:
 |:---|:---|
 | `Memory.Heap.empty` | The heap with no cell. |
 | `Memory.Heap.block a vs` | The cells `a`, `a \add 1`, ..., which hold the values of the non-empty list `vs` in order. |
-| `Memory.Heap.DisjointFrom h1 h2` | No address is a cell of both heaps. |
+| `Memory.Heap.Proposition.Disjoint h1 h2` | No address is a cell of both heaps. |
 | `Memory.Heap.union h1 h2` | The cells of both heaps. |
 
 - **A heap is finite**, as a computer's memory is. A finite heap always has a free address, so an allocation always finds one.
@@ -149,7 +149,7 @@ Example cell
 
 ## Separation logic
 
-The triple `{{ p }} c {{ q }}` is `Imp.Pointer.Separation.Valid p c q`: `c`, started in a state and a heap where `p` holds,
+The triple `{{ p }} c {{ q }}` is `Imp.Pointer.Separation.Proposition.Valid p c q`: `c`, started in a state and a heap where `p` holds,
 
 - does not fault, and
 - stops, if it stops, where `q` holds.
@@ -167,7 +167,7 @@ The triple `{{ p }} c {{ q }}` is `Imp.Pointer.Separation.Valid p c q`: `c`, sta
 | `Frame` | From `{p} c {q}`: `{p ** r} c {q ** r}`, when `r` reads no location that `c` writes. |
 
 - **The small axioms** are the four rules on the heap. Each speaks of the cells its command uses and of no other cell; `a`, `v` and `vs` are values that the triple names.
-- **The side condition of the frame rule** is `Imp.Pointer.Assertion.IndependentOf r c`: `r` cannot tell apart two states that agree outside the locations that `c` writes, `Imp.Pointer.Modifies c`.
+- **The side condition of the frame rule** is `Imp.Pointer.Assertion.Proposition.IndependentOf r c`: `r` cannot tell apart two states that agree outside the locations that `c` writes, `Imp.Pointer.Proposition.Modifies c`.
 
 **`Imp.Pointer.Separation.Law.frame`**: the frame rule holds of valid triples. **`Imp.Pointer.Separation.Law.soundness`**: every triple the rules give is valid.
 
@@ -175,7 +175,7 @@ The triple `{{ p }} c {{ q }}` is `Imp.Pointer.Separation.Valid p c q`: `c`, sta
 Imp.Pointer.Separation.Law.frame
   : \forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (r : Imp.Pointer.Assertion)
       (c : Imp.Pointer),
-      ({{ p }} c {{ q }})%imp_pointer -> Imp.Pointer.Assertion.IndependentOf r c
+      ({{ p }} c {{ q }})%imp_pointer -> Imp.Pointer.Assertion.Proposition.IndependentOf r c
       -> ({{ p ** r }} c {{ q ** r }})%imp_pointer
 
 Imp.Pointer.Separation.Law.soundness

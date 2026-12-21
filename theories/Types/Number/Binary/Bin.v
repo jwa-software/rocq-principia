@@ -397,7 +397,7 @@ Definition LessThan := \fun (x : Signed) (y : Signed) .
 
 (* Bin.Signed.Proposition.LessThanOrEqualTo *)
 (* [Signed -> Signed -> \Prop] *)
-Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
+Definition LessThanOrEqualTo := Closure.Reflexive Proposition.LessThan.
 
 End Proposition. (* Bin.Signed.Proposition *)
 

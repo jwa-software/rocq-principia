@@ -578,7 +578,7 @@ Module searching. (* Graph.Directed.Search.Depth.Law.searching *)
 Lemma extensionality
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K),
-      Induction.Step.Extensional (explore g).
+      Induction.Step.Proposition.Extensional (explore g).
 Proof.
   intros K E R O g p f1 f2 h.
   match p with | introduction todo s end.

@@ -30,8 +30,10 @@ Hint Mode T ! - - - : typeclass_instances.
 #[export]
 Abbreviation Lattice := T.
 
+Module Proposition. (* Lattice.Proposition *)
+
 (* The order [le] of the lattice found for [A]. *)
-(* Lattice.Below *)
+(* Lattice.Proposition.Below *)
 (* [\forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A},
  *    Lattice le meet join -> A -> A -> \Prop]
  *)
@@ -40,104 +42,106 @@ Definition Below :=
     {L : Lattice le meet join} (a : A) (b : A) .
     le a b.
 
-#[global]
-Notation "a [= b" := (Below a b) (only parsing)
-  : principia_lattice_scope.
-#[global]
-Notation "( [= )" := Below (only parsing)
-  : principia_lattice_scope.
-
-#[local]
-Open Scope principia_lattice_scope.
-
 (* [a] is below [b], and [b] is not below [a]. *)
-(* Lattice.StrictlyBelow *)
+(* Lattice.Proposition.StrictlyBelow *)
 (* [\forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A},
  *    Lattice le meet join -> A -> A -> \Prop]
  *)
 Definition StrictlyBelow :=
   \fun {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
     {L : Lattice le meet join} (a : A) (b : A) .
-    a [= b \Conjunction (\neg (b [= a)).
-
-#[global]
-Notation "a [[ b" := (StrictlyBelow a b) (only parsing)
-  : principia_lattice_scope.
-#[global]
-Notation "( [[ )" := StrictlyBelow (only parsing)
-  : principia_lattice_scope.
-
-(* A step of a chain of [euclid] that opens with [ [= ] or [ [[ ]: the first step
- * of the chain, and a step after another.
- *)
-#[global]
-Notation "x [= y 'per' t" := (EUCLID.Start x (EUCLID.Related Below) y t)
-  (only parsing).
-#[global]
-Notation "x [[ y 'per' t" := (EUCLID.Start x (EUCLID.Related StrictlyBelow) y t)
-  (only parsing).
-#[global]
-Notation "r [= b 'per' t" := (EUCLID.Step r (EUCLID.Related Below) b t)
-  (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
-  b constr at level 69, t custom euclid_tail at level 100, only parsing).
-#[global]
-Notation "r [[ b 'per' t" := (EUCLID.Step r (EUCLID.Related StrictlyBelow) b t)
-  (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
-  b constr at level 69, t custom euclid_tail at level 100, only parsing).
+    Proposition.Below a b \Conjunction (\neg (Proposition.Below b a)).
 
 (* [a] and [b] are each below the other. *)
-(* Lattice.Equivalent *)
+(* Lattice.Proposition.Equivalent *)
 (* [\forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A},
  *    Lattice le meet join -> A -> A -> \Prop]
  *)
 Definition Equivalent :=
   \fun {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
     {L : Lattice le meet join} (a : A) (b : A) .
-    a [= b \Conjunction b [= a.
+    Proposition.Below a b \Conjunction Proposition.Below b a.
 
 (* [m] is a greatest lower bound of the set [S]: a value is below [m] exactly when it is
  * below every member of [S].
  *)
-(* Lattice.Infimum *)
+(* Lattice.Proposition.Infimum *)
 (* [\forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A},
  *    Lattice le meet join -> (A -> \Prop) -> A -> \Prop]
  *)
 Definition Infimum :=
   \fun {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
     {L : Lattice le meet join} (S : A -> \Prop) (m : A) .
-    \forall (c : A), c [= m \Biconditional (\forall (a : A), S a -> c [= a).
+    \forall (c : A), Proposition.Below c m \Biconditional (\forall (a : A), S a -> Proposition.Below c a).
 
 (* [m] is a least upper bound of the set [S]: [m] is below a value exactly when every
  * member of [S] is.
  *)
-(* Lattice.Supremum *)
+(* Lattice.Proposition.Supremum *)
 (* [\forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A},
  *    Lattice le meet join -> (A -> \Prop) -> A -> \Prop]
  *)
 Definition Supremum :=
   \fun {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
     {L : Lattice le meet join} (S : A -> \Prop) (m : A) .
-    \forall (c : A), m [= c \Biconditional (\forall (a : A), S a -> a [= c).
+    \forall (c : A), Proposition.Below m c \Biconditional (\forall (a : A), S a -> Proposition.Below a c).
 
 (* [f] keeps the order. *)
-(* Lattice.Monotone *)
+(* Lattice.Proposition.Monotone *)
 (* [\forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A},
  *    Lattice le meet join -> (A -> A) -> \Prop]
  *)
 Definition Monotone :=
   \fun {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
     {L : Lattice le meet join} (f : A -> A) .
-    \forall (a : A) (b : A), a [= b -> f a [= f b.
+    \forall (a : A) (b : A), Proposition.Below a b -> Proposition.Below (f a) (f b).
 
 (* [f] sends [x] to a value equivalent to [x]. *)
-(* Lattice.Fixed *)
+(* Lattice.Proposition.Fixed *)
 (* [\forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A},
  *    Lattice le meet join -> (A -> A) -> A -> \Prop]
  *)
 Definition Fixed :=
   \fun {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
     {L : Lattice le meet join} (f : A -> A) (x : A) .
-    Equivalent (f x) x.
+    Proposition.Equivalent (f x) x.
+
+End Proposition. (* Lattice.Proposition *)
+
+#[global]
+Notation "a [= b" := (Proposition.Below a b) (only parsing)
+  : principia_lattice_scope.
+#[global]
+Notation "( [= )" := Proposition.Below (only parsing)
+  : principia_lattice_scope.
+
+#[local]
+Open Scope principia_lattice_scope.
+
+#[global]
+Notation "a [[ b" := (Proposition.StrictlyBelow a b) (only parsing)
+  : principia_lattice_scope.
+#[global]
+Notation "( [[ )" := Proposition.StrictlyBelow (only parsing)
+  : principia_lattice_scope.
+
+(* A step of a chain of [euclid] that opens with [ [= ] or [ [[ ]: the first step
+ * of the chain, and a step after another.
+ *)
+#[global]
+Notation "x [= y 'per' t" := (EUCLID.Start x (EUCLID.Related Proposition.Below) y t)
+  (only parsing).
+#[global]
+Notation "x [[ y 'per' t" := (EUCLID.Start x (EUCLID.Related Proposition.StrictlyBelow) y t)
+  (only parsing).
+#[global]
+Notation "r [= b 'per' t" := (EUCLID.Step r (EUCLID.Related Proposition.Below) b t)
+  (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
+  b constr at level 69, t custom euclid_tail at level 100, only parsing).
+#[global]
+Notation "r [[ b 'per' t" := (EUCLID.Step r (EUCLID.Related Proposition.StrictlyBelow) b t)
+  (in custom euclid_tail at level 100, r custom euclid_reason at level 69,
+  b constr at level 69, t custom euclid_tail at level 100, only parsing).
 
 Module Law. (* Lattice.Law *)
 
@@ -147,10 +151,10 @@ Module equivalence. (* Lattice.Law.equivalence *)
 Theorem reflexivity
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A),
-      Equivalent a a.
+      Proposition.Equivalent a a.
 Proof.
   intros A le meet join L a.
-  unfold Equivalent in |- *.
+  unfold Proposition.Equivalent in |- *.
   ipso ((Reflexive.reflexivity a) \conj (Reflexive.reflexivity a)).
 Qed.
 
@@ -158,10 +162,10 @@ Qed.
 Theorem symmetry
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (b : A),
-      Equivalent a b -> Equivalent b a.
+      Proposition.Equivalent a b -> Proposition.Equivalent b a.
 Proof.
   intros A le meet join L a b h.
-  unfold Equivalent in h |- *.
+  unfold Proposition.Equivalent in h |- *.
   match h with | ab ba end.
   conj ba, ab.
 Qed.
@@ -170,10 +174,10 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (b : A) (c : A),
-      Equivalent a b -> Equivalent b c -> Equivalent a c.
+      Proposition.Equivalent a b -> Proposition.Equivalent b c -> Proposition.Equivalent a c.
 Proof.
   intros A le meet join L a b c h1 h2.
-  unfold Equivalent in h1, h2 |- *.
+  unfold Proposition.Equivalent in h1, h2 |- *.
   match h1 with | ab ba end.
   match h2 with | bc cb end.
   ipso
@@ -186,10 +190,10 @@ Qed.
 Theorem antisymmetry
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} {P : Order.Partial le} (a : A) (b : A),
-      Equivalent a b -> a = b.
+      Proposition.Equivalent a b -> a = b.
 Proof.
   intros A le meet join L P a b h.
-  unfold Equivalent in h.
+  unfold Proposition.Equivalent in h.
   match h with | ab ba end.
   ipso (Antisymmetric.antisymmetry a b ab ba).
 Qed.
@@ -207,7 +211,7 @@ Theorem transitivity
       a [[ b -> b [[ c -> a [[ c.
 Proof.
   intros A le meet join L a b c h k.
-  unfold StrictlyBelow in h, k |- *.
+  unfold Proposition.StrictlyBelow in h, k |- *.
   match h with | ab nba end.
   match k with | bc _ end.
   divide et impera.
@@ -228,7 +232,7 @@ Theorem absorption
       a [= b -> b [[ c -> a [[ c.
 Proof.
   intros A le meet join L a b c ab k.
-  unfold StrictlyBelow in k |- *.
+  unfold Proposition.StrictlyBelow in k |- *.
   match k with | bc ncb end.
   divide et impera.
   - ipso (Transitive.transitivity a b c ab bc).
@@ -250,7 +254,7 @@ Theorem absorption
       a [[ b -> b [= c -> a [[ c.
 Proof.
   intros A le meet join L a b c h bc.
-  unfold StrictlyBelow in h |- *.
+  unfold Proposition.StrictlyBelow in h |- *.
   match h with | ab nba end.
   divide et impera.
   - ipso (Transitive.transitivity a b c ab bc).
@@ -314,10 +318,10 @@ Qed.
 Theorem commutativity
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (b : A),
-      Equivalent (meet a b) (meet b a).
+      Proposition.Equivalent (meet a b) (meet b a).
 Proof.
   intros A le meet join L a b.
-  unfold Equivalent in |- *.
+  unfold Proposition.Equivalent in |- *.
   divide et impera.
   - ipso
       (meeting.universality b a (meet a b)
@@ -331,10 +335,10 @@ Qed.
 Theorem associativity
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (b : A) (c : A),
-      Equivalent (meet (meet a b) c) (meet a (meet b c)).
+      Proposition.Equivalent (meet (meet a b) c) (meet a (meet b c)).
 Proof.
   intros A le meet join L a b c.
-  unfold Equivalent in |- *.
+  unfold Proposition.Equivalent in |- *.
   divide et impera.
   - let proof below_a
       : meet (meet a b) c [= a
@@ -370,10 +374,10 @@ Qed.
 Theorem idempotence
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A),
-      Equivalent (meet a a) a.
+      Proposition.Equivalent (meet a a) a.
 Proof.
   intros A le meet join L a.
-  unfold Equivalent in |- *.
+  unfold Proposition.Equivalent in |- *.
   divide et impera.
   - ipso (meeting.left.intensivity a a).
   - ipso (meeting.universality a a a (Reflexive.reflexivity a) (Reflexive.reflexivity a)).
@@ -403,10 +407,10 @@ Qed.
 Theorem absorption
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (b : A),
-      Equivalent (meet a (join a b)) a.
+      Proposition.Equivalent (meet a (join a b)) a.
 Proof.
   intros A le meet join L a b.
-  unfold Equivalent in |- *.
+  unfold Proposition.Equivalent in |- *.
   divide et impera.
   - ipso (meeting.left.intensivity a (join a b)).
   - let proof bounds
@@ -484,20 +488,20 @@ Qed.
 Theorem commutativity
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (b : A),
-      Equivalent (join a b) (join b a).
+      Proposition.Equivalent (join a b) (join b a).
 Proof.
   intros A le meet join L a b.
   ipso (meeting.commutativity (L := duality L) b a).
 Qed.
 
-(* [Equivalent] at the dual is the same two bounds the other way round, so
+(* [Proposition.Equivalent] at the dual is the same two bounds the other way round, so
  * [equivalence.symmetry] turns it.
  *)
 (* Lattice.Law.joining.associativity *)
 Theorem associativity
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (b : A) (c : A),
-      Equivalent (join (join a b) c) (join a (join b c)).
+      Proposition.Equivalent (join (join a b) c) (join a (join b c)).
 Proof.
   intros A le meet join L a b c.
   ipso
@@ -509,7 +513,7 @@ Qed.
 Theorem idempotence
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A),
-      Equivalent (join a a) a.
+      Proposition.Equivalent (join a a) a.
 Proof.
   intros A le meet join L a.
   ipso
@@ -530,7 +534,7 @@ Qed.
 Theorem absorption
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join} (a : A) (b : A),
-      Equivalent (join a (meet a b)) a.
+      Proposition.Equivalent (join a (meet a b)) a.
 Proof.
   intros A le meet join L a b.
   ipso
@@ -571,10 +575,10 @@ Module right. (* Lattice.Bounded.Below.Law.meeting.right *)
 Theorem annihilation
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {bottom : A} {B : Below le meet join bottom} (a : A),
-      Equivalent (meet a bottom) bottom.
+      Proposition.Equivalent (meet a bottom) bottom.
 Proof.
   intros A le meet join bottom B a.
-  unfold Equivalent in |- *.
+  unfold Proposition.Equivalent in |- *.
   divide et impera.
   - ipso (Lattice.Law.meeting.right.intensivity a &bottom).
   - ipso
@@ -594,10 +598,10 @@ Module right. (* Lattice.Bounded.Below.Law.joining.right *)
 Theorem identity
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {bottom : A} {B : Below le meet join bottom} (a : A),
-      Equivalent (join a bottom) a.
+      Proposition.Equivalent (join a bottom) a.
 Proof.
   intros A le meet join bottom B a.
-  unfold Equivalent in |- *.
+  unfold Proposition.Equivalent in |- *.
   divide et impera.
   - ipso
       (Lattice.Law.joining.universality a &bottom a
@@ -643,10 +647,10 @@ Module right. (* Lattice.Bounded.Above.Law.meeting.right *)
 Theorem identity
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {top : A} {B : Above le meet join top} (a : A),
-      Equivalent (meet a top) a.
+      Proposition.Equivalent (meet a top) a.
 Proof.
   intros A le meet join top B a.
-  unfold Equivalent in |- *.
+  unfold Proposition.Equivalent in |- *.
   divide et impera.
   - ipso (Lattice.Law.meeting.left.intensivity a &top).
   - ipso
@@ -666,10 +670,10 @@ Module right. (* Lattice.Bounded.Above.Law.joining.right *)
 Theorem annihilation
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {top : A} {B : Above le meet join top} (a : A),
-      Equivalent (join a top) top.
+      Proposition.Equivalent (join a top) top.
 Proof.
   intros A le meet join top B a.
-  unfold Equivalent in |- *.
+  unfold Proposition.Equivalent in |- *.
   divide et impera.
   - ipso
       (Lattice.Law.joining.universality a &top &top
@@ -717,7 +721,7 @@ Class T {A : \Universe} (le : A -> A -> \Prop) (meet : A -> A -> A) (join : A ->
     :: Lattice le meet join
   ; distributivity
     : \forall (a : A) (b : A) (c : A),
-      Equivalent (meet a (join b c)) (join (meet a b) (meet a c)) }.
+      Proposition.Equivalent (meet a (join b c)) (join (meet a b) (meet a c)) }.
 
 #[global]
 Hint Mode T ! - - - : typeclass_instances.
@@ -739,7 +743,7 @@ Module over. (* Lattice.Distributive.Law.meeting.left.distributivity.over *)
 Theorem joining
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {D : Distributive le meet join} (a : A) (b : A) (c : A),
-      Equivalent (meet a (join b c)) (join (meet a b) (meet a c)).
+      Proposition.Equivalent (meet a (join b c)) (join (meet a b) (meet a c)).
 Proof.
   intros A le meet join D a b c.
   ipso (Lattice.Distributive.distributivity a b c).
@@ -768,10 +772,10 @@ Module over. (* Lattice.Distributive.Law.joining.left.distributivity.over *)
 Theorem meeting
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {D : Distributive le meet join} (a : A) (b : A) (c : A),
-      Equivalent (join a (meet b c)) (meet (join a b) (join a c)).
+      Proposition.Equivalent (join a (meet b c)) (meet (join a b) (join a c)).
 Proof.
   intros A le meet join D a b c.
-  unfold Equivalent in |- *.
+  unfold Proposition.Equivalent in |- *.
   divide et impera.
   - ipso
       (Lattice.Law.joining.universality a (meet b c) (meet (join a b) (join a c))
@@ -782,10 +786,10 @@ Proof.
             (Lattice.Law.joining.right.extensivity a c))).
   - let proof outer
       := meeting.left.distributivity.over.joining (join a b) a c.
-    unfold Equivalent in outer.
+    unfold Proposition.Equivalent in outer.
     match outer with | outer_below _ end.
     let proof inner := meeting.left.distributivity.over.joining c a b.
-    unfold Equivalent in inner.
+    unfold Proposition.Equivalent in inner.
     match inner with | inner_below _ end.
     let proof term_a
       : meet (join a b) a [= join a (meet b c)
@@ -840,9 +844,9 @@ Class T {A : \Universe} (le : A -> A -> \Prop) (meet : A -> A -> A) (join : A ->
   { lattice
     :: Lattice le meet join
   ; infimum
-    : \forall (S : A -> \Prop), \forsome (m : A), Infimum S m
+    : \forall (S : A -> \Prop), \forsome (m : A), Proposition.Infimum S m
   ; supremum
-    : \forall (S : A -> \Prop), \forsome (m : A), Supremum S m }.
+    : \forall (S : A -> \Prop), \forsome (m : A), Proposition.Supremum S m }.
 
 #[global]
 Hint Mode T ! - - - : typeclass_instances.
@@ -880,11 +884,13 @@ Module Tarski. (* Lattice.Complete.Law.Knaster.Tarski *)
 Theorem minimum
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {C : Complete le meet join} (f : A -> A),
-      Monotone f -> \forsome (x : A), Fixed f x \Conjunction (\forall (y : A), Fixed f y -> x [= y).
+      Proposition.Monotone f
+      -> \forsome (x : A),
+          Proposition.Fixed f x \Conjunction (\forall (y : A), Proposition.Fixed f y -> x [= y).
 Proof.
   intros A le meet join C f monotone.
   match (Lattice.Complete.infimum (\fun (a : A) . f a [= a)) with | m h end.
-  unfold Infimum in h.
+  unfold Proposition.Infimum in h.
   lemma lower : \forall (a : A), f a [= a -> m [= a.
   {
     ipso (modus aequans (h m), (Reflexive.reflexivity m)).
@@ -906,10 +912,10 @@ Proof.
   }
   exists m.
   divide et impera.
-  - unfold Fixed, Equivalent in |- *.
+  - unfold Proposition.Fixed, Proposition.Equivalent in |- *.
     conj descent, ascent.
   - intros y fixed.
-    unfold Fixed, Equivalent in fixed.
+    unfold Proposition.Fixed, Proposition.Equivalent in fixed.
     match fixed with | below _ end.
     ipso (lower y below).
 Qed.
@@ -921,13 +927,15 @@ Qed.
 Theorem maximum
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {C : Complete le meet join} (f : A -> A),
-      Monotone f -> \forsome (x : A), Fixed f x \Conjunction (\forall (y : A), Fixed f y -> y [= x).
+      Proposition.Monotone f
+      -> \forsome (x : A),
+          Proposition.Fixed f x \Conjunction (\forall (y : A), Proposition.Fixed f y -> y [= x).
 Proof.
   intros A le meet join C f monotone.
   lemma dual
-    : Monotone (L := Lattice.Law.duality (Lattice.Complete.lattice (T := C))) f.
+    : Proposition.Monotone (L := Lattice.Law.duality (Lattice.Complete.lattice (T := C))) f.
   {
-    unfold Monotone, Below in |- *.
+    unfold Proposition.Monotone, Proposition.Below in |- *.
     intros a b h.
     ipso (monotone b a h).
   }
@@ -979,7 +987,7 @@ Existing Instance Lattice.Complete.lattice.
 Instance Lattice_strictly_below_transitive
   : \forall {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
       {L : Lattice le meet join},
-      Transitive (@Lattice.StrictlyBelow A le meet join L) :=
+      Transitive (@Lattice.Proposition.StrictlyBelow A le meet join L) :=
   \fun {A : \Universe} {le : A -> A -> \Prop} {meet : A -> A -> A} {join : A -> A -> A}
     {L : Lattice le meet join} .
     ({| Transitive.transitivity := Lattice.Law.order.strict.transitivity |}).

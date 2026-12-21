@@ -102,7 +102,7 @@ A term computes by contracting a redex, an abstraction applied to an argument: `
 | Name | What it is |
 |:---|:---|
 | `Lambda.Step t u` | One contraction, anywhere in `t`: at the top, or inside a function, an argument or a body. |
-| `Lambda.Reduction t u` | Zero steps or more: `Closure.Reflexive (Closure.Transitive Step)`. |
+| `Lambda.Proposition.Reduction t u` | Zero steps or more: `Closure.Reflexive (Closure.Transitive Step)`. |
 | `Lambda.Parallel t u` | Any of the redexes `t` has contracted at once, each in its own place. |
 | `Lambda.develop t` | Every redex of `t` contracted at once. |
 
@@ -163,14 +163,14 @@ The proofs rest on `typing.substitution`: a substitution that puts a term of the
 
 ## Strong normalization
 
-A term with a type always stops computing: every reduction from it ends, whatever redex each step contracts. `Lambda.Normalizing.Strong t` says this of `t`, and `Lambda.Simple.Law.typing.normalization.strong` proves it for every term with a type:
+A term with a type always stops computing: every reduction from it ends, whatever redex each step contracts. `Lambda.Normalizing.Proposition.Strong t` says this of `t`, and `Lambda.Simple.Law.typing.normalization.strong` proves it for every term with a type:
 
 ```
 Lambda.Simple.Law.typing.normalization.strong
-  : \forall (c : Context) (t : Lambda) (a : Simple), Typing c t a -> Lambda.Normalizing.Strong t
+  : \forall (c : Context) (t : Lambda) (a : Simple), Typing c t a -> Lambda.Normalizing.Proposition.Strong t
 ```
 
-An induction on the typing alone does not prove it: the step from `(fun x . b) u` puts `u` into `b`, and the result can be larger than the term before. The proof follows Tait and proves a stronger statement, chosen by the type, `Lambda.Simple.Reducible a t`:
+An induction on the typing alone does not prove it: the step from `(fun x . b) u` puts `u` into `b`, and the result can be larger than the term before. The proof follows Tait and proves a stronger statement, chosen by the type, `Lambda.Simple.Proposition.Reducible a t`:
 
 | Type | `Reducible a t` holds when |
 |:---|:---|
@@ -181,7 +181,7 @@ The laws under `Lambda.Simple.Law.reducibility`:
 
 - **`normalization`**: a reducible term is strongly normalizing.
 - **`step`**: a step from a reducible term ends at a reducible term.
-- **`neutrality`**: a term that is not an abstraction, `Lambda.Neutral t`, is reducible when every step from it ends at a reducible term.
+- **`neutrality`**: a term that is not an abstraction, `Lambda.Proposition.Neutral t`, is reducible when every step from it ends at a reducible term.
 
 With them, every term with a type is reducible at its type, and so strongly normalizing.
 
@@ -194,4 +194,4 @@ With them, every term with a type is reducible at its type, and so strongly norm
 
 ---
 
-*Last revision: 2026-12-16*
+*Last revision: 2026-12-21*

@@ -230,7 +230,7 @@ Instance F64_hash
 
 #[export]
 Instance F64_ordered
-  : Ordered totalOrder.LessThan :=
+  : Ordered totalOrder.Proposition.LessThan :=
   {| Ordered.precedes      := totalOrder.less_than
    ; Ordered.reflection    := F64.Law.comparison.totalOrder.reflection
    ; Ordered.irreflexivity := F64.Law.comparison.totalOrder.irreflexivity
@@ -263,5 +263,5 @@ Existing Instance F64.F64_ordered.
 
 #[export]
 Instance F64_min_max_distributive_lattice
-  : Lattice.Distributive (Closure.Reflexive F64.totalOrder.LessThan) (\min) (\max) :=
+  : Lattice.Distributive (Closure.Reflexive F64.totalOrder.Proposition.LessThan) (\min) (\max) :=
   Ordered.Law.lattice.distributivity.

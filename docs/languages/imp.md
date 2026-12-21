@@ -119,7 +119,7 @@ Compute Imp.Arithmetic.evaluate
 |:---|:---|
 | `Imp.Execution c s t` | The big-step semantics: `c`, started in the state `s`, stops in the state `t`. |
 | `Imp.Step (c \product s) (c' \product s')` | The small-step semantics: one step takes the command `c` in the state `s` to the command `c'` in the state `s'`. |
-| `Imp.Reduction (c \product s) (c' \product s')` | Zero steps or more: `Closure.Reflexive (Closure.Transitive Step)`. |
+| `Imp.Proposition.Reduction (c \product s) (c' \product s')` | Zero steps or more: `Closure.Reflexive (Closure.Transitive Step)`. |
 
 `Execution` is a relation, not a function, since a program may never stop: `\imp<{ while true do skip end }>` has no state `t` that it stops in. A step computes each expression it needs at once.
 
@@ -149,16 +149,16 @@ Example run
 ```
 Imp.Law.execution.reduction
   : \forall (c : Imp) (s : Imp.State) (t : Imp.State),
-      Imp.Execution c s t -> Imp.Reduction (c \product s) (Imp.Skip \product t)
+      Imp.Execution c s t -> Imp.Proposition.Reduction (c \product s) (Imp.Skip \product t)
 
 Imp.Law.reduction.execution
   : \forall (c : Imp) (s : Imp.State) (t : Imp.State),
-      Imp.Reduction (c \product s) (Imp.Skip \product t) -> Imp.Execution c s t
+      Imp.Proposition.Reduction (c \product s) (Imp.Skip \product t) -> Imp.Execution c s t
 ```
 
 ## Hoare logic
 
-A triple `{{ p }} c {{ q }}` says: `c`, started in a state where `p` holds, stops, if it stops, in a state where `q` holds. It is `Imp.Hoare.Valid p c q`. `p` and `q` are assertions, `Imp.Assertion`: properties of a state, such as `\fun s . s X = 0`. The notation stands in `principia_imp_scope`: open it with `Local Open Scope principia_imp_scope.`, or write `({{ p }} c {{ q }})%imp`.
+A triple `{{ p }} c {{ q }}` says: `c`, started in a state where `p` holds, stops, if it stops, in a state where `q` holds. It is `Imp.Hoare.Proposition.Valid p c q`. `p` and `q` are assertions, `Imp.Assertion`: properties of a state, such as `\fun s . s X = 0`. The notation stands in `principia_imp_scope`: open it with `Local Open Scope principia_imp_scope.`, or write `({{ p }} c {{ q }})%imp`.
 
 To prove a triple for every input without looking at the runs, `Imp.Hoare.Derivable` gives a rule for each form of command, after Hoare (1969), and the rule of consequence:
 
@@ -347,14 +347,14 @@ Most of the proof by the rules above only puts rules together, and which rule co
 |:---|:---|
 | `Imp.Hoare.Annotated.erase c` | The program without its invariants. |
 | `Imp.Hoare.Annotated.Precondition c q` | The precondition the rules give `c` for `q`, read backward; a loop's is its invariant. |
-| `Imp.Hoare.Annotated.Conditions c q` | What is left to prove: for each loop, that a turn keeps the invariant, and that the invariant gives what follows the loop. |
+| `Imp.Hoare.Annotated.Proposition.Conditions c q` | What is left to prove: for each loop, that a turn keeps the invariant, and that the invariant gives what follows the loop. |
 
 **`Imp.Hoare.Annotated.Law.conditions.soundness`**: when the conditions hold, the rules give the computed precondition.
 
 ```
 Imp.Hoare.Annotated.Law.conditions.soundness
   : \forall (c : Imp.Hoare.Annotated) (q : Imp.Assertion),
-      Imp.Hoare.Annotated.Conditions c q
+      Imp.Hoare.Annotated.Proposition.Conditions c q
       -> Imp.Hoare.Derivable (Imp.Hoare.Annotated.Precondition c q)
            (Imp.Hoare.Annotated.erase c) q
 ```
@@ -384,7 +384,7 @@ Proof.
   intros m n.
   let post := \fun (s : Imp.State) . s Z = (m \mul n).
   let proof conditions
-    : Imp.Hoare.Annotated.Conditions (annotated m n) post
+    : Imp.Hoare.Annotated.Proposition.Conditions (annotated m n) post
     := \verum \conj
          ((\fun (s : Imp.State) h .
              match h with Conjunction.introduction a _ => round m n s a end) \conj
@@ -413,4 +413,4 @@ Qed.
 
 ---
 
-*Last revision: 2026-12-19*
+*Last revision: 2026-12-21*

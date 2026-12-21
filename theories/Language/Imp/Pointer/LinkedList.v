@@ -49,6 +49,19 @@ Fixpoint LinkedList (vs : \List[\Integer]) (e : Imp.Arithmetic) : Imp.Pointer.As
                         s h
   end.
 
+(* The list at [i], not yet reversed, and the list at [j], reversed so far, together
+ * give the reverse of [vs]: the invariant of a loop that reverses a linked list in place.
+ *)
+(* Imp.Pointer.Assertion.ReversalInvariant *)
+(* [\Nat0 -> \Nat0 -> \List[\Integer] -> Imp.Pointer.Assertion] *)
+#[local]
+Definition ReversalInvariant : \Nat0 -> \Nat0 -> \List[\Integer] -> Imp.Pointer.Assertion
+  := \fun (i : \Nat0) (j : \Nat0) (vs : \List[\Integer]) (s : Imp.State) (h : Memory.Heap) .
+    \forsome (us : \List[\Integer]), \forsome (ws : \List[\Integer]),
+      List.reverse vs = (List.reverse us ++ ws)%list
+      \Conjunction (LinkedList us (Imp.Arithmetic.Location i)
+                    ** LinkedList ws (Imp.Arithmetic.Location j)) s h.
+
 Module Law. (* Imp.Pointer.Assertion.Law *)
 
 Module linkage. (* Imp.Pointer.Assertion.Law.linkage *)
@@ -257,23 +270,6 @@ Definition reverse := \fun (i : \Nat0) (j : \Nat0) (k : \Nat0) .
 
 Module Separation. (* Imp.Pointer.Separation *)
 
-Module reversal. (* Imp.Pointer.Separation.reversal *)
-
-(* The invariant of the loop of [reverse]: the list at [i], not yet reversed, and
- * the list at [j], reversed so far, together give the reverse of [vs].
- *)
-(* Imp.Pointer.Separation.reversal.Invariant *)
-(* [\Nat0 -> \Nat0 -> \List[\Integer] -> Imp.State -> Memory.Heap -> \Prop] *)
-#[local]
-Definition Invariant
-  := \fun (i : \Nat0) (j : \Nat0) (vs : \List[\Integer]) (s : Imp.State) (h : Memory.Heap) .
-    \forsome (us : \List[\Integer]), \forsome (ws : \List[\Integer]),
-      List.reverse vs = (List.reverse us ++ ws)%list
-      \Conjunction (Imp.Pointer.Assertion.LinkedList us (Imp.Arithmetic.Location i)
-                    ** Imp.Pointer.Assertion.LinkedList ws (Imp.Arithmetic.Location j)) s h.
-
-End reversal. (* Imp.Pointer.Separation.reversal *)
-
 Module Law. (* Imp.Pointer.Separation.Law *)
 
 Module reversal. (* Imp.Pointer.Separation.Law.reversal *)
@@ -346,11 +342,11 @@ Lemma entry
       \neg (i = j)
       -> \forall (s : Imp.State) (h : Memory.Heap),
         Imp.Pointer.Assertion.LinkedList vs (Imp.Arithmetic.Location i) s h
-      -> Imp.Pointer.Separation.reversal.Invariant i j vs
+      -> Imp.Pointer.Assertion.ReversalInvariant i j vs
           (Assignment.McCarthy.store s (j \assignment 0%z)) h.
 Proof.
   intros i j vs ij s h l.
-  apply \delta-reduction Imp.Pointer.Separation.reversal.Invariant to |- *.
+  apply \delta-reduction Imp.Pointer.Assertion.ReversalInvariant to |- *.
   apply \beta-reduction to |- *.
   exists vs.
   exists []%list.
@@ -360,9 +356,9 @@ Proof.
     apply \beta-reduction to |- *.
     exists h.
     exists Memory.Heap.empty.
-    lemma d : Memory.Heap.DisjointFrom h Memory.Heap.empty.
+    lemma d : Memory.Heap.Proposition.Disjoint h Memory.Heap.empty.
     {
-      apply \delta-reduction Memory.Heap.DisjointFrom to |- *.
+      apply \delta-reduction Memory.Heap.Proposition.Disjoint to |- *.
       apply \beta-reduction to |- *.
       intro a.
       ipso (_ \disj (Identity.reflexivity _)).
@@ -398,7 +394,7 @@ Qed.
 #[local]
 Lemma exit
   : \forall (i : \Nat0) (j : \Nat0) (vs : \List[\Integer]) (s : Imp.State) (h : Memory.Heap),
-      Imp.Pointer.Separation.reversal.Invariant i j vs s h
+      Imp.Pointer.Assertion.ReversalInvariant i j vs s h
       \Conjunction Imp.Boolean.evaluate
                     (Imp.Boolean.Negation
                       (Imp.Boolean.Equal (Imp.Arithmetic.Location i) (Imp.Arithmetic.Number 0%z)))
@@ -408,7 +404,7 @@ Lemma exit
 Proof.
   intros i j vs s h g.
   match g with | v b end.
-  apply \delta-reduction Imp.Pointer.Separation.reversal.Invariant to v.
+  apply \delta-reduction Imp.Pointer.Assertion.ReversalInvariant to v.
   apply \beta-reduction to v.
   match v with | us v1 end.
   match v1 with | ws v2 end.
@@ -449,7 +445,7 @@ Qed.
 #[local]
 Lemma opening
   : \forall (i : \Nat0) (j : \Nat0) (vs : \List[\Integer]) (s : Imp.State) (h : Memory.Heap),
-      Imp.Pointer.Separation.reversal.Invariant i j vs s h
+      Imp.Pointer.Assertion.ReversalInvariant i j vs s h
       \Conjunction Imp.Boolean.evaluate
                     (Imp.Boolean.Negation
                       (Imp.Boolean.Equal (Imp.Arithmetic.Location i) (Imp.Arithmetic.Number 0%z)))
@@ -470,7 +466,7 @@ Lemma opening
 Proof.
   intros i j vs s h g.
   match g with | v b end.
-  apply \delta-reduction Imp.Pointer.Separation.reversal.Invariant to v.
+  apply \delta-reduction Imp.Pointer.Assertion.ReversalInvariant to v.
   apply \beta-reduction to v.
   match v with | us v1 end.
   match v1 with | ws v2 end.
@@ -567,7 +563,7 @@ Lemma step
               (Imp.Pointer.Sequence
                 (Imp.Pointer.Assignment j (Imp.Arithmetic.Location i))
                 (Imp.Pointer.Assignment i (Imp.Arithmetic.Location k)))))
-          (Imp.Pointer.Separation.reversal.Invariant i j vs).
+          (Imp.Pointer.Assertion.ReversalInvariant i j vs).
 Proof.
   intros i j k vs a us ws n p w ij jk ik f z.
   let e1 : Imp.Arithmetic
@@ -630,7 +626,7 @@ Proof.
     let r : Imp.Pointer.Assertion
       := \fun (s : Imp.State) (h : Memory.Heap) .
           s i = p \Conjunction s j = w \Conjunction (pa ** (lu ** lw)) s h.
-    lemma independent : Imp.Pointer.Assertion.IndependentOf r (Imp.Pointer.Lookup k e1).
+    lemma independent : Imp.Pointer.Assertion.Proposition.IndependentOf r (Imp.Pointer.Lookup k e1).
     {
       intros s t m g x.
       match x with | si x1 end.
@@ -734,7 +730,7 @@ Proof.
             \Conjunction s k = n
             \Conjunction (pa ** (lu ** lw)) s h.
     lemma independent
-      : Imp.Pointer.Assertion.IndependentOf r
+      : Imp.Pointer.Assertion.Proposition.IndependentOf r
           (Imp.Pointer.Mutation e1 (Imp.Arithmetic.Location j)).
     {
       intros s t m g x.
@@ -856,7 +852,7 @@ Proof.
         (Imp.Pointer.Sequence
           (Imp.Pointer.Assignment j (Imp.Arithmetic.Location i))
           (Imp.Pointer.Assignment i (Imp.Arithmetic.Location k)))
-        (Imp.Pointer.Separation.reversal.Invariant i j vs).
+        (Imp.Pointer.Assertion.ReversalInvariant i j vs).
   {
     lemma pre
       : \forall (s : Imp.State) (h : Memory.Heap),
@@ -864,7 +860,7 @@ Proof.
           \Conjunction s j = w
           \Conjunction s k = n
           \Conjunction (pw ** (pa ** (lu ** lw))) s h
-          -> Imp.Pointer.Separation.reversal.Invariant i j vs
+          -> Imp.Pointer.Assertion.ReversalInvariant i j vs
               (Assignment.McCarthy.store
                 (Assignment.McCarthy.store s (j \assignment s i))
                 (i \assignment Assignment.McCarthy.store s (j \assignment s i) k))
@@ -896,7 +892,7 @@ Proof.
         := trans
             (Assignment.McCarthy.Law.preservation s1 i (s1 k) j ji),
             (trans (Assignment.McCarthy.Law.inverse s j (s i)), si).
-      apply \delta-reduction Imp.Pointer.Separation.reversal.Invariant to |- *.
+      apply \delta-reduction Imp.Pointer.Assertion.ReversalInvariant to |- *.
       apply \beta-reduction to |- *.
       exists us.
       exists (a :: ws)%list.
@@ -1026,7 +1022,7 @@ Proof.
   lemma loop
     : Imp.Pointer.Separation.Derivable
         (\fun (s : Imp.State) (h : Memory.Heap) .
-          Imp.Pointer.Separation.reversal.Invariant i j vs s h
+          Imp.Pointer.Assertion.ReversalInvariant i j vs s h
           \Conjunction Imp.Boolean.evaluate
                         (Imp.Boolean.Negation
                           (Imp.Boolean.Equal (Imp.Arithmetic.Location i)
@@ -1043,7 +1039,7 @@ Proof.
             (Imp.Pointer.Sequence
               (Imp.Pointer.Assignment j (Imp.Arithmetic.Location i))
               (Imp.Pointer.Assignment i (Imp.Arithmetic.Location k)))))
-        (Imp.Pointer.Separation.reversal.Invariant i j vs).
+        (Imp.Pointer.Assertion.ReversalInvariant i j vs).
   {
     let proof d
       := Imp.Pointer.Separation.Derivable.Existential _ _ _ (\fun (a : \Integer) .
@@ -1065,7 +1061,7 @@ Proof.
   let proof d0
     := Imp.Pointer.Separation.Derivable.Consequence _ _ _ _ _ (reversal.entry i j vs ij)
         (Imp.Pointer.Separation.Derivable.Assignment
-          (Imp.Pointer.Separation.reversal.Invariant i j vs) j (Imp.Arithmetic.Number 0%z))
+          (Imp.Pointer.Assertion.ReversalInvariant i j vs) j (Imp.Arithmetic.Number 0%z))
         (\fun (s : Imp.State) (h : Memory.Heap) . (\identity)).
   let proof d1
     := Imp.Pointer.Separation.Derivable.Consequence _ _ _ _ _

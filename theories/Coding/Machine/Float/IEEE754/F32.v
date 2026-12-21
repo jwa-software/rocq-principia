@@ -229,7 +229,7 @@ Instance F32_hash
 
 #[export]
 Instance F32_ordered
-  : Ordered totalOrder.LessThan :=
+  : Ordered totalOrder.Proposition.LessThan :=
   {| Ordered.precedes      := totalOrder.less_than
    ; Ordered.reflection    := F32.Law.comparison.totalOrder.reflection
    ; Ordered.irreflexivity := F32.Law.comparison.totalOrder.irreflexivity
@@ -262,5 +262,5 @@ Existing Instance F32.F32_ordered.
 
 #[export]
 Instance F32_min_max_distributive_lattice
-  : Lattice.Distributive (Closure.Reflexive F32.totalOrder.LessThan) (\min) (\max) :=
+  : Lattice.Distributive (Closure.Reflexive F32.totalOrder.Proposition.LessThan) (\min) (\max) :=
   Ordered.Law.lattice.distributivity.

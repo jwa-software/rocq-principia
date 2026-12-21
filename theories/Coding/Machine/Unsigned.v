@@ -511,14 +511,18 @@ Instance T_modulo
   : Modulo T T (Option T) :=
   {| Modulo.modulo := modulo |}.
 
-(* Unsigned.Model.LessThan *)
+Module Proposition. (* Unsigned.Model.Proposition *)
+
+(* Unsigned.Model.Proposition.LessThan *)
 (* [T -> T -> \Prop] *)
 Definition LessThan := \fun (x : T) (y : T) .
   ((x \into \Nat0.Fast) < (y \into \Nat0.Fast))%nat0_fast.
 
-(* Unsigned.Model.LessThanOrEqualTo *)
+(* Unsigned.Model.Proposition.LessThanOrEqualTo *)
 (* [T -> T -> \Prop] *)
-Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
+Definition LessThanOrEqualTo := Closure.Reflexive Proposition.LessThan.
+
+End Proposition. (* Unsigned.Model.Proposition *)
 
 (* Unsigned.Model.equal_to *)
 (* [T -> T -> \Bool] *)
@@ -531,10 +535,10 @@ Definition less_than := \fun (x : T) (y : T) .
   ((x \into \Nat0.Fast) \precedes (y \into \Nat0.Fast)).
 
 #[local]
-Notation "x < y" := (LessThan x y) (only parsing)
+Notation "x < y" := (Proposition.LessThan x y) (only parsing)
   : principia_unsigned_scope.
 #[local]
-Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
+Notation "x <= y" := (Proposition.LessThanOrEqualTo x y) (only parsing)
   : principia_unsigned_scope.
 #[local]
 Bind Scope principia_unsigned_scope with T.
@@ -1232,7 +1236,7 @@ Module strict. (* Unsigned.Model.Law.order.strict *)
 (* Unsigned.Model.Law.order.strict.specification *)
 Theorem specification
   : \forall (x : T) (y : T),
-      LessThan x y
+      Proposition.LessThan x y
         \Biconditional Nat0.Fast.Proposition.LessThan (x \into \Nat0.Fast) (y \into \Nat0.Fast).
 Proof.
   intros x y.
@@ -1410,7 +1414,7 @@ End maximum. (* Unsigned.Model.Law.maximum *)
 (* Unsigned.Model.Law.preservation *)
 Lemma preservation
   : \forall (x : T) (y : T),
-      LessThanOrEqualTo x y
+      Proposition.LessThanOrEqualTo x y
       -> Nat0.Fast.Proposition.LessThanOrEqualTo (x \into \Nat0.Fast) (y \into \Nat0.Fast).
 Proof.
   intros x y h.
@@ -1425,7 +1429,7 @@ Qed.
 Lemma reflection
   : \forall (x : T) (y : T),
       Nat0.Fast.Proposition.LessThanOrEqualTo (x \into \Nat0.Fast) (y \into \Nat0.Fast)
-      -> LessThanOrEqualTo x y.
+      -> Proposition.LessThanOrEqualTo x y.
 Proof.
   intros x y h.
   match h with | e | smaller end.

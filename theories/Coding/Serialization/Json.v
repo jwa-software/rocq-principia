@@ -719,6 +719,35 @@ Definition members := \fun {X : \Universe} (R : Readers X) .
   | Readers.introduction _ _ m => m
   end.
 
+Module Proposition. (* Json.Readers.Proposition *)
+
+(* The readers [R X] give every continuation the answer the readers of [R]
+ * give the identity.
+ *)
+(* Json.Readers.Proposition.Uniform *)
+(* [(\forall (X : \Universe), Readers X) -> \Prop] *)
+Definition Uniform := \fun (R : \forall (X : \Universe), Readers X) .
+  (\forall (X : \Universe) (l : \List[Utf8])
+      (k : Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8]) -> X),
+      Readers.value (R X) l k
+      = k (Readers.value (R _) l
+             (\identity)))
+  \Conjunction (\forall (X : \Universe) (l : \List[Utf8])
+                  (k : Result (Error \Product \List[Utf8]) (\List[Json] \Product \List[Utf8])
+                       -> X),
+                  Readers.elements (R X) l k
+                  = k (Readers.elements (R _) l
+                         (\identity)))
+  \Conjunction (\forall (X : \Universe) (l : \List[Utf8])
+                  (k : Result (Error \Product \List[Utf8])
+                         (\List[Utf8.String \Product Json] \Product \List[Utf8])
+                       -> X),
+                  Readers.members (R X) l k
+                  = k (Readers.members (R _) l
+                         (\identity))).
+
+End Proposition. (* Json.Readers.Proposition *)
+
 End Readers. (* Json.Readers *)
 
 #[export]
@@ -1286,31 +1315,6 @@ Definition elements := \fun (fuel : \Nat.Fast) (l : \List[Utf8]) .
 Definition members := \fun (fuel : \Nat.Fast) (l : \List[Utf8]) .
   Readers.members (read.iterate fuel read.exhausted) l
     (\identity).
-
-(* The readers [R X] give every continuation the answer the readers of [R]
- * give the identity.
- *)
-(* Json.read.Uniform *)
-(* [(\forall (X : \Universe), Readers X) -> \Prop] *)
-Definition Uniform := \fun (R : \forall (X : \Universe), Readers X) .
-  (\forall (X : \Universe) (l : \List[Utf8])
-      (k : Result (Error \Product \List[Utf8]) (Json \Product \List[Utf8]) -> X),
-      Readers.value (R X) l k
-      = k (Readers.value (R _) l
-             (\identity)))
-  \Conjunction (\forall (X : \Universe) (l : \List[Utf8])
-                  (k : Result (Error \Product \List[Utf8]) (\List[Json] \Product \List[Utf8])
-                       -> X),
-                  Readers.elements (R X) l k
-                  = k (Readers.elements (R _) l
-                         (\identity)))
-  \Conjunction (\forall (X : \Universe) (l : \List[Utf8])
-                  (k : Result (Error \Product \List[Utf8])
-                         (\List[Utf8.String \Product Json] \Product \List[Utf8])
-                       -> X),
-                  Readers.members (R X) l k
-                  = k (Readers.members (R _) l
-                         (\identity))).
 
 End read. (* Json.read *)
 
@@ -2598,14 +2602,14 @@ Qed.
 #[local]
 Lemma uniformity
   : \forall (g : \Nat.Fast) (R : \forall (X : \Universe), Readers X),
-      read.Uniform R -> read.Uniform (\fun (X : \Universe) . read.iterate g (R X)).
+      Readers.Proposition.Uniform R -> Readers.Proposition.Uniform (\fun (X : \Universe) . read.iterate g (R X)).
 Proof.
   lemma stepping
     : \forall (R : \forall (X : \Universe), Readers X),
-        read.Uniform R -> read.Uniform (\fun (X : \Universe) . read.step (R X)).
+        Readers.Proposition.Uniform R -> Readers.Proposition.Uniform (\fun (X : \Universe) . read.step (R X)).
   {
     intros R h.
-    apply \delta-reduction read.Uniform to h |- *.
+    apply \delta-reduction Readers.Proposition.Uniform to h |- *.
     apply \beta-reduction to h |- *.
     match h with | hv h' end.
     match h' with | he hm end.
@@ -2706,9 +2710,9 @@ Module exhaustion. (* Json.Law.fuel.exhaustion *)
 
 (* Json.Law.fuel.exhaustion.uniformity *)
 Theorem uniformity
-  : read.Uniform (\fun (X : \Universe) . read.exhausted (X := X)).
+  : Readers.Proposition.Uniform (\fun (X : \Universe) . read.exhausted (X := X)).
 Proof.
-  apply \delta-reduction read.Uniform to |- *.
+  apply \delta-reduction Readers.Proposition.Uniform to |- *.
   apply \beta-reduction to |- *.
   divide et impera.
   - intros X l k.
@@ -2726,7 +2730,7 @@ End exhaustion. (* Json.Law.fuel.exhaustion *)
 #[local]
 Lemma loop
   : \forall (n : \Nat.Fast),
-      read.Uniform (\fun (X : \Universe) . read.iterate (X := X) n read.exhausted).
+      Readers.Proposition.Uniform (\fun (X : \Universe) . read.iterate (X := X) n read.exhausted).
 Proof.
   intro n.
   ipso
@@ -5569,7 +5573,7 @@ Lemma recurrence
 Proof.
   intros n l.
   let proof u := fuel.loop n.
-  apply \delta-reduction read.Uniform to u.
+  apply \delta-reduction Readers.Proposition.Uniform to u.
   apply \beta-reduction to u.
   match u with | lv u' end.
   match u' with | le lm end.
@@ -5766,7 +5770,7 @@ Lemma recurrence
 Proof.
   intros n l.
   let proof u := fuel.loop n.
-  apply \delta-reduction read.Uniform to u.
+  apply \delta-reduction Readers.Proposition.Uniform to u.
   apply \beta-reduction to u.
   match u with | lv u' end.
   match u' with | le lm end.
@@ -6119,7 +6123,7 @@ Lemma recurrence
 Proof.
   intros n l.
   let proof u := fuel.loop n.
-  apply \delta-reduction read.Uniform to u.
+  apply \delta-reduction Readers.Proposition.Uniform to u.
   apply \beta-reduction to u.
   match u with | lv u' end.
   match u' with | le lm end.
@@ -6187,7 +6191,7 @@ Proof.
   }
   lemma step
     : \forall (R : \forall (X : \Universe), Readers X),
-        read.Uniform R ->
+        Readers.Proposition.Uniform R ->
         ((\forall (l : \List[Utf8]) (v : Json) (r : \List[Utf8]),
           Readers.value (R _) l (\identity) = Result.Ok (v \product r) ->
           \forsome (p : \List[Utf8]), l = p ++ r)
@@ -6212,7 +6216,7 @@ Proof.
                         \forsome (p : \List[Utf8]), l = p ++ r).
   {
     intros R u IH.
-    apply \delta-reduction read.Uniform to u.
+    apply \delta-reduction Readers.Proposition.Uniform to u.
     apply \beta-reduction to u.
     match u with | uv u' end.
     match u' with | ue um end.
@@ -6427,7 +6431,7 @@ Proof.
   }
   lemma iteration
     : \forall (g : \Nat.Fast) (R : \forall (X : \Universe), Readers X),
-        read.Uniform R ->
+        Readers.Proposition.Uniform R ->
         ((\forall (l : \List[Utf8]) (v : Json) (r : \List[Utf8]),
           Readers.value (R _) l (\identity) = Result.Ok (v \product r) ->
           \forsome (p : \List[Utf8]), l = p ++ r)

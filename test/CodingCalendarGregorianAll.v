@@ -42,11 +42,11 @@ Example coding_calendar_gregorian_all_computes_date_day_number
   := Identity.reflexivity _.
 
 Example coding_calendar_gregorian_all_delivers_date_ordered
-  : Ordered Date.Precedes
+  : Ordered Date.Proposition.Precedes
   := _.
 
 Example coding_calendar_gregorian_all_delivers_iso_week_date_ordered
-  : Ordered IsoWeekDate.Precedes
+  : Ordered IsoWeekDate.Proposition.Precedes
   := _.
 
 Example coding_calendar_gregorian_all_delivers_iso_week_date_conversion_date_retraction

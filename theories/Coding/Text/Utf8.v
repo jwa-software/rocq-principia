@@ -425,41 +425,45 @@ End literal. (* Utf8.interpret.literal *)
 
 End interpret. (* Utf8.interpret *)
 
+Module Proposition. (* Utf8.Proposition *)
+
 (* Characters are ordered by their codes. *)
-(* Utf8.Precedes *)
+(* Utf8.Proposition.Precedes *)
 (* [Utf8 -> Utf8 -> \Prop] *)
 Definition Precedes := \fun (x : Utf8) (y : Utf8) . ((x \into U32) < (y \into U32))%u32.
 
-#[global]
-Notation "x < y" := (Precedes x y) (only parsing)
-  : principia_utf8_scope.
-
-(* Utf8.PrecedesOrEqualTo *)
+(* Utf8.Proposition.PrecedesOrEqualTo *)
 (* [Utf8 -> Utf8 -> \Prop] *)
-Definition PrecedesOrEqualTo := Closure.Reflexive Precedes.
+Definition PrecedesOrEqualTo := Closure.Reflexive Proposition.Precedes.
+
+End Proposition. (* Utf8.Proposition *)
 
 #[global]
-Notation "x <= y" := (PrecedesOrEqualTo x y) (only parsing)
-  : principia_utf8_scope.
-
-#[global]
-Notation "x > y" := (Precedes y x) (only parsing)
-  : principia_utf8_scope.
-#[global]
-Notation "x >= y" := (PrecedesOrEqualTo y x) (only parsing)
+Notation "x < y" := (Proposition.Precedes x y) (only parsing)
   : principia_utf8_scope.
 
 #[global]
-Notation "'(<)'" := Precedes (only parsing)
+Notation "x <= y" := (Proposition.PrecedesOrEqualTo x y) (only parsing)
+  : principia_utf8_scope.
+
+#[global]
+Notation "x > y" := (Proposition.Precedes y x) (only parsing)
   : principia_utf8_scope.
 #[global]
-Notation "'(>)'" := (\swap Precedes) (only parsing)
+Notation "x >= y" := (Proposition.PrecedesOrEqualTo y x) (only parsing)
+  : principia_utf8_scope.
+
+#[global]
+Notation "'(<)'" := Proposition.Precedes (only parsing)
   : principia_utf8_scope.
 #[global]
-Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
+Notation "'(>)'" := (\swap Proposition.Precedes) (only parsing)
   : principia_utf8_scope.
 #[global]
-Notation "'(>=)'" := (\swap PrecedesOrEqualTo) (only parsing)
+Notation "'(<=)'" := Proposition.PrecedesOrEqualTo (only parsing)
+  : principia_utf8_scope.
+#[global]
+Notation "'(>=)'" := (\swap Proposition.PrecedesOrEqualTo) (only parsing)
   : principia_utf8_scope.
 
 (* Utf8.equal_to *)
@@ -1091,7 +1095,7 @@ Theorem transitivity
   : \forall {x : Utf8} {y : Utf8} {z : Utf8}, x < y -> y < z -> x < z.
 Proof.
   intros x y z h1 h2.
-  unfold Precedes in h1, h2 |- *.
+  unfold Proposition.Precedes in h1, h2 |- *.
   ipso (U32.Law.order.strict.transitivity h1 h2).
 Qed.
 
@@ -1100,7 +1104,7 @@ Qed.
 Theorem irreflexivity : \forall (x : Utf8), \neg (x < x).
 Proof.
   intro x.
-  unfold Precedes in |- *.
+  unfold Proposition.Precedes in |- *.
   ipso (U32.Law.order.strict.irreflexivity (x \into U32)).
 Qed.
 
@@ -1120,7 +1124,7 @@ Qed.
 Theorem reflection : \forall (x : Utf8) (y : Utf8), precedes x y = true \Biconditional x < y.
 Proof.
   intros x y.
-  unfold precedes, Precedes in |- *.
+  unfold precedes, Proposition.Precedes in |- *.
   ipso (Ordered.reflection (x \into U32) (y \into U32)).
 Qed.
 
@@ -1165,10 +1169,10 @@ Lemma specification
       \Biconditional low <= c \Conjunction c <= high.
 Proof.
   intros low high c.
-  let proof h := Ordered.Law.order.reflection (R := Precedes) c high.
+  let proof h := Ordered.Law.order.reflection (R := Proposition.Precedes) c high.
   unfold (\and) in |- *.
   match (low \precedes_or_equal_to c) with | | end |- el.
-  - let proof l := Ordered.Law.order.reflection (R := Precedes) low c.
+  - let proof l := Ordered.Law.order.reflection (R := Proposition.Precedes) low c.
     divide et impera.
     + intro e.
       divide et impera.
@@ -1177,7 +1181,7 @@ Proof.
     + intro p.
       match p with | _ q end.
       ipso (modus aequans h, q).
-  - let proof l := Ordered.Law.order.reflection (R := Precedes) low c.
+  - let proof l := Ordered.Law.order.reflection (R := Proposition.Precedes) low c.
     divide et impera.
     + quod est absurdum.
     + intro p.
@@ -1325,11 +1329,11 @@ Proof.
       match t with | low _ end.
       let proof b
         := Closure.Reflexive.Law.transitivity
-          (R := Precedes)
+          (R := Proposition.Precedes)
           (Utf8.OneByte 0x61%byte \verum) c (Utf8.OneByte 0x5a%byte \verum) low high.
       let proof r
         := Ordered.Law.order.reflection
-          (R := Precedes)
+          (R := Proposition.Precedes)
           (Utf8.OneByte 0x61%byte \verum) (Utf8.OneByte 0x5a%byte \verum).
       let proof f := modus aequans r, b.
       ex f quodlibet.
@@ -1850,41 +1854,45 @@ End hash. (* Utf8.String.hash *)
 Definition precedes := \fun (s : String) (t : String) .
   ((s \into \List[Utf8]) \precedes (t \into \List[Utf8])).
 
-(* Utf8.String.Precedes *)
+Module Proposition. (* Utf8.String.Proposition *)
+
+(* Utf8.String.Proposition.Precedes *)
 (* [String -> String -> \Prop] *)
 Definition Precedes := \fun (s : String) (t : String) .
-  List.Proposition.Precedes Utf8.Precedes (s \into \List[Utf8]) (t \into \List[Utf8]).
+  List.Proposition.Precedes Utf8.Proposition.Precedes (s \into \List[Utf8]) (t \into \List[Utf8]).
 
-#[global]
-Notation "s < t" := (Precedes s t) (only parsing)
-  : principia_utf8_string_scope.
-
-(* Utf8.String.PrecedesOrEqualTo *)
+(* Utf8.String.Proposition.PrecedesOrEqualTo *)
 (* [String -> String -> \Prop] *)
-Definition PrecedesOrEqualTo := Closure.Reflexive Precedes.
+Definition PrecedesOrEqualTo := Closure.Reflexive Proposition.Precedes.
+
+End Proposition. (* Utf8.String.Proposition *)
 
 #[global]
-Notation "s <= t" := (PrecedesOrEqualTo s t) (only parsing)
-  : principia_utf8_string_scope.
-
-#[global]
-Notation "s > t" := (Precedes t s) (only parsing)
-  : principia_utf8_string_scope.
-#[global]
-Notation "s >= t" := (PrecedesOrEqualTo t s) (only parsing)
+Notation "s < t" := (Proposition.Precedes s t) (only parsing)
   : principia_utf8_string_scope.
 
 #[global]
-Notation "'(<)'" := Precedes (only parsing)
+Notation "s <= t" := (Proposition.PrecedesOrEqualTo s t) (only parsing)
+  : principia_utf8_string_scope.
+
+#[global]
+Notation "s > t" := (Proposition.Precedes t s) (only parsing)
   : principia_utf8_string_scope.
 #[global]
-Notation "'(>)'" := (\swap Precedes) (only parsing)
+Notation "s >= t" := (Proposition.PrecedesOrEqualTo t s) (only parsing)
+  : principia_utf8_string_scope.
+
+#[global]
+Notation "'(<)'" := Proposition.Precedes (only parsing)
   : principia_utf8_string_scope.
 #[global]
-Notation "'(<=)'" := PrecedesOrEqualTo (only parsing)
+Notation "'(>)'" := (\swap Proposition.Precedes) (only parsing)
   : principia_utf8_string_scope.
 #[global]
-Notation "'(>=)'" := (\swap PrecedesOrEqualTo) (only parsing)
+Notation "'(<=)'" := Proposition.PrecedesOrEqualTo (only parsing)
+  : principia_utf8_string_scope.
+#[global]
+Notation "'(>=)'" := (\swap Proposition.PrecedesOrEqualTo) (only parsing)
   : principia_utf8_string_scope.
 
 (* A string walks as the list of its characters, the first character first. *)
@@ -3265,27 +3273,27 @@ Theorem transitivity
   : \forall {s : String} {t : String} {u : String}, (s < t -> t < u -> s < u)%utf8.
 Proof.
   intros s t u h1 h2.
-  unfold Precedes in h1, h2 |- *.
+  unfold Proposition.Precedes in h1, h2 |- *.
   ipso (Ordered.transitivity _ _ _ h1 h2).
 Qed.
 
 
 (* Utf8.String.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : \forall (s : String), \neg (Precedes s s).
+Theorem irreflexivity : \forall (s : String), \neg (Proposition.Precedes s s).
 Proof.
   intro s.
-  unfold Precedes in |- *.
+  unfold Proposition.Precedes in |- *.
   ipso (Ordered.irreflexivity _).
 Qed.
 
 (* Utf8.String.Law.order.strict.trichotomy *)
 Theorem trichotomy : \forall (s : String) (t : String),
-  Precedes s t \Disjunction s = t \Disjunction Precedes t s.
+  Proposition.Precedes s t \Disjunction s = t \Disjunction Proposition.Precedes t s.
 Proof.
   intros s t.
   match s with | introduction l end.
   match t with | introduction m end.
-  unfold Precedes in |- *.
+  unfold Proposition.Precedes in |- *.
   match (Ordered.trichotomy l m) : Disjunction with
   | introduction_left less | introduction_right rest
   end.
@@ -3297,10 +3305,10 @@ Qed.
 
 (* Utf8.String.Law.order.strict.reflection *)
 Theorem reflection : \forall (s : String) (t : String),
-  precedes s t = true \Biconditional Precedes s t.
+  precedes s t = true \Biconditional Proposition.Precedes s t.
 Proof.
   intros s t.
-  unfold precedes, Precedes in |- *.
+  unfold precedes, Proposition.Precedes in |- *.
   ipso (Ordered.reflection _ _).
 Qed.
 
@@ -3335,7 +3343,7 @@ Instance Utf8_String_hash
 
 #[export]
 Instance Utf8_String_ordered
-  : Ordered Precedes :=
+  : Ordered Proposition.Precedes :=
   {| Ordered.precedes      := precedes
    ; Ordered.reflection    := Utf8.String.Law.order.strict.reflection
    ; Ordered.irreflexivity := Utf8.String.Law.order.strict.irreflexivity
@@ -3385,7 +3393,7 @@ Existing Instance Utf8.Utf8_ordered.
 
 #[export]
 Instance Utf8_min_max_distributive_lattice
-  : Lattice.Distributive (Closure.Reflexive Utf8.Precedes) (\min) (\max) :=
+  : Lattice.Distributive (Closure.Reflexive Utf8.Proposition.Precedes) (\min) (\max) :=
   Ordered.Law.lattice.distributivity.
 
 

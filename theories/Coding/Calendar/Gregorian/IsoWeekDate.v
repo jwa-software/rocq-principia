@@ -1346,10 +1346,14 @@ Definition precedes := \fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
   ((x1 \into Date) \precedes (x2 \into Date)).
 
 
-(* IsoWeekDate.Precedes *)
+Module Proposition. (* IsoWeekDate.Proposition *)
+
+(* IsoWeekDate.Proposition.Precedes *)
 (* [IsoWeekDate -> IsoWeekDate -> \Prop] *)
 Definition Precedes := \fun (x1 : IsoWeekDate) (x2 : IsoWeekDate) .
   ((x1 \into Date) < (x2 \into Date))%date.
+
+End Proposition. (* IsoWeekDate.Proposition *)
 
 Module Law2. (* IsoWeekDate.Law *)
 
@@ -1750,28 +1754,28 @@ Module strict. (* IsoWeekDate.Law.order.strict *)
 (* IsoWeekDate.Law.order.strict.transitivity *)
 Theorem transitivity
   : \forall {x1 : IsoWeekDate} {x2 : IsoWeekDate} {x3 : IsoWeekDate},
-      Precedes x1 x2 -> Precedes x2 x3 -> Precedes x1 x3.
+      Proposition.Precedes x1 x2 -> Proposition.Precedes x2 x3 -> Proposition.Precedes x1 x3.
 Proof.
   intros x1 x2 x3 h1 h2.
-  unfold Precedes in h1, h2 |- *.
+  unfold Proposition.Precedes in h1, h2 |- *.
   ipso (Date.Law.order.strict.transitivity h1 h2).
 Qed.
 
 
 (* IsoWeekDate.Law.order.strict.irreflexivity *)
-Theorem irreflexivity : \forall (x : IsoWeekDate), \neg (Precedes x x).
+Theorem irreflexivity : \forall (x : IsoWeekDate), \neg (Proposition.Precedes x x).
 Proof.
   intro x.
-  unfold Precedes in |- *.
+  unfold Proposition.Precedes in |- *.
   ipso (Date.Law.order.strict.irreflexivity (x \into Date)).
 Qed.
 
 (* IsoWeekDate.Law.order.strict.trichotomy *)
 Theorem trichotomy
   : \forall (x1 : IsoWeekDate) (x2 : IsoWeekDate),
-      Precedes x1 x2
+      Proposition.Precedes x1 x2
       \Disjunction x1 = x2
-      \Disjunction Precedes x2 x1.
+      \Disjunction Proposition.Precedes x2 x1.
 Proof.
   intros x1 x2.
   let proof t := Date.Law.order.strict.trichotomy (x1 \into Date) (x2 \into Date).
@@ -1785,10 +1789,10 @@ Qed.
 (* IsoWeekDate.Law.order.strict.reflection *)
 Theorem reflection
   : \forall (x1 : IsoWeekDate) (x2 : IsoWeekDate),
-      precedes x1 x2 = true \Biconditional Precedes x1 x2.
+      precedes x1 x2 = true \Biconditional Proposition.Precedes x1 x2.
 Proof.
   intros x1 x2.
-  unfold precedes, Precedes in |- *.
+  unfold precedes, Proposition.Precedes in |- *.
   ipso (Ordered.reflection (x1 \into Date) (x2 \into Date)).
 Qed.
 
@@ -1814,7 +1818,7 @@ Instance IsoWeekDate_hash
 
 #[export]
 Instance IsoWeekDate_ordered
-  : Ordered Precedes :=
+  : Ordered Proposition.Precedes :=
   {| Ordered.precedes      := precedes
    ; Ordered.reflection    := IsoWeekDate.Law.order.strict.reflection
    ; Ordered.irreflexivity := IsoWeekDate.Law.order.strict.irreflexivity
@@ -1839,5 +1843,5 @@ Existing Instance IsoWeekDate.IsoWeekDate_ordered.
 
 #[export]
 Instance IsoWeekDate_min_max_distributive_lattice
-  : Lattice.Distributive (Closure.Reflexive IsoWeekDate.Precedes) (\min) (\max) :=
+  : Lattice.Distributive (Closure.Reflexive IsoWeekDate.Proposition.Precedes) (\min) (\max) :=
   Ordered.Law.lattice.distributivity.

@@ -132,7 +132,7 @@ Proof.
 Qed.
 
 (* Let [step : Induction.Step R F] be an induction step satisfying
- * [Induction.Step.Extensional step].
+ * [Induction.Step.Proposition.Extensional step].
  *
  * For any [x : A], suppose that [a : Accessible R x] and
  * [b : Accessible R x] are two proofs that [x] is accessible under [R].
@@ -142,7 +142,7 @@ Qed.
  *)
 (* Accessible.Law.recursion.independence *)
 Theorem independence
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {F : A -> \Universe} {step : Induction.Step R F}, Induction.Step.Extensional step ->
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {F : A -> \Universe} {step : Induction.Step R F}, Induction.Step.Proposition.Extensional step ->
       \forall (x : A) (a : Accessible R x) (b : Accessible R x),
       Accessible.recursion step x a = Accessible.recursion step x b.
 Proof.

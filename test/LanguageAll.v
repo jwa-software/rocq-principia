@@ -126,11 +126,11 @@ Example language_all_delivers_imp_hoare_annotated_erasure_case_recurrence_while
 
 Example language_all_delivers_imp_hoare_annotated_conditions_soundness
   : forall (c : Imp.Hoare.Annotated) (q : Imp.Assertion),
-      Imp.Hoare.Annotated.Conditions c q
+      Imp.Hoare.Annotated.Proposition.Conditions c q
       -> Imp.Hoare.Derivable (Imp.Hoare.Annotated.Precondition c q) (Imp.Hoare.Annotated.erase c) q
   := Imp.Hoare.Annotated.Law.conditions.soundness.
 
-Example language_all_delivers_imp_hoare_valid
+Example language_all_delivers_imp_hoare_proposition_valid
   : ({{ fun (s : Imp.State) . s Nat0.Zero = 1%z }}
       \imp<{ skip }>
     {{ fun (s : Imp.State) . s Nat0.Zero = 1%z }})%imp
@@ -150,12 +150,12 @@ Example language_all_delivers_imp_execution_determinism
 
 Example language_all_delivers_imp_execution_reduction
   : forall (c : Imp) (s : Imp.State) (t : Imp.State),
-      Imp.Execution c s t -> Imp.Reduction (c \product s) (Imp.Skip \product t)
+      Imp.Execution c s t -> Imp.Proposition.Reduction (c \product s) (Imp.Skip \product t)
   := Imp.Law.execution.reduction.
 
 Example language_all_delivers_imp_reduction_execution
   : forall (c : Imp) (s : Imp.State) (t : Imp.State),
-      Imp.Reduction (c \product s) (Imp.Skip \product t) -> Imp.Execution c s t
+      Imp.Proposition.Reduction (c \product s) (Imp.Skip \product t) -> Imp.Execution c s t
   := Imp.Law.reduction.execution.
 
 Example language_all_computes_memory_heap_block
@@ -190,12 +190,12 @@ Example language_all_delivers_memory_heap_union_retrieval
 
 Example language_all_delivers_memory_heap_disjointness_symmetry
   : forall (h1 : Memory.Heap) (h2 : Memory.Heap),
-      Memory.Heap.DisjointFrom h1 h2 -> Memory.Heap.DisjointFrom h2 h1
+      Memory.Heap.Proposition.Disjoint h1 h2 -> Memory.Heap.Proposition.Disjoint h2 h1
   := Memory.Heap.Law.disjointness.symmetry.
 
 Example language_all_delivers_memory_heap_union_commutativity
   : forall (h1 : Memory.Heap) (h2 : Memory.Heap),
-      Memory.Heap.DisjointFrom h1 h2
+      Memory.Heap.Proposition.Disjoint h1 h2
       -> Map.Avl.Proposition.Equivalent (Memory.Heap.union h1 h2) (Memory.Heap.union h2 h1)
   := Memory.Heap.Law.union.commutativity.
 
@@ -223,8 +223,8 @@ Example language_all_computes_imp_pointer_address
     = Some 5%z
   := Identity.reflexivity _.
 
-Example language_all_delivers_imp_pointer_modifies
-  : Imp.Pointer.Modifies
+Example language_all_delivers_imp_pointer_proposition_modifies
+  : Imp.Pointer.Proposition.Modifies
       (Imp.Pointer.Sequence
         (Imp.Pointer.Mutation (Imp.Arithmetic.Location 0%n0) (Imp.Arithmetic.Number 1%z))
         (Imp.Pointer.Lookup 1%n0 (Imp.Arithmetic.Location 0%n0)))
@@ -292,7 +292,7 @@ Example language_all_delivers_imp_pointer_assertion_conjunction_separating_monot
 Example language_all_delivers_imp_pointer_separation_frame
   : forall (p : Imp.Pointer.Assertion) (q : Imp.Pointer.Assertion) (r : Imp.Pointer.Assertion)
       (c : Imp.Pointer),
-      ({{ p }} c {{ q }})%imp_pointer -> Imp.Pointer.Assertion.IndependentOf r c
+      ({{ p }} c {{ q }})%imp_pointer -> Imp.Pointer.Assertion.Proposition.IndependentOf r c
       -> ({{ p ** r }} c {{ q ** r }})%imp_pointer
   := Imp.Pointer.Separation.Law.frame.
 
@@ -393,7 +393,7 @@ Proof.
     let r : Imp.Pointer.Assertion
       := fun (s : Imp.State) (h : Memory.Heap) . s 0%n0 = &a /\ s 1%n0 = &b /\ &bn s h.
     lemma i
-      : Imp.Pointer.Assertion.IndependentOf &r
+      : Imp.Pointer.Assertion.Proposition.IndependentOf &r
           (Imp.Pointer.Lookup 2%n0 (Imp.Arithmetic.Location 0%n0)).
     {
       intros s t h f g.
@@ -461,7 +461,7 @@ Proof.
       := fun (s : Imp.State) (h : Memory.Heap) .
           s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ &am s h.
     lemma i
-      : Imp.Pointer.Assertion.IndependentOf &r
+      : Imp.Pointer.Assertion.Proposition.IndependentOf &r
           (Imp.Pointer.Lookup 3%n0 (Imp.Arithmetic.Location 1%n0)).
     {
       intros s t h f g.
@@ -542,7 +542,7 @@ Proof.
       := fun (s : Imp.State) (h : Memory.Heap) .
           s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ s 3%n0 = &n /\ &bn s h.
     lemma i
-      : Imp.Pointer.Assertion.IndependentOf &r
+      : Imp.Pointer.Assertion.Proposition.IndependentOf &r
           (Imp.Pointer.Mutation (Imp.Arithmetic.Location 0%n0) (Imp.Arithmetic.Location 3%n0)).
     {
       intros s t h f g.
@@ -642,7 +642,7 @@ Proof.
       := fun (s : Imp.State) (h : Memory.Heap) .
           s 0%n0 = &a /\ s 1%n0 = &b /\ s 2%n0 = &m /\ s 3%n0 = &n /\ &an s h.
     lemma i
-      : Imp.Pointer.Assertion.IndependentOf &r
+      : Imp.Pointer.Assertion.Proposition.IndependentOf &r
           (Imp.Pointer.Mutation (Imp.Arithmetic.Location 1%n0) (Imp.Arithmetic.Location 2%n0)).
     {
       intros s t h f g.
@@ -1027,37 +1027,37 @@ Example language_all_delivers_lambda_parallel_diamond
   := Lambda.Law.parallel.diamond.
 
 Example language_all_delivers_lambda_reduction_reflexivity
-  : forall (t : Lambda), Lambda.Reduction t t
+  : forall (t : Lambda), Lambda.Proposition.Reduction t t
   := Lambda.Law.reduction.reflexivity.
 
 Example language_all_delivers_lambda_reduction_inclusion
-  : forall (t : Lambda) (u : Lambda), Lambda.Step t u -> Lambda.Reduction t u
+  : forall (t : Lambda) (u : Lambda), Lambda.Step t u -> Lambda.Proposition.Reduction t u
   := Lambda.Law.reduction.inclusion.
 
 Example language_all_delivers_lambda_reduction_transitivity
   : forall (t : Lambda) (u : Lambda) (v : Lambda),
-      Lambda.Reduction t u -> Lambda.Reduction u v -> Lambda.Reduction t v
+      Lambda.Proposition.Reduction t u -> Lambda.Proposition.Reduction u v -> Lambda.Proposition.Reduction t v
   := Lambda.Law.reduction.transitivity.
 
 Example language_all_delivers_lambda_reduction_congruence_application
   : forall (f : Lambda) (f' : Lambda) (u : Lambda) (u' : Lambda),
-      Lambda.Reduction f f' -> Lambda.Reduction u u'
-      -> Lambda.Reduction (Lambda.Application f u) (Lambda.Application f' u')
+      Lambda.Proposition.Reduction f f' -> Lambda.Proposition.Reduction u u'
+      -> Lambda.Proposition.Reduction (Lambda.Application f u) (Lambda.Application f' u')
   := Lambda.Law.reduction.congruence.application.
 
 Example language_all_delivers_lambda_reduction_congruence_abstraction
   : forall (b : Lambda) (b' : Lambda),
-      Lambda.Reduction b b' -> Lambda.Reduction (Lambda.Abstraction b) (Lambda.Abstraction b')
+      Lambda.Proposition.Reduction b b' -> Lambda.Proposition.Reduction (Lambda.Abstraction b) (Lambda.Abstraction b')
   := Lambda.Law.reduction.congruence.abstraction.
 
 Example language_all_delivers_lambda_reduction_parallel
-  : forall (t : Lambda) (u : Lambda), Lambda.Parallel t u -> Lambda.Reduction t u
+  : forall (t : Lambda) (u : Lambda), Lambda.Parallel t u -> Lambda.Proposition.Reduction t u
   := Lambda.Law.reduction.parallel.
 
 Example language_all_delivers_lambda_reduction_confluence
   : forall (t : Lambda) (u : Lambda) (v : Lambda),
-      Lambda.Reduction t u -> Lambda.Reduction t v
-      -> forsome (w : Lambda), Lambda.Reduction u w /\ Lambda.Reduction v w
+      Lambda.Proposition.Reduction t u -> Lambda.Proposition.Reduction t v
+      -> forsome (w : Lambda), Lambda.Proposition.Reduction u w /\ Lambda.Proposition.Reduction v w
   := Lambda.Law.reduction.confluence.
 
 Example language_all_delivers_lambda_simple
@@ -1123,7 +1123,7 @@ Example language_all_delivers_lambda_simple_typing_preservation_step
 
 Example language_all_delivers_lambda_simple_typing_preservation_reduction
   : forall (c : Lambda.Simple.Context) (t : Lambda) (u : Lambda) (a : Lambda.Simple),
-      Lambda.Simple.Typing c t a -> Lambda.Reduction t u -> Lambda.Simple.Typing c u a
+      Lambda.Simple.Typing c t a -> Lambda.Proposition.Reduction t u -> Lambda.Simple.Typing c u a
   := Lambda.Simple.Law.typing.preservation.reduction.
 
 Example language_all_delivers_lambda_simple_typing_progress
@@ -1140,8 +1140,8 @@ Example language_all_delivers_lambda_simple_typing_self_application_untypability
           a
   := Lambda.Simple.Law.typing.self.application.untypability.
 
-Example language_all_delivers_lambda_neutral
-  : Lambda.Neutral (Lambda.Application (Lambda.Index 0%n0) (Lambda.Index 1%n0))
+Example language_all_delivers_lambda_proposition_neutral
+  : Lambda.Proposition.Neutral (Lambda.Application (Lambda.Index 0%n0) (Lambda.Index 1%n0))
   := \verum.
 
 Example language_all_delivers_lambda_step_renaming
@@ -1154,35 +1154,35 @@ Example language_all_delivers_lambda_step_substitution
       Lambda.Step t u -> Lambda.Step (Lambda.substitute s t) (Lambda.substitute s u)
   := Lambda.Law.step.substitution.
 
-Example language_all_computes_lambda_simple_reducible
-  : Lambda.Simple.Reducible (Lambda.Simple.Base 0%n0) (Lambda.Index 0%n0)
-    = Lambda.Normalizing.Strong (Lambda.Index 0%n0)
+Example language_all_computes_lambda_simple_proposition_reducible
+  : Lambda.Simple.Proposition.Reducible (Lambda.Simple.Base 0%n0) (Lambda.Index 0%n0)
+    = Lambda.Normalizing.Proposition.Strong (Lambda.Index 0%n0)
   := Identity.reflexivity _.
 
 Example language_all_delivers_lambda_simple_reducibility_step
   : forall (a : Lambda.Simple) (t : Lambda) (u : Lambda),
-      Lambda.Simple.Reducible a t -> Lambda.Step t u -> Lambda.Simple.Reducible a u
+      Lambda.Simple.Proposition.Reducible a t -> Lambda.Step t u -> Lambda.Simple.Proposition.Reducible a u
   := Lambda.Simple.Law.reducibility.step.
 
 Example language_all_delivers_lambda_simple_reducibility_normalization
   : forall (a : Lambda.Simple) (t : Lambda),
-      Lambda.Simple.Reducible a t -> Lambda.Normalizing.Strong t
+      Lambda.Simple.Proposition.Reducible a t -> Lambda.Normalizing.Proposition.Strong t
   := Lambda.Simple.Law.reducibility.normalization.
 
 Example language_all_delivers_lambda_simple_reducibility_neutrality
   : forall (a : Lambda.Simple) (t : Lambda),
-      Lambda.Neutral t
-      -> (forall (u : Lambda), Lambda.Step t u -> Lambda.Simple.Reducible a u)
-      -> Lambda.Simple.Reducible a t
+      Lambda.Proposition.Neutral t
+      -> (forall (u : Lambda), Lambda.Step t u -> Lambda.Simple.Proposition.Reducible a u)
+      -> Lambda.Simple.Proposition.Reducible a t
   := Lambda.Simple.Law.reducibility.neutrality.
 
 Example language_all_delivers_lambda_simple_typing_normalization_strong
   : forall (c : Lambda.Simple.Context) (t : Lambda) (a : Lambda.Simple),
-      Lambda.Simple.Typing c t a -> Lambda.Normalizing.Strong t
+      Lambda.Simple.Typing c t a -> Lambda.Normalizing.Proposition.Strong t
   := Lambda.Simple.Law.typing.normalization.strong.
 
-Example language_all_delivers_lambda_normalizing_strong
-  : Lambda.Normalizing.Strong (Lambda.Abstraction (Lambda.Index 0%n0))
+Example language_all_delivers_lambda_normalizing_proposition_strong
+  : Lambda.Normalizing.Proposition.Strong (Lambda.Abstraction (Lambda.Index 0%n0))
   := Lambda.Simple.Law.typing.normalization.strong (fun (n : Nat0) . None) _ _
       (Lambda.Simple.Typing.Abstraction _ _ (Lambda.Simple.Base 0%n0) _
         (Lambda.Simple.Typing.Index _ 0%n0 _ (Identity.reflexivity _))).

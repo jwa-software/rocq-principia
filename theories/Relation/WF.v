@@ -152,7 +152,7 @@ Module recursion. (* WF.Law.recursion *)
  *
  * Let [W : WF R] be an instance witnessing that [R] is well-founded,
  * and let [step : Induction.Step R F] be an induction step satisfying
- * [Induction.Step.Extensional step].
+ * [Induction.Step.Proposition.Extensional step].
  *
  * For any [x : A], the induction hypothesis at [x] is a dependent
  * function of type [\forall (y : A), R y x -> F y].
@@ -173,7 +173,7 @@ Module recursion. (* WF.Law.recursion *)
 Theorem computation
   : \forall {A : \Universe} {R : A -> A -> \Prop} {F : A -> \Universe} {W : WF R}
       {step : Induction.Step R F},
-      Induction.Step.Extensional step ->
+      Induction.Step.Proposition.Extensional step ->
       \forall (x : A),
         WF.recursion step x
       = step x (\fun (y : A) (r : R y x) . WF.recursion step y).

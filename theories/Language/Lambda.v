@@ -194,11 +194,26 @@ End Step. (* Lambda.Step *)
 #[export]
 Abbreviation Step := Step.T.
 
+Module Proposition. (* Lambda.Proposition *)
+
 (* Zero steps of computation or more. *)
-(* Lambda.Reduction *)
+(* Lambda.Proposition.Reduction *)
 (* [Lambda -> Lambda -> \Prop] *)
 Definition Reduction := \fun (t : Lambda) (u : Lambda) .
   Closure.Reflexive (Closure.Transitive Step) t u.
+
+(* A term that is not an abstraction: applied to an argument, it makes no
+ * redex at the top.
+ *)
+(* Lambda.Proposition.Neutral *)
+(* [Lambda -> \Prop] *)
+Definition Neutral := \fun (t : Lambda) .
+  match t with
+  | Lambda.Abstraction _ => \Falsum
+  | _                    => \Verum
+  end.
+
+End Proposition. (* Lambda.Proposition *)
 
 (* A parallel step: any of the redexes a term has at the start contracted at
  * once, each in its own place, and none that a contraction makes.
@@ -282,24 +297,17 @@ Arguments develop : simpl never.
 
 Module Normalizing. (* Lambda.Normalizing *)
 
+Module Proposition. (* Lambda.Normalizing.Proposition *)
+
 (* Every reduction from [t] ends: no chain of steps from [t] goes on for ever. *)
-(* Lambda.Normalizing.Strong *)
+(* Lambda.Normalizing.Proposition.Strong *)
 (* [Lambda -> \Prop] *)
 Definition Strong := \fun (t : Lambda) .
   Accessible (\swap Step) t.
 
-End Normalizing. (* Lambda.Normalizing *)
+End Proposition. (* Lambda.Normalizing.Proposition *)
 
-(* A term that is not an abstraction: applied to an argument, it makes no
- * redex at the top.
- *)
-(* Lambda.Neutral *)
-(* [Lambda -> \Prop] *)
-Definition Neutral := \fun (t : Lambda) .
-  match t with
-  | Lambda.Abstraction _ => \Falsum
-  | _                    => \Verum
-  end.
+End Normalizing. (* Lambda.Normalizing *)
 
 Module Law. (* Lambda.Law *)
 
@@ -1313,7 +1321,7 @@ Module normalization. (* Lambda.Law.normalization *)
 (* Lambda.Law.normalization.strong_step *)
 #[local]
 Lemma strong_step
-  : \forall (t : Lambda) (u : Lambda), Normalizing.Strong t -> Step t u -> Normalizing.Strong u.
+  : \forall (t : Lambda) (u : Lambda), Normalizing.Proposition.Strong t -> Step t u -> Normalizing.Proposition.Strong u.
 Proof.
   intros t u h s.
   ipso (Accessible.descend h s).
@@ -1324,14 +1332,14 @@ Qed.
 #[local]
 Lemma strong_function
   : \forall (t : Lambda) (u : Lambda),
-      Normalizing.Strong (Lambda.Application t u) -> Normalizing.Strong t.
+      Normalizing.Proposition.Strong (Lambda.Application t u) -> Normalizing.Proposition.Strong t.
 Proof.
   intros t u h.
   lemma descent
     : Induction.Step (\swap Step)
         (\fun (x : Lambda) .
           match x with
-          | Lambda.Application f _ => Normalizing.Strong f
+          | Lambda.Application f _ => Normalizing.Proposition.Strong f
           | _                      => \Verum
           end).
   {
@@ -1353,12 +1361,12 @@ Qed.
 #[local]
 Lemma strong_substitution
   : \forall (s : \Nat0 -> Lambda) (t : Lambda),
-      Normalizing.Strong (substitute s t) -> Normalizing.Strong t.
+      Normalizing.Proposition.Strong (substitute s t) -> Normalizing.Proposition.Strong t.
 Proof.
   intros s t h.
   lemma descent
     : Induction.Step (\swap Step)
-        (\fun (x : Lambda) . \forall (t : Lambda), substitute s t = x -> Normalizing.Strong t).
+        (\fun (x : Lambda) . \forall (t : Lambda), substitute s t = x -> Normalizing.Proposition.Strong t).
   {
     intros x recurse t' e.
     leibniz (symm e) in recurse.
@@ -1795,14 +1803,14 @@ End parallel. (* Lambda.Law.parallel *)
 Module reduction. (* Lambda.Law.reduction *)
 
 (* Lambda.Law.reduction.reflexivity *)
-Theorem reflexivity : \forall (t : Lambda), Reduction t t.
+Theorem reflexivity : \forall (t : Lambda), Proposition.Reduction t t.
 Proof.
   intros t.
   ipso (Closure.Reflexive.Law.reflexivity t).
 Qed.
 
 (* Lambda.Law.reduction.inclusion *)
-Theorem inclusion : \forall (t : Lambda) (u : Lambda), Step t u -> Reduction t u.
+Theorem inclusion : \forall (t : Lambda) (u : Lambda), Step t u -> Proposition.Reduction t u.
 Proof.
   intros t u h.
   ipso (Closure.Reflexive.Law.inclusion t u (Closure.Transitive.Law.inclusion t u h)).
@@ -1811,7 +1819,7 @@ Qed.
 (* Lambda.Law.reduction.transitivity *)
 Theorem transitivity
   : \forall (t : Lambda) (u : Lambda) (v : Lambda),
-      Reduction t u -> Reduction u v -> Reduction t v.
+      Proposition.Reduction t u -> Proposition.Reduction u v -> Proposition.Reduction t v.
 Proof.
   intros t u v h k.
   ipso (Closure.Reflexive.Law.transitivity t u v h k).
@@ -1823,10 +1831,10 @@ Qed.
 Lemma context
   : \forall (F : Lambda -> Lambda),
       (\forall (x : Lambda) (y : Lambda), Step x y -> Step (F x) (F y))
-      -> \forall (x : Lambda) (y : Lambda), Reduction x y -> Reduction (F x) (F y).
+      -> \forall (x : Lambda) (y : Lambda), Proposition.Reduction x y -> Proposition.Reduction (F x) (F y).
 Proof.
   intros F c x y h.
-  apply \delta-reduction Reduction, Closure.Reflexive to h |- *.
+  apply \delta-reduction Proposition.Reduction, Closure.Reflexive to h |- *.
   apply \beta-reduction to h |- *.
   match h with | e | chain end.
   - ipso ((congru F, e) \disj _).
@@ -1847,8 +1855,8 @@ Module congruence. (* Lambda.Law.reduction.congruence *)
 (* Lambda.Law.reduction.congruence.application *)
 Theorem application
   : \forall (f : Lambda) (f' : Lambda) (u : Lambda) (u' : Lambda),
-      Reduction f f' -> Reduction u u'
-      -> Reduction (Lambda.Application f u) (Lambda.Application f' u').
+      Proposition.Reduction f f' -> Proposition.Reduction u u'
+      -> Proposition.Reduction (Lambda.Application f u) (Lambda.Application f' u').
 Proof.
   intros f f' u u' hf hu.
   let proof facto
@@ -1865,7 +1873,7 @@ Qed.
 (* Lambda.Law.reduction.congruence.abstraction *)
 Theorem abstraction
   : \forall (b : Lambda) (b' : Lambda),
-      Reduction b b' -> Reduction (Lambda.Abstraction b) (Lambda.Abstraction b').
+      Proposition.Reduction b b' -> Proposition.Reduction (Lambda.Abstraction b) (Lambda.Abstraction b').
 Proof.
   intros b b' h.
   ipso (reduction.context Lambda.Abstraction Step.Body b b' h).
@@ -1874,19 +1882,19 @@ Qed.
 End congruence. (* Lambda.Law.reduction.congruence *)
 
 (* Lambda.Law.reduction.parallel *)
-Theorem parallel : \forall (t : Lambda) (u : Lambda), Parallel t u -> Reduction t u.
+Theorem parallel : \forall (t : Lambda) (u : Lambda), Parallel t u -> Proposition.Reduction t u.
 Proof.
   intros t u h.
   let proof facto
-    := Parallel.induction Reduction
+    := Parallel.induction Proposition.Reduction
       (\fun (n : \Nat0) . reduction.reflexivity (Lambda.Index n))
       (\fun (f : Lambda) (f' : Lambda) (a : Lambda) (a' : Lambda)
-          _ (IHf : Reduction f f') _ (IHa : Reduction a a') .
+          _ (IHf : Proposition.Reduction f f') _ (IHa : Proposition.Reduction a a') .
         reduction.congruence.application f f' a a' IHf IHa)
-      (\fun (b : Lambda) (b' : Lambda) _ (IHb : Reduction b b') .
+      (\fun (b : Lambda) (b' : Lambda) _ (IHb : Proposition.Reduction b b') .
         reduction.congruence.abstraction b b' IHb)
       (\fun (b : Lambda) (b' : Lambda) (a : Lambda) (a' : Lambda)
-          _ (IHb : Reduction b b') _ (IHa : Reduction a a') .
+          _ (IHb : Proposition.Reduction b b') _ (IHa : Proposition.Reduction a a') .
         reduction.transitivity
           _ (Lambda.Application (Lambda.Abstraction b') a') _
           (reduction.congruence.application _ _ _ _
@@ -1902,20 +1910,20 @@ Qed.
 (* Lambda.Law.reduction.confluence *)
 Theorem confluence
   : \forall (t : Lambda) (u : Lambda) (v : Lambda),
-      Reduction t u -> Reduction t v -> \forsome (w : Lambda),
-        Reduction u w \Conjunction Reduction v w.
+      Proposition.Reduction t u -> Proposition.Reduction t v -> \forsome (w : Lambda),
+        Proposition.Reduction u w \Conjunction Proposition.Reduction v w.
 Proof.
   intros t u v h k.
   (* A reduction and a parallel step from one term join, the parallel step
    * kept on the far side.
    *)
   lemma strip
-    : \forall (x : Lambda) (z : Lambda), Reduction x z
+    : \forall (x : Lambda) (z : Lambda), Proposition.Reduction x z
         -> \forall (y : Lambda), Parallel x y
-        -> \forsome (w : Lambda), Reduction y w \Conjunction Parallel z w.
+        -> \forsome (w : Lambda), Proposition.Reduction y w \Conjunction Parallel z w.
   {
     intros x z r.
-    apply \delta-reduction Reduction, Closure.Reflexive to r.
+    apply \delta-reduction Proposition.Reduction, Closure.Reflexive to r.
     apply \beta-reduction to r.
     match r with | e | chain end.
     - intros y p.
@@ -1927,7 +1935,7 @@ Proof.
     - lemma base
         : \forall (a : Lambda) (c : Lambda), Step a c
             -> \forall (y : Lambda), Parallel a y
-            -> \forsome (w : Lambda), Reduction y w \Conjunction Parallel c w.
+            -> \forsome (w : Lambda), Proposition.Reduction y w \Conjunction Parallel c w.
       {
         intros a c s y p.
         let proof d := parallel.diamond a y c p (parallel.inclusion a c s).
@@ -1942,9 +1950,9 @@ Proof.
         : \forall (a : Lambda) (b : Lambda) (c : Lambda),
             Step a b -> Closure.Transitive Step b c
             -> (\forall (y : Lambda), Parallel b y
-                  -> \forsome (w : Lambda), Reduction y w \Conjunction Parallel c w)
+                  -> \forsome (w : Lambda), Proposition.Reduction y w \Conjunction Parallel c w)
             -> \forall (y : Lambda), Parallel a y
-            -> \forsome (w : Lambda), Reduction y w \Conjunction Parallel c w.
+            -> \forsome (w : Lambda), Proposition.Reduction y w \Conjunction Parallel c w.
       {
         intros a b c s rest IH y p.
         let proof d := parallel.diamond a y b p (parallel.inclusion a b s).
@@ -1962,11 +1970,11 @@ Proof.
         := Closure.Transitive.induction Lambda Step
           (\fun (a : Lambda) (c : Lambda) .
             \forall (y : Lambda), Parallel a y
-              -> \forsome (w : Lambda), Reduction y w \Conjunction Parallel c w)
+              -> \forsome (w : Lambda), Proposition.Reduction y w \Conjunction Parallel c w)
           base more x z chain.
       ipso facto.
   }
-  apply \delta-reduction Reduction, Closure.Reflexive to h.
+  apply \delta-reduction Proposition.Reduction, Closure.Reflexive to h.
   apply \beta-reduction to h.
   match h with | e | chain end.
   - exists v.
@@ -1976,8 +1984,8 @@ Proof.
     + ipso (reduction.reflexivity v).
   - lemma base
       : \forall (a : Lambda) (c : Lambda), Step a c
-          -> \forall (y : Lambda), Reduction a y
-          -> \forsome (w : Lambda), Reduction c w \Conjunction Reduction y w.
+          -> \forall (y : Lambda), Proposition.Reduction a y
+          -> \forsome (w : Lambda), Proposition.Reduction c w \Conjunction Proposition.Reduction y w.
     {
       intros a c s y r.
       let proof d := strip a y r c (parallel.inclusion a c s).
@@ -1991,10 +1999,10 @@ Proof.
     lemma more
       : \forall (a : Lambda) (b : Lambda) (c : Lambda),
           Step a b -> Closure.Transitive Step b c
-          -> (\forall (y : Lambda), Reduction b y
-                -> \forsome (w : Lambda), Reduction c w \Conjunction Reduction y w)
-          -> \forall (y : Lambda), Reduction a y
-          -> \forsome (w : Lambda), Reduction c w \Conjunction Reduction y w.
+          -> (\forall (y : Lambda), Proposition.Reduction b y
+                -> \forsome (w : Lambda), Proposition.Reduction c w \Conjunction Proposition.Reduction y w)
+          -> \forall (y : Lambda), Proposition.Reduction a y
+          -> \forsome (w : Lambda), Proposition.Reduction c w \Conjunction Proposition.Reduction y w.
     {
       intros a b c s rest IH y r.
       let proof d := strip a y r b (parallel.inclusion a b s).
@@ -2011,8 +2019,8 @@ Proof.
     let proof facto
       := Closure.Transitive.induction Lambda Step
         (\fun (a : Lambda) (c : Lambda) .
-          \forall (y : Lambda), Reduction a y
-            -> \forsome (w : Lambda), Reduction c w \Conjunction Reduction y w)
+          \forall (y : Lambda), Proposition.Reduction a y
+            -> \forsome (w : Lambda), Proposition.Reduction c w \Conjunction Proposition.Reduction y w)
         base more t u chain v k.
     ipso facto.
 Qed.
@@ -2137,15 +2145,19 @@ End Typing. (* Lambda.Simple.Typing *)
 #[export]
 Abbreviation Typing := Typing.T.
 
+Module Proposition. (* Lambda.Simple.Proposition *)
+
 (* Tait's reducibility of a term at a type, defined by the type. *)
-(* Lambda.Simple.Reducible *)
+(* Lambda.Simple.Proposition.Reducible *)
 (* [Simple -> Lambda -> \Prop] *)
 Fixpoint Reducible (a : Simple) (t : Lambda) : \Prop :=
   match a with
-  | Lambda.Simple.Base _    => Normalizing.Strong t
+  | Lambda.Simple.Base _    => Normalizing.Proposition.Strong t
   | Lambda.Simple.Arrow b c =>
       \forall (u : Lambda), Reducible b u -> Reducible c (Lambda.Application t u)
   end.
+
+End Proposition. (* Lambda.Simple.Proposition *)
 
 Module Law. (* Lambda.Simple.Law *)
 
@@ -2172,7 +2184,7 @@ Module reducibility. (* Lambda.Simple.Law.reducibility *)
 
 (* Lambda.Simple.Law.reducibility.step *)
 Theorem step
-  : \forall (a : Simple) (t : Lambda) (u : Lambda), Reducible a t -> Step t u -> Reducible a u.
+  : \forall (a : Simple) (t : Lambda) (u : Lambda), Proposition.Reducible a t -> Step t u -> Proposition.Reducible a u.
 Proof.
   intros a.
   match a with | Base n | Arrow (b by IHb) (c by IHc) end by Lambda.Simple.induction.
@@ -2192,10 +2204,10 @@ Qed.
 #[local]
 Lemma normalization_neutrality
   : \forall (a : Simple),
-      (\forall (t : Lambda), Reducible a t -> Normalizing.Strong t)
+      (\forall (t : Lambda), Proposition.Reducible a t -> Normalizing.Proposition.Strong t)
       \Conjunction (\forall (t : Lambda),
-                      Neutral t -> (\forall (u : Lambda), Step t u -> Reducible a u)
-                        -> Reducible a t).
+                      Proposition.Neutral t -> (\forall (u : Lambda), Step t u -> Proposition.Reducible a u)
+                        -> Proposition.Reducible a t).
 Proof.
   intros a.
   match a with | Base n | Arrow (b by IHb) (c by IHc) end by Lambda.Simple.induction.
@@ -2205,7 +2217,7 @@ Proof.
       ipso (Accessible.introduction k).
   - match IHb with | normalizing_b neutral_b end.
     match IHc with | normalizing_c neutral_c end.
-    lemma none : \forall (u : Lambda), Step (Lambda.Index Nat0.Zero) u -> Reducible b u.
+    lemma none : \forall (u : Lambda), Step (Lambda.Index Nat0.Zero) u -> Proposition.Reducible b u.
     {
       intros u s.
       ex (Lambda.Law.step.from_index Nat0.Zero u s) quodlibet.
@@ -2220,11 +2232,11 @@ Proof.
     + intros t g k v r.
       lemma descent
         : Induction.Step (\swap Step)
-            (\fun (x : Lambda) . Reducible b x -> Reducible c (Lambda.Application t x)).
+            (\fun (x : Lambda) . Proposition.Reducible b x -> Proposition.Reducible c (Lambda.Application t x)).
       {
         intros x recurse q.
         lemma reducts
-          : \forall (w : Lambda), Step (Lambda.Application t x) w -> Reducible c w.
+          : \forall (w : Lambda), Step (Lambda.Application t x) w -> Proposition.Reducible c w.
         {
           intros w s.
           let proof d := Lambda.Law.step.from_application t x w s.
@@ -2250,7 +2262,7 @@ Qed.
 
 (* Lambda.Simple.Law.reducibility.normalization *)
 Theorem normalization
-  : \forall (a : Simple) (t : Lambda), Reducible a t -> Normalizing.Strong t.
+  : \forall (a : Simple) (t : Lambda), Proposition.Reducible a t -> Normalizing.Proposition.Strong t.
 Proof.
   intros a.
   let proof j := reducibility.normalization_neutrality a.
@@ -2261,7 +2273,7 @@ Qed.
 (* Lambda.Simple.Law.reducibility.neutrality *)
 Theorem neutrality
   : \forall (a : Simple) (t : Lambda),
-      Neutral t -> (\forall (u : Lambda), Step t u -> Reducible a u) -> Reducible a t.
+      Proposition.Neutral t -> (\forall (u : Lambda), Step t u -> Proposition.Reducible a u) -> Proposition.Reducible a t.
 Proof.
   intros a.
   let proof j := reducibility.normalization_neutrality a.
@@ -2272,10 +2284,10 @@ Qed.
 (* An index is reducible at every type. *)
 (* Lambda.Simple.Law.reducibility.index_reducible *)
 #[local]
-Lemma index_reducible : \forall (a : Simple) (n : \Nat0), Reducible a (Lambda.Index n).
+Lemma index_reducible : \forall (a : Simple) (n : \Nat0), Proposition.Reducible a (Lambda.Index n).
 Proof.
   intros a n.
-  lemma none : \forall (u : Lambda), Step (Lambda.Index n) u -> Reducible a u.
+  lemma none : \forall (u : Lambda), Step (Lambda.Index n) u -> Proposition.Reducible a u.
   {
     intros u s.
     ex (Lambda.Law.step.from_index n u s) quodlibet.
@@ -2290,30 +2302,30 @@ Qed.
 #[local]
 Lemma abstraction_reducible
   : \forall (a : Simple) (b : Simple) (t : Lambda),
-      (\forall (u : Lambda), Reducible a u -> Reducible b (instantiate u t))
-      -> Reducible (Lambda.Simple.Arrow a b) (Lambda.Abstraction t).
+      (\forall (u : Lambda), Proposition.Reducible a u -> Proposition.Reducible b (instantiate u t))
+      -> Proposition.Reducible (Lambda.Simple.Arrow a b) (Lambda.Abstraction t).
 Proof.
   intros a b t h.
   lemma inner
     : \forall (t : Lambda),
         (\forall (t' : Lambda), Step t t'
-          -> (\forall (u : Lambda), Reducible a u -> Reducible b (instantiate u t'))
-          -> \forall (u : Lambda), Reducible a u
-          -> Reducible b (Lambda.Application (Lambda.Abstraction t') u))
-        -> (\forall (u : Lambda), Reducible a u -> Reducible b (instantiate u t))
-        -> \forall (u : Lambda), Normalizing.Strong u -> Reducible a u
-        -> Reducible b (Lambda.Application (Lambda.Abstraction t) u).
+          -> (\forall (u : Lambda), Proposition.Reducible a u -> Proposition.Reducible b (instantiate u t'))
+          -> \forall (u : Lambda), Proposition.Reducible a u
+          -> Proposition.Reducible b (Lambda.Application (Lambda.Abstraction t') u))
+        -> (\forall (u : Lambda), Proposition.Reducible a u -> Proposition.Reducible b (instantiate u t))
+        -> \forall (u : Lambda), Normalizing.Proposition.Strong u -> Proposition.Reducible a u
+        -> Proposition.Reducible b (Lambda.Application (Lambda.Abstraction t) u).
   {
     intros t' outer k u nu.
     lemma descent
       : Induction.Step (\swap Step)
           (\fun (x : Lambda) .
-            Reducible a x -> Reducible b (Lambda.Application (Lambda.Abstraction t') x)).
+            Proposition.Reducible a x -> Proposition.Reducible b (Lambda.Application (Lambda.Abstraction t') x)).
     {
       intros x recurse q.
       lemma reducts
         : \forall (w : Lambda),
-            Step (Lambda.Application (Lambda.Abstraction t') x) w -> Reducible b w.
+            Step (Lambda.Application (Lambda.Abstraction t') x) w -> Proposition.Reducible b w.
       {
         intros w s.
         let proof d := Lambda.Law.step.from_application (Lambda.Abstraction t') x w s.
@@ -2337,7 +2349,7 @@ Proof.
               -> i2
               in |- *.
             lemma later
-              : \forall (v : Lambda), Reducible a v -> Reducible b (instantiate v t'').
+              : \forall (v : Lambda), Proposition.Reducible a v -> Proposition.Reducible b (instantiate v t'').
             {
               intros v r.
               let proof facto
@@ -2361,14 +2373,14 @@ Proof.
   lemma descent
     : Induction.Step (\swap Step)
         (\fun (x : Lambda) .
-          (\forall (u : Lambda), Reducible a u -> Reducible b (instantiate u x))
-          -> \forall (u : Lambda), Reducible a u
-          -> Reducible b (Lambda.Application (Lambda.Abstraction x) u)).
+          (\forall (u : Lambda), Proposition.Reducible a u -> Proposition.Reducible b (instantiate u x))
+          -> \forall (u : Lambda), Proposition.Reducible a u
+          -> Proposition.Reducible b (Lambda.Application (Lambda.Abstraction x) u)).
   {
     intros x recurse k u r.
     ipso (inner x recurse k u (reducibility.normalization a u r) r).
   }
-  lemma body : Normalizing.Strong t.
+  lemma body : Normalizing.Proposition.Strong t.
   {
     let proof r := h (Lambda.Index Nat0.Zero) (reducibility.index_reducible a Nat0.Zero).
     let proof n := reducibility.normalization b _ r.
@@ -2783,10 +2795,10 @@ Qed.
 (* Lambda.Simple.Law.typing.preservation.reduction *)
 Theorem reduction
   : \forall (c : Context) (t : Lambda) (u : Lambda) (a : Simple),
-      Typing c t a -> Reduction t u -> Typing c u a.
+      Typing c t a -> Proposition.Reduction t u -> Typing c u a.
 Proof.
   intros c t u a h k.
-  apply \delta-reduction Reduction, Closure.Reflexive to k.
+  apply \delta-reduction Proposition.Reduction, Closure.Reflexive to k.
   apply \beta-reduction to k.
   match k with | e | chain end.
   - leibniz (symm e) in |- *.
@@ -2916,15 +2928,15 @@ Lemma reducible_substitution
   : \forall (c : Context) (t : Lambda) (a : Simple),
       Typing c t a
       -> \forall (s : \Nat0 -> Lambda),
-          (\forall (n : \Nat0) (b : Simple), c n = Some b -> Reducible b (s n))
-          -> Reducible a (substitute s t).
+          (\forall (n : \Nat0) (b : Simple), c n = Some b -> Proposition.Reducible b (s n))
+          -> Proposition.Reducible a (substitute s t).
 Proof.
   intros c t a h.
   lemma at_index
     : \forall (c : Context) (n : \Nat0) (a : Simple), c n = Some a
         -> \forall (s : \Nat0 -> Lambda),
-            (\forall (m : \Nat0) (z : Simple), c m = Some z -> Reducible z (s m))
-            -> Reducible a (substitute s (Lambda.Index n)).
+            (\forall (m : \Nat0) (z : Simple), c m = Some z -> Proposition.Reducible z (s m))
+            -> Proposition.Reducible a (substitute s (Lambda.Index n)).
   {
     intros c' n a' e s k.
     ipso (k n a' e).
@@ -2933,15 +2945,15 @@ Proof.
     : \forall (c : Context) (f : Lambda) (u : Lambda) (a : Simple) (b : Simple),
         Typing c f (Lambda.Simple.Arrow a b)
         -> (\forall (s : \Nat0 -> Lambda),
-              (\forall (m : \Nat0) (z : Simple), c m = Some z -> Reducible z (s m))
-              -> Reducible (Lambda.Simple.Arrow a b) (substitute s f))
+              (\forall (m : \Nat0) (z : Simple), c m = Some z -> Proposition.Reducible z (s m))
+              -> Proposition.Reducible (Lambda.Simple.Arrow a b) (substitute s f))
         -> Typing c u a
         -> (\forall (s : \Nat0 -> Lambda),
-              (\forall (m : \Nat0) (z : Simple), c m = Some z -> Reducible z (s m))
-              -> Reducible a (substitute s u))
+              (\forall (m : \Nat0) (z : Simple), c m = Some z -> Proposition.Reducible z (s m))
+              -> Proposition.Reducible a (substitute s u))
         -> \forall (s : \Nat0 -> Lambda),
-            (\forall (m : \Nat0) (z : Simple), c m = Some z -> Reducible z (s m))
-            -> Reducible b (substitute s (Lambda.Application f u)).
+            (\forall (m : \Nat0) (z : Simple), c m = Some z -> Proposition.Reducible z (s m))
+            -> Proposition.Reducible b (substitute s (Lambda.Application f u)).
   {
     intros c' f u a' b p IHf o IHu s k.
     leibniz (Lambda.Law.substitution.case.recurrence.application s f u) in |- *.
@@ -2952,22 +2964,22 @@ Proof.
         Typing (Binding.De.Bruijn.extend (Some a) c) t b
         -> (\forall (s : \Nat0 -> Lambda),
               (\forall (m : \Nat0) (z : Simple),
-                Binding.De.Bruijn.extend (Some a) c m = Some z -> Reducible z (s m))
-              -> Reducible b (substitute s t))
+                Binding.De.Bruijn.extend (Some a) c m = Some z -> Proposition.Reducible z (s m))
+              -> Proposition.Reducible b (substitute s t))
         -> \forall (s : \Nat0 -> Lambda),
-            (\forall (m : \Nat0) (z : Simple), c m = Some z -> Reducible z (s m))
-            -> Reducible (Lambda.Simple.Arrow a b) (substitute s (Lambda.Abstraction t)).
+            (\forall (m : \Nat0) (z : Simple), c m = Some z -> Proposition.Reducible z (s m))
+            -> Proposition.Reducible (Lambda.Simple.Arrow a b) (substitute s (Lambda.Abstraction t)).
   {
     intros c' t' a' b p IHt s k.
     lemma instances
-      : \forall (u : Lambda), Reducible a' u
-          -> Reducible b (instantiate u (substitute (lift s) t')).
+      : \forall (u : Lambda), Proposition.Reducible a' u
+          -> Proposition.Reducible b (instantiate u (substitute (lift s) t')).
     {
       intros u r.
       lemma zero
         : \forall (z : Simple),
             Binding.De.Bruijn.extend (Some a') c' Nat0.Zero = Some z
-            -> Reducible z (Binding.De.Bruijn.extend u s Nat0.Zero).
+            -> Proposition.Reducible z (Binding.De.Bruijn.extend u s Nat0.Zero).
       {
         intros z g.
         let proof e := Option.Law.some.injectivity g.
@@ -2977,7 +2989,7 @@ Proof.
       lemma step
         : \forall (m : \Nat0) (z : Simple),
             Binding.De.Bruijn.extend (Some a') c' (\increment m) = Some z
-            -> Reducible z (Binding.De.Bruijn.extend u s (\increment m)).
+            -> Proposition.Reducible z (Binding.De.Bruijn.extend u s (\increment m)).
       {
         intros m z g.
         leibniz (Lambda.Law.extension_increment (Some a') c' m) in g.
@@ -2994,8 +3006,8 @@ Proof.
     := Typing.induction
       (\fun (c' : Context) (x : Lambda) (a' : Simple) .
         \forall (s : \Nat0 -> Lambda),
-          (\forall (m : \Nat0) (z : Simple), c' m = Some z -> Reducible z (s m))
-          -> Reducible a' (substitute s x))
+          (\forall (m : \Nat0) (z : Simple), c' m = Some z -> Proposition.Reducible z (s m))
+          -> Proposition.Reducible a' (substitute s x))
       at_index at_application at_abstraction c t a h.
   ipso facto.
 Qed.
@@ -3007,7 +3019,7 @@ Module normalization. (* Lambda.Simple.Law.typing.normalization *)
  *)
 (* Lambda.Simple.Law.typing.normalization.strong *)
 Theorem strong
-  : \forall (c : Context) (t : Lambda) (a : Simple), Typing c t a -> Normalizing.Strong t.
+  : \forall (c : Context) (t : Lambda) (a : Simple), Typing c t a -> Normalizing.Proposition.Strong t.
 Proof.
   intros c t a h.
   let proof r
