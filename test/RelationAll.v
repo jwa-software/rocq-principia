@@ -56,6 +56,13 @@ Example relation_all_delivers_induced_constructor
   := fun (A : Type) (B : Type) (R : B -> B -> Prop) (f : A -> B) (y : A) (x : A)
       (r : R (f y) (f x)) . Induced.introduction r.
 
+Example relation_all_delivers_induced_induction
+  : forall (A : Type) (B : Type) (R : B -> B -> Prop) (f : A -> B) (y : A) (x : A)
+      (P : Induced R f y x -> Prop),
+      (forall (r : R (f y) (f x)), P (Induced.introduction r)) ->
+      forall (t : Induced R f y x), P t
+  := Induced.induction.
+
 Example relation_all_delivers_induction_step_proposition_extensional
   : forall (A : Type) (R : A -> A -> Prop) (P : A -> Type) (step : Induction.Step R P),
       Induction.Step.Proposition.Extensional step -> Verum

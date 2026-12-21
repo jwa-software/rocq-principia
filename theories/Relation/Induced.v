@@ -44,6 +44,21 @@ Arguments Induced.introduction {A} {B} {R} {f} {y} {x} & r.
 #[export]
 Abbreviation Induced := T.
 
+(* The eliminator of the induced relation, written out. *)
+(* Induced.induction *)
+Definition induction
+  : \forall (A : \Universe) (B : \Universe) (R : B -> B -> \Prop) (f : A -> B) (y : A) (x : A)
+      (P : T R f y x -> \Prop),
+      (\forall (r : R (f y) (f x)), P (Induced.introduction r)) ->
+      \forall (t : T R f y x), P t
+  := \fun (A : \Universe) (B : \Universe) (R : B -> B -> \Prop) (f : A -> B) (y : A) (x : A)
+      (P : T R f y x -> \Prop)
+      (introduced : \forall (r : R (f y) (f x)), P (Induced.introduction r))
+      (t : T R f y x) .
+      match t with
+      | Induced.introduction r => introduced r
+      end.
+
 Module Law. (* Induced.Law *)
 
 (* To prove [Induced R f y x], it suffices to show that [R (f y) (f x)] holds. *)

@@ -92,7 +92,7 @@ Definition asymmetry_of_strings
 ## Closure.Reflexive
 
 - **The problem.** A strict order gives `<`, and a proof keeps needing `<=` beside it: `n <= n` holds where `n < n` does not. Defining `<=` for each order and proving its laws there repeats one argument once per order.
-- **The definition.** `Closure.Reflexive R x y`, in `theories/Relation/Closure.v`, is `R` with every value put below itself. It is an inductive proposition with two constructors: `Closure.Reflexive.Same e` from `e : x = y`, and `Closure.Reflexive.Step r` from `r : R x y`. A proof takes one apart by `match h with | Same e | Step r end`, and `Closure.Reflexive.Law.specification` states it as `x = y \Disjunction R x y`. Every ordered type defines its `<=` so: `Nat0.Proposition.LessThanOrEqualTo` is `Closure.Reflexive Nat0.Proposition.LessThan`.
+- **The definition.** `Closure.Reflexive R x y`, in `theories/Relation/Closure/Reflexive.v`, is `R` with every value put below itself. It is an inductive proposition with two constructors: `Closure.Reflexive.Same e` from `e : x = y`, and `Closure.Reflexive.Step r` from `r : R x y`. A proof takes one apart by `match h with | Same e | Step r end`, and `Closure.Reflexive.Law.specification` states it as `x = y \Disjunction R x y`. Every ordered type defines its `<=` so: `Nat0.Proposition.LessThanOrEqualTo` is `Closure.Reflexive Nat0.Proposition.LessThan`.
 - **What it gives.** The closure of a strict partial order is an `Order.Partial`, and the closure of a strict total order is an `Order.Total`, each by an instance. The laws that mix `<` and `<=`, such as `Closure.Reflexive.Law.left.absorption`, which gives `l < n` from `l <= m` and `m < n`, stand in the same file and serve every ordered type.
 - **What it does not say.** That `R` is an order. Each law asks only for the properties of `R` it uses.
 
@@ -100,7 +100,7 @@ Definition asymmetry_of_strings
 
 ## Closure.Transitive
 
-- **The definition.** `Closure.Transitive R x y`, in `theories/Relation/Closure.v`, holds when `y` is reached from `x` in one step of `R` or more. It is an inductive proposition: `Closure.Transitive.Step` is one step, and `Closure.Transitive.Extension` a step followed by more.
+- **The definition.** `Closure.Transitive R x y`, in `theories/Relation/Closure/Transitive.v`, holds when `y` is reached from `x` in one step of `R` or more. It is an inductive proposition: `Closure.Transitive.Step` is one step, and `Closure.Transitive.Extension` a step followed by more.
 - **With the reflexive closure.** `Closure.Reflexive (Closure.Transitive R)` takes zero steps or more: `Graph.Directed.Proposition.Reachable` is this closure of the edges of a graph.
 
 ---

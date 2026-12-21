@@ -19,6 +19,13 @@ Example relation_closure_delivers_step
   := fun (A : Type) (R : A -> A -> Prop) (x : A) (y : A) (r : R x y) .
       Closure.Reflexive.Step r.
 
+Example relation_closure_delivers_induction
+  : forall (A : Type) (R : A -> A -> Prop) (x : A) (y : A) (P : Closure.Reflexive R x y -> Prop),
+      (forall (e : x = y), P (Closure.Reflexive.Same e)) ->
+      (forall (r : R x y), P (Closure.Reflexive.Step r)) ->
+      forall (t : Closure.Reflexive R x y), P t
+  := Closure.Reflexive.induction.
+
 Example relation_closure_delivers_order_classes
   : forall (A : Type) (R : A -> A -> Prop),
       Order.Partial.Strict R -> Order.Total.Strict R -> Order.Partial R -> Order.Total R
