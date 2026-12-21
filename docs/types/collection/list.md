@@ -44,148 +44,146 @@ So every list ends in `[]`. The list `1 :: 2 :: 3 :: []` is three `::` around it
 
 A proof by `match l with | Nil | Cons a (l' by IH) end by List.induction` answers for `[]`, and for `a :: l'` with `IH`, what holds of `l'`.
 
-### Notations
-
-| Notation | Written | What it is |
-|:---|:---|:---|
-| `ℒ[A]` | `\List[A]` | the type of the lists of elements of `A` |
-| `[]` | `[]` | the empty list, `List.Nil` |
-| `a :: l` | `a :: l` | `a` in front of `l`, `List.Cons a l`; `(::)` is the constructor by itself |
-| `l1 ++ l2` | `l1 ++ l2` | the elements of `l1`, then those of `l2`, `List.concat l1 l2`; `(++)` by itself |
-
-`[]`, `::` and `++` read under the key `%list`: `((1 :: []) ++ (2 :: []))%list`. A list also has the notations of the classes it is an instance of:
-
-| Notation | Written | What it is |
-|:---|:---|:---|
-| `f ⊙ l` | `f \map l` | `f` applied to every element (`Functor`) |
-| `η a` | `\pure a` | the list of `a` alone, `a :: []` (`Applicative`) |
-| `fs ⊛ l` | `fs \ap l` | each function of `fs` applied to every element of `l` (`Applicative`) |
-| `l ⊚ f` | `l \bind f` | the lists that `f` gives on the elements, joined in order (`Monad`) |
-| `ξ l` | `\cardinality l` | the number of elements, an `ℕ₀` (`Sized`) |
-| `a ∈ l` | `a \in l` | `a` is an element of `l` (`Membership`) |
-| `a ∉ l` | `a \notin l` | `a` is no element of `l` |
-| `l ∋ a` | `l \ni a` | `a ∈ l`, the list written first |
-| `l ∌ a` | `l \notni a` | `a ∉ l`, the list written first |
-| `l1 == l2` | `l1 == l2` | whether the two lists hold equal elements at each place, where the elements have `==` |
-| `l1 ≺ l2` | `l1 \precedes l2` | whether `l1` comes first, element by element, where the elements are `Ordered` |
-
 ### Operations
 
 The folds, `++`, `List.reverse`, `List.map`, `List.filter`, `List.get`, `List.take` and their kin walk the list from its head, once or twice, carrying what they have built so far: each takes time in proportion to the length, `List.reverse` included, and none deepens the stack of an extracted program.
 
+The table of each group names the operation, the notation that writes it and the symbol an editor draws for that notation, with `N/A` where there is none: an operation without a notation, a notation that is drawn as it is written, or a notation that stands for no operation of its own. A notation of a scope is written with its key, `( ... )%list` for `[]`, `::` and `++`, as in `((1 :: []) ++ (2 :: []))%list`; a notation written without a key reads everywhere. An operation named after a class (`Ordered.compare`, `Membership.BelongsTo`) is one a list has by its instance of that class.
+
 **Folding.**
 
-| Operation | Type | What it gives |
-|:---|:---|:---|
-| `List.fold.left` | `∀ (A : 𝒰) (B : 𝒰) (f : B -> A -> B) (z : B) (l : ℒ[A]), B` | `f` applied from the left, starting at `z`: `f (f z a) b` for `l = a :: b :: []` |
-| `List.fold.right` | `∀ (A : 𝒰) (B : 𝒰) (f : A -> B -> B) (z : B) (l : ℒ[A]), B` | `f` applied from the right, ending at `z`: `f a (f b z)` for `l = a :: b :: []` |
-| `List.fold.left.map` | `∀ (A : 𝒰) (B : 𝒰) (plus : B -> B -> B) (z : B) (g : A -> B) (l : ℒ[A]), B` | `g` applied to each element, the results combined by `plus` from the left, starting at `z`: `plus (plus z (g a)) (g b)` for `l = a :: b :: []`; its laws ask `plus` and `z` to be a `Monoid` |
+| Operation | Notation | Concealed | Type | What it gives |
+|:---|:---|:---|:---|:---|
+| `List.fold.left` | N/A | N/A | `∀ (A : 𝒰) (B : 𝒰) (f : B -> A -> B) (z : B) (l : ℒ[A]), B` | `f` applied from the left, starting at `z`: `f (f z a) b` for `l = a :: b :: []` |
+| `List.fold.right` | N/A | N/A | `∀ (A : 𝒰) (B : 𝒰) (f : A -> B -> B) (z : B) (l : ℒ[A]), B` | `f` applied from the right, ending at `z`: `f a (f b z)` for `l = a :: b :: []` |
+| `List.fold.left.map` | N/A | N/A | `∀ (A : 𝒰) (B : 𝒰) (plus : B -> B -> B) (z : B) (g : A -> B) (l : ℒ[A]), B` | `g` applied to each element, the results combined by `plus` from the left, starting at `z`: `plus (plus z (g a)) (g b)` for `l = a :: b :: []`; its laws ask `plus` and `z` to be a `Monoid` |
 
 **Building.**
 
-| Operation | Type | What it gives |
-|:---|:---|:---|
-| `List.prepend` | `∀ (A : 𝒰) (a : A) (l : ℒ[A]), ℒ[A]` | `a :: l`, as a function |
-| `List.append` | `∀ (A : 𝒰) (a : A) (l : ℒ[A]), ℒ[A]` | `l` with `a` added at its end |
-| `List.concat` | `∀ (A : 𝒰) (l1 : ℒ[A]) (l2 : ℒ[A]), ℒ[A]` | the elements of `l1`, then those of `l2`: `l1 ++ l2`, which cancels on either side (`List.Law.concatenation.cancellativity`) |
-| `List.reverse` | `∀ (A : 𝒰) (l : ℒ[A]), ℒ[A]` | the elements of `l` in the opposite order |
-| `List.repeat` | `∀ (A : 𝒰) (n : ℕ₀) (a : A), ℒ[A]` | `n` copies of `a`, `n` a binary number (`Nat0.Fast`) |
-| `List.repeat.nat` | `∀ (A : 𝒰) (k : ℕ) (a : A), ℒ[A]` | `k` copies of `a`, `k` a unary number (`Nat`) |
-| `List.range` | `∀ (start : ℕ₀) (stop : ℕ₀), ℒ[ℕ₀]` | the numbers from `start` up to `stop`, `stop` left out |
-| `List.range.inclusive` | `∀ (start : ℕ₀) (stop : ℕ₀), ℒ[ℕ₀]` | the numbers from `start` up to `stop`, `stop` included |
-| `List.collect` | `∀ (S : 𝒰) (A : 𝒰) (I : Iterator S A) (s : S), ℒ[A]` | the elements the iterator yields from `s`, in that order |
+| Operation | Notation | Concealed | Type | What it gives |
+|:---|:---|:---|:---|:---|
+| N/A | `\List[A]` | `ℒ[A]` | `∀ (A : 𝒰), 𝒰` | the type of the lists of elements of `A` |
+| N/A | `([])%list` | N/A | `∀ (A : 𝒰), ℒ[A]` | the empty list, the constructor `List.Nil` |
+| N/A | `(a :: l)%list` | N/A | `∀ (A : 𝒰) (a : A) (l : ℒ[A]), ℒ[A]` | `a` in front of `l`, the constructor `List.Cons a l`; `(::)` is the constructor by itself |
+| `Emptiable.empty` | `\empty` | `ε` | `∀ (A : 𝒰), ℒ[A]` | the empty list, `[]` (`Emptiable`) |
+| `Applicative.pure` | `\pure a` | `η a` | `∀ (A : 𝒰) (a : A), ℒ[A]` | the list of `a` alone, `a :: []` (`Applicative`) |
+| `List.prepend` | N/A | N/A | `∀ (A : 𝒰) (a : A) (l : ℒ[A]), ℒ[A]` | `a :: l`, as a function |
+| `List.append` | N/A | N/A | `∀ (A : 𝒰) (a : A) (l : ℒ[A]), ℒ[A]` | `l` with `a` added at its end |
+| `List.concat` | `(l1 ++ l2)%list` | N/A | `∀ (A : 𝒰) (l1 : ℒ[A]) (l2 : ℒ[A]), ℒ[A]` | the elements of `l1`, then those of `l2`; it cancels on either side (`List.Law.concatenation.cancellativity`); `(++)` is the function by itself |
+| `List.reverse` | N/A | N/A | `∀ (A : 𝒰) (l : ℒ[A]), ℒ[A]` | the elements of `l` in the opposite order |
+| `List.repeat` | N/A | N/A | `∀ (A : 𝒰) (n : ℕ₀) (a : A), ℒ[A]` | `n` copies of `a`, `n` a binary number (`Nat0.Fast`) |
+| `List.repeat.nat` | N/A | N/A | `∀ (A : 𝒰) (k : ℕ) (a : A), ℒ[A]` | `k` copies of `a`, `k` a unary number (`Nat`) |
+| `List.range` | N/A | N/A | `∀ (start : ℕ₀) (stop : ℕ₀), ℒ[ℕ₀]` | the numbers from `start` up to `stop`, `stop` left out |
+| `List.range.inclusive` | N/A | N/A | `∀ (start : ℕ₀) (stop : ℕ₀), ℒ[ℕ₀]` | the numbers from `start` up to `stop`, `stop` included |
+| `List.collect` | N/A | N/A | `∀ (S : 𝒰) (A : 𝒰) (I : Iterator S A) (s : S), ℒ[A]` | the elements the iterator yields from `s`, in that order |
 
 **Changing the elements.**
 
-| Operation | Type | What it gives |
-|:---|:---|:---|
-| `List.map` | `∀ (A : 𝒰) (B : 𝒰) (f : A -> B) (l : ℒ[A]), ℒ[B]` | `f` applied to every element of `l`: `f ⊙ l` |
-| `List.bind` | `∀ (A : 𝒰) (B : 𝒰) (l : ℒ[A]) (f : A -> ℒ[B]), ℒ[B]` | the lists `f` gives on the elements of `l`, joined in order: `l ⊚ f` |
-| `List.ap` | `∀ (A : 𝒰) (B : 𝒰) (fs : ℒ[A -> B]) (l : ℒ[A]), ℒ[B]` | each function of `fs` applied to every element of `l`: `fs ⊛ l` |
-| `List.filter` | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), ℒ[A]` | the elements of `l` that `p` answers `true` on, in their order |
-| `List.partition` | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), ℒ[A] ∏ ℒ[A]` | `l` split in two by `p`, a pair of lists: first the elements `p` answers `true` on, then those it answers `false` on, each kept in the order of `l`: `(2 :: 4 :: []) × (1 :: 3 :: [])` for `p` the test of evenness and `l = 1 :: 2 :: 3 :: 4 :: []` |
-| `List.zip` | `∀ (A : 𝒰) (B : 𝒰) (l1 : ℒ[A]) (l2 : ℒ[B]), ℒ[A ∏ B]` | the elements of `l1` and `l2` paired place by place, up to the shorter list |
-| `List.zip.f` | `∀ (A : 𝒰) (B : 𝒰) (C : 𝒰) (f : A -> B -> C) (l1 : ℒ[A]) (l2 : ℒ[B]), ℒ[C]` | `f` applied to the elements of `l1` and `l2` place by place, up to the shorter list |
-| `List.unzip` | `∀ (A : 𝒰) (B : 𝒰) (l : ℒ[A ∏ B]), ℒ[A] ∏ ℒ[B]` | the first components of the pairs of `l`, and their second components |
+| Operation | Notation | Concealed | Type | What it gives |
+|:---|:---|:---|:---|:---|
+| `List.map` | `f \map l` | `f ⊙ l` | `∀ (A : 𝒰) (B : 𝒰) (f : A -> B) (l : ℒ[A]), ℒ[B]` | `f` applied to every element of `l` |
+| `List.bind` | `l \bind f` | `l ⊚ f` | `∀ (A : 𝒰) (B : 𝒰) (l : ℒ[A]) (f : A -> ℒ[B]), ℒ[B]` | the lists `f` gives on the elements of `l`, joined in order |
+| `List.ap` | `fs \ap l` | `fs ⊛ l` | `∀ (A : 𝒰) (B : 𝒰) (fs : ℒ[A -> B]) (l : ℒ[A]), ℒ[B]` | each function of `fs` applied to every element of `l` |
+| `List.filter` | N/A | N/A | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), ℒ[A]` | the elements of `l` that `p` answers `true` on, in their order |
+| `List.partition` | N/A | N/A | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), ℒ[A] ∏ ℒ[A]` | `l` split in two by `p`, a pair of lists: first the elements `p` answers `true` on, then those it answers `false` on, each kept in the order of `l`: `(2 :: 4 :: []) × (1 :: 3 :: [])` for `p` the test of evenness and `l = 1 :: 2 :: 3 :: 4 :: []` |
+| `List.zip` | N/A | N/A | `∀ (A : 𝒰) (B : 𝒰) (l1 : ℒ[A]) (l2 : ℒ[B]), ℒ[A ∏ B]` | the elements of `l1` and `l2` paired place by place, up to the shorter list |
+| `List.zip.f` | N/A | N/A | `∀ (A : 𝒰) (B : 𝒰) (C : 𝒰) (f : A -> B -> C) (l1 : ℒ[A]) (l2 : ℒ[B]), ℒ[C]` | `f` applied to the elements of `l1` and `l2` place by place, up to the shorter list |
+| `List.unzip` | N/A | N/A | `∀ (A : 𝒰) (B : 𝒰) (l : ℒ[A ∏ B]), ℒ[A] ∏ ℒ[B]` | the first components of the pairs of `l`, and their second components |
 
 **Ends and places.** An end of the empty list does not exist, so each answers `None` there.
 
-| Operation | Type | What it gives |
-|:---|:---|:---|
-| `List.head` | `∀ (A : 𝒰) (l : ℒ[A]), Option A` | the first element of `l`, `None` on `[]` |
-| `List.last` | `∀ (A : 𝒰) (l : ℒ[A]), Option A` | the last element of `l`, `None` on `[]` |
-| `List.tail` | `∀ (A : 𝒰) (l : ℒ[A]), Option ℒ[A]` | `l` without its first element, `None` on `[]` |
-| `List.initial` | `∀ (A : 𝒰) (l : ℒ[A]), Option ℒ[A]` | `l` without its last element, `None` on `[]` |
-| `List.pop` | `∀ (A : 𝒰) (l : ℒ[A]), ℒ[A]` | `l` without its first element, and `[]` on `[]`; the element itself is `List.head l` |
-| `List.get` | `∀ (A : 𝒰) (i : ℕ₀) (l : ℒ[A]), Option A` | the element `i` places from the front of `l`, the first at `0`; `None` past the end |
-| `List.set` | `∀ (A : 𝒰) (i : ℕ₀) (b : A) (l : ℒ[A]), ℒ[A]` | `l` with the element `i` places from the front made `b`; `l` itself where `i` is past the end |
-| `List.take` | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), ℒ[A]` | the first `n` elements of `l`, all of `l` when it has fewer |
-| `List.take.while` | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), ℒ[A]` | the elements of `l` before its first element that `p` answers `false` on |
-| `List.drop` | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), ℒ[A]` | `l` without its first `n` elements |
-| `List.drop.while` | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), ℒ[A]` | `l` from its first element that `p` answers `false` on |
-| `List.split.index` | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), ℒ[A] ∏ ℒ[A]` | `take n l` and `drop n l` |
+| Operation | Notation | Concealed | Type | What it gives |
+|:---|:---|:---|:---|:---|
+| `List.head` | N/A | N/A | `∀ (A : 𝒰) (l : ℒ[A]), Option A` | the first element of `l`, `None` on `[]` |
+| `List.last` | N/A | N/A | `∀ (A : 𝒰) (l : ℒ[A]), Option A` | the last element of `l`, `None` on `[]` |
+| `List.tail` | N/A | N/A | `∀ (A : 𝒰) (l : ℒ[A]), Option ℒ[A]` | `l` without its first element, `None` on `[]` |
+| `List.initial` | N/A | N/A | `∀ (A : 𝒰) (l : ℒ[A]), Option ℒ[A]` | `l` without its last element, `None` on `[]` |
+| `List.pop` | N/A | N/A | `∀ (A : 𝒰) (l : ℒ[A]), ℒ[A]` | `l` without its first element, and `[]` on `[]`; the element itself is `List.head l` |
+| `List.get` | N/A | N/A | `∀ (A : 𝒰) (i : ℕ₀) (l : ℒ[A]), Option A` | the element `i` places from the front of `l`, the first at `0`; `None` past the end |
+| `List.set` | N/A | N/A | `∀ (A : 𝒰) (i : ℕ₀) (b : A) (l : ℒ[A]), ℒ[A]` | `l` with the element `i` places from the front made `b`; `l` itself where `i` is past the end |
+| `List.take` | N/A | N/A | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), ℒ[A]` | the first `n` elements of `l`, all of `l` when it has fewer |
+| `List.take.while` | N/A | N/A | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), ℒ[A]` | the elements of `l` before its first element that `p` answers `false` on |
+| `List.drop` | N/A | N/A | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), ℒ[A]` | `l` without its first `n` elements |
+| `List.drop.while` | N/A | N/A | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), ℒ[A]` | `l` from its first element that `p` answers `false` on |
+| `List.split` | N/A | N/A | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), ℒ[A] ∏ ℒ[A]` | `take n l` and `drop n l` |
 
 **Counting.**
 
-| Operation | Type | What it gives |
-|:---|:---|:---|
-| `List.length` | `∀ (A : 𝒰) (l : ℒ[A]), ℕ₀` | the number of elements of `l`: `ξ l` |
-| `List.count` | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), ℕ₀` | how many elements of `l` `p` answers `true` on |
-| `List.sum` | `∀ (A : 𝒰) (I : Add A) (zero : A) (M : Monoid (+) zero) (l : ℒ[A]), A` | the sum of the elements of `l`, the identity `zero` of `+` on `[]` |
-| `List.product` | `∀ (A : 𝒰) (I : Mul A) (one : A) (M : Monoid (*) one) (l : ℒ[A]), A` | the product of the elements of `l`, the identity `one` of `*` on `[]` |
+| Operation | Notation | Concealed | Type | What it gives |
+|:---|:---|:---|:---|:---|
+| `List.length` | `\cardinality l` | `ξ l` | `∀ (A : 𝒰) (l : ℒ[A]), ℕ₀` | the number of elements of `l` |
+| `List.count` | N/A | N/A | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), ℕ₀` | how many elements of `l` `p` answers `true` on |
+| `List.sum` | N/A | N/A | `∀ (A : 𝒰) (I : Add A) (zero : A) (M : Monoid (+) zero) (l : ℒ[A]), A` | the sum of the elements of `l`, the identity `zero` of `+` on `[]` |
+| `List.product` | N/A | N/A | `∀ (A : 𝒰) (I : Mul A) (one : A) (M : Monoid (*) one) (l : ℒ[A]), A` | the product of the elements of `l`, the identity `one` of `*` on `[]` |
 
 **Order.** Each definition here orders by the `Ordered` instance of the elements, and its laws take no premise. Its `.under` sibling orders by a test `ordering : A -> A -> 𝔹` given to it, which answers whether its first argument may come first, for an order that is not the instance's (descending, by a key); the laws of a `.under` take the totality and the transitivity of `ordering` as premises. `List.Proposition.Precedes` and `List.Proposition.Sorted` take their order as an argument.
 
-| Operation | Type | What it gives |
-|:---|:---|:---|
-| `List.sorted.insert` | `∀ (A : 𝒰) (O : Ordered A) (a : A) (l : ℒ[A]), ℒ[A]` | `a` put into the sorted `l` in front of the first element above it, also where `l` holds `a` already: `3` into `1 :: 3 :: 5 :: []` gives `1 :: 3 :: 3 :: 5 :: []` |
-| `List.sorted.insert.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (a : A) (l : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
-| `List.sorted.merge` | `∀ (A : 𝒰) (O : Ordered A) (l1 : ℒ[A]) (l2 : ℒ[A]), ℒ[A]` | `l1` and `l2`, both sorted, merged into one sorted list; of two equal elements the one of `l1` first |
-| `List.sorted.merge.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l1 : ℒ[A]) (l2 : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
-| `List.sort.insertion` | `∀ (A : 𝒰) (O : Ordered A) (l : ℒ[A]), ℒ[A]` | the elements of `l`, which may stand in any order, put in order by insertion sort: each is inserted in its place among those sorted before it |
-| `List.sort.insertion.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
-| `List.sort.merge` | `∀ (A : 𝒰) (O : Ordered A) (l : ℒ[A]), ℒ[A]` | the elements of `l`, which may stand in any order, put in order by merge sort: sorted runs are merged two by two; faster than insertion sort |
-| `List.sort.merge.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
-| `List.sort.merge.step` | `∀ (A : 𝒰) (O : Ordered A) (l : ℒ[A]) (s : ℒ[ℒ[A]]), ℒ[ℒ[A]]` | the step of the merge sort: `l`, a sorted run, added to the stack `s` of runs as a carry to a binary number: an empty place takes it, a full one is merged with it and the merge passed on; `(1 :: [])` added to `(2 :: []) :: []` gives `[] :: (1 :: 2 :: []) :: []` |
-| `List.sort.merge.step.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]) (s : ℒ[ℒ[A]]), ℒ[ℒ[A]]` | the same, with `ordering` for the order |
-| `List.get.maximum` | `∀ (A : 𝒰) (O : Ordered A) (l : ℒ[A]), Option A` | the greatest element of `l`, `None` on `[]` |
-| `List.get.maximum.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), Option A` | the same, with `ordering` for the order |
-| `List.get.minimum` | `∀ (A : 𝒰) (O : Ordered A) (l : ℒ[A]), Option A` | the least element of `l`, `None` on `[]` |
-| `List.get.minimum.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), Option A` | the same, with `ordering` for the order |
-| `List.precedes` | `∀ (A : 𝒰) (O : Ordered A) (l : ℒ[A]) (m : ℒ[A]), 𝔹` | whether `l ≺ m`: `[]` before any other list, then by the first elements, the rests compared only where the first elements are equal |
-| `List.precedes.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]) (m : ℒ[A]), 𝔹` | the same, with `ordering` for the order: the rests are compared only where `ordering` answers `true` on the first elements both ways |
+| Operation | Notation | Concealed | Type | What it gives |
+|:---|:---|:---|:---|:---|
+| `List.sorted.insert` | N/A | N/A | `∀ (A : 𝒰) (O : Ordered A) (a : A) (l : ℒ[A]), ℒ[A]` | `a` put into the sorted `l` in front of the first element above it, also where `l` holds `a` already: `3` into `1 :: 3 :: 5 :: []` gives `1 :: 3 :: 3 :: 5 :: []` |
+| `List.sorted.insert.under` | N/A | N/A | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (a : A) (l : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
+| `List.sorted.merge` | N/A | N/A | `∀ (A : 𝒰) (O : Ordered A) (l1 : ℒ[A]) (l2 : ℒ[A]), ℒ[A]` | `l1` and `l2`, both sorted, merged into one sorted list; of two equal elements the one of `l1` first |
+| `List.sorted.merge.under` | N/A | N/A | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l1 : ℒ[A]) (l2 : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
+| `List.sort.insertion` | N/A | N/A | `∀ (A : 𝒰) (O : Ordered A) (l : ℒ[A]), ℒ[A]` | the elements of `l`, which may stand in any order, put in order by insertion sort: each is inserted in its place among those sorted before it |
+| `List.sort.insertion.under` | N/A | N/A | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
+| `List.sort.merge` | N/A | N/A | `∀ (A : 𝒰) (O : Ordered A) (l : ℒ[A]), ℒ[A]` | the elements of `l`, which may stand in any order, put in order by merge sort: sorted runs are merged two by two; faster than insertion sort |
+| `List.sort.merge.under` | N/A | N/A | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), ℒ[A]` | the same, with `ordering` for the order |
+| `List.sort.merge.step` | N/A | N/A | `∀ (A : 𝒰) (O : Ordered A) (l : ℒ[A]) (s : ℒ[ℒ[A]]), ℒ[ℒ[A]]` | the step of the merge sort: `l`, a sorted run, added to the stack `s` of runs as a carry to a binary number: an empty place takes it, a full one is merged with it and the merge passed on; `(1 :: [])` added to `(2 :: []) :: []` gives `[] :: (1 :: 2 :: []) :: []` |
+| `List.sort.merge.step.under` | N/A | N/A | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]) (s : ℒ[ℒ[A]]), ℒ[ℒ[A]]` | the same, with `ordering` for the order |
+| `List.get.maximum` | N/A | N/A | `∀ (A : 𝒰) (O : Ordered A) (l : ℒ[A]), Option A` | the greatest element of `l`, `None` on `[]` |
+| `List.get.maximum.under` | N/A | N/A | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), Option A` | the same, with `ordering` for the order |
+| `List.get.minimum` | N/A | N/A | `∀ (A : 𝒰) (O : Ordered A) (l : ℒ[A]), Option A` | the least element of `l`, `None` on `[]` |
+| `List.get.minimum.under` | N/A | N/A | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), Option A` | the same, with `ordering` for the order |
+| `List.precedes` | `l1 \precedes l2` | `l1 ≺ l2` | `∀ (A : 𝒰) (O : Ordered A) (l1 : ℒ[A]) (l2 : ℒ[A]), 𝔹` | whether `l1` comes before `l2`: `[]` before any other list, then by the first elements, the rests compared only where the first elements are equal |
+| `List.precedes.under` | N/A | N/A | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l1 : ℒ[A]) (l2 : ℒ[A]), 𝔹` | the same, with `ordering` for the order: the rests are compared only where `ordering` answers `true` on the first elements both ways |
+| `Ordered.precedes_or_equal_to` | `l1 \precedes_or_equal_to l2` | `l1 ⪯ l2` | `∀ (A : 𝒰) (O : Ordered A) (l1 : ℒ[A]) (l2 : ℒ[A]), 𝔹` | whether `l1` comes before `l2` or is equal to it (`Ordered`) |
+| `Ordered.succeeds` | `l1 \succeeds l2` | `l1 ≻ l2` | `∀ (A : 𝒰) (O : Ordered A) (l1 : ℒ[A]) (l2 : ℒ[A]), 𝔹` | whether `l2` comes before `l1` (`Ordered`) |
+| `Ordered.succeeds_or_equal_to` | `l1 \succeeds_or_equal_to l2` | `l1 ⪰ l2` | `∀ (A : 𝒰) (O : Ordered A) (l1 : ℒ[A]) (l2 : ℒ[A]), 𝔹` | whether `l2` comes before `l1` or is equal to it (`Ordered`) |
+| `Ordered.compare` | `l1 <=> l2` | N/A | `∀ (A : 𝒰) (O : Ordered A) (l1 : ℒ[A]) (l2 : ℒ[A]), Comparison` | `Comparison.Less` where `l1` comes before `l2`, `Comparison.Equal` where the two are equal, `Comparison.Greater` otherwise (`Ordered`) |
+| N/A | `\min l1 ... ln` | `⨅ l1 ... ln` | `∀ (A : 𝒰) (O : Ordered A) (l1 : ℒ[A]) ... (ln : ℒ[A]), ℒ[A]` | the one of two lists or more that comes first (`Ordered`): `\min l1 l2 l3` is `\min l1 (\min l2 l3)` |
+| N/A | `\max l1 ... ln` | `⨆ l1 ... ln` | `∀ (A : 𝒰) (O : Ordered A) (l1 : ℒ[A]) ... (ln : ℒ[A]), ℒ[A]` | the one of two lists or more that comes last (`Ordered`): `\max l1 l2 l3` is `\max l1 (\max l2 l3)` |
 
 **A sorted list as a set.** Each takes lists sorted by the order of the elements and gives one.
 
-| Operation | Type | What it gives |
-|:---|:---|:---|
-| `List.sorted.insert_if_absent` | `∀ (A : 𝒰) (O : Ordered A) (a : A) (l : ℒ[A]), ℒ[A]` | `a` put in its place in the strictly increasing `l`, and `l` itself where it holds `a`: `4` into `1 :: 3 :: 5 :: []` gives `1 :: 3 :: 4 :: 5 :: []`, `3` gives `1 :: 3 :: 5 :: []` |
-| `List.sorted.remove` | `∀ (A : 𝒰) (O : Ordered A) (a : A) (l : ℒ[A]), ℒ[A]` | `l` without `a` |
-| `List.sorted.union` | `∀ (A : 𝒰) (O : Ordered A) (l : ℒ[A]) (m : ℒ[A]), ℒ[A]` | the elements of `l` or of `m` |
-| `List.sorted.intersection` | `∀ (A : 𝒰) (O : Ordered A) (l : ℒ[A]) (m : ℒ[A]), ℒ[A]` | the elements of both `l` and `m` |
-| `List.sorted.difference` | `∀ (A : 𝒰) (O : Ordered A) (l : ℒ[A]) (m : ℒ[A]), ℒ[A]` | the elements of `l` that are not in `m` |
-| `List.sorted.deduplicate` | `∀ (A : 𝒰) (E : Comparable A) (l : ℒ[A]), ℒ[A]` | `l` with each run of equal neighbors kept once |
+| Operation | Notation | Concealed | Type | What it gives |
+|:---|:---|:---|:---|:---|
+| `List.sorted.insert_if_absent` | N/A | N/A | `∀ (A : 𝒰) (O : Ordered A) (a : A) (l : ℒ[A]), ℒ[A]` | `a` put in its place in the strictly increasing `l`, and `l` itself where it holds `a`: `4` into `1 :: 3 :: 5 :: []` gives `1 :: 3 :: 4 :: 5 :: []`, `3` gives `1 :: 3 :: 5 :: []` |
+| `List.sorted.remove` | N/A | N/A | `∀ (A : 𝒰) (O : Ordered A) (a : A) (l : ℒ[A]), ℒ[A]` | `l` without `a` |
+| `List.sorted.union` | N/A | N/A | `∀ (A : 𝒰) (O : Ordered A) (l1 : ℒ[A]) (l2 : ℒ[A]), ℒ[A]` | the elements of `l1` or of `l2` |
+| `List.sorted.intersection` | N/A | N/A | `∀ (A : 𝒰) (O : Ordered A) (l1 : ℒ[A]) (l2 : ℒ[A]), ℒ[A]` | the elements of both `l1` and `l2` |
+| `List.sorted.difference` | N/A | N/A | `∀ (A : 𝒰) (O : Ordered A) (l1 : ℒ[A]) (l2 : ℒ[A]), ℒ[A]` | the elements of `l1` that are not in `l2` |
+| `List.sorted.deduplicate` | N/A | N/A | `∀ (A : 𝒰) (E : Comparable A) (l : ℒ[A]), ℒ[A]` | `l` with each run of equal neighbors kept once |
 
 **Tests.**
 
-| Operation | Type | What it gives |
-|:---|:---|:---|
-| `List.belongs_to` | `∀ (A : 𝒰) (E : Comparable A) (a : A) (l : ℒ[A]), 𝔹` | whether `a ∈ l`, each element compared with `a` by `==` |
-| `List.test.any` | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), 𝔹` | whether some element of `l` passes `p` |
-| `List.test.all` | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), 𝔹` | whether every element of `l` passes `p` |
-| `List.test.distinct` | `∀ (A : 𝒰) (D : 𝕊ᵈ A) (l : ℒ[A]), 𝔹` | whether no two elements of `l` are related by the equivalence that `==` decides |
-| `List.test.bounded` | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), 𝔹` | whether `l` has at most `n` elements, `n` a binary number (`Nat0.Fast`); it reads no more than `n + 1` elements |
-| `List.test.sorted` | `∀ (A : 𝒰) (O : Ordered A) (l : ℒ[A]), 𝔹` | whether no element of `l` precedes the element before it, in the order of the elements: `true` on `1 :: 2 :: 2 :: 5 :: []`, `false` on `1 :: 3 :: 2 :: []`; it compares each element with the next one only |
-| `List.test.sorted.under` | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), 𝔹` | whether each element of `l` passes `ordering` with the element after it: with `≺` it asks for a strictly increasing list, so it is `false` on `1 :: 2 :: 2 :: 5 :: []` |
-| `List.distinct.insert` | `∀ (A : 𝒰) (D : 𝕊ᵈ A) (a : A) (l : ℒ[A]), ℒ[A]` | `a :: l`, in whatever order `l` is, or `l` itself where it holds an element related to `a`: `4` into `5 :: 1 :: 3 :: []` gives `4 :: 5 :: 1 :: 3 :: []`, `3` gives `5 :: 1 :: 3 :: []` |
+| Operation | Notation | Concealed | Type | What it gives |
+|:---|:---|:---|:---|:---|
+| `List.belongs_to` | N/A | N/A | `∀ (A : 𝒰) (E : Comparable A) (a : A) (l : ℒ[A]), 𝔹` | whether `a ∈ l`, each element compared with `a` by `==` |
+| `Membership.BelongsTo` | `a \in l` | `a ∈ l` | `∀ (A : 𝒰) (a : A) (l : ℒ[A]), 𝒰ₚ` | the proposition that `a` is an element of `l` (`Membership`), which `List.belongs_to` decides |
+| N/A | `a \notin l` | `a ∉ l` | `∀ (A : 𝒰) (a : A) (l : ℒ[A]), 𝒰ₚ` | the proposition that `a` is no element of `l` |
+| `Membership.BelongsTo` | `l \ni a` | `l ∋ a` | `∀ (A : 𝒰) (l : ℒ[A]) (a : A), 𝒰ₚ` | `a ∈ l`, the list written first |
+| N/A | `l \notni a` | `l ∌ a` | `∀ (A : 𝒰) (l : ℒ[A]) (a : A), 𝒰ₚ` | `a ∉ l`, the list written first |
+| `Sized.test.empty` | N/A | N/A | `∀ (A : 𝒰) (l : ℒ[A]), 𝔹` | whether `l` has no element (`Sized`) |
+| `Sized.test.not.empty` | N/A | N/A | `∀ (A : 𝒰) (l : ℒ[A]), 𝔹` | whether `l` has an element (`Sized`) |
+| `List.test.any` | N/A | N/A | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), 𝔹` | whether some element of `l` passes `p` |
+| `List.test.all` | N/A | N/A | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), 𝔹` | whether every element of `l` passes `p` |
+| `List.test.distinct` | N/A | N/A | `∀ (A : 𝒰) (D : 𝕊ᵈ A) (l : ℒ[A]), 𝔹` | whether no two elements of `l` are related by the equivalence that `==` decides |
+| `List.test.bounded` | N/A | N/A | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), 𝔹` | whether `l` has at most `n` elements, `n` a binary number (`Nat0.Fast`); it reads no more than `n + 1` elements |
+| `List.test.sorted` | N/A | N/A | `∀ (A : 𝒰) (O : Ordered A) (l : ℒ[A]), 𝔹` | whether no element of `l` precedes the element before it, in the order of the elements: `true` on `1 :: 2 :: 2 :: 5 :: []`, `false` on `1 :: 3 :: 2 :: []`; it compares each element with the next one only |
+| `List.test.sorted.under` | N/A | N/A | `∀ (A : 𝒰) (ordering : A -> A -> 𝔹) (l : ℒ[A]), 𝔹` | whether each element of `l` passes `ordering` with the element after it: with `≺` it asks for a strictly increasing list, so it is `false` on `1 :: 2 :: 2 :: 5 :: []` |
+| `List.distinct.insert` | N/A | N/A | `∀ (A : 𝒰) (D : 𝕊ᵈ A) (a : A) (l : ℒ[A]), ℒ[A]` | `a :: l`, in whatever order `l` is, or `l` itself where it holds an element related to `a`: `4` into `5 :: 1 :: 3 :: []` gives `4 :: 5 :: 1 :: 3 :: []`, `3` gives `5 :: 1 :: 3 :: []` |
 
-**What the instances are built from.** These fill the instances behind the notations above.
+**What the instances are built from.** These fill the instances behind the notations of the classes.
 
-| Operation | Type | What it gives |
-|:---|:---|:---|
-| `List.equal_to` | `∀ (A : 𝒰) (tester : A -> A -> 𝔹) (l : ℒ[A]) (m : ℒ[A]), 𝔹` | whether `l` and `m` are as long as each other and `tester` passes the elements at each place: `==` on lists |
-| `List.iterator` | `∀ (A : 𝒰), Iterator ℒ[A] A` | the walk of a list by `List.head` and `List.pop` |
-| `List.hash.absorb` | `∀ (A : 𝒰) (S : 𝒰) (Code : 𝒰) (H : Hasher S Code) (absorber : A -> S -> S) (l : ℒ[A]) (s : S), S` | the elements of `l` read into the state `s` by `absorber`, each after a `1` and the end marked by a `0`: `Hash` on lists |
+| Operation | Notation | Concealed | Type | What it gives |
+|:---|:---|:---|:---|:---|
+| `List.equal_to` | N/A | N/A | `∀ (A : 𝒰) (tester : A -> A -> 𝔹) (l1 : ℒ[A]) (l2 : ℒ[A]), 𝔹` | whether `l1` and `l2` are as long as each other and `tester` passes the elements at each place: `==` on lists |
+| `Setoid.Decidable.equal_to` | `l1 == l2` | N/A | `∀ (A : 𝒰) (E : Comparable A) (l1 : ℒ[A]) (l2 : ℒ[A]), 𝔹` | whether the two lists hold equal elements at each place, where the elements have `==`: `List.equal_to` with `==` for `tester` (`Comparable`) |
+| `Setoid.Decidable.not_equal_to` | `l1 =/= l2` | N/A | `∀ (A : 𝒰) (E : Comparable A) (l1 : ℒ[A]) (l2 : ℒ[A]), 𝔹` | whether the two lists differ in length or at some place (`Comparable`) |
+| `List.iterator` | N/A | N/A | `∀ (A : 𝒰), Iterator ℒ[A] A` | the walk of a list by `List.head` and `List.pop` |
+| `List.hash.absorb` | N/A | N/A | `∀ (A : 𝒰) (S : 𝒰) (Code : 𝒰) (H : Hasher S Code) (absorber : A -> S -> S) (l : ℒ[A]) (s : S), S` | the elements of `l` read into the state `s` by `absorber`, each after a `1` and the end marked by a `0`: `Hash` on lists |
+| `Hash.digest` | N/A | N/A | `∀ (A : 𝒰) (S : 𝒰) (Code : 𝒰) (H : Hash A) (hasher : Hasher S Code) (l : ℒ[A]), Code` | the code that the hasher of state `S` gives `l` (`Hash`) |
+| `Into.into` | `l \into B` | `l ▷ B` | `∀ (A : 𝒰) (B : 𝒰) (I : Into ℒ[A] B) (l : ℒ[A]), B` | `l` converted into `B`, for each `B` under "The conversions out of a list" below (`Into`) |
 
 ### Propositions
 
@@ -197,7 +195,7 @@ A proposition is a statement about a list. It computes nothing: a law proves it,
 | `List.Proposition.Any` | `∀ (A : 𝒰) (P : A -> 𝒰ₚ) (l : ℒ[A]), 𝒰ₚ` | some element of `l` has the property `P` | `List.test.any` |
 | `List.Proposition.All` | `∀ (A : 𝒰) (P : A -> 𝒰ₚ) (l : ℒ[A]), 𝒰ₚ` | every element of `l` has the property `P` | `List.test.all` |
 | `List.Proposition.Sorted` | `∀ (A : 𝒰) (R : A -> A -> 𝒰ₚ) (l : ℒ[A]), 𝒰ₚ` | every element of `l` stands in `R` to each element after it: strictly increasing for the relation of an order, non-decreasing for its reflexive closure | `List.test.sorted` for the non-decreasing list, `List.test.sorted.under` for an order given as a test |
-| `List.Proposition.Precedes` | `∀ (A : 𝒰) (R : A -> A -> 𝒰ₚ) (l : ℒ[A]) (m : ℒ[A]), 𝒰ₚ` | `l` comes before `m` in the order `R`, read element by element: the statement that `List.precedes` decides | `List.precedes` |
+| `List.Proposition.Precedes` | `∀ (A : 𝒰) (R : A -> A -> 𝒰ₚ) (l1 : ℒ[A]) (l2 : ℒ[A]), 𝒰ₚ` | `l1` comes before `l2` in the order `R`, read element by element: the statement that `List.precedes` decides | `List.precedes` |
 
 ### Instances
 

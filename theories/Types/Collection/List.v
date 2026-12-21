@@ -830,14 +830,11 @@ Fixpoint while {A : \Universe} (p : A -> \Bool) (l : \List[A]) : \List[A] :=
 
 End drop. (* List.drop *)
 
-Module split. (* List.split *)
-
-(* List.split.index *)
+(* The first [n] elements of [l], and the rest of it. *)
+(* List.split *)
 (* [\forall {A : \Universe}, \Nat0.Fast -> \List[A] -> \List[A] \Product \List[A]] *)
-Definition index := \fun {A : \Universe} (n : \Nat0.Fast) (l : \List[A]) .
+Definition split := \fun {A : \Universe} (n : \Nat0.Fast) (l : \List[A]) .
   ((take n l) \product (drop n l)).
-
-End split. (* List.split *)
 
 Module repeat. (* List.repeat *)
 
@@ -2975,7 +2972,7 @@ Proof.
     let proof split := joined (f a) (l' \bind f).
     divide et impera.
     + intro h.
-      modus aequans split, h |- d.
+      modus aequans &split, h |- d.
       match d with | here | later end.
       * exists a.
         ipso (((refl a) \disj _) \conj here).
@@ -2990,9 +2987,9 @@ Proof.
       leibniz (membership1.case.recurrence a' a l') in m.
       match m with | e | m' end.
       * leibniz e in n.
-        ipso (modus aequans split, (n \disj _)).
+        ipso (modus aequans &split, (n \disj _)).
       * let proof facto
-          := modus aequans split,
+          := modus aequans &split,
               (_ \disj (modus aequans IH, (Exists.introduction a' (m' \conj n)))).
         ipso facto.
 Qed.
@@ -5485,7 +5482,7 @@ Proof.
     - intros m r.
       quod idem est.
     - intros m r.
-      leibniz (symm (split m m)) in |- *.
+      leibniz (symm (&split m m)) in |- *.
       leibniz
         -> (IH (m \add m) r),
         -> (Nat.Law.multiplication.left.distributivity.over.addition
@@ -5495,12 +5492,12 @@ Proof.
                       (b \into \Nat) (b \into \Nat))) in |- *.
       quod idem est.
     - intros m r.
-      leibniz (symm (split m m)) in |- *.
+      leibniz (symm (&split m m)) in |- *.
       leibniz (IH (m \add m) (repeat.nat m a ++ r)) in |- *.
       leibniz (symm (concatenation.associativity
                       (repeat.nat ((b \into \Nat) \mul (m \add m)) a)
                       (repeat.nat m a) r)) in |- *.
-      leibniz (symm (split ((b \into \Nat) \mul (m \add m)) m)) in |- *.
+      leibniz (symm (&split ((b \into \Nat) \mul (m \add m)) m)) in |- *.
       leibniz (Nat.Law.multiplication.left.distributivity.over.addition
                 (b \into \Nat) m m) in |- *.
       leibniz (Nat.Law.addition.commutativity

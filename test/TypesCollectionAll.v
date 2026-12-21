@@ -278,8 +278,8 @@ Example types_collection_all_delivers_list_setting_independence
       ~ (i = j) -> List.get j (List.set i b l) = List.get j l
   := @List.Law.setting.independence.
 
-Example types_collection_all_computes_list_split_at
-  : List.split.index 2%nat0_fast_decimal (7%n0 :: 8%n0 :: 9%n0 :: [])%list
+Example types_collection_all_computes_list_split
+  : List.split 2%nat0_fast_decimal (7%n0 :: 8%n0 :: 9%n0 :: [])%list
     = ((7%n0 :: 8%n0 :: [])%list \product (9%n0 :: [])%list)
   := Identity.reflexivity _.
 

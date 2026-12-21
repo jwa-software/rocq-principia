@@ -583,9 +583,9 @@ Example types_all_delivers_get
   : Option Bool
   := List.get Nat0.Fast.Zero (List.Cons true List.Nil).
 
-Example types_all_delivers_split_at
+Example types_all_delivers_split
   : List Bool \Product List Bool
-  := List.split.index 1%nat0_fast (List.Cons true (List.Cons false List.Nil)).
+  := List.split 1%nat0_fast (List.Cons true (List.Cons false List.Nil)).
 
 Example types_all_delivers_repeat
   : List Bool
