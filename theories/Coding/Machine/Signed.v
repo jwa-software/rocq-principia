@@ -878,7 +878,7 @@ Module Law1. (* Signed.Model.Law *)
 Lemma half_boundedness
   : ((half \into \Nat0.Fast) < (modulus \into \Nat0.Fast))%nat0_fast.
 Proof.
-  unfold Nat0.Fast.LessThan in |- *.
+  unfold Nat0.Fast.Proposition.LessThan in |- *.
   exists half.
   ipso (symm (congru (\into \Nat0.Fast), W.Law.modulus.specification)).
 Qed.
@@ -2160,10 +2160,10 @@ Proof.
     leibniz left in sp.
     match (Ordered.trichotomy (p \into \Nat0.Fast) (half \into \Nat0.Fast)) with
     | below | rest end.
-    + unfold Nat0.Fast.LessThanOrEqualTo in |- *.
+    + unfold Nat0.Fast.Proposition.LessThanOrEqualTo in |- *.
       disj _, below.
     + match rest with | same | above end.
-      * unfold Nat0.Fast.LessThanOrEqualTo in |- *.
+      * unfold Nat0.Fast.Proposition.LessThanOrEqualTo in |- *.
         disj same, _.
       * lemma double : ((half \into \Nat0.Fast) \add (half \into \Nat0.Fast) = (modulus \into \Nat0.Fast)).
         {
@@ -2318,7 +2318,7 @@ Proof.
   leibniz (symm (Nat0.Fast.Law.conversion.from.nat.fast.computation k)) in ek.
   lemma kbelow : ((k \into \Nat0.Fast) < (modulus \into \Nat0.Fast))%nat0_fast.
   {
-    unfold Nat0.Fast.LessThan in |- *.
+    unfold Nat0.Fast.Proposition.LessThan in |- *.
     exists p.
     leibniz (symm (Nat0.Fast.Law.conversion.from.nat.fast.computation p)) in |- *.
     leibniz (Nat0.Fast.Law.addition.commutativity (k \into \Nat0.Fast) (p \into \Nat0.Fast)) in |- *.
@@ -2465,7 +2465,7 @@ Proof.
   {
     lemma nothing : (0 < (half \into \Nat0.Fast))%nat0_fast.
     {
-      unfold Nat0.Fast.LessThan in |- *.
+      unfold Nat0.Fast.Proposition.LessThan in |- *.
       exists half.
       quod idem est.
     }
@@ -2495,7 +2495,7 @@ Proof.
     + ipso origin.
     + lemma bounded : ((q \into \Nat0.Fast) <= (half \into \Nat0.Fast))%nat0_fast.
       {
-        unfold Nat0.Fast.LessThanOrEqualTo in |- *.
+        unfold Nat0.Fast.Proposition.LessThanOrEqualTo in |- *.
         disj _, b.
       }
       ipso (interpretation2.retraction.negative q bounded).
@@ -2550,7 +2550,7 @@ Proof.
   {
     lemma nothing : (0 < (half \into \Nat0.Fast))%nat0_fast.
     {
-      unfold Nat0.Fast.LessThan in |- *.
+      unfold Nat0.Fast.Proposition.LessThan in |- *.
       exists half.
       quod idem est.
     }
@@ -2582,7 +2582,7 @@ Proof.
           match r with | same | smaller end.
           - leibniz same in b.
             ipso b.
-          - unfold Nat0.Fast.LessThanOrEqualTo in |- *.
+          - unfold Nat0.Fast.Proposition.LessThanOrEqualTo in |- *.
             ipso (_ \disj (Closure.Reflexive.Law.left.absorption b smaller)).
         }
         ipso (interpretation2.retraction.negative q bounded).
@@ -2626,7 +2626,7 @@ Proof.
   {
     lemma nothing : (0 < (half \into \Nat0.Fast))%nat0_fast.
     {
-      unfold Nat0.Fast.LessThan in |- *.
+      unfold Nat0.Fast.Proposition.LessThan in |- *.
       exists half.
       quod idem est.
     }
@@ -2723,7 +2723,7 @@ Proof.
       + ipso origin.
       + lemma bounded : ((q \into \Nat0.Fast) <= (half \into \Nat0.Fast))%nat0_fast.
         {
-          unfold Nat0.Fast.LessThanOrEqualTo in |- *.
+          unfold Nat0.Fast.Proposition.LessThanOrEqualTo in |- *.
           ipso (_ \disj (Closure.Reflexive.Law.left.absorption b r)).
         }
         ipso (interpretation2.retraction.negative q bounded).
@@ -2759,7 +2759,7 @@ Proof.
   leibniz (Bin.Signed.Law.conversion.from.nat.fast.computation d) in e.
   lemma bounded : ((d \into \Nat0.Fast) <= (half \into \Nat0.Fast))%nat0_fast.
   {
-    unfold Nat0.Fast.LessThanOrEqualTo in |- *.
+    unfold Nat0.Fast.Proposition.LessThanOrEqualTo in |- *.
     disj _, r.
   }
   lemma facto
@@ -2872,7 +2872,7 @@ Module strict. (* Signed.Model.Law.order.strict *)
 Theorem specification
   : \forall (x : T) (y : T),
       LessThan x y
-      \Biconditional Bin.Signed.LessThan (x \into Bin.Signed) (y \into Bin.Signed).
+      \Biconditional Bin.Signed.Proposition.LessThan (x \into Bin.Signed) (y \into Bin.Signed).
 Proof.
   intros x y.
   divide et impera.
@@ -3166,7 +3166,7 @@ Proof.
     leibniz (symm sum) in one.
     mutatis mutandis (\Nat0.Fast -> \Nat0), (\Nat.Fast -> \Nat) in one.
     ex (Nat0.Law.order.strict.irreflexivity _ one) quodlibet.
-  - unfold Bin.Signed.LessThan in |- *.
+  - unfold Bin.Signed.Proposition.LessThan in |- *.
     exists q.
     quod idem est.
 Qed.
@@ -3901,7 +3901,7 @@ Proof.
     ipso (interpretation.retraction.negative p b).
   - lemma small : (0 < (half \into \Nat0.Fast))%nat0_fast.
     {
-      unfold Nat0.Fast.LessThan in |- *.
+      unfold Nat0.Fast.Proposition.LessThan in |- *.
       exists half.
       quod idem est.
     }
@@ -4458,7 +4458,7 @@ Proof.
   }
   lemma modulus_below : ((modulus \into Bin.Signed) < (beyond \into Bin.Signed))%b.
   {
-    unfold Bin.Signed.LessThan in |- *.
+    unfold Bin.Signed.Proposition.LessThan in |- *.
     exists half.
     ipso beyond.specification.
   }
@@ -4611,7 +4611,7 @@ Proof.
   leibniz maximum.specification in max_below.
   lemma modulus_below : ((modulus \into Bin.Signed) < (beyond \into Bin.Signed))%b.
   {
-    unfold Bin.Signed.LessThan in |- *.
+    unfold Bin.Signed.Proposition.LessThan in |- *.
     exists half.
     ipso beyond.specification.
   }

@@ -14,13 +14,13 @@ Back to [The tactic language](../tactic.md).
 ## Before and after
 
 ```
-Example prime : Nat0.Prime 97%n0.
+Example prime : Nat0.Proposition.Prime 97%n0.
 Proof.
 ```
 
 ```
   ============================
-  Nat0.Prime 97
+  Nat0.Proposition.Prime 97
 ```
 
 Without the tactic, the proof names the law, its argument and the proof of the test:
@@ -40,10 +40,10 @@ The goal is closed. The law is:
 ```
 Nat0.Fast.Law.conversion.primality.reflection
      : forall n : Nat0,
-       Nat0.Fast.test.prime (n \into Nat0.Fast.T) = true <-> Nat0.Prime n
+       Nat0.Fast.test.prime (n \into Nat0.Fast.T) = true <-> Nat0.Proposition.Prime n
 ```
 
-- The right side of the law, `Nat0.Prime n`, is the goal for `n` = 97.
+- The right side of the law, `Nat0.Proposition.Prime n`, is the goal for `n` = 97.
 - The left side is then the test of 97. It converts 97 into a binary number and tests that number, and it computes to `true`.
 
 ---
@@ -52,7 +52,7 @@ Nat0.Fast.Law.conversion.primality.reflection
 
 ```
   ============================
-  ~ Nat0.Prime 91
+  ~ Nat0.Proposition.Prime 91
 ```
 
 Without the tactic:
@@ -63,7 +63,7 @@ Without the tactic:
   ex e quodlibet.
 ```
 
-`per reflexionem Nat0.Fast.Law.conversion.primality.reflection.` closes this goal in one line. The test of 91 computes to `false`. From `Nat0.Prime 91` the law gives `false = true`, which is impossible.
+`per reflexionem Nat0.Fast.Law.conversion.primality.reflection.` closes this goal in one line. The test of 91 computes to `false`. From `Nat0.Proposition.Prime 91` the law gives `false = true`, which is impossible.
 
 ---
 
@@ -73,7 +73,7 @@ A law of reflection is a biconditional. Its left side is the test, and its right
 
 | Left side | Example |
 |:---|:---|
-| `f x = true` | `Nat0.Law.primality.reflection : forall n : Nat0, Nat0.test.prime n = true <-> Nat0.Prime n` |
+| `f x = true` | `Nat0.Law.primality.reflection : forall n : Nat0, Nat0.test.prime n = true <-> Nat0.Proposition.Prime n` |
 | `Assert (f x)` | `List.Law.membership.reflection : forall (A : Type) (C : Comparable A) (a : A) (l : List A), Assert (List.belongs_to a l) <-> a \in l` |
 
 The tactic computes the left side:
@@ -93,30 +93,30 @@ A line names the law in one of these forms:
 
 | Line | Goal | The law |
 |:---|:---|:---|
-| `per reflexionem Nat0.Law.primality.reflection.` | `Nat0.Prime 97` | A law by its name. The goal gives the values of its variables. |
-| `per reflexionem (Nat0.Law.primality.reflection 97%n0).` | `Nat0.Prime 97` | A law with its arguments, in parentheses. |
+| `per reflexionem Nat0.Law.primality.reflection.` | `Nat0.Proposition.Prime 97` | A law by its name. The goal gives the values of its variables. |
+| `per reflexionem (Nat0.Law.primality.reflection 97%n0).` | `Nat0.Proposition.Prime 97` | A law with its arguments, in parentheses. |
 | <code>per reflexionem r.</code> | `P 7%n0`, with `r : forall n : Nat0, Nat0.test.prime n = true <-> P n` in the context | An item of the context. |
-| `per reflexionem (Ordered.reflection (A := Nat0)).` | `Nat0.LessThan 3 5` | A law for each type with an instance of `Ordered`, with the type named, since its right side `R m n` does not tell it. The tactic finds the instance of `Nat0`. |
+| `per reflexionem (Ordered.reflection (A := Nat0)).` | `Nat0.Proposition.LessThan 3 5` | A law for each type with an instance of `Ordered`, with the type named, since its right side `R m n` does not tell it. The tactic finds the instance of `Nat0`. |
 | `per reflexionem Tree.Avl.Law.order.reflection.` | `Tree.Avl.Proposition.Ordered R Tree.Avl.Leaf`, with `o : Ordered R` in the context | A law that takes an instance of a class. The tactic finds `o` in the context. |
-| `per reflexionem Nat0.Law.divisibility.reflection.` | `Nat0.Even 90` | The right side of the law is `Nat0.Divides d n`. `Nat0.Even 90` computes to `Nat0.Divides 2 90`. |
+| `per reflexionem Nat0.Law.divisibility.reflection.` | `Nat0.Proposition.Even 90` | The right side of the law is `Nat0.Proposition.Divides d n`. `Nat0.Proposition.Even 90` computes to `Nat0.Proposition.Divides 2 90`. |
 
 The laws of the library are named `reflection`: the tests of the numbers, the membership of each collection, etc. Some of them:
 
 | Law | Goals that it closes |
 |:---|:---|
-| `Nat0.Fast.Law.conversion.primality.reflection` | `Nat0.Prime 97`, `\neg Nat0.Prime 91` |
-| `Nat0.Law.divisibility.reflection` | `Nat0.Divides 7 91`, `\neg Nat0.Divides 7 90` |
-| `Nat0.Law.coprimality.reflection` | `Nat0.CoprimeTo 9 10` |
-| `Nat0.Law.parity.even.reflection` | `Nat0.Even 90` |
+| `Nat0.Fast.Law.conversion.primality.reflection` | `Nat0.Proposition.Prime 97`, `\neg Nat0.Proposition.Prime 91` |
+| `Nat0.Law.divisibility.reflection` | `Nat0.Proposition.Divides 7 91`, `\neg Nat0.Proposition.Divides 7 90` |
+| `Nat0.Law.coprimality.reflection` | `Nat0.Proposition.Coprime 9 10` |
+| `Nat0.Law.parity.even.reflection` | `Nat0.Proposition.Even 90` |
 | `List.Law.membership.reflection` | `2%n0 \in (1%n0 :: 2%n0 :: 3%n0 :: [])%list`, `5%n0 \notin (1%n0 :: 2%n0 :: 3%n0 :: [])%list` |
 | `Comparable.Law.equality.reflection` | `Comparison.Less = Comparison.Less`, `\neg (Comparison.Less = Comparison.Equal)` |
 | `Sized.Law.empty.reflection` | `\cardinality ([] : \List[Nat0])%list = 0%nat0_fast` |
-| `Tree.Avl.Law.order.reflection` | `Tree.Avl.Proposition.Ordered Nat0.LessThan (Tree.Avl.insert 2%n0 Tree.Avl.Leaf)` |
+| `Tree.Avl.Law.order.reflection` | `Tree.Avl.Proposition.Ordered Nat0.Proposition.LessThan (Tree.Avl.insert 2%n0 Tree.Avl.Leaf)` |
 
 - `Comparable.Law.equality.reflection` reflects the equality of every type with an instance of `Comparable`.
-- `Nat0.Prime` has two laws. `Nat0.Fast.Law.conversion.primality.reflection` tests on a binary number; `Nat0.Law.primality.reflection` tests in `Nat0`, which is unary. See [Limits](#limits).
+- `Nat0.Proposition.Prime` has two laws. `Nat0.Fast.Law.conversion.primality.reflection` tests on a binary number; `Nat0.Law.primality.reflection` tests in `Nat0`, which is unary. See [Limits](#limits).
 - A law that takes an instance of a class needs one: for `a \in (a :: [])%list` with `a : A` and `A` a variable, `per reflexionem List.Law.membership.reflection.` gives `per reflexionem: the law does not reflect the goal`.
-- After a `;`, the tactic treats each goal by itself: `divide et impera; per reflexionem Nat0.Fast.Law.conversion.primality.reflection.` closes `Nat0.Prime 5 \Conjunction (\neg Nat0.Prime 6)`.
+- After a `;`, the tactic treats each goal by itself: `divide et impera; per reflexionem Nat0.Fast.Law.conversion.primality.reflection.` closes `Nat0.Proposition.Prime 5 \Conjunction (\neg Nat0.Proposition.Prime 6)`.
 
 ---
 
@@ -126,12 +126,12 @@ The laws of the library are named `reflection`: the tests of the numbers, the me
 
 | Goal | After the line | Reason |
 |:---|:---|:---|
-| `Nat0.Prime 97` | The goal is closed. | The test computes to `true`. |
-| `Nat0.Prime 91` | The goal stays. | The statement is false. |
-| `Nat0.Prime n`, with `n : Nat0` in the context | The goal stays. | The test does not compute to `true` or to `false`. |
-| `Nat0.Prime 5 /\ Nat0.Prime 7` | The goal stays. | The law does not reflect the goal. |
+| `Nat0.Proposition.Prime 97` | The goal is closed. | The test computes to `true`. |
+| `Nat0.Proposition.Prime 91` | The goal stays. | The statement is false. |
+| `Nat0.Proposition.Prime n`, with `n : Nat0` in the context | The goal stays. | The test does not compute to `true` or to `false`. |
+| `Nat0.Proposition.Prime 5 /\ Nat0.Proposition.Prime 7` | The goal stays. | The law does not reflect the goal. |
 
-After a `;`, the tactic treats each goal by itself: `divide et impera; per reflexionem? Nat0.Fast.Law.conversion.primality.reflection.` on `Nat0.Prime 5 \Conjunction Nat0.Prime n` closes `Nat0.Prime 5` and leaves `Nat0.Prime n`.
+After a `;`, the tactic treats each goal by itself: `divide et impera; per reflexionem? Nat0.Fast.Law.conversion.primality.reflection.` on `Nat0.Proposition.Prime 5 \Conjunction Nat0.Proposition.Prime n` closes `Nat0.Proposition.Prime 5` and leaves `Nat0.Proposition.Prime n`.
 
 ---
 
@@ -185,20 +185,20 @@ Qed.
 
 | Line | Goal | Message |
 |:---|:---|:---|
-| `per reflexionem Nat0.Fast.Law.conversion.primality.reflection.` | `Nat0.Prime 91` | `per reflexionem: the statement is false` |
-| `per reflexionem Nat0.Fast.Law.conversion.primality.reflection.` | `~ Nat0.Prime 97` | `per reflexionem: the statement is true, so its negation is not provable` |
-| `per reflexionem Nat0.Fast.Law.conversion.primality.reflection.` | `Nat0.Prime n`, with `n : Nat0` in the context | `per reflexionem: the test does not compute to true or to false` |
-| `per reflexionem Nat0.Law.coprimality.reflection.` | `Nat0.Prime 97` | `per reflexionem: the law does not reflect the goal` |
-| `per reflexionem Nat0.Law.addition.commutativity.` | `Nat0.Prime 97` | `per reflexionem: the law is not a biconditional` |
+| `per reflexionem Nat0.Fast.Law.conversion.primality.reflection.` | `Nat0.Proposition.Prime 91` | `per reflexionem: the statement is false` |
+| `per reflexionem Nat0.Fast.Law.conversion.primality.reflection.` | `~ Nat0.Proposition.Prime 97` | `per reflexionem: the statement is true, so its negation is not provable` |
+| `per reflexionem Nat0.Fast.Law.conversion.primality.reflection.` | `Nat0.Proposition.Prime n`, with `n : Nat0` in the context | `per reflexionem: the test does not compute to true or to false` |
+| `per reflexionem Nat0.Law.coprimality.reflection.` | `Nat0.Proposition.Prime 97` | `per reflexionem: the law does not reflect the goal` |
+| `per reflexionem Nat0.Law.addition.commutativity.` | `Nat0.Proposition.Prime 97` | `per reflexionem: the law is not a biconditional` |
 
 ---
 
 ## Limits
 
-- **The time is the time of the test.** The tactic computes the test once, and `Qed` computes it once more. `Nat0.Fast.Law.conversion.primality.reflection` tests on a binary number and tries only the divisors `d` with `d \mul d <= n`: on `Nat0.Prime 65537%n0` the tactic takes less than half a second. `Nat0.Law.primality.reflection` tests in `Nat0`, which is unary, and tries every divisor: with it, `Nat0.Prime 97%n0` takes a part of a second, and `Nat0.Prime 997%n0` does not end in a minute.
-- **A test on a variable does not compute.** For `Nat0.Prime n` with `n` a variable, the test stays as it is. Give `n` its values first, by `match`.
-- **The goal is one statement, or one statement under one `~`.** The tactic does not take `Nat0.Prime 5 \Conjunction Nat0.Prime 7` or `\neg \neg Nat0.Prime 5` apart. For both the message is `per reflexionem: the law does not reflect the goal`.
-- **The goal may be written with another name.** With `Definition Dozens (n : \Nat0) : \Prop := Nat0.Divides 12%n0 n.`, `per reflexionem Nat0.Law.divisibility.reflection.` closes `Dozens 144`, which computes to `Nat0.Divides 12 144`.
+- **The time is the time of the test.** The tactic computes the test once, and `Qed` computes it once more. `Nat0.Fast.Law.conversion.primality.reflection` tests on a binary number and tries only the divisors `d` with `d \mul d <= n`: on `Nat0.Proposition.Prime 65537%n0` the tactic takes less than half a second. `Nat0.Law.primality.reflection` tests in `Nat0`, which is unary, and tries every divisor: with it, `Nat0.Proposition.Prime 97%n0` takes a part of a second, and `Nat0.Proposition.Prime 997%n0` does not end in a minute.
+- **A test on a variable does not compute.** For `Nat0.Proposition.Prime n` with `n` a variable, the test stays as it is. Give `n` its values first, by `match`.
+- **The goal is one statement, or one statement under one `~`.** The tactic does not take `Nat0.Proposition.Prime 5 \Conjunction Nat0.Proposition.Prime 7` or `\neg \neg Nat0.Proposition.Prime 5` apart. For both the message is `per reflexionem: the law does not reflect the goal`.
+- **The goal may be written with another name.** With `Definition Dozens (n : \Nat0) : \Prop := Nat0.Proposition.Divides 12%n0 n.`, `per reflexionem Nat0.Law.divisibility.reflection.` closes `Dozens 144`, which computes to `Nat0.Proposition.Divides 12 144`.
 
 ---
 

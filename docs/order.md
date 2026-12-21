@@ -60,8 +60,8 @@ Definition asymmetry_of_strings
 ## Order.Partial
 
 - **The problem.** Some values are comparable and some are not. `2` divides `6`, and neither of `2` and `3` divides the other. A proof about such a relation still chains facts and still closes `x = y` from two bounds; it needs a name for exactly that much.
-- **The class.** `Order.Partial R` holds `Order.Pre R` and `Antisymmetric R`, so `Reflexive R` and `Transitive R` come through the preorder. "Divides" on `Nat0`, `Nat0.Divides`, is one.
-- **What it does not say.** That two values compare. `Nat0.Divides` has no `Total` instance, so a proof by the two cases "`x` divides `y`, or `y` divides `x`" is not available.
+- **The class.** `Order.Partial R` holds `Order.Pre R` and `Antisymmetric R`, so `Reflexive R` and `Transitive R` come through the preorder. "Divides" on `Nat0`, `Nat0.Proposition.Divides`, is one.
+- **What it does not say.** That two values compare. `Nat0.Proposition.Divides` has no `Total` instance, so a proof by the two cases "`x` divides `y`, or `y` divides `x`" is not available.
 
 ---
 
@@ -92,7 +92,7 @@ Definition asymmetry_of_strings
 ## Closure.Reflexive
 
 - **The problem.** A strict order gives `<`, and a proof keeps needing `<=` beside it: `n <= n` holds where `n < n` does not. Defining `<=` for each order and proving its laws there repeats one argument once per order.
-- **The definition.** `Closure.Reflexive R x y`, in `theories/Relation/Closure.v`, is `x = y \Disjunction R x y`: `R` with every value put below itself. Every ordered type defines its `<=` so: `Nat0.LessThanOrEqualTo` is `Closure.Reflexive Nat0.LessThan`.
+- **The definition.** `Closure.Reflexive R x y`, in `theories/Relation/Closure.v`, is `x = y \Disjunction R x y`: `R` with every value put below itself. Every ordered type defines its `<=` so: `Nat0.Proposition.LessThanOrEqualTo` is `Closure.Reflexive Nat0.Proposition.LessThan`.
 - **What it gives.** The closure of a strict partial order is an `Order.Partial`, and the closure of a strict total order is an `Order.Total`, each by an instance. The laws that mix `<` and `<=`, such as `Closure.Reflexive.Law.left.absorption`, which gives `l < n` from `l <= m` and `m < n`, stand in the same file and serve every ordered type.
 - **What it does not say.** That `R` is an order. Each law asks only for the properties of `R` it uses.
 
@@ -116,7 +116,7 @@ Definition asymmetry_of_strings
 - **What an instance gives.** The `<=` of the type, which is `Closure.Reflexive R`; the tests built once on `precedes` for every ordered type: `Ordered.precedes_or_equal_to`, `Ordered.succeeds`, `Ordered.succeeds_or_equal_to`, and `Ordered.compare`, which answers `Comparison.Less`, `Comparison.Equal` or `Comparison.Greater` from `==` and `precedes`; and the `Ordered.min` and the `Ordered.max` of two values.
 - **In a proof.** A computed answer becomes a proposition through the laws: `Ordered.reflection 3 5` states `(3 \precedes 5) = true \Biconditional 3 < 5`, and the left side holds by computation. `Ordered.Law.order.reflection` does the same for `precedes_or_equal_to` and `<=`.
 - **Written as operations.** For every ordered type, `m <=> n` is `Ordered.compare m n`; `m \precedes n`, `m \precedes_or_equal_to n`, `m \succeeds n` and `m \succeeds_or_equal_to n` are the four tests, words because `<` and `<=` are the propositions; and `\max l m n` and `\min l m n` take the greatest and the least of two or more values. Each operation by itself is in parentheses, `(<=>)`, `(\precedes)`, `(\max)`. Rocq prints them so, and outside `Ordered.v` they are written only so: `(2 <=> 3)%n0` is `Comparison.Less`, `(\max 4 9 2)%n0` is `9%n0`.
-- **What it does not say.** Anything of an order that is not total: `Nat0.Divides` has no `Ordered` instance, since `2` and `3` do not compare. And a type built from others is ordered only through theirs: a list is ordered where its elements are, and so is `Menge.Ordered`, as the list of its elements; the other sorted containers, such as `Map.Avl`, have no order.
+- **What it does not say.** Anything of an order that is not total: `Nat0.Proposition.Divides` has no `Ordered` instance, since `2` and `3` do not compare. And a type built from others is ordered only through theirs: a list is ordered where its elements are, and so is `Menge.Ordered`, as the list of its elements; the other sorted containers, such as `Map.Avl`, have no order.
 
 ---
 

@@ -125,7 +125,7 @@ Example types_number_binary_all_delivers_bin_signed_conversion_subtraction
 Example types_number_binary_all_delivers_bin_signed_conversion_reflexive_order
   : forall (x : Bin.Signed) (y : Bin.Signed),
       (x <= y)%b
-      <-> Integer.LessThanOrEqualTo (x \into \Integer) (y \into \Integer)
+      <-> Integer.Proposition.LessThanOrEqualTo (x \into \Integer) (y \into \Integer)
   := Bin.Signed.Law.conversion.reflexive.order.
 
 Example types_number_binary_all_delivers_bin_signed_conversion_minimum

@@ -198,7 +198,7 @@ In the state `m, n, k : Nat`, `e : m = n`, `h : Nat.add n k = k`, with the goal 
 | `leibniz (symm e) in s.` | `s := Nat.add n n : Nat` is a local definition | `leibniz: s is a local definition, which leibniz does not rewrite` |
 | `leibniz e.` | No place | `Syntax error: ',' or 'in' expected (in [ltac2_expr]).` |
 | <code>leibniz e at 1 in &#124;- *.</code> | `leibniz` has no `at` | `Syntax error: ',' or 'in' expected (in [ltac2_expr]).` |
-| <code>leibniz l in &#124;- *.</code> | `l : Nat.LessThan m n` | `leibniz: l proves (Nat.LessThan m n), which is not an equation` |
+| <code>leibniz l in &#124;- *.</code> | `l : Nat.Proposition.LessThan m n` | `leibniz: l proves (Nat.Proposition.LessThan m n), which is not an equation` |
 | <code>leibniz e in &#124;- *.</code> | `P : Nat -> Type`, `Q : forall k : Nat, P k -> Prop`, `p : P m`, and the goal is `Q m p`. `Q n p` is not a statement, because `p` is not a `P n` | `leibniz: putting n for m in the goal does not give a well-typed statement` |
 | <code>leibniz? e, e in &#124;- *.</code> | The goal is `Nat.add k k = k` | `leibniz?: neither m nor n occurs in the goal` |
 | <code>leibniz? e, e in h &#124;- *.</code> | The goal is `Nat.add k m = m`. `h` contains only `n`, and the goal contains only `m` | `leibniz?: m does not occur in h, and n does not occur in the goal` |
@@ -234,4 +234,4 @@ The header of [`theories/Tactic/LEIBNIZ.v`](../../theories/Tactic/LEIBNIZ.v).
 
 ---
 
-*Last revision: 2026-12-19*
+*Last revision: 2026-12-21*

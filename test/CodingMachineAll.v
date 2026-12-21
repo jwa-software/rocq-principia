@@ -3545,7 +3545,7 @@ Example coding_machine_all_delivers_f32_comparison_totalOrder_agreement
   : forall (x : F32) (y : F32) (qx : Rational.Rational) (qy : Rational.Rational),
       x \into Option \Rational = Some qx
       -> y \into Option \Rational = Some qy
-      -> Rational.Rational.LessThan qx qy
+      -> Rational.Rational.Proposition.LessThan qx qy
       -> F32.totalOrder.LessThan x y
   := F32.Law.comparison.totalOrder.agreement.
 
@@ -3554,7 +3554,7 @@ Example coding_machine_all_delivers_f32_comparison_totalOrder_monotonicity
       x \into Option \Rational = Some qx
       -> y \into Option \Rational = Some qy
       -> F32.totalOrder.LessThan x y
-      -> Rational.Rational.LessThan qx qy \/ (F32.test.zero x = true /\ F32.test.zero y = true)
+      -> Rational.Rational.Proposition.LessThan qx qy \/ (F32.test.zero x = true /\ F32.test.zero y = true)
   := F32.Law.comparison.totalOrder.monotonicity.
 
 Example coding_machine_all_delivers_f32_comparison_totalOrder_nan_positive

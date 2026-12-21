@@ -502,7 +502,7 @@ Definition precedes := \fun (x1 : Date) (x2 : Date) .
 (* Date.Precedes *)
 (* [Date -> Date -> \Prop] *)
 Definition Precedes := \fun (x1 : Date) (x2 : Date) .
-  Product.Proposition.Precedes Nat.Fast.LessThan (Product.Proposition.Precedes Month.Precedes Nat.Fast.LessThan)
+  Product.Proposition.Precedes Nat.Fast.Proposition.LessThan (Product.Proposition.Precedes Month.Precedes Nat.Fast.Proposition.LessThan)
     ((year x1) \product ((month x1) \product (day x1)))
     ((year x2) \product ((month x2) \product (day x2))).
 
@@ -1896,7 +1896,7 @@ Proof.
     {
       leibniz (symm restored) in before.
       match before with | j e end.
-      unfold Nat0.Fast.LessThan in |- *.
+      unfold Nat0.Fast.Proposition.LessThan in |- *.
       exists j.
       leibniz (Nat0.Fast.Law.addition.associativity c s (Nat0.Fast.Positive j)) in e.
       match (Nat0.Fast.Law.addition.cancellativity c (s \add Nat0.Fast.Positive j)
@@ -1948,7 +1948,7 @@ Proof.
     - match s with | k e end.
       lemma facto : (d \into \Nat0.Fast) < (year's2.days y \into \Nat0.Fast).
       {
-        unfold Nat0.Fast.LessThan in |- *.
+        unfold Nat0.Fast.Proposition.LessThan in |- *.
         exists k.
         ipso (congru (\into \Nat0.Fast), e).
       }
@@ -1956,7 +1956,7 @@ Proof.
   }
   lemma earlier : Nat0.Fast.sub.saturating (d \into \Nat0.Fast) 1%nat0_fast_decimal < (d \into \Nat0.Fast).
   {
-    unfold Nat0.Fast.LessThan in |- *.
+    unfold Nat0.Fast.Proposition.LessThan in |- *.
     exists 1.
     ipso (year.antecedence.restoration d).
   }
@@ -1989,7 +1989,7 @@ Proof.
     - match s with | k e end.
       lemma facto : (d \into \Nat0.Fast) < (month's1.days y m \into \Nat0.Fast).
       {
-        unfold Nat0.Fast.LessThan in |- *.
+        unfold Nat0.Fast.Proposition.LessThan in |- *.
         exists k.
         ipso (congru (\into \Nat0.Fast), e).
       }
@@ -1997,7 +1997,7 @@ Proof.
   }
   lemma earlier : Nat0.Fast.sub.saturating (d \into \Nat0.Fast) 1%nat0_fast_decimal < (d \into \Nat0.Fast).
   {
-    unfold Nat0.Fast.LessThan in |- *.
+    unfold Nat0.Fast.Proposition.LessThan in |- *.
     exists 1.
     ipso (year.antecedence.restoration d).
   }
@@ -2268,7 +2268,7 @@ Proof.
       <= r              per widened
       |- above.
     let proof facto
-      := @Closure.Reflexive.Law.antisymmetry _ Nat0.Fast.LessThan _ r (4%nat0_fast_decimal \mul (d \into \Nat0.Fast))
+      := @Closure.Reflexive.Law.antisymmetry _ Nat0.Fast.Proposition.LessThan _ r (4%nat0_fast_decimal \mul (d \into \Nat0.Fast))
       (discreteness r (4%nat0_fast_decimal \mul (d \into \Nat0.Fast)) h) above.
     ipso facto.
   }
@@ -2420,7 +2420,7 @@ Proof.
       }
       lemma below : 0%nat0_fast < (k \into \Nat0.Fast).
       {
-        unfold Nat0.Fast.LessThan in |- *.
+        unfold Nat0.Fast.Proposition.LessThan in |- *.
         exists k.
         quod idem est.
       }
@@ -2496,7 +2496,7 @@ Proof.
     rm Y C bounded400 bounded4.
     lemma common_below_leap : (365 \into \Nat0.Fast) < (366 \into \Nat0.Fast).
     {
-      unfold Nat0.Fast.LessThan in |- *.
+      unfold Nat0.Fast.Proposition.LessThan in |- *.
       exists 1.
       quod idem est.
     }
@@ -2723,7 +2723,7 @@ Proof.
             leibniz full_century in e4.
             lemma within : (4%nat0_fast_decimal \mul 365%nat0_fast_decimal) < 1461%nat0_fast_decimal.
             {
-              unfold Nat0.Fast.LessThan in |- *.
+              unfold Nat0.Fast.Proposition.LessThan in |- *.
               exists 1.
               quod idem est.
             }
@@ -2786,7 +2786,7 @@ Proof.
     intros a b h.
     lemma step : b < b \add 1%nat0_fast_decimal.
     {
-      unfold Nat0.Fast.LessThan in |- *.
+      unfold Nat0.Fast.Proposition.LessThan in |- *.
       exists 1.
       quod idem est.
     }
@@ -3415,7 +3415,7 @@ Proof.
     - match s with | k e end.
       lemma facto : (d \into \Nat0.Fast) < (month's.days y m \into \Nat0.Fast).
       {
-        unfold Nat0.Fast.LessThan in |- *.
+        unfold Nat0.Fast.Proposition.LessThan in |- *.
         exists k.
         ipso (congru (\into \Nat0.Fast), e).
       }
@@ -3539,7 +3539,7 @@ Proof.
   - match s with | k e end.
     lemma facto : (d \into \Nat0.Fast) < (month's.days y m \into \Nat0.Fast).
     {
-      unfold Nat0.Fast.LessThan in |- *.
+      unfold Nat0.Fast.Proposition.LessThan in |- *.
       exists k.
       ipso (congru (\into \Nat0.Fast), e).
     }
@@ -3615,7 +3615,7 @@ Proof.
     }
     lemma step : day.number d < day.number d \add 1%nat0_fast_decimal.
     {
-      unfold Nat0.Fast.LessThan in |- *.
+      unfold Nat0.Fast.Proposition.LessThan in |- *.
       exists 1.
       quod idem est.
     }
@@ -3630,7 +3630,7 @@ Qed.
 (* Date.Law.number.monotonicity *)
 Theorem monotonicity
   : \forall (d1 : Date) (d2 : Date), Precedes d1 d2
-    -> Nat0.Fast.LessThan (day.number d1) (day.number d2).
+    -> Nat0.Fast.Proposition.LessThan (day.number d1) (day.number d2).
 Proof.
   intros d1 d2 h.
   unfold Precedes in h.
@@ -3639,7 +3639,7 @@ Proof.
       -> a < b.
   {
     intros a b g.
-    unfold Nat0.Fast.LessThan in g |- *.
+    unfold Nat0.Fast.Proposition.LessThan in g |- *.
     match g with | k e end.
     exists k.
     leibniz?
@@ -3659,7 +3659,7 @@ Proof.
   {
     intros n1 n2 g.
     match g with | k e end.
-    unfold Nat0.Fast.LessThan in |- *.
+    unfold Nat0.Fast.Proposition.LessThan in |- *.
     exists k.
     ipso (congru (\into \Nat0.Fast), e).
   }
@@ -3703,7 +3703,7 @@ Proof.
         match (Nat0.Fast.Law.addition.identity (days.before.year y2)) with | _ plus_zero end.
         lemma positive : 0%nat0_fast < (year's.day (introduction y2 m2 d2 a2) \into \Nat0.Fast).
         {
-          unfold Nat0.Fast.LessThan in |- *.
+          unfold Nat0.Fast.Proposition.LessThan in |- *.
           exists (year's.day (introduction y2 m2 d2 a2)).
           quod idem est.
         }
@@ -3760,7 +3760,7 @@ Proof.
               with | _ plus_zero end.
             lemma positive : 0%nat0_fast < (d2 \into \Nat0.Fast).
             {
-              unfold Nat0.Fast.LessThan in |- *.
+              unfold Nat0.Fast.Proposition.LessThan in |- *.
               exists d2.
               quod idem est.
             }
@@ -3802,7 +3802,7 @@ Qed.
 (* Date.Law.number.order *)
 Theorem order
   : \forall (d1 : Date) (d2 : Date), Precedes d1 d2
-    \Biconditional Nat0.Fast.LessThan (day.number d1) (day.number d2).
+    \Biconditional Nat0.Fast.Proposition.LessThan (day.number d1) (day.number d2).
 Proof.
   intros d1 d2.
   divide et impera.
@@ -4548,7 +4548,7 @@ Theorem preservation
 Proof.
   intros d k h.
   lemma below
-    : Closure.Reflexive Nat.Fast.LessThan
+    : Closure.Reflexive Nat.Fast.Proposition.LessThan
         (day d) (month's.days (year (add.months d k)) (month (add.months d k))).
   {
     ipso h.
@@ -4655,7 +4655,7 @@ Proof.
   }
   lemma same_day : day (add.months X 0%nat0_fast) = day X.
   {
-    lemma below : Closure.Reflexive Nat.Fast.LessThan n (month's.days y m).
+    lemma below : Closure.Reflexive Nat.Fast.Proposition.LessThan n (month's.days y m).
     {
       let proof facto := modus aequans (Ordered.Law.order.reflection n (month's.days y m)),
         (modus aequans (Assert.Law.specification _), a).
@@ -4724,7 +4724,7 @@ Theorem preservation
 Proof.
   intros d k h.
   lemma below
-    : Closure.Reflexive Nat.Fast.LessThan (day d) (month's.days (year (add.years d k)) (month d)).
+    : Closure.Reflexive Nat.Fast.Proposition.LessThan (day d) (month's.days (year (add.years d k)) (month d)).
   {
     ipso h.
   }
@@ -4761,7 +4761,7 @@ Proof.
   }
   lemma same_day : day (add.years X 0%nat0_fast) = day X.
   {
-    lemma below : Closure.Reflexive Nat.Fast.LessThan n (month's.days y m).
+    lemma below : Closure.Reflexive Nat.Fast.Proposition.LessThan n (month's.days y m).
     {
       let proof facto := modus aequans (Ordered.Law.order.reflection n (month's.days y m)),
         (modus aequans (Assert.Law.specification _), a).
@@ -5093,7 +5093,7 @@ Proof.
       {
         ipso (modus aequans (Nat0.Law.order.discreteness _ 0%n0), below).
       }
-      ipso (@Closure.Reflexive.Law.antisymmetry _ Nat0.LessThan _ _ _ within
+      ipso (@Closure.Reflexive.Law.antisymmetry _ Nat0.Proposition.LessThan _ _ _ within
         (Nat0.Law.order.bottom _)).
     }
     lemma start : d = interpret.days 0%nat0_fast.
@@ -5128,7 +5128,7 @@ Proof.
         -> (first.year.decomposition d),
         -> one
         in |- *.
-      unfold Nat0.Fast.LessThan in |- *.
+      unfold Nat0.Fast.Proposition.LessThan in |- *.
       exists 1.
       quod idem est.
     }

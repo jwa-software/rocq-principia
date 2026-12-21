@@ -183,41 +183,45 @@ Definition reciprocal := \fun (x : \Rational) .
   | None   => Zero
   end.
 
-(* Rational.LessThan *)
+Module Proposition. (* Rational.Proposition *)
+
+(* Rational.Proposition.LessThan *)
 (* [\Rational -> \Rational -> \Prop] *)
 Definition LessThan := \fun (x : \Rational) (y : \Rational) .
   (numerator x \mul (denominator y \into \Integer)
     < numerator y \mul (denominator x \into \Integer))%z.
 
-#[global]
-Notation "x < y" := (LessThan x y) (only parsing)
-  : principia_rational_scope.
-
-(* Rational.LessThanOrEqualTo *)
+(* Rational.Proposition.LessThanOrEqualTo *)
 (* [\Rational -> \Rational -> \Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
+End Proposition. (* Rational.Proposition *)
+
 #[global]
-Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
-  : principia_rational_scope.
-#[global]
-Notation "x > y" := (LessThan y x) (only parsing)
-  : principia_rational_scope.
-#[global]
-Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
+Notation "x < y" := (Proposition.LessThan x y) (only parsing)
   : principia_rational_scope.
 
 #[global]
-Notation "'(<)'" := LessThan (only parsing)
+Notation "x <= y" := (Proposition.LessThanOrEqualTo x y) (only parsing)
   : principia_rational_scope.
 #[global]
-Notation "'(>)'" := (\swap LessThan) (only parsing)
+Notation "x > y" := (Proposition.LessThan y x) (only parsing)
   : principia_rational_scope.
 #[global]
-Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+Notation "x >= y" := (Proposition.LessThanOrEqualTo y x) (only parsing)
+  : principia_rational_scope.
+
+#[global]
+Notation "'(<)'" := Proposition.LessThan (only parsing)
   : principia_rational_scope.
 #[global]
-Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
+Notation "'(>)'" := (\swap Proposition.LessThan) (only parsing)
+  : principia_rational_scope.
+#[global]
+Notation "'(<=)'" := Proposition.LessThanOrEqualTo (only parsing)
+  : principia_rational_scope.
+#[global]
+Notation "'(>=)'" := (\swap Proposition.LessThanOrEqualTo) (only parsing)
   : principia_rational_scope.
 
 (* Rational.equal_to *)
@@ -699,7 +703,7 @@ Proof.
       ipso g.
     }
 
-    lemma qs : Nat0.Divides (q \into \Nat0) (s \into \Nat0).
+    lemma qs : Nat0.Proposition.Divides (q \into \Nat0) (s \into \Nat0).
     {
       let proof h := Nat0.Law.divisibility.multiplication.closure
                     (q \into \Nat0) (q \into \Nat0)
@@ -715,7 +719,7 @@ Proof.
       ipso facto.
     }
 
-    lemma sq : Nat0.Divides (s \into \Nat0) (q \into \Nat0).
+    lemma sq : Nat0.Proposition.Divides (s \into \Nat0) (q \into \Nat0).
     {
       let proof h := Nat0.Law.divisibility.multiplication.closure
                     (s \into \Nat0) (s \into \Nat0)
@@ -925,8 +929,8 @@ Module strict. (* Rational.Law.making.order.strict *)
 (* Rational.Law.making.order.strict.characterisation *)
 Theorem characterisation
   : \forall (a : \Integer) (b : \Nat) (c : \Integer) (d : \Nat),
-      LessThan (make a b) (make c d)
-      \Biconditional Integer.LessThan (a \mul (d \into \Integer)) (c \mul (b \into \Integer)).
+      Proposition.LessThan (make a b) (make c d)
+      \Biconditional Integer.Proposition.LessThan (a \mul (d \into \Integer)) (c \mul (b \into \Integer)).
 Proof.
   intros a b c d.
   let proof P1 := making.proportionality a b.
@@ -2471,8 +2475,8 @@ Qed.
 (* Rational.Law.embedding.order *)
 Theorem order
   : \forall (m : \Integer) (n : \Integer),
-      Integer.LessThan m n
-      \Biconditional LessThan (m \into \Rational) (n \into \Rational).
+      Integer.Proposition.LessThan m n
+      \Biconditional Proposition.LessThan (m \into \Rational) (n \into \Rational).
 Proof.
   intros m n.
   let proof c := making.order.strict.characterisation m Nat.One n Nat.One.
@@ -2742,7 +2746,7 @@ Instance Rational_ordered
 
 #[export]
 Instance Rational_min_max_distributive_lattice
-  : Lattice.Distributive (Closure.Reflexive Rational.LessThan) (\min) (\max) :=
+  : Lattice.Distributive (Closure.Reflexive Rational.Proposition.LessThan) (\min) (\max) :=
   Ordered.Law.lattice.distributivity.
 
 #[export]

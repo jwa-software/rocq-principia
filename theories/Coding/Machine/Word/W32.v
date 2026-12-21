@@ -797,7 +797,7 @@ Proof.
   match x with | introduction x3 x2 x1 x0 end.
   lemma unity : (0 < 1)%nat0_fast.
   {
-    unfold Nat0.Fast.LessThan in |- *.
+    unfold Nat0.Fast.Proposition.LessThan in |- *.
     exists Nat.Fast.Unity.
     quod idem est.
   }

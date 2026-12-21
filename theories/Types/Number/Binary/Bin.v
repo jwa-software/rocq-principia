@@ -386,46 +386,50 @@ Definition floored := \fun (x : Signed) (d : \Nat.Fast) .
 
 End modulo. (* Bin.Signed.modulo *)
 
+Module Proposition. (* Bin.Signed.Proposition *)
+
 (* The witness is a [Nat.Fast], so it is never zero and [<] is strict.
  *)
-(* Bin.Signed.LessThan *)
+(* Bin.Signed.Proposition.LessThan *)
 (* [Signed -> Signed -> \Prop] *)
 Definition LessThan := \fun (x : Signed) (y : Signed) .
   \forsome (k : \Nat.Fast), x \add (+ k) = y.
 
-#[global]
-Notation "x < y" := (LessThan x y) (only parsing)
-  : principia_bin_signed_scope.
-
-(* Bin.Signed.LessThanOrEqualTo *)
+(* Bin.Signed.Proposition.LessThanOrEqualTo *)
 (* [Signed -> Signed -> \Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
+End Proposition. (* Bin.Signed.Proposition *)
+
 #[global]
-Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
+Notation "x < y" := (Proposition.LessThan x y) (only parsing)
+  : principia_bin_signed_scope.
+
+#[global]
+Notation "x <= y" := (Proposition.LessThanOrEqualTo x y) (only parsing)
   : principia_bin_signed_scope.
 
 (* The reversed spellings name no new relation: [x > y] is [y < x] with the
  * arguments the other way round, so no law is stated for them.
  *)
 #[global]
-Notation "x > y" := (LessThan y x) (only parsing)
+Notation "x > y" := (Proposition.LessThan y x) (only parsing)
   : principia_bin_signed_scope.
 #[global]
-Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
+Notation "x >= y" := (Proposition.LessThanOrEqualTo y x) (only parsing)
   : principia_bin_signed_scope.
 
 #[global]
-Notation "'(<)'" := LessThan (only parsing)
+Notation "'(<)'" := Proposition.LessThan (only parsing)
   : principia_bin_signed_scope.
 #[global]
-Notation "'(>)'" := (\swap LessThan) (only parsing)
+Notation "'(>)'" := (\swap Proposition.LessThan) (only parsing)
   : principia_bin_signed_scope.
 #[global]
-Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+Notation "'(<=)'" := Proposition.LessThanOrEqualTo (only parsing)
   : principia_bin_signed_scope.
 #[global]
-Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
+Notation "'(>=)'" := (\swap Proposition.LessThanOrEqualTo) (only parsing)
   : principia_bin_signed_scope.
 
 (* Bin.Signed.equal_to *)
@@ -539,20 +543,20 @@ Qed.
 (* Bin.Signed.Law.conversion.from.nat.fast.order *)
 Theorem order
   : \forall (p : \Nat.Fast) (q : \Nat.Fast),
-      Nat.Fast.LessThan p q \Biconditional LessThan (p \into Signed) (q \into Signed).
+      Nat.Fast.Proposition.LessThan p q \Biconditional Proposition.LessThan (p \into Signed) (q \into Signed).
 Proof.
   intros p q.
   divide et impera.
   - intro h.
     match h with | k e end.
-    unfold LessThan in |- *.
+    unfold Proposition.LessThan in |- *.
     exists k.
     leibniz (symm e) in |- *.
     quod idem est.
   - intro h.
     match h with | k e end.
     exue e |- f.
-    unfold Nat.Fast.LessThan in |- *.
+    unfold Nat.Fast.Proposition.LessThan in |- *.
     exists k.
     ipso f.
 Qed.
@@ -828,25 +832,25 @@ Qed.
 (* Bin.Signed.Law.conversion.order *)
 Theorem order
   : \forall (x : Signed) (y : Signed),
-      LessThan x y
-        \Biconditional Integer.LessThan (x \into \Integer) (y \into \Integer).
+      Proposition.LessThan x y
+        \Biconditional Integer.Proposition.LessThan (x \into \Integer) (y \into \Integer).
 Proof.
   intros x y.
   divide et impera.
   -
     intro h.
-    unfold LessThan in h.
+    unfold Proposition.LessThan in h.
     match h with | k e end.
-    unfold Integer.LessThan in |- *.
+    unfold Integer.Proposition.LessThan in |- *.
     exists (k \into \Nat).
     leibniz (symm e) in |- *.
     leibniz (conversion.addition x (Positive k)) in |- *.
     quod idem est.
   -
     intro h.
-    unfold Integer.LessThan in h.
+    unfold Integer.Proposition.LessThan in h.
     match h with | j e end.
-    unfold LessThan in |- *.
+    unfold Proposition.LessThan in |- *.
     exists (j \into \Nat.Fast).
     lemma f : ((x \add (+ (j \into \Nat.Fast))) \into \Integer) = (y \into \Integer).
     {
@@ -865,11 +869,11 @@ Module reflexive. (* Bin.Signed.Law.conversion.reflexive *)
 (* Bin.Signed.Law.conversion.reflexive.order *)
 Theorem order
   : \forall (x : Signed) (y : Signed),
-      LessThanOrEqualTo x y
-      \Biconditional Integer.LessThanOrEqualTo (x \into \Integer) (y \into \Integer).
+      Proposition.LessThanOrEqualTo x y
+      \Biconditional Integer.Proposition.LessThanOrEqualTo (x \into \Integer) (y \into \Integer).
 Proof.
   intros x y.
-  unfold LessThanOrEqualTo, Integer.LessThanOrEqualTo in |- *.
+  unfold Proposition.LessThanOrEqualTo, Integer.Proposition.LessThanOrEqualTo in |- *.
   divide et impera.
   -
     intro h.
@@ -1514,7 +1518,7 @@ Instance Bin_Signed_ordered
 
 #[export]
 Instance Bin_Signed_min_max_distributive_lattice
-  : Lattice.Distributive (Closure.Reflexive Bin.Signed.LessThan) (\min) (\max) :=
+  : Lattice.Distributive (Closure.Reflexive Bin.Signed.Proposition.LessThan) (\min) (\max) :=
   Ordered.Law.lattice.distributivity.
 
 (* The tests, [compare], [min] and [max] as the instances above write them, moved into

@@ -372,7 +372,7 @@ Example types_collection_all_delivers_list_order_strict_trichotomy
   := @List.Law.order.strict.trichotomy.
 
 Example types_collection_all_delivers_list_proposition_precedes_tail
-  : List.Proposition.Precedes Nat0.LessThan (1%n0 :: 2%n0 :: [])%list (1%n0 :: 2%n0 :: 3%n0 :: [])%list
+  : List.Proposition.Precedes Nat0.Proposition.LessThan (1%n0 :: 2%n0 :: [])%list (1%n0 :: 2%n0 :: 3%n0 :: [])%list
   := _ \disj ((Identity.reflexivity 1%n0) \conj (_ \disj ((Identity.reflexivity 2%n0) \conj \verum))).
 
 Example types_collection_all_computes_list_proposition_precedes_cons
@@ -1089,7 +1089,7 @@ Example types_collection_all_computes_list_sort_by_the_instance
      \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_sorting_merge_sortedness_by_the_instance
-  : forall (l : List Nat0), List.Proposition.Sorted (Closure.Reflexive Nat0.LessThan) (List.sort.merge l)
+  : forall (l : List Nat0), List.Proposition.Sorted (Closure.Reflexive Nat0.Proposition.LessThan) (List.sort.merge l)
   := List.Law.sorting.merge.sortedness.
 
 Example types_collection_all_delivers_tree_heap_min_merging_order_by_the_instance
@@ -3247,7 +3247,7 @@ Example types_collection_all_delivers_menge_difference_membership
   := @Menge.Law.difference.membership.
 
 Example types_collection_all_delivers_menge_equality_reflection
-  : forall (s : Menge Nat0) (t : Menge Nat0), (s == t) = true <-> Menge.Proposition.EquivalentTo s t
+  : forall (s : Menge Nat0) (t : Menge Nat0), (s == t) = true <-> Menge.Proposition.Equivalent s t
   := Menge.Law.equality.reflection.
 
 Example types_collection_all_delivers_menge_lattice_order
@@ -3490,8 +3490,8 @@ Example types_collection_all_delivers_multiset_avl_size_insertion
 Example types_collection_all_delivers_multiset_avl_insertion_congruence
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
       (a : K) (x : Multiset.Avl K) (x' : Multiset.Avl K),
-      Multiset.Avl.Proposition.EquivalentTo x x' ->
-      Multiset.Avl.Proposition.EquivalentTo (Multiset.Avl.insert a x) (Multiset.Avl.insert a x')
+      Multiset.Avl.Proposition.Equivalent x x' ->
+      Multiset.Avl.Proposition.Equivalent (Multiset.Avl.insert a x) (Multiset.Avl.insert a x')
   := @Multiset.Avl.Law.insertion.congruence.
 
 Example types_collection_all_delivers_multiset_avl_conversion_from_specification
@@ -3538,9 +3538,9 @@ Example types_collection_all_delivers_multiset_avl_supremum_specification
 Example types_collection_all_delivers_multiset_avl_supremum_congruence
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
       (x : Multiset.Avl K) (x' : Multiset.Avl K) (y : Multiset.Avl K) (y' : Multiset.Avl K),
-      Multiset.Avl.Proposition.EquivalentTo x x' ->
-      Multiset.Avl.Proposition.EquivalentTo y y' ->
-      Multiset.Avl.Proposition.EquivalentTo
+      Multiset.Avl.Proposition.Equivalent x x' ->
+      Multiset.Avl.Proposition.Equivalent y y' ->
+      Multiset.Avl.Proposition.Equivalent
         (Multiset.Avl.supremum x y) (Multiset.Avl.supremum x' y')
   := @Multiset.Avl.Law.supremum.congruence.
 
@@ -3829,11 +3829,11 @@ Example types_collection_all_computes_map_avl_find
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_list_ordered
-  : Ordered (List.Proposition.Precedes Nat0.LessThan)
+  : Ordered (List.Proposition.Precedes Nat0.Proposition.LessThan)
   := _.
 
 Example types_collection_all_delivers_product_ordered
-  : Ordered (Product.Proposition.Precedes Nat0.LessThan Nat0.LessThan)
+  : Ordered (Product.Proposition.Precedes Nat0.Proposition.LessThan Nat0.Proposition.LessThan)
   := _.
 
 Example types_collection_all_computes_product_compare
@@ -3891,49 +3891,49 @@ Example types_collection_all_computes_map_avl_equality
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_map_avl_equivalent_setoid
-  : Setoid (@Map.Avl.Proposition.EquivalentTo Nat0 _ _ _ Bool)
+  : Setoid (@Map.Avl.Proposition.Equivalent Nat0 _ _ _ Bool)
   := _.
 
 Example types_collection_all_delivers_map_avl_equivalent_setoid_decidable
-  : Setoid.Decidable (@Map.Avl.Proposition.EquivalentTo Nat0 _ _ _ Bool)
+  : Setoid.Decidable (@Map.Avl.Proposition.Equivalent Nat0 _ _ _ Bool)
   := _.
 
 Example types_collection_all_delivers_map_avl_equality_reflection
   : forall (m1 : Map.Avl Nat0 Nat0) (m2 : Map.Avl Nat0 Nat0),
-      (m1 == m2) = true <-> Map.Avl.Proposition.EquivalentTo m1 m2
+      (m1 == m2) = true <-> Map.Avl.Proposition.Equivalent m1 m2
   := Map.Avl.Law.equality.reflection.
 
 Example types_collection_all_delivers_map_avl_insertion_commutation
   : forall (j : Nat0) (k : Nat0) (v : Bool) (w : Bool) (m : Map.Avl Nat0 Bool),
       ~ (j = k) ->
-      Map.Avl.Proposition.EquivalentTo
+      Map.Avl.Proposition.Equivalent
         (Map.Avl.insert (j \product v) (Map.Avl.insert (k \product w) m))
           (Map.Avl.insert (k \product w) (Map.Avl.insert (j \product v) m))
   := Map.Avl.Law.insertion.commutation.
 
 Example types_collection_all_delivers_map_avl_insertion_congruence
   : forall (k : Nat0) (v : Bool) (m1 : Map.Avl Nat0 Bool) (m2 : Map.Avl Nat0 Bool),
-      Map.Avl.Proposition.EquivalentTo m1 m2 ->
-      Map.Avl.Proposition.EquivalentTo (Map.Avl.insert (k \product v) m1) (Map.Avl.insert (k \product v) m2)
+      Map.Avl.Proposition.Equivalent m1 m2 ->
+      Map.Avl.Proposition.Equivalent (Map.Avl.insert (k \product v) m1) (Map.Avl.insert (k \product v) m2)
   := Map.Avl.Law.insertion.congruence.
 
 Example types_collection_all_delivers_map_avl_removing_congruence
   : forall (k : Nat0) (m1 : Map.Avl Nat0 Bool) (m2 : Map.Avl Nat0 Bool),
-      Map.Avl.Proposition.EquivalentTo m1 m2 ->
-      Map.Avl.Proposition.EquivalentTo (Map.Avl.remove k m1) (Map.Avl.remove k m2)
+      Map.Avl.Proposition.Equivalent m1 m2 ->
+      Map.Avl.Proposition.Equivalent (Map.Avl.remove k m1) (Map.Avl.remove k m2)
   := Map.Avl.Law.removing.congruence.
 
 Example types_collection_all_delivers_map_avl_mapping_congruence
   : forall (f : Bool -> Nat0) (m1 : Map.Avl Nat0 Bool) (m2 : Map.Avl Nat0 Bool),
-      Map.Avl.Proposition.EquivalentTo m1 m2 ->
-      Map.Avl.Proposition.EquivalentTo (Map.Avl.map f m1) (Map.Avl.map f m2)
+      Map.Avl.Proposition.Equivalent m1 m2 ->
+      Map.Avl.Proposition.Equivalent (Map.Avl.map f m1) (Map.Avl.map f m2)
   := Map.Avl.Law.mapping.congruence.
 
 Example types_collection_all_delivers_map_avl_filtering_congruence
   : forall (p : Nat0 -> Bool -> Bool) (m1 : Map.Avl Nat0 Bool)
       (m2 : Map.Avl Nat0 Bool),
-      Map.Avl.Proposition.EquivalentTo m1 m2 ->
-      Map.Avl.Proposition.EquivalentTo (Map.Avl.filter p m1) (Map.Avl.filter p m2)
+      Map.Avl.Proposition.Equivalent m1 m2 ->
+      Map.Avl.Proposition.Equivalent (Map.Avl.filter p m1) (Map.Avl.filter p m2)
   := Map.Avl.Law.filtering.congruence.
 
 Example types_collection_all_computes_map_avl_belongs_to
@@ -4637,7 +4637,7 @@ Example types_collection_all_delivers_tree_canonical_building_flattening
 
 Example types_collection_all_delivers_tree_canonical_building_canonicity
   : forall (l : List Nat0),
-      List.Proposition.Sorted Nat0.LessThan l -> Tree.Canonical.test.canonical (Tree.Canonical.build l) = true
+      List.Proposition.Sorted Nat0.Proposition.LessThan l -> Tree.Canonical.test.canonical (Tree.Canonical.build l) = true
   := Tree.Canonical.Law.building.canonicity.
 
 Example types_collection_all_delivers_tree_canonical_building_height
@@ -5115,7 +5115,7 @@ Example types_collection_all_delivers_list_sortedness_order_reflection
   := @List.Law.sortedness.order.reflection.
 
 Example types_collection_all_computes_list_proposition_sorted_singleton
-  : List.Proposition.Sorted Nat0.LessThan (1%n0 :: [])%list
+  : List.Proposition.Sorted Nat0.Proposition.LessThan (1%n0 :: [])%list
   := \verum \conj \verum.
 
 Example types_collection_all_delivers_map_avl_insertion_iteration_absence
@@ -5134,7 +5134,7 @@ Example types_collection_all_delivers_map_avl_insertion_iteration_presence
       (l : List (Product Nat0 Bool)),
       List.Proposition.Sorted
         (fun (p : Product Nat0 Bool) (q : Product Nat0 Bool) .
-          Nat0.LessThan (\pi_1 p) (\pi_1 q))
+          Nat0.Proposition.LessThan (\pi_1 p) (\pi_1 q))
         l ->
       (k \product v) \in l ->
       Map.Avl.find k
@@ -6535,7 +6535,7 @@ Example types_collection_all_delivers_map_avl_included_pre_order
 
 Example types_collection_all_delivers_map_avl_union_associativity
   : forall (m1 : Map.Avl Nat0 Nat0) (m2 : Map.Avl Nat0 Nat0) (m3 : Map.Avl Nat0 Nat0),
-      Map.Avl.Proposition.EquivalentTo
+      Map.Avl.Proposition.Equivalent
         (Map.Avl.union Nat0.add (Map.Avl.union Nat0.add m1 m2) m3)
         (Map.Avl.union Nat0.add m1 (Map.Avl.union Nat0.add m2 m3))
   := Map.Avl.Law.union.associativity Nat0.add.
@@ -6626,7 +6626,7 @@ Example types_collection_all_computes_map_equality
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_map_setoid_decidable
-  : Setoid.Decidable (@Map.Proposition.EquivalentTo Nat0 _ _ Nat0)
+  : Setoid.Decidable (@Map.Proposition.Equivalent Nat0 _ _ Nat0)
   := _.
 
 Example types_collection_all_delivers_map_sized
@@ -6645,7 +6645,7 @@ Example types_collection_all_delivers_map_included_pre_order
   : Order.Pre ((\included_in) : Map Nat0 Nat0 -> Map Nat0 Nat0 -> Prop)
   := _.
 
-(* One mapping can sit in two lists, so [==] decides [EquivalentTo] and not [=]. *)
+(* One mapping can sit in two lists, so [==] decides [Equivalent] and not [=]. *)
 Fail Example types_collection_all_refuses_map_comparable
   : Comparable (Map Nat0 Nat0)
   := _.
@@ -6671,7 +6671,7 @@ Example types_collection_all_delivers_map_union_retrieval
 
 Example types_collection_all_delivers_map_intersection_commutativity
   : forall (m1 : Map Nat0 Nat0) (m2 : Map Nat0 Nat0),
-      Map.Proposition.EquivalentTo (Map.intersection Nat0.add m1 m2) (Map.intersection Nat0.add m2 m1)
+      Map.Proposition.Equivalent (Map.intersection Nat0.add m1 m2) (Map.intersection Nat0.add m2 m1)
   := Map.Law.intersection.commutativity Nat0.add.
 
 (* [keys.menge] is the keys of a map as a set. *)
@@ -6701,7 +6701,7 @@ Example types_collection_all_delivers_map_keys_menge_homomorphism
 
 Example types_collection_all_delivers_map_keys_menge_union
   : forall (m1 : Map Nat0 Nat0) (m2 : Map Nat0 Nat0),
-      Menge.Proposition.EquivalentTo (Map.keys.menge (Map.union Nat0.add m1 m2))
+      Menge.Proposition.Equivalent (Map.keys.menge (Map.union Nat0.add m1 m2))
         (Menge.union (Map.keys.menge m1) (Map.keys.menge m2))
   := Map.Law.keys.menge.union Nat0.add.
 
@@ -6741,7 +6741,7 @@ Example types_collection_all_delivers_list_heterogeneous_empty_ordered
 
 Example types_collection_all_delivers_list_heterogeneous_ordered
   : Ordered
-      (List.Heterogeneous.Proposition.Precedes Nat0.LessThan
+      (List.Heterogeneous.Proposition.Precedes Nat0.Proposition.LessThan
         (fun (_ : List.Heterogeneous []%list) (_ : List.Heterogeneous []%list) . Falsum))
   := _.
 
@@ -6796,11 +6796,11 @@ Example types_collection_all_computes_list_plus_precedes
 
 Example types_collection_all_delivers_list_plus_order_strict_reflection
   : forall (x : List+ Nat0) (y : List+ Nat0),
-      List.Plus.precedes x y = true <-> List.Plus.Proposition.Precedes Nat0.LessThan x y
+      List.Plus.precedes x y = true <-> List.Plus.Proposition.Precedes Nat0.Proposition.LessThan x y
   := List.Plus.Law.order.strict.reflection.
 
 Example types_collection_all_delivers_list_plus_ordered
-  : Ordered (List.Plus.Proposition.Precedes Nat0.LessThan)
+  : Ordered (List.Plus.Proposition.Precedes Nat0.Proposition.LessThan)
   := _.
 
 Example types_collection_all_computes_list_plus_ordered
@@ -7068,7 +7068,7 @@ Example types_collection_all_computes_menge_avl_ceiling
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
 
 Example types_collection_all_delivers_menge_avl_equivalent
-  : Menge.Avl.Proposition.EquivalentTo
+  : Menge.Avl.Proposition.Equivalent
       (((1%n0 :: 2%n0 :: 3%n0 :: [])%list \into Menge.Avl Nat0))
       (((3%n0 :: 2%n0 :: 1%n0 :: [])%list \into Menge.Avl Nat0)).
 Proof.
@@ -7110,7 +7110,7 @@ Proof.
 Qed.
 
 Example types_collection_all_delivers_menge_avl_equivalent_setoid
-  : Setoid (@Menge.Avl.Proposition.EquivalentTo Nat0 _ _ _)
+  : Setoid (@Menge.Avl.Proposition.Equivalent Nat0 _ _ _)
   := _.
 
 Example types_collection_all_computes_menge_avl_equivalent_setoid_decidable

@@ -77,28 +77,6 @@ Notation "+ p" := (Positive p)
 #[local]
 Abbreviation two := (Nat.Successor Nat.One) (only parsing).
 
-Module Proposition. (* Nat0.Proposition *)
-
-(* [n] is [0]. *)
-(* Nat0.Proposition.Zero *)
-(* [\Nat0 -> \Prop] *)
-Definition Zero := \fun (n : \Nat0) .
-  match n with
-  | 0   => \Verum
-  | + _ => \Falsum
-  end.
-
-(* [n] is not [0]. *)
-(* Nat0.Proposition.Positive *)
-(* [\Nat0 -> \Prop] *)
-Definition Positive := \fun (n : \Nat0) .
-  match n with
-  | 0   => \Falsum
-  | + _ => \Verum
-  end.
-
-End Proposition. (* Nat0.Proposition *)
-
 (* Nat0.add *)
 (* [\Nat0 -> \Nat0 -> \Nat0] *)
 Definition add := \fun (m : \Nat0) (n : \Nat0) .
@@ -175,44 +153,105 @@ Instance Nat0_pow
   : Pow \Nat0 \Nat0 \Nat0 :=
   {| Pow.pow := power |}.
 
-(* Nat0.LessThan *)
+Module Proposition. (* Nat0.Proposition *)
+
+(* Nat0.Proposition.LessThan *)
 (* [\Nat0 -> \Nat0 -> \Prop] *)
 Definition LessThan := \fun (m : \Nat0) (n : \Nat0) .
   \forsome (k : \Nat), m \add (+ k) = n.
 
+(* Nat0.Proposition.LessThanOrEqualTo *)
+(* [\Nat0 -> \Nat0 -> \Prop] *)
+Definition LessThanOrEqualTo := Closure.Reflexive Proposition.LessThan.
+
+(* [d] divides [n] when some multiple of [d] is [n]. It is a partial order:
+ * reflexive with [Positive Nat.One], transitive by multiplying the witnesses,
+ * antisymmetric since [Nat.One] is the only unit.
+ *)
+(* Nat0.Proposition.Divides *)
+(* [\Nat0 -> \Nat0 -> \Prop] *)
+Definition Divides := \fun (d : \Nat0) (n : \Nat0) .
+  \forsome (k : \Nat0), d \mul k = n.
+
+(* Nat0.Proposition.Even *)
+(* [\Nat0 -> \Prop] *)
+Definition Even := \fun (n : \Nat0) . Proposition.Divides (+ two) n.
+
+(* Nat0.Proposition.Odd *)
+(* [\Nat0 -> \Prop] *)
+Definition Odd := \fun (n : \Nat0) .
+  \forsome (k : \Nat0), ((+ two) \mul k) \add (+ Nat.One) = n.
+
+(* [a] and [b] share no divisor but one. *)
+(* Nat0.Proposition.Coprime *)
+(* [\Nat0 -> \Nat0 -> \Prop] *)
+Definition Coprime := \fun (a : \Nat0) (b : \Nat0) .
+  \forall (d : \Nat0), Proposition.Divides d a -> Proposition.Divides d b -> d = + Nat.One.
+
+(* [p] is above one and divisible by one and itself alone. *)
+(* Nat0.Proposition.Prime *)
+(* [\Nat0 -> \Prop] *)
+Definition Prime := \fun (p : \Nat0) .
+  Proposition.LessThan (+ Nat.One) p
+  \Conjunction \forall (d : \Nat0), Proposition.Divides d p -> d = + Nat.One \Disjunction d = p.
+
+(* [n] has a divisor strictly between one and itself, which it names. *)
+(* Nat0.Proposition.Composite *)
+(* [\Nat0 -> \Prop] *)
+Definition Composite := \fun (n : \Nat0) .
+  \forsome (d : \Nat0),
+    Proposition.LessThan (+ Nat.One) d \Conjunction Proposition.LessThan d n
+    \Conjunction Proposition.Divides d n.
+
+(* [n] is [0]. *)
+(* Nat0.Proposition.Zero *)
+(* [\Nat0 -> \Prop] *)
+Definition Zero := \fun (n : \Nat0) .
+  match n with
+  | 0   => \Verum
+  | + _ => \Falsum
+  end.
+
+(* [n] is not [0]. *)
+(* Nat0.Proposition.Positive *)
+(* [\Nat0 -> \Prop] *)
+Definition Positive := \fun (n : \Nat0) .
+  match n with
+  | 0   => \Falsum
+  | + _ => \Verum
+  end.
+
+End Proposition. (* Nat0.Proposition *)
+
 #[global]
-Notation "m < n" := (LessThan m n) (only parsing)
+Notation "m < n" := (Proposition.LessThan m n) (only parsing)
   : principia_nat0_scope.
 
-(* Nat0.LessThanOrEqualTo *)
-(* [\Nat0 -> \Nat0 -> \Prop] *)
-Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
-
 #[global]
-Notation "m <= n" := (LessThanOrEqualTo m n) (only parsing)
+Notation "m <= n" := (Proposition.LessThanOrEqualTo m n) (only parsing)
   : principia_nat0_scope.
 
 (* The reversed spellings name no new relation: [m > n] is [n < m] with the
  * arguments the other way round, so no law is stated for them.
  *)
 #[global]
-Notation "m > n" := (LessThan n m) (only parsing)
+Notation "m > n" := (Proposition.LessThan n m) (only parsing)
   : principia_nat0_scope.
 #[global]
-Notation "m >= n" := (LessThanOrEqualTo n m) (only parsing)
+Notation "m >= n" := (Proposition.LessThanOrEqualTo n m) (only parsing)
   : principia_nat0_scope.
 
 #[global]
-Notation "'(<)'" := LessThan (only parsing)
+Notation "'(<)'" := Proposition.LessThan (only parsing)
   : principia_nat0_scope.
 #[global]
-Notation "'(>)'" := (\swap LessThan) (only parsing)
+Notation "'(>)'" := (\swap Proposition.LessThan) (only parsing)
   : principia_nat0_scope.
 #[global]
-Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+Notation "'(<=)'" := Proposition.LessThanOrEqualTo (only parsing)
   : principia_nat0_scope.
 #[global]
-Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
+Notation "'(>=)'" := (\swap Proposition.LessThanOrEqualTo) (only parsing)
   : principia_nat0_scope.
 
 (* Nat0.equal_to *)
@@ -384,7 +423,7 @@ Module order. (* Nat0.Law.positive.order *)
 (* Nat0.Law.positive.order.embedding *)
 Lemma embedding
   : \forall (m : \Nat) (n : \Nat),
-      LessThan (+ m) (+ n) \Biconditional Nat.LessThan m n.
+      Proposition.LessThan (+ m) (+ n) \Biconditional Nat.Proposition.LessThan m n.
 Proof.
   intros m n.
   divide et impera.
@@ -410,7 +449,7 @@ Qed.
 Theorem positivity : \forall (n : \Nat), 0 < (+ n).
 Proof.
   intro n.
-  unfold LessThan in |- *.
+  unfold Proposition.LessThan in |- *.
   exists n.
   quod idem est.
 Qed.
@@ -1385,7 +1424,7 @@ Proof.
   - ipso ((refl 0) \disj _).
   - lemma facto : 0 < (+ p).
     {
-      unfold LessThan in |- *.
+      unfold Proposition.LessThan in |- *.
       exists p.
       quod idem est.
     }
@@ -1398,14 +1437,14 @@ Theorem succession
   : \forall (m : \Nat0) (n : \Nat0), m < n -> m \add (+ Nat.One) <= n.
 Proof.
   intros m n h.
-  unfold LessThan in h.
+  unfold Proposition.LessThan in h.
   match h with | k e end.
   unfold ( _ <= _ ) in |- *.
   match k with | One | Successor k' end.
   - disj e, _.
   - lemma facto : m \add (+ Nat.One) < n.
     {
-      unfold LessThan in |- *.
+      unfold Proposition.LessThan in |- *.
       exists k'.
       lemma successor : (+ Nat.One) \add (+ k') = + (Nat.Successor k').
       {
@@ -1717,25 +1756,7 @@ Definition right := \fun (n : \Nat0) (k : \Nat0) .
 
 End shift. (* Nat0.shift *)
 
-(* [d] divides [n] when some multiple of [d] is [n]. It is a partial order:
- * reflexive with [Positive Nat.One], transitive by multiplying the witnesses,
- * antisymmetric since [Nat.One] is the only unit.
- *)
-(* Nat0.Divides *)
-(* [\Nat0 -> \Nat0 -> \Prop] *)
-Definition Divides := \fun (d : \Nat0) (n : \Nat0) .
-  \forsome (k : \Nat0), d \mul k = n.
-
-(* Nat0.Even *)
-(* [\Nat0 -> \Prop] *)
-Definition Even := \fun (n : \Nat0) . Divides (+ two) n.
-
-(* Nat0.Odd *)
-(* [\Nat0 -> \Prop] *)
-Definition Odd := \fun (n : \Nat0) .
-  \forsome (k : \Nat0), ((+ two) \mul k) \add (+ Nat.One) = n.
-
-(* [divides d n] decides [Divides d n]: zero divides zero alone, and a
+(* [divides d n] decides [Proposition.Divides d n]: zero divides zero alone, and a
  * positive [d] divides [n] when it leaves no remainder.
  *)
 (* Nat0.divides *)
@@ -1788,17 +1809,6 @@ Definition lcm := \fun (a : \Nat0) (b : \Nat0) .
   | + g => a \mul (b \div g)
   end.
 
-(* [a] and [b] share no divisor but one. *)
-(* Nat0.CoprimeTo *)
-(* [\Nat0 -> \Nat0 -> \Prop] *)
-Definition CoprimeTo := \fun (a : \Nat0) (b : \Nat0) . gcd a b = + Nat.One.
-
-(* [p] is above one and divisible by one and itself alone. *)
-(* Nat0.Prime *)
-(* [\Nat0 -> \Prop] *)
-Definition Prime := \fun (p : \Nat0) .
-  (+ Nat.One) < p \Conjunction \forall (d : \Nat0), Divides d p -> d = + Nat.One \Disjunction d = p.
-
 (* Trial division: whether one of the divisors [2] to [d \add 1] divides [n]. *)
 (* Nat0.trial *)
 (* [\Nat0 -> \Nat -> \Bool] *)
@@ -1807,12 +1817,6 @@ Fixpoint trial (n : \Nat0) (d : \Nat) : \Bool :=
   | Nat.One          => divides (+ two) n
   | Nat.Successor d' => (divides (+ (Nat.Successor d)) n) \or (trial n d')
   end.
-
-(* [n] has a divisor strictly between one and itself, which it names. *)
-(* Nat0.Composite *)
-(* [\Nat0 -> \Prop] *)
-Definition Composite := \fun (n : \Nat0) .
-  \forsome (d : \Nat0), (+ Nat.One) < d \Conjunction d < n \Conjunction Divides d n.
 
 Module test. (* Nat0.test *)
 
@@ -2561,7 +2565,7 @@ Module quotient. (* Nat0.Law.division.nat.quotient *)
 
 (* Nat0.Law.division.nat.quotient.positivity *)
 Theorem positivity
-  : \forall (d : \Nat) (g : \Nat), Divides (+ g) (+ d) -> \neg ((+ d) \div g = 0).
+  : \forall (d : \Nat) (g : \Nat), Proposition.Divides (+ g) (+ d) -> \neg ((+ d) \div g = 0).
 Proof.
   intros d g h.
   intro e.
@@ -2679,7 +2683,7 @@ Proof.
   {
     match d with | One | Successor m end.
     - ex (h (refl Nat.One)) quodlibet.
-    - unfold Nat.LessThan in |- *.
+    - unfold Nat.Proposition.LessThan in |- *.
       exists m.
       quod idem est.
   }
@@ -2712,7 +2716,7 @@ Proof.
   }
   lemma positive : 0 < + p.
   {
-    unfold LessThan in |- *.
+    unfold Proposition.LessThan in |- *.
     exists p.
     quod idem est.
   }
@@ -2899,10 +2903,10 @@ Qed.
 
 (* Nat0.Law.division.exactness *)
 Theorem exactness
-  : \forall (n : \Nat0) (d : \Nat), Divides (+ d) n -> (n \div d) \mul (+ d) = n.
+  : \forall (n : \Nat0) (d : \Nat), Proposition.Divides (+ d) n -> (n \div d) \mul (+ d) = n.
 Proof.
   intros n d h.
-  unfold Divides in h.
+  unfold Proposition.Divides in h.
   match h with | k hk end.
 
   lemma witness
@@ -3146,7 +3150,7 @@ Proof.
   }
   lemma positive : 0 < + d.
   {
-    unfold LessThan in |- *.
+    unfold Proposition.LessThan in |- *.
     exists d.
     quod idem est.
   }
@@ -3166,10 +3170,10 @@ Module quotient. (* Nat0.quotient *)
 
 Module nat. (* Nat0.quotient.nat *)
 
-(* [\forall (d : \Nat) (g : \Nat), Divides (+ g) (+ d) -> \Nat] *)
+(* [\forall (d : \Nat) (g : \Nat), Proposition.Divides (+ g) (+ d) -> \Nat] *)
 (* Nat0.quotient.nat.exact *)
 Definition exact :=
-  \fun (d : \Nat) (g : \Nat) (h : Divides (+ g) (+ d)) .
+  \fun (d : \Nat) (g : \Nat) (h : Proposition.Divides (+ g) (+ d)) .
     match (+ d) \div g as q
     with (* the Zero branch is never reachable *)
     | 0    => \fun (n : \neg (0 = 0)) . match n (refl 0) return \Nat with end
@@ -3191,7 +3195,7 @@ Module exact. (* Nat0.Law.quotient.nat.exact *)
 
 (* Nat0.Law.quotient.nat.exact.specification *)
 Theorem specification
-  : \forall (d : \Nat) (g : \Nat) (h : Divides (+ g) (+ d)),
+  : \forall (d : \Nat) (g : \Nat) (h : Proposition.Divides (+ g) (+ d)),
       (+ (quotient.nat.exact d g h)) = (+ d) \div g.
 Proof.
   intros d g h.
@@ -3211,8 +3215,8 @@ Qed.
 
 (* Nat0.Law.quotient.nat.exact.congruence *)
 Theorem congruence
-  : \forall (d1 : \Nat) (g1 : \Nat) (h1 : Divides (+ g1) (+ d1))
-      (d2 : \Nat) (g2 : \Nat) (h2 : Divides (+ g2) (+ d2)),
+  : \forall (d1 : \Nat) (g1 : \Nat) (h1 : Proposition.Divides (+ g1) (+ d1))
+      (d2 : \Nat) (g2 : \Nat) (h2 : Proposition.Divides (+ g2) (+ d2)),
       (+ d1) \div g1 = (+ d2) \div g2
       -> quotient.nat.exact d1 g1 h1 = quotient.nat.exact d2 g2 h2.
 Proof.
@@ -3468,7 +3472,7 @@ Proof.
   {
     lemma positive : 0 < + d.
     {
-      unfold LessThan in |- *.
+      unfold Proposition.LessThan in |- *.
       exists d.
       quod idem est.
     }
@@ -3530,10 +3534,10 @@ End modulo. (* Nat0.Law.modulo *)
 Module divisibility. (* Nat0.Law.divisibility *)
 
 (* Nat0.Law.divisibility.reflexivity *)
-Theorem reflexivity : \forall (n : \Nat0), Divides n n.
+Theorem reflexivity : \forall (n : \Nat0), Proposition.Divides n n.
 Proof.
   intros n.
-  unfold Divides in |- *.
+  unfold Proposition.Divides in |- *.
   exists (+ Nat.One).
   ipso (multiplication.right.identity n).
 Qed.
@@ -3541,13 +3545,13 @@ Qed.
 (* Nat0.Law.divisibility.transitivity *)
 Theorem transitivity
   : \forall {l : \Nat0} {m : \Nat0} {n : \Nat0},
-      Divides l m -> Divides m n -> Divides l n.
+      Proposition.Divides l m -> Proposition.Divides m n -> Proposition.Divides l n.
 Proof.
   intros l m n h1 h2.
-  unfold Divides in h1, h2.
+  unfold Proposition.Divides in h1, h2.
   match h1 with | k1 e1 end.
   match h2 with | k2 e2 end.
-  unfold Divides in |- *.
+  unfold Proposition.Divides in |- *.
   exists (k1 \mul k2).
   leibniz (symm (multiplication.associativity l k1 k2)) in |- *.
   leibniz e1 in |- *.
@@ -3556,10 +3560,10 @@ Qed.
 
 (* Nat0.Law.divisibility.antisymmetry *)
 Theorem antisymmetry
-  : \forall {m : \Nat0} {n : \Nat0}, Divides m n -> Divides n m -> m = n.
+  : \forall {m : \Nat0} {n : \Nat0}, Proposition.Divides m n -> Proposition.Divides n m -> m = n.
 Proof.
   intros m n h1 h2.
-  unfold Divides in h1, h2.
+  unfold Proposition.Divides in h1, h2.
   match h1 with | k e1 end.
   match h2 with | j e2 end.
   match m with | | p end.
@@ -3593,19 +3597,19 @@ Proof.
 Qed.
 
 (* Nat0.Law.divisibility.bottom *)
-Theorem bottom : \forall (n : \Nat0), Divides (+ Nat.One) n.
+Theorem bottom : \forall (n : \Nat0), Proposition.Divides (+ Nat.One) n.
 Proof.
   intros n.
-  unfold Divides in |- *.
+  unfold Proposition.Divides in |- *.
   exists n.
   ipso (multiplication.left.identity n).
 Qed.
 
 (* Nat0.Law.divisibility.top *)
-Theorem top : \forall (n : \Nat0), Divides n 0.
+Theorem top : \forall (n : \Nat0), Proposition.Divides n 0.
 Proof.
   intros n.
-  unfold Divides in |- *.
+  unfold Proposition.Divides in |- *.
   exists 0.
   leibniz (multiplication.commutativity n 0) in |- *.
   quod idem est.
@@ -3616,13 +3620,13 @@ Module addition. (* Nat0.Law.divisibility.addition *)
 (* Nat0.Law.divisibility.addition.closure *)
 Theorem closure
   : \forall {d : \Nat0} {m : \Nat0} {n : \Nat0},
-      Divides d m -> Divides d n -> Divides d (m \add n).
+      Proposition.Divides d m -> Proposition.Divides d n -> Proposition.Divides d (m \add n).
 Proof.
   intros d m n h1 h2.
-  unfold Divides in h1, h2.
+  unfold Proposition.Divides in h1, h2.
   match h1 with | k1 e1 end.
   match h2 with | k2 e2 end.
-  unfold Divides in |- *.
+  unfold Proposition.Divides in |- *.
   exists (k1 \add k2).
   euclid d \mul (k1 \add k2)
     = (d \mul k1) \add (d \mul k2)
@@ -3637,10 +3641,10 @@ Qed.
 (* Nat0.Law.divisibility.addition.cancellation *)
 Theorem cancellation
   : \forall {d : \Nat0} {m : \Nat0} {n : \Nat0},
-      Divides d m -> Divides d (m \add n) -> Divides d n.
+      Proposition.Divides d m -> Proposition.Divides d (m \add n) -> Proposition.Divides d n.
 Proof.
   intros d m n h1 h2.
-  unfold Divides in h1, h2.
+  unfold Proposition.Divides in h1, h2.
   match h1 with | k1 e1 end.
   match h2 with | k2 e2 end.
   match d with | | c end.
@@ -3653,7 +3657,7 @@ Proof.
     leibniz (symm e2) in |- *.
     ipso (divisibility.top 0).
   - match (Closure.Reflexive.Law.totality k1 k2) with | le | ge end.
-    + unfold Divides in |- *.
+    + unfold Proposition.Divides in |- *.
       exists (sub.saturating k2 k1).
       let proof s
         := subtraction.saturating.specification le.
@@ -3698,7 +3702,7 @@ Proof.
           := addition.right.order.positivity n j.
         leibniz e4 in pos.
         let proof facto := Falsum.Law.elimination
-          (Divides (+ c) n)
+          (Proposition.Divides (+ c) n)
           (order.strict.irreflexivity 0 pos).
         ipso facto.
 Qed.
@@ -3710,12 +3714,12 @@ Module multiplication. (* Nat0.Law.divisibility.multiplication *)
 (* Nat0.Law.divisibility.multiplication.closure *)
 Theorem closure
   : \forall (d : \Nat0) (m : \Nat0) (n : \Nat0),
-      Divides d m -> Divides d (m \mul n).
+      Proposition.Divides d m -> Proposition.Divides d (m \mul n).
 Proof.
   intros d m n h.
-  unfold Divides in h.
+  unfold Proposition.Divides in h.
   match h with | k e end.
-  unfold Divides in |- *.
+  unfold Proposition.Divides in |- *.
   exists (k \mul n).
   leibniz (symm (multiplication.associativity d k n)) in |- *.
   leibniz e in |- *.
@@ -3727,10 +3731,10 @@ Qed.
 #[local]
 Lemma monotonicity
   : \forall {x : \Nat0} {y : \Nat0} {u : \Nat0} {v : \Nat0},
-      Divides x y -> Divides u v -> Divides (x \mul u) (y \mul v).
+      Proposition.Divides x y -> Proposition.Divides u v -> Proposition.Divides (x \mul u) (y \mul v).
 Proof.
   intros x y u v h1 h2.
-  unfold Divides in h1, h2 |- *.
+  unfold Proposition.Divides in h1, h2 |- *.
   match h1 with | k e1 end.
   match h2 with | j e2 end.
   exists (k \mul j).
@@ -3751,10 +3755,10 @@ Qed.
 #[local]
 Lemma cancellation
   : \forall (k : \Nat) {x : \Nat0} {y : \Nat0},
-      Divides ((+ k) \mul x) ((+ k) \mul y) -> Divides x y.
+      Proposition.Divides ((+ k) \mul x) ((+ k) \mul y) -> Proposition.Divides x y.
 Proof.
   intros k x y h.
-  unfold Divides in h |- *.
+  unfold Proposition.Divides in h |- *.
   match h with | w e end.
   exists w.
   leibniz (multiplication.associativity (+ k) x w) in e.
@@ -3769,7 +3773,7 @@ End multiplication. (* Nat0.Law.divisibility.multiplication *)
 
 (* Nat0.Law.divisibility.remainder *)
 Theorem remainder
-  : \forall (n : \Nat0) (d : \Nat), Divides (+ d) n \Biconditional n \modulo d = 0.
+  : \forall (n : \Nat0) (d : \Nat), Proposition.Divides (+ d) n \Biconditional n \modulo d = 0.
 Proof.
   intros n d.
   divide et impera.
@@ -3783,7 +3787,7 @@ Proof.
     }
     ipso (addition.left.cancellation sum).
   - intro e.
-    unfold Divides in |- *.
+    unfold Proposition.Divides in |- *.
     exists (n \div d).
     let proof r := division.dividend.reconstruction n d.
     leibniz e in r.
@@ -3794,7 +3798,7 @@ Qed.
 
 (* Nat0.Law.divisibility.reflection *)
 Theorem reflection
-  : \forall (d : \Nat0) (n : \Nat0), divides d n = true \Biconditional Divides d n.
+  : \forall (d : \Nat0) (n : \Nat0), divides d n = true \Biconditional Proposition.Divides d n.
 Proof.
   intros d n.
   match d with | | p end; unfold divides in |- *.
@@ -3802,12 +3806,12 @@ Proof.
     + intro e.
       let proof law6 := Setoid.Decidable.reflection n 0.
       modus aequans law6, e |- z.
-      unfold Divides in |- *.
+      unfold Proposition.Divides in |- *.
       exists 0.
       leibniz z in |- *.
       quod idem est.
     + intro h.
-      unfold Divides in h.
+      unfold Proposition.Divides in h.
       match h with | k hk end.
       match (Setoid.Decidable.reflection n 0) with | _ back end.
       ipso (back (Identity.symmetry hk)).
@@ -3820,10 +3824,10 @@ Qed.
 
 (* Nat0.Law.divisibility.bound *)
 Theorem bound
-  : \forall (d : \Nat0) (n : \Nat), Divides d (+ n) -> d <= + n.
+  : \forall (d : \Nat0) (n : \Nat), Proposition.Divides d (+ n) -> d <= + n.
 Proof.
   intros d n h.
-  unfold Divides in h.
+  unfold Proposition.Divides in h.
   match h with | k e end.
   match k with | | k' end.
   - match d with | | p end; ex e quodlibet.
@@ -3864,17 +3868,17 @@ Proof.
   intros x q hx hq.
   lemma below : x < + Nat.One.
   {
-    unfold LessThanOrEqualTo in hq.
+    unfold Proposition.LessThanOrEqualTo in hq.
     match hq with | e | l end.
     - leibniz (symm e) in |- *.
       ipso hx.
     - ipso (order.strict.transitivity hx l).
   }
   let proof d := modus aequans (order.discreteness x 0), below.
-  unfold LessThanOrEqualTo in d.
+  unfold Proposition.LessThanOrEqualTo in d.
   match d with | e | l end.
   - ipso e.
-  - unfold LessThan in l.
+  - unfold Proposition.LessThan in l.
     match l with | k e end.
     match x with | | x' end; try [quod idem est | quod est absurdum].
 Qed.
@@ -3888,7 +3892,7 @@ Proof.
   intros x q f hx hq.
   lemma below : x < + (Nat.Successor f).
   {
-    unfold LessThanOrEqualTo in hq.
+    unfold Proposition.LessThanOrEqualTo in hq.
     match hq with | e | l end.
     - leibniz (symm e) in |- *.
       ipso hx.
@@ -4006,14 +4010,14 @@ Qed.
 (* Nat0.Law.gcd.divisibility *)
 Theorem divisibility
   : \forall (b : \Nat0) (a : \Nat0),
-      Divides (gcd a b) a \Conjunction Divides (gcd a b) b.
+      Proposition.Divides (gcd a b) a \Conjunction Proposition.Divides (gcd a b) b.
 Proof.
   intros b.
   lemma descent
   : Induction.Step
       (<)
       (\fun (c : \Nat0) . \forall (a : \Nat0),
-        Divides (gcd a c) a \Conjunction Divides (gcd a c) c).
+        Proposition.Divides (gcd a c) a \Conjunction Proposition.Divides (gcd a c) c).
   {
     intros c recurse a.
     match c with | | q end.
@@ -4053,7 +4057,7 @@ Module left. (* Nat0.Law.gcd.left *)
 
 (* Nat0.Law.gcd.left.divisibility *)
 Theorem divisibility
-  : \forall (a : \Nat0) (b : \Nat0), Divides (gcd a b) a.
+  : \forall (a : \Nat0) (b : \Nat0), Proposition.Divides (gcd a b) a.
 Proof.
   intros a b.
   match (gcd.divisibility b a) with | h1 h2 end.
@@ -4111,7 +4115,7 @@ Module right. (* Nat0.Law.gcd.right *)
 
 (* Nat0.Law.gcd.right.divisibility *)
 Theorem divisibility
-  : \forall (a : \Nat0) (b : \Nat0), Divides (gcd a b) b.
+  : \forall (a : \Nat0) (b : \Nat0), Proposition.Divides (gcd a b) b.
 Proof.
   intros a b.
   match (gcd.divisibility b a) with | h1 h2 end.
@@ -4123,20 +4127,20 @@ End right. (* Nat0.Law.gcd.right *)
 (* Nat0.Law.gcd.universality *)
 Theorem universality
   : \forall (a : \Nat0) (b : \Nat0) (d : \Nat0),
-      Divides d a -> Divides d b -> Divides d (gcd a b).
+      Proposition.Divides d a -> Proposition.Divides d b -> Proposition.Divides d (gcd a b).
 Proof.
   lemma descent
     : Induction.Step
         (<)
         (\fun (c : \Nat0) . \forall (a : \Nat0) (d : \Nat0),
-          Divides d a -> Divides d c -> Divides d (gcd a c)).
+          Proposition.Divides d a -> Proposition.Divides d c -> Proposition.Divides d (gcd a c)).
   {
     intros c recurse a d h1 h2.
     match c with | | q end.
     + leibniz (gcd.zero a) in |- *.
       ipso h1.
     + leibniz (gcd.recurrence a q) in |- *.
-      lemma remainder : Divides d (a \modulo q).
+      lemma remainder : Proposition.Divides d (a \modulo q).
       {
         match (division.specification a q) with | s1 s2 end.
         leibniz (symm s1) in h1.
@@ -4190,7 +4194,7 @@ Qed.
 #[local]
 Lemma infimum
   : \forall (a : \Nat0) (b : \Nat0) (c : \Nat0),
-      Divides c (gcd a b) \Biconditional (Divides c a \Conjunction Divides c b).
+      Proposition.Divides c (gcd a b) \Biconditional (Proposition.Divides c a \Conjunction Proposition.Divides c b).
 Proof.
   intros a b c.
   divide et impera.
@@ -4209,7 +4213,7 @@ Module multiplication. (* Nat0.Law.gcd.multiplication *)
 (* Nat0.Law.gcd.multiplication.cancellation *)
 Theorem cancellation
   : \forall (p : \Nat0) (q : \Nat0) (r : \Nat0),
-      Divides p (q \mul r) -> gcd p q = (+ Nat.One) -> Divides p r.
+      Proposition.Divides p (q \mul r) -> gcd p q = (+ Nat.One) -> Proposition.Divides p r.
 Proof.
   intros p q r h unity.
   match r with | | s end.
@@ -4308,7 +4312,7 @@ Module left. (* Nat0.Law.gcd.nat.left *)
 
 (* Nat0.Law.gcd.nat.left.divisibility *)
 Theorem divisibility
-  : \forall (a : \Nat0) (q : \Nat), Divides (+ (gcd.nat a q)) a.
+  : \forall (a : \Nat0) (q : \Nat), Proposition.Divides (+ (gcd.nat a q)) a.
 Proof.
   intros a q.
   let proof h := gcd.left.divisibility a (+ q).
@@ -4345,7 +4349,7 @@ Module right. (* Nat0.Law.gcd.nat.right *)
 
 (* Nat0.Law.gcd.nat.right.divisibility *)
 Theorem divisibility
-  : \forall (a : \Nat0) (q : \Nat), Divides (+ (gcd.nat a q)) (+ q).
+  : \forall (a : \Nat0) (q : \Nat), Proposition.Divides (+ (gcd.nat a q)) (+ q).
 Proof.
   intros a q.
   let proof h := gcd.right.divisibility a (+ q).
@@ -4369,7 +4373,7 @@ End right. (* Nat0.Law.gcd.nat.right *)
 (* Nat0.Law.gcd.nat.divisibility *)
 Theorem divisibility
   : \forall (a : \Nat0) (q : \Nat),
-      Divides (+ (gcd.nat a q)) a \Conjunction Divides (+ (gcd.nat a q)) (+ q).
+      Proposition.Divides (+ (gcd.nat a q)) a \Conjunction Proposition.Divides (+ (gcd.nat a q)) (+ q).
 Proof.
   intros a q.
   divide et impera.
@@ -4470,7 +4474,7 @@ Qed.
 
 (* Nat0.Law.lcm.right.divisibility *)
 Theorem divisibility
-  : \forall (a : \Nat0) (b : \Nat0), Divides b (lcm a b).
+  : \forall (a : \Nat0) (b : \Nat0), Proposition.Divides b (lcm a b).
 Proof.
   intros a b.
   unfold lcm in |- *.
@@ -4481,9 +4485,9 @@ Proof.
     leibniz e in ga, gb.
     let proof ea := division.exactness a g ga.
     let proof eb := division.exactness b g gb.
-    lemma facto : Divides b (a \mul (b \div g)).
+    lemma facto : Proposition.Divides b (a \mul (b \div g)).
     {
-      unfold Divides in |- *.
+      unfold Proposition.Divides in |- *.
       exists (a \div g).
       lemma shuffle
         : ((b \div g) \mul (+ g)) \mul (a \div g)
@@ -4524,7 +4528,7 @@ Proof.
   match (gcd a b) with | | g end |- e.
   - let proof ga := gcd.left.divisibility a b.
     leibniz e in ga.
-    unfold Divides in ga.
+    unfold Proposition.Divides in ga.
     match ga with | w ew end.
     leibniz (symm ew) in |- *.
     quod idem est.
@@ -4553,7 +4557,7 @@ Qed.
 (* Nat0.Law.lcm.universality *)
 Theorem universality
   : \forall (a : \Nat0) (b : \Nat0) (c : \Nat0),
-      Divides a c -> Divides b c -> Divides (lcm a b) c.
+      Proposition.Divides a c -> Proposition.Divides b c -> Proposition.Divides (lcm a b) c.
 Proof.
   intros a b c ha hb.
   match c with | | k end.
@@ -4562,7 +4566,7 @@ Proof.
     match (gcd a b) with | | g end |- e.
     + let proof ga := gcd.left.divisibility a b.
       leibniz e in ga.
-      unfold Divides in ga.
+      unfold Proposition.Divides in ga.
       match ga with | w ew end.
       leibniz (symm ew) in ha.
       ipso ha.
@@ -4572,21 +4576,21 @@ Proof.
       let proof p
         : (+ g) \mul (a \mul (b \div g)) = a \mul b
         := p.
-      unfold Divides in ha, hb.
+      unfold Proposition.Divides in ha, hb.
       match ha with | s es end.
       match hb with | t et end.
-      lemma ka : Divides (a \mul b) ((+ k) \mul a).
+      lemma ka : Proposition.Divides (a \mul b) ((+ k) \mul a).
       {
-        unfold Divides in |- *.
+        unfold Proposition.Divides in |- *.
         exists t.
         euclid (a \mul b) \mul t
           = a \mul (b \mul t) per multiplication.associativity a b t
           = (b \mul t) \mul a per multiplication.commutativity (b \mul t) a
           = (+ k) \mul a       per et.
       }
-      lemma kb : Divides (a \mul b) ((+ k) \mul b).
+      lemma kb : Proposition.Divides (a \mul b) ((+ k) \mul b).
       {
-        unfold Divides in |- *.
+        unfold Proposition.Divides in |- *.
         exists s.
         euclid (a \mul b) \mul s
           = a \mul (b \mul s) per multiplication.associativity a b s
@@ -4601,12 +4605,12 @@ Proof.
         p
         in u.
       leibniz (multiplication.commutativity (+ k) (+ g)) in u.
-      unfold Divides in u.
+      unfold Proposition.Divides in u.
       match u with | w ew end.
       leibniz (multiplication.associativity (+ g) (a \mul (b \div g)) w) in ew.
-      lemma facto : Divides (a \mul (b \div g)) (+ k).
+      lemma facto : Proposition.Divides (a \mul (b \div g)) (+ k).
       {
-        unfold Divides in |- *.
+        unfold Proposition.Divides in |- *.
         exists w.
         match (a \mul (b \div g) \mul w) with | | q end; try? [quod est absurdum].
         let proof qk := Nat.Law.multiplication.left.cancellation (positive.injectivity ew).
@@ -4628,7 +4632,7 @@ Qed.
 
 (* Nat0.Law.lcm.left.divisibility *)
 Theorem divisibility
-  : \forall (a : \Nat0) (b : \Nat0), Divides a (lcm a b).
+  : \forall (a : \Nat0) (b : \Nat0), Proposition.Divides a (lcm a b).
 Proof.
   intros a b.
   unfold lcm in |- *.
@@ -4657,7 +4661,7 @@ Proof.
     match k with | | p end; try? [quod idem est].
     ipso (gcd.left.distributivity.multiplication p v u).
   }
-  lemma below : Divides (lcm (gcd a b) (gcd a c)) (gcd a (lcm b c)).
+  lemma below : Proposition.Divides (lcm (gcd a b) (gcd a c)) (gcd a (lcm b c)).
   {
     let proof facto
       := lcm.universality (gcd a b) (gcd a c) (gcd a (lcm b c))
@@ -4671,13 +4675,13 @@ Proof.
               (gcd.right.divisibility a c) (lcm.right.divisibility b c))).
     ipso facto.
   }
-  lemma above : Divides (gcd a (lcm b c)) (lcm (gcd a b) (gcd a c)).
+  lemma above : Proposition.Divides (gcd a (lcm b c)) (lcm (gcd a b) (gcd a c)).
   {
     let proof ed1 := gcd.left.divisibility (gcd a b) (gcd a c).
     let proof ed2 := gcd.right.divisibility (gcd a b) (gcd a c).
     let proof product := lcm.product (gcd a b) (gcd a c).
     match (gcd (gcd a b) (gcd a c)) with | | k end.
-    - unfold Divides in ed1.
+    - unfold Proposition.Divides in ed1.
       match ed1 with | w ew end.
       let proof ew
         : 0 = gcd a b
@@ -4686,16 +4690,16 @@ Proof.
       leibniz (lcm.left.annihilation (gcd a c)) in |- *.
       ipso (divisibility.top (gcd a (lcm b c))).
     - let proof ea
-        : Divides (+ k) a
+        : Proposition.Divides (+ k) a
         := divisibility.transitivity ed1 (gcd.left.divisibility a b).
       let proof eb
-        : Divides (+ k) b
+        : Proposition.Divides (+ k) b
         := divisibility.transitivity ed1 (gcd.right.divisibility a b).
       let proof ec
-        : Divides (+ k) c
+        : Proposition.Divides (+ k) c
         := divisibility.transitivity ed2 (gcd.right.divisibility a c).
       let proof ebc
-        : Divides (+ k) (gcd b c)
+        : Proposition.Divides (+ k) (gcd b c)
         := gcd.universality b c (+ k) eb ec.
       let proof ga := gcd.left.divisibility a (lcm b c).
       let proof gl := gcd.right.divisibility a (lcm b c).
@@ -4751,7 +4755,7 @@ Qed.
 #[local]
 Lemma supremum
   : \forall (a : \Nat0) (b : \Nat0) (c : \Nat0),
-      Divides (lcm a b) c \Biconditional (Divides a c \Conjunction Divides b c).
+      Proposition.Divides (lcm a b) c \Biconditional (Proposition.Divides a c \Conjunction Proposition.Divides b c).
 Proof.
   intros a b c.
   divide et impera.
@@ -4773,7 +4777,7 @@ Module lattice. (* Nat0.Law.lattice *)
  * not an instance, so the lattice found for [Nat0] stays the one of [<=].
  *)
 (* Nat0.Law.lattice.divisibility *)
-Theorem divisibility : Lattice Divides gcd lcm.
+Theorem divisibility : Lattice Proposition.Divides gcd lcm.
 Proof.
   let proof facto
     := {| Lattice.pre_order :=
@@ -4791,7 +4795,7 @@ Module divisibility. (* Nat0.Law.lattice.divisibility *)
 
 (* [1] divides every number, and every number divides [0]. *)
 (* Nat0.Law.lattice.divisibility.bounded *)
-Theorem bounded : Lattice.Bounded Divides gcd lcm (+ Nat.One) 0.
+Theorem bounded : Lattice.Bounded Proposition.Divides gcd lcm (+ Nat.One) 0.
 Proof.
   let proof facto
     := {| Lattice.Bounded.bounded_below_lattice :=
@@ -4805,11 +4809,11 @@ Qed.
 
 (* [gcd] distributes over [lcm]. *)
 (* Nat0.Law.lattice.divisibility.distributive *)
-Theorem distributive : Lattice.Distributive Divides gcd lcm.
+Theorem distributive : Lattice.Distributive Proposition.Divides gcd lcm.
 Proof.
   lemma distributivity
     : \forall (a : \Nat0) (b : \Nat0) (c : \Nat0),
-        Lattice.EquivalentTo (L := lattice.divisibility)
+        Lattice.Equivalent (L := lattice.divisibility)
           (gcd a (lcm b c)) (lcm (gcd a b) (gcd a c)).
   {
     intros a b c.
@@ -4831,13 +4835,34 @@ End lattice. (* Nat0.Law.lattice *)
 
 Module coprimality. (* Nat0.Law.coprimality *)
 
-(* Nat0.Law.coprimality.reflection *)
-Theorem reflection
-  : \forall (a : \Nat0) (b : \Nat0), test.coprime a b = true \Biconditional CoprimeTo a b.
+(* [a] and [b] share no divisor but one exactly when their greatest common divisor is one. *)
+(* Nat0.Law.coprimality.specification *)
+Theorem specification
+  : \forall (a : \Nat0) (b : \Nat0), Proposition.Coprime a b \Biconditional gcd a b = + Nat.One.
 Proof.
   intros a b.
-  unfold test.coprime, CoprimeTo in |- *.
-  ipso (Setoid.Decidable.reflection (gcd a b) (+ Nat.One)).
+  unfold Proposition.Coprime in |- *.
+  divide et impera.
+  - intro only.
+    ipso (only (gcd a b) (gcd.left.divisibility a b) (gcd.right.divisibility a b)).
+  - intros one d da db.
+    let proof below := gcd.universality a b d da db.
+    leibniz one in below.
+    ipso (divisibility.antisymmetry below (divisibility.bottom d)).
+Qed.
+
+(* Nat0.Law.coprimality.reflection *)
+Theorem reflection
+  : \forall (a : \Nat0) (b : \Nat0), test.coprime a b = true \Biconditional Proposition.Coprime a b.
+Proof.
+  intros a b.
+  unfold test.coprime in |- *.
+  let proof tested := Setoid.Decidable.reflection (gcd a b) (+ Nat.One).
+  divide et impera.
+  - intro t.
+    ipso (modus aequans (coprimality.specification a b), (modus aequans tested, t)).
+  - intro c.
+    ipso (modus aequans tested, (modus aequans (coprimality.specification a b), c)).
 Qed.
 
 
@@ -4849,7 +4874,7 @@ Module trial. (* Nat0.Law.trial *)
 Theorem specification
   : \forall (n : \Nat0) (d : \Nat),
       trial n d = true
-      \Biconditional \forsome (e : \Nat), (e <= d)%n \Conjunction Divides (+ (Nat.Successor e)) n.
+      \Biconditional \forsome (e : \Nat), (e <= d)%n \Conjunction Proposition.Divides (+ (Nat.Successor e)) n.
 Proof.
   intros n d.
   match d with | | d' by IH end by Nat.induction.
@@ -4918,7 +4943,7 @@ End trial. (* Nat0.Law.trial *)
 Module compositeness. (* Nat0.Law.compositeness *)
 
 (* Nat0.Law.compositeness.reflection *)
-Theorem reflection : \forall (n : \Nat0), test.composite n = true \Biconditional Composite n.
+Theorem reflection : \forall (n : \Nat0), test.composite n = true \Biconditional Proposition.Composite n.
 Proof.
   intros n.
   match n with | | p end.
@@ -4926,7 +4951,7 @@ Proof.
     divide et impera.
     + quod est absurdum.
     + intro h.
-      unfold Composite in h.
+      unfold Proposition.Composite in h.
       match h with | k hk end.
       match hk with | _ rest end.
       match rest with | below _ end.
@@ -4938,7 +4963,7 @@ Proof.
       divide et impera.
       * quod est absurdum.
       * intro h.
-        unfold Composite in h.
+        unfold Proposition.Composite in h.
         match h with | k hk end.
         match hk with | above rest end.
         match rest with | below _ end.
@@ -4951,7 +4976,7 @@ Proof.
           quod est absurdum.
         --
           intro h.
-          unfold Composite in h.
+          unfold Proposition.Composite in h.
           match h with | k hk end.
           match hk with | above rest end.
           match rest with | below _ end.
@@ -4976,7 +5001,7 @@ Proof.
           match (trial.specification (+ (Nat.Successor (Nat.Successor d))) d) with | forth _ end.
           match (forth h) with | e he end.
           match he with | bounded dv end.
-          unfold Composite in |- *.
+          unfold Proposition.Composite in |- *.
           exists (+ (Nat.Successor e)).
           match (positive.order.embedding Nat.One (Nat.Successor e)) with | _ up end.
           match (positive.order.embedding
@@ -4999,7 +5024,7 @@ Proof.
             ** ipso dv.
         --
           intro h.
-          unfold Composite in h.
+          unfold Proposition.Composite in h.
           match h with | k hk end.
           match hk with | above rest end.
           match rest with | below dv end.
@@ -5034,8 +5059,8 @@ Module divisor. (* Nat0.Law.compositeness.divisor *)
 (* Nat0.Law.compositeness.divisor.boundedness *)
 Theorem boundedness
   : \forall (n : \Nat0),
-      Composite n -> \forsome (d : \Nat0),
-        (+ Nat.One) < d \Conjunction d \mul d <= n \Conjunction Divides d n.
+      Proposition.Composite n -> \forsome (d : \Nat0),
+        (+ Nat.One) < d \Conjunction d \mul d <= n \Conjunction Proposition.Divides d n.
 Proof.
   intros n h.
   match h with | d rest end.
@@ -5081,7 +5106,7 @@ Proof.
           leibniz e in below.
           ex (order.strict.irreflexivity n below) quodlibet.
         }
-        unfold LessThan in |- *.
+        unfold Proposition.LessThan in |- *.
         exists p'.
         quod idem est.
       * divide et impera.
@@ -5102,7 +5127,7 @@ End compositeness. (* Nat0.Law.compositeness *)
 Module primality. (* Nat0.Law.primality *)
 
 (* Nat0.Law.primality.reflection *)
-Theorem reflection : \forall (n : \Nat0), test.prime n = true \Biconditional Prime n.
+Theorem reflection : \forall (n : \Nat0), test.prime n = true \Biconditional Proposition.Prime n.
 Proof.
   intros n.
   match n with | | p end.
@@ -5110,7 +5135,7 @@ Proof.
     divide et impera.
     + quod est absurdum.
     + intro h.
-      unfold Prime in h.
+      unfold Proposition.Prime in h.
       match h with | above _ end.
       unfold ( _ < _ ) in above.
       match above with | k e end.
@@ -5120,7 +5145,7 @@ Proof.
       divide et impera.
       * quod est absurdum.
       * intro h.
-        unfold Prime in h.
+        unfold Proposition.Prime in h.
         match h with | above _ end.
         ex (order.strict.irreflexivity (+ Nat.One) above) quodlibet.
     + match p' with | | d end.
@@ -5128,7 +5153,7 @@ Proof.
         divide et impera.
         --
           intro h.
-          unfold Prime in |- *.
+          unfold Proposition.Prime in |- *.
           divide et impera.
           ++
             unfold ( _ < _ ) in |- *.
@@ -5140,7 +5165,7 @@ Proof.
             ** ipso (_ \disj same).
             **
               match k with | | q end.
-              --- unfold Divides in hk.
+              --- unfold Proposition.Divides in hk.
                   match hk with | j ej end.
                   ex ej quodlibet.
               --- match q with | | e end.
@@ -5164,7 +5189,7 @@ Proof.
           intro h.
           match (trial (+ (Nat.Successor (Nat.Successor d))) d) with | | end |- tried;
             try? [quod est absurdum].
-          unfold Prime in |- *.
+          unfold Proposition.Prime in |- *.
           divide et impera.
           ++
             unfold ( _ < _ ) in |- *.
@@ -5177,7 +5202,7 @@ Proof.
             end.
             **  ipso (_ \disj same).
             **  match k with | | q end.
-                --- unfold Divides in hk.
+                --- unfold Proposition.Divides in hk.
                     match hk with | j ej end.
                     ex ej quodlibet.
                 --- match q with | | e end.
@@ -5206,7 +5231,7 @@ Proof.
           end.
           match (forth tried) with | e he end.
           match he with | bounded dv end.
-          unfold Prime in h.
+          unfold Proposition.Prime in h.
           match h with | _ only end.
           match (only (+ (Nat.Successor e)) dv) with | one | whole end.
           ++
@@ -5222,12 +5247,12 @@ Qed.
 
 (* Nat0.Law.primality.parity *)
 Theorem parity
-  : \forall (p : \Nat0), Prime p -> Even p -> p = + two.
+  : \forall (p : \Nat0), Proposition.Prime p -> Proposition.Even p -> p = + two.
 Proof.
   intros p h ev.
-  unfold Prime in h.
+  unfold Proposition.Prime in h.
   match h with | _ only end.
-  unfold Even in ev.
+  unfold Proposition.Even in ev.
   match (only (+ two) ev) with | one | whole end.
   - let proof one' := positive.injectivity one.
     ex one' quodlibet.
@@ -5236,22 +5261,25 @@ Qed.
 
 (* Nat0.Law.primality.coprimality *)
 Theorem coprimality
-  : \forall (p : \Nat0) (n : \Nat0), Prime p -> \neg (Divides p n) -> CoprimeTo p n.
+  : \forall (p : \Nat0) (n : \Nat0), Proposition.Prime p -> \neg (Proposition.Divides p n) -> Proposition.Coprime p n.
 Proof.
   intros p n h free.
-  unfold Prime in h.
+  unfold Proposition.Prime in h.
   match h with | _ only end.
-  unfold CoprimeTo in |- *.
-  match (only (gcd p n) (gcd.left.divisibility p n)) with | one | whole end.
-  - ipso one.
-  - let proof shared := gcd.right.divisibility p n.
-    leibniz whole in shared.
-    ex (free shared) quodlibet.
+  lemma facto : gcd p n = + Nat.One.
+  {
+    match (only (gcd p n) (gcd.left.divisibility p n)) with | one | whole end.
+    - ipso one.
+    - let proof shared := gcd.right.divisibility p n.
+      leibniz whole in shared.
+      ex (free shared) quodlibet.
+  }
+  ipso (modus aequans (coprimality.specification p n), facto).
 Qed.
 
 (* Nat0.Law.primality.dichotomy *)
 Theorem dichotomy
-  : \forall (n : \Nat0), (+ Nat.One) < n -> Prime n \Disjunction Composite n.
+  : \forall (n : \Nat0), (+ Nat.One) < n -> Proposition.Prime n \Disjunction Proposition.Composite n.
 Proof.
   intros n above.
   match n with | | p end.
@@ -5261,7 +5289,7 @@ Proof.
   - match p with | | p' end.
     + ex (order.strict.irreflexivity (+ Nat.One) above) quodlibet.
     + match p' with | | d end.
-      * lemma side : Prime (+ two).
+      * lemma side : Proposition.Prime (+ two).
         {
           per reflexionem primality.reflection.
         }
@@ -5289,29 +5317,29 @@ End primality. (* Nat0.Law.primality *)
 Module parity. (* Nat0.Law.parity *)
 
 (* Nat0.Law.parity.totality *)
-Theorem totality : \forall (n : \Nat0), Even n \Disjunction Odd n.
+Theorem totality : \forall (n : \Nat0), Proposition.Even n \Disjunction Proposition.Odd n.
 Proof.
   intros n.
   match n with | | p end.
-  - lemma side : Even 0.
+  - lemma side : Proposition.Even 0.
     {
       per reflexionem divisibility.reflection.
     }
     disj side, _.
   - match p with | | p' by IH end by Nat.induction.
-    + lemma side : Odd (+ Nat.One).
+    + lemma side : Proposition.Odd (+ Nat.One).
       {
-        unfold Odd in |- *.
+        unfold Proposition.Odd in |- *.
         exists 0.
         quod idem est.
       }
       disj _, side.
     + match IH with | even | odd end.
-      * lemma side : Odd (+ Nat.Successor p').
+      * lemma side : Proposition.Odd (+ Nat.Successor p').
         {
-          unfold Even, Divides in even.
+          unfold Proposition.Even, Proposition.Divides in even.
           match even with | k e end.
-          unfold Odd in |- *.
+          unfold Proposition.Odd in |- *.
           exists k.
           leibniz
             -> e,
@@ -5320,13 +5348,13 @@ Proof.
           quod idem est.
         }
         disj _, side.
-      * lemma side : Even (+ Nat.Successor p').
+      * lemma side : Proposition.Even (+ Nat.Successor p').
         {
-          unfold Odd in odd.
+          unfold Proposition.Odd in odd.
           match odd with | k e end.
           leibniz (addition.commutativity ((+ two) \mul k) (+ Nat.One)) in e.
-          unfold Even in |- *.
-          unfold Divides in |- *.
+          unfold Proposition.Even in |- *.
+          unfold Proposition.Divides in |- *.
           exists ((+ Nat.One) \add k).
           leibniz
             (multiplication.left.distributivity.over.addition
@@ -5355,20 +5383,20 @@ Module addition. (* Nat0.Law.parity.even.addition *)
 
 (* Nat0.Law.parity.even.addition.closure *)
 Theorem closure
-  : \forall {m : \Nat0} {n : \Nat0}, Even m -> Even n -> Even (m \add n).
+  : \forall {m : \Nat0} {n : \Nat0}, Proposition.Even m -> Proposition.Even n -> Proposition.Even (m \add n).
 Proof.
   intros m n h1 h2.
-  unfold Even in h1, h2 |- *.
+  unfold Proposition.Even in h1, h2 |- *.
   ipso (divisibility.addition.closure h1 h2).
 Qed.
 
 End addition. (* Nat0.Law.parity.even.addition *)
 
 (* Nat0.Law.parity.even.reflection *)
-Theorem reflection : \forall (n : \Nat0), test.even n = true \Biconditional Even n.
+Theorem reflection : \forall (n : \Nat0), test.even n = true \Biconditional Proposition.Even n.
 Proof.
   intros n.
-  unfold test.even, Even in |- *.
+  unfold test.even, Proposition.Even in |- *.
   ipso (divisibility.reflection (+ two) n).
 Qed.
 
@@ -5381,16 +5409,16 @@ Module addition. (* Nat0.Law.parity.odd.addition *)
 
 (* Nat0.Law.parity.odd.addition.evenness *)
 Theorem evenness
-  : \forall {m : \Nat0} {n : \Nat0}, Odd m -> Odd n -> Even (m \add n).
+  : \forall {m : \Nat0} {n : \Nat0}, Proposition.Odd m -> Proposition.Odd n -> Proposition.Even (m \add n).
 Proof.
   intros m n h1 h2.
-  unfold Odd in h1, h2.
-  unfold Even in |- *.
+  unfold Proposition.Odd in h1, h2.
+  unfold Proposition.Even in |- *.
   match h1 with | k1 e1 end.
   match h2 with | k2 e2 end.
   leibniz (addition.commutativity ((+ two) \mul k1) (+ Nat.One)) in e1.
   leibniz (addition.commutativity ((+ two) \mul k2) (+ Nat.One)) in e2.
-  unfold Divides in |- *.
+  unfold Proposition.Divides in |- *.
   exists ((+ Nat.One) \add (k1 \add k2)).
   symm in e1, e2.
   leibniz
@@ -5420,7 +5448,7 @@ Qed.
 End addition. (* Nat0.Law.parity.odd.addition *)
 
 (* Nat0.Law.parity.odd.reflection *)
-Theorem reflection : \forall (n : \Nat0), test.odd n = true \Biconditional Odd n.
+Theorem reflection : \forall (n : \Nat0), test.odd n = true \Biconditional Proposition.Odd n.
 Proof.
   intros n.
   unfold test.odd in |- *.
@@ -5431,7 +5459,7 @@ Proof.
       law7,
       e
     |- r1.
-    unfold Odd in |- *.
+    unfold Proposition.Odd in |- *.
     exists (n \div two).
     let proof r := division.dividend.reconstruction n two.
     leibniz r1 in r.
@@ -5440,7 +5468,7 @@ Proof.
               (n \div two)) in |- *.
     ipso r.
   - intro h.
-    unfold Odd in h.
+    unfold Proposition.Odd in h.
     match h with | k hk end.
     lemma witness
     : ((k \mul (+ two)) \add (+ Nat.One) = n)
@@ -5466,12 +5494,12 @@ Qed.
 End odd. (* Nat0.Law.parity.odd *)
 
 (* Nat0.Law.parity.exclusion *)
-Theorem exclusion : \forall (n : \Nat0), \neg (Even n \Conjunction Odd n).
+Theorem exclusion : \forall (n : \Nat0), \neg (Proposition.Even n \Conjunction Proposition.Odd n).
 Proof.
   intros n.
   intro h.
   match h with | he ho end.
-  unfold Even in he.
+  unfold Proposition.Even in he.
   modus aequans (divisibility.remainder n two), he |- zero.
   match (parity.odd.reflection n) with | _ back end.
   let proof o := back ho.
@@ -5542,34 +5570,37 @@ Proof.
 Qed.
 
 (* Nat0.Law.fibonacci.coprimality *)
-Theorem coprimality : \forall (n : \Nat0), CoprimeTo (fibonacci n) (fibonacci (\increment n)).
+Theorem coprimality : \forall (n : \Nat0), Proposition.Coprime (fibonacci n) (fibonacci (\increment n)).
 Proof.
   intros n.
-  unfold CoprimeTo in |- *.
-  lemma core
-  : \forall (p : \Nat) (d : \Nat0),
-      Divides d (\pi_1 (fibonacci_pair p))
-      -> Divides d (\pi_2 (fibonacci_pair p))
-      -> Divides d (+ Nat.One).
+  lemma facto : gcd (fibonacci n) (fibonacci (\increment n)) = + Nat.One.
   {
-    intros p.
-    match p with | | q by IH end by Nat.induction.
-    - ut supra.
-    - intros d h1 h2.
-      simpl h1, h2.
-      leibniz (addition.commutativity
-                (\pi_1 (fibonacci_pair q))
-                (\pi_2 (fibonacci_pair q))) in h2.
-      ipso (IH d (divisibility.addition.cancellation h1 h2) h1).
+    lemma core
+    : \forall (p : \Nat) (d : \Nat0),
+        Proposition.Divides d (\pi_1 (fibonacci_pair p))
+        -> Proposition.Divides d (\pi_2 (fibonacci_pair p))
+        -> Proposition.Divides d (+ Nat.One).
+    {
+      intros p.
+      match p with | | q by IH end by Nat.induction.
+      - ut supra.
+      - intros d h1 h2.
+        simpl h1, h2.
+        leibniz (addition.commutativity
+                  (\pi_1 (fibonacci_pair q))
+                  (\pi_2 (fibonacci_pair q))) in h2.
+        ipso (IH d (divisibility.addition.cancellation h1 h2) h1).
+    }
+    match n with | | p end; try? [quod idem est].
+    let proof g1 := gcd.left.divisibility (fibonacci (+ p)) (fibonacci (\increment (+ p))).
+    let proof g2 := gcd.right.divisibility (fibonacci (+ p)) (fibonacci (\increment (+ p))).
+    let proof unit := core p (gcd (fibonacci (+ p)) (fibonacci (\increment (+ p)))) g1 g2.
+    let proof facto := divisibility.antisymmetry
+      unit
+      (divisibility.bottom (gcd (fibonacci (+ p)) (fibonacci (\increment (+ p))))).
+    ipso facto.
   }
-  match n with | | p end; try? [quod idem est].
-  let proof g1 := gcd.left.divisibility (fibonacci (+ p)) (fibonacci (\increment (+ p))).
-  let proof g2 := gcd.right.divisibility (fibonacci (+ p)) (fibonacci (\increment (+ p))).
-  let proof unit := core p (gcd (fibonacci (+ p)) (fibonacci (\increment (+ p)))) g1 g2.
-  let proof facto := divisibility.antisymmetry
-    unit
-    (divisibility.bottom (gcd (fibonacci (+ p)) (fibonacci (\increment (+ p))))).
-  ipso facto.
+  ipso (modus aequans (coprimality.specification _ _), facto).
 Qed.
 
 (* Nat0.Law.fibonacci.addition *)
@@ -5664,14 +5695,14 @@ Qed.
 
 (* Nat0.Law.fibonacci.divisibility *)
 Theorem divisibility
-  : \forall (m : \Nat0) (n : \Nat0), Divides m n -> Divides (fibonacci m) (fibonacci n).
+  : \forall (m : \Nat0) (n : \Nat0), Proposition.Divides m n -> Proposition.Divides (fibonacci m) (fibonacci n).
 Proof.
   intros m n h.
-  unfold Divides in h.
+  unfold Proposition.Divides in h.
   match h with | k e end.
   leibniz (symm e) in |- *.
   lemma core : \forall (c : \Nat0) (j : \Nat0),
-    Divides (fibonacci (\increment c)) (fibonacci ((\increment c) \mul j)).
+    Proposition.Divides (fibonacci (\increment c)) (fibonacci ((\increment c) \mul j)).
   {
     intros c j.
     match j with | | q end.
@@ -5741,20 +5772,20 @@ Proof.
       (<)
       (\fun (c : \Nat0) .
         \forall (a : \Nat0) (d : \Nat0),
-          Divides d (fibonacci a)
-          -> Divides d (fibonacci c)
-          -> Divides d (fibonacci (gcd a c))).
+          Proposition.Divides d (fibonacci a)
+          -> Proposition.Divides d (fibonacci c)
+          -> Proposition.Divides d (fibonacci (gcd a c))).
   {
     intros c recurse a d da dc.
     match c with | | q end.
     - leibniz (gcd.zero a) in |- *.
       ipso da.
     - leibniz (gcd.recurrence a q) in |- *.
-      lemma fb : Divides d (fibonacci ((a \div q) \mul (+ q))).
+      lemma fb : Proposition.Divides d (fibonacci ((a \div q) \mul (+ q))).
       {
-        lemma multiple : Divides (+ q) ((a \div q) \mul (+ q)).
+        lemma multiple : Proposition.Divides (+ q) ((a \div q) \mul (+ q)).
         {
-          unfold Divides in |- *.
+          unfold Proposition.Divides in |- *.
           exists (a \div q).
           leibniz (multiplication.commutativity (+ q) (a \div q)) in |- *.
           quod idem est.
@@ -5767,7 +5798,7 @@ Proof.
       }
       lemma last
       : \forall (r : \Nat0),
-          ((a \div q) \mul (+ q)) \add (\increment r) = a -> Divides d (fibonacci (\increment r)).
+          ((a \div q) \mul (+ q)) \add (\increment r) = a -> Proposition.Divides d (fibonacci (\increment r)).
       {
         intros r whole.
         lemma shift : ((a \div q) \mul (+ q)) \add (\increment r)
@@ -5804,8 +5835,9 @@ Proof.
                 (fibonacci (\increment ((a \div q) \mul (+ q))))
                 (gcd d (fibonacci (\increment ((a \div q) \mul (+ q)))))
                 g3 g2.
-          let proof c1 := fibonacci.coprimality ((a \div q) \mul (+ q)).
-          unfold CoprimeTo in c1.
+          let proof c1
+            := modus aequans (coprimality.specification _ _),
+                (fibonacci.coprimality ((a \div q) \mul (+ q))).
           leibniz c1 in g4.
           let proof facto := divisibility.antisymmetry
             g4
@@ -5816,7 +5848,7 @@ Proof.
           d (fibonacci (\increment ((a \div q) \mul (+ q)))) (fibonacci (\increment r)) dq unity.
         ipso facto.
       }
-      lemma dr : Divides d (fibonacci (a \modulo q)).
+      lemma dr : Proposition.Divides d (fibonacci (a \modulo q)).
       {
         let proof whole := division.dividend.reconstruction a q.
         match (a \modulo q) with | | s end |- rest.
@@ -5931,7 +5963,7 @@ Proof.
     }
     lemma below : (+ Nat.One) < + two.
     {
-      unfold LessThan in |- *.
+      unfold Proposition.LessThan in |- *.
       exists Nat.One.
       quod idem est.
     }
@@ -6048,7 +6080,7 @@ Proof.
   -
     let proof twice := multiplication.right.doubling (+ q).
     leibniz twice in r.
-    unfold LessThan in |- *.
+    unfold Proposition.LessThan in |- *.
     match ((+ p) \modulo two) with | Zero | Positive s end |- f.
     +
       leibniz (addition.right.identity ((+ q) \add (+ q))) in r.
@@ -6313,7 +6345,7 @@ Proof.
     lemma one : p = Nat.One.
     {
       let proof c := modus aequans (positive.order.embedding p two), b.
-      unfold Nat.LessThan in c.
+      unfold Nat.Proposition.LessThan in c.
       match c with | k f end.
       match p with | One | Successor p' end; try? [quod idem est].
       let proof g := Nat.Law.successor.injectivity f.
@@ -6369,10 +6401,10 @@ Module fuel. (* Nat0.Law.appending.fuel *)
 Lemma exhaustion : \forall (p : \Nat), + p <= + Nat.One -> p = Nat.One.
 Proof.
   intros p h.
-  unfold LessThanOrEqualTo in h.
+  unfold Proposition.LessThanOrEqualTo in h.
   match h with | e | l end.
   - ipso (positive.injectivity e).
-  - unfold LessThan in l.
+  - unfold Proposition.LessThan in l.
     match l with | k e end.
     let proof f := positive.injectivity e.
     match p with | One | Successor p' end; ex f quodlibet.
@@ -7107,9 +7139,9 @@ Proof.
     in r.
   lemma multiple : ((n \div (two \pow k)) \mul (+ d)) \modulo d = 0.
   {
-    lemma divides : Divides (+ d) ((n \div (two \pow k)) \mul (+ d)).
+    lemma divides : Proposition.Divides (+ d) ((n \div (two \pow k)) \mul (+ d)).
     {
-      unfold Divides in |- *.
+      unfold Proposition.Divides in |- *.
       exists (n \div (two \pow k)).
       ipso (multiplication.commutativity (+ d) (n \div (two \pow k))).
     }
@@ -7413,7 +7445,7 @@ Instance Nat0_add_min_distributive
 
 #[export]
 Instance Nat0_divides_partial_order
-  : Order.Partial Nat0.Divides :=
+  : Order.Partial Nat0.Proposition.Divides :=
   {| Order.Partial.pre_order :=
       {| Order.Pre.reflexivity :=
           {| Reflexive.reflexivity := Nat0.Law.divisibility.reflexivity |}
@@ -7425,13 +7457,13 @@ Instance Nat0_divides_partial_order
 (* Under [<=], [0] is below every number. *)
 #[export]
 Instance Nat0_min_max_bounded_below_lattice
-  : Lattice.Bounded.Below (Closure.Reflexive Nat0.LessThan) (\min) (\max) Nat0.Zero :=
+  : Lattice.Bounded.Below (Closure.Reflexive Nat0.Proposition.LessThan) (\min) (\max) Nat0.Zero :=
   {| Lattice.Bounded.Below.lattice := Ordered.Law.lattice
   ; Lattice.Bounded.Below.bottom := Nat0.Law.order.bottom |}.
 
 #[export]
 Instance Nat0_min_max_distributive_lattice
-  : Lattice.Distributive (Closure.Reflexive Nat0.LessThan) (\min) (\max) :=
+  : Lattice.Distributive (Closure.Reflexive Nat0.Proposition.LessThan) (\min) (\max) :=
   Ordered.Law.lattice.distributivity.
 
 #[export]

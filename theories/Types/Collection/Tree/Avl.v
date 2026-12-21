@@ -992,7 +992,7 @@ Lemma maximum_incrementation_left
   : \forall (n : \Nat0.Fast), \max (\increment n) n = (\increment n).
 Proof.
   intros n.
-  lemma r : Closure.Reflexive Nat0.Fast.LessThan n (\increment n).
+  lemma r : Closure.Reflexive Nat0.Fast.Proposition.LessThan n (\increment n).
   {
     unfold Closure.Reflexive in |- *.
     ipso (_ \disj (incrementation_order_extensivity n)).

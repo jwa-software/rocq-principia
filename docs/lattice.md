@@ -7,7 +7,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 A lattice is an order in which any two values have a greatest value below both, their **meet**, and a least value above both, their **join**. `theories/Relation/Lattice.v` states it as a class over a preorder, read under `Lattice`, with the bounded, the distributive and the complete lattices beside it.
 
-- **The order, the meet and the join are parameters.** A class names them; it does not compute them. So one type can carry two lattices: `Nat0` is a lattice under `<=` with `Ordered.min` and `Ordered.max`, and under `Nat0.Divides` with `Nat0.gcd` and `Nat0.lcm`.
+- **The order, the meet and the join are parameters.** A class names them; it does not compute them. So one type can carry two lattices: `Nat0` is a lattice under `<=` with `Ordered.min` and `Ordered.max`, and under `Nat0.Proposition.Divides` with `Nat0.gcd` and `Nat0.lcm`.
 - **A class is a proposition, and its fields are its laws.** A field is written behind the name of its class: `Lattice.infimum`, `Lattice.Bounded.Below.bottom`.
 - **The laws that follow from a class stand in that file**, in its module `Law`. `Search _ inside Lattice.` lists them, and `Print Instances Lattice.` lists the lattices the library declares.
 
@@ -23,8 +23,8 @@ A lattice is an order in which any two values have a greatest value below both, 
   - `Lattice.infimum`: `le c (meet a b) \Biconditional (le c a \Conjunction le c b)`. `meet a b` is below `a` and `b`, and above everything that is below both.
   - `Lattice.supremum`: `le (join a b) c \Biconditional (le a c \Conjunction le b c)`, the same for `join` from above.
 - **Why a preorder.** A partial order also asks that two values each below the other be equal. That fails on `Menge`, which keeps its elements in a list in the order they came: `Menge.insert 1 (Menge.insert 2 \empty)` and `Menge.insert 2 (Menge.insert 1 \empty)` hold the same members, so each is included in the other, but their lists differ and so they are two values. A class over a partial order could not take the inclusion of such sets at all.
-- **Equivalence instead of equality.** `Lattice.EquivalentTo a b` says that each of `a` and `b` is below the other. Every law of a lattice that would be an equation is stated with it: `Lattice.Law.meeting.commutativity a b` proves `Lattice.EquivalentTo (meet a b) (meet b a)`, which holds on every lattice, sets included.
-- **Back to an equation.** Where the order is a partial order, `Lattice.Law.equivalence.antisymmetry` turns `Lattice.EquivalentTo a b` into `a = b`. Over a partial order the meet and the join are also a `Semi.Group`, a `Commutative` and an `Idempotent` of [Algebra](algebra.md), and together an `Absorptive meet join`, by the instance `Lattice_meet_join_absorptive`.
+- **Equivalence instead of equality.** `Lattice.Equivalent a b` says that each of `a` and `b` is below the other. Every law of a lattice that would be an equation is stated with it: `Lattice.Law.meeting.commutativity a b` proves `Lattice.Equivalent (meet a b) (meet b a)`, which holds on every lattice, sets included.
+- **Back to an equation.** Where the order is a partial order, `Lattice.Law.equivalence.antisymmetry` turns `Lattice.Equivalent a b` into `a = b`. Over a partial order the meet and the join are also a `Semi.Group`, a `Commutative` and an `Idempotent` of [Algebra](algebra.md), and together an `Absorptive meet join`, by the instance `Lattice_meet_join_absorptive`.
 
 ---
 
@@ -33,7 +33,7 @@ A lattice is an order in which any two values have a greatest value below both, 
 - **`[=` is the order.** `(a [= b)%lattice` is `le a b` of the lattice found for the type of `a`: on `Nat0` it is `a <= b`, and on `Bool` it is `a = true -> b = true`.
 - **`[[` is the strict order.** `(a [[ b)%lattice` is `a [= b \Conjunction (\neg (b [= a))`.
 - **The scope is delimited, not opened.** Both live under the key `%lattice`, so they never take the place of another notation.
-- **`meet`, `join` and `EquivalentTo` have no notation.** They are written as the type writes them: `\min`, `\and`, `Lattice.EquivalentTo a b`.
+- **`meet`, `join` and `Equivalent` have no notation.** They are written as the type writes them: `\min`, `\and`, `Lattice.Equivalent a b`.
 
 ---
 
@@ -44,7 +44,7 @@ A lattice is an order in which any two values have a greatest value below both, 
 - **`Bool` is one**, with `\and` and `\or`.
 - **The sets are lattices under inclusion**, with their intersection and their union.
 - **A multiset's join is not its union.** `Multiset.union` adds the counts of an element, and `Multiset.supremum` takes the greater one, and so do `Multiset.Avl` and `Multiset.Ordered`. The supremum is the join of the inclusion of multisets.
-- **Divisibility is a theorem, not an instance.** `Nat0.Law.lattice.divisibility` proves `Lattice Nat0.Divides Nat0.gcd Nat0.lcm`. It is never registered, so `[=` on `Nat0` always means `<=`, and a proof names the theorem where it wants divisibility.
+- **Divisibility is a theorem, not an instance.** `Nat0.Law.lattice.divisibility` proves `Lattice Nat0.Proposition.Divides Nat0.gcd Nat0.lcm`. It is never registered, so `[=` on `Nat0` always means `<=`, and a proof names the theorem where it wants divisibility.
 
 ---
 
@@ -91,7 +91,7 @@ Definition absorption_of_numbers
 ## Lattice.Distributive
 
 - **The problem.** `a \and (b \or c)` is `(a \and b) \or (a \and c)`, and `\min a (\max b c)` is `\max (\min a b) (\min a c)`. Not every lattice has this law, so it is a class of its own.
-- **The class.** `Lattice.Distributive le meet join` holds `Lattice le meet join` and adds `Lattice.Distributive.distributivity`: `Lattice.EquivalentTo (meet a (join b c)) (join (meet a b) (meet a c))`. That `join` distributes over `meet` is proved from it, so an instance gives one law and gets both.
+- **The class.** `Lattice.Distributive le meet join` holds `Lattice le meet join` and adds `Lattice.Distributive.distributivity`: `Lattice.Equivalent (meet a (join b c)) (join (meet a b) (meet a c))`. That `join` distributes over `meet` is proved from it, so an instance gives one law and gets both.
 - **What it does not say.** That the lattice is bounded. `Nat0` under `<=` is distributive and has no greatest number: the two kinds are independent.
 
 ---
@@ -117,7 +117,7 @@ Definition absorption_of_numbers
 - **The problem.** A set defined by a rule, such as "`0` is in it, and so is the successor of each member", is the smallest set that the rule adds nothing to: the least fixed point of the map that applies the rule once. The Knaster-Tarski fixed-point theorem says that such a point exists whenever the map keeps the order.
 - **The definitions.** Both are read through the lattice found for the type, as `[=` is.
   - `Lattice.Monotone f`: `a [= b -> f a [= f b` for every `a` and `b`.
-  - `Lattice.Fixed f x`: `Lattice.EquivalentTo (f x) x`. Under a preorder a fixed point is one up to equivalence.
+  - `Lattice.Fixed f x`: `Lattice.Equivalent (f x) x`. Under a preorder a fixed point is one up to equivalence.
 - **The theorems.** Each takes a monotone `f` on a complete lattice, its class argument named `C`:
   - `Lattice.Complete.Law.Knaster.Tarski.minimum`: `\forsome x, Lattice.Fixed f x \Conjunction (\forall y, Lattice.Fixed f y -> x [= y)`, a least fixed point.
   - `Lattice.Complete.Law.Knaster.Tarski.maximum`: `\forsome x, Lattice.Fixed f x \Conjunction (\forall y, Lattice.Fixed f y -> y [= x)`, a greatest fixed point.
@@ -125,4 +125,4 @@ Definition absorption_of_numbers
 
 ---
 
-*Last revision: 2026-12-18*
+*Last revision: 2026-12-21*

@@ -113,33 +113,37 @@ Instance Nat_increment
   : Increment \Nat \Nat :=
   {| Increment.increment := increment |}.
 
-(* Nat.LessThan *)
+Module Proposition. (* Nat.Proposition *)
+
+(* Nat.Proposition.LessThan *)
 (* [\Nat -> \Nat -> \Prop] *)
 Definition LessThan := \fun (m : \Nat) (n : \Nat) . \forsome (k : \Nat), m \add k = n.
 
-#[global]
-Notation "'(<)'" := LessThan (only parsing)
-  : principia_nat_scope.
-#[global]
-Notation "'(>)'" := (\swap LessThan) (only parsing)
-  : principia_nat_scope.
-
-#[global]
-Notation "m < n" := (LessThan m n) (only parsing)
-  : principia_nat_scope.
-(* Nat.LessThanOrEqualTo *)
+(* Nat.Proposition.LessThanOrEqualTo *)
 (* [\Nat -> \Nat -> \Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
+End Proposition. (* Nat.Proposition *)
+
 #[global]
-Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+Notation "'(<)'" := Proposition.LessThan (only parsing)
   : principia_nat_scope.
 #[global]
-Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
+Notation "'(>)'" := (\swap Proposition.LessThan) (only parsing)
   : principia_nat_scope.
 
 #[global]
-Notation "m <= n" := (LessThanOrEqualTo m n) (only parsing)
+Notation "m < n" := (Proposition.LessThan m n) (only parsing)
+  : principia_nat_scope.
+#[global]
+Notation "'(<=)'" := Proposition.LessThanOrEqualTo (only parsing)
+  : principia_nat_scope.
+#[global]
+Notation "'(>=)'" := (\swap Proposition.LessThanOrEqualTo) (only parsing)
+  : principia_nat_scope.
+
+#[global]
+Notation "m <= n" := (Proposition.LessThanOrEqualTo m n) (only parsing)
   : principia_nat_scope.
 
 #[global]
@@ -147,7 +151,7 @@ Notation "m > n" := ( n < m ) (only parsing)
   : principia_nat_scope.
 
 #[global]
-Notation "m >= n" := (LessThanOrEqualTo n m) (only parsing)
+Notation "m >= n" := (Proposition.LessThanOrEqualTo n m) (only parsing)
   : principia_nat_scope.
 
 (* Nat.power *)
@@ -1236,7 +1240,7 @@ Proof.
       ipso (Closure.Reflexive.Law.reflexivity x).
     - lemma above : Nat.One < Nat.Successor y'.
       {
-        unfold LessThan in |- *.
+        unfold Proposition.LessThan in |- *.
         exists y'.
         quod idem est.
       }
@@ -1596,7 +1600,7 @@ Existing Instance Nat.Nat_ordered.
 
 #[export]
 Instance Nat_min_max_distributive_lattice
-  : Lattice.Distributive (Closure.Reflexive Nat.LessThan) (\min) (\max) :=
+  : Lattice.Distributive (Closure.Reflexive Nat.Proposition.LessThan) (\min) (\max) :=
   Ordered.Law.lattice.distributivity.
 
 #[export]

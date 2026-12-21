@@ -475,8 +475,8 @@ Example types_all_delivers_equal_to
 
 Example types_all_delivers_ordered_specifications
   : forall (m : Nat) (n : Nat),
-      ((m <=> n) = Comparison.Less <-> Nat.LessThan m n)
-    /\ ((m <=> n) = Comparison.Greater <-> Nat.LessThan n m)
+      ((m <=> n) = Comparison.Less <-> Nat.Proposition.LessThan m n)
+    /\ ((m <=> n) = Comparison.Greater <-> Nat.Proposition.LessThan n m)
   := fun (m : Nat) (n : Nat) .
       (Ordered.Law.comparison.strict.specification m n) \conj
         (Ordered.Law.comparison.strict.transposition.specification m n).
@@ -486,17 +486,17 @@ Example types_all_delivers_ordered
   := Ordered.trichotomy.
 
 Example types_all_delivers_closure_inclusion
-  : forall (m : Nat) (n : Nat), Nat.LessThan m n -> Closure.Reflexive Nat.LessThan m n
+  : forall (m : Nat) (n : Nat), Nat.Proposition.LessThan m n -> Closure.Reflexive Nat.Proposition.LessThan m n
   := Closure.Reflexive.Law.inclusion.
 
 Example types_all_delivers_closure_negation
   : forall (m : Nat) (n : Nat),
-      ~ (Nat.LessThan m n) <-> Closure.Reflexive Nat.LessThan n m
+      ~ (Nat.Proposition.LessThan m n) <-> Closure.Reflexive Nat.Proposition.LessThan n m
   := Closure.Reflexive.Law.negation.
 
 Example types_all_delivers_ordered_refutation
   : forall (m : Nat) (n : Nat),
-      (m \precedes_or_equal_to n) = false <-> Nat.LessThan n m
+      (m \precedes_or_equal_to n) = false <-> Nat.Proposition.LessThan n m
   := Ordered.Law.order.refutation.
 
 Example types_all_delivers_ordered_equality_refutation
@@ -504,12 +504,12 @@ Example types_all_delivers_ordered_equality_refutation
   := Setoid.Decidable.Law.equality.refutation.
 
 Example types_all_delivers_ordered_strict_reflection
-  : forall (m : Nat) (n : Nat), (m \precedes n) = true <-> Nat.LessThan m n
+  : forall (m : Nat) (n : Nat), (m \precedes n) = true <-> Nat.Proposition.LessThan m n
   := Ordered.reflection.
 
 Example types_all_delivers_ordered_strict_refutation
   : forall (m : Nat) (n : Nat),
-      (m \precedes n) = false <-> Closure.Reflexive Nat.LessThan n m
+      (m \precedes n) = false <-> Closure.Reflexive Nat.Proposition.LessThan n m
   := Ordered.Law.order.strict.refutation.
 
 Example types_all_delivers_ordered_strict_complement
@@ -527,20 +527,20 @@ Example types_all_computes_ordered_precedes_refusal
 
 Example types_all_delivers_closure_left_absorption
   : forall (l : Nat) (m : Nat) (n : Nat),
-      Closure.Reflexive Nat.LessThan l m -> Nat.LessThan m n -> Nat.LessThan l n
+      Closure.Reflexive Nat.Proposition.LessThan l m -> Nat.Proposition.LessThan m n -> Nat.Proposition.LessThan l n
   := fun (l : Nat) (m : Nat) (n : Nat) . @Closure.Reflexive.Law.left.absorption _ _ _ l m n.
 
 Example types_all_delivers_closure_right_absorption
   : forall (l : Nat) (m : Nat) (n : Nat),
-      Nat.LessThan l m -> Closure.Reflexive Nat.LessThan m n -> Nat.LessThan l n
+      Nat.Proposition.LessThan l m -> Closure.Reflexive Nat.Proposition.LessThan m n -> Nat.Proposition.LessThan l n
   := fun (l : Nat) (m : Nat) (n : Nat) . @Closure.Reflexive.Law.right.absorption _ _ _ l m n.
 
 Example types_all_delivers_precedes_or_equal_to_closure
-  : Nat0.LessThanOrEqualTo = Closure.Reflexive Nat0.LessThan
-  := Identity.reflexivity Nat0.LessThanOrEqualTo.
+  : Nat0.Proposition.LessThanOrEqualTo = Closure.Reflexive Nat0.Proposition.LessThan
+  := Identity.reflexivity Nat0.Proposition.LessThanOrEqualTo.
 
 Example types_all_delivers_precedes_or_equal_to_total_order
-  : Order.Total Nat0.LessThanOrEqualTo
+  : Order.Total Nat0.Proposition.LessThanOrEqualTo
   := Closure_Reflexive_total_order.
 
 Example types_all_delivers_precedes_or_equal_to_antisymmetry
@@ -601,7 +601,7 @@ Example types_all_delivers_count
 
 Example types_all_delivers_sorting
   : forall (l : List Nat0),
-      List.Proposition.Sorted (Closure.Reflexive Nat0.LessThan) (List.sort.insertion l)
+      List.Proposition.Sorted (Closure.Reflexive Nat0.Proposition.LessThan) (List.sort.insertion l)
   := List.Law.sorting.insertion.sortedness.
 
 Example types_all_delivers_integer
@@ -663,16 +663,16 @@ Example types_all_delivers_gauss
 
 Example types_all_delivers_divides
   : Prop
-  := Nat0.Divides (Nat0.Positive Nat.One) Nat0.Zero.
+  := Nat0.Proposition.Divides (Nat0.Positive Nat.One) Nat0.Zero.
 
 Example types_all_delivers_divides_partial_order
   : forall (m : Nat0) (n : Nat0),
-      Nat0.Divides m n -> Nat0.Divides n m -> m = n
+      Nat0.Proposition.Divides m n -> Nat0.Proposition.Divides n m -> m = n
   := Antisymmetric.antisymmetry.
 
 Example types_all_delivers_parity
   : Prop
-  := Nat0.Even Nat0.Zero /\ Integer.Odd (Integer.Negative Nat.One).
+  := Nat0.Proposition.Even Nat0.Zero /\ Integer.Proposition.Odd (Integer.Negative Nat.One).
 
 Example types_all_delivers_semiring
   : forall (n : Nat0),
@@ -899,7 +899,7 @@ Example types_all_delivers_ordered_lattice_distributivity
       Ordered.Law.lattice.distributivity.
 
 Example types_all_delivers_nat0_min_max_bounded_below_lattice
-  : Lattice.Bounded.Below (Closure.Reflexive Nat0.LessThan) (\min) (\max) Nat0.Zero
+  : Lattice.Bounded.Below (Closure.Reflexive Nat0.Proposition.LessThan) (\min) (\max) Nat0.Zero
   := _.
 
 Example types_all_delivers_nat0_lattice_bounded_below
@@ -1842,15 +1842,15 @@ Example types_all_delivers_menge_ordered_comparable
       (a : Menge.Ordered A) (b : Menge.Ordered A) .
       (Setoid.Decidable.reflection a b) \conj (Setoid.Decidable.Law.equality.refutation a b).
 
-(* A map's [==] decides [Map.Avl.Proposition.EquivalentTo], not [=]: two trees of one
+(* A map's [==] decides [Map.Avl.Proposition.Equivalent], not [=]: two trees of one
  * mapping are two values.
  *)
 Example types_all_delivers_map_avl_setoid_decidable
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type)
       (CV : Comparable V)
       (a : Map.Avl K V) (b : Map.Avl K V),
-      ((a == b) = true <-> Map.Avl.Proposition.EquivalentTo a b)
-      /\ ((a == b) = false <-> ~ (Map.Avl.Proposition.EquivalentTo a b))
+      ((a == b) = true <-> Map.Avl.Proposition.Equivalent a b)
+      /\ ((a == b) = false <-> ~ (Map.Avl.Proposition.Equivalent a b))
   := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (V : Type)
       (CV : Comparable V)
       (a : Map.Avl K V) (b : Map.Avl K V) .
@@ -2009,22 +2009,22 @@ Example types_all_computes_extended_compare_finite
 
 Example types_all_delivers_extended_order_strict_reflection
   : forall (p : Extended Nat0) (q : Extended Nat0),
-      Extended.precedes p q = true <-> Extended.Proposition.Precedes Nat0.LessThan p q
+      Extended.precedes p q = true <-> Extended.Proposition.Precedes Nat0.Proposition.LessThan p q
   := Extended.Law.order.strict.reflection.
 
 Example types_all_delivers_extended_order_strict_irreflexivity
-  : forall (p : Extended Nat0), ~ (Extended.Proposition.Precedes Nat0.LessThan p p)
+  : forall (p : Extended Nat0), ~ (Extended.Proposition.Precedes Nat0.Proposition.LessThan p p)
   := Extended.Law.order.strict.irreflexivity.
 
 Example types_all_delivers_extended_order_strict_transitivity
   : forall (p : Extended Nat0) (q : Extended Nat0) (r : Extended Nat0),
-      Extended.Proposition.Precedes Nat0.LessThan p q -> Extended.Proposition.Precedes Nat0.LessThan q r
-      -> Extended.Proposition.Precedes Nat0.LessThan p r
+      Extended.Proposition.Precedes Nat0.Proposition.LessThan p q -> Extended.Proposition.Precedes Nat0.Proposition.LessThan q r
+      -> Extended.Proposition.Precedes Nat0.Proposition.LessThan p r
   := Extended.Law.order.strict.transitivity.
 
 Example types_all_delivers_extended_order_strict_trichotomy
   : forall (p : Extended Nat0) (q : Extended Nat0),
-      Extended.Proposition.Precedes Nat0.LessThan p q \/ p = q \/ Extended.Proposition.Precedes Nat0.LessThan q p
+      Extended.Proposition.Precedes Nat0.Proposition.LessThan p q \/ p = q \/ Extended.Proposition.Precedes Nat0.Proposition.LessThan q p
   := Extended.Law.order.strict.trichotomy.
 
 Example types_all_delivers_extended_ordered
@@ -2037,16 +2037,16 @@ Example types_all_delivers_extended_finite_injectivity
 
 Example types_all_delivers_extended_order_embedding
   : forall (a : Nat0) (b : Nat0),
-      Extended.Proposition.Precedes Nat0.LessThan (Finite a) (Finite b) <-> Nat0.LessThan a b
-  := Extended.Law.order.embedding Nat0.LessThan.
+      Extended.Proposition.Precedes Nat0.Proposition.LessThan (Finite a) (Finite b) <-> Nat0.Proposition.LessThan a b
+  := Extended.Law.order.embedding Nat0.Proposition.LessThan.
 
 Example types_all_delivers_extended_order_bottom
-  : forall (e : Extended Nat0), Closure.Reflexive (Extended.Proposition.Precedes Nat0.LessThan) -inf e
-  := Extended.Law.order.bottom Nat0.LessThan.
+  : forall (e : Extended Nat0), Closure.Reflexive (Extended.Proposition.Precedes Nat0.Proposition.LessThan) -inf e
+  := Extended.Law.order.bottom Nat0.Proposition.LessThan.
 
 Example types_all_delivers_extended_order_top
-  : forall (e : Extended Nat0), Closure.Reflexive (Extended.Proposition.Precedes Nat0.LessThan) e +inf
-  := Extended.Law.order.top Nat0.LessThan.
+  : forall (e : Extended Nat0), Closure.Reflexive (Extended.Proposition.Precedes Nat0.Proposition.LessThan) e +inf
+  := Extended.Law.order.top Nat0.Proposition.LessThan.
 
 Example types_all_delivers_extended_minimum_annihilativity
   : forall (e : Extended Nat0), (\min) -inf e = -inf /\ (\min) e -inf = -inf
@@ -2123,13 +2123,13 @@ Example types_all_delivers_extended_min_idempotent
 
 Example types_all_delivers_extended_min_max_distributive_lattice
   : Lattice.Distributive
-      (Closure.Reflexive (Extended.Proposition.Precedes Nat0.LessThan))
+      (Closure.Reflexive (Extended.Proposition.Precedes Nat0.Proposition.LessThan))
       (Ordered.min (A := Extended Nat0)) (Ordered.max (A := Extended Nat0))
   := _.
 
 Example types_all_delivers_extended_min_max_bounded_lattice
   : Lattice.Bounded
-      (Closure.Reflexive (Extended.Proposition.Precedes Nat0.LessThan))
+      (Closure.Reflexive (Extended.Proposition.Precedes Nat0.Proposition.LessThan))
       (Ordered.min (A := Extended Nat0)) (Ordered.max (A := Extended Nat0))
       -inf +inf
   := _.

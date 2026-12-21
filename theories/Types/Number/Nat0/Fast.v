@@ -164,41 +164,51 @@ Instance Nat0_Fast_pow
   : Pow Fast Fast Fast :=
   {| Pow.pow := power |}.
 
-(* Nat0.Fast.LessThan *)
+Module Proposition. (* Nat0.Fast.Proposition *)
+
+(* Nat0.Fast.Proposition.LessThan *)
 (* [Fast -> Fast -> \Prop] *)
 Definition LessThan := \fun (m : Fast) (n : Fast) .
   \forsome (k : \Nat.Fast), m \add (+ k) = n.
 
-#[global]
-Notation "m < n" := (LessThan m n) (only parsing)
-  : principia_nat0_fast_scope.
-
-(* Nat0.Fast.LessThanOrEqualTo *)
+(* Nat0.Fast.Proposition.LessThanOrEqualTo *)
 (* [Fast -> Fast -> \Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
+(* [d] divides [n] when some multiple of [d] is [n]. *)
+(* Nat0.Fast.Proposition.Divides *)
+(* [Fast -> Fast -> \Prop] *)
+Definition Divides := \fun (d : Fast) (n : Fast) .
+  \forsome (k : Fast), d \mul k = n.
+
+End Proposition. (* Nat0.Fast.Proposition *)
+
 #[global]
-Notation "m <= n" := (LessThanOrEqualTo m n) (only parsing)
+Notation "m < n" := (Proposition.LessThan m n) (only parsing)
   : principia_nat0_fast_scope.
 
 #[global]
-Notation "m > n" := (LessThan n m) (only parsing)
-  : principia_nat0_fast_scope.
-#[global]
-Notation "m >= n" := (LessThanOrEqualTo n m) (only parsing)
+Notation "m <= n" := (Proposition.LessThanOrEqualTo m n) (only parsing)
   : principia_nat0_fast_scope.
 
 #[global]
-Notation "'(<)'" := LessThan (only parsing)
+Notation "m > n" := (Proposition.LessThan n m) (only parsing)
   : principia_nat0_fast_scope.
 #[global]
-Notation "'(>)'" := (\swap LessThan) (only parsing)
+Notation "m >= n" := (Proposition.LessThanOrEqualTo n m) (only parsing)
+  : principia_nat0_fast_scope.
+
+#[global]
+Notation "'(<)'" := Proposition.LessThan (only parsing)
   : principia_nat0_fast_scope.
 #[global]
-Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+Notation "'(>)'" := (\swap Proposition.LessThan) (only parsing)
   : principia_nat0_fast_scope.
 #[global]
-Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
+Notation "'(<=)'" := Proposition.LessThanOrEqualTo (only parsing)
+  : principia_nat0_fast_scope.
+#[global]
+Notation "'(>=)'" := (\swap Proposition.LessThanOrEqualTo) (only parsing)
   : principia_nat0_fast_scope.
 
 (* Nat0.Fast.equal_to *)
@@ -475,12 +485,6 @@ Definition square := \fun (n : Fast) .
   end.
 
 End root. (* Nat0.Fast.root *)
-
-(* [d] divides [n] when some multiple of [d] is [n]. *)
-(* Nat0.Fast.Divides *)
-(* [Fast -> Fast -> \Prop] *)
-Definition Divides := \fun (d : Fast) (n : Fast) .
-  \forsome (k : Fast), d \mul k = n.
 
 Module Euclid. (* Nat0.Fast.Euclid *)
 
@@ -996,20 +1000,20 @@ Qed.
 (* Nat0.Fast.Law.conversion.from.nat.fast.order *)
 Theorem order
   : \forall (p : \Nat.Fast) (q : \Nat.Fast),
-      Nat.Fast.LessThan p q \Biconditional LessThan (p \into Fast) (q \into Fast).
+      Nat.Fast.Proposition.LessThan p q \Biconditional Proposition.LessThan (p \into Fast) (q \into Fast).
 Proof.
   intros p q.
   divide et impera.
   - intro h.
     match h with | k e end.
-    unfold LessThan in |- *.
+    unfold Proposition.LessThan in |- *.
     exists k.
     leibniz (symm e) in |- *.
     quod idem est.
   - intro h.
     match h with | k e end.
     exue e |- f.
-    unfold Nat.Fast.LessThan in |- *.
+    unfold Nat.Fast.Proposition.LessThan in |- *.
     exists k.
     ipso f.
 Qed.
@@ -1169,7 +1173,7 @@ Proof.
     lemma below
       : (Nat0.Zero < Nat0.Positive (q \into \Nat))%n0.
     {
-      unfold Nat0.LessThan in |- *.
+      unfold Nat0.Proposition.LessThan in |- *.
       exists (q \into \Nat).
       quod idem est.
     }
@@ -1202,8 +1206,8 @@ Proof.
         : (Nat0.Positive (p \into \Nat)
           < Nat0.Positive (q \into \Nat))%n0.
       {
-        unfold Nat0.LessThan in |- *.
-        unfold Nat.LessThan in h.
+        unfold Nat0.Proposition.LessThan in |- *.
+        unfold Nat.Proposition.LessThan in h.
         match h with | k e end.
         exists k.
         ipso (congru Nat0.Positive, e).
@@ -1329,24 +1333,24 @@ Qed.
 (* Nat0.Fast.Law.conversion.order *)
 Theorem order
   : \forall (m : Fast) (n : Fast),
-      LessThan m n \Biconditional Nat0.LessThan (m \into \Nat0) (n \into \Nat0).
+      Proposition.LessThan m n \Biconditional Nat0.Proposition.LessThan (m \into \Nat0) (n \into \Nat0).
 Proof.
   intros m n.
   divide et impera.
   -
     intro h.
-    unfold LessThan in h.
+    unfold Proposition.LessThan in h.
     match h with | k e end.
-    unfold Nat0.LessThan in |- *.
+    unfold Nat0.Proposition.LessThan in |- *.
     exists (k \into \Nat).
     leibniz (symm e) in |- *.
     leibniz (conversion.addition m (+ k)) in |- *.
     quod idem est.
   -
     intro h.
-    unfold Nat0.LessThan in h.
+    unfold Nat0.Proposition.LessThan in h.
     match h with | j e end.
-    unfold LessThan in |- *.
+    unfold Proposition.LessThan in |- *.
     exists (j \into \Nat.Fast).
     lemma f : (m \add (+ (j \into \Nat.Fast))) \into \Nat0 = n \into \Nat0.
     {
@@ -1368,11 +1372,11 @@ Module reflexive. (* Nat0.Fast.Law.conversion.reflexive *)
 (* Nat0.Fast.Law.conversion.reflexive.order *)
 Theorem order
   : \forall (m : Fast) (n : Fast),
-      LessThanOrEqualTo m n
-      \Biconditional Nat0.LessThanOrEqualTo (m \into \Nat0) (n \into \Nat0).
+      Proposition.LessThanOrEqualTo m n
+      \Biconditional Nat0.Proposition.LessThanOrEqualTo (m \into \Nat0) (n \into \Nat0).
 Proof.
   intros m n.
-  unfold LessThanOrEqualTo, Nat0.LessThanOrEqualTo in |- *.
+  unfold Proposition.LessThanOrEqualTo, Nat0.Proposition.LessThanOrEqualTo in |- *.
   divide et impera.
   -
     intro h.
@@ -1422,7 +1426,7 @@ Proof.
         ipso (congru Nat0.Positive,
           (Nat.Law.multiplication.commutativity (p' \into \Nat) two)).
       -
-        unfold Nat0.LessThan in |- *.
+        unfold Nat0.Proposition.LessThan in |- *.
         exists two.
         quod idem est.
     }
@@ -1447,7 +1451,7 @@ Proof.
           (congru Nat.Successor,
           (Nat.Law.multiplication.commutativity (p' \into \Nat) two))).
       -
-        unfold Nat0.LessThan in |- *.
+        unfold Nat0.Proposition.LessThan in |- *.
         exists Nat.One.
         quod idem est.
     }
@@ -1694,7 +1698,7 @@ Proof.
     : (((append.bit bit r) \into \Nat0)
       < (d \into \Nat \into \Nat0) \add (d \into \Nat \into \Nat0))%n0.
   {
-    unfold Nat0.LessThan in below.
+    unfold Nat0.Proposition.LessThan in below.
     match below with | k ek end.
     leibniz (symm ek) in |- *.
     leibniz (Nat0.Law.addition.interchange (r \into \Nat0) (Nat0.Positive k) (r \into \Nat0) (Nat0.Positive k))
@@ -1710,7 +1714,7 @@ Proof.
         in |- *.
       lemma one : ((Nat0.Positive Nat.One) < (Nat0.Positive k) \add (Nat0.Positive k))%n0.
       {
-        unfold Nat0.LessThan in |- *.
+        unfold Nat0.Proposition.LessThan in |- *.
         match k with | | k' end.
         +
           exists Nat.One.
@@ -1724,7 +1728,7 @@ Proof.
           ((Nat0.Positive k) \add (Nat0.Positive k)) one.
       ipso facto.
     -
-      unfold Nat0.LessThan in |- *.
+      unfold Nat0.Proposition.LessThan in |- *.
       exists (k \add k).
       quod idem est.
   }
@@ -1770,7 +1774,7 @@ Proof.
           ex (trans s, f) quodlibet.
         }
         {
-          unfold Nat0.LessThan in greater.
+          unfold Nat0.Proposition.LessThan in greater.
           match greater with | k ek end.
           modus aequans
             (Nat0.Law.subtraction.specification
@@ -1842,7 +1846,7 @@ Proof.
   {
     simpl.
     divide et impera; try? [quod idem est].
-    unfold Nat0.LessThan in |- *.
+    unfold Nat0.Proposition.LessThan in |- *.
     exists (d \into \Nat).
     quod idem est.
   }
@@ -1948,15 +1952,15 @@ Qed.
 (* Nat0.Fast.Law.conversion.divisibility *)
 Theorem divisibility
   : \forall (d : Fast) (n : Fast),
-      Divides d n \Biconditional Nat0.Divides (d \into \Nat0) (n \into \Nat0).
+      Proposition.Divides d n \Biconditional Nat0.Proposition.Divides (d \into \Nat0) (n \into \Nat0).
 Proof.
   intros d n.
   divide et impera.
   -
     intro h.
-    unfold Divides in h.
+    unfold Proposition.Divides in h.
     match h with | k e end.
-    unfold Nat0.Divides in |- *.
+    unfold Nat0.Proposition.Divides in |- *.
     exists (k \into \Nat0).
     leibniz?
       (conversion.multiplication d k),
@@ -1965,9 +1969,9 @@ Proof.
     quod idem est.
   -
     intro h.
-    unfold Nat0.Divides in h.
+    unfold Nat0.Proposition.Divides in h.
     match h with | k e end.
-    unfold Divides in |- *.
+    unfold Proposition.Divides in |- *.
     exists (k \into Fast).
     lemma f : (d \mul (k \into Fast)) \into \Nat0 = n \into \Nat0.
     {
@@ -2095,7 +2099,7 @@ Proof.
                 (Nat0.Positive (r \into \Nat))) in one.
             let proof extension
               := Nat0.Law.multiplication.right.order.extensivity k (Nat0.Positive (r \into \Nat)).
-            unfold Nat0.LessThanOrEqualTo in extension.
+            unfold Nat0.Proposition.LessThanOrEqualTo in extension.
             match extension with | same | larger end.
             {
               leibniz (symm same) in e.
@@ -2129,7 +2133,7 @@ Proof.
               \add ((Nat0.Positive (q \into \Nat)) \modulo (r \into \Nat))
                 < (Nat0.Positive ((f :: 1)%nat_fast \into \Nat)))%n0.
           {
-            unfold Nat0.LessThanOrEqualTo in h.
+            unfold Nat0.Proposition.LessThanOrEqualTo in h.
             match h with | same | less end.
             -
               leibniz (symm same) in |- *.
@@ -2154,7 +2158,7 @@ Proof.
               ((Nat0.Positive (f \into \Nat)) \add (Nat0.Positive (f \into \Nat)))),
             below
           |- doubled.
-          unfold Nat0.LessThanOrEqualTo in |- *.
+          unfold Nat0.Proposition.LessThanOrEqualTo in |- *.
           match (Ordered.trichotomy
               ((Nat0.Positive (q \into \Nat)) \modulo (r \into \Nat))
                 (Nat0.Positive (f \into \Nat)))
@@ -2178,7 +2182,7 @@ Proof.
                 ((Nat0.Positive (q \into \Nat)) \modulo (r \into \Nat))
                   (Nat0.Positive (f \into \Nat))) in &two.
               let proof three := Nat0.Law.order.strict.transitivity one &two.
-              unfold Nat0.LessThanOrEqualTo in doubled.
+              unfold Nat0.Proposition.LessThanOrEqualTo in doubled.
               match doubled with | equal | smaller end.
               -
                 leibniz equal in three.
@@ -2232,7 +2236,7 @@ Proof.
         in h.
       lemma one : (((a \into \Nat0) \modulo (q \into \Nat)) < Nat0.Positive Nat.One)%n0.
       {
-        unfold Nat0.LessThanOrEqualTo in h.
+        unfold Nat0.Proposition.LessThanOrEqualTo in h.
         match h with | same | less end.
         -
           leibniz same in s.
@@ -2242,7 +2246,7 @@ Proof.
       }
       lemma vanishing : ((a \into \Nat0) \modulo (q \into \Nat)) = Nat0.Zero.
       {
-        unfold Nat0.LessThan in one.
+        unfold Nat0.Proposition.LessThan in one.
         match one with | k e end.
         extro e.
         match ((a \into \Nat0) \modulo (q \into \Nat)) with | | x end.
@@ -2273,7 +2277,7 @@ Proof.
       (Nat0.Positive ((f :: 0)%nat_fast \into \Nat)
       < Nat0.Positive ((f :: 1)%nat_fast \into \Nat))%n0.
     {
-      unfold Nat0.LessThan in |- *.
+      unfold Nat0.Proposition.LessThan in |- *.
       exists Nat.One.
       ipso (congru Nat0.Positive,
         (Nat.Law.addition.commutativity
@@ -2281,7 +2285,7 @@ Proof.
     }
     lemma weaker : ((b \into \Nat0) <= Nat0.Positive ((f :: 1)%nat_fast \into \Nat))%n0.
     {
-      unfold Nat0.LessThanOrEqualTo in h |- *.
+      unfold Nat0.Proposition.LessThanOrEqualTo in h |- *.
       match h with | same | less end.
       -
         leibniz same in |- *.
@@ -2322,7 +2326,7 @@ Proof.
   -
     lemma enough : (((+ q) \into \Nat0) <= Nat0.Positive (q \into \Nat))%n0.
     {
-      unfold Nat0.LessThanOrEqualTo in |- *.
+      unfold Nat0.Proposition.LessThanOrEqualTo in |- *.
       lemma same : (+ q) \into \Nat0 = Nat0.Positive (q \into \Nat).
       {
         quod idem est.
@@ -2659,7 +2663,7 @@ Proof.
           \Biconditional \forsome (d : \Nat0),
                 (a <= d)%n0 \Conjunction (d < b)%n0
                   \Conjunction (d \mul d <= (n \into \Nat0))%n0
-                \Conjunction Nat0.Divides d (n \into \Nat0)).
+                \Conjunction Nat0.Proposition.Divides d (n \into \Nat0)).
   {
     intros a b h.
     divide et impera.
@@ -2705,10 +2709,10 @@ Proof.
         (b <= c)%n0 ->
         (\forsome (d : \Nat0),
           (a <= d)%n0 \Conjunction (d < b)%n0 \Conjunction (d \mul d <= (n \into \Nat0))%n0
-          \Conjunction Nat0.Divides d (n \into \Nat0)) ->
+          \Conjunction Nat0.Proposition.Divides d (n \into \Nat0)) ->
         \forsome (d : \Nat0),
           (a <= d)%n0 \Conjunction (d < c)%n0 \Conjunction (d \mul d <= (n \into \Nat0))%n0
-          \Conjunction Nat0.Divides d (n \into \Nat0).
+          \Conjunction Nat0.Proposition.Divides d (n \into \Nat0).
   {
     intros a b c bc r.
     match r with | d hd end.
@@ -2724,10 +2728,10 @@ Proof.
         (a <= b)%n0 ->
         (\forsome (d : \Nat0),
           (b <= d)%n0 \Conjunction (d < c)%n0 \Conjunction (d \mul d <= (n \into \Nat0))%n0
-          \Conjunction Nat0.Divides d (n \into \Nat0)) ->
+          \Conjunction Nat0.Proposition.Divides d (n \into \Nat0)) ->
         \forsome (d : \Nat0),
           (a <= d)%n0 \Conjunction (d < c)%n0 \Conjunction (d \mul d <= (n \into \Nat0))%n0
-          \Conjunction Nat0.Divides d (n \into \Nat0).
+          \Conjunction Nat0.Proposition.Divides d (n \into \Nat0).
   {
     intros a b c ab r.
     match r with | d hd end.
@@ -2739,14 +2743,14 @@ Proof.
     : \forall (a : \Nat0) (b : \Nat0) (c : \Nat0),
         (\forsome (d : \Nat0),
           (a <= d)%n0 \Conjunction (d < c)%n0 \Conjunction (d \mul d <= (n \into \Nat0))%n0
-          \Conjunction Nat0.Divides d (n \into \Nat0)) ->
+          \Conjunction Nat0.Proposition.Divides d (n \into \Nat0)) ->
         (\forsome (d : \Nat0),
           (a <= d)%n0 \Conjunction (d < b)%n0 \Conjunction (d \mul d <= (n \into \Nat0))%n0
-          \Conjunction Nat0.Divides d (n \into \Nat0))
+          \Conjunction Nat0.Proposition.Divides d (n \into \Nat0))
         \Disjunction (\forsome (d : \Nat0),
                         (b <= d)%n0 \Conjunction (d < c)%n0
                           \Conjunction (d \mul d <= (n \into \Nat0))%n0
-                        \Conjunction Nat0.Divides d (n \into \Nat0)).
+                        \Conjunction Nat0.Proposition.Divides d (n \into \Nat0)).
   {
     intros a b c r.
     match r with | d hd end.
@@ -2806,7 +2810,7 @@ Proof.
               \Conjunction (d
                             < ((+ q) \into \Nat0) \add ((+ Nat.Fast.Unity) \into \Nat0))%n0
               \Conjunction (d \mul d <= (n \into \Nat0))%n0
-              \Conjunction Nat0.Divides d (n \into \Nat0).
+              \Conjunction Nat0.Proposition.Divides d (n \into \Nat0).
   {
     intro q.
     lemma unfolding
@@ -2843,7 +2847,7 @@ Proof.
             : (((+ q) \into \Nat0)
               < ((+ q) \into \Nat0) \add ((+ Nat.Fast.Unity) \into \Nat0))%n0.
           {
-            unfold Nat0.LessThan in |- *.
+            unfold Nat0.Proposition.LessThan in |- *.
             exists Nat.One.
             leibniz (magnitude Nat.Fast.Unity) in |- *.
             quod idem est.
@@ -2886,7 +2890,7 @@ Proof.
               (((+ q) \into \Nat0) <= d)%n0
               \Conjunction (d < ((+ q) \into \Nat0) \add ((+ w) \into \Nat0))%n0
               \Conjunction (d \mul d <= (n \into \Nat0))%n0
-              \Conjunction Nat0.Divides d (n \into \Nat0).
+              \Conjunction Nat0.Proposition.Divides d (n \into \Nat0).
   {
     intro w.
     match w with | | w' by IH | w' by IH end by Nat.Fast.induction.
@@ -3078,7 +3082,7 @@ Proof.
   lemma positivity : \forall (a : \Nat.Fast), (Nat0.Zero < ((+ a) \into \Nat0))%n0.
   {
     intro a.
-    unfold Nat0.LessThan in |- *.
+    unfold Nat0.Proposition.LessThan in |- *.
     exists (a \into \Nat).
     quod idem est.
   }
@@ -3108,7 +3112,7 @@ Proof.
       match rest' with | small dv end.
       lemma step : (Nat0.Positive Nat.One < Nat0.Positive two)%n0.
       {
-        unfold Nat0.LessThan in |- *.
+        unfold Nat0.Proposition.LessThan in |- *.
         exists Nat.One.
         quod idem est.
       }
@@ -3127,7 +3131,7 @@ Proof.
       }
       match (Nat0.test.prime ((+ p) \into \Nat0)) with | | end |- e; try? [quod idem est].
       modus aequans (Nat0.Law.primality.reflection _), e |- prime.
-      unfold Nat0.Prime in prime.
+      unfold Nat0.Proposition.Prime in prime.
       match prime with | _ only end.
       match (only d dv) with | same | whole end.
       *
@@ -3137,7 +3141,7 @@ Proof.
         leibniz whole in below.
         ex (Nat0.Law.order.strict.irreflexivity _ below) quodlibet.
     +
-      lemma prime : Nat0.Prime ((+ p) \into \Nat0).
+      lemma prime : Nat0.Proposition.Prime ((+ p) \into \Nat0).
       {
         match (Nat0.Law.primality.dichotomy _ above) with | prime | composite end.
         -
@@ -3169,7 +3173,7 @@ Proof.
             : (((+ p) \into \Nat0)
               < Nat0.Positive two \add ((+ p) \into \Nat0))%n0.
           {
-            unfold Nat0.LessThan in |- *.
+            unfold Nat0.Proposition.LessThan in |- *.
             exists two.
             ipso (Nat0.Law.addition.commutativity _ _).
           }
@@ -3233,7 +3237,7 @@ Module primality. (* Nat0.Fast.Law.conversion.primality *)
  *)
 (* Nat0.Fast.Law.conversion.primality.reflection *)
 Theorem reflection
-  : \forall (n : \Nat0), test.prime (n \into Fast) = true \Biconditional Nat0.Prime n.
+  : \forall (n : \Nat0), test.prime (n \into Fast) = true \Biconditional Nat0.Proposition.Prime n.
 Proof.
   intros n.
   lemma agreement : test.prime (n \into Fast) = Nat0.test.prime n.
@@ -4064,7 +4068,7 @@ Proof.
             in |- *.
           lemma less : (+ Nat.Fast.Unity) < (+ Nat.Fast.Unity) \add (+ Nat.Fast.Unity).
           {
-            unfold LessThan in |- *.
+            unfold Proposition.LessThan in |- *.
             exists Nat.Fast.Unity.
             quod idem est.
           }
@@ -4098,7 +4102,7 @@ Proof.
           {
             lemma less : (+ Nat.Fast.Unity) < (+ 11%nat_fast).
             {
-              unfold LessThan in |- *.
+              unfold Proposition.LessThan in |- *.
               exists 10%nat_fast.
               quod idem est.
             }
@@ -4119,7 +4123,7 @@ Proof.
           {
             lemma less : (+ 10%nat_fast) < (+ 11%nat_fast).
             {
-              unfold LessThan in |- *.
+              unfold Proposition.LessThan in |- *.
               exists Nat.Fast.Unity.
               quod idem est.
             }
@@ -4257,7 +4261,7 @@ Proof.
           leibniz h in wide.
           lemma gap : (q \add q) < (q \add q) \add (+ Nat.Fast.Unity).
           {
-            unfold LessThan in |- *.
+            unfold Proposition.LessThan in |- *.
             exists Nat.Fast.Unity.
             quod idem est.
           }
@@ -4909,7 +4913,7 @@ Theorem wellfoundedness : \forall (n : Fast), Accessible (<) n.
 Proof.
   intro n.
   lemma descent
-    : Induction.Step (Induced Nat0.LessThan (\into \Nat0))
+    : Induction.Step (Induced Nat0.Proposition.LessThan (\into \Nat0))
         (\fun (x : Fast) . Accessible (<) x).
   {
     intros x recurse.
@@ -4920,7 +4924,7 @@ Proof.
     ipso facto.
   }
   let proof facto := Accessible.recursion descent n
-    (@WF.accessibility _ _ (WF.induced.preservation Nat0.LessThan (\into \Nat0)
+    (@WF.accessibility _ _ (WF.induced.preservation Nat0.Proposition.LessThan (\into \Nat0)
       {| WF.accessibility := Nat0.order.strict.wellfoundedness |}) n).
   ipso facto.
 Defined.
@@ -5048,7 +5052,7 @@ Instance Nat0_Fast_min_semigroup
 
 #[export]
 Instance Nat0_Fast_min_max_distributive_lattice
-  : Lattice.Distributive (Closure.Reflexive Nat0.Fast.LessThan) (\min) (\max) :=
+  : Lattice.Distributive (Closure.Reflexive Nat0.Fast.Proposition.LessThan) (\min) (\max) :=
   Ordered.Law.lattice.distributivity.
 
 #[export]

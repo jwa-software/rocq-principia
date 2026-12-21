@@ -768,31 +768,31 @@ Qed.
 
 Example core_tactic_all_delivers_unfold_four_definitions
   : forall (m : Nat0) (n : Nat0),
-      Nat0.Even m /\ Nat0.Odd n
-      /\ Nat0.Divides m n /\ Nat0.LessThan m n
-      -> Nat0.Even m /\ Nat0.Odd n
-        /\ Nat0.Divides m n /\ Nat0.LessThan m n.
+      Nat0.Proposition.Even m /\ Nat0.Proposition.Odd n
+      /\ Nat0.Proposition.Divides m n /\ Nat0.Proposition.LessThan m n
+      -> Nat0.Proposition.Even m /\ Nat0.Proposition.Odd n
+        /\ Nat0.Proposition.Divides m n /\ Nat0.Proposition.LessThan m n.
 Proof.
   intros m n e.
-  unfold Nat0.Even, Nat0.Odd, Nat0.Divides,
-      Nat0.LessThan in e.
+  unfold Nat0.Proposition.Even, Nat0.Proposition.Odd, Nat0.Proposition.Divides,
+      Nat0.Proposition.LessThan in e.
   ipso e.
 Qed.
 
 Example core_tactic_all_delivers_unfold_ten_definitions
   : forall (m : Nat0) (n : Nat0),
-      Nat0.Even m /\ Nat0.Odd n
-      /\ Nat0.Divides m n /\ Nat0.LessThan m n
-      /\ Nat0.LessThanOrEqualTo m n /\ Nat0.add m n = Nat0.mul m n
+      Nat0.Proposition.Even m /\ Nat0.Proposition.Odd n
+      /\ Nat0.Proposition.Divides m n /\ Nat0.Proposition.LessThan m n
+      /\ Nat0.Proposition.LessThanOrEqualTo m n /\ Nat0.add m n = Nat0.mul m n
       /\ Nat0.sub m n = None /\ (m \precedes_or_equal_to n) = true /\ \min m n = m
-      -> Nat0.Even m /\ Nat0.Odd n
-        /\ Nat0.Divides m n /\ Nat0.LessThan m n
-        /\ Nat0.LessThanOrEqualTo m n /\ Nat0.add m n = Nat0.mul m n
+      -> Nat0.Proposition.Even m /\ Nat0.Proposition.Odd n
+        /\ Nat0.Proposition.Divides m n /\ Nat0.Proposition.LessThan m n
+        /\ Nat0.Proposition.LessThanOrEqualTo m n /\ Nat0.add m n = Nat0.mul m n
         /\ Nat0.sub m n = None /\ (m \precedes_or_equal_to n) = true /\ \min m n = m.
 Proof.
   intros m n e.
-  unfold Nat0.Even, Nat0.Odd, Nat0.Divides,
-      Nat0.LessThan, Nat0.LessThanOrEqualTo, Nat0.add,
+  unfold Nat0.Proposition.Even, Nat0.Proposition.Odd, Nat0.Proposition.Divides,
+      Nat0.Proposition.LessThan, Nat0.Proposition.LessThanOrEqualTo, Nat0.add,
       Nat0.mul, Nat0.sub, (\precedes_or_equal_to), (\min) in e.
   ipso e.
 Qed.
@@ -2330,7 +2330,7 @@ Example core_tactic_all_delivers_mutatis_mutandis_on_an_order
 Proof.
   intros a b h.
   mutatis mutandis (Nat.Fast -> Nat) in &h |- *.
-  unfold Nat.LessThanOrEqualTo in |- *.
+  unfold Nat.Proposition.LessThanOrEqualTo in |- *.
   disj _, &h.
 Qed.
 
@@ -2695,12 +2695,12 @@ Proof.
     euclid &a
     < &b   per &lt
     > &c   per &gt.
-  refuses "euclid, step 1: lt proves (Nat0.LessThan a b), a strict order; write the step with < or
+  refuses "euclid, step 1: lt proves (Nat0.Proposition.LessThan a b), a strict order; write the step with < or
           >"
     euclid &a
     <= &b   per &lt
     <= &c   per &le.
-  refuses "euclid, step 2: le proves (Nat0.LessThanOrEqualTo b c), an order with equality; write
+  refuses "euclid, step 2: le proves (Nat0.Proposition.LessThanOrEqualTo b c), an order with equality; write
           the step with <= or >="
     euclid &a
     < &b   per &lt
@@ -2715,7 +2715,7 @@ Proof.
     euclid &a
     <  &b   per definitionem
     <= &c   per &le.
-  refuses "euclid, step 1: lt proves (Nat0.LessThan a b), which is not a < c" euclid &a
+  refuses "euclid, step 1: lt proves (Nat0.Proposition.LessThan a b), which is not a < c" euclid &a
     < &c   per &lt.
   refuses "euclid, step 1: e proves (a = a + 0%n0), an equation; write the step with ="
     euclid &a
@@ -2868,19 +2868,19 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem
-  : Nat0.Prime 7%n0.
+  : Nat0.Proposition.Prime 7%n0.
 Proof.
   per reflexionem Nat0.Fast.Law.conversion.primality.reflection.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_on_a_negation
-  : ~ Nat0.Prime 6%n0.
+  : ~ Nat0.Proposition.Prime 6%n0.
 Proof.
   per reflexionem Nat0.Fast.Law.conversion.primality.reflection.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_on_a_prime_of_three_digits
-  : Nat0.Prime 997%n0 /\ ~ Nat0.Prime 999%n0.
+  : Nat0.Proposition.Prime 997%n0 /\ ~ Nat0.Proposition.Prime 999%n0.
 Proof.
   divide et impera; per reflexionem Nat0.Fast.Law.conversion.primality.reflection.
 Qed.
@@ -2898,7 +2898,7 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_on_each_goal
-  : Nat0.Divides 7%n0 91%n0 /\ ~ Nat0.CoprimeTo 6%n0 9%n0.
+  : Nat0.Proposition.Divides 7%n0 91%n0 /\ ~ Nat0.Proposition.Coprime 6%n0 9%n0.
 Proof.
   divide et impera.
   - per reflexionem Nat0.Law.divisibility.reflection.
@@ -2906,13 +2906,13 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_on_evenness
-  : Nat0.Even 90%n0.
+  : Nat0.Proposition.Even 90%n0.
 Proof.
   per reflexionem Nat0.Law.parity.even.reflection.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_refusing_a_false_statement
-  : Nat0.Prime 6%n0 -> Nat0.Prime 6%n0.
+  : Nat0.Proposition.Prime 6%n0 -> Nat0.Proposition.Prime 6%n0.
 Proof.
   intros h.
   refuses "per reflexionem: the statement is false"
@@ -2921,7 +2921,7 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_refusing_a_negated_true_statement
-  : ~ Nat0.Prime 7%n0 -> ~ Nat0.Prime 7%n0.
+  : ~ Nat0.Proposition.Prime 7%n0 -> ~ Nat0.Proposition.Prime 7%n0.
 Proof.
   intros h.
   refuses "per reflexionem: the statement is true, so its negation is not provable"
@@ -2930,7 +2930,7 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_refusing_a_test_that_does_not_compute
-  : forall (n : Nat0), Nat0.Prime n -> ~ Nat0.Even n -> Nat0.Prime n /\ ~ Nat0.Even n.
+  : forall (n : Nat0), Nat0.Proposition.Prime n -> ~ Nat0.Proposition.Even n -> Nat0.Proposition.Prime n /\ ~ Nat0.Proposition.Even n.
 Proof.
   intros n p o.
   divide et impera.
@@ -2951,15 +2951,15 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_lenient
-  : Nat0.Prime 7%n0.
+  : Nat0.Proposition.Prime 7%n0.
 Proof.
   per reflexionem? Nat0.Fast.Law.conversion.primality.reflection.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_lenient_leaving_what_it_refuses
   : forall (A : Prop) (n : Nat0),
-      A -> Nat0.Prime 6%n0 -> Nat0.Prime n
-      -> (A /\ Nat0.Prime 6%n0) /\ (Nat0.Prime n /\ Nat0.Prime 7%n0).
+      A -> Nat0.Proposition.Prime 6%n0 -> Nat0.Proposition.Prime n
+      -> (A /\ Nat0.Proposition.Prime 6%n0) /\ (Nat0.Proposition.Prime n /\ Nat0.Proposition.Prime 7%n0).
 Proof.
   intros A n a s p.
   divide et impera; divide et impera; per reflexionem?
@@ -2970,19 +2970,19 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_with_a_law
-  : Nat0.Prime 7%n0.
+  : Nat0.Proposition.Prime 7%n0.
 Proof.
   per reflexionem Nat0.Law.primality.reflection.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_with_a_law_on_a_negation
-  : ~ Nat0.Prime 6%n0.
+  : ~ Nat0.Proposition.Prime 6%n0.
 Proof.
   per reflexionem Nat0.Law.primality.reflection.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_with_a_law_put_to_its_arguments
-  : Nat0.Prime 7%n0.
+  : Nat0.Proposition.Prime 7%n0.
 Proof.
   refuses "per reflexionem: the law does not reflect the goal"
     per reflexionem (Nat0.Law.primality.reflection 5%n0).
@@ -3004,13 +3004,13 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_with_a_law_stated_in_another_form
-  : Nat0.Even 90%n0.
+  : Nat0.Proposition.Even 90%n0.
 Proof.
   per reflexionem Nat0.Law.divisibility.reflection.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_with_a_law_refusing_a_false_statement
-  : Nat0.Prime 6%n0 -> Nat0.Prime 6%n0.
+  : Nat0.Proposition.Prime 6%n0 -> Nat0.Proposition.Prime 6%n0.
 Proof.
   intros h.
   refuses "per reflexionem: the statement is false" per reflexionem Nat0.Law.primality.reflection.
@@ -3018,7 +3018,7 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_with_a_law_refusing_a_negated_true_statement
-  : ~ Nat0.Prime 7%n0 -> ~ Nat0.Prime 7%n0.
+  : ~ Nat0.Proposition.Prime 7%n0 -> ~ Nat0.Proposition.Prime 7%n0.
 Proof.
   intros h.
   refuses "per reflexionem: the statement is true, so its negation is not provable"
@@ -3027,7 +3027,7 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_with_a_law_refusing_a_test_that_does_not_compute
-  : forall (n : Nat0), Nat0.Prime n -> Nat0.Prime n.
+  : forall (n : Nat0), Nat0.Proposition.Prime n -> Nat0.Proposition.Prime n.
 Proof.
   intros n p.
   refuses "per reflexionem: the test does not compute to true or to false"
@@ -3036,7 +3036,7 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_refusing_a_law_that_does_not_reflect_the_goal
-  : Nat0.Prime 7%n0.
+  : Nat0.Proposition.Prime 7%n0.
 Proof.
   refuses "per reflexionem: the law does not reflect the goal"
     per reflexionem Nat0.Law.coprimality.reflection.
@@ -3044,7 +3044,7 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_refusing_a_law_that_is_not_a_biconditional
-  : Nat0.Prime 7%n0.
+  : Nat0.Proposition.Prime 7%n0.
 Proof.
   refuses "per reflexionem: the law is not a biconditional"
     per reflexionem Nat0.Law.addition.commutativity.
@@ -3052,7 +3052,7 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_per_reflexionem_by_a_law_that_takes_an_instance
-  : Tree.Avl.Proposition.Ordered Nat0.LessThan (Tree.Avl.insert 2%n0 Tree.Avl.Leaf).
+  : Tree.Avl.Proposition.Ordered Nat0.Proposition.LessThan (Tree.Avl.insert 2%n0 Tree.Avl.Leaf).
 Proof.
   per reflexionem Tree.Avl.Law.order.reflection.
 Qed.
@@ -3122,7 +3122,7 @@ Proof.
 Qed.
 
 Example core_tactic_all_delivers_strict_checking_of_per_reflexionem
-  : forall (r : forall (n : Nat0), Nat0.test.prime n = true <-> Nat0.Prime n), Nat0.Prime 7%n0.
+  : forall (r : forall (n : Nat0), Nat0.test.prime n = true <-> Nat0.Proposition.Prime n), Nat0.Proposition.Prime 7%n0.
 Proof.
   intros r.
   refuses "per reflexionem: r is in the context; write &r" per reflexionem r.

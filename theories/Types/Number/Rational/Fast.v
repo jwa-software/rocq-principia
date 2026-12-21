@@ -133,19 +133,26 @@ Proof.
       -> (Bin.Signed.Law.conversion.division n g)
       in |- *.
     lemma coprime
-      : Nat0.CoprimeTo
+      : Nat0.Proposition.Coprime
           (Integer.abs ((n \into \Integer) \div (g \into \Nat)))
           (d' \into \Nat \into \Nat0).
     {
-      unfold Nat0.CoprimeTo in |- *.
-      leibniz
-        -> (Nat0.Law.conversion.from.nat.computation (d' \into \Nat)),
-        -> (Nat0.Law.gcd.nat.specification
-                (d' \into \Nat)
-                (Integer.abs ((n \into \Integer) \div (g \into \Nat)))),
-        -> lowest
-        in |- *.
-      quod idem est.
+      lemma reduced
+        : Nat0.gcd
+            (Integer.abs ((n \into \Integer) \div (g \into \Nat)))
+            (d' \into \Nat \into \Nat0)
+          = 1%n0.
+      {
+        leibniz
+          -> (Nat0.Law.conversion.from.nat.computation (d' \into \Nat)),
+          -> (Nat0.Law.gcd.nat.specification
+                  (d' \into \Nat)
+                  (Integer.abs ((n \into \Integer) \div (g \into \Nat)))),
+          -> lowest
+          in |- *.
+        quod idem est.
+      }
+      ipso (modus aequans (Nat0.Law.coprimality.specification _ _), reduced).
     }
     ipso (modus aequans (Nat0.Law.coprimality.reflection _ _), coprime).
   }
@@ -256,44 +263,48 @@ Definition reciprocal := \fun (x : Fast) .
   | None   => Zero
   end.
 
-(* Rational.Fast.LessThan *)
+Module Proposition. (* Rational.Fast.Proposition *)
+
+(* Rational.Fast.Proposition.LessThan *)
 (* [Fast -> Fast -> \Prop] *)
 Definition LessThan := \fun (x : Fast) (y : Fast) .
   (numerator x \mul ((denominator y) \into Bin.Signed)
     < numerator y \mul ((denominator x) \into Bin.Signed))%b.
 
-#[global]
-Notation "x < y" := (LessThan x y) (only parsing)
-  : principia_rational_fast_scope.
-
-(* Rational.Fast.LessThanOrEqualTo *)
+(* Rational.Fast.Proposition.LessThanOrEqualTo *)
 (* [Fast -> Fast -> \Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
+End Proposition. (* Rational.Fast.Proposition *)
+
 #[global]
-Notation "x <= y" := (LessThanOrEqualTo x y) (only parsing)
+Notation "x < y" := (Proposition.LessThan x y) (only parsing)
   : principia_rational_fast_scope.
 
 #[global]
-Notation "x > y" := (LessThan y x) (only parsing)
+Notation "x <= y" := (Proposition.LessThanOrEqualTo x y) (only parsing)
   : principia_rational_fast_scope.
 
 #[global]
-Notation "x >= y" := (LessThanOrEqualTo y x) (only parsing)
+Notation "x > y" := (Proposition.LessThan y x) (only parsing)
   : principia_rational_fast_scope.
 
 #[global]
-Notation "'(<)'" := LessThan (only parsing)
-  : principia_rational_fast_scope.
-#[global]
-Notation "'(>)'" := (\swap LessThan) (only parsing)
+Notation "x >= y" := (Proposition.LessThanOrEqualTo y x) (only parsing)
   : principia_rational_fast_scope.
 
 #[global]
-Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+Notation "'(<)'" := Proposition.LessThan (only parsing)
   : principia_rational_fast_scope.
 #[global]
-Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
+Notation "'(>)'" := (\swap Proposition.LessThan) (only parsing)
+  : principia_rational_fast_scope.
+
+#[global]
+Notation "'(<=)'" := Proposition.LessThanOrEqualTo (only parsing)
+  : principia_rational_fast_scope.
+#[global]
+Notation "'(>=)'" := (\swap Proposition.LessThanOrEqualTo) (only parsing)
   : principia_rational_fast_scope.
 
 (* Rational.Fast.equal_to *)
@@ -487,10 +498,10 @@ Proof.
     -> (Bin.Signed.Law.conversion.magnitude n)
     in truth.
   modus aequans (Nat0.Law.coprimality.reflection _ _), truth |- coprime.
-  unfold Nat0.CoprimeTo in coprime.
+  modus aequans (Nat0.Law.coprimality.specification _ _), coprime |- reduced.
   ipso (Nat0.Law.positive.injectivity
           (trans (symm (Nat0.Law.gcd.nat.specification
-                          (d \into \Nat) (Integer.abs (n \into \Integer)))), coprime)).
+                          (d \into \Nat) (Integer.abs (n \into \Integer)))), reduced)).
 Qed.
 
 (* Rational.Fast.Law.conversion.numerator *)
@@ -880,11 +891,11 @@ End comparison. (* Rational.Fast.Law.conversion.comparison *)
 (* Rational.Fast.Law.conversion.order *)
 Theorem order
   : \forall (x : Fast) (y : Fast),
-      LessThan x y
-      \Biconditional Rational.LessThan (x \into \Rational) (y \into \Rational).
+      Proposition.LessThan x y
+      \Biconditional Rational.Proposition.LessThan (x \into \Rational) (y \into \Rational).
 Proof.
   intros x y.
-  unfold LessThan, Rational.LessThan in |- *.
+  unfold Proposition.LessThan, Rational.Proposition.LessThan in |- *.
   leibniz
     <- (conversion.numerator x),
     <- (conversion.numerator y),
@@ -909,11 +920,11 @@ Module reflexive. (* Rational.Fast.Law.conversion.reflexive *)
 (* Rational.Fast.Law.conversion.reflexive.order *)
 Theorem order
   : \forall (x : Fast) (y : Fast),
-      LessThanOrEqualTo x y
-      \Biconditional Rational.LessThanOrEqualTo (x \into \Rational) (y \into \Rational).
+      Proposition.LessThanOrEqualTo x y
+      \Biconditional Rational.Proposition.LessThanOrEqualTo (x \into \Rational) (y \into \Rational).
 Proof.
   intros x y.
-  unfold LessThanOrEqualTo, Rational.LessThanOrEqualTo in |- *.
+  unfold Proposition.LessThanOrEqualTo, Rational.Proposition.LessThanOrEqualTo in |- *.
   divide et impera.
   -
     intro h.
@@ -1278,7 +1289,7 @@ Instance Rational_Fast_ordered
 
 #[export]
 Instance Rational_Fast_min_max_distributive_lattice
-  : Lattice.Distributive (Closure.Reflexive Rational.Fast.LessThan) (\min) (\max) :=
+  : Lattice.Distributive (Closure.Reflexive Rational.Fast.Proposition.LessThan) (\min) (\max) :=
   Ordered.Law.lattice.distributivity.
 
 (* The tests, [compare], [min] and [max] as the instances above write them, moved into

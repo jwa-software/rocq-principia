@@ -3318,9 +3318,9 @@ Proof.
     ipso facto.
   - intro c.
     let proof n := normalization.canonicity zero m1 m2 c.
-    lemma same : Map.Avl.Proposition.EquivalentTo (normalize zero m1) (normalize zero m2).
+    lemma same : Map.Avl.Proposition.Equivalent (normalize zero m1) (normalize zero m2).
     {
-      unfold Map.Avl.Proposition.EquivalentTo in |- *.
+      unfold Map.Avl.Proposition.Equivalent in |- *.
       intro k.
       leibniz n in |- *.
       quod idem est.

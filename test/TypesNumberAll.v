@@ -37,11 +37,11 @@ Example types_number_all_delivers_operations
 
 Example types_number_all_delivers_well_founded
   : forall (m : Nat) (n : Nat0) (x : Integer),
-      Accessible Nat.LessThan m
+      Accessible Nat.Proposition.LessThan m
   := fun (m : Nat) (n : Nat0) (x : Integer) . WF.accessibility m.
 
 Example types_number_all_delivers_well_founded_with_zero
-  : forall (n : Nat0), Accessible Nat0.LessThan n
+  : forall (n : Nat0), Accessible Nat0.Proposition.LessThan n
   := fun (n : Nat0) . WF.accessibility n.
 
 Example types_number_all_delivers_nat_equality_decidability
@@ -104,13 +104,13 @@ Example types_number_all_delivers_lcm_right_annihilation
   := Nat0.Law.lcm.right.annihilation.
 
 Example types_number_all_delivers_lcm_divisibility
-  : forall (a : Nat0) (b : Nat0), Nat0.Divides a (Nat0.lcm a b) /\ Nat0.Divides b (Nat0.lcm a b)
+  : forall (a : Nat0) (b : Nat0), Nat0.Proposition.Divides a (Nat0.lcm a b) /\ Nat0.Proposition.Divides b (Nat0.lcm a b)
   := fun (a : Nat0) (b : Nat0) .
       (Nat0.Law.lcm.left.divisibility a b) \conj (Nat0.Law.lcm.right.divisibility a b).
 
 Example types_number_all_delivers_lcm_universality
   : forall (a : Nat0) (b : Nat0) (c : Nat0),
-      Nat0.Divides a c -> Nat0.Divides b c -> Nat0.Divides (Nat0.lcm a b) c
+      Nat0.Proposition.Divides a c -> Nat0.Proposition.Divides b c -> Nat0.Proposition.Divides (Nat0.lcm a b) c
   := Nat0.Law.lcm.universality.
 
 Example types_number_all_delivers_lcm_commutativity
@@ -136,35 +136,35 @@ Example types_number_all_delivers_nat0_order_bottom
   := Nat0.Law.order.bottom.
 
 Example types_number_all_delivers_nat0_divisibility_remainder
-  : forall (n : Nat0) (d : Nat), Nat0.Divides (Nat0.Positive d) n <-> Nat0.modulo n d = Nat0.Zero
+  : forall (n : Nat0) (d : Nat), Nat0.Proposition.Divides (Nat0.Positive d) n <-> Nat0.modulo n d = Nat0.Zero
   := Nat0.Law.divisibility.remainder.
 
 Example types_number_all_delivers_nat0_divisibility_reflection
-  : forall (d : Nat0) (n : Nat0), Nat0.divides d n = true <-> Nat0.Divides d n
+  : forall (d : Nat0) (n : Nat0), Nat0.divides d n = true <-> Nat0.Proposition.Divides d n
   := Nat0.Law.divisibility.reflection.
 
 Example types_number_all_delivers_nat0_parity_even_reflection
-  : forall (n : Nat0), Nat0.test.even n = true <-> Nat0.Even n
+  : forall (n : Nat0), Nat0.test.even n = true <-> Nat0.Proposition.Even n
   := Nat0.Law.parity.even.reflection.
 
 Example types_number_all_delivers_nat0_parity_odd_reflection
-  : forall (n : Nat0), Nat0.test.odd n = true <-> Nat0.Odd n
+  : forall (n : Nat0), Nat0.test.odd n = true <-> Nat0.Proposition.Odd n
   := Nat0.Law.parity.odd.reflection.
 
 Example types_number_all_delivers_nat0_parity_exclusion
-  : forall (n : Nat0), ~ (Nat0.Even n /\ Nat0.Odd n)
+  : forall (n : Nat0), ~ (Nat0.Proposition.Even n /\ Nat0.Proposition.Odd n)
   := Nat0.Law.parity.exclusion.
 
 Example types_number_all_delivers_nat0_odd
   : forall (n : Nat0),
-      Nat0.Odd n
+      Nat0.Proposition.Odd n
       = (forsome (k : Nat0),
           (Nat0.Positive (Nat.Successor Nat.One) * k + Nat0.Positive Nat.One)%n0 = n)
   := fun (n : Nat0) . Identity.reflexivity _.
 
 Example types_number_all_delivers_integer_odd
   : forall (n : Integer),
-      Integer.Odd n
+      Integer.Proposition.Odd n
       = (forsome (k : Integer),
           (Integer.Positive (Nat.Successor Nat.One) * k + Integer.Positive Nat.One)%z = n)
   := fun (n : Integer) . Identity.reflexivity _.
@@ -186,8 +186,12 @@ Example types_number_all_delivers_nat_multiplication_right_identity
   := Nat.Law.multiplication.right.identity.
 
 Example types_number_all_delivers_nat0_coprimality_reflection
-  : forall (a : Nat0) (b : Nat0), Nat0.test.coprime a b = true <-> Nat0.CoprimeTo a b
+  : forall (a : Nat0) (b : Nat0), Nat0.test.coprime a b = true <-> Nat0.Proposition.Coprime a b
   := Nat0.Law.coprimality.reflection.
+
+Example types_number_all_delivers_nat0_coprimality_specification
+  : forall (a : Nat0) (b : Nat0), Nat0.Proposition.Coprime a b <-> Nat0.gcd a b = 1%n0
+  := Nat0.Law.coprimality.specification.
 
 Example types_number_all_computes_nat0_divides
   : Nat0.divides 3%n0 12%n0 = true
@@ -217,17 +221,17 @@ Example types_number_all_delivers_nat_order_discreteness
 
 Example types_number_all_delivers_nat0_divisibility_bound
   : forall (d : Nat0) (n : Nat),
-      Nat0.Divides d (Nat0.Positive n) -> (d <= Nat0.Positive n)%n0
+      Nat0.Proposition.Divides d (Nat0.Positive n) -> (d <= Nat0.Positive n)%n0
   := Nat0.Law.divisibility.bound.
 
 Example types_number_all_delivers_nat0_trial_specification
   : forall (n : Nat0) (d : Nat),
       Nat0.trial n d = true
-      <-> forsome (e : Nat), (e <= d)%n /\ Nat0.Divides (Nat0.Positive (Nat.Successor e)) n
+      <-> forsome (e : Nat), (e <= d)%n /\ Nat0.Proposition.Divides (Nat0.Positive (Nat.Successor e)) n
   := Nat0.Law.trial.specification.
 
 Example types_number_all_delivers_nat0_primality_reflection
-  : forall (n : Nat0), Nat0.test.prime n = true <-> Nat0.Prime n
+  : forall (n : Nat0), Nat0.test.prime n = true <-> Nat0.Proposition.Prime n
   := Nat0.Law.primality.reflection.
 
 Example types_number_all_computes_nat0_test_prime
@@ -242,22 +246,22 @@ Example types_number_all_computes_nat0_test_prime
     ((Identity.reflexivity _) \conj (Identity.reflexivity _)))).
 
 Example types_number_all_delivers_nat0_compositeness_reflection
-  : forall (n : Nat0), Nat0.test.composite n = true <-> Nat0.Composite n
+  : forall (n : Nat0), Nat0.test.composite n = true <-> Nat0.Proposition.Composite n
   := Nat0.Law.compositeness.reflection.
 
 Example types_number_all_delivers_nat0_primality_dichotomy
   : forall (n : Nat0),
-      (Nat0.Positive Nat.One < n)%n0 -> Nat0.Prime n \/ Nat0.Composite n
+      (Nat0.Positive Nat.One < n)%n0 -> Nat0.Proposition.Prime n \/ Nat0.Proposition.Composite n
   := Nat0.Law.primality.dichotomy.
 
 Example types_number_all_delivers_nat0_primality_parity
   : forall (p : Nat0),
-      Nat0.Prime p -> Nat0.Even p -> p = Nat0.Positive (Nat.Successor Nat.One)
+      Nat0.Proposition.Prime p -> Nat0.Proposition.Even p -> p = Nat0.Positive (Nat.Successor Nat.One)
   := Nat0.Law.primality.parity.
 
 Example types_number_all_delivers_nat0_primality_coprimality
   : forall (p : Nat0) (n : Nat0),
-      Nat0.Prime p -> ~ (Nat0.Divides p n) -> Nat0.CoprimeTo p n
+      Nat0.Proposition.Prime p -> ~ (Nat0.Proposition.Divides p n) -> Nat0.Proposition.Coprime p n
   := Nat0.Law.primality.coprimality.
 
 Example types_number_all_computes_nat0_test_composite
@@ -288,7 +292,7 @@ Example types_number_all_delivers_nat0_fibonacci_monotonicity
   := Nat0.Law.fibonacci.monotonicity.
 
 Example types_number_all_delivers_nat0_fibonacci_coprimality
-  : forall (n : Nat0), Nat0.CoprimeTo (Nat0.fibonacci n) (Nat0.fibonacci (Nat0.increment n))
+  : forall (n : Nat0), Nat0.Proposition.Coprime (Nat0.fibonacci n) (Nat0.fibonacci (Nat0.increment n))
   := Nat0.Law.fibonacci.coprimality.
 
 Example types_number_all_delivers_nat0_fibonacci_addition
@@ -300,7 +304,7 @@ Example types_number_all_delivers_nat0_fibonacci_addition
 
 Example types_number_all_delivers_nat0_fibonacci_divisibility
   : forall (m : Nat0) (n : Nat0),
-      Nat0.Divides m n -> Nat0.Divides (Nat0.fibonacci m) (Nat0.fibonacci n)
+      Nat0.Proposition.Divides m n -> Nat0.Proposition.Divides (Nat0.fibonacci m) (Nat0.fibonacci n)
   := Nat0.Law.fibonacci.divisibility.
 
 Example types_number_all_delivers_nat0_fibonacci_distributivity_over_gcd
@@ -317,35 +321,35 @@ Example types_number_all_computes_nat0_fibonacci
 
 Example types_number_all_delivers_integer_divisibility_magnitude
   : forall (d : Integer) (n : Integer),
-      Integer.Divides d n <-> Nat0.Divides (Integer.abs d) (Integer.abs n)
+      Integer.Proposition.Divides d n <-> Nat0.Proposition.Divides (Integer.abs d) (Integer.abs n)
   := Integer.Law.divisibility.magnitude.
 
 Example types_number_all_delivers_integer_divisibility_reflection
-  : forall (d : Integer) (n : Integer), Integer.divides d n = true <-> Integer.Divides d n
+  : forall (d : Integer) (n : Integer), Integer.divides d n = true <-> Integer.Proposition.Divides d n
   := Integer.Law.divisibility.reflection.
 
 Example types_number_all_delivers_integer_parity_even_magnitude
-  : forall (n : Integer), Integer.Even n <-> Nat0.Even (Integer.abs n)
+  : forall (n : Integer), Integer.Proposition.Even n <-> Nat0.Proposition.Even (Integer.abs n)
   := Integer.Law.parity.even.magnitude.
 
 Example types_number_all_delivers_integer_parity_even_reflection
-  : forall (n : Integer), Integer.test.even n = true <-> Integer.Even n
+  : forall (n : Integer), Integer.test.even n = true <-> Integer.Proposition.Even n
   := Integer.Law.parity.even.reflection.
 
 Example types_number_all_delivers_integer_parity_odd_magnitude
-  : forall (n : Integer), Integer.Odd n <-> Nat0.Odd (Integer.abs n)
+  : forall (n : Integer), Integer.Proposition.Odd n <-> Nat0.Proposition.Odd (Integer.abs n)
   := Integer.Law.parity.odd.magnitude.
 
 Example types_number_all_delivers_integer_parity_odd_reflection
-  : forall (n : Integer), Integer.test.odd n = true <-> Integer.Odd n
+  : forall (n : Integer), Integer.test.odd n = true <-> Integer.Proposition.Odd n
   := Integer.Law.parity.odd.reflection.
 
 Example types_number_all_delivers_integer_parity_exclusion
-  : forall (n : Integer), ~ (Integer.Even n /\ Integer.Odd n)
+  : forall (n : Integer), ~ (Integer.Proposition.Even n /\ Integer.Proposition.Odd n)
   := Integer.Law.parity.exclusion.
 
 Example types_number_all_delivers_integer_coprimality_reflection
-  : forall (a : Integer) (b : Integer), Integer.test.coprime a b = true <-> Integer.CoprimeTo a b
+  : forall (a : Integer) (b : Integer), Integer.test.coprime a b = true <-> Integer.Proposition.Coprime a b
   := Integer.Law.coprimality.reflection.
 
 Example types_number_all_computes_integer_deciders
@@ -413,21 +417,21 @@ Example types_number_all_delivers_rational_subtraction_right_identity
 
 Example types_number_all_delivers_gcd_divisibility
   : forall (b : Nat0) (a : Nat0),
-      Nat0.Divides (Nat0.gcd a b) a
-      /\ Nat0.Divides (Nat0.gcd a b) b
+      Nat0.Proposition.Divides (Nat0.gcd a b) a
+      /\ Nat0.Proposition.Divides (Nat0.gcd a b) b
   := Nat0.Law.gcd.divisibility.
 
 Example types_number_all_delivers_gcd_left_right_divisibility
   : forall (a : Nat0) (b : Nat0),
-      Nat0.Divides (Nat0.gcd a b) a
-      /\ Nat0.Divides (Nat0.gcd a b) b
+      Nat0.Proposition.Divides (Nat0.gcd a b) a
+      /\ Nat0.Proposition.Divides (Nat0.gcd a b) b
   := fun (a : Nat0) (b : Nat0) .
       (Nat0.Law.gcd.left.divisibility a b) \conj (Nat0.Law.gcd.right.divisibility a b).
 
 Example types_number_all_delivers_gcd_universality
   : forall (a : Nat0) (b : Nat0) (d : Nat0),
-      Nat0.Divides d a ->
-      Nat0.Divides d b -> Nat0.Divides d (Nat0.gcd a b)
+      Nat0.Proposition.Divides d a ->
+      Nat0.Proposition.Divides d b -> Nat0.Proposition.Divides d (Nat0.gcd a b)
   := Nat0.Law.gcd.universality.
 
 Example types_number_all_delivers_gcd_nat
@@ -498,31 +502,31 @@ Example types_number_all_delivers_integer_division_floored_uniqueness
 
 Example types_number_all_delivers_well_founded_magnitude
   : forall (x : Integer),
-      Accessible (Induced Nat0.LessThan Integer.abs) x
+      Accessible (Induced Nat0.Proposition.LessThan Integer.abs) x
   := fun (x : Integer) . WF.accessibility x.
 
 Example types_number_all_delivers_divide_nat_exact
   : forall (d : Nat) (g : Nat)
-      (h : Nat0.Divides (Nat0.Positive g) (Nat0.Positive d)),
+      (h : Nat0.Proposition.Divides (Nat0.Positive g) (Nat0.Positive d)),
       Nat0.Positive (Nat0.quotient.nat.exact d g h)
       = Nat0.divide (Nat0.Positive d) g
   := Nat0.Law.quotient.nat.exact.specification.
 
 Example types_number_all_delivers_gcd_nat_left_divisibility
   : forall (a : Nat0) (q : Nat),
-      Nat0.Divides (Nat0.Positive (Nat0.gcd.nat a q)) a
+      Nat0.Proposition.Divides (Nat0.Positive (Nat0.gcd.nat a q)) a
   := Nat0.Law.gcd.nat.left.divisibility.
 
 Example types_number_all_delivers_gcd_nat_right_divisibility
   : forall (a : Nat0) (q : Nat),
-      Nat0.Divides
+      Nat0.Proposition.Divides
         (Nat0.Positive (Nat0.gcd.nat a q)) (Nat0.Positive q)
   := Nat0.Law.gcd.nat.right.divisibility.
 
 Example types_number_all_delivers_gcd_nat_divisibility
   : forall (a : Nat0) (q : Nat),
-      Nat0.Divides (Nat0.Positive (Nat0.gcd.nat a q)) a
-      /\ Nat0.Divides
+      Nat0.Proposition.Divides (Nat0.Positive (Nat0.gcd.nat a q)) a
+      /\ Nat0.Proposition.Divides
           (Nat0.Positive (Nat0.gcd.nat a q)) (Nat0.Positive q)
   := Nat0.Law.gcd.nat.divisibility.
 
@@ -569,10 +573,10 @@ Example types_number_all_delivers_gcd_nat_left_distributivity_multiplication
 
 Example types_number_all_delivers_divide_nat_exact_congruence
   : forall (d1 : Nat) (g1 : Nat)
-      (h1 : Nat0.Divides
+      (h1 : Nat0.Proposition.Divides
               (Nat0.Positive g1) (Nat0.Positive d1))
       (d2 : Nat) (g2 : Nat)
-      (h2 : Nat0.Divides
+      (h2 : Nat0.Proposition.Divides
               (Nat0.Positive g2) (Nat0.Positive d2)),
       Nat0.divide (Nat0.Positive d1) g1
       = Nat0.divide (Nat0.Positive d2) g2
@@ -582,7 +586,7 @@ Example types_number_all_delivers_divide_nat_exact_congruence
 
 Example types_number_all_delivers_division_exactness
   : forall (n : Nat0) (d : Nat),
-      Nat0.Divides (Nat0.Positive d) n
+      Nat0.Proposition.Divides (Nat0.Positive d) n
       -> Nat0.mul (Nat0.divide n d) (Nat0.Positive d) = n
   := Nat0.Law.division.exactness.
 
@@ -597,9 +601,9 @@ Example types_number_all_delivers_gcd_nat_exhaustiveness
 
 Example types_number_all_delivers_gcd_multiplication_cancellation
   : forall (p : Nat0) (q : Nat0) (r : Nat0),
-      Nat0.Divides p (Nat0.mul q r)
+      Nat0.Proposition.Divides p (Nat0.mul q r)
       -> Nat0.gcd p q = Nat0.Positive Nat.One
-      -> Nat0.Divides p r
+      -> Nat0.Proposition.Divides p r
   := Nat0.Law.gcd.multiplication.cancellation.
 
 Example types_number_all_delivers_gcd_commutativity
@@ -621,7 +625,7 @@ Example types_number_all_delivers_integer_division_invariance
 
 Example types_number_all_delivers_integer_division_exactness
   : forall (x : Integer) (d : Nat),
-      Nat0.Divides (Nat0.Positive d) (Integer.abs x)
+      Nat0.Proposition.Divides (Nat0.Positive d) (Integer.abs x)
       -> Integer.mul (Integer.divide x d) (Integer.Positive d) = x
   := Integer.Law.division.exactness.
 
@@ -973,7 +977,7 @@ Example types_number_all_delivers_rational_inverse_specification
 
 Example types_number_all_delivers_rational_less_than_or_equal_to
   : Rational -> Rational -> Prop
-  := Rational.LessThanOrEqualTo.
+  := Rational.Proposition.LessThanOrEqualTo.
 
 Example types_number_all_delivers_rational_characterisation
   : forall (x : Rational) (y : Rational),
@@ -991,8 +995,8 @@ Example types_number_all_delivers_rational_order_strict_transitivity
 
 Example types_number_all_delivers_rational_making_order_strict_characterisation
   : forall (a : Integer) (b : Nat) (c : Integer) (d : Nat),
-      Rational.LessThan (Rational.make a b) (Rational.make c d)
-      <-> Integer.LessThan (Integer.mul a (d \into \Integer))
+      Rational.Proposition.LessThan (Rational.make a b) (Rational.make c d)
+      <-> Integer.Proposition.LessThan (Integer.mul a (d \into \Integer))
                           (Integer.mul c (b \into \Integer))
   := Rational.Law.making.order.strict.characterisation.
 
@@ -1033,8 +1037,8 @@ Example types_number_all_delivers_rational_embedding_multiplication
 
 Example types_number_all_delivers_rational_embedding_order
   : forall (m : Integer) (n : Integer),
-      Integer.LessThan m n
-      <-> Rational.LessThan (m \into \Rational) (n \into \Rational)
+      Integer.Proposition.LessThan m n
+      <-> Rational.Proposition.LessThan (m \into \Rational) (n \into \Rational)
   := Rational.Law.embedding.order.
 
 Example types_number_all_delivers_gcd_nat_right_annihilation
@@ -1354,7 +1358,7 @@ Example types_number_all_delivers_nat_fast_order
   := Nat.Fast.Law.conversion.order.
 
 Example types_number_all_delivers_nat_fast_well_founded
-  : forall (b : Nat.Fast), Accessible Nat.Fast.LessThan b
+  : forall (b : Nat.Fast), Accessible Nat.Fast.Proposition.LessThan b
   := fun (b : Nat.Fast) . WF.accessibility b.
 
 Example types_number_all_delivers_nat_fast_maximum_computes
@@ -1368,7 +1372,7 @@ Example types_number_all_delivers_nat0_fast_distributivity
   := Nat0.Fast.Law.multiplication.distributivity.over.addition.
 
 Example types_number_all_delivers_nat0_fast_well_founded
-  : forall (n : Nat0.Fast), Accessible Nat0.Fast.LessThan n
+  : forall (n : Nat0.Fast), Accessible Nat0.Fast.Proposition.LessThan n
   := fun (n : Nat0.Fast) . WF.accessibility n.
 
 Example types_number_all_delivers_nat0_fast_narrowing_nat_fast_specification
@@ -1462,7 +1466,7 @@ Fail Example types_number_all_refuses_bin_signed_literal_digit
 
 Example types_number_all_delivers_bin_signed_well_founded_magnitude
   : forall (x : Bin.Signed),
-      Accessible (Induced Nat0.Fast.LessThan Bin.Signed.abs) x
+      Accessible (Induced Nat0.Fast.Proposition.LessThan Bin.Signed.abs) x
   := fun (x : Bin.Signed) . WF.accessibility x.
 
 Example types_number_all_delivers_bin_signed_maximum_computes
@@ -1859,7 +1863,7 @@ Example types_number_all_delivers_nat0_fast_conversion_primality
 
 Example types_number_all_delivers_nat0_fast_conversion_primality_reflection
   : forall (n : Nat0),
-      Nat0.Fast.test.prime (n \into \Nat0.Fast) = true <-> Nat0.Prime n
+      Nat0.Fast.test.prime (n \into \Nat0.Fast) = true <-> Nat0.Proposition.Prime n
   := Nat0.Fast.Law.conversion.primality.reflection.
 
 Example types_number_all_delivers_nat0_fast_conversion_comparison_equality
@@ -2142,13 +2146,13 @@ Example types_number_all_delivers_rational_fast_conversion_maximum
 Example types_number_all_delivers_rational_fast_conversion_order
   : forall (x : Rational.Fast) (y : Rational.Fast),
       (x < y)%q_fast
-      <-> Rational.LessThan (x \into \Rational) (y \into \Rational)
+      <-> Rational.Proposition.LessThan (x \into \Rational) (y \into \Rational)
   := Rational.Fast.Law.conversion.order.
 
 Example types_number_all_delivers_rational_fast_conversion_reflexive_order
   : forall (x : Rational.Fast) (y : Rational.Fast),
       (x <= y)%q_fast
-      <-> Rational.LessThanOrEqualTo (x \into \Rational) (y \into \Rational)
+      <-> Rational.Proposition.LessThanOrEqualTo (x \into \Rational) (y \into \Rational)
   := Rational.Fast.Law.conversion.reflexive.order.
 
 Example types_number_all_delivers_rational_fast_addition_associativity
@@ -2509,5 +2513,5 @@ Example types_number_all_delivers_nat0_fast_incrementation_exhaustion
 
 Example types_number_all_delivers_nat0_fast_incrementation_order_strict_cancellation
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
-      Nat0.Fast.LessThan (\increment m) (\increment n) -> Nat0.Fast.LessThan m n
+      Nat0.Fast.Proposition.LessThan (\increment m) (\increment n) -> Nat0.Fast.Proposition.LessThan m n
   := Nat0.Fast.Law.incrementation.order.strict.cancellation.

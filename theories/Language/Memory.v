@@ -160,10 +160,10 @@ Qed.
 (* Memory.Heap.Law.union.commutativity *)
 Theorem commutativity
   : \forall (h1 : Heap) (h2 : Heap),
-      DisjointFrom h1 h2 -> Map.Avl.Proposition.EquivalentTo (union h1 h2) (union h2 h1).
+      DisjointFrom h1 h2 -> Map.Avl.Proposition.Equivalent (union h1 h2) (union h2 h1).
 Proof.
   intros h1 h2 d.
-  apply \delta-reduction Map.Avl.Proposition.EquivalentTo to |- *.
+  apply \delta-reduction Map.Avl.Proposition.Equivalent to |- *.
   apply \beta-reduction to |- *.
   intro a.
   let proof n := d a.
@@ -180,10 +180,10 @@ Qed.
 (* Memory.Heap.Law.union.associativity *)
 Theorem associativity
   : \forall (h1 : Heap) (h2 : Heap) (h3 : Heap),
-      Map.Avl.Proposition.EquivalentTo (union (union h1 h2) h3) (union h1 (union h2 h3)).
+      Map.Avl.Proposition.Equivalent (union (union h1 h2) h3) (union h1 (union h2 h3)).
 Proof.
   intros h1 h2 h3.
-  apply \delta-reduction Map.Avl.Proposition.EquivalentTo to |- *.
+  apply \delta-reduction Map.Avl.Proposition.Equivalent to |- *.
   apply \beta-reduction to |- *.
   intro a.
   euclid Map.Avl.find a (union (union h1 h2) h3)
@@ -208,10 +208,10 @@ Module left. (* Memory.Heap.Law.union.left *)
 (* Memory.Heap.Law.union.left.identity *)
 Theorem identity
   : \forall (h : Heap) (k : Heap),
-      Map.Avl.Proposition.EquivalentTo h empty -> Map.Avl.Proposition.EquivalentTo (union h k) k.
+      Map.Avl.Proposition.Equivalent h empty -> Map.Avl.Proposition.Equivalent (union h k) k.
 Proof.
   intros h k e.
-  apply \delta-reduction Map.Avl.Proposition.EquivalentTo to |- *.
+  apply \delta-reduction Map.Avl.Proposition.Equivalent to |- *.
   apply \beta-reduction to |- *.
   intro a.
   euclid Map.Avl.find a (union h k)

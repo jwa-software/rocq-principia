@@ -130,8 +130,8 @@ A formula that contains one of the relations of a chain stands in parentheses. T
 
 ```
   n, u : Nat0
-  beyond : Nat0.LessThan n (u * u)
-  within : Nat0.LessThanOrEqualTo (u * u) n
+  beyond : Nat0.Proposition.LessThan n (u * u)
+  within : Nat0.Proposition.LessThanOrEqualTo (u * u) n
   ============================
   Falsum
 ```
@@ -145,9 +145,9 @@ A formula that contains one of the relations of a chain stands in parentheses. T
 
 ```
   n, u : Nat0
-  beyond : Nat0.LessThan n (u * u)
-  within : Nat0.LessThanOrEqualTo (u * u) n
-  loop : Nat0.LessThan n n
+  beyond : Nat0.Proposition.LessThan n (u * u)
+  within : Nat0.Proposition.LessThanOrEqualTo (u * u) n
+  loop : Nat0.Proposition.LessThan n n
   ============================
   Falsum
 ```
@@ -186,24 +186,24 @@ In the state `m, n : Nat`, `e : m = n`, with the goal `Nat.add m n = Nat.add n m
 | `= n \add m   per Nat.Law.addition.commutativity.` | The law has no arguments | `euclid, step 1: Nat.Law.addition.commutativity proves (forall m n : Nat, Nat.add m n = Nat.add n m), a law still waiting for arguments; write Nat.Law.addition.commutativity <arguments>` |
 | `= n \add m   per definitionem.` | `m \add n` does not compute to `n \add m` | `euclid, step 1: (Nat.add m n) does not compute to (Nat.add n m)` |
 | `= n \add m   per definitionem, e.` | `definitionem` with a second reason | `euclid, step 1: definitionem stands alone, with no other reason` |
-| `= n \add m   per l.` | `l : Nat.LessThan m n` | `euclid, step 1: l proves (Nat.LessThan m n), which is not an equation` |
+| `= n \add m   per l.` | `l : Nat.Proposition.LessThan m n` | `euclid, step 1: l proves (Nat.Proposition.LessThan m n), which is not an equation` |
 | `= n \add n   per e.` | The step holds. The chain states `m \add n = n \add n`, and the goal is `m + n = n + m` | `euclid: the chain proves (Nat.add m n = Nat.add n n), but the goal is (Nat.add m n = Nat.add n m)` |
 | <code>= n \add m   per Nat.Law.addition.commutativity m n &#124;- e.</code> | `e` is in the context | `euclid: e is already in the context` |
 
 ### Steps with an order or with `->`
 
-In the state `a, b, c : Nat0`, `lt : Nat0.LessThan a b`, `le : Nat0.LessThanOrEqualTo b c`, `gt : Nat0.LessThan a c`, with the goal `Nat0.LessThan a c`, unless the cause gives another state. These are `a < b`, `b <= c`, `c > a` and `a < c` as Rocq prints them. Each chain starts with `euclid a`.
+In the state `a, b, c : Nat0`, `lt : Nat0.Proposition.LessThan a b`, `le : Nat0.Proposition.LessThanOrEqualTo b c`, `gt : Nat0.Proposition.LessThan a c`, with the goal `Nat0.Proposition.LessThan a c`, unless the cause gives another state. These are `a < b`, `b <= c`, `c > a` and `a < c` as Rocq prints them. Each chain starts with `euclid a`.
 
 | Steps | Cause | Message |
 |:---|:---|:---|
 | `< b   per lt` then `> c   per gt.` | `<` and `>` in one chain | `euclid, step 2: the step turns the chain around; > and >= stand together, and with no other relation but =` |
-| `<= b   per lt` then `<= c   per le.` | `lt` proves `a < b`, and the step writes `<=` | `euclid, step 1: lt proves (Nat0.LessThan a b), a strict order; write the step with < or >` |
-| `< b   per lt` then `< c   per le.` | `le` proves `b <= c`, and the step writes `<` | `euclid, step 2: le proves (Nat0.LessThanOrEqualTo b c), an order with equality; write the step with <= or >=` |
+| `<= b   per lt` then `<= c   per le.` | `lt` proves `a < b`, and the step writes `<=` | `euclid, step 1: lt proves (Nat0.Proposition.LessThan a b), a strict order; write the step with < or >` |
+| `< b   per lt` then `< c   per le.` | `le` proves `b <= c`, and the step writes `<` | `euclid, step 2: le proves (Nat0.Proposition.LessThanOrEqualTo b c), an order with equality; write the step with <= or >=` |
 | `<  b   per lt, le` then `<= c   per le.` | Two reasons for a step with an order | `euclid, step 1: a step with an order takes one reason, the proof of the step, and lt, le is not one` |
 | `<  b   per definitionem` then `<= c   per le.` | `definitionem` for a step with an order | `euclid, step 1: a step with an order takes one reason, the proof of the step, and definitionem is not one` |
-| `< c   per lt.` | `lt` proves `a < b`, and the step writes `a < c` | `euclid, step 1: lt proves (Nat0.LessThan a b), which is not a < c` |
+| `< c   per lt.` | `lt` proves `a < b`, and the step writes `a < c` | `euclid, step 1: lt proves (Nat0.Proposition.LessThan a b), which is not a < c` |
 | `<= b   per e` then `<= c   per le.` | `e : a = b` | `euclid, step 1: e proves (a = b), an equation; write the step with =` |
-| `<= b   per h` then `<= c   per k.` | `h : a <= b`, `k : b <= c`. The chain states `a <= c`, and the goal is `a < c` | `euclid: the chain proves (Nat0.LessThanOrEqualTo a c), but the goal is (Nat0.LessThan a c)` |
+| `<= b   per h` then `<= c   per k.` | `h : a <= b`, `k : b <= c`. The chain states `a <= c`, and the goal is `a < c` | `euclid: the chain proves (Nat0.Proposition.LessThanOrEqualTo a c), but the goal is (Nat0.Proposition.LessThan a c)` |
 | `-> b   per lt.` | `a` and `b` are numbers | `euclid, step 1: -> stands between propositions, and the formulas here are of the type Nat0` |
 | `<-> B   per f` then `<-> C   per g.`, after `euclid A` | `f : A -> B` | `euclid, step 1: f proves (A -> B), which is not (A <-> B)` |
 | `->  B   per f` then `<-> C   per g.`, after `euclid A` | The chain states `A -> C`, and the goal is `A <-> C` | `euclid: the chain proves (A -> C), but the goal is (A <-> C)` |
@@ -241,4 +241,4 @@ The header of [`theories/Core/Tactic/EUCLID.v`](../../theories/Core/Tactic/EUCLI
 
 ---
 
-*Last revision: 2026-12-19*
+*Last revision: 2026-12-21*

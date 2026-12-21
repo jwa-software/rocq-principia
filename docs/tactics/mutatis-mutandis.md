@@ -80,7 +80,7 @@ With these, where `into` is the conversion of the type:
 
 | Before | After | Rule |
 |:---|:---|:---|
-| `Nat0.Fast.LessThan m n` | `Nat0.LessThan (into m) (into n)` | A relation with a law. |
+| `Nat0.Fast.Proposition.LessThan m n` | `Nat0.Proposition.LessThan (into m) (into n)` | A relation with a law. |
 | `~ m = 0%nat0_fast` | `~ into m = 0%n0` | An equation below `~`. |
 | `k + m`, with `k` and `m` in `Nat0.Fast` | `into k + into m` | An operation with a law. |
 | `- y`, with `y` in `Bin.Signed` | `- (into y)` | An operation with a law. |
@@ -91,18 +91,18 @@ Two of these lines in one state. Before:
 
 ```
   m, n, k : Nat0.Fast.T
-  h : Nat0.Fast.LessThan m n
+  h : Nat0.Fast.Proposition.LessThan m n
   ============================
-  Nat0.Fast.LessThan (k + m) (k + n)
+  Nat0.Fast.Proposition.LessThan (k + m) (k + n)
 ```
 
 After `mutatis mutandis (Nat0.Fast -> Nat0) in h |- *.`:
 
 ```
   m, n, k : Nat0.Fast.T
-  h : Nat0.LessThan (m \into Nat0) (n \into Nat0)
+  h : Nat0.Proposition.LessThan (m \into Nat0) (n \into Nat0)
   ============================
-  Nat0.LessThan ((k \into Nat0) + (m \into Nat0))
+  Nat0.Proposition.LessThan ((k \into Nat0) + (m \into Nat0))
     ((k \into Nat0) + (n \into Nat0))
 ```
 
@@ -174,7 +174,7 @@ A law has one of two shapes:
 | For | Shape | Example |
 |:---|:---|:---|
 | An operation | `into (f x) = g (into x)` | `into (flip s) = \not (into s)` |
-| A relation | `R x y \Biconditional R' (into x) (into y)` | `Nat.Fast.Law.conversion.order`: `LessThan a b \Biconditional Nat.LessThan (a \into \Nat) (b \into \Nat)` |
+| A relation | `R x y \Biconditional R' (into x) (into y)` | `Nat.Fast.Law.conversion.order`: `LessThan a b \Biconditional Nat.Proposition.LessThan (a \into \Nat) (b \into \Nat)` |
 
 ### Step 4: the two lines that register
 
@@ -309,4 +309,4 @@ The header of [`theories/Core/Tactic/MUTATIS_MUTANDIS.v`](../../theories/Core/Ta
 
 ---
 
-*Last revision: 2026-12-19*
+*Last revision: 2026-12-21*

@@ -48,7 +48,7 @@ Example axioms_all_delivers_completeness_bool_infimum
   := Lattice.Complete.infimum (T := Classical.Law.completeness.bool).
 
 Example axioms_all_delivers_completeness_nat0_divisibility
-  : Lattice.Complete Nat0.Divides Nat0.gcd Nat0.lcm
+  : Lattice.Complete Nat0.Proposition.Divides Nat0.gcd Nat0.lcm
   := Classical.Law.completeness.nat0.divisibility.
 
 Example axioms_all_delivers_completeness_nat0_divisibility_knaster_tarski
@@ -57,7 +57,7 @@ Example axioms_all_delivers_completeness_nat0_divisibility_knaster_tarski
       -> forsome (x : Nat0),
           Lattice.Fixed (L := Nat0.Law.lattice.divisibility) f x
           /\ (forall (y : Nat0),
-                Lattice.Fixed (L := Nat0.Law.lattice.divisibility) f y -> Nat0.Divides x y)
+                Lattice.Fixed (L := Nat0.Law.lattice.divisibility) f y -> Nat0.Proposition.Divides x y)
   :=
     Lattice.Complete.Law.Knaster.Tarski.minimum (C := Classical.Law.completeness.nat0.divisibility).
 

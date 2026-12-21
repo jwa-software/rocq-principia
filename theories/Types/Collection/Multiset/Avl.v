@@ -247,11 +247,11 @@ Instance Multiset_Avl_membership
 Module Proposition. (* Multiset.Avl.Proposition *)
 
 (* Every element occurs in [x] as often as in [y]. *)
-(* Multiset.Avl.Proposition.EquivalentTo *)
+(* Multiset.Avl.Proposition.Equivalent *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
  *   Ordered R -> Multiset.Avl A -> Multiset.Avl A -> \Prop]
  *)
-Definition EquivalentTo
+Definition Equivalent
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
       (y : Avl A) .
   \forall (a : A), count a x = count a y.
@@ -620,10 +620,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (x : Avl A) (x' : Avl A),
-      Proposition.EquivalentTo x x' -> Proposition.EquivalentTo (insert a x) (insert a x').
+      Proposition.Equivalent x x' -> Proposition.Equivalent (insert a x) (insert a x').
 Proof.
   intros A E R O a x x' h.
-  unfold Proposition.EquivalentTo in h |- *.
+  unfold Proposition.Equivalent in h |- *.
   intro u.
   leibniz
     -> (insertion.specification a x u),
@@ -677,10 +677,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (x : Avl A) (x' : Avl A),
-      Proposition.EquivalentTo x x' -> Proposition.EquivalentTo (remove a x) (remove a x').
+      Proposition.Equivalent x x' -> Proposition.Equivalent (remove a x) (remove a x').
 Proof.
   intros A E R O a x x' h.
-  unfold Proposition.EquivalentTo in h |- *.
+  unfold Proposition.Equivalent in h |- *.
   intro u.
   leibniz
     -> (removing.specification a x u),
@@ -714,10 +714,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (x' : Avl A) (y : Avl A) (y' : Avl A),
-      Proposition.EquivalentTo x x' -> Proposition.EquivalentTo y y' -> Proposition.EquivalentTo (union x y) (union x' y').
+      Proposition.Equivalent x x' -> Proposition.Equivalent y y' -> Proposition.Equivalent (union x y) (union x' y').
 Proof.
   intros A E R O x x' y y' hx hy.
-  unfold Proposition.EquivalentTo in hx, hy |- *.
+  unfold Proposition.Equivalent in hx, hy |- *.
   intro u.
   leibniz
     -> (union.specification x y u),
@@ -763,11 +763,11 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (x' : Avl A) (y : Avl A) (y' : Avl A),
-      Proposition.EquivalentTo x x' -> Proposition.EquivalentTo y y'
-      -> Proposition.EquivalentTo (intersection x y) (intersection x' y').
+      Proposition.Equivalent x x' -> Proposition.Equivalent y y'
+      -> Proposition.Equivalent (intersection x y) (intersection x' y').
 Proof.
   intros A E R O x x' y y' hx hy.
-  unfold Proposition.EquivalentTo in hx, hy |- *.
+  unfold Proposition.Equivalent in hx, hy |- *.
   intro u.
   leibniz
     -> (intersection.specification x y u),
@@ -845,10 +845,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (x' : Avl A) (y : Avl A) (y' : Avl A),
-      Proposition.EquivalentTo x x' -> Proposition.EquivalentTo y y' -> Proposition.EquivalentTo (supremum x y) (supremum x' y').
+      Proposition.Equivalent x x' -> Proposition.Equivalent y y' -> Proposition.Equivalent (supremum x y) (supremum x' y').
 Proof.
   intros A E R O x x' y y' hx hy.
-  unfold Proposition.EquivalentTo in hx, hy |- *.
+  unfold Proposition.Equivalent in hx, hy |- *.
   intro u.
   leibniz
     -> (supremum.specification x y u),
@@ -916,7 +916,7 @@ Proof.
     let proof d
       := Lattice.Distributive.Law.meeting.left.distributivity.over.joining
         (count u x) (count u y) (count u z).
-    unfold Lattice.EquivalentTo in d.
+    unfold Lattice.Equivalent in d.
     match d with | forth _ end.
     ipso forth.
   - intro u.
@@ -930,7 +930,7 @@ Proof.
     let proof d
       := Lattice.Distributive.Law.meeting.left.distributivity.over.joining
         (count u x) (count u y) (count u z).
-    unfold Lattice.EquivalentTo in d.
+    unfold Lattice.Equivalent in d.
     match d with | _ back end.
     ipso back.
 Qed.
@@ -1050,10 +1050,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (x' : Avl A) (y : Avl A) (y' : Avl A),
-      Proposition.EquivalentTo x x' -> Proposition.EquivalentTo y y' -> Proposition.EquivalentTo (difference x y) (difference x' y').
+      Proposition.Equivalent x x' -> Proposition.Equivalent y y' -> Proposition.Equivalent (difference x y) (difference x' y').
 Proof.
   intros A E R O x x' y y' hx hy.
-  unfold Proposition.EquivalentTo in hx, hy |- *.
+  unfold Proposition.Equivalent in hx, hy |- *.
   intro u.
   leibniz
     -> (difference.specification x y u),
@@ -1071,10 +1071,10 @@ Module equivalence. (* Multiset.Avl.Law.equivalence *)
 (* Multiset.Avl.Law.equivalence.reflexivity *)
 Theorem reflexivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
-      (x : Avl A), Proposition.EquivalentTo x x.
+      (x : Avl A), Proposition.Equivalent x x.
 Proof.
   intros A E R O x.
-  unfold Proposition.EquivalentTo in |- *.
+  unfold Proposition.Equivalent in |- *.
   intro a.
   quod idem est.
 Qed.
@@ -1083,10 +1083,10 @@ Qed.
 Theorem symmetry
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (y : Avl A),
-      Proposition.EquivalentTo x y -> Proposition.EquivalentTo y x.
+      Proposition.Equivalent x y -> Proposition.Equivalent y x.
 Proof.
   intros A E R O x y h.
-  unfold Proposition.EquivalentTo in h |- *.
+  unfold Proposition.Equivalent in h |- *.
   intro a.
   ipso (Identity.symmetry (h a)).
 Qed.
@@ -1095,10 +1095,10 @@ Qed.
 Theorem transitivity
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (y : Avl A) (z : Avl A),
-      Proposition.EquivalentTo x y -> Proposition.EquivalentTo y z -> Proposition.EquivalentTo x z.
+      Proposition.Equivalent x y -> Proposition.Equivalent y z -> Proposition.Equivalent x z.
 Proof.
   intros A E R O x y z xy yz.
-  unfold Proposition.EquivalentTo in xy, yz |- *.
+  unfold Proposition.Equivalent in xy, yz |- *.
   intro a.
   ipso (Identity.transitivity (xy a) (yz a)).
 Qed.
@@ -1111,7 +1111,7 @@ Module equality. (* Multiset.Avl.Law.equality *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (y : Avl A),
-      equal_to x y = true \Biconditional Proposition.EquivalentTo x y.
+      equal_to x y = true \Biconditional Proposition.Equivalent x y.
 Proof.
   intros A E R O x y.
   match x with | introduction m1 end.
@@ -1120,16 +1120,16 @@ Proof.
   divide et impera.
   - intro h.
     let proof k := modus aequans r, h.
-    unfold Map.Avl.Proposition.EquivalentTo in k.
-    unfold Proposition.EquivalentTo in |- *.
+    unfold Map.Avl.Proposition.Equivalent in k.
+    unfold Proposition.Equivalent in |- *.
     intro a.
     unfold count in |- *.
     leibniz (k a) in |- *.
     quod idem est.
   - intro h.
-    lemma k : Map.Avl.Proposition.EquivalentTo m1 m2.
+    lemma k : Map.Avl.Proposition.Equivalent m1 m2.
     {
-      unfold Map.Avl.Proposition.EquivalentTo in |- *.
+      unfold Map.Avl.Proposition.Equivalent in |- *.
       intro a.
       let proof e := h a.
       unfold count in e.
@@ -1170,12 +1170,12 @@ Theorem reflection
 Proof.
   intros A E R O x y.
   let proof r
-    : included_in x y = true \Biconditional Proposition.EquivalentTo (difference x y) \empty
+    : included_in x y = true \Biconditional Proposition.Equivalent (difference x y) \empty
     := equality.reflection (difference x y) \empty.
   divide et impera.
   - intros i a.
     modus aequans r, i |- k.
-    unfold Proposition.EquivalentTo in k.
+    unfold Proposition.Equivalent in k.
     let proof e
       : count a (difference x y) = count a \empty
       := k a.
@@ -1186,9 +1186,9 @@ Proof.
     mutatis mutandis (\Nat0.Fast -> \Nat0) in e |- *.
     ipso (modus aequans (Nat0.Law.subtraction.saturating.zero.specification _ _), e).
   - intro l.
-    lemma k : Proposition.EquivalentTo (difference x y) \empty.
+    lemma k : Proposition.Equivalent (difference x y) \empty.
     {
-      unfold Proposition.EquivalentTo in |- *.
+      unfold Proposition.Equivalent in |- *.
       intro a.
       leibniz
         -> (difference.specification x y a),
@@ -1282,10 +1282,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (x' : Avl A),
-      Proposition.EquivalentTo x x' -> Proposition.EquivalentTo (distinct x) (distinct x').
+      Proposition.Equivalent x x' -> Proposition.Equivalent (distinct x) (distinct x').
 Proof.
   intros A E R O x x' h.
-  unfold Proposition.EquivalentTo in h |- *.
+  unfold Proposition.Equivalent in h |- *.
   intro u.
   leibniz
     -> (distinct.specification x u),
@@ -1331,10 +1331,10 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (p : A -> \Bool) (x : Avl A) (x' : Avl A),
-      Proposition.EquivalentTo x x' -> Proposition.EquivalentTo (filter p x) (filter p x').
+      Proposition.Equivalent x x' -> Proposition.Equivalent (filter p x) (filter p x').
 Proof.
   intros A E R O p x x' h.
-  unfold Proposition.EquivalentTo in h |- *.
+  unfold Proposition.Equivalent in h |- *.
   intro u.
   leibniz
     -> (filtering.specification p x u),
@@ -1361,7 +1361,7 @@ Qed.
 Theorem congruence
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (x' : Avl A),
-      Proposition.EquivalentTo x x' -> \cardinality x = \cardinality x'.
+      Proposition.Equivalent x x' -> \cardinality x = \cardinality x'.
 Proof.
   intros A E R O x x' h.
   leibniz
@@ -1435,9 +1435,9 @@ Theorem insertion
       \cardinality (insert a x) = (\increment \cardinality x).
 Proof.
   intros A E R O a x.
-  lemma k : Proposition.EquivalentTo (insert a x) (union (singleton a) x).
+  lemma k : Proposition.Equivalent (insert a x) (union (singleton a) x).
   {
-    unfold Proposition.EquivalentTo in |- *.
+    unfold Proposition.Equivalent in |- *.
     intro u.
     leibniz
       -> (insertion.specification a x u),
@@ -1658,9 +1658,9 @@ Existing Instance Multiset.Avl.Multiset_Avl_emptiable.
 Existing Instance Multiset.Avl.Multiset_Avl_membership.
 
 #[export]
-Instance Multiset_Avl_EquivalentTo_setoid
+Instance Multiset_Avl_Equivalent_setoid
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Setoid (@Multiset.Avl.Proposition.EquivalentTo A E R O) :=
+      Setoid (@Multiset.Avl.Proposition.Equivalent A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Setoid.reflexivity :=
           {| Reflexive.reflexivity := Multiset.Avl.Law.equivalence.reflexivity |}
@@ -1673,9 +1673,9 @@ Instance Multiset_Avl_EquivalentTo_setoid
  * decides.
  *)
 #[export]
-Instance Multiset_Avl_EquivalentTo_setoid_decidable
+Instance Multiset_Avl_Equivalent_setoid_decidable
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      \Setoid.Decidable (@Multiset.Avl.Proposition.EquivalentTo A E R O) :=
+      \Setoid.Decidable (@Multiset.Avl.Proposition.Equivalent A E R O) :=
   \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
     ({| Setoid.Decidable.equal_to := @Multiset.Avl.equal_to A E R O
       ; Setoid.Decidable.reflection := @Multiset.Avl.Law.equality.reflection A E R O |}).

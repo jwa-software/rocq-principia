@@ -124,16 +124,16 @@ A message that does not start with the name of a rule is Rocq's.
 |:---|:---|:---|
 | <code>trans e1, e2 &#124;- e.</code> | `e1 : a = b`, `e2 : c = b`. `b` is not the left side of `e2` | `trans: (a = b) and (c = b) do not chain, the right side of the first not being the left side of the second` |
 | `ipso (trans e1, e2).` | The same state, with the goal `a = c` | `The term "e2" has type "c = b" while it is expected to have type "b = ?z" (cannot unify "c" and "b").` |
-| <code>trans e1, l &#124;- e.</code> | `e1 : a = b`, `l : Nat.LessThan b c` | `trans: l proves (Nat.LessThan b c), which is not an equation` |
+| <code>trans e1, l &#124;- e.</code> | `e1 : a = b`, `l : Nat.Proposition.LessThan b c` | `trans: l proves (Nat.Proposition.LessThan b c), which is not an equation` |
 | <code>trans e1, e2 &#124;- e1.</code> | `e1 : a = b`, `e2 : b = c`. `e1` is in the context | `trans: e1 is already in the context` |
-| <code>symm l &#124;- f.</code> | `l : Nat.LessThan m n` | `symm: l proves (Nat.LessThan m n), which is not an equation` |
+| <code>symm l &#124;- f.</code> | `l : Nat.Proposition.LessThan m n` | `symm: l proves (Nat.Proposition.LessThan m n), which is not an equation` |
 | `symm in h.` | `h : ~ m = n`. The equation is below `~` | `symm: h proves (~ m = n), which is not an equation` |
-| <code>symm in &#124;- *.</code> | The goal is `Nat.LessThan n m` | `symm: the goal is not an equation` |
+| <code>symm in &#124;- *.</code> | The goal is `Nat.Proposition.LessThan n m` | `symm: the goal is not an equation` |
 | `symm in z.` | `z` is not in the context | `symm: z is not in the context` |
 | <code>symm e &#124;- e.</code> | `e : m = n` is in the context | `symm: e is already in the context` |
 | <code>congru Nat0.successor, e &#124;- f.</code> | `e : m = n`, with `m, n : Nat`. `Nat0.successor` takes a `Nat0` | `congru: Nat0.successor has type (Nat0 -> Nat), which does not take the sides of (m = n)` |
 | <code>congru e, Nat.Successor &#124;- f.</code> | The function and the equation are exchanged | `congru: Nat.Successor proves (Nat -> Nat), which is not an equation` |
-| <code>congru Nat.Successor, l &#124;- f.</code> | `l : Nat.LessThan m n` | `congru: l proves (Nat.LessThan m n), which is not an equation` |
+| <code>congru Nat.Successor, l &#124;- f.</code> | `l : Nat.Proposition.LessThan m n` | `congru: l proves (Nat.Proposition.LessThan m n), which is not an equation` |
 | <code>refl n &#124;- f.</code> | `f` is in the context | `refl: f is already in the context` |
 | `refl n.` | Without <code>&#124;-</code> a rule is a term, and a term is not a line of a proof | <code>Syntax error: '&#124;-' expected after [constr] (in [ltac2_expr]).</code> |
 
@@ -167,4 +167,4 @@ The headers of [`REFL.v`](../../theories/Core/Tactic/REFL.v), [`SYMM.v`](../../t
 
 ---
 
-*Last revision: 2026-12-19*
+*Last revision: 2026-12-21*

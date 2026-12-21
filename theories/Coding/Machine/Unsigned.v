@@ -57,7 +57,7 @@ Proof.
     leibniz e in |- *.
     lemma next : (Nat.One < Nat.Successor Nat.One)%n.
     {
-      unfold Nat.LessThan in |- *.
+      unfold Nat.Proposition.LessThan in |- *.
       exists Nat.One.
       quod idem est.
     }
@@ -1233,7 +1233,7 @@ Module strict. (* Unsigned.Model.Law.order.strict *)
 Theorem specification
   : \forall (x : T) (y : T),
       LessThan x y
-        \Biconditional Nat0.Fast.LessThan (x \into \Nat0.Fast) (y \into \Nat0.Fast).
+        \Biconditional Nat0.Fast.Proposition.LessThan (x \into \Nat0.Fast) (y \into \Nat0.Fast).
 Proof.
   intros x y.
   divide et impera.
@@ -1411,7 +1411,7 @@ End maximum. (* Unsigned.Model.Law.maximum *)
 Lemma preservation
   : \forall (x : T) (y : T),
       LessThanOrEqualTo x y
-      -> Nat0.Fast.LessThanOrEqualTo (x \into \Nat0.Fast) (y \into \Nat0.Fast).
+      -> Nat0.Fast.Proposition.LessThanOrEqualTo (x \into \Nat0.Fast) (y \into \Nat0.Fast).
 Proof.
   intros x y h.
   match (modus aequans (order.specification x y), h) with | e | smaller end.
@@ -1424,7 +1424,7 @@ Qed.
 (* Unsigned.Model.Law.reflection *)
 Lemma reflection
   : \forall (x : T) (y : T),
-      Nat0.Fast.LessThanOrEqualTo (x \into \Nat0.Fast) (y \into \Nat0.Fast)
+      Nat0.Fast.Proposition.LessThanOrEqualTo (x \into \Nat0.Fast) (y \into \Nat0.Fast)
       -> LessThanOrEqualTo x y.
 Proof.
   intros x y h.
@@ -1477,7 +1477,7 @@ Proof.
     - ipso ((refl 0%nat0_fast) \disj _).
     - lemma facto : (0 < Nat0.Fast.Positive p)%nat0_fast.
       {
-        unfold Nat0.Fast.LessThan in |- *.
+        unfold Nat0.Fast.Proposition.LessThan in |- *.
         exists p.
         quod idem est.
       }
@@ -1849,7 +1849,7 @@ Proof.
   intros x h.
   lemma g : ((x \into \Nat0.Fast) < (x \into \Nat0.Fast) \add 1)%nat0_fast.
   {
-    unfold Nat0.Fast.LessThan in |- *.
+    unfold Nat0.Fast.Proposition.LessThan in |- *.
     exists Nat.Fast.Unity.
     quod idem est.
   }
@@ -1955,7 +1955,7 @@ Proof.
   lemma g
     : (((x \sub One) \into \Nat0.Fast) < ((x \sub One) \into \Nat0.Fast) \add 1)%nat0_fast.
   {
-    unfold Nat0.Fast.LessThan in |- *.
+    unfold Nat0.Fast.Proposition.LessThan in |- *.
     exists Nat.Fast.Unity.
     quod idem est.
   }

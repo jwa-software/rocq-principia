@@ -196,20 +196,20 @@ Example language_all_delivers_memory_heap_disjointness_symmetry
 Example language_all_delivers_memory_heap_union_commutativity
   : forall (h1 : Memory.Heap) (h2 : Memory.Heap),
       Memory.Heap.DisjointFrom h1 h2
-      -> Map.Avl.Proposition.EquivalentTo (Memory.Heap.union h1 h2) (Memory.Heap.union h2 h1)
+      -> Map.Avl.Proposition.Equivalent (Memory.Heap.union h1 h2) (Memory.Heap.union h2 h1)
   := Memory.Heap.Law.union.commutativity.
 
 Example language_all_delivers_memory_heap_union_associativity
   : forall (h1 : Memory.Heap) (h2 : Memory.Heap) (h3 : Memory.Heap),
-      Map.Avl.Proposition.EquivalentTo
+      Map.Avl.Proposition.Equivalent
         (Memory.Heap.union (Memory.Heap.union h1 h2) h3)
         (Memory.Heap.union h1 (Memory.Heap.union h2 h3))
   := Memory.Heap.Law.union.associativity.
 
 Example language_all_delivers_memory_heap_union_left_identity
   : forall (h : Memory.Heap) (k : Memory.Heap),
-      Map.Avl.Proposition.EquivalentTo h Memory.Heap.empty
-      -> Map.Avl.Proposition.EquivalentTo (Memory.Heap.union h k) k
+      Map.Avl.Proposition.Equivalent h Memory.Heap.empty
+      -> Map.Avl.Proposition.Equivalent (Memory.Heap.union h k) k
   := Memory.Heap.Law.union.left.identity.
 
 Example language_all_delivers_imp_pointer
@@ -579,7 +579,7 @@ Proof.
       match &k2 with | j k3 end.
       match &k3 with | e k4 end.
       match &k4 with | x y end.
-      lemma x' : Map.Avl.Proposition.EquivalentTo &h1 (Memory.Heap.block (&s 0%n0) [&m]%list_plus).
+      lemma x' : Map.Avl.Proposition.Equivalent &h1 (Memory.Heap.block (&s 0%n0) [&m]%list_plus).
       {
         leibniz &g0 in |- *.
         ipso &x.
@@ -609,7 +609,7 @@ Proof.
       match &y1 with | y2 y3 end.
       match &y3 with | y4 y5 end.
       match &y5 with | y6 y7 end.
-      lemma x' : Map.Avl.Proposition.EquivalentTo &h1 (Memory.Heap.block &a [&n]%list_plus).
+      lemma x' : Map.Avl.Proposition.Equivalent &h1 (Memory.Heap.block &a [&n]%list_plus).
       {
         leibniz
           <- &y0,
@@ -681,7 +681,7 @@ Proof.
       match &k2 with | j k3 end.
       match &k3 with | e k4 end.
       match &k4 with | x y end.
-      lemma x' : Map.Avl.Proposition.EquivalentTo &h1 (Memory.Heap.block (&s 1%n0) [&n]%list_plus).
+      lemma x' : Map.Avl.Proposition.Equivalent &h1 (Memory.Heap.block (&s 1%n0) [&n]%list_plus).
       {
         leibniz &g2 in |- *.
         ipso &x.
@@ -710,7 +710,7 @@ Proof.
       match &y1 with | y2 y3 end.
       match &y3 with | y4 y5 end.
       match &y5 with | y6 y7 end.
-      lemma x' : Map.Avl.Proposition.EquivalentTo &h1 (Memory.Heap.block &b [&m]%list_plus).
+      lemma x' : Map.Avl.Proposition.Equivalent &h1 (Memory.Heap.block &b [&m]%list_plus).
       {
         leibniz
           <- &y2,
@@ -774,7 +774,7 @@ Example language_all_delivers_imp_pointer_assertion_linkage_invariance
 Example language_all_delivers_imp_pointer_assertion_linkage_congruence
   : forall (vs : List Integer) (e : Imp.Arithmetic) (s : Imp.State) (h : Memory.Heap)
       (h' : Memory.Heap),
-      Map.Avl.Proposition.EquivalentTo h h'
+      Map.Avl.Proposition.Equivalent h h'
       -> Imp.Pointer.Assertion.LinkedList vs e s h
       -> Imp.Pointer.Assertion.LinkedList vs e s h'
   := Imp.Pointer.Assertion.Law.linkage.congruence.

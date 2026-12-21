@@ -397,7 +397,7 @@ Module Law1. (* Imp.Pointer.Law *)
 #[local]
 Lemma union_absence
   : \forall (h : Memory.Heap) (h1 : Memory.Heap) (h0 : Memory.Heap) (a : \Integer),
-      Map.Avl.Proposition.EquivalentTo h (Memory.Heap.union h1 h0) -> Map.Avl.find a h = None
+      Map.Avl.Proposition.Equivalent h (Memory.Heap.union h1 h0) -> Map.Avl.find a h = None
       -> Map.Avl.find a h1 = None \Conjunction Map.Avl.find a h0 = None.
 Proof.
   intros h h1 h0 a e n.
@@ -418,7 +418,7 @@ Qed.
 #[local]
 Lemma union_presence
   : \forall (h : Memory.Heap) (h1 : Memory.Heap) (h0 : Memory.Heap) (a : \Integer) (v : \Integer),
-      Map.Avl.Proposition.EquivalentTo h (Memory.Heap.union h1 h0) -> Map.Avl.find a h1 = Some v
+      Map.Avl.Proposition.Equivalent h (Memory.Heap.union h1 h0) -> Map.Avl.find a h1 = Some v
       -> Map.Avl.find a h = Some v.
 Proof.
   intros h h1 h0 a v e f.
@@ -435,11 +435,11 @@ Qed.
 #[local]
 Lemma union_congruence
   : \forall (h : Memory.Heap) (h' : Memory.Heap) (k : Memory.Heap) (k' : Memory.Heap),
-      Map.Avl.Proposition.EquivalentTo h h' -> Map.Avl.Proposition.EquivalentTo k k'
-      -> Map.Avl.Proposition.EquivalentTo (Memory.Heap.union h k) (Memory.Heap.union h' k').
+      Map.Avl.Proposition.Equivalent h h' -> Map.Avl.Proposition.Equivalent k k'
+      -> Map.Avl.Proposition.Equivalent (Memory.Heap.union h k) (Memory.Heap.union h' k').
 Proof.
   intros h h' k k' e f.
-  apply \delta-reduction Map.Avl.Proposition.EquivalentTo to |- *.
+  apply \delta-reduction Map.Avl.Proposition.Equivalent to |- *.
   apply \beta-reduction to |- *.
   intro a.
   euclid Map.Avl.find a (Memory.Heap.union h k)
@@ -455,7 +455,7 @@ Qed.
 #[local]
 Lemma disjointness_congruence
   : \forall (h : Memory.Heap) (h' : Memory.Heap) (k : Memory.Heap),
-      Map.Avl.Proposition.EquivalentTo h h' -> Memory.Heap.DisjointFrom h k -> Memory.Heap.DisjointFrom h' k.
+      Map.Avl.Proposition.Equivalent h h' -> Memory.Heap.DisjointFrom h k -> Memory.Heap.DisjointFrom h' k.
 Proof.
   intros h h' k e d.
   apply \delta-reduction Memory.Heap.DisjointFrom to d |- *.
@@ -517,10 +517,10 @@ Qed.
 Lemma union_insertion
   : \forall (h : Memory.Heap) (h1 : Memory.Heap) (h0 : Memory.Heap) (a : \Integer) (v : \Integer)
       (w : \Integer),
-      Memory.Heap.DisjointFrom h1 h0 -> Map.Avl.Proposition.EquivalentTo h (Memory.Heap.union h1 h0)
+      Memory.Heap.DisjointFrom h1 h0 -> Map.Avl.Proposition.Equivalent h (Memory.Heap.union h1 h0)
       -> Map.Avl.find a h1 = Some w
       -> Memory.Heap.DisjointFrom (Map.Avl.insert (a \product v) h1) h0
-        \Conjunction Map.Avl.Proposition.EquivalentTo
+        \Conjunction Map.Avl.Proposition.Equivalent
                       (Map.Avl.insert (a \product v) h)
                         (Memory.Heap.union (Map.Avl.insert (a \product v) h1) h0).
 Proof.
@@ -547,7 +547,7 @@ Proof.
             (Setoid.Decidable.Law.equality.refutation b a), t.
       leibniz (Map.Avl.Law.insertion.independence b a v h1 q) in |- *.
       ipso (d b).
-  - apply \delta-reduction Map.Avl.Proposition.EquivalentTo to |- *.
+  - apply \delta-reduction Map.Avl.Proposition.Equivalent to |- *.
     apply \beta-reduction to |- *.
     intro b.
     match (b == a) with | | end |- t.
@@ -581,10 +581,10 @@ Qed.
 #[local]
 Lemma union_removal
   : \forall (h : Memory.Heap) (h1 : Memory.Heap) (h0 : Memory.Heap) (a : \Integer) (w : \Integer),
-      Memory.Heap.DisjointFrom h1 h0 -> Map.Avl.Proposition.EquivalentTo h (Memory.Heap.union h1 h0)
+      Memory.Heap.DisjointFrom h1 h0 -> Map.Avl.Proposition.Equivalent h (Memory.Heap.union h1 h0)
       -> Map.Avl.find a h1 = Some w
       -> Memory.Heap.DisjointFrom (Map.Avl.remove a h1) h0
-        \Conjunction Map.Avl.Proposition.EquivalentTo
+        \Conjunction Map.Avl.Proposition.Equivalent
                       (Map.Avl.remove a h) (Memory.Heap.union (Map.Avl.remove a h1) h0).
 Proof.
   intros h h1 h0 a w d e f.
@@ -610,7 +610,7 @@ Proof.
             (Setoid.Decidable.Law.equality.refutation b a), t.
       leibniz (Map.Avl.Law.removing.independence b a h1 q) in |- *.
       ipso (d b).
-  - apply \delta-reduction Map.Avl.Proposition.EquivalentTo to |- *.
+  - apply \delta-reduction Map.Avl.Proposition.Equivalent to |- *.
     apply \beta-reduction to |- *.
     intro b.
     match (b == a) with | | end |- t.
@@ -647,11 +647,11 @@ Qed.
 #[local]
 Lemma union_allocation
   : \forall (h : Memory.Heap) (h1 : Memory.Heap) (h0 : Memory.Heap) (k : Memory.Heap),
-      Memory.Heap.DisjointFrom h1 h0 -> Map.Avl.Proposition.EquivalentTo h (Memory.Heap.union h1 h0)
+      Memory.Heap.DisjointFrom h1 h0 -> Map.Avl.Proposition.Equivalent h (Memory.Heap.union h1 h0)
       -> Memory.Heap.DisjointFrom h k
       -> Memory.Heap.DisjointFrom h1 k
         \Conjunction Memory.Heap.DisjointFrom (Memory.Heap.union h1 k) h0
-        \Conjunction Map.Avl.Proposition.EquivalentTo
+        \Conjunction Map.Avl.Proposition.Equivalent
                       (Memory.Heap.union h k) (Memory.Heap.union (Memory.Heap.union h1 k) h0).
 Proof.
   intros h h1 h0 k d e g.
@@ -685,7 +685,7 @@ Qed.
 #[local]
 Lemma points_to_retrieval
   : \forall (h : Memory.Heap) (a : \Integer) (v : \Integer),
-      Map.Avl.Proposition.EquivalentTo h (Map.Avl.insert (a \product v) Memory.Heap.empty)
+      Map.Avl.Proposition.Equivalent h (Map.Avl.insert (a \product v) Memory.Heap.empty)
       -> Map.Avl.find a h = Some v.
 Proof.
   intros h a v e.
@@ -699,11 +699,11 @@ Qed.
 #[local]
 Lemma insertion_overwriting
   : \forall (h : Memory.Heap) (m : Memory.Heap) (a : \Integer) (v : \Integer) (w : \Integer),
-      Map.Avl.Proposition.EquivalentTo h (Map.Avl.insert (a \product v) m)
-      -> Map.Avl.Proposition.EquivalentTo (Map.Avl.insert (a \product w) h) (Map.Avl.insert (a \product w) m).
+      Map.Avl.Proposition.Equivalent h (Map.Avl.insert (a \product v) m)
+      -> Map.Avl.Proposition.Equivalent (Map.Avl.insert (a \product w) h) (Map.Avl.insert (a \product w) m).
 Proof.
   intros h m a v w e.
-  apply \delta-reduction Map.Avl.Proposition.EquivalentTo to |- *.
+  apply \delta-reduction Map.Avl.Proposition.Equivalent to |- *.
   apply \beta-reduction to |- *.
   intro b.
   match (b == a) with | | end |- t.
@@ -728,11 +728,11 @@ Qed.
 #[local]
 Lemma removal_emptiness
   : \forall (h : Memory.Heap) (a : \Integer) (v : \Integer),
-      Map.Avl.Proposition.EquivalentTo h (Map.Avl.insert (a \product v) Memory.Heap.empty)
-      -> Map.Avl.Proposition.EquivalentTo (Map.Avl.remove a h) Memory.Heap.empty.
+      Map.Avl.Proposition.Equivalent h (Map.Avl.insert (a \product v) Memory.Heap.empty)
+      -> Map.Avl.Proposition.Equivalent (Map.Avl.remove a h) Memory.Heap.empty.
 Proof.
   intros h a v e.
-  apply \delta-reduction Map.Avl.Proposition.EquivalentTo to |- *.
+  apply \delta-reduction Map.Avl.Proposition.Equivalent to |- *.
   apply \beta-reduction to |- *.
   intro b.
   match (b == a) with | | end |- t.
@@ -940,14 +940,14 @@ Lemma locality
   : \forall (c : Pointer) (s : Imp.State) (h : Memory.Heap) (o : Outcome),
       Execution c s h o
       -> \forall (h1 : Memory.Heap) (h0 : Memory.Heap),
-          Memory.Heap.DisjointFrom h1 h0 -> Map.Avl.Proposition.EquivalentTo h (Memory.Heap.union h1 h0)
+          Memory.Heap.DisjointFrom h1 h0 -> Map.Avl.Proposition.Equivalent h (Memory.Heap.union h1 h0)
           -> Execution c s h1 Imp.Pointer.Outcome.Fault
             \Disjunction match o with
                          | Imp.Pointer.Outcome.Normal t k =>
                             \forsome (k1 : Memory.Heap),
                               Execution c s h1 (Imp.Pointer.Outcome.Normal t k1)
                               \Conjunction Memory.Heap.DisjointFrom k1 h0
-                              \Conjunction Map.Avl.Proposition.EquivalentTo k (Memory.Heap.union k1 h0)
+                              \Conjunction Map.Avl.Proposition.Equivalent k (Memory.Heap.union k1 h0)
                          | Imp.Pointer.Outcome.Fault => \Falsum
                          end.
 Proof.
@@ -955,14 +955,14 @@ Proof.
   let P : Pointer -> Imp.State -> Memory.Heap -> Outcome -> \Prop
     := \fun (c : Pointer) (s : Imp.State) (h : Memory.Heap) (o : Outcome) .
         \forall (h1 : Memory.Heap) (h0 : Memory.Heap),
-          Memory.Heap.DisjointFrom h1 h0 -> Map.Avl.Proposition.EquivalentTo h (Memory.Heap.union h1 h0)
+          Memory.Heap.DisjointFrom h1 h0 -> Map.Avl.Proposition.Equivalent h (Memory.Heap.union h1 h0)
           -> Execution c s h1 Imp.Pointer.Outcome.Fault
             \Disjunction match o with
                          | Imp.Pointer.Outcome.Normal t k =>
                             \forsome (k1 : Memory.Heap),
                               Execution c s h1 (Imp.Pointer.Outcome.Normal t k1)
                               \Conjunction Memory.Heap.DisjointFrom k1 h0
-                              \Conjunction Map.Avl.Proposition.EquivalentTo k (Memory.Heap.union k1 h0)
+                              \Conjunction Map.Avl.Proposition.Equivalent k (Memory.Heap.union k1 h0)
                          | Imp.Pointer.Outcome.Fault => \Falsum
                          end.
   lemma at_skip
@@ -1391,7 +1391,7 @@ Module Assertion. (* Imp.Pointer.Assertion *)
 (* Imp.Pointer.Assertion.Empty *)
 (* [Assertion] *)
 Definition Empty : Assertion := \fun (s : Imp.State) (h : Memory.Heap) .
-  Map.Avl.Proposition.EquivalentTo h Memory.Heap.empty.
+  Map.Avl.Proposition.Equivalent h Memory.Heap.empty.
 
 (* The heap holds the cells [e], [e \add 1], ... and no other, with the values of
  * [es] in order, all read in the state.
@@ -1400,7 +1400,7 @@ Definition Empty : Assertion := \fun (s : Imp.State) (h : Memory.Heap) .
 (* [Imp.Arithmetic -> \List.Plus[Imp.Arithmetic] -> Assertion] *)
 Definition PointsTo : Imp.Arithmetic -> \List.Plus[Imp.Arithmetic] -> Assertion
   := \fun (e : Imp.Arithmetic) (es : \List.Plus[Imp.Arithmetic]) (s : Imp.State) (h : Memory.Heap) .
-    Map.Avl.Proposition.EquivalentTo h
+    Map.Avl.Proposition.Equivalent h
       (Memory.Heap.block (Imp.Arithmetic.evaluate e s)
         ((\fun (e' : Imp.Arithmetic) . Imp.Arithmetic.evaluate e' s) \map es)).
 
@@ -1424,7 +1424,7 @@ Definition Separating : Assertion -> Assertion -> Assertion
     \fun (p : Assertion) (q : Assertion) (s : Imp.State) (h : Memory.Heap) .
     \forsome (h1 : Memory.Heap), \forsome (h2 : Memory.Heap),
       Memory.Heap.DisjointFrom h1 h2
-      \Conjunction Map.Avl.Proposition.EquivalentTo h (Memory.Heap.union h1 h2)
+      \Conjunction Map.Avl.Proposition.Equivalent h (Memory.Heap.union h1 h2)
       \Conjunction p s h1
       \Conjunction q s h2.
 
@@ -1601,7 +1601,7 @@ Module Law2. (* Imp.Pointer.Law *)
 Lemma points_to_allocation
   : \forall (h : Memory.Heap) (s : Imp.State) (x : \Nat0) (a : \Integer)
       (vs : \List.Plus[\Integer]),
-      Map.Avl.Proposition.EquivalentTo h Memory.Heap.empty
+      Map.Avl.Proposition.Equivalent h Memory.Heap.empty
       -> (Imp.Arithmetic.Location x |-> (Imp.Arithmetic.Number \map vs))
           (Assignment.McCarthy.store s (x \assignment a))
           (Memory.Heap.union h (Memory.Heap.block a vs)).

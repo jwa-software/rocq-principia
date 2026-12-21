@@ -334,34 +334,38 @@ End difference. (* Nat.Fast.difference *)
 (* [Fast -> Fast -> Difference] *)
 Definition difference := \fun (a : Fast) (b : Fast) . difference.avec.borrow false a b.
 
-(* Nat.Fast.LessThan *)
+Module Proposition. (* Nat.Fast.Proposition *)
+
+(* Nat.Fast.Proposition.LessThan *)
 (* [Fast -> Fast -> \Prop] *)
 Definition LessThan := \fun (a : Fast) (b : Fast) . \forsome (k : Fast), a \add k = b.
 
-#[global]
-Notation "'(<)'" := LessThan (only parsing)
-  : principia_nat_fast_scope.
-#[global]
-Notation "'(>)'" := (\swap LessThan) (only parsing)
-  : principia_nat_fast_scope.
-
-#[global]
-Notation "a < b" := (LessThan a b) (only parsing)
-  : principia_nat_fast_scope.
-
-(* Nat.Fast.LessThanOrEqualTo *)
+(* Nat.Fast.Proposition.LessThanOrEqualTo *)
 (* [Fast -> Fast -> \Prop] *)
 Definition LessThanOrEqualTo := Closure.Reflexive LessThan.
 
+End Proposition. (* Nat.Fast.Proposition *)
+
 #[global]
-Notation "'(<=)'" := LessThanOrEqualTo (only parsing)
+Notation "'(<)'" := Proposition.LessThan (only parsing)
   : principia_nat_fast_scope.
 #[global]
-Notation "'(>=)'" := (\swap LessThanOrEqualTo) (only parsing)
+Notation "'(>)'" := (\swap Proposition.LessThan) (only parsing)
   : principia_nat_fast_scope.
 
 #[global]
-Notation "a <= b" := (LessThanOrEqualTo a b) (only parsing)
+Notation "a < b" := (Proposition.LessThan a b) (only parsing)
+  : principia_nat_fast_scope.
+
+#[global]
+Notation "'(<=)'" := Proposition.LessThanOrEqualTo (only parsing)
+  : principia_nat_fast_scope.
+#[global]
+Notation "'(>=)'" := (\swap Proposition.LessThanOrEqualTo) (only parsing)
+  : principia_nat_fast_scope.
+
+#[global]
+Notation "a <= b" := (Proposition.LessThanOrEqualTo a b) (only parsing)
   : principia_nat_fast_scope.
 
 #[global]
@@ -369,7 +373,7 @@ Notation "a > b" := (b < a) (only parsing)
   : principia_nat_fast_scope.
 
 #[global]
-Notation "a >= b" := (LessThanOrEqualTo b a) (only parsing)
+Notation "a >= b" := (Proposition.LessThanOrEqualTo b a) (only parsing)
   : principia_nat_fast_scope.
 
 (* Nat.Fast.equal_to *)
@@ -1248,7 +1252,7 @@ Proof.
   -
     intro h.
     simpl.
-    unfold Nat.LessThan in h |- *.
+    unfold Nat.Proposition.LessThan in h |- *.
     match h : Exists with
     | introduction k e
     end.
@@ -1291,7 +1295,7 @@ Proof.
   -
     intro h.
     simpl.
-    unfold Nat.LessThan in h |- *.
+    unfold Nat.Proposition.LessThan in h |- *.
     match h : Exists with | introduction k e end.
     match k with | One | Successor k' end.
     +
@@ -1412,19 +1416,19 @@ Proof.
     +
       match borrow with | true | false end; try? [quod idem est].
       simpl.
-      unfold Nat.LessThan in |- *.
+      unfold Nat.Proposition.LessThan in |- *.
       exists Nat.One.
       quod idem est.
     +
       match borrow with | true | false end.
       *
         simpl.
-        unfold Nat.LessThan in |- *.
+        unfold Nat.Proposition.LessThan in |- *.
         exists ((b' \into \Nat) \add (b' \into \Nat)).
         quod idem est.
       *
         simpl.
-        unfold Nat.LessThan in |- *.
+        unfold Nat.Proposition.LessThan in |- *.
         leibniz (conversion.into.nat.case.recurrence.zero b') in |- *.
         match (b' \into \Nat) with | One | Successor k end.
         --
@@ -1437,12 +1441,12 @@ Proof.
       match borrow with | true | false end.
       *
         simpl.
-        unfold Nat.LessThan in |- *.
+        unfold Nat.Proposition.LessThan in |- *.
         exists (Nat.Successor ((b' \into \Nat) \add (b' \into \Nat))).
         quod idem est.
       *
         simpl.
-        unfold Nat.LessThan in |- *.
+        unfold Nat.Proposition.LessThan in |- *.
         exists ((b' \into \Nat) \add (b' \into \Nat)).
         quod idem est.
   -
@@ -1631,7 +1635,7 @@ Proof.
     lemma greater
       : ((b \into \Nat) < (a \into \Nat))%n.
     {
-      unfold Nat.LessThan in |- *.
+      unfold Nat.Proposition.LessThan in |- *.
       exists (p \into \Nat).
       ipso h.
     }
@@ -1667,7 +1671,7 @@ Proof.
     lemma greater
       : ((b \into \Nat) < (a \into \Nat))%n.
     {
-      unfold Nat.LessThan in |- *.
+      unfold Nat.Proposition.LessThan in |- *.
       exists (p \into \Nat).
       ipso h.
     }
@@ -1789,28 +1793,28 @@ Qed.
 (* Nat.Fast.Law.conversion.order *)
 Theorem order
   : \forall (a : Fast) (b : Fast),
-        LessThan a b \Biconditional Nat.LessThan (a \into \Nat) (b \into \Nat).
+        Proposition.LessThan a b \Biconditional Nat.Proposition.LessThan (a \into \Nat) (b \into \Nat).
 Proof.
   intros a b.
   divide et impera.
   -
     intro h.
-    unfold LessThan in h.
+    unfold Proposition.LessThan in h.
     match h : Exists with
     | introduction k e
     end.
-    unfold Nat.LessThan in |- *.
+    unfold Nat.Proposition.LessThan in |- *.
     exists (k \into \Nat).
     leibniz (symm e) in |- *.
     leibniz (conversion.addition a k) in |- *.
     quod idem est.
   -
     intro h.
-    unfold Nat.LessThan in h.
+    unfold Nat.Proposition.LessThan in h.
     match h : Exists with
     | introduction j e
     end.
-    unfold LessThan in |- *.
+    unfold Proposition.LessThan in |- *.
     exists (j \into Fast).
     lemma f
       : (a \add (j \into Fast)) \into \Nat = (b \into \Nat).
@@ -1829,11 +1833,11 @@ Module reflexive. (* Nat.Fast.Law.conversion.reflexive *)
 (* Nat.Fast.Law.conversion.reflexive.order *)
 Theorem order
   : \forall (a : Fast) (b : Fast),
-      LessThanOrEqualTo a b
-        \Biconditional Nat.LessThanOrEqualTo (a \into \Nat) (b \into \Nat).
+      Proposition.LessThanOrEqualTo a b
+        \Biconditional Nat.Proposition.LessThanOrEqualTo (a \into \Nat) (b \into \Nat).
 Proof.
   intros a b.
-  unfold LessThanOrEqualTo, Nat.LessThanOrEqualTo in |- *.
+  unfold Proposition.LessThanOrEqualTo, Nat.Proposition.LessThanOrEqualTo in |- *.
   divide et impera.
   -
     intro h.
@@ -2146,7 +2150,7 @@ Proof.
   lemma doubled : \forall (x : Fast) (y : Fast), x < y -> (x :: 0) < (y :: 0).
   {
     intros x y h.
-    unfold LessThan in h |- *.
+    unfold Proposition.LessThan in h |- *.
     match h : Exists with | introduction k e end.
     exists (k :: 0).
     leibniz (symm e) in |- *.
@@ -2193,7 +2197,7 @@ Proof.
         in |- *.
       lemma step : (c' :: 1) < ((\increment c') :: 0).
       {
-        unfold LessThan in |- *.
+        unfold Proposition.LessThan in |- *.
         exists Unity.
         quod idem est.
       }
@@ -2237,7 +2241,7 @@ Proof.
       {
         lemma inner : (c' :: 0) < (c' :: 1).
         {
-          unfold LessThan in |- *.
+          unfold Proposition.LessThan in |- *.
           exists Unity.
           quod idem est.
         }
@@ -2248,7 +2252,7 @@ Proof.
   }
   lemma below : b < (\increment b).
   {
-    unfold LessThan in |- *.
+    unfold Proposition.LessThan in |- *.
     exists Unity.
     mutatis mutandis (Fast -> \Nat) in |- *.
     leibniz (Nat.Law.addition.commutativity (b \into \Nat) Nat.One) in |- *.
@@ -2445,7 +2449,7 @@ Theorem wellfoundedness : \forall (b : Fast), Accessible (<) b.
 Proof.
   intro b.
   lemma descent
-    : Induction.Step (Induced Nat.LessThan (\into \Nat)) (\fun (x : Fast) . Accessible (<) x).
+    : Induction.Step (Induced Nat.Proposition.LessThan (\into \Nat)) (\fun (x : Fast) . Accessible (<) x).
   {
     intros x recurse.
     let proof facto := Accessible.introduction
@@ -2455,7 +2459,7 @@ Proof.
     ipso facto.
   }
   let proof facto := Accessible.recursion descent b
-    (@WF.accessibility _ _ (WF.induced.preservation Nat.LessThan (\into \Nat)
+    (@WF.accessibility _ _ (WF.induced.preservation Nat.Proposition.LessThan (\into \Nat)
       {| WF.accessibility := Nat.order.strict.wellfoundedness |}) b).
   ipso facto.
 Defined.
@@ -2522,7 +2526,7 @@ Existing Instance Nat.Fast.Nat_Fast_ordered.
 
 #[export]
 Instance Nat_Fast_min_max_distributive_lattice
-  : Lattice.Distributive (Closure.Reflexive Nat.Fast.LessThan) (\min) (\max) :=
+  : Lattice.Distributive (Closure.Reflexive Nat.Fast.Proposition.LessThan) (\min) (\max) :=
   Ordered.Law.lattice.distributivity.
 
 #[export]

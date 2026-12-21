@@ -166,7 +166,7 @@ Module divisor. (* Modular.Law.divisor *)
 Theorem positivity : \forall (d : \Nat.Fast), (0 < (d \into \Nat0.Fast))%nat0_fast.
 Proof.
   intro d.
-  unfold Nat0.Fast.LessThan in |- *.
+  unfold Nat0.Fast.Proposition.LessThan in |- *.
   exists d.
   quod idem est.
 Qed.
@@ -760,7 +760,7 @@ Proof.
         end.
       lemma positive : (0 < (W.modulus \into \Nat0.Fast))%nat0_fast.
       {
-        unfold Nat0.Fast.LessThan in |- *.
+        unfold Nat0.Fast.Proposition.LessThan in |- *.
         exists W.modulus.
         quod idem est.
       }

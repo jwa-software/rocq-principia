@@ -7,7 +7,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 `Principia.Relation` holds the classes that name what a relation does, such as `Reflexive` and `Transitive`, and the means to define a function by going down a well-founded relation, `WF`.
 
-- **A relation is a function into `Prop`.** `R : A -> A -> \Prop` takes two values, and `R x y` is the proposition that they are related: `Nat0.LessThan 3 5`, written `(3 < 5)%n0`.
+- **A relation is a function into `Prop`.** `R : A -> A -> \Prop` takes two values, and `R x y` is the proposition that they are related: `Nat0.Proposition.LessThan 3 5`, written `(3 < 5)%n0`.
 - **A class is about a relation, not about a type.** `<` and `<=` on `Nat0` are two relations, with different properties.
 - **A class is a proposition, and its field is its law.** A field is written behind the name of its class and gives the law for the relation of the goal: `Transitive.transitivity l m n`, `Total.totality m n`.
 - **A single property has no instance of its own.** Each is held by a larger class: [`Setoid`](order.md#setoid-and-comparable) for `=` and `<->`, the classes of [Order](order.md) for the `<` and `<=` of an ordered type, and the preorder of a [Lattice](lattice.md) for its order. A proof still asks for one property alone: `Transitive.transitivity` at `<` on `Nat0` is found through them.
@@ -148,4 +148,4 @@ The orders and the lattices are relations with several of these properties at on
 
 ---
 
-*Last revision: 2026-12-19*
+*Last revision: 2026-12-21*

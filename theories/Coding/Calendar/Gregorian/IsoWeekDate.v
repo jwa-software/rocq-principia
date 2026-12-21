@@ -916,7 +916,7 @@ Proof.
             \add 3%nat0_fast_decimal \add 3%nat0_fast_decimal
           < k \mul (Weekday.week's.days \into \Nat0.Fast) \add (Weekday.week's.days \into \Nat0.Fast).
       {
-        unfold Nat0.Fast.LessThan in |- *.
+        unfold Nat0.Fast.Proposition.LessThan in |- *.
         exists 1.
         leibniz
           -> (Nat0.Fast.Law.addition.associativity
@@ -998,7 +998,7 @@ Proof.
     }
     lemma step : k < k \add 1%nat0_fast_decimal.
     {
-      unfold Nat0.Fast.LessThan in |- *.
+      unfold Nat0.Fast.Proposition.LessThan in |- *.
       exists 1.
       quod idem est.
     }
@@ -1204,7 +1204,7 @@ Proof.
         < k \mul (Weekday.week's.days \into \Nat0.Fast)
           \add 3%nat0_fast_decimal \add 1%nat0_fast_decimal.
     {
-      unfold Nat0.Fast.LessThan in |- *.
+      unfold Nat0.Fast.Proposition.LessThan in |- *.
       exists 1.
       quod idem est.
     }
@@ -1243,7 +1243,7 @@ Proof.
   leibniz (symm restored) in upper.
   lemma inner : Nat0.Fast.sub.saturating k a < year's.weeks y.
   {
-    unfold Nat0.Fast.LessThan in upper |- *.
+    unfold Nat0.Fast.Proposition.LessThan in upper |- *.
     match upper with | j e end.
     leibniz (symm (Nat0.Fast.Law.conversion.from.nat.fast.computation j)) in e.
     leibniz
@@ -1561,7 +1561,7 @@ Proof.
         \add Nat0.Fast.sub.saturating (w \into \Nat0.Fast) 1%nat0_fast_decimal
         \add 1%nat0_fast_decimal.
   {
-    unfold Nat0.Fast.LessThan in |- *.
+    unfold Nat0.Fast.Proposition.LessThan in |- *.
     exists 1.
     quod idem est.
   }

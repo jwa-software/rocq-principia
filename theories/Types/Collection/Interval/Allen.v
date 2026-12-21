@@ -1270,7 +1270,7 @@ Lemma increment_lift
 Proof.
   intros a b h.
   let proof s := Nat0.Law.incrementation.order.extensivity b.
-  unfold Nat0.LessThanOrEqualTo, Closure.Reflexive in h.
+  unfold Nat0.Proposition.LessThanOrEqualTo, Closure.Reflexive in h.
   match h with | e | l end.
   - leibniz e in |- *.
     ipso s.

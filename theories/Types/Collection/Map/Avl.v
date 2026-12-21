@@ -1895,11 +1895,11 @@ Definition equal_to
 Module Proposition. (* Map.Avl.Proposition *)
 
 (* The same value, or none, at every key: the maps hold the same pairs. *)
-(* Map.Avl.Proposition.EquivalentTo *)
+(* Map.Avl.Proposition.Equivalent *)
 (* [\forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop},
  *   Ordered R -> \forall {V : \Universe}, Avl K V -> Avl K V -> \Prop]
  *)
-Definition EquivalentTo
+Definition Equivalent
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       {V : \Universe}
                           (m1 : Avl K V) (m2 : Avl K V) .
@@ -2219,10 +2219,10 @@ Qed.
 Theorem congruence
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (v : V) (m1 : Avl K V) (m2 : Avl K V),
-      Proposition.EquivalentTo m1 m2 -> Proposition.EquivalentTo (insert (k \product v) m1) (insert (k \product v) m2).
+      Proposition.Equivalent m1 m2 -> Proposition.Equivalent (insert (k \product v) m1) (insert (k \product v) m2).
 Proof.
   intros K E V R O k v m1 m2 h.
-  unfold Proposition.EquivalentTo in h |- *.
+  unfold Proposition.Equivalent in h |- *.
   intro j.
   match (j == k) with | true | false end |- t.
   - let proof e := modus aequans (Setoid.Decidable.reflection j k), t.
@@ -2246,11 +2246,11 @@ Theorem commutation
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (j : K) (k : K) (v : V) (w : V) (m : Avl K V),
       \neg (j = k)
-        -> Proposition.EquivalentTo (insert (j \product v) (insert (k \product w) m))
+        -> Proposition.Equivalent (insert (j \product v) (insert (k \product w) m))
           (insert (k \product w) (insert (j \product v) m)).
 Proof.
   intros K E V R O j k v w m ne.
-  unfold Proposition.EquivalentTo in |- *.
+  unfold Proposition.Equivalent in |- *.
   intro i.
   match (i == j) with | true | false end |- t.
   - let proof e := modus aequans (Setoid.Decidable.reflection i j), t.
@@ -2634,10 +2634,10 @@ Qed.
 Theorem congruence
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (k : K) (m1 : Avl K V) (m2 : Avl K V),
-      Proposition.EquivalentTo m1 m2 -> Proposition.EquivalentTo (remove k m1) (remove k m2).
+      Proposition.Equivalent m1 m2 -> Proposition.Equivalent (remove k m1) (remove k m2).
 Proof.
   intros K E V R O k m1 m2 h.
-  unfold Proposition.EquivalentTo in h |- *.
+  unfold Proposition.Equivalent in h |- *.
   intro j.
   match (j == k) with | true | false end |- t.
   - let proof e := modus aequans (Setoid.Decidable.reflection j k), t.
@@ -3179,10 +3179,10 @@ Theorem congruence
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       {W : \Universe}
       (f : V -> W) (m1 : Avl K V) (m2 : Avl K V),
-      Proposition.EquivalentTo m1 m2 -> Proposition.EquivalentTo (map f m1) (map f m2).
+      Proposition.Equivalent m1 m2 -> Proposition.Equivalent (map f m1) (map f m2).
 Proof.
   intros K E R O V W f m1 m2 h.
-  unfold Proposition.EquivalentTo in h |- *.
+  unfold Proposition.Equivalent in h |- *.
   intro k.
   leibniz
     -> (mapping.search f k m1),
@@ -3348,10 +3348,10 @@ Qed.
 Theorem congruence
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (p : K -> V -> \Bool) (m1 : Avl K V) (m2 : Avl K V),
-      Proposition.EquivalentTo m1 m2 -> Proposition.EquivalentTo (filter p m1) (filter p m2).
+      Proposition.Equivalent m1 m2 -> Proposition.Equivalent (filter p m1) (filter p m2).
 Proof.
   intros K E V R O p m1 m2 h.
-  unfold Proposition.EquivalentTo in h |- *.
+  unfold Proposition.Equivalent in h |- *.
   intro k.
   match (find k (filter p m1)) with | | v end |- f1.
   - match (find k (filter p m2)) with | | w end |- f2; try? [quod idem est].
@@ -3874,7 +3874,7 @@ Proof.
     match (find k m1) with | None | Some v1 end; quod idem est.
 Qed.
 
-(* The laws of an algebra hold of a union up to [Proposition.EquivalentTo]. *)
+(* The laws of an algebra hold of a union up to [Proposition.Equivalent]. *)
 (* Map.Avl.Law.union.membership *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
@@ -3917,10 +3917,10 @@ Theorem associativity
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) {S : Semi.Group f}
       (m1 : Avl K V) (m2 : Avl K V) (m3 : Avl K V),
-      Proposition.EquivalentTo (union f (union f m1 m2) m3) (union f m1 (union f m2 m3)).
+      Proposition.Equivalent (union f (union f m1 m2) m3) (union f m1 (union f m2 m3)).
 Proof.
   intros K E V R O f S m1 m2 m3.
-  unfold Proposition.EquivalentTo in |- *.
+  unfold Proposition.Equivalent in |- *.
   intro k.
   euclid find k (union f (union f m1 m2) m3)
     = Option.adjoin f (find k (union f m1 m2)) (find k m3)
@@ -3939,10 +3939,10 @@ Qed.
 Theorem commutativity
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) {C : Commutative f} (m1 : Avl K V) (m2 : Avl K V),
-      Proposition.EquivalentTo (union f m1 m2) (union f m2 m1).
+      Proposition.Equivalent (union f m1 m2) (union f m2 m1).
 Proof.
   intros K E V R O f C m1 m2.
-  unfold Proposition.EquivalentTo in |- *.
+  unfold Proposition.Equivalent in |- *.
   intro k.
   leibniz (retrieval f k m1 m2) in |- *.
   leibniz (retrieval f k m2 m1) in |- *.
@@ -3953,10 +3953,10 @@ Qed.
 Theorem idempotence
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) {D : Idempotent f} (m : Avl K V),
-      Proposition.EquivalentTo (union f m m) m.
+      Proposition.Equivalent (union f m m) m.
 Proof.
   intros K E V R O f D m.
-  unfold Proposition.EquivalentTo in |- *.
+  unfold Proposition.Equivalent in |- *.
   intro k.
   leibniz (retrieval f k m m) in |- *.
   ipso (Option.Law.adjoining.idempotence _).
@@ -3968,10 +3968,10 @@ Module left. (* Map.Avl.Law.union.left *)
 Theorem identity
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) (m : Avl K V),
-      Proposition.EquivalentTo (union f \empty m) m.
+      Proposition.Equivalent (union f \empty m) m.
 Proof.
   intros K E V R O f m.
-  unfold Proposition.EquivalentTo in |- *.
+  unfold Proposition.Equivalent in |- *.
   intro k.
   leibniz (retrieval f k \empty m) in |- *.
   leibniz (empty1.search V k) in |- *.
@@ -3986,10 +3986,10 @@ Module right. (* Map.Avl.Law.union.right *)
 Theorem identity
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) (m : Avl K V),
-      Proposition.EquivalentTo (union f m \empty) m.
+      Proposition.Equivalent (union f m \empty) m.
 Proof.
   intros K E V R O f m.
-  unfold Proposition.EquivalentTo in |- *.
+  unfold Proposition.Equivalent in |- *.
   intro k.
   leibniz (retrieval f k m \empty) in |- *.
   leibniz (empty1.search V k) in |- *.
@@ -4209,11 +4209,11 @@ Theorem associativity
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) {S : Semi.Group f}
       (m1 : Avl K V) (m2 : Avl K V) (m3 : Avl K V),
-      Proposition.EquivalentTo (intersection f (intersection f m1 m2) m3)
+      Proposition.Equivalent (intersection f (intersection f m1 m2) m3)
         (intersection f m1 (intersection f m2 m3)).
 Proof.
   intros K E V R O f S m1 m2 m3.
-  unfold Proposition.EquivalentTo in |- *.
+  unfold Proposition.Equivalent in |- *.
   intro k.
   leibniz (retrieval f k (intersection f m1 m2) m3) in |- *.
   leibniz (retrieval f k m1 m2) in |- *.
@@ -4229,10 +4229,10 @@ Qed.
 Theorem commutativity
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) {C : Commutative f} (m1 : Avl K V) (m2 : Avl K V),
-      Proposition.EquivalentTo (intersection f m1 m2) (intersection f m2 m1).
+      Proposition.Equivalent (intersection f m1 m2) (intersection f m2 m1).
 Proof.
   intros K E V R O f C m1 m2.
-  unfold Proposition.EquivalentTo in |- *.
+  unfold Proposition.Equivalent in |- *.
   intro k.
   leibniz (retrieval f k m1 m2) in |- *.
   leibniz (retrieval f k m2 m1) in |- *.
@@ -4244,10 +4244,10 @@ Qed.
 Theorem idempotence
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) {D : Idempotent f} (m : Avl K V),
-      Proposition.EquivalentTo (intersection f m m) m.
+      Proposition.Equivalent (intersection f m m) m.
 Proof.
   intros K E V R O f D m.
-  unfold Proposition.EquivalentTo in |- *.
+  unfold Proposition.Equivalent in |- *.
   intro k.
   leibniz (retrieval f k m m) in |- *.
   match (find k m) with | | a end; try? [quod idem est].
@@ -4259,21 +4259,21 @@ Qed.
 Theorem annihilativity
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (f : V -> V -> V) (m : Avl K V),
-      Proposition.EquivalentTo (intersection f \empty m) \empty
-        \Conjunction Proposition.EquivalentTo (intersection f m \empty) \empty.
+      Proposition.Equivalent (intersection f \empty m) \empty
+        \Conjunction Proposition.Equivalent (intersection f m \empty) \empty.
 Proof.
   intros K E V R O f m.
-  lemma left : Proposition.EquivalentTo (intersection f \empty m) \empty.
+  lemma left : Proposition.Equivalent (intersection f \empty m) \empty.
   {
-    unfold Proposition.EquivalentTo in |- *.
+    unfold Proposition.Equivalent in |- *.
     intro k.
     leibniz (retrieval f k \empty m) in |- *.
     leibniz (empty1.search V k) in |- *.
     quod idem est.
   }
-  lemma right : Proposition.EquivalentTo (intersection f m \empty) \empty.
+  lemma right : Proposition.Equivalent (intersection f m \empty) \empty.
   {
-    unfold Proposition.EquivalentTo in |- *.
+    unfold Proposition.Equivalent in |- *.
     intro k.
     leibniz (retrieval f k m \empty) in |- *.
     leibniz (empty1.search V k) in |- *.
@@ -4444,10 +4444,10 @@ Qed.
 Theorem antisymmetry
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} (m1 : Avl K V) (m2 : Avl K V),
-      m1 \included_in m2 -> m2 \included_in m1 -> Proposition.EquivalentTo m1 m2.
+      m1 \included_in m2 -> m2 \included_in m1 -> Proposition.Equivalent m1 m2.
 Proof.
   intros K E V R O m1 m2 h12 h21.
-  unfold Proposition.EquivalentTo in |- *.
+  unfold Proposition.Equivalent in |- *.
   intro k.
   match (find k m1) with | | v end |- f1.
   - match (find k m2) with | | w end |- f2.
@@ -4561,10 +4561,10 @@ Module equivalence. (* Map.Avl.Law.equivalence *)
 Theorem reflexivity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (m : Avl K V),
-      Proposition.EquivalentTo m m.
+      Proposition.Equivalent m m.
 Proof.
   intros K E R O V m.
-  unfold Proposition.EquivalentTo in |- *.
+  unfold Proposition.Equivalent in |- *.
   intro k.
   quod idem est.
 Qed.
@@ -4573,10 +4573,10 @@ Qed.
 Theorem symmetry
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (m1 : Avl K V) (m2 : Avl K V),
-      Proposition.EquivalentTo m1 m2 -> Proposition.EquivalentTo m2 m1.
+      Proposition.Equivalent m1 m2 -> Proposition.Equivalent m2 m1.
 Proof.
   intros K E R O V m1 m2 h.
-  unfold Proposition.EquivalentTo in h |- *.
+  unfold Proposition.Equivalent in h |- *.
   intro k.
   ipso (h k).
 Qed.
@@ -4585,10 +4585,10 @@ Qed.
 Theorem transitivity
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       (m1 : Avl K V) (m2 : Avl K V) (m3 : Avl K V),
-      Proposition.EquivalentTo m1 m2 -> Proposition.EquivalentTo m2 m3 -> Proposition.EquivalentTo m1 m3.
+      Proposition.Equivalent m1 m2 -> Proposition.Equivalent m2 m3 -> Proposition.Equivalent m1 m3.
 Proof.
   intros K E R O V m1 m2 m3 h12 h23.
-  unfold Proposition.EquivalentTo in h12, h23 |- *.
+  unfold Proposition.Equivalent in h12, h23 |- *.
   intro k.
   ipso (Identity.transitivity (h12 k) (h23 k)).
 Qed.
@@ -4602,7 +4602,7 @@ Module equality. (* Map.Avl.Law.equality *)
 Theorem reflection
   : \forall {K : \Universe} {E : Comparable K} {V : \Universe} {R : K -> K -> \Prop}
       {O : Ordered R} {D : Comparable V} (m1 : Avl K V) (m2 : Avl K V),
-      equal_to m1 m2 = true \Biconditional Proposition.EquivalentTo m1 m2.
+      equal_to m1 m2 = true \Biconditional Proposition.Equivalent m1 m2.
 Proof.
   intros K E V R O D m1 m2.
   unfold equal_to in |- *.
@@ -4611,9 +4611,9 @@ Proof.
         (m1 \into \List[K \Product V]) (m2 \into \List[K \Product V]).
   lemma lists
     : m1 \into \List[K \Product V] = m2 \into \List[K \Product V]
-      \Biconditional Proposition.EquivalentTo m1 m2.
+      \Biconditional Proposition.Equivalent m1 m2.
   {
-    unfold Proposition.EquivalentTo in |- *.
+    unfold Proposition.Equivalent in |- *.
     divide et impera.
     - intros e k.
       match (find k m1) with | | v end |- f1.
@@ -4718,10 +4718,10 @@ Existing Instance Map.Avl.Map_Avl_emptiable.
 Existing Instance Map.Avl.Map_Avl_membership.
 
 #[export]
-Instance Map_Avl_EquivalentTo_setoid
+Instance Map_Avl_Equivalent_setoid
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
     {V : \Universe},
-      Setoid (@Map.Avl.Proposition.EquivalentTo K E R O V) :=
+      Setoid (@Map.Avl.Proposition.Equivalent K E R O V) :=
   \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe} .
     ({| Setoid.reflexivity :=
           {| Reflexive.reflexivity := Map.Avl.Law.equivalence.reflexivity |}
@@ -4732,10 +4732,10 @@ Instance Map_Avl_EquivalentTo_setoid
 
 (* Two maps are equivalent when they hold the same pairs, which [==] decides. *)
 #[export]
-Instance Map_Avl_EquivalentTo_setoid_decidable
+Instance Map_Avl_Equivalent_setoid_decidable
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
       {D : Comparable V},
-      \Setoid.Decidable (@Map.Avl.Proposition.EquivalentTo K E R O V) :=
+      \Setoid.Decidable (@Map.Avl.Proposition.Equivalent K E R O V) :=
   \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe)
     (D : Comparable V) .
     ({| Setoid.Decidable.equal_to := @Map.Avl.equal_to K E R O V D

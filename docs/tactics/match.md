@@ -315,7 +315,7 @@ In the state `A, B : Prop`, `h : A \/ B`, with the goal `B \/ A`, unless the cau
 | <code>match h with &#124; introduction_left a &#124; b end.</code> | The first branch starts with the name of its constructor, so `match` reads `b` as the name of a constructor | `match: the branches follow the constructors in order, so this one opens with introduction_right, not b` |
 | <code>match h with &#124; introduction_left a &#124; _ end.</code> | The first branch starts with the name of its constructor, the second with `_` | `match: every branch opens with its constructor's name, or none does; this one needs introduction_right` |
 | <code>match h : Conjunction with &#124; a b end.</code> | `h` is a disjunction, not a conjunction | `match: the term is not of the type written` |
-| <code>match h : Nat.LessThan with &#124; a &#124; b end.</code> | `Nat.LessThan` is a relation, not an inductive type | `match: the type written is not an inductive type` |
+| <code>match h : Nat.Proposition.LessThan with &#124; a &#124; b end.</code> | `Nat.Proposition.LessThan` is a relation, not an inductive type | `match: the type written is not an inductive type` |
 | <code>match h with &#124; A &#124; b end.</code> | `A` is in the context | `A is already used.` |
 | <code>match h with &#124; a &#124; b end &#124;- h.</code> | `h` is in the context | `h is already used.` |
 | <code>match &amp;k with &#124; a &#124; b end.</code> | `k` is not in the context | `Hypothesis "k" not found` |
@@ -356,4 +356,4 @@ The header of [`theories/Tactic/MATCH.v`](../../theories/Tactic/MATCH.v).
 
 ---
 
-*Last revision: 2026-12-19*
+*Last revision: 2026-12-21*

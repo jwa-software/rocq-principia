@@ -171,7 +171,7 @@ Proof.
           :=
             Nat0.Law.subtraction.saturating.specification
               (Closure.Reflexive.Law.inclusion _ _ below).
-        unfold Nat0.LessThan in |- *.
+        unfold Nat0.Proposition.LessThan in |- *.
         exists (d \into \Nat).
         ipso (trans (Nat0.Law.addition.commutativity _ _), whole).
       + lemma short
@@ -183,7 +183,7 @@ Proof.
           - disj _, above.
         }
         leibniz (Nat0.Law.subtraction.saturating.truncation short) in |- *.
-        unfold Nat0.LessThan in |- *.
+        unfold Nat0.Proposition.LessThan in |- *.
         exists (q \into \Nat).
         quod idem est.
   }
@@ -332,14 +332,14 @@ Proof.
   {
     intro a.
     intro h.
-    unfold Nat0.LessThan in h.
+    unfold Nat0.Proposition.LessThan in h.
     match h with | t e end.
     match a with | | q end; ex e quodlibet.
   }
   lemma positivity : \forall (p : \Nat.Fast), (0 < (p \into \Nat0.Fast))%nat0_fast.
   {
     intro p.
-    unfold Nat0.Fast.LessThan in |- *.
+    unfold Nat0.Fast.Proposition.LessThan in |- *.
     exists p.
     quod idem est.
   }
@@ -350,7 +350,7 @@ Proof.
     - ipso ((refl _) \disj _).
     - lemma below : (1 < ((Nat.Successor u) \into \Nat0))%n0.
       {
-        unfold Nat0.LessThan in |- *.
+        unfold Nat0.Proposition.LessThan in |- *.
         exists u.
         quod idem est.
       }
@@ -371,7 +371,7 @@ Proof.
         :=
           Nat0.Law.subtraction.saturating.specification
             (Closure.Reflexive.Law.inclusion _ _ below).
-      unfold Nat0.LessThan in |- *.
+      unfold Nat0.Proposition.LessThan in |- *.
       exists (d \into \Nat).
       ipso (trans (Nat0.Law.addition.commutativity _ _), whole).
     - lemma short
@@ -383,7 +383,7 @@ Proof.
         - disj _, above.
       }
       leibniz (Nat0.Law.subtraction.saturating.truncation short) in |- *.
-      unfold Nat0.LessThan in |- *.
+      unfold Nat0.Proposition.LessThan in |- *.
       exists (p \into \Nat).
       quod idem est.
   }

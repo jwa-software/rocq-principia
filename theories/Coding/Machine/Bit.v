@@ -852,7 +852,7 @@ End borrow. (* Bit.Law.conversion.binary.borrow *)
 Theorem boundedness : \forall (b : Bit), ((b \into \Nat0.Fast) < 10)%nat0_fast.
 Proof.
   intros b.
-  unfold Nat0.Fast.LessThan in |- *.
+  unfold Nat0.Fast.Proposition.LessThan in |- *.
   match b with | Zero | One end.
   - exists 10%nat_fast.
     quod idem est.
@@ -880,12 +880,12 @@ Proof.
           < 2 \mul n)%n0.
   {
     intros g n c f.
-    unfold Nat0.LessThan in f.
+    unfold Nat0.Proposition.LessThan in f.
     match f with | k fk end.
     lemma bound
       : ((c \into \Nat0.Fast \into \Nat0) < 2 \mul Nat0.Positive k)%n0.
     {
-      unfold Nat0.LessThan in |- *.
+      unfold Nat0.Proposition.LessThan in |- *.
       match c with | Zero | One end.
       - exists (2 \mul k)%n.
         quod idem est.
@@ -946,7 +946,7 @@ Proof.
   - let proof twice
       := Nat0.Law.multiplication.left.order.strict.monotonicity
           2%n (m \into \Nat0) (h \into \Nat0) smaller.
-    unfold Nat0.LessThanOrEqualTo in |- *.
+    unfold Nat0.Proposition.LessThanOrEqualTo in |- *.
     match padded with | same | above end.
     + leibniz (symm same) in |- *.
       disj _, twice.

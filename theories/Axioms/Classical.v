@@ -197,21 +197,21 @@ Module nat0. (* Classical.Law.completeness.nat0 *)
  * finds a least number with a property that some number has.
  *)
 (* Classical.Law.completeness.nat0.divisibility *)
-Theorem divisibility : Lattice.Complete Nat0.Divides Nat0.gcd Nat0.lcm.
+Theorem divisibility : Lattice.Complete Nat0.Proposition.Divides Nat0.gcd Nat0.lcm.
 Proof.
   lemma least
     : \forall (P : \Nat0 -> \Prop) (n : \Nat0),
         P n -> \forsome (g : \Nat0),
-          P g \Conjunction (\forall (h : \Nat0), P h -> \neg Nat0.LessThan h g).
+          P g \Conjunction (\forall (h : \Nat0), P h -> \neg Nat0.Proposition.LessThan h g).
   {
     intros P n pn.
     match
       (excluded.middle
         (\forsome (g : \Nat0), P g
-          \Conjunction (\forall (h : \Nat0), P h -> \neg Nat0.LessThan h g)))
+          \Conjunction (\forall (h : \Nat0), P h -> \neg Nat0.Proposition.LessThan h g)))
     with | found | none end.
     - ipso found.
-    - lemma descent : Induction.Step Nat0.LessThan (\fun (k : \Nat0) . \neg P k).
+    - lemma descent : Induction.Step Nat0.Proposition.LessThan (\fun (k : \Nat0) . \neg P k).
       {
         intros k below.
         intro pk.
@@ -227,12 +227,12 @@ Proof.
     quod est absurdum.
   }
   lemma nonzero
-    : \forall (d : \Nat0) (p : \Nat), Nat0.Divides d (Nat0.Positive p) -> \neg (d = Nat0.Zero).
+    : \forall (d : \Nat0) (p : \Nat), Nat0.Proposition.Divides d (Nat0.Positive p) -> \neg (d = Nat0.Zero).
   {
     intros d p h.
     intro z.
     leibniz z in h.
-    unfold Nat0.Divides in h.
+    unfold Nat0.Proposition.Divides in h.
     match h with | k e end.
     ex e quodlibet.
   }
@@ -248,22 +248,22 @@ Proof.
     - match some with | a0 h0 end.
       match h0 with | member0 positive0 end.
       let proof lower0
-        : \forall (c : \Nat0), (\forall (a : \Nat0), S a -> Nat0.Divides c a) -> Nat0.Divides c a0
-        := \fun (c : \Nat0) (common : \forall (a : \Nat0), S a -> Nat0.Divides c a) .
+        : \forall (c : \Nat0), (\forall (a : \Nat0), S a -> Nat0.Proposition.Divides c a) -> Nat0.Proposition.Divides c a0
+        := \fun (c : \Nat0) (common : \forall (a : \Nat0), S a -> Nat0.Proposition.Divides c a) .
           common a0 member0.
       match
         (least
           (\fun (g : \Nat0) .
             \neg (g = Nat0.Zero)
             \Conjunction (\forall (c : \Nat0),
-                            (\forall (a : \Nat0), S a -> Nat0.Divides c a) -> Nat0.Divides c g))
+                            (\forall (a : \Nat0), S a -> Nat0.Proposition.Divides c a) -> Nat0.Proposition.Divides c g))
           a0 (positive0 \conj lower0))
       with | g hg end.
       match hg with | pg minimal end.
       match pg with | positive greatest end.
       match g with | | p end.
       + ex (positive (refl Nat0.Zero)) quodlibet.
-      + lemma divides : \forall (a : \Nat0), S a -> Nat0.Divides (Nat0.Positive p) a.
+      + lemma divides : \forall (a : \Nat0), S a -> Nat0.Proposition.Divides (Nat0.Positive p) a.
         {
           intros a member.
           let proof below := Nat0.Law.gcd.left.divisibility (Nat0.Positive p) a.
@@ -273,8 +273,8 @@ Proof.
             ipso r.
           - lemma common
               : \forall (c : \Nat0),
-                  (\forall (a : \Nat0), S a -> Nat0.Divides c a)
-                  -> Nat0.Divides c (Nat0.gcd (Nat0.Positive p) a).
+                  (\forall (a : \Nat0), S a -> Nat0.Proposition.Divides c a)
+                  -> Nat0.Proposition.Divides c (Nat0.gcd (Nat0.Positive p) a).
             {
               intros c h.
               ipso
@@ -314,7 +314,7 @@ Proof.
     unfold Lattice.Below in |- *.
     match
       (excluded.middle
-        (\forsome (u : \Nat0), (\forall (a : \Nat0), S a -> Nat0.Divides a u)
+        (\forsome (u : \Nat0), (\forall (a : \Nat0), S a -> Nat0.Proposition.Divides a u)
           \Conjunction (\neg (u = Nat0.Zero))))
     with | some | none end.
     - match some with | u0 h0 end.
@@ -322,7 +322,7 @@ Proof.
       match
         (least
           (\fun (g : \Nat0) . (\neg (g = Nat0.Zero))
-            \Conjunction (\forall (a : \Nat0), S a -> Nat0.Divides a g))
+            \Conjunction (\forall (a : \Nat0), S a -> Nat0.Proposition.Divides a g))
           u0 (positive0 \conj upper0))
       with | g hg end.
       match hg with | pg minimal end.
@@ -331,7 +331,7 @@ Proof.
       + ex (positive (refl Nat0.Zero)) quodlibet.
       + lemma divides
           : \forall (c : \Nat0),
-              (\forall (a : \Nat0), S a -> Nat0.Divides a c) -> Nat0.Divides (Nat0.Positive p) c.
+              (\forall (a : \Nat0), S a -> Nat0.Proposition.Divides a c) -> Nat0.Proposition.Divides (Nat0.Positive p) c.
         {
           intros c h.
           let proof below := Nat0.Law.gcd.left.divisibility (Nat0.Positive p) c.
@@ -340,7 +340,7 @@ Proof.
             leibniz e in r.
             ipso r.
           - lemma common
-              : \forall (a : \Nat0), S a -> Nat0.Divides a (Nat0.gcd (Nat0.Positive p) c).
+              : \forall (a : \Nat0), S a -> Nat0.Proposition.Divides a (Nat0.gcd (Nat0.Positive p) c).
             {
               intros a member.
               ipso
@@ -363,7 +363,7 @@ Proof.
       intro c.
       divide et impera.
       + intros zc a member.
-        unfold Nat0.Divides in zc.
+        unfold Nat0.Proposition.Divides in zc.
         match zc with | k e end.
         leibniz (symm e) in |- *.
         ipso (Nat0.Law.divisibility.top a).
