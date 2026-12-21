@@ -278,6 +278,34 @@ Example types_collection_all_delivers_list_setting_independence
       ~ (i = j) -> List.get j (List.set i b l) = List.get j l
   := @List.Law.setting.independence.
 
+Example types_collection_all_computes_list_remove
+  : List.remove 1%nat0_fast_decimal (5%n0 :: 6%n0 :: 7%n0 :: [])%list = (5%n0 :: 7%n0 :: [])%list
+    /\ List.remove 3%nat0_fast_decimal (5%n0 :: 6%n0 :: 7%n0 :: [])%list = (5%n0 :: 6%n0 :: 7%n0 :: [])%list
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_list_removing_case_base_nil
+  : forall (A : Type) (i : Nat0.Fast), List.remove i (@List.Nil A) = []%list
+  := @List.Law.removing.case.base.nil.
+
+Example types_collection_all_delivers_list_removing_case_base_zero
+  : forall (A : Type) (a : A) (l : List A), List.remove Nat0.Fast.Zero (a :: l)%list = l
+  := @List.Law.removing.case.base.zero.
+
+Example types_collection_all_delivers_list_removing_case_recurrence
+  : forall (A : Type) (p : Nat.Fast) (a : A) (l : List A),
+      List.remove (Nat0.Fast.Positive p) (a :: l)%list
+      = (a :: List.remove (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1%nat0_fast) l)%list
+  := @List.Law.removing.case.recurrence.
+
+Example types_collection_all_delivers_list_removing_absence
+  : forall (A : Type) (i : Nat0.Fast) (l : List A), List.get i l = None -> List.remove i l = l
+  := @List.Law.removing.absence.
+
+Example types_collection_all_delivers_list_removing_length
+  : forall (A : Type) (i : Nat0.Fast) (b : A) (l : List A),
+      List.get i l = Some b -> \increment (\cardinality (List.remove i l)) = \cardinality l
+  := @List.Law.removing.length.
+
 Example types_collection_all_computes_list_split
   : List.split 2%nat0_fast_decimal (7%n0 :: 8%n0 :: 9%n0 :: [])%list
     = ((7%n0 :: 8%n0 :: [])%list \product (9%n0 :: [])%list)

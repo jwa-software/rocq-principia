@@ -761,6 +761,24 @@ Definition set := \fun {A : \Universe} (i : \Nat0.Fast) (b : A) (l : \List[A]) .
 #[global]
 Arguments set : simpl never.
 
+(* [l] without the element at place [i]; past the end, [l] itself. *)
+(* List.remove *)
+(* [\forall {A : \Universe}, \Nat0.Fast -> \List[A] -> \List[A]] *)
+Definition remove := \fun {A : \Universe} (i : \Nat0.Fast) (l : \List[A]) .
+  (fix go (k : \Nat0.Fast) (m : \List[A]) (r : \List[A]) {struct m} : \List[A] :=
+    match m with
+    | []      => reverse r
+    | a :: m' =>
+        match k with
+        | Nat0.Fast.Zero       => fold.left (\swap (::)) m' r
+        | Nat0.Fast.Positive _ => go (Nat0.Fast.sub.saturating k 1) m' (a :: r)
+        end
+    end)
+    i l [].
+
+#[global]
+Arguments remove : simpl never.
+
 (* [take n l] is the first [n] elements, all of [l] when there are fewer;
  * [drop n l] is what is left. Both recurse on the list, taking one from the
  * count at each step, as [get] does.
@@ -4990,6 +5008,120 @@ Proof.
 Qed.
 
 End setting. (* List.Law.setting *)
+
+Module removing. (* List.Law.removing *)
+
+(* The loop of [remove] puts its accumulator, reversed, in front of what [remove] gives. *)
+#[local]
+Lemma loop
+  : \forall {A : \Universe} (m : \List[A]) (k : \Nat0.Fast) (r : \List[A]),
+      (fix go (k : \Nat0.Fast) (m : \List[A]) (r : \List[A]) {struct m} : \List[A] :=
+        match m with
+        | []      => reverse r
+        | a :: m' =>
+            match k with
+            | Nat0.Fast.Zero       => fold.left (\swap (::)) m' r
+            | Nat0.Fast.Positive _ => go (Nat0.Fast.sub.saturating k 1) m' (a :: r)
+            end
+        end)
+        k m r
+      = fold.left (\swap (::)) (remove k m) r.
+Proof.
+  intros A m.
+  match m with | Nil | Cons a (m' by IH) end by List.induction.
+  - intros k r.
+    quod idem est.
+  - intros k r.
+    match k with | Zero | Positive p end; try? [quod idem est].
+    apply \delta-reduction remove to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    apply \beta-reduction to |- *.
+    apply \iota-reduction to |- *.
+    leibniz
+      -> (IH (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1) (a :: r)),
+      -> (IH (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1) (a :: []))
+      in |- *.
+    quod idem est.
+Qed.
+
+Module case. (* List.Law.removing.case *)
+
+Module base. (* List.Law.removing.case.base *)
+
+(* List.Law.removing.case.base.nil *)
+Theorem nil
+  : \forall {A : \Universe} (i : \Nat0.Fast), remove i (@List.Nil A) = [].
+Proof.
+  intros A i.
+  quod idem est.
+Qed.
+
+(* List.Law.removing.case.base.zero *)
+Theorem zero
+  : \forall {A : \Universe} (a : A) (l : \List[A]),
+      remove Nat0.Fast.Zero (a :: l) = l.
+Proof.
+  intros A a l.
+  quod idem est.
+Qed.
+
+End base. (* List.Law.removing.case.base *)
+
+(* List.Law.removing.case.recurrence *)
+Theorem recurrence
+  : \forall {A : \Universe} (p : \Nat.Fast) (a : A) (l : \List[A]),
+      remove (Nat0.Fast.Positive p) (a :: l)
+      = a :: remove (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1) l.
+Proof.
+  intros A p a l.
+  ipso (removing.loop l (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1) (a :: [])).
+Qed.
+
+End case. (* List.Law.removing.case *)
+
+(* Where [l] has no place [i], nothing is removed. *)
+(* List.Law.removing.absence *)
+Theorem absence
+  : \forall {A : \Universe} (i : \Nat0.Fast) (l : \List[A]),
+      get i l = None -> remove i l = l.
+Proof.
+  intros A i l.
+  extro i.
+  match l with | Nil | Cons a (l' by IH) end by List.induction.
+  - intros i e.
+    quod idem est.
+  - intros i e.
+    match i with | Zero | Positive p end.
+    + ex e quodlibet.
+    + leibniz (removing.case.recurrence p a l') in |- *.
+      ipso (congru ((::) a), (IH (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1) e)).
+Qed.
+
+(* Where [l] has the place [i], removing it leaves one element fewer. *)
+(* List.Law.removing.length *)
+Theorem length
+  : \forall {A : \Universe} (i : \Nat0.Fast) (b : A) (l : \List[A]),
+      get i l = Some b -> \increment (\cardinality (remove i l)) = \cardinality l.
+Proof.
+  intros A i b l.
+  extro i.
+  match l with | Nil | Cons a (l' by IH) end by List.induction.
+  - intros i e.
+    ex e quodlibet.
+  - intros i e.
+    match i with | Zero | Positive p end.
+    + leibniz (removing.case.base.zero a l') in |- *.
+      ipso (symm (length.case.recurrence a l')).
+    + leibniz (removing.case.recurrence p a l') in |- *.
+      leibniz
+        -> (length.case.recurrence a (remove (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1) l')),
+        -> (length.case.recurrence a l')
+        in |- *.
+      ipso (congru (\increment), (IH (Nat0.Fast.sub.saturating (Nat0.Fast.Positive p) 1) e)).
+Qed.
+
+End removing. (* List.Law.removing *)
 
 Module taking. (* List.Law.taking *)
 

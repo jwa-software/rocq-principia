@@ -101,6 +101,7 @@ The table of each group names the operation, the notation that writes it and the
 | `List.pop` | N/A | N/A | `∀ (A : 𝒰) (l : ℒ[A]), ℒ[A]` | `l` without its first element, and `[]` on `[]`; the element itself is `List.head l` |
 | `List.get` | N/A | N/A | `∀ (A : 𝒰) (i : ℕ₀) (l : ℒ[A]), Option A` | the element `i` places from the front of `l`, the first at `0`; `None` past the end |
 | `List.set` | N/A | N/A | `∀ (A : 𝒰) (i : ℕ₀) (b : A) (l : ℒ[A]), ℒ[A]` | `l` with the element `i` places from the front made `b`; `l` itself where `i` is past the end |
+| `List.remove` | N/A | N/A | `∀ (A : 𝒰) (i : ℕ₀) (l : ℒ[A]), ℒ[A]` | `l` without the element `i` places from the front, the first at `0`; `l` itself where `i` is past the end |
 | `List.take` | N/A | N/A | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), ℒ[A]` | the first `n` elements of `l`, all of `l` when it has fewer |
 | `List.take.while` | N/A | N/A | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), ℒ[A]` | the elements of `l` before its first element that `p` answers `false` on |
 | `List.drop` | N/A | N/A | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), ℒ[A]` | `l` without its first `n` elements |
@@ -139,7 +140,7 @@ The table of each group names the operation, the notation that writes it and the
 | `Ordered.precedes_or_equal_to` | `l1 \precedes_or_equal_to l2` | `l1 ⪯ l2` | `∀ (A : 𝒰) (O : Ordered A) (l1 : ℒ[A]) (l2 : ℒ[A]), 𝔹` | whether `l1` comes before `l2` or is equal to it (`Ordered`) |
 | `Ordered.succeeds` | `l1 \succeeds l2` | `l1 ≻ l2` | `∀ (A : 𝒰) (O : Ordered A) (l1 : ℒ[A]) (l2 : ℒ[A]), 𝔹` | whether `l2` comes before `l1` (`Ordered`) |
 | `Ordered.succeeds_or_equal_to` | `l1 \succeeds_or_equal_to l2` | `l1 ⪰ l2` | `∀ (A : 𝒰) (O : Ordered A) (l1 : ℒ[A]) (l2 : ℒ[A]), 𝔹` | whether `l2` comes before `l1` or is equal to it (`Ordered`) |
-| `Ordered.compare` | `l1 <=> l2` | N/A | `∀ (A : 𝒰) (O : Ordered A) (l1 : ℒ[A]) (l2 : ℒ[A]), Comparison` | `Comparison.Less` where `l1` comes before `l2`, `Comparison.Equal` where the two are equal, `Comparison.Greater` otherwise (`Ordered`) |
+| `Ordered.compare` | `l1 <=> l2` | `l1 ⇔ l2` | `∀ (A : 𝒰) (O : Ordered A) (l1 : ℒ[A]) (l2 : ℒ[A]), Comparison` | `Comparison.Less` where `l1` comes before `l2`, `Comparison.Equal` where the two are equal, `Comparison.Greater` otherwise (`Ordered`) |
 | N/A | `\min l1 ... ln` | `⨅ l1 ... ln` | `∀ (A : 𝒰) (O : Ordered A) (l1 : ℒ[A]) ... (ln : ℒ[A]), ℒ[A]` | the one of two lists or more that comes first (`Ordered`): `\min l1 l2 l3` is `\min l1 (\min l2 l3)` |
 | N/A | `\max l1 ... ln` | `⨆ l1 ... ln` | `∀ (A : 𝒰) (O : Ordered A) (l1 : ℒ[A]) ... (ln : ℒ[A]), ℒ[A]` | the one of two lists or more that comes last (`Ordered`): `\max l1 l2 l3` is `\max l1 (\max l2 l3)` |
 
@@ -178,8 +179,8 @@ The table of each group names the operation, the notation that writes it and the
 | Operation | Notation | Concealed | Type | What it gives |
 |:---|:---|:---|:---|:---|
 | `List.equal_to` | N/A | N/A | `∀ (A : 𝒰) (tester : A -> A -> 𝔹) (l1 : ℒ[A]) (l2 : ℒ[A]), 𝔹` | whether `l1` and `l2` are as long as each other and `tester` passes the elements at each place: `==` on lists |
-| `Setoid.Decidable.equal_to` | `l1 == l2` | N/A | `∀ (A : 𝒰) (E : Comparable A) (l1 : ℒ[A]) (l2 : ℒ[A]), 𝔹` | whether the two lists hold equal elements at each place, where the elements have `==`: `List.equal_to` with `==` for `tester` (`Comparable`) |
-| `Setoid.Decidable.not_equal_to` | `l1 =/= l2` | N/A | `∀ (A : 𝒰) (E : Comparable A) (l1 : ℒ[A]) (l2 : ℒ[A]), 𝔹` | whether the two lists differ in length or at some place (`Comparable`) |
+| `Setoid.Decidable.equal_to` | `l1 == l2` | `l1 ≡ l2` | `∀ (A : 𝒰) (E : Comparable A) (l1 : ℒ[A]) (l2 : ℒ[A]), 𝔹` | whether the two lists hold equal elements at each place, where the elements have `==`: `List.equal_to` with `==` for `tester` (`Comparable`) |
+| `Setoid.Decidable.not_equal_to` | `l1 =/= l2` | `l1 ≢ l2` | `∀ (A : 𝒰) (E : Comparable A) (l1 : ℒ[A]) (l2 : ℒ[A]), 𝔹` | whether the two lists differ in length or at some place (`Comparable`) |
 | `List.iterator` | N/A | N/A | `∀ (A : 𝒰), Iterator ℒ[A] A` | the walk of a list by `List.head` and `List.pop` |
 | `List.hash.absorb` | N/A | N/A | `∀ (A : 𝒰) (S : 𝒰) (Code : 𝒰) (H : Hasher S Code) (absorber : A -> S -> S) (l : ℒ[A]) (s : S), S` | the elements of `l` read into the state `s` by `absorber`, each after a `1` and the end marked by a `0`: `Hash` on lists |
 | `Hash.digest` | N/A | N/A | `∀ (A : 𝒰) (S : 𝒰) (Code : 𝒰) (H : Hash A) (hasher : Hasher S Code) (l : ℒ[A]), Code` | the code that the hasher of state `S` gives `l` (`Hash`) |
