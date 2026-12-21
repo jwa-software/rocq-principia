@@ -2,9 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Projection.
-From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Coding.Machine.Bit.
 From Principia Require Import Coding.Machine.Byte.
 From Principia Require Import Coding.Machine.Unsigned.U32.
@@ -3433,14 +3431,6 @@ Existing Instance Utf8.String.Utf8_String_ordered.
 Existing Instance Utf8.String.Utf8_String_iterable.
 #[export]
 Existing Instance Utf8.String.Utf8_String_sized.
-
-#[export]
-Instance Utf8_String_concat_monoid
-  : Monoid Utf8.String.concat Utf8.String.empty :=
-  {| Monoid.semi_group :=
-      {| Semi.Group.associativity :=
-        {| Associative.associativity := Utf8.String.Law.concatenation.associativity |} |}
-   ; Monoid.identity := Utf8.String.Law.concatenation.identity |}.
 
 #[export]
 Existing Instance Utf8.String.Utf8_String_membership.

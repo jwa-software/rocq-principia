@@ -420,11 +420,6 @@ Example types_all_delivers_list
   : List Bool
   := (List.Cons true List.Nil ++ List.Cons false List.Nil)%list.
 
-Example types_all_delivers_list_monoid
-  : forall (A : Type) (l : List A),
-      (List.Nil ++ l)%list = l /\ (l ++ List.Nil)%list = l
-  := fun (A : Type) . Monoid.identity.
-
 Example types_all_delivers_empty_list
   : List Bool
   := []%list.
@@ -827,12 +822,6 @@ Example types_all_delivers_ordered_lattice
   := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) .
       Ordered.Law.lattice.
 
-Example types_all_delivers_menge_ordered_lattice_of_inclusion
-  : forall (s : Menge.Ordered Nat) (t : Menge.Ordered Nat),
-      (s [= t)%lattice = (s \included_in t)
-  := fun (s : Menge.Ordered Nat) (t : Menge.Ordered Nat) .
-      Identity.reflexivity (s \included_in t).
-
 Example types_all_delivers_nat0_fast_lattice
   : forall (m : Nat0.Fast) (n : Nat0.Fast), (m [= n)%lattice = (m <= n)%nat0_fast
   := fun (m : Nat0.Fast) (n : Nat0.Fast) . Identity.reflexivity (m <= n)%nat0_fast.
@@ -992,14 +981,6 @@ Example types_all_delivers_kleene3_strong_and_idempotent
 
 Example types_all_delivers_kleene3_strong_or_idempotent
   : forall (v : Kleene3), Kleene3.Strong.or v v = v
-  := Idempotent.idempotence.
-
-Example types_all_delivers_kleene3_weak_and_idempotent
-  : forall (v : Kleene3), Kleene3.Weak.and v v = v
-  := Idempotent.idempotence.
-
-Example types_all_delivers_kleene3_weak_or_idempotent
-  : forall (v : Kleene3), Kleene3.Weak.or v v = v
   := Idempotent.idempotence.
 
 Example types_all_computes_kleene3_strong_all
@@ -2182,11 +2163,6 @@ Example types_all_computes_rational_reciprocal
   : Rational.reciprocal (Rational.make 2%z 3%n) = Rational.make 3%z 2%n
     /\ Rational.reciprocal Rational.Zero = Rational.Zero
   := (Identity.reflexivity _) \conj (Identity.reflexivity _).
-
-Example types_all_delivers_list_length_homomorphism
-  : forall (A : Type) (l : List A) (m : List A),
-      List.length (List.concat l m) = Nat0.Fast.add (List.length l) (List.length m)
-  := fun (A : Type) . Semi.Group.Homomorphism.preservation.
 
 Example types_all_computes_list_hash_mersenne
   : Hash.digest Hasher.Polynomial.Mersenne (1%n0 :: 2%n0 :: [])%list

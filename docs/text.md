@@ -38,7 +38,7 @@ Compute "ab"%utf8 \into Option Ascii.String.               (* Some "ab"%a *)
 
 ## Strings
 
-- **Joining and measuring.** `(s ++ t)%a` joins two strings, and `\cardinality s` counts the characters, as a `Nat0.Fast`. The strings with `++` are a monoid.
+- **Joining and measuring.** `(s ++ t)%a` joins two strings, and `\cardinality s` counts the characters, as a `Nat0.Fast`. `++` is associative and `""` is its identity, by `Ascii.String.Law.concatenation.associativity` and `.identity`.
 - **Taking a part.** `Ascii.String.get s i` is `Some` of the character at position `i`, counted from 0, and `None` past the end. `Ascii.String.substring s start len` takes `len` characters from `start`, fewer near the end.
 - **Comparing.** The strings are ordered lexicographically by the codes of their characters, a proper prefix first: `"Apple" < "apple"`, and `"app" < "apple"`.
 - **Case.** `Ascii.String.case.en.upper` and `Ascii.String.case.en.lower` change the letters of the English alphabet and leave every other character as it is.
@@ -73,4 +73,4 @@ Compute "ab"%utf8 \into Option Ascii.String.               (* Some "ab"%a *)
 
 ---
 
-*Last revision: 2026-12-18*
+*Last revision: 2026-12-21*

@@ -1032,39 +1032,3 @@ Instance Menge_Equivalent_setoid_decidable
 #[export]
 Existing Instance Menge.Menge_membership.
 
-(* Under inclusion, [intersection] is the greatest lower bound and [union] the least upper
- * bound.
- *)
-#[export]
-Instance Menge_intersection_union_lattice
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Lattice ((\included_in) : Menge A -> Menge A -> \Prop)
-        (@Menge.intersection A R D) (@Menge.union A R D) :=
-  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
-    ({| Lattice.pre_order :=
-          {| Order.Pre.reflexivity :=
-              {| Reflexive.reflexivity := Menge.Law.inclusion.reflexivity |}
-          ; Order.Pre.transitivity :=
-              {| Transitive.transitivity := Menge.Law.inclusion.transitivity |} |}
-      ; Lattice.infimum := Menge.Law.intersection.infimum
-      ; Lattice.supremum := Menge.Law.union.supremum |}).
-
-(* The empty set is included in every set. *)
-#[export]
-Instance Menge_intersection_union_bounded_below_lattice
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Lattice.Bounded.Below ((\included_in) : Menge A -> Menge A -> \Prop)
-        (@Menge.intersection A R D) (@Menge.union A R D) \empty :=
-  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
-    ({| Lattice.Bounded.Below.lattice := Menge_intersection_union_lattice
-      ; Lattice.Bounded.Below.bottom := Menge.Law.inclusion.bottom |}).
-
-#[export]
-Instance Menge_intersection_union_distributive_lattice
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Lattice.Distributive ((\included_in) : Menge A -> Menge A -> \Prop)
-        (@Menge.intersection A R D) (@Menge.union A R D) :=
-  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
-    ({| Lattice.Distributive.lattice := Menge_intersection_union_lattice
-      ; Lattice.Distributive.distributivity :=
-          Menge.Law.intersection.left.distributivity.over.union |}).

@@ -11803,30 +11803,3 @@ Export (notations) List.
 #[global]
 Register List as core.list.type.
 
-#[export]
-Instance List_concat_monoid
-  : \forall {A : \Universe}, Monoid (@List.concat A) List.Nil :=
-  \fun (A : \Universe) .
-    ({| Monoid.semi_group :=
-          {| Semi.Group.associativity :=
-            {| Associative.associativity := @List.Law.concatenation.associativity A |} |}
-      ; Monoid.identity := @List.Law.concatenation.identity A |}).
-
-(* Concatenation cancels a list on either side. *)
-#[export]
-Instance List_concat_cancellative
-  : \forall {A : \Universe}, Cancellative (@List.concat A) :=
-  \fun (A : \Universe) .
-    ({| Cancellative.cancellativity := @List.Law.concatenation.cancellativity A |}).
-
-(* [length] carries concatenation to addition and the empty list to [0]. *)
-#[export]
-Instance List_length_homomorphism
-  : \forall {A : \Universe},
-      Monoid.Homomorphism (@List.concat A) List.Nil (\add) Nat0.Fast.Zero (@List.length A) :=
-  \fun (A : \Universe) .
-    ({| Monoid.Homomorphism.semi_group_homomorphism :=
-          {| Semi.Group.Homomorphism.preservation :=
-               @List.Law.length.additivity.over.concatenation A |}
-      ; Monoid.Homomorphism.unitality :=
-          Identity.reflexivity Nat0.Fast.Zero : List.length (@List.Nil A) = Nat0.Fast.Zero |}).

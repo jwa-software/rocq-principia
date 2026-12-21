@@ -5,7 +5,6 @@
 From Principia Require Import Algebra.Associative.
 From Principia Require Import Algebra.Commutative.
 From Principia Require Import Algebra.Idempotent.
-From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
 From Principia Require Import Relation.Order.
@@ -4745,28 +4744,3 @@ Instance Map_Avl_included_pre_order
       ; Order.Pre.transitivity :=
           {| Transitive.transitivity := Map.Avl.Law.inclusion.transitivity |} |}).
 
-(* [keys.menge] carries a union of maps, by any [f], to the union of their keys. *)
-#[export]
-Instance Map_Avl_keys_menge_union_monoid_homomorphism
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
-      {f : V -> V -> V},
-      Monoid.Homomorphism (@Map.Avl.union K E R O V f) \empty
-        (@Menge.Ordered.union K E R O) \empty Map.Avl.keys.menge :=
-  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe)
-    (f : V -> V -> V) .
-    ({| Monoid.Homomorphism.semi_group_homomorphism :=
-          {| Semi.Group.Homomorphism.preservation := Map.Avl.Law.keys.menge.union f |}
-      ; Monoid.Homomorphism.unitality := Map.Avl.Law.empty.keys.menge V |}).
-
-(* [keys.menge] carries an intersection of maps, by any [f], to the intersection of their
- * keys.
- *)
-#[export]
-Instance Map_Avl_keys_menge_intersection_semi_group_homomorphism
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} {V : \Universe}
-      {f : V -> V -> V},
-      Semi.Group.Homomorphism (@Map.Avl.intersection K E R O V f)
-        (@Menge.Ordered.intersection K E R O) Map.Avl.keys.menge :=
-  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) (V : \Universe)
-    (f : V -> V -> V) .
-    ({| Semi.Group.Homomorphism.preservation := Map.Avl.Law.keys.menge.intersection f |}).

@@ -2,10 +2,8 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From Principia Require Import Algebra.Cancellative.
 From Principia Require Import Algebra.Commutative.
 From Principia Require Import Algebra.Monoid.
-From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Algebra.Semi.Ring.
 From Principia Require Import Core.All.
 From Principia Require Import Relation.Accessible.
@@ -2060,19 +2058,3 @@ Existing Instance List.Plus.List_Plus_monad.
 Export (notations) List.
 Export (notations) List.Plus.
 
-(* Only a semigroup, where [List] is a monoid: the identity would be an empty
- * non-empty list.
- *)
-#[export]
-Instance List_Plus_concat_semigroup
-  : \forall {A : \Universe}, Semi.Group (@List.Plus.concat A) :=
-  \fun (A : \Universe) .
-    ({| Semi.Group.associativity :=
-      {| Associative.associativity := @List.Plus.Law.concatenation.associativity A |} |}).
-
-(* Concatenation cancels a list on either side. *)
-#[export]
-Instance List_Plus_concat_cancellative
-  : \forall {A : \Universe}, Cancellative (@List.Plus.concat A) :=
-  \fun (A : \Universe) .
-    ({| Cancellative.cancellativity := @List.Plus.Law.concatenation.cancellativity A |}).

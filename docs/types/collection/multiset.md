@@ -98,7 +98,7 @@ With `n` and `m` the numbers of distinct elements of the multisets involved, and
 | `==` decides | `Multiset.Proposition.Equivalent`: the same count for every element | `Multiset.Avl.Proposition.Equivalent`: the same count for every element | `=` |
 | Ordered itself | no | no | yes, lexicographically on the pairs |
 | Laws of the operations | up to `Multiset.Proposition.Equivalent` | up to `Multiset.Avl.Proposition.Equivalent` | up to `=` |
-| Instances | `Setoid.Decidable`, `Setoid`, `Iterable`, `Sized`, `Membership`, `Inclusion`, and the lattices of `intersection` and `supremum` | `Setoid.Decidable`, `Setoid`, `Iterable`, `Sized`, `Membership`, `Inclusion`, and the lattices of `intersection` and `supremum` | `Comparable`, `Ordered`, `Hash`, `Iterable`, `Sized`, `Membership`, `Inclusion`, `Order.Partial` of `\included_in`, and the lattices of `intersection` and `supremum` |
+| Instances | `Setoid.Decidable`, `Setoid`, `Iterable`, `Sized`, `Membership`, `Inclusion` | `Setoid.Decidable`, `Setoid`, `Iterable`, `Sized`, `Membership`, `Inclusion` | `Comparable`, `Ordered`, `Hash`, `Iterable`, `Sized`, `Membership`, `Inclusion`, `Order.Partial` of `\included_in` |
 
 ---
 

@@ -72,7 +72,7 @@ Compute (s == ((2 :: 1 :: 3 :: [])%list \into Menge.Avl \Nat0)).
 | `Hash` | no | yes, on the elements in increasing order | yes |
 | Notations | `%menge` | `%menge_avl` | `%menge_ordered` |
 | Laws of the operations | up to `Menge.Proposition.Equivalent` | up to `Menge.Avl.Proposition.Equivalent` | up to `=` |
-| Instances | `Setoid.Decidable`, `Setoid`, `Iterable`, `Sized`, `Membership`, `Inclusion`, and the lattices of `intersection` and `union` | `Setoid.Decidable`, `Setoid`, `Iterable`, `Sized`, `Membership`, `Inclusion`, `Hash`, and the lattices of `intersection` and `union` | `Comparable`, `Ordered`, `Hash`, `Iterable`, `Sized`, `Membership`, `Inclusion`, `Order.Partial` of `\included_in`, and the lattices of `intersection` and `union` |
+| Instances | `Setoid.Decidable`, `Setoid`, `Iterable`, `Sized`, `Membership`, `Inclusion` | `Setoid.Decidable`, `Setoid`, `Iterable`, `Sized`, `Membership`, `Inclusion`, `Hash` | `Comparable`, `Ordered`, `Hash`, `Iterable`, `Sized`, `Membership`, `Inclusion`, `Order.Partial` of `\included_in` |
 
 ---
 

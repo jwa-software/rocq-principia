@@ -12,6 +12,7 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 - **A class gives the fields of the classes it holds.** With a `Group` in hand, `Monoid.identity` and `Associative.associativity` are found without being asked for.
 - **The laws that follow from the fields stand in the file of the class**, in its module `Law`: those of `Monoid` in `theories/Algebra/Monoid.v`. `Search _ inside Monoid.Law.` lists them.
 - **An instance is named after its type, its operation and its class**, and comes with the file of its type: `Nat0_add_monoid` with `Nat0`. `Print Instances Monoid.` lists the instances of a class.
+- **The library declares an instance for an operation written by a word**: `\add`, `\mul`, `\min`, `\max`, `\and`, `\or`, etc., of which a type has one each. A function a type has by name, such as `Ascii.String.concat` or `Menge.union`, gets none: a type has many, its laws are public, and a file that wants the structure of one declares the instance from them, as the example below does. A function that exists to carry a structure from its arguments has its instances: `Option.adjoin op`, `Product.direct opA opB`, the operations of `Tropical.Semi.Ring`.
 
 `From Principia Require Import Algebra.All` brings the classes. Each section below gives the problem a class answers, its fields, and what it does not give. The examples are written under the key of their number type, `%n0` for `Nat0` and `%z` for `Integer`.
 
@@ -43,12 +44,20 @@ Definition neutrality_of_addition
   : \forall (n : \Nat0), (0 \add (n \add 0) = n)%n0
   := \fun (n : \Nat0) . neutrality n.
 
+#[export]
+Instance Ascii_String_concat_monoid
+  : Monoid Ascii.String.concat Ascii.String.empty :=
+  {| Monoid.semi_group :=
+      {| Semi.Group.associativity :=
+        {| Associative.associativity := Ascii.String.Law.concatenation.associativity |} |}
+   ; Monoid.identity := Ascii.String.Law.concatenation.identity |}.
+
 Definition neutrality_of_strings
   : \forall (s : Ascii.String), ("" ++ (s ++ ""))%a = s
   := \fun (s : Ascii.String) . neutrality s.
 ```
 
-`neutrality` names no type. `neutrality_of_addition` and `neutrality_of_strings` are that one proof at `Nat0_add_monoid` and at `Ascii_String_concat_monoid`, each instance found from the operation in the statement.
+`neutrality` names no type. `neutrality_of_addition` is that one proof at `Nat0_add_monoid`, which the library declares. `neutrality_of_strings` is the same proof at `Ascii_String_concat_monoid`, which this file declares from two laws of `Ascii.String`, since the join of strings is a function of that type by name. Each instance is found from the operation in the statement.
 
 ---
 
@@ -87,7 +96,7 @@ Definition neutrality_of_strings
 
 ### Monoid.Homomorphism
 
-`Monoid.Homomorphism op e op' e' f` holds `Semi.Group.Homomorphism op op' f` and adds `Monoid.Homomorphism.unitality`, `f e = e'`. A semigroup homomorphism between monoids need not keep the identity: the function that sends every `Nat0` to `0` keeps `*`, and sends `1` to `0`. `List.length` is one, from concatenation and the empty list to `+` and `0`, by the instance `List_length_homomorphism`.
+`Monoid.Homomorphism op e op' e' f` holds `Semi.Group.Homomorphism op op' f` and adds `Monoid.Homomorphism.unitality`, `f e = e'`. A semigroup homomorphism between monoids need not keep the identity: the function that sends every `Nat0` to `0` keeps `*`, and sends `1` to `0`. The length of a list keeps both, from concatenation and the empty list to `+` and `0`: `List.Law.length.additivity.over.concatenation` states `\cardinality (l1 ++ l2) = \cardinality l1 \add \cardinality l2`, and the length of `[]` is `0`.
 
 ---
 
@@ -263,4 +272,4 @@ The laws stand in `theories/Types/Derived/Support.v`. A map whose values lie in 
 
 ---
 
-*Last revision: 2026-12-19*
+*Last revision: 2026-12-21*

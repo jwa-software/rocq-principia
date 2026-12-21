@@ -2,8 +2,6 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From Principia Require Import Algebra.Commutative.
-From Principia Require Import Algebra.Idempotent.
 From Principia Require Import Algebra.Monoid.
 From Principia Require Import Algebra.Semi.Group.
 From Principia Require Import Core.All.
@@ -1015,22 +1013,3 @@ Existing Instance Kleene3.Weak.Kleene3_weak_and_monoid.
 #[export]
 Existing Instance Kleene3.Weak.Kleene3_weak_or_monoid.
 
-#[export]
-Instance Kleene3_weak_and_commutative
-  : Commutative Kleene3.Weak.and :=
-  {| Commutative.commutativity := Kleene3.Weak.Law.and.commutativity |}.
-
-#[export]
-Instance Kleene3_weak_or_commutative
-  : Commutative Kleene3.Weak.or :=
-  {| Commutative.commutativity := Kleene3.Weak.Law.or.commutativity |}.
-
-#[export]
-Instance Kleene3_weak_and_idempotent
-  : Idempotent Kleene3.Weak.and :=
-  {| Idempotent.idempotence := Kleene3.Weak.Law.and.idempotence |}.
-
-#[export]
-Instance Kleene3_weak_or_idempotent
-  : Idempotent Kleene3.Weak.or :=
-  {| Idempotent.idempotence := Kleene3.Weak.Law.or.idempotence |}.

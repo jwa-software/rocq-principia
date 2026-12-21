@@ -1937,39 +1937,3 @@ Instance Multiset_Equivalent_setoid_decidable
 #[export]
 Existing Instance Multiset.Multiset_membership.
 
-(* Under inclusion, [intersection] is the greatest lower bound and [supremum] the least upper
- * bound.
- *)
-#[export]
-Instance Multiset_intersection_supremum_lattice
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Lattice ((\included_in) : Multiset A -> Multiset A -> \Prop)
-        (@Multiset.intersection A R D) (@Multiset.supremum A R D) :=
-  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
-    ({| Lattice.pre_order :=
-          {| Order.Pre.reflexivity :=
-              {| Reflexive.reflexivity := Multiset.Law.inclusion.reflexivity |}
-          ; Order.Pre.transitivity :=
-              {| Transitive.transitivity := Multiset.Law.inclusion.transitivity |} |}
-      ; Lattice.infimum := Multiset.Law.intersection.infimum
-      ; Lattice.supremum := Multiset.Law.supremum.characterization |}).
-
-(* The empty multiset is included in every multiset. *)
-#[export]
-Instance Multiset_intersection_supremum_bounded_below_lattice
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Lattice.Bounded.Below ((\included_in) : Multiset A -> Multiset A -> \Prop)
-        (@Multiset.intersection A R D) (@Multiset.supremum A R D) \empty :=
-  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
-    ({| Lattice.Bounded.Below.lattice := Multiset_intersection_supremum_lattice
-      ; Lattice.Bounded.Below.bottom := Multiset.Law.inclusion.bottom |}).
-
-#[export]
-Instance Multiset_intersection_supremum_distributive_lattice
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R},
-      Lattice.Distributive ((\included_in) : Multiset A -> Multiset A -> \Prop)
-        (@Multiset.intersection A R D) (@Multiset.supremum A R D) :=
-  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
-    ({| Lattice.Distributive.lattice := Multiset_intersection_supremum_lattice
-      ; Lattice.Distributive.distributivity :=
-          @Multiset.Law.supremum.left.distributivity.intersection A R D |}).

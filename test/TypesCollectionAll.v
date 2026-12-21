@@ -3020,63 +3020,10 @@ Example types_collection_all_delivers_menge_ordered_union_supremum
       <-> (s \included_in u /\ t \included_in u)
   := @Menge.Ordered.Law.union.supremum.
 
-Example types_collection_all_delivers_menge_ordered_intersection_union_lattice
-  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
-      (O : Ordered R) (s : Menge.Ordered A) (t : Menge.Ordered A) (u : Menge.Ordered A),
-      u \included_in Menge.Ordered.intersection s t
-      <-> (u \included_in s /\ u \included_in t)
-  := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) .
-      Lattice.infimum.
-
-Example types_collection_all_delivers_menge_ordered_lattice_meeting_commutativity
-  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
-      (O : Ordered R) (s : Menge.Ordered A) (t : Menge.Ordered A),
-      Menge.Ordered.intersection s t \included_in Menge.Ordered.intersection t s
-      /\ Menge.Ordered.intersection t s \included_in Menge.Ordered.intersection s t
-  := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R)
-      (s : Menge.Ordered A) (t : Menge.Ordered A) .
-      Lattice.Law.meeting.commutativity s t.
-
 Example types_collection_all_delivers_menge_ordered_inclusion_bottom
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (s : Menge.Ordered A),
       Menge.Ordered.empty \included_in s
   := @Menge.Ordered.Law.inclusion.bottom.
-
-Example types_collection_all_delivers_menge_ordered_intersection_union_bounded_below_lattice
-  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
-      Lattice.Bounded.Below ((\included_in) : Menge.Ordered A -> Menge.Ordered A -> Prop)
-        (@Menge.Ordered.intersection A E R O)
-        (@Menge.Ordered.union A E R O) (Menge.Ordered.empty)
-  := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) .
-      _.
-
-Example types_collection_all_delivers_menge_ordered_intersection_union_distributive_lattice
-  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
-      Lattice.Distributive ((\included_in) : Menge.Ordered A -> Menge.Ordered A -> Prop)
-        (@Menge.Ordered.intersection A E R O)
-        (@Menge.Ordered.union A E R O)
-  := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) .
-      _.
-
-Example types_collection_all_delivers_menge_ordered_lattice_joining_right_identity
-  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
-      (O : Ordered R) (s : Menge.Ordered A),
-      Menge.Ordered.union s (Menge.Ordered.empty) \included_in s
-      /\ s \included_in Menge.Ordered.union s (Menge.Ordered.empty)
-  := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R)
-      (s : Menge.Ordered A) .
-      Lattice.Bounded.Below.Law.joining.right.identity s.
-
-Example types_collection_all_delivers_menge_ordered_lattice_distributivity
-  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop)
-      (O : Ordered R) (s : Menge.Ordered A) (t : Menge.Ordered A) (u : Menge.Ordered A),
-      Menge.Ordered.intersection s (Menge.Ordered.union t u)
-        \included_in Menge.Ordered.union (Menge.Ordered.intersection s t) (Menge.Ordered.intersection s u)
-      /\ Menge.Ordered.union (Menge.Ordered.intersection s t) (Menge.Ordered.intersection s u)
-          \included_in Menge.Ordered.intersection s (Menge.Ordered.union t u)
-  := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R)
-      (s : Menge.Ordered A) (t : Menge.Ordered A) (u : Menge.Ordered A) .
-      Lattice.Distributive.Law.meeting.left.distributivity.over.joining s t u.
 
 Example types_collection_all_delivers_menge_ordered_contains
   : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) (a : A)
@@ -3146,17 +3093,6 @@ Example types_collection_all_delivers_menge_ordered_inclusion_antisymmetry
   : forall (s : Menge.Ordered Nat0) (t : Menge.Ordered Nat0),
       s \included_in t -> t \included_in s -> s = t
   := Menge.Ordered.Law.inclusion.antisymmetry.
-
-Example types_collection_all_delivers_menge_ordered_lattice_order
-  : forall (s : Menge.Ordered Nat0) (t : Menge.Ordered Nat0),
-      (s [= t)%lattice = (s \included_in t)
-  := fun (s : Menge.Ordered Nat0) (t : Menge.Ordered Nat0) .
-      Identity.reflexivity (s \included_in t).
-
-Example types_collection_all_delivers_menge_ordered_absorption
-  : forall (s : Menge.Ordered Nat0) (t : Menge.Ordered Nat0),
-      (s ** (s ++ t))%menge_ordered = s /\ (s ++ (s ** t))%menge_ordered = s
-  := Absorptive.absorptivity.
 
 Example types_collection_all_computes_menge_ordered_notations
   : let s : Menge.Ordered Nat0 := { 3%n0, 1%n0, 2%n0, 3%n0 }%menge_ordered in
@@ -3282,10 +3218,6 @@ Example types_collection_all_delivers_menge_difference_membership
 Example types_collection_all_delivers_menge_equality_reflection
   : forall (s : Menge Nat0) (t : Menge Nat0), (s == t) = true <-> Menge.Proposition.Equivalent s t
   := Menge.Law.equality.reflection.
-
-Example types_collection_all_delivers_menge_lattice_order
-  : forall (s : Menge Nat0) (t : Menge Nat0), (s [= t)%lattice = (s \included_in t)
-  := fun (s : Menge Nat0) (t : Menge Nat0) . Identity.reflexivity (s \included_in t).
 
 Example types_collection_all_delivers_menge_iteration_specification
   : forall (s : Menge Nat0),
@@ -3603,54 +3535,10 @@ Example types_collection_all_delivers_multiset_avl_inclusion_transitivity
       x \included_in y -> y \included_in z -> x \included_in z
   := @Multiset.Avl.Law.inclusion.transitivity.
 
-Example types_collection_all_delivers_multiset_avl_intersection_supremum_lattice
-  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
-      (x : Multiset.Avl K) (y : Multiset.Avl K) (z : Multiset.Avl K),
-      Multiset.Avl.supremum x y \included_in z
-      <-> (x \included_in z /\ y \included_in z)
-  := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) .
-      Lattice.supremum.
-
 Example types_collection_all_delivers_multiset_avl_inclusion_bottom
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : Multiset.Avl K),
       Multiset.Avl.empty \included_in x
   := @Multiset.Avl.Law.inclusion.bottom.
-
-Example types_collection_all_delivers_multiset_avl_intersection_supremum_bounded_below_lattice
-  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R),
-      Lattice.Bounded.Below ((\included_in) : Multiset.Avl K -> Multiset.Avl K -> Prop)
-        (@Multiset.Avl.intersection K E R O)
-        (@Multiset.Avl.supremum K E R O) (Multiset.Avl.empty)
-  := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) .
-      _.
-
-Example types_collection_all_delivers_multiset_avl_intersection_supremum_distributive_lattice
-  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R),
-      Lattice.Distributive ((\included_in) : Multiset.Avl K -> Multiset.Avl K -> Prop)
-        (@Multiset.Avl.intersection K E R O)
-        (@Multiset.Avl.supremum K E R O)
-  := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) .
-      _.
-
-Example types_collection_all_delivers_multiset_avl_lattice_meeting_right_annihilation
-  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
-      (x : Multiset.Avl K),
-      Multiset.Avl.intersection x (Multiset.Avl.empty) \included_in Multiset.Avl.empty
-      /\ Multiset.Avl.empty \included_in Multiset.Avl.intersection x (Multiset.Avl.empty)
-  := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
-      (x : Multiset.Avl K) .
-      Lattice.Bounded.Below.Law.meeting.right.annihilation x.
-
-Example types_collection_all_delivers_multiset_avl_lattice_distributivity
-  : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
-      (x : Multiset.Avl K) (y : Multiset.Avl K) (z : Multiset.Avl K),
-      Multiset.Avl.supremum x (Multiset.Avl.intersection y z)
-        \included_in Multiset.Avl.intersection (Multiset.Avl.supremum x y) (Multiset.Avl.supremum x z)
-      /\ Multiset.Avl.intersection (Multiset.Avl.supremum x y) (Multiset.Avl.supremum x z)
-          \included_in Multiset.Avl.supremum x (Multiset.Avl.intersection y z)
-  := fun (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R)
-      (x : Multiset.Avl K) (y : Multiset.Avl K) (z : Multiset.Avl K) .
-      Lattice.Distributive.Law.joining.left.distributivity.over.meeting x y z.
 
 Example types_collection_all_delivers_multiset_avl_sized
   : forall (K : Type) (E : Comparable K) (R : K -> K -> Prop) (O : Ordered R) (x : Multiset.Avl K),
@@ -6369,13 +6257,6 @@ Example types_collection_all_delivers_map_ordered_ordered
   : Ordered (@Map.Ordered.Proposition.Precedes Nat0 _ _ _ Nat0 _ _ _)
   := _.
 
-Example types_collection_all_delivers_map_ordered_algebra
-  : Monoid.Abelian (@Map.Ordered.union Nat0 _ _ _ Nat0 _ _ _ Nat0.add) Map.Ordered.empty
-    /\ Semi.Group (@Map.Ordered.intersection Nat0 _ _ _ Nat0 _ _ _ Nat0.add)
-    /\ Commutative (@Map.Ordered.intersection Nat0 _ _ _ Nat0 _ _ _ Nat0.add)
-    /\ Annihilative (@Map.Ordered.intersection Nat0 _ _ _ Nat0 _ _ _ Nat0.add) Map.Ordered.empty
-  := _ \conj _ \conj _ \conj _.
-
 Example types_collection_all_delivers_map_ordered_extensionality
   : forall (m1 : Map.Ordered Nat0 Nat0) (m2 : Map.Ordered Nat0 Nat0),
       (forall (k : Nat0), Map.Ordered.find k m1 = Map.Ordered.find k m2) -> m1 = m2
@@ -6722,15 +6603,6 @@ Example types_collection_all_computes_map_keys_menge
         == ({ 1%n0, 2%n0 }%menge : Menge Nat0))
         = true
   := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
-
-Example types_collection_all_delivers_map_keys_menge_homomorphism
-  : Monoid.Homomorphism (@Map.Ordered.union Nat0 _ _ _ Nat0 _ _ _ Nat0.add) Map.Ordered.empty
-      Menge.Ordered.union Menge.Ordered.empty Map.Ordered.keys.menge
-    /\ Monoid.Homomorphism (@Map.Avl.union Nat0 _ _ _ Nat0 Nat0.add) Map.Avl.empty
-        Menge.Ordered.union Menge.Ordered.empty Map.Avl.keys.menge
-    /\ Semi.Group.Homomorphism (@Map.Ordered.intersection Nat0 _ _ _ Nat0 _ _ _ Nat0.add)
-        Menge.Ordered.intersection Map.Ordered.keys.menge
-  := _ \conj _ \conj _.
 
 Example types_collection_all_delivers_map_keys_menge_union
   : forall (m1 : Map Nat0 Nat0) (m2 : Map Nat0 Nat0),
@@ -7158,30 +7030,6 @@ Example types_collection_all_computes_menge_avl_hash
     = Hash.digest Hasher.Polynomial
         (((3%n0 :: 2%n0 :: 1%n0 :: [])%list \into Menge.Avl Nat0))
   := Identity.reflexivity _.
-
-Example types_collection_all_delivers_menge_avl_intersection_union_lattice
-  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R)
-      (s : Menge.Avl A) (t : Menge.Avl A) (u : Menge.Avl A),
-      u \included_in Menge.Avl.intersection s t
-      <-> (u \included_in s /\ u \included_in t)
-  := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) .
-      Lattice.infimum.
-
-Example types_collection_all_delivers_menge_avl_intersection_union_bounded_below_lattice
-  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
-      Lattice.Bounded.Below ((\included_in) : Menge.Avl A -> Menge.Avl A -> Prop)
-        (@Menge.Avl.intersection A E R O)
-        (@Menge.Avl.union A E R O) (Menge.Avl.empty)
-  := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) .
-      _.
-
-Example types_collection_all_delivers_menge_avl_intersection_union_distributive_lattice
-  : forall (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R),
-      Lattice.Distributive ((\included_in) : Menge.Avl A -> Menge.Avl A -> Prop)
-        (@Menge.Avl.intersection A E R O)
-        (@Menge.Avl.union A E R O)
-  := fun (A : Type) (E : Comparable A) (R : A -> A -> Prop) (O : Ordered R) .
-      _.
 
 Example types_collection_all_computes_list_emptiable
   : (\empty : List Nat0) = List.Nil

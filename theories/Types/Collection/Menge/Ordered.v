@@ -3,7 +3,6 @@
  *)
 
 From Principia Require Import Core.All.
-From Principia Require Import Relation.Lattice.
 From Principia Require Import Tactic.EX_FALSO_QUODLIBET.
 From Principia Require Import Types.Base.Bool.
 From Principia Require Import Types.Base.Comparison.
@@ -2053,44 +2052,3 @@ Instance Menge_Ordered_included_partial_order
       ; Order.Partial.antisymmetry :=
           {| Antisymmetric.antisymmetry := Menge.Ordered.Law.inclusion.antisymmetry |} |}).
 
-(* Under inclusion, [intersection] is the greatest lower bound and [union] the least upper
- * bound.
- *)
-#[export]
-Instance Menge_Ordered_intersection_union_lattice
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Lattice ((\included_in) : Menge.Ordered A -> Menge.Ordered A -> \Prop)
-        (@Menge.Ordered.intersection A E R O) (@Menge.Ordered.union A E R O) :=
-  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Lattice.pre_order :=
-          {| Order.Pre.reflexivity :=
-              {| Reflexive.reflexivity := Menge.Ordered.Law.inclusion.reflexivity |}
-          ; Order.Pre.transitivity :=
-              {| Transitive.transitivity := Menge.Ordered.Law.inclusion.transitivity |} |}
-      ; Lattice.infimum := Menge.Ordered.Law.intersection.infimum
-      ; Lattice.supremum := Menge.Ordered.Law.union.supremum |}).
-
-(* The empty set is included in every set. *)
-#[export]
-Instance Menge_Ordered_intersection_union_bounded_below_lattice
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Lattice.Bounded.Below ((\included_in) : Menge.Ordered A -> Menge.Ordered A -> \Prop)
-        (@Menge.Ordered.intersection A E R O) (@Menge.Ordered.union A E R O)
-        \empty :=
-  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Lattice.Bounded.Below.lattice := Menge_Ordered_intersection_union_lattice
-      ; Lattice.Bounded.Below.bottom := Menge.Ordered.Law.inclusion.bottom |}).
-
-#[export]
-Instance Menge_Ordered_intersection_union_distributive_lattice
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Lattice.Distributive ((\included_in) : Menge.Ordered A -> Menge.Ordered A -> \Prop)
-        (@Menge.Ordered.intersection A E R O) (@Menge.Ordered.union A E R O) :=
-  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Lattice.Distributive.lattice := Menge_Ordered_intersection_union_lattice
-      ; Lattice.Distributive.distributivity :=
-          \fun (s : Menge.Ordered A) (t : Menge.Ordered A) (u : Menge.Ordered A) .
-            Identity.Leibniz
-              (Lattice.Proposition.Equivalent (Menge.Ordered.intersection s (Menge.Ordered.union t u)))
-              (Menge.Ordered.Law.intersection.left.distributivity.over.union s t u)
-              (Lattice.Law.equivalence.reflexivity _) |}).

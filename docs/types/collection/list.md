@@ -214,9 +214,6 @@ A proposition is a statement about a list. It computes nothing: a law proves it,
 | `List_comparable` | `∀ (A : 𝒰) (E : Comparable A), Comparable ℒ[A]` | `==` by `List.equal_to` |
 | `List_hash` | `∀ (A : 𝒰) (H : Hash A), Hash ℒ[A]` | the hash by `List.hash.absorb` |
 | `List_ordered` | `∀ (A : 𝒰) (R : A -> A -> 𝒰ₚ) (O : Ordered A), Ordered (List.Proposition.Precedes R)` | `≺` by `List.precedes`, its relation `List.Proposition.Precedes R` |
-| `List_concat_monoid` | `∀ (A : 𝒰), Monoid (++) []` | `++` is associative, with `[]` on either side changing nothing |
-| `List_concat_cancellative` | `∀ (A : 𝒰), Cancellative (++)` | `++` cancels on either side |
-| `List_length_homomorphism` | `∀ (A : 𝒰), Monoid.Homomorphism (++) [] (+) 0 List.length` | the length of `l1 ++ l2` is the sum of their lengths |
 
 ```
 From Principia Require Import All.
