@@ -21,18 +21,22 @@ Inductive T {A : \Universe} (R : A -> A -> \Prop) : A -> A -> \Prop :=
 #[export]
 Abbreviation Transitive := T.
 
-(* The eliminator of the transitive closure, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* Closure.Transitive.induction *)
 Definition induction
-  : \forall (A : \Universe) (R : A -> A -> \Prop) (P : A -> A -> \Prop),
-      (\forall (x : A) (y : A), R x y -> P x y) ->
-      (\forall (x : A) (y : A) (z : A), R x y -> T R y z -> P y z -> P x z) ->
-      \forall (x : A) (y : A), T R x y -> P x y
-  := \fun (A : \Universe) (R : A -> A -> \Prop) (P : A -> A -> \Prop)
-      (base : \forall (x : A) (y : A), R x y -> P x y)
-      (more : \forall (x : A) (y : A) (z : A), R x y -> T R y z -> P y z -> P x z) .
-      fix go (x : A) (y : A) (t : T R x y) {struct t} : P x y :=
-        match t in T _ a b return P a b with
+  : \forall (A : \Universe) (R : A -> A -> \Prop)
+      (P : \forall (x : A) (y : A), T R x y -> \Prop),
+      (\forall (x : A) (y : A) (r : R x y), P x y (Step R x y r)) ->
+      (\forall (x : A) (y : A) (z : A) (r : R x y) (u : T R y z),
+        P y z u -> P x z (Extension R x y z r u)) ->
+      \forall (x : A) (y : A) (t : T R x y), P x y t
+  := \fun (A : \Universe) (R : A -> A -> \Prop)
+      (P : \forall (x : A) (y : A), T R x y -> \Prop)
+      (base : \forall (x : A) (y : A) (r : R x y), P x y (Step R x y r))
+      (more : \forall (x : A) (y : A) (z : A) (r : R x y) (u : T R y z),
+        P y z u -> P x z (Extension R x y z r u)) .
+      fix go (x : A) (y : A) (t : T R x y) {struct t} : P x y t :=
+        match t as t' in T _ a b return P a b t' with
         | Step _ a b r        => base a b r
         | Extension _ a b c r u => more a b c r u (go b c u)
         end.
@@ -56,7 +60,8 @@ Proof.
   intros A R x y z h1 h2.
   ipso
     (Closure.Transitive.induction A R
-      (\fun (a : A) (b : A) . \forall (c : A), Transitive R b c -> Transitive R a c)
+      (\fun (a : A) (b : A) (_ : Transitive R a b) .
+        \forall (c : A), Transitive R b c -> Transitive R a c)
       (\fun (a : A) (b : A) (r : R a b) (c : A) (k : Transitive R b c) .
         Extension R a b c r k)
       (\fun (a : A) (b : A) (d : A) (r : R a b) (u : Transitive R b d)

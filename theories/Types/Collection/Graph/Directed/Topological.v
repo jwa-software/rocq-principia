@@ -1088,7 +1088,9 @@ Proof.
   {
     ipso
       (Closure.Transitive.induction K (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g)
-        (\fun (a : K) (b : K) .
+        (\fun (a : K) (b : K)
+            (_ : Closure.Transitive
+              (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g) a b) .
           \forall (l1 : \List[K]) (l2 : \List[K]),
             order = (l1 ++ b :: l2) -> a \in l1)
         before
@@ -1106,7 +1108,10 @@ Proof.
   {
     ipso
       (Closure.Transitive.induction K (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g)
-        (\fun (a : K) (_ : K) . a \in g)
+        (\fun (a : K) (b : K)
+            (_ : Closure.Transitive
+              (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g) a b) .
+          a \in g)
         (\fun (a : K) (b : K) (f : Graph.Directed.Proposition.Edge a b g) . arranging.origin a b g f)
         (\fun (a : K) (b : K) (c : K) (f : Graph.Directed.Proposition.Edge a b g)
             (_ : Closure.Transitive (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g) b c)

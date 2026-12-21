@@ -220,19 +220,6 @@ Ltac2 destruct_run
       Std.indcl_in := None }]
     None.
 
-Ltac2 rec ends_in_sort (t : constr) : bool :=
-  match Constr.Unsafe.kind t with
-  | Constr.Unsafe.Prod _ c => ends_in_sort c
-  | Constr.Unsafe.Sort _ => true
-  | _ => false
-  end.
-
-Ltac2 is_family (t : constr) : bool :=
-  match Constr.Unsafe.kind t with
-  | Constr.Unsafe.Prod _ c => ends_in_sort c
-  | _ => false
-  end.
-
 Ltac2 rec take_premises (t : constr) (n : int) : constr list :=
   if Int.equal n 0 then []
   else
@@ -241,16 +228,37 @@ Ltac2 rec take_premises (t : constr) (n : int) : constr list :=
     | _ => []
     end.
 
-(* The motive is the first premise of the eliminator whose type is a family
- * of sorts ([P : Nat -> Prop]); the next <n> premises are the branches.
+(* The number of premises of [t], counted from [depth], with the de Bruijn
+ * index of the premise its conclusion applies; [None] when the conclusion
+ * applies no premise.
  *)
-Ltac2 rec motive_and_branches (t : constr) (n : int) : (ident option * constr list) option :=
+Ltac2 rec conclusion_head (t : constr) (depth : int) : (int * int) option :=
+  match Constr.Unsafe.kind t with
+  | Constr.Unsafe.Prod _ c => conclusion_head c (Int.add depth 1)
+  | _ =>
+      match Constr.Unsafe.kind (head_of t) with
+      | Constr.Unsafe.Rel k => Some (depth, k)
+      | _ => None
+      end
+  end.
+
+(* The premise of [t] after [skip] others, with the <n> premises that follow it. *)
+Ltac2 rec premise_after (t : constr) (skip : int) (n : int) : (ident option * constr list) option :=
   match Constr.Unsafe.kind t with
   | Constr.Unsafe.Prod b c =>
-      if is_family (Constr.Binder.type b)
+      if Int.equal skip 0
       then Some (Constr.Binder.name b, take_premises c n)
-      else motive_and_branches c n
+      else premise_after c (Int.sub skip 1) n
   | _ => None
+  end.
+
+(* The motive is the premise that the conclusion of the eliminator applies
+ * ([P] in [forall (n : Nat), P n]); the next <n> premises are the branches.
+ *)
+Ltac2 motive_and_branches (t : constr) (n : int) : (ident option * constr list) option :=
+  match conclusion_head t 0 with
+  | Some (depth, k) => premise_after t (Int.sub depth k) n
+  | None => None
   end.
 
 Ltac2 is_hypothesis (t : constr) (motive : int) : bool :=
@@ -319,7 +327,7 @@ Ltac2 induction_run
     | None =>
         Local.refuse
           [Message.of_string "match: "; Message.of_constr el;
-            Message.of_string " is no eliminator: none of its premises is a motive"]
+            Message.of_string " is no eliminator: its conclusion applies none of its premises"]
     end in
   let shapes :=
     List.mapi

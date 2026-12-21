@@ -1840,7 +1840,8 @@ Proof.
   - ipso (Closure.Reflexive.Same (congru F, e)).
   - let proof facto
       := Closure.Transitive.induction Lambda Step
-        (\fun (a : Lambda) (b : Lambda) . Closure.Transitive Step (F a) (F b))
+        (\fun (a : Lambda) (b : Lambda) (_ : Closure.Transitive Step a b) .
+          Closure.Transitive Step (F a) (F b))
         (\fun (a : Lambda) (b : Lambda) (s : Step a b) .
           Closure.Transitive.Law.inclusion (F a) (F b) (c a b s))
         (\fun (a : Lambda) (b : Lambda) (d : Lambda) (s : Step a b) _
@@ -1968,7 +1969,7 @@ Proof.
       }
       let proof facto
         := Closure.Transitive.induction Lambda Step
-          (\fun (a : Lambda) (c : Lambda) .
+          (\fun (a : Lambda) (c : Lambda) (_ : Closure.Transitive Step a c) .
             \forall (y : Lambda), Parallel a y
               -> \forsome (w : Lambda), Proposition.Reduction y w \Conjunction Parallel c w)
           base more x z chain.
@@ -2018,7 +2019,7 @@ Proof.
     }
     let proof facto
       := Closure.Transitive.induction Lambda Step
-        (\fun (a : Lambda) (c : Lambda) .
+        (\fun (a : Lambda) (c : Lambda) (_ : Closure.Transitive Step a c) .
           \forall (y : Lambda), Proposition.Reduction a y
             -> \forsome (w : Lambda), Proposition.Reduction c w \Conjunction Proposition.Reduction y w)
         base more t u chain v k.
@@ -2805,7 +2806,8 @@ Proof.
     ipso h.
   - let proof facto
       := Closure.Transitive.induction Lambda Step
-        (\fun (x : Lambda) (y : Lambda) . Typing c x a -> Typing c y a)
+        (\fun (x : Lambda) (y : Lambda) (_ : Closure.Transitive Step x y) .
+          Typing c x a -> Typing c y a)
         (\fun (x : Lambda) (y : Lambda) . \swap (typing.preservation.step c x y a))
         (\fun (x : Lambda) (y : Lambda) (z : Lambda) (s : Step x y) _
             (IH : Typing c y a -> Typing c z a) (g : Typing c x a) .

@@ -118,3 +118,12 @@ Example relation_closure_delivers_transitive_transitivity
   : forall (A : Type) (R : A -> A -> Prop) (x : A) (y : A) (z : A),
       Closure.Transitive R x y -> Closure.Transitive R y z -> Closure.Transitive R x z
   := fun (A : Type) (R : A -> A -> Prop) . Transitive.transitivity.
+
+Example relation_closure_delivers_transitive_induction
+  : forall (A : Type) (R : A -> A -> Prop)
+      (P : forall (x : A) (y : A), Closure.Transitive R x y -> Prop),
+      (forall (x : A) (y : A) (r : R x y), P x y (Closure.Transitive.Step R x y r)) ->
+      (forall (x : A) (y : A) (z : A) (r : R x y) (u : Closure.Transitive R y z),
+        P y z u -> P x z (Closure.Transitive.Extension R x y z r u)) ->
+      forall (x : A) (y : A) (t : Closure.Transitive R x y), P x y t
+  := Closure.Transitive.induction.

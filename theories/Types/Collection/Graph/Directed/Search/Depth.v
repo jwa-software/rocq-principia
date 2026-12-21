@@ -1038,7 +1038,9 @@ Proof.
     {
       ipso
         (Closure.Transitive.induction K (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g)
-          (\fun (a : K) (b : K) .
+          (\fun (a : K) (b : K)
+              (_ : Closure.Transitive
+                (\fun (x : K) (y : K) . Graph.Directed.Proposition.Edge x y g) a b) .
             a \in reachable.vertices u g -> b \in reachable.vertices u g)
           (\fun (a : K) (b : K) . \swap (closure a b))
           (\fun (a : K) (b : K) (c : K) (f : Graph.Directed.Proposition.Edge a b g)

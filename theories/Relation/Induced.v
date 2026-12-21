@@ -44,7 +44,7 @@ Arguments Induced.introduction {A} {B} {R} {f} {y} {x} & r.
 #[export]
 Abbreviation Induced := T.
 
-(* The eliminator of the induced relation, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* Induced.induction *)
 Definition induction
   : \forall (A : \Universe) (B : \Universe) (R : B -> B -> \Prop) (f : A -> B) (y : A) (x : A)

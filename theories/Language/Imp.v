@@ -592,7 +592,7 @@ Proof.
     ipso (Closure.Reflexive.Same (refl _)).
   - let proof facto
       := Closure.Transitive.induction (Imp \Product State) Step
-        (\fun (x : Imp \Product State) (y : Imp \Product State) .
+        (\fun (x : Imp \Product State) (y : Imp \Product State) (_ : Closure.Transitive Step x y) .
           Closure.Transitive Step
             ((Imp.Sequence (\pi_1 x) d) \product (\pi_2 x))
             ((Imp.Sequence (\pi_1 y) d) \product (\pi_2 y)))
@@ -806,7 +806,7 @@ Proof.
     ipso (Execution.Skip t).
   - let proof facto
       := Closure.Transitive.induction (Imp \Product State) Step
-        (\fun (x : Imp \Product State) (y : Imp \Product State) .
+        (\fun (x : Imp \Product State) (y : Imp \Product State) (_ : Closure.Transitive Step x y) .
           \forall (t : State),
             Execution (\pi_1 y) (\pi_2 y) t
             -> Execution (\pi_1 x) (\pi_2 x) t)

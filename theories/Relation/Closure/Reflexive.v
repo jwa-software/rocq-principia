@@ -34,7 +34,7 @@ Arguments Closure.Reflexive.Step {A} {R} {x} {y} & r.
 #[export]
 Abbreviation Reflexive := T.
 
-(* The eliminator of the reflexive closure, written out. *)
+(* The eliminator that [match ... by] takes, written out. *)
 (* Closure.Reflexive.induction *)
 Definition induction
   : \forall (A : \Universe) (R : A -> A -> \Prop) (x : A) (y : A) (P : T R x y -> \Prop),

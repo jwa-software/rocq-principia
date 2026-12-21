@@ -481,3 +481,34 @@ Example relation_all_delivers_lattice_order_strict_laws
       (Lattice.Law.order.strict.transitivity a b c) \conj
         (Lattice.Law.order.strict.left.absorption \conj
           Lattice.Law.order.strict.right.absorption).
+
+Example relation_all_delivers_match_per_closure_reflexive_induction
+  : forall (A : Type) (R : A -> A -> Prop) (x : A) (y : A),
+      Closure.Reflexive R x y -> x = y \/ R x y.
+Proof.
+  intros A R x y h.
+  match &h with | Same e | Step r end by Closure.Reflexive.induction.
+  - ipso (&e \disj _).
+  - ipso (_ \disj &r).
+Qed.
+
+Example relation_all_delivers_match_per_induced_induction
+  : forall (A : Type) (B : Type) (R : B -> B -> Prop) (f : A -> B) (y : A) (x : A),
+      Induced R f y x -> R (f y) (f x).
+Proof.
+  intros A B R f y x h.
+  match &h with | introduction r end by Induced.induction.
+  ipso &r.
+Qed.
+
+Example relation_all_delivers_match_per_closure_transitive_induction
+  : forall (A : Type) (R : A -> A -> Prop) (x : A) (y : A),
+      Closure.Transitive R x y -> forall (z : A), R y z -> Closure.Transitive R x z.
+Proof.
+  intros A R x y h.
+  match &h with | Step a b r | Extension a b c r (u by IH) end by Closure.Transitive.induction.
+  - intros z s.
+    ipso (Closure.Transitive.Extension R a b z r (Closure.Transitive.Step R b z s)).
+  - intros z s.
+    ipso (Closure.Transitive.Extension R a b z r (IH z s)).
+Qed.
