@@ -503,22 +503,10 @@ Reserved Notation "\decrement n"
 Reserved Notation "a :: l"
   (at level 60, right associativity).
 #[global]
-Reserved Notation "a \in c"
-  (at level 70, no associativity).
-#[global]
-Reserved Notation "c \ni a"
-  (at level 70, no associativity).
-#[global]
-Reserved Notation "a \notin c"
-  (at level 70, no associativity).
-#[global]
-Reserved Notation "c \notni a"
+Reserved Notation "a \belongs_to c"
   (at level 70, no associativity).
 #[global]
 Reserved Notation "s \included_in t"
-  (at level 70, no associativity).
-#[global]
-Reserved Notation "t \includes s"
   (at level 70, no associativity).
 #[global]
 Reserved Notation "a \product b"

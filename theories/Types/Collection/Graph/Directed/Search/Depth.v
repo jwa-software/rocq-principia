@@ -56,7 +56,7 @@ Open Scope principia_list_scope.
 Definition unvisited
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (g : Graph.Directed K) (s : Menge.Ordered K) .
-  (List.count (\fun (v : K) . \not (Menge.Ordered.belongs_to v s)) (Graph.Directed.vertices g))
+  (List.count (\fun (v : K) . \not (v \belongs_to s)) (Graph.Directed.vertices g))
     \into \Nat0.
 
 (* What every step of the search lowers. *)
@@ -114,7 +114,7 @@ Lemma visiting
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (x : K) (rest : \List[K])
       (s : Menge.Ordered K),
-      Menge.Ordered.belongs_to x s = false ->
+      (x \belongs_to s) = false ->
       Induced (<)%n0 (measure g)
         ((((Graph.Directed.successors x g) \into \List[K]) ++ rest)
           \product (Menge.Ordered.insert x s))
@@ -361,13 +361,13 @@ Proof.
   }
   lemma kept
     : \forall (v : K),
-        \not (Menge.Ordered.belongs_to v (Menge.Ordered.insert x s)) = true ->
-        \not (Menge.Ordered.belongs_to v s) = true.
+        \not (v \belongs_to (Menge.Ordered.insert x s)) = true ->
+        \not (v \belongs_to s) = true.
   {
     intros v h.
-    match (Bool.Law.dichotomy (Menge.Ordered.belongs_to v s)) with | t | f end.
+    match (Bool.Law.dichotomy (v \belongs_to s)) with | t | f end.
     - let proof m
-        : Menge.Ordered.belongs_to v (Menge.Ordered.insert x s) = true
+        : (v \belongs_to (Menge.Ordered.insert x s)) = true
         := modus aequans (Menge.Ordered.Law.insertion.membership x v s), (_ \disj t).
       leibniz m in h.
       ex h quodlibet.
@@ -401,9 +401,11 @@ Proof.
       \Disjunction Graph.Directed.successors x g = {}%menge_ordered.
     {
       match g : Graph.Directed with | introduction m end.
-      match (Bool.Law.dichotomy (Map.Ordered.belongs_to x m)) with | t | f end.
+      match (Bool.Law.dichotomy (x \belongs_to m)) with | t | f end.
       - disj (modus aequans (Map.Ordered.Law.keys.list.membership x m), t), _.
-      - apply \delta-reduction Map.Ordered.belongs_to to f.
+      - unfold (_ \belongs_to _) in f.
+        simpl f.
+        apply \delta-reduction Map.Ordered.belongs_to to f.
         apply \beta-reduction to f.
         apply \delta-reduction Graph.Directed.successors to |- *.
         apply \beta-reduction to |- *.
@@ -413,23 +415,23 @@ Proof.
         + ex f quodlibet.
     }
     match side with | inside | none end.
-    - lemma px : \not (Menge.Ordered.belongs_to x s) = true.
+    - lemma px : \not (x \belongs_to s) = true.
       {
         leibniz e in |- *.
         quod idem est.
       }
-      lemma px' : \not (Menge.Ordered.belongs_to x (Menge.Ordered.insert x s)) = false.
+      lemma px' : \not (x \belongs_to (Menge.Ordered.insert x s)) = false.
       {
         let proof m
-          : Menge.Ordered.belongs_to x (Menge.Ordered.insert x s) = true
+          : (x \belongs_to (Menge.Ordered.insert x s)) = true
           := modus aequans (Menge.Ordered.Law.insertion.membership x x s), ((refl x) \disj _).
         leibniz m in |- *.
         quod idem est.
       }
       let proof fewer
         := strictly
-            (\fun (v : K) . \not (Menge.Ordered.belongs_to v s))
-            (\fun (v : K) . \not (Menge.Ordered.belongs_to v (Menge.Ordered.insert x s)))
+            (\fun (v : K) . \not (v \belongs_to s))
+            (\fun (v : K) . \not (v \belongs_to (Menge.Ordered.insert x s)))
             (Graph.Directed.vertices g) x kept inside px px'.
       let proof within
         : ((\cardinality
@@ -457,8 +459,8 @@ Proof.
     - leibniz none in |- *.
       let proof fewer
         := monotone
-            (\fun (v : K) . \not (Menge.Ordered.belongs_to v s))
-            (\fun (v : K) . \not (Menge.Ordered.belongs_to v (Menge.Ordered.insert x s)))
+            (\fun (v : K) . \not (v \belongs_to s))
+            (\fun (v : K) . \not (v \belongs_to (Menge.Ordered.insert x s)))
             (Graph.Directed.vertices g) kept.
       ipso (weak _ _ _ _ fewer).
   }
@@ -508,19 +510,19 @@ Definition explore
             : \forall (q : (\List[K]) \Product (Menge.Ordered K)),
                 Induced (<)%n0 (measure g) q ((x :: rest) \product s)
                 -> Menge.Ordered K) .
-            match Menge.Ordered.belongs_to x s as b
-              return Menge.Ordered.belongs_to x s = b -> Menge.Ordered K
+            match (x \belongs_to s) as b
+              return (x \belongs_to s) = b -> Menge.Ordered K
             with
             | true  =>
-                \fun (_ : Menge.Ordered.belongs_to x s = true) .
+                \fun (_ : (x \belongs_to s) = true) .
                   recurse' (rest \product s) (Law1.measure.skipping g x rest s)
             | false =>
-                \fun (e : Menge.Ordered.belongs_to x s = false) .
+                \fun (e : (x \belongs_to s) = false) .
                   recurse'
                     ((((Graph.Directed.successors x g) \into \List[K]) ++ rest)
                       \product (Menge.Ordered.insert x s))
                     (Law1.measure.visiting g x rest s e)
-            end (Identity.reflexivity (Menge.Ordered.belongs_to x s))
+            end (Identity.reflexivity (x \belongs_to s))
       end
   end recurse.
 
@@ -565,7 +567,7 @@ Module test. (* Graph.Directed.Search.Depth.test *)
 Definition reachable
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (u : K) (v : K) (g : Graph.Directed K) .
-  Menge.Ordered.belongs_to v (reachable.vertices u g).
+  (v \belongs_to (reachable.vertices u g)).
 
 End test. (* Graph.Directed.Search.Depth.test *)
 
@@ -586,24 +588,24 @@ Proof.
   - quod idem est.
   - unfold explore in |- *.
     lemma both
-      : \forall (b : \Bool) (q : Menge.Ordered.belongs_to x s = b),
-          match b as b' return Menge.Ordered.belongs_to x s = b' -> Menge.Ordered K with
+      : \forall (b : \Bool) (q : (x \belongs_to s) = b),
+          match b as b' return (x \belongs_to s) = b' -> Menge.Ordered K with
           | true  =>
-              \fun (_ : Menge.Ordered.belongs_to x s = true) .
+              \fun (_ : (x \belongs_to s) = true) .
                 f1 (rest \product s) (Law1.measure.skipping g x rest s)
           | false =>
-              \fun (e : Menge.Ordered.belongs_to x s = false) .
+              \fun (e : (x \belongs_to s) = false) .
                 f1
                   ((((Graph.Directed.successors x g) \into \List[K]) ++ rest)
                     \product (Menge.Ordered.insert x s))
                   (Law1.measure.visiting g x rest s e)
           end q
-          = match b as b' return Menge.Ordered.belongs_to x s = b' -> Menge.Ordered K with
+          = match b as b' return (x \belongs_to s) = b' -> Menge.Ordered K with
             | true  =>
-                \fun (_ : Menge.Ordered.belongs_to x s = true) .
+                \fun (_ : (x \belongs_to s) = true) .
                   f2 (rest \product s) (Law1.measure.skipping g x rest s)
             | false =>
-                \fun (e : Menge.Ordered.belongs_to x s = false) .
+                \fun (e : (x \belongs_to s) = false) .
                   f2
                     ((((Graph.Directed.successors x g) \into \List[K]) ++ rest)
                       \product (Menge.Ordered.insert x s))
@@ -656,19 +658,19 @@ Lemma skipping
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (x : K) (rest : \List[K])
       (s : Menge.Ordered K),
-      Menge.Ordered.belongs_to x s = true ->
+      (x \belongs_to s) = true ->
       search g ((x :: rest) \product s) = search g (rest \product s).
 Proof.
   intros K E R O g x rest s t.
   leibniz (searching.computation g ((x :: rest) \product s)) in |- *.
   unfold explore in |- *.
   lemma convoy
-    : \forall (b : \Bool) (q : Menge.Ordered.belongs_to x s = b),
+    : \forall (b : \Bool) (q : (x \belongs_to s) = b),
         b = true ->
-        match b as b' return Menge.Ordered.belongs_to x s = b' -> Menge.Ordered K with
-        | true  => \fun (_ : Menge.Ordered.belongs_to x s = true) .
+        match b as b' return (x \belongs_to s) = b' -> Menge.Ordered K with
+        | true  => \fun (_ : (x \belongs_to s) = true) .
             search g (rest \product s)
-        | false => \fun (_ : Menge.Ordered.belongs_to x s = false) .
+        | false => \fun (_ : (x \belongs_to s) = false) .
             search g
               ((((Graph.Directed.successors x g) \into \List[K]) ++ rest)
                 \product (Menge.Ordered.insert x s))
@@ -689,7 +691,7 @@ Lemma visiting
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (g : Graph.Directed K) (x : K) (rest : \List[K])
       (s : Menge.Ordered K),
-      Menge.Ordered.belongs_to x s = false ->
+      (x \belongs_to s) = false ->
       search g ((x :: rest) \product s)
       = search g
           ((((Graph.Directed.successors x g) \into \List[K]) ++ rest)
@@ -699,12 +701,12 @@ Proof.
   leibniz (searching.computation g ((x :: rest) \product s)) in |- *.
   unfold explore in |- *.
   lemma convoy
-    : \forall (b : \Bool) (q : Menge.Ordered.belongs_to x s = b),
+    : \forall (b : \Bool) (q : (x \belongs_to s) = b),
         b = false ->
-        match b as b' return Menge.Ordered.belongs_to x s = b' -> Menge.Ordered K with
-        | true  => \fun (_ : Menge.Ordered.belongs_to x s = true) .
+        match b as b' return (x \belongs_to s) = b' -> Menge.Ordered K with
+        | true  => \fun (_ : (x \belongs_to s) = true) .
             search g (rest \product s)
-        | false => \fun (_ : Menge.Ordered.belongs_to x s = false) .
+        | false => \fun (_ : (x \belongs_to s) = false) .
             search g
               ((((Graph.Directed.successors x g) \into \List[K]) ++ rest)
                 \product (Menge.Ordered.insert x s))
@@ -776,7 +778,7 @@ Proof.
         intros w c.
         ipso (listed w (_ \disj c)).
       }
-      match (Bool.Law.dichotomy (Menge.Ordered.belongs_to x s)) with | t | e end.
+      match (Bool.Law.dichotomy (x \belongs_to s)) with | t | e end.
       + leibniz (searching.skipping g x rest s t) in m.
         ipso (IH _ (Law1.measure.skipping g x rest s) visited later v m).
       + leibniz (searching.visiting g x rest s e) in m.
@@ -875,7 +877,7 @@ Proof.
           match d with | inside | c end.
           -- ipso inside.
           -- ex c quodlibet.
-    - match (Bool.Law.dichotomy (Menge.Ordered.belongs_to x s)) with | e | n end.
+    - match (Bool.Law.dichotomy (x \belongs_to s)) with | e | n end.
       + leibniz (searching.skipping g x rest s e) in |- *.
         lemma closed'
           : \forall (w : K) (y : K),

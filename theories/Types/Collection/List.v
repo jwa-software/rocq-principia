@@ -299,12 +299,6 @@ Definition bind := \fun {A : \Universe} {B : \Universe} (l : \List[A]) (f : A ->
 Definition ap := \fun {A : \Universe} {B : \Universe} (fs : \List[A -> B]) (l : \List[A]) .
   fold.right (\fun (f : A -> B) (r : \List[B]) . map f l ++ r) [] fs.
 
-#[export]
-Instance List_membership
-  : \forall {A : \Universe}, Membership \List[A] A :=
-  \fun (A : \Universe) .
-    ({| Membership.BelongsTo := @Proposition.BelongsTo A |}).
-
 (* [filter p] keeps the elements [p] answers [true] on, in their order: one
  * pass of [fold.left] puts them in front of an accumulator, reversed, and a
  * second pass reverses them back, without a stack that grows with the list.
@@ -1518,6 +1512,12 @@ Fixpoint belongs_to {A : \Universe} {C : Comparable A} (a : A) (l : \List[A]) : 
       | false => belongs_to a l'
       end
   end.
+
+#[export]
+Instance List_membership
+  : \forall {A : \Universe} {C : Comparable A}, Membership \List[A] A :=
+  \fun (A : \Universe) (C : Comparable A) .
+    ({| Membership.belongs_to := @belongs_to A C |}).
 
 (* Operations on lists of which no two elements are related by the equivalence that [==]
  * decides, each keeping the list so.
@@ -3129,7 +3129,7 @@ Qed.
 (* List.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (l : \List[A]),
-      Assert (belongs_to a l) \Biconditional Proposition.BelongsTo a l.
+      Assert (a \belongs_to l) \Biconditional Proposition.BelongsTo a l.
 Proof.
   intros A C a l.
   lemma head : \forall (b : A), Assert (a == b) \Biconditional a = b.
@@ -3146,7 +3146,9 @@ Proof.
     + quod est absurdum.
     + intro h.
       ex h quodlibet.
-  - unfold belongs_to in |- *.
+  - unfold (_ \belongs_to _) in |- *.
+    simpl.
+    unfold belongs_to in |- *.
     let proof facto
       := Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
           (Disjunction.Law.congruence (&head b) IH).

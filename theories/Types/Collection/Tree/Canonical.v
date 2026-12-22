@@ -168,6 +168,13 @@ Definition belongs_to
       (t : Canonical A) .
   Tree.Bst.belongs_to a (t \into Tree.Binary A).
 
+#[export]
+Instance Tree_Canonical_membership
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Membership (Canonical A) A :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Membership.belongs_to := @belongs_to A E R O |}).
+
 (* Whether [s] and [t] hold the same tree, which is whether they hold the
  * same elements.
  *)
@@ -196,13 +203,6 @@ Definition BelongsTo :=
 Arguments BelongsTo : simpl never.
 
 End Proposition. (* Tree.Canonical.Proposition *)
-
-#[export]
-Instance Tree_Canonical_membership
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Membership (Canonical A) A :=
-  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Membership.BelongsTo := @Proposition.BelongsTo A E R O |}).
 
 (* The number of elements. *)
 (* Tree.Canonical.size *)
@@ -954,7 +954,7 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (t : Canonical A),
-      belongs_to a t = true \Biconditional Proposition.BelongsTo a t.
+      (a \belongs_to t) = true \Biconditional Proposition.BelongsTo a t.
 Proof.
   intros A E R O a t.
   match t : Canonical with | introduction u p end.

@@ -997,16 +997,16 @@ Definition PrecedesOrEqualTo := Closure.Reflexive Proposition.Precedes.
 
 End Proposition. (* Ascii.String.Proposition *)
 
-#[export]
-Instance Ascii_String_membership
-  : Membership String Ascii :=
-  {| Membership.BelongsTo := @Proposition.BelongsTo |}.
-
 (* Whether [c] is a character of [s]. *)
 (* Ascii.String.belongs_to *)
 (* [Ascii -> String -> \Bool] *)
 Definition belongs_to := \fun (c : Ascii) (s : String) .
-  List.belongs_to c (s \into \List[Ascii]).
+  (c \belongs_to (s \into \List[Ascii])).
+
+#[export]
+Instance Ascii_String_membership
+  : Membership String Ascii :=
+  {| Membership.belongs_to := belongs_to |}.
 
 Module case. (* Ascii.String.case *)
 
@@ -1740,9 +1740,11 @@ Qed.
 
 (* Ascii.String.Law.membership.reflection *)
 Theorem reflection : \forall (c : Ascii) (s : String),
-  Assert (belongs_to c s) \Biconditional Proposition.BelongsTo c s.
+  Assert (c \belongs_to s) \Biconditional Proposition.BelongsTo c s.
 Proof.
   intros c s.
+  unfold (_ \belongs_to _) in |- *.
+  simpl.
   unfold belongs_to in |- *.
   ipso (List.Law.membership.reflection c (s \into \List[Ascii])).
 Qed.

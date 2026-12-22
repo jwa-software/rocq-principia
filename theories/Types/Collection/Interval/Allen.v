@@ -905,7 +905,7 @@ Definition sound := \fun (l : \List[\Nat0]) .
         (\fun (j : Interval \Nat0) .
           List.test.all
             (\fun (k : Interval \Nat0) .
-              Menge.Ordered.belongs_to (relate i k) (compose (relate i j) (relate j k)))
+              ((relate i k) \belongs_to (compose (relate i j) (relate j k))))
             (composition.spans l))
         (composition.spans l))
     (composition.spans l).
@@ -1626,10 +1626,10 @@ Proof.
   let proof h2
     := every_specification _ _ _ h1 (ranking_membership ps j pj sj fj).
   let proof h3
-    : Menge.Ordered.belongs_to (relate i' k') (compose (relate i' j') (relate j' k')) = true
+    : ((relate i' k') \belongs_to (compose (relate i' j') (relate j' k'))) = true
     := every_specification _ _ _ h2 (ranking_membership ps k pk sk fk).
-  euclid Menge.Ordered.belongs_to (relate i k) (compose (relate i j) (relate j k))
-    = Menge.Ordered.belongs_to (relate i' k') (compose (relate i' j') (relate j' k'))
+  euclid ((relate i k) \belongs_to (compose (relate i j) (relate j k)))
+    = ((relate i' k') \belongs_to (compose (relate i' j') (relate j' k')))
         per rij, rjk, rik
     = true per h3.
 Qed.

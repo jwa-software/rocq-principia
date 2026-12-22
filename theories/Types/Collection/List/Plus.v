@@ -238,12 +238,6 @@ Definition Precedes
 
 End Proposition. (* List.Plus.Proposition *)
 
-#[export]
-Instance List_Plus_membership
-  : \forall {A : \Universe}, Membership \List.Plus[A] A :=
-  \fun (A : \Universe) .
-    ({| Membership.BelongsTo := @Proposition.BelongsTo A |}).
-
 (* [map] applies [f] to every element and keeps the shape: one pass of
  * [fold.left] puts the images in front of the first, reversed, and a second
  * pass reverses them back.
@@ -418,6 +412,12 @@ Fixpoint belongs_to {A : \Universe} {C : Comparable A} (a : A) (x : \List.Plus[A
       | false => belongs_to a x'
       end
   end.
+
+#[export]
+Instance List_Plus_membership
+  : \forall {A : \Universe} {C : Comparable A}, Membership \List.Plus[A] A :=
+  \fun (A : \Universe) (C : Comparable A) .
+    ({| Membership.belongs_to := @belongs_to A C |}).
 
 (* A non-empty list walks as the list it forgets into. *)
 #[export]
@@ -776,7 +776,7 @@ End distributivity. (* List.Plus.Law.membership.distributivity *)
 (* List.Plus.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (x : \List.Plus[A]),
-      Assert (belongs_to a x) \Biconditional Proposition.BelongsTo a x.
+      Assert (a \belongs_to x) \Biconditional Proposition.BelongsTo a x.
 Proof.
   intros A C a x.
   lemma head : \forall (b : A), Assert (a == b) \Biconditional a = b.
@@ -789,9 +789,12 @@ Proof.
     ipso facto.
   }
   match x with | b | b x' by IH end by Plus.induction.
-  - unfold belongs_to in |- *.
+  - unfold (_ \belongs_to _) in |- *.
+    simpl.
     ipso (&head b).
-  - unfold belongs_to in |- *.
+  - unfold (_ \belongs_to _) in |- *.
+    simpl.
+    unfold belongs_to in |- *.
     let proof facto
       := Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
           (Disjunction.Law.congruence (&head b) IH).
@@ -1236,7 +1239,8 @@ Module case. (* List.Plus.Law.application.case *)
 (* The lists the functions of [f :: fs] give are those of [f] before those of [fs]. *)
 (* List.Plus.Law.application.case.recurrence *)
 Theorem recurrence
-  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (fs : \List.Plus[A -> B]) (x : \List.Plus[A]),
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (fs : \List.Plus[A -> B])
+      (x : \List.Plus[A]),
       ap (f :: fs) x = map f x ++ ap fs x.
 Proof.
   intros A B f fs x.

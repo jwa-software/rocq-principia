@@ -234,7 +234,7 @@ Module test. (* Graph.Directed.test *)
 Definition edge
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (u : K) (v : K)
       (g : Directed K) .
-  Menge.Ordered.belongs_to v (successors u g).
+  (v \belongs_to (successors u g)).
 
 End test. (* Graph.Directed.test *)
 
@@ -247,8 +247,15 @@ Definition belongs_to
   := \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K)
       (g : Directed K) .
   match g with
-  | Graph.Directed.introduction m => Map.Ordered.belongs_to v m
+  | Graph.Directed.introduction m => (v \belongs_to m)
   end.
+
+#[export]
+Instance Graph_Directed_membership
+  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
+      Membership (Directed K) K :=
+  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
+    ({| Membership.belongs_to := @belongs_to K E R O |}).
 
 Module Proposition. (* Graph.Directed.Proposition *)
 
@@ -260,7 +267,7 @@ Module Proposition. (* Graph.Directed.Proposition *)
 Definition BelongsTo :=
   \fun {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (v : K) (g : Directed K) .
-    belongs_to v g = true.
+    (v \belongs_to g) = true.
 
 #[global]
 Arguments BelongsTo : simpl never.
@@ -320,13 +327,6 @@ Definition Precedes
   end.
 
 End Proposition. (* Graph.Directed.Proposition *)
-
-#[export]
-Instance Graph_Directed_membership
-  : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R},
-      Membership (Directed K) K :=
-  \fun (K : \Universe) (E : Comparable K) (R : K -> K -> \Prop) (O : Ordered R) .
-    ({| Membership.BelongsTo := @Proposition.BelongsTo K E R O |}).
 
 (* Every vertex of [l] is a vertex of [g], with an edge to the next one. *)
 Module Walk. (* Graph.Directed.Walk *)
@@ -466,10 +466,10 @@ Module membership. (* Graph.Directed.Law.membership *)
 Theorem reflection
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R} (v : K)
       (g : Directed K),
-      Assert (belongs_to v g) \Biconditional Proposition.BelongsTo v g.
+      Assert (v \belongs_to g) \Biconditional Proposition.BelongsTo v g.
 Proof.
   intros K E R O v g.
-  ipso (Assert.Law.specification (belongs_to v g)).
+  ipso (Assert.Law.specification (v \belongs_to g)).
 Qed.
 
 End membership. (* Graph.Directed.Law.membership *)
@@ -730,7 +730,7 @@ Proof.
   intros K E R O v x g.
   match g : Directed with | introduction m end.
   let proof r
-    : Map.Ordered.belongs_to x (Map.Ordered.remove v m) = true
+    : (x \belongs_to (Map.Ordered.remove v m)) = true
       \Biconditional Map.Ordered.Proposition.BelongsTo x m \Conjunction (\neg (x = v))
     := Map.Ordered.Law.removing.membership x v m.
   leibniz
@@ -815,7 +815,7 @@ Module edge. (* Graph.Directed.Law.removing.edge *)
 Theorem membership
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop}
       {O : Ordered R} (u : K) (v : K) (x : K) (g : Directed K),
-      belongs_to x (remove.edge u v g) = belongs_to x g.
+      (x \belongs_to (remove.edge u v g)) = (x \belongs_to g).
 Proof.
   intros K E R O u v x g.
   match g : Directed with | introduction m end.
@@ -839,10 +839,13 @@ Proof.
       quod idem est.
     }
     leibniz built in |- *.
-    unfold belongs_to in |- *.
+    unfold (_ \belongs_to _) in |- *.
+    simpl.
     match (Bool.Law.dichotomy (x == u)) with | e | n end.
     + let proof same := modus aequans (Setoid.Decidable.reflection x u), e.
       leibniz same in |- *.
+      unfold (_ \belongs_to _) in |- *.
+      simpl.
       unfold Map.Ordered.belongs_to in |- *.
       leibniz
         -> (Map.Ordered.Law.insertion.retrieval u (Menge.Ordered.remove v s) m),
@@ -850,6 +853,8 @@ Proof.
         in |- *.
       quod idem est.
     + let proof different := modus aequans (Setoid.Decidable.Law.equality.refutation x u), n.
+      unfold (_ \belongs_to _) in |- *.
+      simpl.
       unfold Map.Ordered.belongs_to in |- *.
       leibniz
         (Map.Ordered.Law.insertion.independence x u (Menge.Ordered.remove v s) m different)
@@ -978,7 +983,7 @@ Proof.
   let proof inside
     : Proposition.BelongsTo y g
     := valid x y found.
-  lemma held : belongs_to y (remove.edge u v g) = true.
+  lemma held : (y \belongs_to (remove.edge u v g)) = true.
   {
     leibniz (removing.edge.membership u v y g) in |- *.
     ipso inside.
@@ -1022,11 +1027,15 @@ Proof.
         (u \product v).
   divide et impera.
   - intro h.
-    lemma vertex : belongs_to u g = true.
+    lemma vertex : (u \belongs_to g) = true.
     {
       unfold test.edge in h.
       match g : Directed with | introduction inner end.
-      unfold belongs_to, Map.Ordered.belongs_to in |- *.
+      unfold (_ \belongs_to _) in |- *.
+      simpl.
+      unfold (_ \belongs_to _) in |- *.
+      simpl.
+      unfold Map.Ordered.belongs_to in |- *.
       unfold successors in h.
       match (Map.Ordered.find u inner) with | | s end.
       - unfold Option.unwrap.or in h.
@@ -1230,7 +1239,7 @@ End conversion. (* Graph.Directed.Law.conversion *)
 Theorem extensionality
   : \forall {K : \Universe} {E : Comparable K} {R : K -> K -> \Prop} {O : Ordered R}
       (g1 : Directed K) (g2 : Directed K),
-      (\forall (v : K), belongs_to v g1 = belongs_to v g2)
+      (\forall (v : K), (v \belongs_to g1) = (v \belongs_to g2))
       -> (\forall (u : K) (v : K), test.edge u v g1 = test.edge u v g2)
       -> g1 = g2.
 Proof.
@@ -1247,7 +1256,11 @@ Proof.
           (e u).
     let proof member := m u.
     unfold successors in same.
-    unfold belongs_to, Map.Ordered.belongs_to in member.
+    unfold (_ \belongs_to _) in member.
+    simpl member.
+    unfold (_ \belongs_to _) in member.
+    simpl member.
+    unfold Map.Ordered.belongs_to in member.
     match (Map.Ordered.find u m1) with | | s1 end;
       match (Map.Ordered.find u m2) with | | s2 end.
     - quod idem est.

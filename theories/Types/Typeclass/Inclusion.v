@@ -3,15 +3,19 @@
  *)
 
 From Principia Require Import Core.All.
+From Principia Require Import Types.Base.Bool.
 
 Module Inclusion. (* Inclusion *)
 
-(* [C] has an inclusion when [IncludedIn s t] states that what [s] holds is in [t]. It states
+(* [C] has an inclusion when [included_in s t] tells whether what [s] holds is in [t]. It states
  * no law, since what a collection holds differs: elements, pairs, or counts.
  *)
 (* Inclusion.T *)
 Class T (C : \Universe) : \Universe :=
-  { IncludedIn : C -> C -> \Prop }.
+  { included_in : C -> C -> \Bool }.
+
+#[global]
+Arguments included_in : simpl never.
 
 #[global]
 Hint Mode T ! : typeclass_instances.
@@ -24,23 +28,12 @@ End Inclusion. (* Inclusion *)
 #[export]
 Abbreviation Inclusion := Inclusion.T.
 
-(* [(\included_in)] is the relation itself, and [(\includes)] the same relation with its
- * arguments exchanged.
- *)
+(* [(\included_in)] is the test by itself. *)
 #[global]
-Notation "( \included_in )" := Inclusion.IncludedIn
-  : principia_type_scope.
-#[global]
-Notation "( \includes )" := (\swap Inclusion.IncludedIn)
+Notation "( \included_in )" := Inclusion.included_in
   : principia_type_scope.
 
-(* [s \included_in t] and [t \includes s] are the same proposition written two ways, so no law
- * is stated for them; the first is the one printed.
- *)
+(* [s \included_in t] tells whether what [s] holds is in [t]. *)
 #[global]
-Notation "s \included_in t" := (Inclusion.IncludedIn s t)
-  : principia_type_scope.
-
-#[global]
-Notation "t \includes s" := (Inclusion.IncludedIn s t) (only parsing)
+Notation "s \included_in t" := (Inclusion.included_in s t)
   : principia_type_scope.

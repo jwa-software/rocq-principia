@@ -2627,7 +2627,7 @@ Example types_collection_all_delivers_tree_avl_iteration_specification
       = (t \into Tree.Binary A) \into \List[A]
   := @Tree.Avl.Law.iteration.specification.
 
-Example types_collection_all_delivers_tree_avl_membership_notation
+Example types_collection_all_delivers_tree_avl_proposition_belongs_to
   : Tree.Avl.Proposition.BelongsTo 2%n0 (Tree.Avl.insert 2%n0 (Tree.Avl.insert 1%n0 Tree.Avl.Leaf)).
 Proof.
   ipso (_ \disj (_ \disj (_ \disj ((refl 2%n0) \disj _)))).
@@ -2738,7 +2738,7 @@ Example types_collection_all_delivers_tree_heap_iteration_specification
       List.collect (Iterable.seed h) = h \into \List[A]
   := @Tree.Heap.Law.iteration.specification.
 
-Example types_collection_all_delivers_tree_heap_membership_notation
+Example types_collection_all_delivers_tree_heap_proposition_belongs_to
   : Tree.Heap.Proposition.BelongsTo 2%n0 (Tree.Heap.Min.push 2%n0
       (Tree.Heap.Min.push 1%n0 Tree.Heap.Leaf)).
 Proof.
@@ -3057,7 +3057,7 @@ Example types_collection_all_delivers_menge_ordered_iteration_specification
       List.collect (Iterable.seed s) = s \into \List[A]
   := @Menge.Ordered.Law.iteration.specification.
 
-Example types_collection_all_delivers_menge_ordered_membership_notation
+Example types_collection_all_delivers_menge_ordered_proposition_belongs_to
   : Menge.Ordered.Proposition.BelongsTo 2%n0 (Menge.Ordered.insert 2%n0 (Menge.Ordered.insert 1%n0 (Menge.Ordered.empty)))
   := Identity.reflexivity true.
 
@@ -3564,7 +3564,7 @@ Example types_collection_all_delivers_multiset_avl_iteration_specification
       List.collect (Iterable.seed x) = x \into \List[K]
   := @Multiset.Avl.Law.iteration.specification.
 
-Example types_collection_all_delivers_multiset_avl_membership_notation
+Example types_collection_all_delivers_multiset_avl_proposition_belongs_to
   : Multiset.Avl.Proposition.BelongsTo 2%n0 ((1%n0 :: 2%n0 :: 1%n0 :: [])%list \into Multiset.Avl Nat0).
 Proof.
   intro e.
@@ -4186,7 +4186,7 @@ Example types_collection_all_delivers_map_avl_iteration_specification
       List.collect (Iterable.seed m) = m \into \List[K \Product V]
   := @Map.Avl.Law.iteration.specification.
 
-Example types_collection_all_delivers_map_avl_membership_notation
+Example types_collection_all_delivers_map_avl_proposition_belongs_to
   : Map.Avl.Proposition.BelongsTo 2%n0 (Map.Avl.insert (2%n0 \product 0%n0)
       (Map.Avl.insert (1%n0 \product 5%n0) (Map.Avl.empty)))
   := Identity.reflexivity true.
@@ -5368,7 +5368,7 @@ Example types_collection_all_delivers_interval_membership
     (i : Interval A) .
       Identity.reflexivity (Interval.Proposition.BelongsTo x i).
 
-Example types_collection_all_delivers_interval_membership_notation
+Example types_collection_all_delivers_interval_proposition_belongs_to
   : Interval.Proposition.BelongsTo 3%n0 (Interval.introduction
       (Interval.Endpoint.Closed 2%n0) (Interval.Endpoint.Open (Finite 5%n0))).
 Proof.

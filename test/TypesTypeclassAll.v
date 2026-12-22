@@ -86,17 +86,10 @@ Example types_typeclass_all_delivers_setoid_respect
   := fun (A : Type) (R : A -> A -> Prop) (S : Setoid.Decidable R) .
     Setoid.Decidable.Law.equality.respect.
 
-Example types_typeclass_all_delivers_membership_membership_notation
+Example types_typeclass_all_delivers_membership_word
   : forall (C : Type) (A : Type) (T : Membership C A) (a : A) (c : C),
-      Membership.BelongsTo a c <-> Membership.BelongsTo a c
-  := fun (C : Type) (A : Type) (T : Membership C A) (a : A) (c : C) .
-      Biconditional.Law.reflexivity (Membership.BelongsTo a c).
-
-Example types_typeclass_all_delivers_membership_non_membership_notation
-  : forall (C : Type) (A : Type) (T : Membership C A) (a : A) (c : C),
-      \neg (Membership.BelongsTo a c) <-> \neg (Membership.BelongsTo a c)
-  := fun (C : Type) (A : Type) (T : Membership C A) (a : A) (c : C) .
-      Biconditional.Law.reflexivity (~ (Membership.BelongsTo a c)).
+      (a \belongs_to c) = Membership.belongs_to a c
+  := fun (C : Type) (A : Type) (T : Membership C A) (a : A) (c : C) . Identity.reflexivity _.
 
 Example types_typeclass_all_delivers_sized_test_empty
   : forall (C : Type) (S : Sized C), C -> Bool
@@ -543,20 +536,17 @@ Example types_typeclass_all_delivers_transposition_recurrence
       \tau_{2, 3} f = \tau_{1, 2} \compose f
   := fun (A : Type) (B : Type) (C : Type) (D : Type) . Transposition.Law.recurrence.
 
-Example types_typeclass_all_delivers_inclusion_words
-  : forall (C : Type) (I : Inclusion C) (s : C) (t : C), (Inclusion.IncludedIn s t) = (Inclusion.IncludedIn s t)
+Example types_typeclass_all_delivers_inclusion_word
+  : forall (C : Type) (I : Inclusion C) (s : C) (t : C),
+      (s \included_in t) = Inclusion.included_in s t
   := fun (C : Type) (I : Inclusion C) (s : C) (t : C) . Identity.reflexivity _.
 
-Example types_typeclass_all_delivers_inclusion_sections
-  : forall (C : Type) (I : Inclusion C) (s : C) (t : C),
-      (Inclusion.IncludedIn s t = (Inclusion.IncludedIn s t)) /\ ((\swap Inclusion.IncludedIn) t s = (Inclusion.IncludedIn s t))
-  := fun (C : Type) (I : Inclusion C) (s : C) (t : C) .
-       Identity.reflexivity _ \conj Identity.reflexivity _.
+Example types_typeclass_all_delivers_inclusion_section
+  : forall (C : Type) (I : Inclusion C) (s : C) (t : C), (\included_in) s t = (s \included_in t)
+  := fun (C : Type) (I : Inclusion C) (s : C) (t : C) . Identity.reflexivity _.
 
-Example types_typeclass_all_delivers_membership_sections
+Example types_typeclass_all_delivers_membership_section
   : forall (C : Type) (A : Type) (K : Membership C A) (a : A) (c : C),
-      (Membership.BelongsTo a c = (Membership.BelongsTo a c)) /\ ((\swap Membership.BelongsTo) c a = (Membership.BelongsTo a c))
-      /\ ((\fun a c . \neg (Membership.BelongsTo a c)) a c = (\neg (Membership.BelongsTo a c))) /\ ((\fun c a . \neg (Membership.BelongsTo a c)) c a = (\neg (Membership.BelongsTo a c)))
-  := fun (C : Type) (A : Type) (K : Membership C A) (a : A) (c : C) .
-       Identity.reflexivity _ \conj Identity.reflexivity _ \conj Identity.reflexivity _
-       \conj Identity.reflexivity _.
+      (\belongs_to) a c = (a \belongs_to c)
+  := fun (C : Type) (A : Type) (K : Membership C A) (a : A) (c : C) . Identity.reflexivity _.
+

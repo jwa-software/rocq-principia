@@ -189,7 +189,14 @@ Definition fold
 Definition belongs_to
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (s : T A) .
-  Tree.Canonical.belongs_to a (s \into Tree.Canonical A).
+  (a \belongs_to (s \into Tree.Canonical A)).
+
+#[export]
+Instance Menge_Ordered_membership
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Membership (T A) A :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Membership.belongs_to := @belongs_to A E R O |}).
 
 (* Whether every element of [s] is in [t]. *)
 (* Menge.Ordered.included_in *)
@@ -199,7 +206,14 @@ Definition belongs_to
 Definition included_in
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (s : T A)
       (t : T A) .
-  fold (\fun (b : \Bool) (a : A) . b \and (belongs_to a t)) true s.
+  fold (\fun (b : \Bool) (a : A) . b \and (a \belongs_to t)) true s.
+
+#[export]
+Instance Menge_Ordered_inclusion
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Inclusion (T A) :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Inclusion.included_in := @included_in A E R O |}).
 
 Module Proposition. (* Menge.Ordered.Proposition *)
 
@@ -210,7 +224,7 @@ Module Proposition. (* Menge.Ordered.Proposition *)
  *)
 Definition BelongsTo :=
   \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A) (s : T A) .
-    belongs_to a s = true.
+    (a \belongs_to s) = true.
 
 #[global]
 Arguments BelongsTo : simpl never.
@@ -241,20 +255,6 @@ Definition Precedes
   List.Proposition.Precedes R (s \into \List[A]) (t \into \List[A]).
 
 End Proposition. (* Menge.Ordered.Proposition *)
-
-#[export]
-Instance Menge_Ordered_membership
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Membership (T A) A :=
-  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Membership.BelongsTo := @Proposition.BelongsTo A E R O |}).
-
-#[export]
-Instance Menge_Ordered_inclusion
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Inclusion (T A) :=
-  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Inclusion.IncludedIn := @Proposition.IncludedIn A E R O |}).
 
 Module get. (* Menge.Ordered.get *)
 
@@ -552,7 +552,7 @@ Module membership. (* Menge.Ordered.Law.membership *)
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (s : T A),
-      belongs_to a s = true \Biconditional Proposition.BelongsTo a s.
+      (a \belongs_to s) = true \Biconditional Proposition.BelongsTo a s.
 Proof.
   intros A E R O a s.
   divide et impera; ut supra.
@@ -563,10 +563,10 @@ Qed.
 Theorem extensionality
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
-      (\forall (a : A), belongs_to a s = belongs_to a t) -> s = t.
+      (\forall (a : A), (a \belongs_to s) = (a \belongs_to t)) -> s = t.
 Proof.
   intros A E R O s t h.
-  lemma same : \forall (a : A), belongs_to a s = true \Biconditional belongs_to a t = true.
+  lemma same : \forall (a : A), (a \belongs_to s) = true \Biconditional (a \belongs_to t) = true.
   {
     intro a.
     leibniz (h a) in |- *.
@@ -1768,10 +1768,10 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (s : T A) (t : T A),
-      included_in s t = true \Biconditional (\forall (x : A), Proposition.BelongsTo x s -> Proposition.BelongsTo x t).
+      (s \included_in t) = true \Biconditional (\forall (x : A), Proposition.BelongsTo x s -> Proposition.BelongsTo x t).
 Proof.
   intros A E R O s t.
-  let all := \fun (b : \Bool) (a : A) . b \and (belongs_to a t).
+  let all := \fun (b : \Bool) (a : A) . b \and (a \belongs_to t).
   lemma general
     : \forall (k : \List[A]) (b0 : \Bool),
         List.fold.left all b0 k = true
@@ -1800,7 +1800,7 @@ Proof.
       }
       leibniz step in |- *.
       let proof i := IH (all b0 a).
-      let proof both := Bool.Law.and.truth.specification b0 (belongs_to a t).
+      let proof both := Bool.Law.and.truth.specification b0 (a \belongs_to t).
       divide et impera.
       + intro h.
         modus aequans i, h |- h'.
@@ -1828,6 +1828,8 @@ Proof.
         }
         ipso (modus aequans i, (head \conj rest)).
   }
+  unfold (_ \included_in _) in |- *.
+  simpl.
   unfold included_in, fold in |- *.
   let &all in |- *.
   let proof g := general (s \into \List[A]) true.

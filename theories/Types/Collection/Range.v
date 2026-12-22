@@ -269,13 +269,6 @@ Arguments BelongsTo : simpl never.
 
 End Proposition. (* Range.Proposition *)
 
-#[export]
-Instance Range_membership
-  : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
-      Membership (Range step steps) A :=
-  \fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> \Nat0.Fast) .
-    ({| Membership.BelongsTo := @Proposition.BelongsTo A E step steps |}).
-
 (* Whether [x] is among the elements, each tested against [x] by [Comparable]. *)
 (* Range.belongs_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
@@ -285,6 +278,13 @@ Definition belongs_to :=
   \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
     (x : A) (r : Range step steps) .
     List.fold.right (\fun (y : A) (b : \Bool) . (x == y) \or b) false (r \into \List[A]).
+
+#[export]
+Instance Range_membership
+  : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
+      Membership (Range step steps) A :=
+  \fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> \Nat0.Fast) .
+    ({| Membership.belongs_to := @belongs_to A E step steps |}).
 
 (* A range starts its walk at [inferior], with all its [step]s left. *)
 #[export]
@@ -614,7 +614,7 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
       (x : A) (r : Range step steps),
-      Assert (belongs_to x r) \Biconditional Proposition.BelongsTo x r.
+      Assert (x \belongs_to r) \Biconditional Proposition.BelongsTo x r.
 Proof.
   intros A E step steps x r.
   lemma listed
@@ -644,6 +644,8 @@ Proof.
         (Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
           (Disjunction.Law.congruence head IH)).
   }
+  unfold (_ \belongs_to _) in |- *.
+  simpl.
   apply \delta-reduction belongs_to to |- *.
   apply \beta-reduction to |- *.
   let proof facto := Biconditional.Law.transitivity
@@ -770,13 +772,6 @@ Arguments BelongsTo : simpl never.
 
 End Proposition. (* Range.Inclusive.Proposition *)
 
-#[export]
-Instance Range_Inclusive_membership
-  : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
-      Membership (Inclusive step steps) A :=
-  \fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> \Nat0.Fast) .
-    ({| Membership.BelongsTo := @Proposition.BelongsTo A E step steps |}).
-
 (* Whether [x] is among the elements, each tested against [x] by [Comparable]. *)
 (* Range.Inclusive.belongs_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
@@ -786,6 +781,13 @@ Definition belongs_to :=
   \fun {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
     (x : A) (r : Inclusive step steps) .
     List.fold.right (\fun (y : A) (b : \Bool) . (x == y) \or b) false (r \into \List[A]).
+
+#[export]
+Instance Range_Inclusive_membership
+  : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast},
+      Membership (Inclusive step steps) A :=
+  \fun (A : \Universe) (E : Comparable A) (step : A -> A) (steps : A -> A -> \Nat0.Fast) .
+    ({| Membership.belongs_to := @belongs_to A E step steps |}).
 
 (* An inclusive range takes one step more, so that [superior] is given too. *)
 #[export]
@@ -878,7 +880,7 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {step : A -> A} {steps : A -> A -> \Nat0.Fast}
       (x : A) (r : Inclusive step steps),
-      Assert (belongs_to x r) \Biconditional Proposition.BelongsTo x r.
+      Assert (x \belongs_to r) \Biconditional Proposition.BelongsTo x r.
 Proof.
   intros A E step steps x r.
   lemma listed
@@ -908,6 +910,8 @@ Proof.
         (Biconditional.Law.transitivity (Assert.Law.disjunction _ _)
           (Disjunction.Law.congruence head IH)).
   }
+  unfold (_ \belongs_to _) in |- *.
+  simpl.
   apply \delta-reduction belongs_to to |- *.
   apply \beta-reduction to |- *.
   let proof facto := Biconditional.Law.transitivity

@@ -306,18 +306,18 @@ Definition absorb
 
 End hash. (* List.Fixed.hash *)
 
-#[export]
-Instance List_Fixed_membership
-  : \forall {n : \Nat0} {A : \Universe}, Membership \List.Fixed[n, A] A :=
-  \fun (n : \Nat0) (A : \Universe) .
-    ({| Membership.BelongsTo := @Proposition.BelongsTo n A |}).
-
 (* Whether [a] is an element of [x], read on the list of its elements. *)
 (* List.Fixed.belongs_to *)
 (* [\forall {n : \Nat0} {A : \Universe} {C : Comparable A}, A -> \List.Fixed[n, A] -> \Bool] *)
 Definition belongs_to
   := \fun {n : \Nat0} {A : \Universe} {C : Comparable A} (a : A) (x : \List.Fixed[n, A]) .
-  List.belongs_to a (x \into \List[A]).
+  (a \belongs_to (x \into \List[A])).
+
+#[export]
+Instance List_Fixed_membership
+  : \forall {n : \Nat0} {A : \Universe} {C : Comparable A}, Membership \List.Fixed[n, A] A :=
+  \fun (n : \Nat0) (A : \Universe) (C : Comparable A) .
+    ({| Membership.belongs_to := @belongs_to n A C |}).
 
 (* A list of a fixed length walks as the list it converts into. *)
 #[export]
@@ -588,9 +588,11 @@ Qed.
 (* List.Fixed.Law.membership.reflection *)
 Theorem reflection
   : \forall {n : \Nat0} {A : \Universe} {C : Comparable A} (a : A) (x : \List.Fixed[n, A]),
-      Assert (belongs_to a x) \Biconditional Proposition.BelongsTo a x.
+      Assert (a \belongs_to x) \Biconditional Proposition.BelongsTo a x.
 Proof.
   intros n A C a x.
+  unfold (_ \belongs_to _) in |- *.
+  simpl.
   unfold belongs_to in |- *.
   ipso (List.Law.membership.reflection a (x \into \List[A])).
 Qed.
@@ -796,7 +798,8 @@ Module case. (* List.Fixed.Law.application.case *)
 
 (* List.Fixed.Law.application.case.base *)
 Theorem base
-  : \forall {n : \Nat0} {A : \Universe} {B : \Universe} (fs : \List.Fixed[n, A -> B]) (e : Nat0.Proposition.Zero n),
+  : \forall {n : \Nat0} {A : \Universe} {B : \Universe} (fs : \List.Fixed[n, A -> B])
+      (e : Nat0.Proposition.Zero n),
       ap fs (Nil e) = Nil e.
 Proof.
   intros n A B fs e.

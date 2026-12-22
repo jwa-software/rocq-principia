@@ -124,17 +124,17 @@ Arguments BelongsTo : simpl never.
 
 End Proposition. (* Queue.Proposition *)
 
-#[export]
-Instance Queue_membership
-  : \forall {A : \Universe}, Membership (Queue A) A :=
-  \fun (A : \Universe) .
-    ({| Membership.BelongsTo := @Proposition.BelongsTo A |}).
-
 (* Whether [a] is an element of [q], read on the list of its elements. *)
 (* Queue.belongs_to *)
 (* [\forall {A : \Universe} {C : Comparable A}, A -> Queue A -> \Bool] *)
 Definition belongs_to := \fun {A : \Universe} {C : Comparable A} (a : A) (q : Queue A) .
-  List.belongs_to a (q \into \List[A]).
+  (a \belongs_to (q \into \List[A])).
+
+#[export]
+Instance Queue_membership
+  : \forall {A : \Universe} {C : Comparable A}, Membership (Queue A) A :=
+  \fun (A : \Universe) (C : Comparable A) .
+    ({| Membership.belongs_to := @belongs_to A C |}).
 
 (* A queue walks as the list of its elements in the order [pop] takes them. *)
 #[export]
@@ -294,17 +294,17 @@ Arguments BelongsTo : simpl never.
 
 End Proposition. (* Queue.DE.Proposition *)
 
-#[export]
-Instance Queue_DE_membership
-  : \forall {A : \Universe}, Membership (DE A) A :=
-  \fun (A : \Universe) .
-    ({| Membership.BelongsTo := @Proposition.BelongsTo A |}).
-
 (* Whether [a] is an element of [d], read on the list of its elements. *)
 (* Queue.DE.belongs_to *)
 (* [\forall {A : \Universe} {C : Comparable A}, A -> DE A -> \Bool] *)
 Definition belongs_to := \fun {A : \Universe} {C : Comparable A} (a : A) (d : DE A) .
-  List.belongs_to a (d \into \List[A]).
+  (a \belongs_to (d \into \List[A])).
+
+#[export]
+Instance Queue_DE_membership
+  : \forall {A : \Universe} {C : Comparable A}, Membership (DE A) A :=
+  \fun (A : \Universe) (C : Comparable A) .
+    ({| Membership.belongs_to := @belongs_to A C |}).
 
 (* A deque walks as the list of its elements from the front end to the rear end. *)
 #[export]
@@ -671,9 +671,11 @@ Qed.
 (* Queue.DE.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (d : DE A),
-      Assert (belongs_to a d) \Biconditional Proposition.BelongsTo a d.
+      Assert (a \belongs_to d) \Biconditional Proposition.BelongsTo a d.
 Proof.
   intros A C a d.
+  unfold (_ \belongs_to _) in |- *.
+  simpl.
   unfold belongs_to in |- *.
   ipso (List.Law.membership.reflection a (d \into \List[A])).
 Qed.
@@ -921,9 +923,11 @@ Qed.
 (* Queue.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (q : Queue A),
-      Assert (belongs_to a q) \Biconditional Proposition.BelongsTo a q.
+      Assert (a \belongs_to q) \Biconditional Proposition.BelongsTo a q.
 Proof.
   intros A C a q.
+  unfold (_ \belongs_to _) in |- *.
+  simpl.
   unfold belongs_to in |- *.
   ipso (List.Law.membership.reflection a (q \into \List[A])).
 Qed.

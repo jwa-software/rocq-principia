@@ -162,12 +162,6 @@ Definition Ordered := \fun {A : \Universe} (R : A -> A -> \Prop) (t : Avl A) .
 
 End Proposition. (* Tree.Avl.Proposition *)
 
-#[export]
-Instance Tree_Avl_membership
-  : \forall {A : \Universe}, Membership (Avl A) A :=
-  \fun (A : \Universe) .
-    ({| Membership.BelongsTo := @Proposition.BelongsTo A |}).
-
 Module test. (* Tree.Avl.test *)
 
 (* The test that a tree is [Proposition.Measured], answered as a [Bool]. *)
@@ -237,6 +231,13 @@ Fixpoint belongs_to {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O 
       | Comparison.Greater => belongs_to a r
       end
   end.
+
+#[export]
+Instance Tree_Avl_membership
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R},
+      Membership (Avl A) A :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered.Ordered R) .
+    ({| Membership.belongs_to := @belongs_to A E R O |}).
 
 (* The same shape and the same stored heights, and [tester] passes the two
  * elements at each node. [tester] is bound outside the [fix], so the
@@ -912,13 +913,14 @@ Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Avl A),
         Proposition.Ordered R t
-          -> (belongs_to a t = true \Biconditional Tree.Binary.Proposition.BelongsTo a (t \into Tree.Binary A)).
+          -> ((a \belongs_to t) = true \Biconditional Tree.Binary.Proposition.BelongsTo a (t \into Tree.Binary A)).
 Proof.
   intros A E R O a t.
-  lemma same : belongs_to a t = Tree.Bst.belongs_to a (t \into Tree.Binary A).
+  lemma same : (a \belongs_to t) = Tree.Bst.belongs_to a (t \into Tree.Binary A).
   {
     match t with | Leaf | Node (l by IHl) b (r by IHr) h end by Tree.Avl.induction;
       try? [quod idem est].
+    unfold (_ \belongs_to _) in |- *.
     simpl.
     match (a <=> b) with | Less | Equal | Greater end |- c.
     - ipso IHl.
@@ -2947,7 +2949,7 @@ Module size. (* Tree.Avl.Law.insertion.size *)
 Theorem growth
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Avl A),
-      belongs_to a t = false ->
+      (a \belongs_to t) = false ->
       \cardinality ((insert a t) \into Tree.Binary A)
         = (\increment (\cardinality (t \into Tree.Binary A))).
 Proof.
@@ -2956,6 +2958,7 @@ Proof.
   - intro e.
     quod idem est.
   - intro e.
+    unfold (_ \belongs_to _) in e.
     simpl e.
     simpl.
     match (a <=> b) with | Less | Equal | Greater end |- c.
@@ -3016,13 +3019,14 @@ Qed.
 Theorem invariance
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Avl A),
-      belongs_to a t = true ->
+      (a \belongs_to t) = true ->
       \cardinality ((insert a t) \into Tree.Binary A) = \cardinality (t \into Tree.Binary A).
 Proof.
   intros A E R O a t.
   match t with | Leaf | Node (l by IHl) b (r by IHr) n end by Tree.Avl.induction.
   - quod est absurdum.
   - intro e.
+    unfold (_ \belongs_to _) in e.
     simpl e.
     simpl.
     match (a <=> b) with | Less | Equal | Greater end |- c.
@@ -5734,7 +5738,7 @@ Module size. (* Tree.Avl.Law.removing.size *)
 Theorem shrinkage
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Avl A),
-      belongs_to a t = true ->
+      (a \belongs_to t) = true ->
       (\increment (\cardinality ((remove a t) \into Tree.Binary A)))
         = \cardinality (t \into Tree.Binary A).
 Proof.
@@ -5742,6 +5746,7 @@ Proof.
   match t with | Leaf | Node (l by IHl) b (r by IHr) n end by Tree.Avl.induction.
   - quod est absurdum.
   - intro e.
+    unfold (_ \belongs_to _) in e.
     simpl e.
     simpl.
     match (a <=> b) with | Less | Equal | Greater end |- c.
@@ -5808,7 +5813,7 @@ Qed.
 Theorem invariance
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered.Ordered R}
       (a : A) (t : Avl A),
-      belongs_to a t = false ->
+      (a \belongs_to t) = false ->
       \cardinality ((remove a t) \into Tree.Binary A) = \cardinality (t \into Tree.Binary A).
 Proof.
   intros A E R O a t.
@@ -5816,6 +5821,7 @@ Proof.
   - intro e.
     quod idem est.
   - intro e.
+    unfold (_ \belongs_to _) in e.
     simpl e.
     simpl.
     match (a <=> b) with | Less | Equal | Greater end |- c.

@@ -711,6 +711,13 @@ Definition belongs_to
   | Some _ => true
   end.
 
+#[export]
+Instance Map_membership
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe},
+      Membership (T K V) K :=
+  \fun (K : \Universe) (R : K -> K -> \Prop) (D : \Setoid.Decidable R) (V : \Universe) .
+    ({| Membership.belongs_to := @belongs_to K R D V |}).
+
 (* Whether [m1] is a submap of [m2], its values compared by [==]. *)
 (* Map.included_in *)
 (* [\forall {K : \Universe} {R : K -> K -> \Prop},
@@ -727,6 +734,15 @@ Definition included_in
       end)
     (m1 \into \List[K \Product V]).
 
+#[export]
+Instance Map_inclusion
+  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
+      {DV : Comparable V},
+      Inclusion (T K V) :=
+  \fun (K : \Universe) (R : K -> K -> \Prop) (D : \Setoid.Decidable R) (V : \Universe)
+      (DV : Comparable V) .
+    ({| Inclusion.included_in := @included_in K R D V DV |}).
+
 Module Proposition. (* Map.Proposition *)
 
 (* [k] is related to a key of [m], which [belongs_to] decides. *)
@@ -737,7 +753,7 @@ Module Proposition. (* Map.Proposition *)
 Definition BelongsTo :=
   \fun {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V) .
-    belongs_to k m = true.
+    (k \belongs_to m) = true.
 
 #[global]
 Arguments BelongsTo : simpl never.
@@ -767,20 +783,6 @@ Definition Equivalent
 
 End Proposition. (* Map.Proposition *)
 
-#[export]
-Instance Map_membership
-  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe},
-      Membership (T K V) K :=
-  \fun (K : \Universe) (R : K -> K -> \Prop) (D : \Setoid.Decidable R) (V : \Universe) .
-    ({| Membership.BelongsTo := @Proposition.BelongsTo K R D V |}).
-
-#[export]
-Instance Map_inclusion
-  : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe},
-      Inclusion (T K V) :=
-  \fun (K : \Universe) (R : K -> K -> \Prop) (D : \Setoid.Decidable R) (V : \Universe) .
-    ({| Inclusion.IncludedIn := @Proposition.IncludedIn K R D V |}).
-
 (* Whether two maps are equivalent: each a submap of the other. *)
 (* Map.equal_to *)
 (* [\forall {K : \Universe} {R : K -> K -> \Prop},
@@ -789,7 +791,7 @@ Instance Map_inclusion
 Definition equal_to
   := \fun {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       {DV : Comparable V} (m1 : T K V) (m2 : T K V) .
-  (included_in m1 m2) \and (included_in m2 m1).
+  (m1 \included_in m2) \and (m2 \included_in m1).
 
 (* A map walks through its pairs. *)
 #[export]
@@ -1016,8 +1018,10 @@ Theorem specification
 Proof.
   intros K R D V k m.
   lemma decided
-    : belongs_to k m = true \Biconditional (\forsome (v : V), find k m = Some v).
+    : (k \belongs_to m) = true \Biconditional (\forsome (v : V), find k m = Some v).
   {
+    unfold (_ \belongs_to _) in |- *.
+    simpl.
     unfold belongs_to in |- *.
     match (find k m) with | | w end.
     - divide et impera.
@@ -1062,7 +1066,7 @@ Qed.
 Theorem reflection
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (k : K) (m : T K V),
-      belongs_to k m = true \Biconditional Proposition.BelongsTo k m.
+      (k \belongs_to m) = true \Biconditional Proposition.BelongsTo k m.
 Proof.
   intros K R D V k m.
   ipso (Biconditional.Law.reflexivity _).
@@ -1072,9 +1076,11 @@ Qed.
 Theorem respect
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       (j : K) (k : K) (m : T K V),
-      R j k -> belongs_to j m = belongs_to k m.
+      R j k -> (j \belongs_to m) = (k \belongs_to m).
 Proof.
   intros K R D V j k m r.
+  unfold (_ \belongs_to _) in |- *.
+  simpl.
   unfold belongs_to in |- *.
   leibniz (search.respect j k m r) in |- *.
   quod idem est.
@@ -1134,12 +1140,14 @@ Theorem membership
 Proof.
   intros K R D V j k v m.
   lemma decided
-    : belongs_to j (insert (k \product v) m) = true
-      \Biconditional R j k \Disjunction belongs_to j m = true.
+    : (j \belongs_to (insert (k \product v) m)) = true
+      \Biconditional R j k \Disjunction (j \belongs_to m) = true.
   {
     match (j == k) with | | end |- c.
     - modus aequans (Setoid.Decidable.reflection j k), c |- jk.
       leibniz (Law2.membership.respect j k (insert (k \product v) m) jk) in |- *.
+      unfold (_ \belongs_to _) in |- *.
+      simpl.
       unfold belongs_to in |- *.
       leibniz (retrieval k v m) in |- *.
       divide et impera.
@@ -1148,6 +1156,8 @@ Proof.
       + intro d.
         quod idem est.
     - modus aequans (Setoid.Decidable.Law.equality.refutation j k), c |- jk.
+      unfold (_ \belongs_to _) in |- *.
+      simpl.
       unfold belongs_to in |- *.
       leibniz (independence j k v m jk) in |- *.
       divide et impera.
@@ -1486,11 +1496,13 @@ Theorem membership
 Proof.
   intros K R D V j k m.
   lemma decided
-    : belongs_to j (remove k m) = true
-      \Biconditional belongs_to j m = true \Conjunction (\neg (R j k)).
+    : (j \belongs_to (remove k m)) = true
+      \Biconditional (j \belongs_to m) = true \Conjunction (\neg (R j k)).
   {
     match (j == k) with | | end |- c.
     - modus aequans (Setoid.Decidable.reflection j k), c |- jk.
+      unfold (_ \belongs_to _) in |- *.
+      simpl.
       unfold belongs_to in |- *.
       leibniz (search.respect j k (remove k m) jk) in |- *.
       leibniz (absence k m) in |- *.
@@ -1500,6 +1512,8 @@ Proof.
         match h with | _ n end.
         ex (n jk) quodlibet.
     - modus aequans (Setoid.Decidable.Law.equality.refutation j k), c |- jk.
+      unfold (_ \belongs_to _) in |- *.
+      simpl.
       unfold belongs_to in |- *.
       leibniz (independence j k m jk) in |- *.
       divide et impera.
@@ -1708,9 +1722,11 @@ Theorem membership
 Proof.
   intros K R D V f k m1 m2.
   lemma decided
-    : belongs_to k (union f m1 m2) = true
-      \Biconditional belongs_to k m1 = true \Disjunction belongs_to k m2 = true.
+    : (k \belongs_to (union f m1 m2)) = true
+      \Biconditional (k \belongs_to m1) = true \Disjunction (k \belongs_to m2) = true.
   {
+    unfold (_ \belongs_to _) in |- *.
+    simpl.
     unfold belongs_to in |- *.
     leibniz (retrieval f k m1 m2) in |- *.
     match (find k m1) with | | a end; match (find k m2) with | | b end; simpl.
@@ -1950,9 +1966,11 @@ Theorem membership
 Proof.
   intros K R D V f k m1 m2.
   lemma decided
-    : belongs_to k (intersection f m1 m2) = true
-      \Biconditional belongs_to k m1 = true \Conjunction belongs_to k m2 = true.
+    : (k \belongs_to (intersection f m1 m2)) = true
+      \Biconditional (k \belongs_to m1) = true \Conjunction (k \belongs_to m2) = true.
   {
+    unfold (_ \belongs_to _) in |- *.
+    simpl.
     unfold belongs_to in |- *.
     leibniz (retrieval f k m1 m2) in |- *.
     match (find k m1) with | | a end; match (find k m2) with | | b end; simpl.
@@ -2180,9 +2198,11 @@ Theorem membership
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
     {W : \Universe}
       (f : V -> W) (k : K) (m : T K V),
-      belongs_to k (map f m) = belongs_to k m.
+      (k \belongs_to (map f m)) = (k \belongs_to m).
 Proof.
   intros K R D V W f k m.
+  unfold (_ \belongs_to _) in |- *.
+  simpl.
   unfold belongs_to in |- *.
   leibniz (search f k m) in |- *.
   match (find k m) with | | v end; quod idem est.
@@ -2295,7 +2315,7 @@ Module menge. (* Map.Law.keys.menge *)
 Theorem membership
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe} (k : K)
     (m : T K V),
-      Menge.belongs_to k (keys.menge m) = belongs_to k m.
+      (k \belongs_to (keys.menge m)) = (k \belongs_to m).
 Proof.
   intros K R D V k m.
   let proof i := Menge.Law.insertion.iteration.membership k \empty (keys.list m).
@@ -2343,9 +2363,9 @@ Proof.
   intro a.
   leibniz (membership a (Map.union f m1 m2)) in |- *.
   let proof r
-    : Menge.belongs_to a (Menge.union (keys.menge m1) (keys.menge m2)) = true
-      \Biconditional Menge.belongs_to a (keys.menge m1) = true
-        \Disjunction Menge.belongs_to a (keys.menge m2) = true
+    : (a \belongs_to (Menge.union (keys.menge m1) (keys.menge m2))) = true
+      \Biconditional (a \belongs_to (keys.menge m1)) = true
+        \Disjunction (a \belongs_to (keys.menge m2)) = true
     := Menge.Law.union.membership a (keys.menge m1) (keys.menge m2).
   leibniz
     -> (membership a m1),
@@ -2369,9 +2389,9 @@ Proof.
   intro a.
   leibniz (membership a (Map.intersection f m1 m2)) in |- *.
   let proof r
-    : Menge.belongs_to a (Menge.intersection (keys.menge m1) (keys.menge m2)) = true
-      \Biconditional Menge.belongs_to a (keys.menge m1) = true
-        \Conjunction Menge.belongs_to a (keys.menge m2) = true
+    : (a \belongs_to (Menge.intersection (keys.menge m1) (keys.menge m2))) = true
+      \Biconditional (a \belongs_to (keys.menge m1)) = true
+        \Conjunction (a \belongs_to (keys.menge m2)) = true
     := Menge.Law.intersection.membership a (keys.menge m1) (keys.menge m2).
   leibniz
     -> (membership a m1),
@@ -2589,9 +2609,11 @@ Qed.
 Theorem reflection
   : \forall {K : \Universe} {R : K -> K -> \Prop} {D : \Setoid.Decidable R} {V : \Universe}
       {DV : Comparable V} (m1 : T K V) (m2 : T K V),
-      included_in m1 m2 = true \Biconditional Proposition.IncludedIn m1 m2.
+      (m1 \included_in m2) = true \Biconditional Proposition.IncludedIn m1 m2.
 Proof.
   intros K R D V DV m1 m2.
+  unfold (_ \included_in _) in |- *.
+  simpl.
   unfold included_in in |- *.
   lemma passes
     : \forall (p : K \Product V),
@@ -2667,7 +2689,7 @@ Theorem reflection
 Proof.
   intros K R D V DV m1 m2.
   unfold equal_to in |- *.
-  let proof a := Bool.Law.and.truth.specification (included_in m1 m2) (included_in m2 m1).
+  let proof a := Bool.Law.and.truth.specification (m1 \included_in m2) (m2 \included_in m1).
   let proof i12 := inclusion.reflection m1 m2.
   let proof i21 := inclusion.reflection m2 m1.
   divide et impera.

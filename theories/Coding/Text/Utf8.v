@@ -1802,15 +1802,15 @@ Definition PrecedesOrEqualTo := Closure.Reflexive Proposition.Precedes.
 
 End Proposition. (* Utf8.String.Proposition *)
 
-#[export]
-Instance Utf8_String_membership
-  : Membership String Utf8 :=
-  {| Membership.BelongsTo := @Proposition.BelongsTo |}.
-
 (* Whether [c] is a character of [s]. *)
 (* Utf8.String.belongs_to *)
 (* [Utf8 -> String -> \Bool] *)
-Definition belongs_to := \fun (c : Utf8) (s : String) . List.belongs_to c (s \into \List[Utf8]).
+Definition belongs_to := \fun (c : Utf8) (s : String) . (c \belongs_to (s \into \List[Utf8])).
+
+#[export]
+Instance Utf8_String_membership
+  : Membership String Utf8 :=
+  {| Membership.belongs_to := belongs_to |}.
 
 Module case. (* Utf8.String.case *)
 
@@ -2982,9 +2982,11 @@ Qed.
 
 (* Utf8.String.Law.membership.reflection *)
 Theorem reflection : \forall (c : Utf8) (s : String),
-  Assert (belongs_to c s) \Biconditional Proposition.BelongsTo c s.
+  Assert (c \belongs_to s) \Biconditional Proposition.BelongsTo c s.
 Proof.
   intros c s.
+  unfold (_ \belongs_to _) in |- *.
+  simpl.
   unfold belongs_to in |- *.
   ipso (List.Law.membership.reflection c (s \into \List[Utf8])).
 Qed.

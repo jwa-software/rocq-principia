@@ -257,18 +257,6 @@ Definition Equivalent
 
 End Proposition. (* Multiset.Proposition *)
 
-#[export]
-Instance Multiset_inclusion
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, Inclusion (T A) :=
-  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
-    ({| Inclusion.IncludedIn := @Proposition.IncludedIn A R D |}).
-
-#[export]
-Instance Multiset_membership
-  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, Membership (T A) A :=
-  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
-    ({| Membership.BelongsTo := @Proposition.BelongsTo A R D |}).
-
 (* Whether [a] occurs in [x] at least once. *)
 (* Multiset.belongs_to *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> A -> Multiset A ->
@@ -277,6 +265,12 @@ Instance Multiset_membership
 Definition belongs_to
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A) .
   Support.test Nat0.Fast.Zero (count a x).
+
+#[export]
+Instance Multiset_membership
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, Membership (T A) A :=
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
+    ({| Membership.belongs_to := @belongs_to A R D |}).
 
 (* [x] is a submultiset of [y] when nothing of [x] is left after [y] is taken away. *)
 (* Multiset.included_in *)
@@ -290,6 +284,12 @@ Definition included_in
   | Multiset.introduction (List.Cons _ _) _ => false
   end.
 
+#[export]
+Instance Multiset_inclusion
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R}, Inclusion (T A) :=
+  \fun (A : \Universe) (R : A -> A -> \Prop) (D : \Setoid.Decidable R) .
+    ({| Inclusion.included_in := @included_in A R D |}).
+
 (* Whether every element occurs in [x] as often as in [y]. *)
 (* Multiset.equal_to *)
 (* [\forall {A : \Universe} {R : A -> A -> \Prop},
@@ -297,7 +297,7 @@ Definition included_in
  *)
 Definition equal_to
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A) .
-  included_in x y \and included_in y x.
+  (x \included_in y) \and (y \included_in x).
 
 (* Each element of [x] once. *)
 (* Multiset.distinct *)
@@ -308,7 +308,7 @@ Definition distinct
   := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) .
   tabulate
     (\fun (k : A) .
-      Support.iverson Nat0.Fast.Zero 1 (belongs_to k x))
+      Support.iverson Nat0.Fast.Zero 1 (k \belongs_to x))
     \empty x.
 
 (* The occurrences of the elements [p] accepts. *)
@@ -565,12 +565,12 @@ Lemma tabulation
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (g : A -> \Nat0.Fast)
       (y : T A) (x : T A) (u : A),
       (\forall (a : A) (b : A), R a b -> g a = g b) ->
-      count u (tabulate g y x) = Support.iverson (count u y) (g u) (belongs_to u x).
+      count u (tabulate g y x) = Support.iverson (count u y) (g u) (u \belongs_to x).
 Proof.
   intros A R D g y x u h.
   match x : Multiset with | introduction l d end.
   let proof m
-    : belongs_to u (Multiset.introduction l d)
+    : (u \belongs_to (Multiset.introduction l d))
       = List.test.any (\fun (p : A \Product Multiplicity) . (\pi_1 p) == u) l
     := counting.occurrence u l.
   leibniz m in |- *.
@@ -855,7 +855,7 @@ Proof.
   leibniz
     (counting.tabulation (\fun (k : A) . \min (count k x) (count k y)) \empty x u respect)
     in |- *.
-  match (belongs_to u x) with | | end |- m.
+  match (u \belongs_to x) with | | end |- m.
   - quod idem est.
   - leibniz (modus aequans (Support.Law.testing.refutation Nat0.Fast.Zero (count u x)), m)
       in |- *.
@@ -945,7 +945,7 @@ Proof.
   leibniz
     (counting.tabulation (\fun (k : A) . \max (count k x) (count k y)) x y u respect)
     in |- *.
-  match (belongs_to u y) with | | end |- m.
+  match (u \belongs_to y) with | | end |- m.
   - quod idem est.
   - leibniz (modus aequans (Support.Law.testing.refutation Nat0.Fast.Zero (count u y)), m)
       in |- *.
@@ -1083,7 +1083,7 @@ Proof.
     (counting.tabulation
       (\fun (k : A) . Nat0.Fast.sub.saturating (count k x) (count k y)) \empty x u respect)
     in |- *.
-  match (belongs_to u x) with | | end |- m.
+  match (u \belongs_to x) with | | end |- m.
   - quod idem est.
   - leibniz (modus aequans (Support.Law.testing.refutation Nat0.Fast.Zero (count u x)), m)
       in |- *.
@@ -1132,11 +1132,11 @@ Qed.
 (* Multiset.Law.inclusion.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (y : T A),
-      included_in x y = true \Biconditional (\forall (a : A), count a x <= count a y).
+      (x \included_in y) = true \Biconditional (\forall (a : A), count a x <= count a y).
 Proof.
   intros A R D x y.
   let proof v
-    : included_in x y = true
+    : (x \included_in y) = true
       \Biconditional (\forall (u : A), count u (difference x y) = Nat0.Fast.Zero)
     := counting.vacuity (difference x y).
   divide et impera.
@@ -1239,7 +1239,7 @@ Theorem reflection
       equal_to x y = true \Biconditional Proposition.Equivalent x y.
 Proof.
   intros A R D x y.
-  let proof both := Bool.Law.and.truth.specification (included_in x y) (included_in y x).
+  let proof both := Bool.Law.and.truth.specification (x \included_in y) (y \included_in x).
   let proof xy := inclusion.reflection x y.
   let proof yx := inclusion.reflection y x.
   divide et impera.
@@ -1284,12 +1284,12 @@ Qed.
 (* Multiset.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A) (x : T A),
-      Assert (belongs_to a x) \Biconditional Proposition.BelongsTo a x.
+      Assert (a \belongs_to x) \Biconditional Proposition.BelongsTo a x.
 Proof.
   intros A R D a x.
   ipso
     (Biconditional.Law.transitivity
-      (Assert.Law.specification (belongs_to a x))
+      (Assert.Law.specification (a \belongs_to x))
       (Support.Law.testing.reflection Nat0.Fast.Zero (count a x))).
 Qed.
 
@@ -1301,15 +1301,17 @@ Module distinct. (* Multiset.Law.distinct *)
 Theorem specification
   : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : T A) (u : A),
       count u (distinct x)
-      = Support.iverson Nat0.Fast.Zero 1 (belongs_to u x).
+      = Support.iverson Nat0.Fast.Zero 1 (u \belongs_to x).
 Proof.
   intros A R D x u.
   lemma respect
     : \forall (a : A) (b : A), R a b ->
-        Support.iverson Nat0.Fast.Zero 1 (belongs_to a x)
-        = Support.iverson Nat0.Fast.Zero 1 (belongs_to b x).
+        Support.iverson Nat0.Fast.Zero 1 (a \belongs_to x)
+        = Support.iverson Nat0.Fast.Zero 1 (b \belongs_to x).
   {
     intros a b r.
+    unfold (_ \belongs_to _) in |- *.
+    simpl.
     unfold belongs_to in |- *.
     leibniz (counting.respect a b x r) in |- *.
     quod idem est.
@@ -1327,10 +1329,10 @@ Proof.
   leibniz
     (counting.tabulation
       (\fun (k : A) .
-        Support.iverson Nat0.Fast.Zero 1 (belongs_to k x))
+        Support.iverson Nat0.Fast.Zero 1 (k \belongs_to x))
       \empty x u respect)
     in |- *.
-  ipso (idempotence (belongs_to u x)).
+  ipso (idempotence (u \belongs_to x)).
 Qed.
 
 (* Multiset.Law.distinct.congruence *)
@@ -1345,6 +1347,8 @@ Proof.
     -> (distinct.specification x u),
     -> (distinct.specification x' u)
     in |- *.
+  unfold (_ \belongs_to _) in |- *.
+  simpl.
   unfold belongs_to in |- *.
   leibniz (h u) in |- *.
   quod idem est.
@@ -1382,7 +1386,7 @@ Proof.
     (counting.tabulation
       (\fun (k : A) . Support.iverson Nat0.Fast.Zero (count k x) (p k)) \empty x u respect)
     in |- *.
-  match (belongs_to u x) with | | end |- m.
+  match (u \belongs_to x) with | | end |- m.
   - quod idem est.
   - leibniz (modus aequans (Support.Law.testing.refutation Nat0.Fast.Zero (count u x)), m)
       in |- *.

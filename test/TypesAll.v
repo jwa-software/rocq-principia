@@ -432,21 +432,13 @@ Example types_all_delivers_list_functor
   : List Bool
   := Functor.map (\identity) (List.Cons true List.Nil).
 
-Example types_all_delivers_in
+Example types_all_delivers_list_proposition_belongs_to
   : Prop
   := List.Proposition.BelongsTo true (List.Cons true List.Nil).
 
-Example types_all_delivers_ni
-  : Prop
-  := List.Proposition.BelongsTo true (List.Cons true List.Nil).
-
-Example types_all_delivers_notin
-  : Prop
-  := \neg (List.Proposition.BelongsTo true List.Nil).
-
-Example types_all_delivers_notni
-  : Prop
-  := \neg (List.Proposition.BelongsTo true (@List.Nil Bool)).
+Example types_all_delivers_belongs_to
+  : (true \belongs_to List.Cons true List.Nil) = true
+  := Identity.reflexivity _.
 
 Example types_all_delivers_nat_order
   : Prop

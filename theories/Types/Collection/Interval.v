@@ -125,13 +125,6 @@ Arguments BelongsTo : simpl never.
 
 End Proposition. (* Interval.Proposition *)
 
-#[export]
-Instance Interval_membership
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Membership (Interval A) A :=
-  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Membership.BelongsTo := @Proposition.BelongsTo A E R O |}).
-
 (* Whether [x] lies in [i]. *)
 (* Interval.belongs_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
@@ -142,6 +135,13 @@ Definition belongs_to
       (x : A) (i : Interval A) .
   Interval.Endpoint.test.inferior (inferior i) x
   \and Interval.Endpoint.test.superior (superior i) x.
+
+#[export]
+Instance Interval_membership
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Membership (Interval A) A :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Membership.belongs_to := @belongs_to A E R O |}).
 
 Module Law. (* Interval.Law *)
 
@@ -163,9 +163,11 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : A) (i : Interval A),
-      Assert (belongs_to x i) \Biconditional Proposition.BelongsTo x i.
+      Assert (x \belongs_to i) \Biconditional Proposition.BelongsTo x i.
 Proof.
   intros A E R O x i.
+  unfold (_ \belongs_to _) in |- *.
+  simpl.
   unfold belongs_to in |- *.
   ipso
     (Biconditional.Law.transitivity

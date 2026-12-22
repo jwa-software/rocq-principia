@@ -135,7 +135,7 @@ Example coding_structure_all_delivers_queue_iteration_specification
       List.collect (Iterable.seed q) = q \into \List[A]
   := @Queue.Law.iteration.specification.
 
-Example coding_structure_all_delivers_queue_membership_notation
+Example coding_structure_all_delivers_queue_proposition_belongs_to
   : Queue.Proposition.BelongsTo 2%n0 (Queue.push 2%n0 (Queue.push 1%n0 Queue.empty)).
 Proof.
   ipso (_ \disj ((refl 2%n0) \disj _)).
@@ -200,7 +200,7 @@ Example coding_structure_all_delivers_queue_de_iteration_specification
       List.collect (Iterable.seed d) = d \into \List[A]
   := @Queue.DE.Law.iteration.specification.
 
-Example coding_structure_all_delivers_queue_de_membership_notation
+Example coding_structure_all_delivers_queue_de_proposition_belongs_to
   : Queue.DE.Proposition.BelongsTo 2%n0 (Queue.DE.push.rear 2%n0 (Queue.DE.push.front 1%n0 Queue.DE.empty)).
 Proof.
   ipso (_ \disj ((refl 2%n0) \disj _)).

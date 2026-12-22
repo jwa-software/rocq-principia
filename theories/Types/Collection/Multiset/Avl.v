@@ -264,20 +264,6 @@ Definition Equivalent
 
 End Proposition. (* Multiset.Avl.Proposition *)
 
-#[export]
-Instance Multiset_Avl_inclusion
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Inclusion (Avl A) :=
-  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Inclusion.IncludedIn := @Proposition.IncludedIn A E R O |}).
-
-#[export]
-Instance Multiset_Avl_membership
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Membership (Avl A) A :=
-  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Membership.BelongsTo := @Proposition.BelongsTo A E R O |}).
-
 (* Whether every element occurs in [x] as often as in [y]. *)
 (* Multiset.Avl.equal_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
@@ -300,6 +286,13 @@ Definition belongs_to
       (x : Avl A) .
   Support.test 0 (count a x).
 
+#[export]
+Instance Multiset_Avl_membership
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Membership (Avl A) A :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Membership.belongs_to := @belongs_to A E R O |}).
+
 (* [x] is a submultiset of [y] when nothing of [x] is left after [y] is taken away. *)
 (* Multiset.Avl.included_in *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
@@ -309,6 +302,13 @@ Definition included_in
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : Avl A)
       (y : Avl A) .
   equal_to (difference x y) \empty.
+
+#[export]
+Instance Multiset_Avl_inclusion
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Inclusion (Avl A) :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Inclusion.included_in := @included_in A E R O |}).
 
 (* Each element of [x] once. *)
 (* Multiset.Avl.distinct *)
@@ -1185,11 +1185,11 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (y : Avl A),
-      included_in x y = true \Biconditional (\forall (a : A), count a x <= count a y).
+      (x \included_in y) = true \Biconditional (\forall (a : A), count a x <= count a y).
 Proof.
   intros A E R O x y.
   let proof r
-    : included_in x y = true \Biconditional Proposition.Equivalent (difference x y) \empty
+    : (x \included_in y) = true \Biconditional Proposition.Equivalent (difference x y) \empty
     := equality.reflection (difference x y) \empty.
   divide et impera.
   - intros i a.
@@ -1271,12 +1271,12 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (x : Avl A),
-      Assert (belongs_to a x) \Biconditional Proposition.BelongsTo a x.
+      Assert (a \belongs_to x) \Biconditional Proposition.BelongsTo a x.
 Proof.
   intros A E R O a x.
   ipso
     (Biconditional.Law.transitivity
-      (Assert.Law.specification (belongs_to a x))
+      (Assert.Law.specification (a \belongs_to x))
       (Support.Law.testing.reflection 0 (count a x))).
 Qed.
 
@@ -1288,11 +1288,13 @@ Module distinct. (* Multiset.Avl.Law.distinct *)
 Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : Avl A) (u : A),
-      count u (distinct x) = Support.iverson 0 1 (belongs_to u x).
+      count u (distinct x) = Support.iverson 0 1 (u \belongs_to x).
 Proof.
   intros A E R O x u.
   match x with | introduction m end.
-  unfold distinct, belongs_to, count in |- *.
+  unfold (_ \belongs_to _) in |- *.
+  simpl.
+  unfold belongs_to, count in |- *.
   leibniz (Map.Avl.Law.mapping.search ((\left) Nat.Fast.Unity) u m) in |- *.
   match (Map.Avl.find u m) with | | n end; quod idem est.
 Qed.
@@ -1310,6 +1312,8 @@ Proof.
     -> (distinct.specification x u),
     -> (distinct.specification x' u)
     in |- *.
+  unfold (_ \belongs_to _) in |- *.
+  simpl.
   unfold belongs_to in |- *.
   leibniz (h u) in |- *.
   quod idem est.

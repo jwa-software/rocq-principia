@@ -62,7 +62,7 @@ Compute (u == ((1 :: 3 :: 3 :: [])%list \into Multiset \Nat0)).
 - **The problem.** One multiset in two AVL trees is two values, so a proof about `Multiset.Avl` keeps carrying `Multiset.Avl.Proposition.Equivalent`. A multiset that is itself a key of a map, or an element of an ordered set, needs `==` to be `=` and needs an order of its own.
 - **The type.** `Multiset.Ordered A`, in `theories/Types/Collection/Multiset/Ordered.v`, holds a `Map.Ordered A \Nat.Fast`: the canonical tree of its pairs. The elements need an `Ordered` instance.
 - **One multiset, one value.** The shape of a canonical tree depends on the number of its pairs only, so two multisets with the same counts are the same tree: `Multiset.Ordered.Law.equality.extensionality` states that they are equal by `=`. The tree carries proofs, which differ from one construction to another, so the equation is a law and not a computation; `==` decides it (`Multiset.Ordered.Law.equality.reflection`).
-- **Equality and order.** `x \precedes y` compares the lists of the pairs lexicographically. `x \included_in y`, every count of `x` at most that of `y`, is a partial order. The multiset is `Comparable`, `Ordered` and `Hash`.
+- **Equality and order.** `x \precedes y` compares the lists of the pairs lexicographically. `Multiset.Ordered.Proposition.IncludedIn x y`, every count of `x` at most that of `y`, is a partial order, and `x \included_in y` decides it. The multiset is `Comparable`, `Ordered` and `Hash`.
 - **What it does not say.** That it is fast to change. `insert` and `remove` build the canonical tree again, at a cost in the number of its elements; `Multiset.Avl` takes the logarithm of it.
 
 ```
@@ -98,8 +98,8 @@ With `n` and `m` the numbers of distinct elements of the multisets involved, and
 | `==` decides | `Multiset.Proposition.Equivalent`: the same count for every element | `Multiset.Avl.Proposition.Equivalent`: the same count for every element | `=` |
 | Ordered itself | no | no | yes, lexicographically on the pairs |
 | Laws of the operations | up to `Multiset.Proposition.Equivalent` | up to `Multiset.Avl.Proposition.Equivalent` | up to `=` |
-| Instances | `Setoid.Decidable`, `Setoid`, `Iterable`, `Sized`, `Membership`, `Inclusion` | `Setoid.Decidable`, `Setoid`, `Iterable`, `Sized`, `Membership`, `Inclusion` | `Comparable`, `Ordered`, `Hash`, `Iterable`, `Sized`, `Membership`, `Inclusion`, `Order.Partial` of `\included_in` |
+| Instances | `Setoid.Decidable`, `Setoid`, `Iterable`, `Sized`, `Membership`, `Inclusion` | `Setoid.Decidable`, `Setoid`, `Iterable`, `Sized`, `Membership`, `Inclusion` | `Comparable`, `Ordered`, `Hash`, `Iterable`, `Sized`, `Membership`, `Inclusion`, `Order.Partial` of `Proposition.IncludedIn` |
 
 ---
 
-*Last revision: 2026-12-21*
+*Last revision: 2026-12-23*

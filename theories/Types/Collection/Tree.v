@@ -186,12 +186,6 @@ Fixpoint Any {A : \Universe} (P : A -> \Prop) (t : Binary A) : \Prop :=
 
 End Proposition. (* Tree.Binary.Proposition *)
 
-#[export]
-Instance Tree_Binary_membership
-  : \forall {A : \Universe}, Membership (Binary A) A :=
-  \fun (A : \Universe) .
-    ({| Membership.BelongsTo := @Proposition.BelongsTo A |}).
-
 (* [All P] holds when every element satisfies [P], [Any P] when some
  * element does. Both recurse into [\Prop] as membership does: a leaf gives
  * the neutral proposition, a node a conjunction or a disjunction.
@@ -273,6 +267,12 @@ Definition belongs_to := \fun {A : \Universe} {C : Comparable A} (a : A) (t : Bi
 
 #[global]
 Arguments belongs_to : simpl never.
+
+#[export]
+Instance Tree_Binary_membership
+  : \forall {A : \Universe} {C : Comparable A}, Membership (Binary A) A :=
+  \fun (A : \Universe) (C : Comparable A) .
+    ({| Membership.belongs_to := @belongs_to A C |}).
 
 (* A tree walks as the list of its elements in order. *)
 #[export]
@@ -1201,7 +1201,7 @@ Lemma loop
         | Node l b r => go l (\fun (x : \Bool) . go r (\fun (y : \Bool) . k (x \or ((a == b) \or y))))
         end)
         t k
-      = k (belongs_to a t).
+      = k (a \belongs_to t).
 Proof.
   intros A C a t.
   match t with | Leaf | Node (l by IHl) b (r by IHr) end by Tree.Binary.induction;
@@ -1214,7 +1214,7 @@ Module test. (* Tree.Binary.Law.membership.test *)
 Module case. (* Tree.Binary.Law.membership.test.case *)
 
 (* Tree.Binary.Law.membership.test.case.base *)
-Theorem base : \forall {A : \Universe} {C : Comparable A} (a : A), belongs_to a (@Leaf A) = false.
+Theorem base : \forall {A : \Universe} {C : Comparable A} (a : A), (a \belongs_to (@Leaf A)) = false.
 Proof.
   intros A C a.
   quod idem est.
@@ -1223,7 +1223,7 @@ Qed.
 (* Tree.Binary.Law.membership.test.case.recurrence *)
 Theorem recurrence
   : \forall {A : \Universe} {C : Comparable A} (a : A) (l : Binary A) (b : A) (r : Binary A),
-      belongs_to a (Node l b r) = (belongs_to a l \or ((a == b) \or belongs_to a r)).
+      (a \belongs_to (Node l b r)) = ((a \belongs_to l) \or ((a == b) \or (a \belongs_to r))).
 Proof.
   intros A C a l b r.
   ipso (trans (membership2.loop a l _), (membership2.loop a r _)).
@@ -1236,7 +1236,7 @@ End test. (* Tree.Binary.Law.membership.test *)
 (* Tree.Binary.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (t : Binary A),
-      Assert (belongs_to a t) \Biconditional Proposition.BelongsTo a t.
+      Assert (a \belongs_to t) \Biconditional Proposition.BelongsTo a t.
 Proof.
   intros A C a t.
   lemma head : \forall (b : A), Assert (a == b) \Biconditional a = b.

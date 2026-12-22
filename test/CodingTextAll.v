@@ -392,7 +392,7 @@ Example coding_text_all_delivers_ascii_string_iteration_specification
       List.collect (Iterable.seed s) = s \into \List[Ascii]
   := Ascii.String.Law.iteration.specification.
 
-Example coding_text_all_delivers_ascii_string_membership_notation
+Example coding_text_all_delivers_ascii_string_proposition_belongs_to
   : Ascii.String.Proposition.BelongsTo ("b"%ac) ("abc"%a).
 Proof.
   ipso (_ \disj ((refl "b"%ac) \disj _)).
@@ -833,7 +833,7 @@ Example coding_text_all_delivers_utf8_string_iteration_specification
       List.collect (Iterable.seed s) = s \into \List[Utf8]
   := Utf8.String.Law.iteration.specification.
 
-Example coding_text_all_delivers_utf8_string_membership_notation
+Example coding_text_all_delivers_utf8_string_proposition_belongs_to
   : Utf8.String.Proposition.BelongsTo ("b"%utf8c) ("abc"%utf8).
 Proof.
   ipso (_ \disj ((refl "b"%utf8c) \disj _)).

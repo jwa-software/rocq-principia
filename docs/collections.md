@@ -7,8 +7,8 @@ SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 
 A collection holds several values of one type: a list, a tree, a set, a map. `theories/Types/Collection/` holds them, one family per file, and `From Principia Require Import Types.Collection.All` brings them.
 
-- **Membership is a proposition and a test.** `a \in c` states that `a` is an element of `c`, whatever collection `c` is, and `a \notin c` that it is not; `c \ni a` and `c \notni a` read the same, with the collection first. `<Type>.belongs_to a c` computes the answer, a `Bool`, and a law such as `List.Law.membership.reflection` ties the two.
-- **Inclusion has one notation too.** `s \included_in t` states that what `s` holds is in `t`, for the sets, the maps and the multisets: every element, every pair, every count at most that of `t`. `t \includes s` reads the same, with the larger first, `<Type>.Law.inclusion.specification` spells it out, and `<Type>.included_in` decides it.
+- **Membership is a proposition and a test.** `<Type>.Proposition.BelongsTo a c` states that `a` is an element of `c`, each type in its own words: `List.Proposition.BelongsTo a l`, `Menge.Proposition.BelongsTo a s`. `a \belongs_to c` computes the answer, a `Bool`, whatever collection `c` is, where the elements can be compared; it is the method of the class `Membership`, and `<Type>.belongs_to` the function behind it. A law such as `List.Law.membership.reflection` ties the two.
+- **Inclusion is stated and tested the same way.** `<Type>.Proposition.IncludedIn s t` states that what `s` holds is in `t`, for the sets, the maps and the multisets: every element, every pair, every count at most that of `t`. `s \included_in t` computes the answer, the method of the class `Inclusion`, with `<Type>.included_in` the function behind it, and `<Type>.Law.inclusion.specification` spells the proposition out.
 - **A count or a position is a binary number**, a `Nat0.Fast`, so that no count is walked one unit at a time: `\cardinality c`, `List.get`.
 - **An order is the element type's.** A sorted collection reads the `Ordered` instance of the type of its elements or keys, `Menge.Ordered \Nat0`, and a sort takes a test `ordering`.
 - **The laws of a type stand in its file**, in its module `Law`, under the noun of each operation: `List.Law.concatenation.associativity` in `theories/Types/Collection/List.v`. `Search _ inside List.Law.concatenation.` lists the laws of one operation.
@@ -56,7 +56,7 @@ Compute Multiset.Avl.count 1 b.                              (* 10%nat0_fast, tw
 - **The problem.** A list reaches its last element through every other. A tree branches, so a path from the root to an element can be short.
 - **The type.** `Tree.Binary A` is `Tree.Binary.Leaf`, which holds nothing, or `Tree.Binary.Node l a r`, the element `a` between the subtrees `l` and `r`. It has no notation.
 - **The operations.** `\cardinality t` counts the elements and `Tree.Binary.height t` the levels. `t \into \List[A]` reads the tree in order: the left subtree, the element, the right subtree. `f \map t` changes every element. `Tree.Binary.mirror`, etc., stand in the same file.
-- **What it does not say.** That two trees with the same elements are equal. They may differ in shape, so a statement about what a tree holds goes through `t \into \List[A]` or `\in`, not through `=`.
+- **What it does not say.** That two trees with the same elements are equal. They may differ in shape, so a statement about what a tree holds goes through `t \into \List[A]` or `Tree.Binary.Proposition.BelongsTo`, not through `=`.
 
 ---
 
@@ -166,8 +166,8 @@ A class lets one name serve every collection that has an instance of it:
 | Class | Gives | Example |
 |:---|:---|:---|
 | `Sized C` | The number of elements, with the notation `\cardinality` | `\cardinality l` is three, for a list as for a set |
-| `Membership C A` | Membership, with the notation `\in` | `3 \in l` |
-| `Inclusion C` | One collection within another, with the notations `\included_in` and `\includes` | `s \included_in t`, which is `t \includes s` |
+| `Membership C A` | The test of membership, with the word `\belongs_to` | `3 \belongs_to l` |
+| `Inclusion C` | The test that one collection lies within another, with the word `\included_in` | `s \included_in t` |
 | `Emptiable C` | The empty collection, with the notation `\empty` | `(\empty : Menge.Avl \Nat0)`, the empty set |
 | `Iterable C A` | A walk through the elements, one at a time | `Iterable.seed c` starts it |
 | `Functor F` | One change applied to every element, with the notation `\map` | `(\increment) \map (Some 1)` is `Some 2` |
@@ -183,4 +183,4 @@ A class lets one name serve every collection that has an instance of it:
 
 ---
 
-*Last revision: 2026-12-21*
+*Last revision: 2026-12-23*

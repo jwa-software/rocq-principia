@@ -151,17 +151,17 @@ Fixpoint Ranked {A : \Universe} (h : Heap A) : \Prop :=
 
 End Proposition. (* Tree.Heap.Proposition *)
 
-#[export]
-Instance Tree_Heap_membership
-  : \forall {A : \Universe}, Membership (Heap A) A :=
-  \fun (A : \Universe) .
-    ({| Membership.BelongsTo := @Proposition.BelongsTo A |}).
-
 (* Whether [a] is an element of [h], read on the list of its elements. *)
 (* Tree.Heap.belongs_to *)
 (* [\forall {A : \Universe} {C : Comparable A}, A -> Heap A -> \Bool] *)
 Definition belongs_to := \fun {A : \Universe} {C : Comparable A} (a : A) (h : Heap A) .
-  List.belongs_to a (h \into \List[A]).
+  (a \belongs_to (h \into \List[A])).
+
+#[export]
+Instance Tree_Heap_membership
+  : \forall {A : \Universe} {C : Comparable A}, Membership (Heap A) A :=
+  \fun (A : \Universe) (C : Comparable A) .
+    ({| Membership.belongs_to := @belongs_to A C |}).
 
 (* A heap walks as the list of its elements as the tree holds them. *)
 #[export]
@@ -307,9 +307,11 @@ Qed.
 (* Tree.Heap.Law.membership.reflection *)
 Theorem reflection
   : \forall {A : \Universe} {C : Comparable A} (a : A) (h : Heap A),
-      Assert (belongs_to a h) \Biconditional Proposition.BelongsTo a h.
+      Assert (a \belongs_to h) \Biconditional Proposition.BelongsTo a h.
 Proof.
   intros A C a h.
+  unfold (_ \belongs_to _) in |- *.
+  simpl.
   unfold belongs_to in |- *.
   ipso (List.Law.membership.reflection a (h \into \List[A])).
 Qed.

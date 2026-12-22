@@ -48,7 +48,7 @@ A proof by `match l with | Nil | Cons a (l' by IH) end by List.induction` answer
 
 The folds, `++`, `List.reverse`, `List.map`, `List.filter`, `List.get`, `List.take` and their kin walk the list from its head, once or twice, carrying what they have built so far: each takes time in proportion to the length, `List.reverse` included, and none deepens the stack of an extracted program.
 
-The table of each group names the operation, the notation that writes it and the symbol an editor draws for that notation, with `N/A` where there is none: an operation without a notation, a notation that is drawn as it is written, or a notation that stands for no operation of its own. A notation of a scope is written with its key, `( ... )%list` for `[]`, `::` and `++`, as in `((1 :: []) ++ (2 :: []))%list`; a notation written without a key reads everywhere. An operation named after a class (`Ordered.compare`, `Membership.BelongsTo`) is one a list has by its instance of that class.
+The table of each group names the operation, the notation that writes it and the symbol an editor draws for that notation, with `N/A` where there is none: an operation without a notation, a notation that is drawn as it is written, or a notation that stands for no operation of its own. A notation of a scope is written with its key, `( ... )%list` for `[]`, `::` and `++`, as in `((1 :: []) ++ (2 :: []))%list`; a notation written without a key reads everywhere. An operation named after a class (`Ordered.compare`, `Sized.test.empty`) is one a list has by its instance of that class.
 
 **Folding.**
 
@@ -159,11 +159,7 @@ The table of each group names the operation, the notation that writes it and the
 
 | Operation | Notation | Concealed | Type | What it gives |
 |:---|:---|:---|:---|:---|
-| `List.belongs_to` | N/A | N/A | `∀ (A : 𝒰) (E : Comparable A) (a : A) (l : ℒ[A]), 𝔹` | whether `a ∈ l`, each element compared with `a` by `==` |
-| `Membership.BelongsTo` | `a \in l` | `a ∈ l` | `∀ (A : 𝒰) (a : A) (l : ℒ[A]), 𝒰ₚ` | the proposition that `a` is an element of `l` (`Membership`), which `List.belongs_to` decides |
-| N/A | `a \notin l` | `a ∉ l` | `∀ (A : 𝒰) (a : A) (l : ℒ[A]), 𝒰ₚ` | the proposition that `a` is no element of `l` |
-| `Membership.BelongsTo` | `l \ni a` | `l ∋ a` | `∀ (A : 𝒰) (l : ℒ[A]) (a : A), 𝒰ₚ` | `a ∈ l`, the list written first |
-| N/A | `l \notni a` | `l ∌ a` | `∀ (A : 𝒰) (l : ℒ[A]) (a : A), 𝒰ₚ` | `a ∉ l`, the list written first |
+| `List.belongs_to` | `a \belongs_to l` | N/A | `∀ (A : 𝒰) (E : Comparable A) (a : A) (l : ℒ[A]), 𝔹` | whether `a` is an element of `l`, each element compared with `a` by `==` (`Membership`) |
 | `Sized.test.empty` | N/A | N/A | `∀ (A : 𝒰) (l : ℒ[A]), 𝔹` | whether `l` has no element (`Sized`) |
 | `Sized.test.not.empty` | N/A | N/A | `∀ (A : 𝒰) (l : ℒ[A]), 𝔹` | whether `l` has an element (`Sized`) |
 | `List.test.any` | N/A | N/A | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), 𝔹` | whether some element of `l` passes `p` |
@@ -192,6 +188,7 @@ A proposition is a statement about a list. It computes nothing: a law proves it,
 
 | Proposition | Type | What it states | Its test |
 |:---|:---|:---|:---|
+| `List.Proposition.BelongsTo` | `∀ (A : 𝒰) (a : A) (l : ℒ[A]), 𝒰ₚ` | `a` is equal to some element of `l` | `List.belongs_to` |
 | `List.Proposition.Bounded` | `∀ (A : 𝒰) (n : ℕ₀) (l : ℒ[A]), 𝒰ₚ` | `l` has at most `n` elements | `List.test.bounded` |
 | `List.Proposition.Any` | `∀ (A : 𝒰) (P : A -> 𝒰ₚ) (l : ℒ[A]), 𝒰ₚ` | some element of `l` has the property `P` | `List.test.any` |
 | `List.Proposition.All` | `∀ (A : 𝒰) (P : A -> 𝒰ₚ) (l : ℒ[A]), 𝒰ₚ` | every element of `l` has the property `P` | `List.test.all` |
@@ -206,7 +203,7 @@ A proposition is a statement about a list. It computes nothing: a law proves it,
 |:---|:---|:---|
 | `List_emptiable` | `∀ (A : 𝒰), Emptiable ℒ[A]` | `ε` is `[]` |
 | `List_sized` | `∀ (A : 𝒰), Sized ℒ[A]` | `ξ l` is `List.length l` |
-| `List_membership` | `∀ (A : 𝒰), Membership ℒ[A] A` | `a ∈ l`: `a` is equal to some element of `l` |
+| `List_membership` | `∀ (A : 𝒰) (C : Comparable A), Membership ℒ[A] A` | `a \belongs_to l` is `List.belongs_to a l` |
 | `List_iterable` | `∀ (A : 𝒰), Iterable ℒ[A] A` | a list walked by `List.iterator` |
 | `List_functor` | `Functor List` | `⊙` is `List.map` |
 | `List_applicative` | `Applicative List` | `η a` is `a :: []`, and `⊛` is `List.ap` |
@@ -251,7 +248,7 @@ Compute List.Plus.get.maximum (3 :: 1 :: [2])%list_plus.   (* 3 *)
 
 - **The problem.** The coordinates of a point in three dimensions, a row of a table of fixed width: a list whose length is part of its type, so that a function on it never meets a list of another length.
 - **The type.** `ℒⁿ[A]`, in `theories/Types/Collection/List/Fixed.v`, is empty, `List.Fixed.Nil`, where `n` is `0`, and otherwise an element before a list of one element fewer, `List.Fixed.Cons`. Each constructor carries the proof that `n` fits it (`Nat0.Proposition.Zero n`, `Nat0.Proposition.Positive n`), so a list of another length cannot be built.
-- **The operations.** `f ⊙ x` changes every element and keeps the length. `List.Fixed.get i x` gives the element at place `i`, `None` past the end. `x ▷ ℒ[A]` gives the elements as a `List`, and `l ▷ Option ℒⁿ[A]` answers `None` for a list of any other length. `ξ x` is `n` itself. `==`, `∈`, `Hash` and `≺` read the list of the elements.
+- **The operations.** `f ⊙ x` changes every element and keeps the length. `List.Fixed.get i x` gives the element at place `i`, `None` past the end. `x ▷ ℒ[A]` gives the elements as a `List`, and `l ▷ Option ℒⁿ[A]` answers `None` for a list of any other length. `ξ x` is `n` itself. `==`, `\belongs_to`, `Hash` and `≺` read the list of the elements.
 - **Written as a tuple.** A value is written `(1, 2, 3)%list_fixed`, one element with a comma after it, `(1, )%list_fixed`, and none `( )%list_fixed`; the type fixes the length.
 - **Place by place.** `List.Fixed.repeat n a` holds `n` copies of `a`, and is `η a`: `fs ⊛ xs` applies each function to the element at its place, an `Applicative` that keeps the length.
 - **Proofs.** `match ... by List.Fixed.induction` goes through a list of any length; a `match` takes apart a list of a given length without solving for it.
@@ -298,7 +295,7 @@ Compute (x == x).                     (* true *)
 | Elements | of type `A` | of type `A` | of type `A` | each of its own type |
 | `⊙` | yes | yes | yes, the length kept | no |
 | `ξ` | a `Nat0.Fast` | a `Nat.Fast` | `n`, as a `Nat0.Fast` | the number of types, as a `Nat0.Fast` |
-| `∈` | yes | yes | yes | no |
+| `\belongs_to` | yes | yes | yes | no |
 | `==` | when `A` has it | when `A` has it | when `A` has it | when each type has it |
 | `Hash`, `≺` | when `A` has it | when `A` has it | when `A` has it | when each type has it |
 | `η`, `⊛` | yes | yes | yes, place by place | no |
@@ -309,4 +306,4 @@ Compute (x == x).                     (* true *)
 
 ---
 
-*Last revision: 2026-12-21*
+*Last revision: 2026-12-23*

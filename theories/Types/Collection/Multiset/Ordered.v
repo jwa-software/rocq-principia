@@ -274,20 +274,6 @@ Definition Precedes
 
 End Proposition. (* Multiset.Ordered.Proposition *)
 
-#[export]
-Instance Multiset_Ordered_inclusion
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Inclusion (T A) :=
-  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Inclusion.IncludedIn := @Proposition.IncludedIn A E R O |}).
-
-#[export]
-Instance Multiset_Ordered_membership
-  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
-      Membership (T A) A :=
-  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
-    ({| Membership.BelongsTo := @Proposition.BelongsTo A E R O |}).
-
 (* Whether [x] and [y] hold every element equally often. *)
 (* Multiset.Ordered.equal_to *)
 (* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
@@ -309,8 +295,15 @@ Definition belongs_to
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
       (x : T A) .
   match x with
-  | Multiset.Ordered.introduction m => Map.Ordered.belongs_to a m
+  | Multiset.Ordered.introduction m => (a \belongs_to m)
   end.
+
+#[export]
+Instance Multiset_Ordered_membership
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Membership (T A) A :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Membership.belongs_to := @belongs_to A E R O |}).
 
 (* [x] is a submultiset of [y] when nothing of [x] is left after [y] is taken away. *)
 (* Multiset.Ordered.included_in *)
@@ -321,6 +314,13 @@ Definition included_in
   := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (x : T A)
       (y : T A) .
   equal_to (difference x y) \empty.
+
+#[export]
+Instance Multiset_Ordered_inclusion
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R},
+      Inclusion (T A) :=
+  \fun (A : \Universe) (E : Comparable A) (R : A -> A -> \Prop) (O : Ordered R) .
+    ({| Inclusion.included_in := @included_in A E R O |}).
 
 (* Each element of [x] once. *)
 (* Multiset.Ordered.distinct *)
@@ -1124,11 +1124,11 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (y : T A),
-      included_in x y = true \Biconditional (\forall (a : A), count a x <= count a y).
+      (x \included_in y) = true \Biconditional (\forall (a : A), count a x <= count a y).
 Proof.
   intros A E R O x y.
   let proof r
-    : included_in x y = true \Biconditional difference x y = \empty
+    : (x \included_in y) = true \Biconditional difference x y = \empty
     := equality.reflection (difference x y) \empty.
   divide et impera.
   - intros i a.
@@ -1224,14 +1224,18 @@ Qed.
 Theorem reflection
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (a : A) (x : T A),
-      Assert (belongs_to a x) \Biconditional Proposition.BelongsTo a x.
+      Assert (a \belongs_to x) \Biconditional Proposition.BelongsTo a x.
 Proof.
   intros A E R O a x.
   lemma decided
-    : belongs_to a x = true \Biconditional \neg (count a x = Nat0.Fast.Zero).
+    : (a \belongs_to x) = true \Biconditional \neg (count a x = Nat0.Fast.Zero).
   {
     match x : T with | introduction m end.
-    unfold belongs_to, Map.Ordered.belongs_to, count in |- *.
+    unfold (_ \belongs_to _) in |- *.
+    simpl.
+    unfold (_ \belongs_to _) in |- *.
+    simpl.
+    unfold Map.Ordered.belongs_to in |- *.
     match (Map.Ordered.find a m) with | None | Some n end.
     - divide et impera.
       + quod est absurdum.
@@ -1242,7 +1246,7 @@ Proof.
       + intro h.
         quod idem est.
   }
-  ipso (Biconditional.Law.transitivity (Assert.Law.specification (belongs_to a x)) decided).
+  ipso (Biconditional.Law.transitivity (Assert.Law.specification (a \belongs_to x)) decided).
 Qed.
 
 End membership. (* Multiset.Ordered.Law.membership *)
@@ -1254,11 +1258,15 @@ Theorem specification
   : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
       (x : T A) (u : A),
       count u (distinct x)
-      = Support.iverson Nat0.Fast.Zero 1%nat0_fast (belongs_to u x).
+      = Support.iverson Nat0.Fast.Zero 1%nat0_fast (u \belongs_to x).
 Proof.
   intros A E R O x u.
   match x : T with | introduction m end.
-  unfold distinct, count, belongs_to, Map.Ordered.belongs_to in |- *.
+  unfold (_ \belongs_to _) in |- *.
+  simpl.
+  unfold (_ \belongs_to _) in |- *.
+  simpl.
+  unfold Map.Ordered.belongs_to in |- *.
   leibniz (Map.Ordered.Law.mapping.search ((\left) Nat.Fast.Unity) u m) in |- *.
   match (Map.Ordered.find u m) with | None | Some n end; quod idem est.
 Qed.
