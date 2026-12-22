@@ -135,7 +135,7 @@ Each word stands for a name or a symbol that Rocq prints, and an editor that con
 
 | Word | Stands for | Drawn as | Code point |
 |:---|:---|:---|:---|
-| `a \belongs_to c` | `Membership.belongs_to a c` | | |
+| `a \belongs_to c` | `Membership.belongs_to a c` | ∈ | U+2208 |
 | `s \included_in t` | `Inclusion.included_in s t` | ⊆ | U+2286 |
 | `s \union t` | `Menge.union s t` | ∪ | U+222A |
 | `s \intersection t` | `Menge.intersection s t` | ∩ | U+2229 |

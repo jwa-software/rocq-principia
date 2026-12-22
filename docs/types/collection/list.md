@@ -159,7 +159,7 @@ The table of each group names the operation, the notation that writes it and the
 
 | Operation | Notation | Concealed | Type | What it gives |
 |:---|:---|:---|:---|:---|
-| `List.belongs_to` | `a \belongs_to l` | N/A | `∀ (A : 𝒰) (E : Comparable A) (a : A) (l : ℒ[A]), 𝔹` | whether `a` is an element of `l`, each element compared with `a` by `==` (`Membership`) |
+| `List.belongs_to` | `a \belongs_to l` | `a ∈ l` | `∀ (A : 𝒰) (E : Comparable A) (a : A) (l : ℒ[A]), 𝔹` | whether `a` is an element of `l`, each element compared with `a` by `==` (`Membership`) |
 | `Sized.test.empty` | N/A | N/A | `∀ (A : 𝒰) (l : ℒ[A]), 𝔹` | whether `l` has no element (`Sized`) |
 | `Sized.test.not.empty` | N/A | N/A | `∀ (A : 𝒰) (l : ℒ[A]), 𝔹` | whether `l` has an element (`Sized`) |
 | `List.test.any` | N/A | N/A | `∀ (A : 𝒰) (p : A -> 𝔹) (l : ℒ[A]), 𝔹` | whether some element of `l` passes `p` |
@@ -203,7 +203,7 @@ A proposition is a statement about a list. It computes nothing: a law proves it,
 |:---|:---|:---|
 | `List_emptiable` | `∀ (A : 𝒰), Emptiable ℒ[A]` | `ε` is `[]` |
 | `List_sized` | `∀ (A : 𝒰), Sized ℒ[A]` | `ξ l` is `List.length l` |
-| `List_membership` | `∀ (A : 𝒰) (C : Comparable A), Membership ℒ[A] A` | `a \belongs_to l` is `List.belongs_to a l` |
+| `List_membership` | `∀ (A : 𝒰) (C : Comparable A), Membership ℒ[A] A` | `a ∈ l` is `List.belongs_to a l` |
 | `List_iterable` | `∀ (A : 𝒰), Iterable ℒ[A] A` | a list walked by `List.iterator` |
 | `List_functor` | `Functor List` | `⊙` is `List.map` |
 | `List_applicative` | `Applicative List` | `η a` is `a :: []`, and `⊛` is `List.ap` |
@@ -295,7 +295,7 @@ Compute (x == x).                     (* true *)
 | Elements | of type `A` | of type `A` | of type `A` | each of its own type |
 | `⊙` | yes | yes | yes, the length kept | no |
 | `ξ` | a `Nat0.Fast` | a `Nat.Fast` | `n`, as a `Nat0.Fast` | the number of types, as a `Nat0.Fast` |
-| `\belongs_to` | yes | yes | yes | no |
+| `∈` | yes | yes | yes | no |
 | `==` | when `A` has it | when `A` has it | when `A` has it | when each type has it |
 | `Hash`, `≺` | when `A` has it | when `A` has it | when `A` has it | when each type has it |
 | `η`, `⊛` | yes | yes | yes, place by place | no |
