@@ -12,7 +12,7 @@ A list holds elements in an order and may hold one element twice: the digits of 
 Back to [Collections](../../collections.md).
 
 - **The problem.** A use of a sequence often knows more about it: that it is not empty, that it has exactly `n` elements, or that each place holds a value of its own type. A plain list cannot say so, and every proof that uses it pays with an `Option` or a length checked by hand.
-- **The lists.** `ℒ[A]` is any sequence, `ℒ⁺[A]` one of one element or more, `ℒⁿ[A]` one of exactly `n` elements, and `[A × B × ...]` one whose places each have a type of their own. Each has a section of its own below, and the table at the end of this page sets them side by side.
+- **The lists.** `ℒ[A]` is any sequence, `ℒ⁺[A]` one of one element or more, `ℒⁿ[A]` one of exactly `n` elements, and `[A × B × ...]` one whose places each have a type of their own. `ℒ⁺[A]` has a page of its own, [List.Plus](list-plus.md); each of the others has a section below, and the table at the end of this page sets the four side by side.
 
 ---
 
@@ -220,26 +220,6 @@ Local Open Scope principia_nat0_scope.
 Compute ((1 :: 2 :: []) ++ (3 :: []))%list.        (* 1 :: 2 :: 3 :: [] *)
 Compute List.head (1 :: 2 :: [])%list.              (* Some 1 *)
 Compute List.sort.merge (3 :: 1 :: 2 :: [])%list.   (* 1 :: 2 :: 3 :: [] *)
-```
-
----
-
-## List.Plus
-
-- **The problem.** The greatest element of a list exists only when the list is not empty, so on a `List` it is an `Option`. Where a sequence is known to hold something, that `Option` is noise in every proof that uses it.
-- **The type.** `ℒ⁺[A]`, in `theories/Types/Collection/List/Plus.v`, is a list of one element or more: `[a]`, or an element before such a list, `a :: x`, under the key `%list_plus`. The constructors are `List.Plus.Singleton` and `List.Plus.Cons`. The name is that of the Kleene plus.
-- **The ends are total.** `List.Plus.head (5 :: 6 :: [7])` is `5`, with no `Option`, and so are `List.Plus.last`, `List.Plus.get.maximum` and `List.Plus.get.minimum`.
-- **Its length is a `Nat.Fast`**, the binary number with no zero.
-- **As a `List` does,** it is a `Monad`: `η a` is `[a]`, and `fs ⊛ xs` and `m ⊚ f` stay non-empty. It is ordered as the list of its elements, `x ≺ y`, and `++` cancels on either side.
-- **`x ▷ ℒ[A]`** gives the same elements as a `List`.
-
-```
-From Principia Require Import All.
-
-Local Open Scope principia_nat0_scope.
-
-Compute List.Plus.head (5 :: 6 :: [7])%list_plus.      (* 5 *)
-Compute List.Plus.get.maximum (3 :: 1 :: [2])%list_plus.   (* 3 *)
 ```
 
 ---
