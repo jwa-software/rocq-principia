@@ -7865,3 +7865,58 @@ Example types_collection_all_delivers_list_fixed_sortedness_under_reflection
         List.Fixed.test.sorted.under ordering x = true
         <-> List.Fixed.Proposition.Sorted (fun (a : A) (b : A) . ordering a b = true) x
   := @List.Fixed.Law.sortedness.under.reflection.
+
+Example types_collection_all_computes_list_heterogeneous_first_rest
+  : List.Heterogeneous.first ((1%n0, true)%list_heterogeneous : \List.Heterogeneous[Nat0, Bool]) = 1%n0
+    /\ List.Heterogeneous.rest ((1%n0, true)%list_heterogeneous : \List.Heterogeneous[Nat0, Bool])
+       = ((true, )%list_heterogeneous : \List.Heterogeneous[Bool,])
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_heterogeneous_set
+  : (List.Heterogeneous.set 0%n0 9%n0
+       ((1%n0, true)%list_heterogeneous : \List.Heterogeneous[Nat0, Bool])
+     : \List.Heterogeneous[Nat0, Bool])
+    = (9%n0, true)%list_heterogeneous
+    /\ (List.Heterogeneous.set 1%n0 false
+          ((1%n0, true)%list_heterogeneous : \List.Heterogeneous[Nat0, Bool])
+        : \List.Heterogeneous[Nat0, Bool])
+       = (1%n0, false)%list_heterogeneous
+    /\ (List.Heterogeneous.set 2%n0 Unit.introduction
+          ((1%n0, true)%list_heterogeneous : \List.Heterogeneous[Nat0, Bool])
+        : \List.Heterogeneous[Nat0, Bool])
+       = (1%n0, true)%list_heterogeneous
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_list_heterogeneous_projection
+  : forall (A : Type) (types : List Type) (x : List.Heterogeneous (A :: types)%list),
+      List.Heterogeneous.Cons (types := (A :: types)%list) (List.Heterogeneous.first x)
+        (List.Heterogeneous.rest x)
+      = x
+  := @List.Heterogeneous.Law.projection.surjectivity.
+
+Example types_collection_all_delivers_list_heterogeneous_projection_first_rest
+  : forall (A : Type) (types : List Type) (a : A) (x : List.Heterogeneous types),
+      List.Heterogeneous.first (types := types) (a :: x)%list_heterogeneous = a
+      /\ List.Heterogeneous.rest (A := A) (a :: x)%list_heterogeneous = x
+  := fun (A : Type) (types : List Type) (a : A) (x : List.Heterogeneous types) .
+       (List.Heterogeneous.Law.projection.first a x)
+       \conj (List.Heterogeneous.Law.projection.rest a x).
+
+Example types_collection_all_delivers_list_heterogeneous_retrieval_case_recurrence
+  : forall (A : Type) (types : List Type) (i : Nat) (a : A) (x : List.Heterogeneous types),
+      List.Heterogeneous.get (types := (A :: types)%list) (Nat0.Positive Nat.One)
+        (a :: x)%list_heterogeneous
+      = List.Heterogeneous.get Nat0.Zero x
+      /\ List.Heterogeneous.get (types := (A :: types)%list) (Nat0.Positive (Nat.Successor i))
+           (a :: x)%list_heterogeneous
+         = List.Heterogeneous.get (i \into Nat0) x
+  := fun (A : Type) (types : List Type) (i : Nat) (a : A) (x : List.Heterogeneous types) .
+       (List.Heterogeneous.Law.retrieval.case.recurrence.one a x)
+       \conj (List.Heterogeneous.Law.retrieval.case.recurrence.successor i a x).
+
+Example types_collection_all_delivers_list_heterogeneous_setting_retrieval
+  : forall (types : List Type) (i : Nat0) (b : List.Heterogeneous.Element i types)
+      (x : List.Heterogeneous types),
+      List.Heterogeneous.get i (List.Heterogeneous.set i b x)
+      = Option.map (fun (_ : List.Heterogeneous.Element i types) . b) (List.Heterogeneous.get i x)
+  := @List.Heterogeneous.Law.setting.retrieval.

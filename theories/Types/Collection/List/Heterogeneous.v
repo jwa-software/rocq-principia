@@ -389,6 +389,70 @@ Instance Product_into_list_heterogeneous
           | a \product b => (a, b)%list_heterogeneous
           end |}).
 
+(* The first element of [x]. *)
+(* List.Heterogeneous.first *)
+(* [\forall {A : \Universe} {types : \List[\Universe]}, \List.Heterogeneous[A :: types] -> A] *)
+Definition first
+  := \fun {A : \Universe} {types : \List[\Universe]} (x : \List.Heterogeneous[A :: types]) .
+  match x return A with
+  | Nil e    => match e with end
+  | Cons a _ => a
+  end.
+
+(* [x] without its first element. *)
+(* List.Heterogeneous.rest *)
+(* [\forall {A : \Universe} {types : \List[\Universe]},
+ *    \List.Heterogeneous[A :: types] -> \List.Heterogeneous[types]]
+ *)
+Definition rest
+  := \fun {A : \Universe} {types : \List[\Universe]} (x : \List.Heterogeneous[A :: types]) .
+  match x return \List.Heterogeneous[types] with
+  | Nil e     => match e with end
+  | Cons _ x' => x'
+  end.
+
+(* [x] with the element at place [i] made [b], an element of the type of that
+ * place; past the end, [x] itself. The index is peeled as [get] peels it.
+ *)
+(* List.Heterogeneous.set *)
+(* [\forall {types : \List[\Universe]} (i : \Nat0),
+ *    Element i types -> \List.Heterogeneous[types] -> \List.Heterogeneous[types]]
+ *)
+Fixpoint set {types : \List[\Universe]}
+  : \forall (i : \Nat0), Element i types -> \List.Heterogeneous[types] -> \List.Heterogeneous[types] :=
+  match types return \forall (i : \Nat0), Element i types -> \List.Heterogeneous[types] ->
+    \List.Heterogeneous[types] with
+  | []          => \fun (i : \Nat0) (_ : Element i []) (x : \List.Heterogeneous[]) . x
+  | A :: types' =>
+      \fun (i : \Nat0) .
+        match i return Element i (A :: types') -> \List.Heterogeneous[A :: types'] ->
+          \List.Heterogeneous[A :: types'] with
+        | Nat0.Zero                        =>
+            \fun (b : A) (x : \List.Heterogeneous[A :: types']) .
+              match x with
+              | Nil e     => match e with end
+              | Cons _ x' => Cons (types := A :: types') b x'
+              end
+        | Nat0.Positive Nat.One            =>
+            \fun (b : Element Nat0.Zero types') (x : \List.Heterogeneous[A :: types']) .
+              match x with
+              | Nil e     => match e with end
+              | Cons a x' => Cons (types := A :: types') a (set (types := types') Nat0.Zero b x')
+              end
+        | Nat0.Positive (Nat.Successor i') =>
+            \fun (b : Element (i' \into \Nat0) types') (x : \List.Heterogeneous[A :: types']) .
+              match x with
+              | Nil e     => match e with end
+              | Cons a x' =>
+                  Cons (types := A :: types') a (set (types := types') (i' \into \Nat0) b x')
+              end
+        end
+  end.
+
+(* The type of the result is read first: it gives [types], which the type of [b] needs. *)
+#[global]
+Arguments set {types} & i b x.
+
 Module Law. (* List.Heterogeneous.Law *)
 
 Module conversion. (* List.Heterogeneous.Law.conversion *)
@@ -435,6 +499,35 @@ Proof.
   intros A types a x.
   quod idem est.
 Qed.
+
+Module case. (* List.Heterogeneous.Law.retrieval.case *)
+
+Module recurrence. (* List.Heterogeneous.Law.retrieval.case.recurrence *)
+
+(* List.Heterogeneous.Law.retrieval.case.recurrence.one *)
+Theorem one
+  : \forall {A : \Universe} {types : \List[\Universe]} (a : A) (x : \List.Heterogeneous[types]),
+      get (types := A :: types) (Nat0.Positive Nat.One) (a :: x)%list_heterogeneous
+      = get Nat0.Zero x.
+Proof.
+  intros A types a x.
+  quod idem est.
+Qed.
+
+(* List.Heterogeneous.Law.retrieval.case.recurrence.successor *)
+Theorem successor
+  : \forall {A : \Universe} {types : \List[\Universe]} (i : \Nat) (a : A)
+      (x : \List.Heterogeneous[types]),
+      get (types := A :: types) (Nat0.Positive (Nat.Successor i)) (a :: x)%list_heterogeneous
+      = get (i \into \Nat0) x.
+Proof.
+  intros A types i a x.
+  quod idem est.
+Qed.
+
+End recurrence. (* List.Heterogeneous.Law.retrieval.case.recurrence *)
+
+End case. (* List.Heterogeneous.Law.retrieval.case *)
 
 (* List.Heterogeneous.Law.retrieval.boundary *)
 Theorem boundary
@@ -713,7 +806,7 @@ Proof.
   | introduction_left l | introduction_right rest
   end.
   - disj (l \disj _), _.
-  - match rest : Disjunction with | introduction_left e | introduction_right g end.
+  - match &rest : Disjunction with | introduction_left e | introduction_right g end.
     + leibniz e in |- *.
       match (Ordered.trichotomy x1 x2) : Disjunction with
       | introduction_left l | introduction_right rest'
@@ -795,6 +888,67 @@ End strict. (* List.Heterogeneous.Law.order.empty.strict *)
 End empty. (* List.Heterogeneous.Law.order.empty *)
 
 End order. (* List.Heterogeneous.Law.order *)
+
+Module projection. (* List.Heterogeneous.Law.projection *)
+
+(* List.Heterogeneous.Law.projection.first *)
+Theorem first
+  : \forall {A : \Universe} {types : \List[\Universe]} (a : A) (x : \List.Heterogeneous[types]),
+      List.Heterogeneous.first (types := types) (a :: x)%list_heterogeneous = a.
+Proof.
+  intros A types a x.
+  quod idem est.
+Qed.
+
+(* List.Heterogeneous.Law.projection.rest *)
+Theorem rest
+  : \forall {A : \Universe} {types : \List[\Universe]} (a : A) (x : \List.Heterogeneous[types]),
+      List.Heterogeneous.rest (A := A) (a :: x)%list_heterogeneous = x.
+Proof.
+  intros A types a x.
+  quod idem est.
+Qed.
+
+(* A list of one place or more is its first element in front of the rest. *)
+(* List.Heterogeneous.Law.projection.surjectivity *)
+Theorem surjectivity
+  : \forall {A : \Universe} {types : \List[\Universe]} (x : \List.Heterogeneous[A :: types]),
+      Cons (types := (A :: types)%list) (List.Heterogeneous.first x) (List.Heterogeneous.rest x)
+      = x.
+Proof.
+  intros A types x.
+  match x with | e | a x' end.
+  - match e with end.
+  - unfold List.Heterogeneous.first, List.Heterogeneous.rest in |- *.
+    quod idem est.
+Qed.
+
+End projection. (* List.Heterogeneous.Law.projection *)
+
+Module setting. (* List.Heterogeneous.Law.setting *)
+
+(* The place just set holds the new element; past the end nothing is there to read. *)
+(* List.Heterogeneous.Law.setting.retrieval *)
+Theorem retrieval
+  : \forall {types : \List[\Universe]} (i : \Nat0) (b : Element i types)
+      (x : \List.Heterogeneous[types]),
+      get i (set i b x) = ((\left) b) \map (get i x).
+Proof.
+  intro types.
+  match types with | | A types' by IH end by List.induction.
+  - intros i b x.
+    quod idem est.
+  - intros i b x.
+    match x with | e | a x' end.
+    { match e with end. }
+    match i with | | p end.
+    + quod idem est.
+    + match p with | | p' end.
+      * ipso (IH Nat0.Zero b x').
+      * ipso (IH (p' \into \Nat0) b x').
+Qed.
+
+End setting. (* List.Heterogeneous.Law.setting *)
 
 End Law. (* List.Heterogeneous.Law *)
 

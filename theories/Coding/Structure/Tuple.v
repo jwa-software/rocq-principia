@@ -2,11 +2,7 @@
  * SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
  *)
 
-From Principia Require Import Core.All.
-From Principia Require Import Types.Base.Unit.
-From Principia Require Import Types.Collection.List.
 From Principia Require Import Types.Collection.List.Heterogeneous.
-From Principia Require Import Types.Former.Product.
 
 Module Tuple. (* Tuple *)
 
@@ -32,21 +28,14 @@ Abbreviation concat := List.Heterogeneous.concat.
 #[export]
 Abbreviation split := List.Heterogeneous.split.
 
-(* Tuple.first *)
-(* [\forall {A : \Universe} {types : \List[\Universe]}, Tuple (A :: types) -> A] *)
-Definition first := \fun {A : \Universe} {types : \List[\Universe]} (x : Tuple (A :: types)%list) .
-  match x return A with
-  | List.Heterogeneous.Nil e    => match e with end
-  | List.Heterogeneous.Cons a _ => a
-  end.
+#[export]
+Abbreviation first := List.Heterogeneous.first.
 
-(* Tuple.rest *)
-(* [\forall {A : \Universe} {types : \List[\Universe]}, Tuple (A :: types) -> Tuple types] *)
-Definition rest := \fun {A : \Universe} {types : \List[\Universe]} (x : Tuple (A :: types)%list) .
-  match x return Tuple types with
-  | List.Heterogeneous.Nil e     => match e with end
-  | List.Heterogeneous.Cons _ x' => x'
-  end.
+#[export]
+Abbreviation rest := List.Heterogeneous.rest.
+
+#[export]
+Abbreviation set := List.Heterogeneous.set.
 
 Module Law. (* Tuple.Law *)
 
@@ -58,40 +47,9 @@ Module concatenation := List.Heterogeneous.Law.concatenation. (* Tuple.Law.conca
 
 Module splitting := List.Heterogeneous.Law.splitting. (* Tuple.Law.splitting *)
 
-Module projection. (* Tuple.Law.projection *)
+Module projection := List.Heterogeneous.Law.projection. (* Tuple.Law.projection *)
 
-(* Tuple.Law.projection.first *)
-Theorem first
-  : \forall {A : \Universe} {types : \List[\Universe]} (a : A) (x : Tuple types),
-      Tuple.first (types := types) (a :: x)%list_heterogeneous = a.
-Proof.
-  intros A types a x.
-  quod idem est.
-Qed.
-
-(* Tuple.Law.projection.rest *)
-Theorem rest
-  : \forall {A : \Universe} {types : \List[\Universe]} (a : A) (x : Tuple types),
-      Tuple.rest (A := A) (a :: x)%list_heterogeneous = x.
-Proof.
-  intros A types a x.
-  quod idem est.
-Qed.
-
-(* A tuple of one place or more is its first element in front of the rest. *)
-(* Tuple.Law.projection.surjectivity *)
-Theorem surjectivity
-  : \forall {A : \Universe} {types : \List[\Universe]} (x : Tuple (A :: types)%list),
-      List.Heterogeneous.Cons (types := (A :: types)%list) (Tuple.first x) (Tuple.rest x) = x.
-Proof.
-  intros A types x.
-  match x with | e | a x' end.
-  - match e with end.
-  - unfold Tuple.first, Tuple.rest in |- *.
-    quod idem est.
-Qed.
-
-End projection. (* Tuple.Law.projection *)
+Module setting := List.Heterogeneous.Law.setting. (* Tuple.Law.setting *)
 
 End Law. (* Tuple.Law *)
 

@@ -272,3 +272,15 @@ Example coding_structure_all_delivers_membership_specification
   : (forall (A : Type) (a : A) (q : Queue A), Queue.Proposition.BelongsTo a q <-> List.Proposition.BelongsTo a (q \into \List[A]))
     /\ (forall (A : Type) (a : A) (d : Queue.DE A), Queue.DE.Proposition.BelongsTo a d <-> List.Proposition.BelongsTo a (d \into \List[A]))
   := @Queue.Law.membership.specification \conj @Queue.DE.Law.membership.specification.
+
+Example coding_structure_all_computes_tuple_set
+  : (Tuple.set 1%n0 false ((1%n0, true)%list_heterogeneous : Tuple (Nat0 :: Bool :: [])%list)
+     : Tuple (Nat0 :: Bool :: [])%list)
+    = (1%n0, false)%list_heterogeneous
+  := Identity.reflexivity _.
+
+Example coding_structure_all_delivers_tuple_setting_retrieval
+  : forall (types : List Type) (i : Nat0) (b : Tuple.Element i types) (x : Tuple types),
+      Tuple.get i (Tuple.set i b x)
+      = Option.map (fun (_ : Tuple.Element i types) . b) (Tuple.get i x)
+  := @Tuple.Law.setting.retrieval.

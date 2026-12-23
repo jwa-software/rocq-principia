@@ -13,7 +13,7 @@ Back to [Lists](list.md), which sets the lists side by side.
 
 - **The problem.** A record of a name, an age and a flag holds a fixed number of values of different types. A list cannot hold them, and a nested `Product` has to be written anew for each number of places.
 - **What it does not say.** That an element is in it: its places have different types, so it has no membership, no `⊙`, no `η` and no fold, each of which would treat every place alike.
-- **`Tuple`** is its name in `theories/Coding/Structure/Tuple.v`, which gives `List.Heterogeneous.Element`, `.get`, `.concat` and `.split` again under `Tuple` and adds `Tuple.first` and `Tuple.rest`.
+- **`Tuple`** is its name in `theories/Coding/Structure/Tuple.v`, which gives `List.Heterogeneous.Element`, `.get`, `.set`, `.first`, `.rest`, `.concat` and `.split` again under `Tuple`.
 
 ## Inductive
 
@@ -83,6 +83,9 @@ The table of each group names the operation, the notation that writes it and the
 | Operation | Notation | Concealed | Type | What it gives |
 |:---|:---|:---|:---|:---|
 | `List.Heterogeneous.get` | N/A | N/A | `∀ (types : ℒ[𝒰]) (i : ℕ₀) (x : [types]), Option (List.Heterogeneous.Element i types)` | the element at the place `i`, of the type that place has, `i` a `Nat0`: `Some 1` for `i = 0` and `Some true` for `i = 1` on `x = (1, true)`; `None` past the end |
+| `List.Heterogeneous.set` | N/A | N/A | `∀ (types : ℒ[𝒰]) (i : ℕ₀) (b : List.Heterogeneous.Element i types) (x : [types]), [types]` | `x` with the element at the place `i` made `b`, an element of the type of that place, `i` a `Nat0`: `(1, false)` for `i = 1`, `b = false` and `x = (1, true)`; `x` itself past the end. Rocq reads the type of the result first, so the call stands where that type is known, as in `Definition y : [ℕ₀ × 𝔹] := List.Heterogeneous.set 1 false x` |
+| `List.Heterogeneous.first` | N/A | N/A | `∀ (A : 𝒰) (types : ℒ[𝒰]) (x : [A :: types]), A` | the first element of `x`, with no `Option`, since the type says there is one: `1` for `x = (1, true)` |
+| `List.Heterogeneous.rest` | N/A | N/A | `∀ (A : 𝒰) (types : ℒ[𝒰]) (x : [A :: types]), [types]` | `x` without its first element: `(true, )` for `x = (1, true)` |
 
 **Counting.**
 
