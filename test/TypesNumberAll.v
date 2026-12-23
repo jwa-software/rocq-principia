@@ -2515,3 +2515,7 @@ Example types_number_all_delivers_nat0_fast_incrementation_order_strict_cancella
   : forall (m : Nat0.Fast) (n : Nat0.Fast),
       Nat0.Fast.Proposition.LessThan (\increment m) (\increment n) -> Nat0.Fast.Proposition.LessThan m n
   := Nat0.Fast.Law.incrementation.order.strict.cancellation.
+
+Example types_number_all_delivers_nat0_fast_incrementation_injectivity
+  : forall (m : Nat0.Fast) (n : Nat0.Fast), (\increment m) = (\increment n) -> m = n
+  := @Nat0.Fast.Law.incrementation.injectivity.

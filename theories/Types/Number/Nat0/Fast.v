@@ -3718,6 +3718,14 @@ Proof.
     disj _, facto.
 Qed.
 
+(* Nat0.Fast.Law.incrementation.injectivity *)
+Theorem injectivity : \forall {m : Fast} {n : Fast}, (\increment m) = (\increment n) -> m = n.
+Proof.
+  intros m n e.
+  mutatis mutandis (Fast -> \Nat0) in e |- *.
+  ipso (Nat0.Law.incrementation.injectivity e).
+Qed.
+
 Module order. (* Nat0.Fast.Law.incrementation.order *)
 
 Module strict. (* Nat0.Fast.Law.incrementation.order.strict *)

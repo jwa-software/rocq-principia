@@ -7670,3 +7670,198 @@ Example types_collection_all_delivers_list_plus_sortedness_under_reflection
         List.Plus.test.sorted.under ordering x = true
         <-> List.Plus.Proposition.Sorted (fun (a : A) (b : A) . ordering a b = true) x
   := @List.Plus.Law.sortedness.under.reflection.
+
+Example types_collection_all_computes_list_fixed_set
+  : List.Fixed.set 1%nat0_fast_decimal 9%n0 ((5%n0, 6%n0, 7%n0)%list_fixed : List.Fixed 3%n0 Nat0)
+    = (5%n0, 9%n0, 7%n0)%list_fixed
+    /\ List.Fixed.set 3%nat0_fast_decimal 9%n0 ((5%n0, 6%n0, 7%n0)%list_fixed : List.Fixed 3%n0 Nat0)
+       = (5%n0, 6%n0, 7%n0)%list_fixed
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_fixed_reverse
+  : List.Fixed.reverse ((5%n0, 6%n0, 7%n0)%list_fixed : List.Fixed 3%n0 Nat0)
+    = (7%n0, 6%n0, 5%n0)%list_fixed
+    /\ List.Fixed.reverse (( )%list_fixed : List.Fixed 0%n0 Nat0) = ( )%list_fixed
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_fixed_zip
+  : List.Fixed.zip ((5%n0, 6%n0)%list_fixed : List.Fixed 2%n0 Nat0)
+      ((true, false)%list_fixed : List.Fixed 2%n0 Bool)
+    = ((5%n0 \product true), (6%n0 \product false))%list_fixed
+    /\ List.Fixed.zip.f Nat0.add ((5%n0, 6%n0, 7%n0)%list_fixed : List.Fixed 3%n0 Nat0)
+         ((3%n0, 1%n0, 2%n0)%list_fixed : List.Fixed 3%n0 Nat0)
+       = (8%n0, 7%n0, 9%n0)%list_fixed
+    /\ List.Fixed.unzip
+         (((5%n0 \product true), (6%n0 \product false))%list_fixed
+           : List.Fixed 2%n0 (Nat0 \Product Bool))
+       = (((5%n0, 6%n0)%list_fixed : List.Fixed 2%n0 Nat0)
+           \product ((true, false)%list_fixed : List.Fixed 2%n0 Bool))
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_fixed_fold
+  : List.Fixed.fold.left (fun (r : List Nat0) (a : Nat0) . (a :: r)%list) []%list
+      ((5%n0, 6%n0, 7%n0)%list_fixed : List.Fixed 3%n0 Nat0)
+    = (7%n0 :: 6%n0 :: 5%n0 :: [])%list
+    /\ List.Fixed.fold.right (fun (a : Nat0) (r : List Nat0) . (a :: r)%list) []%list
+         ((5%n0, 6%n0, 7%n0)%list_fixed : List.Fixed 3%n0 Nat0)
+       = (5%n0 :: 6%n0 :: 7%n0 :: [])%list
+    /\ List.Fixed.fold.left.map Nat0.add 0%n0 (Nat0.mul 10%n0)
+         ((3%n0, 1%n0, 2%n0)%list_fixed : List.Fixed 3%n0 Nat0)
+       = 60%n0
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_fixed_count_sum_product
+  : List.Fixed.count (fun (n : Nat0) . Nat0.less_than n 7%n0)
+      ((5%n0, 6%n0, 7%n0)%list_fixed : List.Fixed 3%n0 Nat0)
+    = 2%nat0_fast_decimal
+    /\ List.Fixed.sum
+         ((1%nat0_fast_decimal, 2%nat0_fast_decimal, 3%nat0_fast_decimal)%list_fixed
+           : List.Fixed 3%n0 Nat0.Fast)
+       = 6%nat0_fast_decimal
+    /\ List.Fixed.product
+         ((2%nat0_fast_decimal, 3%nat0_fast_decimal, 4%nat0_fast_decimal)%list_fixed
+           : List.Fixed 3%n0 Nat0.Fast)
+       = 24%nat0_fast_decimal
+    /\ List.Fixed.sum (( )%list_fixed : List.Fixed 0%n0 Nat0.Fast) = Nat0.Fast.Zero
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_fixed_get_extrema
+  : List.Fixed.get.maximum ((3%n0, 1%n0, 2%n0)%list_fixed : List.Fixed 3%n0 Nat0) = Some 3%n0
+    /\ List.Fixed.get.minimum ((3%n0, 1%n0, 2%n0)%list_fixed : List.Fixed 3%n0 Nat0) = Some 1%n0
+    /\ List.Fixed.get.maximum (( )%list_fixed : List.Fixed 0%n0 Nat0) = None
+    /\ List.Fixed.get.maximum.under (fun (a : Nat0) (b : Nat0) . b \precedes_or_equal_to a)
+         ((3%n0, 1%n0, 2%n0)%list_fixed : List.Fixed 3%n0 Nat0)
+       = Some 1%n0
+    /\ List.Fixed.get.minimum.under (fun (a : Nat0) (b : Nat0) . b \precedes_or_equal_to a)
+         ((3%n0, 1%n0, 2%n0)%list_fixed : List.Fixed 3%n0 Nat0)
+       = Some 3%n0
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_fixed_sort
+  : List.Fixed.sort.insertion ((3%n0, 1%n0, 2%n0)%list_fixed : List.Fixed 3%n0 Nat0)
+    = (1%n0, 2%n0, 3%n0)%list_fixed
+    /\ List.Fixed.sort.merge ((3%n0, 1%n0, 2%n0)%list_fixed : List.Fixed 3%n0 Nat0)
+       = (1%n0, 2%n0, 3%n0)%list_fixed
+    /\ List.Fixed.sort.insertion.under (fun (a : Nat0) (b : Nat0) . b \precedes_or_equal_to a)
+         ((3%n0, 1%n0, 2%n0)%list_fixed : List.Fixed 3%n0 Nat0)
+       = (3%n0, 2%n0, 1%n0)%list_fixed
+    /\ List.Fixed.sort.merge.under (fun (a : Nat0) (b : Nat0) . b \precedes_or_equal_to a)
+         ((1%n0, 3%n0, 2%n0)%list_fixed : List.Fixed 3%n0 Nat0)
+       = (3%n0, 2%n0, 1%n0)%list_fixed
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_fixed_precedes_under
+  : List.Fixed.precedes.under (fun (a : Nat0) (b : Nat0) . a \precedes_or_equal_to b)
+      ((3%n0, 1%n0, 2%n0)%list_fixed : List.Fixed 3%n0 Nat0)
+      ((5%n0, 6%n0, 7%n0)%list_fixed : List.Fixed 3%n0 Nat0)
+    = true
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_list_fixed_test
+  : List.Fixed.test.any (Nat0.less_than 6%n0) ((5%n0, 6%n0, 7%n0)%list_fixed : List.Fixed 3%n0 Nat0)
+    = true
+    /\ List.Fixed.test.all (Nat0.less_than 6%n0)
+         ((5%n0, 6%n0, 7%n0)%list_fixed : List.Fixed 3%n0 Nat0)
+       = false
+    /\ List.Fixed.test.distinct ((5%n0, 6%n0, 7%n0)%list_fixed : List.Fixed 3%n0 Nat0) = true
+    /\ List.Fixed.test.distinct ((5%n0, 5%n0)%list_fixed : List.Fixed 2%n0 Nat0) = false
+    /\ List.Fixed.test.sorted ((5%n0, 6%n0, 6%n0)%list_fixed : List.Fixed 3%n0 Nat0) = true
+    /\ List.Fixed.test.sorted ((3%n0, 1%n0, 2%n0)%list_fixed : List.Fixed 3%n0 Nat0) = false
+    /\ List.Fixed.test.sorted.under Nat0.less_than
+         ((5%n0, 6%n0, 6%n0)%list_fixed : List.Fixed 3%n0 Nat0)
+       = false
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_list_fixed_propositions
+  : forall (n : Nat0) (A : Type) (P : A -> Prop) (R : A -> A -> Prop) (x : List.Fixed n A),
+      (List.Fixed.Proposition.Any P x <-> List.Proposition.Any P (x \into \List[A]))
+      /\ (List.Fixed.Proposition.All P x <-> List.Proposition.All P (x \into \List[A]))
+      /\ (List.Fixed.Proposition.Sorted R x <-> List.Proposition.Sorted R (x \into \List[A]))
+  := fun (n : Nat0) (A : Type) (P : A -> Prop) (R : A -> A -> Prop) (x : List.Fixed n A) .
+       (Biconditional.Law.reflexivity _) \conj (Biconditional.Law.reflexivity _)
+       \conj (Biconditional.Law.reflexivity _).
+
+Example types_collection_all_delivers_list_fixed_setting
+  : forall (n : Nat0) (A : Type) (i : Nat0.Fast) (j : Nat0.Fast) (b : A) (x : List.Fixed n A),
+      List.Fixed.get i (List.Fixed.set i b x) = Option.map (fun (_ : A) . b) (List.Fixed.get i x)
+      /\ (~ (i = j) -> List.Fixed.get j (List.Fixed.set i b x) = List.Fixed.get j x)
+  := fun (n : Nat0) (A : Type) (i : Nat0.Fast) (j : Nat0.Fast) (b : A) (x : List.Fixed n A) .
+       (List.Fixed.Law.setting.retrieval i b x)
+       \conj (List.Fixed.Law.setting.independence i j b x).
+
+Example types_collection_all_delivers_list_fixed_conversion_set
+  : forall (n : Nat0) (A : Type) (i : Nat0.Fast) (b : A) (x : List.Fixed n A),
+      (List.Fixed.set i b x) \into \List[A] = List.set i b (x \into \List[A])
+  := @List.Fixed.Law.conversion.set.
+
+Example types_collection_all_delivers_list_fixed_conversion_reverse
+  : forall (n : Nat0) (A : Type) (x : List.Fixed n A),
+      (List.Fixed.reverse x) \into \List[A] = List.reverse (x \into \List[A])
+  := @List.Fixed.Law.conversion.reverse.
+
+Example types_collection_all_delivers_list_fixed_conversion_zip
+  : forall (n : Nat0) (A : Type) (B : Type) (x1 : List.Fixed n A) (x2 : List.Fixed n B),
+      (List.Fixed.zip x1 x2) \into \List[A \Product B]
+      = List.zip (x1 \into \List[A]) (x2 \into \List[B])
+  := @List.Fixed.Law.conversion.zip.
+
+Example types_collection_all_delivers_list_fixed_conversion_zip_f
+  : forall (n : Nat0) (A : Type) (B : Type) (C : Type) (g : A -> B -> C) (x1 : List.Fixed n A)
+      (x2 : List.Fixed n B),
+      (List.Fixed.zip.f g x1 x2) \into \List[C]
+      = List.zip.f g (x1 \into \List[A]) (x2 \into \List[B])
+  := @List.Fixed.Law.conversion.zip.f.
+
+Example types_collection_all_delivers_list_fixed_conversion_unzip
+  : forall (n : Nat0) (A : Type) (B : Type) (x : List.Fixed n (A \Product B)),
+      ((\pi_1 (List.Fixed.unzip x)) \into \List[A]) \product ((\pi_2 (List.Fixed.unzip x)) \into \List[B])
+      = List.unzip (x \into \List[A \Product B])
+  := @List.Fixed.Law.conversion.unzip.
+
+Example types_collection_all_delivers_list_fixed_conversion_sort
+  : forall (n : Nat0) (x : List.Fixed n Nat0),
+      (forall (ordering : Nat0 -> Nat0 -> Bool),
+         (List.Fixed.sort.insertion.under ordering x) \into \List[Nat0]
+         = List.sort.insertion.under ordering (x \into \List[Nat0]))
+      /\ (List.Fixed.sort.insertion x) \into \List[Nat0] = List.sort.insertion (x \into \List[Nat0])
+      /\ (forall (ordering : Nat0 -> Nat0 -> Bool),
+            (List.Fixed.sort.merge.under ordering x) \into \List[Nat0]
+            = List.sort.merge.under ordering (x \into \List[Nat0]))
+      /\ (List.Fixed.sort.merge x) \into \List[Nat0] = List.sort.merge (x \into \List[Nat0])
+  := fun (n : Nat0) (x : List.Fixed n Nat0) .
+       (fun (ordering : Nat0 -> Nat0 -> Bool) .
+          List.Fixed.Law.conversion.sort.insertion.under ordering x)
+       \conj (List.Fixed.Law.conversion.sort.insertion x)
+       \conj (fun (ordering : Nat0 -> Nat0 -> Bool) .
+                List.Fixed.Law.conversion.sort.merge.under ordering x)
+       \conj (List.Fixed.Law.conversion.sort.merge x).
+
+Example types_collection_all_delivers_list_fixed_quantification_reflection
+  : forall (n : Nat0) (A : Type) (p : A -> Bool) (x : List.Fixed n A),
+      (List.Fixed.test.all p x = true
+       <-> List.Fixed.Proposition.All (fun (a : A) . p a = true) x)
+      /\ (List.Fixed.test.any p x = true
+          <-> List.Fixed.Proposition.Any (fun (a : A) . p a = true) x)
+  := fun (n : Nat0) (A : Type) (p : A -> Bool) (x : List.Fixed n A) .
+       (List.Fixed.Law.quantification.all.reflection p x)
+       \conj (List.Fixed.Law.quantification.any.reflection p x).
+
+Example types_collection_all_delivers_list_fixed_sortedness_reflection
+  : forall (n : Nat0) (x : List.Fixed n Nat0),
+      List.Fixed.test.sorted x = true
+      <-> List.Fixed.Proposition.Sorted (Closure.Reflexive Nat0.Proposition.LessThan) x
+  := fun (n : Nat0) (x : List.Fixed n Nat0) . List.Fixed.Law.sortedness.reflection x.
+
+Example types_collection_all_delivers_list_fixed_sortedness_under_reflection
+  : forall (n : Nat0) (A : Type) (ordering : A -> A -> Bool),
+      (forall (a : A) (b : A) (c : A),
+         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
+      forall (x : List.Fixed n A),
+        List.Fixed.test.sorted.under ordering x = true
+        <-> List.Fixed.Proposition.Sorted (fun (a : A) (b : A) . ordering a b = true) x
+  := @List.Fixed.Law.sortedness.under.reflection.
