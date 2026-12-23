@@ -36,6 +36,7 @@ From Principia Require Import Types.Typeclass.Iterable.
 From Principia Require Import Types.Typeclass.Iterator.
 From Principia Require Import Types.Typeclass.Membership.
 From Principia Require Import Types.Typeclass.Monad.
+From Principia Require Import Types.Typeclass.Mul.
 From Principia Require Import Types.Typeclass.Or.
 From Principia Require Import Types.Typeclass.Ordered.
 From Principia Require Import Types.Typeclass.Sized.
@@ -151,6 +152,26 @@ Fixpoint left {A : \Universe} {B : \Universe} (f : B -> A -> B) (z : B) (x : \Li
   | Cons a x' => left f (f z a) x'
   end.
 
+(* [fold.right f z] works from the right, the accumulator last: [Cons a
+ * (Singleton b)] becomes [f a (f b z)]. The elements are first put in a list
+ * from the last, which one pass of [List.fold.left] then folds.
+ *)
+(* List.Plus.fold.right *)
+(* [\forall {A : \Universe} {B : \Universe}, (A -> B -> B) -> B -> \List.Plus[A] -> B] *)
+Definition right := \fun {A : \Universe} {B : \Universe} (f : A -> B -> B) (z : B) (x : \List.Plus[A]) .
+  List.fold.left (\swap f) z (left (\swap (::)%list) []%list x).
+
+Module left. (* List.Plus.fold.left *)
+
+(* [g] applied to each element, the results combined by [plus] from the left, starting at [z]. *)
+(* List.Plus.fold.left.map *)
+(* [\forall {A : \Universe} {B : \Universe}, (B -> B -> B) -> B -> (A -> B) -> \List.Plus[A] -> B] *)
+Definition map
+  := \fun {A : \Universe} {B : \Universe} (plus : B -> B -> B) (z : B) (g : A -> B) (x : \List.Plus[A]) .
+  fold.left (\fun (acc : B) (a : A) . plus acc (g a)) z x.
+
+End left. (* List.Plus.fold.left *)
+
 End fold. (* List.Plus.fold *)
 
 (* The count is a [Nat.Fast] rather than a [Nat0.Fast]: no value of this type
@@ -235,6 +256,30 @@ Arguments BelongsTo : simpl never.
 Definition Precedes
   := \fun {A : \Universe} (R : A -> A -> \Prop) (x : \List.Plus[A]) (y : \List.Plus[A]) .
   List.Proposition.Precedes R (x \into \List[A]) (y \into \List[A]).
+
+(* [x] has at most [n] elements. *)
+(* List.Plus.Proposition.Bounded *)
+(* [\forall {A : \Universe}, \Nat0 -> \List.Plus[A] -> \Prop] *)
+Definition Bounded := \fun {A : \Universe} (n : \Nat0) (x : \List.Plus[A]) .
+  List.Proposition.Bounded n (x \into \List[A]).
+
+(* Some element of [x] has the property [P]. *)
+(* List.Plus.Proposition.Any *)
+(* [\forall {A : \Universe}, (A -> \Prop) -> \List.Plus[A] -> \Prop] *)
+Definition Any := \fun {A : \Universe} (P : A -> \Prop) (x : \List.Plus[A]) .
+  List.Proposition.Any P (x \into \List[A]).
+
+(* Every element of [x] has the property [P]. *)
+(* List.Plus.Proposition.All *)
+(* [\forall {A : \Universe}, (A -> \Prop) -> \List.Plus[A] -> \Prop] *)
+Definition All := \fun {A : \Universe} (P : A -> \Prop) (x : \List.Plus[A]) .
+  List.Proposition.All P (x \into \List[A]).
+
+(* Every element of [x] stands in [R] to each element after it. *)
+(* List.Plus.Proposition.Sorted *)
+(* [\forall {A : \Universe}, (A -> A -> \Prop) -> \List.Plus[A] -> \Prop] *)
+Definition Sorted := \fun {A : \Universe} (R : A -> A -> \Prop) (x : \List.Plus[A]) .
+  List.Proposition.Sorted R (x \into \List[A]).
 
 End Proposition. (* List.Plus.Proposition *)
 
@@ -430,6 +475,431 @@ Instance List_Plus_iterable
           {| Iterator.curr := \fun (l : \List[A]) . List.head l
            ; Iterator.next := \fun (l : \List[A]) . List.pop l
            ; Iterator.wf   := List.wf |} |}).
+
+(* [a] in front of the list [l]: the elements of [l] are put one by one in
+ * front of [a], and one pass of [reverse] turns them back.
+ *)
+(* List.Plus.prepend_list *)
+(* [\forall {A : \Universe}, A -> \List[A] -> \List.Plus[A]] *)
+#[local]
+Definition prepend_list := \fun {A : \Universe} (a : A) (l : \List[A]) .
+  reverse (List.fold.left (\swap (::)) (Singleton a) l).
+
+(* [a] put into the list [l] in front of its first element that [ordering] lets
+ * [a] precede, as [List.sorted.insert.under] puts it.
+ *)
+(* List.Plus.insert_list *)
+(* [\forall {A : \Universe}, (A -> A -> \Bool) -> A -> \List[A] -> \List.Plus[A]] *)
+#[local]
+Definition insert_list := \fun {A : \Universe} (ordering : A -> A -> \Bool) (a : A) (l : \List[A]) .
+  match l with
+  | []%list        => Singleton a
+  | (b :: l')%list =>
+      match ordering a b with
+      | true  => a :: prepend_list b l'
+      | false => prepend_list b (List.sorted.insert.under ordering a l')
+      end
+  end.
+
+(* [x] without its first element, a list that may be empty. *)
+(* List.Plus.tail *)
+(* [\forall {A : \Universe}, \List.Plus[A] -> \List[A]] *)
+Definition tail := \fun {A : \Universe} (x : \List.Plus[A]) .
+  match x with
+  | Singleton _ => []%list
+  | Cons _ x'   => x' \into \List[A]
+  end.
+
+(* [x] without its last element, a list that may be empty. *)
+(* List.Plus.initial *)
+(* [\forall {A : \Universe}, \List.Plus[A] -> \List[A]] *)
+Definition initial := \fun {A : \Universe} (x : \List.Plus[A]) .
+  List.reverse (tail (reverse x)).
+
+(* List.Plus.prepend *)
+(* [\forall {A : \Universe}, A -> \List.Plus[A] -> \List.Plus[A]] *)
+Definition prepend := \fun {A : \Universe} (a : A) (x : \List.Plus[A]) . a :: x.
+
+(* List.Plus.append *)
+(* [\forall {A : \Universe}, A -> \List.Plus[A] -> \List.Plus[A]] *)
+Definition append := \fun {A : \Universe} (a : A) (x : \List.Plus[A]) . x ++ Singleton a.
+
+(* [n] copies of [a]: a [Nat.Fast] is one at least, so the list is not empty. *)
+(* List.Plus.repeat *)
+(* [\forall {A : \Universe}, \Nat.Fast -> A -> \List.Plus[A]] *)
+Definition repeat := \fun {A : \Universe} (n : \Nat.Fast) (a : A) .
+  prepend_list a (List.pop (List.repeat (n \into \Nat0.Fast) a)).
+
+Module zip. (* List.Plus.zip *)
+
+(* [f] applied to the elements of [x1] and [x2] place by place, up to the shorter list. *)
+(* List.Plus.zip.f *)
+(* [\forall {A : \Universe} {B : \Universe} {C : \Universe},
+ *    (A -> B -> C) -> \List.Plus[A] -> \List.Plus[B] -> \List.Plus[C]]
+ *)
+Definition f
+  := \fun {A : \Universe} {B : \Universe} {C : \Universe} (f : A -> B -> C) (x1 : \List.Plus[A])
+      (x2 : \List.Plus[B]) .
+  prepend_list (f (head x1) (head x2)) (List.zip.f f (tail x1) (tail x2)).
+
+End zip. (* List.Plus.zip *)
+
+(* The elements of [x1] and [x2] paired place by place, up to the shorter list. *)
+(* List.Plus.zip *)
+(* [\forall {A : \Universe} {B : \Universe},
+ *    \List.Plus[A] -> \List.Plus[B] -> \List.Plus[A \Product B]]
+ *)
+Definition zip := \fun {A : \Universe} {B : \Universe} (x1 : \List.Plus[A]) (x2 : \List.Plus[B]) .
+  prepend_list ((head x1) \product (head x2)) (List.zip (tail x1) (tail x2)).
+
+(* The first components of the pairs of [x], and their second components. *)
+(* List.Plus.unzip *)
+(* [\forall {A : \Universe} {B : \Universe},
+ *    \List.Plus[A \Product B] -> \List.Plus[A] \Product \List.Plus[B]]
+ *)
+Definition unzip := \fun {A : \Universe} {B : \Universe} (x : \List.Plus[A \Product B]) .
+  ((map \pi_1 x) \product (map \pi_2 x)).
+
+(* The elements of [x] that [p] answers [true] on, a list that may be empty. *)
+(* List.Plus.filter *)
+(* [\forall {A : \Universe}, (A -> \Bool) -> \List.Plus[A] -> \List[A]] *)
+Definition filter := \fun {A : \Universe} (p : A -> \Bool) (x : \List.Plus[A]) .
+  List.filter p (x \into \List[A]).
+
+(* [x] split in two by [p], either list of which may be empty. *)
+(* List.Plus.partition *)
+(* [\forall {A : \Universe}, (A -> \Bool) -> \List.Plus[A] -> \List[A] \Product \List[A]] *)
+Definition partition := \fun {A : \Universe} (p : A -> \Bool) (x : \List.Plus[A]) .
+  List.partition p (x \into \List[A]).
+
+(* The element [i] places from the front of [x], [None] past the end. *)
+(* List.Plus.get *)
+(* [\forall {A : \Universe}, \Nat0.Fast -> \List.Plus[A] -> Option A] *)
+Definition get := \fun {A : \Universe} (i : \Nat0.Fast) (x : \List.Plus[A]) .
+  List.get i (x \into \List[A]).
+
+(* [x] with the element at place [i] made [b]; past the end, the elements of [x]. *)
+(* List.Plus.set *)
+(* [\forall {A : \Universe}, \Nat0.Fast -> A -> \List.Plus[A] -> \List.Plus[A]] *)
+Definition set := \fun {A : \Universe} (i : \Nat0.Fast) (b : A) (x : \List.Plus[A]) .
+  match i with
+  | Nat0.Fast.Zero       => prepend_list b (tail x)
+  | Nat0.Fast.Positive _ =>
+      prepend_list (head x) (List.set (Nat0.Fast.sub.saturating i 1) b (tail x))
+  end.
+
+(* [x] without the element at place [i], a list that may be empty. *)
+(* List.Plus.remove *)
+(* [\forall {A : \Universe}, \Nat0.Fast -> \List.Plus[A] -> \List[A]] *)
+Definition remove := \fun {A : \Universe} (i : \Nat0.Fast) (x : \List.Plus[A]) .
+  List.remove i (x \into \List[A]).
+
+Module take. (* List.Plus.take *)
+
+(* The elements of [x] before its first element that [p] answers [false] on. *)
+(* List.Plus.take.while *)
+(* [\forall {A : \Universe}, (A -> \Bool) -> \List.Plus[A] -> \List[A]] *)
+Definition while := \fun {A : \Universe} (p : A -> \Bool) (x : \List.Plus[A]) .
+  List.take.while p (x \into \List[A]).
+
+End take. (* List.Plus.take *)
+
+(* The first [n] elements of [x], a list that is empty at [n = 0]. *)
+(* List.Plus.take *)
+(* [\forall {A : \Universe}, \Nat0.Fast -> \List.Plus[A] -> \List[A]] *)
+Definition take := \fun {A : \Universe} (n : \Nat0.Fast) (x : \List.Plus[A]) .
+  List.take n (x \into \List[A]).
+
+Module drop. (* List.Plus.drop *)
+
+(* [x] from its first element that [p] answers [false] on. *)
+(* List.Plus.drop.while *)
+(* [\forall {A : \Universe}, (A -> \Bool) -> \List.Plus[A] -> \List[A]] *)
+Definition while := \fun {A : \Universe} (p : A -> \Bool) (x : \List.Plus[A]) .
+  List.drop.while p (x \into \List[A]).
+
+End drop. (* List.Plus.drop *)
+
+(* [x] without its first [n] elements, a list that may be empty. *)
+(* List.Plus.drop *)
+(* [\forall {A : \Universe}, \Nat0.Fast -> \List.Plus[A] -> \List[A]] *)
+Definition drop := \fun {A : \Universe} (n : \Nat0.Fast) (x : \List.Plus[A]) .
+  List.drop n (x \into \List[A]).
+
+(* [take n x] and [drop n x]. *)
+(* List.Plus.split *)
+(* [\forall {A : \Universe}, \Nat0.Fast -> \List.Plus[A] -> \List[A] \Product \List[A]] *)
+Definition split := \fun {A : \Universe} (n : \Nat0.Fast) (x : \List.Plus[A]) .
+  List.split n (x \into \List[A]).
+
+(* How many elements of [x] [p] answers [true] on. *)
+(* List.Plus.count *)
+(* [\forall {A : \Universe}, (A -> \Bool) -> \List.Plus[A] -> \Nat0.Fast] *)
+Definition count := \fun {A : \Universe} (p : A -> \Bool) (x : \List.Plus[A]) .
+  List.count p (x \into \List[A]).
+
+(* The sum of the elements of [x], from its first element: no identity is asked. *)
+(* List.Plus.sum *)
+(* [\forall {A : \Universe}, Add A A A -> \List.Plus[A] -> A] *)
+Definition sum := \fun {A : \Universe} {I : Add A A A} (x : \List.Plus[A]) .
+  List.fold.left (\add) (head x) (tail x).
+
+(* The product of the elements of [x], from its first element: no identity is asked. *)
+(* List.Plus.product *)
+(* [\forall {A : \Universe}, Mul A A A -> \List.Plus[A] -> A] *)
+Definition product := \fun {A : \Universe} {I : Mul A A A} (x : \List.Plus[A]) .
+  List.fold.left (\mul) (head x) (tail x).
+
+Module sorted. (* List.Plus.sorted *)
+
+Module insert. (* List.Plus.sorted.insert *)
+
+(* [a] put into the sorted [x] in front of its first element that [ordering] lets
+ * [a] precede.
+ *)
+(* List.Plus.sorted.insert.under *)
+(* [\forall {A : \Universe}, (A -> A -> \Bool) -> A -> \List.Plus[A] -> \List.Plus[A]] *)
+Definition under := \fun {A : \Universe} (ordering : A -> A -> \Bool) (a : A) (x : \List.Plus[A]) .
+  insert_list ordering a (x \into \List[A]).
+
+End insert. (* List.Plus.sorted.insert *)
+
+(* [a] put into the sorted [x] by the order of the elements. *)
+(* List.Plus.sorted.insert *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> A -> \List.Plus[A] -> \List.Plus[A]]
+ *)
+Definition insert
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
+      (x : \List.Plus[A]) .
+  sorted.insert.under (\precedes_or_equal_to) a x.
+
+Module merge. (* List.Plus.sorted.merge *)
+
+(* [x1] and [x2], both sorted, merged into one sorted list; of two elements that
+ * [ordering] lets precede each other, the one of [x1] first.
+ *)
+(* List.Plus.sorted.merge.under *)
+(* [\forall {A : \Universe}, (A -> A -> \Bool) -> \List.Plus[A] -> \List.Plus[A] -> \List.Plus[A]] *)
+Definition under
+  := \fun {A : \Universe} (ordering : A -> A -> \Bool) (x1 : \List.Plus[A]) (x2 : \List.Plus[A]) .
+  match ordering (head x1) (head x2) with
+  | true  =>
+      prepend_list (head x1) (List.sorted.merge.under ordering (tail x1) (x2 \into \List[A]))
+  | false =>
+      prepend_list (head x2) (List.sorted.merge.under ordering (x1 \into \List[A]) (tail x2))
+  end.
+
+End merge. (* List.Plus.sorted.merge *)
+
+(* [x1] and [x2], both sorted, merged by the order of the elements. *)
+(* List.Plus.sorted.merge *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> \List.Plus[A] -> \List.Plus[A] -> \List.Plus[A]]
+ *)
+Definition merge
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x1 : \List.Plus[A]) (x2 : \List.Plus[A]) .
+  sorted.merge.under (\precedes_or_equal_to) x1 x2.
+
+(* [a] put in its place in the strictly increasing [x], and [x] itself where it holds [a]. *)
+(* List.Plus.sorted.insert_if_absent *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> A -> \List.Plus[A] -> \List.Plus[A]]
+ *)
+Definition insert_if_absent
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
+      (x : \List.Plus[A]) .
+  match (a <=> head x) with
+  | Comparison.Less    => a :: x
+  | Comparison.Equal   => x
+  | Comparison.Greater => prepend_list (head x) (List.sorted.insert_if_absent a (tail x))
+  end.
+
+(* The strictly increasing [x] without [a], a list that may be empty. *)
+(* List.Plus.sorted.remove *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> A -> \List.Plus[A] -> \List[A]]
+ *)
+Definition remove
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
+      (x : \List.Plus[A]) .
+  List.sorted.remove a (x \into \List[A]).
+
+(* The elements of the strictly increasing [x1] or [x2], each once. *)
+(* List.Plus.sorted.union *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> \List.Plus[A] -> \List.Plus[A] -> \List.Plus[A]]
+ *)
+Definition union
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x1 : \List.Plus[A]) (x2 : \List.Plus[A]) .
+  match (head x1 <=> head x2) with
+  | Comparison.Less    =>
+      prepend_list (head x1) (List.sorted.union (tail x1) (x2 \into \List[A]))
+  | Comparison.Equal   => prepend_list (head x1) (List.sorted.union (tail x1) (tail x2))
+  | Comparison.Greater =>
+      prepend_list (head x2) (List.sorted.union (x1 \into \List[A]) (tail x2))
+  end.
+
+(* The elements of both the strictly increasing [x1] and [x2], a list that may be empty. *)
+(* List.Plus.sorted.intersection *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> \List.Plus[A] -> \List.Plus[A] -> \List[A]]
+ *)
+Definition intersection
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x1 : \List.Plus[A]) (x2 : \List.Plus[A]) .
+  List.sorted.intersection (x1 \into \List[A]) (x2 \into \List[A]).
+
+(* The elements of the strictly increasing [x1] that are not in [x2], a list that may be empty. *)
+(* List.Plus.sorted.difference *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> \List.Plus[A] -> \List.Plus[A] -> \List[A]]
+ *)
+Definition difference
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x1 : \List.Plus[A]) (x2 : \List.Plus[A]) .
+  List.sorted.difference (x1 \into \List[A]) (x2 \into \List[A]).
+
+(* [x] with each run of equal neighbors kept once; its first element stays the first. *)
+(* List.Plus.sorted.deduplicate *)
+(* [\forall {A : \Universe} {E : Comparable A}, \List.Plus[A] -> \List.Plus[A]] *)
+Definition deduplicate := \fun {A : \Universe} {E : Comparable A} (x : \List.Plus[A]) .
+  prepend_list (head x) (List.pop (List.sorted.deduplicate (x \into \List[A]))).
+
+End sorted. (* List.Plus.sorted *)
+
+Module sort. (* List.Plus.sort *)
+
+Module insertion. (* List.Plus.sort.insertion *)
+
+(* The elements of [x], in any order, put in order by insertion sort: the first
+ * is inserted among the others, sorted.
+ *)
+(* List.Plus.sort.insertion.under *)
+(* [\forall {A : \Universe}, (A -> A -> \Bool) -> \List.Plus[A] -> \List.Plus[A]] *)
+Definition under := \fun {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.Plus[A]) .
+  insert_list ordering (head x) (List.sort.insertion.under ordering (tail x)).
+
+End insertion. (* List.Plus.sort.insertion *)
+
+(* The elements of [x] put in order by insertion sort, by the order of the elements. *)
+(* List.Plus.sort.insertion *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> \List.Plus[A] -> \List.Plus[A]]
+ *)
+Definition insertion
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : \List.Plus[A]) .
+  sort.insertion.under (\precedes_or_equal_to) x.
+
+Module merge. (* List.Plus.sort.merge *)
+
+(* The elements of [x], in any order, put in order by merge sort. The sort of a
+ * list that holds an element holds one, so the branch of [ [] ] is there only
+ * for the [match] to be total.
+ *)
+(* List.Plus.sort.merge.under *)
+(* [\forall {A : \Universe}, (A -> A -> \Bool) -> \List.Plus[A] -> \List.Plus[A]] *)
+Definition under := \fun {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.Plus[A]) .
+  match List.sort.merge.under ordering (x \into \List[A]) with
+  | []%list       => x
+  | (b :: l)%list => prepend_list b l
+  end.
+
+End merge. (* List.Plus.sort.merge *)
+
+(* The elements of [x] put in order by merge sort, by the order of the elements. *)
+(* List.Plus.sort.merge *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> \List.Plus[A] -> \List.Plus[A]]
+ *)
+Definition merge
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : \List.Plus[A]) .
+  sort.merge.under (\precedes_or_equal_to) x.
+
+End sort. (* List.Plus.sort *)
+
+Module precedes. (* List.Plus.precedes *)
+
+(* Whether [x1] precedes [x2] lexicographically under [ordering], read on the lists of their
+ * elements.
+ *)
+(* List.Plus.precedes.under *)
+(* [\forall {A : \Universe}, (A -> A -> \Bool) -> \List.Plus[A] -> \List.Plus[A] -> \Bool] *)
+Definition under
+  := \fun {A : \Universe} (ordering : A -> A -> \Bool) (x1 : \List.Plus[A]) (x2 : \List.Plus[A]) .
+  List.precedes.under ordering (x1 \into \List[A]) (x2 \into \List[A]).
+
+End precedes. (* List.Plus.precedes *)
+
+Module distinct. (* List.Plus.distinct *)
+
+(* [a :: x], or [x] itself where it holds an element related to [a]. *)
+(* List.Plus.distinct.insert *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop},
+ *    \Setoid.Decidable R -> A -> \List.Plus[A] -> \List.Plus[A]]
+ *)
+Definition insert
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A)
+      (x : \List.Plus[A]) .
+  match List.test.any (\fun (b : A) . a == b) (x \into \List[A]) with
+  | true  => x
+  | false => a :: x
+  end.
+
+End distinct. (* List.Plus.distinct *)
+
+Module test. (* List.Plus.test *)
+
+(* Whether some element of [x] passes [p]. *)
+(* List.Plus.test.any *)
+(* [\forall {A : \Universe}, (A -> \Bool) -> \List.Plus[A] -> \Bool] *)
+Definition any := \fun {A : \Universe} (p : A -> \Bool) (x : \List.Plus[A]) .
+  List.test.any p (x \into \List[A]).
+
+(* Whether every element of [x] passes [p]. *)
+(* List.Plus.test.all *)
+(* [\forall {A : \Universe}, (A -> \Bool) -> \List.Plus[A] -> \Bool] *)
+Definition all := \fun {A : \Universe} (p : A -> \Bool) (x : \List.Plus[A]) .
+  List.test.all p (x \into \List[A]).
+
+(* Whether no two elements of [x] are related by the equivalence that [==] decides. *)
+(* List.Plus.test.distinct *)
+(* [\forall {A : \Universe} {R : A -> A -> \Prop}, \Setoid.Decidable R -> \List.Plus[A] -> \Bool] *)
+Definition distinct
+  := \fun {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (x : \List.Plus[A]) .
+  List.test.distinct (x \into \List[A]).
+
+(* Whether [x] has at most [n] elements. *)
+(* List.Plus.test.bounded *)
+(* [\forall {A : \Universe}, \Nat0.Fast -> \List.Plus[A] -> \Bool] *)
+Definition bounded := \fun {A : \Universe} (n : \Nat0.Fast) (x : \List.Plus[A]) .
+  List.test.bounded n (x \into \List[A]).
+
+Module sorted. (* List.Plus.test.sorted *)
+
+(* Whether each element of [x] passes [ordering] with the element after it. *)
+(* List.Plus.test.sorted.under *)
+(* [\forall {A : \Universe}, (A -> A -> \Bool) -> \List.Plus[A] -> \Bool] *)
+Definition under := \fun {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.Plus[A]) .
+  List.test.sorted.under ordering (x \into \List[A]).
+
+End sorted. (* List.Plus.test.sorted *)
+
+(* Whether no element of [x] precedes the element before it, by the order of the elements. *)
+(* List.Plus.test.sorted *)
+(* [\forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop},
+ *    Ordered R -> \List.Plus[A] -> \Bool]
+ *)
+Definition sorted
+  := \fun {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : \List.Plus[A]) .
+  List.test.sorted (x \into \List[A]).
+
+End test. (* List.Plus.test *)
 
 Module Law1. (* List.Plus.Law *)
 
@@ -1642,6 +2112,18 @@ Qed.
 
 End case. (* List.Plus.Law.conversion.into.list.case *)
 
+(* The list of [x] is its first element before its tail. *)
+(* List.Plus.Law.conversion.into.list.decomposition *)
+Theorem decomposition
+  : \forall {A : \Universe} (x : \List.Plus[A]),
+      x \into \List[A] = (List.Plus.head x :: List.Plus.tail x)%list.
+Proof.
+  intros A x.
+  match x with | a | a x' end.
+  - quod idem est.
+  - ipso (conversion.into.list.case.recurrence a x').
+Qed.
+
 End list. (* List.Plus.Law.conversion.into.list *)
 
 End into. (* List.Plus.Law.conversion.into *)
@@ -1833,7 +2315,571 @@ Qed.
 
 End get. (* List.Plus.Law.conversion.get *)
 
+(* The list of [prepend_list a l] is [a] before [l]. *)
+(* List.Plus.Law.conversion.prepend_list_conversion *)
+#[local]
+Lemma prepend_list_conversion
+  : \forall {A : \Universe} (a : A) (l : \List[A]),
+      (List.Plus.prepend_list a l) \into \List[A] = (a :: l)%list.
+Proof.
+  intros A a l.
+  lemma onto
+    : \forall (m : \List[A]) (x : \List.Plus[A]),
+        (List.Plus.reverse (List.fold.left (\swap (::)) x m)) \into \List[A]
+        = (((List.Plus.reverse x) \into \List[A]) ++ m)%list.
+  {
+    intro m.
+    match m with | Nil | Cons b (m' by IH) end by List.induction.
+    - intro x.
+      ipso (symm (List.Law.concatenation.right.identity ((List.Plus.reverse x) \into \List[A]))).
+    - intro x.
+      euclid (List.Plus.reverse (List.fold.left (\swap (::)) x (b :: m')%list)) \into \List[A]
+        = (List.Plus.reverse (List.fold.left (\swap (::)) (b :: x)%list_plus m')) \into \List[A]
+            per definitionem
+        = (((List.Plus.reverse (b :: x)%list_plus) \into \List[A]) ++ m')%list
+            per IH (b :: x)%list_plus
+        = (((List.Plus.reverse x ++ Singleton b)%list_plus \into \List[A]) ++ m')%list
+            per reversing.case.recurrence b x
+        = ((((List.Plus.reverse x) \into \List[A]) ++ ((Singleton b) \into \List[A])) ++ m')%list
+            per conversion.distributivity.over.concatenation (List.Plus.reverse x) (Singleton b)
+        = (((List.Plus.reverse x) \into \List[A]) ++ ((b :: []) ++ m'))%list
+            per List.Law.concatenation.associativity
+                  ((List.Plus.reverse x) \into \List[A]) (b :: [])%list m'
+        = (((List.Plus.reverse x) \into \List[A]) ++ (b :: m'))%list
+            per definitionem.
+  }
+  ipso (onto l (Singleton a)).
+Qed.
+
+Module fold. (* List.Plus.Law.conversion.fold *)
+
+(* List.Plus.Law.conversion.fold.left *)
+Theorem left
+  : \forall {A : \Universe} {B : \Universe} (f : B -> A -> B) (z : B) (x : \List.Plus[A]),
+      List.fold.left f z (x \into \List[A]) = List.Plus.fold.left f z x.
+Proof.
+  intros A B f z x.
+  extro z.
+  match x with | a | a x' by IH end by Plus.induction.
+  - intro z.
+    quod idem est.
+  - intro z.
+    euclid List.fold.left f z ((a :: x')%list_plus \into \List[A])
+      = List.fold.left f z (a :: (x' \into \List[A]))%list
+          per conversion.into.list.case.recurrence a x'
+      = List.fold.left f (f z a) (x' \into \List[A])
+          per definitionem
+      = List.Plus.fold.left f (f z a) x'
+          per IH (f z a)
+      = List.Plus.fold.left f z (a :: x')%list_plus
+          per definitionem.
+Qed.
+
+Module left. (* List.Plus.Law.conversion.fold.left *)
+
+(* List.Plus.Law.conversion.fold.left.map *)
+Theorem map
+  : \forall {A : \Universe} {B : \Universe} (plus : B -> B -> B) (z : B) (g : A -> B)
+      (x : \List.Plus[A]),
+      List.fold.left.map plus z g (x \into \List[A]) = List.Plus.fold.left.map plus z g x.
+Proof.
+  intros A B plus z g x.
+  ipso (conversion.fold.left (\fun (acc : B) (a : A) . plus acc (g a)) z x).
+Qed.
+
+End left. (* List.Plus.Law.conversion.fold.left *)
+
+(* List.Plus.Law.conversion.fold.right *)
+Theorem right
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B -> B) (z : B) (x : \List.Plus[A]),
+      List.fold.right f z (x \into \List[A]) = List.Plus.fold.right f z x.
+Proof.
+  intros A B f z x.
+  euclid List.fold.right f z (x \into \List[A])
+    = List.fold.left (\swap f) z
+        (List.reverse (List.reverse (List.Plus.fold.left (\swap (::)%list) []%list x)))
+        per definitionem
+    = List.fold.left (\swap f) z (List.Plus.fold.left (\swap (::)%list) []%list x)
+        per List.Law.reversing.involution (List.Plus.fold.left (\swap (::)%list) []%list x)
+    = List.Plus.fold.right f z x
+        per definitionem.
+Qed.
+
+End fold. (* List.Plus.Law.conversion.fold *)
+
+(* List.Plus.Law.conversion.map *)
+Theorem map
+  : \forall {A : \Universe} {B : \Universe} (f : A -> B) (x : \List.Plus[A]),
+      (f \map x) \into \List[B] = f \map (x \into \List[A]).
+Proof.
+  intros A B f x.
+  match x with | a | a x' by IH end by Plus.induction.
+  - quod idem est.
+  - euclid (f \map (a :: x')%list_plus) \into \List[B]
+      = (f a :: (f \map x'))%list_plus \into \List[B]
+          per mapping.case.recurrence f a x'
+      = (f a :: ((f \map x') \into \List[B]))%list
+          per conversion.into.list.case.recurrence (f a) (f \map x')
+      = (f a :: (f \map (x' \into \List[A])))%list
+          per IH
+      = f \map (a :: (x' \into \List[A]))%list
+          per List.Law.mapping.case.recurrence f a (x' \into \List[A])
+      = f \map ((a :: x')%list_plus \into \List[A])
+          per conversion.into.list.case.recurrence a x'.
+Qed.
+
+(* List.Plus.Law.conversion.append *)
+Theorem append
+  : \forall {A : \Universe} (a : A) (x : \List.Plus[A]),
+      (List.Plus.append a x) \into \List[A] = List.append a (x \into \List[A]).
+Proof.
+  intros A a x.
+  ipso (conversion.distributivity.over.concatenation x (Singleton a)).
+Qed.
+
+(* List.Plus.Law.conversion.repeat *)
+Theorem repeat
+  : \forall {A : \Universe} (n : \Nat.Fast) (a : A),
+      (List.Plus.repeat n a) \into \List[A] = List.repeat (n \into \Nat0.Fast) a.
+Proof.
+  intros A n a.
+  lemma front
+    : \forall (k : \Nat), \forsome (u : \List[A]), List.repeat.nat k a = (a :: u)%list.
+  {
+    intro k.
+    match k with | One | Successor k' end.
+    - exists []%list.
+      quod idem est.
+    - exists (List.repeat.nat k' a).
+      ipso (List.Law.repeating.nat.case.recurrence k' a).
+  }
+  match (front (n \into \Nat)) : Exists with | introduction u e end.
+  let proof e' := trans (List.Law.repeating.specification n a), e.
+  unfold List.Plus.repeat in |- *.
+  leibniz e' in |- *.
+  ipso (conversion.prepend_list_conversion a u).
+Qed.
+
+Module zip. (* List.Plus.Law.conversion.zip *)
+
+(* List.Plus.Law.conversion.zip.f *)
+Theorem f
+  : \forall {A : \Universe} {B : \Universe} {C : \Universe} (g : A -> B -> C) (x1 : \List.Plus[A])
+      (x2 : \List.Plus[B]),
+      (List.Plus.zip.f g x1 x2) \into \List[C]
+      = List.zip.f g (x1 \into \List[A]) (x2 \into \List[B]).
+Proof.
+  intros A B C g x1 x2.
+  unfold List.Plus.zip.f in |- *.
+  leibniz
+    -> (conversion.into.list.decomposition x1),
+    -> (conversion.into.list.decomposition x2)
+    in |- *.
+  leibniz (List.Law.zipping.f.case.recurrence g (List.Plus.head x1) (List.Plus.head x2) (List.Plus.tail x1) (List.Plus.tail x2)) in |- *.
+  ipso (conversion.prepend_list_conversion _ _).
+Qed.
+
+End zip. (* List.Plus.Law.conversion.zip *)
+
+(* List.Plus.Law.conversion.zip *)
+Theorem zip
+  : \forall {A : \Universe} {B : \Universe} (x1 : \List.Plus[A]) (x2 : \List.Plus[B]),
+      (List.Plus.zip x1 x2) \into \List[A \Product B]
+      = List.zip (x1 \into \List[A]) (x2 \into \List[B]).
+Proof.
+  intros A B x1 x2.
+  unfold List.Plus.zip in |- *.
+  leibniz
+    -> (conversion.into.list.decomposition x1),
+    -> (conversion.into.list.decomposition x2)
+    in |- *.
+  leibniz (List.Law.zipping.case.recurrence (List.Plus.head x1) (List.Plus.head x2) (List.Plus.tail x1) (List.Plus.tail x2)) in |- *.
+  ipso (conversion.prepend_list_conversion _ _).
+Qed.
+
+(* List.Plus.Law.conversion.unzip *)
+Theorem unzip
+  : \forall {A : \Universe} {B : \Universe} (x : \List.Plus[A \Product B]),
+      ((\pi_1 (List.Plus.unzip x)) \into \List[A]) \product ((\pi_2 (List.Plus.unzip x)) \into \List[B])
+      = List.unzip (x \into \List[A \Product B]).
+Proof.
+  intros A B x.
+  lemma first
+    : (\pi_1 (List.Plus.unzip x)) \into \List[A] = \pi_1 (List.unzip (x \into \List[A \Product B])).
+  {
+    ipso (conversion.map \pi_1 x).
+  }
+  lemma second
+    : (\pi_2 (List.Plus.unzip x)) \into \List[B] = \pi_2 (List.unzip (x \into \List[A \Product B])).
+  {
+    ipso (conversion.map \pi_2 x).
+  }
+  leibniz
+    -> first,
+    -> second
+    in |- *.
+  quod idem est.
+Qed.
+
+(* List.Plus.Law.conversion.set *)
+Theorem set
+  : \forall {A : \Universe} (i : \Nat0.Fast) (b : A) (x : \List.Plus[A]),
+      (List.Plus.set i b x) \into \List[A] = List.set i b (x \into \List[A]).
+Proof.
+  intros A i b x.
+  leibniz (conversion.into.list.decomposition x) in |- *.
+  match i with | Zero | Positive p end.
+  - leibniz (List.Law.setting.case.base.zero b (List.Plus.head x) (List.Plus.tail x)) in |- *.
+    ipso (conversion.prepend_list_conversion b (List.Plus.tail x)).
+  - leibniz (List.Law.setting.case.recurrence p b (List.Plus.head x) (List.Plus.tail x)) in |- *.
+    ipso (conversion.prepend_list_conversion (List.Plus.head x) _).
+Qed.
+
+(* Over a monoid the sum of a non-empty list is the sum of its list. *)
+(* List.Plus.Law.conversion.sum *)
+Theorem sum
+  : \forall {A : \Universe} {I : Add A A A} {zero : A} {M : Monoid (\add) zero}
+      (x : \List.Plus[A]),
+      List.sum (x \into \List[A]) = List.Plus.sum x.
+Proof.
+  intros A I zero M x.
+  leibniz (conversion.into.list.decomposition x) in |- *.
+  match (Monoid.identity (List.Plus.head x)) with | l _ end.
+  euclid List.sum (List.Plus.head x :: List.Plus.tail x)%list
+    = List.fold.left (\add) (zero \add List.Plus.head x) (List.Plus.tail x)
+        per definitionem
+    = List.fold.left (\add) (List.Plus.head x) (List.Plus.tail x)
+        per l
+    = List.Plus.sum x
+        per definitionem.
+Qed.
+
+(* Over a monoid the product of a non-empty list is the product of its list. *)
+(* List.Plus.Law.conversion.product *)
+Theorem product
+  : \forall {A : \Universe} {I : Mul A A A} {one : A} {M : Monoid (\mul) one}
+      (x : \List.Plus[A]),
+      List.product (x \into \List[A]) = List.Plus.product x.
+Proof.
+  intros A I one M x.
+  leibniz (conversion.into.list.decomposition x) in |- *.
+  match (Monoid.identity (List.Plus.head x)) with | l _ end.
+  euclid List.product (List.Plus.head x :: List.Plus.tail x)%list
+    = List.fold.left (\mul) (one \mul List.Plus.head x) (List.Plus.tail x)
+        per definitionem
+    = List.fold.left (\mul) (List.Plus.head x) (List.Plus.tail x)
+        per l
+    = List.Plus.product x
+        per definitionem.
+Qed.
+
+(* The list of [insert_list ordering a l] is [List.sorted.insert.under ordering a l]. *)
+(* List.Plus.Law.conversion.insert_list_conversion *)
+#[local]
+Lemma insert_list_conversion
+  : \forall {A : \Universe} (ordering : A -> A -> \Bool) (a : A) (l : \List[A]),
+      (List.Plus.insert_list ordering a l) \into \List[A] = List.sorted.insert.under ordering a l.
+Proof.
+  intros A ordering a l.
+  match l with | Nil | Cons b l' end.
+  - quod idem est.
+  - leibniz (List.Law.sorted.insertion.under.case.recurrence ordering a b l') in |- *.
+    unfold List.Plus.insert_list in |- *.
+    match (ordering a b) with | true | false end.
+    + euclid (a :: List.Plus.prepend_list b l')%list_plus \into \List[A]
+        = (a :: ((List.Plus.prepend_list b l') \into \List[A]))%list
+            per conversion.into.list.case.recurrence a (List.Plus.prepend_list b l')
+        = (a :: b :: l')%list
+            per conversion.prepend_list_conversion b l'.
+    + ipso (conversion.prepend_list_conversion b (List.sorted.insert.under ordering a l')).
+Qed.
+
+Module sorted. (* List.Plus.Law.conversion.sorted *)
+
+Module insert. (* List.Plus.Law.conversion.sorted.insert *)
+
+(* List.Plus.Law.conversion.sorted.insert.under *)
+Theorem under
+  : \forall {A : \Universe} (ordering : A -> A -> \Bool) (a : A) (x : \List.Plus[A]),
+      (List.Plus.sorted.insert.under ordering a x) \into \List[A]
+      = List.sorted.insert.under ordering a (x \into \List[A]).
+Proof.
+  intros A ordering a x.
+  ipso (conversion.insert_list_conversion ordering a (x \into \List[A])).
+Qed.
+
+End insert. (* List.Plus.Law.conversion.sorted.insert *)
+
+(* List.Plus.Law.conversion.sorted.insert *)
+Theorem insert
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
+      (x : \List.Plus[A]),
+      (List.Plus.sorted.insert a x) \into \List[A] = List.sorted.insert a (x \into \List[A]).
+Proof.
+  intros A E R O a x.
+  ipso (conversion.sorted.insert.under (\precedes_or_equal_to) a x).
+Qed.
+
+Module merge. (* List.Plus.Law.conversion.sorted.merge *)
+
+(* List.Plus.Law.conversion.sorted.merge.under *)
+Theorem under
+  : \forall {A : \Universe} (ordering : A -> A -> \Bool) (x1 : \List.Plus[A]) (x2 : \List.Plus[A]),
+      (List.Plus.sorted.merge.under ordering x1 x2) \into \List[A]
+      = List.sorted.merge.under ordering (x1 \into \List[A]) (x2 \into \List[A]).
+Proof.
+  intros A ordering x1 x2.
+  unfold List.Plus.sorted.merge.under in |- *.
+  leibniz
+    -> (conversion.into.list.decomposition x1),
+    -> (conversion.into.list.decomposition x2)
+    in |- *.
+  leibniz (List.Law.sorted.merging.under.case.recurrence ordering (List.Plus.head x1) (List.Plus.head x2) (List.Plus.tail x1) (List.Plus.tail x2)) in |- *.
+  match (ordering (List.Plus.head x1) (List.Plus.head x2)) with | true | false end.
+  - ipso (conversion.prepend_list_conversion (List.Plus.head x1) _).
+  - ipso (conversion.prepend_list_conversion (List.Plus.head x2) _).
+Qed.
+
+End merge. (* List.Plus.Law.conversion.sorted.merge *)
+
+(* List.Plus.Law.conversion.sorted.merge *)
+Theorem merge
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x1 : \List.Plus[A]) (x2 : \List.Plus[A]),
+      (List.Plus.sorted.merge x1 x2) \into \List[A]
+      = List.sorted.merge (x1 \into \List[A]) (x2 \into \List[A]).
+Proof.
+  intros A E R O x1 x2.
+  ipso (conversion.sorted.merge.under (\precedes_or_equal_to) x1 x2).
+Qed.
+
+(* List.Plus.Law.conversion.sorted.insert_if_absent *)
+Theorem insert_if_absent
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R} (a : A)
+      (x : \List.Plus[A]),
+      (List.Plus.sorted.insert_if_absent a x) \into \List[A]
+      = List.sorted.insert_if_absent a (x \into \List[A]).
+Proof.
+  intros A E R O a x.
+  unfold List.Plus.sorted.insert_if_absent in |- *.
+  leibniz (conversion.into.list.decomposition x) in |- *.
+  leibniz (List.Law.sorted.insert_if_absent.case.recurrence a (List.Plus.head x) (List.Plus.tail x)) in |- *.
+  match (a <=> List.Plus.head x) with | Less | Equal | Greater end.
+  - euclid (a :: x)%list_plus \into \List[A]
+      = (a :: (x \into \List[A]))%list
+          per conversion.into.list.case.recurrence a x
+      = (a :: List.Plus.head x :: List.Plus.tail x)%list
+          per conversion.into.list.decomposition x.
+  - ipso (conversion.into.list.decomposition x).
+  - ipso (conversion.prepend_list_conversion (List.Plus.head x) _).
+Qed.
+
+(* List.Plus.Law.conversion.sorted.union *)
+Theorem union
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x1 : \List.Plus[A]) (x2 : \List.Plus[A]),
+      (List.Plus.sorted.union x1 x2) \into \List[A]
+      = List.sorted.union (x1 \into \List[A]) (x2 \into \List[A]).
+Proof.
+  intros A E R O x1 x2.
+  unfold List.Plus.sorted.union in |- *.
+  leibniz
+    -> (conversion.into.list.decomposition x1),
+    -> (conversion.into.list.decomposition x2)
+    in |- *.
+  leibniz (List.Law.sorted.union.case.recurrence (List.Plus.head x1) (List.Plus.head x2) (List.Plus.tail x1) (List.Plus.tail x2)) in |- *.
+  match (List.Plus.head x1 <=> List.Plus.head x2) with | Less | Equal | Greater end.
+  - ipso (conversion.prepend_list_conversion (List.Plus.head x1) _).
+  - ipso (conversion.prepend_list_conversion (List.Plus.head x1) _).
+  - ipso (conversion.prepend_list_conversion (List.Plus.head x2) _).
+Qed.
+
+(* List.Plus.Law.conversion.sorted.deduplicate *)
+Theorem deduplicate
+  : \forall {A : \Universe} {E : Comparable A} (x : \List.Plus[A]),
+      (List.Plus.sorted.deduplicate x) \into \List[A]
+      = List.sorted.deduplicate (x \into \List[A]).
+Proof.
+  intros A E x.
+  unfold List.Plus.sorted.deduplicate in |- *.
+  leibniz (conversion.into.list.decomposition x) in |- *.
+  match (List.Law.sorted.deduplication.head (List.Plus.head x) (List.Plus.tail x)) : Exists with
+  | introduction u e
+  end.
+  leibniz e in |- *.
+  ipso (conversion.prepend_list_conversion (List.Plus.head x) u).
+Qed.
+
+End sorted. (* List.Plus.Law.conversion.sorted *)
+
+Module sort. (* List.Plus.Law.conversion.sort *)
+
+Module insertion. (* List.Plus.Law.conversion.sort.insertion *)
+
+(* List.Plus.Law.conversion.sort.insertion.under *)
+Theorem under
+  : \forall {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.Plus[A]),
+      (List.Plus.sort.insertion.under ordering x) \into \List[A]
+      = List.sort.insertion.under ordering (x \into \List[A]).
+Proof.
+  intros A ordering x.
+  unfold List.Plus.sort.insertion.under in |- *.
+  leibniz (conversion.into.list.decomposition x) in |- *.
+  leibniz (List.Law.sorting.insertion.under.case.recurrence ordering (List.Plus.head x) (List.Plus.tail x)) in |- *.
+  ipso
+    (conversion.insert_list_conversion ordering (List.Plus.head x)
+      (List.sort.insertion.under ordering (List.Plus.tail x))).
+Qed.
+
+End insertion. (* List.Plus.Law.conversion.sort.insertion *)
+
+(* List.Plus.Law.conversion.sort.insertion *)
+Theorem insertion
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : \List.Plus[A]),
+      (List.Plus.sort.insertion x) \into \List[A] = List.sort.insertion (x \into \List[A]).
+Proof.
+  intros A E R O x.
+  ipso (conversion.sort.insertion.under (\precedes_or_equal_to) x).
+Qed.
+
+Module merge. (* List.Plus.Law.conversion.sort.merge *)
+
+(* List.Plus.Law.conversion.sort.merge.under *)
+Theorem under
+  : \forall {A : \Universe} (ordering : A -> A -> \Bool) (x : \List.Plus[A]),
+      (List.Plus.sort.merge.under ordering x) \into \List[A]
+      = List.sort.merge.under ordering (x \into \List[A]).
+Proof.
+  intros A ordering x.
+  unfold List.Plus.sort.merge.under in |- *.
+  lemma member
+    : List.Proposition.BelongsTo (List.Plus.head x)
+        (List.sort.merge.under ordering (x \into \List[A])).
+  {
+    lemma facto : List.Proposition.BelongsTo (List.Plus.head x) (x \into \List[A]).
+    {
+      leibniz (conversion.into.list.decomposition x) in |- *.
+      leibniz (List.Law.membership.case.recurrence (List.Plus.head x) (List.Plus.head x) (List.Plus.tail x)) in |- *.
+      ipso ((refl (List.Plus.head x)) \disj _).
+    }
+    ipso
+      (List.Law.sorting.merge.under.backward.preservation.membership ordering (List.Plus.head x)
+        (x \into \List[A]) facto).
+  }
+  match (List.sort.merge.under ordering (x \into \List[A])) with | Nil | Cons b l end.
+  - ex member quodlibet.
+  - ipso (conversion.prepend_list_conversion b l).
+Qed.
+
+End merge. (* List.Plus.Law.conversion.sort.merge *)
+
+(* List.Plus.Law.conversion.sort.merge *)
+Theorem merge
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : \List.Plus[A]),
+      (List.Plus.sort.merge x) \into \List[A] = List.sort.merge (x \into \List[A]).
+Proof.
+  intros A E R O x.
+  ipso (conversion.sort.merge.under (\precedes_or_equal_to) x).
+Qed.
+
+End sort. (* List.Plus.Law.conversion.sort *)
+
+Module distinct. (* List.Plus.Law.conversion.distinct *)
+
+(* List.Plus.Law.conversion.distinct.insert *)
+Theorem insert
+  : \forall {A : \Universe} {R : A -> A -> \Prop} {D : \Setoid.Decidable R} (a : A)
+      (x : \List.Plus[A]),
+      (List.Plus.distinct.insert a x) \into \List[A] = List.distinct.insert a (x \into \List[A]).
+Proof.
+  intros A R D a x.
+  unfold List.Plus.distinct.insert, List.distinct.insert in |- *.
+  match (List.test.any (\fun (b : A) . a == b) (x \into \List[A])) with | true | false end.
+  - quod idem est.
+  - ipso (conversion.into.list.case.recurrence a x).
+Qed.
+
+End distinct. (* List.Plus.Law.conversion.distinct *)
+
 End conversion. (* List.Plus.Law.conversion *)
+
+Module bounded. (* List.Plus.Law.bounded *)
+
+(* List.Plus.Law.bounded.reflection *)
+Theorem reflection
+  : \forall {A : \Universe} (n : \Nat0.Fast) (x : \List.Plus[A]),
+      List.Plus.test.bounded n x = true \Biconditional Proposition.Bounded (n \into \Nat0) x.
+Proof.
+  intros A n x.
+  ipso (List.Law.bounded.reflection n (x \into \List[A])).
+Qed.
+
+End bounded. (* List.Plus.Law.bounded *)
+
+Module quantification. (* List.Plus.Law.quantification *)
+
+Module all. (* List.Plus.Law.quantification.all *)
+
+(* List.Plus.Law.quantification.all.reflection *)
+Theorem reflection
+  : \forall {A : \Universe} (p : A -> \Bool) (x : \List.Plus[A]),
+      List.Plus.test.all p x = true
+      \Biconditional Proposition.All (\fun (a : A) . p a = true) x.
+Proof.
+  intros A p x.
+  ipso (List.Law.quantification.all.reflection p (x \into \List[A])).
+Qed.
+
+End all. (* List.Plus.Law.quantification.all *)
+
+Module any. (* List.Plus.Law.quantification.any *)
+
+(* List.Plus.Law.quantification.any.reflection *)
+Theorem reflection
+  : \forall {A : \Universe} (p : A -> \Bool) (x : \List.Plus[A]),
+      List.Plus.test.any p x = true
+      \Biconditional Proposition.Any (\fun (a : A) . p a = true) x.
+Proof.
+  intros A p x.
+  ipso (List.Law.quantification.any.reflection p (x \into \List[A])).
+Qed.
+
+End any. (* List.Plus.Law.quantification.any *)
+
+End quantification. (* List.Plus.Law.quantification *)
+
+Module sortedness. (* List.Plus.Law.sortedness *)
+
+Module under. (* List.Plus.Law.sortedness.under *)
+
+(* List.Plus.Law.sortedness.under.reflection *)
+Theorem reflection
+  : \forall {A : \Universe} {ordering : A -> A -> \Bool},
+      (\forall (a : A) (b : A) (c : A),
+          ordering a b = true -> ordering b c = true -> ordering a c = true) ->
+      \forall (x : \List.Plus[A]),
+        List.Plus.test.sorted.under ordering x = true
+        \Biconditional Proposition.Sorted (\fun (a : A) (b : A) . ordering a b = true) x.
+Proof.
+  intros A ordering transitive x.
+  ipso (List.Law.sortedness.under.reflection transitive (x \into \List[A])).
+Qed.
+
+End under. (* List.Plus.Law.sortedness.under *)
+
+(* List.Plus.Law.sortedness.reflection *)
+Theorem reflection
+  : \forall {A : \Universe} {E : Comparable A} {R : A -> A -> \Prop} {O : Ordered R}
+      (x : \List.Plus[A]),
+      List.Plus.test.sorted x = true \Biconditional Proposition.Sorted (Closure.Reflexive R) x.
+Proof.
+  intros A E R O x.
+  ipso (List.Law.sortedness.reflection (x \into \List[A])).
+Qed.
+
+End sortedness. (* List.Plus.Law.sortedness *)
 
 Module order. (* List.Plus.Law.order *)
 

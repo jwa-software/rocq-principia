@@ -7338,3 +7338,335 @@ Example types_collection_all_delivers_list_sorted_deduplication_head
   : forall (A : Type) (E : Comparable A) (b : A) (t : List A),
       forsome (u : List A), List.sorted.deduplicate (b :: t)%list = (b :: u)%list
   := @List.Law.sorted.deduplication.head.
+
+Example types_collection_all_computes_list_plus_fold_right
+  : List.Plus.fold.right (fun (a : Nat0) (r : List Nat0) . (a :: r)%list) []%list
+      (3%n0 :: 1%n0 :: [2%n0])%list_plus
+    = (3%n0 :: 1%n0 :: 2%n0 :: [])%list
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_list_plus_fold_left_map
+  : List.Plus.fold.left.map Nat0.add 0%n0 (Nat0.mul 10%n0) (3%n0 :: 1%n0 :: [2%n0])%list_plus
+    = 60%n0
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_list_plus_tail
+  : List.Plus.tail (5%n0 :: 6%n0 :: [7%n0])%list_plus = (6%n0 :: 7%n0 :: [])%list
+    /\ List.Plus.tail [5%n0]%list_plus = []%list
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_plus_initial
+  : List.Plus.initial (5%n0 :: 6%n0 :: [7%n0])%list_plus = (5%n0 :: 6%n0 :: [])%list
+    /\ List.Plus.initial [5%n0]%list_plus = []%list
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_plus_prepend_append
+  : List.Plus.prepend 4%n0 (5%n0 :: [6%n0])%list_plus = (4%n0 :: 5%n0 :: [6%n0])%list_plus
+    /\ List.Plus.append 7%n0 (5%n0 :: [6%n0])%list_plus = (5%n0 :: 6%n0 :: [7%n0])%list_plus
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_plus_repeat
+  : List.Plus.repeat 3%nat_fast_decimal 7%n0 = (7%n0 :: 7%n0 :: [7%n0])%list_plus
+    /\ List.Plus.repeat 1%nat_fast_decimal 7%n0 = [7%n0]%list_plus
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_plus_zip
+  : List.Plus.zip (5%n0 :: 6%n0 :: [7%n0])%list_plus (true :: [false])%list_plus
+    = ((5%n0 \product true) :: [6%n0 \product false])%list_plus
+    /\ List.Plus.zip.f Nat0.add (5%n0 :: 6%n0 :: [7%n0])%list_plus (3%n0 :: 1%n0 :: [2%n0])%list_plus
+       = (8%n0 :: 7%n0 :: [9%n0])%list_plus
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_plus_unzip
+  : List.Plus.unzip ((5%n0 \product true) :: [6%n0 \product false])%list_plus
+    = ((5%n0 :: [6%n0])%list_plus \product (true :: [false])%list_plus)
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_list_plus_filter_partition
+  : List.Plus.filter (Nat0.less_than 5%n0) (5%n0 :: 6%n0 :: [7%n0])%list_plus
+    = (6%n0 :: 7%n0 :: [])%list
+    /\ List.Plus.filter (Nat0.less_than 9%n0) (5%n0 :: 6%n0 :: [7%n0])%list_plus = []%list
+    /\ List.Plus.partition (Nat0.less_than 5%n0) (5%n0 :: 6%n0 :: [7%n0])%list_plus
+       = ((6%n0 :: 7%n0 :: [])%list \product (5%n0 :: [])%list)
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_plus_get_set_remove
+  : List.Plus.get 1%nat0_fast_decimal (5%n0 :: 6%n0 :: [7%n0])%list_plus = Some 6%n0
+    /\ List.Plus.get 3%nat0_fast_decimal (5%n0 :: 6%n0 :: [7%n0])%list_plus = None
+    /\ List.Plus.set 1%nat0_fast_decimal 9%n0 (5%n0 :: 6%n0 :: [7%n0])%list_plus
+       = (5%n0 :: 9%n0 :: [7%n0])%list_plus
+    /\ List.Plus.set 0%nat0_fast_decimal 9%n0 (5%n0 :: 6%n0 :: [7%n0])%list_plus
+       = (9%n0 :: 6%n0 :: [7%n0])%list_plus
+    /\ List.Plus.set 3%nat0_fast_decimal 9%n0 (5%n0 :: 6%n0 :: [7%n0])%list_plus
+       = (5%n0 :: 6%n0 :: [7%n0])%list_plus
+    /\ List.Plus.remove 1%nat0_fast_decimal (5%n0 :: 6%n0 :: [7%n0])%list_plus
+       = (5%n0 :: 7%n0 :: [])%list
+    /\ List.Plus.remove 0%nat0_fast_decimal [5%n0]%list_plus = []%list
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_plus_take_drop_split
+  : List.Plus.take 2%nat0_fast_decimal (5%n0 :: 6%n0 :: [7%n0])%list_plus = (5%n0 :: 6%n0 :: [])%list
+    /\ List.Plus.take 0%nat0_fast_decimal (5%n0 :: 6%n0 :: [7%n0])%list_plus = []%list
+    /\ List.Plus.take.while (fun (n : Nat0) . Nat0.less_than n 7%n0) (5%n0 :: 6%n0 :: [7%n0])%list_plus
+       = (5%n0 :: 6%n0 :: [])%list
+    /\ List.Plus.drop 2%nat0_fast_decimal (5%n0 :: 6%n0 :: [7%n0])%list_plus = (7%n0 :: [])%list
+    /\ List.Plus.drop.while (fun (n : Nat0) . Nat0.less_than n 7%n0) (5%n0 :: 6%n0 :: [7%n0])%list_plus
+       = (7%n0 :: [])%list
+    /\ List.Plus.split 1%nat0_fast_decimal (5%n0 :: 6%n0 :: [7%n0])%list_plus
+       = ((5%n0 :: [])%list \product (6%n0 :: 7%n0 :: [])%list)
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_plus_count_sum_product
+  : List.Plus.count (fun (n : Nat0) . Nat0.less_than n 7%n0) (5%n0 :: 6%n0 :: [7%n0])%list_plus
+    = 2%nat0_fast_decimal
+    /\ List.Plus.sum (1%nat0_fast_decimal :: 2%nat0_fast_decimal :: [3%nat0_fast_decimal])%list_plus
+       = 6%nat0_fast_decimal
+    /\ List.Plus.product (2%nat0_fast_decimal :: 3%nat0_fast_decimal :: [4%nat0_fast_decimal])%list_plus
+       = 24%nat0_fast_decimal
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_plus_sorted_insert
+  : List.Plus.sorted.insert 6%n0 (5%n0 :: 6%n0 :: [7%n0])%list_plus
+    = (5%n0 :: 6%n0 :: 6%n0 :: [7%n0])%list_plus
+    /\ List.Plus.sorted.insert 4%n0 (5%n0 :: [6%n0])%list_plus = (4%n0 :: 5%n0 :: [6%n0])%list_plus
+    /\ List.Plus.sorted.insert 9%n0 [5%n0]%list_plus = (5%n0 :: [9%n0])%list_plus
+    /\ List.Plus.sorted.insert.under (fun (a : Nat0) (b : Nat0) . b \precedes_or_equal_to a) 6%n0
+         (7%n0 :: [5%n0])%list_plus
+       = (7%n0 :: 6%n0 :: [5%n0])%list_plus
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_plus_sorted_merge
+  : List.Plus.sorted.merge (1%n0 :: [4%n0])%list_plus (2%n0 :: [3%n0])%list_plus
+    = (1%n0 :: 2%n0 :: 3%n0 :: [4%n0])%list_plus
+    /\ List.Plus.sorted.merge.under (fun (a : Nat0) (b : Nat0) . b \precedes_or_equal_to a)
+         (4%n0 :: [1%n0])%list_plus (3%n0 :: [2%n0])%list_plus
+       = (4%n0 :: 3%n0 :: 2%n0 :: [1%n0])%list_plus
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_plus_sorted_set
+  : List.Plus.sorted.insert_if_absent 6%n0 (5%n0 :: 6%n0 :: [7%n0])%list_plus
+    = (5%n0 :: 6%n0 :: [7%n0])%list_plus
+    /\ List.Plus.sorted.insert_if_absent 4%n0 (5%n0 :: [6%n0])%list_plus
+       = (4%n0 :: 5%n0 :: [6%n0])%list_plus
+    /\ List.Plus.sorted.insert_if_absent 8%n0 (5%n0 :: [6%n0])%list_plus
+       = (5%n0 :: 6%n0 :: [8%n0])%list_plus
+    /\ List.Plus.sorted.remove 6%n0 (5%n0 :: 6%n0 :: [7%n0])%list_plus = (5%n0 :: 7%n0 :: [])%list
+    /\ List.Plus.sorted.remove 5%n0 [5%n0]%list_plus = []%list
+    /\ List.Plus.sorted.union (1%n0 :: [3%n0])%list_plus (2%n0 :: [3%n0])%list_plus
+       = (1%n0 :: 2%n0 :: [3%n0])%list_plus
+    /\ List.Plus.sorted.intersection (1%n0 :: [3%n0])%list_plus (2%n0 :: [3%n0])%list_plus
+       = (3%n0 :: [])%list
+    /\ List.Plus.sorted.difference (1%n0 :: [3%n0])%list_plus (2%n0 :: [3%n0])%list_plus
+       = (1%n0 :: [])%list
+    /\ List.Plus.sorted.deduplicate (1%n0 :: 1%n0 :: 2%n0 :: [2%n0])%list_plus
+       = (1%n0 :: [2%n0])%list_plus
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_plus_sort
+  : List.Plus.sort.insertion (3%n0 :: 1%n0 :: [2%n0])%list_plus = (1%n0 :: 2%n0 :: [3%n0])%list_plus
+    /\ List.Plus.sort.merge (3%n0 :: 1%n0 :: [2%n0])%list_plus = (1%n0 :: 2%n0 :: [3%n0])%list_plus
+    /\ List.Plus.sort.insertion.under (fun (a : Nat0) (b : Nat0) . b \precedes_or_equal_to a)
+         (3%n0 :: 1%n0 :: [2%n0])%list_plus
+       = (3%n0 :: 2%n0 :: [1%n0])%list_plus
+    /\ List.Plus.sort.merge.under (fun (a : Nat0) (b : Nat0) . b \precedes_or_equal_to a)
+         (1%n0 :: 3%n0 :: [2%n0])%list_plus
+       = (3%n0 :: 2%n0 :: [1%n0])%list_plus
+    /\ List.Plus.sort.merge [5%n0]%list_plus = [5%n0]%list_plus
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_plus_precedes_under
+  : List.Plus.precedes.under (fun (a : Nat0) (b : Nat0) . a \precedes_or_equal_to b) (1%n0 :: [2%n0])%list_plus
+      (1%n0 :: 2%n0 :: [0%n0])%list_plus
+    = true
+  := Identity.reflexivity _.
+
+Example types_collection_all_computes_list_plus_distinct_insert
+  : List.Plus.distinct.insert 6%n0 (5%n0 :: 6%n0 :: [7%n0])%list_plus
+    = (5%n0 :: 6%n0 :: [7%n0])%list_plus
+    /\ List.Plus.distinct.insert 9%n0 (5%n0 :: [6%n0])%list_plus = (9%n0 :: 5%n0 :: [6%n0])%list_plus
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _).
+
+Example types_collection_all_computes_list_plus_test
+  : List.Plus.test.any (Nat0.less_than 6%n0) (5%n0 :: 6%n0 :: [7%n0])%list_plus = true
+    /\ List.Plus.test.all (Nat0.less_than 6%n0) (5%n0 :: 6%n0 :: [7%n0])%list_plus = false
+    /\ List.Plus.test.all (Nat0.less_than 4%n0) (5%n0 :: 6%n0 :: [7%n0])%list_plus = true
+    /\ List.Plus.test.distinct (5%n0 :: 6%n0 :: [7%n0])%list_plus = true
+    /\ List.Plus.test.distinct (5%n0 :: [5%n0])%list_plus = false
+    /\ List.Plus.test.bounded 3%nat0_fast_decimal (5%n0 :: 6%n0 :: [7%n0])%list_plus = true
+    /\ List.Plus.test.bounded 2%nat0_fast_decimal (5%n0 :: 6%n0 :: [7%n0])%list_plus = false
+    /\ List.Plus.test.sorted (5%n0 :: 6%n0 :: [6%n0])%list_plus = true
+    /\ List.Plus.test.sorted (3%n0 :: 1%n0 :: [2%n0])%list_plus = false
+    /\ List.Plus.test.sorted.under Nat0.less_than (5%n0 :: 6%n0 :: [6%n0])%list_plus = false
+  := (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _) \conj (Identity.reflexivity _) \conj (Identity.reflexivity _)
+     \conj (Identity.reflexivity _).
+
+Example types_collection_all_delivers_list_plus_propositions
+  : forall (A : Type) (P : A -> Prop) (R : A -> A -> Prop) (n : Nat0) (x : List+ A),
+      (List.Plus.Proposition.Any P x <-> List.Proposition.Any P (x \into \List[A]))
+      /\ (List.Plus.Proposition.All P x <-> List.Proposition.All P (x \into \List[A]))
+      /\ (List.Plus.Proposition.Sorted R x <-> List.Proposition.Sorted R (x \into \List[A]))
+      /\ (List.Plus.Proposition.Bounded n x <-> List.Proposition.Bounded n (x \into \List[A]))
+  := fun (A : Type) (P : A -> Prop) (R : A -> A -> Prop) (n : Nat0) (x : List+ A) .
+       (Biconditional.Law.reflexivity _) \conj (Biconditional.Law.reflexivity _)
+       \conj (Biconditional.Law.reflexivity _) \conj (Biconditional.Law.reflexivity _).
+
+Example types_collection_all_delivers_list_plus_conversion_into_list_decomposition
+  : forall (A : Type) (x : List+ A),
+      x \into \List[A] = (List.Plus.head x :: List.Plus.tail x)%list
+  := @List.Plus.Law.conversion.into.list.decomposition.
+
+Example types_collection_all_delivers_list_plus_conversion_fold
+  : forall (A : Type) (B : Type) (x : List+ A),
+      (forall (f : B -> A -> B) (z : B),
+         List.fold.left f z (x \into \List[A]) = List.Plus.fold.left f z x)
+      /\ (forall (f : A -> B -> B) (z : B),
+            List.fold.right f z (x \into \List[A]) = List.Plus.fold.right f z x)
+      /\ (forall (plus : B -> B -> B) (z : B) (g : A -> B),
+            List.fold.left.map plus z g (x \into \List[A]) = List.Plus.fold.left.map plus z g x)
+  := fun (A : Type) (B : Type) (x : List+ A) .
+       (fun (f : B -> A -> B) (z : B) . List.Plus.Law.conversion.fold.left f z x)
+       \conj (fun (f : A -> B -> B) (z : B) . List.Plus.Law.conversion.fold.right f z x)
+       \conj (fun (plus : B -> B -> B) (z : B) (g : A -> B) .
+                List.Plus.Law.conversion.fold.left.map plus z g x).
+
+Example types_collection_all_delivers_list_plus_conversion_map
+  : forall (A : Type) (B : Type) (f : A -> B) (x : List+ A),
+      (f \map x) \into \List[B] = f \map (x \into \List[A])
+  := @List.Plus.Law.conversion.map.
+
+Example types_collection_all_delivers_list_plus_conversion_append
+  : forall (A : Type) (a : A) (x : List+ A),
+      (List.Plus.append a x) \into \List[A] = List.append a (x \into \List[A])
+  := @List.Plus.Law.conversion.append.
+
+Example types_collection_all_delivers_list_plus_conversion_repeat
+  : forall (A : Type) (n : Nat.Fast) (a : A),
+      (List.Plus.repeat n a) \into \List[A] = List.repeat (n \into Nat0.Fast) a
+  := @List.Plus.Law.conversion.repeat.
+
+Example types_collection_all_delivers_list_plus_conversion_zip
+  : forall (A : Type) (B : Type) (x1 : List+ A) (x2 : List+ B),
+      (List.Plus.zip x1 x2) \into \List[A \Product B]
+      = List.zip (x1 \into \List[A]) (x2 \into \List[B])
+  := @List.Plus.Law.conversion.zip.
+
+Example types_collection_all_delivers_list_plus_conversion_zip_f
+  : forall (A : Type) (B : Type) (C : Type) (g : A -> B -> C) (x1 : List+ A) (x2 : List+ B),
+      (List.Plus.zip.f g x1 x2) \into \List[C]
+      = List.zip.f g (x1 \into \List[A]) (x2 \into \List[B])
+  := @List.Plus.Law.conversion.zip.f.
+
+Example types_collection_all_delivers_list_plus_conversion_unzip
+  : forall (A : Type) (B : Type) (x : List+ (A \Product B)),
+      ((\pi_1 (List.Plus.unzip x)) \into \List[A]) \product ((\pi_2 (List.Plus.unzip x)) \into \List[B])
+      = List.unzip (x \into \List[A \Product B])
+  := @List.Plus.Law.conversion.unzip.
+
+Example types_collection_all_delivers_list_plus_conversion_set
+  : forall (A : Type) (i : Nat0.Fast) (b : A) (x : List+ A),
+      (List.Plus.set i b x) \into \List[A] = List.set i b (x \into \List[A])
+  := @List.Plus.Law.conversion.set.
+
+Example types_collection_all_delivers_list_plus_conversion_sum_product
+  : forall (x : List+ Nat0.Fast),
+      List.sum (x \into \List[Nat0.Fast]) = List.Plus.sum x
+      /\ List.product (x \into \List[Nat0.Fast]) = List.Plus.product x
+  := fun (x : List+ Nat0.Fast) .
+       (List.Plus.Law.conversion.sum x) \conj (List.Plus.Law.conversion.product x).
+
+Example types_collection_all_delivers_list_plus_conversion_sorted_insert
+  : forall (a : Nat0) (x : List+ Nat0),
+      (forall (ordering : Nat0 -> Nat0 -> Bool),
+         (List.Plus.sorted.insert.under ordering a x) \into \List[Nat0]
+         = List.sorted.insert.under ordering a (x \into \List[Nat0]))
+      /\ (List.Plus.sorted.insert a x) \into \List[Nat0] = List.sorted.insert a (x \into \List[Nat0])
+  := fun (a : Nat0) (x : List+ Nat0) .
+       (fun (ordering : Nat0 -> Nat0 -> Bool) .
+          List.Plus.Law.conversion.sorted.insert.under ordering a x)
+       \conj (List.Plus.Law.conversion.sorted.insert a x).
+
+Example types_collection_all_delivers_list_plus_conversion_sorted_merge
+  : forall (x1 : List+ Nat0) (x2 : List+ Nat0),
+      (forall (ordering : Nat0 -> Nat0 -> Bool),
+         (List.Plus.sorted.merge.under ordering x1 x2) \into \List[Nat0]
+         = List.sorted.merge.under ordering (x1 \into \List[Nat0]) (x2 \into \List[Nat0]))
+      /\ (List.Plus.sorted.merge x1 x2) \into \List[Nat0]
+         = List.sorted.merge (x1 \into \List[Nat0]) (x2 \into \List[Nat0])
+  := fun (x1 : List+ Nat0) (x2 : List+ Nat0) .
+       (fun (ordering : Nat0 -> Nat0 -> Bool) .
+          List.Plus.Law.conversion.sorted.merge.under ordering x1 x2)
+       \conj (List.Plus.Law.conversion.sorted.merge x1 x2).
+
+Example types_collection_all_delivers_list_plus_conversion_sorted_set
+  : forall (a : Nat0) (x1 : List+ Nat0) (x2 : List+ Nat0),
+      (List.Plus.sorted.insert_if_absent a x1) \into \List[Nat0]
+      = List.sorted.insert_if_absent a (x1 \into \List[Nat0])
+      /\ (List.Plus.sorted.union x1 x2) \into \List[Nat0]
+         = List.sorted.union (x1 \into \List[Nat0]) (x2 \into \List[Nat0])
+      /\ (List.Plus.sorted.deduplicate x1) \into \List[Nat0]
+         = List.sorted.deduplicate (x1 \into \List[Nat0])
+  := fun (a : Nat0) (x1 : List+ Nat0) (x2 : List+ Nat0) .
+       (List.Plus.Law.conversion.sorted.insert_if_absent a x1)
+       \conj (List.Plus.Law.conversion.sorted.union x1 x2)
+       \conj (List.Plus.Law.conversion.sorted.deduplicate x1).
+
+Example types_collection_all_delivers_list_plus_conversion_sort
+  : forall (x : List+ Nat0),
+      (forall (ordering : Nat0 -> Nat0 -> Bool),
+         (List.Plus.sort.insertion.under ordering x) \into \List[Nat0]
+         = List.sort.insertion.under ordering (x \into \List[Nat0]))
+      /\ (List.Plus.sort.insertion x) \into \List[Nat0] = List.sort.insertion (x \into \List[Nat0])
+      /\ (forall (ordering : Nat0 -> Nat0 -> Bool),
+            (List.Plus.sort.merge.under ordering x) \into \List[Nat0]
+            = List.sort.merge.under ordering (x \into \List[Nat0]))
+      /\ (List.Plus.sort.merge x) \into \List[Nat0] = List.sort.merge (x \into \List[Nat0])
+  := fun (x : List+ Nat0) .
+       (fun (ordering : Nat0 -> Nat0 -> Bool) . List.Plus.Law.conversion.sort.insertion.under ordering x)
+       \conj (List.Plus.Law.conversion.sort.insertion x)
+       \conj (fun (ordering : Nat0 -> Nat0 -> Bool) .
+                List.Plus.Law.conversion.sort.merge.under ordering x)
+       \conj (List.Plus.Law.conversion.sort.merge x).
+
+Example types_collection_all_delivers_list_plus_conversion_distinct_insert
+  : forall (a : Nat0) (x : List+ Nat0),
+      (List.Plus.distinct.insert a x) \into \List[Nat0] = List.distinct.insert a (x \into \List[Nat0])
+  := List.Plus.Law.conversion.distinct.insert.
+
+Example types_collection_all_delivers_list_plus_bounded_reflection
+  : forall (A : Type) (n : Nat0.Fast) (x : List+ A),
+      List.Plus.test.bounded n x = true <-> List.Plus.Proposition.Bounded (n \into Nat0) x
+  := @List.Plus.Law.bounded.reflection.
+
+Example types_collection_all_delivers_list_plus_quantification_reflection
+  : forall (A : Type) (p : A -> Bool) (x : List+ A),
+      (List.Plus.test.all p x = true
+       <-> List.Plus.Proposition.All (fun (a : A) . p a = true) x)
+      /\ (List.Plus.test.any p x = true
+          <-> List.Plus.Proposition.Any (fun (a : A) . p a = true) x)
+  := fun (A : Type) (p : A -> Bool) (x : List+ A) .
+       (List.Plus.Law.quantification.all.reflection p x)
+       \conj (List.Plus.Law.quantification.any.reflection p x).
+
+Example types_collection_all_delivers_list_plus_sortedness_reflection
+  : forall (x : List+ Nat0),
+      List.Plus.test.sorted x = true
+      <-> List.Plus.Proposition.Sorted (Closure.Reflexive Nat0.Proposition.LessThan) x
+  := List.Plus.Law.sortedness.reflection.
+
+Example types_collection_all_delivers_list_plus_sortedness_under_reflection
+  : forall (A : Type) (ordering : A -> A -> Bool),
+      (forall (a : A) (b : A) (c : A),
+         ordering a b = true -> ordering b c = true -> ordering a c = true) ->
+      forall (x : List+ A),
+        List.Plus.test.sorted.under ordering x = true
+        <-> List.Plus.Proposition.Sorted (fun (a : A) (b : A) . ordering a b = true) x
+  := @List.Plus.Law.sortedness.under.reflection.
