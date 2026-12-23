@@ -12,7 +12,7 @@ A list holds elements in an order and may hold one element twice: the digits of 
 Back to [Collections](../../collections.md).
 
 - **The problem.** A use of a sequence often knows more about it: that it is not empty, that it has exactly `n` elements, or that each place holds a value of its own type. A plain list cannot say so, and every proof that uses it pays with an `Option` or a length checked by hand.
-- **The lists.** `ℒ[A]` is any sequence, `ℒ⁺[A]` one of one element or more, `ℒⁿ[A]` one of exactly `n` elements, and `[A × B × ...]` one whose places each have a type of their own. `ℒ⁺[A]` has a page of its own, [List.Plus](list-plus.md); each of the others has a section below, and the table at the end of this page sets the four side by side.
+- **The lists.** `ℒ[A]` is any sequence, `ℒ⁺[A]` one of one element or more, `ℒⁿ[A]` one of exactly `n` elements, and `[A × B × ...]` one whose places each have a type of their own. `ℒ⁺[A]` and `ℒⁿ[A]` have pages of their own, [List.Plus](list-plus.md) and [List.Fixed](list-fixed.md); the other two have a section each below, and the table at the end of this page sets the four side by side.
 
 ---
 
@@ -180,7 +180,7 @@ The table of each group names the operation, the notation that writes it and the
 | `List.iterator` | N/A | N/A | `∀ (A : 𝒰), Iterator ℒ[A] A` | the walk of a list by `List.head` and `List.pop` |
 | `List.hash.absorb` | N/A | N/A | `∀ (A : 𝒰) (S : 𝒰) (Code : 𝒰) (H : Hasher S Code) (absorber : A -> S -> S) (l : ℒ[A]) (s : S), S` | the elements of `l` read into the state `s` by `absorber`, each after a `1` and the end marked by a `0`: `Hash` on lists |
 | `Hash.digest` | N/A | N/A | `∀ (A : 𝒰) (S : 𝒰) (Code : 𝒰) (H : Hash A) (hasher : Hasher S Code) (l : ℒ[A]), Code` | the code that the hasher of state `S` gives `l` (`Hash`) |
-| `Into.into` | `l \into B` | `l ▷ B` | `∀ (A : 𝒰) (B : 𝒰) (I : Into ℒ[A] B) (l : ℒ[A]), B` | `l` converted into `B`, for each `B` under "The conversions out of a list" below (`Into`) |
+| `Into.into` | `l \into B` | `l ▷ B` | `∀ (A : 𝒰) (B : 𝒰) (I : Into ℒ[A] B) (l : ℒ[A]), B` | `l` converted into `B`, for each `B` that a list converts into: `l ▷ Option ℒⁿ[A]`, a list of the length `n` where `l` has `n` elements (`Into`) |
 
 ### Propositions
 
@@ -220,27 +220,6 @@ Local Open Scope principia_nat0_scope.
 Compute ((1 :: 2 :: []) ++ (3 :: []))%list.        (* 1 :: 2 :: 3 :: [] *)
 Compute List.head (1 :: 2 :: [])%list.              (* Some 1 *)
 Compute List.sort.merge (3 :: 1 :: 2 :: [])%list.   (* 1 :: 2 :: 3 :: [] *)
-```
-
----
-
-## List.Fixed
-
-- **The problem.** The coordinates of a point in three dimensions, a row of a table of fixed width: a list whose length is part of its type, so that a function on it never meets a list of another length.
-- **The type.** `ℒⁿ[A]`, in `theories/Types/Collection/List/Fixed.v`, is empty, `List.Fixed.Nil`, where `n` is `0`, and otherwise an element before a list of one element fewer, `List.Fixed.Cons`. Each constructor carries the proof that `n` fits it (`Nat0.Proposition.Zero n`, `Nat0.Proposition.Positive n`), so a list of another length cannot be built.
-- **The operations.** `f ⊙ x` changes every element and keeps the length. `List.Fixed.get i x` gives the element at place `i`, `None` past the end. `x ▷ ℒ[A]` gives the elements as a `List`, and `l ▷ Option ℒⁿ[A]` answers `None` for a list of any other length. `ξ x` is `n` itself. `==`, `\belongs_to`, `Hash` and `≺` read the list of the elements.
-- **Written as a tuple.** A value is written `(1, 2, 3)%list_fixed`, one element with a comma after it, `(1, )%list_fixed`, and none `( )%list_fixed`; the type fixes the length.
-- **Place by place.** `List.Fixed.repeat n a` holds `n` copies of `a`, and is `η a`: `fs ⊛ xs` applies each function to the element at its place, an `Applicative` that keeps the length.
-- **Proofs.** `match ... by List.Fixed.induction` goes through a list of any length; a `match` takes apart a list of a given length without solving for it.
-- **`Array`** is its name in `theories/Coding/Structure/Array.v`, which names `List.Fixed.repeat` `Array.make` and adds `Array.set i b x`.
-
-```
-From Principia Require Import All.
-
-Local Open Scope principia_nat0_scope.
-
-Compute (1 :: 2 :: [])%list ▷ Option ℒ²[ℕ₀].   (* Some of the list 1, 2 *)
-Compute (1 :: 2 :: [])%list ▷ Option ℒ³[ℕ₀].   (* None *)
 ```
 
 ---
