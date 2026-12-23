@@ -12,7 +12,7 @@ A list holds elements in an order and may hold one element twice: the digits of 
 Back to [Collections](../../collections.md).
 
 - **The problem.** A use of a sequence often knows more about it: that it is not empty, that it has exactly `n` elements, or that each place holds a value of its own type. A plain list cannot say so, and every proof that uses it pays with an `Option` or a length checked by hand.
-- **The lists.** `ℒ[A]` is any sequence, `ℒ⁺[A]` one of one element or more, `ℒⁿ[A]` one of exactly `n` elements, and `[A × B × ...]` one whose places each have a type of their own. `ℒ⁺[A]` and `ℒⁿ[A]` have pages of their own, [List.Plus](list-plus.md) and [List.Fixed](list-fixed.md); the other two have a section each below, and the table at the end of this page sets the four side by side.
+- **The lists.** `ℒ[A]` is any sequence, `ℒ⁺[A]` one of one element or more, `ℒⁿ[A]` one of exactly `n` elements, and `[A × B × ...]` one whose places each have a type of their own. `ℒ[A]` is described below; the other three have pages of their own, [List.Plus](list-plus.md), [List.Fixed](list-fixed.md) and [List.Heterogeneous](list-heterogeneous.md), and the table at the end of this page sets the four side by side.
 
 ---
 
@@ -220,28 +220,6 @@ Local Open Scope principia_nat0_scope.
 Compute ((1 :: 2 :: []) ++ (3 :: []))%list.        (* 1 :: 2 :: 3 :: [] *)
 Compute List.head (1 :: 2 :: [])%list.              (* Some 1 *)
 Compute List.sort.merge (3 :: 1 :: 2 :: [])%list.   (* 1 :: 2 :: 3 :: [] *)
-```
-
----
-
-## List.Heterogeneous
-
-- **The problem.** A record of a name, an age and a flag holds a fixed number of values of different types. A list cannot hold them, and a nested `Product` has to be written anew for each number of places.
-- **The type.** `[A × B × ...]`, in `theories/Types/Collection/List/Heterogeneous.v`, holds one element of each of the types, in order: `[A × ]` with one type, `[]` with none, and `[types]`, with no comma, for a list `types` of types. A value is written as a tuple under the key `%list_heterogeneous`: `(1, true)`, one element with a comma after it, `(1, )`, and none `( )`; `a :: x` puts `a` in front of a heterogeneous list `x`. The constructors are `List.Heterogeneous.Nil` and `List.Heterogeneous.Cons`.
-- **The operations.** `List.Heterogeneous.get i x` gives the element at place `i`, of the type `List.Heterogeneous.Element i types`. `ξ x` is the number of types in `types`. `List.Heterogeneous.concat` joins two, and `List.Heterogeneous.split` takes them apart again. `represent.product` and `interpret.product` go between a list of two places and a pair.
-- **Nesting and the classes.** A heterogeneous list may hold another one. `==`, `Hash` and `≺` (first elements first) read it when each of its types has them.
-- **What it does not say.** That an element is in it: its places have different types, so it has no membership and no `⊙`.
-- **`Tuple`** is its name in `theories/Coding/Structure/Tuple.v`, which adds `Tuple.first` and `Tuple.rest`.
-
-```
-From Principia Require Import All.
-
-Local Open Scope principia_nat0_scope.
-
-Definition x : [ℕ₀ × 𝔹] := (1, true)%list_heterogeneous.
-
-Compute List.Heterogeneous.get 1 x.   (* Some true *)
-Compute (x == x).                     (* true *)
 ```
 
 ---
