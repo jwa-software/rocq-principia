@@ -17,11 +17,20 @@ Back to [Lists](list.md), which sets the lists side by side.
 
 ## Inductive
 
-A list of length `n` is empty where `n` is `0`, and where `n` is positive it is one element in front of a list of one element fewer:
+A list of length `n` holds exactly `n` elements, no more and no fewer:
 
 ```
-ℒⁿ[A]  =  ( )                 List.Fixed.Nil, where n is 0
-       |  a before x          List.Fixed.Cons, where n is positive, with a : A and x of length n - 1
+ℒ⁰[A]    ( )              no element
+ℒ¹[A]    (a1, )           one element
+ℒ²[A]    (a1, a2)         two elements
+ℒ³[A]    (a1, a2, a3)     three elements
+```
+
+There are two ways to build one, and the length says which of them applies:
+
+```
+a list of length 0        is  List.Fixed.Nil
+a list of length n + 1    is  List.Fixed.Cons a x,  with a : A and x a list of length n
 ```
 
 Each constructor carries the proof that `n` fits it, `Nat0.Proposition.Zero n` or `Nat0.Proposition.Positive n`, so a list of another length cannot be built: `(5, 6)%list_fixed` is refused as an `ℒ³[ℕ₀]`. The list `(5, 6, 7)` of `ℒ³[ℕ₀]` is three `List.Fixed.Cons` around the empty list, each of a length one less:
@@ -52,9 +61,9 @@ The table of each group names the operation, the notation that writes it and the
 
 | Operation | Notation | Concealed | Type | What it gives |
 |:---|:---|:---|:---|:---|
-| `List.Fixed.fold.left` | N/A | N/A | `∀ (n : ℕ₀) (A : 𝒰) (B : 𝒰) (f : B -> A -> B) (z : B) (x : ℒⁿ[A]), B` | `f` applied from the left, starting at `z`: `f (f z a) b` for `x = (a, b)` |
-| `List.Fixed.fold.right` | N/A | N/A | `∀ (n : ℕ₀) (A : 𝒰) (B : 𝒰) (f : A -> B -> B) (z : B) (x : ℒⁿ[A]), B` | `f` applied from the right, ending at `z`: `f a (f b z)` for `x = (a, b)` |
-| `List.Fixed.fold.left.map` | N/A | N/A | `∀ (n : ℕ₀) (A : 𝒰) (B : 𝒰) (plus : B -> B -> B) (z : B) (g : A -> B) (x : ℒⁿ[A]), B` | `g` applied to each element, the results combined by `plus` from the left, starting at `z`: `plus (plus z (g a)) (g b)` for `x = (a, b)` |
+| `List.Fixed.fold.left` | N/A | N/A | `∀ (n : ℕ₀) (A : 𝒰) (B : 𝒰) (f : B -> A -> B) (z : B) (x : ℒⁿ[A]), B` | `f` applied from the left, starting at `z`: `f (f z a1) a2` for `x = (a1, a2)` |
+| `List.Fixed.fold.right` | N/A | N/A | `∀ (n : ℕ₀) (A : 𝒰) (B : 𝒰) (f : A -> B -> B) (z : B) (x : ℒⁿ[A]), B` | `f` applied from the right, ending at `z`: `f a1 (f a2 z)` for `x = (a1, a2)` |
+| `List.Fixed.fold.left.map` | N/A | N/A | `∀ (n : ℕ₀) (A : 𝒰) (B : 𝒰) (plus : B -> B -> B) (z : B) (g : A -> B) (x : ℒⁿ[A]), B` | `g` applied to each element, the results combined by `plus` from the left, starting at `z`: `plus (plus z (g a1)) (g a2)` for `x = (a1, a2)` |
 
 **Building.**
 
